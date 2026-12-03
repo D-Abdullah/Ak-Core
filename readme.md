@@ -1,0 +1,103 @@
+# AK-Core
+
+**AK-Core** is the governed foundation that every future product by Eng. Abdullah Khaled starts from: a hybrid of a template repository, an enforced engineering workflow, a reusable backend/frontend/mobile kernel, and an AI agent and tool ecosystem. It runs on Claude Code (orchestrator) and Codex (independent reviewer).
+
+| Field | Value |
+|---|---|
+| Specification version | `2.0.0` (3 December 2026) |
+| Implementation status | **`PLANNED`**. Nothing below exists as code yet; only the nine draft documents exist. |
+| Target | AK-Core `1.0.0` in about 24 weeks (range 22–26); R1 at week 9, R2 at week 14 |
+| Language | English (all documents, code, prompts) |
+| Owner | Eng. Abdullah Khaled |
+
+> Documentation being complete does not mean implementation is complete. Each capability stays `PLANNED` until stored evidence shows it is `IMPLEMENTED` or `VERIFIED` (`AK-CORE.md` Part 0).
+
+---
+
+## 1. Document map (the nine canonical files)
+
+| # | File | Read it when you need… | Owns |
+|---|---|---|---|
+| 1 | `readme.md` | Orientation (this file) | Entry point, map, getting started |
+| 2 | `AK-CORE.md` | The rules | Lifecycle, workflow states, gates, approval matrix, kernel modules, architecture rules, design pipeline, security, testing, agent and tool governance, schemas |
+| 3 | `AK-CORE-BRS.md` | Why AK-Core exists | Business goals BG, business rules BR, constraints, assumptions, risks |
+| 4 | `AK-CORE-PRD.md` | What AK-Core offers | Capabilities CAP, features FEAT, personas, journeys, acceptance |
+| 5 | `AK-CORE-SRS.md` | What exactly must work | FR, NFR, DR, IR, SEC, AIS, ACC with priorities and verification |
+| 6 | `AK-CORE-TRD.md` | How it is built | ADR-0001…0020, runtime views, compatibility matrix, technical risks |
+| 7 | `AK-CORE-CATALOG.md` | Which skills, tools and agents exist | 36 workflow skills, 266 specialist skills (domains A–T), plugins, MCP servers, CLIs, design tools, agents, hosts, evaluation policy |
+| 8 | `AK-Core-Master-Implementation-Plan.md` | What to do, week by week | Stages AK0–AK9, tasks `T<week>.<n>`, gates, milestones, risks |
+| 9 | `AK-Core-Master-Prompt.md` | What to paste into Claude Code | `MP-ORCH` (build AK-Core) and project prompts P00–P44 |
+
+Precedence when documents disagree: `AK-CORE.md` Part 0.2. Conflicts are recorded, never resolved silently.
+
+## 2. Getting started (Day 0)
+
+1. Do the owner prerequisites in the plan, section 5: Claude and Codex signed in, a private GitHub template repository, sandbox accounts, and Claude Design exports archived before 14 Dec 2026.
+2. Put these nine files into an empty folder named `ak-core/`.
+3. Open the folder in VS Code and start Claude Code.
+4. Paste the **MP-ORCH** prompt from `AK-Core-Master-Prompt.md`, Part B.
+5. Claude Code validates the package, has Codex review it, and asks for your `AK-SPEC` approval. It then builds AK-Core stage by stage and stops at every gate for your decision.
+6. To resume in a later session, paste MP-ORCH again (or `/ak` once that skill exists). Work continues from `ai/PROGRESS.json` and `ai/HANDOFF.md`.
+
+## 3. Baseline decisions (approved 2026-12-03)
+
+| Area | Decision |
+|---|---|
+| Order | AK-Core is built first and completely, as a standalone product |
+| Identity | Hybrid: template + workflow + kernel + agent ecosystem |
+| Modules | 30 kernel modules in 1.0; 13 core modules are always on (K01–K07, K13, K14, K18, K19, K20, K25); the other 17 are enabled only when a requirement justifies them |
+| Hosts | Claude Code + Codex; Cursor, OpenCode and Kilo adapters stay disabled until verified by ADR |
+| Stack | Node 24 LTS (Node 26 in the CI matrix), TypeScript 6.0, Nx ≥ 23.2, pnpm, NestJS 12 (ESM), Angular 22, Expo SDK 58, TypeORM 1.x, PostgreSQL 18, Valkey + BullMQ, Zod as the contract source |
+| Edge | Caddy by default, with an Nginx adapter |
+| Design | Two tracks: the design track starts after `DATA_FROZEN`; frontend work starts after `BACKEND_REVIEWED` and `DESIGN_APPROVED`. Claude Design outputs come in as exported ZIPs plus a manifest |
+| Context tools | Staged and measured: LSP, Context7 and Serena first; RTK and Graphify after measurement |
+| Markets | Profiles for eg, sa, ae, eu, uk (reference information, not legal advice) |
+| Supply chain | Everything pinned; no `@latest`; secrets never in `.mcp.json`, documents, prompts or logs |
+
+## 4. The `ak` CLI (all `PLANNED`)
+
+Run as `pnpm ak <command>` once the CLI exists (stage AK3, weeks 3–4, and stage AK4).
+
+| Command | Purpose | Planned in |
+|---|---|---|
+| `ak doctor [--write-mcp]` | Check the toolchain and pinned versions; render `.mcp.json` from the registry without secrets | T4.1 |
+| `ak state [--recover] [--modules]` | Show workflow state; run recovery inspection; list modules | T4.1 |
+| `ak gate <GATE-ID>` | Run a gate's checks and write evidence | T4.2 |
+| `ak approve <GATE-ID>` | Record an owner approval (owner-only: terminal + dedicated approval key; agents cannot run it) | T4.7 |
+| `ak evidence add` | The only way to record evidence: runs or attaches, captures metadata, checksums | T4.2 |
+| `ak skills:sync [--check]` | Project `skills/` into Claude and Codex locations; detect drift | T4.5 |
+| `ak catalog:validate / :report / :render` | Validate registries (266 baseline skill IDs, pins, references) and render reports | T4.4 |
+| `ak init` | Create a new project from AK-Core | T9.3 |
+| `ak enable <id>` / `ak disable <id>` | Enable or disable gated modules and packs (core modules need an ADR) | T9.3 |
+| `ak g module / entity / page / skill / adr / rfc` | Generators | T9.2 |
+| `ak design:ingest` / `ak design:qa` | Ingest Claude Design exports into a sandbox; run design QA | T16.3 |
+| `ak compliance` | Market profile checklists | T20.3 |
+| `ak sync --to <version>` | Upgrade a project to a newer AK-Core | T22.5 |
+
+## 5. Repository layout (target)
+
+The target layout is defined in `AK-CORE.md` Part 3.1:
+
+- `apps/`: sandbox API, worker, web, admin and mobile apps
+- `libs/`: kernel, contracts, shared
+- `tooling/`: ak-cli, nx-ak, validators, agents, doc-builder, design-qa, page-map-builder, metrics, context
+- `skills/`, `catalogs/`, `schemas/`, `governance/`, `templates/`, `prompts/`, `markets/`, `infra/`, `docs/`, `ai/`
+- `AGENTS.md` and `CLAUDE.md` (imports `@AGENTS.md`)
+
+## 6. Implementation truth (3 December 2026)
+
+| Area | Status |
+|---|---|
+| Nine specification documents | PLANNED (drafts written; committed at T0.4; `APPROVED` only at `AK-SPEC`) |
+| Everything else (repository, CLI, kernel modules, skills, agents, hooks, MCP, plugins, generators, validators, CI/CD, evals, sandbox apps, production readiness) | PLANNED |
+
+## 7. Versioning and change control
+
+AK-Core follows SemVer. These four documents are `v2.0.0 PROPOSED` until the owner signs them off at `AK-SPEC`:
+
+- `AK-CORE-BRS.md`
+- `AK-CORE-PRD.md`
+- `AK-CORE-SRS.md`
+- `AK-CORE-TRD.md`
+
+After sign-off, a change to any of them follows the change-impact matrix in `AK-CORE.md` Appendix G. Every decision is recorded as an ADR.
