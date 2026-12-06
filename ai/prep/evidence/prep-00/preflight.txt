@@ -1,0 +1,29 @@
+2026-12-06T20:10:29Z
+Linux 7.0.0-44-generic x86_64
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+SHELL=/usr/bin/zsh
+git version 2.53.0
+v24.16.0
+11.13.0
+10.34.5
+2.1.319 (Claude Code)
+codex-cli 0.173.0
+gh version 2.92.0 (2026-04-28)
+user.signingkey=
+gpg.format=
+gpg (GnuPG) 2.4.8
+gpg secret keys: 0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  468G  274G  170G  62% /
+7dfe25a document
+e12cccf Initial commit
+~/projects/AK-Core                                                7dfe25a [agent/claude/ak-prep]
+~/.local/share/kilo/worktree-pool/ak-core-8354802fe06c/tan-spider 7dfe25a (detached HEAD)
+6d572c34fc9c0754fddf7c0ff677dbff2387680fc34ba0e573920d7f53c47ab2  AK-Core-20261206T200907Z.tar.gz
+dab75cb96df063783a3a2ca8b9c0b64051814a491e3646b9d4b60c771973040d  claude-home-20261206T200907Z.tar.gz
+02a02c3195b37594c06dfbad518a89df832d09c7e7478861a75f9de992613afb  claude-json-20261206T200907Z.tar.gz
+6d2b8c263d3299e83018f08259eca959ad96cb0db78365dc94590d09bb94b80a  codex-home-20261206T200907Z.tar.gz
+AK-Core-20261206T200907Z.tar.gz: OK
+claude-home-20261206T200907Z.tar.gz: OK
+claude-json-20261206T200907Z.tar.gz: OK
+codex-home-20261206T200907Z.tar.gz: OK
