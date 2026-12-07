@@ -77,3 +77,11 @@ it contains account identity fields (`oauthAccount.*`). Codex `*.toml` files: 0 
 - Evidence: `ai/prep/evidence/prep-01/` — hook-tests.txt (124/124), install-*.txt (apply then 0 changes),
   claude-doctor.txt, claude-mcp-list.txt, codex-*.txt. Home-directory prefixes in stored logs are normalized to `~`.
 - Backups of global files changed by the installer: `~/backups/ak-setup/20261206T202415Z`, `…T203330Z`, `20261207T002944Z`.
+
+## EV-PREP-02/03 — Deep read, inventory, gaps, migration map (CP-1 package)
+
+- Date: 2026-12-07. Status: IMPLEMENTED; CP-1 package independently reviewed, findings fixed; awaiting owner decision.
+- Briefs: `ai/prep/briefs/G01–G12`. Inventory: `node tooling/checks/inventory.mjs --json ai/prep/inventory.json --md ai/prep/inventory-files.md` → 792 files, 89 tracked, 9 duplicate groups.
+- References: `node tooling/checks/check-references.mjs --strict-ids --json ai/prep/REFERENCE-GRAPH.json` (run 1 output `evidence/check-references-run1.txt`).
+- Restoration sources: `evidence/ds-restore-sources.txt` (12/12). Node facts: `evidence/node-lts-check.txt`.
+- Outputs: GAPS.md (40), CONFLICTS.md (9), MIGRATION-MAP.md, INVENTORY.md, CP-1.md; review `reviews/CP-1-package-review.md`.

@@ -1,0 +1,12 @@
+design-system.json | 387434a66fd1 | ai/Claude outputs/design-system.json
+platforms/angular/.gitignore | 790e3169bc19 | ai/handoffs/ai/gitignore
+platforms/angular/package-lock.json | 6b6c0b44b956 | ai/handoffs/ai/package-lock.json
+platforms/angular/package.json | ae95d906510b | ai/handoffs/ai/package.json
+platforms/angular/tsconfig.json | 27f6f182feed | ai/handoffs/.tsconfig.json ; ai/handoffs/ai/tsconfig.json
+platforms/expo/.gitignore | 4d56952b0fb1 | ai/Claude outputs/gitignore ; ai/handoffs/.gitignore
+platforms/expo/package-lock.json | b4d6482e1728 | ai/handoffs/package-lock.json
+platforms/expo/package.json | 4a13df15622a | ai/handoffs/package.json
+platforms/expo/tsconfig.json | 498e6a4e79eb | ai/handoffs/tsconfig.json
+qa/package-lock.json | 5c2904792a36 | ai/Claude outputs/package-lock.json
+qa/package.json | eb70a8aba1d0 | ai/Claude outputs/package.json
+qa/tsconfig.json | 81794bdc0cf7 | ai/Claude outputs/tsconfig.json

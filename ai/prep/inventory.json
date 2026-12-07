@@ -1,0 +1,5636 @@
+{
+ "summary": {
+  "generatedAt": "2026-12-07T00:46:36.770Z",
+  "files": 792,
+  "tracked": 89,
+  "bytes": 8865732,
+  "duplicateGroups": 9,
+  "filesInDuplicateGroups": 19
+ },
+ "files": [
+  {
+   "path": ".claude/hooks/checkpoint.sh",
+   "size": 595,
+   "sha256": "7b9303682c2e9987e055eb06c0c7a6797c4cf8f1650aedb8cbe867154bb50147",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/hooks/format-and-check.sh",
+   "size": 1398,
+   "sha256": "e4b065a943fb72df9aaca924640a2c5cac7603d4b898a985968424d160ae7445",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/hooks/guard-bash.sh",
+   "size": 8283,
+   "sha256": "79b86f460f8f5d4cb49955da20e5df6e541f44d5c6e999201cca71e1b3190783",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/hooks/guard-paths.sh",
+   "size": 1168,
+   "sha256": "c399459da93f61219a5081bea447d487da1f8e64eca776f904c3433cfdd11636",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/hooks/lib.sh",
+   "size": 652,
+   "sha256": "7aedd02872cef2d89e572ff9c8267d7bceeb9fd67b69c9fd7975cec030fba2f4",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/hooks/protected-paths.conf",
+   "size": 663,
+   "sha256": "b9bd4667071fe99a0861224aa2071ecc64b5633a34dce38205f57fd4eda6bdca",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/hooks/session-start.sh",
+   "size": 862,
+   "sha256": "1d2fdcdac215c53111367ddadeb9449757ebd3acb8c04e7774147c928c04bd3f",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/hooks/stop-progress.sh",
+   "size": 1285,
+   "sha256": "abe46bf57c37a2abc2fab809b1a664b4f97cdb6bd1d5920354dc02e5f8a224f7",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/hooks/tests/test-hooks.sh",
+   "size": 7828,
+   "sha256": "86ed7f6cdb8b4d2ad8d76df003312c1ce33fcd5756fa1ad2732eb9cd01757270",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/settings.json",
+   "size": 2683,
+   "sha256": "dd8fa355024c91792fed660232e5a40442aad742cb0596c429ca23f732a7f4b2",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/settings.local.json",
+   "size": 231,
+   "sha256": "b0affceec2e638c56799790082fac5cfedc89a6e138c15b651519d57917b136e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".claude/skills/ak/SKILL.md",
+   "size": 1306,
+   "sha256": "e3f6f0fbae03ebffef5de1add499bff69a1d6d730fa417ad6d929f0398bf2727",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".gitignore",
+   "size": 389,
+   "sha256": "e37c35a15c3befb10052af7fc65780b48d357093c795fb16d2309a7bea43ae08",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".mcp.json",
+   "size": 146,
+   "sha256": "458a215312ca1696991e3c5ed569ed672cfe86427e2eb6665175f6af7e24875a",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/.gitignore",
+   "size": 2,
+   "sha256": "cdbcae15105d6b781e620813c79c7e868740d4e9cc53ce6f5fcbbc12387adf4b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/.install-marker",
+   "size": 115,
+   "sha256": "f55a5d395f057eea0a409f92128ceeaba7a1bf175940e916cde73b851ca41fad",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-215641-136256.log",
+   "size": 36,
+   "sha256": "bfe14b57bfa9be20371f6392ae7aa1912104cbb9034ba21ce242b8a2d9e4eed0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-220847-160109.log",
+   "size": 36,
+   "sha256": "5338837c0f565b57470562afaa569534a7d2e95e2b70bd96ccd614740b594bd7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-221049-164162.log",
+   "size": 36,
+   "sha256": "5f5c4735c5e9b9e7196c40aa44fb8ab3260b2bb01245b6999b0ee455541e214c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-221254-168470.log",
+   "size": 36,
+   "sha256": "d7811ed213350acf8430424f5d45a528181ade138e6a81f3929a2ca746c1cc94",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-221454-172560.log",
+   "size": 36,
+   "sha256": "eef74c86d9347b0ce6873064cc7521599c5cf19e9630d98d3f0f2d52fd0e5b08",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-221655-181445.log",
+   "size": 36,
+   "sha256": "fec286247e54973fef336e35709a5a1acdd75e57158118342881de952206d28a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-221902-185310.log",
+   "size": 36,
+   "sha256": "505511ea62aed176354411f7a4fd8605164ee22eb0e11b7c19bc479108a97ef6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-222106-189582.log",
+   "size": 36,
+   "sha256": "443e0a06bc9ecebf2fdaa3cdbed99fcf82bd2cedc044d70b329921d8b3f2ebcf",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-222339-196147.log",
+   "size": 36,
+   "sha256": "ee763f158f0d8843c171cc2c036e83a31643d173ebdd625be894864a41dbbe8d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-222546-204866.log",
+   "size": 36,
+   "sha256": "7705ad0466d10aa67b26dad7adf9bd4224c612c9da0d23b9c3ef09009b2a0279",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-222751-210066.log",
+   "size": 36,
+   "sha256": "87ced2ffbc3c66bdb2c2c433d687d4e546749b25d93d7ed719e7135cc2ef6200",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-222954-221223.log",
+   "size": 36,
+   "sha256": "2fc7f9718aa5cdc50ffd69dbb7c103a0cc619178abc3008cdaff3c98ef1751fe",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-223156-225956.log",
+   "size": 36,
+   "sha256": "c1f208f05e4cb5d595284c1dcb21fd5e77924cfc8d6a35fe24d116420d8db279",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-223400-246627.log",
+   "size": 36,
+   "sha256": "2655d14af3c8780f6e1d2153fcd66b53fa79535aedce26fa3a32d0308197de95",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-223604-251391.log",
+   "size": 36,
+   "sha256": "4089a40b74ad3bd58a75630edfe0d246785ae70302b137f1f2b36ca7acde5c45",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-223813-260493.log",
+   "size": 36,
+   "sha256": "7221863930f19808d1ae076c811225e8b0e60bcb456587a0f1073844699b19eb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261206-224014-269844.log",
+   "size": 36,
+   "sha256": "676b5a6e4374cd10ef3674ea13d75902646918f3ef9a9867a7ce5b667099731b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261207-022834-624315.log",
+   "size": 36,
+   "sha256": "a8a28e1f20f0787e9ef61ea22a69f65a058f2fc9bf2dd9138799ccfdbc6ff121",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261207-023046-636153.log",
+   "size": 36,
+   "sha256": "5f81e5b606432e8e40c171c9b824898a97678ad9d0be025995a9098af05f5767",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261207-023248-653800.log",
+   "size": 36,
+   "sha256": "cda1e7d8df07f6bcb03056e667e9448a301fc9969eb7b9f5a9fdc3991cf740c8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261207-023505-670282.log",
+   "size": 36,
+   "sha256": "23cb4483fc826d3c6203420196a5efb82971fa87bc0bbb2ac81c67be7fda5876",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261207-023705-688721.log",
+   "size": 36,
+   "sha256": "991798aba9fbd6dbb811ea486db6d1c392adac68b8687a05cb57a195389702c6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261207-023930-706038.log",
+   "size": 36,
+   "sha256": "116108bd220ed550feb0af1d860a132ce54f6b16e9c8192e83d232989504abd4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261207-024136-726845.log",
+   "size": 36,
+   "sha256": "ea971adda79ca60453fa28551bb748343c16031a06d29aaf90f0843fa5ffe303",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/autonomous/save-20261207-024439-748713.log",
+   "size": 36,
+   "sha256": "b5f07dab96bede7a0c976c69b57e865d2dd86a5d1eef8fe73dd2b8bef6b622ea",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/hook-errors.log",
+   "size": 11588,
+   "sha256": "6d3ba582ab48ea0eb21bf6de8429f5ee5da9e13ab8c40082728179adc92fa412",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/memory-2026-12-06.log",
+   "size": 33806,
+   "sha256": "b61b29612c16b04aa985b9401ea87912b9724d2a8e05f04c8527539b93d1c8d2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/logs/memory-2026-12-07.log",
+   "size": 19848,
+   "sha256": "f89f0070761e0860465a0e99294341d7a642b01cf970d2018c968a8242c9e83c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/tmp/capture-alive",
+   "size": 36,
+   "sha256": "f6b440342d4265bc724945de5a25da591cc68b8c4f64c8b31f75857618f1b967",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/tmp/capture-alive.d/b046070a-3632-4f65-8cfa-eb0e719908ed",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "tracked": false,
+   "duplicates": [
+    ".remember/tmp/post-tool-ran",
+    ".remember/tmp/start-context.cache"
+   ]
+  },
+  {
+   "path": ".remember/tmp/case-divergence",
+   "size": 31,
+   "sha256": "e4a1e2b1318cc21cfcfaedcfcee34561f0fba59d4bf6837957e4104b9a5f4a5e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/tmp/handoff-path",
+   "size": 54,
+   "sha256": "97dfbf66edab2f8f128bc5be9aa0a7585a127164964df6032872fd4ffa2e1f2f",
+   "tracked": false,
+   "duplicates": [
+    ".remember/tmp/handoff-path.b046070a-3632-4f65-8cfa-eb0e719908ed"
+   ]
+  },
+  {
+   "path": ".remember/tmp/handoff-path.b046070a-3632-4f65-8cfa-eb0e719908ed",
+   "size": 54,
+   "sha256": "97dfbf66edab2f8f128bc5be9aa0a7585a127164964df6032872fd4ffa2e1f2f",
+   "tracked": false,
+   "duplicates": [
+    ".remember/tmp/handoff-path"
+   ]
+  },
+  {
+   "path": ".remember/tmp/last-save-ts",
+   "size": 11,
+   "sha256": "6780539c711f0b03fa88dfb6b47aae94cf2490ddfa7459d130d8c57639a95c6f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/tmp/last-summary-failure",
+   "size": 44,
+   "sha256": "52bf7777cc22c8399a24c24c8d4da5a638cbf7b86a78f041b324b1f6dbfb89b4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/tmp/post-tool-ran",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "tracked": false,
+   "duplicates": [
+    ".remember/tmp/capture-alive.d/b046070a-3632-4f65-8cfa-eb0e719908ed",
+    ".remember/tmp/start-context.cache"
+   ]
+  },
+  {
+   "path": ".remember/tmp/save-session.pid",
+   "size": 7,
+   "sha256": "c660d2f01f8dbcb2b26595a71c2e62cb00c3f8a069ffa1c8bb2e78d1876882e8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/tmp/session-dir-cache",
+   "size": 112,
+   "sha256": "15067b738a3acb0a901ff4321aa0d433dde4c68c1d79185ecbc1b9828c1a9210",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/tmp/session-slug",
+   "size": 278,
+   "sha256": "e2c71fa3e3641148b8067a15c1fe4bd7e380c3647276b8f0d67464af6065aeb2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/tmp/start-context.cache",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "tracked": false,
+   "duplicates": [
+    ".remember/tmp/capture-alive.d/b046070a-3632-4f65-8cfa-eb0e719908ed",
+    ".remember/tmp/post-tool-ran"
+   ]
+  },
+  {
+   "path": ".remember/tmp/start-context.manifest",
+   "size": 636,
+   "sha256": "f43629e7e29a20b5ba8d1d68513bfc45411b2439bf77d4ca7ba83400dbb7a136",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": ".remember/tmp/transcript-scan.b046070a-3632-4f65-8cfa-eb0e719908ed",
+   "size": 13,
+   "sha256": "afd5e0e7650d05f50a5af42e420be792d7a44041becd834e213b6d9d04e08096",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "AGENTS.md",
+   "size": 4068,
+   "sha256": "f761b1717bfc36abed82b745addd8aaac0ab76c644efdc58bae42ab4521d2858",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "AK-CORE-BRS.md",
+   "size": 22037,
+   "sha256": "d092ef41d366764bff76781cdc0636f3587c7c7c44f24b76f17faf74fc9c1b58",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "AK-CORE-CATALOG.md",
+   "size": 88315,
+   "sha256": "a57aea324855360458c99ad5667ceb144a0632d230782617abecb2f7d085c63f",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "AK-CORE-PRD.md",
+   "size": 21994,
+   "sha256": "8f5eb473d4a26e4fc94d016f4b3cb419fb495d5c721d6c45e5b82ab9321f031b",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "AK-CORE-SRS.md",
+   "size": 45440,
+   "sha256": "dddb3160488cff861f9d64d5fc374dd2df6e9bd8386444af5242e145ece77e64",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "AK-CORE-TRD.md",
+   "size": 22391,
+   "sha256": "b6e7dad44716f5b5a217f75c7139846265f1b2bfb87a4af492c85d8fa557b780",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "AK-CORE.md",
+   "size": 252365,
+   "sha256": "0b38288dbba2fcbc791817879b5a73ff968e818183c6f72ded38cd839708d8d0",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "AK-Core-Master-Implementation-Plan.md",
+   "size": 40855,
+   "sha256": "e5ef4b6da68acaeac12451c781f55fb1d83e80cefae710d1ec16c6ba6a49535f",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "AK-Core-Master-Prompt.md",
+   "size": 66789,
+   "sha256": "e8013f2d990f9df32d8ddfb1067a42d67d1222e14ebf4e38f71fdce590432417",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "CLAUDE.md",
+   "size": 3121,
+   "sha256": "5198577a387ff32017b89df7521099f396cf355429e2a8c0e23bc853c7af350a",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "PROMPT-claude-code-AK-PREP.md",
+   "size": 31512,
+   "sha256": "17a1f417254a1e2c04ba20b8a0ab4cd39bedf1d00513146952c0e8134c297964",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default.zip",
+   "size": 3339753,
+   "sha256": "fc4588e38489082c82599cb80e3e0b32464e9da422a71e5575e33c803d3bbf80",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/README.md",
+   "size": 14544,
+   "sha256": "04d734d8455087ce28898f8465b800eca3301108e0924c8fd74af214fd560b6c",
+   "tracked": false,
+   "duplicates": [
+    "ai/Claude outputs/README.md"
+   ]
+  },
+  {
+   "path": "ai/AK Default/api/components/Accordion.md",
+   "size": 482,
+   "sha256": "a7f16a8e924dbeade08a4225bfb4bc3b9420560baed613aa08eef68938266d52",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/ActionSheet.md",
+   "size": 484,
+   "sha256": "fa2c84660589a844c116dc34f39ed0272420e4e85324404d6d68306e86d286c7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Alert.md",
+   "size": 477,
+   "sha256": "85b2f291aab9cb9b185bcb1161e4d6dbc76c8b724b1eacfb381edaf77ddae21e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/AssistantChat.md",
+   "size": 581,
+   "sha256": "e4d7c8eadb0d1cb601b6ec467dfda60a1be1965f0973d7cf52834a0f25badcf7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Avatar.md",
+   "size": 499,
+   "sha256": "0337b2d0aba902cedf13aca09cc412c816c7735ef7838187917e4b7a81e6924a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Badge.md",
+   "size": 442,
+   "sha256": "f93b82994116140d167bc4f3ceef73379b49e812d97ff692c9e671a9e40143b0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/BottomSheet.md",
+   "size": 496,
+   "sha256": "6370452ce35d32b81d39bee2d8e83f975dd4ca4dd474a050ed1dd9c444073b65",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Breadcrumbs.md",
+   "size": 468,
+   "sha256": "600f7a5c687905da4750fb503faa7872e1c65a04d01b4cf215fae03aaba6f994",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/BulkActionsBar.md",
+   "size": 489,
+   "sha256": "4e703b2b2c348ab9f2e800ec2bdd610fda7306def491fc4069c7361578e1f25c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Button.md",
+   "size": 458,
+   "sha256": "28494bd9a1fad10d657331df9bca38a9283db1f5c66d6cf768a53bdf07ee13cf",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/ButtonGroup.md",
+   "size": 453,
+   "sha256": "f704dcc60203f2bba00898e7997e3bccade65a47769cb5d706ad70b6d7d3fb22",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Card.md",
+   "size": 471,
+   "sha256": "c3201ced96fe4c7f2556d8f0633b39abfaf43081c86d12175a2ed3c4da4fdab4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/ChartKit.md",
+   "size": 546,
+   "sha256": "47d4fa3bbd28462429afd0a5d278c57bd774b0c69a24d4bf8456318ab94b84bc",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Checkbox.md",
+   "size": 464,
+   "sha256": "11959da0f0ff4367aabef0334307710d42595094548a52e199493950de2956d2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/CodeBlock.md",
+   "size": 467,
+   "sha256": "7814fb012d2b2904933245004aa41c09d1040402a5efade118209d01f7616a64",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/ColorRoles.md",
+   "size": 465,
+   "sha256": "481394125c4567fb254681d518b4b300d5e04742b4e6281fbfc8b9790155062b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Combobox.md",
+   "size": 455,
+   "sha256": "574ab15e88bc51df6c747ad1d2719de414b05e9ddce84e677285ea20fbd87f5f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/CommandPalette.md",
+   "size": 491,
+   "sha256": "a78bdb2b81c0a82505a064c287bf63125ccebbf3dcf76f4b34169f36b3400ddb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/ConsentBanner.md",
+   "size": 451,
+   "sha256": "60add3800119beb3a5b62191314dce04d3f982225f7b44ffae194babf4051cd8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/ContactForm.md",
+   "size": 514,
+   "sha256": "ff1fdf85e08f845af739ad6f15de22334c795aaa6ab7a15dc869608a082f5014",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Cover.md",
+   "size": 458,
+   "sha256": "476b9a18ed3c3fc2a8d44395e401fc25bb55dfa7cf62a48d4afaeefcc9248cde",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/CtaBand.md",
+   "size": 486,
+   "sha256": "107af706e85cbcae57fe4a6af5674f34c4393f67cafac25f7b52d24983e640d2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/DataGrid.md",
+   "size": 566,
+   "sha256": "7f3f86acae7627d1e43fba4e1067188551cba36315d61ecb301e2be19d8dc65b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/DataGridAdvanced.md",
+   "size": 533,
+   "sha256": "83acac2b18997e005bf702f4242603247997776b2d0c3abe6f85eaa0665d7fb0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/DataViz.md",
+   "size": 446,
+   "sha256": "0ac13855c93c299d5c9ca16f27ceb1c5522a4b02340e0ff31c48a215f699f41b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/DatePicker.md",
+   "size": 451,
+   "sha256": "2e2a5a9815f25f139d83f24ae8260bf9edd7235edaafccaaf6ba51d11c4b8f30",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/DateRangePicker.md",
+   "size": 518,
+   "sha256": "aed07c1f58e2565120fa65e4a1604732dc32ab9ffadfb85ed8b60c014cfe51b8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/DescriptionList.md",
+   "size": 460,
+   "sha256": "7109b74175165038c18a4ab9a1d039d615308a2621d735b42815c125c44605fa",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Dialog.md",
+   "size": 469,
+   "sha256": "9a0ca909ad5c3b88da67727484b6ea908d011c493be7fd3642fd759809a8f635",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Divider.md",
+   "size": 452,
+   "sha256": "ec45f5212a03c100b8f0500319629ed737b4ca18352e4f3cd05b43362d5c32bb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Drawer.md",
+   "size": 490,
+   "sha256": "4697c07c0a75beda2cf72bcdafc9e56bebf796d2ce47fe559e7311fd8eb52b8d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/EmptyState.md",
+   "size": 492,
+   "sha256": "832eefede3c390cd4c9018a93c649db21d83f2d462d2de70d28c3d9e0be8dccd",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/ErrorState.md",
+   "size": 504,
+   "sha256": "b7ea418a75d004338dd097ae29fa6695132a01ccd7f79d9aa560c5acbac636a1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/FAB.md",
+   "size": 477,
+   "sha256": "6238cd725132e9e25e2478ec3448f01da209c77e228f7225e55787cdd6cada03",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Faq.md",
+   "size": 464,
+   "sha256": "4845202da56a9d5a15500e2a8a706d45000381cbb0fbd95a20cda60c6a06219c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/FeatureGrid.md",
+   "size": 491,
+   "sha256": "144e6c4a27d57a6bda6b40d50f0702e25478c77acfddf388071980b1bb19151b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/FileUpload.md",
+   "size": 516,
+   "sha256": "e04f6db3f15e0cbf266596a207ac601d604f3debe7e025156b8e677be138371d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Filters.md",
+   "size": 515,
+   "sha256": "12c86a41b3beb52ada279f78cee69737bb39376cea65bf159a5d6dec8d4f0b4a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Footer.md",
+   "size": 467,
+   "sha256": "c5055a2da793335e8502835dfd912d2881b4ccc5b63e2c0df2d9a76735ff45a6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/FormField.md",
+   "size": 470,
+   "sha256": "7ff552e3ce70deee683f91d2b9bf50844327f0063e0301d5b3148f97c739905b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Gallery.md",
+   "size": 501,
+   "sha256": "4dab0c977c93f72b215d32310bb2be7d259c2259964d3ac27984d366890e6662",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Hero.md",
+   "size": 497,
+   "sha256": "4d45d2ee35dc8ae8a64acd16c6ffb06fffc3c6524315bc9cbd522cc1f27b10af",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/IconButton.md",
+   "size": 445,
+   "sha256": "a613d12436c3e2ed3ceccc5976972658727584381f546da0f4f05b8777c26b64",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Icons.md",
+   "size": 480,
+   "sha256": "fa202fd9d835083c767a923c35fa264e3d9c32b05ee25d4d36fe7c9d760aa19e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/InAppNotification.md",
+   "size": 501,
+   "sha256": "a5911a4c7c1aae99ff312f93e00eda48f32af8ef946bd78f5f2c28a0b83817b7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/InlineMessage.md",
+   "size": 489,
+   "sha256": "02440022eb4f3586e38871e916c9745bab6ca8a496a733059cbb35b3ee6e9bc6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Kbd.md",
+   "size": 429,
+   "sha256": "3d162c4aceee01a10974479c0371f01625f60c296c886b347071729b32f300c1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/KpiStat.md",
+   "size": 453,
+   "sha256": "b6e086c543d32a6bf3eb9905e127c470692c13755c3fb32dc28f2f18f8dabd68",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/LargeTitleHeader.md",
+   "size": 537,
+   "sha256": "4581ff9cb238f2edb6362e9550ef73feb8c7448072b78abd9ed734894e49265e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Link.md",
+   "size": 433,
+   "sha256": "492057381f34b3705aa2029d0bede735807c7bab27adbd69243497bd895e6a6b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/List.md",
+   "size": 483,
+   "sha256": "ec494f915f6d0a9f12c0f42fe8ac4cdce2ff977f667791fe6bf0c15c2b7f3317",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/LocaleReference.md",
+   "size": 558,
+   "sha256": "d96fa5947efae1926892dcc853361e9e4574f2c82d4bfcded24755ad8861efd6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/LogoStrip.md",
+   "size": 488,
+   "sha256": "6d6979214d179e379ebde04e48cd954fe6ad9511fa682da7eab0c9bbe302fc18",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/MapCard.md",
+   "size": 503,
+   "sha256": "17c0a8f16403904448e2cb1b497804bafc54d38e290ffe7744a47672a357c941",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/MobileDrawer.md",
+   "size": 491,
+   "sha256": "3eb736a913d8ff473f2e0d7a963428b6a2fe17f4110f7f6dfedbdaef79269560",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/MultiSelect.md",
+   "size": 491,
+   "sha256": "e428f9e1b19c60a4c4e477845e1d13bf1b42af841bf7c15a701a3479ed8d93be",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/NewsletterSignup.md",
+   "size": 512,
+   "sha256": "ee42177e9c2a943870f77fa31066c14f5123e72b19d5ec08528f3dfeb96d71c0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/NumberStepper.md",
+   "size": 484,
+   "sha256": "1243a1a0881ace49cb516524e9f2fc06423077d0e51af51e4ff51ad1967dbb2b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/OfflineBanner.md",
+   "size": 526,
+   "sha256": "7681020fc64483dedf354d2ee9d19126df812f341bf650c2110a2ebbf656edf3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/OtpInput.md",
+   "size": 460,
+   "sha256": "8bb9767c7ef4e40f667afdd479a3bbc98640b2f33cad1ef999fd87e30a473b3a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Pagination.md",
+   "size": 441,
+   "sha256": "d7ecddcbc4ba45a7df543cca001ccb6b730cc693d06c3ba608717cc9085cb348",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Password.md",
+   "size": 494,
+   "sha256": "b5a3a2764779e864d5b525a5fca89c9931bc041283f3a0decccac8f06547515b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/PermissionDenied.md",
+   "size": 514,
+   "sha256": "bc975725f0c03f8fad2b1fede3b99615fdc590b6aa7c9a6759bc6c1ab03e2582",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/PermissionPriming.md",
+   "size": 551,
+   "sha256": "0775cd5fa081b63fdc50edd34fb57608b7de62f5c896e8dc832eb54b35b125c3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/PhoneInput.md",
+   "size": 444,
+   "sha256": "1a58c14d77fc5f7d2c232e3adefae7176ac18de81792a38cda8597d0ff8bb84c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Popover.md",
+   "size": 483,
+   "sha256": "db2a5a1eb850eb8489d7f2231549c6397070e4960ccbf0344a8682bd3fc04d3f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/PriceDisplay.md",
+   "size": 575,
+   "sha256": "a11d71e35c01c35c14d6972b864b95222286ac9d66b3234cb376e9d08d38f4b2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/PricingTable.md",
+   "size": 507,
+   "sha256": "c54f2976bdb92ba3dcc129c7bcb5e283508240408697521cf82867800f4dc59b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Progress.md",
+   "size": 482,
+   "sha256": "396b44a84290b79f8dbb3dd2ce42ac6aa9475a71288bfd2cedd7ae55fe4e20d2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/PullToRefresh.md",
+   "size": 497,
+   "sha256": "06c23be0970f6174828e3b855f130b1a8d1c718df5ed628df3188ed286710021",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Radio.md",
+   "size": 434,
+   "sha256": "37d050f3f12ecfc1ffde1d17fa8b7dd8f71bd16d3ca85da188fd932b12a38184",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Rating.md",
+   "size": 453,
+   "sha256": "105caf33cc1214be8e5d850d4b755efacee4e597df051a283326de29101ce70f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/ReskinDemo.md",
+   "size": 538,
+   "sha256": "35ed4f2ccae9c809185ea2f7ca86e90a378204b2bf4c7751094e7654f8a30599",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/SafeAreaScaffold.md",
+   "size": 535,
+   "sha256": "9ec9500e76e4a02e17ecae4ed85c7691efd7d4fa7ae0f5b6e2f88b6f40116ad6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/SearchField.md",
+   "size": 487,
+   "sha256": "983ac6ad00168fcfb6c03fc2c02cdc81058b292a0d69d7664c19413866faaab0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/SectionHeader.md",
+   "size": 498,
+   "sha256": "16694007c3619908876ffd52bd0b89f0ae12069750019057b592b8e6ad1930bc",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/SegmentedControl.md",
+   "size": 515,
+   "sha256": "5dd0db07ba015bf71ea91f7c4b61bbfd1254cd869d4ca095aed7e562f1401db4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Select.md",
+   "size": 432,
+   "sha256": "31229b9469cdb963eec2e2a96d87c339dc8ee340ba53be3ca261bd2eda604842",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Sidebar.md",
+   "size": 503,
+   "sha256": "e84f4f9b3a982d89293e0378eb225b589076ac11546323c37c45b3878ac421a5",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Skeleton.md",
+   "size": 468,
+   "sha256": "00daa9ad9e7f29ca7aea21f222f8b08d98e190b7359ba1e723cb211e50b0261b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Slider.md",
+   "size": 487,
+   "sha256": "a2378b64aeed8b3de5d4bb0be16e0a295f7c3a15cc04ddaef72ce0f63658abf6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Spinner.md",
+   "size": 496,
+   "sha256": "d53828e753806738bb3e76413748f22a692f8288a3105b90c8620f85c875c0f7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/SplitButton.md",
+   "size": 469,
+   "sha256": "84cee1e4f9f323ce582e4b823ad521fab94c981d63575ee98d1d937cf3964a60",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/StatusTag.md",
+   "size": 465,
+   "sha256": "ae703dfd3eec687476da9bd5fc3c6172d324b5e02e209da798190e7303ae6609",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Stepper.md",
+   "size": 454,
+   "sha256": "6961b3cddac78e6b322a09d7d2d9f9aabf0fd5644c5980d3cd8cf5ce07c98de8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/SwipeActions.md",
+   "size": 525,
+   "sha256": "cb73e87b6a049905117ed0488f8a86e48760cf52ea69a39e1865f08f84dc0a46",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Switch.md",
+   "size": 445,
+   "sha256": "ef5d21831d124ca41aca1b22c7174b3a7784e738d234460fea660d3bfdbd59bd",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TabBar.md",
+   "size": 475,
+   "sha256": "c11fab107f271d380c5306693325ed363d302f997c22781ceefd8d7201bec9c7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Table.md",
+   "size": 460,
+   "sha256": "e74c59699f4ccb1f890db85a9ef153384406677787b098e6aaa5bc28061f1c79",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Tabs.md",
+   "size": 440,
+   "sha256": "05dbd0b533590d3e882b73c1866203b19f1da908353d068c7f1870cc732b51a1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TemplateAdminDetail.md",
+   "size": 552,
+   "sha256": "e9d45692513501b0e9bf72870bf46c85828e242776f2e21c6d3474544f08d347",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TemplateAdminDetailStates.md",
+   "size": 550,
+   "sha256": "cef88fc9bf44412bd9f6018a70c74bf90231af8cc3ea53df60c8a564beb853e7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TemplateAdminList.md",
+   "size": 546,
+   "sha256": "d6f43dbfe9da120143ae2bab90c370d64e69fc9aaa3db614fb9fc79c19da9248",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TemplateAdminStates.md",
+   "size": 543,
+   "sha256": "79173c9f0412c9049da016ba8b2817b7b5dda4dee069b21d36146029f7ffaa08",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TemplateAppHome.md",
+   "size": 508,
+   "sha256": "ba949da32088da65855e39a0ad0e6accb371bccd0518180d9780d1a53b283ba2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TemplateAppStates.md",
+   "size": 532,
+   "sha256": "3b5c898ab3162e0f388b75e12c2de1ea70212b8e35c30e154d89e7a0bf91c0c6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TemplateBookingFlow.md",
+   "size": 524,
+   "sha256": "3ad5c0d870e29b24ca930f2c35342d744f946ea167b6fb83953a377681e13263",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TemplateBookingStates.md",
+   "size": 577,
+   "sha256": "e4739401dcf338ec45e806f1026501d1870ccef22831e9ce755f992c7923e5f6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TemplateVenueDetail.md",
+   "size": 521,
+   "sha256": "3f8a928ca7b2d01bed0e778c2ed2cb7f22e2bcd977b8697a5ec8de1f1cc15674",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TemplateWebHome.md",
+   "size": 518,
+   "sha256": "b186fbc074be4979497f73cf80aa761cdae19e754ed234a2d5b868d877439437",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Testimonial.md",
+   "size": 479,
+   "sha256": "a3132c7ab3096dd06e128dca0d373f77cbdd744e8910e68693fc51120d89be09",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TextField.md",
+   "size": 453,
+   "sha256": "2f15757b34b4d89e3a12d5599131faf68e0bcc08806dc8fc8009318e18cc9f39",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Textarea.md",
+   "size": 495,
+   "sha256": "a293561d7836b5beafee92f416c89f9be436524e458d6acd0b7abed66c9b750d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TimePicker.md",
+   "size": 490,
+   "sha256": "7ae0bc080591153b131e74b5a7c190fb4585d96109d4d2a10d15d7ee0a4a696f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Timeline.md",
+   "size": 463,
+   "sha256": "7c49fd18f100ee8269894978c53bc4d925b2138f021afffc17b6f6e053b15276",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Toast.md",
+   "size": 470,
+   "sha256": "b377e6f7b535ece5316174c98d0fa9c1187752100eaf04198b549a4ace6dd29e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/Tooltip.md",
+   "size": 454,
+   "sha256": "15661a38d787e7db5415cfe918d3707b3d70c772efe7f741e6101fd484c2a382",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TopNav.md",
+   "size": 493,
+   "sha256": "f163d85c49e3618de6a704f43810e858c942d80ea4f35e49c13d9c1353fae057",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TreeView.md",
+   "size": 459,
+   "sha256": "a544fa552ce956417440a25b6a4a4f25dfc5b15b0cb48c8370d764092300ecb2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/TypeSpecimen.md",
+   "size": 470,
+   "sha256": "ca1c754e3ca5f7f9e9b5e21aaf98e3000a8077fa42821acd104b7b4039756636",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/components/VideoShell.md",
+   "size": 497,
+   "sha256": "4292dd9c3cc78be2c05a111dca5895472f2caaf4ef1e757865046b91e0d4946f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/api/tokens.md",
+   "size": 91393,
+   "sha256": "155b3b4c3c2014299b71c625d40d1220a2907ae89cb2292160839a240b9e46ef",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/archived/source/build.py",
+   "size": 23511,
+   "sha256": "2ec19305e0b8de1e0d692e8a0a6dc2d576b900624e1834f28604a8b62600bb9f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/archived/source/checks.py",
+   "size": 4519,
+   "sha256": "7b6d09d5e8e9d1548caa88ca98c0ae634042056af190ba567636b0566bb52da9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/archived/source/colorlib.py",
+   "size": 3495,
+   "sha256": "8c3deb401225ac78a8d303cbd33c7a2d2682baa7c8867e8d17110231790cd934",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/archived/source/model.py",
+   "size": 26733,
+   "sha256": "3a9f4ab8f961a30a3ba169350e6b7fb751f5740fad8962411daca9820f279d6d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Accordion/README.md",
+   "size": 1364,
+   "sha256": "0b1ecb81b682a1f597026287dc94270d01982d82c8cc14b536c57f3d19559801",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Accordion/preview.html",
+   "size": 3538,
+   "sha256": "4b880d0eaff7d581660503aefe283b2319fadbf4727d44398b1496773ad92003",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ActionSheet/README.md",
+   "size": 1382,
+   "sha256": "e9bf38682cff424ff7b47e01eb9d6914577a5611ca86bb8aa80ae3e3f30b1682",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ActionSheet/preview.html",
+   "size": 2835,
+   "sha256": "100eac664cb34b39e697a31669b75ed1d8ccb0bed64372343102020beef48d55",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Alert/README.md",
+   "size": 2082,
+   "sha256": "e410c44eba1e899cb8efc4ff07194456332d80b8e41ed586fd6449b376390b18",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Alert/preview.html",
+   "size": 11205,
+   "sha256": "5f17e7b77b2fa520f79cc5cb74b99e8211d37a1bc51aa3d878aec79032c9a447",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/AssistantChat/README.md",
+   "size": 2095,
+   "sha256": "1001b56bc6d91f2669c9bf017f6da9e8a7c258757289f83f65695a8ee47f05ef",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/AssistantChat/preview.html",
+   "size": 11076,
+   "sha256": "3f1c416a3a4fea0d2f6337787b24c0e5242cc2eb6df86804a13de395ac6bba59",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Avatar/README.md",
+   "size": 1508,
+   "sha256": "104ebc87fe9d36f6dc2722571dd00e0ff01714eeeb24e9f8a6eff23ad75f7d72",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Avatar/preview.html",
+   "size": 2987,
+   "sha256": "f85606f43493afc8ae2a8171777d42928ed6c923f2bb1d9a922217305e8ce781",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Badge/README.md",
+   "size": 1018,
+   "sha256": "029125349ac230b25c2a0d3dc6a38c48d247dc5494fd36596673dbe82e576aed",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Badge/preview.html",
+   "size": 2361,
+   "sha256": "e8923895411df7cbaf4b7c960c303e01e71a9a69e17287b9b6191fbece215f6a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/BottomSheet/README.md",
+   "size": 1438,
+   "sha256": "1105c564fdc767a405d6388ac008067de743ef9d5e012c455f0565f7481f2a36",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/BottomSheet/preview.html",
+   "size": 4585,
+   "sha256": "8f548197bf87fc1774a4172bd96a7610219fb0c0a8e0fee1a31c938089cf35d3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Breadcrumbs/README.md",
+   "size": 1150,
+   "sha256": "1e50873c601eb79d6ee886ec5f65227a21008988adaf84d5386ce47cd224e02a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Breadcrumbs/preview.html",
+   "size": 2293,
+   "sha256": "79da1405db4f6d41f95d8c43a1273707491f3dfb3b338ceee8f5216179364e60",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/BulkActionsBar/README.md",
+   "size": 1339,
+   "sha256": "93885d53650dae4ea03686cb8a92e4cf09cc7db06018b86474d62e2c83486f16",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/BulkActionsBar/preview.html",
+   "size": 4652,
+   "sha256": "1e06390ebbe9d39d21e67495061e73aa268dbba9bafac1a366d7701940372fb9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Button/README.md",
+   "size": 3949,
+   "sha256": "4b744f258b73942200870b0b01f9c142e5389b8139152f5cb318e1b22074dbdd",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Button/preview.html",
+   "size": 11128,
+   "sha256": "0e6f6f79863f7452d027ebf32c8bc5d2c5015cae885c3ffd95706c7f47ca9a04",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ButtonGroup/README.md",
+   "size": 1470,
+   "sha256": "15b604e8c111fbd289e1222bba071ac61aade1fa0b527e102d905dcee76cfd17",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ButtonGroup/preview.html",
+   "size": 6871,
+   "sha256": "a048ba6af5db321617b1d56af9052a12fac4112ae88c8ca08fb7d4db49ea9dad",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Card/README.md",
+   "size": 1848,
+   "sha256": "8a7566d49f10e4a51b1e9d67bfab21f54f2be5bab1c95a03e6e2db6e155644a9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Card/preview.html",
+   "size": 4713,
+   "sha256": "72cc0f5763d7d0f8739e504201c64a4ea84a459ce45cfd56a7c60ba1f14ed525",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ChartKit/README.md",
+   "size": 1972,
+   "sha256": "7e3ebdef88cbe163abdd3ab84f2010a20afc59a457f040a50ffcb3abecd8ad7f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ChartKit/preview.html",
+   "size": 7890,
+   "sha256": "6163feafac9747e8a89016a3dc25e94dc199530133785f3b6915d0bc953222e0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Checkbox/README.md",
+   "size": 1725,
+   "sha256": "23801ed7e21290df34e22f860e061f70ab3eecf7fd0f4b5ce54480cb01fd630c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Checkbox/preview.html",
+   "size": 4164,
+   "sha256": "77d3a675cc0eb87f1e6d04759b345f1701023b3089b7b0ecd7fc99e496a4094a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/CodeBlock/README.md",
+   "size": 1397,
+   "sha256": "c1e479b7a542c1c4868d4ce43081d9b0dbbca5b9df59e1a0c94d8346a1169552",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/CodeBlock/preview.html",
+   "size": 2423,
+   "sha256": "deadd08354b21f9cb05c1fce3e963806e8b3561eb61ddf8fd666d839e8dd2d4c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ColorRoles/README.md",
+   "size": 675,
+   "sha256": "21610393b94ad5ee29c99c88814e1cf373c802de2faed79d056cbda3a7f6548b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ColorRoles/preview.html",
+   "size": 8623,
+   "sha256": "8fe7872b3dd52c1070b71fc918c4a29afc5b4c8ca8066b0488bbf730bb16b56c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Combobox/README.md",
+   "size": 1927,
+   "sha256": "19abaf33da5f9eb478e5402a0171fa4e7852765eabe3dd8d60d69cd0540e07a8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Combobox/preview.html",
+   "size": 8403,
+   "sha256": "cc004ff465b9a7006871ab9246e4ef4502448a71a4ce1893b9d545c573781178",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/CommandPalette/README.md",
+   "size": 1813,
+   "sha256": "86724e02c214de7831d13736ff34bf1c2e7249bd16774abd757cbaf9e7a2e240",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/CommandPalette/preview.html",
+   "size": 8943,
+   "sha256": "ceb1f4f15b1101d00added6e3648e6595c36d99f86279882f75a6366886fa82f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ConsentBanner/README.md",
+   "size": 1722,
+   "sha256": "ff873051c9dfea23620ee5f91c8b91eec90224fb9dce7303b1d845baf460a9f2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ConsentBanner/preview.html",
+   "size": 5483,
+   "sha256": "39616be3dfddf911b2afec886a83118a4739a50e4a684a052021da0d5d9b635d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ContactForm/README.md",
+   "size": 1409,
+   "sha256": "fcc9ea13a19cf1410616058512b93830ba5e149298a7e742c4c70a5b1c275a10",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ContactForm/preview.html",
+   "size": 9255,
+   "sha256": "382b5a8e06ac837c75922cc8bafe7c7ab1f730e0308946a1f8fca080625cc590",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Cover/README.md",
+   "size": 415,
+   "sha256": "c7c52266fbbaf402d7edbb7ec23b217da57a509feb3a3e25f2cfadc1714b087d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Cover/preview.html",
+   "size": 3336,
+   "sha256": "bcebfa2e789e160be70f033a51b153872b5570ea867bfbadb58e398b83ca0f24",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/CtaBand/README.md",
+   "size": 1124,
+   "sha256": "6e45ac80d44da0e9b18f0e9d87a13503bd070aaafe3e6315b89756d8a7c78aca",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/CtaBand/preview.html",
+   "size": 1714,
+   "sha256": "c2be5ce56e0a05743cb20388cf874d0adaf45eee7daf4605338884f77b33e138",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DataGrid/README.md",
+   "size": 2314,
+   "sha256": "89d819116d7c610f1e7e06546b7293c6ac770e2d5fc82eb27eb63bf3440639ca",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DataGrid/preview.html",
+   "size": 12524,
+   "sha256": "ef4223bf5a87ef91bab39f603673eff88f0ac842d0638069b88b07e256e32e09",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DataGridAdvanced/README.md",
+   "size": 2049,
+   "sha256": "f32c51b28123d046411690c414c2c0df115c917b9717ee48d0b1dbf16cbcef0d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DataGridAdvanced/preview.html",
+   "size": 7867,
+   "sha256": "9e0b49f7e499eabb3460f53d97558ec8ba2aa12717d1400ba26b09b79e5fad0d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DataViz/README.md",
+   "size": 880,
+   "sha256": "03b6d54346dcbbd302f7a998662604260c1ec729fcf9979350526938795375a5",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DataViz/preview.html",
+   "size": 4155,
+   "sha256": "12a8f48ecb67057398bcc7ebbd1abef173eb1545a6cefd6ec92490615af61158",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DatePicker/README.md",
+   "size": 2397,
+   "sha256": "6b2ab8210fd9792aab8d3bc612d6c861eaea78ba9f9c512960429e2f44727a50",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DatePicker/preview.html",
+   "size": 13839,
+   "sha256": "3565ff63860b4d84136b057356898f1bb1a589fa661b9de961057903fc813357",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DateRangePicker/README.md",
+   "size": 1632,
+   "sha256": "e489dab41588f8f0adbcc5f16298eeeb4562e00836b12fdf42953f896cfb196a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DateRangePicker/preview.html",
+   "size": 12980,
+   "sha256": "64c83edd76be917f2c517fdd70db5f0904f757bdef98744df1d1f95e538da440",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DescriptionList/README.md",
+   "size": 977,
+   "sha256": "6a84857c7898680aaa6b0091ce1d03941b03676b86a08c87711860e47228e0b7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/DescriptionList/preview.html",
+   "size": 2718,
+   "sha256": "1a892e85baa7c7e4d7ec81a537b84d27305d0ab6fe26607239c8b2031e1c13be",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Dialog/README.md",
+   "size": 2026,
+   "sha256": "60ab45392abf41dfd0bfbd5a0ae0f40ec36a209d8a8a6d70515cec394a528c56",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Dialog/preview.html",
+   "size": 6876,
+   "sha256": "354441e735257e4267aadd507a3c21c496c334dd4e8204459f64442b748249a4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Divider/README.md",
+   "size": 1583,
+   "sha256": "e3e40934a2d2958dc6248d175bfa84beb1721a68a82fa4382d8c86bbf4a57a33",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Divider/preview.html",
+   "size": 5196,
+   "sha256": "5d8e22333112611339d84e7c245d900ddb236196c327872346c05109aced640c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Drawer/README.md",
+   "size": 1500,
+   "sha256": "fc3d5979097b5f2124a99dc28871aba59a520dc57e031751cae7930b24111f52",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Drawer/preview.html",
+   "size": 3931,
+   "sha256": "6df3f3ffb486c056cbceef82f37f6c3b8b9650796ab42856f9ed59dce6459196",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/EmptyState/README.md",
+   "size": 1434,
+   "sha256": "525f2e5ce6000ea58bad5912847a174cd7caba2257ea59245858e2d219dbd7d3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/EmptyState/preview.html",
+   "size": 2923,
+   "sha256": "23b789378ae73fad124e5fa82a4616a560740e89214b5b6b9df29f5a8487d7ca",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ErrorState/README.md",
+   "size": 1454,
+   "sha256": "ba3ef8976f890c643b4a3fe6935040497e4d487bca9482db293bfcb0c524a45a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ErrorState/preview.html",
+   "size": 3211,
+   "sha256": "8c13e82ba215d8d0f2d968cb155862773b91404dd493433acc175182a37027d4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/FAB/README.md",
+   "size": 1474,
+   "sha256": "e0c87e556217f2ac2b7a27a1cf8a87657c1c11aa8f7281116f70e30a972eeb98",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/FAB/preview.html",
+   "size": 5349,
+   "sha256": "51d7119b66f66b4aeef4f8cb0e745c196496db7c846c0ac8a0226aa625075525",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Faq/README.md",
+   "size": 1212,
+   "sha256": "883c3bf789017db6fd2a4ec685938975daecb4c7db101fed5ea4f99b2d787791",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Faq/preview.html",
+   "size": 4637,
+   "sha256": "56201bad8acc524820cb58978f28ebe517d7da4b9c4fafcbc4abc44e7de5b767",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/FeatureGrid/README.md",
+   "size": 1106,
+   "sha256": "88f9f598b917f2ea73c7c7d5067c9b017dbe9fd82739d263ed6381de8a28a726",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/FeatureGrid/preview.html",
+   "size": 5121,
+   "sha256": "7e8022c6d7857b7179e3377654a3ae13595555df7d2059153ed441889c1ab9eb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/FileUpload/README.md",
+   "size": 1898,
+   "sha256": "f03f7de02deb612f8c640a44bdcd367155f4aa3f7ed8d201343d9f583ecacb29",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/FileUpload/preview.html",
+   "size": 9038,
+   "sha256": "1a639dc55c3169a4939fae3fc3f355481c56bf9cdc60142acf0ca92fa767efc7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Filters/README.md",
+   "size": 1635,
+   "sha256": "d07f24200674e7c440945251bd3c3c22db0086e683bb9a71ca846fedf0ff74fc",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Filters/preview.html",
+   "size": 5683,
+   "sha256": "9660b3c29350bd1e0db05fd20c7edd327102925a5c36fd2056d81a873a735d14",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Footer/README.md",
+   "size": 1234,
+   "sha256": "748e169bd172ca564f4fc90fd64b1bf9a376a9e0e8aa2d92367eb6dbb9015890",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Footer/preview.html",
+   "size": 2611,
+   "sha256": "35801b493713c68e55069b4cfe74f0d55f2a09d72cccc2714fbf27b713ca42f8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/FormField/README.md",
+   "size": 1505,
+   "sha256": "a841dbfc4d188b87847b7a0b828b31bd861b5b214d44dac220ee7866683560c8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/FormField/preview.html",
+   "size": 4939,
+   "sha256": "694f024e3fb184c32c266e9d3f4ad6734e0b635a5d345d9de1f2d6adeea9f284",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Gallery/README.md",
+   "size": 1215,
+   "sha256": "e3c76c0ee375f290c9d497399471c03f05b0a4d06f71069b7143ec9771b0bf18",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Gallery/preview.html",
+   "size": 6135,
+   "sha256": "4c24ce08eb5d441264006327b75e6f66dd28f9708871436a8b1b40a8a5ccb03b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Hero/README.md",
+   "size": 1341,
+   "sha256": "2e0450f6d0e1062d4ee37504d926db5c78119519e133ec334490acc7d425eb0c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Hero/preview.html",
+   "size": 5094,
+   "sha256": "7497721bfcc5898c1521bd63706956d944480977516de73869558b41b4c7b7d5",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/IconButton/README.md",
+   "size": 2004,
+   "sha256": "0c62e4d2050a511c62573e99cb962c9a1aae3677096927193a23697cf0c6129b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/IconButton/preview.html",
+   "size": 10590,
+   "sha256": "c0d0f3228ba255a707b0082e05cd3813ebc1ef4f1396e41bfa55868b2b4fe8e2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Icons/README.md",
+   "size": 2109,
+   "sha256": "dc20f9b3c725a919b1238c233ef4c39d514b76ecc1d9bf0955a522f1f225fb29",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Icons/preview.html",
+   "size": 57215,
+   "sha256": "d8353025ec9710fc0078416231700efa74b65baf55c736d9a74be9a5d7360628",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/InAppNotification/README.md",
+   "size": 1221,
+   "sha256": "841fd491fa4cca059ab803df965e31f5716d82ac50ee59cac4ea41b15e5f55c0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/InAppNotification/preview.html",
+   "size": 3773,
+   "sha256": "049e78b9369a7ff53b185db9aa03045e83f9a29d27ad9974178c768a490d9ec1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/InlineMessage/README.md",
+   "size": 1330,
+   "sha256": "d7a5bf361ae98c85b5c83884942f9ffb0cd96a5c45030ea4a2b98f27eb6c36b8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/InlineMessage/preview.html",
+   "size": 5293,
+   "sha256": "115ce1d3e11e71ecf4e88f1e66ce1d57a053c6fb81342071972625b2f76b99ec",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Kbd/README.md",
+   "size": 990,
+   "sha256": "b0b06c1892d3a1cf4230b5d3b59851b454f141c7df692a2f375924cd73812db7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Kbd/preview.html",
+   "size": 1489,
+   "sha256": "20c19808f8bf10ff575213c7749d95457089485523dceed743fc410a8b051f8d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/KpiStat/README.md",
+   "size": 1581,
+   "sha256": "94c9f96548abab9086cb29f8ba5a5002ee0d7809115d74ffb8277082a298c8ec",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/KpiStat/preview.html",
+   "size": 4130,
+   "sha256": "d688fe855235e97436c5520ec67133318f3f29e07377cc40b62912074f00a682",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/LargeTitleHeader/README.md",
+   "size": 1227,
+   "sha256": "676324252d8262d4627875b30a90d06a2558d51dba26b53d5663ab790bbbf69d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/LargeTitleHeader/preview.html",
+   "size": 3938,
+   "sha256": "768466a3fe2d2c200775adeb03e007e01a9ad70376a95a347f11c75815793d1b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Link/README.md",
+   "size": 1382,
+   "sha256": "1eadb7d5ca73532e081032cbbbb490f529151c432b5c1057af6d8cdb0f88fe5e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Link/preview.html",
+   "size": 3613,
+   "sha256": "167f2bbf850d288f4ec0dbe594476d052804e2a75ab2181f7cce63c6fef928b9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/List/README.md",
+   "size": 1530,
+   "sha256": "4e95becd402f460c5e441260d8a15630a2a4435194ca4328ad30f849aac33167",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/List/preview.html",
+   "size": 5270,
+   "sha256": "13b3d19b1ea377034c58c7b5005a4aec6c36151284b14e5e2d50f4c22c985a5c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/LocaleReference/README.md",
+   "size": 890,
+   "sha256": "18c714fef0e431959651843a959b98b0a9898719471d98de7ba0bf4974f8624a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/LocaleReference/preview.html",
+   "size": 6519,
+   "sha256": "77de53fb7d86954ddc13a38971beb25c89f314ebfc930fd562f8d7cd0581b38f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/LogoStrip/README.md",
+   "size": 968,
+   "sha256": "1f7f87dd6fce82b41839ce58ec69f20340f0d809ba3c3e6572e101927e8a526a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/LogoStrip/preview.html",
+   "size": 4747,
+   "sha256": "496a641a2765e7e729024003c3592952f55e5ec009e3ad3e2b41bbdf8363ee3e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/MapCard/README.md",
+   "size": 1338,
+   "sha256": "6131dd16b7c66e21b9407e3e95091ccaa2bc6323224126900ea225c80b5df227",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/MapCard/preview.html",
+   "size": 3812,
+   "sha256": "ef500e3d7220c4118b089d0cbc64bec4e9840da92d76b8bda72b513414e63cad",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/MobileDrawer/README.md",
+   "size": 1877,
+   "sha256": "9f33597c55f72a4f5a802961cf7b6f8a3d9ceb3cb844f676b009574186824f1b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/MobileDrawer/preview.html",
+   "size": 7194,
+   "sha256": "c51286851ccd5ac62b0b0466216328ee31241bafed000f9d3b025db6adb0e3b4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/MultiSelect/README.md",
+   "size": 1674,
+   "sha256": "adfa51ea47095261b2d0af51e64924efcac563a495b3bc8807f65664584f66df",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/MultiSelect/preview.html",
+   "size": 5307,
+   "sha256": "94e86cad75a4642aed272a930e7991b8624805c654ca8473421e92c496ea33dc",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/NewsletterSignup/README.md",
+   "size": 925,
+   "sha256": "a72d48b941a0665a88a8699874df893f9338ca7067a965e36c0bcdc05f5188ee",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/NewsletterSignup/preview.html",
+   "size": 4018,
+   "sha256": "7a6c94ef54faf42b47d6016dc0b774cbd80912bd03ff98c7b64f64075f05b1d8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/NumberStepper/README.md",
+   "size": 1501,
+   "sha256": "b55373b8e7b4fdeabd52c30ee03d6a062822a022b6e2a311ba8d911ec0d23058",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/NumberStepper/preview.html",
+   "size": 5393,
+   "sha256": "eb0e15abcb25c30b0fe21c243dfbd164a25696db1cad76a8e6b63d815ccc9c37",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/OfflineBanner/README.md",
+   "size": 1317,
+   "sha256": "12f4de4c70b33e0dd4c2e78203203c743417febac998fe34cfb0534c3cc41174",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/OfflineBanner/preview.html",
+   "size": 3604,
+   "sha256": "ab8b0d08587146f669e48374b9ad66b673bff7167f314647d9fea79f7ce98cc7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/OtpInput/README.md",
+   "size": 1379,
+   "sha256": "9cc0827e90a91bbd235bbc91f8ec181e4938e82cfd81fc8c8a1384378a3fb091",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/OtpInput/preview.html",
+   "size": 3713,
+   "sha256": "cf143ebd71ab56a4a1eeb17a02227a789cf586fd0eefd09f4eedebc651f8fe16",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Pagination/README.md",
+   "size": 1821,
+   "sha256": "8ea0a7666ae0d097effb89994d5084a62611231bc24930e12912c503dd9e7637",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Pagination/preview.html",
+   "size": 5240,
+   "sha256": "7c8eb6dc9e1cb5a461367811deb7522e8fe5ff884c9df6bc692909437c891b59",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Password/README.md",
+   "size": 1849,
+   "sha256": "7cb8b2b529edf602b6ee8f70d1adc1eaf98602251f0ab23fde569b4aa4a6eb6f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Password/preview.html",
+   "size": 6991,
+   "sha256": "2328d53cddc12934efdb97792f1d1104bd00fa935185e78a06d96e3e389bb257",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PermissionDenied/README.md",
+   "size": 1438,
+   "sha256": "1a0267dc8a6c4433488134c64f89307e30de476f1fe4a908f4544ade267b9a7d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PermissionDenied/preview.html",
+   "size": 3025,
+   "sha256": "fc7468ab2d8e361bce0659e2b34dfa29af9a462e7da60f13c233a62ea69fab0f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PermissionPriming/README.md",
+   "size": 1221,
+   "sha256": "ba003f7c72452d8dd9458db55c03fccdaafd0dbceda2fa3896e8fa0cfed0de08",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PermissionPriming/preview.html",
+   "size": 4736,
+   "sha256": "3442734fe36c7e739237771ab4a67beee4476f2391b7d0eb53a40ca45a21a47e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PhoneInput/README.md",
+   "size": 1761,
+   "sha256": "4ec1c1d1116eacb2d78de7df2afe5146d332a576fac089f418ac7196982c8e48",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PhoneInput/preview.html",
+   "size": 9951,
+   "sha256": "4640cb8f7174caaa864ea5c7b10a09efee6c03b50b92a372f0b17e4c6a7f9b6a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Popover/README.md",
+   "size": 1408,
+   "sha256": "52a1af03e857be1c6589111c02faa26029806528c05d460bffde194943d7c02a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Popover/preview.html",
+   "size": 4517,
+   "sha256": "e3f62f8af0433fe86ec2fd8c6de41c473bedab55c95de79e63393459c115868f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PriceDisplay/README.md",
+   "size": 1076,
+   "sha256": "02b5d792ebab976e169d1d4d36dcd51fda3994399e9e5eea4ec9bf83479cff3b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PriceDisplay/preview.html",
+   "size": 2069,
+   "sha256": "cada73525dcbe001759225de4df9ad3cd4b2ad59fedccfa3f4b217c51d0092ad",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PricingTable/README.md",
+   "size": 1437,
+   "sha256": "1e1b4cf9a3e52d1921fa987050814704374e24d0327300c572c577505bbf7729",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PricingTable/preview.html",
+   "size": 9689,
+   "sha256": "0116b7c372f6e2264ce149ba9c23079bc8fb69be4d92f459ced923611cc88090",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Progress/README.md",
+   "size": 1471,
+   "sha256": "136f162ed1d512e07371aa20e61d0906adbbd6a08c99ee47b69f89fbf5d11340",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Progress/preview.html",
+   "size": 4395,
+   "sha256": "648081177bcab3bb363199913ba07b9b3c6e8faa175390a8ff31c07a7cd17f90",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PullToRefresh/README.md",
+   "size": 1100,
+   "sha256": "dbf3462783291fda4db09361c51676309c715ec5c2c494af5adf95ed525bf814",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/PullToRefresh/preview.html",
+   "size": 1753,
+   "sha256": "ca49fc80925a3ef7a050dad0465dced55221d88eb6abe4642d50a2281992fe23",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Radio/README.md",
+   "size": 1504,
+   "sha256": "8b5369ac47c12a9e6bf1e2d0093308913ad5a8c5975ae24c4790d31c88876313",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Radio/preview.html",
+   "size": 4365,
+   "sha256": "d4112b0ce43c4095fef0fc7bb03684ef3cf4dac59c5ca1d7887acc8751051bc1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Rating/README.md",
+   "size": 1261,
+   "sha256": "96b8e0d0828d53a0b51117acfa8367a30d9be1c154a5fab5bdcc2febffc05ffa",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Rating/preview.html",
+   "size": 8990,
+   "sha256": "a7782331c6c0d9347a3d3745aab16492d26610ac5c75b469a7bf0d43f0fc44f3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ReskinDemo/README.md",
+   "size": 961,
+   "sha256": "aa15c244efeb8f62d72c83b9090ed448184d10c51d88de66dd61f26cadf98f47",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/ReskinDemo/preview.html",
+   "size": 6029,
+   "sha256": "8c4ddd9096aebac59f324e9c8c24bb8eaaa526c4339438e177dd26796c305c7e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SafeAreaScaffold/README.md",
+   "size": 1238,
+   "sha256": "fd143ae16684817cdf338e50403df536cca1eb94d27dd3a557d9f738c4495115",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SafeAreaScaffold/preview.html",
+   "size": 6005,
+   "sha256": "118ea6b74a283a07313e57f8772bd21cb18d6aa2ca2b185f0d5019dc51de0e94",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SearchField/README.md",
+   "size": 1381,
+   "sha256": "02b94e7eae927993dd12ed0993650d983b30f6bfb49e1271b08dfff47be3e2bd",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SearchField/preview.html",
+   "size": 5866,
+   "sha256": "81557f48defd72569b1532c9a9ea02175ce82570c7187239e527f64077304a71",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SectionHeader/README.md",
+   "size": 866,
+   "sha256": "1a0cc018c879b64e5612f7d5a9633e5568ce9d24b800dcaa0f8480d898224c1b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SectionHeader/preview.html",
+   "size": 1555,
+   "sha256": "8817c53bb837f445ed5554cb6a9914985a637709d46d3c0a81582ca2c616ad68",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SegmentedControl/README.md",
+   "size": 1639,
+   "sha256": "d7c3b1d6e191bcf3b449fbc21d90d49452b6ed40ead6bef40a143d20b4f08005",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SegmentedControl/preview.html",
+   "size": 5309,
+   "sha256": "f2fff650a16c648ba1b550883b005ad813afc0d4fa30669872928650966adcc7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Select/README.md",
+   "size": 2009,
+   "sha256": "139c3356720e43a53d7223346b8a20f2523e8ff24a34aca0c35770f9e132dc2b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Select/preview.html",
+   "size": 6644,
+   "sha256": "f8015bfaafb4d72bdc44d84ba9da9c4d0ecf1ab7818e8f4c0954aa7fb55120eb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Sidebar/README.md",
+   "size": 1815,
+   "sha256": "b16743b9b7e357b3e71c68c3b1bb797c5f00ba0e186503c54c76de0afc092265",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Sidebar/preview.html",
+   "size": 14746,
+   "sha256": "681a77acd89a19146480ca3ed2b0b4e4b0de06c72cc0974131b1b4fb7c5ed72f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Skeleton/README.md",
+   "size": 1192,
+   "sha256": "8fc3bc06ea53af4075f7ecf9141b29931e502e4a373355ecd433321fac27592f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Skeleton/preview.html",
+   "size": 2214,
+   "sha256": "1a9bb7eaf28ca621cc417d174a901d00c0fddd772e6a906058b02c1b22e9e882",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Slider/README.md",
+   "size": 1699,
+   "sha256": "90676e038ca376f830fff3ce769cfac3ebcc0d58e2ed2832b7f68a6b1a3656af",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Slider/preview.html",
+   "size": 3636,
+   "sha256": "d72d506157ac58a5bb4c8e902c4efac6abe34cc1dc359740f3746860f13d1104",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Spinner/README.md",
+   "size": 1663,
+   "sha256": "4ac3e46c8dd016aad188997b3f9fcaefcb0a7ad8a12187a1abeee0f54ce07d4b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Spinner/preview.html",
+   "size": 2357,
+   "sha256": "85e806a4446992f117eca329a1554ccfb6a9b785a688ff4467a60415d8e5d057",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SplitButton/README.md",
+   "size": 2126,
+   "sha256": "ac3d6c32ea6bf33745a190771fde7de49eece18063282e9580a32edd22944a3b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SplitButton/preview.html",
+   "size": 8147,
+   "sha256": "7d8f7f9a6fca93931d537306a945e6677efc4cf29d56490cdb51f87b9b9c173c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/StatusTag/README.md",
+   "size": 1803,
+   "sha256": "af6269a9724475011c9f9064a7aed45de227e99e740994ad6e58479ad10979bd",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/StatusTag/preview.html",
+   "size": 7356,
+   "sha256": "7b166ab3a2e557ec4c3450f9585164ca81474d9f303a3073dacf3be57b06123e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Stepper/README.md",
+   "size": 1504,
+   "sha256": "d96de042f65259bdbd45c1e2359e86c382b5b2c5931c21d0b4e00a64ffc4c207",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Stepper/preview.html",
+   "size": 11795,
+   "sha256": "66403643bd9001d688e4160524d8f04cd677bbcc2f1a8d1d67ce23e029939a1e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SwipeActions/README.md",
+   "size": 1612,
+   "sha256": "1231481207c37fbb4ef3fa55221d302599090ffba166967b31a421f489c5a6ae",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/SwipeActions/preview.html",
+   "size": 4512,
+   "sha256": "83b2f58c8b2a20ca5613398fc134e03976e399eba0fe6ff7f6bc2c3a31fd1436",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Switch/README.md",
+   "size": 1587,
+   "sha256": "ab3f92dee5e91b247a022fb3cfe46566be6a58f920ce7c400075d5d8ccf6851f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Switch/preview.html",
+   "size": 3740,
+   "sha256": "c3550cc53839374a7e1ecdcdadd78089e2f9329487592030ac1ae7250ea6be81",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TabBar/README.md",
+   "size": 1554,
+   "sha256": "1269183490daa99de22948f789082bdf8101544563b20f6afdc72cab8c5931b8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TabBar/preview.html",
+   "size": 10849,
+   "sha256": "23003f85d79eb71cd1feb84178369d84e7909565d6409f8810b501fe952b7687",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Table/README.md",
+   "size": 2262,
+   "sha256": "b4e225dfe2ad44b227c2a230a4d265c48f8d97f0ea63e09fa5db9d267f20dca6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Table/preview.html",
+   "size": 11621,
+   "sha256": "985f691dd2911383e653994dbfd991588a8059f1d07ae08b80e6c553c13b17be",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Tabs/README.md",
+   "size": 2349,
+   "sha256": "3a0dfc2e772a18060372bf09af7160e0382cde1c976b77e33b9cd5b4a2737f01",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Tabs/preview.html",
+   "size": 2600,
+   "sha256": "14024b2425b5757370cb8d1a40dc47e370ccdf90003a6f596a6487b60e3d46d6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAdminDetail/README.md",
+   "size": 1163,
+   "sha256": "e5acf2c746daf4c097714d7126fc659c38a7d15237422aa89a760c8d6f88dc1b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAdminDetail/preview.html",
+   "size": 11685,
+   "sha256": "0dfa5b71506dae122ab5ed7978d3c22083aa89d042fa971691b78d92ad091244",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAdminDetailStates/README.md",
+   "size": 2388,
+   "sha256": "e6e3ef3b72814726d2541b1389fada5a8adeaa908bf3dfe7571842ee4ebd18df",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAdminDetailStates/preview.html",
+   "size": 12118,
+   "sha256": "d6906f55b233f8589985a2af3445afdfb8c77a2077cd2bf18da2e3e574460740",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAdminList/README.md",
+   "size": 1072,
+   "sha256": "7dcbc79e8040e3dbd6973933d13748da278f2373bbc85a8af39671069d74a67f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAdminList/preview.html",
+   "size": 12497,
+   "sha256": "bfa9a3807459d7c9654fac3a84d4ccf484184b3e25389e796c568e989dcf6e7f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAdminStates/README.md",
+   "size": 2568,
+   "sha256": "ac47da266387a9806e8b364b4cfe790738605b5df12884e42eebcd858e6cde10",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAdminStates/preview.html",
+   "size": 26209,
+   "sha256": "aaef2b0077048bfae1f2950ca2e475cfe1128c23c6351d455c73d33f2686fef3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAppHome/README.md",
+   "size": 933,
+   "sha256": "e534cce976ce41930cc492fcbc76e67df108884c1d3482474ae6a1d9872a1994",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAppHome/preview.html",
+   "size": 9389,
+   "sha256": "c6b70be1d5d69383ea83403478fbbb3077b90eff9e6a47875f37c639dc330437",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAppStates/README.md",
+   "size": 2458,
+   "sha256": "8c9b5d65cc54534f771548fc68966656b67d292bcadb56575f41c8a45dab8597",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateAppStates/preview.html",
+   "size": 10924,
+   "sha256": "6d867d1e3350b77fe331609c313f497f72b4c6483b298b74cda5827e1dbf147d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateBookingFlow/README.md",
+   "size": 1186,
+   "sha256": "fd0ef3163581913610ed9d61aef734a25f027c7dd78d5f60d98b106dd22e003e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateBookingFlow/preview.html",
+   "size": 8689,
+   "sha256": "0dd6de9447ddad4df055ea159ebf9d0b223502026363f0d4365f64e3d4cbc5c7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateBookingStates/README.md",
+   "size": 2872,
+   "sha256": "ce1438ddf74f745b7a3935f06cc7354efa09f2eaf849fa2a53b7cbbfc489a8f4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateBookingStates/preview.html",
+   "size": 14496,
+   "sha256": "9f837276975fd31674b00350a7325067d0815c3db5a0ecef5d436125f3449fa6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateVenueDetail/README.md",
+   "size": 1321,
+   "sha256": "0f885ac58839b51cc86ca15d983adb244432be375f929d79a03f88cfe58c84d6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateVenueDetail/preview.html",
+   "size": 9174,
+   "sha256": "1548ddaf92b8d6551be6d76468f1381765e64c17c8e1431183840fcd594b290a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateWebHome/README.md",
+   "size": 1109,
+   "sha256": "63e4dff28c4ad4a1a2472b292fc13bc8cf6c89a5c8dad586051f14b8fc9752af",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TemplateWebHome/preview.html",
+   "size": 10896,
+   "sha256": "c8789a086572b2603e7f213c303d80424d8e467a033938e00cfd79cf7f442b61",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Testimonial/README.md",
+   "size": 1176,
+   "sha256": "20e9a9b1456fc3b5ec3b535e60e48a86f7d2a8f9bee538790edd7f2e5bffb85e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Testimonial/preview.html",
+   "size": 5479,
+   "sha256": "863dd5ec5d38ffee49fd7a8074dbcac5e650cbc017c1cd7bee6d53a29f18670f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TextField/README.md",
+   "size": 2225,
+   "sha256": "7f691f09d1ee709d1014a11e2ece840b1d8bcfda9123daac7cdc812c4d5b447f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TextField/preview.html",
+   "size": 10362,
+   "sha256": "29be1b689ea7d65323af0b138d302021c2114637d538f94d153dc5ff0b00d339",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Textarea/README.md",
+   "size": 1901,
+   "sha256": "46c008477c2f0ccf46f7be9b0448ea5584c97bb36f857de34c47adef2e0adec1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Textarea/preview.html",
+   "size": 4214,
+   "sha256": "cd3ea6f2f6d18fa3b40528407a722aca6db27e0286f9091541006cc9db1a32cb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TimePicker/README.md",
+   "size": 1123,
+   "sha256": "a75e53b8047b3b3a29d1d1df7ed9e8b9892f0404b3c076c3b134d0ffaa3ddd07",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TimePicker/preview.html",
+   "size": 5972,
+   "sha256": "a8ed9773f1679d9ff5dabfe2011f575950d5ab0b3c9ffe7f3815c9f353017291",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Timeline/README.md",
+   "size": 1335,
+   "sha256": "8f79a3bc24d74b1fe287f83650bebdbe07c2673adfb6270507a6bf2a660e995c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Timeline/preview.html",
+   "size": 5095,
+   "sha256": "4b1452c8fbb80e6aef01da51e40e045705e7e6a95cc458674259bbf62ad6fdaf",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Toast/README.md",
+   "size": 1951,
+   "sha256": "abd36347197243be522fcefe611bc8e5a8292002717fecf170329e2d7ea9a2c9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Toast/preview.html",
+   "size": 12005,
+   "sha256": "e8694288b8f01b85f7fa4c5ffab9150e0ebf3277a87b8883e9bd6645f43e4292",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Tooltip/README.md",
+   "size": 1389,
+   "sha256": "801969e8783b773b1c5035b8999620e592a5510325563fb9052c3e931ff46a4c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/Tooltip/preview.html",
+   "size": 4427,
+   "sha256": "3752f1b754affd5f3db29ecc875f88524b072ea71261cb6017d146b5b3418717",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TopNav/README.md",
+   "size": 2137,
+   "sha256": "e0174634e2d394aa78ccac8198a3b7b95c524ca8779c02f2c6fa0c2d8e5fe870",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TopNav/preview.html",
+   "size": 5438,
+   "sha256": "fa2fb76f8a0f34d5cce358baf27d40e11892f1e25b0c72809c006b641e28125a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TreeView/README.md",
+   "size": 1440,
+   "sha256": "3675b51106bec0dfc8ae573b88f18efa45b7118aee0d5bd5b58c2058e804994b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TreeView/preview.html",
+   "size": 7309,
+   "sha256": "539a9d385414b9c8f39d45902cceebdebc42474a7a170f9210e3fda79b3978c9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TypeSpecimen/README.md",
+   "size": 636,
+   "sha256": "b28c84b7d98a10e64541b834801f19d090f6667e95333c560e4bd62008cf8979",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/TypeSpecimen/preview.html",
+   "size": 10937,
+   "sha256": "b4acaa96ba959e4e96cfbf5242c9e52f2020c9d32e4d48b7fce2048751e31f36",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/VideoShell/README.md",
+   "size": 1336,
+   "sha256": "f2a27c5b51c01cfcd6901a25c4706cbaaf9f462a758e7be513861d55a4ebd877",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/VideoShell/preview.html",
+   "size": 2261,
+   "sha256": "0738f3099cda4f88713a2af72e66cb9aaf0b5636de1bcc4f3469f32e606945e8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/components/bundle.css",
+   "size": 197888,
+   "sha256": "edaf5d6528a1583f120e943255bc8af3267c326041d29a2307fea76a6047b7d1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/ak-components.css",
+   "size": 136941,
+   "sha256": "416a7836871893d32b88a1c1f3a76469f5ffe8a0d7274f7040ae28728318b915",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/ak-default.css",
+   "size": 71771,
+   "sha256": "edf6d57fbe6adccab98b9c8f44aa2df3fbbe9bef5d3c2b9b572ffa0d975d1ce1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/brands/demo-aubergine.css",
+   "size": 43948,
+   "sha256": "cd22631fa9f524da459249dfd3ee9389943e30a22cadc5ad7bef5d15a5553d7a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/dtcg/ak-default.resolver.json",
+   "size": 1472,
+   "sha256": "68968a0c68dfae96999446eea64950ae979159e86fb417e553764f82b589977d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/dtcg/base.tokens.json",
+   "size": 114123,
+   "sha256": "24fa6c235f703f2287b95a844010674ae46ccfcd9aba58fccdca365c53467ed5",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/dtcg/density-compact.tokens.json",
+   "size": 1499,
+   "sha256": "017ebcba15a1d665e85a4d510918829dc634d5b55d8c701742183b94b86fab90",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/dtcg/density-default.tokens.json",
+   "size": 1499,
+   "sha256": "c05eca9f3f62426fe91b315ab7bf5001ed69b9a1f674ff000a591b4cbc7bcff1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/dtcg/density-touch.tokens.json",
+   "size": 1497,
+   "sha256": "12ba3a93406770d945a8580f07ac8104799861eb84def6ac207cfb76f7dbc01f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/dtcg/mode-dark.tokens.json",
+   "size": 19612,
+   "sha256": "db35f579d64435d39d7d72f72d5ef55d925b703b02eaae77e77b4654f32e6d64",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/dtcg/mode-hc-dark.tokens.json",
+   "size": 17600,
+   "sha256": "6e715e0a25b22dc178a82c8a18cecbbcec861945c9c9ac0518bf84be395acec3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/dtcg/mode-hc.tokens.json",
+   "size": 17135,
+   "sha256": "37ffe908b67af1ff9770b1e5dcf1432b66e19e84b4fb042199e5686a2a646d5d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/dtcg/mode-light.tokens.json",
+   "size": 21478,
+   "sha256": "a8e3f4999246c40de96a20b437334e99619f14ccc6ec83841e445c5a9839cad9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/expo/theme.ts",
+   "size": 18328,
+   "sha256": "ae49509ea03e5b0a5ed9e90887931f9cf0bc3052649c0df60ebe8a6a0a4838f1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/fonts/README.md",
+   "size": 1495,
+   "sha256": "62626727f23ad0187a9dc033eb76cd4890d47fcf947f3314873904351871e36d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/fonts/font-face.css",
+   "size": 3547,
+   "sha256": "a2bf18dc0f169acce0e356c2eef387847b5d5c1386a3dfbad1217252395f44de",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/icons/icons.json",
+   "size": 7314,
+   "sha256": "b7b779e3c3f7d461060e805be9d5a39f41fc209455018e7a2fb1f971a10d5765",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/icons/sprite.svg",
+   "size": 19578,
+   "sha256": "b53be709cc137f893707c1d66d1eac8a6a02539d5b929ae905df821236644932",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/locale/format.ts",
+   "size": 1241,
+   "sha256": "3dfb05e4f22981dd17346bda799352a8fc7bbe459b9a9622f6f9a8ebf74dadb6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/prompt-digest.txt",
+   "size": 17136,
+   "sha256": "61e34d8c29d7ee7b0c01d37333f287a6bbe86579c0717123bd209ccc12cdc225",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/exports/token-map.csv",
+   "size": 49233,
+   "sha256": "794fed466d88774379d176c332e9c42e794c4ce271227848db5ac43a1ae6c86e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/foundations/01-brand-layer.md",
+   "size": 3647,
+   "sha256": "b31fc1cb86549a7a598f5046ccf10682a4a6dff2ac44da31de28c9fb009bf3b4",
+   "tracked": false,
+   "duplicates": [
+    "ai/AK Default/source/templates/brand.md.tpl"
+   ]
+  },
+  {
+   "path": "ai/AK Default/foundations/02-color.md",
+   "size": 23907,
+   "sha256": "6cb0b57cfdd3194e34028d5f11bb1be77d1525a11a5a54bcd5996215632ab5f1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/foundations/03-typography.md",
+   "size": 5963,
+   "sha256": "0626791b514e7d974795efab0869845c7f7c368588e61bb25448bf8c3e29fd51",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/foundations/04-space-layout.md",
+   "size": 4305,
+   "sha256": "0c57a16fa99fffe884a9abccbb02e15ffc458532a718e5511649f0ae68ba6bcd",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/foundations/05-motion.md",
+   "size": 3553,
+   "sha256": "21aa326505b84f21f02a2b66c0a15b90d97f29ebf898a66f7fd8954eef9f4ea3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/foundations/06-component-inventory.md",
+   "size": 15781,
+   "sha256": "b7e71b922b7ae5bb33722312f30ceeb67452d0d2e2a708228e2637d82d1e4f50",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/foundations/07-iconography.md",
+   "size": 1737,
+   "sha256": "596235a531e33e5c04475db13672fe42f6538fbb6c4eb06187064eed5c28a290",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/foundations/08-locale.md",
+   "size": 2036,
+   "sha256": "55dd8d6fdd466a3e52e5a061496e4b1c880562a47c4a2d6093cd562318b8319c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/foundations/09-sample-data.md",
+   "size": 2834,
+   "sha256": "c4e39759ed8066759fefc6415d45ef6d9c2424b119f3f54e32e01c48b54ecfcc",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/foundations/10-content-glossary.md",
+   "size": 2973,
+   "sha256": "dd9be1ac5373b49ff4f4f61699bd15017c64a02e06ac2927d45c6f7cbab1d65a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/governance/governance.md",
+   "size": 31528,
+   "sha256": "e62e8993dd5f025f73ad44c9dc3194d25d08b6d519c38e0f63cc72266630e777",
+   "tracked": false,
+   "duplicates": [
+    "ai/Claude outputs/governance.md"
+   ]
+  },
+  {
+   "path": "ai/AK Default/governance/migration.md",
+   "size": 6216,
+   "sha256": "0ca2b20cd14b1691b72d5a78b61a9900e9b3a28203e7a0c7d209b88f84291b1e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/governance/qa-report.md",
+   "size": 53979,
+   "sha256": "09fd842d1f87da28cbc6b20d3e9056e0683527dab3c9ad288f30f7783ae5265b",
+   "tracked": false,
+   "duplicates": [
+    "ai/Claude outputs/qa-report.md"
+   ]
+  },
+  {
+   "path": "ai/AK Default/manifest.json",
+   "size": 28538,
+   "sha256": "0cf5655ba8120ba5e85bd0dc78d349445b100a23eaa9a2863b64b57331da7a94",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/README.md",
+   "size": 2476,
+   "sha256": "46d19ec31a10246870cd11935ab07828a3550ef91e07a02841dab3c52f508a53",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/angular/src/lib/ak-button.ts",
+   "size": 1982,
+   "sha256": "5a4fe5ddad0ea341e8623b15aa923c446373a0abefa163f7ebdbb1e22f78ff32",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/angular/src/lib/ak-choice.ts",
+   "size": 3511,
+   "sha256": "67ea75fb502c5ace03dc00adf5e6e8ee55a3575d5f4152f327c63b074ac2f52f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/angular/src/lib/ak-dialog.ts",
+   "size": 2782,
+   "sha256": "5b59672537303135f135d3771bae82a88afbd138fcc86d78f356fa8ddcb4fd12",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/angular/src/lib/ak-tabs.ts",
+   "size": 3019,
+   "sha256": "121924d576c67daf411f13dce202e317fb8ef9148b8cd5772d57af529686ec0a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/angular/src/lib/ak-text-field.ts",
+   "size": 2970,
+   "sha256": "1b4242a88fbdb92d297459aad1e6a6782f661682b5d609b17289612b8f88741b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/angular/src/lib/ak-toast.ts",
+   "size": 3743,
+   "sha256": "1e318b8110b44d58e1385847f5d581af31292a76692a29451da56ac3d7f139bb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/angular/src/lib/ids.ts",
+   "size": 173,
+   "sha256": "1fd161ba81e61d636076be5d8a7c4c44b7072717d529f03d12adc6d7f8f15cfb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/angular/src/public-api.ts",
+   "size": 199,
+   "sha256": "163f8e83a05fd1b4d769de9afe9daabdee3529effe362bab3975620b6448160f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/expo/src/AkButton.tsx",
+   "size": 1779,
+   "sha256": "cbb1d743d22ea4f4853a8bdfc2d593f2ad8cedaef6543cf7f1f742570603d3fc",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/expo/src/AkChoice.tsx",
+   "size": 2611,
+   "sha256": "d78a44b8f2c7e3033a6332fb99f48bd1f7cf0594a181e6b6b35156011109c8c2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/expo/src/AkTextField.tsx",
+   "size": 2234,
+   "sha256": "e2af3f0a38bc2427923bf6a096177a8d6e52267b5e2a357d7c607ba86ace25a9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/expo/src/index.ts",
+   "size": 231,
+   "sha256": "a32044714377753e6125a78f4ba609cd89b658f5e38d4ee02922d5b7bb047419",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/platforms/expo/src/theme.tsx",
+   "size": 2958,
+   "sha256": "f1c93f784623746f5aa079c55eec2e0d707af0558c269b796d28d43b2d0d20c3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/accepted.json",
+   "size": 944,
+   "sha256": "b4ee93bd51cf2709f9de04aee7a77027ba08cc6ae01c21b0493e402cc9ef3c71",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Accordion.yml",
+   "size": 779,
+   "sha256": "cbea51dc70a6d484f5f847cbd4dcca61e89546ec2e6e6b851ae5402ad288e214",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/ActionSheet.yml",
+   "size": 709,
+   "sha256": "f710e2630151d4669d21efbeb22969a49eb011bf12086adb339fd5666a84c18b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Alert.yml",
+   "size": 1830,
+   "sha256": "acbb90761d8f5b6e2b7511b146dfc5dd30653e8ebd13839109dc24e3522c1d93",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/AssistantChat.yml",
+   "size": 2376,
+   "sha256": "a91de006c2c24c12468a115ec2b89c473f013a9faed257d1c2b70f3f0ada8618",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Avatar.yml",
+   "size": 420,
+   "sha256": "521794190b36d08c0242009dea768a3c59450605131941e33a14040a673204bf",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Badge.yml",
+   "size": 263,
+   "sha256": "dd9add9eb09140131ed8ac304fa861783df72ff73d3028a2075dbf5c4cd7cafa",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/BottomSheet.yml",
+   "size": 692,
+   "sha256": "2cbcef8b49ecf59514bc7d13bd2783b76b801adfe8d6a9b87b8abcefb8f892a9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Breadcrumbs.yml",
+   "size": 959,
+   "sha256": "0febf603049cc99f49da43bfb3b3971049bc46726b4a35076c7357dc7a8c5c54",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/BulkActionsBar.yml",
+   "size": 688,
+   "sha256": "29f09dc6b95e1a93de725771d3fac04abece73623eac0ae2787696f454c4d948",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Button.yml",
+   "size": 1822,
+   "sha256": "38f48051c05b86c1de10fc5909e12424a0a2a6748d1c17642b79fa48fc50526c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/ButtonGroup.yml",
+   "size": 615,
+   "sha256": "5a75c2e6bba3da7d8e25f4da5572478b06ff72013f7d6386b8e3e56586dd521c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Card.yml",
+   "size": 1011,
+   "sha256": "e7460e8cd62b55b7546023f5c10de285f7d56f75ba221d52be66bdeda8ad561c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/ChartKit.yml",
+   "size": 1203,
+   "sha256": "60b966c9e35e59d31ca363e63cf6f02160dcdfd0e0ad009dc6a3882fcdc58880",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Checkbox.yml",
+   "size": 1727,
+   "sha256": "a9905c3582be449869b32f0ca8b366e4a0e4901144954d10c85b24e82c761582",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/CodeBlock.yml",
+   "size": 513,
+   "sha256": "6632dcfc51b35d6af888d09307d77dc46b4aa9278306fdd0d7174f68d837a3dd",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/ColorRoles.yml",
+   "size": 3242,
+   "sha256": "23527ed94cc9a19157ac2e6f96f44621e90abd53cfc83016f0361b8c6453920e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Combobox.yml",
+   "size": 1590,
+   "sha256": "839e9ce6ce487399c300310e6a1f8c3c62dd7d74b48f6bdb5e00f91eac555c8c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/CommandPalette.yml",
+   "size": 1663,
+   "sha256": "64d04942e192a0f0e85f78abd4f05f81ee2d8fb904c42f9c565dc0c32a24be69",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/ConsentBanner.yml",
+   "size": 2249,
+   "sha256": "90dded9728e6059bfa5b25dc1707b06ecda75092c0882975974f7fac955bde22",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/ContactForm.yml",
+   "size": 2906,
+   "sha256": "6d8f60fce5fd9d23808d871fc13b50c64e590cc5b801fcbdffad7e37bc266734",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Cover.yml",
+   "size": 246,
+   "sha256": "555107c8a872b2ec693f8b287bb1f9057ae129dee12040ed4e1ab29fa8c4cde5",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/CtaBand.yml",
+   "size": 774,
+   "sha256": "57dedef06406b229371a0bfbb7c9d5d9033439682f281edfaefa3d99e7cde594",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/DataGrid.yml",
+   "size": 5990,
+   "sha256": "3449ff9427dbd8628886ceebb1bae6dd2dd4e60ed283c1f4cc32a7f1491b470f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/DataGridAdvanced.yml",
+   "size": 4427,
+   "sha256": "c4fd96ee33437cb2890627d9e2afae40bb468ee8ad00a981a2c63309a0d038ac",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/DataViz.yml",
+   "size": 2299,
+   "sha256": "64372f725d402f526ff379e00ebf6f4d1a576a6e101f404a5b054d9bb62d6d78",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/DatePicker.yml",
+   "size": 10467,
+   "sha256": "f114837c9f581232077fa3ef48d863d9c320da537231f0a23bae0124dd9b5bc5",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/DateRangePicker.yml",
+   "size": 11086,
+   "sha256": "44672c0b28b682723f34fc235bf9dd853413cd59c51df18f4d08f7559fad9f86",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/DescriptionList.yml",
+   "size": 1010,
+   "sha256": "bf1a9a6fe85d7a5820c296f4c1daa0f95386ba934cb0a9ebbc988b67cd9e36ec",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Dialog.yml",
+   "size": 1746,
+   "sha256": "248b2738493d67b81d100d6e415c3f2f34aaceb79e3476210f3299241c779e6a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Divider.yml",
+   "size": 764,
+   "sha256": "a187904f827ff71dbbb87818ea17429a414c3655a07e5b3fd60f6d2521ed8387",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Drawer.yml",
+   "size": 1210,
+   "sha256": "792a5d1afa50bf11319e97c90fa10da74e9bad57646ea2677b4050b6422108da",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/EmptyState.yml",
+   "size": 649,
+   "sha256": "acb38ce1b8466284fc03c95b7365347629e8d427a48c1590a6d00cd1eae132eb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/ErrorState.yml",
+   "size": 778,
+   "sha256": "d1d212157e4720c6176f9ade2b59209fcb520900421ecade11a9ead462430d0d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/FAB.yml",
+   "size": 756,
+   "sha256": "ef63443a39defc063fa37655f4947fcebb2196308bd47129f9fb908763a6ccb1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Faq.yml",
+   "size": 1116,
+   "sha256": "a5080adc34e56a3eb0a5b98a2adb78ef73a52454308f9478e30034961f850d5c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/FeatureGrid.yml",
+   "size": 1648,
+   "sha256": "1484e76be927e15dbe29f159f9a6e6020516d9ed5821b1ad74788ec013fae200",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/FileUpload.yml",
+   "size": 1859,
+   "sha256": "9c1c386d1a4dd29d94773928a7461562c2425438ceda9b232ca8c8f9e7a4b525",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Filters.yml",
+   "size": 1545,
+   "sha256": "e3e6f863f43f8ef188a480905bc6016f6eb61aaa1df1e3d9e4a7d9c7f4b8f597",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Footer.yml",
+   "size": 1979,
+   "sha256": "0bdf5a8ff3b0bc1a7672b60e98ed6b40abecbe74e15f30f32afed52ca90615d6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/FormField.yml",
+   "size": 1348,
+   "sha256": "1891fc1d2fbbdb338345e7e898f05f553472d7afb61af52ddcad51dda5aec270",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Gallery.yml",
+   "size": 1551,
+   "sha256": "8ccfd3a086da3cc7b2a6f5302e99b2b02045ed099cbcb51cc5df8b22ec505d9a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Hero.yml",
+   "size": 1440,
+   "sha256": "b4377bae919f07b897837f847bc7eaf98f6f5270261f8b9916e0d6c0284bd8ac",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/IconButton.yml",
+   "size": 932,
+   "sha256": "f9fef86148b5a9d9fa929445f32e7621026a614ef9a40a52d521c111a940d1b0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Icons.yml",
+   "size": 1620,
+   "sha256": "ac2e603056600d49c4e83be8988c7094ca1664bcbbbb2b08197215fed8908248",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/InAppNotification.yml",
+   "size": 715,
+   "sha256": "920f3bfd8e1c53a8837c3a34c44e1278e62c5c486ac4930f63475f476db5ae16",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/InlineMessage.yml",
+   "size": 752,
+   "sha256": "72ff1915115a1e8b92dcad1ef494223dd60406570aa4f733b1db9f8448ab8518",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Kbd.yml",
+   "size": 426,
+   "sha256": "82f77751eafe9423242d5ebe9823e2adda98387818e11666dd61b50c2076a98c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/KpiStat.yml",
+   "size": 904,
+   "sha256": "295d4db33e7faa9cf95c93544dfd23378dfddfb049a553a17249ae40f0411e10",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/LargeTitleHeader.yml",
+   "size": 565,
+   "sha256": "2304f4fe2f9c137f6db784e12b6295dcd45f8a50285e7977230b88b100c24ac2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Link.yml",
+   "size": 1002,
+   "sha256": "fb1a1e3388bf547c00d038697ef598f07d02b7adf7ba02e80383fb9b544c42e5",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/List.yml",
+   "size": 1217,
+   "sha256": "7e77b9c91291c4e7c5ecbd93132348d41a6d6a501609d9bf409f68cff75a2984",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/LocaleReference.yml",
+   "size": 5752,
+   "sha256": "02ada836922cbb990445677e408d61719239d0562c39e8e7571574851f297192",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/LogoStrip.yml",
+   "size": 977,
+   "sha256": "b67352c52dc7ba2b2a0b300ccc4a87dca8a823d4d8ce95e0e8f03709bffc319c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/MapCard.yml",
+   "size": 1044,
+   "sha256": "2e487577d892bdc36b0c2b5276bca4ff957d32e667ec1b798b1ebeb34441a691",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/MobileDrawer.yml",
+   "size": 1574,
+   "sha256": "7a90ee0be7a6ec286d2aebb8a924b0b080957c51e6b60060725c1c2896e36d20",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/MultiSelect.yml",
+   "size": 921,
+   "sha256": "f98d2a006408b5511a53976b8833719baa08d4b4c0ce2f7641f4a222b0fb4546",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/NewsletterSignup.yml",
+   "size": 1047,
+   "sha256": "b8db0ea072eec02dade8e870f5d757bf5eb848bf832912bda971b77bbcc80dce",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/NumberStepper.yml",
+   "size": 841,
+   "sha256": "7912a20cb5315033da4c3ef4a275e500fd1069af877acc54d18756203e05c432",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/OfflineBanner.yml",
+   "size": 593,
+   "sha256": "58c8c3ad2c0fb1c5442490ad8f444eaa2169eb92628c8818e26ad951cad9697b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/OtpInput.yml",
+   "size": 1056,
+   "sha256": "c4b75bc184f14ac36d07647a726028fd0f966585dd5931c892d1ed480e8e41e0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Pagination.yml",
+   "size": 2035,
+   "sha256": "d82f79b73a4988610ea50d636e7f05b9dfe2ff2e1498ae8f69ff576e3c405cff",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Password.yml",
+   "size": 1145,
+   "sha256": "f6c431669e0654cd55d708d6e3bec36fb6c7993fa5ededa3251ebb425cc2e03e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/PermissionDenied.yml",
+   "size": 662,
+   "sha256": "deafe2d9e4be249423e528164ba873b2a594b52eced9cce12d0fbbe9b6ef3f7f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/PermissionPriming.yml",
+   "size": 829,
+   "sha256": "b2dcab619792361ee59926371e8005921373a82313614717ff6e19efe488a27c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/PhoneInput.yml",
+   "size": 1488,
+   "sha256": "be0df59dd2c4a23a399dd920c03c685abcd205fbfee0975321d240ed786afc61",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Popover.yml",
+   "size": 850,
+   "sha256": "b0a6813db007803aed8290642a0cea5dc63f24f174d4ae9d97ba553f1698f3df",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/PriceDisplay.yml",
+   "size": 603,
+   "sha256": "747e7172eefab6da90b2b5451931e4344501a28d1c0e4a534c9aafd72e40ccac",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/PricingTable.yml",
+   "size": 3967,
+   "sha256": "984eaeaeffa8c59b5e7b7eab78d91bb31bc65bd9f5beaaa9f3c86292925f80d7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Progress.yml",
+   "size": 1086,
+   "sha256": "64cda45ffbf8772ec04ed791c0b12f3065cca757c2227d4ed96820ca7fed859a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/PullToRefresh.yml",
+   "size": 442,
+   "sha256": "bf6daae55b3a7f6e9148676f8d0c78a9f8b19f866f6db07960102d2fa748aa02",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Radio.yml",
+   "size": 1790,
+   "sha256": "c2637b5f0115ecb914c6c95c6eb357cd68903396460640dccd2b4c23fa553b21",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Rating.yml",
+   "size": 1030,
+   "sha256": "818afee436649d6f4c2745028d4b8d4bd7c63e12f9c0d10882d2a15c51b5fe91",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/ReskinDemo.yml",
+   "size": 907,
+   "sha256": "600849752644c0b9e09cda0bd4ee2ab0d16ff103519c9bf82566eb6f0da32eb2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/SafeAreaScaffold.yml",
+   "size": 803,
+   "sha256": "e41db874e752129f747dae1a8f7cd2611053443a36f05fc9be24696a06e5bba2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/SearchField.yml",
+   "size": 1091,
+   "sha256": "6a5fd5c42f3989f8bce3f5a08750f60bec3fbdb5ca225f3ae1716baa8aaec538",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/SectionHeader.yml",
+   "size": 642,
+   "sha256": "488426da12d63b70b9395a2ebffcf8777ddae7a7ffcd429173802960fc4009fd",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/SegmentedControl.yml",
+   "size": 1560,
+   "sha256": "9fe679ebf93d04adf19640dd328a02fe3ee5d0e86ade49e0f026ad4886ae747d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Select.yml",
+   "size": 1651,
+   "sha256": "c75d2c18618f27acbec6cf760db6f4586c17e795ffac82faaaeabe743579d80e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Sidebar.yml",
+   "size": 2656,
+   "sha256": "55d2094e9d4d11dadb77a057c032d493a954ad9a6bfc972eb9456d5d784a2d40",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Skeleton.yml",
+   "size": 183,
+   "sha256": "be0a1b5e89c474243b4c30bdd37ba98b7c36d1b811b9784e9d989c2e42a0bf7a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Slider.yml",
+   "size": 781,
+   "sha256": "05bde5740bfb49194d6729c1ce8a49037deb1f1372d19597b8e6d041e5d5dd9c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Spinner.yml",
+   "size": 683,
+   "sha256": "a76c9c457e75f5393992939ab9725d1703062fec13953483535637157ffcffa6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/SplitButton.yml",
+   "size": 940,
+   "sha256": "b06718b99878273fb9ad60b461713e238c929176e426da7636cb793038eee6f3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/StatusTag.yml",
+   "size": 639,
+   "sha256": "be04aa7caba17a014ba29f535da38a15a16f2886de2bdc82b8f102b948ebbb9c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Stepper.yml",
+   "size": 963,
+   "sha256": "05e6109e3b9e23c2500d737d46f004344fb208b068640e96576bf9e8722adff5",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/SwipeActions.yml",
+   "size": 406,
+   "sha256": "bf0709e63c2e5fbf9369e25aea5f03545e440e3580b3bba61cf18104b26a3265",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Switch.yml",
+   "size": 738,
+   "sha256": "2d23cebd59c30acc868a8d32ed139763fd0e9228e0d9a8e6f95f3024ae6b3d47",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TabBar.yml",
+   "size": 917,
+   "sha256": "c094ff79353c490fe7959cf634e80125175ed34fb47a0d74c040df9577f7b875",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Table.yml",
+   "size": 6799,
+   "sha256": "e97020cba4cbcd321774e92f1e693c8f9c9303c0af032594bb8cc4b7edd4edf6",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Tabs.yml",
+   "size": 779,
+   "sha256": "3055df3d91ef39c38be13f7193bbca204bbc36319c9dccaf9589c6ba860be75d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TemplateAdminDetail.yml",
+   "size": 3014,
+   "sha256": "cb9c06522dcac9aabe359694b2e271b672d8a4ae3b6148d35381523813793062",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TemplateAdminDetailStates.yml",
+   "size": 3826,
+   "sha256": "91c769c7cc5359a7322bada7f4248288079b5319d4ac364975cb7a4c901535db",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TemplateAdminList.yml",
+   "size": 4785,
+   "sha256": "7e71bbd7aca8a3978f51079181277706c61b2f94282c1581410bb3df43125931",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TemplateAdminStates.yml",
+   "size": 6448,
+   "sha256": "d2393260c2fa59a778e6ec1639f18ec87b5b48441146c43d3c0ed923966d89d4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TemplateAppHome.yml",
+   "size": 1246,
+   "sha256": "8017c26b4336ec32915121e4817309e2acc66635019f604cc879e81cd993ffc3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TemplateAppStates.yml",
+   "size": 2838,
+   "sha256": "f6f19d5752eead2d6d89ceec653d9d73a15e689377d6481aa331eca4a66c94ef",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TemplateBookingFlow.yml",
+   "size": 2314,
+   "sha256": "c0d9c662deff49182fd885f94492d5854b45398996bcf5eeef8b5038dd973c8b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TemplateBookingStates.yml",
+   "size": 4247,
+   "sha256": "ca89c7915e03edda3207bad1873501e4ca1c88e8a40943cab110642c520da71d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TemplateVenueDetail.yml",
+   "size": 2400,
+   "sha256": "2593498bc9aac0f01c4181dd0e22942fc63e084699cc1377e89eba20af98386a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TemplateWebHome.yml",
+   "size": 3583,
+   "sha256": "e5f490ed03eb0482dc8d8ce81b69fc49f5f41c2f1a679c4d248ec8dba203a24d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Testimonial.yml",
+   "size": 973,
+   "sha256": "c227c67e657faa25aa6e2c1eb48d5058a6250f33e8ddcd36c52279c1eb63e06e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TextField.yml",
+   "size": 1929,
+   "sha256": "631eb1f6be7ead5a14c105e5971b823e7e6e8ac5e4ed74ae1e2a553d15835df1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Textarea.yml",
+   "size": 1168,
+   "sha256": "7f83c250a2a393c9fd9165d33501acbc743af38694ea922a340d603b9976031c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TimePicker.yml",
+   "size": 772,
+   "sha256": "15af637e1769edc0270f973da1b9401649c6518a119dc147c84d9e0674ebe2c2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Timeline.yml",
+   "size": 1228,
+   "sha256": "787b5f309e01e9c49170bc9300d039f477eca75e7467a281da655c93e543ea9d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Toast.yml",
+   "size": 1833,
+   "sha256": "53ef807565e9b9a012a049d19fac94c7d8dddf9d425214e3057c33dc6ceeefc9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/Tooltip.yml",
+   "size": 513,
+   "sha256": "635d006f8e8862acc92f9b77791de417773d440ae2ded886ec3ea0ad92c6df02",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TopNav.yml",
+   "size": 1626,
+   "sha256": "03476692c038b8e5e118d750d49778e1647995e30ab9e4147f7506f4e4257e75",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TreeView.yml",
+   "size": 685,
+   "sha256": "6793a510917fbcb8eaad3430f4c526e68109b12d652f22f70b4dbf79590b440a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/TypeSpecimen.yml",
+   "size": 7123,
+   "sha256": "50506f8b9dc9b6dccda0ed90d3ae96fc75e07ce76e4951b425ef671e8de26c54",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/aria/VideoShell.yml",
+   "size": 905,
+   "sha256": "bca20b12d5c918838f1b9b82fea009effe0fd61c9c1b7b65d1198653510daacf",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/github-actions.example.yml",
+   "size": 1053,
+   "sha256": "31844e99638a16d882eac78e3a43a8092002c20357b785832af3e1cb355b4518",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/results/latest.json",
+   "size": 241,
+   "sha256": "e3d7715917e9952460abf089d77f0e1096d1b7c2d01a2e16c5fb5ca0cb6f1de4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/qa/run.ts",
+   "size": 26830,
+   "sha256": "e99f1065dd2e33564a413807c53061ecb69d4796b531328915982ece834f3ddb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/build-report.json",
+   "size": 15728,
+   "sha256": "9cd48d4695d4255b774e49dd3b8790918c0586139924e51f8c227e6614242f24",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/build.ts",
+   "size": 67580,
+   "sha256": "632f453c1db4e4238088e21198d5a6471782542622ca3cb2d1abab870d4a2763",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/checks.ts",
+   "size": 9392,
+   "sha256": "4fbaff6579df90b29efe0f6c86d587fafb18f0fe31adc82970cd0c86704629a9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/color.ts",
+   "size": 4394,
+   "sha256": "d3f5705765d04fe2646b28668349dfa6c79be53960fdc1eaea7921f0a12aaf42",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/components.css",
+   "size": 136988,
+   "sha256": "7ae1b4364308ac4a9f8eacd898013bc524fb524dd19afdffcb40fb6a6d27cc24",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/docs.ts",
+   "size": 92586,
+   "sha256": "6a48d5c3dbb1410390d66b2a508ca20ae4217e0fcaab4450e57eb0cb6c89937a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/icons.ts",
+   "size": 13438,
+   "sha256": "c0981914a01d41c149a309d120b6f56822514370bc72098f7e077f3c1776b895",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/inventory.ts",
+   "size": 10084,
+   "sha256": "c7fbbcdb474b9f0dc48e87fa870d8f350b25f248cdeee39be932954a42094f11",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/model.ts",
+   "size": 36912,
+   "sha256": "3df151cdb81ba0ba11ba1eb6fcf8fa2a8c1c07b25d73580038f822d82ffe2ce2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/preview.css",
+   "size": 4680,
+   "sha256": "dd0a828f8510ab3c8a62986133442d9c4b62b25017e0fada427e876731dce93c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Accordion.html.tpl",
+   "size": 1313,
+   "sha256": "6c25569f30da2a377f03757ad5baada9c53f8bea5a9c4d9be708c16e6c5ccd68",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/ActionSheet.html.tpl",
+   "size": 1446,
+   "sha256": "17280528697af29104c0c642331f6fd19779a871c353cb94e46b6c7f24753e41",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Alert.html.tpl",
+   "size": 2998,
+   "sha256": "4d8c7a0e00fde97c7a2f0526d66464a352d7208c5251236281cc24c8e373b868",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/AssistantChat.html.tpl",
+   "size": 3586,
+   "sha256": "137b81769443d03df04ab0bf8c1d49db76bfd0eabee315cd7fafc96c1e5a86fb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Avatar.html.tpl",
+   "size": 1347,
+   "sha256": "f8e483cf77a75fed75afdb01be91831f4ee2592a0c7766e746ebd92636af6a35",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Badge.html.tpl",
+   "size": 903,
+   "sha256": "29effa00488f0fc163b57a412521220d68bf232c06e17ca02602542d8a874ac0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/BottomSheet.html.tpl",
+   "size": 1704,
+   "sha256": "ff7166dff6b20c23132971177e78ff44586316bf67b8cd8353e0bc1b88f3de7a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Breadcrumbs.html.tpl",
+   "size": 966,
+   "sha256": "e00b299a6747e99738c63a7066e8d3ba988fc3bf8705abbc30ffad63900cd0d0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/BulkActionsBar.html.tpl",
+   "size": 1332,
+   "sha256": "87f8aed8f96aa59aae467e3be0e2f730ec84c46af782f85471757b7eeb4f454f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Button.html.tpl",
+   "size": 4338,
+   "sha256": "dc622fb340221d49ef0f9ffe46ed4b1ead0724c49bf75e249ae48f0f6c9fa6f5",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/ButtonGroup.html.tpl",
+   "size": 1433,
+   "sha256": "8362d1d5ce78be233e77d6843c0fb62937a90db19b1bb5a3f8214ffe7aeea23f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Card.html.tpl",
+   "size": 1640,
+   "sha256": "27d4d7479cde8e5a2cfe3a68d05d1291624c3cf438bfd7009bf6879c3fecfe78",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/ChartKit.html.tpl",
+   "size": 3908,
+   "sha256": "d392bd60faffb2cf27f6c7f7a1a042d8b379436c7c5460deff2a7ff1b980724e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Checkbox.html.tpl",
+   "size": 2106,
+   "sha256": "4f266430723b637c0983de54998cc5ad48ecc766740aa0b594a0af8f74c9215e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/CodeBlock.html.tpl",
+   "size": 819,
+   "sha256": "d009372d25924e13af4f7743bfc0df16432aaea0e45fe086bb8f18c023d4cf12",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Combobox.html.tpl",
+   "size": 2888,
+   "sha256": "3da209c52d376322035fa4fbad5b908e51057e7b139f1e23a44671b347f50078",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/CommandPalette.html.tpl",
+   "size": 2822,
+   "sha256": "069ae43cc26f2daabf374a76fb84e1a1bfbd638c23c23a6c2eedff9756dc7da7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/ConsentBanner.html.tpl",
+   "size": 3356,
+   "sha256": "77c2d27ec54ca6df1b4035cae15cb5cf1df3d6257c9ffb20afb45c39397446f9",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/ContactForm.html.tpl",
+   "size": 3921,
+   "sha256": "c7e853b7299a4943f09c606d5082b0b0b99051ac255ead198f0ec687229c3e58",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/CtaBand.html.tpl",
+   "size": 960,
+   "sha256": "fc872a3e39e6e4189d11185e00111a1484d661708c26f977fff210364a49fc15",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/DataGrid.html.tpl",
+   "size": 5051,
+   "sha256": "e4c98565db914efd1983b5cef8681926c3698d4ee385311cb38a7e16da6c0e33",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/DataGridAdvanced.html.tpl",
+   "size": 4085,
+   "sha256": "3e0a38df15e5b48a57192e0f295dd4c89cbb54d62b56c2999c30d32714ed7e02",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/DatePicker.html.tpl",
+   "size": 1840,
+   "sha256": "0255ab8881fe90d708ea050d91c66549b2b4be2436b04610a29f0195b1664a8b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/DateRangePicker.html.tpl",
+   "size": 1998,
+   "sha256": "0d3e8ffa37f6ebedf2eec86a10c405777036b1f4136c69081f3faa15810c3f4c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/DescriptionList.html.tpl",
+   "size": 1195,
+   "sha256": "33722acd51aaa304ac72a023beef15791a9a386ddd3759c9b74522d5cc81dbe4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Dialog.html.tpl",
+   "size": 3288,
+   "sha256": "34a27a536659de31127a698b99290a9f96eafe4aa6ed4a60ade5563b7802dba5",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Divider.html.tpl",
+   "size": 1600,
+   "sha256": "599f31091334bf2990c6d445e36c540ab98f1c67c645da995816eac373584b26",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Drawer.html.tpl",
+   "size": 1710,
+   "sha256": "296c2301b1ceaf8fa5e6d16e33408a66611040f7c6fa396e0f87da60be67a514",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/EmptyState.html.tpl",
+   "size": 1050,
+   "sha256": "d2ddce7f2147e6efecc8ac5aaffe1ebf0fea5edfdd9acead62b30e9486a75991",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/ErrorState.html.tpl",
+   "size": 1220,
+   "sha256": "6258e91f136c2cff705157c6e4487403f29d805681194fd5efa73e468b59020d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/FAB.html.tpl",
+   "size": 1778,
+   "sha256": "db94ff7a63c6a0c1229bab85430ac5052e560f40453ebd014b9c95680e7607d3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Faq.html.tpl",
+   "size": 1686,
+   "sha256": "de058a0b455b5766e0a68277d051aaae773065b2d63b4acd1e1c62790bfb4b1c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/FeatureGrid.html.tpl",
+   "size": 1829,
+   "sha256": "5e7a1d4adf6a6d64853b04ffc06f064e64cb1d1b11bccacd394492c892c4f4bc",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/FileUpload.html.tpl",
+   "size": 2721,
+   "sha256": "a1d0252a6f0581bc14a29188470f3257a04f682a016874eda4184743220ce44b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Filters.html.tpl",
+   "size": 2431,
+   "sha256": "601e802e7279b7815b51580c063b38429c901d7325e1dba692c4240ca39d89fb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Footer.html.tpl",
+   "size": 1597,
+   "sha256": "4e76e72a44ca6a1b5b3d57ce384bc81e5a753be64088d09e9a20a5ed9bbcbfe7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/FormField.html.tpl",
+   "size": 2441,
+   "sha256": "9aae2f77ff2c08a35bdeaa654d89e09e142b63d011648a77e7a9a3a5418c1998",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Gallery.html.tpl",
+   "size": 1655,
+   "sha256": "2c76ac95788c04d38c6eb0e414e3f856a7a131f730f38bf6194699ca7c1749c7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Hero.html.tpl",
+   "size": 1854,
+   "sha256": "6035535542786d0d20725cd9ee2d69cd00357487829f4676ed21a7dbb15ff4ac",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/IconButton.html.tpl",
+   "size": 2515,
+   "sha256": "3fc83b847f21c4758d0070d5b008ab4e5803e8813f976865e035b37a16d26d48",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Icons.html.tpl",
+   "size": 393,
+   "sha256": "4dd53d3598fcbd891d7d10f53c70faf893f6768034dd1a5806271db0fd3483e1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/InAppNotification.html.tpl",
+   "size": 1279,
+   "sha256": "3fa69926598b6ee614bd998fff990c881d516fb0d8b301ca4c39f26b7065d422",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/InlineMessage.html.tpl",
+   "size": 1517,
+   "sha256": "017b5c0d47ca67e7ab0dac81e284e4d96e7e71a5c5abf18f5b4955bc7e8873cd",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Kbd.html.tpl",
+   "size": 775,
+   "sha256": "7fde35b7236cf0e943a9657e9bfd5f55feae724de7abd673a4443b05c3140a47",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/KpiStat.html.tpl",
+   "size": 1755,
+   "sha256": "ff442519ffc062cc87254021645beee1197bb4f5e52f133624805151c0c2f158",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/LargeTitleHeader.html.tpl",
+   "size": 1208,
+   "sha256": "217a02f38901df1bdf72a6e318afc8e1af654738aab94772410981a3e507619e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Link.html.tpl",
+   "size": 1390,
+   "sha256": "eedf219fa90436bba10581834125234328c02e50f9fa7326f64d5703347cfd0a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/List.html.tpl",
+   "size": 2157,
+   "sha256": "e2e26c22eb06e5c6d7e82634fbd665fe28a6aa5eb8084ecca4d4f5f566b02bbb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/LocaleReference.html.tpl",
+   "size": 411,
+   "sha256": "dd7d0bd99b3789525f41d1db214861aff91213c5d48e427537b1baede750185f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/LogoStrip.html.tpl",
+   "size": 1218,
+   "sha256": "611864b2ef106e5740989c0584175d96ef24aea509c9fb807a8c33df7b31fbcc",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/MapCard.html.tpl",
+   "size": 1515,
+   "sha256": "2fa3629aaebe2b632f34a6a2516a579f3e9cd89ed6a83685524f4699b6a29477",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/MobileDrawer.html.tpl",
+   "size": 1883,
+   "sha256": "1cde416351244af361f891e03770d8d551cdf5330c70f53ad051eb58798f5398",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/MultiSelect.html.tpl",
+   "size": 2302,
+   "sha256": "66863b0bb958ff93ef2cb14e31dc9c1c5bb78419032eb541ffd8471a0e074b34",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/NewsletterSignup.html.tpl",
+   "size": 1672,
+   "sha256": "8d56f1864649da06f6a42e2c6aa1d45e0e082c351d4f336ec54625471b41e350",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/NumberStepper.html.tpl",
+   "size": 1890,
+   "sha256": "16f1b6e538b782372b22d11322e4d6b21ad4464abd04279d76652c175dbcb7c3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/OfflineBanner.html.tpl",
+   "size": 996,
+   "sha256": "13f2ce67a7c6a5dabb0b54204e7f6e287665205462992f59281d8e32682edde3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/OtpInput.html.tpl",
+   "size": 1708,
+   "sha256": "56dd6e7294a143ac652c67d460bacff6b0fa5ccedd2287b72dd02ce6bfdc29c7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Pagination.html.tpl",
+   "size": 2159,
+   "sha256": "9f8658afafac285e0ecd022d17e745698e13a9bf2153a00473101c6e334ff767",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Password.html.tpl",
+   "size": 2008,
+   "sha256": "cb4a9a785b2fdc41726a54714e7f9803bec25bea6fce1534b90a5169b82c57b8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/PermissionDenied.html.tpl",
+   "size": 1079,
+   "sha256": "c495dcb2d1ac9c980abea14c0fd013377d6518f1a9ead087ff8bb81f63cb6e14",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/PermissionPriming.html.tpl",
+   "size": 1498,
+   "sha256": "3a8b29d909b877cab565261c64c6d480e1492db29622ca59d7df34966a37064b",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/PhoneInput.html.tpl",
+   "size": 3372,
+   "sha256": "934345e17c01a0b1019fa26f995ebecdc3e511886837cc714869220b4698788a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Popover.html.tpl",
+   "size": 1463,
+   "sha256": "8c47250a5ac5c6f8969977ebbc584ecca45e95a8f297e12155a57b9bcf83209c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/PriceDisplay.html.tpl",
+   "size": 1208,
+   "sha256": "09912087b45cc9e640eecb3eae82140fd46d84c829d54bcb67a4ed05d0d9e995",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/PricingTable.html.tpl",
+   "size": 5782,
+   "sha256": "0ffb606e6c2bd1c5ceb84b05b51cc55d7970b4ff05ccee2c589aa7cb5c2784df",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Progress.html.tpl",
+   "size": 2229,
+   "sha256": "9cc3ce03ca45fb1ecbf53dc3f1147ccd22d342196f460c51efb086d24d8b4c5f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/PullToRefresh.html.tpl",
+   "size": 946,
+   "sha256": "6c0c66d1a67d127b84a288264022668ab026bac4532fb36e6cbd5c28d6bd704f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Radio.html.tpl",
+   "size": 2179,
+   "sha256": "0af04b9cb02de4ab9e58020e892b1a28b59880dae8db5ff6dc7ef4aff8351634",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Rating.html.tpl",
+   "size": 1904,
+   "sha256": "07bce0a9e6bf818dc5dd59bfee23716df54b2570305c08334eaad66ef71b762d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/ReskinDemo.html.tpl",
+   "size": 2187,
+   "sha256": "fcce803f20e87de9a91a2a8548fa081305f1b175feb12943b168460c6ffc570c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/SafeAreaScaffold.html.tpl",
+   "size": 1633,
+   "sha256": "05c3a2a6887ad6da7e69830e54a31b0698e8f4e2d1fa330e3cbf6c7e43158b78",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/SearchField.html.tpl",
+   "size": 1887,
+   "sha256": "c3063fda823e59c35497c9e7e8f3b7682a025c89e47b6de14e18465c835d9001",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/SectionHeader.html.tpl",
+   "size": 903,
+   "sha256": "efb53a6cecbeaf30d10269908267e7b725eb80243e9bcc481fa6e6f383214325",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/SegmentedControl.html.tpl",
+   "size": 1459,
+   "sha256": "cc3156992ac7967d2990123401e7e04aed2983a50d4e28b0aad248740b9bc318",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Select.html.tpl",
+   "size": 2504,
+   "sha256": "faebc2e973c9a8bdedc2c1806150fae9312b4592815d24a3ad417c35b30251b2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Sidebar.html.tpl",
+   "size": 3059,
+   "sha256": "79ef9d1ed2e3fd0602b3f75d49be35bb9184fdae460dc61435618155db2d97ac",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Skeleton.html.tpl",
+   "size": 1065,
+   "sha256": "1164f2b6efb7db2fab35898637b690216a850cda31921e21fa01cff49af3e0bb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Slider.html.tpl",
+   "size": 2064,
+   "sha256": "1dad7d0a8a86a5c22ac22c1fbe742a7353538498e02e93d027456be959e86505",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Spinner.html.tpl",
+   "size": 1390,
+   "sha256": "057e569803c0d15e72267c5f74c0c74a067333d0bcd3895215592a0bb47f0e63",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/SplitButton.html.tpl",
+   "size": 2268,
+   "sha256": "f4b2bb13b55a120d7d4a82e1d125fbe234bf6585f86220a0a01709b68dbbcb3c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/StatusTag.html.tpl",
+   "size": 2072,
+   "sha256": "2fd7268c90317ea2d0d0cbbca7908a513c4a3978603ab369ddac518681536c2d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Stepper.html.tpl",
+   "size": 1927,
+   "sha256": "04eae3e0745e0e20f3ff08fe714f8b3af398d1e6f25632a91d341c09e4acce28",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/SwipeActions.html.tpl",
+   "size": 1497,
+   "sha256": "892cdc91ac5885538178d067264e30fb551c604cbc6e2a8035f3de0e75500ef4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Switch.html.tpl",
+   "size": 2166,
+   "sha256": "30b75ee7c4e276ae9113cc29209a801324af9d503c81fea09dc64f51c18d0f99",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TabBar.html.tpl",
+   "size": 1410,
+   "sha256": "ddf08736f03968a822c79fe394d3a1db16014baadb50901fab8affdde7e5d4ce",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Table.html.tpl",
+   "size": 5091,
+   "sha256": "f909f910c6727c3ba12d8e000a5cc4d36a46ee038f6113123261b2b9b4daf329",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Tabs.html.tpl",
+   "size": 1443,
+   "sha256": "46052f41a948caf98394bc50d0c3f75e5be72a54138aa13fc3f1b01065e86e42",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TemplateAdminDetail.html.tpl",
+   "size": 4075,
+   "sha256": "2f8d68e4bda5692070fc5a62dc4ce8521d2ab102fa87d368ede6af2496ee2a7d",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TemplateAdminDetailStates.html.tpl",
+   "size": 5199,
+   "sha256": "f005a44273b1b6f13d935e576f7402fb159e23d16dee0305b256dbfa9376b33a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TemplateAdminList.html.tpl",
+   "size": 4667,
+   "sha256": "16cc54eaed55ba29a08dcb399e41b66e46dd2e8e51f22260af302a5419f424e7",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TemplateAdminStates.html.tpl",
+   "size": 9598,
+   "sha256": "372fec3d9eb7ec8bf9e1233d5ead7a7fb6e6ae174ed83243a059053844145c3f",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TemplateAppHome.html.tpl",
+   "size": 2318,
+   "sha256": "5086ea8ad4f14cb4d081e868409596042e71a5806bbd78411f9a5d04aed6dc60",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TemplateAppStates.html.tpl",
+   "size": 4304,
+   "sha256": "0ea05ada6e05a4b12d9264494b48ffe244acbe827fc9f3d12f02b9d736bfe974",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TemplateBookingFlow.html.tpl",
+   "size": 3500,
+   "sha256": "01265988b3af21003f29f8033e02c8aa669b437191cc9adde790a14cd916d428",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TemplateBookingStates.html.tpl",
+   "size": 6243,
+   "sha256": "90c4f466d24c24d0569ea559b75c0aa29d77482eefa40cec0031f87feadcb209",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TemplateVenueDetail.html.tpl",
+   "size": 3073,
+   "sha256": "d92e9ebda35316af6ce011d26d8a8162af36f9e7b442507fc2e8b4db97f80636",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TemplateWebHome.html.tpl",
+   "size": 4259,
+   "sha256": "5a0faa918efb384bbc03d4e8db1b2e16c52f9291b0c5f5805387818c7242e9e3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Testimonial.html.tpl",
+   "size": 1320,
+   "sha256": "f0a077a106c43394ba674ce521856544c298e47529f3bc097bfb42fc586da5fa",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TextField.html.tpl",
+   "size": 3682,
+   "sha256": "a51abab768478322f03e5163d3c5acde3278c0570aeeaa01c267492ad90b159a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Textarea.html.tpl",
+   "size": 2058,
+   "sha256": "68f55b62d1a68516e5197570e07d9f23e53911dee39e9a8c73eca94690e1b764",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TimePicker.html.tpl",
+   "size": 1694,
+   "sha256": "d4294378f591ed6d82ff9d56f7aa7e4d04cd8a5ec5c41bc1c8395c873e13ece0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Timeline.html.tpl",
+   "size": 1826,
+   "sha256": "d6c3b1d04516423ad67d8a097dab855bcbbac6c25fde2c7a7ac0c05cac846b67",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Toast.html.tpl",
+   "size": 3004,
+   "sha256": "d14c8b899353562900fa249181f04f2a2be69d948902f6ca394dbb30324533a0",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/Tooltip.html.tpl",
+   "size": 1333,
+   "sha256": "90c6af8c85130d57812ba19245c1ccd6f076a67b6f43757627856f1b043d1713",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TopNav.html.tpl",
+   "size": 2276,
+   "sha256": "d10c1a60351ef08500fd8af177ab0611c0518451104241c45f093d46d6f45b23",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/TreeView.html.tpl",
+   "size": 1917,
+   "sha256": "9094181c6e3b52058a78cce58f84b215ef8b2e9769ff8319c56196b2b2af2ab1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/previews/VideoShell.html.tpl",
+   "size": 962,
+   "sha256": "7849b4ad64d779503e3d5c49500da601eee07d0034b88973ee0bb0d2a5ea9946",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/templates/brand.md.tpl",
+   "size": 3647,
+   "sha256": "b31fc1cb86549a7a598f5046ccf10682a4a6dff2ac44da31de28c9fb009bf3b4",
+   "tracked": false,
+   "duplicates": [
+    "ai/AK Default/foundations/01-brand-layer.md"
+   ]
+  },
+  {
+   "path": "ai/AK Default/source/templates/color.md.tpl",
+   "size": 4499,
+   "sha256": "84c65cf1dbd83e5eb8857e4da0daabca35cc4c77b1b502c158788e55c8fdf3d2",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/templates/content.md.tpl",
+   "size": 2979,
+   "sha256": "5dd8b546234d061b6fb97db5106f6ad2ecdd4254c6bbcc568690a1264a9e6b99",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/templates/data.md.tpl",
+   "size": 2840,
+   "sha256": "bed7e5468f6007de7095f8ebcfd74b66768f445e56577f17616bbb72347fdc0c",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/templates/gov.md.tpl",
+   "size": 31534,
+   "sha256": "c648aede2a5a70fa8baef930dd06e8a9c5d7b119182853a9762924cfc3c217c1",
+   "tracked": false,
+   "duplicates": [
+    "ai/Claude outputs/gov.md.tpl"
+   ]
+  },
+  {
+   "path": "ai/AK Default/source/templates/layout.md.tpl",
+   "size": 3530,
+   "sha256": "bce4fda6aa04875a65b645379bd242838b9f5d54363172d069c325517ccccc1e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/templates/motion.md.tpl",
+   "size": 2933,
+   "sha256": "21ce13d51821d28b4f2c36a775ce2b58a16bf061bda1b37cca0ca29205097045",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/templates/type.md.tpl",
+   "size": 4008,
+   "sha256": "da703565892a3b97000df589cc04c2a7cd2e8f6bb6c019af1da173d0cd99f142",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/source/viz-solve.ts",
+   "size": 2921,
+   "sha256": "b508004461daf7c3bc7529f05533b9a613e6df747b7e0019d3b75485a4181094",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/tokens.css",
+   "size": 54172,
+   "sha256": "02569cf6051aec04ce245b0e81f0bc4618ed914ec399d7fa72ae296f5e486df1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/AK Default/tokens.json",
+   "size": 124792,
+   "sha256": "b39e4ea67c0c08ed4a25768310cab2106b93fc61d8f8b147d5aaac34a79892be",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md",
+   "size": 9233,
+   "sha256": "a6765df1ad4588270e7c22c802b8f59b89519699292b4e645e82720b3d8167b1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md",
+   "size": 8787,
+   "sha256": "fa11e43f31007af36c7dbfecf76652d84d2ef3b6e30f3887e29c729d8603f9ba",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/Claude outputs/HANDOFF-codex-ak-default-1.4.0-audit.md",
+   "size": 5068,
+   "sha256": "2bb38fbd5923167a95ded6d19795e054a7d0a366f2b52139ea5c238137f84710",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/Claude outputs/README.md",
+   "size": 14544,
+   "sha256": "04d734d8455087ce28898f8465b800eca3301108e0924c8fd74af214fd560b6c",
+   "tracked": false,
+   "duplicates": [
+    "ai/AK Default/README.md"
+   ]
+  },
+  {
+   "path": "ai/Claude outputs/SHA256SUMS-ak-default-1.4.0.txt",
+   "size": 50943,
+   "sha256": "f9c299cded9858bbee1ce83a4b393418367a23e1aa8b7046c181a5abdfe8df0e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/Claude outputs/codex-findings.schema.json",
+   "size": 2541,
+   "sha256": "b949c6d4293cbef3f3164d72bc9665c41efb40b34247a1f39ce4c60001f216d4",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/Claude outputs/codex-prompt-ak-default-1.4.0-audit.txt",
+   "size": 5315,
+   "sha256": "48c79754ec6fafbfe30b9a29e15725a96da929b0e0cf96394a13453a6e826600",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/Claude outputs/design-system.json",
+   "size": 620,
+   "sha256": "387434a66fd185987b6069c7178c0b5bcf3065a6c77ab320f6941fd64d2261d3",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/Claude outputs/gitignore",
+   "size": 14,
+   "sha256": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97",
+   "tracked": false,
+   "duplicates": [
+    "ai/handoffs/.gitignore"
+   ]
+  },
+  {
+   "path": "ai/Claude outputs/gov.md.tpl",
+   "size": 31534,
+   "sha256": "c648aede2a5a70fa8baef930dd06e8a9c5d7b119182853a9762924cfc3c217c1",
+   "tracked": false,
+   "duplicates": [
+    "ai/AK Default/source/templates/gov.md.tpl"
+   ]
+  },
+  {
+   "path": "ai/Claude outputs/governance.md",
+   "size": 31528,
+   "sha256": "e62e8993dd5f025f73ad44c9dc3194d25d08b6d519c38e0f63cc72266630e777",
+   "tracked": false,
+   "duplicates": [
+    "ai/AK Default/governance/governance.md"
+   ]
+  },
+  {
+   "path": "ai/Claude outputs/package-lock.json",
+   "size": 2794,
+   "sha256": "5c2904792a36f31f34554eed903268c8cebd3b7d90b5b6f009a5ed5ae921599a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/Claude outputs/package.json",
+   "size": 827,
+   "sha256": "eb70a8aba1d077e5233ed324eff84144f3b88775ffbf9c6034094de6c002046e",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/Claude outputs/qa-report.md",
+   "size": 53979,
+   "sha256": "09fd842d1f87da28cbc6b20d3e9056e0683527dab3c9ad288f30f7783ae5265b",
+   "tracked": false,
+   "duplicates": [
+    "ai/AK Default/governance/qa-report.md"
+   ]
+  },
+  {
+   "path": "ai/Claude outputs/tsconfig.json",
+   "size": 322,
+   "sha256": "81794bdc0cf7dbd9a4c380465569425906349fe22aaa1be27754831949adcdb8",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/handoffs/.gitignore",
+   "size": 14,
+   "sha256": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97",
+   "tracked": false,
+   "duplicates": [
+    "ai/Claude outputs/gitignore"
+   ]
+  },
+  {
+   "path": "ai/handoffs/.tsconfig.json",
+   "size": 656,
+   "sha256": "27f6f182feed9270af58749f60fe62d4cc9b0d393a06172ac86e9f2a7f66d8da",
+   "tracked": false,
+   "duplicates": [
+    "ai/handoffs/ai/tsconfig.json"
+   ]
+  },
+  {
+   "path": "ai/handoffs/ai/gitignore",
+   "size": 20,
+   "sha256": "790e3169bc19b046fe55ba1da6d13b976c28363c8c00462a2195fe5faf260910",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/handoffs/ai/package-lock.json",
+   "size": 35916,
+   "sha256": "6b6c0b44b956ebdbdec43eb0b7ff99048e1a37af1411d756e14df6fcdceb0f77",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/handoffs/ai/package.json",
+   "size": 838,
+   "sha256": "ae95d906510b9cf045255068251712d7bd363d638ff76d42c97f87943912b7d1",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/handoffs/ai/tsconfig.json",
+   "size": 656,
+   "sha256": "27f6f182feed9270af58749f60fe62d4cc9b0d393a06172ac86e9f2a7f66d8da",
+   "tracked": false,
+   "duplicates": [
+    "ai/handoffs/.tsconfig.json"
+   ]
+  },
+  {
+   "path": "ai/handoffs/package-lock.json",
+   "size": 247264,
+   "sha256": "b4d6482e1728aad04ce96d274c423b5ad8c8e864a15539d28e7f82018dd12a32",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/handoffs/package.json",
+   "size": 546,
+   "sha256": "4a13df15622a0446f7e79c10c7c1e32c72d7646a4fcaa4b15f2cfd8ab9fa4c58",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/handoffs/tsconfig.json",
+   "size": 344,
+   "sha256": "498e6a4e79ebee3120001e6d8bc42a7545c9155da1d6f54cf017575f00b15afb",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/BLOCKERS.md",
+   "size": 1449,
+   "sha256": "8b428eb43ed6fd2ef79c31c117870b35964cbbe22afcb7cd2c44ba91c9f6a47a",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/DECISIONS.md",
+   "size": 4252,
+   "sha256": "87ea2067f82fb616a079c680be51724db032e4d635f6e3c6fb2153df1d8b62e4",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/EVIDENCE.md",
+   "size": 4570,
+   "sha256": "5b84ee34cbab2b6ac438c739f64d7fdfca46eb4dc4c85d47c6fa09e788af80c9",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/HANDOFF.md",
+   "size": 1647,
+   "sha256": "37f5342f4d0937a6319a46b742f14ec6b185756a4db6bd32e65e20aa5910c7cb",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/OPERATIONS-LOG.md",
+   "size": 1319,
+   "sha256": "70100089266489dfc700acd649a98b7fa5be504c2c5a9ba4697f4ab731e717e3",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/REFERENCE-GRAPH.json",
+   "size": 210715,
+   "sha256": "c5257f02abb004887fe8d37138d73750bd7fb83935b2537b019c4c10aa517872",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/SETUP-AUDIT.md",
+   "size": 10107,
+   "sha256": "a922490bf5ce7dbdd62d39eaaea0daa7a33b08e8cc46fe228e3a59bb3dac9b7c",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/TOOLING-INVENTORY.md",
+   "size": 11257,
+   "sha256": "1ac3e02a1c048bb41f03d3ebba3e00013a99af1667ec7ce01ce60933c7a1111b",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G01-akcore-parts-0-10.md",
+   "size": 36640,
+   "sha256": "655899ceb843dfb01613bff46a6f6f05056f45d80808cfcac3e7b91d4b12f424",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G02-akcore-parts-11-20.md",
+   "size": 34170,
+   "sha256": "5956a768b8a34247f797371c911b4ebaae0ba26388f389ac76a448177e254230",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G03-akcore-parts-21-29.md",
+   "size": 37235,
+   "sha256": "39e3313de48e27d82602340d8b087b552c6acd60ce0f978b427c829d68f18e07",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G04-brs-prd.md",
+   "size": 20853,
+   "sha256": "bb08355be171a67dd3cf023e1ece3ddfcbebc3a08c1ebd1f5160a9908cc591dd",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G05-srs.md",
+   "size": 18992,
+   "sha256": "b3b1a6cd834754f25b2fd52cd5f06afedbce7a436753ea2e5dfa1c97b9995804",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G06-trd.md",
+   "size": 21281,
+   "sha256": "c52f6636e4df3d9867107f761c461f9fb958f2884631909e89fd8d06ab953b56",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G07-catalog.md",
+   "size": 25368,
+   "sha256": "55aca7229a1cbce25e5efe1d7b03f896d8f843fa0c1b1dbfa8cf98ac0a393d60",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G08-plan.md",
+   "size": 32320,
+   "sha256": "b97c1c68c5c2331222b6cb48462b91ff6d38079a4a68264964950e72f817300a",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G09-master-prompt.md",
+   "size": 33701,
+   "sha256": "e711d7978b14e8044ac69b754e5fe5f52d42581b89eedd3b6be82c7e10e3e358",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G10-agents-claude-readme.md",
+   "size": 26007,
+   "sha256": "775558da44dc2336e28b3ecb9e8cc5a0dce93738a35968552d9e245797f9c532",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G11-design-system.md",
+   "size": 24633,
+   "sha256": "0627f9d79155d13e7ebd2d41040248e4b21fd22298c602db4fb7aae571aeb4c3",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/briefs/G12-ai-folder.md",
+   "size": 23834,
+   "sha256": "934f1eb57037b5550bc3b880f900be5b03c4113b6a9906ad17aa0c25c706d89d",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/check-references-run1.txt",
+   "size": 1837,
+   "sha256": "463bcfc25ff84b2d84e8f94fd5f24acc023a6968336ff64d35805c821672e4cc",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-00/preflight.txt",
+   "size": 1158,
+   "sha256": "0431155c18ba76bc4b419a3101178f2058350271d0d7809818a04abba145a56b",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-00/rollback-dry-run.txt",
+   "size": 1155,
+   "sha256": "e5f1c289b178197e7329e3d62158bb28967e1f30826f77fe78a94c47fdc100a8",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/claude-doctor.txt",
+   "size": 1251,
+   "sha256": "fa36cfb43d85c3717ea049de62a38e341ad63b80b1ce9902b2e20493f89a73de",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/claude-mcp-list.txt",
+   "size": 401,
+   "sha256": "c4098e13d05ba77dcec18e49d041a1ddfbd6a4a18b92f30f25424e5d81b4041b",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/codex-cli-checks.txt",
+   "size": 265177,
+   "sha256": "b1f06e5320b4ab57aba070c48a96a7fe8b83edb2b90a08ecae0174a7e4cd2add",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/codex-free-plan-smoke.txt",
+   "size": 484,
+   "sha256": "52487a29749622eec1db29e13f1d8726cb1b271645a398252e9fbe82e55175aa",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/codex-models.txt",
+   "size": 419,
+   "sha256": "b7e3257534e7d6cdcd5eda2d2051bc020f07f6b8a83b61fa2682f1aa42a8495a",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/codex-profiles-doctor.txt",
+   "size": 696,
+   "sha256": "200683fb3210adabe8bd870f039378184fb71f112258eed09c6522c352aa289b",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/codex-profiles-load.txt",
+   "size": 8110,
+   "sha256": "48418132e119ec89de633f129b8a9047ab341392ca4c14bdfac65a36dbdd8f0d",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/codex-upgrade-0.174.0.txt",
+   "size": 851,
+   "sha256": "80674d0a3851f23ca25481c9461100f59144e27986d30341d63944932c911928",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/hook-tests.txt",
+   "size": 61,
+   "sha256": "63f0dcc3088f5094f5596b0bc18ec969c49bd8f28734b11ac4c4ffc556bd3014",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/install-apply-2.txt",
+   "size": 382,
+   "sha256": "9273f2461c02f9c68cdee2a80ceb235e26bcdab7054af74a1f72cd640146aeeb",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/install-apply-3.txt",
+   "size": 160,
+   "sha256": "00c6fa09bc0f8ed132544135dda7b7af016999a149249b128928ccd4a6d1b54b",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/install-apply-4.txt",
+   "size": 201,
+   "sha256": "83f9b80c94aa66dc4d7e7f6457d08719dbef38e899dc5619b63e39e8f389133c",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/install-apply.txt",
+   "size": 1032,
+   "sha256": "7a50c71ef8847e92d05e646fae60fcfef1d347d6b7b52e5603a43f7162df6ba4",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/evidence/prep-01/install-dry-run.txt",
+   "size": 8305,
+   "sha256": "acbf040213bafe809d72e93e9e06a7a90bbfd127610b0b16a2db91eec3d3e781",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/research/claude-code-docs-2026-12-06.md",
+   "size": 29444,
+   "sha256": "bf5bde1d1efe037c8708bbe6c1e2cd67b9def2195bcd71f595a2224b83223f54",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/research/codex-docs-2026-12-06.md",
+   "size": 21094,
+   "sha256": "25735f759b4b433a6bd50d0b04a63215dc2e3a2318be4da761d2b14a86e3dd77",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/research/source-codex-models-2026-12-06.md",
+   "size": 21708,
+   "sha256": "6ac9a1df2dd5e11ff321cc7b63d711a5f849f919e5b8f3e8ea8a7f8440dbcdbd",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/research/source-codex-pricing-2026-12-06.md",
+   "size": 50200,
+   "sha256": "eb701ef13ced27298b3275c5fd99d15dff23728d030cf570fb23fc1046dd975d",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/reviews/PREP-01-dispositions.md",
+   "size": 4190,
+   "sha256": "d1d930e89030e9fa168dafa1ddac5e7f9f3a97401b36667d90e4cf6b005e3ff0",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/reviews/PREP-01-independent-review.md",
+   "size": 24503,
+   "sha256": "8dbe4639921124a2d1b1d2c722a69fc085a40b537f26641a748b56bae3964b80",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/reviews/PREP-01-re-review.md",
+   "size": 6361,
+   "sha256": "d8a7bd16599ceb120b2d21c39039340e82812eaaaa0482514654e72918f8346f",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "ai/prep/rollback.sh",
+   "size": 2659,
+   "sha256": "83b77cfe22ddb2582af734e7339da72b4ca4af071e572d616da7f2ed5bb0d2c4",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "readme.md",
+   "size": 6991,
+   "sha256": "1ef83fa814885ab21e367161c4c08429a2810948486d61a98adfc7c70917b8ea",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/checks/check-references.mjs",
+   "size": 7086,
+   "sha256": "38be67fd241ecefc9dd78c3d42fb29e07946b2874c1c22d55a2b0bcb184c2a8d",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/checks/inventory.mjs",
+   "size": 2753,
+   "sha256": "e3f965fa55d790938607bb286111de457bd7b565a2f83e3cad7e780b7b4b3b3a",
+   "tracked": false,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/CLAUDE.md",
+   "size": 2530,
+   "sha256": "4983e8c0180a1f8166658daf38e5702ee9c7e8ce0288ba79160f06e596ea634d",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/agents/codex-dispatcher.md",
+   "size": 1428,
+   "sha256": "65845edb6e05d7830c6cbce9299372e8565f7975deb6d74e102f3a38ee9ce20c",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/agents/ds-design-auditor.md",
+   "size": 1376,
+   "sha256": "a9ad013d52f3a2e210190bc849dbf81929a804899c3fca6c316d90d1271bdb5b",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/agents/ds-tech-auditor.md",
+   "size": 1399,
+   "sha256": "1bfda5ed9620d59f4e19a7134d3ac758fa0cd8e030f5c3a5bcc801ca49255cb9",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/agents/independent-reviewer.md",
+   "size": 1666,
+   "sha256": "a6f13c5ccdba881d12bd752a4d7e02419a73975f4b08e14ae47a4b35b2b9530e",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/agents/spec-reader.md",
+   "size": 1232,
+   "sha256": "83fb94269141dfe36b5b4add7e3173327cf036914242d3c9a0f01c99f4840687",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/hooks/ak-statusline.sh",
+   "size": 903,
+   "sha256": "e632db17102b2004371f32c61be3a6cbcee8bd8d7cd7b0f05ca344d4469ae172",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/remove-allow.json",
+   "size": 866,
+   "sha256": "cc5530d6addf82a4b65d26a42145e9280de061fa2509a1103e866683a252be20",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/settings.baseline.json",
+   "size": 2952,
+   "sha256": "fec64739a40f85597b623b8996cece23be76bcc6e67aae917c7c3ae07dd7eba1",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/skills/ak-default-design-system/SKILL.md",
+   "size": 2077,
+   "sha256": "a8541eb1165d50a634a7d10a1feed8361eeaa6c3aeb33710b20206b73b802e31",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/skills/change-request/SKILL.md",
+   "size": 1312,
+   "sha256": "dcedc7567e214fe3c009786340a98b3ab22f60c5ca64f4277f2c729fa6422f42",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/skills/codex-review/SKILL.md",
+   "size": 1441,
+   "sha256": "c78151d2a4076d53e050b658e590bab2ab6a37a5c5c5287446f6c10c0075be60",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/skills/codex-task/SKILL.md",
+   "size": 981,
+   "sha256": "1464b967421e504d84f3c4a8fe449a67823d3eec4f28bef7bf187c6db4316a33",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/skills/evidence-capture/SKILL.md",
+   "size": 1211,
+   "sha256": "1fef74024b76100432305895fdafe7aea8e32b604354e2bd90c4f09d1215b374",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/claude/global/skills/independent-ds-qa/SKILL.md",
+   "size": 2261,
+   "sha256": "fe86f6df33d476cd2121bb3988c2e712c42ea46609e0f30290670b9d21c88e8c",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/codex/AGENTS.md",
+   "size": 4830,
+   "sha256": "f686260bf242d9d5f34340657ab71af486e6d0607f7cd98211e2ac9436df2d15",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/codex/ak-review.config.toml",
+   "size": 731,
+   "sha256": "5172215a3b568bf2faa93f143059a8fff3d0f4428da6917149035398c331a649",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/codex/ak-task.config.toml",
+   "size": 653,
+   "sha256": "3506d448a02c5bd4a0596e750af853a90379567320cf62d7f8518d505939a0e0",
+   "tracked": true,
+   "duplicates": []
+  },
+  {
+   "path": "tooling/install-agent-setup.sh",
+   "size": 8276,
+   "sha256": "9c7543153dc513ed3b248d7ac33aacb98ba0f29a7fa6efe97d6cb20b3a0b4cc1",
+   "tracked": true,
+   "duplicates": []
+  }
+ ],
+ "duplicateGroups": [
+  [
+   ".remember/tmp/capture-alive.d/b046070a-3632-4f65-8cfa-eb0e719908ed",
+   ".remember/tmp/post-tool-ran",
+   ".remember/tmp/start-context.cache"
+  ],
+  [
+   ".remember/tmp/handoff-path",
+   ".remember/tmp/handoff-path.b046070a-3632-4f65-8cfa-eb0e719908ed"
+  ],
+  [
+   "ai/AK Default/README.md",
+   "ai/Claude outputs/README.md"
+  ],
+  [
+   "ai/AK Default/foundations/01-brand-layer.md",
+   "ai/AK Default/source/templates/brand.md.tpl"
+  ],
+  [
+   "ai/AK Default/governance/governance.md",
+   "ai/Claude outputs/governance.md"
+  ],
+  [
+   "ai/AK Default/governance/qa-report.md",
+   "ai/Claude outputs/qa-report.md"
+  ],
+  [
+   "ai/AK Default/source/templates/gov.md.tpl",
+   "ai/Claude outputs/gov.md.tpl"
+  ],
+  [
+   "ai/Claude outputs/gitignore",
+   "ai/handoffs/.gitignore"
+  ],
+  [
+   "ai/handoffs/.tsconfig.json",
+   "ai/handoffs/ai/tsconfig.json"
+  ]
+ ]
+}

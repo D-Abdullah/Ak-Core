@@ -1,0 +1,11 @@
+2026-12-07T00:54:03Z
+$ curl -sSL https://nodejs.org/dist/index.json | jq v24 rows (latest 3 + security releases since 2026-09)
+v24.23.0 2026-11-30 lts=Krypton security=false
+v24.22.3 2026-11-10 lts=Krypton security=true
+v24.22.2 2026-10-27 lts=Krypton security=false
+v24.22.1 2026-10-20 lts=Krypton security=true
+$ v26 latest
+v26.14.0 2026-11-30 lts=Lithium
+$ schedule (nodejs/Release schedule.json)
+{"v24":{"start":"2025-05-06","lts":"2025-10-28","maintenance":"2026-10-20","end":"2028-04-30","codename":"Krypton"},"v26":{"start":"2026-05-05","lts":"2026-10-28","maintenance":"2027-10-20","end":"2029-04-30","codename":"Lithium"}}
+local: v24.16.0
