@@ -1,0 +1,27 @@
+$ timeout 120 claude doctor
+Claude Code doctor
+
+Running: native (2.1.319)
+Commit: fbdd7e02e853
+Platform: linux-x64
+Path: ~/.local/share/claude/versions/2.1.319
+Config install method: native
+Search: OK (bundled)
+Auto-updates: disabled (set by env: DISABLE_AUTOUPDATER)
+Auto-update channel: latest
+Last update attempt: success → 2.1.319 (2026-11-07)
+Managed settings (remote): fetch failed — no policy applied (authentication rejected (401))
+Organization policy: Couldn't load · features that must check it first (Remote Control, cloud sessions, /feedback and others) stay off, and some need a restart once it loads · api.anthropic.com rejected this session's credentials (HTTP 401) · Fix: sign in again or check the API key this session uses
+
+Remote Control
+Remote Control requires a claude.ai subscription. Run claude auth login to sign in with your claude.ai account.
+- Not signed in to claude.ai
+- claude.ai subscription auth not active
+- Sign-in is missing the user:profile scope
+- Org policy not loaded, see the Organization policy line above (allow_remote_control)
+- Remote Control not enabled for this account
+
+No installation issues found.
+
+For a full setup checkup that can also fix issues, run /doctor in a Claude Code session.
+exit=0

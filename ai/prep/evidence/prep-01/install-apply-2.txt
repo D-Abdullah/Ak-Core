@@ -1,0 +1,8 @@
+install: ~/.claude/agents/codex-dispatcher.md
+install: ~/.claude/agents/ds-design-auditor.md
+install: ~/.claude/agents/ds-tech-auditor.md
+install: ~/.claude/agents/independent-reviewer.md
+install: ~/.claude/agents/spec-reader.md
+install: ~/.claude/hooks/ak-guard-bash.sh
+install: ~/.claude/settings.json
+done: 7 change(s); dry-run=0; backup dir: ~/backups/ak-setup/20261206T203330Z

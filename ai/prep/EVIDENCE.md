@@ -69,3 +69,11 @@ it contains account identity fields (`oauthAccount.*`). Codex `*.toml` files: 0 
 - DS integrity re-check: `cd ai/AK_Default_Design_System && sha256sum -c --quiet "../Claude outputs/SHA256SUMS-ak-default-1.4.0.txt"`
   → 514/526 OK, 12 missing (identical to the prompt's table).
 - ZIP: `sha256sum "ai/AK Default.zip"` → `fc4588e38489082c82599cb80e3e0b32464e9da422a71e5575e33c803d3bbf80` (CONFLICT-PREP-001).
+
+## EV-PREP-01 — Claude Code and Codex setup audit and upgrade
+
+- Date: 2026-12-06/07. Status: IMPLEMENTED; independent review done, dispositions recorded, re-review pending (not VERIFIED yet).
+- Audit: `ai/prep/SETUP-AUDIT.md`. Review: `ai/prep/reviews/PREP-01-independent-review.md` + `PREP-01-dispositions.md`.
+- Evidence: `ai/prep/evidence/prep-01/` — hook-tests.txt (124/124), install-*.txt (apply then 0 changes),
+  claude-doctor.txt, claude-mcp-list.txt, codex-*.txt. Home-directory prefixes in stored logs are normalized to `~`.
+- Backups of global files changed by the installer: `~/backups/ak-setup/20261206T202415Z`, `…T203330Z`, `20261207T002944Z`.

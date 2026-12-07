@@ -1,0 +1,23 @@
+2026-12-06T20:22:43Z
+$ codex --version
+codex-cli 0.173.0
+$ codex update
+
+Updating Codex via `sh -c 's=$(curl -fsSL https://chatgpt.com/codex/install.sh) && CODEX_NON_INTERACTIVE=1 eval "$s"'`...
+==> Updating Codex CLI from 0.173.0 to 0.174.0
+==> Detected platform: Linux (x64)
+==> Resolved version: 0.174.0
+==> Downloading Codex CLI
+==> Installing standalone package to ~/.codex/packages/standalone/releases/0.174.0-x86_64-unknown-linux-musl
+==> ~/.local/bin is already on PATH
+==> Current terminal: codex
+==> Future terminals: open a new terminal and run: codex
+Codex CLI 0.174.0 installed successfully.
+
+🎉 Update ran successfully! Please restart Codex.
+exit=0
+$ codex --version
+codex-cli 0.174.0
+~/.codex/packages/standalone/releases/0.174.0-x86_64-unknown-linux-musl/bin/codex
+0.173.0-x86_64-unknown-linux-musl
+0.174.0-x86_64-unknown-linux-musl

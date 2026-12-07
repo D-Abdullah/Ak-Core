@@ -1,0 +1,10 @@
+# Codex profile "ak-review" — installed to ~/.codex/ak-review.config.toml; select with `codex exec -p ak-review`.
+# Profiles are separate <name>.config.toml files since Codex 0.134.0 (learn.chatgpt.com/docs/config-reference, 2026-12-06, VERIFIED).
+# Independent, read-only, non-interactive reviews dispatched by Claude Code through tooling/agents/run-codex-review.sh.
+# Model choice is TEMPORARY (owner on the ChatGPT Free plan, 2026-12-06): gpt-6-luna is the only current model the
+# Free plan lists and the cheapest per message (learn.chatgpt.com/docs/pricing). Revisit when the owner subscribes.
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+sandbox_mode = "read-only"
+approval_policy = "never"
+web_search = "disabled"
