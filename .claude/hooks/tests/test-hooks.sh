@@ -176,6 +176,8 @@ grep -rnE '@latest' docs
 git push -u origin agent/claude/ak-prep
 ls -la .claude
 cat ai/prep/HANDOFF.md
+cat .nvmrc
+echo 24.23.0 > .nvmrc
 EOF
 got=$(printf 'x{' | CLAUDE_PROJECT_DIR="$ROOT" "$H/guard-bash.sh" >/dev/null 2>&1; echo $?)
 [[ "$got" == 2 ]] && ok || ko "guard-bash unparseable input expected 2 got $got"

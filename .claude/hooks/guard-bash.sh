@@ -20,7 +20,7 @@ cn="$(printf '%s' "$c" | dequote)"
 
 # ---------- Whole-command rules ----------
 # Credential stores and tokens (any spelling that names them).
-printf '%s' "$cn" | grep -Eq '\.cred|(^|[[:space:]/])\.cr[^[:space:]/]*|\.claude/\.[^[:space:]/]*\.json|auth\.json|\.codex/a[^/[:space:]]*|\.netrc|\.n[^/[:space:]]*rc|\.npmrc|\.git-credentials|\.pgpass|\.docker/config|\.config/g[^/[:space:]]*/|/proc/[^[:space:]]*/env|(\.ssh|\.aws|\.gnupg|\.kube)(/|[[:space:]]|$)|id_(rsa|ed25519|ecdsa)' \
+printf '%s' "$cn" | grep -Eq '\.cred|(^|[[:space:]/])\.cr[^[:space:]/]*|\.claude/\.[^[:space:]/]*\.json|auth\.json|\.codex/a[^/[:space:]]*|\.netrc|\.npmrc|\.n[?*][^/[:space:]]*rc|\.n\[[^]]*\][^/[:space:]]*rc|\.git-credentials|\.pgpass|\.docker/config|\.config/g[^/[:space:]]*/|/proc/[^[:space:]]*/env|(\.ssh|\.aws|\.gnupg|\.kube)(/|[[:space:]]|$)|id_(rsa|ed25519|ecdsa)' \
   && ak_block "credential stores and key files are never read"
 # Piping anything into a shell interpreter (curl|sh, base64 -d|bash, ...).
 printf '%s' "$cn" | grep -Eq '\|[[:space:]]*(sudo[[:space:]]+)?(/[^[:space:]]*/)?(ba|z|da|k|fi)?sh([[:space:]]|$)' \

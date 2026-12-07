@@ -1,0 +1,11 @@
+# AK-Core code owners (AK-CORE.md 24.3 self-protection). The owner reviews every change to guardrails and governance.
+# `ak init` rewrites this file for project copies.
+*                       @D-Abdullah
+/AGENTS.md              @D-Abdullah
+/CLAUDE.md              @D-Abdullah
+/.claude/               @D-Abdullah
+/.github/               @D-Abdullah
+/tooling/               @D-Abdullah
+/design/ak-default/     @D-Abdullah
+/ai/approvals/          @D-Abdullah
+/ai/evidence/           @D-Abdullah
