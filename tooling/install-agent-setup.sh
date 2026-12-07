@@ -127,7 +127,7 @@ install_file "$tmp/ak-guard-bash.sh" "$CL/hooks/ak-guard-bash.sh" 755
 if [[ -f "$CL/settings.json" ]] && cmp -s "$tmp/settings.json" "$CL/settings.json"; then :; else
   if (( DRY )) && [[ -f "$CL/settings.json" ]]; then
     say "DRY: settings.json diff (current, normalized → merged):"
-    diff <(jq . "$CL/settings.json" 2>/dev/null || cat "$CL/settings.json") "$tmp/settings.json" || true
+    diff <(node -e 'const t=require("fs").readFileSync(process.argv[1],"utf8");let o;try{o=JSON.parse(t)}catch{o=JSON.parse(t.replace(/,(\s*[}\]])/g,"$1"))}console.log(JSON.stringify(o,null,2))' "$CL/settings.json" 2>/dev/null || cat "$CL/settings.json") "$tmp/settings.json" || true
   fi
   install_file "$tmp/settings.json" "$CL/settings.json" 600
 fi
@@ -145,8 +145,16 @@ if (( WITH_CODEX )); then
   for f in "$REPO"/tooling/codex/*.config.toml "$REPO/tooling/codex/AGENTS.md"; do
     [[ -f "$f" ]] && install_file "$f" "$CX/$(basename "$f")" 600
   done
-  # Any existing [projects."<repo>"] or [projects.'<repo>'] header counts (review R-23).
-  if ! grep -Eq "^[[:space:]]*\[projects\.[\"']$(printf '%s' "$REPO" | sed 's/[][\.*^$/]/\\&/g')[\"'][[:space:]]*\]" "$CX/config.toml" 2>/dev/null; then
+  # Trust entry exists in any TOML spelling? (review R-23, N-06; python3 tomllib, fall back to a regex).
+  has_trust=0
+  if [[ -f "$CX/config.toml" ]]; then
+    if command -v python3 >/dev/null 2>&1 && python3 -c 'import tomllib' 2>/dev/null; then
+      python3 -c 'import sys,tomllib; d=tomllib.load(open(sys.argv[1],"rb")); sys.exit(0 if sys.argv[2] in d.get("projects",{}) else 1)' "$CX/config.toml" "$REPO" && has_trust=1
+    else
+      grep -Fq "$REPO" "$CX/config.toml" && has_trust=1
+    fi
+  fi
+  if (( ! has_trust )); then
     backup ".codex/config.toml"
     say "append: [projects.\"$REPO\"] trust_level = \"trusted\" -> $CX/config.toml"; changes=$((changes+1))
     if (( ! DRY )); then mkdir -p "$CX"; printf '\n[projects."%s"]\ntrust_level = "trusted"\n' "$REPO" >> "$CX/config.toml"; fi

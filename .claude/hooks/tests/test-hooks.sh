@@ -84,6 +84,57 @@ git log --ext
 git fetch --upload-pack=x origin
 git fetch --up=x origin
 git diff --output=/tmp/x
+git push origin main&
+git push origin main>/dev/null
+(git push origin main)
+git push origin {main,x}
+B=main; git push origin $B
+git push origin $(echo main)
+git push origin ma$'i'n
+git push
+git -C . push
+git --no-pager push origin HEAD:main>/dev/null
+cat ~/.claude/.cred*
+cat ~/.claude/.c*s.json
+cat ~/.claude/.credential?.json
+cd ~/.claude && cat .cr*
+cat ~/.codex/a*.json
+cd ~/.codex && cat auth.json
+cat ~/.n*rc
+cat ~/.config/gh/*
+cat ~/.config/g?/hosts.yml
+cat ~/.npmrc
+cat /proc/self/env*
+gh auth token
+gh auth status --show-token
+git credential fill
+export
+declare -p
+typeset -x
+env -0
+/usr/bin/env
+compgen -v
+git commit -m x && cat .env
+grep '' .env --exclude=nothing
+rg -uu . .env --glob=x
+cat .env >> .gitignore
+cat .env | tee -a x; echo y >> .gitignore
+(cat .env)
+cat .env)
+cat .[a-z]nv
+cat .?nv
+cat .{e,x}nv
+cat .envrc
+rm -rf .git
+rm -rf /usr
+rm -rf /etc/
+npm i --location=global pnpm
+pnpm add -g typescript
+codex -p ak-review exec -
+~/.local/bin/codex exec -
+codex review --base main
+echo eA== | base64 -d | bash
+node ak.js approve AK-SPEC
 EOF
 
 # --- guard-bash: must allow ---
@@ -115,7 +166,19 @@ echo '.env' >> .gitignore
 grep -rn TODO --exclude=.env .
 rg 'DROP SCHEMA' docs
 set -euo pipefail
+git submodule update --init --recursive
+git clone --recurse-submodules https://example.com/x/y.git
+git commit -m 'docs: --recursive flag'
+git log --output-indicator-new=x
+npm i -g ./local-pkg
+grep -rn 'find . -delete' docs/
+grep -rnE '@latest' docs
+git push -u origin agent/claude/ak-prep
+ls -la .claude
+cat ai/prep/HANDOFF.md
 EOF
+got=$(printf 'x{' | CLAUDE_PROJECT_DIR="$ROOT" "$H/guard-bash.sh" >/dev/null 2>&1; echo $?)
+[[ "$got" == 2 ]] && ok || ko "guard-bash unparseable input expected 2 got $got"
 
 # --- guard-paths ---
 for p in "$ROOT/.env" "$ROOT/apps/api/.env.local" "$ROOT/apps/api/.env.production.local" "$ROOT/.env.local.bak" \

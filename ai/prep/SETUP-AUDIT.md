@@ -19,7 +19,7 @@ Sources: `ai/prep/research/claude-code-docs-2026-12-06.md` (code.claude.com docs
 | Delegation | 2 | 4 | 5 global subagents with "use proactively" descriptions; `codex-dispatcher`; routing table. Codex adapters pending (PREP-06). |
 | Quality gates | 1 | 3 | `independent-reviewer`, `evidence-capture`, `change-request`, `codex-review` skills; stop-progress hook. Enforced "Codex review before merge" check arrives with adapters/CI (PREP-06). |
 | RTL / a11y / DS awareness | 1 | 4 | `ak-default-design-system` skill (auto-trigger), `independent-ds-qa`, `ds-tech-auditor`, `ds-design-auditor`; Codex global AGENTS.md DS line (D-11c). |
-| Reproducibility | 2 | 4 | Canonical configs in `tooling/`; idempotent installer (2nd run: 0 changes); Playwright MCP pinned `0.0.86`; Codex pinned to 0.174.0 by upgrade. Plugins are pinned only by marketplace cache (no install-time pin exists — research §6). |
+| Reproducibility | 2 | 4 | Canonical configs in `tooling/`; idempotent installer (2nd run: 0 changes); Playwright MCP pinned `0.0.86`; Codex CLI at 0.174.0 (latest stable on 2026-12-06; the standalone install has no version pin other than the upgrade). Plugins are pinned only by marketplace cache (no install-time pin exists — research §6). |
 | Observability | 3 | 4 | Statusline: model, effort, dir, branch, context %; PreCompact checkpoint file; evidence logs. |
 | Portability | 1 | 4 | No personal info in global CLAUDE.md; DS located via `$AK_DEFAULT_DS_DIR` / `~/.config/ak-default/path`; installer supports `--home`. Personal absolute paths remain only in machine-local files (`~/.codex/config.toml` trust entry, `~/.config/ak-default/path`). |
 
@@ -43,7 +43,7 @@ Sources: `ai/prep/research/claude-code-docs-2026-12-06.md` (code.claude.com docs
 | C-14 | `~/.codex/AGENTS.md` | Grok Build line corrected (D-12); AK Default line added (D-11c); rest preserved | D-11c, D-12 | — | IMPLEMENTED |
 | C-15 | `~/.codex/config.toml` | Trusted-project entry for this repo appended | Project config/hooks load only for trusted projects | learn.chatgpt.com/docs/config-reference | VERIFIED (key) |
 | C-16 | Project `.claude/settings.json` | Deny/ask/allow, hooks (6), `enabledMcpjsonServers`, 4 plugins disabled for this project | AK-CORE.md 24.3/24.4; FIND-PREP-007 | settings, hooks docs | VERIFIED |
-| C-17 | Project hooks | `.claude/hooks/*.sh` + `tests/test-hooks.sh` (124 cases) | AK-CORE.md 24.4 | hooks docs | VERIFIED (hook-tests.txt; live probes) |
+| C-17 | Project hooks | `.claude/hooks/*.sh` + `tests/test-hooks.sh` (186 cases) | AK-CORE.md 24.4 | hooks docs | VERIFIED (hook-tests.txt; live probes) |
 | C-18 | Project CLAUDE.md | Routing table, guardrails, red lines; AK-PREP resume pointer | AK-CORE.md 23.4/24.2 | — | IMPLEMENTED |
 | C-19 | `.claude/skills/ak/` | `/ak` entry stub (PLANNED full version in AK3) | AK-CORE.md 23.4 | skills docs | IMPLEMENTED |
 | C-20 | `.mcp.json` | Playwright MCP `@playwright/mcp@0.0.86` (npm latest stable on 2026-12-06) | Pinned, project-reproducible | npm registry | VERIFIED (`claude mcp list`: Connected) |
@@ -64,7 +64,7 @@ Sources: `ai/prep/research/claude-code-docs-2026-12-06.md` (code.claude.com docs
 
 | Check | Result | File |
 |---|---|---|
-| Hook unit tests | 124 passed, 0 failed | hook-tests.txt |
+| Hook unit tests | 186 passed, 0 failed | hook-tests.txt |
 | Live: global guard blocks a command containing a force-push pattern | blocked (exit 2) | session transcript; reproduced by hook-tests |
 | Live: `printenv` blocked by project guard-bash | blocked | session transcript; hook-tests |
 | Live: write to `ai/evidence/probe.txt` | denied by permission rule | session transcript |
@@ -79,6 +79,6 @@ Sources: `ai/prep/research/claude-code-docs-2026-12-06.md` (code.claude.com docs
 ## 5. Rollback
 
 - Everything: `ai/prep/rollback.sh` (restores `~/.claude`, `~/.claude.json`, `~/.codex` from PREP-00 backups; `--dry-run` first).
-- Installer changes only: copy files back from `~/backups/ak-setup/20261206T202415Z/` (same relative paths under `$HOME`).
+- Installer changes only: copy files back from the installer backup sets under `~/backups/ak-setup/` (`20261206T202415Z`, `20261206T203330Z`, `20261207T002944Z`, `20261207T004500Z`; restore in reverse order; same relative paths under `$HOME`).
 - Codex binary: `~/.codex/packages/standalone/releases/0.173.0-x86_64-unknown-linux-musl/bin/codex` is still present.
 - Project files: `git checkout` / `git revert` on branch `agent/claude/ak-prep`.
