@@ -11,7 +11,7 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
 ## In progress
 
 - CP-1 APPROVED (PD-007). PREP-04 DONE (EV-PREP-04): design system in `design/ak-default/`, 526/526 checksums, rebuild OK,
-  0 broken links. Next: PREP-05 change requests CR-001…CR-023 → stop at CP-2.
+  0 broken links. PREP-05: CR-001…CR-025 drafted (docs/change-requests/); independent review of the CR set running; then CP-2.
 - PREP-01 final review pass and Codex review of PREP-01…05 artifacts are still due (Codex after PREP-06 adapters).
 
 ## Next
