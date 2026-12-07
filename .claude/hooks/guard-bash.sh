@@ -60,7 +60,7 @@ if [[ "$first" != grep && "$first" != rg ]] && printf '%s' "$cn" | grep -Eiq 'DR
 fi
 
 # [project] Codex only through tooling/agents adapters (help output is allowed).
-if [[ -n "${AK_GUARD_PROJECT_RULES:-1}" && "${AK_GUARD_PROJECT_RULES:-1}" != 0 ]] \
+if [[ -n "${AK_GUARD_PROJECT_RULES:-1}" && "${AK_GUARD_PROJECT_RULES:-1}" != 0 && "$first" != grep && "$first" != rg ]] \
    && printf '%s' "$cn" | grep -Eq '(^|[;&|(][[:space:]]*|[[:space:]])codex[[:space:]]+(exec|e)([[:space:]]|$)' \
    && ! printf '%s' "$cn" | grep -Eq '[[:space:]](--help|-h)([[:space:]]|$)'; then
   ak_block "call Codex only through tooling/agents/run-codex-review.sh or run-codex-task.sh"

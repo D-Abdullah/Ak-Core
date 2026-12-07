@@ -1,0 +1,29 @@
+{"files":39,"links":137,"brokenLinks":0,"idsDefined":591,"idReferences":1105,"unresolvedIdReferences":28,"unresolvedIds":12,"backtickPaths":559,"backtickPathsMissing":491}
+UNRESOLVED-ID AK-CORE.md:1621 FR-031
+UNRESOLVED-ID AK-CORE.md:1621 FR-032
+UNRESOLVED-ID AK-CORE.md:2515 FR-031
+UNRESOLVED-ID AK-CORE.md:2606 FR-031
+UNRESOLVED-ID AK-CORE.md:2890 CR-007
+UNRESOLVED-ID AK-CORE.md:2894 FR-088
+UNRESOLVED-ID AK-CORE.md:2896 FR-031
+UNRESOLVED-ID AK-CORE.md:2901 ACC-21
+UNRESOLVED-ID PROMPT-claude-code-AK-PREP.md:91 DS-01
+UNRESOLVED-ID PROMPT-claude-code-AK-PREP.md:224 DS-01
+UNRESOLVED-ID ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:40 DS-01
+UNRESOLVED-ID ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:41 DS-02
+UNRESOLVED-ID ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:42 DS-03
+UNRESOLVED-ID ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:43 DS-04
+UNRESOLVED-ID ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:44 DS-05
+UNRESOLVED-ID ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:44 DS-02
+UNRESOLVED-ID ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:45 DS-06
+UNRESOLVED-ID ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:79 DS-01
+UNRESOLVED-ID ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:81 DS-06
+UNRESOLVED-ID ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:87 DS-04
+UNRESOLVED-ID ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:55 DS-01
+UNRESOLVED-ID ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:55 DS-06
+UNRESOLVED-ID ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:77 DS-01
+UNRESOLVED-ID ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:81 DS-04
+UNRESOLVED-ID ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:101 DS-04
+UNRESOLVED-ID ai/Claude outputs/governance.md:104 DS-01
+UNRESOLVED-ID ai/Claude outputs/governance.md:113 DS-16
+UNRESOLVED-ID ai/Claude outputs/qa-report.md:60 DS-01
