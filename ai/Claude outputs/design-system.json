@@ -1,0 +1,25 @@
+{
+  "v": 3,
+  "assetGroups": {},
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-12-04T00:59:00Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [],
+  "lastChange": {
+    "at": "2026-12-05T12:58:51Z",
+    "by": "Abdullah Khaled",
+    "note": "1.4.0 \u2014 T-08 (1.3.0), reproducible QA, Angular and Expo reference kits, hover/pressed contrast; independent rounds 5\u20139; scorecard 88/100, APPROVED by the owner 2026-12-05",
+    "via": "Cowork"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "AKDefault",
+  "sections": {},
+  "title": "AK Default"
+}

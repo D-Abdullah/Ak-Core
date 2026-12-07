@@ -1,0 +1,92 @@
+- region "العربية":
+  - paragraph: شبكة بيانات متقدمة
+  - region "جدول الحجوزات":
+    - grid "الحجوزات حسب الشهر (248)":
+      - caption: الحجوزات حسب الشهر (248)
+      - rowgroup:
+        - row "رقم الحجز العميل القاعة الضيوف الحالة المدفوع (ج.م.) المتبقي (ج.م.)":
+          - columnheader "رقم الحجز"
+          - columnheader "العميل"
+          - columnheader "القاعة"
+          - columnheader "الضيوف"
+          - columnheader "الحالة"
+          - columnheader "المدفوع (ج.م.)"
+          - columnheader "المتبقي (ج.م.)"
+      - rowgroup:
+        - row "مارس 2027 · 3 حجوزات · متبقي 102,300.00":
+          - rowheader "مارس 2027 · 3 حجوزات · متبقي 102,300.00":
+            - button "مارس 2027 · 3 حجوزات · متبقي 102,300.00" [expanded]
+        - row "BK-2026-004812 منى السيد قاعة النيل الكبرى 180 مؤكَّد 24,300.00 56,700.00":
+          - gridcell "BK-2026-004812"
+          - gridcell "منى السيد"
+          - gridcell "قاعة النيل الكبرى"
+          - gridcell "180"
+          - gridcell "مؤكَّد"
+          - gridcell "24,300.00"
+          - gridcell "56,700.00"
+        - row "BK-2026-004815 شركة النخبة للمؤتمرات حديقة الزمالك 120 قيد المراجعة 0.00 45,600.00":
+          - gridcell "BK-2026-004815"
+          - gridcell "شركة النخبة للمؤتمرات"
+          - gridcell "حديقة الزمالك"
+          - gridcell "120"
+          - gridcell "قيد المراجعة"
+          - gridcell "0.00"
+          - gridcell "45,600.00"
+        - row "BK-2026-004821 ألكسندرا مونتغمري-ويتفيلد — — مؤكَّد 12,450.00 0.00":
+          - gridcell "BK-2026-004821"
+          - gridcell "ألكسندرا مونتغمري-ويتفيلد"
+          - gridcell "—"
+          - gridcell "—"
+          - gridcell "مؤكَّد"
+          - gridcell "12,450.00"
+          - gridcell "0.00"
+        - row "أبريل 2027 · 14 حجزًا":
+          - rowheader "أبريل 2027 · 14 حجزًا":
+            - button "أبريل 2027 · 14 حجزًا"
+  - paragraph: الأسهم للتنقل بين الخلايا، Enter للتعديل، Home/End لأول وآخر خلية في الصف.
+- region "English":
+  - paragraph: Advanced data grid
+  - region "Bookings grid":
+    - grid "Bookings by month (248)":
+      - caption: Bookings by month (248)
+      - rowgroup:
+        - row "Booking Client Venue Guests Status Paid (EGP) Due (EGP)":
+          - columnheader "Booking"
+          - columnheader "Client"
+          - columnheader "Venue"
+          - columnheader "Guests"
+          - columnheader "Status"
+          - columnheader "Paid (EGP)"
+          - columnheader "Due (EGP)"
+      - rowgroup:
+        - row "March 2027 · 3 bookings · 102,300.00 due":
+          - rowheader "March 2027 · 3 bookings · 102,300.00 due":
+            - button "March 2027 · 3 bookings · 102,300.00 due" [expanded]
+        - row "BK-2026-004812 Mona El-Sayed Grand Nile Hall 180 Confirmed 24,300.00 56,700.00":
+          - gridcell "BK-2026-004812"
+          - gridcell "Mona El-Sayed"
+          - gridcell "Grand Nile Hall"
+          - gridcell "180"
+          - gridcell "Confirmed"
+          - gridcell "24,300.00"
+          - gridcell "56,700.00"
+        - row "BK-2026-004815 Elite Conferences Ltd. Zamalek Garden 120 In review 0.00 45,600.00":
+          - gridcell "BK-2026-004815"
+          - gridcell "Elite Conferences Ltd."
+          - gridcell "Zamalek Garden"
+          - gridcell "120"
+          - gridcell "In review"
+          - gridcell "0.00"
+          - gridcell "45,600.00"
+        - row "BK-2026-004821 Alexandra Montgomery-Whitfield — — Confirmed 12,450.00 0.00":
+          - gridcell "BK-2026-004821"
+          - gridcell "Alexandra Montgomery-Whitfield"
+          - gridcell "—"
+          - gridcell "—"
+          - gridcell "Confirmed"
+          - gridcell "12,450.00"
+          - gridcell "0.00"
+        - row "April 2027 · 14 bookings":
+          - rowheader "April 2027 · 14 bookings":
+            - button "April 2027 · 14 bookings"
+  - paragraph: Arrow keys move between cells, Enter edits, Home/End jump to the row's first/last cell.

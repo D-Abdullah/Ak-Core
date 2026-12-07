@@ -1,0 +1,58 @@
+- region "العربية":
+  - paragraph: إشعار عابر
+  - region "الإشعارات":
+    - status:
+      - paragraph: تم نقل الحجز إلى 14 مارس 2027
+      - button "تراجع"
+      - button "إغلاق الإشعار"
+    - status:
+      - paragraph: تم إرسال الفاتورة إلى billing@example.com
+      - button "إغلاق الإشعار"
+    - status:
+      - paragraph: أنت غير متصل بالإنترنت
+      - paragraph: التعديلات محفوظة على هذا الجهاز وستُرسل عند عودة الاتصال.
+      - button "إعادة المحاولة"
+    - alert:
+      - paragraph: تعذّر رفع العقد
+      - paragraph: الحد الأقصى لحجم الملف 10 ميجابايت.
+      - button "اختيار ملف آخر"
+      - button "إغلاق الإشعار"
+- region "English":
+  - paragraph: Toast
+  - region "Notifications":
+    - status:
+      - paragraph: Booking moved to 14 March 2027
+      - button "Undo"
+      - button "Dismiss notification"
+    - status:
+      - paragraph: Invoice sent to billing@example.com
+      - button "Dismiss notification"
+    - status:
+      - paragraph: You're offline
+      - paragraph: Changes are saved on this device and will sync when you're back online.
+      - button "Try again"
+    - alert:
+      - paragraph: Couldn't upload the contract
+      - paragraph: Files can be up to 10 MB.
+      - button "Choose another file"
+      - button "Dismiss notification"
+- text: light
+- status:
+  - paragraph: Saved
+- alert:
+  - paragraph: Upload failed
+- text: dark
+- status:
+  - paragraph: Saved
+- alert:
+  - paragraph: Upload failed
+- text: hc
+- status:
+  - paragraph: Saved
+- alert:
+  - paragraph: Upload failed
+- text: hc-dark
+- status:
+  - paragraph: Saved
+- alert:
+  - paragraph: Upload failed

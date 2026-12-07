@@ -1,0 +1,58 @@
+<!-- @dsCard group="Forms" height=636 subtitle="Country from locale, searchable list (Egypt + GCC pinned), LTR digits inside RTL, stored as E.164" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhoneInput — AK Default 1.4.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">رقم الجوال</p>
+<div class="ak-field" data-ak-component="PhoneInput" data-ak-variant="default">
+  <label class="ak-field__label label" for="phoneinput-ar-a">رقم الجوال</label>
+  <div class="ak-control ak-phone"><button class="ak-phone__country" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="الدولة: مصر +20"><span dir="ltr">EG</span><span class="ak-phone__code" dir="ltr">+20</span><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button><input id="phoneinput-ar-a" type="tel" inputmode="tel" autocomplete="tel-national" value="100 000 0000" aria-describedby="phoneinput-ar-ah"></div>
+  <p class="ak-field__hint caption" id="phoneinput-ar-ah">نرسل رمز التأكيد على هذا الرقم</p>
+</div>
+<div class="ak-combobox" data-ak-component="PhoneInput" data-ak-variant="country-open">
+  <div class="ak-control ak-phone" data-ak-state="focus"><button class="ak-phone__country" type="button" aria-haspopup="listbox" aria-expanded="true" aria-controls="phoneinput-ar-l" aria-label="الدولة: الإمارات +971"><span dir="ltr">AE</span><span class="ak-phone__code" dir="ltr">+971</span><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-up" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5l6-6 6 6"/></svg></button><input type="tel" inputmode="tel" autocomplete="tel-national" aria-label="رقم الجوال" value="50 000 0000"></div>
+  <ul class="ak-listbox body-sm" role="listbox" id="phoneinput-ar-l" aria-label="الدول">
+    <li class="ak-option" role="option" aria-selected="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>مصر</span><span class="ak-option__meta caption"><span class="ak-id">+20</span></span></li>
+    <li class="ak-option" role="option" aria-selected="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>السعودية</span><span class="ak-option__meta caption"><span class="ak-id">+966</span></span></li>
+    <li class="ak-option" role="option" aria-selected="true" data-active><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>الإمارات</span><span class="ak-option__meta caption"><span class="ak-id">+971</span></span></li>
+    <li class="ak-option" role="option" aria-selected="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>الكويت</span><span class="ak-option__meta caption"><span class="ak-id">+965</span></span></li>
+  </ul>
+</div>
+<div class="ak-field">
+  <label class="ak-field__label label" for="phoneinput-ar-c">رقم تطبيق المراسلة</label>
+  <div class="ak-control ak-phone" data-invalid><button class="ak-phone__country" type="button" aria-label="الدولة: مصر +20"><span dir="ltr">EG</span><span class="ak-phone__code" dir="ltr">+20</span><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button><input id="phoneinput-ar-c" type="tel" inputmode="tel" value="100 000" aria-invalid="true" aria-describedby="phoneinput-ar-ce"></div>
+  <p class="ak-field__error caption" id="phoneinput-ar-ce"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>رقم الجوال المصري 10 أرقام بعد <span class="ak-id">+20</span> (مثل <span class="ak-id">100 000 0000</span>)</span></p>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Phone input</p>
+<div class="ak-field" data-ak-component="PhoneInput" data-ak-variant="default">
+  <label class="ak-field__label label" for="phoneinput-en-a">Mobile number</label>
+  <div class="ak-control ak-phone"><button class="ak-phone__country" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Country: Egypt +20"><span dir="ltr">EG</span><span class="ak-phone__code" dir="ltr">+20</span><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button><input id="phoneinput-en-a" type="tel" inputmode="tel" autocomplete="tel-national" value="100 000 0000" aria-describedby="phoneinput-en-ah"></div>
+  <p class="ak-field__hint caption" id="phoneinput-en-ah">We'll send the confirmation code to this number</p>
+</div>
+<div class="ak-combobox" data-ak-component="PhoneInput" data-ak-variant="country-open">
+  <div class="ak-control ak-phone" data-ak-state="focus"><button class="ak-phone__country" type="button" aria-haspopup="listbox" aria-expanded="true" aria-controls="phoneinput-en-l" aria-label="Country: UAE +971"><span dir="ltr">AE</span><span class="ak-phone__code" dir="ltr">+971</span><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-up" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5l6-6 6 6"/></svg></button><input type="tel" inputmode="tel" autocomplete="tel-national" aria-label="Mobile number" value="50 000 0000"></div>
+  <ul class="ak-listbox body-sm" role="listbox" id="phoneinput-en-l" aria-label="Countries">
+    <li class="ak-option" role="option" aria-selected="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Egypt</span><span class="ak-option__meta caption"><span class="ak-id">+20</span></span></li>
+    <li class="ak-option" role="option" aria-selected="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Saudi Arabia</span><span class="ak-option__meta caption"><span class="ak-id">+966</span></span></li>
+    <li class="ak-option" role="option" aria-selected="true" data-active><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>United Arab Emirates</span><span class="ak-option__meta caption"><span class="ak-id">+971</span></span></li>
+    <li class="ak-option" role="option" aria-selected="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Kuwait</span><span class="ak-option__meta caption"><span class="ak-id">+965</span></span></li>
+  </ul>
+</div>
+<div class="ak-field">
+  <label class="ak-field__label label" for="phoneinput-en-c">Messaging app number</label>
+  <div class="ak-control ak-phone" data-invalid><button class="ak-phone__country" type="button" aria-label="Country: Egypt +20"><span dir="ltr">EG</span><span class="ak-phone__code" dir="ltr">+20</span><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button><input id="phoneinput-en-c" type="tel" inputmode="tel" value="100 000" aria-invalid="true" aria-describedby="phoneinput-en-ce"></div>
+  <p class="ak-field__error caption" id="phoneinput-en-ce"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>An Egyptian mobile number has 10 digits after <span class="ak-id">+20</span> (like <span class="ak-id">100 000 0000</span>)</span></p>
+</div>
+</section>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+# AK Default QA in CI. Copy to .github/workflows/design-system-qa.yml in AK-Core.
+# Versions are pinned (never "latest"); bump them in one reviewed change.
+# ASSUMPTION: the action tags and the Node version below could not be checked from the build environment (GitHub and nodejs.org not reachable). Confirm each tag exists before first use.
+name: design-system-qa
+on: [pull_request]
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: design-system/qa } }
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with: { node-version: 22.18.0 } # .ts files run without flags from Node 22.18 (type stripping)
+      - run: npm ci # uses qa/package-lock.json
+      - run: npx playwright@1.63.0 install --with-deps chromium
+      - run: npm run all # includes --aria: a changed accessibility tree fails until reviewed and committed (npm run aria:update)
+      - if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with: { name: qa-results, path: design-system/qa/results/ }

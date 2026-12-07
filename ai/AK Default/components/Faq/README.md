@@ -1,0 +1,31 @@
+A section of questions in users' words with a contact route beside it.
+
+- **Use it for:** Before-booking questions.
+- **Don't use it for:** Hiding required terms in an accordion.
+- **Platforms:** Web · **ARIA pattern:** accordion · **Angular:** @angular/aria accordion · **React Native:** —
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| section | Aside + accordion. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| details/summary |  |  |
+| FAQPage structured data | optional | Only for questions shown. |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| open | One open by default. |
+
+**Accessibility** — Role: region + group Keyboard: Enter/Space toggles. Screen reader: Heading then questions.
+
+**Do:** Answer in the first sentence.  
+**Don't:** Marketing copy as answers.
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--color-border-default`, `--color-text-link`, `--color-text-primary`, `--color-text-secondary`, `--density-row-height`, `--easing-standard`, `--font-weight-semibold`, `--motion-duration-feedback`, `--radius-xs`, `--space-inline-md`, `--space-inline-xl`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-sm`

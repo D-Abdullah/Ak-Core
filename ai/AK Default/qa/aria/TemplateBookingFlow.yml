@@ -1,0 +1,52 @@
+- region "العربية":
+  - paragraph: قالب خطوات الحجز
+  - main:
+    - paragraph: الخطوة 3 من 4
+    - list "خطوات الحجز":
+      - listitem: التاريخ
+      - listitem: الباقة
+      - listitem: الدفع
+      - listitem: التأكيد
+    - form "بيانات الدفع":
+      - heading "بيانات الدفع" [level=1]
+      - text: الاسم على الفاتورة
+      - textbox "الاسم على الفاتورة": منى السيد
+      - group "طريقة الدفع":
+        - text: طريقة الدفع
+        - radio "بطاقة بنكية" [checked]
+        - text: بطاقة بنكية
+        - radio "محفظة إلكترونية"
+        - text: محفظة إلكترونية
+      - checkbox "أوافق على شروط الحجز وسياسة الإلغاء"
+      - text: أوافق على شروط الحجز وسياسة الإلغاء
+      - button "رجوع"
+      - button "دفع 24,300 ج.م. الآن"
+    - complementary:
+      - heading "ملخص" [level=2]
+      - text: قاعة النيل الكبرى 14 مارس الباقة الذهبية · 180 ضيفًا 81,000 ج.م. منها ضريبة القيمة المضافة 14% 9,947 ج.م. الدفعة الأولى (30%) 24,300 ج.م. المتبقي قبل المناسبة 56,700 ج.م.
+- region "English":
+  - paragraph: Booking flow template
+  - main:
+    - paragraph: Step 3 of 4
+    - list "Booking steps":
+      - listitem: Date
+      - listitem: Package
+      - listitem: Payment
+      - listitem: Confirm
+    - form "Payment details":
+      - heading "Payment details" [level=1]
+      - text: Name on invoice
+      - textbox "Name on invoice": Mona El-Sayed
+      - group "Payment method":
+        - text: Payment method
+        - radio "Bank card" [checked]
+        - text: Bank card
+        - radio "Mobile wallet"
+        - text: Mobile wallet
+      - checkbox "I accept the booking terms and cancellation policy"
+      - text: I accept the booking terms and cancellation policy
+      - button "Back"
+      - button "Pay EGP 24,300 now"
+    - complementary:
+      - heading "Summary" [level=2]
+      - text: Grand Nile Hall 14 Mar Gold package · 180 guests EGP 81,000 Includes VAT 14% EGP 9,947 First payment (30%) EGP 24,300 Due before the event EGP 56,700

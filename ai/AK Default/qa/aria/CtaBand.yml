@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: شريط الدعوة لاتخاذ إجراء
+  - region "ثبّت موعدك قبل امتلاء موسم الربيع":
+    - heading "ثبّت موعدك قبل امتلاء موسم الربيع" [level=2]
+    - paragraph: 12 تاريخًا متاحًا في مارس وأبريل 2027.
+    - link "تحقق من التوفر":
+      - /url: "#"
+    - link "احجز زيارة للقاعة":
+      - /url: "#"
+- region "English":
+  - paragraph: CTA band
+  - region "Hold your date before spring fills up":
+    - heading "Hold your date before spring fills up" [level=2]
+    - paragraph: 12 dates left in March and April 2027.
+    - link "Check availability":
+      - /url: "#"
+    - link "Book a venue visit":
+      - /url: "#"

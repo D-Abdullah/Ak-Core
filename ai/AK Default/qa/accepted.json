@@ -1,0 +1,9 @@
+[
+ { "rule": "color-contrast", "page": "ColorRoles", "maxNodes": 4, "reason": "Disabled-text samples (2 per direction); WCAG 1.4.3 exempts inactive components. A fifth low-contrast node fails." },
+ { "rule": "horizontal-scroll", "page": "Cover", "reason": "Fixed 960 x 288 artboard" },
+ { "rule": "horizontal-scroll", "page": "ColorRoles", "mode": "320px", "reason": "Documentation specimen artboard" },
+ { "rule": "horizontal-scroll", "page": "ColorRoles", "mode": "390px", "reason": "Documentation specimen artboard" },
+ { "rule": "horizontal-scroll", "page": "TypeSpecimen", "reason": "Type specimen shows display sizes at full size" },
+ { "rule": "clipped-content", "page": "SwipeActions", "reason": "The row is offset to reveal its actions (one demo row per direction and mode strip); every action is also in the row menu (DS-42)" },
+ { "rule": "text-spacing-clipped", "page": "SwipeActions", "reason": "Same designed offset as above" }
+]

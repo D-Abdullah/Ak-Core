@@ -1,0 +1,12 @@
+- region "العربية":
+  - paragraph: مفتاح تشغيل
+  - switch "إظهار القاعة في نتائج البحث يُطبَّق فورًا على الموقع العام" [checked]
+  - switch "إشعارات رسائل للحجوزات الجديدة"
+  - switch "الوضع الداكن focus"
+  - switch "الدفع بالتقسيط يتطلب تفعيل مزوّد الدفع أولًا" [checked] [disabled]
+- region "English":
+  - paragraph: Switch
+  - switch "Show venue in search results Applies immediately on the public website" [checked]
+  - switch "Message alerts for new bookings"
+  - switch "Dark mode focus"
+  - switch "Instalment payments Needs the payment provider to be activated first" [checked] [disabled]

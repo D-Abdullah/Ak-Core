@@ -1,0 +1,34 @@
+- region "العربية":
+  - paragraph: مربع اختيار
+  - group "خدمات إضافية":
+    - text: خدمات إضافية
+    - checkbox "الكل (2 من 4)" [checked=mixed]
+    - text: الكل (2 من 4)
+    - checkbox "تصوير احترافي 6 ساعات، 300 صورة معدّلة" [checked]
+    - text: تصوير احترافي 6 ساعات، 300 صورة معدّلة
+    - checkbox "ركن أطفال بإشراف" [checked]
+    - text: ركن أطفال بإشراف
+    - checkbox "نقل الضيوف من الفندق"
+    - text: نقل الضيوف من الفندق
+    - checkbox "عرض ألعاب نارية غير مسموح في هذه القاعة" [disabled]
+    - text: عرض ألعاب نارية غير مسموح في هذه القاعة
+  - checkbox "أوافق على شروط الحجز" [invalid]
+  - text: أوافق على شروط الحجز
+  - paragraph: وافق على الشروط لإتمام الحجز
+- region "English":
+  - paragraph: Checkbox
+  - group "Add-on services":
+    - text: Add-on services
+    - checkbox "All (2 of 4)" [checked=mixed]
+    - text: All (2 of 4)
+    - checkbox "Professional photography 6 hours, 300 edited photos" [checked]
+    - text: Professional photography 6 hours, 300 edited photos
+    - checkbox "Supervised children's corner" [checked]
+    - text: Supervised children's corner
+    - checkbox "Hotel shuttle for guests"
+    - text: Hotel shuttle for guests
+    - checkbox "Fireworks display Not allowed at this venue" [disabled]
+    - text: Fireworks display Not allowed at this venue
+  - checkbox "I accept the booking terms" [invalid]
+  - text: I accept the booking terms
+  - paragraph: Accept the terms to complete the booking

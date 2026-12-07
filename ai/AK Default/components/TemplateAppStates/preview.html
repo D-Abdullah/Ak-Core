@@ -1,0 +1,68 @@
+<!-- @dsCard group="Templates" height=3434 subtitle="APP home states: loading skeleton, first use with one action, offline with cached content and queued changes, load failed, sign-in required — touch density" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TemplateAppStates — AK Default 1.4.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">حالات الرئيسية في التطبيق</p>
+<div class="pv-stack" data-ak-platform="app" data-ak-component="TemplateAppStates" data-ak-variant="all">
+  <section class="ak-shell body-md" aria-labelledby="templateappstates-ar-h1"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateappstates-ar-h1">جارٍ التحميل</p>
+    <p class="ak-sr-only" role="status">جارٍ تحميل حجوزاتك</p>
+    <div class="ak-card ak-skel" aria-hidden="true"><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="short"></span></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateappstates-ar-h2"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateappstates-ar-h2">أول استخدام</p>
+    <div class="ak-state"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="ticket" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4V7.5z"/><path d="M14 6v2"/><path d="M14 11v2"/><path d="M14 16v2"/></svg></span><h3 class="heading-md">لا توجد حجوزات قادمة</h3><p class="body-sm">احجز قاعة وستجد هنا موعدك والدفعات والتذكيرات.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>استكشاف القاعات</span></button></div></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateappstates-ar-h3"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateappstates-ar-h3">بدون اتصال</p>
+    <div class="ak-banner body-sm" data-tone="warning" role="status"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="offline" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5a12 12 0 0 1 4-2.4"/><path d="M12.5 6a12 12 0 0 1 7.5 3.5"/><path d="M7 13a7.5 7.5 0 0 1 3-1.8"/><path d="M14.5 11.5A7.5 7.5 0 0 1 17 13"/><path d="M12 17h.01"/><path d="M4 4l16 16"/></svg><p>أنت غير متصل. تعرض الصفحة آخر نسخة محفوظة من 10:42 ص، وسيُرسَل تعديل واحد معلّق عند عودة الاتصال.</p></div>
+    <article class="ak-card"><h3 class="heading-sm">قاعة النيل الكبرى</h3><p class="body-sm">الأحد 14 مارس 2027، 8:00 م · 180 ضيفًا</p></article>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateappstates-ar-h4"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateappstates-ar-h4">تعذّر التحميل</p>
+    <div class="ak-state" data-tone="danger" role="alert"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg></span><h3 class="heading-md">تعذّر تحميل حجوزاتك</h3><p class="body-sm">الخادم لم يرد في الوقت المحدد. لم يتغير أي شيء في حجوزاتك.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>إعادة التحميل</span></button></div><p class="ak-state__ref caption">رقم المرجع للدعم: <span class="ak-id">ERR-7F3A-22</span></p></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateappstates-ar-h5"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateappstates-ar-h5">يلزم تسجيل الدخول</p>
+    <div class="ak-state" data-tone="warning"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="lock" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><h3 class="heading-md">سجّل دخولك لرؤية حجوزاتك</h3><p class="body-sm">حجوزاتك مرتبطة بحسابك. بعد تسجيل الدخول تعود إلى هذه الصفحة.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary">تسجيل الدخول</button></div></div>
+  </div></section>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">APP home states</p>
+<div class="pv-stack" data-ak-platform="app" data-ak-component="TemplateAppStates" data-ak-variant="all">
+  <section class="ak-shell body-md" aria-labelledby="templateappstates-en-h1"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateappstates-en-h1">Loading</p>
+    <p class="ak-sr-only" role="status">Loading your bookings</p>
+    <div class="ak-card ak-skel" aria-hidden="true"><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="short"></span></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateappstates-en-h2"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateappstates-en-h2">First use</p>
+    <div class="ak-state"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="ticket" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4V7.5z"/><path d="M14 6v2"/><path d="M14 11v2"/><path d="M14 16v2"/></svg></span><h3 class="heading-md">No upcoming bookings</h3><p class="body-sm">Book a venue and your date, payments and reminders appear here.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Explore venues</span></button></div></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateappstates-en-h3"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateappstates-en-h3">Offline</p>
+    <div class="ak-banner body-sm" data-tone="warning" role="status"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="offline" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5a12 12 0 0 1 4-2.4"/><path d="M12.5 6a12 12 0 0 1 7.5 3.5"/><path d="M7 13a7.5 7.5 0 0 1 3-1.8"/><path d="M14.5 11.5A7.5 7.5 0 0 1 17 13"/><path d="M12 17h.01"/><path d="M4 4l16 16"/></svg><p>You're offline. This page shows the copy saved at 10:42 AM; 1 change will be sent when you're back online.</p></div>
+    <article class="ak-card"><h3 class="heading-sm">Grand Nile Hall</h3><p class="body-sm">Sun 14 Mar 2027, 8:00 PM · 180 guests</p></article>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateappstates-en-h4"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateappstates-en-h4">Load failed</p>
+    <div class="ak-state" data-tone="danger" role="alert"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg></span><h3 class="heading-md">Couldn't load your bookings</h3><p class="body-sm">The server didn't respond in time. Nothing in your bookings changed.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>Reload</span></button></div><p class="ak-state__ref caption">Support reference: <span class="ak-id">ERR-7F3A-22</span></p></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateappstates-en-h5"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateappstates-en-h5">Sign-in required</p>
+    <div class="ak-state" data-tone="warning"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="lock" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><h3 class="heading-md">Sign in to see your bookings</h3><p class="body-sm">Your bookings belong to your account. After you sign in you come back to this screen.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary">Sign in</button></div></div>
+  </div></section>
+</div>
+</section>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+- text: 01 — السلم الطباعي · عربي
+- separator
+- heading "ثقة هادئة" [level=2]
+- text: display-2xl (:lang(ar)) · 92px / 1.35 · 400 · Fraunces / Amiri
+- heading "دقة في كل تفصيلة" [level=2]
+- text: display-xl (:lang(ar)) · 76px / 1.35 · 400 · Fraunces / Amiri
+- heading "مساحة تتنفس" [level=2]
+- text: display-lg (:lang(ar)) · 58px / 1.40 · 400 · Fraunces / Amiri
+- heading "لوحة الحجوزات" [level=3]
+- text: heading-xl (:lang(ar)) · 40px / 1.45 · 600 · Plex Sans / Plex Sans Arabic 600
+- heading "الفعاليات القادمة" [level=3]
+- text: heading-lg (:lang(ar)) · 32px / 1.50 · 600 · 600
+- heading "تفاصيل الدفع" [level=3]
+- text: heading-md (:lang(ar)) · 25px / 1.55 · 600 · 600
+- heading "سجل النشاط" [level=3]
+- text: heading-sm (:lang(ar)) · 19px / 1.60 · 600 · 600
+- paragraph: "نصمم كل حالة: الافتراضية والتمرير والتركيز والتحميل والفراغ والخطأ، حتى لا يواجه المستخدم شاشة لم يفكر فيها أحد."
+- text: body-lg (:lang(ar)) · 21px / 1.80 · 400 · 400
+- paragraph: أدخل رقم هاتفك وسنرسل رمز تحقق مكوّنًا من ستة أرقام خلال دقيقة.
+- text: body-md (:lang(ar)) · 17px / 1.75 · 400 · 400
+- paragraph: تم حفظ التغييرات تلقائيًا. يمكنك التراجع خلال 30 ثانية.
+- text: body-sm (:lang(ar)) · 15px / 1.70 · 400 · 400
+- paragraph: آخر تحديث 4 ديسمبر 2026
+- text: caption (:lang(ar)) · 13px / 1.60 · 400 · 400
+- paragraph: البريد الإلكتروني
+- text: label (:lang(ar)) · 14px / 1.50 · 500 · 500
+- paragraph: 01 — المبادئ
+- text: overline (:lang(ar)) · 13px / 1.50 · 600 · 600
+- paragraph: INV-2026-000481
+- text: mono-md (:lang(ar)) · 14px / 1.70 · 400 · Plex Mono 01 — Type scale · English
+- separator
+- heading "Quiet confidence" [level=2]
+- text: display-2xl · 88px / 1.02 · 380 · Fraunces / Amiri
+- heading "Precision in every detail" [level=2]
+- text: display-xl · 72px / 1.05 · 380 · Fraunces / Amiri
+- heading "Space that breathes" [level=2]
+- text: display-lg · 56px / 1.08 · 400 · Fraunces / Amiri
+- heading "Bookings dashboard" [level=3]
+- text: heading-xl · 40px / 1.15 · 600 · Plex Sans / Plex Sans Arabic 600
+- heading "Upcoming events" [level=3]
+- text: heading-lg · 32px / 1.20 · 600 · 600
+- heading "Payment details" [level=3]
+- text: heading-md · 24px / 1.30 · 600 · 600
+- heading "Activity log" [level=3]
+- text: heading-sm · 18px / 1.40 · 600 · 600
+- paragraph: We design every state — default, hover, focus, loading, empty, error — so nobody meets a screen no one thought about.
+- text: body-lg · 20px / 1.60 · 400 · 400
+- paragraph: Enter your phone number and we will send a six-digit code within a minute.
+- text: body-md · 16px / 1.55 · 400 · 400
+- paragraph: Changes saved automatically. You can undo for 30 seconds.
+- text: body-sm · 14px / 1.50 · 400 · 400
+- paragraph: Updated 4 Dec 2026, 14:05
+- text: caption · 12px / 1.40 · 400 · 400
+- paragraph: Email address
+- text: label · 13px / 1.30 · 500 · 500
+- paragraph: 01 — Principles
+- text: overline · 12px / 1.30 · 600 · 600
+- paragraph: INV-2026-000481
+- text: mono-md · 14px / 1.55 · 400 · Plex Mono
+- paragraph: 02 — نص ثنائي الاتجاه
+- paragraph: "احجز جلستك مع AK Studio قبل 31/12/2026. للتواصل: +20 100 000 0000 أو hello@example.com."
+- paragraph:
+  - text: رمز الطلب
+  - code: ORD-2026-00481
+  - text: ، والمبلغ EGP 12,450.00.
+- paragraph: تُعزل الأسماء اللاتينية والأرقام والهواتف والبريد والأكواد داخل النص العربي حتى تبقى علامات الترقيم في مكانها الصحيح.
+- table:
+  - rowgroup:
+    - row "البند الكمية السعر":
+      - columnheader "البند"
+      - columnheader "الكمية"
+      - columnheader "السعر"
+  - rowgroup:
+    - row "قاعة الاحتفالات الكبرى — جناح النخيل الشرقي والحدائق المعلّقة على النيل 2 EGP 48,000.00":
+      - cell "قاعة الاحتفالات الكبرى — جناح النخيل الشرقي والحدائق المعلّقة على النيل"
+      - cell "2"
+      - cell "EGP 48,000.00"
+    - row "تصوير 1 EGP 6,250.00":
+      - cell "تصوير"
+      - cell "1"
+      - cell "EGP 6,250.00"
+- paragraph: 02 — Mixed direction
+- paragraph: Book your session at قاعة النيل before 31/12/2026. Call +20 100 000 0000.
+- paragraph:
+  - text: Order
+  - code: ORD-2026-00481
+  - text: ", total EGP 12,450.00."
+- paragraph: Western digits (0–9) by default; tabular figures in tables and prices. A product may switch to Arabic-Indic digits per locale.
+- table:
+  - rowgroup:
+    - row "Item Qty Price":
+      - columnheader "Item"
+      - columnheader "Qty"
+      - columnheader "Price"
+  - rowgroup:
+    - row "Grand ballroom — East Palm wing and the hanging gardens on the Nile 2 EGP 48,000.00":
+      - cell "Grand ballroom — East Palm wing and the hanging gardens on the Nile"
+      - cell "2"
+      - cell "EGP 48,000.00"
+    - row "Photography 1 EGP 6,250.00":
+      - cell "Photography"
+      - cell "1"
+      - cell "EGP 6,250.00"
+- paragraph: فاتح · Light
+- heading "نظرة عامة على الحجوزات" [level=3]
+- paragraph: نص ثانوي على السطح.
+- paragraph: آخر تحديث منذ دقيقتين
+- link "عرض التفاصيل":
+  - /url: "#"
+- paragraph: داكن · Dark
+- heading "نظرة عامة على الحجوزات" [level=3]
+- paragraph: نص ثانوي على السطح.
+- paragraph: آخر تحديث منذ دقيقتين
+- link "عرض التفاصيل":
+  - /url: "#"
+- paragraph: تباين عالٍ · High contrast
+- heading "نظرة عامة على الحجوزات" [level=3]
+- paragraph: نص ثانوي على السطح.
+- paragraph: آخر تحديث منذ دقيقتين
+- link "عرض التفاصيل":
+  - /url: "#"
+- paragraph: تباين عالٍ داكن · HC dark
+- heading "نظرة عامة على الحجوزات" [level=3]
+- paragraph: نص ثانوي على السطح.
+- paragraph: آخر تحديث منذ دقيقتين
+- link "عرض التفاصيل":
+  - /url: "#"
+- paragraph: Light
+- heading "Bookings overview" [level=3]
+- paragraph: Secondary text on surface.
+- paragraph: Updated 2 minutes ago
+- link "View details":
+  - /url: "#"
+- paragraph: Dark
+- heading "Bookings overview" [level=3]
+- paragraph: Secondary text on surface.
+- paragraph: Updated 2 minutes ago
+- link "View details":
+  - /url: "#"
+- paragraph: High contrast
+- heading "Bookings overview" [level=3]
+- paragraph: Secondary text on surface.
+- paragraph: Updated 2 minutes ago
+- link "View details":
+  - /url: "#"
+- paragraph: High contrast dark
+- heading "Bookings overview" [level=3]
+- paragraph: Secondary text on surface.
+- paragraph: Updated 2 minutes ago
+- link "View details":
+  - /url: "#"

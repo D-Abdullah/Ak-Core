@@ -1,0 +1,38 @@
+- region "العربية":
+  - paragraph: شريط التبويب السفلي
+  - navigation "الأقسام":
+    - button "الرئيسية"
+    - button "بحث"
+    - button "حجوزاتي، حجزان جديدان": حجوزاتي
+    - button "حسابي"
+- region "English":
+  - paragraph: Tab bar
+  - navigation "Sections":
+    - button "Home"
+    - button "Search"
+    - button "Bookings, 2 new": Bookings
+    - button "Account"
+- text: light
+- navigation "Sections":
+  - button "Home"
+  - button "Search"
+  - button "Bookings"
+  - button "Account"
+- text: dark
+- navigation "Sections":
+  - button "Home"
+  - button "Search"
+  - button "Bookings"
+  - button "Account"
+- text: hc
+- navigation "Sections":
+  - button "Home"
+  - button "Search"
+  - button "Bookings"
+  - button "Account"
+- text: hc-dark
+- navigation "Sections":
+  - button "Home"
+  - button "Search"
+  - button "Bookings"
+  - button "Account"

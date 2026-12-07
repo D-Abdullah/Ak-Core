@@ -1,0 +1,20 @@
+- region "العربية":
+  - paragraph: نص متعدد الأسطر
+  - text: تفاصيل الطلب
+  - textbox "تفاصيل الطلب": حفل استقبال لـ 180 ضيفًا يوم الخميس. نحتاج قائمة نباتية وركنًا للأطفال، وموقفًا لحافلتين.
+  - text: 97 / 500 سبب الإلغاء
+  - textbox "سبب الإلغاء" [invalid]
+  - paragraph: اكتب السبب في جملة واحدة على الأقل حتى نتمكن من مراجعة الاسترداد
+  - text: ملاحظات داخلية
+  - textbox "ملاحظات داخلية" [disabled]
+  - paragraph: يحررها فريق العمليات فقط
+- region "English":
+  - paragraph: Textarea
+  - text: Request details
+  - textbox "Request details": Reception for 180 guests on Thursday. We need a vegetarian menu, a children's corner and parking for two coaches.
+  - text: 108 / 500 Reason for cancelling
+  - textbox "Reason for cancelling" [invalid]
+  - paragraph: Add at least one sentence so we can review the refund
+  - text: Internal notes
+  - textbox "Internal notes" [disabled]
+  - paragraph: Only the operations team can edit these

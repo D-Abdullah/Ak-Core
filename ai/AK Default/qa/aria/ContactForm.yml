@@ -1,0 +1,76 @@
+- region "العربية":
+  - paragraph: نموذج التواصل
+  - form "اطلب عرض سعر":
+    - heading "اطلب عرض سعر" [level=2]
+    - alert:
+      - strong: راجع حقلين قبل الإرسال
+      - list:
+        - listitem:
+          - link "رقم الجوال ناقص":
+            - /url: "#contactform-ar-p"
+        - listitem:
+          - link "اختر تاريخ المناسبة":
+            - /url: "#contactform-ar-d"
+    - text: الاسم
+    - textbox "الاسم": منى السيد
+    - text: رقم الجوال
+    - 'button "الدولة: مصر +20"': EG +20
+    - textbox "رقم الجوال" [invalid]: 100 000
+    - paragraph: "أكمل الرقم: 10 أرقام بعد +20"
+    - text: تاريخ المناسبة
+    - textbox "تاريخ المناسبة" [invalid]:
+      - /placeholder: DD/MM/YYYY
+    - paragraph: يوم/شهر/سنة
+    - paragraph: اختر تاريخًا لنتحقق من التوفر
+    - text: عدد الضيوف (اختياري)
+    - textbox "عدد الضيوف (اختياري)": "180"
+    - group "كيف نتواصل معك؟":
+      - text: كيف نتواصل معك؟
+      - radio "تطبيق مراسلة" [checked]
+      - text: تطبيق مراسلة
+      - radio "مكالمة"
+      - text: مكالمة
+      - radio "بريد إلكتروني"
+      - text: بريد إلكتروني
+    - text: تفاصيل إضافية (اختياري)
+    - textbox "تفاصيل إضافية (اختياري)"
+    - button "إرسال الطلب"
+    - text: نرد خلال ساعتين في أوقات العمل.
+- region "English":
+  - paragraph: Contact form
+  - form "Ask for a quote":
+    - heading "Ask for a quote" [level=2]
+    - alert:
+      - strong: Check 2 fields before sending
+      - list:
+        - listitem:
+          - link "Mobile number is incomplete":
+            - /url: "#contactform-en-p"
+        - listitem:
+          - link "Choose the event date":
+            - /url: "#contactform-en-d"
+    - text: Name
+    - textbox "Name": Mona El-Sayed
+    - text: Mobile number
+    - 'button "Country: Egypt +20"': EG +20
+    - textbox "Mobile number" [invalid]: 100 000
+    - paragraph: "Complete the number: 10 digits after +20"
+    - text: Event date
+    - textbox "Event date" [invalid]:
+      - /placeholder: DD/MM/YYYY
+    - paragraph: DD/MM/YYYY
+    - paragraph: Choose a date so we can check availability
+    - text: Guests (optional)
+    - textbox "Guests (optional)": "180"
+    - group "How should we contact you?":
+      - text: How should we contact you?
+      - radio "Messaging app" [checked]
+      - text: Messaging app
+      - radio "Phone call"
+      - text: Phone call
+      - radio "Email"
+      - text: Email
+    - text: More details (optional)
+    - textbox "More details (optional)"
+    - button "Send request"
+    - text: We reply within 2 hours during working hours.

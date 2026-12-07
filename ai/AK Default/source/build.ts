@@ -1,0 +1,645 @@
+// AK Default — build. Run from the system folder: `node source/build.ts` (Node ≥ 22.18; no dependencies).
+// Fails (exit 1) on: any contrast pair, any CVD separation, any tier violation, any raw value in hand-written CSS.
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as M from './model.ts';
+import { resolve, runContrast, runViz, runTiers, lintCss } from './checks.ts';
+import * as I from './icons.ts';
+import { INVENTORY } from './inventory.ts';
+import { DOCS } from './docs.ts';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const OUT = dirname(HERE);
+const MODES = M.MODES;
+const w = (p: string, s: string) => { mkdirSync(dirname(join(OUT, p)), { recursive: true }); writeFileSync(join(OUT, p), s); };
+const J = (o: unknown) => JSON.stringify(o, null, 1);
+
+// ───────────────────────── checks first (fail fast)
+const contrast = runContrast(), viz = runViz(), tiers = runTiers();
+const lintFails: string[] = [];
+for (const comp of readdirSync(join(OUT, 'components'), { withFileTypes: true })) {
+  const f = join(OUT, 'components', comp.name, 'preview.html');
+  if (!comp.isDirectory() || !existsSync(f)) continue;
+  // round 4 (T-11c/d): lint the template source when there is one (not last build's output), including inline style attributes
+  const tpl = join(HERE, 'previews', `${comp.name}.html.tpl`);
+  const html = readFileSync(existsSync(tpl) ? tpl : f, 'utf8');
+  const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n') + '\n' + [...html.matchAll(/\sstyle="([^"]*)"/g)].map((m) => `.inline { ${m[1]} }`).join('\n');
+  lintFails.push(...lintCss(`components/${comp.name}/preview.html`, (/ak-lint:\s*fixed-canvas/.test(html) ? '/* ak-lint: fixed-canvas */\n' : '') + css));
+}
+
+// ───────────────────────── DTCG path mapping (flat name → path); CSS var = "--" + path.join("-")
+const COMPOUND = new Set(['surface-raised', 'surface-sunken', 'on-accent', 'on-fill', 'subtle-border', 'link-hover', 'bg-hover', 'bg-active',
+  'border-hover', 'border-focus', 'border-invalid', 'control-hover', 'ring-inner', 'padding-inline', 'neutral-dark', 'accent-dark', 'signature-dark',
+  'success-dark', 'warning-dark', 'danger-dark', 'info-dark', 'viz-dark', 'div-dark', 'prose-ar', 'disabled-media', 'focus-ring',
+  ...M.TYPE.map((t) => t[0]).filter((t) => t.includes('-'))]);
+export function dpath(name: string) {
+  const seg = name.split('-'), out: string[] = [];
+  for (let i = 0; i < seg.length; i++) {
+    const pair = `${seg[i]}-${seg[i + 1]}`;
+    if (i + 1 < seg.length && COMPOUND.has(pair) && !(seg[0] === 'color' && i === 1)) { out.push(pair); i++; } else out.push(seg[i]);
+  }
+  return out;
+}
+const camel = (s: string) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+const tsKey = (p: string[]) => p.map((s, i) => (/^\d/.test(s) ? `['${s}']` : (i ? '.' : '') + camel(s))).join('');
+
+// ───────────────────────── springs → CSS linear() approximation (critically damped, ζ = 1)
+function spring(k: number, m: number) {
+  const wv = Math.sqrt(k / m), damping = 2 * Math.sqrt(k * m);
+  let T = 0; while (1 - (1 - (1 + wv * T) * Math.exp(-wv * T)) > 0.001) T += 0.001; // settle to 99.9%
+  const pts = [0.06, 0.12, 0.2, 0.3, 0.42, 0.56, 0.72].map((f) => { const t = f * T; return `${(1 - (1 + wv * t) * Math.exp(-wv * t)).toFixed(3)} ${Math.round(f * 100)}%`; });
+  return { linear: `linear(0, ${pts.join(', ')}, 1)`, ms: Math.round(T * 1000), damping: +damping.toFixed(2) };
+}
+const SPR = M.SPRINGS.map(([name, k, m, u]) => ({ name, k, m, u, ...spring(k, m) }));
+
+// ───────────────────────── tokens.json (artifact list shape; 4 themes)
+const primNote = (name: string, p: M.Prim) => `Primitive (${p.note}). OKLCH(${p.lch.join(' ')}). Never referenced by components — use a color-* semantic token.`;
+const colors: any[] = [];
+for (const [k, p] of Object.entries(M.PRIMS)) colors.push({ name: k, value: p.hex, usage: primNote(k, p) });
+for (const [k, v] of Object.entries(M.ALPHA)) colors.push({ name: k, value: v, usage: 'Primitive alpha (scrim/transparent).' });
+for (const [k, s] of Object.entries(M.SEM)) colors.push({ name: k, value: Object.fromEntries(MODES.map((m) => [m, `{${s[m]}}`])), usage: s.usage });
+for (const [k, [ref, u]] of Object.entries(M.COMP)) colors.push({ name: k, value: Object.fromEntries(MODES.map((m) => [m, `{${ref}}`])), usage: `Component token. ${u}` });
+const tl = (rows: M.Row[]) => rows.map(([name, value, usage, al]) => ({ name, value, usage: al ? `${usage} (= ${al})` : usage }));
+const spacing = [
+  ...M.SPACE_SCALE.map((v) => ({ name: `space-${v}`, value: `${v}px`, usage: `Primitive space step (${v}px, 4px grid${v === 2 ? '; optical nudges only' : ''}). Use inset/stack/inline aliases.` })),
+  ...Object.entries(M.SPACE_SEM).map(([name, [v, u]]) => ({ name, value: `${v}px`, usage: `${u} (= space-${v})` })),
+];
+const fluid = M.TYPE.flatMap(([nm, , mn, mx, , , , ar]) => [
+  { name: `font-size-${nm}`, value: M.clamp(mn, mx), usage: `Fluid ${nm} on Web (${mn}px @360 → ${mx}px @1440).` },
+  { name: `font-size-${nm}-ar`, value: M.clamp(ar[0], ar[1]), usage: `Fluid ${nm} in Arabic (${ar[0]} → ${ar[1]}px).` },
+]);
+const SAMPLE_EN: Record<string, string> = { display: 'Quiet confidence, precisely set', heading: 'Quarterly booking overview', body: 'Every state is designed: default, hover, focus, loading, empty, error.', caption: 'Updated 4 Dec 2026, 14:05', label: 'Email address', overline: '01 — Principles', mono: 'INV-2026-000481 · 3f9c2a7' };
+const SAMPLE_AR: Record<string, string> = { display: 'ثقة هادئة ودقة في التفاصيل', heading: 'نظرة عامة على حجوزات الربع', body: 'كل حالة مصممة: الافتراضية، والتمرير، والتركيز، والتحميل، والفراغ، والخطأ.', caption: 'آخر تحديث 4 ديسمبر 2026، 14:05', label: 'البريد الإلكتروني', overline: '01 — المبادئ', mono: 'INV-2026-000481 · 3f9c2a7' };
+const samp = (nm: string, d: Record<string, string>) => d[Object.keys(d).find((k) => nm.startsWith(k))!];
+const GROUPS: [string, string[]][] = [['Display', ['display-2xl', 'display-xl', 'display-lg']], ['Headings', ['heading-xl', 'heading-lg', 'heading-md', 'heading-sm']], ['Body', ['body-lg', 'body-md', 'body-sm']], ['UI & data', ['caption', 'label', 'overline', 'mono-md']]];
+const TM = Object.fromEntries(M.TYPE.map((t) => [t[0], t]));
+const typeGroups = GROUPS.flatMap(([g, names]) => (['Latin', 'Arabic'] as const).map((script) => {
+  const styles = names.map((nm) => {
+    const [, fam, , mx, wt, lh, tr, ar, usage] = TM[nm];
+    if (script === 'Latin') return { name: nm, family: fam, fontSize: `${mx}px`, lineHeight: lh, fontWeight: wt, ...(tr ? { letterSpacing: `${tr}em` } : {}), usage: `${usage} Web: var(--font-size-${nm}).`, sample: samp(nm, SAMPLE_EN) };
+    return { name: `${nm}-ar`, family: fam, fontSize: `${ar[1]}px`, lineHeight: ar[3], fontWeight: ar[2], usage: `Arabic counterpart of ${nm} (applied automatically under :lang(ar)). Never letter-spaced, never synthetic bold.`, sample: samp(nm, SAMPLE_AR) };
+  });
+  return { name: `${g} — ${script}`, family: styles[0].family, styles };
+}));
+const easing = [...tl(M.EASING), ...SPR.map((s) => ({ name: `easing-${s.name}`, value: s.linear, usage: `${s.u} Critically damped spring (k ${s.k}, m ${s.m}, c ${s.damping}; zero overshoot) as linear(); pair with duration-${s.name}.` }))];
+const duration = [...tl(M.DURATION), ...SPR.map((s) => ({ name: `duration-${s.name}`, value: `${s.ms}ms`, usage: `Settle time (99.9%) of ${s.name}.` }))];
+const density = Object.entries(M.DENSITY).flatMap(([k, v]) => M.DENSITIES.map((d) => ({ name: `${k}-${d}`, value: v[d], usage: `${v.usage} Density ${d} (${d === 'compact' ? 'Admin' : d === 'default' ? 'Web' : 'APP + mobile Web'}). Consume var(--${k}).` })));
+const tokens = {
+  name: 'AK Default', version: 1,
+  meta: { semver: M.VERSION, status: 'IMPLEMENTED (rc) — pending owner approval', source: 'source/model.ts (generated by source/build.ts)' },
+  color: { themes: [{ id: 'light', name: 'Light' }, { id: 'dark', name: 'Dark' }, { id: 'hc', name: 'High contrast' }, { id: 'hc-dark', name: 'High contrast dark' }], tokens: colors },
+  type: { fonts: [], families: M.FAMILIES_CSS, groups: typeGroups },
+  spacing: { tokens: spacing },
+  radius: { tokens: tl(M.RADIUS) },
+  shadow: { note: 'Light: layered ambient + key tinted from palette-neutral-12. Dark: lightness + inner top highlight. HC modes: none (borders instead).', tokens: Object.entries(M.SHADOW).map(([name, s]) => ({ name, value: Object.fromEntries(MODES.map((m) => [m, s[m]])), usage: s.aliasOf ? `${s.usage} (= ${s.aliasOf})` : s.usage })) },
+  size: { tokens: tl(M.SIZE) },
+  border: { tokens: tl(M.BORDER) },
+  opacity: { tokens: tl(M.OPACITY) },
+  text: { note: 'Font weights and line heights used by component CSS (audit 2, T-07). Type styles keep their own composite values.', tokens: tl(M.TEXT) },
+  blur: { tokens: tl(M.BLUR) },
+  zIndex: { tokens: tl(M.ZINDEX) },
+  layout: { note: 'Breakpoints (also exported as TS constants: custom properties cannot be used in @media), containers, grid, fluid section spacing.', tokens: [...tl(M.LAYOUT), ...M.SECTION_SPACE.map(([n, a, b, u]) => ({ name: n, value: M.clamp(a, b), usage: `${u} (${a}px @360 → ${b}px @1440).` }))] },
+  duration: { note: 'Under prefers-reduced-motion, movement durations become 0ms; opacity fades keep duration-fast.', tokens: duration },
+  easing: { note: 'Calm-precise: decelerating enters, quicker exits, springs critically damped (no overshoot).', tokens: easing },
+  fluidType: { note: 'Fluid font sizes for Web (360 → 1440). APP and Admin use fixed style sizes.', tokens: fluid },
+  density: { note: 'Three densities (DS-11). The page lists each value; code consumes one variable per row, switched by data-ak-density or data-ak-platform.', tokens: density },
+};
+w('tokens.json', J(tokens));
+
+// ───────────────────────── tokens.css (the page's compiled layout)
+const val = (v: string) => (/^\{(.+)\}$/.test(v) ? `var(--${v.slice(1, -1)})` : v);
+function themeBlock(m: M.Mode, withPrims: boolean) {
+  const L: string[] = [];
+  if (withPrims) { for (const [k, p] of Object.entries(M.PRIMS)) L.push(`  --${k}: ${p.hex};`); for (const [k, v] of Object.entries(M.ALPHA)) L.push(`  --${k}: ${v};`); }
+  for (const [k, s] of Object.entries(M.SEM)) L.push(`  --${k}: var(--${s[m]});`);
+  for (const [k, [ref]] of Object.entries(M.COMP)) L.push(`  --${k}: var(--${ref});`);
+  for (const [k, s] of Object.entries(M.SHADOW)) L.push(`  --${k}: ${s[m]};`);
+  return L.join('\n');
+}
+const rootOther: string[] = [];
+const ALIAS: Record<string, string> = Object.fromEntries([...M.DURATION, ...M.EASING].filter((r) => r[3]).map((r) => [r[0], r[3] as string]));
+for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType', 'density'] as const)
+  for (const t of (tokens as any)[fam].tokens) rootOther.push(`  --${t.name}: ${ALIAS[t.name] ? `var(--${ALIAS[t.name]})` : t.value};`); // semantic motion tokens alias their primitives (audit 2, T-06)
+for (const [k, v] of Object.entries(M.FAMILIES_CSS)) rootOther.push(`  --font-${k}: ${v};`);
+// Type-style tokens (round 3, T-08): every type class reads --type-<style>-* tokens; weights alias the --font-weight-* scale
+const WMAP: Record<number, string> = { 380: 'display', 400: 'regular', 500: 'medium', 600: 'semibold', 700: 'bold' };
+const wRef = (w: number) => { if (!WMAP[w]) throw new Error(`type weight ${w} is not on the --font-weight-* scale`); return `var(--font-weight-${WMAP[w]})`; };
+for (const [nm, , , mx, wt, lh, tr, ar] of M.TYPE) {
+  rootOther.push(`  --type-${nm}-size: ${mx}px;`, `  --type-${nm}-line-height: ${lh};`, `  --type-${nm}-weight: ${wRef(wt)};`, `  --type-${nm}-tracking: ${tr ? `${tr}em` : '0'};`,
+    `  --type-${nm}-size-ar: ${ar[1]}px;`, `  --type-${nm}-line-height-ar: ${ar[3]};`, `  --type-${nm}-weight-ar: ${wRef(ar[2])};`);
+}
+const typeVar = (nm: string) => { const base = nm.replace(/-ar$/, ''); const sfx = nm.endsWith('-ar') ? '-ar' : '';
+  return `font-size: var(--type-${base}-size${sfx}); line-height: var(--type-${base}-line-height${sfx}); font-weight: var(--type-${base}-weight${sfx});${sfx ? '' : ` letter-spacing: var(--type-${base}-tracking);`}`; };
+const typeClasses = typeGroups.flatMap((g) => g.styles.map((s: any) => `.${s.name} { font-family: var(--font-${s.family}); ${typeVar(s.name)} }`));
+const TOKENS_CSS = `:root, [data-theme="light"] {\n${themeBlock('light', true)}\n}\n` +
+  (['dark', 'hc', 'hc-dark'] as const).map((m) => `[data-theme="${m}"] {\n${themeBlock(m, false)}\n}\n`).join('') +
+  `:root {\n${rootOther.join('\n')}\n}\n${typeClasses.join('\n')}\n`;
+w('tokens.css', `/* AK Default — generated from tokens.json. Layered so that ak.base overrides (reduced motion, forced colors, Arabic type) win. */\n@layer ak.tokens, ak.base, ak.components, ak.preview;\n@layer ak.tokens {\n${TOKENS_CSS}\n}\n`);
+
+// ───────────────────────── base layer (shared by previews and the export)
+const densityVars = (d: M.Density) => Object.keys(M.DENSITY).map((k) => `--${k}: var(--${k}-${d});`).join(' '); // reads the per-density tokens (audit T-16)
+const arRules = M.TYPE.map(([nm, , , , , , , ar]) => `:lang(ar) .${nm}, .${nm}:lang(ar) { font-size: var(--type-${nm}-size-ar); line-height: var(--type-${nm}-line-height-ar); font-weight: var(--type-${nm}-weight-ar); letter-spacing: 0; text-transform: none; }`);
+const fluidRules = M.TYPE.flatMap(([nm]) => [`[data-ak-platform="web"] .${nm} { font-size: var(--font-size-${nm}); }`, `[data-ak-platform="web"] :lang(ar) .${nm}, [data-ak-platform="web"] .${nm}:lang(ar) { font-size: var(--font-size-${nm}-ar); }`]);
+const BASE = `/* ── density: data-ak-density wins; otherwise the platform default (DS-11) ── */
+:root { ${densityVars('default')} }
+[data-ak-platform="admin"], [data-ak-density="compact"] { ${densityVars('compact')} }
+[data-ak-platform="app"], [data-ak-density="touch"] { ${densityVars('touch')} }
+@media (max-width: 767px) { :is([data-ak-platform="web"], [data-ak-platform="admin"]):not([data-ak-density]) { ${densityVars('touch')} } }
+[data-ak-density="default"] { ${densityVars('default')} }
+/* ── modes ── */
+[data-theme="light"], [data-theme="hc"] { color-scheme: light; }
+[data-theme="dark"], [data-theme="hc-dark"] { color-scheme: dark; }
+[data-theme="hc"], [data-theme="hc-dark"] { --border-width-control: var(--border-width-strong); }
+/* ── base ── */
+html { font-family: var(--font-text); color: var(--color-text-primary); background: var(--color-bg-canvas);
+  font-variant-numeric: lining-nums; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:lang(ar) { line-height: var(--line-height-arabic); }
+:where(h1, h2, h3, h4, .display-2xl, .display-xl, .display-lg, [class^="heading-"]) { text-wrap: balance; }
+:where(p, li, dd, blockquote) { text-wrap: pretty; }
+/* two-tone focus: inner gap + outer ring; the transparent outline becomes visible in forced-colors */
+:focus-visible, [data-ak-state="focus"] { outline: var(--border-width-focus) solid transparent; outline-offset: var(--focus-ring-offset);
+  box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
+::selection { background: var(--color-selection); color: var(--color-text-primary); }
+mark { background: var(--color-highlight); color: var(--color-text-primary); padding-inline: var(--space-2); border-radius: var(--radius-xs); }
+a { color: var(--color-text-link); text-decoration-line: underline; text-decoration-thickness: var(--border-width-hairline); text-underline-offset: var(--size-underline-offset); }
+a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--border-width-strong); }
+.overline { text-transform: uppercase; }
+.ak-num { font-variant-numeric: tabular-nums lining-nums; }
+.ak-ltr { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.ak-ltr-wrap { direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+.ak-rule { border: 0; border-block-start: var(--border-width-hairline) solid var(--color-border-default); margin: 0; }
+.ak-marker { font-family: var(--font-text); font-variant-numeric: tabular-nums; color: var(--color-signature-text); }
+/* ── user preferences ── */
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-base: 0ms; --duration-slow: 0ms; --duration-deliberate: 0ms; --duration-page: 0ms;
+    --motion-duration-enter: 0ms; --motion-duration-overlay: 0ms; --motion-duration-exit: 0ms; --motion-stagger: 0ms;
+    ${SPR.map((s) => `--duration-${s.name}: 0ms;`).join(' ')} }
+}
+@media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
+@media (forced-colors: active) {
+  :root { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; }
+  :focus-visible, [data-ak-state="focus"] { outline: var(--border-width-focus) solid Highlight !important; outline-offset: var(--focus-ring-offset); box-shadow: none; }
+  .ak-control:focus-within { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
+  [data-ak-component] { forced-color-adjust: auto; }
+  [data-ak-forced-color-keep] { forced-color-adjust: none; } /* data-viz swatches and brand marks only */
+}
+${arRules.join('\n')}
+${fluidRules.join('\n')}
+`;
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap';
+// ───────────────────────── Batch 1: component CSS, demo brand, previews, READMEs, icons
+// Breakpoints in @media come from the bp-* tokens (custom properties cannot be used in media queries): {bp-md} = 768px, {bp-md-down} = 767px
+const BP: Record<string, number> = Object.fromEntries(M.LAYOUT.filter((r) => r[0].startsWith('bp-')).map(([k, v]) => [k, parseFloat(v)]));
+const bpSub = (css: string) => css.replace(/\{(bp-[a-z0-9]+)(-down)?\}/g, (_m, k, d) => { if (!(k in BP)) throw new Error(`unknown breakpoint ${k}`); return `${BP[k] - (d ? 1 : 0)}px`; });
+const COMP_CSS_SRC = readFileSync(join(HERE, 'components.css'), 'utf8');
+const COMP_CSS = bpSub(COMP_CSS_SRC);
+const PV_CSS_SRC = readFileSync(join(HERE, 'preview.css'), 'utf8');
+const PV_CSS = bpSub(PV_CSS_SRC);
+lintFails.push(...lintCss('source/components.css', COMP_CSS_SRC), ...lintCss('source/preview.css', PV_CSS_SRC));
+// every var(--x) used by component/preview CSS must exist (tokens, base, or a local custom property)
+{ const defined = new Set([...`${readFileSync(join(OUT, 'tokens.css'), 'utf8')}\n${BASE}\n${COMP_CSS}\n${PV_CSS}`.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  for (const [f, css] of [['source/components.css', COMP_CSS], ['source/preview.css', PV_CSS]] as const)
+    for (const m of new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((x) => x[1]))) if (!defined.has(m)) lintFails.push(`${f}: undefined token ${m}`); }
+// demo brand: same semantic map, swapped primitives (+ radius). Proves brand neutrality; gated by contrast.
+const DEMO = 'demo-aubergine';
+const demoPrims = { ...M.PRIMS, ...M.buildRamps(M.DEMO_BRAND) };
+const demoDiff = Object.entries(demoPrims).filter(([k, p]) => M.PRIMS[k]?.hex !== p.hex);
+const demoContrast = runContrast(demoPrims, `[${DEMO}] `);
+const brandSem = (m: M.Mode) => [...Object.entries(M.SEM).map(([k, s]) => `  --${k}: var(--${s[m]});`), ...Object.entries(M.COMP).map(([k, [r]]) => `  --${k}: var(--${r});`)].join('\n');
+const brandLD = (a: M.Mode, b: M.Mode) => Object.entries(M.SEM).map(([k, s]) => s[a] === s[b] ? `  --${k}: var(--${s[a]});` : `  --${k}: light-dark(var(--${s[a]}), var(--${s[b]}));`).join('\n');
+const bSel = (m: string) => `[data-theme="${m}"] [data-ak-brand="${DEMO}"], [data-ak-brand="${DEMO}"][data-theme="${m}"]`;
+const DEMO_CSS = `/* Brand layer "${DEMO}" — fictional test brand (never ship). Swaps primitives + radius only; semantic and component maps are re-bound on the scoped element. */
+[data-ak-brand="${DEMO}"] {\n${demoDiff.map(([k, p]) => `  --${k}: ${p.hex};`).join('\n')}\n${Object.entries(M.DEMO_RADIUS).map(([k, v]) => `  --${k}: ${v};`).join('\n')}\n${brandLD('light', 'dark')}\n${Object.entries(M.COMP).map(([k, [r]]) => `  --${k}: var(--${r});`).join('\n')}\n}
+${(['dark', 'hc', 'hc-dark'] as const).map((m) => `${bSel(m)} {\n${brandSem(m)}\n}`).join('\n')}
+/* Follows the OS like :root does: system dark via light-dark(), prefers-contrast and forced colors (audit 2, T-02) */
+@media (prefers-contrast: more) { :root:not([data-theme]) [data-ak-brand="${DEMO}"]:not([data-theme]) {\n${brandLD('hc', 'hc-dark')}\n} }
+@media (forced-colors: active) { [data-ak-brand="${DEMO}"] { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; } }
+`;
+w(`exports/brands/${DEMO}.css`, `/* AK Default ${M.VERSION}. Generated by source/build.ts. */\n${DEMO_CSS}`);
+w('exports/locale/format.ts', `/* AK Default — locale formatting per DS-50. Generated by source/build.ts; never edit by hand. */
+export type Lang = 'ar' | 'en';
+const TAG: Record<Lang, string> = { ar: 'ar-EG-u-nu-latn', en: 'en-GB' };
+/** "8:00 PM" / "8:00 م" — en-GB with a 12-hour clock and an upper-case day period. */
+export function formatTime(d: Date, lang: Lang, timeZone = 'Africa/Cairo'): string {
+  const s = new Intl.DateTimeFormat(TAG[lang], { hour: 'numeric', minute: '2-digit', hourCycle: 'h12', timeZone }).format(d);
+  return lang === 'en' ? s.replace(/(am|pm)$/, (m) => m.toUpperCase()) : s;
+}
+/** "Sun 14 Mar 2027" / "الأحد 14 مارس 2027" — no comma after the weekday. */
+export function formatDate(d: Date, lang: Lang, timeZone = 'Africa/Cairo'): string {
+  const parts = new Intl.DateTimeFormat(TAG[lang], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone }).formatToParts(d);
+  return parts.map((p, i) => (p.type === 'literal' && i > 0 && parts[i - 1].type === 'weekday' ? ' ' : p.value)).join('');
+}
+/** "Sun 14 Mar 2027, 8:00 PM" */
+export const formatDateTime = (d: Date, lang: Lang, timeZone?: string) => \`\${formatDate(d, lang, timeZone)}\${lang === 'ar' ? '، ' : ', '}\${formatTime(d, lang, timeZone)}\`;
+`);
+w('exports/ak-components.css', `/* AK Default ${M.VERSION} — reference component CSS (tokens only). Load after exports/ak-default.css. Generated from source/components.css. */\n@layer ak.components {\n${COMP_CSS}}\n`);
+w('components/bundle.css', `/* AK Default ${M.VERSION} — design-system previews only. Google-hosted fonts are allowed HERE (DS previews);
+   products self-host (exports/fonts/). Generated by source/build.ts. */\n@import url("${FONT_URL}");\n@layer ak.tokens, ak.base, ak.components, ak.preview;\n@layer ak.base {\n${BASE}}\n@layer ak.components {\n${COMP_CSS}}\n@layer ak.preview {\n${PV_CSS}}\n${DEMO_CSS}`);
+
+// previews: source/previews/<Name>.html.tpl → components/<Name>/preview.html
+const ICON_FAILS: string[] = [];
+const ic = (n: string) => { if (!I.ICONS[n]) { ICON_FAILS.push(`unknown icon: ${n}`); return ''; } return I.svg(n); };
+const GROUP_ORDER = ['Navigation', 'Actions', 'Status', 'Objects'];
+const iconGrid = (lang: 'ar' | 'en') => GROUP_ORDER.map((g) => `<p class="pv-label">${g}</p>\n<div class="pv-icons">${I.ICON_NAMES.filter((n) => I.ICONS[n].group === g).map((n) => `<div class="pv-icon"${I.ICONS[n].mirror ? ' data-mirror' : ''}>${I.svg(n)}<span class="pv-label">${n}</span></div>`).join('')}</div>`).join('\n');
+const fill = (src: string, comp: string, key: string, lang: 'ar' | 'en') => src
+  .replace(/\{\{cal:([^}]+)@([a-z0-9]+)\}\}/g, (_, sp, id) => calendar(sp, lang, `${comp.toLowerCase()}-${key}-${id}`))
+  .replace(/\{\{month:([0-9-]+)\}\}/g, (_, ym) => monthTitle(ym, lang))
+  .replace(/\{\{hijri:([0-9-]+)\}\}/g, (_, d) => hijri(d, lang))
+  .replace(/\{\{t:([^|}]*)\|([^}]*)\}\}/g, (_, a, e) => (lang === 'ar' ? a : e))
+  .replace(/\{\{icon:([a-z-]+)\}\}/g, (_, n) => ic(n))
+  .replace(/\{\{id:([a-z0-9]+)\}\}/g, (_, x) => `${comp.toLowerCase()}-${key}-${x}`)
+  .replace(/\{\{icongrid\}\}/g, () => iconGrid(lang))
+  .replace(/\{\{localetable\}\}/g, () => localeTable())
+
+  .replace(/\{\{mode\}\}/g, key);
+
+// calendar helpers for previews (locale data from ICU via Intl: week start, names; Western digits per DS-13)
+const LOC = { ar: 'ar-EG-u-nu-latn', en: 'en-GB' } as const;
+const weekStart = (lang: 'ar' | 'en') => { const L: any = new Intl.Locale(lang === 'ar' ? 'ar-EG' : 'en-GB'); return ((L.getWeekInfo?.() ?? L.weekInfo).firstDay % 7); };
+const dUTC = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d, 12));
+const monthTitle = (ym: string, lang: 'ar' | 'en') => { const [y, m] = ym.split('-').map(Number); return new Intl.DateTimeFormat(LOC[lang], { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dUTC(y, m, 1)); };
+const hijri = (iso: string, lang: 'ar' | 'en') => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-GB-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00Z'));
+function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
+  const [ym, ...opts] = spec.split('|'); const o: Record<string, string> = Object.fromEntries(opts.map((x) => x.split('=')));
+  const [y, m] = ym.split('-').map(Number); const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const ws = weekStart(lang); const first = (dUTC(y, m, 1).getUTCDay() - ws + 7) % 7;
+  const off = new Set((o.off ?? '').split(',').filter(Boolean).map(Number)); const [r0, r1] = (o.range ?? '0-0').split('-').map(Number);
+  const sel = new Set((o.sel ?? '').split(',').filter(Boolean).map(Number));
+  const wd = (i: number, style: 'short' | 'long' | 'narrow') => new Intl.DateTimeFormat(LOC[lang], { weekday: style, timeZone: 'UTC' }).format(dUTC(2027, 3, 7 + ((ws + i) % 7))); // 7 Mar 2027 = Sunday
+  const full = (d: number) => new Intl.DateTimeFormat(LOC[lang], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dUTC(y, m, d));
+  const cells: string[] = [];
+  for (let i = 0; i < first; i++) cells.push('<td></td>');
+  for (let d = 1; d <= days; d++) {
+    const a = [`class="ak-cal__day"`, `aria-label="${full(d)}"`];
+    if (+o.today === d) a.push('data-today aria-current="date"');
+    if (off.has(d)) a.push('aria-disabled="true"'); if (r0 && d > r0 && d < r1) a.push('data-in-range');
+    a.push(sel.has(d) || (+o.focus === d) ? 'tabindex="0"' : 'tabindex="-1"'); if (+o.focus === d) a.push('data-ak-state="focus"');
+    cells.push(`<td${sel.has(d) ? ' aria-selected="true"' : ''}><button type="button" ${a.join(' ')}>${d}</button></td>`);
+  }
+  while (cells.length % 7) cells.push('<td></td>');
+  const rows: string[] = []; for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).join('')}</tr>`);
+  return `<table class="ak-cal caption" role="grid" aria-labelledby="${idp}"><thead><tr>${Array.from({ length: 7 }, (_, i) => `<th scope="col" abbr="${wd(i, 'long')}">${wd(i, lang === 'ar' ? 'narrow' : 'short')}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+// locale reference (Intl/ICU at build time; Western digits for Arabic per DS-13)
+const LOCALES: [string, string][] = [['ar-EG', 'EGP'], ['ar-SA', 'SAR'], ['ar-AE', 'AED'], ['en-US', 'USD'], ['en-GB', 'GBP']];
+const SAMPLE = new Date(Date.UTC(2027, 2, 14, 18, 0));
+function localeRows() {
+  return LOCALES.map(([l, cur]) => {
+    const tag = l.startsWith('ar') ? `${l}-u-nu-latn` : l; const L: any = new Intl.Locale(l); const wi = L.getWeekInfo?.() ?? L.weekInfo;
+    const wd = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 2, 7 + (wi.firstDay % 7))));
+    const tz = 'Africa/Cairo';
+    return { l, week: wd, date: new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeZone: tz }).format(SAMPLE), short: new Intl.DateTimeFormat(tag, { dateStyle: 'short', timeZone: tz }).format(SAMPLE),
+      time: new Intl.DateTimeFormat(tag, { timeStyle: 'short', timeZone: tz }).format(SAMPLE), num: new Intl.NumberFormat(tag).format(1234567.89),
+      money: new Intl.NumberFormat(tag, { style: 'currency', currency: cur }).format(12450), egp: new Intl.NumberFormat(tag, { style: 'currency', currency: 'EGP' }).format(12450),
+      hijri: new Intl.DateTimeFormat(`${l}-u-ca-islamic-umalqura${l.startsWith('ar') ? '-nu-latn' : ''}`, { dateStyle: 'medium', timeZone: tz }).format(SAMPLE) };
+  });
+}
+const localeTable = () => `<div class="ak-table-wrap" tabindex="0" role="region" aria-label="Intl output per locale"><table class="ak-table caption"><caption class="heading-sm">Intl output for 14 March 2027, 8:00 PM Cairo</caption><thead><tr><th scope="col">Locale</th><th scope="col">Week starts</th><th scope="col">Date (medium)</th><th scope="col">Date (short)</th><th scope="col">Time</th><th scope="col" data-numeric>Number</th><th scope="col" data-numeric>Local currency</th><th scope="col" data-numeric>EGP</th><th scope="col">Hijri (Umm al-Qura)</th></tr></thead><tbody>${localeRows().map((r) => `<tr><th scope="row"><span class="ak-id">${r.l}</span></th><td>${r.week}</td><td><bdi lang="${r.l}">${r.date}</bdi></td><td><bdi lang="${r.l}">${r.short}</bdi></td><td><bdi lang="${r.l}">${r.time}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.num}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.money}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.egp}</bdi></td><td><bdi lang="${r.l}">${r.hijri}</bdi></td></tr>`).join('')}</tbody></table></div>`;
+const PREVIEWS: string[] = [];
+for (const f of readdirSync(join(HERE, 'previews')).filter((f) => f.endsWith('.html.tpl')).sort()) {
+  const comp = f.replace('.html.tpl', ''); PREVIEWS.push(comp);
+  const src = readFileSync(join(HERE, 'previews', f), 'utf8');
+  const marker = src.split('\n')[0];
+  if (!marker.startsWith('<!-- @dsCard')) lintFails.push(`${f}: first line must be the @dsCard marker`);
+  const panel = src.match(/<!--PANEL-->([\s\S]*?)<!--\/PANEL-->/)?.[1] ?? '';
+  const modes = src.match(/<!--MODES-->([\s\S]*?)<!--\/MODES-->/)?.[1];
+  const tail = src.replace(/<!--PANEL-->[\s\S]*?<!--\/PANEL-->/, '').replace(/<!--MODES-->[\s\S]*?<!--\/MODES-->/, '').split('\n').slice(1).join('\n').replace('<!--STACK-->', '').trim();
+  if (/style=/.test(panel + (modes ?? ''))) lintFails.push(`${f}: inline style attribute (use a class)`);
+  const body = `<div class="pv-dirs${/<!--STACK-->/.test(src) ? " pv-dirs--stack" : ""}">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+${fill(panel, comp, 'ar', 'ar').trim()}
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+${fill(panel, comp, 'en', 'en').trim()}
+</section>
+</div>${modes ? `\n<div class="pv-modes">\n${M.MODES.map((m) => `<div class="pv-mode" data-theme="${m}" dir="ltr" lang="en"><span class="pv-label">${m}</span>\n${fill(modes, comp, m, 'en').trim()}\n</div>`).join('\n')}\n</div>` : ''}`;
+  w(`components/${comp}/preview.html`, `${marker}\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${comp} — AK Default ${M.VERSION}</title>\n</head>\n<body class="pv">\n${body}\n${tail}\n</body>\n</html>\n`);
+}
+lintFails.push(...ICON_FAILS);
+// every class used in a preview must be defined somewhere (component, preview or type CSS)
+{ const css = `${COMP_CSS}\n${PV_CSS}\n${BASE}\n${typeClasses.join('\n')}`;
+  const defined = new Set([...css.matchAll(/\.([a-z][a-z0-9_-]*)/g)].map((m) => m[1]));
+  const allow = new Set(['pv-indeterminate']);
+  for (const comp of PREVIEWS) {
+    const html = readFileSync(join(OUT, 'components', comp, 'preview.html'), 'utf8');
+    for (const m of html.matchAll(/class="([^"]+)"/g)) for (const c of m[1].split(/\s+/)) if (c && !defined.has(c) && !allow.has(c)) lintFails.push(`components/${comp}: undefined class .${c}`);
+  } }
+// copy gate (audit 2, D-09/D-22): banned terms from foundations/10-content-glossary.md and real brand names never ship in previews
+{ // English "Do not use" terms come from the glossary table (whole words, case-sensitive); plus fixed patterns for brands and banned phrasing
+  const gl = readFileSync(join(OUT, 'source', 'templates', 'content.md.tpl'), 'utf8').split('\n').filter((l) => /^\| /.test(l) && !/Concept|---/.test(l));
+  const fromGlossary = gl.flatMap((l) => (l.split('|')[4] ?? '').split(/[,/]/)).map((t) => t.replace(/\(.*?\)/g, '').trim()).filter((t) => /^[A-Z][A-Za-z ]+$/.test(t) || /[\u0600-\u06FF]/.test(t) || /^[a-z]+ [a-z ]+$/.test(t)); // capitalised terms, Arabic terms and lowercase phrases; single lowercase words (hall, order, user) are review-only because they occur inside allowed names
+  const allowedTerms = new Set(gl.map((l) => (l.split('|')[2] ?? '').trim())); // a term banned in one row but allowed in another is context-dependent (Reload vs Refresh): left to review
+  const contextOnly = new Set(['Create']); // banned only as a booking action ('Create booking'), fine elsewhere ('Create invoice')
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const banned = [...fromGlossary.filter((t) => !allowedTerms.has(t) && !contextOnly.has(t)).map((t) => new RegExp(`(?<![A-Za-z])${esc(t)}(?![A-Za-z])`)), /Wedding halls/, /\bDeposit\b/, /العربون/, /Are you sure/i, />\s*OK\s*</, /\bVisa\b/, /Mastercard/, /WhatsApp/, /واتساب/, /ادفع /, /Zamalek Hall/, /Create booking/];
+  for (const comp of PREVIEWS) {
+    const html = readFileSync(join(OUT, 'components', comp, 'preview.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
+    for (const re of banned) if (re.test(html)) lintFails.push(`components/${comp}: banned copy ${re}`);
+  } }
+// tokens used per component (scanned from the reference CSS by class prefix)
+const rules = [...COMP_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1], body: m[2] }));
+const tokensFor = (prefixes: string[]) => [...new Set(rules.filter((r) => prefixes.some((p) => r.sel.includes(p))).flatMap((r) => [...r.body.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => m[1])))].filter((t) => !t.startsWith('status-') && !t.startsWith('toast-')).sort();
+const INV = Object.fromEntries(INVENTORY.map((r) => [r.name, r]));
+const t2 = (h: string[], rows: string[][]) => [`| ${h.join(' | ')} |`, `|${' --- |'.repeat(h.length)}`, ...rows.map((r) => `| ${r.map((c) => c.replace(/\|/g, '\\|')).join(' | ')} |`)].join('\n');
+for (const comp of PREVIEWS) {
+  const d = DOCS[comp]; if (!d) { lintFails.push(`components/${comp}: missing guideline in source/docs.ts`); continue; }
+  const inv = INV[comp === 'Icons' ? 'Icon' : comp];
+  const toks = tokensFor(d.cls);
+  w(`components/${comp}/README.md`, `${d.what}
+
+- **Use it for:** ${d.use}
+- **Don't use it for:** ${d.avoid}
+${inv ? `- **Platforms:** ${inv.platforms} · **ARIA pattern:** ${inv.aria} · **Angular:** ${inv.angular} · **React Native:** ${inv.rn}\n` : ''}
+**Variants**
+
+${t2(['Variant', 'Use when'], d.variants)}
+
+**Attributes**
+
+${t2(['Attribute', 'Values', 'Meaning'], d.props)}
+
+**States**
+
+${t2(['State', 'Behaviour'], d.states)}
+
+**Accessibility** — Role: ${d.role} Keyboard: ${d.keyboard} Screen reader: ${d.sr}
+
+**Do:** ${d.dos.join(' ')}  
+**Don't:** ${d.donts.join(' ')}
+${toks.length ? `\n**Tokens used** (from \`exports/ak-components.css\`): ${toks.map((t) => `\`--${t}\``).join(', ')}\n` : ''}`);
+}
+// icons export
+w('exports/icons/icons.json', J(I.ICON_NAMES.map((n) => ({ name: n, group: I.ICONS[n].group, label: I.ICONS[n].label, mirrorInRtl: !!I.ICONS[n].mirror }))));
+w('exports/icons/sprite.svg', `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n<!-- AK Default ${M.VERSION} icons — original work, 24 grid, stroke 1.5, currentColor. Use: <svg class="ak-icon" aria-hidden="true"><use href="sprite.svg#ak-icon-NAME"/></svg>. Mirror directional icons in RTL (see icons.json). -->\n${I.ICON_NAMES.map((n) => `<symbol id="ak-icon-${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${I.ICONS[n].body}</symbol>`).join('\n')}\n</svg>\n`);
+// inventory + iconography sections
+const invRows = INVENTORY.map((r) => [r.name, r.batch <= 7 ? `APPROVED (1.0.0); release ${M.VERSION} pending owner re-approval` : r.batch === 8 ? `IMPLEMENTED (${M.VERSION}), approval pending` : `PLANNED`, r.platforms, r.aria, r.angular, r.rn]);
+w('foundations/06-component-inventory.md', `# Component inventory
+
+Contract for Batches 1–8 (Batch 8 = state templates). **IMPLEMENTED** = reference CSS in \`exports/ak-components.css\`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
+
+${t2(['Component', 'Status', 'Platforms', 'ARIA pattern', 'Angular', 'React Native'], invRows)}
+
+## State attributes (DS-26, DS-27)
+
+Native ARIA carries state: \`aria-pressed\`, \`aria-selected\`, \`aria-checked\`, \`aria-busy\`, \`aria-disabled\`, \`aria-invalid\`, \`aria-expanded\`, \`aria-sort\`. Visual-only variants use \`data-variant\`, \`data-size\`, \`data-tone\`. \`data-ak-state="hover|active|focus"\` forces a state for previews and visual tests only. Disabled controls stay focusable with \`aria-disabled\` and a visible reason.
+
+## Container states
+
+Every container (page, table, list, form, dialog) defines **loading** (skeleton in the final shape, \`aria-busy\`), **empty** (what is missing + one way forward), **ready**, **error** (reason in the user's words + a way out, input kept) and **warning** where there is risk.
+`);
+const iconRows = GROUP_ORDER.map((g) => [g, String(I.ICON_NAMES.filter((n) => I.ICONS[n].group === g).length), I.ICON_NAMES.filter((n) => I.ICONS[n].group === g).map((n) => I.ICONS[n].mirror ? `**${n}**` : n).join(', ')]);
+w('foundations/08-locale.md', `# Locale reference
+
+Generated on every build from Intl (ICU in Node ${process.versions.node}, ICU ${process.versions.icu}). Never hand-type dates, numbers or currency: format them with \`Intl\` (Angular: locale-aware pipes; RN: Hermes Intl) using these locale tags. Arabic uses Western digits (\`-u-nu-latn\`, DS-13). Hijri is an optional second line (DS-14).
+
+| Locale | Week starts | Date (medium) | Date (short) | Time | Number | Local currency | EGP | Hijri (Umm al-Qura) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+${localeRows().map((r) => `| \`${r.l}\` | ${r.week} | ${r.date} | ${r.short} | ${r.time} | ${r.num} | ${r.money} | ${r.egp} | ${r.hijri} |`).join('\n')}
+
+## Rules
+
+- Default tags (DS-50): English \`en-GB\` with \`hourCycle: 'h12'\` (day-first dates, Monday-first weeks, 8:00 PM) and US spelling; Arabic \`ar-EG-u-nu-latn\`. The table below shows raw Intl output per tag for reference, so its en-GB time is 24-hour.
+- Store dates as ISO 8601 in UTC with the venue time zone; display in the organization's zone (ui-ux-date).
+- Store money as integer minor units + ISO 4217 code; display with \`Intl.NumberFormat(locale, { style: 'currency', currency })\`. In Arabic the currency follows the number (e.g. \`12,450.00 ج.م.\`).
+- Phone numbers are stored in E.164 and shown LTR inside RTL text (DS-29).
+- Ids, codes, emails, URLs and phone numbers are wrapped in an LTR isolate (\`.ak-id\` or \`<bdi>\`).
+- Percentages and signed numbers inside Arabic sentences are isolated too (\`+12%\`, \`58%\`).
+`);
+w('foundations/07-iconography.md', `# Iconography
+
+${I.ICON_NAMES.length} original line icons drawn for AK Default (DS-22). Lucide is used only as a coverage checklist; no shapes are copied.
+
+- **Grid:** 24 × 24, 2 px live-area padding, stroke 1.5 (\`--size-stroke-icon\`), round caps and joins, no fills.
+- **Size:** follows density — \`--density-icon-size\` 16 / 20 / 24. Colour is \`currentColor\`, so icons take the state colour of their control.
+- **RTL:** icons in **bold** mirror under \`dir="rtl"\` (arrows, chevrons, send, undo/redo, external, log-out). Clocks, checks, search and media never mirror.
+- **Accessibility:** always \`aria-hidden="true"\` and \`focusable="false"\`; the meaning comes from visible text or the button's accessible name.
+- **Files:** \`exports/icons/sprite.svg\` (\`<use href="sprite.svg#ak-icon-NAME">\`), \`exports/icons/icons.json\`; Angular: one standalone icon component reading the sprite; RN: react-native-svg components generated from the same JSON.
+
+${t2(['Group', 'Count', 'Icons'], iconRows)}
+`);
+lintFails.push(...lintCss('components/bundle.css (base incl. Arabic type rules)', BASE.split('/* ── base ── */')[1]), ...lintCss('tokens.css (type classes)', typeClasses.join('\n')));
+
+// ───────────────────────── exports/ak-default.css v2 (layers, light-dark(), HC overrides, OS hooks)
+const semLD = Object.entries(M.SEM).map(([k, s]) => {
+  const l = val(`{${s.light}}`), d = val(`{${s.dark}}`);
+  return l === d ? `  --${k}: ${l};` : `  --${k}: light-dark(${l}, ${d});`;
+});
+const semHC = Object.entries(M.SEM).map(([k, s]) => { const l = val(`{${s.hc}}`), d = val(`{${s['hc-dark']}}`); return l === d ? `  --${k}: ${l};` : `  --${k}: light-dark(${l}, ${d});`; });
+const semFixed = (m: M.Mode) => Object.entries(M.SEM).map(([k, s]) => `  --${k}: ${val(`{${s[m]}}`)};`);
+const shadowsFor = (m: M.Mode) => Object.entries(M.SHADOW).map(([k, s]) => `  --${k}: ${s[m]};`);
+const EXPORT = `/* AK Default ${M.VERSION} — drop-in CSS for Web/Admin (Angular). Generated by source/build.ts; never edit by hand.
+   <html data-theme="light|dark|hc|hc-dark"> (omit = follow OS; Web defaults to light) · dir · lang · data-ak-platform="web|app|admin" · data-ak-density="compact|default|touch".
+   Fonts: none loaded here — self-host per exports/fonts/README.md (GDPR/CSP, AK-CORE 16.3 / 19.2). */
+@layer ak.tokens, ak.base, ak.components, ak.utilities;
+@layer ak.tokens {
+:root {
+  color-scheme: light dark;
+${Object.entries(M.PRIMS).map(([k, p]) => `  --${k}: ${p.hex};`).join('\n')}
+${Object.entries(M.ALPHA).map(([k, v]) => `  --${k}: ${v};`).join('\n')}
+${semLD.join('\n')}
+${Object.entries(M.COMP).map(([k, [r]]) => `  --${k}: var(--${r});`).join('\n')}
+${shadowsFor('light').join('\n')}
+${rootOther.join('\n')}
+}
+[data-ak-platform="web"]:not([data-theme]) { color-scheme: light; }
+[data-theme="dark"] {\n${shadowsFor('dark').join('\n')}\n}
+@media (prefers-color-scheme: dark) { :root:not([data-theme]):not([data-ak-platform="web"]) {\n${shadowsFor('dark').join('\n')}\n} }
+[data-theme="hc"] {\n${semFixed('hc').join('\n')}\n${shadowsFor('hc').join('\n')}\n}
+[data-theme="hc-dark"] {\n${semFixed('hc-dark').join('\n')}\n${shadowsFor('hc-dark').join('\n')}\n}
+@media (prefers-contrast: more) { :root:not([data-theme]) {\n  --border-width-control: var(--border-width-strong);\n${semHC.join('\n')}\n${shadowsFor('hc').join('\n')}\n} }
+}
+@layer ak.base {
+${BASE}}
+${typeClasses.map((c) => `@layer ak.base { ${c} }`).join('\n')}
+`;
+w('exports/ak-default.css', EXPORT);
+
+// ───────────────────────── fonts (self-host contract)
+const AR = 'U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F';
+const LA = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F, U+20AC, U+2122, U+2212';
+const face = (fam: string, file: string, wt: string, range: string, disp = 'swap') => `@font-face { font-family: "${fam}"; src: url("/assets/fonts/${file}.woff2") format("woff2"); font-weight: ${wt}; font-style: normal; font-display: ${disp}; unicode-range: ${range}; }`;
+const faces: string[] = [];
+for (const wt of ['400', '500', '600', '700']) { faces.push(face('IBM Plex Sans', `ibm-plex-sans-latin-${wt}`, wt, LA)); faces.push(face('IBM Plex Sans Arabic', `ibm-plex-sans-arabic-arabic-${wt}`, wt, AR)); }
+faces.push(face('IBM Plex Mono', 'ibm-plex-mono-latin-400', '400', LA));
+faces.push(face('Fraunces', 'fraunces-latin-opsz-wght', '300 700', LA, 'optional'), face('Amiri', 'amiri-arabic-400', '400', AR, 'optional'), face('Amiri', 'amiri-arabic-700', '700', AR, 'optional'));
+w('exports/fonts/font-face.css', `/* AK Default ${M.VERSION} — self-hosted @font-face template (products). Files: subset WOFF2 under /assets/fonts/.
+   Web loads all faces; Admin/APP drop Fraunces and Amiri (exports/fonts/README.md). Text faces: swap; display faces: optional. */\n${faces.join('\n')}\n`);
+
+// ───────────────────────── DTCG 2025.10
+const set = (tree: any, path: string[], tok: any) => { let d = tree; for (const p of path.slice(0, -1)) d = d[p] ??= {}; if (d[path.at(-1)!]) throw new Error(`DTCG path collision: ${path.join('.')}`); d[path.at(-1)!] = tok; };
+const ref = (name: string) => `{${dpath(name).join('.')}}`;
+const dim = (v: string) => { const m = v.match(/^(-?[\d.]+)(px|rem)$/)!; return { value: +m[1], unit: m[2] }; };
+const rgbaObj = (s: string) => { const [r, g, b, al] = s.match(/[\d.]+/g)!.map(Number); return { colorSpace: 'srgb', components: [r / 255, g / 255, b / 255].map((x) => +x.toFixed(4)), alpha: al, hex: '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('') }; };
+const shadowObj = (s: string) => s === 'none' ? [] : s.split(/(?<=\))\s*,\s*/).map((L) => {
+  const col = L.match(/rgba\([^)]*\)/)![0];
+  const nums = L.replace(col, '').replace('inset', '').trim().split(/\s+/).map((x) => parseFloat(x));
+  const [x, y, b, sp = 0] = nums;
+  return { color: rgbaObj(col), offsetX: { value: x, unit: 'px' }, offsetY: { value: y, unit: 'px' }, blur: { value: b, unit: 'px' }, spread: { value: sp, unit: 'px' }, inset: L.includes('inset') };
+});
+const SCHEMA = 'https://www.designtokens.org/schemas/2025.10/format.json';
+const base: any = { $schema: SCHEMA, $description: `AK Default ${M.VERSION} — base set: primitives, non-color (semantic aliases), typography, motion, component tokens.` };
+for (const [k, p] of Object.entries(M.PRIMS)) set(base, dpath(k), { $type: 'color', $value: { colorSpace: 'oklch', components: p.lch, hex: p.hex }, $description: primNote(k, p) });
+for (const [k, v] of Object.entries(M.ALPHA)) set(base, dpath(k), { $type: 'color', $value: rgbaObj(v), $description: 'Primitive alpha.' });
+for (const v of M.SPACE_SCALE) set(base, ['space', String(v)], { $type: 'dimension', $value: { value: v, unit: 'px' }, $description: `Primitive space step ${v}px.` });
+for (const [n, [v, u]] of Object.entries(M.SPACE_SEM)) set(base, dpath(n), { $type: 'dimension', $value: `{space.${v}}`, $description: u });
+for (const [n, v, u, al] of [...M.RADIUS, ...M.SIZE, ...M.BORDER, ...M.BLUR]) set(base, dpath(n), /em$/.test(v) && !/rem$/.test(v) ? { $type: 'number', $value: parseFloat(v), $description: u, $extensions: { 'com.ak-core': { css: v, unit: 'em' } } } : { $type: 'dimension', $value: al ? ref(al) : dim(v), $description: u });
+for (const [n, v, u] of [...M.OPACITY, ...M.ZINDEX]) set(base, dpath(n), { $type: 'number', $value: +v, $description: u });
+for (const [n, v, u] of M.TEXT) set(base, dpath(n), n.startsWith('font-weight') ? { $type: 'fontWeight', $value: +v, $description: u } : { $type: 'number', $value: +v, $description: u });
+for (const [n, v, u] of M.LAYOUT) {
+  if (/px$|rem$/.test(v)) set(base, dpath(n), { $type: 'dimension', $value: dim(v), $description: u });
+  else { const [, num, unit] = v.match(/^([\d.]+)(ch|%)?$/)!; set(base, dpath(n), { $type: 'number', $value: +num, $description: u, ...(unit ? { $extensions: { 'com.ak-core': { css: v, unit } } } : {}) }); }
+}
+for (const [n, a, b, u] of M.SECTION_SPACE) set(base, dpath(n), { $type: 'dimension', $value: { value: b, unit: 'px' }, $description: `${u} Fluid ${a}→${b}px.`, $extensions: { 'com.ak-core': { css: M.clamp(a, b) } } });
+for (const [n, v, u, al] of M.DURATION) set(base, dpath(n), { $type: 'duration', $value: al ? ref(al) : { value: +v.replace('ms', ''), unit: 'ms' }, $description: u });
+for (const [n, v, u, al] of M.EASING) set(base, dpath(n), { $type: 'cubicBezier', $value: al ? ref(al) : v.match(/[\d.]+/g)!.map(Number), $description: u });
+for (const s of SPR) {
+  set(base, ['motion', 'spring', s.name.replace('spring-', ''), 'stiffness'], { $type: 'number', $value: s.k, $description: `${s.u} Spring stiffness (critically damped).` });
+  set(base, ['motion', 'spring', s.name.replace('spring-', ''), 'damping'], { $type: 'number', $value: s.damping, $description: 'Damping = 2·√(k·m) → ζ = 1, zero overshoot.' });
+  set(base, ['motion', 'spring', s.name.replace('spring-', ''), 'mass'], { $type: 'number', $value: s.m, $description: 'Mass.' });
+  set(base, ['motion', 'spring', s.name.replace('spring-', ''), 'settle'], { $type: 'duration', $value: { value: s.ms, unit: 'ms' }, $description: 'Settle time (99.9%).', $extensions: { 'com.ak-core': { cssEasing: s.linear } } });
+}
+for (const [k, v] of Object.entries(M.FAMILIES_CSS)) set(base, ['font', k], { $type: 'fontFamily', $value: v.split(',').map((x) => x.trim().replace(/"/g, '')), $description: `${k} family stack (Latin face first; Arabic falls through).` });
+for (const [nm, fam, mn, mx, wt, lh, tr, ar, u] of M.TYPE) for (const [suf, smn, smx, swt, slh, str] of [['', mn, mx, wt, lh, tr], ['-ar', ar[0], ar[1], ar[2], ar[3], 0]] as const)
+  set(base, ['typography', nm + suf], { $type: 'typography', $value: { fontFamily: `{font.${fam}}`, fontSize: { value: smx / 16, unit: 'rem' }, fontWeight: swt, lineHeight: slh, letterSpacing: { value: +(str * smx).toFixed(2), unit: 'px' } }, $description: suf ? `Arabic counterpart of ${nm}.` : u, $extensions: { 'com.ak-core': { fluid: M.clamp(smn, smx), letterSpacingEm: str, note: 'letterSpacing px is the 1440px reference; use letterSpacingEm in CSS.' } } });
+for (const [k, [r, u]] of Object.entries(M.COMP)) set(base, dpath(k), { $type: 'color', $value: ref(r), $description: u });
+for (const [k, s] of Object.entries(M.SHADOW)) if (s.aliasOf) set(base, dpath(k), { $type: 'shadow', $value: ref(s.aliasOf), $description: s.usage });
+const modeSet = (m: M.Mode) => {
+  const s: any = { $schema: SCHEMA, $description: `AK Default ${M.VERSION} — semantic colors and elevation for mode "${m}".` };
+  for (const [k, v] of Object.entries(M.SEM)) set(s, dpath(k), { $type: 'color', $value: ref(v[m]), $description: v.usage });
+  for (const [k, v] of Object.entries(M.SHADOW)) if (!v.aliasOf) set(s, dpath(k), { $type: 'shadow', $value: shadowObj(v[m]), $description: v.usage });
+  if (m === 'hc' || m === 'hc-dark') set(s, ['border', 'width', 'control'], { $type: 'dimension', $value: '{border.width.strong}', $description: 'HC: control borders 2px.' });
+  return s;
+};
+const densitySet = (d: M.Density) => {
+  const s: any = { $schema: SCHEMA, $description: `AK Default ${M.VERSION} — density "${d}".` };
+  for (const [k, v] of Object.entries(M.DENSITY)) set(s, dpath(k), { $type: 'dimension', $value: dim(v[d]), $description: v.usage });
+  return s;
+};
+w('exports/dtcg/base.tokens.json', J(base));
+for (const m of MODES) w(`exports/dtcg/mode-${m}.tokens.json`, J(modeSet(m)));
+for (const d of M.DENSITIES) w(`exports/dtcg/density-${d}.tokens.json`, J(densitySet(d)));
+w('exports/dtcg/ak-default.resolver.json', J({
+  $schema: 'https://www.designtokens.org/schemas/2025.10/resolver.json', name: 'AK Default', version: '2025.10',
+  description: `AK Default ${M.VERSION}. Inputs: {"mode": "light|dark|hc|hc-dark", "density": "compact|default|touch"}. Brand = replace the base set's primitives (brand layer). Direction is not a token input.`,
+  sets: { base: { description: 'Primitives, non-color, typography, motion, component tokens.', sources: [{ $ref: './base.tokens.json' }] } },
+  modifiers: {
+    mode: { description: 'Color mode', default: 'light', contexts: Object.fromEntries(MODES.map((m) => [m, [{ $ref: `./mode-${m}.tokens.json` }]])) },
+    density: { description: 'Density: compact = Admin, default = Web, touch = APP + mobile Web', default: 'default', contexts: Object.fromEntries(M.DENSITIES.map((d) => [d, [{ $ref: `./density-${d}.tokens.json` }]])) },
+  },
+  resolutionOrder: [{ $ref: '#/sets/base' }, { $ref: '#/modifiers/mode' }, { $ref: '#/modifiers/density' }],
+}));
+
+// ───────────────────────── Expo / React Native theme (FR-120, FR-141)
+const nest = (entries: [string, unknown][], strip = 0) => { const o: any = {}; for (const [k, v] of entries) { const p = dpath(k).slice(strip).map(camel); let d = o; for (const s of p.slice(0, -1)) d = d[s] ??= {}; d[p.at(-1)!] = v; } return o; };
+const colorsFor = (m: M.Mode) => nest(Object.keys(M.SEM).map((k) => [k, resolve(k, m)] as [string, string]), 1);
+const px = (v: string) => +v.replace(/px|ms/, '');
+const rnType = Object.fromEntries(M.TYPE.flatMap(([nm, fam, , mx, wt, lh, tr, ar]) => [
+  [camel(nm), { fontFamily: fam, fontSize: mx > 40 ? Math.round(mx * 0.6) : mx, lineHeight: Math.round((mx > 40 ? Math.round(mx * 0.6) : mx) * lh), fontWeight: String(wt), letterSpacing: +(tr * (mx > 40 ? mx * 0.6 : mx)).toFixed(2) }],
+  [camel(nm) + 'Ar', { fontFamily: fam, fontSize: ar[1] > 40 ? Math.round(ar[1] * 0.6) : ar[1], lineHeight: Math.round((ar[1] > 40 ? Math.round(ar[1] * 0.6) : ar[1]) * ar[3]), fontWeight: String(ar[2]), letterSpacing: 0 }],
+]));
+w('exports/expo/theme.ts', `// AK Default ${M.VERSION} — Expo / React Native theme. Generated by source/build.ts; never edit by hand.
+// Same token names as the web (camelCased paths). Resolved values per mode; springs for Reanimated withSpring().
+// Display sizes are scaled ×0.6 for phone screens (APP never uses Web fluid sizes). Font family keys map to loaded font names in the app.
+export const modes = ${JSON.stringify(MODES)} as const;
+export type Mode = (typeof modes)[number];
+export const colors = ${J(Object.fromEntries(MODES.map((m) => [m, colorsFor(m)])))} as const; // keyed by Mode so colors[mode] type-checks (1.4.0: was hcDark)
+export const space = ${J(Object.fromEntries([...M.SPACE_SCALE.map((v) => [`s${v}`, v]), ...Object.entries(M.SPACE_SEM).map(([k, [v]]) => [camel(k.replace('space-', '')), v])]))} as const;
+export const radius = ${J(Object.fromEntries(M.RADIUS.map(([k, v]) => [camel(k.replace('radius-', '')), px(v)])))} as const;
+export const size = ${J(Object.fromEntries(M.SIZE.map(([k, v]) => [camel(k.replace('size-', '')), px(v)])))} as const;
+export const density = ${J(Object.fromEntries(M.DENSITIES.map((d) => [d, Object.fromEntries(Object.entries(M.DENSITY).map(([k, v]) => [camel(k.replace('density-', '')), px(v[d])]))])))} as const;
+export const duration = ${J(Object.fromEntries(M.DURATION.map(([k, v]) => [camel(k.replace(/^(motion-)?duration-|^motion-/, '')), px(v)])))} as const;
+export const springs = ${J(Object.fromEntries(SPR.map((s) => [camel(s.name.replace('spring-', '')), { stiffness: s.k, damping: s.damping, mass: s.m, overshootClamping: true }])))} as const;
+export const fontFamilies = ${J(Object.fromEntries(Object.entries(M.FAMILIES_CSS).map(([k, v]) => [k, v.split(',')[0].replace(/"/g, '')])))} as const;
+/** Arabic faces (first Arabic family in each web stack); React Native has no font fallback lists. */
+export const fontFamiliesAr = ${J(Object.fromEntries(Object.entries(M.FAMILIES_CSS).map(([k, v]) => [k, k === 'mono' ? v.split(',')[0].replace(/"/g, '') : (v.split(',').map((x) => x.trim().replace(/"/g, '')).find((x) => /Arabic|Amiri|Naskh/.test(x)) ?? v.split(',')[0].replace(/"/g, ''))])))} as const;
+export const borderWidth = ${J(Object.fromEntries(M.BORDER.filter(([k]) => k.startsWith('border-width-')).map(([k, v]) => [camel(k.replace('border-width-', '')), px(v)])))} as const;
+export const type = ${J(rnType)} as const;
+export const breakpoints = ${J(Object.fromEntries(M.LAYOUT.filter((r) => r[0].startsWith('bp-')).map(([k, v]) => [camel(k.replace('bp-', '')), px(v)])))} as const;
+`);
+
+// ───────────────────────── token map + prompt digest
+const mapRows = [['token', 'dtcg_path', 'css_var', 'ts_key', 'layer'].join(',')];
+const addMap = (n: string, layer: string) => { const p = dpath(n); mapRows.push([n, p.join('.'), `--${n}`, `theme.${tsKey(p)}`, layer].join(',')); };
+Object.keys(M.PRIMS).forEach((n) => addMap(n, 'primitive')); Object.keys(M.ALPHA).forEach((n) => addMap(n, 'primitive'));
+Object.keys(M.SEM).forEach((n) => addMap(n, 'semantic')); Object.keys(M.COMP).forEach((n) => addMap(n, 'component'));
+for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType'] as const) for (const t of (tokens as any)[fam].tokens) addMap(t.name, /inset|stack|inline|section|control|card|dialog|pill|motion-/.test(t.name) ? 'semantic' : 'primitive');
+Object.keys(M.DENSITY).forEach((n) => addMap(n, 'semantic (density)')); Object.keys(M.SHADOW).forEach((n) => addMap(n, M.SHADOW[n].aliasOf ? 'semantic' : 'primitive'));
+w('exports/token-map.csv', mapRows.join('\n') + '\n');
+const digestRows = Object.keys(M.SEM).filter((k) => !/dataviz-(seq|div)-[2-6]/.test(k)).map((k) => `| \`--${k}\` | ${MODES.map((m) => resolve(k, m)).join(' | ')} |`);
+
+// ── prompt digest: rules, core values and the component list (audit D-17)
+const tokText = readFileSync(join(OUT, 'tokens.css'), 'utf8');
+const firstVal = new Map<string, string>(); for (const m of tokText.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)) if (!firstVal.has(m[1])) firstVal.set(m[1], m[2].trim());
+const pick = (re: RegExp) => [...firstVal].filter(([k]) => re.test(k)).map(([k, v]) => `\`${k}\` ${v}`);
+const DIGEST_EXTRA = `
+## Rules (must follow)
+
+1. Arabic RTL is primary; English LTR second. Use logical properties only (inline/block start/end); never left/right.
+2. Western digits (\`-u-nu-latn\`); dates, numbers and money only through Intl (foundations/08-locale.md). Arabic shows the currency after the number.
+3. One accent and one primary action per viewport; most of the screen is neutral; signature colour ≤ 3% of the area.
+4. Every container shows loading (skeleton), empty, error and, where relevant, no-access states; never a spinner over a whole page.
+5. Buttons are verb + noun; no "OK", no "Are you sure?"; destructive actions name the object and the consequence.
+6. Visible focus on every control (shared two-tone ring); targets ≥ 44 px on APP and mobile, ≥ 24 px elsewhere.
+7. Tokens only: no raw hex, px or ms in component code. Use the component classes from exports/ak-components.css.
+8. Do not invent components. Use the APPROVED and IMPLEMENTED components below (IMPLEMENTED = built and checked, owner review pending); for anything PLANNED, build from tokens and flag it as unreviewed.
+9. Sample data is fictional (example.com, +20 100 000 0000, BK-2026-xxxxxx); never real brands or people.
+
+## Core values (light, default density)
+
+Space: ${pick(/^--space-(inset|stack|inline)-/).join(' · ')}
+Radius: ${pick(/^--radius-/).join(' · ')}
+Type sizes: ${pick(/^--font-size-/).join(' · ')}
+Motion: ${pick(/^--motion-duration-/).join(' · ')}
+
+## Components
+
+${INVENTORY.map((r) => `- ${r.name} — ${r.batch <= 7 ? `APPROVED (1.0.0; ${M.VERSION} pending)` : r.batch === 8 ? 'IMPLEMENTED' : 'PLANNED'} — ${r.platforms}`).join('\n')}
+`;
+w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nPaste into the Platform Master Prompt. Use these variables only; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-density="compact|default|touch"\`. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
+
+// ───────────────────────── markdown fragments → foundations
+const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'} / Lc ${x.lc}`; };
+const kindL: Record<string, string> = { text: 'text ≥ 4.5 (HC ≥ 7)', large: 'large ≥ 3 (HC ≥ 4.5)', ui: 'UI ≥ 3', exempt: 'disabled (exempt)' };
+const FR: Record<string, string> = {
+  CONTRAST: ['| Foreground | Background | Requirement | Light | Dark | HC | HC dark |', '| --- | --- | --- | --- | --- | --- | --- |', ...contrast.rows.map((r) => `| \`${r.fg}\` | \`${r.bg}\` | ${kindL[r.kind]} | ${MODES.map((m) => fmt(r, m)).join(' | ')} |`)].join('\n'),
+  VIZ: ['| Mode | Normal | Protan | Deutan | Tritan |', '| --- | --- | --- | --- | --- |', ...MODES.map((m) => `| ${m} | ${viz.out[m].map((x) => `${x.min.toFixed(1)} (${x.pair})`).join(' | ')} |`)].join('\n'),
+  RAMPS: ['| Ramp | ' + Array.from({ length: 12 }, (_, i) => i + 1).join(' | ') + ' |', '| --- |' + ' --- |'.repeat(12), ...['neutral', 'accent', 'signature', 'success', 'warning', 'danger', 'info'].flatMap((f) => ['', 'dark-'].map((d) => `| ${f}${d ? ' (dark)' : ''} | ` + Array.from({ length: 12 }, (_, i) => `\`${M.PRIMS[`palette-${f}-${d}${i + 1}`].hex}\``).join(' | ') + ' |'))].join('\n'),
+  TYPE: ['| Style | Family | Latin size (360→1440) | Latin LH | Tracking | Arabic size | Arabic LH | Weight | Use |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |', ...M.TYPE.map(([nm, f, mn, mx, wt, lh, tr, ar, u]) => `| \`${nm}\` | ${f} | ${mn}→${mx}px | ${lh} | ${tr}em | ${ar[0]}→${ar[1]}px | ${ar[3]} | ${wt} / ar ${ar[2]} | ${u} |`)].join('\n'),
+  DENSITY: ['| Variable | compact (Admin) | default (Web) | touch (APP, mobile Web) | Use |', '| --- | --- | --- | --- | --- |', ...Object.entries(M.DENSITY).map(([k, v]) => `| \`--${k}\` | ${v.compact} | ${v.default} | ${v.touch} | ${v.usage} |`)].join('\n'),
+  SPRINGS: ['| Spring | Stiffness | Damping | Mass | Settle | CSS easing token | Use |', '| --- | --- | --- | --- | --- | --- | --- |', ...SPR.map((s) => `| \`${s.name}\` | ${s.k} | ${s.damping} | ${s.m} | ${s.ms}ms | \`--easing-${s.name}\` + \`--duration-${s.name}\` | ${s.u} |`)].join('\n'),
+  VERSION: M.VERSION,
+};
+for (const [tpl, dest] of [['brand', 'foundations/01-brand-layer.md'], ['color', 'foundations/02-color.md'], ['type', 'foundations/03-typography.md'], ['layout', 'foundations/04-space-layout.md'], ['motion', 'foundations/05-motion.md'], ['gov', 'governance/governance.md'], ['data', 'foundations/09-sample-data.md'], ['content', 'foundations/10-content-glossary.md']]) {
+  let t = readFileSync(join(HERE, 'templates', `${tpl}.md.tpl`), 'utf8');
+  for (const [k, v] of Object.entries(FR)) t = t.replaceAll(`{{${k}}}`, v);
+  w(dest, t);
+}
+
+// ───────────────────────── unused-token gate (audit 2, T-06)
+// Every token is either referenced by the reference CSS/previews or is a documented product-facing scale.
+const PRODUCT_SCALE: [RegExp, string][] = [
+  [/^palette-/, 'primitive; reached through semantic tokens'],
+  [/^bp-/, 'breakpoint; consumed as {bp-*} placeholders at build time and as TS constants'],
+  [/^(grid|container)-/, 'page grid for product layouts'],
+  [/^color-dataviz-(cat|seq|div)-/, 'chart palettes for product charts (ChartKit shows cat-1…3)'],
+  [/^(duration|easing)-/, 'motion primitives; semantic motion tokens alias them'],
+  [/^(elevation|radius|space|z|blur)-/, 'scale step offered to product code'],
+  [/^(opacity-disabled-media|size-control-(compact|default))$/, 'product-facing value (media dimming, control heights per density)'],
+];
+// Exact names (round 3, T-10): a new unused token in any family fails until it is used or added here on purpose
+const PRODUCT_SCALE_NAMES = new Set(["blur-md", "blur-sm", "bp-2xl", "bp-3xl", "bp-lg", "bp-md", "bp-sm", "bp-xl", "bp-xs", "color-dataviz-cat-4", "color-dataviz-cat-5", "color-dataviz-cat-6", "color-dataviz-cat-7", "color-dataviz-cat-8", "color-dataviz-div-1", "color-dataviz-div-2", "color-dataviz-div-3", "color-dataviz-div-4", "color-dataviz-div-5", "color-dataviz-div-6", "color-dataviz-div-7", "color-dataviz-seq-1", "color-dataviz-seq-2", "color-dataviz-seq-3", "color-dataviz-seq-4", "color-dataviz-seq-5", "color-dataviz-seq-6", "color-dataviz-seq-7", "container-content", "container-full", "container-prose-ar", "container-wide", "duration-deliberate", "duration-instant", "duration-page", "easing-emphasized", "elevation-0", "elevation-3", "elevation-4", "elevation-5", "grid-columns-desktop", "grid-columns-mobile", "grid-columns-tablet", "grid-gutter-desktop", "grid-gutter-mobile", "grid-gutter-tablet", "grid-margin-desktop", "grid-margin-mobile", "grid-margin-tablet", "grid-margin-wide", "opacity-disabled-media", "radius-lg", "radius-md", "radius-none", "radius-xl", "size-control-compact", "size-control-default", "space-0", "space-128", "space-section-lg", "space-section-sm", "space-stack-2xl", "space-stack-3xl", "z-base", "z-dropdown", "z-overlay"]);
+const unusedTokens: { name: string; reason: string }[] = []; const unusedFails: string[] = [];
+{ const tokCss = readFileSync(join(OUT, 'tokens.css'), 'utf8');
+  const defined = new Set([...tokCss.matchAll(/^\s*--([a-z0-9-]+)\s*:/gm)].map((m) => m[1]));
+  const corpus = tokCss + readFileSync(join(OUT, 'components', 'bundle.css'), 'utf8') + readFileSync(join(OUT, 'exports', 'brands', `${DEMO}.css`), 'utf8') + readdirSync(join(OUT, 'components')).filter((c) => existsSync(join(OUT, 'components', c, 'preview.html'))).map((c) => readFileSync(join(OUT, 'components', c, 'preview.html'), 'utf8')).join('');
+  const used = new Set([...corpus.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => m[1]));
+  for (const n of [...defined].filter((d) => !used.has(d)).sort()) { const hit = PRODUCT_SCALE.find(([re]) => re.test(n)); if (hit && (n.startsWith('palette-') || PRODUCT_SCALE_NAMES.has(n))) unusedTokens.push({ name: n, reason: hit[1] }); else unusedFails.push(`tokens.css: --${n} is never used and is not a documented product scale`); } }
+
+// ───────────────────────── report + gate
+const fails = [...contrast.fails, ...demoContrast.fails, ...viz.fails, ...tiers, ...lintFails, ...unusedFails];
+w('source/build-report.json', J({ version: M.VERSION, generator: 'source/build.ts', pairsChecked: contrast.rows.length, modes: MODES, colorTokens: colors.length,
+  viz: Object.fromEntries(MODES.map((m) => [m, viz.out[m].map((x) => ({ sim: x.sim, minDeltaE: +x.min.toFixed(1), pair: x.pair }))])), unusedProductScaleTokens: unusedTokens.length, unusedTokens, fails }));
+if (fails.length) { console.error(`BUILD FAILED (${fails.length})\n` + fails.join('\n')); process.exit(1); }
+console.log(`OK ${M.VERSION}: ${colors.length} color tokens, ${contrast.rows.length} pairs × ${MODES.length} modes (+ ${DEMO}), CVD ok, tiers ok, lint ok, ${PREVIEWS.length} component previews, ${I.ICON_NAMES.length} icons`);

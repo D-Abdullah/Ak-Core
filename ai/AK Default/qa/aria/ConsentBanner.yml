@@ -1,0 +1,44 @@
+- region "العربية":
+  - paragraph: موافقة ملفات تعريف الارتباط
+  - region "خصوصيتك":
+    - heading "خصوصيتك" [level=2]
+    - paragraph: نستخدم ملفات ضرورية لتشغيل الموقع. بموافقتك نستخدم أيضًا ملفات لقياس الزيارات وتحسين العروض. يمكنك تغيير اختيارك في أي وقت من «إعدادات الخصوصية» أسفل الصفحة.
+    - button "رفض غير الضروري"
+    - button "قبول الكل"
+    - button "إدارة الاختيارات" [expanded]
+  - dialog "إعدادات الخصوصية":
+    - heading "إعدادات الخصوصية" [level=2]
+    - strong: ضرورية
+    - text: تسجيل الدخول، سلة الحجز، الأمان. لا يمكن إيقافها. مفعّلة دائمًا
+    - strong: قياس الزيارات
+    - text: عدد الزيارات والصفحات الأكثر استخدامًا، بدون إعلانات.
+    - switch "قياس الزيارات"
+    - strong: التسويق
+    - text: عروض مخصصة على مواقع أخرى.
+    - switch "التسويق"
+    - button "رفض غير الضروري"
+    - button "حفظ اختياراتي"
+    - link "سياسة الخصوصية":
+      - /url: "#"
+- region "English":
+  - paragraph: Consent banner
+  - region "Your privacy":
+    - heading "Your privacy" [level=2]
+    - paragraph: We use necessary cookies to run the site. With your consent we also use cookies to measure visits and improve offers. You can change your choice any time from "Privacy settings" at the bottom of the page.
+    - button "Reject non-essential"
+    - button "Accept all"
+    - button "Manage choices" [expanded]
+  - dialog "Privacy settings":
+    - heading "Privacy settings" [level=2]
+    - strong: Necessary
+    - text: Sign-in, booking basket, security. Always on. Always on
+    - strong: Analytics
+    - text: Visit counts and most-used pages, no advertising.
+    - switch "Analytics"
+    - strong: Marketing
+    - text: Personalized offers on other sites.
+    - switch "Marketing"
+    - button "Reject non-essential"
+    - button "Save my choices"
+    - link "Privacy policy":
+      - /url: "#"

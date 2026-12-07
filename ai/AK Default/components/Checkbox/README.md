@@ -1,0 +1,37 @@
+Independent on/off choices, or select-all with mixed state.
+
+- **Use it for:** Multiple selection, consent.
+- **Don't use it for:** Settings that apply immediately (Switch).
+- **Platforms:** all · **ARIA pattern:** checkbox (tri-state) · **Angular:** native <input type=checkbox> · **React Native:** Pressable role=checkbox
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| single | Consent, opt-in. |
+| group | fieldset + legend. |
+| indeterminate | Select-all with partial selection. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| checked / indeterminate | boolean |  |
+| aria-invalid | true |  |
+| disabled + aria-describedby |  | With reason. |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| unchecked / checked / mixed | Accent fill with on-accent mark. |
+| focus | Focus ring. |
+| invalid | Invalid border + error. |
+| disabled | Reason shown. |
+
+**Accessibility** — Role: checkbox Keyboard: Space toggles. Screen reader: Checked / not checked / mixed.
+
+**Do:** Label the whole row (click target ≥ 24 px, 44 px on touch).  
+**Don't:** Pre-checked consent.
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-strong`, `--color-action-disabled-bg`, `--color-action-disabled-border`, `--color-action-primary-bg`, `--color-text-disabled`, `--color-text-muted`, `--color-text-on-accent`, `--color-text-primary`, `--easing-standard`, `--input-bg`, `--input-border`, `--input-border-hover`, `--input-border-invalid`, `--motion-duration-feedback`, `--radius-full`, `--radius-xs`, `--size-mark`, `--size-target-pointer`, `--size-target-touch`, `--space-2`, `--space-4`, `--space-8`, `--space-inline-sm`, `--space-stack-sm`, `--space-stack-xs`

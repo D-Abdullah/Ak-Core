@@ -1,0 +1,186 @@
+- region "العربية":
+  - paragraph: منتقي التاريخ
+  - text: تاريخ الفعالية
+  - textbox "تاريخ الفعالية": 14/03/2027
+  - button "اختيار التاريخ من التقويم" [expanded]
+  - paragraph: يوم/شهر/سنة · الأحد 14 مارس 2027 · 6 شوال 1448 هـ
+  - dialog "اختيار التاريخ":
+    - button "الشهر السابق"
+    - heading "مارس 2027" [level=3]
+    - button "الشهر التالي"
+    - grid "مارس 2027":
+      - rowgroup:
+        - row "س ح ن ث ر خ ج":
+          - columnheader "س"
+          - columnheader "ح"
+          - columnheader "ن"
+          - columnheader "ث"
+          - columnheader "ر"
+          - columnheader "خ"
+          - columnheader "ج"
+      - rowgroup:
+        - row "الاثنين، 1 مارس 2027 الثلاثاء، 2 مارس 2027 الأربعاء، 3 مارس 2027 الخميس، 4 مارس 2027 الجمعة، 5 مارس 2027":
+          - gridcell
+          - gridcell
+          - gridcell "الاثنين، 1 مارس 2027":
+            - button "الاثنين، 1 مارس 2027": "1"
+          - gridcell "الثلاثاء، 2 مارس 2027":
+            - button "الثلاثاء، 2 مارس 2027": "2"
+          - gridcell "الأربعاء، 3 مارس 2027":
+            - button "الأربعاء، 3 مارس 2027": "3"
+          - gridcell "الخميس، 4 مارس 2027":
+            - button "الخميس، 4 مارس 2027": "4"
+          - gridcell "الجمعة، 5 مارس 2027":
+            - button "الجمعة، 5 مارس 2027" [disabled]: "5"
+        - row "السبت، 6 مارس 2027 الأحد، 7 مارس 2027 الاثنين، 8 مارس 2027 الثلاثاء، 9 مارس 2027 الأربعاء، 10 مارس 2027 الخميس، 11 مارس 2027 الجمعة، 12 مارس 2027":
+          - gridcell "السبت، 6 مارس 2027":
+            - button "السبت، 6 مارس 2027": "6"
+          - gridcell "الأحد، 7 مارس 2027":
+            - button "الأحد، 7 مارس 2027": "7"
+          - gridcell "الاثنين، 8 مارس 2027":
+            - button "الاثنين، 8 مارس 2027": "8"
+          - gridcell "الثلاثاء، 9 مارس 2027":
+            - button "الثلاثاء، 9 مارس 2027": "9"
+          - gridcell "الأربعاء، 10 مارس 2027":
+            - button "الأربعاء، 10 مارس 2027": "10"
+          - gridcell "الخميس، 11 مارس 2027":
+            - button "الخميس، 11 مارس 2027": "11"
+          - gridcell "الجمعة، 12 مارس 2027":
+            - button "الجمعة، 12 مارس 2027" [disabled]: "12"
+        - row "السبت، 13 مارس 2027 الأحد، 14 مارس 2027 الاثنين، 15 مارس 2027 الثلاثاء، 16 مارس 2027 الأربعاء، 17 مارس 2027 الخميس، 18 مارس 2027 الجمعة، 19 مارس 2027":
+          - gridcell "السبت، 13 مارس 2027":
+            - button "السبت، 13 مارس 2027": "13"
+          - gridcell "الأحد، 14 مارس 2027" [selected]:
+            - button "الأحد، 14 مارس 2027": "14"
+          - gridcell "الاثنين، 15 مارس 2027":
+            - button "الاثنين، 15 مارس 2027": "15"
+          - gridcell "الثلاثاء، 16 مارس 2027":
+            - button "الثلاثاء، 16 مارس 2027": "16"
+          - gridcell "الأربعاء، 17 مارس 2027":
+            - button "الأربعاء، 17 مارس 2027": "17"
+          - gridcell "الخميس، 18 مارس 2027":
+            - button "الخميس، 18 مارس 2027": "18"
+          - gridcell "الجمعة، 19 مارس 2027":
+            - button "الجمعة، 19 مارس 2027" [disabled]: "19"
+        - row "السبت، 20 مارس 2027 الأحد، 21 مارس 2027 الاثنين، 22 مارس 2027 الثلاثاء، 23 مارس 2027 الأربعاء، 24 مارس 2027 الخميس، 25 مارس 2027 الجمعة، 26 مارس 2027":
+          - gridcell "السبت، 20 مارس 2027":
+            - button "السبت، 20 مارس 2027": "20"
+          - gridcell "الأحد، 21 مارس 2027":
+            - button "الأحد، 21 مارس 2027": "21"
+          - gridcell "الاثنين، 22 مارس 2027":
+            - button "الاثنين، 22 مارس 2027": "22"
+          - gridcell "الثلاثاء، 23 مارس 2027":
+            - button "الثلاثاء، 23 مارس 2027": "23"
+          - gridcell "الأربعاء، 24 مارس 2027":
+            - button "الأربعاء، 24 مارس 2027": "24"
+          - gridcell "الخميس، 25 مارس 2027":
+            - button "الخميس، 25 مارس 2027": "25"
+          - gridcell "الجمعة، 26 مارس 2027":
+            - button "الجمعة، 26 مارس 2027" [disabled]: "26"
+        - row "السبت، 27 مارس 2027 الأحد، 28 مارس 2027 الاثنين، 29 مارس 2027 الثلاثاء، 30 مارس 2027 الأربعاء، 31 مارس 2027":
+          - gridcell "السبت، 27 مارس 2027":
+            - button "السبت، 27 مارس 2027": "27"
+          - gridcell "الأحد، 28 مارس 2027":
+            - button "الأحد، 28 مارس 2027": "28"
+          - gridcell "الاثنين، 29 مارس 2027":
+            - button "الاثنين، 29 مارس 2027": "29"
+          - gridcell "الثلاثاء، 30 مارس 2027":
+            - button "الثلاثاء، 30 مارس 2027": "30"
+          - gridcell "الأربعاء، 31 مارس 2027":
+            - button "الأربعاء، 31 مارس 2027": "31"
+          - gridcell
+          - gridcell
+    - paragraph: القاعة مغلقة أيام الجمعة
+- region "English":
+  - paragraph: Date picker
+  - text: Event date
+  - textbox "Event date": 14/03/2027
+  - button "Choose date from calendar" [expanded]
+  - paragraph: DD/MM/YYYY · Sunday 14 March 2027 · 6 Shawwal 1448 AH
+  - dialog "Choose date":
+    - button "Previous month"
+    - heading "March 2027" [level=3]
+    - button "Next month"
+    - grid "March 2027":
+      - rowgroup:
+        - row "Mon Tue Wed Thu Fri Sat Sun":
+          - columnheader "Mon"
+          - columnheader "Tue"
+          - columnheader "Wed"
+          - columnheader "Thu"
+          - columnheader "Fri"
+          - columnheader "Sat"
+          - columnheader "Sun"
+      - rowgroup:
+        - row "Monday, 1 March 2027 Tuesday, 2 March 2027 Wednesday, 3 March 2027 Thursday, 4 March 2027 Friday, 5 March 2027 Saturday, 6 March 2027 Sunday, 7 March 2027":
+          - gridcell "Monday, 1 March 2027":
+            - button "Monday, 1 March 2027": "1"
+          - gridcell "Tuesday, 2 March 2027":
+            - button "Tuesday, 2 March 2027": "2"
+          - gridcell "Wednesday, 3 March 2027":
+            - button "Wednesday, 3 March 2027": "3"
+          - gridcell "Thursday, 4 March 2027":
+            - button "Thursday, 4 March 2027": "4"
+          - gridcell "Friday, 5 March 2027":
+            - button "Friday, 5 March 2027" [disabled]: "5"
+          - gridcell "Saturday, 6 March 2027":
+            - button "Saturday, 6 March 2027": "6"
+          - gridcell "Sunday, 7 March 2027":
+            - button "Sunday, 7 March 2027": "7"
+        - row "Monday, 8 March 2027 Tuesday, 9 March 2027 Wednesday, 10 March 2027 Thursday, 11 March 2027 Friday, 12 March 2027 Saturday, 13 March 2027 Sunday, 14 March 2027":
+          - gridcell "Monday, 8 March 2027":
+            - button "Monday, 8 March 2027": "8"
+          - gridcell "Tuesday, 9 March 2027":
+            - button "Tuesday, 9 March 2027": "9"
+          - gridcell "Wednesday, 10 March 2027":
+            - button "Wednesday, 10 March 2027": "10"
+          - gridcell "Thursday, 11 March 2027":
+            - button "Thursday, 11 March 2027": "11"
+          - gridcell "Friday, 12 March 2027":
+            - button "Friday, 12 March 2027" [disabled]: "12"
+          - gridcell "Saturday, 13 March 2027":
+            - button "Saturday, 13 March 2027": "13"
+          - gridcell "Sunday, 14 March 2027" [selected]:
+            - button "Sunday, 14 March 2027": "14"
+        - row "Monday, 15 March 2027 Tuesday, 16 March 2027 Wednesday, 17 March 2027 Thursday, 18 March 2027 Friday, 19 March 2027 Saturday, 20 March 2027 Sunday, 21 March 2027":
+          - gridcell "Monday, 15 March 2027":
+            - button "Monday, 15 March 2027": "15"
+          - gridcell "Tuesday, 16 March 2027":
+            - button "Tuesday, 16 March 2027": "16"
+          - gridcell "Wednesday, 17 March 2027":
+            - button "Wednesday, 17 March 2027": "17"
+          - gridcell "Thursday, 18 March 2027":
+            - button "Thursday, 18 March 2027": "18"
+          - gridcell "Friday, 19 March 2027":
+            - button "Friday, 19 March 2027" [disabled]: "19"
+          - gridcell "Saturday, 20 March 2027":
+            - button "Saturday, 20 March 2027": "20"
+          - gridcell "Sunday, 21 March 2027":
+            - button "Sunday, 21 March 2027": "21"
+        - row "Monday, 22 March 2027 Tuesday, 23 March 2027 Wednesday, 24 March 2027 Thursday, 25 March 2027 Friday, 26 March 2027 Saturday, 27 March 2027 Sunday, 28 March 2027":
+          - gridcell "Monday, 22 March 2027":
+            - button "Monday, 22 March 2027": "22"
+          - gridcell "Tuesday, 23 March 2027":
+            - button "Tuesday, 23 March 2027": "23"
+          - gridcell "Wednesday, 24 March 2027":
+            - button "Wednesday, 24 March 2027": "24"
+          - gridcell "Thursday, 25 March 2027":
+            - button "Thursday, 25 March 2027": "25"
+          - gridcell "Friday, 26 March 2027":
+            - button "Friday, 26 March 2027" [disabled]: "26"
+          - gridcell "Saturday, 27 March 2027":
+            - button "Saturday, 27 March 2027": "27"
+          - gridcell "Sunday, 28 March 2027":
+            - button "Sunday, 28 March 2027": "28"
+        - row "Monday, 29 March 2027 Tuesday, 30 March 2027 Wednesday, 31 March 2027":
+          - gridcell "Monday, 29 March 2027":
+            - button "Monday, 29 March 2027": "29"
+          - gridcell "Tuesday, 30 March 2027":
+            - button "Tuesday, 30 March 2027": "30"
+          - gridcell "Wednesday, 31 March 2027":
+            - button "Wednesday, 31 March 2027": "31"
+          - gridcell
+          - gridcell
+          - gridcell
+          - gridcell
+    - paragraph: The venue is closed on Fridays

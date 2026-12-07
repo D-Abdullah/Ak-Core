@@ -1,0 +1,20 @@
+- region "العربية":
+  - paragraph: إشعار داخل التطبيق
+  - status:
+    - strong: القاعة أكدت حجزك
+    - text: قاعة النيل الكبرى · 14 مارس
+    - button "عرض"
+  - status:
+    - strong: رسالة جديدة من المنسق
+    - text: «تم تجهيز قائمة الطعام للمراجعة»
+    - button "إغلاق الإشعار"
+- region "English":
+  - paragraph: In-app notification
+  - status:
+    - strong: The venue confirmed your booking
+    - text: Grand Nile Hall · 14 Mar
+    - button "View"
+  - status:
+    - strong: New message from your coordinator
+    - text: "\"The menu is ready for your review\""
+    - button "Dismiss notification"

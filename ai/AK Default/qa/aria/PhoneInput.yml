@@ -1,0 +1,34 @@
+- region "العربية":
+  - paragraph: رقم الجوال
+  - text: رقم الجوال
+  - 'button "الدولة: مصر +20"': EG +20
+  - textbox "رقم الجوال": 100 000 0000
+  - paragraph: نرسل رمز التأكيد على هذا الرقم
+  - 'button "الدولة: الإمارات +971" [expanded]': AE +971
+  - textbox "رقم الجوال": 50 000 0000
+  - listbox "الدول":
+    - option "مصر +20"
+    - option "السعودية +966"
+    - option "الإمارات +971" [selected]
+    - option "الكويت +965"
+  - text: رقم تطبيق المراسلة
+  - 'button "الدولة: مصر +20"': EG +20
+  - textbox "رقم تطبيق المراسلة" [invalid]: 100 000
+  - paragraph: رقم الجوال المصري 10 أرقام بعد +20 (مثل 100 000 0000)
+- region "English":
+  - paragraph: Phone input
+  - text: Mobile number
+  - 'button "Country: Egypt +20"': EG +20
+  - textbox "Mobile number": 100 000 0000
+  - paragraph: We'll send the confirmation code to this number
+  - 'button "Country: UAE +971" [expanded]': AE +971
+  - textbox "Mobile number": 50 000 0000
+  - listbox "Countries":
+    - option "Egypt +20"
+    - option "Saudi Arabia +966"
+    - option "United Arab Emirates +971" [selected]
+    - option "Kuwait +965"
+  - text: Messaging app number
+  - 'button "Country: Egypt +20"': EG +20
+  - textbox "Messaging app number" [invalid]: 100 000
+  - paragraph: An Egyptian mobile number has 10 digits after +20 (like 100 000 0000)

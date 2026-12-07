@@ -1,0 +1,36 @@
+Library-neutral chart rules and SVG references (DS-33): data-viz tokens, hairline grid, direct labels, accessible name + summary + table view. The plot area stays LTR in both directions; titles, legends and labels follow the page.
+
+- **Use it for:** Bar, line, donut, sparkline in Web/Admin/APP.
+- **Don't use it for:** Charts for 1–3 numbers (KpiStat) or exact lookups (Table).
+- **Platforms:** Web · Admin · **ARIA pattern:** img + table alternative · **Angular:** SVG + data table · **React Native:** react-native-svg
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| bar | Values on bars; highlight the point that matters. |
+| line | Direct end labels; target dashed. |
+| adapter | Library theme reads the same tokens (e.g. ECharts, Victory Native) — chosen at AK1. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| <figure> + <figcaption> |  | Title. |
+| svg role="img" aria-labelledby/-describedby |  | Name + one-sentence finding. |
+| "Show as table" | button | Same data as a table. |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| loading | Skeleton in chart shape. |
+| empty | Axis + sentence. |
+| error | Message + reload, filters kept. |
+
+**Accessibility** — Role: img (+ table alternative) Keyboard: Table view reachable; interactive tooltips must also work on focus. Screen reader: Title + summary; table for values.
+
+**Do:** ≤ 8 categorical series; order colors.  
+**Don't:** Red/green as series. Legend-only identification.
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--border-width-strong`, `--color-dataviz-axis`, `--color-dataviz-cat-1`, `--color-dataviz-cat-2`, `--color-dataviz-cat-3`, `--color-dataviz-grid`, `--color-dataviz-label`, `--color-text-primary`, `--color-text-secondary`, `--font-size-caption`, `--font-text`, `--font-weight-semibold`, `--radius-pill`, `--size-chart`, `--space-12`, `--space-4`, `--space-inline-md`, `--space-inline-sm`, `--space-stack-sm`

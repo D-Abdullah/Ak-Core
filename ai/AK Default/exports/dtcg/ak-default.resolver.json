@@ -1,0 +1,76 @@
+{
+ "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+ "name": "AK Default",
+ "version": "2025.10",
+ "description": "AK Default 1.4.0. Inputs: {\"mode\": \"light|dark|hc|hc-dark\", \"density\": \"compact|default|touch\"}. Brand = replace the base set's primitives (brand layer). Direction is not a token input.",
+ "sets": {
+  "base": {
+   "description": "Primitives, non-color, typography, motion, component tokens.",
+   "sources": [
+    {
+     "$ref": "./base.tokens.json"
+    }
+   ]
+  }
+ },
+ "modifiers": {
+  "mode": {
+   "description": "Color mode",
+   "default": "light",
+   "contexts": {
+    "light": [
+     {
+      "$ref": "./mode-light.tokens.json"
+     }
+    ],
+    "dark": [
+     {
+      "$ref": "./mode-dark.tokens.json"
+     }
+    ],
+    "hc": [
+     {
+      "$ref": "./mode-hc.tokens.json"
+     }
+    ],
+    "hc-dark": [
+     {
+      "$ref": "./mode-hc-dark.tokens.json"
+     }
+    ]
+   }
+  },
+  "density": {
+   "description": "Density: compact = Admin, default = Web, touch = APP + mobile Web",
+   "default": "default",
+   "contexts": {
+    "compact": [
+     {
+      "$ref": "./density-compact.tokens.json"
+     }
+    ],
+    "default": [
+     {
+      "$ref": "./density-default.tokens.json"
+     }
+    ],
+    "touch": [
+     {
+      "$ref": "./density-touch.tokens.json"
+     }
+    ]
+   }
+  }
+ },
+ "resolutionOrder": [
+  {
+   "$ref": "#/sets/base"
+  },
+  {
+   "$ref": "#/modifiers/mode"
+  },
+  {
+   "$ref": "#/modifiers/density"
+  }
+ ]
+}

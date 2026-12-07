@@ -1,0 +1,38 @@
+- region "العربية":
+  - paragraph: مسار التنقل
+  - navigation "مسار التنقل":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "القاعات":
+          - /url: "#"
+      - listitem:
+        - link "القاهرة":
+          - /url: "#"
+      - listitem: قاعة النيل الكبرى
+  - navigation "مسار التنقل":
+    - list:
+      - listitem:
+        - link "العودة إلى القاهرة":
+          - /url: "#"
+- region "English":
+  - paragraph: Breadcrumbs
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Venues":
+          - /url: "#"
+      - listitem:
+        - link "Cairo":
+          - /url: "#"
+      - listitem: Grand Nile Hall
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Back to Cairo":
+          - /url: "#"

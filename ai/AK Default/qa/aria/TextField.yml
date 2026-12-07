@@ -1,0 +1,50 @@
+- region "العربية":
+  - paragraph: حقل نص
+  - text: ابحث عن قاعة
+  - searchbox "ابحث عن قاعة"
+  - text: عدد الضيوف hover
+  - textbox "عدد الضيوف hover": "240"
+  - text: رقم الجوال focus +20
+  - textbox "رقم الجوال focus": 100 000 0000
+  - text: الدفعة الأولى
+  - textbox "الدفعة الأولى": 1,248,500.00
+  - text: ج.م. رقم الحجز
+  - textbox "رقم الحجز": BK-2026-004812
+  - paragraph: يُنشأ تلقائيًا ولا يمكن تعديله
+  - text: كود الخصم
+  - textbox "كود الخصم" [disabled]
+  - paragraph: غير متاح لحجوزات المجموعات
+  - text: تاريخ الفعالية
+  - textbox "تاريخ الفعالية" [invalid]: 31/02/2027
+  - paragraph: فبراير لا يحتوي على 31 يومًا. اكتب التاريخ بصيغة يوم/شهر/سنة
+- region "English":
+  - paragraph: Text field
+  - text: Find a venue
+  - searchbox "Find a venue"
+  - text: Guests hover
+  - textbox "Guests hover": "240"
+  - text: Mobile number focus +20
+  - textbox "Mobile number focus": 100 000 0000
+  - text: First payment
+  - textbox "First payment": 1,248,500.00
+  - text: EGP Booking reference
+  - textbox "Booking reference": BK-2026-004812
+  - paragraph: Generated automatically; cannot be changed
+  - text: Discount code
+  - textbox "Discount code" [disabled]
+  - paragraph: Not available for group bookings
+  - text: Event date
+  - textbox "Event date" [invalid]: 31/02/2027
+  - paragraph: February has no 31st. Use day/month/year
+- text: light Guests
+- textbox "Guests": "240"
+- textbox "Invalid example": 31/02/2027
+- text: dark Guests
+- textbox "Guests": "240"
+- textbox "Invalid example": 31/02/2027
+- text: hc Guests
+- textbox "Guests": "240"
+- textbox "Invalid example": 31/02/2027
+- text: hc-dark Guests
+- textbox "Guests": "240"
+- textbox "Invalid example": 31/02/2027

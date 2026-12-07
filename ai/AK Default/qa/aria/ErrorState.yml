@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: حالة خطأ
+  - alert:
+    - heading "تعذّر تحميل الفواتير" [level=3]
+    - paragraph: الخادم لم يرد في الوقت المحدد. عوامل التصفية محفوظة، ولم يتغير أي شيء.
+    - button "إعادة التحميل"
+    - link "العودة إلى نظرة عامة":
+      - /url: "#"
+    - paragraph: "رقم المرجع للدعم: ERR-7F3A-21"
+- region "English":
+  - paragraph: Error state
+  - alert:
+    - heading "Couldn't load invoices" [level=3]
+    - paragraph: The server didn't respond in time. Your filters are kept and nothing was changed.
+    - button "Reload"
+    - link "Back to overview":
+      - /url: "#"
+    - paragraph: "Support reference: ERR-7F3A-21"

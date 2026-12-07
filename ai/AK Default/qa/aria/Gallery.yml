@@ -1,0 +1,46 @@
+- region "العربية":
+  - paragraph: معرض الصور
+  - list "صور قاعة النيل الكبرى":
+    - listitem:
+      - figure "القاعة الرئيسية":
+        - 'button "فتح الصورة 1 من 24: القاعة الرئيسية"'
+        - text: القاعة الرئيسية
+    - listitem:
+      - figure "المدخل":
+        - 'button "فتح الصورة 2 من 24: المدخل"'
+        - text: المدخل
+    - listitem:
+      - figure "الحديقة":
+        - 'button "فتح الصورة 3 من 24: الحديقة"'
+        - text: الحديقة
+    - listitem:
+      - figure "المسرح":
+        - 'button "فتح الصورة 4 من 24: المسرح"'
+        - text: المسرح
+    - listitem:
+      - figure "عرض كل الصور (24)":
+        - button "عرض كل الصور (24)"
+        - text: عرض كل الصور (24)
+- region "English":
+  - paragraph: Gallery
+  - list "Grand Nile Hall photos":
+    - listitem:
+      - figure "Main hall":
+        - 'button "Open photo 1 of 24: main hall"'
+        - text: Main hall
+    - listitem:
+      - figure "Entrance":
+        - 'button "Open photo 2 of 24: entrance"'
+        - text: Entrance
+    - listitem:
+      - figure "Garden":
+        - 'button "Open photo 3 of 24: garden"'
+        - text: Garden
+    - listitem:
+      - figure "Stage":
+        - 'button "Open photo 4 of 24: stage"'
+        - text: Stage
+    - listitem:
+      - figure "View all 24 photos":
+        - button "View all 24 photos"
+        - text: View all 24 photos

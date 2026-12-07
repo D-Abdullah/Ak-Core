@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "strict": true, "noEmit": true, "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true, "skipLibCheck": true, "types": ["node"]
+  },
+  "files": ["../source/build.ts", "run.ts", "../exports/expo/theme.ts", "../exports/locale/format.ts"]
+}

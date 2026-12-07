@@ -1,0 +1,40 @@
+- region "العربية":
+  - paragraph: المزايا
+  - paragraph: السعر
+  - heading "السعر النهائي من أول شاشة" [level=3]
+  - paragraph: الضيافة والضريبة ورسوم الخدمة محسوبة في كل عرض. لا مفاجآت في الفاتورة.
+  - link "كيف نحسب السعر":
+    - /url: "#"
+  - list:
+    - listitem:
+      - strong: توفر لحظي
+      - paragraph: التقويم متصل بالقاعة مباشرة.
+    - listitem:
+      - strong: دفع على مراحل
+      - paragraph: دفعة أولى ثم الباقي قبل المناسبة.
+    - listitem:
+      - strong: إدارة الضيوف
+      - paragraph: دعوات وتأكيدات وتوزيع الطاولات.
+    - listitem:
+      - strong: منسق واحد
+      - paragraph: شخص واحد يتابع معك حتى نهاية الليلة.
+- region "English":
+  - paragraph: Feature grid
+  - paragraph: Pricing
+  - heading "The final price from the first screen" [level=3]
+  - paragraph: Catering, tax and service fees are included in every quote. No surprises on the invoice.
+  - link "How we calculate prices":
+    - /url: "#"
+  - list:
+    - listitem:
+      - strong: Live availability
+      - paragraph: The calendar is connected to the venue directly.
+    - listitem:
+      - strong: Pay in stages
+      - paragraph: A first payment, then the rest before the event.
+    - listitem:
+      - strong: Guest management
+      - paragraph: Invitations, replies and table seating.
+    - listitem:
+      - strong: One coordinator
+      - paragraph: One person follows up with you until the night ends.

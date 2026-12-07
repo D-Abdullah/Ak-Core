@@ -1,0 +1,34 @@
+- region "العربية":
+  - paragraph: زر أيقونة
+  - button "بحث"
+  - button "إجراءات أخرى"
+  - button "إغلاق"
+  - button "تعديل الحجز"
+  - button "رجوع"
+  - text: hover
+  - button "بحث"
+  - text: focus-visible
+  - button "بحث"
+  - text: aria-pressed
+  - button "عرض شبكي" [pressed]
+  - text: disabled
+  - button "مشاركة (غير متاح)" [disabled]
+  - button "إضافة إلى التقويم"
+  - tooltip "إضافة إلى التقويم ⌘ K"
+- region "English":
+  - paragraph: Icon button
+  - button "Search"
+  - button "More actions"
+  - button "Close"
+  - button "Edit booking"
+  - button "Back"
+  - text: hover
+  - button "Search"
+  - text: focus-visible
+  - button "Search"
+  - text: aria-pressed
+  - button "Grid view" [pressed]
+  - text: disabled
+  - button "Share (unavailable)" [disabled]
+  - button "Add to calendar"
+  - tooltip "Add to calendar ⌘ K"

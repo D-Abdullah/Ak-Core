@@ -1,0 +1,84 @@
+- paragraph: Light · فاتح
+- heading "color-text-primary · نص أساسي" [level=3]
+- paragraph: color-text-secondary — supporting copy on surface.
+- paragraph: color-text-muted — metadata, 14:05
+- paragraph: color-text-disabled — not for information
+- paragraph:
+  - link "color-text-link":
+    - /url: "#"
+  - text: ·
+  - mark: color-highlight
+- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete Disabled Focus
+- img
+- text: Saved. تم الحفظ.
+- img
+- text: Check dates. راجع التواريخ.
+- img
+- text: Payment failed. فشل الدفع.
+- img
+- text: New version. إصدار جديد.
+- paragraph: color-dataviz-cat-1 … 8 · grid · axis · label
+- text: 98.6% Premium
+- paragraph: Dark · داكن
+- heading "color-text-primary · نص أساسي" [level=3]
+- paragraph: color-text-secondary — supporting copy on surface.
+- paragraph: color-text-muted — metadata, 14:05
+- paragraph: color-text-disabled — not for information
+- paragraph:
+  - link "color-text-link":
+    - /url: "#"
+  - text: ·
+  - mark: color-highlight
+- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete Disabled Focus
+- img
+- text: Saved. تم الحفظ.
+- img
+- text: Check dates. راجع التواريخ.
+- img
+- text: Payment failed. فشل الدفع.
+- img
+- text: New version. إصدار جديد.
+- paragraph: color-dataviz-cat-1 … 8 · grid · axis · label
+- text: 98.6% Premium
+- paragraph: High contrast · تباين عالٍ
+- heading "color-text-primary · نص أساسي" [level=3]
+- paragraph: color-text-secondary — supporting copy on surface.
+- paragraph: color-text-muted — metadata, 14:05
+- paragraph: color-text-disabled — not for information
+- paragraph:
+  - link "color-text-link":
+    - /url: "#"
+  - text: ·
+  - mark: color-highlight
+- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete Disabled Focus
+- img
+- text: Saved. تم الحفظ.
+- img
+- text: Check dates. راجع التواريخ.
+- img
+- text: Payment failed. فشل الدفع.
+- img
+- text: New version. إصدار جديد.
+- paragraph: color-dataviz-cat-1 … 8 · grid · axis · label
+- text: 98.6% Premium
+- paragraph: High contrast dark · تباين عالٍ داكن
+- heading "color-text-primary · نص أساسي" [level=3]
+- paragraph: color-text-secondary — supporting copy on surface.
+- paragraph: color-text-muted — metadata, 14:05
+- paragraph: color-text-disabled — not for information
+- paragraph:
+  - link "color-text-link":
+    - /url: "#"
+  - text: ·
+  - mark: color-highlight
+- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete Disabled Focus
+- img
+- text: Saved. تم الحفظ.
+- img
+- text: Check dates. راجع التواريخ.
+- img
+- text: Payment failed. فشل الدفع.
+- img
+- text: New version. إصدار جديد.
+- paragraph: color-dataviz-cat-1 … 8 · grid · axis · label
+- text: 98.6% Premium

@@ -1,0 +1,58 @@
+<!-- @dsCard group="Marketing" height=1066 subtitle="Comparison table with one recommended column, billing toggle, check marks with text, one action per plan; phones get stacked plan cards with the recommended plan first" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PricingTable — AK Default 1.4.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">جدول الأسعار</p>
+<section class="ak-pricing body-sm" data-ak-component="PricingTable" data-ak-variant="compare">
+  <div class="ak-pricing__head"><h2 class="heading-md">باقات الحفلات</h2><fieldset class="ak-segmented caption"><legend class="ak-sr-only">عدد الضيوف</legend><label><input type="radio" name="pricingtable-ar-g" checked>حتى 150</label><label><input type="radio" name="pricingtable-ar-g">حتى 400</label></fieldset></div>
+  <p class="ak-pricing__hint caption">اسحب الجدول جانبيًا لرؤية كل الباقات.</p>
+<div class="ak-pricing__wrap" tabindex="0" role="region" aria-label="مقارنة الباقات"><table>
+    <caption class="ak-sr-only">مقارنة الباقات لحتى 150 ضيفًا</caption>
+    <thead><tr><td></td>
+      <th scope="col"><div><span class="label">الأساسية</span><span class="ak-price"><span class="ak-price__amount heading-sm">280 ج.م.</span><span class="ak-price__unit caption">للضيف</span></span></div></th>
+      <th scope="col" data-recommended><div><span class="label">الذهبية <span class="ak-status caption" data-tone="premium">الأكثر حجزًا</span></span><span class="ak-price"><span class="ak-price__amount heading-sm">450 ج.م.</span><span class="ak-price__unit caption">للضيف</span></span></div></th>
+      <th scope="col"><div><span class="label">البلاتينية</span><span class="ak-price"><span class="ak-price__amount heading-sm">720 ج.م.</span><span class="ak-price__unit caption">للضيف</span></span></div></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">مدة القاعة</th><td>4 ساعات</td><td data-recommended>6 ساعات</td><td>8 ساعات</td></tr>
+      <tr><th scope="row">الضيافة</th><td>مشروبات</td><td data-recommended>عشاء كامل</td><td>عشاء + بوفيه حلويات</td></tr>
+      <tr><th scope="row">التصوير</th><td data-no>غير مشمول</td><td data-recommended><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> 6 ساعات</td><td><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> فيديو + صور</td></tr>
+    </tbody>
+    <tfoot><tr><td></td><td><a class="ak-btn" data-variant="secondary" href="#">اختيار الأساسية</a></td><td data-recommended><a class="ak-btn" data-variant="primary" href="#">اختيار الذهبية</a></td><td><a class="ak-btn" data-variant="secondary" href="#">اختيار البلاتينية</a></td></tr></tfoot>
+  </table></div>
+  <ul class="ak-plans" aria-label="الباقات"><li class="ak-plan" data-recommended><div class="ak-plan__head"><h3 class="label">الذهبية <span class="ak-status caption" data-tone="premium">الأكثر حجزًا</span></h3><span class="ak-price"><span class="ak-price__amount heading-sm">450 ج.م.</span><span class="ak-price__unit caption">للضيف</span></span></div><dl class="ak-plan__rows caption"><dt>مدة القاعة</dt><dd>6 ساعات</dd><dt>الضيافة</dt><dd>عشاء كامل</dd><dt>التصوير</dt><dd>6 ساعات</dd></dl><a class="ak-btn" data-variant="primary" href="#">اختيار الذهبية</a></li><li class="ak-plan"><div class="ak-plan__head"><h3 class="label">الأساسية</h3><span class="ak-price"><span class="ak-price__amount heading-sm">280 ج.م.</span><span class="ak-price__unit caption">للضيف</span></span></div><dl class="ak-plan__rows caption"><dt>مدة القاعة</dt><dd>4 ساعات</dd><dt>الضيافة</dt><dd>مشروبات</dd><dt>التصوير</dt><dd>غير مشمول</dd></dl><a class="ak-btn" data-variant="secondary" href="#">اختيار الأساسية</a></li><li class="ak-plan"><div class="ak-plan__head"><h3 class="label">البلاتينية</h3><span class="ak-price"><span class="ak-price__amount heading-sm">720 ج.م.</span><span class="ak-price__unit caption">للضيف</span></span></div><dl class="ak-plan__rows caption"><dt>مدة القاعة</dt><dd>8 ساعات</dd><dt>الضيافة</dt><dd>عشاء + بوفيه حلويات</dd><dt>التصوير</dt><dd>فيديو + صور</dd></dl><a class="ak-btn" data-variant="secondary" href="#">اختيار البلاتينية</a></li></ul>
+  <p class="ak-price__note caption">الأسعار شاملة الضريبة. الحد الأدنى 50 ضيفًا.</p>
+</section>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Pricing table</p>
+<section class="ak-pricing body-sm" data-ak-component="PricingTable" data-ak-variant="compare">
+  <div class="ak-pricing__head"><h2 class="heading-md">Celebration packages</h2><fieldset class="ak-segmented caption"><legend class="ak-sr-only">Guest count</legend><label><input type="radio" name="pricingtable-en-g" checked>Up to 150</label><label><input type="radio" name="pricingtable-en-g">Up to 400</label></fieldset></div>
+  <p class="ak-pricing__hint caption">Swipe the table sideways to see every package.</p>
+<div class="ak-pricing__wrap" tabindex="0" role="region" aria-label="Package comparison"><table>
+    <caption class="ak-sr-only">Package comparison for up to 150 guests</caption>
+    <thead><tr><td></td>
+      <th scope="col"><div><span class="label">Essential</span><span class="ak-price"><span class="ak-price__amount heading-sm">EGP 280</span><span class="ak-price__unit caption">per guest</span></span></div></th>
+      <th scope="col" data-recommended><div><span class="label">Gold <span class="ak-status caption" data-tone="premium">Most booked</span></span><span class="ak-price"><span class="ak-price__amount heading-sm">EGP 450</span><span class="ak-price__unit caption">per guest</span></span></div></th>
+      <th scope="col"><div><span class="label">Platinum</span><span class="ak-price"><span class="ak-price__amount heading-sm">EGP 720</span><span class="ak-price__unit caption">per guest</span></span></div></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Venue time</th><td>4 hours</td><td data-recommended>6 hours</td><td>8 hours</td></tr>
+      <tr><th scope="row">Catering</th><td>Drinks</td><td data-recommended>Full dinner</td><td>Dinner + dessert buffet</td></tr>
+      <tr><th scope="row">Photography</th><td data-no>Not included</td><td data-recommended><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> 6 hours</td><td><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Video + photos</td></tr>
+    </tbody>
+    <tfoot><tr><td></td><td><a class="ak-btn" data-variant="secondary" href="#">Choose Essential</a></td><td data-recommended><a class="ak-btn" data-variant="primary" href="#">Choose Gold</a></td><td><a class="ak-btn" data-variant="secondary" href="#">Choose Platinum</a></td></tr></tfoot>
+  </table></div>
+  <ul class="ak-plans" aria-label="Packages"><li class="ak-plan" data-recommended><div class="ak-plan__head"><h3 class="label">Gold <span class="ak-status caption" data-tone="premium">Most booked</span></h3><span class="ak-price"><span class="ak-price__amount heading-sm">EGP 450</span><span class="ak-price__unit caption">per guest</span></span></div><dl class="ak-plan__rows caption"><dt>Venue time</dt><dd>6 hours</dd><dt>Catering</dt><dd>Full dinner</dd><dt>Photography</dt><dd>6 hours</dd></dl><a class="ak-btn" data-variant="primary" href="#">Choose Gold</a></li><li class="ak-plan"><div class="ak-plan__head"><h3 class="label">Essential</h3><span class="ak-price"><span class="ak-price__amount heading-sm">EGP 280</span><span class="ak-price__unit caption">per guest</span></span></div><dl class="ak-plan__rows caption"><dt>Venue time</dt><dd>4 hours</dd><dt>Catering</dt><dd>Drinks</dd><dt>Photography</dt><dd>Not included</dd></dl><a class="ak-btn" data-variant="secondary" href="#">Choose Essential</a></li><li class="ak-plan"><div class="ak-plan__head"><h3 class="label">Platinum</h3><span class="ak-price"><span class="ak-price__amount heading-sm">EGP 720</span><span class="ak-price__unit caption">per guest</span></span></div><dl class="ak-plan__rows caption"><dt>Venue time</dt><dd>8 hours</dd><dt>Catering</dt><dd>Dinner + dessert buffet</dd><dt>Photography</dt><dd>Video + photos</dd></dl><a class="ak-btn" data-variant="secondary" href="#">Choose Platinum</a></li></ul>
+  <p class="ak-price__note caption">Prices include tax. Minimum 50 guests.</p>
+</section>
+</section>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+- region "العربية":
+  - paragraph: عدّاد رقمي
+  - text: عدد الضيوف
+  - button "تقليل الضيوف"
+  - spinbutton "عدد الضيوف": "180"
+  - button "زيادة الضيوف"
+  - text: من 20 إلى 400 ضيف في هذه القاعة الليالي
+  - button "تقليل الليالي"
+  - spinbutton "الليالي": "14"
+  - button "زيادة الليالي" [disabled]
+  - text: الحد الأقصى 14 ليلة للحجز الواحد
+- region "English":
+  - paragraph: Number stepper
+  - text: Number of guests
+  - button "Decrease guests"
+  - spinbutton "Number of guests": "180"
+  - button "Increase guests"
+  - text: 20 to 400 guests at this venue Nights
+  - button "Decrease nights"
+  - spinbutton "Nights": "14"
+  - button "Increase nights" [disabled]
+  - text: Up to 14 nights per booking

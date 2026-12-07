@@ -1,0 +1,94 @@
+- region "العربية":
+  - paragraph: جدول الأسعار
+  - heading "باقات الحفلات" [level=2]
+  - group "عدد الضيوف":
+    - text: عدد الضيوف
+    - radio "حتى 150" [checked]
+    - text: حتى 150
+    - radio "حتى 400"
+    - text: حتى 400
+  - region "مقارنة الباقات":
+    - table "مقارنة الباقات لحتى 150 ضيفًا":
+      - caption: مقارنة الباقات لحتى 150 ضيفًا
+      - rowgroup:
+        - row "الأساسية 280 ج.م. للضيف الذهبية الأكثر حجزًا 450 ج.م. للضيف البلاتينية 720 ج.م. للضيف":
+          - cell
+          - columnheader "الأساسية 280 ج.م. للضيف"
+          - columnheader "الذهبية الأكثر حجزًا 450 ج.م. للضيف"
+          - columnheader "البلاتينية 720 ج.م. للضيف"
+      - rowgroup:
+        - row "مدة القاعة 4 ساعات 6 ساعات 8 ساعات":
+          - rowheader "مدة القاعة"
+          - cell "4 ساعات"
+          - cell "6 ساعات"
+          - cell "8 ساعات"
+        - row "الضيافة مشروبات عشاء كامل عشاء + بوفيه حلويات":
+          - rowheader "الضيافة"
+          - cell "مشروبات"
+          - cell "عشاء كامل"
+          - cell "عشاء + بوفيه حلويات"
+        - row "التصوير غير مشمول 6 ساعات فيديو + صور":
+          - rowheader "التصوير"
+          - cell "غير مشمول"
+          - cell "6 ساعات"
+          - cell "فيديو + صور"
+      - rowgroup:
+        - row "اختيار الأساسية اختيار الذهبية اختيار البلاتينية":
+          - cell
+          - cell "اختيار الأساسية":
+            - link "اختيار الأساسية":
+              - /url: "#"
+          - cell "اختيار الذهبية":
+            - link "اختيار الذهبية":
+              - /url: "#"
+          - cell "اختيار البلاتينية":
+            - link "اختيار البلاتينية":
+              - /url: "#"
+  - paragraph: الأسعار شاملة الضريبة. الحد الأدنى 50 ضيفًا.
+- region "English":
+  - paragraph: Pricing table
+  - heading "Celebration packages" [level=2]
+  - group "Guest count":
+    - text: Guest count
+    - radio "Up to 150" [checked]
+    - text: Up to 150
+    - radio "Up to 400"
+    - text: Up to 400
+  - region "Package comparison":
+    - table "Package comparison for up to 150 guests":
+      - caption: Package comparison for up to 150 guests
+      - rowgroup:
+        - row "Essential EGP 280 per guest Gold Most booked EGP 450 per guest Platinum EGP 720 per guest":
+          - cell
+          - columnheader "Essential EGP 280 per guest"
+          - columnheader "Gold Most booked EGP 450 per guest"
+          - columnheader "Platinum EGP 720 per guest"
+      - rowgroup:
+        - row "Venue time 4 hours 6 hours 8 hours":
+          - rowheader "Venue time"
+          - cell "4 hours"
+          - cell "6 hours"
+          - cell "8 hours"
+        - row "Catering Drinks Full dinner Dinner + dessert buffet":
+          - rowheader "Catering"
+          - cell "Drinks"
+          - cell "Full dinner"
+          - cell "Dinner + dessert buffet"
+        - row "Photography Not included 6 hours Video + photos":
+          - rowheader "Photography"
+          - cell "Not included"
+          - cell "6 hours"
+          - cell "Video + photos"
+      - rowgroup:
+        - row "Choose Essential Choose Gold Choose Platinum":
+          - cell
+          - cell "Choose Essential":
+            - link "Choose Essential":
+              - /url: "#"
+          - cell "Choose Gold":
+            - link "Choose Gold":
+              - /url: "#"
+          - cell "Choose Platinum":
+            - link "Choose Platinum":
+              - /url: "#"
+  - paragraph: Prices include tax. Minimum 50 guests.

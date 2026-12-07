@@ -1,0 +1,32 @@
+Poster with a labelled play button; third-party player loads only after the press.
+
+- **Use it for:** Tours, explainers.
+- **Don't use it for:** Autoplay with sound; background video with text over it.
+- **Platforms:** Web · **ARIA pattern:** region + native controls · **Angular:** native <video> · **React Native:** expo-video
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| poster | Play + duration. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| captions | required |  |
+| transcript | link |  |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| playing | Native or provider controls. |
+| reduced motion | No autoplay at all. |
+
+**Accessibility** — Role: figure + button Keyboard: Enter/Space plays. Screen reader: Button names title and duration.
+
+**Do:** Captions in Arabic and English.  
+**Don't:** Video as the only source of key info.
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--border-width-hairline`, `--color-bg-inverse`, `--color-bg-surface-sunken`, `--color-border-subtle`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-inverse`, `--color-text-secondary`, `--focus-ring-offset`, `--font-text`, `--radius-card`, `--radius-pill`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-xs`

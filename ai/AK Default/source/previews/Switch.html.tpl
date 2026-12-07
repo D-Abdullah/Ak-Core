@@ -1,0 +1,11 @@
+<!-- @dsCard group="Forms" height=356 subtitle="Switch for settings that apply immediately; label names the effect and where it happens" -->
+<!--PANEL-->
+<p class="pv-title overline">{{t:مفتاح تشغيل|Switch}}</p>
+<div class="pv-stack">
+  <button class="ak-switch body-md" role="switch" aria-checked="true" data-ak-component="Switch" data-ak-variant="on"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span class="ak-check__text"><span>{{t:إظهار القاعة في نتائج البحث|Show venue in search results}}</span><span class="ak-check__hint caption">{{t:يُطبَّق فورًا على الموقع العام|Applies immediately on the public website}}</span></span></button>
+  <button class="ak-switch body-md" role="switch" aria-checked="false" data-ak-component="Switch" data-ak-variant="off"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span>{{t:إشعارات رسائل للحجوزات الجديدة|Message alerts for new bookings}}</span></button>
+  <button class="ak-switch body-md" role="switch" aria-checked="false" data-ak-state="focus" data-ak-component="Switch" data-ak-variant="focus"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span>{{t:الوضع الداكن|Dark mode}} <span class="pv-label">focus</span></span></button>
+  <button class="ak-switch body-md" role="switch" aria-checked="true" aria-disabled="true" aria-describedby="{{id:dh}}" data-ak-component="Switch" data-ak-variant="disabled"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span class="ak-check__text"><span>{{t:الدفع بالتقسيط|Instalment payments}}</span><span class="ak-check__hint caption" id="{{id:dh}}">{{t:يتطلب تفعيل مزوّد الدفع أولًا|Needs the payment provider to be activated first}}</span></span></button>
+</div>
+<!--/PANEL-->
+<script>document.querySelectorAll('.ak-switch:not([aria-disabled="true"])').forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-checked', b.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); }); });</script>

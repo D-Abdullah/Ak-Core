@@ -1,0 +1,33 @@
+One component for a period: presets first, two typed fields, one calendar showing the range.
+
+- **Use it for:** Report periods, list filters.
+- **Don't use it for:** Two unrelated single date fields.
+- **Platforms:** Web · Admin · **ARIA pattern:** dialog + grid · **Angular:** @angular/aria grid · **React Native:** platform picker ×2
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| presets + custom | Last 7 days, this month, this quarter, custom. |
+| phone | Presets as wrapping chips above the calendar; fields stacked. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| fieldset + legend |  | Fields named "Period from" / "Period to". |
+| aria-pressed | preset buttons |  |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| range | Start/end filled, days between selected tint. |
+| end before start | Prevented; second click before start becomes the new start. |
+
+**Accessibility** — Role: group + dialog with grid Keyboard: As DatePicker; Enter sets start then end. Screen reader: Range length echoed in the hint ("5 days").
+
+**Do:** Show the length of the period.  
+**Don't:** Presets nobody uses — keep the ones the data shows.
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--border-width-hairline`, `--color-bg-hover`, `--color-bg-selected`, `--color-border-subtle`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-primary`, `--density-row-height`, `--focus-ring-offset`, `--font-weight-semibold`, `--radius-control`, `--radius-xs`, `--space-16`, `--space-160`, `--space-2`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-sm`

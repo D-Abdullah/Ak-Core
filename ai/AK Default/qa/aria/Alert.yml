@@ -1,0 +1,48 @@
+- region "العربية":
+  - paragraph: تنبيه
+  - status:
+    - strong: تتغير أسعار الحجز يوم 1 يناير 2027
+    - paragraph: الحجوزات المؤكدة قبل هذا التاريخ تحتفظ بسعرها الحالي.
+    - button "إغلاق التنبيه"
+  - status:
+    - strong: تم استيراد 180 ضيفًا
+    - paragraph: وصلت الدعوات إلى 172 ضيفًا. 8 أرقام بحاجة إلى مراجعة.
+    - button "مراجعة 8 أرقام"
+  - status:
+    - strong: باقي 3 أيام على موعد الدفعة الثانية
+    - paragraph: إذا لم تُدفع 28,350.00 ج.م. قبل 7 مارس يُلغى الحجز تلقائيًا.
+    - button "الدفع الآن"
+  - alert:
+    - strong: تعذّر حفظ التغييرات
+    - paragraph: انقطع الاتصال بالخادم. تعديلاتك ما زالت في النموذج.
+    - button "إعادة المحاولة"
+- region "English":
+  - paragraph: Alert
+  - status:
+    - strong: Booking prices change on 1 January 2027
+    - paragraph: Bookings confirmed before then keep their current price.
+    - button "Dismiss alert"
+  - status:
+    - strong: 180 guests imported
+    - paragraph: Invitations reached 172 guests. 8 numbers need review.
+    - button "Review 8 numbers"
+  - status:
+    - strong: Second payment due in 3 days
+    - paragraph: If EGP 28,350.00 isn't paid by 7 March, the booking is canceled automatically.
+    - button "Pay now"
+  - alert:
+    - strong: Changes couldn't be saved
+    - paragraph: The server connection dropped. Your edits are still in the form.
+    - button "Try again"
+- text: light
+- strong: Info
+- strong: Error
+- text: dark
+- strong: Info
+- strong: Error
+- text: hc
+- strong: Info
+- strong: Error
+- text: hc-dark
+- strong: Info
+- strong: Error

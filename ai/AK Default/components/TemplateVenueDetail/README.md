@@ -1,0 +1,30 @@
+Venue page: breadcrumbs, gallery, facts, sticky booking summary with tax shown.
+
+- **Use it for:** Product/venue detail.
+- **Don't use it for:** Comparison (PricingTable).
+- **Platforms:** Web · **ARIA pattern:** main + complementary · **Angular:** route + standalone components · **React Native:** —
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| split | Content + sticky summary; stacks below 1024 px. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| aside | complementary |  |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| unavailable date | Summary shows the next free dates. |
+
+**Accessibility** — Role: page Keyboard: Summary button reachable right after facts. Screen reader: Summary landmark named.
+
+**Do:** Show tax inclusion in the total.  
+**Don't:** Hiding fees until checkout.
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-default`, `--border-width-hairline`, `--color-action-secondary-border`, `--color-bg-surface-raised`, `--color-border-default`, `--color-border-subtle`, `--color-text-on-accent`, `--color-text-primary`, `--color-text-secondary`, `--font-weight-semibold`, `--radius-card`, `--space-inline-md`, `--space-inline-xl`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`, `--space-stack-sm`

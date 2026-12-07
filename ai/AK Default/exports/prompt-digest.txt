@@ -1,0 +1,224 @@
+# AK Default 1.4.0 — token digest for Claude Design prompts (AK-CORE 15.4)
+
+Paste into the Platform Master Prompt. Use these variables only; values are for reference. Modes: `data-theme="light|dark|hc|hc-dark"`. Density: `data-ak-density="compact|default|touch"`. Type: classes `display-2xl … mono-md` (Arabic metrics apply under `:lang(ar)`). Space: `--space-inset|stack|inline-*`. Radius: `--radius-control|card|dialog|pill`. Motion: `--motion-duration-*`, `--motion-easing-*`.
+
+| Variable | light | dark | hc | hc-dark |
+| --- | --- | --- | --- | --- |
+| `--color-bg-canvas` | #f9f7f4 | #11100e | #fefcfb | #11100e |
+| `--color-bg-surface` | #fefcfb | #181614 | #fefcfb | #11100e |
+| `--color-bg-surface-raised` | #fefcfb | #1e1c19 | #fefcfb | #11100e |
+| `--color-bg-surface-sunken` | #f3efec | #11100e | #fefcfb | #11100e |
+| `--color-bg-overlay` | #fefcfb | #25221f | #fefcfb | #11100e |
+| `--color-bg-inverse` | #211d1a | #ece9e5 | #211d1a | #ece9e5 |
+| `--color-bg-hover` | #ede9e5 | #25221f | #fefcfb | #11100e |
+| `--color-bg-active` | #e5e1dc | #2c2925 | #fefcfb | #11100e |
+| `--color-bg-selected` | #d5f1f6 | #15282b | #fefcfb | #11100e |
+| `--color-accent-subtle` | #d5f1f6 | #15282b | #f5fdfe | #15282b |
+| `--color-accent-subtle-border` | #92d2dc | #23575f | #01353b | #d4eff4 |
+| `--color-signature-fill` | #d3b378 | #d5ba88 | #d3b378 | #d5ba88 |
+| `--color-signature-text` | #7a5e27 | #e5cea4 | #453517 | #f5ead6 |
+| `--color-signature-on-fill` | #211d1a | #11100e | #211d1a | #11100e |
+| `--color-skeleton` | #ede9e5 | #25221f | #e5e1dc | #2c2925 |
+| `--color-text-primary` | #211d1a | #ece9e5 | #211d1a | #ece9e5 |
+| `--color-text-secondary` | #5a5651 | #bebab5 | #211d1a | #ece9e5 |
+| `--color-text-muted` | #68645f | #96918c | #5a5651 | #bebab5 |
+| `--color-text-disabled` | #a39d98 | #5f5a55 | #77726d | #847f7a |
+| `--color-text-inverse` | #fefcfb | #11100e | #fefcfb | #11100e |
+| `--color-text-on-accent` | #fefcfb | #11100e | #fefcfb | #11100e |
+| `--color-text-link` | #00525b | #93ced7 | #01353b | #d4eff4 |
+| `--color-text-link-hover` | #01353b | #d4eff4 | #211d1a | #ece9e5 |
+| `--color-tooltip-bg` | #211d1a | #ece9e5 | #211d1a | #ece9e5 |
+| `--color-tooltip-text` | #fefcfb | #11100e | #fefcfb | #11100e |
+| `--color-border-subtle` | #e5e1dc | #2c2925 | #211d1a | #ece9e5 |
+| `--color-border-default` | #ddd8d3 | #35322d | #211d1a | #ece9e5 |
+| `--color-border-strong` | #77726d | #847f7a | #211d1a | #ece9e5 |
+| `--color-border-control-hover` | #5a5651 | #96918c | #211d1a | #ece9e5 |
+| `--color-border-selected` | #00646f | #72b8c3 | #211d1a | #ece9e5 |
+| `--color-border-overlay` | #ddd8d3 | #35322d | #211d1a | #ece9e5 |
+| `--color-border-focus` | #00646f | #85c7d2 | #211d1a | #ece9e5 |
+| `--color-border-inverse` | #fefcfb | #11100e | #fefcfb | #11100e |
+| `--color-action-primary-bg` | #00646f | #72b8c3 | #01353b | #d4eff4 |
+| `--color-action-primary-bg-hover` | #005862 | #85c7d2 | #211d1a | #bebab5 |
+| `--color-action-primary-bg-active` | #01353b | #93ced7 | #211d1a | #bebab5 |
+| `--color-action-primary-text` | #fefcfb | #11100e | #fefcfb | #11100e |
+| `--color-action-secondary-bg` | #fefcfb | #1e1c19 | #fefcfb | #11100e |
+| `--color-action-secondary-bg-hover` | #ede9e5 | #25221f | #f3efec | #1e1c19 |
+| `--color-action-secondary-bg-active` | #e5e1dc | #2c2925 | #ede9e5 | #25221f |
+| `--color-action-secondary-text` | #211d1a | #ece9e5 | #211d1a | #ece9e5 |
+| `--color-action-secondary-border` | #77726d | #847f7a | #211d1a | #ece9e5 |
+| `--color-action-ghost-bg` | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |
+| `--color-action-ghost-bg-hover` | #ede9e5 | #25221f | #f3efec | #1e1c19 |
+| `--color-action-ghost-bg-active` | #e5e1dc | #2c2925 | #ede9e5 | #25221f |
+| `--color-action-ghost-text` | #211d1a | #ece9e5 | #211d1a | #ece9e5 |
+| `--color-action-destructive-bg` | #bf3b35 | #e47c72 | #56100e | #ffe2de |
+| `--color-action-destructive-bg-hover` | #ab2e2a | #f28e83 | #211d1a | #bebab5 |
+| `--color-action-destructive-bg-active` | #56100e | #ffa69b | #211d1a | #bebab5 |
+| `--color-action-destructive-text` | #fefcfb | #11100e | #fefcfb | #11100e |
+| `--color-action-disabled-bg` | #f3efec | #1e1c19 | #fefcfb | #11100e |
+| `--color-action-disabled-text` | #a39d98 | #5f5a55 | #77726d | #847f7a |
+| `--color-action-disabled-border` | #ddd8d3 | #35322d | #77726d | #847f7a |
+| `--color-feedback-success-bg` | #e7faee | #112b1d | #fefcfb | #11100e |
+| `--color-feedback-success-border` | #69c693 | #0e5d3a | #003820 | #86d5a8 |
+| `--color-feedback-success-text` | #006d42 | #86d5a8 | #003820 | #d0f4dd |
+| `--color-feedback-success-icon` | #008652 | #54b581 | #003820 | #86d5a8 |
+| `--color-feedback-warning-bg` | #fff2e5 | #332009 | #fefcfb | #11100e |
+| `--color-feedback-warning-border` | #e49f4f | #6f4300 | #432600 | #f0b370 |
+| `--color-feedback-warning-text` | #432600 | #f0b370 | #432600 | #ffe4c9 |
+| `--color-feedback-warning-icon` | #804e00 | #d38d38 | #432600 | #f0b370 |
+| `--color-feedback-danger-bg` | #fff1ef | #381b18 | #fefcfb | #11100e |
+| `--color-feedback-danger-border` | #ff887c | #7d352f | #56100e | #ffa69b |
+| `--color-feedback-danger-text` | #a22523 | #ffa69b | #56100e | #ffe2de |
+| `--color-feedback-danger-icon` | #bf3b35 | #e47c72 | #56100e | #ffa69b |
+| `--color-feedback-info-bg` | #edf6ff | #142638 | #fefcfb | #11100e |
+| `--color-feedback-info-border` | #6eb5fc | #20517f | #012f56 | #8fc6ff |
+| `--color-feedback-info-text` | #005da1 | #8fc6ff | #012f56 | #daecff |
+| `--color-feedback-info-icon` | #1d73be | #61a3e6 | #012f56 | #8fc6ff |
+| `--color-focus-ring` | #00646f | #85c7d2 | #211d1a | #ece9e5 |
+| `--color-focus-ring-inner` | #fefcfb | #181614 | #fefcfb | #11100e |
+| `--color-selection` | #ace1e9 | #1c454b | #c2eaf0 | #173034 |
+| `--color-highlight` | #f5e4c7 | #3e321c | #f1dbb5 | #3e321c |
+| `--color-scrim` | rgba(33, 29, 26, 0.48) | rgba(6, 5, 4, 0.64) | rgba(0, 0, 0, 0.8) | rgba(0, 0, 0, 0.8) |
+| `--color-dataviz-cat-1` | #04707c | #57b4c2 | #04707c | #57b4c2 |
+| `--color-dataviz-cat-2` | #a39000 | #e2c162 | #a39000 | #e2c162 |
+| `--color-dataviz-cat-3` | #1a83db | #86cdff | #1a83db | #86cdff |
+| `--color-dataviz-cat-4` | #6b3900 | #c7692c | #6b3900 | #c7692c |
+| `--color-dataviz-cat-5` | #4b2e96 | #777ad8 | #4b2e96 | #777ad8 |
+| `--color-dataviz-cat-6` | #bd4334 | #e68485 | #bd4334 | #e68485 |
+| `--color-dataviz-cat-7` | #7c8376 | #b7cbb3 | #7c8376 | #b7cbb3 |
+| `--color-dataviz-cat-8` | #b357ad | #a2759d | #b357ad | #a2759d |
+| `--color-dataviz-seq-1` | #e9f9fb | #15282b | #e9f9fb | #15282b |
+| `--color-dataviz-seq-7` | #01353b | #d4eff4 | #01353b | #d4eff4 |
+| `--color-dataviz-div-1` | #005798 | #86c5fa | #005798 | #86c5fa |
+| `--color-dataviz-div-7` | #ae5528 | #f8b478 | #ae5528 | #f8b478 |
+| `--color-dataviz-grid` | #e5e1dc | #2c2925 | #a39d98 | #5f5a55 |
+| `--color-dataviz-axis` | #77726d | #847f7a | #211d1a | #ece9e5 |
+| `--color-dataviz-label` | #68645f | #96918c | #5a5651 | #bebab5 |
+
+## Rules (must follow)
+
+1. Arabic RTL is primary; English LTR second. Use logical properties only (inline/block start/end); never left/right.
+2. Western digits (`-u-nu-latn`); dates, numbers and money only through Intl (foundations/08-locale.md). Arabic shows the currency after the number.
+3. One accent and one primary action per viewport; most of the screen is neutral; signature colour ≤ 3% of the area.
+4. Every container shows loading (skeleton), empty, error and, where relevant, no-access states; never a spinner over a whole page.
+5. Buttons are verb + noun; no "OK", no "Are you sure?"; destructive actions name the object and the consequence.
+6. Visible focus on every control (shared two-tone ring); targets ≥ 44 px on APP and mobile, ≥ 24 px elsewhere.
+7. Tokens only: no raw hex, px or ms in component code. Use the component classes from exports/ak-components.css.
+8. Do not invent components. Use the APPROVED and IMPLEMENTED components below (IMPLEMENTED = built and checked, owner review pending); for anything PLANNED, build from tokens and flag it as unreviewed.
+9. Sample data is fictional (example.com, +20 100 000 0000, BK-2026-xxxxxx); never real brands or people.
+
+## Core values (light, default density)
+
+Space: `--space-inset-xs` 4px · `--space-inset-sm` 8px · `--space-inset-md` 16px · `--space-inset-lg` 24px · `--space-inset-xl` 32px · `--space-stack-xs` 4px · `--space-stack-sm` 8px · `--space-stack-md` 16px · `--space-stack-lg` 24px · `--space-stack-xl` 32px · `--space-stack-2xl` 48px · `--space-stack-3xl` 64px · `--space-inline-xs` 4px · `--space-inline-sm` 8px · `--space-inline-md` 12px · `--space-inline-lg` 16px · `--space-inline-xl` 24px
+Radius: `--radius-none` 0px · `--radius-xs` 2px · `--radius-sm` 4px · `--radius-md` 8px · `--radius-lg` 12px · `--radius-xl` 20px · `--radius-full` 9999px · `--radius-control` 4px · `--radius-card` 8px · `--radius-dialog` 12px · `--radius-pill` 9999px
+Type sizes: `--font-size-display-2xl` clamp(2.75rem, 1.8333rem + 4.0741vw, 5.5rem) · `--font-size-display-2xl-ar` clamp(2.875rem, 1.9167rem + 4.2593vw, 5.75rem) · `--font-size-display-xl` clamp(2.375rem, 1.6667rem + 3.1481vw, 4.5rem) · `--font-size-display-xl-ar` clamp(2.5rem, 1.75rem + 3.3333vw, 4.75rem) · `--font-size-display-lg` clamp(2rem, 1.5rem + 2.2222vw, 3.5rem) · `--font-size-display-lg-ar` clamp(2.125rem, 1.625rem + 2.2222vw, 3.625rem) · `--font-size-heading-xl` clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem) · `--font-size-heading-xl-ar` clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem) · `--font-size-heading-lg` clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem) · `--font-size-heading-lg-ar` clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem) · `--font-size-heading-md` clamp(1.25rem, 1.1667rem + 0.3704vw, 1.5rem) · `--font-size-heading-md-ar` clamp(1.25rem, 1.1458rem + 0.463vw, 1.5625rem) · `--font-size-heading-sm` clamp(1.0625rem, 1.0417rem + 0.0926vw, 1.125rem) · `--font-size-heading-sm-ar` clamp(1.125rem, 1.1042rem + 0.0926vw, 1.1875rem) · `--font-size-body-lg` clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem) · `--font-size-body-lg-ar` clamp(1.1875rem, 1.1458rem + 0.1852vw, 1.3125rem) · `--font-size-body-md` 1rem · `--font-size-body-md-ar` 1.0625rem · `--font-size-body-sm` 0.875rem · `--font-size-body-sm-ar` 0.9375rem · `--font-size-caption` 0.75rem · `--font-size-caption-ar` 0.8125rem · `--font-size-label` 0.8125rem · `--font-size-label-ar` 0.875rem · `--font-size-overline` clamp(0.6875rem, 0.6667rem + 0.0926vw, 0.75rem) · `--font-size-overline-ar` 0.8125rem · `--font-size-mono-md` clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem) · `--font-size-mono-md-ar` clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem)
+Motion: `--motion-duration-enter` var(--duration-base) · `--motion-duration-exit` var(--duration-fast) · `--motion-duration-feedback` var(--duration-fast) · `--motion-duration-overlay` var(--duration-slow)
+
+## Components
+
+- Button — APPROVED (1.0.0; 1.4.0 pending) — Web · APP · Admin
+- IconButton — APPROVED (1.0.0; 1.4.0 pending) — Web · APP · Admin
+- Link — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- Icons — APPROVED (1.0.0; 1.4.0 pending) — all
+- FormField — APPROVED (1.0.0; 1.4.0 pending) — all
+- TextField — APPROVED (1.0.0; 1.4.0 pending) — all
+- Textarea — APPROVED (1.0.0; 1.4.0 pending) — all
+- Select — APPROVED (1.0.0; 1.4.0 pending) — all
+- Combobox — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin · APP
+- Checkbox — APPROVED (1.0.0; 1.4.0 pending) — all
+- Radio — APPROVED (1.0.0; 1.4.0 pending) — all
+- Switch — APPROVED (1.0.0; 1.4.0 pending) — all
+- Dialog — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin · APP
+- Toast — APPROVED (1.0.0; 1.4.0 pending) — all
+- Tooltip — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- Tabs — APPROVED (1.0.0; 1.4.0 pending) — all
+- Badge — APPROVED (1.0.0; 1.4.0 pending) — all
+- StatusTag — APPROVED (1.0.0; 1.4.0 pending) — all
+- Table — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- ButtonGroup — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- SplitButton — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- FAB — APPROVED (1.0.0; 1.4.0 pending) — APP
+- Password — APPROVED (1.0.0; 1.4.0 pending) — all
+- NumberStepper — APPROVED (1.0.0; 1.4.0 pending) — all
+- PhoneInput — APPROVED (1.0.0; 1.4.0 pending) — all
+- OtpInput — APPROVED (1.0.0; 1.4.0 pending) — all
+- MultiSelect — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- Slider — APPROVED (1.0.0; 1.4.0 pending) — all
+- DatePicker — APPROVED (1.0.0; 1.4.0 pending) — all
+- DateRangePicker — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- TimePicker — APPROVED (1.0.0; 1.4.0 pending) — all
+- FileUpload — APPROVED (1.0.0; 1.4.0 pending) — all
+- SearchField — APPROVED (1.0.0; 1.4.0 pending) — all
+- TopNav — APPROVED (1.0.0; 1.4.0 pending) — Web
+- MobileDrawer — APPROVED (1.0.0; 1.4.0 pending) — Web
+- Sidebar — APPROVED (1.0.0; 1.4.0 pending) — Admin
+- Breadcrumbs — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- SegmentedControl — APPROVED (1.0.0; 1.4.0 pending) — all
+- Pagination — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- Stepper — APPROVED (1.0.0; 1.4.0 pending) — all
+- TabBar — APPROVED (1.0.0; 1.4.0 pending) — APP
+- CommandPalette — APPROVED (1.0.0; 1.4.0 pending) — Admin
+- Footer — APPROVED (1.0.0; 1.4.0 pending) — Web
+- Card — APPROVED (1.0.0; 1.4.0 pending) — all
+- List — APPROVED (1.0.0; 1.4.0 pending) — all
+- DataGrid — APPROVED (1.0.0; 1.4.0 pending) — Admin
+- BulkActionsBar — APPROVED (1.0.0; 1.4.0 pending) — Admin
+- Filters — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- DescriptionList — APPROVED (1.0.0; 1.4.0 pending) — all
+- Avatar — APPROVED (1.0.0; 1.4.0 pending) — all
+- Popover — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- Timeline — APPROVED (1.0.0; 1.4.0 pending) — all
+- Accordion — APPROVED (1.0.0; 1.4.0 pending) — all
+- TreeView — APPROVED (1.0.0; 1.4.0 pending) — Admin
+- KpiStat — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- ChartKit — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- PriceDisplay — APPROVED (1.0.0; 1.4.0 pending) — all
+- Rating — APPROVED (1.0.0; 1.4.0 pending) — all
+- CodeBlock — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- Kbd — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- Divider — IMPLEMENTED — all
+- Alert — APPROVED (1.0.0; 1.4.0 pending) — all
+- InlineMessage — APPROVED (1.0.0; 1.4.0 pending) — all
+- Drawer — APPROVED (1.0.0; 1.4.0 pending) — Web · Admin
+- BottomSheet — APPROVED (1.0.0; 1.4.0 pending) — APP
+- ActionSheet — APPROVED (1.0.0; 1.4.0 pending) — APP
+- Progress — APPROVED (1.0.0; 1.4.0 pending) — all
+- Skeleton — APPROVED (1.0.0; 1.4.0 pending) — all
+- Spinner — IMPLEMENTED — all
+- ReskinDemo — APPROVED (1.0.0; 1.4.0 pending) — all
+- EmptyState — APPROVED (1.0.0; 1.4.0 pending) — all
+- ErrorState — APPROVED (1.0.0; 1.4.0 pending) — all
+- OfflineBanner — APPROVED (1.0.0; 1.4.0 pending) — all
+- PermissionDenied — APPROVED (1.0.0; 1.4.0 pending) — all
+- ConsentBanner — APPROVED (1.0.0; 1.4.0 pending) — Web
+- AssistantChat — APPROVED (1.0.0; 1.4.0 pending) — Web · APP · Admin
+- Hero — APPROVED (1.0.0; 1.4.0 pending) — Web
+- SectionHeader — APPROVED (1.0.0; 1.4.0 pending) — Web
+- FeatureGrid — APPROVED (1.0.0; 1.4.0 pending) — Web
+- LogoStrip — APPROVED (1.0.0; 1.4.0 pending) — Web
+- Testimonial — APPROVED (1.0.0; 1.4.0 pending) — Web
+- PricingTable — APPROVED (1.0.0; 1.4.0 pending) — Web
+- Faq — APPROVED (1.0.0; 1.4.0 pending) — Web
+- CtaBand — APPROVED (1.0.0; 1.4.0 pending) — Web
+- NewsletterSignup — APPROVED (1.0.0; 1.4.0 pending) — Web
+- ContactForm — APPROVED (1.0.0; 1.4.0 pending) — Web
+- Gallery — APPROVED (1.0.0; 1.4.0 pending) — Web
+- VideoShell — APPROVED (1.0.0; 1.4.0 pending) — Web
+- MapCard — APPROVED (1.0.0; 1.4.0 pending) — Web · APP
+- SafeAreaScaffold — APPROVED (1.0.0; 1.4.0 pending) — APP
+- LargeTitleHeader — APPROVED (1.0.0; 1.4.0 pending) — APP
+- PullToRefresh — APPROVED (1.0.0; 1.4.0 pending) — APP
+- SwipeActions — APPROVED (1.0.0; 1.4.0 pending) — APP
+- PermissionPriming — APPROVED (1.0.0; 1.4.0 pending) — APP
+- InAppNotification — APPROVED (1.0.0; 1.4.0 pending) — APP
+- DataGridAdvanced — APPROVED (1.0.0; 1.4.0 pending) — Admin
+- LocaleReference — APPROVED (1.0.0; 1.4.0 pending) — all
+- TemplateWebHome — APPROVED (1.0.0; 1.4.0 pending) — Web
+- TemplateVenueDetail — APPROVED (1.0.0; 1.4.0 pending) — Web
+- TemplateBookingFlow — APPROVED (1.0.0; 1.4.0 pending) — Web · APP
+- TemplateAdminList — APPROVED (1.0.0; 1.4.0 pending) — Admin
+- TemplateAdminDetail — APPROVED (1.0.0; 1.4.0 pending) — Admin
+- TemplateAppHome — APPROVED (1.0.0; 1.4.0 pending) — APP
+- TemplateAdminDetailStates — IMPLEMENTED — Admin
+- TemplateAdminStates — IMPLEMENTED — Admin
+- TemplateBookingStates — IMPLEMENTED — Web
+- TemplateAppStates — IMPLEMENTED — APP

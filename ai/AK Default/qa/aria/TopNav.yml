@@ -1,0 +1,58 @@
+- region "العربية":
+  - paragraph: شريط التنقل العلوي
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "الرئيسية":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - button "القاعات" [expanded]
+      - listitem:
+        - link "الباقات":
+          - /url: "#"
+      - listitem:
+        - link "تواصل معنا":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "احجز موعدًا":
+    - /url: "#"
+  - link "قاعات الأفراح من 100 إلى 400 ضيف":
+    - /url: "#"
+  - link "قاعات المؤتمرات تجهيزات صوت وعرض":
+    - /url: "#"
+  - link "حدائق خارجية متاحة من أكتوبر إلى مايو":
+    - /url: "#"
+  - link "كل القاعات قارن السعة والأسعار":
+    - /url: "#"
+- region "English":
+  - paragraph: Top navigation
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - button "Venues" [expanded]
+      - listitem:
+        - link "Packages":
+          - /url: "#"
+      - listitem:
+        - link "Contact":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Book a visit":
+    - /url: "#"
+  - link "Wedding venues 100 to 400 guests":
+    - /url: "#"
+  - link "Conference rooms Sound and projection included":
+    - /url: "#"
+  - link "Outdoor gardens Open October to May":
+    - /url: "#"
+  - link "All venues Compare capacity and prices":
+    - /url: "#"

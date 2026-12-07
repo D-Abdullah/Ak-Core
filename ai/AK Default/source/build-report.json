@@ -1,0 +1,666 @@
+{
+ "version": "1.4.0",
+ "generator": "source/build.ts",
+ "pairsChecked": 104,
+ "modes": [
+  "light",
+  "dark",
+  "hc",
+  "hc-dark"
+ ],
+ "colorTokens": 324,
+ "viz": {
+  "light": [
+   {
+    "sim": "normal",
+    "minDeltaE": 12.8,
+    "pair": "2↔7"
+   },
+   {
+    "sim": "protan",
+    "minDeltaE": 8,
+    "pair": "1↔8"
+   },
+   {
+    "sim": "deutan",
+    "minDeltaE": 8.5,
+    "pair": "6↔7"
+   },
+   {
+    "sim": "tritan",
+    "minDeltaE": 8.3,
+    "pair": "2↔7"
+   }
+  ],
+  "dark": [
+   {
+    "sim": "normal",
+    "minDeltaE": 10,
+    "pair": "2↔7"
+   },
+   {
+    "sim": "protan",
+    "minDeltaE": 9.4,
+    "pair": "5↔8"
+   },
+   {
+    "sim": "deutan",
+    "minDeltaE": 9.4,
+    "pair": "1↔8"
+   },
+   {
+    "sim": "tritan",
+    "minDeltaE": 9.5,
+    "pair": "2↔7"
+   }
+  ],
+  "hc": [
+   {
+    "sim": "normal",
+    "minDeltaE": 12.8,
+    "pair": "2↔7"
+   },
+   {
+    "sim": "protan",
+    "minDeltaE": 8,
+    "pair": "1↔8"
+   },
+   {
+    "sim": "deutan",
+    "minDeltaE": 8.5,
+    "pair": "6↔7"
+   },
+   {
+    "sim": "tritan",
+    "minDeltaE": 8.3,
+    "pair": "2↔7"
+   }
+  ],
+  "hc-dark": [
+   {
+    "sim": "normal",
+    "minDeltaE": 10,
+    "pair": "2↔7"
+   },
+   {
+    "sim": "protan",
+    "minDeltaE": 9.4,
+    "pair": "5↔8"
+   },
+   {
+    "sim": "deutan",
+    "minDeltaE": 9.4,
+    "pair": "1↔8"
+   },
+   {
+    "sim": "tritan",
+    "minDeltaE": 9.5,
+    "pair": "2↔7"
+   }
+  ]
+ },
+ "unusedProductScaleTokens": 140,
+ "unusedTokens": [
+  {
+   "name": "blur-md",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "blur-sm",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "bp-2xl",
+   "reason": "breakpoint; consumed as {bp-*} placeholders at build time and as TS constants"
+  },
+  {
+   "name": "bp-3xl",
+   "reason": "breakpoint; consumed as {bp-*} placeholders at build time and as TS constants"
+  },
+  {
+   "name": "bp-lg",
+   "reason": "breakpoint; consumed as {bp-*} placeholders at build time and as TS constants"
+  },
+  {
+   "name": "bp-md",
+   "reason": "breakpoint; consumed as {bp-*} placeholders at build time and as TS constants"
+  },
+  {
+   "name": "bp-sm",
+   "reason": "breakpoint; consumed as {bp-*} placeholders at build time and as TS constants"
+  },
+  {
+   "name": "bp-xl",
+   "reason": "breakpoint; consumed as {bp-*} placeholders at build time and as TS constants"
+  },
+  {
+   "name": "bp-xs",
+   "reason": "breakpoint; consumed as {bp-*} placeholders at build time and as TS constants"
+  },
+  {
+   "name": "color-dataviz-cat-4",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-cat-5",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-cat-6",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-cat-7",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-cat-8",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-div-1",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-div-2",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-div-3",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-div-4",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-div-5",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-div-6",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-div-7",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-seq-1",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-seq-2",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-seq-3",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-seq-4",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-seq-5",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-seq-6",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "color-dataviz-seq-7",
+   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
+  },
+  {
+   "name": "container-content",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "container-full",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "container-prose-ar",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "container-wide",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "duration-deliberate",
+   "reason": "motion primitives; semantic motion tokens alias them"
+  },
+  {
+   "name": "duration-instant",
+   "reason": "motion primitives; semantic motion tokens alias them"
+  },
+  {
+   "name": "duration-page",
+   "reason": "motion primitives; semantic motion tokens alias them"
+  },
+  {
+   "name": "easing-emphasized",
+   "reason": "motion primitives; semantic motion tokens alias them"
+  },
+  {
+   "name": "elevation-0",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "elevation-3",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "elevation-4",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "elevation-5",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "grid-columns-desktop",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "grid-columns-mobile",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "grid-columns-tablet",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "grid-gutter-desktop",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "grid-gutter-mobile",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "grid-gutter-tablet",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "grid-margin-desktop",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "grid-margin-mobile",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "grid-margin-tablet",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "grid-margin-wide",
+   "reason": "page grid for product layouts"
+  },
+  {
+   "name": "opacity-disabled-media",
+   "reason": "product-facing value (media dimming, control heights per density)"
+  },
+  {
+   "name": "palette-accent-dark-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-accent-dark-2",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-3",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-4",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-5",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-6",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-8",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-dark-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-dark-2",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-dark-4",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-dark-5",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-dark-6",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-danger-dark-8",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-10",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-3",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-4",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-5",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-6",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-8",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-dark-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-dark-10",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-dark-2",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-dark-4",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-dark-5",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-dark-6",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-info-dark-8",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-neutral-7",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-neutral-dark-7",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-10",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-2",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-3",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-6",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-7",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-8",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-dark-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-dark-10",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-dark-2",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-dark-3",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-dark-4",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-dark-6",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-dark-7",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-signature-dark-8",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-10",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-3",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-4",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-5",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-6",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-8",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-dark-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-dark-10",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-dark-2",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-dark-4",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-dark-5",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-dark-6",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-success-dark-8",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-10",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-3",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-4",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-5",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-6",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-8",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-9",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-dark-1",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-dark-10",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-dark-2",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-dark-4",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-dark-5",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-dark-6",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "palette-warning-dark-8",
+   "reason": "primitive; reached through semantic tokens"
+  },
+  {
+   "name": "radius-lg",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "radius-md",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "radius-none",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "radius-xl",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "size-control-compact",
+   "reason": "product-facing value (media dimming, control heights per density)"
+  },
+  {
+   "name": "size-control-default",
+   "reason": "product-facing value (media dimming, control heights per density)"
+  },
+  {
+   "name": "space-0",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "space-128",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "space-section-lg",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "space-section-sm",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "space-stack-2xl",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "space-stack-3xl",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "z-base",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "z-dropdown",
+   "reason": "scale step offered to product code"
+  },
+  {
+   "name": "z-overlay",
+   "reason": "scale step offered to product code"
+  }
+ ],
+ "fails": []
+}

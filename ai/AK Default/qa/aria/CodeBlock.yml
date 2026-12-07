@@ -1,0 +1,12 @@
+- region "العربية":
+  - paragraph: كتلة كود
+  - figure "TypeScript نسخ":
+    - text: TypeScript
+    - button "نسخ"
+    - code: // Read the token, never the value const accent = getComputedStyle(el).getPropertyValue('--color-action-primary-bg');
+- region "English":
+  - paragraph: Code block
+  - figure "TypeScript Copy":
+    - text: TypeScript
+    - button "Copy"
+    - code: // Read the token, never the value const accent = getComputedStyle(el).getPropertyValue('--color-action-primary-bg');

@@ -1,0 +1,32 @@
+Bottom navigation between 3–5 top-level destinations; icon and label always.
+
+- **Use it for:** APP top level.
+- **Don't use it for:** More than 5 destinations (use a More screen); actions (FAB).
+- **Platforms:** APP · **ARIA pattern:** navigation + aria-current="page" (web, DS-45) · **Angular:** — · **React Native:** expo-router Tabs
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| default | Selected = accent color + weight + thicker stroke. |
+| badge | Count with spoken text. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| expo-router Tabs | RN |  |
+| tabBarAccessibilityLabel | "Bookings, 2 new" |  |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| re-tap | Scrolls to top / pops to root. |
+
+**Accessibility** — Role: navigation with aria-current="page" on the current item (web) / tab bar (native) Keyboard: Tab moves through items; Enter activates; order = visual order. Screen reader: "Bookings, current page" (web); "Bookings, tab, 2 of 4, selected" (native).
+
+**Do:** Remember each tab's scroll and stack.  
+**Don't:** Hiding labels.
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-focus`, `--border-width-hairline`, `--border-width-strong`, `--color-action-primary-bg`, `--color-bg-surface`, `--color-border-subtle`, `--color-focus-ring`, `--color-text-secondary`, `--font-size-caption`, `--font-text`, `--font-weight-semibold`, `--radius-control`, `--radius-pill`, `--size-icon-lg`, `--size-tabbar`, `--size-target-touch`, `--space-2`, `--space-4`

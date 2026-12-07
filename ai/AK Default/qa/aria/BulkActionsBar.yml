@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: شريط الإجراءات الجماعية
+  - region "إجراءات على المحدد":
+    - status: تم تحديد 20 حجزًا في هذه الصفحة
+    - button "تحديد كل الحجوزات (248)"
+    - button "إرسال تذكير"
+    - button "تصدير"
+    - button "إلغاء الحجوزات"
+    - button "مسح التحديد"
+- region "English":
+  - paragraph: Bulk actions bar
+  - region "Actions on selection":
+    - status: 20 bookings selected on this page
+    - button "Select all 248 bookings"
+    - button "Send reminder"
+    - button "Export"
+    - button "Cancel bookings"
+    - button "Clear selection"

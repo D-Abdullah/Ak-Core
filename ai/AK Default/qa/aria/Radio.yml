@@ -1,0 +1,34 @@
+- region "العربية":
+  - paragraph: اختيار واحد
+  - radiogroup "طريقة الدفع":
+    - text: طريقة الدفع
+    - radio "بطاقة بنكية بطاقات الخصم والائتمان المحلية والدولية" [checked]
+    - text: بطاقة بنكية بطاقات الخصم والائتمان المحلية والدولية
+    - radio "محفظة إلكترونية يصلك رمز تأكيد على جوالك"
+    - text: محفظة إلكترونية يصلك رمز تأكيد على جوالك
+    - radio "الدفع عند الحضور غير متاح للحجوزات فوق 50,000 ج.م." [disabled]
+    - text: الدفع عند الحضور غير متاح للحجوزات فوق 50,000 ج.م.
+  - radiogroup "مستوى الجلوس" [invalid]:
+    - text: مستوى الجلوس
+    - radio "موائد مستديرة"
+    - text: موائد مستديرة
+    - radio "صفوف مسرح"
+    - text: صفوف مسرح
+    - paragraph: اختر ترتيب الجلوس لنحسب السعة
+- region "English":
+  - paragraph: Radio
+  - radiogroup "Payment method":
+    - text: Payment method
+    - radio "Bank card Local and international debit and credit cards" [checked]
+    - text: Bank card Local and international debit and credit cards
+    - radio "Mobile wallet You'll get a confirmation code by SMS"
+    - text: Mobile wallet You'll get a confirmation code by SMS
+    - radio "Pay at the venue Not available above EGP 50,000" [disabled]
+    - text: Pay at the venue Not available above EGP 50,000
+  - radiogroup "Seating" [invalid]:
+    - text: Seating
+    - radio "Round tables"
+    - text: Round tables
+    - radio "Theatre rows"
+    - text: Theatre rows
+    - paragraph: Choose a seating layout so we can check capacity

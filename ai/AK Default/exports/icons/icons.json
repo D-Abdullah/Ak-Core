@@ -1,0 +1,452 @@
+[
+ {
+  "name": "play",
+  "group": "Actions",
+  "label": "Play",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "thumb-up",
+  "group": "Actions",
+  "label": "Helpful",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "thumb-down",
+  "group": "Actions",
+  "label": "Not helpful",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "stop",
+  "group": "Actions",
+  "label": "Stop generating",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "sidebar",
+  "group": "Navigation",
+  "label": "Toggle sidebar",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "corner-down-left",
+  "group": "Navigation",
+  "label": "Enter / confirm (keyboard hint)",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "key",
+  "group": "Objects",
+  "label": "Password / key",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "arrow-left",
+  "group": "Navigation",
+  "label": "Back / previous",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "arrow-right",
+  "group": "Navigation",
+  "label": "Forward / next",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "arrow-up",
+  "group": "Navigation",
+  "label": "Up / increase",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "arrow-down",
+  "group": "Navigation",
+  "label": "Down / decrease",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "chevron-left",
+  "group": "Navigation",
+  "label": "Previous",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "chevron-right",
+  "group": "Navigation",
+  "label": "Next",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "chevron-up",
+  "group": "Navigation",
+  "label": "Collapse",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "chevron-down",
+  "group": "Navigation",
+  "label": "Expand",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "menu",
+  "group": "Navigation",
+  "label": "Menu",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "close",
+  "group": "Navigation",
+  "label": "Close",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "more-horizontal",
+  "group": "Navigation",
+  "label": "More actions",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "more-vertical",
+  "group": "Navigation",
+  "label": "More actions",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "external",
+  "group": "Navigation",
+  "label": "Opens elsewhere",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "home",
+  "group": "Navigation",
+  "label": "Home",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "log-out",
+  "group": "Navigation",
+  "label": "Sign out",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "search",
+  "group": "Actions",
+  "label": "Search",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "plus",
+  "group": "Actions",
+  "label": "Add",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "minus",
+  "group": "Actions",
+  "label": "Remove / decrease",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "edit",
+  "group": "Actions",
+  "label": "Edit",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "trash",
+  "group": "Actions",
+  "label": "Delete",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "copy",
+  "group": "Actions",
+  "label": "Copy",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "download",
+  "group": "Actions",
+  "label": "Download",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "upload",
+  "group": "Actions",
+  "label": "Upload",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "share",
+  "group": "Actions",
+  "label": "Share",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "filter",
+  "group": "Actions",
+  "label": "Filter",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "sort",
+  "group": "Actions",
+  "label": "Sort",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "refresh",
+  "group": "Actions",
+  "label": "Reload",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "settings",
+  "group": "Actions",
+  "label": "Settings",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "send",
+  "group": "Actions",
+  "label": "Send",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "undo",
+  "group": "Actions",
+  "label": "Undo",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "redo",
+  "group": "Actions",
+  "label": "Redo",
+  "mirrorInRtl": true
+ },
+ {
+  "name": "link",
+  "group": "Actions",
+  "label": "Link",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "calendar-add",
+  "group": "Actions",
+  "label": "Book / add to calendar",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "check",
+  "group": "Status",
+  "label": "Done / selected",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "check-circle",
+  "group": "Status",
+  "label": "Success",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "alert-triangle",
+  "group": "Status",
+  "label": "Warning",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "alert-octagon",
+  "group": "Status",
+  "label": "Error",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "info",
+  "group": "Status",
+  "label": "Information",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "help",
+  "group": "Status",
+  "label": "Help",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "lock",
+  "group": "Status",
+  "label": "Locked / no access",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "unlock",
+  "group": "Status",
+  "label": "Unlocked",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "eye",
+  "group": "Status",
+  "label": "Show",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "eye-off",
+  "group": "Status",
+  "label": "Hide",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "offline",
+  "group": "Status",
+  "label": "Offline",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "user",
+  "group": "Objects",
+  "label": "Person / account",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "users",
+  "group": "Objects",
+  "label": "People / team",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "calendar",
+  "group": "Objects",
+  "label": "Date",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "clock",
+  "group": "Objects",
+  "label": "Time",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "bell",
+  "group": "Objects",
+  "label": "Notifications",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "mail",
+  "group": "Objects",
+  "label": "Email",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "phone",
+  "group": "Objects",
+  "label": "Phone",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "map-pin",
+  "group": "Objects",
+  "label": "Location",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "file",
+  "group": "Objects",
+  "label": "Document",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "image",
+  "group": "Objects",
+  "label": "Image",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "card",
+  "group": "Objects",
+  "label": "Payment card",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "receipt",
+  "group": "Objects",
+  "label": "Invoice / receipt",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "globe",
+  "group": "Objects",
+  "label": "Language / web",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "sun",
+  "group": "Objects",
+  "label": "Light mode",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "moon",
+  "group": "Objects",
+  "label": "Dark mode",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "contrast",
+  "group": "Objects",
+  "label": "High contrast",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "star",
+  "group": "Objects",
+  "label": "Rating / favourite",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "bookmark",
+  "group": "Objects",
+  "label": "Save for later",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "grid",
+  "group": "Objects",
+  "label": "Grid view",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "list",
+  "group": "Objects",
+  "label": "List view",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "ticket",
+  "group": "Objects",
+  "label": "Ticket / booking",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "shield",
+  "group": "Objects",
+  "label": "Security / privacy",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "sparkle",
+  "group": "Objects",
+  "label": "AI assistant",
+  "mirrorInRtl": false
+ },
+ {
+  "name": "chart",
+  "group": "Objects",
+  "label": "Reports",
+  "mirrorInRtl": false
+ }
+]

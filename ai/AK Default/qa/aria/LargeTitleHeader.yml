@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: رأس بعنوان كبير
+  - text: expanded
+  - button "القاعات"
+  - button "مشاركة"
+  - heading "قاعة النيل الكبرى" [level=1]
+  - text: collapsed (scrolled)
+  - button "رجوع إلى القاعات"
+  - paragraph: قاعة النيل الكبرى
+- region "English":
+  - paragraph: Large title header
+  - text: expanded
+  - button "Venues"
+  - button "Share"
+  - heading "Grand Nile Hall" [level=1]
+  - text: collapsed (scrolled)
+  - button "Back to Venues"
+  - paragraph: Grand Nile Hall

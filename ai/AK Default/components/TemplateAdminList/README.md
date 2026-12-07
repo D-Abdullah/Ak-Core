@@ -1,0 +1,30 @@
+Admin list page: sidebar, page head with one primary action, KPIs, filters, grid, pagination; compact density.
+
+- **Use it for:** Any Admin collection.
+- **Don't use it for:** Dashboards with charts only.
+- **Platforms:** Admin · **ARIA pattern:** navigation + main · **Angular:** route + CDK table · **React Native:** —
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| compact | Admin density. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| data-ak-platform="admin" |  | Sets density. |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| empty / no results / error | From Table and EmptyState. |
+
+**Accessibility** — Role: page Keyboard: Search reachable with "/". Screen reader: Result count announced.
+
+**Do:** One primary action in the head.  
+**Don't:** Toolbar full of toggles.
+
+**Tokens used** (from `exports/ak-components.css`): `--font-size-body-lg`, `--font-size-caption`, `--space-160`, `--space-24`, `--space-4`, `--space-8`, `--space-80`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-sm`, `--space-stack-sm`

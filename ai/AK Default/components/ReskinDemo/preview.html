@@ -1,0 +1,48 @@
+<!-- @dsCard group="Brand" height=404 subtitle="Same components, swapped brand primitives + radius (demo-aubergine). Proves brand neutrality: no component CSS changes" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReskinDemo — AK Default 1.4.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">تبديل الهوية</p>
+<div class="pv-compare">
+  <div class="pv-stack" data-ak-component="Brand" data-ak-variant="default">
+    <span class="pv-label">AK Default</span>
+    <div class="pv-row"><button class="ak-btn" data-variant="primary">تأكيد الحجز</button><button class="ak-btn" data-variant="secondary">حفظ كمسودة</button></div>
+    <div class="ak-control"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input aria-label="بحث" value="قاعة النيل"></div>
+    <div class="pv-row"><span class="ak-status caption" data-tone="accent">جديد</span><span class="ak-status caption" data-tone="premium"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="star" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.4 5 5.4.7-4 3.7 1 5.4L12 16.2 7.2 18.8l1-5.4-4-3.7 5.4-.7L12 4z"/></svg>باقة بلاتينية</span><button class="ak-switch body-sm" role="switch" aria-checked="true"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span>إظهار في البحث</span></button></div>
+  </div>
+  <div class="pv-stack" data-ak-brand="demo-aubergine" data-ak-component="Brand" data-ak-variant="demo-aubergine">
+    <span class="pv-label">demo-aubergine</span>
+    <div class="pv-row"><button class="ak-btn" data-variant="primary">تأكيد الحجز</button><button class="ak-btn" data-variant="secondary">حفظ كمسودة</button></div>
+    <div class="ak-control"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input aria-label="بحث" value="قاعة النيل"></div>
+    <div class="pv-row"><span class="ak-status caption" data-tone="accent">جديد</span><span class="ak-status caption" data-tone="premium"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="star" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.4 5 5.4.7-4 3.7 1 5.4L12 16.2 7.2 18.8l1-5.4-4-3.7 5.4-.7L12 4z"/></svg>باقة بلاتينية</span><button class="ak-switch body-sm" role="switch" aria-checked="true"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span>إظهار في البحث</span></button></div>
+  </div>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Re-skin demo</p>
+<div class="pv-compare">
+  <div class="pv-stack" data-ak-component="Brand" data-ak-variant="default">
+    <span class="pv-label">AK Default</span>
+    <div class="pv-row"><button class="ak-btn" data-variant="primary">Confirm booking</button><button class="ak-btn" data-variant="secondary">Save draft</button></div>
+    <div class="ak-control"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input aria-label="Search" value="Nile Hall"></div>
+    <div class="pv-row"><span class="ak-status caption" data-tone="accent">New</span><span class="ak-status caption" data-tone="premium"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="star" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.4 5 5.4.7-4 3.7 1 5.4L12 16.2 7.2 18.8l1-5.4-4-3.7 5.4-.7L12 4z"/></svg>Platinum</span><button class="ak-switch body-sm" role="switch" aria-checked="true"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span>Show in search</span></button></div>
+  </div>
+  <div class="pv-stack" data-ak-brand="demo-aubergine" data-ak-component="Brand" data-ak-variant="demo-aubergine">
+    <span class="pv-label">demo-aubergine</span>
+    <div class="pv-row"><button class="ak-btn" data-variant="primary">Confirm booking</button><button class="ak-btn" data-variant="secondary">Save draft</button></div>
+    <div class="ak-control"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input aria-label="Search" value="Nile Hall"></div>
+    <div class="pv-row"><span class="ak-status caption" data-tone="accent">New</span><span class="ak-status caption" data-tone="premium"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="star" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.4 5 5.4.7-4 3.7 1 5.4L12 16.2 7.2 18.8l1-5.4-4-3.7 5.4-.7L12 4z"/></svg>Platinum</span><button class="ak-switch body-sm" role="switch" aria-checked="true"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span>Show in search</span></button></div>
+  </div>
+</div>
+</section>
+</div>
+
+</body>
+</html>

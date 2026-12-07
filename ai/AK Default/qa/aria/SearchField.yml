@@ -1,0 +1,32 @@
+- region "العربية":
+  - paragraph: حقل البحث
+  - search:
+    - text: البحث في الحجوزات
+    - searchbox "البحث في الحجوزات"
+    - text: /
+  - search:
+    - text: البحث في الحجوزات
+    - searchbox "البحث في الحجوزات": منى
+    - button "مسح البحث"
+    - status: 3 حجوزات
+  - search:
+    - text: البحث في الحجوزات
+    - searchbox "البحث في الحجوزات": BK-2031
+    - button "مسح البحث"
+    - status: لا توجد نتائج لـ «BK-2031». تحقق من الرقم أو ابحث باسم العميل.
+- region "English":
+  - paragraph: Search field
+  - search:
+    - text: Search bookings
+    - searchbox "Search bookings"
+    - text: /
+  - search:
+    - text: Search bookings
+    - searchbox "Search bookings": Mona
+    - button "Clear search"
+    - status: 3 bookings
+  - search:
+    - text: Search bookings
+    - searchbox "Search bookings": BK-2031
+    - button "Clear search"
+    - status: No results for "BK-2031". Check the number or search by client name.

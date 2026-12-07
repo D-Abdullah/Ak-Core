@@ -1,0 +1,10 @@
+- region "العربية":
+  - paragraph: شارة عدد
+  - button "الإشعارات 3"
+  - button "قيد المراجعة 12"
+  - text: 99+ 99+
+- region "English":
+  - paragraph: Badge
+  - button "Notifications 3"
+  - button "In review 12"
+  - text: 99+ 99+

@@ -1,0 +1,62 @@
+<!-- @dsCard group="Navigation" height=978 subtitle="Admin: numbered + range + page size. Web: load more with count. APP: infinite scroll with end marker. State lives in the URL" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagination — AK Default 1.4.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">ترقيم الصفحات</p>
+<span class="pv-label">Admin — numbered</span>
+<nav class="ak-pagination body-sm" aria-label="صفحات الحجوزات" data-ak-component="Pagination" data-ak-variant="numbered">
+  <span>عرض 21–40 من 248</span>
+  <ol>
+    <li><a class="ak-page" href="#" aria-label="الصفحة السابقة"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-left" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></a></li>
+    <li data-far><a class="ak-page" href="#" aria-label="الصفحة 1">1</a></li>
+    <li><a class="ak-page" href="#" aria-current="page" aria-label="الصفحة 2">2</a></li>
+    <li><a class="ak-page" href="#" aria-label="الصفحة 3" data-ak-state="hover">3</a></li>
+    <li data-far><span class="ak-page__gap" aria-hidden="true">…</span></li>
+    <li data-far><a class="ak-page" href="#" aria-label="الصفحة 13">13</a></li>
+    <li><a class="ak-page" href="#" aria-label="الصفحة التالية"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-right" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></a></li>
+  </ol>
+  <div class="pv-row"><label class="caption" for="pagination-ar-ps">لكل صفحة</label><div class="ak-control" data-select><select id="pagination-ar-ps"><option>20</option><option>50</option><option>100</option></select><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div></div>
+</nav>
+<span class="pv-label">Web — load more</span>
+<div class="ak-loadmore body-sm" data-ak-component="Pagination" data-ak-variant="load-more">
+  <p role="status">تعرض 24 من 180 قاعة</p>
+  <button class="ak-btn" data-variant="secondary">عرض 24 قاعة أخرى</button>
+</div>
+<span class="pv-label">APP — end of list</span>
+<div class="ak-loadmore caption" data-ak-component="Pagination" data-ak-variant="end"><p>هذه كل الحجوزات (180)</p></div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Pagination</p>
+<span class="pv-label">Admin — numbered</span>
+<nav class="ak-pagination body-sm" aria-label="Bookings pages" data-ak-component="Pagination" data-ak-variant="numbered">
+  <span>Showing 21–40 of 248</span>
+  <ol>
+    <li><a class="ak-page" href="#" aria-label="Previous page"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-left" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></a></li>
+    <li data-far><a class="ak-page" href="#" aria-label="Page 1">1</a></li>
+    <li><a class="ak-page" href="#" aria-current="page" aria-label="Page 2">2</a></li>
+    <li><a class="ak-page" href="#" aria-label="Page 3" data-ak-state="hover">3</a></li>
+    <li data-far><span class="ak-page__gap" aria-hidden="true">…</span></li>
+    <li data-far><a class="ak-page" href="#" aria-label="Page 13">13</a></li>
+    <li><a class="ak-page" href="#" aria-label="Next page"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-right" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></a></li>
+  </ol>
+  <div class="pv-row"><label class="caption" for="pagination-en-ps">Per page</label><div class="ak-control" data-select><select id="pagination-en-ps"><option>20</option><option>50</option><option>100</option></select><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div></div>
+</nav>
+<span class="pv-label">Web — load more</span>
+<div class="ak-loadmore body-sm" data-ak-component="Pagination" data-ak-variant="load-more">
+  <p role="status">Showing 24 of 180 venues</p>
+  <button class="ak-btn" data-variant="secondary">Show 24 more venues</button>
+</div>
+<span class="pv-label">APP — end of list</span>
+<div class="ak-loadmore caption" data-ak-component="Pagination" data-ak-variant="end"><p>That's all 180 bookings</p></div>
+</section>
+</div>
+
+</body>
+</html>

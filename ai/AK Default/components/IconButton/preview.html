@@ -1,0 +1,54 @@
+<!-- @dsCard group="Actions" height=432 subtitle="Icon-only actions with accessible names, toggle state, tooltips, RTL mirroring" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IconButton — AK Default 1.4.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">زر أيقونة</p>
+<div class="pv-row">
+  <button class="ak-iconbtn" aria-label="بحث" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+  <button class="ak-iconbtn" aria-label="إجراءات أخرى" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="more-horizontal" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18.5" cy="12" r="1"/></svg></button>
+  <button class="ak-iconbtn" aria-label="إغلاق" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+  <button class="ak-iconbtn" data-variant="secondary" aria-label="تعديل الحجز" data-ak-component="IconButton" data-ak-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="edit" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4"/><path d="M5 19l1-4.5L16 4.5l3.5 3.5-10 10L5 19z"/></svg></button>
+  <button class="ak-iconbtn" data-variant="secondary" aria-label="رجوع" data-ak-component="IconButton" data-ak-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="arrow-left" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+</div>
+<div class="pv-grid">
+  <div class="pv-cell"><span class="pv-label">hover</span><button class="ak-iconbtn" data-ak-state="hover" aria-label="بحث" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button></div>
+  <div class="pv-cell"><span class="pv-label">focus-visible</span><button class="ak-iconbtn" data-ak-state="focus" aria-label="بحث" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button></div>
+  <div class="pv-cell"><span class="pv-label">aria-pressed</span><button class="ak-iconbtn" aria-pressed="true" aria-label="عرض شبكي" data-ak-component="IconButton" data-ak-variant="toggle"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="grid" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button></div>
+  <div class="pv-cell"><span class="pv-label">disabled</span><button class="ak-iconbtn" aria-disabled="true" aria-label="مشاركة (غير متاح)" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="share" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.5" cy="6" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="M8.7 10.8l6.6-3.6"/><path d="M8.7 13.2l6.6 3.6"/></svg></button></div>
+</div>
+<div class="pv-row">
+  <button class="ak-iconbtn" data-variant="secondary" aria-label="إضافة إلى التقويم" aria-describedby="iconbutton-ar-tip" data-ak-component="IconButton" data-ak-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="calendar-add" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16"/><path d="M8.5 3.5v4"/><path d="M15.5 3.5v4"/><path d="M12 12.5v5"/><path d="M9.5 15h5"/></svg></button>
+  <p class="ak-tooltip caption" id="iconbutton-ar-tip" role="tooltip" data-ak-component="Tooltip">إضافة إلى التقويم <kbd>⌘ K</kbd></p>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Icon button</p>
+<div class="pv-row">
+  <button class="ak-iconbtn" aria-label="Search" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+  <button class="ak-iconbtn" aria-label="More actions" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="more-horizontal" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18.5" cy="12" r="1"/></svg></button>
+  <button class="ak-iconbtn" aria-label="Close" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+  <button class="ak-iconbtn" data-variant="secondary" aria-label="Edit booking" data-ak-component="IconButton" data-ak-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="edit" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4"/><path d="M5 19l1-4.5L16 4.5l3.5 3.5-10 10L5 19z"/></svg></button>
+  <button class="ak-iconbtn" data-variant="secondary" aria-label="Back" data-ak-component="IconButton" data-ak-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="arrow-left" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+</div>
+<div class="pv-grid">
+  <div class="pv-cell"><span class="pv-label">hover</span><button class="ak-iconbtn" data-ak-state="hover" aria-label="Search" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button></div>
+  <div class="pv-cell"><span class="pv-label">focus-visible</span><button class="ak-iconbtn" data-ak-state="focus" aria-label="Search" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button></div>
+  <div class="pv-cell"><span class="pv-label">aria-pressed</span><button class="ak-iconbtn" aria-pressed="true" aria-label="Grid view" data-ak-component="IconButton" data-ak-variant="toggle"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="grid" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button></div>
+  <div class="pv-cell"><span class="pv-label">disabled</span><button class="ak-iconbtn" aria-disabled="true" aria-label="Share (unavailable)" data-ak-component="IconButton" data-ak-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="share" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.5" cy="6" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="M8.7 10.8l6.6-3.6"/><path d="M8.7 13.2l6.6 3.6"/></svg></button></div>
+</div>
+<div class="pv-row">
+  <button class="ak-iconbtn" data-variant="secondary" aria-label="Add to calendar" aria-describedby="iconbutton-en-tip" data-ak-component="IconButton" data-ak-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="calendar-add" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16"/><path d="M8.5 3.5v4"/><path d="M15.5 3.5v4"/><path d="M12 12.5v5"/><path d="M9.5 15h5"/></svg></button>
+  <p class="ak-tooltip caption" id="iconbutton-en-tip" role="tooltip" data-ak-component="Tooltip">Add to calendar <kbd>⌘ K</kbd></p>
+</div>
+</section>
+</div>
+
+</body>
+</html>

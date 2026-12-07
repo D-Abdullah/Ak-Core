@@ -1,0 +1,8 @@
+- region "العربية":
+  - paragraph: مفتاح لوحة المفاتيح
+  - paragraph: افتح لوحة الأوامر بـ Ctrl K (أو ⌘ K على ماك)
+  - paragraph: "للتنقل: ↑ ↓ · اختيار: Enter · إغلاق: Esc"
+- region "English":
+  - paragraph: Keyboard key
+  - paragraph: Open the command palette with Ctrl K (or ⌘ K on Mac)
+  - paragraph: "Move: ↑ ↓ · Select: Enter · Close: Esc"

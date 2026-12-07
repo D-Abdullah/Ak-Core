@@ -1,0 +1,26 @@
+- region "العربية":
+  - paragraph: شريط الشعارات
+  - region "شركاء (أمثلة وهمية للعرض فقط)":
+    - paragraph: شركاء (أمثلة وهمية للعرض فقط)
+    - list:
+      - listitem:
+        - img "شعار مثال 1": شركة مثال
+      - listitem:
+        - img "شعار مثال 2": فنادق نموذجية
+      - listitem:
+        - img "شعار مثال 3": فعاليات تجريبية
+      - listitem:
+        - img "شعار مثال 4": مؤسسة افتراضية
+- region "English":
+  - paragraph: Logo strip
+  - region "Partners (fictional examples for display only)":
+    - paragraph: Partners (fictional examples for display only)
+    - list:
+      - listitem:
+        - img "Example logo 1": Example Co.
+      - listitem:
+        - img "Example logo 2": Sample Hotels
+      - listitem:
+        - img "Example logo 3": Demo Events
+      - listitem:
+        - img "Example logo 4": Placeholder Group

@@ -1,0 +1,28 @@
+- region "العربية":
+  - paragraph: تبديل الهوية
+  - text: AK Default
+  - button "تأكيد الحجز"
+  - button "حفظ كمسودة"
+  - textbox "بحث": قاعة النيل
+  - text: جديد باقة بلاتينية
+  - switch "إظهار في البحث" [checked]
+  - text: demo-aubergine
+  - button "تأكيد الحجز"
+  - button "حفظ كمسودة"
+  - textbox "بحث": قاعة النيل
+  - text: جديد باقة بلاتينية
+  - switch "إظهار في البحث" [checked]
+- region "English":
+  - paragraph: Re-skin demo
+  - text: AK Default
+  - button "Confirm booking"
+  - button "Save draft"
+  - textbox "Search": Nile Hall
+  - text: New Platinum
+  - switch "Show in search" [checked]
+  - text: demo-aubergine
+  - button "Confirm booking"
+  - button "Save draft"
+  - textbox "Search": Nile Hall
+  - text: New Platinum
+  - switch "Show in search" [checked]

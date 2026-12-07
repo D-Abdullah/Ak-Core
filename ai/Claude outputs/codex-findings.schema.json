@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AK-Core P21 review findings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reviewer", "scope", "summary", "findings", "claimsNotReproduced", "checkedClean"],
+  "properties": {
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "model", "reasoningEffort", "date"],
+      "properties": {
+        "tool": { "type": "string" },
+        "model": { "type": "string" },
+        "reasoningEffort": { "type": "string" },
+        "date": { "type": "string" }
+      }
+    },
+    "scope": { "type": "string" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blocker", "major", "minor", "nit", "verdict"],
+      "properties": {
+        "blocker": { "type": "integer" },
+        "major": { "type": "integer" },
+        "minor": { "type": "integer" },
+        "nit": { "type": "integer" },
+        "verdict": { "type": "string", "enum": ["fit-for-AK6-input", "fit-with-fixes", "not-fit"] }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "area", "file", "line", "title", "evidence", "recommendation", "testToProve", "confidence"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^CX-[0-9]{2,3}$" },
+          "severity": { "type": "string", "enum": ["blocker", "major", "minor", "nit"] },
+          "area": { "type": "string", "enum": ["correctness", "accessibility", "rtl-i18n", "tokens", "security", "supply-chain", "docs-claims", "qa-runner", "angular-kit", "expo-kit", "governance"] },
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "title": { "type": "string" },
+          "evidence": { "type": "string" },
+          "recommendation": { "type": "string" },
+          "testToProve": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["confirmed", "likely", "uncertain"] }
+        }
+      }
+    },
+    "claimsNotReproduced": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "source", "why"],
+        "properties": {
+          "claim": { "type": "string" },
+          "source": { "type": "string" },
+          "why": { "type": "string" }
+        }
+      }
+    },
+    "checkedClean": { "type": "array", "items": { "type": "string" } }
+  }
+}

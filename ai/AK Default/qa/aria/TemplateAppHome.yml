@@ -1,0 +1,38 @@
+- region "العربية":
+  - paragraph: قالب الشاشة الرئيسية للتطبيق
+  - button "الإشعارات، 1 جديد"
+  - heading "أهلًا منى" [level=1]
+  - main:
+    - article:
+      - paragraph: الحجز القادم
+      - heading "قاعة النيل الكبرى" [level=2]
+      - paragraph: الأحد 14 مارس، 8:00 م
+      - paragraph: الدفعة الثانية خلال 3 أيام
+      - button "دفع 28,350 ج.م."
+    - group "إجراءات سريعة":
+      - button "الضيوف"
+      - button "الفواتير"
+  - navigation "الأقسام":
+    - button "الرئيسية"
+    - button "بحث"
+    - button "حجوزاتي"
+    - button "حسابي"
+- region "English":
+  - paragraph: APP home template
+  - button "Notifications, 1 new"
+  - heading "Hi Mona" [level=1]
+  - main:
+    - article:
+      - paragraph: Next booking
+      - heading "Grand Nile Hall" [level=2]
+      - paragraph: Sun 14 Mar, 8:00 PM
+      - paragraph: Second payment in 3 days
+      - button "Pay EGP 28,350"
+    - group "Quick actions":
+      - button "Guests"
+      - button "Invoices"
+  - navigation "Sections":
+    - button "Home"
+    - button "Search"
+    - button "Bookings"
+    - button "Account"

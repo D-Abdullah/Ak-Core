@@ -1,0 +1,34 @@
+- region "العربية":
+  - paragraph: قائمة
+  - list "الضيوف المؤكدون":
+    - listitem:
+      - link "عبد الرحمن محمد عبد العزيز الشريف الطاولة 4 · ضيفان":
+        - /url: "#"
+      - text: منذ ساعتين
+    - listitem:
+      - link "منى السيد الطاولة 7 · 4 ضيوف":
+        - /url: "#"
+      - text: أمس
+    - listitem:
+      - link "ضيف بدون اسم أضف الاسم لطباعة بطاقة المقعد":
+        - /url: "#"
+      - button "تعديل الضيف"
+  - paragraph: لم يؤكد أي ضيف بعد. ستظهر الردود هنا.
+  - button "إرسال الدعوات"
+- region "English":
+  - paragraph: List
+  - list "Confirmed guests":
+    - listitem:
+      - link "Alexandra Montgomery-Whitfield Table 4 · 2 guests":
+        - /url: "#"
+      - text: 2 h ago
+    - listitem:
+      - link "Mona El-Sayed Table 7 · 4 guests":
+        - /url: "#"
+      - text: Yesterday
+    - listitem:
+      - link "Unnamed guest Add a name to print the seat card":
+        - /url: "#"
+      - button "Edit guest"
+  - paragraph: No guests have confirmed yet. Replies will appear here.
+  - button "Send invitations"

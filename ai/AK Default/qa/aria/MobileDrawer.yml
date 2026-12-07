@@ -1,0 +1,58 @@
+- region "العربية":
+  - paragraph: قائمة الجوال
+  - dialog "القائمة":
+    - text: اسم العلامة
+    - button "إغلاق القائمة"
+    - navigation "الرئيسية":
+      - list:
+        - listitem:
+          - link "الرئيسية":
+            - /url: "#"
+        - listitem:
+          - button "القاعات" [expanded]
+          - list:
+            - listitem:
+              - link "قاعات الأفراح":
+                - /url: "#"
+            - listitem:
+              - link "قاعات المؤتمرات":
+                - /url: "#"
+        - listitem:
+          - link "الباقات":
+            - /url: "#"
+        - listitem:
+          - link "تواصل معنا":
+            - /url: "#"
+    - link "احجز موعدًا":
+      - /url: "#"
+    - link "English":
+      - /url: "#"
+- region "English":
+  - paragraph: Mobile drawer
+  - dialog "Menu":
+    - text: Brand name
+    - button "Close menu"
+    - navigation "Main":
+      - list:
+        - listitem:
+          - link "Home":
+            - /url: "#"
+        - listitem:
+          - button "Venues" [expanded]
+          - list:
+            - listitem:
+              - link "Wedding venues":
+                - /url: "#"
+            - listitem:
+              - link "Conference rooms":
+                - /url: "#"
+        - listitem:
+          - link "Packages":
+            - /url: "#"
+        - listitem:
+          - link "Contact":
+            - /url: "#"
+    - link "Book a visit":
+      - /url: "#"
+    - link "العربية":
+      - /url: "#"

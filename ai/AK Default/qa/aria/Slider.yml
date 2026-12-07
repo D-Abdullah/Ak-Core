@@ -1,0 +1,24 @@
+- region "العربية":
+  - paragraph: شريط تمرير
+  - text: المسافة من وسط المدينة
+  - status: حتى 15 كم
+  - slider "المسافة من وسط المدينة": "15"
+  - text: 0 25 كم
+  - group "الميزانية للضيف":
+    - text: الميزانية للضيف
+    - status: 250 – 600 ج.م.
+    - slider "الحد الأدنى": "250"
+    - slider "الحد الأقصى": "600"
+    - text: 0 1,000
+- region "English":
+  - paragraph: Slider
+  - text: Distance from city center
+  - status: Up to 15 km
+  - slider "Distance from city center": "15"
+  - text: 0 25 km
+  - group "Budget per guest":
+    - text: Budget per guest
+    - status: EGP 250 – 600
+    - slider "Minimum": "250"
+    - slider "Maximum": "600"
+    - text: 0 1,000

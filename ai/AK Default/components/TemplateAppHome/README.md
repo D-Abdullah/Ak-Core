@@ -1,0 +1,30 @@
+APP home: greeting, next booking with its next action, quick actions, tab bar.
+
+- **Use it for:** APP landing screen.
+- **Don't use it for:** Feeds without a next action.
+- **Platforms:** APP · **ARIA pattern:** screen · **Angular:** — · **React Native:** expo-router screen
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| default | One clear next step. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| expo-router screen | RN |  |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| empty | First-booking empty state. |
+
+**Accessibility** — Role: screen Keyboard: Focus order top to bottom. Screen reader: Large title read first.
+
+**Do:** Lead with what needs action now.  
+**Don't:** Promotional carousel above the next booking.
+
+**Tokens used** (from `exports/ak-components.css`): `--color-bg-canvas`, `--color-text-primary`, `--font-text`, `--space-8`, `--space-inset-md`, `--space-stack-md`

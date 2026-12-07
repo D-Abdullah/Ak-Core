@@ -1,0 +1,14 @@
+- region "العربية":
+  - paragraph: رأس القسم
+  - paragraph: القاعات
+  - heading "مساحة تناسب حجم مناسبتك" [level=2]
+  - paragraph: من عشاء لعشرين ضيفًا إلى حفل لألف ومئتين، مع أسعار واضحة قبل الحجز.
+  - link "عرض كل القاعات":
+    - /url: "#"
+- region "English":
+  - paragraph: Section header
+  - paragraph: Venues
+  - heading "A space that fits the size of your occasion" [level=2]
+  - paragraph: From dinner for twenty to a celebration for twelve hundred, with clear prices before you book.
+  - link "See all venues":
+    - /url: "#"

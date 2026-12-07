@@ -1,0 +1,28 @@
+- region "العربية":
+  - paragraph: اختيار متعدد
+  - text: الخدمات المطلوبة تصوير
+  - button "إزالة تصوير"
+  - text: ضيافة
+  - button "إزالة ضيافة"
+  - combobox "الخدمات المطلوبة" [expanded]
+  - listbox "الخدمات":
+    - option "تصوير" [selected]
+    - option "ضيافة" [selected]
+    - option "تنسيق زهور"
+    - option "فرقة موسيقية"
+  - text: تم اختيار 2
+  - button "مسح الاختيار"
+- region "English":
+  - paragraph: Multi-select
+  - text: Services needed Photography
+  - button "Remove Photography"
+  - text: Catering
+  - button "Remove Catering"
+  - combobox "Services needed" [expanded]
+  - listbox "Services":
+    - option "Photography" [selected]
+    - option "Catering" [selected]
+    - option "Floral design"
+    - option "Live band"
+  - text: 2 selected
+  - button "Clear selection"

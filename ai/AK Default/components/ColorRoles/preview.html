@@ -1,0 +1,93 @@
+<!-- @dsCard group="Foundations" height=1960 page subtitle="Semantic color roles in Light, Dark, High contrast and High contrast dark — surfaces, text, actions, feedback, focus, data-viz" -->
+<!doctype html>
+<html lang="en">
+<head><title>AK Default — ColorRoles</title>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; background: var(--color-bg-canvas); font-family: var(--font-text); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-inline-lg); padding: var(--space-inset-lg); }
+  .mode { background: var(--color-bg-canvas); color: var(--color-text-primary); border: var(--border-width-control) solid var(--color-border-default);
+          border-radius: var(--radius-dialog); padding: var(--space-inset-md); display: grid; gap: var(--space-stack-md); align-content: start; }
+  p, h3 { margin: 0; }
+  .surface { background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card);
+             padding: var(--space-inset-md); display: grid; gap: var(--space-stack-sm); }
+  .raised { background: var(--color-bg-surface-raised); box-shadow: var(--elevation-2); border: var(--border-width-default) solid var(--color-border-subtle);
+            border-radius: var(--radius-card); padding: var(--space-inset-sm) var(--space-inset-md); }
+  .sunken { background: var(--color-bg-surface-sunken); border-radius: var(--radius-control); padding: var(--space-inset-sm) var(--space-inset-md); }
+  .t2 { color: var(--color-text-secondary); } .t3 { color: var(--color-text-muted); } .t4 { color: var(--color-text-disabled); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
+  .btn { display: inline-flex; align-items: center; min-height: var(--density-control-height); padding-inline: var(--density-control-padding-inline); border-radius: var(--radius-control);
+         border: var(--border-width-control) solid transparent; font-family: var(--font-text); font-weight: var(--font-weight-medium); font-size: var(--density-text-body); line-height: var(--line-height-none); box-sizing: border-box; }
+  .b-pri { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
+  .b-sec { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); border-color: var(--color-action-secondary-border); }
+  .b-gho { background: var(--color-action-ghost-bg-hover); color: var(--color-action-ghost-text); }
+  .b-des { background: var(--color-action-destructive-bg); color: var(--color-action-destructive-text); }
+  .b-dis { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-text); border-color: var(--color-action-disabled-border); }
+  .focus { outline: var(--border-width-focus) solid transparent; box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
+  .fb { display: flex; gap: var(--space-inline-sm); align-items: flex-start; padding: var(--space-inset-sm) var(--space-inset-md); border-radius: var(--radius-control);
+        border: var(--border-width-default) solid; }
+  .fb svg { flex: none; width: var(--size-icon-md); height: var(--size-icon-md); fill: none; stroke: currentColor; stroke-width: var(--size-stroke-icon);
+            stroke-linecap: round; stroke-linejoin: round; margin-block-start: var(--space-2); }
+  .fb b { font-weight: var(--font-weight-semibold); }
+  .s { background: var(--color-feedback-success-bg); border-color: var(--color-feedback-success-border); color: var(--color-feedback-success-text); }
+  .w { background: var(--color-feedback-warning-bg); border-color: var(--color-feedback-warning-border); color: var(--color-feedback-warning-text); }
+  .d { background: var(--color-feedback-danger-bg); border-color: var(--color-feedback-danger-border); color: var(--color-feedback-danger-text); }
+  .i { background: var(--color-feedback-info-bg); border-color: var(--color-feedback-info-border); color: var(--color-feedback-info-text); }
+  .s svg { color: var(--color-feedback-success-icon); } .w svg { color: var(--color-feedback-warning-icon); }
+  .d svg { color: var(--color-feedback-danger-icon); } .i svg { color: var(--color-feedback-info-icon); }
+  .viz { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--space-4); align-items: end; block-size: var(--space-80); padding: var(--space-inset-sm);
+         border-block-end: var(--border-width-default) solid var(--color-dataviz-axis);
+         background-image: linear-gradient(to top, var(--color-dataviz-grid) var(--border-width-hairline), transparent var(--border-width-hairline)); background-size: 100% var(--space-20); }
+  .viz span { border-radius: var(--radius-xs) var(--radius-xs) 0 0; }
+  .lbl { color: var(--color-dataviz-label); }
+  .sig { display: flex; align-items: baseline; gap: var(--space-inline-sm); }
+  .sig .num { color: var(--signature-numeral-text); font-variant-numeric: lining-nums; }
+  .pill { display: inline-flex; padding: var(--space-2) var(--space-inset-sm); border-radius: var(--radius-pill); background: var(--color-signature-fill); color: var(--color-signature-on-fill); }
+  .sel { background: var(--color-bg-selected); border-inline-start: var(--border-width-strong) solid var(--color-border-selected); padding: var(--space-inset-xs) var(--space-inset-sm); border-radius: var(--radius-xs); }
+  .inv { background: var(--color-tooltip-bg); color: var(--color-tooltip-text); padding: var(--space-inset-xs) var(--space-inset-sm); border-radius: var(--radius-control); justify-self: start; }
+</style>
+</head>
+<body>
+<div class="grid" id="g"></div>
+<template id="t">
+  <section class="mode" data-ak-component="ColorRoles">
+    <p class="overline t3"></p>
+    <div class="surface">
+      <h3 class="heading-sm">color-text-primary · نص أساسي</h3>
+      <p class="body-sm t2">color-text-secondary — supporting copy on surface.</p>
+      <p class="body-sm t3">color-text-muted — metadata, 14:05</p>
+      <p class="body-sm t4">color-text-disabled — not for information</p>
+      <p class="body-sm"><a href="#">color-text-link</a> · <mark>color-highlight</mark></p>
+      <div class="raised body-sm">surface-raised + elevation-2</div>
+      <div class="sunken body-sm t2">surface-sunken</div>
+      <div class="sel body-sm">bg-selected (+ non-color cue)</div>
+      <div class="inv caption">bg-inverse · text-inverse</div>
+    </div>
+    <div class="actions">
+      <span class="btn b-pri">Primary</span><span class="btn b-sec">Secondary</span><span class="btn b-gho">Ghost (hover)</span>
+      <span class="btn b-des">Delete</span><span class="btn b-dis">Disabled</span><span class="btn b-sec focus">Focus</span>
+    </div>
+    <div class="fb s body-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span><b>Saved.</b> تم الحفظ.</span></div>
+    <div class="fb w body-sm"><svg viewBox="0 0 24 24"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span><b>Check dates.</b> راجع التواريخ.</span></div>
+    <div class="fb d body-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span><b>Payment failed.</b> فشل الدفع.</span></div>
+    <div class="fb i body-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><b>New version.</b> إصدار جديد.</span></div>
+    <div class="viz"></div>
+    <p class="lbl caption">color-dataviz-cat-1 … 8 · grid · axis · label</p>
+    <div class="sig"><span class="num ak-num display-lg">98.6%</span><span class="pill label">Premium</span></div>
+  </section>
+</template>
+<script>
+  const modes = [['light', 'Light · فاتح'], ['dark', 'Dark · داكن'], ['hc', 'High contrast · تباين عالٍ'], ['hc-dark', 'High contrast dark · تباين عالٍ داكن']];
+  const g = document.getElementById('g'), t = document.getElementById('t');
+  const h = [62, 48, 40, 54, 30, 36, 44, 24];
+  modes.forEach(([id, label]) => {
+    const n = t.content.firstElementChild.cloneNode(true);
+    n.setAttribute('data-theme', id); n.setAttribute('data-ak-variant', id);
+    n.querySelector('.overline').textContent = label;
+    const v = n.querySelector('.viz');
+    h.forEach((x, i) => { const s = document.createElement('span'); s.style.blockSize = 'calc(var(--space-4) * ' + (x / 4) + ')'; s.style.background = 'var(--color-dataviz-cat-' + (i + 1) + ')'; v.appendChild(s); });
+    g.appendChild(n);
+  });
+</script>
+</body>
+</html>

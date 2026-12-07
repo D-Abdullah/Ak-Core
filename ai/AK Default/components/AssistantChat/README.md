@@ -1,0 +1,35 @@
+Conversation with an AI assistant (DS-38): labelled as AI, sources on factual answers, copy and feedback, stop generating, suggestions, and a clear statement that it never books or pays without confirmation.
+
+- **Use it for:** Help, search across bookings, drafting.
+- **Don't use it for:** Replacing forms for critical transactions.
+- **Platforms:** Web · APP · Admin · **ARIA pattern:** log + form · **Angular:** CDK a11y LiveAnnouncer · **React Native:** FlatList (inverted)
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| conversation | User bubbles inline-end, assistant inline-start. |
+| writing | Typing dots (static under reduced motion) + Stop. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| role="log" aria-live="polite" | message list | New messages announced once complete. |
+| sources list | links | Every factual answer. |
+| aria-pressed | feedback buttons |  |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| writing | aria-busy on the message. |
+| error | Inline message with Retry; draft kept. |
+| action proposal | Needs explicit confirm button. |
+
+**Accessibility** — Role: log + form Keyboard: Enter sends, Shift+Enter new line; Escape stops generating. Screen reader: Assistant messages read after they finish, not token by token.
+
+**Do:** Show sources and time of data.  
+**Don't:** Human names or faces for the AI. Actions without confirmation.
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-focus`, `--border-width-hairline`, `--color-accent-subtle`, `--color-accent-subtle-border`, `--color-bg-hover`, `--color-bg-surface`, `--color-bg-surface-sunken`, `--color-border-default`, `--color-border-strong`, `--color-focus-ring`, `--color-signature-text`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--radius-card`, `--radius-pill`, `--radius-xs`, `--size-chat`, `--size-icon-sm`, `--space-2`, `--space-24`, `--space-4`, `--space-8`, `--space-inline-xs`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`, `--space-stack-sm`, `--space-stack-xs`

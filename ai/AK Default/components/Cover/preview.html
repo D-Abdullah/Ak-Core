@@ -1,0 +1,50 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head><title>AK Default — Cover</title>
+<meta charset="utf-8">
+<style>
+  /* ak-lint: fixed-canvas — cover.md requires one 960 × 288 px picture; colors and radii stay tokens */
+  html, body { margin: 0; background: var(--color-bg-canvas); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--color-bg-canvas); }
+  svg { position: absolute; inset: 0; }
+  .ink { fill: var(--color-bg-inverse); }
+  .teal { fill: var(--color-action-primary-bg); }
+  .tint { fill: var(--color-accent-subtle); }
+  .gold { fill: var(--color-signature-fill); }
+  .blk { rx: var(--radius-sm); }
+  .rule { stroke: var(--color-bg-canvas); stroke-width: var(--border-width-hairline); }
+  .name { position: absolute; inset-inline-start: 48px; inset-block-end: 104px; margin: 0; max-width: 440px;
+          font-family: var(--font-display); font-weight: 380; font-size: 80px; line-height: .92; letter-spacing: -0.02em;
+          color: var(--color-text-primary); }
+  .ver { position: absolute; inset-inline-start: 48px; inset-block-start: 40px; margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted); letter-spacing: 0.04em; }
+  .tag-ar { position: absolute; left: 48px; width: fit-content; inset-block-end: 64px; margin: 0; max-width: 440px; font-family: var(--font-text); font-size: 15px; line-height: var(--line-height-normal); color: var(--color-text-secondary); }
+  .tag { position: absolute; inset-inline-start: 48px; inset-block-end: 40px; margin: 0; max-width: 440px;
+         font-family: var(--font-text); font-size: 14px; line-height: 1.4; color: var(--color-text-muted); }
+</style>
+</head>
+<body>
+<div class="cover" dir="ltr">
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      blocks: color-bg-inverse 160×192 (space-160 × 2·space-96), color-action-primary-bg 192×224, color-accent-subtle 80×128 (space-80), color-signature-fill 48×48 (space-48, ≤3%)
+      arrangement: one tall ink-teal slab bleeding off the top, a graphite slab bleeding off the bottom beside it, a tint and a small champagne satellite on the right edge
+      pattern: editorial row — "precise editorial hairline rules + numbered section markers" (brand.signature.motif): four hairlines cut from the ground across both slabs
+      scales: rule pitch space-32, hairline border-width-hairline, corners radius-sm (refined)
+    -->
+    <rect class="ink blk" x="528" y="96" width="160" height="208"/>
+    <rect class="teal blk" x="688" y="-16" width="192" height="240"/>
+    <rect class="tint blk" x="880" y="-16" width="96" height="144"/>
+    <rect class="gold blk" x="880" y="176" width="48" height="48"/>
+    <line class="rule" x1="528" y1="136.5" x2="880" y2="136.5"/>
+    <line class="rule" x1="528" y1="168.5" x2="880" y2="168.5"/>
+    <line class="rule" x1="528" y1="200.5" x2="880" y2="200.5"/>
+    <line class="rule" x1="528" y1="232.5" x2="688" y2="232.5"/>
+  </svg>
+  <p class="ver">v1.4.0 · WEB · APP · ADMIN</p>
+  <h1 class="name">AK Default</h1>
+  <p class="tag-ar" lang="ar" dir="rtl">أساس هادئ بلغتين، يتغيّر بطبقة علامة واحدة.</p>
+  <p class="tag">A quiet, bilingual foundation — re-skinned by one brand layer.</p>
+</div>
+</body>
+</html>

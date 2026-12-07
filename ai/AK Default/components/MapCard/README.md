@@ -1,0 +1,31 @@
+Static location preview with address, directions and landmarks; interactive map loads on request.
+
+- **Use it for:** Venue location.
+- **Don't use it for:** Embedding a live map on page load.
+- **Platforms:** Web · APP · **ARIA pattern:** region + link · **Angular:** native · **React Native:** react-native-maps
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| static | Pattern + pin; address beside. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| <address> |  |  |
+| directions | external link | Opens the user's map app. |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| interactive | Loads after button press (consent if needed). |
+
+**Accessibility** — Role: region Keyboard: Directions and show-map buttons. Screen reader: Address read as text.
+
+**Do:** Give landmarks and parking.  
+**Don't:** Map as the only address.
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-action-primary-bg`, `--color-bg-surface-raised`, `--color-bg-surface-sunken`, `--color-border-default`, `--color-border-subtle`, `--color-text-muted`, `--color-text-on-accent`, `--color-text-secondary`, `--elevation-overlay`, `--radius-card`, `--radius-full`, `--size-chart`, `--space-16`, `--space-24`, `--space-40`, `--space-inset-md`, `--space-stack-sm`

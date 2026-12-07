@@ -1,0 +1,70 @@
+- region "العربية":
+  - paragraph: قالب صفحة القاعة
+  - main:
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الرئيسية":
+            - /url: "#"
+        - listitem:
+          - link "القاعات":
+            - /url: "#"
+        - listitem: قاعة النيل الكبرى
+    - heading "قاعة النيل الكبرى" [level=1]
+    - paragraph:
+      - strong: "4.6"
+      - text: من 5 · 128 تقييمًا
+    - button "مشاركة"
+    - list "صور القاعة":
+      - listitem:
+        - figure:
+          - button "فتح الصورة 1 من 24"
+      - listitem:
+        - figure:
+          - button "فتح الصورة 2 من 24"
+    - term: السعة
+    - definition: 100 – 400 ضيف
+    - term: المواقف
+    - definition: 120 سيارة، مجانًا
+    - term: الإلغاء
+    - definition: مجاني حتى 7 أيام قبل المناسبة
+    - complementary "ملخص الحجز":
+      - heading "ملخص الحجز" [level=2]
+      - text: 14 مارس 2027 · 180 ضيفًا الباقة الذهبية 81,000 ج.م. الضريبة 14% (شاملة) 9,947 ج.م. الإجمالي 81,000 ج.م.
+      - button "متابعة الحجز"
+      - paragraph: لن يُخصم أي مبلغ قبل التأكيد.
+- region "English":
+  - paragraph: Venue detail template
+  - main:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Home":
+            - /url: "#"
+        - listitem:
+          - link "Venues":
+            - /url: "#"
+        - listitem: Grand Nile Hall
+    - heading "Grand Nile Hall" [level=1]
+    - paragraph:
+      - strong: "4.6"
+      - text: of 5 · 128 reviews
+    - button "Share"
+    - list "Venue photos":
+      - listitem:
+        - figure:
+          - button "Open photo 1 of 24"
+      - listitem:
+        - figure:
+          - button "Open photo 2 of 24"
+    - term: Capacity
+    - definition: 100 – 400 guests
+    - term: Parking
+    - definition: 120 cars, free
+    - term: Cancellation
+    - definition: Free up to 7 days before
+    - complementary "Booking summary":
+      - heading "Booking summary" [level=2]
+      - text: 14 Mar 2027 · 180 guests Gold package EGP 81,000 VAT 14% (included) EGP 9,947 Total EGP 81,000
+      - button "Continue booking"
+      - paragraph: You won't be charged until you confirm.

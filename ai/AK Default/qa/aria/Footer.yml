@@ -1,0 +1,80 @@
+- region "العربية":
+  - paragraph: تذييل الصفحة
+  - heading "القاعات" [level=2]
+  - list:
+    - listitem:
+      - link "قاعات الأفراح":
+        - /url: "#"
+    - listitem:
+      - link "قاعات المؤتمرات":
+        - /url: "#"
+    - listitem:
+      - link "حدائق خارجية":
+        - /url: "#"
+  - heading "المساعدة" [level=2]
+  - list:
+    - listitem:
+      - link "الأسئلة الشائعة":
+        - /url: "#"
+    - listitem:
+      - link "سياسة الإلغاء":
+        - /url: "#"
+    - listitem:
+      - link "تواصل معنا":
+        - /url: "#"
+  - heading "تواصل" [level=2]
+  - list:
+    - listitem:
+      - link "+20 100 000 0000":
+        - /url: "#"
+    - listitem:
+      - link "hello@example.com":
+        - /url: "#"
+    - listitem: السبت–الخميس، 10 ص – 8 م
+  - text: © 2026 اسم العلامة. جميع الحقوق محفوظة.
+  - link "الخصوصية":
+    - /url: "#"
+  - link "الشروط":
+    - /url: "#"
+  - link "English":
+    - /url: "#"
+- region "English":
+  - paragraph: Footer
+  - heading "Venues" [level=2]
+  - list:
+    - listitem:
+      - link "Wedding venues":
+        - /url: "#"
+    - listitem:
+      - link "Conference rooms":
+        - /url: "#"
+    - listitem:
+      - link "Outdoor gardens":
+        - /url: "#"
+  - heading "Help" [level=2]
+  - list:
+    - listitem:
+      - link "FAQ":
+        - /url: "#"
+    - listitem:
+      - link "Cancellation policy":
+        - /url: "#"
+    - listitem:
+      - link "Contact us":
+        - /url: "#"
+  - heading "Contact" [level=2]
+  - list:
+    - listitem:
+      - link "+20 100 000 0000":
+        - /url: "#"
+    - listitem:
+      - link "hello@example.com":
+        - /url: "#"
+    - listitem: Sat–Thu, 10 AM – 8 PM
+  - text: © 2026 Brand name. All rights reserved.
+  - link "Privacy":
+    - /url: "#"
+  - link "Terms":
+    - /url: "#"
+  - link "العربية":
+    - /url: "#"

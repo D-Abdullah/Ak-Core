@@ -1,0 +1,22 @@
+- region "العربية":
+  - paragraph: فاصل
+  - paragraph: الضيافة والتصوير مشمولان في الباقة الذهبية.
+  - separator
+  - paragraph: الإلغاء مجاني حتى 7 أيام قبل المناسبة.
+  - list:
+    - listitem: الأحد 14 مارس 2027، 8:00 م
+    - listitem: قاعة النيل الكبرى
+  - separator "أو"
+  - button "تعديل"
+  - button "تصدير"
+- region "English":
+  - paragraph: Divider
+  - paragraph: Catering and photography are included in the Gold package.
+  - separator
+  - paragraph: Cancellation is free up to 7 days before the event.
+  - list:
+    - listitem: Sun 14 Mar 2027, 8:00 PM
+    - listitem: Grand Nile Hall
+  - separator "or"
+  - button "Edit"
+  - button "Export"

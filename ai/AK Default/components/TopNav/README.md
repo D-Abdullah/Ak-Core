@@ -1,0 +1,35 @@
+Web header: brand, main links, disclosure panels, language switch and one call to action. Below 1024 px it becomes a menu button that opens MobileDrawer.
+
+- **Use it for:** Public web pages.
+- **Don't use it for:** Admin (Sidebar).
+- **Platforms:** Web · **ARIA pattern:** navigation + disclosure (mega-menu) · **Angular:** disclosure buttons + CDK a11y (no menu roles, DS-30) · **React Native:** —
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| desktop | Links + disclosure panels (APG disclosure navigation, no ARIA menu roles). |
+| compact | Brand + CTA + menu button. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| nav aria-label="Main" |  |  |
+| aria-current="page" | link | Underline + primary text. |
+| aria-expanded / aria-controls | panel buttons |  |
+| lang / hreflang | language link | Label in the target language. |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| hover | Primary text. |
+| panel open | Chevron turns; Escape closes and returns focus; outside click closes. |
+
+**Accessibility** — Role: banner + navigation Keyboard: Tab through; Enter/Space opens a panel; Escape closes. Screen reader: Main navigation landmark; expanded state.
+
+**Do:** Max ~6 top-level items. Sticky header must not hide focused content (WCAG 2.4.11).  
+**Don't:** Hover-only panels.
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--border-width-strong`, `--color-bg-hover`, `--color-bg-overlay`, `--color-bg-surface`, `--color-border-overlay`, `--color-border-selected`, `--color-border-subtle`, `--color-text-primary`, `--color-text-secondary`, `--density-control-height`, `--easing-standard`, `--elevation-overlay`, `--font-display`, `--font-size-heading-sm`, `--font-text`, `--font-weight-medium`, `--font-weight-semibold`, `--motion-duration-feedback`, `--radius-card`, `--radius-control`, `--size-icon-sm`, `--size-nav-panel`, `--space-2`, `--space-4`, `--space-64`, `--space-inline-lg`, `--space-inline-md`, `--space-inline-sm`, `--space-inline-xl`, `--space-inset-lg`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-sm`

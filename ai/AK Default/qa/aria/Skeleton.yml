@@ -1,0 +1,6 @@
+- region "العربية":
+  - paragraph: هيكل التحميل
+  - status: جارٍ تحميل القاعات
+- region "English":
+  - paragraph: Skeleton
+  - status: Loading venues

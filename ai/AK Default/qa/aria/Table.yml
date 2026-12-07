@@ -1,0 +1,156 @@
+- region "العربية":
+  - paragraph: جدول بيانات
+  - region "الحجوزات":
+    - table "الحجوزات القادمة (3)":
+      - caption: الحجوزات القادمة (3)
+      - rowgroup:
+        - row "تحديد كل الحجوزات رقم الحجز العميل التاريخ الحالة الإجمالي (ج.م.) إجراءات":
+          - columnheader "تحديد كل الحجوزات":
+            - checkbox "تحديد كل الحجوزات" [checked=mixed]
+          - columnheader "رقم الحجز"
+          - columnheader "العميل"
+          - columnheader "التاريخ":
+            - button "التاريخ"
+          - columnheader "الحالة"
+          - columnheader "الإجمالي (ج.م.)":
+            - button "الإجمالي (ج.م.)"
+          - columnheader "إجراءات"
+      - rowgroup:
+        - row "تحديد BK-2026-004821 BK-2026-004821 عبد الرحمن محمد عبد العزيز الشريف 14 مارس 2027 مؤكَّد 12,450.00 خيارات BK-2026-004821":
+          - cell "تحديد BK-2026-004821":
+            - checkbox "تحديد BK-2026-004821" [checked]
+          - cell "BK-2026-004821"
+          - cell "عبد الرحمن محمد عبد العزيز الشريف"
+          - cell "14 مارس 2027"
+          - cell "مؤكَّد"
+          - cell "12,450.00"
+          - cell "خيارات BK-2026-004821":
+            - button "خيارات BK-2026-004821"
+        - row "تحديد BK-2026-004812 BK-2026-004812 منى السيد 14 مارس 2027 بانتظار الدفع 81,000.00 خيارات BK-2026-004812":
+          - cell "تحديد BK-2026-004812":
+            - checkbox "تحديد BK-2026-004812"
+          - cell "BK-2026-004812"
+          - cell "منى السيد"
+          - cell "14 مارس 2027"
+          - cell "بانتظار الدفع"
+          - cell "81,000.00"
+          - cell "خيارات BK-2026-004812":
+            - button "خيارات BK-2026-004812"
+        - row "تحديد BK-2026-004815 BK-2026-004815 شركة النخبة للمؤتمرات 19 مارس 2027 قيد المراجعة 45,600.00 خيارات BK-2026-004815":
+          - cell "تحديد BK-2026-004815":
+            - checkbox "تحديد BK-2026-004815"
+          - cell "BK-2026-004815"
+          - cell "شركة النخبة للمؤتمرات"
+          - cell "19 مارس 2027"
+          - cell "قيد المراجعة"
+          - cell "45,600.00"
+          - cell "خيارات BK-2026-004815":
+            - button "خيارات BK-2026-004815"
+  - region "جارٍ تحميل الحجوزات":
+    - table "جارٍ تحميل الحجوزات":
+      - caption: جارٍ تحميل الحجوزات
+      - rowgroup:
+        - row "رقم الحجز العميل الإجمالي":
+          - columnheader "رقم الحجز"
+          - columnheader "العميل"
+          - columnheader "الإجمالي"
+      - rowgroup:
+        - row:
+          - cell
+          - cell
+          - cell
+        - row:
+          - cell
+          - cell
+          - cell
+  - region "نتائج البحث":
+    - table "الحجوزات":
+      - caption: الحجوزات
+      - rowgroup:
+        - row "رقم الحجز العميل الإجمالي":
+          - columnheader "رقم الحجز"
+          - columnheader "العميل"
+          - columnheader "الإجمالي"
+      - rowgroup:
+        - row "لا توجد حجوزات تطابق «مارس 2028» مسح عوامل التصفية":
+          - cell "لا توجد حجوزات تطابق «مارس 2028» مسح عوامل التصفية":
+            - paragraph: لا توجد حجوزات تطابق «مارس 2028»
+            - button "مسح عوامل التصفية"
+- region "English":
+  - paragraph: Table
+  - region "Bookings":
+    - table "Upcoming bookings (3)":
+      - caption: Upcoming bookings (3)
+      - rowgroup:
+        - row "Select all bookings Booking Client Date Status Total (EGP) Actions":
+          - columnheader "Select all bookings":
+            - checkbox "Select all bookings" [checked=mixed]
+          - columnheader "Booking"
+          - columnheader "Client"
+          - columnheader "Date":
+            - button "Date"
+          - columnheader "Status"
+          - columnheader "Total (EGP)":
+            - button "Total (EGP)"
+          - columnheader "Actions"
+      - rowgroup:
+        - row "Select BK-2026-004821 BK-2026-004821 Alexandra Montgomery-Whitfield 14 Mar 2027 Confirmed 12,450.00 Options for BK-2026-004821":
+          - cell "Select BK-2026-004821":
+            - checkbox "Select BK-2026-004821" [checked]
+          - cell "BK-2026-004821"
+          - cell "Alexandra Montgomery-Whitfield"
+          - cell "14 Mar 2027"
+          - cell "Confirmed"
+          - cell "12,450.00"
+          - cell "Options for BK-2026-004821":
+            - button "Options for BK-2026-004821"
+        - row "Select BK-2026-004812 BK-2026-004812 Mona El-Sayed 14 Mar 2027 Awaiting payment 81,000.00 Options for BK-2026-004812":
+          - cell "Select BK-2026-004812":
+            - checkbox "Select BK-2026-004812"
+          - cell "BK-2026-004812"
+          - cell "Mona El-Sayed"
+          - cell "14 Mar 2027"
+          - cell "Awaiting payment"
+          - cell "81,000.00"
+          - cell "Options for BK-2026-004812":
+            - button "Options for BK-2026-004812"
+        - row "Select BK-2026-004815 BK-2026-004815 Elite Conferences Ltd. 19 Mar 2027 In review 45,600.00 Options for BK-2026-004815":
+          - cell "Select BK-2026-004815":
+            - checkbox "Select BK-2026-004815"
+          - cell "BK-2026-004815"
+          - cell "Elite Conferences Ltd."
+          - cell "19 Mar 2027"
+          - cell "In review"
+          - cell "45,600.00"
+          - cell "Options for BK-2026-004815":
+            - button "Options for BK-2026-004815"
+  - region "Loading bookings":
+    - table "Loading bookings":
+      - caption: Loading bookings
+      - rowgroup:
+        - row "Booking Client Total":
+          - columnheader "Booking"
+          - columnheader "Client"
+          - columnheader "Total"
+      - rowgroup:
+        - row:
+          - cell
+          - cell
+          - cell
+        - row:
+          - cell
+          - cell
+          - cell
+  - region "Search results":
+    - table "Bookings":
+      - caption: Bookings
+      - rowgroup:
+        - row "Booking Client Total":
+          - columnheader "Booking"
+          - columnheader "Client"
+          - columnheader "Total"
+      - rowgroup:
+        - row "No bookings match \"March 2028\" Clear filters":
+          - cell "No bookings match \"March 2028\" Clear filters":
+            - paragraph: No bookings match "March 2028"
+            - button "Clear filters"

@@ -1,0 +1,46 @@
+- region "العربية":
+  - paragraph: قائمة اختيار
+  - text: نوع الفعالية
+  - combobox "نوع الفعالية":
+    - option "اختر النوع" [disabled] [selected]
+    - option "حفل زفاف"
+    - option "مؤتمر"
+    - option "عشاء خاص"
+  - text: العملة
+  - combobox "العملة":
+    - option "جنيه مصري (EGP)" [selected]
+    - option "ريال سعودي (SAR)"
+    - option "درهم إماراتي (AED)"
+    - option "يورو (EUR)"
+    - option "جنيه إسترليني (GBP)"
+  - text: القاعة
+  - combobox "القاعة" [invalid]:
+    - option "اختر قاعة" [selected]
+  - paragraph: اختر قاعة لعرض الأسعار المتاحة
+  - text: المنطقة الزمنية
+  - combobox "المنطقة الزمنية" [disabled]:
+    - option "القاهرة (GMT+2)" [selected]
+  - paragraph: تُحدَّد حسب موقع القاعة
+- region "English":
+  - paragraph: Select
+  - text: Event type
+  - combobox "Event type":
+    - option "Choose a type" [disabled] [selected]
+    - option "Wedding"
+    - option "Conference"
+    - option "Private dinner"
+  - text: Currency
+  - combobox "Currency":
+    - option "Egyptian pound (EGP)" [selected]
+    - option "Saudi riyal (SAR)"
+    - option "UAE dirham (AED)"
+    - option "Euro (EUR)"
+    - option "Pound sterling (GBP)"
+  - text: Venue
+  - combobox "Venue" [invalid]:
+    - option "Choose a venue" [selected]
+  - paragraph: Choose a venue to see available prices
+  - text: Time zone
+  - combobox "Time zone" [disabled]:
+    - option "Cairo (GMT+2)" [selected]
+  - paragraph: Set by the venue location

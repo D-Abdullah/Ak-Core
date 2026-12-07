@@ -1,0 +1,26 @@
+- region "العربية":
+  - paragraph: بطاقة
+  - article:
+    - heading "قاعة النيل الكبرى" [level=3]:
+      - link "قاعة النيل الكبرى":
+        - /url: "#"
+    - paragraph: الزمالك، القاهرة · حتى 400 ضيف
+    - text: من 280 ج.م. للضيف متاح
+  - article:
+    - checkbox "الباقة الذهبية" [checked]
+    - heading "الباقة الذهبية" [level=3]
+    - paragraph: تصوير 6 ساعات، ضيافة كاملة، تنسيق زهور.
+    - text: 24,000 ج.م. الأكثر حجزًا
+- region "English":
+  - paragraph: Card
+  - article:
+    - heading "Grand Nile Hall" [level=3]:
+      - link "Grand Nile Hall":
+        - /url: "#"
+    - paragraph: Zamalek, Cairo · Up to 400 guests
+    - text: From EGP 280 per guest Available
+  - article:
+    - checkbox "Gold package" [checked]
+    - heading "Gold package" [level=3]
+    - paragraph: 6-hour photography, full catering, floral design.
+    - text: EGP 24,000 Most booked

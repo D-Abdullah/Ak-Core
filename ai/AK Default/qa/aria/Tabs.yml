@@ -1,0 +1,20 @@
+- region "العربية":
+  - paragraph: تبويبات
+  - tablist "تفاصيل الحجز":
+    - tab "نظرة عامة" [selected]
+    - tab "الضيوف 180"
+    - tab "المدفوعات"
+    - tab "التقييمات" [disabled]
+  - tabpanel "نظرة عامة":
+    - paragraph: حفل زفاف · قاعة النيل الكبرى · 14 مارس 2027، 8:00 م
+    - paragraph: التقييمات تُفتح بعد انتهاء الفعالية
+- region "English":
+  - paragraph: Tabs
+  - tablist "Booking details":
+    - tab "Overview" [selected]
+    - tab "Guests 180"
+    - tab "Payments"
+    - tab "Reviews" [disabled]
+  - tabpanel "Overview":
+    - paragraph: Wedding · Grand Nile Hall · 14 March 2027, 8:00 PM
+    - paragraph: Reviews open after the event ends

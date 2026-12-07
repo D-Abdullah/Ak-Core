@@ -1,0 +1,38 @@
+- region "العربية":
+  - paragraph: نافذة حوار
+  - alertdialog "إلغاء حجز BK-2026-004812؟":
+    - heading "إلغاء حجز BK-2026-004812؟" [level=2]
+    - paragraph: سيُبلَّغ 180 ضيفًا بالإلغاء، ويُسترد 24,300.00 ج.م. خلال 5 أيام عمل. لا يمكن التراجع عن هذا الإجراء.
+    - button "إلغاء الحجز"
+    - button "الاحتفاظ بالحجز"
+  - dialog "إضافة ضيف":
+    - heading "إضافة ضيف" [level=2]
+    - button "إغلاق"
+    - text: الاسم الكامل
+    - textbox "الاسم الكامل": عبد الرحمن محمد عبد العزيز الشريف
+    - text: رقم الجوال +20
+    - textbox "رقم الجوال" [invalid]: 100 000 00
+    - paragraph: رقم الجوال المصري 10 أرقام بعد +20
+    - text: ملاحظة (اختياري)
+    - textbox "ملاحظة (اختياري)"
+    - button "إلغاء"
+    - button "إضافة الضيف"
+- region "English":
+  - paragraph: Dialog
+  - alertdialog "Cancel booking BK-2026-004812?":
+    - heading "Cancel booking BK-2026-004812?" [level=2]
+    - paragraph: 180 guests will be notified and EGP 24,300.00 refunded within 5 business days. This can't be undone.
+    - button "Cancel booking"
+    - button "Keep booking"
+  - dialog "Add guest":
+    - heading "Add guest" [level=2]
+    - button "Close"
+    - text: Full name
+    - textbox "Full name": Alexandra Montgomery-Whitfield
+    - text: Mobile number +20
+    - textbox "Mobile number" [invalid]: 100 000 00
+    - paragraph: An Egyptian mobile number has 10 digits after +20
+    - text: Note (optional)
+    - textbox "Note (optional)"
+    - button "Cancel"
+    - button "Add guest"

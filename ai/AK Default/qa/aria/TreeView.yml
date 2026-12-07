@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: شجرة
+  - tree "الفروع والقاعات":
+    - treeitem "القاهرة 3" [expanded] [level=1]:
+      - text: القاهرة 3
+      - group:
+        - treeitem "قاعة النيل الكبرى" [level=2] [selected]
+        - treeitem "حديقة الزمالك 2" [level=2]
+    - treeitem "الإسكندرية 2" [level=1]
+- region "English":
+  - paragraph: Tree view
+  - tree "Branches and venues":
+    - treeitem "Cairo 3" [expanded] [level=1]:
+      - text: Cairo 3
+      - group:
+        - treeitem "Grand Nile Hall" [level=2] [selected]
+        - treeitem "Zamalek Garden 2" [level=2]
+    - treeitem "Alexandria 2" [level=1]

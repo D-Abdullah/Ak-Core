@@ -1,0 +1,138 @@
+- region "العربية":
+  - paragraph: قالب قائمة الإدارة
+  - complementary:
+    - text: لوحة الإدارة
+    - navigation "الإدارة":
+      - list:
+        - listitem:
+          - link "نظرة عامة":
+            - /url: "#"
+        - listitem:
+          - link "الحجوزات":
+            - /url: "#"
+        - listitem:
+          - link "الفواتير":
+            - /url: "#"
+  - main:
+    - heading "الحجوزات" [level=1]
+    - button "حجز جديد"
+    - paragraph: هذا الشهر
+    - paragraph: "3"
+    - paragraph: مستحقات
+    - paragraph: 102,300 ج.م.
+    - paragraph: إلغاءات
+    - paragraph: "0"
+    - searchbox "بحث في الحجوزات"
+    - button "تصفية ، عامل واحد مفعّل"
+    - text: مارس 2027
+    - button "إزالة مارس 2027"
+    - region "جدول الحجوزات":
+      - table "الحجوزات (3)":
+        - caption: الحجوزات (3)
+        - rowgroup:
+          - row "رقم الحجز العميل التاريخ الحالة الإجمالي":
+            - columnheader "رقم الحجز"
+            - columnheader "العميل"
+            - columnheader "التاريخ"
+            - columnheader "الحالة"
+            - columnheader "الإجمالي"
+        - rowgroup:
+          - row "BK-2026-004812 منى السيد 14 مارس مؤكَّد 81,000.00":
+            - cell "BK-2026-004812":
+              - link "BK-2026-004812":
+                - /url: "#"
+            - cell "منى السيد"
+            - cell "14 مارس"
+            - cell "مؤكَّد"
+            - cell "81,000.00"
+          - row "BK-2026-004815 شركة النخبة للمؤتمرات 19 مارس قيد المراجعة 45,600.00":
+            - cell "BK-2026-004815":
+              - link "BK-2026-004815":
+                - /url: "#"
+            - cell "شركة النخبة للمؤتمرات"
+            - cell "19 مارس"
+            - cell "قيد المراجعة"
+            - cell "45,600.00"
+          - row "BK-2026-004821 ألكسندرا مونتغمري-ويتفيلد 14 مارس مؤكَّد 12,450.00":
+            - cell "BK-2026-004821":
+              - link "BK-2026-004821":
+                - /url: "#"
+            - cell "ألكسندرا مونتغمري-ويتفيلد"
+            - cell "14 مارس"
+            - cell "مؤكَّد"
+            - cell "12,450.00"
+    - navigation "صفحات الحجوزات":
+      - text: عرض 1–3 من 3
+      - list:
+        - listitem:
+          - link "1":
+            - /url: "#"
+- region "English":
+  - paragraph: Admin list template
+  - complementary:
+    - text: Admin
+    - navigation "Admin":
+      - list:
+        - listitem:
+          - link "Overview":
+            - /url: "#"
+        - listitem:
+          - link "Bookings":
+            - /url: "#"
+        - listitem:
+          - link "Invoices":
+            - /url: "#"
+  - main:
+    - heading "Bookings" [level=1]
+    - button "New booking"
+    - paragraph: This month
+    - paragraph: "3"
+    - paragraph: Due payments
+    - paragraph: EGP 102,300
+    - paragraph: Cancellations
+    - paragraph: "0"
+    - searchbox "Search bookings"
+    - button "Filter , 1 active"
+    - text: March 2027
+    - button "Remove March 2027"
+    - region "Bookings table":
+      - table "Bookings (3)":
+        - caption: Bookings (3)
+        - rowgroup:
+          - row "Booking Client Date Status Total":
+            - columnheader "Booking"
+            - columnheader "Client"
+            - columnheader "Date"
+            - columnheader "Status"
+            - columnheader "Total"
+        - rowgroup:
+          - row "BK-2026-004812 Mona El-Sayed 14 Mar Confirmed 81,000.00":
+            - cell "BK-2026-004812":
+              - link "BK-2026-004812":
+                - /url: "#"
+            - cell "Mona El-Sayed"
+            - cell "14 Mar"
+            - cell "Confirmed"
+            - cell "81,000.00"
+          - row "BK-2026-004815 Elite Conferences Ltd. 19 Mar In review 45,600.00":
+            - cell "BK-2026-004815":
+              - link "BK-2026-004815":
+                - /url: "#"
+            - cell "Elite Conferences Ltd."
+            - cell "19 Mar"
+            - cell "In review"
+            - cell "45,600.00"
+          - row "BK-2026-004821 Alexandra Montgomery-Whitfield 14 Mar Confirmed 12,450.00":
+            - cell "BK-2026-004821":
+              - link "BK-2026-004821":
+                - /url: "#"
+            - cell "Alexandra Montgomery-Whitfield"
+            - cell "14 Mar"
+            - cell "Confirmed"
+            - cell "12,450.00"
+    - navigation "Bookings pages":
+      - text: Showing 1–3 of 3
+      - list:
+        - listitem:
+          - link "1":
+            - /url: "#"

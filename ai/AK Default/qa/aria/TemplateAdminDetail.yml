@@ -1,0 +1,98 @@
+- region "العربية":
+  - paragraph: قالب تفاصيل الإدارة
+  - complementary:
+    - button "توسيع الشريط الجانبي"
+    - navigation "الإدارة":
+      - list:
+        - listitem:
+          - link "نظرة عامة":
+            - /url: "#"
+        - listitem:
+          - link "الحجوزات":
+            - /url: "#"
+  - main:
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الحجوزات":
+            - /url: "#"
+        - listitem: BK-2026-004812
+    - heading "حفل زفاف · منى السيد" [level=1]
+    - paragraph: مؤكَّد
+    - button "إرسال تذكير"
+    - button "تسجيل دفعة"
+    - button "إجراءات أخرى"
+    - status:
+      - strong: الدفعة الثانية مستحقة خلال 3 أيام
+      - paragraph: 28,350.00 ج.م. قبل 7 مارس.
+    - tablist "تفاصيل الحجز":
+      - tab "نظرة عامة" [selected]
+      - tab "الضيوف 180"
+      - tab "المدفوعات"
+    - tabpanel "نظرة عامة":
+      - term: القاعة
+      - definition: قاعة النيل الكبرى
+      - term: التاريخ
+      - definition: الأحد 14 مارس 2027، 8:00 م
+      - term: الجوال
+      - definition: +20 100 000 0000
+      - term: الإجمالي
+      - definition: 81,000.00 ج.م.
+    - complementary:
+      - heading "النشاط" [level=2]
+      - list:
+        - listitem:
+          - paragraph: دفعة أولى 24,300 ج.م.
+          - time: 28 نوفمبر
+        - listitem:
+          - paragraph: تم إنشاء الحجز
+          - time: 28 نوفمبر
+- region "English":
+  - paragraph: Admin detail template
+  - complementary:
+    - button "Expand sidebar"
+    - navigation "Admin":
+      - list:
+        - listitem:
+          - link "Overview":
+            - /url: "#"
+        - listitem:
+          - link "Bookings":
+            - /url: "#"
+  - main:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Bookings":
+            - /url: "#"
+        - listitem: BK-2026-004812
+    - heading "Wedding · Mona El-Sayed" [level=1]
+    - paragraph: Confirmed
+    - button "Send reminder"
+    - button "Record payment"
+    - button "More actions"
+    - status:
+      - strong: Second payment due in 3 days
+      - paragraph: EGP 28,350.00 by 7 March.
+    - tablist "Booking details":
+      - tab "Overview" [selected]
+      - tab "Guests 180"
+      - tab "Payments"
+    - tabpanel "Overview":
+      - term: Venue
+      - definition: Grand Nile Hall
+      - term: Date
+      - definition: Sun 14 Mar 2027, 8:00 PM
+      - term: Mobile
+      - definition: +20 100 000 0000
+      - term: Total
+      - definition: EGP 81,000.00
+    - complementary:
+      - heading "Activity" [level=2]
+      - list:
+        - listitem:
+          - paragraph: First payment EGP 24,300
+          - time: 28 Nov
+        - listitem:
+          - paragraph: Booking created
+          - time: 28 Nov

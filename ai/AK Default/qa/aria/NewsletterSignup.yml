@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: الاشتراك في النشرة
+  - heading "مواعيد متاحة وعروض الموسم، مرة في الشهر" [level=3]
+  - text: البريد الإلكتروني
+  - textbox "البريد الإلكتروني" [invalid]: mona@example
+  - button "اشترك"
+  - paragraph: أكمل عنوان البريد (مثل mona@example.com)
+  - paragraph: يمكنك إلغاء الاشتراك من أي رسالة. لن نشارك بريدك.
+  - status: أرسلنا رابط تأكيد إلى بريدك. افتحه لتفعيل الاشتراك.
+- region "English":
+  - paragraph: Newsletter signup
+  - heading "Open dates and seasonal offers, once a month" [level=3]
+  - text: Email address
+  - textbox "Email address" [invalid]: mona@example
+  - button "Subscribe"
+  - paragraph: Complete the email address (like mona@example.com)
+  - paragraph: Unsubscribe from any email. We never share your address.
+  - status: We sent a confirmation link to your inbox. Open it to start your subscription.

@@ -1,0 +1,22 @@
+- region "العربية":
+  - paragraph: بطاقة الموقع
+  - region "قاعة النيل الكبرى":
+    - img "موقع تقريبي لقاعة النيل الكبرى"
+    - heading "قاعة النيل الكبرى" [level=3]
+    - text: شارع مثال 12، الزمالك، القاهرة
+    - paragraph: مواقف مجانية لـ 120 سيارة · 5 دقائق من محطة المترو
+    - link "الاتجاهات":
+      - /url: "#"
+    - button "عرض الخريطة التفاعلية"
+    - paragraph: تُحمَّل الخريطة التفاعلية من مزود خارجي.
+- region "English":
+  - paragraph: Map card
+  - region "Grand Nile Hall":
+    - img "Approximate location of Grand Nile Hall"
+    - heading "Grand Nile Hall" [level=3]
+    - text: 12 Example Street, Zamalek, Cairo
+    - paragraph: Free parking for 120 cars · 5 minutes from the metro
+    - link "Directions":
+      - /url: "#"
+    - button "Show interactive map"
+    - paragraph: The interactive map loads from an external provider.

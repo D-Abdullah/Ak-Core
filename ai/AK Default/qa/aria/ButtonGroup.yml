@@ -1,0 +1,24 @@
+- region "العربية":
+  - paragraph: مجموعة أزرار
+  - text: actions
+  - group "تصدير الحجوزات":
+    - button "CSV"
+    - button "PDF"
+    - button "مشاركة"
+  - text: toggle (toolbar)
+  - toolbar "طريقة العرض":
+    - button "قائمة" [pressed]
+    - button "شبكة"
+    - button "تقويم"
+- region "English":
+  - paragraph: Button group
+  - text: actions
+  - group "Export bookings":
+    - button "CSV"
+    - button "PDF"
+    - button "Share"
+  - text: toggle (toolbar)
+  - toolbar "View":
+    - button "List" [pressed]
+    - button "Grid"
+    - button "Calendar"

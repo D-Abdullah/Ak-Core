@@ -1,0 +1,36 @@
+Square button with an icon only. Always has an accessible name.
+
+- **Use it for:** Dense toolbars, close, row actions, toggles like bold/pin.
+- **Don't use it for:** Actions whose icon is not universally understood — use Button with text.
+- **Platforms:** Web · APP · Admin · **ARIA pattern:** button (aria-label), toggle (aria-pressed) · **Angular:** native <button> · **React Native:** Pressable + accessibilityLabel
+
+**Variants**
+
+| Variant | Use when |
+| --- | --- |
+| ghost | Default in toolbars and rows. |
+| secondary | Needs a visible boundary. |
+| toggle | aria-pressed true/false for on/off tools. |
+
+**Attributes**
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| aria-label | string | Required name (or aria-labelledby a Tooltip). |
+| aria-pressed | true \| false | Toggle state. |
+| data-size | sm \| (none) \| lg | Touch density keeps ≥ 44 px target. |
+
+**States**
+
+| State | Behaviour |
+| --- | --- |
+| hover / active / focus | As Button. |
+| pressed | Selected tokens. |
+| disabled | Disabled tokens; reason in tooltip AND visible nearby. |
+
+**Accessibility** — Role: button Keyboard: Enter/Space; toggles flip aria-pressed. Screen reader: Announces label and "pressed/not pressed".
+
+**Do:** Pair with a Tooltip carrying the same name. Mirror directional icons in RTL (arrows, chevrons, send).  
+**Don't:** Icon without name. Mirroring non-directional icons (search, clock, check).
+
+**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-focus`, `--color-action-disabled-text`, `--color-action-ghost-bg`, `--color-action-ghost-bg-active`, `--color-action-ghost-bg-hover`, `--color-action-secondary-bg`, `--color-action-secondary-border`, `--color-bg-hover`, `--color-bg-selected`, `--color-border-inverse`, `--color-border-selected`, `--color-text-inverse`, `--color-text-primary`, `--color-text-secondary`, `--density-control-height`, `--easing-standard`, `--motion-duration-feedback`, `--radius-control`, `--size-target-pointer`

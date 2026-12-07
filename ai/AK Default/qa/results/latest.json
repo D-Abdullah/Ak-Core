@@ -1,0 +1,16 @@
+{
+ "pages": 1,
+ "modes": [
+  "light"
+ ],
+ "counts": {
+  "axe runs": 1,
+  "id references": 0,
+  "aria snapshots": 1,
+  "reflow pages @320": 1,
+  "reflow pages @390": 1,
+  "reflow pages @640": 1,
+  "text-spacing pages": 1
+ },
+ "findings": []
+}

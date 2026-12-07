@@ -1,0 +1,24 @@
+- region "العربية":
+  - paragraph: الأسئلة الشائعة
+  - region "أسئلة قبل الحجز":
+    - heading "أسئلة قبل الحجز" [level=2]
+    - paragraph: لم تجد إجابتك؟ يرد فريقنا خلال ساعتين من 10 ص إلى 8 م.
+    - link "تواصل معنا":
+      - /url: "#"
+    - group:
+      - text: هل الدفعة الأولى قابلة للاسترداد؟
+      - paragraph: نعم، بالكامل حتى 7 أيام قبل المناسبة.
+    - group: هل يمكنني إحضار منظم فعاليات خاص؟
+    - group: ما أقل عدد من الضيوف؟
+- region "English":
+  - paragraph: FAQ
+  - region "Questions before booking":
+    - heading "Questions before booking" [level=2]
+    - paragraph: Didn't find your answer? Our team replies within 2 hours, 10 AM to 8 PM.
+    - link "Contact us":
+      - /url: "#"
+    - group:
+      - text: Is the first payment refundable?
+      - paragraph: Yes, in full up to 7 days before the event.
+    - group: Can I bring my own event planner?
+    - group: What's the minimum number of guests?

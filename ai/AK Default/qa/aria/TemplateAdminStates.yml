@@ -1,0 +1,168 @@
+- region "العربية":
+  - paragraph: حالات قائمة الإدارة
+  - region "جارٍ التحميل":
+    - paragraph: جارٍ التحميل
+    - status: جارٍ تحميل الحجوزات
+    - heading "الحجوزات" [level=2]
+    - button "حجز جديد"
+    - searchbox "بحث في الحجوزات"
+    - button "تصفية ، عامل واحد مفعّل"
+    - text: مارس 2027
+    - button "إزالة مارس 2027"
+    - region "جارٍ تحميل الحجوزات":
+      - table:
+        - rowgroup:
+          - row "رقم الحجز العميل التاريخ الحالة الإجمالي":
+            - columnheader "رقم الحجز"
+            - columnheader "العميل"
+            - columnheader "التاريخ"
+            - columnheader "الحالة"
+            - columnheader "الإجمالي"
+        - rowgroup:
+          - row:
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+          - row:
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+  - region "أول استخدام":
+    - paragraph: أول استخدام
+    - heading "الحجوزات" [level=2]
+    - button "حجز جديد"
+    - heading "لا توجد حجوزات بعد" [level=3]
+    - paragraph: عندما يحجز العملاء من موقعك أو تضيف حجزًا يدويًا، يظهر هنا مع حالته وموعد الدفع.
+    - button "إضافة حجز"
+  - region "لا نتائج":
+    - paragraph: لا نتائج
+    - heading "الحجوزات" [level=2]
+    - button "حجز جديد"
+    - searchbox "بحث في الحجوزات"
+    - button "تصفية ، عامل واحد مفعّل"
+    - text: مارس 2028
+    - button "إزالة مارس 2028"
+    - status: 0 نتائج
+    - region "نتائج البحث":
+      - table:
+        - rowgroup:
+          - row "رقم الحجز العميل التاريخ الحالة الإجمالي":
+            - columnheader "رقم الحجز"
+            - columnheader "العميل"
+            - columnheader "التاريخ"
+            - columnheader "الحالة"
+            - columnheader "الإجمالي"
+        - rowgroup:
+          - row "لا توجد حجوزات تطابق «مارس 2028» مسح عوامل التصفية":
+            - cell "لا توجد حجوزات تطابق «مارس 2028» مسح عوامل التصفية":
+              - paragraph: لا توجد حجوزات تطابق «مارس 2028»
+              - button "مسح عوامل التصفية"
+  - region "تعذّر التحميل":
+    - paragraph: تعذّر التحميل
+    - heading "الحجوزات" [level=2]
+    - button "حجز جديد"
+    - searchbox "بحث في الحجوزات"
+    - button "تصفية ، عامل واحد مفعّل"
+    - text: مارس 2027
+    - button "إزالة مارس 2027"
+    - alert:
+      - heading "تعذّر تحميل الحجوزات" [level=3]
+      - paragraph: الخادم لم يرد في الوقت المحدد. عوامل التصفية محفوظة، ولم يتغير أي شيء.
+      - button "إعادة التحميل"
+      - paragraph: "رقم المرجع للدعم: ERR-7F3A-21"
+  - region "لا صلاحية":
+    - paragraph: لا صلاحية
+    - heading "الحجوزات" [level=2]
+    - heading "ليست لديك صلاحية لعرض الحجوزات" [level=3]
+    - paragraph: دورك الحالي «محاسب». يمنح مدير الحساب هذه الصلاحية.
+    - button "طلب الصلاحية"
+    - link "العودة إلى نظرة عامة":
+      - /url: "#"
+- region "English":
+  - paragraph: Admin list states
+  - region "Loading":
+    - paragraph: Loading
+    - status: Loading bookings
+    - heading "Bookings" [level=2]
+    - button "New booking"
+    - searchbox "Search bookings"
+    - button "Filter , 1 active"
+    - text: March 2027
+    - button "Remove March 2027"
+    - region "Loading bookings":
+      - table:
+        - rowgroup:
+          - row "Booking Client Date Status Total":
+            - columnheader "Booking"
+            - columnheader "Client"
+            - columnheader "Date"
+            - columnheader "Status"
+            - columnheader "Total"
+        - rowgroup:
+          - row:
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+          - row:
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+  - region "First use":
+    - paragraph: First use
+    - heading "Bookings" [level=2]
+    - button "New booking"
+    - heading "No bookings yet" [level=3]
+    - paragraph: When clients book on your site or you add one by hand, it shows here with its status and payment date.
+    - button "Add a booking"
+  - region "No results":
+    - paragraph: No results
+    - heading "Bookings" [level=2]
+    - button "New booking"
+    - searchbox "Search bookings"
+    - button "Filter , 1 active"
+    - text: March 2028
+    - button "Remove March 2028"
+    - status: 0 results
+    - region "Search results":
+      - table:
+        - rowgroup:
+          - row "Booking Client Date Status Total":
+            - columnheader "Booking"
+            - columnheader "Client"
+            - columnheader "Date"
+            - columnheader "Status"
+            - columnheader "Total"
+        - rowgroup:
+          - row "No bookings match \"March 2028\" Clear filters":
+            - cell "No bookings match \"March 2028\" Clear filters":
+              - paragraph: No bookings match "March 2028"
+              - button "Clear filters"
+  - region "Load failed":
+    - paragraph: Load failed
+    - heading "Bookings" [level=2]
+    - button "New booking"
+    - searchbox "Search bookings"
+    - button "Filter , 1 active"
+    - text: March 2027
+    - button "Remove March 2027"
+    - alert:
+      - heading "Couldn't load bookings" [level=3]
+      - paragraph: The server didn't respond in time. Your filters are kept and nothing was changed.
+      - button "Reload"
+      - paragraph: "Support reference: ERR-7F3A-21"
+  - region "No access":
+    - paragraph: No access
+    - heading "Bookings" [level=2]
+    - heading "You don't have access to bookings" [level=3]
+    - paragraph: Your role is "Accountant". The account owner can grant this access.
+    - button "Request access"
+    - link "Back to overview":
+      - /url: "#"

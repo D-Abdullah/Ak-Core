@@ -1,0 +1,46 @@
+<!-- @dsCard group="Data" height=889 subtitle="Admin grid with two frozen columns, collapsible groups with totals, arrow-key cell navigation (role=grid), active cell ring; scrolls inside its frame" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataGridAdvanced — AK Default 1.4.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">شبكة بيانات متقدمة</p>
+<div class="ak-table-wrap" tabindex="0" role="region" aria-label="جدول الحجوزات" data-ak-density="compact" data-ak-component="DataGridAdvanced" data-ak-variant="frozen-grouped">
+<table class="ak-table ak-grid caption" role="grid" aria-rowcount="248" aria-colcount="7" data-frozen="2">
+  <caption class="heading-sm">الحجوزات حسب الشهر (248)</caption>
+  <thead><tr role="row"><th scope="col" aria-colindex="1">رقم الحجز</th><th scope="col" aria-colindex="2">العميل</th><th scope="col" aria-colindex="3">القاعة</th><th scope="col" aria-colindex="4">الضيوف</th><th scope="col" aria-colindex="5">الحالة</th><th scope="col" aria-colindex="6" data-numeric>المدفوع (ج.م.)</th><th scope="col" aria-colindex="7" data-numeric>المتبقي (ج.م.)</th></tr></thead>
+  <tbody>
+    <tr class="ak-grid__group" role="row"><th colspan="7" scope="rowgroup"><button aria-expanded="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg><span>مارس 2027</span><span class="caption">· 3 حجوزات · متبقي 102,300.00</span></button></th></tr>
+    <tr role="row" aria-rowindex="3"><td role="gridcell" aria-colindex="1"><span class="ak-id">BK-2026-004812</span></td><td role="gridcell" aria-colindex="2">منى السيد</td><td role="gridcell" aria-colindex="3">قاعة النيل الكبرى</td><td role="gridcell" aria-colindex="4">180</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="success">مؤكَّد</span></td><td role="gridcell" aria-colindex="6" data-numeric data-active tabindex="0">24,300.00</td><td role="gridcell" aria-colindex="7" data-numeric>56,700.00</td></tr>
+    <tr role="row" aria-rowindex="4"><td role="gridcell" aria-colindex="1"><span class="ak-id">BK-2026-004815</span></td><td role="gridcell" aria-colindex="2">شركة النخبة للمؤتمرات</td><td role="gridcell" aria-colindex="3">حديقة الزمالك</td><td role="gridcell" aria-colindex="4">120</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="info">قيد المراجعة</span></td><td role="gridcell" aria-colindex="6" data-numeric tabindex="-1">0.00</td><td role="gridcell" aria-colindex="7" data-numeric tabindex="-1">45,600.00</td></tr>
+    <tr role="row" aria-rowindex="5"><td role="gridcell" aria-colindex="1"><span class="ak-id">BK-2026-004821</span></td><td role="gridcell" aria-colindex="2">ألكسندرا مونتغمري-ويتفيلد</td><td role="gridcell" aria-colindex="3">—</td><td role="gridcell" aria-colindex="4">—</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="success">مؤكَّد</span></td><td role="gridcell" aria-colindex="6" data-numeric tabindex="-1">12,450.00</td><td role="gridcell" aria-colindex="7" data-numeric tabindex="-1">0.00</td></tr>
+    <tr class="ak-grid__group" role="row"><th colspan="7" scope="rowgroup"><button aria-expanded="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg><span>أبريل 2027</span><span class="caption">· 14 حجزًا</span></button></th></tr>
+  </tbody>
+</table></div>
+<p class="caption ak-field__hint">الأسهم للتنقل بين الخلايا، Enter للتعديل، Home/End لأول وآخر خلية في الصف.</p>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Advanced data grid</p>
+<div class="ak-table-wrap" tabindex="0" role="region" aria-label="Bookings grid" data-ak-density="compact" data-ak-component="DataGridAdvanced" data-ak-variant="frozen-grouped">
+<table class="ak-table ak-grid caption" role="grid" aria-rowcount="248" aria-colcount="7" data-frozen="2">
+  <caption class="heading-sm">Bookings by month (248)</caption>
+  <thead><tr role="row"><th scope="col" aria-colindex="1">Booking</th><th scope="col" aria-colindex="2">Client</th><th scope="col" aria-colindex="3">Venue</th><th scope="col" aria-colindex="4">Guests</th><th scope="col" aria-colindex="5">Status</th><th scope="col" aria-colindex="6" data-numeric>Paid (EGP)</th><th scope="col" aria-colindex="7" data-numeric>Due (EGP)</th></tr></thead>
+  <tbody>
+    <tr class="ak-grid__group" role="row"><th colspan="7" scope="rowgroup"><button aria-expanded="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg><span>March 2027</span><span class="caption">· 3 bookings · 102,300.00 due</span></button></th></tr>
+    <tr role="row" aria-rowindex="3"><td role="gridcell" aria-colindex="1"><span class="ak-id">BK-2026-004812</span></td><td role="gridcell" aria-colindex="2">Mona El-Sayed</td><td role="gridcell" aria-colindex="3">Grand Nile Hall</td><td role="gridcell" aria-colindex="4">180</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="success">Confirmed</span></td><td role="gridcell" aria-colindex="6" data-numeric data-active tabindex="0">24,300.00</td><td role="gridcell" aria-colindex="7" data-numeric>56,700.00</td></tr>
+    <tr role="row" aria-rowindex="4"><td role="gridcell" aria-colindex="1"><span class="ak-id">BK-2026-004815</span></td><td role="gridcell" aria-colindex="2">Elite Conferences Ltd.</td><td role="gridcell" aria-colindex="3">Zamalek Garden</td><td role="gridcell" aria-colindex="4">120</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="info">In review</span></td><td role="gridcell" aria-colindex="6" data-numeric tabindex="-1">0.00</td><td role="gridcell" aria-colindex="7" data-numeric tabindex="-1">45,600.00</td></tr>
+    <tr role="row" aria-rowindex="5"><td role="gridcell" aria-colindex="1"><span class="ak-id">BK-2026-004821</span></td><td role="gridcell" aria-colindex="2">Alexandra Montgomery-Whitfield</td><td role="gridcell" aria-colindex="3">—</td><td role="gridcell" aria-colindex="4">—</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="success">Confirmed</span></td><td role="gridcell" aria-colindex="6" data-numeric tabindex="-1">12,450.00</td><td role="gridcell" aria-colindex="7" data-numeric tabindex="-1">0.00</td></tr>
+    <tr class="ak-grid__group" role="row"><th colspan="7" scope="rowgroup"><button aria-expanded="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg><span>April 2027</span><span class="caption">· 14 bookings</span></button></th></tr>
+  </tbody>
+</table></div>
+<p class="caption ak-field__hint">Arrow keys move between cells, Enter edits, Home/End jump to the row's first/last cell.</p>
+</section>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,24 @@
+- region "العربية":
+  - paragraph: زر الإجراء العائم
+  - heading "الضيوف" [level=1]
+  - main:
+    - list:
+      - listitem: منى السيد الطاولة 7
+      - listitem: عبد الرحمن محمد عبد العزيز الشريف الطاولة 4
+  - navigation "الأقسام":
+    - button "الرئيسية"
+    - button "الضيوف"
+    - button "حسابي"
+  - button "إضافة ضيف"
+- region "English":
+  - paragraph: Floating action button
+  - heading "Guests" [level=1]
+  - main:
+    - list:
+      - listitem: Mona El-Sayed Table 7
+      - listitem: Alexandra Montgomery-Whitfield Table 4
+  - navigation "Sections":
+    - button "Home"
+    - button "Guests"
+    - button "Account"
+  - button "Add guest"

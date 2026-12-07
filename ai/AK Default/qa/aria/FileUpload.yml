@@ -1,0 +1,42 @@
+- region "العربية":
+  - paragraph: رفع الملفات
+  - text: صور القاعة
+  - paragraph: اسحب الصور إلى هنا أو اختر من جهازك
+  - paragraph: JPG أو PNG أو WebP، حتى 10 ميجابايت لكل صورة، 12 صورة كحد أقصى
+  - button "صور القاعة"
+  - list "الملفات المختارة":
+    - listitem:
+      - paragraph: hall-main-entrance.jpg
+      - paragraph: 2.4 ميجابايت · تم الرفع
+      - button "حذف hall-main-entrance.jpg"
+    - listitem:
+      - paragraph: garden-evening-setup.png
+      - paragraph: 6.1 ميجابايت · 64%
+      - button "إلغاء رفع garden-evening-setup.png"
+      - progressbar "تقدم الرفع": 64%
+    - listitem:
+      - paragraph: stage-lighting-raw.tiff
+      - paragraph: 24.8 ميجابايت
+      - button "إزالة stage-lighting-raw.tiff"
+      - paragraph: صيغة TIFF غير مدعومة والحجم أكبر من 10 ميجابايت. صدّرها كـ JPG ثم أعد المحاولة.
+- region "English":
+  - paragraph: File upload
+  - text: Venue photos
+  - paragraph: Drag photos here or choose from your device
+  - paragraph: JPG, PNG or WebP, up to 10 MB each, 12 photos max
+  - button "Venue photos"
+  - list "Selected files":
+    - listitem:
+      - paragraph: hall-main-entrance.jpg
+      - paragraph: 2.4 MB · Uploaded
+      - button "Remove hall-main-entrance.jpg"
+    - listitem:
+      - paragraph: garden-evening-setup.png
+      - paragraph: 6.1 MB · 64%
+      - button "Cancel upload of garden-evening-setup.png"
+      - progressbar "Upload progress": 64%
+    - listitem:
+      - paragraph: stage-lighting-raw.tiff
+      - paragraph: 24.8 MB
+      - button "Remove stage-lighting-raw.tiff"
+      - paragraph: TIFF isn't supported and it's over 10 MB. Export it as JPG, then try again.

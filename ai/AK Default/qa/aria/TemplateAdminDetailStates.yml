@@ -1,0 +1,102 @@
+- region "العربية":
+  - paragraph: حالات تفاصيل الإدارة
+  - region "جارٍ التحميل":
+    - paragraph: جارٍ التحميل
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الحجوزات":
+            - /url: "#"
+        - listitem: BK-2026-004812
+    - status: جارٍ تحميل الحجز
+  - region "تعذّر التحميل":
+    - paragraph: تعذّر التحميل
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الحجوزات":
+            - /url: "#"
+        - listitem: BK-2026-004812
+    - alert:
+      - heading "تعذّر تحميل الحجز" [level=3]
+      - paragraph: الخادم لم يرد في الوقت المحدد. لم يتغير أي شيء في الحجز.
+      - button "إعادة التحميل"
+      - link "العودة إلى الحجوزات":
+        - /url: "#"
+      - paragraph: "رقم المرجع للدعم: ERR-7F3A-23"
+  - region "غير موجود":
+    - paragraph: غير موجود
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الحجوزات":
+            - /url: "#"
+        - listitem: BK-2026-009999
+    - heading "لا يوجد حجز بهذا الرقم" [level=3]
+    - paragraph: ربما الرقم مكتوب بشكل خاطئ أو حُذف الحجز. الحجوزات الملغاة تبقى بأرقامها وتظهر بحالة «ملغى». ابحث بالاسم أو برقم آخر.
+    - link "البحث في الحجوزات":
+      - /url: "#"
+  - region "لا صلاحية":
+    - paragraph: لا صلاحية
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الحجوزات":
+            - /url: "#"
+        - listitem: BK-2026-004812
+    - heading "ليست لديك صلاحية لعرض هذا الحجز" [level=3]
+    - paragraph: دورك الحالي «محاسب». يمنح مدير الحساب هذه الصلاحية.
+    - button "طلب الصلاحية"
+    - link "العودة إلى الحجوزات":
+      - /url: "#"
+- region "English":
+  - paragraph: Admin detail states
+  - region "Loading":
+    - paragraph: Loading
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Bookings":
+            - /url: "#"
+        - listitem: BK-2026-004812
+    - status: Loading booking
+  - region "Load failed":
+    - paragraph: Load failed
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Bookings":
+            - /url: "#"
+        - listitem: BK-2026-004812
+    - alert:
+      - heading "Couldn't load this booking" [level=3]
+      - paragraph: The server didn't respond in time. Nothing in the booking changed.
+      - button "Reload"
+      - link "Back to bookings":
+        - /url: "#"
+      - paragraph: "Support reference: ERR-7F3A-23"
+  - region "Not found":
+    - paragraph: Not found
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Bookings":
+            - /url: "#"
+        - listitem: BK-2026-009999
+    - heading "No booking with this number" [level=3]
+    - paragraph: The number may be mistyped or the booking was deleted. Canceled bookings keep their number and show as Canceled. Search by name or another number.
+    - link "Search bookings":
+      - /url: "#"
+  - region "No access":
+    - paragraph: No access
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Bookings":
+            - /url: "#"
+        - listitem: BK-2026-004812
+    - heading "You don't have access to this booking" [level=3]
+    - paragraph: Your role is "Accountant". The account owner can grant this access.
+    - button "Request access"
+    - link "Back to bookings":
+      - /url: "#"

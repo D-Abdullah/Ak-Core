@@ -1,0 +1,110 @@
+- region "العربية":
+  - paragraph: قالب الصفحة الرئيسية
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "الرئيسية":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "القاعات":
+          - /url: "#"
+      - listitem:
+        - link "الباقات":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "احجز موعدًا":
+    - /url: "#"
+  - main:
+    - region "احجز قاعتك واعرف السعر الكامل قبل أن تدفع":
+      - paragraph: قاعات ومناسبات في القاهرة
+      - heading "احجز قاعتك واعرف السعر الكامل قبل أن تدفع" [level=1]
+      - link "تحقق من التوفر":
+        - /url: "#"
+      - img "مكان صورة القاعة"
+    - paragraph: القاعات
+    - heading "متاحة في مارس" [level=2]
+    - article:
+      - heading "قاعة النيل الكبرى" [level=3]:
+        - link "قاعة النيل الكبرى":
+          - /url: "#"
+      - paragraph: حتى 400 ضيف
+      - text: من 280 ج.م. للضيف
+    - article:
+      - heading "حديقة الزمالك" [level=3]:
+        - link "حديقة الزمالك":
+          - /url: "#"
+      - paragraph: حتى 220 ضيفًا
+      - text: من 380 ج.م. للضيف
+    - article:
+      - heading "تراس المعادي" [level=3]:
+        - link "تراس المعادي":
+          - /url: "#"
+      - paragraph: حتى 150 ضيفًا
+      - text: من 320 ج.م. للضيف
+    - region "ثبّت موعدك قبل امتلاء الموسم":
+      - heading "ثبّت موعدك قبل امتلاء الموسم" [level=2]
+      - link "تحقق من التوفر":
+        - /url: "#"
+  - text: © 2026 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Web home template
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Venues":
+          - /url: "#"
+      - listitem:
+        - link "Packages":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Book a visit":
+    - /url: "#"
+  - main:
+    - region "Book your venue and see the full price before you pay":
+      - paragraph: Venues and events in Cairo
+      - heading "Book your venue and see the full price before you pay" [level=1]
+      - link "Check availability":
+        - /url: "#"
+      - img "Venue photo slot"
+    - paragraph: Venues
+    - heading "Available in March" [level=2]
+    - article:
+      - heading "Grand Nile Hall" [level=3]:
+        - link "Grand Nile Hall":
+          - /url: "#"
+      - paragraph: Up to 400 guests
+      - text: From EGP 280 per guest
+    - article:
+      - heading "Zamalek Garden" [level=3]:
+        - link "Zamalek Garden":
+          - /url: "#"
+      - paragraph: Up to 220 guests
+      - text: From EGP 380 per guest
+    - article:
+      - heading "Maadi Terrace" [level=3]:
+        - link "Maadi Terrace":
+          - /url: "#"
+      - paragraph: Up to 150 guests
+      - text: From EGP 320 per guest
+    - region "Hold your date before the season fills":
+      - heading "Hold your date before the season fills" [level=2]
+      - link "Check availability":
+        - /url: "#"
+  - text: © 2026 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

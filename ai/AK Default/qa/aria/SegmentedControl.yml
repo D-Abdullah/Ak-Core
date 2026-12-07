@@ -1,0 +1,72 @@
+- region "العربية":
+  - paragraph: تحكم مقسّم
+  - group "الفترة":
+    - text: الفترة
+    - radio "اليوم"
+    - text: اليوم
+    - radio "هذا الأسبوع" [checked]
+    - text: هذا الأسبوع
+    - radio "هذا الشهر"
+    - text: هذا الشهر
+    - radio "مخصص" [disabled]
+    - text: مخصص
+  - group "طريقة العرض":
+    - text: طريقة العرض
+    - radio "قائمة" [checked]
+    - text: قائمة
+    - radio "تقويم"
+    - text: تقويم
+- region "English":
+  - paragraph: Segmented control
+  - group "Period":
+    - text: Period
+    - radio "Today"
+    - text: Today
+    - radio "This week" [checked]
+    - text: This week
+    - radio "This month"
+    - text: This month
+    - radio "Custom" [disabled]
+    - text: Custom
+  - group "View":
+    - text: View
+    - radio "List" [checked]
+    - text: List
+    - radio "Calendar"
+    - text: Calendar
+- text: light
+- group "Period":
+  - text: Period
+  - radio "Day"
+  - text: Day
+  - radio "Week" [checked]
+  - text: Week
+  - radio "Month"
+  - text: Month
+- text: dark
+- group "Period":
+  - text: Period
+  - radio "Day"
+  - text: Day
+  - radio "Week" [checked]
+  - text: Week
+  - radio "Month"
+  - text: Month
+- text: hc
+- group "Period":
+  - text: Period
+  - radio "Day"
+  - text: Day
+  - radio "Week" [checked]
+  - text: Week
+  - radio "Month"
+  - text: Month
+- text: hc-dark
+- group "Period":
+  - text: Period
+  - radio "Day"
+  - text: Day
+  - radio "Week" [checked]
+  - text: Week
+  - radio "Month"
+  - text: Month
