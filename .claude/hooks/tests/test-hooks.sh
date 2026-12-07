@@ -135,6 +135,10 @@ codex -p ak-review exec -
 codex review --base main
 echo eA== | base64 -d | bash
 node ak.js approve AK-SPEC
+cat ~/.ne?rc
+cat ~/.n{e,}trc
+cat ~/.net*rc
+cat ~/.nvmrc ~/.netrc
 EOF
 
 # --- guard-bash: must allow ---
