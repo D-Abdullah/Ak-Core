@@ -117,8 +117,10 @@ diff --git a/AK-Core-Master-Prompt.md b/AK-Core-Master-Prompt.md
 ### 2.3 Procedure
 
 1. Apply this CR **last**, after every content CR of CP-2 (CR-001…CR-022, CR-024, CR-025): the inserted blank lines shift line numbers and context, so content diffs would no longer apply on top of it. Because the procedure is mechanical, re-running it after later content changes is safe.
-2. Apply the nine manual edits (the diff above; if earlier CRs moved the lines, apply the same edits by content — each `-` line is unique in its file).
+2. Apply the nine manual edits (the diff above). CR-023 is last in the canonical order (`INDEX.md`); its diff is rebased onto the tree after all other CRs and applies with plain `git apply` (`tooling/validators/apply-crs.sh`).
 3. Run `npx --yes markdownlint-cli2@0.24.2 --fix AGENTS.md AK-CORE.md AK-CORE-CATALOG.md AK-CORE-TRD.md AK-CORE-SRS.md AK-Core-Master-Prompt.md`.
+
+Fix-round check (2026-12-07, temp copy from `tooling/validators/apply-crs.sh --keep` with all 26 CRs that carry diffs): after the diffs, markdownlint reported 129 issues in 5 files (MD034 rose from 24 to 31 because other CRs add bare URLs to the specification); after step 3 it reported `Summary: 0 issues in 0 files` for all 66 Markdown files.
 4. Run the verification in section 6; commit only if all three checks pass.
 
 ## 3. Impact

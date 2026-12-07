@@ -21,7 +21,7 @@
 
 ## 2. Changes
 
-Each location quotes the current text exactly and gives a unified diff (2 lines of context) against `agent/claude/ak-prep` at `e231a25`. All 3 hunks together pass `git apply --check` on that base. CR-017 changes plan context near line 148; no line is replaced by two CRs.
+Each location quotes the current text exactly and gives a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`. CR-017 changes plan context near line 148; no line is replaced by two CRs.
 
 ### C1. AK-CORE 3.1 tree: tooling entries created in AK-PREP
 
@@ -59,15 +59,16 @@ Proposed change:
 Proposed change:
 
 ````diff
+diff --git a/readme.md b/readme.md
 --- a/readme.md
 +++ b/readme.md
-@@ -81,5 +81,5 @@
+@@ -81,5 +81,5 @@ The target layout is defined in `AK-CORE.md` Part 3.1:
  - `apps/`: sandbox API, worker, web, admin and mobile apps
  - `libs/`: kernel, contracts, shared
 -- `tooling/`: ak-cli, nx-ak, validators, agents, doc-builder, design-qa, page-map-builder, metrics, context
 +- `tooling/`: ak-cli, nx-ak, validators, agents, claude, codex, `install-agent-setup.sh`, doc-builder, design-qa, page-map-builder, metrics, context
+ - `design/`: `ak-default/` (AK Default design system, the single source of truth; its Claude artifact is a copy synced from the signed release tag), `claude-design/` (exports), `approved/` (approved snapshots)
  - `skills/`, `catalogs/`, `schemas/`, `governance/`, `templates/`, `prompts/`, `markets/`, `infra/`, `docs/`, `ai/`
- - `AGENTS.md` and `CLAUDE.md` (imports `@AGENTS.md`)
 ````
 
 ### C3. Plan T1.1: machine setup calls the agent-setup installer
@@ -119,4 +120,4 @@ done
 node tooling/validators/check-references.mjs --strict-ids
 ```
 
-Patch check on the base commit: `git apply --check` of the combined hunks passed (2026-12-07, drafting agent).
+Patch check: `tooling/validators/apply-crs.sh` applies all CRs in canonical order with plain `git apply` (fix round, 2026-12-07, exit 0).

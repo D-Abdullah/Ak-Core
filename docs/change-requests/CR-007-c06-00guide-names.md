@@ -22,7 +22,7 @@
 
 ## 2. Changes
 
-Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply --unidiff-zero`. Current text of each changed line is the `-` line of its hunk (exact). Line 1557 is an unchanged anchor for the new 14.6.1. The `guides/` line of the 3.1 tree is in CR-002.
+Each hunk is a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`. Current text of each changed line is the `-` line of its hunk (exact). The new 14.6.1 is inserted after line 1557. The `guides/` line of the 3.1 tree is in CR-002.
 
 | Location | What changes |
 |---|---|
@@ -35,9 +35,12 @@ Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply 
 | `AK-Core-Master-Implementation-Plan.md:313` | T16.2 |
 
 ````diff
+diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -1519,13 +1519,1 @@
+@@ -1523,17 +1523,5 @@ Each platform gets its own guide because density, navigation and components diff
+ design/claude-design/
+ ├── Web/
 -│   ├── 00_Guide/
 -│   │   ├── 00-00_guide-index.html
 -│   │   ├── 00-01_brand-foundations.html      # logo usage, voice, signature element
@@ -52,19 +55,29 @@ Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply 
 -│   │   ├── 00-10_accessibility-rtl.html
 -│   │   └── tokens.json                       # copy of the token set used
 +│   ├── (00_Guide: generated into design/ak-default/guides/Web/00_Guide/, not exported here; 14.6.1)
-@@ -1541,1 +1529,1 @@
+ │   ├── 01_Home/
+ │   │   └── 01-01_home.html
+@@ -1545,9 +1533,9 @@ design/claude-design/
+ │   └── NN_<Section-Name>/NN-MM_<page-slug>.html
+ ├── APP/
 -│   ├── 00_Guide/ … (same structure, mobile-specific components: tab bar, sheets, native pickers)
 +│   ├── (00_Guide: generated into design/ak-default/guides/APP/00_Guide/; mobile-specific cards: tab bar, sheets, native pickers)
-@@ -1545,1 +1533,1 @@
+ │   ├── 01_Onboarding/01-01_splash.html, 01-02_welcome.html, 01-03_sign-in.html
+ │   └── NN_<Section-Name>/NN-MM_<screen-slug>.html
+ └── Admin/
 -    ├── 00_Guide/ … (data tables, filters, charts, form layouts, permissions UI)
 +    ├── (00_Guide: generated into design/ak-default/guides/Admin/00_Guide/; data tables, filters, charts, form layouts, permissions UI)
-@@ -1554,1 +1542,1 @@
+     ├── 01_Auth/01-01_sign-in.html, 01-02_mfa.html
+     ├── 02_Dashboard/02-01_overview.html
+@@ -1558,9 +1546,29 @@ Naming rules:
+ 
+ - Platform folders: `Web`, `APP`, `Admin` (exact case).
 -- Section folders: `NN_<Title-Case-With-Hyphens>`, `00_Guide` always first; numbering follows the information architecture order in `PAGE-CATALOG.yaml`.
 +- Section folders: `NN_<Title-Case-With-Hyphens>`, starting at `01`; `00` is reserved for the generated `00_Guide` (14.6.1), which is never exported into this tree; numbering follows the information architecture order in `PAGE-CATALOG.yaml`.
-@@ -1557,1 +1545,21 @@
--- Variants of the same page are states inside one file (state switcher), not separate files. A genuinely different layout (e.g., iOS vs Android) uses suffix `__ios` / `__android`.
-+- Variants of the same page are states inside one file (state switcher), not separate files. A genuinely different layout (e.g., iOS vs Android) uses suffix `__ios` / `__android`.
-+
+ - Files: `NN-MM_<kebab-slug>.html` where `NN` = section number, `MM` = page number within the section.
+ - Page ID = `<PLATFORM>-<NN>-<MM>` (e.g., `WEB-03-01`, `APP-01-03`, `ADM-02-01`), identical in `PAGE-CATALOG.yaml`, file metadata and frontend route definitions.
+ - Variants of the same page are states inside one file (state switcher), not separate files. A genuinely different layout (e.g., iOS vs Android) uses suffix `__ios` / `__android`.
+ 
 +### 14.6.1 Generated `00_Guide` files
 +
 +Each platform (`Web`, `APP`, `Admin`) has the same eleven guide files. They are generated from `design/ak-default/` into `design/ak-default/guides/<Web|APP|Admin>/00_Guide/`, never hand-copied and never edited, and each shows only the cards whose inventory platform matches the folder. Content and sources per file are defined in `design/ak-default/governance/governance.md` (section "Claude Design `00_Guide` files"). Guide file names follow `00-NN-<kebab-slug>.html`. Generator status: PLANNED.
@@ -84,22 +97,39 @@ Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply 
 +| `00-10-accessibility-qa.html` | WCAG 2.2 AA rules, release bar, QA method |
 +
 +The guides are regenerated after every AK Default release (14.10) and loaded into each platform's Claude project or artifact as context. No guide folder carries its own copy of the tokens: token values come only from the resolver (14.4).
-@@ -1572,1 +1580,1 @@
++
+ ## 14.7 Requirements for every exported HTML file
+ 
+@@ -1576,5 +1584,5 @@ Naming rules:
+ ## 14.8 Production order (stage D5)
+ 
 -1. `00_Guide` for each platform (Web first, then APP, then Admin), in file order.
 +1. Generate the `00_Guide` files for each platform (14.6.1) and load them into the platform's Claude project (Web first, then APP, then Admin); no prompts are run for the eleven generated files.
-@@ -1694,1 +1702,3 @@
+ 2. Critical journey pages (from `PRD` journeys marked `critical`), across platforms.
+ 3. Remaining pages by section order.
+@@ -1698,8 +1706,10 @@ Confirm you understand, then wait for the first Guide prompt.
+ ```
+ 
 -## 15.5 Guide prompt (template, one per guide file)
 +## 15.5 Guide prompt (template; only for projects that do not use AK Default)
 +
 +With AK Default the eleven `00_Guide` files are generated (14.6.1) and this template is not used. It applies only when an ADR replaces AK Default with another design system.
-@@ -1697,1 +1707,1 @@
+ 
+ ```text
 -Create <PLATFORM>/00_Guide/<NN-MM>_<slug>.html — "<Guide title>".
 +Create <PLATFORM>/00_Guide/00-<NN>-<slug>.html — "<Guide title>".
+ Goal: <what this guide page defines and why>.
+ Must include: <explicit checklist, e.g., for 00-07 components: Button (primary, secondary, ghost,
+diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementation-Plan.md
 --- a/AK-Core-Master-Implementation-Plan.md
 +++ b/AK-Core-Master-Implementation-Plan.md
-@@ -313,1 +313,1 @@
+@@ -345,5 +345,5 @@ Lane-B early start allowed from week 14 for T15.1–T15.3, after the last data f
+ | T15.3 | `page-map-builder` with master/guide/page prompt templates | CC/frontend-builder | tool | FR-121; Playwright test |
+ | T16.1 | Sandbox brand (neutral premium) + art direction; generated `PAGE-MAP.html` | CC + OW | `design/brand`, PAGE-MAP | Owner likes direction |
 -| T16.2 | Owner runs sandbox `00_Guide` prompts in Claude Design (Web/APP/Admin); exports ZIP + manifest | OW | exports | Manifest valid |
 +| T16.2 | Generate the sandbox `00_Guide` files (Web/APP/Admin) from AK Default into `design/ak-default/guides/` and load them into the Claude projects | CC | guides | 11 files per platform; two generator runs give identical sha256 |
+ | T16.3 | `design:ingest` + `design:qa` (sandboxed browser, matrix, axe, tokens, targets, scorecard, corrective prompts, script inventory) | CC/frontend-builder + CX | `tooling/design-qa` | FR-123…125, 146; ACC-20 |
+ | T17.1 | Design QA on sandbox exports; corrective rounds; approval snapshot | CC/design-intake + OW | report, `design/approved/` | FR-126; `AK-DESIGN` |
 ````
 
 ## 3. Impact
@@ -127,8 +157,7 @@ Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply 
 ## 6. Verification
 
 ```bash
-f=$(mktemp); awk '/^````diff$/{f=1;next}/^````$/{f=0}f' docs/change-requests/CR-007-c06-00guide-names.md > "$f"
-git apply --unidiff-zero --check "$f"                           # before applying
+tooling/validators/apply-crs.sh   # all CRs in canonical order, plain git apply, temp copy (before applying)
 grep -c '00-00_guide-index\|00-10_accessibility-rtl' AK-CORE.md   # after: expect 0
 grep -c '^| `00-[01][0-9]-' AK-CORE.md                            # after: expect 11
 # names in 14.6.1 equal the governance list

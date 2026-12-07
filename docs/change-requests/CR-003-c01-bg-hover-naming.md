@@ -20,18 +20,23 @@
 
 ## 2. Changes
 
-Zero-context hunk against branch `agent/claude/ak-prep`; apply with `git apply --unidiff-zero`. Independent of CR-004/CR-005, which change the neighbouring lines 1498, 1500 and 1501.
+Each hunk is a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`. CR-004/CR-005 change the neighbouring lines 1498, 1500 and 1501 later in the canonical order; their diffs are written against the tree after this CR.
 
 ### `AK-CORE.md:1499` (14.4 Tiers)
 
 Current text (exact): `- Tiers: **primitive** (raw palette, type scale, spacing scale, radii, shadows, durations) → **semantic** (\`color.bg.surface\`, \`color.text.muted\`, \`color.action.primary.bg\`, \`space.inset.md\`, \`motion.duration.enter\`) → **component** (\`button.primary.bg.hover\`).`
 
 ````diff
+diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -1499,1 +1499,1 @@
+@@ -1503,5 +1503,5 @@ Anti-generic policy — reject a design that: looks like a generic SaaS template
+ 
+ - Format: W3C Design Tokens Community Group (DTCG) format (`$value`, `$type`, `$description`), stored in `libs/shared/design-tokens/tokens.json`.
 -- Tiers: **primitive** (raw palette, type scale, spacing scale, radii, shadows, durations) → **semantic** (`color.bg.surface`, `color.text.muted`, `color.action.primary.bg`, `space.inset.md`, `motion.duration.enter`) → **component** (`button.primary.bg.hover`).
 +- Tiers: **primitive** (raw palette, type scale, spacing scale, radii, shadows, durations) → **semantic** (`color.bg.surface`, `color.text.muted`, `color.action.primary.bg`, `space.inset.md`, `motion.duration.enter`) → **component** (`button.primary.bg-hover`, CSS variable `--button-primary-bg-hover`). A node in a token path is either a token or a group, never both (DTCG 2025.10): interaction states are hyphenated leaf names (`bg-hover`, `bg-active`), never child segments of another token.
+ - Modes: light, dark, high-contrast; direction-agnostic (logical properties).
+ - Build: Style Dictionary (or equivalent) generates CSS custom properties (Web/Admin), a TypeScript theme object (Expo), and the token block embedded in every Claude Design export.
 ````
 
 ## 3. Impact
@@ -55,8 +60,7 @@ Current text (exact): `- Tiers: **primitive** (raw palette, type scale, spacing 
 ## 6. Verification
 
 ```bash
-f=$(mktemp); awk '/^````diff$/{f=1;next}/^````$/{f=0}f' docs/change-requests/CR-003-c01-bg-hover-naming.md > "$f"
-git apply --unidiff-zero --check "$f"          # before applying
+tooling/validators/apply-crs.sh   # all CRs in canonical order, plain git apply, temp copy (before applying)
 grep -cF 'button.primary.bg.hover' AK-CORE.md    # after: expect 0
 grep -cF 'button.primary.bg-hover' AK-CORE.md    # after: expect 1
 ```

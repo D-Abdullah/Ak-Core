@@ -22,7 +22,7 @@
 
 ## 2. Changes
 
-Each location below quotes the current text exactly and gives a unified diff (2 lines of context) against branch `agent/claude/ak-prep` at `e231a25`. All 22 hunks together pass `git apply --check` on that base. Where another CR changes a neighbouring line, apply by exact-text replacement of the quoted current text (see §3, overlaps).
+Each location below quotes the current text exactly and gives a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`.
 
 ### C1. Plan header: duration note
 
@@ -90,33 +90,13 @@ Proposed change:
  → W10–W14 gated modules → R2 → W15–W17 design pipeline → W18–W21 frontend kernel → W22–W23 staging/restore/verification → W24 1.0
 ````
 
-### C4. Plan section 5: Day 0 item D0.5
+### C4–C5. Plan section 5: Day 0 items D0.5 and D0.7 (one hunk)
 
-`AK-Core-Master-Implementation-Plan.md`, line 100. Current text:
+`AK-Core-Master-Implementation-Plan.md`, lines 100–102. D0.5 and D0.7 are two lines apart, so they form one hunk (the former separate hunks C4 and C5 overlapped in their context and could not be applied in sequence). D0.6 is context here; its wording is changed by CR-012. Current text:
 
 ````text
 | D0.5 | Put the nine canonical files into an empty folder `ak-core/` | Files present (`readme.md` lowercase) |
-````
-
-Proposed change:
-
-````diff
---- a/AK-Core-Master-Implementation-Plan.md
-+++ b/AK-Core-Master-Implementation-Plan.md
-@@ -98,5 +98,5 @@
- | D0.4 | Free/sandbox accounts: Sentry, Cloudflare R2 (or local MinIO), Stripe test mode, one regional payment sandbox (OQ-05), Mailpit locally | Credentials in a password manager, never in files |
- | D0.4b | Identity and mobile accounts (needed by week 7 and week 20): Google Cloud OAuth client (test), Expo account, Firebase project (FCM), Apple Developer Program (Sign in with Apple, APNs, iOS builds; optional: without it the iOS items become `Should@1.0` and are verified after 1.0), Meta WhatsApp Business test number (optional; SMS/email channels cover OTP otherwise) | Test credentials stored in the password manager; the iOS route recorded (EAS Build of the sandbox app only, by ADR under SEC-04, or deferred) |
--| D0.5 | Put the nine canonical files into an empty folder `ak-core/` | Files present (`readme.md` lowercase) |
-+| D0.5 | Repository `ak-core` holds the nine canonical files (it exists before AK-PREP; AK-PREP restructures it per `AK-CORE.md` 3.1) | Files present (`readme.md` lowercase) |
- | D0.6 | Before 14 Dec 2026: export any standalone Claude Design projects you need as ZIP and migrate design systems | Archives stored locally |
- | D0.7 | Open VS Code in the folder, start Claude Code, paste `MP-ORCH` from `AK-Core-Master-Prompt.md` | AK0 begins |
-````
-
-### C5. Plan section 5: Day 0 item D0.7
-
-`AK-Core-Master-Implementation-Plan.md`, line 102. Current text:
-
-````text
+| D0.6 | Before 14 Dec 2026: export any standalone Claude Design projects you need as ZIP and migrate design systems | Archives stored locally |
 | D0.7 | Open VS Code in the folder, start Claude Code, paste `MP-ORCH` from `AK-Core-Master-Prompt.md` | AK0 begins |
 ````
 
@@ -125,8 +105,11 @@ Proposed change:
 ````diff
 --- a/AK-Core-Master-Implementation-Plan.md
 +++ b/AK-Core-Master-Implementation-Plan.md
-@@ -100,5 +100,5 @@
- | D0.5 | Put the nine canonical files into an empty folder `ak-core/` | Files present (`readme.md` lowercase) |
+@@ -98,7 +98,7 @@
+ | D0.4 | Free/sandbox accounts: Sentry, Cloudflare R2 (or local MinIO), Stripe test mode, one regional payment sandbox (OQ-05), Mailpit locally | Credentials in a password manager, never in files |
+ | D0.4b | Identity and mobile accounts (needed by week 7 and week 20): Google Cloud OAuth client (test), Expo account, Firebase project (FCM), Apple Developer Program (Sign in with Apple, APNs, iOS builds; optional: without it the iOS items become `Should@1.0` and are verified after 1.0), Meta WhatsApp Business test number (optional; SMS/email channels cover OTP otherwise) | Test credentials stored in the password manager; the iOS route recorded (EAS Build of the sandbox app only, by ADR under SEC-04, or deferred) |
+-| D0.5 | Put the nine canonical files into an empty folder `ak-core/` | Files present (`readme.md` lowercase) |
++| D0.5 | Repository `ak-core` holds the nine canonical files (it exists before AK-PREP; AK-PREP restructures it per `AK-CORE.md` 3.1) | Files present (`readme.md` lowercase) |
  | D0.6 | Before 14 Dec 2026: export any standalone Claude Design projects you need as ZIP and migrate design systems | Archives stored locally |
 -| D0.7 | Open VS Code in the folder, start Claude Code, paste `MP-ORCH` from `AK-Core-Master-Prompt.md` | AK0 begins |
 +| D0.7 | Open VS Code in the folder, start Claude Code and run the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`); after AK-PREP closes, paste `MP-ORCH` from `AK-Core-Master-Prompt.md` | AK-PREP closed (`ai/prep/HANDOFF.md`), then AK0 begins |
@@ -658,4 +641,4 @@ print("A.1 examples parse")
 EOF
 ```
 
-Patch check on the base commit (before applying): `git apply --check` of the combined hunks passed (2026-12-07, run by the drafting agent).
+Patch check: `tooling/validators/apply-crs.sh` applies all CRs in canonical order with plain `git apply` (fix round, 2026-12-07, exit 0).

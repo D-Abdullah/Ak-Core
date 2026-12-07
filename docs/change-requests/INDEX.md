@@ -1,0 +1,96 @@
+# Change request index (CP-2)
+
+Status of every CR: `PROPOSED`. Only the owner approves (CP-2). This index was written in the CP-2 fix round on 2026-12-07,
+against base `c5b76a4` on branch `agent/claude/ak-prep`.
+
+Recommendation key: **APPROVE** — one fix, no choice needed. **OWNER-CHOICE** — the CR asks for a choice; the recommended
+option is named. **DEFER** — not ready for a decision now.
+
+## 1. Change requests
+
+| CR | Title | Class | Sources | Impacted docs | Recommendation |
+|---|---|---|---|---|---|
+| [CR-001](CR-001-ak-prep-stage.md) | Pre-stage AK-PREP before AK0 (no week shift) | process (+ schema A.1) | D-01; GAP-004, GAP-009, GAP-010, GAP-034 | Plan, `AK-CORE.md`, Master Prompt, `AGENTS.md`, `readme.md` | APPROVE (option A; field name `akBuild`) |
+| [CR-002](CR-002-ak-default-location.md) | AK Default lives in `design/ak-default/`; Claude artifact is a synced copy | spec-text (+ process) | D-02, D-07, D-11; PD-007…PD-009; GAP-022; CONFLICT-PREP-005 | `AK-CORE.md`, `AGENTS.md`, `readme.md` | APPROVE |
+| [CR-003](CR-003-c01-bg-hover-naming.md) | C-01: `bg-hover` naming | spec-text (design) | C-01; CF-DS-02; GAP-014 | `AK-CORE.md` | APPROVE |
+| [CR-004](CR-004-c02-resolver-only-input.md) | C-02: the resolver is the only token input | spec-text (design) | C-02; CF-DS-05; GAP-014; CONFLICT-PREP-005 | `AK-CORE.md`, `AK-CORE-SRS.md` | APPROVE |
+| [CR-005](CR-005-c03-four-modes-hc-dark.md) | C-03: four modes (light/dark/hc/hc-dark) | spec-text (design) | C-03; CF-DS-03; GAP-014 | `AK-CORE.md`, `AK-CORE-SRS.md`, Master Prompt | APPROVE |
+| [CR-006](CR-006-c04-resolver-version.md) | C-04: resolver `version` is `"2025.10"` (row carried by CR-017) | spec-text | C-04; CF-DS-05; GAP-014, GAP-020 | none directly (row in `AK-CORE-TRD.md` §20 via CR-017) | APPROVE (no diff of its own) |
+| [CR-007](CR-007-c06-00guide-names.md) | C-06: generated `00_Guide` file names | spec-text (design) + process | C-06; CF-DS-04 | `AK-CORE.md`, Plan | APPROVE |
+| [CR-008](CR-008-c07-self-hosted-woff2.md) | C-07: self-hosted WOFF2 fonts | spec-text (design + security) | C-07; CF-DS-05; GAP-014; CONFLICT-PREP-010 | `AK-CORE.md` | APPROVE |
+| [CR-009](CR-009-cf-ds-dispositions.md) | Dispositions of the path-analysis conflicts CF-DS-01…06 | process (+ spec-text) | Path analysis §4–§6; D-01…D-11; PD-007…PD-009 | `AGENTS.md` | APPROVE (option A) |
+| [CR-010](CR-010-codex-adapters-no-mcp.md) | Codex through `tooling/agents/` adapters only; no Codex MCP server | spec-text (+ process, infra) | D-05; PD-004…PD-006; GAP-007, GAP-011, GAP-035, GAP-036; CONFLICT-PREP-003, -006 | `AK-CORE.md`, CATALOG, SRS, Plan, Master Prompt, `AGENTS.md` | APPROVE (option A; model sub-option 1) |
+| [CR-011](CR-011-ds-release-artifact-sync.md) | AK Default release and Claude artifact sync (14.10) | process + spec-text | D-02, D-06, D-07, D-09…D-11, D-13; PD-008…PD-011; GAP-027; CONFLICT-PREP-013 | `AK-CORE.md` | APPROVE (option A; proof on the GitHub Release) |
+| [CR-012](CR-012-export-verification.md) | Export verification against an independent file list | spec-text + process | GAP-001, GAP-031, GAP-033, GAP-039; CONFLICT-PREP-001, -011, -022; PD-009 | `AK-CORE.md`, SRS, Plan (D0.6) | APPROVE (option A) |
+| [CR-013](CR-013-permission-baseline.md) | Permission baseline that matches real paths | spec-text (+ infra) | PD-002, PD-003; GAP-008; CONFLICT-PREP-002 | `AK-CORE.md` | APPROVE (option A) |
+| [CR-014](CR-014-grok-build-rename.md) | Cursor → Grok Build (CLI `grok`); D-citation rule | spec-text | D-12; GAP-006 | `AK-CORE.md`, BRS, SRS, TRD, CATALOG, `readme.md` | APPROVE (option A; rename PARTIALLY_VERIFIED, date and CLI ASSUMPTION) |
+| [CR-015](CR-015-findings-schema.md) | One findings schema in `schemas/` with `confidence` | schema | GAP-012; CONFLICT-PREP-016 | `AK-CORE.md`, Master Prompt, TRD | APPROVE (option A; location `schemas/`) |
+| [CR-016](CR-016-gates-state-locations.md) | Gates per transition; state and conflict locations | process (+ spec-text) | GAP-015, GAP-016; CONFLICT-PREP-007 | `AK-CORE.md`, CATALOG, Plan, Master Prompt | APPROVE (option A; conflicts sub-choice 1) |
+| [CR-017](CR-017-version-matrix.md) | One version matrix (TRD §20), one pin registry, Node line | spec-text (+ infra for option b) | GAP-013, GAP-020; CONFLICT-PREP-021; PD-007; T1; ADR-0003 | TRD, `AK-CORE.md`, CATALOG, SRS, PRD (option b adds BRS, Plan, `readme.md`, `.nvmrc`) | OWNER-CHOICE: Node line **a** (keep Node 24, pin 24.23.0, Node 26 CI job) |
+| [CR-018](CR-018-traceability-undefined-ids.md) | Traceability: `example` fences, NFR trace, BR trace | spec-text (+ checker) | GAP-017, GAP-030 | `AK-CORE.md`, SRS, PRD, Plan, `tooling/validators/` (checker + test) | APPROVE (option a) |
+| [CR-019](CR-019-fr181-signing-split.md) | Split FR-181: sign at R1, verify at 1.0 (FR-185) | scope + spec-text | GAP-018 | SRS, Plan | APPROVE (option a) |
+| [CR-020](CR-020-p18-approval.md) | P18 never carries an approval | process (+ spec-text) | GAP-019; `AGENTS.md` rule 4 | Master Prompt, `AK-CORE.md` | APPROVE (option A) |
+| [CR-021](CR-021-tooling-layout.md) | 3.1 tree includes the AK-PREP tooling | spec-text (layout) | CONFLICT-PREP-008; PD-007 | `AK-CORE.md`, Plan, `readme.md` | APPROVE (option A) |
+| [CR-022](CR-022-token-source-of-truth.md) | Token source of truth: `design/ak-default/`, generated `libs/shared/design-tokens` | spec-text (architecture) | CONFLICT-PREP-005; D-02; C-02 | `AK-CORE.md`, TRD, Plan | APPROVE (option A); its P31 follow-up is deferred (section 5) |
+| [CR-023](CR-023-markdown-format-only.md) | Markdown format-only fixes | spec-text (format only) | `ai/prep/evidence/prep04-markdownlint.txt` | `AK-CORE.md`, CATALOG, TRD, SRS, `AGENTS.md`, Master Prompt | APPROVE (option a; applied last, then `--fix`) |
+| [CR-024](CR-024-kernel-layout-adr.md) | Kernel library layout (ADR-0021, proposed) | spec-text + ADR | GAP-003 | `AK-CORE.md`, TRD, Plan, `readme.md` | OWNER-CHOICE: **A** platform-first |
+| [CR-025](CR-025-spec-consistency-batch.md) | Specification consistency batch S01–S10g | spec-text (S06, S07 process/scope) | GAP-028…GAP-030, GAP-037…GAP-040; CONFLICT-PREP-018, -022 | `AK-CORE.md`, TRD, CATALOG, Plan | OWNER-CHOICE per section: S01 **a**, S05 **a**, S07 **a**; all other sections APPROVE |
+| [CR-026](CR-026-plan-sequencing.md) | Plan sequencing: T2.4 via adapters, T3.7 Grok Build ADR, Serena timing | process | GAP-025; G08 F5, F7, F8; D-12 | Plan, Master Prompt | OWNER-CHOICE: Serena **A** (stay at T4.8, `rg` fallback) |
+| [CR-027](CR-027-review-approval-policy.md) | Review approvals on `main` for a single owner (21.4) | process | CONFLICT-PREP-012; PD-011 | `AK-CORE.md` | OWNER-CHOICE: **a** (approvals = available human reviewers; agent reviews required) |
+
+## 2. Canonical apply order
+
+```text
+001 002 003 004 005 006 007 008 009 010 011 012 013 014 015 016 017 018 019 020 021 022 024 025 026 027 023
+```
+
+CR-023 (format only) is always last; after its diff, run
+`npx --yes markdownlint-cli2@0.24.2 --fix AGENTS.md AK-CORE.md AK-CORE-CATALOG.md AK-CORE-TRD.md AK-CORE-SRS.md AK-Core-Master-Prompt.md`
+(CR-023 §2.3). Each CR's diffs are written against the tree after all earlier CRs in this order and apply with plain
+`git apply` (no `-C0`, no `--unidiff-zero`). CR-006 has no diff (its row is in CR-017). Line numbers quoted in CR prose
+refer to base `c5b76a4`.
+
+## 3. Apply and check
+
+```bash
+tooling/validators/apply-crs.sh                 # all CRs, temp copy; the working tree is not touched
+tooling/validators/apply-crs.sh 001 002 005     # a subset, in canonical order; stops at the first failing CR (here CR-005, which needs CR-003/CR-004)
+tooling/validators/apply-crs.sh --keep          # keep the temp copy to run validators inside it
+tooling/validators/apply-crs.sh --in-place      # after owner approval only: apply to the working tree
+```
+
+Fix-round result (2026-12-07): all 26 CRs with diffs (123 blocks) applied with exit 0. In the kept temp copy, after the
+CR-023 `--fix` step: `node tooling/validators/check-references.mjs --strict-ids` → `brokenLinks` 0, 89 unresolved ID
+references (16 IDs), none in a specification file (all in CR files, `docs/handoffs/`, `ai/prep/` and
+`design/ak-default/governance/`, which quote dangling IDs on purpose), `exampleReferencesExempted` 11;
+`npx --yes markdownlint-cli2@0.24.2 "**/*.md"` → 0 issues in 67 files (129 in 5 files before the `--fix` step); `node --test 'tooling/validators/tests/*.test.mjs'`
+→ 3 pass. Base `c5b76a4` for comparison: 125 unresolved ID references, 133 markdownlint issues.
+
+If the owner rejects a CR, every later CR that touches the same lines must be re-issued against the tree at that time;
+`apply-crs.sh` with the approved subset shows which ones fail.
+
+## 4. Mutually exclusive pairs and dependencies
+
+| Pair | Lines | Resolution |
+|---|---|---|
+| CR-015 C2 ↔ CR-010 C4 | `AK-CORE.md` 23.3 review adapter, `--output-schema` line (base :2165) | CR-010 owns the line; CR-015 C2 is dropped. If CR-010 is rejected, CR-015 C2 is re-issued |
+| CR-006 (29.1 row) ↔ CR-017 (29.1 table removed) | `AK-CORE.md` 29.1 | The DTCG row moves into CR-017's TRD §20 matrix; CR-006 has no diff. If CR-017 is rejected, CR-006 is re-issued with a 29.1 hunk |
+| CR-017 option a ↔ option b | Node baseline | Pick one; the option-b block (fence info string `diff option-b`) is not applied by `apply-crs.sh` and is re-issued if chosen |
+| CR-025 S03 depends on CR-004, CR-005 | `AK-CORE.md` 14.7 `Tokens` and toolbar lines | S03 keeps the resolver and four-mode wording; re-issue if CR-004 or CR-005 is rejected |
+| CR-025 S10a depends on CR-014 | `AK-CORE.md` 1.1 AI Control Plane row | S10a keeps "Grok Build"; re-issue if CR-014 is rejected |
+| CR-012 ↔ CR-025 S08 | 14.1.1, 15.7 step 2, FR-123 | Aligned (CONFLICT-PREP-022): hashes are compared only with the owner-recorded file list and `PAGE-CATALOG.yaml`; the manifest records the result |
+| CR-026 ↔ CR-010 C13 | Plan T3.6 | CR-010 owns T3.6; CR-026 changes only T2.4, adds T3.7 and DD-05 |
+
+## 5. Deferred follow-ups (no diff in this round)
+
+| Item | Source | Why deferred | Proposed path |
+|---|---|---|---|
+| Tool and MCP IDs without the `tool-`/`mcp-` prefix in CATALOG Part 9 (`axe-core`, `storybook`, `git`) | CONFLICT-PREP-019; CR-025 D4 | Renames catalog IDs that the registry YAML (created in AK3) will use | Follow-up CR before T4.4 (registry) |
+| Guide prompts in 15.3 PAGE-MAP, FR-121 and T15.3 assume hand-written `00_Guide` prompts | CONFLICT-PREP-015; CR-007 §3 | Wording depends on the generator output (PREP-07) | Follow-up CR to CR-007 after the generator exists |
+| Per-project `tokens.json` in P31 and CATALOG `ak-art-direction` | CONFLICT-PREP-014; CR-022 §3 | Owner decision on the brand-layer model | Follow-up CR after CR-004/CR-022 are decided |
+| AK4/AK5/AK7 upper effort estimates exceed their weeks | GAP-025 (rest); G08 | Needs a plan re-baseline by the owner | Owner re-baseline in a separate plan CR |
+| CR-025 D1–D5 (pack IDs, version labels, ADR fitness functions, `PROPOSED` status use, plan rows owned by CR-001) | CR-025 "Deferred items" | Naming decisions or later stages | As listed in CR-025 |
+| ACC case for FR-123 ("archive missing one listed file → rejected") | CR-012 §3 | Belongs with the ACC/traceability work | Follow-up with T4.3 validators |
+| ID-bearing requirement for BR-10; BG → FR/NFR metric mapping | CR-018 §3 | New requirements need owner scope approval | Follow-up CR |
+| Repository visibility (plan D0.2 says private; GitHub shows public) | CONFLICT-PREP-017 | Owner decision | Owner, then plan text |
+| `ai/prep/CONFLICTS.md` row CONFLICT-PREP-012 still says "CR-011" | this index | CR files only in this round | Orchestrator updates the row to CR-027 |

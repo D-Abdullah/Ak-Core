@@ -38,10 +38,11 @@
 | 5 | `AK-Core-Master-Implementation-Plan.md:219` | `FR-040…065` → `FR-040…043, FR-050…065` |
 | 6 | `AK-CORE-SRS.md:277–297` | NFR table gains a `Trace` column (BG/BR/JRN/FEAT); mapping below |
 | 7 | `AK-CORE-PRD.md:169` (after the §7 table) | New §7.1 "Business rule trace" table, BR-01…BR-15 → CAP → FEAT → SRS IDs; three gaps stated, not hidden |
+| 8 | `tooling/validators/check-references.mjs` summary; new `tooling/validators/tests/check-references.test.mjs` | Summary prints `exampleReferencesExempted`; `node:test` file covers the exemption (§2.1) |
 
 The NFR and BR mappings are the drafter's proposal from the requirement texts (BRS §2 goals, PRD §7 capabilities, SRS FR/SEC/AIS rows); the owner should check them row by row. Mapping notes: NFR-16 (portability) traces to BR-14 (stack-neutral governance) because no BG covers provider independence; BR-11 is enforced by SEC-02/SEC-04 and the SRS §2.4 constraint; BR-07, BR-10 and BR-14 have no ID-bearing requirement and are marked *gap*.
 
-```diff
+````diff
 diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
@@ -175,6 +176,76 @@ diff --git a/AK-CORE-PRD.md b/AK-CORE-PRD.md
 +| BR-15 | CAP-05, CAP-11 | FEAT-17, FEAT-39 | FR-042, FR-201, SEC-03, SEC-07, AIS-05 | — |
 +
  ## 8. Feature details and edge cases
+````
+
+### 2.1 Exemption count and test (fix round)
+
+The `example` exemption must stay visible: the checker prints the number of exempted references in its summary (`exampleReferencesExempted`), and a `node:test` file proves the three behaviours (IDs in `example` fences are exempt and counted; IDs in ordinary fences and prose are still reported; the flag ends with its fence). This second diff applies after the diff above. Run the test with `node --test 'tooling/validators/tests/*.test.mjs'` (3 tests passed on Node 24.16.0 in a scratch copy with all CRs applied, 2026-12-07).
+
+```diff
+diff --git a/tooling/validators/check-references.mjs b/tooling/validators/check-references.mjs
+--- a/tooling/validators/check-references.mjs
++++ b/tooling/validators/check-references.mjs
+@@ -114,4 +114,5 @@ const graph = {
+     files: files.length, links: links.length, brokenLinks: brokenLinks.length,
+     idsDefined: defs.size, idReferences: refs.length, unresolvedIdReferences: unresolved.length,
++    exampleReferencesExempted: refs.filter((r) => r.example).length,
+     unresolvedIds: [...new Set(unresolved.map((r) => r.id))].length,
+     backtickPaths: paths.length, backtickPathsMissing: paths.filter((p) => !p.exists).length,
+diff --git a/tooling/validators/tests/check-references.test.mjs b/tooling/validators/tests/check-references.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tooling/validators/tests/check-references.test.mjs
+@@ -0,0 +1,49 @@
++// Tests for tooling/validators/check-references.mjs (node:test, no dependencies; Node >= 22).
++// Run: node --test 'tooling/validators/tests/*.test.mjs'
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const checker = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'check-references.mjs');
++const fence = '```';
++
++const run = (files) => {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-refs-'));
++  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), text);
++  const r = spawnSync(process.execPath, [checker, '--root', dir, '--strict-ids'], { encoding: 'utf8' });
++  fs.rmSync(dir, { recursive: true, force: true });
++  return { status: r.status, summary: JSON.parse(r.stdout.split('\n')[0]), out: r.stdout };
++};
++
++const defined = '| FR-001 | A defined requirement |\n\nSee FR-001.\n';
++
++test('IDs inside example fences are exempt and counted in the summary', () => {
++  const doc = `${defined}\n${fence}yaml example\nrequirementRefs: [FR-031, FR-032]\n${fence}\n\n${fence}json example\n{ "scope": "FR-088" }\n${fence}\n`;
++  const r = run({ 'a.md': doc });
++  assert.equal(r.status, 0, r.out);
++  assert.equal(r.summary.exampleReferencesExempted, 3);
++  assert.equal(r.summary.unresolvedIdReferences, 0);
++  assert.doesNotMatch(r.out, /UNRESOLVED-ID/);
++});
++
++test('IDs in ordinary fences and prose are still reported', () => {
++  const doc = `${defined}\n${fence}yaml\nrequirementRefs: [FR-031]\n${fence}\n\nProse cites FR-099.\n`;
++  const r = run({ 'a.md': doc });
++  assert.equal(r.status, 1);
++  assert.equal(r.summary.exampleReferencesExempted, 0);
++  assert.equal(r.summary.unresolvedIdReferences, 2);
++  assert.match(r.out, /UNRESOLVED-ID a\.md:\d+ FR-031/);
++  assert.match(r.out, /UNRESOLVED-ID a\.md:\d+ FR-099/);
++});
++
++test('the example flag ends with its fence', () => {
++  const doc = `${defined}\n${fence}yaml example\nx: FR-031\n${fence}\n\nAfter the fence FR-032 is real text.\n`;
++  const r = run({ 'a.md': doc });
++  assert.equal(r.status, 1);
++  assert.equal(r.summary.exampleReferencesExempted, 1);
++  assert.match(r.out, /UNRESOLVED-ID a\.md:\d+ FR-032/);
++});
 ```
 
 ## 3. Impact
@@ -206,8 +277,9 @@ For the BR trace: a separate §7.1 table (recommended) versus a new "Rules enfor
 ## 6. Verification (after applying)
 
 ```sh
-awk '/^```diff$/{f=1;next} /^```$/{f=0} f' docs/change-requests/CR-018-traceability-undefined-ids.md > "$TMPDIR/cr018.patch"
-git apply --check "$TMPDIR/cr018.patch"
+tooling/validators/apply-crs.sh 001 002 003 004 005 006 007 008 009 010 011 012 013 014 015 016 017 018   # temp copy, plain git apply
+node --test 'tooling/validators/tests/*.test.mjs'                                    # expect 3 pass, 0 fail
+node tooling/validators/check-references.mjs | grep -o '"exampleReferencesExempted":[0-9]*'   # count of exempted references
 node tooling/validators/check-references.mjs --strict-ids | grep -E 'UNRESOLVED-ID (AK-CORE|AK-Core-)'   # expect no output
 grep -c '^| NFR-.* | [A-Z][A-Z]*-[0-9]' AK-CORE-SRS.md                                              # expect 19
 grep -c '^| BR-' AK-CORE-PRD.md                                                                      # expect 15

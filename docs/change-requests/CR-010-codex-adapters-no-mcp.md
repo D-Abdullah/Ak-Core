@@ -15,12 +15,12 @@
 
 External facts (all from `ai/prep/research/codex-docs-2026-12-06.md`, accessed 2026-12-06):
 
-- `codex mcp-server` and the `codex-mcp-server` binary were removed in Codex CLI 0.154.0 — https://learn.chatgpt.com/docs/mcp-server.md and https://learn.chatgpt.com/docs/changelog — VERIFIED; absent in the installed 0.173.0/0.174.0 (`ai/prep/evidence/prep-01/codex-cli-checks.txt`, PD-005). The successor `codex app-server` is experimental JSON-RPC, not MCP — VERIFIED. D-05's "Codex MCP server registered in Claude Code" therefore cannot be done (CONFLICT-PREP-003, accepted as PD-005).
-- `--full-auto` has been removed (not "deprecated", as `AK-CORE.md:2148` and `AK-CORE-CATALOG.md:780` say) — https://learn.chatgpt.com/docs/non-interactive-mode.md — VERIFIED.
+- `codex mcp-server` and the `codex-mcp-server` binary were removed in Codex CLI 0.154.0 — <https://learn.chatgpt.com/docs/mcp-server.md> and <https://learn.chatgpt.com/docs/changelog> — VERIFIED; absent in the installed 0.173.0/0.174.0 (`ai/prep/evidence/prep-01/codex-cli-checks.txt`, PD-005). The successor `codex app-server` is experimental JSON-RPC, not MCP — VERIFIED. D-05's "Codex MCP server registered in Claude Code" therefore cannot be done (CONFLICT-PREP-003, accepted as PD-005).
+- `--full-auto` has been removed (not "deprecated", as `AK-CORE.md:2148` and `AK-CORE-CATALOG.md:780` say) — <https://learn.chatgpt.com/docs/non-interactive-mode.md> — VERIFIED.
 - `codex exec` has no `-a/--ask-for-approval` flag; approval is set with `-c approval_policy="never"` or in a profile — `codex exec --help` (0.173.0) — VERIFIED.
-- Profiles are separate files `~/.codex/<name>.config.toml`, selected with `-p/--profile`; `[profiles.<name>]` tables and the `profile = "…"` selector are no longer read — https://learn.chatgpt.com/docs/config-file/config-advanced.md — VERIFIED. `codex exec review` takes no `-p` or `-s` — local `--help` — VERIFIED.
-- In `workspace-write`, `.git` is read-only, so Codex cannot commit — https://learn.chatgpt.com/docs/agent-approvals-security.md — VERIFIED (doc); commit consequence PARTIALLY_VERIFIED.
-- Model: the docs recommend `gpt-6.2-astra` / `gpt-6.2-sol` (https://learn.chatgpt.com/docs/models.md, VERIFIED), but the owner's account catalog lists neither (`codex debug models`, VERIFIED locally). PD-004 sets `gpt-6-luna` temporarily (review effort high, task effort medium); learn.chatgpt.com/docs/pricing, 2026-12-06, VERIFIED per PD-004.
+- Profiles are separate files `~/.codex/<name>.config.toml`, selected with `-p/--profile`; `[profiles.<name>]` tables and the `profile = "…"` selector are no longer read — <https://learn.chatgpt.com/docs/config-file/config-advanced.md> — VERIFIED. `codex exec review` takes no `-p` or `-s` — local `--help` — VERIFIED.
+- In `workspace-write`, `.git` is read-only, so Codex cannot commit — <https://learn.chatgpt.com/docs/agent-approvals-security.md> — VERIFIED (doc); commit consequence PARTIALLY_VERIFIED.
+- Model: the docs recommend `gpt-6.2-astra` / `gpt-6.2-sol` (<https://learn.chatgpt.com/docs/models.md>, VERIFIED), but the owner's account catalog lists neither (`codex debug models`, VERIFIED locally). PD-004 sets `gpt-6-luna` temporarily (review effort high, task effort medium); learn.chatgpt.com/docs/pricing, 2026-12-06, VERIFIED per PD-004.
 - `developers.openai.com/codex/*` now 308-redirects to `learn.chatgpt.com/docs/*` — VERIFIED.
 
 Spec problems:
@@ -32,7 +32,7 @@ Spec problems:
 
 ## 2. Changes
 
-Each location quotes the current text exactly and gives a unified diff (2 lines of context) against `agent/claude/ak-prep` at `e231a25`. All 15 hunks together pass `git apply --check` on that base.
+Each location quotes the current text exactly and gives a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`.
 
 Dependencies on other CRs:
 
@@ -364,15 +364,16 @@ Proposed change:
 Proposed change:
 
 ````diff
+diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementation-Plan.md
 --- a/AK-Core-Master-Implementation-Plan.md
 +++ b/AK-Core-Master-Implementation-Plan.md
-@@ -124,5 +124,5 @@
+@@ -158,5 +158,5 @@ AK-PREP is a pre-stage (owner decision D-01). It takes no plan week, so R1 (week
  |---|---|---|---|---|
- | T0.1 | Re-run document validation (structure, anchors, JSON/YAML, ID references) | CC | Validation report | Zero errors |
+ | T0.1 | Re-run document validation (structure, anchors, JSON/YAML, ID references) with the AK-PREP checkers (`tooling/validators/check-references.mjs`); reuse the AK-PREP briefs where the documents did not change | CC | Validation report | Zero errors |
 -| T0.2 | Codex adversarial review of the full package (P21 document mode), run manually by the owner: `codex exec --sandbox read-only` with the P21 text and the documents as delimited data (the adapter arrives in T3.6) | CX + OW | Findings JSON in `ai/reviews/` | Every finding dispositioned |
 +| T0.2 | Codex adversarial review of the full package (P21 document mode) through `tooling/agents/run-codex-review.sh path` (adapter built in AK-PREP PREP-06) | CX | Findings JSON in `ai/reviews/` | Every finding dispositioned |
  | T0.3 | Owner reads decision notes; approves or requests changes | OW | Approval records | `AK-SPEC` approved |
- | T0.4 | Initialize git, commit the nine files on `main`, connect remote, protect `main` | CC | Repo | Branch protection on |
+ | T0.4 | Verify the repository set up before and during AK-PREP: remote connected, `main` protected, `CODEOWNERS` present; never commit on `main`; report gaps to the owner | CC | Verification record | Branch protection on (evidence stored) |
 ````
 
 ### C13. Plan T3.6: verify the adapters from AK-PREP
@@ -482,4 +483,4 @@ codex exec --help | grep -E -- "--profile|--sandbox|--output-schema"          # 
 
 When PREP-06 has built the adapters: `bash -n tooling/agents/run-codex-review.sh`, and the self-tests (a)–(d) stored in `ai/prep/evidence/codex-selftest/`.
 
-Patch check on the base commit: `git apply --check` of the combined hunks passed (2026-12-07, drafting agent).
+Patch check: `tooling/validators/apply-crs.sh` applies all CRs in canonical order with plain `git apply` (fix round, 2026-12-07, exit 0).

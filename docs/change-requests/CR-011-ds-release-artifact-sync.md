@@ -15,7 +15,7 @@
 
 - D-07 (owner): publish = push branch + PR; the owner merges and creates the signed tag; then a GitHub Release with tarball + SHA256SUMS + release notes; then Cowork syncs the artifact. D-02: the claude.ai artifact is a downstream copy synced from the release tag. D-11: AK Default is the default everywhere (global skill, artifact, global Codex line, generated `00_Guide`). D-13: the global skill finds the system through a configurable path.
 - PD-008 (owner answer, 2026-12-07): hybrid workflow — Claude Code generates pages from AK Default (tokens only, four modes, RTL, automated QA) and publishes them as Claude artifacts for owner review; artifacts in Claude for exploration; approved designs archived in `design/approved/<date>/` with manifest + sha256.
-- External fact: designs, design systems and decks are artifacts in Claude; the standalone site closes 2026-12-14. https://support.claude.com/en/articles/17440474, fetched 2026-12-07, VERIFIED (`ai/prep/research/source-claude-design-move-2026-12-07.txt`).
+- External fact: designs, design systems and decks are artifacts in Claude; the standalone site closes 2026-12-14. <https://support.claude.com/en/articles/17440474>, fetched 2026-12-07, VERIFIED (`ai/prep/research/source-claude-design-move-2026-12-07.txt`).
 - PD-010: SSH signing with the owner's key; the owner runs the signing commands. PD-011: branch protection on `main` (PR required, no force push).
 - Tool fact: `git archive` uses the commit time as entry modification time when given a tag or commit, and the current time when given a tree. Source: local `git-archive` manual, git 2.53.0, read 2026-12-07, VERIFIED. This is why step 4 archives the tag with a path, not `<tag>:design/ak-default`.
 - Gap in the spec today: no section describes how AK Default is released or how the Claude artifact is kept in step. Stage D5 (`AK-CORE.md:229`) still says the owner runs prompts in Claude Design. 21.4 has one `on: release tag` pipeline that promotes production images; an `ak-default-v*` tag would trigger it.
@@ -33,18 +33,22 @@ Part 21.6 (production go/no-go) is not touched: a design-system release does not
 
 ## 3. Changes
 
-Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply --unidiff-zero`. Current text of each changed line is the `-` line of its hunk (exact). `:1589` and `:2069` are unchanged anchors for the inserted text.
+Each hunk is a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`. Current text of each changed line is the `-` line of its hunk (exact). The inserted text follows `:1589` and `:2069`.
 
 ````diff
+diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -229,1 +229,1 @@
+@@ -227,5 +227,5 @@ STAGE D — DESIGN (parallel track from DATA_FROZEN; Part 2.2)
+   D3  Page inventory         PAGE-CATALOG.yaml from PRD/SRS/API (Web, APP, Admin)
+   D4  PAGE-MAP.html          prompt map: master prompt per platform, guide prompts, page prompts
 -  D5  Claude Design          owner runs prompts in Claude; exports land in design/claude-design/
 +  D5  Design production      Claude Code builds pages from AK Default; owner reviews artifacts in Claude; exports land in design/claude-design/ (14.11)
-@@ -1589,1 +1589,21 @@
--Output: `design/reviews/DESIGN-QA-<date>.md` with screenshots. Then the owner reviews and approves; the approved exports are copied to `design/approved/<date>/` and become read-only references for the frontend.
-+Output: `design/reviews/DESIGN-QA-<date>.md` with screenshots. Then the owner reviews and approves; the approved exports are copied to `design/approved/<date>/` and become read-only references for the frontend.
-+
+   D6  Design QA              scorecard, coverage, states, responsive, RTL/LTR, accessibility
+       ── HUMAN GATE: design and design-system approval (mandatory)
+@@ -1603,4 +1603,24 @@ Automated by Claude Code on the exports:
+ Output: `design/reviews/DESIGN-QA-<date>.md` with screenshots. Then the owner reviews and approves; the approved exports are copied to `design/approved/<date>/` and become read-only references for the frontend.
+ 
 +## 14.10 AK Default releases and artifact sync
 +
 +AK Default (`design/ak-default/`) is the single source of truth (14.1); the design system artifact in Claude is a downstream copy. A release runs in this order and no step is skipped:
@@ -64,11 +68,16 @@ Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply 
 +2. **Review in Claude.** Claude Code publishes each page set as a private Claude artifact for owner review and comments; the owner may also explore directions in Claude artifacts. Artifacts are working copies, never the archive of record.
 +3. **Owner-run Claude Design.** When the owner designs in Claude directly, the result enters through export intake (15.7) like any other export.
 +4. **Archive.** On owner approval (`DESIGN_APPROVED`) the approved files are copied to `design/approved/<date>/` with `manifest.json` (14.1.1) and `SHA256SUMS`; the folder is read-only and is the reference for the frontend (16.2).
-@@ -2069,1 +2089,3 @@
--Branching: trunk-based with short-lived feature branches; Conventional Commits; protected `main` (required checks, required review, no force push); release notes generated from commits.
-+Branching: trunk-based with short-lived feature branches; Conventional Commits; protected `main` (required checks, required review, no force push); release notes generated from commits.
 +
+ ---
+ 
+@@ -2086,4 +2106,6 @@ on: release tag
+ Branching: trunk-based with short-lived feature branches; Conventional Commits; protected `main` (required checks, required review, no force push); release notes generated from commits.
+ 
 +AK Default design-system releases use tags `ak-default-vX.Y.Z` and follow 14.10. They publish a GitHub Release only: the `on: release tag` production pipeline above ignores tags matching `ak-default-v*`, and the `ak-core-release` workflow (until it exists, the owner) verifies the tag signature and `SHA256SUMS` before the release is published.
++
+ ## 21.5 Staging (stage G1)
+ 
 ````
 
 ## 4. Impact
@@ -100,8 +109,7 @@ Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply 
 ## 7. Verification
 
 ```bash
-f=$(mktemp); awk '/^````diff$/{f=1;next}/^````$/{f=0}f' docs/change-requests/CR-011-ds-release-artifact-sync.md > "$f"
-git apply --unidiff-zero --check "$f"                        # before applying
+tooling/validators/apply-crs.sh   # all CRs in canonical order, plain git apply, temp copy (before applying)
 grep -n '^## 14.10\|^## 14.11\|ak-default-v\*' AK-CORE.md     # after
 node tooling/validators/check-references.mjs --strict-ids
 # first real release (owner), later evidence:

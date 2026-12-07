@@ -40,13 +40,51 @@ The main patch makes `AK-CORE-TRD.md` §20 the only matrix (absorbing the eviden
 | 6 | `AK-CORE-SRS.md:82` (FR-007), `:330` (§11) | Check against `docs/COMPATIBILITY.md` and `catalogs/tooling/*.yaml`; matrix reference → TRD §20 |
 | 7 | `AK-CORE-PRD.md:177` (FEAT-13) | Same as FR-007 |
 
-The current text of every location is quoted in the `-` lines of the diff below (generated against `HEAD` of `agent/claude/ak-prep`, `git apply --check` passed on 2026-12-07).
+The current text of every location is quoted in the `-` lines of the diff below, a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`.
 
-```diff
+````diff
+diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
+--- a/AK-CORE-CATALOG.md
++++ b/AK-CORE-CATALOG.md
+@@ -765,5 +765,5 @@ Product MCP server (a capability pack for products built on AK-Core) is a separa
+ # Part 9 — CLI and Engineering Tool Registry
+ 
+-Every tool: exact version pinned in `docs/COMPATIBILITY.md` at AK1; `ak doctor` runs the verification command; removal is the inverse of install. Telemetry is disabled where the tool allows it.
++Every tool: exact version pinned in its `catalogs/tooling/*.yaml` entry (`version` field) at AK1; `ak doctor` runs the verification command; removal is the inverse of install. Telemetry is disabled where the tool allows it.
+ 
+ | ID | Role | Install | Verify | Vendor dependency | Data exposure | Credentials / permissions | Initial status |
+diff --git a/AK-CORE-PRD.md b/AK-CORE-PRD.md
+--- a/AK-CORE-PRD.md
++++ b/AK-CORE-PRD.md
+@@ -175,5 +175,5 @@ Releases: **R1** = end of AK4 (usable core, ~week 9); **R2** = end of AK5 (compl
+ | FEAT-11 `ak init` | Asks name, slug, tier, archetype, platforms, markets, gated modules, packs; writes `ak.modules.yaml`; renames workspace; prunes disabled modules; installs hooks; prints the next prompt | Re-run on an initialized repo (idempotent; `--dry-run` default; `--force` to overwrite); missing toolchain → points to `ak doctor` | — |
+ | FEAT-12 `ak enable/disable` | Toggles a gated module or pack; regenerates routes, nav, permissions, migrations stubs; opens a change record | Disabling a core module → refused without an ADR ID; disabling a module with data → refused until a data decision is recorded; dependency missing → explains chain | `ak.modules.yaml` |
+-| FEAT-13 `ak doctor` | Verifies binaries and versions against `docs/COMPATIBILITY.md`; checks MCP pins; `--write-mcp` renders pinned `.mcp.json` | Offline machine; partial installs; `rtk` name clash; `@latest` found | Compatibility matrix, tool registry |
++| FEAT-13 `ak doctor` | Verifies binaries and versions against `docs/COMPATIBILITY.md` and `catalogs/tooling/*.yaml`; checks MCP pins; `--write-mcp` renders pinned `.mcp.json` | Offline machine; partial installs; `rtk` name clash; `@latest` found | Compatibility matrix, tool registry |
+ | FEAT-14 `ak gate <id>` | Runs a gate's checks, writes gate record and evidence; enforces track rules (no `FRONTEND_PLAN` without `BACKEND_REVIEWED` and `DESIGN_APPROVED`) | Flaky tests → quarantine policy; partial pass → `failed` with list | Gate definitions |
+ | FEAT-15 `ak sync` | Merges upstream changes into `ak-sync/<version>` with changelog; runs `SYNC` gate | Conflicts; breaking kernel changes requiring codemods; locally modified generated skills | AK-Core version |
+diff --git a/AK-CORE-SRS.md b/AK-CORE-SRS.md
+--- a/AK-CORE-SRS.md
++++ b/AK-CORE-SRS.md
+@@ -80,5 +80,5 @@ BRS CON-01…CON-10 and AS-01…AS-07 apply. No API keys are required for AK-Cor
+ | FR-005 | When the owner runs `ak enable <id>` or `ak disable <id>`, the CLI shall update `ak.modules.yaml`, verify dependencies, run the module generator, and create a change record. | FEAT-12 | Must@R1 | T |
+ | FR-006 | If a module to be disabled owns tables containing data, then the CLI shall refuse until a data decision (keep tables / migrate / drop with backup) is recorded. | FEAT-12 | Must@R1 | T |
+-| FR-007 | When the owner runs `ak doctor`, the CLI shall check every required binary and version (Node, pnpm, Docker, Compose, gh, Claude Code, Codex CLI, typescript-language-server, uv, and every tool whose registry status is `TRIAL` or `APPROVED`) against `docs/COMPATIBILITY.md` and print pass/fail with the exact fix for each failure. | FEAT-13 | Must@R1 | T |
++| FR-007 | When the owner runs `ak doctor`, the CLI shall check every required binary and version (Node, pnpm, Docker, Compose, gh, Claude Code, Codex CLI, typescript-language-server, uv, and every tool whose registry status is `TRIAL` or `APPROVED`) against `docs/COMPATIBILITY.md` (runtimes) and `catalogs/tooling/*.yaml` (tools) and print pass/fail with the exact fix for each failure. | FEAT-13 | Must@R1 | T |
+ | FR-008 | When `ak doctor` finds a binary named `rtk` that is not the RTK token-reduction tool, it shall report the name clash (verified by `rtk gain`). | FEAT-13 | Should@1.0 | T |
+ | FR-009 | When the owner runs `ak gate <GATE-ID>`, the CLI shall run the gate's configured checks, write the gate record (`schemas/gate-record.schema.json`) and evidence files, and exit non-zero on failure. | FEAT-14 | Must@R1 | T |
+@@ -330,5 +330,5 @@ WCAG 2.2 AA for every kernel UI component and page; reduced motion honored; RTL/
+ ## 11. Operational and compatibility requirements
+ 
+-AK-Core itself: semantic versioning, `CHANGELOG.md` with migration notes, tagged and signed releases, `ak sync` upgrade path, compatibility matrix with sources and dates (`AK-CORE.md` 29.1), quarterly re-verification of registries. Products: SLOs, backups, monitoring per `AK-CORE.md` Part 22.
++AK-Core itself: semantic versioning, `CHANGELOG.md` with migration notes, tagged and signed releases, `ak sync` upgrade path, compatibility matrix with sources and dates (`AK-CORE-TRD.md` §20), quarterly re-verification of registries. Products: SLOs, backups, monitoring per `AK-CORE.md` Part 22.
+ 
+ ## 12. Acceptance criteria
 diff --git a/AK-CORE-TRD.md b/AK-CORE-TRD.md
 --- a/AK-CORE-TRD.md
 +++ b/AK-CORE-TRD.md
-@@ -291,19 +291,23 @@ Pino → stdout (JSON) → log store; OpenTelemetry SDK (traces + metrics, `@nes
+@@ -290,21 +290,26 @@ Pino → stdout (JSON) → log store; OpenTelemetry SDK (traces + metrics, `@nes
+ ## 20. Compatibility matrix
  
 -Research of 3 December 2026; row status as in `AK-CORE.md` 29.1 (`VERIFIED` only where a source is cited there; all other rows `PARTIALLY_VERIFIED` until confirmed with links at T1.3). Exact patch versions are pinned at AK1 in `docs/COMPATIBILITY.md`.
 +This section is the single canonical version matrix of AK-Core (the TRD owns technology versions, `AK-CORE.md` Part 0.2); other documents reference it and never copy it. Rows state version *policies*. Exact pins live in exactly two places: `docs/COMPATIBILITY.md` for runtimes, frameworks and libraries (with POC results, source links and dates), and the `version` field of `catalogs/tooling/*.yaml` for tools, CLIs, MCP servers and plugins (`AK-CORE.md` 24.13). Remote MCP servers are pinned by URL plus the SHA-256 of their tool snapshot `catalogs/tooling/mcp-servers/<id>.tools.json`. Research of 3 December 2026, updated 7 December 2026 (AK-PREP); rows without a dated `VERIFIED` source stay `PARTIALLY_VERIFIED` until confirmed with links at T1.3.
@@ -79,23 +117,30 @@ diff --git a/AK-CORE-TRD.md b/AK-CORE-TRD.md
 +| Expo SDK | 58 (React Native 0.88, React 19.3) | PARTIALLY_VERIFIED: Released 15 Oct 2026; min Node 22.13 (22.x) / 24.3 (24.x) |
  | Playwright, Storybook, Vitest, StrykerJS, k6 | Pinned at AK1 | At AK1 |
 +| Claude Code | 2.1.x line; exact version recorded in `catalogs/tooling/cli-tools.yaml` at AK1 | VERIFIED 2026-12-06 on the owner machine (`claude --version`, `claude doctor`; `ai/prep/evidence/prep-00/preflight.txt`, `ai/prep/evidence/prep-01/claude-doctor.txt`): 2.1.319 installed. PARTIALLY_VERIFIED: Skills, plugins (auto-load from `.claude/skills`), hooks, agent teams (experimental) |
-+| Codex CLI | Exact version recorded in `catalogs/tooling/cli-tools.yaml`; used only through the `tooling/agents/` adapters | VERIFIED 2026-12-06 on the owner machine (`codex --version` after `codex update`; `ai/prep/evidence/prep-01/codex-upgrade-0.174.0.txt`): 0.174.0 installed. PARTIALLY_VERIFIED: `codex exec` flags per Part 23.3 |
++| Codex CLI | Exact version recorded in `catalogs/tooling/cli-tools.yaml`; used only through the `tooling/agents/` adapters | VERIFIED 2026-12-06 on the owner machine (`codex --version` after `codex update`; `ai/prep/evidence/prep-01/codex-upgrade-0.174.0.txt`): 0.174.0 installed; `codex exec` flags per Part 23.3 VERIFIED 2026-12-06 against the official Codex docs and `codex exec --help` (`ai/prep/research/codex-docs-2026-12-06.md`) |
 +| Playwright MCP (`@playwright/mcp`) | Exact version in `.mcp.json`, rendered from `catalogs/tooling/mcp-servers.yaml` | VERIFIED 2026-12-06 (`claude mcp list` shows `npx -y @playwright/mcp@0.0.86` connected; `ai/prep/evidence/prep-01/claude-mcp-list.txt`): pinned 0.0.86 |
++| Design tokens (DTCG) | Format 2025.10. The resolver field `version` is the string `"2025.10"`: the DTCG format version, not a date and not the design-system version; release builds never renumber it | PARTIALLY_VERIFIED: `$schema` `https://www.designtokens.org/schemas/2025.10/resolver.json` in `design/ak-default/exports/dtcg/ak-default.resolver.json`; confirm with a source link in `docs/COMPATIBILITY.md` at T1.3 (row content from CR-006) |
  
+ ## 21. Risks and technical debt
 diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -2398,3 +2398,3 @@ User-level vs project-level configuration:
+@@ -2468,5 +2468,5 @@ User-level vs project-level configuration:
+ ## 24.10 MCP catalog (`.mcp.json`) and commands
  
 -Project-scoped servers live in `.mcp.json` (committed; Claude Code asks the owner to approve them once). Secrets come from environment variables, never from the file. Verify every command and URL at setup; record the verified version in `tooling/registry.yaml`.
 +Project-scoped servers live in `.mcp.json` (committed; Claude Code asks the owner to approve them once). Secrets come from environment variables, never from the file. Verify every command and URL at setup; record the verified version in `catalogs/tooling/mcp-servers.yaml` (`version` field, Part 24.13).
  
-@@ -2418,3 +2418,3 @@ Project-scoped servers live in `.mcp.json` (committed; Claude Code asks the owne
+ ```json
+@@ -2488,5 +2488,5 @@ Project-scoped servers live in `.mcp.json` (committed; Claude Code asks the owne
+ ```
  
 -`<PINNED_VERSION>` and `<PINNED_TAG>` are filled by `ak doctor --write-mcp` from `catalogs/tooling/mcp-servers.yaml` (verify the Serena install command at T4.8); a literal `@latest` fails CI. **Remote (HTTP) MCP servers** have no package version: they are pinned by URL plus the SHA-256 of a stored snapshot of their tool list and schemas (`catalogs/tooling/mcp-snapshots/<id>.json`); `ak doctor` re-fetches the tool list and fails on drift until the change is reviewed (tool-poisoning and rug-pull protection). A read-only PostgreSQL MCP is added only after AK3 selects a maintained server (Catalog `mcp-postgres-ro`) and connects with a role that has `default_transaction_read_only = on` and a `statement_timeout`.
 +`<PINNED_VERSION>` and `<PINNED_TAG>` are filled by `ak doctor --write-mcp` from `catalogs/tooling/mcp-servers.yaml` (verify the Serena install command at T4.8); a literal `@latest` fails CI. **Remote (HTTP) MCP servers** have no package version: they are pinned by URL plus the SHA-256 of a stored snapshot of their tool list and schemas (`catalogs/tooling/mcp-servers/<id>.tools.json`); `ak doctor` re-fetches the tool list and fails on drift until the change is reviewed (tool-poisoning and rug-pull protection). A read-only PostgreSQL MCP is added only after AK3 selects a maintained server (Catalog `mcp-postgres-ro`) and connects with a role that has `default_transaction_read_only = on` and a `statement_timeout`.
  
-@@ -2685,23 +2685,7 @@ AK-Core versioning: semantic versioning; every project pins its AK-Core version
+ User-scope (all projects): Context7 via `claude mcp add --transport http context7 https://mcp.context7.com/mcp --header "Authorization: Bearer ${CONTEXT7_API_KEY}" --scope user` (verify the command at setup). Optional per project: Sentry and Cloudflare (read-only tokens), Graphify local MCP once its provenance is resolved.
+@@ -2814,25 +2814,9 @@ AK-Core versioning: semantic versioning; every project pins its AK-Core version
+ # Part 29 — Versions, Compatibility and Reference Library
  
 -## 29.1 Version snapshot (research of 3 December 2026; re-verify with source links at T1.3 and at every bootstrap)
 +## 29.1 Versions and compatibility (canonical matrix: `AK-CORE-TRD.md` §20)
@@ -122,36 +167,8 @@ diff --git a/AK-CORE.md b/AK-CORE.md
 -Rule: never write `latest` in documents, Dockerfiles, CI or `.mcp.json`. Pin exact versions in lockfiles and record the compatibility matrix with source links and verification date in `docs/COMPATIBILITY.md`.
 +Rule: never write `latest` in documents, Dockerfiles, CI or `.mcp.json`. Pin exact versions in lockfiles, record runtime and framework versions with source links and verification date in `docs/COMPATIBILITY.md`, and record tool versions in `catalogs/tooling/*.yaml`.
  
-diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
---- a/AK-CORE-CATALOG.md
-+++ b/AK-CORE-CATALOG.md
-@@ -766,3 +766,3 @@ Product MCP server (a capability pack for products built on AK-Core) is a separa
- 
--Every tool: exact version pinned in `docs/COMPATIBILITY.md` at AK1; `ak doctor` runs the verification command; removal is the inverse of install. Telemetry is disabled where the tool allows it.
-+Every tool: exact version pinned in its `catalogs/tooling/*.yaml` entry (`version` field) at AK1; `ak doctor` runs the verification command; removal is the inverse of install. Telemetry is disabled where the tool allows it.
- 
-diff --git a/AK-CORE-SRS.md b/AK-CORE-SRS.md
---- a/AK-CORE-SRS.md
-+++ b/AK-CORE-SRS.md
-@@ -81,3 +81,3 @@ BRS CON-01…CON-10 and AS-01…AS-07 apply. No API keys are required for AK-Cor
- | FR-006 | If a module to be disabled owns tables containing data, then the CLI shall refuse until a data decision (keep tables / migrate / drop with backup) is recorded. | FEAT-12 | Must@R1 | T |
--| FR-007 | When the owner runs `ak doctor`, the CLI shall check every required binary and version (Node, pnpm, Docker, Compose, gh, Claude Code, Codex CLI, typescript-language-server, uv, and every tool whose registry status is `TRIAL` or `APPROVED`) against `docs/COMPATIBILITY.md` and print pass/fail with the exact fix for each failure. | FEAT-13 | Must@R1 | T |
-+| FR-007 | When the owner runs `ak doctor`, the CLI shall check every required binary and version (Node, pnpm, Docker, Compose, gh, Claude Code, Codex CLI, typescript-language-server, uv, and every tool whose registry status is `TRIAL` or `APPROVED`) against `docs/COMPATIBILITY.md` (runtimes) and `catalogs/tooling/*.yaml` (tools) and print pass/fail with the exact fix for each failure. | FEAT-13 | Must@R1 | T |
- | FR-008 | When `ak doctor` finds a binary named `rtk` that is not the RTK token-reduction tool, it shall report the name clash (verified by `rtk gain`). | FEAT-13 | Should@1.0 | T |
-@@ -331,3 +331,3 @@ WCAG 2.2 AA for every kernel UI component and page; reduced motion honored; RTL/
- 
--AK-Core itself: semantic versioning, `CHANGELOG.md` with migration notes, tagged and signed releases, `ak sync` upgrade path, compatibility matrix with sources and dates (`AK-CORE.md` 29.1), quarterly re-verification of registries. Products: SLOs, backups, monitoring per `AK-CORE.md` Part 22.
-+AK-Core itself: semantic versioning, `CHANGELOG.md` with migration notes, tagged and signed releases, `ak sync` upgrade path, compatibility matrix with sources and dates (`AK-CORE-TRD.md` §20), quarterly re-verification of registries. Products: SLOs, backups, monitoring per `AK-CORE.md` Part 22.
- 
-diff --git a/AK-CORE-PRD.md b/AK-CORE-PRD.md
---- a/AK-CORE-PRD.md
-+++ b/AK-CORE-PRD.md
-@@ -176,3 +176,3 @@ Releases: **R1** = end of AK4 (usable core, ~week 9); **R2** = end of AK5 (compl
- | FEAT-12 `ak enable/disable` | Toggles a gated module or pack; regenerates routes, nav, permissions, migrations stubs; opens a change record | Disabling a core module → refused without an ADR ID; disabling a module with data → refused until a data decision is recorded; dependency missing → explains chain | `ak.modules.yaml` |
--| FEAT-13 `ak doctor` | Verifies binaries and versions against `docs/COMPATIBILITY.md`; checks MCP pins; `--write-mcp` renders pinned `.mcp.json` | Offline machine; partial installs; `rtk` name clash; `@latest` found | Compatibility matrix, tool registry |
-+| FEAT-13 `ak doctor` | Verifies binaries and versions against `docs/COMPATIBILITY.md` and `catalogs/tooling/*.yaml`; checks MCP pins; `--write-mcp` renders pinned `.mcp.json` | Offline machine; partial installs; `rtk` name clash; `@latest` found | Compatibility matrix, tool registry |
- | FEAT-14 `ak gate <id>` | Runs a gate's checks, writes gate record and evidence; enforces track rules (no `FRONTEND_PLAN` without `BACKEND_REVIEWED` and `DESIGN_APPROVED`) | Flaky tests → quarantine policy; partial pass → `failed` with list | Gate definitions |
-```
+ ## 29.2 Reference library
+````
 
 ## 3. Impact
 
@@ -160,7 +177,7 @@ diff --git a/AK-CORE-PRD.md b/AK-CORE-PRD.md
 - Prompts: none quote 29.1 rows (checked with `grep -n "29.1" AK-Core-Master-Prompt.md`: no match).
 - Files: `AK-CORE-TRD.md`, `AK-CORE.md`, `AK-CORE-CATALOG.md`, `AK-CORE-SRS.md`, `AK-CORE-PRD.md`; option b adds `AK-CORE-BRS.md`, `AK-Core-Master-Implementation-Plan.md`, `readme.md`, `.nvmrc`.
 - Dates: none. Effort: main patch 0.5 h to apply and verify; option b adds an AK1 POC on Node 26 (already in T1.3 as "Node 26 run recorded") and about 1 h of document edits.
-- Ordering with other CRs: CR-010 (Codex facts) may also touch the Codex row; apply CR-017 first and let CR-010 edit the row in `AK-CORE-TRD.md` §20, not in 29.1 (which no longer has rows). CR-023 (format-only) runs after all content CRs.
+- Ordering with other CRs: canonical apply order (see `INDEX.md`) puts CR-010 before CR-017; CR-010 does not touch the 29.1 Codex row, so this diff is written against the tree after CR-001…CR-016. CR-006's DTCG row is carried here (row "Design tokens (DTCG)" in TRD §20) because this CR removes the 29.1 table. CR-023 (format-only) runs last.
 
 ## 4. Risk and rollback
 
@@ -170,7 +187,7 @@ diff --git a/AK-CORE-PRD.md b/AK-CORE-PRD.md
 
 ## 5. Conflicts recorded
 
-- TRD §20 vs `AK-CORE.md` 29.1 (two matrices) — GAP-020; resolved by this CR in favour of the Part 0.2 owner (TRD). Not yet in `ai/prep/CONFLICTS.md`; the orchestrator should add it when filing this CR.
+- CONFLICT-PREP-021 (`ai/prep/CONFLICTS.md`): TRD §20 vs `AK-CORE.md` 29.1 (two matrices with different rows; GAP-020). Resolved by this CR in favour of the Part 0.2 owner (TRD §20 canonical, 29.1 points to it).
 
 ## 6. Options for the Node line (owner decision; the baseline changes only with your approval)
 
@@ -179,7 +196,7 @@ diff --git a/AK-CORE-PRD.md b/AK-CORE-PRD.md
 | **a. Keep the Node 24 baseline, pin 24.23.0, Node 26 as a tested CI matrix job (recommended)** | Decision T1 and ADR-0003 unchanged; `.nvmrc` stays `24.23.0` (already applied under PD-007); Node 26 job runs in `nightly.yml` (non-blocking until the ADR-0003 review before AK8) | No document churn beyond the main patch. Node 24 is in Maintenance LTS (security fixes only) until 2028-04-30, which covers AK-Core 1.0 (~week 24) and the first projects. Local machine must move from v24.16.0 to 24.23.0 (owner action; picks up the v24.22.1 and v24.22.3 security releases). Revisit at the ADR-0003 review (DD-04, AK8) or when the Node 26 job is green on the full workspace. |
 | b. Move the baseline to Node 26 Active LTS now | Decision T1, ADR-0003, CON-03, AS-03, NFR-14, TR-08, the plan's AK1 tasks and `.nvmrc` change to Node 26 (pin 26.14.0); Node 24 becomes the matrix job until AK8 | Longer support window (end of life 2029-04-30 vs 2028-04-30) and Active LTS fixes. Risk: Golden Path support for Node 26 is not verified (Expo SDK 58 lists no Node 26 minimum; Angular 22 "supports ^26" is PARTIALLY_VERIFIED); the AK1 POC must prove it, with a documented fallback. About 20 lines across 9 files change. |
 
-Option b diff — applies **on top of** the main patch above. If CR-018 is applied first, the `NFR-14` hunk must be rebased because CR-018 appends a `Trace` cell with the value `BG-01, FEAT-10` to that row.
+Option b diff — applies **on top of** the main patch above. It is not part of the canonical sequence (`apply-crs.sh` applies only fences whose info string is exactly `diff`); if the owner picks option b, it is re-issued against the tree after all approved CRs, because CR-018 appends a `Trace` cell (`BG-01, FEAT-10`) to the `NFR-14` row.
 
 ```diff option-b
 diff --git a/AK-CORE.md b/AK-CORE.md
@@ -317,8 +334,7 @@ Decision requested from the owner:
 
 ```sh
 # 1. The diffs in this file apply (main patch; option b only if chosen, after the main patch)
-awk '/^```diff$/{f=1;next} /^```$/{f=0} f' docs/change-requests/CR-017-version-matrix.md > "$TMPDIR/cr017.patch"
-git apply --check "$TMPDIR/cr017.patch"
+tooling/validators/apply-crs.sh 001 002 003 004 005 006 007 008 009 010 011 012 013 014 015 016 017   # temp copy; plain git apply in canonical order
 # 2. No second matrix and no stray pin paths remain
 grep -n 'tooling/registry.yaml\|mcp-snapshots/' AK-CORE*.md AK-Core-*.md      # expect no output
 grep -c '^| Node.js |' AK-CORE.md AK-CORE-TRD.md                               # expect AK-CORE.md:0, AK-CORE-TRD.md:1

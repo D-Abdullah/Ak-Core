@@ -24,7 +24,7 @@
 
 ## 2. Changes
 
-Each location quotes the current text exactly and gives a unified diff (2 lines of context) against `agent/claude/ak-prep` at `e231a25`. All 13 hunks together pass `git apply --check` on that base. Neighbouring lines are changed by CR-014 (3.2 `runs/` comment, line 413), CR-001 (MP-ORCH line 56; 26.1.1 intro) and CR-010 (plan T3.6, line 199); no line is replaced by two CRs. Apply by exact-text replacement when another CR is applied first.
+Each location quotes the current text exactly and gives a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`. Neighbouring lines are changed by CR-014 (3.2 `runs/` comment, line 413), CR-001 (MP-ORCH line 56; 26.1.1 intro) and CR-010 (plan T3.6, line 199); no line is replaced by two CRs.
 
 ### C1. AK-CORE 0.2: where conflict records live
 
@@ -59,13 +59,14 @@ Proposed change:
 Proposed change:
 
 ````diff
+diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -411,4 +411,5 @@
+@@ -417,4 +417,5 @@ Capability packs (Part 10) are not pre-built in 1.0: the first project that need
  │   ├── evidence/                  # one JSON/MD record per verification
  │   ├── reviews/                   # Codex and subagent review reports
 +│   ├── approvals/  conflicts/  handoffs/  recovery/   # see Part 25.1
- │   └── runs/                      # logs of delegated Codex/Cursor runs
+ │   └── runs/                      # logs of delegated Codex/Grok Build runs
  ├── .claude/  CLAUDE.md  AGENTS.md
 ````
 
@@ -287,10 +288,11 @@ ai/OPEN-QUESTIONS.md (schemas/conflict-report.schema.json); never resolve a conf
 Proposed change:
 
 ````diff
+diff --git a/AK-Core-Master-Prompt.md b/AK-Core-Master-Prompt.md
 --- a/AK-Core-Master-Prompt.md
 +++ b/AK-Core-Master-Prompt.md
-@@ -56,5 +56,6 @@
- - AK-Core-Master-Implementation-Plan.md stages AK0–AK9, weeks 0–24, tasks T<week>.<n>, gates, milestones
+@@ -56,5 +56,6 @@ SOURCE OF TRUTH (in this folder; read through subagents, never load everything i
+ - AK-Core-Master-Implementation-Plan.md pre-stage AK-PREP, stages AK0–AK9, weeks 0–24, tasks T<week>.<n>, gates, milestones
  Precedence and ownership: AK-CORE.md Part 0.2. Report any conflict as a CONFLICT record in
 -ai/OPEN-QUESTIONS.md (schemas/conflict-report.schema.json); never resolve a conflict silently.
 +ai/conflicts/ (schemas/conflict-report.schema.json), listed in ai/OPEN-QUESTIONS.md; never resolve a
@@ -310,10 +312,11 @@ Proposed change:
 Proposed change:
 
 ````diff
+diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementation-Plan.md
 --- a/AK-Core-Master-Implementation-Plan.md
 +++ b/AK-Core-Master-Implementation-Plan.md
-@@ -199,5 +199,5 @@
- | T3.6 | Generate `prompts/21-INDEPENDENT-REVIEW.md` from the Master Prompt; Codex adapters `run-codex-review.sh` (mktemp, delimited diff, read-only sandbox), `run-codex-task.sh` + findings schema; second-reviewer rule for high-risk diffs | CC | `tooling/agents/`, `prompts/` | ACC-08; FR-166 |
+@@ -233,5 +233,5 @@ AK-PREP is a pre-stage (owner decision D-01). It takes no plan week, so R1 (week
+ | T3.6 | Generate `prompts/21-INDEPENDENT-REVIEW.md` from the Master Prompt; verify and harden the Codex adapters built in AK-PREP (`run-codex-review.sh` diff and path modes, mktemp, delimited data, read-only sandbox; `run-codex-task.sh`; findings schema; profiles in `tooling/codex/`); second-reviewer rule for high-risk diffs | CC | `tooling/agents/`, `prompts/` | ACC-08; FR-166 |
  | T4.1 | CLI core: `doctor` (+ `--write-mcp`), `state` (+ `--recover`), `gate`, `approve` | CC/backend-builder | `tooling/ak-cli` | FR-007, 008, 009, 012, 015, 016; ACC-18 |
 -| T4.2 | Gate engine + `ak evidence add` (sole evidence writer; imports `ai/evidence-staging/` from AK0–AK3) + PROGRESS updater with two-track rules | CC/backend-builder | Gate engine, CLI | FR-012, FR-028, FR-029; ACC-16 |
 +| T4.2 | Gate engine + `ak evidence add` (sole evidence writer; imports `ai/evidence-staging/` from AK0–AK3 and `ai/prep/evidence/` with `ai/prep/EVIDENCE.md` from AK-PREP, keeping original timestamps and checksums) + PROGRESS updater with two-track rules | CC/backend-builder | Gate engine, CLI | FR-012, FR-028, FR-029; ACC-16 |
@@ -419,4 +422,4 @@ grep -n "BACKEND-REVIEWED" AK-CORE.md            # 26.1 row, 26.1.2 row, A.5 exa
 node tooling/validators/check-references.mjs --strict-ids
 ```
 
-Patch check on the base commit: `git apply --check` of the combined hunks passed (2026-12-07, drafting agent).
+Patch check: `tooling/validators/apply-crs.sh` applies all CRs in canonical order with plain `git apply` (fix round, 2026-12-07, exit 0).

@@ -21,7 +21,7 @@
 
 ## 2. Changes
 
-Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply --unidiff-zero`. FR-120 also carries the four-mode wording of C-03 so that line has one owner (CR-005 does not touch it).
+Each hunk is a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`. FR-120 also carries the four-mode wording of C-03 so that line has one owner (CR-005 does not touch it).
 
 Current text of each changed line is the `-` line of its hunk (exact copy of the branch file).
 
@@ -35,28 +35,51 @@ Current text of each changed line is the `-` line of its hunk (exact copy of the
 | `AK-CORE-SRS.md:179` | FR-120 |
 
 ````diff
---- a/AK-CORE.md
-+++ b/AK-CORE.md
-@@ -1498,1 +1498,1 @@
--- Format: W3C Design Tokens Community Group (DTCG) format (`$value`, `$type`, `$description`), stored in `libs/shared/design-tokens/tokens.json`.
-+- Format: W3C Design Tokens Community Group (DTCG) format 2025.10 (`$value`, `$type`, `$description`). The only input is the AK Default resolver `design/ak-default/exports/dtcg/ak-default.resolver.json` with the sets it references (`exports/dtcg/*.tokens.json`); `libs/shared/design-tokens/` is generated from it and never edited by hand. `design/ak-default/tokens.json` is a generated display view: never edited and never an input. A product changes only the brand layer (the primitives of the base set; `design/ak-default/foundations/01-brand-layer.md`).
-@@ -1501,1 +1501,1 @@
--- Build: Style Dictionary (or equivalent) generates CSS custom properties (Web/Admin), a TypeScript theme object (Expo), and the token block embedded in every Claude Design export.
-+- Build: the token pipeline (FR-120) reads only the resolver and generates CSS custom properties (Web/Admin), a TypeScript theme object (Expo) and the `:root` token block embedded in every Claude Design export or generated page. AK Default's own build (`design/ak-default/source/build.ts`) writes the reference outputs (`exports/ak-default.css`, `exports/expo/theme.ts`); CI compares the generated files with them.
-@@ -1563,1 +1563,1 @@
--- **Tokens:** a single `:root` token block generated from `tokens.json` (identical in every file); no hard-coded colors outside tokens.
-+- **Tokens:** a single `:root` token block generated from the resolver (14.4; identical in every file); no hard-coded colors outside tokens.
-@@ -1780,1 +1780,1 @@
--1. **Token reconciliation:** tokens found in exports vs `tokens.json`; any drift resolved before coding.
-+1. **Token reconciliation:** tokens found in exports vs the resolver-generated set in `libs/shared/design-tokens/`; any drift resolved before coding.
-@@ -1819,1 +1819,1 @@
--`Untrusted HTML prototype → isolated security & asset audit (sandboxed browser, no network, scripts inventoried) → token extraction and reconciliation with tokens.json → component extraction (data-ak-component markers) → interaction/state specification → native Angular standalone components with Signals → Angular CDK / @angular/aria for behavior and accessibility → Storybook stories with interaction tests → accessibility tests (axe + keyboard) → visual regression against the approved export`.
-+`Untrusted HTML prototype → isolated security & asset audit (sandboxed browser, no network, scripts inventoried) → token extraction and reconciliation with the resolver-generated tokens in libs/shared/design-tokens → component extraction (data-ak-component markers) → interaction/state specification → native Angular standalone components with Signals → Angular CDK / @angular/aria for behavior and accessibility → Storybook stories with interaction tests → accessibility tests (axe + keyboard) → visual regression against the approved export`.
+diff --git a/AK-CORE-SRS.md b/AK-CORE-SRS.md
 --- a/AK-CORE-SRS.md
 +++ b/AK-CORE-SRS.md
-@@ -179,1 +179,1 @@
+@@ -177,5 +177,5 @@ Module-specific requirements (class: C = core, G = gated):
+ | ID | Requirement | Trace | Priority | Verify |
+ |---|---|---|---|---|
 -| FR-120 | The token pipeline shall convert DTCG `tokens.json` (light/dark/high-contrast) into CSS variables, a TypeScript theme for Expo and the standalone token block for Claude Design exports; CI shall validate all declared contrast pairs. | FEAT-22 | Must@1.0 | T |
 +| FR-120 | The token pipeline shall read only the AK Default DTCG resolver (`design/ak-default/exports/dtcg/ak-default.resolver.json`; modes light/dark/hc/hc-dark) and generate CSS variables, a TypeScript theme for Expo and the standalone token block for Claude Design exports into `libs/shared/design-tokens/`; CI shall validate all declared contrast pairs in every mode. | FEAT-22 | Must@1.0 | T |
+ | FR-121 | The page-map builder shall generate a self-contained `PAGE-MAP.html` from `PAGE-CATALOG.yaml` with platform tabs, master prompt, guide prompts, page prompts with copy buttons, status tracking (localStorage in try/catch, plus JSON export/import), search/filters, coverage metrics and print styles. | FEAT-23 | Must@1.0 | T/D |
+ | FR-122 | The catalog validator shall fail when a page lacks id/file/route/roles/states/`requirementRefs`, when IDs or files duplicate, when an unknown key or status value appears, or when a PRD journey step or UI-facing FR maps to no page. | FEAT-23 | Must@1.0 | T |
+diff --git a/AK-CORE.md b/AK-CORE.md
+--- a/AK-CORE.md
++++ b/AK-CORE.md
+@@ -1502,8 +1502,8 @@ Anti-generic policy — reject a design that: looks like a generic SaaS template
+ ## 14.4 Design tokens
+ 
+-- Format: W3C Design Tokens Community Group (DTCG) format (`$value`, `$type`, `$description`), stored in `libs/shared/design-tokens/tokens.json`.
++- Format: W3C Design Tokens Community Group (DTCG) format 2025.10 (`$value`, `$type`, `$description`). The only input is the AK Default resolver `design/ak-default/exports/dtcg/ak-default.resolver.json` with the sets it references (`exports/dtcg/*.tokens.json`); `libs/shared/design-tokens/` is generated from it and never edited by hand. `design/ak-default/tokens.json` is a generated display view: never edited and never an input. A product changes only the brand layer (the primitives of the base set; `design/ak-default/foundations/01-brand-layer.md`).
+ - Tiers: **primitive** (raw palette, type scale, spacing scale, radii, shadows, durations) → **semantic** (`color.bg.surface`, `color.text.muted`, `color.action.primary.bg`, `space.inset.md`, `motion.duration.enter`) → **component** (`button.primary.bg-hover`, CSS variable `--button-primary-bg-hover`). A node in a token path is either a token or a group, never both (DTCG 2025.10): interaction states are hyphenated leaf names (`bg-hover`, `bg-active`), never child segments of another token.
+ - Modes: light, dark, high-contrast; direction-agnostic (logical properties).
+-- Build: Style Dictionary (or equivalent) generates CSS custom properties (Web/Admin), a TypeScript theme object (Expo), and the token block embedded in every Claude Design export.
++- Build: the token pipeline (FR-120) reads only the resolver and generates CSS custom properties (Web/Admin), a TypeScript theme object (Expo) and the `:root` token block embedded in every Claude Design export or generated page. AK Default's own build (`design/ak-default/source/build.ts`) writes the reference outputs (`exports/ak-default.css`, `exports/expo/theme.ts`); CI compares the generated files with them.
+ - Contrast: every text/background pair validated (WCAG 2.2 AA: 4.5:1 body, 3:1 large text and UI components) in CI.
+ 
+@@ -1567,5 +1567,5 @@ Naming rules:
+ - **Standalone:** opens offline by double-click; CSS and JS inline; fonts via embedded or reliable CDN with fallback; images as optimized embedded assets or relative paths inside the export.
+ - **Metadata:** `<meta name="ak:page-id" content="WEB-03-01">`, `ak:platform`, `ak:section`, `ak:catalog-version`, `ak:design-system-version`, `ak:states` (comma list).
+-- **Tokens:** a single `:root` token block generated from `tokens.json` (identical in every file); no hard-coded colors outside tokens.
++- **Tokens:** a single `:root` token block generated from the resolver (14.4; identical in every file); no hard-coded colors outside tokens.
+ - **Preview toolbar** (hidden when printing): theme (light/dark/high-contrast), direction (RTL/LTR), locale (ar/en), viewport presets, state switcher (`default, loading, empty, error, success, partial, permission-denied, offline` as applicable).
+ - **Component markers:** `data-ak-component="Button" data-ak-variant="primary"` on design-system components to enable automated mapping to code components.
+@@ -1784,5 +1784,5 @@ State: Signals for local and shared UI state; RxJS for async streams (HTTP, real
+ The Orchestrator (with subagent `design-intake`) reads every approved export and produces:
+ 
+-1. **Token reconciliation:** tokens found in exports vs `tokens.json`; any drift resolved before coding.
++1. **Token reconciliation:** tokens found in exports vs the resolver-generated set in `libs/shared/design-tokens/`; any drift resolved before coding.
+ 2. **Component inventory:** every `data-ak-component` (and unmarked recurring element) → library component, variants, props, states, accessibility contract; mapped to `libs/ui` (web) and `libs/ui-native` (mobile). Duplicates merged.
+ 3. **Layout & pattern inventory:** shells (public layout, auth layout, admin shell, mobile tabs), page templates, patterns (list-detail, wizard, settings form, data table with filters).
+@@ -1823,5 +1823,5 @@ The Orchestrator (with subagent `design-intake`) reads every approved export and
+ Every approved export follows this sequence; no step is skipped:
+ 
+-`Untrusted HTML prototype → isolated security & asset audit (sandboxed browser, no network, scripts inventoried) → token extraction and reconciliation with tokens.json → component extraction (data-ak-component markers) → interaction/state specification → native Angular standalone components with Signals → Angular CDK / @angular/aria for behavior and accessibility → Storybook stories with interaction tests → accessibility tests (axe + keyboard) → visual regression against the approved export`.
++`Untrusted HTML prototype → isolated security & asset audit (sandboxed browser, no network, scripts inventoried) → token extraction and reconciliation with the resolver-generated tokens in libs/shared/design-tokens → component extraction (data-ak-component markers) → interaction/state specification → native Angular standalone components with Signals → Angular CDK / @angular/aria for behavior and accessibility → Storybook stories with interaction tests → accessibility tests (axe + keyboard) → visual regression against the approved export`.
+ 
+ Prototype scripts are never copied into production. Assets keep provenance and license records (`design/brand/ASSETS.md`).
 ````
 
 ## 3. Impact
@@ -82,8 +105,7 @@ Current text of each changed line is the `-` line of its hunk (exact copy of the
 ## 6. Verification
 
 ```bash
-f=$(mktemp); awk '/^````diff$/{f=1;next}/^````$/{f=0}f' docs/change-requests/CR-004-c02-resolver-only-input.md > "$f"
-git apply --unidiff-zero --check "$f"                 # before applying
+tooling/validators/apply-crs.sh   # all CRs in canonical order, plain git apply, temp copy (before applying)
 grep -n 'tokens\.json' AK-CORE.md AK-CORE-SRS.md      # after (with CR-007, CR-022): only 1498 "display view" remains
 grep -n 'ak-default.resolver.json' AK-CORE.md AK-CORE-SRS.md
 node tooling/validators/check-references.mjs --strict-ids

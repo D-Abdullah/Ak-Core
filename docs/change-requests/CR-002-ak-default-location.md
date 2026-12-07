@@ -18,11 +18,11 @@
 - PREP-04 (commit `e231a25`, CP-1 approved as PD-007) moved the design system to `design/ak-default/` with no version folder (GAP-022: versions are tags).
 - The current truth chain in `AK-CORE.md:1456` puts the "Claude Design system artifact" in the middle of the chain as if it were a source. Under D-02 the artifact is downstream only.
 - `AK-CORE.md:353` lists `design/` without any sub-structure, so the location of the design system is not stated anywhere in the specification. `readme.md` and `AGENTS.md` do not name any design location (checked: `grep -n -i design readme.md AGENTS.md`, 2026-12-07).
-- External fact used: designs, design systems and decks are artifacts in Claude; standalone site closes 2026-12-14. Source: https://support.claude.com/en/articles/17440474, fetched 2026-12-07, VERIFIED (`ai/prep/research/source-claude-design-move-2026-12-07.txt`).
+- External fact used: designs, design systems and decks are artifacts in Claude; standalone site closes 2026-12-14. Source: <https://support.claude.com/en/articles/17440474>, fetched 2026-12-07, VERIFIED (`ai/prep/research/source-claude-design-move-2026-12-07.txt`).
 
 ## 2. Changes
 
-All diffs are zero-context hunks against branch `agent/claude/ak-prep` (base `e231a25`). An unchanged anchor line appears as a `-`/`+` pair so each hunk is located by content. Apply with `git apply --unidiff-zero`. Every CR in the set CR-002…CR-022 applies alone or together, in any order (tested, see §6).
+The diff is a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`. CRs are applied in that order only; a CR applied out of order or after a rejected predecessor is re-issued against the tree at that time.
 
 ### 2.1 `AK-CORE.md:353` (3.1 tree)
 
@@ -39,9 +39,21 @@ Current text (exact): `- AK-Core does not depend on Figma (CON-08). The design s
 ### 2.4 `readme.md:84` (§5 Repository layout; new bullet before line 84)
 
 ````diff
+diff --git a/AGENTS.md b/AGENTS.md
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -17,4 +17,5 @@ Current state: the specification is written. The pre-stage AK-PREP prepares the
+ | `AK-Core-Master-Implementation-Plan.md` | Stages AK0–AK9, weekly tasks `T<week>.<n>`, gates `AK-SPEC` … `AK-1.0` |
+ | `AK-Core-Master-Prompt.md` | `MP-ORCH` (build orchestrator) and prompts P00–P44 |
++| `design/ak-default/` | AK Default design system (tokens, components, foundations, governance, QA). Single source of truth; the Claude design-system artifact is a downstream copy synced from the signed release tag `ak-default-vX.Y.Z` |
+ 
+ Precedence: `AK-CORE.md` Part 0.2. If two sources conflict, or a source conflicts with reality, record a CONFLICT (location, evidence, proposed resolution). Never resolve it silently.
+diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -353,1 +353,7 @@
+@@ -351,5 +351,11 @@ ak-core/
+ ├── governance/                    # principles, gate definitions (gates/*.yaml), DoD, exceptions register
+ ├── infra/                         # docker, caddy, nginx (adapter), scripts (deploy, backup, restore), cloudflare, observability
 -├── design/  docs/  ai/  evals/
 +├── design/
 +│   ├── ak-default/                # AK Default design system: the single source of truth (14.1, 14.10)
@@ -50,21 +62,24 @@ Current text (exact): `- AK-Core does not depend on Figma (CON-08). The design s
 +│   ├── claude-design/             # Claude Design exports per platform (14.6)
 +│   └── approved/<date>/           # approved design snapshots with manifest and checksums (14.9, 14.11)
 +├── docs/  ai/  evals/
-@@ -1456,1 +1462,1 @@
+ ├── .claude/                       # settings.json, rules/, agents/, hooks/, output-styles/, skills/ (generated)
+ ├── .agents/skills/                # generated projection for Codex and other Agent-Skills hosts
+@@ -1454,5 +1460,5 @@ Forbidden in a single release: renaming or dropping a column still read by runni
+ - Claude Design lives inside Claude: new designs, design systems and slide decks are created as **artifacts**. The standalone site (claude.ai/design) closes on **14 December 2026**; afterwards it is read-only and redirects to Claude. Design systems are migrated with "Migrate team design systems"; chats and comments are not migrated; projects that are not migrated must be exported as ZIP archives before the closure.
+ - `/design-sync` and the Claude Design MCP were reported to target the closing standalone site; AK-Core does not depend on them (`AK-CORE-CATALOG.md` Part 8). If a successor integration appears, it enters through the tool adoption process.
 -- AK-Core does not depend on Figma (CON-08). The design source of truth is: brand inputs → AK-Core design tokens → Claude Design system artifact → exported standalone HTML/ZIP → approved snapshot in `design/approved/<date>/` with checksums and an export manifest.
 +- AK-Core does not depend on Figma (CON-08). The design system source of truth is `design/ak-default/` in this repository (AK Default). Every change to it lands by pull request and is released by an owner-signed tag `ak-default-vX.Y.Z` (14.10). The design system artifact in Claude is a downstream copy that Claude Cowork syncs from the signed release tag; it is never edited as a source, and a change made there comes back as a pull request to `design/ak-default/` before the next sync. Product designs flow: brand inputs → brand layer over AK Default tokens (14.4) → pages built from AK Default (Claude artifacts for review, or Claude Design exports as standalone HTML/ZIP; 14.11) → approved snapshot in `design/approved/<date>/` with checksums and an export manifest.
---- a/AGENTS.md
-+++ b/AGENTS.md
-@@ -18,1 +18,2 @@
--| `AK-Core-Master-Prompt.md` | `MP-ORCH` (build orchestrator) and prompts P00–P44 |
-+| `AK-Core-Master-Prompt.md` | `MP-ORCH` (build orchestrator) and prompts P00–P44 |
-+| `design/ak-default/` | AK Default design system (tokens, components, foundations, governance, QA). Single source of truth; the Claude design-system artifact is a downstream copy synced from the signed release tag `ak-default-vX.Y.Z` |
+ - Never make the system depend on a single external UI or URL: every approved design is archived locally (HTML, screenshots per state/theme/direction/viewport, manifest, SHA-256 checksums).
+ - Because product behavior changes, the Orchestrator re-checks the current export path at bootstrap and records it in `docs/09-design/CLAUDE-DESIGN-NOTES.md`.
+diff --git a/readme.md b/readme.md
 --- a/readme.md
 +++ b/readme.md
-@@ -84,1 +84,2 @@
--- `skills/`, `catalogs/`, `schemas/`, `governance/`, `templates/`, `prompts/`, `markets/`, `infra/`, `docs/`, `ai/`
+@@ -82,4 +82,5 @@ The target layout is defined in `AK-CORE.md` Part 3.1:
+ - `libs/`: kernel, contracts, shared
+ - `tooling/`: ak-cli, nx-ak, validators, agents, doc-builder, design-qa, page-map-builder, metrics, context
 +- `design/`: `ak-default/` (AK Default design system, the single source of truth; its Claude artifact is a copy synced from the signed release tag), `claude-design/` (exports), `approved/` (approved snapshots)
-+- `skills/`, `catalogs/`, `schemas/`, `governance/`, `templates/`, `prompts/`, `markets/`, `infra/`, `docs/`, `ai/`
+ - `skills/`, `catalogs/`, `schemas/`, `governance/`, `templates/`, `prompts/`, `markets/`, `infra/`, `docs/`, `ai/`
+ - `AGENTS.md` and `CLAUDE.md` (imports `@AGENTS.md`)
 ````
 
 ## 3. Impact
@@ -79,7 +94,7 @@ Current text (exact): `- AK-Core does not depend on Figma (CON-08). The design s
 
 - Risk: low. Text only. Wrong cross-references if CR-007/CR-011 are rejected (see Impact).
 - Risk: the artifact copy is edited in Claude and diverges. Mitigated by the rule in 2.2 and by CR-011 step 5 (sync only from releases).
-- Rollback: `git apply --unidiff-zero -R` with the diff above, or revert the commit that applied it.
+- Rollback: `git apply -R` with the diff above, or revert the commit that applied it.
 
 ## 5. Options
 
@@ -93,12 +108,11 @@ Current text (exact): `- AK-Core does not depend on Figma (CON-08). The design s
 
 ```bash
 # before applying: the diff applies to the branch
-f=$(mktemp); awk '/^````diff$/{f=1;next}/^````$/{f=0}f' docs/change-requests/CR-002-ak-default-location.md > "$f"
-git apply --unidiff-zero --check "$f"
+tooling/validators/apply-crs.sh   # all CRs in canonical order, plain git apply, temp copy (before applying)
 # after applying
 grep -n "design/ak-default/" AK-CORE.md AGENTS.md readme.md
 grep -c "Claude Design system artifact →" AK-CORE.md   # expect 0
 node tooling/validators/check-references.mjs --strict-ids
 ```
 
-Pre-check done while drafting (2026-12-07): every CR diff of this set was extracted and applied alone and in forward and reverse order to copies of the branch files with `git apply --unidiff-zero`; all applied, and both orders gave identical files equal to the combined expected result. `git apply --unidiff-zero --check` passed on the working tree.
+Patch check (fix round, 2026-12-07): `tooling/validators/apply-crs.sh` applies all CRs in canonical order with plain `git apply` (exit 0). The earlier zero-context, any-order check is superseded.

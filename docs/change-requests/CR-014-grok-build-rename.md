@@ -14,14 +14,18 @@
 ## 1. Reason
 
 - The owner's baseline names the optional third implementer "Grok Build (formerly Cursor; CLI `grok`)" (`AGENTS.md:3, 27`; `CLAUDE.md:7`; D-12 in the owner AK-PREP prompt, `docs/handoffs/PROMPT-claude-code-AK-PREP.md:58`). The nine spec files still say "Cursor" in 25 places (GAP-006), so agents read two names for one host.
-- Rename fact: "Cursor was renamed Grok Build with the CLI `grok` on 2026-11-30" — **ASSUMPTION** (source: owner's fixed baseline; no official source is recorded in the repository: `ai/prep/research/*.md` contains no Grok Build or Cursor rename source, checked with `grep -n -i "grok\|cursor" ai/prep/research/*.md` on 2026-12-07). The CR therefore labels every rename statement ASSUMPTION and requires the AK3 ADR (decision D6, D-12) to cite an official source before the adapter is enabled.
-- Related VERIFIED fact kept as is: SpaceX agreed on 16 Jun 2026 to acquire Anysphere (Cursor), closing expected Q3 2026 — https://techrepublic.com/article/news-spacex-cursor-acquisition/ — VERIFIED (agreement only) in `AK-CORE.md:2715`; completion UNVERIFIED.
+- Rename fact, split by evidence (`ai/prep/research/source-checks-2026-12-07.md`, fetched 2026-12-07):
+  - The rename itself — **PARTIALLY_VERIFIED**: <https://cursor.com/blog> and <https://cursor.com/changelog> (HTTP 200, 2026-12-07) show an undated banner "Cursor is now Grok Build" linking to <https://grok.com/product/build>; the changelog of 2026-12-07 mentions Grok Build. The pages show no date for the rename.
+  - The date 2026-11-30 — **ASSUMPTION** (owner baseline; no date found on the checked pages).
+  - The CLI command `grok` — **ASSUMPTION** (not found on the checked pages; <https://x.ai/news> returned HTTP 403).
+  The AK3 ADR (decision D6, D-12) must cite an official source for the date and the CLI before the adapter is enabled.
+- Related VERIFIED fact kept as is: SpaceX agreed on 16 Jun 2026 to acquire Anysphere (Cursor), closing expected Q3 2026 — <https://techrepublic.com/article/news-spacex-cursor-acquisition/> — VERIFIED (agreement only) in `AK-CORE.md:2715`; completion UNVERIFIED.
 - "D6" is used for two things (GAP-006): owner decision D6 "Agent hosts" (`AK-CORE.md:3058`, cited at `:2113`, `AGENTS.md:27`, `AK-CORE-SRS.md:210`, `AK-CORE-CATALOG.md:953`) and design stage D6 "Design QA" (`AK-CORE.md:230`). D1–D5 have the same overlap (decisions D1–D5 at `:3053–3057` vs design stages D1–D5 at `:225–229`). Most citations already say "owner decision Dn" or "stage Dn"; two bare citations remain (SRS FR-167 trace column, CATALOG hosts row).
 - Not renamed on purpose: `AK-CORE.md:1204, 1411` ("cursor pagination", API cursor — not the product); `AK-CORE-TRD.md:220` (same); `AK-CORE-CATALOG.md:684` (quotes the Vercel `skills` README, which lists "Cursor"; an external fact as published).
 
 ## 2. Changes
 
-Each location quotes the current text exactly and gives a unified diff (2 lines of context) against `agent/claude/ak-prep` at `e231a25`. All 25 hunks together pass `git apply --check` on that base. Neighbouring lines are also changed by CR-010 (23.1 Codex row, 24.9 row 8, 29.2 Codex row, CATALOG `codex-cli`, SRS FR-166), CR-015 (23.3 tree), CR-016 (3.2 tree) and CR-017 (BRS AS-03, `readme.md` stack row, Appendix C); no two CRs replace the same line. Apply by exact-text replacement when another CR is applied first.
+Each location quotes the current text exactly and gives a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`. Neighbouring lines are also changed by CR-010 (23.1 Codex row, 24.9 row 8, 29.2 Codex row, CATALOG `codex-cli`, SRS FR-166), CR-015 (23.3 tree), CR-016 (3.2 tree) and CR-017 (BRS AS-03, `readme.md` stack row, Appendix C); no two CRs replace the same line.
 
 ### C1. AK-CORE 1.1: AI control plane adapters
 
@@ -146,13 +150,14 @@ Proposed change:
 Proposed change:
 
 ````diff
+diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -2114,5 +2114,5 @@
+@@ -2162,5 +2162,5 @@ Caddy is the default (`infra/caddy/`). An Nginx adapter (`infra/nginx/`) provide
  | **Claude (claude.ai)** | Discovery and documents when the owner prefers chat; **Claude Design** (design systems and page designs as artifacts). | Long-form writing, documents, design artifacts. Outputs are saved into the repo by Claude Code. |
- | **Codex CLI via `codex exec`** | Independent reviewer and second implementer. Default: read-only review with structured output (`--output-schema`). On assignment: implements isolated tasks in its own git worktree (`--sandbox workspace-write`). Reads `AGENTS.md` and `.agents/skills`. | A different model family catches different mistakes (writer ≠ reviewer). Included in the owner's ChatGPT plan; no API key. |
+ | **Codex CLI via `codex exec`, only through the `tooling/agents/` adapters** | Independent reviewer and second implementer, in two modes (23.3). **Review mode** (default): read-only review of a diff or of files and documents, with structured output (`--output-schema`); never edits. **Task mode** (on assignment): implements one isolated task in its own git worktree (`--sandbox workspace-write`); never commits, pushes or merges. Reads `AGENTS.md` and `.agents/skills`. There is no Codex MCP server: `codex mcp-server` was removed in Codex 0.154.0. | A different model family catches different mistakes (writer ≠ reviewer). Included in the owner's ChatGPT plan; no API key. |
 -| **Optional adapters: Cursor, OpenCode, Kilo Code** | Disabled by default. Enabled one at a time only after AK3 verification (CLI name, flags, plan, data policy) and an ADR. SpaceX agreed on 16 Jun 2026 to acquire Cursor's parent Anysphere (closing expected Q3 2026; completion not verified here); re-verify its CLI and terms before use. If none is verified, Codex takes their tasks. | Extra parallel capacity without lock-in. |
-+| **Optional adapters: Grok Build (formerly Cursor; CLI `grok`), OpenCode, Kilo Code** | Disabled by default (decision D6). Enabled one at a time only after AK3 verification (CLI name, flags, plan, data policy) and an ADR. SpaceX agreed on 16 Jun 2026 to acquire Cursor's parent Anysphere (closing expected Q3 2026; completion not verified here). Cursor was renamed Grok Build with the CLI `grok` on 2026-11-30 (ASSUMPTION: owner baseline, no official source recorded yet; the AK3 ADR must cite one). Re-verify its CLI and terms before use. If none is verified, Codex takes their tasks. | Extra parallel capacity without lock-in. |
++| **Optional adapters: Grok Build (formerly Cursor; CLI `grok`), OpenCode, Kilo Code** | Disabled by default (decision D6). Enabled one at a time only after AK3 verification (CLI name, flags, plan, data policy) and an ADR. SpaceX agreed on 16 Jun 2026 to acquire Cursor's parent Anysphere (closing expected Q3 2026; completion not verified here). Cursor was renamed Grok Build (PARTIALLY_VERIFIED 2026-12-07: undated banner on <https://cursor.com/blog>); the rename date 2026-11-30 and the CLI `grok` are ASSUMPTIONS (owner baseline) that the AK3 ADR must confirm with an official source. Re-verify its CLI and terms before use. If none is verified, Codex takes their tasks. | Extra parallel capacity without lock-in. |
  | **ChatGPT (app)** | Not controllable programmatically. Owner's ad-hoc second opinions only. | — |
  
 ````
@@ -212,11 +217,12 @@ Proposed change:
 Proposed change:
 
 ````diff
+diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -2377,5 +2377,5 @@
+@@ -2448,5 +2448,5 @@ Reference machine: Linux x86_64, 8+ cores, 32 GB RAM, 200 GB free SSD. Install i
  | 7 | Claude Code | official installer; sign in with the Claude plan | Orchestrator |
- | 8 | Codex CLI | official installer/npm; sign in with ChatGPT | Independent reviewer, delegated tasks |
+ | 8 | Codex CLI (exact version pinned in the version matrix, Part 29.1) | official installer; sign in with ChatGPT; install the `ak-review` and `ak-task` profiles from `tooling/codex/` | Independent reviewer (review mode), delegated tasks (task mode), only through `tooling/agents/` adapters |
 -| 9 | Cursor CLI (optional) | verify current name, install and plan at setup | Extra implementer |
 +| 9 | Grok Build CLI `grok` (optional; formerly Cursor CLI) | verify current name, install and plan at setup | Extra implementer |
  | 10 | `typescript-language-server` + `typescript` | `npm install -g typescript-language-server typescript` | LSP for the code-intelligence plugin |
@@ -234,13 +240,14 @@ Proposed change:
 Proposed change:
 
 ````diff
+diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -2713,5 +2713,5 @@
+@@ -2787,5 +2787,5 @@ Rule: never write `latest` in documents, Dockerfiles, CI or `.mcp.json`. Pin exa
  | Claude Design migration | https://support.claude.com/en/articles/17440474 |
- | Codex non-interactive | Official Codex CLI non-interactive documentation (PARTIALLY_VERIFIED location; record the exact URL at T1.2) |
+ | Codex non-interactive | https://learn.chatgpt.com/docs/non-interactive-mode.md · profiles https://learn.chatgpt.com/docs/config-file/config-advanced.md · MCP server removal https://learn.chatgpt.com/docs/mcp-server.md (VERIFIED 2026-12-06; `developers.openai.com/codex/*` redirects here) |
 -| Cursor | VERIFIED (agreement only): SpaceX agreed to acquire Anysphere (Cursor) on 16 Jun 2026, closing expected Q3 2026 — https://techrepublic.com/article/news-spacex-cursor-acquisition/ ; completion UNVERIFIED; verify CLI docs at bootstrap |
-+| Grok Build (formerly Cursor) | VERIFIED (agreement only): SpaceX agreed to acquire Anysphere (Cursor) on 16 Jun 2026, closing expected Q3 2026 — https://techrepublic.com/article/news-spacex-cursor-acquisition/ ; completion UNVERIFIED; rename to Grok Build with CLI `grok` on 2026-11-30: ASSUMPTION (owner baseline, source pending); verify CLI docs at bootstrap |
++| Grok Build (formerly Cursor) | VERIFIED (agreement only): SpaceX agreed to acquire Anysphere (Cursor) on 16 Jun 2026, closing expected Q3 2026 — https://techrepublic.com/article/news-spacex-cursor-acquisition/ ; completion UNVERIFIED; rename to Grok Build PARTIALLY_VERIFIED 2026-12-07 (undated banner on <https://cursor.com/blog>); rename date 2026-11-30 and CLI `grok`: ASSUMPTION (owner baseline); verify CLI docs at bootstrap |
  | Requirements | ISO/IEC/IEEE 29148:2018; BABOK v3; EARS (Mavin et al.) |
  | Quality model | ISO/IEC 25010:2023 |
 ````
@@ -344,11 +351,12 @@ Proposed change:
 Proposed change:
 
 ````diff
+diff --git a/AK-CORE-SRS.md b/AK-CORE-SRS.md
 --- a/AK-CORE-SRS.md
 +++ b/AK-CORE-SRS.md
-@@ -208,5 +208,5 @@
+@@ -208,5 +208,5 @@ Module-specific requirements (class: C = core, G = gated):
  | FR-165 | The `session-start` hook shall print current state (both tracks), next task, blockers and pending approvals in ≤ 40 lines. | FEAT-29 | Must@R1 | T |
- | FR-166 | The Codex review adapter shall run `codex exec` read-only with `--output-schema` and write findings JSON to `ai/runs/`; the task adapter shall run in a dedicated git worktree with `--sandbox workspace-write` and produce a branch; neither shall use the deprecated `--full-auto`. | FEAT-31 | Must@R1 | T |
+ | FR-166 | The Codex review adapter shall run `codex exec` read-only with `--output-schema` and write findings JSON to `ai/runs/`; the task adapter shall run in a dedicated git worktree with `--sandbox workspace-write` and produce a branch; neither shall use `--full-auto` (removed from the Codex CLI); Codex shall be reached only through these adapters. | FEAT-31 | Must@R1 | T |
 -| FR-167 | If an optional host adapter (Cursor, OpenCode, Kilo) is not verified and approved by ADR, then the adapter shall stay disabled and its tasks shall be routed to Codex. | FEAT-31, D6 | Must@R1 | T |
 +| FR-167 | If an optional host adapter (Grok Build, formerly Cursor; OpenCode; Kilo) is not verified and approved by ADR, then the adapter shall stay disabled and its tasks shall be routed to Codex. | FEAT-31, decision D6 | Must@R1 | T |
  | FR-168 | Every skill shall have positive and negative trigger evals and task cases; CI shall run skill evals on any skill change (headless Claude Code when no API key is configured). | FEAT-33 | Should@1.0 | T |
@@ -520,13 +528,14 @@ Proposed change:
 Proposed change:
 
 ````diff
+diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
 --- a/AK-CORE-CATALOG.md
 +++ b/AK-CORE-CATALOG.md
-@@ -779,5 +779,5 @@
+@@ -779,5 +779,5 @@ Every tool: exact version pinned in `docs/COMPATIBILITY.md` at AK1; `ak doctor`
  | `claude-code` | Orchestrator CLI (VS Code extension too) | official installer | `claude --version`; `claude doctor` | Anthropic | prompts/code to Anthropic under plan terms | subscription login | PROPOSED |
- | `codex-cli` | Independent reviewer / second implementer (`codex exec`, read-only by default; `--sandbox workspace-write`; `--output-schema`; `-o`; `--json`; `--full-auto` deprecated) | official installer/npm | `codex --version` | OpenAI | prompts/code to OpenAI under plan terms | ChatGPT login | PROPOSED |
+ | `codex-cli` | Independent reviewer (review mode) / second implementer (task mode), only through `tooling/agents/` adapters (`codex exec`, read-only by default; `--sandbox workspace-write`; `-p ak-review` / `-p ak-task`; `-c approval_policy="never"`; `--output-schema`; `-o`; `--json`; `--full-auto` removed; no MCP server mode since 0.154.0) | official installer | `codex --version` | OpenAI | prompts/code to OpenAI under plan terms | ChatGPT login | PROPOSED |
 -| `cursor-cli` | Optional third implementer (SpaceX agreed to acquire Cursor's parent Anysphere, 16 Jun 2026) | verify at AK3 | verify | Cursor | to Cursor | plan login | DEFERRED (disabled until verified) |
-+| `grok-cli` (alias: `cursor-cli`) | Optional third implementer: Grok Build, formerly Cursor, CLI `grok` (rename on 2026-11-30 is an ASSUMPTION until a source is recorded; SpaceX agreed to acquire Cursor's parent Anysphere, 16 Jun 2026) | verify at AK3 | verify (`grok --version`) | Grok Build vendor (verify at AK3) | to the Grok Build vendor | plan login | DEFERRED (disabled until verified) |
++| `grok-cli` (alias: `cursor-cli`) | Optional third implementer: Grok Build, formerly Cursor, CLI `grok` (rename PARTIALLY_VERIFIED 2026-12-07 from an undated cursor.com banner; the date 2026-11-30 and the CLI name are ASSUMPTIONS until a source is recorded; SpaceX agreed to acquire Cursor's parent Anysphere, 16 Jun 2026) | verify at AK3 | verify (`grok --version`) | Grok Build vendor (verify at AK3) | to the Grok Build vendor | plan login | DEFERRED (disabled until verified) |
  | `typescript-language-server` | LSP backing `typescript-lsp` plugin | npm global | `typescript-language-server --version` | — | — | — | PROPOSED |
  | `typescript` | TS 6.0.x (Angular 22 constraint); TS 7 `tsc` optional for fast typecheck | devDependency | `pnpm tsc -v` | — | — | — | PROPOSED |
 ````
@@ -586,7 +595,7 @@ Proposed change:
 
 ## 4. Risk and rollback
 
-- Risk: the rename date or CLI name is wrong (ASSUMPTION). Mitigation: every statement is labeled ASSUMPTION; the adapter stays disabled; the AK3 ADR must cite an official source and correct the text if needed. Nothing executes against the `grok` CLI before then.
+- Risk: the rename date or CLI name is wrong (both ASSUMPTION; the rename itself is PARTIALLY_VERIFIED). Mitigation: every statement carries its label; the adapter stays disabled; the AK3 ADR must cite an official source and correct the text if needed. Nothing executes against the `grok` CLI before then.
 - Risk: readers search for "Cursor". Mitigation: every renamed place keeps "formerly Cursor" at least once per document, and the catalog alias `cursor-cli` stays.
 - Rollback: revert the commit; text only.
 
@@ -594,7 +603,7 @@ Proposed change:
 
 | Option | Consequence |
 |---|---|
-| **A. Rename now with "formerly Cursor", ASSUMPTION label and `cursor-cli` alias; add the D-citation rule (recommended)** | Spec matches `AGENTS.md`/`CLAUDE.md` and D-12; the unverified part is visible and bounded |
+| **A. Rename now with "formerly Cursor", PARTIALLY_VERIFIED/ASSUMPTION labels and `cursor-cli` alias; add the D-citation rule (recommended)** | Spec matches `AGENTS.md`/`CLAUDE.md` and D-12; the unverified part is visible and bounded |
 | B. Wait until an official source is found, keep "Cursor" | Two names for one host stay in the repository; agents keep reading conflicting text |
 | C. Rename and drop "Cursor" completely | Loses the link to the VERIFIED acquisition fact and to existing tool knowledge; harder to audit |
 
@@ -611,4 +620,4 @@ grep -n -E "\| (FEAT-31, )?D6 \||\(D6\) \|" AK-CORE-SRS.md AK-CORE-CATALOG.md   
 node tooling/validators/check-references.mjs --strict-ids                          # no new unresolved IDs
 ```
 
-Patch check on the base commit: `git apply --check` of the combined hunks passed (2026-12-07, drafting agent).
+Patch check: `tooling/validators/apply-crs.sh` applies all CRs in canonical order with plain `git apply` (fix round, 2026-12-07, exit 0).

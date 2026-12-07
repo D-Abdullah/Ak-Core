@@ -89,7 +89,7 @@ diff --git a/AK-CORE-TRD.md b/AK-CORE-TRD.md
 +++ b/AK-CORE-TRD.md
 @@ -101,2 +101,3 @@ ADRs are created in AK2 (stage gate `AK-ARCH`); entries marked *decided* record
  | ADR-0020 | Reverse proxy | Caddy default; Nginx/CloudPanel adapter generated from the same definition | decided |
-+| ADR-0021 | Kernel library layout | Platform-first: `libs/kernel/{backend,web,mobile}/…` with module slug folders; Nx tags `kernel:<slug>` + `platform:<…>`; layout fitness function in CI | decided |
++| ADR-0021 | Kernel library layout | Platform-first: `libs/kernel/{backend,web,mobile}/…` with module slug folders; Nx tags `kernel:<slug>` + `platform:<…>`; layout fitness function in CI | proposed (CR-024; the ADR is written and decided at T2.1, gate `AK-ARCH`) |
  
 @@ -129,3 +130,3 @@ Module map:
  
@@ -143,8 +143,7 @@ diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementati
 ## 7. Verification (after applying)
 
 ```sh
-awk '/^```diff$/{f=1;next} /^```$/{f=0} f' docs/change-requests/CR-024-kernel-layout-adr.md > "$TMPDIR/cr024.patch"
-git apply --check "$TMPDIR/cr024.patch"
+tooling/validators/apply-crs.sh   # all CRs in canonical order, plain git apply, temp copy (before applying)
 grep -n 'libs/kernel/<module>/\|<K01..K30>' AK-CORE*.md          # expect no output
 grep -rn 'ADR-0001…0020' *.md                                     # expect no output
 node tooling/validators/check-references.mjs --strict-ids | grep ADR-0021   # expect no output (defined)

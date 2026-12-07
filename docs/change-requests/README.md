@@ -9,7 +9,8 @@ Statuses: `PROPOSED` → `IMPLEMENTED` (diff applied after owner approval) → `
    sources (decision, GAP, CONFLICT IDs), impacted IDs.
 2. Reason — why the change is needed, with evidence (`file:line`, URL + access date + VERIFIED / PARTIALLY_VERIFIED / ASSUMPTION).
 3. Changes — for every location: file and line range, the current text quoted exactly, and the proposed text as a unified diff
-   (```diff fenced). Diffs must apply to the files as they are on branch `agent/claude/ak-prep`.
+   (```diff fenced). Diffs are written against the tree after all earlier CRs in the canonical order (`INDEX.md`) and must apply with plain `git apply`
+   (no `--unidiff-zero`); check with `tooling/validators/apply-crs.sh`.
 4. Impact — requirement IDs, plan tasks, prompts, files and dates affected; effort.
 5. Risk and rollback.
 6. Options — when more than one fix exists, list them with consequences and mark the recommendation.
@@ -17,4 +18,4 @@ Statuses: `PROPOSED` → `IMPLEMENTED` (diff applied after owner approval) → `
 
 ## Index
 
-See `INDEX.md` (generated at CP-2).
+See `INDEX.md` (CP-2): recommendations, canonical apply order, mutually exclusive pairs and deferred follow-ups.

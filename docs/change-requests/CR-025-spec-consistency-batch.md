@@ -11,7 +11,7 @@
 | Sources | GAP-028, GAP-029, GAP-030, GAP-037, GAP-038, GAP-039, GAP-040; briefs G01 F02/F05–F09/F11–F14/F17, G02, G06 F3–F5, G07 F-03/F-06, G08 F-05 |
 | Impacted IDs | Part 0.1, 0.2, 1.1, 1.1.1, 2.4, 4.4, 8.4, 10.x, 14.1.1, 14.7, 14.9, 15.9, K03, K26, TRD §1 fitness 6, TRD §9, CATALOG Part 7 example, plan §11 |
 
-Each section below is independent: the owner can approve, change or reject it alone. Every diff was generated against `HEAD` of `agent/claude/ak-prep` and checked with `git apply --check` on 2026-12-07, alone and all sections together.
+Each section below can be approved, changed or rejected alone. Every diff is written against the tree after CR-001…CR-022 and CR-024 are applied (canonical order, `INDEX.md`; line numbers in the prose refer to base `c5b76a4`) and is applied with plain `git apply` by `tooling/validators/apply-crs.sh`. S03 depends on CR-004 and CR-005; S10a depends on CR-014.
 
 | Section | Topic | Disposition |
 |---|---|---|
@@ -26,6 +26,18 @@ Each section below is independent: the owner can approve, change or reject it al
 | S09 | Plan §11 stale implementation truth | Diff; T0.4/D0.5/D0.7 deferred to CR-001 |
 | S10a–S10g | GAP-040 items with a clear fix | Diffs |
 | D1–D5 | GAP-040 items needing an owner choice or a later stage | Deferred with reason |
+
+## Reason
+
+The batch collects small, independent inconsistencies found in the PREP-02 briefs and listed in GAP-028…GAP-030 and GAP-037…GAP-040. Each section S01–S10g has its own **Reason** paragraph with `file:line` evidence; the deferred items D1–D5 give the reason for not diffing them now.
+
+## Changes
+
+One diff per section, in the sections below: S01, S02, S03, S04, S05, S06, S07, S08, S09 and S10a–S10g. Every diff is applied with plain `git apply` in the canonical order (`INDEX.md`). The overview table above lists topic and disposition per section; the sections "Impact", "Risk and rollback" and "Verification (after applying)" at the end of this file cover the whole batch.
+
+## Options
+
+Sections with more than one fix carry an **Options** paragraph and a recommendation: S01 (scorecard weights; a recommended), S05 (verification labels; a recommended) and S07 (K03 and K26; a recommended). All other sections have one fix. The owner can approve, change or reject each section alone; D1–D5 are deferred with reasons ("Deferred items").
 
 ## S01 — Design scorecard sums to 97
 
@@ -46,29 +58,33 @@ diff --git a/AK-CORE.md b/AK-CORE.md
 
 ## S02 — Reflow at 320 CSS px
 
-**Reason.** `AK-CORE.md:1568` requires "no horizontal scroll at 360px"; WCAG 2.2 success criterion 1.4.10 Reflow uses a width of 320 CSS pixels (<https://www.w3.org/TR/WCAG22/#reflow>; PARTIALLY_VERIFIED — well-known criterion, page not fetched in this session; verify before applying). The 360 px value is the smallest catalog viewport (`AK-CORE.md:1510–1511`), not the accessibility threshold. 14.9 Design QA (`AK-CORE.md:1584`) checks only the catalog viewports.
+**Reason.** `AK-CORE.md:1568` requires "no horizontal scroll at 360px"; WCAG 2.2 success criterion 1.4.10 Reflow uses a width of 320 CSS pixels (<https://www.w3.org/WAI/WCAG22/Understanding/reflow.html>, fetched 2026-12-07, HTTP 200: "a width equivalent to 320 CSS pixels" for vertical scrolling content, Level AA — VERIFIED, `ai/prep/research/source-checks-2026-12-07.md`; the Understanding document is non-normative, the normative criterion is <https://www.w3.org/TR/WCAG22/#reflow>). The 360 px value is the smallest catalog viewport (`AK-CORE.md:1510–1511`), not the accessibility threshold. 14.9 Design QA (`AK-CORE.md:1584`) checks only the catalog viewports.
 
 ```diff
 diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -1567,3 +1567,3 @@ Naming rules:
+@@ -1594,5 +1594,5 @@ The guides are regenerated after every AK Default release (14.10) and loaded int
+ - **Content:** realistic copy in both languages (no lorem ipsum), real-looking data including edge cases (long names, large numbers, empty lists).
  - **Accessibility:** semantic landmarks, headings order, labels, focus states visible, alt text, `prefers-reduced-motion` respected.
 -- **Responsive:** fluid between breakpoints, no horizontal scroll at 360px, touch targets ≥ 44×44 px (APP and mobile web).
 +- **Responsive:** fluid between breakpoints, no horizontal scroll at 320 CSS px width (WCAG 2.2 SC 1.4.10 Reflow) or at any catalog viewport, touch targets ≥ 44×44 px (APP and mobile web).
  
-@@ -1584,3 +1584,3 @@ Automated by Claude Code on the exports:
- - **Accessibility:** axe-core run per file per state per mode; zero critical/serious violations.
+ ## 14.8 Production order (stage D5)
+@@ -1611,5 +1611,5 @@ Automated by Claude Code on the exports:
+ - **Token compliance:** no color/spacing values outside tokens (parse CSS).
+ - **Accessibility:** axe-core run per file per state per mode (`light`, `dark`, `hc`, `hc-dark`); zero critical/serious violations.
 -- **Responsive:** Playwright screenshots at each viewport, overflow detection, touch target sizes.
 +- **Responsive:** Playwright screenshots at each viewport plus a 320 px reflow check, overflow detection, touch target sizes.
  - **RTL/LTR:** both directions screenshot; mirrored icons and logical layout verified.
+ - **Scorecard (100 points):** Product fit & UX 14 · Art direction & originality 14 · Composition & hierarchy 12 · Typography & content 9 · Color & materials 8 · Component craft 9 · Responsive 8 · RTL & localization 5 · Motion 6 · Accessibility 10 · Performance & stability 5. Pass ≥ 85 per page and zero blockers (any accessibility, functional-flow or mobile-usability blocker fails regardless of score).
 ```
 
 ## S03 — One page-state vocabulary
 
 **Reason.** Three vocabularies: the preview toolbar (`AK-CORE.md:1564`: `default, loading, empty, error, success, partial, permission-denied, offline`), the export manifest example (`:1471`: `default, loading, error`) and the state matrix (`:1760`, 15.9: `initial, loading, skeleton, success, empty, no-results, error, partial, offline, forbidden, …`), which the PAGE-CATALOG example already uses (`:1628`, "from the state matrix (15.9)"). `default` and `permission-denied` do not exist in 15.9. Fix: 15.9 is the only vocabulary; `default` (populated page) maps to `success`, `permission-denied` to `forbidden`.
 
-**Ordering.** CR-005 (C-03, four modes) edits the theme part of the same line `:1564`; the two edits touch different words. Apply CR-005 first and re-apply this hunk by content (or merge the two into one line).
+**Ordering.** CR-004 (C-02, resolver as the only input) rewrites the `Tokens` line `:1563` and CR-005 (C-03, four modes) rewrites the theme part of the toolbar line `:1564`. This hunk is rebased on their text: it keeps "generated from the resolver (14.4; …)" and "theme (light/dark/hc/hc-dark)" and changes only the state switcher. It never reintroduces `tokens.json` or the three-mode wording. If CR-004 or CR-005 is rejected at CP-2, this hunk is re-issued against the tree at that time.
 
 ```diff
 diff --git a/AK-CORE.md b/AK-CORE.md
@@ -80,9 +96,9 @@ diff --git a/AK-CORE.md b/AK-CORE.md
 +    { "pageId": "WEB-03-01", "path": "03_Catalog/03-01_item-detail.html", "sha256": "<64 hex>", "states": ["success", "loading", "error"] }
    ]
 @@ -1563,3 +1563,3 @@ Naming rules:
- - **Tokens:** a single `:root` token block generated from `tokens.json` (identical in every file); no hard-coded colors outside tokens.
--- **Preview toolbar** (hidden when printing): theme (light/dark/high-contrast), direction (RTL/LTR), locale (ar/en), viewport presets, state switcher (`default, loading, empty, error, success, partial, permission-denied, offline` as applicable).
-+- **Preview toolbar** (hidden when printing): theme (light/dark/high-contrast), direction (RTL/LTR), locale (ar/en), viewport presets, state switcher (the page's declared states, using only the state IDs of 15.9, e.g. `success, loading, empty, error, partial, forbidden, offline`).
+ - **Tokens:** a single `:root` token block generated from the resolver (14.4; identical in every file); no hard-coded colors outside tokens.
+-- **Preview toolbar** (hidden when printing): theme (light/dark/hc/hc-dark), direction (RTL/LTR), locale (ar/en), viewport presets, state switcher (`default, loading, empty, error, success, partial, permission-denied, offline` as applicable).
++- **Preview toolbar** (hidden when printing): theme (light/dark/hc/hc-dark), direction (RTL/LTR), locale (ar/en), viewport presets, state switcher (the page's declared states, using only the state IDs of 15.9, e.g. `success, loading, empty, error, partial, forbidden, offline`).
  - **Component markers:** `data-ak-component="Button" data-ak-variant="primary"` on design-system components to enable automated mapping to code components.
 @@ -1759,3 +1759,3 @@ Inventory is not limited to navigation links. Check each family when it applies;
  
@@ -182,9 +198,9 @@ diff --git a/AK-CORE.md b/AK-CORE.md
 
 **Reason.** 14.1.1 defines `design/claude-design/<Platform>/manifest.json` (`AK-CORE.md:1460–1474`) but no section says who writes it; 15.7 step 2 "compares them with the manifest" (`:1733`) reads as if the manifest came with the export. Claude Design archives can carry their own `manifest.json` (the AK Default export did; GAP-023, excluded from the source of truth by PD-007), so two different files share the name (GAP-039, G02 F-09). Fix: 14.1.1 names the producer (`ak design:ingest`) and declares an archive's own `manifest.json` untrusted vendor data.
 
-**Coordination with CR-012.** CR-012 (export verification) rewrites 15.7 step 2 and still says the ingest "compares them with the manifest and the expected file list". With this section applied, the manifest is an output of the ingest, so the comparison must be against the expected list (owner-recorded hashes and `PAGE-CATALOG.yaml`), never against a manifest shipped inside the archive. This CR therefore leaves 15.7 step 2 to CR-012 and asks that CR-012's wording be aligned before CP-2 (inter-CR conflict, not yet in `ai/prep/CONFLICTS.md`).
+**Coordination with CR-012.** CR-012 (export verification) rewrites 15.7 step 2; its first draft said the ingest "compares them with the manifest and the expected file list". With this section applied, the manifest is an output of the ingest, so the comparison must be against the expected list (owner-recorded hashes and `PAGE-CATALOG.yaml`), never against a manifest shipped inside the archive. This CR therefore leaves 15.7 step 2 to CR-012, whose wording was aligned in the fix round (CONFLICT-PREP-022): CR-012 compares only against the owner-recorded file list and `PAGE-CATALOG.yaml`.
 
-```diff
+````diff
 diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
@@ -193,7 +209,7 @@ diff --git a/AK-CORE.md b/AK-CORE.md
 +Written by `ak design:ingest` (15.7) from the checksums it computes itself and from `PAGE-CATALOG.yaml`; the owner supplies only `artifactRef`. A `manifest.json` shipped inside a Claude Design archive is vendor data: it is kept as `vendor-manifest.json`, treated as untrusted and never used as a checksum source.
 +
  ```json
-```
+````
 
 ## S09 — Plan §11 implementation truth is stale
 
@@ -234,7 +250,7 @@ diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementati
 
 ### S10a — Part 1.1 "Where it lives" uses paths that 3.1 does not have
 
-**Reason.** `AK-CORE.md:144–146` place assets at `ak-core/governance`, `ak-core/prompts`, `ak-core/kernel`, `ak-core/agents`, `ak-core/tooling`; the normative tree in 3.1 (`:319–358`, confirmed by the owner at CP-1, PD-007) has `governance/`, `prompts/`, `libs/kernel/`, `tooling/agents/` and no `kernel/` or `agents/` at the top (G01 F02). **Ordering:** CR-014 (Grok Build rename) changes "Cursor" on line `:146`; apply CR-014 first and re-apply this hunk by content (different cells of the same row).
+**Reason.** `AK-CORE.md:144–146` place assets at `ak-core/governance`, `ak-core/prompts`, `ak-core/kernel`, `ak-core/agents`, `ak-core/tooling`; the normative tree in 3.1 (`:319–358`, confirmed by the owner at CP-1, PD-007) has `governance/`, `prompts/`, `libs/kernel/`, `tooling/agents/` and no `kernel/` or `agents/` at the top (G01 F02). **Ordering:** CR-014 (Grok Build rename) changes "Cursor" to "Grok Build" on line `:146`. This hunk is rebased on CR-014's text ("adapters for Codex and Grok Build") and changes only the "Where it lives" cells; it never reintroduces "Cursor". If CR-014 is rejected at CP-2, this hunk is re-issued against the tree at that time.
 
 ```diff
 diff --git a/AK-CORE.md b/AK-CORE.md
@@ -244,10 +260,10 @@ diff --git a/AK-CORE.md b/AK-CORE.md
  |---|---|---|
 -| **Method** | Lifecycle, gates, document standards, prompts, review rules | This file + `ak-core/governance`, `ak-core/prompts` |
 -| **Platform Kernel** | Reusable backend, frontend and infrastructure modules every project starts with (auth, roles, settings, flags, notifications, payments, CMS, AI gateway…) | `ak-core/kernel` → copied/generated into each project as Nx libraries |
--| **AI Control Plane** | Claude Code configuration, skills, subagents, hooks, MCP servers, adapters for Codex and Cursor | `ak-core/.claude`, `ak-core/agents`, `ak-core/tooling` |
+-| **AI Control Plane** | Claude Code configuration, skills, subagents, hooks, MCP servers, adapters for Codex and Grok Build | `ak-core/.claude`, `ak-core/agents`, `ak-core/tooling` |
 +| **Method** | Lifecycle, gates, document standards, prompts, review rules | This file + `governance/`, `prompts/` (3.1) |
 +| **Platform Kernel** | Reusable backend, frontend and infrastructure modules every project starts with (auth, roles, settings, flags, notifications, payments, CMS, AI gateway…) | `libs/kernel/`, `libs/contracts/` (3.1) → copied/generated into each project as Nx libraries |
-+| **AI Control Plane** | Claude Code configuration, skills, subagents, hooks, MCP servers, adapters for Codex and Cursor | `.claude/`, `skills/`, `catalogs/`, `tooling/agents/`, `.mcp.json` (3.1) |
++| **AI Control Plane** | Claude Code configuration, skills, subagents, hooks, MCP servers, adapters for Codex and Grok Build | `.claude/`, `skills/`, `catalogs/`, `tooling/agents/`, `.mcp.json` (3.1) |
  
 ```
 
@@ -377,8 +393,7 @@ diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
 ## Verification (after applying)
 
 ```sh
-awk '/^```diff$/{f=1;next} /^```$/{f=0} f' docs/change-requests/CR-025-spec-consistency-batch.md > "$TMPDIR/cr025.patch"
-git apply --check "$TMPDIR/cr025.patch"                       # all sections together (before applying)
+tooling/validators/apply-crs.sh   # all CRs in canonical order, plain git apply, temp copy (before applying)
 grep -c 'permission-denied\|"default"' AK-CORE.md               # expect 2 (prose "permission-denied page" in 16.x and Appendix; no state-ID use)
 grep -n 'no horizontal scroll at 360px\|independent review R-04\|tool-playwright-mcp\|ak-core/kernel' AK-CORE*.md   # expect no output
 python3 -c "print(14+14+12+9+8+9+8+5+6+10+5)"                   # 100 (S01 option a)

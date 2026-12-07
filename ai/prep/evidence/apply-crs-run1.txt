@@ -1,0 +1,11 @@
+2026-12-07T20:17:32Z
+$ tooling/validators/apply-crs.sh
+CR-022  1 block(s) applied
+CR-024  1 block(s) applied
+CR-025  16 block(s) applied
+CR-026  1 block(s) applied
+CR-027  1 block(s) applied
+CR-023  1 block(s) applied
+OK: 26 CR(s), 123 block(s) applied with plain git apply
+ 12 files changed, 572 insertions(+), 287 deletions(-)
+exit=

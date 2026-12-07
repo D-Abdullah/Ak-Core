@@ -23,27 +23,46 @@
 
 ## 2. Changes
 
-Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply --unidiff-zero`. Current text of each changed line is the `-` line of its hunk (exact).
+Each hunk is a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`. Current text of each changed line is the `-` line of its hunk (exact).
 
 ````diff
---- a/AK-CORE.md
-+++ b/AK-CORE.md
-@@ -333,1 +333,1 @@
--│   ├── shared/                    # design-tokens, result, ids, testing utilities
-+│   ├── shared/                    # design-tokens (generated from design/ak-default, 14.4), result, ids, testing utilities
-@@ -3291,1 +3291,1 @@
--| Design token | `tokens.json`, guide files | All UI | Contrast checks, visual regression | DESIGN-QA, FRONTEND-REVIEWED | Owner | Token diff |
-+| Design token | `design/ak-default/` (resolver `exports/dtcg/ak-default.resolver.json` + sets), `libs/shared/design-tokens/` (regenerated), generated guide files | All UI | Contrast checks, visual regression | DESIGN-QA, FRONTEND-REVIEWED | Owner | Token diff |
+diff --git a/AK-CORE-TRD.md b/AK-CORE-TRD.md
 --- a/AK-CORE-TRD.md
 +++ b/AK-CORE-TRD.md
-@@ -133,1 +133,1 @@
+@@ -131,5 +131,5 @@ Module map:
+ - Web/admin kernel: `libs/kernel/web/{ui, shell-public, shell-admin, auth, i18n, motion, flags, realtime, admin-<module>}`.
+ - Mobile kernel: `libs/kernel/mobile/{ui-native, auth, api, push, i18n}`.
 -- Shared: `libs/contracts/<module>`, `libs/shared/{design-tokens, result, ids, testing}`. Generated: `libs/api-client` (never edited).
 +- Shared: `libs/contracts/<module>`, `libs/shared/{design-tokens, result, ids, testing}`. Generated (never edited): `libs/api-client`; `libs/shared/design-tokens` (from the AK Default resolver in `design/ak-default/exports/dtcg/`, AK-CORE 14.4).
+ 
+ ## 6. Repository layout
+diff --git a/AK-CORE.md b/AK-CORE.md
+--- a/AK-CORE.md
++++ b/AK-CORE.md
+@@ -332,5 +332,5 @@ ak-core/
+ │   ├── kernel/mobile/             # Expo UI kit, auth, api, push
+ │   ├── contracts/<module>/        # shared Zod schemas, branded IDs, error codes, event payloads
+-│   ├── shared/                    # design-tokens, result, ids, testing utilities
++│   ├── shared/                    # design-tokens (generated from design/ak-default, 14.4), result, ids, testing utilities
+ │   └── api-client/                # generated (never edited)
+ ├── skills/                        # canonical skills (workflow/, specialist/, shared/) — Agent Skills format
+@@ -3431,5 +3431,5 @@ Explicit exclusion preserved from the blueprint: Hostinger MCP and CloudPanel MC
+ | MCP / tool permission | Catalog registry, `.mcp.json`, settings | Agent environment | Tool smoke, permission tests | AK-BOOTSTRAP delta | Owner | Registry entry + measurement |
+ | Page design | PAGE-CATALOG, exports, approved snapshot | Frontend pages | Visual regression, axe | DESIGN-QA, DESIGN-APPROVED, FRONTEND-REVIEWED | Owner | Design QA report |
+-| Design token | `tokens.json`, guide files | All UI | Contrast checks, visual regression | DESIGN-QA, FRONTEND-REVIEWED | Owner | Token diff |
++| Design token | `design/ak-default/` (resolver `exports/dtcg/ak-default.resolver.json` + sets), `libs/shared/design-tokens/` (regenerated), generated guide files | All UI | Contrast checks, visual regression | DESIGN-QA, FRONTEND-REVIEWED | Owner | Token diff |
+ | Security policy | Part 19, threat model, hooks | Guards, CI scanners | Security tests, hook tests | Security review, FULL-VERIFICATION | Owner | Review findings |
+ | Market profile | `markets/<code>`, COMPLIANCE-<code> | K17, K27, K11, legal pages | Compliance checklist | MARKET-COMPLIANCE | Owner + client counsel | Dated sources |
+diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementation-Plan.md
 --- a/AK-Core-Master-Implementation-Plan.md
 +++ b/AK-Core-Master-Implementation-Plan.md
-@@ -309,1 +309,1 @@
+@@ -341,5 +341,5 @@ Lane-B early start allowed from week 14 for T15.1–T15.3, after the last data f
+ | ID | Task | Exec | Output | Acceptance |
+ |---|---|---|---|---|
 -| T15.1 | Token pipeline (DTCG → CSS vars, Expo theme, export token block; contrast CI) | CC/frontend-builder | `libs/shared/design-tokens` | FR-120 |
 +| T15.1 | Token pipeline (AK Default DTCG resolver → CSS vars, Expo theme, export token block; contrast CI) | CC/frontend-builder | `libs/shared/design-tokens` | FR-120 |
+ | T15.2 | PAGE-CATALOG schema + validator (canonical refs, enums) + sandbox catalog (auth, account, settings, inbox, help, admin module pages, system pages) | CC/design-intake | catalog | FR-122; ACC-06 |
+ | T15.3 | `page-map-builder` with master/guide/page prompt templates | CC/frontend-builder | tool | FR-121; Playwright test |
 ````
 
 ## 3. Impact
@@ -70,8 +89,7 @@ Zero-context hunks against branch `agent/claude/ak-prep`; apply with `git apply 
 ## 6. Verification
 
 ```bash
-f=$(mktemp); awk '/^````diff$/{f=1;next}/^````$/{f=0}f' docs/change-requests/CR-022-token-source-of-truth.md > "$f"
-git apply --unidiff-zero --check "$f"                             # before applying
+tooling/validators/apply-crs.sh   # all CRs in canonical order, plain git apply, temp copy (before applying)
 grep -n 'design-tokens' AK-CORE.md AK-CORE-TRD.md AK-Core-Master-Implementation-Plan.md   # after
 grep -c 'libs/shared/design-tokens/tokens.json' AK-CORE.md        # after CR-004 + CR-022: expect 0
 node tooling/validators/check-references.mjs --strict-ids

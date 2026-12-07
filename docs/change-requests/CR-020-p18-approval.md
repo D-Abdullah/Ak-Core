@@ -19,7 +19,7 @@
 
 ## 2. Changes
 
-Each location quotes the current text exactly and gives a unified diff (2 lines of context) against `agent/claude/ak-prep` at `e231a25`. All 3 hunks together pass `git apply --check` on that base. No other CR in this set changes these lines.
+Each location quotes the current text exactly and gives a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`. No other CR in this set changes these lines.
 
 ### C1. P18 approval boundary
 
@@ -122,4 +122,4 @@ grep -n "Owner approval in Claude Code" AK-CORE.md AK-Core-Master-Prompt.md   # 
 node tooling/validators/check-references.mjs --strict-ids
 ```
 
-Patch check on the base commit: `git apply --check` of the combined hunks passed (2026-12-07, drafting agent).
+Patch check: `tooling/validators/apply-crs.sh` applies all CRs in canonical order with plain `git apply` (fix round, 2026-12-07, exit 0).

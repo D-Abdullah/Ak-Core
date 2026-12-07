@@ -48,18 +48,23 @@ Other path-analysis items, for completeness:
 
 ## 3. Changes
 
-Zero-context hunk against branch `agent/claude/ak-prep`; apply with `git apply --unidiff-zero`.
+Each hunk is a unified diff (2 lines of context), rebased in the CP-2 fix round onto the tree after all earlier CRs in the canonical order (`INDEX.md`); it applies with plain `git apply` through `tooling/validators/apply-crs.sh` (no `--unidiff-zero`). Line numbers in the prose refer to base `c5b76a4`.
 
 ### `AGENTS.md:31` (rule 1)
 
 Current text (exact): `1. **Backend and data first.** The design track starts only after \`DATA_FROZEN\`. \`FRONTEND_PLAN\` needs \`BACKEND_REVIEWED\` and \`DESIGN_APPROVED\`.`
 
 ````diff
+diff --git a/AGENTS.md b/AGENTS.md
 --- a/AGENTS.md
 +++ b/AGENTS.md
-@@ -31,1 +31,1 @@
+@@ -30,5 +30,5 @@ Precedence: `AK-CORE.md` Part 0.2. If two sources conflict, or a source conflict
+ 
+ ## Non-negotiable rules
 -1. **Backend and data first.** The design track starts only after `DATA_FROZEN`. `FRONTEND_PLAN` needs `BACKEND_REVIEWED` and `DESIGN_APPROVED`.
 +1. **Backend and data first.** The design track starts only after `DATA_FROZEN`. `FRONTEND_PLAN` needs `BACKEND_REVIEWED` and `DESIGN_APPROVED`. This governs product design work; maintaining the AK Default design system (`design/ak-default/`, a kernel asset) is not design-track work.
+ 2. **Writer ≠ reviewer.** Every significant change gets an independent review before merge.
+ 3. **Evidence or it didn't happen.** Status labels follow `AK-CORE.md` Part 0: `PLANNED` → `IMPLEMENTED` → `BACKEND-VERIFIED` (modules at R1/R2) → `VERIFIED` → `APPROVED`. Never mark unbuilt work as done.
 ````
 
 ## 4. Impact
@@ -84,8 +89,7 @@ Current text (exact): `1. **Backend and data first.** The design track starts on
 ## 7. Verification
 
 ```bash
-f=$(mktemp); awk '/^````diff$/{f=1;next}/^````$/{f=0}f' docs/change-requests/CR-009-cf-ds-dispositions.md > "$f"
-git apply --unidiff-zero --check "$f"            # before applying
+tooling/validators/apply-crs.sh   # all CRs in canonical order, plain git apply, temp copy (before applying)
 grep -n 'not design-track work' AGENTS.md         # after
 for cr in 002 003 004 005 006 007 008 011 012 022; do ls docs/change-requests/CR-$cr-*.md; done   # referenced CRs exist
 ```
