@@ -51,7 +51,6 @@ later AK-PREP phase), OWNER (owner action/decision), FIXED (already resolved, ev
 | GAP-039 | major | `manifest.json` origin undefined in the spec (who creates it); two meanings (Claude Design export manifest vs 14.1.1 design manifest). | AK-CORE.md:1460 vs 1733 (G02 F-09; G11 §5) | CR: name the producer and the file per meaning | CR |
 | GAP-040 | major | Other brief majors merged here for CR drafting: 1.1 layer paths `ak-core/kernel`, `ak-core/agents` not in 3.1 (G01 F02); Desktop/Electron "supported in 1.0" vs packs not pre-built (G01 F11); unlabelled versions `Nx 23.2+`, `TypeORM 1.x`, unverified Expo SDK 58 / RN 0.88 / NestJS 12 (G01 F12); pack names vs Part 10 catalog and missing slug IDs (G01 F13–F14); TRD "R-04" unresolved, performance fitness function drops writes, ADRs without fitness functions (G06 F3–F5); catalog example chain uses undefined tool IDs; "PROPOSED" mixed into implementation statuses (G07 F-03, F-06). | briefs as cited | One CR per topic at PREP-05 | CR |
 
-
 ## Brief blockers and majors not carried as separate items
 
 Every blocker (6) is covered (GAP-001…GAP-005, GAP-003). Brief majors not listed as their own GAP are merged into the GAP named

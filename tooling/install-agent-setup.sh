@@ -134,7 +134,7 @@ fi
 
 # 3. AK Default design-system locator (D-13: configurable path, no hard-coded personal path in global files).
 DS=""
-for cand in "$REPO/design/ak-default" "$REPO/ai/AK_Default_Design_System"; do [[ -f "$cand/README.md" ]] && { DS="$cand"; break; }; done
+for cand in "$REPO/design/ak-default"; do [[ -f "$cand/README.md" ]] && { DS="$cand"; break; }; done
 if [[ -n "$DS" ]]; then
   printf '%s\n' "$DS" > "$tmp/ak-default-path"
   install_file "$tmp/ak-default-path" "$H/.config/ak-default/path" 644

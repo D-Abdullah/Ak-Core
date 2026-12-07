@@ -7,12 +7,14 @@ description: Use for any UI, page, screen, component, design, theming, RTL/Arabi
 AK Default is the default design system for every product unless a project says otherwise.
 
 ## Locate it (never hard-code a personal path)
+
 1. `$AK_DEFAULT_DS_DIR` if set.
 2. Else the first line of `${XDG_CONFIG_HOME:-$HOME/.config}/ak-default/path` (one absolute path).
 3. Else, inside an AK-Core-based repository: `design/ak-default/` at the repository root.
 If none resolves, say so and ask for the path; do not invent tokens or components.
 
 ## Use it
+
 1. Read `<DS>/README.md` sections "How to design with AK Default", "Principles" and "Brand layer" before producing UI.
 2. For prompts to Claude Design or another generator, paste `<DS>/exports/prompt-digest.txt` verbatim.
 3. Load `<DS>/exports/ak-default.css` (tokens + components). Reference CSS custom properties only; a raw color, size or

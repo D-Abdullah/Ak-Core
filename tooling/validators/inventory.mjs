@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // AK-Core repository inventory (no dependencies; Node >= 22).
 // Lists every file (except .git/ and node_modules/) with size, sha256, git tracking state and duplicate group,
-// so duplicates are proven by hash. Usage: node tooling/checks/inventory.mjs [--root <dir>] [--md <out.md>] [--json <out.json>]
+// so duplicates are proven by hash. Usage: node tooling/validators/inventory.mjs [--root <dir>] [--md <out.md>] [--json <out.json>]
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';

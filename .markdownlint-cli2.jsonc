@@ -1,0 +1,25 @@
+// markdownlint-cli2 configuration (run pinned: npx --yes markdownlint-cli2@0.24.2).
+// Long lines are allowed: the specification uses wide tables and one-sentence-per-line prose.
+// Generated design-system docs are linted by the design-system build, not here.
+{
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD033": false,
+    "MD041": false,
+    "MD060": false,
+    "MD025": false,
+    "MD024": { "siblings_only": true }
+  },
+  "ignores": [
+    "design/ak-default/**",
+    "docs/handoffs/**",
+    "ai/prep/briefs/**",
+    "ai/prep/research/**",
+    "ai/prep/reviews/**",
+    "ai/prep/evidence/**",
+    "ai/prep/inventory-files.md",
+    ".remember/**",
+    "**/node_modules/**"
+  ]
+}

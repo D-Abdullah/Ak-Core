@@ -4,7 +4,7 @@
     "allow": [
       "Bash(.claude/hooks/tests/test-hooks.sh)",
       "Bash(tooling/agents/run-codex-review.sh *)",
-      "Bash(node tooling/checks/*)"
+      "Bash(node tooling/validators/*)"
     ],
     "ask": [
       "Bash(git push *)",

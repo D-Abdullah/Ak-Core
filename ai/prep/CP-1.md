@@ -1,6 +1,7 @@
 # Phase Summary — AK-PREP PREP-03 → PREP-04 (Checkpoint CP-1)
 
 ## Outcome in one paragraph
+
 The safety net, the agent setup and the full read of the repository are done. Backups exist and are verified; Claude Code
 and Codex are configured with guarded hooks (186 tests), canonical configs live in the repo with an idempotent installer;
 twelve read-only briefs cover every spec document, the design system and `ai/`; an inventory proves duplicates by hash and
@@ -9,6 +10,7 @@ finds byte-identical sources for all 12 missing design-system files. An independ
 Nothing has been moved yet: PREP-04 waits for this decision.
 
 ## What was built
+
 - `ai/prep/SETUP-AUDIT.md` (PREP-01), reviews in `ai/prep/reviews/` (review → dispositions → re-review → round-2 fixes).
 - `ai/prep/INVENTORY.md` + `inventory-files.md` + `inventory.json`; `ai/prep/REFERENCE-GRAPH.json`; `ai/prep/GAPS.md` (40 items), `ai/prep/CONFLICTS.md`.
 - `ai/prep/MIGRATION-MAP.md` (target tree, M-01…M-15, counts, execution checks).
@@ -16,6 +18,7 @@ Nothing has been moved yet: PREP-04 waits for this decision.
 - Commits on `agent/claude/ak-prep`: 2bddeb7, d9dd973, 6234e94, 1c71dea, c1e5388 (+ this checkpoint commit).
 
 ## Evidence
+
 | Claim | Command | Result |
 |---|---|---|
 | Backups valid | `sha256sum -c SHA256SUMS-20261206T200907Z.txt` | all OK (`evidence/prep-00/preflight.txt`) |
@@ -27,12 +30,14 @@ Nothing has been moved yet: PREP-04 waits for this decision.
 | Node LTS facts | nodejs.org dist index + Release schedule | Node 24 Maintenance since 2026-10-20; 26 Active LTS; latest 24.23.0 (`evidence/node-lts-check.txt`) |
 
 ## Decisions taken and assumptions still open
+
 - PD-001…PD-006 in `ai/prep/DECISIONS.md` (backup scope; PREP-01 options; staged guardrail self-protection;
   Codex `gpt-6-luna` temporary; no Codex MCP; Codex 0.174.0).
 - Assumption: `ai/AK Default/` (renamed outside this session, BLK-003) is the current design-system source.
 - AK-PREP placement in the plan: pre-stage `PREP-nn`, no week shift (CR in PREP-05).
 
 ## Risks and known gaps (top 15 of 40 — full list `ai/prep/GAPS.md`)
+
 | ID | Sev | Gap | Plan |
 |---|---|---|---|
 | GAP-001 | blocker | Claude Design standalone closes 2026-12-14; exports not recorded | Owner exports now; CR export-verification rule |
@@ -52,6 +57,7 @@ Nothing has been moved yet: PREP-04 waits for this decision.
 | GAP-027 | major | No signing; `main` unprotected; no CODEOWNERS | Owner action before CP-4 |
 
 ## Change requests planned for PREP-05 (drafts at CP-2)
+
 | CR | Title | Source |
 |---|---|---|
 | CR-001 | Add stage AK-PREP before AK0 (plan, Part 28, MP-ORCH incl. resume branch, AGENTS.md, readme) | D-01, GAP-004/009/010 |
@@ -73,6 +79,7 @@ Nothing has been moved yet: PREP-04 waits for this decision.
 | CR-022 | Token source of truth: `design/ak-default/` canonical, `libs/shared/design-tokens` generated | CONFLICT-PREP-005 |
 
 ## What the next phase will do and what it needs from you
+
 PREP-04 executes the approved map: commit inputs, restore the 12 files and prove `sha256sum -c`, move the design system,
 fix generated paths through templates and rebuild, re-run the checkers to zero broken references. Then PREP-05 drafts the
 CRs above for CP-2.

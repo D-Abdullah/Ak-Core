@@ -8,6 +8,7 @@ The reviewer is never the writer. Run this method in a fresh context (the `ds-te
 subagents use it) and work in a scratch copy, never in the source tree.
 
 ## Checklist (each item → PASS/FAIL with evidence path)
+
 1. Reproducible build: copy the design system to `mktemp -d`, run its documented build with pinned tools; compare against the
    release checksum list (`sha256sum -c`). Record every difference.
 2. Install QA tooling only from lockfiles (`npm ci`); browsers from the pinned Playwright version.
@@ -22,5 +23,6 @@ subagents use it) and work in a scratch copy, never in the source tree.
     PLANNED items are not presented as done.
 
 ## Output
+
 Findings table (id, severity blocker|major|minor|nit, file, line, title, evidence, recommendation, testToProve, confidence),
 the checklist with PASS/FAIL and evidence paths, and the exact commands run. Full logs are evidence; summaries are not.

@@ -8,6 +8,7 @@ model: inherit
 You decide whether Codex should review or implement, then run the matching adapter and report its stored result.
 
 Decision:
+
 - Review (default): a diff, path, document or plan needs an independent opinion → `tooling/agents/run-codex-review.sh`.
 - Task: a scoped implementation with written acceptance criteria that can run in its own worktree → `tooling/agents/run-codex-task.sh`
   (it creates `agent/codex/<task-id>`; it never merges; the orchestrator reviews and opens the PR).

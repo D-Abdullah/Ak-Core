@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T00:37:07.391Z",
+ "generatedAt": "2026-12-07T01:33:34.749Z",
  "root": ".",
  "files": [
   ".claude/skills/ak/SKILL.md",
@@ -12,21 +12,152 @@
   "AK-CORE.md",
   "AK-Core-Master-Implementation-Plan.md",
   "AK-Core-Master-Prompt.md",
+  "CHANGELOG.md",
   "CLAUDE.md",
-  "PROMPT-claude-code-AK-PREP.md",
-  "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md",
-  "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md",
-  "ai/Claude outputs/HANDOFF-codex-ak-default-1.4.0-audit.md",
-  "ai/Claude outputs/README.md",
-  "ai/Claude outputs/governance.md",
-  "ai/Claude outputs/qa-report.md",
   "ai/prep/BLOCKERS.md",
+  "ai/prep/CONFLICTS.md",
+  "ai/prep/CP-1.md",
   "ai/prep/DECISIONS.md",
   "ai/prep/EVIDENCE.md",
+  "ai/prep/GAPS.md",
   "ai/prep/HANDOFF.md",
+  "ai/prep/INVENTORY.md",
+  "ai/prep/MIGRATION-MAP.md",
   "ai/prep/OPERATIONS-LOG.md",
   "ai/prep/SETUP-AUDIT.md",
   "ai/prep/TOOLING-INVENTORY.md",
+  "ai/prep/inventory-files.md",
+  "design/ak-default/README.md",
+  "design/ak-default/components/Accordion/README.md",
+  "design/ak-default/components/ActionSheet/README.md",
+  "design/ak-default/components/Alert/README.md",
+  "design/ak-default/components/AssistantChat/README.md",
+  "design/ak-default/components/Avatar/README.md",
+  "design/ak-default/components/Badge/README.md",
+  "design/ak-default/components/BottomSheet/README.md",
+  "design/ak-default/components/Breadcrumbs/README.md",
+  "design/ak-default/components/BulkActionsBar/README.md",
+  "design/ak-default/components/Button/README.md",
+  "design/ak-default/components/ButtonGroup/README.md",
+  "design/ak-default/components/Card/README.md",
+  "design/ak-default/components/ChartKit/README.md",
+  "design/ak-default/components/Checkbox/README.md",
+  "design/ak-default/components/CodeBlock/README.md",
+  "design/ak-default/components/ColorRoles/README.md",
+  "design/ak-default/components/Combobox/README.md",
+  "design/ak-default/components/CommandPalette/README.md",
+  "design/ak-default/components/ConsentBanner/README.md",
+  "design/ak-default/components/ContactForm/README.md",
+  "design/ak-default/components/Cover/README.md",
+  "design/ak-default/components/CtaBand/README.md",
+  "design/ak-default/components/DataGrid/README.md",
+  "design/ak-default/components/DataGridAdvanced/README.md",
+  "design/ak-default/components/DataViz/README.md",
+  "design/ak-default/components/DatePicker/README.md",
+  "design/ak-default/components/DateRangePicker/README.md",
+  "design/ak-default/components/DescriptionList/README.md",
+  "design/ak-default/components/Dialog/README.md",
+  "design/ak-default/components/Divider/README.md",
+  "design/ak-default/components/Drawer/README.md",
+  "design/ak-default/components/EmptyState/README.md",
+  "design/ak-default/components/ErrorState/README.md",
+  "design/ak-default/components/FAB/README.md",
+  "design/ak-default/components/Faq/README.md",
+  "design/ak-default/components/FeatureGrid/README.md",
+  "design/ak-default/components/FileUpload/README.md",
+  "design/ak-default/components/Filters/README.md",
+  "design/ak-default/components/Footer/README.md",
+  "design/ak-default/components/FormField/README.md",
+  "design/ak-default/components/Gallery/README.md",
+  "design/ak-default/components/Hero/README.md",
+  "design/ak-default/components/IconButton/README.md",
+  "design/ak-default/components/Icons/README.md",
+  "design/ak-default/components/InAppNotification/README.md",
+  "design/ak-default/components/InlineMessage/README.md",
+  "design/ak-default/components/Kbd/README.md",
+  "design/ak-default/components/KpiStat/README.md",
+  "design/ak-default/components/LargeTitleHeader/README.md",
+  "design/ak-default/components/Link/README.md",
+  "design/ak-default/components/List/README.md",
+  "design/ak-default/components/LocaleReference/README.md",
+  "design/ak-default/components/LogoStrip/README.md",
+  "design/ak-default/components/MapCard/README.md",
+  "design/ak-default/components/MobileDrawer/README.md",
+  "design/ak-default/components/MultiSelect/README.md",
+  "design/ak-default/components/NewsletterSignup/README.md",
+  "design/ak-default/components/NumberStepper/README.md",
+  "design/ak-default/components/OfflineBanner/README.md",
+  "design/ak-default/components/OtpInput/README.md",
+  "design/ak-default/components/Pagination/README.md",
+  "design/ak-default/components/Password/README.md",
+  "design/ak-default/components/PermissionDenied/README.md",
+  "design/ak-default/components/PermissionPriming/README.md",
+  "design/ak-default/components/PhoneInput/README.md",
+  "design/ak-default/components/Popover/README.md",
+  "design/ak-default/components/PriceDisplay/README.md",
+  "design/ak-default/components/PricingTable/README.md",
+  "design/ak-default/components/Progress/README.md",
+  "design/ak-default/components/PullToRefresh/README.md",
+  "design/ak-default/components/Radio/README.md",
+  "design/ak-default/components/Rating/README.md",
+  "design/ak-default/components/ReskinDemo/README.md",
+  "design/ak-default/components/SafeAreaScaffold/README.md",
+  "design/ak-default/components/SearchField/README.md",
+  "design/ak-default/components/SectionHeader/README.md",
+  "design/ak-default/components/SegmentedControl/README.md",
+  "design/ak-default/components/Select/README.md",
+  "design/ak-default/components/Sidebar/README.md",
+  "design/ak-default/components/Skeleton/README.md",
+  "design/ak-default/components/Slider/README.md",
+  "design/ak-default/components/Spinner/README.md",
+  "design/ak-default/components/SplitButton/README.md",
+  "design/ak-default/components/StatusTag/README.md",
+  "design/ak-default/components/Stepper/README.md",
+  "design/ak-default/components/SwipeActions/README.md",
+  "design/ak-default/components/Switch/README.md",
+  "design/ak-default/components/TabBar/README.md",
+  "design/ak-default/components/Table/README.md",
+  "design/ak-default/components/Tabs/README.md",
+  "design/ak-default/components/TemplateAdminDetail/README.md",
+  "design/ak-default/components/TemplateAdminDetailStates/README.md",
+  "design/ak-default/components/TemplateAdminList/README.md",
+  "design/ak-default/components/TemplateAdminStates/README.md",
+  "design/ak-default/components/TemplateAppHome/README.md",
+  "design/ak-default/components/TemplateAppStates/README.md",
+  "design/ak-default/components/TemplateBookingFlow/README.md",
+  "design/ak-default/components/TemplateBookingStates/README.md",
+  "design/ak-default/components/TemplateVenueDetail/README.md",
+  "design/ak-default/components/TemplateWebHome/README.md",
+  "design/ak-default/components/Testimonial/README.md",
+  "design/ak-default/components/TextField/README.md",
+  "design/ak-default/components/Textarea/README.md",
+  "design/ak-default/components/TimePicker/README.md",
+  "design/ak-default/components/Timeline/README.md",
+  "design/ak-default/components/Toast/README.md",
+  "design/ak-default/components/Tooltip/README.md",
+  "design/ak-default/components/TopNav/README.md",
+  "design/ak-default/components/TreeView/README.md",
+  "design/ak-default/components/TypeSpecimen/README.md",
+  "design/ak-default/components/VideoShell/README.md",
+  "design/ak-default/exports/fonts/README.md",
+  "design/ak-default/foundations/01-brand-layer.md",
+  "design/ak-default/foundations/02-color.md",
+  "design/ak-default/foundations/03-typography.md",
+  "design/ak-default/foundations/04-space-layout.md",
+  "design/ak-default/foundations/05-motion.md",
+  "design/ak-default/foundations/06-component-inventory.md",
+  "design/ak-default/foundations/07-iconography.md",
+  "design/ak-default/foundations/08-locale.md",
+  "design/ak-default/foundations/09-sample-data.md",
+  "design/ak-default/foundations/10-content-glossary.md",
+  "design/ak-default/governance/governance.md",
+  "design/ak-default/governance/migration.md",
+  "design/ak-default/governance/qa-report.md",
+  "design/ak-default/platforms/README.md",
+  "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md",
+  "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md",
+  "docs/handoffs/2026-12-05-cowork/HANDOFF-codex-ak-default-1.4.0-audit.md",
+  "docs/handoffs/PROMPT-claude-code-AK-PREP.md",
   "readme.md",
   "tooling/claude/global/CLAUDE.md",
   "tooling/claude/global/agents/codex-dispatcher.md",
@@ -43,15 +174,15 @@
   "tooling/codex/AGENTS.md"
  ],
  "summary": {
-  "files": 39,
+  "files": 170,
   "links": 137,
   "brokenLinks": 0,
-  "idsDefined": 591,
-  "idReferences": 1105,
-  "unresolvedIdReferences": 28,
-  "unresolvedIds": 12,
-  "backtickPaths": 559,
-  "backtickPathsMissing": 491
+  "idsDefined": 647,
+  "idReferences": 1232,
+  "unresolvedIdReferences": 49,
+  "unresolvedIds": 15,
+  "backtickPaths": 889,
+  "backtickPathsMissing": 721
  },
  "definitions": {
   "ACC-01": [
@@ -328,22 +459,22 @@
    "AK-CORE-PRD.md:169"
   ],
   "CF-DS-01": [
-   "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:40"
+   "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:40"
   ],
   "CF-DS-02": [
-   "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:41"
+   "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:41"
   ],
   "CF-DS-03": [
-   "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:42"
+   "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:42"
   ],
   "CF-DS-04": [
-   "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:43"
+   "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:43"
   ],
   "CF-DS-05": [
-   "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:44"
+   "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:44"
   ],
   "CF-DS-06": [
-   "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:45"
+   "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:45"
   ],
   "CON-01": [
    "AK-CORE-BRS.md:181"
@@ -375,6 +506,54 @@
   "CON-10": [
    "AK-CORE-BRS.md:190"
   ],
+  "CR-001": [
+   "ai/prep/CP-1.md:57"
+  ],
+  "CR-002": [
+   "ai/prep/CP-1.md:58"
+  ],
+  "CR-009": [
+   "ai/prep/CP-1.md:60"
+  ],
+  "CR-010": [
+   "ai/prep/CP-1.md:61"
+  ],
+  "CR-011": [
+   "ai/prep/CP-1.md:62"
+  ],
+  "CR-012": [
+   "ai/prep/CP-1.md:63"
+  ],
+  "CR-013": [
+   "ai/prep/CP-1.md:64"
+  ],
+  "CR-014": [
+   "ai/prep/CP-1.md:65"
+  ],
+  "CR-015": [
+   "ai/prep/CP-1.md:66"
+  ],
+  "CR-016": [
+   "ai/prep/CP-1.md:67"
+  ],
+  "CR-017": [
+   "ai/prep/CP-1.md:68"
+  ],
+  "CR-018": [
+   "ai/prep/CP-1.md:69"
+  ],
+  "CR-019": [
+   "ai/prep/CP-1.md:70"
+  ],
+  "CR-020": [
+   "ai/prep/CP-1.md:71"
+  ],
+  "CR-021": [
+   "ai/prep/CP-1.md:72"
+  ],
+  "CR-022": [
+   "ai/prep/CP-1.md:73"
+  ],
   "DR-01": [
    "AK-CORE-SRS.md:253"
   ],
@@ -403,122 +582,122 @@
    "AK-CORE-SRS.md:261"
   ],
   "DS-08": [
-   "ai/Claude outputs/governance.md:105"
+   "design/ak-default/governance/governance.md:105"
   ],
   "DS-09": [
-   "ai/Claude outputs/governance.md:106"
+   "design/ak-default/governance/governance.md:106"
   ],
   "DS-10": [
-   "ai/Claude outputs/governance.md:107"
+   "design/ak-default/governance/governance.md:107"
   ],
   "DS-11": [
-   "ai/Claude outputs/governance.md:108"
+   "design/ak-default/governance/governance.md:108"
   ],
   "DS-12": [
-   "ai/Claude outputs/governance.md:109"
+   "design/ak-default/governance/governance.md:109"
   ],
   "DS-13": [
-   "ai/Claude outputs/governance.md:110"
+   "design/ak-default/governance/governance.md:110"
   ],
   "DS-14": [
-   "ai/Claude outputs/governance.md:111"
+   "design/ak-default/governance/governance.md:111"
   ],
   "DS-15": [
-   "ai/Claude outputs/governance.md:112"
+   "design/ak-default/governance/governance.md:112"
   ],
   "DS-22": [
-   "ai/Claude outputs/governance.md:114"
+   "design/ak-default/governance/governance.md:114"
   ],
   "DS-23": [
-   "ai/Claude outputs/governance.md:115"
+   "design/ak-default/governance/governance.md:115"
   ],
   "DS-24": [
-   "ai/Claude outputs/governance.md:116"
+   "design/ak-default/governance/governance.md:116"
   ],
   "DS-25": [
-   "ai/Claude outputs/governance.md:117"
+   "design/ak-default/governance/governance.md:117"
   ],
   "DS-26": [
-   "ai/Claude outputs/governance.md:118"
+   "design/ak-default/governance/governance.md:118"
   ],
   "DS-27": [
-   "ai/Claude outputs/governance.md:119"
+   "design/ak-default/governance/governance.md:119"
   ],
   "DS-28": [
-   "ai/Claude outputs/governance.md:120"
+   "design/ak-default/governance/governance.md:120"
   ],
   "DS-29": [
-   "ai/Claude outputs/governance.md:121"
+   "design/ak-default/governance/governance.md:121"
   ],
   "DS-30": [
-   "ai/Claude outputs/governance.md:122"
+   "design/ak-default/governance/governance.md:122"
   ],
   "DS-31": [
-   "ai/Claude outputs/governance.md:123"
+   "design/ak-default/governance/governance.md:123"
   ],
   "DS-32": [
-   "ai/Claude outputs/governance.md:124"
+   "design/ak-default/governance/governance.md:124"
   ],
   "DS-33": [
-   "ai/Claude outputs/governance.md:125"
+   "design/ak-default/governance/governance.md:125"
   ],
   "DS-34": [
-   "ai/Claude outputs/governance.md:126"
+   "design/ak-default/governance/governance.md:126"
   ],
   "DS-35": [
-   "ai/Claude outputs/governance.md:127"
+   "design/ak-default/governance/governance.md:127"
   ],
   "DS-36": [
-   "ai/Claude outputs/governance.md:128"
+   "design/ak-default/governance/governance.md:128"
   ],
   "DS-37": [
-   "ai/Claude outputs/governance.md:129"
+   "design/ak-default/governance/governance.md:129"
   ],
   "DS-38": [
-   "ai/Claude outputs/governance.md:130"
+   "design/ak-default/governance/governance.md:130"
   ],
   "DS-39": [
-   "ai/Claude outputs/governance.md:131"
+   "design/ak-default/governance/governance.md:131"
   ],
   "DS-40": [
-   "ai/Claude outputs/governance.md:132"
+   "design/ak-default/governance/governance.md:132"
   ],
   "DS-41": [
-   "ai/Claude outputs/governance.md:133"
+   "design/ak-default/governance/governance.md:133"
   ],
   "DS-42": [
-   "ai/Claude outputs/governance.md:134"
+   "design/ak-default/governance/governance.md:134"
   ],
   "DS-43": [
-   "ai/Claude outputs/governance.md:135"
+   "design/ak-default/governance/governance.md:135"
   ],
   "DS-44": [
-   "ai/Claude outputs/governance.md:136"
+   "design/ak-default/governance/governance.md:136"
   ],
   "DS-45": [
-   "ai/Claude outputs/governance.md:137"
+   "design/ak-default/governance/governance.md:137"
   ],
   "DS-46": [
-   "ai/Claude outputs/governance.md:138"
+   "design/ak-default/governance/governance.md:138"
   ],
   "DS-47": [
-   "ai/Claude outputs/governance.md:139"
+   "design/ak-default/governance/governance.md:139"
   ],
   "DS-48": [
-   "ai/Claude outputs/governance.md:140"
+   "design/ak-default/governance/governance.md:140"
   ],
   "DS-49": [
-   "ai/Claude outputs/governance.md:141"
+   "design/ak-default/governance/governance.md:141"
   ],
   "DS-50": [
-   "ai/Claude outputs/governance.md:142"
+   "design/ak-default/governance/governance.md:142"
   ],
   "DS-51": [
-   "ai/Claude outputs/governance.md:143",
-   "ai/Claude outputs/qa-report.md:328"
+   "design/ak-default/governance/governance.md:143",
+   "design/ak-default/governance/qa-report.md:328"
   ],
   "DS-52": [
-   "ai/Claude outputs/governance.md:144"
+   "design/ak-default/governance/governance.md:144"
   ],
   "FEAT-01": [
    "AK-CORE-PRD.md:155"
@@ -1035,6 +1214,141 @@
   ],
   "FR-223": [
    "AK-CORE-SRS.md:245"
+  ],
+  "GAP-001": [
+   "ai/prep/CP-1.md:38",
+   "ai/prep/GAPS.md:13"
+  ],
+  "GAP-002": [
+   "ai/prep/CP-1.md:39",
+   "ai/prep/GAPS.md:14"
+  ],
+  "GAP-003": [
+   "ai/prep/CP-1.md:40",
+   "ai/prep/GAPS.md:15"
+  ],
+  "GAP-004": [
+   "ai/prep/CP-1.md:41",
+   "ai/prep/GAPS.md:16"
+  ],
+  "GAP-005": [
+   "ai/prep/GAPS.md:17"
+  ],
+  "GAP-006": [
+   "ai/prep/CP-1.md:42",
+   "ai/prep/GAPS.md:18"
+  ],
+  "GAP-007": [
+   "ai/prep/CP-1.md:43",
+   "ai/prep/GAPS.md:19"
+  ],
+  "GAP-008": [
+   "ai/prep/CP-1.md:44",
+   "ai/prep/GAPS.md:20"
+  ],
+  "GAP-009": [
+   "ai/prep/CP-1.md:45",
+   "ai/prep/GAPS.md:21"
+  ],
+  "GAP-010": [
+   "ai/prep/CP-1.md:46",
+   "ai/prep/GAPS.md:22"
+  ],
+  "GAP-011": [
+   "ai/prep/GAPS.md:23"
+  ],
+  "GAP-012": [
+   "ai/prep/CP-1.md:47",
+   "ai/prep/GAPS.md:24"
+  ],
+  "GAP-013": [
+   "ai/prep/CP-1.md:48",
+   "ai/prep/GAPS.md:25"
+  ],
+  "GAP-014": [
+   "ai/prep/CP-1.md:49",
+   "ai/prep/GAPS.md:26"
+  ],
+  "GAP-015": [
+   "ai/prep/CP-1.md:50",
+   "ai/prep/GAPS.md:27"
+  ],
+  "GAP-016": [
+   "ai/prep/CP-1.md:51",
+   "ai/prep/GAPS.md:28"
+  ],
+  "GAP-017": [
+   "ai/prep/GAPS.md:29"
+  ],
+  "GAP-018": [
+   "ai/prep/GAPS.md:30"
+  ],
+  "GAP-019": [
+   "ai/prep/GAPS.md:31"
+  ],
+  "GAP-020": [
+   "ai/prep/GAPS.md:32"
+  ],
+  "GAP-021": [
+   "ai/prep/GAPS.md:33"
+  ],
+  "GAP-022": [
+   "ai/prep/GAPS.md:34"
+  ],
+  "GAP-023": [
+   "ai/prep/GAPS.md:35"
+  ],
+  "GAP-024": [
+   "ai/prep/GAPS.md:36"
+  ],
+  "GAP-025": [
+   "ai/prep/GAPS.md:37"
+  ],
+  "GAP-026": [
+   "ai/prep/GAPS.md:38"
+  ],
+  "GAP-027": [
+   "ai/prep/CP-1.md:52",
+   "ai/prep/GAPS.md:39"
+  ],
+  "GAP-028": [
+   "ai/prep/GAPS.md:40"
+  ],
+  "GAP-029": [
+   "ai/prep/GAPS.md:41"
+  ],
+  "GAP-030": [
+   "ai/prep/GAPS.md:42"
+  ],
+  "GAP-031": [
+   "ai/prep/GAPS.md:43"
+  ],
+  "GAP-032": [
+   "ai/prep/GAPS.md:44"
+  ],
+  "GAP-033": [
+   "ai/prep/GAPS.md:45"
+  ],
+  "GAP-034": [
+   "ai/prep/GAPS.md:46"
+  ],
+  "GAP-035": [
+   "ai/prep/GAPS.md:47"
+  ],
+  "GAP-036": [
+   "ai/prep/GAPS.md:48"
+  ],
+  "GAP-037": [
+   "ai/prep/GAPS.md:49"
+  ],
+  "GAP-038": [
+   "ai/prep/GAPS.md:50"
+  ],
+  "GAP-039": [
+   "ai/prep/GAPS.md:51"
+  ],
+  "GAP-040": [
+   "ai/prep/GAPS.md:52"
   ],
   "IR-01": [
    "AK-CORE-SRS.md:267"
@@ -6776,544 +7090,1179 @@
    "loc": "CLAUDE.md:24"
   },
   {
+   "id": "CR-013",
+   "kind": "CR",
+   "loc": "ai/prep/CONFLICTS.md:10"
+  },
+  {
+   "id": "CR-010",
+   "kind": "CR",
+   "loc": "ai/prep/CONFLICTS.md:11"
+  },
+  {
+   "id": "CR-002",
+   "kind": "CR",
+   "loc": "ai/prep/CONFLICTS.md:13"
+  },
+  {
+   "id": "CR-004",
+   "kind": "CR",
+   "loc": "ai/prep/CONFLICTS.md:13"
+  },
+  {
+   "id": "CR-010",
+   "kind": "CR",
+   "loc": "ai/prep/CONFLICTS.md:14"
+  },
+  {
+   "id": "CR-016",
+   "kind": "CR",
+   "loc": "ai/prep/CONFLICTS.md:15"
+  },
+  {
+   "id": "CR-021",
+   "kind": "CR",
+   "loc": "ai/prep/CONFLICTS.md:16"
+  },
+  {
+   "id": "CR-007",
+   "kind": "CR",
+   "loc": "ai/prep/CONFLICTS.md:17"
+  },
+  {
+   "id": "GAP-004",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:57"
+  },
+  {
+   "id": "GAP-022",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:58"
+  },
+  {
+   "id": "GAP-014",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:59"
+  },
+  {
+   "id": "CR-003",
+   "kind": "CR",
+   "loc": "ai/prep/CP-1.md:59"
+  },
+  {
    "id": "DS-01",
    "kind": "DS",
-   "loc": "PROMPT-claude-code-AK-PREP.md:91"
+   "loc": "ai/prep/CP-1.md:60"
   },
   {
    "id": "CF-DS-01",
    "kind": "CFDS",
-   "loc": "PROMPT-claude-code-AK-PREP.md:91"
+   "loc": "ai/prep/CP-1.md:60"
   },
   {
-   "id": "DS-45",
-   "kind": "DS",
-   "loc": "PROMPT-claude-code-AK-PREP.md:94"
+   "id": "GAP-007",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:61"
   },
   {
-   "id": "DS-52",
-   "kind": "DS",
-   "loc": "PROMPT-claude-code-AK-PREP.md:94"
+   "id": "GAP-001",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:63"
   },
   {
-   "id": "DS-47",
-   "kind": "DS",
-   "loc": "PROMPT-claude-code-AK-PREP.md:96"
+   "id": "GAP-008",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:64"
   },
   {
-   "id": "P20",
+   "id": "GAP-006",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:65"
+  },
+  {
+   "id": "GAP-012",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:66"
+  },
+  {
+   "id": "GAP-015",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:67"
+  },
+  {
+   "id": "GAP-013",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:68"
+  },
+  {
+   "id": "FR-031",
+   "kind": "FR",
+   "loc": "ai/prep/CP-1.md:69"
+  },
+  {
+   "id": "FR-032",
+   "kind": "FR",
+   "loc": "ai/prep/CP-1.md:69"
+  },
+  {
+   "id": "FR-088",
+   "kind": "FR",
+   "loc": "ai/prep/CP-1.md:69"
+  },
+  {
+   "id": "ACC-21",
+   "kind": "ACC",
+   "loc": "ai/prep/CP-1.md:69"
+  },
+  {
+   "id": "GAP-017",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:69"
+  },
+  {
+   "id": "CR-007",
+   "kind": "CR",
+   "loc": "ai/prep/CP-1.md:69"
+  },
+  {
+   "id": "FR-181",
+   "kind": "FR",
+   "loc": "ai/prep/CP-1.md:70"
+  },
+  {
+   "id": "GAP-018",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:70"
+  },
+  {
+   "id": "P18",
    "kind": "PROMPT",
-   "loc": "PROMPT-claude-code-AK-PREP.md:149"
+   "loc": "ai/prep/CP-1.md:71"
   },
   {
-   "id": "P21",
-   "kind": "PROMPT",
-   "loc": "PROMPT-claude-code-AK-PREP.md:187"
+   "id": "GAP-019",
+   "kind": "GAP",
+   "loc": "ai/prep/CP-1.md:71"
   },
   {
-   "id": "P20",
-   "kind": "PROMPT",
-   "loc": "PROMPT-claude-code-AK-PREP.md:216"
-  },
-  {
-   "id": "P31",
-   "kind": "PROMPT",
-   "loc": "PROMPT-claude-code-AK-PREP.md:222"
-  },
-  {
-   "id": "DS-01",
-   "kind": "DS",
-   "loc": "PROMPT-claude-code-AK-PREP.md:224"
-  },
-  {
-   "id": "CF-DS-01",
-   "kind": "CFDS",
-   "loc": "PROMPT-claude-code-AK-PREP.md:224"
-  },
-  {
-   "id": "P21",
-   "kind": "PROMPT",
-   "loc": "PROMPT-claude-code-AK-PREP.md:237"
-  },
-  {
-   "id": "T15.1",
-   "kind": "TASK",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:8"
-  },
-  {
-   "id": "T17.2",
-   "kind": "TASK",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:8"
-  },
-  {
-   "id": "P21",
-   "kind": "PROMPT",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:8"
-  },
-  {
-   "id": "P31",
-   "kind": "PROMPT",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:8"
-  },
-  {
-   "id": "T15.1",
-   "kind": "TASK",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:40"
-  },
-  {
-   "id": "DS-01",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:40"
-  },
-  {
-   "id": "P20",
-   "kind": "PROMPT",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:41"
-  },
-  {
-   "id": "DS-02",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:41"
-  },
-  {
-   "id": "P31",
-   "kind": "PROMPT",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:42"
-  },
-  {
-   "id": "P31",
-   "kind": "PROMPT",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:42"
-  },
-  {
-   "id": "DS-03",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:42"
-  },
-  {
-   "id": "DS-04",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:43"
-  },
-  {
-   "id": "DS-05",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:44"
-  },
-  {
-   "id": "DS-02",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:44"
-  },
-  {
-   "id": "CF-DS-02",
-   "kind": "CFDS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:44"
-  },
-  {
-   "id": "DS-06",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:45"
+   "id": "GAP-001",
+   "kind": "GAP",
+   "loc": "ai/prep/DECISIONS.md:34"
   },
   {
    "id": "FR-120",
    "kind": "FR",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:59"
+   "loc": "ai/prep/GAPS.md:13"
   },
   {
-   "id": "T15.1",
+   "id": "IR-07",
+   "kind": "IR",
+   "loc": "ai/prep/GAPS.md:13"
+  },
+  {
+   "id": "AS-06",
+   "kind": "AS",
+   "loc": "ai/prep/GAPS.md:13"
+  },
+  {
+   "id": "TR-07",
+   "kind": "TR",
+   "loc": "ai/prep/GAPS.md:13"
+  },
+  {
+   "id": "CR-012",
+   "kind": "CR",
+   "loc": "ai/prep/GAPS.md:13"
+  },
+  {
+   "id": "FR-167",
+   "kind": "FR",
+   "loc": "ai/prep/GAPS.md:18"
+  },
+  {
+   "id": "IR-03",
+   "kind": "IR",
+   "loc": "ai/prep/GAPS.md:18"
+  },
+  {
+   "id": "T3.2",
    "kind": "TASK",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:59"
+   "loc": "ai/prep/GAPS.md:22"
   },
   {
-   "id": "T16.3",
+   "id": "T3.3",
    "kind": "TASK",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:62"
+   "loc": "ai/prep/GAPS.md:22"
   },
   {
-   "id": "T16.1",
+   "id": "T4.9",
    "kind": "TASK",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:63"
-  },
-  {
-   "id": "T16.2",
-   "kind": "TASK",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:64"
-  },
-  {
-   "id": "P31",
-   "kind": "PROMPT",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:69"
-  },
-  {
-   "id": "P31",
-   "kind": "PROMPT",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:70"
-  },
-  {
-   "id": "DS-01",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:79"
-  },
-  {
-   "id": "CF-DS-01",
-   "kind": "CFDS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:79"
-  },
-  {
-   "id": "DS-06",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:81"
-  },
-  {
-   "id": "CF-DS-06",
-   "kind": "CFDS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:81"
-  },
-  {
-   "id": "T15.1",
-   "kind": "TASK",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:82"
-  },
-  {
-   "id": "DS-04",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:87"
-  },
-  {
-   "id": "CF-DS-04",
-   "kind": "CFDS",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:87"
+   "loc": "ai/prep/GAPS.md:22"
   },
   {
    "id": "T0.2",
    "kind": "TASK",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:88"
+   "loc": "ai/prep/GAPS.md:23"
   },
   {
-   "id": "T0.2",
-   "kind": "TASK",
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:88"
-  },
-  {
-   "id": "T15.1",
-   "kind": "TASK",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:29"
-  },
-  {
-   "id": "DS-01",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:55"
-  },
-  {
-   "id": "DS-06",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:55"
-  },
-  {
-   "id": "CF-DS-01",
-   "kind": "CFDS",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:55"
-  },
-  {
-   "id": "CF-DS-06",
-   "kind": "CFDS",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:55"
-  },
-  {
-   "id": "P20",
+   "id": "P06",
    "kind": "PROMPT",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:60"
+   "loc": "ai/prep/GAPS.md:23"
   },
   {
-   "id": "P31",
+   "id": "P27",
    "kind": "PROMPT",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:62"
-  },
-  {
-   "id": "DS-01",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:77"
-  },
-  {
-   "id": "CF-DS-01",
-   "kind": "CFDS",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:77"
-  },
-  {
-   "id": "DS-04",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:81"
-  },
-  {
-   "id": "CF-DS-04",
-   "kind": "CFDS",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:81"
-  },
-  {
-   "id": "P20",
-   "kind": "PROMPT",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:96"
+   "loc": "ai/prep/GAPS.md:23"
   },
   {
    "id": "P21",
    "kind": "PROMPT",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:96"
-  },
-  {
-   "id": "P31",
-   "kind": "PROMPT",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:96"
-  },
-  {
-   "id": "DS-04",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:101"
-  },
-  {
-   "id": "CF-DS-04",
-   "kind": "CFDS",
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:101"
+   "loc": "ai/prep/GAPS.md:24"
   },
   {
    "id": "P21",
    "kind": "PROMPT",
-   "loc": "ai/Claude outputs/HANDOFF-codex-ak-default-1.4.0-audit.md:6"
+   "loc": "ai/prep/GAPS.md:24"
   },
   {
-   "id": "DS-50",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/README.md:74"
+   "id": "T4.2",
+   "kind": "TASK",
+   "loc": "ai/prep/GAPS.md:28"
   },
   {
-   "id": "DS-47",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:20"
+   "id": "FR-031",
+   "kind": "FR",
+   "loc": "ai/prep/GAPS.md:29"
   },
   {
-   "id": "DS-47",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:23"
+   "id": "FR-032",
+   "kind": "FR",
+   "loc": "ai/prep/GAPS.md:29"
   },
   {
-   "id": "DS-47",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:25"
+   "id": "FR-088",
+   "kind": "FR",
+   "loc": "ai/prep/GAPS.md:29"
   },
   {
-   "id": "DS-47",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:29"
+   "id": "NFR-01",
+   "kind": "NFR",
+   "loc": "ai/prep/GAPS.md:29"
   },
   {
-   "id": "DS-47",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:31"
+   "id": "ACC-21",
+   "kind": "ACC",
+   "loc": "ai/prep/GAPS.md:29"
   },
   {
-   "id": "DS-12",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:42"
+   "id": "BR-01",
+   "kind": "BR",
+   "loc": "ai/prep/GAPS.md:29"
   },
   {
-   "id": "DS-11",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:59"
+   "id": "BR-03",
+   "kind": "BR",
+   "loc": "ai/prep/GAPS.md:29"
   },
   {
-   "id": "DS-52",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:65"
+   "id": "BR-04",
+   "kind": "BR",
+   "loc": "ai/prep/GAPS.md:29"
+  },
+  {
+   "id": "BG-01",
+   "kind": "BG",
+   "loc": "ai/prep/GAPS.md:29"
+  },
+  {
+   "id": "CR-007",
+   "kind": "CR",
+   "loc": "ai/prep/GAPS.md:29"
+  },
+  {
+   "id": "FR-181",
+   "kind": "FR",
+   "loc": "ai/prep/GAPS.md:30"
+  },
+  {
+   "id": "FR-181",
+   "kind": "FR",
+   "loc": "ai/prep/GAPS.md:30"
+  },
+  {
+   "id": "FEAT-37",
+   "kind": "FEAT",
+   "loc": "ai/prep/GAPS.md:30"
+  },
+  {
+   "id": "P18",
+   "kind": "PROMPT",
+   "loc": "ai/prep/GAPS.md:31"
   },
   {
    "id": "DS-51",
    "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:67"
+   "loc": "ai/prep/GAPS.md:33"
   },
   {
-   "id": "DS-50",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:69"
+   "id": "T2.4",
+   "kind": "TASK",
+   "loc": "ai/prep/GAPS.md:37"
   },
   {
-   "id": "DS-50",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:71"
+   "id": "T3.6",
+   "kind": "TASK",
+   "loc": "ai/prep/GAPS.md:37"
+  },
+  {
+   "id": "T4.8",
+   "kind": "TASK",
+   "loc": "ai/prep/GAPS.md:37"
+  },
+  {
+   "id": "T4.8",
+   "kind": "TASK",
+   "loc": "ai/prep/GAPS.md:37"
+  },
+  {
+   "id": "FR-044",
+   "kind": "FR",
+   "loc": "ai/prep/GAPS.md:42"
+  },
+  {
+   "id": "T0.4",
+   "kind": "TASK",
+   "loc": "ai/prep/GAPS.md:42"
+  },
+  {
+   "id": "GAP-004",
+   "kind": "GAP",
+   "loc": "ai/prep/GAPS.md:46"
+  },
+  {
+   "id": "K03",
+   "kind": "K",
+   "loc": "ai/prep/GAPS.md:50"
+  },
+  {
+   "id": "K26",
+   "kind": "K",
+   "loc": "ai/prep/GAPS.md:50"
+  },
+  {
+   "id": "K03",
+   "kind": "K",
+   "loc": "ai/prep/GAPS.md:50"
+  },
+  {
+   "id": "GAP-001",
+   "kind": "GAP",
+   "loc": "ai/prep/GAPS.md:57"
+  },
+  {
+   "id": "GAP-005",
+   "kind": "GAP",
+   "loc": "ai/prep/GAPS.md:57"
+  },
+  {
+   "id": "GAP-003",
+   "kind": "GAP",
+   "loc": "ai/prep/GAPS.md:57"
+  },
+  {
+   "id": "GAP-040",
+   "kind": "GAP",
+   "loc": "ai/prep/GAPS.md:58"
+  },
+  {
+   "id": "GAP-006",
+   "kind": "GAP",
+   "loc": "ai/prep/GAPS.md:58"
+  },
+  {
+   "id": "GAP-014",
+   "kind": "GAP",
+   "loc": "ai/prep/GAPS.md:58"
+  },
+  {
+   "id": "FR-031",
+   "kind": "FR",
+   "loc": "ai/prep/GAPS.md:66"
+  },
+  {
+   "id": "FR-032",
+   "kind": "FR",
+   "loc": "ai/prep/GAPS.md:66"
+  },
+  {
+   "id": "FR-088",
+   "kind": "FR",
+   "loc": "ai/prep/GAPS.md:66"
+  },
+  {
+   "id": "ACC-21",
+   "kind": "ACC",
+   "loc": "ai/prep/GAPS.md:66"
+  },
+  {
+   "id": "CR-007",
+   "kind": "CR",
+   "loc": "ai/prep/GAPS.md:66"
+  },
+  {
+   "id": "FEAT-11",
+   "kind": "FEAT",
+   "loc": "ai/prep/GAPS.md:67"
   },
   {
    "id": "DS-01",
    "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:104"
+   "loc": "ai/prep/GAPS.md:67"
   },
   {
-   "id": "DS-09",
+   "id": "DS-51",
    "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:104"
+   "loc": "ai/prep/GAPS.md:67"
   },
   {
-   "id": "DS-16",
+   "id": "CR-001",
+   "kind": "CR",
+   "loc": "ai/prep/HANDOFF.md:18"
+  },
+  {
+   "id": "CR-022",
+   "kind": "CR",
+   "loc": "ai/prep/HANDOFF.md:18"
+  },
+  {
+   "id": "GAP-001",
+   "kind": "GAP",
+   "loc": "ai/prep/HANDOFF.md:20"
+  },
+  {
+   "id": "GAP-027",
+   "kind": "GAP",
+   "loc": "ai/prep/HANDOFF.md:20"
+  },
+  {
+   "id": "GAP-026",
+   "kind": "GAP",
+   "loc": "ai/prep/HANDOFF.md:20"
+  },
+  {
+   "id": "P21",
+   "kind": "PROMPT",
+   "loc": "ai/prep/MIGRATION-MAP.md:31"
+  },
+  {
+   "id": "GAP-012",
+   "kind": "GAP",
+   "loc": "ai/prep/MIGRATION-MAP.md:32"
+  },
+  {
+   "id": "GAP-027",
+   "kind": "GAP",
+   "loc": "ai/prep/MIGRATION-MAP.md:38"
+  },
+  {
+   "id": "DS-50",
    "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:113"
+   "loc": "design/ak-default/README.md:74"
+  },
+  {
+   "id": "DS-38",
+   "kind": "DS",
+   "loc": "design/ak-default/components/AssistantChat/README.md:1"
+  },
+  {
+   "id": "DS-33",
+   "kind": "DS",
+   "loc": "design/ak-default/components/ChartKit/README.md:1"
+  },
+  {
+   "id": "DS-37",
+   "kind": "DS",
+   "loc": "design/ak-default/components/ConsentBanner/README.md:1"
+  },
+  {
+   "id": "DS-35",
+   "kind": "DS",
+   "loc": "design/ak-default/components/DataGridAdvanced/README.md:1"
+  },
+  {
+   "id": "DS-13",
+   "kind": "DS",
+   "loc": "design/ak-default/components/DatePicker/README.md:1"
+  },
+  {
+   "id": "DS-14",
+   "kind": "DS",
+   "loc": "design/ak-default/components/DatePicker/README.md:1"
   },
   {
    "id": "DS-43",
    "kind": "DS",
-   "loc": "ai/Claude outputs/governance.md:167"
+   "loc": "design/ak-default/components/LocaleReference/README.md:1"
+  },
+  {
+   "id": "DS-13",
+   "kind": "DS",
+   "loc": "design/ak-default/components/LocaleReference/README.md:17"
+  },
+  {
+   "id": "DS-39",
+   "kind": "DS",
+   "loc": "design/ak-default/components/LogoStrip/README.md:1"
+  },
+  {
+   "id": "DS-13",
+   "kind": "DS",
+   "loc": "design/ak-default/components/PriceDisplay/README.md:18"
+  },
+  {
+   "id": "DS-41",
+   "kind": "DS",
+   "loc": "design/ak-default/components/SafeAreaScaffold/README.md:1"
   },
   {
    "id": "DS-45",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:34"
+   "loc": "design/ak-default/components/TabBar/README.md:5"
   },
   {
-   "id": "DS-46",
+   "id": "DS-39",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:36"
-  },
-  {
-   "id": "DS-47",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:43"
-  },
-  {
-   "id": "DS-01",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:60"
-  },
-  {
-   "id": "DS-47",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:60"
-  },
-  {
-   "id": "ADR-0011",
-   "kind": "ADR",
-   "loc": "ai/Claude outputs/qa-report.md:73"
-  },
-  {
-   "id": "DS-45",
-   "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:123"
+   "loc": "design/ak-default/components/Testimonial/README.md:1"
   },
   {
    "id": "DS-30",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:123"
+   "loc": "design/ak-default/components/TopNav/README.md:5"
+  },
+  {
+   "id": "DS-10",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/02-color.md:14"
+  },
+  {
+   "id": "DS-43",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/03-typography.md:54"
+  },
+  {
+   "id": "DS-11",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/04-space-layout.md:18"
+  },
+  {
+   "id": "DS-15",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/05-motion.md:29"
+  },
+  {
+   "id": "DS-30",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/06-component-inventory.md:40"
+  },
+  {
+   "id": "DS-45",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/06-component-inventory.md:47"
+  },
+  {
+   "id": "DS-26",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/06-component-inventory.md:115"
+  },
+  {
+   "id": "DS-27",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/06-component-inventory.md:115"
+  },
+  {
+   "id": "DS-22",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/07-iconography.md:3"
+  },
+  {
+   "id": "DS-13",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/08-locale.md:3"
+  },
+  {
+   "id": "DS-14",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/08-locale.md:3"
+  },
+  {
+   "id": "DS-50",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/08-locale.md:15"
+  },
+  {
+   "id": "DS-29",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/08-locale.md:18"
+  },
+  {
+   "id": "DS-39",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/09-sample-data.md:33"
+  },
+  {
+   "id": "DS-50",
+   "kind": "DS",
+   "loc": "design/ak-default/foundations/10-content-glossary.md:3"
   },
   {
    "id": "DS-47",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:172"
+   "loc": "design/ak-default/governance/governance.md:20"
   },
   {
    "id": "DS-47",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:174"
+   "loc": "design/ak-default/governance/governance.md:23"
+  },
+  {
+   "id": "DS-47",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:25"
+  },
+  {
+   "id": "DS-47",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:29"
+  },
+  {
+   "id": "DS-47",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:31"
+  },
+  {
+   "id": "DS-12",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:42"
+  },
+  {
+   "id": "DS-11",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:59"
+  },
+  {
+   "id": "DS-52",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:65"
+  },
+  {
+   "id": "DS-51",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:67"
+  },
+  {
+   "id": "DS-50",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:69"
+  },
+  {
+   "id": "DS-50",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:71"
+  },
+  {
+   "id": "DS-01",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:104"
+  },
+  {
+   "id": "DS-09",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:104"
+  },
+  {
+   "id": "DS-16",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:113"
+  },
+  {
+   "id": "DS-43",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/governance.md:167"
   },
   {
    "id": "DS-48",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:180"
+   "loc": "design/ak-default/governance/migration.md:36"
+  },
+  {
+   "id": "DS-49",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/migration.md:42"
+  },
+  {
+   "id": "DS-47",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/migration.md:49"
+  },
+  {
+   "id": "DS-45",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/qa-report.md:34"
+  },
+  {
+   "id": "DS-46",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/qa-report.md:36"
+  },
+  {
+   "id": "DS-47",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/qa-report.md:43"
+  },
+  {
+   "id": "DS-01",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/qa-report.md:60"
+  },
+  {
+   "id": "DS-47",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/qa-report.md:60"
+  },
+  {
+   "id": "ADR-0011",
+   "kind": "ADR",
+   "loc": "design/ak-default/governance/qa-report.md:73"
+  },
+  {
+   "id": "DS-45",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/qa-report.md:123"
+  },
+  {
+   "id": "DS-30",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/qa-report.md:123"
+  },
+  {
+   "id": "DS-47",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/qa-report.md:172"
+  },
+  {
+   "id": "DS-47",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/qa-report.md:174"
   },
   {
    "id": "DS-48",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:216"
+   "loc": "design/ak-default/governance/qa-report.md:180"
   },
   {
    "id": "DS-48",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:228"
+   "loc": "design/ak-default/governance/qa-report.md:216"
+  },
+  {
+   "id": "DS-48",
+   "kind": "DS",
+   "loc": "design/ak-default/governance/qa-report.md:228"
   },
   {
    "id": "DS-47",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:232"
+   "loc": "design/ak-default/governance/qa-report.md:232"
   },
   {
    "id": "DS-50",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:250"
+   "loc": "design/ak-default/governance/qa-report.md:250"
   },
   {
    "id": "DS-50",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:254"
+   "loc": "design/ak-default/governance/qa-report.md:254"
   },
   {
    "id": "DS-50",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:254"
+   "loc": "design/ak-default/governance/qa-report.md:254"
   },
   {
    "id": "DS-50",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:264"
+   "loc": "design/ak-default/governance/qa-report.md:264"
   },
   {
    "id": "DS-50",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:288"
+   "loc": "design/ak-default/governance/qa-report.md:288"
   },
   {
    "id": "DS-50",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:290"
+   "loc": "design/ak-default/governance/qa-report.md:290"
   },
   {
    "id": "DS-50",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:294"
+   "loc": "design/ak-default/governance/qa-report.md:294"
   },
   {
    "id": "DS-50",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:294"
+   "loc": "design/ak-default/governance/qa-report.md:294"
   },
   {
    "id": "DS-47",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:294"
+   "loc": "design/ak-default/governance/qa-report.md:294"
   },
   {
    "id": "DS-51",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:304"
+   "loc": "design/ak-default/governance/qa-report.md:304"
   },
   {
    "id": "DS-51",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:312"
+   "loc": "design/ak-default/governance/qa-report.md:312"
   },
   {
    "id": "DS-47",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:367"
+   "loc": "design/ak-default/governance/qa-report.md:367"
   },
   {
    "id": "DS-51",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:369"
+   "loc": "design/ak-default/governance/qa-report.md:369"
   },
   {
    "id": "DS-47",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:381"
+   "loc": "design/ak-default/governance/qa-report.md:381"
   },
   {
    "id": "DS-51",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:383"
+   "loc": "design/ak-default/governance/qa-report.md:383"
   },
   {
    "id": "DS-47",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:432"
+   "loc": "design/ak-default/governance/qa-report.md:432"
   },
   {
    "id": "DS-51",
    "kind": "DS",
-   "loc": "ai/Claude outputs/qa-report.md:434"
+   "loc": "design/ak-default/governance/qa-report.md:434"
+  },
+  {
+   "id": "T15.1",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:8"
+  },
+  {
+   "id": "T17.2",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:8"
+  },
+  {
+   "id": "P21",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:8"
+  },
+  {
+   "id": "P31",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:8"
+  },
+  {
+   "id": "T15.1",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:40"
+  },
+  {
+   "id": "DS-01",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:40"
+  },
+  {
+   "id": "P20",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:41"
+  },
+  {
+   "id": "DS-02",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:41"
+  },
+  {
+   "id": "P31",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:42"
+  },
+  {
+   "id": "P31",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:42"
+  },
+  {
+   "id": "DS-03",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:42"
+  },
+  {
+   "id": "DS-04",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:43"
+  },
+  {
+   "id": "DS-05",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:44"
+  },
+  {
+   "id": "DS-02",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:44"
+  },
+  {
+   "id": "CF-DS-02",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:44"
+  },
+  {
+   "id": "DS-06",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:45"
+  },
+  {
+   "id": "FR-120",
+   "kind": "FR",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:59"
+  },
+  {
+   "id": "T15.1",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:59"
+  },
+  {
+   "id": "T16.3",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:62"
+  },
+  {
+   "id": "T16.1",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:63"
+  },
+  {
+   "id": "T16.2",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:64"
+  },
+  {
+   "id": "P31",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:69"
+  },
+  {
+   "id": "P31",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:70"
+  },
+  {
+   "id": "DS-01",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:79"
+  },
+  {
+   "id": "CF-DS-01",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:79"
+  },
+  {
+   "id": "DS-06",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:81"
+  },
+  {
+   "id": "CF-DS-06",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:81"
+  },
+  {
+   "id": "T15.1",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:82"
+  },
+  {
+   "id": "DS-04",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:87"
+  },
+  {
+   "id": "CF-DS-04",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:87"
+  },
+  {
+   "id": "T0.2",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:88"
+  },
+  {
+   "id": "T0.2",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:88"
+  },
+  {
+   "id": "T15.1",
+   "kind": "TASK",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:29"
+  },
+  {
+   "id": "DS-01",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:55"
+  },
+  {
+   "id": "DS-06",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:55"
+  },
+  {
+   "id": "CF-DS-01",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:55"
+  },
+  {
+   "id": "CF-DS-06",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:55"
+  },
+  {
+   "id": "P20",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:60"
+  },
+  {
+   "id": "P31",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:62"
+  },
+  {
+   "id": "DS-01",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:77"
+  },
+  {
+   "id": "CF-DS-01",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:77"
+  },
+  {
+   "id": "DS-04",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:81"
+  },
+  {
+   "id": "CF-DS-04",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:81"
+  },
+  {
+   "id": "P20",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:96"
+  },
+  {
+   "id": "P21",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:96"
+  },
+  {
+   "id": "P31",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:96"
+  },
+  {
+   "id": "DS-04",
+   "kind": "DS",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:101"
+  },
+  {
+   "id": "CF-DS-04",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:101"
+  },
+  {
+   "id": "P21",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-codex-ak-default-1.4.0-audit.md:6"
+  },
+  {
+   "id": "DS-01",
+   "kind": "DS",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:91"
+  },
+  {
+   "id": "CF-DS-01",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:91"
+  },
+  {
+   "id": "DS-45",
+   "kind": "DS",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:94"
+  },
+  {
+   "id": "DS-52",
+   "kind": "DS",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:94"
+  },
+  {
+   "id": "DS-47",
+   "kind": "DS",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:96"
+  },
+  {
+   "id": "P20",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:149"
+  },
+  {
+   "id": "P21",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:187"
+  },
+  {
+   "id": "P20",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:216"
+  },
+  {
+   "id": "P31",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:222"
+  },
+  {
+   "id": "DS-01",
+   "kind": "DS",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:224"
+  },
+  {
+   "id": "CF-DS-01",
+   "kind": "CFDS",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:224"
+  },
+  {
+   "id": "P21",
+   "kind": "PROMPT",
+   "loc": "docs/handoffs/PROMPT-claude-code-AK-PREP.md:237"
   },
   {
    "id": "ADR-0001",
@@ -8548,6 +9497,11 @@
   {
    "loc": ".claude/skills/ak/SKILL.md:11",
    "path": "ai/prep/HANDOFF.md",
+   "exists": true
+  },
+  {
+   "loc": ".claude/skills/ak/SKILL.md:12",
+   "path": "docs/handoffs/PROMPT-claude-code-AK-PREP.md",
    "exists": true
   },
   {
@@ -9933,7 +10887,7 @@
   {
    "loc": "AK-Core-Master-Implementation-Plan.md:202",
    "path": "tooling/validators",
-   "exists": false
+   "exists": true
   },
   {
    "loc": "AK-Core-Master-Implementation-Plan.md:203",
@@ -10126,6 +11080,76 @@
    "exists": false
   },
   {
+   "loc": "CHANGELOG.md:9",
+   "path": ".claude/hooks/",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:10",
+   "path": "tooling/claude/",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:10",
+   "path": "tooling/codex/",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:11",
+   "path": "tooling/install-agent-setup.sh",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:12",
+   "path": "tooling/validators/check-references.mjs",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:12",
+   "path": "tooling/validators/inventory.mjs",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:13",
+   "path": "ai/prep/",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:14",
+   "path": ".github/CODEOWNERS",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:17",
+   "path": "design/ak-default/",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:18",
+   "path": "design/ak-default/governance/history/",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:19",
+   "path": "docs/handoffs/",
+   "exists": true
+  },
+  {
+   "loc": "CHANGELOG.md:22",
+   "path": "api/",
+   "exists": false
+  },
+  {
+   "loc": "CHANGELOG.md:22",
+   "path": "archived/",
+   "exists": false
+  },
+  {
+   "loc": "CHANGELOG.md:24",
+   "path": "ai/handoffs/",
+   "exists": false
+  },
+  {
    "loc": "CLAUDE.md:5",
    "path": "ai/PROGRESS.json",
    "exists": false
@@ -10191,818 +11215,343 @@
    "exists": true
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:8",
-   "path": "AK_Design_System/",
+   "loc": "ai/prep/BLOCKERS.md:7",
+   "path": "ai/AK_Default_Design_System/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:13",
-   "path": "libs/",
+   "loc": "ai/prep/CONFLICTS.md:12",
+   "path": "docs/spec/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:21",
-   "path": "AK_Design_System/",
+   "loc": "ai/prep/CONFLICTS.md:12",
+   "path": "docs/prompts/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:21",
-   "path": "ai/",
+   "loc": "ai/prep/CONFLICTS.md:12",
+   "path": "prompts/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:13",
+   "path": "design/ak-default/",
    "exists": true
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:22",
-   "path": "ai/",
+   "loc": "ai/prep/CONFLICTS.md:13",
+   "path": "libs/shared/design-tokens/tokens.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:13",
+   "path": "design/ak-default/",
    "exists": true
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:23",
-   "path": "AK_Design_System/governance/governance.md",
+   "loc": "ai/prep/CONFLICTS.md:13",
+   "path": "libs/shared/design-tokens",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:24",
-   "path": "ai/handoffs/SHA256SUMS-ak-default-1.4.0.txt",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:25",
-   "path": "foundations/08-locale.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:31",
-   "path": "qa/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:31",
-   "path": "platforms/angular/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:31",
-   "path": "platforms/expo/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:32",
-   "path": "api/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:32",
-   "path": "archived/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:32",
-   "path": "archived/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:32",
-   "path": "api/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:33",
-   "path": "foundations/08-locale.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:36",
+   "loc": "ai/prep/CONFLICTS.md:15",
    "path": "ai/OPEN-QUESTIONS.md",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:43",
-   "path": "governance/governance.md",
+   "loc": "ai/prep/CONFLICTS.md:15",
+   "path": "docs/handoffs/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:15",
+   "path": "ai/handoffs/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:44",
-   "path": "exports/dtcg/ak-default.resolver.json",
+   "loc": "ai/prep/CONFLICTS.md:15",
+   "path": "docs/handoffs/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:15",
+   "path": "ai/conflicts/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:44",
-   "path": "libs/shared/design-tokens",
+   "loc": "ai/prep/CONFLICTS.md:16",
+   "path": "tooling/checks/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:44",
-   "path": "exports/fonts/",
+   "loc": "ai/prep/CONFLICTS.md:16",
+   "path": "tooling/claude/global/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:16",
+   "path": "tooling/codex/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:16",
+   "path": "tooling/install-agent-setup.sh",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:16",
+   "path": "tooling/validators/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:16",
+   "path": "tooling/validators/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:16",
+   "path": "tooling/claude/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:16",
+   "path": "tooling/codex/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CONFLICTS.md:17",
+   "path": "design/claude-design/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:44",
-   "path": "AK_Design_System/governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:59",
-   "path": "libs/shared/design-tokens",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:59",
-   "path": "exports/ak-default.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:59",
-   "path": "exports/expo/theme.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:59",
-   "path": "exports/locale/format.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:60",
-   "path": "libs/kernel/web",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:60",
-   "path": "platforms/angular/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:60",
-   "path": "exports/ak-components.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:61",
-   "path": "libs/kernel/mobile",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:61",
-   "path": "platforms/expo/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:62",
-   "path": "tooling/design-qa",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:62",
-   "path": "qa/run.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:63",
-   "path": "exports/brands/demo-aubergine.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:64",
-   "path": "exports/prompt-digest.txt",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:69",
-   "path": "libs/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:78",
-   "path": "agent/claude/ak0-ds-int",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/AK-CORE-PATH-ANALYSIS.md:95",
-   "path": "tooling/design-qa",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:8",
-   "path": "ai/handoffs/AK-CORE-PATH-ANALYSIS.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:8",
-   "path": "ai/handoffs/HANDOFF-codex-ak-default-1.4.0-audit.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:15",
-   "path": "ai/reviews/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:88",
+   "loc": "ai/prep/CP-1.md:6",
    "path": "ai/",
    "exists": true
   },
   {
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:88",
-   "path": "handoffs/",
+   "loc": "ai/prep/CP-1.md:7",
+   "path": "ai/prep/reviews/CP-1-package-review.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:7",
+   "path": "ai/prep/CONFLICTS.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:8",
+   "path": "design/ak-default/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:12",
+   "path": "ai/prep/SETUP-AUDIT.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:12",
+   "path": "ai/prep/reviews/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:13",
+   "path": "ai/prep/INVENTORY.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:13",
+   "path": "ai/prep/REFERENCE-GRAPH.json",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:13",
+   "path": "ai/prep/GAPS.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:13",
+   "path": "ai/prep/CONFLICTS.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:14",
+   "path": "ai/prep/MIGRATION-MAP.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:15",
+   "path": "tooling/checks/check-references.mjs",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:88",
+   "loc": "ai/prep/CP-1.md:15",
+   "path": "tooling/checks/inventory.mjs",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CP-1.md:16",
+   "path": "agent/claude/ak-prep",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CP-1.md:21",
+   "path": "evidence/prep-00/preflight.txt",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CP-1.md:22",
+   "path": ".claude/hooks/tests/test-hooks.sh",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:22",
+   "path": "evidence/prep-01/hook-tests.txt",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CP-1.md:24",
+   "path": "evidence/prep-01/codex-free-plan-smoke.txt",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CP-1.md:25",
+   "path": "evidence/check-references-run1.txt",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CP-1.md:26",
+   "path": "evidence/ds-restore-sources.txt",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CP-1.md:27",
+   "path": "evidence/node-lts-check.txt",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CP-1.md:30",
+   "path": "ai/prep/DECISIONS.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:35",
+   "path": "ai/prep/GAPS.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:41",
+   "path": "ai/PROGRESS.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/CP-1.md:51",
    "path": "ai/",
    "exists": true
   },
   {
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:88",
-   "path": "handoffs/",
-   "exists": false
+   "loc": "ai/prep/CP-1.md:58",
+   "path": "design/ak-default/",
+   "exists": true
   },
   {
-   "loc": "ai/Claude outputs/HANDOFF-claude-code-ak-default-integration.md:89",
-   "path": "AK_Design_System/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/HANDOFF-codex-ak-default-1.4.0-audit.md:6",
-   "path": "ai/handoffs/codex-prompt-ak-default-1.4.0-audit.txt",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/HANDOFF-codex-ak-default-1.4.0-audit.md:7",
-   "path": "ai/handoffs/codex-findings.schema.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/HANDOFF-codex-ak-default-1.4.0-audit.md:8",
-   "path": "ai/handoffs/SHA256SUMS-ak-default-1.4.0.txt",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/HANDOFF-codex-ak-default-1.4.0-audit.md:9",
-   "path": "ai/reviews/2026-12-05-codex-ak-default-1.4.0.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/HANDOFF-codex-ak-default-1.4.0-audit.md:49",
-   "path": "ai/reviews/2026-12-05-codex-ak-default-1.4.0-ultra.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:3",
-   "path": "qa/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:3",
-   "path": "platforms/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:3",
-   "path": "governance/migration.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:3",
-   "path": "governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:3",
-   "path": "foundations/06-component-inventory.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:9",
-   "path": "project/exports/ak-default.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:9",
-   "path": "components/bundle.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:12",
-   "path": "left/right",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:19",
-   "path": "exports/ak-default.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:19",
-   "path": "exports/prompt-digest.txt",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:70",
-   "path": "foundations/07-iconography.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:70",
-   "path": "exports/icons/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:74",
-   "path": "foundations/10-content-glossary.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:74",
-   "path": "foundations/09-sample-data.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:87",
-   "path": "components/bundle.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:87",
-   "path": "exports/ak-default.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:88",
-   "path": "exports/ak-components.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:88",
-   "path": "exports/icons/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:88",
-   "path": "exports/brands/demo-aubergine.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:89",
-   "path": "source/docs.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:89",
-   "path": "components/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:90",
-   "path": "exports/dtcg/ak-default.resolver.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:91",
-   "path": "exports/expo/theme.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:92",
-   "path": "exports/prompt-digest.txt",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:92",
-   "path": "exports/token-map.csv",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:92",
-   "path": "exports/fonts/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/README.md:93",
-   "path": "source/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:8",
-   "path": "source/build-report.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:10",
-   "path": "exports/ak-components.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:17",
-   "path": "governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:19",
-   "path": "governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:21",
-   "path": "foundations/09-sample-data.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:21",
-   "path": "foundations/10-content-glossary.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:21",
-   "path": "governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:22",
-   "path": "governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:27",
-   "path": "qa/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:27",
-   "path": "qa/accepted.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:27",
-   "path": "governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:28",
-   "path": "governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:31",
-   "path": "platforms/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:36",
+   "loc": "ai/prep/CP-1.md:59",
    "path": "libs/shared/design-tokens",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/governance.md:36",
-   "path": "exports/dtcg/",
-   "exists": false
+   "loc": "ai/prep/CP-1.md:67",
+   "path": "ai/",
+   "exists": true
   },
   {
-   "loc": "ai/Claude outputs/governance.md:37",
-   "path": "exports/ak-default.css",
-   "exists": false
+   "loc": "ai/prep/CP-1.md:67",
+   "path": "ai/prep/evidence/",
+   "exists": true
   },
   {
-   "loc": "ai/Claude outputs/governance.md:37",
-   "path": "exports/ak-components.css",
-   "exists": false
+   "loc": "ai/prep/CP-1.md:72",
+   "path": "tooling/claude/",
+   "exists": true
   },
   {
-   "loc": "ai/Claude outputs/governance.md:38",
-   "path": "exports/expo/theme.ts",
-   "exists": false
+   "loc": "ai/prep/CP-1.md:72",
+   "path": "tooling/codex/",
+   "exists": true
   },
   {
-   "loc": "ai/Claude outputs/governance.md:39",
-   "path": "exports/prompt-digest.txt",
-   "exists": false
+   "loc": "ai/prep/CP-1.md:72",
+   "path": "tooling/validators/",
+   "exists": true
   },
   {
-   "loc": "ai/Claude outputs/governance.md:40",
-   "path": "exports/fonts/",
-   "exists": false
+   "loc": "ai/prep/CP-1.md:73",
+   "path": "design/ak-default/",
+   "exists": true
   },
   {
-   "loc": "ai/Claude outputs/governance.md:41",
-   "path": "exports/icons/sprite.svg",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:41",
-   "path": "exports/icons/icons.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:42",
-   "path": "exports/brands/demo-aubergine.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:46",
-   "path": "source/model.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:47",
-   "path": "source/checks.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:61",
-   "path": "archived/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:65",
-   "path": "platforms/angular",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:65",
-   "path": "platforms/expo",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:65",
-   "path": "qa/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:67",
-   "path": "qa/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:67",
-   "path": "qa/aria/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:67",
-   "path": "qa/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:67",
-   "path": "governance/migration.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:67",
-   "path": "qa/github-actions.example.yml",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:69",
-   "path": "exports/locale/format.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:71",
-   "path": "source/build-report.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:81",
-   "path": "governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:83",
-   "path": "foundations/08-locale.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:95",
-   "path": "exports/ak-components.css",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:120",
-   "path": "exports/icons/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:135",
-   "path": "foundations/08-locale.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:141",
-   "path": "foundations/09-sample-data.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:141",
-   "path": "foundations/10-content-glossary.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:142",
-   "path": "exports/locale/format.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:143",
-   "path": "qa/run.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:143",
-   "path": "qa/accepted.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:144",
-   "path": "platforms/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:144",
-   "path": "qa/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:148",
-   "path": "exports/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:148",
-   "path": "components/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:153",
-   "path": "foundations/01-brand-layer.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:154",
-   "path": "foundations/02-color.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:155",
-   "path": "foundations/03-typography.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:156",
-   "path": "foundations/04-space-layout.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:157",
-   "path": "foundations/05-motion.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:158",
-   "path": "foundations/07-iconography.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:159",
-   "path": "foundations/06-component-inventory.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:161",
-   "path": "foundations/08-locale.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:162",
-   "path": "governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/governance.md:166",
-   "path": "governance/qa-report.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:70",
-   "path": "exports/dtcg/ak-default.resolver.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:70",
+   "loc": "ai/prep/CP-1.md:73",
    "path": "libs/shared/design-tokens",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/qa-report.md:73",
-   "path": "source/build.ts",
+   "loc": "ai/prep/CP-1.md:82",
+   "path": "prompts/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/qa-report.md:74",
-   "path": "governance/governance.md",
+   "loc": "ai/prep/CP-1.md:82",
+   "path": "schemas/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/qa-report.md:75",
-   "path": "exports/fonts/",
+   "loc": "ai/prep/CP-1.md:82",
+   "path": "docs/spec/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/qa-report.md:181",
-   "path": "foundations/09-sample-data.md",
+   "loc": "ai/prep/CP-1.md:82",
+   "path": "docs/plan/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/qa-report.md:182",
-   "path": "foundations/10-content-glossary.md",
+   "loc": "ai/prep/CP-1.md:82",
+   "path": "docs/prompts/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/qa-report.md:244",
-   "path": "source/build-report.json",
+   "loc": "ai/prep/CP-1.md:82",
+   "path": "docs/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/CP-1.md:84",
+   "path": "api/",
    "exists": false
   },
   {
-   "loc": "ai/Claude outputs/qa-report.md:290",
-   "path": "exports/locale/format.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:301",
-   "path": "qa/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:302",
-   "path": "qa/aria/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:304",
-   "path": "governance/migration.md",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:304",
-   "path": "qa/github-actions.example.yml",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:306",
-   "path": "qa/run.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:324",
-   "path": "qa/package-lock.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:331",
-   "path": "qa/accepted.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:351",
-   "path": "qa/accepted.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:377",
-   "path": "qa/accepted.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:391",
-   "path": "platforms/angular",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:391",
-   "path": "platforms/expo",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:392",
-   "path": "exports/expo/theme.ts",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:396",
-   "path": "qa/accepted.json",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:425",
-   "path": "platforms/",
-   "exists": false
-  },
-  {
-   "loc": "ai/Claude outputs/qa-report.md:426",
-   "path": "platforms/README.md",
+   "loc": "ai/prep/CP-1.md:84",
+   "path": "design/ak-default/claude-design-artifacts/",
    "exists": false
   },
   {
    "loc": "ai/prep/DECISIONS.md:27",
    "path": "ai/prep/rollback.sh",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/DECISIONS.md:32",
+   "path": "api/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/DECISIONS.md:33",
+   "path": "ai/prep/research/source-claude-design-move-2026-12-07.txt",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/DECISIONS.md:36",
+   "path": "ai/prep/evidence/branch-protection.txt",
    "exists": true
   },
   {
@@ -11061,6 +11610,261 @@
    "exists": true
   },
   {
+   "loc": "ai/prep/EVIDENCE.md:85",
+   "path": "evidence/check-references-run1.txt",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/EVIDENCE.md:86",
+   "path": "evidence/ds-restore-sources.txt",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/EVIDENCE.md:86",
+   "path": "evidence/node-lts-check.txt",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/EVIDENCE.md:87",
+   "path": "reviews/CP-1-package-review.md",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:3",
+   "path": "ai/prep/briefs/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:4",
+   "path": "ai/prep/TOOLING-INVENTORY.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:4",
+   "path": "ai/prep/REFERENCE-GRAPH.json",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:4",
+   "path": "ai/prep/inventory.json",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:14",
+   "path": "ai/handoffs/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:14",
+   "path": "ai/prep/evidence/ds-restore-sources.txt",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:16",
+   "path": "ai/PROGRESS.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:16",
+   "path": "ai/prep/HANDOFF.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:16",
+   "path": "ai/PROGRESS.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:16",
+   "path": "ai/prep/HANDOFF.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:19",
+   "path": "ai/prep/research/codex-docs-2026-12-06.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:22",
+   "path": "ai/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:24",
+   "path": "tooling/agents/schemas/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:24",
+   "path": "schemas/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:24",
+   "path": "schemas/review-findings.schema.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:25",
+   "path": "ai/prep/evidence/node-lts-check.txt",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/runs",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/evidence",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/approvals/pending",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/recovery",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/conflicts",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/handoffs",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/reviews",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/evidence-staging",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/prep",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/evidence-staging/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:28",
+   "path": "ai/prep/evidence/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:32",
+   "path": "docs/COMPATIBILITY.md",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:32",
+   "path": "tooling/registry.yaml",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:33",
+   "path": "qa/results/latest.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:34",
+   "path": "design-system/qa",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:34",
+   "path": "project/...",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:34",
+   "path": "design/ak-default/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:34",
+   "path": "design/ak-default/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/GAPS.md:35",
+   "path": "api/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:35",
+   "path": "archived/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:36",
+   "path": "prompts/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:36",
+   "path": "schemas/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:36",
+   "path": "docs/spec/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:36",
+   "path": "docs/prompts/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:36",
+   "path": "docs/00-ak-core/AK-CORE.md",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:44",
+   "path": "ai/AK_Default_Design_System/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:46",
+   "path": "ai/PROGRESS.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:52",
+   "path": "ak-core/kernel",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:52",
+   "path": "ak-core/agents",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/GAPS.md:59",
+   "path": "ai/prep/briefs/",
+   "exists": true
+  },
+  {
    "loc": "ai/prep/HANDOFF.md:3",
    "path": "agent/claude/ak-prep",
    "exists": false
@@ -11072,17 +11876,312 @@
   },
   {
    "loc": "ai/prep/HANDOFF.md:11",
-   "path": "ai/prep/reviews/",
+   "path": "ai/prep/CP-1.md",
    "exists": true
   },
   {
-   "loc": "ai/prep/HANDOFF.md:11",
-   "path": "ai/prep/reviews/PREP-01-re-review.md",
+   "loc": "ai/prep/HANDOFF.md:14",
+   "path": "reviews/CP-1-package-review.md",
    "exists": false
   },
   {
-   "loc": "ai/prep/HANDOFF.md:12",
-   "path": "ai/prep/briefs/",
+   "loc": "ai/prep/INVENTORY.md:4",
+   "path": ".git/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:4",
+   "path": "node_modules/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:5",
+   "path": "ai/prep/inventory-files.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:6",
+   "path": "ai/prep/REFERENCE-GRAPH.json",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:6",
+   "path": "ai/prep/MIGRATION-MAP.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:14",
+   "path": ".remember/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:22",
+   "path": "docs/handoffs/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:23",
+   "path": "api/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:23",
+   "path": "archived/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:23",
+   "path": "design/ak-default/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:25",
+   "path": "docs/handoffs/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:26",
+   "path": "ai/handoffs/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:27",
+   "path": "ai/prep/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:28",
+   "path": ".claude/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:29",
+   "path": "tooling/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:30",
+   "path": ".remember/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:33",
+   "path": ".remember/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:41",
+   "path": "platforms/expo/.gitignore",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:41",
+   "path": "ai/handoffs/.gitignore",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:42",
+   "path": "ai/handoffs/ai/tsconfig.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:42",
+   "path": "platforms/angular/tsconfig.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:42",
+   "path": "ai/handoffs/.tsconfig.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:43",
+   "path": "source/templates/brand.md.tpl",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/INVENTORY.md:47",
+   "path": "ai/prep/evidence/ds-restore-sources.txt",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:4",
+   "path": "ai/prep/GAPS.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:4",
+   "path": "ai/prep/inventory.json",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:5",
+   "path": "ai/prep/evidence/ds-restore-sources.txt",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:43",
+   "path": "ai/prep/CONFLICTS.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:45",
+   "path": "docs/spec/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:45",
+   "path": "docs/plan/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:45",
+   "path": "docs/prompts/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:56",
+   "path": "ai/AK_Default_Design_System/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:56",
+   "path": "design/ak-default/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:56",
+   "path": "project/...",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:56",
+   "path": "qa/github-actions.example.yml",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:56",
+   "path": "design-system/qa",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:58",
+   "path": "design/ak-default/claude-design-artifacts/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:59",
+   "path": "design/ak-default/design-system.json",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:60",
+   "path": "design/ak-default/qa/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:61",
+   "path": "ai/handoffs/.gitignore",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:61",
+   "path": "design/ak-default/platforms/expo/.gitignore",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:62",
+   "path": "ai/handoffs/package.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:62",
+   "path": "design/ak-default/platforms/expo/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:63",
+   "path": "ai/handoffs/ai/gitignore",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:63",
+   "path": "ai/handoffs/.tsconfig.json",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:63",
+   "path": "design/ak-default/platforms/angular/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:65",
+   "path": "design/ak-default/governance/history/SHA256SUMS-1.4.0.txt",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:66",
+   "path": "docs/handoffs/2026-12-05-cowork/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:67",
+   "path": "docs/handoffs/PROMPT-claude-code-AK-PREP.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:67",
+   "path": ".claude/skills/ak/SKILL.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:67",
+   "path": "ai/prep/HANDOFF.md",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:69",
+   "path": "ai/handoffs/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:70",
+   "path": ".remember/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:74",
+   "path": "archived/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:74",
+   "path": "api/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:79",
+   "path": "api/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:79",
+   "path": "archived/",
+   "exists": false
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:83",
+   "path": ".remember/",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:84",
+   "path": "tooling/install-agent-setup.sh",
+   "exists": true
+  },
+  {
+   "loc": "ai/prep/MIGRATION-MAP.md:84",
+   "path": "design/ak-default/",
    "exists": true
   },
   {
@@ -11181,6 +12280,1506 @@
    "exists": false
   },
   {
+   "loc": "design/ak-default/README.md:3",
+   "path": "qa/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:3",
+   "path": "platforms/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:3",
+   "path": "governance/migration.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:3",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:3",
+   "path": "foundations/06-component-inventory.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:9",
+   "path": "project/exports/ak-default.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:9",
+   "path": "components/bundle.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:12",
+   "path": "left/right",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:19",
+   "path": "exports/ak-default.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:19",
+   "path": "exports/prompt-digest.txt",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:70",
+   "path": "foundations/07-iconography.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:70",
+   "path": "exports/icons/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:74",
+   "path": "foundations/10-content-glossary.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:74",
+   "path": "foundations/09-sample-data.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:87",
+   "path": "components/bundle.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:87",
+   "path": "exports/ak-default.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:88",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:88",
+   "path": "exports/icons/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:88",
+   "path": "exports/brands/demo-aubergine.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:89",
+   "path": "source/docs.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:89",
+   "path": "components/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:90",
+   "path": "exports/dtcg/ak-default.resolver.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:91",
+   "path": "exports/expo/theme.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:92",
+   "path": "exports/prompt-digest.txt",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:92",
+   "path": "exports/token-map.csv",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:92",
+   "path": "exports/fonts/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/README.md:93",
+   "path": "source/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Accordion/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/ActionSheet/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Alert/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/AssistantChat/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Avatar/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Badge/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/BottomSheet/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Breadcrumbs/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/BulkActionsBar/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Button/README.md:43",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/ButtonGroup/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Card/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/ChartKit/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Checkbox/README.md:37",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/CodeBlock/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Combobox/README.md:37",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/CommandPalette/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/ConsentBanner/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/ContactForm/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Cover/README.md:3",
+   "path": "foundations/02-color.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Cover/README.md:3",
+   "path": "foundations/03-typography.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/CtaBand/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/DataGrid/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/DataGridAdvanced/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/DatePicker/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/DateRangePicker/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/DescriptionList/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Dialog/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Divider/README.md:37",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Drawer/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/EmptyState/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/ErrorState/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/FAB/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Faq/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/FeatureGrid/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/FileUpload/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Filters/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Footer/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/FormField/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Gallery/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Hero/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/IconButton/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Icons/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/InAppNotification/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/InlineMessage/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Kbd/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/KpiStat/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/LargeTitleHeader/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Link/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/List/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/LogoStrip/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/MapCard/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/MobileDrawer/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/MultiSelect/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/NewsletterSignup/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/NumberStepper/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/OfflineBanner/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/OtpInput/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Pagination/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Password/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/PermissionDenied/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/PermissionPriming/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/PhoneInput/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Popover/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/PriceDisplay/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/PricingTable/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Progress/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/PullToRefresh/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Radio/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Rating/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/SafeAreaScaffold/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/SearchField/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/SectionHeader/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/SegmentedControl/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Select/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Sidebar/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Skeleton/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Slider/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Spinner/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/SplitButton/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/StatusTag/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Stepper/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/SwipeActions/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Switch/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TabBar/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Table/README.md:37",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Tabs/README.md:36",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TemplateAdminDetail/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TemplateAdminDetailStates/README.md:37",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TemplateAdminList/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TemplateAdminStates/README.md:39",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TemplateAppHome/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TemplateAppStates/README.md:39",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TemplateBookingFlow/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TemplateBookingStates/README.md:41",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TemplateVenueDetail/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TemplateWebHome/README.md:30",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Testimonial/README.md:31",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TextField/README.md:38",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Textarea/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TimePicker/README.md:34",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Timeline/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Toast/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/Tooltip/README.md:33",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TopNav/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/TreeView/README.md:35",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/components/VideoShell/README.md:32",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/exports/fonts/README.md:5",
+   "path": "docs/COMPATIBILITY.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/01-brand-layer.md:9",
+   "path": "source/model.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/01-brand-layer.md:21",
+   "path": "source/model.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/01-brand-layer.md:22",
+   "path": "components/bundle.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/01-brand-layer.md:33",
+   "path": "exports/brands/demo-aubergine.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/02-color.md:52",
+   "path": "source/viz-solve.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/03-typography.md:15",
+   "path": "exports/fonts/font-face.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/04-space-layout.md:12",
+   "path": "space-section-sm/md/lg",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/04-space-layout.md:14",
+   "path": "space-stack-2xl/3xl",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/04-space-layout.md:56",
+   "path": "exports/expo/theme.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/05-motion.md:21",
+   "path": "exports/expo/theme.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/06-component-inventory.md:3",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/07-iconography.md:9",
+   "path": "exports/icons/sprite.svg",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/07-iconography.md:9",
+   "path": "exports/icons/icons.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/foundations/10-content-glossary.md:13",
+   "path": "source/build.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:8",
+   "path": "source/build-report.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:10",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:17",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:19",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:21",
+   "path": "foundations/09-sample-data.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:21",
+   "path": "foundations/10-content-glossary.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:21",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:22",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:27",
+   "path": "qa/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:27",
+   "path": "qa/accepted.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:27",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:28",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:31",
+   "path": "platforms/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:36",
+   "path": "libs/shared/design-tokens",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:36",
+   "path": "exports/dtcg/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:37",
+   "path": "exports/ak-default.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:37",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:38",
+   "path": "exports/expo/theme.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:39",
+   "path": "exports/prompt-digest.txt",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:40",
+   "path": "exports/fonts/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:41",
+   "path": "exports/icons/sprite.svg",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:41",
+   "path": "exports/icons/icons.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:42",
+   "path": "exports/brands/demo-aubergine.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:46",
+   "path": "source/model.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:47",
+   "path": "source/checks.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:61",
+   "path": "archived/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:65",
+   "path": "platforms/angular",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:65",
+   "path": "platforms/expo",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:65",
+   "path": "qa/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:67",
+   "path": "qa/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:67",
+   "path": "qa/aria/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:67",
+   "path": "qa/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:67",
+   "path": "governance/migration.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:67",
+   "path": "qa/github-actions.example.yml",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:69",
+   "path": "exports/locale/format.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:71",
+   "path": "source/build-report.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:81",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:83",
+   "path": "foundations/08-locale.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:95",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:120",
+   "path": "exports/icons/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:135",
+   "path": "foundations/08-locale.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:141",
+   "path": "foundations/09-sample-data.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:141",
+   "path": "foundations/10-content-glossary.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:142",
+   "path": "exports/locale/format.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:143",
+   "path": "qa/run.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:143",
+   "path": "qa/accepted.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:144",
+   "path": "platforms/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:144",
+   "path": "qa/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:148",
+   "path": "exports/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:148",
+   "path": "components/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:153",
+   "path": "foundations/01-brand-layer.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:154",
+   "path": "foundations/02-color.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:155",
+   "path": "foundations/03-typography.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:156",
+   "path": "foundations/04-space-layout.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:157",
+   "path": "foundations/05-motion.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:158",
+   "path": "foundations/07-iconography.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:159",
+   "path": "foundations/06-component-inventory.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:161",
+   "path": "foundations/08-locale.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:162",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/governance.md:166",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/migration.md:3",
+   "path": "libs/shared/design-tokens",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/migration.md:16",
+   "path": "exports/expo/theme.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/migration.md:18",
+   "path": "exports/brands/demo-aubergine.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/migration.md:42",
+   "path": "foundations/09",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/migration.md:45",
+   "path": "exports/locale/format.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/migration.md:49",
+   "path": "qa/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/migration.md:49",
+   "path": "qa/github-actions.example.yml",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/migration.md:49",
+   "path": "qa/accepted.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/migration.md:63",
+   "path": "exports/icons/sprite.svg",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:70",
+   "path": "exports/dtcg/ak-default.resolver.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:70",
+   "path": "libs/shared/design-tokens",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:73",
+   "path": "source/build.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:74",
+   "path": "governance/governance.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:75",
+   "path": "exports/fonts/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:181",
+   "path": "foundations/09-sample-data.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:182",
+   "path": "foundations/10-content-glossary.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:244",
+   "path": "source/build-report.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:290",
+   "path": "exports/locale/format.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:301",
+   "path": "qa/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:302",
+   "path": "qa/aria/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:304",
+   "path": "governance/migration.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:304",
+   "path": "qa/github-actions.example.yml",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:306",
+   "path": "qa/run.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:324",
+   "path": "qa/package-lock.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:331",
+   "path": "qa/accepted.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:351",
+   "path": "qa/accepted.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:377",
+   "path": "qa/accepted.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:391",
+   "path": "platforms/angular",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:391",
+   "path": "platforms/expo",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:392",
+   "path": "exports/expo/theme.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:396",
+   "path": "qa/accepted.json",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:425",
+   "path": "platforms/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/governance/qa-report.md:426",
+   "path": "platforms/README.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/platforms/README.md:3",
+   "path": "governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/platforms/README.md:7",
+   "path": "angular/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/platforms/README.md:8",
+   "path": "expo/",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/platforms/README.md:12",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/platforms/README.md:12",
+   "path": "exports/expo/theme.ts",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/platforms/README.md:20",
+   "path": "exports/icons/sprite.svg",
+   "exists": false
+  },
+  {
+   "loc": "design/ak-default/platforms/README.md:21",
+   "path": "accessibilityRole/State",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:8",
+   "path": "AK_Design_System/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:13",
+   "path": "libs/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:21",
+   "path": "AK_Design_System/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:21",
+   "path": "ai/",
+   "exists": true
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:22",
+   "path": "ai/",
+   "exists": true
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:23",
+   "path": "AK_Design_System/governance/governance.md",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:24",
+   "path": "ai/handoffs/SHA256SUMS-ak-default-1.4.0.txt",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:25",
+   "path": "foundations/08-locale.md",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:31",
+   "path": "qa/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:31",
+   "path": "platforms/angular/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:31",
+   "path": "platforms/expo/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:32",
+   "path": "api/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:32",
+   "path": "archived/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:32",
+   "path": "archived/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:32",
+   "path": "api/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:33",
+   "path": "foundations/08-locale.md",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:36",
+   "path": "ai/OPEN-QUESTIONS.md",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:43",
+   "path": "governance/governance.md",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:44",
+   "path": "exports/dtcg/ak-default.resolver.json",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:44",
+   "path": "libs/shared/design-tokens",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:44",
+   "path": "exports/fonts/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:44",
+   "path": "AK_Design_System/governance/qa-report.md",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:59",
+   "path": "libs/shared/design-tokens",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:59",
+   "path": "exports/ak-default.css",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:59",
+   "path": "exports/expo/theme.ts",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:59",
+   "path": "exports/locale/format.ts",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:60",
+   "path": "libs/kernel/web",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:60",
+   "path": "platforms/angular/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:60",
+   "path": "exports/ak-components.css",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:61",
+   "path": "libs/kernel/mobile",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:61",
+   "path": "platforms/expo/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:62",
+   "path": "tooling/design-qa",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:62",
+   "path": "qa/run.ts",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:63",
+   "path": "exports/brands/demo-aubergine.css",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:64",
+   "path": "exports/prompt-digest.txt",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:69",
+   "path": "libs/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:78",
+   "path": "agent/claude/ak0-ds-int",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md:95",
+   "path": "tooling/design-qa",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:8",
+   "path": "ai/handoffs/AK-CORE-PATH-ANALYSIS.md",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:8",
+   "path": "ai/handoffs/HANDOFF-codex-ak-default-1.4.0-audit.md",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:15",
+   "path": "ai/reviews/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:88",
+   "path": "ai/",
+   "exists": true
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:88",
+   "path": "handoffs/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:88",
+   "path": "ai/",
+   "exists": true
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:88",
+   "path": "handoffs/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-claude-code-ak-default-integration.md:89",
+   "path": "AK_Design_System/",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-codex-ak-default-1.4.0-audit.md:6",
+   "path": "ai/handoffs/codex-prompt-ak-default-1.4.0-audit.txt",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-codex-ak-default-1.4.0-audit.md:7",
+   "path": "ai/handoffs/codex-findings.schema.json",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-codex-ak-default-1.4.0-audit.md:8",
+   "path": "ai/handoffs/SHA256SUMS-ak-default-1.4.0.txt",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-codex-ak-default-1.4.0-audit.md:9",
+   "path": "ai/reviews/2026-12-05-codex-ak-default-1.4.0.json",
+   "exists": false
+  },
+  {
+   "loc": "docs/handoffs/2026-12-05-cowork/HANDOFF-codex-ak-default-1.4.0-audit.md:49",
+   "path": "ai/reviews/2026-12-05-codex-ak-default-1.4.0-ultra.json",
+   "exists": false
+  },
+  {
    "loc": "readme.md:36",
    "path": "ak-core/",
    "exists": false
@@ -11258,7 +13857,7 @@
   {
    "loc": "readme.md:84",
    "path": "docs/",
-   "exists": false
+   "exists": true
   },
   {
    "loc": "readme.md:84",
@@ -11288,7 +13887,7 @@
   {
    "loc": "tooling/claude/global/skills/ak-default-design-system/SKILL.md:12",
    "path": "design/ak-default/",
-   "exists": false
+   "exists": true
   },
   {
    "loc": "tooling/claude/global/skills/codex-review/SKILL.md:7",
@@ -11338,7 +13937,7 @@
   {
    "loc": "tooling/codex/AGENTS.md:54",
    "path": "design/ak-default/",
-   "exists": false
+   "exists": true
   }
  ]
 }

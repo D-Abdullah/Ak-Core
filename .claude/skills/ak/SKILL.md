@@ -9,7 +9,7 @@ Until then:
 
 1. Determine the active stage:
    - If `ai/prep/HANDOFF.md` exists and does not say "AK-PREP closed", the stage is **AK-PREP**: follow the owner's
-     AK-PREP prompt (`PROMPT-claude-code-AK-PREP.md`) from the phase named under "Next" in `ai/prep/HANDOFF.md`.
+     AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`) from the phase named under "Next" in `ai/prep/HANDOFF.md`.
    - Else follow `MP-ORCH` (`AK-Core-Master-Prompt.md` Part B): first session → AK0; later → `ai/PROGRESS.json` + `ai/HANDOFF.md`.
 2. Report in at most 10 lines: stage, last completed step with its evidence path, next step, open blockers
    (`ai/prep/BLOCKERS.md`), and any owner decision that is pending.

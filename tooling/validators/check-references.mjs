@@ -6,7 +6,7 @@
 //      and where it is referenced; references to IDs defined nowhere are "unresolved".
 //   3. Backticked repository paths (`docs/...`, `tooling/...`): reported as existing or missing
 //      (informational — many are PLANNED paths in the specification).
-// Usage: node tooling/checks/check-references.mjs [--root <dir>] [--json <out.json>] [--strict-ids]
+// Usage: node tooling/validators/check-references.mjs [--root <dir>] [--json <out.json>] [--strict-ids]
 //        [--exclude <glob-prefix>]...
 // Exit codes: 0 = no broken links (and, with --strict-ids, no unresolved IDs); 1 = failures; 2 = usage error.
 import fs from 'node:fs';

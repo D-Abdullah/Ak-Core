@@ -1,0 +1,14 @@
+2026-12-07T01:33:22Z
+$ (scratch copy) node source/build.ts
+OK 1.4.0: 324 color tokens, 104 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 107 component previews, 75 icons
+exit=
+$ sha256sum -c governance/history/SHA256SUMS-1.4.0.txt (scratch, after rebuild)
+foundations/08-locale.md: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+exit=1
+$ diff (non-checksummed changes)
+Files design/ak-default/foundations/08-locale.md and <scratch>/ds/foundations/08-locale.md differ
+3c3
+< Generated on every build from Intl (ICU in Node 22.23.5, ICU 78.3). Never hand-type dates, numbers or currency: format them with `Intl` (Angular: locale-aware pipes; RN: Hermes Intl) using these locale tags. Arabic uses Western digits (`-u-nu-latn`, DS-13). Hijri is an optional second line (DS-14).
+---
+> Generated on every build from Intl (ICU in Node 24.16.0, ICU 78.3). Never hand-type dates, numbers or currency: format them with `Intl` (Angular: locale-aware pipes; RN: Hermes Intl) using these locale tags. Arabic uses Western digits (`-u-nu-latn`, DS-13). Hijri is an optional second line (DS-14).

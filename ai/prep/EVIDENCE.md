@@ -43,6 +43,7 @@ Verification: `cd ~/backups/ak-prep && sha256sum -c SHA256SUMS-20261206T200907Z.
 The repo tarball includes `.git/` (89 entries) and all untracked files, including `ai/AK Default.zip`.
 
 Excluded by name, contents never read (listing of each tarball confirmed absence):
+
 - `~/.claude/.credentials.json`, `~/.claude/daemon/control.key`, `~/.claude/sessions/*.key`,
   `~/.claude/daemon-auth-status.json`, `~/.claude/daemon-auth-cooldown`
 - `~/.codex/auth.json`, `~/.codex/auth.json.lock`, `~/.codex/auth.lock`
@@ -85,3 +86,20 @@ it contains account identity fields (`oauthAccount.*`). Codex `*.toml` files: 0 
 - References: `node tooling/checks/check-references.mjs --strict-ids --json ai/prep/REFERENCE-GRAPH.json` (run 1 output `evidence/check-references-run1.txt`).
 - Restoration sources: `evidence/ds-restore-sources.txt` (12/12). Node facts: `evidence/node-lts-check.txt`.
 - Outputs: GAPS.md (40), CONFLICTS.md (9), MIGRATION-MAP.md, INVENTORY.md, CP-1.md; review `reviews/CP-1-package-review.md`.
+
+## EV-PREP-04 — Restructure executed (CP-1 approved map)
+
+- Date: 2026-12-07. Status: IMPLEMENTED; checks below VERIFIED by stored output.
+- Script: `tooling/validators/restructure-prep04.sh` (log: `evidence/prep04-restructure.txt`; every removal in OPERATIONS-LOG OP-007…OP-035).
+- Design system now at `design/ak-default/`; 12 files restored; `sha256sum -c governance/history/SHA256SUMS-1.4.0.txt` → OK 526/526.
+- Rebuild in a scratch copy (`node source/build.ts`): `OK 1.4.0 …`; only `foundations/08-locale.md:3` differs (Node version text) —
+  `evidence/prep04-rebuild.txt`.
+- References: `node tooling/validators/check-references.mjs` → 170 files, 137 links, 0 broken (`evidence/check-references-run2.txt`).
+- Inventory: 701 files, 624 tracked, duplicate groups outside `.remember/`: 1 expected (brand template = rendered foundation)
+  (`evidence/inventory-run2.txt`).
+- Parse: every JSON valid, every YAML valid (`evidence/prep04-parse.txt`).
+- Markdown lint (pinned markdownlint-cli2 0.24.2, config `.markdownlint-cli2.jsonc`): 0 issues in AK-PREP-authored files;
+  133 formatting issues remain in the spec documents and AGENTS.md (blank lines around headings/lists, bare URLs) — format-only,
+  proposed as CR-023 at CP-2 (`evidence/prep04-markdownlint.txt`).
+- Root files added: LICENSE (MIT), CHANGELOG.md, .nvmrc 24.23.0, .editorconfig, .gitattributes; `tooling/checks/` → `tooling/validators/`.
+- Installer re-run: `~/.config/ak-default/path` → `design/ak-default`.
