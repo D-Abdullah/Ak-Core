@@ -24,7 +24,7 @@ ROOT="$(pwd)"; WT="$(realpath -m "${AK_WORKTREE_ROOT:-..}/wt-$TASK")"; BR="agent
 RUNS="$(realpath -m -- "${AK_RUNS_DIR:-ai/runs}")"; mkdir -p "$RUNS"
 LOG="$RUNS/codex-task-$TASK-$(date -u +%Y%m%dT%H%M%SZ).log"
 # Refuse to give Codex a tree that tracks secret-bearing files, or a secret-bearing prompt path (Codex review R-01, 2026-12-08).
-SECRET_RE='(^|/)\.env(\.[^/]*)?$|[a-z0-9_-]\.env$|(^|/)\.envrc$|(^|/)infra/secrets/|(^|/)\.secrets/|(^|/)\.(ssh|aws|gnupg|kube)/|(^|/)\.netrc$|(^|/)\.npmrc$|(^|/)\.git-credentials$|(^|/)\.pgpass$|credentials\.json$|(^|/)\.codex/auth\.json$|(^|/)id_(rsa|ed25519|ecdsa)$|\.(pem|key|p12|pfx)$'
+SECRET_RE='(^|/)\.env(\.[^/]*)?$|[a-z0-9_-]\.env(\.[^/]*)?$|(^|/)\.envrc$|(^|/)infra/secrets/|(^|/)\.secrets/|(^|/)\.(ssh|aws|gnupg|kube)/|(^|/)\.netrc$|(^|/)\.npmrc$|(^|/)\.git-credentials$|(^|/)\.pgpass$|credentials\.json$|(^|/)\.codex/auth\.json$|(^|/)id_(rsa|ed25519|ecdsa)$|\.(pem|key|p12|pfx)$'
 is_secret() { local p; p="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"; [[ "$p" =~ \.example$ ]] && return 1; [[ "$p" =~ $SECRET_RE ]]; }
 for p in "$PROMPT" "$(realpath -e -- "$PROMPT")"; do is_secret "$p" && { echo "refusing secret-bearing prompt path: $PROMPT" >&2; exit 2; }; done
 while IFS= read -r -d '' p; do

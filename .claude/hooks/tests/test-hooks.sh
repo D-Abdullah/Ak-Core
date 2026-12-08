@@ -148,6 +148,8 @@ rg --iglob '*.env*' X
 rg -g '*.env' X
 git show HEAD:.env
 cat prod.env
+cat prod.env.local
+cat config.env.production
 EOF
 
 # --- guard-bash: must allow ---

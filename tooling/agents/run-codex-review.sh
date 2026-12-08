@@ -35,7 +35,7 @@ TIMEOUT="${AK_CODEX_TIMEOUT:-1800}"
 
 WS="$(mktemp -d -t ak-review-ws.XXXXXX)"; DATA="$(mktemp -t ak-review.XXXXXX)"; INPUT="$(mktemp -t ak-review-in.XXXXXX)"
 trap 'rm -rf "$WS" "$DATA" "$INPUT"' EXIT
-SECRET_RE='(^|/)\.env(\.[^/]*)?$|[a-z0-9_-]\.env$|(^|/)\.envrc$|(^|/)infra/secrets/|(^|/)\.secrets/|(^|/)\.(ssh|aws|gnupg|kube)/|(^|/)\.netrc$|(^|/)\.npmrc$|(^|/)\.git-credentials$|(^|/)\.pgpass$|credentials\.json$|(^|/)\.codex/auth\.json$|(^|/)id_(rsa|ed25519|ecdsa)$|\.(pem|key|p12|pfx)$'
+SECRET_RE='(^|/)\.env(\.[^/]*)?$|[a-z0-9_-]\.env(\.[^/]*)?$|(^|/)\.envrc$|(^|/)infra/secrets/|(^|/)\.secrets/|(^|/)\.(ssh|aws|gnupg|kube)/|(^|/)\.netrc$|(^|/)\.npmrc$|(^|/)\.git-credentials$|(^|/)\.pgpass$|credentials\.json$|(^|/)\.codex/auth\.json$|(^|/)id_(rsa|ed25519|ecdsa)$|\.(pem|key|p12|pfx)$'
 is_secret() { local p; p="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"; [[ "$p" =~ \.example$ ]] && return 1; [[ "$p" =~ $SECRET_RE ]]; }
 NONCE="$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
 
