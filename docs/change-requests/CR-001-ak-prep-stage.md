@@ -6,7 +6,7 @@
 | Title | Stage AK-PREP before AK0 in the plan, Part 28, MP-ORCH, `AGENTS.md`, `readme.md` and the `ai/PROGRESS.json` schema |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | process (+ schema: Appendix A.1) |
 | Sources | D-01; GAP-004, GAP-009, GAP-010, GAP-034; briefs G03, G08 (§"Inserting AK-PREP before AK0", F2, F11, F20), G09 (F-01, F-02, M5) |
 | Impacted IDs | Plan §3 (milestones), §4, §5 (D0.5, D0.7), §6 (new AK-PREP card; AK0 entry; T0.1, T0.4, T3.2, T3.3), §11; AK-CORE 26.1.1, Part 28, Appendix A.1, Appendix C T9; MP-ORCH (source list, "FIRST: DECIDE WHERE WE ARE", first-session steps 4, 5, 7); `AGENTS.md`; `readme.md` §2 |

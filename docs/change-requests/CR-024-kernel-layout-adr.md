@@ -6,7 +6,7 @@
 | Title | Resolve the contradicting kernel library layout: platform-first `libs/kernel/<platform>/<slug>` (ADR-0021) |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (AK-PREP PREP-05 drafting subagent) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text + architecture decision (ADR) |
 | Sources | GAP-003 (blocker); brief G01 F-01 |
 | Impacted IDs | ADR-0021 (new), Part 3.1, Part 8.1, 8.3.1, FR-005, FR-040, NFR-13, T2.1, T3.1, T5.1, `AK-ARCH` |

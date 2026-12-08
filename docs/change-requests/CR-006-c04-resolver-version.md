@@ -6,7 +6,7 @@
 | Title | DTCG row in the canonical version matrix (TRD §20, applied by CR-017): resolver `version` is the format string `"2025.10"` |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text |
 | Sources | AK Default C-04 (`design/ak-default/governance/qa-report.md` §5, line 72); CF-DS-05 (path analysis §4); GAP-014; GAP-020 (version matrix, related) |
 | Impacted IDs | `AK-CORE-TRD.md` §20 (via CR-017); `docs/COMPATIBILITY.md` (T1.3); FR-120 (pipeline must not rewrite the field) |

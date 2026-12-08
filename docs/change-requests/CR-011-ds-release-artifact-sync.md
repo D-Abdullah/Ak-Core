@@ -6,7 +6,7 @@
 | Title | AK Default release procedure (PR → owner merge → signed tag → GitHub Release → Cowork sync with per-file sha256 proof) and the hybrid design production workflow |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | process + spec-text |
 | Sources | D-02, D-06, D-07, D-09, D-10, D-11, D-13; PD-008, PD-009, PD-010, PD-011; GAP-027 |
 | Impacted IDs | AK-CORE 2.x stage D5 (line 229), new 14.10 and 14.11, 21.4; FR-126; plan T16.x/T17.1; stages AK6; gates `DESIGN-QA`, `DESIGN_APPROVED` |

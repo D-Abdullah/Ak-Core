@@ -6,7 +6,7 @@
 | Title | Modes are `light`, `dark`, `hc`, `hc-dark`; `prefers-contrast: more` + dark resolves to `hc-dark` |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (design) |
 | Sources | AK Default C-03 (`design/ak-default/governance/qa-report.md` §5, line 71); CF-DS-03 (path analysis §4); GAP-014 |
 | Impacted IDs | AK-CORE K08, 14.4, 14.7, 14.9, 15.4, 15.5; FR-140 (FR-120 mode wording is in CR-004); prompts P11, P31 |

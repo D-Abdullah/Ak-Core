@@ -6,7 +6,7 @@
 | Title | 21.4: required human approvals equal the number of available human reviewers (0 for a solo owner); independent agent reviews are required; the owner merges |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR writer, AK-PREP PREP-05 fix round) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | process |
 | Sources | CONFLICT-PREP-012; PD-011 (`ai/prep/DECISIONS.md`); `ai/prep/evidence/branch-protection.txt` |
 | Impacted IDs | AK-CORE 21.4 (branching rule); `AGENTS.md` rule 2 and `CLAUDE.md` review routing (read only, unchanged) |

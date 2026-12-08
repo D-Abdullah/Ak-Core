@@ -6,7 +6,7 @@
 | Title | Token naming example in 14.4: `button.primary.bg.hover` → `button.primary.bg-hover` |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (design) |
 | Sources | AK Default C-01 (`design/ak-default/governance/qa-report.md` §5, line 69); CF-DS-02 (path analysis §4); GAP-014 |
 | Impacted IDs | AK-CORE 14.4; FR-120 (indirect); P31 (indirect) |

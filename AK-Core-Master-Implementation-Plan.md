@@ -10,7 +10,7 @@
 | Inputs | `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md` |
 | Driver | `AK-Core-Master-Prompt.md` → prompt `MP-ORCH` |
 | Capacity | Owner full time (40+ h/week) + Claude Code (orchestrator) + Codex (independent review, delegated tasks); optional adapters only after verification |
-| Duration | Target **24 weeks** (range 22–26) to AK-Core `1.0.0`; R1 end of week 9, R2 end of week 14 |
+| Duration | Target **24 weeks** (range 22–26) to AK-Core `1.0.0`; R1 end of week 9, R2 end of week 14. The pre-stage AK-PREP (section 6) runs before week 0 and takes no plan week; it moves the calendar start, not the week numbers |
 
 ---
 
@@ -56,9 +56,10 @@ Default reviewer column below: **Codex** unless stated. "Exec" values: `CC` = Cl
 
 | ID | Milestone | Week | Gate | Output |
 |---|---|---|---|---|
+| M-PREP | Repository prepared (pre-stage AK-PREP) | before 0 | — (owner checkpoints CP-1…CP-4; no AK gate) | Agent setup audited, repository restructured per `AK-CORE.md` 3.1, approved CRs applied, Codex adapters, `ai/PROGRESS.json` with `akBuild.stage = "AK0"` |
 | M0 | Specification approved | 0 | `AK-SPEC` | Nine documents signed off; independent review dispositioned |
 | M1 | Requirements baseline + compatibility proven | 1 | `AK-BASELINE` | POC results; ADR-0003/0004/0005 evidence |
-| M2 | Architecture decided | 2 | `AK-ARCH` | ADR-0001…0020, C4, threat model, schemas |
+| M2 | Architecture decided | 2 | `AK-ARCH` | ADR-0001…0021, C4, threat model, schemas |
 | M3 | Bootstrap | 4 | `AK-BOOTSTRAP` | Workspace, CLI core, validators, catalogs, skills sync, hooks, CI, supply chain |
 | **R1** | **Usable core `0.1.0`** | 9 | `AK-KERNEL-CORE` | Platform base + 13 core modules + init/enable/disable + generators |
 | **R2** | **Complete backend kernel `0.2.0`** | 14 | `AK-KERNEL-FULL` | 30 modules; sandbox `BACKEND-VERIFIED` |
@@ -71,7 +72,7 @@ Default reviewer column below: **Codex** unless stated. "Exec" values: `CC` = Cl
 ## 4. Critical path, parallel lanes and worktree ownership
 
 ```text
-W0 approval → W1 compatibility POC → W2 ADRs/schemas → W3–W4 workspace + CLI core + validators + hooks + CI
+AK-PREP (before W0) → W0 approval → W1 compatibility POC → W2 ADRs/schemas → W3–W4 workspace + CLI core + validators + hooks + CI
 → W5 platform base → W6–W7 identity/users/tenancy/permissions/settings → W8–W9 flags/audit/jobs/abuse/console/health/prefs + ak init → R1
 → W10–W14 gated modules → R2 → W15–W17 design pipeline → W18–W21 frontend kernel → W22–W23 staging/restore/verification → W24 1.0
 ```
@@ -97,18 +98,51 @@ Estimated owner time: about 4 hours.
 | D0.3 | Small VPS for AK-Core staging (4 vCPU / 8 GB) and a test domain on Cloudflare | SSH key access; DNS active (needed by week 22) |
 | D0.4 | Free/sandbox accounts: Sentry, Cloudflare R2 (or local MinIO), Stripe test mode, one regional payment sandbox (OQ-05), Mailpit locally | Credentials in a password manager, never in files |
 | D0.4b | Identity and mobile accounts (needed by week 7 and week 20): Google Cloud OAuth client (test), Expo account, Firebase project (FCM), Apple Developer Program (Sign in with Apple, APNs, iOS builds; optional: without it the iOS items become `Should@1.0` and are verified after 1.0), Meta WhatsApp Business test number (optional; SMS/email channels cover OTP otherwise) | Test credentials stored in the password manager; the iOS route recorded (EAS Build of the sandbox app only, by ADR under SEC-04, or deferred) |
-| D0.5 | Put the nine canonical files into an empty folder `ak-core/` | Files present (`readme.md` lowercase) |
-| D0.6 | Before 14 Dec 2026: export any standalone Claude Design projects you need as ZIP and migrate design systems | Archives stored locally |
-| D0.7 | Open VS Code in the folder, start Claude Code, paste `MP-ORCH` from `AK-Core-Master-Prompt.md` | AK0 begins |
+| D0.5 | Repository `ak-core` holds the nine canonical files (it exists before AK-PREP; AK-PREP restructures it per `AK-CORE.md` 3.1) | Files present (`readme.md` lowercase) |
+| D0.6 | Before 14 Dec 2026: download any standalone Claude Design projects you need as ZIP and move design systems with "Move to Claude" | Archives stored locally; per archive the sha256 and file count recorded and checked against its file list (AK-CORE 14.1.1) |
+| D0.7 | Open VS Code in the folder, start Claude Code and run the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`); after AK-PREP closes, paste `MP-ORCH` from `AK-Core-Master-Prompt.md` | AK-PREP closed (`ai/prep/HANDOFF.md`), then AK0 begins |
 
 ## 6. Stages AK0–AK9
+
+### AK-PREP — Repository Preparation (pre-stage, before week 0)
+
+AK-PREP is a pre-stage (owner decision D-01). It takes no plan week, so R1 (week 9), R2 (week 14) and 1.0 (week 24) keep their week numbers. Its tasks use IDs `PREP-nn` (not `T<week>.<n>`). It has no AK gate: the owner decides at checkpoints CP-1…CP-4. Its state lives in `ai/prep/` (`HANDOFF.md`, `DECISIONS.md`, `EVIDENCE.md`, `evidence/`, `reviews/`) until AK-PREP closes.
+
+| Field | Content |
+|---|---|
+| Objective | Make the repository and the agent setup ready for AK0: safe agent configuration, restructure per `AK-CORE.md` 3.1, spec fixes through change requests, Codex adapters, AK Default design system release |
+| Entry criteria | Nine canonical documents committed; owner AK-PREP prompt and decisions D-01…D-13 |
+| Inputs | Owner AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`); nine documents; design-system sources |
+| Deliverables | `ai/prep/` records; approved CRs applied; `tooling/agents/` adapters; guardrails (bootstrap edition); minimal `ai/PROGRESS.json` (`akBuild.stage = "AK0"`, `akBuild.stageStatus = "not_started"`, `akBuild.previousStage = "AK-PREP"`) and `ai/HANDOFF.md` for MP-ORCH |
+| Dependencies | Day 0 items D0.1, D0.2 |
+| Owner / executor / reviewer | Owner / CC / Codex (after PREP-06) and fresh-context Claude reviewers |
+| DoR / DoD | DoR: backups verified. DoD: the AK-PREP prompt's definition of done met with stored evidence; MP-ORCH can start AK0 from `ai/HANDOFF.md` |
+| Tests / gates / evidence | Hook tests, reference checker, Codex self-tests / CP-1…CP-4 (owner checkpoints) / `ai/prep/evidence/` (imported by `ak evidence add` at T4.2) |
+| Risks | Spec edits without approval (mitigation: CRs at CP-2 only) |
+| Effort | Not counted in the 24 weeks |
+| Exit | AK-PREP closed in `ai/prep/HANDOFF.md`; `ai/PROGRESS.json` written |
+| Rollback | `ai/prep/rollback.sh` and the verified backups from PREP-00 |
+
+| ID | Task | Exec | Output | Acceptance |
+|---|---|---|---|---|
+| PREP-00 | Preflight and safety net (backups, branch, rollback script) | CC | `ai/prep/` | Backups verified with `sha256sum -c` |
+| PREP-01 | Claude Code + Codex setup audit and upgrade (global and project), with backup | CC | `ai/prep/SETUP-AUDIT.md` | Hook tests pass; installer idempotent |
+| PREP-02 | Deep read and inventory of the repository | CC + subagents | Briefs, inventory, `GAPS.md`, `CONFLICTS.md` | Every document covered by a brief |
+| PREP-03 | Target structure + migration map → CP-1 | CC | `MIGRATION-MAP.md` | Owner decision at CP-1 |
+| PREP-04 | Execute the restructure | CC | Restructured repository | Zero broken references |
+| PREP-05 | Content improvement via change requests → CP-2 | CC | `docs/change-requests/CR-*.md` | Owner decision at CP-2; approved CRs applied |
+| PREP-06 | Codex automation (adapters, schema, routing, self-tests) | CC | `tooling/agents/` | Self-tests stored in `ai/prep/evidence/` |
+| PREP-07 | AK Default design system release preparation | CC + CX | `design/ak-default/` | Release bar of D-10 met or CP-3 decision |
+| PREP-08 | Final pre-publish review | CC/independent-reviewer | Review record | PASS with evidence |
+| PREP-09 | Publish → CP-4 (owner merges and signs the tag) | OW + CC | PR, release | Owner merge and signed tag |
+| PREP-10 | Post-publish verification and hand-over to MP-ORCH | CC | `ai/PROGRESS.json`, `ai/HANDOFF.md` | Post-publish review PASS |
 
 ### AK0 — Governance and Source Audit (week 0)
 
 | Field | Content |
 |---|---|
 | Objective | Approve the nine canonical documents as the specification baseline |
-| Entry criteria | Documents delivered; decision baseline D1–D11, T1–T11 approved (done 2026-12-03) |
+| Entry criteria | Documents delivered; decision baseline D1–D11, T1–T11 approved (done 2026-12-03); AK-PREP closed (`ai/PROGRESS.json` has `akBuild.stage = "AK0"`) |
 | Inputs | Nine files; blueprint; validation report; independent review report |
 | Deliverables | Signed BRS/PRD/SRS/TRD; `ai/APPROVALS.md` entry `AK-SPEC`; dispositioned review findings |
 | Dependencies | None |
@@ -122,10 +156,10 @@ Estimated owner time: about 4 hours.
 
 | ID | Task | Exec | Output | Acceptance |
 |---|---|---|---|---|
-| T0.1 | Re-run document validation (structure, anchors, JSON/YAML, ID references) | CC | Validation report | Zero errors |
-| T0.2 | Codex adversarial review of the full package (P21 document mode), run manually by the owner: `codex exec --sandbox read-only` with the P21 text and the documents as delimited data (the adapter arrives in T3.6) | CX + OW | Findings JSON in `ai/reviews/` | Every finding dispositioned |
+| T0.1 | Re-run document validation (structure, anchors, JSON/YAML, ID references) with the AK-PREP checkers (`tooling/validators/check-references.mjs`); reuse the AK-PREP briefs where the documents did not change | CC | Validation report | Zero errors |
+| T0.2 | Codex adversarial review of the full package (P21 document mode) through `tooling/agents/run-codex-review.sh path` (adapter built in AK-PREP PREP-06) | CX | Findings JSON in `ai/reviews/` | Every finding dispositioned |
 | T0.3 | Owner reads decision notes; approves or requests changes | OW | Approval records | `AK-SPEC` approved |
-| T0.4 | Initialize git, commit the nine files on `main`, connect remote, protect `main` | CC | Repo | Branch protection on |
+| T0.4 | Verify the repository set up before and during AK-PREP: remote connected, `main` protected, `CODEOWNERS` present; never commit on `main`; report gaps to the owner | CC | Verification record | Branch protection on (evidence stored) |
 
 ### AK1 — Product and Requirements Baseline (week 1)
 
@@ -146,7 +180,7 @@ Estimated owner time: about 4 hours.
 
 | ID | Task | Exec | Output | Acceptance |
 |---|---|---|---|---|
-| T1.1 | Machine setup script `infra/scripts/setup-dev.sh` (idempotent; Node 24 via fnm, pnpm via Corepack, Docker, gh, uv, Claude Code, Codex, typescript-language-server) | CC + OW (sudo) | Script, `docs/COMPATIBILITY.md` draft | Re-runs cleanly; prints versions |
+| T1.1 | Machine setup script `infra/scripts/setup-dev.sh` (idempotent; Node 24 via fnm, pnpm via Corepack, Docker, gh, uv, Claude Code, Codex, typescript-language-server); agent configuration stays with `tooling/install-agent-setup.sh` (from AK-PREP), which the script calls | CC + OW (sudo) | Script, `docs/COMPATIBILITY.md` draft | Re-runs cleanly; prints versions |
 | T1.2 | Verify `codex exec` flags today; record in `tooling/agents/README.md`; record optional hosts as `DISABLED` | CC | README with date | Read-only dry run succeeds (FR-166); optional hosts disabled (FR-167) |
 | T1.3 | Compatibility POC: Nx 23.2 + pnpm workspace with NestJS 12 (ESM) + TypeORM 1.x + PostgreSQL 18 + Valkey/BullMQ, Angular 22 app, Expo SDK 58 app on Node 24; Node 26 run recorded | CC/architect | `spikes/compat/` | All build and run (AS-03) |
 | T1.4 | Zod 4 → Standard Schema validation → `@nestjs/swagger` 12 `standardSchemaConverter` → OpenAPI 3.1 on a sample endpoint; fallback trial | CC | Spike report | Sample validated and documented (OQ-02) |
@@ -158,7 +192,7 @@ Estimated owner time: about 4 hours.
 |---|---|
 | Objective | Record every one-way decision and the schemas everything else depends on |
 | Entry | `AK-BASELINE` passed |
-| Deliverables | ADR-0001…0020; C4 L1–L2 and key L3; threat models (agents/MCP, supply chain, kernel); 16 JSON Schemas with valid/invalid fixtures; gate definitions `governance/gates/*.yaml` (project + AK-Core gates) |
+| Deliverables | ADR-0001…0021; C4 L1–L2 and key L3; threat models (agents/MCP, supply chain, kernel); 16 JSON Schemas with valid/invalid fixtures; gate definitions `governance/gates/*.yaml` (project + AK-Core gates) |
 | Owner / executor / reviewer | Owner / CC/architect / Codex |
 | DoD | Reviews without blockers; schemas validate fixtures; gate YAML parses |
 | Gates / evidence | `AK-ARCH` / ADR review records, schema test results |
@@ -168,10 +202,10 @@ Estimated owner time: about 4 hours.
 
 | ID | Task | Exec | Output | Acceptance |
 |---|---|---|---|---|
-| T2.1 | ADR-0001…0020 from TRD §4 with weighted matrices where > 2 options | CC/architect | `docs/adr/` | Codex review no blockers |
+| T2.1 | ADR-0001…0021 from TRD §4 with weighted matrices where > 2 options | CC/architect | `docs/adr/` | Codex review no blockers |
 | T2.2 | C4 diagrams (Mermaid) and arc42 skeleton for AK-Core | CC/architect | `docs/architecture/` | Diagrams render |
 | T2.3 | Threat models: engineering agents & MCP (`AK-CORE.md` 19.9), supply chain, design-export intake | CC/security-reviewer | `docs/security/` | Codex review |
-| T2.4 | JSON Schemas (Appendix A list, 16) + fixtures | CX | `schemas/` | Valid/invalid fixtures behave (DR-01…09) |
+| T2.4 | JSON Schemas (Appendix A list, 16) + fixtures | CC/subagent, or CX through `tooling/agents/run-codex-task.sh` (built in AK-PREP PREP-06; worktree, never merges) | `schemas/` | Valid/invalid fixtures behave (DR-01…09); independent review through `tooling/agents/run-codex-review.sh` |
 | T2.5 | Gate definitions incl. two-track rules | CC | `governance/gates/` | Parse; FR-028 cases listed |
 
 ### AK3 — Repository, Tooling, AI and CI Bootstrap (weeks 3–4)
@@ -192,13 +226,14 @@ Estimated owner time: about 4 hours.
 | ID | Task | Exec | Output | Acceptance |
 |---|---|---|---|---|
 | T3.1 | Workspace skeleton per `AK-CORE.md` 3.1 (Nx tags, tsconfig strict, ESLint/Prettier, `.nvmrc`, `packageManager`) | CC | Repo structure | lint/typecheck green (FR-001 baseline) |
-| T3.2 | `AGENTS.md` (canonical) + `CLAUDE.md` (imports `@AGENTS.md`) + `.claude/settings.json` + rules | CC | Files | FR-160; NFR-15 limits met |
-| T3.3 | Hooks `guard-bash`, `guard-paths`, `session-start`, `stop-progress`, `checkpoint`, `format-and-check` + tests | CC | `.claude/hooks/` | FR-161…165; ACC-07 |
+| T3.2 | Replace the AK-PREP bootstrap edition with the governed `AGENTS.md` (canonical) + `CLAUDE.md` (imports `@AGENTS.md`) + `.claude/settings.json` + rules | CC | Files | FR-160; NFR-15 limits met |
+| T3.3 | Verify and harden the hooks installed in AK-PREP (`guard-bash`, `guard-paths`, `session-start`, `stop-progress`, `checkpoint`, `format-and-check`) and their tests; add what is missing | CC | `.claude/hooks/` | FR-161…165; ACC-07 |
 | T3.4 | CI `pr.yml`: install, lint, typecheck, unit, Semgrep, gitleaks, audit, Trivy, catalog/registry checks; Actions pinned by SHA; Renovate | CC | Workflows | FR-027, FR-180, FR-182 |
-| T3.5 | Supply chain on a sample image: Syft SBOM, cosign keyless signature, provenance attestation (deploy-time verification follows in T22.2) | CC | Workflow jobs | FR-181 (build side) |
-| T3.6 | Generate `prompts/21-INDEPENDENT-REVIEW.md` from the Master Prompt; Codex adapters `run-codex-review.sh` (mktemp, delimited diff, read-only sandbox), `run-codex-task.sh` + findings schema; second-reviewer rule for high-risk diffs | CC | `tooling/agents/`, `prompts/` | ACC-08; FR-166 |
+| T3.5 | Supply chain on a sample image: Syft SBOM, cosign keyless signature, provenance attestation (deploy-time verification follows in T22.2) | CC | Workflow jobs | FR-181 |
+| T3.6 | Generate `prompts/21-INDEPENDENT-REVIEW.md` from the Master Prompt; verify and harden the Codex adapters built in AK-PREP (`run-codex-review.sh` diff and path modes, mktemp, delimited data, read-only sandbox; `run-codex-task.sh`; findings schema; profiles in `tooling/codex/`); second-reviewer rule for high-risk diffs | CC | `tooling/agents/`, `prompts/` | ACC-08; FR-166 |
+| T3.7 | Grok Build enablement ADR (owner decision D-12; decision D6): verify CLI name, flags, plan and data policy from official sources (the rename date and the CLI `grok` are ASSUMPTIONS until then, CR-014); the ADR enables the adapter or keeps it disabled; `run-grok-task.sh` stays disabled until the ADR is accepted | CC/architect + OW | ADR in `docs/adr/`; `tooling/agents/README.md` | Owner decision recorded; Codex review without blockers |
 | T4.1 | CLI core: `doctor` (+ `--write-mcp`), `state` (+ `--recover`), `gate`, `approve` | CC/backend-builder | `tooling/ak-cli` | FR-007, 008, 009, 012, 015, 016; ACC-18 |
-| T4.2 | Gate engine + `ak evidence add` (sole evidence writer; imports `ai/evidence-staging/` from AK0–AK3) + PROGRESS updater with two-track rules | CC/backend-builder | Gate engine, CLI | FR-012, FR-028, FR-029; ACC-16 |
+| T4.2 | Gate engine + `ak evidence add` (sole evidence writer; imports `ai/evidence-staging/` from AK0–AK3 and `ai/prep/evidence/` with `ai/prep/EVIDENCE.md` from AK-PREP, keeping original timestamps and checksums) + PROGRESS updater with two-track rules | CC/backend-builder | Gate engine, CLI | FR-012, FR-028, FR-029; ACC-16 |
 | T4.3 | Validators: schemas, traceability, forbidden words, drift framework | CX | `tooling/validators` | FR-021; seeded orphans fail |
 | T4.4 | Catalog import from `AK-CORE-CATALOG.md` → `catalogs/**`; `baseline-266.txt`; `catalog:validate/report/render`; registry pin check | CX | `catalogs/`, validator | FR-014, 170, 171; ACC-14, ACC-15 |
 | T4.5 | `skills/` scaffolding; `ak skills:sync` (Claude + Codex projections, manifest, `--check`) | CC | Sync tool | FR-013; ACC-13 |
@@ -216,7 +251,7 @@ Estimated owner time: about 4 hours.
 | Deliverables | API platform base; migration and OpenAPI tooling; K01–K07, K13, K14, K18, K19, K20, K25; generators; `ak init/enable/disable`; templates and prompt files; doc builder; local Compose; release `v0.1.0` |
 | Owner / executor / reviewer | Owner / CC + subagents + CX / Codex + `security-reviewer` for K01/K05 |
 | DoR | Data model for each module reviewed before code (P08 per module group) |
-| DoD | Module DoD (`AK-CORE.md` 8.1); 13 core modules `BACKEND-VERIFIED` (8.4); FR-040…065, FR-085, FR-100…107 verified; coverage floors |
+| DoD | Module DoD (`AK-CORE.md` 8.1); 13 core modules `BACKEND-VERIFIED` (8.4); FR-040…043, FR-050…065, FR-085, FR-100…107 verified; coverage floors |
 | Gates / evidence | Module data freeze records; `AK-KERNEL-CORE`; sandbox backend checks |
 | Risks | Identity scope (passkeys, OTP fallbacks) overruns — minimum slice first, extra methods behind flags; build order follows dependencies (K07/K13/K14/K18 before identity) |
 | Effort | 23–27 days |
@@ -306,11 +341,11 @@ Lane-B early start allowed from week 14 for T15.1–T15.3, after the last data f
 
 | ID | Task | Exec | Output | Acceptance |
 |---|---|---|---|---|
-| T15.1 | Token pipeline (DTCG → CSS vars, Expo theme, export token block; contrast CI) | CC/frontend-builder | `libs/shared/design-tokens` | FR-120 |
+| T15.1 | Token pipeline (AK Default DTCG resolver → CSS vars, Expo theme, export token block; contrast CI) | CC/frontend-builder | `libs/shared/design-tokens` | FR-120 |
 | T15.2 | PAGE-CATALOG schema + validator (canonical refs, enums) + sandbox catalog (auth, account, settings, inbox, help, admin module pages, system pages) | CC/design-intake | catalog | FR-122; ACC-06 |
 | T15.3 | `page-map-builder` with master/guide/page prompt templates | CC/frontend-builder | tool | FR-121; Playwright test |
 | T16.1 | Sandbox brand (neutral premium) + art direction; generated `PAGE-MAP.html` | CC + OW | `design/brand`, PAGE-MAP | Owner likes direction |
-| T16.2 | Owner runs sandbox `00_Guide` prompts in Claude Design (Web/APP/Admin); exports ZIP + manifest | OW | exports | Manifest valid |
+| T16.2 | Generate the sandbox `00_Guide` files (Web/APP/Admin) from AK Default into `design/ak-default/guides/` and load them into the Claude projects | CC | guides | 11 files per platform; two generator runs give identical sha256 |
 | T16.3 | `design:ingest` + `design:qa` (sandboxed browser, matrix, axe, tokens, targets, scorecard, corrective prompts, script inventory) | CC/frontend-builder + CX | `tooling/design-qa` | FR-123…125, 146; ACC-20 |
 | T17.1 | Design QA on sandbox exports; corrective rounds; approval snapshot | CC/design-intake + OW | report, `design/approved/` | FR-126; `AK-DESIGN` |
 | T17.2 | Workflow skills `ak-brand-intake`, `ak-art-direction`, `ak-page-catalog`, `ak-page-map`, `ak-design-ingest`, `ak-design-qa`; subagent `design-intake` | CC | skills | Evals |
@@ -353,7 +388,7 @@ Lane-B early start allowed from week 14 for T15.1–T15.3, after the last data f
 | Entry | `AK-FRONTEND` passed |
 | Deliverables | Staging/prod Compose, Caddy + Nginx adapter, Cloudflare config as code, VPS hardening; `main.yml`/`release.yml` with verification and auto-rollback; backups + restore drill; observability; `ak sync`; full verification; security review |
 | Owner / executor / reviewer | Owner (VPS, approvals) / CC/release-manager + test-engineer + CX / Codex + `security-reviewer` |
-| DoD | FR-181 (deploy-time verification), FR-200…205, FR-010 verified; all 30 modules `VERIFIED` (`AK-CORE.md` 8.4); NFR-03, NFR-05, NFR-07 met; ACC-09, ACC-10, ACC-19 |
+| DoD | FR-185, FR-200…205, FR-010 verified; all 30 modules `VERIFIED` (`AK-CORE.md` 8.4); NFR-03, NFR-05, NFR-07 met; ACC-09, ACC-10, ACC-19 |
 | Gates / evidence | Sandbox `FULL-VERIFICATION`, `STAGING-VERIFIED`; `AK-READY` |
 | Risks | VPS/networking surprises (start provisioning on Monday of week 22) |
 | Effort | 9–11 days |
@@ -362,7 +397,7 @@ Lane-B early start allowed from week 14 for T15.1–T15.3, after the last data f
 | ID | Task | Exec | Output | Acceptance |
 |---|---|---|---|---|
 | T22.1 | Compose staging/prod, Caddy + Nginx adapter, Cloudflare as code, VPS hardening script | CC | `infra/` | FR-200, 205; ACC-19 |
-| T22.2 | `main.yml` deploy with signature/provenance verification; `release.yml` with environment approval and auto-rollback | CC/release-manager | workflows | FR-181, FR-201/202; ACC-09 |
+| T22.2 | `main.yml` deploy with signature/provenance verification; `release.yml` with environment approval and auto-rollback | CC/release-manager | workflows | FR-185, FR-201/202; ACC-09 |
 | T22.3 | Backups (WAL-G or pgBackRest, ADR) + restore drill | CC | scripts | FR-203; ACC-10 |
 | T22.4 | Observability baseline (OTel, metrics incl. event-loop lag, Sentry, dashboards as code) | CX | `infra/observability` | FR-204 |
 | T22.5 | `ak sync` tested by syncing a project copy from `0.2.0` to the release candidate | CC | CLI | FR-010 |
@@ -432,7 +467,7 @@ The 24-week target is aggressive: the upper effort ranges (≈ 133 working days)
 | DD-02 | Regional payment sandbox for the reference adapter (OQ-05) | AK5 | Owner |
 | DD-03 | WAL-G vs pgBackRest | AK8 | Orchestrator (ADR) |
 | DD-04 | Node 26 adoption (ADR-0003 review) | AK8 | Orchestrator (ADR) |
-| DD-05 | Enabling any optional host adapter | When needed | Owner (ADR) |
+| DD-05 | Enabling any optional host adapter | Grok Build: AK3 (T3.7); others: when needed | Owner (ADR) |
 | DD-06 | Which P2/P3 specialist skills to author after 1.0 | Post-1.0 | Owner |
 
 ## 10. Definition of "AK-Core 1.0 is ready"
@@ -449,21 +484,23 @@ The 24-week target is aggressive: the upper effort ranges (≈ 133 working days)
 
 - GitHub Project board (source of truth for tasks), mirrored in `ai/TODO.md` for the current cycle; `ai/PROGRESS.json` milestones and gates; weekly cycle review with flow metrics; forecast range from week 4.
 
-Implementation truth on 3 December 2026 (allowed values: `PLANNED | IMPLEMENTED | BACKEND-VERIFIED` (kernel modules only) `| VERIFIED | APPROVED | BLOCKED | NOT RUN`):
+While AK-PREP runs, its status lives in `ai/prep/HANDOFF.md` and `ai/prep/EVIDENCE.md`; PREP-10 re-baselines the table below with evidence.
+
+Implementation truth on 7 December 2026 (allowed values: `PLANNED | IMPLEMENTED | BACKEND-VERIFIED` (kernel modules only) `| VERIFIED | APPROVED | BLOCKED | NOT RUN`):
 
 | Area | Status |
 |---|---|
-| Specification (nine documents) | PLANNED (drafts written, not yet committed; committed at T0.4; APPROVED at `AK-SPEC`) |
-| Repository | PLANNED |
+| Specification (nine documents) | IMPLEMENTED (committed in `7dfe25a`, 4 December 2026; APPROVED at `AK-SPEC`) |
+| Repository | IMPLEMENTED (git with remote; `main` protected on 7 December 2026, evidence `ai/prep/evidence/branch-protection.txt`) |
 | CLI | PLANNED |
 | Kernel modules (30) | PLANNED |
 | Skills (36 workflow, 266 specialist) | PLANNED |
 | Agents / subagents | PLANNED |
-| Hooks | PLANNED |
-| MCP configuration | PLANNED |
+| Hooks | IMPLEMENTED (bootstrap guardrails in `.claude/hooks/`; hook tests 186 passed on 7 December 2026, evidence `ai/prep/evidence/prep-01/hook-tests.txt`) |
+| MCP configuration | IMPLEMENTED (`.mcp.json`: Playwright MCP pinned at 0.0.86) |
 | Plugins | PLANNED |
 | Generators | PLANNED |
-| Validators | PLANNED |
+| Validators | IMPLEMENTED (bootstrap only: `tooling/validators/check-references.mjs`, `tooling/validators/inventory.mjs`) |
 | CI/CD | PLANNED |
 | Evals | PLANNED |
 | Sandbox apps | PLANNED |

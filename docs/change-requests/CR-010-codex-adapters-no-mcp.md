@@ -6,7 +6,7 @@
 | Title | Codex: adapters only (`codex exec`), review mode vs task mode, verified flags and profiles, model policy, cross-model review restored |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (+ process, + infra: adapter scripts) |
 | Sources | D-05 (MCP part); PD-004, PD-005, PD-006; GAP-007, GAP-011, GAP-035, GAP-036; CONFLICT-PREP-003, CONFLICT-PREP-006; briefs G01 F04, G03, G07, G09 F-03, G10 F4/F7 |
 | Impacted IDs | AK-CORE 2.3, 23.1, 23.3, 24.9 (row 8, configuration levels), 29.2; CATALOG `codex-cli`; SRS FR-166 (wording); MP-ORCH execution loop 2e; plan T0.2, T3.6; `AGENTS.md` roles; ACC-08 (adapter behavior it tests) |

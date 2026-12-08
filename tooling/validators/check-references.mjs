@@ -71,10 +71,10 @@ const addDef = (id, loc) => { if (!defs.has(id)) defs.set(id, []); defs.get(id).
 
 for (const rel of files) {
   const lines = fs.readFileSync(path.join(root, rel), 'utf8').split('\n');
-  let inFence = false;
+  let inFence = false; let inExample = false;
   lines.forEach((line, i) => {
     const loc = `${rel}:${i + 1}`;
-    if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; return; }
+    if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; inExample = inFence && /^\s*(```|~~~)\S*\s+example\b/.test(line); return; }
     // Definition sites: first table cell, heading start, or bold label at list/line start.
     const defCell = line.match(/^\|\s*\**([A-Z][A-Z0-9.-]+)\**\s*\|/);
     const defHead = line.match(/^#{1,6}\s+\**([A-Z][A-Z0-9.-]+)\**[\s:—-]/);
@@ -84,7 +84,7 @@ for (const rel of files) {
     const inlineDefs = new Set([...line.matchAll(/(?:^|\|\s*|;\s*)([A-Z]+-\d{2,4})\s+[^\s|,;)]/g)].map((m) => m[1]));
     for (const [kind, re] of ID_PATTERNS) {
       for (const m of line.matchAll(re)) {
-        if (m[0] === defId || (kind === 'FEAT' && inlineDefs.has(m[0]))) addDef(m[0], loc); else refs.push({ id: m[0], kind, loc });
+        if (m[0] === defId || (kind === 'FEAT' && inlineDefs.has(m[0]))) addDef(m[0], loc); else refs.push({ id: m[0], kind, loc, ...(inExample ? { example: true } : {}) });
       }
     }
     if (inFence) return;
@@ -106,13 +106,14 @@ for (const rel of files) {
   });
 }
 
-const unresolved = refs.filter((r) => !defs.has(r.id));
+const unresolved = refs.filter((r) => !r.example && !defs.has(r.id));
 const brokenLinks = links.filter((l) => !l.ok);
 const graph = {
   generatedAt: new Date().toISOString(), root: '.', files,
   summary: {
     files: files.length, links: links.length, brokenLinks: brokenLinks.length,
     idsDefined: defs.size, idReferences: refs.length, unresolvedIdReferences: unresolved.length,
+    exampleReferencesExempted: refs.filter((r) => r.example).length,
     unresolvedIds: [...new Set(unresolved.map((r) => r.id))].length,
     backtickPaths: paths.length, backtickPathsMissing: paths.filter((p) => !p.exists).length,
   },

@@ -6,7 +6,7 @@
 | Title | P18 (production release) no longer contains "I approve …"; the release proceeds only on a signed `PRODUCTION-APPROVED` record |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | process (+ spec-text) |
 | Sources | GAP-019; brief G09 F-04; `AGENTS.md` rule 4 (agents never approve gates) |
 | Impacted IDs | Master-Prompt P18; AK-CORE 19.8 (high-impact action approval matrix, production deploy row); gate `PRODUCTION-APPROVED`; CATALOG workflow skill 25 `ak-release-production` (no text change) |

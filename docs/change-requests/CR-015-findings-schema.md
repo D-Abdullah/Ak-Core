@@ -6,7 +6,7 @@
 | Title | Single review-findings schema (id, severity, file, line, title, evidence, recommendation, testToProve, confidence) in `schemas/`; P21, P29, 23.3, Appendix A and TRD aligned |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | schema |
 | Sources | GAP-012; briefs G03 F-06, F-09; G12 §3.4, G12-06; owner AK-PREP prompt PREP-06 (`docs/handoffs/PROMPT-claude-code-AK-PREP.md:237–238`) |
 | Impacted IDs | AK-CORE 23.3 (tree, review adapter), Appendix A (intro table row 16, A.2); Master-Prompt P21, P29; TRD 7.3; FR-166, ACC-08 (schema they validate against) |

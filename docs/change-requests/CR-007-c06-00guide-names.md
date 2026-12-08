@@ -6,7 +6,7 @@
 | Title | Replace the 14.6 `00_Guide` list with the eleven C-06 files, generated into `design/ak-default/guides/<Web\|APP\|Admin>/00_Guide/` |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (design) + process |
 | Sources | AK Default C-06 (`design/ak-default/governance/qa-report.md` §5, line 74; `governance/governance.md:146–162`); CF-DS-04 (path analysis §4); D-11(d); GAP-014; CONFLICT-PREP-009 |
 | Impacted IDs | AK-CORE 14.6 (+ new 14.6.1), 14.8, 15.5; plan T16.2; FR-121 (guide prompts in PAGE-MAP, follow-up) |

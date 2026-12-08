@@ -6,7 +6,7 @@
 | Title | Resolve CONFLICT-PREP-005: design tokens live in `design/ak-default/`; `libs/shared/design-tokens` is generated from the DTCG resolver |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (architecture/layout) |
 | Sources | CONFLICT-PREP-005; D-02; AK Default C-02; MIGRATION-MAP §1; ties to CR-004 (C-02 text) and CR-002 (location) |
 | Impacted IDs | AK-CORE 3.1 (line 333), Appendix change-impact table (line 3291); TRD module/library layout (line 133); plan T15.1; FR-120 (CR-004) |

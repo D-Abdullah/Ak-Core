@@ -6,7 +6,7 @@
 | Title | Remove undefined IDs from the specification, add BR → CAP/FEAT → SRS trace, add NFR upward traces, fix the FR-044…049 range in the plan |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (AK-PREP PREP-05 drafting subagent) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (plus a small `process` change to the reference checker) |
 | Sources | GAP-017, GAP-030 (FR range); briefs G04 F-03/F-04, G08 F-05; `ai/prep/evidence/check-references-run2.txt`; `ai/prep/REFERENCE-GRAPH.json` |
 | Impacted IDs | FR-021, NFR-01…NFR-19, BR-01…BR-15, Part 0.4, plan AK4 DoD |

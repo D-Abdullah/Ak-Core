@@ -6,7 +6,7 @@
 | Title | One canonical version matrix (TRD §20), one pin registry, verified tool versions, Node 24 pin and Node 26 evaluation |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (AK-PREP PREP-05 drafting subagent) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (plus `infra` for option b: `.nvmrc`) |
 | Sources | GAP-013, GAP-020; PD-007 (CP-1 answer 4: `.nvmrc` 24.23.0 now + CR to evaluate Node 26); decision T1; ADR-0003 |
 | Impacted IDs | T1, ADR-0003, FR-007, FEAT-13, NFR-14, TR-08, CON-03, AS-03, OQ-03, DD-04, T1.1, T1.3 |

@@ -114,7 +114,7 @@ skills/                                   # canonical, host-independent (Agent S
 └── shared/{references,templates,scripts,evals}/
         │  pnpm ak skills:sync  (generator; checksum manifest skills/.sync-manifest.json)
         ├──► .claude/skills/<id>/        (Claude Code)
-        └──► .agents/skills/<id>/        (Codex; Cursor/OpenCode/Kilo when enabled)
+        └──► .agents/skills/<id>/        (Codex; Grok Build/OpenCode/Kilo when enabled)
 ```
 
 Generated copies are never edited by hand (`guard-paths` blocks them); `ak skills:sync --check` fails CI on drift; `ak sync` never overwrites a locally modified generated skill — it reports a conflict.
@@ -189,13 +189,13 @@ Invocation rule: side-effect skills (deploy, release, sync) carry `disable-model
 | 10 | `ak-data-model` | DATA_MODELING | model | P08, P29 | DATA-FREEZE | ERD, dictionary, access patterns, migrations, DATA-FREEZE.md | postgresql-schema-design, typeorm-migration-safety, data-integrity-review | db-architect + Codex | PLANNED |
 | 11 | `ak-backend-module` | BACKEND_BUILD | model | P09, P30 | — | module code, tests, OpenAPI | nestjs-module-architecture, nestjs-rest-api-engineering, bullmq-job-engineering | backend-builder | PLANNED |
 | 12 | `ak-api-contract` | API_CONTRACT_READY | model | P10 | API-CONTRACT | openapi.yaml, Postman, API-GUIDE, EVENTS | openapi-contract-engineering, swagger-and-postman-docs, api-versioning-and-deprecation | backend-builder | PLANNED |
-| 13 | `ak-verify-backend` | BACKEND_VERIFIED | model | P10, P37 | BACKEND-VERIFIED | evidence, gate record, phase summary | release-acceptance-testing, integration-test-engineering, authorization-rbac-abac | test-engineer, security-reviewer | PLANNED |
+| 13 | `ak-verify-backend` | BACKEND_VERIFIED | model | P10, P37 | BACKEND-VERIFIED; prepares the `BACKEND-REVIEWED` owner request | evidence, gate record, phase summary | release-acceptance-testing, integration-test-engineering, authorization-rbac-abac | test-engineer, security-reviewer | PLANNED |
 | 14 | `ak-brand-intake` | BRAND_INTAKE | model | P11 | — | BRAND-BRIEF.md | brand-to-interface-translation, creative-art-direction | design-intake | PLANNED |
 | 15 | `ak-art-direction` | BRAND_INTAKE | model | P11, P31 | — | ART-DIRECTION.md, tokens.json | creative-art-direction, design-token-engineering, color-system-design, typography-direction | design-intake | PLANNED |
 | 16 | `ak-page-catalog` | PAGE_MAP_READY | model | P32 | PAGE-MAP | PAGE-CATALOG.yaml | page-design-specification, ux-journey-design, admin-console-information-architecture | design-intake | PLANNED |
 | 17 | `ak-page-map` | PAGE_MAP_READY | model | P33, P34 | PAGE-MAP | PAGE-MAP.html with master/guide/page prompts | page-design-specification, luxury-visual-quality | design-intake | PLANNED |
 | 18 | `ak-design-ingest` | DESIGN_PRODUCTION | model | P35, P12 | — | validated exports, catalog statuses | design-handoff-analysis | design-intake | PLANNED |
-| 19 | `ak-design-qa` | DESIGN_QA | model | P12 | DESIGN-QA | DESIGN-QA report, corrective prompts | design-critique, accessibility-testing, visual-regression-triage | design-intake | PLANNED |
+| 19 | `ak-design-qa` | DESIGN_QA | model | P12 | DESIGN-QA; prepares the `DESIGN-APPROVED` owner request (approval owner-only) | DESIGN-QA report, corrective prompts | design-critique, accessibility-testing, visual-regression-triage | design-intake | PLANNED |
 | 20 | `ak-frontend-plan` | FRONTEND_PLAN | model | P13 | — | FRONTEND-PLAN.md, task graph | angular-architecture, angular-design-system, design-handoff-analysis | design-intake | PLANNED |
 | 21 | `ak-frontend-page` | FRONTEND_BUILD | model | P14 | FRONTEND-REVIEWED | pages, stories, tests | angular-component-engineering, angular-ssr-hybrid-rendering, accessible-motion | frontend-builder | PLANNED |
 | 22 | `ak-wire` | INTEGRATION | model | P15 | INTEGRATION | typed clients, wired pages, E2E | contract-testing, e2e-playwright-testing, realtime-reconnection-design | frontend-builder, test-engineer | PLANNED |
@@ -221,7 +221,6 @@ Every workflow skill file contains: invocation, trigger description (when / when
 # Part 4 — Layer 2: Specialist Skill Taxonomy A–T
 
 All 266 IDs are preserved from the blueprint. Columns: **ID** (stable), **Responsibility** (English rendering of the original), **Priority** (original), **Load** (from priority), **Status** (`PLANNED` for all). Domain relevance: *Core* = every project; *Golden Path* = NestJS/Angular/PostgreSQL/Expo/Electron stack; *Conditional* = by capability; *Capability* = with a pack; *Alternative stack* = only when an ADR selects another stack (never overrides Golden Path standards).
-
 
 ## A. Orchestration, Context & Workflow Control
 
@@ -662,7 +661,7 @@ Cross-registry chain example (validated by `catalog-validate`):
 workflow_skill: ak-design-qa
 specialist_skills: [design-critique, accessibility-testing, visual-regression-triage]
 subagents: [design-intake]
-tools: [tool-playwright-mcp, tool-axe-core, tool-storybook]
+tools: [mcp-playwright, axe-core, storybook]
 outputs: [design-qa-report, visual-regression-evidence, accessibility-report]
 gate: DESIGN-QA
 ```
@@ -677,17 +676,17 @@ Ownership rule: AK-Core owns its critical workflow and governance skills. Extern
 
 | Source ID | Source | URL | Type | Verification (3 Dec 2026) | Initial decision | Notes |
 |---|---|---|---|---|---|---|
-| ext-ui-ux-pro-max | UI UX Pro Max | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | Skill + data | UNVERIFIED (contents) | TRIAL | Design intelligence (styles, palettes, typography, product patterns, UX rules, stack notes incl. Angular/Three.js/React Native). Advisor, never the design authority. Record commit, license and whether data is embedded or fetched. |
-| ext-ui-skills | UI Skills | https://www.ui-skills.com/skills · /skills/frontend | Dynamic catalog | PARTIALLY_VERIFIED | REFERENCE_ONLY (select individual skills) | Catalog changes; never freeze a total. Each selected entry gets its own record. |
-| ext-anthropic-skills | Anthropic Agent Skills | https://github.com/anthropics/skills | Skill repo | PARTIALLY_VERIFIED | ADAPT (per skill) | Known: `frontend-design`, `brand-guidelines`, `theme-factory`, `canvas-design`; full inventory at AK3. |
-| ext-vercel-agent-skills | Vercel Agent Skills | https://github.com/vercel-labs/agent-skills | Skill repo | UNVERIFIED (contents) | REFERENCE_ONLY | Mostly React/Next.js; rules are not transferred to Angular without validation. |
-| ext-vercel-skills-cli | Vercel `skills` CLI | https://github.com/vercel-labs/skills | CLI | VERIFIED (npm `skills` README lists Claude Code, Codex, Cursor, OpenCode and 50+ agents) | TRIAL (installer only, pinned) | Useful for installing reviewed skills into `.claude/skills` / `.agents/skills`; never installs unreviewed sources. |
-| ext-agentskills-spec | Agent Skills specification | https://agentskills.io/ | Standard | VERIFIED (open standard; donated to the Agentic AI Foundation; `name` + `description` required) | ADOPT (format) | Canonical skill format for `skills/`. |
-| ext-juliusbrussee-skills | JuliusBrussee skills | https://github.com/JuliusBrussee/skills | Skill repo | UNVERIFIED (individual files) | TRIAL (per skill) | See 6.2. |
-| ext-caveman | Caveman | https://github.com/JuliusBrussee/caveman | Plugin + skills + optional MCP proxy | PARTIALLY_VERIFIED (install via plugin marketplace; project states zero telemetry) | TRIAL (restricted use) | Internal agent chatter only; never client text, phase summaries, security findings or evidence. The previously documented `caveman telemetry off` / `caveman off routing` commands are UNVERIFIED — remove from setup unless confirmed. |
-| ext-ponytail | Ponytail | https://github.com/DietrichGebert/ponytail | Plugin + skills | VERIFIED (commands `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`, `/ponytail-help`; MIT) | TRIAL | Over-engineering review only; never a reason to remove validation, tests, security, accessibility or data-integrity code. Its review covers complexity; correctness/security stay with `ak-review`. |
+| ext-ui-ux-pro-max | UI UX Pro Max | <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill> | Skill + data | UNVERIFIED (contents) | TRIAL | Design intelligence (styles, palettes, typography, product patterns, UX rules, stack notes incl. Angular/Three.js/React Native). Advisor, never the design authority. Record commit, license and whether data is embedded or fetched. |
+| ext-ui-skills | UI Skills | <https://www.ui-skills.com/skills> · /skills/frontend | Dynamic catalog | PARTIALLY_VERIFIED | REFERENCE_ONLY (select individual skills) | Catalog changes; never freeze a total. Each selected entry gets its own record. |
+| ext-anthropic-skills | Anthropic Agent Skills | <https://github.com/anthropics/skills> | Skill repo | PARTIALLY_VERIFIED | ADAPT (per skill) | Known: `frontend-design`, `brand-guidelines`, `theme-factory`, `canvas-design`; full inventory at AK3. |
+| ext-vercel-agent-skills | Vercel Agent Skills | <https://github.com/vercel-labs/agent-skills> | Skill repo | UNVERIFIED (contents) | REFERENCE_ONLY | Mostly React/Next.js; rules are not transferred to Angular without validation. |
+| ext-vercel-skills-cli | Vercel `skills` CLI | <https://github.com/vercel-labs/skills> | CLI | VERIFIED (npm `skills` README lists Claude Code, Codex, Cursor, OpenCode and 50+ agents) | TRIAL (installer only, pinned) | Useful for installing reviewed skills into `.claude/skills` / `.agents/skills`; never installs unreviewed sources. |
+| ext-agentskills-spec | Agent Skills specification | <https://agentskills.io/> | Standard | VERIFIED (open standard; donated to the Agentic AI Foundation; `name` + `description` required) | ADOPT (format) | Canonical skill format for `skills/`. |
+| ext-juliusbrussee-skills | JuliusBrussee skills | <https://github.com/JuliusBrussee/skills> | Skill repo | UNVERIFIED (individual files) | TRIAL (per skill) | See 6.2. |
+| ext-caveman | Caveman | <https://github.com/JuliusBrussee/caveman> | Plugin + skills + optional MCP proxy | PARTIALLY_VERIFIED (install via plugin marketplace; project states zero telemetry) | TRIAL (restricted use) | Internal agent chatter only; never client text, phase summaries, security findings or evidence. The previously documented `caveman telemetry off` / `caveman off routing` commands are UNVERIFIED — remove from setup unless confirmed. |
+| ext-ponytail | Ponytail | <https://github.com/DietrichGebert/ponytail> | Plugin + skills | VERIFIED (commands `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`, `/ponytail-help`; MIT) | TRIAL | Over-engineering review only; never a reason to remove validation, tests, security, accessibility or data-integrity code. Its review covers complexity; correctness/security stay with `ak-review`. |
 | ext-graphify-skill | Graphify skill | PyPI `graphifyy` (official repo per PyPI: `safishamsi/graphify`; blueprint cites `Graphify-Labs/graphify`) | Skill + CLI + hooks | CONTRADICTORY (two repository owners cited) | TRIAL after provenance check | Resolve the canonical repository at AK3 before install. Local graph only. |
-| ext-jev-skills | Jev skills (AutoJev ecosystem) | https://autojev.ai/jev-skills | Skills | PARTIALLY_VERIFIED (ecosystem is built around TypeSafe's hosted Jev decision model; requires credentials) | DEFER | Conflicts with BR-11 (no API keys for AK-Core) and data-egress policy. |
+| ext-jev-skills | Jev skills (AutoJev ecosystem) | <https://autojev.ai/jev-skills> | Skills | PARTIALLY_VERIFIED (ecosystem is built around TypeSafe's hosted Jev decision model; requires credentials) | DEFER | Conflicts with BR-11 (no API keys for AK-Core) and data-egress policy. |
 
 ## 6.2 Individual external skills
 
@@ -717,7 +716,7 @@ Ownership rule: AK-Core owns its critical workflow and governance skills. Extern
 
 # Part 7 — Plugin Registry
 
-Sources: `anthropics/claude-plugins-official`, https://claude.com/marketplace/plugins, https://code.claude.com/docs/en/plugins. Every plugin is inspected as a whole (manifest, skills, agents, hooks, MCP servers, LSP servers, commands, scripts, network calls, telemetry) before `TRIAL`. AK-Core skills and governance win on conflict; namespaced plugin skills never replace AK-Core skills. Note (Claude Code changelog, 2026): plugins placed under `.claude/skills/` load automatically — AK-Core's `guard-paths` therefore blocks unreviewed plugin folders there.
+Sources: `anthropics/claude-plugins-official`, <https://claude.com/marketplace/plugins>, <https://code.claude.com/docs/en/plugins>. Every plugin is inspected as a whole (manifest, skills, agents, hooks, MCP servers, LSP servers, commands, scripts, network calls, telemetry) before `TRIAL`. AK-Core skills and governance win on conflict; namespaced plugin skills never replace AK-Core skills. Note (Claude Code changelog, 2026): plugins placed under `.claude/skills/` load automatically — AK-Core's `guard-paths` therefore blocks unreviewed plugin folders there.
 
 | ID | Plugin | Publisher | Contents (expected) | Purpose in AK-Core | Initial status | Install scope | Removal |
 |---|---|---|---|---|---|---|---|
@@ -764,7 +763,7 @@ Product MCP server (a capability pack for products built on AK-Core) is a separa
 
 # Part 9 — CLI and Engineering Tool Registry
 
-Every tool: exact version pinned in `docs/COMPATIBILITY.md` at AK1; `ak doctor` runs the verification command; removal is the inverse of install. Telemetry is disabled where the tool allows it.
+Every tool: exact version pinned in its `catalogs/tooling/*.yaml` entry (`version` field) at AK1; `ak doctor` runs the verification command; removal is the inverse of install. Telemetry is disabled where the tool allows it.
 
 | ID | Role | Install | Verify | Vendor dependency | Data exposure | Credentials / permissions | Initial status |
 |---|---|---|---|---|---|---|---|
@@ -777,8 +776,8 @@ Every tool: exact version pinned in `docs/COMPATIBILITY.md` at AK1; `ak doctor` 
 | `docker-compose` | Local/staging/prod environments (Compose v2) | Docker plugin | `docker compose version` | — | — | — | PROPOSED |
 | `python-uv` | Python 3.12+ and `uv` for Serena/Graphify | distro + uv installer | `uv --version` | — | PyPI | — | PROPOSED |
 | `claude-code` | Orchestrator CLI (VS Code extension too) | official installer | `claude --version`; `claude doctor` | Anthropic | prompts/code to Anthropic under plan terms | subscription login | PROPOSED |
-| `codex-cli` | Independent reviewer / second implementer (`codex exec`, read-only by default; `--sandbox workspace-write`; `--output-schema`; `-o`; `--json`; `--full-auto` deprecated) | official installer/npm | `codex --version` | OpenAI | prompts/code to OpenAI under plan terms | ChatGPT login | PROPOSED |
-| `cursor-cli` | Optional third implementer (SpaceX agreed to acquire Cursor's parent Anysphere, 16 Jun 2026) | verify at AK3 | verify | Cursor | to Cursor | plan login | DEFERRED (disabled until verified) |
+| `codex-cli` | Independent reviewer (review mode) / second implementer (task mode), only through `tooling/agents/` adapters (`codex exec`, read-only by default; `--sandbox workspace-write`; `-p ak-review` / `-p ak-task`; `-c approval_policy="never"`; `--output-schema`; `-o`; `--json`; `--full-auto` removed; no MCP server mode since 0.154.0) | official installer | `codex --version` | OpenAI | prompts/code to OpenAI under plan terms | ChatGPT login | PROPOSED |
+| `grok-cli` (alias: `cursor-cli`) | Optional third implementer: Grok Build, formerly Cursor, CLI `grok` (rename PARTIALLY_VERIFIED 2026-12-07 from an undated cursor.com banner; the date 2026-11-30 and the CLI name are ASSUMPTIONS until a source is recorded; SpaceX agreed to acquire Cursor's parent Anysphere, 16 Jun 2026) | verify at AK3 | verify (`grok --version`) | Grok Build vendor (verify at AK3) | to the Grok Build vendor | plan login | DEFERRED (disabled until verified) |
 | `typescript-language-server` | LSP backing `typescript-lsp` plugin | npm global | `typescript-language-server --version` | — | — | — | PROPOSED |
 | `typescript` | TS 6.0.x (Angular 22 constraint); TS 7 `tsc` optional for fast typecheck | devDependency | `pnpm tsc -v` | — | — | — | PROPOSED |
 | `vitest` | Unit/integration test runner (NestJS 12 default for ESM) | devDependency | `pnpm vitest --version` | — | — | — | PROPOSED |
@@ -950,7 +949,7 @@ Do not assume identical support across hosts. Each adapter is verified at AK3 an
 |---|---|---|---|---|---|---|---|---|
 | Claude Code | `CLAUDE.md` (imports `@AGENTS.md`) | `.claude/skills/` | `.claude/rules/*.md` (path-scoped) | `.claude/agents/*.md` | `.claude/settings.json` | `.mcp.json` (project), `~/.claude.json` (user) | marketplaces / `.claude/skills` auto-load | PRIMARY (orchestrator) |
 | Codex CLI | `AGENTS.md` | `.agents/skills/` | via AGENTS.md | n/a (Codex runs as a delegated agent) | n/a | `~/.codex/config.toml` (project MCP only for trusted projects) | Codex plugins (verify) | SUPPORTED (reviewer + implementer) |
-| Cursor (CLI/IDE) | `AGENTS.md`, `.cursor/rules` | `.cursor/skills/`, `.agents/skills/`, `.claude/skills/` (compat) | `.cursor/rules/*.mdc` | verify | verify | verify | verify | DISABLED until verified (D6) |
+| Grok Build (formerly Cursor; CLI `grok`) | `AGENTS.md`; Cursor used `.cursor/rules` (verify at AK3) | Cursor used `.cursor/skills/`, `.agents/skills/`, `.claude/skills/` (compat) (verify at AK3) | Cursor used `.cursor/rules/*.mdc` (verify at AK3) | verify | verify | verify | verify | DISABLED until verified (decision D6) |
 | OpenCode | `AGENTS.md` | verify (skills support claimed) | via AGENTS.md | verify | plugins | `opencode.json` | npm plugins | OPTIONAL adapter (disabled) |
 | Kilo Code | `AGENTS.md` (verify) | verify | verify | verify | verify | verify | verify | OPTIONAL adapter (disabled) |
 | Claude (claude.ai) | Project instructions | n/a (Claude skills) | n/a | n/a | n/a | connectors | n/a | Discovery, documents, Claude Design |
@@ -974,5 +973,4 @@ schemas/{skill-registry, tool-registry, agent-registry, handoff}.schema.json
 
 Completeness report produced by `pnpm ak catalog:report`: counts per registry, per status, per priority, per domain; orphaned references; entries due for re-verification (`last_verified_at` older than 90 days).
 
-*End of AK-CORE-CATALOG.md*
-
+End of AK-CORE-CATALOG.md

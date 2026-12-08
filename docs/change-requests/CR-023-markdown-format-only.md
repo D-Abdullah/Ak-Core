@@ -6,7 +6,7 @@
 | Title | Mechanical Markdown formatting of six documents so that markdownlint reports zero issues |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (AK-PREP PREP-05 drafting subagent) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (format only) |
 | Sources | `ai/prep/evidence/prep04-markdownlint.txt` (2026-12-07T01:34Z, 133 issues in 6 files); `.markdownlint-cli2.jsonc` |
 | Impacted IDs | none (no requirement, rule or ID text changes) |

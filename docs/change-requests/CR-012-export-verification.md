@@ -6,7 +6,7 @@
 | Title | Export verification: archive sha256 + file count + per-file hashes against an independent file list; incomplete exports rejected |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text + process |
 | Sources | GAP-001 (rule part), GAP-031, GAP-033 (DS-INT-08), GAP-039 (related); CONFLICT-PREP-001; path analysis F-01; PD-009 |
 | Impacted IDs | AK-CORE 14.1, 14.1.1, 15.7; FR-123; plan D0.6; BRS AS-06, TRD TR-07, SRS IR-07 (read, unchanged) |

@@ -6,7 +6,7 @@
 | Title | Cursor → Grok Build (CLI `grok`), `cursor-cli` kept as alias; citation rule for "decision Dn" vs "stage Dn" |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text |
 | Sources | D-12; GAP-006; briefs G01–G07, G10; `AGENTS.md:3, 27`; `CLAUDE.md:7` |
 | Impacted IDs | AK-CORE 1.1, 2.3, 3.2, 6.x (labels), 19.6, 23.1, 23.2, 23.3, 24.9 row 9, 29.2, Appendix C (decisions 3, 26, D6; new citation rule); SRS FR-167, IR-03; BRS STK-05, BR-11, AS-02, RK-03; TRD §3 diagram; CATALOG skills projection, `cursor-cli` → `grok-cli`, hosts table; `readme.md` §3 |

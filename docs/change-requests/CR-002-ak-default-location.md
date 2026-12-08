@@ -6,7 +6,7 @@
 | Title | AK Default design system location and source-of-truth chain |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (+ process) |
 | Sources | D-02, D-07, D-11; PD-007, PD-008, PD-009; GAP-022; CONFLICT-PREP-005 (partly; with CR-004, CR-022) |
 | Impacted IDs | AK-CORE 3.1 (tree), 14.1 (truth chain); `readme.md` §5; `AGENTS.md` "Sources of truth"; CON-08 (wording only) |

@@ -6,7 +6,7 @@
 | Title | Transition → gate map (incl. new `BACKEND-REVIEWED`), Lite gates as gate IDs, `DESIGN-APPROVED` owner, `ai/` directories in 25.1, T4.2 imports `ai/prep/evidence/`, conflict and hand-off locations |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | process (+ spec-text) |
 | Sources | GAP-015, GAP-016; CONFLICT-PREP-007; briefs G01 F16, G03 F-03, F-04, G07 F-22, G08 F4 |
 | Impacted IDs | AK-CORE 0.2, 2.2, 3.2 (tree), 4.1 (Lite), 25.1, 26.1, new 26.1.2; gate IDs `BACKEND-VERIFIED` (approval), `BACKEND-REVIEWED` (new), `FULL-VERIFICATION` (exit state), `DESIGN-APPROVED`; CATALOG workflow skills 13 (`ak-verify-backend`), 19 (`ak-design-qa`); MP-ORCH source block; plan T4.2; FR-012, FR-028, FR-029, ACC-16 (gate engine and evidence import they test) |

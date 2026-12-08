@@ -6,7 +6,7 @@
 | Title | Batch of independent consistency fixes in `AK-CORE.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md` and the plan |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (AK-PREP PREP-05 drafting subagent) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (S06 and S07 touch `process` and module scope) |
 | Sources | GAP-028, GAP-029, GAP-030, GAP-037, GAP-038, GAP-039, GAP-040; briefs G01 F02/F05–F09/F11–F14/F17, G02, G06 F3–F5, G07 F-03/F-06, G08 F-05 |
 | Impacted IDs | Part 0.1, 0.2, 1.1, 1.1.1, 2.4, 4.4, 8.4, 10.x, 14.1.1, 14.7, 14.9, 15.9, K03, K26, TRD §1 fitness 6, TRD §9, CATALOG Part 7 example, plan §11 |

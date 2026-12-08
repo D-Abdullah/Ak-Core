@@ -6,7 +6,7 @@
 | Title | Split FR-181 into build-side generation (Must@R1) and deploy-time verification FR-185 (Must@1.0) |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (AK-PREP PREP-05 drafting subagent) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | scope (release assignment of a requirement) + spec-text |
 | Sources | GAP-018; briefs G04 F-05, G05 F-02 |
 | Impacted IDs | FR-181, FR-185 (new), FEAT-37, FEAT-39, ACC-09, R1 exit criterion, T3.5, T22.2, AK8 DoD |

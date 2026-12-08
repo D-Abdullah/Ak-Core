@@ -103,3 +103,11 @@ it contains account identity fields (`oauthAccount.*`). Codex `*.toml` files: 0 
   proposed as CR-023 at CP-2 (`evidence/prep04-markdownlint.txt`).
 - Root files added: LICENSE (MIT), CHANGELOG.md, .nvmrc 24.23.0, .editorconfig, .gitattributes; `tooling/checks/` → `tooling/validators/`.
 - Installer re-run: `~/.config/ak-default/path` → `design/ak-default`.
+
+## EV-PREP-05 — Change requests applied (CP-2)
+
+- Date: 2026-12-08. Status: IMPLEMENTED (owner approved at CP-2, PD-012).
+- Review chain: drafts (c5b76a4) → independent review FAIL, 16 findings → fix round (1fe69be) → `apply-crs.sh` 26 CRs / 123 blocks OK.
+- In-place apply + checks: `ai/prep/evidence/cp2-apply.txt` — markdownlint 0 issues (all markdown), reference checker 0 broken
+  links (exit 0; 89 unresolved ID references remain only in history/governance/CR prose, 11 example references exempted),
+  validator tests 3/3, hook tests 192/192.

@@ -6,7 +6,7 @@
 | Title | AK-CORE 3.1 tree lists the tooling created in AK-PREP |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (repository layout) |
 | Sources | CONFLICT-PREP-008; PD-007 (CP-1: layout follows 3.1); brief G08 F16; MIGRATION-MAP (validators moved from `tooling/checks/`) |
 | Impacted IDs | AK-CORE 3.1 (tree); `readme.md` §5; plan T1.1 |

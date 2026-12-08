@@ -6,7 +6,7 @@
 | Title | Claude Code permission baseline: drop `Write(...)` deny rules, document anchors, record the AK-PREP staged self-protection, prove blocking with `ak doctor` |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (+ infra: settings baseline) |
 | Sources | PD-002, PD-003; GAP-008; CONFLICT-PREP-002; briefs G03 F-02, G07 F-05 |
 | Impacted IDs | AK-CORE 24.3 (baseline JSON, notes, self-protection); FR-161…FR-165, FR-162 (self-protection), ACC-07 (hook tests); FR-007 (`ak doctor`, new probe behavior); plan T3.2, T3.3, T4.1, T4.7 (implementation) |

@@ -93,7 +93,7 @@ AK-Core is built **first, completely, as a standalone product**. Client engageme
 | STK-02 | Clients | Premium product on time, clear costs, warranty | High per project | Scope, approvals, sign-off on their project | I (benefits only) |
 | STK-03 | Claude Code (Orchestrator) | Clear rules, small context, deterministic gates | Medium (executes) | Delegated autonomy inside gates | R (execution) |
 | STK-04 | Codex (independent reviewer, second implementer) | Scoped tasks, clear contracts | Low | None | R (assigned tasks), C (reviews) |
-| STK-05 | Optional agents (Cursor, OpenCode, Kilo) | — | Low | None | I (disabled until verified) |
+| STK-05 | Optional agents (Grok Build, formerly Cursor; OpenCode; Kilo) | — | Low | None | I (disabled until verified) |
 | STK-06 | Future collaborators | Fast onboarding, readable standards | Medium (future) | Per delegation | C / I |
 | STK-07 | Providers (hosting, payments, messaging, AI, tool vendors) | Correct integration | Low | None | I |
 | STK-08 | Client counsel and accountants | Correct legal/tax guidance | Medium per project | Confirm market-profile obligations | C |
@@ -158,7 +158,7 @@ Capability packs (`AK-CORE.md` Part 10): multi-tenancy activation, booking, tick
 | BR-08 | A gated module, a pack or a tool is adopted only with a justifying requirement ID and, for tools, the adoption scorecard; core-mandatory modules need an ADR to be disabled | Graphify stays `TRIAL` until measured | None |
 | BR-09 | Legal and tax statements are guidance and must be confirmed by the client's counsel | Market profile checklist | None |
 | BR-10 | Real client data never enters development tools or AI prompts during build | Demo data generator used instead | Production support with explicit owner approval and masking |
-| BR-11 | AK-Core's own operation uses the owner's existing subscriptions (Claude, ChatGPT/Codex, optionally Cursor) and requires no paid model API keys; scoped service tokens are allowed (GitHub fine-grained read-only PAT, Context7 key, CI token for headless skill evals) when stored in the OS keychain or CI secrets, never in files, prompts or logs, and exposed only to the process that needs them; other tools that require third-party API keys or send task content to a third party are deferred unless approved | Codex reviews run locally through `codex exec` | A client project may add API keys for in-product AI |
+| BR-11 | AK-Core's own operation uses the owner's existing subscriptions (Claude, ChatGPT/Codex, optionally Grok Build, formerly Cursor) and requires no paid model API keys; scoped service tokens are allowed (GitHub fine-grained read-only PAT, Context7 key, CI token for headless skill evals) when stored in the OS keychain or CI secrets, never in files, prompts or logs, and exposed only to the process that needs them; other tools that require third-party API keys or send task content to a third party are deferred unless approved | Codex reviews run locally through `codex exec` | A client project may add API keys for in-product AI |
 | BR-12 | Each type of information has one owning document; others reference it by ID | A requirement is written once in the SRS | None |
 | BR-13 | Externally changing facts (versions, prices, provider features, laws) carry a verification date and source; nothing uses `latest` | Compatibility matrix with links and dates | None |
 | BR-14 | Governance is stack-neutral; only the Golden Path is promised as supported; alternative stacks require an adapter and an ADR | React adapter remains `PLANNED` | None |
@@ -194,7 +194,7 @@ Capability packs (`AK-CORE.md` Part 10): multi-tenancy activation, booking, tick
 | ID | Assumption | Owner | Validate by | Impact if false |
 |---|---|---|---|---|
 | AS-01 | Claude Code, Codex CLI and Claude Design remain available on the owner's plans with similar capabilities | Owner | Each bootstrap | Adjust adapters and prompts; Codex review falls back to a Claude reviewer subagent (recorded as reduced independence) |
-| AS-02 | Optional adapters (Cursor post-acquisition, OpenCode, Kilo) may be unavailable or change terms | Orchestrator | AK3 | Codex takes their tasks (already the default) |
+| AS-02 | Optional adapters (Grok Build, formerly Cursor, after the acquisition and rename; OpenCode; Kilo) may be unavailable or change terms | Orchestrator | AK3 | Codex takes their tasks (already the default) |
 | AS-03 | NestJS 12, Angular 22, Expo SDK 58 and TypeORM 1.x run on one Node 24 LTS line | Orchestrator | AK1 compatibility POC | Split runtimes per app via ADR |
 | AS-04 | A first new client project starts after AK-Core 1.0 | Owner | AK9 | Validate on an internal sandbox product only |
 | AS-05 | Context-engineering tools on trial (Serena, Context7, RTK, Graphify, Caveman) deliver measurable value | Orchestrator | AK3 and AK7 measurements | Removed from the setup |
@@ -207,7 +207,7 @@ Capability packs (`AK-CORE.md` Part 10): multi-tenancy activation, booking, tick
 |---|---|---|---|---|
 | RK-01 | 30 modules plus frontend and tooling exceed the 22–26-week window | High | High | R1/R2/1.0 checkpoints; Monte Carlo forecast from week 4; cut polish, never gates; owner re-decides scope at R2 if forecast exceeds 26 weeks |
 | RK-02 | Over-engineering the platform before real use | Medium | High | Every module passes sandbox gates and serves a requirement; first client project validates; Ponytail-style complexity review |
-| RK-03 | Tool churn (AI tools, Claude Design, Cursor) | High | Medium | Adapters, adoption scorecard, re-verification at bootstrap, local design archives |
+| RK-03 | Tool churn (AI tools, Claude Design, Grok Build) | High | Medium | Adapters, adoption scorecard, re-verification at bootstrap, local design archives |
 | RK-04 | Template copies drift from AK-Core after projects start | Medium | Medium | `ak sync` with gates; changelog with migration notes |
 | RK-05 | Owner burnout | Medium | High | WIP limits, retrospectives, realistic forecasts, scope cuts before overtime |
 | RK-06 | Security weakness replicated into every project | Low | Critical | ASVS 5.0 L2 baseline, supply-chain controls, independent reviews, security tests in the kernel |

@@ -1,6 +1,6 @@
 # Change request index (CP-2)
 
-Status of every CR: `PROPOSED`. Only the owner approves (CP-2). This index was written in the CP-2 fix round on 2026-12-07,
+Status of every CR: `IMPLEMENTED` — the owner approved all 27 with the recommended options at CP-2 (2026-12-08); `APPROVED` is set by the owner only. This index was written in the CP-2 fix round on 2026-12-07,
 against base `c5b76a4` on branch `agent/claude/ak-prep`.
 
 Recommendation key: **APPROVE** — one fix, no choice needed. **OWNER-CHOICE** — the CR asks for a choice; the recommended

@@ -6,7 +6,7 @@
 | Title | Close the design-system conflicts CF-DS-01…06 with current decisions |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | process (+ spec-text for CF-DS-01) |
 | Sources | `docs/handoffs/2026-12-05-cowork/AK-CORE-PATH-ANALYSIS.md` §4–§6; D-01, D-02, D-07, D-08, D-09, D-10, D-11; PD-007, PD-008, PD-009; GAP-013, GAP-014, GAP-022, GAP-023, GAP-031; CONFLICT-PREP-001, -005, -009 |
 | Impacted IDs | AGENTS.md rule 1; AK-CORE 14.x, 16.3, 19.2, 29.1; P31; plan AK6 (T15.1–T17.2) |

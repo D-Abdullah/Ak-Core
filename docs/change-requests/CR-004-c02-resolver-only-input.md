@@ -6,7 +6,7 @@
 | Title | `exports/dtcg/ak-default.resolver.json` is the only input to `libs/shared/design-tokens`; `tokens.json` is a generated view |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (design) |
 | Sources | AK Default C-02 (`design/ak-default/governance/qa-report.md` §5, line 70); CF-DS-05 (path analysis §4); GAP-014; CONFLICT-PREP-005; D-02 |
 | Impacted IDs | AK-CORE 14.4, 14.7, 16.2, 16.5; FR-120; FEAT-22; T15.1 (see CR-022) |

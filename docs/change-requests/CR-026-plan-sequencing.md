@@ -6,7 +6,7 @@
 | Title | T2.4 executor uses the AK-PREP Codex adapters; new AK3 task T3.7 for the Grok Build enablement ADR; MP-ORCH falls back to `rg` until Serena is installed at T4.8 |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR writer, AK-PREP PREP-05 fix round) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | process |
 | Sources | GAP-025; brief G08 F5, F7, F8 (`ai/prep/briefs/G08-plan.md:256–259`); D-12 (owner AK-PREP prompt); decision D6; CR-010 (T3.6 text), CR-014 (Grok Build rename) |
 | Impacted IDs | Plan T2.4, T3.6 (read only), T3.7 (new), T4.8 (read only), DD-05; MP-ORCH execution loop step 2b |

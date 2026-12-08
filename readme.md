@@ -23,7 +23,7 @@
 | 3 | `AK-CORE-BRS.md` | Why AK-Core exists | Business goals BG, business rules BR, constraints, assumptions, risks |
 | 4 | `AK-CORE-PRD.md` | What AK-Core offers | Capabilities CAP, features FEAT, personas, journeys, acceptance |
 | 5 | `AK-CORE-SRS.md` | What exactly must work | FR, NFR, DR, IR, SEC, AIS, ACC with priorities and verification |
-| 6 | `AK-CORE-TRD.md` | How it is built | ADR-0001…0020, runtime views, compatibility matrix, technical risks |
+| 6 | `AK-CORE-TRD.md` | How it is built | ADR-0001…0021, runtime views, compatibility matrix, technical risks |
 | 7 | `AK-CORE-CATALOG.md` | Which skills, tools and agents exist | 36 workflow skills, 266 specialist skills (domains A–T), plugins, MCP servers, CLIs, design tools, agents, hosts, evaluation policy |
 | 8 | `AK-Core-Master-Implementation-Plan.md` | What to do, week by week | Stages AK0–AK9, tasks `T<week>.<n>`, gates, milestones, risks |
 | 9 | `AK-Core-Master-Prompt.md` | What to paste into Claude Code | `MP-ORCH` (build AK-Core) and project prompts P00–P44 |
@@ -33,11 +33,11 @@ Precedence when documents disagree: `AK-CORE.md` Part 0.2. Conflicts are recorde
 ## 2. Getting started (Day 0)
 
 1. Do the owner prerequisites in the plan, section 5: Claude and Codex signed in, a private GitHub template repository, sandbox accounts, and Claude Design exports archived before 14 Dec 2026.
-2. Put these nine files into an empty folder named `ak-core/`.
+2. Keep these nine files in the `ak-core` repository.
 3. Open the folder in VS Code and start Claude Code.
-4. Paste the **MP-ORCH** prompt from `AK-Core-Master-Prompt.md`, Part B.
-5. Claude Code validates the package, has Codex review it, and asks for your `AK-SPEC` approval. It then builds AK-Core stage by stage and stops at every gate for your decision.
-6. To resume in a later session, paste MP-ORCH again (or `/ak` once that skill exists). Work continues from `ai/PROGRESS.json` and `ai/HANDOFF.md`.
+4. Run the pre-stage **AK-PREP** with the owner's prompt `docs/handoffs/PROMPT-claude-code-AK-PREP.md`. It audits the agent setup, restructures the repository, applies approved change requests and stops at checkpoints CP-1…CP-4. It ends by writing `ai/PROGRESS.json` and `ai/HANDOFF.md`.
+5. Paste the **MP-ORCH** prompt from `AK-Core-Master-Prompt.md`, Part B. Claude Code validates the package, has Codex review it, and asks for your `AK-SPEC` approval. It then builds AK-Core stage by stage and stops at every gate for your decision.
+6. To resume in a later session, paste MP-ORCH again (or `/ak` once that skill exists). Work continues from `ai/PROGRESS.json` and `ai/HANDOFF.md`; while AK-PREP runs, from `ai/prep/HANDOFF.md`.
 
 ## 3. Baseline decisions (approved 2026-12-03)
 
@@ -46,7 +46,7 @@ Precedence when documents disagree: `AK-CORE.md` Part 0.2. Conflicts are recorde
 | Order | AK-Core is built first and completely, as a standalone product |
 | Identity | Hybrid: template + workflow + kernel + agent ecosystem |
 | Modules | 30 kernel modules in 1.0; 13 core modules are always on (K01–K07, K13, K14, K18, K19, K20, K25); the other 17 are enabled only when a requirement justifies them |
-| Hosts | Claude Code + Codex; Cursor, OpenCode and Kilo adapters stay disabled until verified by ADR |
+| Hosts | Claude Code + Codex; Grok Build (formerly Cursor), OpenCode and Kilo adapters stay disabled until verified by ADR |
 | Stack | Node 24 LTS (Node 26 in the CI matrix), TypeScript 6.0, Nx ≥ 23.2, pnpm, NestJS 12 (ESM), Angular 22, Expo SDK 58, TypeORM 1.x, PostgreSQL 18, Valkey + BullMQ, Zod as the contract source |
 | Edge | Caddy by default, with an Nginx adapter |
 | Design | Two tracks: the design track starts after `DATA_FROZEN`; frontend work starts after `BACKEND_REVIEWED` and `DESIGN_APPROVED`. Claude Design outputs come in as exported ZIPs plus a manifest |
@@ -80,7 +80,8 @@ The target layout is defined in `AK-CORE.md` Part 3.1:
 
 - `apps/`: sandbox API, worker, web, admin and mobile apps
 - `libs/`: kernel, contracts, shared
-- `tooling/`: ak-cli, nx-ak, validators, agents, doc-builder, design-qa, page-map-builder, metrics, context
+- `tooling/`: ak-cli, nx-ak, validators, agents, claude, codex, `install-agent-setup.sh`, doc-builder, design-qa, page-map-builder, metrics, context
+- `design/`: `ak-default/` (AK Default design system, the single source of truth; its Claude artifact is a copy synced from the signed release tag), `claude-design/` (exports), `approved/` (approved snapshots)
 - `skills/`, `catalogs/`, `schemas/`, `governance/`, `templates/`, `prompts/`, `markets/`, `infra/`, `docs/`, `ai/`
 - `AGENTS.md` and `CLAUDE.md` (imports `@AGENTS.md`)
 

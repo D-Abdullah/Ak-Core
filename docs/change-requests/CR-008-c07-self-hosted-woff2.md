@@ -6,7 +6,7 @@
 | Title | Products self-host subset WOFF2; only design-system previews may load Google Fonts; new 19.2 font rule |
 | Date | 2026-12-07 |
 | Author (agent) | Claude Code (CR-drafting subagent, AK-PREP PREP-05) |
-| Status | PROPOSED |
+| Status | IMPLEMENTED (owner decision CP-2, 2026-12-08: approved with recommended options; applied by `tooling/validators/apply-crs.sh --in-place`) |
 | Class | spec-text (design + security) |
 | Sources | AK Default C-07 (`design/ak-default/governance/qa-report.md` §5, line 75); CF-DS-05 (path analysis §4); GAP-014 (19.2 has no font text) |
 | Impacted IDs | AK-CORE 14.7, 16.3, 19.2; ASVS/CSP controls (19.1–19.2); performance budgets (16.3) |
