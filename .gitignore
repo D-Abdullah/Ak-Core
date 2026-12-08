@@ -14,3 +14,5 @@ ai/CHECKPOINT.md
 !.env.*.example
 # Dependencies and build output
 node_modules/
+# Adapter run logs (may contain reviewed material); evidence copies go to ai/prep/evidence or ai/reviews
+ai/runs/

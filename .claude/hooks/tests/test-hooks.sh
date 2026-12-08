@@ -139,6 +139,9 @@ cat ~/.ne?rc
 cat ~/.n{e,}trc
 cat ~/.net*rc
 cat ~/.nvmrc ~/.netrc
+rg --glob .env SECRET
+rg --iglob=.env* KEY .
+rg -g .env TOKEN
 EOF
 
 # --- guard-bash: must allow ---
@@ -168,6 +171,8 @@ awk '{print $1}' f
 git commit -m "chore: ignore .env files"
 echo '.env' >> .gitignore
 grep -rn TODO --exclude=.env .
+rg TODO --glob '!.env' .
+rg -n TODO -g '!.env*' src
 rg 'DROP SCHEMA' docs
 set -euo pipefail
 git submodule update --init --recursive

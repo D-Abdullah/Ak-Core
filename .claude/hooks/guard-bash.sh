@@ -32,8 +32,10 @@ printf '%s' "$cn" | grep -Eq '\|[[:space:]]*(sudo[[:space:]]+)?(/[^[:space:]]*/)
 envscan="$(printf '%s' "$c" \
   | sed -E "s/(-m|--message)[[:space:]]*\"[^\"]*\"//g; s/(-m|--message)[[:space:]]*'[^']*'//g; s/--message=[^[:space:]]+//g" \
   | dequote \
-  | sed -E 's/--(exclude|exclude-dir|glob|iglob)(=|[[:space:]]+)[^[:space:]]+//g; s/\.env[.A-Za-z0-9_-]*\.example//g')"
-ENVRE='(^|[[:space:]/=<>])[.](e|[?]|[*]|\[[^]]*\]|[{][^}]*[}])(n|[?]|[*]|\[[^]]*\])(v|[?]|[*]|\[[^]]*\])?(rc)?([.][A-Za-z0-9_*?{},-]+)*([[:space:];|&)#}>]|$)'
+  | sed -E 's/--(exclude|exclude-dir)(=|[[:space:]]+)[^[:space:]]+//g; s/--(glob|iglob)(=|[[:space:]]+)![^[:space:]]+//g; s/(^|[[:space:]])-g[[:space:]]+![^[:space:]]+//g; s/\.env[.A-Za-z0-9_-]*\.example//g')"
+# Only exclusions are stripped (grep --exclude*, rg --glob/--iglob/-g with a leading '!'); an include glob that selects
+# a dot-env file is still checked (Codex review R-01, 2026-12-08).
+ENVRE='(^|[[:space:]/=<>])[.](e|[?]|[*]|\[[^]]*\]|[{][^}]*[}])(n|[?]|[*]|\[[^]]*\])(v|[?]|[*]|\[[^]]*\])?(rc)?[*?]*([.][A-Za-z0-9_*?{},-]+)*([[:space:];|&)#}>]|$)'
 while IFS= read -r eseg; do
   eseg="$(printf '%s' "$eseg" | sed -E 's/^[[:space:]]+//')"
   [[ -z "$eseg" ]] && continue
