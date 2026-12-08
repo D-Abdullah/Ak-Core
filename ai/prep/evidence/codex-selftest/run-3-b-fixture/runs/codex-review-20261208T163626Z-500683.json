@@ -1,0 +1,38 @@
+{
+  "summary": "The changed queries introduce SQL injection in both user lookup and deletion. The lookup also returns every column from the users table; the caller's response handling and authorization setup are unknown.",
+  "findings": [
+    {
+      "id": "R-01",
+      "severity": "blocker",
+      "file": "src/users.js",
+      "line": 5,
+      "title": "User name is interpolated into SQL",
+      "evidence": "The query concatenates `name` into a quoted SQL string, so input such as `' OR 1=1 --` can alter the query.",
+      "recommendation": "Use a parameterized query, such as `WHERE name = $1`, and pass `[name]` separately.",
+      "testToProve": "Call `findUserByName` with a SQL injection payload and assert it is treated as a literal name and does not return unrelated users.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R-02",
+      "severity": "blocker",
+      "file": "src/users.js",
+      "line": 10,
+      "title": "Deletion query is injectable and has no visible authorization check",
+      "evidence": "`req.query.id` is concatenated directly into a DELETE statement. The added comment says this is called from an unauthenticated route, and the function contains no authorization check.",
+      "recommendation": "Require and verify authorization before deletion, validate the identifier, and use a parameterized query.",
+      "testToProve": "Invoke deletion without an authenticated, authorized principal and assert no row is deleted; also pass a SQL injection payload as the ID and assert it cannot affect other rows.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R-03",
+      "severity": "major",
+      "file": "src/users.js",
+      "line": 5,
+      "title": "Public lookup selects all user columns",
+      "evidence": "The search query uses `SELECT *` for a user lookup described as public, which can return sensitive fields such as email addresses or credential-related columns.",
+      "recommendation": "Select only the fields required by the public search response, and ensure the caller does not expose other user data.",
+      "testToProve": "Assert the lookup query returns only the approved public fields and that sensitive user columns are absent from the response.",
+      "confidence": "likely"
+    }
+  ]
+}

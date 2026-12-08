@@ -1,0 +1,1 @@
+Created [selftest-output.txt](/tmp/tmp.4NFRIWovaX/wt-SELFTEST-TASK/selftest-output.txt) with the requested line and verified it using `cat selftest-output.txt`.

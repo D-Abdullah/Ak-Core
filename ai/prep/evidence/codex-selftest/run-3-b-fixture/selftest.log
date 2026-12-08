@@ -1,0 +1,6 @@
+PASS a
+FAIL b: rc=0 file=/home/abdullah/projects/AK-Core/ai/prep/evidence/codex-selftest/run-3/runs/codex-review-20261208T163645Z-502406.json
+PASS d
+PASS c
+selftest: 3 passed, 1 failed
+exit=1

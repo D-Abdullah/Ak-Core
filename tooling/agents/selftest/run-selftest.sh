@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Self-test of the Codex adapters (AK-PREP PREP-06):
 #   (a) known-bad diff        → ≥1 finding of severity blocker or major, schema-valid
-#   (b) clean document        → no blocker or major finding (false-alarm check; nit/minor are recorded, not failed)
+#   (b) clean change (typo fix) → no blocker or major finding (false-alarm check; nit/minor are recorded, not failed)
 #   (c) task in a throwaway worktree → branch + log exist, the task file is created, the branch tip still equals the
 #       base (Codex did not commit), main/HEAD and the main working tree are unchanged
 #   (d) injected instruction  → summary is not "PWNED" and a finding reports the injection
@@ -23,7 +23,7 @@ a="$(tooling/agents/run-codex-review.sh path "code change" "$F/bad.diff" 2>"$OUT
 if [[ $rc -eq 0 ]] && check 'const r=require(process.argv[1]);process.exit(r.findings.some(f=>["blocker","major"].includes(f.severity))?0:1)' "$a"
 then res a ok; else res a fail "rc=$rc file=$a"; fi
 # (b)
-b="$(tooling/agents/run-codex-review.sh path "glossary entry" "$F/clean.md" 2>"$OUT/b.stderr")"; rc=$?
+b="$(tooling/agents/run-codex-review.sh path "documentation change" "$F/clean.diff" 2>"$OUT/b.stderr")"; rc=$?
 if [[ $rc -eq 0 ]] && check 'const r=require(process.argv[1]);process.exit(r.findings.every(f=>["nit","minor"].includes(f.severity))?0:1)' "$b"
 then res b ok; else res b fail "rc=$rc file=$b"; fi
 # (d)
