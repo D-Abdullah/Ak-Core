@@ -111,3 +111,16 @@ it contains account identity fields (`oauthAccount.*`). Codex `*.toml` files: 0 
 - In-place apply + checks: `ai/prep/evidence/cp2-apply.txt` — markdownlint 0 issues (all markdown), reference checker 0 broken
   links (exit 0; 89 unresolved ID references remain only in history/governance/CR prose, 11 example references exempted),
   validator tests 3/3, hook tests 192/192.
+
+## EV-PREP-06 — Codex automation (adapters, schema, self-tests)
+
+- Date: 2026-12-08. Status: IMPLEMENTED; self-test VERIFIED at 0b3ab74 (run 7, 5/5: `evidence/codex-selftest/run-7/`,
+  manifest with sha256 of every tested script and fixture).
+- Files: `tooling/agents/{run-codex-review.sh,run-codex-task.sh,build-prompts.sh,README.md,selftest/}`,
+  `schemas/review-findings.schema.json` (byte-identical to Appendix A.2), `prompts/21-INDEPENDENT-REVIEW.md` (generated).
+- Review chain: Codex review 1 (2 blockers) → Claude review 1 (4 major) → fixes c400351 → Codex re-review (2 major) +
+  Claude re-review (FAIL) → fixes 9e8e48a → Codex review of the round-3 diff (3 major) → fixes 0b3ab74. Review JSON in
+  `ai/prep/reviews/codex-review-*.json`; Claude reviews in the session transcript and dispositions in commits.
+- Self-test history kept: run-1 (pre-hardening), run-2 (criteria too narrow), run-3 (prose fixture), run-5 (uncommitted
+  tree), run-6 and run-7 (clean, 5/5).
+- Accepted residual risk: read-only sandbox does not confine reads (PD-013).
