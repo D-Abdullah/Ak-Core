@@ -1,6 +1,6 @@
 {
  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
- "$description": "AK Default 1.4.0 — density \"touch\".",
+ "$description": "AK Default 1.0.0 — density \"touch\".",
  "density": {
   "control": {
    "height": {

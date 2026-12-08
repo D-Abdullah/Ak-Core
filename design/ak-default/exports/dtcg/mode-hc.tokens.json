@@ -1,6 +1,6 @@
 {
  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
- "$description": "AK Default 1.4.0 — semantic colors and elevation for mode \"hc\".",
+ "$description": "AK Default 1.0.0 — semantic colors and elevation for mode \"hc\".",
  "color": {
   "bg": {
    "canvas": {

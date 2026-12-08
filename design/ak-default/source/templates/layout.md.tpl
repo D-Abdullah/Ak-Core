@@ -19,7 +19,7 @@ Three densities (DS-11). `data-ak-density` on any element wins; otherwise the pl
 
 {{DENSITY}}
 
-Admin also steps type down one level: body copy `body-sm`, page title `heading-lg`, section `heading-md`, card `heading-sm`. At < 768px Admin switches to touch targets. `--size-control` (rc.1 helper) is deprecated → `--density-control-height`; removed in rc.4.
+Admin also steps type down one level: body copy `body-sm`, page title `heading-lg`, section `heading-md`, card `heading-sm`. At < 768px Admin switches to touch targets. `--size-control` (0.1.0 helper) is deprecated → `--density-control-height`; removed in 0.4.0.
 
 ## Size
 

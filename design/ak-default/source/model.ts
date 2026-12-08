@@ -2,7 +2,9 @@
 // Generated from here: tokens.json, tokens.css, components/bundle.css, exports/**, foundations/*.md tables.
 import { oklchHex, type LCH } from './color.ts';
 
-export const VERSION = '1.4.0';
+export const VERSION = '1.0.0';
+// Release status of VERSION (D-07: only the owner approves; the old 1.4.0 approval is history, now 0.15.0).
+export const RELEASE_STATUS = 'IMPLEMENTED, pending owner approval (D-07)';
 export const MODES = ['light', 'dark', 'hc', 'hc-dark'] as const;
 export type Mode = (typeof MODES)[number];
 export const DENSITIES = ['compact', 'default', 'touch'] as const;

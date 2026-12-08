@@ -1,6 +1,6 @@
 {
  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
- "$description": "AK Default 1.4.0 — base set: primitives, non-color (semantic aliases), typography, motion, component tokens.",
+ "$description": "AK Default 1.0.0 — base set: primitives, non-color (semantic aliases), typography, motion, component tokens.",
  "palette": {
   "neutral": {
    "1": {

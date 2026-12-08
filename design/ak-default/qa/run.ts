@@ -97,7 +97,7 @@ const RING_CONTRAST = async ([a, b]: [string, string]): Promise<number> => {
 const NO_CARET = `* { caret-color: transparent !important; transition: none !important; }`; // end states only: transitions would make focused and blurred screenshots catch mid-fade frames
 const TEXT_SPACING = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-block-end: 2em !important; }`;
 
-// Hover and pressed contrast (1.4.0, round 8): every text node (opacity composited) or, for icon-only controls, the icon against the composited
+// Hover and pressed contrast (0.15.0, round 8): every text node (opacity composited) or, for icon-only controls, the icon against the composited
 // background, in the hover and pressed end states. Limits: ::before/::after text is not read; mousedown/pointerdown handlers do run (no click fires)
 // — a card that changes state on mousedown must reset it; background images are reported for review, not measured.
 const STATE_MARK = `(() => { const sel = 'button, a[href], [role=tab], [role=option], [role=menuitem], [role=button], summary, .ak-chip';

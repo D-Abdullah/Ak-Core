@@ -1,6 +1,6 @@
 # Locale reference
 
-Generated on every build from Intl (ICU in Node 22.23.5, ICU 78.3). Never hand-type dates, numbers or currency: format them with `Intl` (Angular: locale-aware pipes; RN: Hermes Intl) using these locale tags. Arabic uses Western digits (`-u-nu-latn`, DS-13). Hijri is an optional second line (DS-14).
+Generated on every build from Intl (ICU in Node 24.16.0, ICU 78.3). Never hand-type dates, numbers or currency: format them with `Intl` (Angular: locale-aware pipes; RN: Hermes Intl) using these locale tags. Arabic uses Western digits (`-u-nu-latn`, DS-13). Hijri is an optional second line (DS-14).
 
 | Locale | Week starts | Date (medium) | Date (short) | Time | Number | Local currency | EGP | Hijri (Umm al-Qura) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

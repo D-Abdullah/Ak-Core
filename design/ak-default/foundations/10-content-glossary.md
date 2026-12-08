@@ -1,6 +1,6 @@
 # Content and glossary
 
-Version 1.4.0. Words used in the interface, in both languages, so the same thing always has the same name (audit finding D-23). English is US English spelling, with dates and numbers formatted as `en-GB` (day-first, Monday-first calendars), which matches Egypt and Gulf usage (owner decision 2026-12-04, DS-50); sentence case, no full stop on labels and buttons. Arabic is Modern Standard Arabic written for Egyptian and Gulf readers; Western digits.
+Version 1.0.0. Words used in the interface, in both languages, so the same thing always has the same name (audit finding D-23). English is US English spelling, with dates and numbers formatted as `en-GB` (day-first, Monday-first calendars), which matches Egypt and Gulf usage (owner decision 2026-12-04, DS-50); sentence case, no full stop on labels and buttons. Arabic is Modern Standard Arabic written for Egyptian and Gulf readers; Western digits.
 
 ## Rules
 

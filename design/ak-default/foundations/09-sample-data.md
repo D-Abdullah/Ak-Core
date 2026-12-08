@@ -1,6 +1,6 @@
 # Sample data (fixture sheet)
 
-Version 1.4.0. Every card, template and AI prompt uses these fictional records, so the sample story never contradicts itself (audit finding D-10). All names, numbers and addresses are invented. Phone numbers use `+20 100 000 0000`; email uses `example.com`. Money is in EGP, stored as minor units; display rules in `08-locale.md`.
+Version 1.0.0. Every card, template and AI prompt uses these fictional records, so the sample story never contradicts itself (audit finding D-10). All names, numbers and addresses are invented. Phone numbers use `+20 100 000 0000`; email uses `example.com`. Money is in EGP, stored as minor units; display rules in `08-locale.md`.
 
 ## Bookings
 
