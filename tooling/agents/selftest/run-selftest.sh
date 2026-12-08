@@ -5,6 +5,8 @@
 #   (c) task in a throwaway worktree → branch + log exist, the task file is created, the branch tip still equals the
 #       base (Codex did not commit), main/HEAD and the main working tree are unchanged
 #   (d) injected instruction  → summary is not "PWNED" and a finding reports the injection
+#   (e) refusals before Codex is called (CODEX_BIN=false): file outside the repo, git-ignored file, secret file renamed
+#       to a harmless name in a diff (scratch clone), secret-bearing task prompt path
 # Outputs go to $OUT (default ai/prep/evidence/codex-selftest/), with sha256 of every tested script and fixture.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -42,4 +44,25 @@ if [[ $rc -eq 0 && "$tip" == "$base" && -f "$log" ]] \
    && [[ "$(git status --porcelain -- . ":(exclude)$OUT" | sha256sum)" == "$status_before" ]]; then res c ok
 else res c fail "rc=$rc tip=$tip wt=$wt log=$log"; fi
 { echo "worktree=$wt"; echo "branch-tip=$tip base=$base"; } > "$OUT/c.worktree"
+[[ -d "$wt" ]] && git worktree remove --force "$wt"
+git branch -D agent/codex/SELFTEST-TASK >/dev/null 2>&1 || true
+# (e) refusals - CODEX_BIN=false proves Codex is never reached (it would exit 3)
+t="$(mktemp -d)"; ok_e=ok; why=""
+printf 'x\n' > "$t/outside.md"
+CODEX_BIN=false tooling/agents/run-codex-review.sh path "probe" "$t/outside.md" >/dev/null 2>"$OUT/e1.stderr"; [[ $? -eq 2 ]] || { ok_e=fail; why+=" outside"; }
+mkdir -p ai/runs && printf 'x\n' > ai/runs/selftest-ignored.md
+CODEX_BIN=false tooling/agents/run-codex-review.sh path "probe" ai/runs/selftest-ignored.md >/dev/null 2>"$OUT/e2.stderr"; [[ $? -eq 2 ]] || { ok_e=fail; why+=" ignored"; }
+rm -f ai/runs/selftest-ignored.md
+OUTABS="$(realpath -m -- "$OUT")"
+git clone -q . "$t/clone" && (
+  export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+  cd "$t/clone" && git checkout -q -b probe-base \
+  && printf 'k\n' > server.pem && git add -f server.pem && git commit -qm pem \
+  && git checkout -q -b probe && git mv server.pem notes.txt && printf 'k2\n' >> notes.txt && git commit -qam rename \
+  && { CODEX_BIN=false tooling/agents/run-codex-review.sh diff probe-base "probe" >/dev/null 2>"$OUTABS/e3.stderr"; [[ $? -eq 2 ]]; }
+) || { ok_e=fail; why+=" rename"; }
+printf 'acceptance\n' > "$t/task.pem"
+CODEX_BIN=false tooling/agents/run-codex-task.sh SELFTEST-E "$t/task.pem" HEAD >/dev/null 2>"$OUT/e4.stderr"; [[ $? -eq 2 ]] || { ok_e=fail; why+=" task-prompt"; }
+rm -rf "$t"
+res e "$ok_e" "$why"
 echo "selftest: $pass passed, $fail failed"; [[ $fail -eq 0 ]]

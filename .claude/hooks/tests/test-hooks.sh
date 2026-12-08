@@ -142,6 +142,12 @@ cat ~/.nvmrc ~/.netrc
 rg --glob .env SECRET
 rg --iglob=.env* KEY .
 rg -g .env TOKEN
+rg -g.env TOKEN
+rg -g=.env TOKEN
+rg --iglob '*.env*' X
+rg -g '*.env' X
+git show HEAD:.env
+cat prod.env
 EOF
 
 # --- guard-bash: must allow ---

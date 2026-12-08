@@ -1,0 +1,3 @@
+findings: 2 {"major":2}
+/home/abdullah/projects/AK-Core/ai/runs/codex-review-20261208T181434Z-654001.json
+exit=0

@@ -3,7 +3,6 @@
   "permissions": {
     "allow": [
       "Bash(.claude/hooks/tests/test-hooks.sh)",
-      "Bash(tooling/agents/run-codex-review.sh *)",
       "Bash(node tooling/validators/*)"
     ],
     "ask": [
@@ -11,7 +10,8 @@
       "Bash(gh pr merge *)",
       "Bash(gh release *)",
       "Bash(tooling/agents/run-codex-task.sh *)",
-      "Bash(tooling/install-agent-setup.sh*)"
+      "Bash(tooling/install-agent-setup.sh*)",
+      "Bash(tooling/agents/run-codex-review.sh *)"
     ],
     "deny": [
       "Read(.env)",

@@ -23,14 +23,24 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
 
 ## Safety properties
 
-- Sandbox and approval policy are passed on the command line, so a project `.codex/` config in a reviewed (trusted) tree
-  cannot widen them (PREP-01 review R-08).
-- Reviewed material is wrapped in nonce-delimited markers and declared untrusted; findings that report injected
-  instructions are surfaced to the owner.
-- Review output is validated against the schema's structure before it is copied to `ai/reviews/` (exit 4 otherwise).
-- Task runs: network off unless `AK_CODEX_NETWORK=1`; the worktree is never removed by the adapter; Claude Code reviews,
-  commits on the task branch and opens a PR.
-- Exit codes: 0 ok · 2 usage · 3 Codex failed · 4 invalid output · 124 timeout (`AK_CODEX_TIMEOUT`).
+- Reviews run in an empty temporary workspace, ephemeral (no Codex session files), with `--sandbox read-only`,
+  `-c approval_policy="never"` and `-c web_search="disabled"` on the command line, so the reviewed tree cannot steer the
+  reviewer through its own AGENTS.md or `.codex/` config. Trusted context: AGENTS.md as committed on the base ref (diff
+  mode) or on `main` (path mode). Code outside the material (callers, contracts) is not visible to the reviewer.
+- The read-only sandbox limits writes, not reads elsewhere on disk (ASSUMPTION), so the adapter itself controls what is
+  sent: path mode accepts only tracked, non-ignored files inside the repository; diff mode is computed with
+  `--no-renames`; secret-bearing paths (dot-env files, key and credential files, key stores) are refused, resolved through
+  symlinks and case-insensitive.
+- Task runs refuse a base that tracks secret-bearing files and a secret-bearing prompt path; network is off unless
+  `AK_CODEX_NETWORK=1`; the adapter never commits, merges, pushes or removes the worktree; Codex cannot write `.git`
+  inside workspace-write (PARTIALLY_VERIFIED; self-test (c) asserts the task branch tip still equals the base).
+- Reviewed material is wrapped in nonce-delimited markers (also on every file header) and declared untrusted; findings
+  that report injected instructions are surfaced to the owner.
+- Review output is validated against the schema's structure before it is copied to `ai/reviews/`.
+- Logs go to `ai/runs/` (git-ignored) with the home directory shown as `~`; they contain the reviewed material.
+- The review adapter needs approval each time it is run by hand (`ask` in `.claude/settings.json`).
+- Exit codes - review: 0 ok, 2 usage or refused input, 3 Codex failed, 4 invalid output, 5 missing prerequisite,
+  124 timeout. Task: 0, 2, 3, 124; other codes come from git. `build-prompts.sh`: 1 prompt not found, 2 bad id.
 
 ## When to use what
 
