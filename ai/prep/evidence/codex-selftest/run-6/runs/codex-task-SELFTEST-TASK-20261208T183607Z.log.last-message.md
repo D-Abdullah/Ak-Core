@@ -1,0 +1,1 @@
+Created `selftest-output.txt` at the repository root and verified it with `cat selftest-output.txt`. It contains `adapter self-test ok` followed by a newline.
