@@ -34,7 +34,14 @@
       "Bash(*danger-full-access*)",
       "Bash(*--dangerously-bypass-approvals-and-sandbox*)",
       "Bash(codex exec *)",
-      "Bash(codex e *)"
+      "Bash(codex e *)",
+      "Edit(/AGENTS.md)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/governance/**)",
+      "Edit(/.github/CODEOWNERS)"
     ]
   },
   "enabledMcpjsonServers": [

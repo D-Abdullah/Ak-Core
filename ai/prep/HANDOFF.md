@@ -10,15 +10,18 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
 
 ## In progress
 
-- CP-1 APPROVED (PD-007). PREP-04 DONE (EV-PREP-04): design system in `design/ak-default/`, 526/526 checksums, rebuild OK,
-  0 broken links. PREP-05: CR-001…CR-025 drafted (docs/change-requests/); independent review of the CR set running; then CP-2.
-- PREP-01 final review pass and Codex review of PREP-01…05 artifacts are still due (Codex after PREP-06 adapters).
+- CP-2 APPROVED (PD-012): CR-001…CR-027 applied (7a2354f), all checks green (`evidence/cp2-apply.txt`).
+- Guardrail self-protection ACTIVE (PD-003): AGENTS.md, CLAUDE.md, .claude/settings*.json, .claude/hooks/**, governance/**,
+  .github/CODEOWNERS are blocked for agent edits (`evidence/self-protection-probe.txt`). Owner edits them, or an agent
+  applies an owner-approved CR with the owner present.
 
 ## Next
 
-- PREP-05: write `docs/change-requests/CR-nnn-<slug>.md` (P20 format, exact diffs) for the list in `ai/prep/CP-1.md` plus
-  CR-021 (tooling layout), CR-022 (token source of truth), CR-023 (format-only markdownlint fixes in spec docs + AGENTS.md).
-- Owner: run the SSH signing commands (PD-010) before CP-4.
+- PREP-06: `tooling/agents/run-codex-review.sh`, `run-codex-task.sh`, `schemas/review-findings.schema.json`, README with
+  verified flags; pass `-s read-only` and `-c approval_policy="never"` explicitly (review R-08); self-tests (a)–(d) into
+  `ai/prep/evidence/codex-selftest/`; then Codex-review PREP-01…05 artifacts (CONFLICT-PREP-006).
+- PREP-07: AK Default 1.0.0 (renumber, 00_Guide generator, QA, Codex + Claude review loop ≤ 5 rounds → CP-3 if needed).
+- Owner: SSH signing commands (PD-010) before CP-4.
 
 ## Exact next command
 
