@@ -1,0 +1,10 @@
+# 2026-12-08T21:04:31Z step=11-qa dir=ds/qa
+$ npm run qa
+
+> qa
+> node run.ts --aria
+
+...............................................................................................................
+111 pages · axe runs: 444 · id references: 1320 · focus stops (light): 1008 · hover checks (light): 902 · pressed checks (light): 902 · focus stops (dark): 1008 · hover checks (dark): 902 · pressed checks (dark): 902 · focus stops (hc): 1008 · hover checks (hc): 902 · pressed checks (hc): 902 · focus stops (hc-dark): 1008 · hover checks (hc-dark): 902 · pressed checks (hc-dark): 902 · focus stops (forced-colors): 1008 · aria snapshots: 111 · reflow pages @320: 111 · reflow pages @390: 111 · reflow pages @640: 111 · text-spacing pages: 111 · demo focus states (light): 17 · demo focus states (dark): 17 · demo focus states (hc): 17 · demo focus states (hc-dark): 17 · demo focus states (forced-colors): 9
+QA OK: 0 findings outside qa/accepted.json
+exit=0

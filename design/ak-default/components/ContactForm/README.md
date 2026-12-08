@@ -30,4 +30,4 @@ Short request form with error summary after submit, errors at fields and a prefe
 **Do:** Ask only what you need to reply.  
 **Don't:** Disabled submit.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--border-width-strong`, `--color-feedback-danger-bg`, `--color-feedback-danger-border`, `--color-feedback-danger-icon`, `--color-feedback-danger-text`, `--radius-card`, `--size-dialog-md`, `--space-2`, `--space-20`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`, `--space-stack-xs`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--border-width-strong`, `--color-feedback-danger-bg`, `--color-feedback-danger-border`, `--color-feedback-danger-icon`, `--color-feedback-danger-text`, `--radius-card`, `--size-dialog-md`, `--size-target-pointer`, `--space-2`, `--space-20`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`, `--space-stack-xs`

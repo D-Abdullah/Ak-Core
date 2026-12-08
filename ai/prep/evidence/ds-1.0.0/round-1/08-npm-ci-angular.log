@@ -1,0 +1,5 @@
+# 2026-12-08T21:04:23Z step=08-npm-ci-angular dir=ds/platforms/angular
+$ npm ci --no-audit --no-fund
+
+added 72 packages in 1s
+exit=0
