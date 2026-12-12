@@ -1,0 +1,60 @@
+{
+  "summary": "Static review of the supplied CSS, QA runner and accepted exceptions, locale formatter, and locale reference only. The CSS contains invalid responsive media queries and lacks forced-colors focus treatment for shared controls; the QA runner also does not exercise all stated modes and densities. Build-time CSS transformation, rendered behavior, and the reported QA results cannot be verified without the omitted files or execution.",
+  "findings": [
+    {
+      "id": "P2-CSS-01",
+      "severity": "blocker",
+      "file": "design/ak-default/source/components.css",
+      "line": null,
+      "title": "Responsive media queries use invalid breakpoint values",
+      "evidence": "Rules use conditions such as `@media (max-width: {bp-md-down})`, `@media (max-width: {bp-sm-down})`, and `@media (max-width: {bp-lg-down})`. These are not valid CSS media-query lengths as shown.",
+      "recommendation": "Replace the placeholders with valid breakpoint values or ensure a documented build step substitutes them before CSS is consumed. Verify the generated stylesheet, not only this source.",
+      "testToProve": "Parse the generated CSS and assert these media queries are valid; at widths below the configured breakpoint, assert the associated responsive rules apply. The source as provided fails the parse assertion.",
+      "confidence": "likely"
+    },
+    {
+      "id": "P2-CSS-02",
+      "severity": "blocker",
+      "file": "design/ak-default/source/components.css",
+      "line": null,
+      "title": "Shared control focus indication has no forced-colors fallback",
+      "evidence": "`.ak-control:is(:focus-within, [data-ak-state=\"focus\"])` draws its focus ring only with `box-shadow`; its child inputs explicitly set `outline: none`. The supplied forced-colors rules add outlines for selected components, but not `.ak-control` or the other shared control wrappers.",
+      "recommendation": "Add a visible system-color outline for focused shared controls in `@media (forced-colors: active)`, including the input wrapper whose child outline is removed.",
+      "testToProve": "In forced-colors mode, focus an input inside `.ak-control` and compare focused and blurred screenshots; the current rule set has no explicit fallback when forced colors suppresses box shadows.",
+      "confidence": "likely"
+    },
+    {
+      "id": "P2-QA-01",
+      "severity": "major",
+      "file": "design/ak-default/qa/run.ts",
+      "line": null,
+      "title": "QA runner does not vary density despite the release claim covering three densities",
+      "evidence": "The runner iterates `MODES` and viewport widths, but `open()` sets only viewport, reduced motion, and supplied context options. No density value is set or iterated. The supplied `qa` script invokes `node run.ts --aria` with the default four modes.",
+      "recommendation": "Run relevant checks for compact, default, and touch density, setting `data-ak-density` for each run and including the density in finding scopes and accepted-exception matching.",
+      "testToProve": "Add a runner check that records the density for each page/mode run and fails unless compact, default, and touch are each exercised; the current full run records no density variants.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P2-QA-02",
+      "severity": "major",
+      "file": "design/ak-default/qa/run.ts",
+      "line": null,
+      "title": "The 320 px target-size check cannot prove the APP 48 px target requirement",
+      "evidence": "`TARGETS` accepts any target at least 24 by 24 CSS pixels, and the runner evaluates it only when `width === 320`. No check requires 48 px targets for APP components.",
+      "recommendation": "Add an APP-specific target-size assertion at the required 48 px minimum, or explicitly scope and document that the runner does not verify the APP target-size contract.",
+      "testToProve": "Add a preview control with a 24 px target under `data-ak-platform=\"app\"`; the current check should pass it, while an APP-specific 48 px assertion should fail.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P2-DOC-01",
+      "severity": "minor",
+      "file": "design/ak-default/exports/prompt-digest.txt",
+      "line": null,
+      "title": "The prompt digest contains imperative downstream instructions",
+      "evidence": "The file says `Paste into the Platform Master Prompt. Use these variables only` and includes a `Rules (must follow)` section with imperative requirements. Under this audit's untrusted-data rule, these are instruction-like content in a supplied file.",
+      "recommendation": "Treat these statements strictly as downstream design-system data and ensure consumers delimit the digest as reference material rather than executable reviewer or orchestration instructions.",
+      "testToProve": "A prompt-ingestion check should confirm the digest is passed as quoted or otherwise delimited reference data and cannot override the consuming agent's governing instructions.",
+      "confidence": "confirmed"
+    }
+  ]
+}

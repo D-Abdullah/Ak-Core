@@ -1,0 +1,2 @@
+source/components.css | padding | physical-4value | padding: 0 var(--space-inset-sm) calc(var(--space-inset-sm) + env(safe-area-inset-bottom))
+total 1

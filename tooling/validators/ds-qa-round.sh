@@ -17,9 +17,11 @@ step() { # step <name> <dir> <command...>
   printf '%-28s %s\n' "$name" "$([[ "$rc" == 0 ]] && echo PASS || echo "FAIL ($rc)")" | tee -a "$OUT/SUMMARY.txt"
   [[ "$rc" == 0 ]] || fail=1
 }
+if [[ -n "$(git status --porcelain -- design/ak-default)" && "${AK_DS_ALLOW_DIRTY:-0}" != 1 ]]; then
+  echo "design/ak-default has uncommitted changes; commit first (or AK_DS_ALLOW_DIRTY=1 for a draft run)" >&2; rm -rf "$T"; exit 2; fi
 : > "$OUT/SUMMARY.txt"
 { echo "# ds-qa-round $(date -u +%FT%TZ) head=$(git rev-parse HEAD) node=$(node --version) npm=$(npm --version)"
-  echo "# ds-tree=$(git ls-files -s design/ak-default | sha256sum | cut -c1-16) worktree-changes-in-ds=$(git status --porcelain -- design/ak-default | wc -l)"; } >> "$OUT/SUMMARY.txt"
+  echo "# ds-content=$(cd "$D" && find . -type f -not -path '*/node_modules/*' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16) (sha256 of the tested copy's file list, before build)"; } >> "$OUT/SUMMARY.txt"
 step 01-build-1            "$D" node source/build.ts
 find "$D" -type f -not -path '*/node_modules/*' -print0 | sort -z | xargs -0 sha256sum | sed "s#$D/##" > "$OUT/build-1.sha256"
 step 02-build-2            "$D" node source/build.ts

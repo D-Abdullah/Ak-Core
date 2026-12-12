@@ -1,0 +1,14 @@
+rows 528 resolve 34 unresolved 494
+palette-neutral-1 -> theme.palette.neutral['1']
+palette-neutral-2 -> theme.palette.neutral['2']
+palette-neutral-3 -> theme.palette.neutral['3']
+palette-neutral-4 -> theme.palette.neutral['4']
+palette-neutral-5 -> theme.palette.neutral['5']
+palette-neutral-6 -> theme.palette.neutral['6']
+palette-neutral-7 -> theme.palette.neutral['7']
+palette-neutral-8 -> theme.palette.neutral['8']
+palette-neutral-9 -> theme.palette.neutral['9']
+palette-neutral-10 -> theme.palette.neutral['10']
+palette-neutral-11 -> theme.palette.neutral['11']
+palette-neutral-12 -> theme.palette.neutral['12']
+has theme export: false false
