@@ -18,14 +18,15 @@ step() { # step <name> <dir> <command...>
   [[ "$rc" == 0 ]] || fail=1
 }
 : > "$OUT/SUMMARY.txt"
-{ echo "# ds-qa-round $(date -u +%FT%TZ) head=$(git rev-parse HEAD) node=$(node --version) npm=$(npm --version)"; } >> "$OUT/SUMMARY.txt"
+{ echo "# ds-qa-round $(date -u +%FT%TZ) head=$(git rev-parse HEAD) node=$(node --version) npm=$(npm --version)"
+  echo "# ds-tree=$(git ls-files -s design/ak-default | sha256sum | cut -c1-16) worktree-changes-in-ds=$(git status --porcelain -- design/ak-default | wc -l)"; } >> "$OUT/SUMMARY.txt"
 step 01-build-1            "$D" node source/build.ts
 find "$D" -type f -not -path '*/node_modules/*' -print0 | sort -z | xargs -0 sha256sum | sed "s#$D/##" > "$OUT/build-1.sha256"
 step 02-build-2            "$D" node source/build.ts
 find "$D" -type f -not -path '*/node_modules/*' -print0 | sort -z | xargs -0 sha256sum | sed "s#$D/##" > "$OUT/build-2.sha256"
 if cmp -s "$OUT/build-1.sha256" "$OUT/build-2.sha256"; then echo "03-determinism             PASS" | tee -a "$OUT/SUMMARY.txt"; else echo "03-determinism             FAIL" | tee -a "$OUT/SUMMARY.txt"; fail=1; fi
 diff <(cd design/ak-default && find . -type f -not -path '*/node_modules/*' -print0 | sort -z | xargs -0 sha256sum | sed 's#\./##') "$OUT/build-2.sha256" > "$OUT/04-rebuild-vs-repo.diff"
-if [[ -s "$OUT/04-rebuild-vs-repo.diff" ]]; then echo "04-rebuild-equals-repo      DIFF (see 04-rebuild-vs-repo.diff)" | tee -a "$OUT/SUMMARY.txt"; else echo "04-rebuild-equals-repo      PASS" | tee -a "$OUT/SUMMARY.txt"; fi
+if [[ -s "$OUT/04-rebuild-vs-repo.diff" ]]; then echo "04-rebuild-equals-repo      FAIL (see 04-rebuild-vs-repo.diff)" | tee -a "$OUT/SUMMARY.txt"; fail=1; else echo "04-rebuild-equals-repo      PASS" | tee -a "$OUT/SUMMARY.txt"; fi
 step 05-npm-ci-qa          "$D/qa" npm ci --no-audit --no-fund
 step 06-playwright-chromium "$D/qa" npx --no-install playwright install chromium
 step 07-typecheck          "$D/qa" npm run typecheck
