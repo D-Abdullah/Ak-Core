@@ -26,6 +26,8 @@ Path to the current page in a 3+ level hierarchy.
 
 **Accessibility** — Role: navigation Keyboard: Tab through links. Screen reader: Landmark name; current page announced.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Use the page titles users see.  
 **Don't:** Session history as breadcrumbs.
 

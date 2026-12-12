@@ -27,6 +27,8 @@ Represents a person or organisation with initials or an icon; photos only when t
 
 **Accessibility** — Role: img or presentational Keyboard: n/a Screen reader: Name, never "avatar".
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Same tone for the same person.  
 **Don't:** Stock photos. Status by color only.
 

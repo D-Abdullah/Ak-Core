@@ -29,6 +29,8 @@ Web header: brand, main links, disclosure panels, language switch and one call t
 
 **Accessibility** — Role: banner + navigation Keyboard: Tab through; Enter/Space opens a panel; Escape closes. Screen reader: Main navigation landmark; expanded state.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Max ~6 top-level items. Sticky header must not hide focused content (WCAG 2.4.11).  
 **Don't:** Hover-only panels.
 

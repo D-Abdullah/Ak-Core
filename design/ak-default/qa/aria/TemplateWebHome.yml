@@ -21,8 +21,10 @@
     - region "احجز قاعتك واعرف السعر الكامل قبل أن تدفع":
       - paragraph: قاعات ومناسبات في القاهرة
       - heading "احجز قاعتك واعرف السعر الكامل قبل أن تدفع" [level=1]
+      - paragraph: تحقق من التوفر، وقارن الباقات، وثبّت موعدك بدفعة أولى قابلة للاسترداد حتى 7 أيام قبل المناسبة.
       - link "تحقق من التوفر":
         - /url: "#"
+      - paragraph: دفع آمن رد خلال ساعتين إلغاء مجاني حتى 7 أيام
       - img "مكان صورة القاعة"
     - paragraph: القاعات
     - heading "متاحة في مارس" [level=2]
@@ -76,8 +78,10 @@
     - region "Book your venue and see the full price before you pay":
       - paragraph: Venues and events in Cairo
       - heading "Book your venue and see the full price before you pay" [level=1]
+      - paragraph: Check availability, compare packages and hold your date with a first payment that is refundable up to 7 days before the event.
       - link "Check availability":
         - /url: "#"
+      - paragraph: Secure payment Reply within 2 hours Free cancellation up to 7 days
       - img "Venue photo slot"
     - paragraph: Venues
     - heading "Available in March" [level=2]

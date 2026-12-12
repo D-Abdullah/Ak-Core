@@ -28,6 +28,8 @@ Number field with − / + buttons for small whole-number ranges.
 
 **Accessibility** — Role: spinbutton Keyboard: Up/Down ±1, Page Up/Down ±10, Home/End min/max. Screen reader: Value and name; hint gives the range.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep targets ≥ 44 px on touch.  
 **Don't:** Hiding typed entry — users with large numbers must type.
 

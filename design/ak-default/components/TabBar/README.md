@@ -26,6 +26,8 @@ Bottom navigation between 3–5 top-level destinations; icon and label always.
 
 **Accessibility** — Role: navigation with aria-current="page" on the current item (web) / tab bar (native) Keyboard: Tab moves through items; Enter activates; order = visual order. Screen reader: "Bookings, current page" (web); "Bookings, tab, 2 of 4, selected" (native).
 
+**Forced colours** — The current tab keeps its top bar in Highlight, so it is not marked by colour and weight alone.
+
 **Do:** Remember each tab's scroll and stack.  
 **Don't:** Hiding labels.
 

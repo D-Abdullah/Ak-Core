@@ -24,6 +24,8 @@ Top banner while the app is open: who or what, one action, dismissable.
 
 **Accessibility** — Role: status Keyboard: Swipe up or Close; reachable by switch control. Screen reader: Title and detail announced once.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Deep-link to the object.  
 **Don't:** Stacking more than one.
 

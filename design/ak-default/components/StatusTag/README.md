@@ -28,6 +28,8 @@ State of an object as text, with tone and dot or icon. Color is never the only c
 
 **Accessibility** — Role: none (text) Keyboard: n/a Screen reader: Text read as is.
 
+**Forced colours** — The tone tint becomes a system background; the status is always a word plus an icon.
+
 **Do:** Use the user's words ("Awaiting payment").  
 **Don't:** Color-only dots.
 

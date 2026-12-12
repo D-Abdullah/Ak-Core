@@ -29,6 +29,8 @@ Navigable hierarchy with expand/collapse and selection.
 
 **Accessibility** — Role: tree Keyboard: Up/Down move; Right opens/enters, Left closes/goes to parent (swapped in RTL); Home/End; type-ahead. Screen reader: Level, position, expanded state.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Load children lazily with a loading row.  
 **Don't:** More than 4 levels.
 

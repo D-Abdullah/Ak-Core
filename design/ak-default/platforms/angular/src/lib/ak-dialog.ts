@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, Injectable } from '@angular/core';
 import { Dialog, DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
 import { AkButton } from './ak-button';
-import { akId } from './ids';
+import { AkIds } from './ids';
 
 export interface AkConfirmData {
   /** Set by AkDialogs.confirm(); the container's aria-labelledby/-describedby point at these. */
@@ -41,9 +41,10 @@ export class AkConfirmDialog {
 @Injectable({ providedIn: 'root' })
 export class AkDialogs {
   private readonly dialog = inject(Dialog);
+  private readonly ids = inject(AkIds);
   /** Resolves true only when the person chose the confirm action. */
   confirm(input: Omit<AkConfirmData, 'ids'>): Promise<boolean> {
-    const ids = { title: akId('dialog-title'), body: akId('dialog-body') };
+    const ids = { title: this.ids.next('dialog-title'), body: this.ids.next('dialog-body') };
     const data: AkConfirmData = { ...input, ids };
     const ref = this.dialog.open<boolean, AkConfirmData>(AkConfirmDialog, { data, role: 'alertdialog', ariaModal: true, ariaLabelledBy: ids.title, ariaDescribedBy: ids.body, autoFocus: '[cdkFocusInitial]', restoreFocus: true, backdropClass: 'ak-scrim', disableClose: false });
     return new Promise((resolve) => ref.closed.subscribe((v) => resolve(v === true)));

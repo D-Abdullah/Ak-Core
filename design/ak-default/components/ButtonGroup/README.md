@@ -27,6 +27,8 @@ Joins related buttons into one shape. As a toggle group it switches a view (aria
 
 **Accessibility** — Role: group or toolbar Keyboard: Toolbar: Tab enters once, Left/Right (mirrored in RTL) move, Space/Enter press. Screen reader: Group name, then button name and pressed state.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep 2–5 buttons. Use text labels; icon-only needs aria-label.  
 **Don't:** Mixing primary and secondary inside one group.
 

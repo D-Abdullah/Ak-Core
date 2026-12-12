@@ -28,6 +28,8 @@ One key figure with label, value, change and period.
 
 **Accessibility** — Role: group Keyboard: n/a Screen reader: Delta read as "+12% vs February".
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Abbreviate large numbers with full value on focus.  
 **Don't:** Color-only deltas.
 

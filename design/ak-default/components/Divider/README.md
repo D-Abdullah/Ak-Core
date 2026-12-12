@@ -31,6 +31,8 @@ A hairline rule that separates groups of content.
 
 **Accessibility** — Role: <hr> = separator; purely decorative rules get aria-hidden Keyboard: Not focusable. Screen reader: Separator (only when it marks a real break); labelled: 'or'.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Hide decorative rules from assistive technology.  
 **Don't:** Using a rule to fix spacing.
 

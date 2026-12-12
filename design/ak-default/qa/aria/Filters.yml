@@ -1,11 +1,13 @@
 - region "العربية":
   - paragraph: عوامل التصفية
-  - button "تصفية ، عاملان مفعّلان" [expanded]
+  - button "تصفية ، 3 عوامل مفعّلة" [expanded]
   - group "عوامل التصفية النشطة":
     - text: "الحالة: مؤكَّد"
     - 'button "إزالة الحالة: مؤكَّد"'
     - text: مارس 2027
     - button "إزالة مارس 2027"
+    - text: "القاعة: قاعة النيل الكبرى وتراس الحديقة المطل على النهر"
+    - 'button "إزالة القاعة: قاعة النيل الكبرى وتراس الحديقة المطل على النهر"'
     - button "مسح الكل"
   - status: 12 حجزًا
   - dialog "تصفية الحجوزات":
@@ -22,12 +24,14 @@
     - button "عرض 12 حجزًا"
 - region "English":
   - paragraph: Filters
-  - button "Filter , 2 active" [expanded]
+  - button "Filter , 3 active" [expanded]
   - group "Active filters":
     - text: "Status: Confirmed"
     - 'button "Remove Status: Confirmed"'
     - text: March 2027
     - button "Remove March 2027"
+    - text: "Venue: Grand Nile Ballroom and Riverside Garden Terrace"
+    - 'button "Remove Venue: Grand Nile Ballroom and Riverside Garden Terrace"'
     - button "Clear all"
   - status: 12 bookings
   - dialog "Filter bookings":

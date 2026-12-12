@@ -3200,6 +3200,17 @@
       "unit": "em"
      }
     }
+   },
+   "digits": {
+    "$type": "number",
+    "$value": 6,
+    "$description": "Inline size of the six digits of a one-time code in the mono face (relative to the font; plus six × size-otp-tracking).",
+    "$extensions": {
+     "com.ak-core": {
+      "css": "6ch",
+      "unit": "ch"
+     }
+    }
    }
   },
   "avatar": {
@@ -3261,6 +3272,24 @@
     "unit": "px"
    },
    "$description": "Default plot height of reference charts."
+  },
+  "dash": {
+   "length": {
+    "$type": "dimension",
+    "$value": {
+     "value": 4,
+     "unit": "px"
+    },
+    "$description": "Dash length of a dashed chart series (target, forecast)."
+   },
+   "gap": {
+    "$type": "dimension",
+    "$value": {
+     "value": 3,
+     "unit": "px"
+    },
+    "$description": "Gap between dashes of a dashed chart series."
+   }
   },
   "side": {
    "panel": {

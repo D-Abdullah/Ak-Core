@@ -26,6 +26,8 @@ Label–value pairs for one record.
 
 **Accessibility** — Role: description list Keyboard: Copy buttons in tab order. Screen reader: Term and value pairs.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Copy button for ids.  
 **Don't:** Dashes for empty values.
 

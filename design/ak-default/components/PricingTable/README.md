@@ -26,6 +26,8 @@ Compares 2–4 plans in one table with one recommended column and one action per
 
 **Accessibility** — Role: table Keyboard: Tab through actions. Screen reader: Row and column headers read with each cell.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Same order of rows in every plan.  
 **Don't:** Hiding fees in footnotes.
 

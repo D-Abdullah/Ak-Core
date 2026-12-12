@@ -25,6 +25,8 @@ A section of questions in users' words with a contact route beside it.
 
 **Accessibility** — Role: region + group Keyboard: Enter/Space toggles. Screen reader: Heading then questions.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Answer in the first sentence.  
 **Don't:** Marketing copy as answers.
 

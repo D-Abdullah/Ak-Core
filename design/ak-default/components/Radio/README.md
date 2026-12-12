@@ -26,6 +26,8 @@ One choice from 2–6 visible options.
 
 **Accessibility** — Role: radiogroup + radio Keyboard: Tab into group, arrows move and select. Screen reader: "x of n" announced natively.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Pre-select a safe default when one exists.  
 **Don't:** Radios for on/off.
 

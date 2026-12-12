@@ -29,6 +29,8 @@ Brief, non-blocking result of a user action, at the edge of the screen.
 
 **Accessibility** — Role: status in a pre-existing live region; alert for errors Keyboard: Toast never steals focus; F6/landmark to reach actions; Escape dismisses focused toast. Screen reader: Message announced once.
 
+**Forced colours** — The tone stripe becomes a system border; the tone is also given by the icon and the words.
+
 **Do:** Name the object and the result.  
 **Don't:** "Success!" without content. Covering the primary action at 375 px.
 

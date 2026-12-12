@@ -30,7 +30,9 @@ Typed date field with a calendar helper. Week start, month and day names come fr
 
 **Accessibility** — Role: textbox + dialog with grid Keyboard: Arrows day/week (mirrored in RTL), Page Up/Down month, Home/End week start/end, Enter selects, Escape closes to the field. Screen reader: Days read as "Sunday, 14 March 2027"; month change announced.
 
+**Forced colours** — The selected day is drawn in SelectedItem / SelectedItemText; today keeps its dot in CanvasText; disabled days stay struck through.
+
 **Do:** Parse 14-3-27, 14/03/2027 and Arabic-Indic digits.  
 **Don't:** Day/month/year dropdowns. Read-only field that only opens a calendar.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-focus`, `--color-action-primary-bg`, `--color-bg-hover`, `--color-bg-overlay`, `--color-bg-selected`, `--color-border-overlay`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-disabled`, `--color-text-muted`, `--color-text-on-accent`, `--color-text-primary`, `--density-control-height`, `--elevation-overlay`, `--focus-ring-offset`, `--font-text`, `--font-weight-medium`, `--font-weight-semibold`, `--radius-card`, `--radius-control`, `--radius-full`, `--size-field`, `--space-2`, `--space-24`, `--space-4`, `--space-inline-sm`, `--space-inset-sm`, `--space-stack-sm`, `--space-stack-xs`, `--z-popover`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-focus`, `--border-width-hairline`, `--color-action-primary-bg`, `--color-bg-hover`, `--color-bg-overlay`, `--color-bg-selected`, `--color-border-overlay`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-disabled`, `--color-text-muted`, `--color-text-on-accent`, `--color-text-primary`, `--density-control-height`, `--elevation-overlay`, `--focus-ring-offset`, `--font-text`, `--font-weight-medium`, `--font-weight-semibold`, `--radius-card`, `--radius-control`, `--radius-full`, `--size-field`, `--space-2`, `--space-24`, `--space-4`, `--space-inline-sm`, `--space-inset-sm`, `--space-stack-sm`, `--space-stack-xs`, `--z-popover`

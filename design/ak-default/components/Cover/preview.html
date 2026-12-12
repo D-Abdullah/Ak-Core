@@ -18,7 +18,7 @@
           font-family: var(--font-display); font-weight: 380; font-size: 80px; line-height: .92; letter-spacing: -0.02em;
           color: var(--color-text-primary); }
   .ver { position: absolute; inset-inline-start: 48px; inset-block-start: 40px; margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted); letter-spacing: 0.04em; }
-  .tag-ar { position: absolute; left: 48px; width: fit-content; inset-block-end: 64px; margin: 0; max-width: 440px; font-family: var(--font-text); font-size: 15px; line-height: var(--line-height-normal); color: var(--color-text-secondary); }
+  .tag-ar { position: absolute; inset-inline-start: 48px; /* the containing block (.cover) is LTR, so this is the left edge (css-logical: insets map by the containing block) */ width: fit-content; inset-block-end: 64px; margin: 0; max-width: 440px; font-family: var(--font-text); font-size: 15px; line-height: var(--line-height-normal); color: var(--color-text-secondary); }
   .tag { position: absolute; inset-inline-start: 48px; inset-block-end: 40px; margin: 0; max-width: 440px;
          font-family: var(--font-text); font-size: 14px; line-height: 1.4; color: var(--color-text-muted); }
 </style>

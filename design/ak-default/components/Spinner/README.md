@@ -27,6 +27,8 @@ Indeterminate progress for short waits (under about 2 seconds) inside a control 
 
 **Accessibility** — Role: The spinner is aria-hidden; the owner carries aria-busy and a status message Keyboard: Busy buttons stay focusable; repeated presses are ignored by the handler while aria-busy is true. Screen reader: 'Checking availability…' (status), not 'loading spinner'.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Say what is happening, not 'Loading'.  
 **Don't:** Disabling the button while busy (focus is lost and the label turns grey).
 

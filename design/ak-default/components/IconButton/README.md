@@ -30,6 +30,8 @@ Square button with an icon only. Always has an accessible name.
 
 **Accessibility** — Role: button Keyboard: Enter/Space; toggles flip aria-pressed. Screen reader: Announces label and "pressed/not pressed".
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Pair with a Tooltip carrying the same name. Mirror directional icons in RTL (arrows, chevrons, send).  
 **Don't:** Icon without name. Mirroring non-directional icons (search, clock, check).
 

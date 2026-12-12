@@ -26,6 +26,8 @@ Poster with a labelled play button; third-party player loads only after the pres
 
 **Accessibility** — Role: figure + button Keyboard: Enter/Space plays. Screen reader: Button names title and duration.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Captions in Arabic and English.  
 **Don't:** Video as the only source of key info.
 

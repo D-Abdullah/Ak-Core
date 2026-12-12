@@ -28,7 +28,9 @@ One input for a one-time code, styled as spaced digits. SMS autofill and paste w
 
 **Accessibility** — Role: textbox Keyboard: Standard. Screen reader: Label includes length and destination.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Offer another method (call, email) after 2 failures.  
 **Don't:** Time limits without a resend. Blocking paste.
 
-**Tokens used** (from `exports/ak-components.css`): `--color-text-secondary`, `--font-mono`, `--font-size-heading-sm`, `--size-otp-tracking`, `--space-inline-xs`, `--space-inset-md`
+**Tokens used** (from `exports/ak-components.css`): `--color-text-secondary`, `--font-mono`, `--font-size-heading-sm`, `--size-otp-digits`, `--size-otp-tracking`, `--space-inline-xs`, `--space-inset-md`

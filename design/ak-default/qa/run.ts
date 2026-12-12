@@ -1,5 +1,6 @@
 // AK Default — reproducible QA runner (Node >= 22.18 runs .ts without flags; Playwright + axe-core, versions pinned in qa/package.json).
 // Usage:  cd qa && npm ci && npx playwright install chromium && node run.ts [--modes light,dark,hc,hc-dark] [--only Button,Dialog] [--aria] [--visual [--compare dir]]
+// Containment (round 1, D-10): text cut without an ellipsis, flex/grid children escaping their container and text overflowing a visible box, at 320/390/640 and with text spacing.
 // Not covered: rings that appear only after a transition-delay (transitions are disabled to compare end states). Hover and pressed contrast is checked (first 40 interactive elements per page plus one per further variant; see states()). Needs people or devices: screen-reader speech, real devices, 200 % browser zoom beyond the 640 px reflow approximation.
 // --visual writes qa/visual/*.png (4 mode/width pairs); add --compare <baseline dir> to report pixel changes for review.
 // --aria compares each card's Playwright ARIA snapshot (names, roles, states) with qa/aria/<Card>.yml and fails on any difference; --aria --update rewrites them after review.
@@ -18,8 +19,12 @@ const ROOT = join(HERE, '..');
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const MODES = arg('modes', 'light,dark,hc,hc-dark').split(',');
 const ONLY = arg('only', '').split(',').filter(Boolean);
-// Accepted entries are scoped: rule + page (+ optional mode, + optional maxNodes for axe) so one entry cannot hide new failures (round 5, T-15)
-const ACCEPTED: { rule: string; page?: string; mode?: string; maxNodes?: number; reason: string }[] = JSON.parse(readFileSync(join(HERE, 'accepted.json'), 'utf8'));
+// Accepted entries are scoped: rule + page + mode (+ maxNodes, + detail pattern) so one entry cannot hide new failures (round 5, T-15).
+// Round 1 (D-10, Codex P2-01): page and mode are required, and reflow entries must bound the node count; an unscoped entry fails the run.
+type Accepted = { rule: string; page: string; mode: string; maxNodes?: number; detail?: string; reason: string };
+const ACCEPTED: Accepted[] = JSON.parse(readFileSync(join(HERE, 'accepted.json'), 'utf8'));
+const badAccepted = ACCEPTED.filter((a) => !a.page || !a.mode || !a.reason || (/horizontal-scroll|color-contrast|clipped/.test(a.rule) && a.maxNodes === undefined) || (/clipped|escapes/.test(a.rule) && !a.detail));
+if (badAccepted.length) { console.error(`qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes; clipping entries also need a detail pattern:\n${JSON.stringify(badAccepted, null, 1)}`); process.exit(2); }
 const HARNESS_NOISE = new Set(['landmark-one-main', 'page-has-heading-one', 'region', 'landmark-unique', 'landmark-main-is-top-level', 'landmark-no-duplicate-main', 'landmark-complementary-is-top-level']);
 
 const css = readFileSync(join(ROOT, 'tokens.css'), 'utf8') + readFileSync(join(ROOT, 'components', 'bundle.css'), 'utf8').replace(/@import url\([^)]*\);/g, '');
@@ -31,7 +36,9 @@ const page = (c: string, mode: string) => readFileSync(join(ROOT, 'components', 
 type Finding = { check: string; rule: string; page: string; mode: string; detail: string; nodes?: number };
 const findings: Finding[] = [];
 const counts: Record<string, number> = {};
-const add = (f: Finding) => { if (!ACCEPTED.some((a) => a.rule === f.rule && (!a.page || a.page === f.page) && (!a.mode || a.mode === f.mode) && (a.maxNodes === undefined || (f.nodes ?? 1) <= a.maxNodes))) findings.push(f); };
+const used = new Set<Accepted>();
+const add = (f: Finding) => { const hit = ACCEPTED.find((a) => a.rule === f.rule && a.page === f.page && a.mode === f.mode && (a.maxNodes === undefined || (f.nodes ?? 1) <= a.maxNodes) && (a.detail === undefined || new RegExp(a.detail).test(f.detail)));
+  if (hit) used.add(hit); else findings.push(f); };
 const bump = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
 
 // In-page helpers (run in the browser)
@@ -73,18 +80,44 @@ const CONTRAST = `(() => { // round 5, T-14: SVG text (axe skips it) and WCAG 1.
   return bad.slice(0, 8); })()`;
 const CLIPPED = `(() => [...document.querySelectorAll('.pv-panel *, .pv-mode *, body > *')].filter((e) => {
   if (e.closest('.ak-sr-only') || e.classList.contains('ak-sr-only') || e.matches('input, textarea, select')) return false;
-  const s = getComputedStyle(e); if (/inset\\(50%\\)/.test(s.clipPath) || !/hidden|clip/.test(s.overflowX + s.overflowY)) return false; // only the visually-hidden pattern (clip-path: inset(50%)) is skipped (round 5, T-16)
+  const s = getComputedStyle(e); if (/inset\\(50%\\)/.test(s.clipPath) || !/hidden|clip/.test(s.overflowX + s.overflowY)) return false;
+  if (s.textOverflow === 'ellipsis' && /nowrap|pre/.test(s.whiteSpace) && !(e.scrollHeight > e.clientHeight + 1 && /hidden|clip/.test(s.overflowY))) return false; // single-line ellipsis: judged by CONTAIN (needs the full text in a title) // only the visually-hidden pattern (clip-path: inset(50%)) is skipped (round 5, T-16)
   return e.scrollWidth > e.clientWidth + 1 || (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1);
-}).slice(0, 5).map((e) => (e.className && e.className.baseVal === undefined ? e.className : e.tagName).toString().slice(0, 60)))()`;
+}).slice(0, 40).map((e) => (e.className && e.className.baseVal === undefined ? e.className : e.tagName).toString().slice(0, 60)))()`;
+// Round 1 (D-10, P2-01): nodes = outermost elements that stick out of the viewport, so an accepted artboard cannot hide a second overflow
+const OVERFLOWERS = `(() => { const W = document.documentElement.clientWidth; const out = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > W + 1 || r.left < -1); };
+  const all = [...document.body.querySelectorAll('*')].filter((e) => !e.closest('.ak-sr-only') && out(e) && !(e.parentElement && e.parentElement !== document.body && out(e.parentElement)));
+  return all.map((e) => (e.className && e.className.baseVal === undefined ? e.className : e.tagName).toString().slice(0, 40)); })()`;
+// Round 1 (D-10, DD-02): containment. (a) text cut by overflow clip/hidden without a real single-line ellipsis; (b) children that escape a flex or grid
+// container in the inline axis (long strings pushing past neighbours: grid/flex items keep min-size:auto); (c) text that overflows a visible box.
+const CONTAIN = `(() => { const bad = []; const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const name = (e) => (e.className && e.className.baseVal === undefined && e.className ? e.className : e.tagName).toString().trim().split(/\\s+/)[0].slice(0, 40);
+  const scope = [...document.querySelectorAll('.pv-panel *, .pv-mode *')].filter((e) => !e.closest('.ak-sr-only, [aria-hidden="true"], svg, [hidden]') && !e.matches('input, textarea, select, option, br, wbr, progress, meter') && vis(e));
+  let ellipsis = 0;
+  for (const e of scope) { const s = getComputedStyle(e);
+    if (/inset\\(50%\\)/.test(s.clipPath)) continue;
+    const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (/hidden|clip/.test(s.overflowX) && text) { const rg = document.createRange(); rg.selectNodeContents(e); const t = rg.getBoundingClientRect(); const r = e.getBoundingClientRect();
+      if (t.right > r.right + 1 || t.left < r.left - 1) { const full = e.textContent.trim(), title = e.getAttribute('title') || (e.parentElement && e.parentElement.getAttribute('title')) || '';
+        if (!(s.textOverflow === 'ellipsis' && /nowrap|pre/.test(s.whiteSpace))) bad.push('text cut without ellipsis: ' + name(e));
+        else if (!title.includes(full)) bad.push('ellipsis without the full text in a title: ' + name(e)); else ellipsis++; } }
+    else if (s.overflowX === 'visible' && text && s.display !== 'inline' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) bad.push('text overflows its box: ' + name(e));
+    if (/flex|grid/.test(s.display) && s.overflowX === 'visible') { const r = e.getBoundingClientRect();
+      for (const c of e.children) { const cs = getComputedStyle(c); if (!vis(c) || c.closest('.ak-sr-only') || /absolute|fixed/.test(cs.position) || cs.transform !== 'none' || parseFloat(cs.marginLeft) < 0 || parseFloat(cs.marginRight) < 0) continue; // a negative margin is a designed outdent (optical alignment of icon buttons)
+        const q = c.getBoundingClientRect(); if (q.right > r.right + 1 || q.left < r.left - 1) { bad.push('escapes ' + name(e) + ': ' + name(c)); break; } } } }
+  return { bad: [...new Set(bad)].slice(0, 8), ellipsis }; })()`;
 const TARGET_SEL = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=option], [role=switch], [role=checkbox], [role=radio], [role=link], [role=menuitem], [tabindex="0"]';
-const TARGETS = `(() => [...document.querySelectorAll('${TARGET_SEL}')].filter((e) => {
+// Round 1 (D-10, Codex P2-02): a checkbox or radio with a label is measured by its label (the visible target), not skipped
+const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label') || (e.labels && e.labels[0]); if (l) return l; } return e; };
+  const els = [...new Set([...document.querySelectorAll('${TARGET_SEL}')].map(box))];
+  return els.filter((e) => {
   const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; if (r.width >= 24 && r.height >= 24) return false;
   if (e.matches('a') && getComputedStyle(e).display === 'inline' && e.parentElement && /^(P|LI|DD|TD|SPAN|LABEL)$/.test(e.parentElement.tagName) && e.parentElement.textContent.trim().length > e.textContent.trim().length) return false; // inline-link exception: links inside a sentence only
-  if (e.closest('.ak-sr-only') || getComputedStyle(e).opacity === '0' || e.matches('input[type=checkbox], input[type=radio]') && e.closest('label')) return false; // the visible label is the target
+  if (e.closest('.ak-sr-only') || getComputedStyle(e).opacity === '0') return false;
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2; // spacing exception: 24px circle around the centre hits no other target
-  return [...document.querySelectorAll('${TARGET_SEL}')].some((o) => { if (o === e) return false; const q = o.getBoundingClientRect(); if (!q.width) return false;
+  return els.some((o) => { if (o === e || o.contains(e) || e.contains(o)) return false; const q = o.getBoundingClientRect(); if (!q.width) return false;
     const dx = Math.max(q.left - cx, 0, cx - q.right), dy = Math.max(q.top - cy, 0, cy - q.bottom); return Math.hypot(dx, dy) < 12; });
-}).slice(0, 5).map((e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30)))()`;
+}).slice(0, 5).map((e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30)); })()`;
 // Runs in the browser (passed as a function so Playwright can hand it the two screenshots)
 const RING_CONTRAST = async ([a, b]: [string, string]): Promise<number> => {
   const g: any = globalThis;
@@ -202,8 +235,9 @@ for (const c of pages) {
   for (const width of [320, 390, 640]) { // 320 = 400 % zoom of 1280 (WCAG 1.4.10); 640 = 200 % zoom (1.4.4)
     const { pg, ctx } = await open(c, 'light', width);
     const sw = await pg.evaluate('document.documentElement.scrollWidth'); bump(`reflow pages @${width}`);
-    if (sw > width + 1) add({ check: 'reflow', rule: 'horizontal-scroll', page: c, mode: `${width}px`, detail: `scrollWidth ${sw}` });
-    for (const el of await pg.evaluate(CLIPPED)) add({ check: 'reflow', rule: 'clipped-content', page: c, mode: `${width}px`, detail: el });
+    if (sw > width + 1) { const o: string[] = await pg.evaluate(OVERFLOWERS); add({ check: 'reflow', rule: 'horizontal-scroll', page: c, mode: `${width}px`, detail: `scrollWidth ${sw}; ${o.slice(0, 5).join(', ')}`, nodes: Math.max(1, o.length) }); }
+    { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'reflow', rule: 'clipped-content', page: c, mode: `${width}px`, detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); } // one finding per page and width, counted (round 1, P2-01)
+    { const k = await pg.evaluate(CONTAIN); bump(`ellipsis truncations @${width}`, k.ellipsis); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'content-escapes' : 'text-clipped', page: c, mode: `${width}px`, detail: b }); }
     if (width === 320) for (const t of await pg.evaluate(TARGETS)) add({ check: 'target-size', rule: 'target-size', page: c, mode: '320px', detail: t });
     await ctx.close();
   }
@@ -215,11 +249,15 @@ for (const c of pages) {
       if (cmp && existsSync(join(cmp, file)) && !png.equals(readFileSync(join(cmp, file)))) add({ check: 'visual', rule: 'visual-change', page: c, mode: `${mode} ${width}px`, detail: file });
       await ctx.close(); } }
   { const { pg, ctx } = await open(c, 'light', 1280); await pg.addStyleTag({ content: TEXT_SPACING }); await pg.waitForTimeout(100); bump('text-spacing pages');
-    for (const el of await pg.evaluate(CLIPPED)) add({ check: 'text-spacing', rule: 'text-spacing-clipped', page: c, mode: '1280px', detail: el }); await ctx.close(); }
+    { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'text-spacing', rule: 'text-spacing-clipped', page: c, mode: '1280px', detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); }
+    { const k = await pg.evaluate(CONTAIN); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'text-spacing-escapes' : 'text-spacing-text-clipped', page: c, mode: '1280px', detail: b }); }
+    await ctx.close(); }
   process.stdout.write('.');
 }
 await browser.close();
 mkdirSync(join(HERE, 'results'), { recursive: true });
+// an accepted entry that matched nothing in a full run is stale: it must be removed, not kept as a blanket exception (round 1, P2-01)
+if (!ONLY.length && MODES.length === 4) for (const a of ACCEPTED) if (!used.has(a)) findings.push({ check: 'accepted', rule: 'accepted-unused', page: a.page, mode: a.mode, detail: `qa/accepted.json entry for ${a.rule} matched nothing; remove it` });
 const summary = { pages: pages.length, modes: MODES, counts, findings };
 writeFileSync(join(HERE, 'results', 'latest.json'), JSON.stringify(summary, null, 1));
 console.log(`\n${pages.length} pages · ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' · ')}`);

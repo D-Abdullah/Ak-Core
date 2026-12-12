@@ -388,6 +388,7 @@ size-dialog-sm,size.dialog.sm,--size-dialog-sm,theme.size.dialog.sm,semantic
 size-dialog-md,size.dialog.md,--size-dialog-md,theme.size.dialog.md,semantic
 size-dialog-lg,size.dialog.lg,--size-dialog-lg,theme.size.dialog.lg,semantic
 size-otp-tracking,size.otp.tracking,--size-otp-tracking,theme.size.otp.tracking,primitive
+size-otp-digits,size.otp.digits,--size-otp-digits,theme.size.otp.digits,primitive
 size-avatar-xs,size.avatar.xs,--size-avatar-xs,theme.size.avatar.xs,primitive
 size-avatar-sm,size.avatar.sm,--size-avatar-sm,theme.size.avatar.sm,primitive
 size-avatar-md,size.avatar.md,--size-avatar-md,theme.size.avatar.md,primitive
@@ -395,6 +396,8 @@ size-avatar-lg,size.avatar.lg,--size-avatar-lg,theme.size.avatar.lg,primitive
 size-slider-track,size.slider.track,--size-slider-track,theme.size.slider.track,primitive
 size-slider-thumb,size.slider.thumb,--size-slider-thumb,theme.size.slider.thumb,primitive
 size-chart,size.chart,--size-chart,theme.size.chart,primitive
+size-dash-length,size.dash.length,--size-dash-length,theme.size.dash.length,primitive
+size-dash-gap,size.dash.gap,--size-dash-gap,theme.size.dash.gap,primitive
 size-side-panel,size.side.panel,--size-side-panel,theme.size.side.panel,primitive
 size-progress,size.progress,--size-progress,theme.size.progress,primitive
 size-chat,size.chat,--size-chat,theme.size.chat,primitive

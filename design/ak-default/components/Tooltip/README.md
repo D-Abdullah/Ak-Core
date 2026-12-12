@@ -27,6 +27,8 @@ Short label or shortcut shown on hover and focus.
 
 **Accessibility** — Role: tooltip Keyboard: Shows on focus; Escape hides without moving focus. Screen reader: Via aria-labelledby or aria-describedby.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep under ~80 characters.  
 **Don't:** Tooltips on disabled controls as the only reason. Tooltips on touch as the only path.
 

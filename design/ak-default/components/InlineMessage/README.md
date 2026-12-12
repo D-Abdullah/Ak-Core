@@ -25,6 +25,8 @@ The smallest message, placed right next to the object it is about.
 
 **Accessibility** — Role: status (when it changes) Keyboard: n/a Screen reader: Polite announcement for status changes only.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Put it where the eye already is.  
 **Don't:** A toast for something that belongs to one row.
 

@@ -24,6 +24,8 @@ List of actions about one object from the bottom, with a separate Close.
 
 **Accessibility** — Role: menu (in dialog) Keyboard: Close last; Escape/back closes. Screen reader: Title then items.
 
+**Forced colours** — The focus outline is drawn inside each item because the sheet groups clip their overflow.
+
 **Do:** Name the object in the title.  
 **Don't:** More than 6 actions.
 

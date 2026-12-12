@@ -1,4 +1,4 @@
-# QA report — Batch 8 (1.0.0), independent audit 1 (1.0.1) and 1.1.0
+# QA report — AK Default: history from Batch 8 (§1–§12, old numbers 1.0.0–1.4.0 = 0.11.0–0.15.0) and the current release 1.0.0 (§13–§14)
 
 > **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The current release is 1.0.0 (content equal to 0.15.0), IMPLEMENTED and pending owner approval (D-07); it is not covered by any claim below. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
 
@@ -456,3 +456,32 @@ Date: 2026-12-08. Author: Claude (AK-PREP writer). Status: IMPLEMENTED, independ
 **Re-check.** A scratch copy with the fixes ran `node run.ts --aria` on 111 pages, with 444 axe runs and 111 ARIA snapshots: `QA OK: 0 findings outside qa/accepted.json`. The ARIA snapshots did not change. The full gate is in `ai/prep/evidence/ds-1.0.0/round-1/`.
 
 **Still open.** Fonts are not shipped (CONFLICT-PREP-010), so QA runs on fallback fonts unless `FONT_CSS` is set. A QA run with the real IBM Plex faces needs a pinned source whose licence has been checked (SIL OFL 1.1, see `exports/fonts/README.md`).
+
+## 14. 1.0.0 — D-10 round 1 fixes
+
+Date: 2026-12-12. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-review (round 2) pending. Input: round-1 reviews of commit c18b031 in `ai/prep/evidence/ds-1.0.0/round-1/` — Codex (P1-01…P3-02), ds-design-auditor (DD-01…DD-16) and ds-tech-auditor (DT-01…DT-16; DT-02 SHA256SUMS and DT-11 gate script are handled by the orchestrator, not here).
+
+**Corrections to §13.** (1) "The ellipsis still renders" was true only for blocks: chips, list text and file names are flex or grid items, which keep `min-inline-size: auto` unless they are scroll containers. `overflow: hidden` had made them scroll containers (minimum 0); `overflow-x: clip` does not, so long text pushed past its neighbours with no ellipsis (DD-01, a regression of d91eb1f). (2) The runner could not see it: with `overflow-x: clip` the scroll width equals the client width, and no card had long strings (DD-02). (3) README and `migration.md` said 1.0.0 content equals 0.15.0; it does not (DT-01).
+
+**What changed** (full list in the 1.0.0 changelog in `governance/governance.md` and in `governance/migration.md`):
+
+| Area | Findings | Change |
+| --- | --- | --- |
+| Truncation and containment | DD-01, DD-02, DD-03, DD-11 | `min-inline-size: 0` and `minmax(0, 1fr)` tracks where text must shrink; chips keep a real single-line ellipsis with the full value in `title`; List text, Card titles and file names wrap (decision: nothing is hidden). Long-string fixtures in List, FileUpload, Filters, MultiSelect, Card. |
+| QA runner | DD-02, P2-01, P2-02 | New containment check (text cut without ellipsis, ellipsis without full text in `title`, flex/grid children escaping their container, text overflowing a visible box) at 320/390/640 px and with text spacing; checkbox/radio labels measured as targets; scoped and bounded `qa/accepted.json` (page + mode required, `maxNodes` for reflow/contrast/clipping, `detail` for clipping, unused entries fail a full run); horizontal scroll counts the elements that stick out. |
+| Forced colours | P2-03, DD-05, DT-07 | Menu-item focus outline; current page, selected/in-range day, current nav item in `SelectedItem` or outlines; every guideline states its forced-colours behaviour. |
+| Motion | P2-04, DD-06, DT-05 | Dialog/toast entrance and TopNav chevron only without reduced motion; indeterminate progress mirrors in RTL. |
+| Targets | P2-05, P3-01 | Chip remove 24 px (44 px hit area on touch); Expo controls `minWidth` 48. |
+| Grid | DD-04 | `scroll-padding` for frozen columns and the sticky header, header z-order above frozen cells, one frozen column below 768 px (checked: `scrollIntoView` of every cell at 390 px leaves it clear of the frozen column in both directions). |
+| Tokens, exports, build | P1-01, P1-02, P1-03, DT-03, DT-04 | Expo `sizeRelative` instead of `null`; contrast composites alpha and fails a pair without a result; shadows and light scrim follow the brand neutral; lint covers `var()` fallbacks, all length units, angles, named colours, SVG stroke lengths and physical left/right; three raw values replaced by tokens or logical CSS. |
+| Platforms | P3-02, DT-16 | Angular busy guard as a capture listener; `akId()` from a root `AkIds` service. |
+| Cards and copy | DD-07…DD-10, DD-12…DD-16, DT-06, DT-08 | See the changelog; decisions (accent wording, wrap vs ellipsis, Batch 8 status, id generator) are listed there. |
+| Docs | DT-01, DT-09, DT-10, DT-12…DT-15 | README, migration, CI example (paths, Node 24.16.0, actions pinned by SHA, verified with `gh api` 2026-12-12), `qa/package.json`, `design-system.json`, this report's title; `qa/results/latest.json` is now a full run. |
+
+**Containment fixes the new check found beyond the reported cards** (all fixed in CSS, none accepted): popover head and actions, combobox listbox at 320 px, date-picker popover box sizing, toast text squeezed by its actions on phones, date-range calendar with text spacing, Stepper current label on phones, KpiStat figures, alert body, full-width buttons in the drawer footer, button labels with text spacing (buttons now wrap instead of overflowing), the phone frame in APP state cards.
+
+**ARIA snapshots changed on purpose (reviewed one by one):** Card, ColorRoles, DataViz, FileUpload, Filters, List, MultiSelect, TemplateAppStates, TemplateBookingFlow, TemplateWebHome — each diff only adds the new fixtures/states, the RTL card, the APP shell landmarks, the hero lead and proof line, or the corrected copy ("Balance before the event", fixture price). No other card's tree changed.
+
+**Re-check.** Same method as §13: a scratch copy ran the build, `npm run typecheck`, `npm run platforms` and `node run.ts --aria` on all 111 cards, then `tooling/validators/ds-qa-round.sh ai/prep/evidence/ds-1.0.0/round-2-gate` rebuilt and re-ran everything from a clean copy. Results, logs and counts are in that directory (`SUMMARY.txt`, `11-qa.log`, `qa-results/latest.json`); `qa/results/latest.json` in this folder is the gate's full run. Not covered, as before: real web fonts (CONFLICT-PREP-010), screen readers and devices.
+
+**Still open (owner decisions).** `size.sidebar.rail` sits under the token `size.sidebar` in the DTCG export (since 0.x); fixing it renames a DTCG path. The four round-1 decisions in the changelog (wrap instead of ellipsis, accent wording, Batch 8 status, id service) can be revisited.

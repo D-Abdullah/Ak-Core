@@ -26,6 +26,8 @@ The single most common create action on a screen, floating above content and the
 
 **Accessibility** — Role: button Keyboard: Reachable in focus order after content. Screen reader: Name announced.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep clear of the tab bar and safe area.  
 **Don't:** FAB covering the last list row (add bottom padding).
 

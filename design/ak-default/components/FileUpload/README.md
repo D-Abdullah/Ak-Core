@@ -28,6 +28,8 @@ Choose or drop files; limits shown before choosing; each file shows progress, su
 
 **Accessibility** — Role: group (input type=file) Keyboard: The file button is focusable; drag is never required (WCAG 2.5.7). Screen reader: Each file result announced politely.
 
+**Forced colours** — The drop zone shows the focus of its hidden file input as a Highlight outline.
+
 **Do:** Keep good files when one fails.  
 **Don't:** Rejecting after the whole batch uploads.
 

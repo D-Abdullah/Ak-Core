@@ -25,6 +25,8 @@ Static location preview with address, directions and landmarks; interactive map 
 
 **Accessibility** — Role: region Keyboard: Directions and show-map buttons. Screen reader: Address read as text.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Give landmarks and parking.  
 **Don't:** Map as the only address.
 

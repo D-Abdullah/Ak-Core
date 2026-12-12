@@ -29,6 +29,8 @@ Conversation with an AI assistant (DS-38): labelled as AI, sources on factual an
 
 **Accessibility** — Role: log + form Keyboard: Enter sends, Shift+Enter new line; Escape stops generating. Screen reader: Assistant messages read after they finish, not token by token.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Show sources and time of data.  
 **Don't:** Human names or faces for the AI. Actions without confirmation.
 

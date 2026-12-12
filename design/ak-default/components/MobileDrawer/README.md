@@ -26,6 +26,8 @@ Modal navigation panel for phones and tablets, from the inline start.
 
 **Accessibility** — Role: dialog (modal) Keyboard: Focus to close button on open; Escape closes; focus returns to the menu button. Screen reader: "Menu, dialog".
 
+**Forced colours** — The current item is drawn in SelectedItem / SelectedItemText with its start bar.
+
 **Do:** Leave a tap-out edge (≥ 48 px).  
 **Don't:** Swipe-only close.
 

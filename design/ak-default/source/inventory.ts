@@ -1,4 +1,4 @@
-// Component inventory — the contract for Batches 1–7. Status: IMPLEMENTED (reference CSS + preview + guidelines) or PLANNED.
+// Component inventory — the contract for Batches 1–8 (all in the owner-approved 0.15.0 content). A new batch is IMPLEMENTED until the owner approves it.
 // Angular column: primitive to build on (Angular CDK, @angular/aria headless directives — names to re-verify at AK1).
 // RN column: Expo / React Native base. ARIA: WAI-ARIA Authoring Practices pattern.
 export type Inv = { name: string; batch: number; platforms: string; aria: string; angular: string; rn: string };

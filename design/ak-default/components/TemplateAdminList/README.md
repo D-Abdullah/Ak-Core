@@ -24,6 +24,8 @@ Admin list page: sidebar, page head with one primary action, KPIs, filters, grid
 
 **Accessibility** — Role: page Keyboard: Search reachable with "/". Screen reader: Result count announced.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** One primary action in the head.  
 **Don't:** Toolbar full of toggles.
 

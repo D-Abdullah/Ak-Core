@@ -12,10 +12,10 @@
   },
   "groups": [],
   "lastChange": {
-    "at": "2026-12-05T12:58:51Z",
-    "by": "Abdullah Khaled",
-    "note": "0.15.0 (numbered 1.4.0 before the D-08 renumbering of 2026-12-08) \u2014 T-08 (0.14.0), reproducible QA, Angular and Expo reference kits, hover/pressed contrast; independent rounds 5\u20139; scorecard 88/100, APPROVED by the owner 2026-12-05",
-    "via": "Cowork"
+    "at": "2026-12-12T00:00:00Z",
+    "by": "AK-Core Orchestrator (Claude Code)",
+    "note": "1.0.0 \u2014 0.15.0 (APPROVED by the owner 2026-12-05) plus the D-10 round 0 and round 1 fixes (component CSS, QA runner containment and target checks, build gates, platform kits, cards); IMPLEMENTED, pending owner approval (D-07)",
+    "via": "Claude Code"
   },
   "layout": "files",
   "libraries": [],

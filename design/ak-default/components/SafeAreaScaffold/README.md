@@ -26,6 +26,8 @@ APP screen skeleton: safe areas for status bar and home indicator, header, scrol
 
 **Accessibility** — Role: main + navigation Keyboard: Hardware keyboard and switch control follow visual order. Screen reader: Screen title announced on navigation.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Touch density (48 controls, 44 minimum targets).  
 **Don't:** Content under the status bar or home indicator.
 

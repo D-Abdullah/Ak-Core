@@ -24,6 +24,8 @@ Partner or client logos in muted tone, only with written permission (DS-39).
 
 **Accessibility** — Role: list Keyboard: n/a Screen reader: Names read from labels.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep a permission record per logo.  
 **Don't:** Animating marquees.
 

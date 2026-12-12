@@ -26,6 +26,8 @@ Shows an average with count, or lets a user rate 1–5.
 
 **Accessibility** — Role: img (display) / radiogroup (input) Keyboard: Arrows move between ratings. Screen reader: "4.6 of 5, 128 reviews".
 
+**Forced colours** — The focused star is outlined in Highlight; the value is also given as text.
+
 **Do:** Always show the count.  
 **Don't:** Stars without a number.
 

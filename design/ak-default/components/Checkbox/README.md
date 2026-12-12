@@ -31,6 +31,8 @@ Independent on/off choices, or select-all with mixed state.
 
 **Accessibility** — Role: checkbox Keyboard: Space toggles. Screen reader: Checked / not checked / mixed.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Label the whole row (click target ≥ 24 px, 44 px on touch).  
 **Don't:** Pre-checked consent.
 

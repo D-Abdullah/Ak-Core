@@ -2,7 +2,7 @@
   "name": "ak-default-qa",
   "private": true,
   "type": "module",
-  "description": "Reproducible QA for AK Default: axe-core in four modes, id references, keyboard focus walk (incl. forced colors), reflow at 320/640 px, text spacing, target size.",
+  "description": "Reproducible QA for AK Default: axe-core in four modes, id references, keyboard focus walk (incl. forced colors), hover/pressed contrast, reflow and containment at 320/390/640 px, text spacing, target size (labels of checkboxes and radios included), ARIA snapshots.",
   "engines": {
     "node": ">=22.18"
   },

@@ -29,6 +29,8 @@ Shows how far a task is, or that it is running when the length is unknown.
 
 **Accessibility** — Role: progressbar Keyboard: n/a Screen reader: Label and value; announce start and end, not every percent.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Say what happens after it finishes.  
 **Don't:** Fake progress that stalls at 99%.
 

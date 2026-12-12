@@ -113,6 +113,7 @@ WCAG 2.x ratio (✓ = meets the requirement for that mode) and APCA Lc (advisory
 | `color-text-on-accent` | `color-action-primary-bg-active` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ / Lc -100.9 | 10.91 ✓ / Lc 71.6 | 16.36 ✓ / Lc -104.3 | 9.85 ✓ / Lc 66.3 |
 | `color-action-destructive-text` | `color-action-destructive-bg-active` | text ≥ 4.5 (HC ≥ 7) | 13.91 ✓ / Lc -101.4 | 10.12 ✓ / Lc 67.9 | 16.36 ✓ / Lc -104.3 | 9.85 ✓ / Lc 66.3 |
 | `color-action-secondary-text` | `color-action-secondary-bg-active` | text ≥ 4.5 (HC ≥ 7) | 12.85 ✓ / Lc 86.3 | 11.96 ✓ / Lc -90.1 | 13.85 ✓ / Lc 91 | 13.07 ✓ / Lc -91.3 |
+| `color-action-ghost-text` | `color-action-ghost-bg` | text ≥ 4.5 (HC ≥ 7) | 15.64 ✓ / Lc 99 | 15.71 ✓ / Lc -93.3 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
 | `color-action-ghost-text` | `color-action-ghost-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 13.85 ✓ / Lc 91 | 13.07 ✓ / Lc -91.3 | 14.63 ✓ / Lc 94.5 | 14.05 ✓ / Lc -92.2 |
 | `color-action-ghost-text` | `color-action-ghost-bg-active` | text ≥ 4.5 (HC ≥ 7) | 12.85 ✓ / Lc 86.3 | 11.96 ✓ / Lc -90.1 | 13.85 ✓ / Lc 91 | 13.07 ✓ / Lc -91.3 |
 | `color-action-secondary-border` | `color-bg-surface` | UI ≥ 3 | 4.65 ✓ / Lc 71.5 | 4.55 ✓ / Lc -33.7 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |

@@ -23,9 +23,11 @@ Vertical rows for people, messages or records with one primary line and one seco
 | State | Behaviour |
 | --- | --- |
 | hover | bg-hover on linked rows. |
-| long text | Ellipsis + full text available. |
+| long text | Wraps onto more lines (names, emails and ids break anywhere); nothing is cut off (decision D-10 round 1: wrap, not ellipsis). |
 
 **Accessibility** — Role: list Keyboard: Tab to each link and action. Screen reader: List with item count.
+
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 
 **Do:** Relative times with exact time on hover/focus.  
 **Don't:** More than one inline action per row.

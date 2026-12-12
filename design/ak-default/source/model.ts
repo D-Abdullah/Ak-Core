@@ -95,9 +95,13 @@ DIV_L.forEach((v, i) => { PRIMS[`palette-div-${i + 1}`] = { ...oklchHex(...v), n
 DIV_D.forEach((v, i) => { PRIMS[`palette-div-dark-${i + 1}`] = { ...oklchHex(...v), note: `diverging ${i + 1}, dark-tuned` }; });
 
 const hexToRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const ink = hexToRgb(PRIMS['palette-neutral-12'].hex).join(', '); // shadow tint follows brand.neutral.temperature
+// Shadow tint and the light scrim follow brand.neutral.temperature: they are computed from the active brand's palette-neutral-12,
+// so a brand layer that swaps the primitives also re-tints them (round 1, D-10, Codex P1-03; see buildShadows below).
+export const inkOf = (prims: Record<string, { hex: string }>) => hexToRgb(prims['palette-neutral-12'].hex).join(', ');
+const ink = inkOf(PRIMS);
 export const SHADOW_INK_LIGHT = ink;
-ALPHA['palette-scrim-light'] = `rgba(${ink}, 0.48)`;
+export const scrimLight = (prims: Record<string, { hex: string }>) => `rgba(${inkOf(prims)}, 0.48)`;
+ALPHA['palette-scrim-light'] = scrimLight(PRIMS);
 ALPHA['palette-scrim-dark'] = 'rgba(6, 5, 4, 0.64)';
 ALPHA['palette-scrim-hc'] = 'rgba(0, 0, 0, 0.8)';
 ALPHA['palette-transparent'] = 'rgba(0, 0, 0, 0)';
@@ -254,20 +258,27 @@ export const RADIUS: Row[] = [
   ['radius-dialog', '12px', 'Semantic: dialogs, drawers, sheets.', 'radius-lg'],
   ['radius-pill', '9999px', 'Semantic: status pills, avatar, switch track.', 'radius-full'],
 ];
-export const SHADOW: Record<string, { light: string; dark: string; hc: string; 'hc-dark': string; usage: string; aliasOf?: string }> = {};
-const sh = (al: number[]) => `0 ${al[0]}px ${al[1]}px rgba(${ink}, ${al[2]}), 0 ${al[3]}px ${al[4]}px rgba(${ink}, ${al[5]})`;
-const shd = (top: number, y: number, b: number, o: number) => `0 1px 0 rgba(255, 255, 255, ${top}) inset, 0 ${y}px ${b}px rgba(0, 0, 0, ${o})`;
-const SH: [string, string, string, string][] = [
-  ['elevation-0', 'none', 'none', 'Flat. Default for cards (border instead).'],
-  ['elevation-1', sh([1, 2, 0.06, 1, 1, 0.04]), shd(0.03, 1, 2, 0.3), 'Resting controls above content (segmented thumb, switch knob).'],
-  ['elevation-2', sh([2, 4, 0.05, 4, 12, 0.06]), shd(0.04, 4, 12, 0.32), 'Raised cards on hover, sticky headers.'],
-  ['elevation-3', sh([4, 8, 0.05, 12, 24, 0.08]), shd(0.05, 8, 24, 0.4), 'Menus, popovers, dropdowns, toasts.'],
-  ['elevation-4', sh([8, 16, 0.06, 24, 48, 0.1]), shd(0.05, 16, 40, 0.48), 'Dialogs, drawers, bottom sheets.'],
-  ['elevation-5', sh([12, 24, 0.08, 40, 80, 0.14]), shd(0.06, 24, 64, 0.56), 'Command palette, full-screen takeovers.'],
-];
-for (const [k, l, d, u] of SH) SHADOW[k] = { light: l, dark: d, hc: 'none', 'hc-dark': 'none', usage: u };
-for (const [k, of, u] of [['elevation-raised', 'elevation-2', 'Semantic: raised cards, sticky headers.'], ['elevation-overlay', 'elevation-3', 'Semantic: menus, popovers, toasts.'], ['elevation-dialog', 'elevation-4', 'Semantic: dialogs, drawers, sheets.'], ['elevation-palette', 'elevation-5', 'Semantic: command palette.']])
-  SHADOW[k] = { ...SHADOW[of], usage: u, aliasOf: of };
+export type ShadowRow = { light: string; dark: string; hc: string; 'hc-dark': string; usage: string; aliasOf?: string };
+// Elevation for a set of primitives: light shadows are tinted from that set's palette-neutral-12 (brand.neutral.temperature).
+export function buildShadows(prims: Record<string, { hex: string }>): Record<string, ShadowRow> {
+  const k0 = inkOf(prims);
+  const sh = (al: number[]) => `0 ${al[0]}px ${al[1]}px rgba(${k0}, ${al[2]}), 0 ${al[3]}px ${al[4]}px rgba(${k0}, ${al[5]})`;
+  const shd = (top: number, y: number, b: number, o: number) => `0 1px 0 rgba(255, 255, 255, ${top}) inset, 0 ${y}px ${b}px rgba(0, 0, 0, ${o})`;
+  const SH: [string, string, string, string][] = [
+    ['elevation-0', 'none', 'none', 'Flat. Default for cards (border instead).'],
+    ['elevation-1', sh([1, 2, 0.06, 1, 1, 0.04]), shd(0.03, 1, 2, 0.3), 'Resting controls above content (segmented thumb, switch knob).'],
+    ['elevation-2', sh([2, 4, 0.05, 4, 12, 0.06]), shd(0.04, 4, 12, 0.32), 'Raised cards on hover, sticky headers.'],
+    ['elevation-3', sh([4, 8, 0.05, 12, 24, 0.08]), shd(0.05, 8, 24, 0.4), 'Menus, popovers, dropdowns, toasts.'],
+    ['elevation-4', sh([8, 16, 0.06, 24, 48, 0.1]), shd(0.05, 16, 40, 0.48), 'Dialogs, drawers, bottom sheets.'],
+    ['elevation-5', sh([12, 24, 0.08, 40, 80, 0.14]), shd(0.06, 24, 64, 0.56), 'Command palette, full-screen takeovers.'],
+  ];
+  const out: Record<string, ShadowRow> = {};
+  for (const [k, l, d, u] of SH) out[k] = { light: l, dark: d, hc: 'none', 'hc-dark': 'none', usage: u };
+  for (const [k, of, u] of [['elevation-raised', 'elevation-2', 'Semantic: raised cards, sticky headers.'], ['elevation-overlay', 'elevation-3', 'Semantic: menus, popovers, toasts.'], ['elevation-dialog', 'elevation-4', 'Semantic: dialogs, drawers, sheets.'], ['elevation-palette', 'elevation-5', 'Semantic: command palette.']])
+    out[k] = { ...out[of], usage: u, aliasOf: of };
+  return out;
+}
+export const SHADOW: Record<string, ShadowRow> = buildShadows(PRIMS);
 
 export const SIZE: Row[] = [
   ['size-control-compact', '32px', 'Primitive: Admin control height (pointer contexts).'],
@@ -291,6 +302,7 @@ export const SIZE: Row[] = [
   ['size-dialog-md', '560px', 'Form dialogs (up to about six fields).'],
   ['size-dialog-lg', '720px', 'Rich dialogs; anything larger becomes a page.'],
   ['size-otp-tracking', '0.6em', 'Letter spacing that turns a single one-time-code input into evenly spaced digits.'],
+  ['size-otp-digits', '6ch', 'Inline size of the six digits of a one-time code in the mono face (relative to the font; plus six × size-otp-tracking).'],
   ['size-avatar-xs', '24px', 'Avatar in dense rows and avatar groups.'],
   ['size-avatar-sm', '32px', 'Avatar in lists and tables.'],
   ['size-avatar-md', '40px', 'Avatar in cards and headers.'],
@@ -298,6 +310,7 @@ export const SIZE: Row[] = [
   ['size-slider-track', '4px', 'Slider track thickness.'],
   ['size-slider-thumb', '20px', 'Slider thumb (hit area grows to the touch target on touch density).'],
   ['size-chart', '240px', 'Default plot height of reference charts.'],
+  ['size-dash-length', '4px', 'Dash length of a dashed chart series (target, forecast).'], ['size-dash-gap', '3px', 'Gap between dashes of a dashed chart series.'],
   ['size-side-panel', '480px', 'Side drawer (Admin detail panel); full width below 768px.'],
   ['size-progress', '8px', 'Linear progress bar thickness.'],
   ['size-chat', '720px', 'Max inline size of the assistant chat column.'],

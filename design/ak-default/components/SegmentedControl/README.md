@@ -29,6 +29,8 @@
 
 **Accessibility** — Role: radiogroup (native) Keyboard: Tab in, arrows move and select (mirrored in RTL). Screen reader: "x of n, selected".
 
+**Forced colours** — The checked segment and the focused segment are outlined in Highlight.
+
 **Do:** Keep labels to one or two words.  
 **Don't:** More than 5 options.
 

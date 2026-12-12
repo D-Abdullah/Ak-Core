@@ -30,6 +30,8 @@ Password field with show/hide, paste and password-manager support, and live requ
 
 **Accessibility** — Role: textbox + toggle button Keyboard: Reveal button is in tab order after the input. Screen reader: Requirements list announced politely as rules are met.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Allow paste. Show rules before typing, not after a failure.  
 **Don't:** Blocking paste. Confirm-password field when a reveal toggle exists. Max length below 64.
 

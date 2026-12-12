@@ -15,6 +15,10 @@
       - button "إلغاء رفع garden-evening-setup.png"
       - progressbar "تقدم الرفع": 64%
     - listitem:
+      - paragraph: grand-ballroom-panorama-east-wing-evening-lighting-final-approved-v3.jpg
+      - paragraph: 3.9 ميجابايت · تم الرفع
+      - button "حذف grand-ballroom-panorama-east-wing-evening-lighting-final-approved-v3.jpg"
+    - listitem:
       - paragraph: stage-lighting-raw.tiff
       - paragraph: 24.8 ميجابايت
       - button "إزالة stage-lighting-raw.tiff"
@@ -35,6 +39,10 @@
       - paragraph: 6.1 MB · 64%
       - button "Cancel upload of garden-evening-setup.png"
       - progressbar "Upload progress": 64%
+    - listitem:
+      - paragraph: grand-ballroom-panorama-east-wing-evening-lighting-final-approved-v3.jpg
+      - paragraph: 3.9 MB · Uploaded
+      - button "Remove grand-ballroom-panorama-east-wing-evening-lighting-final-approved-v3.jpg"
     - listitem:
       - paragraph: stage-lighting-raw.tiff
       - paragraph: 24.8 MB

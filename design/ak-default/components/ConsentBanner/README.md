@@ -27,6 +27,8 @@ Cookie and tracking consent. Baseline: Egypt PDPL (Law 151/2020 + Executive Regu
 
 **Accessibility** — Role: region + dialog (settings) Keyboard: Reachable early in tab order; does not trap. Screen reader: Heading "Your privacy".
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Same style for Accept and Reject.  
 **Don't:** Pre-ticked switches. Cookie wall that blocks the site.
 

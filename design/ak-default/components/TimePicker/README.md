@@ -28,6 +28,8 @@ Typed time with a list of suggested slots; booked slots disabled with a reason.
 
 **Accessibility** — Role: combobox + listbox Keyboard: As Combobox; typing "8" jumps to 8:00. Screen reader: Slot names include the period.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Accept "8", "8:00", "20:00", "8 م".  
 **Don't:** Zone shown when it equals the user's.
 

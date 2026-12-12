@@ -2,57 +2,127 @@
   - paragraph: حالات الرئيسية في التطبيق
   - region "جارٍ التحميل":
     - paragraph: جارٍ التحميل
-    - status: جارٍ تحميل حجوزاتك
+    - paragraph: الرئيسية
+    - main:
+      - status: جارٍ تحميل حجوزاتك
+    - navigation "الأقسام":
+      - button "الرئيسية"
+      - button "بحث"
+      - button "حجوزاتي"
+      - button "حسابي"
   - region "أول استخدام":
     - paragraph: أول استخدام
-    - heading "لا توجد حجوزات قادمة" [level=3]
-    - paragraph: احجز قاعة وستجد هنا موعدك والدفعات والتذكيرات.
-    - button "استكشاف القاعات"
+    - paragraph: الرئيسية
+    - main:
+      - heading "لا توجد حجوزات قادمة" [level=3]
+      - paragraph: احجز قاعة وستجد هنا موعدك والدفعات والتذكيرات.
+      - button "استكشاف القاعات"
+    - navigation "الأقسام":
+      - button "الرئيسية"
+      - button "بحث"
+      - button "حجوزاتي"
+      - button "حسابي"
   - region "بدون اتصال":
     - paragraph: بدون اتصال
-    - status:
-      - paragraph: أنت غير متصل. تعرض الصفحة آخر نسخة محفوظة من 10:42 ص، وسيُرسَل تعديل واحد معلّق عند عودة الاتصال.
-    - article:
-      - heading "قاعة النيل الكبرى" [level=3]
-      - paragraph: الأحد 14 مارس 2027، 8:00 م · 180 ضيفًا
+    - paragraph: الرئيسية
+    - main:
+      - status:
+        - paragraph: أنت غير متصل. تعرض الصفحة آخر نسخة محفوظة من 10:42 ص، وسيُرسَل تعديل واحد معلّق عند عودة الاتصال.
+      - article:
+        - heading "قاعة النيل الكبرى" [level=3]
+        - paragraph: الأحد 14 مارس 2027، 8:00 م · 180 ضيفًا
+    - navigation "الأقسام":
+      - button "الرئيسية"
+      - button "بحث"
+      - button "حجوزاتي"
+      - button "حسابي"
   - region "تعذّر التحميل":
     - paragraph: تعذّر التحميل
-    - alert:
-      - heading "تعذّر تحميل حجوزاتك" [level=3]
-      - paragraph: الخادم لم يرد في الوقت المحدد. لم يتغير أي شيء في حجوزاتك.
-      - button "إعادة التحميل"
-      - paragraph: "رقم المرجع للدعم: ERR-7F3A-22"
+    - paragraph: الرئيسية
+    - main:
+      - alert:
+        - heading "تعذّر تحميل حجوزاتك" [level=3]
+        - paragraph: الخادم لم يرد في الوقت المحدد. لم يتغير أي شيء في حجوزاتك.
+        - button "إعادة التحميل"
+        - paragraph: "رقم المرجع للدعم: ERR-7F3A-22"
+    - navigation "الأقسام":
+      - button "الرئيسية"
+      - button "بحث"
+      - button "حجوزاتي"
+      - button "حسابي"
   - region "يلزم تسجيل الدخول":
     - paragraph: يلزم تسجيل الدخول
-    - heading "سجّل دخولك لرؤية حجوزاتك" [level=3]
-    - paragraph: حجوزاتك مرتبطة بحسابك. بعد تسجيل الدخول تعود إلى هذه الصفحة.
-    - button "تسجيل الدخول"
+    - paragraph: الرئيسية
+    - main:
+      - heading "سجّل دخولك لرؤية حجوزاتك" [level=3]
+      - paragraph: حجوزاتك مرتبطة بحسابك. بعد تسجيل الدخول تعود إلى هذه الصفحة.
+      - button "تسجيل الدخول"
+    - navigation "الأقسام":
+      - button "الرئيسية"
+      - button "بحث"
+      - button "حجوزاتي"
+      - button "حسابي"
 - region "English":
   - paragraph: APP home states
   - region "Loading":
     - paragraph: Loading
-    - status: Loading your bookings
+    - paragraph: Home
+    - main:
+      - status: Loading your bookings
+    - navigation "Sections":
+      - button "Home"
+      - button "Search"
+      - button "Bookings"
+      - button "Account"
   - region "First use":
     - paragraph: First use
-    - heading "No upcoming bookings" [level=3]
-    - paragraph: Book a venue and your date, payments and reminders appear here.
-    - button "Explore venues"
+    - paragraph: Home
+    - main:
+      - heading "No upcoming bookings" [level=3]
+      - paragraph: Book a venue and your date, payments and reminders appear here.
+      - button "Explore venues"
+    - navigation "Sections":
+      - button "Home"
+      - button "Search"
+      - button "Bookings"
+      - button "Account"
   - region "Offline":
     - paragraph: Offline
-    - status:
-      - paragraph: You're offline. This page shows the copy saved at 10:42 AM; 1 change will be sent when you're back online.
-    - article:
-      - heading "Grand Nile Hall" [level=3]
-      - paragraph: Sun 14 Mar 2027, 8:00 PM · 180 guests
+    - paragraph: Home
+    - main:
+      - status:
+        - paragraph: You're offline. This page shows the copy saved at 10:42 AM; 1 change will be sent when you're back online.
+      - article:
+        - heading "Grand Nile Hall" [level=3]
+        - paragraph: Sun 14 Mar 2027, 8:00 PM · 180 guests
+    - navigation "Sections":
+      - button "Home"
+      - button "Search"
+      - button "Bookings"
+      - button "Account"
   - region "Load failed":
     - paragraph: Load failed
-    - alert:
-      - heading "Couldn't load your bookings" [level=3]
-      - paragraph: The server didn't respond in time. Nothing in your bookings changed.
-      - button "Reload"
-      - paragraph: "Support reference: ERR-7F3A-22"
+    - paragraph: Home
+    - main:
+      - alert:
+        - heading "Couldn't load your bookings" [level=3]
+        - paragraph: The server didn't respond in time. Nothing in your bookings changed.
+        - button "Reload"
+        - paragraph: "Support reference: ERR-7F3A-22"
+    - navigation "Sections":
+      - button "Home"
+      - button "Search"
+      - button "Bookings"
+      - button "Account"
   - region "Sign-in required":
     - paragraph: Sign-in required
-    - heading "Sign in to see your bookings" [level=3]
-    - paragraph: Your bookings belong to your account. After you sign in you come back to this screen.
-    - button "Sign in"
+    - paragraph: Home
+    - main:
+      - heading "Sign in to see your bookings" [level=3]
+      - paragraph: Your bookings belong to your account. After you sign in you come back to this screen.
+      - button "Sign in"
+    - navigation "Sections":
+      - button "Home"
+      - button "Search"
+      - button "Bookings"
+      - button "Account"

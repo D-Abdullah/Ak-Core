@@ -25,6 +25,8 @@ Web page footer: link groups, contact, language and legal line.
 
 **Accessibility** — Role: contentinfo Keyboard: Tab through links. Screen reader: Footer landmark with headed groups.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Phone numbers as tel: links, LTR.  
 **Don't:** Hiding legal links in a menu.
 

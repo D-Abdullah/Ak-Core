@@ -24,6 +24,8 @@ First use: says what will appear here and offers the one action that fills it.
 
 **Accessibility** — Role: region Keyboard: Buttons only. Screen reader: Heading + sentence.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Use the users' words.  
 **Don't:** Jokes or illustrations that delay the action.
 

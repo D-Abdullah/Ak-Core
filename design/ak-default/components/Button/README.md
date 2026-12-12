@@ -37,6 +37,8 @@ Triggers an action on the current page or submits a form. Label is a verb + noun
 
 **Accessibility** — Role: button (native <button>; type="submit" only for form submit). Keyboard: Enter and Space activate. Tab reaches aria-disabled buttons so the reason can be read. Screen reader: Name = visible label; busy announced via aria-busy; reason via aria-describedby.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Use a specific verb + noun ("Confirm booking"). Keep submit enabled and show field errors on press. Put the primary action at the inline end of a footer (mirrors in RTL automatically).  
 **Don't:** "OK", "Submit", "Yes/No". Two primary buttons in one region. Native disabled without a reason.
 

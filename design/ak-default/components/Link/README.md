@@ -29,6 +29,8 @@ Navigates to another page or resource.
 
 **Accessibility** — Role: link Keyboard: Enter activates. Screen reader: Link name must make sense out of context ("Cancellation policy", not "here").
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep underline — color is never the only cue.  
 **Don't:** "Click here". Links styled as buttons for actions.
 

@@ -33,6 +33,8 @@ Every non-ready state of the Admin list page: loading, first use, no results, lo
 
 **Accessibility** — Role: region per state; role=status for loading/no-results counts; role=alert for load failure Keyboard: Focus stays where it was; actions reachable by Tab. Screen reader: "Loading bookings", "0 results" announced politely; load failure assertively.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep filters and search on error.  
 **Don't:** Clearing the user's filters to hide an empty result.
 

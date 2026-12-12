@@ -27,6 +27,8 @@ One email field with value and frequency stated, consent wording and double opt-
 
 **Accessibility** — Role: form Keyboard: Enter submits. Screen reader: Error and success announced.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Say how often you email.  
 **Don't:** Pre-ticked marketing consent.
 

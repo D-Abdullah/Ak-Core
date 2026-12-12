@@ -32,6 +32,8 @@ Single-line text input with optional affixes.
 
 **Accessibility** — Role: textbox Keyboard: Standard text editing. Screen reader: Label, value, invalid, description.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Parse tolerantly (spaces, Arabic-Indic digits).  
 **Don't:** Validate on every keystroke.
 

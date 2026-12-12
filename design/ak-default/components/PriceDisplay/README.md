@@ -25,6 +25,8 @@ Formats money per locale with Intl.NumberFormat: Arabic puts ج.م. after the nu
 
 **Accessibility** — Role: text Keyboard: n/a Screen reader: "Current price EGP 21,600, was EGP 24,000".
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** State tax inclusion.  
 **Don't:** Prices without currency.
 

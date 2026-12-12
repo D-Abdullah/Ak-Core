@@ -82,3 +82,23 @@
 - text: New version. إصدار جديد.
 - paragraph: color-dataviz-cat-1 … 8 · grid · axis · label
 - text: 98.6% Premium
+- paragraph: Light, Arabic RTL · فاتح، عربي
+- heading "color-text-primary · نص أساسي" [level=3]
+- paragraph: color-text-secondary — supporting copy on surface.
+- paragraph: color-text-muted — metadata, 14:05
+- paragraph:
+  - link "color-text-link":
+    - /url: "#"
+  - text: ·
+  - mark: color-highlight
+- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse أساسي ثانوي شفاف (تمرير) حذف تركيز
+- img
+- text: تم الحفظ.
+- img
+- text: راجع التواريخ.
+- img
+- text: فشل الدفع.
+- img
+- text: إصدار جديد.
+- paragraph: color-dataviz-cat-1 … 8 · grid · axis · label
+- text: 98.6% Premium

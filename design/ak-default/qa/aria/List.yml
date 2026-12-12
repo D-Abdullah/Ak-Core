@@ -10,6 +10,10 @@
         - /url: "#"
       - text: أمس
     - listitem:
+      - link "فاطمة الزهراء عبد الرحمن محمود الحسيني الإسكندراني fatima.alexandra.montgomery-whitfield.events@example.com":
+        - /url: "#"
+      - text: منذ 3 أيام
+    - listitem:
       - link "ضيف بدون اسم أضف الاسم لطباعة بطاقة المقعد":
         - /url: "#"
       - button "تعديل الضيف"
@@ -26,6 +30,10 @@
       - link "Mona El-Sayed Table 7 · 4 guests":
         - /url: "#"
       - text: Yesterday
+    - listitem:
+      - link "Fatima-Alexandra Montgomery-Whitfield-Abdelrahman fatima.alexandra.montgomery-whitfield.events@example.com":
+        - /url: "#"
+      - text: 3 days ago
     - listitem:
       - link "Unnamed guest Add a name to print the seat card":
         - /url: "#"

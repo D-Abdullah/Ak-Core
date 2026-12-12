@@ -24,6 +24,8 @@ Admin record page: status in the head, primary + split actions, risk alert, tabs
 
 **Accessibility** — Role: page Keyboard: Tabs with arrow keys. Screen reader: Status read after the title.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Show the next risk first.  
 **Don't:** Burying status inside tabs.
 

@@ -1,16 +1,40 @@
 {
- "pages": 1,
+ "pages": 111,
  "modes": [
-  "light"
+  "light",
+  "dark",
+  "hc",
+  "hc-dark"
  ],
  "counts": {
-  "axe runs": 1,
-  "id references": 0,
-  "aria snapshots": 1,
-  "reflow pages @320": 1,
-  "reflow pages @390": 1,
-  "reflow pages @640": 1,
-  "text-spacing pages": 1
+  "axe runs": 444,
+  "id references": 1328,
+  "focus stops (light)": 1063,
+  "hover checks (light)": 955,
+  "pressed checks (light)": 955,
+  "focus stops (dark)": 1063,
+  "hover checks (dark)": 955,
+  "pressed checks (dark)": 955,
+  "focus stops (hc)": 1063,
+  "hover checks (hc)": 955,
+  "pressed checks (hc)": 955,
+  "focus stops (hc-dark)": 1063,
+  "hover checks (hc-dark)": 955,
+  "pressed checks (hc-dark)": 955,
+  "focus stops (forced-colors)": 1063,
+  "aria snapshots": 111,
+  "reflow pages @320": 111,
+  "ellipsis truncations @320": 4,
+  "reflow pages @390": 111,
+  "ellipsis truncations @390": 2,
+  "reflow pages @640": 111,
+  "ellipsis truncations @640": 0,
+  "text-spacing pages": 111,
+  "demo focus states (light)": 17,
+  "demo focus states (dark)": 17,
+  "demo focus states (hc)": 17,
+  "demo focus states (hc-dark)": 17,
+  "demo focus states (forced-colors)": 11
  },
  "findings": []
 }

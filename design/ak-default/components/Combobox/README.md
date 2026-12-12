@@ -31,6 +31,8 @@ Text input with a filtered listbox (autocomplete).
 
 **Accessibility** — Role: combobox + listbox (APG) Keyboard: Down opens/moves, Up moves, Enter selects, Escape closes then clears, Home/End in input. Screen reader: Count of results announced politely ("3 results").
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Debounce server search ~250 ms. Keep typed text on no results.  
 **Don't:** Auto-select the first match on blur.
 

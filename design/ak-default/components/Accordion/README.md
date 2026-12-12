@@ -27,6 +27,8 @@ Stacks of independent sections that open in place (native details/summary).
 
 **Accessibility** — Role: group (native) Keyboard: Enter/Space toggles. Screen reader: Expanded/collapsed announced natively.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Questions in users' words.  
 **Don't:** Nesting accordions.
 

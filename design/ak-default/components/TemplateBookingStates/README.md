@@ -35,6 +35,8 @@ Web booking states: venue page loading, form error with summary, payment failed,
 
 **Accessibility** — Role: role=alert for the error summary and payment failure; role=status for the date conflict Keyboard: On submit with errors, focus moves to the summary; links jump to fields. Screen reader: Summary title and items read on submit.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Say whether money moved.  
 **Don't:** "Something went wrong" without a next step.
 

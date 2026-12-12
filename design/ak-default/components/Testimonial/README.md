@@ -25,6 +25,8 @@ A real, verified review with source, date and rating (DS-39). Card text is a lab
 
 **Accessibility** — Role: figure Keyboard: n/a Screen reader: Quote, author, source.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Link to all reviews.  
 **Don't:** Cherry-picking without a link to the full set.
 

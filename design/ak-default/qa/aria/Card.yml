@@ -10,7 +10,25 @@
     - checkbox "الباقة الذهبية" [checked]
     - heading "الباقة الذهبية" [level=3]
     - paragraph: تصوير 6 ساعات، ضيافة كاملة، تنسيق زهور.
-    - text: 24,000 ج.م. الأكثر حجزًا
+    - text: 450 ج.م. للضيف الأكثر حجزًا
+  - article:
+    - heading "حديقة الزمالك" [level=3]:
+      - link "حديقة الزمالك":
+        - /url: "#"
+    - paragraph: الزمالك، القاهرة · حتى 220 ضيفًا
+    - text: من 380 ج.م. للضيف متاح
+  - article:
+    - checkbox "الباقة البلاتينية مع الإقامة الفندقية للعروسين وخدمة استقبال الضيوف من المطار"
+    - heading "الباقة البلاتينية مع الإقامة الفندقية للعروسين وخدمة استقبال الضيوف من المطار" [level=3]
+    - paragraph: العنوان الطويل يلتف إلى سطر جديد ولا يُقص.
+    - text: 720 ج.م. للضيف
+  - article:
+    - heading "تراس المعادي" [level=3]:
+      - link "تراس المعادي":
+        - /url: "#"
+    - paragraph: المعادي، القاهرة · حتى 150 ضيفًا
+    - text: من 320 ج.م. للضيف محجوز في 14 مارس
+  - status: جارٍ تحميل قاعة أخرى
 - region "English":
   - paragraph: Card
   - article:
@@ -23,4 +41,22 @@
     - checkbox "Gold package" [checked]
     - heading "Gold package" [level=3]
     - paragraph: 6-hour photography, full catering, floral design.
-    - text: EGP 24,000 Most booked
+    - text: EGP 450 per guest Most booked
+  - article:
+    - heading "Zamalek Garden" [level=3]:
+      - link "Zamalek Garden":
+        - /url: "#"
+    - paragraph: Zamalek, Cairo · Up to 220 guests
+    - text: From EGP 380 per guest Available
+  - article:
+    - checkbox "Platinum package with an overnight suite for the couple and airport guest pickup"
+    - heading "Platinum package with an overnight suite for the couple and airport guest pickup" [level=3]
+    - paragraph: A long title wraps to a new line; it is never cut off.
+    - text: EGP 720 per guest
+  - article:
+    - heading "Maadi Terrace" [level=3]:
+      - link "Maadi Terrace":
+        - /url: "#"
+    - paragraph: Maadi, Cairo · Up to 150 guests
+    - text: From EGP 320 per guest Booked on 14 Mar
+  - status: Loading one more venue

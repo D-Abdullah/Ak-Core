@@ -24,6 +24,8 @@ APP home: greeting, next booking with its next action, quick actions, tab bar.
 
 **Accessibility** — Role: screen Keyboard: Focus order top to bottom. Screen reader: Large title read first.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Lead with what needs action now.  
 **Don't:** Promotional carousel above the next booking.
 

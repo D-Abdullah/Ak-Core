@@ -31,6 +31,8 @@ Every non-ready state of an Admin record page: loading, load failed, not found, 
 
 **Accessibility** — Role: role=status for loading, role=alert for load failure Keyboard: Focus moves to the state heading when the state replaces the page. Screen reader: Loading booking. / Couldn't load this booking.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep the breadcrumb so people know where they are.  
 **Don't:** Showing record actions (Record payment) in a state where the record is not loaded.
 

@@ -28,6 +28,8 @@ Chooses an approximate value or range on a continuous scale; value always shown 
 
 **Accessibility** — Role: slider Keyboard: Arrows ±step (mirrored in RTL), Page Up/Down ±10%, Home/End. Screen reader: Value text with unit.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Offer typed min/max next to range sliders in Admin.  
 **Don't:** Slider as the only way to enter money.
 

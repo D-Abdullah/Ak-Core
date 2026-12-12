@@ -30,6 +30,8 @@ Modal surface for a short task or a decision that must be made now.
 
 **Accessibility** — Role: dialog / alertdialog, aria-modal Keyboard: Focus trapped; Escape closes (not while busy); focus returns to trigger. Screen reader: Title and description announced on open.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** "Cancel booking" / "Keep booking".  
 **Don't:** "Are you sure?" + Yes/No. Closing a form on outside click.
 

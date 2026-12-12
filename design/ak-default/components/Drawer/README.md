@@ -27,6 +27,8 @@ Side panel next to a list for record detail or a short edit; enters from the inl
 
 **Accessibility** — Role: dialog Keyboard: Escape closes; focus returns to the row that opened it. Screen reader: Title announced.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Put the record id above the title.  
 **Don't:** Drawer from a drawer.
 

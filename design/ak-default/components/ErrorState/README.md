@@ -25,6 +25,8 @@ A page or section could not load: plain reason, retry, a way back and a support 
 
 **Accessibility** — Role: alert Keyboard: Focus moves to the heading on route-level errors. Screen reader: Reason announced.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Say what was not lost.  
 **Don't:** "Something went wrong" alone. Stack traces.
 

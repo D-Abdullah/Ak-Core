@@ -27,6 +27,8 @@ One component for a period: presets first, two typed fields, one calendar showin
 
 **Accessibility** — Role: group + dialog with grid Keyboard: As DatePicker; Enter sets start then end. Screen reader: Range length echoed in the hint ("5 days").
 
+**Forced colours** — Start and end days are drawn in SelectedItem / SelectedItemText; days in the range get a dashed CanvasText outline; today keeps its dot.
+
 **Do:** Show the length of the period.  
 **Don't:** Presets nobody uses — keep the ones the data shows.
 

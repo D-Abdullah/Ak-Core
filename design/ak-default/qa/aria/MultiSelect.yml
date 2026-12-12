@@ -4,13 +4,16 @@
   - button "إزالة تصوير"
   - text: ضيافة
   - button "إزالة ضيافة"
+  - text: تصوير فوتوغرافي وفيديو ليوم كامل مع طائرة مسيّرة
+  - button "إزالة تصوير فوتوغرافي وفيديو ليوم كامل مع طائرة مسيّرة"
   - combobox "الخدمات المطلوبة" [expanded]
   - listbox "الخدمات":
     - option "تصوير" [selected]
     - option "ضيافة" [selected]
     - option "تنسيق زهور"
     - option "فرقة موسيقية"
-  - text: تم اختيار 2
+    - option "تصوير فوتوغرافي وفيديو ليوم كامل مع طائرة مسيّرة" [selected]
+  - text: تم اختيار 3
   - button "مسح الاختيار"
 - region "English":
   - paragraph: Multi-select
@@ -18,11 +21,14 @@
   - button "Remove Photography"
   - text: Catering
   - button "Remove Catering"
+  - text: Full-day photography and videography with drone
+  - button "Remove Full-day photography and videography with drone"
   - combobox "Services needed" [expanded]
   - listbox "Services":
     - option "Photography" [selected]
     - option "Catering" [selected]
     - option "Floral design"
     - option "Live band"
-  - text: 2 selected
+    - option "Full-day photography and videography with drone" [selected]
+  - text: 3 selected
   - button "Clear selection"

@@ -25,6 +25,8 @@ Top of a Web page: a specific promise, one primary action, a quiet proof line an
 
 **Accessibility** — Role: region (aria-labelledby the h1) Keyboard: One tab stop per action. Screen reader: The h1 is the page title.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Promise with a number or condition (price, time).  
 **Don't:** Gradient blobs, slogans without facts, two primary buttons.
 

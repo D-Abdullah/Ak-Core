@@ -27,6 +27,8 @@ Short request form with error summary after submit, errors at fields and a prefe
 
 **Accessibility** — Role: form Keyboard: Focus moves to the summary on submit with errors. Screen reader: Summary announced; links jump to fields.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Ask only what you need to reply.  
 **Don't:** Disabled submit.
 

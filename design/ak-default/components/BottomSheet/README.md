@@ -27,6 +27,8 @@ Short task or details sliding up from the bottom; primary action within thumb re
 
 **Accessibility** — Role: dialog Keyboard: Close button always present (dragging is never required). Screen reader: Title announced; focus moves into the sheet.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep content above the home indicator.  
 **Don't:** Sheet on sheet.
 

@@ -404,6 +404,7 @@
   --size-dialog-md: 560px;
   --size-dialog-lg: 720px;
   --size-otp-tracking: 0.6em;
+  --size-otp-digits: 6ch;
   --size-avatar-xs: 24px;
   --size-avatar-sm: 32px;
   --size-avatar-md: 40px;
@@ -411,6 +412,8 @@
   --size-slider-track: 4px;
   --size-slider-thumb: 20px;
   --size-chart: 240px;
+  --size-dash-length: 4px;
+  --size-dash-gap: 3px;
   --size-side-panel: 480px;
   --size-progress: 8px;
   --size-chat: 720px;

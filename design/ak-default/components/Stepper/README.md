@@ -30,6 +30,8 @@ Shows where the user is in one multi-step task.
 
 **Accessibility** — Role: list Keyboard: Completed steps may be links back; upcoming are text. Screen reader: Step x of n announced from the text line.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep input when moving back.  
 **Don't:** Steps that lose data on back.
 

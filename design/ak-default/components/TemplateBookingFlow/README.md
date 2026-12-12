@@ -25,6 +25,8 @@ A booking step: stepper, form, payment method, consent, summary; back keeps inpu
 
 **Accessibility** — Role: form Keyboard: Back and Pay in order; focus to summary on error. Screen reader: "Step 3 of 4".
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Name the amount on the pay button.  
 **Don't:** Pre-ticked consent.
 

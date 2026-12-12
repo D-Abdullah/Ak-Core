@@ -25,6 +25,8 @@ Opens a page section: overline, heading, one-sentence lead, optional link.
 
 **Accessibility** — Role: header Keyboard: n/a Screen reader: Heading navigation lands here.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** One idea per heading.  
 **Don't:** Lead longer than two lines.
 

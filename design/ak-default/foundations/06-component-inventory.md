@@ -1,6 +1,6 @@
 # Component inventory
 
-Contract for Batches 1–8 (Batch 8 = state templates). **IMPLEMENTED** = reference CSS in `exports/ak-components.css`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
+Contract for Batches 1–8 (Batch 8 = state templates, Divider and Spinner). Every row has reference CSS in `exports/ak-components.css`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. **APPROVED (0.15.0)** = in the content the owner approved on 2026-12-05; the 1.0.0 release itself is pending (D-07). There are no PLANNED rows: anything not listed here is not part of the system. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
 
 | Component | Status | Platforms | ARIA pattern | Angular | React Native |
 | --- | --- | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ Contract for Batches 1–8 (Batch 8 = state templates). **IMPLEMENTED** = refere
 | Rating | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | radiogroup (input) / img (display) | native radios | Pressable |
 | CodeBlock | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web · Admin | code region | native <pre> | Text mono |
 | Kbd | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web · Admin | kbd | native | — |
-| Divider | IMPLEMENTED (1.0.0), pending owner approval (D-07) | all | separator | native <hr> | View |
+| Divider | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | separator | native <hr> | View |
 | Alert | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | status / alert | native + LiveAnnouncer | View |
 | InlineMessage | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | status | native | View |
 | Drawer | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web · Admin | dialog / complementary | CDK Dialog (side) | — |
@@ -72,7 +72,7 @@ Contract for Batches 1–8 (Batch 8 = state templates). **IMPLEMENTED** = refere
 | ActionSheet | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | APP | menu | — | ActionSheetIOS / sheet |
 | Progress | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | progressbar | native <progress> | View |
 | Skeleton | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | aria-busy on region | native | View |
-| Spinner | IMPLEMENTED (1.0.0), pending owner approval (D-07) | all | aria-busy on owner | native | ActivityIndicator |
+| Spinner | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | aria-busy on owner | native | ActivityIndicator |
 | ReskinDemo | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | — (demonstration) | — | — |
 | EmptyState | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | status region | native | View |
 | ErrorState | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | alert region | native | View |
@@ -107,10 +107,10 @@ Contract for Batches 1–8 (Batch 8 = state templates). **IMPLEMENTED** = refere
 | TemplateAdminList | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Admin | navigation + main | route + CDK table | — |
 | TemplateAdminDetail | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Admin | navigation + main + complementary | route | — |
 | TemplateAppHome | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | APP | screen | — | expo-router screen |
-| TemplateAdminDetailStates | IMPLEMENTED (1.0.0), pending owner approval (D-07) | Admin | region per state; status/alert live regions | state templates | — |
-| TemplateAdminStates | IMPLEMENTED (1.0.0), pending owner approval (D-07) | Admin | region per state; status/alert live regions | state templates | — |
-| TemplateBookingStates | IMPLEMENTED (1.0.0), pending owner approval (D-07) | Web | alert / status; error summary links to fields | state templates | — |
-| TemplateAppStates | IMPLEMENTED (1.0.0), pending owner approval (D-07) | APP | status live region | — | expo-router screen states |
+| TemplateAdminDetailStates | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Admin | region per state; status/alert live regions | state templates | — |
+| TemplateAdminStates | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Admin | region per state; status/alert live regions | state templates | — |
+| TemplateBookingStates | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web | alert / status; error summary links to fields | state templates | — |
+| TemplateAppStates | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | APP | status live region | — | expo-router screen states |
 
 ## State attributes (DS-26, DS-27)
 

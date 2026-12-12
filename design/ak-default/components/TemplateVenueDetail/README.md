@@ -24,6 +24,8 @@ Venue page: breadcrumbs, gallery, facts, sticky booking summary with tax shown.
 
 **Accessibility** — Role: page Keyboard: Summary button reachable right after facts. Screen reader: Summary landmark named.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Show tax inclusion in the total.  
 **Don't:** Hiding fees until checkout.
 

@@ -1,9 +1,18 @@
 [
- { "rule": "color-contrast", "page": "ColorRoles", "maxNodes": 4, "reason": "Disabled-text samples (2 per direction); WCAG 1.4.3 exempts inactive components. A fifth low-contrast node fails." },
- { "rule": "horizontal-scroll", "page": "Cover", "reason": "Fixed 960 x 288 artboard" },
- { "rule": "horizontal-scroll", "page": "ColorRoles", "mode": "320px", "reason": "Documentation specimen artboard" },
- { "rule": "horizontal-scroll", "page": "ColorRoles", "mode": "390px", "reason": "Documentation specimen artboard" },
- { "rule": "horizontal-scroll", "page": "TypeSpecimen", "reason": "Type specimen shows display sizes at full size" },
- { "rule": "clipped-content", "page": "SwipeActions", "reason": "The row is offset to reveal its actions (one demo row per direction and mode strip); every action is also in the row menu (DS-42)" },
- { "rule": "text-spacing-clipped", "page": "SwipeActions", "reason": "Same designed offset as above" }
+ { "rule": "color-contrast", "page": "ColorRoles", "mode": "light", "maxNodes": 4, "reason": "Disabled-text samples (text-disabled and the disabled button, in the four mode columns); WCAG 1.4.3 exempts inactive components. A fifth low-contrast node fails." },
+ { "rule": "color-contrast", "page": "ColorRoles", "mode": "dark", "maxNodes": 4, "reason": "Same disabled samples as in light (axe evaluates every column on each run)." },
+ { "rule": "color-contrast", "page": "ColorRoles", "mode": "hc", "maxNodes": 4, "reason": "Same disabled samples as in light." },
+ { "rule": "color-contrast", "page": "ColorRoles", "mode": "hc-dark", "maxNodes": 4, "reason": "Same disabled samples as in light." },
+ { "rule": "horizontal-scroll", "page": "Cover", "mode": "320px", "maxNodes": 1, "reason": "Fixed 960 x 288 artboard (cover.md); only the artboard sticks out." },
+ { "rule": "horizontal-scroll", "page": "Cover", "mode": "390px", "maxNodes": 1, "reason": "Fixed 960 x 288 artboard." },
+ { "rule": "horizontal-scroll", "page": "Cover", "mode": "640px", "maxNodes": 1, "reason": "Fixed 960 x 288 artboard." },
+ { "rule": "horizontal-scroll", "page": "ColorRoles", "mode": "320px", "maxNodes": 30, "reason": "Documentation specimen: five fixed-width mode columns (30 elements stick out, measured 2026-12-12)." },
+ { "rule": "horizontal-scroll", "page": "ColorRoles", "mode": "390px", "maxNodes": 30, "reason": "Documentation specimen: five fixed-width mode columns." },
+ { "rule": "horizontal-scroll", "page": "TypeSpecimen", "mode": "320px", "maxNodes": 50, "reason": "Type specimen shows display sizes at full size (50 rows/markers stick out, measured 2026-12-12)." },
+ { "rule": "horizontal-scroll", "page": "TypeSpecimen", "mode": "390px", "maxNodes": 50, "reason": "Type specimen shows display sizes at full size." },
+ { "rule": "horizontal-scroll", "page": "TypeSpecimen", "mode": "640px", "maxNodes": 15, "reason": "Type specimen shows display sizes at full size." },
+ { "rule": "clipped-content", "page": "SwipeActions", "mode": "320px", "maxNodes": 4, "detail": "^ak-swipe body-md( \\| ak-swipe body-md)*$", "reason": "The row is offset to reveal its actions (one demo row per direction and mode strip); every action is also in the row menu (DS-42)" },
+ { "rule": "clipped-content", "page": "SwipeActions", "mode": "390px", "maxNodes": 4, "detail": "^ak-swipe body-md( \\| ak-swipe body-md)*$", "reason": "Same designed offset as at 320 px" },
+ { "rule": "clipped-content", "page": "SwipeActions", "mode": "640px", "maxNodes": 4, "detail": "^ak-swipe body-md( \\| ak-swipe body-md)*$", "reason": "Same designed offset as at 320 px" },
+ { "rule": "text-spacing-clipped", "page": "SwipeActions", "mode": "1280px", "maxNodes": 4, "detail": "^ak-swipe body-md( \\| ak-swipe body-md)*$", "reason": "Same designed offset as at 320 px" }
 ]

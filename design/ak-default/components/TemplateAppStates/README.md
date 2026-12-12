@@ -33,6 +33,8 @@ APP home states: loading, first use, offline with cached content, load failed, s
 
 **Accessibility** — Role: role=status for loading and offline Keyboard: Switch control order = visual order. Screen reader: "You're offline" read once when it happens.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Show when the cached copy was saved.  
 **Don't:** Blocking the whole screen while offline.
 

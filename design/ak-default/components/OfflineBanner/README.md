@@ -25,6 +25,8 @@ Persistent banner while the device is offline; says what still works, what waits
 
 **Accessibility** — Role: status Keyboard: Retry reachable; does not trap. Screen reader: Announced on change only.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep input locally and say so.  
 **Don't:** Blocking the whole screen.
 

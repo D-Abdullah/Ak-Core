@@ -30,6 +30,8 @@ Moves through long lists. Admin: numbered pages + range + page size. Web: load m
 
 **Accessibility** — Role: navigation Keyboard: Links in tab order. Screen reader: "Page 2, current page".
 
+**Forced colours** — The current page is drawn in SelectedItem / SelectedItemText (forced-color-adjust: none) as well as aria-current, not by weight or tint alone.
+
 **Do:** Keep page size per user.  
 **Don't:** Resetting to page 1 after a row action.
 

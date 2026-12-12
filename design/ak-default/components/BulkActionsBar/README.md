@@ -27,6 +27,8 @@ Appears when rows are selected: count, scope, 2–3 actions, clear.
 
 **Accessibility** — Role: region Keyboard: Reachable right after the grid; Escape clears selection. Screen reader: Count announced.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Say the scope in words.  
 **Don't:** Delete without count in the confirmation.
 

@@ -1,7 +1,7 @@
 {
  "version": "1.0.0",
  "generator": "source/build.ts",
- "pairsChecked": 104,
+ "pairsChecked": 105,
  "modes": [
   "light",
   "dark",
@@ -99,7 +99,7 @@
    }
   ]
  },
- "unusedProductScaleTokens": 140,
+ "unusedProductScaleTokens": 139,
  "unusedTokens": [
   {
    "name": "blur-md",
@@ -630,10 +630,6 @@
    "reason": "scale step offered to product code"
   },
   {
-   "name": "space-128",
-   "reason": "scale step offered to product code"
-  },
-  {
    "name": "space-section-lg",
    "reason": "scale step offered to product code"
   },
@@ -661,6 +657,9 @@
    "name": "z-overlay",
    "reason": "scale step offered to product code"
   }
+ ],
+ "dtcgNested": [
+  "size.sidebar.rail under sidebar"
  ],
  "fails": []
 }

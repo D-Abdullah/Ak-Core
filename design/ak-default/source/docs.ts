@@ -5,7 +5,28 @@ export type Doc = {
   variants: [string, string][]; props: [string, string, string][]; // [attribute, values, meaning]
   states: [string, string][]; role: string; keyboard: string; sr: string;
   dos: string[]; donts: string[]; cls: string[]; // CSS class prefixes to scan for tokens
+  fc?: string; // forced-colours behaviour when it differs from FC_DEFAULT (round 1, D-10, DT-07)
 };
+// Windows forced colours (DS-51), stated in every guideline. Specific behaviour per card lives in FC below.
+export const FC_DEFAULT = 'System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).';
+export const FC: Record<string, string> = {
+  SplitButton: 'Menu items show focus as a Highlight outline drawn inside the item (the inset shadow ring is dropped in forced colours).',
+  Pagination: 'The current page is drawn in SelectedItem / SelectedItemText (forced-color-adjust: none) as well as aria-current, not by weight or tint alone.',
+  DataGrid: 'Current page in SelectedItem / SelectedItemText; the active cell keeps an outline; selected rows also carry the checked checkbox.',
+  DatePicker: 'The selected day is drawn in SelectedItem / SelectedItemText; today keeps its dot in CanvasText; disabled days stay struck through.',
+  DateRangePicker: 'Start and end days are drawn in SelectedItem / SelectedItemText; days in the range get a dashed CanvasText outline; today keeps its dot.',
+  Sidebar: 'The current item (also in the collapsed rail) is drawn in SelectedItem / SelectedItemText with its start bar, not by weight or tint alone.',
+  MobileDrawer: 'The current item is drawn in SelectedItem / SelectedItemText with its start bar.',
+  TabBar: 'The current tab keeps its top bar in Highlight, so it is not marked by colour and weight alone.',
+  SegmentedControl: 'The checked segment and the focused segment are outlined in Highlight.',
+  Rating: 'The focused star is outlined in Highlight; the value is also given as text.',
+  FileUpload: 'The drop zone shows the focus of its hidden file input as a Highlight outline.',
+  ActionSheet: 'The focus outline is drawn inside each item because the sheet groups clip their overflow.',
+  ChartKit: 'Series lose their token colours: every series keeps a name in the legend and a direct label or a pattern (dash), so it is never identified by colour alone. Brand marks and data swatches that must keep their colour use data-ak-forced-color-keep.',
+  Toast: 'The tone stripe becomes a system border; the tone is also given by the icon and the words.',
+  StatusTag: 'The tone tint becomes a system background; the status is always a word plus an icon.',
+};
+
 export const DOCS: Record<string, Doc> = {
   Button: {
     what: 'Triggers an action on the current page or submits a form. Label is a verb + noun in sentence case.',
@@ -294,7 +315,7 @@ export const DOCS: Record<string, Doc> = {
     what: 'Picks several values from a long list; chosen values show as removable chips.', use: 'Services, tags, assignees (> 7 options).', avoid: '≤ 7 options (checkbox group); one value (Combobox).',
     variants: [['open', 'Checkbox options, count + clear in the list footer.'], ['closed', 'Chips wrap; "+3 more" after 2 rows.']],
     props: [['aria-multiselectable="true"', 'listbox', ''], ['chip remove button', 'aria-label "Remove <value>"', '']],
-    states: [['active option', 'bg-hover + hairline.'], ['selected', 'Checked box.'], ['chip focus', 'Ring on the remove button.']],
+    states: [['active option', 'bg-hover + hairline.'], ['selected', 'Checked box.'], ['chip focus', 'Ring on the remove button.'], ['long value', 'The chip label ends in an ellipsis and carries the full value in title; the remove button stays visible and its name has the full value; options wrap.']],
     role: 'combobox + listbox (multi)', keyboard: 'As Combobox; Space/Enter toggles; Backspace in empty input focuses the last chip.', sr: '"2 selected" announced after each change.',
     dos: ['Keep the list open while choosing several.'], donts: ['Hiding what is selected behind a count only.'], cls: ['.ak-multiselect', '.ak-chip', '.ak-listbox__foot'],
   },
@@ -334,15 +355,15 @@ export const DOCS: Record<string, Doc> = {
     what: 'A self-contained summary of one object, optionally a single link or selectable.', use: 'Venue, package and product grids.', avoid: 'Comparing many fields across items (Table).',
     variants: [['link', 'Title link stretched over the card; hover raises.'], ['selectable', 'Checkbox in the corner; selected border + fill.'], ['media', 'Image slot 16:9 with neutral fallback.']],
     props: [['<article>', '', 'Heading inside.'], ['.ak-card__link', 'one per card', 'Other controls sit above it (no nested links).']],
-    states: [['hover', 'Strong border + raised elevation.'], ['focus', 'Ring around the whole card.'], ['selected', 'Selected border, fill.']],
+    states: [['hover', 'Strong border + raised elevation.'], ['focus', 'Ring around the whole card.'], ['selected', 'Selected border, fill; the checkbox is checked.'], ['unavailable', 'Still a link; a status tag says why (Booked on 14 Mar), never colour or opacity alone.'], ['loading', 'Skeleton in the card shape (aria-hidden) with a polite status message.'], ['long title', 'Wraps; never clamped or cut off.']],
     role: 'article', keyboard: 'One tab stop for the link; extra buttons each one more.', sr: 'Heading level fits the page outline.',
-    dos: ['Same height rows; truncate long titles at 2 lines.'], donts: ['Whole-card onclick without a real link.'], cls: ['.ak-card'],
+    dos: ['Same height rows (the grid stretches cards); let long titles wrap — no line clamp, so the full name stays readable.'], donts: ['Whole-card onclick without a real link.'], cls: ['.ak-card'],
   },
   List: {
     what: 'Vertical rows for people, messages or records with one primary line and one secondary line.', use: 'Guests, notifications, recent items.', avoid: 'Many columns (Table).',
     variants: [['default', 'Avatar, two lines, meta or one action.'], ['empty', 'Says what will appear + one action.']],
     props: [['<ul aria-label>', '', ''], ['a.ak-list__text', 'row link', 'Name in the link; actions outside it.']],
-    states: [['hover', 'bg-hover on linked rows.'], ['long text', 'Ellipsis + full text available.']],
+    states: [['hover', 'bg-hover on linked rows.'], ['long text', 'Wraps onto more lines (names, emails and ids break anywhere); nothing is cut off (decision D-10 round 1: wrap, not ellipsis).']],
     role: 'list', keyboard: 'Tab to each link and action.', sr: 'List with item count.',
     dos: ['Relative times with exact time on hover/focus.'], donts: ['More than one inline action per row.'], cls: ['.ak-list'],
   },
@@ -366,7 +387,7 @@ export const DOCS: Record<string, Doc> = {
     what: 'Filter button with active count, removable filter chips, clear all and live result count; filters live in the URL.', use: 'Lists and grids.', avoid: 'Hidden filters remembered silently.',
     variants: [['active', 'Chips + clear all.'], ['panel', 'Popover with grouped options showing counts; apply button names the result.']],
     props: [['aria-expanded', 'filter button', ''], ['chip remove label', '"Remove Status: Confirmed"', ''], ['role="status"', 'count', '']],
-    states: [['none active', 'Button only, no chips.'], ['no results', 'Table no-results with "Clear filters".']],
+    states: [['none active', 'Button only, no chips.'], ['no results', 'Table no-results with "Clear filters".'], ['long value', 'Chip label ends in an ellipsis with the full value in title and in the remove button name; the remove button never leaves the screen.']],
     role: 'group + dialog', keyboard: 'Panel: Tab through, Escape closes to the button.', sr: 'Result count announced without moving focus.',
     dos: ['Show counts next to options.'], donts: ['Applying on every click on slow lists — use an apply button there.'], cls: ['.ak-filterbar', '.ak-filterpanel', '.ak-chip'],
   },

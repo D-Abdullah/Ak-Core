@@ -26,6 +26,8 @@ Multi-line text with optional counter; grows with content where field-sizing is 
 
 **Accessibility** — Role: textbox (multiline) Keyboard: Enter = new line. Screen reader: Counter text in a polite live region only near the limit.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Say the limit before it is reached.  
 **Don't:** Cutting input silently.
 

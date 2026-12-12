@@ -25,5 +25,7 @@ Proof that the system is brand-neutral: the same components with a different bra
 
 **Accessibility** — Role: n/a Keyboard: n/a Screen reader: n/a
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Re-skin by swapping primitives only.  
 **Don't:** Editing component CSS per brand.

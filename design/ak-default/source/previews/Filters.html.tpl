@@ -1,11 +1,12 @@
-<!-- @dsCard group="Data" height=434 subtitle="Filter button with count, active filters as removable chips, clear all, result count announced, filter panel; state in the URL" -->
+<!-- @dsCard group="Data" height=434 subtitle="Filter button with count, active filters as removable chips (a long value ends in an ellipsis; the remove button stays visible), clear all, result count announced, filter panel; state in the URL" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:عوامل التصفية|Filters}}</p>
 <div class="ak-filterbar" data-ak-component="Filters" data-ak-variant="active">
-  <button class="ak-btn" data-variant="secondary" aria-expanded="true" aria-controls="{{id:p}}">{{icon:filter}}<span>{{t:تصفية|Filter}}<span class="ak-sr-only">{{t:، عاملان مفعّلان|, 2 active}}</span></span><span class="ak-badge caption" data-tone="accent" aria-hidden="true">2</span></button>
+  <button class="ak-btn" data-variant="secondary" aria-expanded="true" aria-controls="{{id:p}}">{{icon:filter}}<span>{{t:تصفية|Filter}}<span class="ak-sr-only">{{t:، 3 عوامل مفعّلة|, 3 active}}</span></span><span class="ak-badge caption" data-tone="accent" aria-hidden="true">3</span></button>
   <div class="ak-filterbar__chips" role="group" aria-label="{{t:عوامل التصفية النشطة|Active filters}}">
-    <span class="ak-chip caption" data-tone="accent"><span>{{t:الحالة: مؤكَّد|Status: Confirmed}}</span><button type="button" aria-label="{{t:إزالة الحالة: مؤكَّد|Remove Status: Confirmed}}">{{icon:close}}</button></span>
-    <span class="ak-chip caption" data-tone="accent"><span>{{t:مارس 2027|March 2027}}</span><button type="button" aria-label="{{t:إزالة مارس 2027|Remove March 2027}}">{{icon:close}}</button></span>
+    <span class="ak-chip caption" data-tone="accent"><span title="{{t:الحالة: مؤكَّد|Status: Confirmed}}">{{t:الحالة: مؤكَّد|Status: Confirmed}}</span><button type="button" aria-label="{{t:إزالة الحالة: مؤكَّد|Remove Status: Confirmed}}">{{icon:close}}</button></span>
+    <span class="ak-chip caption" data-tone="accent"><span title="{{t:مارس 2027|March 2027}}">{{t:مارس 2027|March 2027}}</span><button type="button" aria-label="{{t:إزالة مارس 2027|Remove March 2027}}">{{icon:close}}</button></span>
+    <span class="ak-chip caption" data-tone="accent"><span title="{{t:القاعة: قاعة النيل الكبرى وتراس الحديقة المطل على النهر|Venue: Grand Nile Ballroom and Riverside Garden Terrace}}">{{t:القاعة: قاعة النيل الكبرى وتراس الحديقة المطل على النهر|Venue: Grand Nile Ballroom and Riverside Garden Terrace}}</span><button type="button" aria-label="{{t:إزالة القاعة: قاعة النيل الكبرى وتراس الحديقة المطل على النهر|Remove Venue: Grand Nile Ballroom and Riverside Garden Terrace}}">{{icon:close}}</button></span>
     <button class="ak-btn" data-variant="link" data-size="sm">{{t:مسح الكل|Clear all}}</button>
   </div>
   <p class="caption ak-field__hint" role="status">{{t:12 حجزًا|12 bookings}}</p>

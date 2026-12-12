@@ -1,19 +1,27 @@
 # AK Default QA in CI. Copy to .github/workflows/design-system-qa.yml in AK-Core.
-# Versions are pinned (never "latest"); bump them in one reviewed change.
-# ASSUMPTION: the action tags and the Node version below could not be checked from the build environment (GitHub and nodejs.org not reachable). Confirm each tag exists before first use.
+# Versions are pinned (never "latest"); actions by full commit SHA with the release tag as a comment. Bump them in one reviewed change.
+# VERIFIED 2026-12-12 with `gh api repos/<action>/tags`: checkout v7.0.1, setup-node v7.2.0, upload-artifact v7.0.2 point at the SHAs below.
+# Node 24.16.0 is the version the D-10 QA rounds ran on (package.json engines: >= 22.18, which runs .ts without flags).
 name: design-system-qa
 on: [pull_request]
+permissions: { contents: read }
 jobs:
   qa:
     runs-on: ubuntu-24.04
-    defaults: { run: { working-directory: design-system/qa } }
+    defaults: { run: { working-directory: design/ak-default/qa } }
     steps:
-      - uses: actions/checkout@v4.2.2
-      - uses: actions/setup-node@v4.4.0
-        with: { node-version: 22.18.0 } # .ts files run without flags from Node 22.18 (type stripping)
-      - run: npm ci # uses qa/package-lock.json
-      - run: npx playwright@1.63.0 install --with-deps chromium
-      - run: npm run all # includes --aria: a changed accessibility tree fails until reviewed and committed (npm run aria:update)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24.16.0 }
+      - run: npm ci --no-audit --no-fund # qa/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: design/ak-default/platforms/angular
+      - run: npm ci --no-audit --no-fund
+        working-directory: design/ak-default/platforms/expo
+      - run: npx --no-install playwright install --with-deps chromium # the playwright version pinned in qa/package-lock.json
+      - run: npm run all # build, typecheck, platform typechecks, QA with --aria: a changed accessibility tree fails until reviewed and committed (npm run aria:update)
+      - run: git diff --exit-code -- design/ak-default ':!design/ak-default/qa/results' # the committed build output must equal a fresh build
+        working-directory: .
       - if: always()
-        uses: actions/upload-artifact@v4.6.2
-        with: { name: qa-results, path: design-system/qa/results/ }
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: qa-results, path: design/ak-default/qa/results/ }

@@ -25,6 +25,8 @@ Original 24-grid line icon set (1.5 stroke, round caps), drawn for AK Default. I
 
 **Accessibility** — Role: presentational: aria-hidden="true" focusable="false". Keyboard: Never focusable. Screen reader: Hidden; meaning comes from the label next to it.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Use the sprite (exports/icons/sprite.svg) or the inline SVG.  
 **Don't:** Mixing other icon families on one screen. Filled and line icons together.
 

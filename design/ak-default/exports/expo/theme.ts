@@ -644,7 +644,6 @@ export const size = {
  "targetTouch": 44,
  "targetPointer": 24,
  "strokeIcon": 1.5,
- "underlineOffset": null,
  "visuallyHidden": 1,
  "mark": 18,
  "tooltip": 280,
@@ -654,7 +653,6 @@ export const size = {
  "dialogSm": 400,
  "dialogMd": 560,
  "dialogLg": 720,
- "otpTracking": null,
  "avatarXs": 24,
  "avatarSm": 32,
  "avatarMd": 40,
@@ -662,6 +660,8 @@ export const size = {
  "sliderTrack": 4,
  "sliderThumb": 20,
  "chart": 240,
+ "dashLength": 4,
+ "dashGap": 3,
  "sidePanel": 480,
  "progress": 8,
  "chat": 720,
@@ -675,6 +675,21 @@ export const size = {
  "drawer": 320,
  "palette": 640,
  "navPanel": 560
+} as const;
+/** Font-relative sizes (CSS em/ch). React Native has no relative units: multiply value by the fontSize of the text it applies to (em), or by the digit advance of the face (ch). */
+export const sizeRelative = {
+ "underlineOffset": {
+  "value": 0.18,
+  "unit": "em"
+ },
+ "otpTracking": {
+  "value": 0.6,
+  "unit": "em"
+ },
+ "otpDigits": {
+  "value": 6,
+  "unit": "ch"
+ }
 } as const;
 export const density = {
  "compact": {

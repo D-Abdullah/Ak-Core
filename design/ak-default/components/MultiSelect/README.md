@@ -25,10 +25,13 @@ Picks several values from a long list; chosen values show as removable chips.
 | active option | bg-hover + hairline. |
 | selected | Checked box. |
 | chip focus | Ring on the remove button. |
+| long value | The chip label ends in an ellipsis and carries the full value in title; the remove button stays visible and its name has the full value; options wrap. |
 
 **Accessibility** — Role: combobox + listbox (multi) Keyboard: As Combobox; Space/Enter toggles; Backspace in empty input focuses the last chip. Screen reader: "2 selected" announced after each change.
+
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 
 **Do:** Keep the list open while choosing several.  
 **Don't:** Hiding what is selected behind a count only.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--border-width-hairline`, `--color-accent-subtle`, `--color-accent-subtle-border`, `--color-bg-active`, `--color-bg-hover`, `--color-border-subtle`, `--color-focus-ring`, `--color-text-primary`, `--color-text-secondary`, `--font-text`, `--radius-full`, `--radius-pill`, `--size-icon-sm`, `--space-2`, `--space-20`, `--space-24`, `--space-4`, `--space-8`, `--space-80`, `--space-inline-sm`, `--space-inset-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--border-width-hairline`, `--color-accent-subtle`, `--color-accent-subtle-border`, `--color-bg-active`, `--color-bg-hover`, `--color-border-subtle`, `--color-focus-ring`, `--color-text-primary`, `--color-text-secondary`, `--font-text`, `--radius-full`, `--radius-pill`, `--size-icon-sm`, `--size-target-pointer`, `--size-target-touch`, `--space-2`, `--space-24`, `--space-4`, `--space-8`, `--space-80`, `--space-inline-sm`, `--space-inset-sm`

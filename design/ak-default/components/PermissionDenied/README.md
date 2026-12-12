@@ -25,6 +25,8 @@ The user cannot see or do this: why, who can grant it, how to ask, how to go bac
 
 **Accessibility** — Role: region Keyboard: Request and back reachable. Screen reader: Heading states the restriction.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Name the role that has access.  
 **Don't:** Revealing data in the denial.
 

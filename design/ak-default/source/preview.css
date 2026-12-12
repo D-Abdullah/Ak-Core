@@ -34,7 +34,7 @@
 .pv-stage--end { place-items: stretch; justify-items: end; min-block-size: calc(var(--size-dialog-md) + var(--space-80)); padding: 0; }
 .pv-stage > .ak-sidepanel { position: relative; margin: 0; block-size: auto; }
 .pv-phones { display: flex; flex-wrap: wrap; gap: var(--space-inline-lg); align-items: flex-start; }
-.pv-phone { position: relative; inline-size: min(100%, var(--size-phone)); block-size: calc(var(--size-phone) * 1.6); border-radius: calc(var(--radius-dialog) * 2); overflow: hidden; border: var(--border-width-strong) solid var(--color-border-strong); background: var(--color-bg-canvas); display: grid; }
+.pv-phone { box-sizing: border-box; position: relative; inline-size: min(100%, var(--size-phone)); block-size: calc(var(--size-phone) * 1.6); border-radius: calc(var(--radius-dialog) * 2); overflow: hidden; border: var(--border-width-strong) solid var(--color-border-strong); background: var(--color-bg-canvas); display: grid; }
 .pv-phone > .ak-scaffold { block-size: 100%; }
 .pv-phone__overlay { position: absolute; inset: 0; display: grid; align-content: end; }
 .pv-phone__overlay[data-top] { align-content: start; padding-block-start: var(--space-40); }

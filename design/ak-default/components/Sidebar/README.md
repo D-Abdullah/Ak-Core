@@ -30,6 +30,8 @@ Admin primary navigation with groups, counts and expandable sections; collapses 
 
 **Accessibility** — Role: navigation Keyboard: Tab through items; sections open with Enter/Space. Screen reader: Item name + count ("Bookings, 12").
 
+**Forced colours** — The current item (also in the collapsed rail) is drawn in SelectedItem / SelectedItemText with its start bar, not by weight or tint alone.
+
 **Do:** Group by task, not by data table.  
 **Don't:** More than two levels.
 

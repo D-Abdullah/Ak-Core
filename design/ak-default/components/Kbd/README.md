@@ -24,6 +24,8 @@ Shows a keyboard key or shortcut.
 
 **Accessibility** — Role: none (text) Keyboard: n/a Screen reader: Read as text ("Control K").
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Show ⌘ on Mac, Ctrl elsewhere.  
 **Don't:** Shortcuts that override browser or screen-reader keys.
 

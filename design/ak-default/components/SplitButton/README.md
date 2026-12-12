@@ -29,6 +29,8 @@ A default action plus a menu of related alternatives.
 
 **Accessibility** — Role: button + menu button (APG) Keyboard: Toggle: Enter/Space/Down opens and focuses first item; Up opens on last. Menu: Up/Down, Home/End, type-ahead, Enter activates, Escape closes and returns focus. Screen reader: Toggle announced "menu button, collapsed/expanded".
 
+**Forced colours** — Menu items show focus as a Highlight outline drawn inside the item (the inset shadow ring is dropped in forced colours).
+
 **Do:** Put the safest common action on the main button.  
 **Don't:** Hiding the only path to an action in the menu.
 

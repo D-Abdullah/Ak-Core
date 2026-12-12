@@ -26,6 +26,8 @@ Native select styled with tokens. Customizable select (appearance: base-select) 
 
 **Accessibility** — Role: combobox (native select) Keyboard: Native: arrows, type-ahead, Enter/Space opens. Screen reader: Native.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Keep native on mobile — best picker per OS.  
 **Don't:** Custom div dropdowns.
 

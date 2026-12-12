@@ -29,6 +29,8 @@ Search input inside a search landmark with clear button and result count.
 
 **Accessibility** — Role: searchbox Keyboard: "/" focuses (Admin, Web lists); Escape clears then blurs. Screen reader: Result count announced.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Search ids and names tolerantly.  
 **Don't:** Spinner over the list.
 

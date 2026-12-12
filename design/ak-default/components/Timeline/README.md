@@ -26,6 +26,8 @@ History of one record: who did what and when, newest first.
 
 **Accessibility** — Role: list Keyboard: Links only. Screen reader: Sentences carry the meaning; icons hidden.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Name the person.  
 **Don't:** Raw field names ("guest_count updated").
 

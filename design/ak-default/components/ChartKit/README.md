@@ -30,7 +30,9 @@ Library-neutral chart rules and SVG references (DS-33): data-viz tokens, hairlin
 
 **Accessibility** — Role: img (+ table alternative) Keyboard: Table view reachable; interactive tooltips must also work on focus. Screen reader: Title + summary; table for values.
 
+**Forced colours** — Series lose their token colours: every series keeps a name in the legend and a direct label or a pattern (dash), so it is never identified by colour alone. Brand marks and data swatches that must keep their colour use data-ak-forced-color-keep.
+
 **Do:** ≤ 8 categorical series; order colors.  
 **Don't:** Red/green as series. Legend-only identification.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--border-width-strong`, `--color-dataviz-axis`, `--color-dataviz-cat-1`, `--color-dataviz-cat-2`, `--color-dataviz-cat-3`, `--color-dataviz-grid`, `--color-dataviz-label`, `--color-text-primary`, `--color-text-secondary`, `--font-size-caption`, `--font-text`, `--font-weight-semibold`, `--radius-pill`, `--size-chart`, `--space-12`, `--space-4`, `--space-inline-md`, `--space-inline-sm`, `--space-stack-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--border-width-strong`, `--color-dataviz-axis`, `--color-dataviz-cat-1`, `--color-dataviz-cat-2`, `--color-dataviz-cat-3`, `--color-dataviz-grid`, `--color-dataviz-label`, `--color-text-primary`, `--color-text-secondary`, `--font-size-caption`, `--font-text`, `--font-weight-semibold`, `--radius-pill`, `--size-chart`, `--size-dash-gap`, `--size-dash-length`, `--space-12`, `--space-4`, `--space-inline-md`, `--space-inline-sm`, `--space-stack-sm`

@@ -24,6 +24,8 @@ Web home composed only of system components: TopNav, Hero, venue Cards, CtaBand,
 
 **Accessibility** — Role: page Keyboard: Skip link to main first. Screen reader: One h1 (hero).
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Replace sample copy with real facts.  
 **Don't:** Adding a second hero or carousel.
 

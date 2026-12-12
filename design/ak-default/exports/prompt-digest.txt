@@ -98,12 +98,12 @@ Paste into the Platform Master Prompt. Use these variables only; values are for 
 
 1. Arabic RTL is primary; English LTR second. Use logical properties only (inline/block start/end); never left/right.
 2. Western digits (`-u-nu-latn`); dates, numbers and money only through Intl (foundations/08-locale.md). Arabic shows the currency after the number.
-3. One accent and one primary action per viewport; most of the screen is neutral; signature colour ≤ 3% of the area.
+3. One primary action per view (the accent fill marks it); accent text, borders, focus and selection inside components do not count; most of the screen is neutral; signature colour ≤ 3% of the area.
 4. Every container shows loading (skeleton), empty, error and, where relevant, no-access states; never a spinner over a whole page.
 5. Buttons are verb + noun; no "OK", no "Are you sure?"; destructive actions name the object and the consequence.
 6. Visible focus on every control (shared two-tone ring); targets ≥ 44 px on APP and mobile, ≥ 24 px elsewhere.
 7. Tokens only: no raw hex, px or ms in component code. Use the component classes from exports/ak-components.css.
-8. Do not invent components. Use the APPROVED and IMPLEMENTED components below (IMPLEMENTED = built and checked, owner review pending); for anything PLANNED, build from tokens and flag it as unreviewed.
+8. Do not invent components. Use the components below; for anything not listed, build from tokens and flag it as unreviewed.
 9. Sample data is fictional (example.com, +20 100 000 0000, BK-2026-xxxxxx); never real brands or people.
 
 ## Core values (light, default density)
@@ -175,7 +175,7 @@ Motion: `--motion-duration-enter` var(--duration-base) · `--motion-duration-exi
 - Rating — APPROVED (0.15.0; 1.0.0 pending owner approval) — all
 - CodeBlock — APPROVED (0.15.0; 1.0.0 pending owner approval) — Web · Admin
 - Kbd — APPROVED (0.15.0; 1.0.0 pending owner approval) — Web · Admin
-- Divider — IMPLEMENTED — all
+- Divider — APPROVED (0.15.0; 1.0.0 pending owner approval) — all
 - Alert — APPROVED (0.15.0; 1.0.0 pending owner approval) — all
 - InlineMessage — APPROVED (0.15.0; 1.0.0 pending owner approval) — all
 - Drawer — APPROVED (0.15.0; 1.0.0 pending owner approval) — Web · Admin
@@ -183,7 +183,7 @@ Motion: `--motion-duration-enter` var(--duration-base) · `--motion-duration-exi
 - ActionSheet — APPROVED (0.15.0; 1.0.0 pending owner approval) — APP
 - Progress — APPROVED (0.15.0; 1.0.0 pending owner approval) — all
 - Skeleton — APPROVED (0.15.0; 1.0.0 pending owner approval) — all
-- Spinner — IMPLEMENTED — all
+- Spinner — APPROVED (0.15.0; 1.0.0 pending owner approval) — all
 - ReskinDemo — APPROVED (0.15.0; 1.0.0 pending owner approval) — all
 - EmptyState — APPROVED (0.15.0; 1.0.0 pending owner approval) — all
 - ErrorState — APPROVED (0.15.0; 1.0.0 pending owner approval) — all
@@ -218,7 +218,7 @@ Motion: `--motion-duration-enter` var(--duration-base) · `--motion-duration-exi
 - TemplateAdminList — APPROVED (0.15.0; 1.0.0 pending owner approval) — Admin
 - TemplateAdminDetail — APPROVED (0.15.0; 1.0.0 pending owner approval) — Admin
 - TemplateAppHome — APPROVED (0.15.0; 1.0.0 pending owner approval) — APP
-- TemplateAdminDetailStates — IMPLEMENTED — Admin
-- TemplateAdminStates — IMPLEMENTED — Admin
-- TemplateBookingStates — IMPLEMENTED — Web
-- TemplateAppStates — IMPLEMENTED — APP
+- TemplateAdminDetailStates — APPROVED (0.15.0; 1.0.0 pending owner approval) — Admin
+- TemplateAdminStates — APPROVED (0.15.0; 1.0.0 pending owner approval) — Admin
+- TemplateBookingStates — APPROVED (0.15.0; 1.0.0 pending owner approval) — Web
+- TemplateAppStates — APPROVED (0.15.0; 1.0.0 pending owner approval) — APP

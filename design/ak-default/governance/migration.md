@@ -68,8 +68,30 @@ For teams that adopted 0.11.0 (AK-Core `libs/shared/design-tokens`, Angular wrap
 
 ## 0.15.0 → 1.0.0
 
-1.0.0 is the first stable public version (D-08). Its content equals 0.15.0: no token, class, component, markup or API change. Only version strings change.
+1.0.0 is the first stable public version (D-08). It is 0.15.0 plus the D-10 fixes (round 0: clean-environment QA; round 1: independent review). *Correction (round 1, DT-01):* an earlier version of this section said only version strings change; that was wrong once round 0 changed component CSS. The table lists every change a consumer can see.
 
 | Change | Before | After | Action |
 | --- | --- | --- | --- |
 | Version strings (`tokens.json` `meta.semver`, file headers in `exports/`, DTCG `$description`, `platforms/*/package.json`) | `1.4.0` (now called 0.15.0) | `1.0.0` | None, unless your tooling compares the version string; treat 1.0.0 as newer than every 0.x and than the old 1.4.0 label |
+| Truncation CSS (`.ak-chip > span`, `.ak-topnav__brand`) | `overflow: hidden` + ellipsis | `overflow-x: clip; overflow-y: visible`, `white-space: nowrap`, `min-inline-size: 0` (the ellipsis now really shows in flex items) | None (CSS only). Give a chip label `title="<full value>"` and keep the full value in the remove button name |
+| List text (`.ak-list__text > *`) and file names (`.ak-file__name > *`) | single-line ellipsis | wrap (`overflow-wrap: anywhere`); nothing is cut off | Check fixed-height rows in your product; let them grow |
+| Card guidance | "truncate long titles at 2 lines" (no CSS existed) | long titles wrap | Remove any line clamp you added for cards |
+| Grid tracks of `.ak-field`, `.ak-combobox`, `.ak-popover`, `.ak-list__text`, `.ak-file__name` | implicit `auto` column | `minmax(0, 1fr)` | None (CSS only); long values no longer widen the field |
+| Chip remove button (`.ak-chip > button`) | 20 × 20 px | 24 × 24 px (`--size-target-pointer`), 44 px hit area on touch density | Check chip heights in tight layouts |
+| Error-summary links (`.ak-errsum a`) | inline | `inline-flex`, at least 24 px high | None (CSS only) |
+| Dialog, toast entrance; TopNav chevron | animate under reduced motion too | animate only with `prefers-reduced-motion: no-preference` | None |
+| Indeterminate progress | sweep left to right in both directions | mirrored under `dir="rtl"` | None |
+| Toast layout below 480 px | text squeezed beside the actions | a text action moves under the message | None (CSS only) |
+| DataGridAdvanced (`.ak-grid[data-frozen="2"]`) | no scroll padding; two frozen columns on phones | `scroll-padding` on the wrapping `.ak-table-wrap` for frozen columns and the sticky header; `--ak-grid-col2`; only the first column frozen below 768 px | Wrap the grid in `.ak-table-wrap` (as in the card) so the padding applies |
+| Forced colours | menu-item focus, current page, selected day, current nav item drawn with shadow/background only | Highlight outline or `SelectedItem` / `SelectedItemText` | None |
+| New tokens | — | `--size-otp-digits` (6ch), `--size-dash-length` (4px), `--size-dash-gap` (3px) | None (additive) |
+| `.ak-popover`, `.ak-filterpanel` max size | `min(100%, 100vw - 32px)` | `100%`; `calc(100% - 32px)` when it is a `[popover]` (top layer) | None (CSS only) |
+| Expo `theme.ts` `size` | `underlineOffset: null`, `otpTracking: null` | removed from `size`; new `sizeRelative = { underlineOffset: { value: 0.18, unit: 'em' }, otpTracking: { value: 0.6, unit: 'em' }, otpDigits: { value: 6, unit: 'ch' } }` | Read `sizeRelative.*.value × fontSize` instead of `size.underlineOffset` / `size.otpTracking` |
+| DTCG `size.otp.digits` | — | `$type: number` with `com.ak-core` extension `{ css: '6ch', unit: 'ch' }` | Code generators must handle the `ch` unit like `em` |
+| Brand layers (`exports/brands/*.css`) | elevation and light scrim tinted from the default neutral | re-emitted from the brand's own `palette-neutral-12` | Regenerate your brand layer with the build |
+| Angular `akButton` | busy blocked only `(pressed)`; a plain `(click)` could still run | a capture listener blocks every click handler while busy; `onClick()` method removed | Remove calls to `onClick()`; `(pressed)` and `(click)` both stay blocked while busy |
+| Angular ids (`akId`) | module-level counter | root `AkIds` service (per application; SSR and hydration agree); `akId()` must run in an injection context | Call `akId()` in field initializers or constructors only |
+| Expo `AkButton`, `AkCheckbox`, `AkSwitch` | `minHeight` 48 only | `minHeight` and `minWidth` 48 | Check layouts that relied on narrower buttons |
+| Build lint (`node source/build.ts`) | missed `var()` fallbacks, ch/vw/vh, angles, most named colours, physical left/right | fails on them | Fix your own preview templates if they used them |
+| `qa/accepted.json` | `page`, `mode`, `maxNodes` optional | `page` and `mode` required; `maxNodes` for horizontal-scroll, contrast and clipping; `detail` pattern for clipping; unused entries fail a full run | Rewrite local entries in the scoped form |
+| Component statuses (`foundations/06-component-inventory.md`, prompt digest) | Batch 8 "IMPLEMENTED (1.0.0)"; "everything else PLANNED" | Batch 8 "APPROVED (0.15.0)" like Batches 1–7; no PLANNED rows | None |

@@ -24,6 +24,8 @@ Explains a permission before the system prompt: why, benefits, and what happens 
 
 **Accessibility** — Role: screen or dialog Keyboard: Allow and Not now both reachable. Screen reader: Heading states the benefit.
 
+**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+
 **Do:** Say what still works without it.  
 **Don't:** Dark patterns ("Allow" only).
 
