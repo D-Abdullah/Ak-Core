@@ -21,7 +21,7 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
   content is domain-specific (CONFLICT-PREP-023) -> after final fix pass: neutral content, layout-based template names
   (+ domain-free TemplateDocument per owner 21:07Z; no product-type tailoring; owner 21:35Z: 1.0.0 must carry
   AK-Core document rules into Claude: new foundation "Document standards", README + prompt-digest pointers, uploadable
-  claude.ai SKILL.md; deferred to 1.0.x: product-type templates, APCA, device/screen-reader tests), domain-term lint; then final clean gate (final-gate), focused review, publish. Sleep inhibitor 12 h.
+  claude.ai SKILL.md; doc language per project (AK-Core files English; template supports RTL+LTR); deadline Tue 2026-12-15 morning Cairo, full 3-reviewer round on content change; deferred to 1.0.x: product-type templates, APCA, device/screen-reader tests), domain-term lint; then final clean gate (final-gate), focused review, publish. Sleep inhibitor 12 h.
   Evidence: ai/prep/evidence/ds-1.0.0/round-*/. Owner asked to delete /tmp/tmp.Ze1Oees2Sz and /tmp/tmp.fS7gzkncCK.
 - PREP-06 DONE (EV-PREP-06): Codex adapters + schema + self-tests 5/5 at 0b3ab74; four review rounds closed;
   residual read-confinement risk accepted (PD-013). Guardrail files stay protected; every protected edit so far was
