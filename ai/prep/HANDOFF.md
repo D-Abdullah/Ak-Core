@@ -10,6 +10,12 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
 
 ## In progress
 
+- PREP-07 D-10 loop (AK Default 1.0.0), 2026-12-13: rounds 1-3 fixed (0f97ad4, 248c9aa, 1e9c6d2); round-4 reviews
+  stored (8e26cad: Codex 3 major, design 10, tech 9; clean gate PASS). Round-4 writer is editing design/ak-default
+  (uncommitted). Next: draft gate round-5-gate-draft, commit, clean gate round-5-gate, round-5 reviews
+  (tooling/validators/ds-codex-audit.sh + ds-tech-auditor + ds-design-auditor) = LAST round; CP-3 to owner if findings
+  remain. Then SHA256SUMS (DT-02), publish to Claude (private artifact), push, PR, merge; owner approves 1.0.0 and signs tag.
+  Evidence: ai/prep/evidence/ds-1.0.0/round-*/. Owner asked to delete /tmp/tmp.Ze1Oees2Sz and /tmp/tmp.fS7gzkncCK.
 - PREP-06 DONE (EV-PREP-06): Codex adapters + schema + self-tests 5/5 at 0b3ab74; four review rounds closed;
   residual read-confinement risk accepted (PD-013). Guardrail files stay protected; every protected edit so far was
   owner-approved and logged in OPERATIONS-LOG.
