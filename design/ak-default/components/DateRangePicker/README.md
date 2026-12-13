@@ -32,4 +32,4 @@ One component for a period: presets first, two typed fields, one calendar showin
 **Do:** Show the length of the period.  
 **Don't:** Presets nobody uses — keep the ones the data shows.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--border-width-hairline`, `--color-bg-hover`, `--color-bg-selected`, `--color-border-subtle`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-primary`, `--density-row-height`, `--focus-ring-offset`, `--font-weight-semibold`, `--radius-control`, `--radius-xs`, `--space-16`, `--space-160`, `--space-2`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-sm`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-focus`, `--border-width-hairline`, `--color-bg-hover`, `--color-bg-selected`, `--color-border-subtle`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-primary`, `--density-control-height`, `--density-row-height`, `--focus-ring-offset`, `--font-weight-semibold`, `--radius-control`, `--radius-xs`, `--space-16`, `--space-160`, `--space-2`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-sm`

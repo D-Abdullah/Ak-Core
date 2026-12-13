@@ -29,9 +29,9 @@
 
 **Accessibility** — Role: radiogroup (native) Keyboard: Tab in, arrows move and select (mirrored in RTL). Screen reader: "x of n, selected".
 
-**Forced colours** — The checked segment and the focused segment are outlined in Highlight.
+**Forced colours** — The control keeps its edge as a CanvasText outline; the checked segment is outlined and the focused segment has a Highlight outline inside it.
 
 **Do:** Keep labels to one or two words.  
 **Don't:** More than 5 options.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-focus`, `--border-width-hairline`, `--color-bg-surface-raised`, `--color-bg-surface-sunken`, `--color-border-default`, `--color-border-subtle`, `--color-focus-ring`, `--color-text-disabled`, `--color-text-primary`, `--color-text-secondary`, `--density-control-height`, `--density-text-body`, `--easing-standard`, `--elevation-1`, `--font-text`, `--font-weight-medium`, `--font-weight-semibold`, `--motion-duration-feedback`, `--opacity-0`, `--radius-control`, `--space-2`, `--space-4`, `--space-inline-xs`, `--space-inset-sm`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--ak-seg-pad`, `--border-width-focus`, `--border-width-hairline`, `--color-bg-surface-raised`, `--color-bg-surface-sunken`, `--color-border-default`, `--color-border-subtle`, `--color-focus-ring`, `--color-text-disabled`, `--color-text-primary`, `--color-text-secondary`, `--density-control-height`, `--density-text-body`, `--easing-standard`, `--elevation-1`, `--font-text`, `--font-weight-medium`, `--font-weight-semibold`, `--motion-duration-feedback`, `--opacity-0`, `--radius-control`, `--space-2`, `--space-inline-xs`, `--space-inset-sm`

@@ -1,4 +1,4 @@
-Admin data grid built on Table: toolbar, sticky first column, sort, selection with bulk bar, column visibility, density, one-cell inline edit, column priorities. Frozen extra columns and grouping come in Batch 7.
+Admin data grid built on Table: toolbar, sticky first column (exactly 200 px; from 480 px up, below that the grid scrolls as a whole), sort, selection with bulk bar, column visibility, density, one-cell inline edit, column priorities. Frozen extra columns and grouping come in Batch 7.
 
 - **Use it for:** Managing many records.
 - **Don't use it for:** Fewer than ~10 rows or read-only summaries (Table, List).

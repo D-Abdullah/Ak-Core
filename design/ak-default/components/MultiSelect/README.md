@@ -29,7 +29,7 @@ Picks several values from a long list; chosen values show as removable chips.
 
 **Accessibility** — Role: combobox + listbox (multi) Keyboard: As Combobox; Space/Enter toggles; Backspace in empty input focuses the last chip. Screen reader: "2 selected" announced after each change.
 
-**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).
 
 **Do:** Keep the list open while choosing several.  
 **Don't:** Hiding what is selected behind a count only.

@@ -18,7 +18,7 @@ Square button with an icon only. Always has an accessible name.
 | --- | --- | --- |
 | aria-label | string | Required name (or aria-labelledby a Tooltip). |
 | aria-pressed | true \| false | Toggle state. |
-| data-size | sm \| (none) \| lg | Touch density keeps ≥ 44 px target. |
+| data-size | sm \| (none) \| lg | sm: compact height (32 px) and 16 px icon, for dense rows; none: the density height; lg: touch height (48 px). In a touch context (coarse pointer, touch density, mobile Web) every size grows to at least 44 px, and to 48 px inside APP. |
 
 **States**
 
@@ -35,4 +35,4 @@ Square button with an icon only. Always has an accessible name.
 **Do:** Pair with a Tooltip carrying the same name. Mirror directional icons in RTL (arrows, chevrons, send).  
 **Don't:** Icon without name. Mirroring non-directional icons (search, clock, check).
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-control`, `--border-width-focus`, `--color-action-disabled-text`, `--color-action-ghost-bg`, `--color-action-ghost-bg-active`, `--color-action-ghost-bg-hover`, `--color-action-secondary-bg`, `--color-action-secondary-border`, `--color-bg-hover`, `--color-bg-selected`, `--color-border-inverse`, `--color-border-selected`, `--color-text-inverse`, `--color-text-primary`, `--color-text-secondary`, `--density-control-height`, `--easing-standard`, `--motion-duration-feedback`, `--radius-control`, `--size-control-touch`, `--size-target-pointer`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-control`, `--border-width-focus`, `--color-action-disabled-text`, `--color-action-ghost-bg`, `--color-action-ghost-bg-active`, `--color-action-ghost-bg-hover`, `--color-action-secondary-bg`, `--color-action-secondary-border`, `--color-bg-hover`, `--color-bg-selected`, `--color-border-inverse`, `--color-border-selected`, `--color-text-inverse`, `--color-text-primary`, `--color-text-secondary`, `--density-control-height`, `--density-control-height-compact`, `--density-control-height-touch`, `--density-icon-size-compact`, `--easing-standard`, `--motion-duration-feedback`, `--radius-control`, `--size-control-touch`, `--size-target-pointer`
