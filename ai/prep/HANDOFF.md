@@ -15,6 +15,7 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
   (uncommitted). Next: draft gate round-5-gate-draft, commit, clean gate round-5-gate, round-5 reviews
   (tooling/validators/ds-codex-audit.sh + ds-tech-auditor + ds-design-auditor) = LAST round; CP-3 to owner if findings
   remain. Then SHA256SUMS (DT-02), publish to Claude (private artifact), push, PR, merge; owner approves 1.0.0 and signs tag.
+  2026-12-13 19:15Z: device offline paused the round-4 writer; resumed, still editing (uncommitted). ETA given to owner: ~3-4 h active.
   Evidence: ai/prep/evidence/ds-1.0.0/round-*/. Owner asked to delete /tmp/tmp.Ze1Oees2Sz and /tmp/tmp.fS7gzkncCK.
 - PREP-06 DONE (EV-PREP-06): Codex adapters + schema + self-tests 5/5 at 0b3ab74; four review rounds closed;
   residual read-confinement risk accepted (PD-013). Guardrail files stay protected; every protected edit so far was
