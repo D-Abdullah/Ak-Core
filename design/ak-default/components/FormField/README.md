@@ -35,4 +35,4 @@ Wrapper that connects label, hint, error, counter and control.
 **Do:** Validate on blur and submit. Write errors as fix instructions.  
 **Don't:** Toast for field errors. Asterisk without explanation.
 
-**Tokens used** (from `exports/ak-components.css`): `--color-feedback-danger-icon`, `--color-feedback-danger-text`, `--color-feedback-warning-icon`, `--color-text-muted`, `--color-text-primary`, `--font-text`, `--font-weight-regular`, `--size-field`, `--size-icon-sm`, `--space-2`, `--space-inline-sm`, `--space-inline-xs`, `--space-stack-sm`, `--space-stack-xs`
+**Tokens used** (from `exports/ak-components.css`): `--color-feedback-danger-icon`, `--color-feedback-danger-text`, `--color-feedback-warning-icon`, `--color-text-muted`, `--color-text-primary`, `--font-text`, `--font-weight-regular`, `--size-field`, `--size-icon-sm`, `--space-2`, `--space-40`, `--space-80`, `--space-inline-sm`, `--space-inline-xs`, `--space-stack-sm`, `--space-stack-xs`

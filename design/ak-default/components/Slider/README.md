@@ -8,29 +8,30 @@ Chooses an approximate value or range on a continuous scale; value always shown 
 
 | Variant | Use when |
 | --- | --- |
-| single | One thumb. |
-| range | Two native thumbs in a fieldset with min/max names. |
+| single | One thumb; the whole track takes the pointer, so a tap anywhere on it jumps there and drags. |
+| range | Two native thumbs in a fieldset with min/max names; a tap on the track moves the nearer thumb (component script); typed Minimum and Maximum fields below, kept in step with the thumbs. |
 
 **Attributes**
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | <input type="range"> | min max step | Native semantics. |
-| aria-valuetext | with unit | "Up to 15 kilometres". |
+| aria-valuetext | with unit | "Up to 15 kilometres"; updated with the value. |
 | --ak-slider-from / --ak-slider-to | % | Set by code for the filled part. |
+| .ak-slider__typed | two .ak-field | Typed alternative for exact numbers (range variant). |
 
 **States**
 
 | State | Behaviour |
 | --- | --- |
-| focus | Two-tone ring on the thumb. |
-| touch | Track hit area 44 px. |
+| focus | Ring on the thumb, outside the visible disc. |
+| touch | Track 44 px tall and each thumb a 44 px hit box (the 20 px disc is drawn inside it) on a coarse pointer, at touch density, in APP and on mobile Web. |
 
 **Accessibility** — Role: slider Keyboard: Arrows ±step (mirrored in RTL), Page Up/Down ±10%, Home/End. Screen reader: Value text with unit.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 
-**Do:** Offer typed min/max next to range sliders in Admin.  
+**Do:** Keep the typed min/max fields next to range sliders (exact numbers, keyboard and voice input).  
 **Don't:** Slider as the only way to enter money.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--ak-slider-from`, `--ak-slider-to`, `--border-width-focus`, `--border-width-strong`, `--color-action-primary-bg`, `--color-bg-surface-raised`, `--color-border-default`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-muted`, `--color-text-primary`, `--elevation-1`, `--focus-ring-offset`, `--radius-full`, `--radius-pill`, `--size-field`, `--size-slider-thumb`, `--size-slider-track`, `--size-target-pointer`, `--size-target-touch`, `--space-inline-sm`, `--space-stack-xs`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--ak-slider-from`, `--ak-slider-thumb-box`, `--ak-slider-thumb-pad`, `--ak-slider-to`, `--border-width-focus`, `--border-width-strong`, `--color-action-primary-bg`, `--color-bg-surface-raised`, `--color-border-default`, `--color-focus-ring`, `--color-text-muted`, `--color-text-primary`, `--focus-ring-offset`, `--radius-full`, `--radius-pill`, `--size-field`, `--size-slider-thumb`, `--size-slider-track`, `--size-target-pointer`, `--space-40`, `--space-80`, `--space-inline-sm`, `--space-stack-xs`

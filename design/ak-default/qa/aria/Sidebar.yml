@@ -47,7 +47,7 @@
           - link "التقويم":
             - /url: "#"
         - listitem:
-          - link "الفواتير":
+          - link "الفواتير 4 مستحقة":
             - /url: "#"
 - region "English":
   - paragraph: Sidebar
@@ -98,5 +98,5 @@
           - link "Calendar":
             - /url: "#"
         - listitem:
-          - link "Invoices":
+          - link "Invoices 4 due":
             - /url: "#"

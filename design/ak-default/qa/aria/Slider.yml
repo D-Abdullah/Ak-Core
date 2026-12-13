@@ -9,7 +9,10 @@
     - status: 250 – 600 ج.م.
     - slider "الحد الأدنى": "250"
     - slider "الحد الأقصى": "600"
-    - text: 0 1,000
+    - text: 0 1,000 الحد الأدنى (ج.م.)
+    - textbox "الحد الأدنى (ج.م.)": "250"
+    - text: الحد الأقصى (ج.م.)
+    - textbox "الحد الأقصى (ج.م.)": "600"
 - region "English":
   - paragraph: Slider
   - text: Distance from city center
@@ -21,4 +24,7 @@
     - status: EGP 250 – 600
     - slider "Minimum": "250"
     - slider "Maximum": "600"
-    - text: 0 1,000
+    - text: 0 1,000 Minimum (EGP)
+    - textbox "Minimum (EGP)": "250"
+    - text: Maximum (EGP)
+    - textbox "Maximum (EGP)": "600"

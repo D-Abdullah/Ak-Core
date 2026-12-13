@@ -7,6 +7,10 @@
 // --size-target-touch (44 px), Web and Admin included; links inside running text are exempt (WCAG 2.5.8 inline exception); no hit area that grows
 // past its own box overlaps another target's; inside data-ak-platform="app" every control (button, icon button, field, select) is at least
 // --size-control-touch (48 px) tall and wide, the APP contract the Expo kit also follows (platforms/README.md rule 10).
+// Round 4 (D-10): touch targets are also checked at 360 px (the narrowest common phone) and on mobile Web (390 px, authored density, fine
+// pointer: every target whose --ak-hit is set); range-slider thumbs are hit-tested; the focus walk fails loudly when it reaches its cap before
+// it wraps (Codex P2-03); under reduced motion no transition moves anything and no animation runs (Codex P2-04); the computed density is
+// asserted for every platform × density (DT3-02); frozen grid columns never cover a cell scrolled into view (DD3-05).
 // Containment (round 1, D-10): text cut without an ellipsis, flex/grid children escaping their container and text overflowing a visible box, at 320/390/640 (each density) and with text spacing.
 // Media queries (round 2, Codex P2-CSS-01): every media query in the page's stylesheets is parsed and evaluated; an invalid one is a finding.
 // Not covered: rings that appear only after a transition-delay (transitions are disabled to compare end states). Hover and pressed contrast is checked (first 40 interactive elements per page plus one per further variant; see states()). Needs people or devices: screen-reader speech, real devices, 200 % browser zoom beyond the 640 px reflow approximation.
@@ -18,6 +22,7 @@ import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MEDIA_QUERY_SOURCE } from '../source/media-grammar.ts';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -131,12 +136,20 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
 }).slice(0, 5).map((e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30)); })()`;
 // Touch (round 2, extended in round 3): hit area = the box plus an absolutely positioned ::before/::after that takes pointer events; every hit
 // area >= the touch minimum on every surface and no two hit areas of unrelated targets overlap; inside data-ak-platform="app" controls are >= the APP control size.
-const TOUCH = `(() => { const px = (v) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0;
+const TOUCH = `((onlyHit) => { const px = (v) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0;
   const MIN = px('--size-target-touch'), APP = px('--size-control-touch');
   const box = (e) => { if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label') || (e.labels && e.labels[0]); if (l) return l; } return e; };
   const els = [...new Set([...document.querySelectorAll('${TARGET_SEL}')].map(box))].filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
     return r.width && r.height && !e.closest('.ak-sr-only, [aria-hidden="true"], [inert]') && s.opacity !== '0' && s.visibility !== 'hidden' && s.pointerEvents !== 'none'
-      && !(e.matches('a') && s.display === 'inline' && e.parentElement && e.parentElement.textContent.trim().length > e.textContent.trim().length); }); // inline links inside a sentence are exempt (WCAG 2.5.8)
+      && !(e.matches('a') && s.display === 'inline' && e.parentElement && e.parentElement.textContent.trim().length > e.textContent.trim().length) // inline links inside a sentence are exempt (WCAG 2.5.8)
+      && (!onlyHit || s.getPropertyValue('--ak-hit').trim() !== ''); }); // mobile Web pass: only targets inside a touch context
+  // Range thumbs (round 4, DD3-02): an input that takes pointer events only on its thumb is hit-tested along its centre line; each run of
+  // points that hit it is one thumb, whose width and height must reach the touch minimum
+  const thumbs = []; document.querySelectorAll('input[type=range]').forEach((e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect();
+    if (s.pointerEvents !== 'none' || !r.width || e.closest('.ak-sr-only, [aria-hidden="true"], [inert]') || (onlyHit && s.getPropertyValue('--ak-hit').trim() === '')) return;
+    const cy = r.top + r.height / 2, on = (x, y) => document.elementFromPoint(x, y) === e; let x0 = null;
+    for (let x = Math.floor(r.left) - 30; x <= r.right + 30; x++) { const h = on(x, cy); if (h && x0 === null) x0 = x; if ((!h || x > r.right + 29) && x0 !== null) { const cx = (x0 + x) / 2; let y0 = cy, y1 = cy; while (y0 > cy - 60 && on(cx, y0 - 1)) y0--; while (y1 < cy + 60 && on(cx, y1 + 1)) y1++;
+      thumbs.push({ e, w: x - x0, h: y1 - y0 + 1 }); x0 = null; } } });
   // an absolutely positioned pseudo-element is placed in its containing block: the element itself when positioned, else its offsetParent (stretched links)
   const hit = (e) => { const r = e.getBoundingClientRect(); let L = r.left, T = r.top, R = r.right, B = r.bottom, ext = false;
     const cbEl = getComputedStyle(e).position !== 'static' ? e : e.offsetParent; const cb = cbEl ? cbEl.getBoundingClientRect() : r;
@@ -152,13 +165,18 @@ const TOUCH = `(() => { const px = (v) => parseFloat(getComputedStyle(document.d
     if (e.closest('[data-ak-platform="app"]') && e.matches('.ak-btn, .ak-iconbtn, input:not([type=checkbox]):not([type=radio]), select, textarea')) { const r = e.getBoundingClientRect(); if (r.width < APP - 0.5 || r.height < APP - 0.5) app.push(name(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
     for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o) || !(h.ext || g.ext)) continue; // only a hit area grown past the element's own box can land on a neighbour (box overlaps are layout, checked by containment)
       if (Math.min(h.R, g.R) - Math.max(h.L, g.L) > 0.5 && Math.min(h.B, g.B) - Math.max(h.T, g.T) > 0.5) overlap.push(name(e) + ' / ' + name(o)); } });
-  return { checked: els.length, small: small.slice(0, 5), nSmall: small.length, overlap: overlap.slice(0, 5), nOverlap: overlap.length, app: app.slice(0, 5), nApp: app.length }; })()`;
+  for (const t of thumbs) if (t.w < MIN - 0.5 || t.h < MIN - 0.5) small.push(name(t.e) + ' thumb ' + t.w + 'x' + t.h);
+  return { checked: els.length + thumbs.length, small: small.slice(0, 5), nSmall: small.length, overlap: overlap.slice(0, 5), nOverlap: overlap.length, app: app.slice(0, 5), nApp: app.length }; })`;
 // Chromium keeps an invalid query's text (it just never matches), so each width query is parsed and its matchMedia() result compared with the
 // viewport; any other query must be a single (feature: keyword) test
-const MEDIA = `(() => { const bad = [];
-  const ok = (q) => { const parts = q.split(/\\s+and\\s+/); if (parts.every((x) => /^\\((max|min)-width:\\s*\\d+(\\.\\d+)?px\\)$/.test(x))) {
-      const want = parts.every((x) => { const n = parseFloat(x.split(':')[1]); return x.startsWith('(max') ? innerWidth <= n : innerWidth >= n; }); return matchMedia(q).matches === want; }
-    return /^\\([a-z-]+:\\s*[a-z-]+\\)$/.test(q) && !/width|height|aspect|resolution/.test(q) && matchMedia(q).media !== 'not all'; };
+// Round 4 (DT3-08): the grammar is source/media-grammar.ts, the same one the build checks; width tests are evaluated against the viewport and
+// a feature test must parse (matchMedia(q).media !== 'not all')
+const MEDIA = `(() => { const bad = []; const G = new RegExp(${JSON.stringify(`^${MEDIA_QUERY_SOURCE}$`)});
+  const ok = (q) => { if (!G.test(q) || matchMedia(q).media === 'not all') return false;
+    const neg = /^not\\s/.test(q), body = q.replace(/^(not|only)\\s+/, ''), parts = body.split(/\\s+and\\s+/);
+    const w = parts.filter((x) => /-width:/.test(x)), f = parts.filter((x) => !/-width:/.test(x));
+    const want = w.every((x) => { const n = parseFloat(x.split(':')[1]); return x.startsWith('(max') ? innerWidth <= n : innerWidth >= n; }) && f.every((x) => matchMedia(x).matches);
+    return matchMedia(q).matches === (neg ? !want : want); };
   const walk = (rules) => { for (const r of rules) { if (r.type === CSSRule.MEDIA_RULE) for (let k = 0; k < r.media.length; k++) if (!ok(r.media.item(k).trim())) bad.push(r.media.item(k)); if (r.cssRules) walk(r.cssRules); } };
   for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch {} } return [...new Set(bad)].slice(0, 5); })()`;
 // Runs in the browser (passed as a function so Playwright can hand it the two screenshots)
@@ -218,24 +236,61 @@ const states = async (pg: any, c: string, mode: string) => {
   }
 };
 
+// Reduced motion (round 4, Codex P2-04): with prefers-reduced-motion: reduce and no test overrides, no element (or ::before/::after) has a
+// running transition of a property other than colour, opacity or shadow, and no animation is running
+const MOTION = `(() => { const bad = []; const OK = /^(color|background-color|background|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?-color|outline-color|text-decoration-color|fill|stroke|opacity|box-shadow|caret-color|column-rule-color)$/;
+  const name = (e, p) => (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/)[0] : e.tagName.toLowerCase()) + (p || '');
+  for (const e of document.querySelectorAll('body *')) for (const p of ['', '::before', '::after']) { const s = getComputedStyle(e, p || null); if (p && s.content === 'none') continue;
+    const props = s.transitionProperty.split(',').map((x) => x.trim()), durs = s.transitionDuration.split(',').map((x) => parseFloat(x) * (x.trim().endsWith('ms') ? 1 : 1000));
+    props.forEach((pr, i) => { const d = durs[i % durs.length]; if (d > 0 && pr !== 'none' && !OK.test(pr)) bad.push(name(e, p) + ' transition ' + pr + ' ' + d + 'ms'); }); }
+  for (const a of document.getAnimations()) { const t = a.effect && a.effect.getComputedTiming(); if (a.playState === 'running' && t && t.duration > 0) bad.push((a.animationName || a.transitionProperty || 'animation') + ' on ' + name(a.effect.target)); }
+  return [...new Set(bad)]; })()`;
+// Frozen grid columns (round 4, DD3-05): every cell of a data row, moved into view the documented way (focus without scrolling, then
+// scrollIntoView nearest), must not lie under a sticky cell of its row
+const FROZEN = `(async () => { const bad = []; let n = 0;
+  for (const g of document.querySelectorAll('.ak-grid')) { const w = g.closest('.ak-table-wrap'); if (!w || w.scrollWidth <= w.clientWidth + 1) continue;
+    const row = [...g.querySelectorAll('tbody tr')].find((r) => r.children.length > 2 && ![...r.children].some((x) => x.hasAttribute('colspan'))); if (!row) continue;
+    const cells = [...row.children], sticky = cells.filter((x) => getComputedStyle(x).position === 'sticky');
+    for (const c of cells) for (const from of [0, 1]) { if (sticky.includes(c)) continue; n++; const had = c.getAttribute('tabindex'); if (had === null) c.setAttribute('tabindex', '-1');
+      w.scrollLeft = from ? (getComputedStyle(w).direction === 'rtl' ? -1 : 1) * w.scrollWidth : 0; // reached from either end of the scroll range
+      c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest', inline: 'nearest' }); await new Promise((r) => requestAnimationFrame(() => r(0)));
+      const b = c.getBoundingClientRect(); for (const s of sticky) { const a = s.getBoundingClientRect(); const ov = Math.min(a.right, b.right) - Math.max(a.left, b.left); if (ov > 1) bad.push((c.textContent || '').trim().slice(0, 24) + ' under frozen column by ' + Math.round(ov) + 'px'); }
+      if (had === null) c.removeAttribute('tabindex'); c.blur(); } }
+  return { n, bad: [...new Set(bad)].slice(0, 5) }; })()`;
+// Density matrix (round 4, DT3-02 owner rule): APP is always touch; on Web and Admin data-ak-density wins, else the platform default (Admin
+// compact, Web default), and Web and Admin take touch below 768 px; no platform = default. Checked once per run at 1280 and 390 px.
+const DENSITY_CASES = `(() => { const P = ['', 'web', 'admin', 'app'], D = ['', 'compact', 'default', 'touch']; let h = '';
+  for (const p of P) for (const d of D) h += '<div data-case="' + p + '|' + d + '|self"' + (p ? ' data-ak-platform="' + p + '"' : '') + (d ? ' data-ak-density="' + d + '"' : '') + '></div>'
+    + (p ? '<div data-ak-platform="' + p + '"><div data-case="' + p + '|' + d + '|nested"' + (d ? ' data-ak-density="' + d + '"' : '') + '></div></div>' : '');
+  document.body.innerHTML = h; const tok = (k) => getComputedStyle(document.documentElement).getPropertyValue('--density-control-height-' + k).trim();
+  const bad = []; let n = 0; const mobile = innerWidth < 768;
+  for (const e of document.querySelectorAll('[data-case]')) { const [p, d] = e.dataset.case.split('|'); n++;
+    const want = p === 'app' ? 'touch' : d ? d : p === 'admin' ? (mobile ? 'touch' : 'compact') : p === 'web' ? (mobile ? 'touch' : 'default') : 'default';
+    const got = getComputedStyle(e).getPropertyValue('--density-control-height').trim(); if (got !== tok(want)) bad.push(e.dataset.case + ' @' + innerWidth + ': ' + got + ', expected ' + want + ' (' + tok(want) + ')'); }
+  return { n, bad }; })()`;
+
 // Touch targets (round 3): run at 390 px with data-ak-density="touch", and again with a coarse pointer (hasTouch) at the authored density
-const touch = async (pg: any, c: string, d: string) => { const t = await pg.evaluate(TOUCH); bump(`touch targets @390@${d}`, t.checked);
-  if (t.nSmall) add({ check: 'target-size', rule: 'touch-target-size', page: c, mode: '390px', density: d, detail: t.small.join(' | '), nodes: t.nSmall });
-  if (t.nOverlap) add({ check: 'target-size', rule: 'touch-target-overlap', page: c, mode: '390px', density: d, detail: t.overlap.join(' | '), nodes: t.nOverlap });
-  if (t.nApp) add({ check: 'target-size', rule: 'app-control-size', page: c, mode: '390px', density: d, detail: t.app.join(' | '), nodes: t.nApp }); };
+const touch = async (pg: any, c: string, d: string, width: number, onlyHit = false) => { const t = await pg.evaluate(`${TOUCH}(${onlyHit})`); bump(`touch targets @${width}@${d}`, t.checked); const mode = `${width}px`;
+  if (t.nSmall) add({ check: 'target-size', rule: 'touch-target-size', page: c, mode, density: d, detail: t.small.join(' | '), nodes: t.nSmall });
+  if (t.nOverlap) add({ check: 'target-size', rule: 'touch-target-overlap', page: c, mode, density: d, detail: t.overlap.join(' | '), nodes: t.nOverlap });
+  if (t.nApp) add({ check: 'target-size', rule: 'app-control-size', page: c, mode, density: d, detail: t.app.join(' | '), nodes: t.nApp }); };
 const browser = await chromium.launch();
-const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}, density = 'default') => {
+const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}, density = 'default', raw = false) => {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...opts });
   const pg = await ctx.newPage(); const errors: string[] = []; pg.on('pageerror', (e: Error) => errors.push(String(e)));
-  await pg.setContent(page(c, mode, density), { waitUntil: 'load' }); await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600);
+  await pg.setContent(page(c, mode, density), { waitUntil: 'load' }); if (!raw) await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600);
   for (const e of errors) add({ check: 'page', rule: 'page-error', page: c, mode, detail: e });
   return { pg, ctx };
 };
 // A stop passes only if PIXELS change between focused and blurred (round 5, T-12/T-13): computed-style changes that are not painted
 // (forced colors drop box-shadow; transparent or background-coloured rings) do not count. Demo cards showing a forced focus state are noted, not failed.
+// Round 4 (Codex P2-03): the walk ends only when focus wraps (a stop seen again) or leaves the page; reaching WALK_CAP first is a finding,
+// so stops past the cap can never pass unchecked. The largest card has 58 stops; the cap is far above any card.
+const WALK_CAP = 2000;
 const walk = async (pg: any, c: string, mode: string) => {
-  for (let i = 0; i < 400; i++) {
-    await pg.keyboard.press('Tab'); const r = await pg.evaluate(FOCUS_STEP); if (!r || r.again) break; bump(`focus stops (${mode})`);
+  let done = false;
+  for (let i = 0; i < WALK_CAP; i++) {
+    await pg.keyboard.press('Tab'); const r = await pg.evaluate(FOCUS_STEP); if (!r || r.again) { done = true; break; } bump(`focus stops (${mode})`);
     if (!r.visible) { add({ check: 'keyboard', rule: 'focus-not-visible', page: c, mode, detail: `${r.name} (zero size)` }); continue; }
     await pg.evaluate('document.activeElement.scrollIntoView({ block: "center", inline: "nearest" })');
     const box = (await pg.evaluate(FOCUS_BOX));
@@ -256,9 +311,15 @@ const walk = async (pg: any, c: string, mode: string) => {
     const strong: number = await pg.evaluate(RING_CONTRAST, [focused.toString('base64'), blurred.toString('base64')]);
     if (strong < 20 && !r.demo) add({ check: 'keyboard', rule: 'focus-low-contrast', page: c, mode, detail: `${r.name} (${strong} px at >= 3:1)` });
   }
+  if (!done) add({ check: 'keyboard', rule: 'focus-walk-incomplete', page: c, mode, detail: `the Tab walk reached ${WALK_CAP} stops without wrapping; later stops were not checked` });
 };
 
+for (const width of [1280, 390]) { const ctx = await browser.newContext({ viewport: { width, height: 900 } }); const pg = await ctx.newPage();
+  await pg.setContent(`<!doctype html><html lang="en"><head><style>${css}</style></head><body></body></html>`); const r = await pg.evaluate(DENSITY_CASES); bump('density cases', r.n);
+  for (const b of r.bad) add({ check: 'density', rule: 'density-platform', page: '(density matrix)', mode: `${width}px`, detail: b }); await ctx.close(); }
 for (const c of pages) {
+  { const { pg, ctx } = await open(c, 'light', 1280, {}, 'default', true); const m: string[] = await pg.evaluate(MOTION); bump('reduced-motion pages'); // no test overrides (transitions stay on)
+    if (m.length) add({ check: 'motion', rule: 'reduced-motion', page: c, mode: 'light', detail: m.slice(0, 5).join(' | '), nodes: m.length }); await ctx.close(); }
   for (const mode of MODES) {
     const { pg, ctx } = await open(c, mode, 1280);
     await pg.addScriptTag({ content: AXE });
@@ -268,7 +329,7 @@ for (const c of pages) {
     for (const b of await pg.evaluate(CONTRAST)) add({ check: 'contrast', rule: b.startsWith('svg') ? 'svg-text-contrast' : 'non-text-contrast', page: c, mode, detail: b });
     const ids = await pg.evaluate(ID_REFS); bump('id references', ids.checked);
     for (const b of ids.bad) add({ check: 'ids', rule: 'id-reference', page: c, mode, detail: b });
-    if (mode === MODES[0]) for (const q of await pg.evaluate(MEDIA)) add({ check: 'css', rule: 'invalid-media-query', page: c, mode, detail: q }); bump('media-query checks');
+    if (mode === MODES[0]) { for (const q of await pg.evaluate(MEDIA)) add({ check: 'css', rule: 'invalid-media-query', page: c, mode, detail: q }); bump('media-query checks'); } // once per page (round 4, DT3-07)
     await walk(pg, c, mode);
     await states(pg, c, mode);
     await ctx.close();
@@ -288,10 +349,13 @@ for (const c of pages) {
     { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'reflow', rule: 'clipped-content', page: c, mode: `${width}px`, density: d, detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); } // one finding per page and width, counted (round 1, P2-01)
     { const k = await pg.evaluate(CONTAIN); bump(`ellipsis truncations @${tag}`, k.ellipsis); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'content-escapes' : 'text-clipped', page: c, mode: `${width}px`, density: d, detail: b }); }
     if (width === 320) for (const t of await pg.evaluate(TARGETS)) add({ check: 'target-size', rule: 'target-size', page: c, mode: '320px', density: d, detail: t });
-    if (width === 390 && d === 'touch') await touch(pg, c, d);
+    if (width !== 640) { const fz = await pg.evaluate(FROZEN); bump(`frozen-column cells @${tag}`, fz.n); if (fz.bad.length) add({ check: 'reflow', rule: 'frozen-column-overlap', page: c, mode: `${width}px`, density: d, detail: fz.bad.join(' | '), nodes: fz.bad.length }); }
+    if (width === 390 && d === 'default') await touch(pg, c, 'mobile-web', 390, true); // mobile Web: authored density, fine pointer, targets inside a touch context (round 4)
     await ctx.close();
   }
-  if (DENSITIES.includes('touch')) { const { pg, ctx } = await open(c, 'light', 390, { hasTouch: true }); await touch(pg, c, 'coarse'); await ctx.close(); } // (pointer: coarse) at the authored density (round 3)
+  if (DENSITIES.includes('touch')) for (const tw of [360, 390]) { // touch density, then a coarse pointer (hasTouch) at the authored density (round 3; 360 px added in round 4)
+    { const { pg, ctx } = await open(c, 'light', tw, {}, 'touch'); await touch(pg, c, 'touch', tw); await ctx.close(); }
+    { const { pg, ctx } = await open(c, 'light', tw, { hasTouch: true }); await touch(pg, c, 'coarse', tw); await ctx.close(); } }
   if (process.argv.includes('--visual')) { // visual baseline (DS-51): qa/visual/<Card>-<mode>-<width>.png; --compare <dir> reports cards whose pixels changed
     const cmp = arg('compare', ''); mkdirSync(join(HERE, 'visual'), { recursive: true });
     for (const [mode, width] of [['light', 1280], ['light', 390], ['dark', 1280], ['hc-dark', 390]] as const) {

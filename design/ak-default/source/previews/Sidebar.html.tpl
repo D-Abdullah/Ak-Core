@@ -27,7 +27,7 @@
     <li><a class="ak-navitem" href="#">{{icon:grid}}<span>{{t:نظرة عامة|Overview}}</span></a></li>
     <li><a class="ak-navitem" href="#" aria-current="page">{{icon:ticket}}<span>{{t:الحجوزات|Bookings}}</span><span class="ak-badge caption">12</span></a></li>
     <li><a class="ak-navitem" href="#" data-ak-state="hover">{{icon:calendar}}<span>{{t:التقويم|Calendar}}</span></a></li>
-    <li><a class="ak-navitem" href="#">{{icon:receipt}}<span>{{t:الفواتير|Invoices}}</span></a></li>
+    <li><a class="ak-navitem" href="#">{{icon:receipt}}<span>{{t:الفواتير|Invoices}}</span><span class="ak-badge caption">4<span class="ak-sr-only">{{t: مستحقة| due}}</span></span></a></li>
   </ul></nav>
 </aside>
 <p class="ak-tooltip caption" data-placement="inline-end" aria-hidden="true">{{t:التقويم|Calendar}}</p>

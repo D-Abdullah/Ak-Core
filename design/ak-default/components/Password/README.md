@@ -35,4 +35,4 @@ Password field with show/hide, paste and password-manager support, and live requ
 **Do:** Allow paste. Show rules before typing, not after a failure.  
 **Don't:** Blocking paste. Confirm-password field when a reveal toggle exists. Max length below 64.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--color-bg-hover`, `--color-feedback-success-icon`, `--color-feedback-success-text`, `--color-focus-ring`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--density-icon-size`, `--radius-xs`, `--size-icon-sm`, `--size-target-touch`, `--space-2`, `--space-4`, `--space-inline-xs`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-control`, `--border-width-focus`, `--color-bg-hover`, `--color-feedback-success-icon`, `--color-feedback-success-text`, `--color-focus-ring`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--density-icon-size`, `--focus-ring-offset`, `--radius-xs`, `--size-icon-sm`, `--space-2`, `--space-4`, `--space-8`, `--space-inline-xs`

@@ -12,9 +12,9 @@
   },
   "groups": [],
   "lastChange": {
-    "at": "2026-12-12T00:00:00Z",
+    "at": "2026-12-13T00:00:00Z",
     "by": "AK-Core Orchestrator (Claude Code)",
-    "note": "1.0.0 \u2014 0.15.0 (APPROVED by the owner 2026-12-05) plus the D-10 round 0 and round 1 fixes (component CSS, QA runner containment and target checks, build gates, platform kits, cards); IMPLEMENTED, pending owner approval (D-07)",
+    "note": "1.0.0 \u2014 0.15.0 (APPROVED by the owner 2026-12-05) plus the D-10 fixes of rounds 0\u20133 (round 4 is the re-review of the round-3 fixes): component CSS, QA runner, build gates, platform kits, cards; IMPLEMENTED, pending owner approval (D-07)",
     "via": "Claude Code"
   },
   "layout": "files",

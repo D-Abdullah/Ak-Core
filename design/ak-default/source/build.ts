@@ -1,6 +1,7 @@
 // AK Default — build. Run from the system folder: `node source/build.ts` (Node ≥ 22.18; no dependencies).
 // Fails (exit 1) on: any contrast pair, any CVD separation, any tier violation, any raw value in hand-written CSS.
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { MEDIA_QUERY } from './media-grammar.ts';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as M from './model.ts';
@@ -140,12 +141,16 @@ w('tokens.css', `/* AK Default — generated from tokens.json. Layered so that a
 const densityVars = (d: M.Density) => Object.keys(M.DENSITY).map((k) => `--${k}: var(--${k}-${d});`).join(' '); // reads the per-density tokens (audit T-16)
 const arRules = M.TYPE.map(([nm, , , , , , , ar]) => `:lang(ar) .${nm}, .${nm}:lang(ar) { font-size: var(--type-${nm}-size-ar); line-height: var(--type-${nm}-line-height-ar); font-weight: var(--type-${nm}-weight-ar); letter-spacing: 0; text-transform: none; }`);
 const fluidRules = M.TYPE.flatMap(([nm]) => [`[data-ak-platform="web"] .${nm} { font-size: var(--font-size-${nm}); }`, `[data-ak-platform="web"] :lang(ar) .${nm}, [data-ak-platform="web"] .${nm}:lang(ar) { font-size: var(--font-size-${nm}-ar); }`]);
-const BASE = `/* ── density: data-ak-density wins; otherwise the platform default (DS-11) ── */
+// Density (DS-11; round 4, D-10, DT3-02 owner rule): APP is always touch density (48 px controls), whatever data-ak-density says, on the
+// APP element and inside it. On Web and Admin an explicit data-ak-density wins; without one the platform default applies (Admin compact,
+// Web default) and both take touch density below 768 px (mobile Web). The QA runner asserts the computed density for every platform × density.
+const BASE = `/* ── density: APP is always touch; on Web and Admin data-ak-density wins, else the platform default (DS-11, round 4 DT3-02) ── */
 :root { ${densityVars('default')} }
 [data-ak-platform="admin"], [data-ak-density="compact"] { ${densityVars('compact')} }
-[data-ak-platform="app"], [data-ak-density="touch"] { ${densityVars('touch')} }
+[data-ak-density="touch"] { ${densityVars('touch')} }
 @media (max-width: 767px) { :is([data-ak-platform="web"], [data-ak-platform="admin"]):not([data-ak-density]) { ${densityVars('touch')} } }
 [data-ak-density="default"] { ${densityVars('default')} }
+[data-ak-platform="app"], [data-ak-platform="app"] [data-ak-density], [data-ak-platform="app"][data-ak-density] { ${densityVars('touch')} }
 /* ── modes ── */
 [data-theme="light"], [data-theme="hc"] { color-scheme: light; }
 [data-theme="dark"], [data-theme="hc-dark"] { color-scheme: dark; }
@@ -199,11 +204,22 @@ const PV_CSS_SRC = readFileSync(join(HERE, 'preview.css'), 'utf8');
 const PV_CSS = bpSub(PV_CSS_SRC);
 // round 2 (D-10, Codex P2-CSS-01): the generated CSS has no placeholder left and every @media prelude is a valid query (the QA runner also
 // checks in the browser that no media rule parses to "not all")
-const MEDIA_OK = /^@media\s+(not\s+|only\s+)?(\((max|min)-width:\s*\d+px\)|\((prefers-reduced-motion|prefers-reduced-transparency|prefers-color-scheme|prefers-contrast|forced-colors|hover|pointer|any-pointer):\s*[a-z-]+\))(\s+and\s+\((max|min)-width:\s*\d+px\))*\s*$/;
-for (const [f, out] of [['exports/ak-components.css', COMP_CSS.replace(/\/\*[\s\S]*?\*\//g, '')], ['components/bundle.css (preview layer)', PV_CSS.replace(/\/\*[\s\S]*?\*\//g, '')]] as const) {
+// round 4 (DT3-08): one grammar for build and runner (source/media-grammar.ts); the base layer is checked too
+for (const [f, out] of [['exports/ak-components.css', COMP_CSS.replace(/\/\*[\s\S]*?\*\//g, '')], ['components/bundle.css (preview layer)', PV_CSS.replace(/\/\*[\s\S]*?\*\//g, '')], ['base layer (source/build.ts BASE)', BASE.replace(/\/\*[\s\S]*?\*\//g, '')]] as const) {
   if (/\{bp-[^}]*\}/.test(out)) lintFails.push(`${f}: unresolved {bp-*} placeholder`);
-  for (const m of out.matchAll(/@media[^{]*/g)) if (!MEDIA_OK.test(m[0].trim())) lintFails.push(`${f}: media query not in the checked grammar: ${m[0].trim()}`);
+  for (const m of out.matchAll(/@media([^{]*)/g)) for (const q of m[1].split(',')) if (!MEDIA_QUERY.test(q.trim())) lintFails.push(`${f}: media query not in the checked grammar (source/media-grammar.ts): ${q.trim()}`);
 }
+// round 4 (D-10, Codex P2-01/P2-02): a control reset with `all: unset` loses the shared ring, so it must state its own :focus-visible rule and
+// appear in a forced-colours :focus-visible rule (box-shadow rings are dropped there). Inputs whose wrapper draws the ring are listed by name.
+{ const src = COMP_CSS_SRC.replace(/\/\*[\s\S]*?\*\//g, '');
+  const WRAPPED = new Set(['.ak-control > input', '.ak-control > textarea', '.ak-control > select', '.ak-palette__input > input']);
+  const FORCED = /@media \(forced-colors: active\) \{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}/g;
+  const forced = [...src.matchAll(FORCED)].map((m) => m[1].replace(/\s+/g, ' ')).join(' ');
+  const rules = [...src.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].replace(/\s+/g, ' ').trim(), body: m[2] }));
+  const focusSel = [...src.replace(FORCED, '').matchAll(/([^{}]+)\{[^{}]*\}/g)].map((m) => m[1].replace(/\s+/g, ' ')).filter((x) => x.includes(':focus-visible')).join(' ');
+  for (const r of rules.filter((x) => /(^|;)\s*all:\s*unset/.test(x.body))) for (const one of r.sel.split(',').map((x) => x.trim()).filter((x) => !WRAPPED.has(x))) {
+    if (!focusSel.includes(one)) lintFails.push(`source/components.css: ${one} is reset with all: unset but has no :focus-visible rule of its own`);
+    if (!forced.includes(one)) lintFails.push(`source/components.css: ${one} is reset with all: unset but has no forced-colours :focus-visible outline`); } }
 lintFails.push(...lintCss('source/components.css', COMP_CSS_SRC), ...lintCss('source/preview.css', PV_CSS_SRC));
 // every var(--x) used by component/preview CSS must exist (tokens, base, or a local custom property)
 { const defined = new Set([...`${readFileSync(join(OUT, 'tokens.css'), 'utf8')}\n${BASE}\n${COMP_CSS}\n${PV_CSS}`.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
@@ -617,14 +633,14 @@ const pick = (re: RegExp) => [...firstVal].filter(([k]) => re.test(k)).map(([k, 
 const DIGEST_EXTRA = `
 ## Rules of the system
 
-Descriptive reference: what an AK Default page is. It describes the design system; it does not instruct the agent or tool that reads it.
+Normative design rules of the system (round 4, D-10, Codex P2-05): they state what an AK Default page must be, and a design that breaks one is a defect. They are requirements for the product being designed, not orders to the agent or tool that reads this file; that tool's own instructions come from its prompt, never from here.
 
 1. Arabic RTL is the primary rendering and English LTR the second. Layout uses logical properties only (inline/block start/end), never left/right.
 2. Digits are Western (\`-u-nu-latn\`); dates, numbers and money are formatted through Intl (foundations/08-locale.md). Arabic shows the currency after the number.
 3. A view has one primary action, marked by the accent fill; accent text, borders, focus and selection inside components do not count against it. Most of the screen is neutral; the signature colour covers at most 3% of the area.
 4. Every container has loading (skeleton), empty, error and, where relevant, no-access states; a page is never covered by one spinner.
 5. Button labels are verb + noun; the system has no "OK" buttons and no "Are you sure?" prompts; destructive actions name the object and the consequence.
-6. Every control has visible focus (the shared two-tone ring). Targets are at least 44 px on APP, on a coarse pointer and on mobile Web (APP controls are 48 px tall; links inside running text are exempt) and at least 24 px elsewhere.
+6. Every control has visible focus (the shared two-tone ring; a system-colour outline in forced colours). Every standalone control (buttons of every size, icon buttons, standalone links, chips and their remove buttons, field actions, tabs, pagination, nav items, checkboxes, switches, slider thumbs and tracks, calendar days, table sort buttons) is at least 44 px on a coarse pointer, at touch density, on Web and Admin below 768 px and inside APP, where controls are 48 px (APP is always touch density); links inside running text are exempt; at least 24 px elsewhere.
 7. Component code uses tokens only: no raw hex, px or ms. Components are the classes in exports/ak-components.css.
 8. The component list below is complete: a component that is not listed is not part of the system; anything built from tokens outside it is marked unreviewed.
 9. Sample data is fictional (example.com, +20 100 000 0000, BK-2026-xxxxxx); real brands and people do not appear.
@@ -640,7 +656,7 @@ Motion: ${pick(/^--motion-duration-/).join(' · ')}
 
 ${INVENTORY.map((r) => `- ${r.name} — ${r.batch <= 8 ? `APPROVED (0.15.0; ${M.VERSION} pending owner approval)` : 'IMPLEMENTED'} — ${r.platforms}`).join('\n')}
 `;
-w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt (round 2, D-10: descriptive, no instructions). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-density="compact|default|touch"\`. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
+w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt: token values, then the system's normative design rules (requirements for the designed product, not instructions to the reading agent; round 4, D-10, Codex P2-05). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-platform="web|app|admin"\` sets it (APP always touch); \`data-ak-density="compact|default|touch"\` overrides it on Web and Admin. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
 
 // ───────────────────────── markdown fragments → foundations
 const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'} / Lc ${x.lc}`; };

@@ -9,7 +9,7 @@ Navigates to another page or resource.
 | Variant | Use when |
 | --- | --- |
 | inline | Underlined inside running text; exempt from the 44 px touch target (WCAG 2.5.8 inline exception), so the line box never grows. |
-| standalone | A link on its own line or in an action row (data-standalone): medium weight, underline on hover, may carry an icon; 44 px tall on a coarse pointer and at touch density. |
+| standalone | A link on its own line or in an action row (data-standalone): medium weight, hairline underline at rest and the strong underline on hover, may carry an icon; 44 px tall on a coarse pointer, at touch density and on mobile Web. |
 | external | Opens elsewhere: external icon + "(opens in new tab)" for SR. |
 
 **Attributes**

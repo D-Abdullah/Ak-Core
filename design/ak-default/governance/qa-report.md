@@ -1,6 +1,6 @@
-# QA report — AK Default: history from Batch 8 (§1–§12, old numbers 1.0.0–1.4.0 = 0.11.0–0.15.0) and the current release 1.0.0 (§13–§14)
+# QA report — AK Default: history from Batch 8 (§1–§12, old numbers 1.0.0–1.4.0 = 0.11.0–0.15.0) and the current release 1.0.0 (§13–§15)
 
-> **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The current release is 1.0.0 (content equal to 0.15.0), IMPLEMENTED and pending owner approval (D-07); it is not covered by any claim below. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
+> **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The current release is 1.0.0: 0.15.0 plus the D-10 fixes of rounds 0–3 (round 4 is the re-review), so its content is *not* equal to 0.15.0 (changelog in `governance/governance.md`, consumer changes in `governance/migration.md`; corrected in round 4, Codex P1-01). It is IMPLEMENTED and pending owner approval (D-07); the claims of §1–§12 do not cover it, §13–§15 do. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
 
 > **Correction (1.1.1).** Five author claims in §8 (1.1.0) were not reproduced by independent audit 2: every focus stop visible (false in forced colors, 136 stops), no overflow except FileUpload (Dialog Arabic title clipped at 320 px), DataGridAdvanced active cell stronger on focus (0 px change), exit motion 0 ms under reduced motion (was 120 ms), unused tokens wired (only partly). See §9; the provisional 86 in §8 is replaced by §9.
 
@@ -485,3 +485,31 @@ Date: 2026-12-12. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-review (
 **Re-check.** Same method as §13: a scratch copy ran the build, `npm run typecheck`, `npm run platforms` and `node run.ts --aria` on all 111 cards, then `tooling/validators/ds-qa-round.sh ai/prep/evidence/ds-1.0.0/round-2-gate` rebuilt and re-ran everything from a clean copy. Results, logs and counts are in that directory (`SUMMARY.txt`, `11-qa.log`, `qa-results/latest.json`); `qa/results/latest.json` in this folder is the gate's full run. Not covered, as before: real web fonts (CONFLICT-PREP-010), screen readers and devices.
 
 **Still open (owner decisions).** `size.sidebar.rail` sits under the token `size.sidebar` in the DTCG export (since 0.x); fixing it renames a DTCG path. *(Resolved in D-10 round 2: `size.sidebar` is now `size.sidebar.expanded`.)* The four round-1 decisions in the changelog (wrap instead of ellipsis, accent wording, Batch 8 status, id service) can be revisited.
+
+## 15. 1.0.0 — D-10 rounds 2 and 3: method, fixes and gate
+
+Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-review (round 4) pending. This section closes DT3-05: §14 described the round-1 method only, and `qa/results/latest.json` predated the round-2/3 checks.
+
+**Inputs.** Round 2: reviews of commit 0f97ad4 in `ai/prep/evidence/ds-1.0.0/round-2/` (Codex P1-01, P2-CSS-01/02, P2-QA-01/02, P2-DOC-01, P3-01; ds-tech-auditor DT2-01…DT2-06; ds-design-auditor DD2-01…DD2-12). Round 3: reviews of commit 248c9aa in `ai/prep/evidence/ds-1.0.0/round-3/` (Codex P1-01, P2-01…P2-05, P3-01, P3-02; ds-tech-auditor DT3-01…DT3-10; ds-design-auditor DD3-01…DD3-09). Fixes and decisions: the 1.0.0 changelog in `governance/governance.md`; consumer changes: `governance/migration.md`.
+
+**Method added in round 2.** QA runs at three densities (`--densities default,compact,touch`; findings carry their density); touch hit areas (box plus an absolutely positioned `::before/::after`) at least 44 px and never overlapping a neighbour; APP controls at least 48 px; every media query parsed and evaluated in the browser.
+
+**Method added in round 3 (this fix round; checked by the round-4 gate).**
+
+| Check | Rule | What it does |
+| --- | --- | --- |
+| Touch targets | `touch-target-size`, `touch-target-overlap`, `app-control-size` | Every surface at 360 and 390 px, once with touch density and once with a coarse pointer (`hasTouch`) at the authored density, plus a mobile-Web pass (390 px, authored density, fine pointer, targets whose `--ak-hit` is set). Range-slider thumbs are hit-tested with `elementFromPoint` along the track. |
+| Focus walk | `focus-walk-incomplete` | The Tab walk ends only when focus wraps; reaching the cap (2000) is a finding (it stopped silently at 400 before). |
+| Reduced motion | `reduced-motion` | With `prefers-reduced-motion: reduce` and the test overrides off, no element or pseudo-element has a running transition of anything but colour, opacity or shadow, and no animation runs. |
+| Density | `density-platform` | 56 cases (platform none/web/admin/app × density none/compact/default/touch, on the element and nested) at 1280 and 390 px: APP is touch; on Web/Admin `data-ak-density` wins, else the platform default, touch below 768 px. |
+| Frozen grid columns | `frozen-column-overlap` | At 320 and 390 px per density, each cell of a data row is moved into view from both ends of the scroll range (focus without scrolling, `scrollIntoView` nearest) and must not lie under a sticky cell. |
+| Media queries | `invalid-media-query` | One grammar for build and runner (`source/media-grammar.ts`); counted once per page. |
+| Build | lint and focus gates | Physical-direction lint (gradients, % positions, `clip-path`, `anchor()`, `position-area`, `@container`, whole-name RTL twins, bound and reasoned `ak-lint: physical`); every `all: unset` control needs a `:focus-visible` rule and a forced-colours outline. |
+
+**Negative tests (scratch copies, not committed).** Each new check was shown to fire on a deliberately broken copy: a compact density on APP (4 `density-platform` findings), a 300 ms thumb transition (`reduced-motion` on Switch), a walk cap of 3 (`focus-walk-incomplete` in light and forced colours), a 20 px slider thumb box (`touch-target-size … thumb 20x20` in all four touch passes), the round-3 DataGridAdvanced second column (`frozen-column-overlap` at 320 and 390 px), a reset control without a forced-colours outline or without a `:focus-visible` rule (build fails), and 18 lint cases (gradient direction and angle, % position, `clip-path`, `anchor()`, `position-area`, `@container`, prefix twin, unreasoned, misplaced and empty `ak-lint: physical`).
+
+**Defects the new checks found beyond the reported ones** (fixed in CSS, none accepted): calendar days 39 px at 360 px; the AssistantChat message box 42 px on a coarse pointer after `.ak-control` became `border-box`; DataGrid cells moved into view under its frozen first column (the plain grid had no scroll padding and a content-sized first column).
+
+**ARIA snapshots changed on purpose:** Sidebar (the rail's Invoices link now reads "Invoices 4 due") and Slider (the typed Minimum/Maximum fields). No other card's tree changed.
+
+**Gate.** `AK_DS_ALLOW_DIRTY=1 tooling/validators/ds-qa-round.sh ai/prep/evidence/ds-1.0.0/round-4-gate-draft` (draft: uncommitted tree). `qa/results/latest.json` in this folder is that gate's full run. Result (2026-12-13T08:30Z, head edb2b95, dirty tree): steps 01–11 PASS, overall=DRAFT-PASS, QA 0 findings outside `qa/accepted.json` (444 axe runs, 1067 light-mode focus stops, 1250 touch targets at 360 px coarse, 111 reduced-motion pages, 56 density cases). Status stays IMPLEMENTED until the round-4 re-review and a clean-tree gate.

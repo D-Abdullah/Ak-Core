@@ -31,4 +31,4 @@ Small count attached to a labelled control.
 **Do:** Cap at 99+.  
 **Don't:** Badge without a labelled parent.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-strong`, `--color-action-primary-bg`, `--color-bg-active`, `--color-bg-surface-sunken`, `--color-text-on-accent`, `--color-text-primary`, `--font-text`, `--font-weight-medium`, `--line-height-none`, `--radius-pill`, `--size-visually-hidden`, `--space-16`, `--space-2`, `--space-20`, `--space-4`, `--type-overline-size`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--border-width-strong`, `--color-action-primary-bg`, `--color-bg-active`, `--color-bg-surface`, `--color-bg-surface-sunken`, `--color-border-subtle`, `--color-text-on-accent`, `--color-text-primary`, `--font-text`, `--font-weight-medium`, `--line-height-none`, `--radius-pill`, `--size-visually-hidden`, `--space-16`, `--space-2`, `--space-20`, `--space-4`, `--type-overline-size`

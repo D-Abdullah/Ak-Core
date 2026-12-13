@@ -51,7 +51,7 @@ export const DOCS: Record<string, Doc> = {
   },
   Link: {
     what: 'Navigates to another page or resource.', use: 'Inline text references, "View details", external docs.', avoid: 'In-page actions (use Button).',
-    variants: [['inline', 'Underlined inside running text; exempt from the 44 px touch target (WCAG 2.5.8 inline exception), so the line box never grows.'], ['standalone', 'A link on its own line or in an action row (data-standalone): medium weight, underline on hover, may carry an icon; 44 px tall on a coarse pointer and at touch density.'], ['external', 'Opens elsewhere: external icon + "(opens in new tab)" for SR.']],
+    variants: [['inline', 'Underlined inside running text; exempt from the 44 px touch target (WCAG 2.5.8 inline exception), so the line box never grows.'], ['standalone', 'A link on its own line or in an action row (data-standalone): medium weight, hairline underline at rest and the strong underline on hover, may carry an icon; 44 px tall on a coarse pointer, at touch density and on mobile Web.'], ['external', 'Opens elsewhere: external icon + "(opens in new tab)" for SR.']],
     props: [['href', 'URL', 'Required.'], ['data-standalone', 'boolean', 'Standalone styling.']],
     states: [['hover', 'link-hover color, thicker underline.'], ['focus-visible', 'Focus ring.'], ['visited', 'Same as default (product decision).']],
     role: 'link', keyboard: 'Enter activates.', sr: 'Link name must make sense out of context ("Cancellation policy", not "here").',
@@ -324,11 +324,11 @@ export const DOCS: Record<string, Doc> = {
   },
   Slider: {
     what: 'Chooses an approximate value or range on a continuous scale; value always shown as text.', use: 'Distance, budget ranges in filters.', avoid: 'Exact values (number field) or few discrete choices (SegmentedControl).',
-    variants: [['single', 'One thumb.'], ['range', 'Two native thumbs in a fieldset with min/max names.']],
-    props: [['<input type="range">', 'min max step', 'Native semantics.'], ['aria-valuetext', 'with unit', '"Up to 15 kilometres".'], ['--ak-slider-from / --ak-slider-to', '%', 'Set by code for the filled part.']],
-    states: [['focus', 'Two-tone ring on the thumb.'], ['touch', 'Track hit area 44 px.']],
+    variants: [['single', 'One thumb; the whole track takes the pointer, so a tap anywhere on it jumps there and drags.'], ['range', 'Two native thumbs in a fieldset with min/max names; a tap on the track moves the nearer thumb (component script); typed Minimum and Maximum fields below, kept in step with the thumbs.']],
+    props: [['<input type="range">', 'min max step', 'Native semantics.'], ['aria-valuetext', 'with unit', '"Up to 15 kilometres"; updated with the value.'], ['--ak-slider-from / --ak-slider-to', '%', 'Set by code for the filled part.'], ['.ak-slider__typed', 'two .ak-field', 'Typed alternative for exact numbers (range variant).']],
+    states: [['focus', 'Ring on the thumb, outside the visible disc.'], ['touch', 'Track 44 px tall and each thumb a 44 px hit box (the 20 px disc is drawn inside it) on a coarse pointer, at touch density, in APP and on mobile Web.']],
     role: 'slider', keyboard: 'Arrows ±step (mirrored in RTL), Page Up/Down ±10%, Home/End.', sr: 'Value text with unit.',
-    dos: ['Offer typed min/max next to range sliders in Admin.'], donts: ['Slider as the only way to enter money.'], cls: ['.ak-slider'],
+    dos: ['Keep the typed min/max fields next to range sliders (exact numbers, keyboard and voice input).'], donts: ['Slider as the only way to enter money.'], cls: ['.ak-slider'],
   },
   DatePicker: {
     what: 'Typed date field with a calendar helper. Week start, month and day names come from the locale (ar-EG starts Saturday, ar-SA Sunday, ar-AE and en-GB Monday, en-US Sunday). Western digits (DS-13); optional Hijri line (DS-14).', use: 'Dates near today: events, deadlines.', avoid: 'Known dates like birth dates (plain typed field, no calendar); periods (DateRangePicker).',

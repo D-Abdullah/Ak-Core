@@ -3,12 +3,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap");
 @layer ak.tokens, ak.base, ak.components, ak.preview;
 @layer ak.base {
-/* ── density: data-ak-density wins; otherwise the platform default (DS-11) ── */
+/* ── density: APP is always touch; on Web and Admin data-ak-density wins, else the platform default (DS-11, round 4 DT3-02) ── */
 :root { --density-control-height: var(--density-control-height-default); --density-control-padding-inline: var(--density-control-padding-inline-default); --density-control-gap: var(--density-control-gap-default); --density-icon-size: var(--density-icon-size-default); --density-row-height: var(--density-row-height-default); --density-stack: var(--density-stack-default); --density-inset: var(--density-inset-default); --density-text-body: var(--density-text-body-default); }
 [data-ak-platform="admin"], [data-ak-density="compact"] { --density-control-height: var(--density-control-height-compact); --density-control-padding-inline: var(--density-control-padding-inline-compact); --density-control-gap: var(--density-control-gap-compact); --density-icon-size: var(--density-icon-size-compact); --density-row-height: var(--density-row-height-compact); --density-stack: var(--density-stack-compact); --density-inset: var(--density-inset-compact); --density-text-body: var(--density-text-body-compact); }
-[data-ak-platform="app"], [data-ak-density="touch"] { --density-control-height: var(--density-control-height-touch); --density-control-padding-inline: var(--density-control-padding-inline-touch); --density-control-gap: var(--density-control-gap-touch); --density-icon-size: var(--density-icon-size-touch); --density-row-height: var(--density-row-height-touch); --density-stack: var(--density-stack-touch); --density-inset: var(--density-inset-touch); --density-text-body: var(--density-text-body-touch); }
+[data-ak-density="touch"] { --density-control-height: var(--density-control-height-touch); --density-control-padding-inline: var(--density-control-padding-inline-touch); --density-control-gap: var(--density-control-gap-touch); --density-icon-size: var(--density-icon-size-touch); --density-row-height: var(--density-row-height-touch); --density-stack: var(--density-stack-touch); --density-inset: var(--density-inset-touch); --density-text-body: var(--density-text-body-touch); }
 @media (max-width: 767px) { :is([data-ak-platform="web"], [data-ak-platform="admin"]):not([data-ak-density]) { --density-control-height: var(--density-control-height-touch); --density-control-padding-inline: var(--density-control-padding-inline-touch); --density-control-gap: var(--density-control-gap-touch); --density-icon-size: var(--density-icon-size-touch); --density-row-height: var(--density-row-height-touch); --density-stack: var(--density-stack-touch); --density-inset: var(--density-inset-touch); --density-text-body: var(--density-text-body-touch); } }
 [data-ak-density="default"] { --density-control-height: var(--density-control-height-default); --density-control-padding-inline: var(--density-control-padding-inline-default); --density-control-gap: var(--density-control-gap-default); --density-icon-size: var(--density-icon-size-default); --density-row-height: var(--density-row-height-default); --density-stack: var(--density-stack-default); --density-inset: var(--density-inset-default); --density-text-body: var(--density-text-body-default); }
+[data-ak-platform="app"], [data-ak-platform="app"] [data-ak-density], [data-ak-platform="app"][data-ak-density] { --density-control-height: var(--density-control-height-touch); --density-control-padding-inline: var(--density-control-padding-inline-touch); --density-control-gap: var(--density-control-gap-touch); --density-icon-size: var(--density-icon-size-touch); --density-row-height: var(--density-row-height-touch); --density-stack: var(--density-stack-touch); --density-inset: var(--density-inset-touch); --density-text-body: var(--density-text-body-touch); }
 /* ── modes ── */
 [data-theme="light"], [data-theme="hc"] { color-scheme: light; }
 [data-theme="dark"], [data-theme="hc-dark"] { color-scheme: dark; }
@@ -156,8 +157,7 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 /* ── Link ── */
 .ak-link { color: var(--color-text-link); text-decoration-line: underline; text-decoration-thickness: var(--border-width-hairline); text-underline-offset: var(--size-underline-offset); }
 .ak-link:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-link-hover); text-decoration-thickness: var(--border-width-strong); }
-.ak-link[data-standalone] { display: inline-flex; align-items: center; gap: var(--space-inline-xs); font-weight: var(--font-weight-medium); text-decoration-line: none; }
-.ak-link[data-standalone]:is(:hover, [data-ak-state="hover"]) { text-decoration-line: underline; }
+.ak-link[data-standalone] { display: inline-flex; align-items: center; gap: var(--space-inline-xs); font-weight: var(--font-weight-medium); } /* round 4 (D-10, DD3-01): a hairline underline at rest, the strong one on hover (from .ak-link): colour is never the only cue */
 .ak-link[data-standalone] .ak-icon { --density-icon-size: var(--size-icon-sm); }
 
 /* ── Form field wrapper ── */
@@ -171,13 +171,14 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 .ak-field__counter { color: var(--color-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; }
 
 /* ── Text input, textarea, select (shared control box) ── */
-.ak-control { display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height);
+.ak-control { display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height); box-sizing: border-box; /* round 4 (D-10, DD3-09): the border is inside the control height, so fields, buttons and chips in one row line up */
   padding-inline: var(--density-control-padding-inline); background: var(--input-bg); color: var(--input-text);
   border: var(--border-width-control) solid var(--input-border); border-radius: var(--radius-control);
   transition: border-color var(--motion-duration-feedback) var(--easing-standard); }
 .ak-control:is(:hover, [data-ak-state="hover"]) { border-color: var(--input-border-hover); }
 .ak-control:is(:focus-within, [data-ak-state="focus"]) { border-color: var(--input-border-focus); box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
 .ak-control > input, .ak-control > textarea, .ak-control > select { all: unset; flex: 1 1 var(--space-160); inline-size: 0; min-inline-size: 0; align-self: stretch; font-family: var(--font-text); font-size: var(--density-text-body); color: inherit; }
+.ak-control > select { align-items: center; } /* round 4 (D-10, DD3-03): the select's inner box centres the value when the control grows (touch layer) */
 .ak-control > input:focus-visible, .ak-control > textarea:focus-visible, .ak-control > select:focus-visible { box-shadow: none; outline: none; }
 .ak-control ::placeholder { color: var(--input-placeholder); opacity: var(--opacity-100); }
 .ak-control > .ak-icon { color: var(--color-text-muted); }
@@ -230,9 +231,15 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 .ak-switch { display: inline-flex; align-items: center; gap: var(--space-inline-sm); min-block-size: var(--size-target-pointer); cursor: pointer; color: var(--color-text-primary); background: none; border: 0; padding: 0; font: inherit; text-align: start; }
 [data-ak-density="touch"] .ak-switch, [data-ak-platform="app"] .ak-switch { min-block-size: var(--size-target-touch); }
 .ak-switch__track { flex: none; inline-size: var(--space-40); block-size: var(--space-24); border-radius: var(--radius-pill); background: var(--color-bg-surface-sunken);
-  border: var(--border-width-control) solid var(--color-border-strong); position: relative; transition: background-color var(--duration-spring-snappy) var(--easing-spring-snappy); }
+  border: var(--border-width-control) solid var(--color-border-strong); position: relative; }
 .ak-switch__thumb { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); inline-size: var(--space-16); block-size: var(--space-16); border-radius: var(--radius-full);
-  background: var(--color-text-secondary); box-shadow: var(--elevation-1); transition: inset-inline-start var(--duration-spring-snappy) var(--easing-spring-snappy), background-color var(--duration-spring-snappy) var(--easing-spring-snappy); }
+  background: var(--color-text-secondary); box-shadow: var(--elevation-1); }
+/* round 4 (D-10, Codex P2-04): the thumb travel and the spring are motion, so they run only without a reduced-motion preference (the spring
+   duration tokens are also 0 under reduce; this keeps the component correct where a product overrides them) */
+@media (prefers-reduced-motion: no-preference) {
+  .ak-switch__track { transition: background-color var(--duration-spring-snappy) var(--easing-spring-snappy); }
+  .ak-switch__thumb { transition: inset-inline-start var(--duration-spring-snappy) var(--easing-spring-snappy), background-color var(--duration-spring-snappy) var(--easing-spring-snappy); }
+}
 .ak-switch[aria-checked="true"] .ak-switch__track { background: var(--color-action-primary-bg); border-color: var(--color-action-primary-bg); }
 .ak-switch[aria-checked="true"] .ak-switch__thumb { inset-inline-start: calc(100% - var(--space-16) - var(--space-2)); background: var(--color-text-on-accent); }
 .ak-switch[aria-disabled="true"] { color: var(--color-text-disabled); cursor: not-allowed; }
@@ -301,6 +308,7 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 .ak-badge { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--space-20); block-size: var(--space-20); padding-inline: var(--space-4);
   border-radius: var(--radius-pill); background: var(--color-bg-active); color: var(--color-text-primary); font-family: var(--font-text); font-variant-numeric: tabular-nums; }
 .ak-badge[data-tone="accent"] { background: var(--color-action-primary-bg); color: var(--color-text-on-accent); }
+.ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle); } /* round 4 (D-10, DD3-07): border-subtle equals the fill in light and dark and is the strong border in HC, where the fill equals the surface */
 .ak-status { display: inline-flex; align-items: center; gap: var(--space-inline-xs); padding: var(--space-2) var(--space-inset-sm); border-radius: var(--radius-pill);
   border: var(--border-width-hairline) solid var(--status-border); background: var(--status-bg); color: var(--status-text); white-space: nowrap;
   --status-bg: var(--color-bg-surface-sunken); --status-border: var(--color-border-default); --status-text: var(--color-text-secondary); --status-icon: var(--color-text-muted); } /* round 2 (D-10, DD2-04): no tone (or data-tone="neutral") = the neutral pill, never plain text */
@@ -378,11 +386,10 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-menu__sep { block-size: 0; margin: var(--space-4) var(--space-inset-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
 
 /* ── Inline field action (reveal, clear) ── */
-.ak-control__action { all: unset; display: inline-grid; place-items: center; inline-size: var(--density-icon-size); block-size: var(--density-icon-size); padding: var(--space-4);
+.ak-control__action { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; inline-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); block-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); flex: none;
   margin-inline-end: calc(var(--space-4) * -1); border-radius: var(--radius-xs); color: var(--color-text-secondary); cursor: pointer; }
 .ak-control__action:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); color: var(--color-text-primary); }
 .ak-control__action:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
-[data-ak-density="touch"] .ak-control__action, [data-ak-platform="app"] .ak-control__action { min-inline-size: var(--size-target-touch); min-block-size: var(--size-target-touch); padding: 0; }
 
 /* ── Password requirements ── */
 .ak-reqs { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); color: var(--color-text-secondary); }
@@ -392,7 +399,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-reqs > li[data-met] > .ak-icon { color: var(--color-feedback-success-icon); }
 
 /* ── Number stepper ── */
-.ak-numstep { display: inline-flex; align-items: stretch; padding: 0; overflow: hidden; inline-size: auto; }
+.ak-numstep { display: inline-flex; align-items: stretch; padding: 0; overflow: clip; overflow-clip-margin: border-box; inline-size: auto; } /* round 4: clipped at the border edge, so the buttons' hit area spans the full control height */
 .ak-numstep > input { text-align: center; font-variant-numeric: tabular-nums; inline-size: calc(var(--space-40) + var(--space-16)); flex: none; }
 .ak-numstep > button { all: unset; display: grid; place-items: center; inline-size: var(--density-control-height); color: var(--color-text-primary); cursor: pointer; }
 .ak-numstep > button:first-child { border-inline-end: var(--border-width-hairline) solid var(--color-border-default); }
@@ -570,12 +577,9 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-chip > button { all: unset; position: relative; flex: none; display: inline-grid; place-items: center; inline-size: var(--size-target-pointer); block-size: var(--size-target-pointer); border-radius: var(--radius-full); color: var(--color-text-secondary); cursor: pointer; } /* round 1 (D-10, P2-05): 24 px pointer target */
 /* touch density (round 2, D-10, DD2-02): the chip is as tall as the touch target and the remove button fills its end, so the 44 px hit area stays
    inside the chip and cannot overlap a neighbour (0.15.0 grew it with an ::after that overlapped wrapped rows and the next button) */
-:is([data-ak-density="touch"], [data-ak-platform="app"]) .ak-chip { min-block-size: var(--size-target-touch); padding-inline-end: 0; }
-:is([data-ak-density="touch"], [data-ak-platform="app"]) .ak-chip > button { inline-size: var(--size-target-touch); block-size: var(--size-target-touch); }
-@media (max-width: 767px) {
-  :is([data-ak-platform="web"], [data-ak-platform="admin"]):not([data-ak-density]) .ak-chip { min-block-size: var(--size-target-touch); padding-inline-end: 0; }
-  :is([data-ak-platform="web"], [data-ak-platform="admin"]):not([data-ak-density]) .ak-chip > button { inline-size: var(--size-target-touch); block-size: var(--size-target-touch); }
-}
+/* round 4 (D-10, DD3-04): one rule for every touch context (touch density, APP, coarse pointer, mobile Web) through --ak-hit (touch-target layer) */
+.ak-chip { min-block-size: max(var(--space-24), var(--ak-hit, 0px)); }
+.ak-chip > button { inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
 .ak-chip > button .ak-icon { --density-icon-size: var(--size-icon-sm); }
 .ak-chip > button:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); color: var(--color-text-primary); }
 .ak-chip > button:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
@@ -588,23 +592,30 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-listbox__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-inline-sm); padding: var(--space-4) var(--space-inset-sm) var(--space-2); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); margin-block-start: var(--space-4); color: var(--color-text-secondary); }
 
 /* ── Slider ── */
-.ak-slider { --ak-slider-from: 0%; --ak-slider-to: 50%; display: grid; gap: var(--space-stack-xs); max-inline-size: var(--size-field); }
+/* round 4 (D-10, DD3-02): the thumb's box is its hit area, at least --ak-hit (44 px) in touch contexts; the 20 px disc is drawn inside a
+   transparent border, so the visible size does not change. A single slider takes pointer events on the whole track (a tap jumps there and
+   drags); a range slider's inputs overlap, so only their thumbs take pointer events and a track tap moves the nearer thumb (component script). */
+.ak-slider { --ak-slider-from: 0%; --ak-slider-to: 50%; --ak-slider-thumb-box: max(var(--size-slider-thumb), var(--ak-hit, 0px)); --ak-slider-thumb-pad: calc((var(--ak-slider-thumb-box) - var(--size-slider-thumb)) / 2); display: grid; gap: var(--space-stack-xs); max-inline-size: var(--size-field); }
 .ak-slider__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-inline-sm); }
 .ak-slider__value { font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
 .ak-slider__track { position: relative; block-size: var(--size-target-pointer); }
 .ak-slider input[type="range"] { appearance: none; position: absolute; inset: 0; inline-size: 100%; margin: 0; background: none; pointer-events: none; }
 .ak-slider input[type="range"]::-webkit-slider-runnable-track { block-size: var(--size-slider-track); border-radius: var(--radius-pill); background: transparent; }
 .ak-slider input[type="range"]::-moz-range-track { block-size: var(--size-slider-track); background: transparent; }
-.ak-slider input[type="range"]::-webkit-slider-thumb { appearance: none; pointer-events: auto; inline-size: var(--size-slider-thumb); block-size: var(--size-slider-thumb); margin-block-start: calc((var(--size-slider-track) - var(--size-slider-thumb)) / 2);
-  border-radius: var(--radius-full); background: var(--color-bg-surface-raised); border: var(--border-width-strong) solid var(--color-action-primary-bg); box-shadow: var(--elevation-1); cursor: grab; }
-.ak-slider input[type="range"]::-moz-range-thumb { pointer-events: auto; inline-size: var(--size-slider-thumb); block-size: var(--size-slider-thumb); border-radius: var(--radius-full); background: var(--color-bg-surface-raised); border: var(--border-width-strong) solid var(--color-action-primary-bg); cursor: grab; }
-.ak-slider input[type="range"]:focus-visible { outline: none; }
-.ak-slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
+.ak-slider__track > input[type="range"]:only-of-type { pointer-events: auto; cursor: pointer; }
+.ak-slider input[type="range"]::-webkit-slider-thumb { appearance: none; pointer-events: auto; box-sizing: border-box; inline-size: var(--ak-slider-thumb-box); block-size: var(--ak-slider-thumb-box); margin-block-start: calc((var(--size-slider-track) - var(--ak-slider-thumb-box)) / 2);
+  border-radius: var(--radius-full); border: var(--ak-slider-thumb-pad) solid transparent; background: var(--color-bg-surface-raised) padding-box; box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-action-primary-bg); cursor: grab; }
+.ak-slider input[type="range"]::-moz-range-thumb { pointer-events: auto; box-sizing: border-box; inline-size: var(--ak-slider-thumb-box); block-size: var(--ak-slider-thumb-box); border-radius: var(--radius-full); border: var(--ak-slider-thumb-pad) solid transparent; background: var(--color-bg-surface-raised) padding-box; box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-action-primary-bg); cursor: grab; }
+.ak-slider input[type="range"]:focus-visible { outline: none; box-shadow: none; }
+/* the ring sits --focus-ring-offset outside the visible disc, inside the thumb's hit box */
+.ak-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--focus-ring-offset) - var(--ak-slider-thumb-pad)); }
+.ak-slider input[type="range"]:focus-visible::-moz-range-thumb { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--focus-ring-offset) - var(--ak-slider-thumb-pad)); }
+.ak-slider__typed { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
+.ak-slider__typed > .ak-field { flex: 1 1 calc(var(--space-80) + var(--space-40)); min-inline-size: 0; }
 .ak-slider__rail, .ak-slider__fill { position: absolute; inset-block-start: 50%; block-size: var(--size-slider-track); translate: 0 -50%; border-radius: var(--radius-pill); pointer-events: none; }
 .ak-slider__rail { inset-inline: 0; background: var(--color-border-default); }
 .ak-slider__fill { inset-inline-start: var(--ak-slider-from); inset-inline-end: calc(100% - var(--ak-slider-to)); background: var(--color-action-primary-bg); }
 .ak-slider__scale { display: flex; justify-content: space-between; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
-[data-ak-density="touch"] .ak-slider__track, [data-ak-platform="app"] .ak-slider__track { block-size: var(--size-target-touch); }
 
 /* ── Calendar (date pickers) ── */
 .ak-datefield { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); max-inline-size: var(--size-field); }
@@ -613,7 +624,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-calpop__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-calpop__head h3 { margin: 0; }
 .ak-calpop__alt { color: var(--color-text-muted); }
-.ak-cal { inline-size: calc(var(--density-control-height) * 7 + var(--space-2) * 8); max-inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--space-2); font-family: var(--font-text); font-variant-numeric: tabular-nums; }
+.ak-cal { inline-size: calc(max(var(--density-control-height), var(--ak-hit, 0px)) * 7 + var(--space-2) * 8); max-inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--space-2); font-family: var(--font-text); font-variant-numeric: tabular-nums; }
 .ak-cal th { block-size: var(--space-24); color: var(--color-text-muted); font-weight: var(--font-weight-medium); text-align: center; }
 .ak-cal td { padding: 0; text-align: center; }
 .ak-cal__day { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; inline-size: 100%; max-inline-size: var(--density-control-height); aspect-ratio: 1; border-radius: var(--radius-control); color: var(--color-text-primary); cursor: pointer; position: relative; }
@@ -748,13 +759,13 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-accordion > details + details { border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
 .ak-accordion summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-md); min-block-size: var(--density-row-height); padding-block: var(--space-inset-sm); cursor: pointer; list-style: none; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 .ak-accordion summary::-webkit-details-marker { display: none; }
-.ak-accordion summary > .ak-icon { flex: none; color: var(--color-text-secondary); transition: transform var(--motion-duration-feedback) var(--easing-standard); }
+.ak-accordion summary > .ak-icon { flex: none; color: var(--color-text-secondary); }
+@media (prefers-reduced-motion: no-preference) { .ak-accordion summary > .ak-icon { transition: transform var(--motion-duration-feedback) var(--easing-standard); } } /* round 4 (D-10): rotation is motion */
 .ak-accordion details[open] > summary > .ak-icon { transform: rotate(180deg); }
 .ak-accordion summary:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-link); }
 .ak-accordion summary:focus-visible { border-radius: var(--radius-xs); }
 .ak-accordion__body { padding-block-end: var(--space-inset-md); color: var(--color-text-secondary); display: grid; gap: var(--space-stack-sm); }
 .ak-accordion__body > * { margin: 0; }
-@media (prefers-reduced-motion: reduce) { .ak-accordion summary > .ak-icon { transition: none; } }
 
 /* ── Tree view ── */
 .ak-tree, .ak-tree [role="group"] { margin: 0; padding: 0; list-style: none; }
@@ -853,10 +864,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-progress progress::-webkit-progress-bar { background: var(--color-bg-active); border-radius: var(--radius-pill); }
 .ak-progress progress::-webkit-progress-value { background: var(--color-action-primary-bg); border-radius: var(--radius-pill); }
 .ak-progress progress::-moz-progress-bar { background: var(--color-action-primary-bg); border-radius: var(--radius-pill); }
-.ak-progress progress:not([value]) { background: linear-gradient(90deg, var(--color-bg-active) 0%, var(--color-action-primary-bg) 50%, var(--color-bg-active) 100%) 0 0 / 200% 100% var(--color-bg-active); }
+.ak-progress progress:not([value]) { background: linear-gradient(90deg, var(--color-bg-active) 0%, var(--color-action-primary-bg) 50%, var(--color-bg-active) 100%) 0 0 / 200% 100% var(--color-bg-active); /* ak-lint: physical a symmetric gradient; its sweep is mirrored in RTL below */ }
 .ak-progress progress:not([value])::-webkit-progress-bar { background: transparent; }
 @media (prefers-reduced-motion: no-preference) { .ak-progress progress:not([value]) { animation: ak-indeterminate calc(var(--duration-loop) * 2) linear infinite; } }
-@keyframes ak-indeterminate { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes ak-indeterminate { from { background-position: 100% 0; /* ak-lint: physical the sweep is mirrored by the [dir="rtl"] animation-direction rule below */ } to { background-position: -100% 0; /* ak-lint: physical mirrored by the [dir="rtl"] rule below */ } }
 [dir="rtl"] .ak-progress progress:not([value]) { animation-direction: reverse; } /* round 1 (D-10, DT-05): the sweep follows the reading direction */
 .ak-progress[data-tone="danger"] progress::-webkit-progress-value { background: var(--color-feedback-danger-icon); }
 .ak-progress[data-tone="danger"] progress::-moz-progress-bar { background: var(--color-feedback-danger-icon); }
@@ -954,7 +965,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: no-preference) { .ak-typing > i { animation: ak-pulse var(--duration-loop) var(--easing-standard) infinite alternate; } .ak-typing > i:nth-child(2) { animation-delay: var(--motion-stagger); } .ak-typing > i:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 2); } }
 .ak-chat__composer { display: grid; gap: var(--space-stack-xs); padding: 0 var(--space-inset-md) var(--space-inset-md); }
 .ak-chat__composer > .ak-control { align-items: flex-end; padding-block: var(--space-4); padding-inline-end: var(--space-4); }
-.ak-chat__composer > .ak-control > textarea { min-block-size: var(--space-24); padding-block: var(--space-8); resize: none; }
+.ak-chat__composer > .ak-control > textarea { box-sizing: border-box; min-block-size: max(calc(var(--space-24) + var(--space-16)), var(--ak-hit, 0px)); padding-block: var(--space-8); resize: none; } /* round 4: the message box is a 44 px target in touch contexts */
 .ak-chat__note { color: var(--color-text-muted); margin: 0; }
 .ak-chat__suggest { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); }
 .ak-chat__suggest > button { all: unset; padding: var(--space-4) var(--space-inset-sm); border-radius: var(--radius-pill); border: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); cursor: pointer; }
@@ -1117,7 +1128,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* ── Map card (static preview, no embed until consent) ── */
 .ak-mapcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: hidden; background: var(--color-bg-surface-raised); }
 .ak-mapcard__map { position: relative; min-block-size: calc(var(--size-chart) - var(--space-16)); background-color: var(--color-bg-surface-sunken);
-  background-image: linear-gradient(var(--color-border-subtle) var(--border-width-hairline), transparent var(--border-width-hairline)), linear-gradient(90deg, var(--color-border-subtle) var(--border-width-hairline), transparent var(--border-width-hairline));
+  background-image: linear-gradient(var(--color-border-subtle) var(--border-width-hairline), transparent var(--border-width-hairline)), linear-gradient(90deg, var(--color-border-subtle) var(--border-width-hairline), transparent var(--border-width-hairline)); /* ak-lint: physical a repeating map grid looks the same in both directions */
   background-size: var(--space-24) var(--space-24); display: grid; place-items: center; }
 .ak-mapcard__pin { display: grid; place-items: center; inline-size: var(--space-40); block-size: var(--space-40); border-radius: var(--radius-full); background: var(--color-action-primary-bg); color: var(--color-text-on-accent); box-shadow: var(--elevation-overlay); }
 .ak-mapcard__body { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-md); align-content: start; }
@@ -1130,7 +1141,9 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 
 /* ── Scaffold with safe areas ── */
 .ak-scaffold { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-block-size: 100%; background: var(--color-bg-canvas); color: var(--color-text-primary);
-  padding-block-start: env(safe-area-inset-top); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); position: relative; overflow: hidden; }
+  padding-block-start: env(safe-area-inset-top); position: relative; overflow: hidden;
+  padding-left: env(safe-area-inset-left); /* ak-lint: physical safe-area insets are physical screen edges; inline-start is the right edge in RTL (round 4, DT3-01) */
+  padding-right: env(safe-area-inset-right); /* ak-lint: physical safe-area insets are physical screen edges (round 4, DT3-01) */ }
 .ak-scaffold__body { overflow: auto; padding: var(--space-inset-md); display: grid; gap: var(--space-stack-md); align-content: start; }
 .ak-scaffold__status { display: flex; justify-content: space-between; padding: var(--space-8) var(--space-inset-md) 0; color: var(--color-text-primary); font-family: var(--font-text); font-variant-numeric: tabular-nums; }
 
@@ -1151,7 +1164,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-tabbar__item[aria-current="page"] { color: var(--color-action-primary-bg); font-weight: var(--font-weight-semibold); }
 .ak-tabbar__item[aria-current="page"] > .ak-icon { stroke-width: var(--border-width-control); }
 .ak-tabbar__item:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); border-radius: var(--radius-control); }
-.ak-tabbar__item > .ak-badge { position: absolute; inset-block-start: var(--space-4); inset-inline-start: calc(50% + var(--space-4)); }
+.ak-tabbar__item > .ak-badge { position: absolute; inset-block-start: var(--space-4); inset-inline-start: calc(50% + var(--space-4)); box-shadow: 0 0 0 var(--border-width-strong) var(--color-bg-surface); }
+.ak-tabbar__item > .ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle), 0 0 0 var(--border-width-strong) var(--color-bg-surface); } /* round 4 (D-10, DD3-07): the badge is cut out of the icon it overlaps */
 
 /* ── FAB ── */
 .ak-fab { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-inline-sm); min-inline-size: var(--size-fab); block-size: var(--size-fab); padding-inline: var(--space-inset-md);
@@ -1235,6 +1249,16 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 @media (max-width: 1023px) { .ak-split { grid-template-columns: minmax(0, 1fr); } .ak-split > aside { position: static; } .ak-shell--admin { grid-template-columns: minmax(0, 1fr); } .ak-shell--admin > .ak-sidebar { display: none; } }
 @media (max-width: 767px) { .ak-shell__main { padding: var(--space-inset-md); } }
 
+/* ── Grid frozen first column (round 4, D-10, DD3-05 class): every .ak-grid freezes its first column, so that column has an exact width and the
+   wrapper's scroll padding is that width plus the ring; a cell moved into view (focus without scrolling + scrollIntoView nearest) from either
+   end of the scroll range is never under it. The runner checks every grid at 320 and 390 px (frozen-column-overlap). ── */
+.ak-grid, .ak-table-wrap:has(> .ak-grid) { --ak-grid-col1: calc(var(--space-160) + var(--space-40)); --ak-grid-ring: calc(var(--focus-ring-offset) + var(--border-width-focus)); }
+.ak-table-wrap:has(> .ak-grid) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-ring)); }
+.ak-grid :is(th, td):first-child:not([colspan]) { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); box-sizing: border-box; }
+.ak-grid tbody :is(th, td):first-child:not([colspan]) { white-space: normal; }
+/* below 400 px a single frozen column would leave too little room to read a cell: the plain grid scrolls as a whole (DataGridAdvanced keeps
+   its 128 px frozen column, see below) */
+@media (max-width: 399px) { .ak-grid:not([data-frozen="2"]) :is(th, td):first-child { position: static; inline-size: auto; min-inline-size: 0; max-inline-size: none; } .ak-table-wrap:has(> .ak-grid:not([data-frozen="2"])) { scroll-padding-inline-start: 0; } }
 /* ── Advanced grid: frozen columns, groups, cell focus (role=grid) ── */
 .ak-grid[data-frozen="2"], .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { --ak-grid-col1: var(--space-160); --ak-grid-col2: calc(var(--space-160) + var(--space-40)); --ak-grid-ring: calc(var(--focus-ring-offset) + var(--border-width-focus)); }
 /* round 1 (D-10, DD-04) + round 2 (DD2-01): the frozen columns and the header row have exact sizes (content wraps inside them), and the scroll
@@ -1252,8 +1276,9 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { inline-size: var(--ak-grid-col2); min-inline-size: var(--ak-grid-col2); max-inline-size: var(--ak-grid-col2); box-sizing: border-box; }
 .ak-grid[data-frozen="2"] tbody :is(th, td):is(:first-child, :nth-child(2)):not([colspan]) { white-space: normal; overflow-wrap: anywhere; }
 .ak-grid[data-frozen="2"] tbody :is(th, td):is(:first-child, :nth-child(2)):not([colspan]) .ak-id { white-space: normal; overflow-wrap: anywhere; }
-/* Phones: only the first column stays frozen, so the scrolling area keeps room for the focused cell */
-@media (max-width: 767px) { .ak-grid[data-frozen="2"], .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { --ak-grid-col1: var(--space-128); } .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { position: static; box-shadow: none; inline-size: auto; min-inline-size: 0; max-inline-size: none; } .ak-grid[data-frozen="2"] tbody :is(th, td):nth-child(2):not([colspan]) { white-space: nowrap; overflow-wrap: normal; } .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-ring)); } .ak-grid[data-frozen="2"] :is(th, td):first-child { box-shadow: inset calc(var(--border-width-hairline) * -1) 0 0 var(--color-border-default); } [dir="rtl"] .ak-grid[data-frozen="2"] :is(th, td):first-child { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-default); } }
+/* Phones: only the first column stays frozen, so the scrolling area keeps room for the focused cell; the second column wraps at the first
+   column's width, so a focused cell scrolled into view (scroll-padding) is never partly under the frozen column (round 4, D-10, DD3-05) */
+@media (max-width: 767px) { .ak-grid[data-frozen="2"], .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { --ak-grid-col1: var(--space-128); } .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { position: static; box-shadow: none; } .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); } .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-ring)); } .ak-grid[data-frozen="2"] :is(th, td):first-child { box-shadow: inset calc(var(--border-width-hairline) * -1) 0 0 var(--color-border-default); } [dir="rtl"] .ak-grid[data-frozen="2"] :is(th, td):first-child { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-default); } }
 .ak-grid__group > th { background: var(--color-bg-surface-sunken); text-align: start; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 .ak-grid__group button { all: unset; display: inline-flex; align-items: center; gap: var(--space-inline-xs); cursor: pointer; }
 .ak-grid__group button[aria-expanded="false"] .ak-icon { transform: rotate(-90deg); }
@@ -1280,9 +1305,12 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-grid td[data-invalid] { white-space: normal; vertical-align: top; padding-block-end: var(--space-4); }
 .ak-grid__cell-error { white-space: normal; overflow-wrap: anywhere; padding-inline: var(--space-4); padding-block-start: var(--space-2); }
 .ak-filterbar > .ak-control { flex: 1 1 calc(var(--space-160) + var(--space-80)); min-inline-size: 0; }
+/* round 4 (D-10, DD3-09): in a touch context (--ak-hit set) a chip in the filter row is as tall as the controls beside it; without one it keeps
+   its 24 px pill (min(--ak-hit × 1000, control height) is 0 when --ak-hit is 0) */
+.ak-filterbar > .ak-chip { min-block-size: max(var(--space-24), var(--ak-hit, 0px), min(calc(var(--ak-hit, 0px) * 1000), var(--density-control-height))); }
 :is(.ak-popover, .ak-filterpanel) { box-sizing: border-box; max-inline-size: 100%; }
 :is(.ak-popover, .ak-filterpanel)[popover] { max-inline-size: calc(100% - var(--space-32)); } /* top layer: 100% is the viewport (no raw vw, round 1 DT-03) */
-@media (max-width: 479px) { .ak-calpop { inline-size: 100%; } .ak-cal { inline-size: 100%; } }
+@media (max-width: 479px) { .ak-calpop { inline-size: 100%; padding-inline: 0; } .ak-cal { inline-size: 100%; border-spacing: 0 var(--space-2); } } /* round 4 (D-10, DD3-04): on phones the seven days use the full popover width, so each stays a 44 px target at 360 px */
 .ak-control > select { flex: 1 1 auto; inline-size: auto; }
 .ak-shell:not(.ak-shell--admin) { grid-template-columns: minmax(0, 1fr); }
 .ak-topnav__brand { min-inline-size: 0; overflow-x: clip; overflow-y: visible; white-space: nowrap; text-overflow: ellipsis; }
@@ -1396,7 +1424,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-tab { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
 .ak-page { min-inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); block-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
 .ak-control { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
-.ak-control > input { min-block-size: var(--ak-hit, 0px); }
+.ak-control > :is(input, select) { min-block-size: var(--ak-hit, 0px); }
+/* round 4 (D-10, DD3-09): the control's border is inside its height (border-box), so parts that are targets span the border too: their hit
+   area is the full control height (>= --ak-hit) and fields, buttons and chips in one row are equally tall */
+.ak-control > :is(input, select, button, .ak-control__action, .ak-phone__country) { margin-block: calc(var(--border-width-control) * -1); }
 .ak-grid td[data-editing] > .ak-control { min-block-size: max(calc(var(--density-row-height) - var(--space-8)), var(--ak-hit, 0px)); }
 .ak-palette__input > input { align-self: stretch; }
 .ak-segmented > label { min-block-size: max(calc(var(--density-control-height) - var(--space-4)), var(--ak-hit, 0px)); }
@@ -1410,7 +1441,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-switch:not(:has(> :not(.ak-switch__track))) { min-inline-size: var(--ak-hit, auto); justify-content: center; }
 .ak-card:has(> .ak-card__select) { padding-inline-end: max(calc(var(--space-inset-md) + var(--size-mark) + var(--space-8)), calc(var(--space-inset-sm) + var(--ak-hit, 0px) + var(--space-8))); }
 .ak-link[data-standalone] { min-block-size: var(--ak-hit, 0px); }
-.ak-breadcrumbs a, .ak-footer a { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--ak-hit, 0px); min-inline-size: var(--ak-hit, auto); }
+.ak-breadcrumbs a, .ak-footer a { display: inline-flex; align-items: center; justify-content: flex-start; min-block-size: var(--ak-hit, 0px); min-inline-size: var(--ak-hit, auto); } /* round 4 (D-10, DD3-06): a short label keeps the text edge of its column */
 .ak-errsum a { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
 .ak-msg__sources a { min-block-size: var(--ak-hit, 0px); box-sizing: border-box; }
 .ak-chat__suggest > button { display: inline-flex; align-items: center; min-block-size: var(--ak-hit, 0px); box-sizing: border-box; }
@@ -1423,11 +1454,23 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-cal__day { max-inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
 .ak-numstep > button { inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
 /* a coarse pointer gets the touch-density shapes of the parts whose touch layout differs from a plain size change */
-@media (pointer: coarse) {
-  .ak-check { align-items: center; }
-  .ak-control__action { min-inline-size: var(--size-target-touch); min-block-size: var(--size-target-touch); padding: 0; }
-  .ak-chip { min-block-size: var(--size-target-touch); padding-inline-end: 0; }
-  .ak-chip > button { inline-size: var(--size-target-touch); block-size: var(--size-target-touch); }
+@media (pointer: coarse) { .ak-check { align-items: center; } }
+@media (max-width: 767px) { :is([data-ak-platform="web"], [data-ak-platform="admin"]):not([data-ak-density]) .ak-check { align-items: center; } }
+/* ── Round 4 (D-10) — forced colours for every control reset with `all: unset` (Codex P2-01/P2-02) ──
+   The shared ring is a box-shadow, which forced colours drop, so each reset control states its system-colour outline here (the build fails if
+   a reset control has no :focus-visible rule or is missing from this block). Controls inside a clipping or tightly packed parent draw it inside
+   their box. Badges and slider parts keep their shape in system colours. */
+@media (forced-colors: active) {
+  :is(.ak-table__sort, .ak-control__action, .ak-chip > button, .ak-cal__day, .ak-presets button, .ak-chat__suggest > button, .ak-gallery button, .ak-video__play, .ak-grid__group button):focus-visible { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
+  :is(.ak-numstep > button, .ak-phone__country, .ak-swipe__action, .ak-tabbar__item, .ak-actionsheet__item):focus-visible { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); }
+  .ak-badge { outline: var(--border-width-hairline) solid CanvasText; outline-offset: calc(var(--border-width-hairline) * -1); }
+  .ak-slider__track { forced-color-adjust: none; }
+  .ak-slider__rail { background: GrayText; }
+  .ak-slider__fill { background: Highlight; }
+  .ak-slider input[type="range"]::-webkit-slider-thumb { background: Canvas padding-box; box-shadow: inset 0 0 0 var(--border-width-strong) CanvasText; }
+  .ak-slider input[type="range"]::-moz-range-thumb { background: Canvas padding-box; box-shadow: inset 0 0 0 var(--border-width-strong) CanvasText; }
+  .ak-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline-color: Highlight; }
+  .ak-slider input[type="range"]:focus-visible::-moz-range-thumb { outline-color: Highlight; }
 }
 }
 @layer ak.preview {

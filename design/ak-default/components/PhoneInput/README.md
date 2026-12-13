@@ -34,4 +34,4 @@ Country picker + national number. Default country from the product locale; store
 **Do:** Accept spaces, dashes, leading 0 and pasted +codes; normalise before validating.  
 **Don't:** Flag images as the only country cue.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--border-width-hairline`, `--color-bg-hover`, `--color-border-default`, `--color-focus-ring`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--density-control-padding-inline`, `--density-text-body`, `--font-text`, `--size-icon-sm`, `--space-4`, `--space-inset-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-focus`, `--border-width-hairline`, `--color-bg-hover`, `--color-border-default`, `--color-focus-ring`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--density-control-padding-inline`, `--density-text-body`, `--font-text`, `--size-icon-sm`, `--space-4`, `--space-inset-sm`

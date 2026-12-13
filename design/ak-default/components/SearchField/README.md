@@ -34,4 +34,4 @@ Search input inside a search landmark with clear button and result count.
 **Do:** Search ids and names tolerantly.  
 **Don't:** Spinner over the list.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--color-bg-hover`, `--color-focus-ring`, `--color-text-primary`, `--color-text-secondary`, `--density-icon-size`, `--radius-xs`, `--size-field`, `--size-target-touch`, `--space-160`, `--space-4`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-control`, `--border-width-focus`, `--color-bg-hover`, `--color-focus-ring`, `--color-text-primary`, `--color-text-secondary`, `--density-icon-size`, `--focus-ring-offset`, `--radius-xs`, `--size-field`, `--space-160`, `--space-4`, `--space-8`
