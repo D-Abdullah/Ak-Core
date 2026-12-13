@@ -18,8 +18,8 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
   2026-12-13 19:15Z: device offline paused the round-4 writer; resumed, still editing (uncommitted). ETA given to owner: ~3-4 h active.
   2026-12-13 21:05Z: round-4 fixes 0c50ffa + rebuild cb2d637; round 5 running (Codex 5 findings, release review 15 stored;
   design/tech auditors running); final fix writer editing design/ak-default (uncommitted). NEW BLOCKER (owner): sample
-  content is domain-specific (CONFLICT-PREP-023) -> after final fix pass: neutral content, generic template names,
-  TemplateDocument, domain-term lint; then final clean gate (final-gate), focused review, publish. Sleep inhibitor 12 h.
+  content is domain-specific (CONFLICT-PREP-023) -> after final fix pass: neutral content, layout-based template names
+  (no TemplateDocument, no product-type tailoring per owner), domain-term lint; then final clean gate (final-gate), focused review, publish. Sleep inhibitor 12 h.
   Evidence: ai/prep/evidence/ds-1.0.0/round-*/. Owner asked to delete /tmp/tmp.Ze1Oees2Sz and /tmp/tmp.fS7gzkncCK.
 - PREP-06 DONE (EV-PREP-06): Codex adapters + schema + self-tests 5/5 at 0b3ab74; four review rounds closed;
   residual read-confinement risk accepted (PD-013). Guardrail files stay protected; every protected edit so far was
