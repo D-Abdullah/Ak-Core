@@ -14,7 +14,7 @@
   "lastChange": {
     "at": "2026-12-13T00:00:00Z",
     "by": "AK-Core Orchestrator (Claude Code)",
-    "note": "1.0.0 \u2014 0.15.0 (APPROVED by the owner 2026-12-05) plus the D-10 fixes of rounds 0\u20134 (round 0: clean-environment QA; D-10 round-N review fixes answer review round N; round 5 is the re-review of the round-4 review fixes): component CSS, QA runner, build gates, platform kits, cards; IMPLEMENTED, pending owner approval (D-07)",
+    "note": "1.0.0 \u2014 0.15.0 (APPROVED by the owner 2026-12-05) plus the D-10 fixes of rounds 0\u20135 (round 0: clean-environment QA; D-10 round-N review fixes, N = 1\u20135, answer review round N): component CSS, QA runner, build gates, platform kits, cards; IMPLEMENTED, pending owner approval (D-07). Paths starting with project/ are relative to the Claude design-system artifact root (design/ak-default/ in the AK-Core repository).",
     "via": "Claude Code"
   },
   "layout": "files",

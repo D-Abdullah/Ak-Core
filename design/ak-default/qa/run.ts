@@ -2,7 +2,7 @@
 // Usage:  cd qa && npm ci && npx playwright install chromium && node run.ts [--modes light,dark,hc,hc-dark] [--densities default,compact,touch] [--only Button,Dialog] [--aria] [--visual [--compare dir]]
 // Densities (round 2, D-10, Codex P2-QA-01): reflow, clipping, containment and the 24 px target check run once per density the release claims
 // (default = the card as authored; compact and touch set data-ak-density on <html>; parts that declare their own platform or density keep it).
-// Touch targets (Codex P2-QA-02, DD2-02; the D-10 round-2 review fixes, owner decision 1, extend them to every surface): at 390 px, once with data-ak-density="touch" and once with a
+// Touch targets (Codex P2-QA-02, DD2-02; the D-10 round-2 review fixes, owner item 1: orchestrator decision, extend them to every surface): at 390 px, once with data-ak-density="touch" and once with a
 // coarse pointer (hasTouch) at the authored density, every target's hit area (its box plus an absolutely positioned ::before/::after) is at least
 // --size-target-touch (44 px), Web and Admin included; links inside running text are exempt (WCAG 2.5.8 inline exception); no hit area that grows
 // past its own box overlaps another target's; inside data-ak-platform="app" every control (button, icon button, field, select) is at least
@@ -36,10 +36,15 @@ const { chromium } = require('playwright');
 const AXE = readFileSync(process.env.AXE_PATH ?? require.resolve('axe-core/axe.min.js'), 'utf8');
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
-const arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
-const MODES = arg('modes', 'light,dark,hc,hc-dark').split(',');
-const ONLY = arg('only', '').split(',').filter(Boolean);
-const DENSITIES = arg('densities', 'default,compact,touch').split(',');
+// D-10 round-5 review fixes (Codex R-01): a given --only/--modes/--densities needs a non-empty value of known names, so a typo cannot pass an empty run
+const usage = (msg: string): never => { console.error(`qa/run.ts: ${msg}`); process.exit(2); };
+const arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); if (i < 0) return d; const v = process.argv[i + 1];
+  if (v === undefined || v.startsWith('--') || !v.split(',').some((x) => x.trim())) usage(`--${k} needs a non-empty comma-separated list`); return v; };
+const list = (k: string, d: string, known?: readonly string[]) => { const v = arg(k, d).split(',').map((x) => x.trim()).filter(Boolean);
+  const bad = known ? v.filter((x) => !known.includes(x)) : []; if (bad.length) usage(`unknown --${k} value(s): ${bad.join(', ')} (known: ${known!.join(', ')})`); return [...new Set(v)]; };
+const MODES = list('modes', 'light,dark,hc,hc-dark', ['light', 'dark', 'hc', 'hc-dark']);
+const ONLY = list('only', '');
+const DENSITIES = list('densities', 'default,compact,touch', ['default', 'compact', 'touch']);
 // Accepted entries are scoped: rule + page + mode (+ maxNodes, + detail pattern) so one entry cannot hide new failures (round 5, T-15).
 // Round 1 (D-10, Codex P2-01): page and mode are required, and reflow entries must bound the node count; an unscoped entry fails the run.
 // Round 2 (Codex P2-QA-01): findings carry their density; an entry with "density" matches that density only, one without it matches each
@@ -54,7 +59,10 @@ const HARNESS_NOISE = new Set(['landmark-one-main', 'page-has-heading-one', 'reg
 
 const css = readFileSync(join(ROOT, 'tokens.css'), 'utf8') + readFileSync(join(ROOT, 'components', 'bundle.css'), 'utf8').replace(/@import url\([^)]*\);/g, '');
 const fonts = process.env.FONT_CSS ? readFileSync(process.env.FONT_CSS, 'utf8') : '';
-const pages = readdirSync(join(ROOT, 'components')).filter((c) => existsSync(join(ROOT, 'components', c, 'preview.html')) && (!ONLY.length || ONLY.includes(c))).sort();
+const CARDS = readdirSync(join(ROOT, 'components')).filter((c) => existsSync(join(ROOT, 'components', c, 'preview.html')));
+const unknownOnly = ONLY.filter((c) => !CARDS.includes(c)); if (unknownOnly.length) usage(`unknown --only card(s): ${unknownOnly.join(', ')}`);
+const pages = CARDS.filter((c) => !ONLY.length || ONLY.includes(c)).sort();
+if (!pages.length) usage('no cards selected');
 // dir "rtl" makes the whole document Arabic RTL (D-10 round-4 review fixes, P2-CSSQA-01); panels that declare their own dir and lang keep them
 const page = (c: string, mode: string, density = 'default', dir = 'ltr') => { const html = readFileSync(join(ROOT, 'components', c, 'preview.html'), 'utf8');
   if (!html.includes('<html lang="en">')) throw new Error(`${c}: preview.html must start with <html lang="en"> (the runner sets mode, density and direction there)`);
@@ -141,7 +149,8 @@ const CONTAIN = `(() => { const bad = []; const vis = (e) => { const r = e.getBo
         const q = c.getBoundingClientRect(); if (q.right > r.right + 1 || q.left < r.left - 1) { bad.push('escapes ' + name(e) + ': ' + name(c)); break; } } } }
   return { bad: [...new Set(bad)].slice(0, 8), ellipsis }; })()`;
 const TARGET_SEL = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=option], [role=switch], [role=checkbox], [role=radio], [role=link], [role=menuitem], [tabindex="0"]';
-// Round 1 (D-10, Codex P2-02): a checkbox or radio with a label is measured by its label (the visible target), not skipped
+// Round 1 (D-10, Codex P2-02): a checkbox or radio with a label is measured by its label (the visible target), not skipped. The mapping runs before the
+// opacity filter, so an input hidden with opacity 0 (segmented control, rating) is measured by its visible label in TARGETS and TOUCH (D-10 round-5 review fixes, Codex R-02)
 const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label') || (e.labels && e.labels[0]); if (l) return l; } return e; };
   const els = [...new Set([...document.querySelectorAll('${TARGET_SEL}')].map(box))];
   return els.filter((e) => {
@@ -152,7 +161,7 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
   return els.some((o) => { if (o === e || o.contains(e) || e.contains(o)) return false; const q = o.getBoundingClientRect(); if (!q.width) return false;
     const dx = Math.max(q.left - cx, 0, cx - q.right), dy = Math.max(q.top - cy, 0, cy - q.bottom); return Math.hypot(dx, dy) < 12; });
 }).slice(0, 5).map((e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30)); })()`;
-// Touch (D-10 round-2 review fixes, owner decision 1): hit area = the box plus an absolutely positioned ::before/::after that takes pointer events; every hit
+// Touch (D-10 round-2 review fixes, owner item 1: orchestrator decision): hit area = the box plus an absolutely positioned ::before/::after that takes pointer events; every hit
 // area >= the touch minimum on every surface and no two hit areas of unrelated targets overlap; inside data-ak-platform="app" controls are >= the APP control size.
 const TOUCH = `((onlyHit) => { const px = (v) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0;
   const MIN = px('--size-target-touch'), APP = px('--size-control-touch');
@@ -198,12 +207,12 @@ const MEDIA = `(() => { const bad = []; const G = new RegExp(${JSON.stringify(`^
   const walk = (rules) => { for (const r of rules) { if (r.type === CSSRule.MEDIA_RULE) for (let k = 0; k < r.media.length; k++) if (!ok(r.media.item(k).trim())) bad.push(r.media.item(k)); if (r.cssRules) walk(r.cssRules); } };
   for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch {} } return [...new Set(bad)].slice(0, 5); })()`;
 // Runs in the browser (passed as a function so Playwright can hand it the two screenshots)
-const RING_CONTRAST = async ([a, b]: [string, string]): Promise<number> => {
+const RING_CONTRAST = async ([a, b, min = 3]: [string, string, number?]): Promise<number> => {
   const g: any = globalThis;
   const load = async (d: string) => { const i = await g.createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()); const c = new g.OffscreenCanvas(i.width, i.height); const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height).data as Uint8ClampedArray; };
   const [f, u] = [await load(a), await load(b)];
   const L = (r: number, gg: number, bb: number) => { const t = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * t(r) + 0.7152 * t(gg) + 0.0722 * t(bb); };
-  let n = 0; for (let i = 0; i < f.length; i += 4) { if (f[i] === u[i] && f[i + 1] === u[i + 1] && f[i + 2] === u[i + 2]) continue; const p = L(f[i], f[i + 1], f[i + 2]), q = L(u[i], u[i + 1], u[i + 2]); if ((Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) >= 3) n++; }
+  let n = 0; for (let i = 0; i < f.length; i += 4) { if (f[i] === u[i] && f[i + 1] === u[i + 1] && f[i + 2] === u[i + 2]) continue; const p = L(f[i], f[i + 1], f[i + 2]), q = L(u[i], u[i + 1], u[i + 2]); if ((Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) >= min) n++; }
   return n;
 };
 const NO_CARET = `* { caret-color: transparent !important; transition: none !important; }`; // end states only: transitions would make focused and blurred screenshots catch mid-fade frames
@@ -292,6 +301,26 @@ const active = async (pg: any, c: string, mode: string, dir = 'ltr') => {
     await pg.evaluate(`document.querySelector('${sel}').setAttribute('data-active', '')`); bump(`active descendants (${mode}${dir === 'rtl' ? '@rtl' : ''})`);
     const shown: number = await pg.evaluate(RING_CONTRAST, [on.toString('base64'), off.toString('base64')]);
     if (shown < 20) add({ check: 'keyboard', rule: 'active-descendant-not-visible', page: c, mode, dir, detail: `${name} (${shown} px at >= 3:1)` }); } };
+// State cues in forced colours (D-10 round-5 review fixes, DD5-06/DD5-07): every element that is checked (aria-checked, a checked checkbox or radio),
+// pressed (aria-pressed), selected (aria-selected) or disabled (own disabled attribute or aria-disabled) must paint differently from its resting
+// state when forced colours drop backgrounds and shadows: with the state switched off, at least 20 pixels change by >= 3:1 (the focus-ring floor).
+// Disabled is drawn in GrayText, which a forced-colour theme need not contrast with CanvasText (Chromium's emulation: rgb(96, 0, 0) on black text),
+// so for disabled the 20 pixels need a different colour only (>= 1.1:1). A checkbox or radio is measured on its label, like the target checks, and a field on its .ak-control box.
+// Run once per card in forced colours.
+const FC_STATE_MARK = `(() => { const sel = '[aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [disabled], [aria-disabled="true"], input[type=checkbox]:checked, input[type=radio]:checked';
+  const els = [...document.querySelectorAll(sel)].filter((e) => { const v = e.matches('input[type=checkbox], input[type=radio]') ? (e.closest('label') || (e.labels && e.labels[0]) || e) : e; const r = v.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && !e.closest('.ak-sr-only, [hidden], [aria-hidden="true"], [inert]') && !(e.matches('[disabled]') && e.closest('fieldset[disabled]')) && !e.matches('option, optgroup, fieldset'); });
+  els.forEach((e, i) => e.setAttribute('data-qa-fc', String(i))); return els.length; })()`;
+const FC_STATE_TOGGLE = (sel: string) => `((on) => { const e = document.querySelector('${sel}'); if (!e.dataset.qaKind) e.dataset.qaKind = e.matches('input[type=checkbox]:checked, input[type=radio]:checked') ? 'checked' : e.getAttribute('aria-checked') === 'true' ? 'aria-checked' : e.getAttribute('aria-pressed') === 'true' ? 'aria-pressed' : e.getAttribute('aria-selected') === 'true' ? 'aria-selected' : e.hasAttribute('disabled') ? 'disabled' : 'aria-disabled';
+  const k = e.dataset.qaKind; if (k === 'checked') e.checked = on; else if (k === 'disabled') { if (on) e.setAttribute('disabled', ''); else e.removeAttribute('disabled'); } else e.setAttribute(k, on ? 'true' : 'false'); return k; })`;
+const stateCues = async (pg: any, c: string) => { const mode = 'forced-colors'; const n: number = await pg.evaluate(FC_STATE_MARK);
+  for (let i = 0; i < n; i++) { const sel = `[data-qa-fc="${i}"]`;
+    const box = await pg.evaluate(`(() => { const e0 = document.querySelector('${sel}'); const e = e0.matches('input[type=checkbox], input[type=radio]') ? (e0.closest('label') || (e0.labels && e0.labels[0]) || e0) : (e0.matches('input, select, textarea') && e0.closest('.ak-control')) || e0; e.scrollIntoView({ block: 'center', inline: 'nearest' }); const r = e.getBoundingClientRect(); const x = Math.max(0, Math.floor(r.left - 4)), y = Math.max(0, Math.floor(r.top - 4)); return { x, y, width: Math.max(1, Math.min(innerWidth - x, Math.ceil(r.width + 8))), height: Math.max(1, Math.min(innerHeight - y, Math.ceil(r.height + 8))), name: ((e0.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 30) || e0.className || e0.tagName) }; })()`);
+    const { name, ...clip } = box; const on = await shot(pg, clip, c, mode);
+    const kind: string = await pg.evaluate(`${FC_STATE_TOGGLE(sel)}(false)`); const off = await shot(pg, clip, c, mode);
+    await pg.evaluate(`${FC_STATE_TOGGLE(sel)}(true)`); bump('state cues (forced-colors)');
+    const min = /disabled/.test(kind) ? 1.1 : 3; const shown: number = await pg.evaluate(RING_CONTRAST, [on.toString('base64'), off.toString('base64'), min]);
+    if (shown < 20) add({ check: 'forced-colors', rule: 'state-not-visible', page: c, mode, detail: `${kind}: ${name} (${shown} px at >= ${min}:1)` }); } };
 // Density matrix (D-10 round-3 review fixes, DT3-02 owner rule): APP is always touch; on Web and Admin data-ak-density wins, else the platform default (Admin
 // compact, Web default), and Web and Admin take touch below 768 px; no platform = default. Checked once per run at 1280 and 390 px.
 const DENSITY_CASES = `(() => { const P = ['', 'web', 'admin', 'app'], D = ['', 'compact', 'default', 'touch']; let h = '';
@@ -304,7 +333,7 @@ const DENSITY_CASES = `(() => { const P = ['', 'web', 'admin', 'app'], D = ['', 
     const got = getComputedStyle(e).getPropertyValue('--density-control-height').trim(); if (got !== tok(want)) bad.push(e.dataset.case + ' @' + innerWidth + ': ' + got + ', expected ' + want + ' (' + tok(want) + ')'); }
   return { n, bad }; })()`;
 
-// Touch targets (D-10 round-2 review fixes, owner decision 1): run at 390 px with data-ak-density="touch", and again with a coarse pointer (hasTouch) at the authored density.
+// Touch targets (D-10 round-2 review fixes, owner item 1: orchestrator decision): run at 390 px with data-ak-density="touch", and again with a coarse pointer (hasTouch) at the authored density.
 // D-10 round-4 review fixes (Codex P2-CSSQA-02): a coarse pass first asserts that (pointer: coarse) matches and that --ak-hit is the touch target;
 // if the emulation does not take, the pass is a finding (coarse-pointer-not-emulated) and stops, so it can never pass without coverage.
 const touch = async (pg: any, c: string, d: string, width: number, onlyHit = false, dir = 'ltr') => { const mode = `${width}px`, tag = `${width}@${d}${dir === 'rtl' ? '@rtl' : ''}`;
@@ -402,7 +431,7 @@ for (const c of pages) {
     await states(pg, c, mode);
     await ctx.close();
   }
-  { const { pg, ctx } = await open(c, 'light', 1280, { forcedColors: 'active' }); await walk(pg, c, 'forced-colors'); await active(pg, c, 'forced-colors'); await ctx.close(); }
+  { const { pg, ctx } = await open(c, 'light', 1280, { forcedColors: 'active' }); await walk(pg, c, 'forced-colors'); await active(pg, c, 'forced-colors'); await stateCues(pg, c); await ctx.close(); }
   { // Arabic RTL document (D-10 round-4 review fixes, Codex P2-CSSQA-01): axe, id references, focus walk and active descendants at 1280 px
     const { pg, ctx } = await open(c, 'light', 1280, {}, 'default', false, 'rtl'); await pg.addScriptTag({ content: AXE });
     const res = await pg.evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'] } }).then((r) => r.violations.map((v) => ({ id: v.id, n: v.nodes.length, t: v.nodes[0].target.join(' ') })))`);

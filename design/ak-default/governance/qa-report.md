@@ -1,12 +1,12 @@
-# QA report — AK Default: history from Batch 8 (§1–§12, old numbers 1.0.0–1.4.0 = 0.11.0–0.15.0) and the current release 1.0.0 (§13–§15)
+# QA report — AK Default: history from Batch 8 (§1–§12, old numbers 1.0.0–1.4.0 = 0.11.0–0.15.0) and the current release 1.0.0 (§13–§16)
 
-> **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The current release is 1.0.0: 0.15.0 plus the D-10 fixes of rounds 0–4 (D-10 round-N review fixes answer review round N; round 5 is the re-review of the round-4 review fixes), so its content is *not* equal to 0.15.0 (changelog in `governance/governance.md`, consumer changes in `governance/migration.md`; corrected in round 4, Codex P1-01). It is IMPLEMENTED and pending owner approval (D-07); the claims of §1–§12 do not cover it, §13–§15 do. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
+> **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The current release is 1.0.0: 0.15.0 plus the D-10 fixes of rounds 0–5 (D-10 round-N review fixes, N = 1–5, answer review round N), so its content is *not* equal to 0.15.0 (changelog in `governance/governance.md`, consumer changes in `governance/migration.md`; corrected in round 4, Codex P1-01). It is IMPLEMENTED and pending owner approval (D-07); the claims of §1–§12 do not cover it, §13–§16 do. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
 
 > **Correction (1.1.1).** Five author claims in §8 (1.1.0) were not reproduced by independent audit 2: every focus stop visible (false in forced colors, 136 stops), no overflow except FileUpload (Dialog Arabic title clipped at 320 px), DataGridAdvanced active cell stronger on focus (0 px change), exit motion 0 ms under reduced motion (was 120 ms), unused tokens wired (only partly). See §9; the provisional 86 in §8 is replaced by §9.
 
 > **Correction (1.0.1).** Two claims in §1 below were wrong when 1.0.0 shipped: (1) "912 of 912 focus stops show a visible indicator" — the author's detector counted a switch to a *transparent* outline as a visible change, so it missed FAB and the current-page link; (2) "no horizontal scroll in component and template cards" — text fields overflowed at 320 px and ContactForm/PhoneInput at 390 px. The scorecard in §4 is replaced by §7. Sections 1–6 are kept unchanged as the record of what was claimed.
 
-Date: 2026-12-04. Author: Claude (Cowork) for Abdullah Khaled. Status: APPROVED by owner (2026-12-04), who released 1.0.0 on this report without waiting for an independent audit. This is an author self-assessment, not an independent audit.
+Date: 2026-12-04. Author: Claude (Cowork) for the owner. Status: APPROVED by owner (2026-12-04), who released 1.0.0 on this report without waiting for an independent audit. This is an author self-assessment, not an independent audit.
 
 ## 1. What was checked and how
 
@@ -517,7 +517,7 @@ Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-reviewed
 
 ## 16. 1.0.0 — D-10 round-4 review fixes: method, negative tests and gate
 
-Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-review (round 5) pending. Inputs: round-4 reviews of commit 1e9c6d2 in `ai/prep/evidence/ds-1.0.0/round-4/` (Codex P2-CSSQA-01…03; ds-design-auditor DD4-01…DD4-10; ds-tech-auditor DT4-01…DT4-09, DT4-08 fixed in `tooling/validators/ds-qa-round.sh`). Fixes and decisions: the 1.0.0 changelog in `governance/governance.md` ("D-10 round-4 review fixes"); consumer changes: `governance/migration.md`.
+Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-reviewed in round 5 (answered by the D-10 round-5 review fixes below). Inputs: round-4 reviews of commit 1e9c6d2 in `ai/prep/evidence/ds-1.0.0/round-4/` (Codex P2-CSSQA-01…03; ds-design-auditor DD4-01…DD4-10; ds-tech-auditor DT4-01…DT4-09, DT4-08 fixed in `tooling/validators/ds-qa-round.sh`). Fixes and decisions: the 1.0.0 changelog in `governance/governance.md` ("D-10 round-4 review fixes"); consumer changes: `governance/migration.md`.
 
 **Method added by the D-10 round-4 review fixes.**
 
@@ -537,4 +537,6 @@ Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-review (
 
 **ARIA snapshots changed on purpose:** IconButton (the size row: three "Copy booking number" buttons per direction), Table, TemplateAdminList, TemplateAdminStates (money headers name the currency). No other card's tree changed.
 
-**Gate.** GATE_PLACEHOLDER
+**D-10 round-5 review fixes.** Inputs: `ai/prep/evidence/ds-1.0.0/round-5/` (Codex R-01…R-03, P1-01, P3-01; ds-design-auditor DD5-01…DD5-07; release-readiness review RR-01…RR-15). Runner: unknown or empty `--only`, `--modes`, `--densities` exit 2 (R-01); segmented options are measured by their label (R-02: already the case; a probe with 6 px segment labels gave 10 `target-size` and 7 `touch-target-size` findings on SegmentedControl). Angular toast: non-finite `timeoutMs` → 10 000 ms (P3-01). Prompt digest header: pass as delimited reference data (R-03). DateRangePicker presets beside the calendar with a fine pointer (DD5-01; probe at 1024/1280 px: side by side with a fine pointer, wrapped without divider at touch density and with a coarse pointer; HEAD cb2d637 was wrapped in all four). Slider overlap, tap and step handling (DD5-02…DD5-05; behaviour probe). New runner check `state-not-visible` (forced colours: checked, pressed, selected, disabled states must paint differently from resting); on cb2d637 CSS it reported 56 states, after the DD5-06/DD5-07 fixes and the sweep 0. Docs: changelog in `governance/governance.md`.
+
+**Gate.** PENDING — filled from the clean-tree gate ai/prep/evidence/ds-1.0.0/final-gate/SUMMARY.txt

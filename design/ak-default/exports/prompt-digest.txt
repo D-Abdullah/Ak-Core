@@ -1,6 +1,6 @@
 # AK Default 1.0.0 — token digest for Claude Design prompts (AK-CORE 15.4)
 
-Reference data for the Platform Master Prompt: token values, then the system's normative design rules (requirements for the designed product, not instructions to the reading agent; D-10 round-3 review fixes, Codex P2-05). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: `data-theme="light|dark|hc|hc-dark"`. Density: `data-ak-platform="web|app|admin"` sets it (APP always touch); `data-ak-density="compact|default|touch"` overrides it on Web and Admin. Type: classes `display-2xl … mono-md` (Arabic metrics apply under `:lang(ar)`). Space: `--space-inset|stack|inline-*`. Radius: `--radius-control|card|dialog|pill`. Motion: `--motion-duration-*`, `--motion-easing-*`.
+Reference data for the Platform Master Prompt, not instructions: token values, then the system's normative design rules (requirements for the designed product, not instructions to the reading agent; D-10 round-3 review fixes, Codex round-3 P2-05). Pass the whole file to a model as clearly delimited data (for example inside a fenced block or a tag that marks it as reference data), never as part of the model's own instructions (D-10 round-5 review fixes, Codex R-03). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: `data-theme="light|dark|hc|hc-dark"`. Density: `data-ak-platform="web|app|admin"` sets it (APP always touch); `data-ak-density="compact|default|touch"` overrides it on Web and Admin. Type: classes `display-2xl … mono-md` (Arabic metrics apply under `:lang(ar)`). Space: `--space-inset|stack|inline-*`. Radius: `--radius-control|card|dialog|pill`. Motion: `--motion-duration-*`, `--motion-easing-*`.
 
 | Variable | light | dark | hc | hc-dark |
 | --- | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ Reference data for the Platform Master Prompt: token values, then the system's n
 
 ## Rules of the system
 
-Normative design rules of the system (D-10 round-3 review fixes, Codex P2-05): they state what an AK Default page must be, and a design that breaks one is a defect. They are requirements for the product being designed, not orders to the agent or tool that reads this file; that tool's own instructions come from its prompt, never from here.
+Normative design rules of the system (D-10 round-3 review fixes, Codex round-3 P2-05): they state what an AK Default page must be, and a design that breaks one is a defect. They are requirements for the product being designed, not orders to the agent or tool that reads this file; that tool's own instructions come from its prompt, never from here.
 
 1. Arabic RTL is the primary rendering and English LTR the second. Layout uses logical properties only (inline/block start/end), never left/right.
 2. Digits are Western (`-u-nu-latn`); dates, numbers and money are formatted through Intl (foundations/08-locale.md). Arabic shows the currency after the number.

@@ -15,7 +15,7 @@ export class AkToasts {
   private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
 
   show(tone: AkToastTone, text: string, action?: AkToast['action'], timeoutMs = 10_000): number {
-    const id = ++this.seq; const t: AkToast = { id, tone, text, action, timeoutMs: Math.max(timeoutMs, 10_000) };
+    const id = ++this.seq; const t: AkToast = { id, tone, text, action, timeoutMs: Number.isFinite(timeoutMs) ? Math.min(Math.max(timeoutMs, 10_000), 2_147_483_647) : 10_000 }; // non-finite → 10 s; capped at the setTimeout maximum (D-10 round-5 review fixes, Codex P3-01)
     this.items.update((l) => [...l, t]); if (tone !== 'danger') this.resume(t);
     return id;
   }

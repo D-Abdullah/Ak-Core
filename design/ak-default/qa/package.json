@@ -2,7 +2,7 @@
   "name": "ak-default-qa",
   "private": true,
   "type": "module",
-  "description": "Reproducible QA for AK Default: axe-core in four modes, id references, keyboard focus walk (incl. forced colors), hover/pressed contrast, reflow and containment at 320/390/640 px, text spacing, target size (labels of checkboxes and radios included), touch targets at 360/390 px (touch density, coarse pointer, mobile Web, slider thumbs), reduced motion, density per platform, frozen grid columns, ARIA snapshots.",
+  "description": "Reproducible QA for AK Default: axe-core in four modes, id references, keyboard focus walk (incl. forced colors), hover/pressed contrast, reflow and containment at 320/390/640 px, text spacing, target size (labels of checkboxes and radios included), touch targets at 360/390 px (touch density, coarse pointer, mobile Web, slider thumbs), reduced motion, density per platform, frozen grid columns, checked/pressed/selected/disabled states in forced colours, ARIA snapshots.",
   "engines": {
     "node": ">=22.18"
   },
