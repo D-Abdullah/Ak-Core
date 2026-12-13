@@ -28,3 +28,9 @@ Location of conflicts during AK-PREP: this file. Long-term location is itself a 
 | CONFLICT-PREP-020 | GAP-017 counts 8 untraced business rules; grep finds 9 (BR-10 too) | CR-018 | GAP-017 corrected to 9 | RESOLVED in CR-018 |
 | CONFLICT-PREP-021 | Two version matrices: TRD §20 vs AK-CORE 29.1 with different rows (GAP-020) | TRD:10, 292; AK-CORE.md 29.1 | TRD §20 canonical, 29.1 points to it | OPEN; CR-017 |
 | CONFLICT-PREP-022 | CR-012 compares export hashes "against the manifest" while CR-025 S08 makes `ak design:ingest` write that manifest from its own checksums (circular check) | CR-012:36; CR-025:181 | Compare against the owner-recorded file list / PAGE-CATALOG only; the manifest records the result | OPEN; CR-012 + CR-025 (fix round) |
+
+## CONFLICT-PREP-023 — AK Default sample content is domain-specific (2026-12-13)
+- Location: design/ak-default previews, templates, foundations/09-sample-data.md, 10-content-glossary.md (booking 82 files, venue 55, guest 43, EGP 36, Cairo districts; templates TemplateBookingFlow, TemplateBookingStates, TemplateVenueDetail).
+- Evidence: grep counts in session 2026-12-13; owner message (relayed) requires generic, domain-neutral content reusable for e-commerce, LMS, portfolio, SaaS and client documents (BRS/SRS/PRD/TRD).
+- Rule: AGENTS.md "project-agnostic and market-neutral".
+- Resolution (in progress, release blocker for 1.0.0): neutral fixtures and copy, generic template names with migration rows, currency as a single fixture placeholder formatted by locale, new TemplateDocument, build lint that fails on domain terms. Also covers RR-14 note: first Claude publish follows PD-015 (Claude Code publishes after checks), later syncs from the signed tag.
