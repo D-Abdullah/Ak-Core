@@ -14,6 +14,6 @@
     <div class="ak-consent__pref"><div><strong id="{{id:m}}">{{t:التسويق|Marketing}}</strong><span class="caption">{{t:عروض مخصصة على مواقع أخرى.|Personalized offers on other sites.}}</span></div><button class="ak-switch" role="switch" aria-checked="false" aria-labelledby="{{id:m}}"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span></button></div>
   </div>
   <div class="ak-consent__actions"><button class="ak-btn" data-variant="secondary">{{t:رفض غير الضروري|Reject non-essential}}</button><button class="ak-btn" data-variant="primary">{{t:حفظ اختياراتي|Save my choices}}</button></div>
-  <a class="ak-link caption" href="#">{{t:سياسة الخصوصية|Privacy policy}}</a>
+  <a class="ak-link caption" data-standalone href="#">{{t:سياسة الخصوصية|Privacy policy}}</a>
 </section>
 <!--/PANEL-->

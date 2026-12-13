@@ -1,4 +1,4 @@
-Filter button with active count, removable filter chips, clear all and live result count; filters live in the URL.
+Filter button with a neutral active count, removable filter chips, Clear filters and a live result count; filters live in the URL.
 
 - **Use it for:** Lists and grids.
 - **Don't use it for:** Hidden filters remembered silently.
@@ -8,7 +8,7 @@ Filter button with active count, removable filter chips, clear all and live resu
 
 | Variant | Use when |
 | --- | --- |
-| active | Chips + clear all. |
+| active | Chips + Clear filters (the same words as the panel and the no-results state). |
 | panel | Popover with grouped options showing counts; apply button names the result. |
 
 **Attributes**
@@ -26,6 +26,7 @@ Filter button with active count, removable filter chips, clear all and live resu
 | none active | Button only, no chips. |
 | no results | Table no-results with "Clear filters". |
 | long value | Chip label ends in an ellipsis with the full value in title and in the remove button name; the remove button never leaves the screen. |
+| touch density | The chip is 44 px tall and its remove button fills the chip end: a 44 px hit area that never overlaps a neighbouring chip or button. |
 
 **Accessibility** — Role: group + dialog Keyboard: Panel: Tab through, Escape closes to the button. Screen reader: Result count announced without moving focus.
 

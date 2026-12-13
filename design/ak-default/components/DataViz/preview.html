@@ -12,7 +12,7 @@
   .muted { color: var(--color-text-muted); }
   .bars { display: grid; gap: var(--space-stack-xs); }
   .bar { display: grid; grid-template-columns: minmax(0, 2fr) 3fr; align-items: center; gap: var(--space-inline-sm); }
-  .bar span:last-child { block-size: var(--space-12); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; }
+  .bar span:last-child { block-size: var(--space-12); border-start-end-radius: var(--radius-xs); border-end-end-radius: var(--radius-xs); }
   .ramp { display: grid; grid-template-columns: repeat(7, 1fr); block-size: var(--space-24); border-radius: var(--radius-xs); overflow: hidden; }
   .ends { display: flex; justify-content: space-between; color: var(--color-dataviz-label); }
   .axis { border-block-start: var(--border-width-default) solid var(--color-dataviz-axis); padding-block-start: var(--space-4); color: var(--color-dataviz-label); }

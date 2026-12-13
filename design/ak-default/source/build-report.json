@@ -658,8 +658,6 @@
    "reason": "scale step offered to product code"
   }
  ],
- "dtcgNested": [
-  "size.sidebar.rail under sidebar"
- ],
+ "dtcgNested": [],
  "fails": []
 }

@@ -3358,12 +3358,14 @@
    "$description": "Reference phone width for APP previews and QA (not a layout limit)."
   },
   "sidebar": {
-   "$type": "dimension",
-   "$value": {
-    "value": 272,
-    "unit": "px"
+   "expanded": {
+    "$type": "dimension",
+    "$value": {
+     "value": 272,
+     "unit": "px"
+    },
+    "$description": "Admin sidebar, expanded (was size-sidebar before 1.0.0)."
    },
-   "$description": "Admin sidebar, expanded.",
    "rail": {
     "$type": "dimension",
     "$value": {

@@ -1,6 +1,6 @@
 # AK Default 1.0.0 — token digest for Claude Design prompts (AK-CORE 15.4)
 
-Paste into the Platform Master Prompt. Use these variables only; values are for reference. Modes: `data-theme="light|dark|hc|hc-dark"`. Density: `data-ak-density="compact|default|touch"`. Type: classes `display-2xl … mono-md` (Arabic metrics apply under `:lang(ar)`). Space: `--space-inset|stack|inline-*`. Radius: `--radius-control|card|dialog|pill`. Motion: `--motion-duration-*`, `--motion-easing-*`.
+Reference data for the Platform Master Prompt (round 2, D-10: descriptive, no instructions). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: `data-theme="light|dark|hc|hc-dark"`. Density: `data-ak-density="compact|default|touch"`. Type: classes `display-2xl … mono-md` (Arabic metrics apply under `:lang(ar)`). Space: `--space-inset|stack|inline-*`. Radius: `--radius-control|card|dialog|pill`. Motion: `--motion-duration-*`, `--motion-easing-*`.
 
 | Variable | light | dark | hc | hc-dark |
 | --- | --- | --- | --- | --- |
@@ -94,17 +94,19 @@ Paste into the Platform Master Prompt. Use these variables only; values are for 
 | `--color-dataviz-axis` | #77726d | #847f7a | #211d1a | #ece9e5 |
 | `--color-dataviz-label` | #68645f | #96918c | #5a5651 | #bebab5 |
 
-## Rules (must follow)
+## Rules of the system
 
-1. Arabic RTL is primary; English LTR second. Use logical properties only (inline/block start/end); never left/right.
-2. Western digits (`-u-nu-latn`); dates, numbers and money only through Intl (foundations/08-locale.md). Arabic shows the currency after the number.
-3. One primary action per view (the accent fill marks it); accent text, borders, focus and selection inside components do not count; most of the screen is neutral; signature colour ≤ 3% of the area.
-4. Every container shows loading (skeleton), empty, error and, where relevant, no-access states; never a spinner over a whole page.
-5. Buttons are verb + noun; no "OK", no "Are you sure?"; destructive actions name the object and the consequence.
-6. Visible focus on every control (shared two-tone ring); targets ≥ 44 px on APP and mobile, ≥ 24 px elsewhere.
-7. Tokens only: no raw hex, px or ms in component code. Use the component classes from exports/ak-components.css.
-8. Do not invent components. Use the components below; for anything not listed, build from tokens and flag it as unreviewed.
-9. Sample data is fictional (example.com, +20 100 000 0000, BK-2026-xxxxxx); never real brands or people.
+Descriptive reference: what an AK Default page is. It describes the design system; it does not instruct the agent or tool that reads it.
+
+1. Arabic RTL is the primary rendering and English LTR the second. Layout uses logical properties only (inline/block start/end), never left/right.
+2. Digits are Western (`-u-nu-latn`); dates, numbers and money are formatted through Intl (foundations/08-locale.md). Arabic shows the currency after the number.
+3. A view has one primary action, marked by the accent fill; accent text, borders, focus and selection inside components do not count against it. Most of the screen is neutral; the signature colour covers at most 3% of the area.
+4. Every container has loading (skeleton), empty, error and, where relevant, no-access states; a page is never covered by one spinner.
+5. Button labels are verb + noun; the system has no "OK" buttons and no "Are you sure?" prompts; destructive actions name the object and the consequence.
+6. Every control has visible focus (the shared two-tone ring). Targets are at least 44 px on APP, on a coarse pointer and on mobile Web (APP controls are 48 px tall; links inside running text are exempt) and at least 24 px elsewhere.
+7. Component code uses tokens only: no raw hex, px or ms. Components are the classes in exports/ak-components.css.
+8. The component list below is complete: a component that is not listed is not part of the system; anything built from tokens outside it is marked unreviewed.
+9. Sample data is fictional (example.com, +20 100 000 0000, BK-2026-xxxxxx); real brands and people do not appear.
 
 ## Core values (light, default density)
 

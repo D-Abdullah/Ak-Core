@@ -30,7 +30,7 @@ Wrapper that connects label, hint, error, counter and control.
 
 **Accessibility** — Role: n/a (labels the control). Keyboard: Tab order = reading order. Screen reader: Label, then hint/error via describedby.
 
-**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+**Forced colours** — The field wrapper (.ak-control) shows focus as a Highlight outline; the input inside draws no second outline.
 
 **Do:** Validate on blur and submit. Write errors as fix instructions.  
 **Don't:** Toast for field errors. Asterisk without explanation.

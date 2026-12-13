@@ -42,7 +42,6 @@ export function dpath(name: string) {
   return out;
 }
 const camel = (s: string) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
-const tsKey = (p: string[]) => p.map((s, i) => (/^\d/.test(s) ? `['${s}']` : (i ? '.' : '') + camel(s))).join('');
 
 // ───────────────────────── springs → CSS linear() approximation (critically damped, ζ = 1)
 function spring(k: number, m: number) {
@@ -179,8 +178,10 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 @media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
 @media (forced-colors: active) {
   :root { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; }
-  :focus-visible, [data-ak-state="focus"] { outline: var(--border-width-focus) solid Highlight !important; outline-offset: var(--focus-ring-offset); box-shadow: none; }
-  .ak-control:focus-within { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
+  /* a child whose wrapper draws the ring (inputs in .ak-control and the palette, the card's stretched link) gets no second outline (round 2, D-10, DD2-03) */
+  :is(:focus-visible, [data-ak-state="focus"]):not(.ak-control > :is(input, textarea, select), .ak-palette__input > input, .ak-card__link) { outline: var(--border-width-focus) solid Highlight !important; outline-offset: var(--focus-ring-offset); box-shadow: none; }
+  :is(.ak-control > :is(input, textarea, select), .ak-palette__input > input, .ak-card__link):focus-visible { outline: none; box-shadow: none; }
+  .ak-control:is(:focus-within, [data-ak-state="focus"]) { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
   [data-ak-component] { forced-color-adjust: auto; }
   [data-ak-forced-color-keep] { forced-color-adjust: none; } /* data-viz swatches and brand marks only */
 }
@@ -196,6 +197,13 @@ const COMP_CSS_SRC = readFileSync(join(HERE, 'components.css'), 'utf8');
 const COMP_CSS = bpSub(COMP_CSS_SRC);
 const PV_CSS_SRC = readFileSync(join(HERE, 'preview.css'), 'utf8');
 const PV_CSS = bpSub(PV_CSS_SRC);
+// round 2 (D-10, Codex P2-CSS-01): the generated CSS has no placeholder left and every @media prelude is a valid query (the QA runner also
+// checks in the browser that no media rule parses to "not all")
+const MEDIA_OK = /^@media\s+(not\s+|only\s+)?(\((max|min)-width:\s*\d+px\)|\((prefers-reduced-motion|prefers-reduced-transparency|prefers-color-scheme|prefers-contrast|forced-colors|hover|pointer|any-pointer):\s*[a-z-]+\))(\s+and\s+\((max|min)-width:\s*\d+px\))*\s*$/;
+for (const [f, out] of [['exports/ak-components.css', COMP_CSS.replace(/\/\*[\s\S]*?\*\//g, '')], ['components/bundle.css (preview layer)', PV_CSS.replace(/\/\*[\s\S]*?\*\//g, '')]] as const) {
+  if (/\{bp-[^}]*\}/.test(out)) lintFails.push(`${f}: unresolved {bp-*} placeholder`);
+  for (const m of out.matchAll(/@media[^{]*/g)) if (!MEDIA_OK.test(m[0].trim())) lintFails.push(`${f}: media query not in the checked grammar: ${m[0].trim()}`);
+}
 lintFails.push(...lintCss('source/components.css', COMP_CSS_SRC), ...lintCss('source/preview.css', PV_CSS_SRC));
 // every var(--x) used by component/preview CSS must exist (tokens, base, or a local custom property)
 { const defined = new Set([...`${readFileSync(join(OUT, 'tokens.css'), 'utf8')}\n${BASE}\n${COMP_CSS}\n${PV_CSS}`.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
@@ -475,7 +483,7 @@ w('exports/fonts/font-face.css', `/* AK Default ${M.VERSION} — self-hosted @fo
    Web loads all faces; Admin/APP drop Fraunces and Amiri (exports/fonts/README.md). Text faces: swap; display faces: optional. */\n${faces.join('\n')}\n`);
 
 // ───────────────────────── DTCG 2025.10
-const NESTED: string[] = []; // DTCG tokens that sit under another token (pre-existing in 0.15.0; reported, see build-report.json)
+const NESTED: string[] = []; // DTCG tokens that sit under another token: always a build failure (1.0.0: size.sidebar renamed to size.sidebar.expanded, allowlist removed)
 const set = (tree: any, path: string[], tok: any) => { let d = tree; for (const p of path.slice(0, -1)) { d = d[p] ??= {}; if ('$value' in d) NESTED.push(`${path.join('.')} under ${p}`); } if (d[path.at(-1)!]) throw new Error(`DTCG path collision: ${path.join('.')}`); d[path.at(-1)!] = tok; }; // a token should never have children (round 1, D-10: listed in build-report.json as dtcgNested)
 const ref = (name: string) => `{${dpath(name).join('.')}}`;
 const dim = (v: string) => { const m = v.match(/^(-?[\d.]+)(px|rem)$/)!; return { value: +m[1], unit: m[2] }; };
@@ -549,31 +557,52 @@ const rnType = Object.fromEntries(M.TYPE.flatMap(([nm, fam, , mx, wt, lh, tr, ar
   [camel(nm), { fontFamily: fam, fontSize: mx > 40 ? Math.round(mx * 0.6) : mx, lineHeight: Math.round((mx > 40 ? Math.round(mx * 0.6) : mx) * lh), fontWeight: String(wt), letterSpacing: +(tr * (mx > 40 ? mx * 0.6 : mx)).toFixed(2) }],
   [camel(nm) + 'Ar', { fontFamily: fam, fontSize: ar[1] > 40 ? Math.round(ar[1] * 0.6) : ar[1], lineHeight: Math.round((ar[1] > 40 ? Math.round(ar[1] * 0.6) : ar[1]) * ar[3]), fontWeight: String(ar[2]), letterSpacing: 0 }],
 ]));
+// Every token that the Expo theme exports records its TS key here; token-map.csv takes ts_key from this map (round 2, D-10, DT2-03)
+const TS_KEY = new Map<string, string>();
+const tsPath = (p: string[]) => p.map((s, i) => (/^\d/.test(s) ? `['${s}']` : (i ? '.' : '') + s)).join('');
+const tsRec = <T,>(root: string, name: string, key: string, v: T): [string, T] => { TS_KEY.set(name, `${root}${/^[\[]/.test(key) ? '' : '.'}${key}`); return [key, v]; };
+for (const k of Object.keys(M.SEM)) TS_KEY.set(k, `colors[mode]${tsPath(dpath(k).slice(1).map(camel)).replace(/^(?!\[)/, '.')}`);
+const X = {
+  space: Object.fromEntries([...M.SPACE_SCALE.map((v) => tsRec('space', `space-${v}`, `s${v}`, v)), ...Object.entries(M.SPACE_SEM).map(([k, [v]]) => tsRec('space', k, camel(k.replace('space-', '')), v))]),
+  radius: Object.fromEntries(M.RADIUS.map(([k, v]) => tsRec('radius', k, camel(k.replace('radius-', '')), px(v)))),
+  size: Object.fromEntries(M.SIZE.filter(([, v]) => !REL.test(v)).map(([k, v]) => tsRec('size', k, camel(k.replace('size-', '')), px(v)))),
+  sizeRelative: Object.fromEntries(M.SIZE.filter(([, v]) => REL.test(v)).map(([k, v]) => { const m = v.match(REL)!; return tsRec('sizeRelative', k, camel(k.replace('size-', '')), { value: +m[1], unit: m[2] }); })),
+  density: Object.fromEntries(M.DENSITIES.map((d) => [d, Object.fromEntries(Object.entries(M.DENSITY).map(([k, v]) => tsRec('density[density]', k, camel(k.replace('density-', '')), px(v[d]))))])),
+  duration: Object.fromEntries(M.DURATION.map(([k, v]) => tsRec('duration', k, camel(k.replace(/^(motion-)?duration-|^motion-/, '')), px(v)))),
+  borderWidth: Object.fromEntries(M.BORDER.filter(([k]) => k.startsWith('border-width-')).map(([k, v]) => tsRec('borderWidth', k, camel(k.replace('border-width-', '')), px(v)))),
+  breakpoints: Object.fromEntries(M.LAYOUT.filter((r) => r[0].startsWith('bp-')).map(([k, v]) => tsRec('breakpoints', k, camel(k.replace('bp-', '')), px(v)))),
+};
 w('exports/expo/theme.ts', `// AK Default ${M.VERSION} — Expo / React Native theme. Generated by source/build.ts; never edit by hand.
 // Same token names as the web (camelCased paths). Resolved values per mode; springs for Reanimated withSpring().
 // Display sizes are scaled ×0.6 for phone screens (APP never uses Web fluid sizes). Font family keys map to loaded font names in the app.
+// exports/token-map.csv names the key of every token exported here (ts_key; [mode] / [density] = the active one); tokens without a ts_key are web-only.
 export const modes = ${JSON.stringify(MODES)} as const;
 export type Mode = (typeof modes)[number];
 export const colors = ${J(Object.fromEntries(MODES.map((m) => [m, colorsFor(m)])))} as const; // keyed by Mode so colors[mode] type-checks (0.15.0: was hcDark)
-export const space = ${J(Object.fromEntries([...M.SPACE_SCALE.map((v) => [`s${v}`, v]), ...Object.entries(M.SPACE_SEM).map(([k, [v]]) => [camel(k.replace('space-', '')), v])]))} as const;
-export const radius = ${J(Object.fromEntries(M.RADIUS.map(([k, v]) => [camel(k.replace('radius-', '')), px(v)])))} as const;
-export const size = ${J(Object.fromEntries(M.SIZE.filter(([, v]) => !REL.test(v)).map(([k, v]) => [camel(k.replace('size-', '')), px(v)])))} as const;
+export const space = ${J(X.space)} as const;
+export const radius = ${J(X.radius)} as const;
+export const size = ${J(X.size)} as const;
 /** Font-relative sizes (CSS em/ch). React Native has no relative units: multiply value by the fontSize of the text it applies to (em), or by the digit advance of the face (ch). */
-export const sizeRelative = ${J(Object.fromEntries(M.SIZE.filter(([, v]) => REL.test(v)).map(([k, v]) => { const m = v.match(REL)!; return [camel(k.replace('size-', '')), { value: +m[1], unit: m[2] }]; })))} as const;
-export const density = ${J(Object.fromEntries(M.DENSITIES.map((d) => [d, Object.fromEntries(Object.entries(M.DENSITY).map(([k, v]) => [camel(k.replace('density-', '')), px(v[d])]))])))} as const;
-export const duration = ${J(Object.fromEntries(M.DURATION.map(([k, v]) => [camel(k.replace(/^(motion-)?duration-|^motion-/, '')), px(v)])))} as const;
+export const sizeRelative = ${J(X.sizeRelative)} as const;
+export const density = ${J(X.density)} as const;
+export const duration = ${J(X.duration)} as const;
 export const springs = ${J(Object.fromEntries(SPR.map((s) => [camel(s.name.replace('spring-', '')), { stiffness: s.k, damping: s.damping, mass: s.m, overshootClamping: true }])))} as const;
 export const fontFamilies = ${J(Object.fromEntries(Object.entries(M.FAMILIES_CSS).map(([k, v]) => [k, v.split(',')[0].replace(/"/g, '')])))} as const;
 /** Arabic faces (first Arabic family in each web stack); React Native has no font fallback lists. */
 export const fontFamiliesAr = ${J(Object.fromEntries(Object.entries(M.FAMILIES_CSS).map(([k, v]) => [k, k === 'mono' ? v.split(',')[0].replace(/"/g, '') : (v.split(',').map((x) => x.trim().replace(/"/g, '')).find((x) => /Arabic|Amiri|Naskh/.test(x)) ?? v.split(',')[0].replace(/"/g, ''))])))} as const;
-export const borderWidth = ${J(Object.fromEntries(M.BORDER.filter(([k]) => k.startsWith('border-width-')).map(([k, v]) => [camel(k.replace('border-width-', '')), px(v)])))} as const;
+export const borderWidth = ${J(X.borderWidth)} as const;
 export const type = ${J(rnType)} as const;
-export const breakpoints = ${J(Object.fromEntries(M.LAYOUT.filter((r) => r[0].startsWith('bp-')).map(([k, v]) => [camel(k.replace('bp-', '')), px(v)])))} as const;
+export const breakpoints = ${J(X.breakpoints)} as const;
 `);
+// every ts_key must resolve in the exported objects (mode = light, density = default for the check)
+{ const root: any = { colors: Object.fromEntries(MODES.map((m) => [m, colorsFor(m)])), ...X };
+  for (const [n, key] of TS_KEY) { const expr = key.replace('[mode]', "['light']").replace('[density]', "['default']");
+    const parts = [...expr.matchAll(/([A-Za-z0-9_]+)|\['([^']+)'\]/g)].map((m) => m[1] ?? m[2]); let v = root; for (const p of parts) v = v?.[p];
+    if (v === undefined) lintFails.push(`exports/token-map.csv: ts_key ${key} of ${n} does not resolve in exports/expo/theme.ts`); } }
 
 // ───────────────────────── token map + prompt digest
 const mapRows = [['token', 'dtcg_path', 'css_var', 'ts_key', 'layer'].join(',')];
-const addMap = (n: string, layer: string) => { const p = dpath(n); mapRows.push([n, p.join('.'), `--${n}`, `theme.${tsKey(p)}`, layer].join(',')); };
+const addMap = (n: string, layer: string) => { const p = dpath(n); mapRows.push([n, p.join('.'), `--${n}`, TS_KEY.get(n) ?? '', layer].join(',')); }; // ts_key: key in exports/expo/theme.ts, empty for web-only tokens
 Object.keys(M.PRIMS).forEach((n) => addMap(n, 'primitive')); Object.keys(M.ALPHA).forEach((n) => addMap(n, 'primitive'));
 Object.keys(M.SEM).forEach((n) => addMap(n, 'semantic')); Object.keys(M.COMP).forEach((n) => addMap(n, 'component'));
 for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType'] as const) for (const t of (tokens as any)[fam].tokens) addMap(t.name, /inset|stack|inline|section|control|card|dialog|pill|motion-/.test(t.name) ? 'semantic' : 'primitive');
@@ -586,17 +615,19 @@ const tokText = readFileSync(join(OUT, 'tokens.css'), 'utf8');
 const firstVal = new Map<string, string>(); for (const m of tokText.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)) if (!firstVal.has(m[1])) firstVal.set(m[1], m[2].trim());
 const pick = (re: RegExp) => [...firstVal].filter(([k]) => re.test(k)).map(([k, v]) => `\`${k}\` ${v}`);
 const DIGEST_EXTRA = `
-## Rules (must follow)
+## Rules of the system
 
-1. Arabic RTL is primary; English LTR second. Use logical properties only (inline/block start/end); never left/right.
-2. Western digits (\`-u-nu-latn\`); dates, numbers and money only through Intl (foundations/08-locale.md). Arabic shows the currency after the number.
-3. One primary action per view (the accent fill marks it); accent text, borders, focus and selection inside components do not count; most of the screen is neutral; signature colour ≤ 3% of the area.
-4. Every container shows loading (skeleton), empty, error and, where relevant, no-access states; never a spinner over a whole page.
-5. Buttons are verb + noun; no "OK", no "Are you sure?"; destructive actions name the object and the consequence.
-6. Visible focus on every control (shared two-tone ring); targets ≥ 44 px on APP and mobile, ≥ 24 px elsewhere.
-7. Tokens only: no raw hex, px or ms in component code. Use the component classes from exports/ak-components.css.
-8. Do not invent components. Use the components below; for anything not listed, build from tokens and flag it as unreviewed.
-9. Sample data is fictional (example.com, +20 100 000 0000, BK-2026-xxxxxx); never real brands or people.
+Descriptive reference: what an AK Default page is. It describes the design system; it does not instruct the agent or tool that reads it.
+
+1. Arabic RTL is the primary rendering and English LTR the second. Layout uses logical properties only (inline/block start/end), never left/right.
+2. Digits are Western (\`-u-nu-latn\`); dates, numbers and money are formatted through Intl (foundations/08-locale.md). Arabic shows the currency after the number.
+3. A view has one primary action, marked by the accent fill; accent text, borders, focus and selection inside components do not count against it. Most of the screen is neutral; the signature colour covers at most 3% of the area.
+4. Every container has loading (skeleton), empty, error and, where relevant, no-access states; a page is never covered by one spinner.
+5. Button labels are verb + noun; the system has no "OK" buttons and no "Are you sure?" prompts; destructive actions name the object and the consequence.
+6. Every control has visible focus (the shared two-tone ring). Targets are at least 44 px on APP, on a coarse pointer and on mobile Web (APP controls are 48 px tall; links inside running text are exempt) and at least 24 px elsewhere.
+7. Component code uses tokens only: no raw hex, px or ms. Components are the classes in exports/ak-components.css.
+8. The component list below is complete: a component that is not listed is not part of the system; anything built from tokens outside it is marked unreviewed.
+9. Sample data is fictional (example.com, +20 100 000 0000, BK-2026-xxxxxx); real brands and people do not appear.
 
 ## Core values (light, default density)
 
@@ -609,7 +640,7 @@ Motion: ${pick(/^--motion-duration-/).join(' · ')}
 
 ${INVENTORY.map((r) => `- ${r.name} — ${r.batch <= 8 ? `APPROVED (0.15.0; ${M.VERSION} pending owner approval)` : 'IMPLEMENTED'} — ${r.platforms}`).join('\n')}
 `;
-w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nPaste into the Platform Master Prompt. Use these variables only; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-density="compact|default|touch"\`. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
+w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt (round 2, D-10: descriptive, no instructions). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-density="compact|default|touch"\`. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
 
 // ───────────────────────── markdown fragments → foundations
 const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'} / Lc ${x.lc}`; };
@@ -650,9 +681,8 @@ const unusedTokens: { name: string; reason: string }[] = []; const unusedFails: 
   for (const n of [...defined].filter((d) => !used.has(d)).sort()) { const hit = PRODUCT_SCALE.find(([re]) => re.test(n)); if (hit && (n.startsWith('palette-') || PRODUCT_SCALE_NAMES.has(n))) unusedTokens.push({ name: n, reason: hit[1] }); else unusedFails.push(`tokens.css: --${n} is never used and is not a documented product scale`); } }
 
 // ───────────────────────── report + gate
-// size.sidebar.rail under the token size.sidebar exists since 0.x; renaming it changes a DTCG path, so it is an owner decision (round 1, D-10). Any new nesting fails.
-const KNOWN_NESTED = new Set(['size.sidebar.rail under sidebar']);
-const fails = [...contrast.fails, ...demoContrast.fails, ...viz.fails, ...tiers, ...lintFails, ...unusedFails, ...NESTED.filter((n) => !KNOWN_NESTED.has(n)).map((n) => `DTCG token nested under a token: ${n}`)];
+// A DTCG token never has children (DTCG 2025.10): no allowlist (round 2, D-10, Codex P1-01).
+const fails = [...contrast.fails, ...demoContrast.fails, ...viz.fails, ...tiers, ...lintFails, ...unusedFails, ...NESTED.map((n) => `DTCG token nested under a token: ${n}`)];
 w('source/build-report.json', J({ version: M.VERSION, generator: 'source/build.ts', pairsChecked: contrast.rows.length, modes: MODES, colorTokens: colors.length,
   viz: Object.fromEntries(MODES.map((m) => [m, viz.out[m].map((x) => ({ sim: x.sim, minDeltaE: +x.min.toFixed(1), pair: x.pair }))])), unusedProductScaleTokens: unusedTokens.length, unusedTokens, dtcgNested: NESTED, fails }));
 if (fails.length) { console.error(`BUILD FAILED (${fails.length})\n` + fails.join('\n')); process.exit(1); }

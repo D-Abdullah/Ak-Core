@@ -25,7 +25,7 @@ Neutral placeholders in the final shape while content loads.
 
 **Accessibility** — Role: none (region is busy) Keyboard: Nothing focusable inside. Screen reader: "Loading venues" once.
 
-**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+**Forced colours** — Placeholders keep their shape in GrayText (forced-color-adjust: none); system colours would otherwise drop their background and hide them.
 
 **Do:** Match the real layout to avoid shift.  
 **Don't:** Spinner over the page. Showing empty state before data arrives.

@@ -8,8 +8,8 @@ Navigates to another page or resource.
 
 | Variant | Use when |
 | --- | --- |
-| inline | Underlined inside running text. |
-| standalone | Underlined, may carry an icon. |
+| inline | Underlined inside running text; exempt from the 44 px touch target (WCAG 2.5.8 inline exception), so the line box never grows. |
+| standalone | A link on its own line or in an action row (data-standalone): medium weight, underline on hover, may carry an icon; 44 px tall on a coarse pointer and at touch density. |
 | external | Opens elsewhere: external icon + "(opens in new tab)" for SR. |
 
 **Attributes**
@@ -34,4 +34,4 @@ Navigates to another page or resource.
 **Do:** Keep underline — color is never the only cue.  
 **Don't:** "Click here". Links styled as buttons for actions.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--border-width-strong`, `--color-text-inverse`, `--color-text-link`, `--color-text-link-hover`, `--font-weight-medium`, `--size-icon-sm`, `--size-underline-offset`, `--space-inline-xs`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-hairline`, `--border-width-strong`, `--color-text-inverse`, `--color-text-link`, `--color-text-link-hover`, `--font-weight-medium`, `--size-icon-sm`, `--size-underline-offset`, `--space-inline-xs`

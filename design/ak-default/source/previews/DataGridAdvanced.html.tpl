@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=889 subtitle="Admin grid with two frozen columns, collapsible groups with totals, arrow-key cell navigation (role=grid), active cell ring; scrolls inside its frame" -->
+<!-- @dsCard group="Data" height=889 subtitle="Admin grid with two frozen columns of fixed width (one below 768 px), collapsible groups with totals, arrow-key cell navigation (role=grid), active cell ring; scrolls inside its frame" -->
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:شبكة بيانات متقدمة|Advanced data grid}}</p>

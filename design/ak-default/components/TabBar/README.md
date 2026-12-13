@@ -9,7 +9,7 @@ Bottom navigation between 3–5 top-level destinations; icon and label always.
 | Variant | Use when |
 | --- | --- |
 | default | Selected = accent color + weight + thicker stroke. |
-| badge | Count with spoken text. |
+| badge | Neutral count (never accent, rule 5) with spoken text. |
 
 **Attributes**
 

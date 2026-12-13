@@ -1,8 +1,8 @@
-<!-- @dsCard group="Templates" height=3434 subtitle="APP home states: each state inside the APP shell (large title, tab bar): loading skeleton, first use with one action, offline with cached content and queued changes, load failed, sign-in required — touch density" -->
+<!-- @dsCard group="Templates" height=2091 subtitle="APP home states: each state inside the APP shell (large title, tab bar): loading skeleton, first use with one action, offline with cached content and queued changes, load failed, sign-in required — touch density" -->
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:حالات الرئيسية في التطبيق|APP home states}}</p>
-<div class="pv-stack" data-ak-platform="app" data-ak-component="TemplateAppStates" data-ak-variant="all">
+<div class="pv-phones" data-ak-platform="app" data-ak-component="TemplateAppStates" data-ak-variant="all">
   <section class="pv-stack" aria-labelledby="{{id:h1}}">
     <p class="pv-title overline" id="{{id:h1}}">{{t:جارٍ التحميل|Loading}}</p>
     <div class="pv-phone"><div class="ak-scaffold"><div><header class="ak-apphead"><div class="ak-apphead__bar"><span></span></div><p class="ak-apphead__title heading-lg">{{t:الرئيسية|Home}}</p></header></div><main class="ak-scaffold__body body-sm">

@@ -422,7 +422,7 @@
   --size-tabbar: 64px;
   --size-grabber: 36px;
   --size-phone: 390px;
-  --size-sidebar: 272px;
+  --size-sidebar-expanded: 272px;
   --size-sidebar-rail: 64px;
   --size-drawer: 320px;
   --size-palette: 640px;
@@ -1061,8 +1061,10 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 @media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
 @media (forced-colors: active) {
   :root { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; }
-  :focus-visible, [data-ak-state="focus"] { outline: var(--border-width-focus) solid Highlight !important; outline-offset: var(--focus-ring-offset); box-shadow: none; }
-  .ak-control:focus-within { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
+  /* a child whose wrapper draws the ring (inputs in .ak-control and the palette, the card's stretched link) gets no second outline (round 2, D-10, DD2-03) */
+  :is(:focus-visible, [data-ak-state="focus"]):not(.ak-control > :is(input, textarea, select), .ak-palette__input > input, .ak-card__link) { outline: var(--border-width-focus) solid Highlight !important; outline-offset: var(--focus-ring-offset); box-shadow: none; }
+  :is(.ak-control > :is(input, textarea, select), .ak-palette__input > input, .ak-card__link):focus-visible { outline: none; box-shadow: none; }
+  .ak-control:is(:focus-within, [data-ak-state="focus"]) { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
   [data-ak-component] { forced-color-adjust: auto; }
   [data-ak-forced-color-keep] { forced-color-adjust: none; } /* data-viz swatches and brand marks only */
 }

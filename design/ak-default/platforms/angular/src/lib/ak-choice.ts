@@ -9,9 +9,9 @@ import { akId } from './ids';
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AkCheckbox), multi: true }],
   template: `
     <label class="ak-check body-md">
-      <input type="checkbox" [checked]="checked()" [indeterminate]="indeterminate()" [disabled]="disabled()" [attr.aria-describedby]="hint() ? hintId : null"
+      <input type="checkbox" [checked]="checked()" [indeterminate]="indeterminate()" [disabled]="disabled()" [attr.aria-labelledby]="labelId" [attr.aria-describedby]="hint() ? hintId : null"
              [attr.aria-invalid]="invalid() ? 'true' : null" (change)="toggle($event)" (blur)="onTouched()" />
-      <span class="ak-check__text"><span>{{ label() }}</span>@if (hint()) {<span class="ak-check__hint caption" [id]="hintId" aria-hidden="true">{{ hint() }}</span>}</span>
+      <span class="ak-check__text"><span [id]="labelId">{{ label() }}</span>@if (hint()) {<span class="ak-check__hint caption" [id]="hintId">{{ hint() }}</span>}</span>
     </label>`,
 })
 export class AkCheckbox implements ControlValueAccessor {
@@ -19,6 +19,8 @@ export class AkCheckbox implements ControlValueAccessor {
   readonly hint = input('');
   readonly indeterminate = input(false);
   readonly invalid = input(false);
+  // The name comes from the label text only and the hint is the description (round 2, D-10, Codex P3-01: the hint is no longer aria-hidden)
+  protected readonly labelId = akId('check-label');
   protected readonly hintId = akId('check-hint');
   protected readonly checked = signal(false);
   protected readonly disabled = signal(false);

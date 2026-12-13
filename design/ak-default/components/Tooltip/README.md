@@ -18,6 +18,7 @@ Short label or shortcut shown on hover and focus.
 | --- | --- | --- |
 | popover="hint" + anchor |  | Native where supported; CDK overlay fallback. |
 | id |  | Referenced by trigger. |
+| data-placement | inline-end | Beside the trigger instead of above it (Sidebar rail); flips to inline-start when there is no room. |
 
 **States**
 

@@ -3,7 +3,7 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:شريط التنقل العلوي|Top navigation}}</p>
 <header class="ak-topnav body-md" data-ak-component="TopNav" data-ak-variant="desktop">
-  <a class="ak-topnav__brand" href="#">{{t:اسم العلامة|Brand name}}</a>
+  <a class="ak-topnav__brand" href="#" title="{{t:اسم العلامة|Brand name}}">{{t:اسم العلامة|Brand name}}</a>
   <nav aria-label="{{t:الرئيسية|Main}}"><ul class="ak-topnav__list">
     <li><a class="ak-topnav__link" href="#" aria-current="page">{{t:الرئيسية|Home}}</a></li>
     <li><button class="ak-topnav__link" aria-expanded="true" aria-controls="{{id:p}}">{{t:القاعات|Venues}}{{icon:chevron-down}}</button></li>

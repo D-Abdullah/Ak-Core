@@ -8,7 +8,7 @@
     - button "إزالة مارس 2027"
     - text: "القاعة: قاعة النيل الكبرى وتراس الحديقة المطل على النهر"
     - 'button "إزالة القاعة: قاعة النيل الكبرى وتراس الحديقة المطل على النهر"'
-    - button "مسح الكل"
+    - button "مسح عوامل التصفية"
   - status: 12 حجزًا
   - dialog "تصفية الحجوزات":
     - heading "تصفية الحجوزات" [level=3]
@@ -32,7 +32,7 @@
     - button "Remove March 2027"
     - text: "Venue: Grand Nile Ballroom and Riverside Garden Terrace"
     - 'button "Remove Venue: Grand Nile Ballroom and Riverside Garden Terrace"'
-    - button "Clear all"
+    - button "Clear filters"
   - status: 12 bookings
   - dialog "Filter bookings":
     - heading "Filter bookings" [level=3]

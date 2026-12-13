@@ -1,6 +1,14 @@
 // AK Default — reproducible QA runner (Node >= 22.18 runs .ts without flags; Playwright + axe-core, versions pinned in qa/package.json).
-// Usage:  cd qa && npm ci && npx playwright install chromium && node run.ts [--modes light,dark,hc,hc-dark] [--only Button,Dialog] [--aria] [--visual [--compare dir]]
-// Containment (round 1, D-10): text cut without an ellipsis, flex/grid children escaping their container and text overflowing a visible box, at 320/390/640 and with text spacing.
+// Usage:  cd qa && npm ci && npx playwright install chromium && node run.ts [--modes light,dark,hc,hc-dark] [--densities default,compact,touch] [--only Button,Dialog] [--aria] [--visual [--compare dir]]
+// Densities (round 2, D-10, Codex P2-QA-01): reflow, clipping, containment and the 24 px target check run once per density the release claims
+// (default = the card as authored; compact and touch set data-ak-density on <html>; parts that declare their own platform or density keep it).
+// Touch targets (Codex P2-QA-02, DD2-02; round 3 extends them to every surface): at 390 px, once with data-ak-density="touch" and once with a
+// coarse pointer (hasTouch) at the authored density, every target's hit area (its box plus an absolutely positioned ::before/::after) is at least
+// --size-target-touch (44 px), Web and Admin included; links inside running text are exempt (WCAG 2.5.8 inline exception); no hit area that grows
+// past its own box overlaps another target's; inside data-ak-platform="app" every control (button, icon button, field, select) is at least
+// --size-control-touch (48 px) tall and wide, the APP contract the Expo kit also follows (platforms/README.md rule 10).
+// Containment (round 1, D-10): text cut without an ellipsis, flex/grid children escaping their container and text overflowing a visible box, at 320/390/640 (each density) and with text spacing.
+// Media queries (round 2, Codex P2-CSS-01): every media query in the page's stylesheets is parsed and evaluated; an invalid one is a finding.
 // Not covered: rings that appear only after a transition-delay (transitions are disabled to compare end states). Hover and pressed contrast is checked (first 40 interactive elements per page plus one per further variant; see states()). Needs people or devices: screen-reader speech, real devices, 200 % browser zoom beyond the 640 px reflow approximation.
 // --visual writes qa/visual/*.png (4 mode/width pairs); add --compare <baseline dir> to report pixel changes for review.
 // --aria compares each card's Playwright ARIA snapshot (names, roles, states) with qa/aria/<Card>.yml and fails on any difference; --aria --update rewrites them after review.
@@ -19,9 +27,12 @@ const ROOT = join(HERE, '..');
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const MODES = arg('modes', 'light,dark,hc,hc-dark').split(',');
 const ONLY = arg('only', '').split(',').filter(Boolean);
+const DENSITIES = arg('densities', 'default,compact,touch').split(',');
 // Accepted entries are scoped: rule + page + mode (+ maxNodes, + detail pattern) so one entry cannot hide new failures (round 5, T-15).
 // Round 1 (D-10, Codex P2-01): page and mode are required, and reflow entries must bound the node count; an unscoped entry fails the run.
-type Accepted = { rule: string; page: string; mode: string; maxNodes?: number; detail?: string; reason: string };
+// Round 2 (Codex P2-QA-01): findings carry their density; an entry with "density" matches that density only, one without it matches each
+// density's run separately (its maxNodes and detail bounds apply per run, so a density cannot add nodes under another's entry).
+type Accepted = { rule: string; page: string; mode: string; density?: string; maxNodes?: number; detail?: string; reason: string };
 const ACCEPTED: Accepted[] = JSON.parse(readFileSync(join(HERE, 'accepted.json'), 'utf8'));
 const badAccepted = ACCEPTED.filter((a) => !a.page || !a.mode || !a.reason || (/horizontal-scroll|color-contrast|clipped/.test(a.rule) && a.maxNodes === undefined) || (/clipped|escapes/.test(a.rule) && !a.detail));
 if (badAccepted.length) { console.error(`qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes; clipping entries also need a detail pattern:\n${JSON.stringify(badAccepted, null, 1)}`); process.exit(2); }
@@ -30,14 +41,14 @@ const HARNESS_NOISE = new Set(['landmark-one-main', 'page-has-heading-one', 'reg
 const css = readFileSync(join(ROOT, 'tokens.css'), 'utf8') + readFileSync(join(ROOT, 'components', 'bundle.css'), 'utf8').replace(/@import url\([^)]*\);/g, '');
 const fonts = process.env.FONT_CSS ? readFileSync(process.env.FONT_CSS, 'utf8') : '';
 const pages = readdirSync(join(ROOT, 'components')).filter((c) => existsSync(join(ROOT, 'components', c, 'preview.html')) && (!ONLY.length || ONLY.includes(c))).sort();
-const page = (c: string, mode: string) => readFileSync(join(ROOT, 'components', c, 'preview.html'), 'utf8')
-  .replace('<head>', `<head><style>${fonts}</style><style>${css}</style>`).replace('<html lang="en">', `<html lang="en" data-theme="${mode}">`);
+const page = (c: string, mode: string, density = 'default') => readFileSync(join(ROOT, 'components', c, 'preview.html'), 'utf8')
+  .replace('<head>', `<head><style>${fonts}</style><style>${css}</style>`).replace('<html lang="en">', `<html lang="en" data-theme="${mode}"${density === 'default' ? '' : ` data-ak-density="${density}"`}>`);
 
-type Finding = { check: string; rule: string; page: string; mode: string; detail: string; nodes?: number };
+type Finding = { check: string; rule: string; page: string; mode: string; detail: string; nodes?: number; density?: string };
 const findings: Finding[] = [];
 const counts: Record<string, number> = {};
 const used = new Set<Accepted>();
-const add = (f: Finding) => { const hit = ACCEPTED.find((a) => a.rule === f.rule && a.page === f.page && a.mode === f.mode && (a.maxNodes === undefined || (f.nodes ?? 1) <= a.maxNodes) && (a.detail === undefined || new RegExp(a.detail).test(f.detail)));
+const add = (f: Finding) => { const hit = ACCEPTED.find((a) => a.rule === f.rule && a.page === f.page && a.mode === f.mode && (a.density === undefined || a.density === (f.density ?? 'default')) && (a.maxNodes === undefined || (f.nodes ?? 1) <= a.maxNodes) && (a.detail === undefined || new RegExp(a.detail).test(f.detail)));
   if (hit) used.add(hit); else findings.push(f); };
 const bump = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
 
@@ -80,8 +91,8 @@ const CONTRAST = `(() => { // round 5, T-14: SVG text (axe skips it) and WCAG 1.
   return bad.slice(0, 8); })()`;
 const CLIPPED = `(() => [...document.querySelectorAll('.pv-panel *, .pv-mode *, body > *')].filter((e) => {
   if (e.closest('.ak-sr-only') || e.classList.contains('ak-sr-only') || e.matches('input, textarea, select')) return false;
-  const s = getComputedStyle(e); if (/inset\\(50%\\)/.test(s.clipPath) || !/hidden|clip/.test(s.overflowX + s.overflowY)) return false;
-  if (s.textOverflow === 'ellipsis' && /nowrap|pre/.test(s.whiteSpace) && !(e.scrollHeight > e.clientHeight + 1 && /hidden|clip/.test(s.overflowY))) return false; // single-line ellipsis: judged by CONTAIN (needs the full text in a title) // only the visually-hidden pattern (clip-path: inset(50%)) is skipped (round 5, T-16)
+  const s = getComputedStyle(e); if (/inset\\(50%\\)/.test(s.clipPath) || !/hidden|clip/.test(s.overflowX + s.overflowY)) return false; // only the visually-hidden pattern (clip-path: inset(50%)) is skipped (round 5, T-16)
+  if (s.textOverflow === 'ellipsis' && /nowrap|pre/.test(s.whiteSpace) && !(e.scrollHeight > e.clientHeight + 1 && /hidden|clip/.test(s.overflowY))) return false; // single-line ellipsis: judged by CONTAIN (needs the full text in a title)
   return e.scrollWidth > e.clientWidth + 1 || (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1);
 }).slice(0, 40).map((e) => (e.className && e.className.baseVal === undefined ? e.className : e.tagName).toString().slice(0, 60)))()`;
 // Round 1 (D-10, P2-01): nodes = outermost elements that stick out of the viewport, so an accepted artboard cannot hide a second overflow
@@ -118,6 +129,38 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
   return els.some((o) => { if (o === e || o.contains(e) || e.contains(o)) return false; const q = o.getBoundingClientRect(); if (!q.width) return false;
     const dx = Math.max(q.left - cx, 0, cx - q.right), dy = Math.max(q.top - cy, 0, cy - q.bottom); return Math.hypot(dx, dy) < 12; });
 }).slice(0, 5).map((e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30)); })()`;
+// Touch (round 2, extended in round 3): hit area = the box plus an absolutely positioned ::before/::after that takes pointer events; every hit
+// area >= the touch minimum on every surface and no two hit areas of unrelated targets overlap; inside data-ak-platform="app" controls are >= the APP control size.
+const TOUCH = `(() => { const px = (v) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0;
+  const MIN = px('--size-target-touch'), APP = px('--size-control-touch');
+  const box = (e) => { if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label') || (e.labels && e.labels[0]); if (l) return l; } return e; };
+  const els = [...new Set([...document.querySelectorAll('${TARGET_SEL}')].map(box))].filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
+    return r.width && r.height && !e.closest('.ak-sr-only, [aria-hidden="true"], [inert]') && s.opacity !== '0' && s.visibility !== 'hidden' && s.pointerEvents !== 'none'
+      && !(e.matches('a') && s.display === 'inline' && e.parentElement && e.parentElement.textContent.trim().length > e.textContent.trim().length); }); // inline links inside a sentence are exempt (WCAG 2.5.8)
+  // an absolutely positioned pseudo-element is placed in its containing block: the element itself when positioned, else its offsetParent (stretched links)
+  const hit = (e) => { const r = e.getBoundingClientRect(); let L = r.left, T = r.top, R = r.right, B = r.bottom, ext = false;
+    const cbEl = getComputedStyle(e).position !== 'static' ? e : e.offsetParent; const cb = cbEl ? cbEl.getBoundingClientRect() : r;
+    for (const p of ['::before', '::after']) { const s = getComputedStyle(e, p); if (s.content === 'none' || s.position !== 'absolute' || s.pointerEvents === 'none' || s.display === 'none') continue;
+      const v = (k) => parseFloat(s[k]); if ([v('top'), v('left'), v('right'), v('bottom')].some(isNaN)) continue;
+      const q = { L: cb.left + v('left'), T: cb.top + v('top'), R: cb.right - v('right'), B: cb.bottom - v('bottom') };
+      if (q.L < L - 0.5 || q.T < T - 0.5 || q.R > R + 0.5 || q.B > B + 0.5) ext = true;
+      L = Math.min(L, q.L); T = Math.min(T, q.T); R = Math.max(R, q.R); B = Math.max(B, q.B); }
+    return { L, T, R, B, ext }; };
+  const name = (e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/)[0] : '') + ' "' + (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 24) + '"';
+  const small = [], overlap = [], app = []; const H = els.map(hit);
+  els.forEach((e, i) => { const h = H[i]; if ((h.R - h.L < MIN - 0.5 || h.B - h.T < MIN - 0.5)) small.push(name(e) + ' ' + Math.round(h.R - h.L) + 'x' + Math.round(h.B - h.T));
+    if (e.closest('[data-ak-platform="app"]') && e.matches('.ak-btn, .ak-iconbtn, input:not([type=checkbox]):not([type=radio]), select, textarea')) { const r = e.getBoundingClientRect(); if (r.width < APP - 0.5 || r.height < APP - 0.5) app.push(name(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
+    for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o) || !(h.ext || g.ext)) continue; // only a hit area grown past the element's own box can land on a neighbour (box overlaps are layout, checked by containment)
+      if (Math.min(h.R, g.R) - Math.max(h.L, g.L) > 0.5 && Math.min(h.B, g.B) - Math.max(h.T, g.T) > 0.5) overlap.push(name(e) + ' / ' + name(o)); } });
+  return { checked: els.length, small: small.slice(0, 5), nSmall: small.length, overlap: overlap.slice(0, 5), nOverlap: overlap.length, app: app.slice(0, 5), nApp: app.length }; })()`;
+// Chromium keeps an invalid query's text (it just never matches), so each width query is parsed and its matchMedia() result compared with the
+// viewport; any other query must be a single (feature: keyword) test
+const MEDIA = `(() => { const bad = [];
+  const ok = (q) => { const parts = q.split(/\\s+and\\s+/); if (parts.every((x) => /^\\((max|min)-width:\\s*\\d+(\\.\\d+)?px\\)$/.test(x))) {
+      const want = parts.every((x) => { const n = parseFloat(x.split(':')[1]); return x.startsWith('(max') ? innerWidth <= n : innerWidth >= n; }); return matchMedia(q).matches === want; }
+    return /^\\([a-z-]+:\\s*[a-z-]+\\)$/.test(q) && !/width|height|aspect|resolution/.test(q) && matchMedia(q).media !== 'not all'; };
+  const walk = (rules) => { for (const r of rules) { if (r.type === CSSRule.MEDIA_RULE) for (let k = 0; k < r.media.length; k++) if (!ok(r.media.item(k).trim())) bad.push(r.media.item(k)); if (r.cssRules) walk(r.cssRules); } };
+  for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch {} } return [...new Set(bad)].slice(0, 5); })()`;
 // Runs in the browser (passed as a function so Playwright can hand it the two screenshots)
 const RING_CONTRAST = async ([a, b]: [string, string]): Promise<number> => {
   const g: any = globalThis;
@@ -175,11 +218,16 @@ const states = async (pg: any, c: string, mode: string) => {
   }
 };
 
+// Touch targets (round 3): run at 390 px with data-ak-density="touch", and again with a coarse pointer (hasTouch) at the authored density
+const touch = async (pg: any, c: string, d: string) => { const t = await pg.evaluate(TOUCH); bump(`touch targets @390@${d}`, t.checked);
+  if (t.nSmall) add({ check: 'target-size', rule: 'touch-target-size', page: c, mode: '390px', density: d, detail: t.small.join(' | '), nodes: t.nSmall });
+  if (t.nOverlap) add({ check: 'target-size', rule: 'touch-target-overlap', page: c, mode: '390px', density: d, detail: t.overlap.join(' | '), nodes: t.nOverlap });
+  if (t.nApp) add({ check: 'target-size', rule: 'app-control-size', page: c, mode: '390px', density: d, detail: t.app.join(' | '), nodes: t.nApp }); };
 const browser = await chromium.launch();
-const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}) => {
+const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}, density = 'default') => {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...opts });
   const pg = await ctx.newPage(); const errors: string[] = []; pg.on('pageerror', (e: Error) => errors.push(String(e)));
-  await pg.setContent(page(c, mode), { waitUntil: 'load' }); await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600);
+  await pg.setContent(page(c, mode, density), { waitUntil: 'load' }); await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600);
   for (const e of errors) add({ check: 'page', rule: 'page-error', page: c, mode, detail: e });
   return { pg, ctx };
 };
@@ -220,6 +268,7 @@ for (const c of pages) {
     for (const b of await pg.evaluate(CONTRAST)) add({ check: 'contrast', rule: b.startsWith('svg') ? 'svg-text-contrast' : 'non-text-contrast', page: c, mode, detail: b });
     const ids = await pg.evaluate(ID_REFS); bump('id references', ids.checked);
     for (const b of ids.bad) add({ check: 'ids', rule: 'id-reference', page: c, mode, detail: b });
+    if (mode === MODES[0]) for (const q of await pg.evaluate(MEDIA)) add({ check: 'css', rule: 'invalid-media-query', page: c, mode, detail: q }); bump('media-query checks');
     await walk(pg, c, mode);
     await states(pg, c, mode);
     await ctx.close();
@@ -232,15 +281,17 @@ for (const c of pages) {
     else if (!existsSync(file)) add({ check: 'aria', rule: 'aria-snapshot-missing', page: c, mode: 'light', detail: 'new card: review the tree, then run --aria --update and commit qa/aria' }); // round 7, T-24
     else if (readFileSync(file, 'utf8') !== snap) add({ check: 'aria', rule: 'aria-snapshot-changed', page: c, mode: 'light', detail: 'review the change, then re-run with --aria --update and commit qa/aria' });
     await ctx.close(); }
-  for (const width of [320, 390, 640]) { // 320 = 400 % zoom of 1280 (WCAG 1.4.10); 640 = 200 % zoom (1.4.4)
-    const { pg, ctx } = await open(c, 'light', width);
-    const sw = await pg.evaluate('document.documentElement.scrollWidth'); bump(`reflow pages @${width}`);
-    if (sw > width + 1) { const o: string[] = await pg.evaluate(OVERFLOWERS); add({ check: 'reflow', rule: 'horizontal-scroll', page: c, mode: `${width}px`, detail: `scrollWidth ${sw}; ${o.slice(0, 5).join(', ')}`, nodes: Math.max(1, o.length) }); }
-    { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'reflow', rule: 'clipped-content', page: c, mode: `${width}px`, detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); } // one finding per page and width, counted (round 1, P2-01)
-    { const k = await pg.evaluate(CONTAIN); bump(`ellipsis truncations @${width}`, k.ellipsis); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'content-escapes' : 'text-clipped', page: c, mode: `${width}px`, detail: b }); }
-    if (width === 320) for (const t of await pg.evaluate(TARGETS)) add({ check: 'target-size', rule: 'target-size', page: c, mode: '320px', detail: t });
+  for (const density of DENSITIES) for (const width of [320, 390, 640]) { // 320 = 400 % zoom of 1280 (WCAG 1.4.10); 640 = 200 % zoom (1.4.4)
+    const { pg, ctx } = await open(c, 'light', width, {}, density); const d = density; const tag = `${width}@${d}`;
+    const sw = await pg.evaluate('document.documentElement.scrollWidth'); bump(`reflow pages @${tag}`);
+    if (sw > width + 1) { const o: string[] = await pg.evaluate(OVERFLOWERS); add({ check: 'reflow', rule: 'horizontal-scroll', page: c, mode: `${width}px`, density: d, detail: `scrollWidth ${sw}; ${o.slice(0, 5).join(', ')}`, nodes: Math.max(1, o.length) }); }
+    { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'reflow', rule: 'clipped-content', page: c, mode: `${width}px`, density: d, detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); } // one finding per page and width, counted (round 1, P2-01)
+    { const k = await pg.evaluate(CONTAIN); bump(`ellipsis truncations @${tag}`, k.ellipsis); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'content-escapes' : 'text-clipped', page: c, mode: `${width}px`, density: d, detail: b }); }
+    if (width === 320) for (const t of await pg.evaluate(TARGETS)) add({ check: 'target-size', rule: 'target-size', page: c, mode: '320px', density: d, detail: t });
+    if (width === 390 && d === 'touch') await touch(pg, c, d);
     await ctx.close();
   }
+  if (DENSITIES.includes('touch')) { const { pg, ctx } = await open(c, 'light', 390, { hasTouch: true }); await touch(pg, c, 'coarse'); await ctx.close(); } // (pointer: coarse) at the authored density (round 3)
   if (process.argv.includes('--visual')) { // visual baseline (DS-51): qa/visual/<Card>-<mode>-<width>.png; --compare <dir> reports cards whose pixels changed
     const cmp = arg('compare', ''); mkdirSync(join(HERE, 'visual'), { recursive: true });
     for (const [mode, width] of [['light', 1280], ['light', 390], ['dark', 1280], ['hc-dark', 390]] as const) {
@@ -257,8 +308,8 @@ for (const c of pages) {
 await browser.close();
 mkdirSync(join(HERE, 'results'), { recursive: true });
 // an accepted entry that matched nothing in a full run is stale: it must be removed, not kept as a blanket exception (round 1, P2-01)
-if (!ONLY.length && MODES.length === 4) for (const a of ACCEPTED) if (!used.has(a)) findings.push({ check: 'accepted', rule: 'accepted-unused', page: a.page, mode: a.mode, detail: `qa/accepted.json entry for ${a.rule} matched nothing; remove it` });
-const summary = { pages: pages.length, modes: MODES, counts, findings };
+if (!ONLY.length && MODES.length === 4 && DENSITIES.length === 3) for (const a of ACCEPTED) if (!used.has(a)) findings.push({ check: 'accepted', rule: 'accepted-unused', page: a.page, mode: a.mode, detail: `qa/accepted.json entry for ${a.rule} matched nothing; remove it` });
+const summary = { pages: pages.length, modes: MODES, densities: DENSITIES, counts, findings };
 writeFileSync(join(HERE, 'results', 'latest.json'), JSON.stringify(summary, null, 1));
 console.log(`\n${pages.length} pages · ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' · ')}`);
 const by: Record<string, number> = {}; for (const f of findings) by[`${f.check}/${f.rule}`] = (by[`${f.check}/${f.rule}`] ?? 0) + 1;

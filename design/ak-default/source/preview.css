@@ -39,3 +39,9 @@
 .pv-phone__overlay { position: absolute; inset: 0; display: grid; align-content: end; }
 .pv-phone__overlay[data-top] { align-content: start; padding-block-start: var(--space-40); }
 .pv-phone__overlay > :not(.pv-scrim) { position: relative; }
+/* Sidebar card: the rail's hover/focus tooltip drawn statically beside the third rail item (head + body padding + two rows and gaps), in the flow so it never overflows the card */
+.pv-railtip { display: flex; align-items: flex-start; gap: var(--space-8); min-inline-size: 0; }
+.pv-row--top:has(> .pv-railtip) { flex-wrap: wrap; } /* the rail keeps its 64 px (touch-target layer) and moves under the expanded sidebar on narrow screens */
+:is(.pv-row--top:has(> .pv-railtip), .pv-railtip) > .ak-sidebar { min-block-size: auto; } /* in a wrapping row a percentage height would size the row to its first line only */
+.pv-railtip > .ak-tooltip { flex: 0 1 auto; min-inline-size: 0; margin-block-start: calc(var(--space-64) + var(--space-4) + (max(var(--density-row-height), var(--ak-hit, 0px)) + var(--space-2)) * 2 + (max(var(--density-row-height), var(--ak-hit, 0px)) - var(--space-24)) / 2); }
+.pv-phones > * { inline-size: var(--size-phone); max-inline-size: 100%; } /* each phone keeps its width when phones sit side by side (round 2, D-10, DD2-12) */

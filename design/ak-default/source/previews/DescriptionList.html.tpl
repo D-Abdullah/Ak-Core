@@ -4,7 +4,7 @@
 <dl class="ak-dl body-sm" data-ak-component="DescriptionList" data-ak-variant="default">
   <dt>{{t:رقم الحجز|Booking number}}</dt><dd><span class="ak-id">BK-2026-004821</span><button class="ak-iconbtn" data-size="sm" data-variant="ghost" aria-label="{{t:نسخ رقم الحجز|Copy booking number}}">{{icon:copy}}</button></dd>
   <dt>{{t:العميل|Client}}</dt><dd>{{t:عبد الرحمن محمد عبد العزيز الشريف|Alexandra Montgomery-Whitfield}}</dd>
-  <dt>{{t:الجوال|Mobile}}</dt><dd><a class="ak-link ak-id" href="#">+20 100 000 0000</a></dd>
+  <dt>{{t:الجوال|Mobile}}</dt><dd><a class="ak-link ak-id" data-standalone href="#">+20 100 000 0000</a></dd>
   <dt>{{t:التاريخ|Date}}</dt><dd>{{t:الأحد 14 مارس 2027، 8:00 م|Sunday 14 March 2027, 8:00 PM}}</dd>
   <dt>{{t:الحالة|Status}}</dt><dd><span class="ak-status caption" data-tone="success">{{t:مؤكَّد|Confirmed}}</span></dd>
   <dt>{{t:ملاحظات|Notes}}</dt><dd class="ak-field__hint">{{t:لا توجد ملاحظات|No notes}}</dd>

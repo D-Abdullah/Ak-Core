@@ -32,7 +32,7 @@ Admin also steps type down one level: body copy `body-sm`, page title `heading-l
 
 ## Size
 
-Icons 16 / 20 / 24 / 32 (`size-icon-sm…xl`), 1.5px stroke (`size-stroke-icon`). Touch minimum `size-target-touch` (44px); pointer minimum `size-target-pointer` (24px, Admin only). Grow hit areas with padding, never by scaling glyphs.
+Icons 16 / 20 / 24 / 32 (`size-icon-sm…xl`), 1.5px stroke (`size-stroke-icon`). Touch minimum `size-target-touch` (44px): on a coarse pointer, at touch density, on Web and Admin below 768px and in APP, every standalone control grows its own box to 44px (the touch-target layer in `components.css`, driven by `--ak-hit`); links inside running text are exempt (WCAG 2.5.8 inline exception), a link on its own uses `data-standalone`. Pointer minimum `size-target-pointer` (24px, Admin only). Grow hit areas with padding, never by scaling glyphs.
 
 ## Radius and borders
 

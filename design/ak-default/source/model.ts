@@ -319,7 +319,7 @@ export const SIZE: Row[] = [
   ['size-tabbar', '64px', 'Bottom tab bar height before the safe-area inset.'],
   ['size-grabber', '36px', 'Bottom sheet grabber width.'],
   ['size-phone', '390px', 'Reference phone width for APP previews and QA (not a layout limit).'],
-  ['size-sidebar', '272px', 'Admin sidebar, expanded.'],
+  ['size-sidebar-expanded', '272px', 'Admin sidebar, expanded (was size-sidebar before 1.0.0).'],
   ['size-sidebar-rail', '64px', 'Admin sidebar, collapsed to an icon rail (labels move to tooltips).'],
   ['size-drawer', '320px', 'Mobile navigation drawer (max; never wider than 100% minus a 48px tap-out edge).'],
   ['size-palette', '640px', 'Command palette inline size.'],

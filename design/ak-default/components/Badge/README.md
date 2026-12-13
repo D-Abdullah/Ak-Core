@@ -8,8 +8,8 @@ Small count attached to a labelled control.
 
 | Variant | Use when |
 | --- | --- |
-| neutral | Counts. |
-| accent | Needs attention. |
+| neutral | Every count, including the active-filter count on a Filter button, the count in the current Sidebar item and TabBar counts (rule 5: the accent fill marks the one primary action). |
+| accent | Needs attention outside navigation (unread messages); it is an accent-filled area under rule 5, so never in a view that already has a primary action in sight. |
 
 **Attributes**
 
@@ -31,4 +31,4 @@ Small count attached to a labelled control.
 **Do:** Cap at 99+.  
 **Don't:** Badge without a labelled parent.
 
-**Tokens used** (from `exports/ak-components.css`): `--color-action-primary-bg`, `--color-bg-active`, `--color-text-on-accent`, `--color-text-primary`, `--font-text`, `--font-weight-medium`, `--radius-pill`, `--size-visually-hidden`, `--space-20`, `--space-4`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-strong`, `--color-action-primary-bg`, `--color-bg-active`, `--color-bg-surface-sunken`, `--color-text-on-accent`, `--color-text-primary`, `--font-text`, `--font-weight-medium`, `--line-height-none`, `--radius-pill`, `--size-visually-hidden`, `--space-16`, `--space-2`, `--space-20`, `--space-4`, `--type-overline-size`

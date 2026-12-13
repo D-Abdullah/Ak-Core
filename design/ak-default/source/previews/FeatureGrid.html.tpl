@@ -7,7 +7,7 @@
     <p class="ak-sechead__overline overline">{{t:السعر|Pricing}}</p>
     <h3 class="heading-md">{{t:السعر النهائي من أول شاشة|The final price from the first screen}}</h3>
     <p class="body-md">{{t:الضيافة والضريبة ورسوم الخدمة محسوبة في كل عرض. لا مفاجآت في الفاتورة.|Catering, tax and service fees are included in every quote. No surprises on the invoice.}}</p>
-    <a class="ak-link body-sm" href="#">{{t:كيف نحسب السعر|How we calculate prices}}</a>
+    <a class="ak-link body-sm" data-standalone href="#">{{t:كيف نحسب السعر|How we calculate prices}}</a>
   </div>
   <ul class="ak-features__list body-sm">
     <li>{{icon:calendar}}<strong>{{t:توفر لحظي|Live availability}}</strong><p>{{t:التقويم متصل بالقاعة مباشرة.|The calendar is connected to the venue directly.}}</p></li>

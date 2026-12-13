@@ -14,6 +14,6 @@
   <label class="ak-field__label label" for="{{id:b}}">{{t:كلمة المرور الحالية|Current password}}</label>
   <div class="ak-control"><input id="{{id:b}}" type="text" autocomplete="current-password" value="example-Pass-01" dir="ltr" aria-describedby="{{id:bh}}"><button class="ak-control__action" type="button" aria-pressed="true" aria-label="{{t:إخفاء كلمة المرور|Hide password}}">{{icon:eye-off}}</button></div>
   <p class="ak-field__hint caption" id="{{id:bh}}">{{icon:alert-triangle}}<span>{{t:مفتاح الأحرف الكبيرة (Caps Lock) مفعّل|Caps Lock is on}}</span></p>
-  <a class="ak-link caption" href="#">{{t:نسيت كلمة المرور؟|Forgot your password?}}</a>
+  <a class="ak-link caption" data-standalone href="#">{{t:نسيت كلمة المرور؟|Forgot your password?}}</a>
 </div>
 <!--/PANEL-->

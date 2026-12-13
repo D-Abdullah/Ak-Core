@@ -3,7 +3,7 @@
 <p class="pv-title overline">{{t:قائمة الجوال|Mobile drawer}}</p>
 <div class="pv-stage pv-stage--start"><div class="pv-scrim"></div>
 <dialog open class="ak-drawer body-md" aria-label="{{t:القائمة|Menu}}" data-ak-component="MobileDrawer" data-ak-variant="open">
-  <div class="ak-drawer__header"><span class="ak-topnav__brand">{{t:اسم العلامة|Brand name}}</span><button class="ak-iconbtn" data-variant="ghost" aria-label="{{t:إغلاق القائمة|Close menu}}" data-ak-state="focus">{{icon:close}}</button></div>
+  <div class="ak-drawer__header"><span class="ak-topnav__brand" title="{{t:اسم العلامة|Brand name}}">{{t:اسم العلامة|Brand name}}</span><button class="ak-iconbtn" data-variant="ghost" aria-label="{{t:إغلاق القائمة|Close menu}}" data-ak-state="focus">{{icon:close}}</button></div>
   <nav class="ak-drawer__body" aria-label="{{t:الرئيسية|Main}}"><ul class="ak-navlist">
     <li><a class="ak-navitem" href="#" aria-current="page">{{icon:home}}<span>{{t:الرئيسية|Home}}</span></a></li>
     <li><button class="ak-navitem" aria-expanded="true">{{icon:map-pin}}<span>{{t:القاعات|Venues}}</span>{{icon:chevron-down}}</button>

@@ -118,34 +118,84 @@ export function runTiers() {
 // orientation steps (multiples of 45deg / 1/8 turn), named colours are checked in every colour property, unitless SVG stroke lengths fail,
 // and physical left/right properties fail (logical properties only, README rule 4).
 const NAMED = 'aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen';
-const COLOR_PROPS = /(?:^|[;{\s])(color|background(?:-color)?|border(?:-(?:block|inline)(?:-(?:start|end))?)?(?:-color)?|outline(?:-color)?|fill|stroke|box-shadow|text-shadow|text-decoration(?:-color)?|caret-color|accent-color|column-rule(?:-color)?|stop-color|flood-color|lighting-color)\s*:\s*([^;}]*)/g;
+// Round 2 (D-10, DT2-02): the lint reads declarations, not lines (a value split over lines is one value); named colours are checked in every
+// property that can hold a colour, custom properties, gradients and scrollbar-color included; left/right keywords (background-position,
+// transform-origin …), 4-value shorthands whose inline sides differ, mirrored border-radius corners and a horizontal translate without an
+// RTL twin (a [dir="rtl"] / :dir(rtl) rule for the same class, or a <name>-rtl keyframes) fail. A declaration that is physical on purpose
+// (a check mark, a chevron that a [dir="rtl"] rule rotates) is followed by /* ak-lint: physical <reason> */ and skips the left/right checks only.
+const NAMED_RE = new RegExp(`(?<![\\w-])(${NAMED})(?![\\w-])`, 'i');
+// properties whose values are names, not colours (animation names, fonts, grid areas, counters …); every other property is checked for named colours
+const NON_COLOR_PROPS = /^(font-family|font|animation(-name)?|transition(-property)?|grid-template-areas|grid-area|grid-(row|column)(-start|-end)?|will-change|container(-name)?|counter-(reset|increment|set)|view-transition-name|list-style(-type)?|content|anchor-name|position-anchor|position-try(-fallbacks)?|position-area|quotes|font-feature-settings|font-variation-settings)$/i;
 const LEN_UNITS = 'px|rem|em|ex|ch|ic|lh|rlh|cap|vw|vh|vi|vb|vmin|vmax|dvw|dvh|dvi|dvb|svw|svh|lvw|lvh|cqw|cqh|cqi|cqb|cqmin|cqmax|pt|pc|cm|mm|in|q|ms|s';
+const SHORTHAND_4 = /^(margin|padding|inset|scroll-margin|scroll-padding|border-width|border-style|border-color)$/;
+const splitTop = (v: string) => { const out: string[] = []; let depth = 0, cur = ''; for (const ch of v.trim()) { if (ch === '(') depth++; if (ch === ')') depth--; if (/\s/.test(ch) && !depth) { if (cur) out.push(cur); cur = ''; } else cur += ch; } if (cur) out.push(cur); return out; };
+const isZero = (a: string) => /^-?0(\.0+)?([a-z%]*)$/i.test(a.trim());
+const DIR_SEL = /\[dir=|:dir\(/;
 export function lintCss(file: string, css: string) {
   const fails: string[] = [];
   const fixedCanvas = /ak-lint:\s*fixed-canvas/.test(css);
-  const body = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]+;/g, '').replace(/url\([^)]*\)/g, '');
-  body.split('\n').forEach((line, i) => {
-    // var(--x) is removed; a fallback (var(--x, 12px)) stays in the line and is linted like any value
-    const decl = line.replace(/@media[^{]*\{/, '').replace(/@container[^{]*\{/, '').replace(/var\(--[a-z0-9-]+\s*\)/g, '').replace(/var\(--[a-z0-9-]+\s*,/g, ' (');
-    if (/#[0-9a-fA-F]{3,8}\b/.test(decl)) fails.push(`${file}:${i + 1} raw hex color`);
-    if (/\b(rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\(/.test(decl)) fails.push(`${file}:${i + 1} raw color function`);
-    for (const m of decl.matchAll(COLOR_PROPS)) if (new RegExp(`(?<![\\w-])(${NAMED})(?![\\w-])`, 'i').test(m[2])) fails.push(`${file}:${i + 1} named color in ${m[1]}`);
-    const units = decl.match(new RegExp(`(?<![\\w-])-?\\d*\\.?\\d+(${LEN_UNITS})\\b`, 'gi')) || [];
-    for (const u of units) if (parseFloat(u) !== 0 && !(fixedCanvas && /(px|em)$/.test(u))) fails.push(`${file}:${i + 1} raw length/duration ${u}`);
-    for (const a of decl.match(/(?<![\w-])-?\d*\.?\d+(deg|grad|rad|turn)\b/g) || []) {
+  const blank = (s: string) => s.replace(/[^\n]/g, ' '); // keeps offsets, so line numbers stay right
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/@import[^;]+;/g, blank).replace(/url\([^)]*\)/g, blank)
+    .replace(/"[^"\n]*"|'[^'\n]*'/g, (s) => s[0] + blank(s.slice(1, -1)) + s[0]); // string contents (content, attribute values) are not values
+  const lineOf = (i: number) => body.slice(0, i).split('\n').length;
+  const stack: string[] = []; // enclosing preludes (selectors, @media, @keyframes)
+  const translates: { line: number; key: string; kind: 'keyframes' | 'class' }[] = [];
+  const dirRules: string[] = []; const keyframes = new Set<string>();
+  const decl = (raw: string, at: number, end: number) => {
+    const physicalOk = /^[;\s]*\/\*\s*ak-lint:\s*physical\s+\S/.test(css.slice(end, end + 200));
+    const d0 = raw.replace(/\s+/g, ' ').trim(); if (!d0 || d0.startsWith('@')) return;
+    const ci = d0.indexOf(':'); if (ci < 1) return;
+    const line = lineOf(at), L = `${file}:${line}`;
+    const prop = d0.slice(0, ci).trim().toLowerCase(), value = d0.slice(ci + 1).trim();
+    // var(--x) is removed; a fallback (var(--x, 12px)) stays in the value and is linted like any value
+    const v = value.replace(/var\(--[a-z0-9-]+\s*\)/g, '').replace(/var\(--[a-z0-9-]+\s*,/g, ' (');
+    if (/#[0-9a-fA-F]{3,8}\b/.test(v)) fails.push(`${L} raw hex color`);
+    if (/\b(rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\(/.test(v)) fails.push(`${L} raw color function`);
+    if (!NON_COLOR_PROPS.test(prop) && NAMED_RE.test(v)) fails.push(`${L} named color in ${prop}`);
+    const units = v.match(new RegExp(`(?<![\\w-])-?\\d*\\.?\\d+(${LEN_UNITS})\\b`, 'gi')) || [];
+    for (const u of units) if (parseFloat(u) !== 0 && !(fixedCanvas && /(px|em)$/.test(u))) fails.push(`${L} raw length/duration ${u}`);
+    for (const a of v.match(/(?<![\w-])-?\d*\.?\d+(deg|grad|rad|turn)\b/g) || []) {
       const deg = /turn$/.test(a) ? parseFloat(a) * 360 : /grad$/.test(a) ? parseFloat(a) * 0.9 : /rad$/.test(a) ? parseFloat(a) * 180 / Math.PI : parseFloat(a);
-      if (Math.abs(deg % 45) > 1e-9) fails.push(`${file}:${i + 1} raw angle ${a} (only orientation steps of 45deg)`);
+      if (Math.abs(deg % 45) > 1e-9) fails.push(`${L} raw angle ${a} (only orientation steps of 45deg)`);
     }
-    if (/(?:^|[;{\s])(stroke-dasharray|stroke-dashoffset|stroke-width)\s*:\s*[^;}]*(?<![\w-])(?!0(?![.\d]))\d*\.?\d+(?![\w%.])/.test(decl)) fails.push(`${file}:${i + 1} unitless SVG stroke length (use a size token)`);
-    if (/@media[^{]*\d+(px|em|rem)\b/.test(line)) fails.push(`${file}:${i + 1} raw breakpoint in @media (use {bp-*} placeholders)`);
+    if (/^(stroke-dasharray|stroke-dashoffset|stroke-width)$/.test(prop) && /(?<![\w-])(?!0(?![.\d]))\d*\.?\d+(?![\w%.])/.test(v)) fails.push(`${L} unitless SVG stroke length (use a size token)`);
     // logical properties only (README rule 4): physical left/right fail
-    if (/(?:^|[;{\s])((?:margin|padding|border|inset|scroll-margin|scroll-padding)-(?:left|right)(?:-[a-z]+)?|border-(?:top|bottom)-(?:left|right)-radius|left|right)\s*:/.test(decl)) fails.push(`${file}:${i + 1} physical left/right property (use inline-start/end)`);
-    if (/(?:^|[;{\s])(text-align|float|clear|justify-self|justify-items)\s*:\s*(left|right)\b/.test(decl)) fails.push(`${file}:${i + 1} physical left/right value (use start/end)`);
+    if (!physicalOk && /^((margin|padding|border|inset|scroll-margin|scroll-padding)-(left|right)(-[a-z]+)?|border-(top|bottom)-(left|right)-radius|left|right)$/.test(prop)) fails.push(`${L} physical left/right property (use inline-start/end)`);
+    if (!physicalOk && /^(text-align|float|clear|justify-self|justify-items)$/.test(prop) && /^(left|right)\b/.test(v.trim())) fails.push(`${L} physical left/right value (use start/end)`);
+    if (!physicalOk && /^(background-position(-x)?|background|transform-origin|object-position|mask-position|perspective-origin|offset-position|offset-anchor)$/.test(prop) && /(?<![\w-])(left|right)(?![\w-])/.test(v)) fails.push(`${L} physical left/right keyword in ${prop}`);
+    if (!physicalOk && SHORTHAND_4.test(prop)) { const t = splitTop(value); if (t.length === 4 && t[1] !== t[3]) fails.push(`${L} 4-value ${prop} with different left and right sides (use the -inline / -block longhands)`); }
+    if (!physicalOk && prop === 'border-radius') { const t = splitTop(value.split('/')[0]); const [a, b = a, c = a, d = b] = t; if (a !== b || c !== d) fails.push(`${L} border-radius with different left and right corners (use border-start-start-radius …)`); }
+    // a horizontal translate needs an RTL twin
+    const tx = [...value.matchAll(/translateX\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g)].map((x) => x[1])
+      .concat([...value.matchAll(/translate(?:3d)?\(((?:[^(),\s]|\((?:[^()]|\([^()]*\))*\))+)/g)].map((x) => x[1]))
+      .concat(prop === 'translate' ? [splitTop(value)[0] ?? '0'] : []);
+    if (!physicalOk && tx.some((x) => !isZero(x)) && !DIR_SEL.test(stack.join(' '))) {
+      const kf = stack.find((p) => /^@keyframes\s/.test(p));
+      if (kf) translates.push({ line, key: kf.replace(/^@keyframes\s+/, '').trim(), kind: 'keyframes' });
+      else { const sel = stack.filter((p) => !p.startsWith('@')).at(-1) ?? ''; const cls = (sel.split(',')[0].match(/\.[a-z][\w-]*/gi) ?? []).at(-1) ?? sel; translates.push({ line, key: cls, kind: 'class' }); }
+    }
     // audit 2, T-07: unitless raw values in properties that have tokens
-    const raw = decl.match(/(font-weight|line-height|z-index)\s*:\s*(-?\d*\.?\d+)\s*(?:[;}!]|$)/);
-    if (raw && !fixedCanvas && !(raw[1] === 'z-index' && raw[2] === '0')) fails.push(`${file}:${i + 1} raw ${raw[1]} ${raw[2]}`);
-    if (!fixedCanvas && /(^|[;{\s])font\s*:[^;]*\d/.test(decl)) fails.push(`${file}:${i + 1} font shorthand with raw numbers`);
-    if (!fixedCanvas && (/font-weight\s*:\s*(bold|bolder|lighter|normal)\b/.test(decl) || /(^|[;{\s])font\s*:[^;]*\b(bold|bolder|lighter)\b/.test(decl))) fails.push(`${file}:${i + 1} font-weight keyword`);
-  });
+    if (/^(font-weight|line-height|z-index)$/.test(prop) && /^-?\d*\.?\d+\s*(!important)?$/.test(v.trim()) && !fixedCanvas && !(prop === 'z-index' && /^0\b/.test(v.trim()))) fails.push(`${L} raw ${prop} ${v.trim()}`);
+    if (!fixedCanvas && prop === 'font' && /\d/.test(v)) fails.push(`${L} font shorthand with raw numbers`);
+    if (!fixedCanvas && ((prop === 'font-weight' && /^(bold|bolder|lighter|normal)\b/.test(v.trim())) || (prop === 'font' && /\b(bold|bolder|lighter)\b/.test(v)))) fails.push(`${L} font-weight keyword`);
+  };
+  const seg = /[^{};]+|[{};]/g; let m: RegExpExecArray | null; let pending: { text: string; at: number } | null = null;
+  while ((m = seg.exec(body))) {
+    const t = m[0];
+    if (t === '{') {
+      const text = (pending?.text ?? '').replace(/\s+/g, ' ').trim(), at = pending?.at ?? m.index;
+      if (/^@media/.test(text) && /\d+(px|em|rem)\b/.test(text)) fails.push(`${file}:${lineOf(at)} raw breakpoint in @media (use {bp-*} placeholders)`);
+      if (/^@keyframes\s/.test(text)) keyframes.add(text.replace(/^@keyframes\s+/, '').trim());
+      if (DIR_SEL.test(text)) dirRules.push(text);
+      stack.push(text); pending = null; continue;
+    }
+    if (t === '}' || t === ';') { if (pending) decl(pending.text, pending.at, m.index); pending = null; if (t === '}') stack.pop(); continue; }
+    pending = { text: t, at: m.index + (t.length - t.trimStart().length) };
+  }
+  if (pending) decl(pending.text, pending.at, body.length);
+  for (const x of translates) {
+    const twin = x.kind === 'keyframes' ? x.key.endsWith('-rtl') || keyframes.has(`${x.key}-rtl`) : dirRules.some((r) => r.includes(x.key));
+    if (!twin) fails.push(`${file}:${x.line} horizontal translate without an RTL twin (${x.kind === 'keyframes' ? `@keyframes ${x.key}-rtl` : `a [dir="rtl"] rule for ${x.key}`})`);
+  }
   return fails;
 }
