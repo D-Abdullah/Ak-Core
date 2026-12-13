@@ -34,3 +34,13 @@ Location of conflicts during AK-PREP: this file. Long-term location is itself a 
 - Evidence: grep counts in session 2026-12-13; owner message (relayed) requires generic, domain-neutral content reusable for e-commerce, LMS, portfolio, SaaS and client documents (BRS/SRS/PRD/TRD).
 - Rule: AGENTS.md "project-agnostic and market-neutral".
 - Resolution (in progress, release blocker for 1.0.0): neutral, domain-free fixtures and copy (no tailoring to any product type, per owner 2026-12-13 21:04Z), layout-based template names with migration rows, currency as a single fixture placeholder formatted by locale, build lint that fails on domain terms. Owner 21:07Z: add one domain-free TemplateDocument (requirements document layout following AK-Core document standards: BR/FR/NFR/ACC IDs, requirement and traceability tables, explicit statuses, decision/risk callouts). Follow-up after release: plan reuse of templates across products the same way AK-Core is reused. Also covers RR-14 note: first Claude publish follows PD-015 (Claude Code publishes after checks), later syncs from the signed tag.
+
+## CONFLICT-PREP-024 — Document-rule inconsistencies in the specification (2026-12-13)
+Found while extracting rules for AK Default "Document standards" (brief ai/prep/briefs/G13-document-rules.md). Not resolved here; spec edits need a change request.
+1. BRS ID set: AK-CORE.md:90 (AS, RK) vs :514 (KPI, STK); risk IDs RK-* (:90) vs RISK-NNN (:3334).
+2. Priority: Must@R1/Should@R1/Could@R2 (:537) vs Must@1.0/Could@later (AK-CORE-SRS.md:54).
+3. Document status PROPOSED (AK-CORE-BRS.md:10) is not in the Part 0.1 enum; requirement status lowercase (:538).
+4. Claim labels: Part 0.1 has CONTRADICTORY, no ASSUMPTION; owner global rules use ASSUMPTION.
+5. No general CR ID format (only SCR-###); no BRD type (nearest BRS).
+6. AK-CORE-SRS.md:82 FR table omits owner, status, rationale required by :538.
+Proposed handling for AK Default 1.0.0: the Document standards foundation documents the union (ASSUMPTION allowed as a claim label alongside CONTRADICTORY; BRD treated as BRS alias; CR-NNN for change requests) and cites this conflict; spec CR to align AK-CORE.md follows after release.
