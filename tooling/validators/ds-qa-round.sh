@@ -38,5 +38,8 @@ step 10-platforms          "$D/qa" npm run platforms
 step 11-qa                 "$D/qa" npm run qa
 [[ -d "$D/qa/results" ]] && cp -a "$D/qa/results" "$OUT/qa-results"
 rm -rf "$T"
-echo "overall=$([[ $fail -eq 0 ]] && echo PASS || echo FAIL)" | tee -a "$OUT/SUMMARY.txt"
+DIRTY=0; [[ -n "$(git status --porcelain -- design/ak-default)" ]] && DIRTY=1
+res="$([[ $fail -eq 0 ]] && echo PASS || echo FAIL)"; [[ $DIRTY == 1 ]] && res="DRAFT-$res"
+echo "dirty=$DIRTY" | tee -a "$OUT/SUMMARY.txt"
+echo "overall=$res" | tee -a "$OUT/SUMMARY.txt"
 exit $fail

@@ -1,0 +1,4 @@
+.....
+5 pages · axe runs: 5 · id references: 14 · media-query checks: 5 · focus stops (light): 86 · hover checks (light): 68 · pressed checks (light): 68 · focus stops (forced-colors): 86 · reflow pages @320@touch: 5 · ellipsis truncations @320@touch: 0 · reflow pages @390@touch: 5 · ellipsis truncations @390@touch: 0 · touch targets @390@touch: 90 · reflow pages @640@touch: 5 · ellipsis truncations @640@touch: 0 · touch targets @390@coarse: 90 · text-spacing pages: 5 · demo focus states (light): 2
+FINDINGS 7: {"target-size/touch-target-size":7}
+exit=1
