@@ -1,0 +1,6 @@
+typed fields 4
+typed Maximum "600.5" -> min=250 max=1000 valuetext=1,000 جنيه output=250 – 1,000 ج.م.
+typed Maximum "٧٠٠" -> min=250 max=250 valuetext=250 جنيه output=250 – 250 ج.م.
+typed Maximum "abc" -> min=250 max=250 valuetext=250 جنيه output=250 – 250 ج.م.
+typed Minimum "12.5" -> min=150 max=600 valuetext=600 جنيه output=150 – 600 ج.م.
+typed Maximum "۸۰۰" -> min=250 max=250 valuetext=250 جنيه output=250 – 250 ج.م.

@@ -19,6 +19,7 @@ step() { # step <name> <dir> <command...>
 }
 if [[ -n "$(git status --porcelain -- design/ak-default)" && "${AK_DS_ALLOW_DIRTY:-0}" != 1 ]]; then
   echo "design/ak-default has uncommitted changes; commit first (or AK_DS_ALLOW_DIRTY=1 for a draft run)" >&2; rm -rf "$T"; exit 2; fi
+DIRTY_START=0; [[ -n "$(git status --porcelain -- design/ak-default)" ]] && DIRTY_START=1
 : > "$OUT/SUMMARY.txt"
 { echo "# ds-qa-round $(date -u +%FT%TZ) head=$(git rev-parse HEAD) node=$(node --version) npm=$(npm --version)"
   echo "# ds-content=$(cd "$D" && find . -type f -not -path '*/node_modules/*' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16) (sha256 of the tested copy's file list, before build)"; } >> "$OUT/SUMMARY.txt"
@@ -38,7 +39,7 @@ step 10-platforms          "$D/qa" npm run platforms
 step 11-qa                 "$D/qa" npm run qa
 [[ -d "$D/qa/results" ]] && cp -a "$D/qa/results" "$OUT/qa-results"
 rm -rf "$T"
-DIRTY=0; [[ -n "$(git status --porcelain -- design/ak-default)" ]] && DIRTY=1
+DIRTY=$DIRTY_START; [[ -n "$(git status --porcelain -- design/ak-default)" ]] && DIRTY=1
 res="$([[ $fail -eq 0 ]] && echo PASS || echo FAIL)"; [[ $DIRTY == 1 ]] && res="DRAFT-$res"
 echo "dirty=$DIRTY" | tee -a "$OUT/SUMMARY.txt"
 echo "overall=$res" | tee -a "$OUT/SUMMARY.txt"
