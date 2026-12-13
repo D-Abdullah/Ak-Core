@@ -123,17 +123,27 @@ const NAMED = 'aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|b
 // transform-origin …), 4-value shorthands whose inline sides differ, mirrored border-radius corners and a horizontal translate without an
 // RTL twin (a [dir="rtl"] / :dir(rtl) rule for the same class, or a <name>-rtl keyframes) fail. A declaration that is physical on purpose
 // (a check mark, a chevron that a [dir="rtl"] rule rotates) is followed by /* ak-lint: physical <reason> */ and skips the left/right checks only.
-// Round 4 (D-10, DT3-03/DT3-04): the physical-direction lint also reads gradient directions (to/at left|right) in every property, horizontal
+// D-10 round-3 review fixes (DT3-03/DT3-04): the physical-direction lint also reads gradient directions (to/at left|right) in every property, horizontal
 // percentage positions, clip-path inset() with different inline sides, anchor(left|right), position-area left/right keywords and raw
 // lengths in @container queries; an RTL twin is matched by whole class name (".ak-swipe" no longer matches ".ak-swipe__row"). The
 // ak-lint: physical comment binds only to the declaration it directly follows on the same line, needs a reason (a word of 3+ letters),
 // and fails when it exempts nothing or follows no declaration, so a misplaced comment cannot hide another declaration.
+// D-10 round-4 review fixes (DT4-03): every gradient layer's angle is read (not only the first); radial and conic gradients "at <x>" with a
+// horizontal position other than center/50% fail; a background, mask or object position whose horizontal part is a length, var() or calc()
+// (not only a percentage or 0) fails, the background shorthand included; a box-shadow, text-shadow or drop-shadow() with a non-zero x
+// offset needs an RTL twin, like a translate; e-/w-resize cursors (ne, nw, se, sw too) fail; a raw length in any unit (ch, vw, cqi …) in an
+// @media or @container prelude fails.
 const NAMED_RE = new RegExp(`(?<![\\w-])(${NAMED})(?![\\w-])`, 'i');
 // properties whose values are names, not colours (animation names, fonts, grid areas, counters …); every other property is checked for named colours
 const NON_COLOR_PROPS = /^(font-family|font|animation(-name)?|transition(-property)?|grid-template-areas|grid-area|grid-(row|column)(-start|-end)?|will-change|container(-name)?|counter-(reset|increment|set)|view-transition-name|list-style(-type)?|content|anchor-name|position-anchor|position-try(-fallbacks)?|position-area|quotes|font-feature-settings|font-variation-settings)$/i;
 const LEN_UNITS = 'px|rem|em|ex|ch|ic|lh|rlh|cap|vw|vh|vi|vb|vmin|vmax|dvw|dvh|dvi|dvb|svw|svh|lvw|lvh|cqw|cqh|cqi|cqb|cqmin|cqmax|pt|pc|cm|mm|in|q|ms|s';
 const SHORTHAND_4 = /^(margin|padding|inset|scroll-margin|scroll-padding|border-width|border-style|border-color)$/;
 const splitTop = (v: string) => { const out: string[] = []; let depth = 0, cur = ''; for (const ch of v.trim()) { if (ch === '(') depth++; if (ch === ')') depth--; if (/\s/.test(ch) && !depth) { if (cur) out.push(cur); cur = ''; } else cur += ch; } if (cur) out.push(cur); return out; };
+const splitComma = (v: string) => { const out: string[] = []; let depth = 0, cur = ''; for (const ch of v) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && !depth) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; };
+// the horizontal component of a <position> (1–4 values): a lone top/bottom means center; with keywords the horizontal one may come second
+const horizontalOf = (t: string[]) => { if (!t.length) return ''; if (t.length === 1) return /^(top|bottom|center)$/.test(t[0]) ? 'center' : t[0];
+  if (/^(top|bottom)$/.test(t[0])) return t.length === 2 ? t[1] : t.length === 3 ? (/^(left|right|center)$/.test(t[1]) ? t[1] + ' ' + t[2] : t[2]) : t[2] + ' ' + t[3];
+  return t.length === 4 || (t.length === 3 && /^(left|right)$/.test(t[0])) ? t[0] + ' ' + t[1] : t[0]; };
 const isZero = (a: string) => /^-?0(\.0+)?([a-z%]*)$/i.test(a.trim());
 const DIR_SEL = /\[dir=|:dir\(/;
 export function lintCss(file: string, css: string) {
@@ -175,19 +185,26 @@ export function lintCss(file: string, css: string) {
     if (/^(background-position(-x)?|background|transform-origin|object-position|mask-position|perspective-origin|offset-position|offset-anchor)$/.test(prop) && /(?<![\w-])(left|right)(?![\w-])/.test(v)) phys.push(`${L} physical left/right keyword in ${prop}`);
     if (SHORTHAND_4.test(prop)) { const t = splitTop(value); if (t.length === 4 && t[1] !== t[3]) phys.push(`${L} 4-value ${prop} with different left and right sides (use the -inline / -block longhands)`); }
     if (prop === 'border-radius') { const t = splitTop(value.split('/')[0]); const [a, b = a, c = a, d = b] = t; if (a !== b || c !== d) phys.push(`${L} border-radius with different left and right corners (use border-start-start-radius …)`); }
-    // round 4 (DT3-03): gradients in any property (background-image, mask, border-image …), percentage positions, clip-path, anchor positioning
-    { const ang = /(?:linear|repeating-linear)-gradient\(\s*(-?\d*\.?\d+)(deg|turn|grad|rad)/.exec(value); if (ang) { const deg = ang[2] === 'turn' ? +ang[1] * 360 : ang[2] === 'grad' ? +ang[1] * 0.9 : ang[2] === 'rad' ? +ang[1] * 180 / Math.PI : +ang[1];
-      if (Math.abs(Math.sin(deg * Math.PI / 180)) > 1e-9) phys.push(`${L} gradient angle ${ang[1]}${ang[2]} runs left/right in ${prop} (needs an RTL twin, or is symmetric: say so with ak-lint: physical)`); } }
+    // D-10 round-3 review fixes (DT3-03): gradients in any property (background-image, mask, border-image …), percentage positions, clip-path, anchor positioning
+    for (const ang of value.matchAll(/(?:linear|repeating-linear)-gradient\(\s*(-?\d*\.?\d+)(deg|turn|grad|rad)/g)) { const deg = ang[2] === 'turn' ? +ang[1] * 360 : ang[2] === 'grad' ? +ang[1] * 0.9 : ang[2] === 'rad' ? +ang[1] * 180 / Math.PI : +ang[1]; // every layer (D-10 round-4 review fixes, DT4-03)
+      if (Math.abs(Math.sin(deg * Math.PI / 180)) > 1e-9) phys.push(`${L} gradient angle ${ang[1]}${ang[2]} runs left/right in ${prop} (needs an RTL twin, or is symmetric: say so with ak-lint: physical)`); }
+    for (const at of value.matchAll(/(?:radial|conic|repeating-radial|repeating-conic)-gradient\(([^,]*?)\bat\s+([^,]+)/g)) { const x = horizontalOf(splitTop(at[2])); if (x && !/^(center|50%)$/.test(x)) phys.push(`${L} gradient centre "at ${at[2].trim()}" is a left/right position in ${prop} (use center, or an RTL twin)`); }
     if (/gradient\(/.test(v) && /(?<![\w-])(to|at)\s+(left|right)(?![\w-])/.test(v)) phys.push(`${L} gradient direction to/at left|right in ${prop} (needs an RTL twin or a logical layout)`);
     if (/^(background-position(-x)?|object-position|mask-position|transform-origin|perspective-origin|offset-position|offset-anchor)$/.test(prop))
-      for (const layer of value.split(',')) { const first = splitTop(layer)[0] ?? ''; if ((/^-?\d*\.?\d+%$/.test(first) && parseFloat(first) !== 50) || (splitTop(layer).length > 1 && isZero(first))) phys.push(`${L} horizontal position ${first} in ${prop} is a left offset (use center, or an RTL twin)`); }
-    if (prop === 'clip-path') for (const m of value.matchAll(/inset\(([^)]*)\)/g)) { const t = splitTop(m[1].split(/\s+round\s+/)[0]); if (t.length === 4 && t[1] !== t[3]) phys.push(`${L} clip-path inset() with different left and right sides`); }
+      for (const layer of splitComma(value)) { const x = prop === 'background-position-x' ? splitTop(layer)[0] : horizontalOf(splitTop(layer)); if (x && !/^(center|50%)$/.test(x) && !/^(left|right)$/.test(x)) phys.push(`${L} horizontal position ${x} in ${prop} is a left offset (use center, or an RTL twin)`); }
+    if (/^(background|mask)$/.test(prop)) for (const layer of splitComma(value)) { const pos = splitTop(layer.split('/')[0]).filter((t) => /^(-?\d*\.?\d+[a-z%]*|calc\(.*\)|center|top|bottom)$/i.test(t)); // numeric positions in the shorthand (a var() there is a colour or image)
+      const x = pos.length ? horizontalOf(pos) : ''; if (x && !/^(center|50%)$/.test(x)) phys.push(`${L} horizontal position ${x} in the ${prop} shorthand is a left offset (use center, or an RTL twin)`); }
+    if (prop === 'cursor' && /(?<![\w-])(n|s)?[ew]-resize(?![\w-])/.test(v)) phys.push(`${L} cursor ${v.trim()} points left/right (use ew-resize or col-resize, or an RTL twin)`);
+    if (prop === 'clip-path') for (const m of value.matchAll(/inset\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g)) /* nested var()/calc() inside inset() (D-10 round-4 review fixes, DT4-03) */ { const t = splitTop(m[1].split(/\s+round\s+/)[0]); if (t.length === 4 && t[1] !== t[3]) phys.push(`${L} clip-path inset() with different left and right sides`); }
     if (/anchor\([^)]*(?<![\w-])(left|right)(?![\w-])/.test(value)) phys.push(`${L} anchor(left|right) (use inside/outside, start/end)`);
     if (/^(position-area|inset-area)$/.test(prop) && /(?<![\w-])(span-)?(left|right)(?![\w-])/.test(v)) phys.push(`${L} ${prop} left/right keyword (use inline-start/end)`);
     // a horizontal translate needs an RTL twin
     const tx = [...value.matchAll(/translateX\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g)].map((x) => x[1])
       .concat([...value.matchAll(/translate(?:3d)?\(((?:[^(),\s]|\((?:[^()]|\([^()]*\))*\))+)/g)].map((x) => x[1]))
-      .concat(prop === 'translate' ? [splitTop(value)[0] ?? '0'] : []);
+      .concat(prop === 'translate' ? [splitTop(value)[0] ?? '0'] : [])
+      // a shadow's x offset is a horizontal displacement too (D-10 round-4 review fixes, DT4-03): it needs the same RTL twin as a translate
+      .concat(/^(box-shadow|text-shadow)$/.test(prop) ? splitComma(value).map((sh) => splitTop(sh).filter((t) => t !== 'inset')).filter((t) => t.length >= 2).map((t) => t[0]) : [])
+      .concat([...value.matchAll(/drop-shadow\(\s*((?:[^()\s]|\((?:[^()]|\([^()]*\))*\))+)/g)].map((x) => x[1]));
     if (after && !physicalOk) fails.push(`${L} ak-lint: physical comment without a reason (a word of 3+ letters)`);
     if (physicalOk && !phys.length && !tx.some((x) => !isZero(x))) fails.push(`${L} ak-lint: physical comment exempts nothing in this declaration (it binds to the declaration it follows on the same line)`);
     if (!physicalOk) fails.push(...phys);
@@ -206,7 +223,7 @@ export function lintCss(file: string, css: string) {
     const t = m[0];
     if (t === '{') {
       const text = (pending?.text ?? '').replace(/\s+/g, ' ').trim(), at = pending?.at ?? m.index;
-      if (/^@(media|container)/.test(text) && /\d+(px|em|rem)\b/.test(text)) fails.push(`${file}:${lineOf(at)} raw breakpoint in ${text.split(/\s/)[0]} (use {bp-*} placeholders)`);
+      if (/^@(media|container)/.test(text) && new RegExp(`(?<![\\w-])\\d*\\.?\\d+(${LEN_UNITS})\\b`, 'i').test(text.replace(/(?<![\w-])0(px|em|rem)?\b/g, ''))) fails.push(`${file}:${lineOf(at)} raw breakpoint in ${text.split(/\s/)[0]} (use {bp-*} placeholders)`);
       if (/^@keyframes\s/.test(text)) keyframes.add(text.replace(/^@keyframes\s+/, '').trim());
       if (DIR_SEL.test(text)) dirRules.push(text);
       stack.push(text); pending = null; continue;
@@ -216,9 +233,9 @@ export function lintCss(file: string, css: string) {
   }
   if (pending) decl(pending.text, pending.at, body.length);
   for (const x of translates) {
-    const whole = new RegExp(`${x.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`); // whole class name, not a prefix (round 4, DT3-03)
+    const whole = new RegExp(`${x.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`); // whole class name, not a prefix (D-10 round-3 review fixes, DT3-03)
     const twin = x.kind === 'keyframes' ? x.key.endsWith('-rtl') || keyframes.has(`${x.key}-rtl`) : dirRules.some((r) => whole.test(r));
-    if (!twin) fails.push(`${file}:${x.line} horizontal translate without an RTL twin (${x.kind === 'keyframes' ? `@keyframes ${x.key}-rtl` : `a [dir="rtl"] rule for ${x.key}`})`);
+    if (!twin) fails.push(`${file}:${x.line} horizontal translate or shadow offset without an RTL twin (${x.kind === 'keyframes' ? `@keyframes ${x.key}-rtl` : `a [dir="rtl"] rule for ${x.key}`})`);
   }
   for (const m of css.matchAll(PHYS_COMMENT)) if (!boundPhys.has(m.index!)) fails.push(`${file}:${css.slice(0, m.index).split('\n').length} ak-lint: physical comment does not directly follow a declaration on the same line`);
   return fails;

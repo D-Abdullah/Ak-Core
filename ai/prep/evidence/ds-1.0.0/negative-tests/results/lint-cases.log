@@ -1,0 +1,40 @@
+PASS twoGradAngles          want=fail got=fail  t.css:1 gradient angle 90deg runs left/right in background-image (needs an RTL twin, or is symmetric: say so with ak-lint: physical)
+PASS radialAtPct            want=fail got=fail  t.css:1 gradient centre "at 20% 50%" is a left/right position in background-image (use center, or an RTL twin)
+PASS conicAtPct             want=fail got=fail  t.css:1 gradient centre "at 25% 50%" is a left/right position in background-image (use center, or an RTL twin)
+PASS radialAtCenter         want=ok got=ok
+PASS posVarLen              want=fail got=fail  t.css:1 horizontal position var(--space-8) in background-position is a left offset (use center, or an RTL twin)
+PASS bgShorthandPct         want=fail got=fail  t.css:1 horizontal position 20% in the background shorthand is a left offset (use center, or an RTL twin)
+PASS bgShorthandCenter      want=ok got=ok
+PASS boxShadowX             want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS boxShadowXTwin         want=ok got=ok
+PASS textShadowX            want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS dropShadowX            want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS shadowY                want=ok got=ok
+PASS cursorEW               want=fail got=fail  t.css:1 cursor e-resize points left/right (use ew-resize or col-resize, or an RTL twin)
+PASS cursorNW               want=fail got=fail  t.css:1 cursor nw-resize points left/right (use ew-resize or col-resize, or an RTL twin)
+PASS cursorColResize        want=ok got=ok
+PASS containerCh            want=fail got=fail  t.css:1 raw breakpoint in @container (use {bp-*} placeholders)
+PASS containerVw            want=fail got=fail  t.css:1 raw breakpoint in @container (use {bp-*} placeholders)
+PASS mediaCqi               want=fail got=fail  t.css:1 raw breakpoint in @media (use {bp-*} placeholders)
+PASS containerPlaceholder   want=ok got=ok
+PASS maskPosVar             want=fail got=fail  t.css:1 horizontal position var(--space-8) in mask-position is a left offset (use center, or an RTL twin)
+PASS positionTop            want=ok got=ok
+PASS gradToLeft             want=fail got=fail  t.css:1 gradient direction to/at left|right in mask-image (needs an RTL twin or a logical layout)
+PASS gradAngle90            want=fail got=fail  t.css:1 gradient angle 90deg runs left/right in background-image (needs an RTL twin, or is symmetric: say so with ak-lint: physical)
+PASS gradAngle180           want=ok got=ok
+PASS pctPosition            want=fail got=fail  t.css:1 horizontal position 20% in background-position is a left offset (use center, or an RTL twin)
+PASS clipPathInset          want=fail got=fail  t.css:1 clip-path inset() with different left and right sides
+PASS anchorLeft             want=fail got=fail  t.css:1 anchor(left|right) (use inside/outside, start/end)
+PASS positionAreaLeft       want=fail got=fail  t.css:1 position-area left/right keyword (use inline-start/end)
+PASS containerPx            want=fail got=fail  t.css:1 raw breakpoint in @container (use {bp-*} placeholders)
+PASS translateCalc          want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS twinPrefix             want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-swipe__row)
+PASS twinWhole              want=ok got=ok
+PASS insetShorthand         want=fail got=fail  t.css:1 4-value inset with different left and right sides (use the -inline / -block longhands)
+PASS physNoReason           want=fail got=fail  t.css:1 ak-lint: physical comment without a reason (a word of 3+ letters) || t.css:1 physical left/right property (use inline-start/end)
+PASS physShortReason        want=fail got=fail  t.css:1 ak-lint: physical comment without a reason (a word of 3+ letters) || t.css:1 physical left/right property (use inline-start/end)
+PASS physOnNothing          want=fail got=fail  t.css:1 ak-lint: physical comment exempts nothing in this declaration (it binds to the declaration it follows on the same line)
+PASS physNextLine           want=fail got=fail  t.css:1 physical left/right property (use inline-start/end) || t.css:2 ak-lint: physical comment does not directly follow a declaration on the same line
+PASS physWithReason         want=ok got=ok
+PASS borderInlineOK         want=ok got=ok
+LINT HARNESS: all 39 cases as expected

@@ -50,10 +50,10 @@
     - table "جارٍ تحميل الحجوزات":
       - caption: جارٍ تحميل الحجوزات
       - rowgroup:
-        - row "رقم الحجز العميل الإجمالي":
+        - row "رقم الحجز العميل الإجمالي (ج.م.)":
           - columnheader "رقم الحجز"
           - columnheader "العميل"
-          - columnheader "الإجمالي"
+          - columnheader "الإجمالي (ج.م.)"
       - rowgroup:
         - row:
           - cell
@@ -67,10 +67,10 @@
     - table "الحجوزات":
       - caption: الحجوزات
       - rowgroup:
-        - row "رقم الحجز العميل الإجمالي":
+        - row "رقم الحجز العميل الإجمالي (ج.م.)":
           - columnheader "رقم الحجز"
           - columnheader "العميل"
-          - columnheader "الإجمالي"
+          - columnheader "الإجمالي (ج.م.)"
       - rowgroup:
         - row "لا توجد حجوزات تطابق «مارس 2028» مسح عوامل التصفية":
           - cell "لا توجد حجوزات تطابق «مارس 2028» مسح عوامل التصفية":
@@ -128,10 +128,10 @@
     - table "Loading bookings":
       - caption: Loading bookings
       - rowgroup:
-        - row "Booking Client Total":
+        - row "Booking Client Total (EGP)":
           - columnheader "Booking"
           - columnheader "Client"
-          - columnheader "Total"
+          - columnheader "Total (EGP)"
       - rowgroup:
         - row:
           - cell
@@ -145,10 +145,10 @@
     - table "Bookings":
       - caption: Bookings
       - rowgroup:
-        - row "Booking Client Total":
+        - row "Booking Client Total (EGP)":
           - columnheader "Booking"
           - columnheader "Client"
-          - columnheader "Total"
+          - columnheader "Total (EGP)"
       - rowgroup:
         - row "No bookings match \"March 2028\" Clear filters":
           - cell "No bookings match \"March 2028\" Clear filters":

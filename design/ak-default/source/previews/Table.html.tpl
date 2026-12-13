@@ -24,12 +24,12 @@
 <div class="pv-stack">
 <div class="ak-table-wrap" tabindex="0" role="region" aria-label="{{t:جارٍ تحميل الحجوزات|Loading bookings}}" aria-busy="true" data-ak-component="Table" data-ak-variant="loading">
 <table class="ak-table"><caption class="heading-sm">{{t:جارٍ تحميل الحجوزات|Loading bookings}}</caption>
-  <thead><tr><th scope="col">{{t:رقم الحجز|Booking}}</th><th scope="col">{{t:العميل|Client}}</th><th scope="col" data-numeric>{{t:الإجمالي|Total}}</th></tr></thead>
+  <thead><tr><th scope="col">{{t:رقم الحجز|Booking}}</th><th scope="col">{{t:العميل|Client}}</th><th scope="col" data-numeric>{{t:الإجمالي (ج.م.)|Total (EGP)}}</th></tr></thead>
   <tbody><tr><td><span class="ak-skeleton"></span></td><td><span class="ak-skeleton"></span></td><td><span class="ak-skeleton"></span></td></tr><tr><td><span class="ak-skeleton"></span></td><td><span class="ak-skeleton"></span></td><td><span class="ak-skeleton"></span></td></tr></tbody></table>
 </div>
 <div class="ak-table-wrap" tabindex="0" role="region" aria-label="{{t:نتائج البحث|Search results}}" data-ak-component="Table" data-ak-variant="no-results">
 <table class="ak-table"><caption class="heading-sm">{{t:الحجوزات|Bookings}}</caption>
-  <thead><tr><th scope="col">{{t:رقم الحجز|Booking}}</th><th scope="col">{{t:العميل|Client}}</th><th scope="col" data-numeric>{{t:الإجمالي|Total}}</th></tr></thead>
+  <thead><tr><th scope="col">{{t:رقم الحجز|Booking}}</th><th scope="col">{{t:العميل|Client}}</th><th scope="col" data-numeric>{{t:الإجمالي (ج.م.)|Total (EGP)}}</th></tr></thead>
   <tbody><tr class="ak-table__empty"><td colspan="3"><div class="ak-empty">{{icon:search}}<p class="body-md">{{t:لا توجد حجوزات تطابق «مارس 2028»|No bookings match "March 2028"}}</p><button class="ak-btn" data-size="sm" data-variant="secondary">{{t:مسح عوامل التصفية|Clear filters}}</button></div></td></tr></tbody></table>
 </div>
 </div>

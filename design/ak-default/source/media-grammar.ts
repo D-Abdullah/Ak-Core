@@ -1,4 +1,4 @@
-// AK Default — the one media-query grammar (round 4, D-10, DT3-08). source/build.ts checks every generated @media prelude against it and
+// AK Default — the one media-query grammar (D-10 round-3 review fixes, DT3-08). source/build.ts checks every generated @media prelude against it and
 // qa/run.ts checks every media rule of the page in the browser against it (and evaluates it), so build and runner cannot disagree.
 // A query is: optional not/only, then one width test or one (feature: keyword) test, then any number of "and (min|max-width: Npx)".
 export const MEDIA_FEATURES = ['prefers-reduced-motion', 'prefers-reduced-transparency', 'prefers-color-scheme', 'prefers-contrast', 'forced-colors', 'hover', 'any-hover', 'pointer', 'any-pointer'] as const;

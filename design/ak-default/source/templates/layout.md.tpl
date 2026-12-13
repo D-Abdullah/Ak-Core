@@ -15,7 +15,7 @@ Common misuse: `space-section-*` inside Admin (too airy — use `space-stack-2xl
 
 ## Density
 
-Three densities (DS-11). APP is always touch (48px controls): `data-ak-density` on or inside an `app` element is ignored. On Web and Admin `data-ak-density` on any element wins; otherwise the platform decides: `admin` → compact, `web` → default, and both touch below 768px (round 4 of D-10, DT3-02; the QA runner asserts every platform × density). Components read only these variables, never the raw sizes.
+Three densities (DS-11). APP is always touch (48px controls): `data-ak-density` on or inside an `app` element is ignored. On Web and Admin `data-ak-density` on any element wins; otherwise the platform decides: `admin` → compact, `web` → default, and both touch below 768px (D-10 round-3 review fixes, DT3-02; the QA runner asserts every platform × density). Components read only these variables, never the raw sizes.
 
 {{DENSITY}}
 

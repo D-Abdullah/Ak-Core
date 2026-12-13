@@ -12,12 +12,12 @@
     - region "جارٍ تحميل الحجوزات":
       - table:
         - rowgroup:
-          - row "رقم الحجز العميل التاريخ الحالة الإجمالي":
+          - row "رقم الحجز العميل التاريخ الحالة الإجمالي (ج.م.)":
             - columnheader "رقم الحجز"
             - columnheader "العميل"
             - columnheader "التاريخ"
             - columnheader "الحالة"
-            - columnheader "الإجمالي"
+            - columnheader "الإجمالي (ج.م.)"
         - rowgroup:
           - row:
             - cell
@@ -50,12 +50,12 @@
     - region "نتائج البحث":
       - table:
         - rowgroup:
-          - row "رقم الحجز العميل التاريخ الحالة الإجمالي":
+          - row "رقم الحجز العميل التاريخ الحالة الإجمالي (ج.م.)":
             - columnheader "رقم الحجز"
             - columnheader "العميل"
             - columnheader "التاريخ"
             - columnheader "الحالة"
-            - columnheader "الإجمالي"
+            - columnheader "الإجمالي (ج.م.)"
         - rowgroup:
           - row "لا توجد حجوزات تطابق «مارس 2028» مسح عوامل التصفية":
             - cell "لا توجد حجوزات تطابق «مارس 2028» مسح عوامل التصفية":
@@ -96,12 +96,12 @@
     - region "Loading bookings":
       - table:
         - rowgroup:
-          - row "Booking Client Date Status Total":
+          - row "Booking Client Date Status Total (EGP)":
             - columnheader "Booking"
             - columnheader "Client"
             - columnheader "Date"
             - columnheader "Status"
-            - columnheader "Total"
+            - columnheader "Total (EGP)"
         - rowgroup:
           - row:
             - cell
@@ -134,12 +134,12 @@
     - region "Search results":
       - table:
         - rowgroup:
-          - row "Booking Client Date Status Total":
+          - row "Booking Client Date Status Total (EGP)":
             - columnheader "Booking"
             - columnheader "Client"
             - columnheader "Date"
             - columnheader "Status"
-            - columnheader "Total"
+            - columnheader "Total (EGP)"
         - rowgroup:
           - row "No bookings match \"March 2028\" Clear filters":
             - cell "No bookings match \"March 2028\" Clear filters":

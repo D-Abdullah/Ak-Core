@@ -141,10 +141,10 @@ w('tokens.css', `/* AK Default — generated from tokens.json. Layered so that a
 const densityVars = (d: M.Density) => Object.keys(M.DENSITY).map((k) => `--${k}: var(--${k}-${d});`).join(' '); // reads the per-density tokens (audit T-16)
 const arRules = M.TYPE.map(([nm, , , , , , , ar]) => `:lang(ar) .${nm}, .${nm}:lang(ar) { font-size: var(--type-${nm}-size-ar); line-height: var(--type-${nm}-line-height-ar); font-weight: var(--type-${nm}-weight-ar); letter-spacing: 0; text-transform: none; }`);
 const fluidRules = M.TYPE.flatMap(([nm]) => [`[data-ak-platform="web"] .${nm} { font-size: var(--font-size-${nm}); }`, `[data-ak-platform="web"] :lang(ar) .${nm}, [data-ak-platform="web"] .${nm}:lang(ar) { font-size: var(--font-size-${nm}-ar); }`]);
-// Density (DS-11; round 4, D-10, DT3-02 owner rule): APP is always touch density (48 px controls), whatever data-ak-density says, on the
+// Density (DS-11; D-10 round-3 review fixes, DT3-02 owner rule): APP is always touch density (48 px controls), whatever data-ak-density says, on the
 // APP element and inside it. On Web and Admin an explicit data-ak-density wins; without one the platform default applies (Admin compact,
 // Web default) and both take touch density below 768 px (mobile Web). The QA runner asserts the computed density for every platform × density.
-const BASE = `/* ── density: APP is always touch; on Web and Admin data-ak-density wins, else the platform default (DS-11, round 4 DT3-02) ── */
+const BASE = `/* ── density: APP is always touch; on Web and Admin data-ak-density wins, else the platform default (DS-11, D-10 round-3 review fixes, DT3-02) ── */
 :root { ${densityVars('default')} }
 [data-ak-platform="admin"], [data-ak-density="compact"] { ${densityVars('compact')} }
 [data-ak-density="touch"] { ${densityVars('touch')} }
@@ -204,22 +204,34 @@ const PV_CSS_SRC = readFileSync(join(HERE, 'preview.css'), 'utf8');
 const PV_CSS = bpSub(PV_CSS_SRC);
 // round 2 (D-10, Codex P2-CSS-01): the generated CSS has no placeholder left and every @media prelude is a valid query (the QA runner also
 // checks in the browser that no media rule parses to "not all")
-// round 4 (DT3-08): one grammar for build and runner (source/media-grammar.ts); the base layer is checked too
+// D-10 round-3 review fixes (DT3-08): one grammar for build and runner (source/media-grammar.ts); the base layer is checked too
 for (const [f, out] of [['exports/ak-components.css', COMP_CSS.replace(/\/\*[\s\S]*?\*\//g, '')], ['components/bundle.css (preview layer)', PV_CSS.replace(/\/\*[\s\S]*?\*\//g, '')], ['base layer (source/build.ts BASE)', BASE.replace(/\/\*[\s\S]*?\*\//g, '')]] as const) {
   if (/\{bp-[^}]*\}/.test(out)) lintFails.push(`${f}: unresolved {bp-*} placeholder`);
   for (const m of out.matchAll(/@media([^{]*)/g)) for (const q of m[1].split(',')) if (!MEDIA_QUERY.test(q.trim())) lintFails.push(`${f}: media query not in the checked grammar (source/media-grammar.ts): ${q.trim()}`);
 }
-// round 4 (D-10, Codex P2-01/P2-02): a control reset with `all: unset` loses the shared ring, so it must state its own :focus-visible rule and
-// appear in a forced-colours :focus-visible rule (box-shadow rings are dropped there). Inputs whose wrapper draws the ring are listed by name.
-{ const src = COMP_CSS_SRC.replace(/\/\*[\s\S]*?\*\//g, '');
+// D-10 round-3 review fixes (Codex P2-01/P2-02): a control reset with `all: unset` loses the shared ring, so it must state its own :focus-visible
+// rule and appear in a forced-colours :focus-visible rule (box-shadow rings are dropped there). Inputs whose wrapper draws the ring are listed by name.
+// D-10 round-4 review fixes (DT4-04): selectors are matched whole, not as substrings: every selector list (and every :is() list) is expanded,
+// and a reset selector S passes only if some expanded selector is exactly "S:focus-visible" (optionally followed by a pseudo-element) in a rule
+// that draws something (outline or box-shadow; in forced colours an outline that is not none). Mutations M1 (S removed from the forced :is()
+// list while a longer selector that contains S stays) and M2 (the forced rule keeps S but draws no outline) fail the build (stored negative tests).
+{ const src = COMP_CSS_SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{bp-[a-z0-9-]+\}/g, 'BP');
   const WRAPPED = new Set(['.ak-control > input', '.ak-control > textarea', '.ak-control > select', '.ak-palette__input > input']);
   const FORCED = /@media \(forced-colors: active\) \{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}/g;
-  const forced = [...src.matchAll(FORCED)].map((m) => m[1].replace(/\s+/g, ' ')).join(' ');
-  const rules = [...src.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].replace(/\s+/g, ' ').trim(), body: m[2] }));
-  const focusSel = [...src.replace(FORCED, '').matchAll(/([^{}]+)\{[^{}]*\}/g)].map((m) => m[1].replace(/\s+/g, ' ')).filter((x) => x.includes(':focus-visible')).join(' ');
-  for (const r of rules.filter((x) => /(^|;)\s*all:\s*unset/.test(x.body))) for (const one of r.sel.split(',').map((x) => x.trim()).filter((x) => !WRAPPED.has(x))) {
-    if (!focusSel.includes(one)) lintFails.push(`source/components.css: ${one} is reset with all: unset but has no :focus-visible rule of its own`);
-    if (!forced.includes(one)) lintFails.push(`source/components.css: ${one} is reset with all: unset but has no forced-colours :focus-visible outline`); } }
+  const commas = (v: string) => { const out: string[] = []; let d = 0, cur = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out; };
+  const expand = (sel: string): string[] => { const i = sel.indexOf(':is('); if (i < 0) return [sel.replace(/\s+/g, ' ').trim()]; let d = 0, j = i + 3;
+    for (; j < sel.length; j++) { if (sel[j] === '(') d++; if (sel[j] === ')' && --d === 0) break; }
+    return commas(sel.slice(i + 4, j)).flatMap((p) => expand(sel.slice(0, i) + p + sel.slice(j + 1))); };
+  const rulesOf = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sels: commas(m[1]).flatMap(expand), body: m[2] }));
+  const forcedRules = [...src.matchAll(FORCED)].flatMap((m) => rulesOf(m[1]));
+  const plainRules = rulesOf(src.replace(FORCED, ''));
+  const draws = (body: string) => /(^|;)\s*(outline|box-shadow)\s*:(?!\s*(none|0)\s*(;|$))/.test(body);
+  const outlines = (body: string) => /(^|;)\s*outline\s*:(?!\s*(none|0)\s*(;|$))/.test(body);
+  const has = (rules: { sels: string[]; body: string }[], one: string, ok: (b: string) => boolean) => { const re = new RegExp(`^${one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:focus-visible(::[\\w-]+)?$`);
+    return rules.some((r) => ok(r.body) && r.sels.some((x) => re.test(x))); };
+  for (const r of plainRules.filter((x) => /(^|;)\s*all:\s*unset/.test(x.body))) for (const one of r.sels.filter((x) => !WRAPPED.has(x))) {
+    if (!has(plainRules, one, draws)) lintFails.push(`source/components.css: ${one} is reset with all: unset but has no :focus-visible rule of its own (exactly "${one}:focus-visible", drawing an outline or box-shadow)`);
+    if (!has(forcedRules, one, outlines)) lintFails.push(`source/components.css: ${one} is reset with all: unset but has no forced-colours :focus-visible outline (exactly "${one}:focus-visible" with an outline)`); } }
 lintFails.push(...lintCss('source/components.css', COMP_CSS_SRC), ...lintCss('source/preview.css', PV_CSS_SRC));
 // every var(--x) used by component/preview CSS must exist (tokens, base, or a local custom property)
 { const defined = new Set([...`${readFileSync(join(OUT, 'tokens.css'), 'utf8')}\n${BASE}\n${COMP_CSS}\n${PV_CSS}`.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
@@ -633,7 +645,7 @@ const pick = (re: RegExp) => [...firstVal].filter(([k]) => re.test(k)).map(([k, 
 const DIGEST_EXTRA = `
 ## Rules of the system
 
-Normative design rules of the system (round 4, D-10, Codex P2-05): they state what an AK Default page must be, and a design that breaks one is a defect. They are requirements for the product being designed, not orders to the agent or tool that reads this file; that tool's own instructions come from its prompt, never from here.
+Normative design rules of the system (D-10 round-3 review fixes, Codex P2-05): they state what an AK Default page must be, and a design that breaks one is a defect. They are requirements for the product being designed, not orders to the agent or tool that reads this file; that tool's own instructions come from its prompt, never from here.
 
 1. Arabic RTL is the primary rendering and English LTR the second. Layout uses logical properties only (inline/block start/end), never left/right.
 2. Digits are Western (\`-u-nu-latn\`); dates, numbers and money are formatted through Intl (foundations/08-locale.md). Arabic shows the currency after the number.
@@ -656,7 +668,7 @@ Motion: ${pick(/^--motion-duration-/).join(' · ')}
 
 ${INVENTORY.map((r) => `- ${r.name} — ${r.batch <= 8 ? `APPROVED (0.15.0; ${M.VERSION} pending owner approval)` : 'IMPLEMENTED'} — ${r.platforms}`).join('\n')}
 `;
-w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt: token values, then the system's normative design rules (requirements for the designed product, not instructions to the reading agent; round 4, D-10, Codex P2-05). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-platform="web|app|admin"\` sets it (APP always touch); \`data-ak-density="compact|default|touch"\` overrides it on Web and Admin. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
+w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt: token values, then the system's normative design rules (requirements for the designed product, not instructions to the reading agent; D-10 round-3 review fixes, Codex P2-05). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-platform="web|app|admin"\` sets it (APP always touch); \`data-ak-density="compact|default|touch"\` overrides it on Web and Admin. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
 
 // ───────────────────────── markdown fragments → foundations
 const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'} / Lc ${x.lc}`; };

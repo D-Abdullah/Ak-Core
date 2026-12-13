@@ -30,12 +30,12 @@
       - table "الحجوزات (3)":
         - caption: الحجوزات (3)
         - rowgroup:
-          - row "رقم الحجز العميل التاريخ الحالة الإجمالي":
+          - row "رقم الحجز العميل التاريخ الحالة الإجمالي (ج.م.)":
             - columnheader "رقم الحجز"
             - columnheader "العميل"
             - columnheader "التاريخ"
             - columnheader "الحالة"
-            - columnheader "الإجمالي"
+            - columnheader "الإجمالي (ج.م.)"
         - rowgroup:
           - row "BK-2026-004812 منى السيد 14 مارس مؤكَّد 81,000.00":
             - cell "BK-2026-004812":
@@ -99,12 +99,12 @@
       - table "Bookings (3)":
         - caption: Bookings (3)
         - rowgroup:
-          - row "Booking Client Date Status Total":
+          - row "Booking Client Date Status Total (EGP)":
             - columnheader "Booking"
             - columnheader "Client"
             - columnheader "Date"
             - columnheader "Status"
-            - columnheader "Total"
+            - columnheader "Total (EGP)"
         - rowgroup:
           - row "BK-2026-004812 Mona El-Sayed 14 Mar Confirmed 81,000.00":
             - cell "BK-2026-004812":

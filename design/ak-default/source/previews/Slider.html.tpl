@@ -11,31 +11,55 @@
   <div class="ak-slider__track"><span class="ak-slider__rail"></span><span class="ak-slider__fill"></span><input type="range" min="0" max="1000" step="50" value="250" aria-label="{{t:الحد الأدنى|Minimum}}" aria-valuetext="{{t:250 جنيه|EGP 250}}"><input type="range" min="0" max="1000" step="50" value="600" aria-label="{{t:الحد الأقصى|Maximum}}" aria-valuetext="{{t:600 جنيه|EGP 600}}"></div>
   <div class="ak-slider__scale caption"><span>0</span><span>1,000</span></div>
   <div class="ak-slider__typed">
-    <div class="ak-field"><label class="ak-field__label label" for="{{id:mn}}">{{t:الحد الأدنى (ج.م.)|Minimum (EGP)}}</label><div class="ak-control"><input id="{{id:mn}}" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="250" data-ak-slider-typed="0"></div></div>
-    <div class="ak-field"><label class="ak-field__label label" for="{{id:mx}}">{{t:الحد الأقصى (ج.م.)|Maximum (EGP)}}</label><div class="ak-control"><input id="{{id:mx}}" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="600" data-ak-slider-typed="1"></div></div>
+    <div class="ak-field"><label class="ak-field__label label" for="{{id:mn}}">{{t:الحد الأدنى (ج.م.)|Minimum (EGP)}}</label><div class="ak-control"><input id="{{id:mn}}" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="250" data-ak-slider-typed="0"></div><p class="ak-field__error caption" id="{{id:mne}}" hidden>{{icon:alert-octagon}}<span data-ak-msg="number">{{t:أدخل رقمًا، مثل 250|Enter a number, for example 250}}</span><span data-ak-msg="range" hidden>{{t:أدخل قيمة من 0 إلى 1,000|Enter a value from 0 to 1,000}}</span><span data-ak-msg="order" hidden>{{t:الحد الأدنى أكبر من الحد الأقصى|The minimum is more than the maximum}}</span></p></div>
+    <div class="ak-field"><label class="ak-field__label label" for="{{id:mx}}">{{t:الحد الأقصى (ج.م.)|Maximum (EGP)}}</label><div class="ak-control"><input id="{{id:mx}}" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="600" data-ak-slider-typed="1"></div><p class="ak-field__error caption" id="{{id:mxe}}" hidden>{{icon:alert-octagon}}<span data-ak-msg="number">{{t:أدخل رقمًا، مثل 250|Enter a number, for example 250}}</span><span data-ak-msg="range" hidden>{{t:أدخل قيمة من 0 إلى 1,000|Enter a value from 0 to 1,000}}</span><span data-ak-msg="order" hidden>{{t:الحد الأدنى أكبر من الحد الأقصى|The minimum is more than the maximum}}</span></p></div>
   </div>
 </fieldset>
 <!--/PANEL-->
 <script>
-/* Component behaviour (round 4, D-10, DD3-02): the filled part follows the thumbs; a tap on a range track moves the nearer thumb; the typed
-   fields and the thumbs stay in step (values are clamped to the range and the step; min never passes max) */
+/* Component behaviour (D-10 round-3 review fixes, DD3-02; round-4 review fixes, DD4-01/DD4-03/DT4-02): the filled part follows the thumbs; the
+   typed fields and the thumbs stay in step (values are snapped to the step).
+   Typed fields: Arabic-Indic (٠–٩) and Persian (۰–۹) digits are read as 0–9, the Arabic decimal separator (٫) and a point as decimals,
+   thousands separators (, ٬) are ignored; anything else, a value outside the range, or a minimum above the maximum is a field error
+   (aria-invalid, the message in aria-describedby) and leaves the thumbs where they are: typed text never becomes 0 or the minimum.
+   Range track: a tap moves the nearer thumb and the pointer keeps dragging it (pointer capture); the tap keeps focus on that thumb. When the
+   two thumbs meet, their thumbs stop taking pointer events and the track picks the thumb from the first movement (lower values move the
+   minimum, higher values the maximum), so neither thumb is ever stuck under the other on touch. */
 document.querySelectorAll('.ak-slider[data-from]').forEach(function (s) { s.style.setProperty('--ak-slider-from', s.dataset.from + '%'); s.style.setProperty('--ak-slider-to', s.dataset.to + '%'); });
+var akNum = function (raw) { var t = String(raw).trim().replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+  .replace(/[٫]/g, '.').replace(/[,٬   ]/g, ''); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
 document.querySelectorAll('.ak-slider__track').forEach(function (t) {
   var s = t.closest('.ak-slider'), ins = [].slice.call(t.querySelectorAll('input[type=range]')), typed = [].slice.call(s.querySelectorAll('[data-ak-slider-typed]'));
   var pct = function (i) { return (i.value - i.min) / (i.max - i.min) * 100; };
   var fmt = function (i) { return Number(i.value).toLocaleString('en'); };
   var sync = function () {
-    if (ins.length > 1) { s.style.setProperty('--ak-slider-from', pct(ins[0]) + '%'); s.style.setProperty('--ak-slider-to', pct(ins[1]) + '%'); } else { s.style.setProperty('--ak-slider-from', '0%'); s.style.setProperty('--ak-slider-to', pct(ins[0]) + '%'); }
-    ins.forEach(function (i, k) { i.setAttribute('aria-valuetext', i.getAttribute('aria-valuetext').replace(/\d[\d,]*/, fmt(i))); if (typed[k]) typed[k].value = i.value; });
+    if (ins.length > 1) { s.style.setProperty('--ak-slider-from', pct(ins[0]) + '%'); s.style.setProperty('--ak-slider-to', pct(ins[1]) + '%'); s.toggleAttribute('data-ak-thumbs-met', ins[0].value === ins[1].value); } else { s.style.setProperty('--ak-slider-from', '0%'); s.style.setProperty('--ak-slider-to', pct(ins[0]) + '%'); }
+    ins.forEach(function (i, k) { i.setAttribute('aria-valuetext', i.getAttribute('aria-valuetext').replace(/\d[\d,]*/, fmt(i))); if (typed[k] && typed[k].getAttribute('aria-invalid') !== 'true') typed[k].value = i.value; });
     var out = s.querySelector('output'), n = 0; if (out) out.textContent = out.textContent.replace(/\d[\d,]*/g, function (m) { var i = ins[n++]; return i ? fmt(i) : m; });
   };
-  var put = function (i, v) { var st = Number(i.step) || 1, k = ins.indexOf(i); v = Math.min(Number(i.max), Math.max(Number(i.min), Math.round(v / st) * st));
+  var snap = function (i, v) { var st = Number(i.step) || 1; return Math.min(Number(i.max), Math.max(Number(i.min), Math.round(v / st) * st)); };
+  var put = function (i, v) { var k = ins.indexOf(i); v = snap(i, v);
     if (ins.length > 1) v = k === 0 ? Math.min(v, Number(ins[1].value)) : Math.max(v, Number(ins[0].value)); i.value = v; sync(); };
-  ins.forEach(function (i) { i.addEventListener('input', function () { put(i, Number(i.value)); }); });
-  typed.forEach(function (f, k) { f.addEventListener('change', function () { var v = Number(f.value.replace(/[^\d]/g, '')); if (f.value.trim() && !isNaN(v)) put(ins[k], v); else sync(); }); });
-  if (ins.length > 1) t.addEventListener('pointerdown', function (e) { if (e.target.tagName === 'INPUT') return;
-    var r = t.getBoundingClientRect(), f = (e.clientX - r.left) / r.width; if (getComputedStyle(t).direction === 'rtl') f = 1 - f;
-    var v = Number(ins[0].min) + f * (Number(ins[0].max) - Number(ins[0].min)), near = Math.abs(v - ins[0].value) <= Math.abs(v - ins[1].value) ? ins[0] : ins[1];
-    put(near, v); near.focus(); });
+  var error = function (f, why) { var e = document.getElementById(f.dataset.akErr); f.closest('.ak-control').toggleAttribute('data-invalid', !!why);
+    if (why) { f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', e.id); [].forEach.call(e.querySelectorAll('[data-ak-msg]'), function (m) { m.hidden = m.dataset.akMsg !== why; }); e.hidden = false; }
+    else { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); e.hidden = true; } };
+  typed.forEach(function (f, k) { f.dataset.akErr = f.closest('.ak-field').querySelector('.ak-field__error').id;
+    f.addEventListener('change', function () { var v = akNum(f.value), i = ins[k];
+      if (isNaN(v)) return error(f, 'number');
+      if (v < Number(i.min) || v > Number(i.max)) return error(f, 'range');
+      var w = snap(i, v); if (ins.length > 1 && (k === 0 ? w > Number(ins[1].value) : w < Number(ins[0].value))) return error(f, 'order');
+      error(f, ''); put(i, w); }); });
+  ins.forEach(function (i, k) { i.addEventListener('input', function () { if (typed[k]) error(typed[k], ''); put(i, Number(i.value)); }); }); // moving a thumb replaces a wrong typed value
+  if (ins.length > 1) { var drag = null, x0 = 0;
+    var at = function (e) { var r = t.getBoundingClientRect(), f = (e.clientX - r.left) / r.width; if (getComputedStyle(t).direction === 'rtl') f = 1 - f;
+      return Number(ins[0].min) + Math.min(1, Math.max(0, f)) * (Number(ins[0].max) - Number(ins[0].min)); };
+    t.addEventListener('pointerdown', function (e) { if (e.target.tagName === 'INPUT' && !s.hasAttribute('data-ak-thumbs-met')) return; // a thumb drags itself
+      e.preventDefault(); t.setPointerCapture(e.pointerId); x0 = e.clientX; var v = at(e);
+      if (s.hasAttribute('data-ak-thumbs-met')) { drag = 'pending'; ins[0].focus(); return; }
+      drag = Math.abs(v - ins[0].value) <= Math.abs(v - ins[1].value) ? ins[0] : ins[1]; put(drag, v); drag.focus(); });
+    t.addEventListener('pointermove', function (e) { if (!drag) return;
+      if (drag === 'pending') { if (Math.abs(e.clientX - x0) < 4) return; var down = (e.clientX < x0) !== (getComputedStyle(t).direction === 'rtl'); drag = down ? ins[0] : ins[1]; drag.focus(); }
+      put(drag, at(e)); });
+    var stop = function () { drag = null; }; t.addEventListener('pointerup', stop); t.addEventListener('pointercancel', stop); }
 });
 </script>

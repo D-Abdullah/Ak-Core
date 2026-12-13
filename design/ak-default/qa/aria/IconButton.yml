@@ -13,6 +13,12 @@
   - button "عرض شبكي" [pressed]
   - text: disabled
   - button "مشاركة (غير متاح)" [disabled]
+  - text: data-size="sm"
+  - button "نسخ رقم الحجز"
+  - text: md (density)
+  - button "نسخ رقم الحجز"
+  - text: data-size="lg"
+  - button "نسخ رقم الحجز"
   - button "إضافة إلى التقويم"
   - tooltip "إضافة إلى التقويم ⌘ K"
 - region "English":
@@ -30,5 +36,11 @@
   - button "Grid view" [pressed]
   - text: disabled
   - button "Share (unavailable)" [disabled]
+  - text: data-size="sm"
+  - button "Copy booking number"
+  - text: md (density)
+  - button "Copy booking number"
+  - text: data-size="lg"
+  - button "Copy booking number"
   - button "Add to calendar"
   - tooltip "Add to calendar ⌘ K"
