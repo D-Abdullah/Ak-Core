@@ -1,4 +1,4 @@
-# QA report — AK Default: history from Batch 8 (§1–§12, old numbers 1.0.0–1.4.0 = 0.11.0–0.15.0) and the current release 1.0.0 (§13–§16)
+# QA report — AK Default: history from Batch 8 (§1–§12, old numbers 1.0.0–1.4.0 = 0.11.0–0.15.0) and the current release 1.0.0 (§13–§19)
 
 > **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The current release is 1.0.0: 0.15.0 plus the D-10 fixes of rounds 0–5 (D-10 round-N review fixes, N = 1–5, answer review round N), so its content is *not* equal to 0.15.0 (changelog in `governance/governance.md`, consumer changes in `governance/migration.md`; corrected in round 4, Codex P1-01). It is IMPLEMENTED and pending owner approval (D-07); the claims of §1–§12 do not cover it, §13–§16 do. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
 
@@ -603,3 +603,13 @@ Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-reviewed
 
 **ARIA snapshots changed on purpose:** the 64 cards with rewritten copy, reviewed one by one in a scratch copy (`node run.ts --aria --update`): 61 text only; structure changed on purpose in TemplateDetail (one more fact row), TemplateFlowStates (submitted state) and TemplateDocument (section headings name the tables, change-log section, document states).
 
+
+## 19. 1.0.0 — final gate and release-bar change (fastest path, owner 2026-12-14)
+
+**Final gate** (`ai/prep/evidence/ds-1.0.0/final-gate/`, head 93a3926): steps 01–10 PASS (build ×2, determinism, rebuild equals repo, npm ci ×3, Chromium, typecheck, platforms); 11-qa FAIL with 7 findings, all `target-size/touch-target-size` on one control: TemplateAdminDetail, `button.ak-tab "النشاط"` 43×44 px under touch and coarse densities.
+
+**Fix:** `source/components.css` — `.ak-tab` gets `min-inline-size: var(--ak-hit, auto); flex-shrink: 0` (same rule as `.ak-btn`; the tab list already scrolls, so tabs keep their content width). A first attempt without `flex-shrink: 0` clipped tab text at 320/390 px; that is why both declarations are needed.
+
+**Check after the fix:** `node source/build.ts` OK; `node run.ts --only Tabs,TemplateAdminDetail` (all modes, densities, directions) → `QA OK: 0 findings outside qa/accepted.json`. Only these two cards use `.ak-tab`. The full 112-card QA was not re-run after this CSS-only change (owner chose the fastest path).
+
+**Release bar (PENDING owner approval):** the D-10 bar "zero findings of any severity" (2026-12-06) is proposed to become "no critical/high finding open; lower findings tracked as known issues for 1.0.1". Until the owner records it, 1.0.0 stays IMPLEMENTED, not APPROVED. Known issues: `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md`.

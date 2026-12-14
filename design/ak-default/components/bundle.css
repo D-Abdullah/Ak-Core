@@ -1455,7 +1455,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 @media (max-width: 767px) { :is([data-ak-platform="web"], [data-ak-platform="admin"]):not([data-ak-density]) { --ak-hit: var(--size-target-touch); } } /* mobile Web takes touch density (tokens.css) */
 .ak-btn { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); min-inline-size: var(--ak-hit, auto); }
 .ak-iconbtn { inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); block-size: max(var(--density-control-height), var(--ak-hit, 0px)); flex-shrink: 0; }
-.ak-tab { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
+.ak-tab { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); min-inline-size: var(--ak-hit, auto); flex-shrink: 0; }
 .ak-page { min-inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); block-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
 .ak-control { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
 .ak-control > :is(input, select) { min-block-size: var(--ak-hit, 0px); }

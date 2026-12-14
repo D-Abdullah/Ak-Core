@@ -32,7 +32,20 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
   11-qa interrupted. Full content review round stored 21bf97b (Codex 10 incl. 1 FP, tech 14, design 17). Content fix round 2
   writer running (uncommitted). Clean gate on 51d912e: ai/prep/evidence/ds-1.0.0/content-gate (QA running, detached).
   Next: verify + commit fixes, final gate (final-gate), focused re-review, SHA256SUMS, PR body draft. Stop before publish
-  (push/PR/artifact/tag need owner). Disconnect cause: Remote Control idle sweep after 60 min idle
+  (push/PR/artifact/tag need owner).
+  2026-12-14 16:50 Cairo — CURRENT STATE (supersedes the lines above):
+  - Content round-2 fixes 93a3926 (41 findings, dispositions qa-report §18), pushed. Final gate (head 93a3926):
+    steps 01-10 PASS, 11-qa 7 findings (one tab 43x44 px) -> fixed (.ak-tab min-inline-size + flex-shrink:0),
+    Tabs + TemplateAdminDetail QA 0 findings; full QA not re-run (qa-report §19).
+  - OWNER PLAN CHANGE 2026-12-14 14:41Z (fastest path): no more Codex/auditor rounds; fix critical/high only; lower
+    findings -> ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md.
+  - PENDING OWNER DECISION (not approved): D-10 release bar "zero findings any severity" -> "no critical/high open".
+  - PR from agent/claude/ak-prep to main prepared; stops before merge, tag, GitHub Release, Claude artifact publish.
+  - Owner left: (1) approve release-bar change, (2) review known issues, (3) approve publish -> merge PR, sign tag
+    ak-default-v1.0.0 (BLK-002 signing), release + SHA256SUMS (DT-02), sync to Claude.
+  - Old session local_d2c807c1 woke via Remote Control 07:53 and re-ran a gate; it stood down. Archiving it was
+    blocked by auto mode: owner may archive it.
+  Disconnect cause: Remote Control idle sweep after 60 min idle
   (ai/prep/evidence/session-disconnects-2026-12-14.md) — never idle >50 min; run long jobs with setsid nohup.
 - PREP-06 DONE (EV-PREP-06): Codex adapters + schema + self-tests 5/5 at 0b3ab74; four review rounds closed;
   residual read-confinement risk accepted (PD-013). Guardrail files stay protected; every protected edit so far was
