@@ -22,6 +22,11 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
   (+ domain-free TemplateDocument per owner 21:07Z; no product-type tailoring; owner 21:35Z: 1.0.0 must carry
   AK-Core document rules into Claude: new foundation "Document standards", README + prompt-digest pointers, uploadable
   claude.ai SKILL.md; doc language per project (AK-Core files English; template supports RTL+LTR); deadline Tue 2026-12-15 morning Cairo, full 3-reviewer round on content change; deferred to 1.0.x: product-type templates, APCA, device/screen-reader tests), domain-term lint; then final clean gate (final-gate), focused review, publish. Sleep inhibitor 12 h.
+  2026-12-14 04:10 Cairo: round-5 fixes committed 2add7e2 (Codex, RR, DD5-01..07, state-not-visible check); tech audit
+  stored 5d3988b (DT5-02..06 folded into content pass, DT5-01 closes at final gate). Content-pass writer running,
+  ~390 files uncommitted in design/ak-default (domain-free content, template renames, TemplateDocument, foundation 11,
+  domain-term lint, tooling/claude/claudeai/ak-default-documents/SKILL.md). Device offline 01:46-04:09; writer resumed.
+  Inhibitor restarted detached 36 h. Next: content-gate-draft, commit, final-gate, full review, CP-3, SHA256SUMS, publish, PR.
   Evidence: ai/prep/evidence/ds-1.0.0/round-*/. Owner asked to delete /tmp/tmp.Ze1Oees2Sz and /tmp/tmp.fS7gzkncCK.
 - PREP-06 DONE (EV-PREP-06): Codex adapters + schema + self-tests 5/5 at 0b3ab74; four review rounds closed;
   residual read-confinement risk accepted (PD-013). Guardrail files stay protected; every protected edit so far was
