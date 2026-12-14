@@ -915,6 +915,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-state__art > .ak-icon { --density-icon-size: var(--size-icon-xl); }
 .ak-state[data-tone="danger"] .ak-state__art { background: var(--color-feedback-danger-bg); color: var(--color-feedback-danger-icon); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-feedback-danger-border); }
 .ak-state[data-tone="warning"] .ak-state__art { background: var(--color-feedback-warning-bg); color: var(--color-feedback-warning-icon); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-feedback-warning-border); }
+.ak-state[data-tone="success"] .ak-state__art { background: var(--color-feedback-success-bg); color: var(--color-feedback-success-icon); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-feedback-success-border); } /* content round 2 (DDC-06): submitted / confirmation state */
 .ak-state > p { color: var(--color-text-secondary); max-inline-size: var(--container-prose); }
 .ak-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-inline-sm); margin-block-start: var(--space-stack-xs); }
 .ak-state__ref { color: var(--color-text-muted); }
@@ -1265,7 +1266,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-160) + var(--space-24)), 1fr)); gap: var(--space-inline-md); }
 .ak-summary { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-md); border-radius: var(--radius-card); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); }
 .ak-summary > * { margin: 0; }
-.ak-summary__row { display: flex; justify-content: space-between; gap: var(--space-inline-md); color: var(--color-text-secondary); }
+.ak-summary__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-inline-md); color: var(--color-text-secondary); } /* content round 2: a long value wraps under its label at 320 px instead of escaping */
 .ak-summary__row > :last-child { color: var(--color-text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ak-summary__total { display: flex; justify-content: space-between; gap: var(--space-inline-md); padding-block-start: var(--space-stack-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); font-weight: var(--font-weight-semibold); }
 @media (max-width: 1023px) { .ak-split { grid-template-columns: minmax(0, 1fr); } .ak-split > aside { position: static; } .ak-shell--admin { grid-template-columns: minmax(0, 1fr); } .ak-shell--admin > .ak-sidebar { display: none; } }
@@ -1359,6 +1360,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* Layout primitives for templates (D-13): products rebuild templates from these, not from preview classes */
 .ak-stack { display: grid; gap: var(--space-stack-md); min-inline-size: 0; }
 .ak-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); }
+:is(ul, ol).ak-cluster { margin: 0; padding-inline-start: 0; list-style: none; } /* content round 2 (DDC-02): a list cluster shows no bullets */
 .ak-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-160) + var(--space-80))), 1fr)); gap: var(--space-inline-lg); }
 /* Phones: KPI strip stays one row (D-14); order summary comes before the form so the total is seen before paying (D-15) */
 @media (max-width: 767px) {
@@ -1553,7 +1555,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 }
 /* 1.0.0 content pass (TemplateDocument): generic print rules. Navigation, app chrome and page actions are not printed; tables, callouts and
    summaries do not split across pages; headings stay with what follows; scroll regions print in full. */
-@media print { .ak-sidebar, .ak-topnav, .ak-tabbar, .ak-fab, .ak-toast-region, .ak-pagehead__actions, .ak-shell__menu { display: none; } .ak-shell { border: 0; } .ak-table-wrap { overflow: visible; } .ak-table tr, .ak-alert, .ak-summary, .ak-dl { break-inside: avoid; } h1, h2, h3 { break-after: avoid; } }
+@media print { .ak-sidebar, .ak-topnav, .ak-tabbar, .ak-fab, .ak-toast-region, .ak-pagehead__actions, .ak-shell__menu, .ak-breadcrumbs { display: none; } .ak-shell { border: 0; } .ak-table-wrap { overflow: visible; } .ak-table tr, .ak-alert, .ak-summary, .ak-dl { break-inside: avoid; } .ak-shell :is(h1, h2, h3) { break-after: avoid; } } /* content round 2: breadcrumbs hidden in print (DDC-11); headings scoped to the shell, not the host page (DTC-14) */
 }
 @layer ak.preview {
 /* Design-system preview scaffolding only (never exported to products). Tokens only. */

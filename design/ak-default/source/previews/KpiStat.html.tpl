@@ -9,7 +9,7 @@
     <svg class="ak-spark" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="{{t:اتجاه صاعد خلال 6 أشهر|Rising trend over 6 months}}"><path d="M0 24 L20 22 L40 25 L60 16 L80 12 L100 6"/><circle cx="100" cy="6" r="2.2"/></svg>
   </div>
   <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="bad">
-    <p class="ak-kpi__label label">{{t:نسبة الإلغاء|Cancellation rate}}</p>
+    <p class="ak-kpi__label label">{{t:نسبة التأخر|Overdue rate}}</p>
     <p class="ak-kpi__value heading-md">4.8%</p>
     <p class="ak-kpi__delta caption" data-trend="bad">{{icon:arrow-up}}<strong><span class="ak-id">+1.1</span> {{t:نقطة|pts}}</strong><span>{{t:مقارنة بفبراير|vs February}}</span></p>
   </div>

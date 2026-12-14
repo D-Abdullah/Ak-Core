@@ -3,14 +3,14 @@
   - list "نشاط الطلب":
     - listitem:
       - paragraph:
-        - strong: تم الدفع بالكامل
-        - text: — ‏12,450.00 ¤
-      - time: 3 ديسمبر 2026، 2:05 م · بطاقة بنكية
+        - strong: اعتُمد الطلب
+        - text: — عمر نبيل
+      - time: 3 ديسمبر 2026، 2:05 م
     - listitem:
-      - paragraph: ليلى حسن غيّرت عدد الوحدات من 150 إلى 180
+      - paragraph: ليلى حسن أضافت مستندين
       - time: 1 ديسمبر 2026، 10:30 ص
     - listitem:
-      - paragraph: فشلت محاولة الدفع — رفض البنك العملية
+      - paragraph: فشل الفحص التلقائي — حقل مطلوب فارغ
       - time: 30 نوفمبر 2026، 9:12 م
     - listitem:
       - paragraph: تم إنشاء الطلب
@@ -20,14 +20,14 @@
   - list "Request activity":
     - listitem:
       - paragraph:
-        - strong: Paid in full
-        - text: — ¤12,450.00
-      - time: 3 Dec 2026, 2:05 PM · Bank card
+        - strong: Request approved
+        - text: — Omar Nabil
+      - time: 3 Dec 2026, 2:05 PM
     - listitem:
-      - paragraph: Layla Hassan changed units from 150 to 180
+      - paragraph: Layla Hassan added 2 documents
       - time: 1 Dec 2026, 10:30 AM
     - listitem:
-      - paragraph: Payment attempt failed — declined by the bank
+      - paragraph: Automatic check failed — a required field was empty
       - time: 30 Nov 2026, 9:12 PM
     - listitem:
       - paragraph: Request created

@@ -16,7 +16,8 @@ Long-form requirements document (BRS, PRD, SRS, TRD; a BRD is written as a BRS) 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | header block | DescriptionList | Document, Product, Owner, Version, Date, Status, Owns, Related, Standards. |
-| requirement table | Table with row headers | ID, Statement, Rationale, Source, Priority, Acceptance (Given/When/Then), Owner, Status. |
+| requirement table | Table with row headers | ID, Statement, Rationale, Source, Priority, Acceptance (Given/When/Then + verification method T/I/A/D), Owner, Status. |
+| NFR table | Table with row headers | ID, Quality characteristic (ISO/IEC 25010), Statement, Metric, Threshold, Method, Environment, Status; sample thresholds carry ASSUMPTION. |
 | claim label | StatusTag | VERIFIED <date> <source> / PARTIALLY_VERIFIED / UNVERIFIED / ASSUMPTION / CONTRADICTORY; text always. |
 
 **States**
@@ -25,9 +26,13 @@ Long-form requirements document (BRS, PRD, SRS, TRD; a BRD is written as a BRS) 
 | --- | --- |
 | draft | Warning tag in the head; sign-off pending. |
 | signed off | Owner, date and scope recorded in the sign-off block; never set by the author. |
-| print | Navigation and actions hidden; tables and callouts do not split across pages. |
+| print | Breadcrumbs and page actions hidden; each table row stays on one page. |
+| loading | Skeleton in the document shape; status announced. |
+| empty | No requirements yet; says what to add first. |
+| load-failed | role=alert, nothing changed, Reload and a support reference. |
+| no-access | Names the role that can grant access. |
 
-**Accessibility** — Role: main; each table is a labelled, focusable scroll region with a caption Keyboard: Tab reaches each scrollable table, then the two actions; nothing else is interactive. Screen reader: Headings give the outline; tables read with row and column headers; status text is read, colour is extra.
+**Accessibility** — Role: main; each table is a labelled, focusable scroll region named by its section heading (or a caption when no heading names it) Keyboard: Tab reaches each scrollable table, then the two actions; nothing else is interactive. Screen reader: Headings give the outline; tables read with row and column headers; status text is read, colour is extra.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 

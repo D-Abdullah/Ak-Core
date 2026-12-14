@@ -2,7 +2,7 @@
   - paragraph: موافقة ملفات تعريف الارتباط
   - region "خصوصيتك":
     - heading "خصوصيتك" [level=2]
-    - paragraph: نستخدم ملفات ضرورية لتشغيل الموقع. بموافقتك نستخدم أيضًا ملفات لقياس الزيارات وتحسين العروض. يمكنك تغيير اختيارك في أي وقت من «إعدادات الخصوصية» أسفل الصفحة.
+    - paragraph: نستخدم ملفات ضرورية لتشغيل الموقع. بموافقتك نستخدم أيضًا ملفات لقياس الزيارات وتحسين الموقع. يمكنك تغيير اختيارك في أي وقت من «إعدادات الخصوصية» أسفل الصفحة.
     - button "رفض غير الضروري"
     - button "قبول الكل"
     - button "إدارة الاختيارات" [expanded]
@@ -14,7 +14,7 @@
     - text: عدد الزيارات والصفحات الأكثر استخدامًا، بدون إعلانات.
     - switch "قياس الزيارات"
     - strong: التسويق
-    - text: عروض مخصصة على مواقع أخرى.
+    - text: إعلانات مخصصة على مواقع أخرى.
     - switch "التسويق"
     - button "رفض غير الضروري"
     - button "حفظ اختياراتي"
@@ -24,7 +24,7 @@
   - paragraph: Consent banner
   - region "Your privacy":
     - heading "Your privacy" [level=2]
-    - paragraph: We use necessary cookies to run the site. With your consent we also use cookies to measure visits and improve offers. You can change your choice any time from "Privacy settings" at the bottom of the page.
+    - paragraph: We use necessary cookies to run the site. With your consent we also use cookies to measure visits and improve the site. You can change your choice any time from "Privacy settings" at the bottom of the page.
     - button "Reject non-essential"
     - button "Accept all"
     - button "Manage choices" [expanded]
@@ -36,7 +36,7 @@
     - text: Visit counts and most-used pages, no advertising.
     - switch "Analytics"
     - strong: Marketing
-    - text: Personalized offers on other sites.
+    - text: Personalized ads on other sites.
     - switch "Marketing"
     - button "Reject non-essential"
     - button "Save my choices"

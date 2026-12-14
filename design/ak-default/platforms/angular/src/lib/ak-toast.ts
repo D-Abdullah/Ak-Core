@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Injectable, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, Injectable, input, signal } from '@angular/core';
 import { AkButton, AkIconButton } from './ak-button';
 
 export type AkToastTone = 'success' | 'info' | 'warning' | 'danger';
@@ -36,8 +36,8 @@ export class AkToasts {
           <div class="ak-toast" [attr.data-tone]="t.tone" (mouseenter)="hold(t, 'hover', true)" (mouseleave)="hold(t, 'hover', false)" (focusin)="hold(t, 'focus', true)" (focusout)="hold(t, 'focus', false)">
             <div class="ak-toast__body body-sm"><p>{{ t.text }}</p></div>
             <div class="ak-toast__actions">
-              @if (t.action; as a) { <button akButton size="sm" variant="ghost" type="button" (click)="a.run(); toasts.dismiss(t.id)">{{ a.label }}</button> }
-              <button akIconButton size="sm" [label]="closeLabel()" type="button" (click)="toasts.dismiss(t.id)"><svg class="ak-icon" aria-hidden="true" focusable="false"><use href="#ak-icon-close" /></svg></button>
+              @if (t.action; as a) { <button akButton size="sm" variant="ghost" type="button" (click)="a.run(); close(t.id)">{{ a.label }}</button> }
+              <button akIconButton size="sm" [label]="closeLabel()" type="button" (click)="close(t.id)"><svg class="ak-icon" aria-hidden="true" focusable="false"><use href="#ak-icon-close" /></svg></button>
             </div>
           </div>
         }
@@ -48,7 +48,7 @@ export class AkToasts {
         @if (t.tone === 'danger') {
           <div class="ak-toast" data-tone="danger">
             <div class="ak-toast__body body-sm"><p>{{ t.text }}</p></div>
-            <div class="ak-toast__actions"><button akIconButton size="sm" [label]="closeLabel()" type="button" (click)="toasts.dismiss(t.id)"><svg class="ak-icon" aria-hidden="true" focusable="false"><use href="#ak-icon-close" /></svg></button></div>
+            <div class="ak-toast__actions"><button akIconButton size="sm" [label]="closeLabel()" type="button" (click)="close(t.id)"><svg class="ak-icon" aria-hidden="true" focusable="false"><use href="#ak-icon-close" /></svg></button></div>
           </div>
         }
       }
@@ -60,8 +60,14 @@ export class AkToastRegion {
   private readonly held = new Map<number, Set<'hover' | 'focus'>>();
   /** Pause while the pointer OR keyboard focus is inside; resume only when both have left (round 8, T-26). */
   protected hold(t: AkToast, why: 'hover' | 'focus', on: boolean): void {
-    const s = this.held.get(t.id) ?? new Set<'hover' | 'focus'>(); if (on) s.add(why); else s.delete(why); this.held.set(t.id, s);
-    if (s.size) this.toasts.pause(t.id); else this.toasts.resume(t);
+    const s = this.held.get(t.id) ?? new Set<'hover' | 'focus'>(); if (on) s.add(why); else s.delete(why);
+    if (s.size) { this.held.set(t.id, s); this.toasts.pause(t.id); } else { this.held.delete(t.id); this.toasts.resume(t); }
   }
+  /** Dismiss from this region: the hold state goes with the toast (1.0.0 content round 2, Codex P3-01). */
+  protected close(id: number): void { this.held.delete(id); this.toasts.dismiss(id); }
   protected readonly toasts = inject(AkToasts);
+  constructor() {
+    // a toast dismissed elsewhere (service call, timer) while hovered or focused leaves no hold state behind (Codex P3-01)
+    effect(() => { const live = new Set(this.toasts.items().map((t) => t.id)); for (const id of [...this.held.keys()]) if (!live.has(id)) this.held.delete(id); });
+  }
 }

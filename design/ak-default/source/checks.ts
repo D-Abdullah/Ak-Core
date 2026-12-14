@@ -19,7 +19,7 @@ export function resolve(name: string, mode: Mode, depth = 0, prims: Record<strin
   throw new Error(`unknown token: ${name}`);
 }
 
-type Kind = 'text' | 'large' | 'ui' | 'exempt';
+type Kind = 'text' | 'large' | 'ui' | 'deco' | 'exempt';
 const BG = ['color-bg-canvas', 'color-bg-surface', 'color-bg-surface-raised', 'color-bg-surface-sunken', 'color-bg-overlay'];
 export const PAIRS: [string, string, Kind][] = [];
 for (const t of ['color-text-primary', 'color-text-secondary', 'color-text-muted', 'color-text-link', 'color-text-link-hover']) for (const b of BG) PAIRS.push([t, b, 'text']);
@@ -45,10 +45,37 @@ PAIRS.push(['color-text-primary', 'color-highlight', 'text'], ['color-text-prima
 PAIRS.push(['color-dataviz-label', 'color-bg-surface', 'text'], ['color-dataviz-axis', 'color-bg-surface', 'ui']);
 for (let i = 1; i <= 8; i++) PAIRS.push([`color-dataviz-cat-${i}`, 'color-bg-surface', 'ui']);
 for (const i of [1, 7]) PAIRS.push([`color-dataviz-div-${i}`, 'color-bg-surface', 'ui']);
-PAIRS.push(['color-text-disabled', 'color-bg-surface', 'exempt'], ['color-action-disabled-text', 'color-action-disabled-bg', 'exempt']);
+PAIRS.push(['color-text-disabled', 'color-bg-surface', 'exempt'], ['color-action-disabled-text', 'color-action-disabled-bg', 'exempt'], ['color-action-disabled-border', 'color-bg-surface', 'exempt']);
+// content round 2 (Codex P1-01): every contrast-bearing colour role is checked or exempt with a reason (contrastCoverage below).
+for (const s of ['', '-hover', '-active']) PAIRS.push(['color-action-primary-text', `color-action-primary-bg${s}`, 'text']);
+// 'deco': borders and lines that separate areas but do not identify a control or carry meaning on their own (WCAG 1.4.11 does not
+// require 3:1 for them; text, icons or a control border carry the meaning). Floor 1.2:1 so a role can never vanish into its background:
+// an AK Default convention (ASSUMPTION, not a WCAG threshold).
+for (const f of ['success', 'warning', 'danger', 'info']) PAIRS.push([`color-feedback-${f}-border`, `color-feedback-${f}-bg`, 'deco'], [`color-feedback-${f}-border`, 'color-bg-surface', 'deco']);
+PAIRS.push(['color-accent-subtle-border', 'color-accent-subtle', 'deco'], ['color-accent-subtle-border', 'color-bg-surface', 'deco']);
+for (const b of ['color-bg-canvas', 'color-bg-surface']) PAIRS.push(['color-border-default', b, 'deco'], ['color-border-subtle', b, 'deco']);
+PAIRS.push(['color-border-overlay', 'color-bg-overlay', 'deco'], ['color-dataviz-grid', 'color-bg-surface', 'deco']);
+export const DECO_MIN = 1.2;
+// Colour roles with no contrast pair, each with the reason. A new colour role must get a pair or an entry here, or the build fails.
+export const CONTRAST_EXEMPT: Record<string, string> = {
+  'color-scrim': 'dims the page behind a modal; never a foreground and never the only cue (the dialog has its own surface and border)',
+  'color-skeleton': 'decorative loading placeholder: aria-hidden, the loading state is announced as text (role=status)',
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => [`color-dataviz-seq-${i}`, 'sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation'])),
+  ...Object.fromEntries([2, 3, 4, 5, 6].map((i) => [`color-dataviz-div-${i}`, 'diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI'])),
+};
+export function contrastCoverage(colorRoles: string[], pairs: [string, string, Kind][] = PAIRS, exempt: Record<string, string> = CONTRAST_EXEMPT): string[] {
+  const inPair = new Set(pairs.flatMap(([f, b]) => [f, b])), roles = new Set(colorRoles), fails: string[] = [];
+  for (const r of colorRoles) if (!inPair.has(r) && !exempt[r]) fails.push(`contrast coverage: colour role ${r} has no contrast pair and no exemption (add a pair in source/checks.ts PAIRS or a reasoned CONTRAST_EXEMPT entry)`);
+  for (const [r, why] of Object.entries(exempt)) {
+    if (!roles.has(r)) fails.push(`contrast coverage: exemption for unknown colour role ${r}`);
+    else if (inPair.has(r)) fails.push(`contrast coverage: ${r} is both paired and exempt`);
+    else if (!why.trim()) fails.push(`contrast coverage: exemption for ${r} has no reason`);
+  }
+  return fails;
+}
 
 const isHC = (m: Mode) => m === 'hc' || m === 'hc-dark';
-function need(k: Kind, m: Mode) { return k === 'text' ? (isHC(m) ? 7 : 4.5) : k === 'large' ? (isHC(m) ? 4.5 : 3) : k === 'ui' ? 3 : 0; }
+function need(k: Kind, m: Mode) { return k === 'text' ? (isHC(m) ? 7 : 4.5) : k === 'large' ? (isHC(m) ? 4.5 : 3) : k === 'ui' ? 3 : k === 'deco' ? DECO_MIN : 0; }
 
 export type PairResult = { fg: string; bg: string; kind: Kind; res: Partial<Record<Mode, { ratio: number; lc: number; ok: boolean }>> };
 export function runContrast(prims: Record<string, { hex: string }> = PRIMS, tag = '') {
@@ -145,13 +172,15 @@ const horizontalOf = (t: string[]) => { if (!t.length) return ''; if (t.length =
   if (/^(top|bottom)$/.test(t[0])) return t.length === 2 ? t[1] : t.length === 3 ? (/^(left|right|center)$/.test(t[1]) ? t[1] + ' ' + t[2] : t[2]) : t[2] + ' ' + t[3];
   return t.length === 4 || (t.length === 3 && /^(left|right)$/.test(t[0])) ? t[0] + ' ' + t[1] : t[0]; };
 const COLOR_TOKEN = /^(#[0-9a-f]{3,8}|(rgba?|hsla?|hwb|oklch|oklab|lab|lch|color|color-mix|light-dark)\(.*\)|currentcolor|transparent|canvastext|canvas|graytext|highlight|var\(--(color|shadow-color)[\w-]*.*\))$/i;
+const LEN_VAR = /^var\(--(space|size|border-width|radius|blur|density|ak-hit)[\w-]*/i; // length tokens (content round 2, DTC-05)
+const LENGTHISH = (x: string) => /^-?(\d|\.\d)/.test(x) || /^calc\(/i.test(x) || LEN_VAR.test(x);
 const isZero = (a: string) => /^-?0(\.0+)?([a-z%]*)$/i.test(a.trim());
 const DIR_SEL = /\[dir=|:dir\(/;
 export function lintCss(file: string, css: string) {
   const fails: string[] = [];
   const fixedCanvas = /ak-lint:\s*fixed-canvas/.test(css);
   const blank = (s: string) => s.replace(/[^\n]/g, ' '); // keeps offsets, so line numbers stay right
-  const body = css.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/@import[^;]+;/g, blank).replace(/url\([^)]*\)/g, blank)
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/@import[^;]+;/g, blank).replace(/url\([^)]*\)/g, (m) => 'url()' + blank(m.slice(5))) /* content round 2 (DTC-04): keep an empty url() so the shorthand lint sees the image slot */
     .replace(/"[^"\n]*"|'[^'\n]*'/g, (s) => s[0] + blank(s.slice(1, -1)) + s[0]); // string contents (content, attribute values) are not values
   const lineOf = (i: number) => body.slice(0, i).split('\n').length;
   const stack: string[] = []; // enclosing preludes (selectors, @media, @keyframes)
@@ -196,9 +225,15 @@ export function lintCss(file: string, css: string) {
     if (/^(background|mask)$/.test(prop)) for (const layer of splitComma(value)) { const toks = splitTop(layer.split('/')[0]); const POS = /^(-?\d*\.?\d+[a-z%]*|calc\(.*\)|center|top|bottom)$/i;
       // a var() is a position when it follows an image (url(), a gradient, image-set()) or a position token, or comes before a position token
       // and is not the layer's first token (the colour slot); otherwise it is a colour or image (DT5-04)
+      // content round 2 (DTC-04): after an image (repeat, attachment and box keywords skipped) a var() is a position only when another
+      // position token or var() follows it or a "/" (size) follows; a lone var() after an image is the layer's colour
+      const KW = /^(no-repeat|repeat(-x|-y)?|space|round|scroll|fixed|local|(border|padding|content)-box|text)$/i;
+      const hasSize = layer.includes('/');
       const isPos: boolean[] = []; toks.forEach((t, i) => { isPos[i] = POS.test(t); });
-      for (let pass = 0; pass < 2; pass++) toks.forEach((t, i) => { if (!/^var\(/.test(t) || isPos[i]) return; const prev = toks[i - 1] ?? '';
-        if (/^(url|image-set|image|(repeating-)?(linear|radial|conic)-gradient)\(/.test(prev) || (i > 0 && isPos[i - 1]) || (i > 0 && isPos[i + 1])) isPos[i] = true; });
+      for (let pass = 0; pass < 2; pass++) toks.forEach((t, i) => { if (!/^var\(/.test(t) || isPos[i]) return;
+        let j = i - 1; while (j >= 0 && KW.test(toks[j])) j--; const prev = toks[j] ?? '';
+        const next = toks[i + 1]; const followed = next !== undefined && (POS.test(next) || /^var\(/.test(next)) || (i === toks.length - 1 && hasSize);
+        if ((/^(url|image-set|image|(repeating-)?(linear|radial|conic)-gradient)\(/.test(prev) && followed) || (i > 0 && isPos[i - 1]) || (i > 0 && isPos[i + 1])) isPos[i] = true; });
       const pos = toks.filter((_, i) => isPos[i]);
       const x = pos.length ? horizontalOf(pos) : ''; if (x && !/^(center|50%)$/.test(x)) phys.push(`${L} horizontal position ${x} in the ${prop} shorthand is a left offset (use center, or an RTL twin)`); }
     if (prop === 'cursor' && /(?<![\w-])(n|s)?[ew]-resize(?![\w-])/.test(v)) phys.push(`${L} cursor ${v.trim()} points left/right (use ew-resize or col-resize, or an RTL twin)`);
@@ -211,7 +246,8 @@ export function lintCss(file: string, css: string) {
       .concat(prop === 'translate' ? [splitTop(value)[0] ?? '0'] : [])
       // a shadow's x offset is a horizontal displacement too (D-10 round-4 review fixes, DT4-03): it needs the same RTL twin as a translate
       // a leading colour (colour-first shadow syntax) is skipped before the x offset is read (DT5-05)
-      .concat(/^(box-shadow|text-shadow)$/.test(prop) ? splitComma(value).map((sh) => { const t = splitTop(sh).filter((x) => x !== 'inset'); return t.length > 2 && COLOR_TOKEN.test(t[0]) ? t.slice(1) : t; }).filter((t) => t.length >= 2).map((t) => t[0]) : [])
+      // content round 2 (DTC-05): a leading var() that is not a length token and is followed by two lengths is the colour too, whatever its name
+      .concat(/^(box-shadow|text-shadow)$/.test(prop) ? splitComma(value).map((sh) => { const t = splitTop(sh).filter((x) => x !== 'inset'); return t.length > 2 && (COLOR_TOKEN.test(t[0]) || (/^var\(/.test(t[0]) && !LEN_VAR.test(t[0]) && LENGTHISH(t[1]) && LENGTHISH(t[2]))) ? t.slice(1) : t; }).filter((t) => t.length >= 2).map((t) => t[0]) : [])
       .concat([...value.matchAll(/drop-shadow\(\s*((?:[^()\s]|\((?:[^()]|\([^()]*\))*\))+)/g)].map((x) => x[1]));
     if (after && !physicalOk) fails.push(`${L} ak-lint: physical comment without a reason (a word of 3+ letters)`);
     if (physicalOk && !phys.length && !tx.some((x) => !isZero(x))) fails.push(`${L} ak-lint: physical comment exempts nothing in this declaration (it binds to the declaration it follows on the same line)`);
@@ -247,4 +283,50 @@ export function lintCss(file: string, css: string) {
   }
   for (const m of css.matchAll(PHYS_COMMENT)) if (!boundPhys.has(m.index!)) fails.push(`${file}:${css.slice(0, m.index).split('\n').length} ak-lint: physical comment does not directly follow a declaration on the same line`);
   return fails;
+}
+
+// ───────────────────────── domain-terms lint (1.0.0 content pass, CONFLICT-PREP-023; owner 2026-12-13; widened in content round 2: DTC-01/02/03, DDC-01)
+// Sample content is domain-free: no term of the former venue/event booking domain, no booking-shaped story (capacity, availability, reservation,
+// cancellation terms, per-unit pricing) and no market-specific data may appear in shipped content. build.ts runs it; the negative-test harness
+// (ai/prep/evidence/ds-1.0.0/negative-tests/lint-cases.ts) imports it without running the build.
+// English: case-insensitive, whole words; a hyphen is a word boundary ("pre-booking", "booking-id" are hits). Explicitly not hits: the CSS property
+// "pointer-events" ("pointer events"), Angular's "$event", and in code files (.ts/.tsx/.js/.mjs) the identifier "event" before . : ) , and the DOM
+// type "Event" after < : | (e.g. "event.preventDefault()", "(event: Event)", "output<Event>()"). "bookmark", "KeyboardEvent", "addEventListener" are
+// not hits (no word boundary). The verb "reserve" is not listed: it is generic ("reserve space", "All rights reserved"); the noun
+// "reservation(s)" is.
+// Arabic: matched after normalisation (marks and tatweel removed; أ إ آ ٱ → ا; ى → ي; word-final ه → ة), with stacked proclitics (و/ف, then ب/ل/ك,
+// then ال/لل) on nouns and the future/person prefixes (س, then ي/ت/ن/ا) on the verb stems; any suffix.
+export const DOMAIN_TERMS_EN = ['book', 'books', 'booked', 'booking', 'bookings', 'rebook', 'venue', 'venues', 'hall', 'halls', 'guest', 'guests', 'wedding', 'weddings',
+  'event', 'events', 'catering', 'buffet', 'buffets', 'banquet', 'banquets', 'ceremony', 'ceremonies', 'rsvp', 'rsvps', 'attendee', 'attendees', 'hospitality',
+  'reservation', 'reservations', 'capacity', 'capacities', 'availability', 'availabilities', 'cancellation', 'cancellations', 'per unit',
+  'gold', 'platinum', 'cairo', 'zamalek', 'maadi', 'heliopolis', 'giza', 'alexandria', 'nile', 'egp', 'egypt', 'egyptian'];
+export const DOMAIN_NOUNS_AR = ['حجز', 'حجوزات', 'محجوز', 'قاعة', 'قاعات', 'قاعتين', 'قاعتان', 'ضيف', 'ضيوف', 'ضيافة', 'زفاف', 'مناسبة', 'مناسبات', 'فعالية', 'فعاليات', 'بوفيه',
+  'سعة', 'القاهرة', 'الزمالك', 'المعادي', 'النيل', 'الاسكندرية', 'اسكندرية', 'الجيزة', 'هليوبوليس', 'جنيه', 'ذهبي', 'بلاتيني'];
+export const DOMAIN_NOUNS_AR_DEFINITE = ['توفر', 'توافر']; // only with the article: "التوفر" (availability); the bare form is the common verb "provides"
+export const DOMAIN_VERBS_AR = ['حجز']; // يحجز، نحجز، سأحجز، احجز …
+export const DOMAIN_PHRASES_AR: [string, RegExp][] = [
+  ['للوحدة', /(?<!\p{L})[وف]?للوحدة(?!\p{L})/gu], ['لكل وحدة', /(?<!\p{L})[وف]?(?:ب|ل)?كل\s+وحدة(?!\p{L})/gu], ['تتسع لـ', /(?<!\p{L})[وف]?[يت]تسع(?!\p{L})/gu],
+  ['خصّص لي مكانًا', /(?<!\p{L})[وف]?خصص\s+لي\s+مكان/gu], ['سياسة الإلغاء', /سياسة\s+الالغاء/gu], ['إلغاء مجاني', /(?<!\p{L})[وف]?(?:ب|ل|ال)?الغاء\s+مجاني/gu],
+  ['مصر', /(?<!\p{L})[وفبلك]?(?:ال)?مصر(?:ي|ية|يين|يون)?(?!\p{L})/gu], ['ج.م', /(?<!\p{L})(?:ج\s?\.\s?م(?:\s?\.)?|ج\s+م\s?\.)(?!\p{L})/gu],
+];
+export const normAr = (s: string) => s.replace(/\p{M}/gu, '').replace(/\u0640/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ه(?!\p{L})/gu, 'ة');
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
+const AR_PRE_NOUN = '[وف]?[بلك]?(?:ال|لل)?', AR_PRE_DEF = '[وف]?[بلك]?(?:ال|لل)', AR_PRE_VERB = '[وف]?س?[يتنا]';
+const DOMAIN_RE: [string, RegExp, 'en' | 'ar'][] = [
+  ...DOMAIN_TERMS_EN.map((t) => [t, new RegExp(`(?<![\\p{L}\\p{N}_$])${esc(t)}(?![\\p{L}\\p{N}_])`, 'giu'), 'en'] as [string, RegExp, 'en']),
+  // a term written with its article (القاهرة) is matched as article + stem, so للقاهرة and بالقاهرة are hits too
+  ...DOMAIN_NOUNS_AR.map((t) => [t, new RegExp(`(?<!\\p{L})${t.startsWith('ال') ? AR_PRE_DEF + normAr(t.slice(2)) : AR_PRE_NOUN + normAr(t)}\\p{L}*`, 'gu'), 'ar'] as [string, RegExp, 'ar']),
+  ...DOMAIN_NOUNS_AR_DEFINITE.map((t) => [`ال${t}`, new RegExp(`(?<!\\p{L})${AR_PRE_DEF}${t}\\p{L}*`, 'gu'), 'ar'] as [string, RegExp, 'ar']),
+  ...DOMAIN_VERBS_AR.map((t) => [t, new RegExp(`(?<!\\p{L})${AR_PRE_VERB}${t}\\p{L}*`, 'gu'), 'ar'] as [string, RegExp, 'ar']),
+  ...DOMAIN_PHRASES_AR.map(([t, re]) => [t, re, 'ar'] as [string, RegExp, 'ar']),
+  ['LE / £E currency', /(?<![\p{L}])L\.?E\.?(?=\s?\d)|(?<=\d\s?)L\.?E\.?(?![\p{L}])|£\s?E(?![\p{L}])/gu, 'en'], ['+20 phone', /(?<![\w+])\+20[\s\d]/g, 'en'],
+];
+const blankOut = (s: string) => s.replace(/[^\n]/g, ' ');
+export function domainTermHits(file: string, text: string): string[] {
+  let t = text.replace(/pointer[-\s]events?/gi, blankOut).replace(/\$event\b/g, blankOut);
+  if (/\.(ts|tsx|js|mjs)$/.test(file)) t = t.replace(/\bevent(?=\s*[.:),])/g, blankOut).replace(/(?<=[<:|]\s*)Event\b/g, blankOut);
+  const out: string[] = [];
+  t.split('\n').forEach((ln, i) => { const ar = normAr(ln);
+    for (const [term, re, lang] of DOMAIN_RE) { re.lastIndex = 0; const m = re.exec(lang === 'ar' ? ar : ln); if (m) out.push(`${file}:${i + 1}: domain term "${m[0].trim()}" (${term}) — sample content must be domain-free (foundations/09-sample-data.md)`); } });
+  return out;
 }

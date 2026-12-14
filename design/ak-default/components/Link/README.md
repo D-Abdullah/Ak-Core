@@ -27,7 +27,7 @@ Navigates to another page or resource.
 | focus-visible | Focus ring. |
 | visited | Same as default (product decision). |
 
-**Accessibility** — Role: link Keyboard: Enter activates. Screen reader: Link name must make sense out of context ("Cancellation policy", not "here").
+**Accessibility** — Role: link Keyboard: Enter activates. Screen reader: Link name must make sense out of context ("Request rules", not "here").
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 

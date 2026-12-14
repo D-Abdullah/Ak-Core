@@ -4,7 +4,7 @@
 <div class="pv-stage"><div class="pv-scrim"></div>
   <dialog open class="ak-dialog" data-size="sm" role="alertdialog" aria-modal="true" aria-labelledby="{{id:t1}}" aria-describedby="{{id:d1}}" data-ak-component="Dialog" data-ak-variant="confirm">
     <div class="ak-dialog__header"><h2 class="heading-md" id="{{id:t1}}">{{t:إلغاء الطلب|Cancel request}} <span class="ak-nowrap"><span class="ak-id">REQ-2026-004812</span>{{t:؟|?}}</span></h2></div>
-    <div class="ak-dialog__body"><p class="body-md" id="{{id:d1}}">{{t:سيُبلَّغ 12 عضوًا بالإلغاء، ويُسترد {{money:24300.00}} خلال 5 أيام عمل. لا يمكن التراجع عن هذا الإجراء.|12 members will be notified and {{money:24300.00}} refunded within 5 business days. This can't be undone.}}</p></div>
+    <div class="ak-dialog__body"><p class="body-md" id="{{id:d1}}">{{t:سيُبلَّغ المراجعون الثلاثة بالإلغاء، وتنتقل مستندات الطلب إلى الأرشيف. لا يمكن التراجع عن هذا الإجراء.|The 3 reviewers will be notified, and the request's documents move to the archive. This can't be undone.}}</p></div>
     <div class="ak-dialog__footer"><button class="ak-btn" data-variant="destructive">{{t:إلغاء الطلب|Cancel request}}</button><button class="ak-btn" data-variant="secondary" data-ak-state="focus" autofocus>{{t:الاحتفاظ بالطلب|Keep request}}</button></div>
   </dialog>
 </div>

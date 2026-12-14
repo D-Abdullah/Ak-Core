@@ -3,7 +3,7 @@
   - figure "عميل مثال (نص تجريبي) فريق العمليات · مارس 2027":
     - img "5 من 5"
     - blockquote:
-      - paragraph: عرفنا التكلفة النهائية من أول يوم، وفريق الدعم رد على كل سؤال قبل الإطلاق.
+      - paragraph: عرفنا حالة كل طلب من أول يوم، وفريق الدعم رد على كل سؤال قبل الإطلاق.
     - paragraph: عميل مثال (نص تجريبي)
     - paragraph: فريق العمليات · مارس 2027
     - paragraph: مراجعة موثقة بعد الاستخدام — استبدلها بمراجعة حقيقية
@@ -12,7 +12,7 @@
   - figure "Sample client (placeholder text) Operations team · March 2027":
     - img "5 out of 5"
     - blockquote:
-      - paragraph: We knew the final cost from day one, and the support team answered every question before launch.
+      - paragraph: We knew where every request stood from day one, and the support team answered every question before launch.
     - paragraph: Sample client (placeholder text)
     - paragraph: Operations team · March 2027
     - paragraph: Verified after use — replace with a real review

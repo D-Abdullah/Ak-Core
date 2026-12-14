@@ -20,15 +20,15 @@
     - heading "مراجعة التقرير السنوي · ليلى حسن" [level=1]
     - paragraph: مؤكَّد
     - button "إرسال تذكير"
-    - button "تسجيل دفعة"
+    - button "تعيين مراجع"
     - button "إجراءات أخرى"
     - status:
-      - strong: الدفعة الثانية مستحقة خلال 3 أيام
-      - paragraph: ‏28,350.00 ¤ قبل 7 مارس.
+      - strong: الرد مستحق خلال 3 أيام
+      - paragraph: سؤال المراجع ينتظر رد مقدّم الطلب قبل 7 مارس.
     - tablist "تفاصيل الطلب":
       - tab "نظرة عامة" [selected]
-      - tab "الوحدات 180"
-      - tab "المدفوعات"
+      - tab "المستندات 2"
+      - tab "النشاط"
     - tabpanel "نظرة عامة":
       - term: المشروع
       - definition: مشروع أطلس
@@ -42,7 +42,7 @@
       - heading "النشاط" [level=2]
       - list:
         - listitem:
-          - paragraph: دفعة أولى ‏24,300 ¤
+          - paragraph: تم تعيين المراجع عمر نبيل
           - time: 28 نوفمبر
         - listitem:
           - paragraph: تم إنشاء الطلب
@@ -69,15 +69,15 @@
     - heading "Annual report review · Layla Hassan" [level=1]
     - paragraph: Confirmed
     - button "Send reminder"
-    - button "Record payment"
+    - button "Assign reviewer"
     - button "More actions"
     - status:
-      - strong: Second payment due in 3 days
-      - paragraph: ¤28,350.00 by 7 March.
+      - strong: Reply due in 3 days
+      - paragraph: The reviewer's question needs the requester's reply by 7 March.
     - tablist "Request details":
       - tab "Overview" [selected]
-      - tab "Units 180"
-      - tab "Payments"
+      - tab "Documents 2"
+      - tab "Activity"
     - tabpanel "Overview":
       - term: Project
       - definition: Project Atlas
@@ -91,7 +91,7 @@
       - heading "Activity" [level=2]
       - list:
         - listitem:
-          - paragraph: First payment ¤24,300
+          - paragraph: Reviewer Omar Nabil assigned
           - time: 28 Nov
         - listitem:
           - paragraph: Request created

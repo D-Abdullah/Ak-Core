@@ -11,44 +11,44 @@
         - link "المشاريع":
           - /url: "#"
       - listitem:
-        - link "الخطط":
+        - link "المساعدة":
           - /url: "#"
   - link "English":
     - /url: "#"
-  - link "اطلب عرضًا توضيحيًا":
+  - link "تواصل معنا":
     - /url: "#"
   - main:
-    - region "نظّم طلباتك واعرف التكلفة الكاملة قبل أن تدفع":
-      - paragraph: المشاريع والطلبات في مكان واحد
-      - heading "نظّم طلباتك واعرف التكلفة الكاملة قبل أن تدفع" [level=1]
-      - paragraph: تحقق من الحالة، وقارن الخطط، وثبّت طلبك بدفعة أولى قابلة للاسترداد حتى 7 أيام قبل تاريخ الاستحقاق.
-      - link "ابدأ تجربة مجانية":
+    - region "أرسل طلبك واعرف أين وصل في كل خطوة":
+      - paragraph: الطلبات والمستندات في مكان واحد
+      - heading "أرسل طلبك واعرف أين وصل في كل خطوة" [level=1]
+      - paragraph: يعرض كل طلب من يعمل عليه، وما الذي ما زال ناقصًا، ومتى تتوقع الرد، وتبقى مستنداته وتعليقاته معه.
+      - link "ابدأ طلبًا":
         - /url: "#"
-      - paragraph: دفع آمن رد خلال ساعتين إلغاء مجاني حتى 7 أيام
+      - paragraph: صلاحيات حسب الدور رد خلال يومَي عمل كل خطوة مسجّلة
       - img "مكان الصورة"
-    - paragraph: المشاريع
-    - heading "نشطة في مارس" [level=2]
+    - paragraph: المستندات
+    - heading "حُدّثت في مارس" [level=2]
     - article:
-      - heading "مشروع أطلس" [level=3]:
-        - link "مشروع أطلس":
+      - heading "التقرير السنوي 2026" [level=3]:
+        - link "التقرير السنوي 2026":
           - /url: "#"
-      - paragraph: حتى 400 عضو
-      - text: من ‏280 ¤ للوحدة
+      - paragraph: مشروع أطلس · حُدّث في 4 مارس 2027
+      - text: 3 طلبات مفتوحة
     - article:
-      - heading "مشروع الأرز" [level=3]:
-        - link "مشروع الأرز":
+      - heading "قائمة فحص الجودة" [level=3]:
+        - link "قائمة فحص الجودة":
           - /url: "#"
-      - paragraph: حتى 220 عضوًا
-      - text: من ‏380 ¤ للوحدة
+      - paragraph: مشروع الأرز · حُدّث في 1 مارس 2027
+      - text: طلب واحد مفتوح
     - article:
-      - heading "مشروع دلتا" [level=3]:
-        - link "مشروع دلتا":
+      - heading "دليل الإجراءات" [level=3]:
+        - link "دليل الإجراءات":
           - /url: "#"
-      - paragraph: حتى 150 عضوًا
-      - text: من ‏320 ¤ للوحدة
-    - region "ابدأ قبل امتلاء جدول الربيع":
-      - heading "ابدأ قبل امتلاء جدول الربيع" [level=2]
-      - link "ابدأ تجربة مجانية":
+      - paragraph: مشروع دلتا · حُدّث في 2 مارس 2027
+      - text: لا طلبات مفتوحة
+    - region "هل أنت مستعد لإرسال طلبك الأول؟":
+      - heading "هل أنت مستعد لإرسال طلبك الأول؟" [level=2]
+      - link "ابدأ طلبًا":
         - /url: "#"
   - text: © 2026 اسم العلامة
   - link "الخصوصية":
@@ -68,44 +68,44 @@
         - link "Projects":
           - /url: "#"
       - listitem:
-        - link "Plans":
+        - link "Help":
           - /url: "#"
   - link "العربية":
     - /url: "#"
-  - link "Request a demo":
+  - link "Contact us":
     - /url: "#"
   - main:
-    - region "Organize your requests and see the full cost before you pay":
-      - paragraph: Projects and requests in one place
-      - heading "Organize your requests and see the full cost before you pay" [level=1]
-      - paragraph: Check status, compare plans and confirm your request with a first payment that is refundable up to 7 days before the due date.
-      - link "Start a free trial":
+    - region "Send a request and see where it stands at every step":
+      - paragraph: Requests and documents in one place
+      - heading "Send a request and see where it stands at every step" [level=1]
+      - paragraph: Each request shows who is working on it, what is still missing and when to expect a reply; its documents and comments stay with it.
+      - link "Start a request":
         - /url: "#"
-      - paragraph: Secure payment Reply within 2 hours Free cancellation up to 7 days
+      - paragraph: Access by role Reply within 2 working days Every step recorded
       - img "Image slot"
-    - paragraph: Projects
-    - heading "Active in March" [level=2]
+    - paragraph: Documents
+    - heading "Updated in March" [level=2]
     - article:
-      - heading "Project Atlas" [level=3]:
-        - link "Project Atlas":
+      - heading "Annual report 2026" [level=3]:
+        - link "Annual report 2026":
           - /url: "#"
-      - paragraph: Up to 400 members
-      - text: From ¤280 per unit
+      - paragraph: Project Atlas · Updated 4 Mar 2027
+      - text: 3 open requests
     - article:
-      - heading "Project Cedar" [level=3]:
-        - link "Project Cedar":
+      - heading "Quality checklist" [level=3]:
+        - link "Quality checklist":
           - /url: "#"
-      - paragraph: Up to 220 members
-      - text: From ¤380 per unit
+      - paragraph: Project Cedar · Updated 1 Mar 2027
+      - text: 1 open request
     - article:
-      - heading "Project Delta" [level=3]:
-        - link "Project Delta":
+      - heading "Process guide" [level=3]:
+        - link "Process guide":
           - /url: "#"
-      - paragraph: Up to 150 members
-      - text: From ¤320 per unit
-    - region "Start before the spring schedule fills up":
-      - heading "Start before the spring schedule fills up" [level=2]
-      - link "Start a free trial":
+      - paragraph: Project Delta · Updated 2 Mar 2027
+      - text: No open requests
+    - region "Ready to send your first request?":
+      - heading "Ready to send your first request?" [level=2]
+      - link "Start a request":
         - /url: "#"
   - text: © 2026 Brand name
   - link "Privacy":

@@ -6,16 +6,16 @@
         - link "الرئيسية":
           - /url: "#"
       - listitem:
-        - link "المشاريع":
+        - link "المستندات":
           - /url: "#"
       - listitem:
-        - link "المنطقة الشمالية":
+        - link "التقارير":
           - /url: "#"
-      - listitem: مشروع أطلس
+      - listitem: التقرير السنوي 2026
   - navigation "مسار التنقل":
     - list:
       - listitem:
-        - link "العودة إلى المنطقة الشمالية":
+        - link "العودة إلى التقارير":
           - /url: "#"
 - region "English":
   - paragraph: Breadcrumbs
@@ -25,14 +25,14 @@
         - link "Home":
           - /url: "#"
       - listitem:
-        - link "Projects":
+        - link "Documents":
           - /url: "#"
       - listitem:
-        - link "North region":
+        - link "Reports":
           - /url: "#"
-      - listitem: Project Atlas
+      - listitem: Annual report 2026
   - navigation "Breadcrumb":
     - list:
       - listitem:
-        - link "Back to North region":
+        - link "Back to Reports":
           - /url: "#"

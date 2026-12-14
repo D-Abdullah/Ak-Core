@@ -1,12 +1,12 @@
 - region "العربية":
   - paragraph: مؤشر انتظار
   - button "جارٍ الحفظ…"
-  - status: جارٍ التحقق من التوفر…
-  - status: جارٍ تحديث الأسعار — أقل من ثانيتين عادةً.
+  - status: جارٍ فحص الملف…
+  - status: جارٍ تحديث الإجماليات — أقل من ثانيتين عادةً.
   - paragraph: للانتظار الأطول من ثانيتين أو لتحميل صفحة كاملة استخدم الهيكل التمهيدي، لا مؤشر الانتظار.
 - region "English":
   - paragraph: Spinner
   - button "Saving…"
-  - status: Checking availability…
-  - status: Updating prices — usually under 2 seconds.
+  - status: Checking the file…
+  - status: Updating totals — usually under 2 seconds.
   - paragraph: For waits longer than 2 seconds or a full page load, use a skeleton, not a spinner.

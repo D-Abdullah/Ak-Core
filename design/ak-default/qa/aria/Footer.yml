@@ -17,7 +17,7 @@
       - link "الأسئلة الشائعة":
         - /url: "#"
     - listitem:
-      - link "سياسة الإلغاء":
+      - link "إمكانية الوصول":
         - /url: "#"
     - listitem:
       - link "تواصل معنا":
@@ -57,7 +57,7 @@
       - link "FAQ":
         - /url: "#"
     - listitem:
-      - link "Cancellation policy":
+      - link "Accessibility":
         - /url: "#"
     - listitem:
       - link "Contact us":

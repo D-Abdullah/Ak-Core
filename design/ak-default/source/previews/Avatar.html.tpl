@@ -7,7 +7,7 @@
   <span class="ak-avatar" data-size="md" role="img" aria-label="{{t:ليلى حسن، متصلة|Layla Hassan, online}}">{{t:ل|LH}}<span class="ak-avatar__status"></span></span>
   <span class="ak-avatar" data-size="lg" data-tone="neutral" role="img" aria-label="{{t:عضو بدون صورة|Member without photo}}">{{icon:user}}</span>
 </div>
-<div class="ak-avatars" role="group" aria-label="{{t:6 منظمين|6 organizers}}" data-ak-component="Avatar" data-ak-variant="group">
+<div class="ak-avatars" role="group" aria-label="{{t:6 مراجعين|6 reviewers}}" data-ak-component="Avatar" data-ak-variant="group">
   <span class="ak-avatar" aria-hidden="true">{{t:ع|AM}}</span><span class="ak-avatar" data-tone="neutral" aria-hidden="true">{{t:ل|LH}}</span><span class="ak-avatar" aria-hidden="true">{{t:ي|YN}}</span><span class="ak-avatar caption" data-tone="neutral" aria-hidden="true">+3</span>
 </div>
 <!--/PANEL-->

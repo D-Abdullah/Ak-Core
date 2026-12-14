@@ -1,8 +1,8 @@
 - region "العربية":
   - paragraph: فاصل
-  - paragraph: الدعم والتقارير مشمولان في الخطة القياسية.
+  - paragraph: التعليقات والمرفقات تبقى مع الطلب.
   - separator
-  - paragraph: الإلغاء مجاني حتى 7 أيام قبل تاريخ الاستحقاق.
+  - paragraph: الطلبات المغلقة تبقى في الأرشيف سنتين.
   - list:
     - listitem: الأحد 14 مارس 2027، 8:00 م
     - listitem: مشروع أطلس
@@ -11,9 +11,9 @@
   - button "تصدير"
 - region "English":
   - paragraph: Divider
-  - paragraph: Support and reports are included in the Standard plan.
+  - paragraph: Comments and attachments stay with the request.
   - separator
-  - paragraph: Cancellation is free up to 7 days before the due date.
+  - paragraph: Closed requests stay in the archive for 2 years.
   - list:
     - listitem: Sun 14 Mar 2027, 8:00 PM
     - listitem: Project Atlas

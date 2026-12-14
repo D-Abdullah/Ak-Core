@@ -1,7 +1,7 @@
 {
  "version": "1.0.0",
  "generator": "source/build.ts",
- "pairsChecked": 105,
+ "pairsChecked": 125,
  "modes": [
   "light",
   "dark",

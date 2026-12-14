@@ -1,21 +1,21 @@
 - region "العربية":
   - paragraph: جدول الأسعار
   - heading "الخطط" [level=2]
-  - group "عدد الوحدات":
-    - text: عدد الوحدات
+  - group "عدد الطلبات":
+    - text: عدد الطلبات
     - radio "حتى 150" [checked]
     - text: حتى 150
     - radio "حتى 400"
     - text: حتى 400
   - region "مقارنة الخطط":
-    - table "مقارنة الخطط لحتى 150 وحدة":
-      - caption: مقارنة الخطط لحتى 150 وحدة
+    - table "مقارنة الخطط لحتى 150 طلبًا":
+      - caption: مقارنة الخطط لحتى 150 طلبًا
       - rowgroup:
-        - row "الأساسية ‏280 ¤ للوحدة القياسية الأكثر اختيارًا ‏450 ¤ للوحدة المتقدمة ‏720 ¤ للوحدة":
+        - row "الأساسية ‏280 ¤ للطلب القياسية الأكثر اختيارًا ‏450 ¤ للطلب المتقدمة ‏720 ¤ للطلب":
           - cell
-          - columnheader "الأساسية ‏280 ¤ للوحدة"
-          - columnheader "القياسية الأكثر اختيارًا ‏450 ¤ للوحدة"
-          - columnheader "المتقدمة ‏720 ¤ للوحدة"
+          - columnheader "الأساسية ‏280 ¤ للطلب"
+          - columnheader "القياسية الأكثر اختيارًا ‏450 ¤ للطلب"
+          - columnheader "المتقدمة ‏720 ¤ للطلب"
       - rowgroup:
         - row "مدة الدعم 4 ساعات 6 ساعات 8 ساعات":
           - rowheader "مدة الدعم"
@@ -44,25 +44,25 @@
           - cell "اختيار المتقدمة":
             - link "اختيار المتقدمة":
               - /url: "#"
-  - paragraph: الأسعار شاملة الضريبة. الحد الأدنى 50 وحدة.
+  - paragraph: الأسعار شاملة الضريبة.
 - region "English":
   - paragraph: Pricing table
   - heading "Plans" [level=2]
-  - group "Unit count":
-    - text: Unit count
+  - group "Request volume":
+    - text: Request volume
     - radio "Up to 150" [checked]
     - text: Up to 150
     - radio "Up to 400"
     - text: Up to 400
   - region "Plan comparison":
-    - table "Plan comparison for up to 150 units":
-      - caption: Plan comparison for up to 150 units
+    - table "Plan comparison for up to 150 requests":
+      - caption: Plan comparison for up to 150 requests
       - rowgroup:
-        - row "Basic ¤280 per unit Standard Most chosen ¤450 per unit Advanced ¤720 per unit":
+        - row "Basic ¤280 per request Standard Most chosen ¤450 per request Advanced ¤720 per request":
           - cell
-          - columnheader "Basic ¤280 per unit"
-          - columnheader "Standard Most chosen ¤450 per unit"
-          - columnheader "Advanced ¤720 per unit"
+          - columnheader "Basic ¤280 per request"
+          - columnheader "Standard Most chosen ¤450 per request"
+          - columnheader "Advanced ¤720 per request"
       - rowgroup:
         - row "Support hours 4 hours 6 hours 8 hours":
           - rowheader "Support hours"
@@ -91,4 +91,4 @@
           - cell "Choose Advanced":
             - link "Choose Advanced":
               - /url: "#"
-  - paragraph: Prices include tax. Minimum 50 units.
+  - paragraph: Prices include tax.

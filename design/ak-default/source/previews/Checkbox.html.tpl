@@ -2,11 +2,11 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:مربع اختيار|Checkbox}}</p>
 <fieldset class="ak-fieldset" data-ak-component="Checkbox" data-ak-variant="group">
-  <legend class="label">{{t:خدمات إضافية|Add-on services}}</legend>
+  <legend class="label">{{t:فحوصات إضافية|Optional checks}}</legend>
   <label class="ak-check body-md"><input type="checkbox" class="pv-indeterminate" aria-checked="mixed"><span>{{t:الكل (2 من 4)|All (2 of 4)}}</span></label>
-  <label class="ak-check body-md"><input type="checkbox" checked><span class="ak-check__text"><span>{{t:مراجعة احترافية|Professional review}}</span><span class="ak-check__hint caption">{{t:6 ساعات، تقرير من 30 صفحة|6 hours, a 30-page report}}</span></span></label>
-  <label class="ak-check body-md"><input type="checkbox" checked><span>{{t:تدريب الفريق بإشراف|Supervised team training}}</span></label>
-  <label class="ak-check body-md"><input type="checkbox"><span>{{t:نسخة احتياطية يومية|Daily backup}}</span></label>
+  <label class="ak-check body-md"><input type="checkbox" checked><span class="ak-check__text"><span>{{t:مراجع ثانٍ|Second reviewer}}</span><span class="ak-check__hint caption">{{t:يضيف يوم عمل واحدًا|Adds 1 working day}}</span></span></label>
+  <label class="ak-check body-md"><input type="checkbox" checked><span>{{t:تدقيق قانوني|Legal check}}</span></label>
+  <label class="ak-check body-md"><input type="checkbox"><span>{{t:نسخة للأرشيف|Archive copy}}</span></label>
   <label class="ak-check body-md"><input type="checkbox" disabled aria-describedby="{{id:dh}}"><span class="ak-check__text"><span>{{t:ترجمة المستندات|Document translation}}</span><span class="ak-check__hint caption" id="{{id:dh}}">{{t:غير متاح في هذا المشروع|Not available in this project}}</span></span></label>
 </fieldset>
 <div class="ak-field">

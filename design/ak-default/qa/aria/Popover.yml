@@ -6,7 +6,7 @@
     - button "إغلاق"
     - textbox "رابط المشاركة": https://example.com/b/4812
     - button "نسخ الرابط"
-    - paragraph: يرى أي شخص لديه الرابط التاريخ والمشروع فقط، بدون الأسعار.
+    - paragraph: يرى أي شخص لديه الرابط العنوان والحالة فقط، بدون المستندات.
     - button "إيقاف الرابط"
 - region "English":
   - paragraph: Popover
@@ -16,5 +16,5 @@
     - button "Close"
     - textbox "Share link": https://example.com/b/4812
     - button "Copy link"
-    - paragraph: Anyone with the link sees the date and project only, not prices.
+    - paragraph: Anyone with the link sees the title and status only, not the documents.
     - button "Turn off link"

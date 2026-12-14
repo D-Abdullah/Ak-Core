@@ -259,7 +259,9 @@ const states = async (pg: any, c: string, mode: string) => {
     else if (h && h.ratio < h.min) add({ check: 'state-contrast', rule: 'hover-contrast', page: c, mode, detail: `${h.name} ${h.ratio}:1` });
     await pg.mouse.down(); const p = await pg.evaluate(`${STATE_RATIO}(${i})`); bump(`pressed checks (${mode})`);
     await pg.mouse.move(0, 0); await pg.mouse.up(); // leave before releasing: no click fires, the card's state is unchanged
-    if (p && !p.gradient && p.ratio < p.min) add({ check: 'state-contrast', rule: 'pressed-contrast', page: c, mode, detail: `${p.name} ${p.ratio}:1` });
+    // 1.0.0 content round 2 (Codex R-01): a pressed state over a background image is reported for review like hover, never skipped
+    if (p?.gradient) add({ check: 'state-contrast', rule: 'state-on-gradient', page: c, mode, detail: `${p.name} (pressed): background image under the text, check by eye` });
+    else if (p && p.ratio < p.min) add({ check: 'state-contrast', rule: 'pressed-contrast', page: c, mode, detail: `${p.name} ${p.ratio}:1` });
   }
 };
 
@@ -396,7 +398,7 @@ const RTL_PANEL = `(() => [...document.querySelectorAll('[dir="rtl"]')].filter((
 // Reflow, clipping, containment and the 24 px target at one width (each density; the RTL pass at the authored density)
 const reflow = async (pg: any, c: string, width: number, d: string, dir = 'ltr') => { const tag = `${width}@${d}${dir === 'rtl' ? '@rtl' : ''}`, mode = `${width}px`;
   const sw = await pg.evaluate('document.documentElement.scrollWidth'); bump(`reflow pages @${tag}`);
-  if (sw > width + 1) { const o: string[] = await pg.evaluate(OVERFLOWERS); add({ check: 'reflow', rule: 'horizontal-scroll', page: c, mode, density: d, dir, detail: `scrollWidth ${sw}; ${o.slice(0, 5).join(', ')}`, nodes: Math.max(1, o.length) }); }
+  if (sw > width + 1) { const o: string[] = await pg.evaluate(OVERFLOWERS); add({ check: 'reflow', rule: 'horizontal-scroll', page: c, mode, density: d, dir, detail: `scrollWidth ${sw}; ${[...new Set(o)].join(', ')}`, nodes: Math.max(1, o.length) }); } // every distinct overflowing node name, so an accepted detail pattern pins all of them (content round 2, Codex R-02)
   { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'reflow', rule: 'clipped-content', page: c, mode, density: d, dir, detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); } // one finding per page and width, counted (round 1, P2-01)
   { const k = await pg.evaluate(CONTAIN); bump(`ellipsis truncations @${tag}`, k.ellipsis); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'content-escapes' : 'text-clipped', page: c, mode, density: d, dir, detail: b }); }
   if (width === 320) for (const t of await pg.evaluate(TARGETS)) add({ check: 'target-size', rule: 'target-size', page: c, mode, density: d, dir, detail: t }); };

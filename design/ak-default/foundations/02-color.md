@@ -60,7 +60,7 @@ Minimum pairwise ΔE (OKLab × 100) across all 8 categorical colors, for normal 
 
 ## Contrast table
 
-WCAG 2.x ratio (✓ = meets the requirement for that mode) and APCA Lc (advisory). Requirements: text 4.5:1 (HC modes 7:1); large text 3:1 (HC 4.5:1); UI components, borders, focus rings and chart marks 3:1. Generated on every build; any ✗ fails the build.
+WCAG 2.x ratio (✓ = meets the requirement for that mode) and APCA Lc (advisory). Requirements: text 4.5:1 (HC modes 7:1); large text 3:1 (HC 4.5:1); UI components, control borders, focus rings and chart marks 3:1; separators (container and feedback borders, dividers, chart grid lines) at least 1.2:1 so they never vanish into their background (an AK Default floor, ASSUMPTION: WCAG 1.4.11 does not require 3:1 for borders that do not identify a control). Generated on every build; any ✗ fails the build.
 
 | Foreground | Background | Requirement | Light | Dark | HC | HC dark |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -169,3 +169,42 @@ WCAG 2.x ratio (✓ = meets the requirement for that mode) and APCA Lc (advisory
 | `color-dataviz-div-7` | `color-bg-surface` | UI ≥ 3 | 4.97 ✓ / Lc 73 | 10.13 ✓ / Lc -69 | 4.97 ✓ / Lc 73 | 10.68 ✓ / Lc -69.5 |
 | `color-text-disabled` | `color-bg-surface` | disabled (exempt) | 2.62 / Lc 50.5 | 2.65 / Lc -17.4 | 4.65 / Lc 71.5 | 4.80 / Lc -34.2 |
 | `color-action-disabled-text` | `color-action-disabled-bg` | disabled (exempt) | 2.34 / Lc 43 | 2.49 / Lc -16.8 | 4.65 / Lc 71.5 | 4.80 / Lc -34.2 |
+| `color-action-disabled-border` | `color-bg-surface` | disabled (exempt) | 1.38 / Lc 18.5 | 1.41 / Lc 0 | 4.65 / Lc 71.5 | 4.80 / Lc -34.2 |
+| `color-action-primary-text` | `color-action-primary-bg` | text ≥ 4.5 (HC ≥ 7) | 6.73 ✓ / Lc -86.5 | 8.48 ✓ / Lc 59.3 | 13.05 ✓ / Lc -100.9 | 15.80 ✓ / Lc 93 |
+| `color-action-primary-text` | `color-action-primary-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 7.98 ✓ / Lc -90.7 | 10.05 ✓ / Lc 67.4 | 16.36 ✓ / Lc -104.3 | 9.85 ✓ / Lc 66.3 |
+| `color-action-primary-text` | `color-action-primary-bg-active` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ / Lc -100.9 | 10.91 ✓ / Lc 71.6 | 16.36 ✓ / Lc -104.3 | 9.85 ✓ / Lc 66.3 |
+| `color-feedback-success-border` | `color-feedback-success-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.91 ✓ / Lc 34.6 | 1.91 ✓ / Lc -11.8 | 12.94 ✓ / Lc 97.6 | 10.95 ✓ / Lc -70.9 |
+| `color-feedback-success-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.03 ✓ / Lc 38.9 | 2.27 ✓ / Lc -14 | 12.94 ✓ / Lc 97.6 | 10.95 ✓ / Lc -70.9 |
+| `color-feedback-warning-border` | `color-feedback-warning-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.04 ✓ / Lc 37.4 | 1.83 ✓ / Lc -10.5 | 13.54 ✓ / Lc 98.6 | 10.31 ✓ / Lc -67.6 |
+| `color-feedback-warning-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.19 ✓ / Lc 42.4 | 2.13 ✓ / Lc -12.4 | 13.54 ✓ / Lc 98.6 | 10.31 ✓ / Lc -67.6 |
+| `color-feedback-danger-border` | `color-feedback-danger-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.10 ✓ / Lc 38.7 | 1.81 ✓ / Lc -10.3 | 13.91 ✓ / Lc 98.4 | 10.12 ✓ / Lc -66.7 |
+| `color-feedback-danger-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.26 ✓ / Lc 43.7 | 2.08 ✓ / Lc -12.1 | 13.91 ✓ / Lc 98.4 | 10.12 ✓ / Lc -66.7 |
+| `color-feedback-info-border` | `color-feedback-info-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.99 ✓ / Lc 36.4 | 1.87 ✓ / Lc -11 | 13.31 ✓ / Lc 98.1 | 10.59 ✓ / Lc -69 |
+| `color-feedback-info-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.12 ✓ / Lc 40.9 | 2.19 ✓ / Lc -13 | 13.31 ✓ / Lc 98.1 | 10.59 ✓ / Lc -69 |
+| `color-accent-subtle-border` | `color-accent-subtle` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.42 ✓ / Lc 18.4 | 1.90 ✓ / Lc -11.4 | 12.94 ✓ / Lc 97.3 | 12.74 ✓ / Lc -91.2 |
+| `color-accent-subtle-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.65 ✓ / Lc 28.2 | 2.23 ✓ / Lc -13.4 | 13.05 ✓ / Lc 97.8 | 15.80 ✓ / Lc -93.8 |
+| `color-border-default` | `color-bg-canvas` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.32 ✓ / Lc 15.4 | 1.49 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
+| `color-border-subtle` | `color-bg-canvas` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.22 ✓ / Lc 10.3 | 1.31 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
+| `color-border-default` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.38 ✓ / Lc 18.5 | 1.41 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
+| `color-border-subtle` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.27 ✓ / Lc 13.4 | 1.25 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
+| `color-border-overlay` | `color-bg-overlay` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.38 ✓ / Lc 18.5 | 1.24 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
+| `color-dataviz-grid` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.27 ✓ / Lc 13.4 | 1.25 ✓ / Lc 0 | 2.62 ✓ / Lc 50.5 | 2.79 ✓ / Lc -17.9 |
+
+**Coverage.** Every `color-*` role is in the table above or exempt with a reason; the build fails on a role that is neither (content round 2, Codex P1-01). Exempt roles:
+
+| Role | Why it has no contrast pair |
+| --- | --- |
+| `color-scrim` | dims the page behind a modal; never a foreground and never the only cue (the dialog has its own surface and border) |
+| `color-skeleton` | decorative loading placeholder: aria-hidden, the loading state is announced as text (role=status) |
+| `color-dataviz-seq-1` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
+| `color-dataviz-seq-2` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
+| `color-dataviz-seq-3` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
+| `color-dataviz-seq-4` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
+| `color-dataviz-seq-5` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
+| `color-dataviz-seq-6` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
+| `color-dataviz-seq-7` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
+| `color-dataviz-div-2` | diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI |
+| `color-dataviz-div-3` | diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI |
+| `color-dataviz-div-4` | diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI |
+| `color-dataviz-div-5` | diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI |
+| `color-dataviz-div-6` | diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI |

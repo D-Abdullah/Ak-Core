@@ -1,24 +1,24 @@
 - region "العربية":
   - paragraph: زر الإجراء العائم
-  - heading "الوحدات" [level=1]
+  - heading "الفرق" [level=1]
   - main:
     - list:
-      - listitem: ليلى حسن الطاولة 7
-      - listitem: عبد الرحمن محمد عبد العزيز الشريف الطاولة 4
+      - listitem: ليلى حسن الفريق 7
+      - listitem: عبد الرحمن محمد عبد العزيز الشريف الفريق 4
   - navigation "الأقسام":
     - button "الرئيسية"
-    - button "الوحدات"
+    - button "الفرق"
     - button "حسابي"
   - button "إضافة عضو"
 - region "English":
   - paragraph: Floating action button
-  - heading "Units" [level=1]
+  - heading "Teams" [level=1]
   - main:
     - list:
-      - listitem: Layla Hassan Table 7
-      - listitem: Alexandra Montgomery-Whitfield Table 4
+      - listitem: Layla Hassan Team 7
+      - listitem: Alexandra Montgomery-Whitfield Team 4
   - navigation "Sections":
     - button "Home"
-    - button "Units"
+    - button "Teams"
     - button "Account"
   - button "Add member"

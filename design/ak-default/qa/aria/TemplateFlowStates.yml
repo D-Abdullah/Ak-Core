@@ -2,79 +2,97 @@
   - paragraph: حالات الخطوات على الموقع
   - region "صفحة التفاصيل أثناء التحميل":
     - paragraph: صفحة التفاصيل أثناء التحميل
-    - status: جارٍ تحميل المشروع
+    - status: جارٍ تحميل المستند
   - region "خطأ في النموذج":
     - paragraph: خطأ في النموذج
     - alert:
-      - strong: راجع حقلًا واحدًا قبل الدفع
+      - strong: راجع حقلًا واحدًا قبل الإرسال
       - list:
         - listitem:
-          - link "وافق على شروط الخدمة للمتابعة":
+          - link "أكّد أن البيانات صحيحة للمتابعة":
             - /url: "#templateflowstates-ar-tc"
-    - checkbox "أوافق على شروط الخدمة وسياسة الإلغاء" [invalid]
-    - text: أوافق على شروط الخدمة وسياسة الإلغاء وافق على الشروط لنثبت موعدك. يمكنك قراءتها قبل الموافقة.
-    - button "دفع ‏24,300 ¤ الآن"
-  - region "فشل الدفع":
-    - paragraph: فشل الدفع
+    - checkbox "أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة" [invalid]
+    - text: أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة أكّد البيانات لنرسل طلبك. يمكنك الرجوع وتعديلها أولًا.
+    - button "إرسال الطلب"
+  - region "تعذّر الإرسال":
+    - paragraph: تعذّر الإرسال
     - alert:
-      - strong: لم يتم الدفع، ولم يُخصم أي مبلغ
-      - paragraph: رفض البنك العملية. بياناتك ما زالت في النموذج، وطلبك محفوظ لمدة 15 دقيقة.
+      - strong: لم يُرسل طلبك
+      - paragraph: لم يرد الخادم في الوقت المحدد. إجاباتك ما زالت في النموذج، ولم يُرسل أي شيء.
       - button "إعادة المحاولة"
-      - button "استخدام محفظة إلكترونية"
-  - region "الموعد لم يعد متاحًا":
-    - paragraph: الموعد لم يعد متاحًا
+      - button "حفظ كمسودة"
+  - region "تغيّر المستند":
+    - paragraph: تغيّر المستند
     - status:
-      - strong: امتلأ يوم 14 مارس للتو
-      - paragraph: اختياراتك الأخرى محفوظة. أقرب موعد متاح في مشروع أطلس هو 21 مارس.
-      - button "اختيار 21 مارس"
-      - button "عرض التقويم"
+      - strong: تغيّر التقرير السنوي 2026 بعد أن بدأت
+      - paragraph: إجاباتك محفوظة. راجع التغيير، ثم أرسل الطلب.
+      - button "مراجعة التغيير"
+      - button "الرجوع إلى البيانات"
   - region "بدون اتصال":
     - paragraph: بدون اتصال
     - status:
-      - paragraph: أنت غير متصل. اختياراتك محفوظة على هذا الجهاز، ويحتاج الدفع إلى اتصال. لم يُخصم أي مبلغ.
+      - paragraph: أنت غير متصل. إجاباتك محفوظة على هذا الجهاز، ويحتاج الإرسال إلى اتصال. لم يُرسل أي شيء.
     - button "إعادة المحاولة"
   - region "يلزم تسجيل الدخول":
     - paragraph: يلزم تسجيل الدخول
     - heading "سجّل دخولك لإكمال الطلب" [level=3]
-    - paragraph: انتهت جلستك بعد 30 دقيقة دون نشاط. اختياراتك محفوظة، لكن الموعد لم يعد محفوظًا لك؛ سنتحقق أنه ما زال متاحًا قبل الدفع.
+    - paragraph: انتهت جلستك بعد 30 دقيقة دون نشاط. إجاباتك محفوظة، وبعد تسجيل الدخول تعود إلى هذه الخطوة.
     - button "تسجيل الدخول"
+  - region "تم الإرسال":
+    - paragraph: تم الإرسال
+    - status:
+      - heading "أُرسل طلبك" [level=3]
+      - paragraph: رقم الطلب REQ-2026-004830. سنرد خلال يومَي عمل، ويمكنك متابعة حالته في صفحة الطلبات.
+      - link "عرض الطلب":
+        - /url: "#"
+      - link "العودة إلى الرئيسية":
+        - /url: "#"
 - region "English":
   - paragraph: Web flow states
   - region "Detail page loading":
     - paragraph: Detail page loading
-    - status: Loading project
+    - status: Loading document
   - region "Form error":
     - paragraph: Form error
     - alert:
-      - strong: Check 1 field before paying
+      - strong: Check 1 field before submitting
       - list:
         - listitem:
-          - link "Accept the terms of service to continue":
+          - link "Confirm the details are correct to continue":
             - /url: "#templateflowstates-en-tc"
-    - checkbox "I accept the terms of service and cancellation policy" [invalid]
-    - text: I accept the terms of service and cancellation policy Accept the terms so we can hold your date. You can read them first.
-    - button "Pay ¤24,300 now"
-  - region "Payment failed":
-    - paragraph: Payment failed
+    - checkbox "I confirm the details are correct and accept the terms of service" [invalid]
+    - text: I confirm the details are correct and accept the terms of service Confirm the details so we can send your request. You can go back and edit them first.
+    - button "Submit request"
+  - region "Submit failed":
+    - paragraph: Submit failed
     - alert:
-      - strong: Payment didn't go through and nothing was charged
-      - paragraph: Your bank declined it. Your details are still in the form and your request is held for 15 minutes.
+      - strong: Your request wasn't sent
+      - paragraph: The server didn't respond in time. Your answers are still in the form, and nothing was sent.
       - button "Try again"
-      - button "Use a mobile wallet"
-  - region "Date no longer free":
-    - paragraph: Date no longer free
+      - button "Save as draft"
+  - region "Document changed":
+    - paragraph: Document changed
     - status:
-      - strong: 14 March just filled up
-      - paragraph: Your other choices are kept. The nearest free date in Project Atlas is 21 March.
-      - button "Choose 21 March"
-      - button "Show calendar"
+      - strong: Annual report 2026 changed after you started
+      - paragraph: Your answers are kept. Review the change, then submit the request.
+      - button "Review the change"
+      - button "Back to details"
   - region "Offline":
     - paragraph: Offline
     - status:
-      - paragraph: You're offline. Your choices are saved on this device; payment needs a connection. Nothing was charged.
+      - paragraph: You're offline. Your answers are saved on this device; sending needs a connection. Nothing was sent.
     - button "Try again"
   - region "Sign-in required":
     - paragraph: Sign-in required
     - heading "Sign in to finish your request" [level=3]
-    - paragraph: Your session ended after 30 minutes without activity. Your choices are kept, but the date is no longer held for you; we'll check it's still free before you pay.
+    - paragraph: Your session ended after 30 minutes without activity. Your answers are kept; after you sign in you come back to this step.
     - button "Sign in"
+  - region "Submitted":
+    - paragraph: Submitted
+    - status:
+      - heading "Your request was sent" [level=3]
+      - paragraph: Request number REQ-2026-004830. We'll reply within 2 working days; you can follow its status on the Requests page.
+      - link "View request":
+        - /url: "#"
+      - link "Back to home":
+        - /url: "#"

@@ -2,9 +2,9 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:فاصل|Divider}}</p>
 <div data-ak-component="Divider" data-ak-variant="all">
-  <p class="body-sm">{{t:الدعم والتقارير مشمولان في الخطة القياسية.|Support and reports are included in the Standard plan.}}</p>
+  <p class="body-sm">{{t:التعليقات والمرفقات تبقى مع الطلب.|Comments and attachments stay with the request.}}</p>
   <hr class="ak-divider">
-  <p class="body-sm">{{t:الإلغاء مجاني حتى 7 أيام قبل تاريخ الاستحقاق.|Cancellation is free up to 7 days before the due date.}}</p>
+  <p class="body-sm">{{t:الطلبات المغلقة تبقى في الأرشيف سنتين.|Closed requests stay in the archive for 2 years.}}</p>
   <hr class="ak-divider" data-ak-variant="strong" aria-hidden="true">
   <ul class="ak-list body-sm"><li class="ak-list__item">{{icon:calendar}}<span>{{t:الأحد 14 مارس 2027، 8:00 م|Sun 14 Mar 2027, 8:00 PM}}</span></li><li aria-hidden="true"><hr class="ak-divider" data-ak-variant="inset"></li><li class="ak-list__item">{{icon:map-pin}}<span>{{t:مشروع أطلس|Project Atlas}}</span></li></ul>
   <p class="ak-divider-label caption" role="separator" aria-label="{{t:أو|or}}"><span aria-hidden="true">{{t:أو|or}}</span></p>

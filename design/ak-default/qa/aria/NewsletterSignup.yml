@@ -1,6 +1,6 @@
 - region "العربية":
   - paragraph: الاشتراك في النشرة
-  - heading "مواعيد متاحة وعروض الموسم، مرة في الشهر" [level=3]
+  - heading "تحديثات المنتج وأدلة جديدة، مرة في الشهر" [level=3]
   - text: البريد الإلكتروني
   - textbox "البريد الإلكتروني" [invalid]: mona@example
   - button "اشترك"
@@ -9,7 +9,7 @@
   - status: أرسلنا رابط تأكيد إلى بريدك. افتحه لتفعيل الاشتراك.
 - region "English":
   - paragraph: Newsletter signup
-  - heading "Open dates and seasonal offers, once a month" [level=3]
+  - heading "Product updates and new guides, once a month" [level=3]
   - text: Email address
   - textbox "Email address" [invalid]: mona@example
   - button "Subscribe"

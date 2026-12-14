@@ -20,14 +20,14 @@ One document owns each ID type; other documents cite the ID and never copy its t
 
 ## 2. IDs and statuses
 
-- IDs: `<TYPE>-NNN`. FR has 3 digits (`FR-001`); NFR, DR, IR, SEC, ACC have 2 (`NFR-01`). Also `ADR-0001`, `RFC-001`, `US-001`, `RISK-001`, `SCR-001`, `CR-001`. IDs are stable and never reused.
+- IDs: `<TYPE>-NNN`. FR has 3 digits (`FR-001`); NFR, DR, IR, SEC, ACC have 2 (`NFR-01`). Also `ADR-0001`, `RFC-001`, `US-001`, `RISK-001`, `SCR-001`, `CR-001`. IDs are stable: a retired requirement keeps its ID with status `retired`. Do not give a retired ID to a new requirement (AK Default convention, not an AK-CORE rule).
 - Requirement status: `draft`, `reviewed`, `approved`, `changed`, `retired`.
-- Artifact or claim status: `PLANNED` (default), `IMPLEMENTED`, `VERIFIED`, `APPROVED`, `BLOCKED`, `NOT RUN`, `DEPRECATED`.
+- Artifact or claim status: `PLANNED` (default), `BACKEND-VERIFIED` (kernel modules only, at R1/R2), `IMPLEMENTED`, `VERIFIED`, `APPROVED`, `BLOCKED`, `NOT RUN`, `DEPRECATED` (AK-CORE 0.1; AGENTS.md rule 3).
 - ADR status: `proposed`, `accepted`, `superseded by ADR-XXXX`, `deprecated`.
 
 ## 3. Claim labels
 
-Every external fact (version, price, feature, law) and every number carries a label:
+Every external fact (version, price, feature, law) carries a verification label (AK-CORE 0.1). In a client proposal every number also has a source or is labelled as an estimate with its assumption (AK-CORE 5.3.1). Convention (not an AK-CORE rule): a threshold or figure set without a source gets an `ASSUMPTION` label, so readers can tell a target from a measured fact.
 
 | Label | Use | Tone |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Approval never implies verification. Never invent facts, prices, versions, laws 
 - EARS patterns: "The system shall …"; "When <trigger>, the system shall …"; "While <state>, the system shall …"; "If <condition>, then the system shall …"; "Where <feature is enabled>, the system shall …".
 - Banned unless a number follows: fast, easy, user-friendly, secure, scalable, robust, seamless, etc., soon, as needed, and/or.
 - Fields of every requirement: ID, statement, rationale, source, priority (`Must@R1`, `Should@R1`, `Could@R2`, `Won't@R1`), acceptance criteria (Given / When / Then), owner, status.
-- Every NFR: metric, threshold, measurement method, environment (e.g. "p95 load time ≤ 1.5 s, load test 200 virtual users, staging").
+- Every NFR: quality characteristic (ISO/IEC 25010:2023), metric, threshold, measurement method, environment (e.g. "performance efficiency: p95 load time ≤ 1.5 s, load test with 200 virtual users, staging").
 - Verification method per requirement: Test (T), Inspection (I), Analysis (A), Demonstration (D). Zero untestable statements.
 - Traceability chain: business item (BG/BR) → CAP/FEAT/JRN → FR/NFR/DR → MOD/ENT/API/PAGE → TEST → EVIDENCE. An orphan is a defect.
 
@@ -67,16 +67,17 @@ When the document is a page or artifact, build it from AK Default tokens and com
 2. Change log table: version, date, author, change.
 3. Numbered section headings (`1. Scope`, `2. …`).
 4. Requirement table: ID | Statement | Rationale | Source | Priority | Acceptance (Given/When/Then) | Owner | Status. IDs are row headers.
-5. NFR table: ID | Statement | Metric | Threshold | Method | Environment | Verification | Claim.
+5. NFR table: ID | Statement | Quality characteristic | Metric | Threshold | Method | Environment | Verification | Claim. The requirement table names the verification method (T, I, A, D) in the Acceptance cell.
 6. Traceability table; claim labels and statuses as status tags with visible text (colour is extra).
 7. Callouts: decisions (ADR) as an info alert, risks as a warning alert.
 8. Open questions with owner and due date; sign-off block last.
+9. States: loading (skeleton in the page shape), empty (no requirements yet), load error (with a support reference) and no access, each with a way out.
 
 Design rules:
 - Use CSS custom properties only (`var(--color-text-primary)`, `var(--space-stack-md)`); no raw hex, px or ms values. Neutral surfaces; one primary action per view at most.
-- Every table has a caption, `th scope` headers and sits in a labelled, focusable scroll region so narrow screens scroll the table, not the page.
+- Every table has `th scope` headers and sits in a labelled, focusable scroll region so narrow screens scroll the table, not the page; a table directly under its section heading takes its name from the heading, other tables have a caption.
 - Four modes must work: light, dark, high contrast, high-contrast dark. Text contrast WCAG 2.2 AA or better.
-- Print: hide navigation and page actions; do not split table rows, callouts or the sign-off block across pages; headings stay with their content.
+- Print: hide the breadcrumbs and page actions; do not split a table row, a callout or the sign-off block across pages (a long table continues on the next page); headings stay with their content.
 
 ## 8. Language and direction
 

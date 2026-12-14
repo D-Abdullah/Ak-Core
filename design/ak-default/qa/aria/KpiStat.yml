@@ -6,7 +6,7 @@
     - strong: +12%
     - text: مقارنة بفبراير
   - img "اتجاه صاعد خلال 6 أشهر"
-  - paragraph: نسبة الإلغاء
+  - paragraph: نسبة التأخر
   - paragraph: 4.8%
   - paragraph:
     - strong: +1.1 نقطة
@@ -22,7 +22,7 @@
     - strong: +12%
     - text: vs February
   - img "Rising trend over 6 months"
-  - paragraph: Cancellation rate
+  - paragraph: Overdue rate
   - paragraph: 4.8%
   - paragraph:
     - strong: +1.1 pts

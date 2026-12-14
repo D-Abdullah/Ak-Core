@@ -1,17 +1,17 @@
 - region "العربية":
   - paragraph: تنبيه
   - status:
-    - strong: تتغير أسعار الخطط يوم 1 يناير 2027
-    - paragraph: الطلبات المؤكدة قبل هذا التاريخ تحتفظ بسعرها الحالي.
+    - strong: تتغير قواعد المراجعة يوم 1 يناير 2027
+    - paragraph: الطلبات المرسلة قبل هذا التاريخ تتبع القواعد الحالية.
     - button "إغلاق التنبيه"
   - status:
-    - strong: تم استيراد 180 عضوًا
-    - paragraph: وصلت الدعوات إلى 172 عضوًا. 8 عناوين بحاجة إلى مراجعة.
-    - button "مراجعة 8 أرقام"
+    - strong: تم استيراد 180 سجلًا
+    - paragraph: 172 سجلًا جاهزة. 8 سجلات ينقصها حقل مطلوب.
+    - button "مراجعة 8 سجلات"
   - status:
-    - strong: باقي 3 أيام على موعد الدفعة الثانية
-    - paragraph: إذا لم تُدفع ‏28,350.00 ¤ قبل 7 مارس يُلغى الطلب تلقائيًا.
-    - button "الدفع الآن"
+    - strong: باقي 3 أيام على موعد الرد
+    - paragraph: إذا لم تُجب عن سؤال المراجع قبل 7 مارس يُغلق الطلب تلقائيًا.
+    - button "الرد الآن"
   - alert:
     - strong: تعذّر حفظ التغييرات
     - paragraph: انقطع الاتصال بالخادم. تعديلاتك ما زالت في النموذج.
@@ -19,17 +19,17 @@
 - region "English":
   - paragraph: Alert
   - status:
-    - strong: Plan prices change on 1 January 2027
-    - paragraph: Requests confirmed before then keep their current price.
+    - strong: Review rules change on 1 January 2027
+    - paragraph: Requests sent before then follow the current rules.
     - button "Dismiss alert"
   - status:
-    - strong: 180 members imported
-    - paragraph: Invitations reached 172 members. 8 addresses need review.
-    - button "Review 8 numbers"
+    - strong: 180 records imported
+    - paragraph: 172 records are ready. 8 records are missing a required field.
+    - button "Review 8 records"
   - status:
-    - strong: Second payment due in 3 days
-    - paragraph: If ¤28,350.00 isn't paid by 7 March, the request is canceled automatically.
-    - button "Pay now"
+    - strong: Reply due in 3 days
+    - paragraph: If the reviewer's question isn't answered by 7 March, the request closes automatically.
+    - button "Reply now"
   - alert:
     - strong: Changes couldn't be saved
     - paragraph: The server connection dropped. Your edits are still in the form.

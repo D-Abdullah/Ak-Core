@@ -27,30 +27,33 @@ The fixtures are **domain-free** (1.0.0 content pass, CONFLICT-PREP-023): they d
 
 ## Requests
 
-| ID | Requester (EN / AR) | Title | Project | Due | Units | Total | Paid | Balance | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `REQ-2026-004812` | Layla Hassan / ليلى حسن | Annual report review / مراجعة التقرير السنوي | Project Atlas / مشروع أطلس | Sun 14 Mar 2027, 8:00 PM | 180 | ¤81,000.00 | ¤24,300.00 (30%) | ¤56,700.00 | Confirmed; second payment due |
-| `REQ-2026-004815` | Example Organization Ltd. / شركة المثال المحدودة | Team workshop / ورشة الفريق | Project Cedar / مشروع الأرز | Fri 19 Mar 2027 | 120 | ¤45,600.00 | ¤0.00 | ¤45,600.00 | In review |
-| `REQ-2026-004821` | Alexandra Montgomery-Whitfield (long-name test) | Data export / تصدير البيانات | — | Sun 14 Mar 2027 | — | ¤12,450.00 | ¤12,450.00 | ¤0.00 | Confirmed |
+| ID | Requester (EN / AR) | Title | Project | Due | Items | Estimate | Final | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `REQ-2026-004812` | Layla Hassan / ليلى حسن | Annual report review / مراجعة التقرير السنوي | Project Atlas / مشروع أطلس | Sun 14 Mar 2027, 8:00 PM | 3 | ¤81,000.00 | ¤81,000.00 | Confirmed; reviewer's question awaits a reply by 7 March |
+| `REQ-2026-004815` | Example Organization Ltd. / شركة المثال المحدودة | Policy update / تحديث السياسة | Project Cedar / مشروع الأرز | Fri 19 Mar 2027 | 2 | ¤45,600.00 | ¤0.00 | In review |
+| `REQ-2026-004821` | Alexandra Montgomery-Whitfield (long-name test) | Data export / تصدير البيانات | — | Sun 14 Mar 2027 | — | ¤12,450.00 | ¤12,450.00 | Confirmed |
+| `REQ-2026-004830` | Layla Hassan / ليلى حسن | Annual report 2026, second review / مراجعة ثانية للتقرير السنوي 2026 | Project Atlas / مشروع أطلس | — | 2 files | — | — | Submitted (TemplateFlowStates confirmation) |
+
+Totals: the three dated requests amount to **¤139,050.00** (TemplateAdminList KPI "Requests value", DataGridAdvanced March group).
 
 ## REQ-2026-004812 in detail
 
-- Standard plan: ¤450 per unit × 180 = **¤81,000.00**, tax 14% included (**¤9,947.37** of the total; shown rounded as ¤9,947).
-- First payment 30% = **¤24,300.00** (paid). Balance **¤56,700.00** = two payments of **¤28,350.00**: the second is due **7 March 2027**, the last before the due date.
-- Cancellation is free up to 7 days before the due date; "today" (4 March) is 10 days before, so cancelling now refunds the **¤24,300.00** paid.
+- Document: Annual report 2026 (48 pages, owner Omar Nabil, updated 4 March 2027). Reviewer: Omar Nabil. Attachments: 2 files.
+- The reviewer asked a question on 3 March; the requester's reply is due **7 March 2027** ("Reply due in 3 days" on 4 March).
+- The request can be edited until the review starts; after that the requester adds a comment and the reviewer updates the request.
 
 ## Projects
 
-| Project (EN / AR) | Members | From (per unit) | Storage | Cancellation |
-| --- | --- | --- | --- | --- |
-| Project Atlas / مشروع أطلس | 100–400 | ¤280 (Basic; Standard 450, Advanced 720) | 120 GB, included | Free up to 7 days before |
-| Project Cedar / مشروع الأرز | up to 220 | ¤380 | — | — |
-| Project Delta / مشروع دلتا | up to 150 | ¤320 | — | — |
+| Project (EN / AR) | Owner | Open requests | Updated |
+| --- | --- | --- | --- |
+| Project Atlas / مشروع أطلس | Omar Nabil | 12 | 4 Mar 2027 |
+| Project Cedar / مشروع الأرز | Sara Ali | 5 | 2 Mar 2027 |
+| Project Delta / مشروع دلتا | Omar Nabil | 3 | 25 Feb 2027 |
 
 ## Other fixtures
 
-- Plans are per project. PricingTable shows Project Atlas's plans (Basic 280, Standard 450, Advanced 720 per unit); each project's "From" price is its own Basic plan.
-- Invoices use `INV-2026-0004xx` and belong to the invoices story in DataGrid, not to the requests above. KPI figures (KpiStat, ChartKit: yearly requests, monthly revenue) are illustrative aggregates for the whole workspace, not sums of the three requests above.
+- Plans (PricingTable, Card, PriceDisplay) are priced per request: Basic ¤280, Standard ¤450, Advanced ¤720; prices include tax and no rate is shown (no market tax rate in samples).
+- Invoices use `INV-2026-0004xx` and belong to the invoices story in DataGrid, not to the requests above. KPI figures (KpiStat, ChartKit: yearly requests, monthly totals) are illustrative aggregates for the whole workspace, not sums of the three requests above.
 - Documents use the AK-Core ID scheme (`BR-01`, `FR-001`, `NFR-01`, `ADR-0001`; foundation `11-document-standards.md`); IDs in samples are fictional.
 - Support references use `ERR-xxxx-xx`. Times shown "now" use 10:42 AM; "today" is 4 March 2027 in APP and Admin samples.
 

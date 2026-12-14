@@ -1,20 +1,20 @@
 - region "العربية":
   - paragraph: نص متعدد الأسطر
   - text: تفاصيل الطلب
-  - textbox "تفاصيل الطلب": ورشة عمل لـ 18 عضوًا يوم الخميس. نحتاج غرفة اجتماعات بشاشة، ونسخًا مطبوعة من التقرير، ورابطًا للحضور عن بُعد.
+  - textbox "تفاصيل الطلب": راجعوا القسم 3 من التقرير السنوي. تغيّرت أرقام الجدول 2 بعد آخر تصدير، ويجب أن يطابقها الملخص.
   - text: 97 / 500 سبب الإلغاء
   - textbox "سبب الإلغاء" [invalid]
-  - paragraph: اكتب السبب في جملة واحدة على الأقل حتى نتمكن من مراجعة الاسترداد
+  - paragraph: اكتب السبب في جملة واحدة على الأقل ليعرف المراجع ما حدث
   - text: ملاحظات داخلية
   - textbox "ملاحظات داخلية" [disabled]
   - paragraph: يحررها فريق العمليات فقط
 - region "English":
   - paragraph: Textarea
   - text: Request details
-  - textbox "Request details": Workshop for 18 members on Thursday. We need a meeting room with a screen, printed copies of the report and a link for remote attendees.
-  - text: 108 / 500 Reason for cancelling
-  - textbox "Reason for cancelling" [invalid]
-  - paragraph: Add at least one sentence so we can review the refund
+  - textbox "Request details": Please review section 3 of the annual report. The figures in table 2 changed after the last export, and the summary must match them.
+  - text: 108 / 500 Reason for canceling
+  - textbox "Reason for canceling" [invalid]
+  - paragraph: Add at least one sentence so the reviewer knows what happened
   - text: Internal notes
   - textbox "Internal notes" [disabled]
   - paragraph: Only the operations team can edit these

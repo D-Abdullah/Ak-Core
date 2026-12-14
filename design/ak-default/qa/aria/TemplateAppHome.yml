@@ -5,13 +5,13 @@
   - main:
     - article:
       - paragraph: الطلب القادم
-      - heading "مشروع أطلس" [level=2]
+      - heading "مراجعة التقرير السنوي" [level=2]
       - paragraph: الأحد 14 مارس، 8:00 م
-      - paragraph: الدفعة الثانية خلال 3 أيام
-      - button "دفع ‏28,350 ¤"
+      - paragraph: الرد مستحق خلال 3 أيام
+      - button "الرد على المراجع"
     - group "إجراءات سريعة":
-      - button "الوحدات"
-      - button "الفواتير"
+      - button "الملفات"
+      - button "طلب جديد"
   - navigation "الأقسام":
     - button "الرئيسية"
     - button "بحث"
@@ -24,13 +24,13 @@
   - main:
     - article:
       - paragraph: Next request
-      - heading "Project Atlas" [level=2]
+      - heading "Annual report review" [level=2]
       - paragraph: Sun 14 Mar, 8:00 PM
-      - paragraph: Second payment in 3 days
-      - button "Pay ¤28,350"
+      - paragraph: Reply due in 3 days
+      - button "Reply to the reviewer"
     - group "Quick actions":
-      - button "Units"
-      - button "Invoices"
+      - button "Files"
+      - button "New request"
   - navigation "Sections":
     - button "Home"
     - button "Search"

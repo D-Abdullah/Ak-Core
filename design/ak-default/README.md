@@ -69,7 +69,7 @@ Swap procedure and the re-validation checklist: *Brand layer* section.
 
 ## Documents
 
-Requirements, specification and project documents (BRS, PRD, SRS, TRD; a BRD is written as a BRS) use the `TemplateDocument` card as their page layout and follow `foundations/11-document-standards.md`: header block and change log, numbered sections, requirement and NFR tables with stable IDs, traceability, claim labels shown as StatusTags, ADR and risk callouts, open questions and an owner-only sign-off. Arabic RTL and English LTR both work; print hides navigation and keeps tables whole. For claude.ai, the skill in `tooling/claude/claudeai/ak-default-documents/` carries the same rules.
+Requirements, specification and project documents (BRS, PRD, SRS, TRD; a BRD is written as a BRS) use the `TemplateDocument` card as their page layout and follow `foundations/11-document-standards.md`: header block and change log, numbered sections, requirement and NFR tables with stable IDs, traceability, claim labels shown as StatusTags, ADR and risk callouts, open questions and an owner-only sign-off. Arabic RTL and English LTR both work; print hides the breadcrumbs and page actions and keeps each table row on one page. For claude.ai, the skill in `tooling/claude/claudeai/ak-default-documents/` carries the same rules.
 
 ## Iconography
 
@@ -95,6 +95,6 @@ Reject and redesign if any appears: a recolored SaaS template; gradient hero wit
 - `source/previews/*.html.tpl` + `source/docs.ts` — sources of the component cards and guidelines (generated into `components/`).
 - `exports/dtcg/ak-default.resolver.json` + `base`, `mode-*`, `density-*` sets — DTCG 2025.10, the only input for AK-Core code generation.
 - `exports/expo/theme.ts` — Expo / React Native theme (colors per mode, space, radius, density, springs, type).
-- `exports/prompt-digest.txt` — token digest for Claude Design master prompts. `exports/token-map.csv` — token ↔ DTCG path ↔ CSS variable ↔ TS key (the key in `exports/expo/theme.ts`, `[mode]`/`[density]` = the active one; empty for web-only tokens; the build checks that every key resolves). `exports/fonts/` — self-hosting contract.
+- `exports/prompt-digest.txt` — token digest for Claude Design master prompts; it holds descriptive reference data only. A prompt includes it as clearly delimited data (for example inside a fenced block or a tag that marks it as reference data), never as part of the model's own instructions (1.0.0 content round 2, Codex R-03). `exports/token-map.csv` — token ↔ DTCG path ↔ CSS variable ↔ TS key (the key in `exports/expo/theme.ts`, `[mode]`/`[density]` = the active one; empty for web-only tokens; the build checks that every key resolves). `exports/fonts/` — self-hosting contract.
 - `source/` — `model.ts` (the only hand-edited values), `build.ts` (`node source/build.ts`; fails on contrast, CVD, tier or raw-value violations), `checks.ts`, `color.ts`, `viz-solve.ts`.
 - Foundation pages: `TypeSpecimen`, `ColorRoles`, `DataViz`.

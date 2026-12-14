@@ -1,18 +1,18 @@
 - region "العربية":
   - paragraph: شريط الدعوة لاتخاذ إجراء
-  - region "ابدأ قبل امتلاء جدول الربيع":
-    - heading "ابدأ قبل امتلاء جدول الربيع" [level=2]
-    - paragraph: 12 تاريخًا متاحًا في مارس وأبريل 2027.
-    - link "ابدأ تجربة مجانية":
+  - region "هل أنت مستعد لإرسال طلبك الأول؟":
+    - heading "هل أنت مستعد لإرسال طلبك الأول؟" [level=2]
+    - paragraph: يستغرق بضع دقائق، ويمكنك حفظ مسودة في أي خطوة.
+    - link "ابدأ طلبًا":
       - /url: "#"
-    - link "اطلب عرضًا توضيحيًا":
+    - link "تواصل معنا":
       - /url: "#"
 - region "English":
   - paragraph: CTA band
-  - region "Start before the spring schedule fills up":
-    - heading "Start before the spring schedule fills up" [level=2]
-    - paragraph: 12 dates left in March and April 2027.
-    - link "Start a free trial":
+  - region "Ready to send your first request?":
+    - heading "Ready to send your first request?" [level=2]
+    - paragraph: It takes a few minutes, and you can save a draft at any step.
+    - link "Start a request":
       - /url: "#"
-    - link "Request a demo":
+    - link "Contact us":
       - /url: "#"

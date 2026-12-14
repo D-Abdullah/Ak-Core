@@ -16,8 +16,8 @@
   <p class="ak-field__error caption" id="{{id:ce}}">{{icon:alert-octagon}}<span>{{t:أكمل نطاق البريد، مثل <bdi>name@example.com</bdi>|Add the domain, for example <bdi>name@example.com</bdi>}}</span></p>
 </div>
 <div class="ak-field" data-ak-component="FormField" data-ak-variant="counter">
-  <label class="ak-field__label label" for="{{id:d}}">{{t:ملاحظة للمنظّم|Note to the organizer}}</label>
+  <label class="ak-field__label label" for="{{id:d}}">{{t:ملاحظة للمراجع|Note to the reviewer}}</label>
   <div class="ak-control" data-multiline><textarea id="{{id:d}}" maxlength="280" aria-describedby="{{id:dc}}">{{t:نحتاج نسخة بخط كبير من التقرير لعضو يستخدم قارئ شاشة.|We need a large-print copy of the report for a member who uses a screen reader.}}</textarea></div>
-  <div class="ak-field__meta"><span class="caption ak-field__hint">{{t:لا تكتب بيانات بطاقة الدفع هنا|Never add card details here}}</span><span class="ak-field__counter caption" id="{{id:dc}}">{{t:63 / 280|63 / 280}}</span></div>
+  <div class="ak-field__meta"><span class="caption ak-field__hint">{{t:لا تكتب كلمات المرور هنا|Never add passwords here}}</span><span class="ak-field__counter caption" id="{{id:dc}}">{{t:63 / 280|63 / 280}}</span></div>
 </div>
 <!--/PANEL-->

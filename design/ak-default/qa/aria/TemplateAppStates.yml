@@ -15,8 +15,8 @@
     - paragraph: الرئيسية
     - main:
       - heading "لا توجد طلبات قادمة" [level=3]
-      - paragraph: أرسل طلبًا وستجد هنا موعده والدفعات والتذكيرات.
-      - button "استكشاف المشاريع"
+      - paragraph: أرسل طلبًا وستجد هنا موعده وحالته والتذكيرات.
+      - button "إنشاء طلب"
     - navigation "الأقسام":
       - button "الرئيسية"
       - button "بحث"
@@ -30,7 +30,7 @@
         - paragraph: أنت غير متصل. تعرض الصفحة آخر نسخة محفوظة من 10:42 ص، وسيُرسَل تعديل واحد معلّق عند عودة الاتصال.
       - article:
         - heading "مشروع أطلس" [level=3]
-        - paragraph: الأحد 14 مارس 2027، 8:00 م · 180 وحدة
+        - paragraph: الأحد 14 مارس 2027، 8:00 م · 3 عناصر
     - navigation "الأقسام":
       - button "الرئيسية"
       - button "بحث"
@@ -79,8 +79,8 @@
     - paragraph: Home
     - main:
       - heading "No upcoming requests" [level=3]
-      - paragraph: Send a request and its date, payments and reminders appear here.
-      - button "Explore projects"
+      - paragraph: Send a request and its date, status and reminders appear here.
+      - button "Create a request"
     - navigation "Sections":
       - button "Home"
       - button "Search"
@@ -94,7 +94,7 @@
         - paragraph: You're offline. This page shows the copy saved at 10:42 AM; 1 change will be sent when you're back online.
       - article:
         - heading "Project Atlas" [level=3]
-        - paragraph: Sun 14 Mar 2027, 8:00 PM · 180 units
+        - paragraph: Sun 14 Mar 2027, 8:00 PM · 3 items
     - navigation "Sections":
       - button "Home"
       - button "Search"

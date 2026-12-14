@@ -20,14 +20,14 @@ One document owns each ID type; other documents cite the ID and never copy its t
 
 - Format `<TYPE>-NNN`. `FR` uses 3 digits (`FR-001`); `NFR`, `DR`, `IR`, `SEC`, `ACC` use 2 (`NFR-01`) (AK-CORE 0.4).
 - Other schemes: `ADR-NNNN`, `RFC-NNN`, `US-NNN`, `RISK-NNN`, `SCR-###` (schema change), `CR-NNN` (change request; general format per CONFLICT-PREP-024) (AK-CORE Part D, 12.6).
-- IDs are stable and never reused; a retired requirement keeps its ID with status `retired`.
+- IDs are stable: a retired requirement keeps its ID with status `retired` (AK-CORE 5.2). Not giving a retired ID to a new requirement is an AK Default convention (ASSUMPTION: AK-CORE does not state it; content round 2, DDC-11).
 - Example IDs in fenced `example` blocks and in samples are fictional (AK-CORE 0.4).
 
 ## 3. Statuses
 
 | Applies to | Values | Source |
 | --- | --- | --- |
-| Artifact or claim | `PLANNED` (default), `IMPLEMENTED` (path + commit), `VERIFIED` (command + result + environment + date), `APPROVED` (approver + date + scope), `BLOCKED`, `NOT RUN`, `DEPRECATED` | AK-CORE 0.1 |
+| Artifact or claim | `PLANNED` (default), `BACKEND-VERIFIED` (kernel modules only, at R1/R2: backend checks passed, full gate pending), `IMPLEMENTED` (path + commit), `VERIFIED` (command + result + environment + date), `APPROVED` (approver + date + scope), `BLOCKED`, `NOT RUN`, `DEPRECATED` | AK-CORE 0.1; AGENTS.md rule 3 (`PLANNED` → `IMPLEMENTED` → `BACKEND-VERIFIED` → `VERIFIED` → `APPROVED`) |
 | Requirement | `draft`, `reviewed`, `approved`, `changed`, `retired` | AK-CORE 5.2 |
 | ADR | `proposed`, `accepted`, `superseded by ADR-XXXX`, `deprecated` | AK-CORE D.1 |
 | Review finding | `blocker`, `major`, `minor` (+ `nit`, `question`) | AK-CORE 5.8 |
@@ -36,7 +36,7 @@ Show a status as a `StatusTag`: the text is always there, the tone is extra.
 
 ## 4. Claim labels
 
-Every external fact (version, price, provider feature, law) and every number carries a label; a number without a source is an estimate that states its assumption (AK-CORE 0.1, 5.3.1).
+Every external fact (version, price, provider feature, law) carries a verification label (AK-CORE 0.1). In a client proposal every number also has a source or is labelled as an estimate with its assumption (AK-CORE 5.3.1, rule 7); that rule is specific to the proposal. Requirement thresholds follow AK-CORE 5.2 (a metric, a threshold, a method and an environment). AK Default convention (ASSUMPTION, not an AK-CORE rule): a threshold or sample figure set without a source is shown with an `ASSUMPTION` label, so the reader can tell a target from a measured fact.
 
 | Label | Meaning | StatusTag tone |
 | --- | --- | --- |
@@ -68,11 +68,11 @@ Chain: `CP → BG/BR → CAP/FEAT/JRN → FR/NFR/DR → MOD/ENT/API/PAGE → TES
 2. Change log table: version, date, author, change.
 3. Numbered sections (`1. Scope`, `2. …`) following the skeleton of the document type.
 4. Requirement table: ID | Statement | Rationale | Source | Priority | Acceptance (Given/When/Then) | Owner | Status. IDs are row headers.
-5. NFR table: ID | Statement | Metric | Threshold | Method | Environment | Verification | Claim.
+5. NFR table: ID | Statement | Quality characteristic (ISO/IEC 25010:2023) | Metric | Threshold | Method | Environment | Verification | Claim. The requirement table also names the verification method (T, I, A or D) in its Acceptance cell.
 6. Traceability table, claim labels as StatusTags, ADR and risk callouts (Alert: info for decisions, warning for risks), open questions with owner and due date.
 7. Sign-off block: owner-only approval, pending until the owner records it.
 
-Every table sits in a labelled, focusable scroll region with a caption. Print: navigation and actions are hidden; tables, callouts and the sign-off block do not split across pages.
+Every table sits in a labelled, focusable scroll region; a table directly under its section heading takes its name from that heading (no repeated caption), other tables have a caption. The page has loading, empty, error and no-access states, each with a way out (the "Document states" part of the TemplateDocument card). Print: the breadcrumbs and page actions are hidden; a table row, a callout, the header block and the sign-off block do not split across pages (a long table continues on the next page).
 
 ## 8. Section skeletons
 

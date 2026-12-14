@@ -1,7 +1,7 @@
 - region "العربية":
   - paragraph: نموذج التواصل
-  - form "اطلب عرض سعر":
-    - heading "اطلب عرض سعر" [level=2]
+  - form "أرسل طلبًا":
+    - heading "أرسل طلبًا" [level=2]
     - alert:
       - strong: راجع حقلين قبل الإرسال
       - list:
@@ -21,9 +21,9 @@
     - textbox "تاريخ البدء" [invalid]:
       - /placeholder: DD/MM/YYYY
     - paragraph: يوم/شهر/سنة
-    - paragraph: اختر تاريخًا لنتحقق من التوفر
-    - text: عدد الوحدات (اختياري)
-    - textbox "عدد الوحدات (اختياري)": "180"
+    - paragraph: اختر تاريخًا لنخطط للعمل
+    - text: عدد العناصر (اختياري)
+    - textbox "عدد العناصر (اختياري)": "180"
     - group "كيف نتواصل معك؟":
       - text: كيف نتواصل معك؟
       - radio "تطبيق مراسلة" [checked]
@@ -38,8 +38,8 @@
     - text: نرد خلال ساعتين في أوقات العمل.
 - region "English":
   - paragraph: Contact form
-  - form "Ask for a quote":
-    - heading "Ask for a quote" [level=2]
+  - form "Send a request":
+    - heading "Send a request" [level=2]
     - alert:
       - strong: Check 2 fields before sending
       - list:
@@ -59,9 +59,9 @@
     - textbox "Start date" [invalid]:
       - /placeholder: DD/MM/YYYY
     - paragraph: DD/MM/YYYY
-    - paragraph: Choose a date so we can check availability
-    - text: Units (optional)
-    - textbox "Units (optional)": "180"
+    - paragraph: Choose a date so we can plan the work
+    - text: Items (optional)
+    - textbox "Items (optional)": "180"
     - group "How should we contact you?":
       - text: How should we contact you?
       - radio "Messaging app" [checked]

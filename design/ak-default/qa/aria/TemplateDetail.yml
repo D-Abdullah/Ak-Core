@@ -7,32 +7,34 @@
           - link "الرئيسية":
             - /url: "#"
         - listitem:
-          - link "المشاريع":
+          - link "المستندات":
             - /url: "#"
-        - listitem: مشروع أطلس
-    - heading "مشروع أطلس" [level=1]
+        - listitem: التقرير السنوي 2026
+    - heading "التقرير السنوي 2026" [level=1]
     - paragraph:
       - strong: "4.6"
       - text: من 5 · 128 تقييمًا
     - button "مشاركة"
-    - list "صور المشروع":
+    - list "صور المستند":
       - listitem:
         - figure:
           - button "فتح الصورة 1 من 24"
       - listitem:
         - figure:
           - button "فتح الصورة 2 من 24"
-    - term: السعة
-    - definition: 100 – 400 عضو
-    - term: التخزين
-    - definition: 120 جيجابايت، مشمولة
-    - term: الإلغاء
-    - definition: مجاني حتى 7 أيام قبل الموعد
+    - term: المشروع
+    - definition: مشروع أطلس
+    - term: المسؤول
+    - definition: عمر نبيل
+    - term: آخر تحديث
+    - definition: 4 مارس 2027
+    - term: الصفحات
+    - definition: 48 صفحة
     - complementary "ملخص الطلب":
       - heading "ملخص الطلب" [level=2]
-      - text: 14 مارس 2027 · 180 وحدة الخطة القياسية ‏81,000 ¤ الضريبة 14% (شاملة) ‏9,947 ¤ الإجمالي ‏81,000 ¤
+      - text: النوع مراجعة المراجع عمر نبيل المرفقات ملفان الرد المتوقع خلال يومَي عمل
       - button "متابعة الطلب"
-      - paragraph: لن يُخصم أي مبلغ قبل التأكيد.
+      - paragraph: لا يُرسل شيء قبل أن تؤكد في خطوة المراجعة.
 - region "English":
   - paragraph: Detail page template
   - main:
@@ -42,29 +44,31 @@
           - link "Home":
             - /url: "#"
         - listitem:
-          - link "Projects":
+          - link "Documents":
             - /url: "#"
-        - listitem: Project Atlas
-    - heading "Project Atlas" [level=1]
+        - listitem: Annual report 2026
+    - heading "Annual report 2026" [level=1]
     - paragraph:
       - strong: "4.6"
       - text: of 5 · 128 reviews
     - button "Share"
-    - list "Project images":
+    - list "Document images":
       - listitem:
         - figure:
           - button "Open photo 1 of 24"
       - listitem:
         - figure:
           - button "Open photo 2 of 24"
-    - term: Capacity
-    - definition: 100 – 400 members
-    - term: Storage
-    - definition: 120 GB, included
-    - term: Cancellation
-    - definition: Free up to 7 days before
+    - term: Project
+    - definition: Project Atlas
+    - term: Owner
+    - definition: Omar Nabil
+    - term: Updated
+    - definition: 4 Mar 2027
+    - term: Pages
+    - definition: 48 pages
     - complementary "Request summary":
       - heading "Request summary" [level=2]
-      - text: 14 Mar 2027 · 180 units Standard plan ¤81,000 VAT 14% (included) ¤9,947 Total ¤81,000
+      - text: Type Review Reviewer Omar Nabil Attachments 2 files Expected reply Within 2 working days
       - button "Continue request"
-      - paragraph: You won't be charged until you confirm.
+      - paragraph: Nothing is sent until you confirm in the review step.

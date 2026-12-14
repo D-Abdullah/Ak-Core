@@ -18,12 +18,12 @@
               - link "التقارير":
                 - /url: "#"
         - listitem:
-          - link "الخطط":
+          - link "المساعدة":
             - /url: "#"
         - listitem:
           - link "تواصل معنا":
             - /url: "#"
-    - link "اطلب عرضًا توضيحيًا":
+    - link "ابدأ طلبًا":
       - /url: "#"
     - link "English":
       - /url: "#"
@@ -47,12 +47,12 @@
               - link "Reports":
                 - /url: "#"
         - listitem:
-          - link "Plans":
+          - link "Help":
             - /url: "#"
         - listitem:
           - link "Contact":
             - /url: "#"
-    - link "Request a demo":
+    - link "Start a request":
       - /url: "#"
     - link "العربية":
       - /url: "#"

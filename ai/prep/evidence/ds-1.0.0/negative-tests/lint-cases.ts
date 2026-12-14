@@ -1,7 +1,7 @@
 // Lint harness (D-10 round-4 review fixes, DT4-03): each case is one CSS snippet; "fail" cases must be flagged, "ok" cases must pass.
 // Usage: node lint-cases.ts <path to design/ak-default>
 import { pathToFileURL } from 'node:url';
-const root = process.argv[2]; const { lintCss } = await import(pathToFileURL(`${root}/source/checks.ts`).href);
+const root = process.argv[2]; const { lintCss, domainTermHits, contrastCoverage, PAIRS, CONTRAST_EXEMPT } = await import(pathToFileURL(`${root}/source/checks.ts`).href);
 const cases: [string, 'fail' | 'ok', string][] = [
   ['twoGradAngles', 'fail', '.ak-a { background-image: linear-gradient(180deg, var(--c1), var(--c2)), linear-gradient(90deg, var(--c1), var(--c2)); }'],
   ['radialAtPct', 'fail', '.ak-a { background-image: radial-gradient(circle at 20% 50%, var(--c1), var(--c2)); }'],
@@ -52,8 +52,52 @@ const cases: [string, 'fail' | 'ok', string][] = [
   ['physNextLine', 'fail', '.ak-a { left: 0;\n/* ak-lint: physical check mark */ }'],
   ['physWithReason', 'ok', '.ak-a { left: 0; /* ak-lint: physical safe-area inset is a screen edge */ }'],
   ['borderInlineOK', 'ok', '.ak-a { border-inline-start: var(--border-width-hairline) solid var(--c1); }'],
+  // content round 2 (DTC-04): repeat/attachment keywords between an image and a var() do not hide a position; a trailing var() after an image is a colour
+  ['bgGradThenColourVar', 'ok', '.ak-a { background: linear-gradient(180deg, var(--c1), transparent) var(--color-bg-surface); }'],
+  ['bgUrlRepeatVarVar', 'fail', '.ak-a { background: url(x.png) no-repeat var(--space-8) var(--space-2); }'],
+  ['bgUrlFixedVarPos', 'fail', '.ak-a { background: url(x.png) fixed var(--space-8) top; }'],
+  // content round 2 (DTC-05): a leading non-length var() (any name, not only --color-*) followed by two lengths is the shadow colour
+  ['shadowTintVarFirstY', 'ok', '.ak-a { box-shadow: var(--elev-color) 0 var(--space-2) var(--space-4); }'],
+  ['shadowTintVarFirstX', 'fail', '.ak-a { box-shadow: var(--elev-color) var(--space-2) 0 0; }'],
+  ['shadowLenVarFirstX', 'fail', '.ak-a { box-shadow: var(--space-2) var(--space-1) 0 var(--elev-color); }'],
+];
+// content round 2 (DTC-01/02/03, DDC-01): domain-term lint. [name, want, file, text]; the auditors' probe strings are the "fail" rows.
+const domainCases: [string, 'fail' | 'ok', string, string][] = [
+  ...['يحجز', 'نحجز', 'سأحجز', 'وبالحجز', 'حَجز', 'حـجز', 'قاعه', 'مناسبه', 'الإسكندرية', 'بالإسكندرية', 'الجيزة', 'للقاهرة', '450 ج.م', '450 ج م.', 'السعة', 'بسعة 300', 'التوفر', 'للوحدة', 'لكل وحدة', 'تتسع لـ 200', 'خصّص لي مكانًا', 'سياسة الإلغاء', 'إلغاء مجاني', 'المصرية']
+    .map((t, i): [string, 'fail', string, string] => [`ar-${i}`, 'fail', 'c.html', `<p>${t}</p>`]),
+  ...['pre-booking', 'post-event', 'booking-id', 're-book', 'rebook', 'reservation', 'Reservations', 'banquet', 'RSVP', 'ceremony', 'attendees', 'hospitality', 'Capacity', 'availability', 'Cancellation policy', 'per unit', 'LE 450', '450 LE', '£E 450', 'EGP', '+20 100']
+    .map((t, i): [string, 'fail', string, string] => [`en-${i}`, 'fail', 'c.html', `<p>${t}</p>`]),
+  ['tsEventVariable', 'fail', 'x.html', '<p>Our next event</p>'],
+  ['cssPointerEvents', 'ok', 'c.css', '.ak-a { pointer-events: none; }'],
+  ['proseNoPointerEvents', 'ok', 'c.md', 'Set pointer events to none on the overlay.'],
+  ['ngDollarEvent', 'ok', 'c.html', '<button (click)="pick($event)">'],
+  ['tsEventDot', 'ok', 'x.ts', 'function f(event: Event) { event.preventDefault(); }'],
+  ['tsOutputEvent', 'ok', 'x.ts', 'readonly changed = output<Event>();'],
+  ['tsKeyboardEvent', 'ok', 'x.ts', 'el.addEventListener("keydown", (e: KeyboardEvent) => e);'],
+  ['bookmark', 'ok', 'c.html', '<p>Add a bookmark</p>'],
+  ['rightsReserved', 'ok', 'c.html', '<p>All rights reserved</p>'],
+  ['reserveSpace', 'ok', 'c.md', 'Lazy-load below the fold, reserve space for the image.'],
+  ['arNine', 'ok', 'c.html', '<p>تسعة طلبات</p>'],
+  ['arProvides', 'ok', 'c.html', '<p>توفر الخدمة تقارير شهرية</p>'],
+  ['arExpansion', 'ok', 'c.html', '<p>توسعة المشروع</p>'],
+  ['arWide', 'ok', 'c.html', '<p>مساحة واسعة</p>'],
+  ['neutralCopy', 'ok', 'c.html', '<p>Submit request · إرسال الطلب · REQ-2026-004830</p>'],
+];
+// content round 2 (Codex P1-01): contrast coverage. The real roles must be fully covered; a new unpaired role, an unknown or reasonless exemption must fail.
+const roles = [...new Set(PAIRS.flatMap(([f, b]: string[]) => [f, b])), ...Object.keys(CONTRAST_EXEMPT)] as string[];
+const coverageCases: [string, 'fail' | 'ok', () => string[]][] = [
+  ['coverageCurrent', 'ok', () => contrastCoverage(roles)],
+  ['coverageNewRole', 'fail', () => contrastCoverage([...roles, 'color-new-role'])],
+  ['coverageUnknownExempt', 'fail', () => contrastCoverage(roles, PAIRS, { ...CONTRAST_EXEMPT, 'color-gone': 'old role' })],
+  ['coverageNoReason', 'fail', () => contrastCoverage([...roles, 'color-new-role'], PAIRS, { ...CONTRAST_EXEMPT, 'color-new-role': ' ' })],
+  ['coveragePairedAndExempt', 'fail', () => contrastCoverage(roles, PAIRS, { ...CONTRAST_EXEMPT, 'color-text-primary': 'dup' })],
 ];
 let bad = 0;
 for (const [name, want, css] of cases) { const f = lintCss('t.css', css); const got = f.length ? 'fail' : 'ok'; if (got !== want) bad++;
   console.log(`${got === want ? 'PASS' : 'MISS'} ${name.padEnd(22)} want=${want} got=${got}${f.length ? '  ' + f.join(' || ') : ''}`); }
-console.log(bad ? `LINT HARNESS: ${bad} case(s) wrong` : `LINT HARNESS: all ${cases.length} cases as expected`); process.exit(bad ? 1 : 0);
+for (const [name, want, file, text] of domainCases) { const f = domainTermHits(file, text); const got = f.length ? 'fail' : 'ok'; if (got !== want) bad++;
+  console.log(`${got === want ? 'PASS' : 'MISS'} domain:${name.padEnd(18)} want=${want} got=${got}  ${JSON.stringify(text)}${f.length ? '  ' + f.join(' || ') : ''}`); }
+for (const [name, want, run] of coverageCases) { const f = run(); const got = f.length ? 'fail' : 'ok'; if (got !== want) bad++;
+  console.log(`${got === want ? 'PASS' : 'MISS'} ${name.padEnd(22)} want=${want} got=${got}${f.length ? '  ' + f.join(' || ') : ''}`); }
+const total = cases.length + domainCases.length + coverageCases.length;
+console.log(bad ? `LINT HARNESS: ${bad} case(s) wrong` : `LINT HARNESS: all ${total} cases as expected`); process.exit(bad ? 1 : 0);

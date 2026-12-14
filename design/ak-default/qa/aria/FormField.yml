@@ -8,9 +8,9 @@
   - text: البريد الإلكتروني
   - textbox "البريد الإلكتروني" [invalid]: nadia.hassan@example
   - paragraph: أكمل نطاق البريد، مثل name@example.com
-  - text: ملاحظة للمنظّم
-  - textbox "ملاحظة للمنظّم": نحتاج نسخة بخط كبير من التقرير لعضو يستخدم قارئ شاشة.
-  - text: لا تكتب بيانات بطاقة الدفع هنا 63 / 280
+  - text: ملاحظة للمراجع
+  - textbox "ملاحظة للمراجع": نحتاج نسخة بخط كبير من التقرير لعضو يستخدم قارئ شاشة.
+  - text: لا تكتب كلمات المرور هنا 63 / 280
 - region "English":
   - paragraph: Form field
   - text: Full name
@@ -21,6 +21,6 @@
   - text: Email
   - textbox "Email" [invalid]: nadia.hassan@example
   - paragraph: Add the domain, for example name@example.com
-  - text: Note to the organizer
-  - textbox "Note to the organizer": We need a large-print copy of the report for a member who uses a screen reader.
-  - text: Never add card details here 63 / 280
+  - text: Note to the reviewer
+  - textbox "Note to the reviewer": We need a large-print copy of the report for a member who uses a screen reader.
+  - text: Never add passwords here 63 / 280

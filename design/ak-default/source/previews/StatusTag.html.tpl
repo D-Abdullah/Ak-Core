@@ -7,7 +7,7 @@
   <span class="ak-status caption" data-tone="danger" data-ak-component="StatusTag" data-ak-variant="danger">{{t:ملغى|Canceled}}</span>
   <span class="ak-status caption" data-tone="info" data-ak-component="StatusTag" data-ak-variant="info">{{t:قيد المراجعة|In review}}</span>
   <span class="ak-status caption" data-tone="accent" data-ak-component="StatusTag" data-ak-variant="accent">{{t:جديد|New}}</span>
-  <span class="ak-status caption" data-tone="premium" data-ak-component="StatusTag" data-ak-variant="premium">{{icon:star}}{{t:خطة متقدمة|Advanced plan}}</span>
+  <span class="ak-status caption" data-tone="premium" data-ak-component="StatusTag" data-ak-variant="premium">{{icon:star}}{{t:أولوية عالية|High priority}}</span>
   <span class="ak-status caption" data-ak-component="StatusTag" data-ak-variant="neutral">{{t:مسودة|Draft}}</span>
 </div>
 <div class="pv-row">

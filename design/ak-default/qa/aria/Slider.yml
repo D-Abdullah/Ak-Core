@@ -1,11 +1,11 @@
 - region "العربية":
   - paragraph: شريط تمرير
-  - text: المسافة من وسط المدينة
-  - status: حتى 15 كم
-  - slider "المسافة من وسط المدينة": "15"
-  - text: 0 25 كم
-  - group "الميزانية للوحدة":
-    - text: الميزانية للوحدة
+  - text: التذكير قبل تاريخ الاستحقاق
+  - status: قبل 15 يومًا
+  - slider "التذكير قبل تاريخ الاستحقاق": "15"
+  - text: 0 25 يومًا
+  - group "الميزانية":
+    - text: الميزانية
     - status: 250 – 600 ¤
     - slider "الحد الأدنى": "250"
     - slider "الحد الأقصى": "600"
@@ -15,12 +15,12 @@
     - textbox "الحد الأقصى (¤)": "600"
 - region "English":
   - paragraph: Slider
-  - text: Distance from city center
-  - status: Up to 15 km
-  - slider "Distance from city center": "15"
-  - text: 0 25 km
-  - group "Budget per unit":
-    - text: Budget per unit
+  - text: Reminder before the due date
+  - status: 15 days before
+  - slider "Reminder before the due date": "15"
+  - text: 0 25 days
+  - group "Budget":
+    - text: Budget
     - status: ¤250 – 600
     - slider "Minimum": "250"
     - slider "Maximum": "600"

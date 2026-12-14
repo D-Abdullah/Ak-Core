@@ -2,17 +2,17 @@
   - paragraph: خطوات
   - paragraph: الخطوة 3 من 4
   - list "خطوات الطلب":
-    - listitem: التاريخ والمشروع مكتملة
-    - listitem: الوحدات ينقص رقم جوال واحد
-    - listitem: الدفع الحالية
+    - listitem: البيانات مكتملة
+    - listitem: المستندات ينقص مستند واحد
+    - listitem: المراجعة الحالية
     - listitem: التأكيد لم تبدأ
 - region "English":
   - paragraph: Stepper
   - paragraph: Step 3 of 4
   - list "Request steps":
-    - listitem: Date and project Complete
-    - listitem: Units One phone number missing
-    - listitem: Payment Current
+    - listitem: Details Complete
+    - listitem: Documents One document missing
+    - listitem: Review Current
     - listitem: Confirmation Not started
 - text: light
 - list:

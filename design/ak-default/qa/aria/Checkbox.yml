@@ -1,15 +1,15 @@
 - region "العربية":
   - paragraph: مربع اختيار
-  - group "خدمات إضافية":
-    - text: خدمات إضافية
+  - group "فحوصات إضافية":
+    - text: فحوصات إضافية
     - checkbox "الكل (2 من 4)" [checked=mixed]
     - text: الكل (2 من 4)
-    - checkbox "مراجعة احترافية 6 ساعات، تقرير من 30 صفحة" [checked]
-    - text: مراجعة احترافية 6 ساعات، تقرير من 30 صفحة
-    - checkbox "تدريب الفريق بإشراف" [checked]
-    - text: تدريب الفريق بإشراف
-    - checkbox "نسخة احتياطية يومية"
-    - text: نسخة احتياطية يومية
+    - checkbox "مراجع ثانٍ يضيف يوم عمل واحدًا" [checked]
+    - text: مراجع ثانٍ يضيف يوم عمل واحدًا
+    - checkbox "تدقيق قانوني" [checked]
+    - text: تدقيق قانوني
+    - checkbox "نسخة للأرشيف"
+    - text: نسخة للأرشيف
     - checkbox "ترجمة المستندات غير متاح في هذا المشروع" [disabled]
     - text: ترجمة المستندات غير متاح في هذا المشروع
   - checkbox "أوافق على شروط الخدمة" [invalid]
@@ -17,16 +17,16 @@
   - paragraph: وافق على الشروط لإتمام الطلب
 - region "English":
   - paragraph: Checkbox
-  - group "Add-on services":
-    - text: Add-on services
+  - group "Optional checks":
+    - text: Optional checks
     - checkbox "All (2 of 4)" [checked=mixed]
     - text: All (2 of 4)
-    - checkbox "Professional review 6 hours, a 30-page report" [checked]
-    - text: Professional review 6 hours, a 30-page report
-    - checkbox "Supervised team training" [checked]
-    - text: Supervised team training
-    - checkbox "Daily backup"
-    - text: Daily backup
+    - checkbox "Second reviewer Adds 1 working day" [checked]
+    - text: Second reviewer Adds 1 working day
+    - checkbox "Legal check" [checked]
+    - text: Legal check
+    - checkbox "Archive copy"
+    - text: Archive copy
     - checkbox "Document translation Not available in this project" [disabled]
     - text: Document translation Not available in this project
   - checkbox "I accept the terms of service" [invalid]

@@ -18,9 +18,9 @@
     - button "طلب جديد"
     - paragraph: هذا الشهر
     - paragraph: "3"
-    - paragraph: مستحقات
-    - paragraph: ‏102,300 ¤
-    - paragraph: إلغاءات
+    - paragraph: قيمة الطلبات
+    - paragraph: ‏139,050 ¤
+    - paragraph: متأخرة
     - paragraph: "0"
     - searchbox "بحث في الطلبات"
     - button "تصفية ، عامل واحد مفعّل"
@@ -87,9 +87,9 @@
     - button "New request"
     - paragraph: This month
     - paragraph: "3"
-    - paragraph: Due payments
-    - paragraph: ¤102,300
-    - paragraph: Cancellations
+    - paragraph: Requests value
+    - paragraph: ¤139,050
+    - paragraph: Overdue
     - paragraph: "0"
     - searchbox "Search requests"
     - button "Filter , 1 active"

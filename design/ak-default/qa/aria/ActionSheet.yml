@@ -5,7 +5,7 @@
     - menu "REQ-2026-004812 · مراجعة":
       - paragraph: REQ-2026-004812 · مراجعة
       - menuitem "مشاركة تفاصيل الطلب"
-      - menuitem "تنزيل الفاتورة"
+      - menuitem "تنزيل PDF"
       - menuitem "إلغاء الطلب"
     - button "إغلاق"
 - region "English":
@@ -15,6 +15,6 @@
     - menu "REQ-2026-004812 · Review":
       - paragraph: REQ-2026-004812 · Review
       - menuitem "Share request details"
-      - menuitem "Download invoice"
+      - menuitem "Download PDF"
       - menuitem "Cancel request"
     - button "Close"

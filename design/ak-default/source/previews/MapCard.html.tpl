@@ -6,7 +6,7 @@
   <div class="ak-mapcard__body body-sm">
     <h3 class="heading-sm" id="{{id:h}}">{{t:مشروع أطلس|Project Atlas}}</h3>
     <address>{{t:1 شارع المثال، مدينة المثال|1 Example Street, Example City}}</address>
-    <p class="ak-field__hint">{{t:مواقف مجانية لـ 120 سيارة · 5 دقائق من محطة المترو|Free parking for 120 cars · 5 minutes from the metro}}</p>
+    <p class="ak-field__hint">{{t:الطابق الأرضي · الاستقبال من الأحد إلى الخميس|Ground floor · Reception Sunday to Thursday}}</p>
     <div class="pv-row"><a class="ak-btn" data-variant="secondary" href="#">{{icon:external}}<span>{{t:الاتجاهات|Directions}}</span></a><button class="ak-btn" data-variant="ghost">{{t:عرض الخريطة التفاعلية|Show interactive map}}</button></div>
     <p class="ak-mapcard__note caption">{{t:تُحمَّل الخريطة التفاعلية من مزود خارجي.|The interactive map loads from an external provider.}}</p>
   </div>

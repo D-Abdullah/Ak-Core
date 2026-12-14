@@ -1,52 +1,52 @@
 - region "العربية":
-  - paragraph: المساعد الذكي
+  - paragraph: محادثة المساعد
   - region "المساعد":
     - log:
-      - paragraph: ما المشاريع التي تتسع لـ 180 وحدة يوم 14 مارس؟
+      - paragraph: ما الطلبات التي ما زالت تنتظر المراجعة؟
       - paragraph: المساعد (ذكاء اصطناعي)
-      - paragraph: "مشروعان متاحان: مشروع أطلس (حتى 400 وحدة، من ‏280 ¤ للوحدة) ومشروع الأرز (حتى 220 وحدة، من ‏380 ¤)."
+      - paragraph: "طلب واحد ينتظر: REQ-2026-004815، تحديث السياسة في مشروع الأرز، أُرسل في 2 مارس ومعه مستندان. المراجع هو عمر نبيل."
       - list "المصادر":
         - listitem:
-          - link "تقويم التوفر":
+          - link "قائمة الطلبات":
             - /url: "#"
         - listitem:
-          - link "قائمة أسعار 2027":
+          - link "قواعد المراجعة 2027":
             - /url: "#"
       - button "نسخ الإجابة"
       - button "إجابة مفيدة"
       - button "إجابة غير مفيدة"
-      - paragraph: خصّص لي مكانًا في مشروع أطلس
+      - paragraph: ذكّر عمر نبيل بهذا الطلب
       - paragraph: المساعد يكتب…
     - form "رسالة إلى المساعد":
-      - button "اعرض الأسعار مع الدعم"
-      - button "قارن المشروعين"
+      - button "اعرض طلباتي الأخرى"
+      - button "لخّص المستندين"
       - textbox "رسالتك":
-        - /placeholder: اسأل عن الطلبات أو المشاريع
+        - /placeholder: اسأل عن الطلبات أو المستندات
       - button "إيقاف الكتابة"
-      - paragraph: قد يخطئ المساعد. لا يُنفّذ أي طلب أو دفع إلا بعد تأكيدك.
+      - paragraph: قد يخطئ المساعد. لا يرسل أي طلب أو رسالة إلا بعد تأكيدك.
 - region "English":
   - paragraph: Assistant chat
   - region "Assistant":
     - log:
-      - paragraph: Which projects have room for 180 units on 14 March?
+      - paragraph: Which requests are still waiting for review?
       - paragraph: Assistant (AI)
-      - paragraph: "Two projects have room: Project Atlas (up to 400 units, from ¤280 per unit) and Project Cedar (up to 220 units, from ¤380)."
+      - paragraph: "One request is waiting: REQ-2026-004815, Policy update in Project Cedar, sent on 2 March with 2 documents. The reviewer is Omar Nabil."
       - list "Sources":
         - listitem:
-          - link "Availability calendar":
+          - link "Requests list":
             - /url: "#"
         - listitem:
-          - link "2027 price list":
+          - link "Review rules 2027":
             - /url: "#"
       - button "Copy answer"
       - button "Helpful answer"
       - button "Not helpful"
-      - paragraph: Reserve Project Atlas for me
+      - paragraph: Remind Omar Nabil about this request
       - paragraph: Assistant is writing…
     - form "Message the assistant":
-      - button "Show prices with support"
-      - button "Compare both projects"
+      - button "Show my other requests"
+      - button "Summarize both documents"
       - textbox "Your message":
-        - /placeholder: Ask about requests or projects
+        - /placeholder: Ask about requests or documents
       - button "Stop generating"
-      - paragraph: The assistant can make mistakes. It never submits or pays without your confirmation.
+      - paragraph: The assistant can make mistakes. It never sends a request or a message without your confirmation.

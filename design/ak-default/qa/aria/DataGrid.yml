@@ -35,13 +35,13 @@
           - cell "10 مارس 2027"
           - cell "مستحقة"
           - cell "3,200.00"
-        - row "تحديد INV-2026-000477 INV-2026-000477 شركة المثال المحدودة ورشة عمل 15 مارس 2027 مدفوعة -500 المبلغ لا يقل عن 0":
+        - row "تحديد INV-2026-000477 INV-2026-000477 شركة المثال المحدودة تحديث 15 مارس 2027 مدفوعة -500 المبلغ لا يقل عن 0":
           - cell "تحديد INV-2026-000477 INV-2026-000477":
             - checkbox "تحديد INV-2026-000477"
             - link "INV-2026-000477":
               - /url: "#"
           - cell "شركة المثال المحدودة"
-          - cell "ورشة عمل"
+          - cell "تحديث"
           - cell "15 مارس 2027"
           - cell "مدفوعة"
           - cell "-500 المبلغ لا يقل عن 0":
@@ -108,13 +108,13 @@
           - cell "10 Mar 2027"
           - cell "Due"
           - cell "3,200.00"
-        - row "Select INV-2026-000477 INV-2026-000477 Example Organization Ltd. Workshop 15 Mar 2027 Paid -500 Amount can't be below 0":
+        - row "Select INV-2026-000477 INV-2026-000477 Example Organization Ltd. Update 15 Mar 2027 Paid -500 Amount can't be below 0":
           - cell "Select INV-2026-000477 INV-2026-000477":
             - checkbox "Select INV-2026-000477"
             - link "INV-2026-000477":
               - /url: "#"
           - cell "Example Organization Ltd."
-          - cell "Workshop"
+          - cell "Update"
           - cell "15 Mar 2027"
           - cell "Paid"
           - cell "-500 Amount can't be below 0":

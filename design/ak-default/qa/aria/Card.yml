@@ -1,62 +1,62 @@
 - region "العربية":
   - paragraph: بطاقة
   - article:
-    - heading "مشروع أطلس" [level=3]:
-      - link "مشروع أطلس":
+    - heading "التقرير السنوي 2026" [level=3]:
+      - link "التقرير السنوي 2026":
         - /url: "#"
-    - paragraph: المنطقة الشمالية · حتى 400 عضو
-    - text: من ‏280 ¤ للوحدة متاح
+    - paragraph: مشروع أطلس · حُدّث في 4 مارس 2027
+    - text: 3 طلبات مفتوحة نشط
   - article:
-    - checkbox "الخطة القياسية" [checked]
-    - heading "الخطة القياسية" [level=3]
-    - paragraph: دعم 6 ساعات يوميًا، تقارير كاملة، مراجعة أسبوعية.
-    - text: ‏450 ¤ للوحدة الأكثر اختيارًا
+    - checkbox "المراجعة القياسية" [checked]
+    - heading "المراجعة القياسية" [level=3]
+    - paragraph: مراجعان وتعليقات مكتوبة، والرد خلال يومَي عمل.
+    - text: ‏450 ¤ للطلب الأكثر اختيارًا
   - article:
-    - heading "مشروع الأرز" [level=3]:
-      - link "مشروع الأرز":
+    - heading "قائمة فحص الجودة" [level=3]:
+      - link "قائمة فحص الجودة":
         - /url: "#"
-    - paragraph: المنطقة الشمالية · حتى 220 عضوًا
-    - text: من ‏380 ¤ للوحدة متاح
+    - paragraph: مشروع الأرز · حُدّث في 1 مارس 2027
+    - text: طلب واحد مفتوح نشط
   - article:
-    - checkbox "الخطة المتقدمة مع مساحة تخزين إضافية وتقارير مخصصة ودعم على مدار الساعة لكل أعضاء الفريق"
-    - heading "الخطة المتقدمة مع مساحة تخزين إضافية وتقارير مخصصة ودعم على مدار الساعة لكل أعضاء الفريق" [level=3]
+    - checkbox "المراجعة المتقدمة مع مراجع ثانٍ وتقارير مخصصة ورد في يوم العمل نفسه لكل طلب يرسله الفريق"
+    - heading "المراجعة المتقدمة مع مراجع ثانٍ وتقارير مخصصة ورد في يوم العمل نفسه لكل طلب يرسله الفريق" [level=3]
     - paragraph: العنوان الطويل يلتف إلى سطر جديد ولا يُقص.
-    - text: ‏720 ¤ للوحدة
+    - text: ‏720 ¤ للطلب
   - article:
-    - heading "مشروع دلتا" [level=3]:
-      - link "مشروع دلتا":
+    - heading "دليل الإجراءات" [level=3]:
+      - link "دليل الإجراءات":
         - /url: "#"
-    - paragraph: المنطقة الجنوبية · حتى 150 عضوًا
-    - text: من ‏320 ¤ للوحدة مشغول في 14 مارس
-  - status: جارٍ تحميل مشروع آخر
+    - paragraph: مشروع دلتا · حُدّث في 12 يناير 2027
+    - text: لا طلبات مفتوحة مؤرشف
+  - status: جارٍ تحميل مستند آخر
 - region "English":
   - paragraph: Card
   - article:
-    - heading "Project Atlas" [level=3]:
-      - link "Project Atlas":
+    - heading "Annual report 2026" [level=3]:
+      - link "Annual report 2026":
         - /url: "#"
-    - paragraph: North region · Up to 400 members
-    - text: From ¤280 per unit Available
+    - paragraph: Project Atlas · Updated 4 Mar 2027
+    - text: 3 open requests Active
   - article:
-    - checkbox "Standard plan" [checked]
-    - heading "Standard plan" [level=3]
-    - paragraph: 6 hours of daily support, full reports, weekly review.
-    - text: ¤450 per unit Most chosen
+    - checkbox "Standard review" [checked]
+    - heading "Standard review" [level=3]
+    - paragraph: Two reviewers, written comments and a reply within 2 working days.
+    - text: ¤450 per request Most chosen
   - article:
-    - heading "Project Cedar" [level=3]:
-      - link "Project Cedar":
+    - heading "Quality checklist" [level=3]:
+      - link "Quality checklist":
         - /url: "#"
-    - paragraph: North region · Up to 220 members
-    - text: From ¤380 per unit Available
+    - paragraph: Project Cedar · Updated 1 Mar 2027
+    - text: 1 open request Active
   - article:
-    - checkbox "Advanced plan with extra storage, custom reports and round-the-clock support for every team member"
-    - heading "Advanced plan with extra storage, custom reports and round-the-clock support for every team member" [level=3]
+    - checkbox "Advanced review with a second reviewer, custom reports and a reply on the same working day for every request the team sends"
+    - heading "Advanced review with a second reviewer, custom reports and a reply on the same working day for every request the team sends" [level=3]
     - paragraph: A long title wraps to a new line; it is never cut off.
-    - text: ¤720 per unit
+    - text: ¤720 per request
   - article:
-    - heading "Project Delta" [level=3]:
-      - link "Project Delta":
+    - heading "Process guide" [level=3]:
+      - link "Process guide":
         - /url: "#"
-    - paragraph: South region · Up to 150 members
-    - text: From ¤320 per unit Full on 14 Mar
-  - status: Loading one more project
+    - paragraph: Project Delta · Updated 12 Jan 2027
+    - text: No open requests Archived
+  - status: Loading one more document

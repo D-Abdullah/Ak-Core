@@ -1,34 +1,34 @@
 - region "العربية":
   - paragraph: اختيار واحد
-  - radiogroup "طريقة الدفع":
-    - text: طريقة الدفع
-    - radio "بطاقة بنكية بطاقات الخصم والائتمان المحلية والدولية" [checked]
-    - text: بطاقة بنكية بطاقات الخصم والائتمان المحلية والدولية
-    - radio "محفظة إلكترونية يصلك رمز تأكيد على جوالك"
-    - text: محفظة إلكترونية يصلك رمز تأكيد على جوالك
-    - radio "الدفع بفاتورة غير متاح للطلبات فوق ‏50,000 ¤" [disabled]
-    - text: الدفع بفاتورة غير متاح للطلبات فوق ‏50,000 ¤
-  - radiogroup "حجم الفريق" [invalid]:
-    - text: حجم الفريق
-    - radio "فريق صغير"
-    - text: فريق صغير
-    - radio "فريق كبير"
-    - text: فريق كبير
-    - paragraph: اختر حجم الفريق لنحسب السعة
+  - radiogroup "قناة الرد":
+    - text: قناة الرد
+    - radio "البريد الإلكتروني تصلك الردود والتذكيرات على بريدك" [checked]
+    - text: البريد الإلكتروني تصلك الردود والتذكيرات على بريدك
+    - radio "رسالة نصية تصلك رسالة قصيرة فيها رابط الطلب"
+    - text: رسالة نصية تصلك رسالة قصيرة فيها رابط الطلب
+    - radio "مكالمة هاتفية غير متاحة خارج ساعات العمل" [disabled]
+    - text: مكالمة هاتفية غير متاحة خارج ساعات العمل
+  - radiogroup "الأولوية" [invalid]:
+    - text: الأولوية
+    - radio "عادية"
+    - text: عادية
+    - radio "عاجلة"
+    - text: عاجلة
+    - paragraph: اختر الأولوية لنخطط للمراجعة
 - region "English":
   - paragraph: Radio
-  - radiogroup "Payment method":
-    - text: Payment method
-    - radio "Bank card Local and international debit and credit cards" [checked]
-    - text: Bank card Local and international debit and credit cards
-    - radio "Mobile wallet You'll get a confirmation code by SMS"
-    - text: Mobile wallet You'll get a confirmation code by SMS
-    - radio "Pay by invoice Not available above ¤50,000" [disabled]
-    - text: Pay by invoice Not available above ¤50,000
-  - radiogroup "Team size" [invalid]:
-    - text: Team size
-    - radio "Small team"
-    - text: Small team
-    - radio "Large team"
-    - text: Large team
-    - paragraph: Choose a team size so we can check capacity
+  - radiogroup "Reply channel":
+    - text: Reply channel
+    - radio "Email Replies and reminders go to your inbox" [checked]
+    - text: Email Replies and reminders go to your inbox
+    - radio "Text message You'll get a short message with a link to the request"
+    - text: Text message You'll get a short message with a link to the request
+    - radio "Phone call Not available outside working hours" [disabled]
+    - text: Phone call Not available outside working hours
+  - radiogroup "Priority" [invalid]:
+    - text: Priority
+    - radio "Normal"
+    - text: Normal
+    - radio "Urgent"
+    - text: Urgent
+    - paragraph: Choose a priority so we can plan the review

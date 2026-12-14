@@ -6,10 +6,10 @@
     - link "تواصل معنا":
       - /url: "#"
     - group:
-      - text: هل الدفعة الأولى قابلة للاسترداد؟
-      - paragraph: نعم، بالكامل حتى 7 أيام قبل تاريخ الاستحقاق.
+      - text: هل يمكنني تعديل الطلب بعد إرساله؟
+      - paragraph: نعم، حتى تبدأ المراجعة. بعد ذلك أضف تعليقًا، ويحدّث المراجع الطلب.
     - group: هل يمكنني دعوة مراجع من خارج الفريق؟
-    - group: ما أقل عدد من الأعضاء؟
+    - group: هل هناك حد لحجم المرفقات؟
 - region "English":
   - paragraph: FAQ
   - region "Questions before you start":
@@ -18,7 +18,7 @@
     - link "Contact us":
       - /url: "#"
     - group:
-      - text: Is the first payment refundable?
-      - paragraph: Yes, in full up to 7 days before the due date.
+      - text: Can I edit a request after sending it?
+      - paragraph: Yes, until the review starts. After that, add a comment and the reviewer updates the request.
     - group: Can I invite a reviewer from outside the team?
-    - group: What's the minimum number of members?
+    - group: Is there a limit on attachment size?

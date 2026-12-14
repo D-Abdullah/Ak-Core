@@ -2,7 +2,7 @@
   - paragraph: نافذة حوار
   - alertdialog "إلغاء الطلب REQ-2026-004812؟":
     - heading "إلغاء الطلب REQ-2026-004812؟" [level=2]
-    - paragraph: سيُبلَّغ 12 عضوًا بالإلغاء، ويُسترد ‏24,300.00 ¤ خلال 5 أيام عمل. لا يمكن التراجع عن هذا الإجراء.
+    - paragraph: سيُبلَّغ المراجعون الثلاثة بالإلغاء، وتنتقل مستندات الطلب إلى الأرشيف. لا يمكن التراجع عن هذا الإجراء.
     - button "إلغاء الطلب"
     - button "الاحتفاظ بالطلب"
   - dialog "إضافة عضو":
@@ -21,7 +21,7 @@
   - paragraph: Dialog
   - alertdialog "Cancel request REQ-2026-004812?":
     - heading "Cancel request REQ-2026-004812?" [level=2]
-    - paragraph: 12 members will be notified and ¤24,300.00 refunded within 5 business days. This can't be undone.
+    - paragraph: The 3 reviewers will be notified, and the request's documents move to the archive. This can't be undone.
     - button "Cancel request"
     - button "Keep request"
   - dialog "Add member":

@@ -4,10 +4,10 @@
   - button "حفظ كمسودة"
   - button "إلغاء"
   - button "إلغاء الطلب"
-  - button "سياسة الإلغاء"
+  - button "قواعد الطلبات"
   - button "إضافة عضو"
-  - button "متابعة إلى الدفع"
-  - button "تنزيل الفاتورة"
+  - button "متابعة إلى المراجعة"
+  - button "تنزيل PDF"
   - text: sm
   - button "حفظ"
   - text: md (density)
@@ -25,17 +25,17 @@
   - text: disabled + reason
   - button "تأكيد الطلب" [disabled]
   - text: اختر تاريخ البدء أولًا
-  - button "دفع ‏12,450.00 ¤"
+  - button "إرسال 3 عناصر"
 - region "English":
   - paragraph: Button
   - button "Confirm request"
   - button "Save draft"
   - button "Cancel"
   - button "Cancel request"
-  - button "Cancellation policy"
+  - button "Request rules"
   - button "Add member"
-  - button "Continue to payment"
-  - button "Download invoice"
+  - button "Continue to review"
+  - button "Download PDF"
   - text: sm
   - button "Save"
   - text: md (density)
@@ -53,7 +53,7 @@
   - text: disabled + reason
   - button "Confirm request" [disabled]
   - text: Pick a start date first
-  - button "Pay ¤12,450.00"
+  - button "Send 3 items"
 - text: light
 - button "Confirm"
 - button "Draft"

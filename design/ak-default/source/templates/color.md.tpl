@@ -40,6 +40,10 @@ Minimum pairwise ΔE (OKLab × 100) across all 8 categorical colors, for normal 
 
 ## Contrast table
 
-WCAG 2.x ratio (✓ = meets the requirement for that mode) and APCA Lc (advisory). Requirements: text 4.5:1 (HC modes 7:1); large text 3:1 (HC 4.5:1); UI components, borders, focus rings and chart marks 3:1. Generated on every build; any ✗ fails the build.
+WCAG 2.x ratio (✓ = meets the requirement for that mode) and APCA Lc (advisory). Requirements: text 4.5:1 (HC modes 7:1); large text 3:1 (HC 4.5:1); UI components, control borders, focus rings and chart marks 3:1; separators (container and feedback borders, dividers, chart grid lines) at least 1.2:1 so they never vanish into their background (an AK Default floor, ASSUMPTION: WCAG 1.4.11 does not require 3:1 for borders that do not identify a control). Generated on every build; any ✗ fails the build.
 
 {{CONTRAST}}
+
+**Coverage.** Every `color-*` role is in the table above or exempt with a reason; the build fails on a role that is neither (content round 2, Codex P1-01). Exempt roles:
+
+{{CONTRAST_EXEMPT}}

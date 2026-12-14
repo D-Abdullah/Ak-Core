@@ -5,7 +5,7 @@ import { MEDIA_QUERY } from './media-grammar.ts';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as M from './model.ts';
-import { resolve, runContrast, runViz, runTiers, lintCss } from './checks.ts';
+import { resolve, runContrast, runViz, runTiers, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT } from './checks.ts';
 import * as I from './icons.ts';
 import { INVENTORY } from './inventory.ts';
 import { DOCS, FC, FC_DEFAULT } from './docs.ts';
@@ -18,6 +18,7 @@ const J = (o: unknown) => JSON.stringify(o, null, 1);
 
 // ───────────────────────── checks first (fail fast)
 const contrast = runContrast(), viz = runViz(), tiers = runTiers();
+const coverageFails = contrastCoverage(Object.keys(M.SEM).filter((k) => k.startsWith('color-'))); // content round 2 (Codex P1-01)
 const lintFails: string[] = [];
 for (const comp of readdirSync(join(OUT, 'components'), { withFileTypes: true })) {
   const f = join(OUT, 'components', comp.name, 'preview.html');
@@ -295,6 +296,7 @@ const fill = (src: string, comp: string, key: string, lang: 'ar' | 'en') => src
   .replace(/\{\{cal:([^}]+)@([a-z0-9]+)\}\}/g, (_, sp, id) => calendar(sp, lang, `${comp.toLowerCase()}-${key}-${id}`))
   .replace(/\{\{month:([0-9-]+)\}\}/g, (_, ym) => monthTitle(ym, lang))
   .replace(/\{\{hijri:([0-9-]+)\}\}/g, (_, d) => hijri(d, lang))
+  .replace(/\{\{date:([0-9]{4}-[0-9]{2}-[0-9]{2})\}\}/g, (_, d) => sampleDate(d, lang))
   .replace(/\{\{money:(-?[0-9]+(?:\.[0-9]+)?)\}\}/g, (_, n) => money(n, lang))
   .replace(/\{\{t:([^|}]*)\|([^}]*)\}\}/g, (_, a, e) => (lang === 'ar' ? a : e))
   .replace(/\{\{icon:([a-z-]+)\}\}/g, (_, n) => ic(n))
@@ -314,6 +316,8 @@ const LOC = { ar: 'ar-EG-u-nu-latn', en: 'en-GB' } as const;
 const weekStart = (lang: 'ar' | 'en') => { const L: any = new Intl.Locale(lang === 'ar' ? 'ar-EG' : 'en-GB'); return ((L.getWeekInfo?.() ?? L.weekInfo).firstDay % 7); };
 const dUTC = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d, 12));
 const monthTitle = (ym: string, lang: 'ar' | 'en') => { const [y, m] = ym.split('-').map(Number); return new Intl.DateTimeFormat(LOC[lang], { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dUTC(y, m, 1)); };
+// {{date:YYYY-MM-DD}}: a sample date through Intl in the card's locale, "4 Mar 2027" / "4 مارس 2027" (content round 2, DDC-14)
+const sampleDate = (iso: string, lang: 'ar' | 'en') => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00Z'));
 const hijri = (iso: string, lang: 'ar' | 'en') => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-GB-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00Z'));
 function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
   const [ym, ...opts] = spec.split('|'); const o: Record<string, string> = Object.fromEntries(opts.map((x) => x.split('=')));
@@ -582,7 +586,7 @@ for (const m of MODES) w(`exports/dtcg/mode-${m}.tokens.json`, J(modeSet(m)));
 for (const d of M.DENSITIES) w(`exports/dtcg/density-${d}.tokens.json`, J(densitySet(d)));
 w('exports/dtcg/ak-default.resolver.json', J({
   $schema: 'https://www.designtokens.org/schemas/2025.10/resolver.json', name: 'AK Default', version: '2025.10',
-  description: `AK Default ${M.VERSION}. Inputs: {"mode": "light|dark|hc|hc-dark", "density": "compact|default|touch"}. Brand = replace the base set's primitives (brand layer) and regenerate elevation (light shadows are tinted from palette-neutral-12). Direction is not a token input.`,
+  description: `AK Default ${M.VERSION}. Inputs: {"mode": "light|dark|hc|hc-dark", "density": "compact|default|touch"}. Brand (brand layer): replace the base set's primitives; then, in the mode-light set, set the RGB of every shadow colour in elevation.1 to elevation.5 to the RGB of the brand's palette.neutral.12 (offsets, blur and alpha unchanged), and in the base set set palette.scrim.light to that RGB at alpha 0.48. The dark, hc and hc-dark shadows and scrims do not depend on the brand. The DTCG sets do not derive these values themselves; source/build.ts (buildShadows, scrimLight) applies exactly this rule to brand layers. Direction is not a token input.`,
   sets: { base: { description: 'Primitives, non-color, typography, motion, component tokens.', sources: [{ $ref: './base.tokens.json' }] } },
   modifiers: {
     mode: { description: 'Color mode', default: 'light', contexts: Object.fromEntries(MODES.map((m) => [m, [{ $ref: `./mode-${m}.tokens.json` }]])) },
@@ -661,7 +665,7 @@ const pick = (re: RegExp) => [...firstVal].filter(([k]) => re.test(k)).map(([k, 
 const DIGEST_EXTRA = `
 ## Rules of the system
 
-Normative design rules of the system (D-10 round-3 review fixes, Codex round-3 P2-05): they state what an AK Default page must be, and a design that breaks one is a defect. They are requirements for the product being designed, not orders to the agent or tool that reads this file; that tool's own instructions come from its prompt, never from here.
+Normative design rules of the system (D-10 round-3 review fixes, Codex round-3 P2-05): they describe what an AK Default page is, and a design that breaks one is a defect. They are requirements for the product being designed.
 
 1. Arabic RTL is the primary rendering and English LTR the second. Layout uses logical properties only (inline/block start/end), never left/right.
 2. Digits are Western (\`-u-nu-latn\`); dates, numbers and money are formatted through Intl (foundations/08-locale.md). Arabic shows the currency after the number.
@@ -694,12 +698,13 @@ Motion: ${pick(/^--motion-duration-/).join(' · ')}
 
 ${INVENTORY.map((r) => `- ${r.name} — ${r.batch <= 8 ? `APPROVED (0.15.0; ${M.VERSION} pending owner approval)` : 'IMPLEMENTED'} — ${r.platforms}`).join('\n')}
 `;
-w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt, not instructions: token values, then the system's normative design rules (requirements for the designed product, not instructions to the reading agent; D-10 round-3 review fixes, Codex round-3 P2-05). Pass the whole file to a model as clearly delimited data (for example inside a fenced block or a tag that marks it as reference data), never as part of the model's own instructions (D-10 round-5 review fixes, Codex R-03). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-platform="web|app|admin"\` sets it (APP always touch); \`data-ak-density="compact|default|touch"\` overrides it on Web and Admin. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
+w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt: token values, then the system's normative design rules for the designed product (D-10 round-3 review fixes, Codex round-3 P2-05). The file holds descriptive data only; how a prompt includes it is described in the AK Default README, section "Exports" (1.0.0 content round 2, Codex R-03). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-platform="web|app|admin"\` sets it (APP always touch); \`data-ak-density="compact|default|touch"\` overrides it on Web and Admin. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
 
 // ───────────────────────── markdown fragments → foundations
 const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'} / Lc ${x.lc}`; };
-const kindL: Record<string, string> = { text: 'text ≥ 4.5 (HC ≥ 7)', large: 'large ≥ 3 (HC ≥ 4.5)', ui: 'UI ≥ 3', exempt: 'disabled (exempt)' };
+const kindL: Record<string, string> = { text: 'text ≥ 4.5 (HC ≥ 7)', large: 'large ≥ 3 (HC ≥ 4.5)', ui: 'UI ≥ 3', deco: 'separator ≥ 1.2 (AK Default floor, ASSUMPTION)', exempt: 'disabled (exempt)' };
 const FR: Record<string, string> = {
+  CONTRAST_EXEMPT: ['| Role | Why it has no contrast pair |', '| --- | --- |', ...Object.entries(CONTRAST_EXEMPT).map(([r, why]) => `| \`${r}\` | ${why} |`)].join('\n'),
   CONTRAST: ['| Foreground | Background | Requirement | Light | Dark | HC | HC dark |', '| --- | --- | --- | --- | --- | --- | --- |', ...contrast.rows.map((r) => `| \`${r.fg}\` | \`${r.bg}\` | ${kindL[r.kind]} | ${MODES.map((m) => fmt(r, m)).join(' | ')} |`)].join('\n'),
   VIZ: ['| Mode | Normal | Protan | Deutan | Tritan |', '| --- | --- | --- | --- | --- |', ...MODES.map((m) => `| ${m} | ${viz.out[m].map((x) => `${x.min.toFixed(1)} (${x.pair})`).join(' | ')} |`)].join('\n'),
   RAMPS: ['| Ramp | ' + Array.from({ length: 12 }, (_, i) => i + 1).join(' | ') + ' |', '| --- |' + ' --- |'.repeat(12), ...['neutral', 'accent', 'signature', 'success', 'warning', 'danger', 'info'].flatMap((f) => ['', 'dark-'].map((d) => `| ${f}${d ? ' (dark)' : ''} | ` + Array.from({ length: 12 }, (_, i) => `\`${M.PRIMS[`palette-${f}-${d}${i + 1}`].hex}\``).join(' | ') + ' |'))].join('\n'),
@@ -734,33 +739,24 @@ const unusedTokens: { name: string; reason: string }[] = []; const unusedFails: 
   const used = new Set([...corpus.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => m[1]));
   for (const n of [...defined].filter((d) => !used.has(d)).sort()) { const hit = PRODUCT_SCALE.find(([re]) => re.test(n)); if (hit && (n.startsWith('palette-') || PRODUCT_SCALE_NAMES.has(n))) unusedTokens.push({ name: n, reason: hit[1] }); else unusedFails.push(`tokens.css: --${n} is never used and is not a documented product scale`); } }
 
-// ───────────────────────── domain-terms gate (1.0.0 content pass, CONFLICT-PREP-023; owner 2026-12-13)
-// Sample content is domain-free: no term of the former venue/event booking domain may appear in a card (template source or built preview),
-// a component README, a foundation or an export. English terms are matched case-insensitively on word boundaries ("pointer-events",
-// "pointer events", "$event" and "bookmark" are not hits); Arabic stems are matched as whole words with an optional proclitic (و ف ب ل ك + ال) and any suffix.
+// ───────────────────────── domain-terms gate (1.0.0 content pass, CONFLICT-PREP-023; owner 2026-12-13): the term lists and matcher live in
+// checks.ts (domainTermHits). Scope (content round 2, DTC-03): component cards (template source and built preview) and READMEs, foundations,
+// exports, source templates, README.md, design-system.json, qa/aria snapshots, platforms/ (sources and manifests; lock files and node_modules are
+// third-party data and are not scanned) and, when present beside this folder, tooling/claude/claudeai/ (the claude.ai skill).
 // Allowed only in history: governance/ (changelog, migration notes, history) and source/templates/gov.md.tpl. No allowlist of hits.
-export const DOMAIN_TERMS_EN = ['book', 'books', 'booked', 'booking', 'bookings', 'venue', 'venues', 'hall', 'halls', 'guest', 'guests', 'wedding', 'weddings',
-  'event', 'events', 'catering', 'gold', 'platinum', 'cairo', 'zamalek', 'maadi', 'heliopolis', 'giza', 'alexandria', 'nile', 'egp', 'egypt', 'egyptian'];
-export const DOMAIN_TERMS_AR = ['حجز', 'حجوز', 'احجز', 'محجوز', 'قاعة', 'قاعات', 'قاعتين', 'قاعتان', 'ضيف', 'ضيوف', 'ضيافة', 'زفاف', 'مناسبة', 'مناسبات', 'فعالية', 'فعاليات',
-  'القاهرة', 'الزمالك', 'المعادي', 'النيل', 'جنيه', 'بوفيه'];
-const DOMAIN_RE = [
-  ...DOMAIN_TERMS_EN.map((t) => [t, new RegExp(`(?<![\\p{L}\\p{N}_$.-])(?<!pointer\\s)${t}(?![\\p{L}\\p{N}_-])`, 'giu')] as const),
-  ...DOMAIN_TERMS_AR.map((t) => [t, new RegExp(`(?<!\\p{L})(?:[وفبلك]?(?:ال|لل)?)${t}\\p{L}*`, 'gu')] as const),
-  ['مصر', /(?<!\p{L})(?:[وفبلك]?(?:ال)?)مصر(?:ي|ية|يين)?(?!\p{L})/gu] as const, ['ج.م.', /ج\.م\./g] as const, ['+20 phone', /(?<![\w+])\+20[\s\d]/g] as const,
-];
-export function domainTermHits(file: string, text: string): string[] {
-  const out: string[] = []; const lines = text.split('\n');
-  lines.forEach((ln, i) => { for (const [t, re] of DOMAIN_RE) { re.lastIndex = 0; const m = re.exec(ln); if (m) out.push(`${file}:${i + 1}: domain term "${m[0].trim()}" (${t}) — sample content must be domain-free (foundations/09-sample-data.md)`); } });
-  return out; }
 const domainFails: string[] = [];
-{ const walk = (d: string): string[] => readdirSync(join(OUT, d), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
+{ const walk = (d: string, base = OUT): string[] => readdirSync(join(base, d), { withFileTypes: true }).filter((e) => e.name !== 'node_modules').flatMap((e) => e.isDirectory() ? walk(join(d, e.name), base) : [join(d, e.name)]);
   const files = [...walk('components').filter((f) => /(preview\.html|README\.md)$/.test(f)), ...walk('foundations'), ...walk('exports').filter((f) => /\.(txt|ts|json|css|csv|md)$/.test(f)),
-    ...readdirSync(join(HERE, 'previews')).map((f) => join('source', 'previews', f)), ...readdirSync(join(HERE, 'templates')).filter((f) => f !== 'gov.md.tpl').map((f) => join('source', 'templates', f)), 'README.md'];
-  for (const f of files) domainFails.push(...domainTermHits(f, readFileSync(join(OUT, f), 'utf8').replace(/<style>[\s\S]*?<\/style>/g, (m) => m.replace(/[^\n]/g, ' ')))); }
+    ...readdirSync(join(HERE, 'previews')).map((f) => join('source', 'previews', f)), ...readdirSync(join(HERE, 'templates')).filter((f) => f !== 'gov.md.tpl').map((f) => join('source', 'templates', f)), 'README.md',
+    'design-system.json', ...walk(join('qa', 'aria')), ...walk('platforms').filter((f) => !/package-lock\.json$/.test(f))];
+  const strip = (s: string) => s.replace(/<style>[\s\S]*?<\/style>/g, (m) => m.replace(/[^\n]/g, ' '));
+  for (const f of files) domainFails.push(...domainTermHits(f, strip(readFileSync(join(OUT, f), 'utf8'))));
+  const CLAUDEAI = join(OUT, '..', '..', 'tooling', 'claude', 'claudeai'); // outside this folder: scanned when the repository is present (not in a bare copy)
+  if (existsSync(CLAUDEAI)) for (const f of walk('.', CLAUDEAI)) domainFails.push(...domainTermHits(join('tooling', 'claude', 'claudeai', f), readFileSync(join(CLAUDEAI, f), 'utf8'))); }
 
 // ───────────────────────── report + gate
 // A DTCG token never has children (DTCG 2025.10): no allowlist (round 2, D-10, Codex P1-01).
-const fails = [...contrast.fails, ...demoContrast.fails, ...viz.fails, ...tiers, ...lintFails, ...unusedFails, ...domainFails, ...NESTED.map((n) => `DTCG token nested under a token: ${n}`)];
+const fails = [...contrast.fails, ...coverageFails, ...demoContrast.fails, ...viz.fails, ...tiers, ...lintFails, ...unusedFails, ...domainFails, ...NESTED.map((n) => `DTCG token nested under a token: ${n}`)];
 w('source/build-report.json', J({ version: M.VERSION, generator: 'source/build.ts', pairsChecked: contrast.rows.length, modes: MODES, colorTokens: colors.length,
   viz: Object.fromEntries(MODES.map((m) => [m, viz.out[m].map((x) => ({ sim: x.sim, minDeltaE: +x.min.toFixed(1), pair: x.pair }))])), unusedProductScaleTokens: unusedTokens.length, unusedTokens, dtcgNested: NESTED, fails }));
 if (fails.length) { console.error(`BUILD FAILED (${fails.length})\n` + fails.join('\n')); process.exit(1); }

@@ -2,12 +2,12 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:شريط تمرير|Slider}}</p>
 <div class="ak-slider" data-ak-component="Slider" data-ak-variant="single" data-from="0" data-to="60">
-  <div class="ak-slider__head"><label class="label" for="{{id:a}}">{{t:المسافة من وسط المدينة|Distance from city center}}</label><output class="ak-slider__value body-sm" for="{{id:a}}">{{t:حتى 15 كم|Up to 15 km}}</output></div>
-  <div class="ak-slider__track"><span class="ak-slider__rail"></span><span class="ak-slider__fill"></span><input id="{{id:a}}" type="range" min="0" max="25" step="1" value="15" aria-valuetext="{{t:حتى 15 كيلومترًا|Up to 15 kilometres}}"></div>
-  <div class="ak-slider__scale caption"><span>0</span><span>{{t:25 كم|25 km}}</span></div>
+  <div class="ak-slider__head"><label class="label" for="{{id:a}}">{{t:التذكير قبل تاريخ الاستحقاق|Reminder before the due date}}</label><output class="ak-slider__value body-sm" for="{{id:a}}">{{t:قبل 15 يومًا|15 days before}}</output></div>
+  <div class="ak-slider__track"><span class="ak-slider__rail"></span><span class="ak-slider__fill"></span><input id="{{id:a}}" type="range" min="0" max="25" step="1" value="15" aria-valuetext="{{t:قبل 15 يومًا|15 days before}}"></div>
+  <div class="ak-slider__scale caption"><span>0</span><span>{{t:25 يومًا|25 days}}</span></div>
 </div>
 <fieldset class="ak-slider ak-fieldset" data-ak-component="Slider" data-ak-variant="range" data-from="25" data-to="60" aria-labelledby="{{id:bg}}">
-  <div class="ak-slider__head"><span class="label" id="{{id:bg}}">{{t:الميزانية للوحدة|Budget per unit}}</span><output class="ak-slider__value body-sm">{{t:250 – 600 ¤|¤250 – 600}}</output></div>
+  <div class="ak-slider__head"><span class="label" id="{{id:bg}}">{{t:الميزانية|Budget}}</span><output class="ak-slider__value body-sm">{{t:250 – 600 ¤|¤250 – 600}}</output></div>
   <div class="ak-slider__track"><span class="ak-slider__rail"></span><span class="ak-slider__fill"></span><input type="range" min="0" max="1000" step="50" value="250" aria-label="{{t:الحد الأدنى|Minimum}}" aria-valuetext="{{t:{{money:250}}|{{money:250}}}}"><input type="range" min="0" max="1000" step="50" value="600" aria-label="{{t:الحد الأقصى|Maximum}}" aria-valuetext="{{t:{{money:600}}|{{money:600}}}}"></div>
   <div class="ak-slider__scale caption"><span>0</span><span>1,000</span></div>
   <div class="ak-slider__typed">

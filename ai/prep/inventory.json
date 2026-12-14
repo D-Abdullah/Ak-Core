@@ -2395,44 +2395,44 @@
    "duplicates": []
   },
   {
-   "path": "design/ak-default/components/TemplateBookingFlow/README.md",
-   "size": 1186,
-   "sha256": "fd0ef3163581913610ed9d61aef734a25f027c7dd78d5f60d98b106dd22e003e",
+   "path": "design/ak-default/components/TemplateFlow/README.md",
+   "size": 1599,
+   "sha256": "3cf68ab7ddbe448d37713ab67fe8e6acaf92886dd04143df7713c5e8f80f5a1f",
    "tracked": true,
    "duplicates": []
   },
   {
-   "path": "design/ak-default/components/TemplateBookingFlow/preview.html",
-   "size": 8689,
-   "sha256": "0dd6de9447ddad4df055ea159ebf9d0b223502026363f0d4365f64e3d4cbc5c7",
+   "path": "design/ak-default/components/TemplateFlow/preview.html",
+   "size": 9128,
+   "sha256": "b29c49db66b68e447d7854a7acf2ab0c3766dfd729f07a6dda728d749f898cb0",
    "tracked": true,
    "duplicates": []
   },
   {
-   "path": "design/ak-default/components/TemplateBookingStates/README.md",
-   "size": 2872,
-   "sha256": "ce1438ddf74f745b7a3935f06cc7354efa09f2eaf849fa2a53b7cbbfc489a8f4",
+   "path": "design/ak-default/components/TemplateFlowStates/README.md",
+   "size": 3768,
+   "sha256": "6754c683be17f4be01fefb9d0ace0f9655d53c422f42404415e061207077e1fe",
    "tracked": true,
    "duplicates": []
   },
   {
-   "path": "design/ak-default/components/TemplateBookingStates/preview.html",
-   "size": 14496,
-   "sha256": "9f837276975fd31674b00350a7325067d0815c3db5a0ecef5d436125f3449fa6",
+   "path": "design/ak-default/components/TemplateFlowStates/preview.html",
+   "size": 16975,
+   "sha256": "4337ab36857b3e86fde3b32691c6d07944331d9588f74e7a2f6f2a14af364110",
    "tracked": true,
    "duplicates": []
   },
   {
-   "path": "design/ak-default/components/TemplateVenueDetail/README.md",
-   "size": 1321,
-   "sha256": "0f885ac58839b51cc86ca15d983adb244432be375f929d79a03f88cfe58c84d6",
+   "path": "design/ak-default/components/TemplateDetail/README.md",
+   "size": 1705,
+   "sha256": "a22f459270a3971aa7d42e3493723978617dc95661804736921eb9c8a0560a58",
    "tracked": true,
    "duplicates": []
   },
   {
-   "path": "design/ak-default/components/TemplateVenueDetail/preview.html",
-   "size": 9174,
-   "sha256": "1548ddaf92b8d6551be6d76468f1381765e64c17c8e1431183840fcd594b290a",
+   "path": "design/ak-default/components/TemplateDetail/preview.html",
+   "size": 9180,
+   "sha256": "f4358ed292b8173928bf3a6120fe933ae5ed00809c97e0abb72a6d35ddb232a9",
    "tracked": true,
    "duplicates": []
   },
@@ -3692,23 +3692,23 @@
    "duplicates": []
   },
   {
-   "path": "design/ak-default/qa/aria/TemplateBookingFlow.yml",
-   "size": 2314,
-   "sha256": "c0d9c662deff49182fd885f94492d5854b45398996bcf5eeef8b5038dd973c8b",
+   "path": "design/ak-default/qa/aria/TemplateFlow.yml",
+   "size": 2301,
+   "sha256": "1a3451996af3ec9765fba68acf1687c890acaae44e1435261a9fe872478e46eb",
    "tracked": true,
    "duplicates": []
   },
   {
-   "path": "design/ak-default/qa/aria/TemplateBookingStates.yml",
-   "size": 4247,
-   "sha256": "ca89c7915e03edda3207bad1873501e4ca1c88e8a40943cab110642c520da71d",
+   "path": "design/ak-default/qa/aria/TemplateFlowStates.yml",
+   "size": 4918,
+   "sha256": "4e9a9d3d2bf61d6485ff391ec1c53cdc7d927aa79e98a77c4483e6c17d9cd912",
    "tracked": true,
    "duplicates": []
   },
   {
-   "path": "design/ak-default/qa/aria/TemplateVenueDetail.yml",
-   "size": 2400,
-   "sha256": "2593498bc9aac0f01c4181dd0e22942fc63e084699cc1377e89eba20af98386a",
+   "path": "design/ak-default/qa/aria/TemplateDetail.yml",
+   "size": 2460,
+   "sha256": "69068e2d71c8d540b7dcbd0a5ccc71f40e0b8503da08e6d478fe42afa772967e",
    "tracked": true,
    "duplicates": []
   },
@@ -4560,23 +4560,23 @@
    "duplicates": []
   },
   {
-   "path": "design/ak-default/source/previews/TemplateBookingFlow.html.tpl",
-   "size": 3500,
-   "sha256": "01265988b3af21003f29f8033e02c8aa669b437191cc9adde790a14cd916d428",
+   "path": "design/ak-default/source/previews/TemplateFlow.html.tpl",
+   "size": 3467,
+   "sha256": "7234a330abdd18d205606391e88974fa78eb7908eb6ae7635d78d61d1e4443ab",
    "tracked": true,
    "duplicates": []
   },
   {
-   "path": "design/ak-default/source/previews/TemplateBookingStates.html.tpl",
-   "size": 6243,
-   "sha256": "90c4f466d24c24d0569ea559b75c0aa29d77482eefa40cec0031f87feadcb209",
+   "path": "design/ak-default/source/previews/TemplateFlowStates.html.tpl",
+   "size": 7190,
+   "sha256": "180880d12fb0844e94f5dd139a0f5ee14e4415410fdf03d9d9cf183b76e08eda",
    "tracked": true,
    "duplicates": []
   },
   {
-   "path": "design/ak-default/source/previews/TemplateVenueDetail.html.tpl",
-   "size": 3073,
-   "sha256": "d92e9ebda35316af6ce011d26d8a8162af36f9e7b442507fc2e8b4db97f80636",
+   "path": "design/ak-default/source/previews/TemplateDetail.html.tpl",
+   "size": 3099,
+   "sha256": "25e04429f0bd3d1883ff78f16d2ad04734422fe59231671a385d3f40e99cdb03",
    "tracked": true,
    "duplicates": []
   },

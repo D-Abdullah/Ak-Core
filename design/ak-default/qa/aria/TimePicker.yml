@@ -2,21 +2,21 @@
   - paragraph: منتقي الوقت
   - text: وقت البدء
   - combobox "وقت البدء" [expanded]: 8:00 م
-  - listbox "الأوقات المتاحة":
+  - listbox "الأوقات المقترحة":
     - option "7:00 م"
     - option "7:30 م"
     - option "8:00 م" [selected]
-    - option "8:30 م مشغول" [disabled]
+    - option "8:30 م خارج ساعات العمل" [disabled]
     - option "9:00 م"
   - paragraph: بالتوقيت العالمي المنسق (UTC). يعادل 9:00 م بتوقيت UTC+1.
 - region "English":
   - paragraph: Time picker
   - text: Start time
   - combobox "Start time" [expanded]: 8:00 PM
-  - listbox "Available times":
+  - listbox "Suggested times":
     - option "7:00 PM"
     - option "7:30 PM"
     - option "8:00 PM" [selected]
-    - option "8:30 PM Taken" [disabled]
+    - option "8:30 PM Outside working hours" [disabled]
     - option "9:00 PM"
   - paragraph: Coordinated Universal Time (UTC). Same as 9:00 PM at UTC+1.

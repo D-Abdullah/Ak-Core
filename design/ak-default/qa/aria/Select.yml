@@ -4,7 +4,7 @@
   - combobox "نوع الطلب":
     - option "اختر النوع" [disabled] [selected]
     - option "مراجعة"
-    - option "ورشة عمل"
+    - option "تحديث"
     - option "تصدير البيانات"
   - text: العملة
   - combobox "العملة":
@@ -16,7 +16,7 @@
   - text: المشروع
   - combobox "المشروع" [invalid]:
     - option "اختر مشروعًا" [selected]
-  - paragraph: اختر مشروعًا لعرض الأسعار المتاحة
+  - paragraph: اختر مشروعًا لعرض أنواع طلباته
   - text: المنطقة الزمنية
   - combobox "المنطقة الزمنية" [disabled]:
     - option "التوقيت العالمي المنسق (UTC)" [selected]
@@ -27,7 +27,7 @@
   - combobox "Request type":
     - option "Choose a type" [disabled] [selected]
     - option "Review"
-    - option "Workshop"
+    - option "Update"
     - option "Data export"
   - text: Currency
   - combobox "Currency":
@@ -39,7 +39,7 @@
   - text: Project
   - combobox "Project" [invalid]:
     - option "Choose a project" [selected]
-  - paragraph: Choose a project to see available prices
+  - paragraph: Choose a project to see its request types
   - text: Time zone
   - combobox "Time zone" [disabled]:
     - option "Coordinated Universal Time (UTC)" [selected]

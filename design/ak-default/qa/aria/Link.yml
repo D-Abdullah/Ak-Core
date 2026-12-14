@@ -2,7 +2,7 @@
   - paragraph: رابط
   - paragraph:
     - text: بإتمام الطلب فإنك توافق على
-    - link "شروط الإلغاء والاسترداد":
+    - link "شروط الخدمة وسياسة الخصوصية":
       - /url: "#"
     - text: .
   - paragraph:
@@ -20,7 +20,7 @@
   - paragraph: Link
   - paragraph:
     - text: By completing the request you accept the
-    - link "cancellation and refund terms":
+    - link "terms of service and privacy policy":
       - /url: "#"
     - text: .
   - paragraph:

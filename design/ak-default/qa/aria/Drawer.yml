@@ -8,13 +8,13 @@
     - definition: ليلى حسن
     - term: التاريخ
     - definition: الأحد 14 مارس 2027، 8:00 م
-    - term: الوحدات
+    - term: العناصر
     - definition: "180"
-    - term: المتبقي
-    - definition: ‏56,700.00 ¤
-    - paragraph: الدفعة الثانية (‏28,350.00 ¤) مستحقة 7 مارس.
+    - term: الحالة
+    - definition: مؤكَّد
+    - paragraph: سؤال المراجع ينتظر ردك قبل 7 مارس.
     - button "فتح الطلب"
-    - button "إرسال رابط الدفع"
+    - button "إرسال تذكير"
 - region "English":
   - paragraph: Side drawer
   - dialog "Annual report review · Project Atlas":
@@ -25,10 +25,10 @@
     - definition: Layla Hassan
     - term: Date
     - definition: Sun 14 Mar 2027, 8:00 PM
-    - term: Units
+    - term: Items
     - definition: "180"
-    - term: Balance
-    - definition: ¤56,700.00
-    - paragraph: Second payment (¤28,350.00) due 7 March.
+    - term: Status
+    - definition: Confirmed
+    - paragraph: The reviewer's question needs your reply by 7 March.
     - button "Open request"
-    - button "Send payment link"
+    - button "Send reminder"
