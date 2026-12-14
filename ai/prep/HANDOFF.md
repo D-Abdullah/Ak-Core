@@ -33,7 +33,22 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
   writer running (uncommitted). Clean gate on 51d912e: ai/prep/evidence/ds-1.0.0/content-gate (QA running, detached).
   Next: verify + commit fixes, final gate (final-gate), focused re-review, SHA256SUMS, PR body draft. Stop before publish
   (push/PR/artifact/tag need owner).
-  2026-12-14 16:50 Cairo — CURRENT STATE (supersedes the lines above):
+  2026-12-14 17:15 Cairo — RELEASED (supersedes the state below; evidence
+  ai/prep/evidence/ds-1.0.0/release-verification-2026-12-14.md):
+  - Owner merged PR #1 (d91e88a), pushed signed tag ak-default-v1.0.0 (2354edd5 -> d91e88a) and published GitHub
+    Release "AK Default 1.0.0" (tarball + SHA256SUMS). Verified: tarball matches SHA256SUMS, SHA256SUMS = tagged copy.
+  - OPEN: GitHub shows the tag NOT Verified (reason unknown_key): SSH signing key not registered on GitHub (BLK-002).
+    Owner: `gh auth refresh -h github.com -s admin:ssh_signing_key`, then
+    `gh ssh-key add ~/.ssh/id_rsa.pub --type signing --title "AK-Core signing"`, then re-check
+    `gh api repos/D-Abdullah/Ak-Core/git/tags/2354edd5bda0b08434c49558670bee1ced7324b3 --jq .verification`.
+  - Claude sync done: private design-system artifact "AK Default" https://claude.ai/artifact/Va9p3TGuECXCY8hctwgZNr
+    now holds release 1.0.0; 534/534 SHA256SUMS entries match by sha256. Old Booking/Venue cards moved to
+    project/archived/ there (owner may delete).
+  - Owner left: register signing key (above); upload tooling/claude/claudeai/ak-default-documents/SKILL.md on
+    claude.ai Skills; archive old session local_d2c807c1; `claude /login` for the remember plugin.
+  - Next for agents: K-07 full gate on the tag (background, setsid nohup), then 1.0.1 per KNOWN-ISSUES (K-01 first).
+  - Untracked ak-default-1.0.0.tar.gz at repo root is the owner's release build; not committed.
+  2026-12-14 16:50 Cairo — state before release:
   - Content round-2 fixes 93a3926 (41 findings, dispositions qa-report §18), pushed. Final gate (head 93a3926):
     steps 01-10 PASS, 11-qa 7 findings (one tab 43x44 px) -> fixed (.ak-tab min-inline-size + flex-shrink:0),
     Tabs + TemplateAdminDetail QA 0 findings; full QA not re-run (qa-report §19).
