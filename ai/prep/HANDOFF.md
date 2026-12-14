@@ -28,6 +28,12 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
   domain-term lint, tooling/claude/claudeai/ak-default-documents/SKILL.md). Device offline 01:46-04:09; writer resumed.
   Inhibitor restarted detached 36 h. Next: content-gate-draft, commit, final-gate, full review, CP-3, SHA256SUMS, publish, PR.
   Evidence: ai/prep/evidence/ds-1.0.0/round-*/. Owner asked to delete /tmp/tmp.Ze1Oees2Sz and /tmp/tmp.fS7gzkncCK.
+  2026-12-14 07:30 Cairo (owner asleep, autonomous run): content pass checkpointed 51d912e; draft gate steps 01-10 PASS,
+  11-qa interrupted. Full content review round stored 21bf97b (Codex 10 incl. 1 FP, tech 14, design 17). Content fix round 2
+  writer running (uncommitted). Clean gate on 51d912e: ai/prep/evidence/ds-1.0.0/content-gate (QA running, detached).
+  Next: verify + commit fixes, final gate (final-gate), focused re-review, SHA256SUMS, PR body draft. Stop before publish
+  (push/PR/artifact/tag need owner). Disconnect cause: Remote Control idle sweep after 60 min idle
+  (ai/prep/evidence/session-disconnects-2026-12-14.md) — never idle >50 min; run long jobs with setsid nohup.
 - PREP-06 DONE (EV-PREP-06): Codex adapters + schema + self-tests 5/5 at 0b3ab74; four review rounds closed;
   residual read-confinement risk accepted (PD-013). Guardrail files stay protected; every protected edit so far was
   owner-approved and logged in OPERATIONS-LOG.
