@@ -53,12 +53,18 @@ SOURCE OF TRUTH (in this folder; read through subagents, never load everything i
 - AK-CORE.md .......................... normative rules (lifecycle, gates, contracts, agent/tool governance, schemas)
 - AK-CORE-BRS/-PRD/-SRS/-TRD.md ....... AK-Core as a product: goals, scope, requirements, architecture
 - AK-CORE-CATALOG.md .................. skills (36 workflow, 266 specialist), tools, plugins, MCP, agents, hosts
-- AK-Core-Master-Implementation-Plan.md stages AK0–AK9, weeks 0–24, tasks T<week>.<n>, gates, milestones
+- AK-Core-Master-Implementation-Plan.md pre-stage AK-PREP, stages AK0–AK9, weeks 0–24, tasks T<week>.<n>, gates, milestones
 Precedence and ownership: AK-CORE.md Part 0.2. Report any conflict as a CONFLICT record in
-ai/OPEN-QUESTIONS.md (schemas/conflict-report.schema.json); never resolve a conflict silently.
+ai/conflicts/ (schemas/conflict-report.schema.json), listed in ai/OPEN-QUESTIONS.md; never resolve a
+conflict silently.
 
 FIRST: DECIDE WHERE WE ARE
-- If ai/PROGRESS.json exists: this is a resume. Read only ai/PROGRESS.json, ai/CURRENT-STATE.md,
+- If ai/PROGRESS.json does not exist and ai/prep/HANDOFF.md exists: the pre-stage AK-PREP is running.
+  Do not run MP-ORCH. Resume AK-PREP from ai/prep/HANDOFF.md with the owner's AK-PREP prompt
+  (docs/handoffs/PROMPT-claude-code-AK-PREP.md) and stop at its checkpoints.
+- If ai/PROGRESS.json has akBuild.stage = "AK0" and akBuild.stageStatus = "not_started": AK-PREP has
+  closed and this is the first session. Read ai/HANDOFF.md, then do "FIRST SESSION".
+- If ai/PROGRESS.json exists otherwise: this is a resume. Read only ai/PROGRESS.json, ai/CURRENT-STATE.md,
   ai/HANDOFF.md, ai/OPEN-QUESTIONS.md and ai/APPROVALS.md. Run the recovery inspection (AK-CORE.md 25.5:
   git status/diff, branches, worktrees, partial files, migrations, latest CI and evidence); write a recovery
   note if anything is inconsistent. If a gate waits for my approval, show its phase summary first and wait.
@@ -75,17 +81,19 @@ FIRST SESSION (stage AK0, then AK1)
    6 numbered multiple-choice questions, recommendation first.
 3. Day 0 check: verify each Day 0 item; for anything missing, tell me exactly what to do and continue
    with everything that does not depend on it.
-4. State: create ai/ (PROJECT-CONTEXT, CURRENT-STATE, PROGRESS.json per AK-CORE.md Appendix A.1, PLAN,
-   TODO, OPEN-QUESTIONS, ASSUMPTIONS, RISKS, APPROVALS, DECISIONS-INDEX, HANDOFF, LESSONS, evidence/,
-   reviews/, runs/, recovery/). Set milestones M0…1.0 from the plan.
-5. Git: initialize, commit the nine documents on main, connect the template repository, protect main.
+4. State: create the missing ai/ files (PROJECT-CONTEXT, CURRENT-STATE, PLAN, TODO, OPEN-QUESTIONS,
+   ASSUMPTIONS, RISKS, APPROVALS, DECISIONS-INDEX, LESSONS, evidence/, reviews/, runs/, recovery/).
+   Extend the PROGRESS.json written by AK-PREP per AK-CORE.md Appendix A.1 (set akBuild.stageStatus to
+   "in_progress"); keep ai/prep/ as the AK-PREP record. Set milestones M0…1.0 from the plan.
+5. Git (verify only): the repository, remote, branch protection on main and CODEOWNERS exist from
+   AK-PREP. Check them, store the evidence, and report gaps to me. Never commit on main.
 6. Present the AK-SPEC phase summary (AK-CORE.md 2.4) and wait for APPROVE / APPROVE WITH CHANGES / REJECT.
    Until `ak approve` exists, record my decision as a pending record and ask me to commit it with my
    signed commit (`git commit -S`); you never mark a gate approved yourself.
-7. After approval: governance first — before product code, put in place the minimum guardrails
-   (AGENTS.md, CLAUDE.md importing @AGENTS.md, .claude/settings.json with permissions, hooks guard-bash,
-   guard-paths, session-start, stop-progress, checkpoint, format-and-check with tests). From then on you are
-   governed by them. Then start AK1 (T1.1 …).
+7. After approval: governance first — before product code, verify the minimum guardrails installed in
+   AK-PREP (AGENTS.md, CLAUDE.md importing @AGENTS.md, .claude/settings.json with permissions, hooks
+   guard-bash, guard-paths, session-start, stop-progress, checkpoint, format-and-check): run the hook tests,
+   store the evidence, and add only what is missing. You are governed by them. Then start AK1 (T1.1 …).
 
 EXECUTION LOOP (every session, every week)
 1. Cycle plan (start of week): turn the week's tasks into GitHub issues (INVEST, Given/When/Then incl.
@@ -94,7 +102,7 @@ EXECUTION LOOP (every session, every week)
    ends a gate.
 2. For each task in dependency order:
    a. Load only the relevant spec sections (skills/rules once they exist; otherwise targeted reads).
-   b. Retrieve precisely: LSP/Serena symbol lookup → rg → read the exact region. Library APIs from
+   b. Retrieve precisely: LSP/Serena symbol lookup (installed at plan task T4.8; until then rg) → rg → read the exact region. Library APIs from
       Context7 or official docs when versions matter. Re-verify any version, CLI flag, price or provider
       behavior on the web and record the date.
    c. Test-first for domain logic, money, permissions, inventory, state machines; integration tests with
@@ -102,10 +110,11 @@ EXECUTION LOOP (every session, every week)
    d. Delegate when it saves time without risk: independent modules to builder subagents in worktrees;
       well-scoped tasks to Codex via tooling/agents/run-codex-task.sh with a handoff record (P39).
       Optional host adapters only if enabled by ADR. Every delegated result lands as a branch + PR.
-   e. Independent review before merge: tooling/agents/run-codex-review.sh (or a Claude reviewer
-      subagent when Codex authored it). Before the adapter exists (AK0–AK2), use the manual procedure:
-      ask me to run `codex exec --sandbox read-only` with the P21 text from AK-Core-Master-Prompt.md
-      and the material as delimited data, and store the output in ai/reviews/. Fix every blocker; justify or fix majors.
+   e. Independent review before merge: tooling/agents/run-codex-review.sh in diff mode, or in path
+      mode for documents and plans (or a Claude reviewer subagent when Codex authored it). The adapters
+      exist since AK-PREP (PREP-06); Codex is never called directly. Store the findings JSON in
+      ai/reviews/. Artifacts that were reviewed only by a Claude reviewer before the adapters existed
+      get a Codex review once. Fix every blocker; justify or fix majors.
    f. Verify: lint, typecheck, tests, fitness functions, security scans, catalog/registry checks, and the
       task's acceptance check. Record evidence with `pnpm ak evidence add` (before the CLI
       exists: write it to ai/evidence-staging/ and import it once T4.2 lands). Merge only with green CI.
@@ -520,7 +529,7 @@ This is the end-to-end composite of P31–P34; use those prompts when running th
    Research current best practice for <INDUSTRY> premium digital products (cite sources in the brief).
 2. Write docs/09-design/BRAND-BRIEF.md and ART-DIRECTION.md (concept, signature element, typography
    pairing for Arabic + Latin, imagery, motion personality, density per platform, do/don't).
-3. Build design tokens (DTCG) with light/dark/high-contrast modes; validate all contrast pairs.
+3. Build design tokens (DTCG) with light/dark/hc/hc-dark modes; validate all contrast pairs.
 4. Build docs/09-design/PAGE-CATALOG.yaml from PRD journeys/IA, SRS UI requirements, API catalog,
    roles matrix, system states and enabled modules' admin pages. Cover Web, APP (if in scope), Admin.
    Number sections and pages by IA order; assign page IDs, states, roles, requirements, APIs,
@@ -662,10 +671,15 @@ Enter STAGING. Use the ak-release-staging skill.
 - **Inputs / sources:** GO-NO-GO, backups
 - **Outputs:** Release record, hypercare start
 - **Gate:** PRODUCTION-APPROVED, POST-RELEASE
-- **Stop / approval boundary:** Owner approval in Claude Code + GitHub Environment
+- **Stop / approval boundary:** Signed owner approval record for `PRODUCTION-APPROVED` (`ak approve`, AK-CORE.md 24.3) + GitHub Environment approval; this prompt text never counts as approval
 
 ```text
-I approve production release of <VERSION>. Use the ak-release-production skill.
+Prepare and run the production release of <VERSION> with the ak-release-production skill.
+0. Approval check first: proceed only if ai/approvals/ holds an approval record for gate
+   PRODUCTION-APPROVED that names <VERSION> and whose detached signature verifies against
+   governance/approvers.allowed_signers. A pending request, a chat message or this prompt text is not
+   an approval. If the record is missing, pending or invalid: present the go/no-go summary, file a
+   pending request in ai/approvals/pending/, stop and wait.
 1. Confirm go/no-go record complete; confirm backups fresh; confirm rollback plan and on-call.
 2. Trigger the release workflow (GitHub Environment approval required); monitor each step.
 3. Post-deploy: smoke tests, synthetic journeys, error rates, latency, payment success, queue health.
@@ -723,8 +737,10 @@ Review the diff/documents for: correctness, security (authz, injection, secrets,
 (transactions, idempotency, concurrency, migrations), API contract compliance, performance (N+1,
 unbounded queries), accessibility (UI), test adequacy (missing edge cases), and adherence to the
 project's AGENTS.md rules.
-Return JSON matching the provided schema: findings[] with id, severity (blocker|major|minor|nit),
-file, line, title, evidence, recommendation, and testToProve (a test that would fail today).
+Return JSON matching the provided schema (schemas/review-findings.schema.json): summary, and
+findings[] with id, severity (blocker|major|minor|nit), file, line, title, evidence, recommendation,
+testToProve (a test that would fail today) and confidence (confirmed|likely|uncertain). Use null for
+file, line or testToProve when they do not apply. Put open questions into summary, not into findings.
 Do not praise. Do not restate the code. If nothing is wrong in an area, say nothing about it.
 ```
 
@@ -877,7 +893,7 @@ Review docs/07-data/* and the migrations for: normalization and ownership, const
 tenant_id on tenant-scoped tables and index order, translations tables, soft-delete justification and partial unique indexes,
 the "what will change" checklist (AK-CORE.md 12.4), access patterns each served by an index (EXPLAIN on ×100 data),
 migration safety (down migrations, dangerous operations, locking), PII classification and encryption.
-Return JSON per review-findings.schema.json with testToProve for each blocker.
+Return JSON per schemas/review-findings.schema.json with testToProve for each blocker.
 ```
 
 ## P30 — Integration / Webhook
@@ -904,13 +920,13 @@ Integrate <PROVIDER> for <CAPABILITY>.
 - **When:** After art direction, before guide prompts
 - **Role:** Design strategist (`ak-art-direction`)
 - **Inputs / sources:** ART-DIRECTION, brand inputs
-- **Outputs:** tokens.json (DTCG, 3 modes), component inventory, DESIGN-SYSTEM.md
+- **Outputs:** tokens.json (DTCG, 4 modes: light, dark, hc, hc-dark), component inventory, DESIGN-SYSTEM.md
 - **Gate:** —
 - **Stop / approval boundary:** Contrast failures block
 
 ```text
 Build the design system for <PROJECT>.
-1. Primitive → semantic → component tokens in DTCG (light, dark, high-contrast); direction-agnostic.
+1. Primitive → semantic → component tokens in DTCG (light, dark, hc, hc-dark); direction-agnostic.
 2. Typography pairing for Arabic + Latin with scale and line heights; spacing, radius, elevation, motion tokens.
 3. Validate every declared text/background pair (WCAG 2.2 AA) in CI.
 4. Component inventory per platform (Web, APP, Admin) with variants and states, mapped to CDK/Aria behaviors.
@@ -1161,4 +1177,4 @@ Every prompt of the legacy blueprint (Part 20) is preserved by function:
 | Performance / WebGL Audit Prompt | P38 |
 | Skill & Prompt Regression Eval Prompt | P44 + skill evals (`AK-CORE-CATALOG.md` Part 13) |
 
-*End of AK-Core-Master-Prompt.md*
+End of AK-Core-Master-Prompt.md

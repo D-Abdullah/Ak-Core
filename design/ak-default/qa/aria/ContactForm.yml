@@ -1,0 +1,76 @@
+- region "العربية":
+  - paragraph: نموذج التواصل
+  - form "أرسل طلبًا":
+    - heading "أرسل طلبًا" [level=2]
+    - alert:
+      - strong: راجع حقلين قبل الإرسال
+      - list:
+        - listitem:
+          - link "رقم الجوال ناقص":
+            - /url: "#contactform-ar-p"
+        - listitem:
+          - link "اختر تاريخ البدء":
+            - /url: "#contactform-ar-d"
+    - text: الاسم
+    - textbox "الاسم": ليلى حسن
+    - text: رقم الجوال
+    - 'button "الدولة: دولة المثال أ +00"': XA +00
+    - textbox "رقم الجوال" [invalid]: 000 000
+    - paragraph: "أكمل الرقم: 10 أرقام بعد +00"
+    - text: تاريخ البدء
+    - textbox "تاريخ البدء" [invalid]:
+      - /placeholder: DD/MM/YYYY
+    - paragraph: يوم/شهر/سنة
+    - paragraph: اختر تاريخًا لنخطط للعمل
+    - text: عدد العناصر (اختياري)
+    - textbox "عدد العناصر (اختياري)": "180"
+    - group "كيف نتواصل معك؟":
+      - text: كيف نتواصل معك؟
+      - radio "تطبيق مراسلة" [checked]
+      - text: تطبيق مراسلة
+      - radio "مكالمة"
+      - text: مكالمة
+      - radio "بريد إلكتروني"
+      - text: بريد إلكتروني
+    - text: تفاصيل إضافية (اختياري)
+    - textbox "تفاصيل إضافية (اختياري)"
+    - button "إرسال الطلب"
+    - text: نرد خلال ساعتين في أوقات العمل.
+- region "English":
+  - paragraph: Contact form
+  - form "Send a request":
+    - heading "Send a request" [level=2]
+    - alert:
+      - strong: Check 2 fields before sending
+      - list:
+        - listitem:
+          - link "Mobile number is incomplete":
+            - /url: "#contactform-en-p"
+        - listitem:
+          - link "Choose the start date":
+            - /url: "#contactform-en-d"
+    - text: Name
+    - textbox "Name": Layla Hassan
+    - text: Mobile number
+    - 'button "Country: Example country A +00"': XA +00
+    - textbox "Mobile number" [invalid]: 000 000
+    - paragraph: "Complete the number: 10 digits after +00"
+    - text: Start date
+    - textbox "Start date" [invalid]:
+      - /placeholder: DD/MM/YYYY
+    - paragraph: DD/MM/YYYY
+    - paragraph: Choose a date so we can plan the work
+    - text: Items (optional)
+    - textbox "Items (optional)": "180"
+    - group "How should we contact you?":
+      - text: How should we contact you?
+      - radio "Messaging app" [checked]
+      - text: Messaging app
+      - radio "Phone call"
+      - text: Phone call
+      - radio "Email"
+      - text: Email
+    - text: More details (optional)
+    - textbox "More details (optional)"
+    - button "Send request"
+    - text: We reply within 2 hours during working hours.

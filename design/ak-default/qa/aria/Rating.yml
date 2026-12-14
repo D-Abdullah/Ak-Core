@@ -1,0 +1,36 @@
+- region "العربية":
+  - paragraph: التقييم
+  - paragraph:
+    - strong: "4.6"
+    - text: من 5 · 128 تقييمًا
+  - group "قيّم تجربتك":
+    - text: قيّم تجربتك
+    - radio "5 — ممتاز"
+    - text: 5 — ممتاز
+    - radio "4 — جيد جدًا" [checked]
+    - text: 4 — جيد جدًا
+    - radio "3 — جيد"
+    - text: 3 — جيد
+    - radio "2 — مقبول"
+    - text: 2 — مقبول
+    - radio "1 — ضعيف"
+    - text: 1 — ضعيف
+    - paragraph: اخترت 4 من 5
+- region "English":
+  - paragraph: Rating
+  - paragraph:
+    - strong: "4.6"
+    - text: of 5 · 128 reviews
+  - group "Rate your experience":
+    - text: Rate your experience
+    - radio "5 — Excellent"
+    - text: 5 — Excellent
+    - radio "4 — Very good" [checked]
+    - text: 4 — Very good
+    - radio "3 — Good"
+    - text: 3 — Good
+    - radio "2 — Fair"
+    - text: 2 — Fair
+    - radio "1 — Poor"
+    - text: 1 — Poor
+    - paragraph: You chose 4 out of 5

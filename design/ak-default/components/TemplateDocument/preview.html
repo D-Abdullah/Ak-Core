@@ -1,0 +1,286 @@
+<!-- @dsCard group="Templates" height=5200 subtitle="Requirements document (BRS / PRD / SRS / TRD; BRD = BRS): header block, change log, numbered sections, requirement and NFR tables, traceability, claim labels as StatusTags, ADR and risk callouts, open questions, owner-only sign-off — print-friendly; document states: loading, empty, load failed, no access" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TemplateDocument — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">قالب مستند المتطلبات</p>
+<div class="ak-shell" data-ak-platform="web" data-ak-component="TemplateDocument" data-ak-variant="srs"><div></div>
+  <main class="ak-shell__main">
+    <nav class="ak-breadcrumbs body-sm" aria-label="مسار التنقل"><ol><li><a href="#">المستندات</a></li><li><span aria-current="page">مواصفات المتطلبات</span></li></ol></nav>
+    <div class="ak-pagehead"><div class="ak-stack"><h1 class="heading-xl">مواصفات متطلبات البرمجيات (SRS)</h1><p class="ak-cluster"><span class="ak-status caption" data-tone="warning">مسودة · بانتظار موافقة المالك</span><span class="caption"><span class="ak-id">v0.3.0</span> · 4 مارس 2027</span></p></div><div class="ak-pagehead__actions"><button class="ak-btn" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="download" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 16.5v2a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg><span>تنزيل PDF</span></button><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="send" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12L19.5 5l-4 14.5-3.5-6-7.5-1.5z"/><path d="M12 13.5L19.5 5"/></svg><span>طلب مراجعة</span></button></div></div>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-ar-h0">
+      <h2 class="heading-md" id="templatedocument-ar-h0">بيانات المستند</h2>
+      <dl class="ak-dl body-sm">
+        <dt>المستند</dt><dd>مواصفات متطلبات البرمجيات (<span class="ak-id">SRS</span>)</dd>
+        <dt>المنتج</dt><dd>منتج المثال</dd>
+        <dt>المالك</dt><dd>عمر نبيل، مالك المنتج</dd>
+        <dt>الإصدار</dt><dd><span class="ak-id">0.3.0</span></dd>
+        <dt>التاريخ</dt><dd>4 مارس 2027</dd>
+        <dt>الحالة</dt><dd><span class="ak-status caption" data-tone="warning">مسودة</span></dd>
+        <dt>يملك المعرّفات</dt><dd><span class="ak-id">FR, NFR, DR, IR, SEC, ACC</span></dd>
+        <dt>مستندات مرتبطة</dt><dd><span class="ak-id">BRS 1.2.0</span> · <span class="ak-id">PRD 1.0.0</span> · <span class="ak-id">TRD 0.2.0</span></dd>
+        <dt>المعايير</dt><dd><span class="ak-id">ISO/IEC/IEEE 29148:2018</span> · <span class="ak-id">ISO/IEC 25010:2023</span></dd>
+      </dl>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-ar-hc">
+      <h2 class="heading-md" id="templatedocument-ar-hc">سجل التغييرات</h2>
+    <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-ar-hc">
+      <table class="ak-table body-sm" aria-labelledby="templatedocument-ar-hc">
+        <thead><tr><th scope="col">الإصدار</th><th scope="col">التاريخ</th><th scope="col">الكاتب</th><th scope="col">التغيير</th></tr></thead>
+        <tbody>
+          <tr><td><span class="ak-id">0.3.0</span></td><td>4 مارس 2027</td><td>سارة علي</td><td>إضافة <span class="ak-id">NFR-01</span> ومصفوفة التتبع</td></tr>
+          <tr><td><span class="ak-id">0.2.0</span></td><td>20 فبراير 2027</td><td>سارة علي</td><td>إعادة صياغة <span class="ak-id">FR-002</span> بنمط <span class="ak-id">EARS</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-ar-h1">
+      <h2 class="heading-md" id="templatedocument-ar-h1">1. النطاق</h2>
+      <p class="body-md">يحدد هذا المستند ما يجب أن يفعله النظام لإدارة الطلبات داخل المشاريع. كل متطلب قابل للاختبار وله مصدر ومالك وحالة.</p>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-ar-h2">
+      <h2 class="heading-md" id="templatedocument-ar-h2">2. المتطلبات الوظيفية</h2>
+      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-ar-h2">
+        <table class="ak-table body-sm" aria-labelledby="templatedocument-ar-h2">
+          <thead><tr><th scope="col">المعرّف</th><th scope="col">النص</th><th scope="col">السبب</th><th scope="col">المصدر</th><th scope="col">الأولوية</th><th scope="col">معيار القبول</th><th scope="col">المالك</th><th scope="col">الحالة</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="ak-id">FR-001</span></th><td>عندما يرسل عضو طلبًا صالحًا، يجب أن يعطيه النظام معرّفًا فريدًا خلال ثانية واحدة. <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td>يُشار إلى الطلبات في الدعم والتدقيق.</td><td><span class="ak-id">BR-03</span></td><td><span class="ak-id">Must@R1</span></td><td>بافتراض عضو مسجّل الدخول، عندما يرسل طلبًا صالحًا، فإن النظام يعرض معرّفًا جديدًا بصيغة <span class="ak-id">REQ-YYYY-NNNNNN</span> خلال ثانية واحدة. طريقة التحقق: اختبار (<span class="ak-id">T</span>).</td><td>عمر نبيل</td><td><span class="ak-status caption" data-tone="success">تمت مراجعته</span></td></tr>
+            <tr><th scope="row"><span class="ak-id">FR-002</span></th><td>إذا فشل حفظ طلب، فيجب أن يحتفظ النظام بالبيانات المُدخلة ويعرض السبب.</td><td>لا يُطلب من أحد إعادة إدخال بياناته.</td><td><span class="ak-id">BR-05</span></td><td><span class="ak-id">Should@R1</span></td><td>بافتراض نموذج طلب مكتمل، عندما يرفض الخادم الحفظ، فإن الحقول تبقى ممتلئة ويظهر السبب في أعلى النموذج. طريقة التحقق: اختبار (<span class="ak-id">T</span>).</td><td>سارة علي</td><td><span class="ak-status caption" data-tone="warning">مسودة</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">الحد «ثانية واحدة» هدف وضعه مالك المنتج ولم يُقَس بعد: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (المالك: عمر نبيل · التأكيد قبل 10 مارس 2027).</p>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-ar-h3">
+      <h2 class="heading-md" id="templatedocument-ar-h3">3. المتطلبات غير الوظيفية</h2>
+      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-ar-h3">
+        <table class="ak-table body-sm" aria-labelledby="templatedocument-ar-h3">
+          <thead><tr><th scope="col">المعرّف</th><th scope="col">النص</th><th scope="col">خاصية الجودة</th><th scope="col">المقياس</th><th scope="col">الحد</th><th scope="col">الطريقة</th><th scope="col">البيئة</th><th scope="col">التحقق</th><th scope="col">حالة الادعاء</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="ak-id">NFR-01</span></th><td>يجب أن تُحمَّل قائمة الطلبات ضمن الحد المذكور تحت الحمل المتوقع.</td><td>كفاءة الأداء (<span class="ak-id">ISO/IEC 25010</span>)</td><td>زمن التحميل عند المئين 95</td><td><span class="ak-id">≤ 1.5 s</span> <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td>اختبار حمل، 200 مستخدم افتراضي لمدة 10 دقائق</td><td>بيئة الاختبار، 10,000 طلب</td><td>اختبار (T)</td><td><span class="ak-status caption" data-tone="warning"><span class="ak-id">UNVERIFIED</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">الحد وأرقام اختبار الحمل في هذا المثال أهداف وليست قياسات: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (المالك: عمر نبيل · التأكيد قبل 10 مارس 2027).</p>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-ar-h4">
+      <h2 class="heading-md" id="templatedocument-ar-h4">4. مصفوفة التتبع</h2>
+      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-ar-h4">
+        <table class="ak-table body-sm" aria-labelledby="templatedocument-ar-h4">
+          <thead><tr><th scope="col">قاعدة العمل</th><th scope="col">الميزة</th><th scope="col">المتطلب</th><th scope="col">التنفيذ</th><th scope="col">الاختبار</th><th scope="col">الدليل</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ak-id">BR-03</span></td><td><span class="ak-id">FEAT-02</span></td><th scope="row"><span class="ak-id">FR-001</span></th><td><span class="ak-id">API-04</span></td><td><span class="ak-id">TEST-011</span></td><td><span class="ak-status caption" data-tone="success"><span class="ak-id">VERIFIED 2027-03-02 EV-0042</span></span><br><span class="caption"><span class="ak-id">npm test -- --grep FR-001</span> · نجح 12 من 12 · <span class="ak-id">CI</span>، بيئة الاختبار</span></td></tr>
+            <tr><td><span class="ak-id">BR-05</span></td><td><span class="ak-id">FEAT-04</span></td><th scope="row"><span class="ak-id">FR-002</span></th><td><span class="ak-id">MOD-07</span></td><td>لا يوجد بعد</td><td><span class="ak-status caption" data-tone="danger">يتيم — يفشل البوابة</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-ar-h5">
+      <h2 class="heading-md" id="templatedocument-ar-h5">5. حالات الادعاء</h2>
+      <p class="body-sm">كل حقيقة خارجية (إصدار، سعر، ميزة مزوّد، قانون) تحمل حالة تحقق. وسم <span class="ak-id">VERIFIED</span> يذكر سجل الدليل، وفيه الأمر والنتيجة والبيئة والتاريخ. الموافقة لا تعني التحقق.</p>
+      <ul class="ak-cluster" aria-label="حالات الادعاء">
+        <li><span class="ak-status caption" data-tone="success"><span class="ak-id">VERIFIED 2027-03-02 EV-0042</span></span></li>
+        <li><span class="ak-status caption" data-tone="info"><span class="ak-id">PARTIALLY_VERIFIED</span></span></li>
+        <li><span class="ak-status caption" data-tone="warning"><span class="ak-id">UNVERIFIED</span></span></li>
+        <li><span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></li>
+        <li><span class="ak-status caption" data-tone="danger"><span class="ak-id">CONTRADICTORY</span></span></li>
+      </ul>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-ar-h6">
+      <h2 class="heading-md" id="templatedocument-ar-h6">6. القرارات والمخاطر</h2>
+      <div class="ak-alert body-sm" role="note"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="info" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><div class="ak-alert__body"><strong><span class="ak-id">ADR-0001</span> · مقبول: تُخزَّن المبالغ بوحدات صغرى صحيحة</strong><p>السياق: الأرقام العشرية تفقد الدقة. القرار: عدد صحيح مع رمز <span class="ak-id">ISO 4217</span>. العواقب: كل عرض يمر عبر منسّق اللغة.</p></div></div>
+      <div class="ak-alert body-sm" data-tone="warning" role="note"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-triangle" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 15.5H3L12 4z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><div class="ak-alert__body"><strong><span class="ak-id">RISK-001</span> · مزوّد تخزين الملفات لم يؤكد حدود معدّل الاستدعاء</strong><p>الاحتمال 3 من 5، الأثر 4 من 5 على <span class="ak-id">NFR-01</span> (الدرجة 12). المعالجة: اختبار حمل مع المزوّد قبل 15 مارس 2027. المالك: عمر نبيل.</p></div></div>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-ar-h7">
+      <h2 class="heading-md" id="templatedocument-ar-h7">7. أسئلة مفتوحة</h2>
+      <ol class="body-sm">
+        <li>هل يحتاج الطلب إلى أكثر من مراجع واحد؟ المالك: عمر نبيل · الموعد: 10 مارس 2027.</li>
+        <li>ما مدة الاحتفاظ بالطلبات الملغاة؟ المالك: سارة علي · الموعد: 12 مارس 2027.</li>
+      </ol>
+    </section>
+
+    <section class="ak-summary" aria-labelledby="templatedocument-ar-h8">
+      <h2 class="heading-md" id="templatedocument-ar-h8">8. الاعتماد</h2>
+      <div class="ak-summary__row body-sm"><span>يعتمده</span><span>مالك المنتج فقط</span></div>
+      <div class="ak-summary__row body-sm"><span>الحالة</span><span class="ak-status caption" data-tone="warning">بانتظار موافقة المالك</span></div>
+      <p class="caption">لا يعتمد الكاتب مستنده. يسجل المالك الموافقة مع التاريخ والنطاق.</p>
+    </section>
+  </main>
+</div>
+<p class="pv-title overline">حالات المستند</p>
+<div class="pv-stack" data-ak-platform="web" data-ak-component="TemplateDocument" data-ak-variant="states">
+  <section class="ak-shell body-md" aria-labelledby="templatedocument-ar-s1"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templatedocument-ar-s1">جارٍ التحميل</p>
+    <p class="ak-sr-only" role="status">جارٍ تحميل المستند</p>
+    <div class="ak-pagehead" aria-hidden="true"><div class="ak-stack"><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="short"></span></div></div>
+    <div class="ak-stack" aria-hidden="true"><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="short"></span></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templatedocument-ar-s2"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templatedocument-ar-s2">فارغ</p>
+    <div class="ak-state"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg></span><h3 class="heading-md">لا متطلبات في هذا المستند بعد</h3><p class="body-sm">أضف أول متطلب وظيفي، وسيظهر هنا مع معرّفه وحالته ومالكه.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>إضافة متطلب</span></button><a class="ak-btn" data-variant="ghost" href="#">قراءة معايير المستندات</a></div></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templatedocument-ar-s3"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templatedocument-ar-s3">تعذّر التحميل</p>
+    <div class="ak-state" data-tone="danger" role="alert"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg></span><h3 class="heading-md">تعذّر تحميل المستند</h3><p class="body-sm">الخادم لم يرد في الوقت المحدد. لم يتغير أي شيء في المستند.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>إعادة التحميل</span></button><a class="ak-btn" data-variant="ghost" href="#">العودة إلى المستندات</a></div><p class="ak-state__ref caption">رقم المرجع للدعم: <span class="ak-id">ERR-4C1D-08</span></p></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templatedocument-ar-s4"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templatedocument-ar-s4">لا صلاحية</p>
+    <div class="ak-state" data-tone="warning"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="lock" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><h3 class="heading-md">ليست لديك صلاحية لعرض هذا المستند</h3><p class="body-sm">دورك الحالي «عضو فريق». يمنح مالك المستند هذه الصلاحية.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="send" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12L19.5 5l-4 14.5-3.5-6-7.5-1.5z"/><path d="M12 13.5L19.5 5"/></svg><span>طلب الصلاحية</span></button><a class="ak-btn" data-variant="ghost" href="#">العودة إلى المستندات</a></div></div>
+  </div></section>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Requirements document template</p>
+<div class="ak-shell" data-ak-platform="web" data-ak-component="TemplateDocument" data-ak-variant="srs"><div></div>
+  <main class="ak-shell__main">
+    <nav class="ak-breadcrumbs body-sm" aria-label="Breadcrumb"><ol><li><a href="#">Documents</a></li><li><span aria-current="page">Requirements specification</span></li></ol></nav>
+    <div class="ak-pagehead"><div class="ak-stack"><h1 class="heading-xl">Software requirements specification (SRS)</h1><p class="ak-cluster"><span class="ak-status caption" data-tone="warning">Draft · awaiting owner approval</span><span class="caption"><span class="ak-id">v0.3.0</span> · 4 Mar 2027</span></p></div><div class="ak-pagehead__actions"><button class="ak-btn" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="download" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 16.5v2a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg><span>Download PDF</span></button><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="send" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12L19.5 5l-4 14.5-3.5-6-7.5-1.5z"/><path d="M12 13.5L19.5 5"/></svg><span>Request review</span></button></div></div>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-en-h0">
+      <h2 class="heading-md" id="templatedocument-en-h0">Document header</h2>
+      <dl class="ak-dl body-sm">
+        <dt>Document</dt><dd>Software requirements specification (<span class="ak-id">SRS</span>)</dd>
+        <dt>Product</dt><dd>Example product</dd>
+        <dt>Owner</dt><dd>Omar Nabil, product owner</dd>
+        <dt>Version</dt><dd><span class="ak-id">0.3.0</span></dd>
+        <dt>Date</dt><dd>4 Mar 2027</dd>
+        <dt>Status</dt><dd><span class="ak-status caption" data-tone="warning">Draft</span></dd>
+        <dt>Owns</dt><dd><span class="ak-id">FR, NFR, DR, IR, SEC, ACC</span></dd>
+        <dt>Related</dt><dd><span class="ak-id">BRS 1.2.0</span> · <span class="ak-id">PRD 1.0.0</span> · <span class="ak-id">TRD 0.2.0</span></dd>
+        <dt>Standards</dt><dd><span class="ak-id">ISO/IEC/IEEE 29148:2018</span> · <span class="ak-id">ISO/IEC 25010:2023</span></dd>
+      </dl>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-en-hc">
+      <h2 class="heading-md" id="templatedocument-en-hc">Change log</h2>
+    <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-en-hc">
+      <table class="ak-table body-sm" aria-labelledby="templatedocument-en-hc">
+        <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Author</th><th scope="col">Change</th></tr></thead>
+        <tbody>
+          <tr><td><span class="ak-id">0.3.0</span></td><td>4 Mar 2027</td><td>Sara Ali</td><td>Added <span class="ak-id">NFR-01</span> and the traceability matrix</td></tr>
+          <tr><td><span class="ak-id">0.2.0</span></td><td>20 Feb 2027</td><td>Sara Ali</td><td><span class="ak-id">FR-002</span> rewritten in an <span class="ak-id">EARS</span> pattern</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-en-h1">
+      <h2 class="heading-md" id="templatedocument-en-h1">1. Scope</h2>
+      <p class="body-md">This document states what the system must do to manage requests inside projects. Every requirement is testable and has a source, an owner and a status.</p>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-en-h2">
+      <h2 class="heading-md" id="templatedocument-en-h2">2. Functional requirements</h2>
+      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-en-h2">
+        <table class="ak-table body-sm" aria-labelledby="templatedocument-en-h2">
+          <thead><tr><th scope="col">ID</th><th scope="col">Statement</th><th scope="col">Rationale</th><th scope="col">Source</th><th scope="col">Priority</th><th scope="col">Acceptance</th><th scope="col">Owner</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="ak-id">FR-001</span></th><td>When a member submits a valid request, the system shall assign it a unique ID within 1 second. <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td>Requests are referenced in support and audits.</td><td><span class="ak-id">BR-03</span></td><td><span class="ak-id">Must@R1</span></td><td>Given a signed-in member, When they submit a valid request, Then the system shows a new ID in the format <span class="ak-id">REQ-YYYY-NNNNNN</span> within 1 second. Verification: Test (T).</td><td>Omar Nabil</td><td><span class="ak-status caption" data-tone="success">reviewed</span></td></tr>
+            <tr><th scope="row"><span class="ak-id">FR-002</span></th><td>If saving a request fails, then the system shall keep the entered data and show the reason.</td><td>Nobody has to type their data again.</td><td><span class="ak-id">BR-05</span></td><td><span class="ak-id">Should@R1</span></td><td>Given a completed request form, When the server rejects the save, Then every field keeps its value and the reason shows at the top of the form. Verification: Test (T).</td><td>Sara Ali</td><td><span class="ak-status caption" data-tone="warning">draft</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">The 1-second limit is a target set by the product owner, not a measurement: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (owner: Omar Nabil · confirm by 10 Mar 2027).</p>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-en-h3">
+      <h2 class="heading-md" id="templatedocument-en-h3">3. Non-functional requirements</h2>
+      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-en-h3">
+        <table class="ak-table body-sm" aria-labelledby="templatedocument-en-h3">
+          <thead><tr><th scope="col">ID</th><th scope="col">Statement</th><th scope="col">Quality characteristic</th><th scope="col">Metric</th><th scope="col">Threshold</th><th scope="col">Method</th><th scope="col">Environment</th><th scope="col">Verification</th><th scope="col">Claim</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="ak-id">NFR-01</span></th><td>The request list shall load within the threshold under the expected load.</td><td>Performance efficiency (<span class="ak-id">ISO/IEC 25010</span>)</td><td>Load time, 95th percentile</td><td><span class="ak-id">≤ 1.5 s</span> <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td>Load test, 200 virtual users for 10 minutes</td><td>Staging, 10,000 requests</td><td>Test (T)</td><td><span class="ak-status caption" data-tone="warning"><span class="ak-id">UNVERIFIED</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">The threshold and the load-test figures in this sample are targets, not measurements: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (owner: Omar Nabil · confirm by 10 Mar 2027).</p>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-en-h4">
+      <h2 class="heading-md" id="templatedocument-en-h4">4. Traceability matrix</h2>
+      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-en-h4">
+        <table class="ak-table body-sm" aria-labelledby="templatedocument-en-h4">
+          <thead><tr><th scope="col">Business rule</th><th scope="col">Feature</th><th scope="col">Requirement</th><th scope="col">Implementation</th><th scope="col">Test</th><th scope="col">Evidence</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ak-id">BR-03</span></td><td><span class="ak-id">FEAT-02</span></td><th scope="row"><span class="ak-id">FR-001</span></th><td><span class="ak-id">API-04</span></td><td><span class="ak-id">TEST-011</span></td><td><span class="ak-status caption" data-tone="success"><span class="ak-id">VERIFIED 2027-03-02 EV-0042</span></span><br><span class="caption"><span class="ak-id">npm test -- --grep FR-001</span> · 12 of 12 passed · CI, staging</span></td></tr>
+            <tr><td><span class="ak-id">BR-05</span></td><td><span class="ak-id">FEAT-04</span></td><th scope="row"><span class="ak-id">FR-002</span></th><td><span class="ak-id">MOD-07</span></td><td>None yet</td><td><span class="ak-status caption" data-tone="danger">Orphan — fails the gate</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-en-h5">
+      <h2 class="heading-md" id="templatedocument-en-h5">5. Claim labels</h2>
+      <p class="body-sm">Every external fact (version, price, provider feature, law) carries a verification label. A <span class="ak-id">VERIFIED</span> label names its evidence record, which holds the command, result, environment and date. Approval never implies verification.</p>
+      <ul class="ak-cluster" aria-label="Claim labels">
+        <li><span class="ak-status caption" data-tone="success"><span class="ak-id">VERIFIED 2027-03-02 EV-0042</span></span></li>
+        <li><span class="ak-status caption" data-tone="info"><span class="ak-id">PARTIALLY_VERIFIED</span></span></li>
+        <li><span class="ak-status caption" data-tone="warning"><span class="ak-id">UNVERIFIED</span></span></li>
+        <li><span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></li>
+        <li><span class="ak-status caption" data-tone="danger"><span class="ak-id">CONTRADICTORY</span></span></li>
+      </ul>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-en-h6">
+      <h2 class="heading-md" id="templatedocument-en-h6">6. Decisions and risks</h2>
+      <div class="ak-alert body-sm" role="note"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="info" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><div class="ak-alert__body"><strong><span class="ak-id">ADR-0001</span> · Accepted: money is stored as integer minor units</strong><p>Context: floating-point numbers lose precision. Decision: an integer plus an <span class="ak-id">ISO 4217</span> code. Consequences: every display goes through the locale formatter.</p></div></div>
+      <div class="ak-alert body-sm" data-tone="warning" role="note"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-triangle" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 15.5H3L12 4z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><div class="ak-alert__body"><strong><span class="ak-id">RISK-001</span> · The file storage provider has not confirmed its rate limits</strong><p>Likelihood 3/5, impact 4/5 on <span class="ak-id">NFR-01</span> (score 12). Mitigation: load test with the provider before 15 Mar 2027. Owner: Omar Nabil.</p></div></div>
+    </section>
+
+    <section class="ak-stack" aria-labelledby="templatedocument-en-h7">
+      <h2 class="heading-md" id="templatedocument-en-h7">7. Open questions</h2>
+      <ol class="body-sm">
+        <li>Does a request need more than one reviewer? Owner: Omar Nabil · due 10 Mar 2027.</li>
+        <li>How long are canceled requests kept? Owner: Sara Ali · due 12 Mar 2027.</li>
+      </ol>
+    </section>
+
+    <section class="ak-summary" aria-labelledby="templatedocument-en-h8">
+      <h2 class="heading-md" id="templatedocument-en-h8">8. Sign-off</h2>
+      <div class="ak-summary__row body-sm"><span>Signed off by</span><span>Product owner only</span></div>
+      <div class="ak-summary__row body-sm"><span>Status</span><span class="ak-status caption" data-tone="warning">Awaiting owner approval</span></div>
+      <p class="caption">The author never approves their own document. The owner records the approval with its date and scope.</p>
+    </section>
+  </main>
+</div>
+<p class="pv-title overline">Document states</p>
+<div class="pv-stack" data-ak-platform="web" data-ak-component="TemplateDocument" data-ak-variant="states">
+  <section class="ak-shell body-md" aria-labelledby="templatedocument-en-s1"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templatedocument-en-s1">Loading</p>
+    <p class="ak-sr-only" role="status">Loading document</p>
+    <div class="ak-pagehead" aria-hidden="true"><div class="ak-stack"><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="short"></span></div></div>
+    <div class="ak-stack" aria-hidden="true"><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="short"></span></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templatedocument-en-s2"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templatedocument-en-s2">Empty</p>
+    <div class="ak-state"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg></span><h3 class="heading-md">No requirements in this document yet</h3><p class="body-sm">Add the first functional requirement; it shows here with its ID, status and owner.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Add a requirement</span></button><a class="ak-btn" data-variant="ghost" href="#">Read the document standards</a></div></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templatedocument-en-s3"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templatedocument-en-s3">Load failed</p>
+    <div class="ak-state" data-tone="danger" role="alert"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg></span><h3 class="heading-md">Couldn't load this document</h3><p class="body-sm">The server didn't respond in time. Nothing in the document changed.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>Reload</span></button><a class="ak-btn" data-variant="ghost" href="#">Back to documents</a></div><p class="ak-state__ref caption">Support reference: <span class="ak-id">ERR-4C1D-08</span></p></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templatedocument-en-s4"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templatedocument-en-s4">No access</p>
+    <div class="ak-state" data-tone="warning"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="lock" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><h3 class="heading-md">You don't have access to this document</h3><p class="body-sm">Your role is "Team member". The document owner can grant this access.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="send" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12L19.5 5l-4 14.5-3.5-6-7.5-1.5z"/><path d="M12 13.5L19.5 5"/></svg><span>Request access</span></button><a class="ak-btn" data-variant="ghost" href="#">Back to documents</a></div></div>
+  </div></section>
+</div>
+</section>
+</div>
+
+</body>
+</html>

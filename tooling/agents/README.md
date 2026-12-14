@@ -1,0 +1,52 @@
+# Codex adapters (`tooling/agents/`)
+
+Codex is reached only through these adapters (AK-CORE.md 23.3; CR-010). There is no Codex MCP server: `codex mcp-server`
+was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12); there is no Grok adapter yet.
+
+| File | Purpose |
+|---|---|
+| `run-codex-review.sh` | Read-only review. `diff <base-ref> <scope>` or `path <scope> <file>...`. Output JSON in `ai/runs/`, copy in `ai/reviews/`. |
+| `run-codex-task.sh` | Scoped implementation in a new worktree on `agent/codex/<task-id>`; never commits, merges or pushes. |
+| `build-prompts.sh` | Generates `prompts/<nn>-<NAME>.md` from `AK-Core-Master-Prompt.md` (default P21). Generated files are not edited. |
+| `selftest/run-selftest.sh` | Self-test (a)–(d) with fixtures in `selftest/fixtures/`; evidence in `ai/prep/evidence/codex-selftest/`. |
+| `../../schemas/review-findings.schema.json` | The only findings schema (Appendix A.2). |
+
+## Verified environment (2026-12-06/07)
+
+| Item | Value | Label / source |
+|---|---|---|
+| Codex CLI | 0.174.0 (standalone install; upgraded from 0.173.0 with `codex update`) | VERIFIED: `codex --version`, `ai/prep/evidence/prep-01/codex-upgrade-0.174.0.txt` |
+| Profiles | `~/.codex/ak-review.config.toml`, `~/.codex/ak-task.config.toml` (canonical copies in `tooling/codex/`), selected with `-p` | VERIFIED: <https://learn.chatgpt.com/docs/config-file/config-advanced.md>, `ai/prep/research/codex-docs-2026-12-06.md` |
+| Model | `gpt-6-luna` (review effort `high`, task effort `medium`) — temporary, owner on the ChatGPT Free plan (PD-004); revisit on plan change with `codex debug models` | VERIFIED locally 2026-12-06 |
+| Flags used | `exec -p <profile> --sandbox read-only\|workspace-write -c approval_policy="never" --skip-git-repo-check --output-schema <file> -o <file> -C <dir> -` | VERIFIED 2026-12-06 against `codex exec --help` and <https://learn.chatgpt.com/docs/non-interactive-mode.md> |
+| Not available | `codex exec -a` (no such flag), `--full-auto` (removed), `codex mcp-server` (removed 0.154.0), `codex exec review -p/-s` | VERIFIED 2026-12-06 |
+
+## Safety properties
+
+- Reviews run in an empty temporary workspace, ephemeral (no Codex session files), with `--sandbox read-only`,
+  `-c approval_policy="never"` and `-c web_search="disabled"` on the command line, so the reviewed tree cannot steer the
+  reviewer through its own AGENTS.md or `.codex/` config. Trusted context: AGENTS.md as committed on the base ref (diff
+  mode) or on `main` (path mode). Code outside the material (callers, contracts) is not visible to the reviewer.
+- The read-only sandbox limits writes, not reads elsewhere on disk (ASSUMPTION), so the adapter itself controls what is
+  sent: path mode accepts only tracked, non-ignored files inside the repository; diff mode is computed with
+  `--no-renames`; secret-bearing paths (dot-env files, key and credential files, key stores) are refused, resolved through
+  symlinks and case-insensitive.
+- Task runs refuse a base that tracks secret-bearing files and a secret-bearing prompt path; network is off unless
+  `AK_CODEX_NETWORK=1`; the adapter never commits, merges, pushes or removes the worktree; Codex cannot write `.git`
+  inside workspace-write (PARTIALLY_VERIFIED; self-test (c) asserts the task branch tip still equals the base).
+- Reviewed material is wrapped in nonce-delimited markers (also on every file header) and declared untrusted; findings
+  that report injected instructions are surfaced to the owner.
+- Review output is validated against the schema's structure before it is copied to `ai/reviews/`.
+- Logs go to `ai/runs/` (git-ignored) with the home directory shown as `~`; they contain the reviewed material.
+- The review adapter needs approval each time it is run by hand (`ask` in `.claude/settings.json`).
+- Exit codes - review: 0 ok, 2 usage or refused input, 3 Codex failed, 4 invalid output, 5 missing prerequisite,
+  124 timeout. Task: 0, 2, 3, 124; other codes come from git. `build-prompts.sh`: 1 prompt not found, 2 bad id.
+
+## When to use what
+
+| Situation | Use |
+|---|---|
+| Before merging significant work, before every gate | `run-codex-review.sh diff origin/main "<scope>"` (+ `independent-reviewer` for auth, money, permissions, migrations, agent configuration) |
+| Documents, plans, change requests | `run-codex-review.sh path "<scope>" <files>` |
+| Second implementer for a task with written acceptance criteria | `run-codex-task.sh <task-id> <prompt-file>` |
+| Interactive back-and-forth with Codex | not provided (no MCP server); write a task or review prompt file instead |

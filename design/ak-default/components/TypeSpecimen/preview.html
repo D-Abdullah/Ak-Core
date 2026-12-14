@@ -1,0 +1,118 @@
+<!-- @dsCard group="Foundations" height=1900 page subtitle="Arabic RTL and English LTR side by side, every style, plus bidi and numerals rules" -->
+<!doctype html>
+<html lang="en">
+<head><title>AK Default — TypeSpecimen</title>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; background: var(--color-bg-canvas); color: var(--color-text-primary); font-family: var(--font-text); }
+  .wrap { padding: var(--space-inset-lg); display: grid; gap: var(--space-stack-xl); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-inline-xl); }
+  .col { background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default);
+         border-radius: var(--radius-card); padding: var(--space-inset-lg); display: grid; gap: var(--space-stack-lg); align-content: start; min-width: 0; }
+  .row { display: grid; gap: var(--space-stack-xs); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); padding-block-end: var(--space-stack-md); }
+  .row:last-child { border: 0; padding: 0; }
+  .meta { font-family: var(--font-mono); font-size: var(--font-size-caption); line-height: var(--line-height-snug); color: var(--color-text-muted); direction: ltr; unicode-bidi: isolate; text-align: start; }
+  .col[dir="rtl"] .meta { text-align: end; }
+  p, h1, h2, h3, h4 { margin: 0; }
+  .muted { color: var(--color-text-muted); }
+  .sec { color: var(--color-text-secondary); }
+  .marker { display: flex; align-items: baseline; gap: var(--space-inline-sm); }
+  .marker hr { flex: 1; }
+  .modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-inline-lg); }
+  .mode { background: var(--color-bg-surface); color: var(--color-text-primary); border: var(--border-width-control) solid var(--color-border-default);
+          border-radius: var(--radius-card); padding: var(--space-inset-md); display: grid; gap: var(--space-stack-sm); }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: start; padding: var(--space-inset-xs) 0; border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+  th { color: var(--color-text-muted); font-weight: var(--font-weight-medium); }
+  td.n { text-align: end; }
+  td + td, th + th { padding-inline-start: var(--space-inline-md); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pair" id="specimen"></div>
+
+  <div class="pair">
+    <section class="col" dir="rtl" lang="ar" data-ak-component="TypeSpecimen" data-ak-variant="bidi">
+      <p class="overline"><span class="ak-marker">02</span> — نص ثنائي الاتجاه</p>
+      <p class="body-md">راجع طلبك مع <bdi lang="en">AK Studio</bdi> قبل <span class="ak-num">31/12/2026</span>. للتواصل: <bdi class="ak-ltr">+00 000 000 0000</bdi> أو <bdi class="ak-ltr">hello@example.com</bdi>.</p>
+      <p class="body-md">رمز الطلب <code class="mono-md ak-ltr">ORD-2026-00481</code>، والمبلغ <span class="ak-num">12,450.00 ¤</span>.</p>
+      <p class="body-sm sec">تُعزل الأسماء اللاتينية والأرقام والهواتف والبريد والأكواد داخل النص العربي حتى تبقى علامات الترقيم في مكانها الصحيح.</p>
+      <table class="body-sm ak-num">
+        <thead><tr><th>البند</th><th>الكمية</th><th style="text-align:end">السعر</th></tr></thead>
+        <tbody>
+          <tr><td>التقرير السنوي الموحّد — ملحق المنطقة الشرقية والجداول التفصيلية لكل الفرق</td><td>2</td><td class="n"><span class="ak-num">48,000.00 ¤</span></td></tr>
+          <tr><td>تصدير البيانات</td><td>1</td><td class="n"><span class="ak-num">6,250.00 ¤</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="col" dir="ltr" lang="en" data-ak-component="TypeSpecimen" data-ak-variant="bidi">
+      <p class="overline"><span class="ak-marker">02</span> — Mixed direction</p>
+      <p class="body-md">Review your request with <bdi lang="ar">فريق أطلس</bdi> before <span class="ak-num">31/12/2026</span>. Call <span class="ak-ltr">+00 000 000 0000</span>.</p>
+      <p class="body-md">Order <code class="mono-md">ORD-2026-00481</code>, total <span class="ak-num">¤12,450.00</span>.</p>
+      <p class="body-sm sec">Western digits (0–9) by default; tabular figures in tables and prices. A product may switch to Arabic-Indic digits per locale.</p>
+      <table class="body-sm ak-num">
+        <thead><tr><th>Item</th><th>Qty</th><th style="text-align:end">Price</th></tr></thead>
+        <tbody>
+          <tr><td>Consolidated annual report — East region appendix and detailed tables for every team</td><td>2</td><td class="n"><span class="ak-num">48,000.00 ¤</span></td></tr>
+          <tr><td>Data export</td><td>1</td><td class="n"><span class="ak-ltr">¤6,250.00</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="modes">
+    <section class="mode" data-theme="light" lang="ar" dir="rtl"><p class="overline">فاتح · Light</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
+    <section class="mode" data-theme="dark" lang="ar" dir="rtl"><p class="overline">داكن · Dark</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
+    <section class="mode" data-theme="hc" lang="ar" dir="rtl"><p class="overline">تباين عالٍ · High contrast</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
+    <section class="mode" data-theme="hc-dark" lang="ar" dir="rtl"><p class="overline">تباين عالٍ داكن · HC dark</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
+    <section class="mode" data-theme="light" lang="en" dir="ltr"><p class="overline">Light</p><h3 class="heading-md">Requests overview</h3><p class="body-sm sec">Secondary text on surface.</p><p class="caption muted">Updated 2 minutes ago</p><a href="#" class="ak-link body-sm" data-standalone>View details</a></section>
+    <section class="mode" data-theme="dark" lang="en" dir="ltr"><p class="overline">Dark</p><h3 class="heading-md">Requests overview</h3><p class="body-sm sec">Secondary text on surface.</p><p class="caption muted">Updated 2 minutes ago</p><a href="#" class="ak-link body-sm" data-standalone>View details</a></section>
+    <section class="mode" data-theme="hc" lang="en" dir="ltr"><p class="overline">High contrast</p><h3 class="heading-md">Requests overview</h3><p class="body-sm sec">Secondary text on surface.</p><p class="caption muted">Updated 2 minutes ago</p><a href="#" class="ak-link body-sm" data-standalone>View details</a></section>
+    <section class="mode" data-theme="hc-dark" lang="en" dir="ltr"><p class="overline">High contrast dark</p><h3 class="heading-md">Requests overview</h3><p class="body-sm sec">Secondary text on surface.</p><p class="caption muted">Updated 2 minutes ago</p><a href="#" class="ak-link body-sm" data-standalone>View details</a></section>
+  </div>
+</div>
+<script>
+  const styles = [
+    ['display-2xl', 'ثقة هادئة', 'Quiet confidence', 'Fraunces / Amiri'],
+    ['display-xl', 'دقة في كل تفصيلة', 'Precision in every detail', 'Fraunces / Amiri'],
+    ['display-lg', 'مساحة تتنفس', 'Space that breathes', 'Fraunces / Amiri'],
+    ['heading-xl', 'لوحة الطلبات', 'Requests dashboard', 'Plex Sans / Plex Sans Arabic 600'],
+    ['heading-lg', 'المهام القادمة', 'Upcoming tasks', '600'],
+    ['heading-md', 'تفاصيل الدفع', 'Payment details', '600'],
+    ['heading-sm', 'سجل النشاط', 'Activity log', '600'],
+    ['body-lg', 'نصمم كل حالة: الافتراضية والتمرير والتركيز والتحميل والفراغ والخطأ، حتى لا يواجه المستخدم شاشة لم يفكر فيها أحد.', 'We design every state — default, hover, focus, loading, empty, error — so nobody meets a screen no one thought about.', '400'],
+    ['body-md', 'أدخل رقم هاتفك وسنرسل رمز تحقق مكوّنًا من ستة أرقام خلال دقيقة.', 'Enter your phone number and we will send a six-digit code within a minute.', '400'],
+    ['body-sm', 'تم حفظ التغييرات تلقائيًا. يمكنك التراجع خلال 30 ثانية.', 'Changes saved automatically. You can undo for 30 seconds.', '400'],
+    ['caption', 'آخر تحديث 4 ديسمبر 2026', 'Updated 4 Dec 2026, 14:05', '400'],
+    ['label', 'البريد الإلكتروني', 'Email address', '500'],
+    ['overline', '01 — المبادئ', '01 — Principles', '600'],
+    ['mono-md', 'INV-2026-000481', 'INV-2026-000481', 'Plex Mono'],
+  ];
+  const tag = n => n.startsWith('display') ? 'h2' : n.startsWith('heading') ? 'h3' : 'p';
+  const col = (dir, lang, idx) => {
+    const s = document.createElement('section');
+    s.className = 'col'; s.dir = dir; s.lang = lang;
+    s.setAttribute('data-ak-component', 'TypeSpecimen'); s.setAttribute('data-ak-variant', lang);
+    const head = document.createElement('div'); head.className = 'marker';
+    head.innerHTML = '<span class="overline"><span class="ak-marker">' + ('01') + '</span> — ' + (lang === 'ar' ? 'السلم الطباعي · عربي' : 'Type scale · English') + '</span><hr class="ak-rule">';
+    s.appendChild(head);
+    styles.forEach(st => {
+      const r = document.createElement('div'); r.className = 'row';
+      const el = document.createElement(tag(st[0])); el.className = st[0]; el.textContent = st[idx];
+      if (st[0] === 'mono-md') el.dir = 'ltr';
+      const m = document.createElement('div'); m.className = 'meta';
+      r.appendChild(el); r.appendChild(m); s.appendChild(r);
+      requestAnimationFrame(() => {
+        const cs = getComputedStyle(el);
+        m.textContent = st[0] + (lang === 'ar' ? ' (:lang(ar))' : '') + ' · ' + cs.fontSize + ' / ' + (parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)).toFixed(2) + ' · ' + cs.fontWeight + ' · ' + st[3];
+      });
+    });
+    return s;
+  };
+  const host = document.getElementById('specimen');
+  host.appendChild(col('rtl', 'ar', 1));
+  host.appendChild(col('ltr', 'en', 2));
+</script>
+</body>
+</html>

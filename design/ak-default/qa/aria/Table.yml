@@ -1,0 +1,156 @@
+- region "العربية":
+  - paragraph: جدول بيانات
+  - region "الطلبات":
+    - table "الطلبات القادمة (3)":
+      - caption: الطلبات القادمة (3)
+      - rowgroup:
+        - row "تحديد كل الطلبات رقم الطلب مقدّم الطلب التاريخ الحالة الإجمالي (¤) إجراءات":
+          - columnheader "تحديد كل الطلبات":
+            - checkbox "تحديد كل الطلبات" [checked=mixed]
+          - columnheader "رقم الطلب"
+          - columnheader "مقدّم الطلب"
+          - columnheader "التاريخ":
+            - button "التاريخ"
+          - columnheader "الحالة"
+          - columnheader "الإجمالي (¤)":
+            - button "الإجمالي (¤)"
+          - columnheader "إجراءات"
+      - rowgroup:
+        - row "تحديد REQ-2026-004821 REQ-2026-004821 عبد الرحمن محمد عبد العزيز الشريف 14 مارس 2027 مؤكَّد 12,450.00 خيارات REQ-2026-004821":
+          - cell "تحديد REQ-2026-004821":
+            - checkbox "تحديد REQ-2026-004821" [checked]
+          - cell "REQ-2026-004821"
+          - cell "عبد الرحمن محمد عبد العزيز الشريف"
+          - cell "14 مارس 2027"
+          - cell "مؤكَّد"
+          - cell "12,450.00"
+          - cell "خيارات REQ-2026-004821":
+            - button "خيارات REQ-2026-004821"
+        - row "تحديد REQ-2026-004812 REQ-2026-004812 ليلى حسن 14 مارس 2027 بانتظار الدفع 81,000.00 خيارات REQ-2026-004812":
+          - cell "تحديد REQ-2026-004812":
+            - checkbox "تحديد REQ-2026-004812"
+          - cell "REQ-2026-004812"
+          - cell "ليلى حسن"
+          - cell "14 مارس 2027"
+          - cell "بانتظار الدفع"
+          - cell "81,000.00"
+          - cell "خيارات REQ-2026-004812":
+            - button "خيارات REQ-2026-004812"
+        - row "تحديد REQ-2026-004815 REQ-2026-004815 شركة المثال المحدودة 19 مارس 2027 قيد المراجعة 45,600.00 خيارات REQ-2026-004815":
+          - cell "تحديد REQ-2026-004815":
+            - checkbox "تحديد REQ-2026-004815"
+          - cell "REQ-2026-004815"
+          - cell "شركة المثال المحدودة"
+          - cell "19 مارس 2027"
+          - cell "قيد المراجعة"
+          - cell "45,600.00"
+          - cell "خيارات REQ-2026-004815":
+            - button "خيارات REQ-2026-004815"
+  - region "جارٍ تحميل الطلبات":
+    - table "جارٍ تحميل الطلبات":
+      - caption: جارٍ تحميل الطلبات
+      - rowgroup:
+        - row "رقم الطلب مقدّم الطلب الإجمالي (¤)":
+          - columnheader "رقم الطلب"
+          - columnheader "مقدّم الطلب"
+          - columnheader "الإجمالي (¤)"
+      - rowgroup:
+        - row:
+          - cell
+          - cell
+          - cell
+        - row:
+          - cell
+          - cell
+          - cell
+  - region "نتائج البحث":
+    - table "الطلبات":
+      - caption: الطلبات
+      - rowgroup:
+        - row "رقم الطلب مقدّم الطلب الإجمالي (¤)":
+          - columnheader "رقم الطلب"
+          - columnheader "مقدّم الطلب"
+          - columnheader "الإجمالي (¤)"
+      - rowgroup:
+        - row "لا توجد طلبات تطابق «مارس 2028» مسح عوامل التصفية":
+          - cell "لا توجد طلبات تطابق «مارس 2028» مسح عوامل التصفية":
+            - paragraph: لا توجد طلبات تطابق «مارس 2028»
+            - button "مسح عوامل التصفية"
+- region "English":
+  - paragraph: Table
+  - region "Requests":
+    - table "Upcoming requests (3)":
+      - caption: Upcoming requests (3)
+      - rowgroup:
+        - row "Select all requests Request Requester Date Status Total (¤) Actions":
+          - columnheader "Select all requests":
+            - checkbox "Select all requests" [checked=mixed]
+          - columnheader "Request"
+          - columnheader "Requester"
+          - columnheader "Date":
+            - button "Date"
+          - columnheader "Status"
+          - columnheader "Total (¤)":
+            - button "Total (¤)"
+          - columnheader "Actions"
+      - rowgroup:
+        - row "Select REQ-2026-004821 REQ-2026-004821 Alexandra Montgomery-Whitfield 14 Mar 2027 Confirmed 12,450.00 Options for REQ-2026-004821":
+          - cell "Select REQ-2026-004821":
+            - checkbox "Select REQ-2026-004821" [checked]
+          - cell "REQ-2026-004821"
+          - cell "Alexandra Montgomery-Whitfield"
+          - cell "14 Mar 2027"
+          - cell "Confirmed"
+          - cell "12,450.00"
+          - cell "Options for REQ-2026-004821":
+            - button "Options for REQ-2026-004821"
+        - row "Select REQ-2026-004812 REQ-2026-004812 Layla Hassan 14 Mar 2027 Awaiting payment 81,000.00 Options for REQ-2026-004812":
+          - cell "Select REQ-2026-004812":
+            - checkbox "Select REQ-2026-004812"
+          - cell "REQ-2026-004812"
+          - cell "Layla Hassan"
+          - cell "14 Mar 2027"
+          - cell "Awaiting payment"
+          - cell "81,000.00"
+          - cell "Options for REQ-2026-004812":
+            - button "Options for REQ-2026-004812"
+        - row "Select REQ-2026-004815 REQ-2026-004815 Example Organization Ltd. 19 Mar 2027 In review 45,600.00 Options for REQ-2026-004815":
+          - cell "Select REQ-2026-004815":
+            - checkbox "Select REQ-2026-004815"
+          - cell "REQ-2026-004815"
+          - cell "Example Organization Ltd."
+          - cell "19 Mar 2027"
+          - cell "In review"
+          - cell "45,600.00"
+          - cell "Options for REQ-2026-004815":
+            - button "Options for REQ-2026-004815"
+  - region "Loading requests":
+    - table "Loading requests":
+      - caption: Loading requests
+      - rowgroup:
+        - row "Request Requester Total (¤)":
+          - columnheader "Request"
+          - columnheader "Requester"
+          - columnheader "Total (¤)"
+      - rowgroup:
+        - row:
+          - cell
+          - cell
+          - cell
+        - row:
+          - cell
+          - cell
+          - cell
+  - region "Search results":
+    - table "Requests":
+      - caption: Requests
+      - rowgroup:
+        - row "Request Requester Total (¤)":
+          - columnheader "Request"
+          - columnheader "Requester"
+          - columnheader "Total (¤)"
+      - rowgroup:
+        - row "No requests match \"March 2028\" Clear filters":
+          - cell "No requests match \"March 2028\" Clear filters":
+            - paragraph: No requests match "March 2028"
+            - button "Clear filters"

@@ -1,0 +1,20 @@
+- region "العربية":
+  - paragraph: الأيقونات المظلّلة تنعكس في الاتجاه من اليمين لليسار
+  - paragraph: Navigation
+  - text: sidebar corner-down-left arrow-left arrow-right arrow-up arrow-down chevron-left chevron-right chevron-up chevron-down menu close more-horizontal more-vertical external home log-out
+  - paragraph: Actions
+  - text: play thumb-up thumb-down stop search plus minus edit trash copy download upload share filter sort refresh settings send undo redo link calendar-add
+  - paragraph: Status
+  - text: check check-circle alert-triangle alert-octagon info help lock unlock eye eye-off offline
+  - paragraph: Objects
+  - text: key user users calendar clock bell mail phone map-pin file image card receipt globe sun moon contrast star bookmark grid list ticket shield sparkle chart
+- region "English":
+  - paragraph: Icons tinted = mirrors in RTL
+  - paragraph: Navigation
+  - text: sidebar corner-down-left arrow-left arrow-right arrow-up arrow-down chevron-left chevron-right chevron-up chevron-down menu close more-horizontal more-vertical external home log-out
+  - paragraph: Actions
+  - text: play thumb-up thumb-down stop search plus minus edit trash copy download upload share filter sort refresh settings send undo redo link calendar-add
+  - paragraph: Status
+  - text: check check-circle alert-triangle alert-octagon info help lock unlock eye eye-off offline
+  - paragraph: Objects
+  - text: key user users calendar clock bell mail phone map-pin file image card receipt globe sun moon contrast star bookmark grid list ticket shield sparkle chart

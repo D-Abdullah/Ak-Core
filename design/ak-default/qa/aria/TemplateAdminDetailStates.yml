@@ -1,0 +1,102 @@
+- region "العربية":
+  - paragraph: حالات تفاصيل الإدارة
+  - region "جارٍ التحميل":
+    - paragraph: جارٍ التحميل
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الطلبات":
+            - /url: "#"
+        - listitem: REQ-2026-004812
+    - status: جارٍ تحميل الطلب
+  - region "تعذّر التحميل":
+    - paragraph: تعذّر التحميل
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الطلبات":
+            - /url: "#"
+        - listitem: REQ-2026-004812
+    - alert:
+      - heading "تعذّر تحميل الطلب" [level=3]
+      - paragraph: الخادم لم يرد في الوقت المحدد. لم يتغير أي شيء في الطلب.
+      - button "إعادة التحميل"
+      - link "العودة إلى الطلبات":
+        - /url: "#"
+      - paragraph: "رقم المرجع للدعم: ERR-7F3A-23"
+  - region "غير موجود":
+    - paragraph: غير موجود
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الطلبات":
+            - /url: "#"
+        - listitem: REQ-2026-009999
+    - heading "لا يوجد طلب بهذا الرقم" [level=3]
+    - paragraph: ربما الرقم مكتوب بشكل خاطئ أو حُذف الطلب. الطلبات الملغاة تبقى بأرقامها وتظهر بحالة «ملغى». ابحث بالاسم أو برقم آخر.
+    - link "البحث في الطلبات":
+      - /url: "#"
+  - region "لا صلاحية":
+    - paragraph: لا صلاحية
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الطلبات":
+            - /url: "#"
+        - listitem: REQ-2026-004812
+    - heading "ليست لديك صلاحية لعرض هذا الطلب" [level=3]
+    - paragraph: دورك الحالي «محاسب». يمنح مدير الحساب هذه الصلاحية.
+    - button "طلب الصلاحية"
+    - link "العودة إلى الطلبات":
+      - /url: "#"
+- region "English":
+  - paragraph: Admin detail states
+  - region "Loading":
+    - paragraph: Loading
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Requests":
+            - /url: "#"
+        - listitem: REQ-2026-004812
+    - status: Loading request
+  - region "Load failed":
+    - paragraph: Load failed
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Requests":
+            - /url: "#"
+        - listitem: REQ-2026-004812
+    - alert:
+      - heading "Couldn't load this request" [level=3]
+      - paragraph: The server didn't respond in time. Nothing in the request changed.
+      - button "Reload"
+      - link "Back to requests":
+        - /url: "#"
+      - paragraph: "Support reference: ERR-7F3A-23"
+  - region "Not found":
+    - paragraph: Not found
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Requests":
+            - /url: "#"
+        - listitem: REQ-2026-009999
+    - heading "No request with this number" [level=3]
+    - paragraph: The number may be mistyped or the request was deleted. Canceled requests keep their number and show as Canceled. Search by name or another number.
+    - link "Search requests":
+      - /url: "#"
+  - region "No access":
+    - paragraph: No access
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Requests":
+            - /url: "#"
+        - listitem: REQ-2026-004812
+    - heading "You don't have access to this request" [level=3]
+    - paragraph: Your role is "Accountant". The account owner can grant this access.
+    - button "Request access"
+    - link "Back to requests":
+      - /url: "#"

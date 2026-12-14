@@ -1,0 +1,42 @@
+- region "العربية":
+  - paragraph: قائمة
+  - list "أعضاء الفريق":
+    - listitem:
+      - link "عبد الرحمن محمد عبد العزيز الشريف الفريق 4 · مهمتان مفتوحتان":
+        - /url: "#"
+      - text: منذ ساعتين
+    - listitem:
+      - link "ليلى حسن الفريق 7 · 4 مهام مفتوحة":
+        - /url: "#"
+      - text: أمس
+    - listitem:
+      - link "فاطمة الزهراء عبد الرحمن محمود الحسيني الأنصاري fatima.alexandra.montgomery-whitfield.projects@example.com":
+        - /url: "#"
+      - text: منذ 3 أيام
+    - listitem:
+      - link "عضو بدون اسم أضف الاسم لإظهاره في التقارير":
+        - /url: "#"
+      - button "تعديل العضو"
+  - paragraph: لم يُضف أي عضو بعد. سيظهر الأعضاء هنا بعد قبول الدعوة.
+  - button "إرسال الدعوات"
+- region "English":
+  - paragraph: List
+  - list "Team members":
+    - listitem:
+      - link "Alexandra Montgomery-Whitfield Team 4 · 2 open tasks":
+        - /url: "#"
+      - text: 2 h ago
+    - listitem:
+      - link "Layla Hassan Team 7 · 4 open tasks":
+        - /url: "#"
+      - text: Yesterday
+    - listitem:
+      - link "Fatima-Alexandra Montgomery-Whitfield-Abdelrahman fatima.alexandra.montgomery-whitfield.projects@example.com":
+        - /url: "#"
+      - text: 3 days ago
+    - listitem:
+      - link "Unnamed member Add a name to show it in reports":
+        - /url: "#"
+      - button "Edit member"
+  - paragraph: No members yet. Members show here after they accept the invitation.
+  - button "Send invitations"

@@ -1,0 +1,9 @@
+# D2-domain-term-in-card-round2 2026-12-14T06:23:25Z head=8a23eb5 + uncommitted content round 2 tree; node v24.16.0
+# mutation: mutations/D2-domain-term-in-card-round2.diff (D1 no longer applies: Card.html.tpl:7 was rewritten in content round 2)
+baseline build rc=0
+mutated build rc=1
+BUILD FAILED (6)
+source/previews/Card.html.tpl:7: domain term "hall" (hall) — sample content must be domain-free (foundations/09-sample-data.md)
+source/previews/Card.html.tpl:7: domain term "wedding" (wedding) — sample content must be domain-free (foundations/09-sample-data.md)
+source/previews/Card.html.tpl:7: domain term "قاعة" (قاعة) — sample content must be domain-free (foundations/09-sample-data.md)
+expected: baseline rc=0; mutated build fails with Card.html.tpl:7 domain term "wedding"

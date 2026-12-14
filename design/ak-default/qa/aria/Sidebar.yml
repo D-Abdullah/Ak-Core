@@ -1,0 +1,102 @@
+- region "العربية":
+  - paragraph: الشريط الجانبي
+  - complementary:
+    - text: لوحة الإدارة
+    - button "الشريط الجانبي" [expanded]
+    - navigation "الإدارة":
+      - list:
+        - listitem:
+          - link "نظرة عامة":
+            - /url: "#"
+        - listitem:
+          - link "الطلبات 12":
+            - /url: "#"
+        - listitem:
+          - link "التقويم":
+            - /url: "#"
+        - listitem:
+          - link "العملاء":
+            - /url: "#"
+      - paragraph: المالية
+      - list:
+        - listitem:
+          - button "الفواتير" [expanded]
+          - list:
+            - listitem:
+              - link "مستحقة 4":
+                - /url: "#"
+            - listitem:
+              - link "مدفوعة":
+                - /url: "#"
+        - listitem:
+          - link "التقارير":
+            - /url: "#"
+    - link "الإعدادات":
+      - /url: "#"
+  - complementary:
+    - button "الشريط الجانبي"
+    - navigation "الإدارة":
+      - list:
+        - listitem:
+          - link "نظرة عامة":
+            - /url: "#"
+        - listitem:
+          - link "الطلبات 12":
+            - /url: "#"
+        - listitem:
+          - link "التقويم":
+            - /url: "#"
+        - listitem:
+          - link "الفواتير 4 مستحقة":
+            - /url: "#"
+- region "English":
+  - paragraph: Sidebar
+  - complementary:
+    - text: Admin
+    - button "Sidebar" [expanded]
+    - navigation "Admin":
+      - list:
+        - listitem:
+          - link "Overview":
+            - /url: "#"
+        - listitem:
+          - link "Requests 12":
+            - /url: "#"
+        - listitem:
+          - link "Calendar":
+            - /url: "#"
+        - listitem:
+          - link "Clients":
+            - /url: "#"
+      - paragraph: Finance
+      - list:
+        - listitem:
+          - button "Invoices" [expanded]
+          - list:
+            - listitem:
+              - link "Due 4":
+                - /url: "#"
+            - listitem:
+              - link "Paid":
+                - /url: "#"
+        - listitem:
+          - link "Reports":
+            - /url: "#"
+    - link "Settings":
+      - /url: "#"
+  - complementary:
+    - button "Sidebar"
+    - navigation "Admin":
+      - list:
+        - listitem:
+          - link "Overview":
+            - /url: "#"
+        - listitem:
+          - link "Requests 12":
+            - /url: "#"
+        - listitem:
+          - link "Calendar":
+            - /url: "#"
+        - listitem:
+          - link "Invoices 4 due":
+            - /url: "#"

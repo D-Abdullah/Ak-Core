@@ -1,0 +1,4 @@
+install: ~/.claude/skills/codex-review/SKILL.md
+install: ~/.claude/hooks/ak-guard-bash.sh
+install: ~/.claude/settings.json
+done: 3 change(s); dry-run=0; backup dir: ~/backups/ak-setup/20261207T004500Z

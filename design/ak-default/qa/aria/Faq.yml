@@ -1,0 +1,24 @@
+- region "العربية":
+  - paragraph: الأسئلة الشائعة
+  - region "أسئلة قبل البدء":
+    - heading "أسئلة قبل البدء" [level=2]
+    - paragraph: لم تجد إجابتك؟ يرد فريقنا خلال ساعتين من 10 ص إلى 8 م.
+    - link "تواصل معنا":
+      - /url: "#"
+    - group:
+      - text: هل يمكنني تعديل الطلب بعد إرساله؟
+      - paragraph: نعم، حتى تبدأ المراجعة. بعد ذلك أضف تعليقًا، ويحدّث المراجع الطلب.
+    - group: هل يمكنني دعوة مراجع من خارج الفريق؟
+    - group: هل هناك حد لحجم المرفقات؟
+- region "English":
+  - paragraph: FAQ
+  - region "Questions before you start":
+    - heading "Questions before you start" [level=2]
+    - paragraph: Didn't find your answer? Our team replies within 2 hours, 10 AM to 8 PM.
+    - link "Contact us":
+      - /url: "#"
+    - group:
+      - text: Can I edit a request after sending it?
+      - paragraph: Yes, until the review starts. After that, add a comment and the reviewer updates the request.
+    - group: Can I invite a reviewer from outside the team?
+    - group: Is there a limit on attachment size?

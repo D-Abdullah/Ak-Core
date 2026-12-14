@@ -1,0 +1,46 @@
+<!-- @dsCard group="Data" height=889 subtitle="Admin grid with two frozen columns of fixed width (one below 768 px), collapsible groups with totals, arrow-key cell navigation (role=grid), active cell ring; scrolls inside its frame" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataGridAdvanced — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">شبكة بيانات متقدمة</p>
+<div class="ak-table-wrap" tabindex="0" role="region" aria-label="جدول الطلبات" data-ak-density="compact" data-ak-component="DataGridAdvanced" data-ak-variant="frozen-grouped">
+<table class="ak-table ak-grid caption" role="grid" aria-rowcount="248" aria-colcount="7" data-frozen="2">
+  <caption class="heading-sm">الطلبات حسب الشهر (248)</caption>
+  <thead><tr role="row"><th scope="col" aria-colindex="1">رقم الطلب</th><th scope="col" aria-colindex="2">مقدّم الطلب</th><th scope="col" aria-colindex="3">المشروع</th><th scope="col" aria-colindex="4">العناصر</th><th scope="col" aria-colindex="5">الحالة</th><th scope="col" aria-colindex="6" data-numeric>التقدير (¤)</th><th scope="col" aria-colindex="7" data-numeric>النهائي (¤)</th></tr></thead>
+  <tbody>
+    <tr class="ak-grid__group" role="row"><th colspan="7" scope="rowgroup"><button aria-expanded="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg><span>مارس 2027</span><span class="caption">· 3 طلبات · الإجمالي 139,050.00</span></button></th></tr>
+    <tr role="row" aria-rowindex="3"><td role="gridcell" aria-colindex="1"><span class="ak-id">REQ-2026-004812</span></td><td role="gridcell" aria-colindex="2">ليلى حسن</td><td role="gridcell" aria-colindex="3">مشروع أطلس</td><td role="gridcell" aria-colindex="4">3</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="success">مؤكَّد</span></td><td role="gridcell" aria-colindex="6" data-numeric data-active tabindex="0">81,000.00</td><td role="gridcell" aria-colindex="7" data-numeric>81,000.00</td></tr>
+    <tr role="row" aria-rowindex="4"><td role="gridcell" aria-colindex="1"><span class="ak-id">REQ-2026-004815</span></td><td role="gridcell" aria-colindex="2">شركة المثال المحدودة</td><td role="gridcell" aria-colindex="3">مشروع الأرز</td><td role="gridcell" aria-colindex="4">2</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="info">قيد المراجعة</span></td><td role="gridcell" aria-colindex="6" data-numeric tabindex="-1">45,600.00</td><td role="gridcell" aria-colindex="7" data-numeric tabindex="-1">0.00</td></tr>
+    <tr role="row" aria-rowindex="5"><td role="gridcell" aria-colindex="1"><span class="ak-id">REQ-2026-004821</span></td><td role="gridcell" aria-colindex="2">ألكسندرا مونتغمري-ويتفيلد</td><td role="gridcell" aria-colindex="3">—</td><td role="gridcell" aria-colindex="4">—</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="success">مؤكَّد</span></td><td role="gridcell" aria-colindex="6" data-numeric tabindex="-1">12,450.00</td><td role="gridcell" aria-colindex="7" data-numeric tabindex="-1">12,450.00</td></tr>
+    <tr class="ak-grid__group" role="row"><th colspan="7" scope="rowgroup"><button aria-expanded="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg><span>أبريل 2027</span><span class="caption">· 14 طلبًا</span></button></th></tr>
+  </tbody>
+</table></div>
+<p class="caption ak-field__hint">الأسهم للتنقل بين الخلايا، Enter للتعديل، Home/End لأول وآخر خلية في الصف.</p>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Advanced data grid</p>
+<div class="ak-table-wrap" tabindex="0" role="region" aria-label="Requests grid" data-ak-density="compact" data-ak-component="DataGridAdvanced" data-ak-variant="frozen-grouped">
+<table class="ak-table ak-grid caption" role="grid" aria-rowcount="248" aria-colcount="7" data-frozen="2">
+  <caption class="heading-sm">Requests by month (248)</caption>
+  <thead><tr role="row"><th scope="col" aria-colindex="1">Request</th><th scope="col" aria-colindex="2">Requester</th><th scope="col" aria-colindex="3">Project</th><th scope="col" aria-colindex="4">Items</th><th scope="col" aria-colindex="5">Status</th><th scope="col" aria-colindex="6" data-numeric>Estimate (¤)</th><th scope="col" aria-colindex="7" data-numeric>Final (¤)</th></tr></thead>
+  <tbody>
+    <tr class="ak-grid__group" role="row"><th colspan="7" scope="rowgroup"><button aria-expanded="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg><span>March 2027</span><span class="caption">· 3 requests · 139,050.00 in total</span></button></th></tr>
+    <tr role="row" aria-rowindex="3"><td role="gridcell" aria-colindex="1"><span class="ak-id">REQ-2026-004812</span></td><td role="gridcell" aria-colindex="2">Layla Hassan</td><td role="gridcell" aria-colindex="3">Project Atlas</td><td role="gridcell" aria-colindex="4">3</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="success">Confirmed</span></td><td role="gridcell" aria-colindex="6" data-numeric data-active tabindex="0">81,000.00</td><td role="gridcell" aria-colindex="7" data-numeric>81,000.00</td></tr>
+    <tr role="row" aria-rowindex="4"><td role="gridcell" aria-colindex="1"><span class="ak-id">REQ-2026-004815</span></td><td role="gridcell" aria-colindex="2">Example Organization Ltd.</td><td role="gridcell" aria-colindex="3">Project Cedar</td><td role="gridcell" aria-colindex="4">2</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="info">In review</span></td><td role="gridcell" aria-colindex="6" data-numeric tabindex="-1">45,600.00</td><td role="gridcell" aria-colindex="7" data-numeric tabindex="-1">0.00</td></tr>
+    <tr role="row" aria-rowindex="5"><td role="gridcell" aria-colindex="1"><span class="ak-id">REQ-2026-004821</span></td><td role="gridcell" aria-colindex="2">Alexandra Montgomery-Whitfield</td><td role="gridcell" aria-colindex="3">—</td><td role="gridcell" aria-colindex="4">—</td><td role="gridcell" aria-colindex="5"><span class="ak-status caption" data-tone="success">Confirmed</span></td><td role="gridcell" aria-colindex="6" data-numeric tabindex="-1">12,450.00</td><td role="gridcell" aria-colindex="7" data-numeric tabindex="-1">12,450.00</td></tr>
+    <tr class="ak-grid__group" role="row"><th colspan="7" scope="rowgroup"><button aria-expanded="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg><span>April 2027</span><span class="caption">· 14 requests</span></button></th></tr>
+  </tbody>
+</table></div>
+<p class="caption ak-field__hint">Arrow keys move between cells, Enter edits, Home/End jump to the row's first/last cell.</p>
+</section>
+</div>
+
+</body>
+</html>

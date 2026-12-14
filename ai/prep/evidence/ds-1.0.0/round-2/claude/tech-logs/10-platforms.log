@@ -1,0 +1,12 @@
+
+> platforms
+> npm --prefix ../platforms/angular run typecheck && npm --prefix ../platforms/expo run typecheck
+
+
+> @ak-core/ak-default-angular@1.0.0 typecheck
+> ngc -p tsconfig.json
+
+
+> @ak-core/ak-default-expo@1.0.0 typecheck
+> tsc -p tsconfig.json
+

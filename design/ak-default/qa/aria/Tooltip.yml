@@ -1,0 +1,16 @@
+- region "العربية":
+  - paragraph: تلميح
+  - tooltip "نسخ رقم الطلب"
+  - button "نسخ رقم الطلب"
+  - tooltip "بحث Ctrl K"
+  - button "بحث"
+  - tooltip "السعر شامل الضريبة"
+  - button "تفاصيل السعر"
+- region "English":
+  - paragraph: Tooltip
+  - tooltip "Copy request number"
+  - button "Copy request number"
+  - tooltip "Search Ctrl K"
+  - button "Search"
+  - tooltip "Price includes tax"
+  - button "Price details"

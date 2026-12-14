@@ -1,0 +1,40 @@
+<!-- @dsCard group="Forms" height=542 subtitle="Native select styled with tokens (customizable select as progressive enhancement); placeholder, filled, invalid, disabled" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">قائمة اختيار</p>
+<div class="ak-field"><label class="ak-field__label label" for="select-ar-a">نوع الطلب</label>
+  <div class="ak-control" data-select data-ak-component="Select" data-ak-variant="default"><select id="select-ar-a" autocomplete="off"><option value="" disabled selected>اختر النوع</option><option>مراجعة</option><option>تحديث</option><option>تصدير البيانات</option></select><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div></div>
+<div class="ak-field"><label class="ak-field__label label" for="select-ar-b">العملة</label>
+  <div class="ak-control" data-select data-ak-component="Select" data-ak-variant="filled"><select id="select-ar-b"><option>دولار أمريكي (USD)</option><option>فرنك سويسري (CHF)</option><option>ين ياباني (JPY)</option><option>يورو (EUR)</option><option>يورو (EUR)</option></select><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div></div>
+<div class="ak-field"><label class="ak-field__label label" for="select-ar-c">المشروع</label>
+  <div class="ak-control" data-select data-invalid data-ak-component="Select" data-ak-variant="invalid"><select id="select-ar-c" aria-invalid="true" aria-describedby="select-ar-ce"><option value="" selected>اختر مشروعًا</option></select><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div>
+  <p class="ak-field__error caption" id="select-ar-ce"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>اختر مشروعًا لعرض أنواع طلباته</span></p></div>
+<div class="ak-field"><label class="ak-field__label label" for="select-ar-d">المنطقة الزمنية</label>
+  <div class="ak-control" data-select data-disabled data-ak-component="Select" data-ak-variant="disabled"><select id="select-ar-d" disabled aria-describedby="select-ar-dh"><option>التوقيت العالمي المنسق (UTC)</option></select><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div>
+  <p class="ak-field__hint caption" id="select-ar-dh">تُحدَّد حسب إعدادات المشروع</p></div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Select</p>
+<div class="ak-field"><label class="ak-field__label label" for="select-en-a">Request type</label>
+  <div class="ak-control" data-select data-ak-component="Select" data-ak-variant="default"><select id="select-en-a" autocomplete="off"><option value="" disabled selected>Choose a type</option><option>Review</option><option>Update</option><option>Data export</option></select><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div></div>
+<div class="ak-field"><label class="ak-field__label label" for="select-en-b">Currency</label>
+  <div class="ak-control" data-select data-ak-component="Select" data-ak-variant="filled"><select id="select-en-b"><option>US dollar (USD)</option><option>Swiss franc (CHF)</option><option>Japanese yen (JPY)</option><option>Euro (EUR)</option><option>Euro (EUR)</option></select><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div></div>
+<div class="ak-field"><label class="ak-field__label label" for="select-en-c">Project</label>
+  <div class="ak-control" data-select data-invalid data-ak-component="Select" data-ak-variant="invalid"><select id="select-en-c" aria-invalid="true" aria-describedby="select-en-ce"><option value="" selected>Choose a project</option></select><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div>
+  <p class="ak-field__error caption" id="select-en-ce"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>Choose a project to see its request types</span></p></div>
+<div class="ak-field"><label class="ak-field__label label" for="select-en-d">Time zone</label>
+  <div class="ak-control" data-select data-disabled data-ak-component="Select" data-ak-variant="disabled"><select id="select-en-d" disabled aria-describedby="select-en-dh"><option>Coordinated Universal Time (UTC)</option></select><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div>
+  <p class="ak-field__hint caption" id="select-en-dh">Set by the project settings</p></div>
+</section>
+</div>
+
+</body>
+</html>

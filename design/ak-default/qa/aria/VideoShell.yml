@@ -1,0 +1,16 @@
+- region "العربية":
+  - paragraph: مشغل الفيديو
+  - figure "ترجمة عربية وإنجليزية قراءة النص المكتوب يُحمَّل الفيديو من مزود خارجي بعد الضغط على تشغيل.":
+    - button "تشغيل جولة المنتج (2:40)"
+    - text: ترجمة عربية وإنجليزية
+    - link "قراءة النص المكتوب":
+      - /url: "#"
+    - text: يُحمَّل الفيديو من مزود خارجي بعد الضغط على تشغيل.
+- region "English":
+  - paragraph: Video shell
+  - figure "Arabic and English captions Read the transcript The video loads from an external provider after you press play.":
+    - button "Play product tour (2:40)"
+    - text: Arabic and English captions
+    - link "Read the transcript":
+      - /url: "#"
+    - text: The video loads from an external provider after you press play.

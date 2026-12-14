@@ -1,0 +1,3 @@
+# 2026-12-13T09:21:01Z step=06-playwright-chromium dir=ds/qa
+$ npx --no-install playwright install chromium
+exit=0

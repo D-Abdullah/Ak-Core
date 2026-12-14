@@ -1,0 +1,92 @@
+- region "العربية":
+  - paragraph: شبكة بيانات متقدمة
+  - region "جدول الطلبات":
+    - grid "الطلبات حسب الشهر (248)":
+      - caption: الطلبات حسب الشهر (248)
+      - rowgroup:
+        - row "رقم الطلب مقدّم الطلب المشروع العناصر الحالة التقدير (¤) النهائي (¤)":
+          - columnheader "رقم الطلب"
+          - columnheader "مقدّم الطلب"
+          - columnheader "المشروع"
+          - columnheader "العناصر"
+          - columnheader "الحالة"
+          - columnheader "التقدير (¤)"
+          - columnheader "النهائي (¤)"
+      - rowgroup:
+        - row "مارس 2027 · 3 طلبات · الإجمالي 139,050.00":
+          - rowheader "مارس 2027 · 3 طلبات · الإجمالي 139,050.00":
+            - button "مارس 2027 · 3 طلبات · الإجمالي 139,050.00" [expanded]
+        - row "REQ-2026-004812 ليلى حسن مشروع أطلس 3 مؤكَّد 81,000.00 81,000.00":
+          - gridcell "REQ-2026-004812"
+          - gridcell "ليلى حسن"
+          - gridcell "مشروع أطلس"
+          - gridcell "3"
+          - gridcell "مؤكَّد"
+          - gridcell "81,000.00"
+          - gridcell "81,000.00"
+        - row "REQ-2026-004815 شركة المثال المحدودة مشروع الأرز 2 قيد المراجعة 45,600.00 0.00":
+          - gridcell "REQ-2026-004815"
+          - gridcell "شركة المثال المحدودة"
+          - gridcell "مشروع الأرز"
+          - gridcell "2"
+          - gridcell "قيد المراجعة"
+          - gridcell "45,600.00"
+          - gridcell "0.00"
+        - row "REQ-2026-004821 ألكسندرا مونتغمري-ويتفيلد — — مؤكَّد 12,450.00 12,450.00":
+          - gridcell "REQ-2026-004821"
+          - gridcell "ألكسندرا مونتغمري-ويتفيلد"
+          - gridcell "—"
+          - gridcell "—"
+          - gridcell "مؤكَّد"
+          - gridcell "12,450.00"
+          - gridcell "12,450.00"
+        - row "أبريل 2027 · 14 طلبًا":
+          - rowheader "أبريل 2027 · 14 طلبًا":
+            - button "أبريل 2027 · 14 طلبًا"
+  - paragraph: الأسهم للتنقل بين الخلايا، Enter للتعديل، Home/End لأول وآخر خلية في الصف.
+- region "English":
+  - paragraph: Advanced data grid
+  - region "Requests grid":
+    - grid "Requests by month (248)":
+      - caption: Requests by month (248)
+      - rowgroup:
+        - row "Request Requester Project Items Status Estimate (¤) Final (¤)":
+          - columnheader "Request"
+          - columnheader "Requester"
+          - columnheader "Project"
+          - columnheader "Items"
+          - columnheader "Status"
+          - columnheader "Estimate (¤)"
+          - columnheader "Final (¤)"
+      - rowgroup:
+        - row "March 2027 · 3 requests · 139,050.00 in total":
+          - rowheader "March 2027 · 3 requests · 139,050.00 in total":
+            - button "March 2027 · 3 requests · 139,050.00 in total" [expanded]
+        - row "REQ-2026-004812 Layla Hassan Project Atlas 3 Confirmed 81,000.00 81,000.00":
+          - gridcell "REQ-2026-004812"
+          - gridcell "Layla Hassan"
+          - gridcell "Project Atlas"
+          - gridcell "3"
+          - gridcell "Confirmed"
+          - gridcell "81,000.00"
+          - gridcell "81,000.00"
+        - row "REQ-2026-004815 Example Organization Ltd. Project Cedar 2 In review 45,600.00 0.00":
+          - gridcell "REQ-2026-004815"
+          - gridcell "Example Organization Ltd."
+          - gridcell "Project Cedar"
+          - gridcell "2"
+          - gridcell "In review"
+          - gridcell "45,600.00"
+          - gridcell "0.00"
+        - row "REQ-2026-004821 Alexandra Montgomery-Whitfield — — Confirmed 12,450.00 12,450.00":
+          - gridcell "REQ-2026-004821"
+          - gridcell "Alexandra Montgomery-Whitfield"
+          - gridcell "—"
+          - gridcell "—"
+          - gridcell "Confirmed"
+          - gridcell "12,450.00"
+          - gridcell "12,450.00"
+        - row "April 2027 · 14 requests":
+          - rowheader "April 2027 · 14 requests":
+            - button "April 2027 · 14 requests"
+  - paragraph: Arrow keys move between cells, Enter edits, Home/End jump to the row's first/last cell.

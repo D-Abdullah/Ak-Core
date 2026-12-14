@@ -1,0 +1,34 @@
+- region "العربية":
+  - paragraph: مربع اختيار
+  - group "فحوصات إضافية":
+    - text: فحوصات إضافية
+    - checkbox "الكل (2 من 4)" [checked=mixed]
+    - text: الكل (2 من 4)
+    - checkbox "مراجع ثانٍ يضيف يوم عمل واحدًا" [checked]
+    - text: مراجع ثانٍ يضيف يوم عمل واحدًا
+    - checkbox "تدقيق قانوني" [checked]
+    - text: تدقيق قانوني
+    - checkbox "نسخة للأرشيف"
+    - text: نسخة للأرشيف
+    - checkbox "ترجمة المستندات غير متاح في هذا المشروع" [disabled]
+    - text: ترجمة المستندات غير متاح في هذا المشروع
+  - checkbox "أوافق على شروط الخدمة" [invalid]
+  - text: أوافق على شروط الخدمة
+  - paragraph: وافق على الشروط لإتمام الطلب
+- region "English":
+  - paragraph: Checkbox
+  - group "Optional checks":
+    - text: Optional checks
+    - checkbox "All (2 of 4)" [checked=mixed]
+    - text: All (2 of 4)
+    - checkbox "Second reviewer Adds 1 working day" [checked]
+    - text: Second reviewer Adds 1 working day
+    - checkbox "Legal check" [checked]
+    - text: Legal check
+    - checkbox "Archive copy"
+    - text: Archive copy
+    - checkbox "Document translation Not available in this project" [disabled]
+    - text: Document translation Not available in this project
+  - checkbox "I accept the terms of service" [invalid]
+  - text: I accept the terms of service
+  - paragraph: Accept the terms to complete the request

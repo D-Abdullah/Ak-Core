@@ -1,0 +1,15 @@
+TemplateAdminList 400 default grids ovf:1,ovf:1 n 16 BAD مؤكَّد under frozen column by 11px | Confirmed under frozen column by 8px
+TemplateAdminList 400 compact grids ovf:1,ovf:1 n 16 BAD مؤكَّد under frozen column by 11px | Confirmed under frozen column by 8px
+TemplateAdminList 400 touch grids ovf:1,ovf:1 n 16 BAD مؤكَّد under frozen column by 11px | Confirmed under frozen column by 8px
+TemplateAdminList 405 default grids ovf:1,ovf:1 n 16 BAD مؤكَّد under frozen column by 6px | Confirmed under frozen column by 3px
+TemplateAdminList 405 compact grids ovf:1,ovf:1 n 16 BAD مؤكَّد under frozen column by 6px | Confirmed under frozen column by 3px
+TemplateAdminList 405 touch grids ovf:1,ovf:1 n 16 BAD مؤكَّد under frozen column by 6px | Confirmed under frozen column by 3px
+TemplateAdminList 410 default grids ovf:1,fit:1 n 8 ok
+TemplateAdminList 410 compact grids ovf:1,fit:1 n 8 ok
+TemplateAdminList 410 touch grids ovf:1,fit:1 n 8 ok
+TemplateAdminList 415 default grids fit:1,fit:1 n 0 ok
+TemplateAdminList 415 compact grids fit:1,fit:1 n 0 ok
+TemplateAdminList 415 touch grids fit:1,fit:1 n 0 ok
+TemplateAdminList 419 default grids fit:1,fit:1 n 0 ok
+TemplateAdminList 419 compact grids fit:1,fit:1 n 0 ok
+TemplateAdminList 419 touch grids fit:1,fit:1 n 0 ok

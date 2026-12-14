@@ -1,0 +1,13 @@
+<!-- @dsCard group="Marketing" height=727 subtitle="Section: heading + contact route on the side, questions in users' words as native accordion" -->
+<!--STACK-->
+<!--PANEL-->
+<p class="pv-title overline">{{t:الأسئلة الشائعة|FAQ}}</p>
+<section class="ak-faq" aria-labelledby="{{id:h}}" data-ak-component="Faq" data-ak-variant="section">
+  <div class="ak-faq__aside"><h2 class="heading-md" id="{{id:h}}">{{t:أسئلة قبل البدء|Questions before you start}}</h2><p class="body-sm ak-field__hint">{{t:لم تجد إجابتك؟ يرد فريقنا خلال ساعتين من 10 ص إلى 8 م.|Didn't find your answer? Our team replies within 2 hours, 10 AM to 8 PM.}}</p><a class="ak-btn" data-variant="secondary" href="#">{{icon:phone}}<span>{{t:تواصل معنا|Contact us}}</span></a></div>
+  <div class="ak-accordion body-md">
+    <details open><summary><span>{{t:هل يمكنني تعديل الطلب بعد إرساله؟|Can I edit a request after sending it?}}</span>{{icon:chevron-down}}</summary><div class="ak-accordion__body body-sm"><p>{{t:نعم، حتى تبدأ المراجعة. بعد ذلك أضف تعليقًا، ويحدّث المراجع الطلب.|Yes, until the review starts. After that, add a comment and the reviewer updates the request.}}</p></div></details>
+    <details><summary><span>{{t:هل يمكنني دعوة مراجع من خارج الفريق؟|Can I invite a reviewer from outside the team?}}</span>{{icon:chevron-down}}</summary><div class="ak-accordion__body body-sm"><p>…</p></div></details>
+    <details><summary><span>{{t:هل هناك حد لحجم المرفقات؟|Is there a limit on attachment size?}}</span>{{icon:chevron-down}}</summary><div class="ak-accordion__body body-sm"><p>…</p></div></details>
+  </div>
+</section>
+<!--/PANEL-->

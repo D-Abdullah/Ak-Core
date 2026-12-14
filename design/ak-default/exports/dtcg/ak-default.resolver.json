@@ -1,0 +1,76 @@
+{
+ "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+ "name": "AK Default",
+ "version": "2025.10",
+ "description": "AK Default 1.0.0. Inputs: {\"mode\": \"light|dark|hc|hc-dark\", \"density\": \"compact|default|touch\"}. Brand (brand layer): replace the base set's primitives; then, in the mode-light set, set the RGB of every shadow colour in elevation.1 to elevation.5 to the RGB of the brand's palette.neutral.12 (offsets, blur and alpha unchanged), and in the base set set palette.scrim.light to that RGB at alpha 0.48. The dark, hc and hc-dark shadows and scrims do not depend on the brand. The DTCG sets do not derive these values themselves; source/build.ts (buildShadows, scrimLight) applies exactly this rule to brand layers. Direction is not a token input.",
+ "sets": {
+  "base": {
+   "description": "Primitives, non-color, typography, motion, component tokens.",
+   "sources": [
+    {
+     "$ref": "./base.tokens.json"
+    }
+   ]
+  }
+ },
+ "modifiers": {
+  "mode": {
+   "description": "Color mode",
+   "default": "light",
+   "contexts": {
+    "light": [
+     {
+      "$ref": "./mode-light.tokens.json"
+     }
+    ],
+    "dark": [
+     {
+      "$ref": "./mode-dark.tokens.json"
+     }
+    ],
+    "hc": [
+     {
+      "$ref": "./mode-hc.tokens.json"
+     }
+    ],
+    "hc-dark": [
+     {
+      "$ref": "./mode-hc-dark.tokens.json"
+     }
+    ]
+   }
+  },
+  "density": {
+   "description": "Density: compact = Admin, default = Web, touch = APP + mobile Web",
+   "default": "default",
+   "contexts": {
+    "compact": [
+     {
+      "$ref": "./density-compact.tokens.json"
+     }
+    ],
+    "default": [
+     {
+      "$ref": "./density-default.tokens.json"
+     }
+    ],
+    "touch": [
+     {
+      "$ref": "./density-touch.tokens.json"
+     }
+    ]
+   }
+  }
+ },
+ "resolutionOrder": [
+  {
+   "$ref": "#/sets/base"
+  },
+  {
+   "$ref": "#/modifiers/mode"
+  },
+  {
+   "$ref": "#/modifiers/density"
+  }
+ ]
+}

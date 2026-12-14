@@ -1,0 +1,40 @@
+- region "العربية":
+  - paragraph: المزايا
+  - paragraph: الحالة
+  - heading "حالة كل طلب واضحة من أول شاشة" [level=3]
+  - paragraph: كل خطوة مسجّلة مع من نفّذها ومتى. لا حاجة إلى السؤال عبر البريد.
+  - link "كيف نسجّل الخطوات":
+    - /url: "#"
+  - list:
+    - listitem:
+      - strong: مستندات مشتركة
+      - paragraph: الملفات تبقى مع الطلب الذي تخصه.
+    - listitem:
+      - strong: تذكيرات
+      - paragraph: تذكير لمقدّم الطلب والمراجع قبل كل موعد استحقاق.
+    - listitem:
+      - strong: الأدوار والصلاحيات
+      - paragraph: دعوة الأعضاء وتحديد ما يراه كل دور.
+    - listitem:
+      - strong: مسؤول واحد
+      - paragraph: شخص واحد يتابع معك حتى يُغلق الطلب.
+- region "English":
+  - paragraph: Feature grid
+  - paragraph: Status
+  - heading "Every request shows where it stands from the first screen" [level=3]
+  - paragraph: Each step is recorded with who did it and when. Nobody has to ask by email.
+  - link "How we record each step":
+    - /url: "#"
+  - list:
+    - listitem:
+      - strong: Shared documents
+      - paragraph: Files stay with the request they belong to.
+    - listitem:
+      - strong: Reminders
+      - paragraph: A reminder for the requester and the reviewer before each due date.
+    - listitem:
+      - strong: Roles and access
+      - paragraph: Invite members and set what each role can see.
+    - listitem:
+      - strong: One point of contact
+      - paragraph: One person follows up with you until the request closes.

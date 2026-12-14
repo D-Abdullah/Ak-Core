@@ -1,0 +1,10 @@
+--- a/components/Cover/preview.html	2026-12-13 20:54:09.432870670 +0200
++++ b/components/Cover/preview.html	2026-12-13 20:54:09.432906988 +0200
+@@ -44,6 +44,7 @@
+   <p class="ver">v1.0.0 · WEB · APP · ADMIN</p>
+   <h1 class="name">AK Default</h1>
+   <p class="tag-ar" lang="ar" dir="rtl">أساس هادئ بلغتين، يتغيّر بطبقة علامة واحدة.</p>
++  <span class="tag" style="position: fixed; inset-inline-start: 1000px; inset-block-start: 0">!</span>
+   <p class="tag">A quiet, bilingual foundation — re-skinned by one brand layer.</p>
+ </div>
+ </body>

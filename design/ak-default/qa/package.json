@@ -1,0 +1,23 @@
+{
+  "name": "ak-default-qa",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible QA for AK Default: axe-core in four modes, id references, keyboard focus walk (incl. forced colors), hover/pressed contrast, reflow and containment at 320/390/640 px, text spacing, target size (labels of checkboxes and radios included), touch targets at 360/390 px (touch density, coarse pointer, mobile Web, slider thumbs), reduced motion, density per platform, frozen grid columns, checked/pressed/selected/disabled states in forced colours, ARIA snapshots.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node ../source/build.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "qa": "node run.ts --aria",
+    "platforms": "npm --prefix ../platforms/angular run typecheck && npm --prefix ../platforms/expo run typecheck",
+    "all": "npm run build && npm run typecheck && npm run platforms && npm run qa",
+    "aria:update": "node run.ts --aria --update --modes light"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "axe-core": "4.10.3",
+    "playwright": "1.63.0",
+    "typescript": "5.9.3"
+  }
+}

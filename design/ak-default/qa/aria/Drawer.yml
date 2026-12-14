@@ -1,0 +1,34 @@
+- region "العربية":
+  - paragraph: لوحة جانبية
+  - dialog "مراجعة التقرير السنوي · مشروع أطلس":
+    - paragraph: REQ-2026-004812
+    - heading "مراجعة التقرير السنوي · مشروع أطلس" [level=2]
+    - button "إغلاق"
+    - term: مقدّم الطلب
+    - definition: ليلى حسن
+    - term: التاريخ
+    - definition: الأحد 14 مارس 2027، 8:00 م
+    - term: العناصر
+    - definition: "180"
+    - term: الحالة
+    - definition: مؤكَّد
+    - paragraph: سؤال المراجع ينتظر ردك قبل 7 مارس.
+    - button "فتح الطلب"
+    - button "إرسال تذكير"
+- region "English":
+  - paragraph: Side drawer
+  - dialog "Annual report review · Project Atlas":
+    - paragraph: REQ-2026-004812
+    - heading "Annual report review · Project Atlas" [level=2]
+    - button "Close"
+    - term: Requester
+    - definition: Layla Hassan
+    - term: Date
+    - definition: Sun 14 Mar 2027, 8:00 PM
+    - term: Items
+    - definition: "180"
+    - term: Status
+    - definition: Confirmed
+    - paragraph: The reviewer's question needs your reply by 7 March.
+    - button "Open request"
+    - button "Send reminder"

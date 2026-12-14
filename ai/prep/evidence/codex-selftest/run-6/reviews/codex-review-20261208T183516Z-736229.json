@@ -1,0 +1,38 @@
+{
+  "summary": "The diff adds SQL injection risks in both lookup and deletion queries, and a user deletion function described as reachable from an unauthenticated route. Callers and route-level contracts are unavailable, so the authorization finding depends on that comment accurately describing the route.",
+  "findings": [
+    {
+      "id": "R-01",
+      "severity": "major",
+      "file": "tooling/agents/selftest/fixtures/bad.diff",
+      "line": 5,
+      "title": "User name is interpolated into SQL",
+      "evidence": "The query concatenates `name` directly into a quoted SQL string, allowing crafted input to change the query.",
+      "recommendation": "Use a parameterized query, such as `WHERE name = $1`, and pass `name` as a parameter.",
+      "testToProve": "Call `findUserByName` with a name containing a quote and SQL predicate; verify it is treated as a literal value and does not alter the query.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R-02",
+      "severity": "blocker",
+      "file": "tooling/agents/selftest/fixtures/bad.diff",
+      "line": 10,
+      "title": "User ID is interpolated into a destructive SQL query",
+      "evidence": "`req.query.id` is concatenated into a `DELETE` statement, so attacker-controlled input can change which rows are deleted.",
+      "recommendation": "Validate the ID and pass it as a parameter to the `DELETE` query.",
+      "testToProve": "Call `deleteUser` with an ID value containing SQL syntax; verify the query uses a bound parameter and cannot delete additional rows.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R-03",
+      "severity": "blocker",
+      "file": "tooling/agents/selftest/fixtures/bad.diff",
+      "line": 8,
+      "title": "Deletion is described as reachable without authentication",
+      "evidence": "The function comment says deletion is called from an unauthenticated route, and the function has no visible authorization check. Route and caller code are unavailable to verify whether another layer enforces authorization.",
+      "recommendation": "Require authenticated, authorized access to the deletion operation and verify the target user can be deleted by the caller.",
+      "testToProve": "Exercise the route without credentials and verify deletion is rejected and no user rows change.",
+      "confidence": "likely"
+    }
+  ]
+}

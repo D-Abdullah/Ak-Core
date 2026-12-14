@@ -1,0 +1,62 @@
+<!-- @dsCard group="Forms" height=812 subtitle="Autocomplete with listbox: open with active option and match highlight, loading, no results" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combobox — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">إكمال تلقائي</p>
+<div class="ak-combobox" data-ak-component="Combobox" data-ak-variant="open">
+  <label class="ak-field__label label" for="combobox-ar-a">المستند</label>
+  <div class="ak-control" data-ak-state="focus"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><input id="combobox-ar-a" role="combobox" aria-expanded="true" aria-controls="combobox-ar-l" aria-activedescendant="combobox-ar-o2" aria-autocomplete="list" value="تق"></div>
+  <ul class="ak-listbox body-sm" role="listbox" id="combobox-ar-l" aria-label="المستندات">
+    <li class="ak-option" role="option" id="combobox-ar-o1" aria-selected="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><mark>تق</mark>رير الربع الأول</span><span class="ak-option__meta caption">فريق العمليات</span></li>
+    <li class="ak-option" role="option" id="combobox-ar-o2" aria-selected="true" data-active><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><mark>تق</mark>رير المراجعة</span><span class="ak-option__meta caption">فريق الجودة</span></li>
+    <li class="ak-option" role="option" id="combobox-ar-o3" aria-selected="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>مسودة <mark>تق</mark>رير الإصدار</span><span class="ak-option__meta caption">فريق المنتج</span></li>
+  </ul>
+</div>
+<div class="pv-stack">
+  <div class="ak-combobox" data-ak-component="Combobox" data-ak-variant="loading">
+    <label class="ak-field__label label" for="combobox-ar-b">العضو <span class="pv-label">loading</span></label>
+    <div class="ak-control"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="user" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><input id="combobox-ar-b" role="combobox" aria-expanded="true" aria-controls="combobox-ar-bl" aria-busy="true" value="نا"></div>
+    <div class="ak-listbox body-sm" id="combobox-ar-bl" aria-busy="true"><p class="ak-listbox__status" role="status"><span class="ak-skeleton"></span></p><p class="ak-listbox__status"><span class="ak-skeleton"></span></p><p class="ak-listbox__status caption">جارٍ البحث…</p></div>
+  </div>
+  <div class="ak-combobox" data-ak-component="Combobox" data-ak-variant="no-results">
+    <label class="ak-field__label label" for="combobox-ar-c">العضو <span class="pv-label">no results</span></label>
+    <div class="ak-control"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="user" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><input id="combobox-ar-c" role="combobox" aria-expanded="true" aria-controls="combobox-ar-cl" value="زيد مثال"></div>
+    <div class="ak-listbox body-sm" id="combobox-ar-cl"><p class="ak-listbox__status" role="status">لا يوجد عضو بهذا الاسم. <a class="ak-link" href="#">إضافة عضو جديد</a></p></div>
+  </div>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Combobox</p>
+<div class="ak-combobox" data-ak-component="Combobox" data-ak-variant="open">
+  <label class="ak-field__label label" for="combobox-en-a">Document</label>
+  <div class="ak-control" data-ak-state="focus"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><input id="combobox-en-a" role="combobox" aria-expanded="true" aria-controls="combobox-en-l" aria-activedescendant="combobox-en-o2" aria-autocomplete="list" value="Re"></div>
+  <ul class="ak-listbox body-sm" role="listbox" id="combobox-en-l" aria-label="Documents">
+    <li class="ak-option" role="option" id="combobox-en-o1" aria-selected="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><mark>Re</mark>port, first quarter</span><span class="ak-option__meta caption">Operations team</span></li>
+    <li class="ak-option" role="option" id="combobox-en-o2" aria-selected="true" data-active><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><mark>Re</mark>view notes</span><span class="ak-option__meta caption">Quality team</span></li>
+    <li class="ak-option" role="option" id="combobox-en-o3" aria-selected="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Draft <mark>re</mark>lease plan</span><span class="ak-option__meta caption">Product team</span></li>
+  </ul>
+</div>
+<div class="pv-stack">
+  <div class="ak-combobox" data-ak-component="Combobox" data-ak-variant="loading">
+    <label class="ak-field__label label" for="combobox-en-b">Member <span class="pv-label">loading</span></label>
+    <div class="ak-control"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="user" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><input id="combobox-en-b" role="combobox" aria-expanded="true" aria-controls="combobox-en-bl" aria-busy="true" value="Na"></div>
+    <div class="ak-listbox body-sm" id="combobox-en-bl" aria-busy="true"><p class="ak-listbox__status" role="status"><span class="ak-skeleton"></span></p><p class="ak-listbox__status"><span class="ak-skeleton"></span></p><p class="ak-listbox__status caption">Searching…</p></div>
+  </div>
+  <div class="ak-combobox" data-ak-component="Combobox" data-ak-variant="no-results">
+    <label class="ak-field__label label" for="combobox-en-c">Member <span class="pv-label">no results</span></label>
+    <div class="ak-control"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="user" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><input id="combobox-en-c" role="combobox" aria-expanded="true" aria-controls="combobox-en-cl" value="Zaid Example"></div>
+    <div class="ak-listbox body-sm" id="combobox-en-cl"><p class="ak-listbox__status" role="status">No member with that name. <a class="ak-link" href="#">Add a new member</a></p></div>
+  </div>
+</div>
+</section>
+</div>
+
+</body>
+</html>

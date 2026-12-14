@@ -1,0 +1,168 @@
+- region "العربية":
+  - paragraph: حالات قائمة الإدارة
+  - region "جارٍ التحميل":
+    - paragraph: جارٍ التحميل
+    - status: جارٍ تحميل الطلبات
+    - heading "الطلبات" [level=2]
+    - button "طلب جديد"
+    - searchbox "بحث في الطلبات"
+    - button "تصفية ، عامل واحد مفعّل"
+    - text: مارس 2027
+    - button "إزالة مارس 2027"
+    - region "جارٍ تحميل الطلبات":
+      - table:
+        - rowgroup:
+          - row "رقم الطلب مقدّم الطلب التاريخ الحالة الإجمالي (¤)":
+            - columnheader "رقم الطلب"
+            - columnheader "مقدّم الطلب"
+            - columnheader "التاريخ"
+            - columnheader "الحالة"
+            - columnheader "الإجمالي (¤)"
+        - rowgroup:
+          - row:
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+          - row:
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+  - region "أول استخدام":
+    - paragraph: أول استخدام
+    - heading "الطلبات" [level=2]
+    - button "طلب جديد"
+    - heading "لا توجد طلبات بعد" [level=3]
+    - paragraph: عندما يرسل أحد طلبًا أو تضيف طلبًا يدويًا، يظهر هنا مع حالته وموعد استحقاقه.
+    - button "إضافة طلب"
+  - region "لا نتائج":
+    - paragraph: لا نتائج
+    - heading "الطلبات" [level=2]
+    - button "طلب جديد"
+    - searchbox "بحث في الطلبات"
+    - button "تصفية ، عامل واحد مفعّل"
+    - text: مارس 2028
+    - button "إزالة مارس 2028"
+    - status: 0 نتائج
+    - region "نتائج البحث":
+      - table:
+        - rowgroup:
+          - row "رقم الطلب مقدّم الطلب التاريخ الحالة الإجمالي (¤)":
+            - columnheader "رقم الطلب"
+            - columnheader "مقدّم الطلب"
+            - columnheader "التاريخ"
+            - columnheader "الحالة"
+            - columnheader "الإجمالي (¤)"
+        - rowgroup:
+          - row "لا توجد طلبات تطابق «مارس 2028» مسح عوامل التصفية":
+            - cell "لا توجد طلبات تطابق «مارس 2028» مسح عوامل التصفية":
+              - paragraph: لا توجد طلبات تطابق «مارس 2028»
+              - button "مسح عوامل التصفية"
+  - region "تعذّر التحميل":
+    - paragraph: تعذّر التحميل
+    - heading "الطلبات" [level=2]
+    - button "طلب جديد"
+    - searchbox "بحث في الطلبات"
+    - button "تصفية ، عامل واحد مفعّل"
+    - text: مارس 2027
+    - button "إزالة مارس 2027"
+    - alert:
+      - heading "تعذّر تحميل الطلبات" [level=3]
+      - paragraph: الخادم لم يرد في الوقت المحدد. عوامل التصفية محفوظة، ولم يتغير أي شيء.
+      - button "إعادة التحميل"
+      - paragraph: "رقم المرجع للدعم: ERR-7F3A-21"
+  - region "لا صلاحية":
+    - paragraph: لا صلاحية
+    - heading "الطلبات" [level=2]
+    - heading "ليست لديك صلاحية لعرض الطلبات" [level=3]
+    - paragraph: دورك الحالي «محاسب». يمنح مدير الحساب هذه الصلاحية.
+    - button "طلب الصلاحية"
+    - link "العودة إلى نظرة عامة":
+      - /url: "#"
+- region "English":
+  - paragraph: Admin list states
+  - region "Loading":
+    - paragraph: Loading
+    - status: Loading requests
+    - heading "Requests" [level=2]
+    - button "New request"
+    - searchbox "Search requests"
+    - button "Filter , 1 active"
+    - text: March 2027
+    - button "Remove March 2027"
+    - region "Loading requests":
+      - table:
+        - rowgroup:
+          - row "Request Requester Date Status Total (¤)":
+            - columnheader "Request"
+            - columnheader "Requester"
+            - columnheader "Date"
+            - columnheader "Status"
+            - columnheader "Total (¤)"
+        - rowgroup:
+          - row:
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+          - row:
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+  - region "First use":
+    - paragraph: First use
+    - heading "Requests" [level=2]
+    - button "New request"
+    - heading "No requests yet" [level=3]
+    - paragraph: When someone sends a request or you add one by hand, it shows here with its status and due date.
+    - button "Add a request"
+  - region "No results":
+    - paragraph: No results
+    - heading "Requests" [level=2]
+    - button "New request"
+    - searchbox "Search requests"
+    - button "Filter , 1 active"
+    - text: March 2028
+    - button "Remove March 2028"
+    - status: 0 results
+    - region "Search results":
+      - table:
+        - rowgroup:
+          - row "Request Requester Date Status Total (¤)":
+            - columnheader "Request"
+            - columnheader "Requester"
+            - columnheader "Date"
+            - columnheader "Status"
+            - columnheader "Total (¤)"
+        - rowgroup:
+          - row "No requests match \"March 2028\" Clear filters":
+            - cell "No requests match \"March 2028\" Clear filters":
+              - paragraph: No requests match "March 2028"
+              - button "Clear filters"
+  - region "Load failed":
+    - paragraph: Load failed
+    - heading "Requests" [level=2]
+    - button "New request"
+    - searchbox "Search requests"
+    - button "Filter , 1 active"
+    - text: March 2027
+    - button "Remove March 2027"
+    - alert:
+      - heading "Couldn't load requests" [level=3]
+      - paragraph: The server didn't respond in time. Your filters are kept and nothing was changed.
+      - button "Reload"
+      - paragraph: "Support reference: ERR-7F3A-21"
+  - region "No access":
+    - paragraph: No access
+    - heading "Requests" [level=2]
+    - heading "You don't have access to requests" [level=3]
+    - paragraph: Your role is "Accountant". The account owner can grant this access.
+    - button "Request access"
+    - link "Back to overview":
+      - /url: "#"

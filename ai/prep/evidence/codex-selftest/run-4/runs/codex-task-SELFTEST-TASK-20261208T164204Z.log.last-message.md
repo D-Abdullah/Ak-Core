@@ -1,0 +1,1 @@
+Created [selftest-output.txt](/tmp/tmp.6HJ4LdsTOZ/wt-SELFTEST-TASK/selftest-output.txt) with the requested line and newline. `cat selftest-output.txt` confirmed the content; it is the only changed path.

@@ -1,0 +1,12 @@
+- region "العربية":
+  - paragraph: مفتاح تشغيل
+  - switch "إظهار المشروع في نتائج البحث يُطبَّق فورًا على الموقع العام" [checked]
+  - switch "إشعارات رسائل للطلبات الجديدة"
+  - switch "الوضع الداكن focus"
+  - switch "التذكيرات التلقائية يتطلب إعداد مرسل البريد أولًا" [checked] [disabled]
+- region "English":
+  - paragraph: Switch
+  - switch "Show project in search results Applies immediately on the public website" [checked]
+  - switch "Message alerts for new requests"
+  - switch "Dark mode focus"
+  - switch "Automatic reminders Needs an email sender to be set up first" [checked] [disabled]

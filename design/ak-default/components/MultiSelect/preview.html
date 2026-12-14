@@ -1,0 +1,54 @@
+<!-- @dsCard group="Forms" height=478 subtitle="Several values from a long list: chips with remove (long values end in an ellipsis, options wrap), checkbox options, count + clear, keyboard as Combobox" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MultiSelect — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">اختيار متعدد</p>
+<div class="ak-combobox ak-multiselect" data-ak-component="MultiSelect" data-ak-variant="open">
+  <label class="ak-field__label label" for="multiselect-ar-a">الخدمات المطلوبة</label>
+  <div class="ak-control" data-ak-state="focus">
+    <span class="ak-chip caption"><span title="تصدير">تصدير</span><button type="button" aria-label="إزالة تصدير"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></span>
+    <span class="ak-chip caption"><span title="دعم">دعم</span><button type="button" aria-label="إزالة دعم"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></span>
+    <span class="ak-chip caption"><span title="ترحيل البيانات الكامل مع التحقق والتقرير النهائي">ترحيل البيانات الكامل مع التحقق والتقرير النهائي</span><button type="button" aria-label="إزالة ترحيل البيانات الكامل مع التحقق والتقرير النهائي"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></span>
+    <input id="multiselect-ar-a" role="combobox" aria-expanded="true" aria-controls="multiselect-ar-l" aria-activedescendant="multiselect-ar-o3" aria-autocomplete="list" aria-describedby="multiselect-ar-n">
+  </div>
+  <div class="ak-listbox body-sm"><ul class="ak-listbox__list" role="listbox" id="multiselect-ar-l" aria-multiselectable="true" aria-label="الخدمات">
+    <li class="ak-option" role="option" aria-selected="true"><span class="ak-check" aria-hidden="true"><span class="ak-check__box"></span></span><span>تصدير</span></li>
+    <li class="ak-option" role="option" aria-selected="true"><span class="ak-check" aria-hidden="true"><span class="ak-check__box"></span></span><span>دعم</span></li>
+    <li class="ak-option" role="option" aria-selected="false" id="multiselect-ar-o3" data-active><span class="ak-check" aria-hidden="true"><span class="ak-check__box"></span></span><span>ترجمة</span></li>
+    <li class="ak-option" role="option" aria-selected="false"><span class="ak-check" aria-hidden="true"><span class="ak-check__box"></span></span><span>تدريب</span></li>
+    <li class="ak-option" role="option" aria-selected="true"><span class="ak-check" aria-hidden="true"><span class="ak-check__box"></span></span><span>ترحيل البيانات الكامل مع التحقق والتقرير النهائي</span></li>
+  </ul>
+    <div class="ak-listbox__foot caption"><span id="multiselect-ar-n">تم اختيار 3</span><button class="ak-btn" data-variant="link" data-size="sm">مسح الاختيار</button></div></div>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Multi-select</p>
+<div class="ak-combobox ak-multiselect" data-ak-component="MultiSelect" data-ak-variant="open">
+  <label class="ak-field__label label" for="multiselect-en-a">Services needed</label>
+  <div class="ak-control" data-ak-state="focus">
+    <span class="ak-chip caption"><span title="Export">Export</span><button type="button" aria-label="Remove Export"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></span>
+    <span class="ak-chip caption"><span title="Support">Support</span><button type="button" aria-label="Remove Support"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></span>
+    <span class="ak-chip caption"><span title="Full data migration with validation and a final report">Full data migration with validation and a final report</span><button type="button" aria-label="Remove Full data migration with validation and a final report"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></span>
+    <input id="multiselect-en-a" role="combobox" aria-expanded="true" aria-controls="multiselect-en-l" aria-activedescendant="multiselect-en-o3" aria-autocomplete="list" aria-describedby="multiselect-en-n">
+  </div>
+  <div class="ak-listbox body-sm"><ul class="ak-listbox__list" role="listbox" id="multiselect-en-l" aria-multiselectable="true" aria-label="Services">
+    <li class="ak-option" role="option" aria-selected="true"><span class="ak-check" aria-hidden="true"><span class="ak-check__box"></span></span><span>Export</span></li>
+    <li class="ak-option" role="option" aria-selected="true"><span class="ak-check" aria-hidden="true"><span class="ak-check__box"></span></span><span>Support</span></li>
+    <li class="ak-option" role="option" aria-selected="false" id="multiselect-en-o3" data-active><span class="ak-check" aria-hidden="true"><span class="ak-check__box"></span></span><span>Translation</span></li>
+    <li class="ak-option" role="option" aria-selected="false"><span class="ak-check" aria-hidden="true"><span class="ak-check__box"></span></span><span>Training</span></li>
+    <li class="ak-option" role="option" aria-selected="true"><span class="ak-check" aria-hidden="true"><span class="ak-check__box"></span></span><span>Full data migration with validation and a final report</span></li>
+  </ul>
+    <div class="ak-listbox__foot caption"><span id="multiselect-en-n">3 selected</span><button class="ak-btn" data-variant="link" data-size="sm">Clear selection</button></div></div>
+</div>
+</section>
+</div>
+
+</body>
+</html>

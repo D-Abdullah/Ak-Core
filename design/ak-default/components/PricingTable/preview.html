@@ -1,0 +1,58 @@
+<!-- @dsCard group="Marketing" height=1066 subtitle="Comparison table with one recommended column, billing toggle, check marks with text, one action per plan; phones get stacked plan cards with the recommended plan first" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PricingTable — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">جدول الأسعار</p>
+<section class="ak-pricing body-sm" data-ak-component="PricingTable" data-ak-variant="compare">
+  <div class="ak-pricing__head"><h2 class="heading-md">الخطط</h2><fieldset class="ak-segmented caption"><legend class="ak-sr-only">عدد الطلبات</legend><label><input type="radio" name="pricingtable-ar-g" checked>حتى 150</label><label><input type="radio" name="pricingtable-ar-g">حتى 400</label></fieldset></div>
+  <p class="ak-pricing__hint caption">اسحب الجدول جانبيًا لرؤية كل الخطط.</p>
+<div class="ak-pricing__wrap" tabindex="0" role="region" aria-label="مقارنة الخطط"><table>
+    <caption class="ak-sr-only">مقارنة الخطط لحتى 150 طلبًا</caption>
+    <thead><tr><td></td>
+      <th scope="col"><div><span class="label">الأساسية</span><span class="ak-price"><span class="ak-price__amount heading-sm">‏280 ¤</span><span class="ak-price__unit caption">للطلب</span></span></div></th>
+      <th scope="col" data-recommended><div><span class="label">القياسية <span class="ak-status caption" data-tone="premium">الأكثر اختيارًا</span></span><span class="ak-price"><span class="ak-price__amount heading-sm">‏450 ¤</span><span class="ak-price__unit caption">للطلب</span></span></div></th>
+      <th scope="col"><div><span class="label">المتقدمة</span><span class="ak-price"><span class="ak-price__amount heading-sm">‏720 ¤</span><span class="ak-price__unit caption">للطلب</span></span></div></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">مدة الدعم</th><td>4 ساعات</td><td data-recommended>6 ساعات</td><td>8 ساعات</td></tr>
+      <tr><th scope="row">التقارير</th><td>تقارير شهرية</td><td data-recommended>تقارير كاملة</td><td>تقارير أسبوعية + مخصصة</td></tr>
+      <tr><th scope="row">التصدير</th><td data-no>غير مشمول</td><td data-recommended><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> CSV</td><td><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> CSV + PDF</td></tr>
+    </tbody>
+    <tfoot><tr><td></td><td><a class="ak-btn" data-variant="secondary" href="#">اختيار الأساسية</a></td><td data-recommended><a class="ak-btn" data-variant="primary" href="#">اختيار القياسية</a></td><td><a class="ak-btn" data-variant="secondary" href="#">اختيار المتقدمة</a></td></tr></tfoot>
+  </table></div>
+  <ul class="ak-plans" aria-label="الخطط"><li class="ak-plan" data-recommended><div class="ak-plan__head"><h3 class="label">القياسية <span class="ak-status caption" data-tone="premium">الأكثر اختيارًا</span></h3><span class="ak-price"><span class="ak-price__amount heading-sm">‏450 ¤</span><span class="ak-price__unit caption">للطلب</span></span></div><dl class="ak-plan__rows caption"><dt>مدة الدعم</dt><dd>6 ساعات</dd><dt>التقارير</dt><dd>تقارير كاملة</dd><dt>التصدير</dt><dd>CSV</dd></dl><a class="ak-btn" data-variant="primary" href="#">اختيار القياسية</a></li><li class="ak-plan"><div class="ak-plan__head"><h3 class="label">الأساسية</h3><span class="ak-price"><span class="ak-price__amount heading-sm">‏280 ¤</span><span class="ak-price__unit caption">للطلب</span></span></div><dl class="ak-plan__rows caption"><dt>مدة الدعم</dt><dd>4 ساعات</dd><dt>التقارير</dt><dd>تقارير شهرية</dd><dt>التصدير</dt><dd>غير مشمول</dd></dl><a class="ak-btn" data-variant="secondary" href="#">اختيار الأساسية</a></li><li class="ak-plan"><div class="ak-plan__head"><h3 class="label">المتقدمة</h3><span class="ak-price"><span class="ak-price__amount heading-sm">‏720 ¤</span><span class="ak-price__unit caption">للطلب</span></span></div><dl class="ak-plan__rows caption"><dt>مدة الدعم</dt><dd>8 ساعات</dd><dt>التقارير</dt><dd>تقارير أسبوعية + مخصصة</dd><dt>التصدير</dt><dd>CSV + PDF</dd></dl><a class="ak-btn" data-variant="secondary" href="#">اختيار المتقدمة</a></li></ul>
+  <p class="ak-price__note caption">الأسعار شاملة الضريبة.</p>
+</section>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Pricing table</p>
+<section class="ak-pricing body-sm" data-ak-component="PricingTable" data-ak-variant="compare">
+  <div class="ak-pricing__head"><h2 class="heading-md">Plans</h2><fieldset class="ak-segmented caption"><legend class="ak-sr-only">Request volume</legend><label><input type="radio" name="pricingtable-en-g" checked>Up to 150</label><label><input type="radio" name="pricingtable-en-g">Up to 400</label></fieldset></div>
+  <p class="ak-pricing__hint caption">Swipe the table sideways to see every plan.</p>
+<div class="ak-pricing__wrap" tabindex="0" role="region" aria-label="Plan comparison"><table>
+    <caption class="ak-sr-only">Plan comparison for up to 150 requests</caption>
+    <thead><tr><td></td>
+      <th scope="col"><div><span class="label">Basic</span><span class="ak-price"><span class="ak-price__amount heading-sm">¤280</span><span class="ak-price__unit caption">per request</span></span></div></th>
+      <th scope="col" data-recommended><div><span class="label">Standard <span class="ak-status caption" data-tone="premium">Most chosen</span></span><span class="ak-price"><span class="ak-price__amount heading-sm">¤450</span><span class="ak-price__unit caption">per request</span></span></div></th>
+      <th scope="col"><div><span class="label">Advanced</span><span class="ak-price"><span class="ak-price__amount heading-sm">¤720</span><span class="ak-price__unit caption">per request</span></span></div></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Support hours</th><td>4 hours</td><td data-recommended>6 hours</td><td>8 hours</td></tr>
+      <tr><th scope="row">Reports</th><td>Monthly reports</td><td data-recommended>Full reports</td><td>Weekly + custom reports</td></tr>
+      <tr><th scope="row">Export</th><td data-no>Not included</td><td data-recommended><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> CSV</td><td><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> CSV + PDF</td></tr>
+    </tbody>
+    <tfoot><tr><td></td><td><a class="ak-btn" data-variant="secondary" href="#">Choose Basic</a></td><td data-recommended><a class="ak-btn" data-variant="primary" href="#">Choose Standard</a></td><td><a class="ak-btn" data-variant="secondary" href="#">Choose Advanced</a></td></tr></tfoot>
+  </table></div>
+  <ul class="ak-plans" aria-label="Plans"><li class="ak-plan" data-recommended><div class="ak-plan__head"><h3 class="label">Standard <span class="ak-status caption" data-tone="premium">Most chosen</span></h3><span class="ak-price"><span class="ak-price__amount heading-sm">¤450</span><span class="ak-price__unit caption">per request</span></span></div><dl class="ak-plan__rows caption"><dt>Support hours</dt><dd>6 hours</dd><dt>Reports</dt><dd>Full reports</dd><dt>Export</dt><dd>CSV</dd></dl><a class="ak-btn" data-variant="primary" href="#">Choose Standard</a></li><li class="ak-plan"><div class="ak-plan__head"><h3 class="label">Basic</h3><span class="ak-price"><span class="ak-price__amount heading-sm">¤280</span><span class="ak-price__unit caption">per request</span></span></div><dl class="ak-plan__rows caption"><dt>Support hours</dt><dd>4 hours</dd><dt>Reports</dt><dd>Monthly reports</dd><dt>Export</dt><dd>Not included</dd></dl><a class="ak-btn" data-variant="secondary" href="#">Choose Basic</a></li><li class="ak-plan"><div class="ak-plan__head"><h3 class="label">Advanced</h3><span class="ak-price"><span class="ak-price__amount heading-sm">¤720</span><span class="ak-price__unit caption">per request</span></span></div><dl class="ak-plan__rows caption"><dt>Support hours</dt><dd>8 hours</dd><dt>Reports</dt><dd>Weekly + custom reports</dd><dt>Export</dt><dd>CSV + PDF</dd></dl><a class="ak-btn" data-variant="secondary" href="#">Choose Advanced</a></li></ul>
+  <p class="ak-price__note caption">Prices include tax.</p>
+</section>
+</section>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,34 @@
+- region "العربية":
+  - paragraph: رقم الجوال
+  - text: رقم الجوال
+  - 'button "الدولة: دولة المثال أ +00"': XA +00
+  - textbox "رقم الجوال": 000 000 0000
+  - paragraph: نرسل رمز التأكيد على هذا الرقم
+  - 'button "الدولة: دولة المثال ج +02" [expanded]': XC +02
+  - textbox "رقم الجوال": 000 000 0000
+  - listbox "الدول":
+    - option "دولة المثال أ +00"
+    - option "دولة المثال ب +01"
+    - option "دولة المثال ج +02" [selected]
+    - option "دولة المثال د +03"
+  - text: رقم تطبيق المراسلة
+  - 'button "الدولة: دولة المثال أ +00"': XA +00
+  - textbox "رقم تطبيق المراسلة" [invalid]: 000 000
+  - paragraph: رقم الجوال في دولة المثال أ 10 أرقام بعد +00 (مثل 000 000 0000)
+- region "English":
+  - paragraph: Phone input
+  - text: Mobile number
+  - 'button "Country: Example country A +00"': XA +00
+  - textbox "Mobile number": 000 000 0000
+  - paragraph: We'll send the confirmation code to this number
+  - 'button "Country: Example country C +02" [expanded]': XC +02
+  - textbox "Mobile number": 000 000 0000
+  - listbox "Countries":
+    - option "Example country A +00"
+    - option "Example country B +01"
+    - option "Example country C +02" [selected]
+    - option "Example country D +03"
+  - text: Messaging app number
+  - 'button "Country: Example country A +00"': XA +00
+  - textbox "Messaging app number" [invalid]: 000 000
+  - paragraph: A mobile number in Example country A has 10 digits after +00 (like 000 000 0000)

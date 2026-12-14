@@ -1,0 +1,11 @@
+--- a/source/components.css	2026-12-13 20:54:09.465582539 +0200
++++ b/source/components.css	2026-12-13 20:54:09.466162005 +0200
+@@ -517,7 +517,7 @@
+ /* D-10 round-3 review fixes (DD3-02): the thumb's box is its hit area, at least --ak-hit (44 px) in touch contexts; the 20 px disc is drawn inside a
+    transparent border, so the visible size does not change. A single slider takes pointer events on the whole track (a tap jumps there and
+    drags); a range slider's inputs overlap, so only their thumbs take pointer events and a track tap moves the nearer thumb (component script). */
+-.ak-slider { --ak-slider-from: 0%; --ak-slider-to: 50%; --ak-slider-thumb-box: max(var(--size-slider-thumb), var(--ak-hit, 0px)); --ak-slider-thumb-pad: calc((var(--ak-slider-thumb-box) - var(--size-slider-thumb)) / 2); display: grid; gap: var(--space-stack-xs); max-inline-size: var(--size-field); }
++.ak-slider { --ak-slider-from: 0%; --ak-slider-to: 50%; --ak-slider-thumb-box: var(--size-slider-thumb); --ak-slider-thumb-pad: calc((var(--ak-slider-thumb-box) - var(--size-slider-thumb)) / 2); display: grid; gap: var(--space-stack-xs); max-inline-size: var(--size-field); }
+ .ak-slider__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-inline-sm); }
+ .ak-slider__value { font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+ .ak-slider__track { position: relative; block-size: var(--size-target-pointer); }

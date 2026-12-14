@@ -1,0 +1,44 @@
+<!-- @dsCard group="Forms" height=496 subtitle="Radio group in a fieldset: selected, with hints, invalid, disabled option" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">اختيار واحد</p>
+<fieldset class="ak-fieldset" role="radiogroup" data-ak-component="Radio" data-ak-variant="group">
+  <legend class="label">قناة الرد</legend>
+  <label class="ak-check body-md"><input type="radio" name="radio-ar-reply" checked><span class="ak-check__text"><span>البريد الإلكتروني</span><span class="ak-check__hint caption">تصلك الردود والتذكيرات على بريدك</span></span></label>
+  <label class="ak-check body-md"><input type="radio" name="radio-ar-reply"><span class="ak-check__text"><span>رسالة نصية</span><span class="ak-check__hint caption">تصلك رسالة قصيرة فيها رابط الطلب</span></span></label>
+  <label class="ak-check body-md"><input type="radio" name="radio-ar-reply" disabled aria-describedby="radio-ar-ch"><span class="ak-check__text"><span>مكالمة هاتفية</span><span class="ak-check__hint caption" id="radio-ar-ch">غير متاحة خارج ساعات العمل</span></span></label>
+</fieldset>
+<fieldset class="ak-fieldset" role="radiogroup" aria-invalid="true" aria-describedby="radio-ar-se" data-ak-component="Radio" data-ak-variant="invalid">
+  <legend class="label">الأولوية</legend>
+  <label class="ak-check body-md"><input type="radio" name="radio-ar-prio" aria-invalid="true"><span>عادية</span></label>
+  <label class="ak-check body-md"><input type="radio" name="radio-ar-prio" aria-invalid="true"><span>عاجلة</span></label>
+  <p class="ak-field__error caption" id="radio-ar-se"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>اختر الأولوية لنخطط للمراجعة</span></p>
+</fieldset>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Radio</p>
+<fieldset class="ak-fieldset" role="radiogroup" data-ak-component="Radio" data-ak-variant="group">
+  <legend class="label">Reply channel</legend>
+  <label class="ak-check body-md"><input type="radio" name="radio-en-reply" checked><span class="ak-check__text"><span>Email</span><span class="ak-check__hint caption">Replies and reminders go to your inbox</span></span></label>
+  <label class="ak-check body-md"><input type="radio" name="radio-en-reply"><span class="ak-check__text"><span>Text message</span><span class="ak-check__hint caption">You'll get a short message with a link to the request</span></span></label>
+  <label class="ak-check body-md"><input type="radio" name="radio-en-reply" disabled aria-describedby="radio-en-ch"><span class="ak-check__text"><span>Phone call</span><span class="ak-check__hint caption" id="radio-en-ch">Not available outside working hours</span></span></label>
+</fieldset>
+<fieldset class="ak-fieldset" role="radiogroup" aria-invalid="true" aria-describedby="radio-en-se" data-ak-component="Radio" data-ak-variant="invalid">
+  <legend class="label">Priority</legend>
+  <label class="ak-check body-md"><input type="radio" name="radio-en-prio" aria-invalid="true"><span>Normal</span></label>
+  <label class="ak-check body-md"><input type="radio" name="radio-en-prio" aria-invalid="true"><span>Urgent</span></label>
+  <p class="ak-field__error caption" id="radio-en-se"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>Choose a priority so we can plan the review</span></p>
+</fieldset>
+</section>
+</div>
+
+</body>
+</html>

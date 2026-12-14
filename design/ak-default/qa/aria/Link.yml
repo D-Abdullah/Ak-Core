@@ -1,0 +1,36 @@
+- region "العربية":
+  - paragraph: رابط
+  - paragraph:
+    - text: بإتمام الطلب فإنك توافق على
+    - link "شروط الخدمة وسياسة الخصوصية":
+      - /url: "#"
+    - text: .
+  - paragraph:
+    - text: "حالة التمرير:"
+    - link "عرض التفاصيل":
+      - /url: "#"
+    - text: "· التركيز:"
+    - link "عرض التفاصيل":
+      - /url: "#"
+  - link "كل الطلبات":
+    - /url: "#"
+  - link "مركز المساعدة (يفتح في نافذة جديدة)":
+    - /url: "#"
+- region "English":
+  - paragraph: Link
+  - paragraph:
+    - text: By completing the request you accept the
+    - link "terms of service and privacy policy":
+      - /url: "#"
+    - text: .
+  - paragraph:
+    - text: "Hover state:"
+    - link "View details":
+      - /url: "#"
+    - text: "· Focus:"
+    - link "View details":
+      - /url: "#"
+  - link "All requests":
+    - /url: "#"
+  - link "Help center (opens in a new tab)":
+    - /url: "#"

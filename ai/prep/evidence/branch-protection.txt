@@ -1,0 +1,23 @@
+2026-12-07T01:19:03Z
+$ gh api -X PUT repos/D-Abdullah/Ak-Core/branches/main/protection --input protection.json
+{
+  "required_status_checks": null,
+  "enforce_admins": false,
+  "required_pull_request_reviews": {
+    "dismiss_stale_reviews": true,
+    "require_code_owner_reviews": false,
+    "required_approving_review_count": 0
+  },
+  "restrictions": null,
+  "required_linear_history": false,
+  "allow_force_pushes": false,
+  "allow_deletions": false,
+  "required_conversation_resolution": true
+}
+{"allow_deletions":false,"allow_force_pushes":false,"conversation_resolution":true,"enforce_admins":false,"pr_reviews":true,"url":"https://api.github.com/repos/D-Abdullah/Ak-Core/branches/main/protection"}
+exit=0
+
+2026-12-07T01:19:15Z
+$ gh api -X POST repos/D-Abdullah/Ak-Core/branches/main/protection/enforce_admins
+{"enforce_admins":true}
+exit=0

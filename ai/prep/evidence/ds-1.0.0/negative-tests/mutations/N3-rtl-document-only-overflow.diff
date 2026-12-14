@@ -1,0 +1,10 @@
+--- a/source/components.css	2026-12-13 20:54:09.428910968 +0200
++++ b/source/components.css	2026-12-13 20:54:09.429280862 +0200
+@@ -239,6 +239,7 @@
+ 
+ /* ── Table base ── */
+ .ak-table caption { caption-side: top; text-align: start; padding: var(--space-inset-sm) var(--density-inset); }
++html[dir="rtl"] .ak-table-wrap { overflow: visible; }
+ .ak-table-wrap { overflow: auto; border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); background: var(--color-bg-surface); }
+ .ak-table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-family: var(--font-text); font-size: var(--density-text-body); color: var(--color-text-primary); }
+ .ak-table th, .ak-table td { block-size: var(--density-row-height); padding-inline: var(--density-inset); text-align: start; border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); vertical-align: middle; }

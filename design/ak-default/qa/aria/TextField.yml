@@ -1,0 +1,50 @@
+- region "العربية":
+  - paragraph: حقل نص
+  - text: ابحث عن مشروع
+  - searchbox "ابحث عن مشروع"
+  - text: عدد العناصر hover
+  - textbox "عدد العناصر hover": "24"
+  - text: رقم الجوال focus +00
+  - textbox "رقم الجوال focus": 000 000 0000
+  - text: المبلغ
+  - textbox "المبلغ": 1,248,500.00
+  - text: ¤ رقم الطلب
+  - textbox "رقم الطلب": REQ-2026-004812
+  - paragraph: يُنشأ تلقائيًا ولا يمكن تعديله
+  - text: رمز الموافقة
+  - textbox "رمز الموافقة" [disabled]
+  - paragraph: لا يلزم للطلبات الداخلية
+  - text: تاريخ البدء
+  - textbox "تاريخ البدء" [invalid]: 31/02/2027
+  - paragraph: فبراير لا يحتوي على 31 يومًا. اكتب التاريخ بصيغة يوم/شهر/سنة
+- region "English":
+  - paragraph: Text field
+  - text: Find a project
+  - searchbox "Find a project"
+  - text: Items hover
+  - textbox "Items hover": "24"
+  - text: Mobile number focus +00
+  - textbox "Mobile number focus": 000 000 0000
+  - text: Amount
+  - textbox "Amount": 1,248,500.00
+  - text: ¤ Request reference
+  - textbox "Request reference": REQ-2026-004812
+  - paragraph: Generated automatically; cannot be changed
+  - text: Approval code
+  - textbox "Approval code" [disabled]
+  - paragraph: Not needed for internal requests
+  - text: Start date
+  - textbox "Start date" [invalid]: 31/02/2027
+  - paragraph: February has no 31st. Use day/month/year
+- text: light Items
+- textbox "Items": "24"
+- textbox "Invalid example": 31/02/2027
+- text: dark Items
+- textbox "Items": "24"
+- textbox "Invalid example": 31/02/2027
+- text: hc Items
+- textbox "Items": "24"
+- textbox "Invalid example": 31/02/2027
+- text: hc-dark Items
+- textbox "Items": "24"
+- textbox "Invalid example": 31/02/2027

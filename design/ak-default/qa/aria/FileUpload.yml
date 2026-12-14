@@ -1,0 +1,50 @@
+- region "العربية":
+  - paragraph: رفع الملفات
+  - text: صور المشروع
+  - paragraph: اسحب الصور إلى هنا أو اختر من جهازك
+  - paragraph: JPG أو PNG أو WebP، حتى 10 ميجابايت لكل صورة، 12 صورة كحد أقصى
+  - button "صور المشروع"
+  - list "الملفات المختارة":
+    - listitem:
+      - paragraph: dashboard-overview.jpg
+      - paragraph: 2.4 ميجابايت · تم الرفع
+      - button "حذف dashboard-overview.jpg"
+    - listitem:
+      - paragraph: team-workshop-board.png
+      - paragraph: 6.1 ميجابايت · 64%
+      - button "إلغاء رفع team-workshop-board.png"
+      - progressbar "تقدم الرفع": 64%
+    - listitem:
+      - paragraph: annual-report-appendix-figure-east-region-quarterly-final-approved-v3.jpg
+      - paragraph: 3.9 ميجابايت · تم الرفع
+      - button "حذف annual-report-appendix-figure-east-region-quarterly-final-approved-v3.jpg"
+    - listitem:
+      - paragraph: project-cover-raw.tiff
+      - paragraph: 24.8 ميجابايت
+      - button "إزالة project-cover-raw.tiff"
+      - paragraph: صيغة TIFF غير مدعومة والحجم أكبر من 10 ميجابايت. صدّرها كـ JPG ثم أعد المحاولة.
+- region "English":
+  - paragraph: File upload
+  - text: Project images
+  - paragraph: Drag photos here or choose from your device
+  - paragraph: JPG, PNG or WebP, up to 10 MB each, 12 photos max
+  - button "Project images"
+  - list "Selected files":
+    - listitem:
+      - paragraph: dashboard-overview.jpg
+      - paragraph: 2.4 MB · Uploaded
+      - button "Remove dashboard-overview.jpg"
+    - listitem:
+      - paragraph: team-workshop-board.png
+      - paragraph: 6.1 MB · 64%
+      - button "Cancel upload of team-workshop-board.png"
+      - progressbar "Upload progress": 64%
+    - listitem:
+      - paragraph: annual-report-appendix-figure-east-region-quarterly-final-approved-v3.jpg
+      - paragraph: 3.9 MB · Uploaded
+      - button "Remove annual-report-appendix-figure-east-region-quarterly-final-approved-v3.jpg"
+    - listitem:
+      - paragraph: project-cover-raw.tiff
+      - paragraph: 24.8 MB
+      - button "Remove project-cover-raw.tiff"
+      - paragraph: TIFF isn't supported and it's over 10 MB. Export it as JPG, then try again.

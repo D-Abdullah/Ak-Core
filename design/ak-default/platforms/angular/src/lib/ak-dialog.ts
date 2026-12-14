@@ -1,0 +1,52 @@
+import { ChangeDetectionStrategy, Component, inject, Injectable } from '@angular/core';
+import { Dialog, DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
+import { AkButton } from './ak-button';
+import { AkIds } from './ids';
+
+export interface AkConfirmData {
+  /** Set by AkDialogs.confirm(); the container's aria-labelledby/-describedby point at these. */
+  ids: { title: string; body: string };
+  /** A question that names the object: "Cancel request REQ-2026-004812?" — never "Are you sure?". */
+  title: string;
+  /** The consequence with numbers: what is lost, what is refunded. */
+  consequence: string;
+  /** Verb + noun for the destructive action: "Cancel request". */
+  confirmLabel: string;
+  /** Verb + noun for the safe action: "Keep request". */
+  cancelLabel: string;
+  destructive?: boolean;
+}
+
+/** Confirmation dialog (ui-ux-dialog): role=alertdialog, initial focus on the SAFE action, Escape closes, focus returns to the trigger (CDK). */
+@Component({
+  selector: 'ak-confirm-dialog',
+  imports: [AkButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'ak-dialog', 'data-size': 'sm' }, // role, aria-modal and the name live on the CDK container (one alertdialog, round 8 T-25)
+  template: `
+    <div class="ak-dialog__header"><h2 class="heading-md" [id]="titleId">{{ data.title }}</h2></div>
+    <div class="ak-dialog__body body-md"><p [id]="bodyId">{{ data.consequence }}</p></div>
+    <div class="ak-dialog__footer">
+      <button akButton [variant]="data.destructive === false ? 'primary' : 'destructive'" type="button" (pressed)="ref.close(true)">{{ data.confirmLabel }}</button>
+      <button akButton variant="secondary" cdkFocusInitial type="button" (pressed)="ref.close(false)">{{ data.cancelLabel }}</button>
+    </div>`,
+})
+export class AkConfirmDialog {
+  protected readonly data = inject<AkConfirmData>(DIALOG_DATA);
+  protected readonly ref = inject<DialogRef<boolean>>(DialogRef);
+  protected readonly titleId = this.data.ids.title;
+  protected readonly bodyId = this.data.ids.body;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AkDialogs {
+  private readonly dialog = inject(Dialog);
+  private readonly ids = inject(AkIds);
+  /** Resolves true only when the person chose the confirm action. */
+  confirm(input: Omit<AkConfirmData, 'ids'>): Promise<boolean> {
+    const ids = { title: this.ids.next('dialog-title'), body: this.ids.next('dialog-body') };
+    const data: AkConfirmData = { ...input, ids };
+    const ref = this.dialog.open<boolean, AkConfirmData>(AkConfirmDialog, { data, role: 'alertdialog', ariaModal: true, ariaLabelledBy: ids.title, ariaDescribedBy: ids.body, autoFocus: '[cdkFocusInitial]', restoreFocus: true, backdropClass: 'ak-scrim', disableClose: false });
+    return new Promise((resolve) => ref.closed.subscribe((v) => resolve(v === true)));
+  }
+}

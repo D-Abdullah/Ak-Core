@@ -1,0 +1,3 @@
+patching file source/components.css
+Hunk #1 succeeded at 1366 (offset -37 lines).
+OK 1.0.0: 324 color tokens, 105 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 107 component previews, 75 icons

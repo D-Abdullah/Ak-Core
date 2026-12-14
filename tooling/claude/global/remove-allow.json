@@ -1,0 +1,33 @@
+{
+  "comment": "Allow rules the installer removes from an existing ~/.claude/settings.json: exec- or write-capable wildcards that bypass review (security review 2026-12-06). Auto mode still evaluates these commands; they are just not pre-approved.",
+  "remove": [
+    "Bash(find *)",
+    "Bash(awk *)",
+    "Bash(sort *)",
+    "Bash(git fetch *)",
+    "Bash(curl *)",
+    "Bash(git config *)",
+    "Bash(git push *)",
+    "Bash(git merge*)",
+    "Bash(git cherry-pick*)",
+    "Bash(git checkout *)",
+    "Bash(mv *)",
+    "Bash(chmod *)",
+    "Bash(cp *)",
+    "Bash(tee *)",
+    "Bash(sed *)",
+    "Bash(node *)",
+    "Bash(python3 *)",
+    "Bash(uvx *)",
+    "Bash(gh *)",
+    "Bash(php *)",
+    "Bash(composer *)",
+    "Bash(npx prisma *)",
+    "Bash(cat *)",
+    "Bash(head *)",
+    "Bash(tail *)",
+    "Bash(grep *)",
+    "Bash(rg *)",
+    "Bash(echo *)"
+  ]
+}

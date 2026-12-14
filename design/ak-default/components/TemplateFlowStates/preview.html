@@ -1,0 +1,88 @@
+<!-- @dsCard group="Templates" height=3860 subtitle="Web flow states: detail page loading, review form with error summary, submit failed with input kept, document changed meanwhile, offline, sign-in required, submitted (confirmation) — each with a way out" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TemplateFlowStates — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">حالات الخطوات على الموقع</p>
+<div class="pv-stack" data-ak-platform="web" data-ak-component="TemplateFlowStates" data-ak-variant="all">
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-ar-h1"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-ar-h1">صفحة التفاصيل أثناء التحميل</p>
+    <p class="ak-sr-only" role="status">جارٍ تحميل المستند</p>
+    <div class="ak-split" aria-hidden="true"><div class="pv-stack"><span class="ak-skeleton" data-shape="media"></span><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="short"></span></div><aside class="ak-summary"><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="short"></span></aside></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-ar-h2"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-ar-h2">خطأ في النموذج</p>
+    <div class="ak-errsum body-sm" role="alert" tabindex="-1"><strong>راجع حقلًا واحدًا قبل الإرسال</strong><ul><li><a href="#templateflowstates-ar-tc">أكّد أن البيانات صحيحة للمتابعة</a></li></ul></div>
+    <div class="ak-field"><label class="ak-check"><input type="checkbox" id="templateflowstates-ar-tc" aria-invalid="true" aria-describedby="templateflowstates-ar-te"><span>أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة</span></label><span class="ak-field__error caption" id="templateflowstates-ar-te"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>أكّد البيانات لنرسل طلبك. يمكنك الرجوع وتعديلها أولًا.</span></span></div>
+    <div class="ak-form__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="send" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12L19.5 5l-4 14.5-3.5-6-7.5-1.5z"/><path d="M12 13.5L19.5 5"/></svg><span>إرسال الطلب</span></button></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-ar-h3"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-ar-h3">تعذّر الإرسال</p>
+    <div class="ak-alert body-sm" data-tone="danger" role="alert"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><div class="ak-alert__body"><strong>لم يُرسل طلبك</strong><p>لم يرد الخادم في الوقت المحدد. إجاباتك ما زالت في النموذج، ولم يُرسل أي شيء.</p><div class="ak-alert__actions"><button class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>إعادة المحاولة</span></button><button class="ak-btn" data-size="sm" data-variant="ghost">حفظ كمسودة</button></div></div><span></span></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-ar-h4"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-ar-h4">تغيّر المستند</p>
+    <div class="ak-alert body-sm" data-tone="warning" role="status"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-triangle" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 15.5H3L12 4z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><div class="ak-alert__body"><strong>تغيّر التقرير السنوي 2026 بعد أن بدأت</strong><p>إجاباتك محفوظة. راجع التغيير، ثم أرسل الطلب.</p><div class="ak-alert__actions"><button class="ak-btn" data-size="sm" data-variant="secondary">مراجعة التغيير</button><button class="ak-btn" data-size="sm" data-variant="ghost">الرجوع إلى البيانات</button></div></div><span></span></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-ar-h5"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-ar-h5">بدون اتصال</p>
+    <div class="ak-banner body-sm" data-tone="warning" role="status"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="offline" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5a12 12 0 0 1 4-2.4"/><path d="M12.5 6a12 12 0 0 1 7.5 3.5"/><path d="M7 13a7.5 7.5 0 0 1 3-1.8"/><path d="M14.5 11.5A7.5 7.5 0 0 1 17 13"/><path d="M12 17h.01"/><path d="M4 4l16 16"/></svg><p>أنت غير متصل. إجاباتك محفوظة على هذا الجهاز، ويحتاج الإرسال إلى اتصال. لم يُرسل أي شيء.</p></div>
+    <div class="ak-form__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>إعادة المحاولة</span></button></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-ar-h6"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-ar-h6">يلزم تسجيل الدخول</p>
+    <div class="ak-state" data-tone="warning"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="lock" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><h3 class="heading-md">سجّل دخولك لإكمال الطلب</h3><p class="body-sm">انتهت جلستك بعد 30 دقيقة دون نشاط. إجاباتك محفوظة، وبعد تسجيل الدخول تعود إلى هذه الخطوة.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary">تسجيل الدخول</button></div></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-ar-h7"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-ar-h7">تم الإرسال</p>
+    <div class="ak-state" data-tone="success" role="status"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check-circle" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.5 2.5 4.5-5"/></svg></span><h3 class="heading-md">أُرسل طلبك</h3><p class="body-sm">رقم الطلب <span class="ak-id">REQ-2026-004830</span>. سنرد خلال يومَي عمل، ويمكنك متابعة حالته في صفحة الطلبات.</p><div class="ak-state__actions"><a class="ak-btn" data-variant="primary" href="#">عرض الطلب</a><a class="ak-btn" data-variant="ghost" href="#">العودة إلى الرئيسية</a></div></div>
+  </div></section>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Web flow states</p>
+<div class="pv-stack" data-ak-platform="web" data-ak-component="TemplateFlowStates" data-ak-variant="all">
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-en-h1"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-en-h1">Detail page loading</p>
+    <p class="ak-sr-only" role="status">Loading document</p>
+    <div class="ak-split" aria-hidden="true"><div class="pv-stack"><span class="ak-skeleton" data-shape="media"></span><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="short"></span></div><aside class="ak-summary"><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="line"></span><span class="ak-skeleton" data-shape="short"></span></aside></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-en-h2"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-en-h2">Form error</p>
+    <div class="ak-errsum body-sm" role="alert" tabindex="-1"><strong>Check 1 field before submitting</strong><ul><li><a href="#templateflowstates-en-tc">Confirm the details are correct to continue</a></li></ul></div>
+    <div class="ak-field"><label class="ak-check"><input type="checkbox" id="templateflowstates-en-tc" aria-invalid="true" aria-describedby="templateflowstates-en-te"><span>I confirm the details are correct and accept the terms of service</span></label><span class="ak-field__error caption" id="templateflowstates-en-te"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>Confirm the details so we can send your request. You can go back and edit them first.</span></span></div>
+    <div class="ak-form__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="send" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12L19.5 5l-4 14.5-3.5-6-7.5-1.5z"/><path d="M12 13.5L19.5 5"/></svg><span>Submit request</span></button></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-en-h3"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-en-h3">Submit failed</p>
+    <div class="ak-alert body-sm" data-tone="danger" role="alert"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><div class="ak-alert__body"><strong>Your request wasn't sent</strong><p>The server didn't respond in time. Your answers are still in the form, and nothing was sent.</p><div class="ak-alert__actions"><button class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>Try again</span></button><button class="ak-btn" data-size="sm" data-variant="ghost">Save as draft</button></div></div><span></span></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-en-h4"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-en-h4">Document changed</p>
+    <div class="ak-alert body-sm" data-tone="warning" role="status"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-triangle" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 15.5H3L12 4z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><div class="ak-alert__body"><strong>Annual report 2026 changed after you started</strong><p>Your answers are kept. Review the change, then submit the request.</p><div class="ak-alert__actions"><button class="ak-btn" data-size="sm" data-variant="secondary">Review the change</button><button class="ak-btn" data-size="sm" data-variant="ghost">Back to details</button></div></div><span></span></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-en-h5"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-en-h5">Offline</p>
+    <div class="ak-banner body-sm" data-tone="warning" role="status"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="offline" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5a12 12 0 0 1 4-2.4"/><path d="M12.5 6a12 12 0 0 1 7.5 3.5"/><path d="M7 13a7.5 7.5 0 0 1 3-1.8"/><path d="M14.5 11.5A7.5 7.5 0 0 1 17 13"/><path d="M12 17h.01"/><path d="M4 4l16 16"/></svg><p>You're offline. Your answers are saved on this device; sending needs a connection. Nothing was sent.</p></div>
+    <div class="ak-form__actions"><button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>Try again</span></button></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-en-h6"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-en-h6">Sign-in required</p>
+    <div class="ak-state" data-tone="warning"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="lock" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><h3 class="heading-md">Sign in to finish your request</h3><p class="body-sm">Your session ended after 30 minutes without activity. Your answers are kept; after you sign in you come back to this step.</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary">Sign in</button></div></div>
+  </div></section>
+  <section class="ak-shell body-md" aria-labelledby="templateflowstates-en-h7"><div class="ak-shell__main">
+    <p class="pv-title overline" id="templateflowstates-en-h7">Submitted</p>
+    <div class="ak-state" data-tone="success" role="status"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check-circle" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.5 2.5 4.5-5"/></svg></span><h3 class="heading-md">Your request was sent</h3><p class="body-sm">Request number <span class="ak-id">REQ-2026-004830</span>. We'll reply within 2 working days; you can follow its status on the Requests page.</p><div class="ak-state__actions"><a class="ak-btn" data-variant="primary" href="#">View request</a><a class="ak-btn" data-variant="ghost" href="#">Back to home</a></div></div>
+  </div></section>
+</div>
+</section>
+</div>
+
+</body>
+</html>

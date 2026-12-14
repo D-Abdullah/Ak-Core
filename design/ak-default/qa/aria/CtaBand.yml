@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: شريط الدعوة لاتخاذ إجراء
+  - region "هل أنت مستعد لإرسال طلبك الأول؟":
+    - heading "هل أنت مستعد لإرسال طلبك الأول؟" [level=2]
+    - paragraph: يستغرق بضع دقائق، ويمكنك حفظ مسودة في أي خطوة.
+    - link "ابدأ طلبًا":
+      - /url: "#"
+    - link "تواصل معنا":
+      - /url: "#"
+- region "English":
+  - paragraph: CTA band
+  - region "Ready to send your first request?":
+    - heading "Ready to send your first request?" [level=2]
+    - paragraph: It takes a few minutes, and you can save a draft at any step.
+    - link "Start a request":
+      - /url: "#"
+    - link "Contact us":
+      - /url: "#"

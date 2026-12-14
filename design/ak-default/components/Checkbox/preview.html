@@ -1,0 +1,44 @@
+<!-- @dsCard group="Forms" height=482 subtitle="Checkbox: unchecked, checked, indeterminate (select all), hint, invalid, disabled with reason" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkbox — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">مربع اختيار</p>
+<fieldset class="ak-fieldset" data-ak-component="Checkbox" data-ak-variant="group">
+  <legend class="label">فحوصات إضافية</legend>
+  <label class="ak-check body-md"><input type="checkbox" class="pv-indeterminate" aria-checked="mixed"><span>الكل (2 من 4)</span></label>
+  <label class="ak-check body-md"><input type="checkbox" checked><span class="ak-check__text"><span>مراجع ثانٍ</span><span class="ak-check__hint caption">يضيف يوم عمل واحدًا</span></span></label>
+  <label class="ak-check body-md"><input type="checkbox" checked><span>تدقيق قانوني</span></label>
+  <label class="ak-check body-md"><input type="checkbox"><span>نسخة للأرشيف</span></label>
+  <label class="ak-check body-md"><input type="checkbox" disabled aria-describedby="checkbox-ar-dh"><span class="ak-check__text"><span>ترجمة المستندات</span><span class="ak-check__hint caption" id="checkbox-ar-dh">غير متاح في هذا المشروع</span></span></label>
+</fieldset>
+<div class="ak-field">
+  <label class="ak-check body-md" data-ak-component="Checkbox" data-ak-variant="invalid"><input type="checkbox" aria-invalid="true" aria-describedby="checkbox-ar-te"><span>أوافق على شروط الخدمة</span></label>
+  <p class="ak-field__error caption" id="checkbox-ar-te"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>وافق على الشروط لإتمام الطلب</span></p>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Checkbox</p>
+<fieldset class="ak-fieldset" data-ak-component="Checkbox" data-ak-variant="group">
+  <legend class="label">Optional checks</legend>
+  <label class="ak-check body-md"><input type="checkbox" class="pv-indeterminate" aria-checked="mixed"><span>All (2 of 4)</span></label>
+  <label class="ak-check body-md"><input type="checkbox" checked><span class="ak-check__text"><span>Second reviewer</span><span class="ak-check__hint caption">Adds 1 working day</span></span></label>
+  <label class="ak-check body-md"><input type="checkbox" checked><span>Legal check</span></label>
+  <label class="ak-check body-md"><input type="checkbox"><span>Archive copy</span></label>
+  <label class="ak-check body-md"><input type="checkbox" disabled aria-describedby="checkbox-en-dh"><span class="ak-check__text"><span>Document translation</span><span class="ak-check__hint caption" id="checkbox-en-dh">Not available in this project</span></span></label>
+</fieldset>
+<div class="ak-field">
+  <label class="ak-check body-md" data-ak-component="Checkbox" data-ak-variant="invalid"><input type="checkbox" aria-invalid="true" aria-describedby="checkbox-en-te"><span>I accept the terms of service</span></label>
+  <p class="ak-field__error caption" id="checkbox-en-te"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>Accept the terms to complete the request</span></p>
+</div>
+</section>
+</div>
+<script>document.querySelectorAll('.pv-indeterminate').forEach(function (el) { el.indeterminate = true; });</script>
+</body>
+</html>

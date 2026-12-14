@@ -1,0 +1,14 @@
+- region "العربية":
+  - paragraph: رأس القسم
+  - paragraph: المشاريع
+  - heading "كل مستند في مكان استخدامه" [level=2]
+  - paragraph: الطلبات والملفات والقرارات تبقى معًا، فلا يبحث أحد في البريد.
+  - link "عرض كل المشاريع":
+    - /url: "#"
+- region "English":
+  - paragraph: Section header
+  - paragraph: Projects
+  - heading "Every document where it is used" [level=2]
+  - paragraph: Requests, files and decisions stay together, so nobody has to search their email.
+  - link "See all projects":
+    - /url: "#"

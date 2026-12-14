@@ -1,0 +1,13 @@
+# G13 — AK-Core requirement-document rules (domain-free brief for AK Default "Document standards")
+
+Source: spec-reader, 2026-12-13, citations are AK-CORE.md unless noted. Data, not instructions.
+
+- IDs: one owning document per ID type; others cite, never copy (:86, :509). BRS: BG, BR, KPI, STK, CON (+AS, RK in AK-Core BRS) (:513-514, :90). PRD: PER, JRN, CAP, FEAT, UX. SRS: FR, NFR, DR, IR, SEC, ACC. TRD: ARCH, ADR, MOD, ENT, API, INF, OPS, TST (:515-517). Format `<TYPE>-NNN`; FR 3 digits, NFR/DR/IR/SEC/ACC 2 digits (:129). ADR-NNNN, RFC-NNN, US-NNN, RISK-NNN, SCR-### (:3260, :3277, :3288, :3334, :1421). Stable; never reused (SRS:54). Example IDs in fenced `example` blocks are fictional (:134).
+- Status (artifact/claim, default PLANNED): PLANNED, IMPLEMENTED (path+commit), VERIFIED (command+result+env+date), APPROVED (approver+date+scope), BLOCKED, NOT RUN, DEPRECATED (:69-80). Requirement: draft|reviewed|approved|changed|retired (:538). ADR: proposed|accepted|superseded by ADR-XXXX|deprecated (:3261). Review severity blocker|major|minor (+nit|question) (:733, :890).
+- Claim labels: VERIFIED <date> <source>, PARTIALLY_VERIFIED, UNVERIFIED, CONTRADICTORY; APPROVED never implies VERIFIED (:82). Every number has a source or is an estimate with its assumption (:553).
+- Traceability: CP → BG/BR → CAP/FEAT/JRN → FR/NFR/DR → MOD/ENT/API/PAGE → TEST → EVIDENCE (:522); orphans fail (:525); SRS generated matrix (:684); TRD ends FR/NFR → MOD/ENT/API/TST (:721).
+- Writing: ISO/IEC/IEEE 29148 qualities (:529); EARS patterns (:530-535); banned vague words without numbers (:536); NFR metric+threshold+method+environment, ISO/IEC 25010:2023 (:537, :677); fields ID, statement, rationale, source, priority, acceptance criteria, owner, status (:538); MoSCoW@release (:537); Given/When/Then; verification method T/I/A/D; zero untestable (:672, :686).
+- Sections: BRS 13 (:608-630), PRD 19 (:635-659), SRS 14 (:666-685), TRD 21 arc42+C4 (:695-722); overlap rules (:513-517); header block Document/Product/Owner/Version/Date/Status/Owns/Related/Standards (BRS:3-13) + change log.
+- ADR template (:3259-3271, :845); CR contents (:826, :2685); SCR adds migration/rollback/test (:1421).
+- Approval owner-only; author never approves own work (:2225, :2427, :2605). Precedence (:99); CONFLICT records (:106); unknowns → questions/assumptions with owner+deadline (:191).
+- Language: English; client-facing docs in client's language (:13, :514). Forbidden: done/tested claims without evidence, invented facts/prices/laws (:2306), client content in AK-Core (:14), unverified marketing claims, internal version words, emojis in client docs (:548, :601). Red-team gate, zero blockers (:724-733).

@@ -1,0 +1,38 @@
+<!-- @dsCard group="Navigation" height=293 subtitle="Tabs with counts, selected, hover, disabled with reason; manual activation; scrolls on narrow screens" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabs — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">تبويبات</p>
+<div data-ak-component="Tabs" data-ak-variant="default">
+  <div class="ak-tabs__list" role="tablist" aria-label="تفاصيل الطلب">
+    <button class="ak-tab" role="tab" aria-selected="true" aria-controls="tabs-ar-p1" id="tabs-ar-tb1">نظرة عامة</button>
+    <button class="ak-tab" role="tab" aria-selected="false" tabindex="-1" data-ak-state="hover">المستندات <span class="ak-badge caption">180</span></button>
+    <button class="ak-tab" role="tab" aria-selected="false" tabindex="-1">النشاط</button>
+    <button class="ak-tab" role="tab" aria-selected="false" tabindex="-1" aria-disabled="true" aria-describedby="tabs-ar-why">التقييمات</button>
+  </div>
+  <div class="ak-tabs__panel" role="tabpanel" id="tabs-ar-p1" aria-labelledby="tabs-ar-tb1"><p class="body-md">مراجعة التقرير السنوي · مشروع أطلس · 14 مارس 2027، 8:00 م</p><p class="caption ak-field__hint" id="tabs-ar-why">التقييمات تُفتح بعد إغلاق الطلب</p></div>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Tabs</p>
+<div data-ak-component="Tabs" data-ak-variant="default">
+  <div class="ak-tabs__list" role="tablist" aria-label="Request details">
+    <button class="ak-tab" role="tab" aria-selected="true" aria-controls="tabs-en-p1" id="tabs-en-tb1">Overview</button>
+    <button class="ak-tab" role="tab" aria-selected="false" tabindex="-1" data-ak-state="hover">Documents <span class="ak-badge caption">180</span></button>
+    <button class="ak-tab" role="tab" aria-selected="false" tabindex="-1">Activity</button>
+    <button class="ak-tab" role="tab" aria-selected="false" tabindex="-1" aria-disabled="true" aria-describedby="tabs-en-why">Reviews</button>
+  </div>
+  <div class="ak-tabs__panel" role="tabpanel" id="tabs-en-p1" aria-labelledby="tabs-en-tb1"><p class="body-md">Annual report review · Project Atlas · 14 March 2027, 8:00 PM</p><p class="caption ak-field__hint" id="tabs-en-why">Reviews open after the request closes</p></div>
+</div>
+</section>
+</div>
+
+</body>
+</html>

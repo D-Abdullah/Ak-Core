@@ -51,7 +51,7 @@ AK-Core is an Nx + pnpm monorepo **template** containing: sandbox applications t
 | 3 | Reliability of delivery | A release smoke test fails → previous image restored automatically in ≤ 5 min | Release workflow test |
 | 4 | Agent operability | A new session starts → state of both tracks, next task and approvals visible in ≤ 40 lines; resume without re-reading the repo | Hook test, NFR-15 |
 | 5 | Governed tooling | An unpinned or unregistered tool appears → CI fails | Catalog + registry checks (FR-170/171) |
-| 6 | Performance | Sandbox API baseline p95 reads ≤ 200 ms at 200 RPS on 4 vCPU/8 GB | k6 `kernel-baseline` |
+| 6 | Performance | Sandbox API baseline p95 ≤ 200 ms reads and ≤ 400 ms writes at 200 RPS on 4 vCPU/8 GB (NFR-03) | k6 `kernel-baseline` |
 
 ## 2. Constraints
 
@@ -64,7 +64,7 @@ flowchart LR
   Owner([Owner]) -->|prompts, approvals| CC[Claude Code<br/>Orchestrator]
   CC -->|reads/writes| Repo[(AK-Core template /<br/>Project repository)]
   CC -->|codex exec| Codex[Codex CLI<br/>reviewer + implementer]
-  CC -.->|disabled until verified| Opt[Optional hosts<br/>Cursor · OpenCode · Kilo]
+  CC -.->|disabled until verified| Opt[Optional hosts<br/>Grok Build · OpenCode · Kilo]
   CC -->|MCP, pinned, read-only| MCPs[GitHub · Playwright · Context7 · Serena ·<br/>Sentry/Cloudflare when used]
   Owner -->|Master/Guide/Page prompts| CD[Claude Design<br/>artifacts in Claude]
   CD -->|HTML/ZIP export + manifest| Repo
@@ -99,6 +99,7 @@ ADRs are created in AK2 (stage gate `AK-ARCH`); entries marked *decided* record 
 | ADR-0018 | Cache/queue store | Valkey (BSD-3) default, Redis 8 by ADR; BullMQ | decided |
 | ADR-0019 | Canonical sources for agents | `skills/` canonical → `.claude/skills` + `.agents/skills`; `AGENTS.md` canonical, imported by `CLAUDE.md`; registries in `catalogs/` | decided |
 | ADR-0020 | Reverse proxy | Caddy default; Nginx/CloudPanel adapter generated from the same definition | decided |
+| ADR-0021 | Kernel library layout | Platform-first: `libs/kernel/{backend,web,mobile}/…` with module slug folders; Nx tags `kernel:<slug>` + `platform:<…>`; layout fitness function in CI | proposed (CR-024; the ADR is written and decided at T2.1, gate `AK-ARCH`) |
 
 ## 5. Building blocks (C4 level 2)
 
@@ -127,10 +128,10 @@ flowchart TB
 
 Module map:
 
-- Backend kernel: `libs/kernel/backend/<module>` for K01–K30, each with `domain/ application/ infrastructure/ interface/` (or thin layering for simple CRUD, documented) and `module.manifest.yaml` (`class: core | gated`).
+- Backend kernel: `libs/kernel/backend/<slug>` for K01–K30 (ADR-0021), each with `domain/ application/ infrastructure/ interface/` (or thin layering for simple CRUD, documented) and `module.manifest.yaml` (`class: core | gated`).
 - Web/admin kernel: `libs/kernel/web/{ui, shell-public, shell-admin, auth, i18n, motion, flags, realtime, admin-<module>}`.
 - Mobile kernel: `libs/kernel/mobile/{ui-native, auth, api, push, i18n}`.
-- Shared: `libs/contracts/<module>`, `libs/shared/{design-tokens, result, ids, testing}`. Generated: `libs/api-client` (never edited).
+- Shared: `libs/contracts/<module>`, `libs/shared/{design-tokens, result, ids, testing}`. Generated (never edited): `libs/api-client`; `libs/shared/design-tokens` (from the AK Default resolver in `design/ak-default/exports/dtcg/`, AK-CORE 14.4).
 
 ## 6. Repository layout
 
@@ -139,6 +140,7 @@ Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (gener
 ## 7. Runtime views
 
 ### 7.1 `ak init`
+
 ```text
 owner → ak init → prompts (name, tier, archetype, platforms, markets, gated modules + justifying IDs, packs)
   → validate against schemas → write ak.modules.yaml
@@ -149,6 +151,7 @@ owner → ak init → prompts (name, tier, archetype, platforms, markets, gated 
 ```
 
 ### 7.2 Gate run (two tracks)
+
 ```text
 ak gate X → load governance/gates/X.yaml (checks: commands, validators, thresholds, track rules)
   → verify preconditions (state + track, e.g. FRONTEND_PLAN needs BACKEND_REVIEWED + DESIGN_APPROVED)
@@ -157,13 +160,15 @@ ak gate X → load governance/gates/X.yaml (checks: commands, validators, thresh
 ```
 
 ### 7.3 Codex review
+
 ```text
 Orchestrator → run-codex-review.sh base scope → git diff → prompt P21 + diff via stdin
-  → codex exec --output-schema review-findings.schema.json -o ai/runs/<ts>.json -
+  → codex exec --output-schema schemas/review-findings.schema.json -o ai/runs/<ts>.json -
   → Orchestrator parses findings → blockers? fix + re-run : record review in gate
 ```
 
 ### 7.4 Skills sync
+
 ```text
 ak skills:sync → read skills/** + catalogs/skills/host-compatibility.yaml
   → for each enabled host: render (frontmatter subset the host supports) → write target dir
@@ -171,6 +176,7 @@ ak skills:sync → read skills/** + catalogs/skills/host-compatibility.yaml
 ```
 
 ### 7.5 Design ingest and QA
+
 ```text
 owner exports Claude Design archives (ZIP) → places them unextracted in design/inbox/{Web,APP,Admin} → ak design:ingest extracts safely in the sandbox (path/symlink/size checks, own checksums)
   → ak design:ingest (names, ak:* metadata, checksums, catalog status)
@@ -180,6 +186,7 @@ owner exports Claude Design archives (ZIP) → places them unextracted in design
 ```
 
 ### 7.6 Recovery
+
 ```text
 SessionStart / ak state --recover → git status/diff/worktrees → parse-check changed JSON/YAML
   → migration status → queue status (sandbox) → latest evidence vs PROGRESS.json
@@ -187,6 +194,7 @@ SessionStart / ak state --recover → git status/diff/worktrees → parse-check 
 ```
 
 ### 7.7 Release
+
 ```text
 tag → release.yml → promote staging images (by digest) → verify cosign signature + provenance
   → GitHub Environment approval (owner) → backup snapshot → migrations job → deploy
@@ -213,7 +221,7 @@ Kernel data model conventions follow `AK-CORE.md` Part 12; each module's ERD liv
 - Module contract: `AK-CORE.md` Part 8.1; classes and activation: Part 4.3 and 8.2 (13 core, 17 gated).
 - Pack contract and harvest lifecycle: Part 10.1.
 - Enable/disable implementation: `nx-ak:module` generator owns all module wiring through generated registry files (`apps/*/src/generated/modules.ts`, admin nav, permission catalog); hand-written wiring is forbidden so disable is mechanical (NFR-13).
-- Build order inside AK4/AK5 (dependency order; independent review R-04): platform base + notification port → K13, K14, K07, K18 → K01–K03 → K04–K06 → K19, K20, K25 → K08–K12, K15 → K16, K17, K21–K24, K26 → K27–K30 (plan §6, AK4/AK5).
+- Build order inside AK4/AK5 (dependency order): platform base + notification port → K13, K14, K07, K18 → K01–K03 → K04–K06 → K19, K20, K25 → K08–K12, K15 → K16, K17, K21–K24, K26 → K27–K30 (plan §6, AK4/AK5).
 
 ## 10. API architecture
 
@@ -289,23 +297,28 @@ Pino → stdout (JSON) → log store; OpenTelemetry SDK (traces + metrics, `@nes
 
 ## 20. Compatibility matrix
 
-Research of 3 December 2026; row status as in `AK-CORE.md` 29.1 (`VERIFIED` only where a source is cited there; all other rows `PARTIALLY_VERIFIED` until confirmed with links at T1.3). Exact patch versions are pinned at AK1 in `docs/COMPATIBILITY.md`.
+This section is the single canonical version matrix of AK-Core (the TRD owns technology versions, `AK-CORE.md` Part 0.2); other documents reference it and never copy it. Rows state version *policies*. Exact pins live in exactly two places: `docs/COMPATIBILITY.md` for runtimes, frameworks and libraries (with POC results, source links and dates), and the `version` field of `catalogs/tooling/*.yaml` for tools, CLIs, MCP servers and plugins (`AK-CORE.md` 24.13). Remote MCP servers are pinned by URL plus the SHA-256 of their tool snapshot `catalogs/tooling/mcp-servers/<id>.tools.json`. Research of 3 December 2026, updated 7 December 2026 (AK-PREP); rows without a dated `VERIFIED` source stay `PARTIALLY_VERIFIED` until confirmed with links at T1.3.
 
-| Component | Version policy | Verification |
+| Component | Version policy | Evidence / status |
 |---|---|---|
-| Node.js | 24 LTS (EOL 2028-04-30); 26 in matrix | PARTIALLY_VERIFIED — confirm at T1.3 |
-| pnpm | Pinned via `packageManager` | At AK1 |
-| Nx | ≥ 23.2 (Angular 22.1); all `@nx/*` identical | PARTIALLY_VERIFIED — confirm at T1.3 |
-| Angular | 22.x | VERIFIED (v22 June 2026; v23 targeted June 2027 under the new yearly cadence); requirements confirm at T1.3 |
-| TypeScript | 6.0.x (Angular 22 requirement); TS 7 optional for type-checking | PARTIALLY_VERIFIED — confirm at T1.3 |
-| NestJS | 12.x; `@nestjs/swagger` 12.x | PARTIALLY_VERIFIED — confirm at T1.3 |
+| Node.js | 24 LTS line (decision T1, ADR-0003); exact pin `24.23.0` in `.nvmrc`; Node 26 tested in a CI matrix job | VERIFIED 2026-12-07 (<https://nodejs.org/dist/index.json> and nodejs/Release `schedule.json`; `ai/prep/evidence/node-lts-check.txt`): v24 (Krypton) Maintenance LTS since 2026-10-20, end of life 2028-04-30, latest v24.23.0 (2026-11-30), latest security release v24.22.3 (2026-11-10); v26 (Lithium) Active LTS since 2026-10-28, Maintenance from 2027-10-20, end of life 2029-04-30, latest v26.14.0 (2026-11-30). PARTIALLY_VERIFIED: Node 22 end of life 30 Apr 2027; from Node 27 one major per year |
+| pnpm | Pinned via `packageManager` | Record at AK1 |
+| Nx | ≥ 23.2; all `@nx/*` identical | PARTIALLY_VERIFIED: Angular 22.1 requires Nx ≥ 23.2; Nx 23 requires Node 22+ |
+| Angular | 22.x | VERIFIED: v22 released June 2026; from v22 majors are yearly, v23 targeted June 2027 — <https://infoq.com/news/2026/08/angular-v22-released> , <https://angular.love/angular-new-release-cycle-release-schedule-change-explained> . PARTIALLY_VERIFIED: requires TypeScript 6; drops Node 20; supports Node ^22.22.3 / ^24.15 / ^26; Signal Forms and Angular Aria stable; OnPush default |
+| TypeScript | 6.0.x (Angular 22 requirement); TS 7 (`tsc` native, released Jul 2026) optional for fast type-checking only | PARTIALLY_VERIFIED: Angular 22 pins TS 6 |
+| NestJS | 12.x | PARTIALLY_VERIFIED: ESM packages, Standard Schema validation in route decorators, `@nestjs/observe`; runtime Node 20.19+/22.12+; Jest on Nest 12 needs Node 24.9+ (AK-Core uses Vitest) |
+| `@nestjs/swagger` | 12.x with `standardSchemaConverter` + `zod-openapi` (T3) | PARTIALLY_VERIFIED: Swagger 12 reflects Standard Schema route schemas via a converter |
 | Zod | 4.x (Standard Schema) | At AK1 |
-| TypeORM | 1.x | PARTIALLY_VERIFIED — confirm at T1.3 |
-| PostgreSQL | 18 default; 19 after POC | PARTIALLY_VERIFIED — confirm at T1.3 |
-| Valkey | 8.x/9.x | PARTIALLY_VERIFIED — confirm at T1.3 |
+| TypeORM | 1.x | PARTIALLY_VERIFIED: 1.0 released 19 May 2026; Node 20+; codemod `@typeorm/codemod v1` |
+| PostgreSQL | 18 default (T4); 19 after POC | PARTIALLY_VERIFIED: 19 released 19 Nov 2026 |
+| Valkey | 8.x/9.x default (T5); Redis 8 by ADR | PARTIALLY_VERIFIED: Valkey BSD-3; Redis 8 RSALv2/SSPL/AGPLv3; BullMQ supports Redis-compatible 6.2+ |
 | BullMQ | 5.x (Redis-protocol ≥ 6.2) | At AK1 |
-| Expo SDK | 58 (RN 0.88, React 19.3) | PARTIALLY_VERIFIED — confirm at T1.3 |
+| Expo SDK | 58 (React Native 0.88, React 19.3) | PARTIALLY_VERIFIED: Released 15 Oct 2026; min Node 22.13 (22.x) / 24.3 (24.x) |
 | Playwright, Storybook, Vitest, StrykerJS, k6 | Pinned at AK1 | At AK1 |
+| Claude Code | 2.1.x line; exact version recorded in `catalogs/tooling/cli-tools.yaml` at AK1 | VERIFIED 2026-12-06 on the owner machine (`claude --version`, `claude doctor`; `ai/prep/evidence/prep-00/preflight.txt`, `ai/prep/evidence/prep-01/claude-doctor.txt`): 2.1.319 installed. PARTIALLY_VERIFIED: Skills, plugins (auto-load from `.claude/skills`), hooks, agent teams (experimental) |
+| Codex CLI | Exact version recorded in `catalogs/tooling/cli-tools.yaml`; used only through the `tooling/agents/` adapters | VERIFIED 2026-12-06 on the owner machine (`codex --version` after `codex update`; `ai/prep/evidence/prep-01/codex-upgrade-0.174.0.txt`): 0.174.0 installed; `codex exec` flags per Part 23.3 VERIFIED 2026-12-06 against the official Codex docs and `codex exec --help` (`ai/prep/research/codex-docs-2026-12-06.md`) |
+| Playwright MCP (`@playwright/mcp`) | Exact version in `.mcp.json`, rendered from `catalogs/tooling/mcp-servers.yaml` | VERIFIED 2026-12-06 (`claude mcp list` shows `npx -y @playwright/mcp@0.0.86` connected; `ai/prep/evidence/prep-01/claude-mcp-list.txt`): pinned 0.0.86 |
+| Design tokens (DTCG) | Format 2025.10. The resolver field `version` is the string `"2025.10"`: the DTCG format version, not a date and not the design-system version; release builds never renumber it | PARTIALLY_VERIFIED: `$schema` `https://www.designtokens.org/schemas/2025.10/resolver.json` in `design/ak-default/exports/dtcg/ak-default.resolver.json`; confirm with a source link in `docs/COMPATIBILITY.md` at T1.3 (row content from CR-006) |
 
 ## 21. Risks and technical debt
 
@@ -322,7 +335,7 @@ Research of 3 December 2026; row status as in `AK-CORE.md` 29.1 (`VERIFIED` only
 
 ## 22. Traceability and approval
 
-FR/NFR → modules/tooling → tests mapped in `docs/TRACEABILITY.md` (generated). ADR-0001…0020 are created in AK2.
+FR/NFR → modules/tooling → tests mapped in `docs/TRACEABILITY.md` (generated). ADR-0001…0021 are created in AK2.
 
 | Role | Name | Decision | Date |
 |---|---|---|---|

@@ -1,0 +1,4 @@
+# 2026-12-08T21:04:21Z step=02-build-2 dir=ds
+$ node source/build.ts
+OK 1.0.0: 324 color tokens, 104 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 107 component previews, 75 icons
+exit=0

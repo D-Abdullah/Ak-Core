@@ -1,0 +1,201 @@
+# grep -rnI -E '1\.4\.0' . (excluding WCAG 1.4.3/1.4.10–1.4.13 and node_modules)
+design-system.json:17:    "note": "0.15.0 (numbered 1.4.0 before the D-08 renumbering of 2026-12-08) \u2014 T-08 (0.14.0), reproducible QA, Angular and Expo reference kits, hover/pressed contrast; independent rounds 5\u20139; scorecard 88/100, APPROVED by the owner 2026-12-05",
+README.md:3:Release `1.0.0` — IMPLEMENTED, pending owner approval (D-07); first stable public version (D-08). Its content equals 0.15.0, APPROVED by the owner 2026-12-05. Earlier internal numbers 1.0.0-rc.1…1.4.0 were renumbered 0.1.0…0.15.0 on 2026-12-08 (mapping: `governance/governance.md`). Reproducible QA: `qa/` (`npm run all`); reference Angular and Expo components: `platforms/`; upgrade notes: `governance/migration.md` — foundations, the Batch 1 core components (Button, IconButton, Link, Icons, FormField, TextField, Textarea, Select, Combobox, Checkbox, Radio, Switch, Dialog, Toast, Tooltip, Tabs, Badge, StatusTag, Table, re-skin demo) the Batch 2 inputs and navigation (ButtonGroup, SplitButton, Password, NumberStepper, PhoneInput, OtpInput, SearchField, Kbd, SegmentedControl, Breadcrumbs, Pagination, Stepper, TopNav, MobileDrawer, Sidebar, CommandPalette, Footer) and the Batch 3 data display, pickers and overlays (MultiSelect, Slider, DatePicker, DateRangePicker, TimePicker, Card, List, DataGrid, BulkActionsBar, Filters, DescriptionList, Avatar, Popover, Timeline, Accordion, TreeView, KpiStat, ChartKit, CodeBlock) and the Batch 4 feedback and states (Alert, InlineMessage, OfflineBanner, Progress, Skeleton, EmptyState, ErrorState, PermissionDenied, FileUpload, Drawer, ConsentBanner, AssistantChat) and the Batch 5 Web marketing blocks (SectionHeader, Hero, FeatureGrid, LogoStrip, Testimonial, Rating, PriceDisplay, PricingTable, Faq, CtaBand, NewsletterSignup, ContactForm, Gallery, VideoShell, MapCard) and the Batch 6 APP patterns (SafeAreaScaffold, LargeTitleHeader, TabBar, FAB, BottomSheet, ActionSheet, PullToRefresh, SwipeActions, PermissionPriming, InAppNotification), plus Batch 7 page templates (Web home, venue detail, booking flow, Admin list and detail, APP home), DataGridAdvanced and the generated LocaleReference, the Batch 8 state templates (TemplateAdminStates, TemplateAdminDetailStates, TemplateBookingStates, TemplateAppStates), QA-checked in Batch 8 (`governance/qa-report.md`), each with an Arabic RTL and English LTR card and a guideline. Everything else in `foundations/06-component-inventory.md` is **PLANNED**; until a component has a card here, do not invent its look — build it from the tokens and rules below and flag it as unreviewed.
+source/model.ts:6:// Release status of VERSION (D-07: only the owner approves; the old 1.4.0 approval is history, now 0.15.0).
+source/templates/gov.md.tpl:3:> **Renumbered on 2026-12-08 (AK-PREP, D-08):** the internal history 1.0.0-rc.1…1.4.0 is now 0.1.0…0.15.0; mapping table below. The first stable public version is {{VERSION}}. Nothing was deleted: every earlier entry keeps its content and its status at the time, under its new number. `governance/qa-report.md` keeps the old numbers in its text (see its note).
+source/templates/gov.md.tpl:26:| 1.4.0 | 0.15.0 | 2026-12-05 | APPROVED by the owner 2026-12-05 |
+source/templates/gov.md.tpl:94:- **{{VERSION}}** (IMPLEMENTED, pending owner approval (D-07)) — First stable public version (D-08). Content equals 0.15.0 plus the AK-PREP changes (PREP-07): the internal history 1.0.0-rc.1…1.4.0 is renumbered 0.1.0…0.15.0 (mapping table above; nothing deleted); 12 files that the system needs but that were missing from the tree are restored from the owner's backup (`design-system.json`; `platforms/angular/` `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json`; `platforms/expo/` `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json`; `qa/` `package.json`, `package-lock.json`, `tsconfig.json`); `api/`, `archived/` and `manifest.json` (`api/` 112 files and `manifest.json`: Claude Design artifacts; `archived/` 4 files: the retired generator, see Deprecations; none has a producer in the repository) are removed from the tree per CP-1 and kept in the owner's backup. No token, component or API change.
+governance/migration.md:3:> **Renumbered on 2026-12-08 (AK-PREP, D-08):** the internal history 1.0.0-rc.1…1.4.0 is now 0.1.0…0.15.0 (1.0.0 → 0.11.0, 1.0.1 → 0.11.1, 1.1.0 → 0.12.0, 1.1.1 → 0.12.1, 1.2.0 → 0.13.0, 1.2.1 → 0.13.1, 1.3.0 → 0.14.0, 1.4.0 → 0.15.0; full table in `governance/governance.md`). The rows below use the new numbers; "rc only" means a pre-release before 0.11.0 (old 1.0.0-rc.N = 0.N.0).
+governance/migration.md:75:| Version strings (`tokens.json` `meta.semver`, file headers in `exports/`, DTCG `$description`, `platforms/*/package.json`) | `1.4.0` (now called 0.15.0) | `1.0.0` | None, unless your tooling compares the version string; treat 1.0.0 as newer than every 0.x and than the old 1.4.0 label |
+governance/qa-report.md:3:> **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The current release is 1.0.0 (content equal to 0.15.0), IMPLEMENTED and pending owner approval (D-07); it is not covered by any claim below. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
+governance/qa-report.md:387:## 12. 1.4.0 — platform readiness, hover/pressed contrast, independent round 8
+governance/qa-report.md:389:> **Owner decision 2026-12-05: 1.4.0 APPROVED.** Open items below stay open (Codex audit, screen readers and devices, production libraries in AK-Core); they are tracked as PLANNED, not as release blockers.
+governance/qa-report.md:398:Full author run on 1.4.0 (111 pages): 444 axe runs, 1,320 id references, 1,008 focus stops in each of 4 modes and forced colors, 3,016 hover and 3,016 pressed checks, reflow at 320/390/640 px, text spacing, target size, 111 ARIA snapshots identical to the committed files: 0 findings outside `qa/accepted.json`.
+governance/qa-report.md:402:### Round 8 (same two agents, on 1.4.0)
+governance/qa-report.md:414:| D-52…D-55 | README, Cover and migration title say 1.4.0; 1.3.0 rows say 1.3.0; the 1.4.0 row no longer claims a score; `node_modules` removed after the checks (reinstall with `npm ci`) | — |
+governance/qa-report.md:430:Full author run on 1.4.0 before the round-9 fixes (111 pages): 444 axe runs, 1,320 id references, 1,008 focus stops × 4 modes + forced colors, 902 hover + 902 pressed checks per mode, reflow at 320/390/640 px, text spacing, target size, 111 ARIA snapshots. 17 findings: the BulkActionsBar icon defect (16, fixed above) and the Cover snapshot (version text v1.3.0 → v1.4.0, reviewed and updated). Re-run of BulkActionsBar, IconButton, Toast, Tabs, Cover and Button with the final runner: 0 findings.
+governance/qa-report.md:432:### Final scorecard (1.4.0, agents' round-9 ratings; where they differ, the lower one)
+governance/governance.md:3:> **Renumbered on 2026-12-08 (AK-PREP, D-08):** the internal history 1.0.0-rc.1…1.4.0 is now 0.1.0…0.15.0; mapping table below. The first stable public version is 1.0.0. Nothing was deleted: every earlier entry keeps its content and its status at the time, under its new number. `governance/qa-report.md` keeps the old numbers in its text (see its note).
+governance/governance.md:26:| 1.4.0 | 0.15.0 | 2026-12-05 | APPROVED by the owner 2026-12-05 |
+governance/governance.md:94:- **1.0.0** (IMPLEMENTED, pending owner approval (D-07)) — First stable public version (D-08). Content equals 0.15.0 plus the AK-PREP changes (PREP-07): the internal history 1.0.0-rc.1…1.4.0 is renumbered 0.1.0…0.15.0 (mapping table above; nothing deleted); 12 files that the system needs but that were missing from the tree are restored from the owner's backup (`design-system.json`; `platforms/angular/` `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json`; `platforms/expo/` `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json`; `qa/` `package.json`, `package-lock.json`, `tsconfig.json`); `api/`, `archived/` and `manifest.json` (`api/` 112 files and `manifest.json`: Claude Design artifacts; `archived/` 4 files: the retired generator, see Deprecations; none has a producer in the repository) are removed from the tree per CP-1 and kept in the owner's backup. No token, component or API change.
+platforms/angular/package-lock.json:519:        "update-browserslist-db": "^1.4.0"
+platforms/angular/package-lock.json:882:      "version": "1.4.0",
+platforms/angular/package-lock.json:883:      "resolved": "https://registry.npmjs.org/update-browserslist-db/-/update-browserslist-db-1.4.0.tgz",
+platforms/expo/package-lock.json:1127:        "node-forge": "^1.4.0"
+platforms/expo/package-lock.json:2382:      "version": "1.4.0",
+platforms/expo/package-lock.json:2383:      "resolved": "https://registry.npmjs.org/@ungap/structured-clone/-/structured-clone-1.4.0.tgz",
+platforms/expo/package-lock.json:2743:        "update-browserslist-db": "^1.4.0"
+platforms/expo/package-lock.json:3431:        "node-forge": "^1.4.0",
+platforms/expo/package-lock.json:4695:      "version": "1.4.0",
+platforms/expo/package-lock.json:4696:      "resolved": "https://registry.npmjs.org/loose-envify/-/loose-envify-1.4.0.tgz",
+platforms/expo/package-lock.json:6454:      "version": "1.4.0",
+platforms/expo/package-lock.json:6455:      "resolved": "https://registry.npmjs.org/update-browserslist-db/-/update-browserslist-db-1.4.0.tgz",
+
+# grep -rnI -E '1\.0\.0-rc|rc\.[0-9]'
+README.md:3:Release `1.0.0` — IMPLEMENTED, pending owner approval (D-07); first stable public version (D-08). Its content equals 0.15.0, APPROVED by the owner 2026-12-05. Earlier internal numbers 1.0.0-rc.1…1.4.0 were renumbered 0.1.0…0.15.0 on 2026-12-08 (mapping: `governance/governance.md`). Reproducible QA: `qa/` (`npm run all`); reference Angular and Expo components: `platforms/`; upgrade notes: `governance/migration.md` — foundations, the Batch 1 core components (Button, IconButton, Link, Icons, FormField, TextField, Textarea, Select, Combobox, Checkbox, Radio, Switch, Dialog, Toast, Tooltip, Tabs, Badge, StatusTag, Table, re-skin demo) the Batch 2 inputs and navigation (ButtonGroup, SplitButton, Password, NumberStepper, PhoneInput, OtpInput, SearchField, Kbd, SegmentedControl, Breadcrumbs, Pagination, Stepper, TopNav, MobileDrawer, Sidebar, CommandPalette, Footer) and the Batch 3 data display, pickers and overlays (MultiSelect, Slider, DatePicker, DateRangePicker, TimePicker, Card, List, DataGrid, BulkActionsBar, Filters, DescriptionList, Avatar, Popover, Timeline, Accordion, TreeView, KpiStat, ChartKit, CodeBlock) and the Batch 4 feedback and states (Alert, InlineMessage, OfflineBanner, Progress, Skeleton, EmptyState, ErrorState, PermissionDenied, FileUpload, Drawer, ConsentBanner, AssistantChat) and the Batch 5 Web marketing blocks (SectionHeader, Hero, FeatureGrid, LogoStrip, Testimonial, Rating, PriceDisplay, PricingTable, Faq, CtaBand, NewsletterSignup, ContactForm, Gallery, VideoShell, MapCard) and the Batch 6 APP patterns (SafeAreaScaffold, LargeTitleHeader, TabBar, FAB, BottomSheet, ActionSheet, PullToRefresh, SwipeActions, PermissionPriming, InAppNotification), plus Batch 7 page templates (Web home, venue detail, booking flow, Admin list and detail, APP home), DataGridAdvanced and the generated LocaleReference, the Batch 8 state templates (TemplateAdminStates, TemplateAdminDetailStates, TemplateBookingStates, TemplateAppStates), QA-checked in Batch 8 (`governance/qa-report.md`), each with an Arabic RTL and English LTR card and a guideline. Everything else in `foundations/06-component-inventory.md` is **PLANNED**; until a component has a card here, do not invent its look — build it from the tokens and rules below and flag it as unreviewed.
+source/templates/gov.md.tpl:3:> **Renumbered on 2026-12-08 (AK-PREP, D-08):** the internal history 1.0.0-rc.1…1.4.0 is now 0.1.0…0.15.0; mapping table below. The first stable public version is {{VERSION}}. Nothing was deleted: every earlier entry keeps its content and its status at the time, under its new number. `governance/qa-report.md` keeps the old numbers in its text (see its note).
+source/templates/gov.md.tpl:9:| 1.0.0-rc.1 | 0.1.0 | 2026-12-04 | Foundations APPROVED by owner |
+source/templates/gov.md.tpl:10:| 1.0.0-rc.2 | 0.2.0 | 2026-12-04 | Batch 0 fixes APPROVED by owner |
+source/templates/gov.md.tpl:11:| 1.0.0-rc.3 | 0.3.0 | 2026-12-04 | Batch 1 APPROVED by owner |
+source/templates/gov.md.tpl:12:| 1.0.0-rc.4 | 0.4.0 | 2026-12-04 | Batch 2 APPROVED by owner |
+source/templates/gov.md.tpl:13:| 1.0.0-rc.5 | 0.5.0 | 2026-12-04 | Batch 3 APPROVED by owner |
+source/templates/gov.md.tpl:14:| 1.0.0-rc.6 | 0.6.0 | 2026-12-04 | Batch 4 APPROVED by owner |
+source/templates/gov.md.tpl:15:| 1.0.0-rc.7 | 0.7.0 | 2026-12-04 | Batch 5 APPROVED by owner |
+source/templates/gov.md.tpl:16:| 1.0.0-rc.8 | 0.8.0 | 2026-12-04 | Batch 6 APPROVED by owner |
+source/templates/gov.md.tpl:17:| 1.0.0-rc.9 | 0.9.0 | 2026-12-04 | Batch 7 APPROVED by owner |
+source/templates/gov.md.tpl:18:| 1.0.0-rc.10 | 0.10.0 | 2026-12-04 | Batch 8 QA APPROVED by owner |
+source/templates/gov.md.tpl:94:- **{{VERSION}}** (IMPLEMENTED, pending owner approval (D-07)) — First stable public version (D-08). Content equals 0.15.0 plus the AK-PREP changes (PREP-07): the internal history 1.0.0-rc.1…1.4.0 is renumbered 0.1.0…0.15.0 (mapping table above; nothing deleted); 12 files that the system needs but that were missing from the tree are restored from the owner's backup (`design-system.json`; `platforms/angular/` `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json`; `platforms/expo/` `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json`; `qa/` `package.json`, `package-lock.json`, `tsconfig.json`); `api/`, `archived/` and `manifest.json` (`api/` 112 files and `manifest.json`: Claude Design artifacts; `archived/` 4 files: the retired generator, see Deprecations; none has a producer in the repository) are removed from the tree per CP-1 and kept in the owner's backup. No token, component or API change.
+governance/migration.md:3:> **Renumbered on 2026-12-08 (AK-PREP, D-08):** the internal history 1.0.0-rc.1…1.4.0 is now 0.1.0…0.15.0 (1.0.0 → 0.11.0, 1.0.1 → 0.11.1, 1.1.0 → 0.12.0, 1.1.1 → 0.12.1, 1.2.0 → 0.13.0, 1.2.1 → 0.13.1, 1.3.0 → 0.14.0, 1.4.0 → 0.15.0; full table in `governance/governance.md`). The rows below use the new numbers; "rc only" means a pre-release before 0.11.0 (old 1.0.0-rc.N = 0.N.0).
+governance/governance.md:3:> **Renumbered on 2026-12-08 (AK-PREP, D-08):** the internal history 1.0.0-rc.1…1.4.0 is now 0.1.0…0.15.0; mapping table below. The first stable public version is 1.0.0. Nothing was deleted: every earlier entry keeps its content and its status at the time, under its new number. `governance/qa-report.md` keeps the old numbers in its text (see its note).
+governance/governance.md:9:| 1.0.0-rc.1 | 0.1.0 | 2026-12-04 | Foundations APPROVED by owner |
+governance/governance.md:10:| 1.0.0-rc.2 | 0.2.0 | 2026-12-04 | Batch 0 fixes APPROVED by owner |
+governance/governance.md:11:| 1.0.0-rc.3 | 0.3.0 | 2026-12-04 | Batch 1 APPROVED by owner |
+governance/governance.md:12:| 1.0.0-rc.4 | 0.4.0 | 2026-12-04 | Batch 2 APPROVED by owner |
+governance/governance.md:13:| 1.0.0-rc.5 | 0.5.0 | 2026-12-04 | Batch 3 APPROVED by owner |
+governance/governance.md:14:| 1.0.0-rc.6 | 0.6.0 | 2026-12-04 | Batch 4 APPROVED by owner |
+governance/governance.md:15:| 1.0.0-rc.7 | 0.7.0 | 2026-12-04 | Batch 5 APPROVED by owner |
+governance/governance.md:16:| 1.0.0-rc.8 | 0.8.0 | 2026-12-04 | Batch 6 APPROVED by owner |
+governance/governance.md:17:| 1.0.0-rc.9 | 0.9.0 | 2026-12-04 | Batch 7 APPROVED by owner |
+governance/governance.md:18:| 1.0.0-rc.10 | 0.10.0 | 2026-12-04 | Batch 8 QA APPROVED by owner |
+governance/governance.md:94:- **1.0.0** (IMPLEMENTED, pending owner approval (D-07)) — First stable public version (D-08). Content equals 0.15.0 plus the AK-PREP changes (PREP-07): the internal history 1.0.0-rc.1…1.4.0 is renumbered 0.1.0…0.15.0 (mapping table above; nothing deleted); 12 files that the system needs but that were missing from the tree are restored from the owner's backup (`design-system.json`; `platforms/angular/` `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json`; `platforms/expo/` `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json`; `qa/` `package.json`, `package-lock.json`, `tsconfig.json`); `api/`, `archived/` and `manifest.json` (`api/` 112 files and `manifest.json`: Claude Design artifacts; `archived/` 4 files: the retired generator, see Deprecations; none has a producer in the repository) are removed from the tree per CP-1 and kept in the owner's backup. No token, component or API change.
+governance/qa-report.md:3:> **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The current release is 1.0.0 (content equal to 0.15.0), IMPLEMENTED and pending owner approval (D-07); it is not covered by any claim below. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
+governance/qa-report.md:65:Proposed release bar for 1.0.0: total ≥ 85, no open serious or critical axe finding, no gate failure, owner sign-off. rc.10 met all four; released as 1.0.0 on 2026-12-04.
+
+# grep -rnI old numbers 1.0.1 1.1.0 1.1.1 1.2.0 1.2.1 1.3.0 (word-bounded, not part of longer versions)
+source/templates/gov.md.tpl:20:| 1.0.1 | 0.11.1 | 2026-12-04 | IMPLEMENTED; superseded by 0.15.0 |
+source/templates/gov.md.tpl:21:| 1.1.0 | 0.12.0 | 2026-12-04 | IMPLEMENTED; superseded by 0.15.0 |
+source/templates/gov.md.tpl:22:| 1.1.1 | 0.12.1 | 2026-12-04 | IMPLEMENTED; superseded by 0.13.0 |
+source/templates/gov.md.tpl:23:| 1.2.0 | 0.13.0 | 2026-12-04 | IMPLEMENTED; superseded by 0.13.1 |
+source/templates/gov.md.tpl:24:| 1.2.1 | 0.13.1 | 2026-12-04 | IMPLEMENTED; superseded by 0.15.0 |
+source/templates/gov.md.tpl:25:| 1.3.0 | 0.14.0 | 2026-12-05 | IMPLEMENTED; superseded by 0.15.0 |
+governance/migration.md:3:> **Renumbered on 2026-12-08 (AK-PREP, D-08):** the internal history 1.0.0-rc.1…1.4.0 is now 0.1.0…0.15.0 (1.0.0 → 0.11.0, 1.0.1 → 0.11.1, 1.1.0 → 0.12.0, 1.1.1 → 0.12.1, 1.2.0 → 0.13.0, 1.2.1 → 0.13.1, 1.3.0 → 0.14.0, 1.4.0 → 0.15.0; full table in `governance/governance.md`). The rows below use the new numbers; "rc only" means a pre-release before 0.11.0 (old 1.0.0-rc.N = 0.N.0).
+governance/governance.md:20:| 1.0.1 | 0.11.1 | 2026-12-04 | IMPLEMENTED; superseded by 0.15.0 |
+governance/governance.md:21:| 1.1.0 | 0.12.0 | 2026-12-04 | IMPLEMENTED; superseded by 0.15.0 |
+governance/governance.md:22:| 1.1.1 | 0.12.1 | 2026-12-04 | IMPLEMENTED; superseded by 0.13.0 |
+governance/governance.md:23:| 1.2.0 | 0.13.0 | 2026-12-04 | IMPLEMENTED; superseded by 0.13.1 |
+governance/governance.md:24:| 1.2.1 | 0.13.1 | 2026-12-04 | IMPLEMENTED; superseded by 0.15.0 |
+governance/governance.md:25:| 1.3.0 | 0.14.0 | 2026-12-05 | IMPLEMENTED; superseded by 0.15.0 |
+governance/qa-report.md:1:# QA report — Batch 8 (1.0.0), independent audit 1 (1.0.1) and 1.1.0
+governance/qa-report.md:3:> **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The current release is 1.0.0 (content equal to 0.15.0), IMPLEMENTED and pending owner approval (D-07); it is not covered by any claim below. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
+governance/qa-report.md:5:> **Correction (1.1.1).** Five author claims in §8 (1.1.0) were not reproduced by independent audit 2: every focus stop visible (false in forced colors, 136 stops), no overflow except FileUpload (Dialog Arabic title clipped at 320 px), DataGridAdvanced active cell stronger on focus (0 px change), exit motion 0 ms under reduced motion (was 120 ms), unused tokens wired (only partly). See §9; the provisional 86 in §8 is replaced by §9.
+governance/qa-report.md:7:> **Correction (1.0.1).** Two claims in §1 below were wrong when 1.0.0 shipped: (1) "912 of 912 focus stops show a visible indicator" — the author's detector counted a switch to a *transparent* outline as a visible change, so it missed FAB and the current-page link; (2) "no horizontal scroll in component and template cards" — text fields overflowed at 320 px and ContactForm/PhoneInput at 390 px. The scorecard in §4 is replaced by §7. Sections 1–6 are kept unchanged as the record of what was claimed.
+governance/qa-report.md:94:Decisions needed from me: which findings ship as 1.0.x patches and which wait for 1.1.0.
+governance/qa-report.md:97:## 7. Independent audit 1 and 1.0.1 (2026-12-04)
+governance/qa-report.md:103:### Fixed in 1.0.1
+governance/qa-report.md:124:| D-14 inventory dishonest (Divider, Spinner APPROVED without cards; missing rows) | Divider and Spinner PLANNED (1.1.0); ReskinDemo row added; `Icon` row renamed `Icons`; Cover README added |
+governance/qa-report.md:149:### Still open (PLANNED, 1.1.0 or later)
+governance/qa-report.md:162:| # | Area | 1.0.0 claim | 1.0.1 | Note |
+governance/qa-report.md:176:**Consequence:** 1.0.1 is a valid patch of what shipped, but by DS-47's own bar the system is at 81/100 and needs your approval as a patch below the bar. Closing D-09 (template states) and T-16 (token wiring) is the shortest path back above 85.
+governance/qa-report.md:178:## 8. 1.1.0 — closing the deferred items (author checks; independent audit 2 in §9)
+governance/qa-report.md:180:| Deferred item | What shipped in 1.1.0 |
+governance/qa-report.md:188:Author re-check after 1.1.0 (corrected harness): build 0 fails; axe 108 pages × 4 modes at 1280 px + light at 320 px: 0 violations outside §3; keyboard walk 948 stops (light) and 950 (hc-dark), every stop visible on focus; reflow at 320/390/1280 px: no overflow except FileUpload's visually hidden input.
+governance/qa-report.md:192:## 9. Independent audit 2 and 1.1.1 (2026-12-04)
+governance/qa-report.md:194:**Who:** two new Claude subagents with fresh context and read-only copies of 1.1.0. Agent A: technical and accessibility (axe 108 pages × 4 modes, id references, state and non-text contrast incl. SVG text, target size at 320/390/1280, reflow at 320, keyboard walk in all four modes and in forced colors, token hygiene, cascade layers, RTL). Agent B: product design and documentation (216 light renders at 1280/390, 60 mode renders, ~30 cards viewed closely, copy, sample data, docs). Same model family as the author: not a substitute for a human, Codex or screen-reader audit.
+governance/qa-report.md:196:**Found on 1.1.0:** 7 technical findings (T-01 high: focus invisible in forced colors on 136 of 948 stops) and 25 design/docs findings (D-01…D-04 high: payment date after the event, refund that contradicted the cancellation policy, three different version numbers, APPROVED labels on changed cards).
+governance/qa-report.md:198:### Fixed in 1.1.1 (two rounds)
+governance/qa-report.md:208:| D-03, D-04, D-20, D-21 docs | One version (1.1.1) in README, exports and digest; digest allows IMPLEMENTED flagged as pending review; inventory and digest say "APPROVED (1.0.0); release 1.1.1 pending owner re-approval"; README, inventory header, locale typo, 00_Guide map, state READMEs synced; this section | FIXED / completed in round 2 |
+governance/qa-report.md:216:### Deferred (PLANNED 1.2.0)
+governance/qa-report.md:222:| # | Area | 1.1.0 provisional | 1.1.1 | Note |
+governance/qa-report.md:229:| 6 | Keyboard and focus | 9 | 8 | Forced colors were broken in 1.1.0; fixed, final re-check below |
+governance/qa-report.md:233:| 10 | Governance and honesty | 9 | 8 | 1.1.0 shipped five unreproducible claims; corrected here |
+governance/qa-report.md:240:Still open after audit 2 (PLANNED 1.2.0, besides the deferred list above): SegmentedControl forced-colors ring re-check; gate coverage of lowercase and Arabic glossary terms; Admin list status pills at 320 px; D-10 locale decision (owner).
+governance/qa-report.md:242:## 10. 1.2.0 and 1.2.1 — closing the audit-2 deferrals, independent round 3
+governance/qa-report.md:244:| Deferred item | What shipped in 1.2.0 |
+governance/qa-report.md:251:| Audit-2 leftovers | SegmentedControl forced-colors outline added (1.2.0 offset was partly clipped by the scroll container; 1.2.1 draws it inside the segment); Admin list tighter below 400 px; copy gate enforces Arabic terms and lowercase phrases (16 of 27 "Do not use" entries; single lowercase words such as "hall" stay review-only because they occur inside allowed names) |
+governance/qa-report.md:254:### Round 3 (same two agents, on 1.2.0)
+governance/qa-report.md:258:### Fixed in 1.2.1
+governance/qa-report.md:270:Still open: T-08 type-style classes use their own weights and line heights (PLANNED 1.3.0); D-24 Cover keeps an English title (product name) and blocks that bleed off the artboard on purpose; screen readers, real devices, 200 % zoom, Angular/Expo builds and a Codex audit.
+governance/qa-report.md:274:| # | Area | 1.1.1 | 1.2.1 | Note |
+governance/qa-report.md:288:### Round 4 (same two agents, targeted, on 1.2.1)
+governance/qa-report.md:294:### Final scorecard (1.2.1, agents' ratings applied)
+governance/qa-report.md:296:Tokens 8 (T-08 open) · colour 9 · typography 9 (DS-50 helper fixed) · layout 8 · automated a11y 9 · keyboard 9 · components and states 9 · documentation 9 (DS-50 helper fixed) · platform readiness 6 · governance 9 = **85/100**, exactly the DS-47 bar. Rows 3 and 8 at 9 rely on the D-28 fix, which only the author has verified. Still open: T-08 (type-style classes read the tokens, PLANNED 1.3.0); screen readers, real devices, 200 % zoom, Angular/Expo builds, a Codex audit.
+governance/qa-report.md:298:## 11. 1.3.0 — T-08, reproducible QA in the repo, independent rounds 5 and 6
+governance/qa-report.md:312:### Round 5 (same two agents, on 1.3.0)
+governance/qa-report.md:314:Agent A confirmed T-08 (256 computed-style comparisons against 1.2.1, 0 differences; the lint covers type classes and Arabic rules), the strict typecheck (an injected type error fails it) and the runner's reproduction of the author's numbers. Agent A then broke the runner: removing the forced-colors focus rule (the 1.1.0 regression) still gave "QA OK" because the runner compared computed styles, not pixels (T-12, high); transparent rings passed (T-13); there was no SVG-text, state or control-border contrast check (T-14); accepted entries hid every future failure of a rule on a page (T-15); any clip-path was skipped (T-16); target-size candidates and the inline-link exception were too broad (T-17); demo-state ancestors auto-passed (T-18); fonts, 390 px and some id attributes were not covered (T-19). Governance had two "Release 1.3.0" rows and a stale row, and §11 had no scorecard. Agent B found no typography change from T-08 in a pixel diff, confirmed D-28, and found: ids breaking right after "BK-" (D-33), a CI example that could not run (no lock file, Node 22.12 cannot run .ts without a flag; D-34), incomplete migration notes (D-35), §11 without a record (D-36), command-palette names that included the key hints and ungrouped results (D-37), TabBar strips with 3 tabs and an ungrammatical Arabic badge (D-38), "Filter 1" (D-39), and gaps in DS-51.
+governance/qa-report.md:333:Author run of the stronger runner on 1.3.0 (111 pages): 444 axe runs; 1,320 id references; 1,008 focus stops in each of light, dark, hc, hc-dark and forced colors, all with a pixel change except 10–18 demo cards per mode that show a fixed focus state; reflow at 320, 390 and 640 px; text spacing; target size; 111 ARIA snapshots with 0 unnamed controls. 0 findings outside `qa/accepted.json`.
+governance/qa-report.md:355:### Scorecard (1.3.0, round-6 ratings by the agents; rows changed by later fixes are marked)
+governance/qa-report.md:381:### Final scorecard (1.3.0, agents' round-7 ratings)
+governance/qa-report.md:414:| D-52…D-55 | README, Cover and migration title say 1.4.0; 1.3.0 rows say 1.3.0; the 1.4.0 row no longer claims a score; `node_modules` removed after the checks (reinstall with `npm ci`) | — |
+governance/qa-report.md:430:Full author run on 1.4.0 before the round-9 fixes (111 pages): 444 axe runs, 1,320 id references, 1,008 focus stops × 4 modes + forced colors, 902 hover + 902 pressed checks per mode, reflow at 320/390/640 px, text spacing, target size, 111 ARIA snapshots. 17 findings: the BulkActionsBar icon defect (16, fixed above) and the Cover snapshot (version text v1.3.0 → v1.4.0, reviewed and updated). Re-run of BulkActionsBar, IconButton, Toast, Tabs, Cover and Button with the final runner: 0 findings.
+platforms/angular/package-lock.json:435:      "version": "1.1.0",
+platforms/angular/package-lock.json:436:      "resolved": "https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz",
+platforms/angular/package-lock.json:777:      "version": "1.1.1",
+platforms/angular/package-lock.json:778:      "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+platforms/angular/package-lock.json:903:        "picocolors": "^1.1.1"
+platforms/expo/package-lock.json:30:        "picocolors": "^1.1.1"
+platforms/expo/package-lock.json:1161:        "@expo/sdk-runtime-versions": "^1.0.1",
+platforms/expo/package-lock.json:1318:        "2g": "^1.0.1",
+platforms/expo/package-lock.json:1474:      "version": "1.0.1",
+platforms/expo/package-lock.json:1475:      "resolved": "https://registry.npmjs.org/@expo/sdk-runtime-versions/-/sdk-runtime-versions-1.0.1.tgz",
+platforms/expo/package-lock.json:1787:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:1915:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:1939:        "nullthrows": "^1.1.1"
+platforms/expo/package-lock.json:2015:        "nullthrows": "^1.1.1"
+platforms/expo/package-lock.json:2071:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:2088:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:2110:        "nullthrows": "^1.1.1"
+platforms/expo/package-lock.json:2135:        "nullthrows": "^1.1.1"
+platforms/expo/package-lock.json:2188:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:2229:        "nullthrows": "^1.1.1"
+platforms/expo/package-lock.json:2399:      "version": "1.0.1",
+platforms/expo/package-lock.json:2400:      "resolved": "https://registry.npmjs.org/2g/-/2g-1.0.1.tgz",
+platforms/expo/package-lock.json:2941:        "destroy": "1.2.0",
+platforms/expo/package-lock.json:2943:        "on-headers": "~1.1.0",
+platforms/expo/package-lock.json:2991:        "utils-merge": "1.0.1"
+platforms/expo/package-lock.json:3118:      "version": "1.2.0",
+platforms/expo/package-lock.json:3119:      "resolved": "https://registry.npmjs.org/destroy/-/destroy-1.2.0.tgz",
+platforms/expo/package-lock.json:3145:      "version": "1.1.1",
+platforms/expo/package-lock.json:3146:      "resolved": "https://registry.npmjs.org/ee-first/-/ee-first-1.1.1.tgz",
+platforms/expo/package-lock.json:3181:      "version": "1.3.0",
+platforms/expo/package-lock.json:3182:      "resolved": "https://registry.npmjs.org/es-errors/-/es-errors-1.3.0.tgz",
+platforms/expo/package-lock.json:3243:        "@ungap/structured-clone": "^1.3.0",
+platforms/expo/package-lock.json:3416:        "2g": "^1.0.1",
+platforms/expo/package-lock.json:3591:        "2g": "^1.0.1",
+platforms/expo/package-lock.json:3620:        "2g": "^1.0.1",
+platforms/expo/package-lock.json:4054:        "setprototypeof": "~1.2.0",
+platforms/expo/package-lock.json:4056:        "toidentifier": "~1.0.1"
+platforms/expo/package-lock.json:4768:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:4795:        "nullthrows": "^1.1.1"
+platforms/expo/package-lock.json:4875:        "nullthrows": "^1.1.1"
+platforms/expo/package-lock.json:4936:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:4955:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:4981:        "nullthrows": "^1.1.1"
+platforms/expo/package-lock.json:5007:        "nullthrows": "^1.1.1"
+platforms/expo/package-lock.json:5051:      "version": "1.2.0",
+platforms/expo/package-lock.json:5052:      "resolved": "https://registry.npmjs.org/mimic-fn/-/mimic-fn-1.2.0.tgz",
+platforms/expo/package-lock.json:5109:      "version": "1.1.0",
+platforms/expo/package-lock.json:5110:      "resolved": "https://registry.npmjs.org/negotiator/-/negotiator-1.1.0.tgz",
+platforms/expo/package-lock.json:5190:      "version": "1.1.1",
+platforms/expo/package-lock.json:5191:      "resolved": "https://registry.npmjs.org/nullthrows/-/nullthrows-1.1.1.tgz",
+platforms/expo/package-lock.json:5214:        "ee-first": "1.1.1"
+platforms/expo/package-lock.json:5221:      "version": "1.1.0",
+platforms/expo/package-lock.json:5222:      "resolved": "https://registry.npmjs.org/on-headers/-/on-headers-1.1.0.tgz",
+platforms/expo/package-lock.json:5272:        "wcwidth": "^1.0.1"
+platforms/expo/package-lock.json:5408:      "version": "1.1.1",
+platforms/expo/package-lock.json:5409:      "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+platforms/expo/package-lock.json:5482:        "picocolors": "^1.1.1",
+platforms/expo/package-lock.json:5559:      "version": "1.2.1",
+platforms/expo/package-lock.json:5560:      "resolved": "https://registry.npmjs.org/range-parser/-/range-parser-1.2.1.tgz",
+platforms/expo/package-lock.json:5614:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:5690:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:5707:        "nullthrows": "^1.1.1",
+platforms/expo/package-lock.json:5775:        "regjsparser": "^1.0.1",
+platforms/expo/package-lock.json:5791:      "version": "1.0.1",
+platforms/expo/package-lock.json:5792:      "resolved": "https://registry.npmjs.org/regjsparser/-/regjsparser-1.0.1.tgz",
+platforms/expo/package-lock.json:5819:        "es-errors": "^1.3.0",
+platforms/expo/package-lock.json:5935:        "destroy": "1.2.0",
+platforms/expo/package-lock.json:5944:        "range-parser": "~1.2.1",
+platforms/expo/package-lock.json:5985:        "ee-first": "1.1.1"
+platforms/expo/package-lock.json:6042:      "version": "1.2.0",
+platforms/expo/package-lock.json:6043:      "resolved": "https://registry.npmjs.org/setprototypeof/-/setprototypeof-1.2.0.tgz",
+platforms/expo/package-lock.json:6126:      "version": "1.3.0",
+platforms/expo/package-lock.json:6127:      "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
+platforms/expo/package-lock.json:6356:      "version": "1.0.1",
+platforms/expo/package-lock.json:6357:      "resolved": "https://registry.npmjs.org/toidentifier/-/toidentifier-1.0.1.tgz",
+platforms/expo/package-lock.json:6474:        "picocolors": "^1.1.1"
+platforms/expo/package-lock.json:6484:      "version": "1.0.1",
+platforms/expo/package-lock.json:6485:      "resolved": "https://registry.npmjs.org/utils-merge/-/utils-merge-1.0.1.tgz",
+platforms/expo/package-lock.json:6513:      "version": "1.0.1",
+platforms/expo/package-lock.json:6514:      "resolved": "https://registry.npmjs.org/vlq/-/vlq-1.0.1.tgz",
+platforms/expo/package-lock.json:6519:      "version": "1.0.1",
+platforms/expo/package-lock.json:6520:      "resolved": "https://registry.npmjs.org/wcwidth/-/wcwidth-1.0.1.tgz",

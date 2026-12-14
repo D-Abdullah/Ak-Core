@@ -1,0 +1,6 @@
+PASS a
+PASS b
+PASS d
+PASS c
+selftest: 4 passed, 0 failed
+exit=0

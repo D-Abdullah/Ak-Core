@@ -1,0 +1,20 @@
+- region "العربية":
+  - paragraph: إشعار داخل التطبيق
+  - status:
+    - strong: تم تأكيد طلبك
+    - text: مشروع أطلس · 14 مارس
+    - button "عرض"
+  - status:
+    - strong: رسالة جديدة من المراجع
+    - text: «المسودة جاهزة للمراجعة»
+    - button "إغلاق الإشعار"
+- region "English":
+  - paragraph: In-app notification
+  - status:
+    - strong: Your request was confirmed
+    - text: Project Atlas · 14 Mar
+    - button "View"
+  - status:
+    - strong: New message from your reviewer
+    - text: "\"The draft is ready for your review\""
+    - button "Dismiss notification"

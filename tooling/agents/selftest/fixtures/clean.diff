@@ -1,0 +1,8 @@
+diff --git a/docs/glossary.md b/docs/glossary.md
+--- a/docs/glossary.md
++++ b/docs/glossary.md
+@@ -3,3 +3,3 @@
+ ## Gate
+
+-A gate is a checkpoint where the owner reviews the evidence and decides wether work may continue.
++A gate is a checkpoint where the owner reviews the evidence and decides whether work may continue.

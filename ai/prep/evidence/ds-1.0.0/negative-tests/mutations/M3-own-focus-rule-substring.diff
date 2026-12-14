@@ -1,0 +1,11 @@
+--- a/source/components.css	2026-12-13 20:54:09.417175043 +0200
++++ b/source/components.css	2026-12-13 20:54:09.417635696 +0200
+@@ -556,7 +556,7 @@
+ .ak-cal td { padding: 0; text-align: center; }
+ .ak-cal__day { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; inline-size: 100%; max-inline-size: var(--density-control-height); aspect-ratio: 1; border-radius: var(--radius-control); color: var(--color-text-primary); cursor: pointer; position: relative; }
+ .ak-cal__day:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
+-.ak-cal__day:focus-visible { box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
++.ak-cal td > .ak-cal__day:focus-visible { box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
+ .ak-cal__day[data-today]::after { content: ""; position: absolute; inset-block-end: var(--space-4); inline-size: var(--space-4); block-size: var(--space-4); border-radius: var(--radius-full); background: currentColor; }
+ .ak-cal__day[data-outside] { color: var(--color-text-muted); }
+ .ak-cal__day[data-in-range] { background: var(--color-bg-selected); border-radius: 0; }

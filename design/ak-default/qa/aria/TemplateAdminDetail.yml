@@ -1,0 +1,98 @@
+- region "العربية":
+  - paragraph: قالب تفاصيل الإدارة
+  - complementary:
+    - button "توسيع الشريط الجانبي"
+    - navigation "الإدارة":
+      - list:
+        - listitem:
+          - link "نظرة عامة":
+            - /url: "#"
+        - listitem:
+          - link "الطلبات":
+            - /url: "#"
+  - main:
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الطلبات":
+            - /url: "#"
+        - listitem: REQ-2026-004812
+    - heading "مراجعة التقرير السنوي · ليلى حسن" [level=1]
+    - paragraph: مؤكَّد
+    - button "إرسال تذكير"
+    - button "تعيين مراجع"
+    - button "إجراءات أخرى"
+    - status:
+      - strong: الرد مستحق خلال 3 أيام
+      - paragraph: سؤال المراجع ينتظر رد مقدّم الطلب قبل 7 مارس.
+    - tablist "تفاصيل الطلب":
+      - tab "نظرة عامة" [selected]
+      - tab "المستندات 2"
+      - tab "النشاط"
+    - tabpanel "نظرة عامة":
+      - term: المشروع
+      - definition: مشروع أطلس
+      - term: التاريخ
+      - definition: الأحد 14 مارس 2027، 8:00 م
+      - term: الجوال
+      - definition: +00 000 000 0000
+      - term: الإجمالي
+      - definition: ‏81,000.00 ¤
+    - complementary:
+      - heading "النشاط" [level=2]
+      - list:
+        - listitem:
+          - paragraph: تم تعيين المراجع عمر نبيل
+          - time: 28 نوفمبر
+        - listitem:
+          - paragraph: تم إنشاء الطلب
+          - time: 28 نوفمبر
+- region "English":
+  - paragraph: Admin detail template
+  - complementary:
+    - button "Expand sidebar"
+    - navigation "Admin":
+      - list:
+        - listitem:
+          - link "Overview":
+            - /url: "#"
+        - listitem:
+          - link "Requests":
+            - /url: "#"
+  - main:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Requests":
+            - /url: "#"
+        - listitem: REQ-2026-004812
+    - heading "Annual report review · Layla Hassan" [level=1]
+    - paragraph: Confirmed
+    - button "Send reminder"
+    - button "Assign reviewer"
+    - button "More actions"
+    - status:
+      - strong: Reply due in 3 days
+      - paragraph: The reviewer's question needs the requester's reply by 7 March.
+    - tablist "Request details":
+      - tab "Overview" [selected]
+      - tab "Documents 2"
+      - tab "Activity"
+    - tabpanel "Overview":
+      - term: Project
+      - definition: Project Atlas
+      - term: Date
+      - definition: Sun 14 Mar 2027, 8:00 PM
+      - term: Mobile
+      - definition: +00 000 000 0000
+      - term: Total
+      - definition: ¤81,000.00
+    - complementary:
+      - heading "Activity" [level=2]
+      - list:
+        - listitem:
+          - paragraph: Reviewer Omar Nabil assigned
+          - time: 28 Nov
+        - listitem:
+          - paragraph: Request created
+          - time: 28 Nov

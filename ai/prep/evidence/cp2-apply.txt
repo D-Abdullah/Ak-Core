@@ -1,0 +1,28 @@
+2026-12-08T15:31:26Z
+$ tooling/validators/apply-crs.sh --in-place
+CR-026  1 block(s) applied
+CR-027  1 block(s) applied
+CR-023  1 block(s) applied
+OK: 26 CR(s), 123 block(s) applied with plain git apply
+ 12 files changed, 572 insertions(+), 287 deletions(-)
+applied in place to /home/abdullah/projects/AK-Core
+exit=
+$ markdownlint --fix (CR-023 §2.3)
+Attempted: 129 fixes in 5 files
+Summary: 0 issues in 0 files
+$ markdownlint all
+Summary: 0 issues in 0 files
+$ check-references
+{"files":199,"links":164,"brokenLinks":0,"idsDefined":661,"idReferences":3231,"unresolvedIdReferences":89,"exampleReferencesExempted":11,"unresolvedIds":16,"backtickPaths":1424,"backtickPathsMissing":999}
+exit=0
+$ node --test tooling/validators/tests/
+$ hook tests
+hook tests: 192 passed, 0 failed
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263.132856

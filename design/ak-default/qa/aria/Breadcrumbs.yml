@@ -1,0 +1,38 @@
+- region "العربية":
+  - paragraph: مسار التنقل
+  - navigation "مسار التنقل":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المستندات":
+          - /url: "#"
+      - listitem:
+        - link "التقارير":
+          - /url: "#"
+      - listitem: التقرير السنوي 2026
+  - navigation "مسار التنقل":
+    - list:
+      - listitem:
+        - link "العودة إلى التقارير":
+          - /url: "#"
+- region "English":
+  - paragraph: Breadcrumbs
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Documents":
+          - /url: "#"
+      - listitem:
+        - link "Reports":
+          - /url: "#"
+      - listitem: Annual report 2026
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Back to Reports":
+          - /url: "#"

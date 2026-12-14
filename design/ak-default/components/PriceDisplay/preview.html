@@ -1,0 +1,26 @@
+<!-- @dsCard group="Data" height=298 subtitle="Locale formatting (Intl, sample currency XXX shown as ¤): currency after the number in Arabic, before it in English; was-price with screen-reader wording; unit and tax note" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriceDisplay — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">عرض السعر</p>
+<p class="ak-price" data-ak-component="PriceDisplay" data-ak-variant="default"><span class="ak-price__amount heading-md">‏450 ¤</span><span class="ak-price__unit body-sm">للطلب</span></p>
+<p class="ak-price" data-ak-component="PriceDisplay" data-ak-variant="discount"><span class="ak-sr-only">السعر الحالي</span><span class="ak-price__amount heading-md">‏21,600 ¤</span><span class="ak-sr-only">بدلًا من</span><del class="ak-price__was body-sm">‏24,000 ¤</del><span class="ak-price__save caption">وفّر <span class="ak-id">10%</span></span></p>
+<p class="ak-price__note caption">الأسعار شاملة الضريبة · آخر تحديث 4 ديسمبر 2026</p>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Price display</p>
+<p class="ak-price" data-ak-component="PriceDisplay" data-ak-variant="default"><span class="ak-price__amount heading-md">¤450</span><span class="ak-price__unit body-sm">per request</span></p>
+<p class="ak-price" data-ak-component="PriceDisplay" data-ak-variant="discount"><span class="ak-sr-only">Current price</span><span class="ak-price__amount heading-md">¤21,600</span><span class="ak-sr-only">was</span><del class="ak-price__was body-sm">¤24,000</del><span class="ak-price__save caption">Save 10%</span></p>
+<p class="ak-price__note caption">Prices include tax · Updated 4 Dec 2026</p>
+</section>
+</div>
+
+</body>
+</html>

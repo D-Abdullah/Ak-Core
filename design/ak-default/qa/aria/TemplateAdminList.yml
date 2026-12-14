@@ -1,0 +1,138 @@
+- region "العربية":
+  - paragraph: قالب قائمة الإدارة
+  - complementary:
+    - text: لوحة الإدارة
+    - navigation "الإدارة":
+      - list:
+        - listitem:
+          - link "نظرة عامة":
+            - /url: "#"
+        - listitem:
+          - link "الطلبات":
+            - /url: "#"
+        - listitem:
+          - link "الفواتير":
+            - /url: "#"
+  - main:
+    - heading "الطلبات" [level=1]
+    - button "طلب جديد"
+    - paragraph: هذا الشهر
+    - paragraph: "3"
+    - paragraph: قيمة الطلبات
+    - paragraph: ‏139,050 ¤
+    - paragraph: متأخرة
+    - paragraph: "0"
+    - searchbox "بحث في الطلبات"
+    - button "تصفية ، عامل واحد مفعّل"
+    - text: مارس 2027
+    - button "إزالة مارس 2027"
+    - region "جدول الطلبات":
+      - table "الطلبات (3)":
+        - caption: الطلبات (3)
+        - rowgroup:
+          - row "رقم الطلب مقدّم الطلب التاريخ الحالة الإجمالي (¤)":
+            - columnheader "رقم الطلب"
+            - columnheader "مقدّم الطلب"
+            - columnheader "التاريخ"
+            - columnheader "الحالة"
+            - columnheader "الإجمالي (¤)"
+        - rowgroup:
+          - row "REQ-2026-004812 ليلى حسن 14 مارس مؤكَّد 81,000.00":
+            - cell "REQ-2026-004812":
+              - link "REQ-2026-004812":
+                - /url: "#"
+            - cell "ليلى حسن"
+            - cell "14 مارس"
+            - cell "مؤكَّد"
+            - cell "81,000.00"
+          - row "REQ-2026-004815 شركة المثال المحدودة 19 مارس قيد المراجعة 45,600.00":
+            - cell "REQ-2026-004815":
+              - link "REQ-2026-004815":
+                - /url: "#"
+            - cell "شركة المثال المحدودة"
+            - cell "19 مارس"
+            - cell "قيد المراجعة"
+            - cell "45,600.00"
+          - row "REQ-2026-004821 ألكسندرا مونتغمري-ويتفيلد 14 مارس مؤكَّد 12,450.00":
+            - cell "REQ-2026-004821":
+              - link "REQ-2026-004821":
+                - /url: "#"
+            - cell "ألكسندرا مونتغمري-ويتفيلد"
+            - cell "14 مارس"
+            - cell "مؤكَّد"
+            - cell "12,450.00"
+    - navigation "صفحات الطلبات":
+      - text: عرض 1–3 من 3
+      - list:
+        - listitem:
+          - link "1":
+            - /url: "#"
+- region "English":
+  - paragraph: Admin list template
+  - complementary:
+    - text: Admin
+    - navigation "Admin":
+      - list:
+        - listitem:
+          - link "Overview":
+            - /url: "#"
+        - listitem:
+          - link "Requests":
+            - /url: "#"
+        - listitem:
+          - link "Invoices":
+            - /url: "#"
+  - main:
+    - heading "Requests" [level=1]
+    - button "New request"
+    - paragraph: This month
+    - paragraph: "3"
+    - paragraph: Requests value
+    - paragraph: ¤139,050
+    - paragraph: Overdue
+    - paragraph: "0"
+    - searchbox "Search requests"
+    - button "Filter , 1 active"
+    - text: March 2027
+    - button "Remove March 2027"
+    - region "Requests table":
+      - table "Requests (3)":
+        - caption: Requests (3)
+        - rowgroup:
+          - row "Request Requester Date Status Total (¤)":
+            - columnheader "Request"
+            - columnheader "Requester"
+            - columnheader "Date"
+            - columnheader "Status"
+            - columnheader "Total (¤)"
+        - rowgroup:
+          - row "REQ-2026-004812 Layla Hassan 14 Mar Confirmed 81,000.00":
+            - cell "REQ-2026-004812":
+              - link "REQ-2026-004812":
+                - /url: "#"
+            - cell "Layla Hassan"
+            - cell "14 Mar"
+            - cell "Confirmed"
+            - cell "81,000.00"
+          - row "REQ-2026-004815 Example Organization Ltd. 19 Mar In review 45,600.00":
+            - cell "REQ-2026-004815":
+              - link "REQ-2026-004815":
+                - /url: "#"
+            - cell "Example Organization Ltd."
+            - cell "19 Mar"
+            - cell "In review"
+            - cell "45,600.00"
+          - row "REQ-2026-004821 Alexandra Montgomery-Whitfield 14 Mar Confirmed 12,450.00":
+            - cell "REQ-2026-004821":
+              - link "REQ-2026-004821":
+                - /url: "#"
+            - cell "Alexandra Montgomery-Whitfield"
+            - cell "14 Mar"
+            - cell "Confirmed"
+            - cell "12,450.00"
+    - navigation "Requests pages":
+      - text: Showing 1–3 of 3
+      - list:
+        - listitem:
+          - link "1":
+            - /url: "#"

@@ -1,0 +1,25 @@
+twoGradAngles            not flagged
+radialAtPct              not flagged
+conicAtPct               not flagged
+posVarLen                not flagged
+bgShorthandPct           not flagged
+boxShadowX               not flagged
+textShadowX              not flagged
+cursorEW                 not flagged
+insetShorthand           FLAGGED: t.css:1 4-value inset with different left and right sides (use the -inline / -block longhands)
+maskPosVar               not flagged
+dropShadowX              not flagged
+gradRightCtrl            FLAGGED: t.css:1 gradient direction to/at left|right in mask-image (needs an RTL twin or a logical layout)
+physCommentNoSemicolon   FLAGGED: t.css:1 physical left/right property (use inline-start/end) || t.css:1 ak-lint: physical comment does not directly follow a declaration on the same line
+physNextLine             FLAGGED: t.css:1 physical left/right property (use inline-start/end) || t.css:2 ak-lint: physical comment does not directly follow a declaration on the same line
+translateCalc            FLAGGED: t.css:1 horizontal translate without an RTL twin (a [dir="rtl"] rule for .ak-a)
+scaleXmirror             not flagged
+rotateY                  not flagged
+borderInlineOK           not flagged
+containerCh        not flagged
+containerVw        not flagged
+containerPx        FLAGGED: t.css:1 raw breakpoint in @container (use {bp-*} placeholders)
+physNoReason       FLAGGED: t.css:1 ak-lint: physical comment without a reason (a word of 3+ letters) || t.css:1 physical left/right property (use inline-start/end)
+physShortReason    FLAGGED: t.css:1 ak-lint: physical comment without a reason (a word of 3+ letters) || t.css:1 physical left/right property (use inline-start/end)
+physOnNothing      FLAGGED: t.css:1 ak-lint: physical comment exempts nothing in this declaration (it binds to the declaration it follows on the same line)
+twinPrefix         FLAGGED: t.css:1 horizontal translate without an RTL twin (a [dir="rtl"] rule for .ak-swipe__row)

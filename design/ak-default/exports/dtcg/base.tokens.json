@@ -1,0 +1,4897 @@
+{
+ "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+ "$description": "AK Default 1.0.0 — base set: primitives, non-color (semantic aliases), typography, motion, component tokens.",
+ "palette": {
+  "neutral": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.993,
+      0.002,
+      70
+     ],
+     "hex": "#fefcfb"
+    },
+    "$description": "Primitive (neutral light ramp, step 1). OKLCH(0.993 0.002 70). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.976,
+      0.004,
+      70
+     ],
+     "hex": "#f9f7f4"
+    },
+    "$description": "Primitive (neutral light ramp, step 2). OKLCH(0.976 0.004 70). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.955,
+      0.006,
+      70
+     ],
+     "hex": "#f3efec"
+    },
+    "$description": "Primitive (neutral light ramp, step 3). OKLCH(0.955 0.006 70). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.935,
+      0.007,
+      70
+     ],
+     "hex": "#ede9e5"
+    },
+    "$description": "Primitive (neutral light ramp, step 4). OKLCH(0.935 0.007 70). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.912,
+      0.008,
+      70
+     ],
+     "hex": "#e5e1dc"
+    },
+    "$description": "Primitive (neutral light ramp, step 5). OKLCH(0.912 0.008 70). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.885,
+      0.009,
+      70
+     ],
+     "hex": "#ddd8d3"
+    },
+    "$description": "Primitive (neutral light ramp, step 6). OKLCH(0.885 0.009 70). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.835,
+      0.01,
+      70
+     ],
+     "hex": "#cdc8c2"
+    },
+    "$description": "Primitive (neutral light ramp, step 7). OKLCH(0.835 0.01 70). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.7,
+      0.01,
+      70
+     ],
+     "hex": "#a39d98"
+    },
+    "$description": "Primitive (neutral light ramp, step 8). OKLCH(0.7 0.01 70). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.555,
+      0.01,
+      70
+     ],
+     "hex": "#77726d"
+    },
+    "$description": "Primitive (neutral light ramp, step 9). OKLCH(0.555 0.01 70). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.505,
+      0.01,
+      70
+     ],
+     "hex": "#68645f"
+    },
+    "$description": "Primitive (neutral light ramp, step 10). OKLCH(0.505 0.01 70). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.455,
+      0.01,
+      70
+     ],
+     "hex": "#5a5651"
+    },
+    "$description": "Primitive (neutral light ramp, step 11). OKLCH(0.455 0.01 70). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.235,
+      0.008,
+      70
+     ],
+     "hex": "#211d1a"
+    },
+    "$description": "Primitive (neutral light ramp, step 12). OKLCH(0.235 0.008 70). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "neutral-dark": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.172,
+      0.004,
+      70
+     ],
+     "hex": "#11100e"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 1). OKLCH(0.172 0.004 70). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.2,
+      0.005,
+      70
+     ],
+     "hex": "#181614"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 2). OKLCH(0.2 0.005 70). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.228,
+      0.006,
+      70
+     ],
+     "hex": "#1e1c19"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 3). OKLCH(0.228 0.006 70). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.255,
+      0.007,
+      70
+     ],
+     "hex": "#25221f"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 4). OKLCH(0.255 0.007 70). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.283,
+      0.008,
+      70
+     ],
+     "hex": "#2c2925"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 5). OKLCH(0.283 0.008 70). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.318,
+      0.009,
+      70
+     ],
+     "hex": "#35322d"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 6). OKLCH(0.318 0.009 70). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.372,
+      0.01,
+      70
+     ],
+     "hex": "#443f3b"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 7). OKLCH(0.372 0.01 70). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.47,
+      0.01,
+      70
+     ],
+     "hex": "#5f5a55"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 8). OKLCH(0.47 0.01 70). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.6,
+      0.01,
+      70
+     ],
+     "hex": "#847f7a"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 9). OKLCH(0.6 0.01 70). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.66,
+      0.01,
+      70
+     ],
+     "hex": "#96918c"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 10). OKLCH(0.66 0.01 70). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.79,
+      0.008,
+      70
+     ],
+     "hex": "#bebab5"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 11). OKLCH(0.79 0.008 70). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.935,
+      0.006,
+      70
+     ],
+     "hex": "#ece9e5"
+    },
+    "$description": "Primitive (neutral dark-tuned ramp, step 12). OKLCH(0.935 0.006 70). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "accent": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.988,
+      0.0085,
+      208
+     ],
+     "hex": "#f5fdfe"
+    },
+    "$description": "Primitive (accent light ramp, step 1). OKLCH(0.988 0.0085 208). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.97,
+      0.017,
+      208
+     ],
+     "hex": "#e9f9fb"
+    },
+    "$description": "Primitive (accent light ramp, step 2). OKLCH(0.97 0.017 208). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.94,
+      0.0298,
+      208
+     ],
+     "hex": "#d5f1f6"
+    },
+    "$description": "Primitive (accent light ramp, step 3). OKLCH(0.94 0.0298 208). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.91,
+      0.0425,
+      208
+     ],
+     "hex": "#c2eaf0"
+    },
+    "$description": "Primitive (accent light ramp, step 4). OKLCH(0.91 0.0425 208). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.875,
+      0.0553,
+      208
+     ],
+     "hex": "#ace1e9"
+    },
+    "$description": "Primitive (accent light ramp, step 5). OKLCH(0.875 0.0553 208). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.825,
+      0.0663,
+      208
+     ],
+     "hex": "#92d2dc"
+    },
+    "$description": "Primitive (accent light ramp, step 6). OKLCH(0.825 0.0663 208). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.755,
+      0.0765,
+      208
+     ],
+     "hex": "#72bdc9"
+    },
+    "$description": "Primitive (accent light ramp, step 7). OKLCH(0.755 0.0765 208). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.65,
+      0.085,
+      208
+     ],
+     "hex": "#469eaa"
+    },
+    "$description": "Primitive (accent light ramp, step 8). OKLCH(0.65 0.085 208). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.46,
+      0.0791,
+      208
+     ],
+     "hex": "#00646f"
+    },
+    "$description": "Primitive (accent light ramp, step 9). OKLCH(0.46 0.0791 208). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.42,
+      0.0722,
+      208
+     ],
+     "hex": "#005862"
+    },
+    "$description": "Primitive (accent light ramp, step 10). OKLCH(0.42 0.0722 208). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.4,
+      0.0688,
+      208
+     ],
+     "hex": "#00525b"
+    },
+    "$description": "Primitive (accent light ramp, step 11). OKLCH(0.4 0.0688 208). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.3,
+      0.051,
+      208
+     ],
+     "hex": "#01353b"
+    },
+    "$description": "Primitive (accent light ramp, step 12). OKLCH(0.3 0.051 208). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "accent-dark": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.195,
+      0.0108,
+      208
+     ],
+     "hex": "#0f1617"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 1). OKLCH(0.195 0.0108 208). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.222,
+      0.0159,
+      208
+     ],
+     "hex": "#121d1f"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 2). OKLCH(0.222 0.0159 208). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.262,
+      0.0253,
+      208
+     ],
+     "hex": "#15282b"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 3). OKLCH(0.262 0.0253 208). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.292,
+      0.0325,
+      208
+     ],
+     "hex": "#173034"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 4). OKLCH(0.292 0.0325 208). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.325,
+      0.0397,
+      208
+     ],
+     "hex": "#183a3f"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 5). OKLCH(0.325 0.0397 208). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.365,
+      0.047,
+      208
+     ],
+     "hex": "#1c454b"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 6). OKLCH(0.365 0.047 208). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.425,
+      0.0564,
+      208
+     ],
+     "hex": "#23575f"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 7). OKLCH(0.425 0.0564 208). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.505,
+      0.0636,
+      208
+     ],
+     "hex": "#336f78"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 8). OKLCH(0.505 0.0636 208). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.74,
+      0.0723,
+      208
+     ],
+     "hex": "#72b8c3"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 9). OKLCH(0.74 0.0723 208). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.79,
+      0.0686,
+      208
+     ],
+     "hex": "#85c7d2"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 10). OKLCH(0.79 0.0686 208). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.815,
+      0.0614,
+      208
+     ],
+     "hex": "#93ced7"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 11). OKLCH(0.815 0.0614 208). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.935,
+      0.0289,
+      208
+     ],
+     "hex": "#d4eff4"
+    },
+    "$description": "Primitive (accent dark-tuned ramp, step 12). OKLCH(0.935 0.0289 208). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "signature": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.988,
+      0.0085,
+      82
+     ],
+     "hex": "#fefbf5"
+    },
+    "$description": "Primitive (signature light ramp, step 1). OKLCH(0.988 0.0085 82). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.972,
+      0.017,
+      82
+     ],
+     "hex": "#fcf5e9"
+    },
+    "$description": "Primitive (signature light ramp, step 2). OKLCH(0.972 0.017 82). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.948,
+      0.0298,
+      82
+     ],
+     "hex": "#f8ecd8"
+    },
+    "$description": "Primitive (signature light ramp, step 3). OKLCH(0.948 0.0298 82). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.925,
+      0.0425,
+      82
+     ],
+     "hex": "#f5e4c7"
+    },
+    "$description": "Primitive (signature light ramp, step 4). OKLCH(0.925 0.0425 82). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.9,
+      0.0553,
+      82
+     ],
+     "hex": "#f1dbb5"
+    },
+    "$description": "Primitive (signature light ramp, step 5). OKLCH(0.9 0.0553 82). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.87,
+      0.0663,
+      82
+     ],
+     "hex": "#ead1a3"
+    },
+    "$description": "Primitive (signature light ramp, step 6). OKLCH(0.87 0.0663 82). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.835,
+      0.0765,
+      82
+     ],
+     "hex": "#e2c590"
+    },
+    "$description": "Primitive (signature light ramp, step 7). OKLCH(0.835 0.0765 82). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.81,
+      0.085,
+      82
+     ],
+     "hex": "#ddbc81"
+    },
+    "$description": "Primitive (signature light ramp, step 8). OKLCH(0.81 0.085 82). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.78,
+      0.085,
+      82
+     ],
+     "hex": "#d3b378"
+    },
+    "$description": "Primitive (signature light ramp, step 9). OKLCH(0.78 0.085 82). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.74,
+      0.0808,
+      82
+     ],
+     "hex": "#c4a66f"
+    },
+    "$description": "Primitive (signature light ramp, step 10). OKLCH(0.74 0.0808 82). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.5,
+      0.0808,
+      82
+     ],
+     "hex": "#7a5e27"
+    },
+    "$description": "Primitive (signature light ramp, step 11). OKLCH(0.5 0.0808 82). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.34,
+      0.051,
+      82
+     ],
+     "hex": "#453517"
+    },
+    "$description": "Primitive (signature light ramp, step 12). OKLCH(0.34 0.051 82). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "signature-dark": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.2,
+      0.0108,
+      82
+     ],
+     "hex": "#181611"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 1). OKLCH(0.2 0.0108 82). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.226,
+      0.0159,
+      82
+     ],
+     "hex": "#201b14"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 2). OKLCH(0.226 0.0159 82). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.262,
+      0.0253,
+      82
+     ],
+     "hex": "#2b2316"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 3). OKLCH(0.262 0.0253 82). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.292,
+      0.0325,
+      82
+     ],
+     "hex": "#342a19"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 4). OKLCH(0.292 0.0325 82). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.325,
+      0.0397,
+      82
+     ],
+     "hex": "#3e321c"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 5). OKLCH(0.325 0.0397 82). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.365,
+      0.047,
+      82
+     ],
+     "hex": "#4b3c20"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 6). OKLCH(0.365 0.047 82). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.425,
+      0.0564,
+      82
+     ],
+     "hex": "#5e4b29"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 7). OKLCH(0.425 0.0564 82). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.505,
+      0.0636,
+      82
+     ],
+     "hex": "#776139"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 8). OKLCH(0.505 0.0636 82). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.8,
+      0.0723,
+      82
+     ],
+     "hex": "#d5ba88"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 9). OKLCH(0.8 0.0723 82). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.84,
+      0.0686,
+      82
+     ],
+     "hex": "#e1c798"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 10). OKLCH(0.84 0.0686 82). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.86,
+      0.0614,
+      82
+     ],
+     "hex": "#e5cea4"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 11). OKLCH(0.86 0.0614 82). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.94,
+      0.0289,
+      82
+     ],
+     "hex": "#f5ead6"
+    },
+    "$description": "Primitive (signature dark-tuned ramp, step 12). OKLCH(0.94 0.0289 82). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "success": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.988,
+      0.013,
+      158
+     ],
+     "hex": "#f4fef8"
+    },
+    "$description": "Primitive (success light ramp, step 1). OKLCH(0.988 0.013 158). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.968,
+      0.026,
+      158
+     ],
+     "hex": "#e7faee"
+    },
+    "$description": "Primitive (success light ramp, step 2). OKLCH(0.968 0.026 158). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.94,
+      0.0455,
+      158
+     ],
+     "hex": "#d3f5e0"
+    },
+    "$description": "Primitive (success light ramp, step 3). OKLCH(0.94 0.0455 158). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.91,
+      0.065,
+      158
+     ],
+     "hex": "#beefd1"
+    },
+    "$description": "Primitive (success light ramp, step 4). OKLCH(0.91 0.065 158). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.875,
+      0.0845,
+      158
+     ],
+     "hex": "#a7e7c1"
+    },
+    "$description": "Primitive (success light ramp, step 5). OKLCH(0.875 0.0845 158). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.825,
+      0.1014,
+      158
+     ],
+     "hex": "#8bdaad"
+    },
+    "$description": "Primitive (success light ramp, step 6). OKLCH(0.825 0.1014 158). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.755,
+      0.117,
+      158
+     ],
+     "hex": "#69c693"
+    },
+    "$description": "Primitive (success light ramp, step 7). OKLCH(0.755 0.117 158). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.65,
+      0.13,
+      158
+     ],
+     "hex": "#37a770"
+    },
+    "$description": "Primitive (success light ramp, step 8). OKLCH(0.65 0.13 158). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.545,
+      0.1275,
+      158
+     ],
+     "hex": "#008652"
+    },
+    "$description": "Primitive (success light ramp, step 9). OKLCH(0.545 0.1275 158). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.495,
+      0.1158,
+      158
+     ],
+     "hex": "#007548"
+    },
+    "$description": "Primitive (success light ramp, step 10). OKLCH(0.495 0.1158 158). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.47,
+      0.1099,
+      158
+     ],
+     "hex": "#006d42"
+    },
+    "$description": "Primitive (success light ramp, step 11). OKLCH(0.47 0.1099 158). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.3,
+      0.0702,
+      158
+     ],
+     "hex": "#003820"
+    },
+    "$description": "Primitive (success light ramp, step 12). OKLCH(0.3 0.0702 158). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "success-dark": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.195,
+      0.018,
+      158
+     ],
+     "hex": "#0e1712"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 1). OKLCH(0.195 0.018 158). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.222,
+      0.0264,
+      158
+     ],
+     "hex": "#101f16"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 2). OKLCH(0.222 0.0264 158). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.262,
+      0.042,
+      158
+     ],
+     "hex": "#112b1d"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 3). OKLCH(0.262 0.042 158). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.292,
+      0.054,
+      158
+     ],
+     "hex": "#103421"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 4). OKLCH(0.292 0.054 158). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.325,
+      0.066,
+      158
+     ],
+     "hex": "#0e3e27"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 5). OKLCH(0.325 0.066 158). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.365,
+      0.078,
+      158
+     ],
+     "hex": "#0d4a2e"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 6). OKLCH(0.365 0.078 158). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.425,
+      0.0936,
+      158
+     ],
+     "hex": "#0e5d3a"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 7). OKLCH(0.425 0.0936 158). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.505,
+      0.1056,
+      158
+     ],
+     "hex": "#1e764d"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 8). OKLCH(0.505 0.1056 158). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.7,
+      0.12,
+      158
+     ],
+     "hex": "#54b581"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 9). OKLCH(0.7 0.12 158). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.75,
+      0.114,
+      158
+     ],
+     "hex": "#69c492"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 10). OKLCH(0.75 0.114 158). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.81,
+      0.102,
+      158
+     ],
+     "hex": "#86d5a8"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 11). OKLCH(0.81 0.102 158). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.935,
+      0.048,
+      158
+     ],
+     "hex": "#d0f4dd"
+    },
+    "$description": "Primitive (success dark-tuned ramp, step 12). OKLCH(0.935 0.048 158). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "warning": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.988,
+      0.0083,
+      68
+     ],
+     "hex": "#fffaf5"
+    },
+    "$description": "Primitive (warning light ramp, step 1). OKLCH(0.988 0.0083 68). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.968,
+      0.0223,
+      68
+     ],
+     "hex": "#fff2e5"
+    },
+    "$description": "Primitive (warning light ramp, step 2). OKLCH(0.968 0.0223 68). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.94,
+      0.0426,
+      68
+     ],
+     "hex": "#ffe7cd"
+    },
+    "$description": "Primitive (warning light ramp, step 3). OKLCH(0.94 0.0426 68). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.91,
+      0.0652,
+      68
+     ],
+     "hex": "#ffdab3"
+    },
+    "$description": "Primitive (warning light ramp, step 4). OKLCH(0.91 0.0652 68). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.875,
+      0.091,
+      68
+     ],
+     "hex": "#fecb95"
+    },
+    "$description": "Primitive (warning light ramp, step 5). OKLCH(0.875 0.091 68). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.825,
+      0.1092,
+      68
+     ],
+     "hex": "#f5b876"
+    },
+    "$description": "Primitive (warning light ramp, step 6). OKLCH(0.825 0.1092 68). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.755,
+      0.126,
+      68
+     ],
+     "hex": "#e49f4f"
+    },
+    "$description": "Primitive (warning light ramp, step 7). OKLCH(0.755 0.126 68). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.65,
+      0.14,
+      68
+     ],
+     "hex": "#c67c0c"
+    },
+    "$description": "Primitive (warning light ramp, step 8). OKLCH(0.65 0.14 68). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.79,
+      0.15,
+      68
+     ],
+     "hex": "#f9a63e"
+    },
+    "$description": "Primitive (warning light ramp, step 9). OKLCH(0.79 0.15 68). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.745,
+      0.15,
+      68
+     ],
+     "hex": "#ea982b"
+    },
+    "$description": "Primitive (warning light ramp, step 10). OKLCH(0.745 0.15 68). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.47,
+      0.1031,
+      68
+     ],
+     "hex": "#804e00"
+    },
+    "$description": "Primitive (warning light ramp, step 11). OKLCH(0.47 0.1031 68). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.3,
+      0.0658,
+      68
+     ],
+     "hex": "#432600"
+    },
+    "$description": "Primitive (warning light ramp, step 12). OKLCH(0.3 0.0658 68). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "warning-dark": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.195,
+      0.0195,
+      68
+     ],
+     "hex": "#1b130b"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 1). OKLCH(0.195 0.0195 68). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.222,
+      0.0286,
+      68
+     ],
+     "hex": "#24180c"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 2). OKLCH(0.222 0.0286 68). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.262,
+      0.0455,
+      68
+     ],
+     "hex": "#332009"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 3). OKLCH(0.262 0.0455 68). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.292,
+      0.0585,
+      68
+     ],
+     "hex": "#3f2505"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 4). OKLCH(0.292 0.0585 68). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.325,
+      0.0713,
+      68
+     ],
+     "hex": "#4c2c00"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 5). OKLCH(0.325 0.0713 68). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.365,
+      0.0801,
+      68
+     ],
+     "hex": "#593500"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 6). OKLCH(0.365 0.0801 68). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.425,
+      0.0933,
+      68
+     ],
+     "hex": "#6f4300"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 7). OKLCH(0.425 0.0933 68). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.505,
+      0.1108,
+      68
+     ],
+     "hex": "#8d5600"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 8). OKLCH(0.505 0.1108 68). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.7,
+      0.13,
+      68
+     ],
+     "hex": "#d38d38"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 9). OKLCH(0.7 0.13 68). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.75,
+      0.1235,
+      68
+     ],
+     "hex": "#e19e50"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 10). OKLCH(0.75 0.1235 68). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.81,
+      0.1105,
+      68
+     ],
+     "hex": "#f0b370"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 11). OKLCH(0.81 0.1105 68). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.935,
+      0.0463,
+      68
+     ],
+     "hex": "#ffe4c9"
+    },
+    "$description": "Primitive (warning dark-tuned ramp, step 12). OKLCH(0.935 0.0463 68). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "danger": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.988,
+      0.0058,
+      27
+     ],
+     "hex": "#fffaf9"
+    },
+    "$description": "Primitive (danger light ramp, step 1). OKLCH(0.988 0.0058 27). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.968,
+      0.0157,
+      27
+     ],
+     "hex": "#fff1ef"
+    },
+    "$description": "Primitive (danger light ramp, step 2). OKLCH(0.968 0.0157 27). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.94,
+      0.0301,
+      27
+     ],
+     "hex": "#ffe4e0"
+    },
+    "$description": "Primitive (danger light ramp, step 3). OKLCH(0.94 0.0301 27). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.91,
+      0.0464,
+      27
+     ],
+     "hex": "#ffd6d1"
+    },
+    "$description": "Primitive (danger light ramp, step 4). OKLCH(0.91 0.0464 27). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.875,
+      0.0665,
+      27
+     ],
+     "hex": "#ffc6be"
+    },
+    "$description": "Primitive (danger light ramp, step 5). OKLCH(0.875 0.0665 27). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.825,
+      0.0977,
+      27
+     ],
+     "hex": "#ffada3"
+    },
+    "$description": "Primitive (danger light ramp, step 6). OKLCH(0.825 0.0977 27). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.755,
+      0.1469,
+      27
+     ],
+     "hex": "#ff887c"
+    },
+    "$description": "Primitive (danger light ramp, step 7). OKLCH(0.755 0.1469 27). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.65,
+      0.17,
+      27
+     ],
+     "hex": "#e45d53"
+    },
+    "$description": "Primitive (danger light ramp, step 8). OKLCH(0.65 0.17 27). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.545,
+      0.17,
+      27
+     ],
+     "hex": "#bf3b35"
+    },
+    "$description": "Primitive (danger light ramp, step 9). OKLCH(0.545 0.17 27). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.495,
+      0.1615,
+      27
+     ],
+     "hex": "#ab2e2a"
+    },
+    "$description": "Primitive (danger light ramp, step 10). OKLCH(0.495 0.1615 27). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.47,
+      0.1615,
+      27
+     ],
+     "hex": "#a22523"
+    },
+    "$description": "Primitive (danger light ramp, step 11). OKLCH(0.47 0.1615 27). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.3,
+      0.102,
+      27
+     ],
+     "hex": "#56100e"
+    },
+    "$description": "Primitive (danger light ramp, step 12). OKLCH(0.3 0.102 27). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "danger-dark": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.195,
+      0.0195,
+      27
+     ],
+     "hex": "#1d1210"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 1). OKLCH(0.195 0.0195 27). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.222,
+      0.0286,
+      27
+     ],
+     "hex": "#271614"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 2). OKLCH(0.222 0.0286 27). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.262,
+      0.0455,
+      27
+     ],
+     "hex": "#381b18"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 3). OKLCH(0.262 0.0455 27). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.292,
+      0.0585,
+      27
+     ],
+     "hex": "#451f1b"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 4). OKLCH(0.292 0.0585 27). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.325,
+      0.0715,
+      27
+     ],
+     "hex": "#53241f"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 5). OKLCH(0.325 0.0715 27). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.365,
+      0.0845,
+      27
+     ],
+     "hex": "#642a25"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 6). OKLCH(0.365 0.0845 27). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.425,
+      0.1014,
+      27
+     ],
+     "hex": "#7d352f"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 7). OKLCH(0.425 0.1014 27). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.505,
+      0.1144,
+      27
+     ],
+     "hex": "#9b4740"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 8). OKLCH(0.505 0.1144 27). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.7,
+      0.13,
+      27
+     ],
+     "hex": "#e47c72"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 9). OKLCH(0.7 0.13 27). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.75,
+      0.1235,
+      27
+     ],
+     "hex": "#f28e83"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 10). OKLCH(0.75 0.1235 27). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.81,
+      0.1077,
+      27
+     ],
+     "hex": "#ffa69b"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 11). OKLCH(0.81 0.1077 27). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.935,
+      0.0328,
+      27
+     ],
+     "hex": "#ffe2de"
+    },
+    "$description": "Primitive (danger dark-tuned ramp, step 12). OKLCH(0.935 0.0328 27). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "info": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.988,
+      0.0059,
+      250
+     ],
+     "hex": "#f8fbff"
+    },
+    "$description": "Primitive (info light ramp, step 1). OKLCH(0.988 0.0059 250). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.968,
+      0.0157,
+      250
+     ],
+     "hex": "#edf6ff"
+    },
+    "$description": "Primitive (info light ramp, step 2). OKLCH(0.968 0.0157 250). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.94,
+      0.0298,
+      250
+     ],
+     "hex": "#ddedff"
+    },
+    "$description": "Primitive (info light ramp, step 3). OKLCH(0.94 0.0298 250). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.91,
+      0.0452,
+      250
+     ],
+     "hex": "#cbe4ff"
+    },
+    "$description": "Primitive (info light ramp, step 4). OKLCH(0.91 0.0452 250). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.875,
+      0.0637,
+      250
+     ],
+     "hex": "#b7daff"
+    },
+    "$description": "Primitive (info light ramp, step 5). OKLCH(0.875 0.0637 250). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.825,
+      0.0909,
+      250
+     ],
+     "hex": "#98cbff"
+    },
+    "$description": "Primitive (info light ramp, step 6). OKLCH(0.825 0.0909 250). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.755,
+      0.126,
+      250
+     ],
+     "hex": "#6eb5fc"
+    },
+    "$description": "Primitive (info light ramp, step 7). OKLCH(0.755 0.126 250). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.65,
+      0.14,
+      250
+     ],
+     "hex": "#4393e1"
+    },
+    "$description": "Primitive (info light ramp, step 8). OKLCH(0.65 0.14 250). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.545,
+      0.14,
+      250
+     ],
+     "hex": "#1d73be"
+    },
+    "$description": "Primitive (info light ramp, step 9). OKLCH(0.545 0.14 250). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.495,
+      0.133,
+      250
+     ],
+     "hex": "#0f64aa"
+    },
+    "$description": "Primitive (info light ramp, step 10). OKLCH(0.495 0.133 250). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.47,
+      0.133,
+      250
+     ],
+     "hex": "#005da1"
+    },
+    "$description": "Primitive (info light ramp, step 11). OKLCH(0.47 0.133 250). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.3,
+      0.084,
+      250
+     ],
+     "hex": "#012f56"
+    },
+    "$description": "Primitive (info light ramp, step 12). OKLCH(0.3 0.084 250). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "info-dark": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.195,
+      0.018,
+      250
+     ],
+     "hex": "#0f161d"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 1). OKLCH(0.195 0.018 250). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.222,
+      0.0264,
+      250
+     ],
+     "hex": "#111c27"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 2). OKLCH(0.222 0.0264 250). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.262,
+      0.042,
+      250
+     ],
+     "hex": "#142638"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 3). OKLCH(0.262 0.042 250). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.292,
+      0.054,
+      250
+     ],
+     "hex": "#152d46"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 4). OKLCH(0.292 0.054 250). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.325,
+      0.066,
+      250
+     ],
+     "hex": "#173654"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 5). OKLCH(0.325 0.066 250). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.365,
+      0.078,
+      250
+     ],
+     "hex": "#1a4066"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 6). OKLCH(0.365 0.078 250). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.425,
+      0.0936,
+      250
+     ],
+     "hex": "#20517f"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 7). OKLCH(0.425 0.0936 250). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.505,
+      0.1056,
+      250
+     ],
+     "hex": "#2f689e"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 8). OKLCH(0.505 0.1056 250). Never referenced by components — use a color-* semantic token."
+   },
+   "9": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.7,
+      0.12,
+      250
+     ],
+     "hex": "#61a3e6"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 9). OKLCH(0.7 0.12 250). Never referenced by components — use a color-* semantic token."
+   },
+   "10": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.75,
+      0.114,
+      250
+     ],
+     "hex": "#74b3f3"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 10). OKLCH(0.75 0.114 250). Never referenced by components — use a color-* semantic token."
+   },
+   "11": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.81,
+      0.0993,
+      250
+     ],
+     "hex": "#8fc6ff"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 11). OKLCH(0.81 0.0993 250). Never referenced by components — use a color-* semantic token."
+   },
+   "12": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.935,
+      0.0324,
+      250
+     ],
+     "hex": "#daecff"
+    },
+    "$description": "Primitive (info dark-tuned ramp, step 12). OKLCH(0.935 0.0324 250). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "viz": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.5,
+      0.085,
+      208
+     ],
+     "hex": "#04707c"
+    },
+    "$description": "Primitive (categorical 1: ink-teal (accent)). OKLCH(0.5 0.085 208). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.65,
+      0.1351,
+      100
+     ],
+     "hex": "#a39000"
+    },
+    "$description": "Primitive (categorical 2: olive yellow). OKLCH(0.65 0.1351 100). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.6,
+      0.16,
+      250
+     ],
+     "hex": "#1a83db"
+    },
+    "$description": "Primitive (categorical 3: azure). OKLCH(0.6 0.16 250). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.4,
+      0.0938,
+      60
+     ],
+     "hex": "#6b3900"
+    },
+    "$description": "Primitive (categorical 4: umber / copper). OKLCH(0.4 0.0938 60). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.4,
+      0.16,
+      290
+     ],
+     "hex": "#4b2e96"
+    },
+    "$description": "Primitive (categorical 5: indigo). OKLCH(0.4 0.16 290). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.55,
+      0.16,
+      30
+     ],
+     "hex": "#bd4334"
+    },
+    "$description": "Primitive (categorical 6: vermilion / coral). OKLCH(0.55 0.16 30). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.6,
+      0.02,
+      130
+     ],
+     "hex": "#7c8376"
+    },
+    "$description": "Primitive (categorical 7: sage grey). OKLCH(0.6 0.02 130). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.6,
+      0.16,
+      330
+     ],
+     "hex": "#b357ad"
+    },
+    "$description": "Primitive (categorical 8: orchid / mauve). OKLCH(0.6 0.16 330). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "viz-dark": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.72,
+      0.09,
+      208
+     ],
+     "hex": "#57b4c2"
+    },
+    "$description": "Primitive (categorical 1 (dark-tuned): ink-teal (accent)). OKLCH(0.72 0.09 208). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.82,
+      0.12,
+      90
+     ],
+     "hex": "#e2c162"
+    },
+    "$description": "Primitive (categorical 2 (dark-tuned): olive yellow). OKLCH(0.82 0.12 90). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.82,
+      0.1,
+      240
+     ],
+     "hex": "#86cdff"
+    },
+    "$description": "Primitive (categorical 3 (dark-tuned): azure). OKLCH(0.82 0.1 240). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.62,
+      0.14,
+      50
+     ],
+     "hex": "#c7692c"
+    },
+    "$description": "Primitive (categorical 4 (dark-tuned): umber / copper). OKLCH(0.62 0.14 50). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.62,
+      0.14,
+      280
+     ],
+     "hex": "#777ad8"
+    },
+    "$description": "Primitive (categorical 5 (dark-tuned): indigo). OKLCH(0.62 0.14 280). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.72,
+      0.12,
+      20
+     ],
+     "hex": "#e68485"
+    },
+    "$description": "Primitive (categorical 6 (dark-tuned): vermilion / coral). OKLCH(0.72 0.12 20). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.82,
+      0.04,
+      140
+     ],
+     "hex": "#b7cbb3"
+    },
+    "$description": "Primitive (categorical 7 (dark-tuned): sage grey). OKLCH(0.82 0.04 140). Never referenced by components — use a color-* semantic token."
+   },
+   "8": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.62,
+      0.08,
+      330
+     ],
+     "hex": "#a2759d"
+    },
+    "$description": "Primitive (categorical 8 (dark-tuned): orchid / mauve). OKLCH(0.62 0.08 330). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "div": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.45,
+      0.1274,
+      250
+     ],
+     "hex": "#005798"
+    },
+    "$description": "Primitive (diverging 1 (blue → neutral → orange)). OKLCH(0.45 0.1274 250). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.62,
+      0.1,
+      248
+     ],
+     "hex": "#528bc0"
+    },
+    "$description": "Primitive (diverging 2 (blue → neutral → orange)). OKLCH(0.62 0.1 248). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.82,
+      0.045,
+      245
+     ],
+     "hex": "#adc8e0"
+    },
+    "$description": "Primitive (diverging 3 (blue → neutral → orange)). OKLCH(0.82 0.045 245). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.93,
+      0.004,
+      70
+     ],
+     "hex": "#eae7e5"
+    },
+    "$description": "Primitive (diverging 4 (blue → neutral → orange)). OKLCH(0.93 0.004 70). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.84,
+      0.05,
+      62
+     ],
+     "hex": "#e3c4aa"
+    },
+    "$description": "Primitive (diverging 5 (blue → neutral → orange)). OKLCH(0.84 0.05 62). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.7,
+      0.11,
+      55
+     ],
+     "hex": "#d38b59"
+    },
+    "$description": "Primitive (diverging 6 (blue → neutral → orange)). OKLCH(0.7 0.11 55). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.55,
+      0.13,
+      45
+     ],
+     "hex": "#ae5528"
+    },
+    "$description": "Primitive (diverging 7 (blue → neutral → orange)). OKLCH(0.55 0.13 45). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "div-dark": {
+   "1": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.8,
+      0.1,
+      245
+     ],
+     "hex": "#86c5fa"
+    },
+    "$description": "Primitive (diverging 1, dark-tuned). OKLCH(0.8 0.1 245). Never referenced by components — use a color-* semantic token."
+   },
+   "2": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.64,
+      0.1,
+      248
+     ],
+     "hex": "#5891c6"
+    },
+    "$description": "Primitive (diverging 2, dark-tuned). OKLCH(0.64 0.1 248). Never referenced by components — use a color-* semantic token."
+   },
+   "3": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.42,
+      0.07,
+      250
+     ],
+     "hex": "#2e5072"
+    },
+    "$description": "Primitive (diverging 3, dark-tuned). OKLCH(0.42 0.07 250). Never referenced by components — use a color-* semantic token."
+   },
+   "4": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.3,
+      0.006,
+      70
+     ],
+     "hex": "#302d2b"
+    },
+    "$description": "Primitive (diverging 4, dark-tuned). OKLCH(0.3 0.006 70). Never referenced by components — use a color-* semantic token."
+   },
+   "5": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.44,
+      0.07,
+      55
+     ],
+     "hex": "#70482b"
+    },
+    "$description": "Primitive (diverging 5, dark-tuned). OKLCH(0.44 0.07 55). Never referenced by components — use a color-* semantic token."
+   },
+   "6": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.66,
+      0.12,
+      55
+     ],
+     "hex": "#ca7d44"
+    },
+    "$description": "Primitive (diverging 6, dark-tuned). OKLCH(0.66 0.12 55). Never referenced by components — use a color-* semantic token."
+   },
+   "7": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "oklch",
+     "components": [
+      0.82,
+      0.11,
+      62
+     ],
+     "hex": "#f8b478"
+    },
+    "$description": "Primitive (diverging 7, dark-tuned). OKLCH(0.82 0.11 62). Never referenced by components — use a color-* semantic token."
+   }
+  },
+  "scrim": {
+   "light": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.1294,
+      0.1137,
+      0.102
+     ],
+     "alpha": 0.48,
+     "hex": "#211d1a"
+    },
+    "$description": "Primitive alpha."
+   },
+   "dark": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.0235,
+      0.0196,
+      0.0157
+     ],
+     "alpha": 0.64,
+     "hex": "#060504"
+    },
+    "$description": "Primitive alpha."
+   },
+   "hc": {
+    "$type": "color",
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0,
+      0,
+      0
+     ],
+     "alpha": 0.8,
+     "hex": "#000000"
+    },
+    "$description": "Primitive alpha."
+   }
+  },
+  "transparent": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0,
+     0,
+     0
+    ],
+    "alpha": 0,
+    "hex": "#000000"
+   },
+   "$description": "Primitive alpha."
+  }
+ },
+ "space": {
+  "0": {
+   "$type": "dimension",
+   "$value": {
+    "value": 0,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 0px."
+  },
+  "2": {
+   "$type": "dimension",
+   "$value": {
+    "value": 2,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 2px."
+  },
+  "4": {
+   "$type": "dimension",
+   "$value": {
+    "value": 4,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 4px."
+  },
+  "8": {
+   "$type": "dimension",
+   "$value": {
+    "value": 8,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 8px."
+  },
+  "12": {
+   "$type": "dimension",
+   "$value": {
+    "value": 12,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 12px."
+  },
+  "16": {
+   "$type": "dimension",
+   "$value": {
+    "value": 16,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 16px."
+  },
+  "20": {
+   "$type": "dimension",
+   "$value": {
+    "value": 20,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 20px."
+  },
+  "24": {
+   "$type": "dimension",
+   "$value": {
+    "value": 24,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 24px."
+  },
+  "32": {
+   "$type": "dimension",
+   "$value": {
+    "value": 32,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 32px."
+  },
+  "40": {
+   "$type": "dimension",
+   "$value": {
+    "value": 40,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 40px."
+  },
+  "48": {
+   "$type": "dimension",
+   "$value": {
+    "value": 48,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 48px."
+  },
+  "64": {
+   "$type": "dimension",
+   "$value": {
+    "value": 64,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 64px."
+  },
+  "80": {
+   "$type": "dimension",
+   "$value": {
+    "value": 80,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 80px."
+  },
+  "96": {
+   "$type": "dimension",
+   "$value": {
+    "value": 96,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 96px."
+  },
+  "128": {
+   "$type": "dimension",
+   "$value": {
+    "value": 128,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 128px."
+  },
+  "160": {
+   "$type": "dimension",
+   "$value": {
+    "value": 160,
+    "unit": "px"
+   },
+   "$description": "Primitive space step 160px."
+  },
+  "inset": {
+   "xs": {
+    "$type": "dimension",
+    "$value": "{space.4}",
+    "$description": "Padding inside chips, badges, tight tags."
+   },
+   "sm": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Padding in compact (Admin) cells, menu items."
+   },
+   "md": {
+    "$type": "dimension",
+    "$value": "{space.16}",
+    "$description": "Default card/panel padding (Web, APP)."
+   },
+   "lg": {
+    "$type": "dimension",
+    "$value": "{space.24}",
+    "$description": "Dialogs, feature cards, Admin page sections."
+   },
+   "xl": {
+    "$type": "dimension",
+    "$value": "{space.32}",
+    "$description": "Editorial cards, hero panels."
+   }
+  },
+  "stack": {
+   "xs": {
+    "$type": "dimension",
+    "$value": "{space.4}",
+    "$description": "Label → hint, icon → caption."
+   },
+   "sm": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Label → field; related lines."
+   },
+   "md": {
+    "$type": "dimension",
+    "$value": "{space.16}",
+    "$description": "Between form fields; paragraphs."
+   },
+   "lg": {
+    "$type": "dimension",
+    "$value": "{space.24}",
+    "$description": "Between groups inside a section."
+   },
+   "xl": {
+    "$type": "dimension",
+    "$value": "{space.32}",
+    "$description": "Between sub-sections; heading → content block."
+   },
+   "2xl": {
+    "$type": "dimension",
+    "$value": "{space.48}",
+    "$description": "Between major blocks (Admin, APP)."
+   },
+   "3xl": {
+    "$type": "dimension",
+    "$value": "{space.64}",
+    "$description": "Between page sections in Admin/APP. Web uses space-section-*."
+   }
+  },
+  "inline": {
+   "xs": {
+    "$type": "dimension",
+    "$value": "{space.4}",
+    "$description": "Icon ↔ label in compact controls."
+   },
+   "sm": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Icon ↔ label in buttons; chip gaps."
+   },
+   "md": {
+    "$type": "dimension",
+    "$value": "{space.12}",
+    "$description": "Between buttons in a group."
+   },
+   "lg": {
+    "$type": "dimension",
+    "$value": "{space.16}",
+    "$description": "Between toolbar clusters."
+   },
+   "xl": {
+    "$type": "dimension",
+    "$value": "{space.24}",
+    "$description": "Between nav items (Web top nav)."
+   }
+  },
+  "section": {
+   "sm": {
+    "$type": "dimension",
+    "$value": {
+     "value": 64,
+     "unit": "px"
+    },
+    "$description": "Between related Web sections. Fluid 40→64px.",
+    "$extensions": {
+     "com.ak-core": {
+      "css": "clamp(2.5rem, 2rem + 2.2222vw, 4rem)"
+     }
+    }
+   },
+   "md": {
+    "$type": "dimension",
+    "$value": {
+     "value": 96,
+     "unit": "px"
+    },
+    "$description": "Default vertical rhythm between Web page sections. Fluid 56→96px.",
+    "$extensions": {
+     "com.ak-core": {
+      "css": "clamp(3.5rem, 2.6667rem + 3.7037vw, 6rem)"
+     }
+    }
+   },
+   "lg": {
+    "$type": "dimension",
+    "$value": {
+     "value": 160,
+     "unit": "px"
+    },
+    "$description": "Hero → first section; before the footer CTA band. Fluid 72→160px.",
+    "$extensions": {
+     "com.ak-core": {
+      "css": "clamp(4.5rem, 2.6667rem + 8.1481vw, 10rem)"
+     }
+    }
+   }
+  }
+ },
+ "radius": {
+  "none": {
+   "$type": "dimension",
+   "$value": {
+    "value": 0,
+    "unit": "px"
+   },
+   "$description": "Tables, full-bleed media, hairline rules."
+  },
+  "xs": {
+   "$type": "dimension",
+   "$value": {
+    "value": 2,
+    "unit": "px"
+   },
+   "$description": "Kbd, checkbox (refined), tiny targets."
+  },
+  "sm": {
+   "$type": "dimension",
+   "$value": {
+    "value": 4,
+    "unit": "px"
+   },
+   "$description": "Primitive: controls (refined personality)."
+  },
+  "md": {
+   "$type": "dimension",
+   "$value": {
+    "value": 8,
+    "unit": "px"
+   },
+   "$description": "Primitive: cards, popovers."
+  },
+  "lg": {
+   "$type": "dimension",
+   "$value": {
+    "value": 12,
+    "unit": "px"
+   },
+   "$description": "Primitive: dialogs, sheets."
+  },
+  "xl": {
+   "$type": "dimension",
+   "$value": {
+    "value": 20,
+    "unit": "px"
+   },
+   "$description": "Bottom-sheet top corners (APP), hero media."
+  },
+  "full": {
+   "$type": "dimension",
+   "$value": {
+    "value": 9999,
+    "unit": "px"
+   },
+   "$description": "Pills, avatars, switches only."
+  },
+  "control": {
+   "$type": "dimension",
+   "$value": "{radius.sm}",
+   "$description": "Semantic: all form controls and buttons."
+  },
+  "card": {
+   "$type": "dimension",
+   "$value": "{radius.md}",
+   "$description": "Semantic: cards, panels, popovers, menus, toasts."
+  },
+  "dialog": {
+   "$type": "dimension",
+   "$value": "{radius.lg}",
+   "$description": "Semantic: dialogs, drawers, sheets."
+  },
+  "pill": {
+   "$type": "dimension",
+   "$value": "{radius.full}",
+   "$description": "Semantic: status pills, avatar, switch track."
+  }
+ },
+ "size": {
+  "control": {
+   "compact": {
+    "$type": "dimension",
+    "$value": {
+     "value": 32,
+     "unit": "px"
+    },
+    "$description": "Primitive: Admin control height (pointer contexts)."
+   },
+   "default": {
+    "$type": "dimension",
+    "$value": {
+     "value": 40,
+     "unit": "px"
+    },
+    "$description": "Primitive: Web control height."
+   },
+   "touch": {
+    "$type": "dimension",
+    "$value": {
+     "value": 48,
+     "unit": "px"
+    },
+    "$description": "Primitive: APP and mobile-web control height."
+   }
+  },
+  "icon": {
+   "sm": {
+    "$type": "dimension",
+    "$value": {
+     "value": 16,
+     "unit": "px"
+    },
+    "$description": "Icons in compact controls, inline with caption/body-sm."
+   },
+   "md": {
+    "$type": "dimension",
+    "$value": {
+     "value": 20,
+     "unit": "px"
+    },
+    "$description": "Default icon in buttons, fields, nav (Web, Admin)."
+   },
+   "lg": {
+    "$type": "dimension",
+    "$value": {
+     "value": 24,
+     "unit": "px"
+    },
+    "$description": "APP icons, tab bar."
+   },
+   "xl": {
+    "$type": "dimension",
+    "$value": {
+     "value": 32,
+     "unit": "px"
+    },
+    "$description": "Feature icons, permission priming, empty states."
+   }
+  },
+  "target": {
+   "touch": {
+    "$type": "dimension",
+    "$value": {
+     "value": 44,
+     "unit": "px"
+    },
+    "$description": "Minimum touch target (APP, mobile web). Grow hit area with padding."
+   },
+   "pointer": {
+    "$type": "dimension",
+    "$value": {
+     "value": 24,
+     "unit": "px"
+    },
+    "$description": "Minimum pointer target (WCAG 2.5.8) — Admin only, with spacing."
+   }
+  },
+  "stroke": {
+   "icon": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1.5,
+     "unit": "px"
+    },
+    "$description": "Icon stroke on the 24px grid."
+   }
+  },
+  "underline": {
+   "offset": {
+    "$type": "number",
+    "$value": 0.18,
+    "$description": "Link underline offset (relative to the text size).",
+    "$extensions": {
+     "com.ak-core": {
+      "css": "0.18em",
+      "unit": "em"
+     }
+    }
+   }
+  },
+  "visually": {
+   "hidden": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1,
+     "unit": "px"
+    },
+    "$description": "Box of the screen-reader-only utility (.ak-sr-only). Never visible UI."
+   }
+  },
+  "mark": {
+   "$type": "dimension",
+   "$value": {
+    "value": 18,
+    "unit": "px"
+   },
+   "$description": "Checkbox and radio box."
+  },
+  "tooltip": {
+   "$type": "dimension",
+   "$value": {
+    "value": 280,
+    "unit": "px"
+   },
+   "$description": "Tooltip max inline size."
+  },
+  "popover": {
+   "$type": "dimension",
+   "$value": {
+    "value": 320,
+    "unit": "px"
+   },
+   "$description": "Popover, menu and combobox listbox min/max inline size."
+  },
+  "toast": {
+   "$type": "dimension",
+   "$value": {
+    "value": 400,
+    "unit": "px"
+   },
+   "$description": "Toast max inline size (full width below 768px)."
+  },
+  "field": {
+   "$type": "dimension",
+   "$value": {
+    "value": 480,
+    "unit": "px"
+   },
+   "$description": "Max inline size of single text fields in forms."
+  },
+  "dialog": {
+   "sm": {
+    "$type": "dimension",
+    "$value": {
+     "value": 400,
+     "unit": "px"
+    },
+    "$description": "Confirmation dialogs."
+   },
+   "md": {
+    "$type": "dimension",
+    "$value": {
+     "value": 560,
+     "unit": "px"
+    },
+    "$description": "Form dialogs (up to about six fields)."
+   },
+   "lg": {
+    "$type": "dimension",
+    "$value": {
+     "value": 720,
+     "unit": "px"
+    },
+    "$description": "Rich dialogs; anything larger becomes a page."
+   }
+  },
+  "otp": {
+   "tracking": {
+    "$type": "number",
+    "$value": 0.6,
+    "$description": "Letter spacing that turns a single one-time-code input into evenly spaced digits.",
+    "$extensions": {
+     "com.ak-core": {
+      "css": "0.6em",
+      "unit": "em"
+     }
+    }
+   },
+   "digits": {
+    "$type": "number",
+    "$value": 6,
+    "$description": "Inline size of the six digits of a one-time code in the mono face (relative to the font; plus six × size-otp-tracking).",
+    "$extensions": {
+     "com.ak-core": {
+      "css": "6ch",
+      "unit": "ch"
+     }
+    }
+   }
+  },
+  "avatar": {
+   "xs": {
+    "$type": "dimension",
+    "$value": {
+     "value": 24,
+     "unit": "px"
+    },
+    "$description": "Avatar in dense rows and avatar groups."
+   },
+   "sm": {
+    "$type": "dimension",
+    "$value": {
+     "value": 32,
+     "unit": "px"
+    },
+    "$description": "Avatar in lists and tables."
+   },
+   "md": {
+    "$type": "dimension",
+    "$value": {
+     "value": 40,
+     "unit": "px"
+    },
+    "$description": "Avatar in cards and headers."
+   },
+   "lg": {
+    "$type": "dimension",
+    "$value": {
+     "value": 64,
+     "unit": "px"
+    },
+    "$description": "Avatar on profile pages."
+   }
+  },
+  "slider": {
+   "track": {
+    "$type": "dimension",
+    "$value": {
+     "value": 4,
+     "unit": "px"
+    },
+    "$description": "Slider track thickness."
+   },
+   "thumb": {
+    "$type": "dimension",
+    "$value": {
+     "value": 20,
+     "unit": "px"
+    },
+    "$description": "Slider thumb (hit area grows to the touch target on touch density)."
+   }
+  },
+  "chart": {
+   "$type": "dimension",
+   "$value": {
+    "value": 240,
+    "unit": "px"
+   },
+   "$description": "Default plot height of reference charts."
+  },
+  "dash": {
+   "length": {
+    "$type": "dimension",
+    "$value": {
+     "value": 4,
+     "unit": "px"
+    },
+    "$description": "Dash length of a dashed chart series (target, forecast)."
+   },
+   "gap": {
+    "$type": "dimension",
+    "$value": {
+     "value": 3,
+     "unit": "px"
+    },
+    "$description": "Gap between dashes of a dashed chart series."
+   }
+  },
+  "side": {
+   "panel": {
+    "$type": "dimension",
+    "$value": {
+     "value": 480,
+     "unit": "px"
+    },
+    "$description": "Side drawer (Admin detail panel); full width below 768px."
+   }
+  },
+  "progress": {
+   "$type": "dimension",
+   "$value": {
+    "value": 8,
+    "unit": "px"
+   },
+   "$description": "Linear progress bar thickness."
+  },
+  "chat": {
+   "$type": "dimension",
+   "$value": {
+    "value": 720,
+    "unit": "px"
+   },
+   "$description": "Max inline size of the assistant chat column."
+  },
+  "logo": {
+   "$type": "dimension",
+   "$value": {
+    "value": 32,
+    "unit": "px"
+   },
+   "$description": "Logo strip item height."
+  },
+  "fab": {
+   "$type": "dimension",
+   "$value": {
+    "value": 56,
+    "unit": "px"
+   },
+   "$description": "Floating action button (APP)."
+  },
+  "tabbar": {
+   "$type": "dimension",
+   "$value": {
+    "value": 64,
+    "unit": "px"
+   },
+   "$description": "Bottom tab bar height before the safe-area inset."
+  },
+  "grabber": {
+   "$type": "dimension",
+   "$value": {
+    "value": 36,
+    "unit": "px"
+   },
+   "$description": "Bottom sheet grabber width."
+  },
+  "phone": {
+   "$type": "dimension",
+   "$value": {
+    "value": 390,
+    "unit": "px"
+   },
+   "$description": "Reference phone width for APP previews and QA (not a layout limit)."
+  },
+  "sidebar": {
+   "expanded": {
+    "$type": "dimension",
+    "$value": {
+     "value": 272,
+     "unit": "px"
+    },
+    "$description": "Admin sidebar, expanded (was size-sidebar before 1.0.0)."
+   },
+   "rail": {
+    "$type": "dimension",
+    "$value": {
+     "value": 64,
+     "unit": "px"
+    },
+    "$description": "Admin sidebar, collapsed to an icon rail (labels move to tooltips)."
+   }
+  },
+  "drawer": {
+   "$type": "dimension",
+   "$value": {
+    "value": 320,
+    "unit": "px"
+   },
+   "$description": "Mobile navigation drawer (max; never wider than 100% minus a 48px tap-out edge)."
+  },
+  "palette": {
+   "$type": "dimension",
+   "$value": {
+    "value": 640,
+    "unit": "px"
+   },
+   "$description": "Command palette inline size."
+  },
+  "nav": {
+   "panel": {
+    "$type": "dimension",
+    "$value": {
+     "value": 560,
+     "unit": "px"
+    },
+    "$description": "Top-nav disclosure panel max inline size."
+   }
+  }
+ },
+ "border": {
+  "width": {
+   "hairline": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1,
+     "unit": "px"
+    },
+    "$description": "Hairline rules and dividers (1px everywhere; lightness, not sub-pixels, makes it fine)."
+   },
+   "default": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1,
+     "unit": "px"
+    },
+    "$description": "Card, field, button outlines."
+   },
+   "control": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1,
+     "unit": "px"
+    },
+    "$description": "Form controls and buttons; HC modes override to 2px."
+   },
+   "strong": {
+    "$type": "dimension",
+    "$value": {
+     "value": 2,
+     "unit": "px"
+    },
+    "$description": "HC control borders; selected-state outlines."
+   },
+   "focus": {
+    "$type": "dimension",
+    "$value": {
+     "value": 2,
+     "unit": "px"
+    },
+    "$description": "Focus ring width (outer)."
+   }
+  }
+ },
+ "focus-ring": {
+  "offset": {
+   "$type": "dimension",
+   "$value": {
+    "value": 2,
+    "unit": "px"
+   },
+   "$description": "Gap between control and focus ring, filled by color-focus-ring-inner."
+  }
+ },
+ "blur": {
+  "sm": {
+   "$type": "dimension",
+   "$value": {
+    "value": 8,
+    "unit": "px"
+   },
+   "$description": "Sticky top bar backdrop (Web only) over a ≥ 92% opaque fill; off under prefers-reduced-transparency and in HC."
+  },
+  "md": {
+   "$type": "dimension",
+   "$value": {
+    "value": 16,
+    "unit": "px"
+   },
+   "$description": "Scrim blur behind APP bottom sheets (optional); same fallbacks."
+  }
+ },
+ "opacity": {
+  "0": {
+   "$type": "number",
+   "$value": 0,
+   "$description": "Hidden (pre-enter state)."
+  },
+  "100": {
+   "$type": "number",
+   "$value": 1,
+   "$description": "Visible."
+  },
+  "disabled-media": {
+   "$type": "number",
+   "$value": 0.48,
+   "$description": "Disabled images/media only. Text and controls use color-*-disabled."
+  },
+  "skeleton": {
+   "$type": "number",
+   "$value": 0.64,
+   "$description": "Skeleton shimmer peak."
+  }
+ },
+ "z": {
+  "base": {
+   "$type": "number",
+   "$value": 0,
+   "$description": "Normal flow."
+  },
+  "raised": {
+   "$type": "number",
+   "$value": 1,
+   "$description": "Overlapping card, sticky table column."
+  },
+  "sticky": {
+   "$type": "number",
+   "$value": 100,
+   "$description": "Sticky headers, top bar, Admin sidebar."
+  },
+  "dropdown": {
+   "$type": "number",
+   "$value": 1000,
+   "$description": "Menus, selects, comboboxes."
+  },
+  "overlay": {
+   "$type": "number",
+   "$value": 1100,
+   "$description": "Scrim."
+  },
+  "modal": {
+   "$type": "number",
+   "$value": 1200,
+   "$description": "Dialogs, drawers, sheets."
+  },
+  "popover": {
+   "$type": "number",
+   "$value": 1300,
+   "$description": "Popovers opened inside modals."
+  },
+  "toast": {
+   "$type": "number",
+   "$value": 1400,
+   "$description": "Toasts."
+  },
+  "tooltip": {
+   "$type": "number",
+   "$value": 1500,
+   "$description": "Tooltips (always top)."
+  }
+ },
+ "font": {
+  "weight": {
+   "display": {
+    "$type": "fontWeight",
+    "$value": 380,
+    "$description": "Display face (Fraunces) at large sizes: optical weight between light and regular."
+   },
+   "regular": {
+    "$type": "fontWeight",
+    "$value": 400,
+    "$description": "Body text, muted meta."
+   },
+   "medium": {
+    "$type": "fontWeight",
+    "$value": 500,
+    "$description": "Labels, table headers, nav items."
+   },
+   "semibold": {
+    "$type": "fontWeight",
+    "$value": 600,
+    "$description": "Selected, current and emphasised UI text; headings in components."
+   },
+   "bold": {
+    "$type": "fontWeight",
+    "$value": 700,
+    "$description": "Search-match highlight and rare strong emphasis."
+   }
+  },
+  "display": {
+   "$type": "fontFamily",
+   "$value": [
+    "Fraunces",
+    "Amiri",
+    "Noto Naskh Arabic",
+    "Georgia",
+    "Times New Roman",
+    "serif"
+   ],
+   "$description": "display family stack (Latin face first; Arabic falls through)."
+  },
+  "text": {
+   "$type": "fontFamily",
+   "$value": [
+    "IBM Plex Sans",
+    "IBM Plex Sans Arabic",
+    "Segoe UI",
+    "Geeza Pro",
+    "Noto Sans Arabic",
+    "Tahoma",
+    "system-ui",
+    "sans-serif"
+   ],
+   "$description": "text family stack (Latin face first; Arabic falls through)."
+  },
+  "mono": {
+   "$type": "fontFamily",
+   "$value": [
+    "IBM Plex Mono",
+    "IBM Plex Sans Arabic",
+    "ui-monospace",
+    "Menlo",
+    "Consolas",
+    "monospace"
+   ],
+   "$description": "mono family stack (Latin face first; Arabic falls through)."
+  }
+ },
+ "line": {
+  "height": {
+   "none": {
+    "$type": "number",
+    "$value": 1,
+    "$description": "Icons, single-line numerals, badges."
+   },
+   "tight": {
+    "$type": "number",
+    "$value": 1.2,
+    "$description": "Compact headings inside components."
+   },
+   "normal": {
+    "$type": "number",
+    "$value": 1.5,
+    "$description": "Body text in components."
+   },
+   "relaxed": {
+    "$type": "number",
+    "$value": 1.6,
+    "$description": "Code and long help text."
+   },
+   "arabic": {
+    "$type": "number",
+    "$value": 1.75,
+    "$description": "Default for Arabic running text (taller ascenders and dots)."
+   },
+   "snug": {
+    "$type": "number",
+    "$value": 1.4,
+    "$description": "Specimen meta and dense captions."
+   }
+  }
+ },
+ "bp": {
+  "xs": {
+   "$type": "dimension",
+   "$value": {
+    "value": 400,
+    "unit": "px"
+   },
+   "$description": "Small phones: Web header moves its secondary action into the menu."
+  },
+  "sm": {
+   "$type": "dimension",
+   "$value": {
+    "value": 480,
+    "unit": "px"
+   },
+   "$description": "Large phones."
+  },
+  "md": {
+   "$type": "dimension",
+   "$value": {
+    "value": 768,
+    "unit": "px"
+   },
+   "$description": "Tablet: 8-column grid starts."
+  },
+  "lg": {
+   "$type": "dimension",
+   "$value": {
+    "value": 1024,
+    "unit": "px"
+   },
+   "$description": "Desktop: 12 columns; Admin sidebar docks."
+  },
+  "xl": {
+   "$type": "dimension",
+   "$value": {
+    "value": 1280,
+    "unit": "px"
+   },
+   "$description": "Admin primary width."
+  },
+  "2xl": {
+   "$type": "dimension",
+   "$value": {
+    "value": 1440,
+    "unit": "px"
+   },
+   "$description": "Wide desktop; fluid type reaches max."
+  },
+  "3xl": {
+   "$type": "dimension",
+   "$value": {
+    "value": 1920,
+    "unit": "px"
+   },
+   "$description": "Large screens: content stays capped."
+  }
+ },
+ "container": {
+  "prose": {
+   "$type": "number",
+   "$value": 68,
+   "$description": "Article body (Latin).",
+   "$extensions": {
+    "com.ak-core": {
+     "css": "68ch",
+     "unit": "ch"
+    }
+   }
+  },
+  "prose-ar": {
+   "$type": "dimension",
+   "$value": {
+    "value": 36,
+    "unit": "rem"
+   },
+   "$description": "Article body in Arabic (≈ 50–65 characters; rem because ch measures the Latin zero)."
+  },
+  "content": {
+   "$type": "dimension",
+   "$value": {
+    "value": 1200,
+    "unit": "px"
+   },
+   "$description": "Default Web content width."
+  },
+  "wide": {
+   "$type": "dimension",
+   "$value": {
+    "value": 1440,
+    "unit": "px"
+   },
+   "$description": "Wide Web sections, Admin max content."
+  },
+  "full": {
+   "$type": "number",
+   "$value": 100,
+   "$description": "Full-bleed media and bands.",
+   "$extensions": {
+    "com.ak-core": {
+     "css": "100%",
+     "unit": "%"
+    }
+   }
+  }
+ },
+ "grid": {
+  "columns": {
+   "mobile": {
+    "$type": "number",
+    "$value": 4,
+    "$description": "< 768px."
+   },
+   "tablet": {
+    "$type": "number",
+    "$value": 8,
+    "$description": "768–1023px."
+   },
+   "desktop": {
+    "$type": "number",
+    "$value": 12,
+    "$description": "≥ 1024px."
+   }
+  },
+  "gutter": {
+   "mobile": {
+    "$type": "dimension",
+    "$value": {
+     "value": 16,
+     "unit": "px"
+    },
+    "$description": "Column gap < 768px."
+   },
+   "tablet": {
+    "$type": "dimension",
+    "$value": {
+     "value": 24,
+     "unit": "px"
+    },
+    "$description": "Column gap 768–1439px."
+   },
+   "desktop": {
+    "$type": "dimension",
+    "$value": {
+     "value": 32,
+     "unit": "px"
+    },
+    "$description": "Column gap ≥ 1440px."
+   }
+  },
+  "margin": {
+   "mobile": {
+    "$type": "dimension",
+    "$value": {
+     "value": 20,
+     "unit": "px"
+    },
+    "$description": "Page side margin < 768px (logical inline)."
+   },
+   "tablet": {
+    "$type": "dimension",
+    "$value": {
+     "value": 32,
+     "unit": "px"
+    },
+    "$description": "768–1023px."
+   },
+   "desktop": {
+    "$type": "dimension",
+    "$value": {
+     "value": 48,
+     "unit": "px"
+    },
+    "$description": "1024–1439px."
+   },
+   "wide": {
+    "$type": "dimension",
+    "$value": {
+     "value": 80,
+     "unit": "px"
+    },
+    "$description": "≥ 1440px (Web editorial)."
+   }
+  }
+ },
+ "duration": {
+  "instant": {
+   "$type": "duration",
+   "$value": {
+    "value": 0,
+    "unit": "ms"
+   },
+   "$description": "Reduced-motion substitute; state swaps."
+  },
+  "fast": {
+   "$type": "duration",
+   "$value": {
+    "value": 120,
+    "unit": "ms"
+   },
+   "$description": "Hover, press, focus, small fades; all exits."
+  },
+  "base": {
+   "$type": "duration",
+   "$value": {
+    "value": 200,
+    "unit": "ms"
+   },
+   "$description": "Small enters (menus, tooltips), list insert."
+  },
+  "slow": {
+   "$type": "duration",
+   "$value": {
+    "value": 320,
+    "unit": "ms"
+   },
+   "$description": "Overlay enters (dialog, drawer, sheet)."
+  },
+  "deliberate": {
+   "$type": "duration",
+   "$value": {
+    "value": 480,
+    "unit": "ms"
+   },
+   "$description": "Large layout changes; Web hero reveal."
+  },
+  "page": {
+   "$type": "duration",
+   "$value": {
+    "value": 600,
+    "unit": "ms"
+   },
+   "$description": "Route transitions (View Transitions)."
+  },
+  "loop": {
+   "$type": "duration",
+   "$value": {
+    "value": 900,
+    "unit": "ms"
+   },
+   "$description": "Spinner rotation — the only looping motion; replaced by a static mark under reduced motion."
+  }
+ },
+ "motion": {
+  "duration": {
+   "enter": {
+    "$type": "duration",
+    "$value": "{duration.base}",
+    "$description": "Semantic: default enter."
+   },
+   "exit": {
+    "$type": "duration",
+    "$value": "{duration.fast}",
+    "$description": "Semantic: exits are quicker than enters."
+   },
+   "feedback": {
+    "$type": "duration",
+    "$value": "{duration.fast}",
+    "$description": "Semantic: hover/press/toggle feedback."
+   },
+   "overlay": {
+    "$type": "duration",
+    "$value": "{duration.slow}",
+    "$description": "Semantic: overlay enter."
+   }
+  },
+  "stagger": {
+   "$type": "duration",
+   "$value": {
+    "value": 40,
+    "unit": "ms"
+   },
+   "$description": "Per-item stagger, max 6 items."
+  },
+  "easing": {
+   "enter": {
+    "$type": "cubicBezier",
+    "$value": "{easing.decelerate}",
+    "$description": "Semantic: enters."
+   },
+   "exit": {
+    "$type": "cubicBezier",
+    "$value": "{easing.accelerate}",
+    "$description": "Semantic: exits."
+   }
+  },
+  "spring": {
+   "gentle": {
+    "stiffness": {
+     "$type": "number",
+     "$value": 170,
+     "$description": "Large surfaces: sheets, drawers, page panels (APP + Web gestures). Spring stiffness (critically damped)."
+    },
+    "damping": {
+     "$type": "number",
+     "$value": 26.08,
+     "$description": "Damping = 2·√(k·m) → ζ = 1, zero overshoot."
+    },
+    "mass": {
+     "$type": "number",
+     "$value": 1,
+     "$description": "Mass."
+    },
+    "settle": {
+     "$type": "duration",
+     "$value": {
+      "value": 709,
+      "unit": "ms"
+     },
+     "$description": "Settle time (99.9%).",
+     "$extensions": {
+      "com.ak-core": {
+       "cssEasing": "linear(0, 0.107 6%, 0.304 12%, 0.552 20%, 0.764 30%, 0.899 42%, 0.965 56%, 0.990 72%, 1)"
+      }
+     }
+    }
+   },
+   "standard": {
+    "stiffness": {
+     "$type": "number",
+     "$value": 380,
+     "$description": "Default for gesture-driven moves: swipe settle, drag release, toggles. Spring stiffness (critically damped)."
+    },
+    "damping": {
+     "$type": "number",
+     "$value": 38.99,
+     "$description": "Damping = 2·√(k·m) → ζ = 1, zero overshoot."
+    },
+    "mass": {
+     "$type": "number",
+     "$value": 1,
+     "$description": "Mass."
+    },
+    "settle": {
+     "$type": "duration",
+     "$value": {
+      "value": 474,
+      "unit": "ms"
+     },
+     "$description": "Settle time (99.9%).",
+     "$extensions": {
+      "com.ak-core": {
+       "cssEasing": "linear(0, 0.107 6%, 0.304 12%, 0.551 20%, 0.764 30%, 0.899 42%, 0.965 56%, 0.990 72%, 1)"
+      }
+     }
+    }
+   },
+   "snappy": {
+    "stiffness": {
+     "$type": "number",
+     "$value": 700,
+     "$description": "Small controls: switch thumb, segmented indicator, chips. Spring stiffness (critically damped)."
+    },
+    "damping": {
+     "$type": "number",
+     "$value": 52.92,
+     "$description": "Damping = 2·√(k·m) → ζ = 1, zero overshoot."
+    },
+    "mass": {
+     "$type": "number",
+     "$value": 1,
+     "$description": "Mass."
+    },
+    "settle": {
+     "$type": "duration",
+     "$value": {
+      "value": 349,
+      "unit": "ms"
+     },
+     "$description": "Settle time (99.9%).",
+     "$extensions": {
+      "com.ak-core": {
+       "cssEasing": "linear(0, 0.107 6%, 0.304 12%, 0.551 20%, 0.764 30%, 0.899 42%, 0.965 56%, 0.990 72%, 1)"
+      }
+     }
+    }
+   }
+  }
+ },
+ "easing": {
+  "standard": {
+   "$type": "cubicBezier",
+   "$value": [
+    0.2,
+    0,
+    0,
+    1
+   ],
+   "$description": "On-screen moves and resizes."
+  },
+  "decelerate": {
+   "$type": "cubicBezier",
+   "$value": [
+    0.22,
+    1,
+    0.36,
+    1
+   ],
+   "$description": "Enters: long soft landing, no overshoot."
+  },
+  "accelerate": {
+   "$type": "cubicBezier",
+   "$value": [
+    0.4,
+    0,
+    1,
+    1
+   ],
+   "$description": "Exits."
+  },
+  "emphasized": {
+   "$type": "cubicBezier",
+   "$value": [
+    0.3,
+    0,
+    0,
+    1
+   ],
+   "$description": "Hero reveals and route transitions only."
+  }
+ },
+ "typography": {
+  "display-2xl": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.display}",
+    "fontSize": {
+     "value": 5.5,
+     "unit": "rem"
+    },
+    "fontWeight": 380,
+    "lineHeight": 1.02,
+    "letterSpacing": {
+     "value": -1.76,
+     "unit": "px"
+    }
+   },
+   "$description": "Web hero headline only. One per page.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(2.75rem, 1.8333rem + 4.0741vw, 5.5rem)",
+     "letterSpacingEm": -0.02,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "display-2xl-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.display}",
+    "fontSize": {
+     "value": 5.75,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.35,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of display-2xl.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(2.875rem, 1.9167rem + 4.2593vw, 5.75rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "display-xl": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.display}",
+    "fontSize": {
+     "value": 4.5,
+     "unit": "rem"
+    },
+    "fontWeight": 380,
+    "lineHeight": 1.05,
+    "letterSpacing": {
+     "value": -1.3,
+     "unit": "px"
+    }
+   },
+   "$description": "Web section openers on editorial pages.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(2.375rem, 1.6667rem + 3.1481vw, 4.5rem)",
+     "letterSpacingEm": -0.018,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "display-xl-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.display}",
+    "fontSize": {
+     "value": 4.75,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.35,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of display-xl.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(2.5rem, 1.75rem + 3.3333vw, 4.75rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "display-lg": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.display}",
+    "fontSize": {
+     "value": 3.5,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.08,
+    "letterSpacing": {
+     "value": -0.84,
+     "unit": "px"
+    }
+   },
+   "$description": "Web numbered section titles; pricing headline.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(2rem, 1.5rem + 2.2222vw, 3.5rem)",
+     "letterSpacingEm": -0.015,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "display-lg-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.display}",
+    "fontSize": {
+     "value": 3.625,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.4,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of display-lg.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(2.125rem, 1.625rem + 2.2222vw, 3.625rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "heading-xl": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 2.5,
+     "unit": "rem"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.15,
+    "letterSpacing": {
+     "value": -0.48,
+     "unit": "px"
+    }
+   },
+   "$description": "Page title (Admin, APP large title, Web content pages).",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem)",
+     "letterSpacingEm": -0.012,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "heading-xl-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 2.5,
+     "unit": "rem"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.45,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of heading-xl.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "heading-lg": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 2,
+     "unit": "rem"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.2,
+    "letterSpacing": {
+     "value": -0.26,
+     "unit": "px"
+    }
+   },
+   "$description": "Section heading (h2).",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem)",
+     "letterSpacingEm": -0.008,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "heading-lg-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 2,
+     "unit": "rem"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.5,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of heading-lg.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "heading-md": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 1.5,
+     "unit": "rem"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.3,
+    "letterSpacing": {
+     "value": -0.1,
+     "unit": "px"
+    }
+   },
+   "$description": "Sub-section, dialog title, card title (Web).",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(1.25rem, 1.1667rem + 0.3704vw, 1.5rem)",
+     "letterSpacingEm": -0.004,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "heading-md-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 1.5625,
+     "unit": "rem"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.55,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of heading-md.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(1.25rem, 1.1458rem + 0.463vw, 1.5625rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "heading-sm": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 1.125,
+     "unit": "rem"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.4,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Card title (Admin), group label.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(1.0625rem, 1.0417rem + 0.0926vw, 1.125rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "heading-sm-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 1.1875,
+     "unit": "rem"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.6,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of heading-sm.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(1.125rem, 1.1042rem + 0.0926vw, 1.1875rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "body-lg": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 1.25,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.6,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Editorial lead paragraphs, article body (Web).",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "body-lg-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 1.3125,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.8,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of body-lg.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(1.1875rem, 1.1458rem + 0.1852vw, 1.3125rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "body-md": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 1,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.55,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Default body and UI text (Web, APP).",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "1rem",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "body-md-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 1.0625,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.75,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of body-md.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "1.0625rem",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "body-sm": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 0.875,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.5,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Admin default body, table cells, secondary text.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "0.875rem",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "body-sm-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 0.9375,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.7,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of body-sm.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "0.9375rem",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "caption": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 0.75,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.4,
+    "letterSpacing": {
+     "value": 0.06,
+     "unit": "px"
+    }
+   },
+   "$description": "Captions, timestamps, helper text.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "0.75rem",
+     "letterSpacingEm": 0.005,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "caption-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 0.8125,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.6,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of caption.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "0.8125rem",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "label": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 0.8125,
+     "unit": "rem"
+    },
+    "fontWeight": 500,
+    "lineHeight": 1.3,
+    "letterSpacing": {
+     "value": 0.13,
+     "unit": "px"
+    }
+   },
+   "$description": "Form labels, compact button text, tabs, badges.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "0.8125rem",
+     "letterSpacingEm": 0.01,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "label-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 0.875,
+     "unit": "rem"
+    },
+    "fontWeight": 500,
+    "lineHeight": 1.5,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of label.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "0.875rem",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "overline": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 0.75,
+     "unit": "rem"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.3,
+    "letterSpacing": {
+     "value": 0.96,
+     "unit": "px"
+    }
+   },
+   "$description": "Section eyebrow with numbered marker (01 —). Latin uppercase; Arabic never.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(0.6875rem, 0.6667rem + 0.0926vw, 0.75rem)",
+     "letterSpacingEm": 0.08,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "overline-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.text}",
+    "fontSize": {
+     "value": 0.8125,
+     "unit": "rem"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.5,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of overline.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "0.8125rem",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "mono-md": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.mono}",
+    "fontSize": {
+     "value": 0.875,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.55,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Code, IDs, keys, hashes.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  },
+  "mono-md-ar": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.mono}",
+    "fontSize": {
+     "value": 0.875,
+     "unit": "rem"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.7,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "Arabic counterpart of mono-md.",
+   "$extensions": {
+    "com.ak-core": {
+     "fluid": "clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem)",
+     "letterSpacingEm": 0,
+     "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
+    }
+   }
+  }
+ },
+ "button": {
+  "primary": {
+   "bg": {
+    "$type": "color",
+    "$value": "{color.action.primary.bg}",
+    "$description": "Button primary fill."
+   },
+   "bg-hover": {
+    "$type": "color",
+    "$value": "{color.action.primary.bg-hover}",
+    "$description": "Button primary hover fill."
+   },
+   "bg-active": {
+    "$type": "color",
+    "$value": "{color.action.primary.bg-active}",
+    "$description": "Button primary pressed fill."
+   },
+   "text": {
+    "$type": "color",
+    "$value": "{color.action.primary.text}",
+    "$description": "Button primary label."
+   }
+  },
+  "secondary": {
+   "bg": {
+    "$type": "color",
+    "$value": "{color.action.secondary.bg}",
+    "$description": "Button secondary fill."
+   },
+   "bg-hover": {
+    "$type": "color",
+    "$value": "{color.action.secondary.bg-hover}",
+    "$description": "Button secondary hover."
+   },
+   "border": {
+    "$type": "color",
+    "$value": "{color.action.secondary.border}",
+    "$description": "Button secondary outline."
+   },
+   "text": {
+    "$type": "color",
+    "$value": "{color.action.secondary.text}",
+    "$description": "Button secondary label."
+   }
+  },
+  "ghost": {
+   "bg-hover": {
+    "$type": "color",
+    "$value": "{color.action.ghost.bg-hover}",
+    "$description": "Button ghost hover."
+   },
+   "text": {
+    "$type": "color",
+    "$value": "{color.action.ghost.text}",
+    "$description": "Button ghost label."
+   }
+  },
+  "destructive": {
+   "bg": {
+    "$type": "color",
+    "$value": "{color.action.destructive.bg}",
+    "$description": "Button destructive fill."
+   },
+   "bg-hover": {
+    "$type": "color",
+    "$value": "{color.action.destructive.bg-hover}",
+    "$description": "Button destructive hover."
+   },
+   "text": {
+    "$type": "color",
+    "$value": "{color.action.destructive.text}",
+    "$description": "Button destructive label."
+   }
+  }
+ },
+ "input": {
+  "bg": {
+   "$type": "color",
+   "$value": "{color.bg.surface}",
+   "$description": "Text field / select fill."
+  },
+  "border": {
+   "$type": "color",
+   "$value": "{color.border.strong}",
+   "$description": "Field boundary (≥ 3:1)."
+  },
+  "border-hover": {
+   "$type": "color",
+   "$value": "{color.border.control-hover}",
+   "$description": "Field boundary on hover."
+  },
+  "border-focus": {
+   "$type": "color",
+   "$value": "{color.border.focus}",
+   "$description": "Field boundary while focused (plus the focus ring)."
+  },
+  "border-invalid": {
+   "$type": "color",
+   "$value": "{color.feedback.danger.icon}",
+   "$description": "Field boundary when invalid (plus icon + message)."
+  },
+  "text": {
+   "$type": "color",
+   "$value": "{color.text.primary}",
+   "$description": "Field value."
+  },
+  "placeholder": {
+   "$type": "color",
+   "$value": "{color.text.muted}",
+   "$description": "Placeholder (never the only label)."
+  }
+ },
+ "card": {
+  "bg": {
+   "$type": "color",
+   "$value": "{color.bg.surface-raised}",
+   "$description": "Card fill."
+  },
+  "border": {
+   "$type": "color",
+   "$value": "{color.border.default}",
+   "$description": "Card outline."
+  }
+ },
+ "signature": {
+  "numeral": {
+   "text": {
+    "$type": "color",
+    "$value": "{color.signature.text}",
+    "$description": "Key numeral in signature color — display sizes only (enforces F-25)."
+   }
+  }
+ },
+ "elevation": {
+  "raised": {
+   "$type": "shadow",
+   "$value": "{elevation.2}",
+   "$description": "Semantic: raised cards, sticky headers."
+  },
+  "overlay": {
+   "$type": "shadow",
+   "$value": "{elevation.3}",
+   "$description": "Semantic: menus, popovers, toasts."
+  },
+  "dialog": {
+   "$type": "shadow",
+   "$value": "{elevation.4}",
+   "$description": "Semantic: dialogs, drawers, sheets."
+  },
+  "palette": {
+   "$type": "shadow",
+   "$value": "{elevation.5}",
+   "$description": "Semantic: command palette."
+  }
+ }
+}

@@ -1,0 +1,12 @@
+- region "العربية":
+  - paragraph: السحب للتحديث
+  - status: جارٍ تحديث الطلبات…
+  - list:
+    - listitem: مراجعة التقرير السنوي · مشروع أطلس 14 مارس 2027
+  - paragraph: آخر تحديث 10:42 ص
+- region "English":
+  - paragraph: Pull to refresh
+  - status: Updating requests…
+  - list:
+    - listitem: Annual report review · Project Atlas 14 Mar 2027
+  - paragraph: Last updated 10:42 AM

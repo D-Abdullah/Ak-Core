@@ -168,13 +168,35 @@ Releases: **R1** = end of AK4 (usable core, ~week 9); **R2** = end of AK5 (compl
 | CAP-14 | Governed registries | FEAT-45 machine-readable catalogs (skills, tools, MCP, plugins, agents, hosts) with validator and report; FEAT-46 tool adoption & measurement workflow | Lean, safe tooling | Lower risk | R1 (45), 1.0 (46) |
 | CAP-15 | Portability & resilience | FEAT-47 canonical `skills/` + `AGENTS.md` projected to hosts (`ak skills:sync`); FEAT-48 recovery & conflict protocols (`ak state --recover`, conflict reports) | No host lock-in; no lost work | Continuity | R1 |
 
+### 7.1 Business rule trace (BR → CAP/FEAT → SRS)
+
+Every business rule in `AK-CORE-BRS.md` §7 is enforced by at least one capability. Rows marked *gap* have no ID-bearing SRS requirement yet; they are inspected at `AK-BASELINE` and closed by change request.
+
+| BR | Capability | Features | SRS requirements | Note |
+|---|---|---|---|---|
+| BR-01 | CAP-13 | FEAT-50 | FR-223 | — |
+| BR-02 | CAP-01 | FEAT-01 | FR-028 | — |
+| BR-03 | CAP-09 | FEAT-31 | AIS-01, FR-166 | — |
+| BR-04 | CAP-01, CAP-04 | FEAT-14 | AIS-02, FR-009 | — |
+| BR-05 | CAP-04 | FEAT-14 | FR-009, FR-012 | — |
+| BR-06 | CAP-01 | FEAT-03 | FR-023 | — |
+| BR-07 | CAP-01 | FEAT-02, FEAT-03 | FR-020 | *gap*: the license statement is an inspection item of the Client Proposal template; no dedicated FR |
+| BR-08 | CAP-04, CAP-14 | FEAT-12, FEAT-46 | FR-018, FR-085, FR-172 | — |
+| BR-09 | CAP-12 | FEAT-42 | FR-221 | — |
+| BR-10 | — | — | SRS §9 (unnumbered) | *gap*: needs an ID-bearing requirement |
+| BR-11 | CAP-09 | FEAT-31 | SEC-02, SEC-04 (SRS §2.4 constraint) | — |
+| BR-12 | CAP-01 | FEAT-04 | FR-021 | — |
+| BR-13 | CAP-14 | FEAT-45 | FR-171, NFR-18 | — |
+| BR-14 | — | — | — | *gap* by design: governance rule; verified by inspection of adapter ADRs (`AK-CORE.md` 1.1.1) |
+| BR-15 | CAP-05, CAP-11 | FEAT-17, FEAT-39 | FR-042, FR-201, SEC-03, SEC-07, AIS-05 | — |
+
 ## 8. Feature details and edge cases
 
 | Feature | Key behavior | Edge cases | Controlled by |
 |---|---|---|---|
 | FEAT-11 `ak init` | Asks name, slug, tier, archetype, platforms, markets, gated modules, packs; writes `ak.modules.yaml`; renames workspace; prunes disabled modules; installs hooks; prints the next prompt | Re-run on an initialized repo (idempotent; `--dry-run` default; `--force` to overwrite); missing toolchain → points to `ak doctor` | — |
 | FEAT-12 `ak enable/disable` | Toggles a gated module or pack; regenerates routes, nav, permissions, migrations stubs; opens a change record | Disabling a core module → refused without an ADR ID; disabling a module with data → refused until a data decision is recorded; dependency missing → explains chain | `ak.modules.yaml` |
-| FEAT-13 `ak doctor` | Verifies binaries and versions against `docs/COMPATIBILITY.md`; checks MCP pins; `--write-mcp` renders pinned `.mcp.json` | Offline machine; partial installs; `rtk` name clash; `@latest` found | Compatibility matrix, tool registry |
+| FEAT-13 `ak doctor` | Verifies binaries and versions against `docs/COMPATIBILITY.md` and `catalogs/tooling/*.yaml`; checks MCP pins; `--write-mcp` renders pinned `.mcp.json` | Offline machine; partial installs; `rtk` name clash; `@latest` found | Compatibility matrix, tool registry |
 | FEAT-14 `ak gate <id>` | Runs a gate's checks, writes gate record and evidence; enforces track rules (no `FRONTEND_PLAN` without `BACKEND_REVIEWED` and `DESIGN_APPROVED`) | Flaky tests → quarantine policy; partial pass → `failed` with list | Gate definitions |
 | FEAT-15 `ak sync` | Merges upstream changes into `ak-sync/<version>` with changelog; runs `SYNC` gate | Conflicts; breaking kernel changes requiring codemods; locally modified generated skills | AK-Core version |
 | FEAT-23 PAGE-MAP builder | Generates the prompt map from the catalog | 0 pages for a platform; very long prompts; localStorage unavailable | `PAGE-CATALOG.yaml` |

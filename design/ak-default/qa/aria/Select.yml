@@ -1,0 +1,46 @@
+- region "العربية":
+  - paragraph: قائمة اختيار
+  - text: نوع الطلب
+  - combobox "نوع الطلب":
+    - option "اختر النوع" [disabled] [selected]
+    - option "مراجعة"
+    - option "تحديث"
+    - option "تصدير البيانات"
+  - text: العملة
+  - combobox "العملة":
+    - option "دولار أمريكي (USD)" [selected]
+    - option "فرنك سويسري (CHF)"
+    - option "ين ياباني (JPY)"
+    - option "يورو (EUR)"
+    - option "يورو (EUR)"
+  - text: المشروع
+  - combobox "المشروع" [invalid]:
+    - option "اختر مشروعًا" [selected]
+  - paragraph: اختر مشروعًا لعرض أنواع طلباته
+  - text: المنطقة الزمنية
+  - combobox "المنطقة الزمنية" [disabled]:
+    - option "التوقيت العالمي المنسق (UTC)" [selected]
+  - paragraph: تُحدَّد حسب إعدادات المشروع
+- region "English":
+  - paragraph: Select
+  - text: Request type
+  - combobox "Request type":
+    - option "Choose a type" [disabled] [selected]
+    - option "Review"
+    - option "Update"
+    - option "Data export"
+  - text: Currency
+  - combobox "Currency":
+    - option "US dollar (USD)" [selected]
+    - option "Swiss franc (CHF)"
+    - option "Japanese yen (JPY)"
+    - option "Euro (EUR)"
+    - option "Euro (EUR)"
+  - text: Project
+  - combobox "Project" [invalid]:
+    - option "Choose a project" [selected]
+  - paragraph: Choose a project to see its request types
+  - text: Time zone
+  - combobox "Time zone" [disabled]:
+    - option "Coordinated Universal Time (UTC)" [selected]
+  - paragraph: Set by the project settings

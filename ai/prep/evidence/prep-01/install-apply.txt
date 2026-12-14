@@ -1,0 +1,22 @@
+install: ~/.claude/CLAUDE.md
+install: ~/.claude/agents/codex-dispatcher.md
+install: ~/.claude/agents/ds-design-auditor.md
+install: ~/.claude/agents/ds-tech-auditor.md
+install: ~/.claude/agents/independent-reviewer.md
+install: ~/.claude/agents/spec-reader.md
+install: ~/.claude/skills/ak-default-design-system/SKILL.md
+install: ~/.claude/skills/change-request/SKILL.md
+install: ~/.claude/skills/codex-review/SKILL.md
+install: ~/.claude/skills/codex-task/SKILL.md
+install: ~/.claude/skills/evidence-capture/SKILL.md
+install: ~/.claude/skills/independent-ds-qa/SKILL.md
+install: ~/.claude/hooks/ak-statusline.sh
+install: ~/.claude/hooks/ak-hook-lib.sh
+install: ~/.claude/hooks/ak-guard-bash.sh
+install: ~/.claude/settings.json
+install: ~/.config/ak-default/path
+install: ~/.codex/ak-review.config.toml
+install: ~/.codex/ak-task.config.toml
+install: ~/.codex/AGENTS.md
+append: [projects."~/projects/AK-Core"] trust_level = "trusted" -> ~/.codex/config.toml
+done: 21 change(s); dry-run=0; backup dir: ~/backups/ak-setup/20261206T202415Z

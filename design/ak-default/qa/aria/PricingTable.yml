@@ -1,0 +1,94 @@
+- region "العربية":
+  - paragraph: جدول الأسعار
+  - heading "الخطط" [level=2]
+  - group "عدد الطلبات":
+    - text: عدد الطلبات
+    - radio "حتى 150" [checked]
+    - text: حتى 150
+    - radio "حتى 400"
+    - text: حتى 400
+  - region "مقارنة الخطط":
+    - table "مقارنة الخطط لحتى 150 طلبًا":
+      - caption: مقارنة الخطط لحتى 150 طلبًا
+      - rowgroup:
+        - row "الأساسية ‏280 ¤ للطلب القياسية الأكثر اختيارًا ‏450 ¤ للطلب المتقدمة ‏720 ¤ للطلب":
+          - cell
+          - columnheader "الأساسية ‏280 ¤ للطلب"
+          - columnheader "القياسية الأكثر اختيارًا ‏450 ¤ للطلب"
+          - columnheader "المتقدمة ‏720 ¤ للطلب"
+      - rowgroup:
+        - row "مدة الدعم 4 ساعات 6 ساعات 8 ساعات":
+          - rowheader "مدة الدعم"
+          - cell "4 ساعات"
+          - cell "6 ساعات"
+          - cell "8 ساعات"
+        - row "التقارير تقارير شهرية تقارير كاملة تقارير أسبوعية + مخصصة":
+          - rowheader "التقارير"
+          - cell "تقارير شهرية"
+          - cell "تقارير كاملة"
+          - cell "تقارير أسبوعية + مخصصة"
+        - row "التصدير غير مشمول CSV CSV + PDF":
+          - rowheader "التصدير"
+          - cell "غير مشمول"
+          - cell "CSV"
+          - cell "CSV + PDF"
+      - rowgroup:
+        - row "اختيار الأساسية اختيار القياسية اختيار المتقدمة":
+          - cell
+          - cell "اختيار الأساسية":
+            - link "اختيار الأساسية":
+              - /url: "#"
+          - cell "اختيار القياسية":
+            - link "اختيار القياسية":
+              - /url: "#"
+          - cell "اختيار المتقدمة":
+            - link "اختيار المتقدمة":
+              - /url: "#"
+  - paragraph: الأسعار شاملة الضريبة.
+- region "English":
+  - paragraph: Pricing table
+  - heading "Plans" [level=2]
+  - group "Request volume":
+    - text: Request volume
+    - radio "Up to 150" [checked]
+    - text: Up to 150
+    - radio "Up to 400"
+    - text: Up to 400
+  - region "Plan comparison":
+    - table "Plan comparison for up to 150 requests":
+      - caption: Plan comparison for up to 150 requests
+      - rowgroup:
+        - row "Basic ¤280 per request Standard Most chosen ¤450 per request Advanced ¤720 per request":
+          - cell
+          - columnheader "Basic ¤280 per request"
+          - columnheader "Standard Most chosen ¤450 per request"
+          - columnheader "Advanced ¤720 per request"
+      - rowgroup:
+        - row "Support hours 4 hours 6 hours 8 hours":
+          - rowheader "Support hours"
+          - cell "4 hours"
+          - cell "6 hours"
+          - cell "8 hours"
+        - row "Reports Monthly reports Full reports Weekly + custom reports":
+          - rowheader "Reports"
+          - cell "Monthly reports"
+          - cell "Full reports"
+          - cell "Weekly + custom reports"
+        - row "Export Not included CSV CSV + PDF":
+          - rowheader "Export"
+          - cell "Not included"
+          - cell "CSV"
+          - cell "CSV + PDF"
+      - rowgroup:
+        - row "Choose Basic Choose Standard Choose Advanced":
+          - cell
+          - cell "Choose Basic":
+            - link "Choose Basic":
+              - /url: "#"
+          - cell "Choose Standard":
+            - link "Choose Standard":
+              - /url: "#"
+          - cell "Choose Advanced":
+            - link "Choose Advanced":
+              - /url: "#"
+  - paragraph: Prices include tax.

@@ -1,0 +1,14 @@
+- region "العربية":
+  - paragraph: رسالة سطرية
+  - status: جارٍ الحفظ…
+  - status: تم الحفظ 10:42 ص
+  - paragraph: التاريخ يوافق عطلة رسمية. يمكنك المتابعة، لكن الرد قد يتأخر.
+  - paragraph: لم يُرسل التذكير. رقم الجوال غير مكتمل.
+  - paragraph: تعدّل ليلى حسن هذا الطلب الآن.
+- region "English":
+  - paragraph: Inline message
+  - status: Saving…
+  - status: Saved 10:42 AM
+  - paragraph: This date is a public holiday. You can continue, but the reply may take longer.
+  - paragraph: Reminder not sent. The mobile number is incomplete.
+  - paragraph: Layla Hassan is editing this request right now.

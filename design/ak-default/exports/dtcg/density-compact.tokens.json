@@ -1,0 +1,78 @@
+{
+ "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+ "$description": "AK Default 1.0.0 — density \"compact\".",
+ "density": {
+  "control": {
+   "height": {
+    "$type": "dimension",
+    "$value": {
+     "value": 32,
+     "unit": "px"
+    },
+    "$description": "Height of buttons, fields, selects."
+   },
+   "padding-inline": {
+    "$type": "dimension",
+    "$value": {
+     "value": 12,
+     "unit": "px"
+    },
+    "$description": "Inline padding inside controls."
+   },
+   "gap": {
+    "$type": "dimension",
+    "$value": {
+     "value": 6,
+     "unit": "px"
+    },
+    "$description": "Icon ↔ label gap inside controls."
+   }
+  },
+  "icon": {
+   "size": {
+    "$type": "dimension",
+    "$value": {
+     "value": 16,
+     "unit": "px"
+    },
+    "$description": "Icon size inside controls and list rows."
+   }
+  },
+  "row": {
+   "height": {
+    "$type": "dimension",
+    "$value": {
+     "value": 36,
+     "unit": "px"
+    },
+    "$description": "Table and list row height."
+   }
+  },
+  "stack": {
+   "$type": "dimension",
+   "$value": {
+    "value": 12,
+    "unit": "px"
+   },
+   "$description": "Vertical gap between form fields."
+  },
+  "inset": {
+   "$type": "dimension",
+   "$value": {
+    "value": 12,
+    "unit": "px"
+   },
+   "$description": "Card and cell padding."
+  },
+  "text": {
+   "body": {
+    "$type": "dimension",
+    "$value": {
+     "value": 14,
+     "unit": "px"
+    },
+    "$description": "Body text size (Admin uses body-sm metrics)."
+   }
+  }
+ }
+}

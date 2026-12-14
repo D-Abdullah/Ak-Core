@@ -1,0 +1,58 @@
+- region "العربية":
+  - paragraph: قائمة الجوال
+  - dialog "القائمة":
+    - text: اسم العلامة
+    - button "إغلاق القائمة"
+    - navigation "الرئيسية":
+      - list:
+        - listitem:
+          - link "الرئيسية":
+            - /url: "#"
+        - listitem:
+          - button "المشاريع" [expanded]
+          - list:
+            - listitem:
+              - link "المشاريع النشطة":
+                - /url: "#"
+            - listitem:
+              - link "التقارير":
+                - /url: "#"
+        - listitem:
+          - link "المساعدة":
+            - /url: "#"
+        - listitem:
+          - link "تواصل معنا":
+            - /url: "#"
+    - link "ابدأ طلبًا":
+      - /url: "#"
+    - link "English":
+      - /url: "#"
+- region "English":
+  - paragraph: Mobile drawer
+  - dialog "Menu":
+    - text: Brand name
+    - button "Close menu"
+    - navigation "Main":
+      - list:
+        - listitem:
+          - link "Home":
+            - /url: "#"
+        - listitem:
+          - button "Projects" [expanded]
+          - list:
+            - listitem:
+              - link "Active projects":
+                - /url: "#"
+            - listitem:
+              - link "Reports":
+                - /url: "#"
+        - listitem:
+          - link "Help":
+            - /url: "#"
+        - listitem:
+          - link "Contact":
+            - /url: "#"
+    - link "Start a request":
+      - /url: "#"
+    - link "العربية":
+      - /url: "#"

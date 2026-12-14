@@ -1,0 +1,22 @@
+- region "العربية":
+  - paragraph: عدّاد رقمي
+  - text: عدد العناصر
+  - button "تقليل العناصر"
+  - spinbutton "عدد العناصر": "12"
+  - button "زيادة العناصر"
+  - text: من 1 إلى 50 عنصرًا في الطلب الواحد الأيام
+  - button "تقليل الأيام"
+  - spinbutton "الأيام": "14"
+  - button "زيادة الأيام" [disabled]
+  - text: الحد الأقصى 14 يومًا للطلب الواحد
+- region "English":
+  - paragraph: Number stepper
+  - text: Number of items
+  - button "Decrease items"
+  - spinbutton "Number of items": "12"
+  - button "Increase items"
+  - text: 1 to 50 items in one request Days
+  - button "Decrease days"
+  - spinbutton "Days": "14"
+  - button "Increase days" [disabled]
+  - text: Up to 14 days per request

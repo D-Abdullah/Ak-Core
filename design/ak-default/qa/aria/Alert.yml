@@ -1,0 +1,48 @@
+- region "العربية":
+  - paragraph: تنبيه
+  - status:
+    - strong: تتغير قواعد المراجعة يوم 1 يناير 2027
+    - paragraph: الطلبات المرسلة قبل هذا التاريخ تتبع القواعد الحالية.
+    - button "إغلاق التنبيه"
+  - status:
+    - strong: تم استيراد 180 سجلًا
+    - paragraph: 172 سجلًا جاهزة. 8 سجلات ينقصها حقل مطلوب.
+    - button "مراجعة 8 سجلات"
+  - status:
+    - strong: باقي 3 أيام على موعد الرد
+    - paragraph: إذا لم تُجب عن سؤال المراجع قبل 7 مارس يُغلق الطلب تلقائيًا.
+    - button "الرد الآن"
+  - alert:
+    - strong: تعذّر حفظ التغييرات
+    - paragraph: انقطع الاتصال بالخادم. تعديلاتك ما زالت في النموذج.
+    - button "إعادة المحاولة"
+- region "English":
+  - paragraph: Alert
+  - status:
+    - strong: Review rules change on 1 January 2027
+    - paragraph: Requests sent before then follow the current rules.
+    - button "Dismiss alert"
+  - status:
+    - strong: 180 records imported
+    - paragraph: 172 records are ready. 8 records are missing a required field.
+    - button "Review 8 records"
+  - status:
+    - strong: Reply due in 3 days
+    - paragraph: If the reviewer's question isn't answered by 7 March, the request closes automatically.
+    - button "Reply now"
+  - alert:
+    - strong: Changes couldn't be saved
+    - paragraph: The server connection dropped. Your edits are still in the form.
+    - button "Try again"
+- text: light
+- strong: Info
+- strong: Error
+- text: dark
+- strong: Info
+- strong: Error
+- text: hc
+- strong: Info
+- strong: Error
+- text: hc-dark
+- strong: Info
+- strong: Error

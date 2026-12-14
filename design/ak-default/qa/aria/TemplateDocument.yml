@@ -1,0 +1,396 @@
+- region "العربية":
+  - paragraph: قالب مستند المتطلبات
+  - main:
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "المستندات":
+            - /url: "#"
+        - listitem: مواصفات المتطلبات
+    - heading "مواصفات متطلبات البرمجيات (SRS)" [level=1]
+    - paragraph: مسودة · بانتظار موافقة المالك v0.3.0 · 4 مارس 2027
+    - button "تنزيل PDF"
+    - button "طلب مراجعة"
+    - region "بيانات المستند":
+      - heading "بيانات المستند" [level=2]
+      - term: المستند
+      - definition: مواصفات متطلبات البرمجيات ( SRS )
+      - term: المنتج
+      - definition: منتج المثال
+      - term: المالك
+      - definition: عمر نبيل، مالك المنتج
+      - term: الإصدار
+      - definition: 0.3.0
+      - term: التاريخ
+      - definition: 4 مارس 2027
+      - term: الحالة
+      - definition: مسودة
+      - term: يملك المعرّفات
+      - definition: FR, NFR, DR, IR, SEC, ACC
+      - term: مستندات مرتبطة
+      - definition: BRS 1.2.0 · PRD 1.0.0 · TRD 0.2.0
+      - term: المعايير
+      - definition: ISO/IEC/IEEE 29148:2018 · ISO/IEC 25010:2023
+    - region "سجل التغييرات":
+      - heading "سجل التغييرات" [level=2]
+      - region "سجل التغييرات":
+        - table "سجل التغييرات":
+          - rowgroup:
+            - row "الإصدار التاريخ الكاتب التغيير":
+              - columnheader "الإصدار"
+              - columnheader "التاريخ"
+              - columnheader "الكاتب"
+              - columnheader "التغيير"
+          - rowgroup:
+            - row "0.3.0 4 مارس 2027 سارة علي إضافة NFR-01 ومصفوفة التتبع":
+              - cell "0.3.0"
+              - cell "4 مارس 2027"
+              - cell "سارة علي"
+              - cell "إضافة NFR-01 ومصفوفة التتبع"
+            - row "0.2.0 20 فبراير 2027 سارة علي إعادة صياغة FR-002 بنمط EARS":
+              - cell "0.2.0"
+              - cell "20 فبراير 2027"
+              - cell "سارة علي"
+              - cell "إعادة صياغة FR-002 بنمط EARS"
+    - region "1. النطاق":
+      - heading "1. النطاق" [level=2]
+      - paragraph: يحدد هذا المستند ما يجب أن يفعله النظام لإدارة الطلبات داخل المشاريع. كل متطلب قابل للاختبار وله مصدر ومالك وحالة.
+    - region "2. المتطلبات الوظيفية":
+      - heading "2. المتطلبات الوظيفية" [level=2]
+      - region "2. المتطلبات الوظيفية":
+        - table "2. المتطلبات الوظيفية":
+          - rowgroup:
+            - row "المعرّف النص السبب المصدر الأولوية معيار القبول المالك الحالة":
+              - columnheader "المعرّف"
+              - columnheader "النص"
+              - columnheader "السبب"
+              - columnheader "المصدر"
+              - columnheader "الأولوية"
+              - columnheader "معيار القبول"
+              - columnheader "المالك"
+              - columnheader "الحالة"
+          - rowgroup:
+            - 'row "FR-001 عندما يرسل عضو طلبًا صالحًا، يجب أن يعطيه النظام معرّفًا فريدًا خلال ثانية واحدة. ASSUMPTION يُشار إلى الطلبات في الدعم والتدقيق. BR-03 Must@R1 بافتراض عضو مسجّل الدخول، عندما يرسل طلبًا صالحًا، فإن النظام يعرض معرّفًا جديدًا بصيغة REQ-YYYY-NNNNNN خلال ثانية واحدة. طريقة التحقق: اختبار (T). عمر نبيل تمت مراجعته"':
+              - rowheader "FR-001"
+              - cell "عندما يرسل عضو طلبًا صالحًا، يجب أن يعطيه النظام معرّفًا فريدًا خلال ثانية واحدة. ASSUMPTION"
+              - cell "يُشار إلى الطلبات في الدعم والتدقيق."
+              - cell "BR-03"
+              - cell "Must@R1"
+              - 'cell "بافتراض عضو مسجّل الدخول، عندما يرسل طلبًا صالحًا، فإن النظام يعرض معرّفًا جديدًا بصيغة REQ-YYYY-NNNNNN خلال ثانية واحدة. طريقة التحقق: اختبار (T)."'
+              - cell "عمر نبيل"
+              - cell "تمت مراجعته"
+            - 'row "FR-002 إذا فشل حفظ طلب، فيجب أن يحتفظ النظام بالبيانات المُدخلة ويعرض السبب. لا يُطلب من أحد إعادة إدخال بياناته. BR-05 Should@R1 بافتراض نموذج طلب مكتمل، عندما يرفض الخادم الحفظ، فإن الحقول تبقى ممتلئة ويظهر السبب في أعلى النموذج. طريقة التحقق: اختبار (T). سارة علي مسودة"':
+              - rowheader "FR-002"
+              - cell "إذا فشل حفظ طلب، فيجب أن يحتفظ النظام بالبيانات المُدخلة ويعرض السبب."
+              - cell "لا يُطلب من أحد إعادة إدخال بياناته."
+              - cell "BR-05"
+              - cell "Should@R1"
+              - 'cell "بافتراض نموذج طلب مكتمل، عندما يرفض الخادم الحفظ، فإن الحقول تبقى ممتلئة ويظهر السبب في أعلى النموذج. طريقة التحقق: اختبار (T)."'
+              - cell "سارة علي"
+              - cell "مسودة"
+      - paragraph: "الحد «ثانية واحدة» هدف وضعه مالك المنتج ولم يُقَس بعد: ASSUMPTION (المالك: عمر نبيل · التأكيد قبل 10 مارس 2027)."
+    - region "3. المتطلبات غير الوظيفية":
+      - heading "3. المتطلبات غير الوظيفية" [level=2]
+      - region "3. المتطلبات غير الوظيفية":
+        - table "3. المتطلبات غير الوظيفية":
+          - rowgroup:
+            - row "المعرّف النص خاصية الجودة المقياس الحد الطريقة البيئة التحقق حالة الادعاء":
+              - columnheader "المعرّف"
+              - columnheader "النص"
+              - columnheader "خاصية الجودة"
+              - columnheader "المقياس"
+              - columnheader "الحد"
+              - columnheader "الطريقة"
+              - columnheader "البيئة"
+              - columnheader "التحقق"
+              - columnheader "حالة الادعاء"
+          - rowgroup:
+            - row "NFR-01 يجب أن تُحمَّل قائمة الطلبات ضمن الحد المذكور تحت الحمل المتوقع. كفاءة الأداء (ISO/IEC 25010) زمن التحميل عند المئين 95 ≤ 1.5 s ASSUMPTION اختبار حمل، 200 مستخدم افتراضي لمدة 10 دقائق بيئة الاختبار، 10,000 طلب اختبار (T) UNVERIFIED":
+              - rowheader "NFR-01"
+              - cell "يجب أن تُحمَّل قائمة الطلبات ضمن الحد المذكور تحت الحمل المتوقع."
+              - cell "كفاءة الأداء (ISO/IEC 25010)"
+              - cell "زمن التحميل عند المئين 95"
+              - cell "≤ 1.5 s ASSUMPTION"
+              - cell "اختبار حمل، 200 مستخدم افتراضي لمدة 10 دقائق"
+              - cell "بيئة الاختبار، 10,000 طلب"
+              - cell "اختبار (T)"
+              - cell "UNVERIFIED"
+      - paragraph: "الحد وأرقام اختبار الحمل في هذا المثال أهداف وليست قياسات: ASSUMPTION (المالك: عمر نبيل · التأكيد قبل 10 مارس 2027)."
+    - region "4. مصفوفة التتبع":
+      - heading "4. مصفوفة التتبع" [level=2]
+      - region "4. مصفوفة التتبع":
+        - table "4. مصفوفة التتبع":
+          - rowgroup:
+            - row "قاعدة العمل الميزة المتطلب التنفيذ الاختبار الدليل":
+              - columnheader "قاعدة العمل"
+              - columnheader "الميزة"
+              - columnheader "المتطلب"
+              - columnheader "التنفيذ"
+              - columnheader "الاختبار"
+              - columnheader "الدليل"
+          - rowgroup:
+            - row "BR-03 FEAT-02 FR-001 API-04 TEST-011 VERIFIED 2027-03-02 EV-0042 npm test -- --grep FR-001 · نجح 12 من 12 · CI، بيئة الاختبار":
+              - cell "BR-03"
+              - cell "FEAT-02"
+              - rowheader "FR-001"
+              - cell "API-04"
+              - cell "TEST-011"
+              - cell "VERIFIED 2027-03-02 EV-0042 npm test -- --grep FR-001 · نجح 12 من 12 · CI، بيئة الاختبار"
+            - row "BR-05 FEAT-04 FR-002 MOD-07 لا يوجد بعد يتيم — يفشل البوابة":
+              - cell "BR-05"
+              - cell "FEAT-04"
+              - rowheader "FR-002"
+              - cell "MOD-07"
+              - cell "لا يوجد بعد"
+              - cell "يتيم — يفشل البوابة"
+    - region "5. حالات الادعاء":
+      - heading "5. حالات الادعاء" [level=2]
+      - paragraph: كل حقيقة خارجية (إصدار، سعر، ميزة مزوّد، قانون) تحمل حالة تحقق. وسم VERIFIED يذكر سجل الدليل، وفيه الأمر والنتيجة والبيئة والتاريخ. الموافقة لا تعني التحقق.
+      - list "حالات الادعاء":
+        - listitem: VERIFIED 2027-03-02 EV-0042
+        - listitem: PARTIALLY_VERIFIED
+        - listitem: UNVERIFIED
+        - listitem: ASSUMPTION
+        - listitem: CONTRADICTORY
+    - region "6. القرارات والمخاطر":
+      - heading "6. القرارات والمخاطر" [level=2]
+      - note:
+        - strong: "ADR-0001 · مقبول: تُخزَّن المبالغ بوحدات صغرى صحيحة"
+        - paragraph: "السياق: الأرقام العشرية تفقد الدقة. القرار: عدد صحيح مع رمز ISO 4217. العواقب: كل عرض يمر عبر منسّق اللغة."
+      - note:
+        - strong: RISK-001 · مزوّد تخزين الملفات لم يؤكد حدود معدّل الاستدعاء
+        - paragraph: "الاحتمال 3 من 5، الأثر 4 من 5 على NFR-01 (الدرجة 12). المعالجة: اختبار حمل مع المزوّد قبل 15 مارس 2027. المالك: عمر نبيل."
+    - region "7. أسئلة مفتوحة":
+      - heading "7. أسئلة مفتوحة" [level=2]
+      - list:
+        - listitem: "هل يحتاج الطلب إلى أكثر من مراجع واحد؟ المالك: عمر نبيل · الموعد: 10 مارس 2027."
+        - listitem: "ما مدة الاحتفاظ بالطلبات الملغاة؟ المالك: سارة علي · الموعد: 12 مارس 2027."
+    - region "8. الاعتماد":
+      - heading "8. الاعتماد" [level=2]
+      - text: يعتمده مالك المنتج فقط الحالة بانتظار موافقة المالك
+      - paragraph: لا يعتمد الكاتب مستنده. يسجل المالك الموافقة مع التاريخ والنطاق.
+  - paragraph: حالات المستند
+  - region "جارٍ التحميل":
+    - paragraph: جارٍ التحميل
+    - status: جارٍ تحميل المستند
+  - region "فارغ":
+    - paragraph: فارغ
+    - heading "لا متطلبات في هذا المستند بعد" [level=3]
+    - paragraph: أضف أول متطلب وظيفي، وسيظهر هنا مع معرّفه وحالته ومالكه.
+    - button "إضافة متطلب"
+    - link "قراءة معايير المستندات":
+      - /url: "#"
+  - region "تعذّر التحميل":
+    - paragraph: تعذّر التحميل
+    - alert:
+      - heading "تعذّر تحميل المستند" [level=3]
+      - paragraph: الخادم لم يرد في الوقت المحدد. لم يتغير أي شيء في المستند.
+      - button "إعادة التحميل"
+      - link "العودة إلى المستندات":
+        - /url: "#"
+      - paragraph: "رقم المرجع للدعم: ERR-4C1D-08"
+  - region "لا صلاحية":
+    - paragraph: لا صلاحية
+    - heading "ليست لديك صلاحية لعرض هذا المستند" [level=3]
+    - paragraph: دورك الحالي «عضو فريق». يمنح مالك المستند هذه الصلاحية.
+    - button "طلب الصلاحية"
+    - link "العودة إلى المستندات":
+      - /url: "#"
+- region "English":
+  - paragraph: Requirements document template
+  - main:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Documents":
+            - /url: "#"
+        - listitem: Requirements specification
+    - heading "Software requirements specification (SRS)" [level=1]
+    - paragraph: Draft · awaiting owner approval v0.3.0 · 4 Mar 2027
+    - button "Download PDF"
+    - button "Request review"
+    - region "Document header":
+      - heading "Document header" [level=2]
+      - term: Document
+      - definition: Software requirements specification ( SRS )
+      - term: Product
+      - definition: Example product
+      - term: Owner
+      - definition: Omar Nabil, product owner
+      - term: Version
+      - definition: 0.3.0
+      - term: Date
+      - definition: 4 Mar 2027
+      - term: Status
+      - definition: Draft
+      - term: Owns
+      - definition: FR, NFR, DR, IR, SEC, ACC
+      - term: Related
+      - definition: BRS 1.2.0 · PRD 1.0.0 · TRD 0.2.0
+      - term: Standards
+      - definition: ISO/IEC/IEEE 29148:2018 · ISO/IEC 25010:2023
+    - region "Change log":
+      - heading "Change log" [level=2]
+      - region "Change log":
+        - table "Change log":
+          - rowgroup:
+            - row "Version Date Author Change":
+              - columnheader "Version"
+              - columnheader "Date"
+              - columnheader "Author"
+              - columnheader "Change"
+          - rowgroup:
+            - row "0.3.0 4 Mar 2027 Sara Ali Added NFR-01 and the traceability matrix":
+              - cell "0.3.0"
+              - cell "4 Mar 2027"
+              - cell "Sara Ali"
+              - cell "Added NFR-01 and the traceability matrix"
+            - row "0.2.0 20 Feb 2027 Sara Ali FR-002 rewritten in an EARS pattern":
+              - cell "0.2.0"
+              - cell "20 Feb 2027"
+              - cell "Sara Ali"
+              - cell "FR-002 rewritten in an EARS pattern"
+    - region "1. Scope":
+      - heading "1. Scope" [level=2]
+      - paragraph: This document states what the system must do to manage requests inside projects. Every requirement is testable and has a source, an owner and a status.
+    - region "2. Functional requirements":
+      - heading "2. Functional requirements" [level=2]
+      - region "2. Functional requirements":
+        - table "2. Functional requirements":
+          - rowgroup:
+            - row "ID Statement Rationale Source Priority Acceptance Owner Status":
+              - columnheader "ID"
+              - columnheader "Statement"
+              - columnheader "Rationale"
+              - columnheader "Source"
+              - columnheader "Priority"
+              - columnheader "Acceptance"
+              - columnheader "Owner"
+              - columnheader "Status"
+          - rowgroup:
+            - 'row "FR-001 When a member submits a valid request, the system shall assign it a unique ID within 1 second. ASSUMPTION Requests are referenced in support and audits. BR-03 Must@R1 Given a signed-in member, When they submit a valid request, Then the system shows a new ID in the format REQ-YYYY-NNNNNN within 1 second. Verification: Test (T). Omar Nabil reviewed"':
+              - rowheader "FR-001"
+              - cell "When a member submits a valid request, the system shall assign it a unique ID within 1 second. ASSUMPTION"
+              - cell "Requests are referenced in support and audits."
+              - cell "BR-03"
+              - cell "Must@R1"
+              - 'cell "Given a signed-in member, When they submit a valid request, Then the system shows a new ID in the format REQ-YYYY-NNNNNN within 1 second. Verification: Test (T)."'
+              - cell "Omar Nabil"
+              - cell "reviewed"
+            - 'row "FR-002 If saving a request fails, then the system shall keep the entered data and show the reason. Nobody has to type their data again. BR-05 Should@R1 Given a completed request form, When the server rejects the save, Then every field keeps its value and the reason shows at the top of the form. Verification: Test (T). Sara Ali draft"':
+              - rowheader "FR-002"
+              - cell "If saving a request fails, then the system shall keep the entered data and show the reason."
+              - cell "Nobody has to type their data again."
+              - cell "BR-05"
+              - cell "Should@R1"
+              - 'cell "Given a completed request form, When the server rejects the save, Then every field keeps its value and the reason shows at the top of the form. Verification: Test (T)."'
+              - cell "Sara Ali"
+              - cell "draft"
+      - paragraph: "The 1-second limit is a target set by the product owner, not a measurement: ASSUMPTION (owner: Omar Nabil · confirm by 10 Mar 2027)."
+    - region "3. Non-functional requirements":
+      - heading "3. Non-functional requirements" [level=2]
+      - region "3. Non-functional requirements":
+        - table "3. Non-functional requirements":
+          - rowgroup:
+            - row "ID Statement Quality characteristic Metric Threshold Method Environment Verification Claim":
+              - columnheader "ID"
+              - columnheader "Statement"
+              - columnheader "Quality characteristic"
+              - columnheader "Metric"
+              - columnheader "Threshold"
+              - columnheader "Method"
+              - columnheader "Environment"
+              - columnheader "Verification"
+              - columnheader "Claim"
+          - rowgroup:
+            - row "NFR-01 The request list shall load within the threshold under the expected load. Performance efficiency (ISO/IEC 25010) Load time, 95th percentile ≤ 1.5 s ASSUMPTION Load test, 200 virtual users for 10 minutes Staging, 10,000 requests Test (T) UNVERIFIED":
+              - rowheader "NFR-01"
+              - cell "The request list shall load within the threshold under the expected load."
+              - cell "Performance efficiency (ISO/IEC 25010)"
+              - cell "Load time, 95th percentile"
+              - cell "≤ 1.5 s ASSUMPTION"
+              - cell "Load test, 200 virtual users for 10 minutes"
+              - cell "Staging, 10,000 requests"
+              - cell "Test (T)"
+              - cell "UNVERIFIED"
+      - paragraph: "The threshold and the load-test figures in this sample are targets, not measurements: ASSUMPTION (owner: Omar Nabil · confirm by 10 Mar 2027)."
+    - region "4. Traceability matrix":
+      - heading "4. Traceability matrix" [level=2]
+      - region "4. Traceability matrix":
+        - table "4. Traceability matrix":
+          - rowgroup:
+            - row "Business rule Feature Requirement Implementation Test Evidence":
+              - columnheader "Business rule"
+              - columnheader "Feature"
+              - columnheader "Requirement"
+              - columnheader "Implementation"
+              - columnheader "Test"
+              - columnheader "Evidence"
+          - rowgroup:
+            - row "BR-03 FEAT-02 FR-001 API-04 TEST-011 VERIFIED 2027-03-02 EV-0042 npm test -- --grep FR-001 · 12 of 12 passed · CI, staging":
+              - cell "BR-03"
+              - cell "FEAT-02"
+              - rowheader "FR-001"
+              - cell "API-04"
+              - cell "TEST-011"
+              - cell "VERIFIED 2027-03-02 EV-0042 npm test -- --grep FR-001 · 12 of 12 passed · CI, staging"
+            - row "BR-05 FEAT-04 FR-002 MOD-07 None yet Orphan — fails the gate":
+              - cell "BR-05"
+              - cell "FEAT-04"
+              - rowheader "FR-002"
+              - cell "MOD-07"
+              - cell "None yet"
+              - cell "Orphan — fails the gate"
+    - region "5. Claim labels":
+      - heading "5. Claim labels" [level=2]
+      - paragraph: Every external fact (version, price, provider feature, law) carries a verification label. A VERIFIED label names its evidence record, which holds the command, result, environment and date. Approval never implies verification.
+      - list "Claim labels":
+        - listitem: VERIFIED 2027-03-02 EV-0042
+        - listitem: PARTIALLY_VERIFIED
+        - listitem: UNVERIFIED
+        - listitem: ASSUMPTION
+        - listitem: CONTRADICTORY
+    - region "6. Decisions and risks":
+      - heading "6. Decisions and risks" [level=2]
+      - note:
+        - strong: "ADR-0001 · Accepted: money is stored as integer minor units"
+        - paragraph: "Context: floating-point numbers lose precision. Decision: an integer plus an ISO 4217 code. Consequences: every display goes through the locale formatter."
+      - note:
+        - strong: RISK-001 · The file storage provider has not confirmed its rate limits
+        - paragraph: "Likelihood 3/5, impact 4/5 on NFR-01 (score 12). Mitigation: load test with the provider before 15 Mar 2027. Owner: Omar Nabil."
+    - region "7. Open questions":
+      - heading "7. Open questions" [level=2]
+      - list:
+        - listitem: "Does a request need more than one reviewer? Owner: Omar Nabil · due 10 Mar 2027."
+        - listitem: "How long are canceled requests kept? Owner: Sara Ali · due 12 Mar 2027."
+    - region "8. Sign-off":
+      - heading "8. Sign-off" [level=2]
+      - text: Signed off by Product owner only Status Awaiting owner approval
+      - paragraph: The author never approves their own document. The owner records the approval with its date and scope.
+  - paragraph: Document states
+  - region "Loading":
+    - paragraph: Loading
+    - status: Loading document
+  - region "Empty":
+    - paragraph: Empty
+    - heading "No requirements in this document yet" [level=3]
+    - paragraph: Add the first functional requirement; it shows here with its ID, status and owner.
+    - button "Add a requirement"
+    - link "Read the document standards":
+      - /url: "#"
+  - region "Load failed":
+    - paragraph: Load failed
+    - alert:
+      - heading "Couldn't load this document" [level=3]
+      - paragraph: The server didn't respond in time. Nothing in the document changed.
+      - button "Reload"
+      - link "Back to documents":
+        - /url: "#"
+      - paragraph: "Support reference: ERR-4C1D-08"
+  - region "No access":
+    - paragraph: No access
+    - heading "You don't have access to this document" [level=3]
+    - paragraph: Your role is "Team member". The document owner can grant this access.
+    - button "Request access"
+    - link "Back to documents":
+      - /url: "#"

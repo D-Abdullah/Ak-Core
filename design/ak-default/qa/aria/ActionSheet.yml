@@ -1,0 +1,20 @@
+- region "العربية":
+  - paragraph: قائمة إجراءات
+  - main
+  - dialog "REQ-2026-004812 · مراجعة":
+    - menu "REQ-2026-004812 · مراجعة":
+      - paragraph: REQ-2026-004812 · مراجعة
+      - menuitem "مشاركة تفاصيل الطلب"
+      - menuitem "تنزيل PDF"
+      - menuitem "إلغاء الطلب"
+    - button "إغلاق"
+- region "English":
+  - paragraph: Action sheet
+  - main
+  - dialog "REQ-2026-004812 · Review":
+    - menu "REQ-2026-004812 · Review":
+      - paragraph: REQ-2026-004812 · Review
+      - menuitem "Share request details"
+      - menuitem "Download PDF"
+      - menuitem "Cancel request"
+    - button "Close"

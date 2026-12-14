@@ -1,0 +1,46 @@
+- region "العربية":
+  - paragraph: زر أيقونة
+  - button "بحث"
+  - button "إجراءات أخرى"
+  - button "إغلاق"
+  - button "تعديل الطلب"
+  - button "رجوع"
+  - text: hover
+  - button "بحث"
+  - text: focus-visible
+  - button "بحث"
+  - text: aria-pressed
+  - button "عرض شبكي" [pressed]
+  - text: disabled
+  - button "مشاركة (غير متاح)" [disabled]
+  - text: data-size="sm"
+  - button "نسخ رقم الطلب"
+  - text: md (density)
+  - button "نسخ رقم الطلب"
+  - text: data-size="lg"
+  - button "نسخ رقم الطلب"
+  - button "إضافة إلى التقويم"
+  - tooltip "إضافة إلى التقويم ⌘ K"
+- region "English":
+  - paragraph: Icon button
+  - button "Search"
+  - button "More actions"
+  - button "Close"
+  - button "Edit request"
+  - button "Back"
+  - text: hover
+  - button "Search"
+  - text: focus-visible
+  - button "Search"
+  - text: aria-pressed
+  - button "Grid view" [pressed]
+  - text: disabled
+  - button "Share (unavailable)" [disabled]
+  - text: data-size="sm"
+  - button "Copy request number"
+  - text: md (density)
+  - button "Copy request number"
+  - text: data-size="lg"
+  - button "Copy request number"
+  - button "Add to calendar"
+  - tooltip "Add to calendar ⌘ K"

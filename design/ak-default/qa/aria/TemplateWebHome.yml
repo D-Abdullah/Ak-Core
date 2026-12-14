@@ -1,0 +1,114 @@
+- region "العربية":
+  - paragraph: قالب الصفحة الرئيسية
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "الرئيسية":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - region "أرسل طلبك واعرف أين وصل في كل خطوة":
+      - paragraph: الطلبات والمستندات في مكان واحد
+      - heading "أرسل طلبك واعرف أين وصل في كل خطوة" [level=1]
+      - paragraph: يعرض كل طلب من يعمل عليه، وما الذي ما زال ناقصًا، ومتى تتوقع الرد، وتبقى مستنداته وتعليقاته معه.
+      - link "ابدأ طلبًا":
+        - /url: "#"
+      - paragraph: صلاحيات حسب الدور رد خلال يومَي عمل كل خطوة مسجّلة
+      - img "مكان الصورة"
+    - paragraph: المستندات
+    - heading "حُدّثت في مارس" [level=2]
+    - article:
+      - heading "التقرير السنوي 2026" [level=3]:
+        - link "التقرير السنوي 2026":
+          - /url: "#"
+      - paragraph: مشروع أطلس · حُدّث في 4 مارس 2027
+      - text: 3 طلبات مفتوحة
+    - article:
+      - heading "قائمة فحص الجودة" [level=3]:
+        - link "قائمة فحص الجودة":
+          - /url: "#"
+      - paragraph: مشروع الأرز · حُدّث في 1 مارس 2027
+      - text: طلب واحد مفتوح
+    - article:
+      - heading "دليل الإجراءات" [level=3]:
+        - link "دليل الإجراءات":
+          - /url: "#"
+      - paragraph: مشروع دلتا · حُدّث في 2 مارس 2027
+      - text: لا طلبات مفتوحة
+    - region "هل أنت مستعد لإرسال طلبك الأول؟":
+      - heading "هل أنت مستعد لإرسال طلبك الأول؟" [level=2]
+      - link "ابدأ طلبًا":
+        - /url: "#"
+  - text: © 2026 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Web home template
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - region "Send a request and see where it stands at every step":
+      - paragraph: Requests and documents in one place
+      - heading "Send a request and see where it stands at every step" [level=1]
+      - paragraph: Each request shows who is working on it, what is still missing and when to expect a reply; its documents and comments stay with it.
+      - link "Start a request":
+        - /url: "#"
+      - paragraph: Access by role Reply within 2 working days Every step recorded
+      - img "Image slot"
+    - paragraph: Documents
+    - heading "Updated in March" [level=2]
+    - article:
+      - heading "Annual report 2026" [level=3]:
+        - link "Annual report 2026":
+          - /url: "#"
+      - paragraph: Project Atlas · Updated 4 Mar 2027
+      - text: 3 open requests
+    - article:
+      - heading "Quality checklist" [level=3]:
+        - link "Quality checklist":
+          - /url: "#"
+      - paragraph: Project Cedar · Updated 1 Mar 2027
+      - text: 1 open request
+    - article:
+      - heading "Process guide" [level=3]:
+        - link "Process guide":
+          - /url: "#"
+      - paragraph: Project Delta · Updated 2 Mar 2027
+      - text: No open requests
+    - region "Ready to send your first request?":
+      - heading "Ready to send your first request?" [level=2]
+      - link "Start a request":
+        - /url: "#"
+  - text: © 2026 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

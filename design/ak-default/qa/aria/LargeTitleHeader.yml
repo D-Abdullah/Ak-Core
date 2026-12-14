@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: رأس بعنوان كبير
+  - text: expanded
+  - button "المشاريع"
+  - button "مشاركة"
+  - heading "مشروع أطلس" [level=1]
+  - text: collapsed (scrolled)
+  - button "رجوع إلى المشاريع"
+  - paragraph: مشروع أطلس
+- region "English":
+  - paragraph: Large title header
+  - text: expanded
+  - button "Projects"
+  - button "Share"
+  - heading "Project Atlas" [level=1]
+  - text: collapsed (scrolled)
+  - button "Back to Projects"
+  - paragraph: Project Atlas

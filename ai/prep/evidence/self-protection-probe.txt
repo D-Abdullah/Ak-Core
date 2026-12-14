@@ -1,0 +1,7 @@
+AGENTS.md -> 2
+CLAUDE.md -> 2
+.claude/settings.json -> 2
+.claude/hooks/guard-bash.sh -> 2
+governance/x.yaml -> 2
+.github/CODEOWNERS -> 2
+README.md -> 0

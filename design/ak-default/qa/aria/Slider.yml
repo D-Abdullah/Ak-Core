@@ -1,0 +1,30 @@
+- region "العربية":
+  - paragraph: شريط تمرير
+  - text: التذكير قبل تاريخ الاستحقاق
+  - status: قبل 15 يومًا
+  - slider "التذكير قبل تاريخ الاستحقاق": "15"
+  - text: 0 25 يومًا
+  - group "الميزانية":
+    - text: الميزانية
+    - status: 250 – 600 ¤
+    - slider "الحد الأدنى": "250"
+    - slider "الحد الأقصى": "600"
+    - text: 0 1,000 الحد الأدنى (¤)
+    - textbox "الحد الأدنى (¤)": "250"
+    - text: الحد الأقصى (¤)
+    - textbox "الحد الأقصى (¤)": "600"
+- region "English":
+  - paragraph: Slider
+  - text: Reminder before the due date
+  - status: 15 days before
+  - slider "Reminder before the due date": "15"
+  - text: 0 25 days
+  - group "Budget":
+    - text: Budget
+    - status: ¤250 – 600
+    - slider "Minimum": "250"
+    - slider "Maximum": "600"
+    - text: 0 1,000 Minimum (¤)
+    - textbox "Minimum (¤)": "250"
+    - text: Maximum (¤)
+    - textbox "Maximum (¤)": "600"

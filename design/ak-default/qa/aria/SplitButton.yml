@@ -1,0 +1,24 @@
+- region "العربية":
+  - paragraph: زر مقسوم
+  - button "حفظ وإرسال"
+  - button "خيارات حفظ أخرى"
+  - button "تنزيل الفاتورة"
+  - button "صيغ تنزيل أخرى" [expanded]
+  - menu "صيغ تنزيل أخرى":
+    - menuitem "فاتورة PDF الافتراضي"
+    - menuitem "إيصال ضريبي"
+    - menuitem "إرسال إلى المحاسب أضف بريد المحاسب في الإعدادات" [disabled]
+    - separator
+    - menuitem "حذف المسودة"
+- region "English":
+  - paragraph: Split button
+  - button "Save and send"
+  - button "More save options"
+  - button "Download invoice"
+  - button "Other download formats" [expanded]
+  - menu "Other download formats":
+    - menuitem "PDF invoice Default"
+    - menuitem "Tax receipt"
+    - menuitem "Email to accountant Add an accountant email in Settings" [disabled]
+    - separator
+    - menuitem "Delete draft"

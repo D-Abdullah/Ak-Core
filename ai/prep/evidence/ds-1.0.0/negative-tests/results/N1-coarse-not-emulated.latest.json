@@ -1,0 +1,89 @@
+{
+ "pages": 1,
+ "modes": [
+  "light"
+ ],
+ "densities": [
+  "default",
+  "touch"
+ ],
+ "counts": {
+  "density cases": 56,
+  "reduced-motion pages": 1,
+  "Arabic RTL panels": 1,
+  "axe runs": 1,
+  "id references": 2,
+  "media-query checks": 1,
+  "focus stops (light)": 50,
+  "demo focus states (light)": 2,
+  "hover checks (light)": 40,
+  "pressed checks (light)": 40,
+  "focus stops (forced-colors)": 50,
+  "axe runs @rtl": 1,
+  "id references @rtl": 2,
+  "focus stops (light@rtl)": 50,
+  "demo focus states (light@rtl)": 2,
+  "reflow pages @320@default": 1,
+  "ellipsis truncations @320@default": 0,
+  "reflow pages @390@default": 1,
+  "ellipsis truncations @390@default": 0,
+  "touch targets @390@mobile-web": 0,
+  "reflow pages @640@default": 1,
+  "ellipsis truncations @640@default": 0,
+  "reflow pages @320@touch": 1,
+  "ellipsis truncations @320@touch": 0,
+  "reflow pages @390@touch": 1,
+  "ellipsis truncations @390@touch": 0,
+  "reflow pages @640@touch": 1,
+  "ellipsis truncations @640@touch": 0,
+  "reflow pages @320@default@rtl": 1,
+  "ellipsis truncations @320@default@rtl": 0,
+  "reflow pages @390@default@rtl": 1,
+  "ellipsis truncations @390@default@rtl": 0,
+  "reflow pages @640@default@rtl": 1,
+  "ellipsis truncations @640@default@rtl": 0,
+  "touch targets @360@touch": 50,
+  "touch targets @390@touch": 50,
+  "coarse pointer asserted @390@coarse@rtl": 1,
+  "touch targets @390@coarse@rtl": 50,
+  "text-spacing pages": 1
+ },
+ "findings": [
+  {
+   "check": "target-size",
+   "rule": "coarse-pointer-not-emulated",
+   "page": "Button",
+   "mode": "360px",
+   "density": "coarse",
+   "dir": "ltr",
+   "detail": "{\"coarse\":false,\"hit\":\"\",\"touch\":\"44px\"}"
+  },
+  {
+   "check": "target-size",
+   "rule": "coarse-pointer-not-emulated",
+   "page": "Button",
+   "mode": "390px",
+   "density": "coarse",
+   "dir": "ltr",
+   "detail": "{\"coarse\":false,\"hit\":\"\",\"touch\":\"44px\"}"
+  },
+  {
+   "check": "target-size",
+   "rule": "coarse-pointer-not-emulated",
+   "page": "Button",
+   "mode": "1024px",
+   "density": "coarse",
+   "dir": "ltr",
+   "detail": "{\"coarse\":false,\"hit\":\"\",\"touch\":\"44px\"}"
+  },
+  {
+   "check": "target-size",
+   "rule": "coarse-pointer-not-emulated",
+   "page": "Button",
+   "mode": "1280px",
+   "density": "coarse",
+   "dir": "ltr",
+   "detail": "{\"coarse\":false,\"hit\":\"\",\"touch\":\"44px\"}"
+  }
+ ]
+}

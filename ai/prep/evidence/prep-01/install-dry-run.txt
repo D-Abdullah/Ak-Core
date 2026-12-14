@@ -1,0 +1,218 @@
+DRY: backup ~/.claude/CLAUDE.md -> ~/backups/ak-setup/20261206T202407Z/.claude/CLAUDE.md
+install: ~/.claude/CLAUDE.md
+DRY: mkdir -p ~/.claude
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/CLAUDE.md ~/.claude/CLAUDE.md
+install: ~/.claude/agents/codex-dispatcher.md
+DRY: mkdir -p ~/.claude/agents
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/agents/codex-dispatcher.md ~/.claude/agents/codex-dispatcher.md
+install: ~/.claude/agents/ds-design-auditor.md
+DRY: mkdir -p ~/.claude/agents
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/agents/ds-design-auditor.md ~/.claude/agents/ds-design-auditor.md
+install: ~/.claude/agents/ds-tech-auditor.md
+DRY: mkdir -p ~/.claude/agents
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/agents/ds-tech-auditor.md ~/.claude/agents/ds-tech-auditor.md
+install: ~/.claude/agents/independent-reviewer.md
+DRY: mkdir -p ~/.claude/agents
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/agents/independent-reviewer.md ~/.claude/agents/independent-reviewer.md
+install: ~/.claude/agents/spec-reader.md
+DRY: mkdir -p ~/.claude/agents
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/agents/spec-reader.md ~/.claude/agents/spec-reader.md
+install: ~/.claude/skills/ak-default-design-system/SKILL.md
+DRY: mkdir -p ~/.claude/skills/ak-default-design-system
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/skills/ak-default-design-system/SKILL.md ~/.claude/skills/ak-default-design-system/SKILL.md
+install: ~/.claude/skills/change-request/SKILL.md
+DRY: mkdir -p ~/.claude/skills/change-request
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/skills/change-request/SKILL.md ~/.claude/skills/change-request/SKILL.md
+install: ~/.claude/skills/codex-review/SKILL.md
+DRY: mkdir -p ~/.claude/skills/codex-review
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/skills/codex-review/SKILL.md ~/.claude/skills/codex-review/SKILL.md
+install: ~/.claude/skills/codex-task/SKILL.md
+DRY: mkdir -p ~/.claude/skills/codex-task
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/skills/codex-task/SKILL.md ~/.claude/skills/codex-task/SKILL.md
+install: ~/.claude/skills/evidence-capture/SKILL.md
+DRY: mkdir -p ~/.claude/skills/evidence-capture
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/skills/evidence-capture/SKILL.md ~/.claude/skills/evidence-capture/SKILL.md
+install: ~/.claude/skills/independent-ds-qa/SKILL.md
+DRY: mkdir -p ~/.claude/skills/independent-ds-qa
+DRY: install -m 644 ~/projects/AK-Core/tooling/claude/global/skills/independent-ds-qa/SKILL.md ~/.claude/skills/independent-ds-qa/SKILL.md
+install: ~/.claude/hooks/ak-statusline.sh
+DRY: mkdir -p ~/.claude/hooks
+DRY: install -m 755 ~/projects/AK-Core/tooling/claude/global/hooks/ak-statusline.sh ~/.claude/hooks/ak-statusline.sh
+install: ~/.claude/hooks/ak-hook-lib.sh
+DRY: mkdir -p ~/.claude/hooks
+DRY: install -m 644 /tmp/tmp.49QPPnlBf9/ak-hook-lib.sh ~/.claude/hooks/ak-hook-lib.sh
+install: ~/.claude/hooks/ak-guard-bash.sh
+DRY: mkdir -p ~/.claude/hooks
+DRY: install -m 755 /tmp/tmp.49QPPnlBf9/ak-guard-bash.sh ~/.claude/hooks/ak-guard-bash.sh
+DRY: settings.json diff (current vs merged):
+1a2
+>   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+6a8,29
+>       "Bash(git status*)",
+>       "Bash(git diff *)",
+>       "Bash(git log *)",
+>       "Bash(git show *)",
+>       "Bash(git branch*)",
+>       "Bash(git rev-parse*)",
+>       "Bash(git remote -v)",
+>       "Bash(git fetch *)",
+>       "Bash(git worktree list*)",
+>       "Bash(ls *)",
+>       "Bash(cat *)",
+>       "Bash(head *)",
+>       "Bash(tail *)",
+>       "Bash(wc *)",
+>       "Bash(grep *)",
+>       "Bash(rg *)",
+>       "Bash(find *)",
+>       "Bash(jq *)",
+>       "Bash(sort *)",
+>       "Bash(uniq *)",
+>       "Bash(cut *)",
+>       "Bash(tr *)",
+8a32,44
+>       "Bash(dirname *)",
+>       "Bash(echo *)",
+>       "Bash(sha256sum *)",
+>       "Bash(diff *)",
+>       "Bash(node --version)",
+>       "Bash(npm --version)",
+>       "Bash(pnpm --version)",
+>       "Bash(gh pr view *)",
+>       "Bash(gh pr list*)",
+>       "Bash(gh run list*)",
+>       "Bash(gh run view *)",
+>       "Bash(codex --version)",
+>       "Bash(claude --version)",
+11d46
+<       "Bash(cat *)",
+15,18d49
+<       "Bash(cut *)",
+<       "Bash(dirname *)",
+<       "Bash(echo *)",
+<       "Bash(find *)",
+21d51
+<       "Bash(git branch*)",
+26,28d55
+<       "Bash(git diff *)",
+<       "Bash(git fetch *)",
+<       "Bash(git log *)",
+30d56
+<       "Bash(git push *)",
+32,33d57
+<       "Bash(git rev-parse*)",
+<       "Bash(git show *)",
+35d58
+<       "Bash(git status*)",
+38,41d60
+<       "Bash(grep *)",
+<       "Bash(head *)",
+<       "Bash(jq *)",
+<       "Bash(ls *)",
+64,65d82
+<       "Bash(sort *)",
+<       "Bash(tail *)",
+67,70c84,95
+<       "Bash(tr *)",
+<       "Bash(uniq *)",
+<       "Bash(uvx *)",
+<       "Bash(wc *)"
+---
+>       "Bash(uvx *)"
+>     ],
+>     "defaultMode": "auto",
+>     "ask": [
+>       "Bash(git push *)",
+>       "Bash(gh pr merge *)",
+>       "Bash(gh release *)",
+>       "Bash(git tag *)",
+>       "Bash(git reset --hard*)",
+>       "Bash(git clean *)",
+>       "Bash(git branch -D *)",
+>       "Bash(git worktree remove *)"
+72c97,134
+<     "defaultMode": "auto"
+---
+>     "deny": [
+>       "Read(.env)",
+>       "Read(.env.*)",
+>       "Edit(.env)",
+>       "Edit(.env.*)",
+>       "Read(**/secrets/**)",
+>       "Edit(**/secrets/**)",
+>       "Read(~/.ssh/**)",
+>       "Edit(~/.ssh/**)",
+>       "Read(~/.aws/**)",
+>       "Edit(~/.aws/**)",
+>       "Read(~/.gnupg/**)",
+>       "Edit(~/.gnupg/**)",
+>       "Read(~/.kube/**)",
+>       "Read(~/.claude/.credentials.json)",
+>       "Edit(~/.claude/.credentials.json)",
+>       "Read(~/.codex/auth.json)",
+>       "Edit(~/.codex/auth.json)",
+>       "Bash(rm -rf /*)",
+>       "Bash(rm -rf ~*)",
+>       "Bash(rm -rf $HOME*)",
+>       "Bash(git push --force*)",
+>       "Bash(git push -f*)",
+>       "Bash(git push * --force*)",
+>       "Bash(git push * -f*)",
+>       "Bash(git push origin main*)",
+>       "Bash(git push origin master*)",
+>       "Bash(git push * HEAD:main*)",
+>       "Bash(curl * | bash*)",
+>       "Bash(curl * | sh*)",
+>       "Bash(wget * | bash*)",
+>       "Bash(wget * | sh*)",
+>       "Bash(*ak approve*)",
+>       "Bash(*DROP DATABASE*)",
+>       "Bash(*danger-full-access*)",
+>       "Bash(*--dangerously-bypass-approvals-and-sandbox*)",
+>       "Bash(dangerouslyDisableSandbox:true)"
+>     ]
+74c136
+<   "model": "sonnet",
+---
+>   "model": "opusplan",
+98a161,172
+>     ],
+>     "PreToolUse": [
+>       {
+>         "matcher": "Bash",
+>         "hooks": [
+>           {
+>             "type": "command",
+>             "command": "\"$HOME/.claude/hooks/ak-guard-bash.sh\"",
+>             "timeout": 10
+>           }
+>         ]
+>       }
+107c181
+<     "command": "bash \"$(ls -d ~/.claude/plugins/cache/caveman/caveman/*/src/hooks/caveman-statusline.sh 2>/dev/null | head -1)\""
+---
+>     "command": "\"$HOME/.claude/hooks/ak-statusline.sh\""
+207c281
+<   "skipDangerousModePermissionPrompt": true,
+---
+>   "skipDangerousModePermissionPrompt": false,
+DRY: backup ~/.claude/settings.json -> ~/backups/ak-setup/20261206T202407Z/.claude/settings.json
+install: ~/.claude/settings.json
+DRY: mkdir -p ~/.claude
+DRY: install -m 600 /tmp/tmp.49QPPnlBf9/settings.json ~/.claude/settings.json
+install: ~/.config/ak-default/path
+DRY: mkdir -p ~/.config/ak-default
+DRY: install -m 644 /tmp/tmp.49QPPnlBf9/ak-default-path ~/.config/ak-default/path
+install: ~/.codex/ak-review.config.toml
+DRY: mkdir -p ~/.codex
+DRY: install -m 600 ~/projects/AK-Core/tooling/codex/ak-review.config.toml ~/.codex/ak-review.config.toml
+install: ~/.codex/ak-task.config.toml
+DRY: mkdir -p ~/.codex
+DRY: install -m 600 ~/projects/AK-Core/tooling/codex/ak-task.config.toml ~/.codex/ak-task.config.toml
+DRY: backup ~/.codex/AGENTS.md -> ~/backups/ak-setup/20261206T202407Z/.codex/AGENTS.md
+install: ~/.codex/AGENTS.md
+DRY: mkdir -p ~/.codex
+DRY: install -m 600 ~/projects/AK-Core/tooling/codex/AGENTS.md ~/.codex/AGENTS.md
+DRY: backup ~/.codex/config.toml -> ~/backups/ak-setup/20261206T202407Z/.codex/config.toml
+append: [projects."~/projects/AK-Core"] trust_level = "trusted" -> ~/.codex/config.toml
+done: 21 change(s); dry-run=1; backup dir: none

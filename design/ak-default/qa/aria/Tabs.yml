@@ -1,0 +1,20 @@
+- region "العربية":
+  - paragraph: تبويبات
+  - tablist "تفاصيل الطلب":
+    - tab "نظرة عامة" [selected]
+    - tab "المستندات 180"
+    - tab "النشاط"
+    - tab "التقييمات" [disabled]
+  - tabpanel "نظرة عامة":
+    - paragraph: مراجعة التقرير السنوي · مشروع أطلس · 14 مارس 2027، 8:00 م
+    - paragraph: التقييمات تُفتح بعد إغلاق الطلب
+- region "English":
+  - paragraph: Tabs
+  - tablist "Request details":
+    - tab "Overview" [selected]
+    - tab "Documents 180"
+    - tab "Activity"
+    - tab "Reviews" [disabled]
+  - tabpanel "Overview":
+    - paragraph: Annual report review · Project Atlas · 14 March 2027, 8:00 PM
+    - paragraph: Reviews open after the request closes

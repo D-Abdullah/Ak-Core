@@ -1,0 +1,11 @@
+typed Maximum "600.5" -> min=250 max=600 | fields 250/600 invalid=-,- msg= visibleErr=0
+typed Maximum "٧٠٠" -> min=250 max=700 | fields 250/700 invalid=-,- msg= visibleErr=0
+typed Maximum "۸۰۰" -> min=250 max=800 | fields 250/800 invalid=-,- msg= visibleErr=0
+typed Maximum "٧٠٠٫٥" -> min=250 max=700 | fields 250/700 invalid=-,- msg= visibleErr=0
+typed Maximum "abc" -> min=250 max=600 | fields 250/abc invalid=-,true msg=أدخل رقمًا، مثل 250 visibleErr=1
+typed Maximum "1500" -> min=250 max=600 | fields 250/1500 invalid=-,true msg=أدخل قيمة من 0 إلى 1,000 visibleErr=1
+typed Minimum "12.5" -> min=0 max=600 | fields 0/600 invalid=-,- msg= visibleErr=0
+typed Minimum "900" -> min=250 max=600 | fields 900/600 invalid=true,- msg=الحد الأدنى أكبر من الحد الأقصى visibleErr=1
+typed Maximum "1,000" -> min=250 max=1000 | fields 250/1000 invalid=-,- msg= visibleErr=0
+track tap -> focused Maximum 250/900
+met true -> drag down moved 400/500

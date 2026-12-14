@@ -1,0 +1,14 @@
+- region "العربية":
+  - paragraph: إجراءات السحب
+  - text: closed ليلى حسن الفريق 7
+  - button "خيارات ليلى حسن"
+  - text: open
+  - button "تعديل"
+  - button "إزالة"
+- region "English":
+  - paragraph: Swipe actions
+  - text: closed Layla Hassan Team 7
+  - button "Options for Layla Hassan"
+  - text: open
+  - button "Edit"
+  - button "Remove"

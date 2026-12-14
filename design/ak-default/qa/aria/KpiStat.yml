@@ -1,0 +1,32 @@
+- region "العربية":
+  - paragraph: مؤشر أداء
+  - paragraph: إيرادات مارس
+  - paragraph: 1.24 مليون ¤
+  - paragraph:
+    - strong: +12%
+    - text: مقارنة بفبراير
+  - img "اتجاه صاعد خلال 6 أشهر"
+  - paragraph: نسبة التأخر
+  - paragraph: 4.8%
+  - paragraph:
+    - strong: +1.1 نقطة
+    - text: مقارنة بفبراير
+  - paragraph: طلبات هذا العام
+  - paragraph: 1,248
+  - paragraph: حتى 4 مارس 2027
+- region "English":
+  - paragraph: KPI stat
+  - paragraph: March revenue
+  - paragraph: ¤1.24M
+  - paragraph:
+    - strong: +12%
+    - text: vs February
+  - img "Rising trend over 6 months"
+  - paragraph: Overdue rate
+  - paragraph: 4.8%
+  - paragraph:
+    - strong: +1.1 pts
+    - text: vs February
+  - paragraph: Requests this year
+  - paragraph: 1,248
+  - paragraph: Through 4 Mar 2027

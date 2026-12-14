@@ -1,0 +1,36 @@
+- region "العربية":
+  - paragraph: قائمة وصفية
+  - term: رقم الطلب
+  - definition:
+    - text: REQ-2026-004821
+    - button "نسخ رقم الطلب"
+  - term: مقدّم الطلب
+  - definition: عبد الرحمن محمد عبد العزيز الشريف
+  - term: الجوال
+  - definition:
+    - link "+00 000 000 0000":
+      - /url: "#"
+  - term: التاريخ
+  - definition: الأحد 14 مارس 2027، 8:00 م
+  - term: الحالة
+  - definition: مؤكَّد
+  - term: ملاحظات
+  - definition: لا توجد ملاحظات
+- region "English":
+  - paragraph: Description list
+  - term: Request number
+  - definition:
+    - text: REQ-2026-004821
+    - button "Copy request number"
+  - term: Requester
+  - definition: Alexandra Montgomery-Whitfield
+  - term: Mobile
+  - definition:
+    - link "+00 000 000 0000":
+      - /url: "#"
+  - term: Date
+  - definition: Sunday 14 March 2027, 8:00 PM
+  - term: Status
+  - definition: Confirmed
+  - term: Notes
+  - definition: No notes

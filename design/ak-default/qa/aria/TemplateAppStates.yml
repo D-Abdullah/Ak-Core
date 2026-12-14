@@ -1,0 +1,128 @@
+- region "العربية":
+  - paragraph: حالات الرئيسية في التطبيق
+  - region "جارٍ التحميل":
+    - paragraph: جارٍ التحميل
+    - paragraph: الرئيسية
+    - main:
+      - status: جارٍ تحميل طلباتك
+    - navigation "الأقسام":
+      - button "الرئيسية"
+      - button "بحث"
+      - button "طلباتي"
+      - button "حسابي"
+  - region "أول استخدام":
+    - paragraph: أول استخدام
+    - paragraph: الرئيسية
+    - main:
+      - heading "لا توجد طلبات قادمة" [level=3]
+      - paragraph: أرسل طلبًا وستجد هنا موعده وحالته والتذكيرات.
+      - button "إنشاء طلب"
+    - navigation "الأقسام":
+      - button "الرئيسية"
+      - button "بحث"
+      - button "طلباتي"
+      - button "حسابي"
+  - region "بدون اتصال":
+    - paragraph: بدون اتصال
+    - paragraph: الرئيسية
+    - main:
+      - status:
+        - paragraph: أنت غير متصل. تعرض الصفحة آخر نسخة محفوظة من 10:42 ص، وسيُرسَل تعديل واحد معلّق عند عودة الاتصال.
+      - article:
+        - heading "مشروع أطلس" [level=3]
+        - paragraph: الأحد 14 مارس 2027، 8:00 م · 3 عناصر
+    - navigation "الأقسام":
+      - button "الرئيسية"
+      - button "بحث"
+      - button "طلباتي"
+      - button "حسابي"
+  - region "تعذّر التحميل":
+    - paragraph: تعذّر التحميل
+    - paragraph: الرئيسية
+    - main:
+      - alert:
+        - heading "تعذّر تحميل طلباتك" [level=3]
+        - paragraph: الخادم لم يرد في الوقت المحدد. لم يتغير أي شيء في طلباتك.
+        - button "إعادة التحميل"
+        - paragraph: "رقم المرجع للدعم: ERR-7F3A-22"
+    - navigation "الأقسام":
+      - button "الرئيسية"
+      - button "بحث"
+      - button "طلباتي"
+      - button "حسابي"
+  - region "يلزم تسجيل الدخول":
+    - paragraph: يلزم تسجيل الدخول
+    - paragraph: الرئيسية
+    - main:
+      - heading "سجّل دخولك لرؤية طلباتك" [level=3]
+      - paragraph: طلباتك مرتبطة بحسابك. بعد تسجيل الدخول تعود إلى هذه الصفحة.
+      - button "تسجيل الدخول"
+    - navigation "الأقسام":
+      - button "الرئيسية"
+      - button "بحث"
+      - button "طلباتي"
+      - button "حسابي"
+- region "English":
+  - paragraph: APP home states
+  - region "Loading":
+    - paragraph: Loading
+    - paragraph: Home
+    - main:
+      - status: Loading your requests
+    - navigation "Sections":
+      - button "Home"
+      - button "Search"
+      - button "Requests"
+      - button "Account"
+  - region "First use":
+    - paragraph: First use
+    - paragraph: Home
+    - main:
+      - heading "No upcoming requests" [level=3]
+      - paragraph: Send a request and its date, status and reminders appear here.
+      - button "Create a request"
+    - navigation "Sections":
+      - button "Home"
+      - button "Search"
+      - button "Requests"
+      - button "Account"
+  - region "Offline":
+    - paragraph: Offline
+    - paragraph: Home
+    - main:
+      - status:
+        - paragraph: You're offline. This page shows the copy saved at 10:42 AM; 1 change will be sent when you're back online.
+      - article:
+        - heading "Project Atlas" [level=3]
+        - paragraph: Sun 14 Mar 2027, 8:00 PM · 3 items
+    - navigation "Sections":
+      - button "Home"
+      - button "Search"
+      - button "Requests"
+      - button "Account"
+  - region "Load failed":
+    - paragraph: Load failed
+    - paragraph: Home
+    - main:
+      - alert:
+        - heading "Couldn't load your requests" [level=3]
+        - paragraph: The server didn't respond in time. Nothing in your requests changed.
+        - button "Reload"
+        - paragraph: "Support reference: ERR-7F3A-22"
+    - navigation "Sections":
+      - button "Home"
+      - button "Search"
+      - button "Requests"
+      - button "Account"
+  - region "Sign-in required":
+    - paragraph: Sign-in required
+    - paragraph: Home
+    - main:
+      - heading "Sign in to see your requests" [level=3]
+      - paragraph: Your requests belong to your account. After you sign in you come back to this screen.
+      - button "Sign in"
+    - navigation "Sections":
+      - button "Home"
+      - button "Search"
+      - button "Requests"
+      - button "Account"

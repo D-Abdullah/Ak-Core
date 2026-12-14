@@ -1,0 +1,120 @@
+# lint-cases.ts 2026-12-14T06:23:25Z head=8a23eb5 + uncommitted content round 2 tree; node v24.16.0
+PASS twoGradAngles          want=fail got=fail  t.css:1 gradient angle 90deg runs left/right in background-image (needs an RTL twin, or is symmetric: say so with ak-lint: physical)
+PASS radialAtPct            want=fail got=fail  t.css:1 gradient centre "at 20% 50%" is a left/right position in background-image (use center, or an RTL twin)
+PASS conicAtPct             want=fail got=fail  t.css:1 gradient centre "at 25% 50%" is a left/right position in background-image (use center, or an RTL twin)
+PASS radialAtCenter         want=ok got=ok
+PASS posVarLen              want=fail got=fail  t.css:1 horizontal position var(--space-8) in background-position is a left offset (use center, or an RTL twin)
+PASS bgShorthandPct         want=fail got=fail  t.css:1 horizontal position 20% in the background shorthand is a left offset (use center, or an RTL twin)
+PASS bgShorthandCenter      want=ok got=ok
+PASS bgShorthandVarAfterUrl want=fail got=fail  t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)
+PASS maskShorthandVarAfterGrad want=fail got=fail  t.css:1 horizontal position var(--space-8) in the mask shorthand is a left offset (use center, or an RTL twin)
+PASS bgShorthandVarNextToPos want=fail got=fail  t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)
+PASS bgShorthandVarColourFirst want=ok got=ok
+PASS bgShorthandVarColourOnly want=ok got=ok
+PASS shadowColourFirstY     want=ok got=ok
+PASS shadowColourFirstX     want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS boxShadowX             want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS boxShadowXTwin         want=ok got=ok
+PASS textShadowX            want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS dropShadowX            want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS shadowY                want=ok got=ok
+PASS cursorEW               want=fail got=fail  t.css:1 cursor e-resize points left/right (use ew-resize or col-resize, or an RTL twin)
+PASS cursorNW               want=fail got=fail  t.css:1 cursor nw-resize points left/right (use ew-resize or col-resize, or an RTL twin)
+PASS cursorColResize        want=ok got=ok
+PASS containerCh            want=fail got=fail  t.css:1 raw breakpoint in @container (use {bp-*} placeholders)
+PASS containerVw            want=fail got=fail  t.css:1 raw breakpoint in @container (use {bp-*} placeholders)
+PASS mediaCqi               want=fail got=fail  t.css:1 raw breakpoint in @media (use {bp-*} placeholders)
+PASS containerPlaceholder   want=ok got=ok
+PASS maskPosVar             want=fail got=fail  t.css:1 horizontal position var(--space-8) in mask-position is a left offset (use center, or an RTL twin)
+PASS positionTop            want=ok got=ok
+PASS gradToLeft             want=fail got=fail  t.css:1 gradient direction to/at left|right in mask-image (needs an RTL twin or a logical layout)
+PASS gradAngle90            want=fail got=fail  t.css:1 gradient angle 90deg runs left/right in background-image (needs an RTL twin, or is symmetric: say so with ak-lint: physical)
+PASS gradAngle180           want=ok got=ok
+PASS pctPosition            want=fail got=fail  t.css:1 horizontal position 20% in background-position is a left offset (use center, or an RTL twin)
+PASS clipPathInset          want=fail got=fail  t.css:1 clip-path inset() with different left and right sides
+PASS anchorLeft             want=fail got=fail  t.css:1 anchor(left|right) (use inside/outside, start/end)
+PASS positionAreaLeft       want=fail got=fail  t.css:1 position-area left/right keyword (use inline-start/end)
+PASS containerPx            want=fail got=fail  t.css:1 raw breakpoint in @container (use {bp-*} placeholders)
+PASS translateCalc          want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS twinPrefix             want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-swipe__row)
+PASS twinWhole              want=ok got=ok
+PASS insetShorthand         want=fail got=fail  t.css:1 4-value inset with different left and right sides (use the -inline / -block longhands)
+PASS physNoReason           want=fail got=fail  t.css:1 ak-lint: physical comment without a reason (a word of 3+ letters) || t.css:1 physical left/right property (use inline-start/end)
+PASS physShortReason        want=fail got=fail  t.css:1 ak-lint: physical comment without a reason (a word of 3+ letters) || t.css:1 physical left/right property (use inline-start/end)
+PASS physOnNothing          want=fail got=fail  t.css:1 ak-lint: physical comment exempts nothing in this declaration (it binds to the declaration it follows on the same line)
+PASS physNextLine           want=fail got=fail  t.css:1 physical left/right property (use inline-start/end) || t.css:2 ak-lint: physical comment does not directly follow a declaration on the same line
+PASS physWithReason         want=ok got=ok
+PASS borderInlineOK         want=ok got=ok
+PASS bgGradThenColourVar    want=ok got=ok
+PASS bgUrlRepeatVarVar      want=fail got=fail  t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)
+PASS bgUrlFixedVarPos       want=fail got=fail  t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)
+PASS shadowTintVarFirstY    want=ok got=ok
+PASS shadowTintVarFirstX    want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS shadowLenVarFirstX     want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (a [dir="rtl"] rule for .ak-a)
+PASS domain:ar-0               want=fail got=fail  "<p>يحجز</p>"  c.html:1: domain term "يحجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-1               want=fail got=fail  "<p>نحجز</p>"  c.html:1: domain term "نحجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-2               want=fail got=fail  "<p>سأحجز</p>"  c.html:1: domain term "ساحجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-3               want=fail got=fail  "<p>وبالحجز</p>"  c.html:1: domain term "وبالحجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-4               want=fail got=fail  "<p>حَجز</p>"  c.html:1: domain term "حجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-5               want=fail got=fail  "<p>حـجز</p>"  c.html:1: domain term "حجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-6               want=fail got=fail  "<p>قاعه</p>"  c.html:1: domain term "قاعة" (قاعة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-7               want=fail got=fail  "<p>مناسبه</p>"  c.html:1: domain term "مناسبة" (مناسبة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-8               want=fail got=fail  "<p>الإسكندرية</p>"  c.html:1: domain term "الاسكندرية" (الاسكندرية) — sample content must be domain-free (foundations/09-sample-data.md) || c.html:1: domain term "الاسكندرية" (اسكندرية) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-9               want=fail got=fail  "<p>بالإسكندرية</p>"  c.html:1: domain term "بالاسكندرية" (الاسكندرية) — sample content must be domain-free (foundations/09-sample-data.md) || c.html:1: domain term "بالاسكندرية" (اسكندرية) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-10              want=fail got=fail  "<p>الجيزة</p>"  c.html:1: domain term "الجيزة" (الجيزة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-11              want=fail got=fail  "<p>للقاهرة</p>"  c.html:1: domain term "للقاهرة" (القاهرة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-12              want=fail got=fail  "<p>450 ج.م</p>"  c.html:1: domain term "ج.م" (ج.م) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-13              want=fail got=fail  "<p>450 ج م.</p>"  c.html:1: domain term "ج م." (ج.م) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-14              want=fail got=fail  "<p>السعة</p>"  c.html:1: domain term "السعة" (سعة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-15              want=fail got=fail  "<p>بسعة 300</p>"  c.html:1: domain term "بسعة" (سعة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-16              want=fail got=fail  "<p>التوفر</p>"  c.html:1: domain term "التوفر" (التوفر) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-17              want=fail got=fail  "<p>للوحدة</p>"  c.html:1: domain term "للوحدة" (للوحدة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-18              want=fail got=fail  "<p>لكل وحدة</p>"  c.html:1: domain term "لكل وحدة" (لكل وحدة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-19              want=fail got=fail  "<p>تتسع لـ 200</p>"  c.html:1: domain term "تتسع" (تتسع لـ) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-20              want=fail got=fail  "<p>خصّص لي مكانًا</p>"  c.html:1: domain term "خصص لي مكان" (خصّص لي مكانًا) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-21              want=fail got=fail  "<p>سياسة الإلغاء</p>"  c.html:1: domain term "سياسة الالغاء" (سياسة الإلغاء) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-22              want=fail got=fail  "<p>إلغاء مجاني</p>"  c.html:1: domain term "الغاء مجاني" (إلغاء مجاني) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-23              want=fail got=fail  "<p>المصرية</p>"  c.html:1: domain term "المصرية" (مصر) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-0               want=fail got=fail  "<p>pre-booking</p>"  c.html:1: domain term "booking" (booking) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-1               want=fail got=fail  "<p>post-event</p>"  c.html:1: domain term "event" (event) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-2               want=fail got=fail  "<p>booking-id</p>"  c.html:1: domain term "booking" (booking) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-3               want=fail got=fail  "<p>re-book</p>"  c.html:1: domain term "book" (book) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-4               want=fail got=fail  "<p>rebook</p>"  c.html:1: domain term "rebook" (rebook) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-5               want=fail got=fail  "<p>reservation</p>"  c.html:1: domain term "reservation" (reservation) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-6               want=fail got=fail  "<p>Reservations</p>"  c.html:1: domain term "Reservations" (reservations) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-7               want=fail got=fail  "<p>banquet</p>"  c.html:1: domain term "banquet" (banquet) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-8               want=fail got=fail  "<p>RSVP</p>"  c.html:1: domain term "RSVP" (rsvp) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-9               want=fail got=fail  "<p>ceremony</p>"  c.html:1: domain term "ceremony" (ceremony) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-10              want=fail got=fail  "<p>attendees</p>"  c.html:1: domain term "attendees" (attendees) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-11              want=fail got=fail  "<p>hospitality</p>"  c.html:1: domain term "hospitality" (hospitality) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-12              want=fail got=fail  "<p>Capacity</p>"  c.html:1: domain term "Capacity" (capacity) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-13              want=fail got=fail  "<p>availability</p>"  c.html:1: domain term "availability" (availability) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-14              want=fail got=fail  "<p>Cancellation policy</p>"  c.html:1: domain term "Cancellation" (cancellation) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-15              want=fail got=fail  "<p>per unit</p>"  c.html:1: domain term "per unit" (per unit) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-16              want=fail got=fail  "<p>LE 450</p>"  c.html:1: domain term "LE" (LE / £E currency) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-17              want=fail got=fail  "<p>450 LE</p>"  c.html:1: domain term "LE" (LE / £E currency) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-18              want=fail got=fail  "<p>£E 450</p>"  c.html:1: domain term "£E" (LE / £E currency) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-19              want=fail got=fail  "<p>EGP</p>"  c.html:1: domain term "EGP" (egp) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-20              want=fail got=fail  "<p>+20 100</p>"  c.html:1: domain term "+20" (+20 phone) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:tsEventVariable    want=fail got=fail  "<p>Our next event</p>"  x.html:1: domain term "event" (event) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:cssPointerEvents   want=ok got=ok  ".ak-a { pointer-events: none; }"
+PASS domain:proseNoPointerEvents want=ok got=ok  "Set pointer events to none on the overlay."
+PASS domain:ngDollarEvent      want=ok got=ok  "<button (click)=\"pick($event)\">"
+PASS domain:tsEventDot         want=ok got=ok  "function f(event: Event) { event.preventDefault(); }"
+PASS domain:tsOutputEvent      want=ok got=ok  "readonly changed = output<Event>();"
+PASS domain:tsKeyboardEvent    want=ok got=ok  "el.addEventListener(\"keydown\", (e: KeyboardEvent) => e);"
+PASS domain:bookmark           want=ok got=ok  "<p>Add a bookmark</p>"
+PASS domain:rightsReserved     want=ok got=ok  "<p>All rights reserved</p>"
+PASS domain:reserveSpace       want=ok got=ok  "Lazy-load below the fold, reserve space for the image."
+PASS domain:arNine             want=ok got=ok  "<p>تسعة طلبات</p>"
+PASS domain:arProvides         want=ok got=ok  "<p>توفر الخدمة تقارير شهرية</p>"
+PASS domain:arExpansion        want=ok got=ok  "<p>توسعة المشروع</p>"
+PASS domain:arWide             want=ok got=ok  "<p>مساحة واسعة</p>"
+PASS domain:neutralCopy        want=ok got=ok  "<p>Submit request · إرسال الطلب · REQ-2026-004830</p>"
+PASS coverageCurrent        want=ok got=ok
+PASS coverageNewRole        want=fail got=fail  contrast coverage: colour role color-new-role has no contrast pair and no exemption (add a pair in source/checks.ts PAIRS or a reasoned CONTRAST_EXEMPT entry)
+PASS coverageUnknownExempt  want=fail got=fail  contrast coverage: exemption for unknown colour role color-gone
+PASS coverageNoReason       want=fail got=fail  contrast coverage: exemption for color-new-role has no reason
+PASS coveragePairedAndExempt want=fail got=fail  contrast coverage: color-text-primary is both paired and exempt
+LINT HARNESS: all 117 cases as expected
+rc=0

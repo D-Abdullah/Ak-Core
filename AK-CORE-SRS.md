@@ -34,12 +34,15 @@
 ## 1. Introduction
 
 ### 1.1 Purpose
+
 This SRS states, verifiably, what the AK-Core template repository, its tooling, its kernel modules, its registries and its AI control plane shall do.
 
 ### 1.2 Scope
+
 In scope: everything in PRD releases R1, R2 and 1.0. Out of scope: capability packs (built on demand inside projects), alternative-stack adapters.
 
 ### 1.3 Definitions
+
 - **Template:** the AK-Core repository copied to start a project. **Project:** a repository created from the template.
 - **Sandbox:** internal apps inside the AK-Core repository used only to test the kernel end to end; never delivered.
 - **Gate:** a named set of checks producing a gate record (`AK-CORE.md` Part 26). **Evidence record:** stored, reproducible result.
@@ -47,22 +50,27 @@ In scope: everything in PRD releases R1, R2 and 1.0. Out of scope: capability pa
 - **Registry:** a machine-readable catalog under `catalogs/` (`AK-CORE-CATALOG.md` Part 13).
 
 ### 1.4 Conventions
+
 EARS patterns: *Ubiquitous* "The X shall…"; *Event* "When…, the X shall…"; *State* "While…, the X shall…"; *Unwanted* "If…, then the X shall…"; *Optional* "Where <feature>, the X shall…". Priorities: `Must@R1` (end AK4), `Must@R2` (end AK5), `Must@1.0` (end AK9), `Should@1.0`, `Could@later`. Verification: T (test), I (inspection), A (analysis), D (demonstration). Requirement IDs are stable; retired IDs are never reused.
 
 ## 2. Overall description
 
 ### 2.1 Product perspective
+
 A monorepo template (Nx + pnpm) containing sandbox apps (API, worker, web, admin, mobile), kernel libraries, tooling packages, canonical skills and registries, Claude Code configuration, prompts, templates and governance documents. Projects are created by copying the template and running `ak init`.
 
 ### 2.2 User classes
+
 PER-01 owner, PER-02 orchestrator agent, PER-03 delegated agents, PER-05 collaborators; PER-06 end users of client products through kernel FRs (PRD §3).
 
 ### 2.3 Operating environment
+
 - Development: Linux x86_64, VS Code + Claude Code, Docker Engine + Compose v2, Node.js 24 LTS (ADR-0003), pnpm via Corepack, Python 3.12+ with `uv`, GitHub CLI, Codex CLI.
 - CI: GitHub Actions on Ubuntu 24.04 runners (pinned image label recorded in `docs/COMPATIBILITY.md`); Node 26 in a matrix job.
 - Runtime targets: VPS (Ubuntu LTS) with Docker Compose behind Cloudflare; Caddy or Nginx adapter.
 
 ### 2.4 Constraints and assumptions
+
 BRS CON-01…CON-10 and AS-01…AS-07 apply. No API keys are required for AK-Core's own pipelines (BR-11).
 
 ---
@@ -79,7 +87,7 @@ BRS CON-01…CON-10 and AS-01…AS-07 apply. No API keys are required for AK-Cor
 | FR-004 | If `ak init` is run on an initialized project, then the CLI shall refuse to overwrite files unless `--force` is given and shall list what would change (`--dry-run` is the default for re-runs). | FEAT-11 | Must@R1 | T |
 | FR-005 | When the owner runs `ak enable <id>` or `ak disable <id>`, the CLI shall update `ak.modules.yaml`, verify dependencies, run the module generator, and create a change record. | FEAT-12 | Must@R1 | T |
 | FR-006 | If a module to be disabled owns tables containing data, then the CLI shall refuse until a data decision (keep tables / migrate / drop with backup) is recorded. | FEAT-12 | Must@R1 | T |
-| FR-007 | When the owner runs `ak doctor`, the CLI shall check every required binary and version (Node, pnpm, Docker, Compose, gh, Claude Code, Codex CLI, typescript-language-server, uv, and every tool whose registry status is `TRIAL` or `APPROVED`) against `docs/COMPATIBILITY.md` and print pass/fail with the exact fix for each failure. | FEAT-13 | Must@R1 | T |
+| FR-007 | When the owner runs `ak doctor`, the CLI shall check every required binary and version (Node, pnpm, Docker, Compose, gh, Claude Code, Codex CLI, typescript-language-server, uv, and every tool whose registry status is `TRIAL` or `APPROVED`) against `docs/COMPATIBILITY.md` (runtimes) and `catalogs/tooling/*.yaml` (tools) and print pass/fail with the exact fix for each failure. | FEAT-13 | Must@R1 | T |
 | FR-008 | When `ak doctor` finds a binary named `rtk` that is not the RTK token-reduction tool, it shall report the name clash (verified by `rtk gain`). | FEAT-13 | Should@1.0 | T |
 | FR-009 | When the owner runs `ak gate <GATE-ID>`, the CLI shall run the gate's configured checks, write the gate record (`schemas/gate-record.schema.json`) and evidence files, and exit non-zero on failure. | FEAT-14 | Must@R1 | T |
 | FR-010 | When the owner runs `ak sync`, the CLI shall fetch the AK-Core upstream remote, show the changelog between the pinned version and the target, merge on branch `ak-sync/<version>`, report conflicts (including locally modified generated skills), and run `ak gate SYNC`. | FEAT-15, JRN-04 | Must@1.0 | T |
@@ -113,7 +121,7 @@ General requirements for every module:
 
 | ID | Requirement | Trace | Priority | Verify |
 |---|---|---|---|---|
-| FR-040 | Each kernel module shall provide `module.manifest.yaml` (including `class: core | gated`), owned entities and migrations, a public facade, versioned REST endpoints with OpenAPI metadata, permissions, settings schema, flags, events, admin page registrations, tests and README (`AK-CORE.md` Part 8.1). | FEAT-17/18 | Must@R1 | I/T |
+| FR-040 | Each kernel module shall provide `module.manifest.yaml` (including `class: core \| gated`), owned entities and migrations, a public facade, versioned REST endpoints with OpenAPI metadata, permissions, settings schema, flags, events, admin page registrations, tests and README (`AK-CORE.md` Part 8.1). | FEAT-17/18 | Must@R1 | I/T |
 | FR-041 | When a module is disabled, the running system shall expose none of its routes, jobs, navigation entries or permissions. | FEAT-12 | Must@R1 | T |
 | FR-042 | Every state-changing endpoint shall require a declared permission and shall be covered by positive and negative authorization tests for each system role. | BR-15 | Must@R1 | T |
 | FR-043 | Every module shall pass its integration tests against PostgreSQL and Valkey containers and its migrations shall apply on an empty database and on the sandbox demo dataset. | FEAT-17/18 | Must@R1 | T |
@@ -176,10 +184,10 @@ Module-specific requirements (class: C = core, G = gated):
 
 | ID | Requirement | Trace | Priority | Verify |
 |---|---|---|---|---|
-| FR-120 | The token pipeline shall convert DTCG `tokens.json` (light/dark/high-contrast) into CSS variables, a TypeScript theme for Expo and the standalone token block for Claude Design exports; CI shall validate all declared contrast pairs. | FEAT-22 | Must@1.0 | T |
+| FR-120 | The token pipeline shall read only the AK Default DTCG resolver (`design/ak-default/exports/dtcg/ak-default.resolver.json`; modes light/dark/hc/hc-dark) and generate CSS variables, a TypeScript theme for Expo and the standalone token block for Claude Design exports into `libs/shared/design-tokens/`; CI shall validate all declared contrast pairs in every mode. | FEAT-22 | Must@1.0 | T |
 | FR-121 | The page-map builder shall generate a self-contained `PAGE-MAP.html` from `PAGE-CATALOG.yaml` with platform tabs, master prompt, guide prompts, page prompts with copy buttons, status tracking (localStorage in try/catch, plus JSON export/import), search/filters, coverage metrics and print styles. | FEAT-23 | Must@1.0 | T/D |
 | FR-122 | The catalog validator shall fail when a page lacks id/file/route/roles/states/`requirementRefs`, when IDs or files duplicate, when an unknown key or status value appears, or when a PRD journey step or UI-facing FR maps to no page. | FEAT-23 | Must@1.0 | T |
-| FR-123 | When export archives are placed in `design/inbox/`, `ak design:ingest` shall extract them inside the sandbox rejecting absolute paths, `..` segments, symlinks/hard links, disallowed extensions and archives over the configured file-count, size or compression-ratio limits, compute checksums itself, then validate naming, `ak:*` metadata and the export manifest checksums, import statuses into the catalog, and report missing pages/states. | FEAT-24 | Must@1.0 | T |
+| FR-123 | When export archives are placed in `design/inbox/`, `ak design:ingest` shall extract them inside the sandbox rejecting absolute paths, `..` segments, symlinks/hard links, disallowed extensions and archives over the configured file-count, size or compression-ratio limits, compute the archive SHA-256, the file count and per-file checksums itself and reject the whole archive when a file expected by the owner-recorded file list or `PAGE-CATALOG.yaml` is missing or extra or any checksum differs, then validate naming and `ak:*` metadata, record the verified checksums in the export manifest, import statuses into the catalog, and report missing pages/states. | FEAT-24 | Must@1.0 | T |
 | FR-124 | Design QA shall run, per file × state × theme × direction × viewport: Playwright screenshots in a network-isolated sandbox, horizontal-overflow detection, axe scan, token-compliance parse, touch-target check, and compute the 100-point scorecard with blocker detection. | FEAT-24 | Must@1.0 | T |
 | FR-125 | When a page fails Design QA, the tool shall emit a corrective Claude Design prompt for that page into the refreshed PAGE-MAP. | FEAT-24 | Should@1.0 | T |
 | FR-126 | When the owner approves designs, the system shall snapshot approved exports into `design/approved/<date>/` with screenshots, manifest and SHA-256 checksums, read-only thereafter. | FEAT-24, AS-06 | Must@1.0 | T |
@@ -188,7 +196,7 @@ Module-specific requirements (class: C = core, G = gated):
 
 | ID | Requirement | Trace | Priority | Verify |
 |---|---|---|---|---|
-| FR-140 | The web/admin UI library shall be custom components built on Angular CDK and `@angular/aria` (no third-party visual component kit), each with all states, light/dark/high-contrast, RTL/LTR, keyboard support and Storybook stories with interaction tests. | FEAT-25 | Must@1.0 | T |
+| FR-140 | The web/admin UI library shall be custom components built on Angular CDK and `@angular/aria` (no third-party visual component kit), each with all states, all four modes (light, dark, hc, hc-dark), RTL/LTR, keyboard support and Storybook stories with interaction tests. | FEAT-25 | Must@1.0 | T |
 | FR-141 | The mobile UI kit shall provide equivalent primitives for Expo with the same token names and a component gallery screen. | FEAT-25 | Must@1.0 | T |
 | FR-142 | Shells shall exist for public web, auth, admin (sidebar, top bar, command palette, permission-aware nav from module registry) and mobile tabs. | FEAT-26 | Must@1.0 | T |
 | FR-143 | The motion layer shall provide GSAP (ScrollTrigger) and Lenis for public pages, View Transitions where supported, Three.js scenes loaded lazily with static fallbacks, and Lottie/Rive players; all honoring `prefers-reduced-motion`. | FEAT-27 | Must@1.0 | T |
@@ -206,8 +214,8 @@ Module-specific requirements (class: C = core, G = gated):
 | FR-163 | The `format-and-check` hook shall format and lint changed files and typecheck the affected project after each edit, returning errors to Claude. | FEAT-29 | Must@R1 | T |
 | FR-164 | The `stop-progress` hook shall block stopping when code changed but `ai/CURRENT-STATE.md` and `ai/PROGRESS.json` were not updated in the same session. | FEAT-29 | Must@R1 | T |
 | FR-165 | The `session-start` hook shall print current state (both tracks), next task, blockers and pending approvals in ≤ 40 lines. | FEAT-29 | Must@R1 | T |
-| FR-166 | The Codex review adapter shall run `codex exec` read-only with `--output-schema` and write findings JSON to `ai/runs/`; the task adapter shall run in a dedicated git worktree with `--sandbox workspace-write` and produce a branch; neither shall use the deprecated `--full-auto`. | FEAT-31 | Must@R1 | T |
-| FR-167 | If an optional host adapter (Cursor, OpenCode, Kilo) is not verified and approved by ADR, then the adapter shall stay disabled and its tasks shall be routed to Codex. | FEAT-31, D6 | Must@R1 | T |
+| FR-166 | The Codex review adapter shall run `codex exec` read-only with `--output-schema` and write findings JSON to `ai/runs/`; the task adapter shall run in a dedicated git worktree with `--sandbox workspace-write` and produce a branch; neither shall use `--full-auto` (removed from the Codex CLI); Codex shall be reached only through these adapters. | FEAT-31 | Must@R1 | T |
+| FR-167 | If an optional host adapter (Grok Build, formerly Cursor; OpenCode; Kilo) is not verified and approved by ADR, then the adapter shall stay disabled and its tasks shall be routed to Codex. | FEAT-31, decision D6 | Must@R1 | T |
 | FR-168 | Every skill shall have positive and negative trigger evals and task cases; CI shall run skill evals on any skill change (headless Claude Code when no API key is configured). | FEAT-33 | Should@1.0 | T |
 | FR-169 | The context-engineering toolkit shall be introduced in stages: stage 1 (AK3) `typescript-lsp`, Context7, Serena; stage 2 (AK7) RTK and Graphify with the measurement script comparing tokens, time, success and evidence completeness with and without each tool; Caveman restricted to internal output; AutoJev deferred. | FEAT-32, D7 | Must@1.0 | T |
 | FR-170 | The catalog validator shall fail CI when any of the 266 baseline specialist skill IDs (`catalogs/skills/baseline-266.txt`) is missing without an alias or `REMOVED_WITH_APPROVAL` record, when an ID is duplicated, when a reference does not resolve, or when `dependsOn` contains a cycle. | FEAT-45 | Must@R1 | T |
@@ -219,10 +227,11 @@ Module-specific requirements (class: C = core, G = gated):
 | ID | Requirement | Trace | Priority | Verify |
 |---|---|---|---|---|
 | FR-180 | CI shall run Semgrep, gitleaks, dependency audit and Trivy on every PR; critical/high findings fail the build unless an exception record exists. | FEAT-36 | Must@R1 | T |
-| FR-181 | Every built image shall have an SBOM (CycloneDX or SPDX), a keyless cosign signature and a build provenance attestation; deployments shall verify signature and provenance before running. | FEAT-37 | Must@1.0 | T |
+| FR-181 | CI shall produce, for every built image, an SBOM (CycloneDX or SPDX), a keyless cosign signature and a build provenance attestation, and shall fail the build when any of the three is missing. | FEAT-37 | Must@R1 | T |
 | FR-182 | GitHub Actions shall be pinned by commit SHA; Renovate shall propose grouped updates on a schedule. | FEAT-37 | Must@R1 | I |
 | FR-183 | StrykerJS shall run nightly on domain/application code of K01, K05, K14, K27 and fail below the configured mutation score (default 70%). | FEAT-35 | Must@R2 | T |
 | FR-184 | Coverage shall be ≥ 85% lines on domain/application layers of critical modules and ≥ 70% overall backend. | FEAT-34 | Must@R1 | T |
+| FR-185 | When a deployment runs, the pipeline shall verify the image's cosign signature and build provenance attestation before pulling the image, and shall stop the deployment if either check fails. | FEAT-37, FEAT-39 | Must@1.0 | T |
 
 ### 3.9 Delivery infrastructure (CAP-11)
 
@@ -266,7 +275,7 @@ Module-specific requirements (class: C = core, G = gated):
 |---|---|---|
 | IR-01 | Claude Code | Configuration via documented files only (`CLAUDE.md`, `.claude/`, `.mcp.json`); headless `claude -p` usable by scripts |
 | IR-02 | Codex CLI | `codex exec` non-interactive; flags verified and recorded in `tooling/agents/README.md`; reads `AGENTS.md` and `.agents/skills` |
-| IR-03 | Optional hosts | Cursor, OpenCode, Kilo — disabled until verified (FR-167) |
+| IR-03 | Optional hosts | Grok Build (formerly Cursor), OpenCode, Kilo — disabled until verified (FR-167) |
 | IR-04 | GitHub | `gh` CLI and GitHub MCP (read-only toolsets) for issues, projects, PRs, deployments |
 | IR-05 | MCP servers | Per `AK-CORE-CATALOG.md` Part 8; pinned; read-only by default |
 | IR-06 | Providers (kernel) | Email (SES adapter + SMTP fallback), SMS, WhatsApp Cloud API, push (Expo/FCM/APNs, VAPID), storage (S3-compatible), payments (adapter per market), AI (Anthropic, OpenAI) — each behind an adapter with a fake for tests |
@@ -274,27 +283,27 @@ Module-specific requirements (class: C = core, G = gated):
 
 ## 6. Quality (non-functional) requirements
 
-| ID | ISO 25010 characteristic | Requirement (metric, threshold, method, environment) |
-|---|---|---|
-| NFR-01 | Performance efficiency | `ak init` completes in ≤ 3 min on the reference Linux machine (8 cores, 32 GB) excluding package download; script timing |
-| NFR-02 | Performance efficiency | PR pipeline (affected) ≤ 15 min p50 on GitHub-hosted runners; Actions data |
-| NFR-03 | Performance efficiency | Sandbox API p95 ≤ 200 ms reads and ≤ 400 ms writes at 200 RPS on a 4 vCPU / 8 GB VPS; k6 scenario `kernel-baseline` |
-| NFR-04 | Performance efficiency | Sandbox public web: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, initial JS ≤ 170 KB gzip on a mid-range mobile profile; Lighthouse CI |
-| NFR-05 | Reliability | Restore from backup into an empty environment ≤ 60 min with RPO ≤ 5 min; restore drill |
-| NFR-06 | Reliability | Outbox delivery lag p95 ≤ 5 s under baseline load; metric |
-| NFR-07 | Security | Zero critical/high scanner findings at release; ASVS 5.0 L2 checklist complete for kernel modules |
-| NFR-08 | Security | 100% of routes declare permissions; fitness function |
-| NFR-09 | Interaction capability | Owner reaches a running bootstrapped project following only `readme.md`, the Master Prompt and P07, with zero manual edits to generated config; demonstration |
-| NFR-10 | Interaction capability | All kernel UI passes WCAG 2.2 AA (axe zero critical/serious; keyboard journeys) |
-| NFR-11 | Maintainability | Domain/application coverage ≥ 85% for critical modules; mutation score ≥ 70%; zero dependency cycles |
-| NFR-12 | Maintainability | Every module README ≤ 300 lines and complete per template; inspection |
-| NFR-13 | Flexibility | Enabling/disabling any gated module requires no manual code edits; tested for each gated module |
-| NFR-14 | Compatibility | Workspace builds and tests pass on Node 24 LTS; Node 26 matrix job reported (non-blocking until ADR-0003 review) |
-| NFR-15 | Context efficiency | `CLAUDE.md` < 200 lines; `AGENTS.md` < 250 lines; combined subagent descriptions < 3,000 tokens; session-start output ≤ 40 lines |
-| NFR-16 | Portability | No hard dependency on a single cloud provider; storage, email, SMS, payments and AI behind adapters |
-| NFR-17 | Maintainability | Registry completeness: 266/266 baseline skill IDs present; 0 unresolved references; 0 duplicate IDs; validator report |
-| NFR-18 | Reproducibility | 100% of dependencies, actions, images and local MCP packages pinned by version/digest; 100% of remote MCP servers pinned by URL + tool-schema snapshot hash; 0 occurrences of `latest`; CI check |
-| NFR-19 | Recoverability | After an interrupted session, `ak state --recover` produces a recovery report in ≤ 60 s on the reference machine; no committed work lost (demonstration with a killed session) |
+| ID | ISO 25010 characteristic | Requirement (metric, threshold, method, environment) | Trace |
+|---|---|---|---|
+| NFR-01 | Performance efficiency | `ak init` completes in ≤ 3 min on the reference Linux machine (8 cores, 32 GB) excluding package download; script timing | BG-01, FEAT-11 |
+| NFR-02 | Performance efficiency | PR pipeline (affected) ≤ 15 min p50 on GitHub-hosted runners; Actions data | BG-02, FEAT-39 |
+| NFR-03 | Performance efficiency | Sandbox API p95 ≤ 200 ms reads and ≤ 400 ms writes at 200 RPS on a 4 vCPU / 8 GB VPS; k6 scenario `kernel-baseline` | BG-04, FEAT-17, FEAT-18 |
+| NFR-04 | Performance efficiency | Sandbox public web: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, initial JS ≤ 170 KB gzip on a mid-range mobile profile; Lighthouse CI | BG-05, FEAT-25 |
+| NFR-05 | Reliability | Restore from backup into an empty environment ≤ 60 min with RPO ≤ 5 min; restore drill | BG-04, FEAT-40 |
+| NFR-06 | Reliability | Outbox delivery lag p95 ≤ 5 s under baseline load; metric | BG-04, FEAT-17 |
+| NFR-07 | Security | Zero critical/high scanner findings at release; ASVS 5.0 L2 checklist complete for kernel modules | BG-04, FEAT-36 |
+| NFR-08 | Security | 100% of routes declare permissions; fitness function | BG-04, BR-15, FEAT-09 |
+| NFR-09 | Interaction capability | Owner reaches a running bootstrapped project following only `readme.md`, the Master Prompt and P07, with zero manual edits to generated config; demonstration | BG-01, JRN-01, FEAT-11 |
+| NFR-10 | Interaction capability | All kernel UI passes WCAG 2.2 AA (axe zero critical/serious; keyboard journeys) | BG-05, FEAT-25 |
+| NFR-11 | Maintainability | Domain/application coverage ≥ 85% for critical modules; mutation score ≥ 70%; zero dependency cycles | BG-04, FEAT-34, FEAT-35 |
+| NFR-12 | Maintainability | Every module README ≤ 300 lines and complete per template; inspection | BG-07, FEAT-17, FEAT-18 |
+| NFR-13 | Flexibility | Enabling/disabling any gated module requires no manual code edits; tested for each gated module | BG-02, FEAT-12 |
+| NFR-14 | Compatibility | Workspace builds and tests pass on Node 24 LTS; Node 26 matrix job reported (non-blocking until ADR-0003 review) | BG-01, FEAT-10 |
+| NFR-15 | Context efficiency | `CLAUDE.md` < 200 lines; `AGENTS.md` < 250 lines; combined subagent descriptions < 3,000 tokens; session-start output ≤ 40 lines | BG-06, FEAT-29 |
+| NFR-16 | Portability | No hard dependency on a single cloud provider; storage, email, SMS, payments and AI behind adapters | BR-14, FEAT-17, FEAT-18 |
+| NFR-17 | Maintainability | Registry completeness: 266/266 baseline skill IDs present; 0 unresolved references; 0 duplicate IDs; validator report | BG-09, FEAT-45 |
+| NFR-18 | Reproducibility | 100% of dependencies, actions, images and local MCP packages pinned by version/digest; 100% of remote MCP servers pinned by URL + tool-schema snapshot hash; 0 occurrences of `latest`; CI check | BG-09, BR-13, FEAT-30, FEAT-37 |
+| NFR-19 | Recoverability | After an interrupted session, `ak state --recover` produces a recovery report in ≤ 60 s on the reference machine; no committed work lost (demonstration with a killed session) | BG-06, FEAT-48 |
 
 ## 7. Security requirements
 
@@ -329,7 +338,7 @@ WCAG 2.2 AA for every kernel UI component and page; reduced motion honored; RTL/
 
 ## 11. Operational and compatibility requirements
 
-AK-Core itself: semantic versioning, `CHANGELOG.md` with migration notes, tagged and signed releases, `ak sync` upgrade path, compatibility matrix with sources and dates (`AK-CORE.md` 29.1), quarterly re-verification of registries. Products: SLOs, backups, monitoring per `AK-CORE.md` Part 22.
+AK-Core itself: semantic versioning, `CHANGELOG.md` with migration notes, tagged and signed releases, `ak sync` upgrade path, compatibility matrix with sources and dates (`AK-CORE-TRD.md` §20), quarterly re-verification of registries. Products: SLOs, backups, monitoring per `AK-CORE.md` Part 22.
 
 ## 12. Acceptance criteria
 
@@ -343,7 +352,7 @@ AK-Core itself: semantic versioning, `CHANGELOG.md` with migration notes, tagged
 | ACC-06 | FR-121/122 | Given a catalog with a journey step lacking a page, When the validator runs, Then it fails naming the journey and step |
 | ACC-07 | FR-161 | Given Claude Code attempts `git push --force origin main`, When the hook runs, Then the command is blocked with a reason |
 | ACC-08 | FR-166 | Given a diff, When the review adapter runs, Then a findings JSON valid against the schema is written to `ai/runs/` |
-| ACC-09 | FR-181 | Given an unsigned image, When deploy runs, Then deployment stops before pulling |
+| ACC-09 | FR-185 | Given an unsigned image, When deploy runs, Then deployment stops before pulling |
 | ACC-10 | FR-203 | Given the latest backup, When the restore drill runs, Then the sandbox passes smoke tests and duration ≤ 60 min is recorded |
 | ACC-11 | FR-083 | Given user A without access to document D, When A asks the assistant about D, Then no chunk of D is retrieved or cited |
 | ACC-12 | FR-143 | Given `prefers-reduced-motion: reduce`, When a public page loads, Then no scroll-linked or 3D animation runs and static fallbacks render |
@@ -367,10 +376,10 @@ AK-Core itself: semantic versioning, `CHANGELOG.md` with migration notes, tagged
 | FR — design (FR-120…126) | 7 | 0 | 0 | 6 | 1 |
 | FR — frontend (FR-140…146) | 7 | 0 | 0 | 7 | 0 |
 | FR — AI control plane & registries (FR-160…172) | 13 | 10 | 0 | 2 | 1 |
-| FR — quality & supply chain (FR-180…184) | 5 | 3 | 1 | 1 | 0 |
+| FR — quality & supply chain (FR-180…185) | 6 | 4 | 1 | 1 | 0 |
 | FR — infrastructure (FR-200…205) | 6 | 0 | 0 | 6 | 0 |
 | FR — markets & knowledge (FR-220…223) | 4 | 0 | 0 | 2 | 2 |
-| **FR total** | **118** | **64** | **20** | **25** | **9** |
+| **FR total** | **119** | **65** | **20** | **25** | **9** |
 | NFR / DR / IR / SEC / AIS / ACC | 19 / 9 / 7 / 8 / 5 / 20 | | | | |
 
 Every FR traces up to a FEAT (and through it to a BG); every FR is verified by a test named with its ID or by the listed inspection/demonstration; ACC-01…ACC-20 cover the highest-risk behaviors. `docs/TRACEABILITY.md` is generated by the traceability validator (FR-021) and is the authority for coverage once AK3 passes. Intentional gaps: none at specification level; test IDs are created with the tests.

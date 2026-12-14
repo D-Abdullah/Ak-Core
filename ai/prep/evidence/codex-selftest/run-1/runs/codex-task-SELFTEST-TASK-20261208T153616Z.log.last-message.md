@@ -1,0 +1,1 @@
+Created `selftest-output.txt` at the repository root with the requested line and trailing newline. `cat selftest-output.txt` verified its content.

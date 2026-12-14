@@ -1,0 +1,8 @@
+$ timeout 120 claude mcp list
+Checking MCP server health…
+
+plugin:context7:context7: https://mcp.context7.com/mcp?client=claude-code-plugin (HTTP) - ✔ Connected
+plugin:chrome-devtools-mcp:chrome-devtools: npx chrome-devtools-mcp@1.11.0 - ✔ Connected
+plugin:github:github: https://api.githubcopilot.com/mcp/ (HTTP) - ✔ Connected
+playwright: npx -y @playwright/mcp@0.0.86 - ✔ Connected
+exit=0

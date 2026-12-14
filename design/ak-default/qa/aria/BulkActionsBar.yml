@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: شريط الإجراءات الجماعية
+  - region "إجراءات على المحدد":
+    - status: تم تحديد 20 طلبًا في هذه الصفحة
+    - button "تحديد كل الطلبات (248)"
+    - button "إرسال تذكير"
+    - button "تصدير"
+    - button "إلغاء الطلبات"
+    - button "مسح التحديد"
+- region "English":
+  - paragraph: Bulk actions bar
+  - region "Actions on selection":
+    - status: 20 requests selected on this page
+    - button "Select all 248 requests"
+    - button "Send reminder"
+    - button "Export"
+    - button "Cancel requests"
+    - button "Clear selection"

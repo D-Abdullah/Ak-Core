@@ -1,0 +1,24 @@
+- region "العربية":
+  - paragraph: زر الإجراء العائم
+  - heading "الفرق" [level=1]
+  - main:
+    - list:
+      - listitem: ليلى حسن الفريق 7
+      - listitem: عبد الرحمن محمد عبد العزيز الشريف الفريق 4
+  - navigation "الأقسام":
+    - button "الرئيسية"
+    - button "الفرق"
+    - button "حسابي"
+  - button "إضافة عضو"
+- region "English":
+  - paragraph: Floating action button
+  - heading "Teams" [level=1]
+  - main:
+    - list:
+      - listitem: Layla Hassan Team 7
+      - listitem: Alexandra Montgomery-Whitfield Team 4
+  - navigation "Sections":
+    - button "Home"
+    - button "Teams"
+    - button "Account"
+  - button "Add member"

@@ -1,0 +1,27 @@
+{
+  "summary": "Static review of the supplied Angular and Expo platform files found two accessibility contract defects: Expo controls can render touch targets narrower than 48 CSS-independent layout units, and Angular busy buttons can still invoke a consumer’s plain click handler. Caller integrations and device or assistive-technology behavior were not provided, and no execution was possible.",
+  "findings": [
+    {
+      "id": "P3-01",
+      "severity": "blocker",
+      "file": "design/ak-default/platforms/expo/src/AkChoice.tsx",
+      "line": 23,
+      "title": "Expo controls do not enforce 48-unit target width",
+      "evidence": "AkCheckbox sets `minHeight: t.size.controlTouch` but no `minWidth`; the mark has a fixed width of `t.size.mark` at line 24, and the Pressable width otherwise follows its content. A short label can therefore produce a target narrower than 48. AkButton has the same gap: line 14 sets `minHeight` and horizontal padding but no minimum width.",
+      "recommendation": "Set a minimum width of `t.size.controlTouch` for interactive targets, or otherwise ensure each control’s measured hit area is at least 48 by 48.",
+      "testToProve": "Render AkCheckbox with a one-character label and AkButton with a short label; measure each Pressable’s layout and verify both dimensions are at least 48. The current checkbox can fail the width assertion.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-02",
+      "severity": "major",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-button.ts",
+      "line": 32,
+      "title": "Busy state does not reliably block plain click handlers",
+      "evidence": "The `onClick` handler calls `stopImmediatePropagation()` only after this directive’s listener runs. Its comment at line 28 explicitly says a plain `(click)` on the same element may run before the directive listener, so that handler can perform the action while `busy()` is true.",
+      "recommendation": "Make busy suppression independent of listener ordering, or expose a button API that prevents consumer click handlers from running while busy and remove the unsafe plain-click path.",
+      "testToProve": "Create a busy `button[akButton]` with a consumer `(click)` handler that increments a counter; dispatch a click and assert the counter remains zero. The current listener ordering can fail this assertion.",
+      "confidence": "likely"
+    }
+  ]
+}

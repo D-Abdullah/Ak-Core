@@ -1,0 +1,54 @@
+import { ChangeDetectionStrategy, Component, computed, forwardRef, input, signal } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { akId } from './ids';
+
+/**
+ * Text field with a visible label, optional hint and an error that says how to fix it (ui-ux-form).
+ * Validate on blur and on submit; the parent sets `error` — this component only wires ARIA.
+ */
+@Component({
+  selector: 'ak-text-field',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AkTextField), multi: true }],
+  template: `
+    <div class="ak-field">
+      <label class="ak-field__label label" [attr.for]="inputId">{{ label() }}@if (optional()) {<span> {{ optionalText() }}</span>}</label>
+      <div class="ak-control" [attr.data-invalid]="error() ? '' : null">
+        <input [id]="inputId" [type]="type()" [attr.autocomplete]="autocomplete()" [attr.inputmode]="inputmode()"
+               [attr.dir]="ltr() ? 'ltr' : null" [value]="value()" [disabled]="disabled()" [readOnly]="readonly()"
+               [attr.aria-invalid]="error() ? 'true' : null" [attr.aria-describedby]="describedBy()"
+               (input)="onInput($event)" (blur)="onTouched()" />
+      </div>
+      @if (hint()) { <p class="ak-field__hint caption" [id]="hintId">{{ hint() }}</p> }
+      @if (error()) { <p class="ak-field__error caption" [id]="errorId">{{ error() }}</p> }
+    </div>`,
+})
+export class AkTextField implements ControlValueAccessor {
+  readonly label = input.required<string>();
+  readonly hint = input<string>('');
+  readonly error = input<string>('');
+  readonly type = input<'text' | 'email' | 'tel' | 'number' | 'password' | 'search' | 'url'>('text');
+  readonly autocomplete = input<string | null>(null);
+  readonly inputmode = input<string | null>(null);
+  readonly optional = input(false);
+  readonly optionalText = input('(optional)');
+  readonly readonly = input(false);
+  /** Phones, emails, codes and ids stay LTR inside Arabic (DS-29). */
+  readonly ltr = input(false);
+
+  protected readonly inputId = akId('field');
+  protected readonly hintId = `${this.inputId}-hint`;
+  protected readonly errorId = `${this.inputId}-error`;
+  protected readonly value = signal('');
+  protected readonly disabled = signal(false);
+  protected readonly describedBy = computed(() => [this.hint() ? this.hintId : '', this.error() ? this.errorId : ''].filter(Boolean).join(' ') || null);
+
+  private onChange: (v: string) => void = () => {};
+  protected onTouched: () => void = () => {};
+
+  protected onInput(e: Event): void { const v = (e.target as HTMLInputElement).value; this.value.set(v); this.onChange(v); }
+  writeValue(v: string | null): void { this.value.set(v ?? ''); }
+  registerOnChange(fn: (v: string) => void): void { this.onChange = fn; }
+  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
+  setDisabledState(d: boolean): void { this.disabled.set(d); }
+}

@@ -1,0 +1,114 @@
+{
+ "pages": 3,
+ "modes": [
+  "light"
+ ],
+ "densities": [
+  "touch"
+ ],
+ "counts": {
+  "axe runs": 3,
+  "id references": 2,
+  "media-query checks": 3,
+  "focus stops (light)": 34,
+  "hover checks (light)": 24,
+  "pressed checks (light)": 24,
+  "focus stops (forced-colors)": 34,
+  "reflow pages @320@touch": 3,
+  "ellipsis truncations @320@touch": 0,
+  "reflow pages @390@touch": 3,
+  "ellipsis truncations @390@touch": 0,
+  "touch targets @390@touch": 34,
+  "reflow pages @640@touch": 3,
+  "ellipsis truncations @640@touch": 0,
+  "touch targets @390@coarse": 34,
+  "text-spacing pages": 3
+ },
+ "findings": [
+  {
+   "check": "target-size",
+   "rule": "touch-target-size",
+   "page": "Breadcrumbs",
+   "mode": "390px",
+   "density": "touch",
+   "detail": "a \"الرئيسية\" 48x26 | a \"القاعات\" 46x26 | a \"القاهرة\" 39x26 | a \"العودة إلى القاهرة\" 125x26 | a \"Home\" 40x21",
+   "nodes": 8
+  },
+  {
+   "check": "target-size",
+   "rule": "touch-target-size",
+   "page": "Breadcrumbs",
+   "mode": "390px",
+   "density": "coarse",
+   "detail": "a \"الرئيسية\" 48x26 | a \"القاعات\" 46x26 | a \"القاهرة\" 39x26 | a \"العودة إلى القاهرة\" 121x26 | a \"Home\" 40x21",
+   "nodes": 8
+  },
+  {
+   "check": "containment",
+   "rule": "text-clipped",
+   "page": "Footer",
+   "mode": "320px",
+   "density": "touch",
+   "detail": "text overflows its box: A"
+  },
+  {
+   "check": "containment",
+   "rule": "text-clipped",
+   "page": "Footer",
+   "mode": "390px",
+   "density": "touch",
+   "detail": "text overflows its box: A"
+  },
+  {
+   "check": "target-size",
+   "rule": "touch-target-overlap",
+   "page": "Footer",
+   "mode": "390px",
+   "density": "touch",
+   "detail": "a \"قاعات الأفراح\" / a \"قاعات المؤتمرات\" | a \"قاعات الأفراح\" / a \"حدائق خارجية\" | a \"قاعات المؤتمرات\" / a \"حدائق خارجية\" | a \"الأسئلة الشائعة\" / a \"سياسة الإلغاء\" | a \"الأسئلة الشائعة\" / a \"تواصل معنا\"",
+   "nodes": 18
+  },
+  {
+   "check": "containment",
+   "rule": "text-clipped",
+   "page": "Footer",
+   "mode": "640px",
+   "density": "touch",
+   "detail": "text overflows its box: A"
+  },
+  {
+   "check": "target-size",
+   "rule": "touch-target-overlap",
+   "page": "Footer",
+   "mode": "390px",
+   "density": "coarse",
+   "detail": "a \"قاعات الأفراح\" / a \"قاعات المؤتمرات\" | a \"قاعات الأفراح\" / a \"حدائق خارجية\" | a \"قاعات المؤتمرات\" / a \"حدائق خارجية\" | a \"الأسئلة الشائعة\" / a \"سياسة الإلغاء\" | a \"الأسئلة الشائعة\" / a \"تواصل معنا\"",
+   "nodes": 18
+  },
+  {
+   "check": "containment",
+   "rule": "text-spacing-text-clipped",
+   "page": "Footer",
+   "mode": "1280px",
+   "detail": "text overflows its box: A"
+  },
+  {
+   "check": "target-size",
+   "rule": "touch-target-size",
+   "page": "Hero",
+   "mode": "390px",
+   "density": "touch",
+   "detail": "a.ak-link \"شاهد الباقات والأسعار\" 150x30 | a.ak-link \"See packages and prices\" 184x25",
+   "nodes": 2
+  },
+  {
+   "check": "target-size",
+   "rule": "touch-target-size",
+   "page": "Hero",
+   "mode": "390px",
+   "density": "coarse",
+   "detail": "a.ak-link \"شاهد الباقات والأسعار\" 150x30 | a.ak-link \"See packages and prices\" 184x25",
+   "nodes": 2
+  }
+ ]
+}

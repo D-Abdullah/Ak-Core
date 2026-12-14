@@ -1,0 +1,18 @@
+# Machine-local and personal (AK-CORE.md 24.1)
+.claude/settings.local.json
+.claude/worktrees/
+# Plugin journal (state, not source)
+.remember/
+# Auto-checkpoint written by the PreCompact hook
+ai/CHECKPOINT.md
+# Claude Design export ZIPs: never committed (AK-PREP; kept in backups only)
+*.zip
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+# Dependencies and build output
+node_modules/
+# Adapter run logs (may contain reviewed material); evidence copies go to ai/prep/evidence or ai/reviews
+ai/runs/

@@ -1,0 +1,7 @@
+PASS a
+PASS b
+PASS d
+PASS c
+PASS e
+selftest: 5 passed, 0 failed
+exit=0

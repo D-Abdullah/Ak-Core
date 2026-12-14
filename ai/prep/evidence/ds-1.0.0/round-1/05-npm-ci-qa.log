@@ -1,0 +1,5 @@
+# 2026-12-08T21:04:21Z step=05-npm-ci-qa dir=ds/qa
+$ npm ci --no-audit --no-fund
+
+added 6 packages in 359ms
+exit=0

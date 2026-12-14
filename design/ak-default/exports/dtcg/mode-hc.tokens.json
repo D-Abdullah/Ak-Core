@@ -1,0 +1,586 @@
+{
+ "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+ "$description": "AK Default 1.0.0 — semantic colors and elevation for mode \"hc\".",
+ "color": {
+  "bg": {
+   "canvas": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Page background behind everything."
+   },
+   "surface": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Default container: cards, panels, table body, sheets. Pairs with every color-text-* role."
+   },
+   "surface-raised": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Raised layers. Light: surface tone + elevation-raised; dark: one step lighter (elevation by lightness); HC: border instead."
+   },
+   "surface-sunken": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Recessed wells: code, table header band, Admin sidebar. Not for long reading."
+   },
+   "overlay": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Floating layers: menus, popovers, dialogs, sheets, toasts. Always with color-border-overlay and/or elevation-overlay."
+   },
+   "inverse": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Inverted islands: tooltips, snackbar. Text on it = color-text-inverse."
+   },
+   "hover": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Hover fill for rows, list items, ghost buttons. HC modes: no tint — use color-border-selected outline."
+   },
+   "active": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Pressed fill for rows, list items, ghost buttons. HC modes: no tint — pressed state shows as border-width-strong."
+   },
+   "selected": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Selected rows, active nav item, chosen option. Always add a non-color cue (check, bar, weight); HC relies on it."
+   }
+  },
+  "accent": {
+   "subtle": {
+    "$type": "color",
+    "$value": "{palette.accent.1}",
+    "$description": "Quiet accent tint: selected chips, cover relief. Never as a large page background."
+   },
+   "subtle-border": {
+    "$type": "color",
+    "$value": "{palette.accent.12}",
+    "$description": "Border paired with color-accent-subtle."
+   }
+  },
+  "signature": {
+   "fill": {
+    "$type": "color",
+    "$value": "{palette.signature.9}",
+    "$description": "brand.signature fill: premium badge, key numeral underline, cover block. ≤ 3% of a screen."
+   },
+   "text": {
+    "$type": "color",
+    "$value": "{palette.signature.12}",
+    "$description": "brand.signature as text at display sizes only (≥ 24px or ≥ 19px bold)."
+   },
+   "on-fill": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Text on color-signature-fill."
+   }
+  },
+  "skeleton": {
+   "$type": "color",
+   "$value": "{palette.neutral.5}",
+   "$description": "Skeleton placeholder blocks (shimmer peak uses opacity-skeleton)."
+  },
+  "text": {
+   "primary": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Body copy and headings on every bg-* surface."
+   },
+   "secondary": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Supporting copy on all surfaces. HC modes: same as primary."
+   },
+   "muted": {
+    "$type": "color",
+    "$value": "{palette.neutral.11}",
+    "$description": "Hints, metadata, timestamps, placeholders. Lightest informative text."
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "{palette.neutral.9}",
+    "$description": "Disabled labels only (exempt from WCAG 1.4.3). Never information."
+   },
+   "inverse": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Text on color-bg-inverse."
+   },
+   "on-accent": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Text and icons on color-action-primary-bg (all states)."
+   },
+   "link": {
+    "$type": "color",
+    "$value": "{palette.accent.12}",
+    "$description": "Inline links; always underlined (offset 0.18em)."
+   },
+   "link-hover": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Link hover/active; underline thickens to 2px."
+   }
+  },
+  "tooltip": {
+   "bg": {
+    "$type": "color",
+    "$value": "{color.bg.inverse}",
+    "$description": "Tooltip fill (alias of color-bg-inverse)."
+   },
+   "text": {
+    "$type": "color",
+    "$value": "{color.text.inverse}",
+    "$description": "Tooltip text (alias of color-text-inverse)."
+   }
+  },
+  "border": {
+   "subtle": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Hairline dividers inside surfaces. Decorative."
+   },
+   "default": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Card and panel outlines; section hairline rules (motif)."
+   },
+   "strong": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Any border that alone identifies a control (≥ 3:1)."
+   },
+   "control-hover": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Control boundary on hover."
+   },
+   "selected": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Outline or bar marking the selected item (the non-color cue)."
+   },
+   "overlay": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Outline of floating layers (menus, dialogs, popovers)."
+   },
+   "focus": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Focus ring color."
+   },
+   "inverse": {
+    "$type": "color",
+    "$value": "{palette.neutral.1}",
+    "$description": "Borders on color-bg-inverse."
+   }
+  },
+  "action": {
+   "primary": {
+    "bg": {
+     "$type": "color",
+     "$value": "{palette.accent.12}",
+     "$description": "The ONE primary action per view. Text = color-text-on-accent."
+    },
+    "bg-hover": {
+     "$type": "color",
+     "$value": "{palette.neutral.12}",
+     "$description": "Primary hover."
+    },
+    "bg-active": {
+     "$type": "color",
+     "$value": "{palette.neutral.12}",
+     "$description": "Primary pressed."
+    },
+    "text": {
+     "$type": "color",
+     "$value": "{color.text.on-accent}",
+     "$description": "Label/icon on primary fills."
+    }
+   },
+   "secondary": {
+    "bg": {
+     "$type": "color",
+     "$value": "{palette.neutral.1}",
+     "$description": "Secondary button fill (with its border)."
+    },
+    "bg-hover": {
+     "$type": "color",
+     "$value": "{palette.neutral.3}",
+     "$description": "Secondary hover."
+    },
+    "bg-active": {
+     "$type": "color",
+     "$value": "{palette.neutral.4}",
+     "$description": "Secondary pressed."
+    },
+    "text": {
+     "$type": "color",
+     "$value": "{palette.neutral.12}",
+     "$description": "Secondary label."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{palette.neutral.12}",
+     "$description": "Secondary outline (≥ 3:1)."
+    }
+   },
+   "ghost": {
+    "bg": {
+     "$type": "color",
+     "$value": "{palette.transparent}",
+     "$description": "Ghost resting fill (transparent)."
+    },
+    "bg-hover": {
+     "$type": "color",
+     "$value": "{palette.neutral.3}",
+     "$description": "Ghost hover."
+    },
+    "bg-active": {
+     "$type": "color",
+     "$value": "{palette.neutral.4}",
+     "$description": "Ghost pressed."
+    },
+    "text": {
+     "$type": "color",
+     "$value": "{palette.neutral.12}",
+     "$description": "Ghost label."
+    }
+   },
+   "destructive": {
+    "bg": {
+     "$type": "color",
+     "$value": "{palette.danger.12}",
+     "$description": "Irreversible actions inside a confirm step."
+    },
+    "bg-hover": {
+     "$type": "color",
+     "$value": "{palette.neutral.12}",
+     "$description": "Destructive hover."
+    },
+    "bg-active": {
+     "$type": "color",
+     "$value": "{palette.neutral.12}",
+     "$description": "Destructive pressed."
+    },
+    "text": {
+     "$type": "color",
+     "$value": "{palette.neutral.1}",
+     "$description": "Label on destructive fills."
+    }
+   },
+   "disabled": {
+    "bg": {
+     "$type": "color",
+     "$value": "{palette.neutral.1}",
+     "$description": "Disabled control fill."
+    },
+    "text": {
+     "$type": "color",
+     "$value": "{palette.neutral.9}",
+     "$description": "Disabled label (exempt)."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{palette.neutral.9}",
+     "$description": "Disabled control border."
+    }
+   }
+  },
+  "feedback": {
+   "success": {
+    "bg": {
+     "$type": "color",
+     "$value": "{palette.neutral.1}",
+     "$description": "Success banner / inline message / toast background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{palette.success.12}",
+     "$description": "Success container border."
+    },
+    "text": {
+     "$type": "color",
+     "$value": "{palette.success.12}",
+     "$description": "Success message text on its bg and on surfaces. Always icon + word."
+    },
+    "icon": {
+     "$type": "color",
+     "$value": "{palette.success.12}",
+     "$description": "Success status icon (≥ 3:1)."
+    }
+   },
+   "warning": {
+    "bg": {
+     "$type": "color",
+     "$value": "{palette.neutral.1}",
+     "$description": "Warning banner / inline message / toast background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{palette.warning.12}",
+     "$description": "Warning container border."
+    },
+    "text": {
+     "$type": "color",
+     "$value": "{palette.warning.12}",
+     "$description": "Warning message text on its bg and on surfaces. Always icon + word."
+    },
+    "icon": {
+     "$type": "color",
+     "$value": "{palette.warning.12}",
+     "$description": "Warning status icon (≥ 3:1)."
+    }
+   },
+   "danger": {
+    "bg": {
+     "$type": "color",
+     "$value": "{palette.neutral.1}",
+     "$description": "Danger banner / inline message / toast background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{palette.danger.12}",
+     "$description": "Danger container border."
+    },
+    "text": {
+     "$type": "color",
+     "$value": "{palette.danger.12}",
+     "$description": "Danger message text on its bg and on surfaces. Always icon + word."
+    },
+    "icon": {
+     "$type": "color",
+     "$value": "{palette.danger.12}",
+     "$description": "Danger status icon (≥ 3:1)."
+    }
+   },
+   "info": {
+    "bg": {
+     "$type": "color",
+     "$value": "{palette.neutral.1}",
+     "$description": "Info banner / inline message / toast background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{palette.info.12}",
+     "$description": "Info container border."
+    },
+    "text": {
+     "$type": "color",
+     "$value": "{palette.info.12}",
+     "$description": "Info message text on its bg and on surfaces. Always icon + word."
+    },
+    "icon": {
+     "$type": "color",
+     "$value": "{palette.info.12}",
+     "$description": "Info status icon (≥ 3:1)."
+    }
+   }
+  },
+  "focus": {
+   "ring": {
+    "$type": "color",
+    "$value": "{color.border.focus}",
+    "$description": "Outer focus ring (2px)."
+   },
+   "ring-inner": {
+    "$type": "color",
+    "$value": "{color.bg.surface}",
+    "$description": "Inner gap of the two-tone focus ring (keeps the ring visible on any fill)."
+   }
+  },
+  "selection": {
+   "$type": "color",
+   "$value": "{palette.accent.4}",
+   "$description": "Text selection background."
+  },
+  "highlight": {
+   "$type": "color",
+   "$value": "{palette.signature.5}",
+   "$description": "Search hits and <mark>. Text stays color-text-primary."
+  },
+  "scrim": {
+   "$type": "color",
+   "$value": "{palette.scrim.hc}",
+   "$description": "Backdrop behind modal dialogs, drawers, sheets."
+  },
+  "dataviz": {
+   "cat": {
+    "1": {
+     "$type": "color",
+     "$value": "{palette.viz.1}",
+     "$description": "Categorical series 1 (ink-teal (accent)). Assign in order; ≤ 8 series; always direct labels or patterns."
+    },
+    "2": {
+     "$type": "color",
+     "$value": "{palette.viz.2}",
+     "$description": "Categorical series 2 (olive yellow). Assign in order; ≤ 8 series; always direct labels or patterns."
+    },
+    "3": {
+     "$type": "color",
+     "$value": "{palette.viz.3}",
+     "$description": "Categorical series 3 (azure). Assign in order; ≤ 8 series; always direct labels or patterns."
+    },
+    "4": {
+     "$type": "color",
+     "$value": "{palette.viz.4}",
+     "$description": "Categorical series 4 (umber / copper). Assign in order; ≤ 8 series; always direct labels or patterns."
+    },
+    "5": {
+     "$type": "color",
+     "$value": "{palette.viz.5}",
+     "$description": "Categorical series 5 (indigo). Assign in order; ≤ 8 series; always direct labels or patterns."
+    },
+    "6": {
+     "$type": "color",
+     "$value": "{palette.viz.6}",
+     "$description": "Categorical series 6 (vermilion / coral). Assign in order; ≤ 8 series; always direct labels or patterns."
+    },
+    "7": {
+     "$type": "color",
+     "$value": "{palette.viz.7}",
+     "$description": "Categorical series 7 (sage grey). Assign in order; ≤ 8 series; always direct labels or patterns."
+    },
+    "8": {
+     "$type": "color",
+     "$value": "{palette.viz.8}",
+     "$description": "Categorical series 8 (orchid / mauve). Assign in order; ≤ 8 series; always direct labels or patterns."
+    }
+   },
+   "seq": {
+    "1": {
+     "$type": "color",
+     "$value": "{palette.accent.2}",
+     "$description": "Sequential step 1 (low → high), accent family."
+    },
+    "2": {
+     "$type": "color",
+     "$value": "{palette.accent.4}",
+     "$description": "Sequential step 2 (low → high), accent family."
+    },
+    "3": {
+     "$type": "color",
+     "$value": "{palette.accent.6}",
+     "$description": "Sequential step 3 (low → high), accent family."
+    },
+    "4": {
+     "$type": "color",
+     "$value": "{palette.accent.7}",
+     "$description": "Sequential step 4 (low → high), accent family."
+    },
+    "5": {
+     "$type": "color",
+     "$value": "{palette.accent.8}",
+     "$description": "Sequential step 5 (low → high), accent family."
+    },
+    "6": {
+     "$type": "color",
+     "$value": "{palette.accent.9}",
+     "$description": "Sequential step 6 (low → high), accent family."
+    },
+    "7": {
+     "$type": "color",
+     "$value": "{palette.accent.12}",
+     "$description": "Sequential step 7 (low → high), accent family."
+    }
+   },
+   "div": {
+    "1": {
+     "$type": "color",
+     "$value": "{palette.div.1}",
+     "$description": "Diverging step 1 (blue = below, orange = above the midpoint). Label both ends and the midpoint."
+    },
+    "2": {
+     "$type": "color",
+     "$value": "{palette.div.2}",
+     "$description": "Diverging step 2 (blue = below, orange = above the midpoint). Label both ends and the midpoint."
+    },
+    "3": {
+     "$type": "color",
+     "$value": "{palette.div.3}",
+     "$description": "Diverging step 3 (blue = below, orange = above the midpoint). Label both ends and the midpoint."
+    },
+    "4": {
+     "$type": "color",
+     "$value": "{palette.div.4}",
+     "$description": "Diverging step 4 (blue = below, orange = above the midpoint). Label both ends and the midpoint."
+    },
+    "5": {
+     "$type": "color",
+     "$value": "{palette.div.5}",
+     "$description": "Diverging step 5 (blue = below, orange = above the midpoint). Label both ends and the midpoint."
+    },
+    "6": {
+     "$type": "color",
+     "$value": "{palette.div.6}",
+     "$description": "Diverging step 6 (blue = below, orange = above the midpoint). Label both ends and the midpoint."
+    },
+    "7": {
+     "$type": "color",
+     "$value": "{palette.div.7}",
+     "$description": "Diverging step 7 (blue = below, orange = above the midpoint). Label both ends and the midpoint."
+    }
+   },
+   "grid": {
+    "$type": "color",
+    "$value": "{palette.neutral.8}",
+    "$description": "Chart gridlines (hairline)."
+   },
+   "axis": {
+    "$type": "color",
+    "$value": "{palette.neutral.12}",
+    "$description": "Axis lines and ticks."
+   },
+   "label": {
+    "$type": "color",
+    "$value": "{palette.neutral.11}",
+    "$description": "Axis and data labels (≥ 4.5:1)."
+   }
+  }
+ },
+ "elevation": {
+  "0": {
+   "$type": "shadow",
+   "$value": [],
+   "$description": "Flat. Default for cards (border instead)."
+  },
+  "1": {
+   "$type": "shadow",
+   "$value": [],
+   "$description": "Resting controls above content (segmented thumb, switch knob)."
+  },
+  "2": {
+   "$type": "shadow",
+   "$value": [],
+   "$description": "Raised cards on hover, sticky headers."
+  },
+  "3": {
+   "$type": "shadow",
+   "$value": [],
+   "$description": "Menus, popovers, dropdowns, toasts."
+  },
+  "4": {
+   "$type": "shadow",
+   "$value": [],
+   "$description": "Dialogs, drawers, bottom sheets."
+  },
+  "5": {
+   "$type": "shadow",
+   "$value": [],
+   "$description": "Command palette, full-screen takeovers."
+  }
+ },
+ "border": {
+  "width": {
+   "control": {
+    "$type": "dimension",
+    "$value": "{border.width.strong}",
+    "$description": "HC: control borders 2px."
+   }
+  }
+ }
+}

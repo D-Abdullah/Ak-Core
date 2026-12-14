@@ -1,0 +1,34 @@
+<!-- @dsCard group="Forms" height=337 subtitle="One field, clear value and frequency, consent wording, double opt-in confirmation; error at the field" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NewsletterSignup — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">الاشتراك في النشرة</p>
+<form class="ak-newsletter" data-ak-component="NewsletterSignup" data-ak-variant="default" novalidate>
+  <h3 class="heading-sm">تحديثات المنتج وأدلة جديدة، مرة في الشهر</h3>
+  <div class="ak-newsletter__row"><div class="ak-control" data-invalid><label class="ak-sr-only" for="newslettersignup-ar-e">البريد الإلكتروني</label><input id="newslettersignup-ar-e" type="email" autocomplete="email" dir="ltr" value="mona@example" aria-invalid="true" aria-describedby="newslettersignup-ar-er"></div><button class="ak-btn" data-variant="primary">اشترك</button></div>
+  <p class="ak-field__error caption" id="newslettersignup-ar-er"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>أكمل عنوان البريد (مثل <bdi>layla@example.com</bdi>)</span></p>
+  <p class="caption ak-field__hint">يمكنك إلغاء الاشتراك من أي رسالة. لن نشارك بريدك.</p>
+</form>
+<p class="ak-inline caption" data-tone="success" role="status" data-ak-component="NewsletterSignup" data-ak-variant="sent"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="mail" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/></svg><span>أرسلنا رابط تأكيد إلى بريدك. افتحه لتفعيل الاشتراك.</span></p>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Newsletter signup</p>
+<form class="ak-newsletter" data-ak-component="NewsletterSignup" data-ak-variant="default" novalidate>
+  <h3 class="heading-sm">Product updates and new guides, once a month</h3>
+  <div class="ak-newsletter__row"><div class="ak-control" data-invalid><label class="ak-sr-only" for="newslettersignup-en-e">Email address</label><input id="newslettersignup-en-e" type="email" autocomplete="email" dir="ltr" value="mona@example" aria-invalid="true" aria-describedby="newslettersignup-en-er"></div><button class="ak-btn" data-variant="primary">Subscribe</button></div>
+  <p class="ak-field__error caption" id="newslettersignup-en-er"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>Complete the email address (like <bdi>layla@example.com</bdi>)</span></p>
+  <p class="caption ak-field__hint">Unsubscribe from any email. We never share your address.</p>
+</form>
+<p class="ak-inline caption" data-tone="success" role="status" data-ak-component="NewsletterSignup" data-ak-variant="sent"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="mail" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/></svg><span>We sent a confirmation link to your inbox. Open it to start your subscription.</span></p>
+</section>
+</div>
+
+</body>
+</html>

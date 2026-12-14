@@ -1,0 +1,1 @@
+{"summary":"Static review of the provided Angular and Expo platform files found no confirmed defects against the supplied contracts. Caller behavior, export definitions, package lockfiles, runtime accessibility, and device behavior were not provided, so claims depending on them could not be verified; no execution was possible.","findings":[]}

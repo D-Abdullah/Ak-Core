@@ -1,0 +1,16 @@
+- region "العربية":
+  - paragraph: عرض السعر
+  - paragraph: ‏450 ¤ للطلب
+  - paragraph:
+    - text: السعر الحالي ‏21,600 ¤ بدلًا من
+    - deletion: ‏24,000 ¤
+    - text: وفّر 10%
+  - paragraph: الأسعار شاملة الضريبة · آخر تحديث 4 ديسمبر 2026
+- region "English":
+  - paragraph: Price display
+  - paragraph: ¤450 per request
+  - paragraph:
+    - text: Current price ¤21,600 was
+    - deletion: ¤24,000
+    - text: Save 10%
+  - paragraph: Prices include tax · Updated 4 Dec 2026

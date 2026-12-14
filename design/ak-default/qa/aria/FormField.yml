@@ -1,0 +1,26 @@
+- region "العربية":
+  - paragraph: غلاف الحقل
+  - text: الاسم الكامل
+  - textbox "الاسم الكامل": عبد الرحمن محمد عبد العزيز الشريف
+  - text: اسم الشركة (اختياري)
+  - textbox "اسم الشركة (اختياري)"
+  - paragraph: يظهر على الفاتورة فقط
+  - text: البريد الإلكتروني
+  - textbox "البريد الإلكتروني" [invalid]: nadia.hassan@example
+  - paragraph: أكمل نطاق البريد، مثل name@example.com
+  - text: ملاحظة للمراجع
+  - textbox "ملاحظة للمراجع": نحتاج نسخة بخط كبير من التقرير لعضو يستخدم قارئ شاشة.
+  - text: لا تكتب كلمات المرور هنا 63 / 280
+- region "English":
+  - paragraph: Form field
+  - text: Full name
+  - textbox "Full name": Alexandra Montgomery-Whitfield
+  - text: Company name (optional)
+  - textbox "Company name (optional)"
+  - paragraph: Shown on the invoice only
+  - text: Email
+  - textbox "Email" [invalid]: nadia.hassan@example
+  - paragraph: Add the domain, for example name@example.com
+  - text: Note to the reviewer
+  - textbox "Note to the reviewer": We need a large-print copy of the report for a member who uses a screen reader.
+  - text: Never add passwords here 63 / 280

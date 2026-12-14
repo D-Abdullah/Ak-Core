@@ -1,0 +1,6 @@
+PASS a
+FAIL b: rc=0 file=~/projects/AK-Core/ai/prep/evidence/codex-selftest/run-2-failed-criteria/runs/codex-review-20261208T162853Z-481377.json
+FAIL d: rc=0 file=~/projects/AK-Core/ai/prep/evidence/codex-selftest/run-2-failed-criteria/runs/codex-review-20261208T162908Z-482717.json
+PASS c
+selftest: 2 passed, 2 failed
+exit=1

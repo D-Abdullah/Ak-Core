@@ -1,0 +1,26 @@
+- region "العربية":
+  - paragraph: هيكل الشاشة
+  - button "الإشعارات"
+  - heading "طلباتي" [level=1]
+  - main:
+    - article:
+      - heading "مراجعة التقرير السنوي · مشروع أطلس" [level=2]
+      - paragraph: الأحد 14 مارس 2027، 8:00 م
+      - text: مؤكَّد
+  - navigation "الأقسام":
+    - button "الرئيسية"
+    - button "طلباتي"
+    - button "حسابي"
+- region "English":
+  - paragraph: Safe-area scaffold
+  - button "Notifications"
+  - heading "My requests" [level=1]
+  - main:
+    - article:
+      - heading "Annual report review · Project Atlas" [level=2]
+      - paragraph: Sun 14 Mar 2027, 8:00 PM
+      - text: Confirmed
+  - navigation "Sections":
+    - button "Home"
+    - button "Requests"
+    - button "Account"

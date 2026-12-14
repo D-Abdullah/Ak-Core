@@ -1,0 +1,1 @@
+Created `selftest-output.txt` at the repository root. `cat selftest-output.txt` returned the expected line: `adapter self-test ok`.

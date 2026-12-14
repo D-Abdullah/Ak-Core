@@ -1,0 +1,74 @@
+- region "العربية":
+  - paragraph: قالب صفحة التفاصيل
+  - main:
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "الرئيسية":
+            - /url: "#"
+        - listitem:
+          - link "المستندات":
+            - /url: "#"
+        - listitem: التقرير السنوي 2026
+    - heading "التقرير السنوي 2026" [level=1]
+    - paragraph:
+      - strong: "4.6"
+      - text: من 5 · 128 تقييمًا
+    - button "مشاركة"
+    - list "صور المستند":
+      - listitem:
+        - figure:
+          - button "فتح الصورة 1 من 24"
+      - listitem:
+        - figure:
+          - button "فتح الصورة 2 من 24"
+    - term: المشروع
+    - definition: مشروع أطلس
+    - term: المسؤول
+    - definition: عمر نبيل
+    - term: آخر تحديث
+    - definition: 4 مارس 2027
+    - term: الصفحات
+    - definition: 48 صفحة
+    - complementary "ملخص الطلب":
+      - heading "ملخص الطلب" [level=2]
+      - text: النوع مراجعة المراجع عمر نبيل المرفقات ملفان الرد المتوقع خلال يومَي عمل
+      - button "متابعة الطلب"
+      - paragraph: لا يُرسل شيء قبل أن تؤكد في خطوة المراجعة.
+- region "English":
+  - paragraph: Detail page template
+  - main:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Home":
+            - /url: "#"
+        - listitem:
+          - link "Documents":
+            - /url: "#"
+        - listitem: Annual report 2026
+    - heading "Annual report 2026" [level=1]
+    - paragraph:
+      - strong: "4.6"
+      - text: of 5 · 128 reviews
+    - button "Share"
+    - list "Document images":
+      - listitem:
+        - figure:
+          - button "Open photo 1 of 24"
+      - listitem:
+        - figure:
+          - button "Open photo 2 of 24"
+    - term: Project
+    - definition: Project Atlas
+    - term: Owner
+    - definition: Omar Nabil
+    - term: Updated
+    - definition: 4 Mar 2027
+    - term: Pages
+    - definition: 48 pages
+    - complementary "Request summary":
+      - heading "Request summary" [level=2]
+      - text: Type Review Reviewer Omar Nabil Attachments 2 files Expected reply Within 2 working days
+      - button "Continue request"
+      - paragraph: Nothing is sent until you confirm in the review step.

@@ -1,0 +1,122 @@
+- region "العربية":
+  - paragraph: مرجع اللغات والمناطق
+  - region "Intl output per locale":
+    - table "Intl output for 14 March 2027, 8:00 PM UTC":
+      - caption: Intl output for 14 March 2027, 8:00 PM UTC
+      - rowgroup:
+        - row "Locale Week starts Date (medium) Date (short) Time Number Money (sample currency XXX) Hijri (Umm al-Qura)":
+          - columnheader "Locale"
+          - columnheader "Week starts"
+          - columnheader "Date (medium)"
+          - columnheader "Date (short)"
+          - columnheader "Time"
+          - columnheader "Number"
+          - columnheader "Money (sample currency XXX)"
+          - columnheader "Hijri (Umm al-Qura)"
+      - rowgroup:
+        - row "ar-EG Saturday 14‏/03‏/2027 14‏/3‏/2027 8:00 م 1,234,567.89 ‏12,450.00 ¤ 6 شوال 1448 هـ":
+          - rowheader "ar-EG"
+          - cell "Saturday"
+          - cell "14‏/03‏/2027"
+          - cell "14‏/3‏/2027"
+          - cell "8:00 م"
+          - cell "1,234,567.89"
+          - cell "‏12,450.00 ¤"
+          - cell "6 شوال 1448 هـ"
+        - row "ar-SA Sunday 14‏/03‏/2027 14‏/3‏/2027 8:00 م 1,234,567.89 ‏12,450.00 ¤ 6 شوال 1448 هـ":
+          - rowheader "ar-SA"
+          - cell "Sunday"
+          - cell "14‏/03‏/2027"
+          - cell "14‏/3‏/2027"
+          - cell "8:00 م"
+          - cell "1,234,567.89"
+          - cell "‏12,450.00 ¤"
+          - cell "6 شوال 1448 هـ"
+        - row "ar-AE Monday 14‏/03‏/2027 14‏/3‏/2027 8:00 م 1,234,567.89 ‏12,450.00 ¤ 6 شوال 1448 هـ":
+          - rowheader "ar-AE"
+          - cell "Monday"
+          - cell "14‏/03‏/2027"
+          - cell "14‏/3‏/2027"
+          - cell "8:00 م"
+          - cell "1,234,567.89"
+          - cell "‏12,450.00 ¤"
+          - cell "6 شوال 1448 هـ"
+        - row "en-US Sunday Mar 14, 2027 3/14/27 8:00 PM 1,234,567.89 ¤12,450.00 Shaw. 6, 1448 AH":
+          - rowheader "en-US"
+          - cell "Sunday"
+          - cell "Mar 14, 2027"
+          - cell "3/14/27"
+          - cell "8:00 PM"
+          - cell "1,234,567.89"
+          - cell "¤12,450.00"
+          - cell "Shaw. 6, 1448 AH"
+        - row "en-GB Monday 14 Mar 2027 14/03/2027 20:00 1,234,567.89 ¤12,450.00 6 Shaw. 1448 AH":
+          - rowheader "en-GB"
+          - cell "Monday"
+          - cell "14 Mar 2027"
+          - cell "14/03/2027"
+          - cell "20:00"
+          - cell "1,234,567.89"
+          - cell "¤12,450.00"
+          - cell "6 Shaw. 1448 AH"
+- region "English":
+  - paragraph: Locale reference
+  - region "Intl output per locale":
+    - table "Intl output for 14 March 2027, 8:00 PM UTC":
+      - caption: Intl output for 14 March 2027, 8:00 PM UTC
+      - rowgroup:
+        - row "Locale Week starts Date (medium) Date (short) Time Number Money (sample currency XXX) Hijri (Umm al-Qura)":
+          - columnheader "Locale"
+          - columnheader "Week starts"
+          - columnheader "Date (medium)"
+          - columnheader "Date (short)"
+          - columnheader "Time"
+          - columnheader "Number"
+          - columnheader "Money (sample currency XXX)"
+          - columnheader "Hijri (Umm al-Qura)"
+      - rowgroup:
+        - row "ar-EG Saturday 14‏/03‏/2027 14‏/3‏/2027 8:00 م 1,234,567.89 ‏12,450.00 ¤ 6 شوال 1448 هـ":
+          - rowheader "ar-EG"
+          - cell "Saturday"
+          - cell "14‏/03‏/2027"
+          - cell "14‏/3‏/2027"
+          - cell "8:00 م"
+          - cell "1,234,567.89"
+          - cell "‏12,450.00 ¤"
+          - cell "6 شوال 1448 هـ"
+        - row "ar-SA Sunday 14‏/03‏/2027 14‏/3‏/2027 8:00 م 1,234,567.89 ‏12,450.00 ¤ 6 شوال 1448 هـ":
+          - rowheader "ar-SA"
+          - cell "Sunday"
+          - cell "14‏/03‏/2027"
+          - cell "14‏/3‏/2027"
+          - cell "8:00 م"
+          - cell "1,234,567.89"
+          - cell "‏12,450.00 ¤"
+          - cell "6 شوال 1448 هـ"
+        - row "ar-AE Monday 14‏/03‏/2027 14‏/3‏/2027 8:00 م 1,234,567.89 ‏12,450.00 ¤ 6 شوال 1448 هـ":
+          - rowheader "ar-AE"
+          - cell "Monday"
+          - cell "14‏/03‏/2027"
+          - cell "14‏/3‏/2027"
+          - cell "8:00 م"
+          - cell "1,234,567.89"
+          - cell "‏12,450.00 ¤"
+          - cell "6 شوال 1448 هـ"
+        - row "en-US Sunday Mar 14, 2027 3/14/27 8:00 PM 1,234,567.89 ¤12,450.00 Shaw. 6, 1448 AH":
+          - rowheader "en-US"
+          - cell "Sunday"
+          - cell "Mar 14, 2027"
+          - cell "3/14/27"
+          - cell "8:00 PM"
+          - cell "1,234,567.89"
+          - cell "¤12,450.00"
+          - cell "Shaw. 6, 1448 AH"
+        - row "en-GB Monday 14 Mar 2027 14/03/2027 20:00 1,234,567.89 ¤12,450.00 6 Shaw. 1448 AH":
+          - rowheader "en-GB"
+          - cell "Monday"
+          - cell "14 Mar 2027"
+          - cell "14/03/2027"
+          - cell "20:00"
+          - cell "1,234,567.89"
+          - cell "¤12,450.00"
+          - cell "6 Shaw. 1448 AH"

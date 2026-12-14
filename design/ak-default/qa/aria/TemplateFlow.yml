@@ -1,0 +1,52 @@
+- region "العربية":
+  - paragraph: قالب الخطوات
+  - main:
+    - paragraph: الخطوة 3 من 4
+    - list "خطوات الطلب":
+      - listitem: البيانات
+      - listitem: المستندات
+      - listitem: المراجعة
+      - listitem: التأكيد
+    - form "راجع طلبك وأرسله":
+      - heading "راجع طلبك وأرسله" [level=1]
+      - text: اسم جهة التواصل
+      - textbox "اسم جهة التواصل": ليلى حسن
+      - group "كيف نرد عليك؟":
+        - text: كيف نرد عليك؟
+        - radio "البريد الإلكتروني" [checked]
+        - text: البريد الإلكتروني
+        - radio "رسالة نصية"
+        - text: رسالة نصية
+      - checkbox "أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة"
+      - text: أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة
+      - button "رجوع"
+      - button "إرسال الطلب"
+    - complementary:
+      - heading "ملخص" [level=2]
+      - text: النوع مراجعة المستند التقرير السنوي 2026 المشروع مشروع أطلس المرفقات ملفان الرد المتوقع خلال يومَي عمل
+- region "English":
+  - paragraph: Step flow template
+  - main:
+    - paragraph: Step 3 of 4
+    - list "Request steps":
+      - listitem: Details
+      - listitem: Documents
+      - listitem: Review
+      - listitem: Confirmation
+    - form "Review and submit your request":
+      - heading "Review and submit your request" [level=1]
+      - text: Contact name
+      - textbox "Contact name": Layla Hassan
+      - group "How should we reply?":
+        - text: How should we reply?
+        - radio "Email" [checked]
+        - text: Email
+        - radio "Text message"
+        - text: Text message
+      - checkbox "I confirm the details are correct and accept the terms of service"
+      - text: I confirm the details are correct and accept the terms of service
+      - button "Back"
+      - button "Submit request"
+    - complementary:
+      - heading "Summary" [level=2]
+      - text: Type Review Document Annual report 2026 Project Project Atlas Attachments 2 files Expected reply Within 2 working days

@@ -1,0 +1,32 @@
+<!-- @dsCard group="Forms" height=356 subtitle="Switch for settings that apply immediately; label names the effect and where it happens" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">مفتاح تشغيل</p>
+<div class="pv-stack">
+  <button class="ak-switch body-md" role="switch" aria-checked="true" data-ak-component="Switch" data-ak-variant="on"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span class="ak-check__text"><span>إظهار المشروع في نتائج البحث</span><span class="ak-check__hint caption">يُطبَّق فورًا على الموقع العام</span></span></button>
+  <button class="ak-switch body-md" role="switch" aria-checked="false" data-ak-component="Switch" data-ak-variant="off"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span>إشعارات رسائل للطلبات الجديدة</span></button>
+  <button class="ak-switch body-md" role="switch" aria-checked="false" data-ak-state="focus" data-ak-component="Switch" data-ak-variant="focus"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span>الوضع الداكن <span class="pv-label">focus</span></span></button>
+  <button class="ak-switch body-md" role="switch" aria-checked="true" aria-disabled="true" aria-describedby="switch-ar-dh" data-ak-component="Switch" data-ak-variant="disabled"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span class="ak-check__text"><span>التذكيرات التلقائية</span><span class="ak-check__hint caption" id="switch-ar-dh">يتطلب إعداد مرسل البريد أولًا</span></span></button>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Switch</p>
+<div class="pv-stack">
+  <button class="ak-switch body-md" role="switch" aria-checked="true" data-ak-component="Switch" data-ak-variant="on"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span class="ak-check__text"><span>Show project in search results</span><span class="ak-check__hint caption">Applies immediately on the public website</span></span></button>
+  <button class="ak-switch body-md" role="switch" aria-checked="false" data-ak-component="Switch" data-ak-variant="off"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span>Message alerts for new requests</span></button>
+  <button class="ak-switch body-md" role="switch" aria-checked="false" data-ak-state="focus" data-ak-component="Switch" data-ak-variant="focus"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span>Dark mode <span class="pv-label">focus</span></span></button>
+  <button class="ak-switch body-md" role="switch" aria-checked="true" aria-disabled="true" aria-describedby="switch-en-dh" data-ak-component="Switch" data-ak-variant="disabled"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span class="ak-check__text"><span>Automatic reminders</span><span class="ak-check__hint caption" id="switch-en-dh">Needs an email sender to be set up first</span></span></button>
+</div>
+</section>
+</div>
+<script>document.querySelectorAll('.ak-switch:not([aria-disabled="true"])').forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-checked', b.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); }); });</script>
+</body>
+</html>

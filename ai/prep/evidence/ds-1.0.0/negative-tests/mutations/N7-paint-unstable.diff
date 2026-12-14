@@ -1,0 +1,7 @@
+--- a/source/previews/Link.html.tpl	2026-12-13 20:54:09.444825867 +0200
++++ b/source/previews/Link.html.tpl	2026-12-13 20:54:09.444876842 +0200
+@@ -8,3 +8,4 @@
+   <a class="ak-link" data-standalone href="#" target="_blank" rel="noopener" data-ak-component="Link" data-ak-variant="external">{{t:مركز المساعدة|Help center}}{{icon:external}}<span class="ak-link__hint">{{t:(يفتح في نافذة جديدة)|(opens in a new tab)}}</span></a>
+ </div>
+ <!--/PANEL-->
++<script>setInterval(function () { var e = document.activeElement; if (e && e !== document.body) e.style.opacity = String(0.3 + 0.6 * ((performance.now() / 37) % 1)); }, 4); /* changes between any two captures */</script>

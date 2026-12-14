@@ -1,0 +1,34 @@
+- region "العربية":
+  - paragraph: سجل النشاط
+  - list "نشاط الطلب":
+    - listitem:
+      - paragraph:
+        - strong: اعتُمد الطلب
+        - text: — عمر نبيل
+      - time: 3 ديسمبر 2026، 2:05 م
+    - listitem:
+      - paragraph: ليلى حسن أضافت مستندين
+      - time: 1 ديسمبر 2026، 10:30 ص
+    - listitem:
+      - paragraph: فشل الفحص التلقائي — حقل مطلوب فارغ
+      - time: 30 نوفمبر 2026، 9:12 م
+    - listitem:
+      - paragraph: تم إنشاء الطلب
+      - time: 28 نوفمبر 2026، 6:00 م
+- region "English":
+  - paragraph: Timeline
+  - list "Request activity":
+    - listitem:
+      - paragraph:
+        - strong: Request approved
+        - text: — Omar Nabil
+      - time: 3 Dec 2026, 2:05 PM
+    - listitem:
+      - paragraph: Layla Hassan added 2 documents
+      - time: 1 Dec 2026, 10:30 AM
+    - listitem:
+      - paragraph: Automatic check failed — a required field was empty
+      - time: 30 Nov 2026, 9:12 PM
+    - listitem:
+      - paragraph: Request created
+      - time: 28 Nov 2026, 6:00 PM

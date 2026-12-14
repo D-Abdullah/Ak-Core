@@ -1,0 +1,46 @@
+- region "العربية":
+  - paragraph: معرض الصور
+  - list "صور مشروع أطلس":
+    - listitem:
+      - figure "لوحة المعلومات":
+        - 'button "فتح الصورة 1 من 24: لوحة المعلومات"'
+        - text: لوحة المعلومات
+    - listitem:
+      - figure "الجدول":
+        - 'button "فتح الصورة 2 من 24: الجدول"'
+        - text: الجدول
+    - listitem:
+      - figure "التقرير":
+        - 'button "فتح الصورة 3 من 24: التقرير"'
+        - text: التقرير
+    - listitem:
+      - figure "الرسم البياني":
+        - 'button "فتح الصورة 4 من 24: الرسم البياني"'
+        - text: الرسم البياني
+    - listitem:
+      - figure "عرض كل الصور (24)":
+        - button "عرض كل الصور (24)"
+        - text: عرض كل الصور (24)
+- region "English":
+  - paragraph: Gallery
+  - list "Project Atlas images":
+    - listitem:
+      - figure "Dashboard":
+        - 'button "Open image 1 of 24: dashboard"'
+        - text: Dashboard
+    - listitem:
+      - figure "Table":
+        - 'button "Open image 2 of 24: table"'
+        - text: Table
+    - listitem:
+      - figure "Report":
+        - 'button "Open image 3 of 24: report"'
+        - text: Report
+    - listitem:
+      - figure "Chart":
+        - 'button "Open image 4 of 24: chart"'
+        - text: Chart
+    - listitem:
+      - figure "View all 24 images":
+        - button "View all 24 images"
+        - text: View all 24 images

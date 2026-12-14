@@ -1,0 +1,20 @@
+# 2026-12-14T02:10:46Z step=11-qa dir=ds/qa
+$ npm run qa
+
+> qa
+> node run.ts --aria
+
+.............................................................................................node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.setContent: Target page, context or browser has been closed
+Call log:
+  - setting frame content, waiting until "load"
+
+    at open (/tmp/tmp.FRCBngU5rN/ds/qa/run.ts:351:12)
+    at async file:///tmp/tmp.FRCBngU5rN/ds/qa/run.ts:464:25 {
+  log: [ '  - setting frame content, waiting until "load"' ]
+}
+
+Node.js v24.16.0

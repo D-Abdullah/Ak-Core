@@ -1,0 +1,38 @@
+- region "العربية":
+  - paragraph: شريط التبويب السفلي
+  - navigation "الأقسام":
+    - button "الرئيسية"
+    - button "بحث"
+    - button "طلباتي، طلبان جديدان": طلباتي
+    - button "حسابي"
+- region "English":
+  - paragraph: Tab bar
+  - navigation "Sections":
+    - button "Home"
+    - button "Search"
+    - button "Requests, 2 new": Requests
+    - button "Account"
+- text: light
+- navigation "Sections":
+  - button "Home"
+  - button "Search"
+  - button "Requests"
+  - button "Account"
+- text: dark
+- navigation "Sections":
+  - button "Home"
+  - button "Search"
+  - button "Requests"
+  - button "Account"
+- text: hc
+- navigation "Sections":
+  - button "Home"
+  - button "Search"
+  - button "Requests"
+  - button "Account"
+- text: hc-dark
+- navigation "Sections":
+  - button "Home"
+  - button "Search"
+  - button "Requests"
+  - button "Account"

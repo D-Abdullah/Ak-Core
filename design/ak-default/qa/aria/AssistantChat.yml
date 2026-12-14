@@ -1,0 +1,52 @@
+- region "العربية":
+  - paragraph: محادثة المساعد
+  - region "المساعد":
+    - log:
+      - paragraph: ما الطلبات التي ما زالت تنتظر المراجعة؟
+      - paragraph: المساعد (ذكاء اصطناعي)
+      - paragraph: "طلب واحد ينتظر: REQ-2026-004815، تحديث السياسة في مشروع الأرز، أُرسل في 2 مارس ومعه مستندان. المراجع هو عمر نبيل."
+      - list "المصادر":
+        - listitem:
+          - link "قائمة الطلبات":
+            - /url: "#"
+        - listitem:
+          - link "قواعد المراجعة 2027":
+            - /url: "#"
+      - button "نسخ الإجابة"
+      - button "إجابة مفيدة"
+      - button "إجابة غير مفيدة"
+      - paragraph: ذكّر عمر نبيل بهذا الطلب
+      - paragraph: المساعد يكتب…
+    - form "رسالة إلى المساعد":
+      - button "اعرض طلباتي الأخرى"
+      - button "لخّص المستندين"
+      - textbox "رسالتك":
+        - /placeholder: اسأل عن الطلبات أو المستندات
+      - button "إيقاف الكتابة"
+      - paragraph: قد يخطئ المساعد. لا يرسل أي طلب أو رسالة إلا بعد تأكيدك.
+- region "English":
+  - paragraph: Assistant chat
+  - region "Assistant":
+    - log:
+      - paragraph: Which requests are still waiting for review?
+      - paragraph: Assistant (AI)
+      - paragraph: "One request is waiting: REQ-2026-004815, Policy update in Project Cedar, sent on 2 March with 2 documents. The reviewer is Omar Nabil."
+      - list "Sources":
+        - listitem:
+          - link "Requests list":
+            - /url: "#"
+        - listitem:
+          - link "Review rules 2027":
+            - /url: "#"
+      - button "Copy answer"
+      - button "Helpful answer"
+      - button "Not helpful"
+      - paragraph: Remind Omar Nabil about this request
+      - paragraph: Assistant is writing…
+    - form "Message the assistant":
+      - button "Show my other requests"
+      - button "Summarize both documents"
+      - textbox "Your message":
+        - /placeholder: Ask about requests or documents
+      - button "Stop generating"
+      - paragraph: The assistant can make mistakes. It never sends a request or a message without your confirmation.

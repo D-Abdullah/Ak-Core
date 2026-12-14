@@ -1,0 +1,14 @@
+- region "العربية":
+  - paragraph: شريط عدم الاتصال
+  - status:
+    - paragraph: أنت غير متصل. يمكنك متابعة التعديل؛ سنرسل 3 تغييرات عند عودة الاتصال.
+    - button "إعادة المحاولة"
+  - status:
+    - paragraph: عاد الاتصال. تم إرسال 3 تغييرات.
+- region "English":
+  - paragraph: Offline banner
+  - status:
+    - paragraph: You're offline. Keep editing; we'll send 3 changes when you're back online.
+    - button "Try again"
+  - status:
+    - paragraph: Back online. 3 changes sent.

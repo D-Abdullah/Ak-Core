@@ -1,0 +1,13 @@
+claude-home-20261206T200907Z.tar.gz: OK
+claude-json-20261206T200907Z.tar.gz: OK
+codex-home-20261206T200907Z.tar.gz: OK
+DRY: mkdir -p ~/backups/ak-prep/pre-rollback-20261206T201057Z
+DRY: tar -czf ~/backups/ak-prep/pre-rollback-20261206T201057Z/claude-home.tar.gz -C ~ --exclude=.claude/.credentials.json --exclude=.claude/daemon/control.key --exclude=.claude/sessions/*.key .claude
+DRY: tar -czf ~/backups/ak-prep/pre-rollback-20261206T201057Z/claude-json.tar.gz -C ~ .claude.json
+DRY: tar -czf ~/backups/ak-prep/pre-rollback-20261206T201057Z/codex-home.tar.gz -C ~ --exclude=.codex/auth.json --exclude=.codex/auth.json.lock --exclude=.codex/auth.lock --exclude=.codex/packages --exclude=.codex/.tmp --exclude=.codex/tmp .codex
+files added since backup (review manually): /tmp/tmp.TOpMFw6ZMB (2 paths)
+DRY: tar -xzf ~/backups/ak-prep/claude-home-20261206T200907Z.tar.gz -C ~
+files added since backup (review manually): /tmp/tmp.dzHEsieezh (0 paths)
+DRY: tar -xzf ~/backups/ak-prep/codex-home-20261206T200907Z.tar.gz -C ~
+DRY: tar -xzf ~/backups/ak-prep/claude-json-20261206T200907Z.tar.gz -C ~
+rollback complete (dry-run=1). Restart Claude Code and Codex.

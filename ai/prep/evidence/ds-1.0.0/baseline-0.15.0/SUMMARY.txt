@@ -1,0 +1,13 @@
+# ds-qa-round 2026-12-08T19:57:26Z head=73272e244e2ea1a5e3a73914845f9ed435adc089 node=v24.16.0 npm=11.13.0
+01-build-1                   PASS
+02-build-2                   PASS
+03-determinism             PASS
+04-rebuild-equals-repo      DIFF (see 04-rebuild-vs-repo.diff)
+05-npm-ci-qa                 PASS
+06-playwright-chromium       PASS
+07-typecheck                 PASS
+08-npm-ci-angular            PASS
+09-npm-ci-expo               PASS
+10-platforms                 PASS
+11-qa                        FAIL (1)
+overall=FAIL

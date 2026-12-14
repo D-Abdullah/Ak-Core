@@ -1,0 +1,7 @@
+- region "العربية":
+  - paragraph: وسم الحالة
+  - text: مؤكَّد بانتظار الدفع ملغى قيد المراجعة جديد أولوية عالية مسودة مدفوع بالكامل فشل الدفع غير متزامن
+- region "English":
+  - paragraph: Status tag
+  - text: Confirmed Awaiting payment Canceled In review New High priority Draft Paid in full Payment failed Not synced
+- text: light Confirmed Awaiting Canceled In review Advanced dark Confirmed Awaiting Canceled In review Advanced hc Confirmed Awaiting Canceled In review Advanced hc-dark Confirmed Awaiting Canceled In review Advanced

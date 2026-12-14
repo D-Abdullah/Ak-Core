@@ -1,0 +1,27 @@
+{
+  "name": "@ak-core/ak-default-angular",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reference Angular components for AK Default: wrappers that apply the system's classes, ARIA and keyboard models. Styling comes only from exports/ak-default.css + exports/ak-components.css.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "ngc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@angular/cdk": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2"
+  },
+  "devDependencies": {
+    "@angular/cdk": "22.3.2",
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/compiler-cli": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
+    "rxjs": "7.8.2",
+    "typescript": "6.0.3",
+    "zone.js": "0.16.3"
+  }
+}

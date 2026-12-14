@@ -1,0 +1,7 @@
+# AK-PREP Blockers
+
+| ID | Opened | Phase | Blocker | Options | Status |
+|---|---|---|---|---|---|
+| BLK-001 | 2026-12-06T19:57Z | PREP-00 | Claude Code Bash sandbox (bubblewrap) failed on every command: `apply-seccomp: write /proc/self/setgroups (nested userns is capability-restricted; caller must provide CAP_SYS_ADMIN): Permission denied` | (a) owner disables sandbox for the session; (b) relax kernel userns/AppArmor restriction; (c) owner runs commands | RESOLVED 2026-12-06T20:08Z — owner disabled the sandbox (option a). Re-evaluate sandbox config in PREP-01 |
+| BLK-002 | 2026-12-06T20:08Z | PREP-09 (D-07) | No commit/tag signing configured (`user.signingkey`, `gpg.format` unset; no GPG secret key) | (a) SSH signing with existing ed25519 key (`gpg.format ssh`) + register key as signing key on GitHub; (b) create a GPG key | IN PROGRESS — owner chose SSH signing with id_rsa (PD-010); owner runs the commands |
+| BLK-003 | 2026-12-07T00:41Z | PREP-02/03 | External change observed: `ai/AK_Default_Design_System/` was renamed to `ai/AK Default/` at 2026-12-07T00:40:51Z (parent mtime) by a process outside this session. Content unchanged (631 files; same 12 files missing vs the 1.4.0 checksum list). `~/.config/ak-default/path` now points to a missing folder. | (a) owner confirms the rename was intentional and the migration map uses `ai/AK Default/` as source; (b) owner reverts it | RESOLVED 2026-12-07 — owner confirmed the rename was intentional (PD-007) |

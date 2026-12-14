@@ -1,0 +1,78 @@
+- region "العربية":
+  - paragraph: ترقيم الصفحات
+  - text: Admin — numbered
+  - navigation "صفحات الطلبات":
+    - text: عرض 21–40 من 248
+    - list:
+      - listitem:
+        - link "الصفحة السابقة":
+          - /url: "#"
+      - listitem:
+        - link "الصفحة 1":
+          - /url: "#"
+          - text: "1"
+      - listitem:
+        - link "الصفحة 2":
+          - /url: "#"
+          - text: "2"
+      - listitem:
+        - link "الصفحة 3":
+          - /url: "#"
+          - text: "3"
+      - listitem
+      - listitem:
+        - link "الصفحة 13":
+          - /url: "#"
+          - text: "13"
+      - listitem:
+        - link "الصفحة التالية":
+          - /url: "#"
+    - text: لكل صفحة
+    - combobox "لكل صفحة":
+      - option "20" [selected]
+      - option "50"
+      - option "100"
+  - text: Web — load more
+  - status: تعرض 24 من 180 مشروعًا
+  - button "عرض 24 مشروعًا آخر"
+  - text: APP — end of list
+  - paragraph: هذه كل الطلبات (180)
+- region "English":
+  - paragraph: Pagination
+  - text: Admin — numbered
+  - navigation "Requests pages":
+    - text: Showing 21–40 of 248
+    - list:
+      - listitem:
+        - link "Previous page":
+          - /url: "#"
+      - listitem:
+        - link "Page 1":
+          - /url: "#"
+          - text: "1"
+      - listitem:
+        - link "Page 2":
+          - /url: "#"
+          - text: "2"
+      - listitem:
+        - link "Page 3":
+          - /url: "#"
+          - text: "3"
+      - listitem
+      - listitem:
+        - link "Page 13":
+          - /url: "#"
+          - text: "13"
+      - listitem:
+        - link "Next page":
+          - /url: "#"
+    - text: Per page
+    - combobox "Per page":
+      - option "20" [selected]
+      - option "50"
+      - option "100"
+  - text: Web — load more
+  - status: Showing 24 of 180 projects
+  - button "Show 24 more projects"
+  - text: APP — end of list
+  - paragraph: That's all 180 requests

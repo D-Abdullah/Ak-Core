@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: شجرة
+  - tree "الفرق والمشاريع":
+    - treeitem "المنطقة الشمالية 3" [expanded] [level=1]:
+      - text: المنطقة الشمالية 3
+      - group:
+        - treeitem "مشروع أطلس" [level=2] [selected]
+        - treeitem "مشروع الأرز 2" [level=2]
+    - treeitem "المنطقة الجنوبية 2" [level=1]
+- region "English":
+  - paragraph: Tree view
+  - tree "Teams and projects":
+    - treeitem "North region 3" [expanded] [level=1]:
+      - text: North region 3
+      - group:
+        - treeitem "Project Atlas" [level=2] [selected]
+        - treeitem "Project Cedar 2" [level=2]
+    - treeitem "South region 2" [level=1]

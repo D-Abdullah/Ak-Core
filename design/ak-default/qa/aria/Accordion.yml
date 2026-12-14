@@ -1,0 +1,18 @@
+- region "العربية":
+  - paragraph: أكورديون
+  - group:
+    - text: هل يمكنني تعديل الطلب بعد إرساله؟
+    - paragraph: نعم، حتى تبدأ المراجعة. بعد ذلك أضف تعليقًا، ويحدّث المراجع الطلب.
+    - link "تعديل الطلب":
+      - /url: "#"
+  - group: كم تستغرق المراجعة؟
+  - group: من يرى طلبي؟
+- region "English":
+  - paragraph: Accordion
+  - group:
+    - text: Can I edit a request after I send it?
+    - paragraph: Yes, until the review starts. After that, add a comment and the reviewer updates the request.
+    - link "Edit the request":
+      - /url: "#"
+  - group: How long does a review take?
+  - group: Who can see my request?

@@ -1,0 +1,76 @@
+- region "العربية":
+  - paragraph: زر
+  - button "تأكيد الطلب"
+  - button "حفظ كمسودة"
+  - button "إلغاء"
+  - button "إلغاء الطلب"
+  - button "قواعد الطلبات"
+  - button "إضافة عضو"
+  - button "متابعة إلى المراجعة"
+  - button "تنزيل PDF"
+  - text: sm
+  - button "حفظ"
+  - text: md (density)
+  - button "حفظ"
+  - text: lg
+  - button "حفظ"
+  - text: hover
+  - button "حفظ"
+  - text: active
+  - button "حفظ"
+  - text: focus-visible
+  - button "حفظ"
+  - text: loading
+  - button "جارٍ الحفظ…"
+  - text: disabled + reason
+  - button "تأكيد الطلب" [disabled]
+  - text: اختر تاريخ البدء أولًا
+  - button "إرسال 3 عناصر"
+- region "English":
+  - paragraph: Button
+  - button "Confirm request"
+  - button "Save draft"
+  - button "Cancel"
+  - button "Cancel request"
+  - button "Request rules"
+  - button "Add member"
+  - button "Continue to review"
+  - button "Download PDF"
+  - text: sm
+  - button "Save"
+  - text: md (density)
+  - button "Save"
+  - text: lg
+  - button "Save"
+  - text: hover
+  - button "Save"
+  - text: active
+  - button "Save"
+  - text: focus-visible
+  - button "Save"
+  - text: loading
+  - button "Saving…"
+  - text: disabled + reason
+  - button "Confirm request" [disabled]
+  - text: Pick a start date first
+  - button "Send 3 items"
+- text: light
+- button "Confirm"
+- button "Draft"
+- button "Delete"
+- button "Disabled" [disabled]
+- text: dark
+- button "Confirm"
+- button "Draft"
+- button "Delete"
+- button "Disabled" [disabled]
+- text: hc
+- button "Confirm"
+- button "Draft"
+- button "Delete"
+- button "Disabled" [disabled]
+- text: hc-dark
+- button "Confirm"
+- button "Draft"
+- button "Delete"
+- button "Disabled" [disabled]

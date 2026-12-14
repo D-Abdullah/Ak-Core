@@ -1,0 +1,22 @@
+- region "العربية":
+  - paragraph: لوحة سفلية
+  - main
+  - dialog "تغيير عدد العناصر":
+    - heading "تغيير عدد العناصر" [level=2]
+    - button "إغلاق"
+    - button "تقليل"
+    - spinbutton "عدد العناصر": "12"
+    - button "زيادة"
+    - text: حتى 50 عنصرًا في الطلب الواحد
+    - button "حفظ العدد الجديد"
+- region "English":
+  - paragraph: Bottom sheet
+  - main
+  - dialog "Change item count":
+    - heading "Change item count" [level=2]
+    - button "Close"
+    - button "Decrease"
+    - spinbutton "Items": "12"
+    - button "Increase"
+    - text: Up to 50 items in one request
+    - button "Save new count"

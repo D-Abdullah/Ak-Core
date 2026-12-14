@@ -1,0 +1,42 @@
+<!-- @dsCard group="Forms" height=398 subtitle="Search landmark, clear button, shortcut hint, results count announced, no-results with a way out" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SearchField — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">حقل البحث</p>
+<search class="pv-stack" data-ak-component="SearchField" data-ak-variant="empty">
+  <div class="ak-control ak-search"><label class="ak-sr-only" for="searchfield-ar-a">البحث في الطلبات</label><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="searchfield-ar-a" type="search" enterkeyhint="search" placeholder="اسم مقدّم الطلب أو رقم الطلب"><kbd class="ak-kbd">/</kbd></div>
+</search>
+<search class="pv-stack" data-ak-component="SearchField" data-ak-variant="filled">
+  <div class="ak-control ak-search" data-ak-state="focus"><label class="ak-sr-only" for="searchfield-ar-b">البحث في الطلبات</label><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="searchfield-ar-b" type="search" value="ليلى"><button class="ak-control__action" type="button" aria-label="مسح البحث"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+  <p class="caption ak-field__hint" role="status">3 طلبات</p>
+</search>
+<search class="pv-stack" data-ak-component="SearchField" data-ak-variant="no-results">
+  <div class="ak-control ak-search"><label class="ak-sr-only" for="searchfield-ar-c">البحث في الطلبات</label><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="searchfield-ar-c" type="search" value="REQ-2031"><button class="ak-control__action" type="button" aria-label="مسح البحث"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+  <p class="caption ak-field__hint" role="status">لا توجد نتائج لـ «REQ-2031». تحقق من الرقم أو ابحث باسم العميل.</p>
+</search>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Search field</p>
+<search class="pv-stack" data-ak-component="SearchField" data-ak-variant="empty">
+  <div class="ak-control ak-search"><label class="ak-sr-only" for="searchfield-en-a">Search requests</label><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="searchfield-en-a" type="search" enterkeyhint="search" placeholder="Requester name or request number"><kbd class="ak-kbd">/</kbd></div>
+</search>
+<search class="pv-stack" data-ak-component="SearchField" data-ak-variant="filled">
+  <div class="ak-control ak-search" data-ak-state="focus"><label class="ak-sr-only" for="searchfield-en-b">Search requests</label><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="searchfield-en-b" type="search" value="Layla"><button class="ak-control__action" type="button" aria-label="Clear search"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+  <p class="caption ak-field__hint" role="status">3 requests</p>
+</search>
+<search class="pv-stack" data-ak-component="SearchField" data-ak-variant="no-results">
+  <div class="ak-control ak-search"><label class="ak-sr-only" for="searchfield-en-c">Search requests</label><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="search" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="searchfield-en-c" type="search" value="REQ-2031"><button class="ak-control__action" type="button" aria-label="Clear search"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+  <p class="caption ak-field__hint" role="status">No results for "REQ-2031". Check the number or search by client name.</p>
+</search>
+</section>
+</div>
+
+</body>
+</html>

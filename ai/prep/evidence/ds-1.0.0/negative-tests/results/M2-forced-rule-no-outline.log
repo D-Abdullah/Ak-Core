@@ -1,0 +1,11 @@
+patching file source/components.css
+BUILD FAILED (9)
+source/components.css: .ak-table__sort is reset with all: unset but has no forced-colours :focus-visible outline (exactly ".ak-table__sort:focus-visible" with an outline)
+source/components.css: .ak-control__action is reset with all: unset but has no forced-colours :focus-visible outline (exactly ".ak-control__action:focus-visible" with an outline)
+source/components.css: .ak-chip > button is reset with all: unset but has no forced-colours :focus-visible outline (exactly ".ak-chip > button:focus-visible" with an outline)
+source/components.css: .ak-cal__day is reset with all: unset but has no forced-colours :focus-visible outline (exactly ".ak-cal__day:focus-visible" with an outline)
+source/components.css: .ak-presets button is reset with all: unset but has no forced-colours :focus-visible outline (exactly ".ak-presets button:focus-visible" with an outline)
+source/components.css: .ak-chat__suggest > button is reset with all: unset but has no forced-colours :focus-visible outline (exactly ".ak-chat__suggest > button:focus-visible" with an outline)
+source/components.css: .ak-gallery button is reset with all: unset but has no forced-colours :focus-visible outline (exactly ".ak-gallery button:focus-visible" with an outline)
+source/components.css: .ak-video__play is reset with all: unset but has no forced-colours :focus-visible outline (exactly ".ak-video__play:focus-visible" with an outline)
+source/components.css: .ak-grid__group button is reset with all: unset but has no forced-colours :focus-visible outline (exactly ".ak-grid__group button:focus-visible" with an outline)

@@ -1,0 +1,34 @@
+- region "العربية":
+  - paragraph: اختيار متعدد
+  - text: الخدمات المطلوبة تصدير
+  - button "إزالة تصدير"
+  - text: دعم
+  - button "إزالة دعم"
+  - text: ترحيل البيانات الكامل مع التحقق والتقرير النهائي
+  - button "إزالة ترحيل البيانات الكامل مع التحقق والتقرير النهائي"
+  - combobox "الخدمات المطلوبة" [expanded]
+  - listbox "الخدمات":
+    - option "تصدير" [selected]
+    - option "دعم" [selected]
+    - option "ترجمة"
+    - option "تدريب"
+    - option "ترحيل البيانات الكامل مع التحقق والتقرير النهائي" [selected]
+  - text: تم اختيار 3
+  - button "مسح الاختيار"
+- region "English":
+  - paragraph: Multi-select
+  - text: Services needed Export
+  - button "Remove Export"
+  - text: Support
+  - button "Remove Support"
+  - text: Full data migration with validation and a final report
+  - button "Remove Full data migration with validation and a final report"
+  - combobox "Services needed" [expanded]
+  - listbox "Services":
+    - option "Export" [selected]
+    - option "Support" [selected]
+    - option "Translation"
+    - option "Training"
+    - option "Full data migration with validation and a final report" [selected]
+  - text: 3 selected
+  - button "Clear selection"

@@ -1,0 +1,42 @@
+<!-- @dsCard group="Forms" height=453 subtitle="One input with autocomplete=one-time-code (paste and SMS autofill work), resend timer, wrong-code error" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OtpInput — AK Default 1.0.0</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">رمز التحقق</p>
+<div class="ak-field" data-ak-component="OtpInput" data-ak-variant="default">
+  <label class="ak-field__label label" for="otpinput-ar-a">أدخل الرمز المكوّن من 6 أرقام المرسل إلى <span class="ak-id">+00 000 ••• 0000</span></label>
+  <div class="ak-control ak-otp" data-ak-state="focus"><input id="otpinput-ar-a" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" value="4829"></div>
+  <p class="ak-otp__resend caption">لم يصلك الرمز؟ يمكنك طلب رمز جديد بعد <span class="ak-id">0:45</span></p>
+</div>
+<div class="ak-field" data-ak-component="OtpInput" data-ak-variant="invalid">
+  <label class="ak-field__label label" for="otpinput-ar-b">رمز التحقق</label>
+  <div class="ak-control ak-otp" data-invalid><input id="otpinput-ar-b" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="482917" aria-invalid="true" aria-describedby="otpinput-ar-be"></div>
+  <p class="ak-field__error caption" id="otpinput-ar-be"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>الرمز غير صحيح أو منتهي. اطلب رمزًا جديدًا.</span></p>
+  <p class="ak-otp__resend caption"><button class="ak-btn" data-variant="link" data-size="sm">إرسال رمز جديد</button></p>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">One-time code</p>
+<div class="ak-field" data-ak-component="OtpInput" data-ak-variant="default">
+  <label class="ak-field__label label" for="otpinput-en-a">Enter the 6-digit code sent to <span class="ak-id">+00 000 ••• 0000</span></label>
+  <div class="ak-control ak-otp" data-ak-state="focus"><input id="otpinput-en-a" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" value="4829"></div>
+  <p class="ak-otp__resend caption">Didn't get it? You can request a new code in <span class="ak-id">0:45</span></p>
+</div>
+<div class="ak-field" data-ak-component="OtpInput" data-ak-variant="invalid">
+  <label class="ak-field__label label" for="otpinput-en-b">Verification code</label>
+  <div class="ak-control ak-otp" data-invalid><input id="otpinput-en-b" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="482917" aria-invalid="true" aria-describedby="otpinput-en-be"></div>
+  <p class="ak-field__error caption" id="otpinput-en-be"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>That code is wrong or has expired. Request a new one.</span></p>
+  <p class="ak-otp__resend caption"><button class="ak-btn" data-variant="link" data-size="sm">Send a new code</button></p>
+</div>
+</section>
+</div>
+
+</body>
+</html>

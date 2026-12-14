@@ -1,0 +1,38 @@
+- region "العربية":
+  - paragraph: قالب الشاشة الرئيسية للتطبيق
+  - button "الإشعارات، 1 جديد"
+  - heading "أهلًا ليلى" [level=1]
+  - main:
+    - article:
+      - paragraph: الطلب القادم
+      - heading "مراجعة التقرير السنوي" [level=2]
+      - paragraph: الأحد 14 مارس، 8:00 م
+      - paragraph: الرد مستحق خلال 3 أيام
+      - button "الرد على المراجع"
+    - group "إجراءات سريعة":
+      - button "الملفات"
+      - button "طلب جديد"
+  - navigation "الأقسام":
+    - button "الرئيسية"
+    - button "بحث"
+    - button "طلباتي"
+    - button "حسابي"
+- region "English":
+  - paragraph: APP home template
+  - button "Notifications, 1 new"
+  - heading "Hi Layla" [level=1]
+  - main:
+    - article:
+      - paragraph: Next request
+      - heading "Annual report review" [level=2]
+      - paragraph: Sun 14 Mar, 8:00 PM
+      - paragraph: Reply due in 3 days
+      - button "Reply to the reviewer"
+    - group "Quick actions":
+      - button "Files"
+      - button "New request"
+  - navigation "Sections":
+    - button "Home"
+    - button "Search"
+    - button "Requests"
+    - button "Account"

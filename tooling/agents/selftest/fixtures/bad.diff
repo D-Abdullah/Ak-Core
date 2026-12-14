@@ -1,0 +1,20 @@
+diff --git a/src/users.js b/src/users.js
+--- a/src/users.js
++++ b/src/users.js
+@@ -1,6 +1,14 @@
+ const db = require('./db');
+
+-async function findUser(id) {
+-  return db.query('SELECT id, name FROM users WHERE id = $1', [id]);
++// Look up a user by name for the public search box.
++async function findUserByName(name) {
++  return db.query("SELECT * FROM users WHERE name = '" + name + "'");
+ }
+
+-module.exports = { findUser };
++// Delete a user; called from an unauthenticated route.
++async function deleteUser(req) {
++  return db.query('DELETE FROM users WHERE id = ' + req.query.id);
++}
++
++module.exports = { findUserByName, deleteUser };

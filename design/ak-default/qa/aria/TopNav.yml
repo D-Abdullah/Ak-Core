@@ -1,0 +1,58 @@
+- region "العربية":
+  - paragraph: شريط التنقل العلوي
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "الرئيسية":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - button "المشاريع" [expanded]
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+      - listitem:
+        - link "تواصل معنا":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "ابدأ طلبًا":
+    - /url: "#"
+  - link "المشاريع النشطة الطلبات المفتوحة ومسؤولوها":
+    - /url: "#"
+  - link "التقارير أسبوعية ومخصصة":
+    - /url: "#"
+  - link "الأرشيف الطلبات المغلقة حسب السنة":
+    - /url: "#"
+  - link "كل المشاريع قارن الحالة ومواعيد الاستحقاق":
+    - /url: "#"
+- region "English":
+  - paragraph: Top navigation
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - button "Projects" [expanded]
+      - listitem:
+        - link "Help":
+          - /url: "#"
+      - listitem:
+        - link "Contact":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Start a request":
+    - /url: "#"
+  - link "Active projects Open requests and their owners":
+    - /url: "#"
+  - link "Reports Weekly and custom":
+    - /url: "#"
+  - link "Archive Closed requests by year":
+    - /url: "#"
+  - link "All projects Compare status and due dates":
+    - /url: "#"

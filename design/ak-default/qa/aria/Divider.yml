@@ -1,0 +1,22 @@
+- region "العربية":
+  - paragraph: فاصل
+  - paragraph: التعليقات والمرفقات تبقى مع الطلب.
+  - separator
+  - paragraph: الطلبات المغلقة تبقى في الأرشيف سنتين.
+  - list:
+    - listitem: الأحد 14 مارس 2027، 8:00 م
+    - listitem: مشروع أطلس
+  - separator "أو"
+  - button "تعديل"
+  - button "تصدير"
+- region "English":
+  - paragraph: Divider
+  - paragraph: Comments and attachments stay with the request.
+  - separator
+  - paragraph: Closed requests stay in the archive for 2 years.
+  - list:
+    - listitem: Sun 14 Mar 2027, 8:00 PM
+    - listitem: Project Atlas
+  - separator "or"
+  - button "Edit"
+  - button "Export"
