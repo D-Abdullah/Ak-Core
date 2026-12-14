@@ -39,10 +39,12 @@ Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PRE
     Tabs + TemplateAdminDetail QA 0 findings; full QA not re-run (qa-report §19).
   - OWNER PLAN CHANGE 2026-12-14 14:41Z (fastest path): no more Codex/auditor rounds; fix critical/high only; lower
     findings -> ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md.
-  - PENDING OWNER DECISION (not approved): D-10 release bar "zero findings any severity" -> "no critical/high open".
-  - PR from agent/claude/ak-prep to main prepared; stops before merge, tag, GitHub Release, Claude artifact publish.
-  - Owner left: (1) approve release-bar change, (2) review known issues, (3) approve publish -> merge PR, sign tag
-    ak-default-v1.0.0 (BLK-002 signing), release + SHA256SUMS (DT-02), sync to Claude.
+  - OWNER-APPROVED 2026-12-14 14:49Z (PD-016): release bar "no critical/high open"; K-04, K-05; release 1.0.0 now.
+  - K-03 (Angular tabs index) fixed in 1.0.0; K-01, K-02, K-06, K-07, K-08 open for 1.0.1 with recommendations
+    (ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md). design/ak-default/SHA256SUMS generated (DT-02).
+  - PR #1 (agent/claude/ak-prep -> main) marked ready. Agents stop here.
+  - Owner steps left: merge PR #1, SSH signing setup (BLK-002, PD-010), signed tag ak-default-v1.0.0,
+    GitHub Release (tarball + SHA256SUMS), sync to Claude (PD-015). Then run K-07 full gate on the tag.
   - Old session local_d2c807c1 woke via Remote Control 07:53 and re-ran a gate; it stood down. Archiving it was
     blocked by auto mode: owner may archive it.
   Disconnect cause: Remote Control idle sweep after 60 min idle

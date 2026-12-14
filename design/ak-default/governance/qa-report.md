@@ -612,4 +612,6 @@ Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-reviewed
 
 **Check after the fix:** `node source/build.ts` OK; `node run.ts --only Tabs,TemplateAdminDetail` (all modes, densities, directions) → `QA OK: 0 findings outside qa/accepted.json`. Only these two cards use `.ak-tab`. The full 112-card QA was not re-run after this CSS-only change (owner chose the fastest path).
 
-**Release bar (PENDING owner approval):** the D-10 bar "zero findings of any severity" (2026-12-06) is proposed to become "no critical/high finding open; lower findings tracked as known issues for 1.0.1". Until the owner records it, 1.0.0 stays IMPLEMENTED, not APPROVED. Known issues: `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md`.
+**Release bar (owner-approved 2026-12-14, PD-016):** the D-10 bar "zero findings of any severity" (2026-12-06) is replaced for 1.0.0 by "no critical/high finding open; lower findings tracked as known issues for 1.0.1". The owner also approved known issues K-04 and K-05 and releasing 1.0.0. The release itself (merge, signed tag `ak-default-v1.0.0`, GitHub Release with SHA256SUMS, Claude sync) is done by the owner. Known issues and recommendations: `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md`.
+
+**K-03 fixed in 1.0.0:** `platforms/angular/src/lib/ak-tabs.ts` clamps the selected index to the tabs that exist (`current`), so one tab is always selected and focusable. Checks: Angular `ngc` typecheck rc 0; `npm run platforms` rc 0.
