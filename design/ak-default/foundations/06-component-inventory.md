@@ -102,15 +102,16 @@ Contract for Batches 1–8 (Batch 8 = state templates, Divider and Spinner). Eve
 | DataGridAdvanced | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Admin | grid (arrow keys) + rowgroup | CDK table + roving cell focus | — |
 | LocaleReference | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | all | table | Intl pipes (DatePipe, CurrencyPipe with locale) | Intl (Hermes) |
 | TemplateWebHome | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
-| TemplateVenueDetail | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web | main + complementary | route + standalone components | — |
-| TemplateBookingFlow | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web · APP | form + list (steps) | route + reactive forms | stack screens |
+| TemplateDetail | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web | main + complementary | route + standalone components | — |
+| TemplateFlow | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web · APP | form + list (steps) | route + reactive forms | stack screens |
 | TemplateAdminList | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Admin | navigation + main | route + CDK table | — |
 | TemplateAdminDetail | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Admin | navigation + main + complementary | route | — |
 | TemplateAppHome | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | APP | screen | — | expo-router screen |
 | TemplateAdminDetailStates | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Admin | region per state; status/alert live regions | state templates | — |
 | TemplateAdminStates | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Admin | region per state; status/alert live regions | state templates | — |
-| TemplateBookingStates | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web | alert / status; error summary links to fields | state templates | — |
+| TemplateFlowStates | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | Web | alert / status; error summary links to fields | state templates | — |
 | TemplateAppStates | APPROVED (0.15.0); release 1.0.0 IMPLEMENTED, pending owner approval (D-07) | APP | status live region | — | expo-router screen states |
+| TemplateDocument | IMPLEMENTED (1.0.0), pending owner approval (D-07) | Web | main + region per table (caption, row/column headers) | route + standalone components | — |
 
 ## State attributes (DS-26, DS-27)
 

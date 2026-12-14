@@ -1,6 +1,6 @@
 The single most common create action on a screen, floating above content and the tab bar.
 
-- **Use it for:** Add guest, new booking.
+- **Use it for:** Add member, new request.
 - **Don't use it for:** Secondary or destructive actions; more than one per screen.
 - **Platforms:** APP · **ARIA pattern:** button · **Angular:** — · **React Native:** Pressable
 
@@ -15,7 +15,7 @@ The single most common create action on a screen, floating above content and the
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| accessibilityLabel | "Add guest" |  |
+| accessibilityLabel | "Add member" |  |
 
 **States**
 

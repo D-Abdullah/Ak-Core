@@ -14,7 +14,7 @@ Neutral placeholders in the final shape while content loads.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| aria-busy="true" | region | With an accessible name ("Loading venues"). |
+| aria-busy="true" | region | With an accessible name ("Loading projects"). |
 
 **States**
 
@@ -23,7 +23,7 @@ Neutral placeholders in the final shape while content loads.
 | pulse | Stops under reduced motion. |
 | done | Swap without layout shift. |
 
-**Accessibility** — Role: none (region is busy) Keyboard: Nothing focusable inside. Screen reader: "Loading venues" once.
+**Accessibility** — Role: none (region is busy) Keyboard: Nothing focusable inside. Screen reader: "Loading projects" once.
 
 **Forced colours** — Placeholders keep their shape in GrayText (forced-color-adjust: none); system colours would otherwise drop their background and hide them.
 

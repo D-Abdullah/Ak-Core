@@ -1,15 +1,15 @@
 - region "العربية":
   - paragraph: تلميح
-  - tooltip "نسخ رقم الحجز"
-  - button "نسخ رقم الحجز"
+  - tooltip "نسخ رقم الطلب"
+  - button "نسخ رقم الطلب"
   - tooltip "بحث Ctrl K"
   - button "بحث"
   - tooltip "السعر يشمل ضريبة القيمة المضافة 14%"
   - button "تفاصيل السعر"
 - region "English":
   - paragraph: Tooltip
-  - tooltip "Copy booking number"
-  - button "Copy booking number"
+  - tooltip "Copy request number"
+  - button "Copy request number"
   - tooltip "Search Ctrl K"
   - button "Search"
   - tooltip "Price includes 14% VAT"

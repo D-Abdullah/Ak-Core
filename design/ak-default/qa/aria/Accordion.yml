@@ -1,8 +1,8 @@
 - region "العربية":
   - paragraph: أكورديون
   - group:
-    - text: هل يمكنني تغيير تاريخ الحجز؟
-    - paragraph: نعم، مجانًا حتى 7 أيام قبل الفعالية إذا كان التاريخ الجديد متاحًا.
+    - text: هل يمكنني تغيير تاريخ الاستحقاق؟
+    - paragraph: نعم، مجانًا حتى 7 أيام قبل تاريخ الاستحقاق إذا كان التاريخ الجديد متاحًا.
     - link "تغيير التاريخ":
       - /url: "#"
   - group: ما المبلغ المسترد عند الإلغاء؟
@@ -10,8 +10,8 @@
 - region "English":
   - paragraph: Accordion
   - group:
-    - text: Can I change the booking date?
-    - paragraph: Yes, free of charge up to 7 days before the event if the new date is available.
+    - text: Can I change the due date?
+    - paragraph: Yes, free of charge up to 7 days before the due date if the new date is available.
     - link "Change the date":
       - /url: "#"
   - group: How much is refunded if I cancel?

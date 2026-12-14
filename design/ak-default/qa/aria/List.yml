@@ -1,42 +1,42 @@
 - region "العربية":
   - paragraph: قائمة
-  - list "الضيوف المؤكدون":
+  - list "الأعضاء المؤكدون":
     - listitem:
-      - link "عبد الرحمن محمد عبد العزيز الشريف الطاولة 4 · ضيفان":
+      - link "عبد الرحمن محمد عبد العزيز الشريف الفريق 4 · عضوان":
         - /url: "#"
       - text: منذ ساعتين
     - listitem:
-      - link "منى السيد الطاولة 7 · 4 ضيوف":
+      - link "ليلى حسن الفريق 7 · 4 أعضاء":
         - /url: "#"
       - text: أمس
     - listitem:
-      - link "فاطمة الزهراء عبد الرحمن محمود الحسيني الإسكندراني fatima.alexandra.montgomery-whitfield.events@example.com":
+      - link "فاطمة الزهراء عبد الرحمن محمود الحسيني الإسكندراني fatima.alexandra.montgomery-whitfield.projects@example.com":
         - /url: "#"
       - text: منذ 3 أيام
     - listitem:
-      - link "ضيف بدون اسم أضف الاسم لطباعة بطاقة المقعد":
+      - link "عضو بدون اسم أضف الاسم لإظهاره في التقارير":
         - /url: "#"
-      - button "تعديل الضيف"
-  - paragraph: لم يؤكد أي ضيف بعد. ستظهر الردود هنا.
+      - button "تعديل العضو"
+  - paragraph: لم يؤكد أي عضو بعد. ستظهر الردود هنا.
   - button "إرسال الدعوات"
 - region "English":
   - paragraph: List
-  - list "Confirmed guests":
+  - list "Confirmed members":
     - listitem:
-      - link "Alexandra Montgomery-Whitfield Table 4 · 2 guests":
+      - link "Alexandra Montgomery-Whitfield Team 4 · 2 members":
         - /url: "#"
       - text: 2 h ago
     - listitem:
-      - link "Mona El-Sayed Table 7 · 4 guests":
+      - link "Layla Hassan Team 7 · 4 members":
         - /url: "#"
       - text: Yesterday
     - listitem:
-      - link "Fatima-Alexandra Montgomery-Whitfield-Abdelrahman fatima.alexandra.montgomery-whitfield.events@example.com":
+      - link "Fatima-Alexandra Montgomery-Whitfield-Abdelrahman fatima.alexandra.montgomery-whitfield.projects@example.com":
         - /url: "#"
       - text: 3 days ago
     - listitem:
-      - link "Unnamed guest Add a name to print the seat card":
+      - link "Unnamed member Add a name to show it in reports":
         - /url: "#"
-      - button "Edit guest"
-  - paragraph: No guests have confirmed yet. Replies will appear here.
+      - button "Edit member"
+  - paragraph: No members have confirmed yet. Replies will appear here.
   - button "Send invitations"

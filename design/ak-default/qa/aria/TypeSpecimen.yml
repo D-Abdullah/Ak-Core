@@ -6,9 +6,9 @@
 - text: display-xl (:lang(ar)) · 76px / 1.35 · 400 · Fraunces / Amiri
 - heading "مساحة تتنفس" [level=2]
 - text: display-lg (:lang(ar)) · 58px / 1.40 · 400 · Fraunces / Amiri
-- heading "لوحة الحجوزات" [level=3]
+- heading "لوحة الطلبات" [level=3]
 - text: heading-xl (:lang(ar)) · 40px / 1.45 · 600 · Plex Sans / Plex Sans Arabic 600
-- heading "الفعاليات القادمة" [level=3]
+- heading "المهام القادمة" [level=3]
 - text: heading-lg (:lang(ar)) · 32px / 1.50 · 600 · 600
 - heading "تفاصيل الدفع" [level=3]
 - text: heading-md (:lang(ar)) · 25px / 1.55 · 600 · 600
@@ -35,9 +35,9 @@
 - text: display-xl · 72px / 1.05 · 380 · Fraunces / Amiri
 - heading "Space that breathes" [level=2]
 - text: display-lg · 56px / 1.08 · 400 · Fraunces / Amiri
-- heading "Bookings dashboard" [level=3]
+- heading "Requests dashboard" [level=3]
 - text: heading-xl · 40px / 1.15 · 600 · Plex Sans / Plex Sans Arabic 600
-- heading "Upcoming events" [level=3]
+- heading "Upcoming tasks" [level=3]
 - text: heading-lg · 32px / 1.20 · 600 · 600
 - heading "Payment details" [level=3]
 - text: heading-md · 24px / 1.30 · 600 · 600
@@ -58,11 +58,11 @@
 - paragraph: INV-2026-000481
 - text: mono-md · 14px / 1.55 · 400 · Plex Mono
 - paragraph: 02 — نص ثنائي الاتجاه
-- paragraph: "احجز جلستك مع AK Studio قبل 31/12/2026. للتواصل: +20 100 000 0000 أو hello@example.com."
+- paragraph: "راجع طلبك مع AK Studio قبل 31/12/2026. للتواصل: +00 000 000 0000 أو hello@example.com."
 - paragraph:
   - text: رمز الطلب
   - code: ORD-2026-00481
-  - text: ، والمبلغ EGP 12,450.00.
+  - text: ، والمبلغ 12,450.00 ¤.
 - paragraph: تُعزل الأسماء اللاتينية والأرقام والهواتف والبريد والأكواد داخل النص العربي حتى تبقى علامات الترقيم في مكانها الصحيح.
 - table:
   - rowgroup:
@@ -71,20 +71,20 @@
       - columnheader "الكمية"
       - columnheader "السعر"
   - rowgroup:
-    - row "قاعة الاحتفالات الكبرى — جناح النخيل الشرقي والحدائق المعلّقة على النيل 2 EGP 48,000.00":
-      - cell "قاعة الاحتفالات الكبرى — جناح النخيل الشرقي والحدائق المعلّقة على النيل"
+    - row "التقرير السنوي الموحّد — ملحق المنطقة الشرقية والجداول التفصيلية لكل الفرق 2 48,000.00 ¤":
+      - cell "التقرير السنوي الموحّد — ملحق المنطقة الشرقية والجداول التفصيلية لكل الفرق"
       - cell "2"
-      - cell "EGP 48,000.00"
-    - row "تصوير 1 EGP 6,250.00":
-      - cell "تصوير"
+      - cell "48,000.00 ¤"
+    - row "تصدير البيانات 1 6,250.00 ¤":
+      - cell "تصدير البيانات"
       - cell "1"
-      - cell "EGP 6,250.00"
+      - cell "6,250.00 ¤"
 - paragraph: 02 — Mixed direction
-- paragraph: Book your session at قاعة النيل before 31/12/2026. Call +20 100 000 0000.
+- paragraph: Review your request with فريق أطلس before 31/12/2026. Call +00 000 000 0000.
 - paragraph:
   - text: Order
   - code: ORD-2026-00481
-  - text: ", total EGP 12,450.00."
+  - text: ", total ¤12,450.00."
 - paragraph: Western digits (0–9) by default; tabular figures in tables and prices. A product may switch to Arabic-Indic digits per locale.
 - table:
   - rowgroup:
@@ -93,58 +93,58 @@
       - columnheader "Qty"
       - columnheader "Price"
   - rowgroup:
-    - row "Grand ballroom — East Palm wing and the hanging gardens on the Nile 2 EGP 48,000.00":
-      - cell "Grand ballroom — East Palm wing and the hanging gardens on the Nile"
+    - row "Consolidated annual report — East region appendix and detailed tables for every team 2 48,000.00 ¤":
+      - cell "Consolidated annual report — East region appendix and detailed tables for every team"
       - cell "2"
-      - cell "EGP 48,000.00"
-    - row "Photography 1 EGP 6,250.00":
-      - cell "Photography"
+      - cell "48,000.00 ¤"
+    - row "Data export 1 ¤6,250.00":
+      - cell "Data export"
       - cell "1"
-      - cell "EGP 6,250.00"
+      - cell "¤6,250.00"
 - paragraph: فاتح · Light
-- heading "نظرة عامة على الحجوزات" [level=3]
+- heading "نظرة عامة على الطلبات" [level=3]
 - paragraph: نص ثانوي على السطح.
 - paragraph: آخر تحديث منذ دقيقتين
 - link "عرض التفاصيل":
   - /url: "#"
 - paragraph: داكن · Dark
-- heading "نظرة عامة على الحجوزات" [level=3]
+- heading "نظرة عامة على الطلبات" [level=3]
 - paragraph: نص ثانوي على السطح.
 - paragraph: آخر تحديث منذ دقيقتين
 - link "عرض التفاصيل":
   - /url: "#"
 - paragraph: تباين عالٍ · High contrast
-- heading "نظرة عامة على الحجوزات" [level=3]
+- heading "نظرة عامة على الطلبات" [level=3]
 - paragraph: نص ثانوي على السطح.
 - paragraph: آخر تحديث منذ دقيقتين
 - link "عرض التفاصيل":
   - /url: "#"
 - paragraph: تباين عالٍ داكن · HC dark
-- heading "نظرة عامة على الحجوزات" [level=3]
+- heading "نظرة عامة على الطلبات" [level=3]
 - paragraph: نص ثانوي على السطح.
 - paragraph: آخر تحديث منذ دقيقتين
 - link "عرض التفاصيل":
   - /url: "#"
 - paragraph: Light
-- heading "Bookings overview" [level=3]
+- heading "Requests overview" [level=3]
 - paragraph: Secondary text on surface.
 - paragraph: Updated 2 minutes ago
 - link "View details":
   - /url: "#"
 - paragraph: Dark
-- heading "Bookings overview" [level=3]
+- heading "Requests overview" [level=3]
 - paragraph: Secondary text on surface.
 - paragraph: Updated 2 minutes ago
 - link "View details":
   - /url: "#"
 - paragraph: High contrast
-- heading "Bookings overview" [level=3]
+- heading "Requests overview" [level=3]
 - paragraph: Secondary text on surface.
 - paragraph: Updated 2 minutes ago
 - link "View details":
   - /url: "#"
 - paragraph: High contrast dark
-- heading "Bookings overview" [level=3]
+- heading "Requests overview" [level=3]
 - paragraph: Secondary text on surface.
 - paragraph: Updated 2 minutes ago
 - link "View details":

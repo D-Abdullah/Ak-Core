@@ -32,7 +32,7 @@ Modal surface for a short task or a decision that must be made now.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 
-**Do:** "Cancel booking" / "Keep booking".  
+**Do:** "Cancel request" / "Keep request".  
 **Don't:** "Are you sure?" + Yes/No. Closing a form on outside click.
 
 **Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-bg-overlay`, `--color-bg-surface`, `--color-border-overlay`, `--color-border-subtle`, `--color-scrim`, `--color-text-primary`, `--color-text-secondary`, `--elevation-dialog`, `--motion-duration-exit`, `--motion-duration-overlay`, `--motion-easing-enter`, `--motion-easing-exit`, `--radius-dialog`, `--size-dialog-lg`, `--size-dialog-md`, `--size-dialog-sm`, `--space-16`, `--space-32`, `--space-80`, `--space-inline-md`, `--space-inset-lg`, `--space-inset-md`, `--space-stack-md`, `--space-stack-sm`, `--type-heading-sm-size`

@@ -7,7 +7,7 @@
   <nav class="ak-sidebar__body" aria-label="{{t:الإدارة|Admin}}">
     <ul class="ak-navlist">
       <li><a class="ak-navitem" href="#">{{icon:grid}}<span>{{t:نظرة عامة|Overview}}</span></a></li>
-      <li><a class="ak-navitem" href="#" aria-current="page">{{icon:ticket}}<span>{{t:الحجوزات|Bookings}}</span><span class="ak-badge caption">12</span></a></li>
+      <li><a class="ak-navitem" href="#" aria-current="page">{{icon:ticket}}<span>{{t:الطلبات|Requests}}</span><span class="ak-badge caption">12</span></a></li>
       <li><a class="ak-navitem" href="#" data-ak-state="hover">{{icon:calendar}}<span>{{t:التقويم|Calendar}}</span></a></li>
       <li><a class="ak-navitem" href="#">{{icon:users}}<span>{{t:العملاء|Clients}}</span></a></li>
     </ul>
@@ -25,7 +25,7 @@
   <div class="ak-sidebar__head"><button class="ak-iconbtn" data-size="sm" data-variant="ghost" aria-label="{{t:الشريط الجانبي|Sidebar}}" aria-expanded="false">{{icon:sidebar}}</button></div>
   <nav class="ak-sidebar__body" aria-label="{{t:الإدارة|Admin}}"><ul class="ak-navlist">
     <li><a class="ak-navitem" href="#">{{icon:grid}}<span>{{t:نظرة عامة|Overview}}</span></a></li>
-    <li><a class="ak-navitem" href="#" aria-current="page">{{icon:ticket}}<span>{{t:الحجوزات|Bookings}}</span><span class="ak-badge caption">12</span></a></li>
+    <li><a class="ak-navitem" href="#" aria-current="page">{{icon:ticket}}<span>{{t:الطلبات|Requests}}</span><span class="ak-badge caption">12</span></a></li>
     <li><a class="ak-navitem" href="#" data-ak-state="hover">{{icon:calendar}}<span>{{t:التقويم|Calendar}}</span></a></li>
     <li><a class="ak-navitem" href="#">{{icon:receipt}}<span>{{t:الفواتير|Invoices}}</span><span class="ak-badge caption">4<span class="ak-sr-only">{{t: مستحقة| due}}</span></span></a></li>
   </ul></nav>

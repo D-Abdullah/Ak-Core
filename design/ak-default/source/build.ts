@@ -69,8 +69,8 @@ const fluid = M.TYPE.flatMap(([nm, , mn, mx, , , , ar]) => [
   { name: `font-size-${nm}`, value: M.clamp(mn, mx), usage: `Fluid ${nm} on Web (${mn}px @360 → ${mx}px @1440).` },
   { name: `font-size-${nm}-ar`, value: M.clamp(ar[0], ar[1]), usage: `Fluid ${nm} in Arabic (${ar[0]} → ${ar[1]}px).` },
 ]);
-const SAMPLE_EN: Record<string, string> = { display: 'Quiet confidence, precisely set', heading: 'Quarterly booking overview', body: 'Every state is designed: default, hover, focus, loading, empty, error.', caption: 'Updated 4 Dec 2026, 14:05', label: 'Email address', overline: '01 — Principles', mono: 'INV-2026-000481 · 3f9c2a7' };
-const SAMPLE_AR: Record<string, string> = { display: 'ثقة هادئة ودقة في التفاصيل', heading: 'نظرة عامة على حجوزات الربع', body: 'كل حالة مصممة: الافتراضية، والتمرير، والتركيز، والتحميل، والفراغ، والخطأ.', caption: 'آخر تحديث 4 ديسمبر 2026، 14:05', label: 'البريد الإلكتروني', overline: '01 — المبادئ', mono: 'INV-2026-000481 · 3f9c2a7' };
+const SAMPLE_EN: Record<string, string> = { display: 'Quiet confidence, precisely set', heading: 'Quarterly request overview', body: 'Every state is designed: default, hover, focus, loading, empty, error.', caption: 'Updated 4 Dec 2026, 14:05', label: 'Email address', overline: '01 — Principles', mono: 'INV-2026-000481 · 3f9c2a7' };
+const SAMPLE_AR: Record<string, string> = { display: 'ثقة هادئة ودقة في التفاصيل', heading: 'نظرة عامة على طلبات الربع', body: 'كل حالة مصممة: الافتراضية، والتمرير، والتركيز، والتحميل، والفراغ، والخطأ.', caption: 'آخر تحديث 4 ديسمبر 2026، 14:05', label: 'البريد الإلكتروني', overline: '01 — المبادئ', mono: 'INV-2026-000481 · 3f9c2a7' };
 const samp = (nm: string, d: Record<string, string>) => d[Object.keys(d).find((k) => nm.startsWith(k))!];
 const GROUPS: [string, string[]][] = [['Display', ['display-2xl', 'display-xl', 'display-lg']], ['Headings', ['heading-xl', 'heading-lg', 'heading-md', 'heading-sm']], ['Body', ['body-lg', 'body-md', 'body-sm']], ['UI & data', ['caption', 'label', 'overline', 'mono-md']]];
 const TM = Object.fromEntries(M.TYPE.map((t) => [t[0], t]));
@@ -213,23 +213,32 @@ for (const [f, out] of [['exports/ak-components.css', COMP_CSS.replace(/\/\*[\s\
 // rule and appear in a forced-colours :focus-visible rule (box-shadow rings are dropped there). Inputs whose wrapper draws the ring are listed by name.
 // D-10 round-4 review fixes (DT4-04): selectors are matched whole, not as substrings: every selector list (and every :is() list) is expanded,
 // and a reset selector S passes only if some expanded selector is exactly "S:focus-visible" (optionally followed by a pseudo-element) in a rule
-// that draws something (outline or box-shadow; in forced colours an outline that is not none). Mutations M1 (S removed from the forced :is()
+// that draws something (outline or box-shadow; in forced colours an outline that is not none); the own rule must be unconditional (top level
+// or @layer, not inside another @media/@supports: M4, DT5-06). Mutations M1 (S removed from the forced :is()
 // list while a longer selector that contains S stays) and M2 (the forced rule keeps S but draws no outline) fail the build (stored negative tests).
 { const src = COMP_CSS_SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{bp-[a-z0-9-]+\}/g, 'BP');
   const WRAPPED = new Set(['.ak-control > input', '.ak-control > textarea', '.ak-control > select', '.ak-palette__input > input']);
-  const FORCED = /@media \(forced-colors: active\) \{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}/g;
   const commas = (v: string) => { const out: string[] = []; let d = 0, cur = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out; };
   const expand = (sel: string): string[] => { const i = sel.indexOf(':is('); if (i < 0) return [sel.replace(/\s+/g, ' ').trim()]; let d = 0, j = i + 3;
     for (; j < sel.length; j++) { if (sel[j] === '(') d++; if (sel[j] === ')' && --d === 0) break; }
     return commas(sel.slice(i + 4, j)).flatMap((p) => expand(sel.slice(0, i) + p + sel.slice(j + 1))); };
-  const rulesOf = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sels: commas(m[1]).flatMap(expand), body: m[2] }));
-  const forcedRules = [...src.matchAll(FORCED)].flatMap((m) => rulesOf(m[1]));
-  const plainRules = rulesOf(src.replace(FORCED, ''));
+  // every style rule with its at-rule context (DT5-06): an own focus rule counts only at top level or inside @layer, a forced-colours rule only
+  // inside @media (forced-colors: active) (optionally within @layer); a rule inside any other @media/@supports is conditional and does not count
+  const ctxRules: { sels: string[]; body: string; ctx: string[] }[] = []; { const stack: string[] = []; let start = 0;
+    for (let i = 0; i < src.length; i++) { const ch = src[i];
+      if (ch === '{') { const head = src.slice(start, i).replace(/\s+/g, ' ').trim(); const close = src.indexOf('}', i), open = src.indexOf('{', i + 1);
+        if (!head.startsWith('@') && (open < 0 || close < open)) { ctxRules.push({ sels: commas(head).flatMap(expand), body: src.slice(i + 1, close), ctx: [...stack] }); i = close; start = close + 1; continue; }
+        stack.push(head); start = i + 1; }
+      else if (ch === '}') { stack.pop(); start = i + 1; } else if (ch === ';' && /^\s*@/.test(src.slice(start, i))) start = i + 1; } }
+  const isLayer = (c: string) => /^@layer\b/.test(c);
+  const forcedRules = ctxRules.filter((r) => r.ctx.some((c) => /^@media \(forced-colors: active\)$/.test(c)) && r.ctx.every((c) => isLayer(c) || /^@media \(forced-colors: active\)$/.test(c)));
+  const plainRules = ctxRules.filter((r) => r.ctx.every(isLayer));
+  const resetRules = ctxRules.filter((r) => !r.ctx.some((c) => /^@media \(forced-colors: active\)$/.test(c)));
   const draws = (body: string) => /(^|;)\s*(outline|box-shadow)\s*:(?!\s*(none|0)\s*(;|$))/.test(body);
   const outlines = (body: string) => /(^|;)\s*outline\s*:(?!\s*(none|0)\s*(;|$))/.test(body);
   const has = (rules: { sels: string[]; body: string }[], one: string, ok: (b: string) => boolean) => { const re = new RegExp(`^${one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:focus-visible(::[\\w-]+)?$`);
     return rules.some((r) => ok(r.body) && r.sels.some((x) => re.test(x))); };
-  for (const r of plainRules.filter((x) => /(^|;)\s*all:\s*unset/.test(x.body))) for (const one of r.sels.filter((x) => !WRAPPED.has(x))) {
+  for (const r of resetRules.filter((x) => /(^|;)\s*all:\s*unset/.test(x.body))) for (const one of r.sels.filter((x) => !WRAPPED.has(x))) {
     if (!has(plainRules, one, draws)) lintFails.push(`source/components.css: ${one} is reset with all: unset but has no :focus-visible rule of its own (exactly "${one}:focus-visible", drawing an outline or box-shadow)`);
     if (!has(forcedRules, one, outlines)) lintFails.push(`source/components.css: ${one} is reset with all: unset but has no forced-colours :focus-visible outline (exactly "${one}:focus-visible" with an outline)`); } }
 lintFails.push(...lintCss('source/components.css', COMP_CSS_SRC), ...lintCss('source/preview.css', PV_CSS_SRC));
@@ -261,12 +270,12 @@ w('exports/locale/format.ts', `/* AK Default — locale formatting per DS-50. Ge
 export type Lang = 'ar' | 'en';
 const TAG: Record<Lang, string> = { ar: 'ar-EG-u-nu-latn', en: 'en-GB' };
 /** "8:00 PM" / "8:00 م" — en-GB with a 12-hour clock and an upper-case day period. */
-export function formatTime(d: Date, lang: Lang, timeZone = 'Africa/Cairo'): string {
+export function formatTime(d: Date, lang: Lang, timeZone = 'UTC'): string {
   const s = new Intl.DateTimeFormat(TAG[lang], { hour: 'numeric', minute: '2-digit', hourCycle: 'h12', timeZone }).format(d);
   return lang === 'en' ? s.replace(/(am|pm)$/, (m) => m.toUpperCase()) : s;
 }
 /** "Sun 14 Mar 2027" / "الأحد 14 مارس 2027" — no comma after the weekday. */
-export function formatDate(d: Date, lang: Lang, timeZone = 'Africa/Cairo'): string {
+export function formatDate(d: Date, lang: Lang, timeZone = 'UTC'): string {
   const parts = new Intl.DateTimeFormat(TAG[lang], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone }).formatToParts(d);
   return parts.map((p, i) => (p.type === 'literal' && i > 0 && parts[i - 1].type === 'weekday' ? ' ' : p.value)).join('');
 }
@@ -286,6 +295,7 @@ const fill = (src: string, comp: string, key: string, lang: 'ar' | 'en') => src
   .replace(/\{\{cal:([^}]+)@([a-z0-9]+)\}\}/g, (_, sp, id) => calendar(sp, lang, `${comp.toLowerCase()}-${key}-${id}`))
   .replace(/\{\{month:([0-9-]+)\}\}/g, (_, ym) => monthTitle(ym, lang))
   .replace(/\{\{hijri:([0-9-]+)\}\}/g, (_, d) => hijri(d, lang))
+  .replace(/\{\{money:(-?[0-9]+(?:\.[0-9]+)?)\}\}/g, (_, n) => money(n, lang))
   .replace(/\{\{t:([^|}]*)\|([^}]*)\}\}/g, (_, a, e) => (lang === 'ar' ? a : e))
   .replace(/\{\{icon:([a-z-]+)\}\}/g, (_, n) => ic(n))
   .replace(/\{\{id:([a-z0-9]+)\}\}/g, (_, x) => `${comp.toLowerCase()}-${key}-${x}`)
@@ -294,6 +304,11 @@ const fill = (src: string, comp: string, key: string, lang: 'ar' | 'en') => src
 
   .replace(/\{\{mode\}\}/g, key);
 
+// sample money (1.0.0 content pass, CONFLICT-PREP-023): one placeholder currency for every fixture, ISO 4217 "XXX" (no currency), formatted by Intl
+// in the card's locale ("¤81,000.00" / "81,000.00 ¤"); a product sets its own currency. Decimals follow the fixture ("81000.00" → 2, "450" → 0).
+const SAMPLE_CURRENCY = 'XXX';
+const money = (n: string, lang: 'ar' | 'en') => { const d = n.includes('.') ? n.split('.')[1].length : 0;
+  return new Intl.NumberFormat(LOC[lang], { style: 'currency', currency: SAMPLE_CURRENCY, minimumFractionDigits: d, maximumFractionDigits: d }).format(Number(n)); };
 // calendar helpers for previews (locale data from ICU via Intl: week start, names; Western digits per DS-13)
 const LOC = { ar: 'ar-EG-u-nu-latn', en: 'en-GB' } as const;
 const weekStart = (lang: 'ar' | 'en') => { const L: any = new Intl.Locale(lang === 'ar' ? 'ar-EG' : 'en-GB'); return ((L.getWeekInfo?.() ?? L.weekInfo).firstDay % 7); };
@@ -323,20 +338,21 @@ function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
 }
 
 // locale reference (Intl/ICU at build time; Western digits for Arabic per DS-13)
-const LOCALES: [string, string][] = [['ar-EG', 'EGP'], ['ar-SA', 'SAR'], ['ar-AE', 'AED'], ['en-US', 'USD'], ['en-GB', 'GBP']];
-const SAMPLE = new Date(Date.UTC(2027, 2, 14, 18, 0));
+// 1.0.0 content pass (CONFLICT-PREP-023): money shows the sample placeholder currency only (XXX), the time zone is UTC; no market's currency or zone
+const LOCALES: string[] = ['ar-EG', 'ar-SA', 'ar-AE', 'en-US', 'en-GB'];
+const SAMPLE = new Date(Date.UTC(2027, 2, 14, 20, 0));
 function localeRows() {
-  return LOCALES.map(([l, cur]) => {
+  return LOCALES.map((l) => {
     const tag = l.startsWith('ar') ? `${l}-u-nu-latn` : l; const L: any = new Intl.Locale(l); const wi = L.getWeekInfo?.() ?? L.weekInfo;
     const wd = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 2, 7 + (wi.firstDay % 7))));
-    const tz = 'Africa/Cairo';
+    const tz = 'UTC';
     return { l, week: wd, date: new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeZone: tz }).format(SAMPLE), short: new Intl.DateTimeFormat(tag, { dateStyle: 'short', timeZone: tz }).format(SAMPLE),
       time: new Intl.DateTimeFormat(tag, { timeStyle: 'short', timeZone: tz }).format(SAMPLE), num: new Intl.NumberFormat(tag).format(1234567.89),
-      money: new Intl.NumberFormat(tag, { style: 'currency', currency: cur }).format(12450), egp: new Intl.NumberFormat(tag, { style: 'currency', currency: 'EGP' }).format(12450),
+      money: new Intl.NumberFormat(tag, { style: 'currency', currency: SAMPLE_CURRENCY }).format(12450),
       hijri: new Intl.DateTimeFormat(`${l}-u-ca-islamic-umalqura${l.startsWith('ar') ? '-nu-latn' : ''}`, { dateStyle: 'medium', timeZone: tz }).format(SAMPLE) };
   });
 }
-const localeTable = () => `<div class="ak-table-wrap" tabindex="0" role="region" aria-label="Intl output per locale"><table class="ak-table caption"><caption class="heading-sm">Intl output for 14 March 2027, 8:00 PM Cairo</caption><thead><tr><th scope="col">Locale</th><th scope="col">Week starts</th><th scope="col">Date (medium)</th><th scope="col">Date (short)</th><th scope="col">Time</th><th scope="col" data-numeric>Number</th><th scope="col" data-numeric>Local currency</th><th scope="col" data-numeric>EGP</th><th scope="col">Hijri (Umm al-Qura)</th></tr></thead><tbody>${localeRows().map((r) => `<tr><th scope="row"><span class="ak-id">${r.l}</span></th><td>${r.week}</td><td><bdi lang="${r.l}">${r.date}</bdi></td><td><bdi lang="${r.l}">${r.short}</bdi></td><td><bdi lang="${r.l}">${r.time}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.num}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.money}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.egp}</bdi></td><td><bdi lang="${r.l}">${r.hijri}</bdi></td></tr>`).join('')}</tbody></table></div>`;
+const localeTable = () => `<div class="ak-table-wrap" tabindex="0" role="region" aria-label="Intl output per locale"><table class="ak-table caption"><caption class="heading-sm">Intl output for 14 March 2027, 8:00 PM UTC</caption><thead><tr><th scope="col">Locale</th><th scope="col">Week starts</th><th scope="col">Date (medium)</th><th scope="col">Date (short)</th><th scope="col">Time</th><th scope="col" data-numeric>Number</th><th scope="col" data-numeric>Money (sample currency XXX)</th><th scope="col">Hijri (Umm al-Qura)</th></tr></thead><tbody>${localeRows().map((r) => `<tr><th scope="row"><span class="ak-id">${r.l}</span></th><td>${r.week}</td><td><bdi lang="${r.l}">${r.date}</bdi></td><td><bdi lang="${r.l}">${r.short}</bdi></td><td><bdi lang="${r.l}">${r.time}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.num}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.money}</bdi></td><td><bdi lang="${r.l}">${r.hijri}</bdi></td></tr>`).join('')}</tbody></table></div>`;
 const PREVIEWS: string[] = [];
 for (const f of readdirSync(join(HERE, 'previews')).filter((f) => f.endsWith('.html.tpl')).sort()) {
   const comp = f.replace('.html.tpl', ''); PREVIEWS.push(comp);
@@ -369,11 +385,11 @@ lintFails.push(...ICON_FAILS);
 // copy gate (audit 2, D-09/D-22): banned terms from foundations/10-content-glossary.md and real brand names never ship in previews
 { // English "Do not use" terms come from the glossary table (whole words, case-sensitive); plus fixed patterns for brands and banned phrasing
   const gl = readFileSync(join(OUT, 'source', 'templates', 'content.md.tpl'), 'utf8').split('\n').filter((l) => /^\| /.test(l) && !/Concept|---/.test(l));
-  const fromGlossary = gl.flatMap((l) => (l.split('|')[4] ?? '').split(/[,/]/)).map((t) => t.replace(/\(.*?\)/g, '').trim()).filter((t) => /^[A-Z][A-Za-z ]+$/.test(t) || /[\u0600-\u06FF]/.test(t) || /^[a-z]+ [a-z ]+$/.test(t)); // capitalised terms, Arabic terms and lowercase phrases; single lowercase words (hall, order, user) are review-only because they occur inside allowed names
+  const fromGlossary = gl.flatMap((l) => (l.split('|')[4] ?? '').split(/[,/]/)).map((t) => t.replace(/\(.*?\)/g, '').trim()).filter((t) => /^[A-Z][A-Za-z ]+$/.test(t) || /[\u0600-\u06FF]/.test(t) || /^[a-z]+ [a-z ]+$/.test(t)); // capitalised terms, Arabic terms and lowercase phrases; single lowercase words (order, user, job) are review-only because they occur inside allowed names
   const allowedTerms = new Set(gl.map((l) => (l.split('|')[2] ?? '').trim())); // a term banned in one row but allowed in another is context-dependent (Reload vs Refresh): left to review
-  const contextOnly = new Set(['Create']); // banned only as a booking action ('Create booking'), fine elsewhere ('Create invoice')
+  const contextOnly = new Set(['Create']); // banned only as a request action ('Create request'), fine elsewhere ('Create invoice')
   const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const banned = [...fromGlossary.filter((t) => !allowedTerms.has(t) && !contextOnly.has(t)).map((t) => new RegExp(`(?<![A-Za-z])${esc(t)}(?![A-Za-z])`)), /Wedding halls/, /\bDeposit\b/, /العربون/, /Are you sure/i, />\s*OK\s*</, /\bVisa\b/, /Mastercard/, /WhatsApp/, /واتساب/, /ادفع /, /Zamalek Hall/, /Create booking/];
+  const banned = [...fromGlossary.filter((t) => !allowedTerms.has(t) && !contextOnly.has(t)).map((t) => new RegExp(`(?<![A-Za-z])${esc(t)}(?![A-Za-z])`)), /\bDeposit\b/, /العربون/, /Are you sure/i, />\s*OK\s*</, /\bVisa\b/, /Mastercard/, /WhatsApp/, /واتساب/, /ادفع /, /Create request/];
   for (const comp of PREVIEWS) {
     const html = readFileSync(join(OUT, 'components', comp, 'preview.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
     for (const re of banned) if (re.test(html)) lintFails.push(`components/${comp}: banned copy ${re}`);
@@ -437,15 +453,15 @@ w('foundations/08-locale.md', `# Locale reference
 
 Generated on every build from Intl (ICU in Node ${process.versions.node}, ICU ${process.versions.icu}). Never hand-type dates, numbers or currency: format them with \`Intl\` (Angular: locale-aware pipes; RN: Hermes Intl) using these locale tags. Arabic uses Western digits (\`-u-nu-latn\`, DS-13). Hijri is an optional second line (DS-14).
 
-| Locale | Week starts | Date (medium) | Date (short) | Time | Number | Local currency | EGP | Hijri (Umm al-Qura) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-${localeRows().map((r) => `| \`${r.l}\` | ${r.week} | ${r.date} | ${r.short} | ${r.time} | ${r.num} | ${r.money} | ${r.egp} | ${r.hijri} |`).join('\n')}
+| Locale | Week starts | Date (medium) | Date (short) | Time | Number | Money (sample currency XXX) | Hijri (Umm al-Qura) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+${localeRows().map((r) => `| \`${r.l}\` | ${r.week} | ${r.date} | ${r.short} | ${r.time} | ${r.num} | ${r.money} | ${r.hijri} |`).join('\n')}
 
 ## Rules
 
 - Default tags (DS-50): English \`en-GB\` with \`hourCycle: 'h12'\` (day-first dates, Monday-first weeks, 8:00 PM) and US spelling; Arabic \`ar-EG-u-nu-latn\`. The table below shows raw Intl output per tag for reference, so its en-GB time is 24-hour.
-- Store dates as ISO 8601 in UTC with the venue time zone; display in the organization's zone (ui-ux-date).
-- Store money as integer minor units + ISO 4217 code; display with \`Intl.NumberFormat(locale, { style: 'currency', currency })\`. In Arabic the currency follows the number (e.g. \`12,450.00 ج.م.\`).
+- Store dates as ISO 8601 in UTC with the record's time zone; display in the organization's zone (ui-ux-date). Samples use UTC.
+- Store money as integer minor units + ISO 4217 code; display with \`Intl.NumberFormat(locale, { style: 'currency', currency })\`. In Arabic the currency follows the number (e.g. \`12,450.00 ¤\` for the sample currency \`XXX\`). Samples use one placeholder currency, ISO 4217 \`XXX\` (no currency), through the build's \`{{money:…}}\` placeholder (foundations/09-sample-data.md); products set their own.
 - Phone numbers are stored in E.164 and shown LTR inside RTL text (DS-29).
 - Ids, codes, emails, URLs and phone numbers are wrapped in an LTR isolate (\`.ak-id\` or \`<bdi>\`).
 - Percentages and signed numbers inside Arabic sentences are isolated too (\`+12%\`, \`58%\`).
@@ -655,7 +671,17 @@ Normative design rules of the system (D-10 round-3 review fixes, Codex round-3 P
 6. Every control has visible focus (the shared two-tone ring; a system-colour outline in forced colours). Every standalone control (buttons of every size, icon buttons, standalone links, chips and their remove buttons, field actions, tabs, pagination, nav items, checkboxes, switches, slider thumbs and tracks, calendar days, table sort buttons) is at least 44 px on a coarse pointer, at touch density, on Web and Admin below 768 px and inside APP, where controls are 48 px (APP is always touch density); links inside running text are exempt; at least 24 px elsewhere.
 7. Component code uses tokens only: no raw hex, px or ms. Components are the classes in exports/ak-components.css.
 8. The component list below is complete: a component that is not listed is not part of the system; anything built from tokens outside it is marked unreviewed.
-9. Sample data is fictional (example.com, +20 100 000 0000, BK-2026-xxxxxx); real brands and people do not appear.
+9. Sample data is fictional and domain-free (example.com, +00 000 000 0000, REQ-2026-xxxxxx, the placeholder currency XXX shown as ¤); real brands, people and markets do not appear (foundations/09-sample-data.md).
+
+## Documents
+
+Requirements and project documents (BRS, PRD, SRS, TRD; a BRD is a BRS) use the TemplateDocument layout and foundations/11-document-standards.md:
+- Header block (Document, Product, Owner, Version, Date, Status, Owns, Related, Standards), change log, numbered sections per document type.
+- Stable IDs (\`FR-001\`, \`NFR-01\`, \`BR-01\`, \`ADR-0001\`, \`RISK-001\`); one document owns each ID type, others cite it.
+- Each requirement: ID, statement (EARS), rationale, source, priority (\`Must@R1\` …), acceptance (Given/When/Then), owner, status; each NFR adds metric, threshold, method and environment. No vague words without numbers.
+- Claim labels as StatusTags with text: \`VERIFIED <date> <source>\`, \`PARTIALLY_VERIFIED\`, \`UNVERIFIED\`, \`ASSUMPTION\`, \`CONTRADICTORY\`. Approval never implies verification.
+- Traceability table, ADR (info) and risk (warning) callouts, open questions with owner and due date, a sign-off block that only the owner completes.
+- Language per project, Arabic RTL or English LTR; no invented facts, prices or laws; no client data in AK-Core.
 
 ## Core values (light, default density)
 
@@ -682,7 +708,7 @@ const FR: Record<string, string> = {
   SPRINGS: ['| Spring | Stiffness | Damping | Mass | Settle | CSS easing token | Use |', '| --- | --- | --- | --- | --- | --- | --- |', ...SPR.map((s) => `| \`${s.name}\` | ${s.k} | ${s.damping} | ${s.m} | ${s.ms}ms | \`--easing-${s.name}\` + \`--duration-${s.name}\` | ${s.u} |`)].join('\n'),
   VERSION: M.VERSION,
 };
-for (const [tpl, dest] of [['brand', 'foundations/01-brand-layer.md'], ['color', 'foundations/02-color.md'], ['type', 'foundations/03-typography.md'], ['layout', 'foundations/04-space-layout.md'], ['motion', 'foundations/05-motion.md'], ['gov', 'governance/governance.md'], ['data', 'foundations/09-sample-data.md'], ['content', 'foundations/10-content-glossary.md']]) {
+for (const [tpl, dest] of [['brand', 'foundations/01-brand-layer.md'], ['color', 'foundations/02-color.md'], ['type', 'foundations/03-typography.md'], ['layout', 'foundations/04-space-layout.md'], ['motion', 'foundations/05-motion.md'], ['gov', 'governance/governance.md'], ['data', 'foundations/09-sample-data.md'], ['content', 'foundations/10-content-glossary.md'], ['docs', 'foundations/11-document-standards.md']]) {
   let t = readFileSync(join(HERE, 'templates', `${tpl}.md.tpl`), 'utf8');
   for (const [k, v] of Object.entries(FR)) t = t.replaceAll(`{{${k}}}`, v);
   w(dest, t);
@@ -708,9 +734,33 @@ const unusedTokens: { name: string; reason: string }[] = []; const unusedFails: 
   const used = new Set([...corpus.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => m[1]));
   for (const n of [...defined].filter((d) => !used.has(d)).sort()) { const hit = PRODUCT_SCALE.find(([re]) => re.test(n)); if (hit && (n.startsWith('palette-') || PRODUCT_SCALE_NAMES.has(n))) unusedTokens.push({ name: n, reason: hit[1] }); else unusedFails.push(`tokens.css: --${n} is never used and is not a documented product scale`); } }
 
+// ───────────────────────── domain-terms gate (1.0.0 content pass, CONFLICT-PREP-023; owner 2026-12-13)
+// Sample content is domain-free: no term of the former venue/event booking domain may appear in a card (template source or built preview),
+// a component README, a foundation or an export. English terms are matched case-insensitively on word boundaries ("pointer-events",
+// "pointer events", "$event" and "bookmark" are not hits); Arabic stems are matched as whole words with an optional proclitic (و ف ب ل ك + ال) and any suffix.
+// Allowed only in history: governance/ (changelog, migration notes, history) and source/templates/gov.md.tpl. No allowlist of hits.
+export const DOMAIN_TERMS_EN = ['book', 'books', 'booked', 'booking', 'bookings', 'venue', 'venues', 'hall', 'halls', 'guest', 'guests', 'wedding', 'weddings',
+  'event', 'events', 'catering', 'gold', 'platinum', 'cairo', 'zamalek', 'maadi', 'heliopolis', 'giza', 'alexandria', 'nile', 'egp', 'egypt', 'egyptian'];
+export const DOMAIN_TERMS_AR = ['حجز', 'حجوز', 'احجز', 'محجوز', 'قاعة', 'قاعات', 'قاعتين', 'قاعتان', 'ضيف', 'ضيوف', 'ضيافة', 'زفاف', 'مناسبة', 'مناسبات', 'فعالية', 'فعاليات',
+  'القاهرة', 'الزمالك', 'المعادي', 'النيل', 'جنيه', 'بوفيه'];
+const DOMAIN_RE = [
+  ...DOMAIN_TERMS_EN.map((t) => [t, new RegExp(`(?<![\\p{L}\\p{N}_$.-])(?<!pointer\\s)${t}(?![\\p{L}\\p{N}_-])`, 'giu')] as const),
+  ...DOMAIN_TERMS_AR.map((t) => [t, new RegExp(`(?<!\\p{L})(?:[وفبلك]?(?:ال|لل)?)${t}\\p{L}*`, 'gu')] as const),
+  ['مصر', /(?<!\p{L})(?:[وفبلك]?(?:ال)?)مصر(?:ي|ية|يين)?(?!\p{L})/gu] as const, ['ج.م.', /ج\.م\./g] as const, ['+20 phone', /(?<![\w+])\+20[\s\d]/g] as const,
+];
+export function domainTermHits(file: string, text: string): string[] {
+  const out: string[] = []; const lines = text.split('\n');
+  lines.forEach((ln, i) => { for (const [t, re] of DOMAIN_RE) { re.lastIndex = 0; const m = re.exec(ln); if (m) out.push(`${file}:${i + 1}: domain term "${m[0].trim()}" (${t}) — sample content must be domain-free (foundations/09-sample-data.md)`); } });
+  return out; }
+const domainFails: string[] = [];
+{ const walk = (d: string): string[] => readdirSync(join(OUT, d), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
+  const files = [...walk('components').filter((f) => /(preview\.html|README\.md)$/.test(f)), ...walk('foundations'), ...walk('exports').filter((f) => /\.(txt|ts|json|css|csv|md)$/.test(f)),
+    ...readdirSync(join(HERE, 'previews')).map((f) => join('source', 'previews', f)), ...readdirSync(join(HERE, 'templates')).filter((f) => f !== 'gov.md.tpl').map((f) => join('source', 'templates', f)), 'README.md'];
+  for (const f of files) domainFails.push(...domainTermHits(f, readFileSync(join(OUT, f), 'utf8').replace(/<style>[\s\S]*?<\/style>/g, (m) => m.replace(/[^\n]/g, ' ')))); }
+
 // ───────────────────────── report + gate
 // A DTCG token never has children (DTCG 2025.10): no allowlist (round 2, D-10, Codex P1-01).
-const fails = [...contrast.fails, ...demoContrast.fails, ...viz.fails, ...tiers, ...lintFails, ...unusedFails, ...NESTED.map((n) => `DTCG token nested under a token: ${n}`)];
+const fails = [...contrast.fails, ...demoContrast.fails, ...viz.fails, ...tiers, ...lintFails, ...unusedFails, ...domainFails, ...NESTED.map((n) => `DTCG token nested under a token: ${n}`)];
 w('source/build-report.json', J({ version: M.VERSION, generator: 'source/build.ts', pairsChecked: contrast.rows.length, modes: MODES, colorTokens: colors.length,
   viz: Object.fromEntries(MODES.map((m) => [m, viz.out[m].map((x) => ({ sim: x.sim, minDeltaE: +x.min.toFixed(1), pair: x.pair }))])), unusedProductScaleTokens: unusedTokens.length, unusedTokens, dtcgNested: NESTED, fails }));
 if (fails.length) { console.error(`BUILD FAILED (${fails.length})\n` + fails.join('\n')); process.exit(1); }

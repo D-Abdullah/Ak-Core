@@ -1,14 +1,14 @@
 - region "العربية":
   - paragraph: حالة فارغة
-  - heading "لا توجد حجوزات بعد" [level=3]
-  - paragraph: عندما يحجز العملاء من موقعك أو تضيف حجزًا يدويًا، يظهر هنا مع حالته وموعد الدفع.
-  - button "إضافة حجز"
-  - link "كيف يحجز العملاء؟":
+  - heading "لا توجد طلبات بعد" [level=3]
+  - paragraph: عندما يرسل أحد طلبًا أو تضيف طلبًا يدويًا، يظهر هنا مع حالته وموعد الدفع.
+  - button "إضافة طلب"
+  - link "كيف تصل الطلبات؟":
     - /url: "#"
 - region "English":
   - paragraph: Empty state
-  - heading "No bookings yet" [level=3]
-  - paragraph: When clients book on your site or you add one by hand, it shows here with its status and payment date.
-  - button "Add a booking"
-  - link "How clients book":
+  - heading "No requests yet" [level=3]
+  - paragraph: When someone sends a request or you add one by hand, it shows here with its status and payment date.
+  - button "Add a request"
+  - link "How requests arrive":
     - /url: "#"

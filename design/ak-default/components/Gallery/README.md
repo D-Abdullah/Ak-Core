@@ -1,6 +1,6 @@
 Lead image plus grid; every image is a button with a caption, the last tile opens the full set.
 
-- **Use it for:** Venue and product pages.
+- **Use it for:** Detail and item pages.
 - **Don't use it for:** Background decoration.
 - **Platforms:** Web · **ARIA pattern:** carousel (APG) / grid · **Angular:** native + CDK a11y · **React Native:** —
 
@@ -14,7 +14,7 @@ Lead image plus grid; every image is a button with a caption, the last tile open
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| button aria-label | "Open photo 1 of 24: main hall" |  |
+| button aria-label | "Open image 1 of 24: dashboard" |  |
 | alt text | from the product | Describes the content. |
 
 **States**

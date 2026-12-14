@@ -1,28 +1,28 @@
 - region "العربية":
   - paragraph: تبديل الهوية
   - text: AK Default
-  - button "تأكيد الحجز"
+  - button "تأكيد الطلب"
   - button "حفظ كمسودة"
-  - textbox "بحث": قاعة النيل
-  - text: جديد باقة بلاتينية
+  - textbox "بحث": مشروع أطلس
+  - text: جديد خطة متقدمة
   - switch "إظهار في البحث" [checked]
   - text: demo-aubergine
-  - button "تأكيد الحجز"
+  - button "تأكيد الطلب"
   - button "حفظ كمسودة"
-  - textbox "بحث": قاعة النيل
-  - text: جديد باقة بلاتينية
+  - textbox "بحث": مشروع أطلس
+  - text: جديد خطة متقدمة
   - switch "إظهار في البحث" [checked]
 - region "English":
   - paragraph: Re-skin demo
   - text: AK Default
-  - button "Confirm booking"
+  - button "Confirm request"
   - button "Save draft"
-  - textbox "Search": Nile Hall
-  - text: New Platinum
+  - textbox "Search": Project Atlas
+  - text: New Advanced
   - switch "Show in search" [checked]
   - text: demo-aubergine
-  - button "Confirm booking"
+  - button "Confirm request"
   - button "Save draft"
-  - textbox "Search": Nile Hall
-  - text: New Platinum
+  - textbox "Search": Project Atlas
+  - text: New Advanced
   - switch "Show in search" [checked]

@@ -1,7 +1,7 @@
 - region "العربية":
   - paragraph: منتقي التاريخ
-  - text: تاريخ الفعالية
-  - textbox "تاريخ الفعالية": 14/03/2027
+  - text: تاريخ البدء
+  - textbox "تاريخ البدء": 14/03/2027
   - button "اختيار التاريخ من التقويم" [expanded]
   - paragraph: يوم/شهر/سنة · الأحد 14 مارس 2027 · 6 شوال 1448 هـ
   - dialog "اختيار التاريخ":
@@ -90,11 +90,11 @@
             - button "الأربعاء، 31 مارس 2027": "31"
           - gridcell
           - gridcell
-    - paragraph: القاعة مغلقة أيام الجمعة
+    - paragraph: الفريق لا يعمل أيام الجمعة
 - region "English":
   - paragraph: Date picker
-  - text: Event date
-  - textbox "Event date": 14/03/2027
+  - text: Start date
+  - textbox "Start date": 14/03/2027
   - button "Choose date from calendar" [expanded]
   - paragraph: DD/MM/YYYY · Sunday 14 March 2027 · 6 Shawwal 1448 AH
   - dialog "Choose date":
@@ -183,4 +183,4 @@
           - gridcell
           - gridcell
           - gridcell
-    - paragraph: The venue is closed on Fridays
+    - paragraph: The team is off on Fridays

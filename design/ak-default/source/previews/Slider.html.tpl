@@ -7,12 +7,12 @@
   <div class="ak-slider__scale caption"><span>0</span><span>{{t:25 كم|25 km}}</span></div>
 </div>
 <fieldset class="ak-slider ak-fieldset" data-ak-component="Slider" data-ak-variant="range" data-from="25" data-to="60" aria-labelledby="{{id:bg}}">
-  <div class="ak-slider__head"><span class="label" id="{{id:bg}}">{{t:الميزانية للضيف|Budget per guest}}</span><output class="ak-slider__value body-sm">{{t:250 – 600 ج.م.|EGP 250 – 600}}</output></div>
-  <div class="ak-slider__track"><span class="ak-slider__rail"></span><span class="ak-slider__fill"></span><input type="range" min="0" max="1000" step="50" value="250" aria-label="{{t:الحد الأدنى|Minimum}}" aria-valuetext="{{t:250 جنيه|EGP 250}}"><input type="range" min="0" max="1000" step="50" value="600" aria-label="{{t:الحد الأقصى|Maximum}}" aria-valuetext="{{t:600 جنيه|EGP 600}}"></div>
+  <div class="ak-slider__head"><span class="label" id="{{id:bg}}">{{t:الميزانية للوحدة|Budget per unit}}</span><output class="ak-slider__value body-sm">{{t:250 – 600 ¤|¤250 – 600}}</output></div>
+  <div class="ak-slider__track"><span class="ak-slider__rail"></span><span class="ak-slider__fill"></span><input type="range" min="0" max="1000" step="50" value="250" aria-label="{{t:الحد الأدنى|Minimum}}" aria-valuetext="{{t:{{money:250}}|{{money:250}}}}"><input type="range" min="0" max="1000" step="50" value="600" aria-label="{{t:الحد الأقصى|Maximum}}" aria-valuetext="{{t:{{money:600}}|{{money:600}}}}"></div>
   <div class="ak-slider__scale caption"><span>0</span><span>1,000</span></div>
   <div class="ak-slider__typed">
-    <div class="ak-field"><label class="ak-field__label label" for="{{id:mn}}">{{t:الحد الأدنى (ج.م.)|Minimum (EGP)}}</label><div class="ak-control"><input id="{{id:mn}}" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="250" data-ak-slider-typed="0"></div><p class="ak-field__error caption" id="{{id:mne}}" hidden>{{icon:alert-octagon}}<span data-ak-msg="number">{{t:أدخل رقمًا، مثل 250|Enter a number, for example 250}}</span><span data-ak-msg="range" hidden>{{t:أدخل قيمة من 0 إلى 1,000|Enter a value from 0 to 1,000}}</span><span data-ak-msg="step" hidden>{{t:أدخل قيمة من مضاعفات 50|Enter a multiple of 50}}</span><span data-ak-msg="order" hidden>{{t:الحد الأدنى أكبر من الحد الأقصى|The minimum is more than the maximum}}</span></p></div>
-    <div class="ak-field"><label class="ak-field__label label" for="{{id:mx}}">{{t:الحد الأقصى (ج.م.)|Maximum (EGP)}}</label><div class="ak-control"><input id="{{id:mx}}" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="600" data-ak-slider-typed="1"></div><p class="ak-field__error caption" id="{{id:mxe}}" hidden>{{icon:alert-octagon}}<span data-ak-msg="number">{{t:أدخل رقمًا، مثل 600|Enter a number, for example 600}}</span><span data-ak-msg="range" hidden>{{t:أدخل قيمة من 0 إلى 1,000|Enter a value from 0 to 1,000}}</span><span data-ak-msg="step" hidden>{{t:أدخل قيمة من مضاعفات 50|Enter a multiple of 50}}</span><span data-ak-msg="order" hidden>{{t:الحد الأدنى أكبر من الحد الأقصى|The minimum is more than the maximum}}</span></p></div>
+    <div class="ak-field"><label class="ak-field__label label" for="{{id:mn}}">{{t:الحد الأدنى (¤)|Minimum (¤)}}</label><div class="ak-control"><input id="{{id:mn}}" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="250" data-ak-slider-typed="0"></div><p class="ak-field__error caption" id="{{id:mne}}" hidden>{{icon:alert-octagon}}<span data-ak-msg="number">{{t:أدخل رقمًا، مثل 250|Enter a number, for example 250}}</span><span data-ak-msg="range" hidden>{{t:أدخل قيمة من 0 إلى 1,000|Enter a value from 0 to 1,000}}</span><span data-ak-msg="step" hidden>{{t:أدخل قيمة من مضاعفات 50|Enter a multiple of 50}}</span><span data-ak-msg="order" hidden>{{t:الحد الأدنى أكبر من الحد الأقصى|The minimum is more than the maximum}}</span></p></div>
+    <div class="ak-field"><label class="ak-field__label label" for="{{id:mx}}">{{t:الحد الأقصى (¤)|Maximum (¤)}}</label><div class="ak-control"><input id="{{id:mx}}" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="600" data-ak-slider-typed="1"></div><p class="ak-field__error caption" id="{{id:mxe}}" hidden>{{icon:alert-octagon}}<span data-ak-msg="number">{{t:أدخل رقمًا، مثل 600|Enter a number, for example 600}}</span><span data-ak-msg="range" hidden>{{t:أدخل قيمة من 0 إلى 1,000|Enter a value from 0 to 1,000}}</span><span data-ak-msg="step" hidden>{{t:أدخل قيمة من مضاعفات 50|Enter a multiple of 50}}</span><span data-ak-msg="order" hidden>{{t:الحد الأدنى أكبر من الحد الأقصى|The minimum is more than the maximum}}</span></p></div>
   </div>
 </fieldset>
 <!--/PANEL-->
@@ -49,14 +49,18 @@ document.querySelectorAll('.ak-slider__track').forEach(function (t) {
   var error = function (f, why) { var e = document.getElementById(f.dataset.akErr); f.closest('.ak-control').toggleAttribute('data-invalid', !!why);
     if (why) { f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', e.id); [].forEach.call(e.querySelectorAll('[data-ak-msg]'), function (m) { m.hidden = m.dataset.akMsg !== why; }); e.hidden = false; }
     else { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); e.hidden = true; } };
+  // a typed value is checked as a whole; after any valid change the other field is checked again, so its error clears (and its value applies) or stays (DT5-02)
+  var check = function (k) { var f = typed[k], v = akNum(f.value), i = ins[k];
+    if (isNaN(v)) return ['number'];
+    if (v < Number(i.min) || v > Number(i.max)) return ['range'];
+    var st = Number(i.step) || 1, q = (v - Number(i.min)) / st; if (Math.abs(q - Math.round(q)) > 1e-9) return ['step']; // off the step: an error, never rounded (DD5-04)
+    var w = snap(i, v); if (ins.length > 1 && (k === 0 ? w > Number(ins[1].value) : w < Number(ins[0].value))) return ['order'];
+    return ['', w]; };
+  var apply = function (k) { var r = check(k); error(typed[k], r[0]); if (r[0]) return false; put(ins[k], r[1]); return true; };
+  var recheck = function (k) { var o = typed[1 - k]; if (ins.length > 1 && o && o.getAttribute('aria-invalid') === 'true') apply(1 - k); };
   typed.forEach(function (f, k) { f.dataset.akErr = f.closest('.ak-field').querySelector('.ak-field__error').id;
-    f.addEventListener('change', function () { var v = akNum(f.value), i = ins[k];
-      if (isNaN(v)) return error(f, 'number');
-      if (v < Number(i.min) || v > Number(i.max)) return error(f, 'range');
-      var st = Number(i.step) || 1, q = (v - Number(i.min)) / st; if (Math.abs(q - Math.round(q)) > 1e-9) return error(f, 'step'); // off the step: an error, never rounded (DD5-04)
-      var w = snap(i, v); if (ins.length > 1 && (k === 0 ? w > Number(ins[1].value) : w < Number(ins[0].value))) return error(f, 'order');
-      error(f, ''); put(i, w); }); });
-  ins.forEach(function (i, k) { i.addEventListener('input', function () { if (typed[k]) error(typed[k], ''); put(i, Number(i.value)); }); }); // moving a thumb replaces a wrong typed value
+    f.addEventListener('change', function () { if (apply(k)) recheck(k); }); });
+  ins.forEach(function (i, k) { i.addEventListener('input', function () { if (typed[k]) error(typed[k], ''); put(i, Number(i.value)); recheck(k); }); }); // moving a thumb replaces a wrong typed value
   if (ins.length > 1) { var drag = null, x0 = 0;
     var at = function (e) { var r = t.getBoundingClientRect(), f = (e.clientX - r.left) / r.width; if (getComputedStyle(t).direction === 'rtl') f = 1 - f;
       return Number(ins[0].min) + Math.min(1, Math.max(0, f)) * (Number(ins[0].max) - Number(ins[0].min)); };

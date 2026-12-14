@@ -1,18 +1,18 @@
 - region "العربية":
   - paragraph: رأس بعنوان كبير
   - text: expanded
-  - button "القاعات"
+  - button "المشاريع"
   - button "مشاركة"
-  - heading "قاعة النيل الكبرى" [level=1]
+  - heading "مشروع أطلس" [level=1]
   - text: collapsed (scrolled)
-  - button "رجوع إلى القاعات"
-  - paragraph: قاعة النيل الكبرى
+  - button "رجوع إلى المشاريع"
+  - paragraph: مشروع أطلس
 - region "English":
   - paragraph: Large title header
   - text: expanded
-  - button "Venues"
+  - button "Projects"
   - button "Share"
-  - heading "Grand Nile Hall" [level=1]
+  - heading "Project Atlas" [level=1]
   - text: collapsed (scrolled)
-  - button "Back to Venues"
-  - paragraph: Grand Nile Hall
+  - button "Back to Projects"
+  - paragraph: Project Atlas

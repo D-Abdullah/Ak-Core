@@ -1,6 +1,6 @@
 Label–value pairs for one record.
 
-- **Use it for:** Record headers, booking summaries.
+- **Use it for:** Record headers, request summaries.
 - **Don't use it for:** Comparing records (Table).
 - **Platforms:** all · **ARIA pattern:** dl · **Angular:** native · **React Native:** View
 

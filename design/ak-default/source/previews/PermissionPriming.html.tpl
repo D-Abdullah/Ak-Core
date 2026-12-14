@@ -5,7 +5,7 @@
   <main class="ak-priming body-md">
     <span class="ak-state__art" aria-hidden="true">{{icon:bell}}</span>
     <h1 class="heading-md">{{t:نذكّرك قبل مواعيد الدفع|Get reminded before payments are due}}</h1>
-    <ul class="ak-priming__benefits body-sm"><li>{{icon:check-circle}}<span>{{t:تذكير قبل 3 أيام من كل دفعة|A reminder 3 days before each payment}}</span></li><li>{{icon:check-circle}}<span>{{t:تأكيد فوري عند رد القاعة|Instant confirmation when the venue replies}}</span></li><li>{{icon:info}}<span>{{t:بدونها ستصلك التذكيرات بالبريد فقط|Without them, reminders come by email only}}</span></li></ul>
+    <ul class="ak-priming__benefits body-sm"><li>{{icon:check-circle}}<span>{{t:تذكير قبل 3 أيام من كل دفعة|A reminder 3 days before each payment}}</span></li><li>{{icon:check-circle}}<span>{{t:تأكيد فوري عند رد المراجع|Instant confirmation when the reviewer replies}}</span></li><li>{{icon:info}}<span>{{t:بدونها ستصلك التذكيرات بالبريد فقط|Without them, reminders come by email only}}</span></li></ul>
     <div class="ak-priming__actions"><button class="ak-btn" data-variant="primary">{{t:السماح بالإشعارات|Allow notifications}}</button><button class="ak-btn" data-variant="ghost">{{t:ليس الآن|Not now}}</button></div>
   </main><div></div></div></div>
 <!--/PANEL-->

@@ -1,11 +1,11 @@
 - region "العربية":
   - paragraph: زر
-  - button "تأكيد الحجز"
+  - button "تأكيد الطلب"
   - button "حفظ كمسودة"
   - button "إلغاء"
-  - button "إلغاء الحجز"
+  - button "إلغاء الطلب"
   - button "سياسة الإلغاء"
-  - button "إضافة ضيف"
+  - button "إضافة عضو"
   - button "متابعة إلى الدفع"
   - button "تنزيل الفاتورة"
   - text: sm
@@ -23,17 +23,17 @@
   - text: loading
   - button "جارٍ الحفظ…"
   - text: disabled + reason
-  - button "تأكيد الحجز" [disabled]
-  - text: اختر تاريخ الفعالية أولًا
-  - button "دفع 12,450.00 ج.م."
+  - button "تأكيد الطلب" [disabled]
+  - text: اختر تاريخ البدء أولًا
+  - button "دفع ‏12,450.00 ¤"
 - region "English":
   - paragraph: Button
-  - button "Confirm booking"
+  - button "Confirm request"
   - button "Save draft"
   - button "Cancel"
-  - button "Cancel booking"
+  - button "Cancel request"
   - button "Cancellation policy"
-  - button "Add guest"
+  - button "Add member"
   - button "Continue to payment"
   - button "Download invoice"
   - text: sm
@@ -51,9 +51,9 @@
   - text: loading
   - button "Saving…"
   - text: disabled + reason
-  - button "Confirm booking" [disabled]
-  - text: Pick an event date first
-  - button "Pay EGP 12,450.00"
+  - button "Confirm request" [disabled]
+  - text: Pick a start date first
+  - button "Pay ¤12,450.00"
 - text: light
 - button "Confirm"
 - button "Draft"

@@ -3,7 +3,7 @@
 <p class="pv-title overline">{{t:كلمة المرور|Password}}</p>
 <div class="ak-field" data-ak-component="Password" data-ak-variant="new">
   <label class="ak-field__label label" for="{{id:a}}">{{t:كلمة مرور جديدة|New password}}</label>
-  <div class="ak-control" data-ak-state="focus"><input id="{{id:a}}" type="password" autocomplete="new-password" value="Nile2027" aria-describedby="{{id:r}}"><button class="ak-control__action" type="button" aria-pressed="false" aria-label="{{t:إظهار كلمة المرور|Show password}}">{{icon:eye}}</button></div>
+  <div class="ak-control" data-ak-state="focus"><input id="{{id:a}}" type="password" autocomplete="new-password" value="Atlas2027" aria-describedby="{{id:r}}"><button class="ak-control__action" type="button" aria-pressed="false" aria-label="{{t:إظهار كلمة المرور|Show password}}">{{icon:eye}}</button></div>
   <ul class="ak-reqs caption" id="{{id:r}}" aria-live="polite">
     <li data-met>{{icon:check-circle}}<span>{{t:8 أحرف على الأقل|At least 8 characters}}</span></li>
     <li data-met>{{icon:check-circle}}<span>{{t:رقم واحد على الأقل|At least one number}}</span></li>

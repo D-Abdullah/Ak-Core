@@ -1,7 +1,7 @@
 - region "العربية":
   - paragraph: رابط
   - paragraph:
-    - text: بإتمام الحجز فإنك توافق على
+    - text: بإتمام الطلب فإنك توافق على
     - link "شروط الإلغاء والاسترداد":
       - /url: "#"
     - text: .
@@ -12,14 +12,14 @@
     - text: "· التركيز:"
     - link "عرض التفاصيل":
       - /url: "#"
-  - link "كل الحجوزات":
+  - link "كل الطلبات":
     - /url: "#"
   - link "مركز المساعدة (يفتح في نافذة جديدة)":
     - /url: "#"
 - region "English":
   - paragraph: Link
   - paragraph:
-    - text: By completing the booking you accept the
+    - text: By completing the request you accept the
     - link "cancellation and refund terms":
       - /url: "#"
     - text: .
@@ -30,7 +30,7 @@
     - text: "· Focus:"
     - link "View details":
       - /url: "#"
-  - link "All bookings":
+  - link "All requests":
     - /url: "#"
   - link "Help center (opens in a new tab)":
     - /url: "#"

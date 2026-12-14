@@ -1,24 +1,24 @@
 - region "العربية":
   - paragraph: الواجهة الرئيسية
-  - region "احجز قاعتك واعرف السعر الكامل قبل أن تدفع":
-    - paragraph: قاعات ومناسبات في القاهرة
-    - heading "احجز قاعتك واعرف السعر الكامل قبل أن تدفع" [level=1]
-    - paragraph: تحقق من التوفر، وقارن الباقات، وثبّت موعدك بدفعة أولى قابلة للاسترداد حتى 7 أيام قبل المناسبة.
-    - link "تحقق من التوفر":
+  - region "نظّم طلباتك واعرف التكلفة الكاملة قبل أن تدفع":
+    - paragraph: المشاريع والطلبات في مكان واحد
+    - heading "نظّم طلباتك واعرف التكلفة الكاملة قبل أن تدفع" [level=1]
+    - paragraph: تحقق من الحالة، وقارن الخطط، وثبّت طلبك بدفعة أولى قابلة للاسترداد حتى 7 أيام قبل تاريخ الاستحقاق.
+    - link "ابدأ تجربة مجانية":
       - /url: "#"
-    - link "شاهد الباقات والأسعار":
+    - link "شاهد الخطط والأسعار":
       - /url: "#"
     - paragraph: دفع آمن رد خلال ساعتين إلغاء مجاني حتى 7 أيام
-    - img "مكان صورة القاعة (يضعها المنتج)"
+    - img "مكان الصورة (يضعها المنتج)"
 - region "English":
   - paragraph: Hero
-  - region "Book your venue and see the full price before you pay":
-    - paragraph: Venues and events in Cairo
-    - heading "Book your venue and see the full price before you pay" [level=1]
-    - paragraph: Check availability, compare packages and hold your date with a first payment that is refundable up to 7 days before the event.
-    - link "Check availability":
+  - region "Organize your requests and see the full cost before you pay":
+    - paragraph: Projects and requests in one place
+    - heading "Organize your requests and see the full cost before you pay" [level=1]
+    - paragraph: Check status, compare plans and confirm your request with a first payment that is refundable up to 7 days before the due date.
+    - link "Start a free trial":
       - /url: "#"
-    - link "See packages and prices":
+    - link "See plans and prices":
       - /url: "#"
     - paragraph: Secure payment Reply within 2 hours Free cancellation up to 7 days
-    - img "Venue photo slot (supplied by the product)"
+    - img "Image slot (supplied by the product)"

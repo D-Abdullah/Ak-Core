@@ -3,7 +3,7 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:ترقيم الصفحات|Pagination}}</p>
 <span class="pv-label">Admin — numbered</span>
-<nav class="ak-pagination body-sm" aria-label="{{t:صفحات الحجوزات|Bookings pages}}" data-ak-component="Pagination" data-ak-variant="numbered">
+<nav class="ak-pagination body-sm" aria-label="{{t:صفحات الطلبات|Requests pages}}" data-ak-component="Pagination" data-ak-variant="numbered">
   <span>{{t:عرض 21–40 من 248|Showing 21–40 of 248}}</span>
   <ol>
     <li><a class="ak-page" href="#" aria-label="{{t:الصفحة السابقة|Previous page}}">{{icon:chevron-left}}</a></li>
@@ -18,9 +18,9 @@
 </nav>
 <span class="pv-label">Web — load more</span>
 <div class="ak-loadmore body-sm" data-ak-component="Pagination" data-ak-variant="load-more">
-  <p role="status">{{t:تعرض 24 من 180 قاعة|Showing 24 of 180 venues}}</p>
-  <button class="ak-btn" data-variant="secondary">{{t:عرض 24 قاعة أخرى|Show 24 more venues}}</button>
+  <p role="status">{{t:تعرض 24 من 180 مشروعًا|Showing 24 of 180 projects}}</p>
+  <button class="ak-btn" data-variant="secondary">{{t:عرض 24 مشروعًا آخر|Show 24 more projects}}</button>
 </div>
 <span class="pv-label">APP — end of list</span>
-<div class="ak-loadmore caption" data-ak-component="Pagination" data-ak-variant="end"><p>{{t:هذه كل الحجوزات (180)|That's all 180 bookings}}</p></div>
+<div class="ak-loadmore caption" data-ak-component="Pagination" data-ak-variant="end"><p>{{t:هذه كل الطلبات (180)|That's all 180 requests}}</p></div>
 <!--/PANEL-->

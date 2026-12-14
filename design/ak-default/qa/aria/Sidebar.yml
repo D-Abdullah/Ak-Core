@@ -9,7 +9,7 @@
           - link "نظرة عامة":
             - /url: "#"
         - listitem:
-          - link "الحجوزات 12":
+          - link "الطلبات 12":
             - /url: "#"
         - listitem:
           - link "التقويم":
@@ -41,7 +41,7 @@
           - link "نظرة عامة":
             - /url: "#"
         - listitem:
-          - link "الحجوزات 12":
+          - link "الطلبات 12":
             - /url: "#"
         - listitem:
           - link "التقويم":
@@ -60,7 +60,7 @@
           - link "Overview":
             - /url: "#"
         - listitem:
-          - link "Bookings 12":
+          - link "Requests 12":
             - /url: "#"
         - listitem:
           - link "Calendar":
@@ -92,7 +92,7 @@
           - link "Overview":
             - /url: "#"
         - listitem:
-          - link "Bookings 12":
+          - link "Requests 12":
             - /url: "#"
         - listitem:
           - link "Calendar":

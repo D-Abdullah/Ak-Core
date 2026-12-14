@@ -1,7 +1,7 @@
 - region "العربية":
   - paragraph: وسم الحالة
-  - text: مؤكَّد بانتظار الدفع ملغى قيد المراجعة جديد باقة بلاتينية مسودة مدفوع بالكامل فشل الدفع غير متزامن
+  - text: مؤكَّد بانتظار الدفع ملغى قيد المراجعة جديد خطة متقدمة مسودة مدفوع بالكامل فشل الدفع غير متزامن
 - region "English":
   - paragraph: Status tag
-  - text: Confirmed Awaiting payment Canceled In review New Platinum package Draft Paid in full Payment failed Not synced
-- text: light Confirmed Awaiting Canceled In review Platinum dark Confirmed Awaiting Canceled In review Platinum hc Confirmed Awaiting Canceled In review Platinum hc-dark Confirmed Awaiting Canceled In review Platinum
+  - text: Confirmed Awaiting payment Canceled In review New Advanced plan Draft Paid in full Payment failed Not synced
+- text: light Confirmed Awaiting Canceled In review Advanced dark Confirmed Awaiting Canceled In review Advanced hc Confirmed Awaiting Canceled In review Advanced hc-dark Confirmed Awaiting Canceled In review Advanced

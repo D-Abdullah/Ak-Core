@@ -1,34 +1,34 @@
 - region "العربية":
   - paragraph: اختيار متعدد
-  - text: الخدمات المطلوبة تصوير
-  - button "إزالة تصوير"
-  - text: ضيافة
-  - button "إزالة ضيافة"
-  - text: تصوير فوتوغرافي وفيديو ليوم كامل مع طائرة مسيّرة
-  - button "إزالة تصوير فوتوغرافي وفيديو ليوم كامل مع طائرة مسيّرة"
+  - text: الخدمات المطلوبة تصدير
+  - button "إزالة تصدير"
+  - text: دعم
+  - button "إزالة دعم"
+  - text: ترحيل البيانات الكامل مع التحقق والتقرير النهائي
+  - button "إزالة ترحيل البيانات الكامل مع التحقق والتقرير النهائي"
   - combobox "الخدمات المطلوبة" [expanded]
   - listbox "الخدمات":
-    - option "تصوير" [selected]
-    - option "ضيافة" [selected]
-    - option "تنسيق زهور"
-    - option "فرقة موسيقية"
-    - option "تصوير فوتوغرافي وفيديو ليوم كامل مع طائرة مسيّرة" [selected]
+    - option "تصدير" [selected]
+    - option "دعم" [selected]
+    - option "ترجمة"
+    - option "تدريب"
+    - option "ترحيل البيانات الكامل مع التحقق والتقرير النهائي" [selected]
   - text: تم اختيار 3
   - button "مسح الاختيار"
 - region "English":
   - paragraph: Multi-select
-  - text: Services needed Photography
-  - button "Remove Photography"
-  - text: Catering
-  - button "Remove Catering"
-  - text: Full-day photography and videography with drone
-  - button "Remove Full-day photography and videography with drone"
+  - text: Services needed Export
+  - button "Remove Export"
+  - text: Support
+  - button "Remove Support"
+  - text: Full data migration with validation and a final report
+  - button "Remove Full data migration with validation and a final report"
   - combobox "Services needed" [expanded]
   - listbox "Services":
-    - option "Photography" [selected]
-    - option "Catering" [selected]
-    - option "Floral design"
-    - option "Live band"
-    - option "Full-day photography and videography with drone" [selected]
+    - option "Export" [selected]
+    - option "Support" [selected]
+    - option "Translation"
+    - option "Training"
+    - option "Full data migration with validation and a final report" [selected]
   - text: 3 selected
   - button "Clear selection"

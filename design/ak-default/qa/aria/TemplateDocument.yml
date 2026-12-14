@@ -1,0 +1,338 @@
+- region "العربية":
+  - paragraph: قالب مستند المتطلبات
+  - main:
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "المستندات":
+            - /url: "#"
+        - listitem: مواصفات المتطلبات
+    - heading "مواصفات متطلبات البرمجيات (SRS)" [level=1]
+    - paragraph: مسودة · بانتظار موافقة المالك v0.3.0 · 4 مارس 2027
+    - button "تنزيل PDF"
+    - button "طلب مراجعة"
+    - region "بيانات المستند":
+      - heading "بيانات المستند" [level=2]
+      - term: المستند
+      - definition: مواصفات متطلبات البرمجيات ( SRS )
+      - term: المنتج
+      - definition: منتج المثال
+      - term: المالك
+      - definition: عمر نبيل، مالك المنتج
+      - term: الإصدار
+      - definition: 0.3.0
+      - term: التاريخ
+      - definition: 4 مارس 2027
+      - term: الحالة
+      - definition: مسودة
+      - term: يملك المعرّفات
+      - definition: FR, NFR, DR, IR, SEC, ACC
+      - term: مستندات مرتبطة
+      - definition: BRS 1.2.0 · PRD 1.0.0 · TRD 0.2.0
+      - term: المعايير
+      - definition: ISO/IEC/IEEE 29148:2018 · ISO/IEC 25010:2023
+    - region "سجل التغييرات":
+      - table "سجل التغييرات":
+        - caption: سجل التغييرات
+        - rowgroup:
+          - row "الإصدار التاريخ الكاتب التغيير":
+            - columnheader "الإصدار"
+            - columnheader "التاريخ"
+            - columnheader "الكاتب"
+            - columnheader "التغيير"
+        - rowgroup:
+          - row "0.3.0 4 مارس 2027 سارة علي إضافة NFR-01 ومصفوفة التتبع":
+            - cell "0.3.0"
+            - cell "4 مارس 2027"
+            - cell "سارة علي"
+            - cell "إضافة NFR-01 ومصفوفة التتبع"
+          - row "0.2.0 20 فبراير 2027 سارة علي إعادة صياغة FR-002 بنمط EARS":
+            - cell "0.2.0"
+            - cell "20 فبراير 2027"
+            - cell "سارة علي"
+            - cell "إعادة صياغة FR-002 بنمط EARS"
+    - region "1. النطاق":
+      - heading "1. النطاق" [level=2]
+      - paragraph: يحدد هذا المستند ما يجب أن يفعله النظام لإدارة الطلبات داخل المشاريع. كل متطلب قابل للاختبار وله مصدر ومالك وحالة.
+    - region "2. المتطلبات الوظيفية":
+      - heading "2. المتطلبات الوظيفية" [level=2]
+      - region "المتطلبات الوظيفية":
+        - table "المتطلبات الوظيفية (2)":
+          - caption: المتطلبات الوظيفية (2)
+          - rowgroup:
+            - row "المعرّف النص السبب المصدر الأولوية معيار القبول المالك الحالة":
+              - columnheader "المعرّف"
+              - columnheader "النص"
+              - columnheader "السبب"
+              - columnheader "المصدر"
+              - columnheader "الأولوية"
+              - columnheader "معيار القبول"
+              - columnheader "المالك"
+              - columnheader "الحالة"
+          - rowgroup:
+            - row "FR-001 عندما يرسل عضو طلبًا صالحًا، يجب أن يعطيه النظام معرّفًا فريدًا خلال ثانية واحدة. يُشار إلى الطلبات في الدعم والتدقيق. BR-03 Must@R1 بافتراض عضو مسجّل الدخول، عندما يرسل طلبًا صالحًا، فإن النظام يعرض معرّفًا جديدًا بصيغة REQ-YYYY-NNNNNN خلال ثانية واحدة. عمر نبيل تمت مراجعته":
+              - rowheader "FR-001"
+              - cell "عندما يرسل عضو طلبًا صالحًا، يجب أن يعطيه النظام معرّفًا فريدًا خلال ثانية واحدة."
+              - cell "يُشار إلى الطلبات في الدعم والتدقيق."
+              - cell "BR-03"
+              - cell "Must@R1"
+              - cell "بافتراض عضو مسجّل الدخول، عندما يرسل طلبًا صالحًا، فإن النظام يعرض معرّفًا جديدًا بصيغة REQ-YYYY-NNNNNN خلال ثانية واحدة."
+              - cell "عمر نبيل"
+              - cell "تمت مراجعته"
+            - row "FR-002 إذا فشلت عملية دفع، فيجب أن يحتفظ النظام بالبيانات المُدخلة ويعرض السبب. لا يُطلب من أحد إعادة إدخال بياناته. BR-05 Should@R1 بافتراض نموذج دفع مكتمل، عندما يرفض مزوّد الدفع العملية، فإن الحقول تبقى ممتلئة ويظهر السبب في أعلى النموذج. سارة علي مسودة":
+              - rowheader "FR-002"
+              - cell "إذا فشلت عملية دفع، فيجب أن يحتفظ النظام بالبيانات المُدخلة ويعرض السبب."
+              - cell "لا يُطلب من أحد إعادة إدخال بياناته."
+              - cell "BR-05"
+              - cell "Should@R1"
+              - cell "بافتراض نموذج دفع مكتمل، عندما يرفض مزوّد الدفع العملية، فإن الحقول تبقى ممتلئة ويظهر السبب في أعلى النموذج."
+              - cell "سارة علي"
+              - cell "مسودة"
+    - region "3. المتطلبات غير الوظيفية":
+      - heading "3. المتطلبات غير الوظيفية" [level=2]
+      - region "المتطلبات غير الوظيفية":
+        - table "المتطلبات غير الوظيفية (1)":
+          - caption: المتطلبات غير الوظيفية (1)
+          - rowgroup:
+            - row "المعرّف النص المقياس الحد الطريقة البيئة التحقق حالة الادعاء":
+              - columnheader "المعرّف"
+              - columnheader "النص"
+              - columnheader "المقياس"
+              - columnheader "الحد"
+              - columnheader "الطريقة"
+              - columnheader "البيئة"
+              - columnheader "التحقق"
+              - columnheader "حالة الادعاء"
+          - rowgroup:
+            - row "NFR-01 يجب أن تُحمَّل قائمة الطلبات ضمن الحد المذكور تحت الحمل المتوقع. زمن التحميل عند المئين 95 ≤ 1.5 s اختبار حمل، 200 مستخدم افتراضي لمدة 10 دقائق بيئة الاختبار، 10,000 طلب اختبار (T) UNVERIFIED":
+              - rowheader "NFR-01"
+              - cell "يجب أن تُحمَّل قائمة الطلبات ضمن الحد المذكور تحت الحمل المتوقع."
+              - cell "زمن التحميل عند المئين 95"
+              - cell "≤ 1.5 s"
+              - cell "اختبار حمل، 200 مستخدم افتراضي لمدة 10 دقائق"
+              - cell "بيئة الاختبار، 10,000 طلب"
+              - cell "اختبار (T)"
+              - cell "UNVERIFIED"
+    - region "4. التتبع":
+      - heading "4. التتبع" [level=2]
+      - region "مصفوفة التتبع":
+        - table "مصفوفة التتبع":
+          - caption: مصفوفة التتبع
+          - rowgroup:
+            - row "متطلب العمل الميزة المتطلب التنفيذ الاختبار الدليل":
+              - columnheader "متطلب العمل"
+              - columnheader "الميزة"
+              - columnheader "المتطلب"
+              - columnheader "التنفيذ"
+              - columnheader "الاختبار"
+              - columnheader "الدليل"
+          - rowgroup:
+            - row "BR-03 FEAT-02 FR-001 API-04 TEST-011 VERIFIED 2027-03-02 CI":
+              - cell "BR-03"
+              - cell "FEAT-02"
+              - rowheader "FR-001"
+              - cell "API-04"
+              - cell "TEST-011"
+              - cell "VERIFIED 2027-03-02 CI"
+            - row "BR-05 FEAT-04 FR-002 MOD-07 لا يوجد بعد يتيم — يفشل البوابة":
+              - cell "BR-05"
+              - cell "FEAT-04"
+              - rowheader "FR-002"
+              - cell "MOD-07"
+              - cell "لا يوجد بعد"
+              - cell "يتيم — يفشل البوابة"
+    - region "5. حالات الادعاء":
+      - heading "5. حالات الادعاء" [level=2]
+      - paragraph: كل رقم أو حقيقة لها مصدر، أو تُوسم بأنها افتراض. الموافقة لا تعني التحقق.
+      - list "حالات الادعاء":
+        - listitem: VERIFIED 2027-03-02 CI
+        - listitem: PARTIALLY_VERIFIED
+        - listitem: UNVERIFIED
+        - listitem: ASSUMPTION
+        - listitem: CONTRADICTORY
+    - region "6. القرارات والمخاطر":
+      - heading "6. القرارات والمخاطر" [level=2]
+      - note:
+        - strong: "ADR-0001 · مقبول: تُخزَّن المبالغ بوحدات صغرى صحيحة"
+        - paragraph: "السياق: الأرقام العشرية تفقد الدقة. القرار: عدد صحيح مع رمز ISO 4217. العواقب: كل عرض يمر عبر منسّق اللغة."
+      - note:
+        - strong: RISK-001 · مزود الدفع لم يؤكد حدود الطلبات
+        - paragraph: "الاحتمال 3 من 5، الأثر 4 من 5 على NFR-01 (الدرجة 12). المعالجة: اختبار حمل مع المزود قبل 15 مارس. المالك: عمر نبيل."
+    - region "7. أسئلة مفتوحة":
+      - heading "7. أسئلة مفتوحة" [level=2]
+      - list:
+        - listitem: "هل يحتاج الطلب إلى أكثر من مراجع واحد؟ المالك: عمر نبيل · الموعد: 10 مارس 2027."
+        - listitem: "ما مدة الاحتفاظ بالطلبات الملغاة؟ المالك: سارة علي · الموعد: 12 مارس 2027."
+    - region "8. الاعتماد":
+      - heading "8. الاعتماد" [level=2]
+      - text: يعتمده مالك المنتج فقط الحالة بانتظار الموافقة
+      - paragraph: لا يعتمد الكاتب مستنده. يسجل المالك الموافقة مع التاريخ والنطاق.
+- region "English":
+  - paragraph: Requirements document template
+  - main:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Documents":
+            - /url: "#"
+        - listitem: Requirements specification
+    - heading "Software requirements specification (SRS)" [level=1]
+    - paragraph: Draft · pending owner approval v0.3.0 · 4 Mar 2027
+    - button "Download PDF"
+    - button "Request review"
+    - region "Document header":
+      - heading "Document header" [level=2]
+      - term: Document
+      - definition: Software requirements specification ( SRS )
+      - term: Product
+      - definition: Example product
+      - term: Owner
+      - definition: Omar Nabil, product owner
+      - term: Version
+      - definition: 0.3.0
+      - term: Date
+      - definition: 4 Mar 2027
+      - term: Status
+      - definition: Draft
+      - term: Owns
+      - definition: FR, NFR, DR, IR, SEC, ACC
+      - term: Related
+      - definition: BRS 1.2.0 · PRD 1.0.0 · TRD 0.2.0
+      - term: Standards
+      - definition: ISO/IEC/IEEE 29148:2018 · ISO/IEC 25010:2023
+    - region "Change log":
+      - table "Change log":
+        - caption: Change log
+        - rowgroup:
+          - row "Version Date Author Change":
+            - columnheader "Version"
+            - columnheader "Date"
+            - columnheader "Author"
+            - columnheader "Change"
+        - rowgroup:
+          - row "0.3.0 4 Mar 2027 Sara Ali Added NFR-01 and the traceability matrix":
+            - cell "0.3.0"
+            - cell "4 Mar 2027"
+            - cell "Sara Ali"
+            - cell "Added NFR-01 and the traceability matrix"
+          - row "0.2.0 20 Feb 2027 Sara Ali FR-002 rewritten in an EARS pattern":
+            - cell "0.2.0"
+            - cell "20 Feb 2027"
+            - cell "Sara Ali"
+            - cell "FR-002 rewritten in an EARS pattern"
+    - region "1. Scope":
+      - heading "1. Scope" [level=2]
+      - paragraph: This document states what the system must do to manage requests inside projects. Every requirement is testable and has a source, an owner and a status.
+    - region "2. Functional requirements":
+      - heading "2. Functional requirements" [level=2]
+      - region "Functional requirements":
+        - table "Functional requirements (2)":
+          - caption: Functional requirements (2)
+          - rowgroup:
+            - row "ID Statement Rationale Source Priority Acceptance Owner Status":
+              - columnheader "ID"
+              - columnheader "Statement"
+              - columnheader "Rationale"
+              - columnheader "Source"
+              - columnheader "Priority"
+              - columnheader "Acceptance"
+              - columnheader "Owner"
+              - columnheader "Status"
+          - rowgroup:
+            - row "FR-001 When a member submits a valid request, the system shall assign it a unique ID within 1 second. Requests are referenced in support and audits. BR-03 Must@R1 Given a signed-in member, When they submit a valid request, Then the system shows a new ID in the format REQ-YYYY-NNNNNN within 1 second. Omar Nabil reviewed":
+              - rowheader "FR-001"
+              - cell "When a member submits a valid request, the system shall assign it a unique ID within 1 second."
+              - cell "Requests are referenced in support and audits."
+              - cell "BR-03"
+              - cell "Must@R1"
+              - cell "Given a signed-in member, When they submit a valid request, Then the system shows a new ID in the format REQ-YYYY-NNNNNN within 1 second."
+              - cell "Omar Nabil"
+              - cell "reviewed"
+            - row "FR-002 If a payment fails, then the system shall keep the entered data and show the reason. Nobody has to type their data again. BR-05 Should@R1 Given a completed payment form, When the payment provider declines it, Then every field keeps its value and the reason shows at the top of the form. Sara Ali draft":
+              - rowheader "FR-002"
+              - cell "If a payment fails, then the system shall keep the entered data and show the reason."
+              - cell "Nobody has to type their data again."
+              - cell "BR-05"
+              - cell "Should@R1"
+              - cell "Given a completed payment form, When the payment provider declines it, Then every field keeps its value and the reason shows at the top of the form."
+              - cell "Sara Ali"
+              - cell "draft"
+    - region "3. Non-functional requirements":
+      - heading "3. Non-functional requirements" [level=2]
+      - region "Non-functional requirements":
+        - table "Non-functional requirements (1)":
+          - caption: Non-functional requirements (1)
+          - rowgroup:
+            - row "ID Statement Metric Threshold Method Environment Verification Claim":
+              - columnheader "ID"
+              - columnheader "Statement"
+              - columnheader "Metric"
+              - columnheader "Threshold"
+              - columnheader "Method"
+              - columnheader "Environment"
+              - columnheader "Verification"
+              - columnheader "Claim"
+          - rowgroup:
+            - row "NFR-01 The request list shall load within the threshold under the expected load. Load time, 95th percentile ≤ 1.5 s Load test, 200 virtual users for 10 minutes Staging, 10,000 requests Test (T) UNVERIFIED":
+              - rowheader "NFR-01"
+              - cell "The request list shall load within the threshold under the expected load."
+              - cell "Load time, 95th percentile"
+              - cell "≤ 1.5 s"
+              - cell "Load test, 200 virtual users for 10 minutes"
+              - cell "Staging, 10,000 requests"
+              - cell "Test (T)"
+              - cell "UNVERIFIED"
+    - region "4. Traceability":
+      - heading "4. Traceability" [level=2]
+      - region "Traceability matrix":
+        - table "Traceability matrix":
+          - caption: Traceability matrix
+          - rowgroup:
+            - row "Business rule Feature Requirement Implementation Test Evidence":
+              - columnheader "Business rule"
+              - columnheader "Feature"
+              - columnheader "Requirement"
+              - columnheader "Implementation"
+              - columnheader "Test"
+              - columnheader "Evidence"
+          - rowgroup:
+            - row "BR-03 FEAT-02 FR-001 API-04 TEST-011 VERIFIED 2027-03-02 CI":
+              - cell "BR-03"
+              - cell "FEAT-02"
+              - rowheader "FR-001"
+              - cell "API-04"
+              - cell "TEST-011"
+              - cell "VERIFIED 2027-03-02 CI"
+            - row "BR-05 FEAT-04 FR-002 MOD-07 None yet Orphan — fails the gate":
+              - cell "BR-05"
+              - cell "FEAT-04"
+              - rowheader "FR-002"
+              - cell "MOD-07"
+              - cell "None yet"
+              - cell "Orphan — fails the gate"
+    - region "5. Claim labels":
+      - heading "5. Claim labels" [level=2]
+      - paragraph: Every number or fact has a source or is marked as an assumption. Approval never implies verification.
+      - list "Claim labels":
+        - listitem: VERIFIED 2027-03-02 CI
+        - listitem: PARTIALLY_VERIFIED
+        - listitem: UNVERIFIED
+        - listitem: ASSUMPTION
+        - listitem: CONTRADICTORY
+    - region "6. Decisions and risks":
+      - heading "6. Decisions and risks" [level=2]
+      - note:
+        - strong: "ADR-0001 · Accepted: money is stored as integer minor units"
+        - paragraph: "Context: floating-point numbers lose precision. Decision: an integer plus an ISO 4217 code. Consequences: every display goes through the locale formatter."
+      - note:
+        - strong: RISK-001 · The payment provider has not confirmed its rate limits
+        - paragraph: "Likelihood 3/5, impact 4/5 on NFR-01 (score 12). Mitigation: load test with the provider before 15 March. Owner: Omar Nabil."
+    - region "7. Open questions":
+      - heading "7. Open questions" [level=2]
+      - list:
+        - listitem: "Does a request need more than one reviewer? Owner: Omar Nabil · due 10 Mar 2027."
+        - listitem: "How long are canceled requests kept? Owner: Sara Ali · due 12 Mar 2027."
+    - region "8. Sign-off":
+      - heading "8. Sign-off" [level=2]
+      - text: Signed off by Product owner only Status Awaiting approval
+      - paragraph: The author never approves their own document. The owner records the approval with its date and scope.

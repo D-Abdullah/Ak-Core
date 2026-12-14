@@ -1,0 +1,11 @@
+OK 1.0.0: 324 color tokens, 10
+baseline exit=0
+patching file source/previews/Card.html.tpl
+BUILD FAILED (6)
+components/Card/preview.html:16: domain term "قاعة" (قاعة) — sample content must be domain-free (foundations/09-sample-data.md)
+components/Card/preview.html:51: domain term "hall" (hall) — sample content must be domain-free (foundations/09-sample-data.md)
+components/Card/preview.html:51: domain term "wedding" (wedding) — sample content must be domain-free (foundations/09-sample-data.md)
+source/previews/Card.html.tpl:7: domain term "hall" (hall) — sample content must be domain-free (foundations/09-sample-data.md)
+source/previews/Card.html.tpl:7: domain term "wedding" (wedding) — sample content must be domain-free (foundations/09-sample-data.md)
+source/previews/Card.html.tpl:7: domain term "قاعة" (قاعة) — sample content must be domain-free (foundations/09-sample-data.md)
+mutated exit=1

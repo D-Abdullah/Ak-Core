@@ -1,14 +1,14 @@
 - region "العربية":
   - paragraph: صورة رمزية
-  - img "منى السيد": م
-  - img "منى السيد": م
-  - img "منى السيد، متصلة": م
-  - img "ضيف بدون صورة"
+  - img "ليلى حسن": ل
+  - img "ليلى حسن": ل
+  - img "ليلى حسن، متصلة": ل
+  - img "عضو بدون صورة"
   - group "6 منظمين"
 - region "English":
   - paragraph: Avatar
-  - img "Mona El-Sayed": M
-  - img "Mona El-Sayed": MS
-  - img "Mona El-Sayed, online": MS
-  - img "Guest without photo"
+  - img "Layla Hassan": L
+  - img "Layla Hassan": LH
+  - img "Layla Hassan, online": LH
+  - img "Member without photo"
   - group "6 organizers"

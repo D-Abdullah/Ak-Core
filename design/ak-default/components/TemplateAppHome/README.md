@@ -1,4 +1,4 @@
-APP home: greeting, next booking with its next action, quick actions, tab bar.
+APP home: greeting, next request with its next action, quick actions, tab bar.
 
 - **Use it for:** APP landing screen.
 - **Don't use it for:** Feeds without a next action.
@@ -20,13 +20,13 @@ APP home: greeting, next booking with its next action, quick actions, tab bar.
 
 | State | Behaviour |
 | --- | --- |
-| empty | First-booking empty state. |
+| empty | First-request empty state. |
 
 **Accessibility** — Role: screen Keyboard: Focus order top to bottom. Screen reader: Large title read first.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 
 **Do:** Lead with what needs action now.  
-**Don't:** Promotional carousel above the next booking.
+**Don't:** Promotional carousel above the next request.
 
 **Tokens used** (from `exports/ak-components.css`): `--color-bg-canvas`, `--color-text-primary`, `--font-text`, `--space-8`, `--space-inset-md`, `--space-stack-md`

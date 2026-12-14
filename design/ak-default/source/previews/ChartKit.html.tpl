@@ -3,7 +3,7 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:الرسوم البيانية|Chart kit}}</p>
 <figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="bar">
-  <div class="ak-chart__head"><figcaption class="heading-sm" id="{{id:b}}">{{t:الحجوزات حسب الشهر، 2026|Bookings by month, 2026}}</figcaption><button class="ak-btn" data-size="sm" data-variant="ghost">{{icon:list}}<span>{{t:عرض كجدول|Show as table}}</span></button></div>
+  <div class="ak-chart__head"><figcaption class="heading-sm" id="{{id:b}}">{{t:الطلبات حسب الشهر، 2026|Requests by month, 2026}}</figcaption><button class="ak-btn" data-size="sm" data-variant="ghost">{{icon:list}}<span>{{t:عرض كجدول|Show as table}}</span></button></div>
   <svg viewBox="0 0 600 240" role="img" aria-labelledby="{{id:b}}" aria-describedby="{{id:bd}}">
     <line class="grid" x1="40" x2="590" y1="20" y2="20"/><line class="grid" x1="40" x2="590" y1="80" y2="80"/><line class="grid" x1="40" x2="590" y1="140" y2="140"/><line class="axis" x1="40" x2="590" y1="200" y2="200"/>
     <text x="32" y="24" text-anchor="end">150</text><text x="32" y="84" text-anchor="end">100</text><text x="32" y="144" text-anchor="end">50</text><text x="32" y="204" text-anchor="end">0</text>
@@ -11,10 +11,10 @@
     <text x="88" y="120" text-anchor="middle">60</text><text x="178" y="96" text-anchor="middle">80</text><text x="268" y="48" text-anchor="middle">120</text><text x="358" y="72" text-anchor="middle">100</text><text x="448" y="132" text-anchor="middle">50</text><text x="538" y="24" text-anchor="middle" class="s1">140</text>
     <text x="88" y="222" text-anchor="middle">{{t:يوليو|Jul}}</text><text x="178" y="222" text-anchor="middle">{{t:أغسطس|Aug}}</text><text x="268" y="222" text-anchor="middle">{{t:سبتمبر|Sep}}</text><text x="358" y="222" text-anchor="middle">{{t:أكتوبر|Oct}}</text><text x="448" y="222" text-anchor="middle">{{t:نوفمبر|Nov}}</text><text x="538" y="222" text-anchor="middle">{{t:ديسمبر|Dec}}</text>
   </svg>
-  <p class="caption ak-field__hint" id="{{id:bd}}">{{t:أعلى شهر: ديسمبر (140 حجزًا). أقل شهر: نوفمبر (50).|Highest: December (140 bookings). Lowest: November (50).}}</p>
+  <p class="caption ak-field__hint" id="{{id:bd}}">{{t:أعلى شهر: ديسمبر (140 طلبًا). أقل شهر: نوفمبر (50).|Highest: December (140 requests). Lowest: November (50).}}</p>
 </figure>
 <figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="line">
-  <div class="ak-chart__head"><figcaption class="heading-sm" id="{{id:l}}">{{t:الإيراد مقابل الهدف (مليون ج.م.)|Revenue vs target (EGP M)}}</figcaption><ul class="ak-legend caption"><li class="s1"><i></i><span>{{t:الإيراد|Revenue}}</span></li><li class="s2"><i></i><span>{{t:الهدف|Target}}</span></li></ul></div>
+  <div class="ak-chart__head"><figcaption class="heading-sm" id="{{id:l}}">{{t:الإيراد مقابل الهدف (بالمليون، ¤)|Revenue vs target (¤ M)}}</figcaption><ul class="ak-legend caption"><li class="s1"><i></i><span>{{t:الإيراد|Revenue}}</span></li><li class="s2"><i></i><span>{{t:الهدف|Target}}</span></li></ul></div>
   <svg viewBox="0 0 600 240" role="img" aria-labelledby="{{id:l}}">
     <line class="grid" x1="40" x2="560" y1="40" y2="40"/><line class="grid" x1="40" x2="560" y1="120" y2="120"/><line class="axis" x1="40" x2="560" y1="200" y2="200"/>
     <text x="32" y="44" text-anchor="end">1.5</text><text x="32" y="124" text-anchor="end">0.75</text><text x="32" y="204" text-anchor="end">0</text>

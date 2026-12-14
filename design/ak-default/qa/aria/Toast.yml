@@ -2,7 +2,7 @@
   - paragraph: إشعار عابر
   - region "الإشعارات":
     - status:
-      - paragraph: تم نقل الحجز إلى 14 مارس 2027
+      - paragraph: تم نقل الطلب إلى 14 مارس 2027
       - button "تراجع"
       - button "إغلاق الإشعار"
     - status:
@@ -21,7 +21,7 @@
   - paragraph: Toast
   - region "Notifications":
     - status:
-      - paragraph: Booking moved to 14 March 2027
+      - paragraph: Request moved to 14 March 2027
       - button "Undo"
       - button "Dismiss notification"
     - status:

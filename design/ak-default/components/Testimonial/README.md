@@ -1,6 +1,6 @@
 A real, verified review with source, date and rating (DS-39). Card text is a labelled sample.
 
-- **Use it for:** Landing and venue pages.
+- **Use it for:** Landing and detail pages.
 - **Don't use it for:** Invented quotes or names; edited wording.
 - **Platforms:** Web · **ARIA pattern:** figure + blockquote · **Angular:** native · **React Native:** —
 
@@ -15,7 +15,7 @@ A real, verified review with source, date and rating (DS-39). Card text is a lab
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | <figure> + <blockquote> |  |  |
-| source | "Verified after booking" | From the review system. |
+| source | "Verified after use" | From the review system. |
 
 **States**
 

@@ -9,7 +9,7 @@
 <section class="ak-consent body-sm" role="dialog" aria-labelledby="{{id:t2}}" id="{{id:p}}" data-ak-component="ConsentBanner" data-ak-variant="settings">
   <h2 class="heading-sm" id="{{id:t2}}">{{t:إعدادات الخصوصية|Privacy settings}}</h2>
   <div class="ak-consent__prefs">
-    <div class="ak-consent__pref"><div><strong>{{t:ضرورية|Necessary}}</strong><span class="caption">{{t:تسجيل الدخول، سلة الحجز، الأمان. لا يمكن إيقافها.|Sign-in, booking basket, security. Always on.}}</span></div><span class="ak-status caption">{{t:مفعّلة دائمًا|Always on}}</span></div>
+    <div class="ak-consent__pref"><div><strong>{{t:ضرورية|Necessary}}</strong><span class="caption">{{t:تسجيل الدخول، حفظ التفضيلات، الأمان. لا يمكن إيقافها.|Sign-in, saved preferences, security. Always on.}}</span></div><span class="ak-status caption">{{t:مفعّلة دائمًا|Always on}}</span></div>
     <div class="ak-consent__pref"><div><strong id="{{id:a}}">{{t:قياس الزيارات|Analytics}}</strong><span class="caption">{{t:عدد الزيارات والصفحات الأكثر استخدامًا، بدون إعلانات.|Visit counts and most-used pages, no advertising.}}</span></div><button class="ak-switch" role="switch" aria-checked="false" aria-labelledby="{{id:a}}"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span></button></div>
     <div class="ak-consent__pref"><div><strong id="{{id:m}}">{{t:التسويق|Marketing}}</strong><span class="caption">{{t:عروض مخصصة على مواقع أخرى.|Personalized offers on other sites.}}</span></div><button class="ak-switch" role="switch" aria-checked="false" aria-labelledby="{{id:m}}"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span></button></div>
   </div>

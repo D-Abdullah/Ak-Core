@@ -1,12 +1,12 @@
 - region "العربية":
   - paragraph: السحب للتحديث
-  - status: جارٍ تحديث الحجوزات…
+  - status: جارٍ تحديث الطلبات…
   - list:
-    - listitem: حفل زفاف · قاعة النيل الكبرى 14 مارس 2027
+    - listitem: مراجعة التقرير السنوي · مشروع أطلس 14 مارس 2027
   - paragraph: آخر تحديث 10:42 ص
 - region "English":
   - paragraph: Pull to refresh
-  - status: Updating bookings…
+  - status: Updating requests…
   - list:
-    - listitem: Wedding · Grand Nile Hall 14 Mar 2027
+    - listitem: Annual report review · Project Atlas 14 Mar 2027
   - paragraph: Last updated 10:42 AM

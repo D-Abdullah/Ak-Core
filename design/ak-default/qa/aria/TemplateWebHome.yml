@@ -8,47 +8,47 @@
         - link "الرئيسية":
           - /url: "#"
       - listitem:
-        - link "القاعات":
+        - link "المشاريع":
           - /url: "#"
       - listitem:
-        - link "الباقات":
+        - link "الخطط":
           - /url: "#"
   - link "English":
     - /url: "#"
-  - link "احجز موعدًا":
+  - link "اطلب عرضًا توضيحيًا":
     - /url: "#"
   - main:
-    - region "احجز قاعتك واعرف السعر الكامل قبل أن تدفع":
-      - paragraph: قاعات ومناسبات في القاهرة
-      - heading "احجز قاعتك واعرف السعر الكامل قبل أن تدفع" [level=1]
-      - paragraph: تحقق من التوفر، وقارن الباقات، وثبّت موعدك بدفعة أولى قابلة للاسترداد حتى 7 أيام قبل المناسبة.
-      - link "تحقق من التوفر":
+    - region "نظّم طلباتك واعرف التكلفة الكاملة قبل أن تدفع":
+      - paragraph: المشاريع والطلبات في مكان واحد
+      - heading "نظّم طلباتك واعرف التكلفة الكاملة قبل أن تدفع" [level=1]
+      - paragraph: تحقق من الحالة، وقارن الخطط، وثبّت طلبك بدفعة أولى قابلة للاسترداد حتى 7 أيام قبل تاريخ الاستحقاق.
+      - link "ابدأ تجربة مجانية":
         - /url: "#"
       - paragraph: دفع آمن رد خلال ساعتين إلغاء مجاني حتى 7 أيام
-      - img "مكان صورة القاعة"
-    - paragraph: القاعات
-    - heading "متاحة في مارس" [level=2]
+      - img "مكان الصورة"
+    - paragraph: المشاريع
+    - heading "نشطة في مارس" [level=2]
     - article:
-      - heading "قاعة النيل الكبرى" [level=3]:
-        - link "قاعة النيل الكبرى":
+      - heading "مشروع أطلس" [level=3]:
+        - link "مشروع أطلس":
           - /url: "#"
-      - paragraph: حتى 400 ضيف
-      - text: من 280 ج.م. للضيف
+      - paragraph: حتى 400 عضو
+      - text: من ‏280 ¤ للوحدة
     - article:
-      - heading "حديقة الزمالك" [level=3]:
-        - link "حديقة الزمالك":
+      - heading "مشروع الأرز" [level=3]:
+        - link "مشروع الأرز":
           - /url: "#"
-      - paragraph: حتى 220 ضيفًا
-      - text: من 380 ج.م. للضيف
+      - paragraph: حتى 220 عضوًا
+      - text: من ‏380 ¤ للوحدة
     - article:
-      - heading "تراس المعادي" [level=3]:
-        - link "تراس المعادي":
+      - heading "مشروع دلتا" [level=3]:
+        - link "مشروع دلتا":
           - /url: "#"
-      - paragraph: حتى 150 ضيفًا
-      - text: من 320 ج.م. للضيف
-    - region "ثبّت موعدك قبل امتلاء الموسم":
-      - heading "ثبّت موعدك قبل امتلاء الموسم" [level=2]
-      - link "تحقق من التوفر":
+      - paragraph: حتى 150 عضوًا
+      - text: من ‏320 ¤ للوحدة
+    - region "ابدأ قبل امتلاء جدول الربيع":
+      - heading "ابدأ قبل امتلاء جدول الربيع" [level=2]
+      - link "ابدأ تجربة مجانية":
         - /url: "#"
   - text: © 2026 اسم العلامة
   - link "الخصوصية":
@@ -65,47 +65,47 @@
         - link "Home":
           - /url: "#"
       - listitem:
-        - link "Venues":
+        - link "Projects":
           - /url: "#"
       - listitem:
-        - link "Packages":
+        - link "Plans":
           - /url: "#"
   - link "العربية":
     - /url: "#"
-  - link "Book a visit":
+  - link "Request a demo":
     - /url: "#"
   - main:
-    - region "Book your venue and see the full price before you pay":
-      - paragraph: Venues and events in Cairo
-      - heading "Book your venue and see the full price before you pay" [level=1]
-      - paragraph: Check availability, compare packages and hold your date with a first payment that is refundable up to 7 days before the event.
-      - link "Check availability":
+    - region "Organize your requests and see the full cost before you pay":
+      - paragraph: Projects and requests in one place
+      - heading "Organize your requests and see the full cost before you pay" [level=1]
+      - paragraph: Check status, compare plans and confirm your request with a first payment that is refundable up to 7 days before the due date.
+      - link "Start a free trial":
         - /url: "#"
       - paragraph: Secure payment Reply within 2 hours Free cancellation up to 7 days
-      - img "Venue photo slot"
-    - paragraph: Venues
-    - heading "Available in March" [level=2]
+      - img "Image slot"
+    - paragraph: Projects
+    - heading "Active in March" [level=2]
     - article:
-      - heading "Grand Nile Hall" [level=3]:
-        - link "Grand Nile Hall":
+      - heading "Project Atlas" [level=3]:
+        - link "Project Atlas":
           - /url: "#"
-      - paragraph: Up to 400 guests
-      - text: From EGP 280 per guest
+      - paragraph: Up to 400 members
+      - text: From ¤280 per unit
     - article:
-      - heading "Zamalek Garden" [level=3]:
-        - link "Zamalek Garden":
+      - heading "Project Cedar" [level=3]:
+        - link "Project Cedar":
           - /url: "#"
-      - paragraph: Up to 220 guests
-      - text: From EGP 380 per guest
+      - paragraph: Up to 220 members
+      - text: From ¤380 per unit
     - article:
-      - heading "Maadi Terrace" [level=3]:
-        - link "Maadi Terrace":
+      - heading "Project Delta" [level=3]:
+        - link "Project Delta":
           - /url: "#"
-      - paragraph: Up to 150 guests
-      - text: From EGP 320 per guest
-    - region "Hold your date before the season fills":
-      - heading "Hold your date before the season fills" [level=2]
-      - link "Check availability":
+      - paragraph: Up to 150 members
+      - text: From ¤320 per unit
+    - region "Start before the spring schedule fills up":
+      - heading "Start before the spring schedule fills up" [level=2]
+      - link "Start a free trial":
         - /url: "#"
   - text: © 2026 Brand name
   - link "Privacy":

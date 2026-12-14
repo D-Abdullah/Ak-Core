@@ -1,6 +1,6 @@
-Web booking states: venue page loading, form error with summary, payment failed, date taken meanwhile, offline, sign-in required.
+Web flow states: detail page loading, form error with summary, payment failed, date taken meanwhile, offline, sign-in required.
 
-- **Use it for:** Reference for the booking flow's recovery paths.
+- **Use it for:** Reference for a multi-step flow's recovery paths.
 - **Don't use it for:** Clearing the form after a failed payment; disabling Pay without saying why.
 - **Platforms:** Web · **ARIA pattern:** alert / status; error summary links to fields · **Angular:** state templates · **React Native:** —
 
@@ -8,7 +8,7 @@ Web booking states: venue page loading, form error with summary, payment failed,
 
 | Variant | Use when |
 | --- | --- |
-| loading | Skeleton in the shape of the venue page. |
+| loading | Skeleton in the shape of the detail page. |
 | form-error | Error summary links to the field; field error says how to fix it; Pay stays enabled. |
 | payment-failed | Says nothing was charged, keeps input, offers retry and another method, states the hold time. |
 | date-taken | Keeps other choices and proposes the nearest free date. |
@@ -25,8 +25,8 @@ Web booking states: venue page loading, form error with summary, payment failed,
 
 | State | Behaviour |
 | --- | --- |
-| ready | TemplateBookingFlow. |
-| loading | Venue-page skeleton. |
+| ready | TemplateFlow. |
+| loading | Detail-page skeleton. |
 | form-error | Error summary + field errors. |
 | payment-failed | Nothing charged; input kept. |
 | date-taken | Other choices kept; next free dates offered. |

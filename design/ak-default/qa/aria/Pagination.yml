@@ -1,7 +1,7 @@
 - region "العربية":
   - paragraph: ترقيم الصفحات
   - text: Admin — numbered
-  - navigation "صفحات الحجوزات":
+  - navigation "صفحات الطلبات":
     - text: عرض 21–40 من 248
     - list:
       - listitem:
@@ -33,14 +33,14 @@
       - option "50"
       - option "100"
   - text: Web — load more
-  - status: تعرض 24 من 180 قاعة
-  - button "عرض 24 قاعة أخرى"
+  - status: تعرض 24 من 180 مشروعًا
+  - button "عرض 24 مشروعًا آخر"
   - text: APP — end of list
-  - paragraph: هذه كل الحجوزات (180)
+  - paragraph: هذه كل الطلبات (180)
 - region "English":
   - paragraph: Pagination
   - text: Admin — numbered
-  - navigation "Bookings pages":
+  - navigation "Requests pages":
     - text: Showing 21–40 of 248
     - list:
       - listitem:
@@ -72,7 +72,7 @@
       - option "50"
       - option "100"
   - text: Web — load more
-  - status: Showing 24 of 180 venues
-  - button "Show 24 more venues"
+  - status: Showing 24 of 180 projects
+  - button "Show 24 more projects"
   - text: APP — end of list
-  - paragraph: That's all 180 bookings
+  - paragraph: That's all 180 requests

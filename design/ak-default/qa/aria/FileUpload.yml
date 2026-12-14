@@ -1,50 +1,50 @@
 - region "العربية":
   - paragraph: رفع الملفات
-  - text: صور القاعة
+  - text: صور المشروع
   - paragraph: اسحب الصور إلى هنا أو اختر من جهازك
   - paragraph: JPG أو PNG أو WebP، حتى 10 ميجابايت لكل صورة، 12 صورة كحد أقصى
-  - button "صور القاعة"
+  - button "صور المشروع"
   - list "الملفات المختارة":
     - listitem:
-      - paragraph: hall-main-entrance.jpg
+      - paragraph: dashboard-overview.jpg
       - paragraph: 2.4 ميجابايت · تم الرفع
-      - button "حذف hall-main-entrance.jpg"
+      - button "حذف dashboard-overview.jpg"
     - listitem:
-      - paragraph: garden-evening-setup.png
+      - paragraph: team-workshop-board.png
       - paragraph: 6.1 ميجابايت · 64%
-      - button "إلغاء رفع garden-evening-setup.png"
+      - button "إلغاء رفع team-workshop-board.png"
       - progressbar "تقدم الرفع": 64%
     - listitem:
-      - paragraph: grand-ballroom-panorama-east-wing-evening-lighting-final-approved-v3.jpg
+      - paragraph: annual-report-appendix-figure-east-region-quarterly-final-approved-v3.jpg
       - paragraph: 3.9 ميجابايت · تم الرفع
-      - button "حذف grand-ballroom-panorama-east-wing-evening-lighting-final-approved-v3.jpg"
+      - button "حذف annual-report-appendix-figure-east-region-quarterly-final-approved-v3.jpg"
     - listitem:
-      - paragraph: stage-lighting-raw.tiff
+      - paragraph: project-cover-raw.tiff
       - paragraph: 24.8 ميجابايت
-      - button "إزالة stage-lighting-raw.tiff"
+      - button "إزالة project-cover-raw.tiff"
       - paragraph: صيغة TIFF غير مدعومة والحجم أكبر من 10 ميجابايت. صدّرها كـ JPG ثم أعد المحاولة.
 - region "English":
   - paragraph: File upload
-  - text: Venue photos
+  - text: Project images
   - paragraph: Drag photos here or choose from your device
   - paragraph: JPG, PNG or WebP, up to 10 MB each, 12 photos max
-  - button "Venue photos"
+  - button "Project images"
   - list "Selected files":
     - listitem:
-      - paragraph: hall-main-entrance.jpg
+      - paragraph: dashboard-overview.jpg
       - paragraph: 2.4 MB · Uploaded
-      - button "Remove hall-main-entrance.jpg"
+      - button "Remove dashboard-overview.jpg"
     - listitem:
-      - paragraph: garden-evening-setup.png
+      - paragraph: team-workshop-board.png
       - paragraph: 6.1 MB · 64%
-      - button "Cancel upload of garden-evening-setup.png"
+      - button "Cancel upload of team-workshop-board.png"
       - progressbar "Upload progress": 64%
     - listitem:
-      - paragraph: grand-ballroom-panorama-east-wing-evening-lighting-final-approved-v3.jpg
+      - paragraph: annual-report-appendix-figure-east-region-quarterly-final-approved-v3.jpg
       - paragraph: 3.9 MB · Uploaded
-      - button "Remove grand-ballroom-panorama-east-wing-evening-lighting-final-approved-v3.jpg"
+      - button "Remove annual-report-appendix-figure-east-region-quarterly-final-approved-v3.jpg"
     - listitem:
-      - paragraph: stage-lighting-raw.tiff
+      - paragraph: project-cover-raw.tiff
       - paragraph: 24.8 MB
-      - button "Remove stage-lighting-raw.tiff"
+      - button "Remove project-cover-raw.tiff"
       - paragraph: TIFF isn't supported and it's over 10 MB. Export it as JPG, then try again.

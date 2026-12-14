@@ -1,6 +1,6 @@
 Static location preview with address, directions and landmarks; interactive map loads on request.
 
-- **Use it for:** Venue location.
+- **Use it for:** An office or site location.
 - **Don't use it for:** Embedding a live map on page load.
 - **Platforms:** Web · APP · **ARIA pattern:** region + link · **Angular:** native · **React Native:** react-native-maps
 

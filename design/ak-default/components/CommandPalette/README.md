@@ -10,7 +10,7 @@ Keyboard-first launcher for pages, actions and records (Admin).
 | --- | --- |
 | results | Grouped: pages, actions, records; match highlighted; shortcut shown. |
 | empty query | Recent and suggested items. |
-| no results | "Search all bookings for …" fallback. |
+| no results | "Search all requests for …" fallback. |
 
 **Attributes**
 

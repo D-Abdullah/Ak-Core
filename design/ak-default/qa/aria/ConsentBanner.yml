@@ -9,7 +9,7 @@
   - dialog "إعدادات الخصوصية":
     - heading "إعدادات الخصوصية" [level=2]
     - strong: ضرورية
-    - text: تسجيل الدخول، سلة الحجز، الأمان. لا يمكن إيقافها. مفعّلة دائمًا
+    - text: تسجيل الدخول، حفظ التفضيلات، الأمان. لا يمكن إيقافها. مفعّلة دائمًا
     - strong: قياس الزيارات
     - text: عدد الزيارات والصفحات الأكثر استخدامًا، بدون إعلانات.
     - switch "قياس الزيارات"
@@ -31,7 +31,7 @@
   - dialog "Privacy settings":
     - heading "Privacy settings" [level=2]
     - strong: Necessary
-    - text: Sign-in, booking basket, security. Always on. Always on
+    - text: Sign-in, saved preferences, security. Always on. Always on
     - strong: Analytics
     - text: Visit counts and most-used pages, no advertising.
     - switch "Analytics"

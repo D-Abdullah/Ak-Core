@@ -1,34 +1,34 @@
 - region "العربية":
   - paragraph: سجل النشاط
-  - list "نشاط الحجز":
+  - list "نشاط الطلب":
     - listitem:
       - paragraph:
         - strong: تم الدفع بالكامل
-        - text: — 12,450.00 ج.م.
+        - text: — ‏12,450.00 ¤
       - time: 3 ديسمبر 2026، 2:05 م · بطاقة بنكية
     - listitem:
-      - paragraph: منى السيد غيّرت عدد الضيوف من 150 إلى 180
+      - paragraph: ليلى حسن غيّرت عدد الوحدات من 150 إلى 180
       - time: 1 ديسمبر 2026، 10:30 ص
     - listitem:
       - paragraph: فشلت محاولة الدفع — رفض البنك العملية
       - time: 30 نوفمبر 2026، 9:12 م
     - listitem:
-      - paragraph: تم إنشاء الحجز
+      - paragraph: تم إنشاء الطلب
       - time: 28 نوفمبر 2026، 6:00 م
 - region "English":
   - paragraph: Timeline
-  - list "Booking activity":
+  - list "Request activity":
     - listitem:
       - paragraph:
         - strong: Paid in full
-        - text: — EGP 12,450.00
+        - text: — ¤12,450.00
       - time: 3 Dec 2026, 2:05 PM · Bank card
     - listitem:
-      - paragraph: Mona El-Sayed changed guests from 150 to 180
+      - paragraph: Layla Hassan changed units from 150 to 180
       - time: 1 Dec 2026, 10:30 AM
     - listitem:
       - paragraph: Payment attempt failed — declined by the bank
       - time: 30 Nov 2026, 9:12 PM
     - listitem:
-      - paragraph: Booking created
+      - paragraph: Request created
       - time: 28 Nov 2026, 6:00 PM

@@ -1,51 +1,52 @@
 - region "العربية":
   - paragraph: إكمال تلقائي
-  - text: المدينة
-  - combobox "المدينة" [expanded]: الإس
-  - listbox "المدن":
-    - option "الإسكندرية مصر":
-      - mark: الإس
-      - text: كندرية مصر
-    - option "الإسماعيلية مصر" [selected]:
-      - mark: الإس
-      - text: ماعيلية مصر
-    - option "مدينة الإسكندرية الجديدة مصر":
-      - text: مدينة
-      - mark: الإس
-      - text: كندرية الجديدة مصر
-  - text: الضيف loading
-  - combobox "الضيف loading" [expanded]: نا
+  - text: المستند
+  - combobox "المستند" [expanded]: تق
+  - listbox "المستندات":
+    - option "تقرير الربع الأول فريق العمليات":
+      - mark: تق
+      - text: رير الربع الأول فريق العمليات
+    - option "تقرير المراجعة فريق الجودة" [selected]:
+      - mark: تق
+      - text: رير المراجعة فريق الجودة
+    - option "مسودة تقرير الإصدار فريق المنتج":
+      - text: مسودة
+      - mark: تق
+      - text: رير الإصدار فريق المنتج
+  - text: العضو loading
+  - combobox "العضو loading" [expanded]: نا
   - status
   - paragraph
   - paragraph: جارٍ البحث…
-  - text: الضيف no results
-  - combobox "الضيف no results" [expanded]: زكريا ثروت
+  - text: العضو no results
+  - combobox "العضو no results" [expanded]: زيد مثال
   - status:
-    - text: لا يوجد ضيف بهذا الاسم.
-    - link "إضافة ضيف جديد":
+    - text: لا يوجد عضو بهذا الاسم.
+    - link "إضافة عضو جديد":
       - /url: "#"
 - region "English":
   - paragraph: Combobox
-  - text: City
-  - combobox "City" [expanded]: Al
-  - listbox "Cities":
-    - option "Alexandria Egypt":
-      - mark: Al
-      - text: exandria Egypt
-    - option "Al-Khobar Saudi Arabia" [selected]:
-      - mark: Al
-      - text: "-Khobar Saudi Arabia"
-    - option "Al Ain UAE":
-      - mark: Al
-      - text: Ain UAE
-  - text: Guest loading
-  - combobox "Guest loading" [expanded]: Na
+  - text: Document
+  - combobox "Document" [expanded]: Re
+  - listbox "Documents":
+    - option "Report, first quarter Operations team":
+      - mark: Re
+      - text: port, first quarter Operations team
+    - option "Review notes Quality team" [selected]:
+      - mark: Re
+      - text: view notes Quality team
+    - option "Draft release plan Product team":
+      - text: Draft
+      - mark: re
+      - text: lease plan Product team
+  - text: Member loading
+  - combobox "Member loading" [expanded]: Na
   - status
   - paragraph
   - paragraph: Searching…
-  - text: Guest no results
-  - combobox "Guest no results" [expanded]: Zakaria Tharwat
+  - text: Member no results
+  - combobox "Member no results" [expanded]: Zaid Example
   - status:
-    - text: No guest with that name.
-    - link "Add a new guest":
+    - text: No member with that name.
+    - link "Add a new member":
       - /url: "#"

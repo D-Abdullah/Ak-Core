@@ -1,4 +1,4 @@
-Web home composed only of system components: TopNav, Hero, venue Cards, CtaBand, Footer.
+Web home composed only of system components: TopNav, Hero, project Cards, CtaBand, Footer.
 
 - **Use it for:** Starting point for a public site home.
 - **Don't use it for:** Admin or APP.
@@ -20,7 +20,7 @@ Web home composed only of system components: TopNav, Hero, venue Cards, CtaBand,
 
 | State | Behaviour |
 | --- | --- |
-| loading | Card skeletons in the venue grid. |
+| loading | Card skeletons in the project grid. |
 
 **Accessibility** — Role: page Keyboard: Skip link to main first. Screen reader: One h1 (hero).
 

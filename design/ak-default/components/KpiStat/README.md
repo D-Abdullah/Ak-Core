@@ -24,7 +24,7 @@ One key figure with label, value, change and period.
 | State | Behaviour |
 | --- | --- |
 | loading | Skeleton of value and delta. |
-| no data | "No bookings yet in March". |
+| no data | "No requests yet in March". |
 
 **Accessibility** — Role: group Keyboard: n/a Screen reader: Delta read as "+12% vs February".
 

@@ -144,6 +144,7 @@ const splitComma = (v: string) => { const out: string[] = []; let depth = 0, cur
 const horizontalOf = (t: string[]) => { if (!t.length) return ''; if (t.length === 1) return /^(top|bottom|center)$/.test(t[0]) ? 'center' : t[0];
   if (/^(top|bottom)$/.test(t[0])) return t.length === 2 ? t[1] : t.length === 3 ? (/^(left|right|center)$/.test(t[1]) ? t[1] + ' ' + t[2] : t[2]) : t[2] + ' ' + t[3];
   return t.length === 4 || (t.length === 3 && /^(left|right)$/.test(t[0])) ? t[0] + ' ' + t[1] : t[0]; };
+const COLOR_TOKEN = /^(#[0-9a-f]{3,8}|(rgba?|hsla?|hwb|oklch|oklab|lab|lch|color|color-mix|light-dark)\(.*\)|currentcolor|transparent|canvastext|canvas|graytext|highlight|var\(--(color|shadow-color)[\w-]*.*\))$/i;
 const isZero = (a: string) => /^-?0(\.0+)?([a-z%]*)$/i.test(a.trim());
 const DIR_SEL = /\[dir=|:dir\(/;
 export function lintCss(file: string, css: string) {
@@ -192,7 +193,13 @@ export function lintCss(file: string, css: string) {
     if (/gradient\(/.test(v) && /(?<![\w-])(to|at)\s+(left|right)(?![\w-])/.test(v)) phys.push(`${L} gradient direction to/at left|right in ${prop} (needs an RTL twin or a logical layout)`);
     if (/^(background-position(-x)?|object-position|mask-position|transform-origin|perspective-origin|offset-position|offset-anchor)$/.test(prop))
       for (const layer of splitComma(value)) { const x = prop === 'background-position-x' ? splitTop(layer)[0] : horizontalOf(splitTop(layer)); if (x && !/^(center|50%)$/.test(x) && !/^(left|right)$/.test(x)) phys.push(`${L} horizontal position ${x} in ${prop} is a left offset (use center, or an RTL twin)`); }
-    if (/^(background|mask)$/.test(prop)) for (const layer of splitComma(value)) { const pos = splitTop(layer.split('/')[0]).filter((t) => /^(-?\d*\.?\d+[a-z%]*|calc\(.*\)|center|top|bottom)$/i.test(t)); // numeric positions in the shorthand (a var() there is a colour or image)
+    if (/^(background|mask)$/.test(prop)) for (const layer of splitComma(value)) { const toks = splitTop(layer.split('/')[0]); const POS = /^(-?\d*\.?\d+[a-z%]*|calc\(.*\)|center|top|bottom)$/i;
+      // a var() is a position when it follows an image (url(), a gradient, image-set()) or a position token, or comes before a position token
+      // and is not the layer's first token (the colour slot); otherwise it is a colour or image (DT5-04)
+      const isPos: boolean[] = []; toks.forEach((t, i) => { isPos[i] = POS.test(t); });
+      for (let pass = 0; pass < 2; pass++) toks.forEach((t, i) => { if (!/^var\(/.test(t) || isPos[i]) return; const prev = toks[i - 1] ?? '';
+        if (/^(url|image-set|image|(repeating-)?(linear|radial|conic)-gradient)\(/.test(prev) || (i > 0 && isPos[i - 1]) || (i > 0 && isPos[i + 1])) isPos[i] = true; });
+      const pos = toks.filter((_, i) => isPos[i]);
       const x = pos.length ? horizontalOf(pos) : ''; if (x && !/^(center|50%)$/.test(x)) phys.push(`${L} horizontal position ${x} in the ${prop} shorthand is a left offset (use center, or an RTL twin)`); }
     if (prop === 'cursor' && /(?<![\w-])(n|s)?[ew]-resize(?![\w-])/.test(v)) phys.push(`${L} cursor ${v.trim()} points left/right (use ew-resize or col-resize, or an RTL twin)`);
     if (prop === 'clip-path') for (const m of value.matchAll(/inset\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g)) /* nested var()/calc() inside inset() (D-10 round-4 review fixes, DT4-03) */ { const t = splitTop(m[1].split(/\s+round\s+/)[0]); if (t.length === 4 && t[1] !== t[3]) phys.push(`${L} clip-path inset() with different left and right sides`); }
@@ -203,7 +210,8 @@ export function lintCss(file: string, css: string) {
       .concat([...value.matchAll(/translate(?:3d)?\(((?:[^(),\s]|\((?:[^()]|\([^()]*\))*\))+)/g)].map((x) => x[1]))
       .concat(prop === 'translate' ? [splitTop(value)[0] ?? '0'] : [])
       // a shadow's x offset is a horizontal displacement too (D-10 round-4 review fixes, DT4-03): it needs the same RTL twin as a translate
-      .concat(/^(box-shadow|text-shadow)$/.test(prop) ? splitComma(value).map((sh) => splitTop(sh).filter((t) => t !== 'inset')).filter((t) => t.length >= 2).map((t) => t[0]) : [])
+      // a leading colour (colour-first shadow syntax) is skipped before the x offset is read (DT5-05)
+      .concat(/^(box-shadow|text-shadow)$/.test(prop) ? splitComma(value).map((sh) => { const t = splitTop(sh).filter((x) => x !== 'inset'); return t.length > 2 && COLOR_TOKEN.test(t[0]) ? t.slice(1) : t; }).filter((t) => t.length >= 2).map((t) => t[0]) : [])
       .concat([...value.matchAll(/drop-shadow\(\s*((?:[^()\s]|\((?:[^()]|\([^()]*\))*\))+)/g)].map((x) => x[1]));
     if (after && !physicalOk) fails.push(`${L} ak-lint: physical comment without a reason (a word of 3+ letters)`);
     if (physicalOk && !phys.length && !tx.some((x) => !isZero(x))) fails.push(`${L} ak-lint: physical comment exempts nothing in this declaration (it binds to the declaration it follows on the same line)`);

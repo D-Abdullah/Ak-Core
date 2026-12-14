@@ -14,46 +14,46 @@
     - table "الفواتير (248)":
       - caption: الفواتير (248)
       - rowgroup:
-        - row "تحديد كل فواتير الصفحة الفاتورة العميل الفعالية الاستحقاق الحالة المبلغ (ج.م.)":
+        - row "تحديد كل فواتير الصفحة الفاتورة مقدّم الطلب النوع الاستحقاق الحالة المبلغ (¤)":
           - columnheader "تحديد كل فواتير الصفحة الفاتورة":
             - checkbox "تحديد كل فواتير الصفحة" [checked=mixed]
             - text: الفاتورة
-          - columnheader "العميل"
-          - columnheader "الفعالية"
+          - columnheader "مقدّم الطلب"
+          - columnheader "النوع"
           - columnheader "الاستحقاق":
             - button "الاستحقاق"
           - columnheader "الحالة"
-          - columnheader "المبلغ (ج.م.)"
+          - columnheader "المبلغ (¤)"
       - rowgroup:
-        - row "تحديد INV-2026-000481 INV-2026-000481 منى السيد حفل زفاف 10 مارس 2027 مستحقة 3,200.00":
+        - row "تحديد INV-2026-000481 INV-2026-000481 ليلى حسن مراجعة 10 مارس 2027 مستحقة 3,200.00":
           - cell "تحديد INV-2026-000481 INV-2026-000481":
             - checkbox "تحديد INV-2026-000481" [checked]
             - link "INV-2026-000481":
               - /url: "#"
-          - cell "منى السيد"
-          - cell "حفل زفاف"
+          - cell "ليلى حسن"
+          - cell "مراجعة"
           - cell "10 مارس 2027"
           - cell "مستحقة"
           - cell "3,200.00"
-        - row "تحديد INV-2026-000477 INV-2026-000477 شركة النخبة للمؤتمرات مؤتمر 15 مارس 2027 مدفوعة -500 المبلغ لا يقل عن 0":
+        - row "تحديد INV-2026-000477 INV-2026-000477 شركة المثال المحدودة ورشة عمل 15 مارس 2027 مدفوعة -500 المبلغ لا يقل عن 0":
           - cell "تحديد INV-2026-000477 INV-2026-000477":
             - checkbox "تحديد INV-2026-000477"
             - link "INV-2026-000477":
               - /url: "#"
-          - cell "شركة النخبة للمؤتمرات"
-          - cell "مؤتمر"
+          - cell "شركة المثال المحدودة"
+          - cell "ورشة عمل"
           - cell "15 مارس 2027"
           - cell "مدفوعة"
           - cell "-500 المبلغ لا يقل عن 0":
             - textbox "المبلغ لـ INV-2026-000477" [invalid]: "-500"
             - text: المبلغ لا يقل عن 0
-        - row "تحديد INV-2026-000470 INV-2026-000470 عبد الرحمن محمد عبد العزيز الشريف عشاء خاص 2 مارس 2027 متأخرة 12,450.00":
+        - row "تحديد INV-2026-000470 INV-2026-000470 عبد الرحمن محمد عبد العزيز الشريف تصدير البيانات 2 مارس 2027 متأخرة 12,450.00":
           - cell "تحديد INV-2026-000470 INV-2026-000470":
             - checkbox "تحديد INV-2026-000470"
             - link "INV-2026-000470":
               - /url: "#"
           - cell "عبد الرحمن محمد عبد العزيز الشريف"
-          - cell "عشاء خاص"
+          - cell "تصدير البيانات"
           - cell "2 مارس 2027"
           - cell "متأخرة"
           - cell "12,450.00"
@@ -87,46 +87,46 @@
     - table "Invoices (248)":
       - caption: Invoices (248)
       - rowgroup:
-        - row "Select all invoices on this page Invoice Client Event Due Status Amount (EGP)":
+        - row "Select all invoices on this page Invoice Requester Type Due Status Amount (¤)":
           - columnheader "Select all invoices on this page Invoice":
             - checkbox "Select all invoices on this page" [checked=mixed]
             - text: Invoice
-          - columnheader "Client"
-          - columnheader "Event"
+          - columnheader "Requester"
+          - columnheader "Type"
           - columnheader "Due":
             - button "Due"
           - columnheader "Status"
-          - columnheader "Amount (EGP)"
+          - columnheader "Amount (¤)"
       - rowgroup:
-        - row "Select INV-2026-000481 INV-2026-000481 Mona El-Sayed Wedding 10 Mar 2027 Due 3,200.00":
+        - row "Select INV-2026-000481 INV-2026-000481 Layla Hassan Review 10 Mar 2027 Due 3,200.00":
           - cell "Select INV-2026-000481 INV-2026-000481":
             - checkbox "Select INV-2026-000481" [checked]
             - link "INV-2026-000481":
               - /url: "#"
-          - cell "Mona El-Sayed"
-          - cell "Wedding"
+          - cell "Layla Hassan"
+          - cell "Review"
           - cell "10 Mar 2027"
           - cell "Due"
           - cell "3,200.00"
-        - row "Select INV-2026-000477 INV-2026-000477 Elite Conferences Ltd. Conference 15 Mar 2027 Paid -500 Amount can't be below 0":
+        - row "Select INV-2026-000477 INV-2026-000477 Example Organization Ltd. Workshop 15 Mar 2027 Paid -500 Amount can't be below 0":
           - cell "Select INV-2026-000477 INV-2026-000477":
             - checkbox "Select INV-2026-000477"
             - link "INV-2026-000477":
               - /url: "#"
-          - cell "Elite Conferences Ltd."
-          - cell "Conference"
+          - cell "Example Organization Ltd."
+          - cell "Workshop"
           - cell "15 Mar 2027"
           - cell "Paid"
           - cell "-500 Amount can't be below 0":
             - textbox "Amount for INV-2026-000477" [invalid]: "-500"
             - text: Amount can't be below 0
-        - row "Select INV-2026-000470 INV-2026-000470 Alexandra Montgomery-Whitfield Private dinner 2 Mar 2027 Overdue 12,450.00":
+        - row "Select INV-2026-000470 INV-2026-000470 Alexandra Montgomery-Whitfield Data export 2 Mar 2027 Overdue 12,450.00":
           - cell "Select INV-2026-000470 INV-2026-000470":
             - checkbox "Select INV-2026-000470"
             - link "INV-2026-000470":
               - /url: "#"
           - cell "Alexandra Montgomery-Whitfield"
-          - cell "Private dinner"
+          - cell "Data export"
           - cell "2 Mar 2027"
           - cell "Overdue"
           - cell "12,450.00"

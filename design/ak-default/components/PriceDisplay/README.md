@@ -1,4 +1,4 @@
-Formats money per locale with Intl.NumberFormat: Arabic puts ج.م. after the number, English puts EGP before; was-price and saving have screen-reader wording.
+Formats money per locale with Intl.NumberFormat: Arabic puts the currency after the number, English before it (samples use the placeholder currency XXX, shown as ¤); was-price and saving have screen-reader wording.
 
 - **Use it for:** Any price.
 - **Don't use it for:** Hand-built strings.
@@ -23,7 +23,7 @@ Formats money per locale with Intl.NumberFormat: Arabic puts ج.م. after the nu
 | --- | --- |
 | note | Tax and date of price. |
 
-**Accessibility** — Role: text Keyboard: n/a Screen reader: "Current price EGP 21,600, was EGP 24,000".
+**Accessibility** — Role: text Keyboard: n/a Screen reader: "Current price ¤21,600, was ¤24,000".
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 

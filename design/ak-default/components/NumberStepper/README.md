@@ -1,6 +1,6 @@
 Number field with − / + buttons for small whole-number ranges.
 
-- **Use it for:** Guests, nights, quantity.
+- **Use it for:** Units, days, quantity.
 - **Don't use it for:** Money, phone, ids, large ranges (TextField with inputmode="decimal").
 - **Platforms:** all · **ARIA pattern:** spinbutton · **Angular:** native input type=number · **React Native:** TextInput + buttons
 

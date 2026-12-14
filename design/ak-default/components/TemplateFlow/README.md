@@ -1,6 +1,6 @@
-A booking step: stepper, form, payment method, consent, summary; back keeps input.
+One step of a multi-step flow: stepper, form, payment method, consent, summary; back keeps input.
 
-- **Use it for:** Multi-step booking and checkout.
+- **Use it for:** Any multi-step flow, including checkout.
 - **Don't use it for:** Single-field actions.
 - **Platforms:** Web · APP · **ARIA pattern:** form + list (steps) · **Angular:** route + reactive forms · **React Native:** stack screens
 

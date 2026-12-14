@@ -1,14 +1,14 @@
 - region "العربية":
   - paragraph: إجراءات السحب
-  - text: closed منى السيد الطاولة 7
-  - button "خيارات منى السيد"
+  - text: closed ليلى حسن الطاولة 7
+  - button "خيارات ليلى حسن"
   - text: open
   - button "تعديل"
   - button "إزالة"
 - region "English":
   - paragraph: Swipe actions
-  - text: closed Mona El-Sayed Table 7
-  - button "Options for Mona El-Sayed"
+  - text: closed Layla Hassan Table 7
+  - button "Options for Layla Hassan"
   - text: open
   - button "Edit"
   - button "Remove"

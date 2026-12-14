@@ -1,6 +1,6 @@
 A self-contained summary of one object, optionally a single link or selectable.
 
-- **Use it for:** Venue, package and product grids.
+- **Use it for:** Project, plan and item grids.
 - **Don't use it for:** Comparing many fields across items (Table).
 - **Platforms:** all · **ARIA pattern:** article / group · **Angular:** native · **React Native:** View
 
@@ -26,7 +26,7 @@ A self-contained summary of one object, optionally a single link or selectable.
 | hover | Strong border + raised elevation. |
 | focus | Ring around the whole card: the demo state, real keyboard focus and forced colours draw it in the same place (the link itself draws none). |
 | selected | Selected border, fill; the checkbox is checked. |
-| unavailable | Still a link; a status tag says why (Booked on 14 Mar), never colour or opacity alone. |
+| unavailable | Still a link; a status tag says why (Full on 14 Mar), never colour or opacity alone. |
 | loading | Skeleton in the card shape (aria-hidden) with a polite status message. |
 | long title | Wraps; never clamped or cut off. |
 

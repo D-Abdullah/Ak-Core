@@ -3,36 +3,36 @@
   - navigation "الأقسام":
     - button "الرئيسية"
     - button "بحث"
-    - button "حجوزاتي، حجزان جديدان": حجوزاتي
+    - button "طلباتي، طلبان جديدان": طلباتي
     - button "حسابي"
 - region "English":
   - paragraph: Tab bar
   - navigation "Sections":
     - button "Home"
     - button "Search"
-    - button "Bookings, 2 new": Bookings
+    - button "Requests, 2 new": Requests
     - button "Account"
 - text: light
 - navigation "Sections":
   - button "Home"
   - button "Search"
-  - button "Bookings"
+  - button "Requests"
   - button "Account"
 - text: dark
 - navigation "Sections":
   - button "Home"
   - button "Search"
-  - button "Bookings"
+  - button "Requests"
   - button "Account"
 - text: hc
 - navigation "Sections":
   - button "Home"
   - button "Search"
-  - button "Bookings"
+  - button "Requests"
   - button "Account"
 - text: hc-dark
 - navigation "Sections":
   - button "Home"
   - button "Search"
-  - button "Bookings"
+  - button "Requests"
   - button "Account"

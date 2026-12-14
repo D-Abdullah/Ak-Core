@@ -2,9 +2,9 @@
   - paragraph: المساعد الذكي
   - region "المساعد":
     - log:
-      - paragraph: ما القاعات المتاحة يوم 14 مارس لـ 180 ضيفًا؟
+      - paragraph: ما المشاريع التي تتسع لـ 180 وحدة يوم 14 مارس؟
       - paragraph: المساعد (ذكاء اصطناعي)
-      - paragraph: "قاعتان متاحتان: قاعة النيل الكبرى (حتى 400 ضيف، من 280 ج.م. للضيف) وحديقة الزمالك (حتى 220 ضيفًا، من 380 ج.م.)."
+      - paragraph: "مشروعان متاحان: مشروع أطلس (حتى 400 وحدة، من ‏280 ¤ للوحدة) ومشروع الأرز (حتى 220 وحدة، من ‏380 ¤)."
       - list "المصادر":
         - listitem:
           - link "تقويم التوفر":
@@ -15,22 +15,22 @@
       - button "نسخ الإجابة"
       - button "إجابة مفيدة"
       - button "إجابة غير مفيدة"
-      - paragraph: احجز قاعة النيل مبدئيًا
+      - paragraph: خصّص لي مكانًا في مشروع أطلس
       - paragraph: المساعد يكتب…
     - form "رسالة إلى المساعد":
-      - button "اعرض الأسعار مع الضيافة"
-      - button "قارن القاعتين"
+      - button "اعرض الأسعار مع الدعم"
+      - button "قارن المشروعين"
       - textbox "رسالتك":
-        - /placeholder: اسأل عن الحجوزات أو القاعات
+        - /placeholder: اسأل عن الطلبات أو المشاريع
       - button "إيقاف الكتابة"
-      - paragraph: قد يخطئ المساعد. لا يُنفّذ أي حجز أو دفع إلا بعد تأكيدك.
+      - paragraph: قد يخطئ المساعد. لا يُنفّذ أي طلب أو دفع إلا بعد تأكيدك.
 - region "English":
   - paragraph: Assistant chat
   - region "Assistant":
     - log:
-      - paragraph: Which venues are free on 14 March for 180 guests?
+      - paragraph: Which projects have room for 180 units on 14 March?
       - paragraph: Assistant (AI)
-      - paragraph: "Two venues are free: Grand Nile Hall (up to 400 guests, from EGP 280 per guest) and Zamalek Garden (up to 220 guests, from EGP 380)."
+      - paragraph: "Two projects have room: Project Atlas (up to 400 units, from ¤280 per unit) and Project Cedar (up to 220 units, from ¤380)."
       - list "Sources":
         - listitem:
           - link "Availability calendar":
@@ -41,12 +41,12 @@
       - button "Copy answer"
       - button "Helpful answer"
       - button "Not helpful"
-      - paragraph: Hold Grand Nile Hall for me
+      - paragraph: Reserve Project Atlas for me
       - paragraph: Assistant is writing…
     - form "Message the assistant":
-      - button "Show prices with catering"
-      - button "Compare both venues"
+      - button "Show prices with support"
+      - button "Compare both projects"
       - textbox "Your message":
-        - /placeholder: Ask about bookings or venues
+        - /placeholder: Ask about requests or projects
       - button "Stop generating"
-      - paragraph: The assistant can make mistakes. It never books or pays without your confirmation.
+      - paragraph: The assistant can make mistakes. It never submits or pays without your confirmation.

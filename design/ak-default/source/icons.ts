@@ -45,7 +45,7 @@ export const ICONS: Record<string, Icon> = {
   'undo': { group: 'Actions', label: 'Undo', mirror: true, body: '<path d="M8.5 5L4.5 9l4 4"/><path d="M4.5 9h10a5 5 0 0 1 0 10H11"/>' },
   'redo': { group: 'Actions', label: 'Redo', mirror: true, body: '<path d="M15.5 5l4 4-4 4"/><path d="M19.5 9h-10a5 5 0 0 0 0 10H13"/>' },
   'link': { group: 'Actions', label: 'Link', body: '<path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M13.5 10.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/>' },
-  'calendar-add': { group: 'Actions', label: 'Book / add to calendar', body: '<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16"/><path d="M8.5 3.5v4"/><path d="M15.5 3.5v4"/><path d="M12 12.5v5"/><path d="M9.5 15h5"/>' },
+  'calendar-add': { group: 'Actions', label: 'Schedule / add to calendar', body: '<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16"/><path d="M8.5 3.5v4"/><path d="M15.5 3.5v4"/><path d="M12 12.5v5"/><path d="M9.5 15h5"/>' },
   // status
   'check': { group: 'Status', label: 'Done / selected', body: '<path d="M5 12.5l4.5 4.5L19 7.5"/>' },
   'check-circle': { group: 'Status', label: 'Success', body: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.5 2.5 4.5-5"/>' },
@@ -79,7 +79,7 @@ export const ICONS: Record<string, Icon> = {
   'bookmark': { group: 'Objects', label: 'Save for later', body: '<path d="M7 4h10v16.5l-5-3.5-5 3.5V4z"/>' },
   'grid': { group: 'Objects', label: 'Grid view', body: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>' },
   'list': { group: 'Objects', label: 'List view', body: '<path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/>' },
-  'ticket': { group: 'Objects', label: 'Ticket / booking', body: '<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4V7.5z"/><path d="M14 6v2"/><path d="M14 11v2"/><path d="M14 16v2"/>' },
+  'ticket': { group: 'Objects', label: 'Ticket / request', body: '<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4V7.5z"/><path d="M14 6v2"/><path d="M14 11v2"/><path d="M14 16v2"/>' },
   'shield': { group: 'Objects', label: 'Security / privacy', body: '<path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-2.5z"/><path d="M9 12l2 2 4-4"/>' },
   'sparkle': { group: 'Objects', label: 'AI assistant', body: '<path d="M11 4l1.6 4.4L17 10l-4.4 1.6L11 16l-1.6-4.4L5 10l4.4-1.6L11 4z"/><path d="M18 14.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z"/>' },
   'chart': { group: 'Objects', label: 'Reports', body: '<path d="M4 4v16h16"/><path d="M8 16v-4"/><path d="M12 16V8"/><path d="M16 16v-6"/>' },

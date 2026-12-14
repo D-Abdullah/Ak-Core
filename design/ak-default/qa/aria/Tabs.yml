@@ -1,20 +1,20 @@
 - region "العربية":
   - paragraph: تبويبات
-  - tablist "تفاصيل الحجز":
+  - tablist "تفاصيل الطلب":
     - tab "نظرة عامة" [selected]
-    - tab "الضيوف 180"
+    - tab "الوحدات 180"
     - tab "المدفوعات"
     - tab "التقييمات" [disabled]
   - tabpanel "نظرة عامة":
-    - paragraph: حفل زفاف · قاعة النيل الكبرى · 14 مارس 2027، 8:00 م
-    - paragraph: التقييمات تُفتح بعد انتهاء الفعالية
+    - paragraph: مراجعة التقرير السنوي · مشروع أطلس · 14 مارس 2027، 8:00 م
+    - paragraph: التقييمات تُفتح بعد إغلاق الطلب
 - region "English":
   - paragraph: Tabs
-  - tablist "Booking details":
+  - tablist "Request details":
     - tab "Overview" [selected]
-    - tab "Guests 180"
+    - tab "Units 180"
     - tab "Payments"
     - tab "Reviews" [disabled]
   - tabpanel "Overview":
-    - paragraph: Wedding · Grand Nile Hall · 14 March 2027, 8:00 PM
-    - paragraph: Reviews open after the event ends
+    - paragraph: Annual report review · Project Atlas · 14 March 2027, 8:00 PM
+    - paragraph: Reviews open after the request closes

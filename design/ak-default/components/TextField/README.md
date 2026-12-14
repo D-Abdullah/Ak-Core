@@ -9,7 +9,7 @@ Single-line text input with optional affixes.
 | Variant | Use when |
 | --- | --- |
 | default | Text. |
-| affix | Prefix/suffix (+20, EGP, icon). |
+| affix | Prefix/suffix (+00, ¤, icon). |
 | search | Leading search icon, clear button. |
 
 **Attributes**

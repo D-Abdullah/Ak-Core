@@ -2,39 +2,39 @@
   - paragraph: المزايا
   - paragraph: السعر
   - heading "السعر النهائي من أول شاشة" [level=3]
-  - paragraph: الضيافة والضريبة ورسوم الخدمة محسوبة في كل عرض. لا مفاجآت في الفاتورة.
+  - paragraph: الدعم والضريبة ورسوم الخدمة محسوبة في كل عرض. لا مفاجآت في الفاتورة.
   - link "كيف نحسب السعر":
     - /url: "#"
   - list:
     - listitem:
       - strong: توفر لحظي
-      - paragraph: التقويم متصل بالقاعة مباشرة.
+      - paragraph: التقويم متصل بالمشروع مباشرة.
     - listitem:
       - strong: دفع على مراحل
-      - paragraph: دفعة أولى ثم الباقي قبل المناسبة.
+      - paragraph: دفعة أولى ثم الباقي قبل تاريخ الاستحقاق.
     - listitem:
-      - strong: إدارة الضيوف
-      - paragraph: دعوات وتأكيدات وتوزيع الطاولات.
+      - strong: إدارة الأعضاء
+      - paragraph: دعوات وتأكيدات وتوزيع الأدوار.
     - listitem:
-      - strong: منسق واحد
-      - paragraph: شخص واحد يتابع معك حتى نهاية الليلة.
+      - strong: مسؤول واحد
+      - paragraph: شخص واحد يتابع معك حتى يُغلق الطلب.
 - region "English":
   - paragraph: Feature grid
   - paragraph: Pricing
   - heading "The final price from the first screen" [level=3]
-  - paragraph: Catering, tax and service fees are included in every quote. No surprises on the invoice.
+  - paragraph: Support, tax and service fees are included in every quote. No surprises on the invoice.
   - link "How we calculate prices":
     - /url: "#"
   - list:
     - listitem:
       - strong: Live availability
-      - paragraph: The calendar is connected to the venue directly.
+      - paragraph: The calendar is connected to the project directly.
     - listitem:
       - strong: Pay in stages
-      - paragraph: A first payment, then the rest before the event.
+      - paragraph: A first payment, then the rest before the due date.
     - listitem:
-      - strong: Guest management
-      - paragraph: Invitations, replies and table seating.
+      - strong: Member management
+      - paragraph: Invitations, replies and role assignment.
     - listitem:
-      - strong: One coordinator
-      - paragraph: One person follows up with you until the night ends.
+      - strong: One point of contact
+      - paragraph: One person follows up with you until the request closes.

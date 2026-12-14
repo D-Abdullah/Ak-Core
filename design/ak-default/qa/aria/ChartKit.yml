@@ -1,26 +1,26 @@
 - region "العربية":
   - paragraph: الرسوم البيانية
   - figure:
-    - text: الحجوزات حسب الشهر، 2026
+    - text: الطلبات حسب الشهر، 2026
     - button "عرض كجدول"
-    - img "الحجوزات حسب الشهر، 2026": 150 100 50 0 60 80 120 100 50 140 يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر
-    - paragraph: "أعلى شهر: ديسمبر (140 حجزًا). أقل شهر: نوفمبر (50)."
+    - img "الطلبات حسب الشهر، 2026": 150 100 50 0 60 80 120 100 50 140 يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر
+    - paragraph: "أعلى شهر: ديسمبر (140 طلبًا). أقل شهر: نوفمبر (50)."
   - figure:
-    - text: الإيراد مقابل الهدف (مليون ج.م.)
+    - text: الإيراد مقابل الهدف (بالمليون، ¤)
     - list:
       - listitem: الإيراد
       - listitem: الهدف
-    - img "الإيراد مقابل الهدف (مليون ج.م.)": 1.5 0.75 0 1.24 الهدف يوليو سبتمبر نوفمبر
+    - img "الإيراد مقابل الهدف (بالمليون، ¤)": 1.5 0.75 0 1.24 الهدف يوليو سبتمبر نوفمبر
 - region "English":
   - paragraph: Chart kit
   - figure:
-    - text: Bookings by month, 2026
+    - text: Requests by month, 2026
     - button "Show as table"
-    - img "Bookings by month, 2026": 150 100 50 0 60 80 120 100 50 140 Jul Aug Sep Oct Nov Dec
-    - paragraph: "Highest: December (140 bookings). Lowest: November (50)."
+    - img "Requests by month, 2026": 150 100 50 0 60 80 120 100 50 140 Jul Aug Sep Oct Nov Dec
+    - paragraph: "Highest: December (140 requests). Lowest: November (50)."
   - figure:
-    - text: Revenue vs target (EGP M)
+    - text: Revenue vs target (¤ M)
     - list:
       - listitem: Revenue
       - listitem: Target
-    - img "Revenue vs target (EGP M)": 1.5 0.75 0 1.24 Target Jul Sep Nov
+    - img "Revenue vs target (¤ M)": 1.5 0.75 0 1.24 Target Jul Sep Nov

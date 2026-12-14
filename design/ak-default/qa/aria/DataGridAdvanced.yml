@@ -1,92 +1,92 @@
 - region "العربية":
   - paragraph: شبكة بيانات متقدمة
-  - region "جدول الحجوزات":
-    - grid "الحجوزات حسب الشهر (248)":
-      - caption: الحجوزات حسب الشهر (248)
+  - region "جدول الطلبات":
+    - grid "الطلبات حسب الشهر (248)":
+      - caption: الطلبات حسب الشهر (248)
       - rowgroup:
-        - row "رقم الحجز العميل القاعة الضيوف الحالة المدفوع (ج.م.) المتبقي (ج.م.)":
-          - columnheader "رقم الحجز"
-          - columnheader "العميل"
-          - columnheader "القاعة"
-          - columnheader "الضيوف"
+        - row "رقم الطلب مقدّم الطلب المشروع الوحدات الحالة المدفوع (¤) المتبقي (¤)":
+          - columnheader "رقم الطلب"
+          - columnheader "مقدّم الطلب"
+          - columnheader "المشروع"
+          - columnheader "الوحدات"
           - columnheader "الحالة"
-          - columnheader "المدفوع (ج.م.)"
-          - columnheader "المتبقي (ج.م.)"
+          - columnheader "المدفوع (¤)"
+          - columnheader "المتبقي (¤)"
       - rowgroup:
-        - row "مارس 2027 · 3 حجوزات · متبقي 102,300.00":
-          - rowheader "مارس 2027 · 3 حجوزات · متبقي 102,300.00":
-            - button "مارس 2027 · 3 حجوزات · متبقي 102,300.00" [expanded]
-        - row "BK-2026-004812 منى السيد قاعة النيل الكبرى 180 مؤكَّد 24,300.00 56,700.00":
-          - gridcell "BK-2026-004812"
-          - gridcell "منى السيد"
-          - gridcell "قاعة النيل الكبرى"
+        - row "مارس 2027 · 3 طلبات · متبقي 102,300.00":
+          - rowheader "مارس 2027 · 3 طلبات · متبقي 102,300.00":
+            - button "مارس 2027 · 3 طلبات · متبقي 102,300.00" [expanded]
+        - row "REQ-2026-004812 ليلى حسن مشروع أطلس 180 مؤكَّد 24,300.00 56,700.00":
+          - gridcell "REQ-2026-004812"
+          - gridcell "ليلى حسن"
+          - gridcell "مشروع أطلس"
           - gridcell "180"
           - gridcell "مؤكَّد"
           - gridcell "24,300.00"
           - gridcell "56,700.00"
-        - row "BK-2026-004815 شركة النخبة للمؤتمرات حديقة الزمالك 120 قيد المراجعة 0.00 45,600.00":
-          - gridcell "BK-2026-004815"
-          - gridcell "شركة النخبة للمؤتمرات"
-          - gridcell "حديقة الزمالك"
+        - row "REQ-2026-004815 شركة المثال المحدودة مشروع الأرز 120 قيد المراجعة 0.00 45,600.00":
+          - gridcell "REQ-2026-004815"
+          - gridcell "شركة المثال المحدودة"
+          - gridcell "مشروع الأرز"
           - gridcell "120"
           - gridcell "قيد المراجعة"
           - gridcell "0.00"
           - gridcell "45,600.00"
-        - row "BK-2026-004821 ألكسندرا مونتغمري-ويتفيلد — — مؤكَّد 12,450.00 0.00":
-          - gridcell "BK-2026-004821"
+        - row "REQ-2026-004821 ألكسندرا مونتغمري-ويتفيلد — — مؤكَّد 12,450.00 0.00":
+          - gridcell "REQ-2026-004821"
           - gridcell "ألكسندرا مونتغمري-ويتفيلد"
           - gridcell "—"
           - gridcell "—"
           - gridcell "مؤكَّد"
           - gridcell "12,450.00"
           - gridcell "0.00"
-        - row "أبريل 2027 · 14 حجزًا":
-          - rowheader "أبريل 2027 · 14 حجزًا":
-            - button "أبريل 2027 · 14 حجزًا"
+        - row "أبريل 2027 · 14 طلبًا":
+          - rowheader "أبريل 2027 · 14 طلبًا":
+            - button "أبريل 2027 · 14 طلبًا"
   - paragraph: الأسهم للتنقل بين الخلايا، Enter للتعديل، Home/End لأول وآخر خلية في الصف.
 - region "English":
   - paragraph: Advanced data grid
-  - region "Bookings grid":
-    - grid "Bookings by month (248)":
-      - caption: Bookings by month (248)
+  - region "Requests grid":
+    - grid "Requests by month (248)":
+      - caption: Requests by month (248)
       - rowgroup:
-        - row "Booking Client Venue Guests Status Paid (EGP) Due (EGP)":
-          - columnheader "Booking"
-          - columnheader "Client"
-          - columnheader "Venue"
-          - columnheader "Guests"
+        - row "Request Requester Project Units Status Paid (¤) Due (¤)":
+          - columnheader "Request"
+          - columnheader "Requester"
+          - columnheader "Project"
+          - columnheader "Units"
           - columnheader "Status"
-          - columnheader "Paid (EGP)"
-          - columnheader "Due (EGP)"
+          - columnheader "Paid (¤)"
+          - columnheader "Due (¤)"
       - rowgroup:
-        - row "March 2027 · 3 bookings · 102,300.00 due":
-          - rowheader "March 2027 · 3 bookings · 102,300.00 due":
-            - button "March 2027 · 3 bookings · 102,300.00 due" [expanded]
-        - row "BK-2026-004812 Mona El-Sayed Grand Nile Hall 180 Confirmed 24,300.00 56,700.00":
-          - gridcell "BK-2026-004812"
-          - gridcell "Mona El-Sayed"
-          - gridcell "Grand Nile Hall"
+        - row "March 2027 · 3 requests · 102,300.00 due":
+          - rowheader "March 2027 · 3 requests · 102,300.00 due":
+            - button "March 2027 · 3 requests · 102,300.00 due" [expanded]
+        - row "REQ-2026-004812 Layla Hassan Project Atlas 180 Confirmed 24,300.00 56,700.00":
+          - gridcell "REQ-2026-004812"
+          - gridcell "Layla Hassan"
+          - gridcell "Project Atlas"
           - gridcell "180"
           - gridcell "Confirmed"
           - gridcell "24,300.00"
           - gridcell "56,700.00"
-        - row "BK-2026-004815 Elite Conferences Ltd. Zamalek Garden 120 In review 0.00 45,600.00":
-          - gridcell "BK-2026-004815"
-          - gridcell "Elite Conferences Ltd."
-          - gridcell "Zamalek Garden"
+        - row "REQ-2026-004815 Example Organization Ltd. Project Cedar 120 In review 0.00 45,600.00":
+          - gridcell "REQ-2026-004815"
+          - gridcell "Example Organization Ltd."
+          - gridcell "Project Cedar"
           - gridcell "120"
           - gridcell "In review"
           - gridcell "0.00"
           - gridcell "45,600.00"
-        - row "BK-2026-004821 Alexandra Montgomery-Whitfield — — Confirmed 12,450.00 0.00":
-          - gridcell "BK-2026-004821"
+        - row "REQ-2026-004821 Alexandra Montgomery-Whitfield — — Confirmed 12,450.00 0.00":
+          - gridcell "REQ-2026-004821"
           - gridcell "Alexandra Montgomery-Whitfield"
           - gridcell "—"
           - gridcell "—"
           - gridcell "Confirmed"
           - gridcell "12,450.00"
           - gridcell "0.00"
-        - row "April 2027 · 14 bookings":
-          - rowheader "April 2027 · 14 bookings":
-            - button "April 2027 · 14 bookings"
+        - row "April 2027 · 14 requests":
+          - rowheader "April 2027 · 14 requests":
+            - button "April 2027 · 14 requests"
   - paragraph: Arrow keys move between cells, Enter edits, Home/End jump to the row's first/last cell.

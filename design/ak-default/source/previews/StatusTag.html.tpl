@@ -7,7 +7,7 @@
   <span class="ak-status caption" data-tone="danger" data-ak-component="StatusTag" data-ak-variant="danger">{{t:ملغى|Canceled}}</span>
   <span class="ak-status caption" data-tone="info" data-ak-component="StatusTag" data-ak-variant="info">{{t:قيد المراجعة|In review}}</span>
   <span class="ak-status caption" data-tone="accent" data-ak-component="StatusTag" data-ak-variant="accent">{{t:جديد|New}}</span>
-  <span class="ak-status caption" data-tone="premium" data-ak-component="StatusTag" data-ak-variant="premium">{{icon:star}}{{t:باقة بلاتينية|Platinum package}}</span>
+  <span class="ak-status caption" data-tone="premium" data-ak-component="StatusTag" data-ak-variant="premium">{{icon:star}}{{t:خطة متقدمة|Advanced plan}}</span>
   <span class="ak-status caption" data-ak-component="StatusTag" data-ak-variant="neutral">{{t:مسودة|Draft}}</span>
 </div>
 <div class="pv-row">
@@ -17,5 +17,5 @@
 </div>
 <!--/PANEL-->
 <!--MODES-->
-<div class="pv-row"><span class="ak-status caption" data-tone="success">Confirmed</span><span class="ak-status caption" data-tone="warning">Awaiting</span><span class="ak-status caption" data-tone="danger">Canceled</span><span class="ak-status caption" data-tone="info">In review</span><span class="ak-status caption" data-tone="premium">Platinum</span></div>
+<div class="pv-row"><span class="ak-status caption" data-tone="success">Confirmed</span><span class="ak-status caption" data-tone="warning">Awaiting</span><span class="ak-status caption" data-tone="danger">Canceled</span><span class="ak-status caption" data-tone="info">In review</span><span class="ak-status caption" data-tone="premium">Advanced</span></div>
 <!--/MODES-->

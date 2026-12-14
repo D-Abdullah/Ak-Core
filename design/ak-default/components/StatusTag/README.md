@@ -1,6 +1,6 @@
 State of an object as text, with tone and dot or icon. Color is never the only cue.
 
-- **Use it for:** Booking, payment, sync status in rows and headers.
+- **Use it for:** Request, payment, sync status in rows and headers.
 - **Don't use it for:** Actions (Button) or filters (Chip, Batch 2).
 - **Platforms:** all · **ARIA pattern:** none (text + icon) · **Angular:** standalone component · **React Native:** View + Text
 
@@ -10,8 +10,8 @@ State of an object as text, with tone and dot or icon. Color is never the only c
 | --- | --- |
 | success / warning / danger / info | Feedback tones. |
 | accent | New. |
-| premium | Signature fill (packages). |
-| neutral | Draft, archived, booked: no data-tone (or data-tone="neutral") gives the neutral pill, never plain text. |
+| premium | Signature fill (plans). |
+| neutral | Draft, archived, taken: no data-tone (or data-tone="neutral") gives the neutral pill, never plain text. |
 
 **Attributes**
 

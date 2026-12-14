@@ -36,7 +36,7 @@ Web sizes are fluid between 360 and 1440 viewport widths (`var(--font-size-<styl
 
 - Wrap Latin brand names inside Arabic in `<bdi>`; phones, emails, amounts and codes in `<bdi class="ak-ltr">` (no wrapping) or `.ak-ltr-wrap` for long URLs.
 - Western digits (0–9) are the default in both languages for UI, data and prices; a product may switch Arabic locales to Arabic-Indic digits (٠–٩) through its i18n formatter, never by changing fonts.
-- Tables, prices, timers and KPIs use `.ak-num` (tabular, lining figures). Currency format follows `Intl.NumberFormat` for the locale (`EGP 12,450.00` in English, `12,450.00 ج.م.` in Arabic — DS-43).
+- Tables, prices, timers and KPIs use `.ak-num` (tabular, lining figures). Currency format follows `Intl.NumberFormat` for the locale (`¤12,450.00` in English, `12,450.00 ¤` in Arabic for the sample currency `XXX` — DS-43; products set their own currency).
 
 ## Measure and links
 

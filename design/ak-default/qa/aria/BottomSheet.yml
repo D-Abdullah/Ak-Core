@@ -1,22 +1,22 @@
 - region "العربية":
   - paragraph: لوحة سفلية
   - main
-  - dialog "تغيير عدد الضيوف":
-    - heading "تغيير عدد الضيوف" [level=2]
+  - dialog "تغيير عدد الوحدات":
+    - heading "تغيير عدد الوحدات" [level=2]
     - button "إغلاق"
     - button "تقليل"
-    - spinbutton "عدد الضيوف": "180"
+    - spinbutton "عدد الوحدات": "180"
     - button "زيادة"
-    - text: السعر الجديد 81,000 ج.م.
+    - text: الإجمالي الجديد ‏81,000 ¤
     - button "حفظ العدد الجديد"
 - region "English":
   - paragraph: Bottom sheet
   - main
-  - dialog "Change guest count":
-    - heading "Change guest count" [level=2]
+  - dialog "Change unit count":
+    - heading "Change unit count" [level=2]
     - button "Close"
     - button "Decrease"
-    - spinbutton "Guests": "180"
+    - spinbutton "Units": "180"
     - button "Increase"
-    - text: New total EGP 81,000
+    - text: New total ¤81,000
     - button "Save new count"

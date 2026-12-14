@@ -1,18 +1,18 @@
 - region "العربية":
   - paragraph: رأي العملاء
-  - figure "عميل مثال (نص تجريبي) حفل زفاف · مارس 2027":
+  - figure "عميل مثال (نص تجريبي) فريق العمليات · مارس 2027":
     - img "5 من 5"
     - blockquote:
-      - paragraph: عرفنا السعر النهائي من أول يوم، والمنسق رد على كل سؤال قبل الحفل.
+      - paragraph: عرفنا التكلفة النهائية من أول يوم، وفريق الدعم رد على كل سؤال قبل الإطلاق.
     - paragraph: عميل مثال (نص تجريبي)
-    - paragraph: حفل زفاف · مارس 2027
-    - paragraph: مراجعة موثقة بعد الحجز — استبدلها بمراجعة حقيقية
+    - paragraph: فريق العمليات · مارس 2027
+    - paragraph: مراجعة موثقة بعد الاستخدام — استبدلها بمراجعة حقيقية
 - region "English":
   - paragraph: Testimonial
-  - figure "Sample client (placeholder text) Wedding · March 2027":
+  - figure "Sample client (placeholder text) Operations team · March 2027":
     - img "5 out of 5"
     - blockquote:
-      - paragraph: We knew the final price from day one, and the coordinator answered every question before the party.
+      - paragraph: We knew the final cost from day one, and the support team answered every question before launch.
     - paragraph: Sample client (placeholder text)
-    - paragraph: Wedding · March 2027
-    - paragraph: Verified after booking — replace with a real review
+    - paragraph: Operations team · March 2027
+    - paragraph: Verified after use — replace with a real review

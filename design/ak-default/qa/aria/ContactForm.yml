@@ -9,21 +9,21 @@
           - link "رقم الجوال ناقص":
             - /url: "#contactform-ar-p"
         - listitem:
-          - link "اختر تاريخ المناسبة":
+          - link "اختر تاريخ البدء":
             - /url: "#contactform-ar-d"
     - text: الاسم
-    - textbox "الاسم": منى السيد
+    - textbox "الاسم": ليلى حسن
     - text: رقم الجوال
-    - 'button "الدولة: مصر +20"': EG +20
-    - textbox "رقم الجوال" [invalid]: 100 000
-    - paragraph: "أكمل الرقم: 10 أرقام بعد +20"
-    - text: تاريخ المناسبة
-    - textbox "تاريخ المناسبة" [invalid]:
+    - 'button "الدولة: دولة المثال أ +00"': XA +00
+    - textbox "رقم الجوال" [invalid]: 000 000
+    - paragraph: "أكمل الرقم: 10 أرقام بعد +00"
+    - text: تاريخ البدء
+    - textbox "تاريخ البدء" [invalid]:
       - /placeholder: DD/MM/YYYY
     - paragraph: يوم/شهر/سنة
     - paragraph: اختر تاريخًا لنتحقق من التوفر
-    - text: عدد الضيوف (اختياري)
-    - textbox "عدد الضيوف (اختياري)": "180"
+    - text: عدد الوحدات (اختياري)
+    - textbox "عدد الوحدات (اختياري)": "180"
     - group "كيف نتواصل معك؟":
       - text: كيف نتواصل معك؟
       - radio "تطبيق مراسلة" [checked]
@@ -47,21 +47,21 @@
           - link "Mobile number is incomplete":
             - /url: "#contactform-en-p"
         - listitem:
-          - link "Choose the event date":
+          - link "Choose the start date":
             - /url: "#contactform-en-d"
     - text: Name
-    - textbox "Name": Mona El-Sayed
+    - textbox "Name": Layla Hassan
     - text: Mobile number
-    - 'button "Country: Egypt +20"': EG +20
-    - textbox "Mobile number" [invalid]: 100 000
-    - paragraph: "Complete the number: 10 digits after +20"
-    - text: Event date
-    - textbox "Event date" [invalid]:
+    - 'button "Country: Example country A +00"': XA +00
+    - textbox "Mobile number" [invalid]: 000 000
+    - paragraph: "Complete the number: 10 digits after +00"
+    - text: Start date
+    - textbox "Start date" [invalid]:
       - /placeholder: DD/MM/YYYY
     - paragraph: DD/MM/YYYY
     - paragraph: Choose a date so we can check availability
-    - text: Guests (optional)
-    - textbox "Guests (optional)": "180"
+    - text: Units (optional)
+    - textbox "Units (optional)": "180"
     - group "How should we contact you?":
       - text: How should we contact you?
       - radio "Messaging app" [checked]

@@ -16,7 +16,7 @@ Bottom navigation between 3–5 top-level destinations; icon and label always.
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | expo-router Tabs | RN |  |
-| tabBarAccessibilityLabel | "Bookings, 2 new" |  |
+| tabBarAccessibilityLabel | "Requests, 2 new" |  |
 
 **States**
 
@@ -24,7 +24,7 @@ Bottom navigation between 3–5 top-level destinations; icon and label always.
 | --- | --- |
 | re-tap | Scrolls to top / pops to root. |
 
-**Accessibility** — Role: navigation with aria-current="page" on the current item (web) / tab bar (native) Keyboard: Tab moves through items; Enter activates; order = visual order. Screen reader: "Bookings, current page" (web); "Bookings, tab, 2 of 4, selected" (native).
+**Accessibility** — Role: navigation with aria-current="page" on the current item (web) / tab bar (native) Keyboard: Tab moves through items; Enter activates; order = visual order. Screen reader: "Requests, current page" (web); "Requests, tab, 2 of 4, selected" (native).
 
 **Forced colours** — The current tab keeps its top bar in Highlight, so it is not marked by colour and weight alone.
 

@@ -6,9 +6,9 @@
     - option "7:00 م"
     - option "7:30 م"
     - option "8:00 م" [selected]
-    - option "8:30 م محجوز" [disabled]
+    - option "8:30 م مشغول" [disabled]
     - option "9:00 م"
-  - paragraph: بتوقيت القاهرة. يعادل 9:00 م بتوقيت الرياض.
+  - paragraph: بالتوقيت العالمي المنسق (UTC). يعادل 9:00 م بتوقيت UTC+1.
 - region "English":
   - paragraph: Time picker
   - text: Start time
@@ -17,6 +17,6 @@
     - option "7:00 PM"
     - option "7:30 PM"
     - option "8:00 PM" [selected]
-    - option "8:30 PM Booked" [disabled]
+    - option "8:30 PM Taken" [disabled]
     - option "9:00 PM"
-  - paragraph: Cairo time. Same as 9:00 PM Riyadh time.
+  - paragraph: Coordinated Universal Time (UTC). Same as 9:00 PM at UTC+1.

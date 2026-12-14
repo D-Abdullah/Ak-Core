@@ -6,12 +6,12 @@
     - 'button "إزالة الحالة: مؤكَّد"'
     - text: مارس 2027
     - button "إزالة مارس 2027"
-    - text: "القاعة: قاعة النيل الكبرى وتراس الحديقة المطل على النهر"
-    - 'button "إزالة القاعة: قاعة النيل الكبرى وتراس الحديقة المطل على النهر"'
+    - text: "المشروع: مشروع أطلس للتقارير السنوية ومراجعة البيانات المشتركة"
+    - 'button "إزالة المشروع: مشروع أطلس للتقارير السنوية ومراجعة البيانات المشتركة"'
     - button "مسح عوامل التصفية"
-  - status: 12 حجزًا
-  - dialog "تصفية الحجوزات":
-    - heading "تصفية الحجوزات" [level=3]
+  - status: 12 طلبًا
+  - dialog "تصفية الطلبات":
+    - heading "تصفية الطلبات" [level=3]
     - group "الحالة":
       - text: الحالة
       - checkbox "مؤكَّد (12)" [checked]
@@ -21,7 +21,7 @@
       - checkbox "ملغى (1)"
       - text: ملغى (1)
     - button "مسح عوامل التصفية"
-    - button "عرض 12 حجزًا"
+    - button "عرض 12 طلبًا"
 - region "English":
   - paragraph: Filters
   - button "Filter , 3 active" [expanded]
@@ -30,12 +30,12 @@
     - 'button "Remove Status: Confirmed"'
     - text: March 2027
     - button "Remove March 2027"
-    - text: "Venue: Grand Nile Ballroom and Riverside Garden Terrace"
-    - 'button "Remove Venue: Grand Nile Ballroom and Riverside Garden Terrace"'
+    - text: "Project: Project Atlas annual reporting and shared data review"
+    - 'button "Remove Project: Project Atlas annual reporting and shared data review"'
     - button "Clear filters"
-  - status: 12 bookings
-  - dialog "Filter bookings":
-    - heading "Filter bookings" [level=3]
+  - status: 12 requests
+  - dialog "Filter requests":
+    - heading "Filter requests" [level=3]
     - group "Status":
       - text: Status
       - checkbox "Confirmed (12)" [checked]
@@ -45,4 +45,4 @@
       - checkbox "Canceled (1)"
       - text: Canceled (1)
     - button "Clear filters"
-    - button "Show 12 bookings"
+    - button "Show 12 requests"

@@ -9,8 +9,8 @@ Moves through long lists. Admin: numbered pages + range + page size. Web: load m
 | Variant | Use when |
 | --- | --- |
 | numbered (Admin) | "Showing 21–40 of 248", prev/next, first/last, gaps; page size select. |
-| load more (Web) | Count + "Show 24 more venues"; focus moves to the first new item. |
-| end marker (APP) | "That's all 180 bookings". |
+| load more (Web) | Count + "Show 24 more projects"; focus moves to the first new item. |
+| end marker (APP) | "That's all 180 requests". |
 
 **Attributes**
 

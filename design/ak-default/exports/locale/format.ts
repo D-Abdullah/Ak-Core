@@ -2,12 +2,12 @@
 export type Lang = 'ar' | 'en';
 const TAG: Record<Lang, string> = { ar: 'ar-EG-u-nu-latn', en: 'en-GB' };
 /** "8:00 PM" / "8:00 م" — en-GB with a 12-hour clock and an upper-case day period. */
-export function formatTime(d: Date, lang: Lang, timeZone = 'Africa/Cairo'): string {
+export function formatTime(d: Date, lang: Lang, timeZone = 'UTC'): string {
   const s = new Intl.DateTimeFormat(TAG[lang], { hour: 'numeric', minute: '2-digit', hourCycle: 'h12', timeZone }).format(d);
   return lang === 'en' ? s.replace(/(am|pm)$/, (m) => m.toUpperCase()) : s;
 }
 /** "Sun 14 Mar 2027" / "الأحد 14 مارس 2027" — no comma after the weekday. */
-export function formatDate(d: Date, lang: Lang, timeZone = 'Africa/Cairo'): string {
+export function formatDate(d: Date, lang: Lang, timeZone = 'UTC'): string {
   const parts = new Intl.DateTimeFormat(TAG[lang], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone }).formatToParts(d);
   return parts.map((p, i) => (p.type === 'literal' && i > 0 && parts[i - 1].type === 'weekday' ? ' ' : p.value)).join('');
 }

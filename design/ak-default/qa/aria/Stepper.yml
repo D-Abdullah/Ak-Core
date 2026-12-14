@@ -1,17 +1,17 @@
 - region "العربية":
   - paragraph: خطوات
   - paragraph: الخطوة 3 من 4
-  - list "خطوات الحجز":
-    - listitem: التاريخ والقاعة مكتملة
-    - listitem: الضيوف ينقص رقم جوال واحد
+  - list "خطوات الطلب":
+    - listitem: التاريخ والمشروع مكتملة
+    - listitem: الوحدات ينقص رقم جوال واحد
     - listitem: الدفع الحالية
     - listitem: التأكيد لم تبدأ
 - region "English":
   - paragraph: Stepper
   - paragraph: Step 3 of 4
-  - list "Booking steps":
-    - listitem: Date and venue Complete
-    - listitem: Guests One phone number missing
+  - list "Request steps":
+    - listitem: Date and project Complete
+    - listitem: Units One phone number missing
     - listitem: Payment Current
     - listitem: Confirmation Not started
 - text: light

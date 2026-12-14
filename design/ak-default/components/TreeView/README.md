@@ -1,6 +1,6 @@
 Navigable hierarchy with expand/collapse and selection.
 
-- **Use it for:** Branches › halls, categories, folders in Admin.
+- **Use it for:** Regions › projects, categories, folders in Admin.
 - **Don't use it for:** Two levels or less (grouped list).
 - **Platforms:** Admin · **ARIA pattern:** tree · **Angular:** @angular/aria tree · **React Native:** —
 

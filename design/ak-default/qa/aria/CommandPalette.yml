@@ -1,7 +1,7 @@
 - region "العربية":
   - paragraph: لوحة الأوامر
   - dialog "لوحة الأوامر":
-    - combobox "ابحث عن صفحة أو إجراء أو حجز" [expanded]: فات
+    - combobox "ابحث عن صفحة أو إجراء أو طلب" [expanded]: فات
     - text: Esc
     - listbox "النتائج":
       - group "الصفحات":
@@ -18,14 +18,14 @@
           - text: إنشاء
           - mark: فات
           - text: ورة
-      - group "الحجوزات":
-        - text: الحجوزات
-        - option "BK-2026-004812 · فاتورة 24,300.00 ج.م."
+      - group "الطلبات":
+        - text: الطلبات
+        - option "REQ-2026-004812 · فاتورة ‏24,300.00 ¤"
     - text: ↑ ↓ للتنقل Enter للفتح Esc للإغلاق
 - region "English":
   - paragraph: Command palette
   - dialog "Command palette":
-    - combobox "Search pages, actions or bookings" [expanded]: inv
+    - combobox "Search pages, actions or requests" [expanded]: inv
     - text: Esc
     - listbox "Results":
       - group "Pages":
@@ -42,7 +42,7 @@
           - text: Create
           - mark: inv
           - text: oice
-      - group "Bookings":
-        - text: Bookings
-        - option "BK-2026-004812 · Invoice EGP 24,300.00"
+      - group "Requests":
+        - text: Requests
+        - option "REQ-2026-004812 · Invoice ¤24,300.00"
     - text: ↑ ↓ to move Enter to open Esc to close

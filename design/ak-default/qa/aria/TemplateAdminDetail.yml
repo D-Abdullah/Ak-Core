@@ -8,44 +8,44 @@
           - link "نظرة عامة":
             - /url: "#"
         - listitem:
-          - link "الحجوزات":
+          - link "الطلبات":
             - /url: "#"
   - main:
     - navigation "مسار التنقل":
       - list:
         - listitem:
-          - link "الحجوزات":
+          - link "الطلبات":
             - /url: "#"
-        - listitem: BK-2026-004812
-    - heading "حفل زفاف · منى السيد" [level=1]
+        - listitem: REQ-2026-004812
+    - heading "مراجعة التقرير السنوي · ليلى حسن" [level=1]
     - paragraph: مؤكَّد
     - button "إرسال تذكير"
     - button "تسجيل دفعة"
     - button "إجراءات أخرى"
     - status:
       - strong: الدفعة الثانية مستحقة خلال 3 أيام
-      - paragraph: 28,350.00 ج.م. قبل 7 مارس.
-    - tablist "تفاصيل الحجز":
+      - paragraph: ‏28,350.00 ¤ قبل 7 مارس.
+    - tablist "تفاصيل الطلب":
       - tab "نظرة عامة" [selected]
-      - tab "الضيوف 180"
+      - tab "الوحدات 180"
       - tab "المدفوعات"
     - tabpanel "نظرة عامة":
-      - term: القاعة
-      - definition: قاعة النيل الكبرى
+      - term: المشروع
+      - definition: مشروع أطلس
       - term: التاريخ
       - definition: الأحد 14 مارس 2027، 8:00 م
       - term: الجوال
-      - definition: +20 100 000 0000
+      - definition: +00 000 000 0000
       - term: الإجمالي
-      - definition: 81,000.00 ج.م.
+      - definition: ‏81,000.00 ¤
     - complementary:
       - heading "النشاط" [level=2]
       - list:
         - listitem:
-          - paragraph: دفعة أولى 24,300 ج.م.
+          - paragraph: دفعة أولى ‏24,300 ¤
           - time: 28 نوفمبر
         - listitem:
-          - paragraph: تم إنشاء الحجز
+          - paragraph: تم إنشاء الطلب
           - time: 28 نوفمبر
 - region "English":
   - paragraph: Admin detail template
@@ -57,42 +57,42 @@
           - link "Overview":
             - /url: "#"
         - listitem:
-          - link "Bookings":
+          - link "Requests":
             - /url: "#"
   - main:
     - navigation "Breadcrumb":
       - list:
         - listitem:
-          - link "Bookings":
+          - link "Requests":
             - /url: "#"
-        - listitem: BK-2026-004812
-    - heading "Wedding · Mona El-Sayed" [level=1]
+        - listitem: REQ-2026-004812
+    - heading "Annual report review · Layla Hassan" [level=1]
     - paragraph: Confirmed
     - button "Send reminder"
     - button "Record payment"
     - button "More actions"
     - status:
       - strong: Second payment due in 3 days
-      - paragraph: EGP 28,350.00 by 7 March.
-    - tablist "Booking details":
+      - paragraph: ¤28,350.00 by 7 March.
+    - tablist "Request details":
       - tab "Overview" [selected]
-      - tab "Guests 180"
+      - tab "Units 180"
       - tab "Payments"
     - tabpanel "Overview":
-      - term: Venue
-      - definition: Grand Nile Hall
+      - term: Project
+      - definition: Project Atlas
       - term: Date
       - definition: Sun 14 Mar 2027, 8:00 PM
       - term: Mobile
-      - definition: +20 100 000 0000
+      - definition: +00 000 000 0000
       - term: Total
-      - definition: EGP 81,000.00
+      - definition: ¤81,000.00
     - complementary:
       - heading "Activity" [level=2]
       - list:
         - listitem:
-          - paragraph: First payment EGP 24,300
+          - paragraph: First payment ¤24,300
           - time: 28 Nov
         - listitem:
-          - paragraph: Booking created
+          - paragraph: Request created
           - time: 28 Nov

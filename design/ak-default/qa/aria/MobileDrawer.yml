@@ -9,21 +9,21 @@
           - link "الرئيسية":
             - /url: "#"
         - listitem:
-          - button "القاعات" [expanded]
+          - button "المشاريع" [expanded]
           - list:
             - listitem:
-              - link "قاعات الأفراح":
+              - link "المشاريع النشطة":
                 - /url: "#"
             - listitem:
-              - link "قاعات المؤتمرات":
+              - link "التقارير":
                 - /url: "#"
         - listitem:
-          - link "الباقات":
+          - link "الخطط":
             - /url: "#"
         - listitem:
           - link "تواصل معنا":
             - /url: "#"
-    - link "احجز موعدًا":
+    - link "اطلب عرضًا توضيحيًا":
       - /url: "#"
     - link "English":
       - /url: "#"
@@ -38,21 +38,21 @@
           - link "Home":
             - /url: "#"
         - listitem:
-          - button "Venues" [expanded]
+          - button "Projects" [expanded]
           - list:
             - listitem:
-              - link "Wedding venues":
+              - link "Active projects":
                 - /url: "#"
             - listitem:
-              - link "Conference rooms":
+              - link "Reports":
                 - /url: "#"
         - listitem:
-          - link "Packages":
+          - link "Plans":
             - /url: "#"
         - listitem:
           - link "Contact":
             - /url: "#"
-    - link "Book a visit":
+    - link "Request a demo":
       - /url: "#"
     - link "العربية":
       - /url: "#"

@@ -8,24 +8,24 @@
         - link "الرئيسية":
           - /url: "#"
       - listitem:
-        - button "القاعات" [expanded]
+        - button "المشاريع" [expanded]
       - listitem:
-        - link "الباقات":
+        - link "الخطط":
           - /url: "#"
       - listitem:
         - link "تواصل معنا":
           - /url: "#"
   - link "English":
     - /url: "#"
-  - link "احجز موعدًا":
+  - link "اطلب عرضًا توضيحيًا":
     - /url: "#"
-  - link "قاعات الأفراح من 100 إلى 400 ضيف":
+  - link "المشاريع النشطة من 100 إلى 400 عضو":
     - /url: "#"
-  - link "قاعات المؤتمرات تجهيزات صوت وعرض":
+  - link "التقارير أسبوعية ومخصصة":
     - /url: "#"
-  - link "حدائق خارجية متاحة من أكتوبر إلى مايو":
+  - link "الأرشيف الطلبات المغلقة حسب السنة":
     - /url: "#"
-  - link "كل القاعات قارن السعة والأسعار":
+  - link "كل المشاريع قارن السعة والأسعار":
     - /url: "#"
 - region "English":
   - paragraph: Top navigation
@@ -37,22 +37,22 @@
         - link "Home":
           - /url: "#"
       - listitem:
-        - button "Venues" [expanded]
+        - button "Projects" [expanded]
       - listitem:
-        - link "Packages":
+        - link "Plans":
           - /url: "#"
       - listitem:
         - link "Contact":
           - /url: "#"
   - link "العربية":
     - /url: "#"
-  - link "Book a visit":
+  - link "Request a demo":
     - /url: "#"
-  - link "Wedding venues 100 to 400 guests":
+  - link "Active projects 100 to 400 members":
     - /url: "#"
-  - link "Conference rooms Sound and projection included":
+  - link "Reports Weekly and custom":
     - /url: "#"
-  - link "Outdoor gardens Open October to May":
+  - link "Archive Closed requests by year":
     - /url: "#"
-  - link "All venues Compare capacity and prices":
+  - link "All projects Compare capacity and prices":
     - /url: "#"

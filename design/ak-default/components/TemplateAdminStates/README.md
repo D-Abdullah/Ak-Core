@@ -26,12 +26,12 @@ Every non-ready state of the Admin list page: loading, first use, no results, lo
 | --- | --- |
 | ready | TemplateAdminList. |
 | loading | aria-busy on the table region; status text announced. |
-| first-use | Empty list, primary action Add a booking. |
+| first-use | Empty list, primary action Add a request. |
 | no-results | Filters kept; Clear filters. |
 | load-failed | role=alert; Reload; support reference. |
 | no-access | Reason and Request access. |
 
-**Accessibility** — Role: region per state; role=status for loading/no-results counts; role=alert for load failure Keyboard: Focus stays where it was; actions reachable by Tab. Screen reader: "Loading bookings", "0 results" announced politely; load failure assertively.
+**Accessibility** — Role: region per state; role=status for loading/no-results counts; role=alert for load failure Keyboard: Focus stays where it was; actions reachable by Tab. Screen reader: "Loading requests", "0 results" announced politely; load failure assertively.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 

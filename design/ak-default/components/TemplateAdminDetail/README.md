@@ -8,7 +8,7 @@ Admin record page: status in the head, primary + split actions, risk alert, tabs
 
 | Variant | Use when |
 | --- | --- |
-| booking | Payment risk alert. |
+| request | Payment risk alert. |
 
 **Attributes**
 

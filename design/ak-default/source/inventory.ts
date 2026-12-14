@@ -102,13 +102,15 @@ export const INVENTORY: Inv[] = [
   I('DataGridAdvanced', 7, 'Admin', 'grid (arrow keys) + rowgroup', 'CDK table + roving cell focus', '—'),
   I('LocaleReference', 7, 'all', 'table', 'Intl pipes (DatePipe, CurrencyPipe with locale)', 'Intl (Hermes)'),
   I('TemplateWebHome', 7, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
-  I('TemplateVenueDetail', 7, 'Web', 'main + complementary', 'route + standalone components', '—'),
-  I('TemplateBookingFlow', 7, 'Web · APP', 'form + list (steps)', 'route + reactive forms', 'stack screens'),
+  I('TemplateDetail', 7, 'Web', 'main + complementary', 'route + standalone components', '—'),
+  I('TemplateFlow', 7, 'Web · APP', 'form + list (steps)', 'route + reactive forms', 'stack screens'),
   I('TemplateAdminList', 7, 'Admin', 'navigation + main', 'route + CDK table', '—'),
   I('TemplateAdminDetail', 7, 'Admin', 'navigation + main + complementary', 'route', '—'),
   I('TemplateAppHome', 7, 'APP', 'screen', '—', 'expo-router screen'),
   I('TemplateAdminDetailStates', 8, 'Admin', 'region per state; status/alert live regions', 'state templates', '—'),
   I('TemplateAdminStates', 8, 'Admin', 'region per state; status/alert live regions', 'state templates', '—'),
-  I('TemplateBookingStates', 8, 'Web', 'alert / status; error summary links to fields', 'state templates', '—'),
+  I('TemplateFlowStates', 8, 'Web', 'alert / status; error summary links to fields', 'state templates', '—'),
   I('TemplateAppStates', 8, 'APP', 'status live region', '—', 'expo-router screen states'),
+  // 1.0.0 content pass (CONFLICT-PREP-023, owner 2026-12-13): domain-free requirements document page; new in 1.0.0, so IMPLEMENTED until approved
+  I('TemplateDocument', 9, 'Web', 'main + region per table (caption, row/column headers)', 'route + standalone components', '—'),
 ];

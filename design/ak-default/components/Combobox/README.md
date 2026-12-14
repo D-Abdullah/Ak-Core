@@ -1,6 +1,6 @@
 Text input with a filtered listbox (autocomplete).
 
-- **Use it for:** Long lists: cities, guests, venues.
+- **Use it for:** Long lists: documents, members, projects.
 - **Don't use it for:** Fewer than ~15 fixed options (Select).
 - **Platforms:** Web · Admin · APP · **ARIA pattern:** combobox + listbox · **Angular:** @angular/aria combobox + listbox, CDK overlay · **React Native:** TextInput + FlatList sheet
 

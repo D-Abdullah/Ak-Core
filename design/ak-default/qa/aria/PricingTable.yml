@@ -1,94 +1,94 @@
 - region "العربية":
   - paragraph: جدول الأسعار
-  - heading "باقات الحفلات" [level=2]
-  - group "عدد الضيوف":
-    - text: عدد الضيوف
+  - heading "الخطط" [level=2]
+  - group "عدد الوحدات":
+    - text: عدد الوحدات
     - radio "حتى 150" [checked]
     - text: حتى 150
     - radio "حتى 400"
     - text: حتى 400
-  - region "مقارنة الباقات":
-    - table "مقارنة الباقات لحتى 150 ضيفًا":
-      - caption: مقارنة الباقات لحتى 150 ضيفًا
+  - region "مقارنة الخطط":
+    - table "مقارنة الخطط لحتى 150 وحدة":
+      - caption: مقارنة الخطط لحتى 150 وحدة
       - rowgroup:
-        - row "الأساسية 280 ج.م. للضيف الذهبية الأكثر حجزًا 450 ج.م. للضيف البلاتينية 720 ج.م. للضيف":
+        - row "الأساسية ‏280 ¤ للوحدة القياسية الأكثر اختيارًا ‏450 ¤ للوحدة المتقدمة ‏720 ¤ للوحدة":
           - cell
-          - columnheader "الأساسية 280 ج.م. للضيف"
-          - columnheader "الذهبية الأكثر حجزًا 450 ج.م. للضيف"
-          - columnheader "البلاتينية 720 ج.م. للضيف"
+          - columnheader "الأساسية ‏280 ¤ للوحدة"
+          - columnheader "القياسية الأكثر اختيارًا ‏450 ¤ للوحدة"
+          - columnheader "المتقدمة ‏720 ¤ للوحدة"
       - rowgroup:
-        - row "مدة القاعة 4 ساعات 6 ساعات 8 ساعات":
-          - rowheader "مدة القاعة"
+        - row "مدة الدعم 4 ساعات 6 ساعات 8 ساعات":
+          - rowheader "مدة الدعم"
           - cell "4 ساعات"
           - cell "6 ساعات"
           - cell "8 ساعات"
-        - row "الضيافة مشروبات عشاء كامل عشاء + بوفيه حلويات":
-          - rowheader "الضيافة"
-          - cell "مشروبات"
-          - cell "عشاء كامل"
-          - cell "عشاء + بوفيه حلويات"
-        - row "التصوير غير مشمول 6 ساعات فيديو + صور":
-          - rowheader "التصوير"
+        - row "التقارير تقارير شهرية تقارير كاملة تقارير أسبوعية + مخصصة":
+          - rowheader "التقارير"
+          - cell "تقارير شهرية"
+          - cell "تقارير كاملة"
+          - cell "تقارير أسبوعية + مخصصة"
+        - row "التصدير غير مشمول CSV CSV + PDF":
+          - rowheader "التصدير"
           - cell "غير مشمول"
-          - cell "6 ساعات"
-          - cell "فيديو + صور"
+          - cell "CSV"
+          - cell "CSV + PDF"
       - rowgroup:
-        - row "اختيار الأساسية اختيار الذهبية اختيار البلاتينية":
+        - row "اختيار الأساسية اختيار القياسية اختيار المتقدمة":
           - cell
           - cell "اختيار الأساسية":
             - link "اختيار الأساسية":
               - /url: "#"
-          - cell "اختيار الذهبية":
-            - link "اختيار الذهبية":
+          - cell "اختيار القياسية":
+            - link "اختيار القياسية":
               - /url: "#"
-          - cell "اختيار البلاتينية":
-            - link "اختيار البلاتينية":
+          - cell "اختيار المتقدمة":
+            - link "اختيار المتقدمة":
               - /url: "#"
-  - paragraph: الأسعار شاملة الضريبة. الحد الأدنى 50 ضيفًا.
+  - paragraph: الأسعار شاملة الضريبة. الحد الأدنى 50 وحدة.
 - region "English":
   - paragraph: Pricing table
-  - heading "Celebration packages" [level=2]
-  - group "Guest count":
-    - text: Guest count
+  - heading "Plans" [level=2]
+  - group "Unit count":
+    - text: Unit count
     - radio "Up to 150" [checked]
     - text: Up to 150
     - radio "Up to 400"
     - text: Up to 400
-  - region "Package comparison":
-    - table "Package comparison for up to 150 guests":
-      - caption: Package comparison for up to 150 guests
+  - region "Plan comparison":
+    - table "Plan comparison for up to 150 units":
+      - caption: Plan comparison for up to 150 units
       - rowgroup:
-        - row "Essential EGP 280 per guest Gold Most booked EGP 450 per guest Platinum EGP 720 per guest":
+        - row "Basic ¤280 per unit Standard Most chosen ¤450 per unit Advanced ¤720 per unit":
           - cell
-          - columnheader "Essential EGP 280 per guest"
-          - columnheader "Gold Most booked EGP 450 per guest"
-          - columnheader "Platinum EGP 720 per guest"
+          - columnheader "Basic ¤280 per unit"
+          - columnheader "Standard Most chosen ¤450 per unit"
+          - columnheader "Advanced ¤720 per unit"
       - rowgroup:
-        - row "Venue time 4 hours 6 hours 8 hours":
-          - rowheader "Venue time"
+        - row "Support hours 4 hours 6 hours 8 hours":
+          - rowheader "Support hours"
           - cell "4 hours"
           - cell "6 hours"
           - cell "8 hours"
-        - row "Catering Drinks Full dinner Dinner + dessert buffet":
-          - rowheader "Catering"
-          - cell "Drinks"
-          - cell "Full dinner"
-          - cell "Dinner + dessert buffet"
-        - row "Photography Not included 6 hours Video + photos":
-          - rowheader "Photography"
+        - row "Reports Monthly reports Full reports Weekly + custom reports":
+          - rowheader "Reports"
+          - cell "Monthly reports"
+          - cell "Full reports"
+          - cell "Weekly + custom reports"
+        - row "Export Not included CSV CSV + PDF":
+          - rowheader "Export"
           - cell "Not included"
-          - cell "6 hours"
-          - cell "Video + photos"
+          - cell "CSV"
+          - cell "CSV + PDF"
       - rowgroup:
-        - row "Choose Essential Choose Gold Choose Platinum":
+        - row "Choose Basic Choose Standard Choose Advanced":
           - cell
-          - cell "Choose Essential":
-            - link "Choose Essential":
+          - cell "Choose Basic":
+            - link "Choose Basic":
               - /url: "#"
-          - cell "Choose Gold":
-            - link "Choose Gold":
+          - cell "Choose Standard":
+            - link "Choose Standard":
               - /url: "#"
-          - cell "Choose Platinum":
-            - link "Choose Platinum":
+          - cell "Choose Advanced":
+            - link "Choose Advanced":
               - /url: "#"
-  - paragraph: Prices include tax. Minimum 50 guests.
+  - paragraph: Prices include tax. Minimum 50 units.

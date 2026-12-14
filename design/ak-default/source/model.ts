@@ -67,7 +67,7 @@ export function buildRamps(brand: Brand): Record<string, Prim> {
 export const PRIMS: Record<string, Prim> = buildRamps(BRAND);
 export const ALPHA: Record<string, string> = {};
 
-// Re-skin demo brand (Batch 1 proof that components never change): deep aubergine accent, rose-gold signature,
+// Re-skin demo brand (Batch 1 proof that components never change): deep aubergine accent, dusty-rose signature,
 // cool neutral, "soft" radius personality. Brand-layer values only.
 export const DEMO_BRAND: Brand = { accentHue: 335, accentChroma: 0.1, signatureHue: 38, signatureChroma: 0.075, neutralHue: 285, neutralChroma: 0.009 };
 export const DEMO_RADIUS = { 'radius-control': '8px', 'radius-card': '12px', 'radius-dialog': '20px' };
@@ -76,7 +76,7 @@ export const DEMO_RADIUS = { 'radius-control': '8px', 'radius-card': '12px', 'ra
 // Each series keeps its hue family across modes (dark hue within ±15° of light).
 export const VIZ: { light: LCH; dark: LCH; name: string }[] = [
   { light: [0.5, 0.085, 208], dark: [0.72, 0.09, 208], name: 'ink-teal (accent)' },
-  { light: [0.65, 0.1351, 100], dark: [0.82, 0.12, 90], name: 'olive gold' },
+  { light: [0.65, 0.1351, 100], dark: [0.82, 0.12, 90], name: 'olive yellow' },
   { light: [0.6, 0.16, 250], dark: [0.82, 0.1, 240], name: 'azure' },
   { light: [0.4, 0.0938, 60], dark: [0.62, 0.14, 50], name: 'umber / copper' },
   { light: [0.4, 0.16, 290], dark: [0.62, 0.14, 280], name: 'indigo' },

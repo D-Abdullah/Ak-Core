@@ -30,7 +30,7 @@ Admin primary navigation with groups, counts and expandable sections; collapses 
 | rail hover / focus | bg-hover plus the name in a Tooltip beside the rail. |
 | rail count | Corner badge on the icon; read with the name. |
 
-**Accessibility** — Role: navigation Keyboard: Tab through items; sections open with Enter/Space; in the rail the tooltip shows on focus and Escape hides it. Screen reader: Item name + count ("Bookings, 12"), also in the rail.
+**Accessibility** — Role: navigation Keyboard: Tab through items; sections open with Enter/Space; in the rail the tooltip shows on focus and Escape hides it. Screen reader: Item name + count ("Requests, 12"), also in the rail.
 
 **Forced colours** — The current item (also in the collapsed rail) is drawn in SelectedItem / SelectedItemText with its start bar, not by weight or tint alone; a count inside it is drawn in the inverse pair (SelectedItemText / SelectedItem).
 

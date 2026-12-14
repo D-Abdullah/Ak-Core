@@ -15,6 +15,8 @@ TESTS=(
 "M1-forced-list-substring|build||\.ak-cal__day is reset with all: unset but has no forced-colours :focus-visible outline"
 "M2-forced-rule-no-outline|build||has no forced-colours :focus-visible outline"
 "M3-own-focus-rule-substring|build||\.ak-cal__day is reset with all: unset but has no :focus-visible rule of its own"
+"M4-own-focus-rule-in-media|build||\.ak-cal__day is reset with all: unset but has no :focus-visible rule of its own"
+"D1-domain-term-in-card|build||source/previews/Card\.html\.tpl:7: domain term \"wedding\""
 "N1-coarse-not-emulated|qa|--only Button --modes light --densities default,touch|\"rule\": \"coarse-pointer-not-emulated\""
 "N2-rtl-panel-missing|qa|--only Cover --modes light --densities default|\"rule\": \"rtl-panel-missing\""
 "N3-rtl-document-only-overflow|qa|--only Table --modes light --densities default|\"dir\": \"rtl\""

@@ -1,15 +1,15 @@
 - region "العربية":
   - paragraph: تذييل الصفحة
-  - heading "القاعات" [level=2]
+  - heading "المشاريع" [level=2]
   - list:
     - listitem:
-      - link "قاعات الأفراح":
+      - link "المشاريع النشطة":
         - /url: "#"
     - listitem:
-      - link "قاعات المؤتمرات":
+      - link "التقارير":
         - /url: "#"
     - listitem:
-      - link "حدائق خارجية":
+      - link "الأرشيف":
         - /url: "#"
   - heading "المساعدة" [level=2]
   - list:
@@ -25,7 +25,7 @@
   - heading "تواصل" [level=2]
   - list:
     - listitem:
-      - link "+20 100 000 0000":
+      - link "+00 000 000 0000":
         - /url: "#"
     - listitem:
       - link "hello@example.com":
@@ -40,16 +40,16 @@
     - /url: "#"
 - region "English":
   - paragraph: Footer
-  - heading "Venues" [level=2]
+  - heading "Projects" [level=2]
   - list:
     - listitem:
-      - link "Wedding venues":
+      - link "Active projects":
         - /url: "#"
     - listitem:
-      - link "Conference rooms":
+      - link "Reports":
         - /url: "#"
     - listitem:
-      - link "Outdoor gardens":
+      - link "Archive":
         - /url: "#"
   - heading "Help" [level=2]
   - list:
@@ -65,7 +65,7 @@
   - heading "Contact" [level=2]
   - list:
     - listitem:
-      - link "+20 100 000 0000":
+      - link "+00 000 000 0000":
         - /url: "#"
     - listitem:
       - link "hello@example.com":

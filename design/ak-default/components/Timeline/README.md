@@ -1,6 +1,6 @@
 History of one record: who did what and when, newest first.
 
-- **Use it for:** Booking activity, audit trail views.
+- **Use it for:** Request activity, audit trail views.
 - **Don't use it for:** Step progress (Stepper).
 - **Platforms:** all · **ARIA pattern:** list · **Angular:** native · **React Native:** FlatList
 

@@ -1,7 +1,7 @@
 Short request form with error summary after submit, errors at fields and a preferred contact method.
 
 - **Use it for:** Quote requests, enquiries.
-- **Don't use it for:** Long multi-step booking (use Stepper).
+- **Don't use it for:** Long multi-step requests (use Stepper).
 - **Platforms:** Web · **ARIA pattern:** form · **Angular:** forms · **React Native:** —
 
 **Variants**

@@ -1,9 +1,9 @@
 - region "العربية":
   - paragraph: بطاقة الموقع
-  - region "قاعة النيل الكبرى":
-    - img "موقع تقريبي لقاعة النيل الكبرى"
-    - heading "قاعة النيل الكبرى" [level=3]
-    - text: شارع مثال 12، الزمالك، القاهرة
+  - region "مشروع أطلس":
+    - img "موقع تقريبي لمكتب مشروع أطلس"
+    - heading "مشروع أطلس" [level=3]
+    - text: 1 شارع المثال، مدينة المثال
     - paragraph: مواقف مجانية لـ 120 سيارة · 5 دقائق من محطة المترو
     - link "الاتجاهات":
       - /url: "#"
@@ -11,10 +11,10 @@
     - paragraph: تُحمَّل الخريطة التفاعلية من مزود خارجي.
 - region "English":
   - paragraph: Map card
-  - region "Grand Nile Hall":
-    - img "Approximate location of Grand Nile Hall"
-    - heading "Grand Nile Hall" [level=3]
-    - text: 12 Example Street, Zamalek, Cairo
+  - region "Project Atlas":
+    - img "Approximate location of the Project Atlas office"
+    - heading "Project Atlas" [level=3]
+    - text: 1 Example Street, Example City
     - paragraph: Free parking for 120 cars · 5 minutes from the metro
     - link "Directions":
       - /url: "#"

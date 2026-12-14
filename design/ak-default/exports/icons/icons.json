@@ -236,7 +236,7 @@
  {
   "name": "calendar-add",
   "group": "Actions",
-  "label": "Book / add to calendar",
+  "label": "Schedule / add to calendar",
   "mirrorInRtl": false
  },
  {
@@ -428,7 +428,7 @@
  {
   "name": "ticket",
   "group": "Objects",
-  "label": "Ticket / booking",
+  "label": "Ticket / request",
   "mirrorInRtl": false
  },
  {

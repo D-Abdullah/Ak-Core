@@ -6,16 +6,16 @@
         - link "الرئيسية":
           - /url: "#"
       - listitem:
-        - link "القاعات":
+        - link "المشاريع":
           - /url: "#"
       - listitem:
-        - link "القاهرة":
+        - link "المنطقة الشمالية":
           - /url: "#"
-      - listitem: قاعة النيل الكبرى
+      - listitem: مشروع أطلس
   - navigation "مسار التنقل":
     - list:
       - listitem:
-        - link "العودة إلى القاهرة":
+        - link "العودة إلى المنطقة الشمالية":
           - /url: "#"
 - region "English":
   - paragraph: Breadcrumbs
@@ -25,14 +25,14 @@
         - link "Home":
           - /url: "#"
       - listitem:
-        - link "Venues":
+        - link "Projects":
           - /url: "#"
       - listitem:
-        - link "Cairo":
+        - link "North region":
           - /url: "#"
-      - listitem: Grand Nile Hall
+      - listitem: Project Atlas
   - navigation "Breadcrumb":
     - list:
       - listitem:
-        - link "Back to Cairo":
+        - link "Back to North region":
           - /url: "#"

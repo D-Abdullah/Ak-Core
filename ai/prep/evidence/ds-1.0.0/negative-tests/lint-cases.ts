@@ -10,6 +10,15 @@ const cases: [string, 'fail' | 'ok', string][] = [
   ['posVarLen', 'fail', '.ak-a { background-position: var(--space-8) center; }'],
   ['bgShorthandPct', 'fail', '.ak-a { background: var(--c1) url(x.png) 20% 50% / cover no-repeat; }'],
   ['bgShorthandCenter', 'ok', '.ak-a { background: var(--c1) url(x.png) center / cover no-repeat; }'],
+  // D-10 1.0.0 content pass (DT5-04): a var() position in the background/mask shorthand, after an image or next to another position token
+  ['bgShorthandVarAfterUrl', 'fail', '.ak-a { background: var(--c1) url(x.png) var(--space-8) center / cover no-repeat; }'],
+  ['maskShorthandVarAfterGrad', 'fail', '.ak-a { mask: linear-gradient(180deg, var(--c1), transparent) var(--space-8) 0 / cover no-repeat; }'],
+  ['bgShorthandVarNextToPos', 'fail', '.ak-a { background: var(--c1) top var(--space-8) no-repeat; }'],
+  ['bgShorthandVarColourFirst', 'ok', '.ak-a { background: var(--c1) center / cover no-repeat; }'],
+  ['bgShorthandVarColourOnly', 'ok', '.ak-a { background: var(--color-bg-surface); }'],
+  // DT5-05: colour-first shadow syntax; the leading colour is not the x offset
+  ['shadowColourFirstY', 'ok', '.ak-a { box-shadow: var(--color-border-strong) 0 var(--space-2) var(--space-4); }'],
+  ['shadowColourFirstX', 'fail', '.ak-a { box-shadow: var(--color-border-strong) var(--space-2) 0 0; }'],
   ['boxShadowX', 'fail', '.ak-a { box-shadow: var(--space-2) 0 0 var(--c1); }'],
   ['boxShadowXTwin', 'ok', '.ak-a { box-shadow: var(--space-2) 0 0 var(--c1); } [dir="rtl"] .ak-a { box-shadow: calc(var(--space-2) * -1) 0 0 var(--c1); }'],
   ['textShadowX', 'fail', '.ak-a { text-shadow: var(--space-2) var(--space-2) 0 var(--c1); }'],

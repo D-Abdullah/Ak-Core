@@ -1,6 +1,6 @@
-Typed time with a list of suggested slots; booked slots disabled with a reason.
+Typed time with a list of suggested slots; taken slots disabled with a reason.
 
-- **Use it for:** Event start, appointments.
+- **Use it for:** Start time, appointments.
 - **Don't use it for:** Durations (number + unit).
 - **Platforms:** all · **ARIA pattern:** listbox / spinbutton · **Angular:** @angular/aria listbox · **React Native:** platform picker
 
@@ -17,7 +17,7 @@ Typed time with a list of suggested slots; booked slots disabled with a reason.
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | role="combobox" | input |  |
-| aria-disabled | option | Booked slot with meta text. |
+| aria-disabled | option | Taken slot with meta text. |
 
 **States**
 

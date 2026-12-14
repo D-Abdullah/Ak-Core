@@ -1,32 +1,32 @@
 - region "العربية":
   - paragraph: حقل البحث
   - search:
-    - text: البحث في الحجوزات
-    - searchbox "البحث في الحجوزات"
+    - text: البحث في الطلبات
+    - searchbox "البحث في الطلبات"
     - text: /
   - search:
-    - text: البحث في الحجوزات
-    - searchbox "البحث في الحجوزات": منى
+    - text: البحث في الطلبات
+    - searchbox "البحث في الطلبات": ليلى
     - button "مسح البحث"
-    - status: 3 حجوزات
+    - status: 3 طلبات
   - search:
-    - text: البحث في الحجوزات
-    - searchbox "البحث في الحجوزات": BK-2031
+    - text: البحث في الطلبات
+    - searchbox "البحث في الطلبات": REQ-2031
     - button "مسح البحث"
-    - status: لا توجد نتائج لـ «BK-2031». تحقق من الرقم أو ابحث باسم العميل.
+    - status: لا توجد نتائج لـ «REQ-2031». تحقق من الرقم أو ابحث باسم العميل.
 - region "English":
   - paragraph: Search field
   - search:
-    - text: Search bookings
-    - searchbox "Search bookings"
+    - text: Search requests
+    - searchbox "Search requests"
     - text: /
   - search:
-    - text: Search bookings
-    - searchbox "Search bookings": Mona
+    - text: Search requests
+    - searchbox "Search requests": Layla
     - button "Clear search"
-    - status: 3 bookings
+    - status: 3 requests
   - search:
-    - text: Search bookings
-    - searchbox "Search bookings": BK-2031
+    - text: Search requests
+    - searchbox "Search requests": REQ-2031
     - button "Clear search"
-    - status: No results for "BK-2031". Check the number or search by client name.
+    - status: No results for "REQ-2031". Check the number or search by client name.

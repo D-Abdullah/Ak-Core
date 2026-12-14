@@ -1,6 +1,6 @@
 Shows where the user is in one multi-step task.
 
-- **Use it for:** Booking, onboarding, checkout (3–6 steps).
+- **Use it for:** Multi-step requests, onboarding, checkout (3–6 steps).
 - **Don't use it for:** Navigation between unrelated pages (Tabs).
 - **Platforms:** all · **ARIA pattern:** list + aria-current=step · **Angular:** CDK stepper · **React Native:** View
 

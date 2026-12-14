@@ -2,7 +2,7 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:مجموعة أزرار|Button group}}</p>
 <div class="pv-cell"><span class="pv-label">actions</span>
-<div class="ak-btngroup" role="group" aria-label="{{t:تصدير الحجوزات|Export bookings}}" data-ak-component="ButtonGroup" data-ak-variant="actions">
+<div class="ak-btngroup" role="group" aria-label="{{t:تصدير الطلبات|Export requests}}" data-ak-component="ButtonGroup" data-ak-variant="actions">
   <button class="ak-btn" data-variant="secondary">{{icon:download}}<span>CSV</span></button><button class="ak-btn" data-variant="secondary">{{icon:download}}<span>PDF</span></button><button class="ak-btn" data-variant="secondary">{{icon:share}}<span>{{t:مشاركة|Share}}</span></button>
 </div></div>
 <div class="pv-cell"><span class="pv-label">toggle (toolbar)</span>

@@ -1,0 +1,80 @@
+- region "العربية":
+  - paragraph: حالات الخطوات على الموقع
+  - region "صفحة التفاصيل أثناء التحميل":
+    - paragraph: صفحة التفاصيل أثناء التحميل
+    - status: جارٍ تحميل المشروع
+  - region "خطأ في النموذج":
+    - paragraph: خطأ في النموذج
+    - alert:
+      - strong: راجع حقلًا واحدًا قبل الدفع
+      - list:
+        - listitem:
+          - link "وافق على شروط الخدمة للمتابعة":
+            - /url: "#templateflowstates-ar-tc"
+    - checkbox "أوافق على شروط الخدمة وسياسة الإلغاء" [invalid]
+    - text: أوافق على شروط الخدمة وسياسة الإلغاء وافق على الشروط لنثبت موعدك. يمكنك قراءتها قبل الموافقة.
+    - button "دفع ‏24,300 ¤ الآن"
+  - region "فشل الدفع":
+    - paragraph: فشل الدفع
+    - alert:
+      - strong: لم يتم الدفع، ولم يُخصم أي مبلغ
+      - paragraph: رفض البنك العملية. بياناتك ما زالت في النموذج، وطلبك محفوظ لمدة 15 دقيقة.
+      - button "إعادة المحاولة"
+      - button "استخدام محفظة إلكترونية"
+  - region "الموعد لم يعد متاحًا":
+    - paragraph: الموعد لم يعد متاحًا
+    - status:
+      - strong: امتلأ يوم 14 مارس للتو
+      - paragraph: اختياراتك الأخرى محفوظة. أقرب موعد متاح في مشروع أطلس هو 21 مارس.
+      - button "اختيار 21 مارس"
+      - button "عرض التقويم"
+  - region "بدون اتصال":
+    - paragraph: بدون اتصال
+    - status:
+      - paragraph: أنت غير متصل. اختياراتك محفوظة على هذا الجهاز، ويحتاج الدفع إلى اتصال. لم يُخصم أي مبلغ.
+    - button "إعادة المحاولة"
+  - region "يلزم تسجيل الدخول":
+    - paragraph: يلزم تسجيل الدخول
+    - heading "سجّل دخولك لإكمال الطلب" [level=3]
+    - paragraph: انتهت جلستك بعد 30 دقيقة دون نشاط. اختياراتك محفوظة، لكن الموعد لم يعد محفوظًا لك؛ سنتحقق أنه ما زال متاحًا قبل الدفع.
+    - button "تسجيل الدخول"
+- region "English":
+  - paragraph: Web flow states
+  - region "Detail page loading":
+    - paragraph: Detail page loading
+    - status: Loading project
+  - region "Form error":
+    - paragraph: Form error
+    - alert:
+      - strong: Check 1 field before paying
+      - list:
+        - listitem:
+          - link "Accept the terms of service to continue":
+            - /url: "#templateflowstates-en-tc"
+    - checkbox "I accept the terms of service and cancellation policy" [invalid]
+    - text: I accept the terms of service and cancellation policy Accept the terms so we can hold your date. You can read them first.
+    - button "Pay ¤24,300 now"
+  - region "Payment failed":
+    - paragraph: Payment failed
+    - alert:
+      - strong: Payment didn't go through and nothing was charged
+      - paragraph: Your bank declined it. Your details are still in the form and your request is held for 15 minutes.
+      - button "Try again"
+      - button "Use a mobile wallet"
+  - region "Date no longer free":
+    - paragraph: Date no longer free
+    - status:
+      - strong: 14 March just filled up
+      - paragraph: Your other choices are kept. The nearest free date in Project Atlas is 21 March.
+      - button "Choose 21 March"
+      - button "Show calendar"
+  - region "Offline":
+    - paragraph: Offline
+    - status:
+      - paragraph: You're offline. Your choices are saved on this device; payment needs a connection. Nothing was charged.
+    - button "Try again"
+  - region "Sign-in required":
+    - paragraph: Sign-in required
+    - heading "Sign in to finish your request" [level=3]
+    - paragraph: Your session ended after 30 minutes without activity. Your choices are kept, but the date is no longer held for you; we'll check it's still free before you pay.
+    - button "Sign in"

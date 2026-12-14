@@ -6,13 +6,13 @@ import { AkIds } from './ids';
 export interface AkConfirmData {
   /** Set by AkDialogs.confirm(); the container's aria-labelledby/-describedby point at these. */
   ids: { title: string; body: string };
-  /** A question that names the object: "Cancel booking BK-2026-004812?" — never "Are you sure?". */
+  /** A question that names the object: "Cancel request REQ-2026-004812?" — never "Are you sure?". */
   title: string;
   /** The consequence with numbers: what is lost, what is refunded. */
   consequence: string;
-  /** Verb + noun for the destructive action: "Cancel booking". */
+  /** Verb + noun for the destructive action: "Cancel request". */
   confirmLabel: string;
-  /** Verb + noun for the safe action: "Keep booking". */
+  /** Verb + noun for the safe action: "Keep request". */
   cancelLabel: string;
   destructive?: boolean;
 }

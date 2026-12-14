@@ -3,7 +3,7 @@
   - button "بحث"
   - button "إجراءات أخرى"
   - button "إغلاق"
-  - button "تعديل الحجز"
+  - button "تعديل الطلب"
   - button "رجوع"
   - text: hover
   - button "بحث"
@@ -14,11 +14,11 @@
   - text: disabled
   - button "مشاركة (غير متاح)" [disabled]
   - text: data-size="sm"
-  - button "نسخ رقم الحجز"
+  - button "نسخ رقم الطلب"
   - text: md (density)
-  - button "نسخ رقم الحجز"
+  - button "نسخ رقم الطلب"
   - text: data-size="lg"
-  - button "نسخ رقم الحجز"
+  - button "نسخ رقم الطلب"
   - button "إضافة إلى التقويم"
   - tooltip "إضافة إلى التقويم ⌘ K"
 - region "English":
@@ -26,7 +26,7 @@
   - button "Search"
   - button "More actions"
   - button "Close"
-  - button "Edit booking"
+  - button "Edit request"
   - button "Back"
   - text: hover
   - button "Search"
@@ -37,10 +37,10 @@
   - text: disabled
   - button "Share (unavailable)" [disabled]
   - text: data-size="sm"
-  - button "Copy booking number"
+  - button "Copy request number"
   - text: md (density)
-  - button "Copy booking number"
+  - button "Copy request number"
   - text: data-size="lg"
-  - button "Copy booking number"
+  - button "Copy request number"
   - button "Add to calendar"
   - tooltip "Add to calendar ⌘ K"

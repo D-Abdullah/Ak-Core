@@ -1,34 +1,34 @@
 - region "العربية":
   - paragraph: لوحة جانبية
-  - dialog "حفل زفاف · قاعة النيل الكبرى":
-    - paragraph: BK-2026-004812
-    - heading "حفل زفاف · قاعة النيل الكبرى" [level=2]
+  - dialog "مراجعة التقرير السنوي · مشروع أطلس":
+    - paragraph: REQ-2026-004812
+    - heading "مراجعة التقرير السنوي · مشروع أطلس" [level=2]
     - button "إغلاق"
-    - term: العميل
-    - definition: منى السيد
+    - term: مقدّم الطلب
+    - definition: ليلى حسن
     - term: التاريخ
     - definition: الأحد 14 مارس 2027، 8:00 م
-    - term: الضيوف
+    - term: الوحدات
     - definition: "180"
     - term: المتبقي
-    - definition: 56,700.00 ج.م.
-    - paragraph: الدفعة الثانية (28,350.00 ج.م.) مستحقة 7 مارس.
-    - button "فتح الحجز"
+    - definition: ‏56,700.00 ¤
+    - paragraph: الدفعة الثانية (‏28,350.00 ¤) مستحقة 7 مارس.
+    - button "فتح الطلب"
     - button "إرسال رابط الدفع"
 - region "English":
   - paragraph: Side drawer
-  - dialog "Wedding · Grand Nile Hall":
-    - paragraph: BK-2026-004812
-    - heading "Wedding · Grand Nile Hall" [level=2]
+  - dialog "Annual report review · Project Atlas":
+    - paragraph: REQ-2026-004812
+    - heading "Annual report review · Project Atlas" [level=2]
     - button "Close"
-    - term: Client
-    - definition: Mona El-Sayed
+    - term: Requester
+    - definition: Layla Hassan
     - term: Date
     - definition: Sun 14 Mar 2027, 8:00 PM
-    - term: Guests
+    - term: Units
     - definition: "180"
     - term: Balance
-    - definition: EGP 56,700.00
-    - paragraph: Second payment (EGP 28,350.00) due 7 March.
-    - button "Open booking"
+    - definition: ¤56,700.00
+    - paragraph: Second payment (¤28,350.00) due 7 March.
+    - button "Open request"
     - button "Send payment link"

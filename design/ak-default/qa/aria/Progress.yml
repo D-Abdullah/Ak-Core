@@ -1,22 +1,22 @@
 - region "العربية":
   - paragraph: شريط التقدم
-  - text: رفع صور القاعة 7 من 12 · 58%
-  - progressbar "رفع صور القاعة": 58%
+  - text: رفع صور المشروع 7 من 12 · 58%
+  - progressbar "رفع صور المشروع": 58%
   - text: تجهيز تقرير مارس قد يستغرق دقيقة
   - progressbar "تجهيز تقرير مارس": …
-  - text: استيراد قائمة الضيوف توقف عند 40%
-  - progressbar "استيراد قائمة الضيوف": 40%
+  - text: استيراد قائمة الأعضاء توقف عند 40%
+  - progressbar "استيراد قائمة الأعضاء": 40%
   - paragraph: الصف 73 بلا رقم جوال. صحّح الملف وأعد الاستيراد.
   - progressbar "اكتمال الملف": 75%
   - text: اكتمال الملف
 - region "English":
   - paragraph: Progress
-  - text: Uploading venue photos 7 of 12 · 58%
-  - progressbar "Uploading venue photos": 58%
+  - text: Uploading project images 7 of 12 · 58%
+  - progressbar "Uploading project images": 58%
   - text: Preparing the March report May take a minute
   - progressbar "Preparing the March report": …
-  - text: Importing guest list Stopped at 40%
-  - progressbar "Importing guest list": 40%
+  - text: Importing member list Stopped at 40%
+  - progressbar "Importing member list": 40%
   - paragraph: Row 73 has no mobile number. Fix the file and import again.
   - progressbar "Profile completeness": 75%
   - text: Profile completeness

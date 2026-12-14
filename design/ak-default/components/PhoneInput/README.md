@@ -1,6 +1,6 @@
-Country picker + national number. Default country from the product locale; stored as E.164 (+201000000000).
+Country picker + national number. Default country from the product locale; stored as E.164 (samples: +00 000 000 0000, fictional).
 
-- **Use it for:** Any phone or WhatsApp number.
+- **Use it for:** Any phone or messaging-app number.
 - **Don't use it for:** Splitting the number into several fields.
 - **Platforms:** all · **ARIA pattern:** combobox + textbox (LTR digits) · **Angular:** @angular/aria combobox · **React Native:** TextInput
 
@@ -8,8 +8,8 @@ Country picker + national number. Default country from the product locale; store
 
 | Variant | Use when |
 | --- | --- |
-| default | Locale country (eg → EG, sa → SA, ae → AE). |
-| country list open | Searchable list; Egypt + GCC pinned; all countries below. |
+| default | Locale country (the product locale picks the default). |
+| country list open | Searchable list; the product's markets pinned; all countries below. Samples use fictional countries (XA–XD, +00–+03). |
 | invalid | Error names the expected length with an example. |
 
 **Attributes**
@@ -17,7 +17,7 @@ Country picker + national number. Default country from the product locale; store
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | type="tel" inputmode="tel" autocomplete="tel-national" |  | Native keyboards and autofill. |
-| country button aria-label | "Country: Egypt +20" | Code text, no flag emoji. |
+| country button aria-label | "Country: Example country A +00" | Code text, no flag emoji. |
 | dir | ltr on digits | Digits stay LTR inside RTL; aligned to the inline end in Arabic. |
 
 **States**

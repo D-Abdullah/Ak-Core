@@ -30,4 +30,4 @@ A product re-skins AK Default by replacing the slots below — and nothing else.
 
 ## Re-skin demo
 
-APPROVED (ReskinDemo card, Batch 1): the same component sheet rendered in AK Default and in an alternative brand (deep aubergine accent + rose-gold signature, cool neutral, `soft` radius) to prove components do not change. The demo brand's primitives pass the same contrast gate in all four modes (`exports/brands/demo-aubergine.css`).
+APPROVED (ReskinDemo card, Batch 1): the same component sheet rendered in AK Default and in an alternative brand (deep aubergine accent + dusty-rose signature, cool neutral, `soft` radius) to prove components do not change. The demo brand's primitives pass the same contrast gate in all four modes (`exports/brands/demo-aubergine.css`).

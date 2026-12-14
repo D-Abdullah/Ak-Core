@@ -1,6 +1,6 @@
-Venue page: breadcrumbs, gallery, facts, sticky booking summary with tax shown.
+Detail page: breadcrumbs, gallery, facts, sticky summary with tax shown.
 
-- **Use it for:** Product/venue detail.
+- **Use it for:** Detail page for any item, project or record.
 - **Don't use it for:** Comparison (PricingTable).
 - **Platforms:** Web · **ARIA pattern:** main + complementary · **Angular:** route + standalone components · **React Native:** —
 

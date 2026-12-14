@@ -1,62 +1,62 @@
 - region "العربية":
   - paragraph: بطاقة
   - article:
-    - heading "قاعة النيل الكبرى" [level=3]:
-      - link "قاعة النيل الكبرى":
+    - heading "مشروع أطلس" [level=3]:
+      - link "مشروع أطلس":
         - /url: "#"
-    - paragraph: الزمالك، القاهرة · حتى 400 ضيف
-    - text: من 280 ج.م. للضيف متاح
+    - paragraph: المنطقة الشمالية · حتى 400 عضو
+    - text: من ‏280 ¤ للوحدة متاح
   - article:
-    - checkbox "الباقة الذهبية" [checked]
-    - heading "الباقة الذهبية" [level=3]
-    - paragraph: تصوير 6 ساعات، ضيافة كاملة، تنسيق زهور.
-    - text: 450 ج.م. للضيف الأكثر حجزًا
+    - checkbox "الخطة القياسية" [checked]
+    - heading "الخطة القياسية" [level=3]
+    - paragraph: دعم 6 ساعات يوميًا، تقارير كاملة، مراجعة أسبوعية.
+    - text: ‏450 ¤ للوحدة الأكثر اختيارًا
   - article:
-    - heading "حديقة الزمالك" [level=3]:
-      - link "حديقة الزمالك":
+    - heading "مشروع الأرز" [level=3]:
+      - link "مشروع الأرز":
         - /url: "#"
-    - paragraph: الزمالك، القاهرة · حتى 220 ضيفًا
-    - text: من 380 ج.م. للضيف متاح
+    - paragraph: المنطقة الشمالية · حتى 220 عضوًا
+    - text: من ‏380 ¤ للوحدة متاح
   - article:
-    - checkbox "الباقة البلاتينية مع الإقامة الفندقية للعروسين وخدمة استقبال الضيوف من المطار"
-    - heading "الباقة البلاتينية مع الإقامة الفندقية للعروسين وخدمة استقبال الضيوف من المطار" [level=3]
+    - checkbox "الخطة المتقدمة مع مساحة تخزين إضافية وتقارير مخصصة ودعم على مدار الساعة لكل أعضاء الفريق"
+    - heading "الخطة المتقدمة مع مساحة تخزين إضافية وتقارير مخصصة ودعم على مدار الساعة لكل أعضاء الفريق" [level=3]
     - paragraph: العنوان الطويل يلتف إلى سطر جديد ولا يُقص.
-    - text: 720 ج.م. للضيف
+    - text: ‏720 ¤ للوحدة
   - article:
-    - heading "تراس المعادي" [level=3]:
-      - link "تراس المعادي":
+    - heading "مشروع دلتا" [level=3]:
+      - link "مشروع دلتا":
         - /url: "#"
-    - paragraph: المعادي، القاهرة · حتى 150 ضيفًا
-    - text: من 320 ج.م. للضيف محجوز في 14 مارس
-  - status: جارٍ تحميل قاعة أخرى
+    - paragraph: المنطقة الجنوبية · حتى 150 عضوًا
+    - text: من ‏320 ¤ للوحدة مشغول في 14 مارس
+  - status: جارٍ تحميل مشروع آخر
 - region "English":
   - paragraph: Card
   - article:
-    - heading "Grand Nile Hall" [level=3]:
-      - link "Grand Nile Hall":
+    - heading "Project Atlas" [level=3]:
+      - link "Project Atlas":
         - /url: "#"
-    - paragraph: Zamalek, Cairo · Up to 400 guests
-    - text: From EGP 280 per guest Available
+    - paragraph: North region · Up to 400 members
+    - text: From ¤280 per unit Available
   - article:
-    - checkbox "Gold package" [checked]
-    - heading "Gold package" [level=3]
-    - paragraph: 6-hour photography, full catering, floral design.
-    - text: EGP 450 per guest Most booked
+    - checkbox "Standard plan" [checked]
+    - heading "Standard plan" [level=3]
+    - paragraph: 6 hours of daily support, full reports, weekly review.
+    - text: ¤450 per unit Most chosen
   - article:
-    - heading "Zamalek Garden" [level=3]:
-      - link "Zamalek Garden":
+    - heading "Project Cedar" [level=3]:
+      - link "Project Cedar":
         - /url: "#"
-    - paragraph: Zamalek, Cairo · Up to 220 guests
-    - text: From EGP 380 per guest Available
+    - paragraph: North region · Up to 220 members
+    - text: From ¤380 per unit Available
   - article:
-    - checkbox "Platinum package with an overnight suite for the couple and airport guest pickup"
-    - heading "Platinum package with an overnight suite for the couple and airport guest pickup" [level=3]
+    - checkbox "Advanced plan with extra storage, custom reports and round-the-clock support for every team member"
+    - heading "Advanced plan with extra storage, custom reports and round-the-clock support for every team member" [level=3]
     - paragraph: A long title wraps to a new line; it is never cut off.
-    - text: EGP 720 per guest
+    - text: ¤720 per unit
   - article:
-    - heading "Maadi Terrace" [level=3]:
-      - link "Maadi Terrace":
+    - heading "Project Delta" [level=3]:
+      - link "Project Delta":
         - /url: "#"
-    - paragraph: Maadi, Cairo · Up to 150 guests
-    - text: From EGP 320 per guest Booked on 14 Mar
-  - status: Loading one more venue
+    - paragraph: South region · Up to 150 members
+    - text: From ¤320 per unit Full on 14 Mar
+  - status: Loading one more project

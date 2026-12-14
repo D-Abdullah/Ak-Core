@@ -1,46 +1,46 @@
 - region "العربية":
   - paragraph: قائمة اختيار
-  - text: نوع الفعالية
-  - combobox "نوع الفعالية":
+  - text: نوع الطلب
+  - combobox "نوع الطلب":
     - option "اختر النوع" [disabled] [selected]
-    - option "حفل زفاف"
-    - option "مؤتمر"
-    - option "عشاء خاص"
+    - option "مراجعة"
+    - option "ورشة عمل"
+    - option "تصدير البيانات"
   - text: العملة
   - combobox "العملة":
-    - option "جنيه مصري (EGP)" [selected]
-    - option "ريال سعودي (SAR)"
-    - option "درهم إماراتي (AED)"
+    - option "دولار أمريكي (USD)" [selected]
+    - option "فرنك سويسري (CHF)"
+    - option "ين ياباني (JPY)"
     - option "يورو (EUR)"
-    - option "جنيه إسترليني (GBP)"
-  - text: القاعة
-  - combobox "القاعة" [invalid]:
-    - option "اختر قاعة" [selected]
-  - paragraph: اختر قاعة لعرض الأسعار المتاحة
+    - option "يورو (EUR)"
+  - text: المشروع
+  - combobox "المشروع" [invalid]:
+    - option "اختر مشروعًا" [selected]
+  - paragraph: اختر مشروعًا لعرض الأسعار المتاحة
   - text: المنطقة الزمنية
   - combobox "المنطقة الزمنية" [disabled]:
-    - option "القاهرة (GMT+2)" [selected]
-  - paragraph: تُحدَّد حسب موقع القاعة
+    - option "التوقيت العالمي المنسق (UTC)" [selected]
+  - paragraph: تُحدَّد حسب إعدادات المشروع
 - region "English":
   - paragraph: Select
-  - text: Event type
-  - combobox "Event type":
+  - text: Request type
+  - combobox "Request type":
     - option "Choose a type" [disabled] [selected]
-    - option "Wedding"
-    - option "Conference"
-    - option "Private dinner"
+    - option "Review"
+    - option "Workshop"
+    - option "Data export"
   - text: Currency
   - combobox "Currency":
-    - option "Egyptian pound (EGP)" [selected]
-    - option "Saudi riyal (SAR)"
-    - option "UAE dirham (AED)"
+    - option "US dollar (USD)" [selected]
+    - option "Swiss franc (CHF)"
+    - option "Japanese yen (JPY)"
     - option "Euro (EUR)"
-    - option "Pound sterling (GBP)"
-  - text: Venue
-  - combobox "Venue" [invalid]:
-    - option "Choose a venue" [selected]
-  - paragraph: Choose a venue to see available prices
+    - option "Euro (EUR)"
+  - text: Project
+  - combobox "Project" [invalid]:
+    - option "Choose a project" [selected]
+  - paragraph: Choose a project to see available prices
   - text: Time zone
   - combobox "Time zone" [disabled]:
-    - option "Cairo (GMT+2)" [selected]
-  - paragraph: Set by the venue location
+    - option "Coordinated Universal Time (UTC)" [selected]
+  - paragraph: Set by the project settings

@@ -418,7 +418,7 @@
     "2": {
      "$type": "color",
      "$value": "{palette.viz.2}",
-     "$description": "Categorical series 2 (olive gold). Assign in order; ≤ 8 series; always direct labels or patterns."
+     "$description": "Categorical series 2 (olive yellow). Assign in order; ≤ 8 series; always direct labels or patterns."
     },
     "3": {
      "$type": "color",

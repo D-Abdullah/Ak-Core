@@ -4,7 +4,7 @@
   - text: البريد الإلكتروني
   - textbox "البريد الإلكتروني" [invalid]: mona@example
   - button "اشترك"
-  - paragraph: أكمل عنوان البريد (مثل mona@example.com)
+  - paragraph: أكمل عنوان البريد (مثل layla@example.com)
   - paragraph: يمكنك إلغاء الاشتراك من أي رسالة. لن نشارك بريدك.
   - status: أرسلنا رابط تأكيد إلى بريدك. افتحه لتفعيل الاشتراك.
 - region "English":
@@ -13,6 +13,6 @@
   - text: Email address
   - textbox "Email address" [invalid]: mona@example
   - button "Subscribe"
-  - paragraph: Complete the email address (like mona@example.com)
+  - paragraph: Complete the email address (like layla@example.com)
   - paragraph: Unsubscribe from any email. We never share your address.
   - status: We sent a confirmation link to your inbox. Open it to start your subscription.

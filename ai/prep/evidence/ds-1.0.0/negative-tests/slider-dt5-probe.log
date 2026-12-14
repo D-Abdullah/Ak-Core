@@ -1,0 +1,14 @@
+PASS en typed Minimum 900 above Maximum 600 — {"min":250,"max":600,"typed":["900","600"],"invalid":[true,false]}
+PASS en then Maximum 650 (still below 900): Minimum error stays — {"min":250,"max":650,"typed":["900","650"],"invalid":[true,false]}
+PASS en then Maximum 1000: Minimum re-checked, error cleared, 900 applied — {"min":900,"max":1000,"typed":["900","1000"],"invalid":[false,false]}
+PASS en Minimum 900 invalid, then Maximum thumb to End: error cleared, 900 applied — {"min":900,"max":1000,"typed":["900","1000"],"invalid":[false,false]}
+PASS ar typed Minimum 900 above Maximum 600 — {"min":250,"max":600,"typed":["900","600"],"invalid":[true,false]}
+PASS ar then Maximum 650 (still below 900): Minimum error stays — {"min":250,"max":650,"typed":["900","650"],"invalid":[true,false]}
+PASS ar then Maximum 1000: Minimum re-checked, error cleared, 900 applied — {"min":900,"max":1000,"typed":["900","1000"],"invalid":[false,false]}
+PASS ar Minimum 900 invalid, then Maximum thumb to End: error cleared, 900 applied — {"min":900,"max":1000,"typed":["900","1000"],"invalid":[false,false]}
+PASS en (LTR) met thumbs, tap low side — met=true min=200 max=500
+PASS en (LTR) met thumbs, tap high side — met=true min=500 max=800
+PASS ar (RTL) met thumbs, tap low side — met=true min=200 max=500
+PASS ar (RTL) met thumbs, tap high side — met=true min=500 max=800
+probe=PASS
+exit=0

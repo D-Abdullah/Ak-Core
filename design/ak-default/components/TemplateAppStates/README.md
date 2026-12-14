@@ -9,10 +9,10 @@ APP home states: loading, first use, offline with cached content, load failed, s
 | Variant | Use when |
 | --- | --- |
 | loading | Card-shaped skeleton; status announced. |
-| first-use | One action that leads to the first booking. |
+| first-use | One action that leads to the first request. |
 | offline | Banner with the time of the saved copy and queued changes; cached content stays readable. |
 | load-failed | Reason, nothing changed, Reload, support reference. |
-| sign-in-required | Explains that bookings belong to the account. |
+| sign-in-required | Explains that requests belong to the account. |
 
 **Attributes**
 
@@ -26,7 +26,7 @@ APP home states: loading, first use, offline with cached content, load failed, s
 | --- | --- |
 | ready | TemplateAppHome. |
 | loading | Card skeleton; status announced. |
-| first-use | One action to the first booking. |
+| first-use | One action to the first request. |
 | offline | Cached content + banner with saved time. |
 | load-failed | role=alert; Reload; support reference. |
 | sign-in-required | Sign in, then back to the same screen. |

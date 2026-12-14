@@ -1458,4 +1458,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   .ak-check > input[type="radio"]:disabled:checked::after { background: Canvas; }
   .ak-control:has(> :is(input, select, textarea):disabled) { border-color: GrayText !important; }
 }
+/* 1.0.0 content pass (TemplateDocument): generic print rules. Navigation, app chrome and page actions are not printed; tables, callouts and
+   summaries do not split across pages; headings stay with what follows; scroll regions print in full. */
+@media print { .ak-sidebar, .ak-topnav, .ak-tabbar, .ak-fab, .ak-toast-region, .ak-pagehead__actions, .ak-shell__menu { display: none; } .ak-shell { border: 0; } .ak-table-wrap { overflow: visible; } .ak-table tr, .ak-alert, .ak-summary, .ak-dl { break-inside: avoid; } h1, h2, h3 { break-after: avoid; } }
 }

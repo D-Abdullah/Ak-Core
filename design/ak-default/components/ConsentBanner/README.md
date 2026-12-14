@@ -1,4 +1,4 @@
-Cookie and tracking consent. Baseline: Egypt PDPL (Law 151/2020 + Executive Regulations, Decree 816/2025) and Saudi PDPL; GDPR wording when EU visitors are targeted (DS-37). Copy is a template — legal review per product.
+Cookie and tracking consent. Baseline: the privacy law of each market the product serves, chosen per product (DS-37); GDPR wording when EU visitors are targeted. Copy is a template — legal review per product.
 
 - **Use it for:** Public Web before any non-essential cookie runs.
 - **Don't use it for:** Admin/APP internal tools without tracking.

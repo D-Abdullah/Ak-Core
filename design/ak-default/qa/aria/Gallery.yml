@@ -1,46 +1,46 @@
 - region "العربية":
   - paragraph: معرض الصور
-  - list "صور قاعة النيل الكبرى":
+  - list "صور مشروع أطلس":
     - listitem:
-      - figure "القاعة الرئيسية":
-        - 'button "فتح الصورة 1 من 24: القاعة الرئيسية"'
-        - text: القاعة الرئيسية
+      - figure "لوحة المعلومات":
+        - 'button "فتح الصورة 1 من 24: لوحة المعلومات"'
+        - text: لوحة المعلومات
     - listitem:
-      - figure "المدخل":
-        - 'button "فتح الصورة 2 من 24: المدخل"'
-        - text: المدخل
+      - figure "الجدول":
+        - 'button "فتح الصورة 2 من 24: الجدول"'
+        - text: الجدول
     - listitem:
-      - figure "الحديقة":
-        - 'button "فتح الصورة 3 من 24: الحديقة"'
-        - text: الحديقة
+      - figure "التقرير":
+        - 'button "فتح الصورة 3 من 24: التقرير"'
+        - text: التقرير
     - listitem:
-      - figure "المسرح":
-        - 'button "فتح الصورة 4 من 24: المسرح"'
-        - text: المسرح
+      - figure "الرسم البياني":
+        - 'button "فتح الصورة 4 من 24: الرسم البياني"'
+        - text: الرسم البياني
     - listitem:
       - figure "عرض كل الصور (24)":
         - button "عرض كل الصور (24)"
         - text: عرض كل الصور (24)
 - region "English":
   - paragraph: Gallery
-  - list "Grand Nile Hall photos":
+  - list "Project Atlas images":
     - listitem:
-      - figure "Main hall":
-        - 'button "Open photo 1 of 24: main hall"'
-        - text: Main hall
+      - figure "Dashboard":
+        - 'button "Open image 1 of 24: dashboard"'
+        - text: Dashboard
     - listitem:
-      - figure "Entrance":
-        - 'button "Open photo 2 of 24: entrance"'
-        - text: Entrance
+      - figure "Table":
+        - 'button "Open image 2 of 24: table"'
+        - text: Table
     - listitem:
-      - figure "Garden":
-        - 'button "Open photo 3 of 24: garden"'
-        - text: Garden
+      - figure "Report":
+        - 'button "Open image 3 of 24: report"'
+        - text: Report
     - listitem:
-      - figure "Stage":
-        - 'button "Open photo 4 of 24: stage"'
-        - text: Stage
+      - figure "Chart":
+        - 'button "Open image 4 of 24: chart"'
+        - text: Chart
     - listitem:
-      - figure "View all 24 photos":
-        - button "View all 24 photos"
-        - text: View all 24 photos
+      - figure "View all 24 images":
+        - button "View all 24 images"
+        - text: View all 24 images

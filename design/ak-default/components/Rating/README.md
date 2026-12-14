@@ -1,6 +1,6 @@
 Shows an average with count, or lets a user rate 1–5.
 
-- **Use it for:** Reviews, feedback after events.
+- **Use it for:** Reviews, feedback after a request closes.
 - **Don't use it for:** Single yes/no feedback (use buttons).
 - **Platforms:** all · **ARIA pattern:** radiogroup (input) / img (display) · **Angular:** native radios · **React Native:** Pressable
 

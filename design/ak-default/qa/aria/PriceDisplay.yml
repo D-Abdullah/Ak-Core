@@ -1,16 +1,16 @@
 - region "العربية":
   - paragraph: عرض السعر
-  - paragraph: 450 ج.م. للضيف
+  - paragraph: ‏450 ¤ للوحدة
   - paragraph:
-    - text: السعر الحالي 21,600 ج.م. بدلًا من
-    - deletion: 24,000 ج.م.
+    - text: السعر الحالي ‏21,600 ¤ بدلًا من
+    - deletion: ‏24,000 ¤
     - text: وفّر 10%
   - paragraph: الأسعار شاملة ضريبة القيمة المضافة 14% · آخر تحديث 4 ديسمبر 2026
 - region "English":
   - paragraph: Price display
-  - paragraph: EGP 450 per guest
+  - paragraph: ¤450 per unit
   - paragraph:
-    - text: Current price EGP 21,600 was
-    - deletion: EGP 24,000
+    - text: Current price ¤21,600 was
+    - deletion: ¤24,000
     - text: Save 10%
   - paragraph: Prices include 14% VAT · Updated 4 Dec 2026

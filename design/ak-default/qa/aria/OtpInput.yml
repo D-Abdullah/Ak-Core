@@ -1,7 +1,7 @@
 - region "العربية":
   - paragraph: رمز التحقق
-  - text: أدخل الرمز المكوّن من 6 أرقام المرسل إلى +20 100 ••• 0000
-  - textbox "أدخل الرمز المكوّن من 6 أرقام المرسل إلى +20 100 ••• 0000": "4829"
+  - text: أدخل الرمز المكوّن من 6 أرقام المرسل إلى +00 000 ••• 0000
+  - textbox "أدخل الرمز المكوّن من 6 أرقام المرسل إلى +00 000 ••• 0000": "4829"
   - paragraph: لم يصلك الرمز؟ يمكنك طلب رمز جديد بعد 0:45
   - text: رمز التحقق
   - textbox "رمز التحقق" [invalid]: "482917"
@@ -10,8 +10,8 @@
     - button "إرسال رمز جديد"
 - region "English":
   - paragraph: One-time code
-  - text: Enter the 6-digit code sent to +20 100 ••• 0000
-  - textbox "Enter the 6-digit code sent to +20 100 ••• 0000": "4829"
+  - text: Enter the 6-digit code sent to +00 000 ••• 0000
+  - textbox "Enter the 6-digit code sent to +00 000 ••• 0000": "4829"
   - paragraph: Didn't get it? You can request a new code in 0:45
   - text: Verification code
   - textbox "Verification code" [invalid]: "482917"

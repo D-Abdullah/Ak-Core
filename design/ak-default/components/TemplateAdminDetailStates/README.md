@@ -10,8 +10,8 @@ Every non-ready state of an Admin record page: loading, load failed, not found, 
 | --- | --- |
 | loading | Skeleton in the page's shape (head, main column, side column); status announced. |
 | load-failed | Reason in plain words, nothing changed, Reload, support reference. |
-| not-found | Says the record may be canceled or renumbered; Search bookings. |
-| no-access | Names the role and who can grant access; Request access and Back to bookings. |
+| not-found | Says the record may be canceled or renumbered; Search requests. |
+| no-access | Names the role and who can grant access; Request access and Back to requests. |
 
 **Attributes**
 
@@ -26,10 +26,10 @@ Every non-ready state of an Admin record page: loading, load failed, not found, 
 | ready | TemplateAdminDetail. |
 | loading | aria-busy region; status text announced. |
 | load-failed | role=alert; Reload. |
-| not-found | Search bookings. |
+| not-found | Search requests. |
 | no-access | Request access. |
 
-**Accessibility** — Role: role=status for loading, role=alert for load failure Keyboard: Focus moves to the state heading when the state replaces the page. Screen reader: Loading booking. / Couldn't load this booking.
+**Accessibility** — Role: role=status for loading, role=alert for load failure Keyboard: Focus moves to the state heading when the state replaces the page. Screen reader: Loading request. / Couldn't load this request.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 

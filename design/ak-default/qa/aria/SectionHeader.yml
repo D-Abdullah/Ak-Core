@@ -1,14 +1,14 @@
 - region "العربية":
   - paragraph: رأس القسم
-  - paragraph: القاعات
-  - heading "مساحة تناسب حجم مناسبتك" [level=2]
-  - paragraph: من عشاء لعشرين ضيفًا إلى حفل لألف ومئتين، مع أسعار واضحة قبل الحجز.
-  - link "عرض كل القاعات":
+  - paragraph: المشاريع
+  - heading "خطة تناسب حجم فريقك" [level=2]
+  - paragraph: من فريق من عشرين عضوًا إلى مؤسسة من ألف ومئتين، مع أسعار واضحة قبل البدء.
+  - link "عرض كل المشاريع":
     - /url: "#"
 - region "English":
   - paragraph: Section header
-  - paragraph: Venues
-  - heading "A space that fits the size of your occasion" [level=2]
-  - paragraph: From dinner for twenty to a celebration for twelve hundred, with clear prices before you book.
-  - link "See all venues":
+  - paragraph: Projects
+  - heading "A plan that fits the size of your team" [level=2]
+  - paragraph: From a team of twenty to an organization of twelve hundred, with clear prices before you start.
+  - link "See all projects":
     - /url: "#"

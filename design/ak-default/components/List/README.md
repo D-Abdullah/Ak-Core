@@ -1,6 +1,6 @@
 Vertical rows for people, messages or records with one primary line and one secondary line.
 
-- **Use it for:** Guests, notifications, recent items.
+- **Use it for:** Members, notifications, recent items.
 - **Don't use it for:** Many columns (Table).
 - **Platforms:** all · **ARIA pattern:** list / listbox · **Angular:** @angular/aria listbox (interactive) · **React Native:** FlatList
 

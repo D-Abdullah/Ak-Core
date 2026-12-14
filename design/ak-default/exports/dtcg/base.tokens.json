@@ -2239,7 +2239,7 @@
      ],
      "hex": "#a39000"
     },
-    "$description": "Primitive (categorical 2: olive gold). OKLCH(0.65 0.1351 100). Never referenced by components — use a color-* semantic token."
+    "$description": "Primitive (categorical 2: olive yellow). OKLCH(0.65 0.1351 100). Never referenced by components — use a color-* semantic token."
    },
    "3": {
     "$type": "color",
@@ -2345,7 +2345,7 @@
      ],
      "hex": "#e2c162"
     },
-    "$description": "Primitive (categorical 2 (dark-tuned): olive gold). OKLCH(0.82 0.12 90). Never referenced by components — use a color-* semantic token."
+    "$description": "Primitive (categorical 2 (dark-tuned): olive yellow). OKLCH(0.82 0.12 90). Never referenced by components — use a color-* semantic token."
    },
    "3": {
     "$type": "color",
