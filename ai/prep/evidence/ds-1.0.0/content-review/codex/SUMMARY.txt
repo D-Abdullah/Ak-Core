@@ -1,0 +1,5 @@
+1-claims-tokens exit=0 findings: 2 {"major":2}
+2-css-qa-locale exit=0 findings: 3 {"major":2,"minor":1}
+3-platforms exit=0 findings: 1 {"minor":1}
+4-content exit=0 findings: 4 {"major":2,"minor":2}
+DONE
