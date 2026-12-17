@@ -1,0 +1,10 @@
+{
+  "comment": "keyring-exec allowlist source. Names only, never secrets. The installer resolves 'command' through a trusted-path policy (canonical file and every ancestor directory owned by root or the owner, not group/other writable), records exec, pathDir and sha256, prints them for the owner, and writes ~/.config/ak-setup/keyring-exec.allow.json (mode 600). argv must match exactly. Prefer a globally installed, version-pinned binary over npx -y.",
+  "entries": [
+    {
+      "var": "CONTEXT7_API_KEY",
+      "command": "npx",
+      "argv": ["-y", "@upstash/context7-mcp@4.9.14"]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 # check-agent-setup 20261217T184846Z
-# home=/tmp/claude-1000/s/055241906109/scratchpad/t2/h3 project=/home/abdullah/projects/AK-Core repo_head=4ddc2c8
+# home=<tmp> project=<repo> repo_head=4ddc2c8
 # claude=2.1.346 (Claude Code) codex=codex-cli 0.177.4
 AC-01  FAIL     remap variable names found: ~/.zshrc:ANTHROPIC_BASE_URL
 AC-02  PASS     has("agent") is false in 3 settings file(s)

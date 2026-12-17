@@ -37,8 +37,8 @@ install: <tmp>/h1/.codex/research.config.toml
 install: <tmp>/h1/.codex/AGENTS.md
 install: <tmp>/h1/.codex/rules/ak-protected.rules
 install: <tmp>/h1/.codex/config.toml
-append: [projects."/home/abdullah/projects/AK-Core"] trust_level = "trusted" -> <tmp>/h1/.codex/config.toml
-memory restore: <tmp>/h1/.claude/projects/-home-abdullah-projects-AK-Core/memory (1 files)
+append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h1/.codex/config.toml
+memory restore: <tmp>/h1/.claude/projects/-home-<user>-projects-AK-Core/memory (1 files)
 manifest: <tmp>/h1/.config/ak-setup/manifest.sha256 (20 files)
 done: 23 change(s); fresh=1 dry-run=0; backup: <tmp>/h1/backups/ak-setup/20261217T170641Z (encrypted)
 next (owner): claude (log in) · codex login (Pro) then /model and set model in ~/.codex/*.toml · gh auth login

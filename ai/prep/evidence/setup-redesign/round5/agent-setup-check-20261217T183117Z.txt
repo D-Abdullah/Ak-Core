@@ -1,5 +1,5 @@
 # check-agent-setup 20261217T183117Z
-# home=/tmp/claude-1000/s/055241906109/scratchpad/t2/h3 project=/home/abdullah/projects/AK-Core repo_head=e73400d
+# home=<tmp> project=<repo> repo_head=e73400d
 # claude=2.1.346 (Claude Code) codex=codex-cli 0.177.4
 AC-01  PASS     no ANTHROPIC_BASE_URL / model-remap names in settings, Desktop config, rc files, environment.d, .pam_environment or login-shell env (bash, zsh); systemd user env: not checked (target home is not $HOME); /status provider check is MANUAL
 AC-02  PASS     has("agent") is false in 3 settings file(s)

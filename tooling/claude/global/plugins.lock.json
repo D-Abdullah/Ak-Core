@@ -1,17 +1,46 @@
 {
-  "comment": "Plugin pins for the global layer (DESIGN.md section 3). Each sha is recorded only after the CATALOG 1.6 inspection and is copied to AK-CORE-CATALOG.md Part 7 with the removal command. AC-03 (tooling/validators/check-agent-setup.sh) compares ~/.claude/plugins/installed_plugins.json gitCommitSha to these values; the placeholder value makes AC-03 report PENDING, never PASS.",
+  "comment": "Plugin pins (DESIGN.md section 3). status TRIAL-pending = not inspected and not pinned: it must ship disabled (the installer refuses an enabled entry that is not PINNED with a 40-hex sha; AC-03 FAILs on it). status PINNED = CATALOG 1.6 inspection recorded and sha set; AC-03 compares ~/.claude/plugins/installed_plugins.json gitCommitSha to it, for both user and project scopes.",
   "marketplaces": {
-    "claude-plugins-official": { "source": "github", "repo": "anthropics/claude-plugins-official" }
+    "claude-plugins-official": {
+      "source": "github",
+      "repo": "anthropics/claude-plugins-official"
+    }
   },
-  "projectMcp": ["playwright"],
+  "projectMcp": [
+    "playwright"
+  ],
   "user": {
-    "superpowers@claude-plugins-official": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "remove": "claude plugin uninstall superpowers@claude-plugins-official" },
-    "frontend-design@claude-plugins-official": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "remove": "claude plugin uninstall frontend-design@claude-plugins-official" }
+    "superpowers@claude-plugins-official": {
+      "sha": "PENDING-CATALOG-1.6-INSPECTION",
+      "remove": "claude plugin uninstall superpowers@claude-plugins-official",
+      "status": "TRIAL-pending"
+    },
+    "frontend-design@claude-plugins-official": {
+      "sha": "PENDING-CATALOG-1.6-INSPECTION",
+      "remove": "claude plugin uninstall frontend-design@claude-plugins-official",
+      "status": "TRIAL-pending"
+    }
   },
   "project": {
-    "typescript-lsp@claude-plugins-official": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "scope": "AK-Core .claude/settings.json (CR-SD-05)" },
-    "security-guidance@claude-plugins-official": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "scope": "AK-Core .claude/settings.json (CR-SD-05)" },
-    "code-review@claude-plugins-official": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "scope": "AK-Core .claude/settings.json (CR-SD-05)" },
-    "ponytail@ponytail": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "scope": "AK-Core .claude/settings.json (CR-SD-05); inspection checklist AK-CORE-CATALOG.md:122-126" }
+    "typescript-lsp@claude-plugins-official": {
+      "sha": "PENDING-CATALOG-1.6-INSPECTION",
+      "scope": "AK-Core .claude/settings.json (CR-SD-05)",
+      "status": "TRIAL-pending"
+    },
+    "security-guidance@claude-plugins-official": {
+      "sha": "PENDING-CATALOG-1.6-INSPECTION",
+      "scope": "AK-Core .claude/settings.json (CR-SD-05)",
+      "status": "TRIAL-pending"
+    },
+    "code-review@claude-plugins-official": {
+      "sha": "PENDING-CATALOG-1.6-INSPECTION",
+      "scope": "AK-Core .claude/settings.json (CR-SD-05)",
+      "status": "TRIAL-pending"
+    },
+    "ponytail@ponytail": {
+      "sha": "PENDING-CATALOG-1.6-INSPECTION",
+      "scope": "AK-Core .claude/settings.json (CR-SD-05); inspection checklist AK-CORE-CATALOG.md:122-126",
+      "status": "TRIAL-pending"
+    }
   }
 }

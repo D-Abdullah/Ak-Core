@@ -19,43 +19,43 @@ DRY: wipe <tmp>/h1/.claude <tmp>/h1/.claude.json <tmp>/h1/.codex
 == install
 install: <tmp>/h1/.claude/CLAUDE.md
 DRY: mkdir -p <tmp>/h1/.claude
-DRY: install -m 644 /home/abdullah/projects/AK-Core/tooling/claude/global/CLAUDE.md <tmp>/h1/.claude/CLAUDE.md
+DRY: install -m 644 <repo>/tooling/claude/global/CLAUDE.md <tmp>/h1/.claude/CLAUDE.md
 install: <tmp>/h1/.claude/agents/independent-reviewer.md
 DRY: mkdir -p <tmp>/h1/.claude/agents
-DRY: install -m 644 /home/abdullah/projects/AK-Core/tooling/claude/global/agents/independent-reviewer.md <tmp>/h1/.claude/agents/independent-reviewer.md
+DRY: install -m 644 <repo>/tooling/claude/global/agents/independent-reviewer.md <tmp>/h1/.claude/agents/independent-reviewer.md
 install: <tmp>/h1/.claude/agents/spec-reader.md
 DRY: mkdir -p <tmp>/h1/.claude/agents
-DRY: install -m 644 /home/abdullah/projects/AK-Core/tooling/claude/global/agents/spec-reader.md <tmp>/h1/.claude/agents/spec-reader.md
+DRY: install -m 644 <repo>/tooling/claude/global/agents/spec-reader.md <tmp>/h1/.claude/agents/spec-reader.md
 install: <tmp>/h1/.claude/skills/ak-default-design-system/SKILL.md
 DRY: mkdir -p <tmp>/h1/.claude/skills/ak-default-design-system
-DRY: install -m 644 /home/abdullah/projects/AK-Core/tooling/claude/global/skills/ak-default-design-system/SKILL.md <tmp>/h1/.claude/skills/ak-default-design-system/SKILL.md
+DRY: install -m 644 <repo>/tooling/claude/global/skills/ak-default-design-system/SKILL.md <tmp>/h1/.claude/skills/ak-default-design-system/SKILL.md
 install: <tmp>/h1/.claude/skills/change-request/SKILL.md
 DRY: mkdir -p <tmp>/h1/.claude/skills/change-request
-DRY: install -m 644 /home/abdullah/projects/AK-Core/tooling/claude/global/skills/change-request/SKILL.md <tmp>/h1/.claude/skills/change-request/SKILL.md
+DRY: install -m 644 <repo>/tooling/claude/global/skills/change-request/SKILL.md <tmp>/h1/.claude/skills/change-request/SKILL.md
 install: <tmp>/h1/.claude/skills/evidence-capture/SKILL.md
 DRY: mkdir -p <tmp>/h1/.claude/skills/evidence-capture
-DRY: install -m 644 /home/abdullah/projects/AK-Core/tooling/claude/global/skills/evidence-capture/SKILL.md <tmp>/h1/.claude/skills/evidence-capture/SKILL.md
+DRY: install -m 644 <repo>/tooling/claude/global/skills/evidence-capture/SKILL.md <tmp>/h1/.claude/skills/evidence-capture/SKILL.md
 install: <tmp>/h1/.claude/skills/ak-default-documents/SKILL.md
 DRY: mkdir -p <tmp>/h1/.claude/skills/ak-default-documents
-DRY: install -m 644 /home/abdullah/projects/AK-Core/tooling/claude/claudeai/ak-default-documents/SKILL.md <tmp>/h1/.claude/skills/ak-default-documents/SKILL.md
+DRY: install -m 644 <repo>/tooling/claude/claudeai/ak-default-documents/SKILL.md <tmp>/h1/.claude/skills/ak-default-documents/SKILL.md
 install: <tmp>/h1/.claude/output-styles/ak-report.md
 DRY: mkdir -p <tmp>/h1/.claude/output-styles
-DRY: install -m 644 /home/abdullah/projects/AK-Core/tooling/claude/global/output-styles/ak-report.md <tmp>/h1/.claude/output-styles/ak-report.md
+DRY: install -m 644 <repo>/tooling/claude/global/output-styles/ak-report.md <tmp>/h1/.claude/output-styles/ak-report.md
 install: <tmp>/h1/.claude/hooks/statusline.sh
 DRY: mkdir -p <tmp>/h1/.claude/hooks
-DRY: install -m 755 /home/abdullah/projects/AK-Core/tooling/claude/global/hooks/statusline.sh <tmp>/h1/.claude/hooks/statusline.sh
+DRY: install -m 755 <repo>/tooling/claude/global/hooks/statusline.sh <tmp>/h1/.claude/hooks/statusline.sh
 install: <tmp>/h1/.claude/hooks/guard-bash.sh
 DRY: mkdir -p <tmp>/h1/.claude/hooks
-DRY: install -m 755 /home/abdullah/projects/AK-Core/tooling/claude/global/hooks/guard-bash.sh <tmp>/h1/.claude/hooks/guard-bash.sh
+DRY: install -m 755 <repo>/tooling/claude/global/hooks/guard-bash.sh <tmp>/h1/.claude/hooks/guard-bash.sh
 install: <tmp>/h1/.claude/hooks/tests/test-guard.sh
 DRY: mkdir -p <tmp>/h1/.claude/hooks/tests
-DRY: install -m 755 /home/abdullah/projects/AK-Core/tooling/claude/global/hooks/tests/test-guard.sh <tmp>/h1/.claude/hooks/tests/test-guard.sh
+DRY: install -m 755 <repo>/tooling/claude/global/hooks/tests/test-guard.sh <tmp>/h1/.claude/hooks/tests/test-guard.sh
 install: <tmp>/h1/.config/ak-setup/bin/keyring-exec.sh
 DRY: mkdir -p <tmp>/h1/.config/ak-setup/bin
-DRY: install -m 755 /home/abdullah/projects/AK-Core/tooling/claude/global/bin/keyring-exec.sh <tmp>/h1/.config/ak-setup/bin/keyring-exec.sh
+DRY: install -m 755 <repo>/tooling/claude/global/bin/keyring-exec.sh <tmp>/h1/.config/ak-setup/bin/keyring-exec.sh
 install: <tmp>/h1/.config/ak-setup/plugins.lock.json
 DRY: mkdir -p <tmp>/h1/.config/ak-setup
-DRY: install -m 644 /home/abdullah/projects/AK-Core/tooling/claude/global/plugins.lock.json <tmp>/h1/.config/ak-setup/plugins.lock.json
+DRY: install -m 644 <repo>/tooling/claude/global/plugins.lock.json <tmp>/h1/.config/ak-setup/plugins.lock.json
 install: <tmp>/h1/.claude/settings.json
 DRY: mkdir -p <tmp>/h1/.claude
 DRY: install -m 600 <mktemp>/settings.json <tmp>/h1/.claude/settings.json
@@ -67,24 +67,24 @@ DRY: mkdir -p <tmp>/h1/.config/ak-default
 DRY: install -m 644 <mktemp>/ak-default-path <tmp>/h1/.config/ak-default/path
 install: <tmp>/h1/.codex/ak-review.config.toml
 DRY: mkdir -p <tmp>/h1/.codex
-DRY: install -m 600 /home/abdullah/projects/AK-Core/tooling/codex/ak-review.config.toml <tmp>/h1/.codex/ak-review.config.toml
+DRY: install -m 600 <repo>/tooling/codex/ak-review.config.toml <tmp>/h1/.codex/ak-review.config.toml
 install: <tmp>/h1/.codex/ak-task.config.toml
 DRY: mkdir -p <tmp>/h1/.codex
-DRY: install -m 600 /home/abdullah/projects/AK-Core/tooling/codex/ak-task.config.toml <tmp>/h1/.codex/ak-task.config.toml
+DRY: install -m 600 <repo>/tooling/codex/ak-task.config.toml <tmp>/h1/.codex/ak-task.config.toml
 install: <tmp>/h1/.codex/research.config.toml
 DRY: mkdir -p <tmp>/h1/.codex
-DRY: install -m 600 /home/abdullah/projects/AK-Core/tooling/codex/research.config.toml <tmp>/h1/.codex/research.config.toml
+DRY: install -m 600 <repo>/tooling/codex/research.config.toml <tmp>/h1/.codex/research.config.toml
 install: <tmp>/h1/.codex/AGENTS.md
 DRY: mkdir -p <tmp>/h1/.codex
-DRY: install -m 600 /home/abdullah/projects/AK-Core/tooling/codex/AGENTS.md <tmp>/h1/.codex/AGENTS.md
+DRY: install -m 600 <repo>/tooling/codex/AGENTS.md <tmp>/h1/.codex/AGENTS.md
 install: <tmp>/h1/.codex/rules/ak-protected.rules
 DRY: mkdir -p <tmp>/h1/.codex/rules
-DRY: install -m 644 /home/abdullah/projects/AK-Core/tooling/codex/rules/ak-protected.rules <tmp>/h1/.codex/rules/ak-protected.rules
+DRY: install -m 644 <repo>/tooling/codex/rules/ak-protected.rules <tmp>/h1/.codex/rules/ak-protected.rules
 install: <tmp>/h1/.codex/config.toml
 DRY: mkdir -p <tmp>/h1/.codex
-DRY: install -m 600 /home/abdullah/projects/AK-Core/tooling/codex/config.toml <tmp>/h1/.codex/config.toml
-append: [projects."/home/abdullah/projects/AK-Core"] trust_level = "trusted" -> <tmp>/h1/.codex/config.toml
-DRY: restore .claude/projects/-home-abdullah-projects-AK-Core/memory from the encrypted backup (if present)
+DRY: install -m 600 <repo>/tooling/codex/config.toml <tmp>/h1/.codex/config.toml
+append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h1/.codex/config.toml
+DRY: restore .claude/projects/-home-<user>-projects-AK-Core/memory from the encrypted backup (if present)
 DRY: write manifest <tmp>/h1/.config/ak-setup/manifest.sha256 (20 files)
 done: 23 change(s); fresh=1 dry-run=1; backup: none
 exit=0

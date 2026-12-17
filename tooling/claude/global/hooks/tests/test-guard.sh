@@ -255,6 +255,21 @@ X+=1 ls
 { ls; }
 EOF
 
+# --- multiline commands (Codex review R-14): newlines are command separators ---
+NL=$'\n'
+case_ 2 "echo ok${NL}printenv"
+case_ 2 "ls${NL}env"
+case_ 2 "git status${NL}git push --force origin x"
+case_ 2 "true${NL}rm -rf /"
+case_ 2 "echo 'a${NL}printenv'"                       # quoted newline: conservative block
+case_ 2 "cat <<'X'${NL}rm -rf ~${NL}X"                 # heredoc body that looks like a blocked command: conservative block
+case_ 2 "echo a \\${NL}&& printenv"                    # line continuation joins, then && separates
+case_ 2 "ls \\${NL}~/.ssh/id_rsa"                      # continuation inside one command still sees the path
+case_ 2 "echo ok\r${NL}printenv"
+case_ 0 "git status${NL}git diff --stat"
+case_ 0 "ls \\${NL}-la"
+case_ 0 "cat <<'X'${NL}hello world${NL}X"
+
 # --- fail closed on unparseable input ---
 got=0; printf 'not json' | "$G" >/dev/null 2>&1 || got=$?
 if [[ "$got" == 2 ]]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL unparseable input not blocked"; fi

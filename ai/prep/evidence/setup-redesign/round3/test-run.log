@@ -171,13 +171,13 @@ install: <tmp>/h3/.codex/config.toml
 DRY: mkdir -p <tmp>/h3/.codex
 DRY: install -m 600 <repo>/tooling/codex/config.toml <tmp>/h3/.codex/config.toml
 append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h3/.codex/config.toml
-DRY: restore .claude/projects/-home-abdullah-projects-AK-Core/memory from the encrypted backup (if present; D-01..D-13 and PD-001..PD-013 found)
+DRY: restore .claude/projects/-home-<user>-projects-AK-Core/memory from the encrypted backup (if present; D-01..D-13 and PD-001..PD-013 found)
 DRY: write manifest <tmp>/h3/.config/ak-setup/manifest.sha256 (22 files)
 done: 25 change(s); fresh=1 dry-run=1; backup: none
 exit=0 (expected 0)
 
 ### [19] fresh dry-run with identity
-$ tooling/install-agent-setup.sh --fresh --with-codex --dry-run --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt
+$ tooling/install-agent-setup.sh --fresh --with-codex --dry-run --home <tmp>/h3 --age-identity <tmp>
 == prepare and validate
 prepared: settings.json, .claude.json; JSON/TOML/shell checks and guard self-test passed
 == preflight
@@ -192,7 +192,7 @@ ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them be
 settings.json env names to move to the OS keyring (Q12 revised; values not shown): DUMMY_TOKEN_NAME
 sandbox probe: bwrap OK (AC-05 can be run after install)
 == backup (age-encrypted, <tmp>/h3/backups/ak-setup/20261217T181738Z)
-DRY: create age identity /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt if missing (mode 600, outside the home)
+DRY: create age identity <tmp> if missing (mode 600, outside the home)
 DRY: tar -C <tmp>/h3 .claude .claude.json .codex .zshrc .config/Claude/config.json | zstd | age -r <recipient> -o <tmp>/h3/backups/ak-setup/20261217T181738Z/backup.tar.zst.age
 DRY: write <tmp>/h3/backups/ak-setup/20261217T181738Z/files.sha256.age, <tmp>/h3/backups/ak-setup/20261217T181738Z/SHA256SUMS, <tmp>/h3/backups/ak-setup/20261217T181738Z/README.txt
 DRY: test-decrypt into a 700 dir under <tmp>/h3, compare file list and hashes, delete it
@@ -271,7 +271,7 @@ install: <tmp>/h3/.codex/config.toml
 DRY: mkdir -p <tmp>/h3/.codex
 DRY: install -m 600 <repo>/tooling/codex/config.toml <tmp>/h3/.codex/config.toml
 append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h3/.codex/config.toml
-DRY: restore .claude/projects/-home-abdullah-projects-AK-Core/memory from the encrypted backup (if present; D-01..D-13 and PD-001..PD-013 found)
+DRY: restore .claude/projects/-home-<user>-projects-AK-Core/memory from the encrypted backup (if present; D-01..D-13 and PD-001..PD-013 found)
 DRY: write manifest <tmp>/h3/.config/ak-setup/manifest.sha256 (22 files)
 done: 25 change(s); fresh=1 dry-run=1; backup: none
 exit=0 (expected 0)
@@ -301,7 +301,7 @@ install-agent-setup: the age identity must not live on a volatile path: /dev/shm
 exit=1 (expected 1)
 
 ### [25] fresh real, real age missing -> refused
-$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <tmp>
 == prepare and validate
 prepared: settings.json, .claude.json; JSON/TOML/shell checks and guard self-test passed
 == preflight
@@ -313,7 +313,7 @@ $ bash -c diff <(cd <tmp>/h3 && find . -path ./backups -prune -o -type f -print 
 exit=0 (expected 0)
 
 ### [27] M-01: broken baseline in repo copy -> fails before backup/wipe
-$ env AGE_BIN=<stub>/age AGE_KEYGEN_BIN=<stub>/age-keygen <tmp>/repo-copy/tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt
+$ env AGE_BIN=<stub>/age AGE_KEYGEN_BIN=<stub>/age-keygen <tmp>/repo-copy/tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <tmp>
 == prepare and validate
 jq: parse error: Invalid numeric literal at line 1, column 9
 install-agent-setup: invalid JSON: <tmp>/repo-copy/tooling/claude/global/settings.baseline.json
@@ -324,7 +324,7 @@ $ bash -c diff <(cd <tmp>/h3 && find . -path ./backups -prune -o -type f -print 
 exit=0 (expected 0)
 
 ### [29] fresh real with STUB age (no encryption)
-$ env AGE_BIN=<stub>/age AGE_KEYGEN_BIN=<stub>/age-keygen tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt
+$ env AGE_BIN=<stub>/age AGE_KEYGEN_BIN=<stub>/age-keygen tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <tmp>
 == prepare and validate
 prepared: settings.json, .claude.json; JSON/TOML/shell checks and guard self-test passed
 == preflight
@@ -337,7 +337,7 @@ ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them be
 settings.json env names to move to the OS keyring (Q12 revised; values not shown): DUMMY_TOKEN_NAME
 sandbox probe: bwrap OK (AC-05 can be run after install)
 == backup (age-encrypted, <tmp>/h3/backups/ak-setup/20261217T181755Z)
-created age identity: /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt (keep a second offline copy)
+created age identity: <tmp> (keep a second offline copy)
 == verify backup
 backup verified: 6 files, hashes equal; temp copy deleted
 == wipe
@@ -368,7 +368,7 @@ install: <tmp>/h3/.codex/rules/ak-protected.rules
 install: <tmp>/h3/.codex/rules/tests/test-rules.sh
 install: <tmp>/h3/.codex/config.toml
 append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h3/.codex/config.toml
-memory restore: <tmp>/h3/.claude/projects/-home-abdullah-projects-AK-Core/memory (1 files; D-01..D-13 and PD-001..PD-013 found)
+memory restore: <tmp>/h3/.claude/projects/-home-<user>-projects-AK-Core/memory (1 files; D-01..D-13 and PD-001..PD-013 found)
 manifest: <tmp>/h3/.config/ak-setup/manifest.sha256 (22 files)
 done: 25 change(s); fresh=1 dry-run=0; backup: <tmp>/h3/backups/ak-setup/20261217T181755Z (encrypted)
 next (owner): claude (log in) · codex login (Pro) then /model and set model in ~/.codex/*.toml · gh auth login
@@ -378,7 +378,7 @@ next (owner): claude (log in) · codex login (Pro) then /model and set model in 
 exit=0 (expected 0)
 
 ### [30] identity created outside home, mode 600
-$ bash -c [ -f /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt ] && [ $(stat -c %a /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt) = 600 ] && [ ! -e <tmp>/h3/.config/ak-setup/backup-age-identity.txt ]
+$ bash -c [ -f <tmp> ] && [ $(stat -c %a <tmp>) = 600 ] && [ ! -e <tmp>/h3/.config/ak-setup/backup-age-identity.txt ]
 exit=0 (expected 0)
 
 ### [31] no work dir left in home
@@ -395,11 +395,11 @@ $ bash -c ! grep -vE '^(#|$)' <tmp>/h3/.config/ak-setup/keyring-exec.allow | awk
 exit=0 (expected 0)
 
 ### [34] memory restored
-$ test -f <tmp>/h3/.claude/projects/-home-abdullah-projects-AK-Core/memory/MEMORY.md
+$ test -f <tmp>/h3/.claude/projects/-home-<user>-projects-AK-Core/memory/MEMORY.md
 exit=0 (expected 0)
 
 ### [35] check-agent-setup (remap still in .zshrc -> AC-01 FAIL expected)
-$ tooling/validators/check-agent-setup.sh --home <tmp>/h3 --run-project-hook-tests /home/abdullah/projects/AK-Core/ai/prep/evidence/setup-redesign/round3
+$ tooling/validators/check-agent-setup.sh --home <tmp>/h3 --run-project-hook-tests <repo>/ai/prep/evidence/setup-redesign/round3
 AC-01  FAIL     remap variable names found: ~/.zshrc:ANTHROPIC_BASE_URL
 AC-02  PASS     has("agent") is false in 3 settings file(s)
 AC-03  PENDING  lists match (user, per-project, .mcp.json); claude plugin list: not run (target home is not $HOME); sha pins open: superpowers@claude-plugins-official:sha-not-recorded frontend-design@claude-plugins-official:sha-not-recorded
@@ -413,7 +413,7 @@ AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02
 exit=1 (expected 1)
 
 ### [36] check-agent-setup after owner removes the remap
-$ tooling/validators/check-agent-setup.sh --home <tmp>/h3 --run-project-hook-tests /home/abdullah/projects/AK-Core/ai/prep/evidence/setup-redesign/round3
+$ tooling/validators/check-agent-setup.sh --home <tmp>/h3 --run-project-hook-tests <repo>/ai/prep/evidence/setup-redesign/round3
 AC-01  PASS     no ANTHROPIC_BASE_URL / model-remap names in settings, Desktop config, rc files, environment.d, .pam_environment or login-shell env (bash, zsh); systemd user env: not checked (target home is not $HOME); /status provider check is MANUAL
 AC-02  PASS     has("agent") is false in 3 settings file(s)
 AC-03  PENDING  lists match (user, per-project, .mcp.json); claude plugin list: not run (target home is not $HOME); sha pins open: superpowers@claude-plugins-official:sha-not-recorded frontend-design@claude-plugins-official:sha-not-recorded
@@ -443,7 +443,7 @@ exit=0 (expected 0)
 
 ### [40] AC-03 FAIL on per-project MCP server
 $ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-03 +FAIL'
-AC-03  FAIL     ~/.claude.json projects[*].mcpServers not empty: /tmp/y:x
+AC-03  FAIL     ~/.claude.json projects[*].mcpServers not empty: <tmp>:x
 exit=0 (expected 0)
 
 ### [41] AC-07 FAIL on dotted mcp_servers in a profile
@@ -514,7 +514,7 @@ done: 0 change(s); fresh=0 dry-run=0; backup: none
 exit=0 (expected 0)
 
 ### [47] rollback dry-run without --with-rc (warns)
-$ env AGE_BIN=<stub>/age tooling/rollback-agent-setup.sh --dry-run --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt 20261217T181755Z
+$ env AGE_BIN=<stub>/age tooling/rollback-agent-setup.sh --dry-run --home <tmp>/h3 --age-identity <tmp> 20261217T181755Z
 restore 20261217T181755Z into <tmp>/h3 (6 entries); current copies move to <tmp>/h3/backups/ak-setup/rollback-<UTC>.XXXXXX
 WARNING: shell rc files in the backup are NOT restored: .zshrc (use --with-rc to restore them; they may re-add removed exports)
 DRY: restore .claude
@@ -532,7 +532,7 @@ $ tooling/rollback-agent-setup.sh --home <tmp>/h3 20261217T181755Z
 exit=64 (expected 64)
 
 ### [49] rollback without --with-rc
-$ env AGE_BIN=<stub>/age tooling/rollback-agent-setup.sh --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt 20261217T181755Z
+$ env AGE_BIN=<stub>/age tooling/rollback-agent-setup.sh --home <tmp>/h3 --age-identity <tmp> 20261217T181755Z
 restore 20261217T181755Z into <tmp>/h3 (6 entries); current copies move to <tmp>/h3/backups/ak-setup/rollback-20261217T181947Z.ThrB2Z
 WARNING: shell rc files in the backup are NOT restored: .zshrc (use --with-rc to restore them; they may re-add removed exports)
 done: dry-run=0 with-rc=0; restored 20261217T181755Z; previous copies: <tmp>/h3/backups/ak-setup/rollback-20261217T181947Z.ThrB2Z
@@ -543,7 +543,7 @@ $ bash -c ! grep -q ANTHROPIC_BASE_URL <tmp>/h3/.zshrc
 exit=0 (expected 0)
 
 ### [51] rollback with --with-rc
-$ env AGE_BIN=<stub>/age tooling/rollback-agent-setup.sh --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.Mp7UiP/offline/ak-setup-age-identity.txt --with-rc 20261217T181755Z
+$ env AGE_BIN=<stub>/age tooling/rollback-agent-setup.sh --home <tmp>/h3 --age-identity <tmp> --with-rc 20261217T181755Z
 restore 20261217T181755Z into <tmp>/h3 (7 entries); current copies move to <tmp>/h3/backups/ak-setup/rollback-20261217T181947Z.zSLmGM
 done: dry-run=0 with-rc=1; restored 20261217T181755Z; previous copies: <tmp>/h3/backups/ak-setup/rollback-20261217T181947Z.zSLmGM
 exit=0 (expected 0)

@@ -1,6 +1,10 @@
 Evidence status, agent setup redesign (2026-12-17). This file lives at ai/prep/evidence/setup-redesign/STATUS.txt.
 
-round6/test-run.log  : CURRENT. 53 steps after the command-word parser fixes (wrappers, redirections, assignments,
+round7/test-run.log  : CURRENT. 89 steps after the Codex review 1 fixes (R-01..R-22; table in
+                       ai/prep/setup-redesign/CODEX-REVIEW-1-RESOLUTION.md): 89 pass, 0 fail. Guard self-test 248/0,
+                       keyring-exec 35/0, Codex rules 49/0. Stub age only through --test-stub-age on marked temp homes.
+                       Label: VERIFIED (stub age); real age UNPROVEN. Paths in all setup-redesign evidence redacted (R-21).
+round6/test-run.log  : SUPERSEDED by round7. 53 steps after the command-word parser fixes (wrappers, redirections, assignments,
                        reserved words, eval, sh -c, no $HOME/tilde command words). Guard self-test 236/0,
                        keyring-exec 29/0. Same labels and conditions as round3.
 round5/test-run.log  : SUPERSEDED by round6. 53 steps after the cwd/npm-config fix in keyring-exec (fresh 700 work dir, pinned npm

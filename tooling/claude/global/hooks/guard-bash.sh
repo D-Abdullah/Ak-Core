@@ -17,7 +17,10 @@ printf '%s' "$ak_input" | jq -e . >/dev/null 2>&1 || ak_block "unparseable hook 
 cmd="$(ak_field '.tool_input.command')"
 [[ -z "$cmd" ]] && exit 0
 
-c="$(printf '%s' "$cmd" | tr '\n' ' ')"
+# Newlines are command separators in bash (Codex review R-14): a line continuation joins lines, every other newline
+# (also inside quotes or heredoc bodies) becomes a separator, so each line is judged as its own command. This is
+# conservative: a quoted or heredoc line that looks like a blocked command is blocked too.
+c="${cmd//$'\\\n'/ }"; c="${c//$'\r'/}"; c="${c//$'\n'/ ; }"
 dequote() { tr -d "\"'\\\\"; }
 cn="$(printf '%s' "$c" | dequote)"
 

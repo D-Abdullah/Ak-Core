@@ -39,8 +39,8 @@ install: <tmp>/h2/.codex/research.config.toml
 install: <tmp>/h2/.codex/AGENTS.md
 install: <tmp>/h2/.codex/rules/ak-protected.rules
 install: <tmp>/h2/.codex/config.toml
-append: [projects."/home/abdullah/projects/AK-Core"] trust_level = "trusted" -> <tmp>/h2/.codex/config.toml
-DRY: restore .claude/projects/-home-abdullah-projects-AK-Core/memory from the encrypted backup (if present)
+append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h2/.codex/config.toml
+DRY: restore .claude/projects/-home-<user>-projects-AK-Core/memory from the encrypted backup (if present)
 DRY: write manifest <tmp>/h2/.config/ak-setup/manifest.sha256 (20 files)
 done: 23 change(s); fresh=1 dry-run=1; backup: none
 exit=
@@ -61,8 +61,8 @@ backup verified: 2 files, hashes equal; temp copy deleted
 == wipe
 wiped: <tmp>/h2/.claude <tmp>/h2/.claude.json <tmp>/h2/.codex
 == install
-append: [projects."/home/abdullah/projects/AK-Core"] trust_level = "trusted" -> <tmp>/h2/.codex/config.toml
-memory restore: <tmp>/h2/.claude/projects/-home-abdullah-projects-AK-Core/memory (1 files)
+append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h2/.codex/config.toml
+memory restore: <tmp>/h2/.claude/projects/-home-<user>-projects-AK-Core/memory (1 files)
 manifest: <tmp>/h2/.config/ak-setup/manifest.sha256 (20 files)
 done: 23 change(s); fresh=1 dry-run=0; backup: <tmp>/h2/backups/ak-setup/20261217T171138Z (encrypted)
 next (owner): claude (log in) · codex login (Pro) then /model and set model in ~/.codex/*.toml · gh auth login

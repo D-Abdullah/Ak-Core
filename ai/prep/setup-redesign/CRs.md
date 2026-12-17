@@ -16,6 +16,7 @@ Source: `ai/prep/setup-redesign/DESIGN.md` (v3), owner decisions 2026-12-17 (Q10
 | CONFLICT-SD-03 | User-scope MCP location | `AK-CORE.md:2502` | PROPOSED resolution |
 | CONFLICT-SD-04 | GitHub: read-only MCP vs `gh` CLI | `AK-CORE.md:755, 2290, 2359` vs `CLAUDE.md` tool routing | PROPOSED resolution |
 | CONFLICT-SD-05 | `ASSUMPTION` label missing from Part 0.1 | `AK-CORE.md:82` | PROPOSED resolution |
+| CONFLICT-SD-06 | Owner Q10 (`acceptEdits` at user scope) vs Codex review R-12 | `DESIGN.md` §1 Q10 | PROPOSED resolution |
 
 ---
 
@@ -165,4 +166,15 @@ Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claud
   global `CLAUDE.md`, `ak-report` and design files use `ASSUMPTION` (CONFLICT-PREP-024).
 - **Proposed text (82):** "… `VERIFIED <date> <source>`, `PARTIALLY_VERIFIED`, `UNVERIFIED`, `CONTRADICTORY`,
   `ASSUMPTION` (a stated premise not checked against a source; must name what would verify it)."
+- **Status:** PROPOSED.
+
+## CONFLICT-SD-06 — `acceptEdits` at user scope vs Codex review R-12
+
+- **Evidence:** owner decision Q10 (2026-12-17) sets `permissions.defaultMode: "acceptEdits"` at user scope. Codex review 1
+  R-12 (blocker): the documented install applied it while AK-Core `.claude/settings.json` has no `defaultMode` and CR-SD-04
+  is undecided, so the user-scope mode governed AK-Core sessions against Part 24.8.
+- **Applied (v5, reversible):** baseline ships `default`; `install-agent-setup.sh --enable-accept-edits` sets `acceptEdits`
+  only when the AK-Core project settings pin `defaultMode: "default"` and the gate-approval deny (CR-SD-04/05 applied).
+- **Owner options:** (1) keep this opt-in until CR-SD-04 is decided (recommended); (2) approve CR-SD-04 and the project
+  delta now, then run with `--enable-accept-edits`; (3) revisit Q10.
 - **Status:** PROPOSED.

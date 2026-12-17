@@ -81,6 +81,32 @@ prefix_rule(
     not_match = ["gh auth status"],
 )
 
+# Codex review R-15: `gh auth status` prints the token with -t/--show-token. Forbidden when the flag comes first;
+# any other option layout of `gh auth status` (the flag may follow it) needs the owner. Plain `gh auth status` stays
+# allowed.
+prefix_rule(
+    pattern = ["gh", "auth", "status", ["-t", "--show-token", "--show-token=true", "--show-token=1"]],
+    decision = "forbidden",
+    justification = "gh auth status with -t/--show-token prints the GitHub token.",
+    match = ["gh auth status -t", "gh auth status --show-token"],
+    not_match = ["gh auth status"],
+)
+
+prefix_rule(
+    pattern = ["gh", "auth", "status", ["-h", "--hostname", "-a", "--active", "--json", "--jq", "-q", "--template", "-tq", "-at", "-ta"]],
+    decision = "prompt",
+    justification = "Option layouts of gh auth status may include the token-display flag later; the owner decides.",
+    match = ["gh auth status -h github.com -t", "gh auth status --active"],
+    not_match = ["gh auth status"],
+)
+
+prefix_rule(
+    pattern = ["gh", "auth", ["login", "setup-git", "switch"]],
+    decision = "prompt",
+    justification = "Changing GitHub credentials needs the owner.",
+    match = ["gh auth login", "gh auth switch -u x"],
+)
+
 prefix_rule(
     pattern = [["secret-tool", "keyring-exec.sh", "keyring-exec", "age-keygen", "kwallet-query"]],
     decision = "forbidden",

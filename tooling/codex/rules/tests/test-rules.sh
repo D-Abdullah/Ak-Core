@@ -34,6 +34,15 @@ forbidden git push --mirror
 forbidden git push --delete origin x
 forbidden gh pr merge 1
 forbidden gh auth token
+forbidden gh auth status -t
+forbidden gh auth status --show-token
+forbidden gh auth status --show-token=true
+prompt gh auth status -h github.com -t
+prompt gh auth status --hostname github.com --show-token
+prompt gh auth status -a -t
+prompt gh auth status --json hosts
+prompt gh auth login
+prompt gh auth switch -u x
 forbidden secret-tool lookup service ak-setup account X
 forbidden keyring-exec.sh X -- npx foo
 forbidden age -d -i id.txt backup.tar.zst.age

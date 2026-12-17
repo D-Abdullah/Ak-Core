@@ -2,44 +2,57 @@
 # Install the AK-Core canonical agent setup into a user's home (Claude Code, and Codex when enabled).
 # Canonical sources live in this repository (DESIGN: ai/prep/setup-redesign/DESIGN.md):
 #   tooling/claude/global/  → ~/.claude/{CLAUDE.md, settings.json, agents/, skills/, hooks/, output-styles/},
-#                             ~/.claude.json mcpServers (mcp.user.json), ~/.config/ak-setup/{bin/keyring-exec.sh, keyring-exec.allow}
+#                             ~/.claude.json mcpServers (mcp.user.json),
+#                             ~/.config/ak-setup/{bin/keyring-exec.sh, keyring-exec.allow.json, plugins.lock.json}
 #   tooling/claude/claudeai/ak-default-documents → ~/.claude/skills/ak-default-documents (D-11)
 #   tooling/codex/          → ~/.codex/{config.toml, *.config.toml, AGENTS.md, rules/} (only with --with-codex)
-# Usage: tooling/install-agent-setup.sh [--dry-run] [--with-codex] [--home <dir>]
+# Usage: tooling/install-agent-setup.sh [--dry-run] [--with-codex] [--home <dir>] [--age-identity <file>]
+#                                       [--enable-accept-edits] [--sandbox-hardened]
 #        tooling/install-agent-setup.sh --fresh --age-identity <file outside home> [--with-codex] [--dry-run]
-#                                       [--home <dir>] [--yes-sessions-closed]
-# Order (review M-01): every input is built and validated in a private temp dir first (settings merge, ~/.claude.json
-# merge, JSON/TOML parse, guard syntax + self-test); only then --fresh backs up, verifies and wipes; after the wipe the
-# installer only copies prepared files.
-# Merge mode: idempotent; each replaced file is copied to ~/backups/ak-setup/<UTC>/ (settings.json with env values
-#   redacted, review m-06). settings.json: baseline keys set (permission lists unioned, then allow entries listed in
-#   remove-allow.json or shadowed by ask/deny dropped; hooks appended without duplicates; legacy hook commands
-#   dropped); keys in remove-allow.json "removeKeys" (agent, env) dropped, names (never values) printed.
-# --fresh (DESIGN section 6, owner-run): preflight (versions, running CLI/Desktop sessions + confirmation, disk,
-#   names-only ANTHROPIC_*/OPENAI_* scan, bwrap probe) → age-encrypted tar.zst backup + SHA256SUMS → test-decrypt
-#   into a 700 dir under the home and compare every file hash → wipe ~/.claude, ~/.claude.json, ~/.codex → copy →
-#   restore AK-Core project memory → manifest. The age identity must live OUTSIDE the home (removable or offline
-#   media, review M-02); it is created there (mode 600) when missing. Never prints secret values.
-#   Test seam: AGE_BIN / AGE_KEYGEN_BIN override the age binaries.
+#                                       [--home <dir>] [--yes-sessions-closed] [--sandbox-hardened]
+# Order (reviews M-01, Codex R-05): every input is staged as a complete tree in a private work dir under the home and
+# validated first; only then are backups written; after a --fresh wipe the installer only copies staged bytes.
+# A per-home lock (~/.ak-setup.lock, shared with tooling/rollback-agent-setup.sh) serializes install and rollback (R-06).
+# Merge mode: idempotent. Every file that would change is backed up first into ~/backups/ak-setup/<UTC>/ (exclusive
+#   directory): credential-bearing files (settings*.json, ~/.claude.json, ~/.codex/config.toml) only as a verified
+#   age-encrypted archive (needs --age-identity; refused without it), other files as plain copies (R-02, R-17).
+#   settings.json: baseline keys set (permission lists unioned; remove-allow.json entries dropped; hooks appended
+#   without duplicates; legacy hooks dropped; "agent" and "env" keys dropped after the encrypted backup).
+#   Hardening is never undone: sandbox.failIfUnavailable stays true once set (R-13).
+# --fresh (DESIGN section 6, owner-run): preflight → age-encrypted backup of every managed destination that exists
+#   (~/.claude, ~/.claude.json, ~/.config/ak-setup, ~/.config/ak-default, and ~/.codex only with --with-codex) plus
+#   shell rc files and Desktop config; absent destinations are recorded (R-01, R-03) → verify by decrypting the
+#   encrypted file list and archive (the rollback path, R-04) → re-hash the sources right before deletion and stop on
+#   any change (R-06) → wipe the managed destinations → copy the staged tree → restore project memory → manifest.
+#   The age identity must live outside the home, not on tmpfs (removable media under /run/media/<user>/ is accepted).
+# --enable-accept-edits: sets permissions.defaultMode=acceptEdits only when the AK-Core project already pins
+#   defaultMode=default and the gate-approval deny rules (CR-SD-04/05 applied); otherwise refused (R-12).
+# --sandbox-hardened: sets sandbox.failIfUnavailable=true; needs a passing bwrap probe (R-13).
+# Test seam (R-04): --test-stub-age <dir> uses <dir>/age and <dir>/age-keygen (no encryption). Refused unless the
+#   target home is not the caller's passwd home AND contains the harness marker .ak-setup-test-home. Production runs
+#   require real age output (the age header is checked). Never prints secret values.
 set -euo pipefail
 umask 077
 
-DRY=0; WITH_CODEX=0; FRESH=0; H="$HOME"; AGE_ID=""; YES=0
+DRY=0; WITH_CODEX=0; FRESH=0; H="$HOME"; AGE_ID=""; YES=0; ACCEPT_EDITS=0; HARDEN=0; STUBDIR=""
 while (( $# )); do
   case "$1" in
     --dry-run) DRY=1;;
     --with-codex) WITH_CODEX=1;;
     --fresh) FRESH=1;;
     --yes-sessions-closed) YES=1;;
+    --enable-accept-edits) ACCEPT_EDITS=1;;
+    --sandbox-hardened) HARDEN=1;;
     --home) [[ $# -ge 2 && -n "$2" ]] || { echo "--home needs a directory" >&2; exit 64; }; H="$2"; shift;;
     --age-identity) [[ $# -ge 2 && -n "$2" ]] || { echo "--age-identity needs a file" >&2; exit 64; }; AGE_ID="$2"; shift;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0;;
+    --test-stub-age) [[ $# -ge 2 && -n "$2" ]] || { echo "--test-stub-age needs a dir" >&2; exit 64; }; STUBDIR="$2"; shift;;
+    -h|--help) sed -n '2,36p' "$0"; exit 0;;
     *) echo "unknown argument: $1" >&2; exit 64;;
   esac; shift
 done
 [[ "$H" == /* && "$H" != / && -d "$H" ]] || { echo "home must be an existing absolute directory other than /: $H" >&2; exit 64; }
 H="$(realpath "$H")"
-for bin in node jq install cmp realpath sha256sum; do
+for bin in node jq install cmp realpath sha256sum flock; do
   command -v "$bin" >/dev/null 2>&1 || { echo "missing prerequisite: $bin" >&2; exit 69; }
 done
 
@@ -48,80 +61,68 @@ SRC="$REPO/tooling/claude/global"
 TS="$(date -u +%Y%m%dT%H%M%SZ)"
 BK="$H/backups/ak-setup/$TS"
 CL="$H/.claude"; CX="$H/.codex"; AKS="$H/.config/ak-setup"
-AGE="${AGE_BIN:-age}"; AGE_KEYGEN="${AGE_KEYGEN_BIN:-age-keygen}"
+PWHOME="$(realpath "$(getent passwd "$(id -u)" | cut -d: -f6)")"
 changes=0
 INSTALLED=()
-# Private work dir under the target home (mode 700 via umask): no plaintext copies in /tmp (review m-05).
-tmp="$(mktemp -d "$H/.ak-setup-work.XXXXXX")"; trap 'rm -rf "$tmp"' EXIT
 
 say() { printf '%s\n' "$*"; }
-die() { printf 'install-agent-setup: %s\n' "$*" >&2; exit 1; }
-run() { if (( DRY )); then say "DRY: $*"; else "$@"; fi; }
+die() { printf 'install-agent-setup: %s\n' "$1" >&2; exit 1; }
 
-if (( FRESH )); then
-  if [[ -z "$AGE_ID" ]]; then
-    (( DRY )) || die "--fresh needs --age-identity <file outside $H> (removable or offline media; review M-02)"
-    AGE_ID="/media/<offline>/ak-setup-age-identity.txt"; say "DRY: WARNING no --age-identity given (a real run stops here)"
-  else
-    idreal="$(realpath -m "$AGE_ID")"
-    [[ "$idreal" != "$H"/* ]] || die "the age identity must live outside the home ($H): $AGE_ID"
-    # Volatile locations lose the key on reboot, so the backup could never be restored (review N-04).
-    # Removable media is mounted under /run/media/<user>/ (udisks2) or /media/; those pass this prefix check and are
-    # judged by the filesystem-type check below (an unmounted /run/media path resolves to tmpfs and is refused).
-    case "$idreal" in
-      /run/media/*/*) ;;
-      /tmp/*|/run/*|/dev/shm/*|/proc/*|/sys/*) die "the age identity must not live on a volatile path: $idreal";;
-    esac
-    idprobe="$idreal"; while [[ ! -e "$idprobe" && "$idprobe" != / ]]; do idprobe="$(dirname "$idprobe")"; done
-    if command -v findmnt >/dev/null 2>&1; then
-      fst="$(findmnt -T "$idprobe" -no FSTYPE 2>/dev/null | head -1)"
-      [[ "$fst" != tmpfs && "$fst" != ramfs ]] || die "the age identity must not live on $fst ($idreal); use removable or offline media"
-    fi
-    AGE_ID="$idreal"
-  fi
+# --- age binaries and the test seam (R-04) ---
+STUB=0
+if [[ -n "$STUBDIR" ]]; then
+  [[ "$H" != "$PWHOME" ]] || die "--test-stub-age is refused for the real home"
+  [[ -f "$H/.ak-setup-test-home" ]] || die "--test-stub-age needs the harness marker $H/.ak-setup-test-home"
+  AGE="$STUBDIR/age"; AGE_KEYGEN="$STUBDIR/age-keygen"; STUB=1
+  say "TEST MODE: stub age from $STUBDIR — backups are NOT encrypted"
+else
+  AGE="$(command -v age || echo age)"; AGE_KEYGEN="$(command -v age-keygen || echo age-keygen)"
 fi
+have_age() { [[ -x "$AGE" && -x "$AGE_KEYGEN" ]] || { command -v "$AGE" >/dev/null 2>&1 && command -v "$AGE_KEYGEN" >/dev/null 2>&1; }; }
+age_header_ok() { (( STUB )) && return 0; [[ "$(head -c 21 "$1")" == "age-encryption.org/v1" ]]; }
 
-redact_settings() { # redact_settings <in> <out>  — copy of a settings file with every env value replaced
-  node -e 'const fs=require("fs");const t=fs.readFileSync(process.argv[1],"utf8");let o;try{o=JSON.parse(t)}catch{try{o=JSON.parse(t.replace(/,(\s*[}\]])/g,"$1"))}catch{process.exit(3)}}
-if(o.env&&typeof o.env==="object")for(const k of Object.keys(o.env))o.env[k]="<redacted>";fs.writeFileSync(process.argv[2],JSON.stringify(o,null,2)+"\n")' "$1" "$2"
-}
-
-backup() { # backup <path relative to $H>   (merge mode only; --fresh uses the encrypted archive)
-  local rel="$1"
-  (( FRESH )) && return 0
-  [[ -e "$H/$rel" ]] || return 0
-  if (( DRY )); then say "DRY: backup $H/$rel -> $BK/$rel"; return 0; fi
-  mkdir -p "$BK/$(dirname "$rel")"
-  if [[ "$rel" == .claude/settings*.json ]]; then
-    redact_settings "$H/$rel" "$BK/$rel" || die "cannot parse $H/$rel for a redacted backup; nothing changed after this point"
-    REDACTED_NOTE=1
-  else
-    cp -a "$H/$rel" "$BK/$rel"
+check_identity() {
+  local idreal fst idprobe
+  idreal="$(realpath -m "$AGE_ID")"
+  [[ "$idreal" != "$H"/* ]] || die "the age identity must live outside the home ($H): $AGE_ID"
+  # Removable media is mounted under /run/media/<user>/ (udisks2) or /media/; an unmounted /run/media path resolves
+  # to tmpfs and is refused by the filesystem-type check below (N-04).
+  case "$idreal" in
+    /run/media/*/*) ;;
+    /tmp/*|/run/*|/dev/shm/*|/proc/*|/sys/*) die "the age identity must not live on a volatile path: $idreal";;
+  esac
+  idprobe="$idreal"; while [[ ! -e "$idprobe" && "$idprobe" != / ]]; do idprobe="$(dirname "$idprobe")"; done
+  if command -v findmnt >/dev/null 2>&1; then
+    fst="$(findmnt -T "$idprobe" -no FSTYPE 2>/dev/null | head -1)"
+    [[ "$fst" != tmpfs && "$fst" != ramfs ]] || die "the age identity must not live on $fst ($idreal); use removable or offline media"
   fi
+  AGE_ID="$idreal"
 }
-REDACTED_NOTE=0
-
-install_file() { # install_file <src> <dest> [mode] [manifest:1|0]
-  local src="$1" dest="$2" mode="${3:-644}" man="${4:-1}"
-  (( man )) && INSTALLED+=("$dest")
-  # On --fresh the destination is wiped first, so a dry run reports every file.
-  if ! (( FRESH && DRY )) && [[ -f "$dest" ]] && cmp -s "$src" "$dest"; then return 0; fi
-  backup "${dest#"$H"/}"
-  say "install: $dest"; changes=$((changes+1))
-  run mkdir -p "$(dirname "$dest")"
-  run install -m "$mode" "$src" "$dest"
-}
-
-install_tree() { # install_tree <src dir> <dest dir>  (files only; never deletes extra files — remove stale ones by hand)
-  local src="$1" dest="$2" f rel
-  while IFS= read -r -d '' f; do
-    rel="${f#"$src"/}"
-    install_file "$f" "$dest/$rel" "$( [[ -x "$f" ]] && echo 755 || echo 644 )"
-  done < <(find "$src" -type f -print0 | sort -z)
+if [[ -n "$AGE_ID" ]]; then check_identity
+elif (( FRESH )); then
+  (( DRY )) || die "--fresh needs --age-identity <file outside $H> (removable or offline media)"
+  AGE_ID="/media/<offline>/ak-setup-age-identity.txt"; say "DRY: WARNING no --age-identity given (a real run stops here)"
+fi
+ensure_identity() { # create the identity when missing, then derive the recipient
+  have_age || die "age and age-keygen are required for an encrypted backup (nothing was changed)"
+  if [[ ! -f "$AGE_ID" ]]; then
+    mkdir -p "$(dirname "$AGE_ID")"
+    "$AGE_KEYGEN" -o "$AGE_ID" >/dev/null 2>&1 || die "age-keygen failed"
+    chmod 600 "$AGE_ID"; say "created age identity: $AGE_ID (keep a second offline copy)"
+  fi
+  RECIP="$("$AGE_KEYGEN" -y "$AGE_ID")" || die "cannot derive the age recipient from $AGE_ID"
 }
 
-# Names only, never values: variable names matching ANTHROPIC_*/OPENAI_* in the given files.
-scan_names() {
+# --- lock and work dir (R-06) ---
+exec 9>"$H/.ak-setup.lock"
+flock -n 9 || die "another install or rollback is running for $H (lock $H/.ak-setup.lock)"
+tmp="$(mktemp -d "$H/.ak-setup-work.XXXXXX")"; trap 'rm -rf "$tmp"' EXIT
+STAGE="$tmp/stage"; mkdir "$STAGE"; : > "$tmp/stage.list"
+
+RC_FILES=(.bashrc .bash_profile .bash_login .profile .zshrc .zshenv .zprofile .zlogin)
+SENSITIVE_RE='^(\.claude/settings[^/]*\.json|\.claude\.json|\.codex/config\.toml)$'
+
+scan_names() { # names only, never values
   local f
   for f in "$@"; do
     [[ -f "$f" ]] || continue
@@ -129,30 +130,64 @@ scan_names() {
       | sed -E 's/^[^A-Z]//' | sort -u | sed "s#^#  ${f/#"$H"/\~}: #"
   done
 }
-
-RC_FILES=(.bashrc .bash_profile .bash_login .profile .zshrc .zshenv .zprofile .zlogin)
+stage_file() { # stage_file <src> <rel> <mode> <manifest 1|0>
+  local src="$1" rel="$2" mode="$3" man="$4"
+  [[ -f "$src" ]] || die "missing source file: ${src#"$REPO"/} (nothing was changed)"
+  mkdir -p "$STAGE/$(dirname "$rel")"
+  install -m "$mode" "$src" "$STAGE/$rel"
+  printf '%s %s %s\n' "$mode" "$man" "$rel" >> "$tmp/stage.list"
+}
+stage_tree() { # stage_tree <src dir> <rel dir>
+  local src="$1" rel="$2" f n=0
+  [[ -d "$src" ]] || die "missing source directory: ${src#"$REPO"/} (nothing was changed)"
+  find "$src" -type f -print0 > "$tmp/tree.lst" || die "cannot list $src (nothing was changed)"
+  while IFS= read -r -d '' f; do
+    stage_file "$f" "$rel/${f#"$src"/}" "$( [[ -x "$f" ]] && echo 755 || echo 644 )" 1; n=$((n+1))
+  done < <(sort -z "$tmp/tree.lst")
+  (( n > 0 )) || die "empty source directory: ${src#"$REPO"/} (nothing was changed)"
+}
+owner_ok() { local u m; u="$(stat -L -c '%u' "$1")" || return 1; m="$(stat -L -c '%a' "$1")" || return 1
+  [[ "$u" == 0 || "$u" == "$(id -u)" ]] && (( (8#$m & 8#022) == 0 )); }
+trusted_path() { # canonical file and every ancestor directory owned by root/owner and not group/other writable
+  local p="$1"; owner_ok "$p" || return 1
+  while [[ "$p" != / ]]; do p="$(dirname "$p")"; owner_ok "$p" || return 1; done
+}
 
 # ---------------------------------------------------------------------------------------------------------------
-# 1. Prepare and validate everything (both modes). Nothing in the home changes in this step.
+# 1. Prepare and validate everything; stage the complete tree. Nothing in the home changes in this step.
 # ---------------------------------------------------------------------------------------------------------------
 say "== prepare and validate"
 for f in "$SRC"/*.json "$REPO"/tooling/claude/project/*.json; do jq empty "$f" || die "invalid JSON: $f"; done
 if command -v python3 >/dev/null 2>&1 && python3 -c 'import tomllib' 2>/dev/null; then
   for f in "$REPO"/tooling/codex/*.toml; do python3 -c 'import sys,tomllib; tomllib.load(open(sys.argv[1],"rb"))' "$f" || die "invalid TOML: $f"; done
 fi
-for f in "$SRC"/hooks/*.sh "$SRC"/hooks/tests/*.sh "$SRC"/bin/*.sh; do bash -n "$f" || die "shell syntax error: $f"; done
+for f in "$SRC"/hooks/*.sh "$SRC"/hooks/tests/*.sh "$SRC"/bin/*.sh "$SRC"/bin/tests/*.sh; do bash -n "$f" || die "shell syntax error: $f"; done
 "$SRC/hooks/tests/test-guard.sh" "$SRC/hooks/guard-bash.sh" >/dev/null || die "global guard self-test failed; nothing changed"
 "$SRC/bin/tests/test-keyring-exec.sh" >/dev/null || die "keyring wrapper self-test failed; nothing changed"
 
+# R-11: an enabled plugin must be PINNED with an immutable sha in plugins.lock.json.
+bad_pl="$(jq -r --slurpfile lock "$SRC/plugins.lock.json" '(.enabledPlugins // {}) | to_entries[] | select(.value == true) | .key as $k
+  | ($lock[0].user[$k] // $lock[0].project[$k]) as $e | select(($e.status // "") != "PINNED" or (($e.sha // "") | test("^[0-9a-f]{40}$") | not)) | $k' \
+  "$SRC/settings.baseline.json" "$REPO/tooling/claude/project/settings.delta.json")"
+[[ -z "$bad_pl" ]] || die "enabled plugins without an inspected, pinned sha (TRIAL-pending must ship disabled): $(echo $bad_pl)"
+
+# R-12: acceptEdits only once the project policy is in force.
+if (( ACCEPT_EDITS )); then
+  jq -e '(.permissions.defaultMode == "default") and ([.permissions.deny[]? | select(test("approve"))] | length >= 1)' "$REPO/.claude/settings.json" >/dev/null 2>&1 \
+    || die "--enable-accept-edits refused: $REPO/.claude/settings.json must pin defaultMode=default and the gate-approval deny rules first (CR-SD-04/05)"
+fi
+probe=FAILED
+if command -v bwrap >/dev/null 2>&1 && bwrap --ro-bind / / --dev /dev --unshare-all true >/dev/null 2>&1; then probe=OK; fi
+(( ! HARDEN )) || [[ "$probe" == OK ]] || die "--sandbox-hardened refused: the bwrap probe fails on this machine"
+
 cur_settings="$CL/settings.json"; (( FRESH )) && cur_settings="$tmp/none.json"
-node - "$cur_settings" "$SRC/settings.baseline.json" "$tmp/settings.json" "$SRC/remove-allow.json" <<'NODE'
+node - "$cur_settings" "$SRC/settings.baseline.json" "$tmp/settings.json" "$SRC/remove-allow.json" "$ACCEPT_EDITS" "$HARDEN" <<'NODE'
 const fs = require('fs');
-const [cur, base, out, rmFile] = process.argv.slice(2);
+const [cur, base, out, rmFile, acceptEdits, harden] = process.argv.slice(2);
 const rm = JSON.parse(fs.readFileSync(rmFile, 'utf8'));
 const removeAllow = new Set(rm.remove || []);
 const removeKeys = rm.removeKeys || [];
 const removeHooks = new Set(rm.removeHookCommands || []);
-// Strict parse first; fall back to removing trailing commas only outside strings (review R-09).
 const stripTrailingCommas = (t) => {
   let o = '', inStr = false, esc = false;
   for (let i = 0; i < t.length; i++) {
@@ -172,7 +207,7 @@ const r = { ...c };
 for (const k of removeKeys) {
   if (k in r) {
     const names = (r[k] && typeof r[k] === 'object') ? Object.keys(r[k]).join(' ') : '(scalar)';
-    process.stderr.write(`settings.json: dropped key "${k}"${k === 'env' ? ` (names only: ${names}; move secrets to the OS keyring)` : ''}\n`);
+    process.stderr.write(`settings.json: dropping key "${k}"${k === 'env' ? ` (names only: ${names}; the original is kept in the encrypted backup; move secrets to the OS keyring)` : ''}\n`);
     delete r[k];
   }
 }
@@ -182,10 +217,11 @@ if (r.hooks) {
       .filter((g) => g.hooks.length);
   }
 }
+const wasHardened = c.sandbox && c.sandbox.failIfUnavailable === true;
 for (const [k, v] of Object.entries(b)) {
   if (k === 'permissions') {
     r.permissions = { ...(c.permissions || {}) };
-    r.permissions.defaultMode = v.defaultMode ?? r.permissions.defaultMode;
+    r.permissions.defaultMode = acceptEdits === '1' ? 'acceptEdits' : v.defaultMode;
     for (const list of ['allow', 'ask', 'deny']) r.permissions[list] = union(c.permissions?.[list], v[list]);
     const strict = new Set([...r.permissions.ask, ...r.permissions.deny]);
     r.permissions.allow = r.permissions.allow.filter((x) => !strict.has(x) && !removeAllow.has(x));
@@ -196,6 +232,9 @@ for (const [k, v] of Object.entries(b)) {
       const cmds = new Set(have.flatMap((g) => (g.hooks || []).map((h) => h.command)));
       r.hooks[ev] = [...have, ...groups.filter((g) => !(g.hooks || []).every((h) => cmds.has(h.command)))];
     }
+  } else if (k === 'sandbox') {
+    r.sandbox = JSON.parse(JSON.stringify(v));
+    if (wasHardened || harden === '1') r.sandbox.failIfUnavailable = true;   // never undo hardening (R-13)
   } else {
     r[k] = v;
   }
@@ -203,10 +242,9 @@ for (const [k, v] of Object.entries(b)) {
 const ordered = { $schema: r.$schema, ...r };
 fs.writeFileSync(out, JSON.stringify(ordered, null, 2) + '\n');
 NODE
-jq -e '.hooks.PreToolUse[] | select(.matcher=="Bash") | .hooks[] | select(.command | test("hooks/guard-bash.sh"))' "$tmp/settings.json" >/dev/null \
-  || die "prepared settings.json does not register the guard hook"
+jq -e '[.hooks.PreToolUse[]? | select(.matcher == "Bash") | .hooks[]? | select(.type == "command" and .command == "\"$HOME/.claude/hooks/guard-bash.sh\"")] | length == 1' "$tmp/settings.json" >/dev/null \
+  || die "prepared settings.json does not register the guard hook exactly once"
 
-# ~/.claude.json: merge mcpServers from mcp.user.json; every other key (account, projects) is kept.
 cur_cj="$H/.claude.json"; (( FRESH )) && cur_cj="$tmp/none.json"
 node - "$cur_cj" "$SRC/mcp.user.json" "$tmp/claude.json" <<'NODE'
 const fs = require('fs');
@@ -217,178 +255,212 @@ c.mcpServers = { ...(c.mcpServers || {}), ...f.mcpServers };
 fs.writeFileSync(out, JSON.stringify(c, null, 2) + '\n');
 NODE
 jq empty "$tmp/claude.json"
-# keyring wrapper (review N-01): ship a copy with the test seam disabled, and an allowlist with absolute command paths.
+
+# keyring wrapper: installed copy has the test seam off; allowlist commands resolved through a trusted-path policy and
+# pinned by sha256 (R-10). The owner reviews the printed resolution.
 sed 's/^TEST_SEAM=1$/TEST_SEAM=0/' "$SRC/bin/keyring-exec.sh" > "$tmp/keyring-exec.sh"
 grep -qx 'TEST_SEAM=0' "$tmp/keyring-exec.sh" || die "cannot disable the keyring-exec test seam"
-while IFS= read -r line; do
-  if [[ -z "$line" || "$line" == \#* ]]; then printf '%s\n' "$line"; continue; fi
-  read -r var cmd rest <<< "$line"
-  if [[ "$cmd" != /* ]]; then
-    abs="$(type -P "$cmd" 2>/dev/null || true)"
-    if [[ "$abs" == /* ]]; then cmd="$(realpath -s "$abs")"
-    else printf '# UNRESOLVED (not on PATH at install time): %s\n' "$line"; say "note: keyring-exec.allow: '$cmd' not found; entry written commented out" >&2; continue; fi
+echo '[]' > "$tmp/allow.entries"
+while IFS=$'\t' read -r idx cmd; do
+  abs="$(type -P "$cmd" 2>/dev/null || true)"
+  if [[ "$abs" != /* ]]; then say "keyring-exec.allow: '$cmd' not found; entry left out"; continue; fi
+  canon="$(realpath "$abs")"; pdir="$(realpath "$(dirname "$abs")")"
+  if ! trusted_path "$canon" || ! trusted_path "$pdir"; then say "keyring-exec.allow: '$cmd' -> $canon is not on a trusted path; entry left out"; continue; fi
+  case "$canon" in /tmp/*|/dev/shm/*|/run/*|"$REPO"/*) say "keyring-exec.allow: '$cmd' -> $canon is in a volatile or repository path; entry left out"; continue;; esac
+  dig="$(sha256sum < "$canon" | cut -d' ' -f1)"
+  say "keyring-exec.allow: $cmd -> $canon (sha256 $dig, PATH dir $pdir) — owner: confirm this is the intended binary"
+  jq --argjson i "$idx" --arg e "$canon" --arg d "$pdir" --arg s "$dig" --slurpfile src "$SRC/keyring-exec.allow.json" \
+    '. + [$src[0].entries[$i] + {exec: $e, pathDir: $d, sha256: $s}]' "$tmp/allow.entries" > "$tmp/allow.next" && mv "$tmp/allow.next" "$tmp/allow.entries"
+done < <(jq -r '.entries | to_entries[] | "\(.key)\t\(.value.command)"' "$SRC/keyring-exec.allow.json")
+jq -n --slurpfile e "$tmp/allow.entries" '{comment: "generated by tooling/install-agent-setup.sh; do not edit", entries: $e[0]}' > "$tmp/keyring-exec.allow.json"
+
+# Stage the complete tree (R-05): every source must exist; after a wipe only these bytes are copied.
+stage_file "$SRC/CLAUDE.md" .claude/CLAUDE.md 644 1
+stage_tree "$SRC/agents" .claude/agents
+stage_tree "$SRC/skills" .claude/skills
+stage_tree "$REPO/tooling/claude/claudeai/ak-default-documents" .claude/skills/ak-default-documents
+stage_tree "$SRC/output-styles" .claude/output-styles
+stage_file "$SRC/hooks/statusline.sh" .claude/hooks/statusline.sh 755 1
+stage_file "$SRC/hooks/guard-bash.sh" .claude/hooks/guard-bash.sh 755 1
+stage_file "$SRC/hooks/tests/test-guard.sh" .claude/hooks/tests/test-guard.sh 755 1
+stage_file "$tmp/keyring-exec.sh" .config/ak-setup/bin/keyring-exec.sh 755 1
+stage_file "$tmp/keyring-exec.allow.json" .config/ak-setup/keyring-exec.allow.json 600 1
+stage_file "$SRC/plugins.lock.json" .config/ak-setup/plugins.lock.json 644 1
+stage_file "$tmp/settings.json" .claude/settings.json 600 0      # owner may harden it later: checked by keys, not hash (R-13)
+stage_file "$tmp/claude.json" .claude.json 600 0                   # rewritten by Claude Code itself
+if [[ -f "$REPO/design/ak-default/README.md" ]]; then
+  printf '%s\n' "$REPO/design/ak-default" > "$tmp/ak-default-path"; stage_file "$tmp/ak-default-path" .config/ak-default/path 644 1
+fi
+if (( WITH_CODEX )); then
+  for f in ak-review.config.toml ak-task.config.toml research.config.toml AGENTS.md; do
+    stage_file "$REPO/tooling/codex/$f" ".codex/$f" 600 1
+  done
+  stage_tree "$REPO/tooling/codex/rules" .codex/rules
+  # config.toml is also written by Codex (/model, trust): staged on --fresh or when absent, or when the trust entry is
+  # missing; never in the manifest.
+  trust_block="$(printf '\n[projects."%s"]\ntrust_level = "trusted"\n' "$REPO")"
+  if (( FRESH )) || [[ ! -f "$CX/config.toml" ]]; then
+    { cat "$REPO/tooling/codex/config.toml"; printf '%s\n' "$trust_block"; } > "$tmp/codex-config.toml"
+    stage_file "$tmp/codex-config.toml" .codex/config.toml 600 0
+  elif ! python3 -c 'import sys,tomllib; d=tomllib.load(open(sys.argv[1],"rb")); sys.exit(0 if sys.argv[2] in d.get("projects",{}) else 1)' "$CX/config.toml" "$REPO" 2>/dev/null; then
+    { cat "$CX/config.toml"; printf '%s\n' "$trust_block"; } > "$tmp/codex-config.toml"
+    stage_file "$tmp/codex-config.toml" .codex/config.toml 600 0
+  elif ! cmp -s "$REPO/tooling/codex/config.toml" "$CX/config.toml"; then
+    say "note: $CX/config.toml differs from tooling/codex/config.toml and is left unchanged (merge mode); compare by hand"
   fi
-  printf '%s %s%s\n' "$var" "$cmd" "${rest:+ $rest}"
-done < "$SRC/keyring-exec.allow" > "$tmp/keyring-exec.allow"
-if [[ -f "$REPO/design/ak-default/README.md" ]]; then printf '%s\n' "$REPO/design/ak-default" > "$tmp/ak-default-path"; fi
-say "prepared: settings.json, .claude.json; JSON/TOML/shell checks and guard self-test passed"
+fi
+nstaged=$(wc -l < "$tmp/stage.list")
+say "prepared: $nstaged staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed"
+
+# Files that would change (all staged files on --fresh).
+: > "$tmp/changed.list"
+while read -r mode man rel; do
+  if (( FRESH )) || ! [[ -f "$H/$rel" ]] || ! cmp -s "$STAGE/$rel" "$H/$rel"; then printf '%s\n' "$rel" >> "$tmp/changed.list"; fi
+done < "$tmp/stage.list"
 
 # ---------------------------------------------------------------------------------------------------------------
-# 2. --fresh: preflight, encrypted backup, verify, wipe (DESIGN section 6 steps 1-5)
+# 2a. --fresh: preflight, encrypted backup of everything it removes or overwrites, verify, re-check, wipe.
 # ---------------------------------------------------------------------------------------------------------------
+MANAGED=(.claude .claude.json .config/ak-setup .config/ak-default)
+(( WITH_CODEX )) && MANAGED+=(.codex)
 : > "$tmp/src.sha256"
 if (( FRESH )); then
   say "== preflight"
-  for bin in tar zstd "$AGE" "$AGE_KEYGEN"; do
-    if ! command -v "$bin" >/dev/null 2>&1; then
-      (( DRY )) || die "missing prerequisite for --fresh: $bin (nothing was changed)"
-      say "DRY: WARNING missing prerequisite for --fresh: $bin (a real run stops here)"
-    fi
-  done
+  for bin in tar zstd; do command -v "$bin" >/dev/null 2>&1 || { (( DRY )) && say "DRY: WARNING missing $bin (a real run stops here)" || die "missing prerequisite for --fresh: $bin (nothing was changed)"; }; done
+  have_age || { (( DRY )) && say "DRY: WARNING age/age-keygen missing (a real run stops here)" || die "missing prerequisite for --fresh: age, age-keygen (nothing was changed)"; }
   say "versions: claude=$(claude --version 2>/dev/null | head -1 || echo none) codex=$(codex --version 2>/dev/null | head -1 || echo none) node=$(node --version)"
-  if [[ "$H" == "$(realpath "$HOME")" ]]; then
-    # CLI, Desktop app and Codex (review m-07). Pattern match is best effort, so an explicit confirmation is also required.
+  if [[ "$H" == "$PWHOME" ]]; then
     if command -v pgrep >/dev/null 2>&1 && pgrep -fi '(^|/)(claude|codex)( |$)|claude-desktop|/opt/Claude|Claude\.AppImage|app\.asar.*[Cc]laude' >/dev/null 2>&1; then
       die "Claude Code, Claude Desktop or Codex is running; close every session first (nothing was changed)"
     fi
     if (( ! YES )); then
-      (( DRY )) && say "DRY: would ask to confirm that the Claude Desktop app, every Claude Code CLI and every Codex session are closed" || {
+      if (( DRY )); then say "DRY: would ask to confirm that the Claude Desktop app, every Claude Code CLI and every Codex session are closed"
+      else
         [[ -r /dev/tty ]] || die "no terminal to confirm; re-run with --yes-sessions-closed after closing every session"
         printf 'Type "closed" to confirm Claude Desktop, Claude Code and Codex are all closed: ' > /dev/tty
-        read -r ans < /dev/tty; [[ "$ans" == closed ]] || die "not confirmed (nothing was changed)"; }
+        read -r ans < /dev/tty; [[ "$ans" == closed ]] || die "not confirmed (nothing was changed)"
+      fi
     fi
   else
-    say "session check: skipped (target home is not \$HOME)"
+    say "session check: skipped (target home is not the passwd home)"
   fi
-  SCOPE=()
-  for rel in .claude .claude.json .codex "${RC_FILES[@]}"; do [[ -e "$H/$rel" ]] && SCOPE+=("$rel"); done
+  (( WITH_CODEX )) || say "note: --with-codex not given: ~/.codex is neither backed up nor removed (R-03)"
+  SCOPE=(); ABSENT=()
+  for rel in "${MANAGED[@]}"; do if [[ -e "$H/$rel" || -L "$H/$rel" ]]; then SCOPE+=("$rel"); else ABSENT+=("$rel"); fi; done
+  for rel in "${RC_FILES[@]}"; do [[ -e "$H/$rel" ]] && SCOPE+=("$rel"); done
   if [[ -d "$H/.config/Claude" ]]; then
     while IFS= read -r -d '' f; do SCOPE+=("${f#"$H"/}"); done < <(find "$H/.config/Claude" -maxdepth 1 -type f -name '*.json' -print0 | sort -z)
   fi
   used_kb=0
   (( ${#SCOPE[@]} )) && used_kb=$( (cd "$H" && du -sk "${SCOPE[@]}" 2>/dev/null || true) | awk '{s+=$1} END{print s+0}')
-  need_kb=$(( used_kb * 2 + 10240 ))
-  free_kb=$(df -Pk "$H" | awk 'NR==2{print $4}')
+  need_kb=$(( used_kb * 2 + 10240 )); free_kb=$(df -Pk "$H" | awk 'NR==2{print $4}')
   (( free_kb > need_kb )) || die "not enough disk space: need ${need_kb} KiB, free ${free_kb} KiB"
-  say "backup scope (${#SCOPE[@]} entries): ${SCOPE[*]}"
-  say "disk: need ~${need_kb} KiB, free ${free_kb} KiB"
+  say "backup scope (${#SCOPE[@]} entries): ${SCOPE[*]:-none}; absent managed destinations: ${ABSENT[*]:-none}"
   say "ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):"
   scan_out="$(scan_names "${RC_FILES[@]/#/$H/}" "$H"/.config/Claude/*.json "$CL/settings.json" "$CL/settings.local.json")"
   say "${scan_out:-  none}"
-  if [[ -f "$CL/settings.json" ]]; then
-    envnames="$(node -e 'try{const t=require("fs").readFileSync(process.argv[1],"utf8");let s;try{s=JSON.parse(t)}catch{s=JSON.parse(t.replace(/,(\s*[}\]])/g,"$1"))}console.log(Object.keys(s.env||{}).join(" "))}catch{console.log("(unparseable)")}' "$CL/settings.json")"
-    say "settings.json env names to move to the OS keyring (Q12 revised; values not shown): ${envnames:-none}"
-  fi
-  if command -v bwrap >/dev/null 2>&1 && bwrap --ro-bind / / --dev /dev --unshare-all true >/dev/null 2>&1; then
-    say "sandbox probe: bwrap OK (AC-05 can be run after install)"
-  else
-    say "sandbox probe: bwrap FAILED or missing; install the AppArmor bwrap profile (owner, sudo). sandbox.failIfUnavailable stays false; AC-05 stays open"
-  fi
+  say "sandbox probe: bwrap $probe$( [[ $probe == OK ]] || echo '; install the AppArmor bwrap profile (owner, sudo); AC-05 FAILs until it passes')"
 
   say "== backup (age-encrypted, $BK)"
-  if (( ${#SCOPE[@]} == 0 )); then
-    say "nothing to back up or wipe (no existing agent setup in $H)"
-  elif (( DRY )); then
-    say "DRY: create age identity $AGE_ID if missing (mode 600, outside the home)"
-    say "DRY: tar -C $H ${SCOPE[*]} | zstd | age -r <recipient> -o $BK/backup.tar.zst.age"
-    say "DRY: write $BK/files.sha256.age, $BK/SHA256SUMS, $BK/README.txt"
-    say "DRY: test-decrypt into a 700 dir under $H, compare file list and hashes, delete it"
-    say "DRY: wipe $CL $H/.claude.json $CX"
+  if (( DRY )); then
+    say "DRY: tar -C $H ${SCOPE[*]:-<nothing>} | zstd | age -r <recipient> -o $BK/backup.tar.zst.age; files.sha256.age; meta.txt.age; SHA256SUMS"
+    say "DRY: decrypt files.sha256.age, meta.txt.age and the archive into a 700 dir under $H, compare; re-hash sources; then wipe ${MANAGED[*]}"
   else
-    mkdir -p "$BK"
-    if [[ ! -f "$AGE_ID" ]]; then
-      mkdir -p "$(dirname "$AGE_ID")"
-      "$AGE_KEYGEN" -o "$AGE_ID" >/dev/null 2>&1 || die "age-keygen failed"
-      chmod 600 "$AGE_ID"; say "created age identity: $AGE_ID (keep a second offline copy)"
-    fi
-    recip="$("$AGE_KEYGEN" -y "$AGE_ID")" || die "cannot derive the age recipient from $AGE_ID"
-    (cd "$H" && find "${SCOPE[@]}" -type f -print0 | sort -z | xargs -0 -r sha256sum) > "$tmp/src.sha256"
-    tar -C "$H" -cf - "${SCOPE[@]}" | zstd -q -T0 | "$AGE" -r "$recip" -o "$BK/backup.tar.zst.age" \
+    ensure_identity
+    mkdir -p "$H/backups/ak-setup"; mkdir "$BK" || die "backup directory already exists: $BK (retry in a second)"
+    if (( ${#SCOPE[@]} )); then (cd "$H" && find "${SCOPE[@]}" -type f -print0 | sort -z | xargs -0 -r sha256sum) > "$tmp/src.sha256"; fi
+    { echo "version 2"; echo "codex $WITH_CODEX"; echo "stub $STUB"
+      for s in "${SCOPE[@]}"; do echo "scope $s"; done; for a in "${ABSENT[@]}"; do echo "absent $a"; done; } > "$tmp/meta.txt"
+    if (( ${#SCOPE[@]} )); then tar -C "$H" -cf - "${SCOPE[@]}"; else tar -cf - -T /dev/null; fi | zstd -q -T0 | "$AGE" -r "$RECIP" -o "$BK/backup.tar.zst.age" \
       || die "backup archive failed (nothing was wiped)"
-    "$AGE" -r "$recip" -o "$BK/files.sha256.age" "$tmp/src.sha256" || die "encrypting the file list failed"
-    (cd "$BK" && sha256sum backup.tar.zst.age files.sha256.age > SHA256SUMS)
-    cat > "$BK/README.txt" <<EOF
-AK-Core agent setup backup $TS (tooling/install-agent-setup.sh --fresh).
-backup.tar.zst.age : tar + zstd of the backup scope, encrypted with age to the recipient of the identity below.
-files.sha256.age   : sha256 of every file in the archive (encrypted; file names can be private).
-SHA256SUMS         : checksums of the two encrypted files.
-Age identity (private key, kept outside the home): $AGE_ID — keep a second copy offline; without it this backup
-cannot be restored.
-Restore: tooling/rollback-agent-setup.sh --home <home> --age-identity $AGE_ID [--with-rc] $TS
-EOF
-    say "== verify backup"
+    "$AGE" -r "$RECIP" -o "$BK/files.sha256.age" "$tmp/src.sha256" || die "encrypting the file list failed"
+    "$AGE" -r "$RECIP" -o "$BK/meta.txt.age" "$tmp/meta.txt" || die "encrypting the backup metadata failed"
+    for f in backup.tar.zst.age files.sha256.age meta.txt.age; do age_header_ok "$BK/$f" || { rm -rf -- "$BK"; die "$f is not age output (refusing an unencrypted backup; removed it; nothing was wiped)"; }; done
+    (cd "$BK" && sha256sum backup.tar.zst.age files.sha256.age meta.txt.age > SHA256SUMS)
+    { echo "AK-Core agent setup backup $TS (tooling/install-agent-setup.sh --fresh)."
+      (( STUB )) && echo "TEST BACKUP — NOT ENCRYPTED (stub age). Never use for real data."
+      echo "backup.tar.zst.age : tar + zstd of the backup scope, encrypted with age to the identity below."
+      echo "files.sha256.age   : sha256 of every file in the archive (encrypted)."
+      echo "meta.txt.age       : backup scope and the managed destinations that did not exist (restored as absent)."
+      echo "SHA256SUMS         : checksums of the encrypted files."
+      echo "Age identity (private key, outside the home): $AGE_ID — keep a second copy offline."
+      echo "Restore: tooling/rollback-agent-setup.sh --home <home> --age-identity $AGE_ID [--with-rc] $TS"; } > "$BK/README.txt"
+    say "== verify backup (rollback path)"
     (cd "$BK" && sha256sum -c --quiet SHA256SUMS) || die "SHA256SUMS mismatch (nothing was wiped)"
-    mkdir "$tmp/verify"   # inside the 700 work dir under $H, never /tmp (review m-05)
-    "$AGE" -d -i "$AGE_ID" "$BK/backup.tar.zst.age" | zstd -dq | tar -C "$tmp/verify" -xf - \
-      || die "test-decrypt failed (nothing was wiped)"
+    mkdir "$tmp/verify"
+    "$AGE" -d -i "$AGE_ID" -o "$tmp/verify.list" "$BK/files.sha256.age" || die "cannot decrypt files.sha256.age (nothing was wiped)"
+    "$AGE" -d -i "$AGE_ID" -o "$tmp/verify.meta" "$BK/meta.txt.age" || die "cannot decrypt meta.txt.age (nothing was wiped)"
+    cmp -s "$tmp/verify.list" "$tmp/src.sha256" && cmp -s "$tmp/verify.meta" "$tmp/meta.txt" || die "decrypted file list or metadata differ (nothing was wiped)"
+    "$AGE" -d -i "$AGE_ID" "$BK/backup.tar.zst.age" | zstd -dq | tar -C "$tmp/verify" -xf - || die "test-decrypt failed (nothing was wiped)"
     (cd "$tmp/verify" && find . -type f -printf '%P\n' | LC_ALL=C sort) > "$tmp/got.list"
-    sed -E 's/^[0-9a-f]{64}  //' "$tmp/src.sha256" | LC_ALL=C sort > "$tmp/want.list"
+    sed -E 's/^[0-9a-f]{64}  //' "$tmp/verify.list" | LC_ALL=C sort > "$tmp/want.list"
     diff -q "$tmp/want.list" "$tmp/got.list" >/dev/null || die "backup file list differs from source (nothing was wiped)"
-    (cd "$tmp/verify" && sha256sum -c --quiet "$tmp/src.sha256") >/dev/null 2>&1 || die "backup hash mismatch (nothing was wiped)"
-    nfiles=$(wc -l < "$tmp/want.list")
+    (cd "$tmp/verify" && sha256sum -c --quiet "$tmp/verify.list") >/dev/null 2>&1 || die "backup hash mismatch (nothing was wiped)"
     rm -rf "$tmp/verify"
-    say "backup verified: $nfiles files, hashes equal; temp copy deleted"
+    say "backup verified: $(wc -l < "$tmp/want.list") files$( (( STUB )) && echo ' (STUB: not encrypted)' )"
+    # R-06: nothing may change between the backup and the wipe.
+    if (( ${#SCOPE[@]} )); then (cd "$H" && find "${SCOPE[@]}" -type f -print0 | sort -z | xargs -0 -r sha256sum) > "$tmp/now.sha256"; else : > "$tmp/now.sha256"; fi
+    cmp -s "$tmp/now.sha256" "$tmp/src.sha256" || die "files changed after the backup was taken (a session may be open); nothing was wiped"
+    for a in "${ABSENT[@]}"; do [[ ! -e "$H/$a" && ! -L "$H/$a" ]] || die "$a appeared after the backup was taken; nothing was wiped"; done
     say "== wipe"
-    rm -rf -- "$CL" "$CX"; rm -f -- "$H/.claude.json"
-    say "wiped: $CL $H/.claude.json $CX"
+    for m in "${MANAGED[@]}"; do rm -rf -- "${H:?}/$m"; done
+    say "wiped: ${MANAGED[*]}"
   fi
 fi
 
 # ---------------------------------------------------------------------------------------------------------------
-# 3. Copy prepared and canonical files (no further validation can fail after a wipe).
+# 2b. Merge mode: back up every file that will change before changing it (R-02, R-17).
+# ---------------------------------------------------------------------------------------------------------------
+if (( ! FRESH )) && [[ -s "$tmp/changed.list" ]]; then
+  : > "$tmp/sens.list"; : > "$tmp/plain.list"
+  while read -r rel; do
+    [[ -e "$H/$rel" ]] || continue
+    if [[ "$rel" =~ $SENSITIVE_RE ]]; then echo "$rel" >> "$tmp/sens.list"; else echo "$rel" >> "$tmp/plain.list"; fi
+  done < "$tmp/changed.list"
+  if (( DRY )); then
+    while read -r rel; do say "DRY: plain backup $rel -> $BK/$rel"; done < "$tmp/plain.list"
+    while read -r rel; do say "DRY: encrypted backup $rel -> $BK/sensitive.tar.zst.age$( [[ -z "$AGE_ID" ]] && echo ' (NEEDS --age-identity; a real run stops here)')"; done < "$tmp/sens.list"
+  elif [[ -s "$tmp/sens.list" || -s "$tmp/plain.list" ]]; then
+    if [[ -s "$tmp/sens.list" ]]; then
+      [[ -n "$AGE_ID" ]] || die "merge would replace credential-bearing files ($(echo $(cat "$tmp/sens.list"))); pass --age-identity for an encrypted backup (nothing was changed)"
+      command -v zstd >/dev/null 2>&1 && command -v tar >/dev/null 2>&1 || die "tar and zstd are required for the encrypted backup (nothing was changed)"
+      ensure_identity
+    fi
+    mkdir -p "$H/backups/ak-setup"; mkdir "$BK" || die "backup directory already exists: $BK (retry in a second)"
+    while read -r rel; do mkdir -p "$BK/$(dirname "$rel")"; cp -a "$H/$rel" "$BK/$rel"; done < "$tmp/plain.list"
+    if [[ -s "$tmp/sens.list" ]]; then
+      (cd "$H" && xargs -d '\n' sha256sum < "$tmp/sens.list") > "$tmp/sens.sha256"
+      tar -C "$H" -cf - -T "$tmp/sens.list" | zstd -q | "$AGE" -r "$RECIP" -o "$BK/sensitive.tar.zst.age" || die "encrypted backup failed (nothing was changed)"
+      "$AGE" -r "$RECIP" -o "$BK/sensitive.sha256.age" "$tmp/sens.sha256" || die "encrypting the file list failed (nothing was changed)"
+      for f in sensitive.tar.zst.age sensitive.sha256.age; do age_header_ok "$BK/$f" || { rm -rf -- "$BK"; die "$f is not age output (removed it; nothing was changed)"; }; done
+      mkdir "$tmp/sv"
+      "$AGE" -d -i "$AGE_ID" "$BK/sensitive.tar.zst.age" | zstd -dq | tar -C "$tmp/sv" -xf - || die "test-decrypt of the encrypted backup failed (nothing was changed)"
+      (cd "$tmp/sv" && sha256sum -c --quiet "$tmp/sens.sha256") >/dev/null 2>&1 || die "encrypted backup does not restore the originals (nothing was changed)"
+      rm -rf "$tmp/sv"
+      (cd "$BK" && sha256sum sensitive.tar.zst.age sensitive.sha256.age > SHA256SUMS)
+      say "encrypted backup verified: $(wc -l < "$tmp/sens.list") credential-bearing file(s)$( (( STUB )) && echo ' (STUB: not encrypted)' )"
+    fi
+    { echo "AK-Core agent setup merge backup $TS. Plain copies of non-credential files that were replaced."
+      [[ -s "$tmp/sens.list" ]] && echo "sensitive.tar.zst.age: age-encrypted originals of: $(echo $(cat "$tmp/sens.list")) (identity: $AGE_ID)"
+      (( STUB )) && echo "TEST BACKUP — NOT ENCRYPTED (stub age)."; true; } > "$BK/README.txt"
+  fi
+fi
+
+# ---------------------------------------------------------------------------------------------------------------
+# 3. Copy the staged tree (no validation can fail after a wipe; only copies).
 # ---------------------------------------------------------------------------------------------------------------
 say "== install"
-install_file "$SRC/CLAUDE.md" "$CL/CLAUDE.md"
-install_tree "$SRC/agents" "$CL/agents"
-install_tree "$SRC/skills" "$CL/skills"
-install_tree "$REPO/tooling/claude/claudeai/ak-default-documents" "$CL/skills/ak-default-documents"
-install_tree "$SRC/output-styles" "$CL/output-styles"
-install_file "$SRC/hooks/statusline.sh" "$CL/hooks/statusline.sh" 755
-install_file "$SRC/hooks/guard-bash.sh" "$CL/hooks/guard-bash.sh" 755
-install_file "$SRC/hooks/tests/test-guard.sh" "$CL/hooks/tests/test-guard.sh" 755
-install_file "$tmp/keyring-exec.sh" "$AKS/bin/keyring-exec.sh" 755
-install_file "$tmp/keyring-exec.allow" "$AKS/keyring-exec.allow" 600
-install_file "$SRC/plugins.lock.json" "$AKS/plugins.lock.json" 644
-
-if [[ -f "$CL/settings.json" ]] && cmp -s "$tmp/settings.json" "$CL/settings.json"; then INSTALLED+=("$CL/settings.json"); else
-  if (( DRY )) && [[ -f "$CL/settings.json" ]] && (( ! FRESH )); then
-    say "DRY: settings.json diff (current, env values redacted → merged):"
-    redact_settings "$CL/settings.json" "$tmp/cur-redacted.json" 2>/dev/null || echo '"(unparseable)"' > "$tmp/cur-redacted.json"
-    diff "$tmp/cur-redacted.json" "$tmp/settings.json" || true
-  fi
-  install_file "$tmp/settings.json" "$CL/settings.json" 600
-fi
-install_file "$tmp/claude.json" "$H/.claude.json" 600 0   # rewritten by Claude Code itself: never in the manifest
-[[ -f "$tmp/ak-default-path" ]] && install_file "$tmp/ak-default-path" "$H/.config/ak-default/path" 644
-
-if (( WITH_CODEX )); then
-  for f in "$REPO"/tooling/codex/*.config.toml "$REPO/tooling/codex/AGENTS.md"; do
-    [[ -f "$f" ]] && install_file "$f" "$CX/$(basename "$f")" 600
-  done
-  install_tree "$REPO/tooling/codex/rules" "$CX/rules"
-  # config.toml is also written by Codex (/model, trust): install it only on --fresh or when absent; never in the manifest.
-  if (( FRESH )) || [[ ! -f "$CX/config.toml" ]]; then
-    install_file "$REPO/tooling/codex/config.toml" "$CX/config.toml" 600 0
-  elif ! cmp -s "$REPO/tooling/codex/config.toml" "$CX/config.toml"; then
-    say "note: $CX/config.toml differs from tooling/codex/config.toml and is left unchanged (merge mode); compare by hand"
-  fi
-  has_trust=0
-  if [[ -f "$CX/config.toml" ]] && ! (( FRESH && DRY )); then
-    if command -v python3 >/dev/null 2>&1 && python3 -c 'import tomllib' 2>/dev/null; then
-      python3 -c 'import sys,tomllib; d=tomllib.load(open(sys.argv[1],"rb")); sys.exit(0 if sys.argv[2] in d.get("projects",{}) else 1)' "$CX/config.toml" "$REPO" && has_trust=1
-    else
-      grep -Fq "$REPO" "$CX/config.toml" && has_trust=1
-    fi
-  fi
-  if (( ! has_trust )); then
-    backup ".codex/config.toml"
-    say "append: [projects.\"$REPO\"] trust_level = \"trusted\" -> $CX/config.toml"; changes=$((changes+1))
-    if (( ! DRY )); then mkdir -p "$CX"; printf '\n[projects."%s"]\ntrust_level = "trusted"\n' "$REPO" >> "$CX/config.toml"; fi
-  fi
-fi
+while read -r mode man rel; do
+  (( man )) && INSTALLED+=("$H/$rel")
+  grep -qxF -- "$rel" "$tmp/changed.list" || continue
+  say "install: ${H/#"$PWHOME"/\~}/$rel"; changes=$((changes+1))
+  (( DRY )) && continue
+  mkdir -p "$H/$(dirname "$rel")"
+  install -m "$mode" "$STAGE/$rel" "$H/$rel"
+done < "$tmp/stage.list"
 
 # ---------------------------------------------------------------------------------------------------------------
-# 4. --fresh: restore AK-Core project memory (DESIGN section 6 step 7) once the decisions are recorded in the repo.
+# 4. --fresh: restore AK-Core project memory once the decisions are recorded in the repo.
 # ---------------------------------------------------------------------------------------------------------------
 if (( FRESH )); then
   enc="$(printf '%s' "$REPO" | sed 's/[^A-Za-z0-9]/-/g')"   # ASSUMPTION: Claude Code's project-folder encoding
@@ -398,39 +470,31 @@ if (( FRESH )); then
            PD-001 PD-002 PD-003 PD-004 PD-005 PD-006 PD-007 PD-008 PD-009 PD-010 PD-011 PD-012 PD-013; do
     grep -qw -- "$d" "$REPO/ai/prep/DECISIONS.md" 2>/dev/null || missing+=" $d"
   done
-  if [[ -n "$missing" ]]; then
-    say "memory restore: SKIPPED, decisions missing from ai/prep/DECISIONS.md:$missing"
-  elif (( DRY )); then
-    say "DRY: restore $mem from the encrypted backup (if present; D-01..D-13 and PD-001..PD-013 found)"
+  if [[ -n "$missing" ]]; then say "memory restore: SKIPPED, decisions missing from ai/prep/DECISIONS.md:$missing"
+  elif (( DRY )); then say "DRY: restore the project memory folder from the encrypted backup (if present)"
   elif grep -q "  $mem/" "$tmp/src.sha256"; then
     "$AGE" -d -i "$AGE_ID" "$BK/backup.tar.zst.age" | zstd -dq | tar -C "$H" -xf - "$mem" || die "memory restore failed"
-    say "memory restore: $H/$mem ($(find "$H/$mem" -type f | wc -l) files; D-01..D-13 and PD-001..PD-013 found)"
-  else
-    say "memory restore: nothing to restore ($mem not in backup)"
-  fi
+    say "memory restore: $(find "$H/$mem" -type f | wc -l) files (D-01..D-13 and PD-001..PD-013 found)"
+  else say "memory restore: nothing to restore (no project memory in the backup)"; fi
 fi
 
-# 5. Manifest (non-secret files only; AC-08 runs sha256sum -c on it).
+# 5. Manifest (non-secret, non-owner-edited files only; AC-08 runs sha256sum -c on it).
 MAN="$AKS/manifest.sha256"
-if (( DRY )); then
-  say "DRY: write manifest $MAN (${#INSTALLED[@]} files)"
+if (( DRY )); then say "DRY: write manifest (${#INSTALLED[@]} files)"
 else
   mkdir -p "$AKS"
   printf '%s\0' "${INSTALLED[@]}" | xargs -0 sha256sum > "$tmp/manifest"
-  if [[ -f "$MAN" ]] && cmp -s "$tmp/manifest" "$MAN"; then :; else install -m 600 "$tmp/manifest" "$MAN"; say "manifest: $MAN (${#INSTALLED[@]} files)"; fi
+  if [[ -f "$MAN" ]] && cmp -s "$tmp/manifest" "$MAN"; then :; else install -m 600 "$tmp/manifest" "$MAN"; say "manifest: ${#INSTALLED[@]} files"; fi
 fi
 
-bk_note=none
-if (( FRESH )); then [[ -d "$BK" ]] && bk_note="$BK (encrypted)"; elif (( changes && !DRY )); then bk_note="$BK"; fi
-say "done: $changes change(s); fresh=$FRESH dry-run=$DRY; backup: $( (( DRY )) && echo none || echo "$bk_note")"
-if (( REDACTED_NOTE )); then
-  say "note: settings backups have env values redacted. Older copies may still hold secret values (earlier"
-  say "      ~/backups/ak-setup/*/.claude/settings*.json, ~/.claude/backups/): after moving secrets to the keyring,"
-  say "      delete them with 'shred -u <file>' (owner)."
+bk_note=none; [[ -d "$BK" ]] && bk_note="${BK/#"$PWHOME"/\~}$( (( STUB )) && echo ' (STUB, NOT ENCRYPTED)' )"
+say "done: $changes change(s); fresh=$FRESH codex=$WITH_CODEX dry-run=$DRY; backup: $bk_note"
+if (( !DRY )); then
+  say "note: older plaintext backups (~/backups/ak-setup/*/ from earlier installer versions, ~/.claude/backups/) may hold"
+  say "      secret values; after moving secrets to the keyring, delete them with 'shred -u <file>' (owner)."
 fi
 if (( FRESH && !DRY )); then
-  say "next (owner): claude (log in) · codex login (Pro) then /model and set model in ~/.codex/*.toml · gh auth login"
+  say "next (owner): claude (log in) · codex login (Pro) · gh auth login"
   say "              store secrets: secret-tool store --label \"ak-setup NAME\" service ak-setup account NAME"
-  say "              shred old plaintext copies of secrets once they are in the keyring"
-  say "              tooling/validators/check-agent-setup.sh"
+  say "              tooling/validators/check-agent-setup.sh; after AC-05 passes: re-run with --sandbox-hardened"
 fi
