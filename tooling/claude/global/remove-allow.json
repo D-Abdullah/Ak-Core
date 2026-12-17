@@ -1,5 +1,5 @@
 {
-  "comment": "Allow rules the installer removes from an existing ~/.claude/settings.json: exec- or write-capable wildcards that bypass review (security review 2026-12-06). Auto mode still evaluates these commands; they are just not pre-approved.",
+  "comment": "Merge-mode cleanup applied by tooling/install-agent-setup.sh to an existing ~/.claude/settings.json. remove: allow rules dropped (exec- or write-capable wildcards that bypass review, security review 2026-12-06). removeKeys: top-level keys dropped (agent: AC-02 main agent is default; env: Q12 revised 2026-12-17, secrets move to the OS keyring; names only are printed). removeHookCommands: legacy hook commands replaced by generic ones.",
   "remove": [
     "Bash(find *)",
     "Bash(awk *)",
@@ -29,5 +29,12 @@
     "Bash(grep *)",
     "Bash(rg *)",
     "Bash(echo *)"
+  ],
+  "removeKeys": [
+    "agent",
+    "env"
+  ],
+  "removeHookCommands": [
+    "\"$HOME/.claude/hooks/ak-guard-bash.sh\""
   ]
 }

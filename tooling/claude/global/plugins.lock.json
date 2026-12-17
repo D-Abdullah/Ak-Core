@@ -1,0 +1,17 @@
+{
+  "comment": "Plugin pins for the global layer (DESIGN.md section 3). Each sha is recorded only after the CATALOG 1.6 inspection and is copied to AK-CORE-CATALOG.md Part 7 with the removal command. AC-03 (tooling/validators/check-agent-setup.sh) compares ~/.claude/plugins/installed_plugins.json gitCommitSha to these values; the placeholder value makes AC-03 report PENDING, never PASS.",
+  "marketplaces": {
+    "claude-plugins-official": { "source": "github", "repo": "anthropics/claude-plugins-official" }
+  },
+  "projectMcp": ["playwright"],
+  "user": {
+    "superpowers@claude-plugins-official": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "remove": "claude plugin uninstall superpowers@claude-plugins-official" },
+    "frontend-design@claude-plugins-official": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "remove": "claude plugin uninstall frontend-design@claude-plugins-official" }
+  },
+  "project": {
+    "typescript-lsp@claude-plugins-official": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "scope": "AK-Core .claude/settings.json (CR-SD-05)" },
+    "security-guidance@claude-plugins-official": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "scope": "AK-Core .claude/settings.json (CR-SD-05)" },
+    "code-review@claude-plugins-official": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "scope": "AK-Core .claude/settings.json (CR-SD-05)" },
+    "ponytail@ponytail": { "sha": "PENDING-CATALOG-1.6-INSPECTION", "scope": "AK-Core .claude/settings.json (CR-SD-05); inspection checklist AK-CORE-CATALOG.md:122-126" }
+  }
+}

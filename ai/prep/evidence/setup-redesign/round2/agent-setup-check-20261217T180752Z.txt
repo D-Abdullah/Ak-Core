@@ -1,0 +1,13 @@
+# check-agent-setup 20261217T180752Z
+# home=/tmp/claude-1000/s/055241906109/scratchpad/t2/h3 project=/home/abdullah/projects/AK-Core repo_head=35920ea
+# claude=2.1.346 (Claude Code) codex=codex-cli 0.177.4
+AC-01  FAIL     remap variable names found: ~/.zshrc:ANTHROPIC_BASE_URL
+AC-02  PASS     has("agent") is false in 3 settings file(s)
+AC-03  PENDING  lists match (user, per-project, .mcp.json); claude plugin list: not run (target home is not $HOME); sha pins open: superpowers@claude-plugins-official:sha-not-recorded frontend-design@claude-plugins-official:sha-not-recorded
+AC-04  PASS     outputStyle=ak-report, style file present
+AC-05  MANUAL   config {"enabled":true,"failIfUnavailable":false,"allowUnsandboxedCommands":false,"domains":7}; bwrap probe OK. In a session: write outside the workspace and fetch a non-allowlisted domain; both must be blocked, then set failIfUnavailable=true
+AC-06  PASS     global guard: guard self-test: pass=104 fail=0; registered in settings.json hooks.PreToolUse[matcher=Bash]; project hooks: hook tests: 205 passed, 0 failed
+AC-07  PENDING  files present, no MCP, rules load; open: config.toml:model-not-set ak-review.config.toml:model-not-set ak-task.config.toml:model-not-set adapter selftest (tooling/agents/selftest/run-selftest.sh 5/5 + isolation) is MANUAL after codex login
+AC-08  PASS     sha256sum -c manifest: 22/22 OK
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=1 file=ai/prep/evidence/setup-redesign/round2/agent-setup-check-20261217T180752Z.txt

@@ -1,0 +1,96 @@
+# Codex execpolicy rules for interactive use, all projects (installed to ~/.codex/rules/ak-protected.rules).
+# Project-agnostic (D-13): AK-Core-only rules (gate approval) live in <repo>/.codex/rules/ak-project.rules
+# installed into the repository's .codex/rules/ through CR-SD-05.
+# Format: Starlark prefix_rule(pattern, decision, justification, match, not_match); decisions allow | prompt | forbidden;
+# the most restrictive matching decision wins; match/not_match are validated when Codex loads the file.
+# VERIFIED 2026-12-17: https://learn.chatgpt.com/docs/agent-configuration/rules.md (redirect target of
+# https://developers.openai.com/codex/rules.md); rules are experimental upstream and may change.
+# Scope: rules match COMMAND PREFIXES only (argv), not file paths, and the page does not say they govern apply_patch
+# edits. Protected-path write protection is therefore NOT done here; see the PLANNED permission profile in
+# tooling/codex/config.toml and RISK-SD-03 in ai/prep/setup-redesign/DESIGN.md.
+# Prefix rules cannot see a flag placed after the refspec; the catch-all `git push` = prompt below covers those.
+# Check: codex execpolicy check --pretty --rules ~/.codex/rules/ak-protected.rules -- git push origin main
+
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease", "--force-if-includes", "--mirror", "--all", "--delete", "-d", "--prune", "-fu", "-uf"]],
+    decision = "forbidden",
+    justification = "Never force-push, mirror, prune or delete remote refs. Push one branch: git push -u origin <branch>.",
+    match = ["git push --force origin x", "git push -f", "git push -fu origin x"],
+    not_match = ["git push origin feature/x"],
+)
+
+MAIN_REFS = ["main", "master", "HEAD:main", "HEAD:master", "HEAD:refs/heads/main", "HEAD:refs/heads/master",
+             "refs/heads/main", "refs/heads/master", "+main", "+master", ":main", ":master"]
+
+prefix_rule(
+    pattern = ["git", "push", "origin", MAIN_REFS],
+    decision = "forbidden",
+    justification = "Never push to main/master. Push a branch and open a pull request.",
+    match = ["git push origin main", "git push origin HEAD:main", "git push origin +master"],
+    not_match = ["git push origin agent/codex/t1"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["-u", "--set-upstream", "--no-verify", "-n", "--dry-run", "-q", "--quiet", "-v", "--verbose", "--atomic", "--follow-tags", "--tags"], "origin", MAIN_REFS],
+    decision = "forbidden",
+    justification = "Never push to main/master, with or without flags.",
+    match = ["git push -u origin main", "git push --set-upstream origin HEAD:main", "git push --no-verify origin master"],
+    not_match = ["git push -u origin feature/x"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["-u", "--set-upstream"], ["--no-verify", "-q", "-v"], "origin", MAIN_REFS],
+    decision = "forbidden",
+    justification = "Never push to main/master, with or without flags.",
+    match = ["git push -u --no-verify origin main"],
+)
+
+prefix_rule(
+    pattern = ["git", ["-C", "--git-dir", "--work-tree"]],
+    decision = "prompt",
+    justification = "git with a redirected repository is confirmed by the owner (it can hide a push target).",
+    match = ["git -C . push origin main"],
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Pushing is outward-facing; the owner confirms each push.",
+    match = ["git push -u origin feature/x", "git push origin main --force"],
+)
+
+prefix_rule(
+    pattern = [["git", "gh"], ["tag", "merge", "rebase", "release"]],
+    decision = "prompt",
+    justification = "Tags, merges, rebases and releases need the owner.",
+    match = ["git tag v1", "gh release create v1"],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "merge"],
+    decision = "forbidden",
+    justification = "The owner merges pull requests.",
+    match = ["gh pr merge 12 --squash"],
+)
+
+prefix_rule(
+    pattern = ["gh", "auth", ["token", "refresh", "logout"]],
+    decision = "forbidden",
+    justification = "GitHub tokens are never printed or changed by an agent.",
+    match = ["gh auth token"],
+    not_match = ["gh auth status"],
+)
+
+prefix_rule(
+    pattern = [["secret-tool", "keyring-exec.sh", "keyring-exec", "age-keygen", "kwallet-query"]],
+    decision = "forbidden",
+    justification = "Keyring secrets and backup keys are owner-only; tools read their own tokens at start.",
+    match = ["secret-tool lookup service ak-setup account X", "age-keygen -y id.txt"],
+)
+
+prefix_rule(
+    pattern = ["age", ["-d", "--decrypt"]],
+    decision = "forbidden",
+    justification = "Decrypting backups is owner-only (tooling/rollback-agent-setup.sh).",
+    match = ["age -d -i id.txt backup.tar.zst.age"],
+)

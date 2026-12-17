@@ -26,4 +26,4 @@ If none resolves, say so and ask for the path; do not invent tokens or component
 6. Re-branding replaces only the brand layer; components are never edited to re-brand.
 7. Report the design-system version you used (from `<DS>/README.md` first line or `<DS>/VERSION`).
 
-Validate significant UI work with the `independent-ds-qa` skill or the `ds-tech-auditor` / `ds-design-auditor` subagents.
+Validate significant UI work with an independent reviewer; in AK-Core-based repositories use the project's `independent-ds-qa` skill and `ds-*` auditor subagents.

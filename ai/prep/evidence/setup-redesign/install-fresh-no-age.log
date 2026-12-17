@@ -1,0 +1,5 @@
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h1   (real run, age not installed)
+== preflight
+install-agent-setup: missing prerequisite for --fresh: age (nothing was changed)
+exit=1
+home unchanged

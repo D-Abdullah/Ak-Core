@@ -1,0 +1,5 @@
+2026-12-17T17:08:52Z
+35920ead020337396488bd0806c51877535fc526
+$ tooling/claude/global/hooks/tests/test-guard.sh
+guard self-test: pass=88 fail=0
+exit=0

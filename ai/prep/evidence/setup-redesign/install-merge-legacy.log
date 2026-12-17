@@ -1,0 +1,9 @@
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h1   (merge mode on the restored legacy seed)
+== install
+settings.json: dropped key "agent"
+settings.json: dropped key "env" (names only: DUMMY_TOKEN_NAME; move secrets to the OS keyring)
+note: <tmp>/h1/.codex/config.toml differs from tooling/codex/config.toml and is left unchanged (merge mode); compare by hand
+append: [projects."/home/abdullah/projects/AK-Core"] trust_level = "trusted" -> <tmp>/h1/.codex/config.toml
+manifest: <tmp>/h1/.config/ak-setup/manifest.sha256 (20 files)
+done: 19 change(s); fresh=0 dry-run=0; backup: <tmp>/h1/backups/ak-setup/20261217T170812Z
+exit=

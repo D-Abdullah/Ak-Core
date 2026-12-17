@@ -1,0 +1,30 @@
+# Codex execpolicy rules for the AK-Core project layer. AK-Core-specific, so they live here and not in the global
+# ~/.codex/rules/ layer (D-13). Live location, committed with the repository (template copies inherit it).
+# "Project-local rules under <repo>/.codex/rules/ load only when the project .codex/ layer is trusted."
+# VERIFIED 2026-12-17: https://learn.chatgpt.com/docs/agent-configuration/rules.md. The installer (--with-codex) marks
+# this repository trusted in ~/.codex/config.toml; AC-07 checks the trust entry and this file's decisions.
+# Loading inside a live Codex session is not yet observed (needs codex login).
+# Check: codex execpolicy check --pretty --rules .codex/rules/ak-project.rules -- pnpm ak approve AK-SPEC
+
+prefix_rule(
+    pattern = [["ak", "ak.js", "./ak", "ak.mjs"], "approve"],
+    decision = "forbidden",
+    justification = "Gate approvals are owner-only (AK-CORE.md Part 0, AGENTS.md rule 4).",
+    match = ["ak approve AK-SPEC"],
+    not_match = ["ak status"],
+)
+
+prefix_rule(
+    pattern = [["pnpm", "npx", "npm", "yarn", "node"], ["ak", "ak.js", "tooling/ak-cli/ak.js"], "approve"],
+    decision = "forbidden",
+    justification = "Gate approvals are owner-only (AK-CORE.md Part 0, AGENTS.md rule 4).",
+    match = ["pnpm ak approve AK-SPEC", "node ak.js approve AK-SPEC"],
+    not_match = ["pnpm ak state"],
+)
+
+prefix_rule(
+    pattern = ["pnpm", "exec", "ak", "approve"],
+    decision = "forbidden",
+    justification = "Gate approvals are owner-only.",
+    match = ["pnpm exec ak approve AK-SPEC"],
+)

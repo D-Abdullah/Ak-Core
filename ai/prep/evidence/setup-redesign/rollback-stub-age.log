@@ -1,0 +1,13 @@
+$ AGE_BIN=<stub> tooling/rollback-agent-setup.sh --dry-run --home <tmp>/h1 20261217T170641Z
+restore 20261217T170641Z into <tmp>/h1 (5 entries); current copies move to <tmp>/h1/backups/ak-setup/rollback-20261217T170756Z
+DRY: restore .claude
+DRY: restore .claude.json
+DRY: restore .codex
+DRY: restore .config/Claude/config.json
+DRY: restore .zshrc
+done: dry-run=1; restored 20261217T170641Z; previous copies: none
+exit=0
+$ AGE_BIN=<stub> tooling/rollback-agent-setup.sh --home <tmp>/h1 20261217T170641Z   (STUB age)
+restore 20261217T170641Z into <tmp>/h1 (5 entries); current copies move to <tmp>/h1/backups/ak-setup/rollback-20261217T170756Z
+done: dry-run=0; restored 20261217T170641Z; previous copies: <tmp>/h1/backups/ak-setup/rollback-20261217T170756Z
+exit=0

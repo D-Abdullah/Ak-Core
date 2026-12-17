@@ -1,0 +1,47 @@
+$ AGE_BIN=<stub> AGE_KEYGEN_BIN=<stub> tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h1   (STUB age: no encryption; exercises backup/verify/wipe/install/restore)
+== preflight
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.177.4 node=v24.16.0
+session check: skipped (target home is not $HOME)
+backup scope (5 entries): .claude .claude.json .codex .zshrc .config/Claude/config.json
+disk: need ~10288 KiB, free 30928984 KiB
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  ~/.zshrc: ANTHROPIC_BASE_URL
+settings.json env names to move to the OS keyring (Q12 revised; values not shown): DUMMY_TOKEN_NAME
+sandbox probe: bwrap OK (AC-05 can be run after install)
+== backup (age-encrypted, <tmp>/h1/backups/ak-setup/20261217T170641Z)
+created age identity: <tmp>/h1/.config/ak-setup/backup-age-identity.txt (copy it offline now)
+== verify backup
+backup verified: 6 files, hashes equal; temp copy deleted
+== wipe
+wiped: <tmp>/h1/.claude <tmp>/h1/.claude.json <tmp>/h1/.codex
+== install
+install: <tmp>/h1/.claude/CLAUDE.md
+install: <tmp>/h1/.claude/agents/independent-reviewer.md
+install: <tmp>/h1/.claude/agents/spec-reader.md
+install: <tmp>/h1/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h1/.claude/skills/change-request/SKILL.md
+install: <tmp>/h1/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h1/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h1/.claude/output-styles/ak-report.md
+install: <tmp>/h1/.claude/hooks/statusline.sh
+install: <tmp>/h1/.claude/hooks/guard-bash.sh
+install: <tmp>/h1/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h1/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h1/.config/ak-setup/plugins.lock.json
+install: <tmp>/h1/.claude/settings.json
+install: <tmp>/h1/.claude.json
+install: <tmp>/h1/.config/ak-default/path
+install: <tmp>/h1/.codex/ak-review.config.toml
+install: <tmp>/h1/.codex/ak-task.config.toml
+install: <tmp>/h1/.codex/research.config.toml
+install: <tmp>/h1/.codex/AGENTS.md
+install: <tmp>/h1/.codex/rules/ak-protected.rules
+install: <tmp>/h1/.codex/config.toml
+append: [projects."/home/abdullah/projects/AK-Core"] trust_level = "trusted" -> <tmp>/h1/.codex/config.toml
+memory restore: <tmp>/h1/.claude/projects/-home-abdullah-projects-AK-Core/memory (1 files)
+manifest: <tmp>/h1/.config/ak-setup/manifest.sha256 (20 files)
+done: 23 change(s); fresh=1 dry-run=0; backup: <tmp>/h1/backups/ak-setup/20261217T170641Z (encrypted)
+next (owner): claude (log in) · codex login (Pro) then /model and set model in ~/.codex/*.toml · gh auth login
+              store secrets: secret-tool store --label "ak-setup NAME" service ak-setup account NAME
+              tooling/validators/check-agent-setup.sh
+exit=0

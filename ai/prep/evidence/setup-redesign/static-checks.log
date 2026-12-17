@@ -1,0 +1,25 @@
+2026-12-17T17:08:57Z
+$ bash -n tooling/install-agent-setup.sh
+exit=0
+$ bash -n tooling/rollback-agent-setup.sh
+exit=0
+$ bash -n tooling/validators/check-agent-setup.sh
+exit=0
+$ bash -n tooling/claude/global/hooks/guard-bash.sh
+exit=0
+$ bash -n tooling/claude/global/hooks/statusline.sh
+exit=0
+$ bash -n tooling/claude/global/hooks/tests/test-guard.sh
+exit=0
+$ bash -n tooling/claude/global/bin/keyring-exec.sh
+exit=0
+shellcheck: not installed (NOT RUN)
+toml ok tooling/codex/ak-review.config.toml
+toml ok tooling/codex/ak-task.config.toml
+toml ok tooling/codex/config.toml
+toml ok tooling/codex/research.config.toml
+json ok tooling/claude/global/mcp.user.json
+json ok tooling/claude/global/plugins.lock.json
+json ok tooling/claude/global/remove-allow.json
+json ok tooling/claude/global/settings.baseline.json
+json ok tooling/claude/project/settings.delta.json

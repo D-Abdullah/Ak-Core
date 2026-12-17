@@ -1,0 +1,12 @@
+Evidence status, agent setup redesign (2026-12-17). This file lives at ai/prep/evidence/setup-redesign/STATUS.txt.
+
+round3/test-run.log  : CURRENT. 53 steps after the re-review fixes (N-01..N-04, m-11), each with its recorded exit
+                       code and expected code; temp homes only, real home untouched.
+                       Label: VERIFIED (stub age). The --fresh and rollback steps used stub age/age-keygen binaries
+                       (no encryption). Real age is not installed; real encryption/decryption is UNPROVEN until the
+                       owner installs age and repeats the run. The test age identity lived in /var/tmp (ext4,
+                       persistent) and was deleted after the run.
+round3/agent-setup-check-*.txt : check-agent-setup.sh outputs from that run (positive and negative probes).
+round2/        : SUPERSEDED by round3 (48 steps, before the re-review fixes).
+*.log in this folder (round 1) : SUPERSEDED. Some show an empty "exit=" because the exit code was read inside a pipe
+                       (review m-13); kept for history only, not evidence of a pass.

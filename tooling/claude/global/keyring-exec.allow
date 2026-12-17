@@ -1,0 +1,5 @@
+# keyring-exec.sh allowlist: <VAR_NAME> <command> [leading arguments...]. No secrets here, only names.
+# The installer resolves a bare command name to its absolute path on the owner's machine (command -v at install time)
+# and writes ~/.config/ak-setup/keyring-exec.allow (mode 600); unresolved entries are written commented out.
+# The installed wrapper matches only absolute paths. Changes go through the repository and the installer.
+CONTEXT7_API_KEY npx -y @upstash/context7-mcp@4.9.14

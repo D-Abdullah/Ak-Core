@@ -1,0 +1,11 @@
+{
+  "comment": "User-scope MCP servers merged into ~/.claude.json mcpServers by tooling/install-agent-setup.sh (owner decision 2026-12-17: Context7 as user-scope stdio MCP with an exact pinned package). Version 4.9.14: VERIFIED with `npm view @upstash/context7-mcp version` on 2026-12-17. No API key: Context7 runs keyless; if a key is added later it is read from the OS keyring by tooling/claude/global/bin/keyring-exec.sh at start, never stored here. AK-CORE-CATALOG.md lists Context7 as a plugin (CONFLICT-SD-01); see ai/prep/setup-redesign/CRs.md.",
+  "mcpServers": {
+    "context7": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@4.9.14"],
+      "env": {}
+    }
+  }
+}

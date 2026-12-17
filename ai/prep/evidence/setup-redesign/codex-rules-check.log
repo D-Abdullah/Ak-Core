@@ -1,0 +1,15 @@
+2026-12-17T17:08:57Z
+codex-cli 0.177.4
+git push origin main         forbidden
+git push -f                  forbidden
+git push --force origin x    forbidden
+git push origin feature/x    prompt
+gh pr merge 1                forbidden
+gh auth status               none
+gh auth token                forbidden
+pnpm install                 none
+ls -la                       none
+git tag v1                   prompt
+gh release create v1         prompt
+git status                   none
+secret-tool lookup a b       forbidden
