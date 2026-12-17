@@ -70,17 +70,79 @@ done <<< "$(printf '%s' "$envscan" | sed -E 's/(\&\&|\|\||\$\(|[;|&`])/\n/g')"
 # awk running commands (checked on the whole command: the program text contains parentheses).
 printf '%s' "$cn" | grep -Eq '(^|[^A-Za-z0-9_])(g|m)?awk[[:space:]].*(system[[:space:]]*\(|[|][[:space:]]*getline)' && ak_block "awk running commands is not allowed"
 
+# ---------- Command-word parsing (security review 2026-12-17) ----------
+# judge_seg <segment>: skips grouping tokens, NAME=value assignments and wrappers; parses `env` options properly
+# (bare env, or env with only options/assignments and no command, is an environment dump); blocks a command word
+# built from a glob (* ? [) or an expansion ($, backtick), which could spell a blocked tool (secr?t-tool, $X).
+# Argument globs (ls *.md) stay allowed. Sets JCORE to the segment from the command word on.
+JCORE=""
+judge_seg() {
+  local -a t; read -r -a t <<< "$1"
+  local n=${#t[@]} i=0 w a
+  JCORE=""
+  while (( i < n )); do
+    w="${t[i]}"
+    if [[ "$w" != '((' && "$w" =~ ^[\(\{]+(.+)$ ]]; then w="${BASH_REMATCH[1]}"; t[i]="$w"; fi
+    case "$w" in
+      '('|'{'|'!'|sudo|doas|command|builtin|exec|nohup|time|nice) i=$((i+1)); continue;;
+    esac
+    [[ "$w" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]] && { i=$((i+1)); continue; }
+    if [[ "${w##*/}" == env ]]; then
+      i=$((i+1))
+      while (( i < n )); do
+        a="${t[i]}"
+        if [[ "$a" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; then i=$((i+1)); continue; fi
+        case "$a" in
+          --) i=$((i+1)); break;;
+          -|-i|-0|-v|--ignore-environment|--null|--debug|--list-signal-handling) i=$((i+1));;
+          --help|--version) return 0;;
+          --unset=*|--chdir=*|--default-signal|--default-signal=*|--ignore-signal|--ignore-signal=*|--block-signal|--block-signal=*) i=$((i+1));;
+          --unset|--chdir) i=$((i+2));;
+          -S*|--split-string*) ak_block "env -S runs a command from a string; run the command directly";;
+          --*) ak_block "env with an unknown option: $a";;
+          -*)
+            local cl="${a#-}" k ch
+            for (( k=0; k<${#cl}; k++ )); do
+              ch="${cl:k:1}"
+              case "$ch" in
+                i|0|v) ;;
+                u|C) [[ -z "${cl:k+1}" ]] && i=$((i+1)); break;;
+                S) ak_block "env -S runs a command from a string; run the command directly";;
+                *) ak_block "env with an unknown option: -$ch";;
+              esac
+            done
+            i=$((i+1));;
+          *) break;;
+        esac
+      done
+      (( i < n )) || ak_block "dumping or reading the environment can leak secrets"
+      continue
+    fi
+    break
+  done
+  (( i < n )) || return 0
+  w="${t[i]}"
+  if [[ "$w" != '[' && "$w" != '[[' && "$w" != '((' ]] \
+     && ! [[ "$w" =~ ^(\$HOME|\$\{HOME\})(/[A-Za-z0-9._+-]+)*/?$ ]] \
+     && [[ "$w" == *[\*\?\[\$\`]* ]]; then
+    ak_block "command word built from a glob or expansion is not allowed: $w"
+  fi
+  JCORE="${t[*]:i}"
+}
+# Top-level segments (split on operators only, so `$X args` and `$(...) args` keep their command position).
+while IFS= read -r tseg; do
+  judge_seg "$tseg"
+done <<< "$(printf '%s' "$cn" | sed -E 's/(\&\&|\|\||[;|&])/\n/g')"
+
 # ---------- Segment rules ----------
 segments="$(printf '%s' "$cn" | sed -E 's/(\&\&|\|\||\$\(|[;|&()`])/\n/g')"
 while IFS= read -r seg; do
   seg="$(printf '%s' "$seg" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
   [[ -z "$seg" ]] && continue
-  # Drop leading assignments and wrappers to find the command word.
-  core="$(printf '%s' "$seg" | sed -E 's/^(([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|sudo|command|builtin|exec|nohup|time|nice)[[:space:]]+)*//')"
-  # `env VAR=x cmd` runs cmd: judge cmd; bare `env` or `env -flags` dumps the environment (handled below).
-  if [[ "$core" =~ ^env[[:space:]]+[A-Za-z_][A-Za-z0-9_]*= ]]; then
-    core="$(printf '%s' "$core" | sed -E 's/^env[[:space:]]+(([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+)*//')"
-  fi
+  # Drop grouping, assignments, wrappers and `env [options] [NAME=value]` to find the command word (judge_seg
+  # blocks env dumps and glob/expansion command words, also inside $(...) and backticks).
+  judge_seg "$seg"; core="$JCORE"
+  [[ -z "$core" ]] && continue
   word="${core%%[[:space:]]*}"; word="${word##*/}"
   args="${core#"${core%%[[:space:]]*}"}"
 
@@ -106,7 +168,7 @@ while IFS= read -r seg; do
         && ak_block "find with exec/delete/write actions is not allowed";;
     rg)   printf '%s' "$args" | grep -Eq '(^|[[:space:]])--pre' && ak_block "rg --pre runs a program";;
     sort) printf '%s' "$args" | grep -Eq '(^|[[:space:]])--com' && ak_block "sort --compress-program runs a program";;
-    env|printenv|export|declare|typeset|compgen|set)
+    printenv|export|declare|typeset|compgen|set)
       if [[ "$word" == printenv ]] || [[ -z "${args// /}" ]] || printf '%s' "$args" | grep -Eq '^[[:space:]]*-(0|p|x|v|e)([[:space:]]|$)'; then
         ak_block "dumping or reading the environment can leak secrets"
       fi;;

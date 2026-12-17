@@ -10,6 +10,11 @@
 # lookup of the caller's command) with PATH set to a fixed value: /usr/local/bin:/usr/bin:/bin plus the directory of the
 # allowlisted command (so a `#!/usr/bin/env node` launcher finds its own runtime). Shells, interpreters, env/sudo
 # wrappers and inline-code flags are refused even if listed. The command file must not be group/other writable.
+# The target runs with a scrubbed environment: HOME, PATH, TERM, LANG, LC_ALL (if set), USER, LOGNAME,
+# npm_config_userconfig=~/.npmrc, npm_config_globalconfig=/etc/npmrc and the requested secrets only, in a fresh
+# mode-700 work dir ~/.cache/ak-keyring-exec.XXXXXX that is removed when it exits.
+# Preferred allowlist targets: the absolute path of a globally installed, version-pinned binary rather than `npx -y`
+# (npx resolves and may download at run time); `npx -y pkg@x.y.z` is accepted until such a binary is installed.
 # Each VAR_NAME is looked up with `secret-tool lookup service ak-setup account <VAR_NAME>` and exported only into the
 # environment of the command. Nothing is written to disk, printed or exported globally.
 # Store a secret once (owner, interactive prompt, value never on the command line):
@@ -25,12 +30,14 @@ die() { echo "keyring-exec: $*" >&2; exit "${2:-64}"; }
 uhome="$(getent passwd "$(id -u)" | cut -d: -f6)"
 [[ "$uhome" == /* ]] || die "cannot resolve the home of uid $(id -u)" 77
 ALLOW="$uhome/.config/ak-setup/keyring-exec.allow"
+WBASE="$uhome/.cache"
 FAKE=0
 while [[ "${1:-}" == --test-* ]]; do
   (( TEST_SEAM )) || die "refused: test flags are disabled in the installed copy" 64
   case "$1" in
     --test-allowlist) [[ $# -ge 2 ]] || die "--test-allowlist needs a file"; ALLOW="$2"; shift 2;;
     --test-fake-secrets) FAKE=1; shift;;
+    --test-workdir-base) [[ $# -ge 2 ]] || die "--test-workdir-base needs a dir"; WBASE="$2"; shift 2;;
     *) die "unknown test flag: $1";;
   esac
 done
@@ -85,5 +92,37 @@ for v in "${vars[@]}"; do
   export "$v=$val"
 done
 unset val
-export PATH="$SAFE_PATH:$(dirname "$target")"
-exec "$target" "$@"
+# Scrubbed environment (security review 2026-12-17): the target gets only a fixed set of variables plus the requested
+# secrets, so caller-controlled NODE_OPTIONS, LD_PRELOAD, BASH_ENV, npm_config_* and the like never reach it.
+# Done in-process (unset everything, then exec) instead of `env -i VAR=secret ...`, which would put the secret on the
+# env command line (/proc/<pid>/cmdline).
+keep_term="${TERM:-dumb}"; keep_lang="${LANG:-C.UTF-8}"; keep_lcall="${LC_ALL:-}"
+uname_="$(id -un)"; tdir="${target%/*}"
+# Fixed, fresh, owner-only working dir (security review 2026-12-17): the caller's cwd may hold a planted .npmrc or
+# node_modules/.bin that would hijack an npx target. Created mode 700 under ~/.cache, removed when the target exits.
+mkdir -p "$WBASE"
+[[ -d "$WBASE" && ! -L "$WBASE" && "$(stat -c '%u' "$WBASE")" == "$(id -u)" ]] || die "work dir base not owned by the current user: $WBASE" 77
+wdir="$(mktemp -d "$WBASE/ak-keyring-exec.XXXXXX")" || die "cannot create a work dir under $WBASE" 73
+chmod 700 "$wdir"; cd "$wdir" || die "cannot enter $wdir" 73
+while IFS= read -r ev; do
+  case " ${vars[*]} " in *" $ev "*) continue;; esac
+  unset "$ev" 2>/dev/null || die "cannot scrub environment variable $ev" 77
+done < <(compgen -e)
+export HOME="$uhome" PATH="$SAFE_PATH:${tdir:-/}" TERM="$keep_term" LANG="$keep_lang" USER="$uname_" LOGNAME="$uname_"
+[[ -n "$keep_lcall" ]] && export LC_ALL="$keep_lcall"
+# npm reads config from the cwd project, the user file and the global file: pin the latter two; these are the only
+# npm variables the target receives (the cwd is the empty work dir).
+export npm_config_userconfig="$uhome/.npmrc" npm_config_globalconfig=/etc/npmrc
+# Run as a child (not exec) so the work dir can be removed afterwards; stdin is passed through explicitly (a
+# background job would otherwise read /dev/null) and TERM/INT/HUP are forwarded.
+exec 3<&0
+"$target" "$@" 0<&3 3<&- &
+child=$!
+trap 'kill -TERM "$child" 2>/dev/null' TERM INT HUP
+rc=0
+while :; do
+  wait "$child"; rc=$?
+  kill -0 "$child" 2>/dev/null || break   # wait returns early when a trapped signal arrives
+done
+cd / && rm -rf -- "$wdir"
+exit "$rc"

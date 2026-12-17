@@ -1,6 +1,11 @@
 Evidence status, agent setup redesign (2026-12-17). This file lives at ai/prep/evidence/setup-redesign/STATUS.txt.
 
-round3/test-run.log  : CURRENT. 53 steps after the re-review fixes (N-01..N-04, m-11), each with its recorded exit
+round5/test-run.log  : CURRENT. 53 steps after the cwd/npm-config fix in keyring-exec (fresh 700 work dir, pinned npm
+                       config). Guard self-test 160/0, keyring-exec 29/0. Same labels and conditions as round3.
+round4/test-run.log  : SUPERSEDED by round5. 53 steps after the security-review fixes (keyring-exec environment scrub; guard:
+                       glob/expansion command words, env option parsing). Guard self-test 160/0, keyring-exec 23/0,
+                       Codex rules 40/0. Same labels and conditions as round3 below.
+round3/test-run.log  : SUPERSEDED by round4. 53 steps after the re-review fixes (N-01..N-04, m-11), each with its recorded exit
                        code and expected code; temp homes only, real home untouched.
                        Label: VERIFIED (stub age). The --fresh and rollback steps used stub age/age-keygen binaries
                        (no encryption). Real age is not installed; real encryption/decryption is UNPROVEN until the

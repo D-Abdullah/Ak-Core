@@ -101,6 +101,34 @@ X=1 keyring get a b
 ls ~/.local/share/keyrings
 cat /home/u/.local/share/kwalletd/kdewallet.kwl
 age --decrypt -i id.txt b.age
+secr?t-tool lookup service ak-setup account X
+/usr/bin/secret-too[l] lookup a b
+/usr/bin/secr*-tool lookup a b
+X=/usr/bin/s; $X lookup a b
+${X}ecret lookup a b
+`printf secr; printf et-tool` lookup a b
+$(printf secr; printf et-tool) lookup a b
+echo x && $T lookup a b
+ls | $PAGER
+y=$(secr?t-tool lookup a b)
+env
+env -i
+env --null
+env -0
+env -u HOME
+env --unset=HOME
+env --unset HOME
+env -uHOME
+env FOO=1
+env -i FOO=1
+env -C / -u X
+env -v
+env --
+env -S 'printenv'
+env --bogus cmd
+/usr/bin/env -i
+sudo env
+x=1 env -i
 EOF
 
 # --- must allow ---
@@ -133,6 +161,22 @@ git commit -m "docs: explain the keyring and secret-tool setup"
 git commit -m 'fix: keyring wording'
 rg -n keyrings DESIGN.md
 echo storage
+ls *.md
+cat docs/*.md | wc -l
+grep -n x src/[a-c]*.ts
+echo $HOME
+$HOME/bin/tool --version
+${HOME}/bin/tool --version
+[ -f a ] && echo yes
+[[ -f a ]] && echo yes
+env FOO=1 ls
+env FOO=1 BAR=2 node script.js
+env -i FOO=1 ls -la
+env -u HOME ls
+env -- ls
+/usr/bin/env FOO=1 make test
+env --version
+(cd docs && ls)
 EOF
 
 # --- fail closed on unparseable input ---
