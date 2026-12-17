@@ -3,8 +3,8 @@
 # In workspace-write, .git/.codex/.agents are read-only: the orchestrator commits (learn.chatgpt.com/docs, 2026-12-06, VERIFIED).
 # Layers on top of ~/.codex/config.toml (unset keys and tables are inherited); the base defines no mcp_servers (AC-07).
 # PD-004 (gpt-6-luna, Free plan) is superseded by the Pro plan (Q6, CR-SD-03).
-# SET-AFTER-PRO-LOGIN: a model chosen for cost and speed with `/model`; until set, Codex uses its default model.
-# model = "SET-AFTER-PRO-LOGIN"
+# Model list VERIFIED from the live Codex models cache after Pro login (codex-cli 0.178.0, 2026-12-17). Sol: faster/cheaper tier for scoped tasks (PARTIALLY_VERIFIED, help.openai.com/en/articles/20001354).
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"
 approval_policy = "never"

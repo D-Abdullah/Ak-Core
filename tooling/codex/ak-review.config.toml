@@ -7,8 +7,8 @@
 # (2) this profile sets sandbox, approvals and web search explicitly; (3) the adapter repeats --sandbox read-only,
 # approval_policy="never" and web_search="disabled" on the command line (DESIGN.md section 5).
 # PD-004 (gpt-6-luna, Free plan) is superseded by the Pro plan (Q6, CR-SD-03).
-# SET-AFTER-PRO-LOGIN: the strongest model `/model` offers on Pro; until set, Codex uses its default model.
-# model = "SET-AFTER-PRO-LOGIN"
+# Model list VERIFIED from the live Codex models cache after Pro login (codex-cli 0.178.0, 2026-12-17).
+model = "gpt-6.3-astra"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
 approval_policy = "never"

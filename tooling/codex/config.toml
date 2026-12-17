@@ -7,10 +7,10 @@
 # (approval_policy on-request|never; sandbox_mode read-only|workspace-write|danger-full-access;
 #  web_search disabled|cached|indexed|live; sandbox_workspace_write.network_access boolean).
 
-# SET-AFTER-PRO-LOGIN: pick the model with `/model` after `codex login` on the ChatGPT Pro plan, then write it here.
+# Model list VERIFIED from the live Codex models cache after Pro login (codex-cli 0.178.0, 2026-12-17).
 # Candidates (PARTIALLY_VERIFIED, help.openai.com 2026-12-17; `/model` is authoritative): GPT-6.3 Astra, GPT-6.2 Sol.
 # Until set, Codex uses its own default model.
-# model = "SET-AFTER-PRO-LOGIN"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 
 approval_policy = "on-request"
