@@ -1,0 +1,559 @@
+
+### [1] bash -n install-agent-setup.sh
+$ bash -n tooling/install-agent-setup.sh
+exit=0 (expected 0)
+
+### [2] bash -n rollback-agent-setup.sh
+$ bash -n tooling/rollback-agent-setup.sh
+exit=0 (expected 0)
+
+### [3] bash -n validators/check-agent-setup.sh
+$ bash -n tooling/validators/check-agent-setup.sh
+exit=0 (expected 0)
+
+### [4] bash -n claude/global/hooks/guard-bash.sh
+$ bash -n tooling/claude/global/hooks/guard-bash.sh
+exit=0 (expected 0)
+
+### [5] bash -n claude/global/hooks/statusline.sh
+$ bash -n tooling/claude/global/hooks/statusline.sh
+exit=0 (expected 0)
+
+### [6] bash -n claude/global/hooks/tests/test-guard.sh
+$ bash -n tooling/claude/global/hooks/tests/test-guard.sh
+exit=0 (expected 0)
+
+### [7] bash -n claude/global/bin/keyring-exec.sh
+$ bash -n tooling/claude/global/bin/keyring-exec.sh
+exit=0 (expected 0)
+
+### [8] bash -n claude/global/bin/tests/test-keyring-exec.sh
+$ bash -n tooling/claude/global/bin/tests/test-keyring-exec.sh
+exit=0 (expected 0)
+
+### [9] bash -n codex/rules/tests/test-rules.sh
+$ bash -n tooling/codex/rules/tests/test-rules.sh
+exit=0 (expected 0)
+
+### [10] shellcheck available?
+$ bash -c command -v shellcheck || { echo "shellcheck not installed: NOT RUN"; exit 0; }
+shellcheck not installed: NOT RUN
+exit=0 (expected any)
+
+### [11] JSON parse
+$ bash -c for f in tooling/claude/global/*.json tooling/claude/project/*.json; do jq empty "$f" || exit 1; done; echo ok
+ok
+exit=0 (expected 0)
+
+### [12] TOML parse
+$ bash -c for f in tooling/codex/*.toml; do python3 -c "import sys,tomllib; tomllib.load(open(sys.argv[1],\"rb\"))" "$f" || exit 1; done; echo ok
+ok
+exit=0 (expected 0)
+
+### [13] global guard self-test
+$ tooling/claude/global/hooks/tests/test-guard.sh
+guard self-test: pass=236 fail=0
+exit=0 (expected 0)
+
+### [14] keyring-exec self-test
+$ tooling/claude/global/bin/tests/test-keyring-exec.sh
+keyring-exec self-test: pass=29 fail=0
+exit=0 (expected 0)
+
+### [15] codex rules self-test (global + project)
+$ tooling/codex/rules/tests/test-rules.sh
+codex rules self-test: pass=40 fail=0
+exit=0 (expected 0)
+
+### [16] baseline: allowUnsandboxedCommands=false, no fake rule, no gate rule
+$ bash -c jq -e ".sandbox.allowUnsandboxedCommands == false and ([.permissions.deny[] | select(test(\"dangerouslyDisableSandbox|approve\"))] | length == 0)" tooling/claude/global/settings.baseline.json
+true
+exit=0 (expected 0)
+
+### [17] project delta keeps the gate-approval deny
+$ jq -e [.permissions.deny[] | select(test("approve"))] | length == 2 tooling/claude/project/settings.delta.json
+true
+exit=0 (expected 0)
+
+### [18] fresh dry-run without identity
+$ tooling/install-agent-setup.sh --fresh --with-codex --dry-run --home <tmp>/h3
+DRY: WARNING no --age-identity given (a real run stops here)
+== prepare and validate
+prepared: settings.json, .claude.json; JSON/TOML/shell checks and guard self-test passed
+== preflight
+DRY: WARNING missing prerequisite for --fresh: age (a real run stops here)
+DRY: WARNING missing prerequisite for --fresh: age-keygen (a real run stops here)
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.177.4 node=v24.16.0
+session check: skipped (target home is not $HOME)
+backup scope (5 entries): .claude .claude.json .codex .zshrc .config/Claude/config.json
+disk: need ~10288 KiB, free 30697032 KiB
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  ~/.zshrc: ANTHROPIC_BASE_URL
+settings.json env names to move to the OS keyring (Q12 revised; values not shown): DUMMY_TOKEN_NAME
+sandbox probe: bwrap OK (AC-05 can be run after install)
+== backup (age-encrypted, <tmp>/h3/backups/ak-setup/20261217T184727Z)
+DRY: create age identity /media/<offline>/ak-setup-age-identity.txt if missing (mode 600, outside the home)
+DRY: tar -C <tmp>/h3 .claude .claude.json .codex .zshrc .config/Claude/config.json | zstd | age -r <recipient> -o <tmp>/h3/backups/ak-setup/20261217T184727Z/backup.tar.zst.age
+DRY: write <tmp>/h3/backups/ak-setup/20261217T184727Z/files.sha256.age, <tmp>/h3/backups/ak-setup/20261217T184727Z/SHA256SUMS, <tmp>/h3/backups/ak-setup/20261217T184727Z/README.txt
+DRY: test-decrypt into a 700 dir under <tmp>/h3, compare file list and hashes, delete it
+DRY: wipe <tmp>/h3/.claude <tmp>/h3/.claude.json <tmp>/h3/.codex
+== install
+install: <tmp>/h3/.claude/CLAUDE.md
+DRY: mkdir -p <tmp>/h3/.claude
+DRY: install -m 644 <repo>/tooling/claude/global/CLAUDE.md <tmp>/h3/.claude/CLAUDE.md
+install: <tmp>/h3/.claude/agents/independent-reviewer.md
+DRY: mkdir -p <tmp>/h3/.claude/agents
+DRY: install -m 644 <repo>/tooling/claude/global/agents/independent-reviewer.md <tmp>/h3/.claude/agents/independent-reviewer.md
+install: <tmp>/h3/.claude/agents/spec-reader.md
+DRY: mkdir -p <tmp>/h3/.claude/agents
+DRY: install -m 644 <repo>/tooling/claude/global/agents/spec-reader.md <tmp>/h3/.claude/agents/spec-reader.md
+install: <tmp>/h3/.claude/skills/ak-default-design-system/SKILL.md
+DRY: mkdir -p <tmp>/h3/.claude/skills/ak-default-design-system
+DRY: install -m 644 <repo>/tooling/claude/global/skills/ak-default-design-system/SKILL.md <tmp>/h3/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h3/.claude/skills/change-request/SKILL.md
+DRY: mkdir -p <tmp>/h3/.claude/skills/change-request
+DRY: install -m 644 <repo>/tooling/claude/global/skills/change-request/SKILL.md <tmp>/h3/.claude/skills/change-request/SKILL.md
+install: <tmp>/h3/.claude/skills/evidence-capture/SKILL.md
+DRY: mkdir -p <tmp>/h3/.claude/skills/evidence-capture
+DRY: install -m 644 <repo>/tooling/claude/global/skills/evidence-capture/SKILL.md <tmp>/h3/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h3/.claude/skills/ak-default-documents/SKILL.md
+DRY: mkdir -p <tmp>/h3/.claude/skills/ak-default-documents
+DRY: install -m 644 <repo>/tooling/claude/claudeai/ak-default-documents/SKILL.md <tmp>/h3/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h3/.claude/output-styles/ak-report.md
+DRY: mkdir -p <tmp>/h3/.claude/output-styles
+DRY: install -m 644 <repo>/tooling/claude/global/output-styles/ak-report.md <tmp>/h3/.claude/output-styles/ak-report.md
+install: <tmp>/h3/.claude/hooks/statusline.sh
+DRY: mkdir -p <tmp>/h3/.claude/hooks
+DRY: install -m 755 <repo>/tooling/claude/global/hooks/statusline.sh <tmp>/h3/.claude/hooks/statusline.sh
+install: <tmp>/h3/.claude/hooks/guard-bash.sh
+DRY: mkdir -p <tmp>/h3/.claude/hooks
+DRY: install -m 755 <repo>/tooling/claude/global/hooks/guard-bash.sh <tmp>/h3/.claude/hooks/guard-bash.sh
+install: <tmp>/h3/.claude/hooks/tests/test-guard.sh
+DRY: mkdir -p <tmp>/h3/.claude/hooks/tests
+DRY: install -m 755 <repo>/tooling/claude/global/hooks/tests/test-guard.sh <tmp>/h3/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh
+DRY: mkdir -p <tmp>/h3/.config/ak-setup/bin
+DRY: install -m 755 <tmp>/h3/.ak-setup-work.TTbV0g/keyring-exec.sh <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h3/.config/ak-setup/keyring-exec.allow
+DRY: mkdir -p <tmp>/h3/.config/ak-setup
+DRY: install -m 600 <tmp>/h3/.ak-setup-work.TTbV0g/keyring-exec.allow <tmp>/h3/.config/ak-setup/keyring-exec.allow
+install: <tmp>/h3/.config/ak-setup/plugins.lock.json
+DRY: mkdir -p <tmp>/h3/.config/ak-setup
+DRY: install -m 644 <repo>/tooling/claude/global/plugins.lock.json <tmp>/h3/.config/ak-setup/plugins.lock.json
+install: <tmp>/h3/.claude/settings.json
+DRY: mkdir -p <tmp>/h3/.claude
+DRY: install -m 600 <tmp>/h3/.ak-setup-work.TTbV0g/settings.json <tmp>/h3/.claude/settings.json
+install: <tmp>/h3/.claude.json
+DRY: mkdir -p <tmp>/h3
+DRY: install -m 600 <tmp>/h3/.ak-setup-work.TTbV0g/claude.json <tmp>/h3/.claude.json
+install: <tmp>/h3/.config/ak-default/path
+DRY: mkdir -p <tmp>/h3/.config/ak-default
+DRY: install -m 644 <tmp>/h3/.ak-setup-work.TTbV0g/ak-default-path <tmp>/h3/.config/ak-default/path
+install: <tmp>/h3/.codex/ak-review.config.toml
+DRY: mkdir -p <tmp>/h3/.codex
+DRY: install -m 600 <repo>/tooling/codex/ak-review.config.toml <tmp>/h3/.codex/ak-review.config.toml
+install: <tmp>/h3/.codex/ak-task.config.toml
+DRY: mkdir -p <tmp>/h3/.codex
+DRY: install -m 600 <repo>/tooling/codex/ak-task.config.toml <tmp>/h3/.codex/ak-task.config.toml
+install: <tmp>/h3/.codex/research.config.toml
+DRY: mkdir -p <tmp>/h3/.codex
+DRY: install -m 600 <repo>/tooling/codex/research.config.toml <tmp>/h3/.codex/research.config.toml
+install: <tmp>/h3/.codex/AGENTS.md
+DRY: mkdir -p <tmp>/h3/.codex
+DRY: install -m 600 <repo>/tooling/codex/AGENTS.md <tmp>/h3/.codex/AGENTS.md
+install: <tmp>/h3/.codex/rules/ak-protected.rules
+DRY: mkdir -p <tmp>/h3/.codex/rules
+DRY: install -m 644 <repo>/tooling/codex/rules/ak-protected.rules <tmp>/h3/.codex/rules/ak-protected.rules
+install: <tmp>/h3/.codex/rules/tests/test-rules.sh
+DRY: mkdir -p <tmp>/h3/.codex/rules/tests
+DRY: install -m 755 <repo>/tooling/codex/rules/tests/test-rules.sh <tmp>/h3/.codex/rules/tests/test-rules.sh
+install: <tmp>/h3/.codex/config.toml
+DRY: mkdir -p <tmp>/h3/.codex
+DRY: install -m 600 <repo>/tooling/codex/config.toml <tmp>/h3/.codex/config.toml
+append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h3/.codex/config.toml
+DRY: restore .claude/projects/-home-abdullah-projects-AK-Core/memory from the encrypted backup (if present; D-01..D-13 and PD-001..PD-013 found)
+DRY: write manifest <tmp>/h3/.config/ak-setup/manifest.sha256 (22 files)
+done: 25 change(s); fresh=1 dry-run=1; backup: none
+exit=0 (expected 0)
+
+### [19] fresh dry-run with identity
+$ tooling/install-agent-setup.sh --fresh --with-codex --dry-run --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt
+== prepare and validate
+prepared: settings.json, .claude.json; JSON/TOML/shell checks and guard self-test passed
+== preflight
+DRY: WARNING missing prerequisite for --fresh: age (a real run stops here)
+DRY: WARNING missing prerequisite for --fresh: age-keygen (a real run stops here)
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.177.4 node=v24.16.0
+session check: skipped (target home is not $HOME)
+backup scope (5 entries): .claude .claude.json .codex .zshrc .config/Claude/config.json
+disk: need ~10288 KiB, free 30697032 KiB
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  ~/.zshrc: ANTHROPIC_BASE_URL
+settings.json env names to move to the OS keyring (Q12 revised; values not shown): DUMMY_TOKEN_NAME
+sandbox probe: bwrap OK (AC-05 can be run after install)
+== backup (age-encrypted, <tmp>/h3/backups/ak-setup/20261217T184746Z)
+DRY: create age identity /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt if missing (mode 600, outside the home)
+DRY: tar -C <tmp>/h3 .claude .claude.json .codex .zshrc .config/Claude/config.json | zstd | age -r <recipient> -o <tmp>/h3/backups/ak-setup/20261217T184746Z/backup.tar.zst.age
+DRY: write <tmp>/h3/backups/ak-setup/20261217T184746Z/files.sha256.age, <tmp>/h3/backups/ak-setup/20261217T184746Z/SHA256SUMS, <tmp>/h3/backups/ak-setup/20261217T184746Z/README.txt
+DRY: test-decrypt into a 700 dir under <tmp>/h3, compare file list and hashes, delete it
+DRY: wipe <tmp>/h3/.claude <tmp>/h3/.claude.json <tmp>/h3/.codex
+== install
+install: <tmp>/h3/.claude/CLAUDE.md
+DRY: mkdir -p <tmp>/h3/.claude
+DRY: install -m 644 <repo>/tooling/claude/global/CLAUDE.md <tmp>/h3/.claude/CLAUDE.md
+install: <tmp>/h3/.claude/agents/independent-reviewer.md
+DRY: mkdir -p <tmp>/h3/.claude/agents
+DRY: install -m 644 <repo>/tooling/claude/global/agents/independent-reviewer.md <tmp>/h3/.claude/agents/independent-reviewer.md
+install: <tmp>/h3/.claude/agents/spec-reader.md
+DRY: mkdir -p <tmp>/h3/.claude/agents
+DRY: install -m 644 <repo>/tooling/claude/global/agents/spec-reader.md <tmp>/h3/.claude/agents/spec-reader.md
+install: <tmp>/h3/.claude/skills/ak-default-design-system/SKILL.md
+DRY: mkdir -p <tmp>/h3/.claude/skills/ak-default-design-system
+DRY: install -m 644 <repo>/tooling/claude/global/skills/ak-default-design-system/SKILL.md <tmp>/h3/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h3/.claude/skills/change-request/SKILL.md
+DRY: mkdir -p <tmp>/h3/.claude/skills/change-request
+DRY: install -m 644 <repo>/tooling/claude/global/skills/change-request/SKILL.md <tmp>/h3/.claude/skills/change-request/SKILL.md
+install: <tmp>/h3/.claude/skills/evidence-capture/SKILL.md
+DRY: mkdir -p <tmp>/h3/.claude/skills/evidence-capture
+DRY: install -m 644 <repo>/tooling/claude/global/skills/evidence-capture/SKILL.md <tmp>/h3/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h3/.claude/skills/ak-default-documents/SKILL.md
+DRY: mkdir -p <tmp>/h3/.claude/skills/ak-default-documents
+DRY: install -m 644 <repo>/tooling/claude/claudeai/ak-default-documents/SKILL.md <tmp>/h3/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h3/.claude/output-styles/ak-report.md
+DRY: mkdir -p <tmp>/h3/.claude/output-styles
+DRY: install -m 644 <repo>/tooling/claude/global/output-styles/ak-report.md <tmp>/h3/.claude/output-styles/ak-report.md
+install: <tmp>/h3/.claude/hooks/statusline.sh
+DRY: mkdir -p <tmp>/h3/.claude/hooks
+DRY: install -m 755 <repo>/tooling/claude/global/hooks/statusline.sh <tmp>/h3/.claude/hooks/statusline.sh
+install: <tmp>/h3/.claude/hooks/guard-bash.sh
+DRY: mkdir -p <tmp>/h3/.claude/hooks
+DRY: install -m 755 <repo>/tooling/claude/global/hooks/guard-bash.sh <tmp>/h3/.claude/hooks/guard-bash.sh
+install: <tmp>/h3/.claude/hooks/tests/test-guard.sh
+DRY: mkdir -p <tmp>/h3/.claude/hooks/tests
+DRY: install -m 755 <repo>/tooling/claude/global/hooks/tests/test-guard.sh <tmp>/h3/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh
+DRY: mkdir -p <tmp>/h3/.config/ak-setup/bin
+DRY: install -m 755 <tmp>/h3/.ak-setup-work.QdCqpI/keyring-exec.sh <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h3/.config/ak-setup/keyring-exec.allow
+DRY: mkdir -p <tmp>/h3/.config/ak-setup
+DRY: install -m 600 <tmp>/h3/.ak-setup-work.QdCqpI/keyring-exec.allow <tmp>/h3/.config/ak-setup/keyring-exec.allow
+install: <tmp>/h3/.config/ak-setup/plugins.lock.json
+DRY: mkdir -p <tmp>/h3/.config/ak-setup
+DRY: install -m 644 <repo>/tooling/claude/global/plugins.lock.json <tmp>/h3/.config/ak-setup/plugins.lock.json
+install: <tmp>/h3/.claude/settings.json
+DRY: mkdir -p <tmp>/h3/.claude
+DRY: install -m 600 <tmp>/h3/.ak-setup-work.QdCqpI/settings.json <tmp>/h3/.claude/settings.json
+install: <tmp>/h3/.claude.json
+DRY: mkdir -p <tmp>/h3
+DRY: install -m 600 <tmp>/h3/.ak-setup-work.QdCqpI/claude.json <tmp>/h3/.claude.json
+install: <tmp>/h3/.config/ak-default/path
+DRY: mkdir -p <tmp>/h3/.config/ak-default
+DRY: install -m 644 <tmp>/h3/.ak-setup-work.QdCqpI/ak-default-path <tmp>/h3/.config/ak-default/path
+install: <tmp>/h3/.codex/ak-review.config.toml
+DRY: mkdir -p <tmp>/h3/.codex
+DRY: install -m 600 <repo>/tooling/codex/ak-review.config.toml <tmp>/h3/.codex/ak-review.config.toml
+install: <tmp>/h3/.codex/ak-task.config.toml
+DRY: mkdir -p <tmp>/h3/.codex
+DRY: install -m 600 <repo>/tooling/codex/ak-task.config.toml <tmp>/h3/.codex/ak-task.config.toml
+install: <tmp>/h3/.codex/research.config.toml
+DRY: mkdir -p <tmp>/h3/.codex
+DRY: install -m 600 <repo>/tooling/codex/research.config.toml <tmp>/h3/.codex/research.config.toml
+install: <tmp>/h3/.codex/AGENTS.md
+DRY: mkdir -p <tmp>/h3/.codex
+DRY: install -m 600 <repo>/tooling/codex/AGENTS.md <tmp>/h3/.codex/AGENTS.md
+install: <tmp>/h3/.codex/rules/ak-protected.rules
+DRY: mkdir -p <tmp>/h3/.codex/rules
+DRY: install -m 644 <repo>/tooling/codex/rules/ak-protected.rules <tmp>/h3/.codex/rules/ak-protected.rules
+install: <tmp>/h3/.codex/rules/tests/test-rules.sh
+DRY: mkdir -p <tmp>/h3/.codex/rules/tests
+DRY: install -m 755 <repo>/tooling/codex/rules/tests/test-rules.sh <tmp>/h3/.codex/rules/tests/test-rules.sh
+install: <tmp>/h3/.codex/config.toml
+DRY: mkdir -p <tmp>/h3/.codex
+DRY: install -m 600 <repo>/tooling/codex/config.toml <tmp>/h3/.codex/config.toml
+append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h3/.codex/config.toml
+DRY: restore .claude/projects/-home-abdullah-projects-AK-Core/memory from the encrypted backup (if present; D-01..D-13 and PD-001..PD-013 found)
+DRY: write manifest <tmp>/h3/.config/ak-setup/manifest.sha256 (22 files)
+done: 25 change(s); fresh=1 dry-run=1; backup: none
+exit=0 (expected 0)
+
+### [20] home unchanged after dry-runs
+$ bash -c diff <(cd <tmp>/h3 && find . -path ./backups -prune -o -type f -print | LC_ALL=C sort | xargs -r sha256sum) <tmp>/h3.before && ! ls -d <tmp>/h3/.ak-setup-work.* 2>/dev/null
+exit=0 (expected 0)
+
+### [21] fresh real, no --age-identity -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3
+install-agent-setup: --fresh needs --age-identity <file outside <tmp>/h3> (removable or offline media; review M-02)
+exit=1 (expected 1)
+
+### [22] fresh real, identity inside home -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <tmp>/h3/.config/ak-setup/id.txt
+install-agent-setup: the age identity must live outside the home (<tmp>/h3): <tmp>/h3/.config/ak-setup/id.txt
+exit=1 (expected 1)
+
+### [23] N-04: identity on /tmp (tmpfs) -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <tmp>/id-on-tmpfs.txt
+install-agent-setup: the age identity must not live on a volatile path: <tmp>/id-on-tmpfs.txt
+exit=1 (expected 1)
+
+### [24] N-04: identity on /dev/shm -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity /dev/shm/ak-id.txt
+install-agent-setup: the age identity must not live on a volatile path: /dev/shm/ak-id.txt
+exit=1 (expected 1)
+
+### [25] fresh real, real age missing -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt
+== prepare and validate
+prepared: settings.json, .claude.json; JSON/TOML/shell checks and guard self-test passed
+== preflight
+install-agent-setup: missing prerequisite for --fresh: age (nothing was changed)
+exit=1 (expected 1)
+
+### [26] home unchanged after refusals
+$ bash -c diff <(cd <tmp>/h3 && find . -path ./backups -prune -o -type f -print | LC_ALL=C sort | xargs -r sha256sum) <tmp>/h3.before && [ ! -d <tmp>/h3/backups ]
+exit=0 (expected 0)
+
+### [27] M-01: broken baseline in repo copy -> fails before backup/wipe
+$ env AGE_BIN=<stub>/age AGE_KEYGEN_BIN=<stub>/age-keygen <tmp>/repo-copy/tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt
+== prepare and validate
+jq: parse error: Invalid numeric literal at line 1, column 9
+install-agent-setup: invalid JSON: <tmp>/repo-copy/tooling/claude/global/settings.baseline.json
+exit=1 (expected 1)
+
+### [28] M-01: home unchanged, no backup dir
+$ bash -c diff <(cd <tmp>/h3 && find . -path ./backups -prune -o -type f -print | LC_ALL=C sort | xargs -r sha256sum) <tmp>/h3.before && [ ! -d <tmp>/h3/backups ]
+exit=0 (expected 0)
+
+### [29] fresh real with STUB age (no encryption)
+$ env AGE_BIN=<stub>/age AGE_KEYGEN_BIN=<stub>/age-keygen tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt
+== prepare and validate
+prepared: settings.json, .claude.json; JSON/TOML/shell checks and guard self-test passed
+== preflight
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.177.4 node=v24.16.0
+session check: skipped (target home is not $HOME)
+backup scope (5 entries): .claude .claude.json .codex .zshrc .config/Claude/config.json
+disk: need ~10288 KiB, free 30696696 KiB
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  ~/.zshrc: ANTHROPIC_BASE_URL
+settings.json env names to move to the OS keyring (Q12 revised; values not shown): DUMMY_TOKEN_NAME
+sandbox probe: bwrap OK (AC-05 can be run after install)
+== backup (age-encrypted, <tmp>/h3/backups/ak-setup/20261217T184826Z)
+created age identity: /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt (keep a second offline copy)
+== verify backup
+backup verified: 6 files, hashes equal; temp copy deleted
+== wipe
+wiped: <tmp>/h3/.claude <tmp>/h3/.claude.json <tmp>/h3/.codex
+== install
+install: <tmp>/h3/.claude/CLAUDE.md
+install: <tmp>/h3/.claude/agents/independent-reviewer.md
+install: <tmp>/h3/.claude/agents/spec-reader.md
+install: <tmp>/h3/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h3/.claude/skills/change-request/SKILL.md
+install: <tmp>/h3/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h3/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h3/.claude/output-styles/ak-report.md
+install: <tmp>/h3/.claude/hooks/statusline.sh
+install: <tmp>/h3/.claude/hooks/guard-bash.sh
+install: <tmp>/h3/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h3/.config/ak-setup/keyring-exec.allow
+install: <tmp>/h3/.config/ak-setup/plugins.lock.json
+install: <tmp>/h3/.claude/settings.json
+install: <tmp>/h3/.claude.json
+install: <tmp>/h3/.config/ak-default/path
+install: <tmp>/h3/.codex/ak-review.config.toml
+install: <tmp>/h3/.codex/ak-task.config.toml
+install: <tmp>/h3/.codex/research.config.toml
+install: <tmp>/h3/.codex/AGENTS.md
+install: <tmp>/h3/.codex/rules/ak-protected.rules
+install: <tmp>/h3/.codex/rules/tests/test-rules.sh
+install: <tmp>/h3/.codex/config.toml
+append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h3/.codex/config.toml
+memory restore: <tmp>/h3/.claude/projects/-home-abdullah-projects-AK-Core/memory (1 files; D-01..D-13 and PD-001..PD-013 found)
+manifest: <tmp>/h3/.config/ak-setup/manifest.sha256 (22 files)
+done: 25 change(s); fresh=1 dry-run=0; backup: <tmp>/h3/backups/ak-setup/20261217T184826Z (encrypted)
+next (owner): claude (log in) · codex login (Pro) then /model and set model in ~/.codex/*.toml · gh auth login
+              store secrets: secret-tool store --label "ak-setup NAME" service ak-setup account NAME
+              shred old plaintext copies of secrets once they are in the keyring
+              tooling/validators/check-agent-setup.sh
+exit=0 (expected 0)
+
+### [30] identity created outside home, mode 600
+$ bash -c [ -f /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt ] && [ $(stat -c %a /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt) = 600 ] && [ ! -e <tmp>/h3/.config/ak-setup/backup-age-identity.txt ]
+exit=0 (expected 0)
+
+### [31] no work dir left in home
+$ bash -c ! ls -d <tmp>/h3/.ak-setup-work.* 2>/dev/null
+exit=0 (expected 0)
+
+### [32] N-01: installed keyring-exec has the test seam off and refuses test flags
+$ bash -c grep -qx TEST_SEAM=0 <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh && { <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh --test-fake-secrets X -- true; [ $? = 64 ]; }
+keyring-exec: refused: test flags are disabled in the installed copy 64
+exit=0 (expected 0)
+
+### [33] N-01: installed allowlist entries use absolute command paths
+$ bash -c ! grep -vE '^(#|$)' <tmp>/h3/.config/ak-setup/keyring-exec.allow | awk '{print $2}' | grep -qv '^/'
+exit=0 (expected 0)
+
+### [34] memory restored
+$ test -f <tmp>/h3/.claude/projects/-home-abdullah-projects-AK-Core/memory/MEMORY.md
+exit=0 (expected 0)
+
+### [35] check-agent-setup (remap still in .zshrc -> AC-01 FAIL expected)
+$ tooling/validators/check-agent-setup.sh --home <tmp>/h3 --run-project-hook-tests /home/abdullah/projects/AK-Core/ai/prep/evidence/setup-redesign/round6
+AC-01  FAIL     remap variable names found: ~/.zshrc:ANTHROPIC_BASE_URL
+AC-02  PASS     has("agent") is false in 3 settings file(s)
+AC-03  PENDING  lists match (user, per-project, .mcp.json); claude plugin list: not run (target home is not $HOME); sha pins open: superpowers@claude-plugins-official:sha-not-recorded frontend-design@claude-plugins-official:sha-not-recorded
+AC-04  PASS     outputStyle=ak-report, style file present
+AC-05  MANUAL   config {"enabled":true,"failIfUnavailable":false,"allowUnsandboxedCommands":false,"domains":7}; bwrap probe OK. In a session: write outside the workspace and fetch a non-allowlisted domain; both must be blocked, then set failIfUnavailable=true
+AC-06  PASS     global guard: guard self-test: pass=236 fail=0; registered in settings.json hooks.PreToolUse[matcher=Bash]; project hooks: hook tests: 205 passed, 0 failed
+AC-07  PENDING  files present, no MCP, rules load; open: config.toml:model-not-set ak-review.config.toml:model-not-set ak-task.config.toml:model-not-set adapter selftest (tooling/agents/selftest/run-selftest.sh 5/5 + isolation) is MANUAL after codex login
+AC-08  PASS     sha256sum -c manifest: 22/22 OK
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=1 file=ai/prep/evidence/setup-redesign/round6/agent-setup-check-20261217T184846Z.txt
+exit=1 (expected 1)
+
+### [36] check-agent-setup after owner removes the remap
+$ tooling/validators/check-agent-setup.sh --home <tmp>/h3 --run-project-hook-tests /home/abdullah/projects/AK-Core/ai/prep/evidence/setup-redesign/round6
+AC-01  PASS     no ANTHROPIC_BASE_URL / model-remap names in settings, Desktop config, rc files, environment.d, .pam_environment or login-shell env (bash, zsh); systemd user env: not checked (target home is not $HOME); /status provider check is MANUAL
+AC-02  PASS     has("agent") is false in 3 settings file(s)
+AC-03  PENDING  lists match (user, per-project, .mcp.json); claude plugin list: not run (target home is not $HOME); sha pins open: superpowers@claude-plugins-official:sha-not-recorded frontend-design@claude-plugins-official:sha-not-recorded
+AC-04  PASS     outputStyle=ak-report, style file present
+AC-05  MANUAL   config {"enabled":true,"failIfUnavailable":false,"allowUnsandboxedCommands":false,"domains":7}; bwrap probe OK. In a session: write outside the workspace and fetch a non-allowlisted domain; both must be blocked, then set failIfUnavailable=true
+AC-06  PASS     global guard: guard self-test: pass=236 fail=0; registered in settings.json hooks.PreToolUse[matcher=Bash]; project hooks: hook tests: 205 passed, 0 failed
+AC-07  PENDING  files present, no MCP, rules load; open: config.toml:model-not-set ak-review.config.toml:model-not-set ak-task.config.toml:model-not-set adapter selftest (tooling/agents/selftest/run-selftest.sh 5/5 + isolation) is MANUAL after codex login
+AC-08  PASS     sha256sum -c manifest: 22/22 OK
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=0 file=ai/prep/evidence/setup-redesign/round6/agent-setup-check-20261217T184916Z.txt
+exit=0 (expected 0)
+
+### [37] AC-05 FAIL when allowUnsandboxedCommands=true
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-05 +FAIL'
+AC-05  FAIL     sandbox.allowUnsandboxedCommands is not false (unsandboxed retries allowed): {"enabled":true,"failIfUnavailable":false,"allowUnsandboxedCommands":true,"domains":7}
+exit=0 (expected 0)
+
+### [38] AC-06 FAIL when the guard hook is not registered
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-06 +FAIL'
+AC-06  FAIL     FAIL guard not registered in settings.json hooks.PreToolUse[matcher=Bash] (global guard: guard self-test: pass=236 fail=0); project hook tests not run (pass --run-project-hook-tests)
+exit=0 (expected 0)
+
+### [39] AC-08 FAIL on empty manifest
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-08 +FAIL'
+AC-08  FAIL     manifest is empty: ~/.config/ak-setup/manifest.sha256
+exit=0 (expected 0)
+
+### [40] AC-03 FAIL on per-project MCP server
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-03 +FAIL'
+AC-03  FAIL     ~/.claude.json projects[*].mcpServers not empty: /tmp/y:x
+exit=0 (expected 0)
+
+### [41] AC-07 FAIL on dotted mcp_servers in a profile
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-07 +FAIL'
+AC-07  FAIL     ak-review.config.toml defines mcp_servers or does not parse
+exit=0 (expected 0)
+
+### [42] AC-01 FAIL on environment.d remap
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-01 +FAIL'
+AC-01  FAIL     remap variable names found: ~/.config/environment.d/10-x.conf:ANTHROPIC_BASE_URL
+exit=0 (expected 0)
+
+### [43] merge mode on legacy seed
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h5
+== prepare and validate
+settings.json: dropped key "agent"
+settings.json: dropped key "env" (names only: DUMMY_TOKEN_NAME; move secrets to the OS keyring)
+prepared: settings.json, .claude.json; JSON/TOML/shell checks and guard self-test passed
+== install
+install: <tmp>/h5/.claude/CLAUDE.md
+install: <tmp>/h5/.claude/agents/independent-reviewer.md
+install: <tmp>/h5/.claude/agents/spec-reader.md
+install: <tmp>/h5/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h5/.claude/skills/change-request/SKILL.md
+install: <tmp>/h5/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h5/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h5/.claude/output-styles/ak-report.md
+install: <tmp>/h5/.claude/hooks/statusline.sh
+install: <tmp>/h5/.claude/hooks/guard-bash.sh
+install: <tmp>/h5/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h5/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h5/.config/ak-setup/keyring-exec.allow
+install: <tmp>/h5/.config/ak-setup/plugins.lock.json
+install: <tmp>/h5/.claude/settings.json
+install: <tmp>/h5/.claude.json
+install: <tmp>/h5/.config/ak-default/path
+install: <tmp>/h5/.codex/ak-review.config.toml
+install: <tmp>/h5/.codex/ak-task.config.toml
+install: <tmp>/h5/.codex/research.config.toml
+install: <tmp>/h5/.codex/AGENTS.md
+install: <tmp>/h5/.codex/rules/ak-protected.rules
+install: <tmp>/h5/.codex/rules/tests/test-rules.sh
+note: <tmp>/h5/.codex/config.toml differs from tooling/codex/config.toml and is left unchanged (merge mode); compare by hand
+append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h5/.codex/config.toml
+manifest: <tmp>/h5/.config/ak-setup/manifest.sha256 (22 files)
+done: 24 change(s); fresh=0 dry-run=0; backup: <tmp>/h5/backups/ak-setup/20261217T185138Z
+note: settings backups have env values redacted. Older copies may still hold secret values (earlier
+      ~/backups/ak-setup/*/.claude/settings*.json, ~/.claude/backups/): after moving secrets to the keyring,
+      delete them with 'shred -u <file>' (owner).
+exit=0 (expected 0)
+
+### [44] redacted settings backup holds no env value
+$ bash -c f=$(ls <tmp>/h5/backups/ak-setup/*/.claude/settings.json) && ! grep -q not-a-secret-test-value "$f" && grep -q '<redacted>' "$f"
+exit=0 (expected 0)
+
+### [45] merged settings: no agent/env keys, guard registered
+$ jq -e (has("agent")|not) and (has("env")|not) and ([.hooks.PreToolUse[]|select(.matcher=="Bash")|.hooks[].command]|map(test("hooks/guard-bash.sh"))|any) <tmp>/h5/.claude/settings.json
+true
+exit=0 (expected 0)
+
+### [46] merge mode second run (idempotent)
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h5
+== prepare and validate
+prepared: settings.json, .claude.json; JSON/TOML/shell checks and guard self-test passed
+== install
+note: <tmp>/h5/.codex/config.toml differs from tooling/codex/config.toml and is left unchanged (merge mode); compare by hand
+done: 0 change(s); fresh=0 dry-run=0; backup: none
+exit=0 (expected 0)
+
+### [47] rollback dry-run without --with-rc (warns)
+$ env AGE_BIN=<stub>/age tooling/rollback-agent-setup.sh --dry-run --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt 20261217T184826Z
+restore 20261217T184826Z into <tmp>/h3 (6 entries); current copies move to <tmp>/h3/backups/ak-setup/rollback-<UTC>.XXXXXX
+WARNING: shell rc files in the backup are NOT restored: .zshrc (use --with-rc to restore them; they may re-add removed exports)
+DRY: restore .claude
+DRY: restore .claude.json
+DRY: restore .codex
+DRY: restore .config/Claude/config.json
+DRY: restore .config/ak-setup
+DRY: restore .config/ak-default
+done: dry-run=1 with-rc=0; restored 20261217T184826Z; previous copies: none
+exit=0 (expected 0)
+
+### [48] rollback without --age-identity -> refused
+$ tooling/rollback-agent-setup.sh --home <tmp>/h3 20261217T184826Z
+--age-identity is required (the identity is kept outside the home; see the backup README.txt)
+exit=64 (expected 64)
+
+### [49] rollback without --with-rc
+$ env AGE_BIN=<stub>/age tooling/rollback-agent-setup.sh --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt 20261217T184826Z
+restore 20261217T184826Z into <tmp>/h3 (6 entries); current copies move to <tmp>/h3/backups/ak-setup/rollback-20261217T185218Z.d1Q6Xb
+WARNING: shell rc files in the backup are NOT restored: .zshrc (use --with-rc to restore them; they may re-add removed exports)
+done: dry-run=0 with-rc=0; restored 20261217T184826Z; previous copies: <tmp>/h3/backups/ak-setup/rollback-20261217T185218Z.d1Q6Xb
+exit=0 (expected 0)
+
+### [50] .zshrc NOT restored (remap line stays removed)
+$ bash -c ! grep -q ANTHROPIC_BASE_URL <tmp>/h3/.zshrc
+exit=0 (expected 0)
+
+### [51] rollback with --with-rc
+$ env AGE_BIN=<stub>/age tooling/rollback-agent-setup.sh --home <tmp>/h3 --age-identity /var/tmp/ak-setup-test.hJFaCM/offline/ak-setup-age-identity.txt --with-rc 20261217T184826Z
+restore 20261217T184826Z into <tmp>/h3 (7 entries); current copies move to <tmp>/h3/backups/ak-setup/rollback-20261217T185218Z.5DMDe5
+done: dry-run=0 with-rc=1; restored 20261217T184826Z; previous copies: <tmp>/h3/backups/ak-setup/rollback-20261217T185218Z.5DMDe5
+exit=0 (expected 0)
+
+### [52] N-03: two rollbacks, two distinct new aside dirs
+$ bash -c [ $(ls -d <tmp>/h3/backups/ak-setup/rollback-*.?????? | wc -l) -eq 2 ]
+exit=0 (expected 0)
+
+### [53] restored state equals the pre-install seed
+$ bash -c diff <(cd <tmp>/h3 && find . -path ./backups -prune -o -type f -print | LC_ALL=C sort | xargs -r sha256sum) <tmp>/h3.before
+exit=0 (expected 0)
+
+# SUMMARY steps=53 pass=53 fail=0 (stub age: no real encryption; real age unproven until installed)

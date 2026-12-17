@@ -71,23 +71,63 @@ done <<< "$(printf '%s' "$envscan" | sed -E 's/(\&\&|\|\||\$\(|[;|&`])/\n/g')"
 printf '%s' "$cn" | grep -Eq '(^|[^A-Za-z0-9_])(g|m)?awk[[:space:]].*(system[[:space:]]*\(|[|][[:space:]]*getline)' && ak_block "awk running commands is not allowed"
 
 # ---------- Command-word parsing (security review 2026-12-17) ----------
-# judge_seg <segment>: skips grouping tokens, NAME=value assignments and wrappers; parses `env` options properly
-# (bare env, or env with only options/assignments and no command, is an environment dump); blocks a command word
-# built from a glob (* ? [) or an expansion ($, backtick), which could spell a blocked tool (secr?t-tool, $X).
-# Argument globs (ls *.md) stay allowed. Sets JCORE to the segment from the command word on.
+# Pattern-based defense in depth, NOT a security boundary: the real controls are the sandbox, the permission deny rules
+# and the keyring-exec allowlist (DESIGN.md section 8).
+# judge_seg <segment>: walks the tokens bash would execute as commands. It skips redirections (with their target when
+# the operator stands alone), assignments (NAME=, NAME+=, NAME[i]=), reserved words (if then else elif do while until
+# time ! { ( coproc) and wrappers (sudo doas command builtin exec nohup nice timeout xargs setsid stdbuf ionice flock
+# watch chrt taskset unbuffer env) with their options, option arguments and positional arguments, and judges every
+# command word it meets: a word built from a glob (* ? [), an expansion ($, backtick) or a tilde is blocked (only
+# plain words and literal paths may run), `eval` is blocked, `env` without a command is an environment dump, the
+# string of `sh|bash|zsh|dash|ksh -c` and `flock -c` is judged recursively, and keyring tools are blocked by name.
+# A reserved word with nothing after it fails closed. Argument globs (ls *.md) stay allowed.
+# Sets JCORE to the segment from the final command word on.
 JCORE=""
+check_word() {
+  local w="$1"
+  [[ "$w" == '[' || "$w" == '[[' || "$w" == '((' ]] && return 0
+  if [[ "$w" == *[\*\?\[\$\`]* || "$w" == \~* ]]; then
+    ak_block "command word built from a glob, expansion or tilde is not allowed: $w (use a literal path)"
+  fi
+}
+in_list() { local x="$1"; shift; local y; for y in "$@"; do [[ "$x" == "$y" ]] && return 0; done; return 1; }
 judge_seg() {
   local -a t; read -r -a t <<< "$1"
-  local n=${#t[@]} i=0 w a
+  local n=${#t[@]} i=0 w a b rw=0 so np j k ch cl
+  local -a lo
   JCORE=""
   while (( i < n )); do
     w="${t[i]}"
     if [[ "$w" != '((' && "$w" =~ ^[\(\{]+(.+)$ ]]; then w="${BASH_REMATCH[1]}"; t[i]="$w"; fi
+    # Redirections: 2>&1, >out, > out, <<EOF, &>>log, >|f ... (the target is skipped when the operator stands alone).
+    if [[ "$w" =~ ^[0-9]*(\<\<\<|\<\<-|\<\<|\>\>|\<\&|\>\&|\&\>\>|\&\>|\<\>|\>\||\<|\>)(.*)$ ]]; then
+      [[ -z "${BASH_REMATCH[2]}" ]] && i=$((i+1))
+      i=$((i+1)); continue
+    fi
+    if [[ "$w" =~ ^[A-Za-z_][A-Za-z0-9_]*(\[[^]]*\])?\+?= ]]; then i=$((i+1)); continue; fi
     case "$w" in
-      '('|'{'|'!'|sudo|doas|command|builtin|exec|nohup|time|nice) i=$((i+1)); continue;;
+      if|then|else|elif|do|while|until|'!'|'{'|'('|coproc) rw=1; i=$((i+1)); continue;;
+      time) rw=1; i=$((i+1)); [[ "${t[i]:-}" == -p ]] && i=$((i+1)); continue;;
+      fi|done|esac|'}'|')'|'))') rw=0; i=$((i+1)); continue;;
+      eval) ak_block "eval is not allowed; run the command directly";;
     esac
-    [[ "$w" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]] && { i=$((i+1)); continue; }
-    if [[ "${w##*/}" == env ]]; then
+    check_word "$w"
+    b="${w##*/}"
+    case "$b" in
+      secret-tool|keyring|gnome-keyring|gnome-keyring-daemon|kwallet*|age-keygen)
+        ak_block "keyring, keyring wrapper and age identity access is owner-only";;
+      age|rage)
+        for a in "${t[@]:i+1}"; do [[ "$a" == -d || "$a" == --decrypt || "$a" =~ ^-[a-zA-Z]*d[a-zA-Z]*$ ]] && ak_block "decrypting backups is owner-only"; done;;
+      sh|bash|zsh|dash|ksh|mksh)
+        j=$((i+1))
+        while (( j < n )) && [[ "${t[j]}" == [-+]* ]]; do
+          [[ "${t[j]}" == -- ]] && break
+          if [[ "${t[j]}" =~ ^-[a-zA-Z]*c[a-zA-Z]*$ ]]; then judge_seg "${t[*]:j+1}"; return 0; fi
+          [[ "${t[j]}" == -o || "${t[j]}" == +o ]] && j=$((j+1))
+          j=$((j+1))
+        done;;
+    esac
+    if [[ "$b" == env ]]; then
       i=$((i+1))
       while (( i < n )); do
         a="${t[i]}"
@@ -101,7 +141,7 @@ judge_seg() {
           -S*|--split-string*) ak_block "env -S runs a command from a string; run the command directly";;
           --*) ak_block "env with an unknown option: $a";;
           -*)
-            local cl="${a#-}" k ch
+            cl="${a#-}"
             for (( k=0; k<${#cl}; k++ )); do
               ch="${cl:k:1}"
               case "$ch" in
@@ -118,24 +158,69 @@ judge_seg() {
       (( i < n )) || ak_block "dumping or reading the environment can leak secrets"
       continue
     fi
-    break
+    so=""; lo=(); np=0
+    case "$b" in
+      sudo) so="ugCDhprtUT"; lo=(--user --group --close-from --chdir --host --prompt --role --type --other-user --command-timeout);;
+      doas) so="uC";;
+      command|builtin|nohup|setsid|unbuffer) ;;
+      exec) so="a";;
+      nice) so="n"; lo=(--adjustment);;
+      timeout) so="sk"; lo=(--signal --kill-after); np=1;;
+      xargs) so="adEILnPs"; lo=(--arg-file --delimiter --eof --replace --max-lines --max-args --max-procs --max-chars --process-slot-var);;
+      stdbuf) so="ioe"; lo=(--input --output --error);;
+      ionice) so="cnpPu"; lo=(--class --classdata --pid --pgid --uid);;
+      flock) so="wE"; lo=(--wait --timeout --conflict-exit-code); np=1;;
+      watch) so="n"; lo=(--interval);;
+      chrt) so="TPD"; lo=(--sched-runtime --sched-period --sched-deadline); np=2;;
+      taskset) np=1;;
+      *) break;;   # a real command word
+    esac
+    # Wrapper: skip its options and option arguments, then its positional arguments, then judge what it runs.
+    i=$((i+1))
+    while (( i < n )); do
+      a="${t[i]}"
+      [[ "$a" == -- ]] && { i=$((i+1)); break; }
+      if [[ "$b" == flock && ( "$a" == -c || "$a" == --command ) ]]; then judge_seg "${t[*]:i+1}"; return 0; fi
+      [[ "$b" == flock && "$a" == --command=* ]] && { judge_seg "${a#--command=} ${t[*]:i+1}"; return 0; }
+      if [[ "$a" == --*=* ]]; then i=$((i+1)); continue; fi
+      if [[ "$a" == --* ]]; then in_list "$a" "${lo[@]}" && i=$((i+1)); i=$((i+1)); continue; fi
+      if [[ "$a" == -?* ]]; then
+        cl="${a#-}"
+        for (( k=0; k<${#cl}; k++ )); do
+          ch="${cl:k:1}"
+          if [[ "$so" == *"$ch"* ]]; then [[ -z "${cl:k+1}" ]] && i=$((i+1)); break; fi
+        done
+        i=$((i+1)); continue
+      fi
+      break
+    done
+    if (( np == 1 && i < n )); then i=$((i+1)); fi
+    # flock FILE -c CMD: options may follow the lock file.
+    if [[ "$b" == flock ]] && (( i < n )); then
+      while (( i < n )) && [[ "${t[i]}" == -* ]]; do
+        [[ "${t[i]}" == -c || "${t[i]}" == --command ]] && { judge_seg "${t[*]:i+1}"; return 0; }
+        [[ "${t[i]}" == --command=* ]] && { judge_seg "${t[i]#--command=} ${t[*]:i+1}"; return 0; }
+        [[ "${t[i]}" =~ ^-[wE]$ || "${t[i]}" == --wait || "${t[i]}" == --timeout || "${t[i]}" == --conflict-exit-code ]] && i=$((i+1))
+        i=$((i+1))
+      done
+    fi
+    if (( np == 2 && i < n )) && [[ "${t[i]}" =~ ^[0-9]+$ ]]; then i=$((i+1)); fi   # chrt priority
+    rw=0
   done
-  (( i < n )) || return 0
-  w="${t[i]}"
-  if [[ "$w" != '[' && "$w" != '[[' && "$w" != '((' ]] \
-     && ! [[ "$w" =~ ^(\$HOME|\$\{HOME\})(/[A-Za-z0-9._+-]+)*/?$ ]] \
-     && [[ "$w" == *[\*\?\[\$\`]* ]]; then
-    ak_block "command word built from a glob or expansion is not allowed: $w"
-  fi
+  if (( i >= n )); then (( rw )) && ak_block "incomplete command after a reserved word"; return 0; fi
   JCORE="${t[*]:i}"
+}
+# Operator split that keeps redirections intact (2>&1, &>, >| are not command separators).
+split_ops() { # split_ops <sed alternation of separators>
+  printf '%s' "$cn" | sed -E 's/>&/>\x02/g; s/<&/<\x02/g; s/&>/\x02>/g; s/>\|/>\x03/g' | sed -E "s/$1/\n/g" | tr '\002\003' '&|'
 }
 # Top-level segments (split on operators only, so `$X args` and `$(...) args` keep their command position).
 while IFS= read -r tseg; do
   judge_seg "$tseg"
-done <<< "$(printf '%s' "$cn" | sed -E 's/(\&\&|\|\||[;|&])/\n/g')"
+done <<< "$(split_ops '(\&\&|\|\||[;|&])')"
 
 # ---------- Segment rules ----------
-segments="$(printf '%s' "$cn" | sed -E 's/(\&\&|\|\||\$\(|[;|&()`])/\n/g')"
+segments="$(split_ops '(\&\&|\|\||\$\(|[;|&()`])')"
 while IFS= read -r seg; do
   seg="$(printf '%s' "$seg" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
   [[ -z "$seg" ]] && continue

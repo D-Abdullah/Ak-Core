@@ -115,8 +115,15 @@ Follows AK-CORE Part 24 exactly; deltas only:
 
 ## 8. Risks and conflicts
 
+**The Bash guard hooks (global `guard-bash.sh` and the project guard) are pattern-based defense in depth, not a
+security boundary.** They parse shell text and can be bypassed by forms they do not model; every review round so far
+has found new ones. The real controls are the OS sandbox (`sandbox.enabled`, `allowUnsandboxedCommands: false`), the
+permission deny rules in settings, and the `keyring-exec.sh` allowlist (fixed path, absolute commands, scrubbed
+environment, owner-only work dir). A guard pass is never evidence that a command is safe.
+
 | ID | Item | Handling |
 |---|---|---|
+| RISK-SD-04 | Guard bypass through shell forms the parser does not model | Accepted as residual: guard is defense in depth only (see above); sandbox, deny rules and the keyring allowlist hold the line; each found bypass gets a regression test in `hooks/tests/test-guard.sh` |
 | RISK-SD-01 | Secrets (Q12 revised): moved to the OS keyring; residual risk = a tool started through `keyring-exec.sh` sees its own token, and an agent could call `secret-tool` | No global export, no settings `env`; deny `Bash(secret-tool lookup *)` in Claude settings and `forbidden` rule in Codex; keyring files denied for Read/Edit; rotate the previously leaked PAT |
 | RISK-SD-02 | Q1 wipe loses sessions/memory | Encrypted backup + documented restore; auto-memory files restorable per project |
 | CR-SD-01 | `tooling/claude/project/`, `tooling/codex/rules/`, `rollback-agent-setup.sh`, `check-agent-setup.sh` not in AK-CORE 3.1 layout (CONFLICT-PREP-008) | Change request for 3.1 (`CRs.md`) |

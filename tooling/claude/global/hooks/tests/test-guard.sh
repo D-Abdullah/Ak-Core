@@ -129,6 +129,60 @@ env --bogus cmd
 /usr/bin/env -i
 sudo env
 x=1 env -i
+HOME=/tmp/x; $HOME/secret-tool
+HOME=/tmp/x; $HOME/bin/s lookup a b
+$HOME/bin/tool --version
+${HOME}/bin/tool --version
+~/bin/s lookup a b
+timeout 5 secret-tool lookup a b
+timeout 5 secr?t-tool lookup a b
+timeout -s KILL -k 1 5 secr?t-tool lookup a b
+timeout --signal KILL 5 $X lookup a b
+xargs secret-tool
+xargs secr?t-tool
+xargs -n 1 -I {} $X {}
+setsid $X
+stdbuf -oL secr?t-tool
+ionice -c 3 secr?t-tool
+flock /tmp/l secr?t-tool
+flock /tmp/l -c secr?t-tool
+watch -n 1 secr?t-tool
+chrt 10 secr?t-tool
+chrt -r 10 $X
+taskset 0x1 secr?t-tool
+unbuffer secr?t-tool
+sudo -u root secr?t-tool
+nice -n 5 $X
+timeout 5 keyring get a b
+timeout 5 age -d -i k b.age
+eval secret-tool
+eval ls
+bash -c secr?t-tool lookup
+sh -c '$X lookup a b'
+bash -lc 'timeout 5 secr?t-tool'
+zsh -c 'keyring get a b'
+>/dev/null secret-tool
+>/dev/null secr?t-tool
+> /dev/null secr?t-tool
+2>&1 secr?t-tool
+<in $X
+X+=1 secr?t-tool
+a[0]=1 secr?t-tool
+a[0]+=x $X
+if true; then secret-tool lookup a b; fi
+if true; then secr?t-tool lookup a b; fi
+if secr?t-tool; then ls; fi
+while $X; do ls; done
+until false; do secr?t-tool; done
+! secr?t-tool
+{ secr?t-tool; }
+( secr?t-tool )
+coproc secret-tool
+coproc secr?t-tool
+time secr?t-tool
+time -p $X
+if
+then
 EOF
 
 # --- must allow ---
@@ -165,8 +219,6 @@ ls *.md
 cat docs/*.md | wc -l
 grep -n x src/[a-c]*.ts
 echo $HOME
-$HOME/bin/tool --version
-${HOME}/bin/tool --version
 [ -f a ] && echo yes
 [[ -f a ]] && echo yes
 env FOO=1 ls
@@ -177,6 +229,30 @@ env -- ls
 /usr/bin/env FOO=1 make test
 env --version
 (cd docs && ls)
+timeout 5 npm test
+timeout -s INT 30 pnpm test
+if [ -f x ]; then ls; fi
+if [[ -f x ]]; then echo a; else echo b; fi
+>out.txt echo hi
+2>/dev/null ls
+ls 2>&1 | head
+make test &> build.log
+echo hi >| out.txt
+xargs -n1 echo
+ls | xargs -n1 echo
+find . -name x | xargs -I {} wc -l {}
+while true; do ls; done
+for f in a b; do echo $f; done
+time ls
+nice -n 5 make
+nohup npm start
+stdbuf -oL tail log
+bash -c 'npm test'
+bash tooling/x.sh
+sh -c ls
+flock /tmp/l -c 'make test'
+X+=1 ls
+{ ls; }
 EOF
 
 # --- fail closed on unparseable input ---

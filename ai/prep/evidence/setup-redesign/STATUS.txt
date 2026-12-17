@@ -1,6 +1,9 @@
 Evidence status, agent setup redesign (2026-12-17). This file lives at ai/prep/evidence/setup-redesign/STATUS.txt.
 
-round5/test-run.log  : CURRENT. 53 steps after the cwd/npm-config fix in keyring-exec (fresh 700 work dir, pinned npm
+round6/test-run.log  : CURRENT. 53 steps after the command-word parser fixes (wrappers, redirections, assignments,
+                       reserved words, eval, sh -c, no $HOME/tilde command words). Guard self-test 236/0,
+                       keyring-exec 29/0. Same labels and conditions as round3.
+round5/test-run.log  : SUPERSEDED by round6. 53 steps after the cwd/npm-config fix in keyring-exec (fresh 700 work dir, pinned npm
                        config). Guard self-test 160/0, keyring-exec 29/0. Same labels and conditions as round3.
 round4/test-run.log  : SUPERSEDED by round5. 53 steps after the security-review fixes (keyring-exec environment scrub; guard:
                        glob/expansion command words, env option parsing). Guard self-test 160/0, keyring-exec 23/0,
