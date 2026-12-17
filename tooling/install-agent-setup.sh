@@ -66,7 +66,12 @@ if (( FRESH )); then
     idreal="$(realpath -m "$AGE_ID")"
     [[ "$idreal" != "$H"/* ]] || die "the age identity must live outside the home ($H): $AGE_ID"
     # Volatile locations lose the key on reboot, so the backup could never be restored (review N-04).
-    case "$idreal" in /tmp/*|/run/*|/dev/shm/*|/proc/*|/sys/*) die "the age identity must not live on a volatile path: $idreal";; esac
+    # Removable media is mounted under /run/media/<user>/ (udisks2) or /media/; those pass this prefix check and are
+    # judged by the filesystem-type check below (an unmounted /run/media path resolves to tmpfs and is refused).
+    case "$idreal" in
+      /run/media/*/*) ;;
+      /tmp/*|/run/*|/dev/shm/*|/proc/*|/sys/*) die "the age identity must not live on a volatile path: $idreal";;
+    esac
     idprobe="$idreal"; while [[ ! -e "$idprobe" && "$idprobe" != / ]]; do idprobe="$(dirname "$idprobe")"; done
     if command -v findmnt >/dev/null 2>&1; then
       fst="$(findmnt -T "$idprobe" -no FSTYPE 2>/dev/null | head -1)"
