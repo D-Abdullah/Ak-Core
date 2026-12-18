@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | CR-SD-09 |
-| Status | PROPOSED rev 2 (2026-12-18; revised after independent review B1-B8). Nothing is applied until the owner approves; protected files (`CLAUDE.md`, `.claude/settings*.json`, `AK-CORE.md` normative parts) stay owner-apply |
+| Status | APPROVED by owner 2026-12-18 19:47Z (rev 2), answers Q1 (a), Q2 (a), Q3 (a) as recommended (owner, thread: "done ... continue with your best recommendations", reply to the Q1-Q3 message). Implementation IN PROGRESS; protected files stay owner-apply. Nothing is applied until the owner approves; protected files (`CLAUDE.md`, `.claude/settings*.json`, `AK-CORE.md` normative parts) stay owner-apply |
 | Requested by | Owner, project chat 2026-12-18 19:20Z–19:27Z |
 | Affects | `AK-CORE.md` 24.3, 24.8, 26.1 (DESIGN-APPROVED inputs); `tooling/claude/global/settings.baseline.json`; `tooling/claude/global/CLAUDE.md` (+ new global rule file); `tooling/codex/AGENTS.md`; `.claude/settings.json` (ask→allow for the Codex adapters); new launcher `tooling/agents/run-unattended.sh`; validator AC-10 (new) |
 | Depends on | AC-05 hardened (`sandbox.failIfUnavailable: true`), validator `fails=0`, Codex review 2026-12-18 findings F-01..F-06 fixed |

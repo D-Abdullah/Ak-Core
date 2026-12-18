@@ -1,0 +1,6 @@
+{
+  "_comment": "CR-SD-09 Q3: owner decision 2026-12-18 19:48Z: USD 50 and 800 turns per unattended run. Changing these values is an owner decision.",
+  "max_budget_usd": 50,
+  "max_turns": 800,
+  "claude_version_pin": "2.1.352"
+}
