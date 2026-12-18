@@ -1,7 +1,7 @@
 ---
 title: "AK-Core R&D Master File — Vision, Operating Model, Decisions and Gap Analysis"
 id: AK-CORE-RD
-version: 0.2.0
+version: 0.2.1
 date: 2026-12-18
 status: PROPOSED
 owner: AK-Core owner
@@ -50,9 +50,8 @@ annexes:
 
 1. **AK-Core's goal is now explicit:** an engine that takes a client file to a production-ready, go-to-market product
    with minimal owner time. The owner is present at decisions (documents, ADRs, product and technology choices) and at
-   the human stops; agents run unattended between them, inside caps and guardrails. **One decision is still open:**
-   whether BOOTSTRAP, FRONTEND and VERIFICATION reviews become automated gates (D-RD-018) or stay owner approvals
-   (D-RD-030); see CONFLICT-RD-10. AK-Core serves three modes:
+   the human stops; agents run unattended between them, inside caps and guardrails. BOOTSTRAP, FRONTEND and
+   VERIFICATION reviews become automated gates under the safety conditions of 6.1 (D-RD-068, resolving CONFLICT-RD-10). AK-Core serves three modes:
    AI-native (Claude Code + Codex), the owner as senior engineer, and human teams (solo or team).
 2. **The current specification already covers most classic engineering controls.** Against the 200 researched
    items with coverage counts (scaling problems, modern product features), 56% are covered, 31% partly covered and
@@ -66,7 +65,7 @@ annexes:
 4. **The second gap cluster is runtime and product hygiene:** PostgreSQL maintenance and timeouts, mobile version
    skew and store compliance, real-user Core Web Vitals, HTTP cache and bfcache, CSRF, NIST 800-63B-4 password
    defaults, EU AI Act Art. 50 disclosure, `security.txt`.
-5. **69 owner decision records exist** (D-RD-001..067 plus 029a and 029b; Section 4), one of them in conflict with another (CONFLICT-RD-10). They turn into six change-request clusters, executed agents and
+5. **70 owner decision records exist** (D-RD-001..068 plus 029a and 029b; Section 4). They turn into six change-request clusters, executed agents and
    security first (Section 14).
 6. **The plan cannot absorb all additions inside 24 weeks.** Estimated added effort is 34–50 working days on top of a
    plan that already exceeds its capacity (≈133 effort days vs ≈125 available). Even the recommended option (keep
@@ -164,7 +163,7 @@ normative only when a CR applies them. "Rec" marks where the owner chose differe
 | D-RD-015 | Documents per tier | Keep `AK-CORE.md` 4.1 (Lite: Proposal + lean PRD + TRD-lite; Standard/Enterprise: all five) |
 | D-RD-016 | Standards basis | Aligned with ISO/IEC/IEEE 29148, arc42, C4 and ADRs, without claiming certification |
 | D-RD-017 | Output formats | Markdown is the source; PDF/DOCX rendered with AK Default (TemplateDocument) |
-| D-RD-018 | Human stops | Four decision stops chosen by the owner: documents+ADRs, backend review, design approval (owner + client), production. The existing closure step (HYPERCARE → CLOSED, owner, `AK-CORE.md` 26.1.2) is kept as a fifth, light stop; the owner can drop it in CR-RD-02. **In conflict with D-RD-030 (CONFLICT-RD-10), pending owner decision.** BOOTSTRAP, FRONTEND-REVIEWED and FULL-VERIFICATION become automated gates with two independent reviews and an asynchronous owner summary |
+| D-RD-018 | Human stops | Four decision stops chosen by the owner: documents+ADRs, backend review, design approval (owner + client), production. The existing closure step (HYPERCARE → CLOSED, owner, `AK-CORE.md` 26.1.2) is kept as a fifth, light stop; the owner can drop it in CR-RD-02. **Confirmed by D-RD-068 (CONFLICT-RD-10 resolved).** BOOTSTRAP, FRONTEND-REVIEWED and FULL-VERIFICATION become automated gates with two independent reviews and an asynchronous owner summary |
 | D-RD-019 | Run location | Laptop first; cloud sessions for documents and reviews; a VPS runner studied by ADR (confirmed in D-RD-061) |
 | D-RD-020 | Notifications | Claude app (thread/push) |
 | D-RD-021 | Parallel projects | WIP 2 |
@@ -183,7 +182,7 @@ normative only when a CR applies them. "Rec" marks where the owner chose differe
 
 | ID | Topic | Decision |
 |---|---|---|
-| D-RD-030 | `*_REVIEWED` approvals | Owner only in 1.0; delegated signed approvers designed as `PLANNED` (ADR). Confirms D-RD-007. The card asked about delegation to other people, but its wording ("who approves the REVIEWED gates") also covers automation: CONFLICT-RD-10 |
+| D-RD-030 | `*_REVIEWED` approvals | Owner only in 1.0; delegated signed approvers designed as `PLANNED` (ADR). Confirms D-RD-007. The card asked about delegation to other people, but its wording ("who approves the REVIEWED gates") also covers automation: CONFLICT-RD-10, resolved by D-RD-068 (owner-only applies to the stops that remain human) |
 | D-RD-031 | Unattended caps | Pinned default turn and spend caps in `AK-CORE.md` 24.8; owner can override per run |
 | D-RD-032 | Test protection | CI fails when a test is deleted or weakened (assertions reduced, `.skip`/`.only` added) without a `test-change` label from an independent reviewer |
 | D-RD-033 | Research → spec | One CR per domain, each reviewed by Codex |
@@ -236,6 +235,12 @@ normative only when a CR applies them. "Rec" marks where the owner chose differe
 | D-RD-065 | Plan | Re-forecast the 24 weeks and propose descoping (Section 15); the plan itself changes at roadmap item 5 |
 | D-RD-066 | CR order | Agents and security first, then quality and data, then product features and mobile |
 | D-RD-067 | Team onboarding | Outline only (Section 12); the full guide is built with AK-Core |
+
+### 4.6 Conflict resolution
+
+| ID | Topic | Decision |
+|---|---|---|
+| D-RD-068 | CONFLICT-RD-10 | BOOTSTRAP, FRONTEND-REVIEWED and FULL-VERIFICATION become automated gates **with the 6.1 safety conditions** (CI writes the gate record from hashed raw reviews; Codex + fresh Claude reviewers; fixed rubric; any blocker or major becomes an owner stop). All remaining human stops stay owner-only (2026-12-18 20:48Z) |
 
 ---
 
@@ -577,7 +582,7 @@ INFERENCE (agent-days for spec + implementation within the plan stage named), no
 
 | Decisions | Lands in |
 |---|---|
-| D-RD-007, 018, 030 (after CONFLICT-RD-10), 011, 012, 013, 015, 016, 017, 021, 036, 037, 044, 045, 051, 053–058, 064, 067 | CR-RD-02 |
+| D-RD-007, 018, 030, 068, 011, 012, 013, 015, 016, 017, 021, 036, 037, 044, 045, 051, 053–058, 064, 067 | CR-RD-02 |
 | D-RD-019/061, 020, 031, 032, 034, 035, 043 (crawler default in K28 lands in CR-RD-05), 049, 060 (cap sizing) | CR-RD-01 |
 | D-RD-040, 041, 046, 050, 052 | CR-RD-03 |
 | D-RD-042 (split across CR-RD-01, 04, 05, 06 per Section 10) | CR-RD-01/04/05/06 |
@@ -619,7 +624,7 @@ The owner decides at the plan rewrite (roadmap item 5); this file changes no dat
 | CONFLICT-RD-07 | `AK-CORE.md` 16.3 line 1892 | "Trusted Types where supported"; Trusted Types reported Baseline since 2026-02-24 (PARTIALLY_VERIFIED) | CR-RD-01 changes to "enforced" after verification | minor |
 | CONFLICT-RD-08 | `AK-CORE.md` 4.1 (Lite) vs D-RD-045 | Lite keeps lean documents, but intake is now the full questionnaire for every tier | Not a contradiction if the questionnaire is full and the documents stay lean; CR-RD-02 states it explicitly | minor |
 | CONFLICT-RD-09 | `AK-CORE.md` 24.8 | No caps for unattended runs; D-RD-031 requires pinned defaults | CR-RD-01 | major |
-| CONFLICT-RD-10 | D-RD-018 vs D-RD-030; `AGENTS.md` rule 4; `AK-CORE.md` 2.2 | D-RD-018 (round 0, accepted recommendation) makes three `*_REVIEWED` gates automated; D-RD-030 (round 1 card) keeps `*_REVIEWED` approvals owner-only. Automated gates also risk "agents approve gates" unless the 6.1 safety conditions hold | Owner decides (decision card posted 2026-12-18). Recommended: automated gates with the 6.1 safety conditions (CI writes the record, Codex + Claude reviewers, fixed rubric), which keeps rule 4 because no agent writes an approval | **blocker for CR-RD-02** |
+| CONFLICT-RD-10 | D-RD-018 vs D-RD-030; `AGENTS.md` rule 4; `AK-CORE.md` 2.2 | D-RD-018 (round 0, accepted recommendation) makes three `*_REVIEWED` gates automated; D-RD-030 (round 1 card) keeps `*_REVIEWED` approvals owner-only. Automated gates also risk "agents approve gates" unless the 6.1 safety conditions hold | **Resolved by D-RD-068:** automated gates with the 6.1 safety conditions; rule 4 holds because CI, not an agent, writes the record and owner stops stay owner-only | resolved |
 | CONFLICT-RD-11 | `AK-CORE.md` 19.1 (line ~1987) | Spec: ASVS L2 default, L3 for payment/sensitive Enterprise. D-RD-049: Lite L1, Standard L2, every Enterprise L3 | CR-RD-01 records the new tier mapping; Lite keeps the "never removes" list of 4.1 | major |
 
 ---
@@ -643,7 +648,6 @@ The owner decides at the plan rewrite (roadmap item 5); this file changes no dat
 
 | # | Step | Owner of the step | Depends on |
 |---|---|---|---|
-| 0 | Owner decides CONFLICT-RD-10 (automated gates vs owner approvals) | Owner | — |
 | 1 | Codex review of this file via `tooling/agents/run-codex-review.sh` on the owner's machine (fresh Claude review done) | Claude Code | — |
 | 2 | Research pass 2 → `RD-R6` (AI-native to ~500) | R&D thread | Web budget |
 | 3 | Draft CR-RD-01 (agents and security) in P20 format | Claude Code | Step 1; setup thread state (CR-SD-09) |
@@ -654,7 +658,7 @@ The owner decides at the plan rewrite (roadmap item 5); this file changes no dat
 Open items: OI-01 cap values for unattended runs (measure one week); OI-02 fast-lane size threshold; OI-03 IP/AI
 clause (legal); OI-04 current editions of ISO/IEC/IEEE 29148 and ASVS 5 details; OI-05 motion library and motion
 budget ADR; OI-06 cookieless analytics tool choice (ADR); OI-07 VPS runner ADR; OI-08 coverage floors; OI-09 reviewer
-catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time target; OI-12 CONFLICT-RD-10 decision.
+catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time target. (OI-12 closed by D-RD-068.)
 
 ---
 
@@ -672,8 +676,8 @@ catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time ta
 
 - **Added:** `docs/rd/AK-CORE-RD.md` (this file) and five research annexes under `docs/rd/research/`.
 - **Changed / removed:** nothing. No canonical document, setup file or AK Default file was touched.
-- **New provisional IDs:** D-RD-001..067 (+029a, 029b), CONFLICT-RD-01..11, CR-RD-01..06, QB-001..083, AIC-001..027, KA-001..023, OI-01..12.
-- **Review:** independent fresh-context Claude review (23 findings, verdict FAIL with 2 blockers) dispositioned in v0.2.0: all fixed except RV-01, which is now CONFLICT-RD-10 awaiting the owner. Codex review is pending (it runs only through the adapter on the owner's machine).
+- **New provisional IDs:** D-RD-001..068 (+029a, 029b), CONFLICT-RD-01..11, CR-RD-01..06, QB-001..083, AIC-001..027, KA-001..023, OI-01..12.
+- **Review:** independent fresh-context Claude review (23 findings, verdict FAIL with 2 blockers) dispositioned in v0.2.0; RV-01 became CONFLICT-RD-10 and the owner resolved it in v0.2.1 (D-RD-068). Codex review is pending (it runs only through the adapter on the owner's machine).
 
 ---
 
@@ -694,7 +698,6 @@ docs/rd/AK-CORE-RD.md §4 (decisions), §6 (state machine draft), §8–§10 (ru
 docs/rd/research/*.md; AK-CORE.md Parts 2, 4, 5, 7, 8, 11–22, 24–26, Appendix A/B; CR-SD-09.
 
 Requested Work
-0. Do not draft CR-RD-02 until the owner resolves CONFLICT-RD-10.
 1. Record CONFLICT-RD-01..11 in the project conflict location (ai/prep/CONFLICTS.md until ai/ exists).
 2. Draft CR-RD-01 (agents and security) in P20 format under docs/change-requests/ using the next free
    CR-0nn number (alias CR-RD-01 in the title), exact diffs per location, then CR-RD-02..06 in the order of §14.
