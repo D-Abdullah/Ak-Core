@@ -78,26 +78,23 @@ prefix_rule(
     decision = "forbidden",
     justification = "GitHub tokens are never printed or changed by an agent.",
     match = ["gh auth token"],
-    not_match = ["gh auth status"],
 )
 
-# Codex review R-15: `gh auth status` prints the token with -t/--show-token. Forbidden when the flag comes first;
-# any other option layout of `gh auth status` (the flag may follow it) needs the owner. Plain `gh auth status` stays
-# allowed.
+# Codex review R-15, R-43: `gh auth status` prints the token with -t/--show-token, and the flag may follow other
+# options in any layout (--hostname=x -t, -at). Prefix rules cannot inspect later arguments, so the whole
+# `gh auth status` family needs the owner (prompt); the token-display flag in first position is forbidden outright.
 prefix_rule(
     pattern = ["gh", "auth", "status", ["-t", "--show-token", "--show-token=true", "--show-token=1"]],
     decision = "forbidden",
     justification = "gh auth status with -t/--show-token prints the GitHub token.",
     match = ["gh auth status -t", "gh auth status --show-token"],
-    not_match = ["gh auth status"],
 )
 
 prefix_rule(
-    pattern = ["gh", "auth", "status", ["-h", "--hostname", "-a", "--active", "--json", "--jq", "-q", "--template", "-tq", "-at", "-ta"]],
+    pattern = ["gh", "auth", "status"],
     decision = "prompt",
-    justification = "Option layouts of gh auth status may include the token-display flag later; the owner decides.",
-    match = ["gh auth status -h github.com -t", "gh auth status --active"],
-    not_match = ["gh auth status"],
+    justification = "Any gh auth status layout may include the token-display flag; the owner decides.",
+    match = ["gh auth status", "gh auth status --hostname=github.com -t", "gh auth status -at"],
 )
 
 prefix_rule(

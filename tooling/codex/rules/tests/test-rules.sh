@@ -40,6 +40,9 @@ forbidden gh auth status --show-token=true
 prompt gh auth status -h github.com -t
 prompt gh auth status --hostname github.com --show-token
 prompt gh auth status -a -t
+prompt gh auth status --hostname=github.com -t
+prompt gh auth status -at
+prompt gh auth status -ht
 prompt gh auth status --json hosts
 prompt gh auth login
 prompt gh auth switch -u x
@@ -55,7 +58,7 @@ prompt git -C . push origin main
 prompt git tag v1
 prompt gh release create v1
 none git status
-none gh auth status
+prompt gh auth status
 none ls -la
 none pnpm install
 EOF

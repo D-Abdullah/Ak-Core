@@ -269,6 +269,22 @@ case_ 2 "echo ok\r${NL}printenv"
 case_ 0 "git status${NL}git diff --stat"
 case_ 0 "ls \\${NL}-la"
 case_ 0 "cat <<'X'${NL}hello world${NL}X"
+# R-41: continuation inside a word (bash joins without a space)
+case_ 2 "print\\${NL}env"
+case_ 2 "rm -r\\${NL}f /"
+case_ 2 "git push origin ma\\${NL}in"
+case_ 0 "echo hel\\${NL}lo"
+# R-42: fully qualified main/master refs
+case_ 2 "git push origin refs/heads/main"
+case_ 2 "git push -u origin refs/heads/master"
+case_ 2 "git push origin heads/main"
+case_ 0 "git push origin agent/claude/x-1"
+# R-43: short token-display option of gh auth status
+case_ 2 "gh auth status -t"
+case_ 2 "gh auth status --hostname=github.com -t"
+case_ 2 "gh auth status -h github.com -at"
+case_ 0 "gh auth status"
+case_ 0 "gh auth status --hostname github.com"
 
 # --- fail closed on unparseable input ---
 got=0; printf 'not json' | "$G" >/dev/null 2>&1 || got=$?

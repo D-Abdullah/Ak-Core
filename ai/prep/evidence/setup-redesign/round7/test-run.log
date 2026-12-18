@@ -477,7 +477,7 @@ AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02
 exit=0 (expected 0)
 
 ### [54] R-21: repository evidence has no user name, home or temp paths, or project keys
-$ bash -c ! grep -lE '<user>|/home/|/tmp/' <repo>/ai/prep/evidence/setup-redesign/round7/agent-setup-check-*.txt
+$ bash -c ! grep -lE '<user>|<home-path>|<tmp-path>' <repo>/ai/prep/evidence/setup-redesign/round7/agent-setup-check-*.txt
 exit=0 (expected 0)
 
 ### [55] AC-05 FAIL when allowUnsandboxedCommands=true

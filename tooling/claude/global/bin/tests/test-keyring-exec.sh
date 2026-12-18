@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Self-test for keyring-exec.sh (reviews M-02, N-01, security review, Codex review R-07..R-09).
-# Never queries the real keyring: every call uses a --test-* flag, which forces the fake secret backend; a PATH with a
-# trap `secret-tool` proves that no lookup is attempted.
+# Never queries the real keyring: every call uses a --test-* flag. Fake-backend runs use a copy whose fixed provider
+# path points at a trap; provider runs (--test-secret-tool) exercise the production lookup path against an
+# instrumented provider that records its environment (Codex review R-34, R-35). The installed-copy checks use a copy
+# whose provider is the trap, so no self-test can reach the real keyring.
 # Usage: test-keyring-exec.sh   (exit 0 = all pass)
 set -uo pipefail
 K="$(cd "$(dirname "$0")/.." && pwd)/keyring-exec.sh"
@@ -15,6 +17,8 @@ mk names 'export -p | sed -E "s/^export ([A-Za-z_][A-Za-z0-9_]*).*/\1/" | sort |
 mk cwdtool 'echo "CWD=$(pwd -P) MODE=$(stat -c %a .) UC=$npm_config_userconfig GC=$npm_config_globalconfig RC=$(ls -A | wc -l)"'
 mk failtool 'exit 3'
 mk cattool 'cat'
+mk bothtool 'echo "A=${VAR_A-unset} B=${VAR_B-unset}"'
+printf '#!/bin/sh\n{ echo "CALL $*"; env | cut -d= -f1 | sort | tr "\\n" " "; echo; env | grep -c "^.*=sec-" ; } >> "%s/prov.log"\necho "sec-$5"\n' "$W" > "$W/real/prov"; chmod 755 "$W/real/prov"
 printf '#!/bin/sh\necho FAKE\n' > "$W/fake/tool"; chmod 755 "$W/fake/tool"
 printf '#!/bin/sh\necho LIVE-LOOKUP >> "%s/live"\nexit 1\n' "$W" > "$W/trap/secret-tool"; chmod 755 "$W/trap/secret-tool"
 ent() { # ent <var> <name> <argv json>
@@ -28,11 +32,14 @@ ent() { # ent <var> <name> <argv json>
   ent TEST_ONLY_VAR cwdtool '[]'; printf ','
   ent TEST_ONLY_VAR failtool '[]'; printf ','
   ent TEST_ONLY_VAR cattool '[]'; printf ','
+  ent VAR_A bothtool '[]'; printf ','
+  ent VAR_B bothtool '[]'; printf ','
   printf '{"var":"SH_VAR","command":"bash","exec":"/bin/bash","sha256":"%s","argv":[]},' "$(sha /bin/bash)"
   printf '{"var":"REL_VAR","command":"tool","exec":"tool","sha256":"%s","argv":["-y","@scope/pkg@1.2.3"]}' "$(sha "$W/real/tool")"
   printf ']}\n'
 } > "$W/allow"; chmod 600 "$W/allow"
-sed 's/^TEST_SEAM=1$/TEST_SEAM=0/' "$K" > "$W/prod.sh"; chmod 755 "$W/prod.sh"
+sed -e 's/^TEST_SEAM=1$/TEST_SEAM=0/' -e "s#^SECRET_TOOL_BIN=.*#SECRET_TOOL_BIN=$W/trap/secret-tool#" "$K" > "$W/prod.sh"; chmod 755 "$W/prod.sh"
+sed -e "s#^SECRET_TOOL_BIN=.*#SECRET_TOOL_BIN=$W/trap/secret-tool#" "$K" > "$W/ktrap.sh"; chmod 755 "$W/ktrap.sh"
 TF=(--test-allowlist "$W/allow" --test-workdir-base "$W/cache")
 pass=0; fail=0
 ok() { pass=$((pass+1)); }
@@ -61,8 +68,21 @@ t 77 SH_VAR -- /bin/sh -c 'echo x'
 t 77 TEST_ONLY_VAR -- python3 -c 'print(1)'
 t 77 TEST_ONLY_VAR -- node -e 1
 t 77 TEST_ONLY_VAR -- env X=1 tool -y @scope/pkg@1.2.3
-# R-07: test flags never reach the live keyring (trap secret-tool first in PATH must not run)
-[[ ! -e "$W/live" ]] && ok || no "a test-flag run queried secret-tool"
+# R-07/R-35: a fake-backend run never reaches the provider (a copy whose provider path is the trap)
+"$W/ktrap.sh" "${TF[@]}" TEST_ONLY_VAR -- tool -y @scope/pkg@1.2.3 >/dev/null 2>&1
+[[ $? == 0 && ! -e "$W/live" ]] && ok || no "a fake-backend run reached the provider"
+# R-34/R-35: production lookup path with an instrumented provider; an exported 'val' and the first secret must not
+# reach the second lookup; the provider sees only HOME, PATH and the session-bus variables
+out="$(val=LEAKED-OLD-VALUE VAR_A=caller-a DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent "$K" --test-allowlist "$W/allow" --test-workdir-base "$W/cache" \
+  --test-secret-tool "$W/real/prov" VAR_A,VAR_B -- bothtool 2>&1)"
+[[ "$out" == "A=sec-VAR_A B=sec-VAR_B" ]] && ok || no "provider path: got '$out'"
+[[ "$(grep -c '^CALL lookup service ak-setup account VAR_' "$W/prov.log")" == 2 ]] && ok || no "provider not called twice"
+pn="$(sed -n 2p "$W/prov.log") $(sed -n 5p "$W/prov.log")"
+extra="$(printf '%s\n' $pn | grep -vxE 'HOME|PATH|DBUS_SESSION_BUS_ADDRESS|XDG_RUNTIME_DIR|PWD|SHLVL|_' || true)"
+[[ -z "$extra" ]] && ok || no "provider saw extra variables: '$extra'"
+[[ "$(sed -n 3p "$W/prov.log")$(sed -n 6p "$W/prov.log")" == 00 ]] && ok || no "a secret reached a provider call"
+! grep -q 'LEAKED-OLD-VALUE\|caller-a' "$W/prov.log" && ok || no "inherited value reached the provider"
+[[ ! -e "$W/live" ]] && ok || no "trap reached"
 # digest pinning: a changed target is refused
 cp "$W/real/tool" "$W/tool.bak"; printf '# changed\n' >> "$W/real/tool"
 t 77 TEST_ONLY_VAR -- tool -y @scope/pkg@1.2.3
@@ -98,7 +118,8 @@ out="$(echo piped | "$K" "${TF[@]}" TEST_ONLY_VAR -- cattool)"
 # installed copy: test flags refused, env allowlist overrides ignored
 out="$(AK_KEYRING_ALLOW="$W/allow" XDG_CONFIG_HOME="$W" HOME="$W" "$W/prod.sh" TEST_ONLY_VAR -- tool -y @scope/pkg@1.2.3 2>&1)"; rc=$?
 [[ $rc != 0 && "$out" != *"$W"* && "$out" != *REAL* ]] && ok || no "env allowlist override: rc=$rc out='$out'"
-for f in --test-allowlist --test-fake-secrets --test-workdir-base; do
+[[ ! -e "$W/live" ]] && ok || no "installed-copy run reached a provider"
+for f in --test-allowlist --test-fake-secrets --test-workdir-base --test-secret-tool; do
   "$W/prod.sh" "$f" "$W/allow" TEST_ONLY_VAR -- tool >/dev/null 2>&1; [[ $? == 64 ]] && ok || no "installed copy accepted $f"
 done
 # permissions

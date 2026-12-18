@@ -13,5 +13,5 @@
 2. Fix any findings (writer subagent), re-test, commit, push; repeat until clean.
 3. Owner: install `age` and `shellcheck`; decide CR-SD-01..05, CONFLICT-SD-01..06 (`CRs.md`), incl. acceptEdits opt-in (CONFLICT-SD-06).
 4. Owner runs install with key on USB:
-   `tooling/install-agent-setup.sh --fresh --with-codex --age-identity /run/media/abdullah/1234-5678/ak-id.txt`
+   `tooling/install-agent-setup.sh --fresh --with-codex --age-identity <usb-mount>/ak-id.txt`
 5. Run `tooling/validators/check-agent-setup.sh`; record evidence; then owner merges PR 3.

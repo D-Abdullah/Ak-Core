@@ -1,14 +1,21 @@
 {
-  "comment": "Plugin pins (DESIGN.md section 3). status TRIAL-pending = not inspected and not pinned: it must ship disabled (the installer refuses an enabled entry that is not PINNED with a 40-hex sha; AC-03 FAILs on it). status PINNED = CATALOG 1.6 inspection recorded and sha set; AC-03 compares ~/.claude/plugins/installed_plugins.json gitCommitSha to it, for both user and project scopes.",
+  "comment": "Plugin pins (DESIGN.md section 3). status TRIAL-pending = not inspected and not pinned: it must ship disabled (the installer refuses an enabled entry that is not PINNED with a 40-hex sha; AC-03 FAILs on it). status PINNED = CATALOG 1.6 inspection recorded and sha set; AC-03 compares ~/.claude/plugins/installed_plugins.json gitCommitSha to it, for both user and project scopes. projectMcp: the complete canonical definition of every server in the project .mcp.json (AC-03 compares structurally; Codex review R-44).",
   "marketplaces": {
     "claude-plugins-official": {
       "source": "github",
       "repo": "anthropics/claude-plugins-official"
     }
   },
-  "projectMcp": [
-    "playwright"
-  ],
+  "projectMcp": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86"
+      ]
+    }
+  },
   "user": {
     "superpowers@claude-plugins-official": {
       "sha": "PENDING-CATALOG-1.6-INSPECTION",

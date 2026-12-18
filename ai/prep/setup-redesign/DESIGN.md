@@ -99,6 +99,17 @@ Follows AK-CORE Part 24 exactly; deltas only:
 9. Run acceptance checks (§7); store results in `ai/prep/evidence/`.
 10. Rollback: `tooling/rollback-agent-setup.sh --age-identity <file> [--with-rc] <UTC>` decrypts into a 700 work dir under the home, validates the archive against the versioned scope (members inside recorded scope roots only, no absolute or escaping symlinks, regular files exactly equal to the encrypted list; R-16), saves the current state as a verified encrypted archive (no plaintext aside copy, R-17), restores the scope and removes managed destinations that did not exist at backup time (R-01). Shell rc files are restored only with `--with-rc` (review m-08), otherwise listed with a warning.
 
+   Concurrency (v6, Codex review R-25/R-28): one run at a time through `flock` on the directory `~/.ak-setup.lock.d`
+   (created with `mkdir`, never a file opened for writing). The installer re-hashes after the backup, moves the managed
+   destinations into `~/.ak-setup-quarantine.*`, verifies them against the backup hash and deletes them only after a
+   verified install. Honest limit: a process that writes between the final re-hash and the move is not detected, and
+   other tools do not honour the lock. The control is that every Claude, Codex and Desktop session is closed
+   (`--yes-sessions-closed` on the real home).
+   Tools (v6, R-29): age, age-keygen, zstd and tar come only from `/usr/local/bin:/usr/bin:/bin`, must be root-owned
+   and package-owned, and age must pass a behavioural self-check; path, sha256 and package go into the backup README.
+   Merge backups (v6, R-31) are one encrypted archive `merge.tar.zst.age`. The staged file set is the inventory
+   `tooling/agent-setup.inventory` (R-36). Shared policy: `tooling/lib/ak-setup-lib.sh`.
+
 ## 7. Acceptance checks (script `tooling/validators/check-agent-setup.sh`; output to `ai/prep/evidence/`)
 
 | ID | Check | Exact probe and expected result |
@@ -230,3 +241,16 @@ because `allowUnsandboxedCommands: false` covers the risk either way.
 | Codex rules: `gh auth status` token-display forms forbidden, other option layouts and `gh auth login/switch/setup-git` prompt | R-15 | `ak-protected.rules`, tests |
 | Validator executes nothing from the inspected home; compares installed copies; full MCP definitions; project plugin pins; requested project tests must exist; sanitized output; redesign evidence redacted | R-18..R-21 | validator, `ai/prep/evidence/setup-redesign/` |
 | Dispatcher trust-boundary note (the review adapter already wraps material in nonce-delimited untrusted markers) | R-22 | `tooling/claude/project/agents/codex-dispatcher.md` |
+
+### v6 — 2026-12-18 (fixes for Codex review 2, R-23..R-51; resolution table: `CODEX-REVIEW-2-RESOLUTION.md`)
+
+- Shared library `tooling/lib/ak-setup-lib.sh`: canonical home, symlink containment (R-26), lock directory (R-25),
+  identity checks (R-30), trusted tool resolution and age self-check (R-29), one archive validator used before the
+  wipe and in rollback (R-23, R-27).
+- Installer: quarantine instead of delete (R-28), encrypted merge backup (R-31), staging inventory (R-36), parsed Codex
+  config (R-37), empty home (R-38), keyring approvals (R-33), accept-edits prerequisite (R-39), conservative sandbox
+  merge (R-40), explicit success path (R-24).
+- Validator: literal sanitizer and safe values (R-32, R-50), AC-03 MCP/plugin scope (R-44, R-45), AC-05 allow list
+  (R-40), AC-06 guard state (R-46, R-47), AC-07 base config (R-49), AC-08 manifest (R-48).
+- Guard and rules: R-41, R-42, R-43. Keyring wrapper: R-34, R-35.
+- Concurrency limit documented in §6. R-51 open (residual risk).

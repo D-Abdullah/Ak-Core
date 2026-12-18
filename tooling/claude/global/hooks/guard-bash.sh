@@ -17,10 +17,16 @@ printf '%s' "$ak_input" | jq -e . >/dev/null 2>&1 || ak_block "unparseable hook 
 cmd="$(ak_field '.tool_input.command')"
 [[ -z "$cmd" ]] && exit 0
 
-# Newlines are command separators in bash (Codex review R-14): a line continuation joins lines, every other newline
-# (also inside quotes or heredoc bodies) becomes a separator, so each line is judged as its own command. This is
-# conservative: a quoted or heredoc line that looks like a blocked command is blocked too.
-c="${cmd//$'\\\n'/ }"; c="${c//$'\r'/}"; c="${c//$'\n'/ ; }"
+# Line continuations (Codex review R-41): bash removes an unquoted backslash-newline without inserting a space, but
+# inside quotes it is kept. Both readings are judged: the command is re-checked with the pair replaced by a space, and
+# this run judges it with the pair removed (bash semantics). Either reading that is blocked blocks the command.
+if [[ "$cmd" == *$'\\\n'* && "${AK_GUARD_VARIANT:-}" != space ]]; then
+  jq -n --arg c "${cmd//$'\\\n'/ }" '{tool_name:"Bash",tool_input:{command:$c}}' | AK_GUARD_VARIANT=space "$0" || exit $?
+fi
+# Newlines are command separators in bash (R-14): every remaining newline (also inside quotes or heredoc bodies)
+# becomes a separator, so each line is judged as its own command. Conservative: a quoted or heredoc line that looks
+# like a blocked command is blocked too.
+c="${cmd//$'\\\n'/}"; c="${c//$'\r'/}"; c="${c//$'\n'/ ; }"
 dequote() { tr -d "\"'\\\\"; }
 cn="$(printf '%s' "$c" | dequote)"
 
@@ -111,7 +117,7 @@ judge_seg() {
     case "$w" in
       if|then|else|elif|do|while|until|'!'|'{'|'('|coproc) rw=1; i=$((i+1)); continue;;
       time) rw=1; i=$((i+1)); [[ "${t[i]:-}" == -p ]] && i=$((i+1)); continue;;
-      fi|done|esac|'}'|')'|'))') rw=0; i=$((i+1)); continue;;
+      fi|done|'esac'|'}'|')'|'))') rw=0; i=$((i+1)); continue;;
       eval) ak_block "eval is not allowed; run the command directly";;
     esac
     check_word "$w"
@@ -244,13 +250,16 @@ while IFS= read -r seg; do
       if printf '%s' "$args" | grep -Eq '(^|[[:space:]])push([[:space:]]|$)'; then
         printf '%s' "$core" | grep -Eq '^git[[:space:]]+push([[:space:]]+(-u|--set-upstream))?[[:space:]]+origin[[:space:]]+[A-Za-z0-9][A-Za-z0-9._/-]*$' \
           || ak_block "only 'git push [-u] origin <branch>' is allowed; ask the owner for anything else"
-        printf '%s' "$core" | grep -Eq '[[:space:]](main|master|HEAD)$' && ak_block "push to main/master is never allowed; push a branch and open a PR"
+        printf '%s' "$core" | grep -Eq '[[:space:]/+](main|master|HEAD)$' && ak_block "push to main/master (any ref spelling) is never allowed; push a branch and open a PR"
       fi
       printf '%s' "$args" | grep -Eq '(^|[[:space:]])-c[[:space:]]|--up[a-z-]*|--receive-p[a-z-]*|--ext[a-z-]*|--output(=|[[:space:]])|--exec(=|[[:space:]])' \
         && ak_block "git with config override or exec/output flags is not allowed"
       printf '%s' "$args" | grep -Eq '(^|[[:space:]])credential([[:space:]]|$)' && ak_block "git credential helpers are never invoked";;
     gh)
-      printf '%s' "$args" | grep -Eq 'auth[[:space:]]+token|--show-token' && ak_block "printing GitHub tokens is never allowed";;
+      printf '%s' "$args" | grep -Eq 'auth[[:space:]]+token|--show-token' && ak_block "printing GitHub tokens is never allowed"
+      # R-43: the short token-display option, alone or combined (-t, -at, -ta), anywhere after `auth status`
+      printf '%s' "$args" | grep -Eq 'auth[[:space:]]+status([[:space:]].*)?[[:space:]]-[a-zA-Z]*t[a-zA-Z]*([[:space:]=]|$)' \
+        && ak_block "printing GitHub tokens is never allowed";;
     find)
       printf '%s' "$args" | grep -Eq '(^|[[:space:]])-(exec|execdir|ok|okdir|delete|fprint|fprintf|fls)([[:space:]]|$)' \
         && ak_block "find with exec/delete/write actions is not allowed";;

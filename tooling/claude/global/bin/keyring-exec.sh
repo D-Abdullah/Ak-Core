@@ -18,10 +18,16 @@
 # Preferred targets: the absolute path of a globally installed, version-pinned binary rather than `npx -y`.
 # Store a secret once (owner, interactive prompt, value never on the command line):
 #   secret-tool store --label "ak-setup <VAR_NAME>" service ak-setup account <VAR_NAME>
-# Test seam: the repository copy has TEST_SEAM=1; ANY --test-* flag switches to the fake secret backend (a fixed
-# non-secret value) and the real keyring is never queried. The installed copy has TEST_SEAM=0 and refuses all test flags.
+# Secrets are looked up with the fixed provider SECRET_TOOL_BIN in an environment reduced to HOME, PATH and the two
+# session-bus variables; the environment is scrubbed and tracing is off BEFORE any lookup (Codex review R-34).
+# Test seam: the repository copy has TEST_SEAM=1. --test-fake-secrets (and any other --test-* flag) switches to the fake
+# backend (a fixed non-secret value); --test-secret-tool <file> instead runs the production lookup path against an
+# instrumented provider (R-35). The installed copy has TEST_SEAM=0 and refuses all test flags.
+set +x
 set -uo pipefail
+unset BASH_XTRACEFD
 TEST_SEAM=1
+SECRET_TOOL_BIN=/usr/bin/secret-tool
 SAFE_PATH=/usr/local/bin:/usr/bin:/bin
 export PATH="$SAFE_PATH"
 die() { echo "keyring-exec: $1" >&2; exit "${2:-64}"; }
@@ -31,17 +37,19 @@ uhome="$(getent passwd "$(id -u)" | cut -d: -f6)"
 myuid="$(id -u)"; uname_="$(id -un)"
 ALLOW="$uhome/.config/ak-setup/keyring-exec.allow.json"
 WBASE="$uhome/.cache"
-FAKE=0
+FAKE=0; PROVIDER=""
 while [[ "${1:-}" == --test-* ]]; do
   (( TEST_SEAM )) || die "refused: test flags are disabled in the installed copy" 64
-  FAKE=1   # every test flag forces the fake backend: no live lookup is reachable from the test interface (R-07)
+  FAKE=1   # every test flag forces the fake backend unless an instrumented provider is given (R-07, R-35)
   case "$1" in
     --test-allowlist) [[ $# -ge 2 ]] || die "--test-allowlist needs a file"; ALLOW="$2"; shift 2;;
     --test-fake-secrets) shift;;
     --test-workdir-base) [[ $# -ge 2 ]] || die "--test-workdir-base needs a dir"; WBASE="$2"; shift 2;;
+    --test-secret-tool) [[ $# -ge 2 && "$2" == /* ]] || die "--test-secret-tool needs an absolute file"; PROVIDER="$2"; shift 2;;
     *) die "unknown test flag: $1";;
   esac
 done
+if [[ -n "$PROVIDER" ]]; then FAKE=0; SECRET_TOOL_BIN="$PROVIDER"; fi
 [[ $# -ge 3 && "$2" == "--" ]] || die "usage: keyring-exec.sh VAR[,VAR...] -- command [args...]"
 names="$1"; shift 2
 req=("$@")
@@ -98,24 +106,31 @@ wdir="$(mktemp -d "$WBASE/ak-keyring-exec.XXXXXX")" || die "cannot create a work
 cleanup() { cd / 2>/dev/null; [[ -n "${wdir:-}" ]] && rm -rf -- "$wdir"; }
 trap cleanup EXIT
 chmod 700 "$wdir"; cd "$wdir" || die "cannot enter $wdir" 73
-SECRET_TOOL=""
 if (( ! FAKE )); then
-  SECRET_TOOL="$(command -v secret-tool)" || die "secret-tool (libsecret-tools) is not installed" 69
+  [[ -x "$SECRET_TOOL_BIN" ]] || die "secret-tool (libsecret-tools) is not installed at $SECRET_TOOL_BIN" 69
 fi
 
+# Scrub the environment BEFORE any lookup (R-34): no inherited variable (or export attribute) survives; only the
+# session-bus variables are kept for the provider and removed again before the target starts.
+keep_term="${TERM:-dumb}"; keep_lang="${LANG:-C.UTF-8}"; keep_lcall="${LC_ALL:-}"
+keep_dbus="${DBUS_SESSION_BUS_ADDRESS:-}"; keep_xrd="${XDG_RUNTIME_DIR:-}"
+while IFS= read -r ev; do unset "$ev" 2>/dev/null || die "cannot scrub environment variable $ev" 77; done < <(compgen -e)
+export HOME="$uhome" PATH="$SAFE_PATH"
+[[ -n "$keep_dbus" ]] && export DBUS_SESSION_BUS_ADDRESS="$keep_dbus"
+[[ -n "$keep_xrd" ]] && export XDG_RUNTIME_DIR="$keep_xrd"
+
 declare -A SEC=()   # never exported in this process
+unset val; declare +x val
 for v in "${vars[@]}"; do
   if (( FAKE )); then val="test-only-not-a-secret"
-  else val="$("$SECRET_TOOL" lookup service ak-setup account "$v" 2>/dev/null)" || die "no keyring entry for $v" 65; fi
+  else val="$("$SECRET_TOOL_BIN" lookup service ak-setup account "$v" 2>/dev/null)" || die "no keyring entry for $v" 65; fi
   [[ -n "$val" ]] || die "empty keyring entry for $v" 65
   SEC[$v]="$val"
 done
 unset val
 
-# Scrub the environment (security review): only a fixed set reaches the target.
-keep_term="${TERM:-dumb}"; keep_lang="${LANG:-C.UTF-8}"; keep_lcall="${LC_ALL:-}"
-while IFS= read -r ev; do unset "$ev" 2>/dev/null || die "cannot scrub environment variable $ev" 77; done < <(compgen -e)
-export HOME="$uhome" PATH="$SAFE_PATH${tpdir:+:$tpdir}" TERM="$keep_term" LANG="$keep_lang" USER="$uname_" LOGNAME="$uname_"
+unset DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR
+export PATH="$SAFE_PATH${tpdir:+:$tpdir}" TERM="$keep_term" LANG="$keep_lang" USER="$uname_" LOGNAME="$uname_"
 [[ -n "$keep_lcall" ]] && export LC_ALL="$keep_lcall"
 export npm_config_userconfig="$uhome/.npmrc" npm_config_globalconfig=/etc/npmrc
 
