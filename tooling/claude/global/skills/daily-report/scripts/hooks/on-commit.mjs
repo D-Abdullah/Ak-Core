@@ -36,6 +36,8 @@ function readStdin(timeoutMs = 1_500) {
 }
 
 function exitCodeOf(hook) {
+  const input = hook.tool_input ?? hook.toolInput ?? {};
+  if (input.run_in_background === true) return null; // SEC-09: started, not finished
   const resp = hook.tool_response ?? hook.toolResponse;
   const explicit = resp && typeof resp === "object" ? resp.exitCode ?? resp.exit_code : undefined;
   if (Number.isInteger(explicit)) return explicit;
@@ -80,7 +82,9 @@ async function main() {
   const events = ledger.read(paths.ledger);
 
   // ---- gate-shaped command: record the claim's evidence, no worklog line
-  if (ledger.isGateCommand(command) && exitCode !== null) {
+  // SEC-09 / R-113: the Bash status counts for the gate only when it is attributable to it (see
+  // gateExitAttributable). A backgrounded call has no result yet (exitCodeOf returns null).
+  if (ledger.isGateCommand(command) && exitCode !== null && ledger.gateExitAttributable(command)) {
     ledger.append(paths.ledger, {
       kind: "command",
       projectPath: cwd,

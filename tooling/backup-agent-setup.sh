@@ -45,9 +45,13 @@ aks_require_trusted backups/ak-setup   # R-86: the backup and its owner-run comm
 
 # R-92: the lock is taken BEFORE the scope is discovered, so an installer cannot create a managed root in between.
 aks_lock
-cleanup() { local rc=$?; aks_rmtree "${tmp:-/nonexistent}" || { echo "backup-agent-setup: could not remove the work dir ${tmp:-} (it may hold decrypted files; remove it by hand)" >&2; rc=1; }; aks_unlock; exit "$rc"; }
+# R-105: only a work dir created by THIS run is ever removed. tmp starts empty (never inherited), is set only after
+# mktemp succeeds, and cleanup skips removal while it is empty. There is no fallback path.
+tmp=""
+cleanup() { local rc=$?; if [[ -n "$tmp" ]]; then aks_rmtree "$tmp" || { echo "backup-agent-setup: could not remove the work dir $tmp (it may hold decrypted files; remove it by hand)" >&2; rc=1; }; fi; aks_unlock; exit "$rc"; }
 trap cleanup EXIT
-tmp="$(mktemp -d "$H/.ak-setup-work.XXXXXX")"
+tmp_new="$(mktemp -d "$H/.ak-setup-work.XXXXXX")" && [[ -d "$tmp_new" && ! -L "$tmp_new" ]] || { echo "backup-agent-setup: cannot create a private work dir; nothing was changed" >&2; exit 1; }
+tmp="$tmp_new"
 
 # Scope: managed destinations, rc files and Desktop config that exist. Symlinked roots are refused (the move-aside
 # commands would move only the link); symlinked rc files are left out with a note.

@@ -83,34 +83,80 @@ const GATE_NAMES = ["turbo", "pnpm-gate", "pnpm-audit", "node-gate", "npx-tool",
  * Anything this small lexer cannot read safely (an unterminated quote) yields no invocations at all.
  */
 export function invocations(cmd) {
+  return (segments(cmd) ?? []).map((s) => s.argv);
+}
+
+/**
+ * The simple commands with the shell operator before and after each one (SEC-09, R-113). Returns null when the
+ * line cannot be attributed safely: an unterminated quote, a subshell or group `( )`, command substitution `$(` or a
+ * backtick.
+ */
+export function segments(cmd) {
   const s = String(cmd ?? "");
-  const out = []; let argv = []; let tok = null; let q = null;
+  const out = []; let argv = []; let tok = null; let q = null; let op = null;
   const endTok = () => { if (tok !== null) { argv.push(tok); tok = null; } };
-  const endCmd = () => { endTok(); if (argv.length) out.push(argv); argv = []; };
+  const endCmd = (next) => {
+    endTok();
+    const a = stripPrefix(argv);
+    argv = [];
+    if (a.length) { out.push({ argv: a, before: op, after: next }); op = next; return; }
+    // An empty segment (a line break after `&&`, a bare assignment) keeps a pending binary operator.
+    if (next && !(next === ";" && ["&&", "||", "|"].includes(op))) op = next;
+  };
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if (q === "'") { if (c === "'") q = null; else tok += c; continue; }
     if (q === '"') {
       if (c === '"') q = null;
       else if (c === "\\" && i + 1 < s.length) tok += s[++i];
+      else if (c === "`" || (c === "$" && s[i + 1] === "(")) return null;
       else tok += c;
       continue;
     }
     if (c === "'" || c === '"') { q = c; tok = tok ?? ""; continue; }
     if (c === "\\" && i + 1 < s.length) { tok = (tok ?? "") + s[++i]; continue; }
-    if (c === "#" && tok === null) { while (i < s.length && s[i] !== "\n") i++; endCmd(); continue; }
-    if (/[;&|()\n]/.test(c)) { endCmd(); continue; }
+    if (c === "`" || c === "(" || c === ")" || (c === "$" && s[i + 1] === "(")) return null;
+    if (c === "#" && tok === null) { while (i < s.length && s[i] !== "\n") i++; endCmd(";"); continue; }
+    if (c === "&" && s[i + 1] === "&") { endCmd("&&"); i++; continue; }
+    if (c === "|" && s[i + 1] === "|") { endCmd("||"); i++; continue; }
+    if (c === "|") { endCmd("|"); continue; }
+    if (c === "&") {
+      if (s[i - 1] === ">" || s[i + 1] === ">") { tok = (tok ?? "") + c; continue; } // 2>&1, &>file
+      endCmd("&"); continue;
+    }
+    if (c === ";" || c === "\n") { endCmd(";"); continue; }
     if (/\s/.test(c)) { endTok(); continue; }
     tok = (tok ?? "") + c;
   }
-  if (q) return [];
-  endCmd();
-  return out.map((a) => {
-    let i = 0;
-    while (i < a.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(a[i])) i++;
-    if (a[i] === "env") { i++; while (i < a.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(a[i]) || a[i].startsWith("-"))) i++; }
-    return a.slice(i);
-  }).filter((a) => a.length);
+  if (q) return null;
+  endCmd(null);
+  return out;
+}
+
+function stripPrefix(a) {
+  let i = 0;
+  while (i < a.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(a[i])) i++;
+  if (a[i] === "env") { i++; while (i < a.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(a[i]) || a[i].startsWith("-"))) i++; }
+  return a.slice(i);
+}
+
+/**
+ * SEC-09 / R-113: may the whole Bash exit status be read as this gate's result? Only when the gate actually ran and
+ * nothing after it can change the status: not after `||` or in a pipeline, not backgrounded, and every later command
+ * is joined only by `&&` (so a later success implies the gate succeeded, and a gate failure stops the chain).
+ */
+export function gateExitAttributable(cmd) {
+  const segs = segments(cmd);
+  if (!segs) return false;
+  const k = segs.findIndex((sg) => GATE_PATTERNS.some((re) => re.test(sg.argv.join(" "))));
+  if (k < 0) return false;
+  if (["||", "|", "&"].includes(segs[k].before)) return false;
+  for (let i = k; i < segs.length; i++) {
+    const after = segs[i].after;
+    if (after === null || (after === ";" && i === segs.length - 1)) continue;
+    if (after !== "&&") return false;
+  }
+  return true;
 }
 
 /** The first invocation in a command line that is a gate, with its gate name, or null. */

@@ -1,6 +1,9 @@
 Evidence status, agent setup redesign (2026-12-17). This file lives at ai/prep/evidence/setup-redesign/STATUS.txt.
 
-round13/test-run.log : CURRENT (2026-12-18). Round12 plus SEC-04..07 and Codex review 5 (R-85..R-104): 159/159, real age
+round14/test-run.log : CURRENT (2026-12-18). Round13 plus Codex review 6 blockers R-105..R-112 and SEC-08/09: 162/162,
+                       real age 1.2.1 (guard 272/0, hooks 205/0, keyring 47/0, rules 52/0, ShellCheck only SC2088).
+                       Not committed. No directory was created under the real ~/.claude/projects during the run.
+round13/test-run.log : SUPERSEDED by round14. Was CURRENT (2026-12-18). Round12 plus SEC-04..07 and Codex review 5 (R-85..R-104): 159/159, real age
                        1.2.1 (guard 272/0, hooks 205/0, keyring 47/0, rules 52/0, ShellCheck only SC2088). Not committed.
 round12/test-run.log : SUPERSEDED by round13. Was CURRENT (2026-12-18). Round10 plus the security-review fixes SEC-01..03: 149/149, real age 1.2.1
                        (guard 272/0, keyring 47/0, rules 52/0, ShellCheck only SC2088). Not committed.

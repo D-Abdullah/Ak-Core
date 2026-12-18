@@ -261,7 +261,8 @@ for hk in 'PostToolUse Bash on-commit.mjs' 'SessionEnd - on-session-end.mjs'; do
 done
 # SEC-01: code the hooks run (guard, daily-report skill) and the settings themselves are protected from agent edits.
 for rule in 'Edit(~/.claude/hooks/**)' 'Write(~/.claude/hooks/**)' 'Edit(~/.claude/skills/**)' 'Write(~/.claude/skills/**)' \
-            'Edit(~/.claude/settings*.json)' 'Write(~/.claude/settings*.json)'; do
+            'Edit(~/.claude/settings*.json)' 'Write(~/.claude/settings*.json)' \
+            'Read(~/backups/ak-setup/**)' 'Edit(~/backups/ak-setup/**)' 'Write(~/backups/ak-setup/**)'; do
   jq -e --arg r "$rule" '(.permissions.deny // []) | index($r) != null' "$CL/settings.json" >/dev/null 2>&1 \
     || g6+=("FAIL self-protection deny rule missing in user settings: $rule")
 done

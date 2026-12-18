@@ -301,3 +301,10 @@ because `allowUnsandboxedCommands: false` covers the risk either way.
 - Daily-report skill and hooks installed globally, generic (R-81). Validator fixes R-67, R-74, R-76, R-78, R-79,
   R-80; guard R-82 (comment-aware continuation reading); harness R-83 (structured ShellCheck) and R-84 (offline
   adapter boundary test).
+
+### v8.2 — 2026-12-18 (Codex review 6, the last round; owner decision: fix blockers only)
+
+- Blockers R-105..R-112 and security notes SEC-08, SEC-09 fixed; resolution: `CODEX-REVIEW-6-RESOLUTION.md`.
+- **Known issues (deferred, owner decision 2026-12-18): R-114..R-117** (R-113 is fixed through SEC-09). See the
+  "Known issues" section of `CODEX-REVIEW-6-RESOLUTION.md` before relying on daily-report reports from monorepo
+  subdirectories, repositories whose paths collide after slugging, or `--send --no-next`.

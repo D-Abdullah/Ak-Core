@@ -56,14 +56,24 @@ else if (listed.status === 0) current = listed.stdout;
 else if (/^no crontab for /im.test(listed.stderr ?? "")) current = "";
 else die(`crontab -l failed (exit ${listed.status})`);
 
-const begins = current.split(BEGIN).length - 1;
-const ends = current.split(END).length - 1;
-if (begins !== ends || begins > 1 || (begins === 1 && current.indexOf(END) < current.indexOf(BEGIN))) {
+// R-108: markers count only as exact, whole lines, and the managed block must have exactly the shape this script
+// writes (the two markers, comment lines, one daily-draft.sh schedule line). Anything else aborts; every byte
+// outside the block is preserved.
+const rows = current.split("\n");
+const bi = rows.flatMap((l, i) => (l === BEGIN ? [i] : []));
+const ei = rows.flatMap((l, i) => (l === END ? [i] : []));
+const begins = bi.length;
+if (bi.length !== ei.length || bi.length > 1 || (bi.length === 1 && ei[0] < bi[0])) {
   die("the crontab has a malformed daily-report managed block; fix it by hand with crontab -e");
 }
-const stripped = begins
-  ? `${current.slice(0, current.indexOf(BEGIN))}${current.slice(current.indexOf(END) + END.length)}`.replace(/\n{3,}/g, "\n\n")
-  : current;
+if (begins) {
+  const inner = rows.slice(bi[0] + 1, ei[0]);
+  const schedules = inner.filter((l) => /^\d{1,2} \d{1,2} \* \* \* \S*\/daily-draft\.sh$/.test(l));
+  if (schedules.length !== 1 || inner.some((l) => !(l.startsWith("# ") || schedules.includes(l)))) {
+    die("the daily-report managed block holds unexpected lines; fix it by hand with crontab -e");
+  }
+}
+const stripped = begins ? [...rows.slice(0, bi[0]), ...rows.slice(ei[0] + 1)].join("\n") : current;
 
 if (flag("remove")) {
   if (dryRun) {

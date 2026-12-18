@@ -349,6 +349,9 @@ jq '.hooks.PreToolUse = []' "$S/settings.ok" > "$H4/.claude/settings.json"; step
 jq '(.hooks.PreToolUse[] | select(.matcher=="Bash") | .hooks[]) += {async: true}' "$S/settings.ok" > "$H4/.claude/settings.json"; step "AC-06 FAIL on an asynchronous guard hook" 0 vfail AC-06 'synchronous'
 jq '.disableAllHooks = true' "$S/settings.ok" > "$H4/.claude/settings.json"; step "AC-06 FAIL when hooks are disabled" 0 vfail AC-06 'disableAllHooks'
 jq '.permissions.deny -= ["Edit(~/.claude/skills/**)"]' "$S/settings.ok" > "$H4/.claude/settings.json"; step "SEC-01: AC-06 FAIL when the skills deny rule is missing" 0 vfail AC-06 'self-protection deny rule missing'
+jq '.permissions.deny -= ["Read(~/backups/ak-setup/**)"]' "$S/settings.ok" > "$H4/.claude/settings.json"; step "R-110: AC-06 FAIL when the backup-tree read deny rule is missing" 0 vfail AC-06 'self-protection deny rule missing'
+step "Codex review 6: daily-report regression tests (tooling/tests/test-daily-report-review6.mjs)" 0 env TMPDIR="$S" node "$REPO/tooling/tests/test-daily-report-review6.mjs"
+step "Codex review 6: installer and baseline regression tests (tooling/tests/test-review6.sh)" 0 env TMPDIR="$S" bash "$REPO/tooling/tests/test-review6.sh" "$REPO"
 jq 'del(.hooks.SessionEnd)' "$S/settings.ok" > "$H4/.claude/settings.json"; step "R-81: AC-06 FAIL when the daily-report SessionEnd hook is not registered" 0 vfail AC-06 'on-session-end.mjs not registered'
 cp "$S/settings.ok" "$H4/.claude/settings.json"; echo '// x' >> "$H4/.claude/skills/daily-report/scripts/worklog.mjs"
 step "R-81: AC-06 FAIL when a daily-report file differs from the repository" 0 vfail AC-06 'daily-report skill'

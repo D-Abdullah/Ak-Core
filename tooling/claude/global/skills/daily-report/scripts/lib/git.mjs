@@ -7,6 +7,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
+import { redactSecrets } from "./redact.mjs";
 
 /** ASCII unit separator. A commit subject may contain anything EXCEPT a control character, so this is the one
  *  delimiter a commit message cannot forge. Written as an escape, never as a literal — an invisible byte in
@@ -88,7 +89,8 @@ export function headCommit(cwd) {
   return {
     sha,
     short,
-    subject: c.subject.slice(0, 120),
+    // SEC-08: mask secret shapes in the FULL subject first; truncating first could cut a token below the pattern.
+    subject: redactSecrets(c.subject).slice(0, 120),
     author: c.author,
     authoredAt: c.authoredAt,
     // Bounded on purpose: a 700-file merge must not put 700 paths in the ledger.

@@ -21,7 +21,8 @@
  *   report.mjs --demo-bad-sha | --demo-unsourced | --demo-secret | --demo-lossy-archive   # controls: MUST fail
  */
 import { redactSecrets } from "./lib/redact.mjs";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, constants as fsConstants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync } from "node:fs";
+import { writeAtomic } from "./lib/lock.mjs";
 import { join } from "node:path";
 
 import { CLAUDE_DIR, REPORTS_DIR, discoverProjects, worklogPaths } from "./lib/paths.mjs";
@@ -233,9 +234,7 @@ function main() {
 
   console.log(`\n${composed.text}\n`);
 
-  mkdirSync(REPORTS_DIR, { recursive: true });
-  const out = join(REPORTS_DIR, `${composed.date}${composed.multiDay ? "-rollup" : ""}.md`);
-  writeFileSync(out, `${composed.text}\n`);
+  const out = writeReportFile(`${composed.date}${composed.multiDay ? "-rollup" : ""}`, `${composed.text}\n`);
   console.log(`[report] draft written to ${out.replace(CLAUDE_DIR, "~/.claude")}`);
 
   if (composed.drafts.length) {
@@ -272,6 +271,45 @@ function main() {
     process.exit(1);
   }
   console.log(`[report] archived ${movedLines} line(s) across ${byProject.size} project(s); worklogs cleared`);
+}
+
+/**
+ * R-109: write a report without ever following or truncating an existing file. The reports dir must be a real
+ * directory owned by this user. An existing path that is a symlink, a hard link (nlink > 1) or not a regular file is
+ * refused and nothing is written. An existing regular file with other content (an owner edit, or an earlier draft)
+ * is kept, and the new draft gets the next free versioned name (`<date>-2.md`, ...). New files are written to a temp
+ * file in the reports dir and renamed into place.
+ */
+function writeReportFile(base, text) {
+  mkdirSync(REPORTS_DIR, { recursive: true, mode: 0o700 });
+  const d = lstatSync(REPORTS_DIR);
+  if (!d.isDirectory() || d.isSymbolicLink() || (typeof process.getuid === "function" && d.uid !== process.getuid())) {
+    console.error("[report] refusing: the reports directory is not a real directory you own; nothing was written");
+    process.exit(1);
+  }
+  for (let v = 1; v <= 99; v++) {
+    const path = join(REPORTS_DIR, `${base}${v === 1 ? "" : `-${v}`}.md`);
+    let fd;
+    try {
+      fd = openSync(path, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
+    } catch (e) {
+      if (e?.code === "ENOENT") { writeAtomic(path, text, 0o600); return path; }
+      console.error(`[report] refusing: ${path.replace(CLAUDE_DIR, "~/.claude")} is a link or unreadable; nothing was written`);
+      process.exit(1);
+    }
+    try {
+      const st = fstatSync(fd);
+      if (!st.isFile() || st.nlink > 1) {
+        console.error(`[report] refusing: ${path.replace(CLAUDE_DIR, "~/.claude")} is not a single regular file; nothing was written`);
+        process.exit(1);
+      }
+      if (readFileSync(fd, "utf8") === text) return path; // identical draft already there
+    } finally {
+      closeSync(fd);
+    }
+  }
+  console.error("[report] refusing: no free versioned report name; nothing was written");
+  process.exit(1);
 }
 
 function report(v) {

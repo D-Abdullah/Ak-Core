@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { ensureDirs, worklogPaths } from "./lib/paths.mjs";
 import { append as appendEvent, read as readLedger, today } from "./lib/ledger.mjs";
 import { withLock, writeAtomic } from "./lib/lock.mjs";
+import { hasSecretShape, redactSecrets } from "./lib/redact.mjs";
 
 const HEADER =
   "# Worklog (live) — appended per task, grouped by day; archived+cleared on daily report (skill: daily-report)";
@@ -39,27 +40,55 @@ const projectPath = () => arg("project", process.cwd());
 /* ------------------------------------------------------------------ read */
 
 export function readWorklog(paths) {
-  if (!existsSync(paths.worklog)) return { header: HEADER, days: new Map() };
+  if (!existsSync(paths.worklog)) return { header: HEADER, preamble: [], days: new Map(), source: "" };
   const text = readFileSync(paths.worklog, "utf8");
   const lines = text.split("\n");
-  const header = lines[0]?.startsWith("#") ? lines[0] : HEADER;
+  const hasHeader = lines[0]?.startsWith("#") && !DAY_HEADING.test(lines[0]);
+  const header = hasHeader ? lines[0] : HEADER;
   const days = new Map();
+  // R-106: anything above the first date heading (owner notes, an undated entry) is kept verbatim.
+  const preamble = [];
   let current = null;
-  for (const line of lines) {
-    const h = /^##\s+(\d{4}-\d{2}-\d{2})\s*$/.exec(line);
+  lines.forEach((line, i) => {
+    if (i === 0 && hasHeader) return;
+    const h = DAY_HEADING.exec(line);
     if (h) {
       current = h[1];
       if (!days.has(current)) days.set(current, []);
-      continue;
+      return;
     }
-    if (current && line.trim()) days.get(current).push(line);
+    if (!line.trim()) return;
+    if (current) days.get(current).push(line);
+    else preamble.push(line);
+  });
+  return { header, preamble, days, source: text };
+}
+
+const DAY_HEADING = /^##\s+(\d{4}-\d{2}-\d{2})\s*$/;
+
+/**
+ * R-106: a rewrite must keep every non-blank line of the file it replaces, except the lines this operation moves out
+ * on purpose. Date headings are compared by presence (duplicates merge). Throws, and nothing is written, otherwise.
+ */
+function assertLossless(source, rendered, removed = []) {
+  const count = (arr) => { const m = new Map(); for (const l of arr) m.set(l, (m.get(l) ?? 0) + 1); return m; };
+  const norm = (l) => (DAY_HEADING.test(l) ? `## ${DAY_HEADING.exec(l)[1]}` : l.trimEnd());
+  const have = count(rendered.split("\n").filter((l) => l.trim()).map(norm));
+  const gone = count(removed.map(norm));
+  const seenHeading = new Set();
+  for (const l of source.split("\n").filter((x) => x.trim()).map(norm)) {
+    if (DAY_HEADING.test(l)) { if (seenHeading.has(l)) continue; seenHeading.add(l); }
+    if ((gone.get(l) ?? 0) > 0) { gone.set(l, gone.get(l) - 1); continue; }
+    if ((have.get(l) ?? 0) > 0) { have.set(l, have.get(l) - 1); continue; }
+    if (DAY_HEADING.test(l)) continue; // an emptied day loses only its heading
+    throw new Error("worklog rewrite refused: it would drop existing content; the file was not changed");
   }
-  return { header, days };
 }
 
 /** Render back to markdown, days newest-first so the top of the file is today. */
-export function renderWorklog({ header, days }) {
+export function renderWorklog({ header, preamble = [], days }) {
   const out = [header, ""];
+  if (preamble.length) out.push(...preamble, "");
   for (const day of [...days.keys()].sort().reverse()) {
     const entries = days.get(day).filter((l) => l.trim());
     if (!entries.length) continue;
@@ -97,7 +126,11 @@ export function appendEntry({ text, area, status = "done", shas = [], cmds = [],
   // Reject at the door rather than writing a line `validate` will reject later: a log that contains known-bad
   // rows trains you to ignore the validator.
   if (!STATUSES.includes(status)) {
-    throw new Error(`unknown status "${status}" — allowed: ${STATUSES.join(" | ")}`);
+    throw new Error(`unknown status "${String(status).replace(/[^\w-]/g, "?").slice(0, 20)}" — allowed: ${STATUSES.join(" | ")}`);
+  }
+  // R-112: secret shapes are refused before anything is built, written or printed. The message is fixed text.
+  if ([text, area, ...shas, ...cmds, ...files, ...metrics].some((v) => v != null && hasSecretShape(String(v)))) {
+    throw new Error("entry refused: it contains a secret shape (V5); nothing was written");
   }
   const paths = ensureDirs(project);
   const now = new Date();
@@ -119,7 +152,9 @@ export function appendEntry({ text, area, status = "done", shas = [], cmds = [],
     if (wl.days.get(day).some((l) => stripTime(l) === stripTime(line))) return { added: false, line };
     wl.days.get(day).push(line);
     mkdirSync(paths.dir, { recursive: true });
-    writeAtomic(paths.worklog, renderWorklog(wl));
+    const rendered = renderWorklog(wl);
+    assertLossless(wl.source, rendered);
+    writeAtomic(paths.worklog, rendered);
     return { added: true, line };
   });
   // R-101: no lock, no write. The caller (a hook) records the failure; the commit hook reconciles on retry.
@@ -225,10 +260,13 @@ export function archive(dates, project = process.cwd(), only = null) {
       .sort((a, b) => (a.day < b.day ? -1 : 1))
       .map(({ day, entries }) => `\n## ${day}\n\n${entries.join("\n")}\n`)
       .join("");
+    // R-106: prove the worklog rewrite is lossless BEFORE the archive changes.
+    const rendered = renderWorklog(wl);
+    assertLossless(wl.source, rendered, moved.flatMap((m) => m.removed));
     if (block) writeAtomic(paths.archive, `${before.replace(/\s*$/, "")}\n${block}`);
     const afterLines = entryLines(readFileSync(paths.archive, "utf8"));
 
-    writeAtomic(paths.worklog, renderWorklog(wl));
+    writeAtomic(paths.worklog, rendered);
     const movedLines = moved.reduce((n, m) => n + m.removed.length, 0);
 
     appendEvent(paths.ledger, {
@@ -282,13 +320,13 @@ function main() {
     const days = want ? [want] : [...wl.days.keys()].sort().reverse();
     if (flag("json")) {
       const out = days.map((d) => ({ day: d, entries: (wl.days.get(d) ?? []).map(parseEntry) }));
-      console.log(JSON.stringify(out, null, 2));
+      console.log(redactSecrets(JSON.stringify(out, null, 2)));
       return;
     }
     for (const d of days) {
       const entries = wl.days.get(d) ?? [];
       console.log(`## ${d}  (${entries.length} entr${entries.length === 1 ? "y" : "ies"})`);
-      for (const e of entries) console.log(`  ${e}`);
+      for (const e of entries) console.log(`  ${redactSecrets(e)}`);
     }
     return;
   }

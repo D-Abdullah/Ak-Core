@@ -108,7 +108,10 @@
       "Write(~/.claude/hooks/**)",
       "Write(~/.claude/output-styles/**)",
       "Write(~/.codex/**)",
-      "Write(~/.config/ak-setup/**)"
+      "Write(~/.config/ak-setup/**)",
+      "Read(~/backups/ak-setup/**)",
+      "Edit(~/backups/ak-setup/**)",
+      "Write(~/backups/ak-setup/**)"
     ]
   },
   "sandbox": {

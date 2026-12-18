@@ -66,9 +66,13 @@ aks_require_contained "${MANAGED[@]}"
 aks_require_trusted "${MANAGED[@]}"
 
 aks_lock
-cleanup() { local rc=$?; aks_rmtree "${tmp:-/nonexistent}" || { echo "install-agent-setup: could not remove the work dir ${tmp:-}" >&2; rc=1; }; aks_unlock; exit "$rc"; }
+# R-105: only a work dir created by THIS run is ever removed. tmp starts empty (never inherited), is set only after
+# mktemp succeeds, and cleanup skips removal while it is empty. There is no fallback path.
+tmp=""
+cleanup() { local rc=$?; if [[ -n "$tmp" ]]; then aks_rmtree "$tmp" || { echo "install-agent-setup: could not remove the work dir $tmp" >&2; rc=1; }; fi; aks_unlock; exit "$rc"; }
 trap cleanup EXIT
-tmp="$(mktemp -d "$H/.ak-setup-work.XXXXXX")"
+tmp_new="$(mktemp -d "$H/.ak-setup-work.XXXXXX")" && [[ -d "$tmp_new" && ! -L "$tmp_new" ]] || { echo "install-agent-setup: cannot create a private work dir; nothing was changed" >&2; exit 1; }
+tmp="$tmp_new"
 STAGE="$tmp/stage"; mkdir "$STAGE"; : > "$tmp/stage.list"
 stage_file() { # stage_file <src> <rel> <mode> <manifest 1|0>
   [[ -f "$1" && ! -L "$1" ]] || die "missing source file: ${1#"$REPO"/} (nothing was changed)"
