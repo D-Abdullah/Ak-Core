@@ -1,5 +1,21 @@
 # Setup redesign — handoff (2026-12-17 22:12 Cairo)
 
+## Owner roadmap (2026-12-18 19:33Z, project chat) — governs the order of all remaining AK-PREP work
+
+AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1 is closed. Order:
+
+1. **Agent setup closed** — global and project Claude Code + Codex configuration for three working modes (AI-native,
+   owner as senior engineer, team of developers; solo or team): validator `fails=0`, harness `fail=0`, Codex review of
+   the fixes, CR-SD-09 (unattended runs between owner gates, global operating model) decided and applied, PR merged.
+   State: `ai/prep/setup-redesign/HANDOFF.md`.
+2. **AK Default closed completely** (all open findings, 1.0.x release).
+3. **Foundational document standards** — best-practice standards, patterns and templates for the raw material of every
+   project: BRS, PRD, SRS, TRD (and client file, ADRs).
+4. **Page-map prompt standards** — standards for PAGE-MAP prompts of every page (web, dashboard, responsive, guides,
+   instructions, design system) plus a master prompt per platform, so every generated HTML page meets the highest
+   quality bar.
+5. **AK-Core Master Implementation Plan** finalised, then execution of AK-Core (AK0–AK9).
+
 ## Update 2026-12-18 ~15:20 Cairo (owner decisions) — supersedes every install command below
 - Owner APPROVED all of `CRs.md` as proposed (questions window): CR-SD-01..08, CONFLICT-SD-01..05; CR-SD-04 resolves
   CONFLICT-SD-06 with option 2 (approve CR-SD-04 + project delta, install with `--enable-accept-edits`).
