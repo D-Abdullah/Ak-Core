@@ -75,6 +75,9 @@ const GATE_PATTERNS = [
   /\bgit\s+(?:push|merge|rebase)\b/,
 ];
 export const isGateCommand = (cmd) => GATE_PATTERNS.some((re) => re.test(cmd ?? ""));
+const GATE_NAMES = ["turbo", "pnpm-gate", "pnpm-audit", "node-gate", "npx-tool", "git-publish"];
+/** The name of the first gate pattern a command matches (stored instead of the command text, SEC-03). */
+export const gateName = (cmd) => GATE_NAMES[GATE_PATTERNS.findIndex((re) => re.test(cmd ?? ""))] ?? null;
 
 /**
  * A short stable id for a command, so a worklog bullet can cite it as `cmd:<id>`.

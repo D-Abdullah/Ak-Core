@@ -29,3 +29,17 @@ new `backup-agent-setup.sh` 139 (together 1130 -> 580); validator 338 -> 407; ha
 | R-82 | major | FIXED | When a command has continuations and a `#`, the guard adds a third reading that judges every physical line separately (conservative: a `#` inside quotes also triggers it) | guard self-test R-82 cases (5 new; 272/0; the d16871a guard fails 4 of the new cases) |
 | R-83 | minor | FIXED | ShellCheck must exist; the harness keeps its exit status (0 or 1 only), parses `-f json1` and allows only SC2088 in the validator | "R-83: shellcheck available, runs, structured output ..."; "R-83: the ShellCheck check fails when shellcheck cannot run" |
 | R-84 | minor | FIXED | Offline adapter test with a recording CLI substitute: two runs; exactly one opening and one matching closing `DATA-<nonce>` marker; every fixture line (the embedded directives included) only inside the data region; trusted AGENTS context before and outside it; fresh nonce per run. The live behavioural fixture stays a separate readiness check | "R-84: trusted context separate, fresh matching delimiters, ..." |
+
+## Security review of 519b52c (SEC-01..SEC-03), 2026-12-18
+
+Run log: `ai/prep/evidence/setup-redesign/round12/test-run.log`: 149/149 pass, real age 1.2.1. Self-tests: guard 272/0,
+keyring 47/0, rules 52/0; ShellCheck json1 reports only SC2088. Round11 failed (41 steps) because the new
+`redact.mjs` had no inventory row; the installer refused, as designed. The row was added and round12 is the result.
+SEC-02 and SEC-03 probes were also run against the 519b52c skill: both fail there (a hostile git program ran; secrets
+were written to the ledger).
+
+| ID | Sev | Fix | Test (round12 step names) |
+|---|---|---|---|
+| SEC-01 | high | Baseline `permissions.deny` adds `Edit` and `Write` for `~/.claude/skills/**`, plus `Write` twins of the existing hooks, settings, output-styles, `~/.codex` and `~/.config/ak-setup` rules. AC-06 FAILs when any hook-code or settings self-protection rule is missing | "SEC-01: baseline denies Edit and Write on the hook code ..."; "SEC-01: AC-06 FAIL when the skills deny rule is missing" |
+| SEC-02 | medium | The session-end hook no longer runs `git status` and relies on ledger evidence only. Every daily-report git call runs with `GIT_CONFIG_NOSYSTEM=1`, `GIT_OPTIONAL_LOCKS=0`, `-c core.fsmonitor=false -c core.hooksPath=/dev/null -c diff.external= -c core.pager=cat --no-pager`, and `--no-ext-diff --no-textconv` on `show` | "SEC-02/03: run the installed hooks ... hostile git config"; "SEC-02: no repository-configured git program ran" |
+| SEC-03 | medium | The gate event stores only an id, derived from the redacted command, and a gate name. It never stores the command text. Redaction removes `VAR=value`, URL userinfo, credential-like option values and every V5 secret shape. An id that still matches a secret shape becomes `redacted`. The secret patterns live in one shared module (`lib/redact.mjs`) | "SEC-03: no secret value in anything the hooks wrote ..."; "SEC-03: the report's V5 secret control still fires" |

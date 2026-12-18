@@ -13,10 +13,21 @@ import { join } from "node:path";
  *  source defeats grep and silently breaks the next edit. */
 const US = "\u001f";
 
+/** Repository-local configuration is agent-controlled data (security review SEC-02): fsmonitor, hooks, external
+ *  diff, textconv, pager and similar keys could run code. System config is ignored, those keys are forced off, and
+ *  optional locks are not taken. */
+const SAFE = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "diff.external=",
+  "-c", "core.pager=cat", "-c", "core.untrackedCache=false", "-c", "status.showUntrackedFiles=normal",
+  "--no-pager"];
+const SAFE_ENV = { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_OPTIONAL_LOCKS: "0", GIT_EXTERNAL_DIFF: "",
+  GIT_PAGER: "cat", GIT_TERMINAL_PROMPT: "0" };
+delete SAFE_ENV.GIT_DIR; delete SAFE_ENV.GIT_WORK_TREE;
 function git(cwd, args) {
+  const a = args[0] === "show" ? ["show", "--no-ext-diff", "--no-textconv", ...args.slice(1)] : args;
   try {
-    return execFileSync("git", args, {
+    return execFileSync("git", [...SAFE, ...a], {
       cwd,
+      env: SAFE_ENV,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
       timeout: 3_000,
@@ -75,12 +86,6 @@ export function unpushedCount(cwd) {
   return out === null ? null : Number(out);
 }
 
-/** Working-tree changes as `[{ status, path }]`. Used by the session-end flush. */
-export function dirtyFiles(cwd) {
-  const out = git(cwd, ["status", "--porcelain"]);
-  if (!out) return [];
-  return out.split("\n").filter(Boolean).map((l) => ({ status: l.slice(0, 2).trim(), path: l.slice(3) }));
-}
 
 /**
  * `type(scope): summary` → an area label for the worklog.

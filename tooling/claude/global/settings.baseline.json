@@ -101,7 +101,14 @@
       "Bash(rg *--pre*)",
       "Bash(git * --ext-diff*)",
       "Bash(git * --output*)",
-      "Bash(git -c *)"
+      "Bash(git -c *)",
+      "Edit(~/.claude/skills/**)",
+      "Write(~/.claude/skills/**)",
+      "Write(~/.claude/settings*.json)",
+      "Write(~/.claude/hooks/**)",
+      "Write(~/.claude/output-styles/**)",
+      "Write(~/.codex/**)",
+      "Write(~/.config/ak-setup/**)"
     ]
   },
   "sandbox": {

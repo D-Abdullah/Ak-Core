@@ -1,6 +1,10 @@
 Evidence status, agent setup redesign (2026-12-17). This file lives at ai/prep/evidence/setup-redesign/STATUS.txt.
 
-round10/test-run.log : CURRENT (2026-12-18). Design v8 after Codex review 4 (owner decision: backup script + fresh-only
+round12/test-run.log : CURRENT (2026-12-18). Round10 plus the security-review fixes SEC-01..03: 149/149, real age 1.2.1
+                       (guard 272/0, keyring 47/0, rules 52/0, ShellCheck only SC2088). Not committed.
+round11/test-run.log : FAILED run kept as evidence: the new redact.mjs had no inventory row, so the installer refused
+                       (41 dependent steps failed). Superseded by round12.
+round10/test-run.log : SUPERSEDED by round12. Was CURRENT (2026-12-18). Design v8 after Codex review 4 (owner decision: backup script + fresh-only
                        installer, rollback and merge removed; ai/prep/setup-redesign/CODEX-REVIEW-4-RESOLUTION.md).
                        143/143 pass (guard 272/0, keyring 47/0, rules 52/0, ShellCheck json1 only SC2088). Every backup uses
                        real age 1.2.1; backup -> move-aside -> install -> undo round trip equal byte-for-byte. Not committed.

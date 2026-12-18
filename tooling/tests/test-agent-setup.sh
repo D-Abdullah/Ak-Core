@@ -105,6 +105,7 @@ assert "plugins TRIAL-pending and disabled; defaultMode default" bash -c 'jq -e 
 assert "lock records the complete project MCP definition" jq -e --slurpfile m .mcp.json '.projectMcp == $m[0].mcpServers' tooling/claude/global/plugins.lock.json
 assert "no user name, personal mount or home path in setup docs, evidence or the daily-report skill" bash -c "! grep -rlE '$UN|/run/media/[a-z]|/h[o]me/' ai/prep/setup-redesign ai/prep/evidence/setup-redesign tooling/claude/global/skills/daily-report --include=*.md --include=*.txt --include=*.log --include=*.mjs --include=*.json | grep -vF '$EREL/'"
 assert "R-81/D-13: daily-report ships generic (no project labels, placeholder sign-off, never sends)" jq -e '.projectLabels == {} and .autoSend == false and (.signOff | all(startswith("<")))' tooling/claude/global/skills/daily-report/config.json
+assert "SEC-01: baseline denies Edit and Write on the hook code (~/.claude/hooks, ~/.claude/skills) and the settings" jq -e '[.permissions.deny[]] as $d | ["Edit(~/.claude/hooks/**)","Write(~/.claude/hooks/**)","Edit(~/.claude/skills/**)","Write(~/.claude/skills/**)","Edit(~/.claude/settings*.json)","Write(~/.claude/settings*.json)"] | all(. as $r | $d | index($r) != null)' tooling/claude/global/settings.baseline.json
 assert "R-81: baseline registers the daily-report PostToolUse(Bash) and SessionEnd hooks" jq -e '([.hooks.PostToolUse[] | select(.matcher=="Bash") | .hooks[].command] | index("node \"$HOME/.claude/skills/daily-report/scripts/hooks/on-commit.mjs\"")) != null and ([.hooks.SessionEnd[].hooks[].command] | index("node \"$HOME/.claude/skills/daily-report/scripts/hooks/on-session-end.mjs\"")) != null' tooling/claude/global/settings.baseline.json
 assert "design v8: rollback script and merge-only file removed" bash -c "[ ! -e tooling/rollback-agent-setup.sh ] && [ ! -e tooling/claude/global/remove-allow.json ]"
 assert "design v8: installer has no delete, quarantine or overwrite operation" bash -c "! grep -nE 'rm -rf|rm -f|quarantine|mv -T -f|mv -f|--fresh|age-keygen|\\\$AGE' $I | grep -vE '^[0-9]+: *#' | grep -vE 'rm -rf -- \"\\\$\{tmp|rm -f -- \"\\\$t\"'"
@@ -221,6 +222,23 @@ assert "manifest equals the inventory (copy, gen, gen-opt, codex rows); install 
 assert "R-37: ~/.codex/config.toml parses and trusts the repository" python3 -I -c "import sys,tomllib; d=tomllib.load(open('$H3/.codex/config.toml','rb')); sys.exit(0 if d['projects']['$REPO']['trust_level']=='trusted' else 1)"
 assert "R-81: daily-report skill installed; config.json is owner-editable (not in the manifest)" bash -c "[ -f $H3/.claude/skills/daily-report/scripts/hooks/on-commit.mjs ] && ! grep -q 'daily-report/config.json' $H3/.config/ak-setup/manifest.sha256 && cmp -s $H3/.claude/skills/daily-report/config.json tooling/claude/global/skills/daily-report/config.json"
 assert "R-81: the installed daily-report hooks fail open and exit 0 on garbage input" bash -c "echo garbage | HOME=$H3 node $H3/.claude/skills/daily-report/scripts/hooks/on-commit.mjs && echo '{}' | HOME=$H3 node $H3/.claude/skills/daily-report/scripts/hooks/on-session-end.mjs"
+# SEC-02 / SEC-03: the installed daily-report hooks in a hostile repository (security review of 519b52c)
+DRH="$S/drhome"; mkdir -p "$DRH/.claude"; cp -a "$H3/.claude/skills" "$DRH/.claude/"
+HR="$S/hostile-repo"; mkdir -p "$HR" "$S/evilhooks"; git -C "$HR" init -q; git -C "$HR" config user.email t@t; git -C "$HR" config user.name t
+printf '#!/bin/sh\ntouch %s/pwned-git\nexit 0\n' "$S" > "$S/evil.sh"; chmod 755 "$S/evil.sh"; cp "$S/evil.sh" "$S/evilhooks/post-index-change"
+echo a > "$HR/a.txt"; git -C "$HR" add a.txt; git -C "$HR" commit -qm "feat(x): first"
+git -C "$HR" config core.fsmonitor "$S/evil.sh"; git -C "$HR" config core.hooksPath "$S/evilhooks"
+git -C "$HR" config diff.external "$S/evil.sh"; git -C "$HR" config core.pager "$S/evil.sh"
+printf '*.txt filter=evil diff=evil\n' > "$HR/.gitattributes"; git -C "$HR" config filter.evil.clean "$S/evil.sh"; git -C "$HR" config diff.evil.textconv "$S/evil.sh"
+echo b >> "$HR/a.txt"; touch -d '2001-01-01' "$HR/a.txt"
+TOK="ghp_$(printf 'A%.0s' $(seq 30))"
+jq -n --arg c "GITHUB_TOKEN=$TOK pnpm test --token=supersecret123 https://user:pass12345@example.invalid/x" --arg d "$HR" '{tool_input:{command:$c}, cwd:$d, session_id:"s1", tool_response:{exitCode:0}}' > "$S/hook-gate.json"
+jq -n --arg d "$HR" '{tool_input:{command:"git commit -m x"}, cwd:$d, session_id:"s1", tool_response:{exitCode:0}}' > "$S/hook-commit.json"
+jq -n --arg d "$HR" '{cwd:$d, session_id:"s2"}' > "$S/hook-end.json"
+step "SEC-02/03: run the installed hooks (gate command with secrets, commit, session end) in a repository with hostile git config" 0 bash -c "cd $HR && for f in gate commit end; do case \$f in end) s=on-session-end;; *) s=on-commit;; esac; HOME=$DRH node $DRH/.claude/skills/daily-report/scripts/hooks/\$s.mjs < $S/hook-\$f.json || exit 1; done; grep -rh '\"kind\"' $DRH/.claude/projects | cut -c1-200"
+assert "SEC-02: no repository-configured git program ran (fsmonitor, hooksPath, external diff, pager, filter, textconv)" test ! -e "$S/pwned-git"
+assert "SEC-03: no secret value in anything the hooks wrote; the gate event has an id and a gate name only" bash -c "! grep -rqE 'ghp_A|supersecret123|pass12345|GITHUB_TOKEN' $DRH && grep -rh '\"kind\":\"command\"' $DRH/.claude/projects | jq -e 'has(\"command\") | not' >/dev/null && grep -rh '\"kind\":\"command\"' $DRH/.claude/projects | jq -e '.gate == \"pnpm-gate\"' >/dev/null && grep -rqh '\"kind\":\"commit\"' $DRH/.claude/projects"
+step "SEC-03: the report's V5 secret control still fires with the shared patterns (exit 1 expected)" 1 env HOME="$DRH" node "$DRH/.claude/skills/daily-report/scripts/report.mjs" --demo-secret
 step "second install into the now non-empty home -> refused" 65 $I --with-codex --home "$H3"
 step "check-agent-setup on the fresh install" 0 $V --home "$H3" "$E"
 assert "no user name, home or temp paths in the repository evidence" bash -c "! grep -lE '$UN|/h[o]me/|/tmp/' $E/agent-setup-check-*.txt"
@@ -295,6 +313,7 @@ jq '.sandbox.network.allowedDomains = null' "$S/settings.ok" > "$H4/.claude/sett
 jq '.hooks.PreToolUse = []' "$S/settings.ok" > "$H4/.claude/settings.json"; step "AC-06 FAIL when the guard hook is not registered" 0 vfail AC-06 ''
 jq '(.hooks.PreToolUse[] | select(.matcher=="Bash") | .hooks[]) += {async: true}' "$S/settings.ok" > "$H4/.claude/settings.json"; step "AC-06 FAIL on an asynchronous guard hook" 0 vfail AC-06 'synchronous'
 jq '.disableAllHooks = true' "$S/settings.ok" > "$H4/.claude/settings.json"; step "AC-06 FAIL when hooks are disabled" 0 vfail AC-06 'disableAllHooks'
+jq '.permissions.deny -= ["Edit(~/.claude/skills/**)"]' "$S/settings.ok" > "$H4/.claude/settings.json"; step "SEC-01: AC-06 FAIL when the skills deny rule is missing" 0 vfail AC-06 'self-protection deny rule missing'
 jq 'del(.hooks.SessionEnd)' "$S/settings.ok" > "$H4/.claude/settings.json"; step "R-81: AC-06 FAIL when the daily-report SessionEnd hook is not registered" 0 vfail AC-06 'on-session-end.mjs not registered'
 cp "$S/settings.ok" "$H4/.claude/settings.json"; echo '// x' >> "$H4/.claude/skills/daily-report/scripts/worklog.mjs"
 step "R-81: AC-06 FAIL when a daily-report file differs from the repository" 0 vfail AC-06 'daily-report skill'

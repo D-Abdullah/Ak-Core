@@ -7,7 +7,7 @@
  * before this skill existed.
  *
  * What it writes is marked `[auto-draft]` and contains only what it can PROVE from the ledger and from git:
- * how many files are dirty, which gate-shaped commands ran and whether they passed. It never guesses intent, and
+ * which gate-shaped commands ran (never the working tree, SEC-02) and whether they passed. It never guesses intent, and
  * the report lists auto-drafts separately so a machine summary is never presented as a reviewed claim.
  *
  * Same contract as the commit hook: exit 0 always, silent, read-only, idempotent per session id.
@@ -60,7 +60,9 @@ async function main() {
     return;
   }
 
-  const dirty = git.dirtyFiles(cwd);
+  // SEC-02: no `git status` here. Status reads the working tree and can run repository-configured filters and
+  // fsmonitor commands in an agent-controlled repository; the draft relies on ledger evidence only.
+  const dirty = [];
   // Nothing measurable happened: no gate ran and the tree is clean. Silence is the correct output.
   if (dirty.length === 0 && commands.length === 0) {
     ledger.append(paths.ledger, { kind: "session", phase: "flush", projectPath: cwd, sessionId, skipped: "no-evidence" });

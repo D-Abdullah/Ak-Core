@@ -233,6 +233,12 @@ for hk in 'PostToolUse Bash on-commit.mjs' 'SessionEnd - on-session-end.mjs'; do
     '[.hooks[$ev][]? | select($mt == "-" or .matcher == $mt) | .hooks[]? | select(.type == "command" and .command == $c)] | length == 1' "$CL/settings.json" >/dev/null 2>&1 \
     || g6+=("FAIL daily-report hook $sc not registered exactly once under hooks.$ev")
 done
+# SEC-01: code the hooks run (guard, daily-report skill) and the settings themselves are protected from agent edits.
+for rule in 'Edit(~/.claude/hooks/**)' 'Write(~/.claude/hooks/**)' 'Edit(~/.claude/skills/**)' 'Write(~/.claude/skills/**)' \
+            'Edit(~/.claude/settings*.json)' 'Write(~/.claude/settings*.json)'; do
+  jq -e --arg r "$rule" '(.permissions.deny // []) | index($r) != null' "$CL/settings.json" >/dev/null 2>&1 \
+    || g6+=("FAIL self-protection deny rule missing in user settings: $rule")
+done
 detail6="$(IFS=';'; echo "${g6[*]}")"
 if [[ "$detail6" == *FAIL* ]]; then r AC-06 FAIL "$detail6"
 elif (( RUN_PROJ_TESTS )); then r AC-06 PASS "$detail6"

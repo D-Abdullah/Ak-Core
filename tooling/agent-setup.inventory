@@ -24,6 +24,7 @@ copy	644	.claude/skills/daily-report/scripts/lib/git.mjs	tooling/claude/global/s
 copy	644	.claude/skills/daily-report/scripts/lib/ledger.mjs	tooling/claude/global/skills/daily-report/scripts/lib/ledger.mjs
 copy	644	.claude/skills/daily-report/scripts/lib/lock.mjs	tooling/claude/global/skills/daily-report/scripts/lib/lock.mjs
 copy	644	.claude/skills/daily-report/scripts/lib/paths.mjs	tooling/claude/global/skills/daily-report/scripts/lib/paths.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/redact.mjs	tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs
 copy	644	.claude/skills/daily-report/scripts/lib/slug.mjs	tooling/claude/global/skills/daily-report/scripts/lib/slug.mjs
 copy	644	.claude/skills/daily-report/scripts/lib/validate.mjs	tooling/claude/global/skills/daily-report/scripts/lib/validate.mjs
 copy	644	.claude/skills/daily-report/scripts/report.mjs	tooling/claude/global/skills/daily-report/scripts/report.mjs

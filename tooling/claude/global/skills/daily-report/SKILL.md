@@ -15,7 +15,7 @@ Fixed fields live in `config.json`. The process is here. Never restate a value t
 | Trigger | What it records |
 |---|---|
 | `PostToolUse` on Bash → `scripts/hooks/on-commit.mjs` | one worklog entry per **real commit** (sha, area from `type(scope):`, diffstat), plus a `command` event for every gate-shaped command and its exit code |
-| `SessionEnd` → `scripts/hooks/on-session-end.mjs` | if a session changed files or ran gates and logged **nothing**, one `[auto-draft]` entry marked `status:open` |
+| `SessionEnd` → `scripts/hooks/on-session-end.mjs` | if a session ran gate commands and logged **nothing**, one `[auto-draft]` entry marked `status:open` |
 | cron 20:00 daily | runs `/daily-report --draft` and notifies. **Never archives.** |
 
 So after a commit, **do not** append a worklog line by hand — it is already there. Append only for work a commit

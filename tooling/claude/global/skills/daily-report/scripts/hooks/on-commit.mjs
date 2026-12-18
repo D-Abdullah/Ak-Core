@@ -49,11 +49,12 @@ async function main() {
 
   if (!command) return;
 
-  const [{ ensureDirs }, ledger, git, { appendEntry }] = await Promise.all([
+  const [{ ensureDirs }, ledger, git, { appendEntry }, { redactCommand, hasSecretShape }] = await Promise.all([
     import("../lib/paths.mjs"),
     import("../lib/ledger.mjs"),
     import("../lib/git.mjs"),
     import("../worklog.mjs"),
+    import("../lib/redact.mjs"),
   ]);
 
   if (!git.isRepo(cwd)) return;
@@ -66,8 +67,9 @@ async function main() {
       kind: "command",
       projectPath: cwd,
       sessionId,
-      id: ledger.commandId(command),
-      command: command.slice(0, 300),
+      // SEC-03: only an id derived from the redacted command and the gate name; never the command text.
+      id: hasSecretShape(ledger.commandId(redactCommand(command))) ? "redacted" : ledger.commandId(redactCommand(command)),
+      gate: ledger.gateName(command),
       exitCode,
     });
   }

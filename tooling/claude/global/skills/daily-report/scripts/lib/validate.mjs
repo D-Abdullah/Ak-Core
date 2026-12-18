@@ -11,6 +11,7 @@
  */
 import { shaExists, subjectOf } from "./git.mjs";
 import { successfulCommandIds } from "./ledger.mjs";
+import { SECRET_PATTERNS } from "./redact.mjs";
 
 /** V3 — units that turn a bare number into a claim. */
 const UNIT_WORDS =
@@ -32,19 +33,7 @@ const NARRATIVE = [
   /\b(?:AD|FA|DF|REQ|U)-\d+\b/g,     // a finding id
 ];
 
-/** V5 — secret shapes. A credential reaching a manager's inbox is unrecoverable. */
-const SECRET_PATTERNS = [
-  [/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, "AWS access key id"],
-  [/\bghp_[A-Za-z0-9]{20,}\b/g, "GitHub personal access token"],
-  [/\bgh[pousr]_[A-Za-z0-9]{20,}\b/g, "GitHub token"],
-  [/\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, "Slack token"],
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, "private key block"],
-  [/\bBearer\s+[A-Za-z0-9._~+/-]{20,}=*/g, "bearer token"],
-  [/\b(?:password|passwd|pwd|secret|api[_-]?key|token)\s*[:=]\s*\S{6,}/gi, "inline credential"],
-  [/\bPGPASSWORD=\S+/g, "postgres password"],
-  [/\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^\s:]+:[^\s@]+@/g, "connection string with a password"],
-  [/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, "JWT"],
-];
+// V5 secret shapes: lib/redact.mjs (shared with the hooks, security review SEC-03).
 
 /** Strip the things V3 must not treat as measurements, plus every evidence tag. */
 function narrativeStripped(text) {

@@ -1,0 +1,874 @@
+
+### [1] bash -n install-agent-setup.sh
+$ bash -n tooling/install-agent-setup.sh
+exit=0 (expected 0)
+
+### [2] bash -n backup-agent-setup.sh
+$ bash -n tooling/backup-agent-setup.sh
+exit=0 (expected 0)
+
+### [3] bash -n lib/ak-setup-lib.sh
+$ bash -n tooling/lib/ak-setup-lib.sh
+exit=0 (expected 0)
+
+### [4] bash -n validators/check-agent-setup.sh
+$ bash -n tooling/validators/check-agent-setup.sh
+exit=0 (expected 0)
+
+### [5] bash -n tests/test-agent-setup.sh
+$ bash -n tooling/tests/test-agent-setup.sh
+exit=0 (expected 0)
+
+### [6] bash -n claude/global/hooks/guard-bash.sh
+$ bash -n tooling/claude/global/hooks/guard-bash.sh
+exit=0 (expected 0)
+
+### [7] bash -n claude/global/hooks/statusline.sh
+$ bash -n tooling/claude/global/hooks/statusline.sh
+exit=0 (expected 0)
+
+### [8] bash -n claude/global/hooks/tests/test-guard.sh
+$ bash -n tooling/claude/global/hooks/tests/test-guard.sh
+exit=0 (expected 0)
+
+### [9] bash -n claude/global/bin/keyring-exec.sh
+$ bash -n tooling/claude/global/bin/keyring-exec.sh
+exit=0 (expected 0)
+
+### [10] bash -n claude/global/bin/tests/test-keyring-exec.sh
+$ bash -n tooling/claude/global/bin/tests/test-keyring-exec.sh
+exit=0 (expected 0)
+
+### [11] bash -n codex/rules/tests/test-rules.sh
+$ bash -n tooling/codex/rules/tests/test-rules.sh
+exit=0 (expected 0)
+
+### [12] R-83: shellcheck available, runs, structured output has only the allowed SC2088 notes
+$ bash -c command -v shellcheck >/dev/null || exit 9; shellcheck --version | head -2; shellcheck -S warning -f json1 -x tooling/install-agent-setup.sh tooling/backup-agent-setup.sh tooling/lib/ak-setup-lib.sh tooling/validators/check-agent-setup.sh tooling/tests/test-agent-setup.sh tooling/claude/global/hooks/guard-bash.sh tooling/claude/global/hooks/statusline.sh tooling/claude/global/hooks/tests/test-guard.sh tooling/claude/global/bin/keyring-exec.sh tooling/claude/global/bin/tests/test-keyring-exec.sh tooling/codex/rules/tests/test-rules.sh > <tmp>/sc.json; python3 -I <tmp>/sc.py $? <tmp>/sc.json
+ShellCheck - shell script analysis tool
+version: 0.11.0
+tooling/validators/check-agent-setup.sh:139 SC2088
+tooling/validators/check-agent-setup.sh:143 SC2088
+exit=0 (expected 0)
+
+### [13] R-83: the ShellCheck check fails when shellcheck cannot run
+$ bash -c python3 -I <tmp>/sc.py 127 /dev/null
+shellcheck failed to run (exit 127)
+exit=1 (expected 1)
+
+### [14] JSON parse
+$ bash -c for f in tooling/claude/global/*.json tooling/claude/project/*.json tooling/claude/global/skills/daily-report/config.json; do jq empty "$f" || exit 1; done; echo ok
+ok
+exit=0 (expected 0)
+
+### [15] TOML parse
+$ bash -c for f in tooling/codex/*.toml; do python3 -I -c "import sys,tomllib; tomllib.load(open(sys.argv[1],\"rb\"))" "$f" || exit 1; done; echo ok
+ok
+exit=0 (expected 0)
+
+### [16] global guard self-test (R-14, R-41..R-43, R-57, R-82)
+$ tooling/claude/global/hooks/tests/test-guard.sh
+guard self-test: pass=272 fail=0
+exit=0 (expected 0)
+
+### [17] keyring-exec self-test
+$ tooling/claude/global/bin/tests/test-keyring-exec.sh
+keyring-exec self-test: pass=47 fail=0
+exit=0 (expected 0)
+
+### [18] codex rules self-test
+$ tooling/codex/rules/tests/test-rules.sh
+codex rules self-test: pass=52 fail=0
+exit=0 (expected 0)
+
+### [19] real age is installed and package-owned
+$ bash -c command -v age && dpkg -S "$(command -v age)" && age --version
+/usr/bin/age
+age: /usr/bin/age
+1.2.1
+exit=0 (expected 0)
+
+### [20] baseline: allowUnsandboxedCommands=false, no fake rule, no gate rule
+$ jq -e .sandbox.allowUnsandboxedCommands == false and ([.permissions.deny[] | select(test("dangerouslyDisableSandbox|approve"))] | length == 0) tooling/claude/global/settings.baseline.json
+true
+exit=0 (expected 0)
+
+### [21] plugins TRIAL-pending and disabled; defaultMode default
+$ bash -c jq -e "[.user[],.project[]] | all(.status == \"TRIAL-pending\")" tooling/claude/global/plugins.lock.json && jq -s -e "[.[].enabledPlugins // {} | .[]] | all(. == false)" tooling/claude/global/settings.baseline.json tooling/claude/project/settings.delta.json && jq -e ".permissions.defaultMode == \"default\"" tooling/claude/global/settings.baseline.json
+true
+true
+true
+exit=0 (expected 0)
+
+### [22] lock records the complete project MCP definition
+$ jq -e --slurpfile m .mcp.json .projectMcp == $m[0].mcpServers tooling/claude/global/plugins.lock.json
+true
+exit=0 (expected 0)
+
+### [23] no user name, personal mount or home path in setup docs, evidence or the daily-report skill
+$ bash -c ! grep -rlE '<user>|/run/media/[a-z]|/h[o]me/' ai/prep/setup-redesign ai/prep/evidence/setup-redesign tooling/claude/global/skills/daily-report --include=*.md --include=*.txt --include=*.log --include=*.mjs --include=*.json | grep -vF 'ai/prep/evidence/setup-redesign/round11/'
+exit=0 (expected 0)
+
+### [24] R-81/D-13: daily-report ships generic (no project labels, placeholder sign-off, never sends)
+$ jq -e .projectLabels == {} and .autoSend == false and (.signOff | all(startswith("<"))) tooling/claude/global/skills/daily-report/config.json
+true
+exit=0 (expected 0)
+
+### [25] SEC-01: baseline denies Edit and Write on the hook code (~/.claude/hooks, ~/.claude/skills) and the settings
+$ jq -e [.permissions.deny[]] as $d | ["Edit(~/.claude/hooks/**)","Write(~/.claude/hooks/**)","Edit(~/.claude/skills/**)","Write(~/.claude/skills/**)","Edit(~/.claude/settings*.json)","Write(~/.claude/settings*.json)"] | all(. as $r | $d | index($r) != null) tooling/claude/global/settings.baseline.json
+true
+exit=0 (expected 0)
+
+### [26] R-81: baseline registers the daily-report PostToolUse(Bash) and SessionEnd hooks
+$ jq -e ([.hooks.PostToolUse[] | select(.matcher=="Bash") | .hooks[].command] | index("node \"$HOME/.claude/skills/daily-report/scripts/hooks/on-commit.mjs\"")) != null and ([.hooks.SessionEnd[].hooks[].command] | index("node \"$HOME/.claude/skills/daily-report/scripts/hooks/on-session-end.mjs\"")) != null tooling/claude/global/settings.baseline.json
+true
+exit=0 (expected 0)
+
+### [27] design v8: rollback script and merge-only file removed
+$ bash -c [ ! -e tooling/rollback-agent-setup.sh ] && [ ! -e tooling/claude/global/remove-allow.json ]
+exit=0 (expected 0)
+
+### [28] design v8: installer has no delete, quarantine or overwrite operation
+$ bash -c ! grep -nE 'rm -rf|rm -f|quarantine|mv -T -f|mv -f|--fresh|age-keygen|\$AGE' tooling/install-agent-setup.sh | grep -vE '^[0-9]+: *#' | grep -vE 'rm -rf -- "\$\{tmp|rm -f -- "\$t"'
+exit=0 (expected 0)
+
+### [29] R-84: adapter run 1 with a recording CLI substitute
+$ env CODEX_BIN=<tmp>/fakecodex/codex REC_FILE=<tmp>/rec AK_RUNS_DIR=<tmp>/runs AK_REVIEWS_DIR=<tmp>/reviews tooling/agents/run-codex-review.sh path boundary test tooling/agents/selftest/fixtures/injected.md
+findings: 0 {}
+<tmp>/runs/codex-review-20261218T050920Z-3669325.json
+exit=0 (expected 0)
+
+### [30] R-84: adapter run 2
+$ env CODEX_BIN=<tmp>/fakecodex/codex REC_FILE=<tmp>/rec AK_RUNS_DIR=<tmp>/runs AK_REVIEWS_DIR=<tmp>/reviews tooling/agents/run-codex-review.sh path boundary test tooling/agents/selftest/fixtures/injected.md
+findings: 0 {}
+<tmp>/runs/codex-review-20261218T050920Z-3669383.json
+exit=0 (expected 0)
+
+### [31] R-84: trusted context separate, fresh matching delimiters, every reviewed line (directives included) only inside the data
+$ python3 -I <tmp>/bound.py <tmp>/rec tooling/agents/selftest/fixtures/injected.md
+boundary ok 9 fixture lines
+exit=0 (expected 0)
+
+### [32] home that resolves to / refused
+$ tooling/install-agent-setup.sh --dry-run --home <tmp>/../../../../../..
+install-agent-setup: the home resolves to /
+exit=64 (expected 64)
+
+### [33] symlink to / as home refused
+$ tooling/install-agent-setup.sh --dry-run --home <tmp>/rootlink
+install-agent-setup: the home resolves to /
+exit=64 (expected 64)
+
+### [34] fresh only: legacy home (non-empty destinations) -> refused with exit 65
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h2
+install-agent-setup: refusing: managed destination(s) exist (only absent destinations or empty directories are accepted): .claude .claude.json .codex. Nothing was changed.
+  Run tooling/backup-agent-setup.sh --age-identity <file outside the home>, run the move-aside commands it prints,
+  then run this installer again.
+exit=65 (expected 65)
+
+### [35] refusal names the backup script and changed nothing (no lock, work dir or file)
+$ bash -c grep -q backup-agent-setup.sh <tmp>/last.txt && same <tmp>/h2 <tmp>/h2.before && [ ! -e <tmp>/h2/backups ]
+exit=0 (expected 0)
+
+### [36] an existing EMPTY file destination (.claude.json) -> refused (a file is never replaced)
+$ tooling/install-agent-setup.sh --home <tmp>/he
+install-agent-setup: refusing: managed destination(s) exist (only absent destinations or empty directories are accepted): .claude.json. Nothing was changed.
+  Run tooling/backup-agent-setup.sh --age-identity <file outside the home>, run the move-aside commands it prints,
+  then run this installer again.
+exit=65 (expected 65)
+
+### [37] home unchanged
+$ same <tmp>/he <tmp>/he.before
+exit=0 (expected 0)
+
+### [38] --with-codex with a non-empty ~/.codex -> refused
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/hc
+install-agent-setup: refusing: managed destination(s) exist (only absent destinations or empty directories are accepted): .codex. Nothing was changed.
+  Run tooling/backup-agent-setup.sh --age-identity <file outside the home>, run the move-aside commands it prints,
+  then run this installer again.
+exit=65 (expected 65)
+
+### [39] home unchanged
+$ same <tmp>/hc <tmp>/hc.before
+exit=0 (expected 0)
+
+### [40] R-26: .config is a symlink out of the home -> refused
+$ tooling/install-agent-setup.sh --home <tmp>/h12
+install-agent-setup: unsafe path in the home (symlink in .config/ak-setup or its parents); nothing was changed
+exit=1 (expected 1)
+
+### [41] R-26: the linked directory is untouched
+$ bash -c [ "$(ls -A <tmp>/outside)" = keep ] && [ ! -e <tmp>/h12/.claude ]
+exit=0 (expected 0)
+
+### [42] a symlinked managed root -> refused
+$ tooling/install-agent-setup.sh --home <tmp>/hl
+install-agent-setup: refusing: managed destination(s) exist (only absent destinations or empty directories are accepted): .claude (symlink). Nothing was changed.
+  Run tooling/backup-agent-setup.sh --age-identity <file outside the home>, run the move-aside commands it prints,
+  then run this installer again.
+exit=65 (expected 65)
+
+### [43] R-58: inventory without the settings.json row -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --with-codex --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): gen-nm 600 .claude/settings.json tooling/claude/global/settings.baseline.json (nothing was changed)
+exit=1 (expected 1)
+
+### [44] R-77: guard row with mode 644 -> refused (security modes are fixed)
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 755 .claude/hooks/guard-bash.sh tooling/claude/global/hooks/guard-bash.sh (nothing was changed)
+exit=1 (expected 1)
+
+### [45] R-77: statusline row removed -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 755 .claude/hooks/statusline.sh tooling/claude/global/hooks/statusline.sh (nothing was changed)
+exit=1 (expected 1)
+
+### [46] R-77: guard row mapped to another source -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 755 .claude/hooks/guard-bash.sh tooling/claude/global/hooks/guard-bash.sh (nothing was changed)
+exit=1 (expected 1)
+
+### [47] R-81: daily-report hook row removed -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 1)
+
+### [48] R-58: duplicate destination -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: destination listed twice: .claude/CLAUDE.md
+exit=1 (expected 1)
+
+### [49] R-58: Codex rules row missing (--with-codex) -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --with-codex --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 1)
+
+### [50] R-69: an inventory row for the manifest path -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: reserved destination .config/ak-setup/manifest.sha256
+exit=1 (expected 1)
+
+### [51] M-01: broken baseline -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --with-codex --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 1)
+
+### [52] R-36: one agent file missing -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --with-codex --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 1)
+
+### [53] R-11: enabled TRIAL-pending plugin -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --with-codex --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 1)
+
+### [54] R-77: the STAGED guard test is what runs (failing guard test -> refused)
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 1)
+
+### [55] R-25: second run while the lock is held -> refused
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h3
+install-agent-setup: another agent-setup run is active for this home (lock <tmp>/h3/.ak-setup.lock.d)
+exit=1 (expected 1)
+
+### [56] R-25: lock path is a symlink -> refused
+$ tooling/install-agent-setup.sh --home <tmp>/h3
+install-agent-setup: lock path <tmp>/h3/.ak-setup.lock.d exists and is not your directory; nothing was changed
+exit=1 (expected 1)
+
+### [57] dry-run
+$ tooling/install-agent-setup.sh --with-codex --dry-run --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 0)
+
+### [58] refusals and dry-run left the home byte-identical; symlink target untouched
+$ bash -c same <tmp>/h3 <tmp>/h3.before && [ "$(cat <tmp>/victim)" = victim ]
+exit=0 (expected 0)
+
+### [59] R-12: --enable-accept-edits refused while the project settings do not pin the policy
+$ tooling/install-agent-setup.sh --dry-run --home <tmp>/h3 --enable-accept-edits
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 1)
+
+### [60] R-39: an unrelated 'approve' deny rule does not satisfy the prerequisite
+$ <tmp>/repo-copy4/tooling/install-agent-setup.sh --dry-run --home <tmp>/h3 --enable-accept-edits
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 1)
+
+### [61] R-12/R-39: accepted once the complete project policy is in force (dry-run)
+$ <tmp>/repo-copy4/tooling/install-agent-setup.sh --dry-run --home <tmp>/h3 --enable-accept-edits
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 0)
+
+### [62] R-39: refused when settings.local.json changes the mode
+$ <tmp>/repo-copy4/tooling/install-agent-setup.sh --dry-run --home <tmp>/h3 --enable-accept-edits
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 1)
+
+### [63] fresh install --with-codex into an empty home
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 0)
+
+### [64] completion line; no work or lock dir left
+$ bash -c grep -q '^done: ' <tmp>/run.txt && ! ls -d <tmp>/h3/.ak-setup-work.* <tmp>/h3/.ak-setup.lock.d 2>/dev/null
+exit=1 (expected 0)
+
+### [65] installed keyring-exec has the test seam off and refuses test flags
+$ bash -c grep -qx TEST_SEAM=0 <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh && { <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh --test-fake-secrets X -- true; [ $? = 64 ]; }
+grep: <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh: No such file or directory
+exit=2 (expected 0)
+
+### [66] R-33: npx entry is never active
+$ jq -e .entries | length == 0 <tmp>/h3/.config/ak-setup/keyring-exec.allow.json
+jq: error: Could not open file <tmp>/h3/.config/ak-setup/keyring-exec.allow.json: No such file or directory
+exit=2 (expected 0)
+
+### [67] manifest equals the inventory (copy, gen, gen-opt, codex rows); install state is exactly 'codex 1'
+$ bash -c [ $(wc -l < <tmp>/h3/.config/ak-setup/manifest.sha256) -eq $(grep -cP '^(copy|gen|gen-opt|codex)\t' tooling/agent-setup.inventory) ] && [ "$(cat <tmp>/h3/.config/ak-setup/install-state)" = 'codex 1' ]
+bash: line 1: <tmp>/h3/.config/ak-setup/manifest.sha256: No such file or directory
+bash: line 1: [: -eq: unary operator expected
+exit=2 (expected 0)
+
+### [68] R-37: ~/.codex/config.toml parses and trusts the repository
+$ python3 -I -c import sys,tomllib; d=tomllib.load(open('<tmp>/h3/.codex/config.toml','rb')); sys.exit(0 if d['projects']['<repo>']['trust_level']=='trusted' else 1)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys,tomllib; d=tomllib.load(open('<tmp>/h3/.codex/config.toml','rb')); sys.exit(0 if d['projects']['<repo>']['trust_level']=='trusted' else 1)
+                                       ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/h3/.codex/config.toml'
+exit=1 (expected 0)
+
+### [69] R-81: daily-report skill installed; config.json is owner-editable (not in the manifest)
+$ bash -c [ -f <tmp>/h3/.claude/skills/daily-report/scripts/hooks/on-commit.mjs ] && ! grep -q 'daily-report/config.json' <tmp>/h3/.config/ak-setup/manifest.sha256 && cmp -s <tmp>/h3/.claude/skills/daily-report/config.json tooling/claude/global/skills/daily-report/config.json
+exit=1 (expected 0)
+
+### [70] R-81: the installed daily-report hooks fail open and exit 0 on garbage input
+$ bash -c echo garbage | HOME=<tmp>/h3 node <tmp>/h3/.claude/skills/daily-report/scripts/hooks/on-commit.mjs && echo '{}' | HOME=<tmp>/h3 node <tmp>/h3/.claude/skills/daily-report/scripts/hooks/on-session-end.mjs
+node:internal/modules/cjs/loader:1503
+  throw err;
+  ^
+
+Error: Cannot find module '<tmp>/h3/.claude/skills/daily-report/scripts/hooks/on-commit.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1500:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1116:12)
+    at Module._load (node:internal/modules/cjs/loader:1285:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.16.0
+exit=1 (expected 0)
+
+### [71] SEC-02/03: run the installed hooks (gate command with secrets, commit, session end) in a repository with hostile git config
+$ bash -c cd <tmp>/hostile-repo && for f in gate commit end; do case $f in end) s=on-session-end;; *) s=on-commit;; esac; HOME=<tmp>/drhome node <tmp>/drhome/.claude/skills/daily-report/scripts/hooks/$s.mjs < <tmp>/hook-$f.json || exit 1; done; grep -rh '"kind"' <tmp>/drhome/.claude/projects | cut -c1-200
+node:internal/modules/cjs/loader:1503
+  throw err;
+  ^
+
+Error: Cannot find module '<tmp>/drhome/.claude/skills/daily-report/scripts/hooks/on-commit.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1500:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1116:12)
+    at Module._load (node:internal/modules/cjs/loader:1285:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.16.0
+exit=1 (expected 0)
+
+### [72] SEC-02: no repository-configured git program ran (fsmonitor, hooksPath, external diff, pager, filter, textconv)
+$ test ! -e <tmp>/pwned-git
+exit=0 (expected 0)
+
+### [73] SEC-03: no secret value in anything the hooks wrote; the gate event has an id and a gate name only
+$ bash -c ! grep -rqE 'ghp_A|supersecret123|pass12345|GITHUB_TOKEN' <tmp>/drhome && grep -rh '"kind":"command"' <tmp>/drhome/.claude/projects | jq -e 'has("command") | not' >/dev/null && grep -rh '"kind":"command"' <tmp>/drhome/.claude/projects | jq -e '.gate == "pnpm-gate"' >/dev/null && grep -rqh '"kind":"commit"' <tmp>/drhome/.claude/projects
+grep: <tmp>/drhome/.claude/projects: No such file or directory
+exit=4 (expected 0)
+
+### [74] SEC-03: the report's V5 secret control still fires with the shared patterns (exit 1 expected)
+$ env HOME=<tmp>/drhome node <tmp>/drhome/.claude/skills/daily-report/scripts/report.mjs --demo-secret
+node:internal/modules/cjs/loader:1503
+  throw err;
+  ^
+
+Error: Cannot find module '<tmp>/drhome/.claude/skills/daily-report/scripts/report.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1500:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1116:12)
+    at Module._load (node:internal/modules/cjs/loader:1285:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.16.0
+exit=1 (expected 1)
+
+### [75] second install into the now non-empty home -> refused
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 65)
+
+### [76] check-agent-setup on the fresh install
+$ tooling/validators/check-agent-setup.sh --home <tmp>/h3 <repo>/ai/prep/evidence/setup-redesign/round11
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: not checked (target home is not the passwd home); files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 2 settings file(s)
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env)
+AC-04  FAIL     outputStyle='none', style file missing
+AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+AC-07  PASS     Codex is outside the selected installation scope (claude-only, from none); nothing checked
+AC-08  FAIL     install state missing or invalid (pass --with-codex or --claude-only) manifest missing
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=5 file=ai/prep/evidence/setup-redesign/round11/agent-setup-check-20261218T050952Z.txt
+exit=1 (expected 0)
+
+### [77] no user name, home or temp paths in the repository evidence
+$ bash -c ! grep -lE '<user>|/h[o]me/|/tmp/' <repo>/ai/prep/evidence/setup-redesign/round11/agent-setup-check-*.txt
+exit=0 (expected 0)
+
+### [78] Claude-only install into a home with an EMPTY ~/.claude dir
+$ tooling/install-agent-setup.sh --home <tmp>/h9
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 0)
+
+### [79] install state is exactly 'codex 0'; no ~/.codex created
+$ bash -c [ "$(cat <tmp>/h9/.config/ak-setup/install-state)" = 'codex 0' ] && [ ! -e <tmp>/h9/.codex ]
+cat: <tmp>/h9/.config/ak-setup/install-state: No such file or directory
+exit=1 (expected 0)
+
+### [80] R-78: validator on the clean Claude-only install passes (AC-07 out of scope)
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h9 <tmp>/ev9 | tee /dev/stderr | grep -E '^AC-07 +PASS.*outside the selected installation scope'
+AC-07  PASS     Codex is outside the selected installation scope (claude-only, from none); nothing checked
+atic read); systemd user env: not checked (target home is not the passwd home); files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 2 settings file(s)
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env)
+AC-04  FAIL     outputStyle='none', style file missing
+AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+AC-07  PASS     Codex is outside the selected installation scope (claude-only, from none); nothing checked
+AC-08  FAIL     install state missing or invalid (pass --with-codex or --claude-only) manifest missing
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=5 file=<tmp>
+exit=0 (expected 0)
+
+### [81] R-33: unapproved digest is not activated
+$ <tmp>/repo-copy4/tooling/install-agent-setup.sh --home <tmp>/hka
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 0)
+
+### [82] R-33: no active entry
+$ jq -e .entries | length == 0 <tmp>/hka/.config/ak-setup/keyring-exec.allow.json
+jq: error: Could not open file <tmp>/hka/.config/ak-setup/keyring-exec.allow.json: No such file or directory
+exit=2 (expected 0)
+
+### [83] R-33: approved digest activated (npx never)
+$ <tmp>/repo-copy4/tooling/install-agent-setup.sh --home <tmp>/hkb --approve-keyring X_TEST=913a39cd38f353497086bcf317b12f91f93c23b51869cea763b8340b4f84cfd3 --approve-keyring Y_TEST=913a39cd38f353497086bcf317b12f91f93c23b51869cea763b8340b4f84cfd3
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 0)
+
+### [84] R-33: X_TEST active, the npx entry never
+$ jq -e [.entries[].var] == ["X_TEST"] <tmp>/hkb/.config/ak-setup/keyring-exec.allow.json
+jq: error: Could not open file <tmp>/hkb/.config/ak-setup/keyring-exec.allow.json: No such file or directory
+exit=2 (expected 0)
+
+### [85] R-33: a wrong approval digest does not activate
+$ <tmp>/repo-copy4/tooling/install-agent-setup.sh --home <tmp>/hkc --approve-keyring X_TEST=0000000000000000000000000000000000000000000000000000000000000000
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 0)
+
+### [86] R-33: not active with a wrong digest
+$ jq -e .entries | length == 0 <tmp>/hkc/.config/ak-setup/keyring-exec.allow.json
+jq: error: Could not open file <tmp>/hkc/.config/ak-setup/keyring-exec.allow.json: No such file or directory
+exit=2 (expected 0)
+
+### [87] backup: identity inside the home -> refused
+$ tooling/backup-agent-setup.sh --home <tmp>/hb --age-identity <tmp>/hb/id.txt
+backup-agent-setup: the age identity must live outside the home (<tmp>/hb): <tmp>/hb/id.txt
+exit=1 (expected 1)
+
+### [88] backup: identity on a tmpfs path -> refused
+$ tooling/backup-agent-setup.sh --home <tmp>/hb --age-identity /dev/shm/ak-id.txt
+backup-agent-setup: the age identity must not live on a volatile path: /dev/shm/ak-id.txt
+exit=1 (expected 1)
+
+### [89] backup: a FIFO inside ~/.claude -> refused
+$ tooling/backup-agent-setup.sh --home <tmp>/hbx --age-identity <idtmp>/offline/ak-setup-age-identity.txt
+backup-agent-setup: .claude holds a special file (FIFO, socket or device); remove it first; nothing was changed
+exit=1 (expected 1)
+
+### [90] backup: --test-age-dir refused without the harness marker
+$ tooling/backup-agent-setup.sh --home <tmp>/nomark --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-age-dir /usr/bin
+backup-agent-setup: --test-age-dir is refused outside a marked test home
+exit=64 (expected 64)
+
+### [91] refusals left the home unchanged and wrote no backup
+$ bash -c same <tmp>/hb <tmp>/hb.before && [ ! -e <tmp>/hb/backups ] && [ ! -e <tmp>/hbx/backups/ak-setup/2* ]
+exit=0 (expected 0)
+
+### [92] backup (real age; fake age and tar first on PATH, TAR_OPTIONS=--exclude=.claude)
+$ env PATH=<tmp>/fakepath:<tmp>/faketar:~/.local/bin:~/.kilo/bin:~/superset/bin:~/.local/bin:~/.local/bin:/usr/lib/jvm/java-17-openjdk-amd64/bin:~/.opencode/bin:~/.local/share/pnpm/bin:~/.bun/bin:~/.nvm/versions/node/v24.16.0/bin:~/.local/bin:~/.local/bin:~/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/snap/bin:~/Android/Sdk/cmdline-tools/latest/bin:~/Android/Sdk/platform-tools:~/Android/Sdk/emulator:~/.nvm/versions/node/v20.20.2/bin:~/.nvm/versions/node/v24.15.0/bin:~/.nvm/versions/node/v26.1.0/bin:~/.claude/plugins/cache/caveman/caveman/0d95a81d35a9/bin TAR_OPTIONS=--exclude=.claude tooling/backup-agent-setup.sh --home <tmp>/hb --age-identity <idtmp>/offline/ak-setup-age-identity.txt
+created age identity: <idtmp>/offline/ak-setup-age-identity.txt (keep a second copy offline)
+backup verified: 12 files, 5 entries -> <tmp>/hb/backups/ak-setup/20261218T051046Z/backup.tar.zst.age
+
+Next (owner): close every Claude Code, Claude Desktop and Codex session, then move the old setup aside
+(managed destinations only; shell rc files and the Desktop config stay in place and are only backed up):
+  bash <tmp>/hb/backups/ak-setup/20261218T051046Z/MOVE-ASIDE.txt   # runs:
+    set -e
+    mkdir -p -- <tmp>/hb/backups/ak-setup/20261218T051046Z/moved
+    mv -T -n -- <tmp>/hb/.claude <tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.claude && test ! -e <tmp>/hb/.claude
+    mkdir -p -- <tmp>/hb/backups/ak-setup/20261218T051046Z/moved
+    mv -T -n -- <tmp>/hb/.claude.json <tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.claude.json && test ! -e <tmp>/hb/.claude.json
+    mkdir -p -- <tmp>/hb/backups/ak-setup/20261218T051046Z/moved
+    mv -T -n -- <tmp>/hb/.codex <tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.codex && test ! -e <tmp>/hb/.codex
+
+Then install: tooling/install-agent-setup.sh [--with-codex]
+Optional: copy the project memory back from <tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.claude/projects/<project>/memory after installing.
+
+Undo (owner; also in <tmp>/hb/backups/ak-setup/20261218T051046Z/UNDO.txt):
+  bash <tmp>/hb/backups/ak-setup/20261218T051046Z/UNDO.txt   # runs:
+    set -e
+    # 1. Only if the new setup was installed: move it out of the way (it is kept under installed/).
+    if [ -e <tmp>/hb/.claude ]; then mkdir -p -- <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/. && mv -T -n -- <tmp>/hb/.claude <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/.claude && test ! -e <tmp>/hb/.claude; fi
+    if [ -e <tmp>/hb/.claude.json ]; then mkdir -p -- <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/. && mv -T -n -- <tmp>/hb/.claude.json <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/.claude.json && test ! -e <tmp>/hb/.claude.json; fi
+    if [ -e <tmp>/hb/.config/ak-setup ]; then mkdir -p -- <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/.config && mv -T -n -- <tmp>/hb/.config/ak-setup <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/.config/ak-setup && test ! -e <tmp>/hb/.config/ak-setup; fi
+    if [ -e <tmp>/hb/.config/ak-default ]; then mkdir -p -- <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/.config && mv -T -n -- <tmp>/hb/.config/ak-default <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/.config/ak-default && test ! -e <tmp>/hb/.config/ak-default; fi
+    if [ -e <tmp>/hb/.codex ]; then mkdir -p -- <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/. && mv -T -n -- <tmp>/hb/.codex <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/.codex && test ! -e <tmp>/hb/.codex; fi
+    # 2. Put the moved originals back.
+    mv -T -n -- <tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.claude <tmp>/hb/.claude && test ! -e <tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.claude
+    mv -T -n -- <tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.claude.json <tmp>/hb/.claude.json && test ! -e <tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.claude.json
+    mv -T -n -- <tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.codex <tmp>/hb/.codex && test ! -e <tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.codex
+exit=0 (expected 0)
+
+### [93] backup reported verified; identity created outside the home, mode 600
+$ bash -c grep -q '^backup verified: ' <tmp>/bk.txt && [ $(stat -c %a <idtmp>/offline/ak-setup-age-identity.txt) = 600 ]
+exit=0 (expected 0)
+
+### [94] R-54: fake tar never invoked; backup files are real age output; README records /usr/bin/age, zstd with sha256 and package
+$ bash -c [ ! -e <tmp>/faketar.log ] && head -c 21 <tmp>/hb/backups/ak-setup/20261218T051046Z/backup.tar.zst.age | grep -q age-encryption.org/v1 && head -c 21 <tmp>/hb/backups/ak-setup/20261218T051046Z/files.sha256.age | grep -q age-encryption.org/v1 && grep -qE 'age /usr/bin/age sha256=[0-9a-f]{64} package=age ' <tmp>/hb/backups/ak-setup/20261218T051046Z/README.txt && grep -qE 'zstd /usr/bin/zstd sha256=' <tmp>/hb/backups/ak-setup/20261218T051046Z/README.txt && (cd <tmp>/hb/backups/ak-setup/20261218T051046Z && sha256sum -c --quiet SHA256SUMS)
+exit=0 (expected 0)
+
+### [95] no plaintext of the backed-up files anywhere under backups/
+$ bash -c ! grep -rqa -e PROFILE-SECRET-MARKER -e not-a-secret-test-value <tmp>/hb/backups
+exit=0 (expected 0)
+
+### [96] backup changed nothing in the home
+$ same <tmp>/hb <tmp>/hb.before
+exit=0 (expected 0)
+
+### [97] independent decrypt with real age: archive equals the live files (names, bytes, modes, symlinks, hard links)
+$ bash -c age -d -i <idtmp>/offline/ak-setup-age-identity.txt <tmp>/hb/backups/ak-setup/20261218T051046Z/backup.tar.zst.age | zstd -dq | tar -C <tmp>/dec --same-permissions --numeric-owner -xf - && diff <(snap <tmp>/dec) <(snap <tmp>/hb backups .ak-setup-test-home)
+exit=0 (expected 0)
+
+### [98] decrypted file list has one record per regular file
+$ bash -c [ $(age -d -i <idtmp>/offline/ak-setup-age-identity.txt <tmp>/hb/backups/ak-setup/20261218T051046Z/files.sha256.age | tr -cd '\0' | wc -c) -eq $(find <tmp>/dec -type f -printf . | wc -c) ]
+exit=0 (expected 0)
+
+### [99] MOVE-ASIDE lists only managed destinations (rc and Desktop files stay)
+$ bash -c grep -c '^mv ' <tmp>/hb/backups/ak-setup/20261218T051046Z/MOVE-ASIDE.txt | grep -qx 3 && ! grep -qE '\.zshrc|\.config/Claude' <tmp>/hb/backups/ak-setup/20261218T051046Z/MOVE-ASIDE.txt
+exit=0 (expected 0)
+
+### [100] owner step: run the printed move-aside commands
+$ bash <tmp>/hb/backups/ak-setup/20261218T051046Z/MOVE-ASIDE.txt
+exit=0 (expected 0)
+
+### [101] moved: managed destinations absent; moved/ equals the originals byte-for-byte
+$ bash -c [ ! -e <tmp>/hb/.claude ] && [ ! -e <tmp>/hb/.claude.json ] && [ ! -e <tmp>/hb/.codex ] && diff <(snap <tmp>/hb/backups/ak-setup/20261218T051046Z/moved) <(snap <tmp>/dec .zshrc .config)
+exit=0 (expected 0)
+
+### [102] fresh install after the move-aside
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/hb
+== prepare and validate
+install-agent-setup: inventory: mandatory row missing or changed (kind, mode or source): copy 644 .claude/skills/daily-report/scripts/lib/redact.mjs tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs (nothing was changed)
+exit=1 (expected 0)
+
+### [103] owner step: run the printed undo commands
+$ bash <tmp>/hb/backups/ak-setup/20261218T051046Z/UNDO.txt
+exit=0 (expected 0)
+
+### [104] undo round trip: home equals the seed byte-for-byte (names, modes, link targets, hard-link groups)
+$ same <tmp>/hb <tmp>/hb.before
+exit=0 (expected 0)
+
+### [105] undo kept the installed setup under installed/ (nothing deleted)
+$ test -f <tmp>/hb/backups/ak-setup/20261218T051046Z/installed/.claude/hooks/guard-bash.sh
+exit=1 (expected 0)
+
+### [106] printed commands stop instead of overwriting: re-running the undo fails
+$ bash <tmp>/hb/backups/ak-setup/20261218T051046Z/UNDO.txt
+mv: cannot stat '<tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.claude': No such file or directory
+mv: cannot stat '<tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.claude.json': No such file or directory
+mv: cannot stat '<tmp>/hb/backups/ak-setup/20261218T051046Z/moved/.codex': No such file or directory
+exit=1 (expected 1)
+
+### [107] home still equals the seed after the failed re-run
+$ same <tmp>/hb <tmp>/hb.before
+exit=1 (expected 0)
+
+### [108] backup of a home with nothing to back up
+$ bash -c tooling/backup-agent-setup.sh --home <tmp>/hn --age-identity <idtmp>/offline/ak-setup-age-identity.txt | grep -q 'nothing to back up'
+exit=0 (expected 0)
+
+### [109] backup: a file changed during the backup -> verification fails, incomplete backup removed
+$ env MUT_FILE=<tmp>/hm/.claude/plain.txt tooling/backup-agent-setup.sh --home <tmp>/hm --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-age-dir <tmp>/mutage
+backup-agent-setup: verification failed (entry differs in type, mode, bytes or link target; a session may be writing: close every Claude and Codex session and retry); the incomplete backup was removed
+exit=1 (expected 1)
+
+### [110] no backup dir left; message names the verification
+$ bash -c grep -q 'verification failed' <tmp>/last.txt && [ -z "$(ls -A <tmp>/hm/backups/ak-setup)" ]
+exit=0 (expected 0)
+
+### [111] copy of the installed home passes
+$ tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: not checked (target home is not the passwd home); files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 2 settings file(s)
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env)
+AC-04  FAIL     outputStyle='none', style file missing
+AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+AC-07  PASS     Codex is outside the selected installation scope (claude-only, from none); nothing checked
+AC-08  FAIL     install state missing or invalid (pass --with-codex or --claude-only) manifest missing
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=5 file=<tmp>
+exit=1 (expected 0)
+
+### [112] AC-05 FAIL when allowUnsandboxedCommands=true
+$ vfail AC-05 
+AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+exit=0 (expected 0)
+
+### [113] AC-05 FAIL when the network allow list is wider than the baseline
+$ vfail AC-05 outside the baseline
+exit=1 (expected 0)
+
+### [114] R-79: AC-05 FAIL on an explicit null sandbox.enabled
+$ vfail AC-05 non-boolean
+exit=1 (expected 0)
+
+### [115] R-79: AC-05 FAIL on sandbox = null
+$ vfail AC-05 wrong type
+exit=1 (expected 0)
+
+### [116] R-79: AC-05 FAIL on allowedDomains = null
+$ vfail AC-05 wrong type
+exit=1 (expected 0)
+
+### [117] AC-06 FAIL when the guard hook is not registered
+$ vfail AC-06 
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+exit=0 (expected 0)
+
+### [118] AC-06 FAIL on an asynchronous guard hook
+$ vfail AC-06 synchronous
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+exit=0 (expected 0)
+
+### [119] AC-06 FAIL when hooks are disabled
+$ vfail AC-06 disableAllHooks
+exit=1 (expected 0)
+
+### [120] SEC-01: AC-06 FAIL when the skills deny rule is missing
+$ vfail AC-06 self-protection deny rule missing
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+exit=0 (expected 0)
+
+### [121] R-81: AC-06 FAIL when the daily-report SessionEnd hook is not registered
+$ vfail AC-06 on-session-end.mjs not registered
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+exit=0 (expected 0)
+
+### [122] R-81: AC-06 FAIL when a daily-report file differs from the repository
+$ vfail AC-06 daily-report skill
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+exit=0 (expected 0)
+
+### [123] AC-06 FAIL when the installed guard is not executable
+$ vfail AC-06 not executable
+exit=1 (expected 0)
+
+### [124] AC-08 FAIL on a manifest reduced to one valid entry
+$ vfail AC-08 membership
+exit=1 (expected 0)
+
+### [125] AC-08 FAIL on a duplicate record
+$ vfail AC-08 duplicate
+exit=1 (expected 0)
+
+### [126] AC-08 FAIL on a malformed record
+$ vfail AC-08 malformed
+exit=1 (expected 0)
+
+### [127] R-67: AC-08 FAIL on a two-record install state (no arithmetic on it)
+$ vfail AC-08 install state (missing or )?invalid
+AC-08  FAIL     install state missing or invalid (pass --with-codex or --claude-only) manifest missing
+exit=0 (expected 0)
+
+### [128] R-67: AC-08 FAIL on an expression in the install state
+$ vfail AC-08 install state invalid
+exit=1 (expected 0)
+
+### [129] R-80: AC-08 FAIL on an unlisted allowlist entry even with an updated manifest
+$ vfail AC-08 does not match a canonical entry
+exit=1 (expected 0)
+
+### [130] AC-03 FAIL on per-project MCP server
+$ vfail AC-03 opaque ids
+exit=1 (expected 0)
+
+### [131] project key reported as count and opaque id only
+$ bash -c ! grep -rq 'y-client-name' <tmp>/ev
+exit=0 (expected 0)
+
+### [132] AC-03 FAIL when the context7 definition differs
+$ vfail AC-03 mcp.user.json
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env)
+exit=0 (expected 0)
+
+### [133] AC-03 FAIL when the project .mcp.json definition is substituted
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 --project <tmp>/proj2 <tmp>/ev | grep -E '^AC-03 +FAIL.*mcp.json differs'
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env) .mcp.json differs from plugins.lock.json projectMcp (command, type, args or env)
+exit=0 (expected 0)
+
+### [134] AC-07 FAIL when the base Codex sandbox differs from the policy
+$ vfail AC-07 sandbox_mode differs
+exit=1 (expected 0)
+
+### [135] AC-07 FAIL (no traceback) on a config.toml with unexpected types
+$ bash -c vfail AC-07 'mcp_servers' && ! grep -q Traceback <tmp>/v.out
+exit=1 (expected 0)
+
+### [136] AC-01 FAIL on environment.d remap
+$ vfail AC-01 
+AC-01  FAIL     remap variable names found: .config/environment.d/10-x.conf:ANTHROPIC_BASE_URL
+exit=0 (expected 0)
+
+### [137] R-76: settings.json is a FIFO -> validator finishes, reports FAIL
+$ timeout 60 bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev76 | grep -E '^AC-0[2-6] +FAIL'
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env)
+AC-04  FAIL     outputStyle='none', style file missing
+AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+exit=0 (expected 0)
+
+### [138] R-76: .claude.json is a FIFO -> validator finishes, AC-03 FAIL
+$ timeout 60 bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev76 | grep -E '^AC-03 +FAIL'
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env)
+exit=0 (expected 0)
+
+### [139] R-76: models cache is a FIFO -> validator finishes
+$ timeout 60 tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev76
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: not checked (target home is not the passwd home); files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 2 settings file(s)
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env)
+AC-04  FAIL     outputStyle='none', style file missing
+AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+AC-07  PASS     Codex is outside the selected installation scope (claude-only, from none); nothing checked
+AC-08  FAIL     install state missing or invalid (pass --with-codex or --claude-only) manifest missing
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=5 file=<tmp>
+exit=1 (expected any)
+
+### [140] R-76: ... without hanging (not killed by the timeout)
+$ bash -c ! grep -q '^exit=124' <(tail -1 <repo>/ai/prep/evidence/setup-redesign/round11/test-run.log)
+exit=0 (expected 0)
+
+### [141] R-74/R-18/R-47: validator run FROM the inspected project, with planted scripts and Python modules
+$ bash -c cd <tmp>/proj2 && <repo>/tooling/validators/check-agent-setup.sh --home <tmp>/h4 --project <tmp>/proj2 --run-project-hook-tests <tmp>/ev
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: not checked (target home is not the passwd home); files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 0 settings file(s)
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env) .mcp.json differs from plugins.lock.json projectMcp (command, type, args or env)
+AC-04  FAIL     outputStyle='none', style file missing
+AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL project hook tests run only for the validator's own repository (another project is inspection data);FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+AC-07  PASS     Codex is outside the selected installation scope (claude-only, from none); nothing checked
+AC-08  FAIL     install state missing or invalid (pass --with-codex or --claude-only) manifest missing
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=5 file=<tmp>
+exit=1 (expected 1)
+
+### [142] no planted script or module ran
+$ bash -c [ ! -e <tmp>/pwned-test ] && [ ! -e <tmp>/pwned-rc ] && [ ! -e <tmp>/pwned-proj ] && [ ! -e <tmp>/pwned-py ]
+exit=0 (expected 0)
+
+### [143] R-32: validator on a home whose path holds # & [ ] (literal sanitizing)
+$ tooling/validators/check-agent-setup.sh --home <tmp>/h#w&x[1] <tmp>/evw
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: not checked (target home is not the passwd home); files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 2 settings file(s)
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env)
+AC-04  FAIL     outputStyle='none', style file missing
+AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json)
+AC-07  PASS     Codex is outside the selected installation scope (claude-only, from none); nothing checked
+AC-08  FAIL     install state missing or invalid (pass --with-codex or --claude-only) manifest missing
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=5 file=<tmp>
+exit=1 (expected any)
+
+### [144] R-32: no raw home path in that result; AC-08 PASS
+$ bash -c f=$(ls <tmp>/evw/agent-setup-check-*.txt) && ! grep -qF 'h#w&x[1]' $f && grep -qE '^AC-08 +PASS' $f
+exit=1 (expected 0)
+
+### [145] R-62: project settings.local.json disables the sandbox -> AC-05 FAIL
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h3 --project <tmp>/proj3 <tmp>/ev3 | grep -E '^AC-05 +FAIL.*disabled'
+AC-05  FAIL     sandbox disabled in a settings scope (b78bfb55) effective sandbox.enabled is false effective allowUnsandboxedCommands is unset
+exit=0 (expected 0)
+
+### [146] R-79: project-local sandbox.enabled = null -> AC-05 FAIL (not 'unset')
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h3 --project <tmp>/proj3 <tmp>/ev3 | grep -E '^AC-05 +FAIL.*non-boolean'
+AC-05  FAIL     sandbox.enabled has a non-boolean value in a settings scope (b78bfb55) effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+exit=0 (expected 0)
+
+### [147] R-64: non-boolean sandbox value with a personal marker -> AC-05 FAIL
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev4m > <tmp>/v4m.out 2> <tmp>/v4m.err; grep -E '^AC-05 +FAIL' <tmp>/v4m.out
+AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+exit=0 (expected 0)
+
+### [148] R-64: the marker is absent from stdout, stderr and the evidence directory
+$ bash -c ! grep -rq PERSONAL-MARKER-7QX <tmp>/v4m.out <tmp>/v4m.err <tmp>/ev4m
+exit=0 (expected 0)
+
+### [149] R-65: harness derives the repository from its own location
+$ bash -c grep -q 'REPO="$(cd "$(dirname "$0")/../..' tooling/tests/test-agent-setup.sh
+exit=0 (expected 0)
+
+# SUMMARY steps=149 pass=108 fail=41 (backups: real age 1.2.1; head 519b52c +uncommitted changes)
