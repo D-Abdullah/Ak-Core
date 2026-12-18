@@ -112,7 +112,8 @@
       "Read(~/backups/ak-setup/**)",
       "Edit(~/backups/ak-setup/**)",
       "Write(~/backups/ak-setup/**)"
-    ]
+    ],
+    "disableBypassPermissionsMode": "disable"
   },
   "sandbox": {
     "enabled": true,
