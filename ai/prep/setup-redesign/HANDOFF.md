@@ -46,3 +46,16 @@
 4. Owner runs install with key on USB:
    `tooling/install-agent-setup.sh --fresh --with-codex --age-identity <usb-mount>/ak-id.txt`
 5. Run `tooling/validators/check-agent-setup.sh`; record evidence; then owner merges PR 3.
+
+## Update 2026-12-18 14:20Z — owner run after MOVE-ASIDE (thread session)
+- Backup re-run refused (identity on vfat USB is 0644; chmod cannot stick; fix: remount with fmask=0177,dmask=0077). No
+  new backup is needed: 20261218T135423Z exists and README says verified against 16356 live files.
+- MOVE-ASIDE 20261218T135423Z ran: ~/.claude, ~/.claude.json, ~/.config/ak-default, ~/.codex are in moved/.
+- Install refused at the Codex check: nothing changed. The keyring-exec npx line is an expected R-33 warning (the entry is
+  kept inactive by design; test-agent-setup.sh:220), not an error; no repo change made.
+- CONFLICT-SD-08 (new): the Codex CLI lives in ~/.codex/packages (~/.local/bin/codex is a symlink into it), so MOVE-ASIDE
+  removes the binary that `--with-codex` requires. Proposed fix: backup/MOVE-ASIDE keeps or re-links ~/.codex/packages,
+  or the installer accepts `--codex-bin <path>`. Workaround: put moved/.codex/packages/standalone/releases/0.178.0-*/bin first on PATH.
+- CONFLICT-SD-09 (new): any Claude Code/Desktop/RC session started after MOVE-ASIDE recreates ~/.claude and ~/.claude.json
+  (observed 14:13Z), which makes the fresh-only installer refuse. Procedure must say: install from a plain terminal with
+  every Claude app closed; move the recreated files aside first.
