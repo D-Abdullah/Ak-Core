@@ -47,3 +47,4 @@ codex	600	.codex/AGENTS.md	tooling/codex/AGENTS.md
 codex	644	.codex/rules/ak-protected.rules	tooling/codex/rules/ak-protected.rules
 codex	755	.codex/rules/tests/test-rules.sh	tooling/codex/rules/tests/test-rules.sh
 codex-nm	600	.codex/config.toml	tooling/codex/config.toml
+copy	644	.claude/rules/operating-model.md	tooling/claude/global/rules/operating-model.md
