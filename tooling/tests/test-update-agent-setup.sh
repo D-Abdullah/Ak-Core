@@ -29,7 +29,8 @@ chk "dry run lists the replace and changes nothing" bash -c '[[ $1 == 0 ]] && gr
 upd; rc=$?
 chk "update replaces the changed managed file" bash -c '[[ $1 == 0 ]] && cmp -s "$2" "$3"' _ "$rc" "$R/tooling/claude/global/CLAUDE.md" "$H/.claude/CLAUDE.md"
 B="$(ls -d "$H"/.config/ak-setup/backups/* 2>/dev/null | head -1)"
-chk "backup holds the previous version (600)" bash -c '[[ -f "$1/.claude/CLAUDE.md" && "$(stat -c %a "$1/.claude/CLAUDE.md")" == 600 ]] && ! grep -q "test line" "$1/.claude/CLAUDE.md"' _ "$B"
+chk "backup holds the previous version with its mode" bash -c '[[ -f "$1/.claude/CLAUDE.md" && "$(stat -c %a "$1/.claude/CLAUDE.md")" == "$(stat -c %a "$2/.claude/CLAUDE.md")" ]] && ! grep -q "test line" "$1/.claude/CLAUDE.md"' _ "$B" "$H"
+chk "backup holds the previous manifest at its real path" test -f "$B/.config/ak-setup/manifest.sha256"
 chk "manifest records the new hash" bash -c 'grep -q "^$(sha256sum < "$1" | cut -d" " -f1)  $2/.claude/CLAUDE.md$" "$2/.config/ak-setup/manifest.sha256"' _ "$H/.claude/CLAUDE.md" "$H"
 chk "home .claude.json untouched" cmp -s "$S/claude.json.before" "$H/.claude.json"
 chk "owner sandbox setting kept" bash -c 'jq -e ".sandbox.failIfUnavailable == true" "$1" >/dev/null' _ "$H/.claude/settings.json"
@@ -49,11 +50,22 @@ mkdir -p "$R/tooling/claude/global/rules"; printf '# test rule\n' > "$R/tooling/
 printf 'copy\t644\t.claude/rules/test-rule.md\ttooling/claude/global/rules/test-rule.md\n' >> "$R/tooling/agent-setup.inventory"
 jq '.permissions.deny += ["Bash(test-update-deny *)"] | .permissions.disableBypassPermissionsMode = "disable"' \
   "$R/tooling/claude/global/settings.baseline.json" > "$S/b" && cat "$S/b" > "$R/tooling/claude/global/settings.baseline.json"
+cp -p "$H/.claude/settings.json" "$S/settings.before"; cp -p "$H/.config/ak-setup/manifest.sha256" "$S/manifest.before"
 upd; rc=$?
 chk "new inventory file is created" bash -c '[[ $1 == 0 ]] && cmp -s "$2" "$3"' _ "$rc" "$R/tooling/claude/global/rules/test-rule.md" "$H/.claude/rules/test-rule.md"
 chk "settings gain the new deny rule and the bypass lock" bash -c 'jq -e "(.permissions.deny | index(\"Bash(test-update-deny *)\")) and .permissions.disableBypassPermissionsMode == \"disable\"" "$1" >/dev/null' _ "$H/.claude/settings.json"
 chk "settings keep the owner's sandbox setting after the merge" bash -c 'jq -e ".sandbox.failIfUnavailable == true" "$1" >/dev/null' _ "$H/.claude/settings.json"
 chk "home .claude.json still untouched" cmp -s "$S/claude.json.before" "$H/.claude.json"
+# Undo printed by the update restores the exact previous state (Codex F-08).
+undo="$(sed -n 's/^undo (owner): //p' "$S/u.out")"
+bash -c "$undo"
+chk "undo restores settings, manifest and removes the created file" bash -c 'cmp -s "$1" "$2/.claude/settings.json" && cmp -s "$3" "$2/.config/ak-setup/manifest.sha256" && [[ ! -e "$2/.claude/rules/test-rule.md" && ! -e "$2/manifest.sha256" ]]' _ "$S/settings.before" "$H" "$S/manifest.before"
+upd >/dev/null 2>&1
+# A manifest that differs from the inventory is repaired even when no file changes (Codex F-09).
+sed -i '1d' "$H/.config/ak-setup/manifest.sha256"
+upd; rc=$?
+chk "manifest-only drift is repaired" bash -c '[[ $1 == 0 ]] && grep -q "manifest repaired" "$2"' _ "$rc" "$S/u.out"
+upd; chk "after the repair -> nothing to update" grep -q "nothing to update" "$S/u.out"
 chk "no work dir left in the home" bash -c '! ls -d "$1"/.ak-setup-update.* >/dev/null 2>&1' _ "$H"
 
 echo "SUMMARY steps=$n pass=$((n - bad)) fail=$bad"

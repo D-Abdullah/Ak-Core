@@ -61,7 +61,7 @@ refargs=(--home "$REF"); (( WITH_CODEX )) && refargs+=(--with-codex)
   || { sed 's/^/  ref: /' "$tmp/ref.log" | tail -15 >&2; die "the reference install failed; nothing was changed"; }
 
 # 2. Plan.
-declare -A OLD=() NEW=() ACT=()
+declare -A OLD=() NEW=() ACT=() PRE=()
 while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; OLD["${p#"$H"/}"]="$sha"; done < "$H/$MAN_REL"
 while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; NEW["${p#"$REF"/}"]="$sha"; done < "$REF/$MAN_REL"
 conf=(); creates=(); replaces=(); same=0
@@ -69,11 +69,11 @@ for rel in "${!NEW[@]}"; do
   [[ " ${KEEP[*]} " == *" $rel "* ]] && continue
   aks_contained "$rel" || die "unsafe path in the home (symlink in $rel or its parents); nothing was changed" 65
   mode="$(stat -c %a -- "$REF/$rel")"
-  if [[ ! -e "$H/$rel" && ! -L "$H/$rel" ]]; then ACT[$rel]=create; creates+=("$rel"); continue; fi
+  if [[ ! -e "$H/$rel" && ! -L "$H/$rel" ]]; then ACT[$rel]=create; PRE[$rel]=absent; creates+=("$rel"); continue; fi
   [[ -f "$H/$rel" && ! -L "$H/$rel" ]] || { conf+=("$rel (not a regular file)"); continue; }
   cur="$(sha256sum < "$H/$rel" | cut -d' ' -f1)"
   if [[ "$cur" == "${NEW[$rel]}" && "$(stat -c %a -- "$H/$rel")" == "$mode" ]]; then same=$((same+1)); continue; fi
-  if [[ "$cur" == "${NEW[$rel]}" || "$cur" == "${OLD[$rel]:-none}" ]]; then ACT[$rel]=replace; replaces+=("$rel")
+  if [[ "$cur" == "${NEW[$rel]}" || "$cur" == "${OLD[$rel]:-none}" ]]; then ACT[$rel]=replace; PRE[$rel]="$cur"; replaces+=("$rel")
   else conf+=("$rel (edited since install)"); fi
 done
 gone=(); for rel in "${!OLD[@]}"; do [[ -n "${NEW[$rel]:-}" || " ${KEEP[*]} " == *" $rel "* ]] || gone+=("$rel"); done
@@ -83,7 +83,7 @@ while IFS=$'\t' read -r kind mode dest _; do
   case "$kind" in *-nm) ;; *) continue;; esac
   [[ "$kind" == codex-nm && $WITH_CODEX -eq 0 ]] && continue
   aks_contained "$dest" || die "unsafe path in the home ($dest); nothing was changed" 65
-  if [[ ! -e "$H/$dest" && ! -L "$H/$dest" && -f "$REF/$dest" ]]; then ACT[$dest]=create; creates+=("$dest"); fi
+  if [[ ! -e "$H/$dest" && ! -L "$H/$dest" && -f "$REF/$dest" ]]; then ACT[$dest]=create; PRE[$dest]=absent; creates+=("$dest"); fi
 done < "$INV"
 if (( ${#conf[@]} )); then
   die "refusing: managed file(s) changed since install: ${conf[*]}. Nothing was changed.
@@ -102,7 +102,7 @@ if [[ -f "$H/$S_REL" && ! -L "$H/$S_REL" ]]; then
   if ! cmp -s <(jq -S . "$H/$S_REL") <(jq -S . "$tmp/settings.next"); then
     added="$(jq -r --slurpfile c "$H/$S_REL" '[(.permissions.deny - ($c[0].permissions.deny // []))[]] | length' "$tmp/settings.next")"
     set_note="settings.json: +$added deny rule(s)$(jq -e '.permissions.disableBypassPermissionsMode == "disable"' "$tmp/settings.next" >/dev/null && ! jq -e '.permissions.disableBypassPermissionsMode == "disable"' "$H/$S_REL" >/dev/null && echo ', bypass mode locked')"
-    ACT[$S_REL]=settings
+    ACT[$S_REL]=settings; PRE[$S_REL]="$(sha256sum < "$H/$S_REL" | cut -d' ' -f1)"
   fi
   manual="$(jq -r --slurpfile c "$H/$S_REL" '
     def keys2: [paths(scalars) | map(tostring) | join(".")];
@@ -116,41 +116,60 @@ for r in "${replaces[@]}"; do say "replace  ~/$r"; done
 for r in "${gone[@]}"; do say "left     ~/$r (no longer in the inventory; not deleted)"; done
 say "unchanged: $same managed file(s)"
 [[ -z "$manual" ]] || { say "manual review (baseline settings not applied by the update):"; printf '  %s\n' $manual; }
-if (( ${#ACT[@]} == 0 )); then say "nothing to update"; exit 0; fi
+# Desired manifest: the reference manifest re-rooted to this home, keeping the recorded line of every KEEP file.
+# Any difference from the live manifest is an update action (retired files, an interrupted earlier update) (F-09).
+{ while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; r="${p#"$REF"/}"
+    [[ " ${KEEP[*]} " == *" $r "* ]] && continue; printf '%s  %s\n' "$sha" "$H/$r"; done < "$REF/$MAN_REL"
+  for r in "${KEEP[@]}"; do [[ -n "${OLD[$r]:-}" ]] && printf '%s  %s\n' "${OLD[$r]}" "$H/$r"; done; } > "$tmp/manifest.next"
+MAN_ONLY=0
+if (( ${#ACT[@]} == 0 )); then
+  if cmp -s <(sort "$tmp/manifest.next") <(sort "$H/$MAN_REL"); then say "nothing to update"; exit 0; fi
+  MAN_ONLY=1; say "manifest  ~/$MAN_REL differs from the inventory (retired file or interrupted update): rewrite"
+fi
 if (( DRY )); then say "done (dry run): nothing was changed"; exit 0; fi
 
 # 3. Backup, then atomic writes.
 TS="$(date -u +%Y%m%dT%H%M%SZ)"; B_REL=".config/ak-setup/backups/$TS"
 aks_require_contained "$B_REL"
 mkdir -p -- "$H/$B_REL" || die "cannot create the backup dir; nothing was changed"
+backup() { # backup <rel> : copy with its mode into the backup tree at the same relative path, then compare
+  mkdir -p -- "$H/$B_REL/$(dirname "$1")" && cp -p -- "$H/$1" "$H/$B_REL/$1" && cmp -s "$H/$1" "$H/$B_REL/$1" \
+    && [[ "$(stat -c %a -- "$H/$1")" == "$(stat -c %a -- "$H/$B_REL/$1")" ]]
+}
 for rel in "${!ACT[@]}"; do
   [[ "${ACT[$rel]}" == create ]] && continue
-  mkdir -p -- "$H/$B_REL/$(dirname "$rel")"
-  cat -- "$H/$rel" > "$H/$B_REL/$rel" && chmod 600 "$H/$B_REL/$rel" || die "backup of ~/$rel failed; nothing was changed"
-  cmp -s "$H/$rel" "$H/$B_REL/$rel" || die "backup of ~/$rel does not match; nothing was changed"
+  backup "$rel" || die "backup of ~/$rel failed; nothing was changed"
 done
-put() { # put <src> <rel> <mode> : atomic replace or create in the destination directory
+backup "$MAN_REL" || die "backup of the manifest failed; nothing was changed"
+{ if (( ${#creates[@]} )); then printf '%s\n' "${creates[@]}"; fi; } > "$H/$B_REL.created" || die "cannot record the created files; nothing was changed"
+UNDO="cp -a -- '$H/$B_REL/.' '$H/' && (cd -- '$H' && xargs -r -d '\n' rm -f -- < '$H/$B_REL.created')"
+put() { # put <src> <rel> <mode> [expected sha|absent] : atomic write; refuses when the destination changed since planning
   local t; mkdir -p -- "$H/$(dirname "$2")"
   t="$(mktemp "$H/$(dirname "$2")/.ak-setup-upd.XXXXXX")" || return 1
-  cat -- "$1" > "$t" && chmod "$3" "$t" && mv -fT -- "$t" "$H/$2" || { rm -f -- "$t"; return 1; }
+  cat -- "$1" > "$t" && chmod "$3" "$t" || { rm -f -- "$t"; return 1; }
+  if [[ "${4:-}" == absent ]]; then   # create: link(2) never replaces a file that appeared meanwhile
+    ln -T -- "$t" "$H/$2" 2>/dev/null || { rm -f -- "$t"; echo "update-agent-setup: ~/$2 appeared during the update; not overwritten" >&2; return 1; }
+    rm -f -- "$t"; return 0
+  fi
+  if [[ -n "${4:-}" ]] && [[ "$(sha256sum < "$H/$2" | cut -d' ' -f1)" != "$4" ]]; then
+    rm -f -- "$t"; echo "update-agent-setup: ~/$2 changed during the update; not overwritten" >&2; return 1
+  fi
+  mv -fT -- "$t" "$H/$2" || { rm -f -- "$t"; return 1; }
 }
-say "== apply (backup: ~/$B_REL)"
+say "== apply (backup: $H/$B_REL)"
 for rel in "${!ACT[@]}"; do
   case "${ACT[$rel]}" in
-    create|replace) put "$REF/$rel" "$rel" "$(stat -c %a -- "$REF/$rel")" || die "writing ~/$rel failed; restore with: cp -a ~/$B_REL/. ~/";;
-    settings) put "$tmp/settings.next" "$rel" 600 || die "writing ~/$rel failed; restore with: cp -a ~/$B_REL/. ~/";;
+    create|replace) put "$REF/$rel" "$rel" "$(stat -c %a -- "$REF/$rel")" "${PRE[$rel]}" || die "writing ~/$rel failed; $UNDO";;
+    settings) put "$tmp/settings.next" "$rel" 600 "${PRE[$rel]}" || die "writing ~/$rel failed; $UNDO";;
   esac
 done
 for rel in "${!ACT[@]}"; do
   src="$REF/$rel"; [[ "${ACT[$rel]}" == settings ]] && src="$tmp/settings.next"
-  cmp -s "$src" "$H/$rel" || die "verification failed for ~/$rel; restore with: cp -a ~/$B_REL/. ~/"
+  cmp -s "$src" "$H/$rel" || die "verification failed for ~/$rel; $UNDO"
 done
-# 4. Manifest: the reference manifest re-rooted to this home, keeping the recorded line of every KEEP file.
-{ while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; r="${p#"$REF"/}"
-    [[ " ${KEEP[*]} " == *" $r "* ]] && continue; printf '%s  %s\n' "$sha" "$H/$r"; done < "$REF/$MAN_REL"
-  for r in "${KEEP[@]}"; do [[ -n "${OLD[$r]:-}" ]] && printf '%s  %s\n' "${OLD[$r]}" "$H/$r"; done; } > "$tmp/manifest.next"
-cat -- "$H/$MAN_REL" > "$H/$B_REL/manifest.sha256" && chmod 600 "$H/$B_REL/manifest.sha256"
-put "$tmp/manifest.next" "$MAN_REL" 600 || die "writing the manifest failed; restore with: cp -a ~/$B_REL/. ~/"
-say "done: ${#creates[@]} created, ${#replaces[@]} replaced$( [[ -n "$set_note" ]] && echo ", settings merged")"
-say "undo (owner): cp -a ~/$B_REL/. ~/   (then delete any file listed as 'create' above)"
+# 4. Manifest last: verify it, then report.
+put "$tmp/manifest.next" "$MAN_REL" 600 || die "writing the manifest failed; $UNDO"
+cmp -s "$tmp/manifest.next" "$H/$MAN_REL" || die "manifest verification failed; $UNDO"
+say "done: ${#creates[@]} created, ${#replaces[@]} replaced$( [[ -n "$set_note" ]] && echo ", settings merged")$( (( MAN_ONLY )) && echo ", manifest repaired")"
+say "undo (owner): $UNDO"
 say "next: tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests"
