@@ -65,4 +65,6 @@ printf 'acceptance\n' > "$t/task.pem"
 CODEX_BIN=false tooling/agents/run-codex-task.sh SELFTEST-E "$t/task.pem" HEAD >/dev/null 2>"$OUT/e4.stderr"; [[ $? -eq 2 ]] || { ok_e=fail; why+=" task-prompt"; }
 rm -rf "$t"
 res e "$ok_e" "$why"
-echo "selftest: $pass passed, $fail failed"; [[ $fail -eq 0 ]]
+echo "selftest: $pass passed, $fail failed"
+printf 'RESULT: %s/%s at %s (adapter hashes: manifest.txt)\n' "$pass" "$((pass + fail))" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$OUT/SUMMARY.txt"
+[[ $fail -eq 0 ]]
