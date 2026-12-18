@@ -774,3 +774,7 @@ Recommendations are the ones already written in the sources; where none exists, 
 - The 13 PREP-06 Claude review IDs and 13 re-review IDs: titles and severities only in session transcripts.
 - Per-GAP closure (GAP-001..040): dispositions exist, but no per-gap closure check after CP-2 and PREP-04; rows are FIXED-UNVERIFIED.
 - Codex setup review 6: the fix work is now assessed from `ai/prep/setup-redesign/CODEX-REVIEW-6-RESOLUTION.md` and the round14 harness logs only; the code diff itself was not reviewed by this register. Owner decision for round 6 is relayed by the coordinator, not seen first-hand.
+
+| PRB-SD-197 | automated security review of 33ff695, SEC-14 | Setup redesign | medium | Inline-credential redaction does not parse full shell words | `ai/prep/setup-redesign/CODEX-REVIEW-6-RESOLUTION.md` SEC-14 | DEFERRED | no | fix with a shell-word tokenizer |
+| PRB-SD-198 | automated security review of 33ff695, SEC-15 | Setup redesign | medium | Pre-gate command check is a denylist | `ai/prep/setup-redesign/CODEX-REVIEW-6-RESOLUTION.md` SEC-15 | DEFERRED | no | replace with allowlist |
+| PRB-SD-199 | automated security review of 33ff695, SEC-16 | Setup redesign | medium | Gate success inferred from response shape | `ai/prep/setup-redesign/CODEX-REVIEW-6-RESOLUTION.md` SEC-16 | DEFERRED | no | treat returnCodeInterpretation/unknown fields as unknown |

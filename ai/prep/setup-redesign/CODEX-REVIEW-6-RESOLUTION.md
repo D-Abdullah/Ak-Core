@@ -78,3 +78,14 @@ them before the dependent feature is relied on.
   residual risk.
 - Pending: Codex is not re-run (round 6 was the last round). The independent review of this change set is the owner's
   call.
+
+## Known issues added after 33ff695 (automated security review, MEDIUM; deferred under the owner's round-6 policy)
+
+| ID | Location | Issue | Status |
+|---|---|---|---|
+| SEC-14 | `daily-report/scripts/lib/redact.mjs` | Inline-credential value is not parsed as a full shell word (escaped quotes, `$'...'`, adjacent fragments, unterminated quotes) | DEFERRED (known issue) |
+| SEC-15 | `daily-report/scripts/lib/ledger.mjs` | Commands before a gate use a denylist (`exit`, `exec`, ...); `command`, `builtin` or redirection-led segments can still precede a gate. Fix: allowlist | DEFERRED (known issue) |
+| SEC-16 | `daily-report/scripts/hooks/on-commit.mjs` | Success inferred from response shape; a non-empty `returnCodeInterpretation` or unknown status field should mean unknown | DEFERRED (known issue) |
+
+Impact: local worklog evidence accuracy and redaction depth only; no file loss and no boundary break. The daily-report
+validator still requires owner review before any report is sent (`autoSend: false`).
