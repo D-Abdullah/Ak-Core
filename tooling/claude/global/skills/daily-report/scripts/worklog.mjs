@@ -320,7 +320,8 @@ function main() {
     const days = want ? [want] : [...wl.days.keys()].sort().reverse();
     if (flag("json")) {
       const out = days.map((d) => ({ day: d, entries: (wl.days.get(d) ?? []).map(parseEntry) }));
-      console.log(redactSecrets(JSON.stringify(out, null, 2)));
+      // SEC-11: mask each string BEFORE JSON escaping; escaped quotes would hide a secret from the patterns.
+      console.log(JSON.stringify(out, (k, v) => (typeof v === "string" ? redactSecrets(v) : v), 2));
       return;
     }
     for (const d of days) {

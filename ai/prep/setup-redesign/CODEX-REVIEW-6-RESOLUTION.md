@@ -41,6 +41,20 @@ not committed.
 | SEC-08 | medium | `headCommit` masks secret shapes in the full subject before it truncates to 120 characters | "SEC-08: a token cut by the 120-character subject limit is still fully masked" |
 | SEC-09 | medium | A gate's exit status counts only when it can be attributed to the gate. The gate must have run (not after `\|\|` and not in a pipeline), must not be backgrounded, and every later command must be joined only by `&&`. A line with a subshell, `$(` or a backtick is not attributable. `run_in_background: true` means unknown, and nothing is recorded. This also fixes R-113 | "SEC-09/R-113: only an attributable exit status becomes gate evidence" (with a positive control) |
 
+## Security review of 732ff56 (SEC-10..SEC-13), 2026-12-18
+
+Run log: `ai/prep/evidence/setup-redesign/round15/test-run.log` (162/162, real age 1.2.1). The four tests are in
+`tooling/tests/test-daily-report-review6.mjs`: 12/12 pass on the working tree; on the 732ff56 skill (`git archive 732ff56`)
+exactly these four fail (8 pass, 4 fail). Review-5 tests 11/11 and 9/9, review-6 setup checks 2/2, self-tests guard
+272/0, hooks 205/0, rules 52/0, keyring 47/0.
+
+| ID | Sev | Issue | Fix | Test |
+|---|---|---|---|---|
+| SEC-10 | medium | Inline-credential pattern lost the `\S{6,}` fallback: an unterminated quote, an embedded quote or `$'...'` value escaped masking and V5 | Value alternatives are now `(?:"[^"\n]{6,}"|'[^'\n]{6,}'|\S{6,})` | "SEC-10: inline credentials with an unterminated quote, an embedded quote or $'...' are masked and fail V5" |
+| SEC-11 | medium | `worklog list --json` masked secrets after `JSON.stringify`, so escaped quotes hid a quoted secret from the patterns | Each string is masked by a `JSON.stringify` replacer before escaping | "SEC-11: worklog list --json masks a quoted secret that JSON escaping would hide" |
+| SEC-12 | medium | Any PostToolUse Bash object result counted as success, including a backgrounded task or an unknown shape | Success only for a finished-result shape (`stdout` and `stderr` strings, not interrupted) with no truthy `*background*` key; anything else is unknown (null) | "SEC-12: a backgrounded or unknown Bash result shape is never success evidence" |
+| SEC-13 | medium | A gate after a `;`-joined or status-changing command (`trap 'exit 0' EXIT; pnpm test`) counted as evidence | Every earlier command must be joined by `&&` or be an allowlisted `cd`; `exit`, `exec`, `return`, `trap`, `set`, `eval`, `source` or `.` before the gate disqualifies the line | "SEC-13: a gate after a status-changing or ;-joined command is not evidence" |
+
 ## Known issues (deferred, owner decision 2026-12-18)
 
 These findings were not fixed in this round, by owner decision. They stay open, and a later change must address

@@ -1,5 +1,28 @@
 # Setup redesign — handoff (2026-12-17 22:12 Cairo)
 
+## Update 2026-12-18 ~15:20 Cairo (owner decisions) — supersedes every install command below
+- Owner APPROVED all of `CRs.md` as proposed (questions window): CR-SD-01..08, CONFLICT-SD-01..05; CR-SD-04 resolves
+  CONFLICT-SD-06 with option 2 (approve CR-SD-04 + project delta, install with `--enable-accept-edits`).
+- Applied by the agent (uncommitted): `AK-CORE.md`, `AK-CORE-CATALOG.md`, `ai/prep/DECISIONS.md` (PD-017),
+  `tooling/agents/README.md`, `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/`, this folder.
+- NOT applied (agent edits denied by permission rules + `guard-paths`): `CLAUDE.md:8`, `.claude/settings.json`,
+  `.claude/settings.local.json`. Exact edits: `ai/prep/setup-redesign/CR-SD-05-owner.patch` (checked with
+  `git apply --check`). Open: CR-SD-05 row 9 (CATALOG agent/skill rows) recorded as CONFLICT-SD-07 in `CRs.md`.
+
+### Owner sequence (exact; real flags checked with `--help` 2026-12-18)
+0. Apply the protected edits (owner terminal, repo root):
+   `git apply ai/prep/setup-redesign/CR-SD-05-owner.patch && bash .claude/hooks/tests/test-hooks.sh`
+   (expect `hook tests: 205 passed, 0 failed`), then commit on the branch.
+1. Close every Claude Code, Claude Desktop and Codex session; install the AppArmor `bwrap` profile (DESIGN §6 step 0).
+2. Backup: `tooling/backup-agent-setup.sh --age-identity <usb-mount>/ak-id.txt`
+   (the backup script takes the identity; the installer has no `--fresh` and no `--age-identity` in v8).
+3. Move aside: `bash ~/backups/ak-setup/<UTC>/MOVE-ASIDE.txt`
+4. Install: `tooling/install-agent-setup.sh --with-codex --enable-accept-edits`
+   (optional first: the same with `--dry-run`; it refuses `--enable-accept-edits` until step 0 is done).
+5. Validator: `tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests`
+6. Logins: `claude`, `codex` (then `/model` per PD-017), `gh auth login`; then re-run step 5 (AC-07 needs the Codex
+   login). Undo at any point: `bash ~/backups/ak-setup/<UTC>/UNDO.txt`.
+
 ## Update 2026-12-18 (design v8, after Codex review 4) — supersedes the install command below
 - Owner decision: backup script + fresh-only installer; rollback and merge removed (DESIGN §6, CR-SD-06..08).
 - Uncommitted on `claude/project-thread-gg6s06` (base d16871a). Harness round10: 143/143 (`ai/prep/evidence/setup-redesign/round10/`).

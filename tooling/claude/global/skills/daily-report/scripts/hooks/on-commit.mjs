@@ -43,7 +43,13 @@ function exitCodeOf(hook) {
   if (Number.isInteger(explicit)) return explicit;
   const event = hook.hook_event_name ?? hook.hookEventName;
   const tool = hook.tool_name ?? hook.toolName;
-  if (event === "PostToolUse" && tool === "Bash" && resp && typeof resp === "object" && resp.interrupted !== true) return 0;
+  // SEC-12: success is inferred only from the shape of a finished Bash result (stdout and stderr strings, not
+  // interrupted). A result that names a background task, or any other shape, is unknown.
+  if (event === "PostToolUse" && tool === "Bash" && resp && typeof resp === "object") {
+    const backgrounded = Object.keys(resp).some((k) => /background/i.test(k) && resp[k]);
+    const finished = typeof resp.stdout === "string" && typeof resp.stderr === "string" && resp.interrupted !== true;
+    return finished && !backgrounded ? 0 : null;
+  }
   if (event === "PostToolUseFailure") {
     const m = /^Exit code (\d+)/.exec(String(hook.error ?? ""));
     if (m) return Number(m[1]);

@@ -49,4 +49,4 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
 | Before merging significant work, before every gate | `run-codex-review.sh diff origin/main "<scope>"` (+ `independent-reviewer` for auth, money, permissions, migrations, agent configuration) |
 | Documents, plans, change requests | `run-codex-review.sh path "<scope>" <files>` |
 | Second implementer for a task with written acceptance criteria | `run-codex-task.sh <task-id> <prompt-file>` |
-| Interactive back-and-forth with Codex | not provided (no MCP server); write a task or review prompt file instead |
+| Interactive back-and-forth with Codex | owner runs `codex` (interactive default config); not review evidence |

@@ -27,12 +27,19 @@ Three layers, one source of truth in the AK-Core repo. v8 (owner decision after 
 | Q7 | Disable claude.ai connectors/plugins in Code | `disableClaudeAiConnectors: true`, `syncClaudeAiPlugins: false`; per-project re-enable |
 | Q8 | Local plugins = CATALOG TRIAL list, pinned | see §3 |
 | Q9 | One style `ak-report` | `~/.claude/output-styles/ak-report.md`; caveman + explanatory removed |
-| Q10 | `acceptEdits` (confirmed by owner 2026-12-17; **v5: shipped as opt-in**, CONFLICT-SD-06) | Baseline ships `permissions.defaultMode: "default"`; `install-agent-setup.sh --enable-accept-edits` sets `acceptEdits` only when AK-Core `.claude/settings.json` already pins `default` and the gate-approval deny (Codex review R-12). Part 24.8 allows it only inside worktrees, so this needs CR-SD-04; AK-Core `.claude/settings.json` keeps `default` for docs/verification/release phases until the CR is decided |
+| Q10 | `acceptEdits` (confirmed by owner 2026-12-17; **v5: shipped as opt-in**, CONFLICT-SD-06; **2026-12-18: CR-SD-04 approved, CONFLICT-SD-06 resolved with option 2**) | Baseline ships `permissions.defaultMode: "default"`; `install-agent-setup.sh --enable-accept-edits` sets `acceptEdits` only when AK-Core `.claude/settings.json` already pins `default` and the gate-approval deny (Codex review R-12). CR-SD-04 (approved 2026-12-18) adds the user-scope rule to Part 24.8; AK-Core `.claude/settings.json` pins `default` through CR-SD-05 (owner applies `CR-SD-05-owner.patch`), then the owner installs with `--enable-accept-edits` (§6) |
 | Q11 | Fix sandbox | AppArmor `bwrap` profile first (owner runs sudo), `bwrap` probe passes, then `sandbox.enabled: true`; `failIfUnavailable` flips to `true` only after AC-05 passes |
 | Q12 | REVISED 2026-12-17: secrets move to the OS keyring | No secret values in any settings `env` block and no secret-vars file. `gh` keeps its token in its own keyring entry (`gh auth login`). Other tools read tokens at process start through `~/.config/ak-setup/bin/keyring-exec.sh VAR -- cmd` (`secret-tool lookup service ak-setup account VAR`), which exports the value only into that child process; nothing is exported globally. The installer drops the `env` key from an existing `settings.json` (names printed, never values); gitleaks runs on `tooling/` |
 | Q13 | auto-memory + daily-report | `remember` plugin removed; daily-report hooks stay global but generic |
 | Q14 | Desktop + CLI equally | Every setting must work in both; Desktop-only gaps listed in §8 |
 | Q15 | Codex also daily interactive | Default `config.toml` = interactive; reviews/tasks keep isolated profiles via adapters (CR-SD-02) |
+
+**Decisions recorded 2026-12-18 (owner, questions window, ~15:20 Cairo):** every entry of `CRs.md` approved as
+proposed: CR-SD-01..08 and CONFLICT-SD-01..05; CR-SD-04 also resolves CONFLICT-SD-06 with owner option 2 (approve
+CR-SD-04 and the project delta, then install with `--enable-accept-edits`). Applied by the agent in the unprotected
+targets; the protected targets of CR-SD-05 (`CLAUDE.md`, `.claude/settings.json`, `.claude/settings.local.json`) are
+blocked for agents by the permission deny rules and `guard-paths`, so the owner applies `CR-SD-05-owner.patch`
+(status per entry in `CRs.md`).
 
 ## 2. L0 — global Claude (`~/.claude`)
 
@@ -82,7 +89,7 @@ Follows AK-CORE Part 24 exactly; deltas only:
 | `research.config.toml` | kept: read-only + live web search |
 | `review.config.toml` | removed (superseded by `ak-review`) |
 | `AGENTS.md` (≤ 80 lines) | Two modes: interactive helper (follow repo AGENTS.md, never push/merge/approve) and reviewer charter (findings format); AK Default line (D-11); English files |
-| `skills/` | `ak-default-design-system` copy + `evidence-capture` (Codex format), generated from repo. v8: NOT in the install inventory yet (R-81); deferred until the Codex skill format is verified, pending owner confirmation (CR-SD-08) |
+| `skills/` | `ak-default-design-system` copy + `evidence-capture` (Codex format), generated from repo. v8: NOT in the install inventory yet (R-81); deferred until the Codex skill format is verified; deferral confirmed by the owner 2026-12-18 (CR-SD-08) |
 
 ## 6. Backup, move aside, install, undo (v8; owner-run)
 
@@ -105,7 +112,9 @@ old setup aside is a printed owner step.
    the existing managed destinations to `~/backups/ak-setup/<UTC>/moved/` (rc and Desktop files stay in place). Each
    `mv` is followed by a check that the source is gone (`mv -n` can exit 0 without moving), and the file runs with
    `set -e`.
-3. Install: `tooling/install-agent-setup.sh [--with-codex] [--enable-accept-edits] [--approve-keyring VAR=<sha256>]`.
+3. Install: `tooling/install-agent-setup.sh --with-codex --enable-accept-edits [--approve-keyring VAR=<sha256>]`
+   (owner decision 2026-12-18, CONFLICT-SD-06 option 2; `--enable-accept-edits` needs CR-SD-05 applied to the
+   AK-Core `.claude/settings.json` first, else the installer refuses and changes nothing).
    It refuses, changing nothing, when any managed destination of the mode exists, unless it is an empty directory
    (a file, even empty, is never replaced; a symlink is never accepted). Then: lock; inventory check (structure,
    unique destinations, mandatory rows with fixed kind, mode and source, every daily-report file; R-58, R-77, R-81);
@@ -158,17 +167,17 @@ environment, owner-only work dir). A guard pass is never evidence that a command
 | RISK-SD-04 | Guard bypass through shell forms the parser does not model | Accepted as residual: guard is defense in depth only (see above); sandbox, deny rules and the keyring allowlist hold the line; each found bypass gets a regression test in `hooks/tests/test-guard.sh` |
 | RISK-SD-01 | Secrets (Q12 revised): moved to the OS keyring; residual risk = a tool started through `keyring-exec.sh` sees its own token, and an agent could call `secret-tool` | No global export, no settings `env`; deny `Bash(secret-tool lookup *)` in Claude settings and `forbidden` rule in Codex; keyring files denied for Read/Edit; rotate the previously leaked PAT |
 | RISK-SD-02 | Q1 wipe loses sessions/memory | Encrypted backup + documented restore; auto-memory files restorable per project |
-| CR-SD-01 | `tooling/claude/project/`, `tooling/codex/rules/`, `rollback-agent-setup.sh`, `check-agent-setup.sh` not in AK-CORE 3.1 layout (CONFLICT-PREP-008) | Change request for 3.1 (`CRs.md`) |
-| CR-SD-02 | Codex interactive use vs "Codex only via adapters" (AK-CORE.md:2205) | CR: adapters required for review/task evidence; interactive use allowed, its output never counts as independent review |
-| CR-SD-03 | Replace PD-002 (`auto`) with `acceptEdits`; PD-004 model with Pro models | Decision records |
+| CR-SD-01 | `tooling/claude/project/`, `tooling/codex/rules/`, `rollback-agent-setup.sh`, `check-agent-setup.sh` not in AK-CORE 3.1 layout (CONFLICT-PREP-008) | Change request for 3.1 (`CRs.md`). **Owner APPROVED 2026-12-18; applied with CR-SD-06 (backup script, no rollback script).** |
+| CR-SD-02 | Codex interactive use vs "Codex only via adapters" (AK-CORE.md:2205) | CR: adapters required for review/task evidence; interactive use allowed, its output never counts as independent review. **Owner APPROVED 2026-12-18; applied.** |
+| CR-SD-03 | Replace PD-002 (`auto`) with `acceptEdits`; PD-004 model with Pro models | Decision records. **Owner APPROVED 2026-12-18; recorded as PD-017.** |
 | GAP-SD-01 | Desktop app honors `disableClaudeAiConnectors` only from managed settings (Desktop ≥ 6.6395.0) | Owner toggles connectors in Desktop or uses managed settings file |
 | GAP-SD-02 | `effortLevel` ignored at user scope for Opus 5.5 | Set in per-project template (AK-Core + PHP repos) |
-| CR-SD-04 | User-scope `acceptEdits` vs Part 24.8 (acceptEdits only inside worktrees) | CR for 24.8, or owner revisits Q10 |
-| CONFLICT-SD-01 | Context7 as user MCP (AK-CORE.md:2532) vs plugin (CATALOG:729) | Owner chose user MCP (2026-12-17); CATALOG change proposed in `CRs.md` |
-| CONFLICT-SD-02 | Context7 stdio pinned package vs HTTP + API key (24.10) | Owner chose stdio pinned package (2026-12-17); AK-CORE text change proposed in `CRs.md` |
-| CONFLICT-SD-03 | User MCP location `~/.claude/settings.json` (AK-CORE.md:2502) vs `~/.claude.json` (docs, CATALOG Part 12) | CR to fix AK-CORE.md:2502 |
-| CONFLICT-SD-04 | GitHub read-only MCP (AK-CORE.md:2357) vs `gh` CLI in project CLAUDE.md | CR; design keeps `gh` |
-| CONFLICT-SD-05 | `ASSUMPTION` label used but absent from Part 0.1 (CONFLICT-PREP-024) | CR to Part 0.1 |
+| CR-SD-04 | User-scope `acceptEdits` vs Part 24.8 (acceptEdits only inside worktrees) | CR for 24.8, or owner revisits Q10. **Owner APPROVED CR-SD-04 2026-12-18 (CONFLICT-SD-06 option 2); 24.8 text applied.** |
+| CONFLICT-SD-01 | Context7 as user MCP (AK-CORE.md:2532) vs plugin (CATALOG:729) | Owner chose user MCP (2026-12-17); CATALOG change proposed in `CRs.md`. **Owner APPROVED 2026-12-18; CATALOG Parts 7 and 8 applied.** |
+| CONFLICT-SD-02 | Context7 stdio pinned package vs HTTP + API key (24.10) | Owner chose stdio pinned package (2026-12-17); AK-CORE text change proposed in `CRs.md`. **Owner APPROVED 2026-12-18; applied.** |
+| CONFLICT-SD-03 | User MCP location `~/.claude/settings.json` (AK-CORE.md:2502) vs `~/.claude.json` (docs, CATALOG Part 12) | CR to fix AK-CORE.md:2502. **Owner APPROVED 2026-12-18; applied.** |
+| CONFLICT-SD-04 | GitHub read-only MCP (AK-CORE.md:2357) vs `gh` CLI in project CLAUDE.md | CR; design keeps `gh`. **Owner APPROVED 2026-12-18; applied (GitHub MCP DEFERRED to AK3).** |
+| CONFLICT-SD-05 | `ASSUMPTION` label used but absent from Part 0.1 (CONFLICT-PREP-024) | CR to Part 0.1. **Owner APPROVED 2026-12-18; applied.** |
 | RISK-SD-03 | Interactive Codex has no Claude hooks, and execpolicy rules cannot protect file paths | Command rules (`ak-protected.rules`) + workspace-write sandbox + isolated adapters; path write protection via a permission profile stays PLANNED until tested; interactive output never counts as review (CR-SD-02) |
 
 ## 9. Sources (2026-12-17)

@@ -14,7 +14,7 @@ export const SECRET_PATTERNS = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, "private key block"],
   [/\bBearer\s+[A-Za-z0-9._~+/-]{20,}=*/g, "bearer token"],
   // R-111: a credential word may end a longer variable name (CONTEXT7_API_KEY, GH_TOKEN); quoted values count.
-  [/\b[\w-]*?(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|token)["']?\s*[:=]\s*(?:"[^"\n]{6,}"|'[^'\n]{6,}'|[^\s"']{6,})/gi, "inline credential"],
+  [/\b[\w-]*?(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|token)["']?\s*[:=]\s*(?:"[^"\n]{6,}"|'[^'\n]{6,}'|\S{6,})/gi, "inline credential"],
   [/\bgithub_pat_[A-Za-z0-9_]{20,}/g, "GitHub fine-grained token"],
   [/\bPGPASSWORD=\S+/g, "postgres password"],
   [/\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^\s:]+:[^\s@]+@/g, "connection string with a password"],

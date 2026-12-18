@@ -1,25 +1,31 @@
 # Setup redesign — change requests and conflict resolutions (SD-2026-12)
 
-Date: 2026-12-17 · Author: agent (builder, Claude Code) · Every item: status `PROPOSED`. The owner decides; nothing
-below is applied to a protected path or to a source-of-truth document.
+Date: 2026-12-17 · Author: agent (builder, Claude Code) · Every item was `PROPOSED` until the owner decision of
+2026-12-18 recorded below; protected paths are still applied only by the owner.
 Source: `ai/prep/setup-redesign/DESIGN.md` (v3), owner decisions 2026-12-17 (Q10, Context7, Q12 revised, models/styles).
+
+**Owner decision 2026-12-18 (~15:20 Cairo, questions window):** every entry below APPROVED as proposed; CR-SD-04
+also resolves CONFLICT-SD-06 with option 2. The agent recorded the decision and applied the edits on 2026-12-18; it
+approved nothing itself. Protected paths of CR-SD-05 (`CLAUDE.md`, `.claude/settings*.json`) are denied to agents
+(permission deny + `guard-paths`): their exact edits are in `CR-SD-05-owner.patch` for the owner to apply.
 
 | ID | Title | Location | Status |
 |---|---|---|---|
-| CR-SD-01 | Tooling layout for agent setup in AK-CORE 3.1 | `AK-CORE.md:349-351` | PROPOSED |
-| CR-SD-02 | Codex interactive use beside the adapters | `AK-CORE.md:2205`, `AK-CORE.md:2282`, `tooling/agents/README.md` "When to use what" | PROPOSED |
-| CR-SD-03 | Replace PD-002 and PD-004 | `ai/prep/DECISIONS.md:27`, `ai/prep/DECISIONS.md:29` | PROPOSED |
-| CR-SD-04 | `acceptEdits` at user scope vs Part 24.8 | `AK-CORE.md:2467-2474` | PROPOSED |
-| CR-SD-05 | Exact L1 edits in AK-Core (`CLAUDE.md`, `.claude/`) | `CLAUDE.md:8`, `.claude/settings.json`, `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` | PROPOSED |
-| CR-SD-06 | Setup procedure v8: backup script + fresh-only installer, no rollback script | `DESIGN.md` §0, §6; AK-CORE.md 3.1 tooling list (with CR-SD-01) | PROPOSED (owner decision 2026-12-18 recorded; doc edit pending) |
-| CR-SD-07 | Daily-report skill and hooks shipped globally from AK-Core (generic) | `DESIGN.md` §2; `tooling/claude/global/skills/daily-report/`; D-13 | PROPOSED |
-| CR-SD-08 | Codex skills deferred from the install inventory | `DESIGN.md` §5 `skills/` row | PROPOSED (needs owner confirmation) |
-| CONFLICT-SD-01 | Context7: user MCP vs plugin | `AK-CORE.md:2532` vs `AK-CORE-CATALOG.md:729` | PROPOSED resolution |
-| CONFLICT-SD-02 | Context7: stdio pinned package vs HTTP + API key | `AK-CORE.md:2532` | PROPOSED resolution |
-| CONFLICT-SD-03 | User-scope MCP location | `AK-CORE.md:2502` | PROPOSED resolution |
-| CONFLICT-SD-04 | GitHub: read-only MCP vs `gh` CLI | `AK-CORE.md:755, 2290, 2359` vs `CLAUDE.md` tool routing | PROPOSED resolution |
-| CONFLICT-SD-05 | `ASSUMPTION` label missing from Part 0.1 | `AK-CORE.md:82` | PROPOSED resolution |
-| CONFLICT-SD-06 | Owner Q10 (`acceptEdits` at user scope) vs Codex review R-12 | `DESIGN.md` §1 Q10 | PROPOSED resolution |
+| CR-SD-01 | Tooling layout for agent setup in AK-CORE 3.1 | `AK-CORE.md:349-351` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 3.1 (merged with CR-SD-06) |
+| CR-SD-02 | Codex interactive use beside the adapters | `AK-CORE.md:2205`, `AK-CORE.md:2282`, `tooling/agents/README.md` "When to use what" | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 23.1, 23.3, `tooling/agents/README.md` |
+| CR-SD-03 | Replace PD-002 and PD-004 | `ai/prep/DECISIONS.md:27`, `ai/prep/DECISIONS.md:29` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `ai/prep/DECISIONS.md` (PD-017) |
+| CR-SD-04 | `acceptEdits` at user scope vs Part 24.8 | `AK-CORE.md:2467-2474` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.8 |
+| CR-SD-05 | Exact L1 edits in AK-Core (`CLAUDE.md`, `.claude/`) | `CLAUDE.md:8`, `.claude/settings.json`, `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` (rows 6-8); rows 1-5, 10 OWNER-APPLY (`CR-SD-05-owner.patch`); row 9 partly, rest CONFLICT-SD-07 |
+| CR-SD-06 | Setup procedure v8: backup script + fresh-only installer, no rollback script | `DESIGN.md` §0, §6; AK-CORE.md 3.1 tooling list (with CR-SD-01) | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 3.1, `DESIGN.md` §0, §6 |
+| CR-SD-07 | Daily-report skill and hooks shipped globally from AK-Core (generic) | `DESIGN.md` §2; `tooling/claude/global/skills/daily-report/`; D-13 | APPROVED by owner 2026-12-18 (questions window); APPLIED in `tooling/claude/global/skills/daily-report/`, `tooling/claude/global/settings.baseline.json` (already present; untouched in this pass) |
+| CR-SD-08 | Codex skills deferred from the install inventory | `DESIGN.md` §5 `skills/` row | APPROVED by owner 2026-12-18 (questions window): deferral confirmed; APPLIED in `DESIGN.md` §5 |
+| CONFLICT-SD-01 | Context7: user MCP vs plugin | `AK-CORE.md:2532` vs `AK-CORE-CATALOG.md:729` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE-CATALOG.md` Parts 7, 8 |
+| CONFLICT-SD-02 | Context7: stdio pinned package vs HTTP + API key | `AK-CORE.md:2532` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.10 |
+| CONFLICT-SD-03 | User-scope MCP location | `AK-CORE.md:2502` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.9 |
+| CONFLICT-SD-04 | GitHub: read-only MCP vs `gh` CLI | `AK-CORE.md:755, 2290, 2359` vs `CLAUDE.md` tool routing | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 6.2, 23.4, 24.x routing block, `AK-CORE-CATALOG.md` Part 8 |
+| CONFLICT-SD-05 | `ASSUMPTION` label missing from Part 0.1 | `AK-CORE.md:82` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 0.1 |
+| CONFLICT-SD-06 | Owner Q10 (`acceptEdits` at user scope) vs Codex review R-12 | `DESIGN.md` §1 Q10 | RESOLVED with owner option 2 (2026-12-18); install uses `--enable-accept-edits` after CR-SD-05 owner patch |
+| CONFLICT-SD-07 | CR-SD-05 row 9 has no exact proposed text | `AK-CORE-CATALOG.md` Parts 7, 11 | OPEN (recorded 2026-12-18 by the agent; needs exact rows) |
 
 ---
 
@@ -47,7 +53,9 @@ homes with stub `age` binaries (no encryption); real `age` is unproven until ins
 - **Reason:** owner Q2 (canonical config in AK-Core); the redesign adds `project/`, `rules/`, the rollback script and
   the acceptance-check validator. Records CONFLICT-PREP-008 resolution. `tooling/setup/` from DESIGN v2 is not needed:
   everything fits under existing folders.
-- **Status:** PROPOSED.
+- **Status:** APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 3.1 (validators line, `claude/`
+  and `codex/` lines verbatim). Merged with the later approved CR-SD-06: the `rollback-agent-setup.sh` line became
+  `backup-agent-setup.sh`, and the installer line drops `--fresh`/wipe (v8 has no rollback script and no wipe).
 
 ## CR-SD-02 — Codex interactive use beside the adapters
 
@@ -65,7 +73,8 @@ homes with stub `age` binaries (no encryption); real `age` is unproven until ins
   evidence."
 - **README row:** "Interactive back-and-forth with Codex | owner runs `codex` (interactive default config); not review evidence".
 - **Reason:** owner Q15 (Codex also daily interactive). Keeps the review/task isolation that makes Codex an independent reviewer.
-- **Status:** PROPOSED.
+- **Status:** APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` (23.1 Codex row, 23.3 modes
+  paragraph; now lines 2206 and 2283) and `tooling/agents/README.md` (row "Interactive back-and-forth with Codex").
 
 ## CR-SD-03 — Replace PD-002 and PD-004
 
@@ -81,7 +90,8 @@ homes with stub `age` binaries (no encryption); real `age` is unproven until ins
   re-login and written to `~/.codex/{config,ak-review.config,ak-task.config}.toml`. Supersedes PD-002 items 1a, 5a, 6a
   and PD-004." Mark PD-002 (items 1a, 5a, 6a) and PD-004 "superseded by PD-0xx".
 - **Reason:** owner Q5, Q6, Q10, Q11 answers; PD-004 revisit trigger (paid plan) has fired.
-- **Status:** PROPOSED.
+- **Status:** APPROVED by owner 2026-12-18 (questions window); APPLIED in `ai/prep/DECISIONS.md` (new row PD-017;
+  PD-002 items 1a, 5a, 6a and PD-004 marked superseded by PD-017).
 
 ## CR-SD-04 — `acceptEdits` at user scope vs Part 24.8
 
@@ -98,7 +108,8 @@ homes with stub `age` binaries (no encryption); real `age` is unproven until ins
 - **Option B:** keep 24.8 unchanged and set user scope to `default` (owner revisits Q10).
 - **Reason:** owner Q10 (2026-12-17); Part 24.8 allows `acceptEdits` only inside worktrees. With the project pin,
   AK-Core sessions still start in `default`.
-- **Status:** PROPOSED (recommendation: accept, because the project pin keeps 24.8 behaviour inside AK-Core).
+- **Status:** APPROVED by owner 2026-12-18 (questions window; main text, not Option B); APPLIED in `AK-CORE.md` 24.8
+  (paragraph below the table). Also resolves CONFLICT-SD-06 (option 2).
 
 ## CR-SD-05 — Exact L1 edits in AK-Core
 
@@ -122,7 +133,18 @@ after approval. Canonical sources are in `tooling/claude/project/`.
 
 Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claude/hooks/tests/test-hooks.sh` and
 `tooling/validators/check-agent-setup.sh --run-project-hook-tests`. Rollback: `git revert` of the commit.
-**Status:** PROPOSED.
+**Status:** APPROVED by owner 2026-12-18 (questions window). Per row (current text checked first; every row matched):
+
+| # | Result |
+|---|---|
+| 6, 7, 8 | APPLIED in `.claude/output-styles/ak-report.md`, `.claude/agents/{codex-dispatcher,ds-tech-auditor,ds-design-auditor}.md`, `.claude/skills/{codex-review,codex-task,independent-ds-qa}/` (byte-identical to `tooling/claude/project/`, `diff -r` clean) |
+| 11 | no edit needed (as written) |
+| 1, 2, 3, 4, 5, 10 | OWNER-APPLY: agent edits of `CLAUDE.md` and `.claude/settings*.json` are denied by the permission deny rules and `guard-paths` (tried 2026-12-18: "denied by your permission settings"); not bypassed. Exact edits in `ai/prep/setup-redesign/CR-SD-05-owner.patch` (`git apply --check` passes). Row 4: the three TRIAL plugins ship `false` as in `settings.delta.json`, because the CR's condition (CATALOG 1.6 inspection and sha in `plugins.lock.json`) is not met (all `PENDING-CATALOG-1.6-INSPECTION`); the installer refuses enabled unpinned plugins |
+| 9 | Context7 part APPLIED through CONFLICT-SD-01 (`AK-CORE-CATALOG.md` Parts 7, 8); agent/skill/`ak-report` rows and plugin shas NOT applied: no exact proposed text and shas pending, see CONFLICT-SD-07 |
+
+Verified 2026-12-18 on a scratch copy of the repository with the patch applied: `install-agent-setup.sh --dry-run
+--with-codex --enable-accept-edits --home <mktemp>` exit 0, "done (dry run): nothing was changed"; on the live
+repository (patch not applied) it refuses: "--enable-accept-edits refused: … must pin defaultMode=default …".
 
 ---
 
@@ -133,7 +155,8 @@ Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claud
 - **Proposed resolution:** user-scope MCP (owner decision 2026-12-17). CATALOG row `plg-context7` → status
   `REMOVED (replaced by mcp-context7)`, new MCP row `mcp-context7`: `@upstash/context7-mcp@4.9.14`, stdio, user scope,
   removal `claude mcp remove --scope user context7`. Canonical entry: `tooling/claude/global/mcp.user.json`.
-- **Status:** PROPOSED.
+- **Status:** APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE-CATALOG.md` (Part 7 `plg-context7`,
+  Part 8 `mcp-context7`).
 
 ## CONFLICT-SD-02 — Context7 transport
 
@@ -145,7 +168,7 @@ Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claud
   Replace the sentence at 2532 with: "User-scope (all projects): Context7 as a stdio MCP server pinned to an exact
   package version (`tooling/claude/global/mcp.user.json`, installed into `~/.claude.json`); an API key, when used,
   comes from the OS keyring at process start."
-- **Status:** PROPOSED.
+- **Status:** APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.10 (User-scope sentence).
 
 ## CONFLICT-SD-03 — User-scope MCP location
 
@@ -153,7 +176,7 @@ Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claud
   docs say `~/.claude.json` holds MCP server configurations (code.claude.com/docs/en/settings.md, VERIFIED 2026-12-17).
 - **Proposed text (2502, "Holds" cell):** "Personal preferences, default model, personal permission extras" and a new
   row "User | `~/.claude.json` (written by Claude Code; installer merges `mcpServers` only) | User-scope MCP servers (Context7)".
-- **Status:** PROPOSED.
+- **Status:** APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.9 (user/project table).
 
 ## CONFLICT-SD-04 — GitHub: read-only MCP vs `gh` CLI
 
@@ -161,7 +184,9 @@ Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claud
 - **Proposed resolution:** keep `gh` (own keyring token, already pinned by the OS package, no extra MCP surface); mark
   the GitHub MCP line `DEFERRED (revisit at AK3 with a read-only token)`. Text for 2290 and 2359: route GitHub to `gh` CLI; for 755 append "Deferred: agents use
   the `gh` CLI with the owner's keyring login until AK3 decides otherwise."
-- **Status:** PROPOSED.
+- **Status:** APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` (6.2 line 755, 23.4 item 1,
+  CLAUDE.md template routing block in 24.x) and `AK-CORE-CATALOG.md` Part 8 (`mcp-github` status DEFERRED). The
+  24.10 `.mcp.json` example block still lists `github`; no exact text was proposed for it (left unchanged).
 
 ## CONFLICT-SD-05 — `ASSUMPTION` label
 
@@ -169,7 +194,7 @@ Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claud
   global `CLAUDE.md`, `ak-report` and design files use `ASSUMPTION` (CONFLICT-PREP-024).
 - **Proposed text (82):** "… `VERIFIED <date> <source>`, `PARTIALLY_VERIFIED`, `UNVERIFIED`, `CONTRADICTORY`,
   `ASSUMPTION` (a stated premise not checked against a source; must name what would verify it)."
-- **Status:** PROPOSED.
+- **Status:** APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 0.1 (line 82).
 
 ## CONFLICT-SD-06 — `acceptEdits` at user scope vs Codex review R-12
 
@@ -180,7 +205,9 @@ Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claud
   only when the AK-Core project settings pin `defaultMode: "default"` and the gate-approval deny (CR-SD-04/05 applied).
 - **Owner options:** (1) keep this opt-in until CR-SD-04 is decided (recommended); (2) approve CR-SD-04 and the project
   delta now, then run with `--enable-accept-edits`; (3) revisit Q10.
-- **Status:** PROPOSED.
+- **Status:** RESOLVED by the owner 2026-12-18 (questions window) with option (2): CR-SD-04 and the project delta
+  approved; install with `--enable-accept-edits` (DESIGN §6, HANDOFF). The project delta is in
+  `CR-SD-05-owner.patch` (owner applies; until then the installer refuses the flag).
 
 ## CR-SD-06 — Setup procedure v8 (owner decision after Codex review 4, 2026-12-18)
 
@@ -191,6 +218,8 @@ Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claud
 - Why: four review rounds (22, 29, 15, 18 findings) did not converge on safe automatic deletion and merge.
 - Impact: re-running the installer on an installed home is refused; later changes (for example
   `sandbox.failIfUnavailable=true`) are owner edits or a new backup + move-aside + install cycle.
+- Status: APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 3.1 tooling list (with CR-SD-01)
+  and `DESIGN.md` §0, §6 (already v8; §6 install step now names `--enable-accept-edits`).
 
 ## CR-SD-07 — Daily-report skill and hooks shipped globally (Q13, Codex review R-81)
 
@@ -200,9 +229,25 @@ Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claud
   its PostToolUse(Bash) and SessionEnd hooks in `settings.baseline.json`. AC-06 checks the files and registrations.
 - Open: the owner sets subject, greeting, area label, sign-off and project labels locally; the cron draft stays an
   owner step.
+- Status: APPROVED by owner 2026-12-18 (questions window); APPLIED in `tooling/claude/global/skills/daily-report/` and
+  `tooling/claude/global/settings.baseline.json` (implemented earlier; not edited in this pass, another worker owns
+  those files).
 
 ## CR-SD-08 — Codex skills deferred (Codex review R-81, second part)
 
 - DESIGN §5 lists Codex skills (`ak-default-design-system`, `evidence-capture`) that the inventory does not install.
 - Proposal: defer until the Codex skill format and location are verified; the owner confirms the deferral or asks for
   them now. Recorded as deferred, not as approved.
+- Status: APPROVED by owner 2026-12-18 (questions window): deferral confirmed; APPLIED in `DESIGN.md` §5 `skills/` row.
+
+## CONFLICT-SD-07 — CR-SD-05 row 9 has no exact proposed text (recorded 2026-12-18 while applying)
+
+- **Location:** `AK-CORE-CATALOG.md` Part 7 (plugin rows) and Part 11.2 (subagents table).
+- **Evidence:** row 9 says "add `spec-reader`, `independent-reviewer`, `codex-dispatcher`, `ds-*`, the five skills,
+  `ak-report`; … plugin shas and removal commands from `plugins.lock.json`". It gives no row text (11.2 has nine
+  columns), does not name "the five skills", and every plugin sha in `tooling/claude/global/plugins.lock.json` is
+  still `PENDING-CATALOG-1.6-INSPECTION`. Writing the rows would mean inventing text the owner has not seen.
+- **Applied so far:** the Context7 part (CONFLICT-SD-01).
+- **Proposed resolution:** the agent drafts the exact rows (from the agent frontmatter in `tooling/claude/project/` and
+  `tooling/claude/global/agents/`) as a follow-up CR for the owner; plugin shas follow the CATALOG 1.6 inspection.
+- **Status:** OPEN.

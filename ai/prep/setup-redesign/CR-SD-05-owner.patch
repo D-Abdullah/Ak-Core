@@ -1,0 +1,55 @@
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -5,7 +5,7 @@
+ - You are the **AK-Core Orchestrator**. In every session, paste or follow `MP-ORCH` (`AK-Core-Master-Prompt.md` Part B): first session → AK0; later sessions → resume from `ai/PROGRESS.json` and `ai/HANDOFF.md`. While stage AK-PREP runs, resume from `ai/prep/HANDOFF.md` instead.
+ - Your global rules (`~/.claude/CLAUDE.md`, `~/.claude/rules/`) still apply. Where they differ, this repository wins:
+   - Grok Build delegation is **off** here until the AK3 ADR. Use Claude subagents or Codex tasks for implementation.
+-  - Codex review is mandatory before any gate and for every significant change. Use `tooling/agents/run-codex-review.sh` (built in AK-PREP PREP-06). Until it exists there is no approved Codex path (direct `codex exec` is denied); use the `independent-reviewer` subagent and record the pending Codex review in `ai/prep/HANDOFF.md`. Store review output under `ai/reviews/` (AK-PREP: `ai/prep/reviews/`).
++  - Codex review is mandatory before any gate and for every significant change. Use `tooling/agents/run-codex-review.sh` (built in PREP-06; see `tooling/agents/README.md`). Direct `codex exec` is denied. If Codex is unavailable (not logged in, quota), use the `independent-reviewer` subagent and record the pending Codex review in `ai/prep/HANDOFF.md`. Store review output under `ai/reviews/` (AK-PREP: `ai/prep/reviews/`).
+   - Evidence: before `ak evidence add` exists (T4.2), write records to `ai/evidence-staging/` (AK-PREP: `ai/prep/evidence/`).
+ - Read the specification through subagents (one per document group, e.g. `spec-reader`) and keep the main context for decisions. Never load all nine files at once.
+ - Phase summaries and questions follow `AK-CORE.md` 2.4: numbered, multiple choice, recommendation first.
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -41,8 +41,10 @@
+       "Edit(/.claude/settings.local.json)",
+       "Edit(/.claude/hooks/**)",
+       "Edit(/governance/**)",
+-      "Edit(/.github/CODEOWNERS)"
+-    ]
++      "Edit(/.github/CODEOWNERS)",
++      "Bash(*ak.js approve*)"
++    ],
++    "defaultMode": "default"
+   },
+   "enabledMcpjsonServers": [
+     "playwright"
+@@ -115,5 +117,16 @@
+         ]
+       }
+     ]
++  },
++  "effortLevel": "high",
++  "outputStyle": "ak-report",
++  "enabledPlugins": {
++    "typescript-lsp@claude-plugins-official": false,
++    "security-guidance@claude-plugins-official": false,
++    "code-review@claude-plugins-official": false,
++    "laravel-boost@claude-plugins-official": false,
++    "php-lsp@claude-plugins-official": false,
++    "data-engineering@claude-plugins-official": false,
++    "playwright@claude-plugins-official": false
+   }
+ }
+--- a/.claude/settings.local.json
++++ b/.claude/settings.local.json
+@@ -1,8 +1 @@
+-{
+-  "enabledPlugins": {
+-    "laravel-boost@claude-plugins-official": false,
+-    "php-lsp@claude-plugins-official": false,
+-    "data-engineering@claude-plugins-official": false,
+-    "playwright@claude-plugins-official": false
+-  }
+-}
++{}

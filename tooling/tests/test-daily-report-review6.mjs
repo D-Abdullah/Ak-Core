@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Regression tests for the daily-report blockers of Codex review 6 (R-106..R-109, R-111, R-112) and the automated
- * security notes SEC-08 and SEC-09 (SEC-09 also covers R-113).
+ * security notes SEC-08..SEC-13 (SEC-09 also covers R-113; SEC-10..13 come from the review of 732ff56).
  *
  * Usage: node tooling/tests/test-daily-report-review6.mjs [<skill-dir>]
  *   <skill-dir> defaults to tooling/claude/global/skills/daily-report in this repository. Pass the skill from an
@@ -161,6 +161,46 @@ const CASES = {
     hook(ctx, ok(r, "git commit -m x"));
     assert(events(ctx, r).some((e) => e.kind === "commit"), "the commit was not recorded (control)");
     assert(grepTree(join(ctx.home, ".claude"), /Z9Z9|ghp_/).length === 0, "part of the token was persisted");
+  },
+
+  "SEC-10: inline credentials with an unterminated quote, an embedded quote or $'...' are masked and fail V5": async (ctx) => {
+    const red = await mod(ctx, "lib/redact.mjs");
+    const { validateReport } = await mod(ctx, "lib/validate.mjs");
+    for (const s of ['TOKEN="qzU1qzU1qzU1', 'password=ab"qzE1qzE1qzE1', "GH_TOKEN=$'qzD1qzD1qzD1'"]) {
+      assert(!/qz[UED]1/.test(red.redactSecrets(s)), `not masked: ${s.slice(0, 12)}...`);
+      const e = { day: today(), project: "a", projectPath: "/nonexistent-project", area: "x", status: "done", shas: [], cmds: [], files: [], metrics: [], autoDraft: false, hasEvidence: true, text: s, line: `- 10:00 · x — ${s} · status:done` };
+      assert(validateReport({ entries: [e], events: [], today: today() }).failures.some((f) => f.rule === "V5"), `V5 did not fire for ${s.slice(0, 12)}...`);
+    }
+  },
+
+  "SEC-11: worklog list --json masks a quoted secret that JSON escaping would hide": (ctx) => {
+    const r = repo(join(ctx.root, "j"));
+    const md = memDir(ctx, r); mkdirSync(md, { recursive: true });
+    writeFileSync(join(md, "worklog.md"), `# Worklog\n\n## ${today()}\n\n- 10:00 · x — set TOKEN="qzJ1qz qzJ2qz" for the run · status:done\n`);
+    const res = spawnSync("node", [join(ctx.skill, "scripts/worklog.mjs"), "list", "--json", `--project=${r}`], { env: { ...process.env, HOME: ctx.home }, encoding: "utf8", cwd: r });
+    assert(res.status === 0 && res.stdout.includes("for the run"), `list --json did not run (control): ${res.stderr.slice(-200)}`);
+    assert(!/qzJ[12]/.test(`${res.stdout}${res.stderr}`), "list --json printed the secret");
+  },
+
+  "SEC-12: a backgrounded or unknown Bash result shape is never success evidence": (ctx) => {
+    const r = repo(join(ctx.root, "b"));
+    const base = { cwd: r, session_id: "s1", hook_event_name: "PostToolUse", tool_name: "Bash" };
+    hook(ctx, { ...base, tool_input: { command: "pnpm test" }, tool_response: { stdout: "", stderr: "", interrupted: false, backgroundTaskId: "bash_1" } });
+    hook(ctx, { ...base, tool_input: { command: "pnpm lint" }, tool_response: { stdout: "", stderr: "", interrupted: false, backgroundedByUser: true } });
+    hook(ctx, { ...base, tool_input: { command: "pnpm build" }, tool_response: {} });
+    const bad = events(ctx, r).filter((e) => e.kind === "command" && e.exitCode === 0);
+    assert(bad.length === 0, `unknown results became evidence: ${bad.map((e) => e.id).join(", ")}`);
+    hook(ctx, { ...base, tool_input: { command: "pnpm typecheck" }, tool_response: { stdout: "ok", stderr: "", interrupted: false } });
+    assert(events(ctx, r).some((e) => e.kind === "command" && e.exitCode === 0 && e.id === "typecheck"), "a finished result was not recorded (control)");
+  },
+
+  "SEC-13: a gate after a status-changing or ;-joined command is not evidence": (ctx) => {
+    const r = repo(join(ctx.root, "t"));
+    for (const c of ["trap 'exit 0' EXIT; pnpm test", "set +e && pnpm test", "echo start; pnpm lint", "eval true && pnpm build"]) hook(ctx, ok(r, c));
+    const bad = events(ctx, r).filter((e) => e.kind === "command" && e.exitCode === 0);
+    assert(bad.length === 0, `unattributable runs became evidence: ${bad.map((e) => e.id).join(", ")}`);
+    hook(ctx, ok(r, "cd . && pnpm typecheck"));
+    assert(events(ctx, r).some((e) => e.kind === "command" && e.exitCode === 0 && e.id === "typecheck"), "an attributable gate was not recorded (control)");
   },
 
   "SEC-09/R-113: only an attributable exit status becomes gate evidence": (ctx) => {

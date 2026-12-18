@@ -151,6 +151,13 @@ export function gateExitAttributable(cmd) {
   const k = segs.findIndex((sg) => GATE_PATTERNS.some((re) => re.test(sg.argv.join(" "))));
   if (k < 0) return false;
   if (["||", "|", "&"].includes(segs[k].before)) return false;
+  // SEC-13: every earlier command must be joined by `&&`, or be an allowlisted `cd`; a command that can end the
+  // shell or change how its status is reported (exit, exec, return, trap, set, eval, source, .) disqualifies the line.
+  for (let i = 0; i < k; i++) {
+    const name = segs[i].argv[0];
+    if (["exit", "exec", "return", "trap", "set", "eval", "source", "."].includes(name)) return false;
+    if (segs[i].after !== "&&" && name !== "cd") return false;
+  }
   for (let i = k; i < segs.length; i++) {
     const after = segs[i].after;
     if (after === null || (after === ";" && i === segs.length - 1)) continue;
