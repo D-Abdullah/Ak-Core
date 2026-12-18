@@ -7,6 +7,24 @@
 - Codex review findings F-01..F-06 fixed (e17c7fa); independent review A1-A7 fixed (24ec9c7, 26/26 tests, mutation
   check); CR-SD-09 rev 2 (b10f91f) waits for owner decisions Q1-Q3. Pending: owner's Codex review of 945f3d4..b10f91f.
 
+## Update 2026-12-18 20:40Z — CR-SD-09 implemented (resume here)
+
+Done (commits b30390f..fb06061, pushed by owner): unattended launcher `tooling/agents/run-unattended.sh` + run-scoped
+PermissionRequest hook + `unattended.config.json` (USD 50 / 800 turns); AC-10 in the validator (FAIL when user scope
+pins no `defaultMode`: CLI >= 2.1.283 starts interactive sessions in auto, CONFLICT-SD-15); safe update mode
+`tooling/update-agent-setup.sh`; operating-model rule in the inventory. Evidence (owner terminal, 20:32Z):
+`test-unattended.sh` 31/31 (also run in session), `test-update-agent-setup.sh` 16/16, update `--dry-run` clean
+(plan: create `.claude/rules/operating-model.md`; manual review: `disableClaudeAiConnectors`, owner keeps `false`),
+owner patch applied, project hook tests 207/207.
+
+Owner next (exact): (1) `git add .claude && git commit -m "chore(setup): apply CR-SD-09 owner patch" && git push`
+(patch applied in the working tree, not committed); (2) add `permissions.disableBypassPermissionsMode: "disable"` to
+`tooling/claude/global/settings.baseline.json` (agent edit refused by the permission system) and commit;
+(3) `tooling/update-agent-setup.sh`; (4) `tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests`
+-> expect AC-08 PASS, AC-10 MANUAL.
+
+Agent next: independent review + Codex review of 945f3d4..HEAD, PR, first live `run-unattended.sh --dry-run`.
+
 ## Owner roadmap (2026-12-18 19:33Z, project chat) — governs the order of all remaining AK-PREP work
 
 AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1 is closed. Order:
