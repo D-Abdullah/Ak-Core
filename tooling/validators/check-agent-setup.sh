@@ -63,21 +63,23 @@ opaque() { printf '%s' "$1" | sha256sum | cut -c1-8; }
 # SD-FIX-01: every external program runs with a hard time limit, stdin closed and its output written to a private file,
 # never to a pipe or command substitution: a child it leaves running (a daemon, an MCP server, an updater) would
 # otherwise hold the pipe open and block the validator forever (observed 2026-12-18 after AC-02, 'claude plugin list').
-# Codex review 2026-12-18 F-02 (revised after independent review A1-A4): the command runs in its own session (setsid,
-# so its process group id is the background pid) with a per-call marker in its environment. A size watchdog polls the
-# captures while it runs and stops the group as soon as one exceeds CAP_KB, so a runaway writer cannot fill the disk
-# before the time limit. After it returns, the whole process group and every process still carrying the marker are
-# killed, so no descendant keeps the capture open or keeps writing (a descendant that both starts a new session and
-# clears its environment is out of reach: residual risk). No ulimit: legitimate writes of the command to other files
-# (logs, updater downloads) must not be cut. An over-cap or unreadable capture is withdrawn and CAPPED_OVERFLOW=1; the
-# real exit status is kept, except that a command that exited 0 returns 125. prc() reads CAPPED_OVERFLOW, not the code.
-CAP_KB=4096; CAPPED_OVERFLOW=0; CAPPED_LAST_ID=
-reap() { local id="$1" pg="$2" pd
-  kill -KILL -- "-$pg" 2>/dev/null
-  for pd in /proc/[0-9]*; do
-    [[ "${pd#/proc/}" == "$$" ]] && continue
-    tr '\0' '\n' 2>/dev/null < "$pd/environ" | grep -qxF "AK_CAPPED_ID=$id" && kill -KILL "${pd#/proc/}" 2>/dev/null
-  done; return 0; }
+# Codex review 2026-12-18 F-02 (revised after independent review A1-A4, and after Codex review F-10 of the same day):
+# the command runs under tooling/lib/ak-reap.py, in its own session (setsid, so its process group id is the background
+# pid). The helper is a child subreaper with the time limit: orphaned descendants are re-parented to it, and when the
+# command ends, times out or the helper is stopped, it kills every descendant found through /proc parent links. No other
+# process's environment is ever read. A size watchdog polls the captures while the command runs and stops it as soon
+# as one exceeds CAP_KB, so a runaway writer cannot fill the disk before the time limit. Afterwards the whole process
+# group is killed as well (residual risk: a descendant that escapes the helper's tree before it adopts it). No ulimit:
+# legitimate writes of the command to other files (logs, updater downloads) must not be cut. An over-cap or unreadable
+# capture is withdrawn and CAPPED_OVERFLOW=1; the real exit status is kept, except that a command that exited 0 returns
+# 125. prc() reads CAPPED_OVERFLOW, not the code.
+CAP_KB=4096; CAPPED_OVERFLOW=0; CAPPED_LAST_PID=
+AK_REAP="${AK_REAP:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)/lib/ak-reap.py}"
+reap() { # reap <helper pid> : stop the helper (it kills its tree), then its whole process group; bounded to ~3 s
+  local pid="$1" i
+  kill -TERM "$pid" 2>/dev/null
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
+  kill -KILL -- "-$pid" 2>/dev/null; return 0; }
 capfin() { # capfin <rc> <file...> : sets CAPPED_OVERFLOW; 125 only when the command itself succeeded
   local rc="$1" f sz; shift; CAPPED_OVERFLOW=0
   for f in "$@"; do
@@ -88,25 +90,25 @@ capfin() { # capfin <rc> <file...> : sets CAPPED_OVERFLOW; 125 only when the com
   done
   (( CAPPED_OVERFLOW && rc == 0 )) && rc=125
   return "$rc"; }
-crun() { # crun <id> <seconds> <capture file> [<capture file 2> or ''] <command...> : stdio redirected by the caller
-  local id="$1" t="$2" c1="$3" c2="$4" pid rc f sz; shift 4
-  AK_CAPPED_ID="$id" setsid timeout -k 5 "$t" "$@" & pid=$!
+crun() { # crun <seconds> <capture file> [<capture file 2> or ''] <command...> : stdio redirected by the caller
+  local t="$1" c1="$2" c2="$3" pid rc f sz; shift 3
+  setsid "${PY:-python3}" -I "$AK_REAP" "$t" "$@" & pid=$!; CAPPED_LAST_PID="$pid"
   while kill -0 "$pid" 2>/dev/null; do
     for f in "$c1" "$c2"; do
       [[ -n "$f" ]] || continue
-      sz="$(stat -c %s -- "$f" 2>/dev/null)" && (( sz > CAP_KB * 1024 )) && { reap "$id" "$pid"; break 2; }
+      sz="$(stat -c %s -- "$f" 2>/dev/null)" && (( sz > CAP_KB * 1024 )) && { reap "$pid"; break 2; }
     done
     sleep 0.2
   done
-  wait "$pid"; rc=$?; reap "$id" "$pid"; return "$rc"; }
-capped() { # capped <seconds> <out file> <command...> : exit status of the command (124/137 time-out); see capfin
-  local t="$1" o="$2" id rc; shift 2; id="$$-$RANDOM$RANDOM"; CAPPED_LAST_ID="$id"
-  crun "$id" "$t" "$o" '' "$@" </dev/null >"$o" 2>&1; rc=$?
+  wait "$pid"; rc=$?; reap "$pid"; return "$rc"; }
+capped() { # capped <seconds> <out file> <command...> : exit status of the command (124 time-out); see capfin
+  local t="$1" o="$2" rc; shift 2
+  crun "$t" "$o" '' "$@" </dev/null >"$o" 2>&1; rc=$?
   capfin "$rc" "$o"
 }
 capped1() { # capped1 <seconds> <out file> <command...> : like capped, but stdout only (stderr to <out file>.err), for
-  local t="$1" o="$2" id rc; shift 2; id="$$-$RANDOM$RANDOM"; CAPPED_LAST_ID="$id"   # machine-read output (JSON)
-  crun "$id" "$t" "$o" "$o.err" "$@" </dev/null >"$o" 2>"$o.err"; rc=$?
+  local t="$1" o="$2" rc; shift 2   # machine-read output (JSON)
+  crun "$t" "$o" "$o.err" "$@" </dev/null >"$o" 2>"$o.err"; rc=$?
   capfin "$rc" "$o" "$o.err"
 }
 prc() { if (( CAPPED_OVERFLOW )); then printf 'output over %s KiB or unreadable' "$CAP_KB"; return; fi
@@ -529,8 +531,11 @@ jq -e '(.max_budget_usd | type == "number" and . > 0) and (.max_turns | type == 
   and (.claude_version_pin | type == "string" and length > 0)' "$REPO/tooling/agents/unattended.config.json" >/dev/null 2>&1 \
   || d10+=("tooling/agents/unattended.config.json: budget, turns or version pin not set")
 if insp "$PROJ/.claude/settings.json"; then
-  jq -e '[.permissions.deny[]? | select(test("^(Edit|Write)\\(\\.github/workflows/"))] | length >= 2' "$PROJ/.claude/settings.json" >/dev/null 2>&1 \
-    || p10+=("project settings do not deny Edit/Write of .github/workflows/** (owner patch CR-SD-09-owner.patch)")
+  # Both exact rules, each on its own (Codex F-05, review F8); either spelling, relative or root-anchored, is accepted.
+  for t10 in Edit Write; do
+    jq -e --arg t "$t10" '(.permissions.deny // []) as $d | ($d | index("\($t)(.github/workflows/**)")) != null or ($d | index("\($t)(/.github/workflows/**)")) != null' \
+      "$PROJ/.claude/settings.json" >/dev/null 2>&1 || p10+=("project settings do not deny $t10(.github/workflows/**) (owner patch)")
+  done
 fi
 grep -qxF '^\.github/workflows/' "$PROJ/.claude/hooks/protected-paths.conf" 2>/dev/null \
   || p10+=("guard-paths does not protect .github/workflows/ (owner patch)")
@@ -538,7 +543,7 @@ grep -qxF '^\.github/workflows/' "$PROJ/.claude/hooks/protected-paths.conf" 2>/d
   || p10+=("user settings lack permissions.disableBypassPermissionsMode=disable (installer --update, CR-SD-09 4.3)")
 if (( ${#d10[@]} )); then r AC-10 FAIL "${d10[*]}"
 elif (( ${#p10[@]} )); then r AC-10 PENDING "launcher, hook and budget present; no auto/bypass/dontAsk default; open: ${p10[*]}"
-else r AC-10 MANUAL "launcher, hook and budget present; no auto/bypass/dontAsk default; workflows protected; bypass disabled. Live: tooling/agents/run-unattended.sh --dry-run, then one headless run that calls tooling/agents/run-codex-review.sh on a fixture and stores a schema-valid review"; fi
+else r AC-10 MANUAL "launcher, hook and budget present; no auto/bypass/dontAsk default; agent Edit/Write of workflows denied; bypass disabled. Not checked here: main protected on GitHub and workflows without secrets (the launcher checks both and withholds the push grant otherwise). Live: tooling/agents/run-unattended.sh --dry-run, then one headless run that calls tooling/agents/run-codex-review.sh on a fixture and stores a schema-valid review"; fi
 
 # AC-09 — Desktop parity: needs a Desktop Code tab session.
 r AC-09 MANUAL "from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file"

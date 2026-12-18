@@ -105,8 +105,12 @@ if [[ -f "$H/$S_REL" && ! -L "$H/$S_REL" ]]; then
     ACT[$S_REL]=settings; PRE[$S_REL]="$(sha256sum < "$H/$S_REL" | cut -d' ' -f1)"
   fi
   manual="$(jq -r --slurpfile c "$H/$S_REL" '
-    def keys2: [paths(scalars) | map(tostring) | join(".")];
-    (keys2 - ($c[0] | keys2)) | map(select((startswith("permissions.deny") or . == "permissions.disableBypassPermissionsMode") | not)) | .[]' "$REF/$S_REL" 2>/dev/null | head -20)"
+    # Every baseline leaf whose path is missing or whose value differs in the live file (review F9); arrays compare
+    # as whole values; keys the merge applies are left out.
+    def leaves: [paths(type != "object") as $p | {k: ($p | map(tostring) | join(".")), v: getpath($p)}];
+    ($c[0] | leaves | map({(.k): .v}) | add // {}) as $cur
+    | leaves[] | select(.k != "permissions.deny" and .k != "permissions.disableBypassPermissionsMode")
+    | . as $l | select(($cur | has($l.k) | not) or $cur[$l.k] != $l.v) | $l.k' "$REF/$S_REL" 2>/dev/null | head -20)"
 fi
 
 say "== plan"
@@ -115,7 +119,7 @@ for r in "${replaces[@]}"; do say "replace  ~/$r"; done
 [[ -n "$set_note" ]] && say "merge    ~/$S_REL ($set_note)"
 for r in "${gone[@]}"; do say "left     ~/$r (no longer in the inventory; not deleted)"; done
 say "unchanged: $same managed file(s)"
-[[ -z "$manual" ]] || { say "manual review (baseline settings not applied by the update):"; printf '  %s\n' $manual; }
+[[ -z "$manual" ]] || { say "manual review (baseline settings that differ and are not applied by the update):"; printf '%s\n' "$manual" | sed 's/^/  /'; }
 # Desired manifest: the reference manifest re-rooted to this home, keeping the recorded line of every KEEP file.
 # Any difference from the live manifest is an update action (retired files, an interrupted earlier update) (F-09).
 { while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; r="${p#"$REF"/}"

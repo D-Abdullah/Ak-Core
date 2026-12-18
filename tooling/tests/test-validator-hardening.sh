@@ -17,6 +17,7 @@ chk() { local name="$1"; shift; if "$@"; then ok "$name"; else no "$name"; fi; }
 sed -n '/^CAP_KB=/,/^safev()/p' "$V" > "$S/helpers.sh"
 grep -q '^capped1()' "$S/helpers.sh" || { echo "helpers not found in $V" >&2; exit 2; }
 # shellcheck disable=SC1091
+PY="$(PATH=/usr/local/bin:/usr/bin:/bin command -v python3)"; AK_REAP="$REPO/tooling/lib/ak-reap.py"
 source "$S/helpers.sh"
 CAP_KB=64   # small cap for the tests
 
@@ -34,15 +35,23 @@ sleep 1; sz1=$(stat -c %s "$S/o1"); sleep 1; sz2=$(stat -c %s "$S/o1")
 chk "F-02: runaway descendant -> non-zero exit + overflow flag (got $rc)" test "$rc" != 0 -a "$CAPPED_OVERFLOW" = 1
 chk "F-02: finished within 10 s (took ${dt}s)" test "$dt" -le 10
 chk "F-02: capture withdrawn and not growing after return ($sz1 -> $sz2 bytes)" test "$sz1" = 0 -a "$sz2" = 0
-chk "F-02: no process left carrying this call's marker" bash -c '! grep -lzx "AK_CAPPED_ID=$1" /proc/[0-9]*/environ 2>/dev/null | grep -q .' _ "$CAPPED_LAST_ID"
+chk "F-02: no process of the runaway script left" bash -c '! pgrep -fx "bash $1" >/dev/null' _ "$S/runaway.sh"
 
 # F-02c (independent review A5): a slow writer far below the cap survives the command unless it is reaped.
 printf '#!/usr/bin/env bash\n( while :; do echo tick; sleep 0.2; done ) &\nexit 0\n' > "$S/slow.sh"; chmod +x "$S/slow.sh"
-capped 10 "$S/o3" "$S/slow.sh"; rc=$?; id3="$CAPPED_LAST_ID"
+capped 10 "$S/o3" "$S/slow.sh"; rc=$?
 s1=$(stat -c %s "$S/o3"); sleep 1; s2=$(stat -c %s "$S/o3")
 chk "F-02: slow writer below the cap -> exit 0, not overflow (rc=$rc)" test "$rc" = 0 -a "$CAPPED_OVERFLOW" = 0
 chk "F-02: slow writer reaped, capture stops growing ($s1 -> $s2)" test "$s1" = "$s2"
-chk "F-02: no survivor with this call's marker" bash -c '! grep -lzx "AK_CAPPED_ID=$1" /proc/[0-9]*/environ 2>/dev/null | grep -q .' _ "$id3"
+chk "F-02: no survivor of the slow writer" bash -c '! pgrep -fx "bash $1" >/dev/null' _ "$S/slow.sh"
+# Codex F-10: a descendant that starts its own session (out of the process group) and clears its environment is
+# re-parented to the subreaper helper and killed too; the validator never reads another process's environment.
+printf '#!/usr/bin/env bash\nsetsid env -i /bin/sleep 301 &\nexit 0\n' > "$S/escape.sh"; chmod +x "$S/escape.sh"
+capped 10 "$S/o8" "$S/escape.sh"
+chk "F-10: new-session, env-clearing descendant is killed" bash -c '! pgrep -fx "/bin/sleep 301" >/dev/null'
+chk "F-10: the validator reads no /proc/<pid>/environ" bash -c '! grep -qE "/proc/[^ ]*/environ" "$1"' _ "$V"
+t0=$SECONDS; capped 2 "$S/o9" /bin/sleep 30; rc=$?; dt=$((SECONDS - t0))
+chk "F-10: time limit enforced by the helper (rc=$rc in ${dt}s)" test "$rc" = 124 -a "$dt" -le 6
 # A4: a descendant that clears its environment but stays in the process group is still killed.
 printf '#!/usr/bin/env bash\nenv -i /bin/sleep 300 &\nexit 0\n' > "$S/envi.sh"; chmod +x "$S/envi.sh"
 capped 10 "$S/o4" "$S/envi.sh"

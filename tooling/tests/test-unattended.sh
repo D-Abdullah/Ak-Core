@@ -9,15 +9,15 @@ S="$(mktemp -d "${TMPDIR:-/tmp}/ua-test.XXXXXX")" || exit 2
 trap 'rm -rf -- "$S"' EXIT
 n=0; bad=0; BR=agent/claude/t1
 chk() { local name="$1"; shift; n=$((n+1)); if "$@"; then echo "PASS [$n] $name"; else bad=$((bad+1)); echo "FAIL [$n] $name"; fi; }
-req() { jq -cn --arg t "$1" --arg c "$2" '{hook_event_name:"PermissionRequest",tool_name:$t,tool_input:{command:$c}}'; }
+req() { jq -cn --arg t "$1" --arg c "$2" --arg d "${REQ_CWD:-$S/hr}" '{hook_event_name:"PermissionRequest",cwd:$d,tool_name:$t,tool_input:{command:$c}}'; }
 # Hook fixture: a throwaway clone (ROOT), its HEAD as the launch commit, and a fake home with a Codex configuration
 # whose digest the launcher would record.
 git clone -q --no-hardlinks "$REPO" "$S/hr" 2>/dev/null || { echo "clone failed" >&2; exit 2; }
 HR="$S/hr"; HLC="$(git -C "$HR" rev-parse HEAD)"; FH="$S/fakehome"
 mkdir -p "$FH/.codex/rules"; for f in config.toml ak-review.config.toml AGENTS.md rules/ak-protected.rules; do printf 'x\n' > "$FH/.codex/$f"; done
 ( cd "$FH" && sha256sum .codex/config.toml .codex/ak-review.config.toml .codex/AGENTS.md .codex/rules/ak-protected.rules ) > "$S/cx"
-PUSHG=1
-decide() { local o; o="$(req "$1" "$2" | HOME="$FH" bash "$H" "${3:-$BR}" "$HLC" "$PUSHG" "$HR" "$S/cx")"
+PURL="$(git -C "$HR" remote get-url --push origin)"; PUSHG=1
+decide() { local o; o="$(req "$1" "$2" | HOME="$FH" bash "$H" "${3:-$BR}" "$HLC" "$PUSHG" "$HR" "$S/cx" "$PURL")"
   if [[ -z "$o" ]]; then echo none; else printf '%s' "$o" | jq -r '.hookSpecificOutput.decision.behavior // "invalid"' 2>/dev/null || echo invalid; fi; }
 allow() { [[ "$(decide Bash "$1" "${2:-$BR}")" == allow ]]; }
 none() { [[ "$(decide "${2:-Bash}" "$1")" == none ]]; }
@@ -62,10 +62,28 @@ chk "deny: push without the push grant" none "git push -u origin $BR"
 chk "deny: draft-PR wrapper without the push grant" none 'tooling/agents/open-draft-pr.sh'
 chk "allow: review without the push grant" allow 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
 PUSHG=1
-out_for() { printf '%s' "$1" > "$S/in.json"; HOME="$FH" bash "$H" "$2" "$HLC" 1 "$HR" "$S/cx" < "$S/in.json" | wc -c; }
+out_for() { printf '%s' "$1" > "$S/in.json"; HOME="$FH" bash "$H" "$2" "$HLC" 1 "$HR" "$S/cx" "$PURL" < "$S/in.json" | wc -c; }
 chk "deny: invalid run branch argument" test "$(out_for "$(req Bash 'git push origin main')" main)" = 0
 chk "deny: malformed JSON" test "$(out_for 'not json' "$BR")" = 0
-chk "deny: missing digest argument" test "$(req Bash "git push origin $BR" | bash "$H" "$BR" "$HLC" 1 "$HR" | wc -c)" = 0
+chk "deny: missing digest and URL arguments" test "$(req Bash "git push origin $BR" | bash "$H" "$BR" "$HLC" 1 "$HR" | wc -c)" = 0
+# Review F5: approvals need the hook cwd to be the repository root (a look-alike tree elsewhere is not enough).
+REQ_CWD="$S"; chk "deny: request from another working directory" none 'tooling/agents/run-codex-review.sh diff 945f3d4 x'; unset REQ_CWD
+# Review F2: a push is approved only while nothing redirects it.
+git -C "$HR" config remote.origin.push "+refs/heads/$BR:refs/heads/main"
+chk "deny: push while remote.origin.push rewrites the refspec" none "git push -u origin $BR"
+git -C "$HR" config --unset remote.origin.push
+git -C "$HR" config url.https://example.invalid/.pushInsteadOf "$PURL"
+chk "deny: push while url.*.pushInsteadOf redirects origin" none "git push -u origin $BR"
+git -C "$HR" config --remove-section url.https://example.invalid/
+git -C "$HR" remote set-url --push origin https://example.invalid/other.git
+chk "deny: push when origin's push URL differs from the launch URL" none "git push -u origin $BR"
+git -C "$HR" remote set-url --push origin "$PURL"
+# Review F6: a branch carrying a workflow change is never pushed.
+( cd "$HR" && git checkout -q -b "$BR" && mkdir -p .github/workflows && printf 'on: push\n' > .github/workflows/x.yml \
+  && git add .github/workflows/x.yml && git -c user.name=t -c user.email=t@t commit -qm wf )
+chk "deny: push of a branch that changes .github/workflows" none "git push -u origin $BR"
+chk "allow: review is not affected by the workflow change" allow 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
+
 
 # Launcher refusals: run against a throwaway clone so the real repository is untouched.
 git clone -q --no-hardlinks "$REPO" "$S/r" 2>/dev/null || { echo "clone failed" >&2; exit 2; }
@@ -77,7 +95,7 @@ chk "launcher refuses a dirty tree" bash -c 'cd "$1" && bash tooling/agents/run-
 chk "launcher refuses an unset budget" bash -c 'cd "$1" && bash tooling/agents/run-unattended.sh --dry-run >/dev/null 2>"$1/e"; [[ $? == 3 ]] && grep -q "max_budget_usd not set" "$1/e"' _ "$S/r"
 ( cd "$S/r" && jq '.max_budget_usd = 50' tooling/agents/unattended.config.json > c && mv c tooling/agents/unattended.config.json && git -c user.name=t -c user.email=t@t commit -qam t2 )
 progress() { # progress <json or ''> : commit ai/PROGRESS.json in the clone (removed when empty)
-  ( cd "$S/r" && if [[ -n "$1" ]]; then mkdir -p ai && printf '%s\n' "$1" > ai/PROGRESS.json && git add -f ai/PROGRESS.json; else git rm -q --ignore-unmatch ai/PROGRESS.json; fi
+  ( cd "$S/r" && rm -f e && if [[ -n "$1" ]]; then mkdir -p ai && printf '%s\n' "$1" > ai/PROGRESS.json && git add -f ai/PROGRESS.json; else git rm -q --ignore-unmatch ai/PROGRESS.json; fi
     git -c user.name=t -c user.email=t@t commit -qm p --allow-empty ); }
 lr() { ( cd "$S/r" && bash tooling/agents/run-unattended.sh --dry-run >/dev/null 2>"$S/r.e"; echo $? ); }
 progress ''
