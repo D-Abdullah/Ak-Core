@@ -17,11 +17,11 @@
  *   worklog.mjs validate [--project=PATH]
  *   worklog.mjs archive --dates=YYYY-MM-DD[,...] [--project=PATH]   # used by report.mjs --send
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 
 import { ensureDirs, worklogPaths } from "./lib/paths.mjs";
 import { append as appendEvent, read as readLedger, today } from "./lib/ledger.mjs";
-import { withLock } from "./lib/lock.mjs";
+import { withLock, writeAtomic } from "./lib/lock.mjs";
 
 const HEADER =
   "# Worklog (live) — appended per task, grouped by day; archived+cleared on daily report (skill: daily-report)";
@@ -119,9 +119,11 @@ export function appendEntry({ text, area, status = "done", shas = [], cmds = [],
     if (wl.days.get(day).some((l) => stripTime(l) === stripTime(line))) return { added: false, line };
     wl.days.get(day).push(line);
     mkdirSync(paths.dir, { recursive: true });
-    writeFileSync(paths.worklog, renderWorklog(wl));
+    writeAtomic(paths.worklog, renderWorklog(wl));
     return { added: true, line };
   });
+  // R-101: no lock, no write. The caller (a hook) records the failure; the commit hook reconciles on retry.
+  if (!res.ok) throw new Error("worklog is locked by another live process; entry not written");
 
   if (res.value.added) {
     appendEvent(paths.ledger, {
@@ -183,40 +185,51 @@ export function validate(project = process.cwd()) {
 /* --------------------------------------------------------------- archive */
 
 /**
- * Move the named days out of `worklog.md` into `worklog-archive.md`.
+ * Move entries out of `worklog.md` into `worklog-archive.md`.
  *
- * The invariant the caller must be able to prove: the archive GAINS exactly the entry lines the worklog LOSES.
- * The counts are returned so `report.mjs` can assert it (validator rule V6) rather than assume it — the whole
- * point of archive-then-clear is that history is never the thing that gets dropped.
+ * `only` (R-102) is the exact snapshot that was reported: a Map of day -> entry lines. Only those lines move;
+ * anything appended after the report was composed stays live. Without `only`, whole days move (CLI use).
+ *
+ * The invariant the caller must be able to prove: every entry line the worklog LOSES is in the archive exactly
+ * once. Both files are replaced atomically, archive first (R-88). A retry after a failure between the two writes
+ * finds the lines already archived (`alreadyArchived`) and only removes them from the worklog, so nothing is
+ * duplicated or lost. V6 checks movedLines === archiveGained + alreadyArchived.
  */
-export function archive(dates, project = process.cwd()) {
+export function archive(dates, project = process.cwd(), only = null) {
   const paths = ensureDirs(project);
-  return withLock(paths.lock, () => {
+  const res = withLock(paths.lock, () => {
     const wl = readWorklog(paths);
-    const moved = [];
-    for (const day of dates) {
-      const entries = (wl.days.get(day) ?? []).filter((l) => l.trim());
-      if (!entries.length) continue;
-      moved.push({ day, entries });
-      wl.days.delete(day);
-    }
-    if (!moved.length) return { movedDays: 0, movedLines: 0, archiveGained: 0 };
-
     const before = existsSync(paths.archive) ? readFileSync(paths.archive, "utf8") : "# Worklog archive\n";
+    const archived = readWorklog({ worklog: paths.archive });
+    const moved = [];
+    let alreadyArchived = 0;
+    for (const day of dates) {
+      const live = (wl.days.get(day) ?? []).filter((l) => l.trim());
+      const pick = only ? live.filter((l) => (only.get(day) ?? []).includes(l)) : live;
+      if (!pick.length) continue;
+      const have = archived.days.get(day) ?? [];
+      const fresh = pick.filter((l) => !have.includes(l));
+      alreadyArchived += pick.length - fresh.length;
+      moved.push({ day, entries: fresh, removed: pick });
+      wl.days.set(day, live.filter((l) => !pick.includes(l)));
+    }
+    if (!moved.length) return { movedDays: 0, movedLines: 0, archiveGained: 0, alreadyArchived: 0 };
+
     // Count ENTRY lines only. Counting every non-blank line made the `## YYYY-MM-DD` heading look like a moved
     // entry, so the first real `--send` reported "2 removed, 3 gained" and V6 blocked a correct archive. The
     // invariant that actually matters is: every entry line the worklog loses, the archive gains.
     const entryLines = (text) => text.split("\n").filter((l) => l.trim().startsWith("-")).length;
     const beforeLines = entryLines(before);
     const block = moved
+      .filter((m) => m.entries.length)
       .sort((a, b) => (a.day < b.day ? -1 : 1))
       .map(({ day, entries }) => `\n## ${day}\n\n${entries.join("\n")}\n`)
       .join("");
-    writeFileSync(paths.archive, `${before.replace(/\s*$/, "")}\n${block}`);
+    if (block) writeAtomic(paths.archive, `${before.replace(/\s*$/, "")}\n${block}`);
     const afterLines = entryLines(readFileSync(paths.archive, "utf8"));
 
-    writeFileSync(paths.worklog, renderWorklog(wl));
-    const movedLines = moved.reduce((n, m) => n + m.entries.length, 0);
+    writeAtomic(paths.worklog, renderWorklog(wl));
+    const movedLines = moved.reduce((n, m) => n + m.removed.length, 0);
 
     appendEvent(paths.ledger, {
       kind: "report",
@@ -225,10 +238,14 @@ export function archive(dates, project = process.cwd()) {
       days: moved.map((m) => m.day),
       movedLines,
       archiveGained: afterLines - beforeLines,
+      alreadyArchived,
     });
 
-    return { movedDays: moved.length, movedLines, archiveGained: afterLines - beforeLines, days: moved.map((m) => m.day) };
-  }).value;
+    return { movedDays: moved.length, movedLines, archiveGained: afterLines - beforeLines, alreadyArchived, days: moved.map((m) => m.day) };
+  });
+  // R-101: archiving without the lock is refused; nothing was modified.
+  if (!res.ok) throw new Error("worklog is locked by another live process; nothing archived");
+  return res.value;
 }
 
 /* ------------------------------------------------------------------- cli */
@@ -255,7 +272,6 @@ function main() {
       project,
     });
     console.log(r.added ? `[worklog] ${r.line}` : "[worklog] duplicate ignored");
-    if (!r.locked) console.log("[worklog] note: wrote without the lock (contended) — check for a wedged .worklog/worklog.lock");
     return;
   }
 

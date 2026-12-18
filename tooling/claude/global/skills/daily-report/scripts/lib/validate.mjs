@@ -11,7 +11,7 @@
  */
 import { shaExists, subjectOf } from "./git.mjs";
 import { successfulCommandIds } from "./ledger.mjs";
-import { SECRET_PATTERNS } from "./redact.mjs";
+import { SECRET_PATTERNS, redactSecrets } from "./redact.mjs";
 
 /** V3 — units that turn a bare number into a claim. */
 const UNIT_WORDS =
@@ -56,6 +56,8 @@ function narrativeStripped(text) {
  * @param {string} input.today
  */
 export function validateReport({ entries, events, text = null, archive = null, today }) {
+  // R-103: diagnostics name an entry by project, day and position, never by its text.
+  const ref = (e) => `${e.project ?? "project"} ${e.day ?? "?"} entry #${e.index ?? "?"}`;
   const failures = [];
   const notes = [];
   const fail = (rule, message, where = null) => failures.push({ rule, message, where });
@@ -63,24 +65,26 @@ export function validateReport({ entries, events, text = null, archive = null, t
   /* V1 — every cited sha exists, and still describes what the entry says it does. */
   for (const e of entries) {
     for (const sha of e.shas) {
-      if (!e.projectPath) { fail("V1", `entry cites sha:${sha} but no project path is known`, e.line); continue; }
+      if (!e.projectPath) { fail("V1", `entry cites sha:${sha} but no project path is known`, ref(e)); continue; }
       if (!shaExists(e.projectPath, sha)) {
-        fail("V1", `sha:${sha} does not exist in ${e.projectPath} (rebased away, or never existed)`, e.line);
+        fail("V1", `sha:${sha} does not exist in ${e.projectPath} (rebased away, or never existed)`, ref(e));
         continue;
       }
       const subject = subjectOf(e.projectPath, sha);
       if (subject && e.text && !looselyMatches(subject, e.text)) {
-        notes.push({ rule: "V1", message: `sha:${sha} subject "${subject}" reads differently from the entry text`, where: e.line });
+        notes.push({ rule: "V1", message: `sha:${sha} subject "${redactSecrets(subject).slice(0, 80)}" reads differently from the entry text`, where: ref(e) });
       }
     }
   }
 
   /* V2 — a `cmd:` claim needs a recorded run that exited 0. */
-  const passed = successfulCommandIds(events);
+  // R-99: evidence counts only for the entry's own project and calendar day.
   for (const e of entries) {
+    const scoped = events.filter((ev) => ev.day === e.day && ev.projectPath && e.projectPath && ev.projectPath === e.projectPath);
+    const passed = successfulCommandIds(scoped);
     for (const id of e.cmds) {
       if (!passed.has(id)) {
-        fail("V2", `cmd:${id} is cited but the ledger has no successful run of it — "gates green" needs a recorded exit 0`, e.line);
+        fail("V2", `cmd:${id} is cited but the ledger has no successful run of it for this project on ${e.day} — "gates green" needs a recorded exit 0`, ref(e));
       }
     }
   }
@@ -91,7 +95,7 @@ export function validateReport({ entries, events, text = null, archive = null, t
     if (e.hasEvidence) continue;
     const hits = [...new Set((narrativeStripped(e.text ?? "").match(numberish) ?? []).map((s) => s.trim()))];
     if (hits.length) {
-      fail("V3", `unsourced number(s) ${hits.map((h) => `"${h}"`).join(", ")} — add sha:/cmd:/file:/metric: evidence or remove the figure`, e.line);
+      fail("V3", `unsourced number(s) ${hits.map((h) => `"${redactSecrets(h)}"`).join(", ")} — add sha:/cmd:/file:/metric: evidence or remove the figure`, ref(e));
     }
   }
   if (text) {
@@ -118,7 +122,7 @@ export function validateReport({ entries, events, text = null, archive = null, t
       return !ds.every((d) => sourced.has(d) || numberAppearsInEvents(d, events));
     });
     if (orphans.length) {
-      fail("V3", `the email prose prints ${orphans.map((h) => `"${h}"`).join(", ")}, which no worklog entry or ledger event supports`, "(email body)");
+      fail("V3", `the email prose prints ${orphans.map((h) => `"${redactSecrets(h)}"`).join(", ")}, which no worklog entry or ledger event supports`, "(email body)");
     }
   }
 
@@ -136,8 +140,8 @@ export function validateReport({ entries, events, text = null, archive = null, t
   }
 
   /* V6 — the archive gained exactly what the worklog lost. */
-  if (archive && archive.movedLines !== archive.archiveGained) {
-    fail("V6", `archive integrity: ${archive.movedLines} line(s) removed from the worklog but ${archive.archiveGained} gained in the archive`);
+  if (archive && archive.movedLines !== archive.archiveGained + (archive.alreadyArchived ?? 0)) {
+    fail("V6", `archive integrity: ${archive.movedLines} line(s) removed from the worklog but ${archive.archiveGained} gained in the archive (${archive.alreadyArchived ?? 0} already there)`);
   }
 
   /* V7 — auto-drafts are surfaced, never counted as reviewed work. */

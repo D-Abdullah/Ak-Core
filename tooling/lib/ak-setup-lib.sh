@@ -10,6 +10,8 @@
 AKS_SAFE_PATH=/usr/local/bin:/usr/bin:/bin
 AKS_BASE_MANAGED=(.claude .claude.json .config/ak-setup .config/ak-default)
 # shellcheck disable=SC2034  # used by the sourcing scripts
+AKS_FILE_MANAGED=(.claude.json)   # managed destinations that are files, never directories
+# shellcheck disable=SC2034  # used by the sourcing scripts
 AKS_DESKTOP_RE='^\.config/Claude/[A-Za-z0-9._-]+\.json$'
 
 aks_owner_ok() { # owned by root or the caller, not group/other writable (follows the final link)
@@ -45,6 +47,45 @@ aks_contained() { # aks_contained <rel> : relative, no "." or ".." component, no
   return 0
 }
 aks_require_contained() { local r; for r in "$@"; do aks_contained "$r" || aks_die "unsafe path in the home (symlink in $r or its parents); nothing was changed"; done; }
+
+# Trusted directories (R-86): a directory that already exists on the way to a managed destination or a backup must be
+# a real directory owned by you and writable by nobody else. Group write is accepted only for your user private
+# group (group named like you, gid = your primary gid, no other members), the usual umask 002 layout.
+aks_dir_trusted() { # aks_dir_trusted <dir>
+  local u g m gent
+  [[ -d "$1" && ! -L "$1" ]] || return 1
+  read -r u g m < <(stat -c '%u %g %a' -- "$1") || return 1
+  [[ "$u" == "$(id -u)" ]] || return 1
+  (( (8#$m & 8#002) == 0 )) || return 1
+  if (( (8#$m & 8#020) != 0 )); then
+    gent="$(getent group "$g")" || return 1
+    [[ "$g" == "$(id -g)" && "${gent%%:*}" == "$(id -un)" ]] || return 1
+    [[ -z "${gent##*:}" || "${gent##*:}" == "$(id -un)" ]] || return 1
+  fi
+}
+aks_trusted_rel() { # aks_trusted_rel <rel> : the home and every existing directory on $H/<rel> (itself included) pass
+  local p="$H" part rest="$1"   # aks_dir_trusted; an existing component other than the last must be a directory
+  aks_dir_trusted "$H" || return 1
+  while [[ -n "$rest" ]]; do
+    part="${rest%%/*}"; if [[ "$rest" == */* ]]; then rest="${rest#*/}"; else rest=""; fi
+    [[ -n "$part" ]] || continue
+    p="$p/$part"
+    [[ -e "$p" || -L "$p" ]] || return 0
+    if [[ -n "$rest" || -d "$p" ]]; then aks_dir_trusted "$p" || return 1; fi
+  done
+  return 0
+}
+aks_require_trusted() { local r; for r in "$@"; do aks_trusted_rel "$r" || aks_die "refusing: $r or a directory above it is not a directory you own that only you can write (group or other writable, foreign owner, or a file in the way); nothing was changed" 65; done; }
+
+# Remove a private work tree (R-93): extracted directories may be read-only, so owner rwx is restored on directories
+# first (find does not follow symlinks; pre-order, so each directory is opened after its own chmod). Fails when
+# anything is left.
+aks_rmtree() { # aks_rmtree <dir>
+  [[ -e "$1" || -L "$1" ]] || return 0
+  [[ -L "$1" ]] || find "$1" -type d ! -perm -u=rwx -exec chmod u+rwx -- {} \; 2>/dev/null
+  rm -rf -- "$1" 2>/dev/null
+  [[ ! -e "$1" && ! -L "$1" ]]
+}
 
 # Lock: a directory created with mkdir (atomic, never truncates), held with flock on a read-only fd to the directory;
 # the inode is re-checked after locking; removed on exit.

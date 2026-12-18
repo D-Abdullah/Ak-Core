@@ -20,6 +20,7 @@
  *   report.mjs validate-text <file>                     # check prose the model rewrote
  *   report.mjs --demo-bad-sha | --demo-unsourced | --demo-secret | --demo-lossy-archive   # controls: MUST fail
  */
+import { redactSecrets } from "./lib/redact.mjs";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -58,7 +59,7 @@ function collect({ date = null, projectFilter = null, fromArchive = false } = {}
       if (date && day !== date) continue;
       const entries = lines
         .filter((l) => l.trim().startsWith("-"))
-        .map((l) => ({ ...parseEntry(l), day, project: p.name, projectPath: p.path }));
+        .map((l, i) => ({ ...parseEntry(l), day, project: p.name, projectPath: p.path, index: i + 1 }));
       if (entries.length) out.push({ project: p, day, entries, events });
     }
   }
@@ -171,7 +172,7 @@ function runControl(kind) {
   const r = validateReport({ entries, events: [], text, archive: archiveStats, today: today() });
   const caught = r.failures.filter((f) => f.rule === expect);
   console.log(`[control ${kind}] expected ${expect} · failures: ${r.failures.map((f) => f.rule).join(", ") || "none"}`);
-  for (const f of r.failures) console.log(`  ✗ ${f.rule}: ${f.message}`);
+  for (const f of r.failures) console.log(redactSecrets(`  ✗ ${f.rule}: ${f.message}`));
   if (caught.length === 0) {
     console.log(`[control ${kind}] BROKEN — ${expect} did not fire, so this rule cannot detect its own defect`);
     process.exit(2);
@@ -249,19 +250,22 @@ function main() {
   }
 
   // --send: archive per project, then assert V6 on the real numbers rather than trusting the move.
+  // R-102: archive exactly the validated snapshot (project -> day -> lines); later appends stay live.
   let movedLines = 0;
   let archiveGained = 0;
+  let alreadyArchived = 0;
   const byProject = new Map();
   for (const g of groups) {
-    if (!byProject.has(g.project.path)) byProject.set(g.project.path, new Set());
-    byProject.get(g.project.path).add(g.day);
+    if (!byProject.has(g.project.path)) byProject.set(g.project.path, new Map());
+    byProject.get(g.project.path).set(g.day, g.entries.map((e) => e.line));
   }
-  for (const [path, days] of byProject) {
-    const r = archiveDays([...days], path);
+  for (const [path, snapshot] of byProject) {
+    const r = archiveDays([...snapshot.keys()], path, snapshot);
     movedLines += r.movedLines;
     archiveGained += r.archiveGained;
+    alreadyArchived += r.alreadyArchived ?? 0;
   }
-  const post = validateReport({ entries: [], events, archive: { movedLines, archiveGained }, today: today() });
+  const post = validateReport({ entries: [], events, archive: { movedLines, archiveGained, alreadyArchived }, today: today() });
   if (!post.ok) {
     report(post);
     console.log("[report] ARCHIVE INTEGRITY FAILED — inspect worklog-archive.md before trusting it");
@@ -272,8 +276,9 @@ function main() {
 
 function report(v) {
   console.log(`[report] validator: ${v.failures.length} failure(s), ${v.notes.length} note(s)`);
-  for (const f of v.failures) console.log(`  ✗ ${f.rule}: ${f.message}${f.where ? `\n      at ${f.where}` : ""}`);
-  for (const n of v.notes) console.log(`  · ${n.rule}: ${n.message}`);
+  // R-103: every diagnostic passes through the secret mask before it reaches stdout or cron.log.
+  for (const f of v.failures) console.log(redactSecrets(`  ✗ ${f.rule}: ${f.message}${f.where ? `\n      at ${f.where}` : ""}`));
+  for (const n of v.notes) console.log(redactSecrets(`  · ${n.rule}: ${n.message}${n.where ? ` (at ${n.where})` : ""}`));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();

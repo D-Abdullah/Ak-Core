@@ -46,11 +46,14 @@ cd /             # no helper runs from a caller-controlled working directory
 aks_canon_home "$HOME_ARG"
 mapfile -t MANAGED < <(aks_managed "$WITH_CODEX")
 
-# 1. Fresh only: every managed destination must be absent or an empty directory (a symlink is never accepted).
+# 1. Fresh only: every managed destination must be absent or an empty directory (a symlink is never accepted); a file
+#    destination (.claude.json) must be absent, whatever its type (R-90). Existing directories on the way must be
+#    directories only you can write (R-86). Checked before any write, dry run included.
 busy=()
 for rel in "${MANAGED[@]}"; do
   p="$H/$rel"
   if [[ -L "$p" ]]; then busy+=("$rel (symlink)")
+  elif [[ " ${AKS_FILE_MANAGED[*]} " == *" $rel "* ]]; then [[ ! -e "$p" ]] || busy+=("$rel")
   elif [[ -d "$p" ]]; then [[ -z "$(find "$p" -mindepth 1 -maxdepth 1 -print -quit)" ]] || busy+=("$rel")
   elif [[ -e "$p" ]]; then busy+=("$rel"); fi   # a file (even empty) is never replaced
 done
@@ -60,9 +63,10 @@ if (( ${#busy[@]} )); then
   then run this installer again." 65
 fi
 aks_require_contained "${MANAGED[@]}"
+aks_require_trusted "${MANAGED[@]}"
 
 aks_lock
-cleanup() { local rc=$?; rm -rf -- "${tmp:-/nonexistent}"; aks_unlock; exit "$rc"; }
+cleanup() { local rc=$?; aks_rmtree "${tmp:-/nonexistent}" || { echo "install-agent-setup: could not remove the work dir ${tmp:-}" >&2; rc=1; }; aks_unlock; exit "$rc"; }
 trap cleanup EXIT
 tmp="$(mktemp -d "$H/.ak-setup-work.XXXXXX")"
 STAGE="$tmp/stage"; mkdir "$STAGE"; : > "$tmp/stage.list"

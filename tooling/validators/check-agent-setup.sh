@@ -33,11 +33,17 @@ while (( $# )); do
 done
 [[ -d "$H" ]] || { echo "home not found: $H" >&2; exit 64; }
 H="$(realpath "$H")"; [[ -n "$PROJ" ]] || PROJ="$REPO"; PROJ="$(realpath "$PROJ")"
-OUT="${OUT:-$REPO/ai/prep/evidence}"; mkdir -p "$OUT"; OUT="$(realpath "$OUT")"
+OUT="${OUT:-$REPO/ai/prep/evidence}"; mkdir -p "$OUT" || { echo "cannot create the output dir" >&2; exit 73; }; OUT="$(realpath "$OUT")"
 command -v jq >/dev/null 2>&1 || { echo "jq is required" >&2; exit 69; }
 PY="$(PATH=/usr/local/bin:/usr/bin:/bin command -v python3 || true)"
 cd / || exit 70   # R-74: no helper runs from (or imports from) the inspected project
-TS="$(date -u +%Y%m%dT%H%M%SZ)"; RES="$OUT/agent-setup-check-$TS.txt"
+TS="$(date -u +%Y%m%dT%H%M%SZ)"
+# R-96: the result file is created exclusively with a unique name (never through an existing path or symlink) and the
+# intermediate lists live in a private work dir; any evidence write failure is fatal.
+RES="$(mktemp "$OUT/agent-setup-check-$TS-XXXXXX.txt")" || { echo "cannot create the result file in the output dir" >&2; exit 73; }
+WD="$(mktemp -d "${TMPDIR:-/tmp}/check-agent-setup.XXXXXX")" || { echo "cannot create a private work dir" >&2; exit 73; }
+trap 'rm -rf -- "$WD"' EXIT
+evfail() { echo "check-agent-setup: writing the evidence file failed; result withdrawn" >&2; rm -f -- "$RES"; exit 73; }
 CL="$H/.claude"; CX="$H/.codex"; AKS="$H/.config/ak-setup"; SRC="$REPO/tooling/claude/global"; INV="$REPO/tooling/agent-setup.inventory"
 PWHOME="$(realpath "$(getent passwd "$(id -u)" | cut -d: -f6)")"; USERNAME_="$(id -un)"
 REAL_HOME=0; [[ "$H" == "$PWHOME" ]] && REAL_HOME=1
@@ -59,9 +65,9 @@ safev() { if [[ "$1" =~ ^[A-Za-z0-9@._:/+-]{1,80}$ ]]; then printf '%s' "$1"; el
   echo "# check-agent-setup $TS"
   echo "# home=$( (( REAL_HOME )) && echo '~ (real home)' || echo '<test home>') project=$( [[ "$PROJ" == "$REPO" ]] && echo '<repo>' || echo '<other project>') repo_head=$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo none)"
   echo "# claude=$(safev "$(claude --version 2>/dev/null | head -1 || echo none)") codex=$(safev "$(codex --version 2>/dev/null | head -1 || echo none)")"
-} > "$RES"
+} >> "$RES" || evfail
 r() { # r <id> <status> <detail>
-  printf '%-6s %-8s %s\n' "$1" "$2" "$3" | san | tee -a "$RES"
+  printf '%-6s %-8s %s\n' "$1" "$2" "$3" | san | tee -a "$RES" || evfail
   [[ "$2" == FAIL ]] && fails=$((fails+1))
   return 0
 }
@@ -81,8 +87,16 @@ insp() { # insp <abs path> : 0 = regular file with no symlink component below th
   [[ -e "$p" ]] && UNSAFE+=("$(opaque "$f")")
   return 1
 }
-jq() { # every absolute-path argument must pass insp before jq may open it (R-76); otherwise jq is not run
-  local a; for a in "$@"; do if [[ "$a" == /* ]] && ! insp "$a"; then return 5; fi; done
+jq() { # every file argument must pass insp before jq may open it (R-76); otherwise jq is not run. The values of
+  local a skip=0 file=0   # --arg/--argjson are data, not files (R-94); --slurpfile/--rawfile name a file
+  for a in "$@"; do
+    if (( skip )); then skip=$((skip-1)); if (( file && skip == 0 )); then insp "$a" || return 5; fi; continue; fi
+    case "$a" in
+      --arg|--argjson) skip=2; file=0;;
+      --slurpfile|--rawfile) skip=2; file=1;;
+      /*) insp "$a" || return 5;;
+    esac
+  done
   command jq "$@"
 }
 
@@ -119,15 +133,27 @@ LOCK="$SRC/plugins.lock.json"; IP="$CL/plugins/installed_plugins.json"
 d3=(); p3=()
 [[ ! -e "$AKS/plugins.lock.json" ]] || { insp "$AKS/plugins.lock.json" && cmp -s "$AKS/plugins.lock.json" "$LOCK"; } || d3+=("installed plugins.lock.json differs from the repository")
 want_user="$(jq -r '.user | to_entries[] | select(.value.status == "PINNED") | .key' "$LOCK" | sort)"
-have_user="$(jq -r '(.enabledPlugins // {}) | to_entries[] | select(.value==true) | .key' "$CL/settings.json" 2>/dev/null | sort)"
+# R-94: each settings file is read on its own; one that exists but does not parse is a FAIL, never "nothing enabled".
+plugins_of() { # plugins_of <settings file> : enabled plugin names; returns 1 when the file exists but cannot be read
+  [[ -e "$1" || -L "$1" ]] || return 0
+  jq -r '(.enabledPlugins // {}) | if type == "object" then to_entries[] | select(.value==true) | .key else error("enabledPlugins") end' "$1" 2>/dev/null
+}
+have_user="$(plugins_of "$CL/settings.json")" || d3+=("user settings.json does not parse or has an invalid enabledPlugins")
+have_user="$(printf '%s\n' "$have_user" | grep . | sort)"
 [[ "$want_user" == "$have_user" ]] || d3+=("user enabledPlugins differ from the PINNED user entries ($(printf '%s' "$have_user" | grep -c . || true) enabled)")
-have_proj="$(jq -r '(.enabledPlugins // {}) | to_entries[] | select(.value==true) | .key' "$PROJ/.claude/settings.json" "$PROJ/.claude/settings.local.json" 2>/dev/null | sort -u)"
+have_proj=""
+for f in "$PROJ/.claude/settings.json" "$PROJ/.claude/settings.local.json"; do
+  if ! got_p="$(plugins_of "$f")"; then d3+=("project settings file $(opaque "$f") does not parse or has an invalid enabledPlugins"); continue; fi
+  have_proj+="$got_p"$'\n'
+done
+have_proj="$(printf '%s' "$have_proj" | grep . | sort -u)"
 check_plugin() { # check_plugin <name> <scope>
   local name="$1" scope="$2" st sha got n
   st="$(jq -r --arg p "$name" --arg s "$scope" '.[$s][$p].status // "unlisted"' "$LOCK")"
   sha="$(jq -r --arg p "$name" --arg s "$scope" '.[$s][$p].sha // ""' "$LOCK")"
   [[ "$st" == PINNED && "$sha" =~ ^[0-9a-f]{40}$ ]] || { d3+=("$scope plugin $(safev "$name") enabled but $(safev "$st")"); return; }
-  n="$(jq -r --arg p "$name" --arg s "$scope" --arg pp "$PROJ" '[(.plugins[$p] // [])[] | select(.scope == $s and ($s == "user" or .projectPath == $pp))] | length' "$IP" 2>/dev/null || echo 0)"
+  n="$(jq -r --arg p "$name" --arg s "$scope" --arg pp "$PROJ" '[(.plugins[$p] // [])[] | select(.scope == $s and ($s == "user" or .projectPath == $pp))] | length' "$IP" 2>/dev/null)" \
+    || { d3+=("$scope plugin $(safev "$name"): installed_plugins.json missing or does not parse"); return; }
   [[ "$n" == 1 ]] || { d3+=("$scope plugin $(safev "$name"): $n matching installation records (need exactly 1)"); return; }
   got="$(jq -r --arg p "$name" --arg s "$scope" --arg pp "$PROJ" '[(.plugins[$p] // [])[] | select(.scope == $s and ($s == "user" or .projectPath == $pp))][0].gitCommitSha // ""' "$IP")"
   [[ "$got" == "$sha" ]] || d3+=("$scope plugin $(safev "$name") installed revision differs from the pin")
@@ -193,7 +219,7 @@ sb="enabled=${eff[enabled]:-unset} allowUnsandboxedCommands=${eff[allowUnsandbox
 if (( ${#d5[@]} )); then r AC-05 FAIL "${d5[*]}"
 elif [[ "$probe" != OK ]]; then r AC-05 FAIL "bwrap probe failed: isolation unavailable ($sb)"
 elif [[ "${eff[failIfUnavailable]:-unset}" == true ]]; then r AC-05 MANUAL "hardened (effective over all scopes): $sb; bwrap OK. Live check: write outside the workspace and fetch a non-allowlisted domain; both must be blocked"
-else r AC-05 MANUAL "effective over all scopes: $sb; bwrap OK. Live check (write outside workspace, non-allowlisted fetch, both blocked), then re-run the installer with --sandbox-hardened"; fi
+else r AC-05 MANUAL "effective over all scopes: $sb; bwrap OK. Live check (write outside workspace, non-allowlisted fetch, both blocked); then the owner sets sandbox.failIfUnavailable=true in ~/.claude/settings.json and re-runs this validator (no reinstall)"; fi
 
 # AC-06 — guards (R-18, R-20, R-46, R-47).
 g6=()
@@ -356,10 +382,10 @@ else
       gen-opt) [[ -f "$REPO/$srcrel" ]] && echo "$H/$dest";;
       codex) [[ "$codexmode" == 1 ]] && echo "$H/$dest";;
     esac
-  done < "$INV" | sort > "${RES}.want"
-  cut -c67- "$MAN" | sort > "${RES}.have"
-  if ! diff -q "${RES}.want" "${RES}.have" >/dev/null; then
-    d8+=("manifest membership differs from the inventory for codex=$codexmode ($(comm -23 "${RES}.want" "${RES}.have" | grep -c . || true) missing, $(comm -13 "${RES}.want" "${RES}.have" | grep -c . || true) extra)"); ok_records=0
+  done < "$INV" | sort > "$WD/want"
+  cut -c67- "$MAN" | sort > "$WD/have"
+  if ! diff -q "$WD/want" "$WD/have" >/dev/null; then
+    d8+=("manifest membership differs from the inventory for codex=$codexmode ($(comm -23 "$WD/want" "$WD/have" | grep -c . || true) missing, $(comm -13 "$WD/want" "$WD/have" | grep -c . || true) extra)"); ok_records=0
   fi
   if (( ok_records )); then   # R-61: only the independently enumerated, contained regular files are opened
     nbad=0; miss=0
@@ -367,11 +393,10 @@ else
       if ! safe_file "$pth"; then miss=$((miss+1)); continue; fi
       have="$(awk -v p="$pth" 'substr($0,67) == p {print substr($0,1,64)}' "$MAN")"
       [[ "$(sha256sum < "$pth" | cut -d' ' -f1)" == "$have" ]] || nbad=$((nbad+1))
-    done < "${RES}.want"
+    done < "$WD/want"
     (( miss == 0 )) || d8+=("$miss expected file(s) missing, not regular or behind a symlink")
     (( nbad == 0 )) || d8+=("$nbad installed file(s) differ from the manifest")
   else d8+=("installed files not hashed (manifest rejected)"); fi
-  rm -f "${RES}.want" "${RES}.have"
   while IFS=$'\t' read -r kind _mode dest srcrel; do
     [[ "$kind" == copy || ( "$kind" == codex && "$codexmode" == 1 ) ]] || continue
     want="$(sha256sum < "$REPO/$srcrel" | cut -d' ' -f1)"
@@ -384,7 +409,15 @@ else
   # a root-owned executable whose current digest is the recorded one. Unexpected keys or entries fail.
   AL="$AKS/keyring-exec.allow.json"; nal=0
   if ! insp "$AL"; then d8+=("keyring allowlist missing or not a regular file")
-  elif ! jq -e '(keys == ["comment","entries"]) and (.entries | type == "array")' "$AL" >/dev/null 2>&1; then d8+=("keyring allowlist has an unexpected structure")
+  elif ! jq -e '(keys == ["comment","entries"]) and (.entries | type == "array")
+      and (.entries | all(type == "object" and ([.var, .command, .exec, .sha256] | all(type == "string")) and (.argv | type == "array")))' "$AL" >/dev/null 2>&1; then
+    d8+=("keyring allowlist has an unexpected structure or malformed entries")
+  elif ! al_rows="$(jq -r --slurpfile c "$SRC/keyring-exec.allow.json" '.entries[] | . as $e
+      | ([$c[0].entries[] | select(.var == $e.var and .command == $e.command and .argv == $e.argv)] | length == 1
+         and (($e | keys) == ["argv","command","exec","pathDir","sha256","var"]) and (($e.sha256 // "") | test("^[0-9a-f]{64}$"))) as $ok
+      | [(if $ok then "1" else "0" end), ($e.var|tostring), ($e.command|tostring), ($e.exec|tostring), ($e.sha256|tostring)] | @tsv' "$AL")" \
+    || ! al_n="$(jq '.entries | length' "$AL")" || [[ "$(printf '%s' "$al_rows" | grep -c .)" != "$al_n" ]]; then
+    d8+=("keyring allowlist could not be parsed completely (parser failure or entry count mismatch)")   # R-95
   else
     while IFS=$'\t' read -r ok _var cmd ex dig; do
       nal=$((nal+1))
@@ -392,10 +425,7 @@ else
       case "${cmd##*/}" in npx|npm|pnpm|pnpx|yarn|bunx|bun|deno|uvx|pipx) d8+=("keyring allowlist entry $nal uses a package runner"); continue;; esac
       [[ "$ex" == /* && "${ex##*/}" == "${cmd##*/}" && -f "$ex" && ! -L "$ex" && "$(stat -c %u -- "$ex")" == 0 ]] || { d8+=("keyring allowlist entry $nal: executable is not a root-owned file named like the command"); continue; }
       [[ "$(sha256sum < "$ex" | cut -d' ' -f1)" == "$dig" ]] || d8+=("keyring allowlist entry $nal: executable digest differs from the approved digest")
-    done < <(jq -r --slurpfile c "$SRC/keyring-exec.allow.json" '.entries[] | . as $e
-      | ([$c[0].entries[] | select(.var == $e.var and .command == $e.command and .argv == $e.argv)] | length == 1
-         and (($e | keys) == ["argv","command","exec","pathDir","sha256","var"]) and (($e.sha256 // "") | test("^[0-9a-f]{64}$"))) as $ok
-      | [(if $ok then "1" else "0" end), ($e.var|tostring), ($e.command|tostring), ($e.exec|tostring), ($e.sha256|tostring)] | @tsv' "$AL")
+    done < <(printf '%s' "$al_rows" | grep .)
   fi
 fi
 (( ${#UNSAFE[@]} == 0 )) || d8+=("inspected inputs that are not regular files or sit behind a symlink were not opened (opaque ids: ${UNSAFE[*]})")
@@ -405,9 +435,9 @@ else r AC-08 PASS "manifest: $(wc -l < "$MAN") files = inventory (codex=$codexmo
 # AC-09 — Desktop parity: needs a Desktop Code tab session.
 r AC-09 MANUAL "from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file"
 
-echo "# result: fails=$fails file=${RES#"$REPO"/}" | san | tee -a "$RES"
+echo "# result: fails=$fails file=${RES#"$REPO"/}" | san | tee -a "$RES" || evfail
 # The sanitizer must have removed every identifying path; otherwise the evidence file is withdrawn (R-32).
 if grep -qF -- "$PWHOME" "$RES" || { [[ "$H" != "$PWHOME" ]] && grep -qF -- "$H" "$RES"; }; then
-  mv -f "$RES" "$RES.withdrawn"; echo "sanitizer failure: result withdrawn to an unlisted file; do not commit it" >&2; exit 2
+  mv -T -n -- "$RES" "$RES.withdrawn" || rm -f -- "$RES"; echo "sanitizer failure: result withdrawn to an unlisted file; do not commit it" >&2; exit 2
 fi
 (( fails == 0 ))

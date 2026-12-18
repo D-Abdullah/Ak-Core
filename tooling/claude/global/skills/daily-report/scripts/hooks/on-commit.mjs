@@ -16,6 +16,7 @@
  *   • idempotent: the same sha can be delivered twice (a retry, an amend) and must produce one entry.
  */
 import { appendFileSync } from "node:fs";
+import { redactSecrets } from "../lib/redact.mjs";
 
 const DEBUG = process.env.DAILY_REPORT_HOOK_DEBUG === "1";
 
@@ -34,6 +35,20 @@ function readStdin(timeoutMs = 1_500) {
   });
 }
 
+function exitCodeOf(hook) {
+  const resp = hook.tool_response ?? hook.toolResponse;
+  const explicit = resp && typeof resp === "object" ? resp.exitCode ?? resp.exit_code : undefined;
+  if (Number.isInteger(explicit)) return explicit;
+  const event = hook.hook_event_name ?? hook.hookEventName;
+  const tool = hook.tool_name ?? hook.toolName;
+  if (event === "PostToolUse" && tool === "Bash" && resp && typeof resp === "object" && resp.interrupted !== true) return 0;
+  if (event === "PostToolUseFailure") {
+    const m = /^Exit code (\d+)/.exec(String(hook.error ?? ""));
+    if (m) return Number(m[1]);
+  }
+  return null;
+}
+
 async function main() {
   const raw = await readStdin();
   let hook = {};
@@ -45,16 +60,19 @@ async function main() {
   const command = String(toolInput.command ?? "");
   const cwd = hook.cwd ?? process.cwd();
   const sessionId = hook.session_id ?? hook.sessionId ?? null;
-  const exitCode = Number(hook.tool_response?.exitCode ?? hook.toolResponse?.exitCode ?? 0);
+  // R-98: the exit code comes only from the hook payload. An explicit numeric exitCode wins. Otherwise a
+  // PostToolUse event for Bash with an object tool_response (not interrupted) is the documented success signal, and a
+  // PostToolUseFailure "Exit code N" first line is a failure. Anything else is unknown (null), which never counts as
+  // a passing gate and never logs a commit.
+  const exitCode = exitCodeOf(hook);
 
   if (!command) return;
 
-  const [{ ensureDirs }, ledger, git, { appendEntry }, { redactCommand, hasSecretShape }] = await Promise.all([
+  const [{ ensureDirs }, ledger, git, { appendEntry }] = await Promise.all([
     import("../lib/paths.mjs"),
     import("../lib/ledger.mjs"),
     import("../lib/git.mjs"),
     import("../worklog.mjs"),
-    import("../lib/redact.mjs"),
   ]);
 
   if (!git.isRepo(cwd)) return;
@@ -62,65 +80,79 @@ async function main() {
   const events = ledger.read(paths.ledger);
 
   // ---- gate-shaped command: record the claim's evidence, no worklog line
-  if (ledger.isGateCommand(command)) {
+  if (ledger.isGateCommand(command) && exitCode !== null) {
     ledger.append(paths.ledger, {
       kind: "command",
       projectPath: cwd,
       sessionId,
-      // SEC-03: only an id derived from the redacted command and the gate name; never the command text.
-      id: hasSecretShape(ledger.commandId(redactCommand(command))) ? "redacted" : ledger.commandId(redactCommand(command)),
+      // SEC-03/SEC-06: only fixed vocabulary (an id of allowlisted task words) and the gate name; never command text.
+      id: ledger.commandId(command),
       gate: ledger.gateName(command),
       exitCode,
     });
   }
 
   // ---- a commit: one entry, deduped by the sha git actually produced
-  if (!/\bgit\b[^|;]*\bcommit\b/.test(command)) return;
-  if (exitCode !== 0) return; // a failed commit is not work done
+  if (!ledger.isCommitInvocation(command)) return;
+  if (exitCode !== 0) return; // a failed or unknown commit is not work done
 
   const head = git.headCommit(cwd);
   if (!head) return;
-  if (ledger.hasCommit(events, head.sha)) return; // already logged (retry, or --amend of a logged commit)
 
-  const { area, summary } = git.areaFromSubject(head.subject);
-  const unpushed = git.unpushedCount(cwd);
+  // R-100: the commit event records discovery; the worklog entry is published separately. A retry that finds the
+  // commit event but no entry for it reconciles the missing entry instead of returning.
+  let commit = events.find((e) => e.kind === "commit" && e.sha === head.sha);
+  if (!commit) {
+    // R-98: only a commit this invocation produced. The HEAD reflog's newest record must be a `commit` that moved
+    // HEAD to this sha, written during this tool call.
+    if (!git.headReflogShowsNewCommit(cwd, head.sha, Number(hook.duration_ms) || 0)) return;
+    const { area, summary } = git.areaFromSubject(redactSecrets(head.subject));
+    const unpushed = git.unpushedCount(cwd);
+    commit = {
+      kind: "commit",
+      projectPath: cwd,
+      sessionId,
+      sha: head.sha,
+      short: head.short,
+      // R-103: secret shapes are masked before anything is persisted.
+      subject: redactSecrets(head.subject),
+      area,
+      summary,
+      branch: git.branch(cwd),
+      files: head.files,
+      fileCount: head.fileCount,
+      insertions: head.insertions,
+      deletions: head.deletions,
+      truncatedFiles: head.truncatedFiles,
+      unpushed,
+    };
+    ledger.append(paths.ledger, commit);
+  }
+  const published = events.some((e) => e.kind === "entry" && (e.cites?.shas ?? []).includes(commit.short));
+  if (published) return; // already logged (retry, or --amend of a logged commit)
 
-  ledger.append(paths.ledger, {
-    kind: "commit",
-    projectPath: cwd,
-    sessionId,
-    sha: head.sha,
-    short: head.short,
-    subject: head.subject,
-    branch: git.branch(cwd),
-    files: head.files,
-    fileCount: head.fileCount,
-    insertions: head.insertions,
-    deletions: head.deletions,
-    truncatedFiles: head.truncatedFiles,
-    unpushed,
-  });
-
+  const { area, summary } = commit.area ? commit : git.areaFromSubject(commit.subject);
   appendEntry({
     text: summary,
     area,
     // `unpushed` is a real status, not a guess: it is the count of commits ahead of the tracked upstream. With no
     // upstream configured the claim is meaningless, so it stays `done`.
-    status: unpushed && unpushed > 0 ? "unpushed" : "done",
-    shas: [head.short],
-    metrics: [`files=${head.fileCount}`, `diff=+${head.insertions}/-${head.deletions}`],
+    status: commit.unpushed && commit.unpushed > 0 ? "unpushed" : "done",
+    shas: [commit.short],
+    metrics: [`files=${commit.fileCount}`, `diff=+${commit.insertions}/-${commit.deletions}`],
     project: cwd,
   });
 
-  if (DEBUG) process.stderr.write(`[daily-report] logged ${head.short} ${head.subject}\n`);
+  if (DEBUG) process.stderr.write(`[daily-report] logged ${commit.short} ${commit.subject}\n`);
 }
 
 main()
   .catch((e) => {
     // Failure is silent by design; DAILY_REPORT_HOOK_DEBUG=1 surfaces it on stderr for diagnosis.
-    if (DEBUG) process.stderr.write(`[daily-report] hook error: ${e?.stack ?? e}\n`);
+    const msg = redactSecrets(e?.stack ?? e);
+    if (DEBUG) process.stderr.write(`[daily-report] hook error: ${msg}\n`);
     try {
-      if (process.env.DAILY_REPORT_HOOK_LOG) appendFileSync(process.env.DAILY_REPORT_HOOK_LOG, `${new Date().toISOString()} ${e?.stack ?? e}\n`);
+      if (process.env.DAILY_REPORT_HOOK_LOG) appendFileSync(process.env.DAILY_REPORT_HOOK_LOG, `${new Date().toISOString()} ${msg}\n`);
     } catch { /* nothing left to try */ }
   })
   .finally(() => process.exit(0));

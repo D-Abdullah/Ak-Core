@@ -40,6 +40,14 @@ if [[ -n "$TESTDIR" ]]; then
 else aks_tools prod; fi
 aks_check_identity "$AGE_ARG"
 TS="$(date -u +%Y%m%dT%H%M%SZ)"; BK="$H/backups/ak-setup/$TS"; MOVED="$BK/moved"
+aks_require_contained backups/ak-setup
+aks_require_trusted backups/ak-setup   # R-86: the backup and its owner-run command files live only in dirs you alone can write
+
+# R-92: the lock is taken BEFORE the scope is discovered, so an installer cannot create a managed root in between.
+aks_lock
+cleanup() { local rc=$?; aks_rmtree "${tmp:-/nonexistent}" || { echo "backup-agent-setup: could not remove the work dir ${tmp:-} (it may hold decrypted files; remove it by hand)" >&2; rc=1; }; aks_unlock; exit "$rc"; }
+trap cleanup EXIT
+tmp="$(mktemp -d "$H/.ak-setup-work.XXXXXX")"
 
 # Scope: managed destinations, rc files and Desktop config that exist. Symlinked roots are refused (the move-aside
 # commands would move only the link); symlinked rc files are left out with a note.
@@ -66,11 +74,6 @@ done
 used_kb=$( (cd "$H" && du -sk -- "${SCOPE[@]}" 2>/dev/null || true) | awk '{s+=$1} END{print s+0}')
 free_kb=$(df -Pk "$H" | awk 'NR==2{print $4}')
 (( free_kb > used_kb * 3 + 10240 )) || die "not enough disk space for the backup and its verification"
-
-aks_lock
-cleanup() { local rc=$?; rm -rf -- "${tmp:-/nonexistent}"; aks_unlock; exit "$rc"; }
-trap cleanup EXIT
-tmp="$(mktemp -d "$H/.ak-setup-work.XXXXXX")"
 if [[ ! -f "$AGE_ID" ]]; then
   mkdir -p "$(dirname "$AGE_ID")"; "$AGE_KEYGEN" -o "$AGE_ID" >/dev/null 2>&1 || die "age-keygen failed"
   chmod 600 "$AGE_ID"; echo "created age identity: $AGE_ID (keep a second copy offline)"
@@ -92,23 +95,49 @@ mkdir "$tmp/x"
   || fail "the archive does not decrypt and extract"
 why="$(aks_compare "$tmp/x" "$H" "$tmp/list" "${SCOPE[@]}")" || fail "verification failed ($why; a session may be writing: close every Claude and Codex session and retry)"
 nfiles="$(tr -cd '\0' < "$tmp/list" | wc -c)"
+# R-93: the decrypted copy is removed (read-only directories included) before anything reports success.
+aks_rmtree "$tmp/x" && rm -f -- "$tmp/list" || fail "cannot remove the decrypted verification copy in $tmp"
 (cd "$BK" && sha256sum backup.tar.zst.age files.sha256.age > SHA256SUMS)
 
+# R-92: move-aside covers exactly the managed roots that were archived and verified; the set must not have changed.
 q() { printf '%q' "$1"; }
-MOVE=(); for rel in "${AKS_BASE_MANAGED[@]}" .codex; do [[ -e "$H/$rel" ]] && MOVE+=("$rel"); done   # rc and Desktop files stay
-mvl() { echo "mv -T -n -- $(q "$1") $(q "$2") && test ! -e $(q "$1")"; }   # mv -n can exit 0 without moving
+MOVE=()
+for rel in "${AKS_BASE_MANAGED[@]}" .codex; do
+  inscope=0; for s in "${SCOPE[@]}"; do [[ "$s" == "$rel" ]] && inscope=1; done
+  if (( inscope )); then
+    [[ -e "$H/$rel" && ! -L "$H/$rel" ]] || fail "$rel disappeared during the backup"
+    MOVE+=("$rel")   # rc and Desktop files stay
+  elif [[ -e "$H/$rel" || -L "$H/$rel" ]]; then fail "$rel appeared during the backup and is not in the archive; retry"; fi
+done
+# R-91: every step of the printed commands stops on its own failure (no && lists, where set -e does not apply).
+die_l() { printf '{ echo %s >&2; exit 1; }' "$(q "stopped: $1; nothing after this step was run")"; }
+mvl() { # mv -n can exit 0 without moving, so the source must be gone afterwards
+  printf 'mv -T -n -- %s %s || %s
+' "$(q "$1")" "$(q "$2")" "$(die_l "cannot move $1")"
+  printf 'test ! -e %s || %s
+' "$(q "$1")" "$(die_l "$1 was not moved ($2 exists)")"
+}
+mkd() { printf 'mkdir -p -- %s || %s
+' "$(q "$1")" "$(die_l "cannot create $1")"; }
 {
-  echo "set -e"
+  echo "set -eu"
   for rel in "${MOVE[@]}"; do
-    if [[ "$rel" == */* ]]; then echo "mkdir -p -- $(q "$MOVED/$(dirname "$rel")")"; else echo "mkdir -p -- $(q "$MOVED")"; fi
-    mvl "$H/$rel" "$MOVED/$rel"
+    test ! -e "$MOVED/$rel" || fail "internal: $MOVED/$rel exists"
+    echo "test -e $(q "$H/$rel") || $(die_l "$H/$rel is missing")"
+    echo "test ! -e $(q "$MOVED/$rel") || $(die_l "$MOVED/$rel already exists")"
   done
+  for rel in "${MOVE[@]}"; do mkd "$MOVED/$(dirname "$rel")"; mvl "$H/$rel" "$MOVED/$rel"; done
 } > "$BK/MOVE-ASIDE.txt"
 {
-  echo "set -e"
+  echo "set -eu"
+  echo "# 0. Preflight: every moved original must be present and every target free; otherwise nothing is relocated."
+  for rel in "${MOVE[@]}"; do echo "test -e $(q "$MOVED/$rel") || $(die_l "moved original $MOVED/$rel is missing")"; done
+  for rel in "${AKS_BASE_MANAGED[@]}" .codex; do echo "test ! -e $(q "$BK/installed/$rel") || $(die_l "$BK/installed/$rel already exists")"; done
   echo "# 1. Only if the new setup was installed: move it out of the way (it is kept under installed/)."
   for rel in "${AKS_BASE_MANAGED[@]}" .codex; do
-    echo "if [ -e $(q "$H/$rel") ]; then mkdir -p -- $(q "$BK/installed/$(dirname "$rel")") && $(mvl "$H/$rel" "$BK/installed/$rel"); fi"
+    echo "if [ -e $(q "$H/$rel") ]; then"
+    mkd "$BK/installed/$(dirname "$rel")" | sed 's/^/  /'; mvl "$H/$rel" "$BK/installed/$rel" | sed 's/^/  /'
+    echo "fi"
   done
   echo "# 2. Put the moved originals back."
   for rel in "${MOVE[@]}"; do mvl "$MOVED/$rel" "$H/$rel"; done

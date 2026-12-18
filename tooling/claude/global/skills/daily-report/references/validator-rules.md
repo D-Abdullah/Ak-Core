@@ -28,8 +28,11 @@ Control: `--demo-bad-sha`.
 
 ## V2 — a `cmd:` claim needs a recorded exit 0
 
-Every `cmd:` tag is looked up in the ledger's `command` events. Present with `exitCode: 0` → allowed. Absent, or
-present with a non-zero exit → **fails**.
+Every `cmd:` tag is looked up in the ledger's `command` events of the entry's own project and calendar day.
+Present there with `exitCode: 0` → allowed. Absent, only on another day or in another project, or present with a
+non-zero or unknown exit → **fails**. The hook takes the exit status from the hook payload only (an explicit
+`exitCode`, a `PostToolUse` Bash result, or a `PostToolUseFailure` "Exit code N" line); without one, no gate event is
+recorded. Only a real invocation counts: `printf "pnpm test"` is not a gate.
 
 Prevents: "gates green" written from optimism, or from a run that actually failed. The hook records the exit code,
 so this cannot be talked around.

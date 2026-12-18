@@ -114,6 +114,6 @@ prefix_rule(
 prefix_rule(
     pattern = ["age", ["-d", "--decrypt"]],
     decision = "forbidden",
-    justification = "Decrypting backups is owner-only (tooling/rollback-agent-setup.sh).",
+    justification = "Decrypting backups is owner-only (restore by hand from tooling/backup-agent-setup.sh archives; README.txt).",
     match = ["age -d -i id.txt backup.tar.zst.age"],
 )

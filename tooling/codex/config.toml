@@ -1,6 +1,6 @@
 # Codex default configuration for daily INTERACTIVE use (DESIGN.md section 5, owner Q15; CR-SD-02).
-# Installed to ~/.codex/config.toml by `tooling/install-agent-setup.sh --fresh --with-codex` (only when absent in the
-# non-fresh mode, because Codex itself writes to this file: /model choice, project trust).
+# Installed to ~/.codex/config.toml by `tooling/install-agent-setup.sh --with-codex` (fresh installs only; afterwards
+# it is owner-edited and not in the manifest, because Codex itself writes to this file: /model choice, project trust).
 # Interactive output never counts as an independent review: reviews and tasks run only through tooling/agents/
 # adapters with the isolated profiles ak-review / ak-task (explicit command-line overrides; no MCP, no web, no network).
 # Keys and values: VERIFIED 2026-12-17 against https://learn.chatgpt.com/docs/config-file/config-reference.md

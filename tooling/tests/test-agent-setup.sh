@@ -238,6 +238,41 @@ jq -n --arg d "$HR" '{cwd:$d, session_id:"s2"}' > "$S/hook-end.json"
 step "SEC-02/03: run the installed hooks (gate command with secrets, commit, session end) in a repository with hostile git config" 0 bash -c "cd $HR && for f in gate commit end; do case \$f in end) s=on-session-end;; *) s=on-commit;; esac; HOME=$DRH node $DRH/.claude/skills/daily-report/scripts/hooks/\$s.mjs < $S/hook-\$f.json || exit 1; done; grep -rh '\"kind\"' $DRH/.claude/projects | cut -c1-200"
 assert "SEC-02: no repository-configured git program ran (fsmonitor, hooksPath, external diff, pager, filter, textconv)" test ! -e "$S/pwned-git"
 assert "SEC-03: no secret value in anything the hooks wrote; the gate event has an id and a gate name only" bash -c "! grep -rqE 'ghp_A|supersecret123|pass12345|GITHUB_TOKEN' $DRH && grep -rh '\"kind\":\"command\"' $DRH/.claude/projects | jq -e 'has(\"command\") | not' >/dev/null && grep -rh '\"kind\":\"command\"' $DRH/.claude/projects | jq -e '.gate == \"pnpm-gate\"' >/dev/null && grep -rqh '\"kind\":\"commit\"' $DRH/.claude/projects"
+# SEC-04..06 (security review of 3b02d36): signed HEAD with gpg programs, promisor lazy fetch, quoted secrets
+printf '#!/bin/sh\ntouch "%s/pwned-$1"\nexit 0\n' "$S" > "$S/evil-tpl"
+for k in gpg ssh; do sed "s/\$1/$k/" "$S/evil-tpl" > "$S/evil-$k.sh"; chmod 755 "$S/evil-$k.sh"; done
+runh() { # runh <repo> <gate command> : gate hook, commit hook and a report draft, all with HOME=$DRH
+  jq -n --arg c "$2" --arg d "$1" '{tool_input:{command:$c}, cwd:$d, session_id:"s1", tool_response:{exitCode:0}}' > "$S/h1.json"
+  jq -n --arg d "$1" '{tool_input:{command:"git commit -m x"}, cwd:$d, session_id:"s1", tool_response:{exitCode:0}}' > "$S/h2.json"
+  (cd "$1" && for f in h1 h2; do HOME="$DRH" node "$DRH/.claude/skills/daily-report/scripts/hooks/on-commit.mjs" < "$S/$f.json" || exit 1; done
+   HOME="$DRH" node "$DRH/.claude/skills/daily-report/scripts/report.mjs" --draft >/dev/null 2>&1; exit 0)
+}
+R1="$S/signed"; git init -q "$R1"; git -C "$R1" config user.email t@t; git -C "$R1" config user.name t
+echo a > "$R1/a"; git -C "$R1" add a; git -C "$R1" commit -qm "feat(x): base"
+SC="$(printf 'tree %s\nparent %s\nauthor t <t@t> 1700000000 +0000\ncommitter t <t@t> 1700000000 +0000\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n AAAA\n -----END PGP SIGNATURE-----\n\nfeat(x): signed\n' "$(git -C "$R1" rev-parse "HEAD^{tree}")" "$(git -C "$R1" rev-parse HEAD)" | git -C "$R1" hash-object -t commit -w --stdin)"
+git -C "$R1" update-ref -m "commit: feat(x): signed" HEAD "$SC"; git -C "$R1" config log.showSignature true
+for k in gpg.program gpg.ssh.program gpg.x509.program; do git -C "$R1" config "$k" "$S/evil-gpg.sh"; done
+step "SEC-04: hooks and report on a signed HEAD with log.showSignature and hostile gpg programs" 0 runh "$R1" "pnpm test"
+assert "SEC-04: no signature program ran; the signed commit was still recorded" bash -c "[ ! -e $S/pwned-gpg ] && grep -rqh 'feat(x): signed' $DRH/.claude/projects"
+R2="$S/partial"; git init -q "$R2"; git -C "$R2" config user.email t@t; git -C "$R2" config user.name t
+echo a > "$R2/a"; git -C "$R2" add a; git -C "$R2" commit -qm "feat(x): base"
+echo b > "$R2/a"; git -C "$R2" add a; git -C "$R2" commit -qm "feat(x): change"
+MB="$(git -C "$R2" rev-parse HEAD:a)"; rm -f "$R2/.git/objects/${MB:0:2}/${MB:2}"
+git -C "$R2" config core.repositoryformatversion 1; git -C "$R2" config extensions.partialClone origin
+git -C "$R2" config remote.origin.url "ssh://example.invalid/x.git"; git -C "$R2" config remote.origin.promisor true
+git -C "$R2" config core.sshCommand "$S/evil-ssh.sh"; git -C "$R2" config protocol.allow always
+step "SEC-05: hooks and report on a partial clone with a missing HEAD object and an ssh promisor remote" 0 runh "$R2" "pnpm test"
+assert "SEC-05: no lazy fetch ran the transport command" test ! -e "$S/pwned-ssh"
+R7="$S/argv"; git init -q "$R7"; git -C "$R7" config user.email t@t; git -C "$R7" config user.name t
+echo a > "$R7/a"; git -C "$R7" add a; git -C "$R7" commit -qm "feat(x): base"
+AC="$(printf 'tree %s\nparent --output=%s/pwned-argv\nauthor t <t@t> 1700000000 +0000\ncommitter t <t@t> 1700000000 +0000\n\nfeat(x): crafted parent\n' "$(git -C "$R7" rev-parse "HEAD^{tree}")" "$S" | node -e 'const z=require("zlib"),c=require("crypto"),f=require("fs"),p=require("path");const b=Buffer.from(f.readFileSync(0));const o=Buffer.concat([Buffer.from("commit "+b.length+"\0"),b]);const h=c.createHash("sha1").update(o).digest("hex");const d=p.join(process.argv[1],"objects",h.slice(0,2));f.mkdirSync(d,{recursive:true});f.writeFileSync(p.join(d,h.slice(2)),z.deflateSync(o));console.log(h)' "$R7/.git")"
+git -C "$R7" update-ref --no-deref HEAD "$AC" 2>/dev/null || printf "%s\n" "$AC" > "$R7/.git/HEAD"
+step "SEC-07: hooks and report on a HEAD whose parent line is a crafted git option" 0 runh "$R7" "pnpm test"
+assert "SEC-07: no option from commit text reached git (no output file written)" test ! -e "$S/pwned-argv"
+R3="$S/quoted"; git init -q "$R3"; git -C "$R3" config user.email t@t; git -C "$R3" config user.name t
+echo a > "$R3/a"; git -C "$R3" add a; git -C "$R3" commit -qm "feat(x): base"
+step "SEC-06: gate command with quoted secrets (TOKEN=\"...\" and --token \"...\")" 0 runh "$R3" 'TOKEN="qzA1 qzB2 qzC3" pnpm test --token "qzD4 qzE5"'
+assert "SEC-06: no part of a quoted secret in anything the hooks wrote; every id is fixed vocabulary" bash -c "! grep -rqiE 'qz[a-e][0-9]' $DRH && ! grep -rh '\"kind\":\"command\"' $DRH/.claude/projects | jq -r .id | grep -qvxE '[a-z0-9-]+'"
 step "SEC-03: the report's V5 secret control still fires with the shared patterns (exit 1 expected)" 1 env HOME="$DRH" node "$DRH/.claude/skills/daily-report/scripts/report.mjs" --demo-secret
 step "second install into the now non-empty home -> refused" 65 $I --with-codex --home "$H3"
 step "check-agent-setup on the fresh install" 0 $V --home "$H3" "$E"
@@ -377,6 +412,9 @@ jq '.sandbox.enabled = {"note": "PERSONAL-MARKER-7QX"}' "$S/settings.ok" > "$H4/
 step "R-64: non-boolean sandbox value with a personal marker -> AC-05 FAIL" 0 bash -c "$V --home $H4 $S/ev4m > $S/v4m.out 2> $S/v4m.err; grep -E '^AC-05 +FAIL' $S/v4m.out"
 assert "R-64: the marker is absent from stdout, stderr and the evidence directory" bash -c "! grep -rq PERSONAL-MARKER-7QX $S/v4m.out $S/v4m.err $S/ev4m"
 cp "$S/settings.ok" "$H4/.claude/settings.json"
+# Codex review 5: daily-report (R-85, R-87..R-89, R-97..R-103) and installer/backup/validator (R-86, R-90..R-96, R-104)
+step "Codex review 5: daily-report regression tests (tooling/tests/test-daily-report-review5.mjs)" 0 env TMPDIR="$S" node "$REPO/tooling/tests/test-daily-report-review5.mjs"
+step "Codex review 5: installer, backup and validator regression tests (tooling/tests/test-setup-review5.sh)" 0 env TMPDIR="$S" bash "$REPO/tooling/tests/test-setup-review5.sh" "$REPO"
 assert "R-65: harness derives the repository from its own location" bash -c "grep -q 'REPO=\"\$(cd \"\$(dirname \"\$0\")/../..' tooling/tests/test-agent-setup.sh"
 
 { echo; echo "# SUMMARY steps=$n pass=$okc fail=$bad (backups: real age $(age --version); head $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo none)$(git -C "$REPO" diff --quiet HEAD 2>/dev/null || echo ' +uncommitted changes'))"; } >> "$LOG"

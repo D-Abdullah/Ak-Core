@@ -90,6 +90,7 @@ const gateSamples = [
   ["git push origin main", true],
   ["ls -la", false],
   ["cat README.md", false],
+  ["printf \"pnpm test\"", false],
 ];
 const wrong = gateSamples.filter(([cmd, want]) => isGateCommand(cmd) !== want);
 wrong.length === 0

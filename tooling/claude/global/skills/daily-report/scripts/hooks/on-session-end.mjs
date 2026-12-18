@@ -12,6 +12,7 @@
  *
  * Same contract as the commit hook: exit 0 always, silent, read-only, idempotent per session id.
  */
+import { redactSecrets } from "../lib/redact.mjs";
 const DEBUG = process.env.DAILY_REPORT_HOOK_DEBUG === "1";
 
 function readStdin(timeoutMs = 1_500) {
@@ -103,5 +104,5 @@ async function main() {
 }
 
 main()
-  .catch((e) => { if (DEBUG) process.stderr.write(`[daily-report] session hook error: ${e?.stack ?? e}\n`); })
+  .catch((e) => { if (DEBUG) process.stderr.write(`[daily-report] session hook error: ${redactSecrets(e?.stack ?? e)}\n`); })
   .finally(() => process.exit(0));
