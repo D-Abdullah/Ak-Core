@@ -1,5 +1,12 @@
 # Setup redesign — handoff (2026-12-17 22:12 Cairo)
 
+## Update 2026-12-18 19:45Z — setup status (thread session)
+- Validator (owner terminal, `...193421Z-eSbfs5.txt`): fails=0; AC-05 hardened, live check VERIFIED; AC-09 VERIFIED
+  (`ai/prep/evidence/ac05-ac09-live-20261218T1938Z.md`); AC-07 adapter selftest 5/5 PASS (owner terminal 19:43Z,
+  `ai/prep/evidence/codex-selftest/`) -> AC-07 VERIFIED.
+- Codex review findings F-01..F-06 fixed (e17c7fa); independent review A1-A7 fixed (24ec9c7, 26/26 tests, mutation
+  check); CR-SD-09 rev 2 (b10f91f) waits for owner decisions Q1-Q3. Pending: owner's Codex review of 945f3d4..b10f91f.
+
 ## Owner roadmap (2026-12-18 19:33Z, project chat) — governs the order of all remaining AK-PREP work
 
 AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1 is closed. Order:
