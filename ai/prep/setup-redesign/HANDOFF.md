@@ -7,6 +7,24 @@
 - Codex review findings F-01..F-06 fixed (e17c7fa); independent review A1-A7 fixed (24ec9c7, 26/26 tests, mutation
   check); CR-SD-09 rev 2 (b10f91f) waits for owner decisions Q1-Q3. Pending: owner's Codex review of 945f3d4..b10f91f.
 
+## Update 2026-12-18 21:30Z — review fixes for CR-SD-09 implementation (resume here)
+
+Codex review (11 findings) and an independent review (13 findings, 2 blockers) of 945f3d4..fb06061 are triaged in
+`ai/prep/reviews/triage-CR-SD-09-impl-20261218.md`; all blockers and majors fixed in commits 97e7f8f..85fa5f4.
+Evidence in session: `test-unattended.sh` 58/58, `test-validator-hardening.sh` 29/29 (`ai/prep/evidence/*-20261218T2130Z.txt`).
+Not runnable in the session sandbox (zstd appears non-root-owned): `test-update-agent-setup.sh` (now 20 checks).
+
+Owner next (exact, plain terminal, repository root):
+1. `git apply -p1 ai/prep/setup-redesign/CR-SD-09-owner-2.patch && git add .claude tooling/claude/global/settings.baseline.json && git commit -m "chore(setup): apply CR-SD-09 owner patch 2"`
+2. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -25`
+3. `tooling/agents/selftest/run-selftest.sh` (writes `SUMMARY.txt`; the launcher needs it)
+4. `tooling/update-agent-setup.sh` (merges the baseline workflow denies), then the validator
+5. `tooling/agents/run-codex-review.sh diff fb06061 "CR-SD-09 review fixes"`, then push
+
+Open: live AC-10 run needs `ai/PROGRESS.json` (AK-PREP has none; the launcher refuses by design until AK0 starts or an
+owner-approved AK-PREP exception); `total_cost_usd`/`num_turns` JSON fields and the Codex sandbox grants are ASSUMPTIONS
+for that live run. Owner decision: keep or remove raw self-test transcripts (Codex F-11).
+
 ## Update 2026-12-18 20:40Z — CR-SD-09 implemented (resume here)
 
 Done (commits b30390f..fb06061, pushed by owner): unattended launcher `tooling/agents/run-unattended.sh` + run-scoped
