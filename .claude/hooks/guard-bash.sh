@@ -72,7 +72,7 @@ while IFS= read -r seg; do
       if printf '%s' "$args" | grep -Eq '(^|[[:space:]])push([[:space:]]|$)'; then
         printf '%s' "$core" | grep -Eq '^git[[:space:]]+push([[:space:]]+(-u|--set-upstream))?[[:space:]]+origin[[:space:]]+[A-Za-z0-9][A-Za-z0-9._/-]*$' \
           || ak_block "only 'git push [-u] origin <branch>' is allowed; ask the owner for anything else"
-        printf '%s' "$core" | grep -Eq '[[:space:]](main|master|HEAD)$' && ak_block "push to main/master is never allowed; push a branch and open a PR"
+        printf '%s' "$core" | grep -Eq '[[:space:]/+](main|master|HEAD)$' && ak_block "push to main/master (any ref spelling) is never allowed; push a branch and open a PR"
       fi
       printf '%s' "$args" | grep -Eq '(^|[[:space:]])-c[[:space:]]|--up[a-z-]*|--receive-p[a-z-]*|--ext[a-z-]*|--output(=|[[:space:]])|--exec(=|[[:space:]])' \
         && ak_block "git with config override or exec/output flags is not allowed"

@@ -42,6 +42,8 @@
       "Edit(/.claude/hooks/**)",
       "Edit(/governance/**)",
       "Edit(/.github/CODEOWNERS)",
+      "Edit(.github/workflows/**)",
+      "Write(.github/workflows/**)",
       "Bash(*ak.js approve*)"
     ],
     "defaultMode": "default"
