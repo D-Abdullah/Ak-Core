@@ -55,12 +55,14 @@
   (adapter selftest), AC-09 MANUAL, AC-05 FAIL only because bwrap cannot nest inside the session sandbox. Evidence:
   `ai/prep/evidence/agent-setup-check-20261218T175140Z-ndIVUs.txt`. Two bugs the old hang had hidden were fixed:
   Codex stderr warning broke the JSON parse (AC-07); `@builtin` plugins counted as foreign (SD-FIX-03, AC-03).
-- NOT possible from a sandboxed agent session (owner runs from a plain terminal, every Claude app closed or not):
+- OWNER-ONLY COMMANDS (status record for the owner; an agent resuming from this file never runs them on its own):
+  NOT possible from a sandboxed agent session (owner runs from a plain terminal, every Claude app closed or not):
   harness (needs /var/tmp; in-sandbox run gave 88 environment failures, exit 69 / read-only fs — not results), Codex
   review (writes ~/.codex), push (SSH keys are outside the sandbox), AC-05 bwrap probe. Commands:
   `git push -u origin claude/project-thread-gg6s06`
   `tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests`  (expect AC-05 MANUAL)
-  `bash tooling/tests/test-agent-setup.sh > /tmp/ak-harness.log 2>&1; tail -3 /tmp/ak-harness.log`
+  `(L="$(mktemp /tmp/ak-harness.XXXXXX.log)"; bash tooling/tests/test-agent-setup.sh > "$L" 2>&1; rc=$?; tail -3 "$L"; echo "log=$L exit=$rc"; exit "$rc")`
+  (Codex review 2026-12-18 F-05: the previous `...; tail -3` form returned 0 even when the harness failed.)
   `AK_CODEX_TIMEOUT=1500 tooling/agents/run-codex-review.sh diff 61897b0~1 "validator hang fix SD-FIX-01..03"`
   Then, if AC-05 is MANUAL: set `"failIfUnavailable": true` under `sandbox` in `~/.claude/settings.json` and re-run the
   validator (expect "hardened").
@@ -77,16 +79,15 @@
   The plain bwrap probe of AC-05 passes anyway, so AC-05 would be a false pass. SD-FIX-02: AC-05 now also reports a
   nested-userns probe (hypothesis, reported not scored). Do NOT set `sandbox.failIfUnavailable=true` until a live
   sandboxed Bash command works.
-- Owner fix sequence (docs: code.claude.com/docs/en/sandbox-troubleshooting.md, sandbox-runtime README; 2026-12-18):
-  1. `cat /etc/apparmor.d/bwrap` must equal
-     `profile bwrap /usr/bin/bwrap flags=(unconfined) { userns, include if exists <local/bwrap> }`
-     then `sudo apparmor_parser -r /etc/apparmor.d/bwrap` (VERIFIED docs text).
-  2. If Bash still fails: the README says to grant `userns` "to the relevant binaries" (plural), so apply-seccomp
-     probably needs its own profile (inference, PARTIALLY_VERIFIED). Find it: `find ~/.local/share/claude ~/.claude
-     /usr/lib/node_modules -name apply-seccomp -type f 2>/dev/null`; add the same profile shape for that path.
-  3. Last resort (weakens every program until reboot; owner decision): `sudo sysctl -w
-     kernel.apparmor_restrict_unprivileged_userns=0` (VERIFIED docs). Not `allowNestedUserNamespaces` (docs: can let
-     code escape the sandbox).
+- SUPERSEDED 2026-12-18 18:20Z (Codex review 2026-12-18 F-06): the owner fixed the sandbox with step 1 only (reload
+  of the distribution bwrap AppArmor profile); `kernel.apparmor_restrict_unprivileged_userns` stays 1. Historical
+  record, NOT instructions; no agent applies any of it.
+  1. (applied by the owner) `/etc/apparmor.d/bwrap` matched the documented profile; `sudo apparmor_parser -r
+     /etc/apparmor.d/bwrap` (docs: code.claude.com/docs/en/sandbox-troubleshooting.md, VERIFIED 2026-12-18).
+  2. (withdrawn) A separate AppArmor `userns` exception for the `apply-seccomp` helper was considered; rejected because
+     the helper path can be user-writable, so the exception could be reused by other code.
+  3. (withdrawn) Disabling the host-wide unprivileged user-namespace restriction was considered as a last resort;
+     rejected: it weakens every program on the host. Never apply.
 - Then: re-run validator (`--with-codex --run-project-hook-tests`), live AC-05 check, owner sets failIfUnavailable,
   Codex review of the validator diff, commit, push to PR 3.
 

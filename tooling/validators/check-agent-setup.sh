@@ -63,20 +63,36 @@ opaque() { printf '%s' "$1" | sha256sum | cut -c1-8; }
 # SD-FIX-01: every external program runs with a hard time limit, stdin closed and its output written to a private file,
 # never to a pipe or command substitution: a child it leaves running (a daemon, an MCP server, an updater) would
 # otherwise hold the pipe open and block the validator forever (observed 2026-12-18 after AC-02, 'claude plugin list').
-capped() { # capped <seconds> <out file> <command...> : exit status of the command; 124 or 137 on time-out
-  local t="$1" o="$2"; shift 2
-  timeout -k 5 "$t" "$@" </dev/null >"$o" 2>&1
+# Codex review 2026-12-18 F-02: the capture is also bounded in size (ulimit -f is inherited by every descendant, so a
+# child left running cannot grow it past CAP_KB) and every process still carrying this call's marker after the command
+# returns is killed, so no descendant keeps writing. Exit 125: output reached the cap (the capture is withdrawn).
+CAP_KB=4096
+reap() { local id="$1" pd
+  for pd in /proc/[0-9]*; do
+    [[ "${pd#/proc/}" == "$$" ]] && continue
+    tr '\0' '\n' 2>/dev/null < "$pd/environ" | grep -qxF "AK_CAPPED_ID=$id" && kill -KILL "${pd#/proc/}" 2>/dev/null
+  done; return 0; }
+capfin() { # capfin <rc> <file...> : 125 when any capture reached the cap
+  local rc="$1" f; shift
+  for f in "$@"; do [[ -f "$f" ]] && (( $(stat -c %s -- "$f") >= CAP_KB * 1024 )) && { : > "$f"; rc=125; }; done
+  return "$rc"; }
+capped() { # capped <seconds> <out file> <command...> : exit status of the command; 124 or 137 on time-out, 125 overflow
+  local t="$1" o="$2" id rc; shift 2; id="$$-$RANDOM$RANDOM"
+  ( ulimit -f "$CAP_KB"; export AK_CAPPED_ID="$id"; exec timeout -k 5 "$t" "$@" ) </dev/null >"$o" 2>&1; rc=$?
+  reap "$id"; capfin "$rc" "$o"
 }
 capped1() { # capped1 <seconds> <out file> <command...> : like capped, but stdout only (stderr to <out file>.err), for
-  local t="$1" o="$2"; shift 2   # machine-read output such as JSON (codex prints warnings on stderr)
-  timeout -k 5 "$t" "$@" </dev/null >"$o" 2>"$o.err"
+  local t="$1" o="$2" id rc; shift 2; id="$$-$RANDOM$RANDOM"   # machine-read output such as JSON (codex warns on stderr)
+  ( ulimit -f "$CAP_KB"; export AK_CAPPED_ID="$id"; exec timeout -k 5 "$t" "$@" ) </dev/null >"$o" 2>"$o.err"; rc=$?
+  reap "$id"; capfin "$rc" "$o" "$o.err"
 }
+prc() { case "$1" in 124|137) printf 'timed out';; 125) printf 'output reached %s KiB' "$CAP_KB";; *) printf 'failed (exit %s)' "$1";; esac; }
 safev() { if [[ "$1" =~ ^[A-Za-z0-9@._:/+-]{1,80}$ ]]; then printf '%s' "$1"; else printf '<opaque:%s>' "$(opaque "$1")"; fi; }
 {
   echo "# check-agent-setup $TS"
   echo "# home=$( (( REAL_HOME )) && echo '~ (real home)' || echo '<test home>') project=$( [[ "$PROJ" == "$REPO" ]] && echo '<repo>' || echo '<other project>') repo_head=$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo none)"
-  cv=none; capped 20 "$WD/cv" claude --version && cv="$(head -1 "$WD/cv")"
-  xv=none; capped 20 "$WD/xv" codex --version && xv="$(head -1 "$WD/xv")"
+  cv=none; capped1 20 "$WD/cv" claude --version && cv="$(head -1 "$WD/cv")"   # F-04: stdout only, success only
+  xv=none; capped1 20 "$WD/xv" codex --version && xv="$(head -1 "$WD/xv")"
   echo "# claude=$(safev "${cv:-none}") codex=$(safev "${xv:-none}")"
 } >> "$RES" || evfail
 r() { # r <id> <status> <detail>
@@ -192,12 +208,15 @@ if (( REAL_HOME )); then
     if (( plrc == 124 || plrc == 137 )); then d3+=("'claude plugin list' timed out after 60 s")
     else d3+=("'claude plugin list' failed (exit $plrc)"); fi
   else
-    pl_out="$(cat -- "$WD/plist")"
-    # SD-FIX-03: "<name>@builtin" entries ship inside the Claude Code binary (section "Built-in plugins"); they are
-    # not installed from a marketplace and cannot be pinned, so they are counted and reported, not scored.
-    nbuiltin="$(printf '%s\n' "$pl_out" | grep -oE '[A-Za-z0-9._-]+@builtin\b' | sort -u | grep -c . || true)"
+    # SD-FIX-03 + Codex review F-03: "<name>@builtin" entries ship inside the Claude Code binary; they cannot be pinned,
+    # so they are counted, not scored -- but only inside the "Built-in plugins:" section AND with the marketplace exactly
+    # "builtin". Every other entry (another or unknown section, "x@builtin-fork") is scored against the policy.
+    awk '/^[^[:space:]].*:[[:space:]]*$/ { sec = $0; next }
+         match($0, /[A-Za-z0-9._-]+@[A-Za-z0-9._-]+/) { id = substr($0, RSTART, RLENGTH)
+           print ((sec == "Built-in plugins:" && id ~ /@builtin$/) ? "B " : "S ") id }' "$WD/plist" > "$WD/plist.cls"
+    nbuiltin="$(grep '^B ' "$WD/plist.cls" | sort -u | grep -c . || true)"
     plist="checked (built-in plugins shipped with the CLI: $nbuiltin, not scored)"
-    extra="$(printf '%s\n' "$pl_out" | grep -oE '[A-Za-z0-9._-]+@[A-Za-z0-9._-]+' | grep -v '@builtin$' | sort -u | grep -vxF -f <(printf '%s\n' $want_user $have_proj __none__) || true)"
+    extra="$(sed -n 's/^S //p' "$WD/plist.cls" | sort -u | grep -vxF -f <(printf '%s\n' $want_user $have_proj __none__) || true)"
     [[ -z "$extra" ]] || d3+=("claude plugin list has $(printf '%s\n' "$extra" | grep -c .) plugin(s) outside the policy")
   fi
 fi
@@ -357,17 +376,20 @@ for f in "$CX"/*.config.toml; do
     || d7+=("$(safev "${f##*/}") defines mcp_servers or does not parse")
 done
 if command -v codex >/dev/null 2>&1; then
-  dec=none; capped1 30 "$WD/dec1" codex execpolicy check --rules "$REPO/tooling/codex/rules/ak-protected.rules" -- git push origin main
-  dec="$(command jq -r '.decision // "none"' "$WD/dec1" 2>/dev/null || echo none)"
-  [[ "$dec" == forbidden ]] || d7+=("rules: 'git push origin main' decision=$(safev "$dec"), expected forbidden")
+  # Codex review F-01: a decision is read only from a probe that completed with exit 0.
+  dec=none; capped1 30 "$WD/dec1" codex execpolicy check --rules "$REPO/tooling/codex/rules/ak-protected.rules" -- git push origin main; drc=$?
+  if (( drc != 0 )); then d7+=("rules probe 'git push origin main' $(prc "$drc")")
+  else dec="$(command jq -r '.decision // "none"' "$WD/dec1" 2>/dev/null || echo none)"
+    [[ "$dec" == forbidden ]] || d7+=("rules: 'git push origin main' decision=$(safev "$dec"), expected forbidden"); fi
   rules_note="rule probes executed"
 else p7+=("rule probes NOT RUN (codex CLI missing)"); rules_note="rule probes not run"; fi
 PR="$PROJ/.codex/rules/ak-project.rules"
 if ! insp "$PR"; then d7+=("project rules missing or not a regular file: .codex/rules/ak-project.rules")
 elif command -v codex >/dev/null 2>&1; then
-  capped1 30 "$WD/dec2" codex execpolicy check --rules "$PR" -- pnpm ak "appr""ove" X
-  dec="$(command jq -r '.decision // "none"' "$WD/dec2" 2>/dev/null || echo none)"
-  [[ "$dec" == forbidden ]] || d7+=("project rules: gate approval decision=$(safev "$dec"), expected forbidden")
+  dec=none; capped1 30 "$WD/dec2" codex execpolicy check --rules "$PR" -- pnpm ak "appr""ove" X; drc=$?
+  if (( drc != 0 )); then d7+=("project rules probe (gate approval) $(prc "$drc")")
+  else dec="$(command jq -r '.decision // "none"' "$WD/dec2" 2>/dev/null || echo none)"
+    [[ "$dec" == forbidden ]] || d7+=("project rules: gate approval decision=$(safev "$dec"), expected forbidden"); fi
 fi
 for f in config.toml ak-review.config.toml ak-task.config.toml research.config.toml; do
   insp "$CX/$f" || continue
