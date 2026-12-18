@@ -28,12 +28,35 @@ echo started
 exit 0
 EOF
 chmod +x "$S/runaway.sh"
+printf '#!/usr/bin/env bash\n( while :; do printf "%%01024d\\n" 0; done ) &\nsleep 1\nexit 0\n' > "$S/runaway.sh"
 t0=$SECONDS; capped 10 "$S/o1" "$S/runaway.sh"; rc=$?; dt=$((SECONDS - t0))
 sleep 1; sz1=$(stat -c %s "$S/o1"); sleep 1; sz2=$(stat -c %s "$S/o1")
-chk "F-02: runaway descendant -> exit 125 (got $rc)" test "$rc" = 125
+chk "F-02: runaway descendant -> non-zero exit + overflow flag (got $rc)" test "$rc" != 0 -a "$CAPPED_OVERFLOW" = 1
 chk "F-02: finished within 10 s (took ${dt}s)" test "$dt" -le 10
 chk "F-02: capture withdrawn and not growing after return ($sz1 -> $sz2 bytes)" test "$sz1" = 0 -a "$sz2" = 0
-chk "F-02: no process left carrying the marker" bash -c '! grep -lz "^AK_CAPPED_ID=" /proc/[0-9]*/environ 2>/dev/null | grep -q .'
+chk "F-02: no process left carrying this call's marker" bash -c '! grep -lzx "AK_CAPPED_ID=$1" /proc/[0-9]*/environ 2>/dev/null | grep -q .' _ "$CAPPED_LAST_ID"
+
+# F-02c (independent review A5): a slow writer far below the cap survives the command unless it is reaped.
+printf '#!/usr/bin/env bash\n( while :; do echo tick; sleep 0.2; done ) &\nexit 0\n' > "$S/slow.sh"; chmod +x "$S/slow.sh"
+capped 10 "$S/o3" "$S/slow.sh"; rc=$?; id3="$CAPPED_LAST_ID"
+s1=$(stat -c %s "$S/o3"); sleep 1; s2=$(stat -c %s "$S/o3")
+chk "F-02: slow writer below the cap -> exit 0, not overflow (rc=$rc)" test "$rc" = 0 -a "$CAPPED_OVERFLOW" = 0
+chk "F-02: slow writer reaped, capture stops growing ($s1 -> $s2)" test "$s1" = "$s2"
+chk "F-02: no survivor with this call's marker" bash -c '! grep -lzx "AK_CAPPED_ID=$1" /proc/[0-9]*/environ 2>/dev/null | grep -q .' _ "$id3"
+# A4: a descendant that clears its environment but stays in the process group is still killed.
+printf '#!/usr/bin/env bash\nenv -i /bin/sleep 300 &\nexit 0\n' > "$S/envi.sh"; chmod +x "$S/envi.sh"
+capped 10 "$S/o4" "$S/envi.sh"
+chk "F-02: env-clearing descendant in the process group is killed" bash -c '! pgrep -fx "/bin/sleep 300" >/dev/null'
+# A1: writes to other files above the cap are not cut.
+printf '#!/usr/bin/env bash\nhead -c %s /dev/zero > "$1" && echo ok\n' $((64*1024*3)) > "$S/big.sh"; chmod +x "$S/big.sh"
+capped 10 "$S/o5" "$S/big.sh" "$S/bigfile"; rc=$?
+chk "F-02: a non-capture file over the cap is written in full (rc=$rc)" test "$rc" = 0 -a "$(stat -c %s "$S/bigfile")" = $((64*1024*3))
+# A2: a command that exits 125 by itself keeps its status and is not reported as overflow.
+capped 5 "$S/o6" bash -c 'exit 125'; rc=$?
+chk "F-02: own exit 125 kept, no overflow flag (rc=$rc, flag=$CAPPED_OVERFLOW)" test "$rc" = 125 -a "$CAPPED_OVERFLOW" = 0
+# A2: output of exactly the cap is not overflow.
+capped 5 "$S/o7" head -c $((64*1024)) /dev/zero; rc=$?
+chk "F-02: output of exactly the cap is accepted (rc=$rc)" test "$rc" = 0 -a "$CAPPED_OVERFLOW" = 0
 
 # F-02b: a silent child holding stdout and stderr open must not block the call.
 printf '#!/usr/bin/env bash\nsleep 300 &\necho done\nexit 0\n' > "$S/silent.sh"; chmod +x "$S/silent.sh"
@@ -49,7 +72,7 @@ chk "F-04: the validator uses capped1 for both version probes" \
   bash -c "grep -c 'capped1 20 \"\$WD/[cx]v\"' '$V' | grep -qx 2"
 
 # F-03: classification of 'claude plugin list' output.
-awk_prog="$(python3 -I -c 'import sys; s=open(sys.argv[1]).read(); a=s.index("    awk \x27/^[^[:space:]]")+9; b=s.index("\x27 \"$WD/plist\"", a); print(s[a:b])' "$V")"
+awk_prog="$(python3 -I -c 'import sys; s=open(sys.argv[1]).read(); a=s.index("    awk \x27{ gsub(")+9; b=s.index("\x27 \"$WD/plist\"", a); print(s[a:b])' "$V")"
 [[ -n "$awk_prog" ]] || { no "F-03: classifier program not found in the validator"; awk_prog='{}'; }
 cat > "$S/plist" <<'EOF'
 Built-in plugins:
@@ -70,6 +93,8 @@ chk "F-03: exactly one built-in (trusted@builtin)" bash -c "grep '^B ' '$S/cls' 
 chk "F-03: unexpected@builtin in another section is scored" grep -qx 'S unexpected@builtin' "$S/cls"
 chk "F-03: external@builtin-fork is scored" grep -qx 'S external@builtin-fork' "$S/cls"
 printf 'Something new:\n  ❯ odd@builtin\n' > "$S/plist2"; awk "$awk_prog" "$S/plist2" > "$S/cls2"
+printf 'Built-in plugins:  \r\n  \033[1m❯ coloured@builtin\033[0m\r\n' > "$S/plist3"; awk "$awk_prog" "$S/plist3" > "$S/cls3"
+chk "F-03: CRLF, ANSI colour and trailing blanks in the header still classify built-ins" grep -qx 'B coloured@builtin' "$S/cls3"
 chk "F-03: unknown section fails closed (scored)" grep -qx 'S odd@builtin' "$S/cls2"
 
 # F-01: a probe that prints a valid "forbidden" decision and then fails or times out is a FAIL, not a PASS.
@@ -87,6 +112,8 @@ for mode in fail hang; do
   chk "F-01: probe that prints forbidden then $mode -> AC-07 FAIL naming '$want'" \
     bash -c "[[ \"\$1\" == 'AC-07  FAIL'* && \"\$1\" == *\"rules probe 'git push origin main' $want\"* ]]" _ "$line"
   chk "F-01: evidence report completed ($mode)" bash -c "grep -q '^# result:' '$f'"
+  chk "F-01: project rules probe (gate approval) also reported as $mode" \
+    bash -c "[[ \"\$1\" == *\"project rules probe (gate approval) $want\"* ]]" _ "$line"
 done
 
 echo "SUMMARY steps=$n pass=$((n - bad)) fail=$bad"

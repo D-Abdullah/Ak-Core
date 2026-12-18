@@ -63,30 +63,54 @@ opaque() { printf '%s' "$1" | sha256sum | cut -c1-8; }
 # SD-FIX-01: every external program runs with a hard time limit, stdin closed and its output written to a private file,
 # never to a pipe or command substitution: a child it leaves running (a daemon, an MCP server, an updater) would
 # otherwise hold the pipe open and block the validator forever (observed 2026-12-18 after AC-02, 'claude plugin list').
-# Codex review 2026-12-18 F-02: the capture is also bounded in size (ulimit -f is inherited by every descendant, so a
-# child left running cannot grow it past CAP_KB) and every process still carrying this call's marker after the command
-# returns is killed, so no descendant keeps writing. Exit 125: output reached the cap (the capture is withdrawn).
-CAP_KB=4096
-reap() { local id="$1" pd
+# Codex review 2026-12-18 F-02 (revised after independent review A1-A4): the command runs in its own session (setsid,
+# so its process group id is the background pid) with a per-call marker in its environment. A size watchdog polls the
+# captures while it runs and stops the group as soon as one exceeds CAP_KB, so a runaway writer cannot fill the disk
+# before the time limit. After it returns, the whole process group and every process still carrying the marker are
+# killed, so no descendant keeps the capture open or keeps writing (a descendant that both starts a new session and
+# clears its environment is out of reach: residual risk). No ulimit: legitimate writes of the command to other files
+# (logs, updater downloads) must not be cut. An over-cap or unreadable capture is withdrawn and CAPPED_OVERFLOW=1; the
+# real exit status is kept, except that a command that exited 0 returns 125. prc() reads CAPPED_OVERFLOW, not the code.
+CAP_KB=4096; CAPPED_OVERFLOW=0; CAPPED_LAST_ID=
+reap() { local id="$1" pg="$2" pd
+  kill -KILL -- "-$pg" 2>/dev/null
   for pd in /proc/[0-9]*; do
     [[ "${pd#/proc/}" == "$$" ]] && continue
     tr '\0' '\n' 2>/dev/null < "$pd/environ" | grep -qxF "AK_CAPPED_ID=$id" && kill -KILL "${pd#/proc/}" 2>/dev/null
   done; return 0; }
-capfin() { # capfin <rc> <file...> : 125 when any capture reached the cap
-  local rc="$1" f; shift
-  for f in "$@"; do [[ -f "$f" ]] && (( $(stat -c %s -- "$f") >= CAP_KB * 1024 )) && { : > "$f"; rc=125; }; done
+capfin() { # capfin <rc> <file...> : sets CAPPED_OVERFLOW; 125 only when the command itself succeeded
+  local rc="$1" f sz; shift; CAPPED_OVERFLOW=0
+  for f in "$@"; do
+    [[ -e "$f" ]] || continue
+    if ! sz="$(stat -c %s -- "$f" 2>/dev/null)" || [[ ! "$sz" =~ ^[0-9]+$ ]] || (( sz > CAP_KB * 1024 )); then
+      : > "$f" 2>/dev/null; CAPPED_OVERFLOW=1
+    fi
+  done
+  (( CAPPED_OVERFLOW && rc == 0 )) && rc=125
   return "$rc"; }
-capped() { # capped <seconds> <out file> <command...> : exit status of the command; 124 or 137 on time-out, 125 overflow
-  local t="$1" o="$2" id rc; shift 2; id="$$-$RANDOM$RANDOM"
-  ( ulimit -f "$CAP_KB"; export AK_CAPPED_ID="$id"; exec timeout -k 5 "$t" "$@" ) </dev/null >"$o" 2>&1; rc=$?
-  reap "$id"; capfin "$rc" "$o"
+crun() { # crun <id> <seconds> <capture file> [<capture file 2> or ''] <command...> : stdio redirected by the caller
+  local id="$1" t="$2" c1="$3" c2="$4" pid rc f sz; shift 4
+  AK_CAPPED_ID="$id" setsid timeout -k 5 "$t" "$@" & pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    for f in "$c1" "$c2"; do
+      [[ -n "$f" ]] || continue
+      sz="$(stat -c %s -- "$f" 2>/dev/null)" && (( sz > CAP_KB * 1024 )) && { reap "$id" "$pid"; break 2; }
+    done
+    sleep 0.2
+  done
+  wait "$pid"; rc=$?; reap "$id" "$pid"; return "$rc"; }
+capped() { # capped <seconds> <out file> <command...> : exit status of the command (124/137 time-out); see capfin
+  local t="$1" o="$2" id rc; shift 2; id="$$-$RANDOM$RANDOM"; CAPPED_LAST_ID="$id"
+  crun "$id" "$t" "$o" '' "$@" </dev/null >"$o" 2>&1; rc=$?
+  capfin "$rc" "$o"
 }
 capped1() { # capped1 <seconds> <out file> <command...> : like capped, but stdout only (stderr to <out file>.err), for
-  local t="$1" o="$2" id rc; shift 2; id="$$-$RANDOM$RANDOM"   # machine-read output such as JSON (codex warns on stderr)
-  ( ulimit -f "$CAP_KB"; export AK_CAPPED_ID="$id"; exec timeout -k 5 "$t" "$@" ) </dev/null >"$o" 2>"$o.err"; rc=$?
-  reap "$id"; capfin "$rc" "$o" "$o.err"
+  local t="$1" o="$2" id rc; shift 2; id="$$-$RANDOM$RANDOM"; CAPPED_LAST_ID="$id"   # machine-read output (JSON)
+  crun "$id" "$t" "$o" "$o.err" "$@" </dev/null >"$o" 2>"$o.err"; rc=$?
+  capfin "$rc" "$o" "$o.err"
 }
-prc() { case "$1" in 124|137) printf 'timed out';; 125) printf 'output reached %s KiB' "$CAP_KB";; *) printf 'failed (exit %s)' "$1";; esac; }
+prc() { if (( CAPPED_OVERFLOW )); then printf 'output over %s KiB or unreadable' "$CAP_KB"; return; fi
+  case "$1" in 124|137) printf 'timed out';; *) printf 'failed (exit %s)' "$1";; esac; }
 safev() { if [[ "$1" =~ ^[A-Za-z0-9@._:/+-]{1,80}$ ]]; then printf '%s' "$1"; else printf '<opaque:%s>' "$(opaque "$1")"; fi; }
 {
   echo "# check-agent-setup $TS"
@@ -211,7 +235,8 @@ if (( REAL_HOME )); then
     # SD-FIX-03 + Codex review F-03: "<name>@builtin" entries ship inside the Claude Code binary; they cannot be pinned,
     # so they are counted, not scored -- but only inside the "Built-in plugins:" section AND with the marketplace exactly
     # "builtin". Every other entry (another or unknown section, "x@builtin-fork") is scored against the policy.
-    awk '/^[^[:space:]].*:[[:space:]]*$/ { sec = $0; next }
+    awk '{ gsub(/\r|\033\[[0-9;]*[A-Za-z]/, ""); sub(/[[:space:]]+$/, "") }   # A7: CRLF, ANSI colour, trailing blanks
+         /^[^[:space:]].*:$/ { sec = $0; next }
          match($0, /[A-Za-z0-9._-]+@[A-Za-z0-9._-]+/) { id = substr($0, RSTART, RLENGTH)
            print ((sec == "Built-in plugins:" && id ~ /@builtin$/) ? "B " : "S ") id }' "$WD/plist" > "$WD/plist.cls"
     nbuiltin="$(grep '^B ' "$WD/plist.cls" | sort -u | grep -c . || true)"
