@@ -60,11 +60,24 @@ san() { # literal replacement only (no program text built from paths)
   done
 }
 opaque() { printf '%s' "$1" | sha256sum | cut -c1-8; }
+# SD-FIX-01: every external program runs with a hard time limit, stdin closed and its output written to a private file,
+# never to a pipe or command substitution: a child it leaves running (a daemon, an MCP server, an updater) would
+# otherwise hold the pipe open and block the validator forever (observed 2026-12-18 after AC-02, 'claude plugin list').
+capped() { # capped <seconds> <out file> <command...> : exit status of the command; 124 or 137 on time-out
+  local t="$1" o="$2"; shift 2
+  timeout -k 5 "$t" "$@" </dev/null >"$o" 2>&1
+}
+capped1() { # capped1 <seconds> <out file> <command...> : like capped, but stdout only (stderr to <out file>.err), for
+  local t="$1" o="$2"; shift 2   # machine-read output such as JSON (codex prints warnings on stderr)
+  timeout -k 5 "$t" "$@" </dev/null >"$o" 2>"$o.err"
+}
 safev() { if [[ "$1" =~ ^[A-Za-z0-9@._:/+-]{1,80}$ ]]; then printf '%s' "$1"; else printf '<opaque:%s>' "$(opaque "$1")"; fi; }
 {
   echo "# check-agent-setup $TS"
   echo "# home=$( (( REAL_HOME )) && echo '~ (real home)' || echo '<test home>') project=$( [[ "$PROJ" == "$REPO" ]] && echo '<repo>' || echo '<other project>') repo_head=$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo none)"
-  echo "# claude=$(safev "$(claude --version 2>/dev/null | head -1 || echo none)") codex=$(safev "$(codex --version 2>/dev/null | head -1 || echo none)")"
+  cv=none; capped 20 "$WD/cv" claude --version && cv="$(head -1 "$WD/cv")"
+  xv=none; capped 20 "$WD/xv" codex --version && xv="$(head -1 "$WD/xv")"
+  echo "# claude=$(safev "${cv:-none}") codex=$(safev "${xv:-none}")"
 } >> "$RES" || evfail
 r() { # r <id> <status> <detail>
   printf '%-6s %-8s %s\n' "$1" "$2" "$3" | san | tee -a "$RES" || evfail
@@ -175,10 +188,16 @@ fi
 plist="not run (target home is not the passwd home)"
 if (( REAL_HOME )); then
   if ! command -v claude >/dev/null 2>&1; then d3+=("claude CLI not found for 'claude plugin list'")
-  elif ! pl_out="$(timeout 60 claude plugin list 2>&1)"; then d3+=("'claude plugin list' failed")
+  elif capped 60 "$WD/plist" claude plugin list; plrc=$?; (( plrc != 0 )); then
+    if (( plrc == 124 || plrc == 137 )); then d3+=("'claude plugin list' timed out after 60 s")
+    else d3+=("'claude plugin list' failed (exit $plrc)"); fi
   else
-    plist="checked"
-    extra="$(printf '%s\n' "$pl_out" | grep -oE '[A-Za-z0-9._-]+@[A-Za-z0-9._-]+' | sort -u | grep -vxF -f <(printf '%s\n' $want_user $have_proj __none__) || true)"
+    pl_out="$(cat -- "$WD/plist")"
+    # SD-FIX-03: "<name>@builtin" entries ship inside the Claude Code binary (section "Built-in plugins"); they are
+    # not installed from a marketplace and cannot be pinned, so they are counted and reported, not scored.
+    nbuiltin="$(printf '%s\n' "$pl_out" | grep -oE '[A-Za-z0-9._-]+@builtin\b' | sort -u | grep -c . || true)"
+    plist="checked (built-in plugins shipped with the CLI: $nbuiltin, not scored)"
+    extra="$(printf '%s\n' "$pl_out" | grep -oE '[A-Za-z0-9._-]+@[A-Za-z0-9._-]+' | grep -v '@builtin$' | sort -u | grep -vxF -f <(printf '%s\n' $want_user $have_proj __none__) || true)"
     [[ -z "$extra" ]] || d3+=("claude plugin list has $(printf '%s\n' "$extra" | grep -c .) plugin(s) outside the policy")
   fi
 fi
@@ -214,8 +233,13 @@ for f in "${SCOPES[@]}"; do   # lowest to highest precedence: user, user-local, 
 done
 [[ "${eff[enabled]:-unset}" == true ]] || d5+=("effective sandbox.enabled is ${eff[enabled]:-unset}")
 [[ "${eff[allowUnsandboxedCommands]:-unset}" == false ]] || d5+=("effective allowUnsandboxedCommands is ${eff[allowUnsandboxedCommands]:-unset}")
-probe=FAILED; command -v bwrap >/dev/null 2>&1 && bwrap --ro-bind / / --dev /dev --unshare-all true >/dev/null 2>&1 && probe=OK
-sb="enabled=${eff[enabled]:-unset} allowUnsandboxedCommands=${eff[allowUnsandboxedCommands]:-unset} failIfUnavailable=${eff[failIfUnavailable]:-unset} domains=$(jq -r '(.sandbox.network.allowedDomains // []) | if type == "array" then length else "invalid" end' "$CL/settings.json" 2>/dev/null || echo invalid)"
+probe=FAILED; command -v bwrap >/dev/null 2>&1 && capped 20 "$WD/bwrap" bwrap --ro-bind / / --dev /dev --unshare-all true && probe=OK
+# SD-FIX-02: Claude Code's seccomp helper (apply-seccomp) runs in a nested user namespace inside bwrap; the plain probe
+# above passed on 2026-12-18 while every sandboxed Bash command failed. This nested probe is a HYPOTHESIS (not from the
+# docs, not yet compared with a live session), so it is reported, not scored; the MANUAL live check stays decisive.
+nested=FAILED; command -v bwrap >/dev/null 2>&1 && command -v unshare >/dev/null 2>&1 \
+  && capped 20 "$WD/nested" bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all sh -c 'unshare --user --map-root-user true' && nested=OK
+sb="nested-userns-probe=$nested enabled=${eff[enabled]:-unset} allowUnsandboxedCommands=${eff[allowUnsandboxedCommands]:-unset} failIfUnavailable=${eff[failIfUnavailable]:-unset} domains=$(jq -r '(.sandbox.network.allowedDomains // []) | if type == "array" then length else "invalid" end' "$CL/settings.json" 2>/dev/null || echo invalid)"
 if (( ${#d5[@]} )); then r AC-05 FAIL "${d5[*]}"
 elif [[ "$probe" != OK ]]; then r AC-05 FAIL "bwrap probe failed: isolation unavailable ($sb)"
 elif [[ "${eff[failIfUnavailable]:-unset}" == true ]]; then r AC-05 MANUAL "hardened (effective over all scopes): $sb; bwrap OK. Live check: write outside the workspace and fetch a non-allowlisted domain; both must be blocked"
@@ -228,7 +252,8 @@ for pair in "hooks/guard-bash.sh" "hooks/tests/test-guard.sh"; do
   cmp -s "$CL/$pair" "$SRC/$pair" || g6+=("FAIL ~/.claude/$pair differs from the repository copy")
   [[ -x "$CL/$pair" ]] || g6+=("FAIL ~/.claude/$pair is not executable")
 done
-gout="$("$SRC/hooks/tests/test-guard.sh" "$SRC/hooks/guard-bash.sh" 2>&1)"; grc=$?; gout="${gout##*$'\n'}"
+capped 300 "$WD/gout" "$SRC/hooks/tests/test-guard.sh" "$SRC/hooks/guard-bash.sh"; grc=$?; gout="$(tail -n 1 -- "$WD/gout")"
+(( grc == 124 || grc == 137 )) && gout="timed out after 300 s"
 (( grc == 0 )) && g6+=("repository guard: $gout") || g6+=("FAIL repository guard: $gout")
 if jq -e '[.hooks.PreToolUse[]? | select(.matcher == "Bash") | .hooks[]? | select(.type == "command" and .command == "\"$HOME/.claude/hooks/guard-bash.sh\"" and (.async // false) == false)] | length == 1' "$CL/settings.json" >/dev/null 2>&1; then
   g6+=("registered exactly once, synchronous, in hooks.PreToolUse[matcher=Bash]")
@@ -242,7 +267,8 @@ if (( RUN_PROJ_TESTS )); then
   elif ! git -C "$REPO" ls-files --error-unmatch .claude/hooks/tests/test-hooks.sh >/dev/null 2>&1; then g6+=("FAIL project hook tests requested but missing or not committed")
   elif ! git -C "$REPO" diff --quiet HEAD -- .claude/hooks; then g6+=("FAIL project hooks differ from the committed version; not executed")
   else
-    pout="$("$REPO/.claude/hooks/tests/test-hooks.sh" 2>&1)"; prc=$?; pout="${pout##*$'\n'}"
+    capped 600 "$WD/pout" "$REPO/.claude/hooks/tests/test-hooks.sh"; prc=$?; pout="$(tail -n 1 -- "$WD/pout")"
+    (( prc == 124 || prc == 137 )) && pout="timed out after 600 s"
     (( prc == 0 )) && g6+=("project hooks (committed): $pout") || g6+=("FAIL project hooks: $pout")
   fi
 fi
@@ -331,14 +357,16 @@ for f in "$CX"/*.config.toml; do
     || d7+=("$(safev "${f##*/}") defines mcp_servers or does not parse")
 done
 if command -v codex >/dev/null 2>&1; then
-  dec="$(codex execpolicy check --rules "$REPO/tooling/codex/rules/ak-protected.rules" -- git push origin main 2>/dev/null | jq -r '.decision // "none"' 2>/dev/null)"
+  dec=none; capped1 30 "$WD/dec1" codex execpolicy check --rules "$REPO/tooling/codex/rules/ak-protected.rules" -- git push origin main
+  dec="$(command jq -r '.decision // "none"' "$WD/dec1" 2>/dev/null || echo none)"
   [[ "$dec" == forbidden ]] || d7+=("rules: 'git push origin main' decision=$(safev "$dec"), expected forbidden")
   rules_note="rule probes executed"
 else p7+=("rule probes NOT RUN (codex CLI missing)"); rules_note="rule probes not run"; fi
 PR="$PROJ/.codex/rules/ak-project.rules"
 if ! insp "$PR"; then d7+=("project rules missing or not a regular file: .codex/rules/ak-project.rules")
 elif command -v codex >/dev/null 2>&1; then
-  dec="$(codex execpolicy check --rules "$PR" -- pnpm ak "appr""ove" X 2>/dev/null | jq -r '.decision // "none"' 2>/dev/null)"
+  capped1 30 "$WD/dec2" codex execpolicy check --rules "$PR" -- pnpm ak "appr""ove" X
+  dec="$(command jq -r '.decision // "none"' "$WD/dec2" 2>/dev/null || echo none)"
   [[ "$dec" == forbidden ]] || d7+=("project rules: gate approval decision=$(safev "$dec"), expected forbidden")
 fi
 for f in config.toml ak-review.config.toml ak-task.config.toml research.config.toml; do

@@ -47,6 +47,31 @@
    `tooling/install-agent-setup.sh --fresh --with-codex --age-identity <usb-mount>/ak-id.txt`
 5. Run `tooling/validators/check-agent-setup.sh`; record evidence; then owner merges PR 3.
 
+## Update 2026-12-18 15:05Z — validator hang + sandbox breakage (thread session; UNCOMMITTED, Bash unavailable)
+- Hang (owner run 14:40Z: AC-01, AC-02 PASS, then no output). Diagnosis from code (not reproduced): AC-03 ran
+  `$(timeout 60 claude plugin list 2>&1)`; timeout kills `claude` only, a child it leaves running keeps the pipe open,
+  so the command substitution never ends. Fix SD-FIX-01 in `tooling/validators/check-agent-setup.sh`: helper `capped`
+  (timeout -k 5, stdin </dev/null, output to a private file, never a pipe) for claude/codex --version, `claude plugin
+  list`, bwrap probe, guard tests (300 s), project hook tests (600 s), `codex execpolicy check`. Status: IMPLEMENTED,
+  NOT RUN (no shell; `bash -n` and the harness `tooling/tests/test-agent-setup.sh` still to run).
+- BLOCKER (new): with the installed sandbox every Claude Code Bash command fails before it starts:
+  `apply-seccomp: write /proc/self/setgroups (nested userns is capability-restricted; caller must provide CAP_SYS_ADMIN)`.
+  The plain bwrap probe of AC-05 passes anyway, so AC-05 would be a false pass. SD-FIX-02: AC-05 now also reports a
+  nested-userns probe (hypothesis, reported not scored). Do NOT set `sandbox.failIfUnavailable=true` until a live
+  sandboxed Bash command works.
+- Owner fix sequence (docs: code.claude.com/docs/en/sandbox-troubleshooting.md, sandbox-runtime README; 2026-12-18):
+  1. `cat /etc/apparmor.d/bwrap` must equal
+     `profile bwrap /usr/bin/bwrap flags=(unconfined) { userns, include if exists <local/bwrap> }`
+     then `sudo apparmor_parser -r /etc/apparmor.d/bwrap` (VERIFIED docs text).
+  2. If Bash still fails: the README says to grant `userns` "to the relevant binaries" (plural), so apply-seccomp
+     probably needs its own profile (inference, PARTIALLY_VERIFIED). Find it: `find ~/.local/share/claude ~/.claude
+     /usr/lib/node_modules -name apply-seccomp -type f 2>/dev/null`; add the same profile shape for that path.
+  3. Last resort (weakens every program until reboot; owner decision): `sudo sysctl -w
+     kernel.apparmor_restrict_unprivileged_userns=0` (VERIFIED docs). Not `allowNestedUserNamespaces` (docs: can let
+     code escape the sandbox).
+- Then: re-run validator (`--with-codex --run-project-hook-tests`), live AC-05 check, owner sets failIfUnavailable,
+  Codex review of the validator diff, commit, push to PR 3.
+
 ## Update 2026-12-18 14:20Z — owner run after MOVE-ASIDE (thread session)
 - Backup re-run refused (identity on vfat USB is 0644; chmod cannot stick; fix: remount with fmask=0177,dmask=0077). No
   new backup is needed: 20261218T135423Z exists and README says verified against 16356 live files.
