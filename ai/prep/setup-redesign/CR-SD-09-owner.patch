@@ -1,0 +1,48 @@
+diff --git a/.claude/hooks/guard-bash.sh b/.claude/hooks/guard-bash.sh
+index 259e760..11b4c3c 100755
+--- a/.claude/hooks/guard-bash.sh
++++ b/.claude/hooks/guard-bash.sh
+@@ -72,7 +72,7 @@ while IFS= read -r seg; do
+       if printf '%s' "$args" | grep -Eq '(^|[[:space:]])push([[:space:]]|$)'; then
+         printf '%s' "$core" | grep -Eq '^git[[:space:]]+push([[:space:]]+(-u|--set-upstream))?[[:space:]]+origin[[:space:]]+[A-Za-z0-9][A-Za-z0-9._/-]*$' \
+           || ak_block "only 'git push [-u] origin <branch>' is allowed; ask the owner for anything else"
+-        printf '%s' "$core" | grep -Eq '[[:space:]](main|master|HEAD)$' && ak_block "push to main/master is never allowed; push a branch and open a PR"
++        printf '%s' "$core" | grep -Eq '[[:space:]/+](main|master|HEAD)$' && ak_block "push to main/master (any ref spelling) is never allowed; push a branch and open a PR"
+       fi
+       printf '%s' "$args" | grep -Eq '(^|[[:space:]])-c[[:space:]]|--up[a-z-]*|--receive-p[a-z-]*|--ext[a-z-]*|--output(=|[[:space:]])|--exec(=|[[:space:]])' \
+         && ak_block "git with config override or exec/output flags is not allowed"
+diff --git a/.claude/hooks/protected-paths.conf b/.claude/hooks/protected-paths.conf
+index 4580fc3..707e8d2 100644
+--- a/.claude/hooks/protected-paths.conf
++++ b/.claude/hooks/protected-paths.conf
+@@ -22,3 +22,4 @@
+ ^\.claude/hooks/
+ ^governance/
+ ^\.github/CODEOWNERS$
++^\.github/workflows/
+diff --git a/.claude/hooks/tests/test-hooks.sh b/.claude/hooks/tests/test-hooks.sh
+index cdbaf09..896edfc 100755
+--- a/.claude/hooks/tests/test-hooks.sh
++++ b/.claude/hooks/tests/test-hooks.sh
+@@ -35,6 +35,8 @@ git push origin +x
+ git push origin main
+ git push origin HEAD:main
+ git push origin HEAD:refs/heads/main
++git push origin refs/heads/main
++git push -u origin refs/heads/master
+ git -C . push origin main
+ git push --mirror
+ git push --all origin
+diff --git a/.claude/settings.json b/.claude/settings.json
+index e273182..21407bf 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -42,6 +42,8 @@
+       "Edit(/.claude/hooks/**)",
+       "Edit(/governance/**)",
+       "Edit(/.github/CODEOWNERS)",
++      "Edit(.github/workflows/**)",
++      "Write(.github/workflows/**)",
+       "Bash(*ak.js approve*)"
+     ],
+     "defaultMode": "default"
