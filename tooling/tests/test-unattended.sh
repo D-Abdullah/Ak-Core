@@ -49,5 +49,17 @@ chk "launcher refuses a dirty tree" bash -c 'cd "$1" && bash tooling/agents/run-
 chk "launcher refuses an unset budget" bash -c 'cd "$1" && bash tooling/agents/run-unattended.sh --dry-run >/dev/null 2>"$1/e"; [[ $? == 3 ]] && grep -q "max_budget_usd not set" "$1/e"' _ "$S/r"
 chk "launcher rejects unknown arguments" bash -c 'bash "$1" --yes >/dev/null 2>&1; [[ $? == 2 ]]' _ "$L"
 
+# AC-10 in the validator: auto/bypass/dontAsk as a file default is a FAIL; a clean test home is not.
+V="$REPO/tooling/validators/check-agent-setup.sh"
+ac10() { # ac10 <mode or ''> : prints the AC-10 line for a throwaway home
+  local h="$S/h-${1:-none}" o="$S/o-${1:-none}"; mkdir -p "$h/.claude" "$o"
+  [[ -n "$1" ]] && jq -n --arg m "$1" '{permissions:{defaultMode:$m}}' > "$h/.claude/settings.json"
+  timeout 200 "$V" --home "$h" --claude-only "$o" >/dev/null 2>&1
+  grep -h '^AC-10' "$o"/agent-setup-check-* 2>/dev/null; }
+for m in auto bypassPermissions dontAsk; do
+  chk "AC-10 FAIL when a settings file defaults to $m" bash -c '[[ "$1" == "AC-10  FAIL"*"defaultMode=$2"* ]]' _ "$(ac10 "$m")" "$m"
+done
+chk "AC-10 not FAIL for a home without a default mode" bash -c '[[ -n "$1" && "$1" != "AC-10  FAIL"* ]]' _ "$(ac10 '')"
+
 echo "SUMMARY steps=$n pass=$((n - bad)) fail=$bad"
 (( bad == 0 ))

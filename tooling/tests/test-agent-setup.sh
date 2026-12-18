@@ -355,6 +355,7 @@ jq '.permissions.deny -= ["Read(~/backups/ak-setup/**)"]' "$S/settings.ok" > "$H
 step "Codex review 6: daily-report regression tests (tooling/tests/test-daily-report-review6.mjs)" 0 env TMPDIR="$S" node "$REPO/tooling/tests/test-daily-report-review6.mjs"
 step "Codex review 6: installer and baseline regression tests (tooling/tests/test-review6.sh)" 0 env TMPDIR="$S" bash "$REPO/tooling/tests/test-review6.sh" "$REPO"
 step "Codex review 2026-12-18: validator hardening F-01..F-04 (tooling/tests/test-validator-hardening.sh)" 0 env TMPDIR="$S" bash "$REPO/tooling/tests/test-validator-hardening.sh"
+step "CR-SD-09: unattended launcher, permission hook and AC-10 (tooling/tests/test-unattended.sh)" 0 env TMPDIR="$S" bash "$REPO/tooling/tests/test-unattended.sh"
 jq 'del(.hooks.SessionEnd)' "$S/settings.ok" > "$H4/.claude/settings.json"; step "R-81: AC-06 FAIL when the daily-report SessionEnd hook is not registered" 0 vfail AC-06 'on-session-end.mjs not registered'
 cp "$S/settings.ok" "$H4/.claude/settings.json"; echo '// x' >> "$H4/.claude/skills/daily-report/scripts/worklog.mjs"
 step "R-81: AC-06 FAIL when a daily-report file differs from the repository" 0 vfail AC-06 'daily-report skill'

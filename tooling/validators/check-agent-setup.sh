@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check-agent-setup.sh — scripted probes for the agent-setup acceptance checks AC-01..AC-09
+# check-agent-setup.sh — scripted probes for the agent-setup acceptance checks AC-01..AC-10
 # (ai/prep/setup-redesign/DESIGN.md section 7). Read-only for the checked home; writes one result file.
 # Usage: tooling/validators/check-agent-setup.sh [--home <dir>] [--project <repo>] [--run-project-hook-tests]
 #            [--with-codex | --claude-only] [out-dir]
@@ -507,6 +507,34 @@ fi
 (( ${#UNSAFE[@]} == 0 )) || d8+=("inspected inputs that are not regular files or sit behind a symlink were not opened (opaque ids: ${UNSAFE[*]})")
 if (( ${#d8[@]} )); then r AC-08 FAIL "${d8[*]}"
 else r AC-08 PASS "manifest: $(wc -l < "$MAN") files = inventory (codex=$codexmode from $state_note); installed files hashed: OK; hashes equal the repository-derived bytes; keyring allowlist: $nal active entr(ies), all canonical with matching digests (approval record: owner)"; fi
+
+# AC-10 — unattended runs (CR-SD-09 rev 2): auto mode is never a file default; the launcher, its run-scoped permission
+# hook and the owner's budget exist in this validator's repository; CI workflows are protected from agent edits; the
+# live headless adapter call is MANUAL. FAIL: a settings scope makes auto, bypassPermissions or dontAsk the default, or
+# the tooling is missing or invalid. PENDING: owner-apply items still open.
+d10=(); p10=()
+for f in "${SCOPES[@]}"; do
+  insp "$f" || continue
+  m10="$(jq -r '.permissions.defaultMode // empty' "$f" 2>/dev/null)"
+  case "$m10" in auto|bypassPermissions|dontAsk) d10+=("defaultMode=$m10 in a settings scope ($(opaque "$f"))");; esac
+done
+for f in tooling/agents/run-unattended.sh tooling/agents/unattended-permission.sh; do
+  [[ -f "$REPO/$f" && -x "$REPO/$f" ]] || d10+=("$f missing or not executable")
+done
+jq -e '(.max_budget_usd | type == "number" and . > 0) and (.max_turns | type == "number" and . > 0 and floor == .)
+  and (.claude_version_pin | type == "string" and length > 0)' "$REPO/tooling/agents/unattended.config.json" >/dev/null 2>&1 \
+  || d10+=("tooling/agents/unattended.config.json: budget, turns or version pin not set")
+if insp "$PROJ/.claude/settings.json"; then
+  jq -e '[.permissions.deny[]? | select(test("^(Edit|Write)\\(\\.github/workflows/"))] | length >= 2' "$PROJ/.claude/settings.json" >/dev/null 2>&1 \
+    || p10+=("project settings do not deny Edit/Write of .github/workflows/** (owner patch CR-SD-09-owner.patch)")
+fi
+grep -qxF '^\.github/workflows/' "$PROJ/.claude/hooks/protected-paths.conf" 2>/dev/null \
+  || p10+=("guard-paths does not protect .github/workflows/ (owner patch)")
+[[ "$(jq -r '.permissions.disableBypassPermissionsMode // empty' "$CL/settings.json" 2>/dev/null)" == disable ]] \
+  || p10+=("user settings lack permissions.disableBypassPermissionsMode=disable (installer --update, CR-SD-09 4.3)")
+if (( ${#d10[@]} )); then r AC-10 FAIL "${d10[*]}"
+elif (( ${#p10[@]} )); then r AC-10 PENDING "launcher, hook and budget present; no auto/bypass/dontAsk default; open: ${p10[*]}"
+else r AC-10 MANUAL "launcher, hook and budget present; no auto/bypass/dontAsk default; workflows protected; bypass disabled. Live: tooling/agents/run-unattended.sh --dry-run, then one headless run that calls tooling/agents/run-codex-review.sh on a fixture and stores a schema-valid review"; fi
 
 # AC-09 — Desktop parity: needs a Desktop Code tab session.
 r AC-09 MANUAL "from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file"
