@@ -9,6 +9,9 @@
 # quarantine (move) → restore → post-restore hash check → delete the quarantine.
 # Managed destinations recorded as absent at backup time are removed. Shell rc files are restored only with --with-rc;
 # nothing outside the managed destinations is removed.
+# Codex review 3: SHA256SUMS must list exactly the three backup files and is checked without opening anything else
+# (R-61); every archive operation uses the resolved tar and keeps permissions and hard links (R-54, R-59); a restore
+# destination that did not exist is checked again before the move and is created without clobbering (R-52).
 # Test seams: --test-stub-age <dir> / --test-age-dir <dir>, same rules as the installer.
 set -euo pipefail
 umask 077
@@ -66,7 +69,15 @@ cleanup() {
 }
 trap cleanup EXIT
 tmp="$(mktemp -d "$H/.ak-setup-rollback.XXXXXX")"
-(cd "$BK" && sha256sum -c --quiet SHA256SUMS) || die "SHA256SUMS mismatch in $BK; nothing changed"
+# R-61: exactly the three expected records, each a regular file in the backup dir; hashes computed here.
+[[ -f "$BK/SHA256SUMS" && ! -L "$BK/SHA256SUMS" ]] || die "SHA256SUMS is not a regular file; nothing changed"
+[[ "$(LC_ALL=C sed -E 's/^[0-9a-f]{64}  //' "$BK/SHA256SUMS" | LC_ALL=C sort | tr '\n' ' ')" == "backup.tar.zst.age files.sha256.age meta.txt.age " ]] \
+  && [[ "$(grep -cE '^[0-9a-f]{64}  (backup\.tar\.zst|files\.sha256|meta\.txt)\.age$' "$BK/SHA256SUMS")" == 3 && "$(wc -l < "$BK/SHA256SUMS")" == 3 ]] \
+  || die "SHA256SUMS must list exactly backup.tar.zst.age, files.sha256.age and meta.txt.age; nothing changed"
+for f in backup.tar.zst.age files.sha256.age meta.txt.age; do
+  [[ -f "$BK/$f" && ! -L "$BK/$f" ]] || die "$f is not a regular file; nothing changed"
+  [[ "$(grep -E "  ${f//./\\.}\$" "$BK/SHA256SUMS" | cut -c1-64)" == "$(sha256sum < "$BK/$f" | cut -d' ' -f1)" ]] || die "SHA256SUMS mismatch for $f in $BK; nothing changed"
+done
 for f in backup.tar.zst.age files.sha256.age meta.txt.age; do age_header_ok "$BK/$f" || die "$f is not age output; nothing changed"; done
 "$AGE" -d -i "$AGE_ID" -o "$tmp/files.sha256" "$BK/files.sha256.age" || die "cannot decrypt the file list; nothing changed"
 "$AGE" -d -i "$AGE_ID" -o "$tmp/meta.txt" "$BK/meta.txt.age" || die "cannot decrypt the metadata; nothing changed"
@@ -106,37 +117,43 @@ ASIDE="$(mktemp -d "$H/backups/ak-setup/rollback-$(date -u +%Y%m%dT%H%M%SZ).XXXX
 if (( ${#CURRENT[@]} )); then
   recip="$("$AGE_KEYGEN" -y "$AGE_ID")" || die "cannot derive the age recipient; nothing changed"
   if (( ! STUB )); then aks_age_selfcheck "$tmp" || die "age failed the behavioural encryption check; nothing changed"; fi
-  (cd "$H" && find "${CURRENT[@]}" -type f -print0 | sort -z | xargs -0 -r sha256sum) > "$tmp/cur.sha256"
+  aks_list_files "$H" "${CURRENT[@]}" > "$tmp/cur.sha256"
   aks_hash_tree "$H" "${CURRENT[@]}" > "$tmp/cur.tree"
-  tar -C "$H" --hard-dereference -cf - -- "${CURRENT[@]}" | "$ZSTD" -q | "$AGE" -r "$recip" -o "$ASIDE/current.tar.zst.age" || die "saving the current state failed; nothing changed"
+  "$TAR" -C "$H" --numeric-owner -cf - -- "${CURRENT[@]}" | "$ZSTD" -q | "$AGE" -r "$recip" -o "$ASIDE/current.tar.zst.age" || die "saving the current state failed; nothing changed"
   "$AGE" -r "$recip" -o "$ASIDE/current.sha256.age" "$tmp/cur.sha256"
   for f in current.tar.zst.age current.sha256.age; do age_header_ok "$ASIDE/$f" || { rm -rf -- "$ASIDE"; die "$f is not age output (removed it); nothing changed"; }; done
   mkdir "$tmp/cv"
-  "$AGE" -d -i "$AGE_ID" "$ASIDE/current.tar.zst.age" | "$ZSTD" -dq | tar -C "$tmp/cv" -xf - || die "cannot verify the saved current state; nothing changed"
-  if [[ -s "$tmp/cur.sha256" ]]; then (cd "$tmp/cv" && sha256sum -c --quiet --strict "$tmp/cur.sha256") >/dev/null 2>&1 || die "saved current state does not verify; nothing changed"; fi
+  "$AGE" -d -i "$AGE_ID" "$ASIDE/current.tar.zst.age" | "$ZSTD" -dq | "$TAR" -C "$tmp/cv" --same-permissions --no-same-owner -xf - || die "cannot verify the saved current state; nothing changed"
+  aks_py check "$tmp/cv" "$tmp/cur.sha256" >/dev/null || die "saved current state does not verify; nothing changed"
   rm -rf "$tmp/cv"
   (cd "$ASIDE" && sha256sum current.tar.zst.age current.sha256.age > SHA256SUMS)
 fi
 # R-28: re-hash, then quarantine (move) instead of deleting; verify what was moved.
 aks_require_contained "${RESTORE[@]}" "${REMOVE[@]}"
 aks_hash_tree "$H" "${CURRENT[@]}" | cmp -s - "$tmp/cur.tree" || die "files changed after the current state was saved (a session may be open); nothing changed"
+# R-52: destinations that did not exist when the current state was saved must still be absent.
+in_current() { local c; for c in "${CURRENT[@]}"; do [[ "$c" == "$1" ]] && return 0; done; return 1; }
+for e in "${RESTORE[@]}" "${REMOVE[@]}"; do
+  if ! in_current "$e" && [[ -e "$H/$e" || -L "$H/$e" ]]; then die "$e appeared after the current state was saved (a session may be open); nothing changed"; fi
+done
 QD="$(mktemp -d "$H/.ak-setup-quarantine.XXXXXX")"
 for e in "${CURRENT[@]}"; do mkdir -p "$QD/$(dirname "$e")"; mv -T -- "$H/$e" "$QD/$e"; done
 aks_hash_tree "$QD" "${CURRENT[@]}" | cmp -s - "$tmp/cur.tree" || die "the moved state differs from the saved state (a writer was active)"
-for e in "${RESTORE[@]}"; do mkdir -p "$H/$(dirname "$e")"; cp -a -- "$tmp/r/$e" "$H/$e"; done
+put_back() { local e; for e in "${CURRENT[@]}"; do if [[ ! -e "$H/$e" && ! -L "$H/$e" ]]; then mkdir -p "$H/$(dirname "$e")"; mv -T -n -- "$QD/$e" "$H/$e"; fi; done; }
+for e in "${RESTORE[@]}"; do
+  [[ ! -e "$H/$e" && ! -L "$H/$e" ]] || { put_back; die "$e appeared during the rollback; not overwritten; previous state moved back where possible"; }
+done
+# Restore by rename from the validated extraction (same file system): modes and hard links are kept (R-59); -n never
+# replaces a name that appeared in the meantime, and a source still present afterwards means it was not moved.
+for e in "${RESTORE[@]}"; do
+  mkdir -p "$H/$(dirname "$e")"; mv -T -n -- "$tmp/r/$e" "$H/$e"
+  [[ ! -e "$tmp/r/$e" && ! -L "$tmp/r/$e" ]] || die "$e appeared during the rollback; not overwritten (previous state in $QD)"
+done
 # Parent directories left empty by removing a destination that did not exist at backup time are removed (R-38).
 for e in "${REMOVE[@]}"; do
   d="$(dirname -- "$e")"
   while [[ "$d" != . && "$d" != / ]]; do rmdir -- "$H/$d" 2>/dev/null || break; d="$(dirname -- "$d")"; done
 done
-: > "$tmp/check.sha256"
-while IFS= read -r line; do
-  f="${line#*  }"; skip=0
-  for s in "${SKIPPED_RC[@]}"; do [[ "$f" == "$s" ]] && skip=1; done
-  (( skip )) || printf '%s\n' "$line" >> "$tmp/check.sha256"
-done < "$tmp/files.sha256"
-if [[ -s "$tmp/check.sha256" ]]; then
-  (cd "$H" && sha256sum -c --quiet --strict "$tmp/check.sha256") || die "post-restore hash check failed"
-fi
+why="$(aks_py check "$H" "$tmp/files.sha256" "${SKIPPED_RC[@]}")" || die "post-restore hash check failed: $why"
 rm -rf -- "$QD"; SUCCESS=1
 echo "done: with-rc=$WITH_RC; restored $TS; previous state: $(tilde "$ASIDE")/current.tar.zst.age (encrypted)"

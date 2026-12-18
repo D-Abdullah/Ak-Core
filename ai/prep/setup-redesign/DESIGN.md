@@ -254,3 +254,16 @@ because `allowUnsandboxedCommands: false` covers the risk either way.
   (R-40), AC-06 guard state (R-46, R-47), AC-07 base config (R-49), AC-08 manifest (R-48).
 - Guard and rules: R-41, R-42, R-43. Keyring wrapper: R-34, R-35.
 - Concurrency limit documented in §6. R-51 open (residual risk).
+
+### v7 — 2026-12-18 (fixes for Codex review 3, R-52..R-66; resolution table: `CODEX-REVIEW-3-RESOLUTION.md`)
+
+- Backups: metadata version 3 with a NUL-delimited file list; hard links and permissions kept; one validator (Python
+  tarfile for structure, resolved tar for extraction) before the fresh quarantine and in rollback (R-53, R-54, R-59).
+- No clobbering: absent destinations are re-checked and created with a no-replace link; existing ones replaced by
+  rename; rollback restores by `mv -n` (R-52). Manifest and install state written by rename, never via a symlink (R-55).
+- Inventory structure and the mandatory file set are checked before staging (R-58). Install state records Codex
+  coverage; Claude-only runs keep the Codex manifest records (R-60).
+- Validator: no file named by an inspected manifest is opened (R-61); AC-05 over all settings scopes with fixed
+  labels only (R-62, R-64); AC-07 fails closed on any TOML check error (R-63).
+- Keyring wrapper: no runtime provider selection (R-56). Guard: continuation escape parity (R-57).
+- Reproducible harness `tooling/tests/test-agent-setup.sh` (R-65). R-66 documented as legitimate configuration.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Self-test for keyring-exec.sh (reviews M-02, N-01, security review, Codex review R-07..R-09).
-# Never queries the real keyring: every call uses a --test-* flag. Fake-backend runs use a copy whose fixed provider
-# path points at a trap; provider runs (--test-secret-tool) exercise the production lookup path against an
-# instrumented provider that records its environment (Codex review R-34, R-35). The installed-copy checks use a copy
+# Never queries the real keyring: every call uses a --test-* flag or a copy whose provider path is rewritten.
+# Fake-backend runs use a copy whose fixed provider path points at a trap; the production lookup path runs only in an
+# isolated test build whose provider, allowlist and work dir lines are rewritten (Codex review R-34, R-35, R-56). The installed-copy checks use a copy
 # whose provider is the trap, so no self-test can reach the real keyring.
 # Usage: test-keyring-exec.sh   (exit 0 = all pass)
 set -uo pipefail
@@ -73,8 +73,11 @@ t 77 TEST_ONLY_VAR -- env X=1 tool -y @scope/pkg@1.2.3
 [[ $? == 0 && ! -e "$W/live" ]] && ok || no "a fake-backend run reached the provider"
 # R-34/R-35: production lookup path with an instrumented provider; an exported 'val' and the first secret must not
 # reach the second lookup; the provider sees only HOME, PATH and the session-bus variables
-out="$(val=LEAKED-OLD-VALUE VAR_A=caller-a DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent "$K" --test-allowlist "$W/allow" --test-workdir-base "$W/cache" \
-  --test-secret-tool "$W/real/prov" VAR_A,VAR_B -- bothtool 2>&1)"
+# isolated test build (R-56): provider, allowlist and work dir base are rewritten in a copy; no runtime flag involved
+sed -e 's/^TEST_SEAM=1$/TEST_SEAM=0/' -e "s#^SECRET_TOOL_BIN=.*#SECRET_TOOL_BIN=$W/real/prov#" \
+  -e "s#^ALLOW=.*#ALLOW=$W/allow#" -e "s#^WBASE=.*#WBASE=$W/cache#" "$K" > "$W/provbuild.sh"; chmod 755 "$W/provbuild.sh"
+grep -qx "SECRET_TOOL_BIN=$W/real/prov" "$W/provbuild.sh" && grep -qx "ALLOW=$W/allow" "$W/provbuild.sh" && ok || no "cannot build the provider test copy"
+out="$(val=LEAKED-OLD-VALUE VAR_A=caller-a DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent "$W/provbuild.sh" VAR_A,VAR_B -- bothtool 2>&1)"
 [[ "$out" == "A=sec-VAR_A B=sec-VAR_B" ]] && ok || no "provider path: got '$out'"
 [[ "$(grep -c '^CALL lookup service ak-setup account VAR_' "$W/prov.log")" == 2 ]] && ok || no "provider not called twice"
 pn="$(sed -n 2p "$W/prov.log") $(sed -n 5p "$W/prov.log")"
@@ -83,6 +86,13 @@ extra="$(printf '%s\n' $pn | grep -vxE 'HOME|PATH|DBUS_SESSION_BUS_ADDRESS|XDG_R
 [[ "$(sed -n 3p "$W/prov.log")$(sed -n 6p "$W/prov.log")" == 00 ]] && ok || no "a secret reached a provider call"
 ! grep -q 'LEAKED-OLD-VALUE\|caller-a' "$W/prov.log" && ok || no "inherited value reached the provider"
 [[ ! -e "$W/live" ]] && ok || no "trap reached"
+# R-56: no runtime option selects a provider. The trap copy keeps TEST_SEAM=1; a provider flag must be refused before
+# any lookup, and combining it with a test allowlist must not re-enable the production path.
+"$W/ktrap.sh" --test-allowlist "$W/allow" --test-secret-tool "$W/trap/secret-tool" TEST_ONLY_VAR -- tool -y @scope/pkg@1.2.3 >/dev/null 2>&1
+[[ $? == 64 && ! -e "$W/live" ]] && ok || no "R-56: a provider flag reached the lookup (or was accepted)"
+"$W/ktrap.sh" --test-secret-tool "$W/trap/secret-tool" --test-allowlist "$W/allow" TEST_ONLY_VAR -- tool -y @scope/pkg@1.2.3 >/dev/null 2>&1
+[[ $? == 64 && ! -e "$W/live" ]] && ok || no "R-56: provider flag first was accepted"
+! grep -q -- '--test-secret-tool' "$K" && ok || no "R-56: the wrapper still knows a provider flag"
 # digest pinning: a changed target is refused
 cp "$W/real/tool" "$W/tool.bak"; printf '# changed\n' >> "$W/real/tool"
 t 77 TEST_ONLY_VAR -- tool -y @scope/pkg@1.2.3

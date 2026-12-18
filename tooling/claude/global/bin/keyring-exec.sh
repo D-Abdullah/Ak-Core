@@ -20,9 +20,10 @@
 #   secret-tool store --label "ak-setup <VAR_NAME>" service ak-setup account <VAR_NAME>
 # Secrets are looked up with the fixed provider SECRET_TOOL_BIN in an environment reduced to HOME, PATH and the two
 # session-bus variables; the environment is scrubbed and tracing is off BEFORE any lookup (Codex review R-34).
-# Test seam: the repository copy has TEST_SEAM=1. --test-fake-secrets (and any other --test-* flag) switches to the fake
-# backend (a fixed non-secret value); --test-secret-tool <file> instead runs the production lookup path against an
-# instrumented provider (R-35). The installed copy has TEST_SEAM=0 and refuses all test flags.
+# Test seam: the repository copy has TEST_SEAM=1. Every --test-* flag permanently selects the fake backend (a fixed
+# non-secret value); no runtime option can select a lookup provider (Codex review R-56). The production lookup path is
+# tested only on an isolated test build whose SECRET_TOOL_BIN, ALLOW and WBASE lines are rewritten by the self-test
+# (R-35). The installed copy has TEST_SEAM=0 and refuses all test flags.
 set +x
 set -uo pipefail
 unset BASH_XTRACEFD
@@ -37,19 +38,17 @@ uhome="$(getent passwd "$(id -u)" | cut -d: -f6)"
 myuid="$(id -u)"; uname_="$(id -un)"
 ALLOW="$uhome/.config/ak-setup/keyring-exec.allow.json"
 WBASE="$uhome/.cache"
-FAKE=0; PROVIDER=""
+FAKE=0
 while [[ "${1:-}" == --test-* ]]; do
   (( TEST_SEAM )) || die "refused: test flags are disabled in the installed copy" 64
-  FAKE=1   # every test flag forces the fake backend unless an instrumented provider is given (R-07, R-35)
+  FAKE=1   # every test flag forces the fake backend; nothing can switch it back (R-07, R-56)
   case "$1" in
     --test-allowlist) [[ $# -ge 2 ]] || die "--test-allowlist needs a file"; ALLOW="$2"; shift 2;;
     --test-fake-secrets) shift;;
     --test-workdir-base) [[ $# -ge 2 ]] || die "--test-workdir-base needs a dir"; WBASE="$2"; shift 2;;
-    --test-secret-tool) [[ $# -ge 2 && "$2" == /* ]] || die "--test-secret-tool needs an absolute file"; PROVIDER="$2"; shift 2;;
     *) die "unknown test flag: $1";;
   esac
 done
-if [[ -n "$PROVIDER" ]]; then FAKE=0; SECRET_TOOL_BIN="$PROVIDER"; fi
 [[ $# -ge 3 && "$2" == "--" ]] || die "usage: keyring-exec.sh VAR[,VAR...] -- command [args...]"
 names="$1"; shift 2
 req=("$@")

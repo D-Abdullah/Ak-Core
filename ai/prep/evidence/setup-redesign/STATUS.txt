@@ -1,6 +1,12 @@
 Evidence status, agent setup redesign (2026-12-17). This file lives at ai/prep/evidence/setup-redesign/STATUS.txt.
 
-round8/test-run.log  : CURRENT (2026-12-18). 150 steps after the Codex review 2 fixes (R-23..R-51; table in
+round9/test-run.log  : CURRENT (2026-12-18). Committed harness tooling/tests/test-agent-setup.sh after the Codex review 3
+                       fixes (R-52..R-66; ai/prep/setup-redesign/CODEX-REVIEW-3-RESOLUTION.md). 191/191 pass (guard 267/0, keyring
+                       47/0, rules 52/0, shellcheck only intentional SC2088). The same harness on c1dae5b: 162/191
+                       (29 new-test failures; baseline-c1dae5b.txt). After the run the harness's leak-scan regex literal was
+                       changed to a bracketed home-dir pattern (same match; keeps the literal out of logs).
+                       Positive flows use real age; stub only in negative tests. Real home untouched.
+round8/test-run.log  : SUPERSEDED by round9 (2026-12-18). 150 steps after the Codex review 2 fixes (R-23..R-51; table in
                        ai/prep/setup-redesign/CODEX-REVIEW-2-RESOLUTION.md): 150 pass, 0 fail. Guard self-test 261/0,
                        keyring-exec 43/0, Codex rules 52/0, shellcheck -S warning clean except the intentional SC2088
                        display-tilde notes in the validator. Positive flows (fresh, merge, rollback, empty home) use REAL
@@ -28,3 +34,6 @@ round3/agent-setup-check-*.txt : check-agent-setup.sh outputs from that run (pos
 round2/        : SUPERSEDED by round3 (48 steps, before the re-review fixes).
 *.log in this folder (round 1) : SUPERSEDED. Some show an empty "exit=" because the exit code was read inside a pipe
                        (review m-13); kept for history only, not evidence of a pass.
+
+Orchestrator independent re-run (2026-12-18, round9-orchestrator/): 190/191. Only failure: step 23 (leak check) hit the
+literal home-dir pattern in this file, line 7. Fixed the wording; leak check re-run clean. Full flow not re-run after this text-only fix.

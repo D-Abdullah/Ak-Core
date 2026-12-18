@@ -17,16 +17,23 @@ printf '%s' "$ak_input" | jq -e . >/dev/null 2>&1 || ak_block "unparseable hook 
 cmd="$(ak_field '.tool_input.command')"
 [[ -z "$cmd" ]] && exit 0
 
-# Line continuations (Codex review R-41): bash removes an unquoted backslash-newline without inserting a space, but
-# inside quotes it is kept. Both readings are judged: the command is re-checked with the pair replaced by a space, and
-# this run judges it with the pair removed (bash semantics). Either reading that is blocked blocks the command.
+# Line continuations (Codex review R-41, R-57): bash removes an unquoted backslash-newline without inserting a space,
+# but inside quotes it is kept. Only a backslash that is not itself escaped starts a continuation: after an even run
+# of backslashes the newline stays a command separator (escape parity, R-57). Both readings are judged: the command is
+# re-checked with each continuation replaced by a space, and this run judges it with the continuation removed (bash
+# semantics). Either reading that is blocked blocks the command.
+ak_cont() { # ak_cont <text> <replacement: "" or " "> : replace backslash-newline continuations, honouring parity
+  printf '%s' "$1" | sed -zE ':a
+s/(^|[^\\])((\\\\)*)\\\n/\1\2'"$2"'/
+ta'
+}
 if [[ "$cmd" == *$'\\\n'* && "${AK_GUARD_VARIANT:-}" != space ]]; then
-  jq -n --arg c "${cmd//$'\\\n'/ }" '{tool_name:"Bash",tool_input:{command:$c}}' | AK_GUARD_VARIANT=space "$0" || exit $?
+  jq -n --arg c "$(ak_cont "$cmd" ' ')" '{tool_name:"Bash",tool_input:{command:$c}}' | AK_GUARD_VARIANT=space "$0" || exit $?
 fi
 # Newlines are command separators in bash (R-14): every remaining newline (also inside quotes or heredoc bodies)
 # becomes a separator, so each line is judged as its own command. Conservative: a quoted or heredoc line that looks
 # like a blocked command is blocked too.
-c="${cmd//$'\\\n'/}"; c="${c//$'\r'/}"; c="${c//$'\n'/ ; }"
+c="$(ak_cont "$cmd" '')"; c="${c//$'\r'/}"; c="${c//$'\n'/ ; }"
 dequote() { tr -d "\"'\\\\"; }
 cn="$(printf '%s' "$c" | dequote)"
 

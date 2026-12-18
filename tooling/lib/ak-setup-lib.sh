@@ -1,6 +1,9 @@
 # shellcheck shell=bash
 # Shared functions for tooling/install-agent-setup.sh and tooling/rollback-agent-setup.sh (Codex review 2:
-# R-23, R-25, R-26, R-27, R-29, R-30, R-38). Sourced, never executed. Callers define aks_die <message> [exit code].
+# R-23, R-25, R-26, R-27, R-29, R-30, R-38; Codex review 3: R-53, R-54, R-59, R-61). Sourced, never executed.
+# Callers define aks_die <message> [exit code].
+# File lists are NUL-delimited end to end (R-53): any file name (spaces, newlines, leading dashes) round-trips.
+# Archives are created and extracted only with the resolved "$TAR" (R-54), keeping permissions and hard links (R-59).
 # Policy in one place: canonical home, containment (no symlinked ancestors inside the home), one non-truncating lock,
 # age identity location and permissions, trusted tool resolution, and ONE archive validator used both before the
 # --fresh wipe and by rollback, so an installation never deletes data that rollback would refuse to restore.
@@ -26,11 +29,17 @@ aks_canon_home() { # aks_canon_home <dir> : sets H to the canonical home (R-26)
   [[ "$H" != / ]] || aks_die "the home resolves to /" 64
   [[ "$(stat -c %u -- "$H")" == "$(id -u)" ]] || aks_die "the home is not owned by you: $H" 64
 }
-aks_contained() { # aks_contained <rel> : no component of $H/<rel> (the path itself included) is a symlink (R-26)
-  local rel="$1" p="$H" part
-  [[ "$rel" != /* && "$rel" != *..* ]] || return 1
-  local IFS=/; local -a parts; read -r -a parts <<< "$rel"
-  for part in "${parts[@]}"; do
+aks_contained() { # aks_contained <rel> : relative, no "." or ".." component, no symlink on $H/<rel> (R-26, R-53)
+  local rel="$1" p="$H" part rest
+  [[ -n "$rel" && "$rel" != /* ]] || return 1
+  rest="$rel"
+  while [[ -n "$rest" ]]; do   # component check first; names may hold any byte except "/" (no IFS splitting)
+    part="${rest%%/*}"; if [[ "$rest" == */* ]]; then rest="${rest#*/}"; else rest=""; fi
+    [[ "$part" != . && "$part" != .. ]] || return 1
+  done
+  rest="$rel"
+  while [[ -n "$rest" ]]; do
+    part="${rest%%/*}"; if [[ "$rest" == */* ]]; then rest="${rest#*/}"; else rest=""; fi
     [[ -n "$part" ]] || continue
     p="$p/$part"; [[ -L "$p" ]] && return 1; [[ -e "$p" ]] || return 0
   done
@@ -96,13 +105,15 @@ aks_resolve_tool() { # aks_resolve_tool <name> : prints the absolute path, or fa
   [[ "$(stat -c %u -- "$p")" == 0 ]] && aks_trusted_path "$p" || return 1
   printf '%s' "$p"
 }
-aks_tools() { # aks_tools <mode: prod|stub|testdir> [dir] : sets AGE AGE_KEYGEN ZSTD TAR and AKS_TOOL_RECORD
+aks_tools() { # aks_tools <mode: prod|stub|testdir> [dir] : sets AGE AGE_KEYGEN ZSTD TAR PY and AKS_TOOL_RECORD
   local mode="$1" dir="${2:-}" t p pk
   AKS_TOOL_RECORD=""
-  for t in zstd tar; do
+  # Environment that changes archive, compression or interpreter behaviour is cleared (R-54).
+  unset TAR_OPTIONS TAPE ZSTD_CLEVEL ZSTD_NBTHREADS POSIXLY_CORRECT PYTHONPATH PYTHONHOME PYTHONSTARTUP
+  for t in zstd tar python3; do
     p="$(aks_resolve_tool "$t")" || aks_die "$t not found as a root-owned binary on $AKS_SAFE_PATH" 69
     pk="$(aks_pkg "$p")" || aks_die "$p is not owned by an installed package" 69
-    printf -v "${t^^}" '%s' "$p"
+    if [[ "$t" == python3 ]]; then PY="$p"; else printf -v "${t^^}" '%s' "$p"; fi
     AKS_TOOL_RECORD+="$t $p sha256=$(sha256sum < "$p" | cut -d' ' -f1) package=$pk"$'\n'
   done
   case "$mode" in
@@ -137,11 +148,138 @@ aks_managed() { # aks_managed <codex 0|1> : prints the managed destinations for 
   printf '%s\n' "${AKS_BASE_MANAGED[@]}"; [[ "$1" == 1 ]] && echo .codex; return 0
 }
 
-# One archive validator (R-23, R-27, R-38). Inputs: plain tar, decrypted metadata and file list. On success the
-# archive is extracted into <dir>, and AKS_SCOPE / AKS_ABSENT / AKS_CODEX describe it.
-aks_validate_backup() { # aks_validate_backup <tar> <meta> <files.sha256> <extract dir>
-  local tarf="$1" meta="$2" list="$3" dir="$4" e m l tgt root t
-  grep -qx 'version 2' "$meta" || { echo "unsupported backup metadata version"; return 1; }
+# Python checks (resolved interpreter, isolated mode). File lists are NUL-delimited records "sha256  name".
+# members <tar> <scope file>          : archive structure (names, types, symlink and hard-link targets, scope roots)
+# files <dir> <list> <scope file>     : regular files of the extracted scope equal the list and its hashes
+# check <base> <list> [skip name]...  : files under <base> match the list (post-restore check)
+# Never follows symlinks and never opens anything that is not a regular file.
+AKS_PYCHECK='
+import sys, os, stat, hashlib, tarfile, posixpath
+def die(m):
+    print(m); sys.exit(1)
+def parts_ok(n):
+    return bool(n) and not n.startswith("/") and all(p not in ("", ".", "..") for p in n.split("/"))
+def root_of(n, scope):
+    for e in scope:
+        if n == e or n.startswith(e + "/"):
+            return e
+    return None
+def read_scope(path):
+    return [l for l in open(path).read().split("\n") if l]
+def read_list(path):
+    out = {}
+    for rec in open(path, "rb").read().split(b"\0"):
+        if not rec:
+            continue
+        if len(rec) < 67 or rec[64:66] != b"  ":
+            die("malformed file list record")
+        h, n = rec[:64].decode("ascii", "replace"), os.fsdecode(rec[66:])
+        if any(c not in "0123456789abcdef" for c in h):
+            die("malformed file list record")
+        if n in out:
+            die("duplicate file list record")
+        out[n] = h
+    return out
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+def safe_reg(base, n):
+    p, st = base, None
+    for comp in n.split("/"):
+        p = os.path.join(p, comp)
+        st = os.lstat(p)
+        if stat.S_ISLNK(st.st_mode):
+            return False
+    return st is not None and stat.S_ISREG(st.st_mode)
+mode = sys.argv[1]
+if mode == "members":
+    scope = read_scope(sys.argv[3])
+    seen, present, regs = set(), set(), set()
+    with tarfile.open(sys.argv[2], "r:") as t:
+        for m in t:
+            n = m.name[:-1] if m.name.endswith("/") else m.name
+            if not parts_ok(n):
+                die("archive member escapes the home")
+            if n in seen:
+                die("duplicate archive member")
+            seen.add(n)
+            r = root_of(n, scope)
+            if r is None:
+                die("archive member outside the recorded scope")
+            present.add(r)
+            if m.isreg():
+                regs.add(n)
+            elif m.isdir():
+                pass
+            elif m.issym():
+                if m.linkname.startswith("/"):
+                    die("symlink with an absolute target")
+                tgt = posixpath.normpath(posixpath.join(posixpath.dirname(n), m.linkname))
+                if not (tgt == r or tgt.startswith(r + "/")):
+                    die("symlink escapes its scope root")
+            elif m.islnk():
+                if m.linkname not in regs:
+                    die("hard link to a member that is not an earlier regular file")
+            else:
+                die("archive holds entries that are not files, directories, symlinks or hard links")
+    for e in scope:
+        if e not in present:
+            die("recorded scope entry missing from the archive")
+elif mode == "files":
+    base, lst, scope = sys.argv[2], read_list(sys.argv[3]), read_scope(sys.argv[4])
+    got = {}
+    for e in scope:
+        top = os.path.join(base, e)
+        if not os.path.lexists(top):
+            continue
+        st = os.lstat(top)
+        if stat.S_ISREG(st.st_mode):
+            got[e] = sha(top)
+            continue
+        if not stat.S_ISDIR(st.st_mode):
+            continue
+        for d, dirs, files in os.walk(top):
+            for f in files:
+                p = os.path.join(d, f)
+                st = os.lstat(p)
+                if stat.S_ISLNK(st.st_mode):
+                    continue
+                if not stat.S_ISREG(st.st_mode):
+                    die("special file in the extracted archive")
+                got[os.path.relpath(p, base)] = sha(p)
+    if set(got) != set(lst):
+        die("archive files differ from the encrypted file list")
+    if any(got[n] != lst[n] for n in lst):
+        die("archive files do not match the recorded hashes")
+elif mode == "check":
+    base, lst, skip = sys.argv[2], read_list(sys.argv[3]), set(sys.argv[4:])
+    for n, h in lst.items():
+        if n in skip:
+            continue
+        if not parts_ok(n):
+            die("bad name in the file list")
+        try:
+            ok = safe_reg(base, n)
+        except OSError:
+            die("restored file missing")
+        if not ok:
+            die("restored entry is not a regular file")
+        if sha(os.path.join(base, n)) != h:
+            die("restored file differs from the backup")
+else:
+    die("internal: unknown check")
+'
+aks_py() { "$PY" -I -c "$AKS_PYCHECK" "$@"; }
+
+# One archive validator (R-23, R-27, R-38, R-53, R-59). Inputs: plain tar, decrypted metadata and NUL file list.
+# On success the archive is extracted (permissions and hard links kept) into <dir>, and AKS_SCOPE / AKS_ABSENT /
+# AKS_CODEX describe it. Used before the --fresh quarantine and by rollback.
+aks_validate_backup() { # aks_validate_backup <tar> <meta> <files.sha256 (NUL records)> <extract dir>
+  local tarf="$1" meta="$2" list="$3" dir="$4" e m why
+  grep -qx 'version 3' "$meta" || { echo "unsupported backup metadata version"; return 1; }
   AKS_CODEX="$(sed -n 's/^codex //p' "$meta")"; [[ "$AKS_CODEX" == 0 || "$AKS_CODEX" == 1 ]] || { echo "bad codex flag in metadata"; return 1; }
   mapfile -t AKS_SCOPE < <(sed -n 's/^scope //p' "$meta")
   mapfile -t AKS_ABSENT < <(sed -n 's/^absent //p' "$meta")
@@ -156,35 +294,21 @@ aks_validate_backup() { # aks_validate_backup <tar> <meta> <files.sha256> <extra
     [[ -n "${managed[$e]:-}" ]] || { echo "absent entry is not a managed destination: $e"; return 1; }
   done
   for m in "${!managed[@]}"; do [[ -n "${seen[$m]:-}" ]] || { echo "metadata does not cover managed destination $m"; return 1; }; done
-  tar -tvf "$tarf" > "$dir.long" 2>/dev/null && tar -tf "$tarf" > "$dir.members" 2>/dev/null || { echo "cannot list the archive"; return 1; }
-  if cut -c1 "$dir.long" | grep -qv '^[-dl]$'; then echo "archive holds entries that are not files, directories or symlinks (hard links, devices)"; return 1; fi
-  local -A present=()
-  while IFS= read -r m; do
-    m="${m%/}"
-    [[ "$m" != /* && "$m" != .. && "$m" != ../* && "$m" != */../* && "$m" != */.. ]] || { echo "archive member escapes the home: $m"; return 1; }
-    root=""; for e in "${AKS_SCOPE[@]}"; do [[ "$m" == "$e" || "$m" == "$e"/* ]] && { root="$e"; break; }; done
-    [[ -n "$root" ]] || { echo "archive member outside the recorded scope: $m"; return 1; }
-    present[$root]=1
-  done < "$dir.members"
-  for e in "${AKS_SCOPE[@]}"; do [[ -n "${present[$e]:-}" ]] || { echo "recorded scope entry missing from the archive: $e"; return 1; }; done
+  printf '%s\n' "${AKS_SCOPE[@]}" > "$dir.scope"
+  why="$(aks_py members "$tarf" "$dir.scope")" || { echo "${why:-cannot read the archive}"; return 1; }
   mkdir -m 700 -- "$dir" || return 1
-  tar -C "$dir" --no-same-owner -xf "$tarf" || { echo "extraction failed"; return 1; }
-  while IFS= read -r -d '' l; do
-    tgt="$(readlink -- "$l")"; [[ "$tgt" != /* ]] || { echo "symlink with an absolute target: ${l#"$dir"/}"; return 1; }
-    t="$(realpath -m -- "$(dirname -- "$l")/$tgt")"
-    root=""; for e in "${AKS_SCOPE[@]}"; do [[ "${l#"$dir"/}" == "$e" || "${l#"$dir"/}" == "$e"/* ]] && root="$e"; done
-    [[ "$t" == "$dir/$root" || "$t" == "$dir/$root"/* ]] || { echo "symlink escapes its scope root: ${l#"$dir"/}"; return 1; }
-  done < <(find "$dir" -type l -print0)
-  (cd "$dir" && find . -type f -printf '%P\n' | LC_ALL=C sort) > "$dir.got"
-  sed -E 's/^[0-9a-f]{64}  //' "$list" | LC_ALL=C sort > "$dir.want"
-  diff -q "$dir.want" "$dir.got" >/dev/null || { echo "archive files differ from the encrypted file list"; return 1; }
-  if [[ -s "$list" ]]; then
-    (cd "$dir" && sha256sum -c --quiet --strict -- "$list") >/dev/null 2>&1 || { echo "archive files do not match the recorded hashes"; return 1; }
-  fi
+  "$TAR" -C "$dir" --same-permissions --numeric-owner --no-same-owner -xf "$tarf" || { echo "extraction failed"; return 1; }
+  why="$(aks_py files "$dir" "$list" "$dir.scope")" || { echo "${why:-file check failed}"; return 1; }
   return 0
 }
-aks_hash_tree() { # aks_hash_tree <base> <rel>... : sha256 list of regular files (sorted), symlinks by target text
+aks_hash_tree() { # aks_hash_tree <base> <rel>... : NUL records of every entry (type, mode, link count, path), the
+  # sha256 of regular files and symlink targets: detects content, mode, hard-link and structure changes
   local base="$1"; shift; (( $# )) || return 0
-  (cd "$base" && find "$@" -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum
-   find "$@" -type l -printf 'link %p -> %l\n' | LC_ALL=C sort)
+  (cd "$base" && find "${@/#/./}" -printf '%y %m %n %p\0' | LC_ALL=C sort -z
+   find "${@/#/./}" -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum -z --
+   find "${@/#/./}" -type l -printf 'link %p\0%l\0' | LC_ALL=C sort -z)
+}
+aks_list_files() { # aks_list_files <base> <rel>... : NUL records "sha256  name" of every regular file (sorted)
+  local base="$1"; shift; (( $# )) || return 0
+  (cd "$base" && find "${@/#/./}" -type f -printf '%p\0' | sed -z 's#^\./##' | LC_ALL=C sort -z | xargs -0 -r sha256sum -z --)
 }

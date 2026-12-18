@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # check-agent-setup.sh — scripted probes for the agent-setup acceptance checks AC-01..AC-09
 # (ai/prep/setup-redesign/DESIGN.md section 7). Read-only for the checked home; writes one result file.
-# Usage: tooling/validators/check-agent-setup.sh [--home <dir>] [--project <repo>] [--run-project-hook-tests] [out-dir]
+# Usage: tooling/validators/check-agent-setup.sh [--home <dir>] [--project <repo>] [--run-project-hook-tests]
+#            [--with-codex | --claude-only] [out-dir]
+#   Expected Codex coverage comes from the flag, else from ~/.config/ak-setup/install-state, never from the manifest
+#   under inspection (Codex review R-60).
 #   out-dir defaults to ai/prep/evidence/ (in the repository). Result file: agent-setup-check-<UTC>.txt
 # Statuses: PASS, FAIL, PENDING (a recorded prerequisite is still open), MANUAL (needs a live session; the line says
 # how). Exit 1 if any FAIL, else 0.
@@ -12,14 +15,16 @@
 # appear as counts and opaque ids; inspected strings that are not plain identifiers appear as opaque ids (R-50).
 set -uo pipefail
 export LC_ALL=C
-H="$HOME"; PROJ=""; RUN_PROJ_TESTS=0; OUT=""
+H="$HOME"; PROJ=""; RUN_PROJ_TESTS=0; OUT=""; CODEX_FLAG=""
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 while (( $# )); do
   case "$1" in
     --home) H="${2:?--home needs a directory}"; shift;;
     --project) PROJ="${2:?--project needs a directory}"; shift;;
     --run-project-hook-tests) RUN_PROJ_TESTS=1;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0;;
+    --with-codex) CODEX_FLAG=1;;
+    --claude-only) CODEX_FLAG=0;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0;;
     -*) echo "unknown argument: $1" >&2; exit 64;;
     *) OUT="$1";;
   esac; shift
@@ -136,16 +141,33 @@ os="$(jq -r '.outputStyle // empty' "$CL/settings.json" 2>/dev/null)"
 if [[ "$os" == ak-report && -f "$CL/output-styles/ak-report.md" ]]; then r AC-04 PASS "outputStyle=ak-report, style file present"
 else r AC-04 FAIL "outputStyle='$(safev "${os:-none}")', style file $( [[ -f "$CL/output-styles/ak-report.md" ]] && echo present || echo missing)"; fi
 
-# AC-05 — sandbox: readiness fails when isolation is unavailable (R-13) or the policy is wider than the baseline (R-40).
-sb="$(jq -c '{enabled: .sandbox.enabled, failIfUnavailable: .sandbox.failIfUnavailable, allowUnsandboxedCommands: .sandbox.allowUnsandboxedCommands, domains: (.sandbox.network.allowedDomains // [] | length)}' "$CL/settings.json" 2>/dev/null)"
+# AC-05 — sandbox: readiness fails when isolation is unavailable (R-13), the policy is wider than the baseline (R-40)
+# or any applicable scope (user, project, project-local) disables or weakens it (R-62). Only fixed labels and counts
+# are printed for inspected values (R-64).
+lbl() { case "$1" in true|false) printf '%s' "$1";; null|"") printf 'unset';; *) printf 'invalid';; esac; }
+d5=(); declare -A eff=()
+for f in "${SCOPES[@]}"; do   # lowest to highest precedence: user, user-local, project, project-local
+  [[ -f "$f" ]] || continue
+  if ! jq -e 'type == "object"' "$f" >/dev/null 2>&1; then d5+=("a settings scope does not parse ($(opaque "$f"))"); continue; fi
+  if ! jq -e '(.sandbox // {}) | type == "object"' "$f" >/dev/null 2>&1; then d5+=("sandbox is not an object in a settings scope ($(opaque "$f"))"); continue; fi
+  for k in enabled allowUnsandboxedCommands failIfUnavailable; do
+    v="$(jq -c --arg k "$k" '(.sandbox // {}) | if has($k) then .[$k] else null end' "$f")"; l="$(lbl "$v")"
+    [[ "$l" == invalid ]] && d5+=("sandbox.$k has a non-boolean value in a settings scope ($(opaque "$f"))")
+    [[ "$l" == true || "$l" == false ]] && eff[$k]="$l"
+  done
+  [[ "$(jq -c '(.sandbox // {}) | if has("enabled") then .enabled else null end' "$f")" == false ]] && d5+=("sandbox disabled in a settings scope ($(opaque "$f"))")
+  [[ "$(jq -c '(.sandbox // {}) | if has("allowUnsandboxedCommands") then .allowUnsandboxedCommands else null end' "$f")" == true ]] && d5+=("allowUnsandboxedCommands=true in a settings scope ($(opaque "$f"))")
+  wide="$(jq -r --slurpfile b "$SRC/settings.baseline.json" 'if ((.sandbox.network.allowedDomains // []) | type) != "array" then "invalid" else ((.sandbox.network.allowedDomains // []) - ($b[0].sandbox.network.allowedDomains // [])) | length end' "$f" 2>/dev/null || echo invalid)"
+  [[ "$wide" == 0 ]] || d5+=("network allow list in a settings scope ($(opaque "$f")) has $wide entr(ies) outside the baseline")
+done
+[[ "${eff[enabled]:-unset}" == true ]] || d5+=("effective sandbox.enabled is ${eff[enabled]:-unset}")
+[[ "${eff[allowUnsandboxedCommands]:-unset}" == false ]] || d5+=("effective allowUnsandboxedCommands is ${eff[allowUnsandboxedCommands]:-unset}")
 probe=FAILED; command -v bwrap >/dev/null 2>&1 && bwrap --ro-bind / / --dev /dev --unshare-all true >/dev/null 2>&1 && probe=OK
-wide="$(jq -r --slurpfile b "$SRC/settings.baseline.json" '((.sandbox.network.allowedDomains // []) - ($b[0].sandbox.network.allowedDomains // [])) | length' "$CL/settings.json" 2>/dev/null || echo parse-error)"
-if [[ "$(jq -r '.sandbox.enabled' "$CL/settings.json" 2>/dev/null)" != true ]]; then r AC-05 FAIL "sandbox not enabled: $sb"
-elif [[ "$(jq -r '.sandbox.allowUnsandboxedCommands' "$CL/settings.json" 2>/dev/null)" != false ]]; then r AC-05 FAIL "sandbox.allowUnsandboxedCommands is not false: $sb"
-elif [[ "$wide" != 0 ]]; then r AC-05 FAIL "sandbox network allow list has $wide domain(s) outside the baseline"
+sb="enabled=${eff[enabled]:-unset} allowUnsandboxedCommands=${eff[allowUnsandboxedCommands]:-unset} failIfUnavailable=${eff[failIfUnavailable]:-unset} domains=$(jq -r '(.sandbox.network.allowedDomains // []) | if type == "array" then length else "invalid" end' "$CL/settings.json" 2>/dev/null || echo invalid)"
+if (( ${#d5[@]} )); then r AC-05 FAIL "${d5[*]}"
 elif [[ "$probe" != OK ]]; then r AC-05 FAIL "bwrap probe failed: isolation unavailable ($sb)"
-elif [[ "$(jq -r '.sandbox.failIfUnavailable' "$CL/settings.json")" == true ]]; then r AC-05 MANUAL "hardened: $sb; bwrap OK. Live check: write outside the workspace and fetch a non-allowlisted domain; both must be blocked"
-else r AC-05 MANUAL "config $sb; bwrap OK. Live check (write outside workspace, non-allowlisted fetch, both blocked), then re-run the installer with --sandbox-hardened"; fi
+elif [[ "${eff[failIfUnavailable]:-unset}" == true ]]; then r AC-05 MANUAL "hardened (effective over all scopes): $sb; bwrap OK. Live check: write outside the workspace and fetch a non-allowlisted domain; both must be blocked"
+else r AC-05 MANUAL "effective over all scopes: $sb; bwrap OK. Live check (write outside workspace, non-allowlisted fetch, both blocked), then re-run the installer with --sandbox-hardened"; fi
 
 # AC-06 — guards (R-18, R-20, R-46, R-47).
 g6=()
@@ -179,13 +201,14 @@ else r AC-06 PENDING "$detail6; project hook tests not run (pass --run-project-h
 
 # AC-07 — Codex (R-18, R-49).
 d7=(); p7=()
-for f in ak-review.config.toml ak-task.config.toml research.config.toml AGENTS.md rules/ak-protected.rules; do
+for f in ak-review.config.toml ak-task.config.toml research.config.toml AGENTS.md rules/ak-protected.rules rules/tests/test-rules.sh; do
   if [[ ! -f "$CX/$f" ]]; then d7+=("missing $f"); elif ! cmp -s "$CX/$f" "$REPO/tooling/codex/$f"; then d7+=("$f differs from the repository"); fi
 done
 if [[ ! -f "$CX/config.toml" ]]; then d7+=("missing config.toml")
 elif ! command -v python3 >/dev/null 2>&1 || ! python3 -c 'import tomllib' 2>/dev/null; then d7+=("python3 with tomllib is required to check config.toml")
 else
-  sec="$(python3 - "$CX/config.toml" "$REPO/tooling/codex/config.toml" "$PROJ" <<'PY'
+  # R-63: every failure of the check (parse, unexpected types, crash) is a FAIL with a fixed message; no traceback.
+  sec="$(python3 -I - "$CX/config.toml" "$REPO/tooling/codex/config.toml" "$PROJ" 2>/dev/null <<'PY'
 import sys, tomllib
 try:
     cur = tomllib.load(open(sys.argv[1], "rb"))
@@ -200,17 +223,24 @@ def get(d, path):
     return d
 for key in ["sandbox_mode", "approval_policy", "web_search", "sandbox_workspace_write.network_access"]:
     if get(cur, key) != get(ref, key): out.append(f"config.toml {key} differs from the repository policy")
-if cur.get("mcp_servers"): out.append("config.toml defines mcp_servers")
-if cur.get("projects", {}).get(sys.argv[3], {}).get("trust_level") != "trusted": out.append("project is not trusted in config.toml (project rules would not load)")
+if "mcp_servers" in cur: out.append("config.toml defines mcp_servers")
+projects = cur.get("projects", {})
+if not isinstance(projects, dict):
+    out.append("config.toml projects is not a table")
+else:
+    entry = projects.get(sys.argv[3], {})
+    if not isinstance(entry, dict) or entry.get("trust_level") != "trusted":
+        out.append("project is not trusted in config.toml (project rules would not load)")
 print("\n".join(out))
 PY
-)"
+)"; src=$?
+  (( src == 0 )) || d7+=("config.toml security check failed (unexpected structure)")
   while IFS= read -r l; do [[ -n "$l" ]] && d7+=("$l"); done <<< "$sec"
 fi
 for f in "$CX"/*.config.toml; do
   [[ -f "$f" ]] || continue
-  python3 -c 'import sys,tomllib; d=tomllib.load(open(sys.argv[1],"rb")); sys.exit(1 if d.get("mcp_servers") else 0)' "$f" 2>/dev/null \
-    || d7+=("${f##*/} defines mcp_servers or does not parse")
+  python3 -I -c 'import sys,tomllib; d=tomllib.load(open(sys.argv[1],"rb")); sys.exit(1 if "mcp_servers" in d else 0)' "$f" 2>/dev/null \
+    || d7+=("$(safev "${f##*/}") defines mcp_servers or does not parse")
 done
 if command -v codex >/dev/null 2>&1; then
   dec="$(codex execpolicy check --rules "$REPO/tooling/codex/rules/ak-protected.rules" -- git push origin main 2>/dev/null | jq -r '.decision // "none"' 2>/dev/null)"
@@ -235,18 +265,33 @@ p7+=("adapter isolation selftest (tooling/agents/selftest/run-selftest.sh 5/5 + 
 if (( ${#d7[@]} )); then r AC-07 FAIL "${d7[*]}"
 else r AC-07 PENDING "files equal the repository, base security keys match, no MCP; $rules_note; open: ${p7[*]}"; fi
 
-# AC-08 — integrity (R-48): exact membership against the inventory, well-formed records inside the home, checksum
-# exit status, and every hash equal to the canonical (repository-derived) bytes where they are derivable.
-MAN="$AKS/manifest.sha256"
+# AC-08 — integrity (R-48, R-60, R-61): the expected file set comes from the inventory and the install mode (flag or
+# install state, never the manifest itself); the manifest must hold exactly those records, well formed and inside the
+# home; nothing named by the manifest is opened. Each expected path is checked to be a regular file with no symlink
+# component and hashed here; hashes must equal the manifest and, where derivable, the repository bytes.
+MAN="$AKS/manifest.sha256"; STATE="$AKS/install-state"
 d8=()
-if [[ ! -f "$MAN" ]]; then d8+=("manifest missing")
+if [[ -n "$CODEX_FLAG" ]]; then codexmode="$CODEX_FLAG"; state_note="flag"
+elif [[ -f "$STATE" && ! -L "$STATE" ]] && grep -qxE 'codex [01]' "$STATE"; then codexmode="$(sed -n 's/^codex //p' "$STATE")"; state_note="install state"
+else codexmode=0; state_note="none"; d8+=("install state missing or invalid (pass --with-codex or --claude-only)"); fi
+safe_file() { # safe_file <abs path under H> : regular file, no symlink component below H
+  local p="$H" part rest
+  rest="${1#"$H"/}"
+  while [[ -n "$rest" ]]; do
+    part="${rest%%/*}"; if [[ "$rest" == */* ]]; then rest="${rest#*/}"; else rest=""; fi
+    [[ -n "$part" && "$part" != . && "$part" != .. ]] || return 1
+    p="$p/$part"; [[ -L "$p" ]] && return 1
+  done
+  [[ -f "$p" ]]
+}
+if [[ -L "$MAN" ]] || { [[ -e "$MAN" ]] && [[ ! -f "$MAN" ]]; }; then d8+=("manifest is not a regular file")
+elif [[ ! -f "$MAN" ]]; then d8+=("manifest missing")
 elif [[ ! -s "$MAN" ]]; then d8+=("manifest is empty")
 else
-  grep -qvE '^[0-9a-f]{64}  /[^[:cntrl:]]+$' "$MAN" && d8+=("manifest has malformed lines")
-  [[ -z "$(cut -c67- "$MAN" | sort | uniq -d)" ]] || d8+=("manifest has duplicate paths")
-  grep -qvF -- "  $H/" "$MAN" && d8+=("manifest lists paths outside the home")
-  codexmode=0; grep -qF -- "  $H/.codex/" "$MAN" && codexmode=1
-  : > "${RES}.want"
+  ok_records=1
+  grep -qvE '^[0-9a-f]{64}  /[^[:cntrl:]]+$' "$MAN" && { d8+=("manifest has malformed lines"); ok_records=0; }
+  [[ -z "$(cut -c67- "$MAN" | sort | uniq -d)" ]] || { d8+=("manifest has duplicate paths"); ok_records=0; }
+  grep -qvF -- "  $H/" "$MAN" && { d8+=("manifest lists paths outside the home"); ok_records=0; }
   while IFS=$'\t' read -r kind _mode dest srcrel; do
     [[ -z "$kind" || "$kind" == \#* ]] && continue
     case "$kind" in
@@ -257,10 +302,19 @@ else
   done < "$INV" | sort > "${RES}.want"
   cut -c67- "$MAN" | sort > "${RES}.have"
   if ! diff -q "${RES}.want" "${RES}.have" >/dev/null; then
-    d8+=("manifest membership differs from the inventory ($(comm -23 "${RES}.want" "${RES}.have" | grep -c . || true) missing, $(comm -13 "${RES}.want" "${RES}.have" | grep -c . || true) extra)")
+    d8+=("manifest membership differs from the inventory for codex=$codexmode ($(comm -23 "${RES}.want" "${RES}.have" | grep -c . || true) missing, $(comm -13 "${RES}.want" "${RES}.have" | grep -c . || true) extra)"); ok_records=0
   fi
+  if (( ok_records )); then   # R-61: only the independently enumerated, contained regular files are opened
+    nbad=0; miss=0
+    while IFS= read -r pth; do
+      if ! safe_file "$pth"; then miss=$((miss+1)); continue; fi
+      have="$(awk -v p="$pth" 'substr($0,67) == p {print substr($0,1,64)}' "$MAN")"
+      [[ "$(sha256sum < "$pth" | cut -d' ' -f1)" == "$have" ]] || nbad=$((nbad+1))
+    done < "${RES}.want"
+    (( miss == 0 )) || d8+=("$miss expected file(s) missing, not regular or behind a symlink")
+    (( nbad == 0 )) || d8+=("$nbad installed file(s) differ from the manifest")
+  else d8+=("installed files not hashed (manifest rejected)"); fi
   rm -f "${RES}.want" "${RES}.have"
-  sha256sum -c --quiet --strict "$MAN" >/dev/null 2>&1 || d8+=("sha256sum -c failed (installed files differ from the manifest)")
   while IFS=$'\t' read -r kind _mode dest srcrel; do
     [[ "$kind" == copy || ( "$kind" == codex && "$codexmode" == 1 ) ]] || continue
     want="$(sha256sum < "$REPO/$srcrel" | cut -d' ' -f1)"
@@ -271,7 +325,7 @@ else
   grep -qxF -- "$kx  $H/.config/ak-setup/bin/keyring-exec.sh" "$MAN" || d8+=("manifest hash of keyring-exec.sh differs from the repository-derived copy")
 fi
 if (( ${#d8[@]} )); then r AC-08 FAIL "${d8[*]}"
-else r AC-08 PASS "manifest: $(wc -l < "$MAN") files = inventory; sha256sum -c OK; hashes equal the repository-derived bytes"; fi
+else r AC-08 PASS "manifest: $(wc -l < "$MAN") files = inventory (codex=$codexmode from $state_note); installed files hashed: OK; hashes equal the repository-derived bytes"; fi
 
 # AC-09 — Desktop parity: needs a Desktop Code tab session.
 r AC-09 MANUAL "from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file"

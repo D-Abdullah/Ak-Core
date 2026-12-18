@@ -274,6 +274,13 @@ case_ 2 "print\\${NL}env"
 case_ 2 "rm -r\\${NL}f /"
 case_ 2 "git push origin ma\\${NL}in"
 case_ 0 "echo hel\\${NL}lo"
+# R-57: escape parity. An even run of backslashes before a newline leaves the newline a command separator.
+case_ 2 "echo ok \\\\${NL}printenv"
+case_ 2 "echo ok \\\\\\\\${NL}printenv"
+case_ 0 "echo ok \\${NL}printenv"
+case_ 0 "echo ok \\\\\\${NL}printenv"
+case_ 2 "echo ok \\\\${NL}rm -rf /"
+case_ 2 "echo a\\${NL}b \\\\${NL}printenv"
 # R-42: fully qualified main/master refs
 case_ 2 "git push origin refs/heads/main"
 case_ 2 "git push -u origin refs/heads/master"
