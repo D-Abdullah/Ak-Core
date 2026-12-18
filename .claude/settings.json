@@ -41,8 +41,10 @@
       "Edit(/.claude/settings.local.json)",
       "Edit(/.claude/hooks/**)",
       "Edit(/governance/**)",
-      "Edit(/.github/CODEOWNERS)"
-    ]
+      "Edit(/.github/CODEOWNERS)",
+      "Bash(*ak.js approve*)"
+    ],
+    "defaultMode": "default"
   },
   "enabledMcpjsonServers": [
     "playwright"
@@ -115,5 +117,16 @@
         ]
       }
     ]
+  },
+  "effortLevel": "high",
+  "outputStyle": "ak-report",
+  "enabledPlugins": {
+    "typescript-lsp@claude-plugins-official": false,
+    "security-guidance@claude-plugins-official": false,
+    "code-review@claude-plugins-official": false,
+    "laravel-boost@claude-plugins-official": false,
+    "php-lsp@claude-plugins-official": false,
+    "data-engineering@claude-plugins-official": false,
+    "playwright@claude-plugins-official": false
   }
 }
