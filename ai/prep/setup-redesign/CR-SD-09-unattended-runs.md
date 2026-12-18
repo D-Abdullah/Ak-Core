@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | CR-SD-09 |
-| Status | PROPOSED (2026-12-18). Nothing is applied until the owner approves; protected files (`CLAUDE.md`, `.claude/settings*.json`, `AK-CORE.md` normative parts) stay owner-apply |
+| Status | PROPOSED rev 2 (2026-12-18; revised after independent review B1-B8). Nothing is applied until the owner approves; protected files (`CLAUDE.md`, `.claude/settings*.json`, `AK-CORE.md` normative parts) stay owner-apply |
 | Requested by | Owner, project chat 2026-12-18 19:20Z–19:27Z |
 | Affects | `AK-CORE.md` 24.3, 24.8, 26.1 (DESIGN-APPROVED inputs); `tooling/claude/global/settings.baseline.json`; `tooling/claude/global/CLAUDE.md` (+ new global rule file); `tooling/codex/AGENTS.md`; `.claude/settings.json` (ask→allow for the Codex adapters); new launcher `tooling/agents/run-unattended.sh`; validator AC-10 (new) |
 | Depends on | AC-05 hardened (`sandbox.failIfUnavailable: true`), validator `fails=0`, Codex review 2026-12-18 findings F-01..F-06 fixed |
@@ -28,7 +28,7 @@ minimal owner time:
 
 | Rule | Source | Effect on unattended runs |
 |---|---|---|
-| Agents never approve gates; owner-only signed records | AGENTS.md rule 4; AK-CORE.md 2.x, 26.1 | Autonomy runs **up to** the next owner gate, files a pending request with the phase summary (2.4), and stops |
+| Agents never approve gates; owner-only signed records | AGENTS.md rule 4; AK-CORE.md 2.3, 26.1 | Autonomy runs **up to** the next owner gate, files a pending request with the phase summary (2.4), and stops |
 | Gates stop the work; parallel work never crosses a gate | AK-CORE.md:286 | Unattended run ends at a gate, a blocker, or the budget |
 | High-impact actions (prod deploy, prod migration, publish, delete data, external data transfer, money, secrets) | AK-CORE.md 19.8 | Never in an unattended run; deny or ask (ask = denied when no one can answer) |
 | Push to `main`, force-push, `bypassPermissions`, `--dangerously-skip-permissions` | settings baseline deny list | Unchanged |
@@ -61,24 +61,44 @@ minimal owner time:
 Rationale: auto mode is started by an explicit owner action, so the CR-SD-05 project pin and the R-12 protection stay
 valid for every session the owner did not deliberately start unattended.
 
+**Which gates stop an unattended run (rev 2, review B5):**
+
+| Gate kind | Examples (AK-CORE.md 26.1) | Unattended run |
+|---|---|---|
+| Owner gate | DOCS-REVIEW, BOOTSTRAP, BACKEND-REVIEWED, DESIGN-APPROVED, FRONTEND-REVIEWED, FULL-VERIFICATION, PRODUCTION-APPROVED, MARKET-COMPLIANCE | **Stops.** Writes the 2.4 phase summary and the pending gate request |
+| Automated gate | DATA-FREEZE (+2 independent reviews), API-CONTRACT, BACKEND-VERIFIED, PAGE-MAP, DESIGN-QA, INTEGRATION | Passes only with green evidence and every required review stored; otherwise stops as a blocker |
+| Gate with an external sign-off | STAGING-VERIFIED (UAT), DESIGN-APPROVED (client sign-off, 4.5) | **Stops** |
+
+So owner intent item 2 is several runs, not one: the run stops at BOOTSTRAP and again at BACKEND-REVIEWED.
+
 ### 4.2 Unattended launcher `tooling/agents/run-unattended.sh` (new, PLANNED)
 
 - Preconditions (refuse otherwise): validator `fails=0` within the last 24 h; AC-05 hardened; clean git tree on an
   `agent/claude/<task>` branch; current stage is not waiting on a gate; `ai/PROGRESS.json` present.
 - Runs `claude -p "<MP-ORCH resume: continue until the next gate, a blocker or the budget>" --permission-mode auto
   --permission-prompts none --max-turns <N> --max-budget-usd <B>` (N, B in a pinned config; owner sets the values).
-- Stop conditions: next gate reached (writes the phase summary + pending gate request), blocker, budget, three
-  consecutive failures of the same check, context checkpoint (AK-CORE.md:2558) — always writes `ai/HANDOFF.md`.
+- **Run-scoped grants (rev 2, review B1):** the extra permissions an unattended run needs (Codex adapters, push to the
+  run's own `agent/claude/<task>` branch, `gh pr create --draft`) are passed by the launcher for that run only
+  (`--allowedTools` or a `--settings` overlay; exact flag behaviour is an ASSUMPTION verified by AC-10). The committed
+  `.claude/settings.json` keeps them under `ask`, so interactive sessions are unchanged.
+- Stop conditions: owner gate reached (writes the phase summary + pending gate request), blocker, budget, three
+  consecutive failures of the same check — always writes `ai/HANDOFF.md`.
+- Context checkpoint (rev 2, review B7): `/context` and `/ak` do not exist under `-p`; when the run reports the
+  checkpoint (AK-CORE.md:2558), it writes `ai/HANDOFF.md` and exits with a dedicated code; the launcher starts a fresh
+  `claude -p` from the handoff, up to the budget.
 - Questions that arise during the run: recorded in `ai/OPEN-QUESTIONS.md` with a recommended option; work continues
   on items that do not depend on the answer; if everything depends on it, the run stops.
-- On exit: daily-report entry + notification to the owner.
+- On exit: daily-report entry (CR-SD-07 skill, local file) and a local desktop notification. No message leaves the
+  machine; nothing secret is written (rev 2, review B7).
 
 ### 4.3 Settings deltas (owner-apply)
 
 | File | Change | Why |
 |---|---|---|
-| `.claude/settings.json` | `run-codex-review.sh` and `run-codex-task.sh`: `ask` → `allow` | With prompts disabled, `ask` = denied, so the mandatory Codex review could never run unattended. Matches AK-CORE.md 24.3 template (review already `allow` there; CONFLICT-SD-10 below) |
-| `.claude/settings.json` | `git push` to `agent/*` branches: `ask` → `allow`; `git push` other refs stays `ask`; `gh pr create --draft` `allow`; `gh pr merge`, `gh release` stay `ask` | Work is saved off-machine; merge stays with the owner |
+| `.claude/settings.json` | **No ask→allow change** (rev 2, review B1). `run-codex-review.sh` may move to `allow` to match AK-CORE.md 24.3 (CONFLICT-SD-10); everything else is run-scoped (4.2) | A committed `allow` applies to every interactive session too |
+| `.claude/settings.json` + `settings.baseline.json` | Deny `Edit(.github/workflows/**)` and `Write(.github/workflows/**)` for agents (rev 2, review B2) | A pushed agent branch must not carry agent-written CI that runs with repository secrets |
+| `.claude/hooks/guard-bash.sh:75` (project guard) | Main-push regex `[[:space:]](main\|master\|HEAD)$` → `[[:space:]/+](main\|master\|HEAD)$`, plus hook test `git push origin refs/heads/main` (rev 2, review B4) | VERIFIED 2026-12-18: the project guard lets `git push origin refs/heads/main` through (exit 0); the global guard blocks it (exit 2), so the live setup is covered, the project copy is not |
+| `settings.baseline.json` (user) sandbox | Run-scoped only, via the launcher overlay: write access to the Codex state directory and the Codex API host in `allowedDomains` (exact paths and host: ASSUMPTION, verified live by AC-10) (rev 2, review B3) | Today Codex adapters cannot run inside the Claude sandbox (HANDOFF 18:20Z: writes `~/.codex`) |
 | `settings.baseline.json` (user) | `permissions.disableBypassPermissionsMode: "disable"`; `sandbox.failIfUnavailable: true` | Hard floor for every project |
 | `settings.baseline.json` (user) | `defaultMode` stays as installed (`default`, or `acceptEdits` with the flag) | auto never becomes a silent default (owner may choose otherwise: question Q2) |
 
@@ -93,16 +113,21 @@ valid for every session the owner did not deliberately start unattended.
 
 ### 4.5 Design approval by the client (AK-CORE.md 26.1 amendment)
 
-DESIGN-APPROVED (owner, mandatory) gains a required input: client sign-off evidence on the HTML designs (document or
-message reference stored under `design/approved/<date>/`). Publishing the designs for the client is an owner action
+DESIGN-APPROVED (owner, mandatory) gains a required input in **product repositories**: a reference to the client's
+sign-off on the HTML designs (identifier, date, sha256 of the signed artifact), never the client document or personal
+data itself; storage and retention follow the project's data classification (AK-CORE.md 19.8). In AK-Core's own sandbox
+there is no client: the owner signs (as for 26.1 STAGING-VERIFIED) (rev 2, review B6). Publishing the designs for the client is an owner action
 (AK-CORE.md 19.8, "publish"). Note: the design track already starts at DATA_FROZEN, in parallel with the backend, so
 it can finish before BACKEND_REVIEWED; FRONTEND_PLAN still needs both.
 
 ### 4.6 Validator AC-10 (new)
 
 Checks the launcher preconditions, the `disableBypassPermissionsMode` floor, the adapter `allow` entries and that no
-settings file sets `auto`, `bypassPermissions` or `dontAsk` as a default. Live check (MANUAL): Desktop picker `auto`
-in AK-Core starts in auto (resolves the ASSUMPTION in section 3).
+settings file sets `auto`, `bypassPermissions` or `dontAsk` as a default. Rev 2 (review B2, B3): also checks that
+`.github/workflows/**` edits are denied, that `main` is protected by a GitHub ruleset and that workflows triggered by
+`agent/*` pushes get no secrets; and runs one live headless adapter call (`claude -p ... --permission-mode auto
+--permission-prompts none` invoking `run-codex-review.sh` on a fixture) that must produce a schema-valid review. Live
+check (MANUAL): Desktop picker `auto` in AK-Core starts in auto (resolves the ASSUMPTION in section 3).
 
 ### 4.7 Working modes the setup must serve (owner, 2026-12-18 19:28Z)
 
@@ -122,7 +147,9 @@ BACKEND-REVIEWED) to named human reviewers? Today AK-CORE.md 26.1 says owner-onl
 | CONFLICT-SD-10 | `AK-CORE.md` 24.3 template vs `.claude/settings.json:14` | Spec lists `run-codex-review.sh` under `allow`; live settings put it under `ask` | Follow the spec (`allow`), section 4.3 |
 | CONFLICT-SD-11 | Claude Code docs: permission-modes.md vs settings-reference.md | `disableAutoMode` under `permissions` vs top level | Not needed by this CR (auto stays available); use the form the installed CLI accepts, verified by AC-10 |
 | CONFLICT-SD-12 | `AK-CORE.md` 24.8 vs owner intent | 24.8 has no unattended profile and allows `acceptEdits` only in worktrees for build phases | This CR, section 4.1 |
-| CONFLICT-SD-13 | `ai/prep/setup-redesign/HANDOFF.md:9-14`, `ai/prep/PROBLEM-REGISTER.md:65` vs `.claude/settings.json` | Files call the CR-SD-05 owner patch pending; the settings already contain it (commit bc87329) | Update the two status lines (documentation fix) |
+| CONFLICT-SD-13 | `ai/prep/setup-redesign/HANDOFF.md:25-30`, `ai/prep/PROBLEM-REGISTER.md:65` vs `.claude/settings.json` | Files call the CR-SD-05 owner patch pending; the settings already contain it (commit bc87329) | Update the two status lines (documentation fix) |
+
+| CONFLICT-SD-14 | Global rule "ask before pushing" (`tooling/claude/global/CLAUDE.md`, Safety) vs 4.2 run-scoped push | An unattended run pushes its own `agent/claude/<task>` branch without asking | Amend the global rule: "ask before pushing, except a run the owner started with `run-unattended.sh` pushing its own agent branch" |
 
 ## 6. Questions for the owner
 
@@ -134,4 +161,6 @@ BACKEND-REVIEWED) to named human reviewers? Today AK-CORE.md 26.1 says owner-onl
 
 ## 7. Change summary
 
-Added: this CR (CR-SD-09), CONFLICT-SD-10..13. Changed: nothing yet. Removed: nothing.
+Added: this CR (CR-SD-09), CONFLICT-SD-10..14. Rev 2 changed: 4.2 run-scoped grants, gate table, headless
+checkpoint, local-only notification; 4.3 no committed ask→allow, workflow-edit deny, project guard fix, run-scoped
+sandbox access; 4.5 reference-only client sign-off; 4.6 AC-10 live adapter call and CI-secret checks. Nothing applied.
