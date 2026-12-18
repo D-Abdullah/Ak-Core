@@ -513,6 +513,10 @@ else r AC-08 PASS "manifest: $(wc -l < "$MAN") files = inventory (codex=$codexmo
 # live headless adapter call is MANUAL. FAIL: a settings scope makes auto, bypassPermissions or dontAsk the default, or
 # the tooling is missing or invalid. PENDING: owner-apply items still open.
 d10=(); p10=()
+# Since Claude Code 2.1.283 interactive terminal sessions start in auto mode unless a settings file sets another
+# defaultMode (code.claude.com/docs/en/permission-modes, read 2026-12-18); the user scope must pin a non-auto mode.
+um10=""; insp "$CL/settings.json" && um10="$(jq -r '.permissions.defaultMode // empty' "$CL/settings.json" 2>/dev/null)"
+[[ -n "$um10" ]] || d10+=("user settings set no permissions.defaultMode, so interactive sessions start in auto mode (CLI >= 2.1.283)")
 for f in "${SCOPES[@]}"; do
   insp "$f" || continue
   m10="$(jq -r '.permissions.defaultMode // empty' "$f" 2>/dev/null)"

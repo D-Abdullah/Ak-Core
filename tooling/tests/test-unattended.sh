@@ -59,7 +59,8 @@ ac10() { # ac10 <mode or ''> : prints the AC-10 line for a throwaway home
 for m in auto bypassPermissions dontAsk; do
   chk "AC-10 FAIL when a settings file defaults to $m" bash -c '[[ "$1" == "AC-10  FAIL"*"defaultMode=$2"* ]]' _ "$(ac10 "$m")" "$m"
 done
-chk "AC-10 not FAIL for a home without a default mode" bash -c '[[ -n "$1" && "$1" != "AC-10  FAIL"* ]]' _ "$(ac10 '')"
+chk "AC-10 FAIL for a home without a default mode (built-in start is auto)" bash -c '[[ "$1" == "AC-10  FAIL"*"no permissions.defaultMode"* ]]' _ "$(ac10 '')"
+chk "AC-10 not FAIL for a home that pins defaultMode=acceptEdits" bash -c '[[ -n "$1" && "$1" != "AC-10  FAIL"* ]]' _ "$(ac10 acceptEdits)"
 
 echo "SUMMARY steps=$n pass=$((n - bad)) fail=$bad"
 (( bad == 0 ))

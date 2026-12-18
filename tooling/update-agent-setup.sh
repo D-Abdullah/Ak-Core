@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# update-agent-setup.sh — update an EXISTING AK-Core agent setup in place (CR-SD-09, owner decision 2026-12-18:
+# "build a safe update mode"). The fresh-only installer stays the only way to create a setup.
+# Usage: tooling/update-agent-setup.sh [--dry-run] [--home <dir>]
+# How it stays safe:
+#   1. Reference: the unchanged installer (tooling/install-agent-setup.sh) installs into an empty throwaway home inside
+#      this run's private work dir, so every staged check of the installer (inventory, JSON/TOML/shell, staged guard
+#      self-test, keyring and Codex rules tests, plugin pins) runs on exactly the bytes that will be installed.
+#   2. Plan: a managed file (in the manifest) is replaced only when its current bytes equal the bytes recorded at install
+#      (the owner never edited it); a file the owner edited stops the whole update (nothing changed). New inventory
+#      files are created. Files no longer in the inventory are reported and left in place (never deleted).
+#   3. Owner-edited files are never replaced: ~/.claude.json (logins, MCP, history), ~/.codex/config.toml, the
+#      daily-report config and the keyring allowlist (owner approvals). ~/.claude/settings.json only GAINS what the
+#      baseline adds: missing permission deny rules and the bypass-mode lock; every other baseline difference is
+#      reported for the owner, never applied.
+#   4. Backup of every file it replaces under ~/.config/ak-setup/backups/<UTC>/ (mode 600, dirs 700) with an undo
+#      command; atomic replace (rename in the same directory); verification after the write; new manifest last.
+# Exit: 0 done (or nothing to do); 64 usage; 65 refused (owner-edited file, no install, unsafe path); 1 failure.
+set -uo pipefail
+umask 077
+export LC_ALL=C
+DRY=0; HOME_ARG="$HOME"
+while (( $# )); do
+  case "$1" in
+    --dry-run) DRY=1;;
+    --home) [[ $# -ge 2 && -n "$2" ]] || { echo "--home needs a directory" >&2; exit 64; }; HOME_ARG="$2"; shift;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0;;
+    *) echo "unknown argument: $1" >&2; exit 64;;
+  esac; shift
+done
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+INV="$REPO/tooling/agent-setup.inventory"
+say() { printf '%s\n' "$*"; }
+aks_die() { printf 'update-agent-setup: %s\n' "$1" >&2; exit "${2:-1}"; }
+die() { aks_die "$@"; }
+# shellcheck source=tooling/lib/ak-setup-lib.sh
+. "$REPO/tooling/lib/ak-setup-lib.sh"
+for bin in jq cmp realpath sha256sum flock find mktemp; do command -v "$bin" >/dev/null 2>&1 || die "missing prerequisite: $bin" 69; done
+aks_tools base
+cd /
+aks_canon_home "$HOME_ARG"
+MAN_REL=.config/ak-setup/manifest.sha256; STATE_REL=.config/ak-setup/install-state
+aks_require_contained "$MAN_REL" "$STATE_REL"
+[[ -f "$H/$MAN_REL" && -f "$H/$STATE_REL" ]] || die "no existing AK-Core setup in this home (manifest or install state missing); use tooling/install-agent-setup.sh" 65
+state="$(cat -- "$H/$STATE_REL")"
+case "$state" in "codex 0") WITH_CODEX=0;; "codex 1") WITH_CODEX=1;; *) die "install state is not 'codex 0' or 'codex 1'" 65;; esac
+KEEP=(.config/ak-setup/keyring-exec.allow.json)   # owner approvals: never replaced by an update
+
+aks_lock
+tmp=""
+cleanup() { local rc=$?; if [[ -n "$tmp" ]]; then aks_rmtree "$tmp" || { echo "update-agent-setup: could not remove the work dir $tmp" >&2; rc=1; }; fi; aks_unlock; exit "$rc"; }
+trap cleanup EXIT
+tmp_new="$(mktemp -d "$H/.ak-setup-update.XXXXXX")" && [[ -d "$tmp_new" && ! -L "$tmp_new" ]] || die "cannot create a private work dir; nothing was changed"
+tmp="$tmp_new"
+REF="$tmp/ref"; mkdir -m 700 "$REF"
+
+# 1. Reference install with the unchanged installer.
+say "== reference install (all installer checks run on the bytes to be installed)"
+refargs=(--home "$REF"); (( WITH_CODEX )) && refargs+=(--with-codex)
+"$REPO/tooling/install-agent-setup.sh" "${refargs[@]}" > "$tmp/ref.log" 2>&1 \
+  || { sed 's/^/  ref: /' "$tmp/ref.log" | tail -15 >&2; die "the reference install failed; nothing was changed"; }
+
+# 2. Plan.
+declare -A OLD=() NEW=() ACT=()
+while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; OLD["${p#"$H"/}"]="$sha"; done < "$H/$MAN_REL"
+while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; NEW["${p#"$REF"/}"]="$sha"; done < "$REF/$MAN_REL"
+conf=(); creates=(); replaces=(); same=0
+for rel in "${!NEW[@]}"; do
+  [[ " ${KEEP[*]} " == *" $rel "* ]] && continue
+  aks_contained "$rel" || die "unsafe path in the home (symlink in $rel or its parents); nothing was changed" 65
+  mode="$(stat -c %a -- "$REF/$rel")"
+  if [[ ! -e "$H/$rel" && ! -L "$H/$rel" ]]; then ACT[$rel]=create; creates+=("$rel"); continue; fi
+  [[ -f "$H/$rel" && ! -L "$H/$rel" ]] || { conf+=("$rel (not a regular file)"); continue; }
+  cur="$(sha256sum < "$H/$rel" | cut -d' ' -f1)"
+  if [[ "$cur" == "${NEW[$rel]}" && "$(stat -c %a -- "$H/$rel")" == "$mode" ]]; then same=$((same+1)); continue; fi
+  if [[ "$cur" == "${NEW[$rel]}" || "$cur" == "${OLD[$rel]:-none}" ]]; then ACT[$rel]=replace; replaces+=("$rel")
+  else conf+=("$rel (edited since install)"); fi
+done
+gone=(); for rel in "${!OLD[@]}"; do [[ -n "${NEW[$rel]:-}" || " ${KEEP[*]} " == *" $rel "* ]] || gone+=("$rel"); done
+# Non-manifest inventory files: created when absent, otherwise never touched.
+while IFS=$'\t' read -r kind mode dest _; do
+  [[ -z "$kind" || "$kind" == \#* ]] && continue
+  case "$kind" in *-nm) ;; *) continue;; esac
+  [[ "$kind" == codex-nm && $WITH_CODEX -eq 0 ]] && continue
+  aks_contained "$dest" || die "unsafe path in the home ($dest); nothing was changed" 65
+  if [[ ! -e "$H/$dest" && ! -L "$H/$dest" && -f "$REF/$dest" ]]; then ACT[$dest]=create; creates+=("$dest"); fi
+done < "$INV"
+if (( ${#conf[@]} )); then
+  die "refusing: managed file(s) changed since install: ${conf[*]}. Nothing was changed.
+  Move your change into the repository (or restore the file), then run this update again." 65
+fi
+# settings.json: add missing baseline deny rules and the bypass-mode lock; report every other difference.
+S_REL=.claude/settings.json; aks_contained "$S_REL" || die "unsafe path: $S_REL" 65
+set_note=""; manual=""
+if [[ -f "$H/$S_REL" && ! -L "$H/$S_REL" ]]; then
+  jq -e . "$H/$S_REL" >/dev/null 2>&1 || die "$H/$S_REL is not valid JSON; nothing was changed" 65
+  jq --slurpfile b "$REF/$S_REL" '
+    .permissions.deny = ((.permissions.deny // []) + (($b[0].permissions.deny // []) - (.permissions.deny // [])))
+    | (if ($b[0].permissions.disableBypassPermissionsMode // null) != null
+       then .permissions.disableBypassPermissionsMode = $b[0].permissions.disableBypassPermissionsMode else . end)' \
+    "$H/$S_REL" > "$tmp/settings.next" || die "cannot prepare settings.json"
+  if ! cmp -s <(jq -S . "$H/$S_REL") <(jq -S . "$tmp/settings.next"); then
+    added="$(jq -r --slurpfile c "$H/$S_REL" '[(.permissions.deny - ($c[0].permissions.deny // []))[]] | length' "$tmp/settings.next")"
+    set_note="settings.json: +$added deny rule(s)$(jq -e '.permissions.disableBypassPermissionsMode == "disable"' "$tmp/settings.next" >/dev/null && ! jq -e '.permissions.disableBypassPermissionsMode == "disable"' "$H/$S_REL" >/dev/null && echo ', bypass mode locked')"
+    ACT[$S_REL]=settings
+  fi
+  manual="$(jq -r --slurpfile c "$H/$S_REL" '
+    def keys2: [paths(scalars) | map(tostring) | join(".")];
+    (keys2 - ($c[0] | keys2)) | map(select(startswith("permissions.deny") | not)) | .[]' "$REF/$S_REL" 2>/dev/null | head -20)"
+fi
+
+say "== plan"
+for r in "${creates[@]}"; do say "create   ~/$r"; done
+for r in "${replaces[@]}"; do say "replace  ~/$r"; done
+[[ -n "$set_note" ]] && say "merge    ~/$S_REL ($set_note)"
+for r in "${gone[@]}"; do say "left     ~/$r (no longer in the inventory; not deleted)"; done
+say "unchanged: $same managed file(s)"
+[[ -z "$manual" ]] || { say "manual review (baseline settings not applied by the update):"; printf '  %s\n' $manual; }
+if (( ${#ACT[@]} == 0 )); then say "nothing to update"; exit 0; fi
+if (( DRY )); then say "done (dry run): nothing was changed"; exit 0; fi
+
+# 3. Backup, then atomic writes.
+TS="$(date -u +%Y%m%dT%H%M%SZ)"; B_REL=".config/ak-setup/backups/$TS"
+aks_require_contained "$B_REL"
+mkdir -p -- "$H/$B_REL" || die "cannot create the backup dir; nothing was changed"
+for rel in "${!ACT[@]}"; do
+  [[ "${ACT[$rel]}" == create ]] && continue
+  mkdir -p -- "$H/$B_REL/$(dirname "$rel")"
+  cat -- "$H/$rel" > "$H/$B_REL/$rel" && chmod 600 "$H/$B_REL/$rel" || die "backup of ~/$rel failed; nothing was changed"
+  cmp -s "$H/$rel" "$H/$B_REL/$rel" || die "backup of ~/$rel does not match; nothing was changed"
+done
+put() { # put <src> <rel> <mode> : atomic replace or create in the destination directory
+  local t; mkdir -p -- "$H/$(dirname "$2")"
+  t="$(mktemp "$H/$(dirname "$2")/.ak-setup-upd.XXXXXX")" || return 1
+  cat -- "$1" > "$t" && chmod "$3" "$t" && mv -fT -- "$t" "$H/$2" || { rm -f -- "$t"; return 1; }
+}
+say "== apply (backup: ~/$B_REL)"
+for rel in "${!ACT[@]}"; do
+  case "${ACT[$rel]}" in
+    create|replace) put "$REF/$rel" "$rel" "$(stat -c %a -- "$REF/$rel")" || die "writing ~/$rel failed; restore with: cp -a ~/$B_REL/. ~/";;
+    settings) put "$tmp/settings.next" "$rel" 600 || die "writing ~/$rel failed; restore with: cp -a ~/$B_REL/. ~/";;
+  esac
+done
+for rel in "${!ACT[@]}"; do
+  src="$REF/$rel"; [[ "${ACT[$rel]}" == settings ]] && src="$tmp/settings.next"
+  cmp -s "$src" "$H/$rel" || die "verification failed for ~/$rel; restore with: cp -a ~/$B_REL/. ~/"
+done
+# 4. Manifest: the reference manifest re-rooted to this home, keeping the recorded line of every KEEP file.
+{ while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; r="${p#"$REF"/}"
+    [[ " ${KEEP[*]} " == *" $r "* ]] && continue; printf '%s  %s\n' "$sha" "$H/$r"; done < "$REF/$MAN_REL"
+  for r in "${KEEP[@]}"; do [[ -n "${OLD[$r]:-}" ]] && printf '%s  %s\n' "${OLD[$r]}" "$H/$r"; done; } > "$tmp/manifest.next"
+cat -- "$H/$MAN_REL" > "$H/$B_REL/manifest.sha256" && chmod 600 "$H/$B_REL/manifest.sha256"
+put "$tmp/manifest.next" "$MAN_REL" 600 || die "writing the manifest failed; restore with: cp -a ~/$B_REL/. ~/"
+say "done: ${#creates[@]} created, ${#replaces[@]} replaced$( [[ -n "$set_note" ]] && echo ", settings merged")"
+say "undo (owner): cp -a ~/$B_REL/. ~/   (then delete any file listed as 'create' above)"
+say "next: tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests"
