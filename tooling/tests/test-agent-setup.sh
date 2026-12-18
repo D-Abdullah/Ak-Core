@@ -203,8 +203,10 @@ step "R-25: lock path is a symlink -> refused" 1 $I --home "$H3"
 rm "$H3/.ak-setup.lock.d"
 step "dry-run" 0 $I --with-codex --dry-run --home "$H3"
 assert "refusals and dry-run left the home byte-identical; symlink target untouched" bash -c "same $H3 $S/h3.before && [ \"\$(cat $S/victim)\" = victim ]"
-step "R-12: --enable-accept-edits refused while the project settings do not pin the policy" 1 $I --dry-run --home "$H3" --enable-accept-edits
+# R-12 runs against a repository copy: the real project settings pin the policy since CR-SD-05 (bc87329).
 R4="$S/repo-copy4"; mkdir -p "$R4/.claude" "$R4/.codex"; cp -a tooling "$R4/"; cp -a .codex/rules "$R4/.codex/"
+printf '{"permissions":{"defaultMode":"default","deny":[]}}\n' > "$R4/.claude/settings.json"
+step "R-12: --enable-accept-edits refused while the project settings do not pin the policy" 1 "$R4/$I" --dry-run --home "$H3" --enable-accept-edits
 printf '{"permissions":{"defaultMode":"default","deny":["Bash(gh pr review --approve*)"]}}\n' > "$R4/.claude/settings.json"
 step "R-39: an unrelated 'approve' deny rule does not satisfy the prerequisite" 1 "$R4/$I" --dry-run --home "$H3" --enable-accept-edits
 jq -n --slurpfile d tooling/claude/project/settings.delta.json '{permissions:{defaultMode:"default", deny:[$d[0].permissions.deny[] | select(test("approve"))]}}' > "$R4/.claude/settings.json"
