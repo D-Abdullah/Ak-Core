@@ -11,6 +11,9 @@ Source: `ai/prep/setup-redesign/DESIGN.md` (v3), owner decisions 2026-12-17 (Q10
 | CR-SD-03 | Replace PD-002 and PD-004 | `ai/prep/DECISIONS.md:27`, `ai/prep/DECISIONS.md:29` | PROPOSED |
 | CR-SD-04 | `acceptEdits` at user scope vs Part 24.8 | `AK-CORE.md:2467-2474` | PROPOSED |
 | CR-SD-05 | Exact L1 edits in AK-Core (`CLAUDE.md`, `.claude/`) | `CLAUDE.md:8`, `.claude/settings.json`, `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` | PROPOSED |
+| CR-SD-06 | Setup procedure v8: backup script + fresh-only installer, no rollback script | `DESIGN.md` §0, §6; AK-CORE.md 3.1 tooling list (with CR-SD-01) | PROPOSED (owner decision 2026-12-18 recorded; doc edit pending) |
+| CR-SD-07 | Daily-report skill and hooks shipped globally from AK-Core (generic) | `DESIGN.md` §2; `tooling/claude/global/skills/daily-report/`; D-13 | PROPOSED |
+| CR-SD-08 | Codex skills deferred from the install inventory | `DESIGN.md` §5 `skills/` row | PROPOSED (needs owner confirmation) |
 | CONFLICT-SD-01 | Context7: user MCP vs plugin | `AK-CORE.md:2532` vs `AK-CORE-CATALOG.md:729` | PROPOSED resolution |
 | CONFLICT-SD-02 | Context7: stdio pinned package vs HTTP + API key | `AK-CORE.md:2532` | PROPOSED resolution |
 | CONFLICT-SD-03 | User-scope MCP location | `AK-CORE.md:2502` | PROPOSED resolution |
@@ -178,3 +181,28 @@ Order: 7, 8, 6, 11 (files) → 1 → 2-5, 10 (one settings edit) → run `.claud
 - **Owner options:** (1) keep this opt-in until CR-SD-04 is decided (recommended); (2) approve CR-SD-04 and the project
   delta now, then run with `--enable-accept-edits`; (3) revisit Q10.
 - **Status:** PROPOSED.
+
+## CR-SD-06 — Setup procedure v8 (owner decision after Codex review 4, 2026-12-18)
+
+- Change: replace the backup-wipe-install installer, merge mode and `tooling/rollback-agent-setup.sh` with
+  `tooling/backup-agent-setup.sh` (verified encrypted backup; prints move-aside and undo commands, never runs them) and
+  a fresh-only `tooling/install-agent-setup.sh` (absent destinations or empty directories only). Undo = printed reverse
+  `mv`, or decrypting the archive. DESIGN §6 rewritten.
+- Why: four review rounds (22, 29, 15, 18 findings) did not converge on safe automatic deletion and merge.
+- Impact: re-running the installer on an installed home is refused; later changes (for example
+  `sandbox.failIfUnavailable=true`) are owner edits or a new backup + move-aside + install cycle.
+
+## CR-SD-07 — Daily-report skill and hooks shipped globally (Q13, Codex review R-81)
+
+- Change: add a generic copy of the owner's daily-report skill under `tooling/claude/global/skills/daily-report/`
+  (client and person names removed; `config.json` ships placeholders, owner-edited after install, outside the
+  manifest; the machine-specific `scripts/daily-draft.sh` is not shipped, `install-cron.mjs` generates it) and register
+  its PostToolUse(Bash) and SessionEnd hooks in `settings.baseline.json`. AC-06 checks the files and registrations.
+- Open: the owner sets subject, greeting, area label, sign-off and project labels locally; the cron draft stays an
+  owner step.
+
+## CR-SD-08 — Codex skills deferred (Codex review R-81, second part)
+
+- DESIGN §5 lists Codex skills (`ak-default-design-system`, `evidence-capture`) that the inventory does not install.
+- Proposal: defer until the Codex skill format and location are verified; the owner confirms the deferral or asks for
+  them now. Recorded as deferred, not as approved.

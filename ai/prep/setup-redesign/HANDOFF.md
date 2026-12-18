@@ -1,5 +1,13 @@
 # Setup redesign — handoff (2026-12-17 22:12 Cairo)
 
+## Update 2026-12-18 (design v8, after Codex review 4) — supersedes the install command below
+- Owner decision: backup script + fresh-only installer; rollback and merge removed (DESIGN §6, CR-SD-06..08).
+- Uncommitted on `claude/project-thread-gg6s06` (base d16871a). Harness round10: 143/143 (`ai/prep/evidence/setup-redesign/round10/`).
+- Resolution: `CODEX-REVIEW-4-RESOLUTION.md`. Next: commit, Codex review of the v8 diff, owner decides CR-SD-06..08.
+- Owner procedure: `tooling/backup-agent-setup.sh --age-identity <usb-mount>/ak-id.txt`, then
+  `bash ~/backups/ak-setup/<UTC>/MOVE-ASIDE.txt`, then `tooling/install-agent-setup.sh --with-codex`, then the validator.
+  Undo: `bash ~/backups/ak-setup/<UTC>/UNDO.txt`.
+
 ## State
 - PR 3 (draft): https://github.com/D-Abdullah/Ak-Core/pull/3, branch `claude/project-thread-gg6s06`, HEAD 33352d1 (all work committed and pushed).
 - Status: IMPLEMENTED. VERIFIED on temp homes with stub age only (guard 248/0, keyring-exec 35/0, Codex rules 49/0, temp-home flow 89/89).

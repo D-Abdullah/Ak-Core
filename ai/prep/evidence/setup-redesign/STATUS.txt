@@ -1,6 +1,10 @@
 Evidence status, agent setup redesign (2026-12-17). This file lives at ai/prep/evidence/setup-redesign/STATUS.txt.
 
-round9/test-run.log  : CURRENT (2026-12-18). Committed harness tooling/tests/test-agent-setup.sh after the Codex review 3
+round10/test-run.log : CURRENT (2026-12-18). Design v8 after Codex review 4 (owner decision: backup script + fresh-only
+                       installer, rollback and merge removed; ai/prep/setup-redesign/CODEX-REVIEW-4-RESOLUTION.md).
+                       143/143 pass (guard 272/0, keyring 47/0, rules 52/0, ShellCheck json1 only SC2088). Every backup uses
+                       real age 1.2.1; backup -> move-aside -> install -> undo round trip equal byte-for-byte. Not committed.
+round9/test-run.log  : SUPERSEDED by round10. Was CURRENT (2026-12-18). Committed harness tooling/tests/test-agent-setup.sh after the Codex review 3
                        fixes (R-52..R-66; ai/prep/setup-redesign/CODEX-REVIEW-3-RESOLUTION.md). 191/191 pass (guard 267/0, keyring
                        47/0, rules 52/0, shellcheck only intentional SC2088). The same harness on c1dae5b: 162/191
                        (29 new-test failures; baseline-c1dae5b.txt). After the run the harness's leak-scan regex literal was

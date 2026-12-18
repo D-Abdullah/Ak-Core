@@ -27,8 +27,14 @@ ak_cont() { # ak_cont <text> <replacement: "" or " "> : replace backslash-newlin
 s/(^|[^\\])((\\\\)*)\\\n/\1\2'"$2"'/
 ta'
 }
-if [[ "$cmd" == *$'\\\n'* && "${AK_GUARD_VARIANT:-}" != space ]]; then
+# Comments (R-82): in bash a trailing backslash inside a comment does not continue the comment, so the next physical
+# line is a command of its own. When a command has continuations and a '#', a third reading judges every physical
+# line separately (conservative: a '#' inside quotes also triggers it).
+if [[ "$cmd" == *$'\\\n'* && -z "${AK_GUARD_VARIANT:-}" ]]; then
   jq -n --arg c "$(ak_cont "$cmd" ' ')" '{tool_name:"Bash",tool_input:{command:$c}}' | AK_GUARD_VARIANT=space "$0" || exit $?
+  if [[ "$cmd" == *'#'* ]]; then
+    jq -n --arg c "$(ak_cont "$cmd" '\n')" '{tool_name:"Bash",tool_input:{command:$c}}' | AK_GUARD_VARIANT=lines "$0" || exit $?
+  fi
 fi
 # Newlines are command separators in bash (R-14): every remaining newline (also inside quotes or heredoc bodies)
 # becomes a separator, so each line is judged as its own command. Conservative: a quoted or heredoc line that looks

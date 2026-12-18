@@ -281,6 +281,12 @@ case_ 0 "echo ok \\${NL}printenv"
 case_ 0 "echo ok \\\\\\${NL}printenv"
 case_ 2 "echo ok \\\\${NL}rm -rf /"
 case_ 2 "echo a\\${NL}b \\\\${NL}printenv"
+# R-82: a trailing backslash inside a comment does not continue it; the next line is a command of its own.
+case_ 2 "ls # note \\${NL}printenv"
+case_ 2 "echo ok #x \\${NL}rm -rf /"
+case_ 2 "true # \\${NL}git push origin main"
+case_ 0 "ls # note \\${NL}-la"
+case_ 2 "echo ok \\${NL}printenv # trailing note"   # conservative: a "#" makes every line count alone
 # R-42: fully qualified main/master refs
 case_ 2 "git push origin refs/heads/main"
 case_ 2 "git push -u origin refs/heads/master"

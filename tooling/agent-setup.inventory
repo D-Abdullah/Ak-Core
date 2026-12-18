@@ -1,6 +1,7 @@
 # Agent-setup install inventory (Codex review R-36, R-48). One line per installed file:
 # kind<TAB>mode<TAB>destination (relative to the home)<TAB>source (relative to the repository)
-# kinds: copy (always), codex (only with --with-codex), gen (generated from the source, in the manifest), gen-nm
+# kinds: copy (always), copy-nm (copied, owner-edited afterwards, not in the manifest), codex (only with --with-codex),
+# gen (generated from the source, in the manifest), gen-nm
 # (generated, not in the manifest: owner- or tool-edited, checked by key), gen-opt (generated when the source exists),
 # codex-nm (codex base config: generated, not in the manifest). The installer stages exactly these files and refuses a
 # missing source; the validator checks exact manifest membership. Regenerate when a shipped file is added or removed.
@@ -11,6 +12,23 @@ copy	644	.claude/skills/ak-default-design-system/SKILL.md	tooling/claude/global/
 copy	644	.claude/skills/change-request/SKILL.md	tooling/claude/global/skills/change-request/SKILL.md
 copy	644	.claude/skills/evidence-capture/SKILL.md	tooling/claude/global/skills/evidence-capture/SKILL.md
 copy	644	.claude/skills/ak-default-documents/SKILL.md	tooling/claude/claudeai/ak-default-documents/SKILL.md
+copy	644	.claude/skills/daily-report/SKILL.md	tooling/claude/global/skills/daily-report/SKILL.md
+copy	644	.claude/skills/daily-report/references/email-template.md	tooling/claude/global/skills/daily-report/references/email-template.md
+copy	644	.claude/skills/daily-report/references/validator-rules.md	tooling/claude/global/skills/daily-report/references/validator-rules.md
+copy	644	.claude/skills/daily-report/references/worklog-format.md	tooling/claude/global/skills/daily-report/references/worklog-format.md
+copy	644	.claude/skills/daily-report/scripts/doctor.mjs	tooling/claude/global/skills/daily-report/scripts/doctor.mjs
+copy	644	.claude/skills/daily-report/scripts/hooks/on-commit.mjs	tooling/claude/global/skills/daily-report/scripts/hooks/on-commit.mjs
+copy	644	.claude/skills/daily-report/scripts/hooks/on-session-end.mjs	tooling/claude/global/skills/daily-report/scripts/hooks/on-session-end.mjs
+copy	644	.claude/skills/daily-report/scripts/install-cron.mjs	tooling/claude/global/skills/daily-report/scripts/install-cron.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/git.mjs	tooling/claude/global/skills/daily-report/scripts/lib/git.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/ledger.mjs	tooling/claude/global/skills/daily-report/scripts/lib/ledger.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/lock.mjs	tooling/claude/global/skills/daily-report/scripts/lib/lock.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/paths.mjs	tooling/claude/global/skills/daily-report/scripts/lib/paths.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/slug.mjs	tooling/claude/global/skills/daily-report/scripts/lib/slug.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/validate.mjs	tooling/claude/global/skills/daily-report/scripts/lib/validate.mjs
+copy	644	.claude/skills/daily-report/scripts/report.mjs	tooling/claude/global/skills/daily-report/scripts/report.mjs
+copy	644	.claude/skills/daily-report/scripts/worklog.mjs	tooling/claude/global/skills/daily-report/scripts/worklog.mjs
+copy-nm	644	.claude/skills/daily-report/config.json	tooling/claude/global/skills/daily-report/config.json
 copy	644	.claude/output-styles/ak-report.md	tooling/claude/global/output-styles/ak-report.md
 copy	755	.claude/hooks/statusline.sh	tooling/claude/global/hooks/statusline.sh
 copy	755	.claude/hooks/guard-bash.sh	tooling/claude/global/hooks/guard-bash.sh

@@ -1,18 +1,18 @@
 # Claude Code + Codex setup — target design (SD-2026-12)
 
-Date: 2026-12-17 · Status: PLANNED (canonical files IMPLEMENTED in `tooling/`, see §11) · v3: owner decisions 2026-12-17 applied (§11) after v2 review round 1 (16 findings resolved, §10) · nothing installed in the real home
+Date: 2026-12-17 (v8: 2026-12-18) · Status: PLANNED (canonical files IMPLEMENTED in `tooling/`, see §11) · v3: owner decisions 2026-12-17 applied (§11) after v2 review round 1 (16 findings resolved, §10) · nothing installed in the real home
 Inputs: SETUP-REDESIGN-INVENTORY-2026-12-17.md (INV-01..12), owner answers Q1–Q15 (2026-12-17), AK-CORE.md Parts 0, 2.4, 23, 24; AK-CORE-CATALOG.md Parts 7, 11, 12; decisions D-02, D-11, D-12, D-13, PD-002, PD-004, PD-013.
 
 ## 0. Bottom line
 
-Three layers, one source of truth in the AK-Core repo, installed by a script that backs up, wipes, installs, and verifies.
+Three layers, one source of truth in the AK-Core repo. v8 (owner decision after Codex review 4): a backup script takes a verified encrypted backup and prints the move-aside commands; the owner moves the old setup aside; a fresh-only installer copies the validated tree into absent destinations. No script deletes, moves or overwrites existing files.
 
 | Layer | Path | Holds | Rule |
 |---|---|---|---|
 | L0 global Claude | `~/.claude`, `~/.claude.json` | lean CLAUDE.md, user settings, `ak-report` style, AK Default skills, generic reviewer agents, Context7 MCP | project-agnostic, no personal or client data (D-13) |
 | L1 project (AK-Core template) | repo `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.mcp.json`, `.agents/skills/` | governed rules, hooks, agents, skills, project plugins | committed; inherited by every product |
 | L2 Codex | `~/.codex` | `config.toml` (daily interactive), profiles `ak-review`, `ak-task`, global `AGENTS.md`, Codex skills | reviews/tasks only through `tooling/agents/` adapters |
-| Source | repo `tooling/claude/global/`, `tooling/codex/`, existing `tooling/install-agent-setup.sh` (extended with `--fresh` mode) | canonical copies + manifest with SHA256 | one installer only; `--fresh` = backup, verify backup, wipe, copy, verify; rollback script |
+| Source | repo `tooling/claude/global/`, `tooling/codex/`, `tooling/backup-agent-setup.sh`, `tooling/install-agent-setup.sh` | canonical copies + manifest with SHA256 | backup = encrypt + verify + print commands; install = fresh only (absent or empty-directory destinations); undo = printed reverse `mv` (§6) |
 
 ## 1. Owner decisions applied
 
@@ -46,7 +46,7 @@ Three layers, one source of truth in the AK-Core repo, installed by a script tha
 | `skills/` | `ak-default-design-system`, `ak-default-documents` (D-11), `evidence-capture`, `change-request` (generic versions) |
 | `agents/` | `spec-reader` (sonnet, read-only), `independent-reviewer` (opus, read-only). `codex-dispatcher` moves to AK-Core L1 (adapters exist only there) |
 | `~/.claude.json` | User-scope MCP: Context7 only, stdio `npx -y @upstash/context7-mcp@4.9.14` (owner 2026-12-17; version VERIFIED `npm view`, 2026-12-17; canonical `tooling/claude/global/mcp.user.json`; keyless, a key would come from the keyring wrapper); CATALOG change in CONFLICT-SD-01/02. Location `~/.claude.json` VERIFIED (code.claude.com/docs/en/mcp.md) vs AK-CORE.md:2502, see CONFLICT-SD-03. Project list starts empty |
-| Daily-report | Skill + PostToolUse/SessionEnd hooks; logs stay per repo; global files never record repo names (D-13) |
+| Daily-report | Skill + PostToolUse/SessionEnd hooks; logs stay per repo; global files never record repo names (D-13). v8 (R-81): generic copy in `tooling/claude/global/skills/daily-report/` (client and person names removed; `config.json` ships placeholders and is owner-edited after install, so it is outside the manifest); hooks registered in `settings.baseline.json`; the cron draft (`install-cron.mjs`) stays an owner step |
 
 Removed from global: AK guard hook, AK statusline, `ds-*` auditors, `codex-review`/`codex-task`/`independent-ds-qa` skills (move to project L1), all non-TRIAL plugins, `remember`, `caveman`, `explanatory-output-style`, any `agent` key.
 
@@ -82,33 +82,54 @@ Follows AK-CORE Part 24 exactly; deltas only:
 | `research.config.toml` | kept: read-only + live web search |
 | `review.config.toml` | removed (superseded by `ak-review`) |
 | `AGENTS.md` (≤ 80 lines) | Two modes: interactive helper (follow repo AGENTS.md, never push/merge/approve) and reviewer charter (findings format); AK Default line (D-11); English files |
-| `skills/` | `ak-default-design-system` copy + `evidence-capture` (Codex format), generated from repo |
+| `skills/` | `ak-default-design-system` copy + `evidence-capture` (Codex format), generated from repo. v8: NOT in the install inventory yet (R-81); deferred until the Codex skill format is verified, pending owner confirmation (CR-SD-08) |
 
-## 6. Install procedure (`tooling/install-agent-setup.sh --fresh --with-codex`, owner-run)
+## 6. Backup, move aside, install, undo (v8; owner-run)
 
-0. Prepare and validate before anything changes (review M-01): build the merged `settings.json` and `~/.claude.json` in a 700 work dir under the home, parse all JSON/TOML, `bash -n` every shipped script, run the guard and `keyring-exec` self-tests. Any failure stops the run before backup or wipe; after the wipe the installer only copies prepared files.
-1. Preflight: versions; no running Claude Code CLI, Claude Desktop app or Codex process (pattern check) plus an explicit confirmation (typed `closed`, or `--yes-sessions-closed`) on the real home (review m-07); disk space; list (names only) any `ANTHROPIC_*` / `OPENAI_*` exports in shell rc files and in Desktop config `~/.config/Claude` (INV-02 source hunt).
-2. Sandbox first: owner installs the AppArmor `bwrap` profile and reloads AppArmor; a `bwrap` probe must pass. If it fails, install continues with `failIfUnavailable: false` and AC-05 FAILs (v5, R-13). After AC-05 passes the owner re-runs the installer with `--sandbox-hardened` (refused unless the probe passes); a merge never sets `failIfUnavailable` back to `false`, and `settings.json` is checked by keys, not by the manifest.
-3. Backup scope (v5, R-01/R-03): every managed destination that exists (`~/.claude`, `~/.claude.json`, `~/.config/ak-setup`, `~/.config/ak-default`, and `~/.codex` only with `--with-codex`; without it `~/.codex` is neither backed up nor removed), `~/.config/Claude` (settings only), shell rc files; managed destinations that do not exist are recorded in the encrypted `meta.txt.age` so rollback removes them. A per-home lock (`~/.ak-setup.lock`, shared with rollback) serializes runs; the backup directory is created exclusively. Production refuses output without the `age-encryption.org/v1` header (R-04); stub age only through `--test-stub-age`, accepted only for a non-passwd home holding the harness marker. Archive `tar.zst` encrypted with `age` to the recipient of the identity given by the required `--age-identity` option. The identity must live OUTSIDE the home (removable or offline media); the installer refuses a path under the home and creates the file mode 600 there when missing (review M-02: an agent running in the home can neither read the key nor decrypt the backup; a passphrase-protected identity was rejected because it needs an interactive prompt during the verify step); key location documented in the backup README, second copy kept offline by the owner; `SHA256SUMS`; the per-file hash list is stored encrypted (`files.sha256.age`).
-4. Verify backup: decrypt `files.sha256.age`, `meta.txt.age` and the archive (the rollback path) into a mode-700 work dir under the home (never `/tmp`, review m-05), diff file list and hashes, delete the temp dir. Abort on any mismatch. Right before the wipe the sources are hashed again; any change (or a new managed destination) aborts (R-06).
-5. Wipe: remove the managed destinations only after step 4 passes. Every file to install was staged and validated as a complete tree before the backup (R-05); after the wipe only staged bytes are copied.
-6. Install L0 + L2 from `tooling/` (no secret merge: settings carry no `env` block; the owner stores tokens once with `secret-tool store --label "ak-setup NAME" service ak-setup account NAME`, tools read them through `keyring-exec.sh`), write manifest (non-secret files only; `~/.claude.json` and `~/.codex/config.toml` are excluded because the tools rewrite them).
-7. Restore AK-Core project memory from the backup after confirming D-01..D-13 and PD-001..PD-013 exist in `ai/prep/DECISIONS.md` (review m-12).
-   Merge mode (no `--fresh`) backs up every file it changes into an exclusive `~/backups/ak-setup/<UTC>/`: credential-bearing files (`settings*.json`, `~/.claude.json`, `~/.codex/config.toml`) only as a verified age-encrypted archive (`--age-identity` required, refused otherwise), others as plain copies; no value is lost (v5, R-02 replaces the m-06 redaction). The installer reminds the owner to `shred -u` older plaintext copies.
-8. Owner logins: `claude`, `codex` (Pro), `gh auth login`; then Codex `/model` to set profile models.
-9. Run acceptance checks (§7); store results in `ai/prep/evidence/`.
-10. Rollback: `tooling/rollback-agent-setup.sh --age-identity <file> [--with-rc] <UTC>` decrypts into a 700 work dir under the home, validates the archive against the versioned scope (members inside recorded scope roots only, no absolute or escaping symlinks, regular files exactly equal to the encrypted list; R-16), saves the current state as a verified encrypted archive (no plaintext aside copy, R-17), restores the scope and removes managed destinations that did not exist at backup time (R-01). Shell rc files are restored only with `--with-rc` (review m-08), otherwise listed with a warning.
+No script deletes, moves or overwrites an existing file (owner decision after Codex review 4, 2026-12-18). Moving the
+old setup aside is a printed owner step.
 
-   Concurrency (v6, Codex review R-25/R-28): one run at a time through `flock` on the directory `~/.ak-setup.lock.d`
-   (created with `mkdir`, never a file opened for writing). The installer re-hashes after the backup, moves the managed
-   destinations into `~/.ak-setup-quarantine.*`, verifies them against the backup hash and deletes them only after a
-   verified install. Honest limit: a process that writes between the final re-hash and the move is not detected, and
-   other tools do not honour the lock. The control is that every Claude, Codex and Desktop session is closed
-   (`--yes-sessions-closed` on the real home).
-   Tools (v6, R-29): age, age-keygen, zstd and tar come only from `/usr/local/bin:/usr/bin:/bin`, must be root-owned
-   and package-owned, and age must pass a behavioural self-check; path, sha256 and package go into the backup README.
-   Merge backups (v6, R-31) are one encrypted archive `merge.tar.zst.age`. The staged file set is the inventory
-   `tooling/agent-setup.inventory` (R-36). Shared policy: `tooling/lib/ak-setup-lib.sh`.
+0. Close every Claude Code, Claude Desktop and Codex session. Sandbox first: the owner installs the AppArmor `bwrap`
+   profile; AC-05 FAILs until the probe passes.
+1. Backup: `tooling/backup-agent-setup.sh --age-identity <file outside the home>`. It writes one age-encrypted tar
+   (`backup.tar.zst.age`, permissions, symlinks and hard links kept) of every existing managed destination
+   (`~/.claude`, `~/.claude.json`, `~/.codex`, `~/.config/ak-setup`, `~/.config/ak-default`), the shell rc files and
+   the Desktop config (`~/.config/Claude/*.json`), plus an encrypted NUL-separated sha256 list, into the new directory
+   `~/backups/ak-setup/<UTC>/`. Before it reports success it decrypts the archive into a mode-700 work dir under the
+   home and compares it with the live files (names, types, modes, bytes, symlink targets, hard-link groups); on any
+   difference it removes the incomplete backup and stops. Symlinked roots and special files are refused. Tools:
+   age, age-keygen, zstd, tar and python3 from `/usr/local/bin:/usr/bin:/bin`, root-owned package files; age also
+   passes a behavioural encryption check; path, sha256 and package go into `README.txt`. The identity must live
+   outside the home, not on a volatile path, mode 600 (created when missing; keep a second copy offline).
+2. Move aside (owner): `bash ~/backups/ak-setup/<UTC>/MOVE-ASIDE.txt` runs the printed `mv -T -n` commands that move
+   the existing managed destinations to `~/backups/ak-setup/<UTC>/moved/` (rc and Desktop files stay in place). Each
+   `mv` is followed by a check that the source is gone (`mv -n` can exit 0 without moving), and the file runs with
+   `set -e`.
+3. Install: `tooling/install-agent-setup.sh [--with-codex] [--enable-accept-edits] [--approve-keyring VAR=<sha256>]`.
+   It refuses, changing nothing, when any managed destination of the mode exists, unless it is an empty directory
+   (a file, even empty, is never replaced; a symlink is never accepted). Then: lock; inventory check (structure,
+   unique destinations, mandatory rows with fixed kind, mode and source, every daily-report file; R-58, R-77, R-81);
+   staging and validation in a private work dir (JSON, TOML, shell syntax, the STAGED guard and its test, keyring and
+   Codex rules tests, plugin pins); containment (no symlink in any destination or its parents); every file created
+   with a no-clobber link (`ln -T` of a private temp file; it fails if the name exists); installed bytes and modes
+   verified; then the manifest and the install state (`codex 0|1`) are created the same way as new files in the new
+   `~/.config/ak-setup` (R-69). `settings.json` is the baseline (plus options), `~/.claude.json` holds only the
+   canonical MCP servers, `~/.codex/config.toml` is the repository config plus the trust entry for the repository.
+4. Owner: copy the project memory back from `moved/.claude/projects/<project>/memory` if wanted; logins (`claude`,
+   `codex`, `gh auth login`); set the daily-report fields in `~/.claude/skills/daily-report/config.json`; store
+   secrets with `secret-tool store --label "ak-setup NAME" service ak-setup account NAME`.
+5. Acceptance checks (§7). After AC-05 passes the owner sets `sandbox.failIfUnavailable=true` in
+   `~/.claude/settings.json` (the installer does not run again on a non-empty home).
+6. Undo: `bash ~/backups/ak-setup/<UTC>/UNDO.txt` moves the installed setup (if present) to
+   `~/backups/ak-setup/<UTC>/installed/` and moves the originals back from `moved/`, with the same `mv -T -n` plus
+   check. If `moved/` is lost or damaged, decrypt the archive:
+   `age -d -i <identity> backup.tar.zst.age | zstd -d | tar -C <empty dir> -xpf -`, then move the entries into place by
+   hand. Nothing is deleted at any step; the owner removes `moved/` and `installed/` when no longer needed.
+
+Concurrency: one backup or install at a time per home through `flock` on `~/.ak-setup.lock.d`. Other tools do not
+take that lock; the control is closing every session. A file created by another process during an install is never
+overwritten (the link fails and the installer stops; files created so far stay and are listed by the error). A write
+during a backup makes the verification fail.
 
 ## 7. Acceptance checks (script `tooling/validators/check-agent-setup.sh`; output to `ai/prep/evidence/`)
 
@@ -119,9 +140,9 @@ Follows AK-CORE Part 24 exactly; deltas only:
 | AC-03 | Only listed plugins/MCP | enabled plugins (user and project) = PINNED lock entries with matching sha; `~/.claude.json` MCP definitions equal `mcp.user.json` in full (command, type, args, env); `.mcp.json` equals `projectMcp` and every server is version-pinned (v5, R-11/R-19) |
 | AC-04 | Output style | `jq -r .outputStyle ~/.claude/settings.json`: `ak-report` |
 | AC-05 | Sandbox | FAIL when the sandbox is off, `allowUnsandboxedCommands` is not false or the bwrap probe fails (v5, R-13); then MANUAL in a session: write outside workspace blocked, non-allowlisted domain blocked |
-| AC-06 | Guards | installed guard and test equal the repository copies (`cmp`); the repository copy of the self-test runs (nothing from the inspected home is executed, R-18); guard registered exactly once; requested project tests must exist and pass (R-20) |
-| AC-07 | Codex | `tooling/agents/selftest`: 5/5 plus isolation test (no MCP, no network); configured models present in Codex models cache |
-| AC-08 | Integrity | `sha256sum -c` on manifest (non-owner-edited files; `settings.json` excluded, R-13): all OK. Output of every AC is sanitized for the repository: `~`, `<repo>`, `<project>`, `<tmp>`, `<user>`; other projects as counts and opaque ids (R-21) |
+| AC-06 | Guards | installed guard and test equal the repository copies (`cmp`); the repository copy of the self-test runs (nothing from the inspected home is executed, R-18); guard registered exactly once; requested project tests must exist and pass (R-20); v8: daily-report skill files equal the repository and its PostToolUse(Bash) and SessionEnd hooks are registered exactly once (R-81) |
+| AC-07 | Codex | `tooling/agents/selftest`: 5/5 plus isolation test (no MCP, no network); configured models present in Codex models cache. v8: coverage is resolved first (flag, else install state holding exactly `codex 0` or `codex 1`, R-67); a Claude-only installation reports Codex as outside its scope (R-78) |
+| AC-08 | Integrity | manifest membership equals the inventory for the coverage; the independently enumerated files are hashed (nothing named by the manifest is opened, R-61); v8: every active keyring allowlist entry equals a canonical entry, is no package runner, and its root-owned executable has the recorded digest (R-80); every inspected file is opened only when regular and not behind a symlink (R-76). Output of every AC is sanitized for the repository: `~`, `<repo>`, `<project>`, `<tmp>`, `<user>`; other projects as counts and opaque ids (R-21) |
 | AC-09 | Desktop parity | AC-02..AC-04 probes run from a Desktop Code tab session in AK-Core: same results |
 
 ## 8. Risks and conflicts
@@ -267,3 +288,16 @@ because `allowUnsandboxedCommands: false` covers the risk either way.
   labels only (R-62, R-64); AC-07 fails closed on any TOML check error (R-63).
 - Keyring wrapper: no runtime provider selection (R-56). Guard: continuation escape parity (R-57).
 - Reproducible harness `tooling/tests/test-agent-setup.sh` (R-65). R-66 documented as legitimate configuration.
+
+### v8 — 2026-12-18 (owner decision after Codex review 4, R-67..R-84; resolution table: `CODEX-REVIEW-4-RESOLUTION.md`)
+
+- Simplified model (§0, §6): `tooling/backup-agent-setup.sh` (verified encrypted backup, prints move-aside and undo
+  commands, never runs them); fresh-only installer (absent destinations or empty directories); no wipe, quarantine,
+  merge, memory restore or rollback script (`tooling/rollback-agent-setup.sh` and the merge-only
+  `tooling/claude/global/remove-allow.json` deleted). Undo = printed reverse `mv` plus decrypting the archive.
+- Line counts (d16871a -> v8): installer 657 -> 240; rollback 159 -> 0 (deleted); shared library 314 -> 201 (archive
+  validator and shell tree hash replaced by one Python tree comparison); new backup script 139. Installer, rollback and
+  library together: 1130 -> 580 including the new backup script.
+- Daily-report skill and hooks installed globally, generic (R-81). Validator fixes R-67, R-74, R-76, R-78, R-79,
+  R-80; guard R-82 (comment-aware continuation reading); harness R-83 (structured ShellCheck) and R-84 (offline
+  adapter boundary test).
