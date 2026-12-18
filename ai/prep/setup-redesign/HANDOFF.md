@@ -47,6 +47,24 @@
    `tooling/install-agent-setup.sh --fresh --with-codex --age-identity <usb-mount>/ak-id.txt`
 5. Run `tooling/validators/check-agent-setup.sh`; record evidence; then owner merges PR 3.
 
+## Update 2026-12-18 18:20Z — sandbox fixed by owner; hang fixed (commit 61897b0)
+- Owner reloaded the bwrap AppArmor profile (step 1 below); sandboxed Bash works. Live AC-05 check from a sandboxed
+  session (VERIFIED, this session): write to ~ refused (read-only file system), https://example.com refused (proxy 403);
+  `kernel.apparmor_restrict_unprivileged_userns` still 1 (no global weakening).
+- Validator run from the sandboxed session: finishes in 38 s (was endless). AC-01/02/03/04/06/08 PASS, AC-07 PENDING
+  (adapter selftest), AC-09 MANUAL, AC-05 FAIL only because bwrap cannot nest inside the session sandbox. Evidence:
+  `ai/prep/evidence/agent-setup-check-20261218T175140Z-ndIVUs.txt`. Two bugs the old hang had hidden were fixed:
+  Codex stderr warning broke the JSON parse (AC-07); `@builtin` plugins counted as foreign (SD-FIX-03, AC-03).
+- NOT possible from a sandboxed agent session (owner runs from a plain terminal, every Claude app closed or not):
+  harness (needs /var/tmp; in-sandbox run gave 88 environment failures, exit 69 / read-only fs — not results), Codex
+  review (writes ~/.codex), push (SSH keys are outside the sandbox), AC-05 bwrap probe. Commands:
+  `git push -u origin claude/project-thread-gg6s06`
+  `tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests`  (expect AC-05 MANUAL)
+  `bash tooling/tests/test-agent-setup.sh > /tmp/ak-harness.log 2>&1; tail -3 /tmp/ak-harness.log`
+  `AK_CODEX_TIMEOUT=1500 tooling/agents/run-codex-review.sh diff 61897b0~1 "validator hang fix SD-FIX-01..03"`
+  Then, if AC-05 is MANUAL: set `"failIfUnavailable": true` under `sandbox` in `~/.claude/settings.json` and re-run the
+  validator (expect "hardened").
+
 ## Update 2026-12-18 15:05Z — validator hang + sandbox breakage (thread session; UNCOMMITTED, Bash unavailable)
 - Hang (owner run 14:40Z: AC-01, AC-02 PASS, then no output). Diagnosis from code (not reproduced): AC-03 ran
   `$(timeout 60 claude plugin list 2>&1)`; timeout kills `claude` only, a child it leaves running keeps the pipe open,
