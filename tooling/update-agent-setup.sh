@@ -106,7 +106,7 @@ if [[ -f "$H/$S_REL" && ! -L "$H/$S_REL" ]]; then
   fi
   manual="$(jq -r --slurpfile c "$H/$S_REL" '
     def keys2: [paths(scalars) | map(tostring) | join(".")];
-    (keys2 - ($c[0] | keys2)) | map(select(startswith("permissions.deny") | not)) | .[]' "$REF/$S_REL" 2>/dev/null | head -20)"
+    (keys2 - ($c[0] | keys2)) | map(select((startswith("permissions.deny") or . == "permissions.disableBypassPermissionsMode") | not)) | .[]' "$REF/$S_REL" 2>/dev/null | head -20)"
 fi
 
 say "== plan"
