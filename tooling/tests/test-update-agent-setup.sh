@@ -68,8 +68,18 @@ rm -f "$H/.claude/rules/test-rule.md"
 chk "undo refuses an unknown backup" bash -c 'bash "$1" --home "$2" 20000101T000000Z >/dev/null 2>&1; [[ $? == 65 ]]' _ "$R/tooling/undo-agent-setup.sh" "$H"
 upd >/dev/null 2>&1
 ts2="$(sed -n 's|^== apply (backup: .*/backups/\([0-9TZ]*\))$|\1|p' "$S/u.out")"
+chk "journal ends with 'end' and records mode (round 3 F-03/F-08)" bash -c 'tail -1 "$1" | grep -qx end && grep -qP "^create\t[0-9a-f]{64}\t644\t.claude/rules/test-rule.md$" "$1"' _ "$H/.config/ak-setup/backups/$ts2.journal"
+# Round 3 F-03: a permission-only change made after the update is a conflict, not an update write.
+chmod 600 "$H/.claude/rules/test-rule.md"
 bash "$R/tooling/undo-agent-setup.sh" --home "$H" "$ts2" > "$S/undo.out" 2>&1; rc=$?
-chk "clean undo: exit 0, created file removed" bash -c '[[ $1 == 0 && ! -e "$2/.claude/rules/test-rule.md" ]]' _ "$rc" "$H"
+chk "undo: mode-only change after the update -> CONFLICT, file kept (exit 66)" bash -c '[[ $1 == 66 && -e "$2/.claude/rules/test-rule.md" ]] && grep -q "^CONFLICT" "$3"' _ "$rc" "$H" "$S/undo.out"
+chmod 644 "$H/.claude/rules/test-rule.md"
+bash "$R/tooling/undo-agent-setup.sh" --home "$H" "$ts2" > "$S/undo.out" 2>&1; rc=$?
+chk "undo again: already restored entries are 'original', created file removed (exit 0)" bash -c '[[ $1 == 0 && ! -e "$2/.claude/rules/test-rule.md" ]] && grep -q "^original" "$3"' _ "$rc" "$H" "$S/undo.out"
+# Round 3 F-08: a malformed journal stops the undo before any change.
+mkdir -p "$H/.config/ak-setup/backups/20000101T000001Z"; printf 'replace\tnot-a-digest\t600\t.claude/settings.json\nend\n' > "$H/.config/ak-setup/backups/20000101T000001Z.journal"
+cp -p "$H/.claude/settings.json" "$S/settings.mid"
+chk "undo refuses a malformed journal and changes nothing (exit 65)" bash -c 'bash "$1" --home "$2" 20000101T000001Z >/dev/null 2>&1; [[ $? == 65 ]] && cmp -s "$3" "$2/.claude/settings.json"' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/settings.mid"
 upd >/dev/null 2>&1
 # A manifest that differs from the inventory is repaired even when no file changes (Codex F-09).
 sed -i '1d' "$H/.config/ak-setup/manifest.sha256"

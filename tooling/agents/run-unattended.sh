@@ -19,18 +19,21 @@
 # The run: up to max_runs invocations of
 #   claude -p --permission-mode auto --permission-prompts none --output-format json --max-turns <left> --max-budget-usd <left>
 # with a run-scoped --settings overlay holding private, read-only copies (outside the repository) of
-#   - unattended-guard.sh (PreToolUse, every tool call): blocks push, PR, remote and network tools (re-review F-02);
+#   - unattended-guard.sh (PreToolUse, every tool call): blocks push, PR, remote and network tools, indirect commands
+#     and every adapter call the approver would not accept (re-review F-02, round 3 F-01/F-04);
 #   - unattended-permission.sh (PermissionRequest): approves only the Codex review adapter while it, its prompt and its
 #     schema are byte-identical to the launch commit and the Codex configuration matches the launch digest;
 # and the sandbox grants the review adapter needs (Codex state directory, Codex API hosts: ASSUMPTION, verified live
 # by AC-10). No command is excluded from the sandbox. Codex TASK mode is not available to unattended runs.
-# Continuation (Codex F-06, re-review F-09): an invocation succeeds only when claude exits 0, the JSON result parses, and
-# the LAST line of the result is exactly "AK-RUN-STATUS: GATE|BLOCKER|CHECKPOINT|DONE". Only CHECKPOINT starts another
-# invocation (cumulative budget and turns). Anything else is a failure; three consecutive failures stop the run.
+# Continuation (Codex F-06, re-review F-09, round 3 F-06/F-07): an invocation succeeds only when claude exits 0, the
+# output is exactly one JSON object with a valid cost and turn count, and the LAST line of the result is exactly
+# "AK-RUN-STATUS: GATE|BLOCKER|CHECKPOINT|DONE". Only CHECKPOINT starts another invocation (cumulative budget and
+# turns). Any failure stops the run. Before and after every invocation the branch must still be the launch branch.
 # If an invocation ends without updating a handoff file, the launcher writes ai/runs/unattended-<UTC>-summary.md.
 # Logs: ai/runs/unattended-<UTC>-<n>.json (git-ignored).
 # Exit: 0 stopped at GATE or DONE; 2 usage; 3 refused; 4 stopped on BLOCKER, failures, exhausted budget/turns/runs,
-# a gate appearing mid-run, or REMOTE_CHANGED (the remote's refs or remote configuration changed: investigate).
+# a gate appearing mid-run, BRANCH_CHANGED, or REMOTE_CHANGED (the remote's refs or remote configuration changed:
+# investigate).
 set -uo pipefail
 DRY=0; [[ "${1:-}" == --dry-run ]] && DRY=1
 [[ $# -le 1 && ( $# -eq 0 || $DRY -eq 1 ) ]] || { sed -n '2,36p' "$0" >&2; exit 2; }
@@ -51,39 +54,53 @@ st="$(git status --porcelain)" || refuse "git status failed"
 [[ -z "$st" ]] || refuse "working tree is not clean"
 LC="$(git rev-parse --verify HEAD)" || refuse "cannot resolve HEAD"
 
-# Owner gates (CR 4.2). Prints nothing when the recorded state is runnable, else the reason.
+# Owner gates (CR 4.2). Prints exactly "OK" when the recorded state is runnable, else the reason (Codex round 3 F-02:
+# an empty file, several JSON values or a failed parse are never runnable; a pending approval stops the run whatever
+# else the file holds; when both akBuild and workflow are present, both must be runnable).
 gate_state() {
-  local P=ai/PROGRESS.json
-  [[ -f "$P" ]] || { echo "$P is missing (unattended runs start only from a recorded stage; AK-PREP has none)"; return; }
-  jq -r '
-    def stuck: [(.gates // {}), (.akBuild.gates // {})] | map(objects | to_entries[] | select(.value | IN("running", "blocked")) | .key);
-    if type != "object" then "not a JSON object"
-    elif (stuck | length) > 0 then "gate(s) running or blocked: \(stuck | join(", "))"
-    elif .akBuild != null then
-      if (.akBuild.stage | type) != "string" or (.akBuild.stage | test("^AK[0-9]$") | not) then "akBuild.stage is not AK0..AK9"
-      elif (.akBuild.stageStatus | IN("not_started", "in_progress", "needs_revision")) | not then "stage \(.akBuild.stage) is \(.akBuild.stageStatus // "unset")"
-      else "" end
-    elif (.workflow | type) == "object" then
-      if (.workflow.state | type) != "string" or (.workflow.state | length) == 0 then "workflow.state is not set"
-      elif (.workflow | has("pendingApproval")) | not then "workflow.pendingApproval is missing"
-      elif .workflow.pendingApproval != null then "pending approval: \(.workflow.pendingApproval | tostring)"
-      else "" end
-    else "neither akBuild nor workflow state" end' "$P" 2>/dev/null || echo "$P is not valid JSON"
+  local P=ai/PROGRESS.json out
+  [[ -f "$P" && ! -L "$P" ]] || { echo "$P is missing (unattended runs start only from a recorded stage; AK-PREP has none)"; return; }
+  out="$(jq -rs '
+    if length != 1 then "\(length) JSON values (exactly one object required)"
+    else .[0] |
+      def stuck: [(.gates // {}), (.akBuild.gates // {})] | map(objects | to_entries[] | select(.value | IN("running", "blocked")) | .key);
+      def wf: if (.workflow.state | type) != "string" or (.workflow.state | length) == 0 then "workflow.state is not set"
+              elif (.workflow | has("pendingApproval")) | not then "workflow.pendingApproval is missing"
+              else "" end;
+      def ak: if (.akBuild.stage | type) != "string" or (.akBuild.stage | test("^AK[0-9]$") | not) then "akBuild.stage is not AK0..AK9"
+              elif (.akBuild.stageStatus | IN("not_started", "in_progress", "needs_revision")) | not then "stage \(.akBuild.stage) is \(.akBuild.stageStatus // "unset")"
+              else "" end;
+      if type != "object" then "not a JSON object"
+      elif ((.workflow | type) == "object") and (.workflow.pendingApproval // null) != null then "pending approval: \(.workflow.pendingApproval | tostring)"
+      elif (stuck | length) > 0 then "gate(s) running or blocked: \(stuck | join(", "))"
+      elif .akBuild == null and (.workflow | type) != "object" then "neither akBuild nor workflow state"
+      elif .akBuild != null and (.akBuild | type) != "object" then "akBuild is not an object"
+      elif .akBuild != null and ak != "" then ak
+      elif (.workflow | type) == "object" and wf != "" then wf
+      else "OK" end
+    end' "$P" 2>/dev/null)" || { echo "$P is not valid JSON"; return; }
+  [[ -n "$out" ]] && echo "$out" || echo "$P could not be evaluated"
 }
-g="$(gate_state)"; [[ -z "$g" ]] || refuse "not runnable: $g"
+g="$(gate_state)"; [[ "$g" == OK ]] || refuse "not runnable: $g"
 
 # Remote: exactly origin, one URL, nothing rewriting pushes or URLs (Codex re-review F-04).
 [[ "$(git remote)" == origin ]] || refuse "the repository must have exactly one remote, origin"
 [[ "$(git config --get-all remote.origin.url | wc -l)" == 1 ]] || refuse "origin must have exactly one URL"
 [[ -z "$(git config --get-regexp '^(remote\.origin\.(push|pushurl|mirror|receivepack)|url\..*|core\.hookspath)$')" ]] \
   || refuse "push or URL rewriting configuration is present (remote.origin.push/pushurl/mirror/receivepack, url.*, core.hooksPath)"
-remote_state() { # digest of the remote's refs and of the local remote configuration; fails when unreachable
-  local r c
-  r="$(timeout 60 git ls-remote --refs origin 2>/dev/null)" || return 1
-  c="$(git config --get-regexp '^(remote|url|branch)\.|^core\.hookspath$' 2>/dev/null)"
-  printf '%s\n--\n%s\n' "$r" "$c" | sha256sum | cut -d' ' -f1
+URL0="$(git config --get remote.origin.url)" || refuse "cannot read origin's URL"
+remote_conf() { git config --get-regexp '^(remote|url|branch|core\.hookspath|include|includeif)' 2>/dev/null; true; }
+CONF0="$(remote_conf | sha256sum | cut -d' ' -f1)"
+remote_state() { # digest of the remote's refs at the URL pinned at launch (Codex round 3 F-05): the local configuration
+  # is compared first, and the query runs outside the repository, so a changed origin is never contacted.
+  local r
+  [[ "$(remote_conf | sha256sum | cut -d' ' -f1)" == "$CONF0" ]] || return 2
+  r="$(cd / && timeout 60 git ls-remote --refs -- "$URL0" 2>/dev/null)" || return 1
+  printf '%s\n' "$r" | sha256sum | cut -d' ' -f1
 }
 RS0="$(remote_state)" || refuse "cannot list origin's refs (needed to prove the run published nothing)"
+# Codex round 3 F-09: the run stays on its branch.
+on_branch() { [[ "$(git symbolic-ref --quiet --short HEAD 2>/dev/null)" == "$BR" ]]; }
 
 # Tooling.
 CV="$(timeout 20 claude --version </dev/null 2>/dev/null)" || refuse "claude --version failed"
@@ -123,8 +140,8 @@ CX="$TMPV/codex.sha256"
 ( cd "$HOME" && sha256sum .codex/config.toml .codex/ak-review.config.toml .codex/AGENTS.md .codex/rules/ak-protected.rules ) > "$CX" 2>/dev/null \
   || refuse "cannot record the Codex configuration digest (is the Codex setup installed?)"
 chmod -R a-w "$BLOBS" "$CX"; chmod 500 "$TMPV"
-gc="$(printf '%q' "$GUARD")"; hc="$(printf '%q ' "$HOOK" "$REPO" "$CX" "$BLOBS")"
-OVL="$(jq -cn --arg g "$gc" --arg c "${hc% }" '{
+gc="$(printf '%q ' "$GUARD" "$HOOK" "$REPO" "$CX" "$BLOBS")"; hc="$(printf '%q ' "$HOOK" "$REPO" "$CX" "$BLOBS")"
+OVL="$(jq -cn --arg g "${gc% }" --arg c "${hc% }" '{
   hooks: {PreToolUse: [{matcher: "*", hooks: [{type: "command", command: $g}]}],
           PermissionRequest: [{matcher: "Bash", hooks: [{type: "command", command: $c}]}]},
   sandbox: {filesystem: {allowWrite: ["~/.codex"]}, network: {allowedDomains: ["api.openai.com", "chatgpt.com", "auth.openai.com"]}}}')"
@@ -138,10 +155,11 @@ if (( DRY )); then
   exit 0
 fi
 echo "run-unattended: starting on $BR (budget USD $BUD, $TURNS turns, up to $RUNS invocations, local only)"
-spent=0; used=0; fails=0; i=0; final=4; status=""
+spent=0; used=0; i=0; final=4; status=""
 while :; do
   if (( i >= RUNS )); then status="RUNS_EXHAUSTED"; final=4; break; fi
-  g="$(gate_state)"; [[ -z "$g" ]] || { status="GATE_STATE"; final=4; echo "run-unattended: stopping: $g" >&2; break; }
+  g="$(gate_state)"; [[ "$g" == OK ]] || { status="GATE_STATE"; final=4; echo "run-unattended: stopping: $g" >&2; break; }
+  on_branch || { status="BRANCH_CHANGED"; final=4; break; }
   left_b="$(jq -n --argjson b "$BUD" --argjson s "$spent" '($b - $s) * 100 | floor / 100')"
   left_t=$((TURNS - used))
   if jq -e -n --argjson l "$left_b" '$l < 1' >/dev/null || (( left_t < 10 )); then status="LIMIT"; final=4; break; fi
@@ -151,29 +169,32 @@ while :; do
   claude -p "$p" --permission-mode auto --permission-prompts none --output-format json \
     --max-turns "$left_t" --max-budget-usd "$left_b" --settings "$OVL" </dev/null > "$OUT" 2> "$OUT.stderr"
   rc=$?
-  # Cumulative accounting; a missing cost counts as the whole remaining budget (field names: ASSUMPTION, see CR).
-  c="$(jq -r '.total_cost_usd // empty | numbers' "$OUT" 2>/dev/null)"; t="$(jq -r '.num_turns // empty | numbers' "$OUT" 2>/dev/null)"
+  # One strict parse of the whole output (Codex round 3 F-07): exactly one JSON object; a non-negative cost and a
+  # non-negative integral turn count (field names: ASSUMPTION, see CR); the result's last line, after trailing empty
+  # lines only, must be exactly the status line. A missing or invalid cost counts as the whole remaining budget.
+  parsed="$(jq -cs 'if length == 1 and (.[0] | type) == "object" then .[0] |
+      {c: (.total_cost_usd | if type == "number" and . >= 0 and . < 1e9 then . else null end),
+       t: (.num_turns | if type == "number" and . >= 0 and . == floor and . < 1e9 then . else null end),
+       s: (.result | if type == "string" then (split("\n") | until(length == 0 or .[-1] != ""; .[:-1]) | .[-1] // "") else "" end)}
+    else empty end' "$OUT" 2>/dev/null)" || parsed=""
+  c="$(jq -r '.c // empty' <<<"$parsed" 2>/dev/null)"; t="$(jq -r '.t // empty' <<<"$parsed" 2>/dev/null)"
   spent="$(jq -n --argjson s "$spent" --argjson c "${c:-$left_b}" '$s + $c')"; used=$((used + ${t:-$left_t}))
   if ! git diff --name-only "$before" HEAD -- ai/HANDOFF.md ai/prep/HANDOFF.md 2>/dev/null | grep -q . \
      && ! git status --porcelain -- ai/HANDOFF.md ai/prep/HANDOFF.md 2>/dev/null | grep -q .; then
     printf '# Unattended run %s invocation %s\n\nEnded (exit %s) without updating a handoff file.\nBranch %s, commits %s..%s. Cost so far USD %s, turns %s.\nRecover per AK-CORE.md (resume protocol) before continuing.\n' \
-      "$TS" "$i" "$rc" "$BR" "$before" "$(git rev-parse HEAD)" "$spent" "$used" > "ai/runs/unattended-$TS-summary.md"
+      "$TS" "$i" "$rc" "$BR" "$before" "$(git rev-parse HEAD 2>/dev/null)" "$spent" "$used" > "ai/runs/unattended-$TS-summary.md"
   fi
-  # Publication backstop: the remote and its configuration must be exactly as at launch.
-  RS="$(remote_state)" || RS="unreachable"
+  # Publication backstop: the remote configuration and the pinned remote's refs must be exactly as at launch.
+  RS="$(remote_state)" || RS="unreachable-or-reconfigured"
   if [[ "$RS" != "$RS0" ]]; then status="REMOTE_CHANGED"; final=4; break; fi
-  # Strict status: successful exit, parseable result, last non-empty line exactly the status line.
+  on_branch || { status="BRANCH_CHANGED"; final=4; break; }
+  # Any failure stops the run: continuation happens only after a validated CHECKPOINT (Codex round 3 F-06).
   status=""
-  if (( rc == 0 )); then
-    last="$(jq -er '.result | strings' "$OUT" 2>/dev/null | sed -e 's/[[:space:]]*$//' | awk 'NF { l = $0 } END { print l }')"
+  if (( rc == 0 )) && [[ -n "$parsed" && -n "$c" && -n "$t" ]]; then
+    last="$(jq -r '.s' <<<"$parsed")"
     [[ "$last" =~ ^AK-RUN-STATUS:\ (GATE|BLOCKER|CHECKPOINT|DONE)$ ]] && status="${BASH_REMATCH[1]}"
   fi
-  if [[ -z "$status" ]]; then
-    fails=$((fails+1)); status="FAILED"
-    if (( fails >= 3 )); then status="FAILURES"; final=4; break; fi
-    continue
-  fi
-  fails=0
+  [[ -n "$status" ]] || { status="FAILED"; final=4; break; }
   case "$status" in
     GATE|DONE) final=0; break;;
     BLOCKER) final=4; break;;

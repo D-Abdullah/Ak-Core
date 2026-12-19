@@ -16,8 +16,9 @@
 #   4. The plan is derived from snapshots of the manifest and settings.json; every write requires the live file to
 #      still have the planned bytes (creates use link(2), which never replaces). Backup of every file it replaces under
 #      ~/.config/ak-setup/backups/<UTC>/ (modes kept); atomic replace (rename in the same directory); verification
-#      after the write; new manifest last. Each successful write is journaled (<UTC>.journal) and
-#      tooling/undo-agent-setup.sh reverses exactly those writes, skipping any file changed since (CR-SD-09 rev 3).
+#      after the write; new manifest last. Each write is journaled first with the digest and mode of the prepared
+#      bytes (<UTC>.journal); tooling/undo-agent-setup.sh reverses exactly those writes and skips any file whose bytes or
+#      mode differ (CR-SD-09 rev 3).
 # Exit: 0 done (or nothing to do); 64 usage; 65 refused (owner-edited file, no install, unsafe path); 1 failure.
 set -uo pipefail
 umask 077
@@ -155,10 +156,19 @@ for rel in "${!ACT[@]}"; do
   backup "$rel" || die "backup of ~/$rel failed; nothing was changed"
 done
 backup "$MAN_REL" || die "backup of the manifest failed; nothing was changed"
-# Journal (Codex re-review F-11): one line per operation that SUCCEEDED, "<op>\t<sha256 after>\t<rel>"; the undo
-# helper restores an entry only while the live file still has that digest, so later owner changes are never lost.
+# Journal (Codex re-review F-11, round 3 F-03/F-08): written BEFORE each write, one line per planned operation:
+# "<create|replace>\t<sha256 of the prepared bytes>\t<mode>\t<rel>", taken from the prepared source, never from the
+# live file. The undo helper restores an entry only while the live file has exactly those bytes and that mode, so an
+# owner edit made at any time (even during the update) is never taken for an update write. An entry whose write never
+# happened simply does not match and is reported. Every append is checked; the last line is "end".
 J="$H/$B_REL.journal"; : > "$J" || die "cannot create the journal; nothing was changed"
-journal() { printf '%s\t%s\t%s\n' "$1" "$(sha256sum < "$H/$2" | cut -d' ' -f1)" "$2" >> "$J"; }
+journal() { # journal <op> <prepared source> <mode> <rel>
+  local d; d="$(sha256sum < "$2" | cut -d' ' -f1)" && [[ "$d" =~ ^[0-9a-f]{64}$ ]] || return 1
+  printf '%s\t%s\t%s\t%s\n' "$1" "$d" "$3" "$4" >> "$J"
+}
+expect() { # expect <prepared source> <mode> <rel> : the live file has the prepared bytes and mode
+  cmp -s -- "$1" "$H/$3" && [[ "$(stat -c %a -- "$H/$3")" == "$2" ]]
+}
 UNDO="$(printf '%q ' "$REPO/tooling/undo-agent-setup.sh" --home "$H" "$TS")"; UNDO="undo (owner, checks each file first): ${UNDO% }"
 put() { # put <src> <rel> <mode> [expected sha|absent] : atomic write; refuses when the destination changed since planning
   local t; mkdir -p -- "$H/$(dirname "$2")"
@@ -174,22 +184,24 @@ put() { # put <src> <rel> <mode> [expected sha|absent] : atomic write; refuses w
   mv -fT -- "$t" "$H/$2" || { rm -f -- "$t"; return 1; }
 }
 say "== apply (backup: $H/$B_REL)"
+declare -A SRC=() MODE=()
 for rel in "${!ACT[@]}"; do
-  case "${ACT[$rel]}" in
-    create|replace) put "$REF/$rel" "$rel" "$(stat -c %a -- "$REF/$rel")" "${PRE[$rel]}" || die "writing ~/$rel failed; $UNDO"
-                    journal "${ACT[$rel]}" "$rel";;
-    settings) put "$tmp/settings.next" "$rel" 600 "${PRE[$rel]}" || die "writing ~/$rel failed; $UNDO"
-              journal replace "$rel";;
-  esac
+  if [[ "${ACT[$rel]}" == settings ]]; then SRC[$rel]="$tmp/settings.next"; MODE[$rel]=600
+  else SRC[$rel]="$REF/$rel"; MODE[$rel]="$(stat -c %a -- "$REF/$rel")"; fi
 done
 for rel in "${!ACT[@]}"; do
-  src="$REF/$rel"; [[ "${ACT[$rel]}" == settings ]] && src="$tmp/settings.next"
-  cmp -s "$src" "$H/$rel" || die "verification failed for ~/$rel; $UNDO"
+  op=replace; [[ "${ACT[$rel]}" == create ]] && op=create
+  journal "$op" "${SRC[$rel]}" "${MODE[$rel]}" "$rel" || die "cannot write the journal before ~/$rel; $UNDO"
+  put "${SRC[$rel]}" "$rel" "${MODE[$rel]}" "${PRE[$rel]}" || die "writing ~/$rel failed; $UNDO"
+done
+for rel in "${!ACT[@]}"; do
+  expect "${SRC[$rel]}" "${MODE[$rel]}" "$rel" || die "verification failed for ~/$rel (bytes or mode differ from the update; changed meanwhile?); $UNDO"
 done
 # 4. Manifest last: verify it, then report.
+journal replace "$tmp/manifest.next" 600 "$MAN_REL" || die "cannot write the journal before the manifest; $UNDO"
 put "$tmp/manifest.next" "$MAN_REL" 600 "$MAN_PRE" || die "writing the manifest failed; $UNDO"
-journal replace "$MAN_REL"
-cmp -s "$tmp/manifest.next" "$H/$MAN_REL" || die "manifest verification failed; $UNDO"
+expect "$tmp/manifest.next" 600 "$MAN_REL" || die "manifest verification failed; $UNDO"
+printf 'end\n' >> "$J" || die "cannot close the journal; $UNDO"
 say "done: ${#creates[@]} created, ${#replaces[@]} replaced$( [[ -n "$set_note" ]] && echo ", settings merged")$( (( MAN_ONLY )) && echo ", manifest repaired")"
 say "$UNDO"
 say "next: tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests"

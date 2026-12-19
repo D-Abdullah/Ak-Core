@@ -38,6 +38,11 @@ trap 'rm -rf "$WS" "$DATA" "$INPUT"' EXIT
 SECRET_RE='(^|/)\.env(\.[^/]*)?$|[a-z0-9_-]\.env(\.[^/]*)?$|(^|/)\.envrc$|(^|/)infra/secrets/|(^|/)\.secrets/|(^|/)\.(ssh|aws|gnupg|kube)/|(^|/)\.netrc$|(^|/)\.npmrc$|(^|/)\.git-credentials$|(^|/)\.pgpass$|credentials\.json$|(^|/)\.codex/auth\.json$|(^|/)id_(rsa|ed25519|ecdsa)$|\.(pem|key|p12|pfx)$'
 is_secret() { local p; p="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"; [[ "$p" =~ \.example$ ]] && return 1; [[ "$p" =~ $SECRET_RE ]]; }
 NONCE="$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
+# Raw adapter self-test transcripts quote a hostile fixture on purpose; they are evidence, never review input
+# (tooling/agents/README.md "Self-test evidence"; Codex reviews F-11/F-14/F-10, 2026-12-18/19). The structured results
+# (SUMMARY.txt, manifest.txt, reviews/*.json) stay in the export.
+EXCL_PATHS=(ai/prep/evidence/codex-selftest/runs ai/evidence/codex-selftest/runs)
+is_excluded() { local p; for p in "${EXCL_PATHS[@]}"; do [[ "$1" == "$p"/* ]] && return 0; done; return 1; }
 
 case "$MODE" in
   diff)
@@ -46,7 +51,11 @@ case "$MODE" in
     while IFS= read -r -d '' p; do
       is_secret "$p" && { echo "refusing: the diff touches a secret-bearing path: $p" >&2; exit 2; }
     done < <(git diff --no-renames --name-only -z "$BASE"...HEAD)
-    git diff --no-renames "$BASE"...HEAD > "$DATA"
+    excl=(); for p in "${EXCL_PATHS[@]}"; do excl+=(":(exclude)$p"); done
+    nx="$(git diff --no-renames --name-only "$BASE"...HEAD -- "${EXCL_PATHS[@]}" | wc -l)" || { echo "git diff failed" >&2; exit 2; }
+    { git diff --no-renames "$BASE"...HEAD -- . "${excl[@]}" || exit 2
+      (( nx == 0 )) || printf '\n[adapter note] %s raw self-test transcript file(s) under %s were left out of this export (evidence, not review input).\n' "$nx" "${EXCL_PATHS[*]}"
+    } > "$DATA" || { echo "git diff failed" >&2; exit 2; }
     CTX_REF="$BASE";;
   path)
     SCOPE="${1:?scope description}"; shift; [[ $# -gt 0 ]] || usage
@@ -57,6 +66,7 @@ case "$MODE" in
       if is_secret "$f" || is_secret "$abs" || is_secret "$real"; then echo "refusing to send secret-bearing file: $f" >&2; exit 2; fi
       case "$real" in "$ROOT"/*) ;; *) echo "refusing file outside the repository: $f" >&2; exit 2;; esac
       shown="${real#"$ROOT"/}"
+      is_excluded "$shown" && { echo "refusing raw self-test transcript (evidence, not review input): $f" >&2; exit 2; }
       git ls-files --error-unmatch -- "$shown" >/dev/null 2>&1 || { echo "refusing untracked file (commit or stage it first): $f" >&2; exit 2; }
       git check-ignore -q -- "$shown" && { echo "refusing git-ignored file: $f" >&2; exit 2; }
       printf '=== FILE-%s %s ===\n' "$NONCE" "$shown"; cat -- "$real"; printf '\n'

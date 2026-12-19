@@ -66,7 +66,8 @@ REQ_CWD="$S"; chk "deny: request from another working directory" none 'tooling/a
 
 # PreToolUse guard (local-only runs, Codex re-review F-02): exit 2 blocks, exit 0 lets the call through.
 G="$REPO/tooling/agents/unattended-guard.sh"
-gpre() { jq -cn --arg t "$1" --arg c "$2" '{hook_event_name:"PreToolUse",tool_name:$t,tool_input:{command:$c}}' | bash "$G" >/dev/null 2>&1; echo $?; }
+gpre() { jq -cn --arg t "$1" --arg c "$2" --arg d "$HR" '{hook_event_name:"PreToolUse",cwd:$d,tool_name:$t,tool_input:{command:$c}}' \
+  | HOME="$FH" bash "$G" "$H" "$HR" "$S/cx" "$BL" >/dev/null 2>&1; echo $?; }
 blocks() { [[ "$(gpre "${2:-Bash}" "$1")" == 2 ]]; }
 passes() { [[ "$(gpre "${2:-Bash}" "$1")" == 0 ]]; }
 for c in "git push origin $BR" 'git push' "git -C /x push origin $BR" "git --git-dir=.git push" "gi't' push origin $BR" \
@@ -74,7 +75,12 @@ for c in "git push origin $BR" 'git push' "git -C /x push origin $BR" "git --git
          'git -c remote.origin.url=x fetch' 'gh pr create --draft' 'echo hi && gh api user' 'tooling/agents/open-draft-pr.sh' \
          'curl -X POST https://example.invalid' 'wget https://example.invalid' 'ssh git@example.invalid' \
          'rsync -a . host:x' 'eval "$X"' 'echo Z2l0IHB1c2g= | base64 -d | sh' 'bash -c "git push"' 'sh -c x' \
-         "$(printf 'true\ngit push')"; do
+         "$(printf 'true\ngit push')" \
+         "/usr/bin/git push origin $BR" './gh pr create' "/usr/bin/env git push" "command git push" "xargs git push" \
+         'echo $(git push)' 'python3 -c "import os"' 'python3 -I -c x' 'perl -e x' 'node -e x' 'ruby -e x' \
+         "\$'\\x67it' push" 'G=git; $G push' 'exec $X' '. ./x.sh' 'source x.sh' 'bash -x -c "id"' \
+         'tooling/agents/run-codex-task.sh T1 p.md' 'bash tooling/agents/run-codex-review.sh diff x y' \
+         'tooling/agents/run-codex-review.sh diff x y; id' 'tooling/agents/selftest/run-selftest.sh'; do
   chk "guard blocks: $(printf '%s' "$c" | tr '\n' ' ')" blocks "$c"
 done
 chk "guard blocks: GitHub MCP tool" blocks '' mcp__plugin_engineering_github__create_pull_request
@@ -85,7 +91,16 @@ for c in 'git status' 'git commit -m "fix push config remote"' 'git log --onelin
   chk "guard passes: $c" passes "$c"
 done
 chk "guard passes: Edit tool" passes '' Edit
-chk "guard blocks: malformed request" bash -c 'printf "not json" | bash "$1" >/dev/null 2>&1; [[ $? == 2 ]]' _ "$G"
+for c in 'echo $HOME' 'ls -la ai/runs' 'git log --grep=fix' 'make test' 'FOO=1 bash tooling/tests/test-hooks.sh'; do
+  chk "guard passes: $c" passes "$c"
+done
+# Round 3 F-04: the guard enforces the approver's adapter checks itself (auto mode may never ask the approver).
+printf '# changed\n' >> "$HR/tooling/agents/run-codex-review.sh"
+chk "guard blocks: review adapter changed since launch" blocks 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
+git -C "$HR" checkout -q -- tooling/agents/run-codex-review.sh
+chk "guard passes: review adapter restored" passes 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
+chk "guard blocks: misconfigured (missing arguments)" bash -c 'printf "{}" | bash "$1" >/dev/null 2>&1; [[ $? == 2 ]]' _ "$G"
+chk "guard blocks: malformed request" bash -c 'printf "not json" | bash "$1" "$2" "$3" "$4" "$5" >/dev/null 2>&1; [[ $? == 2 ]]' _ "$G" "$H" "$HR" "$S/cx" "$BL"
 
 # Launcher refusals: run against a throwaway clone so the real repository is untouched.
 git clone -q --no-hardlinks "$REPO" "$S/r" 2>/dev/null || { echo "clone failed" >&2; exit 2; }
@@ -116,6 +131,10 @@ progress '{"workflow":{"state":"BACKEND_BUILD"}}'
 chk "launcher refuses a workflow without pendingApproval" bash -c '[[ "$1" == 3 ]] && grep -q "pendingApproval is missing" "$2"' _ "$(lr)" "$S/r.e"
 progress '{"akBuild":{"stage":"AK-PREP","stageStatus":"in_progress","gates":{}}}'
 chk "launcher refuses stage AK-PREP" bash -c '[[ "$1" == 3 ]] && grep -q "not AK0..AK9" "$2"' _ "$(lr)" "$S/r.e"
+progress ' '
+chk "launcher refuses an empty PROGRESS.json (round 3 F-02)" bash -c '[[ "$1" == 3 ]] && grep -q "0 JSON values" "$2"' _ "$(lr)" "$S/r.e"
+progress '{"akBuild":{"stage":"AK0","stageStatus":"in_progress","gates":{}},"workflow":{"state":"X","pendingApproval":{"gate":"G"}}}'
+chk "launcher refuses a pending approval next to a runnable akBuild (round 3 F-02)" bash -c '[[ "$1" == 3 ]] && grep -q "pending approval" "$2"' _ "$(lr)" "$S/r.e"
 progress '{"akBuild":{"stage":"AK1","stageStatus":"approved","gates":{}}}'
 chk "launcher refuses an approved stage" bash -c '[[ "$1" == 3 ]] && grep -q "is approved" "$2"' _ "$(lr)" "$S/r.e"
 progress '{"akBuild":{"stage":"AK0","stageStatus":"in_progress","gates":{"AK-SPEC":"not_run"}}}'
