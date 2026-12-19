@@ -52,6 +52,18 @@ chk "F-10: new-session, env-clearing descendant is killed" bash -c '! pgrep -fx 
 chk "F-10: the validator reads no /proc/<pid>/environ" bash -c '! grep -qE "/proc/[^ ]*/environ" "$1"' _ "$V"
 t0=$SECONDS; capped 2 "$S/o9" /bin/sleep 30; rc=$?; dt=$((SECONDS - t0))
 chk "F-10: time limit enforced by the helper (rc=$rc in ${dt}s)" test "$rc" = 124 -a "$dt" -le 6
+# Codex re-review F-12: the shell enforces its own deadline even when the helper stalls (here: a helper that ignores
+# its time limit).
+printf 'import time\ntime.sleep(600)\n' > "$S/stall.py"
+t0=$SECONDS; AK_REAP="$S/stall.py" capped 2 "$S/o10" /bin/true; rc=$?; dt=$((SECONDS - t0))
+chk "F-12: stalled helper stopped by the shell deadline (rc=$rc in ${dt}s)" test "$rc" = 124 -a "$dt" -le 25
+chk "F-12: stalled helper does not survive" bash -c '! pgrep -f -- "-I $1" >/dev/null' _ "$S/stall.py"
+# Owner run 2026-12-19: the default helper path resolved to /lib/ak-reap.py (the validator runs from /), which made
+# AC-03/06/07 fail. Run the real validator without AK_REAP and check that every capture could start the helper.
+mkdir -p "$S/vh-home/.claude" "$S/vh-out"
+( unset AK_REAP; timeout 200 "$V" --home "$S/vh-home" --claude-only "$S/vh-out" >/dev/null 2>"$S/vh.err" ); rc=$?
+chk "default helper path: validator completes (rc=$rc)" test "$rc" -le 1
+chk "default helper path: no 'can't open file' in the result" bash -c '! grep -rqs "open file" "$1" "$2"' _ "$S/vh-out" "$S/vh.err"
 # A4: a descendant that clears its environment but stays in the process group is still killed.
 printf '#!/usr/bin/env bash\nenv -i /bin/sleep 300 &\nexit 0\n' > "$S/envi.sh"; chmod +x "$S/envi.sh"
 capped 10 "$S/o4" "$S/envi.sh"

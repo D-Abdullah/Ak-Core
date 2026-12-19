@@ -13,8 +13,11 @@
 #      daily-report config and the keyring allowlist (owner approvals). ~/.claude/settings.json only GAINS what the
 #      baseline adds: missing permission deny rules and the bypass-mode lock; every other baseline difference is
 #      reported for the owner, never applied.
-#   4. Backup of every file it replaces under ~/.config/ak-setup/backups/<UTC>/ (mode 600, dirs 700) with an undo
-#      command; atomic replace (rename in the same directory); verification after the write; new manifest last.
+#   4. The plan is derived from snapshots of the manifest and settings.json; every write requires the live file to
+#      still have the planned bytes (creates use link(2), which never replaces). Backup of every file it replaces under
+#      ~/.config/ak-setup/backups/<UTC>/ (modes kept); atomic replace (rename in the same directory); verification
+#      after the write; new manifest last. Each successful write is journaled (<UTC>.journal) and
+#      tooling/undo-agent-setup.sh reverses exactly those writes, skipping any file changed since (CR-SD-09 rev 3).
 # Exit: 0 done (or nothing to do); 64 usage; 65 refused (owner-edited file, no install, unsafe path); 1 failure.
 set -uo pipefail
 umask 077
@@ -62,7 +65,11 @@ refargs=(--home "$REF"); (( WITH_CODEX )) && refargs+=(--with-codex)
 
 # 2. Plan.
 declare -A OLD=() NEW=() ACT=() PRE=()
-while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; OLD["${p#"$H"/}"]="$sha"; done < "$H/$MAN_REL"
+# Snapshots: the plan is derived from these bytes, and every write later requires the live file to still have them
+# (Codex re-review F-10).
+cp -- "$H/$MAN_REL" "$tmp/manifest.cur" || die "cannot snapshot the manifest; nothing was changed"
+MAN_PRE="$(sha256sum < "$tmp/manifest.cur" | cut -d' ' -f1)"
+while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; OLD["${p#"$H"/}"]="$sha"; done < "$tmp/manifest.cur"
 while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; NEW["${p#"$REF"/}"]="$sha"; done < "$REF/$MAN_REL"
 conf=(); creates=(); replaces=(); same=0
 for rel in "${!NEW[@]}"; do
@@ -93,21 +100,24 @@ fi
 S_REL=.claude/settings.json; aks_contained "$S_REL" || die "unsafe path: $S_REL" 65
 set_note=""; manual=""
 if [[ -f "$H/$S_REL" && ! -L "$H/$S_REL" ]]; then
-  jq -e . "$H/$S_REL" >/dev/null 2>&1 || die "$H/$S_REL is not valid JSON; nothing was changed" 65
+  cp -- "$H/$S_REL" "$tmp/settings.cur" || die "cannot snapshot $H/$S_REL; nothing was changed"
+  SET_PRE="$(sha256sum < "$tmp/settings.cur" | cut -d' ' -f1)"
+  jq -e . "$tmp/settings.cur" >/dev/null 2>&1 || die "$H/$S_REL is not valid JSON; nothing was changed" 65
   jq --slurpfile b "$REF/$S_REL" '
     .permissions.deny = ((.permissions.deny // []) + (($b[0].permissions.deny // []) - (.permissions.deny // [])))
     | (if ($b[0].permissions.disableBypassPermissionsMode // null) != null
        then .permissions.disableBypassPermissionsMode = $b[0].permissions.disableBypassPermissionsMode else . end)' \
-    "$H/$S_REL" > "$tmp/settings.next" || die "cannot prepare settings.json"
-  if ! cmp -s <(jq -S . "$H/$S_REL") <(jq -S . "$tmp/settings.next"); then
-    added="$(jq -r --slurpfile c "$H/$S_REL" '[(.permissions.deny - ($c[0].permissions.deny // []))[]] | length' "$tmp/settings.next")"
-    set_note="settings.json: +$added deny rule(s)$(jq -e '.permissions.disableBypassPermissionsMode == "disable"' "$tmp/settings.next" >/dev/null && ! jq -e '.permissions.disableBypassPermissionsMode == "disable"' "$H/$S_REL" >/dev/null && echo ', bypass mode locked')"
-    ACT[$S_REL]=settings; PRE[$S_REL]="$(sha256sum < "$H/$S_REL" | cut -d' ' -f1)"
+    "$tmp/settings.cur" > "$tmp/settings.next" || die "cannot prepare settings.json"
+  if ! cmp -s <(jq -S . "$tmp/settings.cur") <(jq -S . "$tmp/settings.next"); then
+    added="$(jq -r --slurpfile c "$tmp/settings.cur" '[(.permissions.deny - ($c[0].permissions.deny // []))[]] | length' "$tmp/settings.next")"
+    set_note="settings.json: +$added deny rule(s)$(jq -e '.permissions.disableBypassPermissionsMode == "disable"' "$tmp/settings.next" >/dev/null && ! jq -e '.permissions.disableBypassPermissionsMode == "disable"' "$tmp/settings.cur" >/dev/null && echo ', bypass mode locked')"
+    ACT[$S_REL]=settings; PRE[$S_REL]="$SET_PRE"
   fi
-  manual="$(jq -r --slurpfile c "$H/$S_REL" '
+  manual="$(jq -r --slurpfile c "$tmp/settings.cur" '
     # Every baseline leaf whose path is missing or whose value differs in the live file (review F9); arrays compare
     # as whole values; keys the merge applies are left out.
-    def leaves: [paths(type != "object") as $p | {k: ($p | map(tostring) | join(".")), v: getpath($p)}];
+    def leaves: [paths(type != "object") as $p | select(all($p[]; type == "string"))
+                 | {k: ($p | join(".")), v: getpath($p)}];
     ($c[0] | leaves | map({(.k): .v}) | add // {}) as $cur
     | leaves[] | select(.k != "permissions.deny" and .k != "permissions.disableBypassPermissionsMode")
     | . as $l | select(($cur | has($l.k) | not) or $cur[$l.k] != $l.v) | $l.k' "$REF/$S_REL" 2>/dev/null | head -20)"
@@ -127,7 +137,7 @@ say "unchanged: $same managed file(s)"
   for r in "${KEEP[@]}"; do [[ -n "${OLD[$r]:-}" ]] && printf '%s  %s\n' "${OLD[$r]}" "$H/$r"; done; } > "$tmp/manifest.next"
 MAN_ONLY=0
 if (( ${#ACT[@]} == 0 )); then
-  if cmp -s <(sort "$tmp/manifest.next") <(sort "$H/$MAN_REL"); then say "nothing to update"; exit 0; fi
+  if cmp -s <(sort "$tmp/manifest.next") <(sort "$tmp/manifest.cur"); then say "nothing to update"; exit 0; fi
   MAN_ONLY=1; say "manifest  ~/$MAN_REL differs from the inventory (retired file or interrupted update): rewrite"
 fi
 if (( DRY )); then say "done (dry run): nothing was changed"; exit 0; fi
@@ -145,8 +155,11 @@ for rel in "${!ACT[@]}"; do
   backup "$rel" || die "backup of ~/$rel failed; nothing was changed"
 done
 backup "$MAN_REL" || die "backup of the manifest failed; nothing was changed"
-{ if (( ${#creates[@]} )); then printf '%s\n' "${creates[@]}"; fi; } > "$H/$B_REL.created" || die "cannot record the created files; nothing was changed"
-UNDO="cp -a -- '$H/$B_REL/.' '$H/' && (cd -- '$H' && xargs -r -d '\n' rm -f -- < '$H/$B_REL.created')"
+# Journal (Codex re-review F-11): one line per operation that SUCCEEDED, "<op>\t<sha256 after>\t<rel>"; the undo
+# helper restores an entry only while the live file still has that digest, so later owner changes are never lost.
+J="$H/$B_REL.journal"; : > "$J" || die "cannot create the journal; nothing was changed"
+journal() { printf '%s\t%s\t%s\n' "$1" "$(sha256sum < "$H/$2" | cut -d' ' -f1)" "$2" >> "$J"; }
+UNDO="$(printf '%q ' "$REPO/tooling/undo-agent-setup.sh" --home "$H" "$TS")"; UNDO="undo (owner, checks each file first): ${UNDO% }"
 put() { # put <src> <rel> <mode> [expected sha|absent] : atomic write; refuses when the destination changed since planning
   local t; mkdir -p -- "$H/$(dirname "$2")"
   t="$(mktemp "$H/$(dirname "$2")/.ak-setup-upd.XXXXXX")" || return 1
@@ -163,8 +176,10 @@ put() { # put <src> <rel> <mode> [expected sha|absent] : atomic write; refuses w
 say "== apply (backup: $H/$B_REL)"
 for rel in "${!ACT[@]}"; do
   case "${ACT[$rel]}" in
-    create|replace) put "$REF/$rel" "$rel" "$(stat -c %a -- "$REF/$rel")" "${PRE[$rel]}" || die "writing ~/$rel failed; $UNDO";;
-    settings) put "$tmp/settings.next" "$rel" 600 "${PRE[$rel]}" || die "writing ~/$rel failed; $UNDO";;
+    create|replace) put "$REF/$rel" "$rel" "$(stat -c %a -- "$REF/$rel")" "${PRE[$rel]}" || die "writing ~/$rel failed; $UNDO"
+                    journal "${ACT[$rel]}" "$rel";;
+    settings) put "$tmp/settings.next" "$rel" 600 "${PRE[$rel]}" || die "writing ~/$rel failed; $UNDO"
+              journal replace "$rel";;
   esac
 done
 for rel in "${!ACT[@]}"; do
@@ -172,8 +187,9 @@ for rel in "${!ACT[@]}"; do
   cmp -s "$src" "$H/$rel" || die "verification failed for ~/$rel; $UNDO"
 done
 # 4. Manifest last: verify it, then report.
-put "$tmp/manifest.next" "$MAN_REL" 600 || die "writing the manifest failed; $UNDO"
+put "$tmp/manifest.next" "$MAN_REL" 600 "$MAN_PRE" || die "writing the manifest failed; $UNDO"
+journal replace "$MAN_REL"
 cmp -s "$tmp/manifest.next" "$H/$MAN_REL" || die "manifest verification failed; $UNDO"
 say "done: ${#creates[@]} created, ${#replaces[@]} replaced$( [[ -n "$set_note" ]] && echo ", settings merged")$( (( MAN_ONLY )) && echo ", manifest repaired")"
-say "undo (owner): $UNDO"
+say "$UNDO"
 say "next: tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests"

@@ -19,9 +19,12 @@ import time
 PR_SET_CHILD_SUBREAPER = 36
 
 
-def children_of(parents):
-    found = set()
-    for name in os.listdir('/proc'):
+def ppid_map(deadline):
+    """One pass over /proc: {pid: ppid}. Stops early (partial map) when the deadline passes (Codex re-review F-12)."""
+    found = {}
+    for i, name in enumerate(os.listdir('/proc')):
+        if i % 256 == 0 and time.monotonic() > deadline:
+            break
         if not name.isdigit():
             continue
         try:
@@ -31,20 +34,31 @@ def children_of(parents):
             continue
         # Field 4 (ppid) follows the command name in parentheses, which may itself contain spaces or parentheses.
         rest = data[data.rfind(b')') + 2:].split()
-        if len(rest) > 1 and int(rest[1]) in parents:
-            found.add(int(name))
+        if len(rest) > 1:
+            try:
+                found[int(name)] = int(rest[1])
+            except ValueError:
+                continue
     return found
 
 
 def kill_tree(me):
+    # Bounded: at most 50 rounds and 5 seconds; each round scans /proc once and walks the tree in memory.
     deadline = time.monotonic() + 5
     for _ in range(50):
-        victims = set()
-        frontier = {me}
+        parent = ppid_map(deadline)
+        kids = {}
+        for pid, ppid in parent.items():
+            kids.setdefault(ppid, []).append(pid)
+        victims, frontier = set(), [me]
         while frontier:
-            kids = children_of(frontier) - victims - {me}
-            victims |= kids
-            frontier = kids
+            nxt = []
+            for p in frontier:
+                for c in kids.get(p, ()):
+                    if c != me and c not in victims:
+                        victims.add(c)
+                        nxt.append(c)
+            frontier = nxt
         if not victims:
             break
         for pid in victims:

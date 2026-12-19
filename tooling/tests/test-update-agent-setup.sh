@@ -56,10 +56,20 @@ chk "new inventory file is created" bash -c '[[ $1 == 0 ]] && cmp -s "$2" "$3"' 
 chk "settings gain the new deny rule and the bypass lock" bash -c 'jq -e "(.permissions.deny | index(\"Bash(test-update-deny *)\")) and .permissions.disableBypassPermissionsMode == \"disable\"" "$1" >/dev/null' _ "$H/.claude/settings.json"
 chk "settings keep the owner's sandbox setting after the merge" bash -c 'jq -e ".sandbox.failIfUnavailable == true" "$1" >/dev/null' _ "$H/.claude/settings.json"
 chk "home .claude.json still untouched" cmp -s "$S/claude.json.before" "$H/.claude.json"
-# Undo printed by the update restores the exact previous state (Codex F-08).
-undo="$(sed -n 's/^undo (owner): //p' "$S/u.out")"
-bash -c "$undo"
-chk "undo restores settings, manifest and removes the created file" bash -c 'cmp -s "$1" "$2/.claude/settings.json" && cmp -s "$3" "$2/.config/ak-setup/manifest.sha256" && [[ ! -e "$2/.claude/rules/test-rule.md" && ! -e "$2/manifest.sha256" ]]' _ "$S/settings.before" "$H" "$S/manifest.before"
+# Undo (Codex F-08, re-review F-11): restores what the update wrote, file by file, and never discards a later change.
+ts="$(sed -n 's|^== apply (backup: .*/backups/\([0-9TZ]*\))$|\1|p' "$S/u.out")"
+chk "update names its backup and writes a journal" bash -c '[[ -n "$1" && -s "$2/.config/ak-setup/backups/$1.journal" ]]' _ "$ts" "$H"
+chk "update prints the undo helper, not a raw shell command" grep -q 'undo-agent-setup.sh --home' "$S/u.out"
+printf 'owner note\n' >> "$H/.claude/rules/test-rule.md"; cp -p "$H/.claude/rules/test-rule.md" "$S/rule.owner"
+bash "$R/tooling/undo-agent-setup.sh" --home "$H" "$ts" > "$S/undo.out" 2>&1; rc=$?
+chk "undo restores settings and manifest" bash -c 'cmp -s "$1" "$2/.claude/settings.json" && cmp -s "$3" "$2/.config/ak-setup/manifest.sha256"' _ "$S/settings.before" "$H" "$S/manifest.before"
+chk "undo keeps a created file the owner edited afterwards (exit 66, CONFLICT)" bash -c '[[ $1 == 66 ]] && cmp -s "$2" "$3" && grep -q "^CONFLICT" "$4"' _ "$rc" "$S/rule.owner" "$H/.claude/rules/test-rule.md" "$S/undo.out"
+rm -f "$H/.claude/rules/test-rule.md"
+chk "undo refuses an unknown backup" bash -c 'bash "$1" --home "$2" 20000101T000000Z >/dev/null 2>&1; [[ $? == 65 ]]' _ "$R/tooling/undo-agent-setup.sh" "$H"
+upd >/dev/null 2>&1
+ts2="$(sed -n 's|^== apply (backup: .*/backups/\([0-9TZ]*\))$|\1|p' "$S/u.out")"
+bash "$R/tooling/undo-agent-setup.sh" --home "$H" "$ts2" > "$S/undo.out" 2>&1; rc=$?
+chk "clean undo: exit 0, created file removed" bash -c '[[ $1 == 0 && ! -e "$2/.claude/rules/test-rule.md" ]]' _ "$rc" "$H"
 upd >/dev/null 2>&1
 # A manifest that differs from the inventory is repaired even when no file changes (Codex F-09).
 sed -i '1d' "$H/.config/ak-setup/manifest.sha256"

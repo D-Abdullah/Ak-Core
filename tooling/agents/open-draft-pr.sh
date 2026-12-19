@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# open-draft-pr.sh — open the DRAFT pull request of the current unattended-run branch (CR-SD-09; Codex review F-03).
-# Usage: tooling/agents/open-draft-pr.sh            (no arguments; the run-scoped permission hook accepts only this form)
+# open-draft-pr.sh — OWNER tool: open the DRAFT pull request of a reviewed unattended-run branch (CR-SD-09 rev 3).
+# Unattended runs are local only and can never call this script (unattended-guard.sh blocks gh and pushes); the owner
+# runs it after reviewing and pushing the branch.
+# Usage: tooling/agents/open-draft-pr.sh            (no arguments)
 # Fixed behaviour: repository = this clone's origin on github.com; head = the current agent/claude/<task> branch, which
 # must already be pushed and equal to origin; base = main; draft always; title = the first commit subject after main;
 # body = generated here from the commit list (no caller-supplied text). Refuses when a PR for the branch already exists.
