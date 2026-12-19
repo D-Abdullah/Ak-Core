@@ -18,7 +18,9 @@ rerun: only AC-05 fails, as expected inside the session sandbox). Codex re-revie
 Owner next (plain terminal, repository root):
 1. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -30`
 2. `tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests 2>&1 | grep -E '^AC-|result'`
-3. `tooling/agents/run-codex-review.sh diff 8229628 "CR-SD-09 round 2 fixes: local-only unattended runs"`, then push
+3. `tooling/agents/selftest/run-selftest.sh` (the stored 5/5, committed b752a7e, hashes three tooling/agents files that
+   this round changed; the launcher refuses until it is rerun), then commit `ai/prep/evidence/codex-selftest`
+4. `tooling/agents/run-codex-review.sh diff 8229628 "CR-SD-09 round 2 fixes: local-only unattended runs"`, then push
 
 ## Update 2026-12-18 21:30Z — review fixes for CR-SD-09 implementation (resume here)
 
