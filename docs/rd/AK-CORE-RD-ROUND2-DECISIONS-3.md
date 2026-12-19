@@ -310,21 +310,21 @@ Answered 01:57Z-02:07Z. Research: RD-R18; owner rule D-RD-420.
 
 ## R2-31 — Client files and the owner's review brief
 
-Answered 01:59Z-. Research: Owner rules D-RD-418 and D-RD-421.
+Answered 01:59Z-02:12Z. Research: Owner rules D-RD-418 and D-RD-421.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-466 | How the proposal describes the way of working | The method and its guarantees: stages, independent reviews, automated checks and evidence, with no claim about the size or kind of the team | Card posted, not answered yet (recommended option shown) |
-| D-RD-467 | Automatic check of client-file wording | A blocking check with a word list: a client file that names AI, an agent or a model as the producer is rejected before it leaves. The product's own features are exempt | Card posted, not answered yet (recommended option shown) |
-| D-RD-468 | The in-product assistant in client files | Described by name as a product feature the client buys, with its full value. The rule covers who produces the work only | Card posted, not answered yet (recommended option shown) |
-| D-RD-469 | Hidden file data (metadata) | Every PDF and document is cleaned of tool and author metadata; the owner's business name is set as the author | Card posted, not answered yet (recommended option shown) |
-| D-RD-470 | When the client's team asks for the agent files | An optional package delivered on request and by the owner's decision; otherwise the repository stays clean | Card posted, not answered yet (recommended option shown) |
-| D-RD-471 | Format of the review request to the owner | One screen: what changed in three lines, what was verified with evidence, three to seven points that need the owner's eyes, and the decision asked for | Card posted, not answered yet (recommended option shown) |
-| D-RD-472 | Timing of review requests | Immediately for an item that blocks work; everything else in one daily digest at a fixed time | Card posted, not answered yet (recommended option shown) |
-| D-RD-473 | Form of the owner's answer | A card with approve, change or reject; change and reject take a short note; the agent stores the answer as evidence | Card posted, not answered yet (recommended option shown) |
-| D-RD-474 | Reminder when a review is late | A short reminder after one day and after three days; never an automatic approval; independent work continues | Card posted, not answered yet (recommended option shown) |
-| D-RD-475 | Depth of the owner's review | The risk points the agents marked, plus a small random sample that tests the agents' judgement | Card posted, not answered yet (recommended option shown) |
-| D-RD-476 | Periodic progress report for the client | Generated weekly from the project state, without development cost and without naming AI; the owner sends it | Card posted, not answered yet (recommended option shown) |
+| D-RD-466 | How the proposal describes the way of working | The method and its guarantees: stages, independent reviews, automated checks and evidence, with no claim about the size or kind of the team | Recommended |
+| D-RD-467 | Automatic check of client-file wording | A blocking check with a word list: a client file that names AI, an agent or a model as the producer is rejected before it leaves. The product's own features are exempt | Recommended |
+| D-RD-468 | The in-product assistant in client files | Described by name as a product feature the client buys, with its full value. The rule covers who produces the work only | Recommended |
+| D-RD-469 | Hidden file data (metadata) | Every PDF and document is cleaned of tool and author metadata; the owner's business name is set as the author | Recommended |
+| D-RD-470 | When the client's team asks for the agent files | An optional package delivered on request and by the owner's decision; otherwise the repository stays clean | Recommended |
+| D-RD-471 | Format of the review request to the owner | One screen: what changed in three lines, what was verified with evidence, three to seven points that need the owner's eyes, and the decision asked for | Recommended |
+| D-RD-472 | Timing of review requests | Immediately for an item that blocks work; everything else in one daily digest at a fixed time | Recommended |
+| D-RD-473 | Form of the owner's answer | A card with approve, change or reject; change and reject take a short note; the agent stores the answer as evidence | Recommended |
+| D-RD-474 | Reminder when a review is late | A short reminder after one day and after three days; never an automatic approval; independent work continues | Recommended |
+| D-RD-475 | Depth of the owner's review | The risk points the agents marked, plus a small random sample that tests the agents' judgement | Recommended |
+| D-RD-476 | Periodic progress report for the client | Generated weekly from the project state, without development cost and without naming AI; the owner sends it | Recommended |
 
 ## R2-32 — Follow-ups to the public-repository choice
 
