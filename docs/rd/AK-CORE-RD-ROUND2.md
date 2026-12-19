@@ -100,7 +100,7 @@ or configuration change.
 | D-RD-417 | AK-Core is a machine that finishes and closes many projects at very high speed while keeping quality and cleanliness. Every recommendation is judged against this goal |
 | D-RD-418 | No client-facing file says that AI produces the work. Client files describe the value, the benefits and every detail precisely, without naming AI as the producer |
 | D-RD-419 | Agents read pull requests, review them and merge them into the owner's main branch. A solution with the best recommendation is required |
-| D-RD-420 | The three most requested payment gateways are integrated ready in AK-Core |
+| D-RD-420 | The three most requested payment gateways are integrated ready in AK-Core. Narrowed by the owner on 2026-12-19 02:30Z (rule and card in R2-38): two gateways, Paymob and Kashier, are built and ready first; Stripe and Tap stay planned adapters that are built when a project needs them |
 | D-RD-421 | No time limit on work that waits for owner review. After the agents have reviewed and verified everything, they tell the owner exactly what to review; after the owner's OK the work continues normally |
 | D-RD-422 | The way AK-Core is used with one, two, three and more projects, and the way improvements and updates reach them, must be designed |
 | D-RD-436 | The highest design standards apply, and the AK Default design system is upgraded to reach its full potential with the best and most premium designs |
@@ -293,21 +293,22 @@ measured against a fixed reference set of ten products that is reviewed every 3 
 Default track, after the 1.0.1 fixes, under its own change requests and the owner's release approval
 (CONFLICT-RD-49).
 
-### 6.8 Owner directions of 2026-12-19 02:30Z (round R2-38, D-RD-507 to D-RD-528)
+### 6.8 Owner directions of 2026-12-19 02:30Z (rounds R2-38 and R2-39, D-RD-507 to D-RD-530)
 
 The owner merged pull requests 3 and 4 into `main` at 02:28Z and then gave five more rules. The owner also asked
 that every unclear detail is asked before the R&D is closed, so each rule got its detail cards. All seventeen
 cards of the round are answered, every one with the recommended option, and so are the two last detail cards of
-round R2-39; the text below is decided.
+round R2-39. The text below is decided, except where it is marked RECOMMENDATION or "not decided".
 
 **First gateways (D-RD-507; card D-RD-512).** Paymob and Kashier work first, because most of the owner's
 clients use them. This replaces the earlier choice of Stripe, Paymob and Tap (D-RD-426). What was read from the
 vendors' documentation is in F-21 and F-22; the parts not yet read are in OI-21. Decided: Stripe and Tap
-stay planned adapters behind the same interface and are built when a project needs them (D-RD-512).
+stay planned adapters behind the same interface and are built when a project needs them (D-RD-512). This
+narrows the earlier rule D-RD-420 ("three gateways ready"): two are ready first, and the others follow on need.
 
 **The gateway is chosen in the dashboard (D-RD-509; cards D-RD-513 to D-RD-516).** The owner or the
-client picks the provider in the admin dashboard and enters its settings there. This replaces "a project enables
-one by ADR" (Section 6.7 and D-RD-463) for the ready adapters (CONFLICT-RD-52). Decided: a dedicated
+client picks the provider in the admin dashboard and enters its settings there. This replaces the recommendation
+"a project enables one by ADR" (Section 6.7, CONFLICT-RD-48) for the ready adapters (CONFLICT-RD-52). Decided: a dedicated
 payments permission with sign-in confirmation and an audit entry (D-RD-513); keys stored encrypted and masked,
 as for the assistant's provider keys (D-RD-198), and a gateway goes live only after a test payment and a
 received webhook succeed in test mode (D-RD-514); after a change, new payments go to the new gateway while
@@ -315,7 +316,10 @@ running subscriptions and refunds stay on the old one (D-RD-515); no ADR for a c
 an ADR only to add a new adapter to the kernel (D-RD-516). One gateway is the primary; a second one, as fallback
 or for another currency, is switched on in the dashboard under the same activation conditions (D-RD-529). This
 replaces "a second gateway by ADR" in D-RD-463. How the fallback takes over (by hand or automatically, and on
-which signal) is not decided; it is specified in CR-RD-16 (RECOMMENDATION: by hand first, with an alert).
+which signal) is not decided; it is specified in CR-RD-16 (RECOMMENDATION: by hand first, with an alert). A second
+open point for CR-RD-16: D-RD-516 says a gateway change is shown in the status file, but the status file is
+generated from repository records (D-RD-524); how a run-time change in a product's dashboard reaches it is not
+decided (RECOMMENDATION: the audit log is the record, and the status file shows only what the repository knows).
 
 **Every feature has a switch (D-RD-508; cards D-RD-517 to D-RD-522).** Payment and every other
 feature can be switched on and off from the admin dashboard at any time. The baseline has 13 modules always on and
@@ -343,8 +347,8 @@ plain English in the repository, with an Arabic summary on request outside it (D
 hand-written version for AK-Core now, which the agents keep current at the end of every session until the `ak`
 tool generates it (D-RD-527). In a client project the file is internal to the owner and the agents: the client
 receives the weekly report the owner sends (D-RD-476), and the status file is removed from the delivered copy
-(D-RD-530), as the agent files are (D-RD-429). The first AK-Core `STATUS.md` is in the repository root
-(`IMPLEMENTED`, hand-written, 2026-12-19).
+(D-RD-530), as the agent files are (D-RD-429). A first hand-written `STATUS.md` for AK-Core was added to
+the repository root on 2026-12-19; its generator and its freshness check are `PLANNED`.
 
 **Pull-request alerts (D-RD-511; card D-RD-528).** The owner is told as soon as a pull request waits for
 the owner's review. Decided (D-RD-528): every waiting pull request is announced at once in the project
@@ -458,11 +462,11 @@ that uses it.
 | CONFLICT-RD-45 | D-RD-311; D-RD-342; D-RD-343 | Round 19: both AI vendors are named in the proposal. Round 21: personal subscriptions come with a statement to the client that the vendor's warranty does not pass to them, and the client is told about AI use only when they ask. The three cannot all hold | First decided as one fixed short clause (D-RD-414). The owner rule D-RD-418 then withdrew the clause, the vendor naming and the warranty statement. What stays: the client is told only when they ask or the contract requires it (D-RD-343); the answer is card D-RD-428 | resolved by the later rule |
 | CONFLICT-RD-46 | D-RD-340; D-RD-190; `AGENTS.md`, `CLAUDE.md` and `.claude/` in a delivered repository | Owner rule D-RD-418: no client file names AI as the producer. Earlier decision D-RD-340: commit trailers with agent and model, and an AI-use record per release for the client. A delivered repository also carries agent instruction files. Separately, end users must be able to tell that the in-product assistant is an AI | Decided (D-RD-429): the client receives a clean repository (no AI names in commit messages, no agent files) and the provenance record stays internal; D-RD-340 is changed to match. Decided (D-RD-428): no mention in any file, a short truthful answer from the owner when the client asks or the contract requires it, and an intake question about tool restrictions in the client's contract. RECOMMENDATION still to confirm in the CR: the rule does not remove the assistant's AI label for end users (D-RD-190) | major |
 | CONFLICT-RD-47 | `AGENTS.md` rule 9; `CLAUDE.md` red lines; D-RD-114; CONFLICT-RD-22 | Owner rule D-RD-419: agents read, review and merge pull requests into `main`. Baseline: agents never push to `main`; `main` moves only at owner gates; daily maintenance merges never reach `main` (D-RD-410) | Decided (D-RD-423 to D-RD-425): automatic merge when the required checks and the other model's review pass, with a separate bot identity; protected paths and gates wait for the owner. CR-RD-15 changes D-RD-114 and the text of rule 9: a merge by GitHub after green required checks is allowed, a direct push stays forbidden, gates and protected paths stay with the owner. The guard and CI changes belong to the setup thread. Until the CR is approved, the baseline stands | blocker for CR-RD-15 |
-| CONFLICT-RD-48 | Project rule "market-neutral"; Section 11 item 4; D-RD-240 | Owner rule D-RD-420: three named payment gateways are ready in AK-Core. Baseline: no provider is fixed by AK-Core; providers are chosen per project by ADR | RECOMMENDATION: the three ship as adapters behind one payment interface, all off by default; a project enables one by ADR. The kernel names no default provider. Decided (D-RD-426): Stripe, Paymob and Tap Changed at 02:30Z: Paymob and Kashier come first (D-RD-507), and the gateway is chosen in the dashboard, not by ADR (CONFLICT-RD-52) | minor |
+| CONFLICT-RD-48 | Project rule "market-neutral"; Section 11 item 4; D-RD-240 | Owner rule D-RD-420: three named payment gateways are ready in AK-Core. Baseline: no provider is fixed by AK-Core; providers are chosen per project by ADR | RECOMMENDATION: the three ship as adapters behind one payment interface, all off by default; a project enables one by ADR. The kernel names no default provider. Decided (D-RD-426): Stripe, Paymob and Tap. Changed at 02:30Z: Paymob and Kashier come first (D-RD-507), Stripe and Tap are built on need, which narrows the rule D-RD-420 from three ready gateways to two (D-RD-512), and the gateway is chosen in the dashboard, not by ADR (CONFLICT-RD-52) | minor |
 | CONFLICT-RD-49 | Roadmap order of 2026-12-18 (item 2: close AK Default); AK Default governance | Owner rule D-RD-436: AK Default is upgraded to its full potential. Current state: the 1.0.1 fixes are open and AK Default changes only through its own change requests and the owner's release approval; this thread does not change AK Default | Decided (D-RD-437): a planned major release 2.0 after the 1.0.1 fixes, approved by the owner, measured against a fixed reference set (D-RD-438). The work runs in the AK Default track | minor |
 | CONFLICT-RD-50 | D-RD-450; D-RD-423; F-20 | Owner choice D-RD-478: client repositories are private on the free plan without branch protection. Decided earlier: the same automatic merge pipeline is ready in client repositories (D-RD-450), and it rests on required checks enforced by GitHub. GitHub documents protected branches on private repositories only for paid plans (F-20) | Decided (D-RD-504, the owner's own choice): in client repositories the owner merges by hand after the review brief; the checks and the independent review still run there. The recommendation was a bot merge command with a nightly audit. D-RD-450 is narrowed accordingly, and CR-RD-15 records two merge paths | major |
 | CONFLICT-RD-51 | `AK-CORE-RD.md` D-RD-046 and QB-064; D-RD-496 | D-RD-046 requires a design score of at least 92 for key pages in projects (others 85, average 88). D-RD-496 sets at least 90 for the reference pages of AK Default 2.0, so the reference could score lower than a project's key pages built from it. The gap comes from this thread's card wording | Decided (D-RD-505): key patterns of AK Default 2.0 at least 92, the other patterns at least 90, with the blind comparison for all. D-RD-046 stays unchanged | minor |
-| CONFLICT-RD-52 | Fixed baseline (13 core modules always on, 17 by requirement); D-RD-463; CONFLICT-RD-48; Section 6.7 | Owner rules D-RD-508 and D-RD-509: every feature, payment included, is switched on and off from the admin dashboard, and the gateway is chosen there. Baseline and earlier decisions: modules are added by requirement in the documents, and a gateway is enabled by ADR | Decided (D-RD-516 to D-RD-519): documents and ADRs decide what a project ships; the dashboard decides what is on at run time among what was shipped; no ADR for a choice among ready adapters. A change request adds run-time switches to the kernel design and rewords the baseline line | major |
+| CONFLICT-RD-52 | Fixed baseline (13 core modules always on, 17 by requirement); D-RD-463; CONFLICT-RD-48; Section 6.7 | Owner rules D-RD-508 and D-RD-509: every feature, payment included, is switched on and off from the admin dashboard, and the gateway is chosen there. Baseline and earlier decisions: modules are added by requirement in the documents, and a gateway is enabled by ADR | Decided (D-RD-516 to D-RD-519): documents and ADRs decide what a project ships; the dashboard decides what is on at run time among what was shipped; no ADR for a choice among ready adapters, also for a second gateway (D-RD-529, which changes D-RD-463). CR-RD-16 adds run-time switches to the kernel design and rewords the baseline line | major |
 | CONFLICT-RD-53 | `AGENTS.md` (state in `ai/`); `CLAUDE.md` (`ai/PROGRESS.json`, `ai/HANDOFF.md`, `ai/prep/HANDOFF.md`) | Owner rule D-RD-510: one status file per project gathers everything. Current state: status lives in several agent-facing files, and none is written for an owner who returns after a long absence | Decided (D-RD-523 to D-RD-527): `STATUS.md` in the root is generated from the existing state records, so it is a view and not a second source; the hand-over files stay for the agents. Until the generator exists the file is written by hand and can drift; the agents update it at the end of every session | minor |
 
 ### 9.1 Intended readings of decisions that look opposed
@@ -525,7 +529,10 @@ fully answered.
    where the decision says so, a spike.
 5. Legal topics (privacy law, consumer law, the EU Cyber Resilience Act, vendor terms) are engineering notes, not
    legal advice. The decided safeguard is a mandatory client-lawyer sign-off.
-6. An independent Claude review was done and dispositioned (Section 13). This file was not yet reviewed by Codex. The review runs through `tooling/agents/run-codex-review.sh` on the
+6. Two independent Claude reviews were done and dispositioned (Section 13): the first covered the file as committed
+   at 00:16Z (D-RD-069 to D-RD-412, with 114 cards still open then); the second covered only Sections 6.8 and 10,
+   CONFLICT-RD-52 and 53 and `STATUS.md`. Answers and rounds recorded after 00:16Z, including R2-27 to R2-37 and
+   Section 6.7, had no independent review. This file was not yet reviewed by Codex. The review runs through `tooling/agents/run-codex-review.sh` on the
    owner's machine.
 7. No canonical document, setup file or AK Default file was changed.
 
@@ -549,7 +556,10 @@ fully answered.
   text was removed; overrides are recorded in Section 9 (CONFLICT-RD-17, 19, 21, 37, 38, 40).
 - **Removed:** nothing.
 - **Review:** independent fresh-context Claude review on 2026-12-19 (18 findings, no blocker, 11 major), record
-  `ai/prep/reviews/rd-round2-claude-review-2026-12-19.md`. Codex review pending.
+  `ai/prep/reviews/rd-round2-claude-review-2026-12-19.md`; it covers the file as committed at 00:16Z (D-RD-069 to D-RD-412, 114 cards open then). A
+  second review on 2026-12-19 (14 findings, no blocker, 5 major) covers Sections 6.8 and 10, CONFLICT-RD-52 and 53
+  and `STATUS.md`, record `ai/prep/reviews/rd-round2-claude-review-2-2026-12-19.md`. Answers and rounds recorded
+  after 00:16Z, including R2-27 to R2-37 and Section 6.7, were not independently reviewed. Codex review pending.
 - **New provisional IDs:** D-RD-069..530, CONFLICT-RD-12..53, CR-RD-07..16, F-01..22, OI-13..18, OI-20, OI-21.
 
 ---
@@ -562,7 +572,7 @@ Turn the round-2 R&D decisions into change requests CR-RD-07..16 and apply only 
 This block extends the HANDOFF in docs/rd/AK-CORE-RD.md; where the two differ, this one is newer and governs.
 
 Context & Current State
-- Branch claude/project-thread-0t9au6 (draft PR 4) holds docs/rd/AK-CORE-RD.md v0.3.0, this file, three decision
+- `main` (pull request 4, merged 2026-12-19) and pull request 5 hold docs/rd/AK-CORE-RD.md v0.3.0, this file, three decision
   registers and research annexes RD-R1..R30. Status PROPOSED. Nothing canonical changed.
 - Rows D-RD-069..530 are in three registers; most were decided by the owner on decision cards. Every row has
   an owner answer; none is pending.
