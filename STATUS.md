@@ -1,6 +1,6 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-19 04:04Z (hand-written). **Source commit:** `main` at `96f686f` (pull request 6 merged: master plan 3.0.0).
+> **Last updated:** 2026-12-19 04:14Z (hand-written). **Source commit:** `main` at `96f686f` (pull request 6 merged: master plan 3.0.0).
 > This file is the one place to read after an absence. It is a view of the state records listed in section 8; it is
 > not a second source of truth. If it disagrees with a record, the record wins and this file is corrected.
 > Rules for this file: `docs/rd/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
@@ -30,6 +30,14 @@
 ### Waiting for a client
 
 Nothing. AK-Core has no client; client projects start after AK-Core 1.0 (D-RD-320).
+
+### Start here (next session)
+
+The planning session closed on 2026-12-19 (owner instruction 04:09Z). The next session starts the execution of master
+plan 3.0.0. Read in this order: this file, `ai/prep/HANDOFF.md` ("Resume point"), then the plan, section 0 and
+section 12. First tasks: A0.3 (confirm that no open pull request or branch touches a path the tidy moves or removes),
+A1.1 (baseline manifest), A1.2 (removal list). First owner stop: A1.3 (approval of the removal list, as a card).
+Nothing of phase A1 has started; no file was moved or removed.
 
 ### Next three steps
 
@@ -99,7 +107,7 @@ Nothing in the R&D is applied to the specification before its change request is 
 
 | Pull request | Content | State |
 |---|---|---|
-| The pull request that carries this update | Records after the merge of the plan: CR-028 status, PD-021, this status file | Waiting for the owner's merge |
+| The pull request that carries this update | Records after the merge of the plan: CR-028 status, PD-021, this status file and the resume point for the next session | Waiting for the owner's merge |
 
 Pull requests 3, 4, 5, 6 and 7 are merged (2026-12-19). The live list is on GitHub; a waiting pull request is also
 announced to the owner at once (D-RD-528).
@@ -120,6 +128,7 @@ announced to the owner at once (D-RD-528).
 - When the `ak` tool exists (stages AK3 to AK4), this file is generated from the state records after every merge and
   every decision, is not edited by hand, and a check fails when it is out of date (D-RD-524).
 - Language: plain English. An Arabic summary is produced on request, outside the repository (D-RD-526).
+  An Arabic explanation of master plan 3.0.0 was produced for the owner on 2026-12-19 as a PDF outside the repository.
 - In a client project this file is internal to the owner and the agents, and it is removed from the delivered copy
   (D-RD-530).
 

@@ -39,6 +39,27 @@ AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1
 - Resume from the plan, section 0, then section 12: the next task is A1.1 (baseline manifest for the tidy). Owner
   decisions PD-019 (AK Default 2.0 in parallel) and PD-020 (all R&D change requests before the build) apply.
 
+### Resume point 2026-12-19 04:14Z — the next session starts the execution of the plan
+
+The owner closes the planning session after the merge of the pull request that carries this block (owner instruction
+2026-12-19 04:09Z: `main` holds everything, and the next session starts the execution).
+
+- State: plan 3.0.0 is in force on `main` (CR-028 `IMPLEMENTED`, PD-021). Phase A0 is done. Nothing of phase A1 has
+  started: no baseline manifest, no removal list, no file moved or removed, CR-029 not drafted.
+- Start: `STATUS.md`, then this block, then the plan, section 0 and section 12.
+- First tasks, in order: A0.3 (list the open pull requests and unmerged branches; none may touch a path that A1 moves
+  or removes), A1.1 (`ai/prep/evidence/tidy/baseline-manifest.txt`), A1.2 (`ai/prep/evidence/tidy/removal-list.md`).
+- First owner stop: A1.3, the approval of the removal list as a decision card with the list attached. No tracked file
+  is removed before the approval is recorded as a `PD` entry.
+- Owner steps that wait for nothing: PRB-SD-030 (rotate the leaked token and write the rotation record) and BLK-002
+  (register the SSH signing key); both are plan task A2.5.
+- Pending reviews: the Codex review of plan 3.0.0 and of the R&D round-2 files runs on the owner's machine (plan task
+  B0.2; CR-028 section 6). The fixes of the Claude review of the plan were not re-reviewed
+  (`ai/prep/reviews/master-plan-3.0-claude-review-2026-12-19.md`).
+- Rules that the next session keeps: a pull request per small step and an immediate notice to the owner when one
+  waits (D-RD-528); `STATUS.md` updated in the same pull request at the end of the session (D-RD-524); the R&D
+  decisions stay `PROPOSED` until their change requests are approved (plan section 0, rule 5).
+
 ## Done
 
 - PREP-00: preflight recorded, backups created and verified (EVIDENCE.md EV-PREP-00), branch created, ai/prep scaffold, rollback.sh written (not run).
