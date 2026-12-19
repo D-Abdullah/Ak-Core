@@ -171,24 +171,24 @@ Answered 01:00Z-01:06Z. Research: RD-R27.
 
 ## R2-24 — Developer experience and onboarding
 
-Research: RD-R28.
+Answered 01:06Z-01:10Z. Research: RD-R28.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-378 | Onboarding target | Setup in 30 minutes or less and a first merged change on day one | Card posted, not answered yet (recommended option shown) |
-| D-RD-379 | Dev container | Shipped and recommended; native setup is also supported and checked by `ak doctor` | Card posted, not answered yet (recommended option shown) |
-| D-RD-380 | Operating systems for developers | Linux native; macOS native or container; Windows through WSL2 or the dev container only | Card posted, not answered yet (recommended option shown) |
-| D-RD-381 | What a beginner may merge | Fast-lane and project-zone changes after one approval from a mid-level or senior developer; never protected areas | Card posted, not answered yet (recommended option shown) |
-| D-RD-382 | Comprehension check before merge | Three written answers in the PR for AI-assisted changes, plus a spoken sample by a senior on a share of changes | Card posted, not answered yet (recommended option shown) |
-| D-RD-383 | Developer documents in 1.0 | Tour, first-day path, recipes and glossary in 1.0; first-week path and deeper guides after 1.0 | Card posted, not answered yet (recommended option shown) |
-| D-RD-384 | Language of developer documents | English only, with a plain-English lint | Card posted, not answered yet (recommended option shown) |
-| D-RD-385 | AI usage rules by level | Graded: everyone may ask; beginners do it by hand the first time and explain back; mid-level and senior delegate scoped tasks; only seniors and the owner start unattended runs or change agent configuration | Card posted, not answered yet (recommended option shown) |
-| D-RD-386 | Reach of the `ak` command | Covers daily work (setup, dev, test, check, g, explain, next) and wraps the underlying tools, which stay usable | Card posted, not answered yet (recommended option shown) |
-| D-RD-387 | Guard messages | A mandatory four-part form (what, why, fix, link) with a stable code, a page per code and a test of the form | Card posted, not answered yet (recommended option shown) |
-| D-RD-388 | Pull-request size | Warn at 400 changed lines and block at 800, not counting generated files, unless a code owner allows it. Amends the earlier 'label above 1000' decision | Card posted, not answered yet (recommended option shown) |
-| D-RD-389 | When team rules switch on | A team mode the owner enables when the second human joins; solo mode is the default | Card posted, not answered yet (recommended option shown) |
-| D-RD-390 | Measuring developer experience | Automatic timers and a friction log always; a short quarterly survey only from three humans up | Card posted, not answered yet (recommended option shown) |
-| D-RD-391 | Proof that the client's developers can run the product | A clean-machine test by a receiving developer plus a guaranteed agent-free mode; the kernel is delivered as a frozen snapshot, with updates as a separate service | Card posted, not answered yet (recommended option shown) |
+| D-RD-378 | Onboarding target | Setup in 30 minutes or less and a first merged change on day one | Recommended |
+| D-RD-379 | Dev container | Shipped and recommended; native setup is also supported and checked by `ak doctor` | Recommended |
+| D-RD-380 | Operating systems for developers | Linux native; macOS native or container; Windows through WSL2 or the dev container only | Recommended |
+| D-RD-381 | What a beginner may merge | Fast-lane and project-zone changes after one approval from a mid-level or senior developer; never protected areas | Recommended |
+| D-RD-382 | Comprehension check before merge | Three written answers in the PR for AI-assisted changes, plus a spoken sample by a senior on a share of changes | Recommended |
+| D-RD-383 | Developer documents in 1.0 | Tour, first-day path, recipes and glossary in 1.0; first-week path and deeper guides after 1.0 | Recommended |
+| D-RD-384 | Language of developer documents | English only, with a plain-English lint | Recommended |
+| D-RD-385 | AI usage rules by level | Graded: everyone may ask; beginners do it by hand the first time and explain back; mid-level and senior delegate scoped tasks; only seniors and the owner start unattended runs or change agent configuration | Recommended |
+| D-RD-386 | Reach of the `ak` command | Covers daily work (setup, dev, test, check, g, explain, next) and wraps the underlying tools, which stay usable | Recommended |
+| D-RD-387 | Guard messages | A mandatory four-part form (what, why, fix, link) with a stable code, a page per code and a test of the form | Recommended |
+| D-RD-388 | Pull-request size | Warn at 400 changed lines and block at 800, not counting generated files, unless a code owner allows it. Amends the earlier 'label above 1000' decision | Recommended |
+| D-RD-389 | When team rules switch on | A team mode the owner enables when the second human joins; solo mode is the default | Recommended |
+| D-RD-390 | Measuring developer experience | Automatic timers and a friction log always; a short quarterly survey only from three humans up | Recommended |
+| D-RD-391 | Proof that the client's developers can run the product | A clean-machine test by a receiving developer plus a guaranteed agent-free mode; the kernel is delivered as a frozen snapshot, with updates as a separate service | Recommended |
 
 ## R2-25 — Backend complete before UI: details
 
