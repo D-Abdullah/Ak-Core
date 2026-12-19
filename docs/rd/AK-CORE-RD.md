@@ -1,11 +1,11 @@
 ---
 title: "AK-Core R&D Master File — Vision, Operating Model, Decisions and Gap Analysis"
 id: AK-CORE-RD
-version: 0.2.1
-date: 2026-12-18
+version: 0.3.0
+date: 2026-12-19
 status: PROPOSED
 owner: AK-Core owner
-author: Claude (R&D thread), research by five research agents
+author: Claude (R&D thread), research by five research agents (round 1) and 24 research agents (round 2)
 normative: false
 annexes:
   - research/RD-R1-scaling-problems.md
@@ -13,6 +13,12 @@ annexes:
   - research/RD-R3-clean-code-architecture-quality.md
   - research/RD-R4-ai-native-problems-code.md
   - research/RD-R5-ai-native-problems-process.md
+  - research/RD-R6 … RD-R29 (24 files, listed in AK-CORE-RD-ROUND2.md Section 7)
+supplements:
+  - AK-CORE-RD-ROUND2.md
+  - AK-CORE-RD-ROUND2-DECISIONS-1.md
+  - AK-CORE-RD-ROUND2-DECISIONS-2.md
+  - AK-CORE-RD-ROUND2-DECISIONS-3.md
 ---
 
 # AK-Core R&D Master File
@@ -21,6 +27,12 @@ annexes:
 > (`AK-CORE.md` Part 0.2 precedence) stay the source of truth. Every change proposed here reaches the specification
 > only through a change request (P20), reviewed by Codex, decided by the owner (decision D-RD-033).
 > Documentation being complete never means implementation is complete; everything below is `PLANNED`.
+
+> **Round 2 (version 0.3.0, 2026-12-19).** The owner asked for wider research and more decision rounds. The results
+> live in the supplement [`AK-CORE-RD-ROUND2.md`](AK-CORE-RD-ROUND2.md) and its three decision registers
+> (D-RD-069 to D-RD-412, CONFLICT-RD-12 onward, CR-RD-07 to CR-RD-14). Read this file first, then the supplement.
+> Where a round-2 decision changes a decision below, the supplement's Section 9 names the override; the text
+> below is kept unchanged as the record of round 1.
 
 ## Table of contents
 
@@ -43,6 +55,9 @@ annexes:
 17. [Limitations of this R&D](#17-limitations-of-this-rd)
 18. [Next steps](#18-next-steps)
 19. [Annex index](#19-annex-index)
+
+Round 2: [`AK-CORE-RD-ROUND2.md`](AK-CORE-RD-ROUND2.md) (summary, owner rules, conflicts, roadmap impact) and
+registers [1](AK-CORE-RD-ROUND2-DECISIONS-1.md), [2](AK-CORE-RD-ROUND2-DECISIONS-2.md), [3](AK-CORE-RD-ROUND2-DECISIONS-3.md).
 
 ---
 
@@ -633,6 +648,8 @@ The owner decides at the plan rewrite (roadmap item 5); this file changes no dat
 
 1. **AI-native coverage is 308 of the ~500 problems asked.** Web fetch (100/hour) and search budgets shared by the
    five agents ran out mid-research. A second pass is scheduled (D-RD-039); results will be added as `RD-R6`.
+   **Update, version 0.3.0:** the second pass is done. It landed as `RD-R24` and `RD-R25` (not `RD-R6`), and the
+   catalog now holds 500 items (RD-AIP-001..220, RD-AIW-001..280).
 2. **Most sources were seen as search results, not read in full.** Roughly 100 pages were read; the rest support
    PARTIALLY_VERIFIED claims only. Each annex states its own limits.
 3. Thin areas: AI-native frontend/UI and API problems; IP/licensing of AI output; MCP tool poisoning; LLM-judge bias;
@@ -649,7 +666,7 @@ The owner decides at the plan rewrite (roadmap item 5); this file changes no dat
 | # | Step | Owner of the step | Depends on |
 |---|---|---|---|
 | 1 | Codex review of this file via `tooling/agents/run-codex-review.sh` on the owner's machine (fresh Claude review done) | Claude Code | — |
-| 2 | Research pass 2 → `RD-R6` (AI-native to ~500) | R&D thread | Web budget |
+| 2 | Research pass 2 → `RD-R6` (AI-native to ~500). **Done in version 0.3.0** as `RD-R24`/`RD-R25`, with 22 more research files | R&D thread | Web budget |
 | 3 | Draft CR-RD-01 (agents and security) in P20 format | Claude Code | Step 1; setup thread state (CR-SD-09) |
 | 4 | Draft CR-RD-02..06 in order | Claude Code | Step 3 |
 | 5 | Owner decides each CR | Owner | Codex review of each CR |
@@ -671,8 +688,26 @@ catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time ta
 | R3 | `research/RD-R3-clean-code-architecture-quality.md` | 100 (RD-CCA-001..100) | 56 URLs + 5 Context7 libraries |
 | R4 | `research/RD-R4-ai-native-problems-code.md` | 124 (RD-AIP-001..124) + 40 unverified candidates | 102 URLs |
 | R5 | `research/RD-R5-ai-native-problems-process.md` | 184 (RD-AIW-001..184) + benchmark | 27 external + 2 internal |
+| R6–R29 | 24 files, listed in `AK-CORE-RD-ROUND2.md` Section 7 | 2,048 | Per file |
+| Round 2 | `AK-CORE-RD-ROUND2.md` and `AK-CORE-RD-ROUND2-DECISIONS-1..3.md` | D-RD-069..412 | — |
 
 ### Change summary
+
+**Version 0.3.0 (2026-12-19), round 2**
+
+- **Added:** `AK-CORE-RD-ROUND2.md`, three decision registers and 24 research annexes (RD-R6 to RD-R29).
+- **Changed in this file:** front matter (version, date, annex and supplement lists), the round-2 note under the
+  status block, a pointer under the table of contents, an update line in limitation 1, next step 2 and two rows
+  in the annex index. No decision, rule or conflict text of round 1 was removed or rewritten.
+- **Overridden or amended by round 2 (text kept above as the record):** D-RD-024 (three platform profiles → six),
+  QB-025 and D-RD-052 (regression rule), D-RD-011 (what the client signs and where the design sign-off sits),
+  D-RD-012 and D-RD-054 (no development cost in client files), D-RD-018 (two more decision stops). See the
+  supplement, Section 9 (CONFLICT-RD-17, 19, 21, 37, 38, 40).
+- **Stale after round 2:** the HANDOFF block below still describes round 1. The HANDOFF in `AK-CORE-RD-ROUND2.md`
+  extends it and governs where they differ.
+- **New provisional IDs:** D-RD-069..412, CONFLICT-RD-12..44, CR-RD-07..14, F-01..13, OI-13 onward.
+
+**Version 0.2.1 and earlier**
 
 - **Added:** `docs/rd/AK-CORE-RD.md` (this file) and five research annexes under `docs/rd/research/`.
 - **Changed / removed:** nothing. No canonical document, setup file or AK Default file was touched.
@@ -683,6 +718,9 @@ catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time ta
 
 ```text
 HANDOFF → Claude Code
+
+Note (version 0.3.0): this block covers round 1. Round 2 adds a newer HANDOFF in docs/rd/AK-CORE-RD-ROUND2.md,
+which extends this one (CR-RD-07..14, D-RD-069..412, CONFLICT-RD-12..44) and governs where they differ.
 
 Objective
 Turn the AK-Core R&D master file (docs/rd/AK-CORE-RD.md, status PROPOSED) into six change requests and apply
