@@ -11,6 +11,11 @@ AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1
    the fixes, CR-SD-09 (unattended runs between owner gates, global operating model) decided and applied, PR merged.
    State: `ai/prep/setup-redesign/HANDOFF.md` (latest: 2026-12-19 02:30Z, Codex round 3 fixed; waiting on owner
    terminal steps: update tests, selftest, Codex round 4).
+1b. **Merge pipeline (owner decision 2026-12-19 ~02:25Z, question window: "separate step 1b")** — CI workflows,
+   public-repo safeguards and bot auto-merge (R&D proposal CR-RD-15, `docs/rd/AK-CORE-RD-ROUND2.md` 6.7 on branch
+   `claude/project-thread-0t9au6`). Starts only after step 1 closes, CR-RD-15 is approved, and a change request amends
+   AGENTS.md rule 4 ("agents never merge") and CR-SD-09 4.2a (local-only unattended runs). CONFLICT-RD-50 (private
+   client repos on the free plan have no branch protection) must be resolved first.
 2. **AK Default closed completely** (all open findings, 1.0.x release).
 3. **Foundational document standards** — best-practice standards, patterns and templates for the raw material of every
    project: BRS, PRD, SRS, TRD (and client file, ADRs).
