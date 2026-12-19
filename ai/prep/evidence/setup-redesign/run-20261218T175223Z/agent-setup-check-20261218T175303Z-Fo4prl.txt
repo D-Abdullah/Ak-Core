@@ -1,0 +1,13 @@
+# check-agent-setup 20261218T175303Z
+# home=<test home> project=<repo> repo_head=578af14
+# claude=<opaque:84b0519d> codex=<opaque:04f0e56f>
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: not checked (target home is not the passwd home); files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 2 settings file(s)
+AC-03  FAIL     ~/.claude.json mcpServers differ from mcp.user.json (names, command, type, args or env)
+AC-04  FAIL     outputStyle='none', style file missing
+AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+AC-06  FAIL     FAIL missing ~/.claude/hooks/guard-bash.sh;FAIL missing ~/.claude/hooks/tests/test-guard.sh;repository guard: guard self-test: pass=272 fail=0;FAIL guard not registered exactly once and synchronously as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash];FAIL daily-report skill: 17 file(s) missing or different from the repository;FAIL daily-report hook on-commit.mjs not registered exactly once under hooks.PostToolUse;FAIL daily-report hook on-session-end.mjs not registered exactly once under hooks.SessionEnd;FAIL self-protection deny rule missing in user settings: Edit(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/hooks/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Write(~/.claude/skills/**);FAIL self-protection deny rule missing in user settings: Edit(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Write(~/.claude/settings*.json);FAIL self-protection deny rule missing in user settings: Read(~/backups/ak-setup/**);FAIL self-protection deny rule missing in user settings: Edit(~/backups/ak-setup/**);FAIL self-protection deny rule missing in user settings: Write(~/backups/ak-setup/**)
+AC-07  PASS     Codex is outside the selected installation scope (claude-only, from none); nothing checked
+AC-08  FAIL     install state missing or invalid (pass --with-codex or --claude-only) manifest missing
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=5 file=ai/prep/evidence/setup-redesign/run-20261218T175223Z/agent-setup-check-20261218T175303Z-Fo4prl.txt

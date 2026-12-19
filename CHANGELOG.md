@@ -31,7 +31,8 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 - `AK-Core-Master-Implementation-Plan.md` 3.0.0 (change request CR-028, `PROPOSED` until the owner merges it): program plan
   with the phases before the build (repository tidy, agent settings, AK Default 1.0.1, merge pipeline, specification 3.0),
   the R&D work packages mapped to the build stages, the AK Default 2.0 track, the readiness list for real projects and a
-  labelled forecast. The 24-week target of 2.0.0 is declared superseded; the committed duration is set at checkpoint CP-5.
+  labelled forecast. The plan reports that the forecast cannot meet the 22–26-week window; the window is amended, with the
+  committed duration, by one change request at checkpoint CP-5.
   Sections 1 to 11 keep their numbers and every task table of 2.0.0.
 
 ### Removed

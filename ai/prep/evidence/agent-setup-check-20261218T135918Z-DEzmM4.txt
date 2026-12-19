@@ -1,0 +1,5 @@
+# check-agent-setup 20261218T135918Z
+# home=~ (real home) project=<repo> repo_head=e119183
+# claude=<opaque:84b0519d> codex=none
+AC-01  FAIL     remap variable names found: .zshrc:ANTHROPIC_BASE_URL
+AC-02  PASS     has("agent") is false in 2 settings file(s)

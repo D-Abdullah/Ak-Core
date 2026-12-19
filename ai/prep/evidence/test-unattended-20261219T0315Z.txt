@@ -1,0 +1,122 @@
+PASS [1] allow: Codex review adapter
+PASS [2] allow: Codex review adapter, path mode
+PASS [3] deny: push of the run branch (local only)
+PASS [4] deny: push -u of the run branch (local only)
+PASS [5] deny: draft-PR wrapper (owner tool)
+PASS [6] deny: Codex task adapter (not available unattended)
+PASS [7] deny: gh pr create
+PASS [8] deny: review adapter with an unknown mode
+PASS [9] deny: chained command
+PASS [10] deny: && chain
+PASS [11] deny: command substitution
+PASS [12] deny: backticks
+PASS [13] deny: redirection
+PASS [14] deny: glob
+PASS [15] deny: newline
+PASS [16] deny: tab
+PASS [17] deny: non-ASCII look-alike
+PASS [18] deny: look-alike path
+PASS [19] deny: env prefix
+PASS [20] deny: non-Bash tool
+PASS [21] deny: review adapter changed since launch (Codex F-02)
+PASS [22] precondition: git no longer reports the hidden change
+PASS [23] deny: prompt changed behind skip-worktree (Codex re-review F-08)
+PASS [24] deny: Codex reviewer configuration changed since launch
+PASS [25] allow again once restored
+PASS [26] deny: malformed JSON
+PASS [27] deny: missing launch-copy argument
+PASS [28] deny: extra argument
+PASS [29] deny: request from another working directory
+PASS [30] guard blocks: git push origin agent/claude/t1
+PASS [31] guard blocks: git push
+PASS [32] guard blocks: git -C /x push origin agent/claude/t1
+PASS [33] guard blocks: git --git-dir=.git push
+PASS [34] guard blocks: gi't' push origin agent/claude/t1
+PASS [35] guard blocks: g\it push
+PASS [36] guard blocks: git remote add x https://example.invalid/x.git
+PASS [37] guard blocks: git config remote.origin.pushurl x
+PASS [38] guard blocks: git -c remote.origin.url=x fetch
+PASS [39] guard blocks: gh pr create --draft
+PASS [40] guard blocks: echo hi && gh api user
+PASS [41] guard blocks: tooling/agents/open-draft-pr.sh
+PASS [42] guard blocks: curl -X POST https://example.invalid
+PASS [43] guard blocks: wget https://example.invalid
+PASS [44] guard blocks: ssh git@example.invalid
+PASS [45] guard blocks: rsync -a . host:x
+PASS [46] guard blocks: eval "$X"
+PASS [47] guard blocks: echo Z2l0IHB1c2g= | base64 -d | sh
+PASS [48] guard blocks: bash -c "git push"
+PASS [49] guard blocks: sh -c x
+PASS [50] guard blocks: true git push
+PASS [51] guard blocks: /usr/bin/git push origin agent/claude/t1
+PASS [52] guard blocks: ./gh pr create
+PASS [53] guard blocks: /usr/bin/env git push
+PASS [54] guard blocks: command git push
+PASS [55] guard blocks: xargs git push
+PASS [56] guard blocks: echo $(git push)
+PASS [57] guard blocks: python3 -c "import os"
+PASS [58] guard blocks: python3 -I -c x
+PASS [59] guard blocks: perl -e x
+PASS [60] guard blocks: node -e x
+PASS [61] guard blocks: ruby -e x
+PASS [62] guard blocks: $'\x67it' push
+PASS [63] guard blocks: G=git; $G push
+PASS [64] guard blocks: exec $X
+PASS [65] guard blocks: . ./x.sh
+PASS [66] guard blocks: source x.sh
+PASS [67] guard blocks: bash -x -c "id"
+PASS [68] guard blocks: tooling/agents/run-codex-task.sh T1 p.md
+PASS [69] guard blocks: bash tooling/agents/run-codex-review.sh diff x y
+PASS [70] guard blocks: tooling/agents/run-codex-review.sh diff x y; id
+PASS [71] guard blocks: tooling/agents/selftest/run-selftest.sh
+PASS [72] guard blocks: GitHub MCP tool
+PASS [73] guard blocks: GitLab MCP tool
+PASS [74] guard passes: git status
+PASS [75] guard passes: git commit -m "fix push config remote"
+PASS [76] guard passes: git log --oneline -5
+PASS [77] guard passes: git diff HEAD~1
+PASS [78] guard passes: git -C tooling status
+PASS [79] guard passes: jq . ai/PROGRESS.json
+PASS [80] guard passes: tooling/agents/run-codex-review.sh diff 945f3d4 "x"
+PASS [81] guard passes: grep -n push tooling/x.sh
+PASS [82] guard passes: bash tooling/tests/test-hooks.sh
+PASS [83] guard passes: ls highlights
+PASS [84] guard passes: Edit tool
+PASS [85] guard passes: echo $HOME
+PASS [86] guard passes: ls -la ai/runs
+PASS [87] guard passes: git log --grep=fix
+PASS [88] guard passes: make test
+PASS [89] guard passes: FOO=1 bash tooling/tests/test-hooks.sh
+PASS [90] guard blocks: review adapter changed since launch
+PASS [91] guard passes: review adapter restored
+PASS [92] guard blocks: misconfigured (missing arguments)
+PASS [93] guard blocks: malformed request
+PASS [94] launcher refuses a branch outside agent/claude/
+PASS [95] launcher refuses a dirty tree
+PASS [96] launcher refuses an unset budget
+PASS [97] launcher refuses without ai/PROGRESS.json
+PASS [98] launcher refuses a pending approval
+PASS [99] launcher refuses a stage in review
+PASS [100] launcher refuses a blocked gate
+PASS [101] launcher refuses state without workflow or akBuild
+PASS [102] launcher refuses an empty workflow object (Codex re-review F-01)
+PASS [103] launcher refuses a workflow without pendingApproval
+PASS [104] launcher refuses stage AK-PREP
+PASS [105] launcher refuses an empty PROGRESS.json (round 3 F-02)
+PASS [106] launcher refuses a pending approval next to a runnable akBuild (round 3 F-02)
+PASS [107] launcher refuses pendingApproval=false (round 4 F-02)
+PASS [108] launcher refuses a non-object workflow next to a runnable akBuild (round 4 F-02)
+PASS [109] launcher refuses an approved stage
+PASS [110] launcher refuses a second remote
+PASS [111] launcher refuses an origin with two URLs (Codex re-review F-04)
+PASS [112] launcher refuses a push URL rewrite
+PASS [113] launcher passes the gate and remote checks for an active stage
+PASS [114] launcher rejects unknown arguments
+PASS [115] launcher refuses a real run (lock, owner decision; executed, Codex round 5 F-06)
+PASS [116] launcher lock comes before any other step of a real run
+PASS [117] AC-10 FAIL when a settings file defaults to auto
+PASS [118] AC-10 FAIL when a settings file defaults to bypassPermissions
+PASS [119] AC-10 FAIL when a settings file defaults to dontAsk
+PASS [120] AC-10 FAIL for a home without a default mode (built-in start is auto)
+PASS [121] AC-10 not FAIL for a home that pins defaultMode=acceptEdits
+SUMMARY steps=121 pass=121 fail=0

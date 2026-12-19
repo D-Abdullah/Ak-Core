@@ -68,7 +68,7 @@ rm -f "$H/.claude/rules/test-rule.md"
 chk "undo refuses an unknown backup" bash -c 'bash "$1" --home "$2" 20000101T000000Z >/dev/null 2>&1; [[ $? == 65 ]]' _ "$R/tooling/undo-agent-setup.sh" "$H"
 upd >/dev/null 2>&1
 ts2="$(sed -n 's|^== apply (backup: .*/backups/\([0-9TZ]*\))$|\1|p' "$S/u.out")"
-chk "journal ends with 'end' and records mode (round 3 F-03/F-08)" bash -c 'tail -1 "$1" | grep -qx end && grep -qP "^create\t[0-9a-f]{64}\t644\t.claude/rules/test-rule.md$" "$1"' _ "$H/.config/ak-setup/backups/$ts2.journal"
+chk "journal: format 2 header, mode, confirmation and 'end' (round 3 F-03/F-08, round 4 F-03/F-09)" bash -c 'head -1 "$1" | grep -qx "ak-setup-journal 2" && tail -1 "$1" | grep -qx end && grep -qP "^create\t[0-9a-f]{64}\t644\t.claude/rules/test-rule.md$" "$1" && grep -qP "^ok\t.claude/rules/test-rule.md$" "$1"' _ "$H/.config/ak-setup/backups/$ts2.journal"
 # Round 3 F-03: a permission-only change made after the update is a conflict, not an update write.
 chmod 600 "$H/.claude/rules/test-rule.md"
 bash "$R/tooling/undo-agent-setup.sh" --home "$H" "$ts2" > "$S/undo.out" 2>&1; rc=$?
@@ -80,6 +80,28 @@ chk "undo again: already restored entries are 'original', created file removed (
 mkdir -p "$H/.config/ak-setup/backups/20000101T000001Z"; printf 'replace\tnot-a-digest\t600\t.claude/settings.json\nend\n' > "$H/.config/ak-setup/backups/20000101T000001Z.journal"
 cp -p "$H/.claude/settings.json" "$S/settings.mid"
 chk "undo refuses a malformed journal and changes nothing (exit 65)" bash -c 'bash "$1" --home "$2" 20000101T000001Z >/dev/null 2>&1; [[ $? == 65 ]] && cmp -s "$3" "$2/.claude/settings.json"' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/settings.mid"
+# Round 4 F-03: an entry the update never confirmed is never acted on, even when the file has the recorded bytes.
+B3="$H/.config/ak-setup/backups"; mkdir -p "$B3/20000101T000002Z" "$H/.claude/rules"
+printf 'foreign\n' > "$H/.claude/rules/foreign.md"; chmod 644 "$H/.claude/rules/foreign.md"
+fd="$(sha256sum < "$H/.claude/rules/foreign.md" | cut -d' ' -f1)"
+printf 'ak-setup-journal 2\ncreate\t%s\t644\t.claude/rules/foreign.md\n' "$fd" > "$B3/20000101T000002Z.journal"
+chk "undo leaves a file the update never confirmed creating (CONFLICT, exit 66)" bash -c 'bash "$1" --home "$2" 20000101T000002Z > "$3" 2>&1; [[ $? == 66 && -e "$2/.claude/rules/foreign.md" ]] && grep -q "never confirmed" "$3"' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/undo3.out"
+# Round 4 F-05: a torn last line is ignored, never read as a shorter path.
+mkdir -p "$B3/20000101T000003Z"; printf 'ak-setup-journal 2\ncreate\t%s\t644\t.claude/rules/foreign.m' "$fd" > "$B3/20000101T000003Z.journal"
+chk "undo ignores a torn last journal line" bash -c 'bash "$1" --home "$2" 20000101T000003Z > "$3" 2>&1; grep -q "incomplete" "$3" && [[ -e "$2/.claude/rules/foreign.md" ]]' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/undo4.out"
+# Round 4 F-09: a legacy journal (written after each successful write, no mode) is still usable.
+mkdir -p "$B3/20000101T000004Z"; printf 'create\t%s\t.claude/rules/foreign.md\n' "$fd" > "$B3/20000101T000004Z.journal"
+chk "undo reports a legacy entry without changing it (mode unknown, exit 66; round 5 F-03)" bash -c 'bash "$1" --home "$2" 20000101T000004Z > "$3" 2>&1; [[ $? == 66 && -e "$2/.claude/rules/foreign.md" ]] && grep -q "legacy entry, mode unknown" "$3"' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/undo5.out"
+chk "undo --legacy-ignore-mode removes the legacy-created file (exit 0)" bash -c 'bash "$1" --legacy-ignore-mode --home "$2" 20000101T000004Z > "$3" 2>&1; [[ $? == 0 && ! -e "$2/.claude/rules/foreign.md" ]]' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/undo5.out"
+# Round 5 F-02: round-3 journals (headerless, with mode, written before each write) count only when "end" is present.
+printf 'foreign\n' > "$H/.claude/rules/foreign.md"; chmod 644 "$H/.claude/rules/foreign.md"
+mkdir -p "$B3/20000101T000005Z"; printf 'create\t%s\t644\t.claude/rules/foreign.md\n' "$fd" > "$B3/20000101T000005Z.journal"
+chk "undo: round-3 journal without 'end' -> CONFLICT, file kept" bash -c 'bash "$1" --home "$2" 20000101T000005Z >/dev/null 2>&1; [[ $? == 66 && -e "$2/.claude/rules/foreign.md" ]]' _ "$R/tooling/undo-agent-setup.sh" "$H"
+printf 'end\n' >> "$B3/20000101T000005Z.journal"
+chk "undo: round-3 journal with 'end' -> created file removed (exit 0)" bash -c 'bash "$1" --home "$2" 20000101T000005Z >/dev/null 2>&1; [[ $? == 0 && ! -e "$2/.claude/rules/foreign.md" ]]' _ "$R/tooling/undo-agent-setup.sh" "$H"
+# Round 5 F-07: a torn last line of a legacy journal is an unresolved write, reported as a conflict.
+mkdir -p "$B3/20000101T000006Z"; printf 'create\t%s\t.claude/rules/foreig' "$fd" > "$B3/20000101T000006Z.journal"
+chk "undo: torn legacy record -> CONFLICT (exit 66)" bash -c 'bash "$1" --home "$2" 20000101T000006Z > "$3" 2>&1; [[ $? == 66 ]] && grep -q "cannot be identified" "$3"' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/undo6.out"
 upd >/dev/null 2>&1
 # A manifest that differs from the inventory is repaired even when no file changes (Codex F-09).
 sed -i '1d' "$H/.config/ak-setup/manifest.sha256"

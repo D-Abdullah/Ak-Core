@@ -9,8 +9,15 @@ AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1
 1. **Agent setup closed** — global and project Claude Code + Codex configuration for three working modes (AI-native,
    owner as senior engineer, team of developers; solo or team): validator `fails=0`, harness `fail=0`, Codex review of
    the fixes, CR-SD-09 (unattended runs between owner gates, global operating model) decided and applied, PR merged.
-   State: `ai/prep/setup-redesign/HANDOFF.md` (latest: 2026-12-19 02:30Z, Codex round 3 fixed; waiting on owner
-   terminal steps: update tests, selftest, Codex round 4).
+   State: `ai/prep/setup-redesign/HANDOFF.md` (latest: 2026-12-19 03:35Z, Codex round 6 fixed, main merged; real
+   unattended runs locked until an isolation ADR; waiting on owner: update tests, closing PR).
+1b. **Merge pipeline (owner decision 2026-12-19 ~02:25Z, question window: "separate step 1b")** — CI workflows,
+   public-repo safeguards and bot auto-merge (R&D proposal CR-RD-15, `docs/rd/AK-CORE-RD-ROUND2.md` 6.7 on branch
+   `claude/project-thread-0t9au6`). Starts only after step 1 closes, CR-RD-15 is approved, and a change request amends
+   the no-merge rules (global `~/.claude/CLAUDE.md` Safety and `rules/operating-model.md` phase 3, both sourced from
+   `tooling/claude/global/`; the AGENTS.md roles table for Codex) and CR-SD-09 4.2a (local-only unattended runs).
+   AGENTS.md rule 4 (owner-only gate approvals) stays unchanged (citation corrected 2026-12-19, Codex round 5 F-08). CONFLICT-RD-50 (private
+   client repos on the free plan have no branch protection) must be resolved first.
 2. **AK Default closed completely** (all open findings, 1.0.x release).
 3. **Foundational document standards** — best-practice standards, patterns and templates for the raw material of every
    project: BRS, PRD, SRS, TRD (and client file, ADRs).
@@ -18,6 +25,19 @@ AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1
    instructions, design system) plus a master prompt per platform, so every generated HTML page meets the highest
    quality bar.
 5. **AK-Core Master Implementation Plan** finalised, then execution of AK-Core (AK0–AK9).
+
+### Update 2026-12-19 04:05Z — order of work after step 1 (master plan 3.0.0)
+
+- Step 1 is **closed**: the owner merged pull request 7 on 2026-12-19 03:41Z (`d7fcd73`). AK Default is no longer paused.
+  Left open from step 1, with records: BLK-002 (signing key), PRB-SD-030 (token rotation record), CONFLICT-SD-07, the
+  isolation ADR for unattended runs (CR-SD-09 4.2b).
+- The owner set a new order of work on 2026-12-19 03:21Z (PD-018): tidy the repository, confirm the agent settings on
+  the tidy tree, close and publish AK Default 1.0.1, then the specification update and the build. The master plan was
+  written first, as `AK-Core-Master-Implementation-Plan.md` 3.0.0 (change request CR-028, `PROPOSED` until the owner
+  merges its pull request). It keeps steps 1b, 3 and 4 of the list above and schedules them: 1b in plan section 14,
+  3 and 4 in plan phase B, batch 4.
+- Resume from the plan, section 0, then section 12: the next task is A1.1 (baseline manifest for the tidy). Owner
+  decisions PD-019 (AK Default 2.0 in parallel) and PD-020 (all R&D change requests before the build) apply.
 
 ## Done
 

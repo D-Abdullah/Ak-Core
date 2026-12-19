@@ -1,6 +1,6 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-19 04:10Z (hand-written). **Source commit:** `main` after the merge of pull request 5, plus the pull request that carries master plan 3.0.0.
+> **Last updated:** 2026-12-19 04:05Z (hand-written). **Source commit:** `main` at `d7fcd73` (pull request 7 merged) plus the pull request that carries master plan 3.0.0.
 > This file is the one place to read after an absence. It is a view of the state records listed in section 8; it is
 > not a second source of truth. If it disagrees with a record, the record wins and this file is corrected.
 > Rules for this file: `docs/rd/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
@@ -13,21 +13,20 @@
 | **Product** | A governed foundation template: template repository, enforced workflow, kernel of 30 modules, agent and tool ecosystem. |
 | **Current stage** | **AK-PREP** (the stage before AK0). Build stages AK0 to AK9 have not started. |
 | **Implementation status** | `PLANNED`. No kernel code exists. What exists: the nine specification documents, the agent setup, the AK Default design system 1.0.0 and the R&D files. |
-| **Progress** | Roadmap steps closed: **0 of 5** (step 1 is in review rounds). Build stages closed: **0 of 10**. A percentage is not calculated yet, because `ai/PROGRESS.json` does not exist before AK0. |
-| **Target** | AK-Core 1.0, then proof that it is ready for real projects. The 24-week target of plan 2.0.0 is declared superseded by plan 3.0.0 (change request CR-028): every round-2 addition is inside 1.0 (D-RD-413). A labelled forecast is in the plan, section 18; the committed duration is set at owner checkpoint CP-5. |
+| **Progress** | Roadmap steps closed: **1 of 5** (step 1, agent setup, closed by the owner's merge of pull request 7 on 2026-12-19 03:41Z). Build stages closed: **0 of 10**. A percentage is not calculated yet, because `ai/PROGRESS.json` does not exist before AK0. |
+| **Target** | AK-Core 1.0, then proof that it is ready for real projects. The specification still states a window of 22 to 26 weeks (BRS CON-10). Master plan 3.0.0 (change request CR-028, `PROPOSED` until merged) reports that the forecast cannot meet it, because every round-2 addition is inside 1.0 (D-RD-413). A labelled forecast is in the plan, section 18; the committed duration is set at owner checkpoint CP-5. |
 | **Blockers** | None that stop all work. BLK-002 (signing key not registered on GitHub) blocks checkpoint CP-4 only. |
 
 ### Waiting for the owner
 
 | # | Item | Where |
 |---|---|---|
-| 1 | Agent setup, terminal steps after Codex round 3: the update tests and Codex round 4. The adapter self-test is done (5/5 on 2026-12-19 01:52Z, commit `4476859`), although the handoff still lists it | `ai/prep/setup-redesign/HANDOFF.md`, "Update 2026-12-19 02:30Z" |
+| 1 | Review and merge the pull request that carries master plan 3.0.0 (change request CR-028). The review brief is in the pull request description | `docs/change-requests/CR-028-master-plan-3.0.md` |
 | 2 | Register the SSH signing key on GitHub (BLK-002) | `ai/prep/HANDOFF.md`, "Open" |
-| 3 | Codex review of the R&D files on the owner's machine (pending) | `docs/rd/AK-CORE-RD-ROUND2.md` section 13 |
-| 4 | Rotate the leaked personal access token; no rotation record was found (PRB-SD-030) | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5 |
-| 5 | The other entries in the list of pending owner decisions of the setup and AK Default work (18 entries, written 2026-12-18; some are decided or done since): residual risks, model remap source, connectors, plugins, post-release steps, housekeeping and more | `ai/prep/PROBLEM-REGISTER.md` section 7 |
+| 3 | Rotate the leaked personal access token; no rotation record was found (PRB-SD-030) | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5 |
+| 4 | Codex review of the R&D files and of master plan 3.0.0 on the owner's machine (pending) | `docs/rd/AK-CORE-RD-ROUND2.md` section 13; CR-028 section 6 |
+| 5 | The other entries in the list of pending owner decisions of the setup and AK Default work (18 entries, written 2026-12-18; some are decided or done since): residual risks, model remap source, connectors, plugins, post-release steps, housekeeping and more. Plan task A2.6 settles them | `ai/prep/PROBLEM-REGISTER.md` section 7 |
 | 6 | CONFLICT-SD-07 is open: CR-SD-05 row 9 needs exact text | `ai/prep/setup-redesign/CRs.md` |
-| 7 | Review and merge the pull request that carries master plan 3.0.0 (change request CR-028) | `docs/change-requests/CR-028-master-plan-3.0.md` |
 
 ### Waiting for a client
 
@@ -35,43 +34,45 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 (D-RD-32
 
 ### Next three steps
 
-1. Close roadmap step 1: finish the agent setup checks (update tests, Codex round 4).
-   The pull-request pipeline with automatic merge is decided to be built with this step (D-RD-447), but it is not
-   in the roadmap record yet and it is blocked until change request CR-RD-15 is drafted, reviewed and approved
-   (CONFLICT-RD-47). No CI workflow exists today.
-2. Close roadmap step 2: AK Default 1.0.1 (known issues K-01, K-02, K-06, K-07; K-08 is deferred to 1.0.x), then
-   plan AK Default 2.0.
-3. Turn the R&D decisions into change requests (CR-RD-01 to CR-RD-16), in the order of
-   `docs/rd/AK-CORE-RD-ROUND2.md` section 10. Nothing in the R&D is applied to the specification before that.
+The order follows the owner's direction of 2026-12-19 03:21Z (PD-018) and master plan 3.0.0, section 0.
+
+1. Phase A1, repository tidy, in two pull requests: a safe tidy first (removals from a list the owner approves, banners
+   on historical records, stale text corrected, missing entry files added), then the structure moves under change
+   request CR-029, which is not drafted yet.
+2. Phase A2, agent settings confirmed again on the tidy tree, and the leftovers of step 1 settled: the signing key, the
+   token rotation record, the open setup conflicts and the ADR that isolates unattended runs. Real unattended runs are
+   locked until that ADR (CR-SD-09 4.2b, owner decision 2026-12-19).
+3. Phase A3, AK Default 1.0.1: known issues K-01, K-02, K-06 and K-07, then release and publish. The owner decides
+   whether K-08 moves to the 2.0 track or to a 1.0.x release (plan task A3.10).
+
+After these: the R&D decisions become change requests in four batches (phase B), and the merge pipeline is built as
+roadmap step 1b once change request CR-RD-15 is approved (CONFLICT-RD-47; the owner's answer of 2026-12-19 ~02:25Z in
+the setup thread, recorded in `ai/prep/HANDOFF.md`, supersedes the timing of D-RD-447). No CI workflow exists today.
+Nothing in the R&D is applied to the specification before its change request is approved.
 
 ## 2. Roadmap (owner order of 2026-12-18)
 
 | Step | Content | Status | Detail |
 |---|---|---|---|
-| 1 | Agent setup closed: global and project Claude Code and Codex configuration | In progress, review rounds | Pull request 3 merged into `main` on 2026-12-19. Validator `fails=0` on the owner's machine (2026-12-19 01:04Z). Codex round 3: ten findings, all fixed; round 4 not run yet. |
-| 2 | AK Default closed completely | Paused until step 1 closes | 1.0.0 released on 2026-12-14 (tag `ak-default-v1.0.0`). Open for 1.0.1: K-01, K-02, K-06, K-07. K-08 is deferred to 1.0.x. Version 2.0 is decided in the R&D (round R2-34), not started. |
-| 3 | Standards for the foundational documents (BRS, PRD, SRS, TRD, client file, ADRs) | Not started | Decisions exist in the R&D (rounds R2-01, R2-02, R2-31). |
-| 4 | Page-map prompt standards and a master prompt per platform | Not started | Decisions exist in the R&D (rounds R2-05, R2-06, R2-07). |
+| 1 | Agent setup closed: global and project Claude Code and Codex configuration | **Closed** on 2026-12-19 03:41Z by the owner's merge of pull request 7 | Pull requests 3 and 7 merged. Validator `fails=0` on the owner's machine (2026-12-19 01:04Z). Codex rounds 3-6: 10, 10, 9, 6 findings; all fixed or recorded (triage files in `ai/prep/reviews/`). Real unattended runs locked (CR-SD-09 4.2b). Left open with records: BLK-002, PRB-SD-030, CONFLICT-SD-07 (plan phase A2). |
+| 2 | AK Default closed completely | Not started (no longer paused: step 1 is closed); it follows the tidy and the settings confirmation in the owner's order of 2026-12-19 | 1.0.0 released on 2026-12-14 (tag `ak-default-v1.0.0`). Open for 1.0.1: K-01, K-02, K-06, K-07. Version 2.0 is decided in the R&D (round R2-34) and runs as a parallel track after 1.0.1, released before stage AK6 (owner decision PD-019). |
+| 3 | Standards for the foundational documents (BRS, PRD, SRS, TRD, client file, ADRs) | Not started | Decisions exist in the R&D (rounds R2-01, R2-02, R2-31). Scheduled in plan phase B, batch 4 (task B4.1). |
+| 4 | Page-map prompt standards and a master prompt per platform | Not started | Decisions exist in the R&D (rounds R2-05, R2-06, R2-07). Scheduled in plan phase B, batch 4 (task B4.2). |
 | 5 | Master implementation plan finalised, then AK-Core is built (AK0 to AK9) | Plan 3.0.0 written (CR-028, `PROPOSED` until the owner merges it); build not started | The committed duration follows at checkpoint CP-5, after the R&D change requests are approved (plan section 13). |
 
-### Order of work from 2026-12-19 (owner direction 03:21Z, plan 3.0.0 section 0)
-
-The owner set this order; it refines the roadmap above and is `PROPOSED` in the plan until the pull request is merged.
+### Order of work from 2026-12-19 (owner direction 03:21Z, PD-018; plan 3.0.0 section 0)
 
 | Phase | Content | State |
 |---|---|---|
-| A0 | Quiet tree: merge the open pull requests (this one, the agent-setup closing pull request) | Waiting for the owner |
+| A0 | Quiet tree: merge the open pull requests | Pull request 7 merged; the plan pull request waits for the owner |
 | A1 | Repository tidy in two pull requests: safe tidy, then structure moves under change request CR-029 | Not started |
-| A2 | Agent settings confirmed on the tidy tree; roadmap step 1 closed | Not started |
+| A2 | Agent settings confirmed on the tidy tree; leftovers of step 1 settled | Not started |
 | A3 | AK Default 1.0.1 released and published; roadmap step 2 closed | Not started |
-| S1b | Merge pipeline for the AK-Core repository (roadmap step 1b) | Not started; needs A2 and CR-RD-15 |
+| S1b | Merge pipeline for the AK-Core repository (roadmap step 1b) | Not started; needs A2 and CR-RD-15; must be live before AK3 |
 | B | Specification 3.0: the 16 R&D change-request clusters in four batches, roadmap steps 3 and 4, plan baseline, checkpoint CP-5 | Not started |
 | C | Build AK0 to AK9 | Not started |
 | D | Readiness for real projects (plan section 17) | Not started |
 | T-DS | AK Default 2.0, beside B and C, released before AK6 | Not started |
-
-Owner decisions of 2026-12-19 for the plan: AK Default 1.0.1 now and 2.0 in parallel (MP-D-01); all 16 R&D change-request
-clusters are approved before the build starts (MP-D-02).
 
 ## 3. R&D (research and discovery)
 
@@ -91,22 +92,27 @@ clusters are approved before the build starts (MP-D-02).
 |---|---|---|
 | Each change request CR-RD-01 to CR-RD-16, when drafted | Owner, after Codex review | Several change a line of the fixed baseline (backend before UI, run-time feature switches, agents merging pull requests, duration). |
 | New duration of 1.0 | Owner | Checkpoint CP-5 (plan section 13, task B7), from the sized forecast. First order of magnitude in plan section 18: about week 42 to week 65 from the start of AK0 (INFERENCE, low confidence). |
-| Structure change request CR-029 (which moves happen now) | Owner | Plan task A1.6; options in plan section 9, DD-10. Not drafted yet. |
-| AK Default 1.0.1 release | Owner | After the fixes and their checks. Not waiting yet: the work is paused until step 1 closes. |
+| Removal list of the tidy | Owner | Plan task A1.3, as a card with the list. Not prepared yet. |
+| Structure change request CR-029 (which moves happen now) | Owner | Plan task A1.7; options in plan section 9, DD-10. Not drafted yet. |
+| AK Default 1.0.1 release | Owner | After the fixes and their checks (plan phase A3). The release bar is proposed as the 1.0.0 bar and is confirmed by the owner before task A3.3 (DD-12). |
 
 ## 5. Open pull requests
 
-None, other than the pull request that carries this update. Pull requests 3, 4 and 5 are merged (2026-12-19). The live
-list is on GitHub; a waiting pull request is also announced to the owner at once (D-RD-528).
+| Pull request | Content | State |
+|---|---|---|
+| The pull request from branch `claude/project-thread-0t9au6` | Master plan 3.0.0 (CR-028) and this status file | Waiting for the owner's merge |
+
+Pull requests 3, 4, 5 and 7 are merged (2026-12-19). The live list is on GitHub; a waiting pull request is also
+announced to the owner at once (D-RD-528).
 
 ## 6. Known risks carried now
 
 | Risk | Where recorded |
 |---|---|
 | No CI workflows exist yet, so nothing checks a pull request automatically | F-14 in the R&D supplement |
-| The plan was already over capacity before round 2 added work; with the round-2 work the first client project moves to about ten to fifteen months after the start of AK0 (INFERENCE) | F-11, CONFLICT-RD-32; plan section 18, risk PR-10 |
+| The plan was already over capacity before round 2 added work; with the round-2 work the first client project moves to about ten to fifteen months after the start of AK0 (INFERENCE, low confidence) | F-11, CONFLICT-RD-32; plan section 18, risk PR-10 |
 | The repository is public: kernel code, guard rules and agent instructions are visible | D-RD-444, D-RD-477 |
-| Codex review rounds on the setup have not converged to zero findings | `ai/prep/setup-redesign/HANDOFF.md` |
+| Codex review rounds on the setup have not converged to zero findings (14, 10, 10, 9, 6); since the run lock no finding concerns publication | `ai/prep/reviews/triage-CR-SD-09-round*.md` |
 
 ## 7. How this file is kept
 

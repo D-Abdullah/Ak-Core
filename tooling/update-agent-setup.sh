@@ -161,7 +161,9 @@ backup "$MAN_REL" || die "backup of the manifest failed; nothing was changed"
 # live file. The undo helper restores an entry only while the live file has exactly those bytes and that mode, so an
 # owner edit made at any time (even during the update) is never taken for an update write. An entry whose write never
 # happened simply does not match and is reported. Every append is checked; the last line is "end".
-J="$H/$B_REL.journal"; : > "$J" || die "cannot create the journal; nothing was changed"
+# Format 2 (round 4 F-03/F-05/F-09): a header line; each planned write is an entry line followed, only after the write
+# succeeded, by "ok\t<rel>"; undo acts only on confirmed entries.
+J="$H/$B_REL.journal"; printf 'ak-setup-journal 2\n' > "$J" || die "cannot create the journal; nothing was changed"
 journal() { # journal <op> <prepared source> <mode> <rel>
   local d; d="$(sha256sum < "$2" | cut -d' ' -f1)" && [[ "$d" =~ ^[0-9a-f]{64}$ ]] || return 1
   printf '%s\t%s\t%s\t%s\n' "$1" "$d" "$3" "$4" >> "$J"
@@ -193,6 +195,7 @@ for rel in "${!ACT[@]}"; do
   op=replace; [[ "${ACT[$rel]}" == create ]] && op=create
   journal "$op" "${SRC[$rel]}" "${MODE[$rel]}" "$rel" || die "cannot write the journal before ~/$rel; $UNDO"
   put "${SRC[$rel]}" "$rel" "${MODE[$rel]}" "${PRE[$rel]}" || die "writing ~/$rel failed; $UNDO"
+  printf 'ok\t%s\n' "$rel" >> "$J" || die "cannot confirm ~/$rel in the journal; $UNDO"
 done
 for rel in "${!ACT[@]}"; do
   expect "${SRC[$rel]}" "${MODE[$rel]}" "$rel" || die "verification failed for ~/$rel (bytes or mode differ from the update; changed meanwhile?); $UNDO"
@@ -200,6 +203,7 @@ done
 # 4. Manifest last: verify it, then report.
 journal replace "$tmp/manifest.next" 600 "$MAN_REL" || die "cannot write the journal before the manifest; $UNDO"
 put "$tmp/manifest.next" "$MAN_REL" 600 "$MAN_PRE" || die "writing the manifest failed; $UNDO"
+printf 'ok\t%s\n' "$MAN_REL" >> "$J" || die "cannot confirm the manifest in the journal; $UNDO"
 expect "$tmp/manifest.next" 600 "$MAN_REL" || die "manifest verification failed; $UNDO"
 printf 'end\n' >> "$J" || die "cannot close the journal; $UNDO"
 say "done: ${#creates[@]} created, ${#replaces[@]} replaced$( [[ -n "$set_note" ]] && echo ", settings merged")$( (( MAN_ONLY )) && echo ", manifest repaired")"
