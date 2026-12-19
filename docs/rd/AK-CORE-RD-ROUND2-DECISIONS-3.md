@@ -128,25 +128,25 @@ Answered 00:44Z-00:54Z. Research: RD-R24, RD-R25.
 
 ## R2-22 — Self-learning
 
-Research: RD-R26.
+Answered 00:54Z-01:00Z. Research: RD-R26.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
 | D-RD-349 | Owner rule: self-learning | AK-Core must learn from itself. A mistake made once must not happen again: lessons become rules and checks, using the best current practice | **Owner rule** |
-| D-RD-350 | Who adds or changes a rule or check | Agents propose. Additions and tightening enter after an independent review; loosening or deletion needs the owner | Card posted, not answered yet (recommended option shown) |
-| D-RD-351 | New checks without owner approval | Tests, evaluation cases and warnings enter after a Codex review. Blocking checks and hooks wait for the owner at the end of the stage | Card posted, not answered yet (recommended option shown) |
-| D-RD-352 | When a mistake earns a permanent check | At the first occurrence for security, data, money and privacy; at the second occurrence for everything else | Card posted, not answered yet (recommended option shown) |
-| D-RD-353 | Where lessons live | One file per lesson in the repository (mistake, cause, check, evidence) with the check in code. The register is searched, never loaded automatically | Card posted, not answered yet (recommended option shown) |
-| D-RD-354 | Size of always-loaded instruction files | AGENTS.md and CLAUDE.md together stay within 200 lines, checked in CI | Card posted, not answered yet (recommended option shown) |
-| D-RD-355 | Ageing of text rules | Every text rule has a review date after 90 days: it becomes a check, is renewed with a reason, or is deleted | Card posted, not answered yet (recommended option shown) |
-| D-RD-356 | Repeat-mistake target | Zero repeats for any class of mistake that has a working check; a repeat is an incident with an analysis. Text-only classes are tracked as a rate | Card posted, not answered yet (recommended option shown) |
-| D-RD-357 | Lessons from client projects back to the kernel | At once, after cleaning: a general pattern and a synthetic example with no client data, then a CR, a Codex review and owner approval | Card posted, not answered yet (recommended option shown) |
-| D-RD-358 | Automatic memory of AI tools | Off in project settings. All learning passes through the repository | Card posted, not answered yet (recommended option shown) |
-| D-RD-359 | How a new check starts | A warning for one cycle, then blocking if there were no false alarms. Dangerous classes block at once | Card posted, not answered yet (recommended option shown) |
-| D-RD-360 | Agent regression test | A small set (about 20 tasks, three runs) on any change to instructions, hooks or skills; the full set on a model upgrade | Card posted, not answered yet (recommended option shown) |
-| D-RD-361 | Mistake analysis | The orchestrator writes it from the logs, Codex reviews the cause and the chosen check, and the owner receives one line and decides only the reserved items | Card posted, not answered yet (recommended option shown) |
-| D-RD-362 | What human developers get from the loop | The same checks with explaining messages, a lesson digest every cycle, and onboarding built on the top 20 lessons | Card posted, not answered yet (recommended option shown) |
-| D-RD-363 | A check silent for six months | It must pass a self-test that proves it still works, then moves to the nightly run. Deletion needs the owner | Card posted, not answered yet (recommended option shown) |
+| D-RD-350 | Who adds or changes a rule or check | Agents propose. Additions and tightening enter after an independent review; loosening or deletion needs the owner | Recommended |
+| D-RD-351 | New checks without owner approval | Tests, evaluation cases and warnings enter after a Codex review. Blocking checks and hooks wait for the owner at the end of the stage | Recommended |
+| D-RD-352 | When a mistake earns a permanent check | At the first occurrence for security, data, money and privacy; at the second occurrence for everything else | Recommended |
+| D-RD-353 | Where lessons live | One file per lesson in the repository (mistake, cause, check, evidence) with the check in code. The register is searched, never loaded automatically | Recommended |
+| D-RD-354 | Size of always-loaded instruction files | AGENTS.md and CLAUDE.md together stay within 200 lines, checked in CI | Recommended |
+| D-RD-355 | Ageing of text rules | Every text rule has a review date after 90 days: it becomes a check, is renewed with a reason, or is deleted | Recommended |
+| D-RD-356 | Repeat-mistake target | Zero repeats for any class of mistake that has a working check; a repeat is an incident with an analysis. Text-only classes are tracked as a rate | Recommended |
+| D-RD-357 | Lessons from client projects back to the kernel | At once, after cleaning: a general pattern and a synthetic example with no client data, then a CR, a Codex review and owner approval | Recommended |
+| D-RD-358 | Automatic memory of AI tools | Off in project settings. All learning passes through the repository | Recommended |
+| D-RD-359 | How a new check starts | A warning for one cycle, then blocking if there were no false alarms. Dangerous classes block at once | Recommended |
+| D-RD-360 | Agent regression test | A small set (about 20 tasks, three runs) on any change to instructions, hooks or skills; the full set on a model upgrade | Recommended |
+| D-RD-361 | Mistake analysis | The orchestrator writes it from the logs, Codex reviews the cause and the chosen check, and the owner receives one line and decides only the reserved items | Recommended |
+| D-RD-362 | What human developers get from the loop | The same checks with explaining messages, a lesson digest every cycle, and onboarding built on the top 20 lessons | Recommended |
+| D-RD-363 | A check silent for six months | It must pass a self-test that proves it still works, then moves to the nightly run. Deletion needs the owner | Recommended |
 
 ## R2-23 — Repository structure and documentation
 
