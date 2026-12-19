@@ -129,7 +129,7 @@ git -C "$S/r" config remote.origin.pushurl https://example.invalid/x.git
 chk "launcher refuses a push URL rewrite" bash -c '[[ "$1" == 3 ]] && grep -q "rewriting configuration" "$2"' _ "$(lr)" "$S/r.e"
 git -C "$S/r" config --unset remote.origin.pushurl
 progress '{"akBuild":{"stage":"AK0","stageStatus":"in_progress","gates":{"AK-SPEC":"not_run"}}}'
-chk "launcher passes the gate and remote checks for an active stage" bash -c '[[ "$1" == 3 ]] && ! grep -qE "PROGRESS|gate|approval|runnable|remote|URL" "$2"' _ "$(lr)" "$S/r.e"
+chk "launcher passes the gate and remote checks for an active stage" bash -c '[[ "$1" == 3 ]] && ! grep -qE "PROGRESS|gate|approval|runnable|remote|URL" "$2" || { sed "s/^/    /" "$2"; false; }' _ "$(lr)" "$S/r.e"
 chk "launcher rejects unknown arguments" bash -c 'bash "$1" --yes >/dev/null 2>&1; [[ $? == 2 ]]' _ "$L"
 
 # AC-10 in the validator: auto/bypass/dontAsk as a file default is a FAIL; a clean test home is not.
