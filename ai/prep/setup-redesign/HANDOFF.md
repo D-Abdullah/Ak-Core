@@ -7,6 +7,19 @@
 - Codex review findings F-01..F-06 fixed (e17c7fa); independent review A1-A7 fixed (24ec9c7, 26/26 tests, mutation
   check); CR-SD-09 rev 2 (b10f91f) waits for owner decisions Q1-Q3. Pending: owner's Codex review of 945f3d4..b10f91f.
 
+## Update 2026-12-19 01:30Z — Codex re-review round 2, local-only runs (resume here)
+
+Owner terminal 00:24Z: patch 2 applied (8229628), update tests 20/20, selftest 5/5, update merged the two baseline
+workflow denies, validator fails=4 (cause: helper path `/lib/ak-reap.py`, a bug of mine, fixed in 8dbaa24; in-session
+rerun: only AC-05 fails, as expected inside the session sandbox). Codex re-review: 14 findings (3 blocker, 9 major,
+2 minor), `ai/prep/reviews/codex-review-20261219T002101Z-3346486.json`, triage in
+`ai/prep/reviews/triage-CR-SD-09-round2-20261219.md`. Owner decision: unattended runs are local only (CR 4.2a).
+
+Owner next (plain terminal, repository root):
+1. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -30`
+2. `tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests 2>&1 | grep -E '^AC-|result'`
+3. `tooling/agents/run-codex-review.sh diff 8229628 "CR-SD-09 round 2 fixes: local-only unattended runs"`, then push
+
 ## Update 2026-12-18 21:30Z — review fixes for CR-SD-09 implementation (resume here)
 
 Codex review (11 findings) and an independent review (13 findings, 2 blockers) of 945f3d4..fb06061 are triaged in
@@ -14,7 +27,8 @@ Codex review (11 findings) and an independent review (13 findings, 2 blockers) o
 Evidence in session: `test-unattended.sh` 58/58, `test-validator-hardening.sh` 29/29 (`ai/prep/evidence/*-20261218T2130Z.txt`).
 Not runnable in the session sandbox (zstd appears non-root-owned): `test-update-agent-setup.sh` (now 20 checks).
 
-Owner next (exact, plain terminal, repository root):
+Owner steps below: DONE 2026-12-19 00:24Z (owner terminal; patch 2 committed as 8229628, pushed). Kept as history,
+not as instructions.
 1. `git apply -p1 ai/prep/setup-redesign/CR-SD-09-owner-2.patch && git add .claude tooling/claude/global/settings.baseline.json && git commit -m "chore(setup): apply CR-SD-09 owner patch 2"`
 2. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -25`
 3. `tooling/agents/selftest/run-selftest.sh` (writes `SUMMARY.txt`; the launcher needs it)

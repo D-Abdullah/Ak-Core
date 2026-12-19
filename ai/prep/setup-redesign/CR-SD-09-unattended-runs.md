@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | CR-SD-09 |
-| Status | APPROVED by owner 2026-12-18 19:47Z (rev 2), answers Q1 (a), Q2 (a), Q3 (a) as recommended (owner, thread: "done ... continue with your best recommendations", reply to the Q1-Q3 message). Implementation IN PROGRESS; protected files stay owner-apply. Nothing is applied until the owner approves; protected files (`CLAUDE.md`, `.claude/settings*.json`, `AK-CORE.md` normative parts) stay owner-apply |
+| Status | Rev 3 (4.2a): local-only unattended runs, owner decision 2026-12-19 00:30Z. APPROVED by owner 2026-12-18 19:47Z (rev 2), answers Q1 (a), Q2 (a), Q3 (a) as recommended (owner, thread: "done ... continue with your best recommendations", reply to the Q1-Q3 message). Implementation IN PROGRESS; protected files stay owner-apply. Nothing is applied until the owner approves; protected files (`CLAUDE.md`, `.claude/settings*.json`, `AK-CORE.md` normative parts) stay owner-apply |
 | Requested by | Owner, project chat 2026-12-18 19:20Z–19:27Z |
 | Affects | `AK-CORE.md` 24.3, 24.8, 26.1 (DESIGN-APPROVED inputs); `tooling/claude/global/settings.baseline.json`; `tooling/claude/global/CLAUDE.md` (+ new global rule file); `tooling/codex/AGENTS.md`; `.claude/settings.json` (ask→allow for the Codex adapters); new launcher `tooling/agents/run-unattended.sh`; validator AC-10 (new) |
 | Depends on | AC-05 hardened (`sandbox.failIfUnavailable: true`), validator `fails=0`, Codex review 2026-12-18 findings F-01..F-06 fixed |
@@ -90,6 +90,28 @@ So owner intent item 2 is several runs, not one: the run stops at BOOTSTRAP and 
   on items that do not depend on the answer; if everything depends on it, the run stops.
 - On exit: daily-report entry (CR-SD-07 skill, local file) and a local desktop notification. No message leaves the
   machine; nothing secret is written (rev 2, review B7).
+
+### 4.2a Rev 3 (owner decision 2026-12-19 00:30Z, question window): unattended runs are local only
+
+Trigger: Codex re-review `ai/prep/reviews/codex-review-20261219T002101Z-3346486.json` (3 blockers, all in the push and
+PR grant). In auto mode many commands run without a permission prompt, so a PermissionRequest hook cannot guarantee
+that every push or PR passes its checks (re-review F-02). The owner chose option 1 of 3 (recommended): unattended runs
+commit to their `agent/claude/<task>` branch and never push, open pull requests or write to GitHub; the owner reviews
+the branch and publishes it (`tooling/agents/open-draft-pr.sh` stays as an owner tool). This replaces the rev 2 push
+grant in 4.2. Changes:
+
+- `tooling/agents/unattended-guard.sh` (new): run-scoped PreToolUse hook on every tool call; blocks push, `git remote`,
+  `git config`, `git -c`, `gh`, the draft-PR wrapper, curl, wget, ssh-family tools, eval/base64/`sh -c` indirection and
+  GitHub/GitLab MCP tools. Defence in depth: a script the run writes and executes is not inspected.
+- Launcher backstop: exactly one remote (origin) with one URL and no push/URL rewriting; the digest of origin's refs and
+  of the local remote configuration is taken at launch and compared after every invocation (exit 4, REMOTE_CHANGED).
+- Approver: only the Codex review adapter, byte-compared (cmp) with copies extracted from the launch commit.
+- Gate state re-checked before every invocation; akBuild must be AK0..AK9 with stageStatus not_started, in_progress or
+  needs_revision; workflow needs `state` and an explicit `pendingApproval: null`.
+- Strict continuation: exit 0, parseable result, last line exactly `AK-RUN-STATUS: ...`; every exhausted limit exits 4.
+- Residual risks: a team member pushing to origin during a run also stops it (REMOTE_CHANGED, a safe false positive);
+  the JSON field names `total_cost_usd`/`num_turns` and the Codex sandbox grants stay ASSUMPTIONS until the live AC-10
+  run.
 
 ### 4.3 Settings deltas (owner-apply)
 
