@@ -65,42 +65,42 @@ Answered 23:55Z-00:31Z. Research: RD-R21.
 
 ## R2-19 — Multi-model work
 
-Research: RD-R22.
+Answered 00:31Z-00:35Z. Research: RD-R22.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-307 | Blocking review finding | Must cite a rule and carry evidence (failing test, repeatable command or specification text). Anything less is advice | Card posted, not answered yet (recommended option shown) |
-| D-RD-308 | Task still open after three review rounds | That task stops and the wave continues; the owner receives a card with the open issues and options | Card posted, not answered yet (recommended option shown) |
-| D-RD-309 | Codex weekly quota | 40 percent reserved for reviews; delegated build work uses the rest | Card posted, not answered yet (recommended option shown) |
-| D-RD-310 | Anthropic outage | Pause. A simple script lets queued Codex reviews and tasks finish; no merges and no gates | Card posted, not answered yet (recommended option shown) |
-| D-RD-311 | AI vendors and client code | Both Claude and Codex are allowed, with training on data switched off (evidence stored) and both named in the proposal | Card posted, not answered yet (recommended option shown) |
-| D-RD-312 | Third agent in 1.0 | None unless the benchmark proves a gap that Claude and Codex do not cover. Changes the current plan through a CR | Card posted, not answered yet (recommended option shown) |
-| D-RD-313 | Official Codex plugin inside Claude Code | Interactive sessions only; never in governed runs | Card posted, not answered yet (recommended option shown) |
-| D-RD-314 | Isolation of the second vendor's agents | A separate operating-system user or a container that sees only the worktree | Card posted, not answered yet (recommended option shown) |
-| D-RD-315 | Benchmark repetitions | Three runs per task | Card posted, not answered yet (recommended option shown) |
-| D-RD-316 | Fast mode | Off in unattended runs; allowed in interactive work and, by exception, for the integrator on a critical path | Card posted, not answered yet (recommended option shown) |
-| D-RD-317 | Same-family review when the second vendor is unavailable | Allowed for low and medium risk with the label same-family-fresh. High-risk changes wait or go to the owner | Card posted, not answered yet (recommended option shown) |
+| D-RD-307 | Blocking review finding | Must cite a rule and carry evidence (failing test, repeatable command or specification text). Anything less is advice | Recommended |
+| D-RD-308 | Task still open after three review rounds | That task stops and the wave continues; the owner receives a card with the open issues and options | Recommended |
+| D-RD-309 | Codex weekly quota | 40 percent reserved for reviews; delegated build work uses the rest | Recommended |
+| D-RD-310 | Anthropic outage | Pause. A simple script lets queued Codex reviews and tasks finish; no merges and no gates | Recommended |
+| D-RD-311 | AI vendors and client code | Both Claude and Codex are allowed, with training on data switched off (evidence stored) and both named in the proposal | Recommended |
+| D-RD-312 | Third agent in 1.0 | None unless the benchmark proves a gap that Claude and Codex do not cover. Changes the current plan through a CR | Recommended |
+| D-RD-313 | Official Codex plugin inside Claude Code | Interactive sessions only; never in governed runs | Recommended |
+| D-RD-314 | Isolation of the second vendor's agents | A separate operating-system user or a container that sees only the worktree | Recommended |
+| D-RD-315 | Benchmark repetitions | Three runs per task | Recommended |
+| D-RD-316 | Fast mode | Off in unattended runs; allowed in interactive work and, by exception, for the integrator on a critical path | Recommended |
+| D-RD-317 | Same-family review when the second vendor is unavailable | Allowed for low and medium risk with the label same-family-fresh. High-risk changes wait or go to the owner | Recommended |
 
 ## R2-20 — Kernel updates and delivery speed
 
-Research: RD-R23.
+Answered 00:35Z-00:43Z. Research: RD-R23.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-318 | How client projects receive kernel updates | Zone-based pull: kernel code lives in the project; kernel paths are replaced whole, the scaffold is merged, one PR per release | Card posted, not answered yet (recommended option shown) |
-| D-RD-319 | Update service after handover | Security fixes for 12 months are part of the handover; feature updates need a separate maintenance agreement | Card posted, not answered yet (recommended option shown) |
-| D-RD-320 | Kernel scope before the first client project | A light 1.0: base, the 13 core modules, the interfaces and deployment. The rest is built when a project needs it. A plan change through a CR | Card posted, not answered yet (recommended option shown) |
-| D-RD-321 | Headline speed metric | Time from request approval to production, split into work time and wait time | Card posted, not answered yet (recommended option shown) |
-| D-RD-322 | Time to first deployment | 60 minutes in total and 15 minutes of owner time, measured at the core-kernel gate | Card posted, not answered yet (recommended option shown) |
-| D-RD-323 | Editing kernel code inside a client project | No direct edits. Recorded patches or an explicit, approved `ak eject` are the only two ways | Card posted, not answered yet (recommended option shown) |
-| D-RD-324 | Kernel versioning | One version number for the whole kernel | Card posted, not answered yet (recommended option shown) |
-| D-RD-325 | Supported kernel versions | The current major version, plus security fixes for the previous one for 12 months | Card posted, not answered yet (recommended option shown) |
-| D-RD-326 | Kernel maintenance time after 1.0 | A fixed 20 to 25 percent of time, reviewed every quarter | Card posted, not answered yet (recommended option shown) |
-| D-RD-327 | Who merges kernel updates in a client repository | The owner under a maintenance agreement, otherwise the client's team. A human approves every update | Card posted, not answered yet (recommended option shown) |
-| D-RD-328 | Proof that a kernel module works | Use in at least one real project (a client's or the owner's own product) that reached production | Card posted, not answered yet (recommended option shown) |
-| D-RD-329 | Supported module combinations | The ready archetype combinations. Any other combination must pass every gate in its first project | Card posted, not answered yet (recommended option shown) |
-| D-RD-330 | Kernel reuse by agents | A blocking gate: a reuse check in every task and lint that bans the forbidden APIs in CI | Card posted, not answered yet (recommended option shown) |
-| D-RD-331 | How the client receives kernel code | The kernel code in the project repository plus a signed release bundle; updates work from the bundle without any server | Card posted, not answered yet (recommended option shown) |
+| D-RD-318 | How client projects receive kernel updates | Zone-based pull: kernel code lives in the project; kernel paths are replaced whole, the scaffold is merged, one PR per release | Recommended |
+| D-RD-319 | Update service after handover | Security fixes for 12 months are part of the handover; feature updates need a separate maintenance agreement | Recommended |
+| D-RD-320 | Kernel scope before the first client project | As planned: all 30 modules complete, and the first client project after week 24. No lighter 1.0 | **Owner's own choice** |
+| D-RD-321 | Headline speed metric | Time from request approval to production, split into work time and wait time | Recommended |
+| D-RD-322 | Time to first deployment | 60 minutes in total and 15 minutes of owner time, measured at the core-kernel gate | Recommended |
+| D-RD-323 | Editing kernel code inside a client project | No direct edits. Recorded patches or an explicit, approved `ak eject` are the only two ways | Recommended |
+| D-RD-324 | Kernel versioning | One version number for the whole kernel | Recommended |
+| D-RD-325 | Supported kernel versions | The current major version, plus security fixes for the previous one for 12 months | Recommended |
+| D-RD-326 | Kernel maintenance time after 1.0 | A fixed 20 to 25 percent of time, reviewed every quarter | Recommended |
+| D-RD-327 | Who merges kernel updates in a client repository | The owner under a maintenance agreement, otherwise the client's team. A human approves every update | Recommended |
+| D-RD-328 | Proof that a kernel module works | Use in at least one real project (a client's or the owner's own product) that reached production | Recommended |
+| D-RD-329 | Supported module combinations | The ready archetype combinations. Any other combination must pass every gate in its first project | Recommended |
+| D-RD-330 | Kernel reuse by agents | A blocking gate: a reuse check in every task and lint that bans the forbidden APIs in CI | Recommended |
+| D-RD-331 | How the client receives kernel code | The kernel code in the project repository plus a signed release bundle; updates work from the bundle without any server | Recommended |
 
 ## R2-21 — AI-native code and process
 
@@ -211,9 +211,9 @@ Research: RD-R29.
 | D-RD-404 | Removal of superseded columns and endpoints | One reviewed clean-up window before go-live, then planned windows per release | Card posted, not answered yet (recommended option shown) |
 | D-RD-405 | JSON extension columns | Only on entities named in the TRD, with validated keys and promotion to a real column by change request | Card posted, not answered yet (recommended option shown) |
 
-## R2-26 — Follow-ups from the independent review
+## R2-26 — Follow-ups from the independent review and from owner choices
 
-Research: Review RV2-03..08, RV2-11.
+Research: Review RV2-03..08, RV2-11; D-RD-320.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
@@ -224,5 +224,6 @@ Research: Review RV2-03..08, RV2-11.
 | D-RD-410 | What daily maintenance agents merge alone | Documentation links, formatting and generated indexes only, and only into the integration branch. Version bumps wait for an independent review and the 7-day quarantine | Card posted, not answered yet (recommended option shown) |
 | D-RD-411 | Assistant memory lifetime | Entries expire 6 months after last use. A notice at the first save; sensitive data is not stored; evaluation cases are cleaned of names | Card posted, not answered yet (recommended option shown) |
 | D-RD-412 | Preview feedback button | Works on the owner's password-protected preview server only and is disabled in the ZIP. Text is validated and length-limited, and the owner reviews it before agents see it | Card posted, not answered yet (recommended option shown) |
+| D-RD-413 | Where round-2 additions land in the plan | Agent safety, security and the backend-first lifecycle enter 1.0; the other additions land in 1.0.x after week 24 | Card posted, not answered yet (recommended option shown) |
 
-IDs in this file: D-RD-280 to D-RD-412.
+IDs in this file: D-RD-280 to D-RD-413.

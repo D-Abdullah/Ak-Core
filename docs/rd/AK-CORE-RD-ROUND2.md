@@ -24,16 +24,17 @@ registers:
 
 1. Round 2 widened the R&D from 608 research items to **2,656**: 24 new research files (RD-R6 to RD-R29, 2,048 items)
    on the whole path from the client's first file to a product that is live and ready for market.
-2. The owner answered **230 decision cards** in 27 rounds (R2-01 to R2-26 and R2-10b) on 2026-12-18 and
-   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-412 in three registers. **104 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
+2. The owner answered **255 decision cards** in 27 rounds (R2-01 to R2-26 and R2-10b) on 2026-12-18 and
+   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-412 in three registers. **80 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
 3. The owner set **10 rules** in their own words (Section 4) and chose their own option over the recommendation
-   **17 times** (Section 5). Every such choice is listed with its risk and the safeguard that was agreed or, where marked, is still proposed.
+   **18 times** (Section 5). Every such choice is listed with its risk and the safeguard that was agreed or, where marked, is still proposed.
 4. The largest change to the baseline is the rule **"the whole backend is finished before any UI"** (D-RD-163).
    It conflicts with the fixed baseline "design track after `DATA_FROZEN`" and needs a change request
    (CONFLICT-RD-12).
 5. 33 new conflicts are recorded (CONFLICT-RD-12 to CONFLICT-RD-44). None is resolved silently.
-6. The work adds eight proposed change-request clusters (CR-RD-07 to CR-RD-14, Section 10). The 24-week plan cannot
-   absorb them without a decision at roadmap item 5; the owner's card on a lighter 1.0 (D-RD-320) is the lever.
+6. The work adds eight proposed change-request clusters (CR-RD-07 to CR-RD-14, Section 10). The owner kept the plan
+   as it is: all 30 modules and the first client project after week 24 (D-RD-320). The 24-week plan cannot also
+   absorb the round-2 additions; where they land is card D-RD-413 and roadmap item 5 (CONFLICT-RD-32).
 
 ## 2. How to read this file
 
@@ -92,13 +93,13 @@ or configuration change.
 
 ## 5. The owner's own choices and their safeguards
 
-The owner took the recommended option on 213 cards. The 17 choices below differ from the recommendation.
+The owner took the recommended option on 237 cards. The 18 choices below differ from the recommendation.
 They are valid decisions. Each row records the risk honestly and the safeguard that keeps it bounded.
 
 | ID | Choice | Risk | Safeguard |
 |---|---|---|---|
 | D-RD-069 | The proposal stays the only commercial document; price and contract stay outside AK-Core | Acceptance, change and stop terms are not templated by AK-Core | AK-Core stores the signed proposal and acceptance summary as evidence (D-RD-053, D-RD-077) and records the project state at any stop (D-RD-217) |
-| D-RD-073 | A late client is handled case by case; no written pause rule | Idle projects hold agent capacity with no agreed restart rule | PROPOSED, open card D-RD-321: wait time measured apart from work time in the headline speed metric |
+| D-RD-073 | A late client is handled case by case; no written pause rule | Idle projects hold agent capacity with no agreed restart rule | Wait time is measured apart from work time in the headline speed metric (D-RD-321) |
 | D-RD-085 | Every question is asked, with no limit | More owner time per project | Questions arrive as choice cards with the recommendation first; architecture decisions reach the owner by exception (D-RD-089) |
 | D-RD-107 | Runs execute on the laptop plus cloud sessions | A long run stops when the laptop sleeps or loses the network | Maximum run of 8 hours with a mandatory handoff (D-RD-119); a dedicated runner stays possible by ADR (OI-07) |
 | D-RD-117 | Maintenance agents run daily and merge trivial changes automatically | Collides with "main moves only at owner gates" and "writer ≠ reviewer" | CONFLICT-RD-22 and card D-RD-410 (recommended: documentation and formatting only, into the integration branch only; version bumps wait for an independent review and the 7-day quarantine) |
@@ -113,6 +114,7 @@ They are valid decisions. Each row records the risk honestly and the safeguard t
 | D-RD-228 | Monitoring runs on the production server | Monitoring dies with the server it watches | A free external heartbeat check (D-RD-229) |
 | D-RD-230 | Staging runs on the production server | Staging load can hurt production; a server loss takes both; a Compose project is not a security boundary, so an agent with server access to deploy staging can reach production and backups (CONFLICT-RD-44) | Full isolation: separate Compose project, database, secrets, CPU and memory limits, sample data only, password, no load tests there (D-RD-231). Card D-RD-406 (recommended: agents only trigger a CI job that deploys with a separate system user) |
 | D-RD-263 | Every helper service starts on the production server, with no exception | Backups on the same server are lost with it; self-hosted email often fails delivery | A second encrypted backup copy every night to free storage in the client's account (D-RD-264): this bounds the loss to 24 hours, not to the 15-minute target (CONFLICT-RD-24, card D-RD-407). Email through a provider's free tier behind the same adapter (D-RD-265), which the owner accepted as the one exception |
+| D-RD-320 | The kernel scope stays as planned: all 30 modules, first client project after week 24 (no lighter 1.0) | Modules built before any project uses them are less certain and cost more to maintain; the plan is reported over capacity (F-11) and round 2 adds scope | Card D-RD-413 (recommended: agent safety, security and the backend-first lifecycle in 1.0; the other additions in 1.0.x). A module counts as proven only after use in a real project that reached production (D-RD-328) |
 | D-RD-267 | Admin sign-in with a passkey or a TOTP code | A TOTP code can be phished; a passkey cannot | Recovery codes or a second admin (D-RD-268); RECOMMENDATION: passkey offered first and TOTP secrets encrypted at rest |
 
 ## 6. What round 2 decided, by area
@@ -195,14 +197,12 @@ recommended option and marks the row "not answered yet". Those rows are **not de
 
 | Round | Topic | Source | Cards answered | ID range of the round (owner-rule rows included) |
 |---|---|---|---|---|
-| R2-19 | Multi-model work | RD-R22 | 0 of 11 | D-RD-307 to D-RD-317 |
-| R2-20 | Kernel updates and delivery speed | RD-R23 | 0 of 14 | D-RD-318 to D-RD-331 |
 | R2-21 | AI-native code and process | RD-R24, RD-R25 | 0 of 17 | D-RD-332 to D-RD-348 |
 | R2-22 | Self-learning | RD-R26 | 0 of 14 | D-RD-349 to D-RD-363 |
 | R2-23 | Repository structure and documentation | RD-R27 | 0 of 13 | D-RD-364 to D-RD-377 |
 | R2-24 | Developer experience and onboarding | RD-R28 | 0 of 14 | D-RD-378 to D-RD-391 |
 | R2-25 | Backend complete before UI: details | RD-R29 | 0 of 14 | D-RD-392 to D-RD-405 |
-| R2-26 | Follow-ups from the independent review | Review RV2-03..08, RV2-11 | 0 of 7 | D-RD-406 to D-RD-412 |
+| R2-26 | Follow-ups from the independent review and from owner choices | Review RV2-03..08, RV2-11; D-RD-320 | 0 of 8 | D-RD-406 to D-RD-413 |
 
 ## 7. Research inventory (round 2)
 
@@ -256,8 +256,8 @@ that uses it.
 | F-08 | Anthropic's terms bar subscription sign-in tokens in third-party tools | REPORTED (RD-R22, RD-R25), UNVERIFIED | Card D-RD-342 |
 | F-09 | Stock Caddy compresses with zstd and gzip only; Brotli needs precompressed files or a plugin | REPORTED (RD-R20) | D-RD-284 |
 | F-10 | Interactive Claude Code sessions start in automatic mode; `-p` starts in manual mode; `--bare` skips hooks and `CLAUDE.md` | REPORTED as read from the documentation (RD-R13), UNVERIFIED here; versions in the annex | CR-RD-12, setup thread |
-| F-11 | The upper effort of the current plan is about 133 days against about 125 available | REPORTED (RD-R23), INFERENCE | Card D-RD-320 |
-| F-12 | A full-merge template sync is usually abandoned by projects; a zone-based pull is the common replacement | REPORTED (RD-R23) | Card D-RD-318 |
+| F-11 | The upper effort of the current plan is about 133 days against about 125 available | REPORTED (RD-R23), INFERENCE | D-RD-320, card D-RD-413 |
+| F-12 | A full-merge template sync is usually abandoned by projects; a zone-based pull is the common replacement | REPORTED (RD-R23) | D-RD-318 |
 | F-13 | `ai/prep/PROBLEM-REGISTER.md` is not on this branch; it lives on the setup branch | VERIFIED (absent in this checkout) | CR-RD-12 |
 
 ## 9. Conflict register (continues the master file, Section 16)
@@ -283,9 +283,9 @@ that uses it.
 | CONFLICT-RD-28 | `AK-CORE.md` line 585 (Part 5) | Spec: "Whether source code is delivered is decided in the contract". Owner: the client owns the project code and receives a perpetual kernel licence with source (D-RD-074) | CR-RD-14 | minor |
 | CONFLICT-RD-29 | AK Default `AssistantChat` | The component's live-region pattern against the decided screen-reader behaviour (D-RD-207) | AK Default change request after a screen-reader test; not changed from here | minor |
 | CONFLICT-RD-30 | `AK-CORE.md` line 285 (2.2) | Spec allows static, clearly marked prototypes for client demos before the backend. Owner rule D-RD-163 forbids project UI before the backend gate | Card D-RD-403 (recommended: only the generic AK Default showcase before a contract) | major |
-| CONFLICT-RD-31 | `AK-CORE.md` lines 17, 325, 2850; decision 25 | Spec: `ak sync` merges upstream versions. Research: full merges are abandoned (F-12) | Card D-RD-318 (recommended: zone-based pull) | major |
-| CONFLICT-RD-32 | Fixed baseline (30 modules, 24 weeks); master file CONFLICT-RD-06 | Round 2 adds scope; F-11 reports the plan is already over capacity | Card D-RD-320 (recommended: a lighter 1.0); decided at roadmap item 5 | major |
-| CONFLICT-RD-33 | Fixed baseline; `AGENTS.md` roles | Grok Build is the planned executor after AK3. Research recommends no third agent unless the benchmark proves a gap | Card D-RD-312 | minor |
+| CONFLICT-RD-31 | `AK-CORE.md` lines 17, 325, 2850; decision 25 | Spec: `ak sync` merges upstream versions. Research: full merges are abandoned (F-12) | Decided by D-RD-318: zone-based pull, one PR per release, with recorded patches or an approved eject as the only ways to change kernel code in a project (D-RD-323). CR-RD-14 rewrites the `ak sync` text | major |
+| CONFLICT-RD-32 | Fixed baseline (30 modules, 24 weeks); master file CONFLICT-RD-06 | Round 2 adds scope; F-11 reports the plan is already over capacity | The owner kept the plan as it is (D-RD-320), so the baseline stands and the additions do not fit. Card D-RD-413 and roadmap item 5 decide where they land | major |
+| CONFLICT-RD-33 | Fixed baseline; `AGENTS.md` roles | Grok Build is the planned executor after AK3. Research recommends no third agent unless the benchmark proves a gap | Decided by D-RD-312: no third agent in 1.0 unless the benchmark proves a gap that Claude and Codex do not cover. CR-RD-12 changes the plan text | major |
 | CONFLICT-RD-34 | `AK-CORE.md` lines 16, 98, 329 | Spec: lower-case `readme.md` "by decision". Research recommends `README.md` everywhere | Card D-RD-367 | minor |
 | CONFLICT-RD-35 | Master file D-RD-050 | "Warn above 400 lines, label above 1000" against a block at 800 | Card D-RD-388 | minor |
 | CONFLICT-RD-36 | Master file D-RD-060 | Consumer subscriptions (Claude Max, ChatGPT Pro) used for client work against vendor terms (F-08, UNVERIFIED) | Card D-RD-342; verify the terms before any rule | major if true |
@@ -311,7 +311,7 @@ that uses it.
 ## 10. Impact on the change-request roadmap
 
 CR-RD-01 to CR-RD-06 (master file, Section 14) stay. Round 2 adds the clusters below. Effort is **not estimated**:
-an honest estimate needs the answer to card D-RD-320 and belongs to roadmap item 5.
+an honest estimate needs the answer to card D-RD-413 and belongs to roadmap item 5.
 
 | Cluster | Title | Round-2 decisions | Spec parts affected |
 |---|---|---|---|
@@ -335,7 +335,7 @@ fully answered.
    confidence labels; Section 8 lists what must be re-checked.
 2. Decisions were made on short cards. The registers keep the meaning of each chosen option; the exact normative
    wording is written in the change requests and reviewed there.
-3. 104 cards were unanswered when this version was written; the registers mark them.
+3. 80 cards were unanswered when this version was written; the registers mark them.
 4. No provider or price is fixed by this file. Tool versions named in decisions (for example the Valkey pin in
    D-RD-287) are the owner's direction; each still needs verification against the official source, an ADR and,
    where the decision says so, a spike.
