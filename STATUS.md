@@ -1,6 +1,6 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-19 03:05Z (hand-written, first version). **Source commit:** `main` at `457b706` plus pull request 5.
+> **Last updated:** 2026-12-19 03:15Z (hand-written, first version). **Source commit:** `main` after the merge of pull request 5.
 > This file is the one place to read after an absence. It is a view of the state records listed in section 8; it is
 > not a second source of truth. If it disagrees with a record, the record wins and this file is corrected.
 > Rules for this file: `docs/rd/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
@@ -21,13 +21,12 @@
 
 | # | Item | Where |
 |---|---|---|
-| 1 | Merge pull request 5 (R&D: rules of 02:30Z, rounds R2-38 and R2-39, this file) | https://github.com/D-Abdullah/Ak-Core/pull/5 |
-| 2 | Agent setup, terminal steps after Codex round 3: the update tests and Codex round 4. The adapter self-test is done (5/5 on 2026-12-19 01:52Z, commit `4476859`), although the handoff still lists it | `ai/prep/setup-redesign/HANDOFF.md`, "Update 2026-12-19 02:30Z" |
-| 3 | Register the SSH signing key on GitHub (BLK-002) | `ai/prep/HANDOFF.md`, "Open" |
-| 4 | Codex review of the R&D files on the owner's machine (pending) | `docs/rd/AK-CORE-RD-ROUND2.md` section 13 |
-| 5 | Rotate the leaked personal access token; no rotation record was found (PRB-SD-030) | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5 |
-| 6 | The other entries in the list of pending owner decisions of the setup and AK Default work (18 entries, written 2026-12-18; some are decided or done since): residual risks, model remap source, connectors, plugins, post-release steps, housekeeping and more | `ai/prep/PROBLEM-REGISTER.md` section 7 |
-| 7 | CONFLICT-SD-07 is open: CR-SD-05 row 9 needs exact text | `ai/prep/setup-redesign/CRs.md` |
+| 1 | Agent setup, terminal steps after Codex round 3: the update tests and Codex round 4. The adapter self-test is done (5/5 on 2026-12-19 01:52Z, commit `4476859`), although the handoff still lists it | `ai/prep/setup-redesign/HANDOFF.md`, "Update 2026-12-19 02:30Z" |
+| 2 | Register the SSH signing key on GitHub (BLK-002) | `ai/prep/HANDOFF.md`, "Open" |
+| 3 | Codex review of the R&D files on the owner's machine (pending) | `docs/rd/AK-CORE-RD-ROUND2.md` section 13 |
+| 4 | Rotate the leaked personal access token; no rotation record was found (PRB-SD-030) | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5 |
+| 5 | The other entries in the list of pending owner decisions of the setup and AK Default work (18 entries, written 2026-12-18; some are decided or done since): residual risks, model remap source, connectors, plugins, post-release steps, housekeeping and more | `ai/prep/PROBLEM-REGISTER.md` section 7 |
+| 6 | CONFLICT-SD-07 is open: CR-SD-05 row 9 needs exact text | `ai/prep/setup-redesign/CRs.md` |
 
 ### Waiting for a client
 
@@ -76,9 +75,8 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 (D-RD-32
 
 ## 5. Open pull requests
 
-| Pull request | Content | State |
-|---|---|---|
-| 5 | R&D: owner rules of 2026-12-19 02:30Z, rounds R2-38 and R2-39, this status file | Waiting for the owner's merge |
+None, other than the pull request that carries this update. Pull requests 3, 4 and 5 are merged (2026-12-19). The live
+list is on GitHub; a waiting pull request is also announced to the owner at once (D-RD-528).
 
 ## 6. Known risks carried now
 
