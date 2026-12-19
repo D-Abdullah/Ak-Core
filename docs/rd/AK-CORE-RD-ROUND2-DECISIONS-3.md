@@ -355,23 +355,23 @@ Answered 02:02Z-02:19Z. Research: Owner rules D-RD-417 and D-RD-422; RD-R23.
 
 ## R2-34 — AK Default 2.0 and the design standard
 
-Answered 02:05Z-. Research: Owner rule D-RD-436; RD-R9, RD-R10.
+Answered 02:05Z-02:23Z. Research: Owner rule D-RD-436; RD-R9, RD-R10.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-490 | Who picks the ten reference products | The author proposes fifteen from different fields with a reason each; the owner picks ten | Card posted, not answered yet (recommended option shown) |
-| D-RD-491 | Character of AK Default 2.0 | Quiet premium: generous space, strong typography, few deliberate colours and precise motion; it takes any client theme easily | Card posted, not answered yet (recommended option shown) |
-| D-RD-492 | Default motion level | Purposeful micro-interactions and smooth transitions, with three signature moments per product; cinematic effects on marketing pages only | Card posted, not answered yet (recommended option shown) |
-| D-RD-493 | Dark mode | Light and dark from the start: every component and pattern is designed and checked in both | Card posted, not answered yet (recommended option shown) |
-| D-RD-494 | Arabic and right-to-left support | First class: every component is checked right-to-left, and the Arabic typeface is tuned with the Latin one in size and line height | Card posted, not answered yet (recommended option shown) |
-| D-RD-495 | Ready page patterns in 2.0 | Twelve core patterns: landing, pricing, sign-in, onboarding, dashboard, table, detail, form, settings, empty and error states, checkout and assistant chat | Card posted, not answered yet (recommended option shown) |
-| D-RD-496 | Design score required of the reference pages | At least 90 of 100, and no loss in a blind comparison against the reference products | Card posted, not answered yet (recommended option shown) |
-| D-RD-497 | Source of images and illustrations | One illustration style of AK Default's own, reviewed before publication, with a licence record; no repeated stock images | Card posted, not answered yet (recommended option shown) |
-| D-RD-498 | Typefaces | Open-licence variable families, one Latin and one Arabic, self-hosted with the product | Card posted, not answered yet (recommended option shown) |
-| D-RD-499 | Limits of a client theme on AK Default | Tokens only: colour, type, radius, spacing and motion level. A component's structure changes through a change request to AK Default | Card posted, not answered yet (recommended option shown) |
-| D-RD-500 | Charts | Inside 2.0: chart tokens and one pinned library with checked colours and screen-reader support | Card posted, not answered yet (recommended option shown) |
-| D-RD-501 | Moving projects from 1.x to 2.0 | A migration guide and automated transforms ship with 2.0; 1.x receives fixes for 6 months | Card posted, not answered yet (recommended option shown) |
-| D-RD-502 | The owner's review of AK Default 2.0 | Three batches with exact points: foundations, then components, then patterns | Card posted, not answered yet (recommended option shown) |
+| D-RD-490 | Who picks the ten reference products | The author proposes fifteen from different fields with a reason each; the owner picks ten | Recommended |
+| D-RD-491 | Character of AK Default 2.0 | Quiet premium: generous space, strong typography, few deliberate colours and precise motion; it takes any client theme easily | Recommended |
+| D-RD-492 | Default motion level | Purposeful micro-interactions and smooth transitions, with three signature moments per product; cinematic effects on marketing pages only | Recommended |
+| D-RD-493 | Dark mode | Light and dark from the start: every component and pattern is designed and checked in both | Recommended |
+| D-RD-494 | Arabic and right-to-left support | First class: every component is checked right-to-left, and the Arabic typeface is tuned with the Latin one in size and line height | Recommended |
+| D-RD-495 | Ready page patterns in 2.0 | Twelve core patterns: landing, pricing, sign-in, onboarding, dashboard, table, detail, form, settings, empty and error states, checkout and assistant chat | Recommended |
+| D-RD-496 | Design score required of the reference pages | At least 90 of 100, and no loss in a blind comparison against the reference products | Recommended |
+| D-RD-497 | Source of images and illustrations | One illustration style of AK Default's own, reviewed before publication, with a licence record; no repeated stock images | Recommended |
+| D-RD-498 | Typefaces | Open-licence variable families, one Latin and one Arabic, self-hosted with the product | Recommended |
+| D-RD-499 | Limits of a client theme on AK Default | Tokens only: colour, type, radius, spacing and motion level. A component's structure changes through a change request to AK Default | Recommended |
+| D-RD-500 | Charts | Inside 2.0: chart tokens and one pinned library with checked colours and screen-reader support | Recommended |
+| D-RD-501 | Moving projects from 1.x to 2.0 | A migration guide and automated transforms ship with 2.0; 1.x receives fixes for 6 months | Recommended |
+| D-RD-502 | The owner's review of AK Default 2.0 | Three batches with exact points: foundations, then components, then patterns | Recommended |
 
 ## R2-35 — Follow-ups to the payments round
 
@@ -389,4 +389,12 @@ Answered 02:13Z-. Research: D-RD-478; D-RD-450; F-20.
 |---|---|---|---|
 | D-RD-504 | How changes reach main in a client repository without branch protection | The bot merges through one merge command that checks the same conditions itself (required checks green, the other model's review passed, no protected path touched); a nightly audit reports any commit that reached main another way. The conditions are enforced by the tooling, not by GitHub | Card posted, not answered yet (recommended option shown) |
 
-IDs in this file: D-RD-280 to D-RD-504.
+## R2-37 — Follow-ups to the AK Default 2.0 round
+
+Answered 02:23Z-. Research: D-RD-496; D-RD-046.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-505 | Design score of AK Default 2.0 reference pages against the project thresholds | The key patterns (landing, pricing, onboarding) reach at least 92, the threshold D-RD-046 sets for key pages in projects; the other patterns reach at least 90; the blind comparison applies to all | Card posted, not answered yet (recommended option shown) |
+
+IDs in this file: D-RD-280 to D-RD-505.
