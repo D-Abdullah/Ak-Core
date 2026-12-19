@@ -7,7 +7,48 @@
 - Codex review findings F-01..F-06 fixed (e17c7fa); independent review A1-A7 fixed (24ec9c7, 26/26 tests, mutation
   check); CR-SD-09 rev 2 (b10f91f) waits for owner decisions Q1-Q3. Pending: owner's Codex review of 945f3d4..b10f91f.
 
-## Update 2026-12-19 02:30Z — Codex round 3 fixed (resume here)
+## Update 2026-12-19 03:35Z — Codex round 6 fixed; main merged; closing PR (resume here)
+
+Codex round 6: 6 findings (1 blocker, 2 major, 3 minor), triage `ai/prep/reviews/triage-CR-SD-09-round6-20261219.md`,
+all fixed or recorded. Owner terminal (03:22Z): update tests 35/35 (round 5 code), push to 5a82ba0. PR 3 was merged
+~02:28Z, so `origin/main` (5b78a3d) is merged into this branch and STATUS.md updated (D-RD-524). Evidence in session:
+test-unattended.sh 121/121.
+
+Owner next (plain terminal, repository root):
+1. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -12`
+2. `git push`, then open the draft PR from `claude/project-thread-gg6s06` to `main` (owner tool:
+   `tooling/agents/open-draft-pr.sh`, or the GitHub page), review and merge it: that closes roadmap step 1.
+
+## Update 2026-12-19 03:15Z — Codex round 5 fixed
+
+Codex round 5: 9 findings (1 blocker, 5 major, 3 minor), triage `ai/prep/reviews/triage-CR-SD-09-round5-20261219.md`.
+All fixed or recorded. Evidence in session: test-unattended.sh 121/121, undo smoke test. Adapter unchanged (selftest
+still valid). Owner update tests earlier: 31/31 (round 4); now 35 checks.
+
+Owner next (plain terminal, repository root):
+1. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -45`
+2. `tooling/agents/run-codex-review.sh diff 4a9de1b "CR-SD-09 round 5 fixes"`, then push
+3. Step 1 PR: the setup PR (PR 3) was merged by the owner ~02:28Z (coordinator, 03:09Z). The commits after it
+   (4a9de1b onward) need a new PR from main, together with the STATUS.md update (decision D-RD-524).
+
+## Update 2026-12-19 02:45Z — Codex round 4 handled; real unattended runs locked
+
+Codex round 4: 10 findings (2 blocker, 5 major, 3 minor), `ai/prep/reviews/codex-review-20261219T021559Z-563276.json`,
+triage `ai/prep/reviews/triage-CR-SD-09-round4-20261219.md`. Owner decision: fix the concrete bugs, lock real runs until
+an isolation ADR before AK0 (CR-SD-09 4.2b), one last Codex round on the fixes, then close step 1. Fix commit b1c82d8.
+Evidence in session: test-unattended.sh 120/120. test-update-agent-setup.sh needs the owner terminal (root-owned zstd).
+The review adapter did not change in this round, so the selftest stays valid.
+
+Owner next (plain terminal, repository root):
+1. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -40`
+2. `tooling/agents/run-codex-review.sh diff 4476859 "CR-SD-09 round 4 fixes and launcher lock"`, then push
+3. Step 1 PR: confirm on GitHub whether the setup PR (draft, opened 2026-12-17) is open or already merged; the
+   remaining commits then go to that PR or to a new PR from main.
+
+## Update 2026-12-19 02:30Z — Codex round 3 fixed
+
+Done since (owner terminal 2026-12-19 ~02:27Z): update tests 28/28, adapter selftest 5/5 (commit 4476859),
+Codex round 4, push. The owner steps below are historical.
 
 Codex round 3: 10 findings (3 blocker, 6 major, 1 minor), `ai/prep/reviews/codex-review-20261219T011024Z-28209.json`,
 triage `ai/prep/reviews/triage-CR-SD-09-round3-20261219.md`. Owner chose "harden patterns again" (my recommendation,

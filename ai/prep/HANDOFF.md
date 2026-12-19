@@ -9,8 +9,15 @@ AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1
 1. **Agent setup closed** — global and project Claude Code + Codex configuration for three working modes (AI-native,
    owner as senior engineer, team of developers; solo or team): validator `fails=0`, harness `fail=0`, Codex review of
    the fixes, CR-SD-09 (unattended runs between owner gates, global operating model) decided and applied, PR merged.
-   State: `ai/prep/setup-redesign/HANDOFF.md` (latest: 2026-12-19 02:30Z, Codex round 3 fixed; waiting on owner
-   terminal steps: update tests, selftest, Codex round 4).
+   State: `ai/prep/setup-redesign/HANDOFF.md` (latest: 2026-12-19 03:35Z, Codex round 6 fixed, main merged; real
+   unattended runs locked until an isolation ADR; waiting on owner: update tests, closing PR).
+1b. **Merge pipeline (owner decision 2026-12-19 ~02:25Z, question window: "separate step 1b")** — CI workflows,
+   public-repo safeguards and bot auto-merge (R&D proposal CR-RD-15, `docs/rd/AK-CORE-RD-ROUND2.md` 6.7 on branch
+   `claude/project-thread-0t9au6`). Starts only after step 1 closes, CR-RD-15 is approved, and a change request amends
+   the no-merge rules (global `~/.claude/CLAUDE.md` Safety and `rules/operating-model.md` phase 3, both sourced from
+   `tooling/claude/global/`; the AGENTS.md roles table for Codex) and CR-SD-09 4.2a (local-only unattended runs).
+   AGENTS.md rule 4 (owner-only gate approvals) stays unchanged (citation corrected 2026-12-19, Codex round 5 F-08). CONFLICT-RD-50 (private
+   client repos on the free plan have no branch protection) must be resolved first.
 2. **AK Default closed completely** (all open findings, 1.0.x release).
 3. **Foundational document standards** — best-practice standards, patterns and templates for the raw material of every
    project: BRS, PRD, SRS, TRD (and client file, ADRs).

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | CR-SD-09 |
-| Status | Rev 3 (4.2a): local-only unattended runs, owner decision 2026-12-19 00:30Z. APPROVED by owner 2026-12-18 19:47Z (rev 2), answers Q1 (a), Q2 (a), Q3 (a) as recommended (owner, thread: "done ... continue with your best recommendations", reply to the Q1-Q3 message). Implementation IN PROGRESS; protected files stay owner-apply. Nothing is applied until the owner approves; protected files (`CLAUDE.md`, `.claude/settings*.json`, `AK-CORE.md` normative parts) stay owner-apply |
+| Status | Rev 4 (4.2b): real unattended runs LOCKED until an isolation ADR before AK0, owner decision 2026-12-19 ~02:35Z. Rev 3 (4.2a): local-only unattended runs, owner decision 2026-12-19 00:30Z. APPROVED by owner 2026-12-18 19:47Z (rev 2), answers Q1 (a), Q2 (a), Q3 (a) as recommended (owner, thread: "done ... continue with your best recommendations", reply to the Q1-Q3 message). Implementation IN PROGRESS; protected files stay owner-apply. Nothing is applied until the owner approves; protected files (`CLAUDE.md`, `.claude/settings*.json`, `AK-CORE.md` normative parts) stay owner-apply |
 | Requested by | Owner, project chat 2026-12-18 19:20Z–19:27Z |
 | Affects | `AK-CORE.md` 24.3, 24.8, 26.1 (DESIGN-APPROVED inputs); `tooling/claude/global/settings.baseline.json`; `tooling/claude/global/CLAUDE.md` (+ new global rule file); `tooling/codex/AGENTS.md`; `.claude/settings.json` (ask→allow for the Codex adapters); new launcher `tooling/agents/run-unattended.sh`; validator AC-10 (new) |
 | Depends on | AC-05 hardened (`sandbox.failIfUnavailable: true`), validator `fails=0`, Codex review 2026-12-18 findings F-01..F-06 fixed |
@@ -112,6 +112,29 @@ grant in 4.2. Changes:
 - Residual risks: a team member pushing to origin during a run also stops it (REMOTE_CHANGED, a safe false positive);
   the JSON field names `total_cost_usd`/`num_turns` and the Codex sandbox grants stay ASSUMPTIONS until the live AC-10
   run.
+
+### 4.2b Rev 4 (owner decision 2026-12-19 ~02:35Z, question window): real runs locked until an isolation ADR
+
+Trigger: Codex rounds 2-4 (14, 10 and 10 findings). Each round found a new way past the PreToolUse guard (path-invoked
+tools, then shell wildcards and quoted directories with spaces): matching command text is defence in depth, not a
+security boundary. The owner chose "fix the 8 concrete bugs, lock the launcher, close step 1" over another hardening
+round or removing the mode. Changes:
+
+- `run-unattended.sh` refuses every real run (exit 3) as its first check, before any other step (moved there in Codex
+  round 5 F-06); `--dry-run` still checks every precondition. The
+  guard, approver and launcher stay in the repository as reviewed, tested building blocks.
+- Unlock conditions (all required; Codex round 5 F-05):
+  1. an ADR, before AK0, chooses the isolated environment (for example a separate OS user or a container);
+  2. the launcher ENFORCES that environment at start and refuses otherwise: it runs as a user other than the owner,
+     no GitHub/GitLab credential is reachable (no `gh`/`glab` login, no git credential helper or stored credentials, no
+     SSH agent socket, no readable SSH keys), and the owner's home is not writable;
+  3. tests execute those refusals (one per check) and a live run records evidence that publication fails from inside
+     the environment;
+  4. an independent review (Codex) of the unlock change, and the owner's approval of it.
+  Removing the lock without 2-4 is not an unlock. Until then the round-4 guard findings (wildcards, quoted directories) stay open by design and
+  are recorded in `ai/prep/reviews/triage-CR-SD-09-round4-20261219.md`.
+- The update/undo journal moved to format 2 (header, entry before the write, `ok` after it); undo acts only on
+  confirmed entries and still reads legacy journals.
 
 ### 4.3 Settings deltas (owner-apply)
 

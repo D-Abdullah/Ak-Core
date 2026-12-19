@@ -1,6 +1,6 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-19 03:05Z (hand-written, first version). **Source commit:** `main` at `457b706` plus pull request 5.
+> **Last updated:** 2026-12-19 03:35Z (hand-written; agent-setup rows by the setup session). **Source commit:** `main` at `5b78a3d` plus the agent-setup pull request after pull request 3.
 > This file is the one place to read after an absence. It is a view of the state records listed in section 8; it is
 > not a second source of truth. If it disagrees with a record, the record wins and this file is corrected.
 > Rules for this file: `docs/rd/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
@@ -21,8 +21,8 @@
 
 | # | Item | Where |
 |---|---|---|
-| 1 | Merge pull request 5 (R&D: rules of 02:30Z, rounds R2-38 and R2-39, this file) | https://github.com/D-Abdullah/Ak-Core/pull/5 |
-| 2 | Agent setup, terminal steps after Codex round 3: the update tests and Codex round 4. The adapter self-test is done (5/5 on 2026-12-19 01:52Z, commit `4476859`), although the handoff still lists it | `ai/prep/setup-redesign/HANDOFF.md`, "Update 2026-12-19 02:30Z" |
+| 1 | Review and merge the agent-setup pull request that carries Codex rounds 4-6 (opened from branch `claude/project-thread-gg6s06` after pull request 3). Pull request 5 is merged | `ai/prep/setup-redesign/HANDOFF.md`, latest "Update" |
+| 2 | Agent setup: owner terminal checks of the round-6 fixes (update tests) and the decision to close step 1 with that pull request. Done on the owner's machine: update tests 35/35 (round 5), adapter self-test 5/5 (commit `4476859`) | `ai/prep/setup-redesign/HANDOFF.md`, latest "Update" |
 | 3 | Register the SSH signing key on GitHub (BLK-002) | `ai/prep/HANDOFF.md`, "Open" |
 | 4 | Codex review of the R&D files on the owner's machine (pending) | `docs/rd/AK-CORE-RD-ROUND2.md` section 13 |
 | 5 | Rotate the leaked personal access token; no rotation record was found (PRB-SD-030) | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5 |
@@ -35,9 +35,12 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 (D-RD-32
 
 ### Next three steps
 
-1. Close roadmap step 1: finish the agent setup checks (update tests, Codex round 4).
-   The pull-request pipeline with automatic merge is decided to be built with this step (D-RD-447), but it is not
-   in the roadmap record yet and it is blocked until change request CR-RD-15 is drafted, reviewed and approved
+1. Close roadmap step 1: merge the agent-setup pull request after Codex rounds 4-6. Real unattended runs are locked
+   until an isolation ADR before AK0 (CR-SD-09 4.2b, owner decision 2026-12-19).
+   The pull-request pipeline with automatic merge: the owner decided on 2026-12-19 ~02:25Z (question window in the
+   setup thread) to make it a separate roadmap step 1b after step 1, recorded in `ai/prep/HANDOFF.md`. CONFLICT:
+   D-RD-447 says it is built with step 1; the later owner answer is recorded here, the R&D record still needs the
+   matching update. Step 1b is blocked until change request CR-RD-15 is drafted, reviewed and approved
    (CONFLICT-RD-47). No CI workflow exists today.
 2. Close roadmap step 2: AK Default 1.0.1 (known issues K-01, K-02, K-06, K-07; K-08 is deferred to 1.0.x), then
    plan AK Default 2.0.
@@ -48,7 +51,7 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 (D-RD-32
 
 | Step | Content | Status | Detail |
 |---|---|---|---|
-| 1 | Agent setup closed: global and project Claude Code and Codex configuration | In progress, review rounds | Pull request 3 merged into `main` on 2026-12-19. Validator `fails=0` on the owner's machine (2026-12-19 01:04Z). Codex round 3: ten findings, all fixed; round 4 not run yet. |
+| 1 | Agent setup closed: global and project Claude Code and Codex configuration | In progress, closing pull request | Pull request 3 merged into `main` on 2026-12-19. Validator `fails=0` on the owner's machine (2026-12-19 01:04Z). Codex rounds 3-6: 10, 10, 9, 6 findings; all fixed or recorded (triage files in `ai/prep/reviews/`). Real unattended runs locked (CR-SD-09 4.2b). |
 | 2 | AK Default closed completely | Paused until step 1 closes | 1.0.0 released on 2026-12-14 (tag `ak-default-v1.0.0`). Open for 1.0.1: K-01, K-02, K-06, K-07. K-08 is deferred to 1.0.x. Version 2.0 is decided in the R&D (round R2-34), not started. |
 | 3 | Standards for the foundational documents (BRS, PRD, SRS, TRD, client file, ADRs) | Not started | Decisions exist in the R&D (rounds R2-01, R2-02, R2-31). |
 | 4 | Page-map prompt standards and a master prompt per platform | Not started | Decisions exist in the R&D (rounds R2-05, R2-06, R2-07). |
@@ -87,7 +90,7 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 (D-RD-32
 | No CI workflows exist yet, so nothing checks a pull request automatically | F-14 in the R&D supplement |
 | The plan was already over capacity before round 2 added work | F-11, CONFLICT-RD-32 |
 | The repository is public: kernel code, guard rules and agent instructions are visible | D-RD-444, D-RD-477 |
-| Codex review rounds on the setup have not converged to zero findings | `ai/prep/setup-redesign/HANDOFF.md` |
+| Codex review rounds on the setup have not converged to zero findings (14, 10, 10, 9, 6); since the run lock no finding concerns publication | `ai/prep/reviews/triage-CR-SD-09-round*.md` |
 
 ## 7. How this file is kept
 

@@ -16,3 +16,5 @@ ai/CHECKPOINT.md
 node_modules/
 # Adapter run logs (may contain reviewed material); evidence copies go to ai/prep/evidence or ai/reviews
 ai/runs/
+# Release build archives: published as GitHub Release assets with SHA256SUMS, never committed (PRB-DS-016)
+/ak-default-*.tar.gz

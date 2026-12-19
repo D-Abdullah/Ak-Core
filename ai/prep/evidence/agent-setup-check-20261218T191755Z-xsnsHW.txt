@@ -1,0 +1,10 @@
+# check-agent-setup 20261218T191755Z
+# home=~ (real home) project=<repo> repo_head=945f3d4
+# claude=<opaque:84b0519d> codex=<opaque:61210827>
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: checked; files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 3 settings file(s)
+AC-03  PASS     enabled plugins = PINNED entries with matching installed revisions; MCP definitions equal the canonical files; no per-project MCP; claude plugin list: checked (built-in plugins shipped with the CLI: 9, not scored); not enabled: superpowers@claude-plugins-official:TRIAL-pending(disabled) frontend-design@claude-plugins-official:TRIAL-pending(disabled) typescript-lsp@claude-plugins-official:TRIAL-pending(disabled) security-guidance@claude-plugins-official:TRIAL-pending(disabled) code-review@claude-plugins-official:TRIAL-pending(disabled) ponytail@ponytail:TRIAL-pending(disabled)
+AC-04  PASS     outputStyle=ak-report, style file present
+AC-05  FAIL     allowUnsandboxedCommands=true in a settings scope (8d48c212) effective allowUnsandboxedCommands is true
+AC-06  PASS     repository guard: guard self-test: pass=272 fail=0;registered exactly once, synchronous, in hooks.PreToolUse[matcher=Bash];project hooks (committed): hook tests: 205 passed, 0 failed
+AC-07  PENDING  files equal the repository, base security keys match, no MCP; rule probes executed; open: adapter isolation selftest (tooling/agents/selftest/run-selftest.sh 5/5 + isolation) is required before readiness; MANUAL after codex login
