@@ -213,20 +213,20 @@ Answered 01:10Z-01:15Z. Research: RD-R29.
 
 ## R2-26 — Follow-ups from the independent review and from owner choices
 
-Research: Review RV2-03..08, RV2-11; owner choices in R2-20 and R2-21.
+Answered 00:10Z-01:23Z. Research: Review RV2-03..08, RV2-11; owner choices in R2-20 and R2-21.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-406 | Staging deploy path on the production server | A restricted path: the agent only triggers a CI job; the job deploys with a separate operating-system user that sees the staging project only. No server shell, no access to production or backups | Card posted, not answered yet (recommended option shown) |
-| D-RD-407 | Off-server database copy | Continuous: the write-ahead log is shipped encrypted to the free storage in the client's account, with the key kept off the server. Worst-case loss 15 minutes even if the server is lost | Card posted, not answered yet (recommended option shown) |
-| D-RD-408 | Hosted agent runtime: conditions | Present in the kernel but off per project until it passes: isolation per session, no production credentials, registry tools only, the budget caps, and the same evaluations | Card posted, not answered yet (recommended option shown) |
-| D-RD-409 | Real personal data without an agreement | AK-Core ships a ready data-processing agreement template. Before any real personal data the client signs it or signs a recorded written waiver | Card posted, not answered yet (recommended option shown) |
-| D-RD-410 | What daily maintenance agents merge alone | Documentation links, formatting and generated indexes only, and only into the integration branch. Version bumps wait for an independent review and the 7-day quarantine | Card posted, not answered yet (recommended option shown) |
-| D-RD-411 | Assistant memory lifetime | Entries expire 6 months after last use. A notice at the first save; sensitive data is not stored; evaluation cases are cleaned of names | Card posted, not answered yet (recommended option shown) |
-| D-RD-412 | Preview feedback button | Works on the owner's password-protected preview server only and is disabled in the ZIP. Text is validated and length-limited, and the owner reviews it before agents see it | Card posted, not answered yet (recommended option shown) |
-| D-RD-413 | Where round-2 additions land in the plan | Agent safety, security and the backend-first lifecycle enter 1.0; the other additions land in 1.0.x after week 24 | Card posted, not answered yet (recommended option shown) |
-| D-RD-414 | Wording of AI-use disclosure to the client | One fixed short clause in the proposal's standard terms: AI tools are used, training on the client's data is off, the vendor's warranty does not pass to the client. Details only when the client asks | Card posted, not answered yet (recommended option shown) |
-| D-RD-415 | Safeguards for personal AI subscriptions on client work | A mandatory checklist: training off with stored evidence, no secrets and no real personal data in sessions, a dated check of the vendor's terms at every plan or terms change, and a commercial account when a client contract requires it | Card posted, not answered yet (recommended option shown) |
-| D-RD-416 | Entry conditions for a marketplace item | After an independent recorded review the item is pinned by version and content hash and added to the repository allowlist by CR; every update is reviewed again. Nothing installs itself in a governed session | Card posted, not answered yet (recommended option shown) |
+| D-RD-406 | Staging deploy path on the production server | A restricted path: the agent only triggers a CI job; the job deploys with a separate operating-system user that sees the staging project only. No server shell, no access to production or backups | Recommended |
+| D-RD-407 | Off-server database copy | Continuous: the write-ahead log is shipped encrypted to the free storage in the client's account, with the key kept off the server. Worst-case loss 15 minutes even if the server is lost | Recommended |
+| D-RD-408 | Hosted agent runtime: conditions | Present in the kernel but off per project until it passes: isolation per session, no production credentials, registry tools only, the budget caps, and the same evaluations | Recommended |
+| D-RD-409 | Real personal data without an agreement | AK-Core ships a ready data-processing agreement template. Before any real personal data the client signs it or signs a recorded written waiver | Recommended |
+| D-RD-410 | What daily maintenance agents merge alone | Documentation links, formatting and generated indexes only, and only into the integration branch. Version bumps wait for an independent review and the 7-day quarantine | Recommended |
+| D-RD-411 | Assistant memory lifetime | Entries expire 6 months after last use. A notice at the first save; sensitive data is not stored; evaluation cases are cleaned of names | Recommended |
+| D-RD-412 | Preview feedback button | Works on the owner's password-protected preview server only and is disabled in the ZIP. Text is validated and length-limited, and the owner reviews it before agents see it | Recommended |
+| D-RD-413 | Where round-2 additions land in the plan | Everything enters 1.0: all round-2 additions land inside 1.0 and the duration grows beyond 24 weeks. The new duration is calculated when the master plan is rewritten | **Owner's own choice** |
+| D-RD-414 | Wording of AI-use disclosure to the client | One fixed short clause in the proposal's standard terms: AI tools are used, training on the client's data is off, the vendor's warranty does not pass to the client. Details only when the client asks | Recommended |
+| D-RD-415 | Safeguards for personal AI subscriptions on client work | A mandatory checklist: training off with stored evidence, no secrets and no real personal data in sessions, a dated check of the vendor's terms at every plan or terms change, and a commercial account when a client contract requires it | Recommended |
+| D-RD-416 | Entry conditions for a marketplace item | After an independent recorded review the item is pinned by version and content hash and added to the repository allowlist by CR; every update is reviewed again. Nothing installs itself in a governed session | Recommended |
 
 IDs in this file: D-RD-280 to D-RD-416.
