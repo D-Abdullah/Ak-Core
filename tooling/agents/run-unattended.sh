@@ -41,6 +41,10 @@ REPO="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "run-unattended: n
 cd "$REPO" || exit 3
 CFG=tooling/agents/unattended.config.json
 refuse() { echo "run-unattended: refused: $*" >&2; exit 3; }
+# LOCK (owner decision 2026-12-19, CR-SD-09 4.2b): matching command text is not a security boundary. Every real run is
+# refused here, before any other step, until the unlock conditions in CR-SD-09 4.2b are met by a reviewed change.
+# --dry-run still checks every precondition.
+(( DRY )) || refuse "real runs are locked until the isolation ADR and its enforced checks (CR-SD-09 4.2b); use --dry-run to check the preconditions"
 for b in jq git claude timeout sha256sum cmp; do command -v "$b" >/dev/null 2>&1 || refuse "missing $b"; done
 BUD="$(jq -er '.max_budget_usd | select(type=="number" and . > 0)' "$CFG" 2>/dev/null)" || refuse "max_budget_usd not set in $CFG"
 TURNS="$(jq -er '.max_turns | select(type=="number" and . > 0 and floor == .)' "$CFG" 2>/dev/null)" || refuse "max_turns not set in $CFG"
@@ -87,14 +91,17 @@ g="$(gate_state)"; [[ "$g" == OK ]] || refuse "not runnable: $g"
 # Remote: exactly origin, one URL, nothing rewriting pushes or URLs (Codex re-review F-04).
 [[ "$(git remote)" == origin ]] || refuse "the repository must have exactly one remote, origin"
 [[ "$(git config --get-all remote.origin.url | wc -l)" == 1 ]] || refuse "origin must have exactly one URL"
-[[ -z "$(git config --get-regexp '^(remote\.origin\.(push|pushurl|mirror|receivepack)|url\..*|core\.hookspath)$')" ]] \
-  || refuse "push or URL rewriting configuration is present (remote.origin.push/pushurl/mirror/receivepack, url.*, core.hooksPath)"
+git config --get-regexp '^(remote\.origin\.(push|pushurl|mirror|receivepack)|url\..*|core\.hookspath)$' >/dev/null 2>&1; rc=$?
+(( rc == 1 )) || { (( rc == 0 )) && refuse "push or URL rewriting configuration is present (remote.origin.push/pushurl/mirror/receivepack, url.*, core.hooksPath)"
+  refuse "cannot read the git configuration"; }
 URL0="$(git config --get remote.origin.url)" || refuse "cannot read origin's URL"
 [[ "$URL0" =~ ^(https://|ssh://|git@[A-Za-z0-9.-]+:|/) ]] || refuse "origin's URL must be absolute (https://, ssh://, git@host: or an absolute path)"
-remote_conf() { # every configuration line (with its origin file) that can change where git talks to; fails when unreadable
-  local all; all="$(git config --list --show-origin 2>/dev/null)" || return 1
-  [[ -n "$all" ]] || return 1
-  grep -iE $'\t(remote|url|branch|include|includeif)\.|\tcore\.hookspath=' <<<"$all"; return 0
+remote_conf() { # the configuration lines (with their origin file) that can change where git talks to. Fails when git
+  # cannot answer (exit other than 0) or when nothing matches: origin's URL always matches (Codex round 5 F-04).
+  local out rc
+  out="$(git config --show-origin --get-regexp '^(remote|url|branch|include|includeif)\.|^core\.hookspath$' 2>/dev/null)"; rc=$?
+  (( rc == 0 )) && [[ -n "$out" ]] || return 1
+  printf '%s\n' "$out"
 }
 conf_digest() { local c; c="$(remote_conf)" || return 1; printf '%s\n' "$c" | sha256sum | cut -d' ' -f1; }
 CONF0="$(conf_digest)" || refuse "cannot read the git configuration"
@@ -162,10 +169,7 @@ if (( DRY )); then
     "$BR" "$LC" "$BUD" "$TURNS" "$RUNS" "$CV" "$OVL"
   exit 0
 fi
-# LOCK (owner decision 2026-12-19, CR-SD-09 4.2b): matching command text is not a security boundary. Real runs stay
-# refused until an ADR, before AK0, chooses an isolated environment without GitHub credentials and this lock is removed
-# by a reviewed change. The dry run above still checks every precondition.
-refuse "real runs are locked until the isolation ADR (CR-SD-09 4.2b); use --dry-run to check the preconditions"
+refuse "real runs are locked (CR-SD-09 4.2b; second check, see the lock at the top)"
 echo "run-unattended: starting on $BR (budget USD $BUD, $TURNS turns, up to $RUNS invocations, local only)"
 spent=0; used=0; i=0; final=4; status=""
 while :; do

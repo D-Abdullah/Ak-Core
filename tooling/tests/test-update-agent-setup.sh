@@ -91,7 +91,17 @@ mkdir -p "$B3/20000101T000003Z"; printf 'ak-setup-journal 2\ncreate\t%s\t644\t.c
 chk "undo ignores a torn last journal line" bash -c 'bash "$1" --home "$2" 20000101T000003Z > "$3" 2>&1; grep -q "incomplete" "$3" && [[ -e "$2/.claude/rules/foreign.md" ]]' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/undo4.out"
 # Round 4 F-09: a legacy journal (written after each successful write, no mode) is still usable.
 mkdir -p "$B3/20000101T000004Z"; printf 'create\t%s\t.claude/rules/foreign.md\n' "$fd" > "$B3/20000101T000004Z.journal"
-chk "undo accepts a legacy journal and removes the created file (exit 0)" bash -c 'bash "$1" --home "$2" 20000101T000004Z > "$3" 2>&1; [[ $? == 0 && ! -e "$2/.claude/rules/foreign.md" ]] && grep -q "legacy journal" "$3"' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/undo5.out"
+chk "undo reports a legacy entry without changing it (mode unknown, exit 66; round 5 F-03)" bash -c 'bash "$1" --home "$2" 20000101T000004Z > "$3" 2>&1; [[ $? == 66 && -e "$2/.claude/rules/foreign.md" ]] && grep -q "legacy entry, mode unknown" "$3"' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/undo5.out"
+chk "undo --legacy-ignore-mode removes the legacy-created file (exit 0)" bash -c 'bash "$1" --legacy-ignore-mode --home "$2" 20000101T000004Z > "$3" 2>&1; [[ $? == 0 && ! -e "$2/.claude/rules/foreign.md" ]]' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/undo5.out"
+# Round 5 F-02: round-3 journals (headerless, with mode, written before each write) count only when "end" is present.
+printf 'foreign\n' > "$H/.claude/rules/foreign.md"; chmod 644 "$H/.claude/rules/foreign.md"
+mkdir -p "$B3/20000101T000005Z"; printf 'create\t%s\t644\t.claude/rules/foreign.md\n' "$fd" > "$B3/20000101T000005Z.journal"
+chk "undo: round-3 journal without 'end' -> CONFLICT, file kept" bash -c 'bash "$1" --home "$2" 20000101T000005Z >/dev/null 2>&1; [[ $? == 66 && -e "$2/.claude/rules/foreign.md" ]]' _ "$R/tooling/undo-agent-setup.sh" "$H"
+printf 'end\n' >> "$B3/20000101T000005Z.journal"
+chk "undo: round-3 journal with 'end' -> created file removed (exit 0)" bash -c 'bash "$1" --home "$2" 20000101T000005Z >/dev/null 2>&1; [[ $? == 0 && ! -e "$2/.claude/rules/foreign.md" ]]' _ "$R/tooling/undo-agent-setup.sh" "$H"
+# Round 5 F-07: a torn last line of a legacy journal is an unresolved write, reported as a conflict.
+mkdir -p "$B3/20000101T000006Z"; printf 'create\t%s\t.claude/rules/foreig' "$fd" > "$B3/20000101T000006Z.journal"
+chk "undo: torn legacy record -> CONFLICT (exit 66)" bash -c 'bash "$1" --home "$2" 20000101T000006Z > "$3" 2>&1; [[ $? == 66 ]] && grep -q "cannot be identified" "$3"' _ "$R/tooling/undo-agent-setup.sh" "$H" "$S/undo6.out"
 upd >/dev/null 2>&1
 # A manifest that differs from the inventory is repaired even when no file changes (Codex F-09).
 sed -i '1d' "$H/.config/ak-setup/manifest.sha256"

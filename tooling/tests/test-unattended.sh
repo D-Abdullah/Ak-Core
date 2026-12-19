@@ -154,7 +154,8 @@ git -C "$S/r" config --unset remote.origin.pushurl
 progress '{"akBuild":{"stage":"AK0","stageStatus":"in_progress","gates":{"AK-SPEC":"not_run"}}}'
 chk "launcher passes the gate and remote checks for an active stage" bash -c '[[ "$1" == 3 ]] && ! grep -qE "PROGRESS|gate|approval|runnable|remote|URL" "$2" || { sed "s/^/    /" "$2"; false; }' _ "$(lr)" "$S/r.e"
 chk "launcher rejects unknown arguments" bash -c 'bash "$1" --yes >/dev/null 2>&1; [[ $? == 2 ]]' _ "$L"
-chk "launcher refuses every real run before invoking claude (owner decision, round 4)" bash -c 'a=$(grep -n "^refuse \"real runs are locked" "$1" | cut -d: -f1); b=$(grep -n "^  claude -p" "$1" | cut -d: -f1); [[ -n "$a" && -n "$b" ]] && (( a < b ))' _ "$L"
+chk "launcher refuses a real run (lock, owner decision; executed, Codex round 5 F-06)" bash -c 'cd "$1" && bash tooling/agents/run-unattended.sh >/dev/null 2>"$1/e"; [[ $? == 3 ]] && grep -q "real runs are locked" "$1/e"' _ "$S/r"
+chk "launcher lock comes before any other step of a real run" bash -c 'cd "$1" && git checkout -q -b not-agent-branch && { bash tooling/agents/run-unattended.sh >/dev/null 2>"$1/e"; rc=$?; git checkout -q -; git branch -q -D not-agent-branch; [[ $rc == 3 ]] && grep -q "real runs are locked" "$1/e" && ! grep -q "agent/claude" "$1/e"; }' _ "$S/r"
 
 # AC-10 in the validator: auto/bypass/dontAsk as a file default is a FAIL; a clean test home is not.
 V="$REPO/tooling/validators/check-agent-setup.sh"
