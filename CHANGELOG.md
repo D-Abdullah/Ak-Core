@@ -28,7 +28,7 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
   and the D-10 fixes of rounds 0–5 (component CSS, tokens, QA runner, build gates, platform kits, some cards). Changelog in
   `design/ak-default/governance/governance.md`; consumer changes in `design/ak-default/governance/migration.md`.
 - Cowork hand-offs and the AK-PREP prompt moved to `docs/handoffs/`.
-- `AK-Core-Master-Implementation-Plan.md` 3.0.0 (change request CR-028, `PROPOSED` until the owner merges it): program plan
+- `AK-Core-Master-Implementation-Plan.md` 3.0.0 (change request CR-028, merged by the owner on 2026-12-19): program plan
   with the phases before the build (repository tidy, agent settings, AK Default 1.0.1, merge pipeline, specification 3.0),
   the R&D work packages mapped to the build stages, the AK Default 2.0 track, the readiness list for real projects and a
   labelled forecast. The plan reports that the forecast cannot meet the 22–26-week window; the window is amended, with the
