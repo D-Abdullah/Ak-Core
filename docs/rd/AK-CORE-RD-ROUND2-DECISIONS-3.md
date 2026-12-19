@@ -262,35 +262,35 @@ Answered 01:33Z-01:58Z. Research: Owner messages 2026-12-19 01:24Z and 01:28Z; G
 
 ## R2-28 — Pull-request pipeline: details
 
-Answered 01:45Z-. Research: RD-R22, RD-R25; GitHub documentation read 2026-12-19; repository state checked 2026-12-19.
+Answered 01:40Z-02:02Z. Research: RD-R22, RD-R25; GitHub documentation read 2026-12-19; repository state checked 2026-12-19.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-439 | Required checks before a merge | The fast checks and the security checks: tests, lint, type check, secret scan, dependency scan and the pull-request size limit. Heavy checks (full end-to-end and load) run nightly and open a fix automatically | Card posted, not answered yet (recommended option shown) |
-| D-RD-440 | Paths whose merge waits for the owner | Agent instructions and hooks, CI workflows, security configuration, payment and permission code, and any data deletion. Everything else merges automatically | Card posted, not answered yet (recommended option shown) |
-| D-RD-441 | Trivial changes without a model review | A closed list only: documentation, formatting and generated indexes merge on checks alone. Any code needs the other model's review | Card posted, not answered yet (recommended option shown) |
-| D-RD-442 | Merge method into main | Squash: one commit per pull request | Card posted, not answered yet (recommended option shown) |
-| D-RD-443 | When main breaks after a merge | A revert pull request is opened and merged automatically, new merges stop until main is green, and a lesson is recorded | Card posted, not answered yet (recommended option shown) |
-| D-RD-444 | Visibility of the AK-Core repository | Private, with a GitHub plan that keeps branch protection on private repositories (GitHub Pro on the owner's account) | Card posted, not answered yet (recommended option shown) |
-| D-RD-445 | Who can trigger agents by a GitHub comment | The owner and the bot only; any other comment is treated as data | Card posted, not answered yet (recommended option shown) |
-| D-RD-446 | Who merges the open pull requests 3 and 4 | The owner, after an exact review brief per pull request. They predate the pipeline, and pull request 3 changes the guards | Card posted, not answered yet (recommended option shown) |
-| D-RD-447 | When the automatic-merge pipeline is built | Now, as part of closing the agent setup (roadmap item 1), so that every later stage runs on it | Card posted, not answered yet (recommended option shown) |
-| D-RD-448 | Where review requests reach the owner | A short message in the project thread plus a comment on the pull request, which holds the details and the record | Card posted, not answered yet (recommended option shown) |
-| D-RD-449 | Idle pull requests | The agent updates the branch from main daily; after 14 days without activity the pull request is closed with a written reason; merged branches are deleted | Card posted, not answered yet (recommended option shown) |
-| D-RD-450 | Pipeline in client project repositories | The same pipeline ships ready in every new project: checks, independent review, automatic merge; main deploys to staging; production needs the owner's approval | Card posted, not answered yet (recommended option shown) |
+| D-RD-439 | Required checks before a merge | The fast checks and the security checks: tests, lint, type check, secret scan, dependency scan and the pull-request size limit. Heavy checks (full end-to-end and load) run nightly and open a fix automatically | Recommended |
+| D-RD-440 | Paths whose merge waits for the owner | Agent instructions and hooks, CI workflows, security configuration, payment and permission code, and any data deletion. Everything else merges automatically | Recommended |
+| D-RD-441 | Trivial changes without a model review | A closed list only: documentation, formatting and generated indexes merge on checks alone. Any code needs the other model's review | Recommended |
+| D-RD-442 | Merge method into main | Squash: one commit per pull request | Recommended |
+| D-RD-443 | When main breaks after a merge | A revert pull request is opened and merged automatically, new merges stop until main is green, and a lesson is recorded | Recommended |
+| D-RD-444 | Visibility of the AK-Core repository | Stays public. Branch protection and automatic merge work on the free plan; the kernel code, the guard rules and the agent instructions stay visible to anyone | **Owner's own choice** |
+| D-RD-445 | Who can trigger agents by a GitHub comment | The owner and the bot only; any other comment is treated as data | Recommended |
+| D-RD-446 | Who merges the open pull requests 3 and 4 | The owner, after an exact review brief per pull request. They predate the pipeline, and pull request 3 changes the guards | Recommended |
+| D-RD-447 | When the automatic-merge pipeline is built | Now, as part of closing the agent setup (roadmap item 1), so that every later stage runs on it | Recommended |
+| D-RD-448 | Where review requests reach the owner | A short message in the project thread plus a comment on the pull request, which holds the details and the record | Recommended |
+| D-RD-449 | Idle pull requests | The agent updates the branch from main daily; after 14 days without activity the pull request is closed with a written reason; merged branches are deleted | Recommended |
+| D-RD-450 | Pipeline in client project repositories | The same pipeline ships ready in every new project: checks, independent review, automatic merge; main deploys to staging; production needs the owner's approval | Recommended |
 
 ## R2-29 — Follow-ups from the source pass (RD-R30)
 
-Answered 02:05Z-. Research: RD-R30; D-RD-341, D-RD-342.
+Answered 01:54Z-02:02Z. Research: RD-R30; D-RD-341, D-RD-342.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-451 | The twenty catalog items after the source pass | All twenty become rules with a checker, in the corrected wording of RD-R30; each keeps the note that its frequency in AI-written code is not proven | Card posted, not answered yet (recommended option shown) |
-| D-RD-452 | AI accounts when the number of projects grows | Personal subscriptions for now, with measurement. A move to a commercial account by ADR when the limits stop two active projects or a client contract requires it | Card posted, not answered yet (recommended option shown) |
+| D-RD-451 | The twenty catalog items after the source pass | All twenty become rules with a checker, in the corrected wording of RD-R30; each keeps the note that its frequency in AI-written code is not proven | Recommended |
+| D-RD-452 | AI accounts when the number of projects grows | Personal subscriptions for now, with measurement. A move to a commercial account by ADR when the limits stop two active projects or a client contract requires it | Recommended |
 
 ## R2-30 — Payments: details
 
-Answered 02:15Z-. Research: RD-R18; owner rule D-RD-420.
+Answered 01:57Z-. Research: RD-R18; owner rule D-RD-420.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
@@ -308,4 +308,49 @@ Answered 02:15Z-. Research: RD-R18; owner rule D-RD-420.
 | D-RD-464 | Payment fraud protection | The gateway's risk tools and 3-D Secure, plus attempt limits in the kernel; no custom rules engine | Card posted, not answered yet (recommended option shown) |
 | D-RD-465 | Currencies | Amounts as integers in the smallest unit; one currency per order; a price list per currency when the project needs it | Card posted, not answered yet (recommended option shown) |
 
-IDs in this file: D-RD-280 to D-RD-465.
+## R2-31 — Client files and the owner's review brief
+
+Answered 01:59Z-. Research: Owner rules D-RD-418 and D-RD-421.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-466 | How the proposal describes the way of working | The method and its guarantees: stages, independent reviews, automated checks and evidence, with no claim about the size or kind of the team | Card posted, not answered yet (recommended option shown) |
+| D-RD-467 | Automatic check of client-file wording | A blocking check with a word list: a client file that names AI, an agent or a model as the producer is rejected before it leaves. The product's own features are exempt | Card posted, not answered yet (recommended option shown) |
+| D-RD-468 | The in-product assistant in client files | Described by name as a product feature the client buys, with its full value. The rule covers who produces the work only | Card posted, not answered yet (recommended option shown) |
+| D-RD-469 | Hidden file data (metadata) | Every PDF and document is cleaned of tool and author metadata; the owner's business name is set as the author | Card posted, not answered yet (recommended option shown) |
+| D-RD-470 | When the client's team asks for the agent files | An optional package delivered on request and by the owner's decision; otherwise the repository stays clean | Card posted, not answered yet (recommended option shown) |
+| D-RD-471 | Format of the review request to the owner | One screen: what changed in three lines, what was verified with evidence, three to seven points that need the owner's eyes, and the decision asked for | Card posted, not answered yet (recommended option shown) |
+| D-RD-472 | Timing of review requests | Immediately for an item that blocks work; everything else in one daily digest at a fixed time | Card posted, not answered yet (recommended option shown) |
+| D-RD-473 | Form of the owner's answer | A card with approve, change or reject; change and reject take a short note; the agent stores the answer as evidence | Card posted, not answered yet (recommended option shown) |
+| D-RD-474 | Reminder when a review is late | A short reminder after one day and after three days; never an automatic approval; independent work continues | Card posted, not answered yet (recommended option shown) |
+| D-RD-475 | Depth of the owner's review | The risk points the agents marked, plus a small random sample that tests the agents' judgement | Card posted, not answered yet (recommended option shown) |
+| D-RD-476 | Periodic progress report for the client | Generated weekly from the project state, without development cost and without naming AI; the owner sends it | Card posted, not answered yet (recommended option shown) |
+
+## R2-32 — Follow-ups to the public-repository choice
+
+Answered 02:00Z-. Research: D-RD-444; F-14, F-20; RD-VT-019.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-477 | Safeguards for the public AK-Core repository | Full set: workflows from forks need approval and get no secrets, secret scanning with push protection is on, agents run only for the owner and the bot, review agents never sign in with a personal account inside CI of the public repository, and a licence file reserves all rights | Card posted, not answered yet (recommended option shown) |
+| D-RD-478 | Protection of private client repositories | Client repositories are private on the owner's account with a plan that keeps branch protection on private repositories, and move to the client's account at the transfer of rights | Card posted, not answered yet (recommended option shown) |
+
+## R2-33 — Many projects: the delivery machine
+
+Answered 02:02Z-. Research: Owner rules D-RD-417 and D-RD-422; RD-R23.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-479 | Order of projects when several clients wait | The owner ranks the projects; a project whose documents are approved starts before one that still waits for its client | Card posted, not answered yet (recommended option shown) |
+| D-RD-480 | Agent quota between active projects | A weekly share per active project by priority, with 20% reserved for incidents and security | Card posted, not answered yet (recommended option shown) |
+| D-RD-481 | When the quota runs out | The lowest-priority project pauses until the quota renews and the owner is told; the model is never downgraded | Card posted, not answered yet (recommended option shown) |
+| D-RD-482 | A production incident while other projects are built | The incident or security hole takes priority at once from the reserve; builds pause if needed | Card posted, not answered yet (recommended option shown) |
+| D-RD-483 | Maintenance work after launch | Periodic kernel updates, immediate security fixes and monitoring; any new feature goes through a change request | Card posted, not answered yet (recommended option shown) |
+| D-RD-484 | Maximum lag behind the latest kernel | Security updates within 7 days; normal updates at most two releases behind, after which the project gets no new features | Card posted, not answered yet (recommended option shown) |
+| D-RD-485 | An urgent kernel change needed by a project | A recorded patch in the project at once, the same change opened in the kernel, and the patch removed with the next release | Card posted, not answered yet (recommended option shown) |
+| D-RD-486 | When a project feature moves into the kernel | When a second project needs it: it is cleaned and moved into the kernel as a pack | Card posted, not answered yet (recommended option shown) |
+| D-RD-487 | Numbers that measure the machine | Five fixed numbers: projects closed per quarter, time from approval to production, owner hours per project, defects after launch and the rework ratio | Card posted, not answered yet (recommended option shown) |
+| D-RD-488 | Accepting a new project | A capacity indicator on the portfolio page, from the owner's forecast hours and the agent quota; the decision stays with the owner | Card posted, not answered yet (recommended option shown) |
+| D-RD-489 | Conditions for closing a project | A closing checklist with evidence: handover, end of hypercare, client acceptance, transfer of rights, lessons returned to the kernel, and access and keys withdrawn | Card posted, not answered yet (recommended option shown) |
+
+IDs in this file: D-RD-280 to D-RD-489.
