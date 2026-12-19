@@ -7,7 +7,18 @@
 - Codex review findings F-01..F-06 fixed (e17c7fa); independent review A1-A7 fixed (24ec9c7, 26/26 tests, mutation
   check); CR-SD-09 rev 2 (b10f91f) waits for owner decisions Q1-Q3. Pending: owner's Codex review of 945f3d4..b10f91f.
 
-## Update 2026-12-19 02:45Z — Codex round 4 handled; real unattended runs locked (resume here)
+## Update 2026-12-19 03:15Z — Codex round 5 fixed (resume here)
+
+Codex round 5: 9 findings (1 blocker, 5 major, 3 minor), triage `ai/prep/reviews/triage-CR-SD-09-round5-20261219.md`.
+All fixed or recorded. Evidence in session: test-unattended.sh 121/121, undo smoke test. Adapter unchanged (selftest
+still valid). Owner update tests earlier: 31/31 (round 4); now 35 checks.
+
+Owner next (plain terminal, repository root):
+1. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -45`
+2. `tooling/agents/run-codex-review.sh diff 4a9de1b "CR-SD-09 round 5 fixes"`, then push
+3. Step 1 PR: confirm whether the setup PR is open or merged.
+
+## Update 2026-12-19 02:45Z — Codex round 4 handled; real unattended runs locked
 
 Codex round 4: 10 findings (2 blocker, 5 major, 3 minor), `ai/prep/reviews/codex-review-20261219T021559Z-563276.json`,
 triage `ai/prep/reviews/triage-CR-SD-09-round4-20261219.md`. Owner decision: fix the concrete bugs, lock real runs until

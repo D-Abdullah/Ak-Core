@@ -1,0 +1,31 @@
+== v2 confirmed create
+removed  ~/.claude/rules/a.md
+undo-agent-setup: 1 done, 0 conflict(s), 0 failure(s)
+rc=0
+== round-3 format without end -> conflict
+note: the journal has no 'end' line (the update stopped early); undoing the entries it confirmed
+CONFLICT ~/.claude/rules/b.md: the update never confirmed writing it; left as it is
+undo-agent-setup: 0 done, 1 conflict(s), 0 failure(s)
+rc=66
+== round-3 format with end -> removed
+removed  ~/.claude/rules/b.md
+undo-agent-setup: 1 done, 0 conflict(s), 0 failure(s)
+rc=0
+== legacy without flag -> conflict
+note: legacy journal (no header): modes unknown; entries are reported, not changed (see --legacy-ignore-mode)
+note: the journal has no 'end' line (the update stopped early); undoing the entries it confirmed
+CONFLICT ~/.claude/rules/c.md: legacy entry, mode unknown; check its mode, then rerun with --legacy-ignore-mode
+undo-agent-setup: 0 done, 1 conflict(s), 0 failure(s)
+rc=66
+== legacy with flag -> removed
+note: legacy journal (no header): file modes are not checked (--legacy-ignore-mode)
+note: the journal has no 'end' line (the update stopped early); undoing the entries it confirmed
+removed  ~/.claude/rules/c.md
+undo-agent-setup: 1 done, 0 conflict(s), 0 failure(s)
+rc=0
+== legacy torn last line -> conflict
+CONFLICT the journal's last line is incomplete; that write may have happened and cannot be identified: check it by hand
+note: legacy journal (no header): modes unknown; entries are reported, not changed (see --legacy-ignore-mode)
+note: the journal has no 'end' line (the update stopped early); undoing the entries it confirmed
+undo-agent-setup: 0 done, 1 conflict(s), 0 failure(s)
+rc=66

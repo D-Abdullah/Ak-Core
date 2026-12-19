@@ -122,9 +122,15 @@ round or removing the mode. Changes:
 
 - `run-unattended.sh` refuses every real run (exit 3) after all preconditions; `--dry-run` still checks them all. The
   guard, approver and launcher stay in the repository as reviewed, tested building blocks.
-- Unlock condition: an ADR, before AK0, chooses an isolated environment for runs (for example a separate OS user or a
-  container with no GitHub credentials, no SSH agent and no write access to the owner's home), and a reviewed change
-  removes the lock line. Until then the round-4 guard findings (wildcards, quoted directories) stay open by design and
+- Unlock conditions (all required; Codex round 5 F-05):
+  1. an ADR, before AK0, chooses the isolated environment (for example a separate OS user or a container);
+  2. the launcher ENFORCES that environment at start and refuses otherwise: it runs as a user other than the owner,
+     no GitHub/GitLab credential is reachable (no `gh`/`glab` login, no git credential helper or stored credentials, no
+     SSH agent socket, no readable SSH keys), and the owner's home is not writable;
+  3. tests execute those refusals (one per check) and a live run records evidence that publication fails from inside
+     the environment;
+  4. an independent review (Codex) of the unlock change, and the owner's approval of it.
+  Removing the lock without 2-4 is not an unlock. Until then the round-4 guard findings (wildcards, quoted directories) stay open by design and
   are recorded in `ai/prep/reviews/triage-CR-SD-09-round4-20261219.md`.
 - The update/undo journal moved to format 2 (header, entry before the write, `ok` after it); undo acts only on
   confirmed entries and still reads legacy journals.
