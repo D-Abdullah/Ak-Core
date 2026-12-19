@@ -1,6 +1,6 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-19 04:05Z (hand-written). **Source commit:** `main` at `d7fcd73` (pull request 7 merged) plus the pull request that carries master plan 3.0.0.
+> **Last updated:** 2026-12-19 04:00Z (hand-written). **Source commit:** `main` at `d7fcd73` (pull request 7 merged) plus the pull request that carries master plan 3.0.0.
 > This file is the one place to read after an absence. It is a view of the state records listed in section 8; it is
 > not a second source of truth. If it disagrees with a record, the record wins and this file is corrected.
 > Rules for this file: `docs/rd/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).

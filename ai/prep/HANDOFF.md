@@ -26,7 +26,7 @@ AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1
    quality bar.
 5. **AK-Core Master Implementation Plan** finalised, then execution of AK-Core (AK0–AK9).
 
-### Update 2026-12-19 04:05Z — order of work after step 1 (master plan 3.0.0)
+### Update 2026-12-19 04:00Z — order of work after step 1 (master plan 3.0.0)
 
 - Step 1 is **closed**: the owner merged pull request 7 on 2026-12-19 03:41Z (`d7fcd73`). AK Default is no longer paused.
   Left open from step 1, with records: BLK-002 (signing key), PRB-SD-030 (token rotation record), CONFLICT-SD-07, the
