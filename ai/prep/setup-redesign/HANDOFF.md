@@ -16,7 +16,8 @@ still valid). Owner update tests earlier: 31/31 (round 4); now 35 checks.
 Owner next (plain terminal, repository root):
 1. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -45`
 2. `tooling/agents/run-codex-review.sh diff 4a9de1b "CR-SD-09 round 5 fixes"`, then push
-3. Step 1 PR: confirm whether the setup PR is open or merged.
+3. Step 1 PR: the setup PR (PR 3) was merged by the owner ~02:28Z (coordinator, 03:09Z). The commits after it
+   (4a9de1b onward) need a new PR from main, together with the STATUS.md update (decision D-RD-524).
 
 ## Update 2026-12-19 02:45Z — Codex round 4 handled; real unattended runs locked
 
@@ -33,6 +34,9 @@ Owner next (plain terminal, repository root):
    remaining commits then go to that PR or to a new PR from main.
 
 ## Update 2026-12-19 02:30Z — Codex round 3 fixed
+
+Done since (owner terminal 2026-12-19 ~02:27Z): update tests 28/28, adapter selftest 5/5 (commit 4476859),
+Codex round 4, push. The owner steps below are historical.
 
 Codex round 3: 10 findings (3 blocker, 6 major, 1 minor), `ai/prep/reviews/codex-review-20261219T011024Z-28209.json`,
 triage `ai/prep/reviews/triage-CR-SD-09-round3-20261219.md`. Owner chose "harden patterns again" (my recommendation,
