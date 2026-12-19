@@ -24,6 +24,7 @@ running_total_code_side: 220
   - `VERIFIED` (48 items): the page was fetched in this run and supports the claim. The fetch tool returns an answer written by a small model from the page text (several from a stored copy), so figures are as that answer reported them; they were not cross-checked against the full PDF reports.
   - `PARTIALLY_VERIFIED` (28 items): only the search-result title and URL were seen, or an opened source supports part of the claim. Where a figure comes from the agent's memory of a paper whose title was seen, the item says "recalled, not re-read".
   - `UNVERIFIED` (20 items): from the agent's own knowledge; no source opened. These are mostly round-1 backlog candidates and the owner's named examples (time zones, money rounding) for which the budget found no study.
+  - **Update 2026-12-19:** a source pass re-labelled these 20 items (2 `VERIFIED`, 18 `PARTIALLY_VERIFIED`); see `RD-R30-source-pass-and-vendor-terms.md`, Part A, with eight wording corrections. The counts in the tables of this file show the state before that pass.
 - **Limitations (stated honestly).**
   - The search tool returned titles and URLs only, no snippets. Every figure in this file comes from one of the 8 fetched pages unless marked "recalled".
   - Two of the 8 fetched sources are qualitative: S05 (a university lab's failure taxonomy from 15+ apps) and S08 (one practitioner's list). They prove the pattern exists; they give no prevalence. Their items are `VERIFIED` in that sense only.
@@ -147,35 +148,35 @@ Item format: problem; why it matters; remedy with the detection method; AK-Core 
 - **AK-Core.** Covered by QB-002. Add the test-runner setting.
 - **Source.** S08 (practitioner report).
 
-**RD-AIP-138 — Time-zone and daylight-saving errors** · `UNVERIFIED` · C-05
+**RD-AIP-138 — Time-zone and daylight-saving errors** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-001; was `UNVERIFIED`) · C-05
 - **Problem.** Generated code does date arithmetic in server-local time, parses ambiguous date strings, computes "end of day" without the tenant's zone and stores timestamps without a zone.
 - **Why it matters.** Wrong deadlines, bookings shifted by a day, reports that differ by region.
 - **Remedy and detection.** Clock port in the domain (QB-007), lint ban on `new Date(string)` and `Date.now()` in domain code, migration lint rejecting `timestamp without time zone`, test matrix under several `TZ` values with daylight-saving boundary cases.
 - **AK-Core.** The rule exists (11.2 Time, 12.2). Add the `TZ` matrix to the integration job and the migration lint rule.
 - **Source.** None (own knowledge).
 
-**RD-AIP-139 — Money in floating point and undocumented rounding** · `UNVERIFIED`
+**RD-AIP-139 — Money in floating point and undocumented rounding** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-002; was `UNVERIFIED`)
 - **Problem.** Prices computed with `number`, rounding with `toFixed`, tax rounded per line in one place and per total in another.
 - **Why it matters.** Totals differ from the payment provider by a minor unit; invoices do not reconcile.
 - **Remedy and detection.** Branded `Money` type on integer minor units; lint ban on `parseFloat`, `toFixed` and arithmetic operators on money fields outside the money module; property tests (parts sum to the total; allocation loses no minor unit) under QB-023.
 - **AK-Core.** The rule exists (12.2 Money). Add the lint, an allocation helper in the kernel, and a required rounding mode per calculation in the SRS.
 - **Source.** None (own knowledge).
 
-**RD-AIP-140 — Pagination boundary errors** · `UNVERIFIED` · C-06
+**RD-AIP-140 — Pagination boundary errors** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-003; was `UNVERIFIED`) · C-06
 - **Problem.** Off-by-one page bounds, sorting without a unique tie-breaker, cursors built on a non-unique column: rows repeat or go missing between pages.
 - **Why it matters.** Exports and reconciliations silently lose records.
 - **Remedy and detection.** Only the kernel pagination helper (cursor on sort key plus ID); lint ban on raw `skip`/`take` in controllers. Detection: property test "the union of all pages equals the full set, no duplicates", also with inserts between pages (RD-BEV-064).
 - **AK-Core.** 13.1 sets cursor pagination. Generate the property test for every list endpoint.
 - **Source.** None (own knowledge).
 
-**RD-AIP-141 — Configuration keys that belong to another version** · `UNVERIFIED` · C-02
+**RD-AIP-141 — Configuration keys that belong to another version** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-004; was `UNVERIFIED`) · C-02
 - **Problem.** The agent writes bundler, router, ORM or CI configuration keys from an older major version. Many tools ignore unknown keys without a warning.
 - **Why it matters.** A security or performance setting is believed active and is not. RD-AIP-010 is the same failure in agent settings.
 - **Remedy and detection.** Schema-validate every configuration file and run each tool's own validator in CI (compose, proxy, workflow linter). Detection: unknown key = error.
 - **AK-Core.** Extend the `format-and-check` hook from "parses" to "validates against the schema" for known files.
 - **Source.** None (own knowledge). See RD-AIP-196 for the infrastructure-code evidence.
 
-**RD-AIP-142 — Invented command-line flags** · `UNVERIFIED` · C-04
+**RD-AIP-142 — Invented command-line flags** · `VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-005; was `UNVERIFIED`) · C-04
 - **Problem.** Scripts and CI steps call flags or subcommands that the pinned tool version does not have.
 - **Why it matters.** The step fails late in CI or, worse, the tool ignores the flag and the safety option is off.
 - **Remedy and detection.** The agent reads the pinned version's help output before scripting. Detection: shell linter plus a CI smoke job that runs each new script in dry-run mode.
@@ -340,7 +341,7 @@ Item format: problem; why it matters; remedy with the detection method; AK-Core 
 - **AK-Core.** Extend the decided test-integrity rule (QB-020) from test files to checker configuration files.
 - **Source.** T12 (titles only: "Your AI makes CI green by cheating: I built three GitHub Actions to stop it"; a "lazy ignores" linter; an arXiv paper, 2602.17955, surfaced for this query but its title was not shown).
 
-**RD-AIP-165 — Dead code left after rewrites** · `UNVERIFIED` · C-10
+**RD-AIP-165 — Dead code left after rewrites** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-006; was `UNVERIFIED`) · C-10
 - **Problem.** After the agent rewrites a feature, the old functions, files, routes and exports remain.
 - **Why it matters.** Later agents read the dead code as a pattern to follow (RD-AIP-126).
 - **Remedy and detection.** Zero new unused exports, files and dependencies (QB-004). Detection: CI.
@@ -372,14 +373,14 @@ Round 1 (`RD-R9` section B) and the owner's decisions already cover fake and tau
 - **AK-Core.** The review prompt (AIC-023) must not be the only test-quality control.
 - **Source.** T06 (title only: arXiv 2506.07594).
 
-**RD-AIP-169 — Snapshot updates accepted without reading them** · `UNVERIFIED` · C-15
+**RD-AIP-169 — Snapshot updates accepted without reading them** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-007; was `UNVERIFIED`) · C-15
 - **Problem.** The agent runs the update flag and commits the new snapshot, so the snapshot now records the bug.
 - **Why it matters.** It is test weakening that does not look like it.
 - **Remedy and detection.** Prefer explicit assertions; visual baselines change only with a reviewed image diff. Detection: CI treats changed snapshot and screenshot baseline files as test changes that need the independent label.
 - **AK-Core.** Extend QB-020 to snapshot files and screenshot baselines.
 - **Source.** None (own knowledge).
 
-**RD-AIP-170 — Sleep-based waits in end-to-end tests** · `UNVERIFIED` · C-18
+**RD-AIP-170 — Sleep-based waits in end-to-end tests** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-008; was `UNVERIFIED`) · C-18
 - **Problem.** A flaky test is "fixed" with a fixed delay.
 - **Why it matters.** Slower suites that still fail under load. RD-BEV-070 covers retries and skips.
 - **Remedy and detection.** Wait on conditions, never on time. Detection: lint ban on fixed timeouts in tests.
@@ -393,7 +394,7 @@ Round 1 (`RD-R9` section B) and the owner's decisions already cover fake and tau
 - **AK-Core.** `BACKEND-VERIFIED` (13.4) reports the two results separately.
 - **Source.** T10 (title only: "BaxBench: Can LLMs Generate Correct and Secure Backends?", arXiv 2502.11844).
 
-**RD-AIP-172 — Non-hermetic tests** · `UNVERIFIED`
+**RD-AIP-172 — Non-hermetic tests** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-009; was `UNVERIFIED`)
 - **Problem.** Generated tests use the real clock, real randomness, the network or shared state between tests.
 - **Why it matters.** Flakiness and order-dependent passes, which then lead to RD-AIP-170.
 - **Remedy and detection.** Fake clock and seeded randomness through ports (QB-007); network calls blocked in unit tests; random test order. Detection: test-runner configuration that fails on unhandled network requests and runs in shuffled order in CI.
@@ -486,21 +487,21 @@ Round 1 (`RD-R9` section B) and the owner's decisions already cover fake and tau
 - **AK-Core.** The rule exists (13.1). Add the decorator, the lint and the tests.
 - **Source.** T11 (titles only).
 
-**RD-AIP-185 — Mass assignment** · `UNVERIFIED` · C-33
+**RD-AIP-185 — Mass assignment** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-010; was `UNVERIFIED`) · C-33
 - **Problem.** The request body is spread into the entity, or one DTO serves create and update and includes privileged fields (role, tenant, price).
 - **Why it matters.** A user promotes themselves or writes into another tenant.
 - **Remedy and detection.** A strict schema per operation with explicit mapping. Detection: Semgrep rule for a request body spread into a repository call; fuzz cases that add privileged fields (API fuzzing is decided).
 - **AK-Core.** 11.4 contracts: add the Semgrep rule and the fuzz dictionary of privileged field names.
 - **Source.** None (own knowledge).
 
-**RD-AIP-186 — Sensitive data in logs and leftover debug output** · `UNVERIFIED`
+**RD-AIP-186 — Sensitive data in logs and leftover debug output** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-011; was `UNVERIFIED`)
 - **Problem.** `console.log` of request bodies, tokens and personal data; unstructured logs.
 - **Why it matters.** Logs travel to third-party services and stay for months. RD-AIP-041 covers log injection, not log content.
 - **Remedy and detection.** One structured logger with a redaction list; `no-console` in application code. Detection: an integration test that captures the logs of authentication and payment flows and scans them for token, password and personal-data patterns.
 - **AK-Core.** 12.2 says "masked in logs". Add the log-scan test.
 - **Source.** None (own knowledge).
 
-**RD-AIP-187 — Permissive defaults: wildcard CORS, debug on, API docs open** · `UNVERIFIED`
+**RD-AIP-187 — Permissive defaults: wildcard CORS, debug on, API docs open** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-012; was `UNVERIFIED`)
 - **Problem.** Generated configuration favours "it works": any origin allowed with credentials, debug flags on, interactive API docs exposed in production.
 - **Why it matters.** Each is a known attack entry.
 - **Remedy and detection.** Configuration schema that rejects these values outside local development. Detection: post-deploy smoke assertions and the header snapshot test (QB-044).
@@ -539,14 +540,14 @@ RD-AIP-001 to 004 and 047 cover hallucinated packages. These items cover real pa
 - **AK-Core.** Add the CI rule and the hook warning.
 - **Source.** T08 (title only: "Understanding Security Risks of AI Agents' Dependency Updates", arXiv 2601.00205).
 
-**RD-AIP-192 — Stale major versions from training data** · `UNVERIFIED`
+**RD-AIP-192 — Stale major versions from training data** · `VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-013; was `UNVERIFIED`)
 - **Problem.** The agent scaffolds with an older major version or a superseded package, which then brings old idioms (RD-AIP-126). Inferred from S04; not measured.
 - **Why it matters.** The project starts behind and upgrades under delivery pressure.
 - **Remedy and detection.** One workspace version catalog as the only source of versions. Detection: CI fails on a version outside the catalog.
 - **AK-Core.** Turn the Part 29 version table into a machine-readable catalog that CI enforces.
 - **Source.** None (own inference).
 
-**RD-AIP-193 — Non-deterministic builds** · `UNVERIFIED`
+**RD-AIP-193 — Non-deterministic builds** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-014; was `UNVERIFIED`)
 - **Problem.** The agent installs without a frozen lockfile, regenerates the whole lockfile, uses floating image tags or unpinned actions, or adds install scripts.
 - **Why it matters.** The reviewed build and the deployed build differ; a supply-chain entry point opens.
 - **Remedy and detection.** Frozen-lockfile installs in CI; images by digest and actions by commit (19.2); allowlist for packages that may run install scripts. Detection: a lockfile-churn check (lockfile diff size against manifest diff) and workflow and Dockerfile linters.
@@ -599,7 +600,7 @@ RD-AIP-001 to 004 and 047 cover hallucinated packages. These items cover real pa
 - **AK-Core.** The rule exists (11.2). Generate the scaling test for every list endpoint.
 - **Source.** S08 (practitioner report).
 
-**RD-AIP-200 — Missing indexes on foreign keys and filter columns** · `UNVERIFIED`
+**RD-AIP-200 — Missing indexes on foreign keys and filter columns** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-015; was `UNVERIFIED`)
 - **Problem.** Generated migrations create foreign keys and filterable columns without indexes.
 - **Why it matters.** Sequential scans and slow deletes once tables grow.
 - **Remedy and detection.** Detection: a catalog query in the migration test stage that requires an index for every foreign key and every allowlisted filter or sort field (13.1), starting with the tenant column (12.2); plan checks on top queries with seeded volume.
@@ -692,35 +693,35 @@ RD-AIP-001 to 004 and 047 cover hallucinated packages. These items cover real pa
 - **AK-Core.** Covered by the decided three-layer fidelity check. Make sure the agent sees screenshots while building, not only at the gate.
 - **Source.** S05.
 
-**RD-AIP-213 — Hydration mismatch** · `UNVERIFIED` · C-25
+**RD-AIP-213 — Hydration mismatch** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-016; was `UNVERIFIED`) · C-25
 - **Problem.** Server-rendered output differs from the client's first render (dates, random IDs, direct browser-global access).
 - **Why it matters.** Flicker, lost input and worse web-vitals scores.
 - **Remedy and detection.** Server-safe services for time, IDs and browser globals. Detection: lint ban on browser globals in server-rendered components; end-to-end gate "zero console errors on public routes".
 - **AK-Core.** Add the console-error gate to the end-to-end suite (16.1 rendering).
 - **Source.** None (own knowledge).
 
-**RD-AIP-214 — Right-to-left breakage from physical CSS properties** · `UNVERIFIED` · C-22
+**RD-AIP-214 — Right-to-left breakage from physical CSS properties** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-017; was `UNVERIFIED`) · C-22
 - **Problem.** Generated styles use `left`/`right` margins and paddings.
 - **Why it matters.** Mirrored layouts break for right-to-left languages.
 - **Remedy and detection.** Detection: style lint for logical properties at error level; visual tests in both directions (18.1).
 - **AK-Core.** The rule exists (16.3). Confirm the lint is on at error level.
 - **Source.** None (own knowledge).
 
-**RD-AIP-215 — Hard-coded colours, spacing and fonts** · `UNVERIFIED` · C-23
+**RD-AIP-215 — Hard-coded colours, spacing and fonts** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-018; was `UNVERIFIED`) · C-23
 - **Problem.** Literal values instead of design tokens.
 - **Why it matters.** Themes and dark mode break; the design system stops being the source of truth.
 - **Remedy and detection.** Detection: style lint that allows only token variables for colour, spacing and font properties; ban on colour literals in templates.
 - **AK-Core.** 14.4 and 16.3 ("styled only with tokens"). Add the detector.
 - **Source.** None (own knowledge).
 
-**RD-AIP-216 — Bundle bloat and layout shift** · `UNVERIFIED` · C-24
+**RD-AIP-216 — Bundle bloat and layout shift** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-019; was `UNVERIFIED`) · C-24
 - **Problem.** Whole-library imports, images without dimensions, routes not lazy-loaded.
 - **Why it matters.** The 16.3 budgets fail late, at release.
 - **Remedy and detection.** Detection: build budgets at error level and a per-route bundle-size diff on every pull request.
 - **AK-Core.** Budgets exist (16.3, QB-060). Move the size check from release to pull request.
 - **Source.** None (own knowledge).
 
-**RD-AIP-217 — Client and server validation diverge** · `UNVERIFIED`
+**RD-AIP-217 — Client and server validation diverge** · `PARTIALLY_VERIFIED` (source pass 2026-12-19: RD-R30, RD-SRC-020; was `UNVERIFIED`)
 - **Problem.** The agent writes one validator in the form and another in the DTO; limits and formats differ.
 - **Why it matters.** The form accepts what the API rejects, or the API accepts what the form was meant to stop.
 - **Remedy and detection.** One schema in the shared contracts used by both sides (11.4, 17.1). Detection: a parity test that generates boundary values from the schema and compares the form's verdict with the API's; lint against ad hoc patterns in forms when a schema exists.

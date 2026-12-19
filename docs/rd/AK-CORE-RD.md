@@ -13,7 +13,7 @@ annexes:
   - research/RD-R3-clean-code-architecture-quality.md
   - research/RD-R4-ai-native-problems-code.md
   - research/RD-R5-ai-native-problems-process.md
-  - research/RD-R6 … RD-R29 (24 files, listed in AK-CORE-RD-ROUND2.md Section 7)
+  - research/RD-R6 … RD-R30 (25 files, listed in AK-CORE-RD-ROUND2.md Section 7)
 supplements:
   - AK-CORE-RD-ROUND2.md
   - AK-CORE-RD-ROUND2-DECISIONS-1.md
@@ -688,14 +688,14 @@ catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time ta
 | R3 | `research/RD-R3-clean-code-architecture-quality.md` | 100 (RD-CCA-001..100) | 56 URLs + 5 Context7 libraries |
 | R4 | `research/RD-R4-ai-native-problems-code.md` | 124 (RD-AIP-001..124) + 40 unverified candidates | 102 URLs |
 | R5 | `research/RD-R5-ai-native-problems-process.md` | 184 (RD-AIW-001..184) + benchmark | 27 external + 2 internal |
-| R6–R29 | 24 files, listed in `AK-CORE-RD-ROUND2.md` Section 7 | 2,048 | Per file |
+| R6–R30 | 25 files, listed in `AK-CORE-RD-ROUND2.md` Section 7 | 2,087 | Per file |
 | Round 2 | `AK-CORE-RD-ROUND2.md` and `AK-CORE-RD-ROUND2-DECISIONS-1..3.md` | D-RD-069..450 | — |
 
 ### Change summary
 
 **Version 0.3.0 (2026-12-19), round 2**
 
-- **Added:** `AK-CORE-RD-ROUND2.md`, three decision registers and 24 research annexes (RD-R6 to RD-R29).
+- **Added:** `AK-CORE-RD-ROUND2.md`, three decision registers and 25 research annexes (RD-R6 to RD-R30).
 - **Changed in this file:** front matter (version, date, annex and supplement lists), the round-2 note under the
   status block, a pointer under the table of contents, an update line in limitation 1, next step 2 and two rows
   in the annex index. No decision, rule or conflict text of round 1 was removed or rewritten.

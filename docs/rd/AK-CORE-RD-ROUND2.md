@@ -5,7 +5,7 @@ version: 0.3.0
 date: 2026-12-19
 status: PROPOSED
 owner: AK-Core owner
-author: Claude (R&D thread), research by 24 research agents in three waves
+author: Claude (R&D thread), research by 24 research agents in three waves and a source pass by two more
 normative: false
 parent: AK-CORE-RD.md
 registers:
@@ -22,10 +22,10 @@ registers:
 
 ## 1. Bottom line
 
-1. Round 2 widened the R&D from 608 research items to **2,656**: 24 new research files (RD-R6 to RD-R29, 2,048 items)
+1. Round 2 widened the R&D from 608 research items to **2,695**: 25 new research files (RD-R6 to RD-R30, 2,087 items)
    on the whole path from the client's first file to a product that is live and ready for market.
-2. The owner answered **340 decision cards** in 29 rounds (R2-01 to R2-28 and R2-10b) on 2026-12-18 and
-   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-450 in three registers. **25 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
+2. The owner answered **341 decision cards** in 29 rounds (R2-01 to R2-28 and R2-10b) on 2026-12-18 and
+   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-450 in three registers. **24 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
 3. The owner set **17 rules** in their own words (Section 4) and chose their own option over the recommendation
    **26 times** (Section 5). Every such choice is listed with its risk and the safeguard that was agreed or, where marked, is still proposed.
 4. The largest change to the baseline is the rule **"the whole backend is finished before any UI"** (D-RD-163).
@@ -52,7 +52,7 @@ registers:
 | `AK-CORE-RD-ROUND2-DECISIONS-1.md` | D-RD-069 to D-RD-169: client, documents, architecture, backend verification, unattended agents, page map, UI quality, UI preview, backend-first rule |
 | `AK-CORE-RD-ROUND2-DECISIONS-2.md` | D-RD-170 to D-RD-279: in-product AI agent, deployment, go-to-market, security |
 | `AK-CORE-RD-ROUND2-DECISIONS-3.md` | D-RD-280 to D-RD-450: performance, mobile and desktop, multi-model work, kernel updates, AI-native work, self-learning, repository structure, developer experience, backend-first details, review follow-ups, owner directions of 2026-12-19 (pull requests, payments, client files, owner review, many projects, design) and their detail rounds |
-| `research/RD-R6 … RD-R29` | Evidence. Each item has an ID, a source and a confidence label |
+| `research/RD-R6 … RD-R30` | Evidence. Each item has an ID, a source and a confidence label |
 
 Labels used here: **VERIFIED** (checked in this repository or an official source by the author), **REPORTED**
 (stated by a research agent with a source in the annex; not re-checked), **UNVERIFIED** (reported without a
@@ -107,7 +107,7 @@ or configuration change.
 
 ## 5. The owner's own choices and their safeguards
 
-The owner took the recommended option on 314 cards. The 26 choices below differ from the recommendation.
+The owner took the recommended option on 315 cards. The 26 choices below differ from the recommendation.
 Three of them (D-RD-311, D-RD-346, D-RD-414) are earlier recommended answers that the owner changed or
 withdrew on 2026-12-19 01:24Z. All are valid decisions. Each row records the risk honestly and the safeguard that
 keeps it bounded.
@@ -132,8 +132,8 @@ keeps it bounded.
 | D-RD-263 | Every helper service starts on the production server, with no exception | Backups on the same server are lost with it; self-hosted email often fails delivery | A second encrypted backup copy every night to free storage in the client's account (D-RD-264): on its own this bounds the loss to 24 hours, so the owner added continuous encrypted log shipping off the server with the key kept off the server (D-RD-407, CONFLICT-RD-24). Email through a provider's free tier behind the same adapter (D-RD-265), which the owner accepted as the one exception |
 | D-RD-320 | The kernel scope stays as planned: all 30 modules, first client project after week 24 (no lighter 1.0) | Modules built before any project uses them are less certain and cost more to maintain; the plan is reported over capacity (F-11) and round 2 adds scope | Where the round-2 additions land is the next row. A module counts as proven only after use in a real project that reached production (D-RD-328) |
 | D-RD-413 | Every round-2 addition enters 1.0, and the duration grows beyond 24 weeks | The dates of 1.0 and of the first client project move by an amount not yet calculated; the plan was already reported over capacity (F-11) | The new duration is calculated when the master plan is rewritten (roadmap item 5), and the 24-week baseline changes only through a CR (CONFLICT-RD-32). RECOMMENDATION: keep the additions in a ranked list, so that scope can be cut by priority if the date matters later |
-| D-RD-341 | The twenty catalog items without a confirmed source wait for a second research round before they become rules | Twenty cheap checkers arrive later, and the defects they cover stay unguarded until then | A focused source pass on the twenty items (OI-20). Items with a source become rules with a checker; items without one keep the label UNVERIFIED and go back to the owner |
-| D-RD-342 | Personal subscriptions (Max and Pro) for all work, client work included. The statement to the client about the vendor's warranty was withdrawn with the rule D-RD-418 | A consumer plan may carry no vendor indemnity to rely on or pass on, and its data-use settings and terms differ from commercial plans and change (REPORTED, RD-AIW-199; UNVERIFIED against the vendors' current terms). Round 19 also requires training switched off with stored evidence (D-RD-311). Without the statement, the client is not told that no vendor warranty reaches them | Decided (D-RD-415): a mandatory checklist (training off with stored evidence, no secrets and no real personal data in sessions, a dated check of the vendor's terms, a commercial account when a client contract requires it). The terms check itself is OI-20. RECOMMENDATION: the owner's own warranty to the client stays in the private contract, outside AK-Core |
+| D-RD-341 | The twenty catalog items without a confirmed source wait for a second research round before they become rules | Twenty cheap checkers arrive later, and the defects they cover stay unguarded until then | The source pass is done (RD-R30, Part A): 2 items VERIFIED and 18 PARTIALLY_VERIFIED, none without a source. For the 18, official documentation confirms the defect and its remedy; no opened source shows that AI writes it more often. Eight wording corrections are listed there. Whether all twenty now become rules returns to the owner as a card |
+| D-RD-342 | Personal subscriptions (Max and Pro) for all work, client work included. The statement to the client about the vendor's warranty was withdrawn with the rule D-RD-418 | A personal plan carries no vendor indemnity to rely on or pass on (RD-VT-003, RD-VT-014), its data is used for training by default (RD-VT-005, RD-VT-015), and its limits assume ordinary individual use and can be tightened by the vendor (RD-VT-012), so the capacity of a many-project machine on personal plans is not guaranteed. Round 19 also requires training switched off with stored evidence (D-RD-311). Without the statement, the client is not told that no vendor warranty reaches them | Decided (D-RD-415): a mandatory checklist (training off with stored evidence, no secrets and no real personal data in sessions, a dated check of the vendor's terms, a commercial account when a client contract requires it). The terms check is done (RD-R30, Part B, pages opened 2026-12-19): client work on personal plans is not forbidden and not expressly granted; neither vendor gives an intellectual-property indemnity on a personal plan; both train on personal-plan data unless the setting is switched off; both forbid sharing the account. RECOMMENDATION: the owner's own warranty to the client stays in the private contract, outside AK-Core |
 | D-RD-343 | The client is told about AI use only when they ask or when the contract requires it | Later discovery costs trust, and some client contracts restrict AI tools | The fixed clause of D-RD-414 is withdrawn (next rows). What the owner answers to a direct question, and the intake question about tool restrictions in the client's contract, are card D-RD-428. CONFLICT-RD-45, CONFLICT-RD-46 |
 | D-RD-311 | Both Claude and Codex stay allowed on client code with training switched off; naming them in the proposal is withdrawn (D-RD-418) | A client whose contract or sector restricts development tools is not warned by the proposal | The intake question of card D-RD-428; a commercial account when a contract requires it (D-RD-415); evidence that training is off stays stored |
 | D-RD-414 | The fixed short AI clause in the proposal is withdrawn: client files carry no statement about AI (D-RD-418) | Silence is not a false statement, but a wrong answer to a direct question, or silence where a contract or law requires disclosure, would be. The duty to label the in-product assistant as AI for end users is a different matter and stays | RECOMMENDATION: never deny when asked; disclose where a contract or law requires it; the in-product assistant keeps its AI label (D-RD-190, CONFLICT-RD-46). Card D-RD-428 fixes the answer |
@@ -221,7 +221,7 @@ recommended option and marks the row "not answered yet". Those rows are **not de
 
 | Round | Topic | Source | Cards answered | ID range of the round (owner-rule rows included) |
 |---|---|---|---|---|
-| R2-27 | Owner message of 01:24Z: pull requests, payment gateways, client files, owner review, multi-project use, design | Owner messages 2026-12-19 01:24Z and 01:28Z; GitHub, Claude Code and Codex documentation read 2026-12-19 | 2 of 15 | D-RD-417 to D-RD-438 |
+| R2-27 | Owner message of 01:24Z: pull requests, payment gateways, client files, owner review, multi-project use, design | Owner messages 2026-12-19 01:24Z and 01:28Z; GitHub, Claude Code and Codex documentation read 2026-12-19 | 3 of 15 | D-RD-417 to D-RD-438 |
 | R2-28 | Pull-request pipeline: details | RD-R22, RD-R25; GitHub documentation read 2026-12-19; repository state checked 2026-12-19 | 0 of 12 | D-RD-439 to D-RD-450 |
 
 ### 6.7 Owner directions of 2026-12-19 01:24Z (round R2-27, D-RD-417 to D-RD-438)
@@ -309,7 +309,8 @@ Items counted from the files (VERIFIED by ID count). Sources and confidence are 
 | R27 | `research/RD-R27-repository-structure-and-docs-architecture.md` | 83 (RD-STR-001..083) |
 | R28 | `research/RD-R28-developer-experience-and-onboarding.md` | 84 (RD-DXP-001..084) |
 | R29 | `research/RD-R29-backend-complete-before-ui.md` | 79 (RD-BFU-001..079) |
-| | **Total round 2** | **2,048** |
+| R30 | `research/RD-R30-source-pass-and-vendor-terms.md` | 39 (RD-SRC-001..020, RD-VT-001..019) |
+| | **Total round 2** | **2,087** |
 
 The AI-native problem catalog the owner asked for now holds **500** items (RD-AIP-001..220 and RD-AIW-001..280),
 which closes limitation 1 of the master file.
@@ -328,7 +329,7 @@ that uses it.
 | F-05 | Long always-loaded instruction files raise cost by about 20% with no clear gain in success | REPORTED (RD-R26, one 2026 study) | Decided: D-RD-354 |
 | F-06 | AI assistance raised pull-request size by 154% and review time by 91% (Faros report) | REPORTED (RD-R28) | Decided: D-RD-388 |
 | F-07 | pgBackRest was archived on 2026-04-27 | REPORTED (RD-R17), UNVERIFIED | CONFLICT-RD-14 |
-| F-08 | Anthropic's terms bar subscription sign-in tokens in third-party tools | REPORTED (RD-R22, RD-R25), UNVERIFIED | D-RD-342, D-RD-415; terms check OI-20 |
+| F-08 | Anthropic's terms bar subscription sign-in tokens in third-party tools | REPORTED and narrowed by the source pass (RD-VT-008 to RD-VT-010, pages opened 2026-12-19): third-party developers may not offer plan sign-in or route their users' requests through plan credentials; the owner's own use of the subscription token in Claude Code, in Anthropic's GitHub Action and in the Agent SDK is documented as supported | D-RD-342, D-RD-415 |
 | F-09 | Stock Caddy compresses with zstd and gzip only; Brotli needs precompressed files or a plugin | REPORTED (RD-R20) | D-RD-284 |
 | F-10 | Interactive Claude Code sessions start in automatic mode; `-p` starts in manual mode; `--bare` skips hooks and `CLAUDE.md` | REPORTED as read from the documentation (RD-R13), UNVERIFIED here; versions in the annex | CR-RD-12, setup thread |
 | F-11 | The upper effort of the current plan is about 133 days against about 125 available | REPORTED (RD-R23), INFERENCE | D-RD-320, D-RD-413 |
@@ -336,8 +337,8 @@ that uses it.
 | F-13 | `ai/prep/PROBLEM-REGISTER.md` is not on this branch; it lives on the setup branch | VERIFIED (absent in this checkout) | CR-RD-12 |
 | F-14 | The AK-Core repository is public on a personal account. `main` requires a pull request with zero approvals, resolved conversations and no force push, also for admins. There is no CI workflow, no ruleset, and automatic merge is switched off | VERIFIED (GitHub REST API, 2026-12-19) | D-RD-423, CR-RD-15 |
 | F-15 | GitHub automatic merge is available for public repositories on the Free plan and merges when required reviews and status checks pass. The merge queue exists only for repositories owned by an organization | PARTIALLY_VERIFIED (GitHub documentation, stored copy dated 2026-10-27, read 2026-12-19) | D-RD-423 |
-| F-16 | The Claude Code GitHub Action (major version 1; the exact version is pinned in the CR) reviews pull requests with inline comments and accepts an API key or a subscription token. Managed Code Review and Claude Approvals (public beta) need a Team or Enterprise plan | PARTIALLY_VERIFIED (Claude Code documentation, read 2026-12-19); the use of a subscription token in CI must be checked against the vendor's terms with F-08 | D-RD-424, OI-20 |
-| F-17 | Codex reviews pull requests on GitHub automatically or on `@codex review`, reports only P0 and P1 findings, and follows a `## Code Review Rules` section in `AGENTS.md`. The documentation read does not state the plan required | PARTIALLY_VERIFIED (OpenAI documentation, stored copy dated 2026-12-18) | D-RD-424 |
+| F-16 | The Claude Code GitHub Action (major version 1; the exact version is pinned in the CR) reviews pull requests with inline comments and accepts an API key or a subscription token. Managed Code Review and Claude Approvals (public beta) need a Team or Enterprise plan | PARTIALLY_VERIFIED (Claude Code documentation, read 2026-12-19). The subscription token in the vendor's own action is documented as supported (RD-VT-008); it is personal and must not be shared across people | D-RD-424, OI-20 |
+| F-17 | Codex reviews pull requests on GitHub automatically or on `@codex review`, reports only P0 and P1 findings, and follows a `## Code Review Rules` section in `AGENTS.md`. The documentation read does not state the plan required | PARTIALLY_VERIFIED (OpenAI documentation, stored copy dated 2026-12-18). The source pass adds: available on Plus, Pro, Business and Enterprise with ChatGPT sign-in; no numeric review quota is published (RD-VT-017), so automatic review of every pull request is not a guaranteed capacity | D-RD-424 |
 | F-18 | GitHub does not let the author of a pull request approve it, so an owner approval counts only when another identity opened the pull request | PARTIALLY_VERIFIED (GitHub documentation "Approving a pull request with required reviews", stored copy dated 2026-10-30, read 2026-12-19) | D-RD-425 |
 | F-19 | Share of sites with a detected payment technology worldwide: PayPal 56.8%, Stripe 14.8% (wmtips, data of 2026-12-18; detection-based, so hosted and in-app payments are under-counted). Paymob reports about 390,000 merchants in five markets | REPORTED; the Paymob figure is the vendor's own and UNVERIFIED | D-RD-426 |
 | F-20 | Protected branches are available in public repositories on GitHub Free, and in public and private repositories on GitHub Pro, Team and Enterprise. A private AK-Core or client repository on a personal Free account would lose branch protection, and with it the required checks the pipeline depends on | PARTIALLY_VERIFIED (GitHub documentation "About protected branches", stored copy dated 2026-12-16, read 2026-12-19) | CR-RD-15; round R2-28 |
@@ -370,7 +371,7 @@ that uses it.
 | CONFLICT-RD-33 | Fixed baseline; `AGENTS.md` roles | Grok Build is the planned executor after AK3. Research recommends no third agent unless the benchmark proves a gap | Decided by D-RD-312: no third agent in 1.0 unless the benchmark proves a gap that Claude and Codex do not cover. CR-RD-12 changes the plan text | major |
 | CONFLICT-RD-34 | `AK-CORE.md` lines 16, 98, 329 | Spec: lower-case `readme.md` "by decision". Research recommends `README.md` everywhere | Decided (D-RD-367): `README.md` everywhere, by CR | minor |
 | CONFLICT-RD-35 | Master file D-RD-050 | "Warn above 400 lines, label above 1000" against a block at 800 | Decided (D-RD-388): warn at 400 lines, block at 800 | minor |
-| CONFLICT-RD-36 | Master file D-RD-060 | Consumer subscriptions (Claude Max, ChatGPT Pro) used for client work against vendor terms (F-08, UNVERIFIED) | The owner chose personal subscriptions for all work (D-RD-342) with a mandatory checklist (D-RD-415). The terms are still UNVERIFIED (OI-20); if they forbid this use, the choice returns to the owner | major if true |
+| CONFLICT-RD-36 | Master file D-RD-060 | Consumer subscriptions (Claude Max, ChatGPT Pro) used for client work against vendor terms (F-08) | The owner chose personal subscriptions for all work (D-RD-342) with a mandatory checklist (D-RD-415). The terms check (RD-R30, Part B, 2026-12-19) found no clause that forbids paid client work on a personal plan and none that grants it expressly. Limits that follow from the terms: no vendor indemnity, training off by setting, one person per account, no plan credentials inside a delivered product, usage caps at the vendor's discretion. The checklist gains these points in CR-RD-12. Not legal advice; the terms are re-checked at each kernel release | major, bounded |
 | CONFLICT-RD-37 | Master file D-RD-011, Section 6.1 stop 1 | Earlier: the client signs BRS and PRD. Now: the client signs the proposal and a plain acceptance summary, not the full documents (D-RD-077) | D-RD-077 supersedes that part of D-RD-011; CR-RD-14 | resolved by the later decision |
 | CONFLICT-RD-38 | Master file D-RD-012, D-RD-054 | Earlier: estimates as ranges with a proposal annex; change requests show cost impact. Owner rule: no development cost in any client file and no commercial annex (D-RD-069, D-RD-070) | The later rule governs: effort estimates are produced for the owner only; client files show time impact, fixed cost and running cost; CR-RD-14 | resolved by the later decision |
 | CONFLICT-RD-39 | Master file D-RD-053 | Evidence is a client PDF or email. Deemed acceptance after 10 business days (D-RD-072) has no client document | CR-RD-14 defines the evidence: delivery record, dated notice and the absence of a written rejection | minor |
@@ -430,7 +431,7 @@ fully answered.
    confidence labels; Section 8 lists what must be re-checked.
 2. Decisions were made on short cards. The registers keep the meaning of each chosen option; the exact normative
    wording is written in the change requests and reviewed there.
-3. 25 cards were unanswered when this version was written; the registers mark them.
+3. 24 cards were unanswered when this version was written; the registers mark them.
 4. No provider or price is fixed by this file. Tool versions named in decisions (for example the Valkey pin in
    D-RD-287) are the owner's direction; each still needs verification against the official source, an ADR and,
    where the decision says so, a spike.
@@ -451,11 +452,11 @@ fully answered.
 | OI-17 | Effort and schedule for CR-RD-07 to CR-RD-15 at roadmap item 5 |
 | OI-18 | Provider ADRs for each helper service (monitoring, backups, email, staging server) |
 | OI-19 | Answers to the open cards listed in Section 6.6 |
-| OI-20 | Second research round for sources on the twenty unsourced catalog items (D-RD-341; RD-AIP-138..142, 165, 169, 170, 172, 185..187, 192, 193, 200, 213..217) and a dated check of the AI vendors' terms for personal plans on client work (D-RD-342) |
+| OI-20 | Source pass and vendor-terms check: research done on 2026-12-19 (RD-R30). Still open: the owner's decision on the twenty items (D-RD-341), the eight wording corrections in RD-R24, the OpenAI terms for the EEA and the UK, and a re-check of the terms at each kernel release |
 
 ## 13. Change summary
 
-- **Added:** this file; three decision registers (D-RD-069 to D-RD-450); 24 research annexes (RD-R6 to RD-R29).
+- **Added:** this file; three decision registers (D-RD-069 to D-RD-450); 25 research annexes (RD-R6 to RD-R30).
 - **Changed:** `AK-CORE-RD.md` to version 0.3.0 (pointer section, annex list, change summary). No earlier decision
   text was removed; overrides are recorded in Section 9 (CONFLICT-RD-17, 19, 21, 37, 38, 40).
 - **Removed:** nothing.
@@ -474,14 +475,14 @@ This block extends the HANDOFF in docs/rd/AK-CORE-RD.md; where the two differ, t
 
 Context & Current State
 - Branch claude/project-thread-0t9au6 (draft PR 4) holds docs/rd/AK-CORE-RD.md v0.3.0, this file, three decision
-  registers and research annexes RD-R1..R29. Status PROPOSED. Nothing canonical changed.
+  registers and research annexes RD-R1..R30. Status PROPOSED. Nothing canonical changed.
 - Rows D-RD-069..450 are in three registers; most were decided by the owner on decision cards. Rows marked "not answered yet" are NOT
   decisions; do not use them until the register shows an answer.
 - The Claude Code/Codex setup (PR 3) and AK Default belong to other threads. Do not modify them from here.
 
 Inputs & Sources
 docs/rd/AK-CORE-RD-ROUND2.md §3–§6 (flow, rules, choices), §8 (findings to verify), §9 (conflicts), §10 (clusters);
-docs/rd/AK-CORE-RD-ROUND2-DECISIONS-1..3.md; docs/rd/research/RD-R6..R29; AK-CORE.md Parts 2–8, 10,
+docs/rd/AK-CORE-RD-ROUND2-DECISIONS-1..3.md; docs/rd/research/RD-R6..R30; AK-CORE.md Parts 2–8, 10,
 12–26, 28; AGENTS.md.
 
 Requested Work
