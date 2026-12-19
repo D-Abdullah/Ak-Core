@@ -19,7 +19,9 @@ parent: AK-CORE-RD-ROUND2.md
 
 Covers performance, mobile and desktop, multi-model work, kernel updates and delivery speed, AI-native code and
 process, self-learning, repository structure, developer experience, the details of the backend-first rule and
-the follow-up cards from the independent review (R2-26).
+the follow-up cards from the independent review (R2-26), and the owner's directions of 2026-12-19 01:24Z
+(R2-27: pull requests, payment gateways, client files, owner review, many projects, design) with their
+detail rounds (R2-28 onward).
 "Choice" shows whether the owner took the recommended option.
 
 ## R2-17 — Performance
@@ -73,7 +75,7 @@ Answered 00:31Z-00:35Z. Research: RD-R22.
 | D-RD-308 | Task still open after three review rounds | That task stops and the wave continues; the owner receives a card with the open issues and options | Recommended |
 | D-RD-309 | Codex weekly quota | 40 percent reserved for reviews; delegated build work uses the rest | Recommended |
 | D-RD-310 | Anthropic outage | Pause. A simple script lets queued Codex reviews and tasks finish; no merges and no gates | Recommended |
-| D-RD-311 | AI vendors and client code | Both Claude and Codex are allowed, with training on data switched off (evidence stored) and both named in the proposal | Recommended |
+| D-RD-311 | AI vendors and client code | Both Claude and Codex are allowed, with training on data switched off (evidence stored). Naming them in the proposal is withdrawn by the owner rule in R2-27 (no mention of AI in client files) | **Owner's own choice** |
 | D-RD-312 | Third agent in 1.0 | None unless the benchmark proves a gap that Claude and Codex do not cover. Changes the current plan through a CR | Recommended |
 | D-RD-313 | Official Codex plugin inside Claude Code | Interactive sessions only; never in governed runs | Recommended |
 | D-RD-314 | Isolation of the second vendor's agents | A separate operating-system user or a container that sees only the worktree | Recommended |
@@ -118,11 +120,11 @@ Answered 00:44Z-00:54Z. Research: RD-R24, RD-R25.
 | D-RD-339 | Infrastructure and deployment files | Agents change values in kernel templates only and propose the change as a PR with a policy check; a human applies it | Recommended |
 | D-RD-340 | Provenance of AI-written code | Commit trailers (agent, model, task ID), a per-cycle defect report by origin, and an AI-use record per release for the client | Recommended |
 | D-RD-341 | Twenty catalog items without a confirmed source | Not adopted yet: a second research round looks for sources first; each of the twenty items becomes a rule with a checker only after that pass | **Owner's own choice** |
-| D-RD-342 | AI accounts for client work | Personal subscriptions (Max and Pro) for all work, client work included, with a statement to the client that the vendor's warranty does not pass to them. UNVERIFIED against the vendors' current terms | **Owner's own choice** |
+| D-RD-342 | AI accounts for client work | Personal subscriptions (Max and Pro) for all work, client work included. The statement to the client about the vendor's warranty is withdrawn by the owner rule in R2-27. UNVERIFIED against the vendors' current terms | **Owner's own choice** |
 | D-RD-343 | Telling the client about AI use | Only when the client asks or when the contract requires it | **Owner's own choice** |
 | D-RD-344 | Source of MCP servers, skills and plugins | The repository allowlist plus marketplace items after a recorded review | **Owner's own choice** |
 | D-RD-345 | AI agents in CI for client projects | Allowed on events from collaborators only, with a read-only token and no secrets in the job | Recommended |
-| D-RD-346 | Limit on work waiting for owner review | No new wave starts while the waiting work exceeds 4 hours of owner time | Recommended |
+| D-RD-346 | Limit on work waiting for owner review | Withdrawn by the owner on 2026-12-19 01:24Z: no 4-hour limit. Replaced by the owner rule in R2-27: the owner is told exactly what to review, and work continues after the owner's OK | **Owner's own choice** |
 | D-RD-347 | Retention of run logs, reviews and evidence | Warranty period plus 3 years, and at least 5 years | Recommended |
 | D-RD-348 | Upgrading agent tools and models | Pinned per project. Upgrade by CR after the benchmark passes on a trial copy; security fixes use a fast path | Recommended |
 
@@ -225,8 +227,56 @@ Answered 00:10Z-01:23Z. Research: Review RV2-03..08, RV2-11; owner choices in R2
 | D-RD-411 | Assistant memory lifetime | Entries expire 6 months after last use. A notice at the first save; sensitive data is not stored; evaluation cases are cleaned of names | Recommended |
 | D-RD-412 | Preview feedback button | Works on the owner's password-protected preview server only and is disabled in the ZIP. Text is validated and length-limited, and the owner reviews it before agents see it | Recommended |
 | D-RD-413 | Where round-2 additions land in the plan | Everything enters 1.0: all round-2 additions land inside 1.0 and the duration grows beyond 24 weeks. The new duration is calculated when the master plan is rewritten | **Owner's own choice** |
-| D-RD-414 | Wording of AI-use disclosure to the client | One fixed short clause in the proposal's standard terms: AI tools are used, training on the client's data is off, the vendor's warranty does not pass to the client. Details only when the client asks | Recommended |
+| D-RD-414 | Wording of AI-use disclosure to the client | Withdrawn by the owner rule in R2-27: client files carry no statement about AI, so the fixed clause is not written | **Owner's own choice** |
 | D-RD-415 | Safeguards for personal AI subscriptions on client work | A mandatory checklist: training off with stored evidence, no secrets and no real personal data in sessions, a dated check of the vendor's terms at every plan or terms change, and a commercial account when a client contract requires it | Recommended |
 | D-RD-416 | Entry conditions for a marketplace item | After an independent recorded review the item is pinned by version and content hash and added to the repository allowlist by CR; every update is reviewed again. Nothing installs itself in a governed session | Recommended |
 
-IDs in this file: D-RD-280 to D-RD-416.
+## R2-27 — Owner message of 01:24Z: pull requests, payment gateways, client files, owner review, multi-project use, design
+
+Answered 01:33Z-. Research: Owner messages 2026-12-19 01:24Z and 01:28Z; GitHub, Claude Code and Codex documentation read 2026-12-19.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-417 | Owner rule: the main goal | AK-Core is a machine that finishes and closes many projects at very high speed while keeping quality and cleanliness. Every recommendation is judged against this goal | **Owner rule** |
+| D-RD-418 | Owner rule: no mention of AI in client files | No client-facing file says that AI produces the work. Client files describe the value, the benefits and every detail precisely, without naming AI as the producer | **Owner rule** |
+| D-RD-419 | Owner rule: agents handle pull requests | Agents read pull requests, review them and merge them into the owner's main branch. A solution with the best recommendation is required | **Owner rule** |
+| D-RD-420 | Owner rule: payment gateways | The three most requested payment gateways are integrated ready in AK-Core | **Owner rule** |
+| D-RD-421 | Owner rule: owner review by exact brief | No time limit on work that waits for owner review. After the agents have reviewed and verified everything, they tell the owner exactly what to review; after the owner's OK the work continues normally | **Owner rule** |
+| D-RD-422 | Owner rule: multi-project use | The way AK-Core is used with one, two, three and more projects, and the way improvements and updates reach them, must be designed | **Owner rule** |
+| D-RD-423 | Who merges pull requests into main | Automatic merge under conditions: all required checks pass and the independent review by the other model passes. Protected paths and gates wait for the owner | Recommended |
+| D-RD-424 | Who reviews a pull request before automatic merge | The other model, on GitHub: Codex reviews Claude's pull requests and Claude reviews Codex's. The verdict is a required check | Recommended |
+| D-RD-425 | Identity of the agents on GitHub | A separate bot identity opens the pull requests, so the owner's approval is a real GitHub review and nobody approves their own work | Card posted, not answered yet (recommended option shown) |
+| D-RD-426 | First three payment gateways with ready adapters | Stripe, PayPal and Paymob, behind one payment interface; others are added through the same interface | Card posted, not answered yet (recommended option shown) |
+| D-RD-427 | Depth of each payment adapter | Provider-hosted checkout, signed and idempotent webhooks, refunds and sandbox conformance tests. Subscriptions for one gateway first | Card posted, not answered yet (recommended option shown) |
+| D-RD-428 | Answer when the client asks directly how the work is produced | No mention in any file. If the client asks or their contract requires it, the owner gives a short truthful answer. An intake question asks whether the client's contract restricts development tools | Card posted, not answered yet (recommended option shown) |
+| D-RD-429 | AI traces in the repository the client receives | Clean repository: commit messages without AI names, agent files not delivered. The provenance record stays internal with the owner | Card posted, not answered yet (recommended option shown) |
+| D-RD-430 | Work while the owner's review is pending | Agents continue work that does not depend on the item under review and stop on work that depends on it | Card posted, not answered yet (recommended option shown) |
+| D-RD-431 | Order in which a kernel update reaches the projects | An internal reference project first, then the least risky project, then the rest; each through a pull request with green checks | Card posted, not answered yet (recommended option shown) |
+| D-RD-432 | Number of projects built at the same time | Two active builds at first; the limit rises while the speed and quality numbers stay green. The rest are in maintenance or waiting | Card posted, not answered yet (recommended option shown) |
+| D-RD-433 | Isolation between client projects | Full isolation: separate repository, workspace, secrets and memory per project. Lessons cross only through the kernel after cleaning | Card posted, not answered yet (recommended option shown) |
+| D-RD-434 | Following all projects from one place | One generated page: per project the kernel version, the gate, what waits for the owner and overdue security updates | Card posted, not answered yet (recommended option shown) |
+| D-RD-435 | Kernel release schedule | Improvements every 4 weeks; security fixes as soon as they are ready | Card posted, not answered yet (recommended option shown) |
+| D-RD-436 | Owner rule: highest design standard | The highest design standards apply, and the AK Default design system is upgraded to reach its full potential with the best and most premium designs | **Owner rule** |
+| D-RD-437 | How AK Default is upgraded | A planned major release 2.0 after the 1.0.1 fixes: a premium pattern library for the core pages, motion tokens, three expressiveness levels and reference pages with a high design score. The owner approves the release | Card posted, not answered yet (recommended option shown) |
+| D-RD-438 | Measure of 'most premium' for AK Default | A fixed reference set of ten world-class products. AK Default pages are scored against it with the design score, and the set and the trends are reviewed every 3 months | Card posted, not answered yet (recommended option shown) |
+
+## R2-28 — Pull-request pipeline: details
+
+Answered 01:45Z-. Research: RD-R22, RD-R25; GitHub documentation read 2026-12-19; repository state checked 2026-12-19.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-439 | Required checks before a merge | The fast checks and the security checks: tests, lint, type check, secret scan, dependency scan and the pull-request size limit. Heavy checks (full end-to-end and load) run nightly and open a fix automatically | Card posted, not answered yet (recommended option shown) |
+| D-RD-440 | Paths whose merge waits for the owner | Agent instructions and hooks, CI workflows, security configuration, payment and permission code, and any data deletion. Everything else merges automatically | Card posted, not answered yet (recommended option shown) |
+| D-RD-441 | Trivial changes without a model review | A closed list only: documentation, formatting and generated indexes merge on checks alone. Any code needs the other model's review | Card posted, not answered yet (recommended option shown) |
+| D-RD-442 | Merge method into main | Squash: one commit per pull request | Card posted, not answered yet (recommended option shown) |
+| D-RD-443 | When main breaks after a merge | A revert pull request is opened and merged automatically, new merges stop until main is green, and a lesson is recorded | Card posted, not answered yet (recommended option shown) |
+| D-RD-444 | Visibility of the AK-Core repository | Private, with a GitHub plan that keeps branch protection on private repositories (GitHub Pro on the owner's account) | Card posted, not answered yet (recommended option shown) |
+| D-RD-445 | Who can trigger agents by a GitHub comment | The owner and the bot only; any other comment is treated as data | Card posted, not answered yet (recommended option shown) |
+| D-RD-446 | Who merges the open pull requests 3 and 4 | The owner, after an exact review brief per pull request. They predate the pipeline, and pull request 3 changes the guards | Card posted, not answered yet (recommended option shown) |
+| D-RD-447 | When the automatic-merge pipeline is built | Now, as part of closing the agent setup (roadmap item 1), so that every later stage runs on it | Card posted, not answered yet (recommended option shown) |
+| D-RD-448 | Where review requests reach the owner | A short message in the project thread plus a comment on the pull request, which holds the details and the record | Card posted, not answered yet (recommended option shown) |
+| D-RD-449 | Idle pull requests | The agent updates the branch from main daily; after 14 days without activity the pull request is closed with a written reason; merged branches are deleted | Card posted, not answered yet (recommended option shown) |
+| D-RD-450 | Pipeline in client project repositories | The same pipeline ships ready in every new project: checks, independent review, automatic merge; main deploys to staging; production needs the owner's approval | Card posted, not answered yet (recommended option shown) |
+
+IDs in this file: D-RD-280 to D-RD-450.
