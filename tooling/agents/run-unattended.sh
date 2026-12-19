@@ -15,7 +15,7 @@
 #   - a fresh validator run exits 0 with "fails=0", AC-05 hardened, AC-10 MANUAL, and no PENDING line other than AC-07
 #     (AC-07 PENDING is accepted only with the stored adapter selftest summary showing 5/5 over unchanged adapters);
 #   - .claude/settings.json denies exactly Edit(.github/workflows/**) and Write(.github/workflows/**);
-#   - no allow rule in any settings scope pre-approves pushing, git config, GitHub, curl, wget or the agent adapters.
+#   - no allow rule in any settings scope pre-approves every Bash command or the agent adapters.
 # The run: up to max_runs invocations of
 #   claude -p --permission-mode auto --permission-prompts none --output-format json --max-turns <left> --max-budget-usd <left>
 # with a run-scoped --settings overlay holding private, read-only copies (outside the repository) of
@@ -92,8 +92,11 @@ CV="$(printf '%s\n' "$CV" | head -1 | awk '{print $1}')"
 jq -e '(.permissions.deny // []) as $d | ($d | index("Edit(.github/workflows/**)")) != null and ($d | index("Write(.github/workflows/**)")) != null' \
   .claude/settings.json >/dev/null 2>&1 || refuse ".claude/settings.json does not deny Edit(.github/workflows/**) and Write(.github/workflows/**)"
 allow_hits="$(for f in "$HOME/.claude/settings.json" .claude/settings.json .claude/settings.local.json; do
-  [[ -f "$f" ]] && jq -r '.permissions.allow[]? | select(test("^Bash(\\(\\*?\\))?$|^Bash\\((\\*|git \\*|gh\\b|git (-c|push|config|remote)|curl|wget|tooling/agents/)"))' "$f" 2>/dev/null; done)"
-[[ -z "$allow_hits" ]] || refuse "allow rules that pre-approve pushing, git config, GitHub, curl, wget or the agent adapters: $(printf '%s ' $allow_hits)"
+  [[ -f "$f" ]] && jq -r '.permissions.allow[]? | select(test("^Bash(\\(\\*?\\))?$|^Bash\\((\\*|tooling/agents/)"))' "$f" 2>/dev/null; done)"
+# Push, gh, remote and network commands are blocked by the PreToolUse guard whatever the allow rules say (read-only
+# allows such as Bash(gh pr view *) are harmless); a blanket Bash allow or an allow for the agent adapters would let a
+# Codex task or an unchecked review run without the approver.
+[[ -z "$allow_hits" ]] || refuse "allow rules that pre-approve every Bash command or the agent adapters: $(printf '%s ' $allow_hits)"
 TMPV="$(mktemp -d "${TMPDIR:-/tmp}/ak-unattended.XXXXXX")" || refuse "cannot create a temp dir"
 trap 'chmod -R u+w -- "$TMPV" 2>/dev/null; rm -rf -- "$TMPV"' EXIT
 tooling/validators/check-agent-setup.sh --with-codex "$TMPV" > "$TMPV/v.out" 2>&1 || refuse "the validator did not complete successfully"
