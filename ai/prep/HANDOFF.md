@@ -9,8 +9,8 @@ AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1
 1. **Agent setup closed** — global and project Claude Code + Codex configuration for three working modes (AI-native,
    owner as senior engineer, team of developers; solo or team): validator `fails=0`, harness `fail=0`, Codex review of
    the fixes, CR-SD-09 (unattended runs between owner gates, global operating model) decided and applied, PR merged.
-   State: `ai/prep/setup-redesign/HANDOFF.md` (latest: 2026-12-19 03:15Z, Codex round 5 fixed, real unattended
-   runs locked until an isolation ADR; waiting on owner: update tests, Codex pass on round 5 diff, PR).
+   State: `ai/prep/setup-redesign/HANDOFF.md` (latest: 2026-12-19 03:35Z, Codex round 6 fixed, main merged; real
+   unattended runs locked until an isolation ADR; waiting on owner: update tests, closing PR).
 1b. **Merge pipeline (owner decision 2026-12-19 ~02:25Z, question window: "separate step 1b")** — CI workflows,
    public-repo safeguards and bot auto-merge (R&D proposal CR-RD-15, `docs/rd/AK-CORE-RD-ROUND2.md` 6.7 on branch
    `claude/project-thread-0t9au6`). Starts only after step 1 closes, CR-RD-15 is approved, and a change request amends

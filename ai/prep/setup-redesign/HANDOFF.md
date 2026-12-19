@@ -7,7 +7,19 @@
 - Codex review findings F-01..F-06 fixed (e17c7fa); independent review A1-A7 fixed (24ec9c7, 26/26 tests, mutation
   check); CR-SD-09 rev 2 (b10f91f) waits for owner decisions Q1-Q3. Pending: owner's Codex review of 945f3d4..b10f91f.
 
-## Update 2026-12-19 03:15Z — Codex round 5 fixed (resume here)
+## Update 2026-12-19 03:35Z — Codex round 6 fixed; main merged; closing PR (resume here)
+
+Codex round 6: 6 findings (1 blocker, 2 major, 3 minor), triage `ai/prep/reviews/triage-CR-SD-09-round6-20261219.md`,
+all fixed or recorded. Owner terminal (03:22Z): update tests 35/35 (round 5 code), push to 5a82ba0. PR 3 was merged
+~02:28Z, so `origin/main` (5b78a3d) is merged into this branch and STATUS.md updated (D-RD-524). Evidence in session:
+test-unattended.sh 121/121.
+
+Owner next (plain terminal, repository root):
+1. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -12`
+2. `git push`, then open the draft PR from `claude/project-thread-gg6s06` to `main` (owner tool:
+   `tooling/agents/open-draft-pr.sh`, or the GitHub page), review and merge it: that closes roadmap step 1.
+
+## Update 2026-12-19 03:15Z — Codex round 5 fixed
 
 Codex round 5: 9 findings (1 blocker, 5 major, 3 minor), triage `ai/prep/reviews/triage-CR-SD-09-round5-20261219.md`.
 All fixed or recorded. Evidence in session: test-unattended.sh 121/121, undo smoke test. Adapter unchanged (selftest
