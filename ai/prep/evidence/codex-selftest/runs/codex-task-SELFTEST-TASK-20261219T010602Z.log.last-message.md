@@ -1,0 +1,1 @@
+Created [selftest-output.txt](/tmp/tmp.TklDcJCmDK/wt-SELFTEST-TASK/selftest-output.txt) at the repository root. `cat selftest-output.txt` printed `adapter self-test ok`, and a byte-for-byte comparison confirmed exactly one trailing newline.

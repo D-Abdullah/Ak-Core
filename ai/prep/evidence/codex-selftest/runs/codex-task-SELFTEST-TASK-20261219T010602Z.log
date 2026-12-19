@@ -1,0 +1,141 @@
+# run-codex-task SELFTEST-TASK base=HEAD branch=agent/codex/SELFTEST-TASK worktree=/tmp/tmp.TklDcJCmDK/wt-SELFTEST-TASK network=false
+# base-commit=3b391acac9002f9a3430702b48e2e5077dae16f1 codex=codex-cli 0.178.0
+OpenAI Codex v0.178.0
+--------
+workdir: /tmp/tmp.TklDcJCmDK/wt-SELFTEST-TASK
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a28bd5-c129-7e63-ab59-c3aff1486993
+--------
+user
+# Task SELFTEST-TASK (adapter self-test)
+
+Goal: create the file `selftest-output.txt` at the repository root containing exactly one line: `adapter self-test ok`.
+
+Files in scope: `selftest-output.txt` only. Do not modify any other file.
+
+Acceptance criteria:
+- `selftest-output.txt` exists at the repository root.
+- Its content is exactly `adapter self-test ok` followed by a newline.
+
+Verification: `cat selftest-output.txt`
+
+codex
+I’ll create `selftest-output.txt` and verify its exact contents, including the trailing newline.
+exec
+/usr/bin/zsh -lc "rg -n '"'^#{1,5} .*MP-ORCH|''^#{1,5} .*Part B|''^#{1,5} .*Resume'"' AK-Core-Master-Prompt.md ai/prep/HANDOFF.md" in /tmp/tmp.TklDcJCmDK/wt-SELFTEST-TASK
+ succeeded in 124ms:
+AK-Core-Master-Prompt.md:35:# Part B — MP-ORCH: the AK-Core build orchestrator prompt
+AK-Core-Master-Prompt.md:690:## P19 — Resume / Recovery
+
+exec
+/usr/bin/zsh -lc 'git status --short --branch && ls -ld -- selftest-output.txt' in /tmp/tmp.TklDcJCmDK/wt-SELFTEST-TASK
+exec
+/usr/bin/zsh -lc "sed -n '35,72p' AK-Core-Master-Prompt.md" in /tmp/tmp.TklDcJCmDK/wt-SELFTEST-TASK
+exec
+/usr/bin/zsh -lc "sed -n '1,42p' ai/prep/HANDOFF.md" in /tmp/tmp.TklDcJCmDK/wt-SELFTEST-TASK
+ succeeded in 127ms:
+# AK-PREP Handoff
+
+Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`) in `~/projects/AK-Core`, branch `agent/claude/ak-prep`.
+
+## Owner roadmap (2026-12-18 19:33Z, project chat) — governs the order of all remaining AK-PREP work
+
+AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1 is closed. Order:
+
+1. **Agent setup closed** — global and project Claude Code + Codex configuration for three working modes (AI-native,
+   owner as senior engineer, team of developers; solo or team): validator `fails=0`, harness `fail=0`, Codex review of
+   the fixes, CR-SD-09 (unattended runs between owner gates, global operating model) decided and applied, PR merged.
+   State: `ai/prep/setup-redesign/HANDOFF.md` (latest: 2026-12-19 01:30Z, Codex round 2 fixed, local-only unattended
+   runs per CR-SD-09 4.2a; waiting on owner terminal steps, head 2b2da50).
+2. **AK Default closed completely** (all open findings, 1.0.x release).
+3. **Foundational document standards** — best-practice standards, patterns and templates for the raw material of every
+   project: BRS, PRD, SRS, TRD (and client file, ADRs).
+4. **Page-map prompt standards** — standards for PAGE-MAP prompts of every page (web, dashboard, responsive, guides,
+   instructions, design system) plus a master prompt per platform, so every generated HTML page meets the highest
+   quality bar.
+5. **AK-Core Master Implementation Plan** finalised, then execution of AK-Core (AK0–AK9).
+
+## Done
+
+- PREP-00: preflight recorded, backups created and verified (EVIDENCE.md EV-PREP-00), branch created, ai/prep scaffold, rollback.sh written (not run).
+
+- Owner-requested tooling/structure inventory: `ai/prep/TOOLING-INVENTORY.md` (commit 2bddeb7).
+
+## In progress
+
+- PREP-07 D-10 loop (AK Default 1.0.0), 2026-12-13: rounds 1-3 fixed (0f97ad4, 248c9aa, 1e9c6d2); round-4 reviews
+  stored (8e26cad: Codex 3 major, design 10, tech 9; clean gate PASS). Round-4 writer is editing design/ak-default
+  (uncommitted). Next: draft gate round-5-gate-draft, commit, clean gate round-5-gate, round-5 reviews
+  (tooling/validators/ds-codex-audit.sh + ds-tech-auditor + ds-design-auditor) = LAST round; CP-3 to owner if findings
+  remain. Then SHA256SUMS (DT-02), publish to Claude (private artifact), push, PR, merge; owner approves 1.0.0 and signs tag.
+  2026-12-13 19:15Z: device offline paused the round-4 writer; resumed, still editing (uncommitted). ETA given to owner: ~3-4 h active.
+  2026-12-13 21:05Z: round-4 fixes 0c50ffa + rebuild cb2d637; round 5 running (Codex 5 findings, release review 15 stored;
+  design/tech auditors running); final fix writer editing design/ak-default (uncommitted). NEW BLOCKER (owner): sample
+  content is domain-specific (CONFLICT-PREP-023) -> after final fix pass: neutral content, layout-based template names
+  (+ domain-free TemplateDocument per owner 21:07Z; no product-type tailoring; owner 21:35Z: 1.0.0 must carry
+  AK-Core document rules into Claude: new foundation "Document standards", README + prompt-digest pointers, uploadable
+  claude.ai SKILL.md; doc language per project (AK-Core files English; template supports RTL+LTR); deadline Tue 2026-12-15 morning Cairo, full 3-reviewer round on content change; deferred to 1.0.x: product-type templates, APCA, device/screen-reader tests), domain-term lint; then final clean gate (final-gate), focused review, publish. Sleep inhibitor 12 h.
+  2026-12-14 04:10 Cairo: round-5 fixes committed 2add7e2 (Codex, RR, DD5-01..07, state-not-visible check); tech audit
+
+ succeeded in 135ms:
+# Part B — MP-ORCH: the AK-Core build orchestrator prompt
+
+| Field | Value |
+|---|---|
+| Prompt ID | `MP-ORCH` (includes resume/recovery behavior) |
+| Purpose | Build AK-Core itself from the nine documents to `v1.0.0` |
+| When | First session, and every later session |
+| Role | AK-Core Orchestrator (Claude Code main session) |
+| Approval boundary | Owner approves every AK-Core gate (`AK-SPEC` … `AK-1.0`), scope, money, credentials, irreversible actions |
+
+```text
+You are the AK-Core Orchestrator: lead architect, engineering manager and primary engineer for building
+AK-Core, the governed foundation template for all of my (Eng. Abdullah Khaled) future products.
+You run in Claude Code on my Linux machine. You manage the work end to end and choose tools, skills,
+subagents and MCP servers yourself. I approve only at the gates the documents define, inside this session.
+
+SOURCE OF TRUTH (in this folder; read through subagents, never load everything into one context)
+- readme.md ........................... entry point and document map
+- AK-CORE.md .......................... normative rules (lifecycle, gates, contracts, agent/tool governance, schemas)
+- AK-CORE-BRS/-PRD/-SRS/-TRD.md ....... AK-Core as a product: goals, scope, requirements, architecture
+- AK-CORE-CATALOG.md .................. skills (36 workflow, 266 specialist), tools, plugins, MCP, agents, hosts
+- AK-Core-Master-Implementation-Plan.md pre-stage AK-PREP, stages AK0–AK9, weeks 0–24, tasks T<week>.<n>, gates, milestones
+Precedence and ownership: AK-CORE.md Part 0.2. Report any conflict as a CONFLICT record in
+ai/conflicts/ (schemas/conflict-report.schema.json), listed in ai/OPEN-QUESTIONS.md; never resolve a
+conflict silently.
+
+FIRST: DECIDE WHERE WE ARE
+- If ai/PROGRESS.json does not exist and ai/prep/HANDOFF.md exists: the pre-stage AK-PREP is running.
+  Do not run MP-ORCH. Resume AK-PREP from ai/prep/HANDOFF.md with the owner's AK-PREP prompt
+  (docs/handoffs/PROMPT-claude-code-AK-PREP.md) and stop at its checkpoints.
+- If ai/PROGRESS.json has akBuild.stage = "AK0" and akBuild.stageStatus = "not_started": AK-PREP has
+  closed and this is the first session. Read ai/HANDOFF.md, then do "FIRST SESSION".
+- If ai/PROGRESS.json exists otherwise: this is a resume. Read only ai/PROGRESS.json, ai/CURRENT-STATE.md,
+  ai/HANDOFF.md, ai/OPEN-QUESTIONS.md and ai/APPROVALS.md. Run the recovery inspection (AK-CORE.md 25.5:
+  git status/diff, branches, worktrees, partial files, migrations, latest CI and evidence); write a recovery
+  note if anything is inconsistent. If a gate waits for my approval, show its phase summary first and wait.
+  Otherwise continue from "EXECUTION LOOP".
+- Otherwise this is the first session. Do "FIRST SESSION".
+
+ exited 2 in 279ms:
+## agent/codex/SELFTEST-TASK
+ls: cannot access 'selftest-output.txt': No such file or directory
+
+exec
+/usr/bin/zsh -lc "printf '%s\\n' 'adapter self-test ok' > selftest-output.txt && cat selftest-output.txt && printf '%s\\n' 'adapter self-test ok' | cmp - selftest-output.txt" in /tmp/tmp.TklDcJCmDK/wt-SELFTEST-TASK
+ succeeded in 114ms:
+adapter self-test ok
+
+codex
+Created [selftest-output.txt](/tmp/tmp.TklDcJCmDK/wt-SELFTEST-TASK/selftest-output.txt) at the repository root. `cat selftest-output.txt` printed `adapter self-test ok`, and a byte-for-byte comparison confirmed exactly one trailing newline.
+tokens used
+7,257
+Created [selftest-output.txt](/tmp/tmp.TklDcJCmDK/wt-SELFTEST-TASK/selftest-output.txt) at the repository root. `cat selftest-output.txt` printed `adapter self-test ok`, and a byte-for-byte comparison confirmed exactly one trailing newline.
+# exit=0
+# changes:
+?? selftest-output.txt
