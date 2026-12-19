@@ -24,14 +24,14 @@ registers:
 
 1. Round 2 widened the R&D from 608 research items to **2,695**: 25 new research files (RD-R6 to RD-R30, 2,087 items)
    on the whole path from the client's first file to a product that is live and ready for market.
-2. The owner answered **391 decision cards** in 36 rounds (R2-01 to R2-35 and R2-10b) on 2026-12-18 and
-   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-503 in three registers. **27 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
+2. The owner answered **395 decision cards** in 37 rounds (R2-01 to R2-36 and R2-10b) on 2026-12-18 and
+   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-504 in three registers. **24 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
 3. The owner set **17 rules** in their own words (Section 4) and chose their own option over the recommendation
-   **31 times** (Section 5). Every such choice is listed with its risk and the safeguard that was agreed or, where marked, is still proposed.
+   **32 times** (Section 5). Every such choice is listed with its risk and the safeguard that was agreed or, where marked, is still proposed.
 4. The largest change to the baseline is the rule **"the whole backend is finished before any UI"** (D-RD-163).
    It conflicts with the fixed baseline "design track after `DATA_FROZEN`" and needs a change request
    (CONFLICT-RD-12).
-5. 38 new conflicts are recorded (CONFLICT-RD-12 to CONFLICT-RD-49). None is resolved silently.
+5. 39 new conflicts are recorded (CONFLICT-RD-12 to CONFLICT-RD-50). None is resolved silently.
 6. The work adds nine proposed change-request clusters (CR-RD-07 to CR-RD-15, Section 10). The owner kept the plan
    as it is: all 30 modules and the first client project after week 24 (D-RD-320). The owner then put every
    round-2 addition inside 1.0 and accepted a duration beyond 24 weeks (D-RD-413). The new duration is calculated
@@ -51,7 +51,7 @@ registers:
 | `AK-CORE-RD-ROUND2.md` (this file) | Round-2 summary: goal, flow, owner rules, owner's own choices, conflicts, roadmap impact |
 | `AK-CORE-RD-ROUND2-DECISIONS-1.md` | D-RD-069 to D-RD-169: client, documents, architecture, backend verification, unattended agents, page map, UI quality, UI preview, backend-first rule |
 | `AK-CORE-RD-ROUND2-DECISIONS-2.md` | D-RD-170 to D-RD-279: in-product AI agent, deployment, go-to-market, security |
-| `AK-CORE-RD-ROUND2-DECISIONS-3.md` | D-RD-280 to D-RD-503: performance, mobile and desktop, multi-model work, kernel updates, AI-native work, self-learning, repository structure, developer experience, backend-first details, review follow-ups, owner directions of 2026-12-19 (pull requests, payments, client files, owner review, many projects, design) and their detail rounds |
+| `AK-CORE-RD-ROUND2-DECISIONS-3.md` | D-RD-280 to D-RD-504: performance, mobile and desktop, multi-model work, kernel updates, AI-native work, self-learning, repository structure, developer experience, backend-first details, review follow-ups, owner directions of 2026-12-19 (pull requests, payments, client files, owner review, many projects, design) and their detail rounds |
 | `research/RD-R6 … RD-R30` | Evidence. Each item has an ID, a source and a confidence label |
 
 Labels used here: **VERIFIED** (checked in this repository or an official source by the author), **REPORTED**
@@ -107,7 +107,7 @@ or configuration change.
 
 ## 5. The owner's own choices and their safeguards
 
-The owner took the recommended option on 360 cards. The 31 choices below differ from the recommendation.
+The owner took the recommended option on 363 cards. The 32 choices below differ from the recommendation.
 Four of them (D-RD-311, D-RD-340, D-RD-346, D-RD-414) are earlier recommended answers that the owner
 changed or withdrew on 2026-12-19. All are valid decisions. Each row records the risk honestly and the safeguard that
 keeps it bounded.
@@ -143,6 +143,7 @@ keeps it bounded.
 | D-RD-444 | The AK-Core repository stays public (the recommendation was private) | Anyone can read and copy the kernel, which the owner licenses to clients; the guard rules and agent instructions are visible, which helps an attacker plan around them; pull requests and comments from strangers are an injection path to agents that run on GitHub; OpenAI's documentation says the account sign-in path for CI is never for public repositories (RD-VT-019) | Decided: agents are triggered by the owner and the bot only (D-RD-445). Follow-up cards D-RD-477 and D-RD-478: fork workflows without secrets and with approval, secret scanning with push protection, a licence file that reserves all rights, and protection for the private client repositories (F-20) |
 | D-RD-455 | Local payment methods come through the gateway's page, plus an optional pack of direct adapters for instalment services (the recommendation was the gateway's page only) | Every direct adapter is one more vendor API to follow, test and keep secure; instalment providers differ by country, so a direct adapter serves few projects; the regional gateways already aggregate most of these methods | The pack is optional and off by default; a project enables one adapter by ADR; each adapter sits behind the same payment interface and passes the same conformance tests as a gateway (D-RD-427); an adapter is built when a real project asks for it, not in advance |
 | D-RD-464 | Payment fraud protection adds a rules engine in the kernel on top of the gateway's risk tools and 3-D Secure (the recommendation was no custom engine) | The gateways hold far more fraud data than one product; a custom rule that is wrong rejects real buyers and nobody sees the lost sales; the engine is one more security-sensitive part to test and maintain in every project | Follow-up card D-RD-503: a small declared rule list that starts in review-only mode, with automatic rejection enabled per rule after measurement. Every rule decision is logged with its reason, and the gateway's tools stay the first line |
+| D-RD-478 | Client repositories are private on the free plan, without branch protection (the recommendation was the owner's account with a plan that keeps protection on private repositories) | GitHub enforces nothing on `main` there: a direct push, a merge with red checks or a force-push is possible for anyone with write access, including an agent that goes wrong. The automatic merge pipeline decided for client repositories (D-RD-450) depends on required checks that GitHub enforces only on protected branches, so it cannot run as designed (CONFLICT-RD-50). Client code is the place where a bad merge costs most | Follow-up card D-RD-504: the same conditions are checked by one merge command of the bot, with a nightly audit of `main`. This is weaker than GitHub's enforcement and is labelled so. The owner can switch a client repository to a protected plan at any time without changing the pipeline |
 | D-RD-344 | MCP servers, skills and plugins come from the repository allowlist plus marketplace items after a recorded review | An item can change after its review; malicious skills and servers changed after installation are reported incidents (REPORTED, RD-R25) | Decided (D-RD-416): independent recorded review, pin by version and content hash, allowlist entry by CR, review again at every update. The rule "pin everything" stays |
 | D-RD-267 | Admin sign-in with a passkey or a TOTP code | A TOTP code can be phished; a passkey cannot | Recovery codes or a second admin (D-RD-268); RECOMMENDATION: passkey offered first and TOTP secrets encrypted at rest |
 
@@ -226,10 +227,10 @@ recommended option and marks the row "not answered yet". Those rows are **not de
 
 | Round | Topic | Source | Cards answered | ID range of the round (owner-rule rows included) |
 |---|---|---|---|---|
-| R2-32 | Follow-ups to the public-repository choice | D-RD-444; F-14, F-20; RD-VT-019 | 0 of 2 | D-RD-477 to D-RD-478 |
-| R2-33 | Many projects: the delivery machine | Owner rules D-RD-417 and D-RD-422; RD-R23 | 0 of 11 | D-RD-479 to D-RD-489 |
+| R2-33 | Many projects: the delivery machine | Owner rules D-RD-417 and D-RD-422; RD-R23 | 2 of 11 | D-RD-479 to D-RD-489 |
 | R2-34 | AK Default 2.0 and the design standard | Owner rule D-RD-436; RD-R9, RD-R10 | 0 of 13 | D-RD-490 to D-RD-502 |
 | R2-35 | Follow-ups to the payments round | D-RD-464 | 0 of 1 | D-RD-503 to D-RD-503 |
+| R2-36 | Follow-ups to the unprotected client repositories | D-RD-478; D-RD-450; F-20 | 0 of 1 | D-RD-504 to D-RD-504 |
 
 ### 6.7 Owner directions of 2026-12-19 01:24Z (round R2-27, D-RD-417 to D-RD-438)
 
@@ -397,6 +398,7 @@ that uses it.
 | CONFLICT-RD-47 | `AGENTS.md` rule 9; `CLAUDE.md` red lines; D-RD-114; CONFLICT-RD-22 | Owner rule D-RD-419: agents read, review and merge pull requests into `main`. Baseline: agents never push to `main`; `main` moves only at owner gates; daily maintenance merges never reach `main` (D-RD-410) | Decided (D-RD-423 to D-RD-425): automatic merge when the required checks and the other model's review pass, with a separate bot identity; protected paths and gates wait for the owner. CR-RD-15 changes D-RD-114 and the text of rule 9: a merge by GitHub after green required checks is allowed, a direct push stays forbidden, gates and protected paths stay with the owner. The guard and CI changes belong to the setup thread. Until the CR is approved, the baseline stands | blocker for CR-RD-15 |
 | CONFLICT-RD-48 | Project rule "market-neutral"; Section 11 item 4; D-RD-240 | Owner rule D-RD-420: three named payment gateways are ready in AK-Core. Baseline: no provider is fixed by AK-Core; providers are chosen per project by ADR | RECOMMENDATION: the three ship as adapters behind one payment interface, all off by default; a project enables one by ADR. The kernel names no default provider. Decided (D-RD-426): Stripe, Paymob and Tap | minor |
 | CONFLICT-RD-49 | Roadmap order of 2026-12-18 (item 2: close AK Default); AK Default governance | Owner rule D-RD-436: AK Default is upgraded to its full potential. Current state: the 1.0.1 fixes are open and AK Default changes only through its own change requests and the owner's release approval; this thread does not change AK Default | Decided (D-RD-437): a planned major release 2.0 after the 1.0.1 fixes, approved by the owner, measured against a fixed reference set (D-RD-438). The work runs in the AK Default track | minor |
+| CONFLICT-RD-50 | D-RD-450; D-RD-423; F-20 | Owner choice D-RD-478: client repositories are private on the free plan without branch protection. Decided earlier: the same automatic merge pipeline is ready in client repositories (D-RD-450), and it rests on required checks enforced by GitHub. GitHub documents protected branches on private repositories only for paid plans (F-20) | RECOMMENDATION (card D-RD-504): keep the pipeline's conditions and move their enforcement into the bot's merge command, plus a nightly audit of `main`; record in CR-RD-15 that enforcement in client repositories is by tooling, not by GitHub, until a repository moves to a protected plan | major |
 
 ### 9.1 Intended readings of decisions that look opposed
 
@@ -443,7 +445,7 @@ fully answered.
    confidence labels; Section 8 lists what must be re-checked.
 2. Decisions were made on short cards. The registers keep the meaning of each chosen option; the exact normative
    wording is written in the change requests and reviewed there.
-3. 27 cards were unanswered when this version was written; the registers mark them.
+3. 24 cards were unanswered when this version was written; the registers mark them.
 4. No provider or price is fixed by this file. Tool versions named in decisions (for example the Valkey pin in
    D-RD-287) are the owner's direction; each still needs verification against the official source, an ADR and,
    where the decision says so, a spike.
@@ -468,13 +470,13 @@ fully answered.
 
 ## 13. Change summary
 
-- **Added:** this file; three decision registers (D-RD-069 to D-RD-503); 25 research annexes (RD-R6 to RD-R30).
+- **Added:** this file; three decision registers (D-RD-069 to D-RD-504); 25 research annexes (RD-R6 to RD-R30).
 - **Changed:** `AK-CORE-RD.md` to version 0.3.0 (pointer section, annex list, change summary). No earlier decision
   text was removed; overrides are recorded in Section 9 (CONFLICT-RD-17, 19, 21, 37, 38, 40).
 - **Removed:** nothing.
 - **Review:** independent fresh-context Claude review on 2026-12-19 (18 findings, no blocker, 11 major), record
   `ai/prep/reviews/rd-round2-claude-review-2026-12-19.md`. Codex review pending.
-- **New provisional IDs:** D-RD-069..503, CONFLICT-RD-12..49, CR-RD-07..15, F-01..20, OI-13..20.
+- **New provisional IDs:** D-RD-069..504, CONFLICT-RD-12..50, CR-RD-07..15, F-01..20, OI-13..20.
 
 ---
 
@@ -488,7 +490,7 @@ This block extends the HANDOFF in docs/rd/AK-CORE-RD.md; where the two differ, t
 Context & Current State
 - Branch claude/project-thread-0t9au6 (draft PR 4) holds docs/rd/AK-CORE-RD.md v0.3.0, this file, three decision
   registers and research annexes RD-R1..R30. Status PROPOSED. Nothing canonical changed.
-- Rows D-RD-069..503 are in three registers; most were decided by the owner on decision cards. Rows marked "not answered yet" are NOT
+- Rows D-RD-069..504 are in three registers; most were decided by the owner on decision cards. Rows marked "not answered yet" are NOT
   decisions; do not use them until the register shows an answer.
 - The Claude Code/Codex setup (PR 3) and AK Default belong to other threads. Do not modify them from here.
 
@@ -498,7 +500,7 @@ docs/rd/AK-CORE-RD-ROUND2-DECISIONS-1..3.md; docs/rd/research/RD-R6..R30; AK-COR
 12–26, 28; AGENTS.md.
 
 Requested Work
-1. Record CONFLICT-RD-12..49 in the project conflict file (ai/prep/CONFLICTS.md during AK-PREP).
+1. Record CONFLICT-RD-12..50 in the project conflict file (ai/prep/CONFLICTS.md during AK-PREP).
 2. Verify findings F-07, F-08, F-10 and F-15 to F-20 against primary sources; record the result with date and source.
 3. Keep the master order: CR-RD-01..06 first. Then draft CR-RD-12 with CR-RD-15, then 07, 13, 10, 09, 08, 11, 14 in P20 format under
    docs/change-requests/, with exact diffs per location and the D-RD IDs each diff implements. Draft a cluster
@@ -517,8 +519,8 @@ Constraints & Non-Goals
 - Pin every tool named in a CR; no provider is chosen without an ADR and verified current facts.
 
 Acceptance Criteria
-- Every answered D-RD-069..503 is cited by exactly one CR or listed as "no spec change".
-- Every CONFLICT-RD-12..49 has a disposition in a CR or an owner decision.
+- Every answered D-RD-069..504 is cited by exactly one CR or listed as "no spec change".
+- Every CONFLICT-RD-12..50 has a disposition in a CR or an owner decision.
 - Codex review stored per CR with zero open blocker findings before presentation.
 
 Verification Requirements

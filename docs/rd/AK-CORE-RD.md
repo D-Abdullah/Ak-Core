@@ -30,7 +30,7 @@ supplements:
 
 > **Round 2 (version 0.3.0, 2026-12-19).** The owner asked for wider research and more decision rounds. The results
 > live in the supplement [`AK-CORE-RD-ROUND2.md`](AK-CORE-RD-ROUND2.md) and its three decision registers
-> (D-RD-069 to D-RD-503, CONFLICT-RD-12 onward, CR-RD-07 to CR-RD-15). Read this file first, then the supplement.
+> (D-RD-069 to D-RD-504, CONFLICT-RD-12 onward, CR-RD-07 to CR-RD-15). Read this file first, then the supplement.
 > Where a round-2 decision changes a decision below, the supplement's Section 9 names the override; the text
 > below is kept unchanged as the record of round 1.
 
@@ -689,7 +689,7 @@ catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time ta
 | R4 | `research/RD-R4-ai-native-problems-code.md` | 124 (RD-AIP-001..124) + 40 unverified candidates | 102 URLs |
 | R5 | `research/RD-R5-ai-native-problems-process.md` | 184 (RD-AIW-001..184) + benchmark | 27 external + 2 internal |
 | R6–R30 | 25 files, listed in `AK-CORE-RD-ROUND2.md` Section 7 | 2,087 | Per file |
-| Round 2 | `AK-CORE-RD-ROUND2.md` and `AK-CORE-RD-ROUND2-DECISIONS-1..3.md` | D-RD-069..503 | — |
+| Round 2 | `AK-CORE-RD-ROUND2.md` and `AK-CORE-RD-ROUND2-DECISIONS-1..3.md` | D-RD-069..504 | — |
 
 ### Change summary
 
@@ -705,7 +705,7 @@ catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time ta
   supplement, Section 9 (CONFLICT-RD-17, 19, 21, 37, 38, 40).
 - **Stale after round 2:** the HANDOFF block below still describes round 1. The HANDOFF in `AK-CORE-RD-ROUND2.md`
   extends it and governs where they differ.
-- **New provisional IDs:** D-RD-069..503, CONFLICT-RD-12..49, CR-RD-07..15, F-01..20, OI-13 onward.
+- **New provisional IDs:** D-RD-069..504, CONFLICT-RD-12..50, CR-RD-07..15, F-01..20, OI-13 onward.
 
 **Version 0.2.1 and earlier**
 
@@ -720,7 +720,7 @@ catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time ta
 HANDOFF → Claude Code
 
 Note (version 0.3.0): this block covers round 1. Round 2 adds a newer HANDOFF in docs/rd/AK-CORE-RD-ROUND2.md,
-which extends this one (CR-RD-07..15, D-RD-069..503, CONFLICT-RD-12..49) and governs where they differ.
+which extends this one (CR-RD-07..15, D-RD-069..504, CONFLICT-RD-12..50) and governs where they differ.
 
 Objective
 Turn the AK-Core R&D master file (docs/rd/AK-CORE-RD.md, status PROPOSED) into six change requests and apply

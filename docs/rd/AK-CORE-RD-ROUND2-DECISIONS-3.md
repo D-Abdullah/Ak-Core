@@ -328,12 +328,12 @@ Answered 01:59Z-02:12Z. Research: Owner rules D-RD-418 and D-RD-421.
 
 ## R2-32 — Follow-ups to the public-repository choice
 
-Answered 02:00Z-. Research: D-RD-444; F-14, F-20; RD-VT-019.
+Answered 02:00Z-02:12Z. Research: D-RD-444; F-14, F-20; RD-VT-019.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-477 | Safeguards for the public AK-Core repository | Full set: workflows from forks need approval and get no secrets, secret scanning with push protection is on, agents run only for the owner and the bot, review agents never sign in with a personal account inside CI of the public repository, and a licence file reserves all rights | Card posted, not answered yet (recommended option shown) |
-| D-RD-478 | Protection of private client repositories | Client repositories are private on the owner's account with a plan that keeps branch protection on private repositories, and move to the client's account at the transfer of rights | Card posted, not answered yet (recommended option shown) |
+| D-RD-477 | Safeguards for the public AK-Core repository | Full set: workflows from forks need approval and get no secrets, secret scanning with push protection is on, agents run only for the owner and the bot, review agents never sign in with a personal account inside CI of the public repository, and a licence file reserves all rights | Recommended |
+| D-RD-478 | Protection of private client repositories | Client repositories are private on the free plan, without GitHub branch protection. GitHub does not enforce the merge conditions there, so the automatic merge pipeline as designed for AK-Core does not run in client repositories | **Owner's own choice** |
 
 ## R2-33 — Many projects: the delivery machine
 
@@ -341,8 +341,8 @@ Answered 02:02Z-. Research: Owner rules D-RD-417 and D-RD-422; RD-R23.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-479 | Order of projects when several clients wait | The owner ranks the projects; a project whose documents are approved starts before one that still waits for its client | Card posted, not answered yet (recommended option shown) |
-| D-RD-480 | Agent quota between active projects | A weekly share per active project by priority, with 20% reserved for incidents and security | Card posted, not answered yet (recommended option shown) |
+| D-RD-479 | Order of projects when several clients wait | The owner ranks the projects; a project whose documents are approved starts before one that still waits for its client | Recommended |
+| D-RD-480 | Agent quota between active projects | A weekly share per active project by priority, with 20% reserved for incidents and security | Recommended |
 | D-RD-481 | When the quota runs out | The lowest-priority project pauses until the quota renews and the owner is told; the model is never downgraded | Card posted, not answered yet (recommended option shown) |
 | D-RD-482 | A production incident while other projects are built | The incident or security hole takes priority at once from the reserve; builds pause if needed | Card posted, not answered yet (recommended option shown) |
 | D-RD-483 | Maintenance work after launch | Periodic kernel updates, immediate security fixes and monitoring; any new feature goes through a change request | Card posted, not answered yet (recommended option shown) |
@@ -381,4 +381,12 @@ Answered 02:07Z-. Research: D-RD-464.
 |---|---|---|---|
 | D-RD-503 | Shape of the kernel fraud rules | A small declared rule list (attempt velocity, amount limits, country mismatch, block lists) that first only flags an order for review; automatic rejection is switched on per rule after its effect is measured | Card posted, not answered yet (recommended option shown) |
 
-IDs in this file: D-RD-280 to D-RD-503.
+## R2-36 — Follow-ups to the unprotected client repositories
+
+Answered 02:13Z-. Research: D-RD-478; D-RD-450; F-20.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-504 | How changes reach main in a client repository without branch protection | The bot merges through one merge command that checks the same conditions itself (required checks green, the other model's review passed, no protected path touched); a nightly audit reports any commit that reached main another way. The conditions are enforced by the tooling, not by GitHub | Card posted, not answered yet (recommended option shown) |
+
+IDs in this file: D-RD-280 to D-RD-504.
