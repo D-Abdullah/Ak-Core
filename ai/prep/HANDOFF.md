@@ -33,8 +33,8 @@ AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1
   isolation ADR for unattended runs (CR-SD-09 4.2b).
 - The owner set a new order of work on 2026-12-19 03:21Z (PD-018): tidy the repository, confirm the agent settings on
   the tidy tree, close and publish AK Default 1.0.1, then the specification update and the build. The master plan was
-  written first, as `AK-Core-Master-Implementation-Plan.md` 3.0.0 (change request CR-028, `PROPOSED` until the owner
-  merges its pull request). It keeps steps 1b, 3 and 4 of the list above and schedules them: 1b in plan section 14,
+  written first, as `AK-Core-Master-Implementation-Plan.md` 3.0.0 (change request CR-028; the owner merged its pull request 6 on
+  2026-12-19 04:03Z, PD-021). It keeps steps 1b, 3 and 4 of the list above and schedules them: 1b in plan section 14,
   3 and 4 in plan phase B, batch 4.
 - Resume from the plan, section 0, then section 12: the next task is A1.1 (baseline manifest for the tidy). Owner
   decisions PD-019 (AK Default 2.0 in parallel) and PD-020 (all R&D change requests before the build) apply.

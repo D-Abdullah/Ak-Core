@@ -101,6 +101,6 @@ These are not part of the CP-2 set and are not in the canonical apply order of s
 
 | CR | Title | Class | Sources | Impacted docs | Status |
 |---|---|---|---|---|---|
-| [CR-028](CR-028-master-plan-3.0.md) | Master Implementation Plan 3.0.0: program plan until AK-Core is ready for projects; reports that the forecast cannot meet the 22–26-week window and schedules the change request that amends it (CP-5) | process | Owner direction 2026-12-19; D-RD-320, D-RD-413; CONFLICT-RD-32; F-11; the deferred row "AK4/AK5/AK7 upper effort estimates" of section 5 | Plan | `PROPOSED`; the owner's merge of the carrying pull request is the decision |
+| [CR-028](CR-028-master-plan-3.0.md) | Master Implementation Plan 3.0.0: program plan until AK-Core is ready for projects; reports that the forecast cannot meet the 22–26-week window and schedules the change request that amends it (CP-5) | process | Owner direction 2026-12-19; D-RD-320, D-RD-413; CONFLICT-RD-32; F-11; the deferred row "AK4/AK5/AK7 upper effort estimates" of section 5 | Plan | `IMPLEMENTED` (owner merged pull request 6 on 2026-12-19, PD-021) |
 
 The row "AK4/AK5/AK7 upper effort estimates exceed their weeks" of section 5 is continued by CR-028: the re-baseline itself is plan task B6 (plan baseline 3.1) at owner checkpoint CP-5. The row "Repository visibility" of section 5: the owner chose to keep the repository public (R&D decision card D-RD-444); CR-028 corrects the plan text of D0.2, and `ai/prep/CONFLICTS.md` records the decision.
