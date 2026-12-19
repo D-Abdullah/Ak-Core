@@ -7,6 +7,19 @@
 - Codex review findings F-01..F-06 fixed (e17c7fa); independent review A1-A7 fixed (24ec9c7, 26/26 tests, mutation
   check); CR-SD-09 rev 2 (b10f91f) waits for owner decisions Q1-Q3. Pending: owner's Codex review of 945f3d4..b10f91f.
 
+## Update 2026-12-19 02:30Z — Codex round 3 fixed (resume here)
+
+Codex round 3: 10 findings (3 blocker, 6 major, 1 minor), `ai/prep/reviews/codex-review-20261219T011024Z-28209.json`,
+triage `ai/prep/reviews/triage-CR-SD-09-round3-20261219.md`. Owner chose "harden patterns again" (my recommendation,
+isolate by ADR before AK0, is recorded there as the revisit trigger). All ten fixed (d0ad716 + guard regex fix).
+Evidence in session: test-unattended.sh 117/117. Not runnable here: test-update-agent-setup.sh (now 29 checks).
+
+Owner next (plain terminal, repository root):
+1. `bash tooling/tests/test-update-agent-setup.sh 2>&1 | tail -35`
+2. `tooling/agents/selftest/run-selftest.sh && git add ai/prep/evidence/codex-selftest && git commit -m "evidence(setup): adapter selftest after round 3"`
+   (run-codex-review.sh changed: transcripts are left out of exports)
+3. `tooling/agents/run-codex-review.sh diff 9473451 "CR-SD-09 round 3 fixes"`, then push
+
 ## Update 2026-12-19 01:15Z — owner terminal results after round 2 (resume here)
 
 Owner terminal 01:04-01:06Z: update tests 25/25; validator fails=0 (AC-05 hardened, AC-07 PENDING by design, AC-10
