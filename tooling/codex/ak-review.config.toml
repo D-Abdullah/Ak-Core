@@ -1,10 +1,15 @@
-# Codex profile "ak-review" — installed to ~/.codex/ak-review.config.toml; select with `codex exec -p ak-review`.
-# Profiles are separate <name>.config.toml files since Codex 0.134.0 (learn.chatgpt.com/docs/config-reference, 2026-12-06, VERIFIED).
+# Codex profile "ak-review" — installed to ~/.codex/ak-review.config.toml; selected with `codex exec -p ak-review`.
+# Profiles are separate <name>.config.toml files (learn.chatgpt.com/docs/config-file/config-reference.md, VERIFIED 2026-12-17).
 # Independent, read-only, non-interactive reviews dispatched by Claude Code through tooling/agents/run-codex-review.sh.
-# Model choice is TEMPORARY (owner on the ChatGPT Free plan, 2026-12-06): gpt-6-luna is the only current model the
-# Free plan lists and the cheapest per message (learn.chatgpt.com/docs/pricing). Revisit when the owner subscribes.
-model = "gpt-6-luna"
-model_reasoning_effort = "high"
+# A profile LAYERS ON TOP of ~/.codex/config.toml: every key not set here (and every table such as mcp_servers or
+# [sandbox_workspace_write]) is inherited from the interactive base config. Isolation therefore rests on three things:
+# (1) the base config.toml defines no mcp_servers (AC-07 checks the base and every profile, dotted keys included);
+# (2) this profile sets sandbox, approvals and web search explicitly; (3) the adapter repeats --sandbox read-only,
+# approval_policy="never" and web_search="disabled" on the command line (DESIGN.md section 5).
+# PD-004 (gpt-6-luna, Free plan) is superseded by the Pro plan (Q6, CR-SD-03).
+# Model list VERIFIED from the live Codex models cache after Pro login (codex-cli 0.178.0, 2026-12-17).
+model = "gpt-6.3-astra"
+model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
 approval_policy = "never"
 web_search = "disabled"

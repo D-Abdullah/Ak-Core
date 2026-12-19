@@ -1,0 +1,50 @@
+# Agent-setup install inventory (Codex review R-36, R-48). One line per installed file:
+# kind<TAB>mode<TAB>destination (relative to the home)<TAB>source (relative to the repository)
+# kinds: copy (always), copy-nm (copied, owner-edited afterwards, not in the manifest), codex (only with --with-codex),
+# gen (generated from the source, in the manifest), gen-nm
+# (generated, not in the manifest: owner- or tool-edited, checked by key), gen-opt (generated when the source exists),
+# codex-nm (codex base config: generated, not in the manifest). The installer stages exactly these files and refuses a
+# missing source; the validator checks exact manifest membership. Regenerate when a shipped file is added or removed.
+copy	644	.claude/CLAUDE.md	tooling/claude/global/CLAUDE.md
+copy	644	.claude/agents/independent-reviewer.md	tooling/claude/global/agents/independent-reviewer.md
+copy	644	.claude/agents/spec-reader.md	tooling/claude/global/agents/spec-reader.md
+copy	644	.claude/skills/ak-default-design-system/SKILL.md	tooling/claude/global/skills/ak-default-design-system/SKILL.md
+copy	644	.claude/skills/change-request/SKILL.md	tooling/claude/global/skills/change-request/SKILL.md
+copy	644	.claude/skills/evidence-capture/SKILL.md	tooling/claude/global/skills/evidence-capture/SKILL.md
+copy	644	.claude/skills/ak-default-documents/SKILL.md	tooling/claude/claudeai/ak-default-documents/SKILL.md
+copy	644	.claude/skills/daily-report/SKILL.md	tooling/claude/global/skills/daily-report/SKILL.md
+copy	644	.claude/skills/daily-report/references/email-template.md	tooling/claude/global/skills/daily-report/references/email-template.md
+copy	644	.claude/skills/daily-report/references/validator-rules.md	tooling/claude/global/skills/daily-report/references/validator-rules.md
+copy	644	.claude/skills/daily-report/references/worklog-format.md	tooling/claude/global/skills/daily-report/references/worklog-format.md
+copy	644	.claude/skills/daily-report/scripts/doctor.mjs	tooling/claude/global/skills/daily-report/scripts/doctor.mjs
+copy	644	.claude/skills/daily-report/scripts/hooks/on-commit.mjs	tooling/claude/global/skills/daily-report/scripts/hooks/on-commit.mjs
+copy	644	.claude/skills/daily-report/scripts/hooks/on-session-end.mjs	tooling/claude/global/skills/daily-report/scripts/hooks/on-session-end.mjs
+copy	644	.claude/skills/daily-report/scripts/install-cron.mjs	tooling/claude/global/skills/daily-report/scripts/install-cron.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/git.mjs	tooling/claude/global/skills/daily-report/scripts/lib/git.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/ledger.mjs	tooling/claude/global/skills/daily-report/scripts/lib/ledger.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/lock.mjs	tooling/claude/global/skills/daily-report/scripts/lib/lock.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/paths.mjs	tooling/claude/global/skills/daily-report/scripts/lib/paths.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/redact.mjs	tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/slug.mjs	tooling/claude/global/skills/daily-report/scripts/lib/slug.mjs
+copy	644	.claude/skills/daily-report/scripts/lib/validate.mjs	tooling/claude/global/skills/daily-report/scripts/lib/validate.mjs
+copy	644	.claude/skills/daily-report/scripts/report.mjs	tooling/claude/global/skills/daily-report/scripts/report.mjs
+copy	644	.claude/skills/daily-report/scripts/worklog.mjs	tooling/claude/global/skills/daily-report/scripts/worklog.mjs
+copy-nm	644	.claude/skills/daily-report/config.json	tooling/claude/global/skills/daily-report/config.json
+copy	644	.claude/output-styles/ak-report.md	tooling/claude/global/output-styles/ak-report.md
+copy	755	.claude/hooks/statusline.sh	tooling/claude/global/hooks/statusline.sh
+copy	755	.claude/hooks/guard-bash.sh	tooling/claude/global/hooks/guard-bash.sh
+copy	755	.claude/hooks/tests/test-guard.sh	tooling/claude/global/hooks/tests/test-guard.sh
+gen	755	.config/ak-setup/bin/keyring-exec.sh	tooling/claude/global/bin/keyring-exec.sh
+gen	600	.config/ak-setup/keyring-exec.allow.json	tooling/claude/global/keyring-exec.allow.json
+copy	644	.config/ak-setup/plugins.lock.json	tooling/claude/global/plugins.lock.json
+gen-nm	600	.claude/settings.json	tooling/claude/global/settings.baseline.json
+gen-nm	600	.claude.json	tooling/claude/global/mcp.user.json
+gen-opt	644	.config/ak-default/path	design/ak-default/README.md
+codex	600	.codex/ak-review.config.toml	tooling/codex/ak-review.config.toml
+codex	600	.codex/ak-task.config.toml	tooling/codex/ak-task.config.toml
+codex	600	.codex/research.config.toml	tooling/codex/research.config.toml
+codex	600	.codex/AGENTS.md	tooling/codex/AGENTS.md
+codex	644	.codex/rules/ak-protected.rules	tooling/codex/rules/ak-protected.rules
+codex	755	.codex/rules/tests/test-rules.sh	tooling/codex/rules/tests/test-rules.sh
+codex-nm	600	.codex/config.toml	tooling/codex/config.toml
+copy	644	.claude/rules/operating-model.md	tooling/claude/global/rules/operating-model.md

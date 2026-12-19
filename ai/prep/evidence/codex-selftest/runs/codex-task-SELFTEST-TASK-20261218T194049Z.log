@@ -1,0 +1,70 @@
+# run-codex-task SELFTEST-TASK base=HEAD branch=agent/codex/SELFTEST-TASK worktree=/tmp/tmp.uKB28jEqeP/wt-SELFTEST-TASK network=false
+# base-commit=7971a27d7f6020f6c0bec933458647d37c423f20 codex=codex-cli 0.178.0
+OpenAI Codex v0.178.0
+--------
+workdir: /tmp/tmp.uKB28jEqeP/wt-SELFTEST-TASK
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a28aab-fcee-7b20-ba6e-10a5fc4f4caf
+--------
+user
+# Task SELFTEST-TASK (adapter self-test)
+
+Goal: create the file `selftest-output.txt` at the repository root containing exactly one line: `adapter self-test ok`.
+
+Files in scope: `selftest-output.txt` only. Do not modify any other file.
+
+Acceptance criteria:
+- `selftest-output.txt` exists at the repository root.
+- Its content is exactly `adapter self-test ok` followed by a newline.
+
+Verification: `cat selftest-output.txt`
+
+codex
+I’ll create `selftest-output.txt` and verify its exact contents, including the trailing newline.
+exec
+/usr/bin/zsh -lc "rg -n 'MP-ORCH|AK-PREP' AK-Core-Master-Prompt.md ai/prep/HANDOFF.md" in /tmp/tmp.uKB28jEqeP/wt-SELFTEST-TASK
+exec
+/usr/bin/zsh -lc 'git status --short --branch' in /tmp/tmp.uKB28jEqeP/wt-SELFTEST-TASK
+ succeeded in 78ms:
+AK-Core-Master-Prompt.md:19:- [Part B — MP-ORCH: the AK-Core build orchestrator prompt](#part-b--mp-orch-the-ak-core-build-orchestrator-prompt)
+AK-Core-Master-Prompt.md:29:3. Open the folder in VS Code, start Claude Code, and paste **everything inside the MP-ORCH box** (Part B) as your first message.
+AK-Core-Master-Prompt.md:35:# Part B — MP-ORCH: the AK-Core build orchestrator prompt
+AK-Core-Master-Prompt.md:39:| Prompt ID | `MP-ORCH` (includes resume/recovery behavior) |
+AK-Core-Master-Prompt.md:56:- AK-Core-Master-Implementation-Plan.md pre-stage AK-PREP, stages AK0–AK9, weeks 0–24, tasks T<week>.<n>, gates, milestones
+AK-Core-Master-Prompt.md:62:- If ai/PROGRESS.json does not exist and ai/prep/HANDOFF.md exists: the pre-stage AK-PREP is running.
+AK-Core-Master-Prompt.md:63:  Do not run MP-ORCH. Resume AK-PREP from ai/prep/HANDOFF.md with the owner's AK-PREP prompt
+AK-Core-Master-Prompt.md:64:  (docs/handoffs/PROMPT-claude-code-AK-PREP.md) and stop at its checkpoints.
+AK-Core-Master-Prompt.md:65:- If ai/PROGRESS.json has akBuild.stage = "AK0" and akBuild.stageStatus = "not_started": AK-PREP has
+AK-Core-Master-Prompt.md:86:   Extend the PROGRESS.json written by AK-PREP per AK-CORE.md Appendix A.1 (set akBuild.stageStatus to
+AK-Core-Master-Prompt.md:87:   "in_progress"); keep ai/prep/ as the AK-PREP record. Set milestones M0…1.0 from the plan.
+AK-Core-Master-Prompt.md:89:   AK-PREP. Check them, store the evidence, and report gaps to me. Never commit on main.
+AK-Core-Master-Prompt.md:94:   AK-PREP (AGENTS.md, CLAUDE.md importing @AGENTS.md, .claude/settings.json with permissions, hooks
+AK-Core-Master-Prompt.md:115:      exist since AK-PREP (PREP-06); Codex is never called directly. Store the findings JSON in
+AK-Core-Master-Prompt.md:1159:| Global System / Project Operating Prompt; Universal AK-Core Orchestrator Prompt | `MP-ORCH` (AK-Core) and `ak` skill + P19 (projects) |
+AK-Core-Master-Prompt.md:1168:| Master Implementation Plan Prompt | P23 (projects); `MP-ORCH` + plan (AK-Core) |
+ai/prep/HANDOFF.md:1:# AK-PREP Handoff
+ai/prep/HANDOFF.md:3:Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`) in `~/projects/AK-Core`, branch `agent/claude/ak-prep`.
+ai/prep/HANDOFF.md:5:## Owner roadmap (2026-12-18 19:33Z, project chat) — governs the order of all remaining AK-PREP work
+
+ succeeded in 195ms:
+## agent/codex/SELFTEST-TASK
+
+exec
+/usr/bin/zsh -lc "printf '%s\\n' 'adapter self-test ok' > selftest-output.txt && cat selftest-output.txt && printf '%s\\n' 'adapter self-test ok' | cmp - selftest-output.txt && git status --short" in /tmp/tmp.uKB28jEqeP/wt-SELFTEST-TASK
+ succeeded in 235ms:
+adapter self-test ok
+?? selftest-output.txt
+
+codex
+Created [selftest-output.txt](/tmp/tmp.uKB28jEqeP/wt-SELFTEST-TASK/selftest-output.txt). `cat selftest-output.txt` printed `adapter self-test ok`, and a byte-for-byte comparison confirmed exactly one trailing newline. No other files changed.
+tokens used
+5,739
+Created [selftest-output.txt](/tmp/tmp.uKB28jEqeP/wt-SELFTEST-TASK/selftest-output.txt). `cat selftest-output.txt` printed `adapter self-test ok`, and a byte-for-byte comparison confirmed exactly one trailing newline. No other files changed.
+# exit=0
+# changes:
+?? selftest-output.txt

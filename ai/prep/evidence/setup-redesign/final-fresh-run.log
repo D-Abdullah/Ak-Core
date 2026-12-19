@@ -1,0 +1,71 @@
+$ tooling/install-agent-setup.sh --fresh --with-codex --dry-run --home <tmp>/h2
+== preflight
+DRY: WARNING missing prerequisite for --fresh: age (a real run stops here)
+DRY: WARNING missing prerequisite for --fresh: age-keygen (a real run stops here)
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.177.4 node=v24.16.0
+session check: skipped (target home is not $HOME)
+backup scope (1 entries): .claude
+disk: need ~10256 KiB, free 30928792 KiB
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  none
+settings.json env names to move to the OS keyring (Q12 revised; values not shown): DUMMY_NAME
+sandbox probe: bwrap OK (AC-05 can be run after install)
+== backup (age-encrypted, <tmp>/h2/backups/ak-setup/20261217T171132Z)
+DRY: create age identity <tmp>/h2/.config/ak-setup/backup-age-identity.txt if missing (mode 600)
+DRY: tar -C <tmp>/h2 .claude | zstd | age -r <recipient> -o <tmp>/h2/backups/ak-setup/20261217T171132Z/backup.tar.zst.age
+DRY: write <tmp>/h2/backups/ak-setup/20261217T171132Z/files.sha256.age, <tmp>/h2/backups/ak-setup/20261217T171132Z/SHA256SUMS, <tmp>/h2/backups/ak-setup/20261217T171132Z/README.txt
+DRY: test-decrypt to a temp dir, compare file list and hashes, delete the temp dir
+DRY: wipe <tmp>/h2/.claude <tmp>/h2/.claude.json <tmp>/h2/.codex
+== install
+install: <tmp>/h2/.claude/CLAUDE.md
+install: <tmp>/h2/.claude/agents/independent-reviewer.md
+install: <tmp>/h2/.claude/agents/spec-reader.md
+install: <tmp>/h2/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h2/.claude/skills/change-request/SKILL.md
+install: <tmp>/h2/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h2/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h2/.claude/output-styles/ak-report.md
+install: <tmp>/h2/.claude/hooks/statusline.sh
+install: <tmp>/h2/.claude/hooks/guard-bash.sh
+install: <tmp>/h2/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h2/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h2/.config/ak-setup/plugins.lock.json
+install: <tmp>/h2/.claude/settings.json
+install: <tmp>/h2/.claude.json
+install: <tmp>/h2/.config/ak-default/path
+install: <tmp>/h2/.codex/ak-review.config.toml
+install: <tmp>/h2/.codex/ak-task.config.toml
+install: <tmp>/h2/.codex/research.config.toml
+install: <tmp>/h2/.codex/AGENTS.md
+install: <tmp>/h2/.codex/rules/ak-protected.rules
+install: <tmp>/h2/.codex/config.toml
+append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h2/.codex/config.toml
+DRY: restore .claude/projects/-home-<user>-projects-AK-Core/memory from the encrypted backup (if present)
+DRY: write manifest <tmp>/h2/.config/ak-setup/manifest.sha256 (20 files)
+done: 23 change(s); fresh=1 dry-run=1; backup: none
+exit=
+$ AGE_BIN=<stub> AGE_KEYGEN_BIN=<stub> tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h2   (STUB age: no encryption)
+== preflight
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.177.4 node=v24.16.0
+session check: skipped (target home is not $HOME)
+backup scope (1 entries): .claude
+disk: need ~10256 KiB, free 30928792 KiB
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  none
+settings.json env names to move to the OS keyring (Q12 revised; values not shown): DUMMY_NAME
+sandbox probe: bwrap OK (AC-05 can be run after install)
+== backup (age-encrypted, <tmp>/h2/backups/ak-setup/20261217T171138Z)
+created age identity: <tmp>/h2/.config/ak-setup/backup-age-identity.txt (copy it offline now)
+== verify backup
+backup verified: 2 files, hashes equal; temp copy deleted
+== wipe
+wiped: <tmp>/h2/.claude <tmp>/h2/.claude.json <tmp>/h2/.codex
+== install
+append: [projects."<repo>"] trust_level = "trusted" -> <tmp>/h2/.codex/config.toml
+memory restore: <tmp>/h2/.claude/projects/-home-<user>-projects-AK-Core/memory (1 files)
+manifest: <tmp>/h2/.config/ak-setup/manifest.sha256 (20 files)
+done: 23 change(s); fresh=1 dry-run=0; backup: <tmp>/h2/backups/ak-setup/20261217T171138Z (encrypted)
+next (owner): claude (log in) · codex login (Pro) then /model and set model in ~/.codex/*.toml · gh auth login
+              store secrets: secret-tool store --label "ak-setup NAME" service ak-setup account NAME
+              tooling/validators/check-agent-setup.sh
+exit=

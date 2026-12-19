@@ -1,8 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "model": "opusplan",
+  "model": "opus",
+  "outputStyle": "ak-report",
   "permissions": {
-    "defaultMode": "auto",
+    "defaultMode": "default",
     "allow": [
       "Bash(git status*)",
       "Bash(git diff *)",
@@ -56,10 +57,20 @@
       "Read(~/.gnupg/**)",
       "Edit(~/.gnupg/**)",
       "Read(~/.kube/**)",
+      "Edit(~/.kube/**)",
+      "Read(~/.local/share/keyrings/**)",
+      "Edit(~/.local/share/keyrings/**)",
       "Read(~/.claude/.credentials.json)",
       "Edit(~/.claude/.credentials.json)",
       "Read(~/.codex/auth.json)",
       "Edit(~/.codex/auth.json)",
+      "Edit(~/.claude/settings*.json)",
+      "Edit(~/.claude/hooks/**)",
+      "Edit(~/.claude/output-styles/**)",
+      "Edit(~/.codex/**)",
+      "Edit(~/.config/ak-setup/**)",
+      "Read(**/*age-identity*)",
+      "Read(**/*.agekey)",
       "Bash(rm -rf /*)",
       "Bash(rm -rf ~*)",
       "Bash(rm -rf $HOME*)",
@@ -74,10 +85,14 @@
       "Bash(curl * | sh*)",
       "Bash(wget * | bash*)",
       "Bash(wget * | sh*)",
+      "Bash(*@latest*)",
       "Bash(*DROP DATABASE*)",
       "Bash(*danger-full-access*)",
       "Bash(*--dangerously-bypass-approvals-and-sandbox*)",
-      "Bash(dangerouslyDisableSandbox:true)",
+      "Bash(*--dangerously-skip-permissions*)",
+      "Bash(*bypassPermissions*)",
+      "Bash(*secret-tool*)",
+      "Bash(*keyring-exec*)",
       "Bash(find * -exec*)",
       "Bash(find * -execdir*)",
       "Bash(find * -ok*)",
@@ -86,8 +101,37 @@
       "Bash(rg *--pre*)",
       "Bash(git * --ext-diff*)",
       "Bash(git * --output*)",
-      "Bash(git -c *)"
-    ]
+      "Bash(git -c *)",
+      "Edit(~/.claude/skills/**)",
+      "Write(~/.claude/skills/**)",
+      "Write(~/.claude/settings*.json)",
+      "Write(~/.claude/hooks/**)",
+      "Write(~/.claude/output-styles/**)",
+      "Write(~/.codex/**)",
+      "Write(~/.config/ak-setup/**)",
+      "Read(~/backups/ak-setup/**)",
+      "Edit(~/backups/ak-setup/**)",
+      "Write(~/backups/ak-setup/**)",
+      "Edit(/.github/workflows/**)",
+      "Write(/.github/workflows/**)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": false,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com",
+        "codeload.github.com",
+        "objects.githubusercontent.com",
+        "registry.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org"
+      ]
+    }
   },
   "hooks": {
     "PreToolUse": [
@@ -96,7 +140,30 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.claude/hooks/ak-guard-bash.sh\"",
+            "command": "\"$HOME/.claude/hooks/guard-bash.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/skills/daily-report/scripts/hooks/on-commit.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/skills/daily-report/scripts/hooks/on-session-end.mjs\"",
             "timeout": 10
           }
         ]
@@ -105,8 +172,16 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "\"$HOME/.claude/hooks/ak-statusline.sh\""
+    "command": "\"$HOME/.claude/hooks/statusline.sh\""
   },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": false,
+    "frontend-design@claude-plugins-official": false
+  },
+  "disableClaudeAiConnectors": true,
+  "syncClaudeAiPlugins": false,
+  "remoteControlAtStartup": false,
+  "enableWorkflows": false,
   "skipDangerousModePermissionPrompt": false,
   "enableAllProjectMcpServers": false
 }

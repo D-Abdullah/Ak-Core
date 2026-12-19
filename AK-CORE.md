@@ -79,7 +79,7 @@ Every artifact, script, module, hook, skill, tool or claim carries one status. T
 | `NOT RUN` | A check that should exist was not executed | Reason (e.g., reviewer unavailable) |
 | `DEPRECATED` | Kept only for migration | Replacement + removal date |
 
-External facts (versions, prices, provider features, laws) additionally carry a verification label: `VERIFIED <date> <source>`, `PARTIALLY_VERIFIED`, `UNVERIFIED`, `CONTRADICTORY`. `APPROVED` never implies `VERIFIED`. An agent that writes "done", "tested" or "works" without a stored evidence record is in breach of Principle P3. Registry-specific vocabularies (tool status, skill lifecycle, external-skill decisions) are defined in `AK-CORE-CATALOG.md` Part 1.2.
+External facts (versions, prices, provider features, laws) additionally carry a verification label: `VERIFIED <date> <source>`, `PARTIALLY_VERIFIED`, `UNVERIFIED`, `CONTRADICTORY`, `ASSUMPTION` (a stated premise not checked against a source; must name what would verify it). `APPROVED` never implies `VERIFIED`. An agent that writes "done", "tested" or "works" without a stored evidence record is in breach of Principle P3. Registry-specific vocabularies (tool status, skill lifecycle, external-skill decisions) are defined in `AK-CORE-CATALOG.md` Part 1.2.
 
 ## 0.2 Single source of truth and precedence
 
@@ -345,10 +345,11 @@ ak-core/
 ├── tooling/
 │   ├── ak-cli/                    # ak init | enable | disable | doctor | gate | state | approve | sync | skills:sync | catalog:* | g …
 │   ├── nx-ak/                     # Nx generators: module, entity, page, skill, adr, rfc, prune, rename
-│   ├── validators/                # schemas, traceability, catalog, page catalog, drift, forbidden words; check-references.mjs, inventory.mjs
-│   ├── claude/                    # canonical Claude Code setup installed outside the repo: global/ (CLAUDE.md, settings baseline, agents, skills, hooks)
-│   ├── codex/                     # canonical Codex setup: profiles ak-review and ak-task (<name>.config.toml), global AGENTS.md
-│   ├── install-agent-setup.sh     # idempotent, backup-first installer of tooling/claude/ and tooling/codex/ (--dry-run, --with-codex)
+│   ├── validators/                # schemas, traceability, catalog, page catalog, drift, forbidden words; check-references.mjs, inventory.mjs, check-agent-setup.sh (AC-01..AC-09 probes)
+│   ├── claude/                    # canonical Claude Code setup: global/ (L0, installed to ~/.claude: CLAUDE.md, settings baseline, output style, generic agents/skills/hooks, plugin pins, user MCP) · project/ (L1 canonical copies for .claude/, applied only through an approved CR) · claudeai/ (claude.ai skills)
+│   ├── codex/                     # canonical Codex setup: interactive config.toml, profiles ak-review, ak-task, research (<name>.config.toml), global AGENTS.md, rules/ (execpolicy)
+│   ├── backup-agent-setup.sh      # verified encrypted backup of the agent setup in a home; prints the move-aside and undo commands, never runs them (CR-SD-06)
+│   ├── install-agent-setup.sh     # fresh-only installer of tooling/claude/global and tooling/codex/ (absent destinations or empty directories only; --dry-run, --with-codex)
 │   ├── page-map-builder/          # PAGE-CATALOG.yaml → PAGE-MAP.html
 │   ├── doc-builder/               # client content model → PDF + DOCX
 │   ├── design-qa/                 # export ingest, screenshot matrix, axe, tokens, scorecard
@@ -752,7 +753,7 @@ Documents say *what* and *why*; this part runs the *flow of work*: how requireme
 
 ## 6.2 Backlog system
 
-- **Tool:** GitHub Issues + GitHub Projects (single ordered Product Backlog). The GitHub MCP server lets agents read and update it; `ai/TODO.md` mirrors only the current cycle for offline resumption.
+- **Tool:** GitHub Issues + GitHub Projects (single ordered Product Backlog). The GitHub MCP server lets agents read and update it; `ai/TODO.md` mirrors only the current cycle for offline resumption. Deferred: agents use the `gh` CLI with the owner's keyring login until AK3 decides otherwise.
 - **Hierarchy:** Epic (`CAP-*`/`FEAT-*`) → Story (`US-*`) → Task (agent-sized, ≤ 1 day of agent work, one worktree, one PR).
 - **Labels:** `type:{story,bug,debt,spike,chore}`, `module:{K01..,domain-*}`, `platform:{web,app,admin,api}`, `risk:{high,medium,low}`, `gate:{…}`, `agent:{claude,codex,grok,human}`.
 - **Fields:** priority score, estimate (agent-hours), cycle, requirement IDs, page IDs, status.
@@ -2202,7 +2203,7 @@ Caddy is the default (`infra/caddy/`). An Nginx adapter (`infra/nginx/`) provide
 |---|---|---|
 | **Claude Code** (on the owner's machine, in the project repo) | **Orchestrator and primary engineer** — the only orchestrator (owner decision D6). Plans, delegates, builds, tests, reviews, updates state, asks for approvals. The owner talks only to Claude Code during build phases. | It has the repository, shell, git, hooks, skills, subagents and MCP; it can call the other agents' CLIs. |
 | **Claude (claude.ai)** | Discovery and documents when the owner prefers chat; **Claude Design** (design systems and page designs as artifacts). | Long-form writing, documents, design artifacts. Outputs are saved into the repo by Claude Code. |
-| **Codex CLI via `codex exec`, only through the `tooling/agents/` adapters** | Independent reviewer and second implementer, in two modes (23.3). **Review mode** (default): read-only review of a diff or of files and documents, with structured output (`--output-schema`); never edits. **Task mode** (on assignment): implements one isolated task in its own git worktree (`--sandbox workspace-write`); never commits, pushes or merges. Reads `AGENTS.md` and `.agents/skills`. There is no Codex MCP server: `codex mcp-server` was removed in Codex 0.154.0. | A different model family catches different mistakes (writer ≠ reviewer). Included in the owner's ChatGPT plan; no API key. |
+| **Codex CLI: reviews and tasks only through the `tooling/agents/` adapters; interactive `codex` sessions allowed for the owner** | Independent reviewer and second implementer, in two modes (23.3). **Review mode** (default): read-only review of a diff or of files and documents, with structured output (`--output-schema`); never edits. **Task mode** (on assignment): implements one isolated task in its own git worktree (`--sandbox workspace-write`); never commits, pushes or merges. Reads `AGENTS.md` and `.agents/skills`. There is no Codex MCP server: `codex mcp-server` was removed in Codex 0.154.0. Interactive mode uses the default `~/.codex/config.toml` (workspace-write, on-request approvals, no MCP, execpolicy rules `~/.codex/rules/ak-protected.rules`). Interactive output never counts as an independent review or as gate evidence. | A different model family catches different mistakes (writer ≠ reviewer). Included in the owner's ChatGPT plan; no API key. |
 | **Optional adapters: Grok Build (formerly Cursor; CLI `grok`), OpenCode, Kilo Code** | Disabled by default (decision D6). Enabled one at a time only after AK3 verification (CLI name, flags, plan, data policy) and an ADR. SpaceX agreed on 16 Jun 2026 to acquire Cursor's parent Anysphere (closing expected Q3 2026; completion not verified here). Cursor was renamed Grok Build (PARTIALLY_VERIFIED 2026-12-07: undated banner on <https://cursor.com/blog>); the rename date 2026-11-30 and the CLI `grok` are ASSUMPTIONS (owner baseline) that the AK3 ADR must confirm with an official source. Re-verify its CLI and terms before use. If none is verified, Codex takes their tasks. | Extra parallel capacity without lock-in. |
 | **ChatGPT (app)** | Not controllable programmatically. Owner's ad-hoc second opinions only. | — |
 
@@ -2279,7 +2280,7 @@ codex exec -p ak-task -C "$WT" --sandbox workspace-write -c approval_policy="nev
 
 Adapter rules: high-risk diffs (auth, money, permissions, migrations, agent configuration) get a second reviewer (Claude `security-reviewer` subagent) in addition to Codex; timeouts; no network for task runs unless the task needs package installs; results always land as a branch + PR, never direct pushes to `main`; every run logged in `ai/runs/` and summarized in `ai/CURRENT-STATE.md`.
 
-Codex modes and profiles: Codex is reached only through these two adapters (no direct `codex exec`, no MCP registration). Review mode uses profile `ak-review` (`sandbox_mode = "read-only"`, `approval_policy = "never"`, web search disabled); task mode uses profile `ak-task` (`sandbox_mode = "workspace-write"`, `approval_policy = "never"`, network off unless the task needs package installs). The canonical profile files live in `tooling/codex/` and are installed as `~/.codex/ak-review.config.toml` and `~/.codex/ak-task.config.toml`. `tooling/agents/README.md` records the verified Codex version, flags, URLs and dates.
+Codex modes and profiles: agents reach Codex only through these two adapters (no direct `codex exec`, no MCP registration); the owner may also use Codex interactively (23.1), whose output is never review evidence. Review mode uses profile `ak-review` (`sandbox_mode = "read-only"`, `approval_policy = "never"`, web search disabled); task mode uses profile `ak-task` (`sandbox_mode = "workspace-write"`, `approval_policy = "never"`, network off unless the task needs package installs). The canonical profile files live in `tooling/codex/` and are installed as `~/.codex/ak-review.config.toml` and `~/.codex/ak-task.config.toml`. `tooling/agents/README.md` records the verified Codex version, flags, URLs and dates.
 
 Model policy: the owner's ChatGPT plan decides which model the profiles pin; the choice, its date and its reason are recorded in the profile files and in `tooling/agents/README.md`, and are re-checked with `codex debug models` whenever the plan changes. Current temporary choice (AK-PREP decision PD-004, 2026-12-06): `gpt-6-luna` for both profiles (review effort `high`, task effort `medium`), because the owner's account catalog does not list `gpt-6.2-astra` or `gpt-6.2-sol` (VERIFIED locally with `codex debug models`, 2026-12-06; the docs at <https://learn.chatgpt.com/docs/models.md> recommend GPT-6.2 Astra for demanding work and GPT-6.2 Sol for everyday coding, VERIFIED 2026-12-06).
 
@@ -2287,7 +2288,7 @@ Model policy: the owner's ChatGPT plan decides which model the profiles pin; the
 
 Claude Code chooses tools by itself through four layers:
 
-1. **`CLAUDE.md` routing table** (short): "for X, use Y" (e.g., library docs → Context7 MCP; UI check → Playwright MCP; database inspection → Postgres MCP read-only; GitHub issues/PRs → GitHub MCP; independent review → `run-codex-review.sh`).
+1. **`CLAUDE.md` routing table** (short): "for X, use Y" (e.g., library docs → Context7 MCP; UI check → Playwright MCP; database inspection → Postgres MCP read-only; GitHub issues/PRs → `gh` CLI; independent review → `run-codex-review.sh`).
 2. **Skill descriptions** written to auto-trigger: each skill's `description` states the situations and phrases that should invoke it (Part 24.5). Side-effect skills (deploy, release, send) use `disable-model-invocation: true` so they run only when explicitly called by the Orchestrator's workflow or the owner.
 3. **Subagent descriptions** with "use proactively" for reviewers and explorers so Claude delegates on its own.
 4. **Hooks** for what must always happen regardless of judgment (format/lint/typecheck after edits, block secrets and destructive commands, update progress at stop, load state at session start).
@@ -2356,7 +2357,7 @@ pnpm db:migration:generate --name <n> · pnpm api:openapi · pnpm e2e · pnpm ak
 
 ## Tool routing
 Library/framework docs → Context7 MCP · Browser/UI checks → Playwright MCP
-DB inspection → postgres MCP (read-only, local/staging) · GitHub → GitHub MCP / gh CLI
+DB inspection → postgres MCP (read-only, local/staging) · GitHub → gh CLI
 Errors in staging/prod → Sentry MCP (read-only) · DNS/WAF/R2 → Cloudflare MCP (read-only by default)
 Independent review → tooling/agents/run-codex-review.sh · Parallel implementation → worktrees
 
@@ -2473,6 +2474,8 @@ Plugins: Part 24.11. The AK-Core setup ships inside the template (`.claude/`, `.
 | Verification | default | scanners allowed |
 | Release | default; deploy only via CI with owner approval | no direct server access from agents |
 
+User scope (`~/.claude/settings.json`) may set `acceptEdits` as the owner's personal default. Every AK-Core-based project pins its phase mode in its committed `.claude/settings.json` (`default` for docs, verification and release phases), and project settings override user settings. Edits stay inside the workspace: protected paths are guarded by the project `guard-paths` hook and global `Edit(...)` deny rules.
+
 ## 24.9 Engineering machine and AI environment (Linux reference)
 
 Reference machine: Linux x86_64, 8+ cores, 32 GB RAM, 200 GB free SSD. Install in this order; `ak doctor` verifies each item against `docs/COMPATIBILITY.md` and prints the fix.
@@ -2499,7 +2502,8 @@ User-level vs project-level configuration:
 
 | Level | File | Holds |
 |---|---|---|
-| User | `~/.claude/settings.json` | Personal preferences, default model/effort, personal permission extras, user-scope MCP servers (Context7) |
+| User | `~/.claude/settings.json` | Personal preferences, default model, personal permission extras |
+| User | `~/.claude.json` (written by Claude Code; installer merges `mcpServers` only) | User-scope MCP servers (Context7) |
 | User | `~/.claude/CLAUDE.md` | Owner's personal working preferences (short) |
 | Project (committed) | `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.claude/rules\|skills\|agents\|hooks`, `.mcp.json` | Everything a project needs; identical in every copy of AK-Core |
 | Project (local) | `.claude/settings.local.json` | Personal overrides; never committed |
@@ -2529,7 +2533,7 @@ Project-scoped servers live in `.mcp.json` (committed; Claude Code asks the owne
 
 `<PINNED_VERSION>` and `<PINNED_TAG>` are filled by `ak doctor --write-mcp` from `catalogs/tooling/mcp-servers.yaml` (verify the Serena install command at T4.8); a literal `@latest` fails CI. **Remote (HTTP) MCP servers** have no package version: they are pinned by URL plus the SHA-256 of a stored snapshot of their tool list and schemas (`catalogs/tooling/mcp-servers/<id>.tools.json`); `ak doctor` re-fetches the tool list and fails on drift until the change is reviewed (tool-poisoning and rug-pull protection). A read-only PostgreSQL MCP is added only after AK3 selects a maintained server (Catalog `mcp-postgres-ro`) and connects with a role that has `default_transaction_read_only = on` and a `statement_timeout`.
 
-User-scope (all projects): Context7 via `claude mcp add --transport http context7 https://mcp.context7.com/mcp --header "Authorization: Bearer ${CONTEXT7_API_KEY}" --scope user` (verify the command at setup). Optional per project: Sentry and Cloudflare (read-only tokens), Graphify local MCP once its provenance is resolved.
+User-scope (all projects): Context7 as a stdio MCP server pinned to an exact package version (`tooling/claude/global/mcp.user.json`, installed into `~/.claude.json`); an API key, when used, comes from the OS keyring at process start. Optional per project: Sentry and Cloudflare (read-only tokens), Graphify local MCP once its provenance is resolved.
 
 Rules: databases are reached only with read-only roles on local or staging; the GitHub token is fine-grained (repository-scoped, no admin); tool search stays on so idle servers cost little context; `claude mcp list` is part of `ak doctor`.
 

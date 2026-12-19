@@ -1,0 +1,34 @@
+PASS [1] F-02: runaway descendant -> non-zero exit + overflow flag (got 143)
+PASS [2] F-02: finished within 10 s (took 0s)
+PASS [3] F-02: capture withdrawn and not growing after return (0 -> 0 bytes)
+PASS [4] F-02: no process of the runaway script left
+PASS [5] F-02: slow writer below the cap -> exit 0, not overflow (rc=0)
+PASS [6] F-02: slow writer reaped, capture stops growing (5 -> 5)
+PASS [7] F-02: no survivor of the slow writer
+PASS [8] F-10: new-session, env-clearing descendant is killed
+PASS [9] F-10: the validator reads no /proc/<pid>/environ
+PASS [10] F-10: time limit enforced by the helper (rc=124 in 2s)
+PASS [11] F-12: stalled helper stopped by the shell deadline (rc=124 in 18s)
+PASS [12] F-12: stalled helper does not survive
+PASS [13] default helper path: validator completes (rc=1)
+PASS [14] default helper path: no 'can't open file' in the result
+PASS [15] F-02: env-clearing descendant in the process group is killed
+PASS [16] F-02: a non-capture file over the cap is written in full (rc=0)
+PASS [17] F-02: own exit 125 kept, no overflow flag (rc=125, flag=0)
+PASS [18] F-02: output of exactly the cap is accepted (rc=0)
+PASS [19] F-02: silent child holding stdout/stderr -> exit 0 in 0s
+PASS [20] F-02: silent child was reaped
+PASS [21] F-04: version line is stdout only and stable ('tool 1.2.3')
+PASS [22] F-04: the validator uses capped1 for both version probes
+PASS [23] F-03: exactly one built-in (trusted@builtin)
+PASS [24] F-03: unexpected@builtin in another section is scored
+PASS [25] F-03: external@builtin-fork is scored
+PASS [26] F-03: CRLF, ANSI colour and trailing blanks in the header still classify built-ins
+PASS [27] F-03: unknown section fails closed (scored)
+PASS [28] F-01: probe that prints forbidden then fail -> AC-07 FAIL naming 'failed (exit 1)'
+PASS [29] F-01: evidence report completed (fail)
+PASS [30] F-01: project rules probe (gate approval) also reported as fail
+PASS [31] F-01: probe that prints forbidden then hang -> AC-07 FAIL naming 'timed out'
+PASS [32] F-01: evidence report completed (hang)
+PASS [33] F-01: project rules probe (gate approval) also reported as hang
+SUMMARY steps=33 pass=33 fail=0

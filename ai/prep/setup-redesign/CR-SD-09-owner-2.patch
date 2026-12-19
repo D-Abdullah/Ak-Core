@@ -1,0 +1,28 @@
+diff --git a/.claude/settings.json b/.claude/settings.json
+index 21407bf..06f0baa 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -44,6 +44,8 @@
+       "Edit(/.github/CODEOWNERS)",
+       "Edit(.github/workflows/**)",
+       "Write(.github/workflows/**)",
++      "Edit(/.github/workflows/**)",
++      "Write(/.github/workflows/**)",
+       "Bash(*ak.js approve*)"
+     ],
+     "defaultMode": "default"
+diff --git a/tooling/claude/global/settings.baseline.json b/tooling/claude/global/settings.baseline.json
+index aaf7c74..0a488a2 100644
+--- a/tooling/claude/global/settings.baseline.json
++++ b/tooling/claude/global/settings.baseline.json
+@@ -111,7 +111,9 @@
+       "Write(~/.config/ak-setup/**)",
+       "Read(~/backups/ak-setup/**)",
+       "Edit(~/backups/ak-setup/**)",
+-      "Write(~/backups/ak-setup/**)"
++      "Write(~/backups/ak-setup/**)",
++      "Edit(/.github/workflows/**)",
++      "Write(/.github/workflows/**)"
+     ],
+     "disableBypassPermissionsMode": "disable"
+   },

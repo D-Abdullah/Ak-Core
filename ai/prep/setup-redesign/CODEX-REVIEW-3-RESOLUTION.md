@@ -1,0 +1,35 @@
+# Codex review 3 (R-52..R-66): resolution
+
+Source: `ai/reviews/codex-review-20261218T013613Z-2205150.json` (review of c1dae5b, REQUEST CHANGES, 6 blockers).
+Status: IMPLEMENTED, not committed. Harness: `tooling/tests/test-agent-setup.sh` (committed path, derives every path
+itself, never deletes earlier evidence). Run log: `ai/prep/evidence/setup-redesign/round9/test-run.log`.
+Result: 191/191 pass. Each new test was also run against c1dae5b (162/191; every R-52..R-64 test fails there, plus guard self-test 263 pass/4 fail and keyring self-test 43 pass/4 fail for R-57/R-56) (same harness, exported checkout in another location); results in
+`ai/prep/evidence/setup-redesign/round9/baseline-c1dae5b.txt`.
+
+| ID | Sev | Fix | Test (round9 step names) |
+|---|---|---|---|
+| R-52 | blocker | Installer: every changed destination is either expected present (backed up, re-hashed) or expected absent; all absent ones are re-checked before the first write, then created without clobbering (hard link of a private temp file, fails if the name exists); present ones are replaced by rename. Rollback: restore destinations missing when the current state was saved are re-checked before the move; restore moves with `mv -n` from the validated extraction and fails if the source is still there | "R-52: merge — absent .claude/CLAUDE.md created during the backup"; "R-52: rollback — absent .zshrc created while the current state is saved" (sentinel kept in both) |
+| R-53 | blocker | `aks_contained` rejects `.`/`..` components instead of the substring `..`; the full fresh scope passes the same containment check before the backup; file lists are NUL-delimited records (`sha256sum -z`, Python checks), so names with newlines, spaces or leading dashes round-trip | "R-53/R-59: fresh with odd names, '..' inside a Desktop name ..." + rollback + snapshot equality |
+| R-54 | blocker | Every archive create/list/extract uses the resolved `$TAR`; archive listing is checked by the resolved `python3` (tarfile, read-only); `TAR_OPTIONS`, `TAPE`, `ZSTD_*`, `PYTHON*` cleared | fresh, merge and rollback with a logging fake `tar` first on PATH and `TAR_OPTIONS=--exclude=.claude`: log never written, restored state equals the seed |
+| R-55 | blocker | Manifest and install-state paths are part of containment; an existing non-regular file or symlink refuses the run; both are written by rename of a private temp file | "R-55: merge with a symlinked manifest -> refused"; other directory untouched |
+| R-56 | blocker | `--test-secret-tool` removed: every `--test-*` flag permanently selects the fake backend. The production lookup path is tested only on an isolated build whose provider, allowlist and work-dir lines are rewritten by the self-test | keyring self-test: provider flag refused (both orders) with no lookup; wrapper source no longer knows the flag |
+| R-57 | major | Continuations honour escape parity (`sed -z` loop: only a backslash preceded by an even run of backslashes joins lines); both readings still judged | guard self-test: 1, 2, 3, 4 backslashes before a newline + `printenv`, mixed case |
+| R-58 | blocker | Inventory validated before staging: 4 tab fields, known kind, octal mode, safe relative paths under the managed roots, unique destinations, the mandatory file set per mode (settings, guard and its test, keyring wrapper and allowlist, CLAUDE.md, output style, plugin lock; Codex profiles, AGENTS.md, rules and rules test, config). Every mandatory file must be staged before any backup | settings.json row removed; empty inventory; duplicate destination; Codex rules row removed: all refused, home unchanged, no backup |
+| R-59 | major | Archives keep hard links (no `--hard-dereference`; validator accepts hard links to earlier regular members); extraction with `--same-permissions --numeric-owner`; rollback restores by rename (modes and links kept); the tree hash records type, mode and link count | snapshot compares names, bytes, modes, link targets and hard-link groups; explicit 0755/0644 and same-inode checks |
+| R-60 | major | `~/.config/ak-setup/install-state` records Codex coverage; a Claude-only run keeps the Codex manifest records; the validator takes the mode from `--with-codex`/`--claude-only` or the state, never from the manifest; AC-07 also compares the installed rules test | Claude-only merge keeps 6 Codex records; removing them fails AC-08; removing the installed rules test fails AC-07 |
+| R-61 | major | AC-08 validates the record set first and never runs `sha256sum -c` on it; only inventory paths that are regular files with no symlink component are hashed. Rollback requires SHA256SUMS to list exactly the three backup files, checks they are regular files and hashes them itself | FIFO named by a manifest record; FIFO in place of an expected file; extra SHA256SUMS record naming a FIFO: all fail under `timeout 60` without blocking |
+| R-62 | major | AC-05 evaluates all four settings scopes: any scope that disables the sandbox, allows unsandboxed commands, holds a non-boolean, or widens the allow list fails; effective values follow precedence | project `settings.local.json` with `enabled:false`; with an extra domain |
+| R-63 | major | The TOML check runs isolated, validates table types, and a non-zero exit is an AC-07 FAIL with a fixed message (stderr discarded) | `projects = []` + `[mcp_servers.x]`: AC-07 FAIL, exit 1, no traceback |
+| R-64 | major | AC-05 prints only fixed labels (`true/false/unset/invalid`) and counts; profile names pass through `safev` | object with a personal marker as `sandbox.enabled`: AC-05 FAIL; marker absent from stdout, stderr and evidence |
+| R-65 | major | Committed harness `tooling/tests/test-agent-setup.sh`: repository from its own location, scratch via `mktemp`, a new evidence dir per run (refuses an existing one), itself in `bash -n` and shellcheck; the broken round-8 copy is now a wrapper that runs it | `bash -n`/shellcheck of the harness; the c1dae5b baseline ran the same harness from an exported checkout in another directory (static checks; no behavioural fail-on-old test) |
+| R-66 | minor | Documented as legitimate agent configuration in `codex-dispatcher.md` (the directives are the dispatcher's own role; the adapter marks reviewed material untrusted). Static check that the adapter keeps the untrusted wrapper | "R-66: the review adapter declares reviewed material untrusted". A live adapter fixture (Codex run with injected directives) stays OPEN |
+
+## Open items
+
+| Item | Note |
+|---|---|
+| R-66 live fixture | Needs a Codex run through the adapter with an injection fixture; not run here |
+| R-51 | Prompt-injection hardening of embedded directives: residual risk (unchanged) |
+| Concurrency window | Between the final check and the rename a concurrent writer can still interleave; no-clobber creation and re-hash narrow it; control: all sessions closed |
+| Backup format | Metadata version 3 (NUL file list); version-2 backups from earlier test runs are refused by rollback |
+| Independent re-review | Codex round 4 pending |

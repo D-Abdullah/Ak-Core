@@ -1,0 +1,9 @@
+# Codex profile "research" — installed to ~/.codex/research.config.toml; selected with `codex -p research`.
+# Read-only research with live web search (DESIGN.md section 5). Output is research notes, never an independent review.
+# web_search values disabled|cached|indexed|live: VERIFIED 2026-12-17, learn.chatgpt.com/docs/config-file/config-reference.md.
+# Model list VERIFIED from the live Codex models cache after Pro login (codex-cli 0.178.0, 2026-12-17).
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+sandbox_mode = "read-only"
+approval_policy = "on-request"
+web_search = "live"

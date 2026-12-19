@@ -1,0 +1,41 @@
+# Codex default configuration for daily INTERACTIVE use (DESIGN.md section 5, owner Q15; CR-SD-02).
+# Installed to ~/.codex/config.toml by `tooling/install-agent-setup.sh --with-codex` (fresh installs only; afterwards
+# it is owner-edited and not in the manifest, because Codex itself writes to this file: /model choice, project trust).
+# Interactive output never counts as an independent review: reviews and tasks run only through tooling/agents/
+# adapters with the isolated profiles ak-review / ak-task (explicit command-line overrides; no MCP, no web, no network).
+# Keys and values: VERIFIED 2026-12-17 against https://learn.chatgpt.com/docs/config-file/config-reference.md
+# (approval_policy on-request|never; sandbox_mode read-only|workspace-write|danger-full-access;
+#  web_search disabled|cached|indexed|live; sandbox_workspace_write.network_access boolean).
+
+# Model list VERIFIED from the live Codex models cache after Pro login (codex-cli 0.178.0, 2026-12-17).
+# Candidates (PARTIALLY_VERIFIED, help.openai.com 2026-12-17; `/model` is authoritative): GPT-6.3 Astra, GPT-6.2 Sol.
+# Until set, Codex uses its own default model.
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+web_search = "cached"
+
+[sandbox_workspace_write]
+network_access = false
+
+# No MCP servers in the interactive default (DESIGN.md section 5).
+# Command rules: ~/.codex/rules/ak-protected.rules (installed from tooling/codex/rules/).
+
+# PLANNED (not active): write protection for AK-Core protected paths through a permission profile.
+# Source: config reference above (PARTIALLY_VERIFIED 2026-12-17): `default_permissions` selects a profile,
+# `[permissions.<name>]` with `extends = ":workspace"`, and `filesystem.":workspace_roots".<subpath>` = "read".
+# The reference says not to combine `default_permissions` with `sandbox_mode` / `[sandbox_workspace_write]`, and it
+# does not state whether profiles cover apply_patch edits. Enable only after a local test proves an edit to AGENTS.md
+# is refused, replacing the sandbox_mode block above:
+# default_permissions = "ak-interactive"
+# [permissions.ak-interactive]
+# extends = ":workspace"
+# [permissions.ak-interactive.filesystem.":workspace_roots"]
+# "AGENTS.md" = "read"
+# "CLAUDE.md" = "read"
+# ".claude/**" = "read"
+# "ai/approvals/**" = "read"
+# "ai/evidence/**" = "read"
+# "governance/**" = "read"

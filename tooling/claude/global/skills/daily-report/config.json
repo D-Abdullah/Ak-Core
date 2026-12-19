@@ -1,0 +1,15 @@
+{
+  "_comment": "Machine SSOT for the fixed email fields. references/email-template.md explains these and shows the skeleton; it must never restate the values. Generic AK-Core default: the owner sets the values in the installed copy (~/.claude/skills/daily-report/config.json); never commit client or person names to AK-Core.",
+  "subject": "Daily Report — {date}",
+  "greeting": "Hi,",
+  "areaLabel": "the project",
+  "signOff": [
+    "<your name>",
+    "<your role>"
+  ],
+  "language": "en",
+  "nextSection": "auto",
+  "autoSend": false,
+  "reportsDir": "~/.claude/reports",
+  "projectLabels": {}
+}

@@ -1,0 +1,5 @@
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h1   (merge mode, second run: idempotency)
+== install
+note: <tmp>/h1/.codex/config.toml differs from tooling/codex/config.toml and is left unchanged (merge mode); compare by hand
+done: 0 change(s); fresh=0 dry-run=0; backup: none
+exit=0

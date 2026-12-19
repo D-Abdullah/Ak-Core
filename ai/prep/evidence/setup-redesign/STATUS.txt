@@ -1,0 +1,54 @@
+Evidence status, agent setup redesign (2026-12-17). This file lives at ai/prep/evidence/setup-redesign/STATUS.txt.
+
+round15/test-run.log : CURRENT (2026-12-18). Round14 plus SEC-10..13 (security review of 732ff56): 162/162, real age
+                       1.2.1 (guard 272/0, hooks 205/0, keyring 47/0, rules 52/0). Not committed.
+round14/test-run.log : SUPERSEDED by round15. Was CURRENT (2026-12-18). Round13 plus Codex review 6 blockers R-105..R-112 and SEC-08/09: 162/162,
+                       real age 1.2.1 (guard 272/0, hooks 205/0, keyring 47/0, rules 52/0, ShellCheck only SC2088).
+                       Not committed. No directory was created under the real ~/.claude/projects during the run.
+round13/test-run.log : SUPERSEDED by round14. Was CURRENT (2026-12-18). Round12 plus SEC-04..07 and Codex review 5 (R-85..R-104): 159/159, real age
+                       1.2.1 (guard 272/0, hooks 205/0, keyring 47/0, rules 52/0, ShellCheck only SC2088). Not committed.
+round12/test-run.log : SUPERSEDED by round13. Was CURRENT (2026-12-18). Round10 plus the security-review fixes SEC-01..03: 149/149, real age 1.2.1
+                       (guard 272/0, keyring 47/0, rules 52/0, ShellCheck only SC2088). Not committed.
+round11/test-run.log : FAILED run kept as evidence: the new redact.mjs had no inventory row, so the installer refused
+                       (41 dependent steps failed). Superseded by round12.
+round10/test-run.log : SUPERSEDED by round12. Was CURRENT (2026-12-18). Design v8 after Codex review 4 (owner decision: backup script + fresh-only
+                       installer, rollback and merge removed; ai/prep/setup-redesign/CODEX-REVIEW-4-RESOLUTION.md).
+                       143/143 pass (guard 272/0, keyring 47/0, rules 52/0, ShellCheck json1 only SC2088). Every backup uses
+                       real age 1.2.1; backup -> move-aside -> install -> undo round trip equal byte-for-byte. Not committed.
+round9/test-run.log  : SUPERSEDED by round10. Was CURRENT (2026-12-18). Committed harness tooling/tests/test-agent-setup.sh after the Codex review 3
+                       fixes (R-52..R-66; ai/prep/setup-redesign/CODEX-REVIEW-3-RESOLUTION.md). 191/191 pass (guard 267/0, keyring
+                       47/0, rules 52/0, shellcheck only intentional SC2088). The same harness on c1dae5b: 162/191
+                       (29 new-test failures; baseline-c1dae5b.txt). After the run the harness's leak-scan regex literal was
+                       changed to a bracketed home-dir pattern (same match; keeps the literal out of logs).
+                       Positive flows use real age; stub only in negative tests. Real home untouched.
+round8/test-run.log  : SUPERSEDED by round9 (2026-12-18). 150 steps after the Codex review 2 fixes (R-23..R-51; table in
+                       ai/prep/setup-redesign/CODEX-REVIEW-2-RESOLUTION.md): 150 pass, 0 fail. Guard self-test 261/0,
+                       keyring-exec 43/0, Codex rules 52/0, shellcheck -S warning clean except the intentional SC2088
+                       display-tilde notes in the validator. Positive flows (fresh, merge, rollback, empty home) use REAL
+                       age 1.2.1 with a test identity on /var/tmp (deleted after the run); stub age only in negative tests.
+                       Label: VERIFIED (temp homes, real age). Real home untouched.
+round7/test-run.log  : SUPERSEDED by round8. 89 steps after the Codex review 1 fixes (R-01..R-22; table in
+                       ai/prep/setup-redesign/CODEX-REVIEW-1-RESOLUTION.md): 89 pass, 0 fail. Guard self-test 248/0,
+                       keyring-exec 35/0, Codex rules 49/0. Stub age only through --test-stub-age on marked temp homes.
+                       Label: VERIFIED (stub age); real age UNPROVEN. Paths in all setup-redesign evidence redacted (R-21).
+round6/test-run.log  : SUPERSEDED by round7. 53 steps after the command-word parser fixes (wrappers, redirections, assignments,
+                       reserved words, eval, sh -c, no $HOME/tilde command words). Guard self-test 236/0,
+                       keyring-exec 29/0. Same labels and conditions as round3.
+round5/test-run.log  : SUPERSEDED by round6. 53 steps after the cwd/npm-config fix in keyring-exec (fresh 700 work dir, pinned npm
+                       config). Guard self-test 160/0, keyring-exec 29/0. Same labels and conditions as round3.
+round4/test-run.log  : SUPERSEDED by round5. 53 steps after the security-review fixes (keyring-exec environment scrub; guard:
+                       glob/expansion command words, env option parsing). Guard self-test 160/0, keyring-exec 23/0,
+                       Codex rules 40/0. Same labels and conditions as round3 below.
+round3/test-run.log  : SUPERSEDED by round4. 53 steps after the re-review fixes (N-01..N-04, m-11), each with its recorded exit
+                       code and expected code; temp homes only, real home untouched.
+                       Label: VERIFIED (stub age). The --fresh and rollback steps used stub age/age-keygen binaries
+                       (no encryption). Real age is not installed; real encryption/decryption is UNPROVEN until the
+                       owner installs age and repeats the run. The test age identity lived in /var/tmp (ext4,
+                       persistent) and was deleted after the run.
+round3/agent-setup-check-*.txt : check-agent-setup.sh outputs from that run (positive and negative probes).
+round2/        : SUPERSEDED by round3 (48 steps, before the re-review fixes).
+*.log in this folder (round 1) : SUPERSEDED. Some show an empty "exit=" because the exit code was read inside a pipe
+                       (review m-13); kept for history only, not evidence of a pass.
+
+Orchestrator independent re-run (2026-12-18, round9-orchestrator/): 190/191. Only failure: step 23 (leak check) hit the
+literal home-dir pattern in this file, line 7. Fixed the wording; leak check re-run clean. Full flow not re-run after this text-only fix.

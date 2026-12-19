@@ -35,6 +35,8 @@ git push origin +x
 git push origin main
 git push origin HEAD:main
 git push origin HEAD:refs/heads/main
+git push origin refs/heads/main
+git push -u origin refs/heads/master
 git -C . push origin main
 git push --mirror
 git push --all origin

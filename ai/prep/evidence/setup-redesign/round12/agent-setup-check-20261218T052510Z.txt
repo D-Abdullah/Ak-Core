@@ -1,0 +1,13 @@
+# check-agent-setup 20261218T052510Z
+# home=<test home> project=<repo> repo_head=519b52c
+# claude=<opaque:84b0519d> codex=<opaque:61210827>
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: not checked (target home is not the passwd home); files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 3 settings file(s)
+AC-03  PASS     enabled plugins = PINNED entries with matching installed revisions; MCP definitions equal the canonical files; no per-project MCP; claude plugin list: not run (target home is not the passwd home); not enabled: superpowers@claude-plugins-official:TRIAL-pending(disabled) frontend-design@claude-plugins-official:TRIAL-pending(disabled) typescript-lsp@claude-plugins-official:TRIAL-pending(disabled) security-guidance@claude-plugins-official:TRIAL-pending(disabled) code-review@claude-plugins-official:TRIAL-pending(disabled) ponytail@ponytail:TRIAL-pending(disabled)
+AC-04  PASS     outputStyle=ak-report, style file present
+AC-05  MANUAL   effective over all scopes: enabled=true allowUnsandboxedCommands=false failIfUnavailable=false domains=7; bwrap OK. Live check (write outside workspace, non-allowlisted fetch, both blocked), then re-run the installer with --sandbox-hardened
+AC-06  PENDING  repository guard: guard self-test: pass=272 fail=0;registered exactly once, synchronous, in hooks.PreToolUse[matcher=Bash]; project hook tests not run (pass --run-project-hook-tests)
+AC-07  PENDING  files equal the repository, base security keys match, no MCP; rule probes executed; open: config.toml:no-models-cache ak-review.config.toml:no-models-cache ak-task.config.toml:no-models-cache research.config.toml:no-models-cache adapter isolation selftest (tooling/agents/selftest/run-selftest.sh 5/5 + isolation) is required before readiness; MANUAL after codex login
+AC-08  PASS     manifest: 38 files = inventory (codex=1 from install state); installed files hashed: OK; hashes equal the repository-derived bytes; keyring allowlist: 0 active entr(ies), all canonical with matching digests (approval record: owner)
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=0 file=ai/prep/evidence/setup-redesign/round12/agent-setup-check-20261218T052510Z.txt

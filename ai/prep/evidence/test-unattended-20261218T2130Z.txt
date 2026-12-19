@@ -1,0 +1,59 @@
+PASS [1] allow: Codex review adapter
+PASS [2] allow: push of the run branch
+PASS [3] allow: push -u of the run branch
+PASS [4] allow: fixed draft-PR wrapper
+PASS [5] deny: Codex task adapter (not available unattended)
+PASS [6] deny: gh pr create, even with --draft (Codex F-03)
+PASS [7] deny: draft-PR wrapper with arguments
+PASS [8] deny: review adapter with an unknown mode
+PASS [9] deny: push to main
+PASS [10] deny: push of another branch
+PASS [11] deny: push refs/heads/main
+PASS [12] deny: force push of the run branch
+PASS [13] deny: push with refspec to main
+PASS [14] deny: push option
+PASS [15] deny: quoted push
+PASS [16] deny: PR merge
+PASS [17] deny: chained command
+PASS [18] deny: && chain
+PASS [19] deny: command substitution
+PASS [20] deny: backticks
+PASS [21] deny: redirection
+PASS [22] deny: glob
+PASS [23] deny: newline
+PASS [24] deny: tab
+PASS [25] deny: non-ASCII look-alike
+PASS [26] deny: look-alike path
+PASS [27] deny: env prefix
+PASS [28] deny: non-Bash tool
+PASS [29] deny: review adapter changed since launch (Codex F-02)
+PASS [30] deny: Codex reviewer configuration changed since launch
+PASS [31] allow again once restored
+PASS [32] deny: push without the push grant
+PASS [33] deny: draft-PR wrapper without the push grant
+PASS [34] allow: review without the push grant
+PASS [35] deny: invalid run branch argument
+PASS [36] deny: malformed JSON
+PASS [37] deny: missing digest and URL arguments
+PASS [38] deny: request from another working directory
+PASS [39] deny: push while remote.origin.push rewrites the refspec
+PASS [40] deny: push while url.*.pushInsteadOf redirects origin
+PASS [41] deny: push when origin's push URL differs from the launch URL
+PASS [42] deny: push of a branch that changes .github/workflows
+PASS [43] allow: review is not affected by the workflow change
+PASS [44] launcher refuses a branch outside agent/claude/
+PASS [45] launcher refuses a dirty tree
+PASS [46] launcher refuses an unset budget
+PASS [47] launcher refuses without ai/PROGRESS.json
+PASS [48] launcher refuses a pending approval
+PASS [49] launcher refuses a stage in review
+PASS [50] launcher refuses a blocked gate
+PASS [51] launcher refuses state without workflow or akBuild
+PASS [52] launcher passes the gate check for an active stage
+PASS [53] launcher rejects unknown arguments
+PASS [54] AC-10 FAIL when a settings file defaults to auto
+PASS [55] AC-10 FAIL when a settings file defaults to bypassPermissions
+PASS [56] AC-10 FAIL when a settings file defaults to dontAsk
+PASS [57] AC-10 FAIL for a home without a default mode (built-in start is auto)
+PASS [58] AC-10 not FAIL for a home that pins defaultMode=acceptEdits
+SUMMARY steps=58 pass=58 fail=0

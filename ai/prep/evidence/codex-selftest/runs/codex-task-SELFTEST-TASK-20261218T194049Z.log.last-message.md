@@ -1,0 +1,1 @@
+Created [selftest-output.txt](/tmp/tmp.uKB28jEqeP/wt-SELFTEST-TASK/selftest-output.txt). `cat selftest-output.txt` printed `adapter self-test ok`, and a byte-for-byte comparison confirmed exactly one trailing newline. No other files changed.

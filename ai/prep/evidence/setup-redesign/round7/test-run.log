@@ -1,0 +1,739 @@
+
+### [1] bash -n install-agent-setup.sh
+$ bash -n tooling/install-agent-setup.sh
+exit=0 (expected 0)
+
+### [2] bash -n rollback-agent-setup.sh
+$ bash -n tooling/rollback-agent-setup.sh
+exit=0 (expected 0)
+
+### [3] bash -n validators/check-agent-setup.sh
+$ bash -n tooling/validators/check-agent-setup.sh
+exit=0 (expected 0)
+
+### [4] bash -n claude/global/hooks/guard-bash.sh
+$ bash -n tooling/claude/global/hooks/guard-bash.sh
+exit=0 (expected 0)
+
+### [5] bash -n claude/global/hooks/statusline.sh
+$ bash -n tooling/claude/global/hooks/statusline.sh
+exit=0 (expected 0)
+
+### [6] bash -n claude/global/hooks/tests/test-guard.sh
+$ bash -n tooling/claude/global/hooks/tests/test-guard.sh
+exit=0 (expected 0)
+
+### [7] bash -n claude/global/bin/keyring-exec.sh
+$ bash -n tooling/claude/global/bin/keyring-exec.sh
+exit=0 (expected 0)
+
+### [8] bash -n claude/global/bin/tests/test-keyring-exec.sh
+$ bash -n tooling/claude/global/bin/tests/test-keyring-exec.sh
+exit=0 (expected 0)
+
+### [9] bash -n codex/rules/tests/test-rules.sh
+$ bash -n tooling/codex/rules/tests/test-rules.sh
+exit=0 (expected 0)
+
+### [10] shellcheck available?
+$ bash -c command -v shellcheck || { echo "shellcheck not installed: NOT RUN"; exit 0; }
+shellcheck not installed: NOT RUN
+exit=0 (expected any)
+
+### [11] JSON parse
+$ bash -c for f in tooling/claude/global/*.json tooling/claude/project/*.json; do jq empty "$f" || exit 1; done; echo ok
+ok
+exit=0 (expected 0)
+
+### [12] TOML parse
+$ bash -c for f in tooling/codex/*.toml; do python3 -c "import sys,tomllib; tomllib.load(open(sys.argv[1],\"rb\"))" "$f" || exit 1; done; echo ok
+ok
+exit=0 (expected 0)
+
+### [13] global guard self-test (R-14 multiline cases)
+$ tooling/claude/global/hooks/tests/test-guard.sh
+guard self-test: pass=248 fail=0
+exit=0 (expected 0)
+
+### [14] keyring-exec self-test (R-07..R-10)
+$ tooling/claude/global/bin/tests/test-keyring-exec.sh
+keyring-exec self-test: pass=35 fail=0
+exit=0 (expected 0)
+
+### [15] codex rules self-test (R-15 gh auth status)
+$ tooling/codex/rules/tests/test-rules.sh
+codex rules self-test: pass=49 fail=0
+exit=0 (expected 0)
+
+### [16] baseline: allowUnsandboxedCommands=false, no fake rule, no gate rule
+$ jq -e .sandbox.allowUnsandboxedCommands == false and ([.permissions.deny[] | select(test("dangerouslyDisableSandbox|approve"))] | length == 0) tooling/claude/global/settings.baseline.json
+true
+exit=0 (expected 0)
+
+### [17] project delta keeps the gate-approval deny
+$ jq -e [.permissions.deny[] | select(test("approve"))] | length == 2 tooling/claude/project/settings.delta.json
+true
+exit=0 (expected 0)
+
+### [18] R-11: every plugin TRIAL-pending and disabled in baseline and delta
+$ bash -c jq -e "[.user[],.project[]] | all(.status == \"TRIAL-pending\")" tooling/claude/global/plugins.lock.json && jq -s -e "[.[].enabledPlugins // {} | .[]] | all(. == false)" tooling/claude/global/settings.baseline.json tooling/claude/project/settings.delta.json
+true
+true
+exit=0 (expected 0)
+
+### [19] R-12: baseline defaultMode is default
+$ jq -e .permissions.defaultMode == "default" tooling/claude/global/settings.baseline.json
+true
+exit=0 (expected 0)
+
+### [20] R-22: dispatcher carries the trust-boundary note
+$ grep -q Trust boundary (Codex review R-22) tooling/claude/project/agents/codex-dispatcher.md
+exit=0 (expected 0)
+
+### [21] R-04: --test-stub-age refused without the harness marker
+$ tooling/install-agent-setup.sh --dry-run --home <tmp>/h0 --test-stub-age <stub>
+install-agent-setup: --test-stub-age needs the harness marker <tmp>/h0/.ak-setup-test-home
+exit=1 (expected 1)
+
+### [22] R-04: --test-stub-age refused for the real (passwd) home (dry-run, dies before any write)
+$ tooling/install-agent-setup.sh --dry-run --home ~ --test-stub-age <stub>
+install-agent-setup: --test-stub-age is refused for the real home
+exit=1 (expected 1)
+
+### [23] R-04: rollback --test-stub-age refused without marker
+$ tooling/rollback-agent-setup.sh --home <tmp>/h0 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub> 20260101T000000Z
+rollback: --test-stub-age needs the harness marker <tmp>/h0/.ak-setup-test-home
+exit=64 (expected 64)
+
+### [24] R-04: production path with a non-encrypting age on PATH -> refused, nothing wiped
+$ env PATH=<tmp>/fakepath:~/.local/bin:~/.kilo/bin:~/superset/bin:~/.local/bin:~/.local/bin:/usr/lib/jvm/java-17-openjdk-amd64/bin:~/.opencode/bin:~/.local/share/pnpm/bin:~/.bun/bin:~/.nvm/versions/node/v24.16.0/bin:~/.local/bin:~/.local/bin:~/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/snap/bin:~/Android/Sdk/cmdline-tools/latest/bin:~/Android/Sdk/platform-tools:~/Android/Sdk/emulator:~/.nvm/versions/node/v20.20.2/bin:~/.nvm/versions/node/v24.15.0/bin:~/.nvm/versions/node/v26.1.0/bin:~/.claude/plugins/cache/caveman/caveman/0d95a81d35a9/bin tooling/install-agent-setup.sh --fresh --with-codex --yes-sessions-closed --home <tmp>/h7 --age-identity <idtmp>/id7/id.txt
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 24 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+== preflight
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.178.0 node=v24.16.0
+session check: skipped (target home is not the passwd home)
+backup scope (5 entries): .claude .claude.json .codex .zshrc .config/Claude/config.json; absent managed destinations: .config/ak-setup .config/ak-default
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  ~/.zshrc: ANTHROPIC_BASE_URL
+sandbox probe: bwrap OK
+== backup (age-encrypted, <tmp>/h7/backups/ak-setup/20261217T195015Z)
+created age identity: <idtmp>/id7/id.txt (keep a second offline copy)
+tooling/install-agent-setup.sh: line 82: warning: command substitution: ignored null byte in input
+install-agent-setup: backup.tar.zst.age is not age output (refusing an unencrypted backup; removed it; nothing was wiped)
+exit=1 (expected 1)
+
+### [25] R-04: home unchanged and the non-age backup removed
+$ bash -c same <tmp>/h7 <tmp>/h7.before && [ -z "$(ls -A <tmp>/h7/backups/ak-setup 2>/dev/null)" ]
+exit=0 (expected 0)
+
+### [26] fresh dry-run without identity
+$ tooling/install-agent-setup.sh --fresh --with-codex --dry-run --home <tmp>/h3
+DRY: WARNING no --age-identity given (a real run stops here)
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 24 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+== preflight
+DRY: WARNING age/age-keygen missing (a real run stops here)
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.178.0 node=v24.16.0
+session check: skipped (target home is not the passwd home)
+backup scope (5 entries): .claude .claude.json .codex .zshrc .config/Claude/config.json; absent managed destinations: .config/ak-setup .config/ak-default
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  ~/.zshrc: ANTHROPIC_BASE_URL
+sandbox probe: bwrap OK
+== backup (age-encrypted, <tmp>/h3/backups/ak-setup/20261217T195035Z)
+DRY: tar -C <tmp>/h3 .claude .claude.json .codex .zshrc .config/Claude/config.json | zstd | age -r <recipient> -o <tmp>/h3/backups/ak-setup/20261217T195035Z/backup.tar.zst.age; files.sha256.age; meta.txt.age; SHA256SUMS
+DRY: decrypt files.sha256.age, meta.txt.age and the archive into a 700 dir under <tmp>/h3, compare; re-hash sources; then wipe .claude .claude.json .config/ak-setup .config/ak-default .codex
+== install
+install: <tmp>/h3/.claude/CLAUDE.md
+install: <tmp>/h3/.claude/agents/independent-reviewer.md
+install: <tmp>/h3/.claude/agents/spec-reader.md
+install: <tmp>/h3/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h3/.claude/skills/change-request/SKILL.md
+install: <tmp>/h3/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h3/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h3/.claude/output-styles/ak-report.md
+install: <tmp>/h3/.claude/hooks/statusline.sh
+install: <tmp>/h3/.claude/hooks/guard-bash.sh
+install: <tmp>/h3/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h3/.config/ak-setup/keyring-exec.allow.json
+install: <tmp>/h3/.config/ak-setup/plugins.lock.json
+install: <tmp>/h3/.claude/settings.json
+install: <tmp>/h3/.claude.json
+install: <tmp>/h3/.config/ak-default/path
+install: <tmp>/h3/.codex/ak-review.config.toml
+install: <tmp>/h3/.codex/ak-task.config.toml
+install: <tmp>/h3/.codex/research.config.toml
+install: <tmp>/h3/.codex/AGENTS.md
+install: <tmp>/h3/.codex/rules/ak-protected.rules
+install: <tmp>/h3/.codex/rules/tests/test-rules.sh
+install: <tmp>/h3/.codex/config.toml
+DRY: restore the project memory folder from the encrypted backup (if present)
+DRY: write manifest (21 files)
+done: 24 change(s); fresh=1 codex=1 dry-run=1; backup: none
+exit=0 (expected 0)
+
+### [27] fresh dry-run with identity
+$ tooling/install-agent-setup.sh --fresh --with-codex --dry-run --home <tmp>/h3 --age-identity <idtmp>/offline/ak-setup-age-identity.txt
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 24 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+== preflight
+DRY: WARNING age/age-keygen missing (a real run stops here)
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.178.0 node=v24.16.0
+session check: skipped (target home is not the passwd home)
+backup scope (5 entries): .claude .claude.json .codex .zshrc .config/Claude/config.json; absent managed destinations: .config/ak-setup .config/ak-default
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  ~/.zshrc: ANTHROPIC_BASE_URL
+sandbox probe: bwrap OK
+== backup (age-encrypted, <tmp>/h3/backups/ak-setup/20261217T195054Z)
+DRY: tar -C <tmp>/h3 .claude .claude.json .codex .zshrc .config/Claude/config.json | zstd | age -r <recipient> -o <tmp>/h3/backups/ak-setup/20261217T195054Z/backup.tar.zst.age; files.sha256.age; meta.txt.age; SHA256SUMS
+DRY: decrypt files.sha256.age, meta.txt.age and the archive into a 700 dir under <tmp>/h3, compare; re-hash sources; then wipe .claude .claude.json .config/ak-setup .config/ak-default .codex
+== install
+install: <tmp>/h3/.claude/CLAUDE.md
+install: <tmp>/h3/.claude/agents/independent-reviewer.md
+install: <tmp>/h3/.claude/agents/spec-reader.md
+install: <tmp>/h3/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h3/.claude/skills/change-request/SKILL.md
+install: <tmp>/h3/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h3/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h3/.claude/output-styles/ak-report.md
+install: <tmp>/h3/.claude/hooks/statusline.sh
+install: <tmp>/h3/.claude/hooks/guard-bash.sh
+install: <tmp>/h3/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h3/.config/ak-setup/keyring-exec.allow.json
+install: <tmp>/h3/.config/ak-setup/plugins.lock.json
+install: <tmp>/h3/.claude/settings.json
+install: <tmp>/h3/.claude.json
+install: <tmp>/h3/.config/ak-default/path
+install: <tmp>/h3/.codex/ak-review.config.toml
+install: <tmp>/h3/.codex/ak-task.config.toml
+install: <tmp>/h3/.codex/research.config.toml
+install: <tmp>/h3/.codex/AGENTS.md
+install: <tmp>/h3/.codex/rules/ak-protected.rules
+install: <tmp>/h3/.codex/rules/tests/test-rules.sh
+install: <tmp>/h3/.codex/config.toml
+DRY: restore the project memory folder from the encrypted backup (if present)
+DRY: write manifest (21 files)
+done: 24 change(s); fresh=1 codex=1 dry-run=1; backup: none
+exit=0 (expected 0)
+
+### [28] home unchanged after dry-runs, no work dir
+$ bash -c same <tmp>/h3 <tmp>/h3.before && ! ls -d <tmp>/h3/.ak-setup-work.* 2>/dev/null
+exit=0 (expected 0)
+
+### [29] fresh real, no --age-identity -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3
+install-agent-setup: --fresh needs --age-identity <file outside <tmp>/h3> (removable or offline media)
+exit=1 (expected 1)
+
+### [30] fresh real, identity inside home -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <tmp>/h3/.config/ak-setup/id.txt
+install-agent-setup: the age identity must live outside the home (<tmp>/h3): <tmp>/h3/.config/ak-setup/id.txt
+exit=1 (expected 1)
+
+### [31] N-04: identity on /tmp (tmpfs) -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <tmp>/id-on-tmpfs.txt
+install-agent-setup: the age identity must not live on a volatile path: <tmp>/id-on-tmpfs.txt
+exit=1 (expected 1)
+
+### [32] N-04: identity on /dev/shm -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity /dev/shm/ak-id.txt
+install-agent-setup: the age identity must not live on a volatile path: /dev/shm/ak-id.txt
+exit=1 (expected 1)
+
+### [33] fresh real, real age missing -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <idtmp>/offline/ak-setup-age-identity.txt
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 24 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+== preflight
+install-agent-setup: missing prerequisite for --fresh: age, age-keygen (nothing was changed)
+exit=1 (expected 1)
+
+### [34] home unchanged after refusals
+$ bash -c same <tmp>/h3 <tmp>/h3.before && [ ! -d <tmp>/h3/backups ]
+exit=0 (expected 0)
+
+### [35] M-01: broken baseline in repo copy -> fails before backup/wipe
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub>
+TEST MODE: stub age from <stub> — backups are NOT encrypted
+== prepare and validate
+jq: parse error: Invalid numeric literal at line 1, column 9
+install-agent-setup: invalid JSON: <tmp>/repo-copy/tooling/claude/global/settings.baseline.json
+exit=1 (expected 1)
+
+### [36] R-05: missing source directory in repo copy -> fails before backup/wipe
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub>
+TEST MODE: stub age from <stub> — backups are NOT encrypted
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+install-agent-setup: missing source directory: tooling/claude/global/output-styles (nothing was changed)
+exit=1 (expected 1)
+
+### [37] R-11: enabled TRIAL-pending plugin in repo copy -> refused
+$ <tmp>/repo-copy/tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub>
+TEST MODE: stub age from <stub> — backups are NOT encrypted
+== prepare and validate
+install-agent-setup: enabled plugins without an inspected, pinned sha (TRIAL-pending must ship disabled): superpowers@claude-plugins-official
+exit=1 (expected 1)
+
+### [38] M-01/R-05/R-11: home unchanged, no backup dir
+$ bash -c same <tmp>/h3 <tmp>/h3.before && [ ! -d <tmp>/h3/backups ]
+exit=0 (expected 0)
+
+### [39] R-06: second installer while the home lock is held -> refused
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub>
+TEST MODE: stub age from <stub> — backups are NOT encrypted
+install-agent-setup: another install or rollback is running for <tmp>/h3 (lock <tmp>/h3/.ak-setup.lock)
+exit=1 (expected 1)
+
+### [40] R-06: a file changed after the backup -> stop before the wipe
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h8 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <tmp>/stubm
+TEST MODE: stub age from <tmp>/stubm — backups are NOT encrypted
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 24 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+== preflight
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.178.0 node=v24.16.0
+session check: skipped (target home is not the passwd home)
+backup scope (5 entries): .claude .claude.json .codex .zshrc .config/Claude/config.json; absent managed destinations: .config/ak-setup .config/ak-default
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  ~/.zshrc: ANTHROPIC_BASE_URL
+sandbox probe: bwrap OK
+== backup (age-encrypted, <tmp>/h8/backups/ak-setup/20261217T195211Z)
+created age identity: <idtmp>/offline/ak-setup-age-identity.txt (keep a second offline copy)
+== verify backup (rollback path)
+backup verified: 6 files (STUB: not encrypted)
+install-agent-setup: files changed after the backup was taken (a session may be open); nothing was wiped
+exit=1 (expected 1)
+
+### [41] R-06: nothing wiped (.claude and .codex still there)
+$ bash -c [ -f <tmp>/h8/.claude/settings.json ] && [ -f <tmp>/h8/.codex/config.toml ] && grep -q 'written during the backup' <tmp>/h8/.zshrc
+exit=0 (expected 0)
+
+### [42] R-03: fresh without --with-codex
+$ tooling/install-agent-setup.sh --fresh --home <tmp>/h9 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub>
+TEST MODE: stub age from <stub> — backups are NOT encrypted
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 17 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+== preflight
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.178.0 node=v24.16.0
+session check: skipped (target home is not the passwd home)
+note: --with-codex not given: ~/.codex is neither backed up nor removed (R-03)
+backup scope (4 entries): .claude .claude.json .zshrc .config/Claude/config.json; absent managed destinations: .config/ak-setup .config/ak-default
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  ~/.zshrc: ANTHROPIC_BASE_URL
+sandbox probe: bwrap OK
+== backup (age-encrypted, <tmp>/h9/backups/ak-setup/20261217T195230Z)
+== verify backup (rollback path)
+backup verified: 5 files (STUB: not encrypted)
+== wipe
+wiped: .claude .claude.json .config/ak-setup .config/ak-default
+== install
+install: <tmp>/h9/.claude/CLAUDE.md
+install: <tmp>/h9/.claude/agents/independent-reviewer.md
+install: <tmp>/h9/.claude/agents/spec-reader.md
+install: <tmp>/h9/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h9/.claude/skills/change-request/SKILL.md
+install: <tmp>/h9/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h9/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h9/.claude/output-styles/ak-report.md
+install: <tmp>/h9/.claude/hooks/statusline.sh
+install: <tmp>/h9/.claude/hooks/guard-bash.sh
+install: <tmp>/h9/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h9/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h9/.config/ak-setup/keyring-exec.allow.json
+install: <tmp>/h9/.config/ak-setup/plugins.lock.json
+install: <tmp>/h9/.claude/settings.json
+install: <tmp>/h9/.claude.json
+install: <tmp>/h9/.config/ak-default/path
+memory restore: 1 files (D-01..D-13 and PD-001..PD-013 found)
+manifest: 15 files
+done: 17 change(s); fresh=1 codex=0 dry-run=0; backup: <tmp>/h9/backups/ak-setup/20261217T195230Z (STUB, NOT ENCRYPTED)
+note: older plaintext backups (~/backups/ak-setup/*/ from earlier installer versions, ~/.claude/backups/) may hold
+      secret values; after moving secrets to the keyring, delete them with 'shred -u <file>' (owner).
+next (owner): claude (log in) · codex login (Pro) · gh auth login
+              store secrets: secret-tool store --label "ak-setup NAME" service ak-setup account NAME
+              tooling/validators/check-agent-setup.sh; after AC-05 passes: re-run with --sandbox-hardened
+exit=0 (expected 0)
+
+### [43] R-03: ~/.codex untouched and not in the backup scope
+$ bash -c sha256sum < <tmp>/h9/.codex/config.toml | diff - <tmp>/h9.codex && b=$(ls -d <tmp>/h9/backups/ak-setup/2*) && ! grep -q '^scope .codex' $b/meta.txt.age && ! zstd -dc $b/backup.tar.zst.age | tar -t | grep -q '^.codex'
+exit=0 (expected 0)
+
+### [44] fresh real with STUB age (test seam, marker present)
+$ tooling/install-agent-setup.sh --fresh --with-codex --home <tmp>/h3 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub>
+TEST MODE: stub age from <stub> — backups are NOT encrypted
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 24 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+== preflight
+versions: claude=2.1.346 (Claude Code) codex=codex-cli 0.178.0 node=v24.16.0
+session check: skipped (target home is not the passwd home)
+backup scope (5 entries): .claude .claude.json .codex .zshrc .config/Claude/config.json; absent managed destinations: .config/ak-setup .config/ak-default
+ANTHROPIC_*/OPENAI_* names found (names only; INV-02 source hunt; remove them before AC-01):
+  ~/.zshrc: ANTHROPIC_BASE_URL
+sandbox probe: bwrap OK
+== backup (age-encrypted, <tmp>/h3/backups/ak-setup/20261217T195248Z)
+== verify backup (rollback path)
+backup verified: 6 files (STUB: not encrypted)
+== wipe
+wiped: .claude .claude.json .config/ak-setup .config/ak-default .codex
+== install
+install: <tmp>/h3/.claude/CLAUDE.md
+install: <tmp>/h3/.claude/agents/independent-reviewer.md
+install: <tmp>/h3/.claude/agents/spec-reader.md
+install: <tmp>/h3/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h3/.claude/skills/change-request/SKILL.md
+install: <tmp>/h3/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h3/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h3/.claude/output-styles/ak-report.md
+install: <tmp>/h3/.claude/hooks/statusline.sh
+install: <tmp>/h3/.claude/hooks/guard-bash.sh
+install: <tmp>/h3/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h3/.config/ak-setup/keyring-exec.allow.json
+install: <tmp>/h3/.config/ak-setup/plugins.lock.json
+install: <tmp>/h3/.claude/settings.json
+install: <tmp>/h3/.claude.json
+install: <tmp>/h3/.config/ak-default/path
+install: <tmp>/h3/.codex/ak-review.config.toml
+install: <tmp>/h3/.codex/ak-task.config.toml
+install: <tmp>/h3/.codex/research.config.toml
+install: <tmp>/h3/.codex/AGENTS.md
+install: <tmp>/h3/.codex/rules/ak-protected.rules
+install: <tmp>/h3/.codex/rules/tests/test-rules.sh
+install: <tmp>/h3/.codex/config.toml
+memory restore: 1 files (D-01..D-13 and PD-001..PD-013 found)
+manifest: 21 files
+done: 24 change(s); fresh=1 codex=1 dry-run=0; backup: <tmp>/h3/backups/ak-setup/20261217T195248Z (STUB, NOT ENCRYPTED)
+note: older plaintext backups (~/backups/ak-setup/*/ from earlier installer versions, ~/.claude/backups/) may hold
+      secret values; after moving secrets to the keyring, delete them with 'shred -u <file>' (owner).
+next (owner): claude (log in) · codex login (Pro) · gh auth login
+              store secrets: secret-tool store --label "ak-setup NAME" service ak-setup account NAME
+              tooling/validators/check-agent-setup.sh; after AC-05 passes: re-run with --sandbox-hardened
+exit=0 (expected 0)
+
+### [45] identity created outside home, mode 600
+$ bash -c [ -f <idtmp>/offline/ak-setup-age-identity.txt ] && [ $(stat -c %a <idtmp>/offline/ak-setup-age-identity.txt) = 600 ]
+exit=0 (expected 0)
+
+### [46] no work dir left in home
+$ bash -c ! ls -d <tmp>/h3/.ak-setup-work.* 2>/dev/null
+exit=0 (expected 0)
+
+### [47] R-01: backup meta records scope and absent destinations
+$ bash -c b=$(ls -d <tmp>/h3/backups/ak-setup/2*) && grep -qx 'absent .config/ak-setup' $b/meta.txt.age && grep -qx 'scope .codex' $b/meta.txt.age && grep -q 'TEST BACKUP' $b/README.txt
+exit=0 (expected 0)
+
+### [48] N-01: installed keyring-exec has the test seam off and refuses test flags
+$ bash -c grep -qx TEST_SEAM=0 <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh && { <tmp>/h3/.config/ak-setup/bin/keyring-exec.sh --test-fake-secrets X -- true; [ $? = 64 ]; }
+keyring-exec: refused: test flags are disabled in the installed copy
+exit=0 (expected 0)
+
+### [49] R-10: installed allowlist entries are absolute, sha256-pinned
+$ jq -e .entries | all(.exec | startswith("/")) and all(.sha256 | test("^[0-9a-f]{64}$")) <tmp>/h3/.config/ak-setup/keyring-exec.allow.json
+true
+exit=0 (expected 0)
+
+### [50] R-13: settings.json not in the manifest
+$ bash -c ! grep -q '/.claude/settings.json$' <tmp>/h3/.config/ak-setup/manifest.sha256
+exit=0 (expected 0)
+
+### [51] memory restored
+$ test -f <tmp>/h3/.claude/projects/<repo-encoded>/memory/MEMORY.md
+exit=0 (expected 0)
+
+### [52] check-agent-setup (remap still in .zshrc -> AC-01 FAIL expected)
+$ tooling/validators/check-agent-setup.sh --home <tmp>/h3 <repo>/ai/prep/evidence/setup-redesign/round7
+AC-01  FAIL     remap variable names found: ~/.zshrc:ANTHROPIC_BASE_URL
+AC-02  PASS     has("agent") is false in 3 settings file(s)
+AC-03  PASS     enabled plugins = PINNED entries; MCP definitions equal the canonical files; no per-project MCP; claude plugin list: not run (target home is not the passwd home); not enabled: superpowers@claude-plugins-official:TRIAL-pending(disabled) frontend-design@claude-plugins-official:TRIAL-pending(disabled) typescript-lsp@claude-plugins-official:TRIAL-pending(disabled) security-guidance@claude-plugins-official:TRIAL-pending(disabled) code-review@claude-plugins-official:TRIAL-pending(disabled) ponytail@ponytail:TRIAL-pending(disabled)
+AC-04  PASS     outputStyle=ak-report, style file present
+AC-05  MANUAL   config {"enabled":true,"failIfUnavailable":false,"allowUnsandboxedCommands":false,"domains":7}; bwrap OK. Live check (write outside workspace, non-allowlisted fetch, both blocked), then re-run the installer with --sandbox-hardened
+AC-06  PENDING  repository guard: guard self-test: pass=248 fail=0;registered exactly once in hooks.PreToolUse[matcher=Bash]; project hook tests not run (pass --run-project-hook-tests)
+AC-07  PENDING  files equal the repository, no MCP, rules decide as expected; open: config.toml:no-models-cache ak-review.config.toml:no-models-cache ak-task.config.toml:no-models-cache research.config.toml:no-models-cache adapter selftest (tooling/agents/selftest/run-selftest.sh 5/5 + isolation) is MANUAL after codex login
+AC-08  PASS     sha256sum -c manifest: 21/21 OK
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=1 file=ai/prep/evidence/setup-redesign/round7/agent-setup-check-20261217T195309Z.txt
+exit=1 (expected 1)
+
+### [53] check-agent-setup after owner removes the remap
+$ tooling/validators/check-agent-setup.sh --home <tmp>/h3 <repo>/ai/prep/evidence/setup-redesign/round7
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: not checked (target home is not the passwd home); files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 3 settings file(s)
+AC-03  PASS     enabled plugins = PINNED entries; MCP definitions equal the canonical files; no per-project MCP; claude plugin list: not run (target home is not the passwd home); not enabled: superpowers@claude-plugins-official:TRIAL-pending(disabled) frontend-design@claude-plugins-official:TRIAL-pending(disabled) typescript-lsp@claude-plugins-official:TRIAL-pending(disabled) security-guidance@claude-plugins-official:TRIAL-pending(disabled) code-review@claude-plugins-official:TRIAL-pending(disabled) ponytail@ponytail:TRIAL-pending(disabled)
+AC-04  PASS     outputStyle=ak-report, style file present
+AC-05  MANUAL   config {"enabled":true,"failIfUnavailable":false,"allowUnsandboxedCommands":false,"domains":7}; bwrap OK. Live check (write outside workspace, non-allowlisted fetch, both blocked), then re-run the installer with --sandbox-hardened
+AC-06  PENDING  repository guard: guard self-test: pass=248 fail=0;registered exactly once in hooks.PreToolUse[matcher=Bash]; project hook tests not run (pass --run-project-hook-tests)
+AC-07  PENDING  files equal the repository, no MCP, rules decide as expected; open: config.toml:no-models-cache ak-review.config.toml:no-models-cache ak-task.config.toml:no-models-cache research.config.toml:no-models-cache adapter selftest (tooling/agents/selftest/run-selftest.sh 5/5 + isolation) is MANUAL after codex login
+AC-08  PASS     sha256sum -c manifest: 21/21 OK
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=0 file=ai/prep/evidence/setup-redesign/round7/agent-setup-check-20261217T195327Z.txt
+exit=0 (expected 0)
+
+### [54] R-21: repository evidence has no user name, home or temp paths, or project keys
+$ bash -c ! grep -lE '<user>|<home-path>|<tmp-path>' <repo>/ai/prep/evidence/setup-redesign/round7/agent-setup-check-*.txt
+exit=0 (expected 0)
+
+### [55] AC-05 FAIL when allowUnsandboxedCommands=true
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-05 +FAIL'
+AC-05  FAIL     sandbox.allowUnsandboxedCommands is not false: {"enabled":true,"failIfUnavailable":false,"allowUnsandboxedCommands":true,"domains":7}
+exit=0 (expected 0)
+
+### [56] AC-06 FAIL when the guard hook is not registered
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-06 +FAIL'
+AC-06  FAIL     repository guard: guard self-test: pass=248 fail=0;FAIL guard not registered exactly as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash]
+exit=0 (expected 0)
+
+### [57] AC-08 FAIL on empty manifest
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-08 +FAIL'
+AC-08  FAIL     manifest is empty
+exit=0 (expected 0)
+
+### [58] AC-03 FAIL on per-project MCP server
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-03 +FAIL'
+AC-03  FAIL     ~/.claude.json: 1 project(s) with local mcpServers (opaque ids: 0ef6c662)
+exit=0 (expected 0)
+
+### [59] R-21: project key reported as count and opaque id only
+$ bash -c ! grep -q 'y-client-name' <tmp>/ev/agent-setup-check-*.txt && grep -q 'opaque ids' <tmp>/ev/agent-setup-check-*.txt
+exit=0 (expected 0)
+
+### [60] R-19: AC-03 FAIL when the context7 definition differs (env added)
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-03 +FAIL.*context7'
+AC-03  FAIL     ~/.claude.json server context7 differs from mcp.user.json (command, type, args or env)
+exit=0 (expected 0)
+
+### [61] R-11: AC-03 FAIL when a TRIAL-pending plugin is enabled
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-03 +FAIL.*superpowers'
+AC-03  FAIL     user enabledPlugins=[superpowers@claude-plugins-official] expected PINNED [] ~/.claude.json server context7 differs from mcp.user.json (command, type, args or env)
+exit=0 (expected 0)
+
+### [62] AC-07 FAIL on dotted mcp_servers in a profile
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-07 +FAIL'
+AC-07  FAIL     ak-review.config.toml differs from the repository ak-review.config.toml defines mcp_servers or does not parse
+exit=0 (expected 0)
+
+### [63] AC-01 FAIL on environment.d remap
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev | grep -E '^AC-01 +FAIL'
+AC-01  FAIL     remap variable names found: ~/.config/environment.d/10-x.conf:ANTHROPIC_BASE_URL
+exit=0 (expected 0)
+
+### [64] R-18: validator on a home with planted scripts
+$ tooling/validators/check-agent-setup.sh --home <tmp>/h4 <tmp>/ev
+AC-01  FAIL     remap variable names found: ~/.config/environment.d/10-x.conf:ANTHROPIC_BASE_URL
+AC-02  PASS     has("agent") is false in 3 settings file(s)
+AC-03  FAIL     user enabledPlugins=[superpowers@claude-plugins-official] expected PINNED [] ~/.claude.json server context7 differs from mcp.user.json (command, type, args or env)
+AC-04  PASS     outputStyle=ak-report, style file present
+AC-05  MANUAL   config {"enabled":true,"failIfUnavailable":false,"allowUnsandboxedCommands":false,"domains":7}; bwrap OK. Live check (write outside workspace, non-allowlisted fetch, both blocked), then re-run the installer with --sandbox-hardened
+AC-06  FAIL     FAIL ~/.claude/hooks/tests/test-guard.sh differs from the repository copy;repository guard: guard self-test: pass=248 fail=0;FAIL guard not registered exactly as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash]
+AC-07  FAIL     ak-review.config.toml differs from the repository ak-review.config.toml defines mcp_servers or does not parse
+AC-08  FAIL     manifest is empty
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=5 file=<tmp>
+exit=1 (expected 1)
+
+### [65] R-18: no planted script ran; AC-06 reports the modified installed test
+$ bash -c [ ! -e <tmp>/pwned-test ] && [ ! -e <tmp>/pwned-rc ] && [ ! -e <tmp>/pwned-profile ] && grep -hE '^AC-06 +FAIL.*differs from the repository' $(ls -t <tmp>/ev/agent-setup-check-*.txt | head -1)
+AC-06  FAIL     FAIL ~/.claude/hooks/tests/test-guard.sh differs from the repository copy;repository guard: guard self-test: pass=248 fail=0;FAIL guard not registered exactly as "$HOME/.claude/hooks/guard-bash.sh" under hooks.PreToolUse[matcher=Bash]
+exit=0 (expected 0)
+
+### [66] R-20: requested project hook tests missing -> AC-06 FAIL
+$ bash -c tooling/validators/check-agent-setup.sh --home <tmp>/h3 --project <tmp>/emptyproj --run-project-hook-tests <tmp>/ev | grep -E '^AC-06 +FAIL.*requested but missing'
+AC-06  FAIL     repository guard: guard self-test: pass=248 fail=0;registered exactly once in hooks.PreToolUse[matcher=Bash];FAIL project hook tests requested but missing or not executable
+exit=0 (expected 0)
+
+### [67] R-02: merge without --age-identity -> refused (credential-bearing files would change)
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h5
+== prepare and validate
+settings.json: dropping key "agent"
+settings.json: dropping key "env" (names only: DUMMY_TOKEN_NAME; the original is kept in the encrypted backup; move secrets to the OS keyring)
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 24 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+install-agent-setup: merge would replace credential-bearing files (.claude/settings.json .claude.json .codex/config.toml); pass --age-identity for an encrypted backup (nothing was changed)
+exit=1 (expected 1)
+
+### [68] R-02: home unchanged after the refusal
+$ bash -c same <tmp>/h5 <tmp>/h5.before && [ ! -d <tmp>/h5/backups ]
+exit=0 (expected 0)
+
+### [69] merge mode on legacy seed with an identity (stub)
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h5 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub>
+TEST MODE: stub age from <stub> — backups are NOT encrypted
+== prepare and validate
+settings.json: dropping key "agent"
+settings.json: dropping key "env" (names only: DUMMY_TOKEN_NAME; the original is kept in the encrypted backup; move secrets to the OS keyring)
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 24 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+encrypted backup verified: 3 credential-bearing file(s) (STUB: not encrypted)
+== install
+install: <tmp>/h5/.claude/CLAUDE.md
+install: <tmp>/h5/.claude/agents/independent-reviewer.md
+install: <tmp>/h5/.claude/agents/spec-reader.md
+install: <tmp>/h5/.claude/skills/ak-default-design-system/SKILL.md
+install: <tmp>/h5/.claude/skills/change-request/SKILL.md
+install: <tmp>/h5/.claude/skills/evidence-capture/SKILL.md
+install: <tmp>/h5/.claude/skills/ak-default-documents/SKILL.md
+install: <tmp>/h5/.claude/output-styles/ak-report.md
+install: <tmp>/h5/.claude/hooks/statusline.sh
+install: <tmp>/h5/.claude/hooks/guard-bash.sh
+install: <tmp>/h5/.claude/hooks/tests/test-guard.sh
+install: <tmp>/h5/.config/ak-setup/bin/keyring-exec.sh
+install: <tmp>/h5/.config/ak-setup/keyring-exec.allow.json
+install: <tmp>/h5/.config/ak-setup/plugins.lock.json
+install: <tmp>/h5/.claude/settings.json
+install: <tmp>/h5/.claude.json
+install: <tmp>/h5/.config/ak-default/path
+install: <tmp>/h5/.codex/ak-review.config.toml
+install: <tmp>/h5/.codex/ak-task.config.toml
+install: <tmp>/h5/.codex/research.config.toml
+install: <tmp>/h5/.codex/AGENTS.md
+install: <tmp>/h5/.codex/rules/ak-protected.rules
+install: <tmp>/h5/.codex/rules/tests/test-rules.sh
+install: <tmp>/h5/.codex/config.toml
+manifest: 21 files
+done: 24 change(s); fresh=0 codex=1 dry-run=0; backup: <tmp>/h5/backups/ak-setup/20261217T195706Z (STUB, NOT ENCRYPTED)
+note: older plaintext backups (~/backups/ak-setup/*/ from earlier installer versions, ~/.claude/backups/) may hold
+      secret values; after moving secrets to the keyring, delete them with 'shred -u <file>' (owner).
+exit=0 (expected 0)
+
+### [70] R-02/R-17: no plaintext copy of settings.json; encrypted backup restores the original env value
+$ bash -c b=$(ls -d <tmp>/h5/backups/ak-setup/2*) && [ ! -e $b/.claude/settings.json ] && [ ! -e $b/.claude.json ] && zstd -dc $b/sensitive.tar.zst.age | tar -xO .claude/settings.json | grep -q not-a-secret-test-value
+exit=0 (expected 0)
+
+### [71] merged settings: no agent/env keys, guard registered once, defaultMode=default
+$ jq -e (has("agent")|not) and (has("env")|not) and .permissions.defaultMode == "default" and ([.hooks.PreToolUse[]|select(.matcher=="Bash")|.hooks[].command|select(.=="\"$HOME/.claude/hooks/guard-bash.sh\"")]|length==1) <tmp>/h5/.claude/settings.json
+true
+exit=0 (expected 0)
+
+### [72] merge mode second run (idempotent; nothing to back up)
+$ bash -c tooling/install-agent-setup.sh --with-codex --home <tmp>/h5 | tee /dev/stderr | grep -q 'done: 0 change'
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+note: <tmp>/h5/.codex/config.toml differs from tooling/codex/config.toml and is left unchanged (merge mode); compare by hand
+prepared: 23 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+== install
+done: 0 change(s); fresh=0 codex=1 dry-run=0; backup: none
+note: older plaintext backups (~/backups/ak-setup/*/ from earlier installer versions, ~/.claude/backups/) may hold
+      secret values; after moving secrets to the keyring, delete them with 'shred -u <file>' (owner).
+exit=0 (expected 0)
+
+### [73] R-13: merge on a hardened home
+$ tooling/install-agent-setup.sh --with-codex --home <tmp>/h5 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub>
+TEST MODE: stub age from <stub> — backups are NOT encrypted
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+note: <tmp>/h5/.codex/config.toml differs from tooling/codex/config.toml and is left unchanged (merge mode); compare by hand
+prepared: 23 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+== install
+done: 0 change(s); fresh=0 codex=1 dry-run=0; backup: none
+note: older plaintext backups (~/backups/ak-setup/*/ from earlier installer versions, ~/.claude/backups/) may hold
+      secret values; after moving secrets to the keyring, delete them with 'shred -u <file>' (owner).
+exit=0 (expected 0)
+
+### [74] R-13: failIfUnavailable stays true after merge
+$ jq -e .sandbox.failIfUnavailable == true <tmp>/h5/.claude/settings.json
+true
+exit=0 (expected 0)
+
+### [75] R-12: --enable-accept-edits refused while the project settings do not pin defaultMode=default
+$ tooling/install-agent-setup.sh --dry-run --home <tmp>/h5 --enable-accept-edits
+== prepare and validate
+install-agent-setup: --enable-accept-edits refused: <repo>/.claude/settings.json must pin defaultMode=default and the gate-approval deny rules first (CR-SD-04/05)
+exit=1 (expected 1)
+
+### [76] R-12: --enable-accept-edits accepted once the project policy is in force (dry-run)
+$ <tmp>/repo-copy3/tooling/install-agent-setup.sh --dry-run --home <tmp>/h5 --enable-accept-edits
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 16 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+DRY: encrypted backup .claude/settings.json -> <tmp>/h5/backups/ak-setup/20261217T195829Z/sensitive.tar.zst.age (NEEDS --age-identity; a real run stops here)
+== install
+install: <tmp>/h5/.claude/settings.json
+DRY: write manifest (14 files)
+done: 1 change(s); fresh=0 codex=0 dry-run=1; backup: none
+exit=0 (expected 0)
+
+### [77] R-13: --sandbox-hardened (bwrap probe decides; dry-run)
+$ tooling/install-agent-setup.sh --dry-run --home <tmp>/h5 --sandbox-hardened
+== prepare and validate
+keyring-exec.allow: 'npx' -> ~/.nvm/versions/node/v24.16.0/lib/node_modules/npm/bin/npx-cli.js is not on a trusted path; entry left out
+prepared: 17 staged files; JSON/TOML/shell checks, guard and keyring self-tests, plugin pins passed
+== install
+DRY: write manifest (15 files)
+done: 0 change(s); fresh=0 codex=0 dry-run=1; backup: none
+exit=0 (expected any)
+
+### [78] rollback dry-run without --with-rc (warns)
+$ tooling/rollback-agent-setup.sh --dry-run --home <tmp>/h3 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub> 20261217T195248Z
+restore 20261217T195248Z into <tmp>/h3: 4 entries restored, 2 removed (absent at backup time); STUB age: not encrypted
+WARNING: shell rc files in the backup are NOT restored: .zshrc (use --with-rc to restore them)
+DRY: restore .claude
+DRY: restore .claude.json
+DRY: restore .codex
+DRY: restore .config/Claude/config.json
+DRY: remove .config/ak-setup (absent at backup time)
+DRY: remove .config/ak-default (absent at backup time)
+DRY: current state of 6 entries would be saved encrypted first
+exit=0 (expected 0)
+
+### [79] rollback without --age-identity -> refused
+$ tooling/rollback-agent-setup.sh --home <tmp>/h3 20261217T195248Z
+rollback: --age-identity is required (the identity is kept outside the home; see the backup README.txt)
+exit=64 (expected 64)
+
+### [80] rollback without --with-rc
+$ tooling/rollback-agent-setup.sh --home <tmp>/h3 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub> 20261217T195248Z
+restore 20261217T195248Z into <tmp>/h3: 4 entries restored, 2 removed (absent at backup time); STUB age: not encrypted
+WARNING: shell rc files in the backup are NOT restored: .zshrc (use --with-rc to restore them)
+done: with-rc=0; restored 20261217T195248Z; previous state: <tmp>/h3/backups/ak-setup/rollback-20261217T195911Z.GANS5Z/current.tar.zst.age (encrypted)
+exit=0 (expected 0)
+
+### [81] .zshrc NOT restored (remap line stays removed)
+$ bash -c ! grep -q ANTHROPIC_BASE_URL <tmp>/h3/.zshrc
+exit=0 (expected 0)
+
+### [82] rollback with --with-rc
+$ tooling/rollback-agent-setup.sh --home <tmp>/h3 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --with-rc --test-stub-age <stub> 20261217T195248Z
+restore 20261217T195248Z into <tmp>/h3: 5 entries restored, 0 removed (absent at backup time); STUB age: not encrypted
+done: with-rc=1; restored 20261217T195248Z; previous state: <tmp>/h3/backups/ak-setup/rollback-20261217T195912Z.izbbWj/current.tar.zst.age (encrypted)
+exit=0 (expected 0)
+
+### [83] R-17: two rollbacks, two aside dirs, each holding only encrypted files
+$ bash -c [ $(ls -d <tmp>/h3/backups/ak-setup/rollback-*.?????? | wc -l) -eq 2 ] && for d in <tmp>/h3/backups/ak-setup/rollback-*; do [ -z "$(ls -A $d | grep -vE '^(current\.tar\.zst\.age|current\.sha256\.age|SHA256SUMS)$')" ] || exit 1; done
+exit=0 (expected 0)
+
+### [84] R-01: restored state equals the pre-install seed (installed-only dirs removed)
+$ bash -c same <tmp>/h3 <tmp>/h3.before && [ ! -e <tmp>/h3/.config/ak-setup ] && [ ! -e <tmp>/h3/.config/ak-default ]
+exit=0 (expected 0)
+
+### [85] R-16: archive member outside the recorded scope -> refused
+$ tooling/rollback-agent-setup.sh --home <tmp>/h10 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub> 20260101T000001Z
+rollback: archive member outside the recorded scope: .ssh; nothing changed
+exit=1 (expected 1)
+
+### [86] R-16: metadata scope outside the allowed roots -> refused
+$ tooling/rollback-agent-setup.sh --home <tmp>/h10 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub> 20260101T000002Z
+rollback: backup metadata names an entry outside the allowed scope: .ssh; nothing changed
+exit=1 (expected 1)
+
+### [87] R-16: symlink with an absolute target -> refused
+$ tooling/rollback-agent-setup.sh --home <tmp>/h10 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub> 20260101T000003Z
+rollback: symlink with an absolute or escaping target in the backup: .claude/link; nothing changed
+exit=1 (expected 1)
+
+### [88] R-16: archive holds a file not in the encrypted file list -> refused
+$ tooling/rollback-agent-setup.sh --home <tmp>/h10 --age-identity <idtmp>/offline/ak-setup-age-identity.txt --test-stub-age <stub> 20260101T000004Z
+rollback: archive files differ from the encrypted file list; nothing changed
+exit=1 (expected 1)
+
+### [89] R-16: home unchanged after the rejected rollbacks
+$ bash -c same <tmp>/h10 <tmp>/h10.before && [ ! -e <tmp>/h10/.ssh ] && ! ls -d <tmp>/h10/backups/ak-setup/rollback-* 2>/dev/null
+exit=0 (expected 0)
+
+# SUMMARY steps=89 pass=89 fail=0 (stub age: no real encryption; real age unproven until installed)

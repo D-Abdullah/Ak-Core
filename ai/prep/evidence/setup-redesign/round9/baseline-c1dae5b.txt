@@ -1,0 +1,36 @@
+Baseline: tooling/tests/test-agent-setup.sh (this round) run against an export of c1dae5b in another directory.
+Expected: the round-9 tests for R-52..R-64 fail on c1dae5b. Steps that fail:
+FAIL [60] R-23: restored state equals the seed
+FAIL [141] R-01: restored state equals the pre-install seed
+FAIL [145] R-52: merge — absent .claude/CLAUDE.md created during the backup -> refused
+FAIL [146] R-52: merge kept the sentinel and replaced nothing
+FAIL [148] R-52: rollback — absent .zshrc created while the current state is saved -> refused
+FAIL [149] R-52: rollback kept the sentinel and the installed state
+FAIL [150] R-53/R-59: fresh with odd names, '..' inside a Desktop name, modes and hard links (real age)
+FAIL [151] R-53/R-59: rollback of that backup (real age)
+FAIL [154] R-54: fresh with a fake tar on PATH and TAR_OPTIONS=--exclude=.claude (real age)
+FAIL [155] R-54: merge with a fake tar on PATH (real age)
+FAIL [156] R-54: rollback with a fake tar on PATH (real age)
+FAIL [157] R-54: the fake tar was never invoked and TAR_OPTIONS had no effect (restored = seed)
+FAIL [159] R-55: merge with a symlinked manifest -> refused
+FAIL [160] R-55: the other directory is untouched
+FAIL [161] R-58: inventory without the settings.json row -> refused
+FAIL [162] R-58: empty inventory -> refused (Claude-only fresh)
+FAIL [163] R-58: duplicate destination -> refused
+FAIL [165] R-58: home unchanged, no backup, no quarantine
+FAIL [168] R-60: Codex records kept in the manifest; install state still codex 1
+FAIL [170] R-60: Codex records removed from the manifest -> AC-08 FAIL
+FAIL [171] R-60: installed rules test removed -> AC-07 FAIL
+FAIL [173] R-61: manifest record naming a FIFO outside the home -> AC-08 FAIL, FIFO never opened
+FAIL [174] R-61: an expected file replaced by a FIFO -> AC-08 FAIL, FIFO never opened
+FAIL [175] R-61: rollback with an extra SHA256SUMS record naming a FIFO -> refused without opening it
+FAIL [177] R-62: project settings.local.json disables the sandbox -> AC-05 FAIL
+FAIL [178] R-62: project settings.local.json widens the allow list -> AC-05 FAIL
+FAIL [180] R-64: the marker is absent from stdout, stderr and the evidence directory
+FAIL [181] R-63: config.toml with projects = [] and mcp_servers -> AC-07 FAIL, exit 1
+FAIL [182] R-63: no traceback in the validator output
+SUMMARY steps=191 pass=162 fail=29
+
+New self-tests against c1dae5b scripts:
+guard (R-57): guard self-test: pass=263 fail=4
+keyring (R-56): keyring-exec self-test: pass=43 fail=4
