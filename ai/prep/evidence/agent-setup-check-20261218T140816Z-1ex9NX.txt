@@ -1,0 +1,5 @@
+# check-agent-setup 20261218T140816Z
+# home=~ (real home) project=<repo> repo_head=bc87329
+# claude=<opaque:84b0519d> codex=none
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: checked; files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 2 settings file(s)
