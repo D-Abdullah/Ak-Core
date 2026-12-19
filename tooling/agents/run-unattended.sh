@@ -96,14 +96,15 @@ git config --get-regexp '^(remote\.origin\.(push|pushurl|mirror|receivepack)|url
   refuse "cannot read the git configuration"; }
 URL0="$(git config --get remote.origin.url)" || refuse "cannot read origin's URL"
 [[ "$URL0" =~ ^(https://|ssh://|git@[A-Za-z0-9.-]+:|/) ]] || refuse "origin's URL must be absolute (https://, ssh://, git@host: or an absolute path)"
-remote_conf() { # the configuration lines (with their origin file) that can change where git talks to. Fails when git
-  # cannot answer (exit other than 0) or when nothing matches: origin's URL always matches (Codex round 5 F-04).
-  local out rc
-  out="$(git config --show-origin --get-regexp '^(remote|url|branch|include|includeif)\.|^core\.hookspath$' 2>/dev/null)"; rc=$?
-  (( rc == 0 )) && [[ -n "$out" ]] || return 1
-  printf '%s\n' "$out"
+conf_digest() { # digest of the configuration lines (with origin file) that can change where git talks to. Fails when git
+  # cannot answer or when origin's URL is not in the same snapshot; read through a file, so no trailing newline is lost
+  # (Codex round 5 F-04, round 6 F-03).
+  local f rc d
+  f="$(mktemp "${TMPDIR:-/tmp}/ak-conf.XXXXXX")" || return 1
+  git config --show-origin --get-regexp '^(remote|url|branch|include|includeif)\.|^core\.hookspath$' > "$f" 2>/dev/null; rc=$?
+  if (( rc == 0 )) && grep -q $'\tremote\.origin\.url ' "$f"; then d="$(sha256sum < "$f" | cut -d' ' -f1)"; else d=""; fi
+  rm -f -- "$f"; [[ -n "$d" ]] && printf '%s\n' "$d"
 }
-conf_digest() { local c; c="$(remote_conf)" || return 1; printf '%s\n' "$c" | sha256sum | cut -d' ' -f1; }
 CONF0="$(conf_digest)" || refuse "cannot read the git configuration"
 remote_state() { # digest of the remote's refs at the URL pinned at launch (Codex round 3 F-05): the local configuration
   # is compared first, and the query runs outside the repository, so a changed origin is never contacted.

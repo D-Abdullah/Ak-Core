@@ -106,20 +106,22 @@ if (( FMT == 3 )); then for k in "${!conf[@]}"; do conf[$k]=$complete; done; fi
 (( complete )) || echo "note: the journal has no 'end' line (the update stopped early); undoing the entries it confirmed"
 # 2. Restore, newest first.
 ok=0; conflicts=$pre_conflicts; bad=0
-is_written() { # is_written <digest> <path> <mode|-> : digest, mode and inode read through one descriptor; path still names it
-  local fd im dg ip rc=1
+is_written() { # is_written <digest> <path> <mode|-> : one descriptor; inode, mode, size and change time are read before
+  # and after hashing and must be unchanged, and the path must still show the same values (Codex round 6 F-01)
+  local fd s1 s2 sp dg rc=1
   [[ -f "$2" && ! -L "$2" ]] || return 1
   exec {fd}< "$2" || return 1
-  im="$(stat -L -c '%i %a' "/dev/fd/$fd" 2>/dev/null)" && dg="$(sha256sum <&"$fd" | cut -d' ' -f1)" \
-    && ip="$(stat -c '%i' -- "$2" 2>/dev/null)" && [[ "$dg" == "$1" && "${im%% *}" == "$ip" ]] \
-    && { [[ "$3" == - ]] || [[ "${im##* }" == "$3" ]]; } && rc=0
+  s1="$(stat -L -c '%i %a %s %Z.%z' "/dev/fd/$fd" 2>/dev/null)" && dg="$(sha256sum <&"$fd" | cut -d' ' -f1)" \
+    && s2="$(stat -L -c '%i %a %s %Z.%z' "/dev/fd/$fd" 2>/dev/null)" && sp="$(stat -c '%i %a %s %Z.%z' -- "$2" 2>/dev/null)" \
+    && [[ "$dg" == "$1" && "$s1" == "$s2" && "$s2" == "$sp" ]] \
+    && { [[ "$3" == - ]] || [[ "$(cut -d' ' -f2 <<<"$s2")" == "$3" ]]; } && rc=0
   exec {fd}<&-
   return $rc
 }
 for (( k = ${#entries[@]} - 1; k >= 0; k-- )); do
   IFS=$'\t' read -r op d m rel <<< "${entries[$k]}"
   live="$H/$rel"; src="$H/$B_REL/$rel"
-  if [[ "$m" == - ]] && (( ! LEGACY_OK )) && [[ "${conf[$k]}" == 1 ]] && is_written "$d" "$live" -; then
+  if [[ "$m" == - ]] && (( ! LEGACY_OK )); then   # round 6 F-02: legacy entries never change anything without the opt-in
     echo "CONFLICT ~/$rel: legacy entry, mode unknown; check its mode, then rerun with --legacy-ignore-mode"; conflicts=$((conflicts+1)); continue
   elif [[ "${conf[$k]}" == 1 ]] && is_written "$d" "$live" "$m"; then :
   elif [[ "$op" == replace && -f "$src" && -f "$live" && ! -L "$live" ]] && cmp -s -- "$src" "$live" \

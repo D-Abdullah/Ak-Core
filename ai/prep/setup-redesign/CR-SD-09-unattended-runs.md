@@ -120,7 +120,8 @@ tools, then shell wildcards and quoted directories with spaces): matching comman
 security boundary. The owner chose "fix the 8 concrete bugs, lock the launcher, close step 1" over another hardening
 round or removing the mode. Changes:
 
-- `run-unattended.sh` refuses every real run (exit 3) after all preconditions; `--dry-run` still checks them all. The
+- `run-unattended.sh` refuses every real run (exit 3) as its first check, before any other step (moved there in Codex
+  round 5 F-06); `--dry-run` still checks every precondition. The
   guard, approver and launcher stay in the repository as reviewed, tested building blocks.
 - Unlock conditions (all required; Codex round 5 F-05):
   1. an ADR, before AK0, chooses the isolated environment (for example a separate OS user or a container);
