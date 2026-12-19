@@ -337,21 +337,21 @@ Answered 02:00Z-02:12Z. Research: D-RD-444; F-14, F-20; RD-VT-019.
 
 ## R2-33 — Many projects: the delivery machine
 
-Answered 02:02Z-. Research: Owner rules D-RD-417 and D-RD-422; RD-R23.
+Answered 02:02Z-02:19Z. Research: Owner rules D-RD-417 and D-RD-422; RD-R23.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
 | D-RD-479 | Order of projects when several clients wait | The owner ranks the projects; a project whose documents are approved starts before one that still waits for its client | Recommended |
 | D-RD-480 | Agent quota between active projects | A weekly share per active project by priority, with 20% reserved for incidents and security | Recommended |
-| D-RD-481 | When the quota runs out | The lowest-priority project pauses until the quota renews and the owner is told; the model is never downgraded | Card posted, not answered yet (recommended option shown) |
-| D-RD-482 | A production incident while other projects are built | The incident or security hole takes priority at once from the reserve; builds pause if needed | Card posted, not answered yet (recommended option shown) |
-| D-RD-483 | Maintenance work after launch | Periodic kernel updates, immediate security fixes and monitoring; any new feature goes through a change request | Card posted, not answered yet (recommended option shown) |
-| D-RD-484 | Maximum lag behind the latest kernel | Security updates within 7 days; normal updates at most two releases behind, after which the project gets no new features | Card posted, not answered yet (recommended option shown) |
-| D-RD-485 | An urgent kernel change needed by a project | A recorded patch in the project at once, the same change opened in the kernel, and the patch removed with the next release | Card posted, not answered yet (recommended option shown) |
-| D-RD-486 | When a project feature moves into the kernel | When a second project needs it: it is cleaned and moved into the kernel as a pack | Card posted, not answered yet (recommended option shown) |
-| D-RD-487 | Numbers that measure the machine | Five fixed numbers: projects closed per quarter, time from approval to production, owner hours per project, defects after launch and the rework ratio | Card posted, not answered yet (recommended option shown) |
-| D-RD-488 | Accepting a new project | A capacity indicator on the portfolio page, from the owner's forecast hours and the agent quota; the decision stays with the owner | Card posted, not answered yet (recommended option shown) |
-| D-RD-489 | Conditions for closing a project | A closing checklist with evidence: handover, end of hypercare, client acceptance, transfer of rights, lessons returned to the kernel, and access and keys withdrawn | Card posted, not answered yet (recommended option shown) |
+| D-RD-481 | When the quota runs out | The lowest-priority project pauses until the quota renews and the owner is told; the model is never downgraded | Recommended |
+| D-RD-482 | A production incident while other projects are built | The incident or security hole takes priority at once from the reserve; builds pause if needed | Recommended |
+| D-RD-483 | Maintenance work after launch | Periodic kernel updates, immediate security fixes and monitoring; any new feature goes through a change request | Recommended |
+| D-RD-484 | Maximum lag behind the latest kernel | Security updates within 7 days; normal updates at most two releases behind, after which the project gets no new features | Recommended |
+| D-RD-485 | An urgent kernel change needed by a project | A recorded patch in the project at once, the same change opened in the kernel, and the patch removed with the next release | Recommended |
+| D-RD-486 | When a project feature moves into the kernel | When a second project needs it: it is cleaned and moved into the kernel as a pack | Recommended |
+| D-RD-487 | Numbers that measure the machine | Five fixed numbers: projects closed per quarter, time from approval to production, owner hours per project, defects after launch and the rework ratio | Recommended |
+| D-RD-488 | Accepting a new project | A capacity indicator on the portfolio page, from the owner's forecast hours and the agent quota; the decision stays with the owner | Recommended |
+| D-RD-489 | Conditions for closing a project | A closing checklist with evidence: handover, end of hypercare, client acceptance, transfer of rights, lessons returned to the kernel, and access and keys withdrawn | Recommended |
 
 ## R2-34 — AK Default 2.0 and the design standard
 

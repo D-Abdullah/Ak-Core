@@ -24,8 +24,8 @@ registers:
 
 1. Round 2 widened the R&D from 608 research items to **2,695**: 25 new research files (RD-R6 to RD-R30, 2,087 items)
    on the whole path from the client's first file to a product that is live and ready for market.
-2. The owner answered **395 decision cards** in 37 rounds (R2-01 to R2-36 and R2-10b) on 2026-12-18 and
-   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-504 in three registers. **24 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
+2. The owner answered **404 decision cards** in 37 rounds (R2-01 to R2-36 and R2-10b) on 2026-12-18 and
+   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-504 in three registers. **15 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
 3. The owner set **17 rules** in their own words (Section 4) and chose their own option over the recommendation
    **32 times** (Section 5). Every such choice is listed with its risk and the safeguard that was agreed or, where marked, is still proposed.
 4. The largest change to the baseline is the rule **"the whole backend is finished before any UI"** (D-RD-163).
@@ -107,7 +107,7 @@ or configuration change.
 
 ## 5. The owner's own choices and their safeguards
 
-The owner took the recommended option on 363 cards. The 32 choices below differ from the recommendation.
+The owner took the recommended option on 372 cards. The 32 choices below differ from the recommendation.
 Four of them (D-RD-311, D-RD-340, D-RD-346, D-RD-414) are earlier recommended answers that the owner
 changed or withdrew on 2026-12-19. All are valid decisions. Each row records the risk honestly and the safeguard that
 keeps it bounded.
@@ -227,7 +227,6 @@ recommended option and marks the row "not answered yet". Those rows are **not de
 
 | Round | Topic | Source | Cards answered | ID range of the round (owner-rule rows included) |
 |---|---|---|---|---|
-| R2-33 | Many projects: the delivery machine | Owner rules D-RD-417 and D-RD-422; RD-R23 | 2 of 11 | D-RD-479 to D-RD-489 |
 | R2-34 | AK Default 2.0 and the design standard | Owner rule D-RD-436; RD-R9, RD-R10 | 0 of 13 | D-RD-490 to D-RD-502 |
 | R2-35 | Follow-ups to the payments round | D-RD-464 | 0 of 1 | D-RD-503 to D-RD-503 |
 | R2-36 | Follow-ups to the unprotected client repositories | D-RD-478; D-RD-450; F-20 | 0 of 1 | D-RD-504 to D-RD-504 |
@@ -445,7 +444,7 @@ fully answered.
    confidence labels; Section 8 lists what must be re-checked.
 2. Decisions were made on short cards. The registers keep the meaning of each chosen option; the exact normative
    wording is written in the change requests and reviewed there.
-3. 24 cards were unanswered when this version was written; the registers mark them.
+3. 15 cards were unanswered when this version was written; the registers mark them.
 4. No provider or price is fixed by this file. Tool versions named in decisions (for example the Valkey pin in
    D-RD-287) are the owner's direction; each still needs verification against the official source, an ADR and,
    where the decision says so, a spike.
