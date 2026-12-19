@@ -111,7 +111,9 @@
       "Write(~/.config/ak-setup/**)",
       "Read(~/backups/ak-setup/**)",
       "Edit(~/backups/ak-setup/**)",
-      "Write(~/backups/ak-setup/**)"
+      "Write(~/backups/ak-setup/**)",
+      "Edit(/.github/workflows/**)",
+      "Write(/.github/workflows/**)"
     ],
     "disableBypassPermissionsMode": "disable"
   },
