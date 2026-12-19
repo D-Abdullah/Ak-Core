@@ -135,6 +135,10 @@ progress ' '
 chk "launcher refuses an empty PROGRESS.json (round 3 F-02)" bash -c '[[ "$1" == 3 ]] && grep -q "0 JSON values" "$2"' _ "$(lr)" "$S/r.e"
 progress '{"akBuild":{"stage":"AK0","stageStatus":"in_progress","gates":{}},"workflow":{"state":"X","pendingApproval":{"gate":"G"}}}'
 chk "launcher refuses a pending approval next to a runnable akBuild (round 3 F-02)" bash -c '[[ "$1" == 3 ]] && grep -q "pending approval" "$2"' _ "$(lr)" "$S/r.e"
+progress '{"akBuild":{"stage":"AK0","stageStatus":"in_progress","gates":{}},"workflow":{"state":"X","pendingApproval":false}}'
+chk "launcher refuses pendingApproval=false (round 4 F-02)" bash -c '[[ "$1" == 3 ]] && grep -q "pending approval" "$2"' _ "$(lr)" "$S/r.e"
+progress '{"akBuild":{"stage":"AK0","stageStatus":"in_progress","gates":{}},"workflow":[]}'
+chk "launcher refuses a non-object workflow next to a runnable akBuild (round 4 F-02)" bash -c '[[ "$1" == 3 ]] && grep -q "workflow is not an object" "$2"' _ "$(lr)" "$S/r.e"
 progress '{"akBuild":{"stage":"AK1","stageStatus":"approved","gates":{}}}'
 chk "launcher refuses an approved stage" bash -c '[[ "$1" == 3 ]] && grep -q "is approved" "$2"' _ "$(lr)" "$S/r.e"
 progress '{"akBuild":{"stage":"AK0","stageStatus":"in_progress","gates":{"AK-SPEC":"not_run"}}}'
@@ -150,6 +154,7 @@ git -C "$S/r" config --unset remote.origin.pushurl
 progress '{"akBuild":{"stage":"AK0","stageStatus":"in_progress","gates":{"AK-SPEC":"not_run"}}}'
 chk "launcher passes the gate and remote checks for an active stage" bash -c '[[ "$1" == 3 ]] && ! grep -qE "PROGRESS|gate|approval|runnable|remote|URL" "$2" || { sed "s/^/    /" "$2"; false; }' _ "$(lr)" "$S/r.e"
 chk "launcher rejects unknown arguments" bash -c 'bash "$1" --yes >/dev/null 2>&1; [[ $? == 2 ]]' _ "$L"
+chk "launcher refuses every real run before invoking claude (owner decision, round 4)" bash -c 'a=$(grep -n "^refuse \"real runs are locked" "$1" | cut -d: -f1); b=$(grep -n "^  claude -p" "$1" | cut -d: -f1); [[ -n "$a" && -n "$b" ]] && (( a < b ))' _ "$L"
 
 # AC-10 in the validator: auto/bypass/dontAsk as a file default is a FAIL; a clean test home is not.
 V="$REPO/tooling/validators/check-agent-setup.sh"

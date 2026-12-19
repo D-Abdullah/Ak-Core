@@ -71,12 +71,13 @@ gate_state() {
               elif (.akBuild.stageStatus | IN("not_started", "in_progress", "needs_revision")) | not then "stage \(.akBuild.stage) is \(.akBuild.stageStatus // "unset")"
               else "" end;
       if type != "object" then "not a JSON object"
-      elif ((.workflow | type) == "object") and (.workflow.pendingApproval // null) != null then "pending approval: \(.workflow.pendingApproval | tostring)"
+      elif has("workflow") and (.workflow | type) != "object" then "workflow is not an object"
+      elif has("akBuild") and (.akBuild | type) != "object" then "akBuild is not an object"
+      elif has("workflow") and (.workflow | has("pendingApproval")) and .workflow.pendingApproval != null then "pending approval: \(.workflow.pendingApproval | tostring)"
       elif (stuck | length) > 0 then "gate(s) running or blocked: \(stuck | join(", "))"
-      elif .akBuild == null and (.workflow | type) != "object" then "neither akBuild nor workflow state"
-      elif .akBuild != null and (.akBuild | type) != "object" then "akBuild is not an object"
-      elif .akBuild != null and ak != "" then ak
-      elif (.workflow | type) == "object" and wf != "" then wf
+      elif (has("akBuild") or has("workflow")) | not then "neither akBuild nor workflow state"
+      elif has("akBuild") and ak != "" then ak
+      elif has("workflow") and wf != "" then wf
       else "OK" end
     end' "$P" 2>/dev/null)" || { echo "$P is not valid JSON"; return; }
   [[ -n "$out" ]] && echo "$out" || echo "$P could not be evaluated"
@@ -89,12 +90,19 @@ g="$(gate_state)"; [[ "$g" == OK ]] || refuse "not runnable: $g"
 [[ -z "$(git config --get-regexp '^(remote\.origin\.(push|pushurl|mirror|receivepack)|url\..*|core\.hookspath)$')" ]] \
   || refuse "push or URL rewriting configuration is present (remote.origin.push/pushurl/mirror/receivepack, url.*, core.hooksPath)"
 URL0="$(git config --get remote.origin.url)" || refuse "cannot read origin's URL"
-remote_conf() { git config --get-regexp '^(remote|url|branch|core\.hookspath|include|includeif)' 2>/dev/null; true; }
-CONF0="$(remote_conf | sha256sum | cut -d' ' -f1)"
+[[ "$URL0" =~ ^(https://|ssh://|git@[A-Za-z0-9.-]+:|/) ]] || refuse "origin's URL must be absolute (https://, ssh://, git@host: or an absolute path)"
+remote_conf() { # every configuration line (with its origin file) that can change where git talks to; fails when unreadable
+  local all; all="$(git config --list --show-origin 2>/dev/null)" || return 1
+  [[ -n "$all" ]] || return 1
+  grep -iE $'\t(remote|url|branch|include|includeif)\.|\tcore\.hookspath=' <<<"$all"; return 0
+}
+conf_digest() { local c; c="$(remote_conf)" || return 1; printf '%s\n' "$c" | sha256sum | cut -d' ' -f1; }
+CONF0="$(conf_digest)" || refuse "cannot read the git configuration"
 remote_state() { # digest of the remote's refs at the URL pinned at launch (Codex round 3 F-05): the local configuration
   # is compared first, and the query runs outside the repository, so a changed origin is never contacted.
   local r
-  [[ "$(remote_conf | sha256sum | cut -d' ' -f1)" == "$CONF0" ]] || return 2
+  local cd; cd="$(conf_digest)" || return 2
+  [[ "$cd" == "$CONF0" ]] || return 2
   r="$(cd / && timeout 60 git ls-remote --refs -- "$URL0" 2>/dev/null)" || return 1
   printf '%s\n' "$r" | sha256sum | cut -d' ' -f1
 }
@@ -154,6 +162,10 @@ if (( DRY )); then
     "$BR" "$LC" "$BUD" "$TURNS" "$RUNS" "$CV" "$OVL"
   exit 0
 fi
+# LOCK (owner decision 2026-12-19, CR-SD-09 4.2b): matching command text is not a security boundary. Real runs stay
+# refused until an ADR, before AK0, chooses an isolated environment without GitHub credentials and this lock is removed
+# by a reviewed change. The dry run above still checks every precondition.
+refuse "real runs are locked until the isolation ADR (CR-SD-09 4.2b); use --dry-run to check the preconditions"
 echo "run-unattended: starting on $BR (budget USD $BUD, $TURNS turns, up to $RUNS invocations, local only)"
 spent=0; used=0; i=0; final=4; status=""
 while :; do
@@ -175,7 +187,9 @@ while :; do
   parsed="$(jq -cs 'if length == 1 and (.[0] | type) == "object" then .[0] |
       {c: (.total_cost_usd | if type == "number" and . >= 0 and . < 1e9 then . else null end),
        t: (.num_turns | if type == "number" and . >= 0 and . == floor and . < 1e9 then . else null end),
-       s: (.result | if type == "string" then (split("\n") | until(length == 0 or .[-1] != ""; .[:-1]) | .[-1] // "") else "" end)}
+       s: (.result | if type == "string" then (split("\n") | until(length == 0 or .[-1] != ""; .[:-1]) | .[-1] // "") else "" end
+           | if IN("AK-RUN-STATUS: GATE", "AK-RUN-STATUS: BLOCKER", "AK-RUN-STATUS: CHECKPOINT", "AK-RUN-STATUS: DONE")
+             then ltrimstr("AK-RUN-STATUS: ") else "" end)}
     else empty end' "$OUT" 2>/dev/null)" || parsed=""
   c="$(jq -r '.c // empty' <<<"$parsed" 2>/dev/null)"; t="$(jq -r '.t // empty' <<<"$parsed" 2>/dev/null)"
   spent="$(jq -n --argjson s "$spent" --argjson c "${c:-$left_b}" '$s + $c')"; used=$((used + ${t:-$left_t}))
@@ -192,7 +206,7 @@ while :; do
   status=""
   if (( rc == 0 )) && [[ -n "$parsed" && -n "$c" && -n "$t" ]]; then
     last="$(jq -r '.s' <<<"$parsed")"
-    [[ "$last" =~ ^AK-RUN-STATUS:\ (GATE|BLOCKER|CHECKPOINT|DONE)$ ]] && status="${BASH_REMATCH[1]}"
+    [[ "$last" =~ ^(GATE|BLOCKER|CHECKPOINT|DONE)$ ]] && status="$last"
   fi
   [[ -n "$status" ]] || { status="FAILED"; final=4; break; }
   case "$status" in
