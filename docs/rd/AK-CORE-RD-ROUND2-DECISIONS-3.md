@@ -290,23 +290,23 @@ Answered 01:54Z-02:02Z. Research: RD-R30; D-RD-341, D-RD-342.
 
 ## R2-30 — Payments: details
 
-Answered 01:57Z-. Research: RD-R18; owner rule D-RD-420.
+Answered 01:57Z-02:07Z. Research: RD-R18; owner rule D-RD-420.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-453 | Default checkout form | The gateway's embedded form inside the product's page where the gateway offers one; a redirect to the gateway's page otherwise. Card data never touches the product's server | Card posted, not answered yet (recommended option shown) |
-| D-RD-454 | Who manages subscriptions | Plans, status and entitlements live in the kernel; the gateway charges and reports through webhooks, so a gateway can be replaced without rewriting the logic | Card posted, not answered yet (recommended option shown) |
-| D-RD-455 | Local payment methods (wallets, instalments, cash vouchers) | Through the gateway's page only; no direct integration per method | Card posted, not answered yet (recommended option shown) |
-| D-RD-456 | Manual payment (cash on delivery, bank transfer) | Ready in the base as a manual payment method confirmed by an admin; off until the project enables it | Card posted, not answered yet (recommended option shown) |
-| D-RD-457 | Reconciliation with the gateway | A daily automatic job compares the gateway's report with the orders and alerts the admin on any difference | Card posted, not answered yet (recommended option shown) |
-| D-RD-458 | Authority to refund | A dedicated permission with an amount limit; above the limit a second admin approves; every refund is in the audit log | Card posted, not answered yet (recommended option shown) |
-| D-RD-459 | Failed subscription renewal | Gateway retries, notices to the customer and a 7-day grace period; then the service moves to the free plan or stops | Card posted, not answered yet (recommended option shown) |
-| D-RD-460 | Invoices and taxes | A basic PDF invoice with sequential numbers and tax fields in the base; government e-invoicing is an optional pack by ADR | Card posted, not answered yet (recommended option shown) |
-| D-RD-461 | Sandbox accounts for AK-Core | A sandbox account per gateway in the owner's name, with keys stored as CI secrets; a client's live keys exist only in the client's project | Card posted, not answered yet (recommended option shown) |
-| D-RD-462 | Split payments between parties (marketplace) | An optional pack enabled by ADR; not in the base | Card posted, not answered yet (recommended option shown) |
-| D-RD-463 | Gateways enabled per project | One primary gateway; a second as fallback or for another currency by ADR | Card posted, not answered yet (recommended option shown) |
-| D-RD-464 | Payment fraud protection | The gateway's risk tools and 3-D Secure, plus attempt limits in the kernel; no custom rules engine | Card posted, not answered yet (recommended option shown) |
-| D-RD-465 | Currencies | Amounts as integers in the smallest unit; one currency per order; a price list per currency when the project needs it | Card posted, not answered yet (recommended option shown) |
+| D-RD-453 | Default checkout form | The gateway's embedded form inside the product's page where the gateway offers one; a redirect to the gateway's page otherwise. Card data never touches the product's server | Recommended |
+| D-RD-454 | Who manages subscriptions | Plans, status and entitlements live in the kernel; the gateway charges and reports through webhooks, so a gateway can be replaced without rewriting the logic | Recommended |
+| D-RD-455 | Local payment methods (wallets, instalments, cash vouchers) | Through the gateway's page by default, plus an optional pack of direct adapters for instalment (buy now, pay later) services, enabled per project by ADR | **Owner's own choice** |
+| D-RD-456 | Manual payment (cash on delivery, bank transfer) | Ready in the base as a manual payment method confirmed by an admin; off until the project enables it | Recommended |
+| D-RD-457 | Reconciliation with the gateway | A daily automatic job compares the gateway's report with the orders and alerts the admin on any difference | Recommended |
+| D-RD-458 | Authority to refund | A dedicated permission with an amount limit; above the limit a second admin approves; every refund is in the audit log | Recommended |
+| D-RD-459 | Failed subscription renewal | Gateway retries, notices to the customer and a 7-day grace period; then the service moves to the free plan or stops | Recommended |
+| D-RD-460 | Invoices and taxes | A basic PDF invoice with sequential numbers and tax fields in the base; government e-invoicing is an optional pack by ADR | Recommended |
+| D-RD-461 | Sandbox accounts for AK-Core | A sandbox account per gateway in the owner's name, with keys stored as CI secrets; a client's live keys exist only in the client's project | Recommended |
+| D-RD-462 | Split payments between parties (marketplace) | An optional pack enabled by ADR; not in the base | Recommended |
+| D-RD-463 | Gateways enabled per project | One primary gateway; a second as fallback or for another currency by ADR | Recommended |
+| D-RD-464 | Payment fraud protection | The gateway's risk tools and 3-D Secure, plus attempt limits, plus an additional rules engine for payment fraud in the kernel | **Owner's own choice** |
+| D-RD-465 | Currencies | Amounts as integers in the smallest unit; one currency per order; a price list per currency when the project needs it | Recommended |
 
 ## R2-31 — Client files and the owner's review brief
 
@@ -353,4 +353,32 @@ Answered 02:02Z-. Research: Owner rules D-RD-417 and D-RD-422; RD-R23.
 | D-RD-488 | Accepting a new project | A capacity indicator on the portfolio page, from the owner's forecast hours and the agent quota; the decision stays with the owner | Card posted, not answered yet (recommended option shown) |
 | D-RD-489 | Conditions for closing a project | A closing checklist with evidence: handover, end of hypercare, client acceptance, transfer of rights, lessons returned to the kernel, and access and keys withdrawn | Card posted, not answered yet (recommended option shown) |
 
-IDs in this file: D-RD-280 to D-RD-489.
+## R2-34 — AK Default 2.0 and the design standard
+
+Answered 02:05Z-. Research: Owner rule D-RD-436; RD-R9, RD-R10.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-490 | Who picks the ten reference products | The author proposes fifteen from different fields with a reason each; the owner picks ten | Card posted, not answered yet (recommended option shown) |
+| D-RD-491 | Character of AK Default 2.0 | Quiet premium: generous space, strong typography, few deliberate colours and precise motion; it takes any client theme easily | Card posted, not answered yet (recommended option shown) |
+| D-RD-492 | Default motion level | Purposeful micro-interactions and smooth transitions, with three signature moments per product; cinematic effects on marketing pages only | Card posted, not answered yet (recommended option shown) |
+| D-RD-493 | Dark mode | Light and dark from the start: every component and pattern is designed and checked in both | Card posted, not answered yet (recommended option shown) |
+| D-RD-494 | Arabic and right-to-left support | First class: every component is checked right-to-left, and the Arabic typeface is tuned with the Latin one in size and line height | Card posted, not answered yet (recommended option shown) |
+| D-RD-495 | Ready page patterns in 2.0 | Twelve core patterns: landing, pricing, sign-in, onboarding, dashboard, table, detail, form, settings, empty and error states, checkout and assistant chat | Card posted, not answered yet (recommended option shown) |
+| D-RD-496 | Design score required of the reference pages | At least 90 of 100, and no loss in a blind comparison against the reference products | Card posted, not answered yet (recommended option shown) |
+| D-RD-497 | Source of images and illustrations | One illustration style of AK Default's own, reviewed before publication, with a licence record; no repeated stock images | Card posted, not answered yet (recommended option shown) |
+| D-RD-498 | Typefaces | Open-licence variable families, one Latin and one Arabic, self-hosted with the product | Card posted, not answered yet (recommended option shown) |
+| D-RD-499 | Limits of a client theme on AK Default | Tokens only: colour, type, radius, spacing and motion level. A component's structure changes through a change request to AK Default | Card posted, not answered yet (recommended option shown) |
+| D-RD-500 | Charts | Inside 2.0: chart tokens and one pinned library with checked colours and screen-reader support | Card posted, not answered yet (recommended option shown) |
+| D-RD-501 | Moving projects from 1.x to 2.0 | A migration guide and automated transforms ship with 2.0; 1.x receives fixes for 6 months | Card posted, not answered yet (recommended option shown) |
+| D-RD-502 | The owner's review of AK Default 2.0 | Three batches with exact points: foundations, then components, then patterns | Card posted, not answered yet (recommended option shown) |
+
+## R2-35 — Follow-ups to the payments round
+
+Answered 02:07Z-. Research: D-RD-464.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-503 | Shape of the kernel fraud rules | A small declared rule list (attempt velocity, amount limits, country mismatch, block lists) that first only flags an order for review; automatic rejection is switched on per rule after its effect is measured | Card posted, not answered yet (recommended option shown) |
+
+IDs in this file: D-RD-280 to D-RD-503.
