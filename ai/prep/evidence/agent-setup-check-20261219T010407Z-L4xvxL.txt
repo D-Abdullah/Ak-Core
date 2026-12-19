@@ -1,0 +1,14 @@
+# check-agent-setup 20261219T010407Z
+# home=~ (real home) project=<repo> repo_head=3b391ac
+# claude=<opaque:84b0519d> codex=<opaque:61210827>
+AC-01  PASS     no remap names in settings, Desktop config, rc files, environment.d or .pam_environment (static read); systemd user env: checked; files sourced by rc files and the /status provider check are MANUAL
+AC-02  PASS     has("agent") is false in 3 settings file(s)
+AC-03  PASS     enabled plugins = PINNED entries with matching installed revisions; MCP definitions equal the canonical files; no per-project MCP; claude plugin list: checked (built-in plugins shipped with the CLI: 9, not scored); not enabled: superpowers@claude-plugins-official:TRIAL-pending(disabled) frontend-design@claude-plugins-official:TRIAL-pending(disabled) typescript-lsp@claude-plugins-official:TRIAL-pending(disabled) security-guidance@claude-plugins-official:TRIAL-pending(disabled) code-review@claude-plugins-official:TRIAL-pending(disabled) ponytail@ponytail:TRIAL-pending(disabled)
+AC-04  PASS     outputStyle=ak-report, style file present
+AC-05  MANUAL   hardened (effective over all scopes): nested-userns-probe=OK enabled=true allowUnsandboxedCommands=false failIfUnavailable=true domains=7; bwrap OK. Live check: write outside the workspace and fetch a non-allowlisted domain; both must be blocked
+AC-06  PASS     repository guard: guard self-test: pass=272 fail=0;registered exactly once, synchronous, in hooks.PreToolUse[matcher=Bash];project hooks (committed): hook tests: 207 passed, 0 failed
+AC-07  PENDING  files equal the repository, base security keys match, no MCP; rule probes executed; open: adapter isolation selftest (tooling/agents/selftest/run-selftest.sh 5/5 + isolation) is required before readiness; MANUAL after codex login
+AC-08  PASS     manifest: 39 files = inventory (codex=1 from flag); installed files hashed: OK; hashes equal the repository-derived bytes; keyring allowlist: 0 active entr(ies), all canonical with matching digests (approval record: owner)
+AC-10  MANUAL   launcher, hook and budget present; no auto/bypass/dontAsk default; agent Edit/Write of workflows denied; bypass disabled. Not checked here: main protected on GitHub and workflows without secrets (the launcher checks both and withholds the push grant otherwise). Live: tooling/agents/run-unattended.sh --dry-run, then one headless run that calls tooling/agents/run-codex-review.sh on a fixture and stores a schema-valid review
+AC-09  MANUAL   from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file
+# result: fails=0 file=ai/prep/evidence/agent-setup-check-20261219T010407Z-L4xvxL.txt

@@ -7,6 +7,14 @@
 - Codex review findings F-01..F-06 fixed (e17c7fa); independent review A1-A7 fixed (24ec9c7, 26/26 tests, mutation
   check); CR-SD-09 rev 2 (b10f91f) waits for owner decisions Q1-Q3. Pending: owner's Codex review of 945f3d4..b10f91f.
 
+## Update 2026-12-19 01:15Z — owner terminal results after round 2 (resume here)
+
+Owner terminal 01:04-01:06Z: update tests 25/25; validator fails=0 (AC-05 hardened, AC-07 PENDING by design, AC-10
+MANUAL; `ai/prep/evidence/agent-setup-check-20261219T010407Z-L4xvxL.txt`); adapter selftest 5/5 (commit 66f83d9).
+After that: AC-10 text updated to the local-only design (c3a1820). Remaining for step 1: Codex round 3
+(`tooling/agents/run-codex-review.sh diff 8229628 "CR-SD-09 round 2 fixes: local-only unattended runs"`), push,
+draft PR, owner merge. Live AC-10 run waits for ai/PROGRESS.json (AK0).
+
 ## Update 2026-12-19 01:30Z — Codex re-review round 2, local-only runs (resume here)
 
 Owner terminal 00:24Z: patch 2 applied (8229628), update tests 20/20, selftest 5/5, update merged the two baseline
