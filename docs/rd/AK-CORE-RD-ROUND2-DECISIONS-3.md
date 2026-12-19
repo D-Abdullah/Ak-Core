@@ -45,23 +45,23 @@ Answered 23:51Z-23:56Z. Research: RD-R20.
 
 ## R2-18 — Mobile and desktop
 
-Research: RD-R21.
+Answered 23:55Z-00:31Z. Research: RD-R21.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
 | D-RD-294 | Default desktop technology | An installed web app when no native need exists; otherwise Electron around the Angular app. Confirmed by a spike before the ADR | Recommended |
 | D-RD-295 | macOS signing | On the client's Apple account only. AK-Core itself verifies Windows and unsigned macOS builds | Recommended |
 | D-RD-296 | iOS simulator in AK-Core | Simulator builds with every kernel release candidate and before gates; no Apple account needed | Recommended |
-| D-RD-297 | Over-the-air updates | Fixes only (bugs, text, layout) on the same runtime version, staged 10, 50, 100 percent, with owner approval for production | Card posted, not answered yet (recommended option shown) |
-| D-RD-298 | Runtime version | Computed by fingerprint from the native code | Card posted, not answered yet (recommended option shown) |
-| D-RD-299 | Push notifications | Expo push service by default, with a ready direct adapter for FCM and APNs. Messages carry no personal data | Card posted, not answered yet (recommended option shown) |
-| D-RD-300 | Offline level | Cached reads plus queued idempotent writes. Full sync is the Offline-First pack with its own estimate | Card posted, not answered yet (recommended option shown) |
-| D-RD-301 | Support for old versions | The last two releases or 90 days, whichever is longer; a forced-update screen exists from the first version | Card posted, not answered yet (recommended option shown) |
-| D-RD-302 | Windows distribution | Microsoft Store (MSIX) | Card posted, not answered yet (recommended option shown) |
-| D-RD-303 | macOS distribution | Signed and notarised direct download with the application's own updater | Card posted, not answered yet (recommended option shown) |
-| D-RD-304 | Real-device test per mobile release | A signed manual checklist on a low-end Android and an iPhone. A device farm only for wide-audience or hardware-dependent products | Card posted, not answered yet (recommended option shown) |
-| D-RD-305 | In-app purchase library | A specialist provider's library behind the BillingPort interface, with entitlements on our server | Card posted, not answered yet (recommended option shown) |
-| D-RD-306 | Desktop visual and accessibility checks | Linux on every commit; Windows and macOS on release candidates | Card posted, not answered yet (recommended option shown) |
+| D-RD-297 | Over-the-air updates | Fixes only (bugs, text, layout) on the same runtime version, staged 10, 50, 100 percent, with owner approval for production | Recommended |
+| D-RD-298 | Runtime version | Computed by fingerprint from the native code | Recommended |
+| D-RD-299 | Push notifications | Expo push service by default, with a ready direct adapter for FCM and APNs. Messages carry no personal data | Recommended |
+| D-RD-300 | Offline level | Cached reads plus queued idempotent writes. Full sync is the Offline-First pack with its own estimate | Recommended |
+| D-RD-301 | Support for old versions | The last two releases or 90 days, whichever is longer; a forced-update screen exists from the first version | Recommended |
+| D-RD-302 | Windows distribution | Microsoft Store (MSIX) | Recommended |
+| D-RD-303 | macOS distribution | Signed and notarised direct download with the application's own updater | Recommended |
+| D-RD-304 | Real-device test per mobile release | A signed manual checklist on a low-end Android and an iPhone. A device farm only for wide-audience or hardware-dependent products | Recommended |
+| D-RD-305 | In-app purchase library | A specialist provider's library behind the BillingPort interface, with entitlements on our server | Recommended |
+| D-RD-306 | Desktop visual and accessibility checks | Linux on every commit; Windows and macOS on release candidates | Recommended |
 
 ## R2-19 — Multi-model work
 
