@@ -192,24 +192,24 @@ Answered 01:06Z-01:10Z. Research: RD-R28.
 
 ## R2-25 — Backend complete before UI: details
 
-Research: RD-R29.
+Answered 01:10Z-01:15Z. Research: RD-R29.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-392 | Depth of the text screen inventory | Field level for every screen: data elements, actions, filters, sorts, states, permissions, notifications and metrics | Card posted, not answered yet (recommended option shown) |
-| D-RD-393 | Read layer (BFF) after the freeze | Outside the hard freeze: it may change with tests and an independent review; the core contract and tables stay frozen | Card posted, not answered yet (recommended option shown) |
-| D-RD-394 | Meaning of 'additive' | Strict: a new table, a new nullable or defaulted column, a new index, a new view. New or tightened constraints, changed defaults and changed meaning are not additive | Card posted, not answered yet (recommended option shown) |
-| D-RD-395 | Who signs the screen inventory | The client signs the journey list and the plain data sheets; the owner signs the field-level inventory | Card posted, not answered yet (recommended option shown) |
-| D-RD-396 | Process-review threshold | Three post-gate schema changes in one project, or two caused by the same discovery question | Card posted, not answered yet (recommended option shown) |
-| D-RD-397 | Client review of sample data | Yes, as plain-language data sheets with example values for core objects and lists | Card posted, not answered yet (recommended option shown) |
-| D-RD-398 | Granularity of the freeze | Per release: the first release is modelled and frozen completely before any UI; later releases add their own additive freeze | Card posted, not answered yet (recommended option shown) |
-| D-RD-399 | Usability problem that needs data | Solve it in the UI and read layer first; if impossible, a change request in a weekly window | Card posted, not answered yet (recommended option shown) |
-| D-RD-400 | Schema changes between the data freeze and the backend gate | An independent review approves; the owner sees every change in the gate summary. Owner approval starts at the backend gate | Card posted, not answered yet (recommended option shown) |
-| D-RD-401 | Headless consumer tests during backend | Allowed: TypeScript consumer tests with no rendering and no styling, kept in the backend test suite | Card posted, not answered yet (recommended option shown) |
-| D-RD-402 | What the client sees during the backend phase | A weekly evidence report, the data sheets, hosted API documentation with demo accounts, and a live replay of the journeys as API scenarios | Card posted, not answered yet (recommended option shown) |
-| D-RD-403 | Static demo prototypes (AK-CORE.md 2.2 exception) | Removed for delivery. Before a contract is signed only the generic AK Default showcase may be shown, never project-specific screens | Card posted, not answered yet (recommended option shown) |
-| D-RD-404 | Removal of superseded columns and endpoints | One reviewed clean-up window before go-live, then planned windows per release | Card posted, not answered yet (recommended option shown) |
-| D-RD-405 | JSON extension columns | Only on entities named in the TRD, with validated keys and promotion to a real column by change request | Card posted, not answered yet (recommended option shown) |
+| D-RD-392 | Depth of the text screen inventory | Field level for every screen: data elements, actions, filters, sorts, states, permissions, notifications and metrics | Recommended |
+| D-RD-393 | Read layer (BFF) after the freeze | Outside the hard freeze: it may change with tests and an independent review; the core contract and tables stay frozen | Recommended |
+| D-RD-394 | Meaning of 'additive' | Strict: a new table, a new nullable or defaulted column, a new index, a new view. New or tightened constraints, changed defaults and changed meaning are not additive | Recommended |
+| D-RD-395 | Who signs the screen inventory | The client signs the journey list and the plain data sheets; the owner signs the field-level inventory | Recommended |
+| D-RD-396 | Process-review threshold | Three post-gate schema changes in one project, or two caused by the same discovery question | Recommended |
+| D-RD-397 | Client review of sample data | Yes, as plain-language data sheets with example values for core objects and lists | Recommended |
+| D-RD-398 | Granularity of the freeze | Per release: the first release is modelled and frozen completely before any UI; later releases add their own additive freeze | Recommended |
+| D-RD-399 | Usability problem that needs data | Solve it in the UI and read layer first; if impossible, a change request in a weekly window | Recommended |
+| D-RD-400 | Schema changes between the data freeze and the backend gate | An independent review approves; the owner sees every change in the gate summary. Owner approval starts at the backend gate | Recommended |
+| D-RD-401 | Headless consumer tests during backend | Allowed: TypeScript consumer tests with no rendering and no styling, kept in the backend test suite | Recommended |
+| D-RD-402 | What the client sees during the backend phase | A weekly evidence report, the data sheets, hosted API documentation with demo accounts, and a live replay of the journeys as API scenarios | Recommended |
+| D-RD-403 | Static demo prototypes (AK-CORE.md 2.2 exception) | Removed for delivery. Before a contract is signed only the generic AK Default showcase may be shown, never project-specific screens | Recommended |
+| D-RD-404 | Removal of superseded columns and endpoints | One reviewed clean-up window before go-live, then planned windows per release | Recommended |
+| D-RD-405 | JSON extension columns | Only on entities named in the TRD, with validated keys and promotion to a real column by change request | Recommended |
 
 ## R2-26 — Follow-ups from the independent review and from owner choices
 
