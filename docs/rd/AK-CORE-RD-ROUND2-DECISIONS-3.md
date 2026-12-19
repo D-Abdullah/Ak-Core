@@ -104,7 +104,7 @@ Answered 00:35Z-00:43Z. Research: RD-R23.
 
 ## R2-21 — AI-native code and process
 
-Research: RD-R24, RD-R25.
+Answered 00:44Z-00:54Z. Research: RD-R24, RD-R25.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
@@ -123,8 +123,8 @@ Research: RD-R24, RD-R25.
 | D-RD-344 | Source of MCP servers, skills and plugins | The repository allowlist plus marketplace items after a recorded review | **Owner's own choice** |
 | D-RD-345 | AI agents in CI for client projects | Allowed on events from collaborators only, with a read-only token and no secrets in the job | Recommended |
 | D-RD-346 | Limit on work waiting for owner review | No new wave starts while the waiting work exceeds 4 hours of owner time | Recommended |
-| D-RD-347 | Retention of run logs, reviews and evidence | Warranty period plus 3 years, and at least 5 years | Card posted, not answered yet (recommended option shown) |
-| D-RD-348 | Upgrading agent tools and models | Pinned per project. Upgrade by CR after the benchmark passes on a trial copy; security fixes use a fast path | Card posted, not answered yet (recommended option shown) |
+| D-RD-347 | Retention of run logs, reviews and evidence | Warranty period plus 3 years, and at least 5 years | Recommended |
+| D-RD-348 | Upgrading agent tools and models | Pinned per project. Upgrade by CR after the benchmark passes on a trial copy; security fixes use a fast path | Recommended |
 
 ## R2-22 — Self-learning
 

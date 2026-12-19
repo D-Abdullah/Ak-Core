@@ -24,8 +24,8 @@ registers:
 
 1. Round 2 widened the R&D from 608 research items to **2,656**: 24 new research files (RD-R6 to RD-R29, 2,048 items)
    on the whole path from the client's first file to a product that is live and ready for market.
-2. The owner answered **270 decision cards** in 27 rounds (R2-01 to R2-26 and R2-10b) on 2026-12-18 and
-   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-416 in three registers. **68 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
+2. The owner answered **272 decision cards** in 27 rounds (R2-01 to R2-26 and R2-10b) on 2026-12-18 and
+   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-416 in three registers. **66 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
 3. The owner set **10 rules** in their own words (Section 4) and chose their own option over the recommendation
    **22 times** (Section 5). Every such choice is listed with its risk and the safeguard that was agreed or, where marked, is still proposed.
 4. The largest change to the baseline is the rule **"the whole backend is finished before any UI"** (D-RD-163).
@@ -93,7 +93,7 @@ or configuration change.
 
 ## 5. The owner's own choices and their safeguards
 
-The owner took the recommended option on 248 cards. The 22 choices below differ from the recommendation.
+The owner took the recommended option on 250 cards. The 22 choices below differ from the recommendation.
 They are valid decisions. Each row records the risk honestly and the safeguard that keeps it bounded.
 
 | ID | Choice | Risk | Safeguard |
@@ -201,7 +201,6 @@ recommended option and marks the row "not answered yet". Those rows are **not de
 
 | Round | Topic | Source | Cards answered | ID range of the round (owner-rule rows included) |
 |---|---|---|---|---|
-| R2-21 | AI-native code and process | RD-R24, RD-R25 | 15 of 17 | D-RD-332 to D-RD-348 |
 | R2-22 | Self-learning | RD-R26 | 0 of 14 | D-RD-349 to D-RD-363 |
 | R2-23 | Repository structure and documentation | RD-R27 | 0 of 13 | D-RD-364 to D-RD-377 |
 | R2-24 | Developer experience and onboarding | RD-R28 | 0 of 14 | D-RD-378 to D-RD-391 |
@@ -340,7 +339,7 @@ fully answered.
    confidence labels; Section 8 lists what must be re-checked.
 2. Decisions were made on short cards. The registers keep the meaning of each chosen option; the exact normative
    wording is written in the change requests and reviewed there.
-3. 68 cards were unanswered when this version was written; the registers mark them.
+3. 66 cards were unanswered when this version was written; the registers mark them.
 4. No provider or price is fixed by this file. Tool versions named in decisions (for example the Valkey pin in
    D-RD-287) are the owner's direction; each still needs verification against the official source, an ADR and,
    where the decision says so, a spike.
