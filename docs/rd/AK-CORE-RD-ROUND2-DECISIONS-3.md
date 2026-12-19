@@ -277,7 +277,7 @@ Answered 01:40Z-02:02Z. Research: RD-R22, RD-R25; GitHub documentation read 2026
 | D-RD-447 | When the automatic-merge pipeline is built | Now, as part of closing the agent setup (roadmap item 1), so that every later stage runs on it | Recommended |
 | D-RD-448 | Where review requests reach the owner | A short message in the project thread plus a comment on the pull request, which holds the details and the record | Recommended |
 | D-RD-449 | Idle pull requests | The agent updates the branch from main daily; after 14 days without activity the pull request is closed with a written reason; merged branches are deleted | Recommended |
-| D-RD-450 | Pipeline in client project repositories | The same pipeline ships ready in every new project: checks, independent review, automatic merge; main deploys to staging; production needs the owner's approval | Recommended |
+| D-RD-450 | Pipeline in client project repositories | Changed by the owner's later choices in R2-32 and R2-36: client repositories get the same checks and the same independent review, but not the automatic merge. They are private without branch protection, and the owner merges by hand after the review brief | **Owner's own choice** |
 
 ## R2-29 — Follow-ups from the source pass (RD-R30)
 
@@ -375,19 +375,19 @@ Answered 02:05Z-02:23Z. Research: Owner rule D-RD-436; RD-R9, RD-R10.
 
 ## R2-35 — Follow-ups to the payments round
 
-Answered 02:07Z-. Research: D-RD-464.
+Answered 02:07Z-02:24Z. Research: D-RD-464.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-503 | Shape of the kernel fraud rules | A small declared rule list (attempt velocity, amount limits, country mismatch, block lists) that first only flags an order for review; automatic rejection is switched on per rule after its effect is measured | Card posted, not answered yet (recommended option shown) |
+| D-RD-503 | Shape of the kernel fraud rules | A small declared rule list (attempt velocity, amount limits, country mismatch, block lists) that first only flags an order for review; automatic rejection is switched on per rule after its effect is measured | Recommended |
 
 ## R2-36 — Follow-ups to the unprotected client repositories
 
-Answered 02:13Z-. Research: D-RD-478; D-RD-450; F-20.
+Answered 02:13Z-02:24Z. Research: D-RD-478; D-RD-450; F-20.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-504 | How changes reach main in a client repository without branch protection | The bot merges through one merge command that checks the same conditions itself (required checks green, the other model's review passed, no protected path touched); a nightly audit reports any commit that reached main another way. The conditions are enforced by the tooling, not by GitHub | Card posted, not answered yet (recommended option shown) |
+| D-RD-504 | How changes reach main in a client repository without branch protection | The owner merges by hand in client repositories: the agents prepare the pull request, run the same checks and the other model's review, and write the review brief; nothing reaches main there without the owner | **Owner's own choice** |
 
 ## R2-37 — Follow-ups to the AK Default 2.0 round
 
@@ -395,6 +395,7 @@ Answered 02:23Z-. Research: D-RD-496; D-RD-046.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-505 | Design score of AK Default 2.0 reference pages against the project thresholds | The key patterns (landing, pricing, onboarding) reach at least 92, the threshold D-RD-046 sets for key pages in projects; the other patterns reach at least 90; the blind comparison applies to all | Card posted, not answered yet (recommended option shown) |
+| D-RD-505 | Design score of AK Default 2.0 reference pages against the project thresholds | The key patterns (landing, pricing, onboarding) reach at least 92, the threshold D-RD-046 sets for key pages in projects; the other patterns reach at least 90; the blind comparison applies to all | Recommended |
+| D-RD-506 | The ten reference products for the design standard | The balanced ten from a shortlist of fifteen: Linear, Stripe, Apple, Airbnb, Notion, Mercury, Revolut, Shopify admin, Tabby and Careem (the other five: Vercel, Ramp, Wise, Raycast, Duolingo). They cover marketing pages, product tools, dashboards, mobile, checkout and Arabic right-to-left. They are comparison references only: nothing is copied from them, and each is captured with dated screens when the reference set is built in the AK Default track | Card posted, not answered yet (recommended option shown) |
 
-IDs in this file: D-RD-280 to D-RD-505.
+IDs in this file: D-RD-280 to D-RD-506.
