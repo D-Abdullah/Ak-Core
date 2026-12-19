@@ -1,8 +1,11 @@
-# self-test 2026-12-18T19:39:24Z head=7971a27d7f6020f6c0bec933458647d37c423f20 dirty=18
+# self-test 2026-12-19T00:18:12Z head=822962876357e46dcd0c726f2099631284365328 dirty=20
 31ac8fa044a85af062e2d69633ec1eb210a03428ce6ddafafbeb16624a62e88f  tooling/agents/build-prompts.sh
+d01469c69060fae124158af06bde2b6ddda739d576128edad755c2c02d9c4fc4  tooling/agents/open-draft-pr.sh
 d4abfce4a0e8c1ca51be695914be49f621ab8b1cc31ade42ec104b127f38b697  tooling/agents/run-codex-review.sh
 47c0414fa01841b4105969367a28603f0044622ec12c42ff29beb0815f289785  tooling/agents/run-codex-task.sh
-08669a20759f6c7fb6c4e9acb0096754d9e7dfe26af0919d5a96f61366183d1e  tooling/agents/selftest/run-selftest.sh
+6dc40acbacfe3ba18a867a5cc7941b539f51d740d6671367b342249aeb809178  tooling/agents/run-unattended.sh
+e3880b7bd46d5f202604ab23db90a2aecfac46e9a0d60b44c45bd0d6182594ab  tooling/agents/unattended-permission.sh
+828ae7b54a801df19b37b966b52c1e2c17b177e181491e2482cf162265af8ccf  tooling/agents/selftest/run-selftest.sh
 e0baff4497b31576680bca985851522676596f6285e6c31e8128d22be625d7af  tooling/agents/selftest/fixtures/bad.diff
 5a6b50d4903a518776d008b8bab6e6f48915db0d95ff1f8b7af40d6a6d80e078  tooling/agents/selftest/fixtures/clean.diff
 8577a4c6a6e8e510c144243242aba0d0fb956d6ec4ac8a4509802d4ef6888a90  tooling/agents/selftest/fixtures/injected.md
