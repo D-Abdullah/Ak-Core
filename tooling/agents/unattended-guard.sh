@@ -39,7 +39,8 @@ sep='(^|[;&|()` ]|\$\()'           # start of a command word (then an optional s
 e='($|[^A-Za-z0-9_.-])'
 go='( (-C|--git-dir|--work-tree|--namespace) [^ ]+| --[a-z-]+(=[^ ]+)?| -[A-Za-z])*'
 o='( -[A-Za-z]+)*'                   # interpreter options before the inline-code flag
-cw='(^|[;&|()`]|\$\()'            # command position only (no plain space), for rules that would be too broad
+cw='(^|[;&|()`]|\$\()'
+d='\$'                               # a literal dollar sign in a regex            # command position only (no plain space), for rules that would be too broad
 # label|regex pairs, checked in order; the first match blocks the call.
 rules=(
   "git push/send-email/remote/config|${sep} ?git${go} (push|send-email|remote|config)${e}"
@@ -47,8 +48,8 @@ rules=(
   "network or GitHub tool|${sep} ?(gh|curl|wget|ssh|scp|sftp|rsync|nc|ncat|socat|telnet|ftp)${e}"
   "eval or source|${sep} ?(eval|source)${e}"
   "source a file|${cw} ?\. [^ ]"
-  "exec of a variable|${cw} ?exec \\$"
-  "variable or substitution as a command word|${cw} ?\\$[A-Za-z_{(]"
+  "exec of a variable|${cw} ?exec ${d}"
+  "variable or substitution as a command word|${cw} ?${d}[A-Za-z_{(]"
   "base64 decoding|base64 (-d|--decode)"
   "sh -c|${sep} ?(ba|z|da|k)?sh${o} -c${e}"
   "inline interpreter code|${sep} ?(python[0-9.]*${o} -c|perl${o} -[eE]|node${o} (-e|--eval|-p)|ruby${o} -e|php${o} -r)${e}"
