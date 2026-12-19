@@ -94,3 +94,13 @@ If the owner rejects a CR, every later CR that touches the same lines must be re
 | ID-bearing requirement for BR-10; BG → FR/NFR metric mapping | CR-018 §3 | New requirements need owner scope approval | Follow-up CR |
 | Repository visibility (plan D0.2 says private; GitHub shows public) | CONFLICT-PREP-017 | Owner decision | Owner, then plan text |
 | `ai/prep/CONFLICTS.md` row CONFLICT-PREP-012 still says "CR-011" | this index | CR files only in this round | Orchestrator updates the row to CR-027 |
+
+## 6. Change requests after CP-2
+
+These are not part of the CP-2 set and are not in the canonical apply order of section 2. Each carries its own status.
+
+| CR | Title | Class | Sources | Impacted docs | Status |
+|---|---|---|---|---|---|
+| [CR-028](CR-028-master-plan-3.0.md) | Master Implementation Plan 3.0.0: program plan until AK-Core is ready for projects; the 24-week target is declared superseded | process | Owner direction 2026-12-19; D-RD-320, D-RD-413; CONFLICT-RD-32; F-11; the deferred row "AK4/AK5/AK7 upper effort estimates" of section 5 | Plan | `PROPOSED`; the owner's merge of the carrying pull request is the decision |
+
+The row "AK4/AK5/AK7 upper effort estimates exceed their weeks" of section 5 is continued by CR-028: the re-baseline itself is plan task B6 (plan baseline 3.1) at owner checkpoint CP-5. The row "Repository visibility" of section 5 is closed by the owner's choice D-RD-444 (public); CR-028 corrects the plan text of D0.2.
