@@ -3,19 +3,20 @@
 | Field | Value |
 |---|---|
 | Document | `AK-Core-Master-Implementation-Plan.md` |
-| Version | `2.0.0` |
-| Date | 3 December 2026 |
+| Version | `3.0.0` (supersedes `2.0.0` of 3 December 2026; change request CR-028) |
+| Date | 19 December 2026 |
 | Owner | Eng. Abdullah Khaled |
-| Status | `PLANNED` — every task below is `PLANNED` until evidence exists |
-| Inputs | `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md` |
+| Status | `PLANNED` — every task below is `PLANNED` until evidence exists. Version 3.0.0 is in force on `main` once the owner merges the pull request that carries CR-028 |
+| Inputs | `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`. Non-normative inputs: the R&D files `docs/rd/AK-CORE-RD.md` and `docs/rd/AK-CORE-RD-ROUND2.md` with their decision registers (decisions D-RD-001…D-RD-530 are `PROPOSED` until their change requests are approved, section 13), and the owner's direction of 19 December 2026 (section 0) |
 | Driver | `AK-Core-Master-Prompt.md` → prompt `MP-ORCH` |
-| Capacity | Owner full time (40+ h/week) + Claude Code (orchestrator) + Codex (independent review, delegated tasks); optional adapters only after verification |
-| Duration | Target **24 weeks** (range 22–26) to AK-Core `1.0.0`; R1 end of week 9, R2 end of week 14. The pre-stage AK-PREP (section 6) runs before week 0 and takes no plan week; it moves the calendar start, not the week numbers |
+| Capacity | Owner full time (40+ h/week) + Claude Code (orchestrator) + Codex (independent review, delegated tasks); optional adapters only after verification. Agents run unattended between owner gates only after the isolation ADR is accepted (section 13, B5); until then runs are attended |
+| Duration | Not committed in this version. Version 2.0.0 targeted **24 weeks** (range 22–26) from the start of AK0 to AK-Core `1.0.0`, with R1 at the end of week 9 and R2 at the end of week 14. The decided scope can no longer meet that window (D-RD-320, D-RD-413). The window of 22–26 weeks stays the recorded constraint in the BRS (CON-10) and in the other documents that state it, until the change request of checkpoint CP-5 amends them (MP-C-05 in section 19). Section 18 gives a labelled forecast; the committed duration is set at the owner checkpoint CP-5 (section 13). Until then the week numbers in sections 3, 4 and 6 are the 2.0.0 baseline, counted from the start of AK0. The pre-stage AK-PREP (sections 6 and 12–14) runs before week 0 and takes no plan week |
 
 ---
 
 ## Table of Contents
 
+- [0. Program overview: the order of work until AK-Core is ready](#0-program-overview-the-order-of-work-until-ak-core-is-ready)
 - [1. How this plan works](#1-how-this-plan-works)
 - [2. Work types and roles](#2-work-types-and-roles)
 - [3. Milestones and releases](#3-milestones-and-releases)
@@ -28,6 +29,56 @@
 - [9. Deferred decisions](#9-deferred-decisions)
 - [10. Definition of "AK-Core 1.0 is ready"](#10-definition-of-ak-core-10-is-ready)
 - [11. Tracking and implementation truth](#11-tracking-and-implementation-truth)
+- [12. Phase A — Close-out before the build](#12-phase-a--close-out-before-the-build)
+- [13. Phase B — Specification 3.0](#13-phase-b--specification-30)
+- [14. Step 1b — Merge pipeline](#14-step-1b--merge-pipeline)
+- [15. Phase C — The build, with the R&D work packages](#15-phase-c--the-build-with-the-rd-work-packages)
+- [16. Track T-DS — AK Default 2.0](#16-track-t-ds--ak-default-20)
+- [17. Phase D — Ready for real projects](#17-phase-d--ready-for-real-projects)
+- [18. Forecast and re-baseline](#18-forecast-and-re-baseline)
+- [19. Plan-level conflicts, assumptions and open decisions](#19-plan-level-conflicts-assumptions-and-open-decisions)
+
+## 0. Program overview: the order of work until AK-Core is ready
+
+Version 3.0.0 turns the plan into a program plan. It follows the owner's direction of 19 December 2026 (03:21Z): tidy the repository first, then confirm the global agent settings, then close and publish AK Default, then set up and build AK-Core until it is ready to produce projects. Every recommendation in this plan is judged against the main goal: AK-Core is a machine that finishes and closes many projects at very high speed while keeping quality and cleanliness (owner rule D-RD-417).
+
+Phase letters (A, B, C, D) are not the lane letters of section 4; a lane is always written "lane A", "lane B" or "lane C".
+
+This section is the map. Sections 12–19 hold the detail of the phases before the build and of the readiness proof. Sections 1–11 keep their numbers from version 2.0.0 and hold the build (AK0–AK9).
+
+| Phase | Content | Runs in | Exit | Detail |
+|---|---|---|---|---|
+| A0 | Quiet tree: the open pull requests are merged, so the tidy does not collide with them. The agent-setup closing pull request (pull request 7) was merged on 19 December 2026 | AK-PREP | No open pull request touches a path that phase A1 moves or removes | 12.0 |
+| A1 | Repository tidy: remove what is not needed, move what is misplaced, correct stale text, add the missing entry files | AK-PREP | Tidy acceptance list passes (12.1) | 12.1 |
+| A2 | Global and project agent settings confirmed again on the tidy tree; the items left open when roadmap step 1 closed are settled | AK-PREP | Verification on the tidy tree passes and every leftover has a record (12.2) | 12.2 |
+| A3 | AK Default 1.0.1 released and published; roadmap step 2 closed | AK-PREP | Signed tag `ak-default-v1.0.1`, GitHub Release, design-system artifact synced (12.3) | 12.3 |
+| S1b | Merge pipeline for the AK-Core repository: required checks, cross-model review check, bot merge | AK-PREP or later, before AK3 | The trial pull requests behave as specified (14) | 14 |
+| B | Specification 3.0: the 16 R&D change-request clusters, the document standards, the page-map prompt standards, the plan baseline | AK-PREP | Owner checkpoint CP-5; AK-PREP closed by PREP-10 (13) | 13 |
+| C | Build: AK0 to AK9 | AK0–AK9 | Gates `AK-SPEC` … `AK-1.0` | 3–6, 15 |
+| D | Proof that AK-Core is ready for real projects | From R1 to after `AK-1.0` | Readiness list RP-01…RP-16 with evidence and the owner's closing record (17) | 7, 17 |
+| T-DS | Parallel track: AK Default 2.0 | Beside B and C | Released before the entry of AK6 | 16 |
+
+```text
+A0 quiet tree → A1 tidy → A2 settings → A3 AK Default 1.0.1 → B specification 3.0 → CP-5 → AK0 … AK9 → AK-1.0 → D first projects
+                                          S1b merge pipeline (starts when A2 is closed and batch 1 of B is approved)
+                                          T-DS AK Default 2.0 (starts after A3, released before AK6)
+```
+
+Rules that hold in every phase:
+
+1. **Order.** A0 → A1 → A2 → A3 is sequential (owner direction). S1b, B and T-DS may overlap each other. C starts only after CP-5 and PREP-10. S1b is not an entry criterion of AK0; it must be live before AK3, and until it is live the owner merges.
+2. **Named owner stops.** The owner decides at the stops named in each phase (rows with executor `OW`) and nowhere else. Every stop comes with a review brief of one screen in the format of D-RD-471: what changed in three lines, what was verified with evidence, three to seven points that need the owner's eye, the risks, and the options with the recommendation first (D-RD-421).
+3. **Pull requests.** Each phase delivers through small pull requests. The owner is told at once when a pull request waits for review (D-RD-528). Until S1b is live, the owner merges; agents never merge, approve a gate or push to `main`.
+4. **Status.** `STATUS.md` is updated in the same pull request at the end of every session (D-RD-524).
+5. **R&D decisions are inputs, not rules.** The decisions D-RD-001…D-RD-530 stay `PROPOSED` until the change request that carries them is approved (phase B). Where this plan cites one, the citation shows where the work comes from; it does not make the decision normative.
+6. **Estimates.** Every number of days or weeks in sections 12–18 is an estimate labelled `INFERENCE` unless a measurement is cited. The committed duration is set at CP-5 (section 18).
+
+Owner decisions already taken for this plan (19 December 2026; recorded as PD-018 to PD-020 in `ai/prep/DECISIONS.md`):
+
+| ID | Decision | Answer | Effect |
+|---|---|---|---|
+| MP-D-01 | When AK Default 2.0 is done relative to the build (card answered 03:34Z) | 1.0.1 now; 2.0 as a parallel track, released before the design and frontend stages | Section 16; DD-07 closed |
+| MP-D-02 | When the 16 R&D change-request clusters are approved (card answered 03:35Z) | All of them before the build starts. The card named four batches with an exact review brief each; the content of the batches (13.2) is this plan's proposal | Section 13; DD-08 closed |
 
 ## 1. How this plan works
 
@@ -36,9 +87,10 @@
 - **Agent-sized tasks:** ≤ 1 day of agent work, one worktree, one PR. Larger rows below are epics that the Orchestrator slices (SPIDR) at cycle planning.
 - **Parallelism:** up to 3 worktrees at once. Independent modules run in parallel; anything touching shared foundations (contracts, tokens, lockfile, migrations, generators) runs sequentially with one owner.
 - **Writer ≠ reviewer:** every merged PR has a Codex review (or a Claude reviewer subagent when Codex authored it).
-- **Evidence:** every gate writes records to `ai/evidence/`; nothing is "done" without it.
+- **Evidence:** every gate writes records to `ai/evidence/` (before `ak evidence add` exists at T4.2: `ai/evidence-staging/`; during AK-PREP: `ai/prep/evidence/`); nothing is "done" without it.
 - **If behind:** cut scope inside the week (polish, stretch) before moving a gate; never skip a gate. From week 4, re-forecast every Friday with Monte Carlo; if the 85% forecast for 1.0 exceeds week 26, the owner re-decides scope at the next gate (RK-01).
 - **Effort ranges** are honest estimates for one owner with agents; they are not promises.
+- **Version 3.0.0:** the work before week 0 is organised in phases (section 0). The week numbers, the date rules in "If behind" and the effort ranges of sections 3–7.1 are the 2.0.0 baseline until CP-5 replaces them (section 18). Section 15 adds four build rules: stage-entry re-plan, internal reference project, spikes first, run mode.
 
 ## 2. Work types and roles
 
@@ -53,6 +105,8 @@
 Default reviewer column below: **Codex** unless stated. "Exec" values: `CC` = Claude Code main session; `CC/<subagent>` = Claude subagent in a worktree; `CX` = Codex task in a worktree; `OW` = owner.
 
 ## 3. Milestones and releases
+
+The milestones before week 0 are the phase exits of section 0. The week numbers below are the 2.0.0 baseline, counted from the start of AK0; CP-5 regenerates them.
 
 | ID | Milestone | Week | Gate | Output |
 |---|---|---|---|---|
@@ -94,12 +148,12 @@ Estimated owner time: about 4 hours.
 | # | Item | Done when |
 |---|---|---|
 | D0.1 | Subscriptions active: a Claude plan that includes Claude Code, and a ChatGPT plan that includes Codex | Logged in on the Linux machine (`claude --version`, `codex --version`) |
-| D0.2 | GitHub private repository `ak-core` created as a **template repository**; fine-grained token for GitHub MCP (read-only, repo-scoped); a dedicated approval signing key (hardware key or passphrase-protected, separate from commit signing) | Repo exists, template flag on; approval public key ready for `governance/approvers.allowed_signers` |
+| D0.2 | GitHub repository `ak-core` created as a **template repository** (public by the owner's choice D-RD-444, with the safeguards of D-RD-477; version 2.0.0 said private, MP-C-06); fine-grained token for GitHub MCP (read-only, repo-scoped); a dedicated approval signing key (hardware key or passphrase-protected, separate from commit signing) | Repo exists, template flag on; approval public key ready for `governance/approvers.allowed_signers` |
 | D0.3 | Small VPS for AK-Core staging (4 vCPU / 8 GB) and a test domain on Cloudflare | SSH key access; DNS active (needed by week 22) |
-| D0.4 | Free/sandbox accounts: Sentry, Cloudflare R2 (or local MinIO), Stripe test mode, one regional payment sandbox (OQ-05), Mailpit locally | Credentials in a password manager, never in files |
+| D0.4 | Free/sandbox accounts: Sentry, Cloudflare R2 (or local MinIO), Stripe test mode, one regional payment sandbox (OQ-05), Mailpit locally. Phase B (CR-RD-16) proposes the Paymob and Kashier sandboxes as the first two gateways (D-RD-507) | Credentials in a password manager, never in files |
 | D0.4b | Identity and mobile accounts (needed by week 7 and week 20): Google Cloud OAuth client (test), Expo account, Firebase project (FCM), Apple Developer Program (Sign in with Apple, APNs, iOS builds; optional: without it the iOS items become `Should@1.0` and are verified after 1.0), Meta WhatsApp Business test number (optional; SMS/email channels cover OTP otherwise) | Test credentials stored in the password manager; the iOS route recorded (EAS Build of the sandbox app only, by ADR under SEC-04, or deferred) |
 | D0.5 | Repository `ak-core` holds the nine canonical files (it exists before AK-PREP; AK-PREP restructures it per `AK-CORE.md` 3.1) | Files present (`readme.md` lowercase) |
-| D0.6 | Before 14 Dec 2026: download any standalone Claude Design projects you need as ZIP and move design systems with "Move to Claude" | Archives stored locally; per archive the sha256 and file count recorded and checked against its file list (AK-CORE 14.1.1) |
+| D0.6 | Before 14 Dec 2026: download any standalone Claude Design projects you need as ZIP and move design systems with "Move to Claude" | Archives stored locally; per archive the sha256 and file count recorded and checked against its file list (AK-CORE 14.1.1). The date has passed; A2.6 confirms whether the archives exist |
 | D0.7 | Open VS Code in the folder, start Claude Code and run the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`); after AK-PREP closes, paste `MP-ORCH` from `AK-Core-Master-Prompt.md` | AK-PREP closed (`ai/prep/HANDOFF.md`), then AK0 begins |
 
 ## 6. Stages AK0–AK9
@@ -107,6 +161,8 @@ Estimated owner time: about 4 hours.
 ### AK-PREP — Repository Preparation (pre-stage, before week 0)
 
 AK-PREP is a pre-stage (owner decision D-01). It takes no plan week, so R1 (week 9), R2 (week 14) and 1.0 (week 24) keep their week numbers. Its tasks use IDs `PREP-nn` (not `T<week>.<n>`). It has no AK gate: the owner decides at checkpoints CP-1…CP-4. Its state lives in `ai/prep/` (`HANDOFF.md`, `DECISIONS.md`, `EVIDENCE.md`, `evidence/`, `reviews/`) until AK-PREP closes.
+
+Version 3.0.0: the remaining AK-PREP work is organised as phases A0–A3, S1b and B (sections 12–14), with task IDs of their own beside `PREP-nn` and one more owner checkpoint, CP-5 (section 13); see MP-C-09 in section 19. PREP-07 to PREP-09 ran for AK Default 1.0.0 (released on 14 December 2026); checkpoint CP-4 is still open for the signing key (BLK-002). PREP-10 has not run; it is task B8 and closes AK-PREP.
 
 | Field | Content |
 |---|---|
@@ -142,13 +198,13 @@ AK-PREP is a pre-stage (owner decision D-01). It takes no plan week, so R1 (week
 | Field | Content |
 |---|---|
 | Objective | Approve the nine canonical documents as the specification baseline |
-| Entry criteria | Documents delivered; decision baseline D1–D11, T1–T11 approved (done 2026-12-03); AK-PREP closed (`ai/PROGRESS.json` has `akBuild.stage = "AK0"`) |
+| Entry criteria | Documents delivered; decision baseline D1–D11, T1–T11 approved (done 2026-12-03); AK-PREP closed (`ai/PROGRESS.json` has `akBuild.stage = "AK0"`); specification 3.0 and the plan baseline accepted at CP-5 (section 13); the isolation ADR for unattended runs decided (B5) |
 | Inputs | Nine files; blueprint; validation report; independent review report |
 | Deliverables | Signed BRS/PRD/SRS/TRD; `ai/APPROVALS.md` entry `AK-SPEC`; dispositioned review findings |
 | Dependencies | None |
 | Owner / executor / reviewer | Owner / CC / Codex |
 | DoR / DoD | DoR: all files present and parse. DoD: owner approval recorded; no open blocker finding |
-| Tests / gates / evidence | Markdown/JSON/YAML parse, link check, ID cross-check (validation report) / `AK-SPEC` / `ai/evidence/AK-SPEC/` |
+| Tests / gates / evidence | Markdown/JSON/YAML parse, link check, ID cross-check (validation report) / `AK-SPEC` / `ai/evidence-staging/AK-SPEC/` (imported to `ai/evidence/AK-SPEC/` at T4.2) |
 | Risks | Owner review time (mitigation: decision note per document) |
 | Effort | 1–3 days |
 | Exit | `AK-SPEC` passed |
@@ -325,6 +381,8 @@ AK-PREP is a pre-stage (owner decision D-01). It takes no plan week, so R1 (week
 
 ### AK6 — Design System and Page Production (weeks 15–17)
 
+Entry adds in version 3.0.0: AK Default 2.0 released (section 16, owner decision MP-D-01).
+
 Lane-B early start allowed from week 14 for T15.1–T15.3, after the last data freeze (T13.2, K27–K30), if the AK5 forecast holds (design track rule: starts after `DATA_FROZEN`).
 
 | Field | Content |
@@ -433,6 +491,8 @@ Lane-B early start allowed from week 14 for T15.1–T15.3, after the last data f
 
 ## 7.1 Scope protection: minimum acceptance and descoping order
 
+Version 3.0.0 note: the numbers in this section describe the 2.0.0 baseline; section 18 holds the forecast with the R&D work packages. The minimum-acceptance rule and the descoping order stay in force.
+
 The 24-week target is aggressive: the upper effort ranges (≈ 133 working days) exceed the ≈ 125 days available before week 25. Weeks 25–26 are the buffer. To keep the date honest:
 
 - **Minimum acceptance per module.** Each module README defines a *minimum slice* (the FRs marked Must for its release) and *extensions* (additional methods, adapters, admin polish). A module is `BACKEND-VERIFIED` on its minimum slice; extensions are flagged and may follow in `1.0.x`.
@@ -456,8 +516,15 @@ The 24-week target is aggressive: the upper effort ranges (≈ 133 working days)
 | PR-05 | Owner fatigue | Retro signals, missed reviews | WIP 2, protect weekends, re-forecast |
 | PR-06 | Claude Design behavior changes | Export differs | Update ingest; local archives are authoritative |
 | PR-07 | Registry sprawl | Growing unreviewed entries | Only P0/P1 skills authored in 1.0; others stay `PLANNED` with records |
-| PR-09 | Agents bypass guardrails or approvals | Unsigned approval record, edit to protected path | Owner-only signed `ak approve`, protected paths, CI signature check (T4.7) |
 | PR-08 | Security finding late in AK8 | Critical/high at T23.2 | Security reviewer runs per module from AK4; fix before 1.0 |
+| PR-09 | Agents bypass guardrails or approvals | Unsigned approval record, edit to protected path | Owner-only signed `ak approve`, protected paths, CI signature check (T4.7) |
+| PR-10 | The first client project moves far beyond the 2.0.0 date, against the main goal of speed | CP-5 forecast above the range the owner accepts (section 18) | Owner decides at CP-5: keep, descope by 7.1 and the ranked list, or stage the release; the internal reference project proves the kernel from R1 |
+| PR-11 | Owner review becomes the bottleneck (about 16 change requests in phase B, then every gate) | A review brief waits longer than one working day | One-screen briefs; batches of at most six clusters; S1b removes routine merges from the owner |
+| PR-12 | The tidy breaks references, guards or history | Reference checker or hook tests fail after a move; a guard points at a missing path | `git mv` only, one commit per move group, the five path lists change together, parity check A2.2, baseline manifest A1.1 for rollback |
+| PR-13 | Specification and R&D drift apart while the 440 decisions stay `PROPOSED` | Work starts from an R&D decision that has no approved change request | Rule 5 of section 0; phase B before AK0 (MP-D-02) |
+| PR-14 | Subscription limits stop unattended streams | Runs pause on usage limits more than once a week | Fewer streams; wait rule of D-RD-112; forecast recomputed (MP-A-03) |
+| PR-15 | Payment vendor behaviour differs from the documentation read so far (F-21, F-22 are `PARTIALLY_VERIFIED`) | Conformance tests fail in a vendor sandbox | B0.1 reads the full vendor documentation; sandbox accounts before T13.3; adapters behind one payment interface |
+| PR-16 | The merge pipeline on a public repository is abused or weakens itself (forged review, edited check, fork pull request) | A negative trial of S1b.6 merges, or a check changes without the owner | Review check posted by the reviewer's own identity; checks and guardrails on the hold list; no secrets for forks; kill switch (section 14) |
 
 ## 9. Deferred decisions
 
@@ -469,6 +536,12 @@ The 24-week target is aggressive: the upper effort ranges (≈ 133 working days)
 | DD-04 | Node 26 adoption (ADR-0003 review) | AK8 | Orchestrator (ADR) |
 | DD-05 | Enabling any optional host adapter | Grok Build: AK3 (T3.7); others: when needed | Owner (ADR) |
 | DD-06 | Which P2/P3 specialist skills to author after 1.0 | Post-1.0 | Owner |
+| DD-07 | When AK Default 2.0 is done relative to the build | Closed 19 December 2026 (MP-D-01): 1.0.1 now, 2.0 in parallel, released before AK6 | Owner |
+| DD-08 | When the 16 R&D change-request clusters are approved | Closed 19 December 2026 (MP-D-02): all before the build starts | Owner |
+| DD-09 | Committed duration and scope of 1.0 from the sized forecast | CP-5 (B7) | Owner |
+| DD-10 | Structure option of CR-029: all moves now with the split of `AK-CORE.md` (recommended), moves now and the split at AK0, or no moves before AK0 | A1.7 | Owner |
+| DD-11 | Isolation of unattended runs (CR-SD-09 4.2b) | B5, before AK0 | Owner (ADR) |
+| DD-12 | Release bar of AK Default 1.0.1 (proposed: the 1.0.0 bar of PD-016) | Before A3.3 | Owner |
 
 ## 10. Definition of "AK-Core 1.0 is ready"
 
@@ -480,18 +553,24 @@ The 24-week target is aggressive: the upper effort ranges (≈ 133 working days)
 - The nine canonical documents consistent with the implementation; changelog and adoption guide published; `v1.0.0` tagged and signed.
 - Document completion alone never counts as implementation completion.
 
+Readiness for real projects is a wider claim than release readiness; section 17 defines it.
+
 ## 11. Tracking and implementation truth
 
 - GitHub Project board (source of truth for tasks), mirrored in `ai/TODO.md` for the current cycle; `ai/PROGRESS.json` milestones and gates; weekly cycle review with flow metrics; forecast range from week 4.
 
 While AK-PREP runs, its status lives in `ai/prep/HANDOFF.md` and `ai/prep/EVIDENCE.md`; PREP-10 re-baselines the table below with evidence.
 
-Implementation truth on 7 December 2026 (allowed values: `PLANNED | IMPLEMENTED | BACKEND-VERIFIED` (kernel modules only) `| VERIFIED | APPROVED | BLOCKED | NOT RUN`):
+Implementation truth on 19 December 2026 (rows without a newer date are unchanged since 7 December 2026; allowed values: `PLANNED | IMPLEMENTED | BACKEND-VERIFIED` (kernel modules only) `| VERIFIED | APPROVED | BLOCKED | NOT RUN`):
 
 | Area | Status |
 |---|---|
-| Specification (nine documents) | IMPLEMENTED (committed in `7dfe25a`, 4 December 2026; APPROVED at `AK-SPEC`) |
-| Repository | IMPLEMENTED (git with remote; `main` protected on 7 December 2026, evidence `ai/prep/evidence/branch-protection.txt`) |
+| Specification (nine documents) | IMPLEMENTED (committed in `7dfe25a`, 4 December 2026; the approved change requests of CP-2 applied on 8 December 2026, `docs/change-requests/INDEX.md`; APPROVED at `AK-SPEC`) |
+| R&D (master file, round-2 supplement, three decision registers, 30 research files) | IMPLEMENTED as documents; every decision is `PROPOSED` until its change request is approved (section 13) |
+| Master plan | IMPLEMENTED as a document: version 3.0.0, carried by CR-028 |
+| Agent setup (global and project, Claude Code and Codex) | IMPLEMENTED; roadmap step 1 closed by pull request 7 on 19 December 2026 after Codex rounds 3 to 6; real unattended runs locked (CR-SD-09 4.2b); confirmation on the tidy tree PLANNED (section 12.2) |
+| AK Default design system | IMPLEMENTED: 1.0.0 released on 14 December 2026 (tag `ak-default-v1.0.0`). PLANNED: 1.0.1 and 2.0 (sections 12.3 and 16) |
+| Repository | IMPLEMENTED (git with remote; `main` protected on 7 December 2026, evidence `ai/prep/evidence/branch-protection.txt`; public; tidy PLANNED, section 12.1) |
 | CLI | PLANNED |
 | Kernel modules (30) | PLANNED |
 | Skills (36 workflow, 266 specialist) | PLANNED |
@@ -501,7 +580,288 @@ Implementation truth on 7 December 2026 (allowed values: `PLANNED | IMPLEMENTED 
 | Plugins | PLANNED |
 | Generators | PLANNED |
 | Validators | IMPLEMENTED (bootstrap only: `tooling/validators/check-references.mjs`, `tooling/validators/inventory.mjs`) |
-| CI/CD | PLANNED |
+| CI/CD | PLANNED (no workflow exists; first workflows in S1b, section 14) |
 | Evals | PLANNED |
 | Sandbox apps | PLANNED |
 | Production readiness | PLANNED |
+
+## 12. Phase A — Close-out before the build
+
+Phase A is the remainder of the owner roadmap steps 1 and 2 (`ai/prep/HANDOFF.md`), in the order the owner set on 19 December 2026 (PD-018). All of it runs inside the pre-stage AK-PREP. Task IDs are `A<step>.<n>`; they are additional to the `PREP-nn` series (MP-C-09). Executors use the codes of section 2.
+
+### 12.0 A0 — Quiet tree
+
+| ID | Task | Exec | Output | Acceptance |
+|---|---|---|---|---|
+| A0.1 | Merge the pull request that carries this plan and the `STATUS.md` refresh | OW | Merge commit on `main` | `main` holds plan version 3.0.0 |
+| A0.2 | Close the agent-setup review rounds with the closing pull request from the setup branch (`ai/prep/setup-redesign/HANDOFF.md`, latest "Update"). Done on 19 December 2026 03:41Z: the owner merged pull request 7 (`d7fcd73`), which closes roadmap step 1 | OW | Merge commit on `main` | The setup branch has no commit that is missing on `main` |
+| A0.3 | Confirm that no open pull request or unmerged branch touches a path that A1 moves or removes | CC | List of open pull requests and branches | The list is empty, or every entry is rebased after A1 by its owner thread |
+
+### 12.1 A1 — Repository tidy
+
+**Goal.** Every tracked file is needed, sits where the agreed structure puts it, and says what is true today. The tidy runs in two pull requests, because the two halves stand on different authority.
+
+**Authority.** The normative layout today is `AK-CORE.md` 3.1. The R&D decided a different target (round R2-23, D-RD-364…D-RD-377), which is `PROPOSED`. So:
+
+- **Pull request 1, safe tidy:** removals, banners, corrections of stale text and additions. Nothing in it contradicts 3.1, so it needs no change request. Removing a tracked file needs an owner approval record: the owner approves the removal list before anything is removed (A1.3), and the approval is written as a `PD` entry in `ai/prep/DECISIONS.md`.
+- **Pull request 2, structure moves:** every move that changes 3.1 waits for a structure change request (CR-029, alias CR-RD-13 part 1) and the owner's decision on it (see MP-C-01 in section 19).
+
+**Inventory on 19 December 2026** (measured with `git ls-files` at commit `f1f06e3`; VERIFIED by count, classification is INFERENCE): 1,465 tracked files, about 13.4 MB. `ai/prep/` holds 721 files, of which 654 are evidence; `design/ak-default/` 535; `docs/` 70; `tooling/` 90.
+
+| ID | Task | Exec | Output | Acceptance |
+|---|---|---|---|---|
+| A1.1 | Baseline: record the commit, the file count, the size and a sha256 manifest of the tracked tree | CC | `ai/prep/evidence/tidy/baseline-manifest.txt` | `sha256sum -c` passes on the manifest |
+| A1.2 | Removal list. One row per path: sha256, class, reason, and the result of a search for the path in every tracked file (evidence and `design/` included). Classes: (a) duplicate evidence copies where an identical-hash copy stays (109 files, about 624 KB, counted on 19 December 2026); (b) patches that are already applied (`git apply --check -R` passes, for example `ai/prep/setup-redesign/CR-SD-09-owner-2.patch`). Not removable, they get a "historical record" banner instead: dated snapshots that records cite (`ai/prep/REFERENCE-GRAPH.json`, `ai/prep/inventory.json`, `ai/prep/inventory-files.md`) and one-off scripts that evidence cites (`tooling/validators/restructure-prep04.sh`) | CC | `ai/prep/evidence/tidy/removal-list.md` | Every row has a hash and a reason; no path under `design/ak-default/`; a path is listed only when no tracked file cites it, or when every citing file may be edited in A1 and the citation is updated in the same commit; a duplicate is listed only when its identical copy stays and the manifest records the old path; files whose state is unclear (`CR-SD-05-owner.patch`, `CR-SD-09-owner.patch`, `ai/prep/briefs/`) are listed as owner questions, not as removals |
+| A1.3 | Owner approval of the removal list, as a decision card with the list attached | OW | `PD` entry | Approval recorded before any file is removed |
+| A1.4 | Safe tidy, pull request 1: apply the approved removal list; put a "historical record" banner on the pre-change inventories, the dated snapshots and the executed migration map; correct stale statements in files that are not protected (`readme.md` lines on "nothing exists as code", the `/ak` skill, the private repository and the passed date; `CHANGELOG.md`; `ai/prep/HANDOFF.md` "Done" and "Next"). Raw logs are not compressed here: compression changes `file:line` citations and follows the evidence-index rule of CR-RD-13 part 2 (D-RD-376) | CC | Pull request 1 | `node tooling/validators/check-references.mjs`: 0 broken links, no more unresolved ID references than before, and `backtickPathsMissing` does not rise; a search over all tracked files finds no remaining citation of a removed path; hook tests pass; the files under `design/ak-default/` are byte-identical (`cd design/ak-default && sha256sum -c SHA256SUMS`) |
+| A1.5 | Additions that need no move (D-RD-366, first half): a README for every folder at depth 2 or less that lacks one (23 of 26 today), except protected and tool-loaded folders (`.claude/`, `.codex/`, `.github/`), `docs/README.md` as the index of `docs/`, an index and register for the research files, the root files that 3.1 already names and that are missing (`VERSION`, `SECURITY.md`) | CC | Same pull request | Each README states purpose, owner, what belongs and what does not; `VERSION` and `SECURITY.md` content is reviewed by the independent reviewer |
+| A1.6 | Draft the structure change request CR-029 (alias CR-RD-13 part 1): the target tree, a move map with exactly one target for every tracked file that moves, the split map of `AK-CORE.md` by Part, the `README.md` name, the new 3.1 text, the updates of the five path lists that must change together (`.github/CODEOWNERS`, `.claude/hooks/protected-paths.conf`, `.markdownlint-cli2.jsonc`, `.gitignore`, the deny rules in `.claude/settings.json`), and a table that maps old citations (`AK-CORE.md` Part and line) to the new files. Options inside the change request: (a) all moves now including the split of `AK-CORE.md` (recommended: the 16 clusters of phase B are then written against small files); (b) all moves now, the split at AK0; (c) no moves before AK0 (D-RD-366 as recorded) | CC | `docs/change-requests/CR-029-*.md`, move map | Independent review passes; every moved path has one target; nothing under `design/ak-default/` moves; the change request lists every edit to a protected path as an owner-applied patch |
+| A1.7 | Owner decision on CR-029, with a review brief | OW | `PD` entry | Decision recorded with the chosen option |
+| A1.8 | Structure moves, pull request 2: `git mv` only, one commit per move group, references updated in the same commit; the owner applies the prepared patch for the protected paths (`AGENTS.md`, `CLAUDE.md`, `.claude/settings*.json`, `.claude/hooks/`, `.github/CODEOWNERS`) | CC + OW | Pull request 2 | 0 broken links; hook tests pass; `git log --follow` shows the history of each moved specification file; no guard points at a path that does not exist |
+| A1.9 | Result record: counts and size before and after, the list of what moved and what was removed, `STATUS.md` updated | CC | `ai/prep/evidence/tidy/result.md` | Files before − files removed + files added = files after; the independent reviewer confirms the record against `git diff --stat` |
+
+Inputs for CR-029 (proposals of round R2-23, not decided here): the specification set under `docs/spec/` with `AK-CORE.md` split by Part under `docs/spec/core/` and a short index left at the root (D-RD-365); `README.md` as the entry file name (D-RD-367); at most nine root folders (D-RD-368); one research location with an index (D-RD-369); `docs/handoffs/` as history; one location for review records; `prompts/` and `schemas/` grouped; template instruction files that do not carry live instruction names; `ai/prep/` frozen to an archive when AK-PREP closes (PREP-10), not before.
+
+Not part of A1: anything under `design/ak-default/` (covered by `SHA256SUMS` and the signed tag; it changes only in A3), the `.claude/` ↔ `tooling/claude/project/` canonical copies, `tooling/validators/apply-crs.sh`, and the content of the specification (phase B).
+
+**Exit of A1.** Pull requests 1 and 2 merged (or pull request 2 deferred by the owner's choice of option (c)); A1.9 record stored.
+
+**Rollback of A1.** Each pull request is reverted as a whole (`git revert` of its merge); the baseline manifest of A1.1 proves the restored tree.
+
+### 12.2 A2 — Global and project agent settings confirmed
+
+**Goal.** The owner knows, with evidence, that the Claude Code and Codex configuration (global and project) is still correct after the tidy, and nothing from roadmap step 1 is left without a record. Step 1 itself was closed on 19 December 2026 by the owner's merge of pull request 7, after Codex rounds 3 to 6 (`ai/prep/setup-redesign/HANDOFF.md`). Its exit criteria were: validator `fails=0`, harness `fail=0`, Codex review of the fixes, CR-SD-09 decided and applied, pull request merged. Real unattended runs stay locked until an isolation ADR (CR-SD-09 4.2b).
+
+| ID | Task | Exec | Output | Acceptance |
+|---|---|---|---|---|
+| A2.1 | Full verification on the tidy tree, on the owner's machine: `tooling/validators/check-agent-setup.sh --with-codex --run-project-hook-tests`, the test harness, `tooling/tests/test-update-agent-setup.sh`, the hook tests; the adapter self-test again only if an adapter file or path changed | OW (commands prepared by CC) | Evidence files under `ai/prep/evidence/` | Validator `fails=0`; harness `fail=0`; update tests all pass; self-test 5 of 5 when it is re-run |
+| A2.2 | Path parity after the moves: every path in the five path lists exists, and every guarded path that exists is listed. Known today: `.github/CODEOWNERS` lists `/ai/approvals/` and `/ai/evidence/`, which do not exist yet | CC (read-only report) + OW (applies) | Parity report | 0 dangling paths, or each one is marked "reserved for T4.2/T4.7" in the list itself |
+| A2.3 | Global parity: the installed files under `~/.claude` and `~/.codex` equal the templates in `tooling/claude/global/` and `tooling/codex/`; Desktop parity; provider and login checks | OW | Validator output | All parity rows pass |
+| A2.4 | Close the open setup records: exact CATALOG rows for CONFLICT-SD-07; a resolution or an accepted-risk record for CONFLICT-SD-08, -09 and -10; the CR-SD-09 amendments of `AK-CORE.md` 24.3, 24.8 and 26.1 as a change request for phase B batch 1; stale rows corrected in `ai/prep/PROBLEM-REGISTER.md` section 7 and `ai/prep/setup-redesign/CRs.md` | CC + OW (decisions) | Updated records | Every record is closed, accepted with a revisit trigger, or handed to a named change request |
+| A2.5 | Owner security actions: rotate the leaked personal access token and write the rotation record (PRB-SD-030); register the SSH signing key on GitHub (BLK-002) | OW | Rotation record; signing key listed | Both records exist; BLK-002 closed |
+| A2.6 | The list of pending owner decisions (`ai/prep/PROBLEM-REGISTER.md` section 7): each remaining entry is decided or deferred with a trigger, as decision cards with the recommendation first | OW | `PD` entries | No undecided entry remains |
+| A2.7 | Draft the ADR that isolates unattended runs, against the unlock conditions of CR-SD-09 4.2b. Real unattended runs stay locked until the owner accepts it; the decision is an entry criterion of AK0 | CC drafts, OW decides in phase B | ADR draft | Draft reviewed independently; options with a weighted matrix |
+| A2.8 | Settings confirmation record: the step 1 exit criteria in a table with their evidence on the tidy tree, and the state of every leftover (A2.4–A2.7) | CC | Confirmation record | The independent reviewer finds evidence for every criterion |
+
+**Exit of A2.** A2.8 stored; no setup item waits for the owner except deferred ones with a trigger.
+
+If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once after pull request 1 and again after the moves.
+
+### 12.3 A3 — AK Default 1.0.1 released and published
+
+**Goal.** Roadmap step 2 is closed by a clean 1.0.1 release (owner decision MP-D-01). AK Default 1.0.0 was released on 14 December 2026 (signed tag `ak-default-v1.0.0`). The work list is `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` and `ai/prep/PROBLEM-REGISTER.md` (design-system rows). No release bar is recorded for 1.0.1; this plan proposes to reuse the bar of 1.0.0 (PD-016: no critical or high finding open), and the owner confirms it before A3.3 (DD-12).
+
+| ID | Task | Exec | Output | Acceptance |
+|---|---|---|---|---|
+| A3.1 | K-01: add every interactive ARIA role to the target selector in `qa/run.ts` | CC/subagent | Fix and negative test | The negative test (a 30 px `role="button"` span) is caught by the gate with the fix and is not caught without it |
+| A3.2 | K-02 and K-04: replace the global allow-list by reviewed exceptions per file and line | CC/subagent | Exceptions file, build gate | The domain-term build gate passes; every exception has a reviewer note |
+| A3.3 | K-06: one `ds-design-auditor` pass on the 64 rewritten cards; fix the findings | CC + `ds-design-auditor` | Auditor report | No critical or high finding open |
+| A3.4 | Records: PRB-DS-008 (replace "Gate. PENDING" in the QA report), PRB-DS-009 (run the negative tests in full and store the results), PRB-DS-003…007 and 021 (confirm closed), PRB-DS-020 and 022; correct the release text that still says "pending owner approval" (`design/ak-default/README.md`, `design/ak-default/governance/governance.md`, `design/ak-default/source/model.ts`) | CC | Updated records | Each item closed with a reference |
+| A3.5 | Version 1.0.1: `source/model.ts`, `node source/build.ts`, changelog, regenerated `SHA256SUMS` | CC | Release candidate | The build is reproducible: two builds give the same checksums |
+| A3.6 | K-07: the full QA gate on the release candidate with `tooling/validators/ds-qa-round.sh` (112 cards) | CC | Gate folder with results | Gate passes; results stored |
+| A3.7 | Independent reviews: `tooling/validators/ds-codex-audit.sh`, `ds-tech-auditor`, `ds-design-auditor` | CX + subagents | Review records | Release bar met |
+| A3.8 | Release: pull request, owner merge, owner release approval, signed tag `ak-default-v1.0.1`, GitHub Release with tarball, `SHA256SUMS` and notes | OW + CC | Tag and release | Tag signature verifies (needs A2.5); release assets match `SHA256SUMS` |
+| A3.9 | Publish: sync the Claude design-system artifact from the signed tag with sha256 proof; the owner uploads the documents skill (`tooling/claude/claudeai/ak-default-documents/SKILL.md`) | CC + OW | Sync record | File count and hashes of the artifact equal the tag |
+| A3.10 | Closure record: the owner decides by card whether K-08 (product-type templates, APCA, device and screen-reader tests) and the fonts question (PRB-DS-017) move to the 2.0 track or to a 1.0.x release; the `00_Guide` generator stays `PLANNED` for T16.2; roadmap step 2 closed | CC + OW | Closure record, `PD` entry, `STATUS.md` | No AK Default item is open without a named home |
+
+**Exit of A3.** A3.8 and A3.9 done; A3.10 stored. The 2.0 track (section 16) may start.
+
+## 13. Phase B — Specification 3.0
+
+**Goal.** The specification says what the R&D decided, in one approved baseline, before the build starts (owner decision MP-D-02). Today the nine documents describe version 2 of AK-Core, and 440 answered decision cards with 22 owner rules sit beside them as `PROPOSED` text (`docs/rd/AK-CORE-RD.md`, `docs/rd/AK-CORE-RD-ROUND2.md` and its three decision registers). Phase B closes that gap through change requests, and then sets the real duration of the build.
+
+### 13.1 Method for every cluster
+
+1. **Verify first.** The open items and findings that the cluster depends on are resolved, or written into the change request as an assumption with a revisit trigger (13.3).
+2. **Draft.** One change-request file per cluster in `docs/change-requests/`, with the next free number and the alias `CR-RD-nn` in the title. Diffs are written against the tidy tree. Decisions that amend an earlier cluster are folded in, so that no text is written twice.
+3. **Independent review.** Codex through `tooling/agents/run-codex-review.sh` on the owner's machine; when Codex is not reachable, the `independent-reviewer` subagent, with the pending Codex review recorded. At most three review rounds (D-RD-110); what is still open after that goes to the owner as a choice.
+4. **Review brief.** One screen for the owner, in the format of rule 2 of section 0.
+5. **Owner decision** per change request, recorded as a `PD` entry. The diff may sit on a pull-request branch for review; it reaches `main` only by the owner's merge, and only then the status becomes `IMPLEMENTED`.
+6. **Version.** Each document touched by a batch gets a new version number and date in its header in the same pull request.
+
+### 13.2 Batches
+
+| Batch | Clusters | Why together | Unlocks |
+|---|---|---|---|
+| 1 | CR-RD-01 agent and security safety; CR-RD-02 lifecycle v3 with CR-RD-07 lifecycle v4 (backend before any UI, architecture approval, `UI-APPROVED`); CR-RD-15 delivery machine (pull-request pipeline, review brief); the change request that amends the no-merge rules for step 1b; the CR-SD-09 amendments from A2.4; the AK-PREP text of `AK-CORE.md` and `readme.md` (MP-C-09) and the change-request location (MP-C-08) | Lifecycle v3 and v4 edit the same Parts (2, 26, Appendix A); the pipeline and the safety rules define how every later batch is reviewed and merged | S1b (section 14) |
+| 2 | CR-RD-03 quality bar; CR-RD-12 agent operation, multi-model work and self-learning; CR-RD-13 part 2 (developer experience, file-size limits, generators, `STATUS.md` generator); CR-RD-10 security and privacy, round 2 | Rules and checks that the bootstrap stage AK3 builds | AK3 scope |
+| 3 | CR-RD-04 data and runtime hygiene; CR-RD-05 product features; CR-RD-06 mobile; CR-RD-08 in-product AI agent (K29); CR-RD-11 performance, motion, mobile and desktop; CR-RD-16 run-time configuration (Paymob and Kashier first, feature switches from the admin dashboard) | Kernel and product content of AK4–AK7 | AK2 architecture scope |
+| 4 | CR-RD-09 operations with the production server first; CR-RD-14 client lifecycle, documents, page map, go-to-market and kernel distribution; the document standards (roadmap step 3); the page-map prompt standards and one master prompt per platform (roadmap step 4); the plan baseline 3.1 | Everything that describes a client project from intake to hypercare; the plan is re-baselined last, when all work is known | CP-5 |
+
+The batches group the clusters by the specification Parts they edit and keep the spirit of D-RD-066 (agents and security first, then quality and data, then product and mobile). The drafting sequence differs from the cluster order written in `docs/rd/AK-CORE-RD-ROUND2.md` section 10; the differences are recorded as MP-C-03 in section 19.
+
+### 13.3 Tasks
+
+| ID | Task | Exec | Output | Acceptance |
+|---|---|---|---|---|
+| B0.1 | Verify-first list: for each cluster, resolve or schedule its open items (OI-01…OI-11, OI-13…OI-18, OI-20, OI-21) and every finding F-01…F-22 of the R&D whose label is not `VERIFIED`. The vendor facts of Paymob and Kashier (webhooks, refunds, recurring payments, test mode) are read from the full vendor documentation, with date and confidence label | CC + research subagents | One "verified inputs" note per cluster | Each item is `VERIFIED` with source and date, or stated in the change request as an assumption with a revisit trigger |
+| B0.2 | Codex review of the R&D round-2 files on the owner's machine (pending since the R&D closed); findings dispositioned | OW + CC | Review record under `ai/prep/reviews/` | No blocker open |
+| B0.3 | Record alignment: the R&D supplement gets the note that the merge pipeline is roadmap step 1b (MP-C-04) | CC | Regenerated R&D supplement | The supplement and `ai/prep/HANDOFF.md` say the same |
+| B1 | Batch 1: draft, review, brief, owner decisions, apply | CC + subagents, CX, OW | Change requests, `PD` entries, new document versions | Method 13.1 complete for each cluster; reference checker passes |
+| B2 | Batch 2, same method | as B1 | as B1 | as B1 |
+| B3 | Batch 3, same method. Spikes named in the decisions (Orval client, AI SDK, desktop shell, Valkey 9.x queue test) are scheduled as plan tasks, not run here | as B1 | as B1 | as B1 |
+| B4 | Batch 4, same method | as B1 | as B1 | as B1 |
+| B4.1 | Roadmap step 3, document standards: one standard per document type (client file, BRS, PRD, SRS, TRD, ADR) with its structure, required IDs, quality checklist and a filled generic sample, as specification text inside CR-RD-14 and CR-RD-02 | CC + subagents | Standards text; samples | Independent review passes; the owner decides with the batch; the templates are built at T5.6 and T5.7 |
+| B4.2 | Roadmap step 4, page-map prompt standards: the prompt core, its adapters and one master prompt per platform profile (D-RD-121 to D-RD-123), as specification text inside CR-RD-14 | CC + subagents | Standards text; master prompts | Independent review passes; the owner decides with the batch; the page-map builder and the trial pages are built in AK6 |
+| B5 | Decide the ADR that isolates unattended runs (from A2.7) | OW | Accepted ADR, or the recorded decision to keep runs attended | Entry criterion of AK0 is settled |
+| B6 | Plan baseline 3.1: every work package of section 15 gets a three-point estimate; the stage tables of section 6 are regenerated with the new tasks; week numbers, milestones and the critical path are recomputed; the forecast of section 18 is replaced. The same change request amends every document that states the 24-week window (MP-C-05): BRS (CON-10, AS-07, RK-01), PRD, TRD (TR-03), `AK-CORE.md` Part 28 and decision D4, `readme.md` | CC, reviewed by CX | Change request for plan version 3.1.0 and the listed documents | Every approved change request maps to at least one task; every new task has an acceptance check and requirement IDs; the estimate sums are shown; no document states a duration that differs from the plan |
+| B7 | **Owner checkpoint CP-5:** approve specification 3.0 as the input of AK0, and decide the committed duration and scope from the B6 forecast (keep everything inside 1.0, or use the descoping order of 7.1, or stage the release) | OW | `PD` entry | Decision recorded; the Codex review of every batch is recorded, or the owner accepts each pending one by name |
+| B8 | PREP-10: write `ai/PROGRESS.json` (`akBuild.stage = "AK0"`) and `ai/HANDOFF.md`, re-baseline the truth table of section 11, freeze `ai/prep/` as decided in CR-029 (the owner applies the edits to the protected files that name `ai/prep/`) | CC + OW | State files | MP-ORCH starts AK0 from `ai/HANDOFF.md` on a clean session |
+
+**Exit of phase B.** CP-5 recorded and PREP-10 done. AK-PREP is closed; the build starts at AK0 with the audit of specification 3.0.
+
+Estimated size of phase B (INFERENCE, not measured): four to eight weeks. The limiting resource is the owner's review time: about 16 change requests at 30 to 90 minutes each with a review brief, 8 to 24 hours in total.
+
+## 14. Step 1b — Merge pipeline
+
+**Goal.** Agents read, review and merge pull requests in the AK-Core repository under fixed conditions, and the owner is asked only for what needs a human (owner rule D-RD-419). The owner made this a separate roadmap step 1b after step 1 (MP-C-04).
+
+**Entry.** Step 1 closed (done, pull request 7) and A2 confirmed. CR-RD-15 approved (batch 1). A change request approved that amends the rules which forbid agents to merge today (drafted in batch 1): the global safety rules and the operating model sourced from `tooling/claude/global/`, the roles table in `AGENTS.md`, and CR-SD-09 4.2a (unattended runs are local only). `AGENTS.md` rule 4 does not change: agents never approve gates. The sandbox placeholder files for `.github/workflows/` and similar paths, which are excluded locally in the owner's clone, are removed outside the sandbox before the first workflow is added.
+
+**Timing.** S1b is not an entry criterion of AK0. It must be live before AK3; until then the owner merges.
+
+| ID | Task | Exec | Output | Acceptance |
+|---|---|---|---|---|
+| S1b.0 | Decide how each cross-model review runs without the owner's machine: the vendors' own GitHub integrations are the candidates (R&D findings F-15 to F-18, `PARTIALLY_VERIFIED`). The vendor documentation is read again with date and label; personal sign-in tokens are not placed in CI (D-RD-477). If a review can run only on the owner's machine, S1b delivers the checks and the hold, and automatic merge stays off | CC + research subagent | Decision note with sources | Each reviewer has a documented, supported way to run, or the limit is recorded |
+| S1b.1 | Workflows for the checks that exist today: Markdown lint, reference checker, JSON and YAML parse, shell lint, hook tests, review-record check. Secret scanning with push protection. Actions pinned by commit, least-privilege token, no secrets for pull requests from forks (D-RD-439, D-RD-477). The code checks of D-RD-439 (tests, type check, dependency scan) join at T3.4 | CC drafts, OW applies (`.github/workflows/` is a protected path) | Workflow files | Each check fails on a seeded defect and passes on `main` |
+| S1b.2 | Cross-model review as a required check, with a separate bot identity (D-RD-424, D-RD-425). The check is posted by the reviewing vendor's own identity; a file written in the pull request never counts as the review | CC drafts, OW applies | Review workflow | A pull request without the other model's check cannot merge; a forged review file does not satisfy the check |
+| S1b.3 | Branch protection: required checks, squash merge, automatic merge when the checks and the review pass (D-RD-423, D-RD-442). Protected-path hold: a pull request waits for the owner when it touches a path of D-RD-440 (agent instructions and hooks, CI workflows, security configuration, payment and permission code, data deletion) or, by the change-control rule, a specification file, a change request or a gate record, or the implementation of a check (`tooling/validators/`, `tooling/agents/`, hook tests, lint configuration). `.github/CODEOWNERS` is narrowed to the hold list, because its catch-all rule would hold every pull request. A kill switch turns automatic merge off in one step | OW | Branch protection settings, `CODEOWNERS`, evidence export | Settings exported to `ai/prep/evidence/`; the kill switch is exercised once |
+| S1b.4 | Safety nets: automatic revert when `main` turns red (D-RD-443), handling of idle pull requests (D-RD-449), agents triggered by a comment of the owner or the bot only (D-RD-445) | CC drafts, OW applies | Workflow files | Each net is exercised once in the dry run |
+| S1b.5 | Owner channel: the one-screen review brief and the immediate alert for every pull request that waits for the owner (D-RD-471, D-RD-528) | CC | Brief template, alert rule | The dry-run pull request on a protected path produces the brief and the alert |
+| S1b.6 | Dry run with trial pull requests. Positive: a trivial documentation change, a normal change, a change on a protected path. Negative: a pull request from a fork, a pull request with a forged review record, a pull request that edits one of its own checks | CC + OW | Dry-run record | The first two merge without the owner; the third waits for the owner; none of the negative ones merges or receives a secret |
+
+**Exit.** S1b.6 recorded. From then on the owner reviews only held pull requests and gates. T3.4 (CI in AK3) extends the same workflows with the code checks; it does not build a second pipeline.
+
+Client repositories keep a different path: the agents prepare, check and brief, and the owner merges by hand (D-RD-504).
+
+## 15. Phase C — The build, with the R&D work packages
+
+The build keeps the stages, gates and task tables of sections 3–6. They are the baseline backlog of version 2.0.0. The R&D adds the work packages below. A package enters a stage only when its change request is approved (phase B); B6 then turns it into tasks `T<week>.<n>` in the stage tables.
+
+Sizes are rough orders of magnitude in working days on the critical lane. For WP-01…WP-06 they are the R&D estimates (`docs/rd/AK-CORE-RD.md` section 14, INFERENCE). For WP-07…WP-16 the R&D gave no estimate (OI-17); the numbers are this plan's first judgement from the deliverable lists (INFERENCE, low confidence) and are replaced at B6.
+
+| Package | Cluster | Main deliverables | Kind | Lands in | Size (days) |
+|---|---|---|---|---|---|
+| WP-01 | CR-RD-01 | Run caps and stops, isolated run environment, dependency admission, destructive-command rules, test-integrity job, K01 hardening | Tooling + kernel | AK3–AK4 | 8–11 |
+| WP-02 | CR-RD-02 | State machine v3, automated-gate records, feature ledger, fast lane, debt register, intake and handover pack | Tooling | AK1–AK3 | 5–7 |
+| WP-03 | CR-RD-03 | Strict compiler and lint rules, boundaries, diff coverage, mutation threshold, performance thresholds per pull request, size limits | Tooling | AK3–AK4 | 6–8 |
+| WP-04 | CR-RD-04 | Migration safety, database health, partitioning and purge, cache helper, scheduler rules, event-schema checks | Kernel | AK4–AK5 | 6–9 |
+| WP-05 | CR-RD-05 | Real-user monitoring, AI disclosure component, crawler policy, cache presets, script catalog, cookieless analytics | Kernel | AK5–AK7 | 6–9 |
+| WP-06 | CR-RD-06 | Version skew and forced upgrade, update safety policy, store-readiness checklist | Kernel | AK7 | 3–6 |
+| WP-07 | CR-RD-07 | State machine v4 with the architecture stop and `UI-APPROVED`; backend-gate checks (traceability, journey scenarios, authorization matrix, schema fuzzing); hash freeze; API collection and Swagger UI; UI-only build with mock transport and protected preview; generated client and contract tests | Tooling | AK3 (gates), AK4–AK5 (backend gate), AK7 (UI-only build) | 12–18 |
+| WP-08 | CR-RD-08 | K29 agent: provider port, tool registry, retrieval with citations, model switching and economy mode, budget caps and cost dashboard, guardrails, memory and persona, eval harness | Kernel | AK5 (T14.2), AK7 (interface) | 15–22 |
+| WP-09 | CR-RD-09 | Helper-service adapters with a configuration-only switch, backup contract with off-server copy and restore tests, isolated staging, monitoring with external heartbeat, readiness checklist | Kernel + tooling | AK5 (adapters), AK8 | 8–12 |
+| WP-10 | CR-RD-10 | Cookie sessions and bound tokens, admin second factor with recovery, field-level encryption, upload scan, threat model, compliance evidence file | Kernel + tooling | AK2 (threat model), AK4–AK5 | 8–12 |
+| WP-11 | CR-RD-11 | Size and timing budgets, rendering mode by page type, two Valkey instances, time-ordered keys, desktop shell, mobile update and offline rules, load tests by tier | Kernel + tooling | AK4, AK7, AK8 | 12–18 |
+| WP-12 | CR-RD-12 | Unattended profile with three streams and an integrator, model roles and benchmark, review rules, self-learning loop with lesson files and ageing checks, AI-native checkers | Tooling | AK3–AK4 | 8–12 |
+| WP-13 | CR-RD-13 | Structure (delivered in A1), generated indexes, module pages, dev container, `ak doctor`, daily `ak` commands, guard messages, developer documents, `STATUS.md` generator, clean-machine test | Tooling | AK3–AK4, AK9 | 6–9 |
+| WP-14 | CR-RD-14 | Proposal and requirement packs, page-map HTML with master prompts per platform, design scorer, client-file checks, zone-based `ak sync` with signed release bundle, legal template set | Tooling + kernel | AK4 (templates), AK6 (page map), AK8 (`ak sync`), AK9 | 12–18 |
+| WP-15 | CR-RD-15 | Pipeline (delivered in S1b), internal reference project, portfolio page with capacity indicator, five delivery numbers, closing checklist | Tooling | AK3, AK4 exit, AK9 | 6–9 |
+| WP-16 | CR-RD-16 | Payment interface with conformance tests, Paymob and Kashier adapters, gateway choice and keys in the dashboard, subscriptions, reconciliation, refunds, fraud rules in review-only mode, feature switches with two authority levels | Kernel | AK4 (K07 switches), AK5 (K27, T13.3) | 12–18 |
+
+Rules for the build that this version adds to section 1:
+
+1. **Stage entry re-plan.** At the entry of each stage the Orchestrator regenerates that stage's task table from the approved specification and the measured throughput, and the owner sees the change in the phase summary.
+2. **Internal reference project.** An internal reference project (no client, no client data) receives every kernel release first (D-RD-431). This plan proposes to start it at R1 and to keep it deployed on the AK-Core staging server (D0.3), as the standing proof that the kernel can carry a product; it feeds section 17. Tasks: REF.1 define its scope at the `AK-KERNEL-CORE` phase summary (a small generic product on the core modules; later payments, the in-product agent and one gated module per release); REF.2 create it with `ak init` at R1; REF.3 update it at every release and record the time and the defects. Rough size: 5–10 days in lane C over the build (INFERENCE).
+3. **Spikes first.** A spike named by a decision runs at the start of the stage that needs it, and its result is recorded before dependent tasks start.
+4. **Run mode.** Agents run unattended between owner gates only after the isolation ADR is accepted (B5); until then runs are attended.
+
+## 16. Track T-DS — AK Default 2.0
+
+Owner decision MP-D-01: AK Default 2.0 runs beside phases B and C and is released before the entry of AK6, so that the design pipeline and the frontend kernel are built once, on 2.0. Maintaining the design system is not design-track work (`AGENTS.md` rule 1), so it does not wait for `DATA_FROZEN`. The content is decided in the R&D rounds R2-34 and R2-37 (D-RD-437, D-RD-490…D-RD-502, D-RD-505, D-RD-506) and stays `PROPOSED` until the design system's own change requests are approved (CONFLICT-RD-49).
+
+| ID | Task | Exec | Output | Acceptance |
+|---|---|---|---|---|
+| DS2.1 | Scope and change request for 2.0: character, light and dark from the start, Arabic and right-to-left as first class, twelve core page patterns, motion rules, illustration style, typefaces, chart tokens, token-only client themes | CC | Change request for `design/ak-default/` | Owner decision recorded |
+| DS2.2 | Reference set: capture the ten reference products of D-RD-506 with dated screens. They are comparison references only; nothing is copied from them | CC | Reference record | Each capture has a date and a source |
+| DS2.3 | Build in three owner review batches (D-RD-502): foundations and tokens; components and states; page patterns and reference pages | CC + subagents | Release candidates per batch | Independent technical and design audits pass per batch |
+| DS2.4 | Quality rule: key patterns score at least 92, the others at least 90, and no pattern loses the blind comparison against the reference products (D-RD-496, D-RD-505). The scoring rubric is fixed in DS2.1 and applied by the auditors that exist today; the automated scorer of WP-14 re-scores the patterns in AK6 | `ds-design-auditor`, CX | Score record | Scores stored with the rubric and the method |
+| DS2.5 | Migration guide and transforms from 1.x; fixes for 1.x for six months (D-RD-501) | CC | Guide | A 1.0.1 sample document migrates with the transforms |
+| DS2.6 | Release 2.0.0: owner approval, signed tag, GitHub Release, artifact sync with proof | OW + CC | Tag and release | Same checks as A3.8 and A3.9 |
+
+**Deadline.** DS2.6 before the entry of AK6. If the track is late, AK6 does not start on 1.0.1; the owner decides at the `AK-KERNEL-FULL` phase summary. The track is not sized yet: DS2.1 gives its estimate, and it uses owner review time and agent quota beside the build (section 18).
+
+## 17. Phase D — Ready for real projects
+
+Section 10 defines when release 1.0 is ready. This section defines the wider claim the owner asked for: AK-Core can be used to produce projects at full strength. The items come from R&D decisions and become binding with their change requests (phase B).
+
+How a proof is closed: the Orchestrator runs it at the gate named in the last column, the independent reviewer checks it, and the record is stored under `ai/evidence/readiness/RP-nn/`. Phase D closes when every row has a record and the owner writes one closing decision ("ready for projects"). That decision is an owner checkpoint, not an AK gate, until CR-RD-15 defines it.
+
+| ID | Proof | Source | Checked at |
+|---|---|---|---|
+| RP-01 | A first deployment from an empty folder takes at most 60 minutes in total and 15 minutes of owner time | D-RD-322 | `AK-KERNEL-CORE`, again at `AK-1.0` |
+| RP-02 | A new developer sets up in 30 minutes or less and merges a change on day one | D-RD-378 | `AK-BOOTSTRAP`, again at `AK-1.0` |
+| RP-03 | Clean-machine test by a receiving developer, including the mode without agents | D-RD-391 | `AK-1.0` |
+| RP-04 | The internal reference project is deployed on the staging server from the released kernel and received every kernel release first (REF.1–REF.3) | D-RD-431; section 15 rule 2 (this plan's proposal) | Each release from R1 |
+| RP-05 | The merge pipeline is live; client repositories use the hand-merge path | D-RD-423, D-RD-504 | S1b, `AK-BOOTSTRAP` |
+| RP-06 | The lifecycle with its owner stops runs end to end on the sandbox: intake, documents, architecture approval, complete backend, page map and design, UI-only build with one client approval, integration, verification, staging and launch | Lifecycle v4 (CR-RD-07) | `AK-READY` |
+| RP-07 | Paymob and Kashier pass the payment conformance tests in their sandboxes; the gateway is chosen and configured in the admin dashboard | D-RD-507, D-RD-509, D-RD-514 | `AK-KERNEL-FULL` (backend), `AK-FRONTEND` (dashboard) |
+| RP-08 | Every optional feature can be switched on and off in the admin dashboard, with dependency refusal and kept data | D-RD-508 | `AK-FRONTEND` |
+| RP-09 | Kernel distribution: signed release bundle and zone-based `ak sync`, one pull request per release | D-RD-318, D-RD-331 | `AK-READY` |
+| RP-10 | Kernel reuse is a blocking gate in a project | D-RD-330 | `AK-READY` |
+| RP-11 | `STATUS.md` is generated in AK-Core and in a new project, with a freshness check | D-RD-524 | `AK-BOOTSTRAP` |
+| RP-12 | The five delivery numbers and the portfolio page with the capacity indicator exist and are filled by the reference project | D-RD-434, D-RD-487, D-RD-488 | `AK-1.0` |
+| RP-13 | The four core developer documents are in the release | D-RD-383 | `AK-1.0` |
+| RP-14 | Client-facing files never say that AI produces the work and never contain development cost; the word-list check blocks a violation | D-RD-418, D-RD-467 | `AK-READY` |
+| RP-15 | AK Default 2.0 is released and the frontend kernel is built on it | MP-D-01 | `AK-DESIGN` |
+| RP-16 | Start rehearsal: the owner starts a new empty project from release 1.0 and takes it through intake, the foundational documents and the first deployment, using only the released tools and guides; every gap becomes a 1.0.x issue | Plan 7, item 1; D-RD-320 | After `AK-1.0`, before the first client project |
+
+After phase D the first client project starts from the release (D-RD-320). A module is called field-proven only after a project reached production with it (D-RD-328); that label is earned in client projects and is not a condition of phase D.
+
+## 18. Forecast and re-baseline
+
+No date is promised in this version. The numbers below show the order of magnitude, so that the owner sees it before CP-5.
+
+| Component | Days | Source and label |
+|---|---|---|
+| Build baseline of version 2.0.0 (AK0–AK9) | 107–133 | Stage cards of section 6. The upper end already exceeded the about 125 days available before week 25 (section 7.1) |
+| WP-01…WP-06 | 34–50 | `docs/rd/AK-CORE-RD.md` section 14, INFERENCE |
+| WP-07…WP-16 | 99–148 | Section 15, INFERENCE, low confidence |
+| Total on the build lanes | 240–331 | Sum |
+| Internal reference project | 5–10 | Section 15 rule 2, INFERENCE; lane C |
+| S1b merge pipeline | 3–5 | INFERENCE; before AK3, off the critical lane |
+| Track T-DS, AK Default 2.0 | Not sized | DS2.1 gives the estimate; parallel, but it uses owner review time and agent quota |
+
+The R&D used this rule of thumb (`docs/rd/AK-CORE-RD.md` section 15, INFERENCE): weeks beyond 24 ≈ (8 + added days) ÷ 5. The rule starts from the upper end of the 2.0.0 baseline (133 days, 8 more than the capacity). The added days are 133–198 (WP-01…WP-16). Dividing the whole range 240–331 by five gives week 48 to week 66, which agrees with the serial row below.
+
+| Case | Assumption | Build duration from the start of AK0 |
+|---|---|---|
+| Serial | All added work runs on the critical lane | About week 52 to week 65 |
+| Three streams | About 40% of the added work (tooling packages) runs in lanes B and C beside the kernel work | About week 42 to week 50 |
+
+Both rows are INFERENCE with low confidence. They do not include phases A and B (INFERENCE: A one to two weeks of agent work plus the owner's steps; B four to eight weeks), the reference project or track T-DS.
+
+What this means for the main goal: version 2.0.0 promised a first client project after week 24. With every round-2 addition inside 1.0 (D-RD-413) and all 30 modules before the first client project (D-RD-320), the first client project moves to about ten to fifteen months after the start of AK0. That is risk PR-10. The decisions stand; the owner sees the sized forecast at CP-5 and may then keep everything inside 1.0, use the descoping order of 7.1 and a ranked list of the additions (recommended in `docs/rd/AK-CORE-RD-ROUND2.md` section 5, row D-RD-413), or stage the release.
+
+Re-baseline rules:
+
+1. **CP-5** replaces this section with three-point estimates per work package and a committed range (B6).
+2. **From the exit of AK3** the forecast uses measured throughput (Monte Carlo, section 1), every Friday.
+3. **At every gate** the phase summary shows the forecast against the committed range. If the 85% forecast passes the committed end, the owner decides scope at that gate (PR-01, PR-10).
+4. **Throughput levers**, in the order they are used: more parallel streams within the run limits (three, up to six on a machine with 16 or more cores, D-RD-109); minimum slices per module (7.1); the descoping order (7.1). Security, authorization tests, data integrity, accessibility, evidence and gates are never descoped.
+
+## 19. Plan-level conflicts, assumptions and open decisions
+
+Conflicts found while writing version 3.0.0. Each has a proposed resolution; none is resolved silently.
+
+| ID | Conflict | Evidence | Resolution in this plan |
+|---|---|---|---|
+| MP-C-01 | File moves now (owner direction of 19 December 2026) against "moves in AK0" (D-RD-366) and against the layout of `AK-CORE.md` 3.1 | Owner message 03:21Z; `docs/rd/AK-CORE-RD-ROUND2-DECISIONS-3.md` D-RD-366; `AK-CORE.md` 3.1 | The later owner direction sets the time (PD-018). Moves that change 3.1 still wait for CR-029 and the owner's decision on it (A1.6–A1.8) |
+| MP-C-02 | The owner roadmap of 18 December puts the document standards (step 3) and the page-map prompt standards (step 4) before the plan (step 5); the owner asked for the plan now | `ai/prep/HANDOFF.md` roadmap; owner message 03:21Z | The plan is written now. Steps 3 and 4 are scheduled in phase B batch 4; their tools are built in AK4 and AK6 |
+| MP-C-03 | The batch order of 13.2 differs from the cluster order of `docs/rd/AK-CORE-RD-ROUND2.md` section 10 (01–06, then 12 with 15, then 07, 13, 10, 09, 08, 11, 14, 16) | Section 10 of the supplement | The batches group clusters by the Parts they edit. Differences from section 10: CR-RD-07 is drafted with CR-RD-02 (same Parts); CR-RD-15 moves to batch 1 (it unlocks S1b) and is separated from CR-RD-12; the structure part of CR-RD-13 moves to A1 (owner direction); CR-RD-10 is drafted before CR-RD-04…06; CR-RD-08, 11 and 16 are drafted before CR-RD-09. No cluster is dropped and all are approved before AK0 (MP-D-02), so only the drafting sequence changes |
+| MP-C-04 | D-RD-447 says the merge pipeline is built together with the closing of the setup; the setup records say the owner made it a separate step 1b | `ai/prep/HANDOFF.md` roadmap item 1b (on `main` since pull request 7). PARTIALLY_VERIFIED: the record was read; the owner's answer itself was given in the setup thread | Section 14 follows step 1b. B0.3 aligns the R&D supplement |
+| MP-C-05 | The fixed baseline of about 24 weeks no longer matches the decided scope | D-RD-320, D-RD-413, CONFLICT-RD-32, finding F-11. The same window is stated outside the plan: `AK-CORE-BRS.md` CON-10, AS-07 and RK-01; `AK-CORE-PRD.md` release table; `AK-CORE-TRD.md` TR-03; `AK-CORE.md` Part 28 and decision D4; `readme.md` | The plan does not own those statements. CON-10 stays the recorded constraint until the CP-5 change request amends all of them (B6). This version only reports that the forecast cannot meet it, and gives a labelled forecast (section 18) |
+| MP-C-06 | D0.2 said "private repository"; the repository is public by the owner's choice | CONFLICT-PREP-017; D-RD-444; GitHub API read on 19 December 2026 | D0.2 text corrected in this version |
+| MP-C-07 | Section 1 named `ai/evidence/` for every gate, while T4.2 says the records of AK0–AK3 sit in `ai/evidence-staging/` | Sections 1 and 6 of version 2.0.0 | Section 1 corrected in this version |
+| MP-C-08 | `AK-CORE.md` Appendix A names `docs/changes/CR-*.yaml`; the practice is `docs/change-requests/CR-nnn-<slug>.md` with other classes and statuses | `AK-CORE.md` Appendix A; `docs/change-requests/README.md` | Not changed here. It goes into batch 1 with the lifecycle clusters |
+| MP-C-09 | `AK-CORE.md` (Parts 26 and 28, vocabulary decision T9) and `readme.md` describe AK-PREP with checkpoints CP-1…CP-4 and task IDs `PREP-nn` only; this plan adds checkpoint CP-5 and the task series A, S1b and B inside AK-PREP | `AK-CORE.md` Part 26 ("closes through owner checkpoints CP-1…CP-4"), Part 28 stage table, decision T9; `readme.md` getting-started step 4; plan sections 3 and 6 (rows of 2.0.0, kept) | The plan owns the execution sequence and its task IDs (`AK-CORE.md` Part 0), so the new series are defined here. The checkpoint list and the vocabulary in `AK-CORE.md` and `readme.md` are amended in batch 1; until then those texts describe the original AK-PREP |
+
+Assumptions:
+
+| ID | Assumption | If it fails |
+|---|---|---|
+| MP-A-01 | The owner works on AK-Core full time (section "Capacity" of the header) and answers a review brief within one working day | Phase B and every gate stretch; the forecast is recomputed |
+| MP-A-02 | Codex is reachable only on the owner's machine; reviews from cloud sessions use the `independent-reviewer` subagent with the Codex review recorded as pending | More owner-machine steps per batch |
+| MP-A-03 | Personal subscriptions carry the unattended load of three streams (D-RD-342) | Fewer streams; the "three streams" row of section 18 does not hold |
+
+Open decisions are listed in section 9 (DD-09…DD-12).
