@@ -528,7 +528,7 @@ for f in "${SCOPES[@]}"; do
   m10="$(jq -r '.permissions.defaultMode // empty' "$f" 2>/dev/null)"
   case "$m10" in auto|bypassPermissions|dontAsk) d10+=("defaultMode=$m10 in a settings scope ($(opaque "$f"))");; esac
 done
-for f in tooling/agents/run-unattended.sh tooling/agents/unattended-permission.sh; do
+for f in tooling/agents/run-unattended.sh tooling/agents/unattended-permission.sh tooling/agents/unattended-guard.sh; do
   [[ -f "$REPO/$f" && -x "$REPO/$f" ]] || d10+=("$f missing or not executable")
 done
 jq -e '(.max_budget_usd | type == "number" and . > 0) and (.max_turns | type == "number" and . > 0 and floor == .)
@@ -547,7 +547,7 @@ grep -qxF '^\.github/workflows/' "$PROJ/.claude/hooks/protected-paths.conf" 2>/d
   || p10+=("user settings lack permissions.disableBypassPermissionsMode=disable (installer --update, CR-SD-09 4.3)")
 if (( ${#d10[@]} )); then r AC-10 FAIL "${d10[*]}"
 elif (( ${#p10[@]} )); then r AC-10 PENDING "launcher, hook and budget present; no auto/bypass/dontAsk default; open: ${p10[*]}"
-else r AC-10 MANUAL "launcher, hook and budget present; no auto/bypass/dontAsk default; agent Edit/Write of workflows denied; bypass disabled. Not checked here: main protected on GitHub and workflows without secrets (the launcher checks both and withholds the push grant otherwise). Live: tooling/agents/run-unattended.sh --dry-run, then one headless run that calls tooling/agents/run-codex-review.sh on a fixture and stores a schema-valid review"; fi
+else r AC-10 MANUAL "launcher, guard, approver and budget present; no auto/bypass/dontAsk default; agent Edit/Write of workflows denied; bypass disabled. Unattended runs are local only (CR-SD-09 4.2a): no push or PR; the launcher compares origin refs after each invocation. Live: tooling/agents/run-unattended.sh --dry-run, then one headless run that calls tooling/agents/run-codex-review.sh on a fixture and stores a schema-valid review"; fi
 
 # AC-09 — Desktop parity: needs a Desktop Code tab session.
 r AC-09 MANUAL "from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file"
