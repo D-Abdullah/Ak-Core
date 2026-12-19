@@ -108,21 +108,21 @@ Research: RD-R24, RD-R25.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
-| D-RD-332 | Deprecated APIs | Any new use fails CI; existing uses sit on a list that can only shrink | Card posted, not answered yet (recommended option shown) |
-| D-RD-333 | Weak or default secrets | A CI check against the known weak-secret list, and the application refuses to start outside local development with a weak or short secret | Card posted, not answered yet (recommended option shown) |
-| D-RD-334 | Similarity to open-source code | Licence check of dependencies at every release; code-similarity scan at release for Standard and Enterprise, with the report in the handover file | Card posted, not answered yet (recommended option shown) |
-| D-RD-335 | Silent fallbacks and swallowed errors | Blocking lint in all code: every catch rethrows or returns a typed error; every fallback value needs a comment with the requirement ID | Card posted, not answered yet (recommended option shown) |
-| D-RD-336 | Accessibility checker | Runs while the agent builds each component and page (at most three rounds) and again in CI | Card posted, not answered yet (recommended option shown) |
-| D-RD-337 | Excess explanatory comments | Lint removes known patterns; the comment ratio is reported as a warning; reviewers delete 'what' comments and keep 'why' comments | Card posted, not answered yet (recommended option shown) |
-| D-RD-338 | Webhook and payment code | Agents use the kernel components only. Custom code is banned by lint, and the conformance tests are a gate condition | Card posted, not answered yet (recommended option shown) |
-| D-RD-339 | Infrastructure and deployment files | Agents change values in kernel templates only and propose the change as a PR with a policy check; a human applies it | Card posted, not answered yet (recommended option shown) |
-| D-RD-340 | Provenance of AI-written code | Commit trailers (agent, model, task ID), a per-cycle defect report by origin, and an AI-use record per release for the client | Card posted, not answered yet (recommended option shown) |
-| D-RD-341 | Twenty catalog items without a confirmed source | Adopted now as engineering rules with one checker each (time zones, money rounding, RTL and others); no extra research | Card posted, not answered yet (recommended option shown) |
-| D-RD-342 | AI accounts for client work | Commercial accounts (team, enterprise or API) for client work; personal subscriptions for internal experiments. Needs confirmation against the vendors' terms | Card posted, not answered yet (recommended option shown) |
-| D-RD-343 | Telling the client about AI use | Always: a short 'how we use AI' paragraph in every proposal | Card posted, not answered yet (recommended option shown) |
-| D-RD-344 | Source of MCP servers, skills and plugins | The repository allowlist only, pinned by version and content hash. No marketplace in governed sessions; updates by CR | Card posted, not answered yet (recommended option shown) |
-| D-RD-345 | AI agents in CI for client projects | Allowed on events from collaborators only, with a read-only token and no secrets in the job | Card posted, not answered yet (recommended option shown) |
-| D-RD-346 | Limit on work waiting for owner review | No new wave starts while the waiting work exceeds 4 hours of owner time | Card posted, not answered yet (recommended option shown) |
+| D-RD-332 | Deprecated APIs | Any new use fails CI; existing uses sit on a list that can only shrink | Recommended |
+| D-RD-333 | Weak or default secrets | A CI check against the known weak-secret list, and the application refuses to start outside local development with a weak or short secret | Recommended |
+| D-RD-334 | Similarity to open-source code | Licence check of dependencies at every release; code-similarity scan at release for Standard and Enterprise, with the report in the handover file | Recommended |
+| D-RD-335 | Silent fallbacks and swallowed errors | Blocking lint in all code: every catch rethrows or returns a typed error; every fallback value needs a comment with the requirement ID | Recommended |
+| D-RD-336 | Accessibility checker | Runs while the agent builds each component and page (at most three rounds) and again in CI | Recommended |
+| D-RD-337 | Excess explanatory comments | Lint removes known patterns; the comment ratio is reported as a warning; reviewers delete 'what' comments and keep 'why' comments | Recommended |
+| D-RD-338 | Webhook and payment code | Agents use the kernel components only. Custom code is banned by lint, and the conformance tests are a gate condition | Recommended |
+| D-RD-339 | Infrastructure and deployment files | Agents change values in kernel templates only and propose the change as a PR with a policy check; a human applies it | Recommended |
+| D-RD-340 | Provenance of AI-written code | Commit trailers (agent, model, task ID), a per-cycle defect report by origin, and an AI-use record per release for the client | Recommended |
+| D-RD-341 | Twenty catalog items without a confirmed source | Not adopted yet: a second research round looks for sources first; each of the twenty items becomes a rule with a checker only after that pass | **Owner's own choice** |
+| D-RD-342 | AI accounts for client work | Personal subscriptions (Max and Pro) for all work, client work included, with a statement to the client that the vendor's warranty does not pass to them. UNVERIFIED against the vendors' current terms | **Owner's own choice** |
+| D-RD-343 | Telling the client about AI use | Only when the client asks or when the contract requires it | **Owner's own choice** |
+| D-RD-344 | Source of MCP servers, skills and plugins | The repository allowlist plus marketplace items after a recorded review | **Owner's own choice** |
+| D-RD-345 | AI agents in CI for client projects | Allowed on events from collaborators only, with a read-only token and no secrets in the job | Recommended |
+| D-RD-346 | Limit on work waiting for owner review | No new wave starts while the waiting work exceeds 4 hours of owner time | Recommended |
 | D-RD-347 | Retention of run logs, reviews and evidence | Warranty period plus 3 years, and at least 5 years | Card posted, not answered yet (recommended option shown) |
 | D-RD-348 | Upgrading agent tools and models | Pinned per project. Upgrade by CR after the benchmark passes on a trial copy; security fixes use a fast path | Card posted, not answered yet (recommended option shown) |
 
@@ -213,7 +213,7 @@ Research: RD-R29.
 
 ## R2-26 — Follow-ups from the independent review and from owner choices
 
-Research: Review RV2-03..08, RV2-11; D-RD-320.
+Research: Review RV2-03..08, RV2-11; owner choices in R2-20 and R2-21.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
@@ -225,5 +225,8 @@ Research: Review RV2-03..08, RV2-11; D-RD-320.
 | D-RD-411 | Assistant memory lifetime | Entries expire 6 months after last use. A notice at the first save; sensitive data is not stored; evaluation cases are cleaned of names | Card posted, not answered yet (recommended option shown) |
 | D-RD-412 | Preview feedback button | Works on the owner's password-protected preview server only and is disabled in the ZIP. Text is validated and length-limited, and the owner reviews it before agents see it | Card posted, not answered yet (recommended option shown) |
 | D-RD-413 | Where round-2 additions land in the plan | Agent safety, security and the backend-first lifecycle enter 1.0; the other additions land in 1.0.x after week 24 | Card posted, not answered yet (recommended option shown) |
+| D-RD-414 | Wording of AI-use disclosure to the client | One fixed short clause in the proposal's standard terms: AI tools are used, training on the client's data is off, the vendor's warranty does not pass to the client. Details only when the client asks | Card posted, not answered yet (recommended option shown) |
+| D-RD-415 | Safeguards for personal AI subscriptions on client work | A mandatory checklist: training off with stored evidence, no secrets and no real personal data in sessions, a dated check of the vendor's terms at every plan or terms change, and a commercial account when a client contract requires it | Card posted, not answered yet (recommended option shown) |
+| D-RD-416 | Entry conditions for a marketplace item | After an independent recorded review the item is pinned by version and content hash and added to the repository allowlist by CR; every update is reviewed again. Nothing installs itself in a governed session | Card posted, not answered yet (recommended option shown) |
 
-IDs in this file: D-RD-280 to D-RD-413.
+IDs in this file: D-RD-280 to D-RD-416.
