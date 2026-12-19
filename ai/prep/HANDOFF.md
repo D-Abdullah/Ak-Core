@@ -9,7 +9,8 @@ AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1
 1. **Agent setup closed** — global and project Claude Code + Codex configuration for three working modes (AI-native,
    owner as senior engineer, team of developers; solo or team): validator `fails=0`, harness `fail=0`, Codex review of
    the fixes, CR-SD-09 (unattended runs between owner gates, global operating model) decided and applied, PR merged.
-   State: `ai/prep/setup-redesign/HANDOFF.md`.
+   State: `ai/prep/setup-redesign/HANDOFF.md` (latest: 2026-12-19 01:30Z, Codex round 2 fixed, local-only unattended
+   runs per CR-SD-09 4.2a; waiting on owner terminal steps, head 2b2da50).
 2. **AK Default closed completely** (all open findings, 1.0.x release).
 3. **Foundational document standards** — best-practice standards, patterns and templates for the raw material of every
    project: BRS, PRD, SRS, TRD (and client file, ADRs).
