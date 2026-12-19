@@ -118,7 +118,7 @@ Answered 00:44Z-00:54Z. Research: RD-R24, RD-R25.
 | D-RD-337 | Excess explanatory comments | Lint removes known patterns; the comment ratio is reported as a warning; reviewers delete 'what' comments and keep 'why' comments | Recommended |
 | D-RD-338 | Webhook and payment code | Agents use the kernel components only. Custom code is banned by lint, and the conformance tests are a gate condition | Recommended |
 | D-RD-339 | Infrastructure and deployment files | Agents change values in kernel templates only and propose the change as a PR with a policy check; a human applies it | Recommended |
-| D-RD-340 | Provenance of AI-written code | Commit trailers (agent, model, task ID), a per-cycle defect report by origin, and an AI-use record per release for the client | Recommended |
+| D-RD-340 | Provenance of AI-written code | Changed by the owner's later decisions in R2-27: the provenance of every change (agent, model, task ID) is kept in an internal log with the owner, not in the commit messages of a delivered repository. The per-cycle defect report by origin stays internal. No AI-use record is given to the client | **Owner's own choice** |
 | D-RD-341 | Twenty catalog items without a confirmed source | Not adopted yet: a second research round looks for sources first; each of the twenty items becomes a rule with a checker only after that pass | **Owner's own choice** |
 | D-RD-342 | AI accounts for client work | Personal subscriptions (Max and Pro) for all work, client work included. The statement to the client about the vendor's warranty is withdrawn by the owner rule in R2-27. UNVERIFIED against the vendors' current terms | **Owner's own choice** |
 | D-RD-343 | Telling the client about AI use | Only when the client asks or when the contract requires it | **Owner's own choice** |
@@ -233,7 +233,7 @@ Answered 00:10Z-01:23Z. Research: Review RV2-03..08, RV2-11; owner choices in R2
 
 ## R2-27 — Owner message of 01:24Z: pull requests, payment gateways, client files, owner review, multi-project use, design
 
-Answered 01:33Z-. Research: Owner messages 2026-12-19 01:24Z and 01:28Z; GitHub, Claude Code and Codex documentation read 2026-12-19.
+Answered 01:33Z-01:58Z. Research: Owner messages 2026-12-19 01:24Z and 01:28Z; GitHub, Claude Code and Codex documentation read 2026-12-19.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
@@ -246,19 +246,19 @@ Answered 01:33Z-. Research: Owner messages 2026-12-19 01:24Z and 01:28Z; GitHub,
 | D-RD-423 | Who merges pull requests into main | Automatic merge under conditions: all required checks pass and the independent review by the other model passes. Protected paths and gates wait for the owner | Recommended |
 | D-RD-424 | Who reviews a pull request before automatic merge | The other model, on GitHub: Codex reviews Claude's pull requests and Claude reviews Codex's. The verdict is a required check | Recommended |
 | D-RD-425 | Identity of the agents on GitHub | A separate bot identity opens the pull requests, so the owner's approval is a real GitHub review and nobody approves their own work | Recommended |
-| D-RD-426 | First three payment gateways with ready adapters | Stripe, PayPal and Paymob, behind one payment interface; others are added through the same interface | Card posted, not answered yet (recommended option shown) |
-| D-RD-427 | Depth of each payment adapter | Provider-hosted checkout, signed and idempotent webhooks, refunds and sandbox conformance tests. Subscriptions for one gateway first | Card posted, not answered yet (recommended option shown) |
-| D-RD-428 | Answer when the client asks directly how the work is produced | No mention in any file. If the client asks or their contract requires it, the owner gives a short truthful answer. An intake question asks whether the client's contract restricts development tools | Card posted, not answered yet (recommended option shown) |
-| D-RD-429 | AI traces in the repository the client receives | Clean repository: commit messages without AI names, agent files not delivered. The provenance record stays internal with the owner | Card posted, not answered yet (recommended option shown) |
-| D-RD-430 | Work while the owner's review is pending | Agents continue work that does not depend on the item under review and stop on work that depends on it | Card posted, not answered yet (recommended option shown) |
-| D-RD-431 | Order in which a kernel update reaches the projects | An internal reference project first, then the least risky project, then the rest; each through a pull request with green checks | Card posted, not answered yet (recommended option shown) |
-| D-RD-432 | Number of projects built at the same time | Two active builds at first; the limit rises while the speed and quality numbers stay green. The rest are in maintenance or waiting | Card posted, not answered yet (recommended option shown) |
-| D-RD-433 | Isolation between client projects | Full isolation: separate repository, workspace, secrets and memory per project. Lessons cross only through the kernel after cleaning | Card posted, not answered yet (recommended option shown) |
-| D-RD-434 | Following all projects from one place | One generated page: per project the kernel version, the gate, what waits for the owner and overdue security updates | Card posted, not answered yet (recommended option shown) |
-| D-RD-435 | Kernel release schedule | Improvements every 4 weeks; security fixes as soon as they are ready | Card posted, not answered yet (recommended option shown) |
+| D-RD-426 | First three payment gateways with ready adapters | Stripe, Paymob and Tap, behind one payment interface: a focus on Egypt and the Gulf with their local methods (for example mada and KNET), plus one global card gateway. PayPal and others are added through the same interface when a project needs them | **Owner's own choice** |
+| D-RD-427 | Depth of each payment adapter | Provider-hosted checkout, signed and idempotent webhooks, refunds and sandbox conformance tests. Subscriptions for one gateway first | Recommended |
+| D-RD-428 | Answer when the client asks directly how the work is produced | No mention in any file. If the client asks or their contract requires it, the owner gives a short truthful answer. An intake question asks whether the client's contract restricts development tools | Recommended |
+| D-RD-429 | AI traces in the repository the client receives | Clean repository: commit messages without AI names, agent files not delivered. The provenance record stays internal with the owner | Recommended |
+| D-RD-430 | Work while the owner's review is pending | Agents continue work that does not depend on the item under review and stop on work that depends on it | Recommended |
+| D-RD-431 | Order in which a kernel update reaches the projects | An internal reference project first, then the least risky project, then the rest; each through a pull request with green checks | Recommended |
+| D-RD-432 | Number of projects built at the same time | Two active builds at first; the limit rises while the speed and quality numbers stay green. The rest are in maintenance or waiting | Recommended |
+| D-RD-433 | Isolation between client projects | Full isolation: separate repository, workspace, secrets and memory per project. Lessons cross only through the kernel after cleaning | Recommended |
+| D-RD-434 | Following all projects from one place | One generated page: per project the kernel version, the gate, what waits for the owner and overdue security updates | Recommended |
+| D-RD-435 | Kernel release schedule | Improvements every 4 weeks; security fixes as soon as they are ready | Recommended |
 | D-RD-436 | Owner rule: highest design standard | The highest design standards apply, and the AK Default design system is upgraded to reach its full potential with the best and most premium designs | **Owner rule** |
-| D-RD-437 | How AK Default is upgraded | A planned major release 2.0 after the 1.0.1 fixes: a premium pattern library for the core pages, motion tokens, three expressiveness levels and reference pages with a high design score. The owner approves the release | Card posted, not answered yet (recommended option shown) |
-| D-RD-438 | Measure of 'most premium' for AK Default | A fixed reference set of ten world-class products. AK Default pages are scored against it with the design score, and the set and the trends are reviewed every 3 months | Card posted, not answered yet (recommended option shown) |
+| D-RD-437 | How AK Default is upgraded | A planned major release 2.0 after the 1.0.1 fixes: a premium pattern library for the core pages, motion tokens, three expressiveness levels and reference pages with a high design score. The owner approves the release | Recommended |
+| D-RD-438 | Measure of 'most premium' for AK Default | A fixed reference set of ten world-class products. AK Default pages are scored against it with the design score, and the set and the trends are reviewed every 3 months | Recommended |
 
 ## R2-28 — Pull-request pipeline: details
 
@@ -279,4 +279,33 @@ Answered 01:45Z-. Research: RD-R22, RD-R25; GitHub documentation read 2026-12-19
 | D-RD-449 | Idle pull requests | The agent updates the branch from main daily; after 14 days without activity the pull request is closed with a written reason; merged branches are deleted | Card posted, not answered yet (recommended option shown) |
 | D-RD-450 | Pipeline in client project repositories | The same pipeline ships ready in every new project: checks, independent review, automatic merge; main deploys to staging; production needs the owner's approval | Card posted, not answered yet (recommended option shown) |
 
-IDs in this file: D-RD-280 to D-RD-450.
+## R2-29 — Follow-ups from the source pass (RD-R30)
+
+Answered 02:05Z-. Research: RD-R30; D-RD-341, D-RD-342.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-451 | The twenty catalog items after the source pass | All twenty become rules with a checker, in the corrected wording of RD-R30; each keeps the note that its frequency in AI-written code is not proven | Card posted, not answered yet (recommended option shown) |
+| D-RD-452 | AI accounts when the number of projects grows | Personal subscriptions for now, with measurement. A move to a commercial account by ADR when the limits stop two active projects or a client contract requires it | Card posted, not answered yet (recommended option shown) |
+
+## R2-30 — Payments: details
+
+Answered 02:15Z-. Research: RD-R18; owner rule D-RD-420.
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-453 | Default checkout form | The gateway's embedded form inside the product's page where the gateway offers one; a redirect to the gateway's page otherwise. Card data never touches the product's server | Card posted, not answered yet (recommended option shown) |
+| D-RD-454 | Who manages subscriptions | Plans, status and entitlements live in the kernel; the gateway charges and reports through webhooks, so a gateway can be replaced without rewriting the logic | Card posted, not answered yet (recommended option shown) |
+| D-RD-455 | Local payment methods (wallets, instalments, cash vouchers) | Through the gateway's page only; no direct integration per method | Card posted, not answered yet (recommended option shown) |
+| D-RD-456 | Manual payment (cash on delivery, bank transfer) | Ready in the base as a manual payment method confirmed by an admin; off until the project enables it | Card posted, not answered yet (recommended option shown) |
+| D-RD-457 | Reconciliation with the gateway | A daily automatic job compares the gateway's report with the orders and alerts the admin on any difference | Card posted, not answered yet (recommended option shown) |
+| D-RD-458 | Authority to refund | A dedicated permission with an amount limit; above the limit a second admin approves; every refund is in the audit log | Card posted, not answered yet (recommended option shown) |
+| D-RD-459 | Failed subscription renewal | Gateway retries, notices to the customer and a 7-day grace period; then the service moves to the free plan or stops | Card posted, not answered yet (recommended option shown) |
+| D-RD-460 | Invoices and taxes | A basic PDF invoice with sequential numbers and tax fields in the base; government e-invoicing is an optional pack by ADR | Card posted, not answered yet (recommended option shown) |
+| D-RD-461 | Sandbox accounts for AK-Core | A sandbox account per gateway in the owner's name, with keys stored as CI secrets; a client's live keys exist only in the client's project | Card posted, not answered yet (recommended option shown) |
+| D-RD-462 | Split payments between parties (marketplace) | An optional pack enabled by ADR; not in the base | Card posted, not answered yet (recommended option shown) |
+| D-RD-463 | Gateways enabled per project | One primary gateway; a second as fallback or for another currency by ADR | Card posted, not answered yet (recommended option shown) |
+| D-RD-464 | Payment fraud protection | The gateway's risk tools and 3-D Secure, plus attempt limits in the kernel; no custom rules engine | Card posted, not answered yet (recommended option shown) |
+| D-RD-465 | Currencies | Amounts as integers in the smallest unit; one currency per order; a price list per currency when the project needs it | Card posted, not answered yet (recommended option shown) |
+
+IDs in this file: D-RD-280 to D-RD-465.

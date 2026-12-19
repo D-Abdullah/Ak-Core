@@ -24,10 +24,10 @@ registers:
 
 1. Round 2 widened the R&D from 608 research items to **2,695**: 25 new research files (RD-R6 to RD-R30, 2,087 items)
    on the whole path from the client's first file to a product that is live and ready for market.
-2. The owner answered **341 decision cards** in 29 rounds (R2-01 to R2-28 and R2-10b) on 2026-12-18 and
-   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-450 in three registers. **24 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
+2. The owner answered **353 decision cards** in 31 rounds (R2-01 to R2-30 and R2-10b) on 2026-12-18 and
+   2026-12-19 (UTC). All rows are numbered D-RD-069 to D-RD-465 in three registers. **27 cards are still open** (Section 6.6); their rows show the recommended option and are not decisions yet.
 3. The owner set **17 rules** in their own words (Section 4) and chose their own option over the recommendation
-   **26 times** (Section 5). Every such choice is listed with its risk and the safeguard that was agreed or, where marked, is still proposed.
+   **28 times** (Section 5). Every such choice is listed with its risk and the safeguard that was agreed or, where marked, is still proposed.
 4. The largest change to the baseline is the rule **"the whole backend is finished before any UI"** (D-RD-163).
    It conflicts with the fixed baseline "design track after `DATA_FROZEN`" and needs a change request
    (CONFLICT-RD-12).
@@ -51,7 +51,7 @@ registers:
 | `AK-CORE-RD-ROUND2.md` (this file) | Round-2 summary: goal, flow, owner rules, owner's own choices, conflicts, roadmap impact |
 | `AK-CORE-RD-ROUND2-DECISIONS-1.md` | D-RD-069 to D-RD-169: client, documents, architecture, backend verification, unattended agents, page map, UI quality, UI preview, backend-first rule |
 | `AK-CORE-RD-ROUND2-DECISIONS-2.md` | D-RD-170 to D-RD-279: in-product AI agent, deployment, go-to-market, security |
-| `AK-CORE-RD-ROUND2-DECISIONS-3.md` | D-RD-280 to D-RD-450: performance, mobile and desktop, multi-model work, kernel updates, AI-native work, self-learning, repository structure, developer experience, backend-first details, review follow-ups, owner directions of 2026-12-19 (pull requests, payments, client files, owner review, many projects, design) and their detail rounds |
+| `AK-CORE-RD-ROUND2-DECISIONS-3.md` | D-RD-280 to D-RD-465: performance, mobile and desktop, multi-model work, kernel updates, AI-native work, self-learning, repository structure, developer experience, backend-first details, review follow-ups, owner directions of 2026-12-19 (pull requests, payments, client files, owner review, many projects, design) and their detail rounds |
 | `research/RD-R6 … RD-R30` | Evidence. Each item has an ID, a source and a confidence label |
 
 Labels used here: **VERIFIED** (checked in this repository or an official source by the author), **REPORTED**
@@ -107,9 +107,9 @@ or configuration change.
 
 ## 5. The owner's own choices and their safeguards
 
-The owner took the recommended option on 315 cards. The 26 choices below differ from the recommendation.
-Three of them (D-RD-311, D-RD-346, D-RD-414) are earlier recommended answers that the owner changed or
-withdrew on 2026-12-19 01:24Z. All are valid decisions. Each row records the risk honestly and the safeguard that
+The owner took the recommended option on 325 cards. The 28 choices below differ from the recommendation.
+Four of them (D-RD-311, D-RD-340, D-RD-346, D-RD-414) are earlier recommended answers that the owner
+changed or withdrew on 2026-12-19. All are valid decisions. Each row records the risk honestly and the safeguard that
 keeps it bounded.
 
 | ID | Choice | Risk | Safeguard |
@@ -134,10 +134,12 @@ keeps it bounded.
 | D-RD-413 | Every round-2 addition enters 1.0, and the duration grows beyond 24 weeks | The dates of 1.0 and of the first client project move by an amount not yet calculated; the plan was already reported over capacity (F-11) | The new duration is calculated when the master plan is rewritten (roadmap item 5), and the 24-week baseline changes only through a CR (CONFLICT-RD-32). RECOMMENDATION: keep the additions in a ranked list, so that scope can be cut by priority if the date matters later |
 | D-RD-341 | The twenty catalog items without a confirmed source wait for a second research round before they become rules | Twenty cheap checkers arrive later, and the defects they cover stay unguarded until then | The source pass is done (RD-R30, Part A): 2 items VERIFIED and 18 PARTIALLY_VERIFIED, none without a source. For the 18, official documentation confirms the defect and its remedy; no opened source shows that AI writes it more often. Eight wording corrections are listed there. Whether all twenty now become rules returns to the owner as a card |
 | D-RD-342 | Personal subscriptions (Max and Pro) for all work, client work included. The statement to the client about the vendor's warranty was withdrawn with the rule D-RD-418 | A personal plan carries no vendor indemnity to rely on or pass on (RD-VT-003, RD-VT-014), its data is used for training by default (RD-VT-005, RD-VT-015), and its limits assume ordinary individual use and can be tightened by the vendor (RD-VT-012), so the capacity of a many-project machine on personal plans is not guaranteed. Round 19 also requires training switched off with stored evidence (D-RD-311). Without the statement, the client is not told that no vendor warranty reaches them | Decided (D-RD-415): a mandatory checklist (training off with stored evidence, no secrets and no real personal data in sessions, a dated check of the vendor's terms, a commercial account when a client contract requires it). The terms check is done (RD-R30, Part B, pages opened 2026-12-19): client work on personal plans is not forbidden and not expressly granted; neither vendor gives an intellectual-property indemnity on a personal plan; both train on personal-plan data unless the setting is switched off; both forbid sharing the account. RECOMMENDATION: the owner's own warranty to the client stays in the private contract, outside AK-Core |
-| D-RD-343 | The client is told about AI use only when they ask or when the contract requires it | Later discovery costs trust, and some client contracts restrict AI tools | The fixed clause of D-RD-414 is withdrawn (next rows). What the owner answers to a direct question, and the intake question about tool restrictions in the client's contract, are card D-RD-428. CONFLICT-RD-45, CONFLICT-RD-46 |
-| D-RD-311 | Both Claude and Codex stay allowed on client code with training switched off; naming them in the proposal is withdrawn (D-RD-418) | A client whose contract or sector restricts development tools is not warned by the proposal | The intake question of card D-RD-428; a commercial account when a contract requires it (D-RD-415); evidence that training is off stays stored |
-| D-RD-414 | The fixed short AI clause in the proposal is withdrawn: client files carry no statement about AI (D-RD-418) | Silence is not a false statement, but a wrong answer to a direct question, or silence where a contract or law requires disclosure, would be. The duty to label the in-product assistant as AI for end users is a different matter and stays | RECOMMENDATION: never deny when asked; disclose where a contract or law requires it; the in-product assistant keeps its AI label (D-RD-190, CONFLICT-RD-46). Card D-RD-428 fixes the answer |
-| D-RD-346 | The 4-hour limit on work waiting for owner review is withdrawn. New rule (D-RD-421): agents review and verify everything, tell the owner exactly what to review, and continue after the owner's OK | With no limit, finished work can pile up behind the owner and later work can be built on an item the owner then rejects | The exact review brief (D-RD-421); what agents may do while a review is pending is card D-RD-430; the wait is measured apart from work time (D-RD-321) |
+| D-RD-343 | The client is told about AI use only when they ask or when the contract requires it | Later discovery costs trust, and some client contracts restrict AI tools | The fixed clause of D-RD-414 is withdrawn (next rows). Decided (D-RD-428): the owner gives a short truthful answer when asked or when the contract requires it, and intake asks whether the client's contract restricts development tools. CONFLICT-RD-45, CONFLICT-RD-46 |
+| D-RD-311 | Both Claude and Codex stay allowed on client code with training switched off; naming them in the proposal is withdrawn (D-RD-418) | A client whose contract or sector restricts development tools is not warned by the proposal | The intake question (D-RD-428); a commercial account when a contract requires it (D-RD-415); evidence that training is off stays stored |
+| D-RD-414 | The fixed short AI clause in the proposal is withdrawn: client files carry no statement about AI (D-RD-418) | Silence is not a false statement, but a wrong answer to a direct question, or silence where a contract or law requires disclosure, would be. The duty to label the in-product assistant as AI for end users is a different matter and stays | RECOMMENDATION: never deny when asked; disclose where a contract or law requires it; the in-product assistant keeps its AI label (D-RD-190, CONFLICT-RD-46). Decided (D-RD-428): a short truthful answer by the owner |
+| D-RD-340 | Provenance of agent-written code moves out of the delivered repository: no agent or model names in its commit messages, no agent files delivered, no AI-use record for the client (D-RD-429) | Without trailers in the history, tracing a defect to the agent, model and task depends on the internal log alone; if that log is lost or drifts from the history, the per-origin defect report and the self-learning loop lose their input | Decided (D-RD-429): the provenance record stays with the owner. RECOMMENDATION: the log is keyed by commit hash, written by the same step that creates the commit, checked in CI of the owner's working repository, and the clean client history is produced by an export step, so the working history keeps its trailers |
+| D-RD-346 | The 4-hour limit on work waiting for owner review is withdrawn. New rule (D-RD-421): agents review and verify everything, tell the owner exactly what to review, and continue after the owner's OK | With no limit, finished work can pile up behind the owner and later work can be built on an item the owner then rejects | The exact review brief (D-RD-421); decided (D-RD-430): agents continue work that does not depend on the item under review and stop on work that depends on it; the wait is measured apart from work time (D-RD-321) |
+| D-RD-426 | The first three payment gateways are Stripe, Paymob and Tap (the recommendation had PayPal in place of Tap) | No PayPal adapter at the start: a project that sells to buyers who expect PayPal has to wait for a fourth adapter. Paymob's and Tap's sandbox behaviour and API stability are not yet checked by AK-Core | Every gateway sits behind the same payment interface and the same conformance tests (D-RD-427), so a fourth adapter is an addition, not a redesign. Each adapter is verified against the vendor's current documentation in the CR |
 | D-RD-344 | MCP servers, skills and plugins come from the repository allowlist plus marketplace items after a recorded review | An item can change after its review; malicious skills and servers changed after installation are reported incidents (REPORTED, RD-R25) | Decided (D-RD-416): independent recorded review, pin by version and content hash, allowlist entry by CR, review again at every update. The rule "pin everything" stays |
 | D-RD-267 | Admin sign-in with a passkey or a TOTP code | A TOTP code can be phished; a passkey cannot | Recovery codes or a second admin (D-RD-268); RECOMMENDATION: passkey offered first and TOTP secrets encrypted at rest |
 
@@ -221,20 +223,23 @@ recommended option and marks the row "not answered yet". Those rows are **not de
 
 | Round | Topic | Source | Cards answered | ID range of the round (owner-rule rows included) |
 |---|---|---|---|---|
-| R2-27 | Owner message of 01:24Z: pull requests, payment gateways, client files, owner review, multi-project use, design | Owner messages 2026-12-19 01:24Z and 01:28Z; GitHub, Claude Code and Codex documentation read 2026-12-19 | 3 of 15 | D-RD-417 to D-RD-438 |
 | R2-28 | Pull-request pipeline: details | RD-R22, RD-R25; GitHub documentation read 2026-12-19; repository state checked 2026-12-19 | 0 of 12 | D-RD-439 to D-RD-450 |
+| R2-29 | Follow-ups from the source pass (RD-R30) | RD-R30; D-RD-341, D-RD-342 | 0 of 2 | D-RD-451 to D-RD-452 |
+| R2-30 | Payments: details | RD-R18; owner rule D-RD-420 | 0 of 13 | D-RD-453 to D-RD-465 |
 
 ### 6.7 Owner directions of 2026-12-19 01:24Z (round R2-27, D-RD-417 to D-RD-438)
 
-The owner rules of this round are decisions. The proposals below are RECOMMENDATIONS until the matching card is
-answered in the register. Facts about GitHub and the review tools are in Section 8 (F-14 to F-20).
+The owner rules of this round are decisions, and all fifteen cards of the round are answered: fourteen with the
+recommended option and one with the owner's own choice (the gateways). Text marked RECOMMENDATION is the
+author's proposal. Facts about GitHub and the review tools are in Section 8 (F-14 to F-20). The details of each
+topic are asked in rounds R2-28 onward.
 
 **Main goal (D-RD-417).** Many projects, closed fast, with quality and cleanliness. Consequence for this file:
 a proposal that adds owner time per project, or a manual step per project, needs a reason; a proposal that removes
 one without lowering a check is preferred.
 
 **Pull requests (D-RD-419; cards D-RD-423 to D-RD-425).** Today the repository has no CI workflow,
-automatic merge is switched off and `main` requires a pull request with zero approvals (F-14). Proposed pipeline:
+automatic merge is switched off and `main` requires a pull request with zero approvals (F-14). Decided pipeline:
 
 | Step | What happens | Who |
 |---|---|---|
@@ -253,17 +258,17 @@ review and approval features need a Team or Enterprise plan (F-16); the pipeline
 **Payment gateways (D-RD-420; cards D-RD-426, D-RD-427).** Three ready adapters behind one payment
 interface, each with provider-hosted checkout (D-RD-240), signed and idempotent webhooks, refunds and sandbox
 conformance tests. No adapter is on by default; a project enables one by ADR, so the kernel stays market-neutral
-(CONFLICT-RD-48). The proposed three are Stripe, PayPal and Paymob; the usage data behind the proposal is weak
-and is labelled in F-19.
+(CONFLICT-RD-48). The owner chose Stripe, Paymob and Tap (D-RD-426): one global card gateway and two
+regional ones. The recommendation had PayPal in place of Tap; the usage data behind it was weak (F-19).
 
 **Client files (D-RD-418; cards D-RD-428, D-RD-429).** Client files describe value, benefits and
 details, and never name AI as the producer. Reading used in this file (the author's, confirmed to the owner in the
 thread, not yet a decision): the rule covers documents addressed to the client; it does not remove the label that
-tells end users the in-product assistant is an AI (D-RD-190). Open points are the answer to a direct question and the traces
-in the delivered repository (commit trailers, agent instruction files), which collide with D-RD-340
-(CONFLICT-RD-46).
+tells end users the in-product assistant is an AI (D-RD-190). Decided: a short truthful answer by the owner when the client asks, with an intake question about
+tool restrictions (D-RD-428); and a clean delivered repository with the provenance record kept internal
+(D-RD-429), which changes D-RD-340 (CONFLICT-RD-46).
 
-**Owner review (D-RD-421; card D-RD-430).** The agents finish their own review and verification first.
+**Owner review (D-RD-421, D-RD-430).** The agents finish their own review and verification first.
 The owner then receives one brief that says exactly what to look at. RECOMMENDATION for its content: the item and
 its link, what changed in three lines, what the agents already verified with evidence links, the specific points
 that need the owner's eyes, the decision asked for, and what is blocked until the answer.
@@ -271,11 +276,14 @@ that need the owner's eyes, the decision asked for, and what is blocked until th
 **Many projects (D-RD-422; cards D-RD-431 to D-RD-435).** One kernel with one version number
 (D-RD-324); one repository per project, pinned to a kernel version; updates reach a project as one pull request
 per release (D-RD-318); lessons return to the kernel after cleaning (D-RD-356) and reach the other projects
-with the next release. The cards fix the rollout order, the number of parallel builds, isolation, the portfolio
-page and the release schedule.
+with the next release. Decided: an internal reference project receives each update first (D-RD-431); two
+active builds at first, raised while speed and quality stay green (D-RD-432); full isolation per project
+(D-RD-433); one generated portfolio page (D-RD-434); a kernel release every 4 weeks and security fixes
+at once (D-RD-435).
 
 **Design (D-RD-436; cards D-RD-437, D-RD-438).** The highest design standard, with AK Default
-upgraded to its full potential. This file records the direction and the measure. The work itself belongs to the AK
+upgraded to its full potential. Decided: a planned major release 2.0 after the 1.0.1 fixes (D-RD-437),
+measured against a fixed reference set of ten products that is reviewed every 3 months (D-RD-438). The work itself belongs to the AK
 Default track, after the 1.0.1 fixes, under its own change requests and the owner's release approval
 (CONFLICT-RD-49).
 
@@ -381,10 +389,10 @@ that uses it.
 | CONFLICT-RD-43 | `AK-CORE.md` line 1441 | Spec describes one Valkey for cache, rate limits and queues. Owner: two instances, cache and queue (D-RD-288) | CR-RD-11 | minor |
 | CONFLICT-RD-44 | Master file D-RD-035; RD-DEP-087 | Agents deploy to staging alone (D-RD-236) and staging runs on the production server (D-RD-230). A deploy credential on that server reaches production and the on-server backups, against "backups outside agent credentials" | Decided (D-RD-406): agents trigger a CI job; a separate system user deploys staging only | major |
 | CONFLICT-RD-45 | D-RD-311; D-RD-342; D-RD-343 | Round 19: both AI vendors are named in the proposal. Round 21: personal subscriptions come with a statement to the client that the vendor's warranty does not pass to them, and the client is told about AI use only when they ask. The three cannot all hold | First decided as one fixed short clause (D-RD-414). The owner rule D-RD-418 then withdrew the clause, the vendor naming and the warranty statement. What stays: the client is told only when they ask or the contract requires it (D-RD-343); the answer is card D-RD-428 | resolved by the later rule |
-| CONFLICT-RD-46 | D-RD-340; D-RD-190; `AGENTS.md`, `CLAUDE.md` and `.claude/` in a delivered repository | Owner rule D-RD-418: no client file names AI as the producer. Earlier decision D-RD-340: commit trailers with agent and model, and an AI-use record per release for the client. A delivered repository also carries agent instruction files. Separately, end users must be able to tell that the in-product assistant is an AI | The AI-use record for the client is withdrawn by the later rule. Trailers and agent files in the delivered repository are card D-RD-429; the provenance record stays with the owner either way. RECOMMENDATION: the rule covers documents addressed to the client and does not remove the assistant's label for end users; the owner confirms this reading in the CR | major |
-| CONFLICT-RD-47 | `AGENTS.md` rule 9; `CLAUDE.md` red lines; D-RD-114; CONFLICT-RD-22 | Owner rule D-RD-419: agents read, review and merge pull requests into `main`. Baseline: agents never push to `main`; `main` moves only at owner gates; daily maintenance merges never reach `main` (D-RD-410) | Cards D-RD-423 to D-RD-425 set the conditions. CR-RD-15 changes D-RD-114 and the text of rule 9: a merge by GitHub after green required checks is allowed, a direct push stays forbidden, gates and protected paths stay with the owner. The guard and CI changes belong to the setup thread. Until the CR is approved, the baseline stands | blocker for CR-RD-15 |
-| CONFLICT-RD-48 | Project rule "market-neutral"; Section 11 item 4; D-RD-240 | Owner rule D-RD-420: three named payment gateways are ready in AK-Core. Baseline: no provider is fixed by AK-Core; providers are chosen per project by ADR | RECOMMENDATION: the three ship as adapters behind one payment interface, all off by default; a project enables one by ADR. The kernel names no default provider. Card D-RD-426 picks the three | minor |
-| CONFLICT-RD-49 | Roadmap order of 2026-12-18 (item 2: close AK Default); AK Default governance | Owner rule D-RD-436: AK Default is upgraded to its full potential. Current state: the 1.0.1 fixes are open and AK Default changes only through its own change requests and the owner's release approval; this thread does not change AK Default | Card D-RD-437 sets the path (RECOMMENDATION: a planned 2.0 after the 1.0.1 fixes). The work runs in the AK Default track | minor |
+| CONFLICT-RD-46 | D-RD-340; D-RD-190; `AGENTS.md`, `CLAUDE.md` and `.claude/` in a delivered repository | Owner rule D-RD-418: no client file names AI as the producer. Earlier decision D-RD-340: commit trailers with agent and model, and an AI-use record per release for the client. A delivered repository also carries agent instruction files. Separately, end users must be able to tell that the in-product assistant is an AI | Decided (D-RD-429): the client receives a clean repository (no AI names in commit messages, no agent files) and the provenance record stays internal; D-RD-340 is changed to match. Decided (D-RD-428): no mention in any file, a short truthful answer from the owner when the client asks or the contract requires it, and an intake question about tool restrictions in the client's contract. RECOMMENDATION still to confirm in the CR: the rule does not remove the assistant's AI label for end users (D-RD-190) | major |
+| CONFLICT-RD-47 | `AGENTS.md` rule 9; `CLAUDE.md` red lines; D-RD-114; CONFLICT-RD-22 | Owner rule D-RD-419: agents read, review and merge pull requests into `main`. Baseline: agents never push to `main`; `main` moves only at owner gates; daily maintenance merges never reach `main` (D-RD-410) | Decided (D-RD-423 to D-RD-425): automatic merge when the required checks and the other model's review pass, with a separate bot identity; protected paths and gates wait for the owner. CR-RD-15 changes D-RD-114 and the text of rule 9: a merge by GitHub after green required checks is allowed, a direct push stays forbidden, gates and protected paths stay with the owner. The guard and CI changes belong to the setup thread. Until the CR is approved, the baseline stands | blocker for CR-RD-15 |
+| CONFLICT-RD-48 | Project rule "market-neutral"; Section 11 item 4; D-RD-240 | Owner rule D-RD-420: three named payment gateways are ready in AK-Core. Baseline: no provider is fixed by AK-Core; providers are chosen per project by ADR | RECOMMENDATION: the three ship as adapters behind one payment interface, all off by default; a project enables one by ADR. The kernel names no default provider. Decided (D-RD-426): Stripe, Paymob and Tap | minor |
+| CONFLICT-RD-49 | Roadmap order of 2026-12-18 (item 2: close AK Default); AK Default governance | Owner rule D-RD-436: AK Default is upgraded to its full potential. Current state: the 1.0.1 fixes are open and AK Default changes only through its own change requests and the owner's release approval; this thread does not change AK Default | Decided (D-RD-437): a planned major release 2.0 after the 1.0.1 fixes, approved by the owner, measured against a fixed reference set (D-RD-438). The work runs in the AK Default track | minor |
 
 ### 9.1 Intended readings of decisions that look opposed
 
@@ -431,7 +439,7 @@ fully answered.
    confidence labels; Section 8 lists what must be re-checked.
 2. Decisions were made on short cards. The registers keep the meaning of each chosen option; the exact normative
    wording is written in the change requests and reviewed there.
-3. 24 cards were unanswered when this version was written; the registers mark them.
+3. 27 cards were unanswered when this version was written; the registers mark them.
 4. No provider or price is fixed by this file. Tool versions named in decisions (for example the Valkey pin in
    D-RD-287) are the owner's direction; each still needs verification against the official source, an ADR and,
    where the decision says so, a spike.
@@ -456,13 +464,13 @@ fully answered.
 
 ## 13. Change summary
 
-- **Added:** this file; three decision registers (D-RD-069 to D-RD-450); 25 research annexes (RD-R6 to RD-R30).
+- **Added:** this file; three decision registers (D-RD-069 to D-RD-465); 25 research annexes (RD-R6 to RD-R30).
 - **Changed:** `AK-CORE-RD.md` to version 0.3.0 (pointer section, annex list, change summary). No earlier decision
   text was removed; overrides are recorded in Section 9 (CONFLICT-RD-17, 19, 21, 37, 38, 40).
 - **Removed:** nothing.
 - **Review:** independent fresh-context Claude review on 2026-12-19 (18 findings, no blocker, 11 major), record
   `ai/prep/reviews/rd-round2-claude-review-2026-12-19.md`. Codex review pending.
-- **New provisional IDs:** D-RD-069..450, CONFLICT-RD-12..49, CR-RD-07..15, F-01..20, OI-13..20.
+- **New provisional IDs:** D-RD-069..465, CONFLICT-RD-12..49, CR-RD-07..15, F-01..20, OI-13..20.
 
 ---
 
@@ -476,7 +484,7 @@ This block extends the HANDOFF in docs/rd/AK-CORE-RD.md; where the two differ, t
 Context & Current State
 - Branch claude/project-thread-0t9au6 (draft PR 4) holds docs/rd/AK-CORE-RD.md v0.3.0, this file, three decision
   registers and research annexes RD-R1..R30. Status PROPOSED. Nothing canonical changed.
-- Rows D-RD-069..450 are in three registers; most were decided by the owner on decision cards. Rows marked "not answered yet" are NOT
+- Rows D-RD-069..465 are in three registers; most were decided by the owner on decision cards. Rows marked "not answered yet" are NOT
   decisions; do not use them until the register shows an answer.
 - The Claude Code/Codex setup (PR 3) and AK Default belong to other threads. Do not modify them from here.
 
@@ -505,7 +513,7 @@ Constraints & Non-Goals
 - Pin every tool named in a CR; no provider is chosen without an ADR and verified current facts.
 
 Acceptance Criteria
-- Every answered D-RD-069..450 is cited by exactly one CR or listed as "no spec change".
+- Every answered D-RD-069..465 is cited by exactly one CR or listed as "no spec change".
 - Every CONFLICT-RD-12..49 has a disposition in a CR or an owner decision.
 - Codex review stored per CR with zero open blocker findings before presentation.
 
