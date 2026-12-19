@@ -304,7 +304,7 @@ Answered 01:57Z-02:07Z. Research: RD-R18; owner rule D-RD-420.
 | D-RD-460 | Invoices and taxes | A basic PDF invoice with sequential numbers and tax fields in the base; government e-invoicing is an optional pack by ADR | Recommended |
 | D-RD-461 | Sandbox accounts for AK-Core | A sandbox account per gateway in the owner's name, with keys stored as CI secrets; a client's live keys exist only in the client's project | Recommended |
 | D-RD-462 | Split payments between parties (marketplace) | An optional pack enabled by ADR; not in the base | Recommended |
-| D-RD-463 | Gateways enabled per project | One primary gateway; a second as fallback or for another currency by ADR | Recommended |
+| D-RD-463 | Gateways enabled per project | One primary gateway; a second as fallback or for another currency. Changed by the later answer in R2-39: the second gateway is switched on in the admin dashboard under the activation conditions, not by ADR | Recommended |
 | D-RD-464 | Payment fraud protection | The gateway's risk tools and 3-D Secure, plus attempt limits, plus an additional rules engine for payment fraud in the kernel | **Owner's own choice** |
 | D-RD-465 | Currencies | Amounts as integers in the smallest unit; one currency per order; a price list per currency when the project needs it | Recommended |
 
@@ -391,16 +391,16 @@ Answered 02:13Z-02:24Z. Research: D-RD-478; D-RD-450; F-20.
 
 ## R2-37 — Follow-ups to the AK Default 2.0 round
 
-Answered 02:23Z-. Research: D-RD-496; D-RD-046.
+Answered 02:23Z-02:38Z. Research: D-RD-496; D-RD-046.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
 | D-RD-505 | Design score of AK Default 2.0 reference pages against the project thresholds | The key patterns (landing, pricing, onboarding) reach at least 92, the threshold D-RD-046 sets for key pages in projects; the other patterns reach at least 90; the blind comparison applies to all | Recommended |
-| D-RD-506 | The ten reference products for the design standard | The balanced ten from a shortlist of fifteen: Linear, Stripe, Apple, Airbnb, Notion, Mercury, Revolut, Shopify admin, Tabby and Careem (the other five: Vercel, Ramp, Wise, Raycast, Duolingo). They cover marketing pages, product tools, dashboards, mobile, checkout and Arabic right-to-left. They are comparison references only: nothing is copied from them, and each is captured with dated screens when the reference set is built in the AK Default track | Card posted, not answered yet (recommended option shown) |
+| D-RD-506 | The ten reference products for the design standard | The balanced ten from a shortlist of fifteen: Linear, Stripe, Apple, Airbnb, Notion, Mercury, Revolut, Shopify admin, Tabby and Careem (the other five: Vercel, Ramp, Wise, Raycast, Duolingo). They cover marketing pages, product tools, dashboards, mobile, checkout and Arabic right-to-left. They are comparison references only: nothing is copied from them, and each is captured with dated screens when the reference set is built in the AK Default track | Recommended |
 
 ## R2-38 — Owner message of 02:30Z: first gateways, dashboard switches, status file, pull-request alerts
 
-Answered 02:35Z-. Research: Owner messages 2026-12-19 02:30Z; Kashier and Paymob developer documentation read 2026-12-19.
+Answered 02:35Z-02:44Z. Research: Owner messages 2026-12-19 02:30Z; Kashier and Paymob developer documentation read 2026-12-19.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
@@ -409,22 +409,31 @@ Answered 02:35Z-. Research: Owner messages 2026-12-19 02:30Z; Kashier and Paymob
 | D-RD-509 | Owner rule: the gateway is chosen in the dashboard | The payment gateway a site uses is chosen in the admin dashboard, by the client or by the owner, who enters its settings there. Each gateway is fully ready and covers every detail | **Owner rule** |
 | D-RD-510 | Owner rule: one status file per project | Every project, AK-Core included, has one status file that gathers everything: where the project stands against its main goal, what is left, and what waits for a decision or for anything else. An owner who returns after a long absence understands everything from this file alone | **Owner rule** |
 | D-RD-511 | Owner rule: tell the owner about waiting pull requests | The owner is told when a pull request is open and waits for the owner's review, so that everything is merged quickly as it comes | **Owner rule** |
-| D-RD-512 | Stripe and Tap after the new rule | Paymob and Kashier are built and verified first. Stripe and Tap stay planned adapters behind the same payment interface and are built when a project needs them | Card posted, not answered yet (recommended option shown) |
-| D-RD-513 | Who may change the payment gateway in the dashboard | The owner, and client admins who hold a dedicated payments permission; the change asks for sign-in confirmation again and is written to the audit log | Card posted, not answered yet (recommended option shown) |
-| D-RD-514 | Activation of a gateway | Keys are entered in the dashboard, stored encrypted and masked after saving. A gateway goes live only after a test payment and a received webhook succeed in test mode | Card posted, not answered yet (recommended option shown) |
-| D-RD-515 | Changing the gateway while payments and subscriptions exist | New payments go to the new gateway. Running subscriptions and refunds stay on the old gateway, which remains connected for them until they end or are moved | Card posted, not answered yet (recommended option shown) |
-| D-RD-516 | ADR for a gateway change | No ADR for choosing among the ready adapters: the dashboard change is written to the audit log and shown in the status file. An ADR is needed only to add a new adapter to the kernel | Card posted, not answered yet (recommended option shown) |
-| D-RD-517 | Which features have a switch | Every optional module, pack and sub-feature has a switch. The base the product cannot run without (sign-in, permissions, audit log, settings) has no off switch; its optional sub-features do | Card posted, not answered yet (recommended option shown) |
-| D-RD-518 | Modules a project did not ask for | A project ships the modules its documents ask for, each with a dashboard switch. A module that was not shipped is added by a change request and a release, and then appears in the dashboard | Card posted, not answered yet (recommended option shown) |
-| D-RD-519 | Who may switch features | Two levels: the owner decides which features are available to a project; the client's admin, with a dedicated permission, switches the available ones on and off | Card posted, not answered yet (recommended option shown) |
-| D-RD-520 | Data of a feature that is switched off | The data is kept and hidden; the feature's screens and API answer with a clear disabled state; switching on again restores everything. Deleting the data is a separate, explicit action | Card posted, not answered yet (recommended option shown) |
-| D-RD-521 | Features that depend on each other | The dashboard shows what depends on a feature and refuses to switch it off while a dependent feature is on, with a clear message | Card posted, not answered yet (recommended option shown) |
-| D-RD-522 | Switching off a feature with money or customer impact | The switch asks for confirmation and shows what is affected (open orders, running subscriptions). It applies to new operations only; running ones finish | Card posted, not answered yet (recommended option shown) |
-| D-RD-523 | Name and place of the status file | `STATUS.md` in the repository root: one file, with the same name in every project and in AK-Core | Card posted, not answered yet (recommended option shown) |
-| D-RD-524 | Who keeps the status file current | It is generated from the project's state records (stage, gates, tasks, open decisions, open pull requests) after every merge and every decision. It is never edited by hand, and a check fails when it is out of date. Until the generator exists, the agents update it at the end of every session | Card posted, not answered yet (recommended option shown) |
-| D-RD-525 | Shape of the status file | One screen first: the goal, the current stage with percent done, what waits for the owner, what waits for the client, the next three steps, blockers and the date. Details by stage follow below | Card posted, not answered yet (recommended option shown) |
-| D-RD-526 | Language of the status file | English in plain words inside the repository (the English-only rule stays). An Arabic summary is produced on request, outside the repository | Card posted, not answered yet (recommended option shown) |
-| D-RD-527 | AK-Core's own status file | A first `STATUS.md` for AK-Core is written now from the existing state files and opened as a small pull request; it becomes generated when the `ak` tool exists | Card posted, not answered yet (recommended option shown) |
-| D-RD-528 | Timing of pull-request alerts | Every pull request that waits for the owner is announced at once, in the project thread, with its review brief. Other review items stay in the daily digest | Card posted, not answered yet (recommended option shown) |
+| D-RD-512 | Stripe and Tap after the new rule | Paymob and Kashier are built and verified first. Stripe and Tap stay planned adapters behind the same payment interface and are built when a project needs them | Recommended |
+| D-RD-513 | Who may change the payment gateway in the dashboard | The owner, and client admins who hold a dedicated payments permission; the change asks for sign-in confirmation again and is written to the audit log | Recommended |
+| D-RD-514 | Activation of a gateway | Keys are entered in the dashboard, stored encrypted and masked after saving. A gateway goes live only after a test payment and a received webhook succeed in test mode | Recommended |
+| D-RD-515 | Changing the gateway while payments and subscriptions exist | New payments go to the new gateway. Running subscriptions and refunds stay on the old gateway, which remains connected for them until they end or are moved | Recommended |
+| D-RD-516 | ADR for a gateway change | No ADR for choosing among the ready adapters: the dashboard change is written to the audit log and shown in the status file. An ADR is needed only to add a new adapter to the kernel | Recommended |
+| D-RD-517 | Which features have a switch | Every optional module, pack and sub-feature has a switch. The base the product cannot run without (sign-in, permissions, audit log, settings) has no off switch; its optional sub-features do | Recommended |
+| D-RD-518 | Modules a project did not ask for | A project ships the modules its documents ask for, each with a dashboard switch. A module that was not shipped is added by a change request and a release, and then appears in the dashboard | Recommended |
+| D-RD-519 | Who may switch features | Two levels: the owner decides which features are available to a project; the client's admin, with a dedicated permission, switches the available ones on and off | Recommended |
+| D-RD-520 | Data of a feature that is switched off | The data is kept and hidden; the feature's screens and API answer with a clear disabled state; switching on again restores everything. Deleting the data is a separate, explicit action | Recommended |
+| D-RD-521 | Features that depend on each other | The dashboard shows what depends on a feature and refuses to switch it off while a dependent feature is on, with a clear message | Recommended |
+| D-RD-522 | Switching off a feature with money or customer impact | The switch asks for confirmation and shows what is affected (open orders, running subscriptions). It applies to new operations only; running ones finish | Recommended |
+| D-RD-523 | Name and place of the status file | `STATUS.md` in the repository root: one file, with the same name in every project and in AK-Core | Recommended |
+| D-RD-524 | Who keeps the status file current | It is generated from the project's state records (stage, gates, tasks, open decisions, open pull requests) after every merge and every decision. It is never edited by hand, and a check fails when it is out of date. Until the generator exists, the agents update it at the end of every session | Recommended |
+| D-RD-525 | Shape of the status file | One screen first: the goal, the current stage with percent done, what waits for the owner, what waits for the client, the next three steps, blockers and the date. Details by stage follow below | Recommended |
+| D-RD-526 | Language of the status file | English in plain words inside the repository (the English-only rule stays). An Arabic summary is produced on request, outside the repository | Recommended |
+| D-RD-527 | AK-Core's own status file | A first `STATUS.md` for AK-Core is written now from the existing state files and opened as a small pull request; it becomes generated when the `ak` tool exists | Recommended |
+| D-RD-528 | Timing of pull-request alerts | Every pull request that waits for the owner is announced at once, in the project thread, with its review brief. Other review items stay in the daily digest | Recommended |
 
-IDs in this file: D-RD-280 to D-RD-528.
+## R2-39 — Last details before the R&D closes: gateways at the same time, readers of the status file
+
+Answered 02:46Z-02:49Z. Research: Follow-up to R2-38 (D-RD-463 against D-RD-516; D-RD-476 against D-RD-523).
+
+| ID | Topic | Decision | Choice |
+|---|---|---|---|
+| D-RD-529 | Payment gateways active at the same time | One primary gateway. A second gateway, as fallback or for another currency, is switched on in the dashboard under the same activation conditions (test payment and webhook first). No ADR | Recommended |
+| D-RD-530 | Who reads the status file in client projects | It is an internal file for the owner and the agents. The client receives the weekly report that the owner sends, and the status file is removed from the delivered copy | Recommended |
+
+IDs in this file: D-RD-280 to D-RD-530.
