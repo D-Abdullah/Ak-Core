@@ -150,24 +150,24 @@ Answered 00:54Z-01:00Z. Research: RD-R26.
 
 ## R2-23 — Repository structure and documentation
 
-Research: RD-R27.
+Answered 01:00Z-01:06Z. Research: RD-R27.
 
 | ID | Topic | Decision | Choice |
 |---|---|---|---|
 | D-RD-364 | Owner rule: structure for agents and people | The repository structure and file contents must be reviewed and improved so that AI agents and human developers of every level, alone or in mixed teams, find everything clear and of the highest quality | **Owner rule** |
-| D-RD-365 | Large specification files | AK-CORE.md is split by Part under docs/spec/core and leaves a short index under the same name; the other specification files move to docs/spec | Card posted, not answered yet (recommended option shown) |
-| D-RD-366 | When the restructuring happens | In two steps: additions without moves now (indexes and READMEs), and the moves in AK0 before AK-SPEC is signed | Card posted, not answered yet (recommended option shown) |
-| D-RD-367 | Name of the entry file | README.md everywhere. Needs a CR because the specification decided lower-case readme.md | Card posted, not answered yet (recommended option shown) |
-| D-RD-368 | Root folders | At most nine: agent assets under one folder and governance under `governance` | Card posted, not answered yet (recommended option shown) |
-| D-RD-369 | Research files | docs/research with a generated index and an item register; `ak init` removes them from client projects | Card posted, not answered yet (recommended option shown) |
-| D-RD-370 | Nested instruction files | Two levels: the root, plus a generated pair (AGENTS.md and a one-line CLAUDE.md that imports it) per app and per library group. About ten files | Card posted, not answered yet (recommended option shown) |
-| D-RD-371 | README per library | A generated fixed template with mandatory sections (purpose, API, commands, configuration, events, permissions, status), at most 300 lines, checked automatically | Card posted, not answered yet (recommended option shown) |
-| D-RD-372 | Generated documentation site | After 1.0; a generated docs/INDEX.md from now | Card posted, not answered yet (recommended option shown) |
-| D-RD-373 | File size limits | Blocking limits with a recorded exception list: 500 lines or 40 KB for a document, 400 lines for a code file | Card posted, not answered yet (recommended option shown) |
-| D-RD-374 | Seeing a module as one thing | The current split by platform stays; a page per module gathers its parts, with a type tag and CODEOWNERS by tag | Card posted, not answered yet (recommended option shown) |
-| D-RD-375 | Skill copies in tool folders | Generated copies of the enabled set only, marked as generated and checked for drift | Card posted, not answered yet (recommended option shown) |
-| D-RD-376 | Evidence storage | An index in git; raw logs above 100 KB are compressed in git | Card posted, not answered yet (recommended option shown) |
-| D-RD-377 | Generators | The basic generators (module, adr, readme) arrive in AK3-AK4; the full set at T9.2 | Card posted, not answered yet (recommended option shown) |
+| D-RD-365 | Large specification files | AK-CORE.md is split by Part under docs/spec/core and leaves a short index under the same name; the other specification files move to docs/spec | Recommended |
+| D-RD-366 | When the restructuring happens | In two steps: additions without moves now (indexes and READMEs), and the moves in AK0 before AK-SPEC is signed | Recommended |
+| D-RD-367 | Name of the entry file | README.md everywhere. Needs a CR because the specification decided lower-case readme.md | Recommended |
+| D-RD-368 | Root folders | At most nine: agent assets under one folder and governance under `governance` | Recommended |
+| D-RD-369 | Research files | docs/research with a generated index and an item register; `ak init` removes them from client projects | Recommended |
+| D-RD-370 | Nested instruction files | Two levels: the root, plus a generated pair (AGENTS.md and a one-line CLAUDE.md that imports it) per app and per library group. About ten files | Recommended |
+| D-RD-371 | README per library | A generated fixed template with mandatory sections (purpose, API, commands, configuration, events, permissions, status), at most 300 lines, checked automatically | Recommended |
+| D-RD-372 | Generated documentation site | After 1.0; a generated docs/INDEX.md from now | Recommended |
+| D-RD-373 | File size limits | Blocking limits with a recorded exception list: 500 lines or 40 KB for a document, 400 lines for a code file | Recommended |
+| D-RD-374 | Seeing a module as one thing | The current split by platform stays; a page per module gathers its parts, with a type tag and CODEOWNERS by tag | Recommended |
+| D-RD-375 | Skill copies in tool folders | Generated copies of the enabled set only, marked as generated and checked for drift | Recommended |
+| D-RD-376 | Evidence storage | An index in git; raw logs above 100 KB are compressed in git | Recommended |
+| D-RD-377 | Generators | The basic generators (module, adr, readme) arrive in AK3-AK4; the full set at T9.2 | Recommended |
 
 ## R2-24 — Developer experience and onboarding
 
