@@ -1,0 +1,1 @@
+Created [selftest-output.txt](/tmp/tmp.QjtcYgmJwj/wt-SELFTEST-TASK/selftest-output.txt). `cat selftest-output.txt` printed `adapter self-test ok`, and `cmp` confirmed the exact content, including the trailing newline.
