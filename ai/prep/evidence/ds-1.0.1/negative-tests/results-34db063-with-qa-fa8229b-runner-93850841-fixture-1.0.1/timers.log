@@ -1,0 +1,27 @@
+# timers, 14 cards, runner of 527d0d1
+14 ['Accordion', 'BulkActionsBar', 'Combobox', 'DataViz', 'ErrorState', 'Gallery', 'LargeTitleHeader', 'NewsletterSignup', 'PhoneInput', 'ReskinDemo', 'Slider', 'Table', 'TemplateDetail', 'TimePicker']
+..............{
+  'T axe': 15412.786158000352,
+  'T walk': 127626.83307999972,
+  'T active light': 827.271631999989,
+  'T states': 28151.051121999975,
+  'T targets dark 1280px': 54.85251299996162,
+  'T active dark': 828.1903949999833,
+  'T targets hc 1280px': 49.96556399995461,
+  'T active hc': 808.0237710000947,
+  'T targets hc-dark 1280px': 55.853459999954794,
+  'T active hc-dark': 813.72740600002,
+  'T active forced-colors': 835.2921480000368,
+  'T active rtl': 827.2325289999135,
+  'T targets ltr': 855.3147429999663,
+  'T desktop': 3728.8460179998074,
+  'T targets rtl': 381.29992699989816,
+  'T targets 360': 156.2512810000335,
+  'T targets 390': 84.77802300004987,
+  'T targets 1024': 94.45494300010614,
+  'T targets 1280': 91.81624900002498
+} 469464.602934
+
+14 pages  tive descendants (light): 6 · demo focus states (dark): 6 · active descendants (dark): 6 · demo focus states (hc): 6 · active descendants (hc): 6 · demo focus states (hc-dark): 6 · active descendants (hc-dark): 6 · active descendants (forced-colors): 6 · state cues (forced-colors): 16 · demo focus states (light@rtl): 6 · active descendants (light@rtl): 6
+FINDINGS 8: {"containment/text-clipped":8}
+ 

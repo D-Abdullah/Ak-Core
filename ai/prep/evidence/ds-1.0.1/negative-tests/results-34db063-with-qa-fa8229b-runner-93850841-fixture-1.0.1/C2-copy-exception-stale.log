@@ -1,0 +1,4 @@
+patching file source/copy-exceptions.json
+BUILD FAILED (2)
+components/CommandPalette/preview.html:42: banned copy "Create" in "Create invoice C I" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+source/copy-exceptions.json: components/CommandPalette/preview.html "Create" in "Create something": stale exception, nothing matches it

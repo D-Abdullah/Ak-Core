@@ -1,0 +1,34 @@
+# SwipeActions of 2439862, light, default density, no accepted entry for it; runner of fa8229b (new) and of 2439862
+== new | as-it-is
+QA OK: 0 findings outside qa/accepted.json
+== new | width-back
+FINDINGS 17: {"reflow/clipped-content":6,"target-size/app-control-size":10,"text-spacing/text-spacing-clipped":1}
+   clipped-content 320px ltr 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   clipped-content 390px ltr 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   clipped-content 640px ltr 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   clipped-content 320px rtl 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   clipped-content 390px rtl 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   clipped-content 640px rtl 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   text-spacing-clipped 1280px undefined 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+== new | start-cut
+FINDINGS 7: {"reflow/clipped-content":6,"text-spacing/text-spacing-clipped":1}
+   clipped-content 320px ltr 2 ak-swipe body-md | ak-swipe body-md
+   clipped-content 390px ltr 2 ak-swipe body-md | ak-swipe body-md
+   clipped-content 640px ltr 2 ak-swipe body-md | ak-swipe body-md
+   clipped-content 320px rtl 2 ak-swipe body-md | ak-swipe body-md
+   clipped-content 390px rtl 2 ak-swipe body-md | ak-swipe body-md
+   clipped-content 640px rtl 2 ak-swipe body-md | ak-swipe body-md
+   text-spacing-clipped 1280px undefined 2 ak-swipe body-md | ak-swipe body-md
+== 2439862 | as-it-is
+QA OK: 0 findings outside qa/accepted.json
+== 2439862 | width-back
+FINDINGS 7: {"reflow/clipped-content":6,"text-spacing/text-spacing-clipped":1}
+   clipped-content 320px ltr 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   clipped-content 390px ltr 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   clipped-content 640px ltr 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   clipped-content 320px rtl 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   clipped-content 390px rtl 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   clipped-content 640px rtl 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+   text-spacing-clipped 1280px undefined 4 ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+== 2439862 | start-cut
+QA OK: 0 findings outside qa/accepted.json

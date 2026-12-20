@@ -1,0 +1,10 @@
+# calendar cards of ee47f8c without the calendar exception, same limits as above
+shard 1 exit 1
+shard 0 exit 1
+2 shard(s), 2 pages
+wall 22 s
+2 findings
+- DatePicker | touch-target-size | button.ak-cal__day "الاثنين، 1 مارس 2027" 38.2x44 | button.ak-cal__day "الثلاثاء، 2 مارس 2027" 38.2x44 | button.ak-cal__day "الأربعاء، 3 مارس 2027" 38.2x44 | button.ak-cal__day "الخميس، 4 مارس 2027" 38.2x44 | button.ak-cal__day "الجمعة، 5 مارس 2027" 38.3x44 | button.ak-cal__day "السبت، 6 مارس 2027" 38.2x44 | button.ak-cal__day "الأحد، 7 مارس 2027" 38.2x44 | button.ak-cal__day "الاثنين، 8 مارس 2027" 38.2x44 | button.ak-cal__day "الثلاثاء، 9 مارس 2027" 38.2x44 | button.ak-cal__day "الأربعاء، 10 مارس 2027" 38.2x44 | button.ak-cal__day "الخميس، 11 مارس 2027" 38.2x44 | button.ak-cal__day "الجمعة، 12 مارس 2027" 38.3x44
+    [1] 320px@touch n=64
+- DateRangePicker | touch-target-size | button.ak-cal__day "الاثنين، 1 مارس 2027" 38.2x44 | button.ak-cal__day "الثلاثاء، 2 مارس 2027" 38.2x44 | button.ak-cal__day "الأربعاء، 3 مارس 2027" 38.2x44 | button.ak-cal__day "الخميس، 4 مارس 2027" 38.2x44 | button.ak-cal__day "الجمعة، 5 مارس 2027" 38.3x44 | button.ak-cal__day "السبت، 6 مارس 2027" 38.2x44 | button.ak-cal__day "الأحد، 7 مارس 2027" 38.2x44 | button.ak-cal__day "الاثنين، 8 مارس 2027" 38.2x44 | button.ak-cal__day "الثلاثاء، 9 مارس 2027" 38.2x44 | td "10" 38.2x44 | button.ak-cal__day "الأربعاء، 10 مارس 2027" 38.2x44 | button.ak-cal__day "الخميس، 11 مارس 2027" 38.2x44
+    [1] 320px@touch n=66

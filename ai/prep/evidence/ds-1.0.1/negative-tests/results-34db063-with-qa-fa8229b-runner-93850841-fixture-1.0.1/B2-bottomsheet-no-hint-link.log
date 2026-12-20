@@ -1,0 +1,17 @@
+patching file source/previews/BottomSheet.html.tpl
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+PASS ar | role | spinbutton
+PASS ar | name | عدد العناصر
+PASS ar | minimum | 1
+PASS ar | maximum | 50
+PASS ar | value | 12
+FAIL ar | description | undefined | expected حتى 50 عنصرًا في الطلب الواحد
+PASS ar | visible hint | حتى 50 عنصرًا في الطلب الواحد
+PASS en | role | spinbutton
+PASS en | name | Items
+PASS en | minimum | 1
+PASS en | maximum | 50
+PASS en | value | 12
+FAIL en | description | undefined | expected Up to 50 items in one request
+PASS en | visible hint | Up to 50 items in one request
+BOTTOMSHEET RANGE FAILED: ar, en
