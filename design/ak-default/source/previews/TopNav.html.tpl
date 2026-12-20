@@ -13,7 +13,7 @@
   <div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" lang="{{t:en|ar}}" hreflang="{{t:en|ar}}">{{icon:globe}}<span>{{t:English|العربية}}</span></a><a class="ak-btn ak-topnav__keep" data-variant="primary" href="#">{{t:ابدأ طلبًا|Start a request}}</a><button class="ak-iconbtn ak-topnav__menu" data-variant="ghost" aria-label="{{t:القائمة|Menu}}" aria-expanded="false">{{icon:menu}}</button></div>
 </header>
 <div class="ak-navpanel body-sm" id="{{id:p}}">
-  <a href="#"><span class="label">{{t:المشاريع النشطة|Active projects}}</span><span class="caption">{{t:الطلبات المفتوحة ومسؤولوها|Open requests and their owners}}</span></a>
+  <a href="#"><span class="label">{{t:المشاريع النشطة|Active projects}}</span><span class="caption">{{t:الطلبات المفتوحة ومالكوها|Open requests and their owners}}</span></a>
   <a href="#" data-ak-state="hover"><span class="label">{{t:التقارير|Reports}}</span><span class="caption">{{t:أسبوعية ومخصصة|Weekly and custom}}</span></a>
   <a href="#"><span class="label">{{t:الأرشيف|Archive}}</span><span class="caption">{{t:الطلبات المغلقة حسب السنة|Closed requests by year}}</span></a>
   <a href="#"><span class="label">{{t:كل المشاريع|All projects}}</span><span class="caption">{{t:قارن الحالة ومواعيد الاستحقاق|Compare status and due dates}}</span></a>

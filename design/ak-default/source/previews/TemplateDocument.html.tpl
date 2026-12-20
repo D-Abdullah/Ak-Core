@@ -51,7 +51,7 @@
           </tbody>
         </table>
       </div>
-      <p class="caption">{{t:الحد «ثانية واحدة» هدف وضعه مالك المنتج ولم يُقَس بعد: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (المالك: عمر نبيل · التأكيد قبل {{date:2027-03-10}}).|The 1-second limit is a target set by the product owner, not a measurement: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (owner: Omar Nabil · confirm by {{date:2027-03-10}}).}}</p>
+      <p class="caption">{{t:الحد «ثانية واحدة» هدف وضعه مالك المنتج ولم يُقَس بعد: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (المالك: عمر نبيل · التأكيد في موعد أقصاه {{date:2027-03-10}}).|The 1-second limit is a target set by the product owner, not a measurement: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (owner: Omar Nabil · confirm by {{date:2027-03-10}}).}}</p>
     </section>
 
     <section class="ak-stack" aria-labelledby="{{id:h3}}">
@@ -64,7 +64,7 @@
           </tbody>
         </table>
       </div>
-      <p class="caption">{{t:الحد وأرقام اختبار الحمل في هذا المثال أهداف وليست قياسات: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (المالك: عمر نبيل · التأكيد قبل {{date:2027-03-10}}).|The threshold and the load-test figures in this sample are targets, not measurements: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (owner: Omar Nabil · confirm by {{date:2027-03-10}}).}}</p>
+      <p class="caption">{{t:الحد وأرقام اختبار الحمل في هذا المثال أهداف وليست قياسات: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (المالك: عمر نبيل · التأكيد في موعد أقصاه {{date:2027-03-10}}).|The threshold and the load-test figures in this sample are targets, not measurements: <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span> (owner: Omar Nabil · confirm by {{date:2027-03-10}}).}}</p>
     </section>
 
     <section class="ak-stack" aria-labelledby="{{id:h4}}">

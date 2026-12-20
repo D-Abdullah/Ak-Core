@@ -11,7 +11,7 @@
   <article class="ak-card" data-ak-component="Card" data-ak-variant="selectable">
     <label class="ak-card__select ak-check"><input type="checkbox" checked aria-labelledby="{{id:t2}}"></label>
     <h3 class="heading-sm" id="{{id:t2}}">{{t:المراجعة القياسية|Standard review}}</h3>
-    <p class="body-sm">{{t:مراجعان وتعليقات مكتوبة، والرد خلال يومَي عمل.|Two reviewers, written comments and a reply within 2 working days.}}</p>
+    <p class="body-sm">{{t:مراجع واحد وتعليقات مكتوبة، والرد خلال يومَي عمل.|One reviewer, written comments and a reply within 2 working days.}}</p>
     <div class="ak-card__foot"><span class="label">{{t:{{money:450}} للطلب|{{money:450}} per request}}</span><span class="ak-status caption" data-tone="premium">{{icon:star}}{{t:الأكثر اختيارًا|Most chosen}}</span></div>
   </article>
   <article class="ak-card" data-ak-component="Card" data-ak-variant="link">

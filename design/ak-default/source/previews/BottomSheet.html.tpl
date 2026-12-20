@@ -1,7 +1,7 @@
 <!-- @dsCard group="APP" height=778 subtitle="Grabber, title, short task, primary action within thumb reach; swipe down, scrim tap or Close dismiss; Close is always visible (drag never the only way)" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:لوحة سفلية|Bottom sheet}}</p>
-<div class="pv-phone" data-ak-platform="app" data-ak-component="BottomSheet" data-ak-variant="task"><div class="ak-scaffold"><div><div class="ak-scaffold__status caption" aria-hidden="true"><span>9:41</span></div></div><main class="ak-scaffold__body"></main></div>
+<div class="pv-phone" data-ak-platform="app" data-ak-component="BottomSheet" data-ak-variant="task"><div class="ak-scaffold"><div><div class="ak-scaffold__status caption" aria-hidden="true"><span>10:42</span></div></div><main class="ak-scaffold__body"></main></div>
   <div class="pv-phone__overlay"><div class="pv-scrim"></div>
   <section class="ak-sheet body-md" role="dialog" aria-modal="true" aria-labelledby="{{id:t}}">
     <span class="ak-sheet__grabber" aria-hidden="true"></span>

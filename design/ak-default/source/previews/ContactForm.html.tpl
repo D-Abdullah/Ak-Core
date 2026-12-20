@@ -11,10 +11,10 @@
   </div>
   <div class="ak-form__row">
     <div class="ak-field"><label class="ak-field__label label" for="{{id:d}}">{{t:تاريخ البدء|Start date}}</label><div class="ak-control" data-invalid><input id="{{id:d}}" inputmode="numeric" dir="ltr" placeholder="DD/MM/YYYY" aria-invalid="true" aria-describedby="{{id:dh}} {{id:de}}">{{icon:calendar}}</div><p class="ak-field__hint caption" id="{{id:dh}}">{{t:يوم/شهر/سنة|DD/MM/YYYY}}</p><p class="ak-field__error caption" id="{{id:de}}">{{icon:alert-octagon}}<span>{{t:اختر تاريخًا لنخطط للعمل|Choose a date so we can plan the work}}</span></p></div>
-    <div class="ak-field"><label class="ak-field__label label" for="{{id:g}}">{{t:عدد العناصر|Items}} <span class="ak-field__optional">{{t:(اختياري)|(optional)}}</span></label><div class="ak-control"><input id="{{id:g}}" inputmode="numeric" value="180"></div></div>
+    <div class="ak-field"><label class="ak-field__label label" for="{{id:g}}">{{t:عدد العناصر|Items}} <span class="ak-field__optional">{{t:(اختياري)|(optional)}}</span></label><div class="ak-control"><input id="{{id:g}}" inputmode="numeric" value="12"></div></div>
   </div>
   <fieldset class="ak-fieldset"><legend class="label">{{t:كيف نتواصل معك؟|How should we contact you?}}</legend><div class="pv-row"><label class="ak-check body-md"><input type="radio" name="{{id:c}}" checked><span>{{t:تطبيق مراسلة|Messaging app}}</span></label><label class="ak-check body-md"><input type="radio" name="{{id:c}}"><span>{{t:مكالمة|Phone call}}</span></label><label class="ak-check body-md"><input type="radio" name="{{id:c}}"><span>{{t:بريد إلكتروني|Email}}</span></label></div></fieldset>
   <div class="ak-field"><label class="ak-field__label label" for="{{id:m}}">{{t:تفاصيل إضافية|More details}} <span class="ak-field__optional">{{t:(اختياري)|(optional)}}</span></label><div class="ak-control" data-multiline><textarea id="{{id:m}}" rows="3"></textarea></div></div>
-  <div class="ak-form__actions"><button class="ak-btn" data-variant="primary">{{t:إرسال الطلب|Send request}}</button><span class="caption ak-field__hint">{{t:نرد خلال ساعتين في أوقات العمل.|We reply within 2 hours during working hours.}}</span></div>
+  <div class="ak-form__actions"><button class="ak-btn" data-variant="primary">{{t:إرسال الطلب|Send request}}</button><span class="caption ak-field__hint">{{t:نرد خلال يومَي عمل.|We reply within 2 working days.}}</span></div>
 </form>
 <!--/PANEL-->

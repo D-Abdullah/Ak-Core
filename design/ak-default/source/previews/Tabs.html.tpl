@@ -4,7 +4,7 @@
 <div data-ak-component="Tabs" data-ak-variant="default">
   <div class="ak-tabs__list" role="tablist" aria-label="{{t:تفاصيل الطلب|Request details}}">
     <button class="ak-tab" role="tab" aria-selected="true" aria-controls="{{id:p1}}" id="{{id:tb1}}">{{t:نظرة عامة|Overview}}</button>
-    <button class="ak-tab" role="tab" aria-selected="false" tabindex="-1" data-ak-state="hover">{{t:المستندات|Documents}} <span class="ak-badge caption">180</span></button>
+    <button class="ak-tab" role="tab" aria-selected="false" tabindex="-1" data-ak-state="hover">{{t:المستندات|Documents}} <span class="ak-badge caption">2</span></button>
     <button class="ak-tab" role="tab" aria-selected="false" tabindex="-1">{{t:النشاط|Activity}}</button>
     <button class="ak-tab" role="tab" aria-selected="false" tabindex="-1" aria-disabled="true" aria-describedby="{{id:why}}">{{t:التقييمات|Reviews}}</button>
   </div>
