@@ -627,6 +627,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* 1.0.1 (DA2-1): an avatar in a group keeps the ring of a single one, inside the separator; the overlap was 25 % and cut two-letter initials in every mode */
 .ak-avatars > .ak-avatar { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-accent-subtle-border), 0 0 0 var(--border-width-control) var(--color-bg-surface); }
 .ak-avatars > .ak-avatar[data-tone="neutral"] { box-shadow: 0 0 0 var(--border-width-control) var(--color-bg-surface); }
+/* 1.0.1 (DA2-1): the high-contrast modes have no neutral fill, so the neutral tone gets an edge there, alone and in a group */
+:is([data-theme="hc"], [data-theme="hc-dark"]) .ak-avatar[data-tone="neutral"] { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-strong); }
+:is([data-theme="hc"], [data-theme="hc-dark"]) .ak-avatars > .ak-avatar[data-tone="neutral"] { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-strong), 0 0 0 var(--border-width-control) var(--color-bg-surface); }
+@media (prefers-contrast: more) { :root:not([data-theme]) .ak-avatar[data-tone="neutral"] { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-strong); } :root:not([data-theme]) .ak-avatars > .ak-avatar[data-tone="neutral"] { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-strong), 0 0 0 var(--border-width-control) var(--color-bg-surface); } }
 .ak-avatars > .ak-avatar + .ak-avatar { margin-inline-start: calc(var(--avatar) * -0.125 + var(--border-width-control)); } /* an eighth is covered in every mode, separator included */
 
 /* ── Description list ── */

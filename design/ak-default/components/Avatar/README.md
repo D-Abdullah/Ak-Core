@@ -32,4 +32,4 @@ Represents a person or organisation with initials or an icon; photos only when t
 **Do:** Same tone for the same person.  
 **Don't:** Stock photos. Status by color only.
 
-**Tokens used** (from `exports/ak-components.css`): `--avatar`, `--border-width-control`, `--border-width-hairline`, `--color-accent-subtle`, `--color-accent-subtle-border`, `--color-bg-active`, `--color-bg-surface`, `--color-feedback-success-icon`, `--color-text-primary`, `--color-text-secondary`, `--font-text`, `--font-weight-semibold`, `--line-height-none`, `--radius-full`, `--size-avatar-lg`, `--size-avatar-md`, `--size-avatar-sm`, `--size-avatar-xs`
+**Tokens used** (from `exports/ak-components.css`): `--avatar`, `--border-width-control`, `--border-width-hairline`, `--color-accent-subtle`, `--color-accent-subtle-border`, `--color-bg-active`, `--color-bg-surface`, `--color-border-strong`, `--color-feedback-success-icon`, `--color-text-primary`, `--color-text-secondary`, `--font-text`, `--font-weight-semibold`, `--line-height-none`, `--radius-full`, `--size-avatar-lg`, `--size-avatar-md`, `--size-avatar-sm`, `--size-avatar-xs`
