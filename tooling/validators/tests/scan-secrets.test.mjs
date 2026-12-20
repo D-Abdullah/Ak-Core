@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const scanner = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scan-secrets.mjs');
 const j = (...p) => p.join('');
+const ALLOW = 'tooling/validators/scan-secrets.allow.json';
 const FAKES = {
   'AWS access key id': j('AK', 'IA', 'ABCDEFGHIJKLMNOP'),
   'GitHub personal access token': j('gh', 'p_', 'a'.repeat(36)),
@@ -73,10 +74,11 @@ test('ordinary code and prose pass', (t) => {
 });
 
 test('a secret-bearing file name is reported and the file is not read', (t) => {
-  const r = scan(repo(t, { 'app/.env.local': `${FAKES['npm token']}\n`, 'app/.env.example': 'A=\n' }));
+  const names = ['app/.env', 'app/.env.local', 'app/.env.example', 'app/.env-prod', 'app/.envrc.local', 'prod.env', 'infra/secrets/a.txt', 'x/server.key'];
+  const r = scan(repo(t, Object.fromEntries(names.map((n) => [n, `${FAKES['npm token']}\n`]))));
   assert.equal(r.status, 1, r.out);
-  assert.match(r.out, /SECRET-FILE app\/\.env\.local/);
-  assert.doesNotMatch(r.out, /npm token|\.env\.example/);
+  for (const n of names) assert.ok(r.out.includes(`SECRET-FILE ${n}\n`), `${n}\n${r.out}`);
+  assert.doesNotMatch(r.out, /npm token/);
 });
 
 test('ignored files are not scanned', (t) => {
@@ -111,4 +113,106 @@ test('an unknown base or argument is an error, never a pass', (t) => {
   commit(dir, 'start');
   assert.equal(scan(dir, '--commits', 'missing').status, 2);
   assert.equal(scan(dir, '--bad').status, 2);
+});
+
+test('a secret after a line that looks like a patch header is found and never printed', (t) => {
+  const [a, b] = [FAKES['npm token'], FAKES['Google API key']];
+  const dir = repo(t, { 'a.txt': 'start\n' });
+  commit(dir, 'start'); git(dir, 'tag', 'base');
+  write(dir, { 'a.txt': `++ ${a}\n${b}\n` }); commit(dir, 'add');
+  write(dir, { 'a.txt': 'clean\n' }); commit(dir, 'remove');
+  const r = scan(dir, '--commits', 'base');
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /a\.txt:1 npm token/);
+  assert.match(r.out, /a\.txt:2 Google API key/);
+  assert.ok(!r.out.includes(a) && !r.out.includes(b), 'no value is printed');
+});
+
+test('a secret file that a later commit removed is reported by its name', (t) => {
+  const dir = repo(t, { 'a.txt': 'start\n' });
+  commit(dir, 'start'); git(dir, 'tag', 'base');
+  write(dir, { 'home/.netrc': 'machine example.invalid\n' }); commit(dir, 'add');
+  fs.rmSync(path.join(dir, 'home/.netrc')); commit(dir, 'remove');
+  const r = scan(dir, '--commits', 'base');
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /SECRET-FILE commit [0-9a-f]{10} home\/\.netrc/);
+});
+
+test('attributes cannot hide a file in the history', (t) => {
+  const dir = repo(t, { '.gitattributes': '*.txt -diff\n', 'a.txt': 'start\n' });
+  commit(dir, 'start'); git(dir, 'tag', 'base');
+  write(dir, { 'a.txt': `${FAKES['npm token']}\n` }); commit(dir, 'add');
+  write(dir, { 'a.txt': 'clean\n' }); commit(dir, 'remove');
+  const r = scan(dir, '--commits', 'base');
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /a\.txt:1 npm token/);
+});
+
+test('a secret in a commit message is found', (t) => {
+  const dir = repo(t, { 'a.txt': 'start\n' });
+  commit(dir, 'start'); git(dir, 'tag', 'base');
+  write(dir, { 'a.txt': 'next\n' }); commit(dir, `message ${FAKES['npm token']}`);
+  const r = scan(dir, '--commits', 'base');
+  assert.equal(r.status, 1, r.out);
+  assert.ok(!r.out.includes(FAKES['npm token']));
+});
+
+test('a staged secret is found after the working tree was cleaned or the file deleted', (t) => {
+  const dir = repo(t, { 'a.txt': `${FAKES['npm token']}\n`, 'b.txt': `${FAKES['Google API key']}\n` });
+  git(dir, 'add', '-A');
+  write(dir, { 'a.txt': 'clean\n' }); fs.rmSync(path.join(dir, 'b.txt'));
+  const r = scan(dir);
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /SECRET staged a\.txt:1 npm token/);
+  assert.match(r.out, /SECRET staged b\.txt:1 Google API key/);
+});
+
+test('a scan that starts in a subfolder covers the whole repository', (t) => {
+  const dir = repo(t, { 'a.txt': FAKES['npm token'], 'sub/b.txt': 'clean\n' });
+  assert.equal(scan(path.join(dir, 'sub')).status, 1);
+});
+
+test('UTF-16 text is scanned', (t) => {
+  const dir = repo(t, {});
+  fs.writeFileSync(path.join(dir, 'a.txt'), Buffer.from(FAKES['npm token'], 'utf16le'));
+  assert.equal(scan(dir).status, 1);
+});
+
+test('a secret in a file name is reported without the name', (t) => {
+  const r = scan(repo(t, { [`${FAKES['npm token']}.txt`]: 'clean\n' }));
+  assert.equal(r.status, 1, r.out);
+  assert.ok(!r.out.includes(FAKES['npm token']));
+});
+
+test('an allow list that is a link or is not valid stops the scan and prints nothing of it', (t) => {
+  const canary = 'CANARY-TEXT';
+  const outside = repo(t, { 'x.json': `${canary} not json` });
+  const linked = repo(t, { 'a.txt': 'clean\n' });
+  fs.mkdirSync(path.join(linked, 'tooling/validators'), { recursive: true });
+  fs.symlinkSync(path.join(outside, 'x.json'), path.join(linked, ALLOW));
+  const bad = repo(t, { [ALLOW]: `${canary} not json` });
+  const shape = repo(t, { [ALLOW]: '{"knownFakes": {}}' });
+  for (const dir of [linked, bad, shape]) {
+    const r = scan(dir);
+    assert.equal(r.status, 2, r.out);
+    assert.ok(!r.out.includes(canary), r.out);
+  }
+});
+
+test('a tracked folder replaced by a link is not followed', (t) => {
+  const outside = repo(t, { 'b.txt': FAKES['npm token'] });
+  const dir = repo(t, { 'sub/b.txt': 'clean\n' });
+  git(dir, 'add', '-A');
+  fs.rmSync(path.join(dir, 'sub'), { recursive: true });
+  fs.symlinkSync(outside, path.join(dir, 'sub'));
+  const r = scan(dir);
+  assert.equal(r.status, 0, r.out);
+});
+
+test('a shallow clone is an error for --commits, never a pass', (t) => {
+  const dir = repo(t, { 'a.txt': 'start\n' });
+  commit(dir, 'start'); write(dir, { 'a.txt': 'next\n' }); commit(dir, 'next');
+  const clone = path.join(repo(t, {}), 'clone');
+  git(dir, 'clone', '-q', '--depth', '1', `file://${dir}`, clone);
+  assert.equal(scan(clone, '--commits', 'HEAD').status, 2);
 });
