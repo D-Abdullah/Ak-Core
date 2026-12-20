@@ -2,7 +2,7 @@ Typed date field with a calendar helper. Week start, month and day names come fr
 
 - **Use it for:** Dates near today: due dates, deadlines.
 - **Don't use it for:** Known dates like birth dates (plain typed field, no calendar); periods (DateRangePicker).
-- **Platforms:** all · **ARIA pattern:** dialog + grid · **Angular:** @angular/aria grid + CDK overlay · **React Native:** platform date picker
+- **Platforms:** all · **ARIA pattern:** textbox + dialog with grid · **Angular:** @angular/aria grid + CDK overlay · **React Native:** platform date picker
 
 **Variants**
 
@@ -17,7 +17,7 @@ Typed date field with a calendar helper. Week start, month and day names come fr
 | --- | --- | --- |
 | inputmode="numeric" |  | Typed path always complete. |
 | format hint | aria-describedby | Shown, never only placeholder; readable date + Hijri echo. |
-| role="grid" | calendar | Days are buttons with full-date names. |
+| role="grid" | calendar | Days are buttons with full-date names. Seven days of 48 px do not fit on a narrow phone: a day keeps its full height (48 px in APP, 44 px on mobile Web) and is as wide as its column, 40.8 px at 320 px. The typed field is the full-size way to enter a date. |
 
 **States**
 

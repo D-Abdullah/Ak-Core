@@ -1,0 +1,52 @@
+## default
+problems of component aliases and chart colours: 0
+light ramp #e9f9fb #c2eaf0 #92d2dc #72bdc9 #469eaa #00646f #01353b
+  normal  luminance 0.920 0.766 0.574 0.442 0.287 0.103 0.029  smallest step ΔE 6.5 (floor 5)
+  protan  luminance 0.934 0.796 0.611 0.478 0.316 0.116 0.032  smallest step ΔE 5.2 (floor 5)
+  deutan  luminance 0.912 0.747 0.549 0.419 0.267 0.094 0.026  smallest step ΔE 6.4 (floor 5)
+  tritan  luminance 0.921 0.767 0.575 0.444 0.293 0.111 0.031  smallest step ΔE 7.1 (floor 5)
+  lowest text pair of the component aliases: input-placeholder on color-bg-surface-sunken 5.14:1
+dark ramp #15282b #183a3f #23575f #336f78 #72b8c3 #93ced7 #d4eff4
+  normal  luminance 0.019 0.036 0.080 0.134 0.418 0.553 0.823  smallest step ΔE 6.5 (floor 5)
+  protan  luminance 0.020 0.039 0.088 0.148 0.451 0.587 0.844  smallest step ΔE 6.9 (floor 5)
+  deutan  luminance 0.018 0.034 0.075 0.126 0.397 0.530 0.809  smallest step ΔE 6.3 (floor 5)
+  tritan  luminance 0.019 0.036 0.082 0.136 0.420 0.554 0.824  smallest step ΔE 6.6 (floor 5)
+  lowest text pair of the component aliases: input-placeholder on input-bg 5.78:1
+hc ramp #e9f9fb #c2eaf0 #92d2dc #72bdc9 #469eaa #00646f #01353b
+  normal  luminance 0.920 0.766 0.574 0.442 0.287 0.103 0.029  smallest step ΔE 6.5 (floor 5)
+  protan  luminance 0.934 0.796 0.611 0.478 0.316 0.116 0.032  smallest step ΔE 5.2 (floor 5)
+  deutan  luminance 0.912 0.747 0.549 0.419 0.267 0.094 0.026  smallest step ΔE 6.4 (floor 5)
+  tritan  luminance 0.921 0.767 0.575 0.444 0.293 0.111 0.031  smallest step ΔE 7.1 (floor 5)
+  lowest text pair of the component aliases: input-placeholder on input-bg 7.12:1
+hc-dark ramp #15282b #183a3f #23575f #336f78 #72b8c3 #93ced7 #d4eff4
+  normal  luminance 0.019 0.036 0.080 0.134 0.418 0.553 0.823  smallest step ΔE 6.5 (floor 5)
+  protan  luminance 0.020 0.039 0.088 0.148 0.451 0.587 0.844  smallest step ΔE 6.9 (floor 5)
+  deutan  luminance 0.018 0.034 0.075 0.126 0.397 0.530 0.809  smallest step ΔE 6.3 (floor 5)
+  tritan  luminance 0.019 0.036 0.082 0.136 0.420 0.554 0.824  smallest step ΔE 6.6 (floor 5)
+  lowest text pair of the component aliases: button-primary-text on button-primary-bg-hover 9.85:1
+## demo-aubergine
+problems of component aliases and chart colours: 0
+light ramp #fef0fb #f7d5ef #e6b3da #d49ac6 #b577a7 #79416e #40213a
+  normal  luminance 0.904 0.736 0.541 0.412 0.258 0.090 0.025  smallest step ΔE 6.7 (floor 5)
+  protan  luminance 0.895 0.716 0.515 0.386 0.237 0.079 0.022  smallest step ΔE 7.1 (floor 5)
+  deutan  luminance 0.910 0.750 0.559 0.430 0.273 0.097 0.027  smallest step ΔE 6.1 (floor 5)
+  tritan  luminance 0.904 0.739 0.545 0.416 0.261 0.091 0.025  smallest step ΔE 6.5 (floor 5)
+  lowest text pair of the component aliases: input-placeholder on color-bg-surface-sunken 5.16:1
+dark ramp #2e1f2a #432b3e #65405d #7f5476 #cd97c0 #e1b1d5 #f9e1f3
+  normal  luminance 0.017 0.033 0.072 0.122 0.389 0.523 0.805  smallest step ΔE 6.5 (floor 5)
+  protan  luminance 0.016 0.030 0.066 0.112 0.366 0.499 0.790  smallest step ΔE 6.0 (floor 5)
+  deutan  luminance 0.018 0.034 0.076 0.128 0.405 0.539 0.815  smallest step ΔE 6.4 (floor 5)
+  tritan  luminance 0.017 0.033 0.073 0.123 0.393 0.526 0.807  smallest step ΔE 6.5 (floor 5)
+  lowest text pair of the component aliases: input-placeholder on input-bg 5.77:1
+hc ramp #fef0fb #f7d5ef #e6b3da #d49ac6 #b577a7 #79416e #40213a
+  normal  luminance 0.904 0.736 0.541 0.412 0.258 0.090 0.025  smallest step ΔE 6.7 (floor 5)
+  protan  luminance 0.895 0.716 0.515 0.386 0.237 0.079 0.022  smallest step ΔE 7.1 (floor 5)
+  deutan  luminance 0.910 0.750 0.559 0.430 0.273 0.097 0.027  smallest step ΔE 6.1 (floor 5)
+  tritan  luminance 0.904 0.739 0.545 0.416 0.261 0.091 0.025  smallest step ΔE 6.5 (floor 5)
+  lowest text pair of the component aliases: input-placeholder on input-bg 7.16:1
+hc-dark ramp #2e1f2a #432b3e #65405d #7f5476 #cd97c0 #e1b1d5 #f9e1f3
+  normal  luminance 0.017 0.033 0.072 0.122 0.389 0.523 0.805  smallest step ΔE 6.5 (floor 5)
+  protan  luminance 0.016 0.030 0.066 0.112 0.366 0.499 0.790  smallest step ΔE 6.0 (floor 5)
+  deutan  luminance 0.018 0.034 0.076 0.128 0.405 0.539 0.815  smallest step ΔE 6.4 (floor 5)
+  tritan  luminance 0.017 0.033 0.073 0.123 0.393 0.526 0.807  smallest step ΔE 6.5 (floor 5)
+  lowest text pair of the component aliases: button-primary-text on button-primary-bg-hover 9.84:1

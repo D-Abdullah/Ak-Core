@@ -2,7 +2,7 @@ Appears when rows are selected: count, scope, 2–3 actions, clear.
 
 - **Use it for:** DataGrid, List with selection.
 - **Don't use it for:** Single-row actions.
-- **Platforms:** Admin · **ARIA pattern:** toolbar + status · **Angular:** @angular/aria toolbar · **React Native:** —
+- **Platforms:** Admin · **ARIA pattern:** region + status · **Angular:** native buttons · **React Native:** —
 
 **Variants**
 

@@ -2,7 +2,7 @@ Typed time with a list of suggested slots; taken slots disabled with a reason.
 
 - **Use it for:** Start time, appointments.
 - **Don't use it for:** Durations (number + unit).
-- **Platforms:** all · **ARIA pattern:** listbox / spinbutton · **Angular:** @angular/aria listbox · **React Native:** platform picker
+- **Platforms:** all · **ARIA pattern:** combobox + listbox · **Angular:** @angular/aria combobox + listbox, CDK overlay · **React Native:** platform picker
 
 **Variants**
 

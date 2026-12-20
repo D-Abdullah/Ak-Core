@@ -2,7 +2,7 @@ Choose or drop files; limits shown before choosing; each file shows progress, su
 
 - **Use it for:** Images, contracts, member lists.
 - **Don't use it for:** Very large media pipelines (resumable uploader).
-- **Platforms:** all · **ARIA pattern:** button + list + progressbar · **Angular:** native input type=file, CDK drag-drop · **React Native:** expo-document-picker
+- **Platforms:** all · **ARIA pattern:** group (input type=file) + list + progressbar · **Angular:** native input type=file, CDK drag-drop · **React Native:** expo-document-picker
 
 **Variants**
 

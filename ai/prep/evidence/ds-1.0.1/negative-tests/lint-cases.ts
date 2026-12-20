@@ -1,7 +1,7 @@
 // Lint harness (D-10 round-4 review fixes, DT4-03): each case is one CSS snippet; "fail" cases must be flagged, "ok" cases must pass.
-// Usage: node lint-cases.ts <path to design/ak-default>
+// Usage: node lint-cases.ts <path to design/ak-default> [--write | --fail-ok]
 import { pathToFileURL } from 'node:url';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 const root = process.argv[2]; const checks: Record<string, any> = await import(pathToFileURL(`${root}/source/checks.ts`).href);
 const { lintCss, domainTermHits, contrastCoverage, PAIRS, CONTRAST_EXEMPT, bannedCopy, copyGate } = checks;
 const cases: [string, 'fail' | 'ok', string][] = [
@@ -93,13 +93,31 @@ const domainCases: [string, 'fail' | 'ok', string, string][] = [
 // 1.0.1 audit round 1 (P21-014 to P21-024, P21-002 to P21-004, TA-5 to TA-7). A check that a tree does not have yet reports nothing, so an older tree
 // shows MISS for its "fail" cases.
 const lintIn = (file: string, css: string) => (): string[] => lintCss(file, css);
-const call = (fn: string, ...a: unknown[]) => (): string[] => { if (!checks[fn]) return []; try { const v = checks[fn](...a); return Array.isArray(v) ? v : v === null || v === undefined ? [] : [String(v)]; } catch (e) { return [(e as Error).message]; } };
+const call = (fn: string, ...a: unknown[]) => (): string[] => { if (!checks[fn]) return []; try { const v = checks[fn](...a); return Array.isArray(v) ? v : v === null || v === undefined ? [] : [String(v)]; } catch (e) { return [`THROWN: ${(e as Error).message}`]; } };
 // the focus checks of 1.0.0 lived in build.ts: the same expression stands in for them on a tree without the functions
 const oldDraws = (b: string) => /(^|;)\s*(outline|box-shadow)\s*:(?!\s*(none|0)\s*(;|$))/.test(b);
 const drawn = (body: string) => (): string[] => (checks.drawsOutline ? checks.drawsOutline(body) || checks.drawsShadow(body) : oldDraws(body)) ? [] : ['draws nothing'];
 const X = 'translate: var(--space-8) 0', NX = 'translate: calc(var(--space-8) * -1) 0';
 const tok = ($type: string, $value: unknown) => ({ $type, $value });
-const dt = (base: unknown, mode: unknown = {}) => call('dtcgProblems', base, { light: mode }, { default: {} });
+// all four modes and three densities, each with one token, as the gate needs since round 2 (R2-P1-05)
+const PX = { $type: 'dimension', $value: { value: 1, unit: 'px' } };
+const modesOf = (mode: object = {}) => Object.fromEntries(['light', 'dark', 'hc', 'hc-dark'].map((m) => [m, { m: PX, ...mode }])), DENS = Object.fromEntries(['compact', 'default', 'touch'].map((d) => [d, { d: PX }]));
+const without = (o: object, k: string) => Object.fromEntries(Object.entries(o).filter(([x]) => x !== k));
+const dt = (base: unknown, mode: object = {}) => call('dtcgProblems', base, modesOf(mode), DENS);
+const typo = (fontFamily: unknown) => dt({ space: { 4: PX }, font: { text: tok('fontFamily', ['A']) }, body: tok('typography', { fontFamily, fontSize: { value: 1, unit: 'rem' }, fontWeight: 400, lineHeight: 1.5, letterSpacing: { value: 0, unit: 'px' } }) });
+const LAST = { version: '1.0.0', date: '2026-12-14', decision: 'PD-016' }, PENDING = 'IMPLEMENTED, release candidate, pending owner approval (D-07)';
+const hexOf = (n: string) => ({ ...model.COMP, ...n ? { 'button-primary-text': [n, ''] } : {} });
+const model: any = await import(pathToFileURL(`${root}/source/model.ts`).href);
+// on a tree without cardCss: what its build.ts read (literal <style> and style="…") and refused (style=)
+const card = (html: string) => (): string[] => { const c = checks.cardCss?.('components/T/preview.html', html) ?? { css: [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n'), fails: /style=/.test(html) ? ['style='] : [] }; return [...c.fails, ...lintCss('components/T/preview.html', c.css)]; };
+// on a tree without focusRulesDraw: one drawing rule was enough
+const focus = (rules: [string, string][]) => (): string[] => { const rs = rules.map(([x, body]) => ({ sels: [x], body })), ok = (b: string) => checks.drawsOutline(b) || checks.drawsShadow(b); return (checks.focusRulesDraw ? checks.focusRulesDraw(rs, '.ak-a', ok) : rs.some((x) => ok(x.body) && x.sels.includes('.ak-a:focus-visible'))) ? [] : ['no cue']; };
+const twin = (a: string, b: string) => lintIn('t.css', `.ak-a { translate: ${a} 0; } .ak-a:dir(rtl) { translate: ${b} 0; }`);
+const sources = { build: readFileSync(`${root}/source/build.ts`, 'utf8'), css: readFileSync(`${root}/source/components.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '') };
+const mapSets = [{ a: { ...tok('number', 6), $extensions: { 'com.ak-core': { css: '6ch' } } }, w: tok('dimension', { value: 2, unit: 'px' }) }], cssMap = new Map([['--a', '6ch'], ['--w', '2px']]);
+const option = (label: string, text = 'Create invoice') => copyGate([['a.html', `<button class="ak-option"><span>${label}</span></button>`]], terms, [ex({ term: 'Create', text, in: 'ak-option' })]);
+const kf = (stop: string, consumer: string, note = '') => `@keyframes ak-k { from { ${X}; } to { opacity: 1; } } @keyframes ak-k-rtl { ${stop} { ${NX}; } ${stop === 'from' ? 'to' : 'from'} { opacity: 1; } } .ak-a { animation: ak-k var(--d); } ${consumer} { animation-name: ak-k-rtl;${note} }`;
+const shadowOf = (color: string, spread: object = PX.$value) => dt({ d: PX, c: tok('color', { colorSpace: 'srgb', components: [0, 0, 0], alpha: 1 }), s: tok('shadow', [{ color, offsetX: PX.$value, offsetY: PX.$value, blur: PX.$value, spread }]) });
 const ramp = ['#f2f8fd', '#cfe4f5', '#a5cbea', '#76add9', '#4a8cc2', '#2a6a9f', '#134a75'];
 const mapBase = { typography: { 'display-2xl': { ...tok('typography', {}), $extensions: { 'com.ak-core': { fluid: 'x' } } } } };
 const roundCases: [string, 'fail' | 'ok', () => string[]][] = [
@@ -160,7 +178,7 @@ const roundCases: [string, 'fail' | 'ok', () => string[]][] = [
   ['dtcgCycleOverModes', 'fail', dt({ a: tok('dimension', '{b}'), b: tok('dimension', { value: 1, unit: 'px' }) }, { b: tok('dimension', '{a}') })],
   ['dtcgMissing', 'fail', dt({ a: tok('dimension', '{gone}') })],
   ['dtcgOtherType', 'fail', dt({ a: tok('color', '{b}'), b: tok('dimension', { value: 1, unit: 'px' }) })],
-  ['dtcgNull', 'fail', dt({ a: tok('shadow', [{ spread: { value: null, unit: 'px' } }]) })],
+  ['dtcgNull', 'fail', shadowOf('{c}', { value: null, unit: 'px' })],
   // P21-003, P21-004: token map
   ['mapPathReal', 'ok', call('mapRowProblem', 'typography.display-2xl', 'fluid', mapBase, {}, {})],
   ['mapPathInvented', 'fail', call('mapRowProblem', 'font.size.display-2xl', '', mapBase, {}, {})],
@@ -176,6 +194,85 @@ const roundCases: [string, 'fail' | 'ok', () => string[]][] = [
   ['previewNotInInventory', 'fail', call('inventoryProblems', ['A'], ['A', 'B'], ['A'])],
   ['versionSame', 'ok', call('versionProblems', [['p.json', { version: '1.0.1', packages: { '': { version: '1.0.1' } } }]], '1.0.1')],
   ['versionOther', 'fail', call('versionProblems', [['p.json', { version: '1.0.0' }]], '1.0.1')],
+  // Codex round 2 (R2-P1-03 to R2-P1-17, R2-P2-CSS-09)
+  ['r2MapLosesUnit', 'fail', call('mapValueProblem', '--a', 'a', '', mapSets, cssMap)],
+  ['r2MapKeepsUnit', 'ok', call('mapValueProblem', '--a', 'a', 'css', mapSets, cssMap)],
+  ['r2MapPlainValue', 'ok', call('mapValueProblem', '--w', 'w', '', mapSets, cssMap)],
+  ['r2GregoryEverywhere', 'ok', () => [...sources.build.matchAll(/new Intl\.DateTimeFormat\([^\n]*?\}\)/g)].map((m) => m[0]).filter((x) => /dateStyle|month:/.test(x) && !/calendar: 'gregory'|islamic-umalqura/.test(x))],
+  ['r2CssNoDirAncestor', 'ok', () => [...sources.css.matchAll(/[^{}\n]*\[dir=["']?rtl["']?\]\s+[^{}]*\{/g)].map((m) => m[0].trim())],
+  ['r2DtcgNoContexts', 'fail', call('dtcgProblems', { broken: tok('color', '{missing}') }, {}, {})],
+  ['r2DtcgModeMissing', 'fail', call('dtcgProblems', { a: PX }, without(modesOf(), 'hc-dark'), DENS)],
+  ['r2DtcgDensityMissing', 'fail', call('dtcgProblems', { a: PX }, modesOf(), without(DENS, 'touch'))],
+  ['r2DtcgEmptySet', 'fail', call('dtcgProblems', { a: PX }, { ...modesOf(), dark: {} }, DENS)],
+  ['r2DtcgTokenInOneMode', 'fail', call('dtcgProblems', { a: PX }, { ...modesOf(), dark: { m: PX, only: PX } }, DENS)],
+  ['r2MapPathInOneMode', 'fail', call('mapRowProblem', 'only', '', {}, { dark: { only: PX } }, {})],
+  ['r2ResolverContext', 'fail', call('resolverProblems', { sets: { base: { sources: [{ $ref: './base.tokens.json' }] } }, modifiers: { mode: { default: 'light', contexts: { light: [{ $ref: './mode-dark.tokens.json' }] } } } })],
+  ['r2CompositeGood', 'ok', typo('{font.text}')],
+  ['r2CompositeAliasType', 'fail', typo('{space.4}')],
+  ['r2CompositeLiteral', 'fail', typo({ value: 1, unit: 'px' })],
+  ['r2UnknownType', 'fail', dt({ a: tok('gradient', []) })],
+  ['r2StatusInvented', 'fail', checks.releaseStatusProblems ? call('releaseStatusProblems', '1.0.1', 'APPROVED by the owner 2026-12-20 (PD-999)', LAST) : () => []],
+  ['r2StatusPending', 'ok', call('releaseStatusProblems', '1.0.1', PENDING, LAST)],
+  ['r2StatusApproved', 'ok', call('releaseStatusProblems', '1.0.0', 'APPROVED by the owner 2026-12-14 (PD-016)', LAST)],
+  ['r2StatusReleasedPending', 'fail', call('releaseStatusProblems', '1.0.0', PENDING, LAST)],
+  ['r2ComponentAliases', 'ok', call('componentContrast')],
+  ['r2ComponentAliasWrong', 'fail', call('componentContrast', model.PRIMS, '', hexOf('color-action-primary-bg'))],
+  ['r2ComponentTokenUnpaired', 'fail', call('componentContrast', model.PRIMS, '', { ...model.COMP, 'new-part-bg': ['color-bg-surface', ''] })],
+  ['r2CssPairLow', 'fail', call('cssPairProblems', '.ak-a { background: var(--color-bg-inverse); color: var(--color-text-primary); }')],
+  ['r2CssPairGood', 'ok', call('cssPairProblems', '.ak-a { background: var(--color-bg-inverse); color: var(--color-text-inverse); }')],
+  ['r2RampProtanOrder', 'fail', call('seqRampProblems', ['#ffffff', '#dddddd', '#aaaaaa', '#ff0000', '#0000ff', '#333333', '#000000'], 't')],
+  ['r2OutlineImportantNone', 'fail', drawn('outline: none !important; outline: var(--border-width-focus) solid currentColor')],
+  ['r2OutlineImportantReal', 'ok', drawn('outline: var(--border-width-focus) solid currentColor !important; outline: none')],
+  ['r2FocusCancelled', 'fail', focus([['.ak-a:focus-visible', 'outline: var(--border-width-focus) solid Highlight'], ['.ak-a:focus-visible', 'outline: none']])],
+  ['r2FocusCancelledInParent', 'fail', focus([['.ak-a:focus-visible', 'box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring)'], ['.ak-b .ak-a:focus-visible', 'box-shadow: none']])],
+  ['r2FocusRadiusOnly', 'ok', focus([['.ak-a:focus-visible', 'outline: var(--border-width-focus) solid Highlight'], ['.ak-a:focus-visible', 'border-radius: var(--radius-xs)']])],
+  ['r2TwinOtherExpression', 'fail', twin('min(var(--space-4), 50%)', '-50%')],
+  ['r2TwinSameMin', 'ok', twin('min(var(--space-4), 50%)', 'calc(min(var(--space-4), 50%) * -1)')],
+  ['r2TwinOtherUnit', 'fail', twin('50%', 'calc(var(--size-x) * -1)')],
+  ['r2TwinSum', 'ok', twin('calc(var(--space-4) + 10%)', 'calc((var(--space-4) + 10%) * -1)')],
+  ['r2TwinFactor', 'ok', twin('calc(var(--space-4) * 0.5)', 'calc(var(--space-4) * -0.5)')],
+  ['r2PrimitiveInCss', 'fail', lintIn('source/components.css', '.ak-a { color: var(--palette-neutral-12); }')],
+  ['r2PrimitiveInFallback', 'fail', lintIn('source/components.css', '.ak-a { color: var(--color-text-primary, var(--palette-neutral-12)); }')],
+  ['r2StyleWithMedia', 'fail', card('<style media="all">.ak-a { margin-left: 13px; }</style>')],
+  ['r2StyleUpperCase', 'fail', card('<STYLE>.ak-a { margin-left: 13px; }</STYLE >')],
+  ['r2StyleNotClosed', 'fail', card('<p>a</p><style>.ak-a { color: red; }')],
+  ['r2InlineSpaced', 'fail', card("<span style = 'color: #123456'>Text</span>")],
+  ['r2InlineUnquoted', 'fail', card('<span STYLE=color:red>Text</span>')],
+  ['r2LinkedSheet', 'fail', card('<link rel="stylesheet" href="x.css">')],
+  ['r2SvgColour', 'fail', card('<svg><path fill="#123456" d="M0 0"/></svg>')],
+  ['r2CardClean', 'ok', card('<!-- style="x" --><style nonce="a">.ak-a { color: var(--color-text-primary); }</style><p title="style=1" class="ak-a">Text</p><svg fill="none" stroke="currentColor"></svg>')],
+  ...['<button>Reserve a <strong>table</strong></button>', '<button>Reserve a\ntable</button>', '<button>Reserve&#32;a table</button>', '<li>Your <b>room</b> is reserved</li>', '<div aria-label="Reserve&nbsp;a table"></div>'].map((t, i): [string, 'fail', () => string[]] => [`r2ReserveMarkup-${i}`, 'fail', () => domainTermHits('c.html', t)]),
+  ['r2ReserveMarkdown', 'fail', () => domainTermHits('c.md', 'Press the button to reserve a\ntable for the evening.')],
+  ...['<p>Reserve space <b>for the</b>\nimage</p>', '<p>All rights <span>reserved.</span></p>', '<ul><li>Reserve</li></ul>'.replace('Reserve', 'Reserved words')].map((t, i): [string, 'ok', () => string[]] => [`r2ReserveGeneric-${i}`, 'ok', () => domainTermHits('c.html', t)]),
+  ['r2CopySplitWord', 'fail', () => gate('<button>O<span>K</span></button>')],
+  ['r2CopySplitWordWbr', 'fail', () => gate('<button>O<wbr>K</button>')],
+  ['r2CopyBrStillSpace', 'fail', () => gate('<button>Log<br>in</button>')],
+  ['r2CopyUnknownEntity', 'fail', () => gate('<b>Log&hairsp;in</b>')],
+  ['r2ThemeUncovered', 'fail', call('themeCoverage', { springs: { gentle: { stiffness: 1 } } }, [], [])],
+  ['r2ThemeCovered', 'ok', call('themeCoverage', { springs: { gentle: { stiffness: 1 } }, type: { bodyMdAr: { fontSize: 1 } } }, ['springs.gentle.stiffness', 'type.bodyMdAr'], [])],
+  ['r2ThemeStaleSource', 'fail', call('themeCoverage', { a: 1 }, ['a'], [[/^gone\./, 'a source that is gone']])],
+  ['r2TsKeyOneMode', 'fail', call('tsKeyProblem', 'colors[mode].x', { colors: { light: { x: 1 } } })],
+  ['r2VersionMissingFile', 'fail', call('versionProblems', [['platforms/expo/package-lock.json', null]], '1.0.1')],
+  // Codex diff review of round 2 (DS102A-08 to A-16)
+  ['r2CopyMarkOther', 'fail', () => option('<mark>Create</mark> a request', 'Create')],
+  ['r2CopyMarkSame', 'ok', () => option('<mark>Create</mark> invoice')],
+  ['r2CopySplitEm', 'fail', () => gate('<button>Re<em>fresh</em></button>')],
+  ['r2CopySplitArabic', 'fail', () => gate('<button>اد<span>فع</span></button>')],
+  ['r2CopyRoleButton', 'fail', () => gate('<div role="button">Log<br>in</div>')],
+  ['r2CopyTabEntity', 'fail', () => gate('<button>Log&Tab;in</button>')],
+  ['r2CopySeparateLabels', 'ok', () => gate('<button>Log</button><button>in</button>')],
+  ['r2ShadowImportantNone', 'fail', drawn('box-shadow: none !important; box-shadow: 0 0 0 var(--space-2) var(--c1)')],
+  ['r2ShadowImportantReal', 'ok', drawn('box-shadow: 0 0 0 var(--space-2) var(--c1) !important; box-shadow: none')],
+  ['r2KeyframesOtherConsumer', 'fail', lintIn('t.css', kf('from', '.ak-b:dir(rtl)'))],
+  ['r2KeyframesOtherStop', 'fail', lintIn('t.css', kf('to', '.ak-a:dir(rtl)'))],
+  ['r2KeyframesNarrower', 'fail', lintIn('t.css', kf('from', '.ak-a:dir(rtl):not([data-x])'))],
+  ['r2KeyframesNarrowerNoted', 'ok', lintIn('t.css', kf('from', '.ak-a:dir(rtl):not([data-x])', ' /* ak-lint: rtl-keyframes another animation plays in that state */'))],
+  ['r2ReserveMetadata', 'ok', () => domainTermHits('c.html', '<p>Reserve the space for metadata</p>')],
+  ['r2ReserveMay', 'fail', () => domainTermHits('c.html', '<p>Table reserved for May 14</p>')],
+  ['r2ShadowAliasType', 'fail', shadowOf('{d}')],
+  ['r2ShadowAliasGood', 'ok', shadowOf('{c}')],
+  ['r2InventoryOrphan', 'fail', call('inventoryProblems', ['A'], ['A'], ['A', 'Removed'])],
+  ['r2VersionNoRootPackage', 'fail', call('versionProblems', [['platforms/expo/package-lock.json', { version: '1.0.1' }]], '1.0.1')],
 ];
 // content round 2 (Codex P1-01): contrast coverage. The real roles must be fully covered; a new unpaired role, an unknown or reasonless exemption must fail.
 const roles = [...new Set(PAIRS.flatMap(([f, b]: string[]) => [f, b])), ...Object.keys(CONTRAST_EXEMPT)] as string[];
@@ -194,9 +291,9 @@ const copyCases: [string, 'fail' | 'ok', () => string[]][] = [
   ['copyAllowedInOtherRow', 'fail', () => gate('<b>Refresh</b>')],
   ['copyContextOnlyTerm', 'fail', () => gate('<b>Create a request</b>')],
   ['copyExceptionHere', 'ok', () => gate('<b>Refresh</b>', [ex()])],
-  ['copyExceptionOtherCard', 'fail', () => copyGate([['a.html', '<b>Refresh</b>'], ['b.html', '<b>Refresh</b>']], terms, [ex()])],
-  ['copyExceptionOtherText', 'fail', () => gate('<b>Refresh</b><b>Refresh the page</b>', [ex()])],
-  ['copyExceptionSecondPlace', 'fail', () => gate('<b>Refresh</b>\n<b>Refresh</b>', [ex()])],
+  ['copyExceptionOtherCard', 'fail', () => copyGate([['a.html', '<div class="ak-x"><b>Refresh</b></div>'], ['b.html', '<div class="ak-x"><b>Refresh</b></div>']], terms, [ex()])],
+  ['copyExceptionOtherText', 'fail', () => gate('<p>Refresh</p><p>Refresh the page</p>', [ex()])],
+  ['copyExceptionSecondPlace', 'fail', () => gate('<p>Refresh</p>\n<p>Refresh</p>', [ex()])],
   ['copyExceptionStale', 'fail', () => gate('<b>Reload data</b>'.replace('Reload', 'Read'), [ex()])],
   ['copyExceptionNoReason', 'fail', () => gate('<b>Refresh</b>', [ex({ reason: ' ' })])],
   ['copyExceptionTwice', 'fail', () => gate('<b>Refresh</b>', [ex(), ex()])],
@@ -205,12 +302,18 @@ const copyCases: [string, 'fail' | 'ok', () => string[]][] = [
   ['copyArabic', 'fail', () => gate('<b>الأكثر طلبًا</b>')],
   ['copyNeutral', 'ok', () => gate('<b>Try again</b><script>const Refresh = 1;</script>')],
 ];
+// Every "fail" case must give exactly the diagnostics of expected-diagnostics.json (DS102A-13), so a case cannot pass for another reason.
+// --write stores the present ones: read the diff before you commit it. --fail-ok compares only fail/ok, for a tree with other messages.
+const SNAP = new URL('./expected-diagnostics.json', import.meta.url), mode = process.argv[3] ?? '';
+if (!['', '--write', '--fail-ok'].includes(mode)) { console.error(`unknown option ${mode}`); process.exit(2); }
+const expected: Record<string, string[]> = mode === '' ? JSON.parse(readFileSync(SNAP, 'utf8')) : {}, found: Record<string, string[]> = {};
+const all: [string, 'fail' | 'ok', () => string[]][] = [...cases.map(([n, w, css]): [string, 'fail' | 'ok', () => string[]] => [n, w, lintIn('t.css', css)]),
+  ...domainCases.map(([n, w, file, text]): [string, 'fail' | 'ok', () => string[]] => [`domain:${n}`, w, () => domainTermHits(file, text)]), ...coverageCases, ...copyCases, ...roundCases];
 let bad = 0;
-for (const [name, want, css] of cases) { const f = lintCss('t.css', css); const got = f.length ? 'fail' : 'ok'; if (got !== want) bad++;
-  console.log(`${got === want ? 'PASS' : 'MISS'} ${name.padEnd(22)} want=${want} got=${got}${f.length ? '  ' + f.join(' || ') : ''}`); }
-for (const [name, want, file, text] of domainCases) { const f = domainTermHits(file, text); const got = f.length ? 'fail' : 'ok'; if (got !== want) bad++;
-  console.log(`${got === want ? 'PASS' : 'MISS'} domain:${name.padEnd(18)} want=${want} got=${got}  ${JSON.stringify(text)}${f.length ? '  ' + f.join(' || ') : ''}`); }
-for (const [name, want, run] of [...coverageCases, ...copyCases, ...roundCases]) { const f = run(); const got = f.length ? 'fail' : 'ok'; if (got !== want) bad++;
-  console.log(`${got === want ? 'PASS' : 'MISS'} ${name.padEnd(22)} want=${want} got=${got}${f.length ? '  ' + f.join(' || ') : ''}`); }
-const total = cases.length + domainCases.length + coverageCases.length + copyCases.length + roundCases.length;
-console.log(bad ? `LINT HARNESS: ${bad} case(s) wrong` : `LINT HARNESS: all ${total} cases as expected`); process.exit(bad ? 1 : 0);
+if (new Set(all.map(([n]) => n)).size !== all.length) { bad++; console.log('MISS two cases have the same name'); }
+for (const [name, want, run] of all) { const f = run(), got = f.length ? 'fail' : 'ok'; if (want === 'fail') found[name] = f;
+  const why = got !== want ? 'MISS' : mode === '' && want === 'fail' && JSON.stringify(f) !== JSON.stringify(expected[name]) ? 'DIFF' : 'PASS'; if (why !== 'PASS') bad++;
+  console.log(`${why} ${name.padEnd(22)} want=${want} got=${got}${f.length ? '  ' + f.join(' || ') : ''}${why === 'DIFF' ? `  EXPECTED ${(expected[name] ?? ['no entry']).join(' || ')}` : ''}`); }
+if (mode === '') for (const n of Object.keys(expected)) if (!(n in found)) { bad++; console.log(`DIFF ${n} is in expected-diagnostics.json but is not a fail case`); }
+if (mode === '--write' && !bad) writeFileSync(SNAP, JSON.stringify(found, null, 1) + '\n');
+console.log(bad ? `LINT HARNESS: ${bad} case(s) wrong` : `LINT HARNESS: all ${all.length} cases as expected${mode === '' ? ', with the exact diagnostics' : ` (${mode})`}`); process.exit(bad ? 1 : 0);

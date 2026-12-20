@@ -1,0 +1,865 @@
+{
+ "twoGradAngles": [
+  "t.css:1 gradient angle 90deg runs left/right in background-image (needs an RTL twin, or is symmetric: say so with ak-lint: physical)"
+ ],
+ "radialAtPct": [
+  "t.css:1 gradient centre \"at 20% 50%\" is a left/right position in background-image (use center, or an RTL twin)"
+ ],
+ "conicAtPct": [
+  "t.css:1 gradient centre \"at 25% 50%\" is a left/right position in background-image (use center, or an RTL twin)"
+ ],
+ "posVarLen": [
+  "t.css:1 horizontal position var(--space-8) in background-position is a left offset (use center, or an RTL twin)"
+ ],
+ "bgShorthandPct": [
+  "t.css:1 horizontal position 20% in the background shorthand is a left offset (use center, or an RTL twin)"
+ ],
+ "bgShorthandVarAfterUrl": [
+  "t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)"
+ ],
+ "maskShorthandVarAfterGrad": [
+  "t.css:1 horizontal position var(--space-8) in the mask shorthand is a left offset (use center, or an RTL twin)"
+ ],
+ "bgShorthandVarNextToPos": [
+  "t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)"
+ ],
+ "shadowColourFirstX": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "boxShadowX": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "textShadowX": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "dropShadowX": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "cursorEW": [
+  "t.css:1 cursor e-resize points left/right (use ew-resize or col-resize, or an RTL twin)"
+ ],
+ "cursorNW": [
+  "t.css:1 cursor nw-resize points left/right (use ew-resize or col-resize, or an RTL twin)"
+ ],
+ "containerCh": [
+  "t.css:1 raw breakpoint in @container (use {bp-*} placeholders)"
+ ],
+ "containerVw": [
+  "t.css:1 raw breakpoint in @container (use {bp-*} placeholders)"
+ ],
+ "mediaCqi": [
+  "t.css:1 raw breakpoint in @media (use {bp-*} placeholders)"
+ ],
+ "maskPosVar": [
+  "t.css:1 horizontal position var(--space-8) in mask-position is a left offset (use center, or an RTL twin)"
+ ],
+ "gradToLeft": [
+  "t.css:1 gradient direction to/at left|right in mask-image (needs an RTL twin or a logical layout)"
+ ],
+ "gradAngle90": [
+  "t.css:1 gradient angle 90deg runs left/right in background-image (needs an RTL twin, or is symmetric: say so with ak-lint: physical)"
+ ],
+ "pctPosition": [
+  "t.css:1 horizontal position 20% in background-position is a left offset (use center, or an RTL twin)"
+ ],
+ "clipPathInset": [
+  "t.css:1 clip-path inset() with different left and right sides"
+ ],
+ "anchorLeft": [
+  "t.css:1 anchor(left|right) (use inside/outside, start/end)"
+ ],
+ "positionAreaLeft": [
+  "t.css:1 position-area left/right keyword (use inline-start/end)"
+ ],
+ "containerPx": [
+  "t.css:1 raw breakpoint in @container (use {bp-*} placeholders)"
+ ],
+ "translateCalc": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "twinPrefix": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-swipe__row)"
+ ],
+ "insetShorthand": [
+  "t.css:1 4-value inset with different left and right sides (use the -inline / -block longhands)"
+ ],
+ "physNoReason": [
+  "t.css:1 ak-lint: physical comment without a reason (a word of 3+ letters)",
+  "t.css:1 physical left/right property (use inline-start/end)"
+ ],
+ "physShortReason": [
+  "t.css:1 ak-lint: physical comment without a reason (a word of 3+ letters)",
+  "t.css:1 physical left/right property (use inline-start/end)"
+ ],
+ "physOnNothing": [
+  "t.css:1 ak-lint: physical comment exempts nothing in this declaration (it binds to the declaration it follows on the same line)"
+ ],
+ "physNextLine": [
+  "t.css:1 physical left/right property (use inline-start/end)",
+  "t.css:2 ak-lint: physical comment does not directly follow a declaration on the same line"
+ ],
+ "bgUrlRepeatVarVar": [
+  "t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)"
+ ],
+ "bgUrlFixedVarPos": [
+  "t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)"
+ ],
+ "shadowTintVarFirstX": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "shadowLenVarFirstX": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "domain:ar-0": [
+  "c.html:1: domain term \"يحجز\" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-1": [
+  "c.html:1: domain term \"نحجز\" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-2": [
+  "c.html:1: domain term \"ساحجز\" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-3": [
+  "c.html:1: domain term \"وبالحجز\" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-4": [
+  "c.html:1: domain term \"حجز\" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-5": [
+  "c.html:1: domain term \"حجز\" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-6": [
+  "c.html:1: domain term \"قاعة\" (قاعة) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-7": [
+  "c.html:1: domain term \"مناسبة\" (مناسبة) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-8": [
+  "c.html:1: domain term \"الاسكندرية\" (الاسكندرية) — sample content must be domain-free (foundations/09-sample-data.md)",
+  "c.html:1: domain term \"الاسكندرية\" (اسكندرية) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-9": [
+  "c.html:1: domain term \"بالاسكندرية\" (الاسكندرية) — sample content must be domain-free (foundations/09-sample-data.md)",
+  "c.html:1: domain term \"بالاسكندرية\" (اسكندرية) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-10": [
+  "c.html:1: domain term \"الجيزة\" (الجيزة) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-11": [
+  "c.html:1: domain term \"للقاهرة\" (القاهرة) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-12": [
+  "c.html:1: domain term \"ج.م\" (ج.م) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-13": [
+  "c.html:1: domain term \"ج م.\" (ج.م) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-14": [
+  "c.html:1: domain term \"السعة\" (سعة) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-15": [
+  "c.html:1: domain term \"بسعة\" (سعة) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-16": [
+  "c.html:1: domain term \"التوفر\" (التوفر) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-17": [
+  "c.html:1: domain term \"للوحدة\" (للوحدة) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-18": [
+  "c.html:1: domain term \"لكل وحدة\" (لكل وحدة) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-19": [
+  "c.html:1: domain term \"تتسع\" (تتسع لـ) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-20": [
+  "c.html:1: domain term \"خصص لي مكان\" (خصّص لي مكانًا) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-21": [
+  "c.html:1: domain term \"سياسة الالغاء\" (سياسة الإلغاء) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-22": [
+  "c.html:1: domain term \"الغاء مجاني\" (إلغاء مجاني) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:ar-23": [
+  "c.html:1: domain term \"المصرية\" (مصر) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-0": [
+  "c.html:1: domain term \"booking\" (booking) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-1": [
+  "c.html:1: domain term \"event\" (event) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-2": [
+  "c.html:1: domain term \"booking\" (booking) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-3": [
+  "c.html:1: domain term \"book\" (book) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-4": [
+  "c.html:1: domain term \"rebook\" (rebook) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-5": [
+  "c.html:1: domain term \"reservation\" (reservation) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-6": [
+  "c.html:1: domain term \"Reservations\" (reservations) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-7": [
+  "c.html:1: domain term \"banquet\" (banquet) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-8": [
+  "c.html:1: domain term \"RSVP\" (rsvp) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-9": [
+  "c.html:1: domain term \"ceremony\" (ceremony) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-10": [
+  "c.html:1: domain term \"attendees\" (attendees) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-11": [
+  "c.html:1: domain term \"hospitality\" (hospitality) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-12": [
+  "c.html:1: domain term \"Capacity\" (capacity) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-13": [
+  "c.html:1: domain term \"availability\" (availability) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-14": [
+  "c.html:1: domain term \"Cancellation\" (cancellation) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-15": [
+  "c.html:1: domain term \"per unit\" (per unit) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-16": [
+  "c.html:1: domain term \"LE\" (LE / £E currency) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-17": [
+  "c.html:1: domain term \"LE\" (LE / £E currency) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-18": [
+  "c.html:1: domain term \"£E\" (LE / £E currency) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-19": [
+  "c.html:1: domain term \"EGP\" (egp) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:en-20": [
+  "c.html:1: domain term \"+20\" (+20 phone) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:tsEventVariable": [
+  "x.html:1: domain term \"event\" (event) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-0": [
+  "c.html:1: domain term \"Reserve a table\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-1": [
+  "c.html:1: domain term \"Reserve your seat\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-2": [
+  "c.html:1: domain term \"reserved the meeting room\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-3": [
+  "c.html:1: domain term \"reserving two quiet corner tables\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-4": [
+  "c.html:1: domain term \"Reserve tables\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-5": [
+  "c.html:1: domain term \"Your table is reserved\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-6": [
+  "c.html:1: domain term \"seats have been reserved\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-7": [
+  "c.html:1: domain term \"Reserve now\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-8": [
+  "c.html:1: domain term \"Reserve online\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-9": [
+  "c.html:1: domain term \"Pre-reserve a spot\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-10": [
+  "c.html:1: domain term \"Reserve\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-11": [
+  "c.html:1: domain term \"Reserved\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "domain:reserve-12": [
+  "c.html:1: domain term \"Reserve a parking space\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "coverageNewRole": [
+  "contrast coverage: colour role color-new-role has no contrast pair and no exemption (add a pair in source/checks.ts PAIRS or a reasoned CONTRAST_EXEMPT entry)"
+ ],
+ "coverageUnknownExempt": [
+  "contrast coverage: exemption for unknown colour role color-gone"
+ ],
+ "coverageNoReason": [
+  "contrast coverage: exemption for color-new-role has no reason"
+ ],
+ "coveragePairedAndExempt": [
+  "contrast coverage: color-text-primary is both paired and exempt"
+ ],
+ "copyAllowedInOtherRow": [
+  "a.html:1: banned copy \"Refresh\" in \"Refresh\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copyContextOnlyTerm": [
+  "a.html:1: banned copy \"Create\" in \"Create a request\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copyExceptionOtherCard": [
+  "b.html:1: banned copy \"Refresh\" in \"Refresh\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copyExceptionOtherText": [
+  "a.html:1: banned copy \"Refresh\" in \"Refresh the page\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copyExceptionSecondPlace": [
+  "source/copy-exceptions.json: a.html \"Refresh\" in \"Refresh\": expected 1 place(s) inside .ak-x, found 2"
+ ],
+ "copyExceptionStale": [
+  "source/copy-exceptions.json: a.html \"Refresh\" in \"Refresh\": stale exception, nothing matches it"
+ ],
+ "copyExceptionNoReason": [
+  "source/copy-exceptions.json: a.html \"Refresh\" in \"Refresh\": an exception needs a reason"
+ ],
+ "copyExceptionTwice": [
+  "source/copy-exceptions.json: a.html \"Refresh\" in \"Refresh\": listed twice"
+ ],
+ "copyInAriaLabel": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copyOkButton": [
+  "a.html:1: banned copy \"OK\" in \"OK\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copyArabic": [
+  "a.html:1: banned copy \"الأكثر طلبًا\" in \"الأكثر طلبًا\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "twinUnrelatedRule": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "twinLtrSelector": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)",
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for [dir=\"ltr\"] .ak-a)"
+ ],
+ "twinSameOffset": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "twinOtherState": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a[data-open])"
+ ],
+ "twinNarrowerContext": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "twinOtherProperty": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "twinKeyframesSame": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (@keyframes ak-k-rtl with the negated offsets at the same stops)"
+ ],
+ "canvasInComponentCss": [
+  "source/components.css: ak-lint: fixed-canvas is only for the foundation artboards in FIXED_CANVAS_FILES (source/checks.ts)",
+  "source/components.css:1 raw length/duration 300px",
+  "source/components.css:1 raw z-index 5"
+ ],
+ "canvasNoReason": [
+  "components/Cover/preview.html: ak-lint: fixed-canvas comment without a reason (a word of 3+ letters)",
+  "components/Cover/preview.html:1 raw length/duration 300px"
+ ],
+ "canvasRem": [
+  "components/Cover/preview.html:1 raw length/duration 30rem"
+ ],
+ "outlineNoneImportant": [
+  "draws nothing"
+ ],
+ "outlineZeroSolid": [
+  "draws nothing"
+ ],
+ "outlineLonghandNone": [
+  "draws nothing"
+ ],
+ "exemptPairNoReason": [
+  "contrast coverage: exempt pair color-new-role on color-bg-canvas has no reasoned CONTRAST_EXEMPT entry for color-new-role",
+  "contrast coverage: colour role color-new-role has no contrast pair and no exemption (add a pair in source/checks.ts PAIRS or a reasoned CONTRAST_EXEMPT entry)"
+ ],
+ "seqRampCollapsed": [
+  "t normal: sequential step 2 breaks the light-to-dark order",
+  "t protan: sequential step 2 breaks the light-to-dark order",
+  "t deutan: sequential step 2 breaks the light-to-dark order",
+  "t tritan: sequential step 2 breaks the light-to-dark order",
+  "t normal: sequential steps 1↔2 ΔE 0.0 < 5",
+  "t protan: sequential steps 1↔2 ΔE 0.0 < 5",
+  "t deutan: sequential steps 1↔2 ΔE 0.0 < 5",
+  "t tritan: sequential steps 1↔2 ΔE 0.0 < 5",
+  "t normal: sequential step 3 breaks the light-to-dark order",
+  "t protan: sequential step 3 breaks the light-to-dark order",
+  "t deutan: sequential step 3 breaks the light-to-dark order",
+  "t tritan: sequential step 3 breaks the light-to-dark order",
+  "t normal: sequential steps 2↔3 ΔE 0.0 < 5",
+  "t protan: sequential steps 2↔3 ΔE 0.0 < 5",
+  "t deutan: sequential steps 2↔3 ΔE 0.0 < 5",
+  "t tritan: sequential steps 2↔3 ΔE 0.0 < 5",
+  "t normal: sequential step 4 breaks the light-to-dark order",
+  "t protan: sequential step 4 breaks the light-to-dark order",
+  "t deutan: sequential step 4 breaks the light-to-dark order",
+  "t tritan: sequential step 4 breaks the light-to-dark order",
+  "t normal: sequential steps 3↔4 ΔE 0.0 < 5",
+  "t protan: sequential steps 3↔4 ΔE 0.0 < 5",
+  "t deutan: sequential steps 3↔4 ΔE 0.0 < 5",
+  "t tritan: sequential steps 3↔4 ΔE 0.0 < 5",
+  "t normal: sequential step 5 breaks the light-to-dark order",
+  "t protan: sequential step 5 breaks the light-to-dark order",
+  "t deutan: sequential step 5 breaks the light-to-dark order",
+  "t tritan: sequential step 5 breaks the light-to-dark order",
+  "t normal: sequential steps 4↔5 ΔE 0.0 < 5",
+  "t protan: sequential steps 4↔5 ΔE 0.0 < 5",
+  "t deutan: sequential steps 4↔5 ΔE 0.0 < 5",
+  "t tritan: sequential steps 4↔5 ΔE 0.0 < 5",
+  "t normal: sequential step 6 breaks the light-to-dark order",
+  "t protan: sequential step 6 breaks the light-to-dark order",
+  "t deutan: sequential step 6 breaks the light-to-dark order",
+  "t tritan: sequential step 6 breaks the light-to-dark order",
+  "t normal: sequential steps 5↔6 ΔE 0.0 < 5",
+  "t protan: sequential steps 5↔6 ΔE 0.0 < 5",
+  "t deutan: sequential steps 5↔6 ΔE 0.0 < 5",
+  "t tritan: sequential steps 5↔6 ΔE 0.0 < 5",
+  "t normal: sequential step 7 breaks the light-to-dark order",
+  "t protan: sequential step 7 breaks the light-to-dark order",
+  "t deutan: sequential step 7 breaks the light-to-dark order",
+  "t tritan: sequential step 7 breaks the light-to-dark order",
+  "t normal: sequential steps 6↔7 ΔE 0.0 < 5",
+  "t protan: sequential steps 6↔7 ΔE 0.0 < 5",
+  "t deutan: sequential steps 6↔7 ΔE 0.0 < 5",
+  "t tritan: sequential steps 6↔7 ΔE 0.0 < 5"
+ ],
+ "seqRampOrder": [
+  "t normal: sequential step 3 breaks the light-to-dark order",
+  "t protan: sequential step 3 breaks the light-to-dark order",
+  "t deutan: sequential step 3 breaks the light-to-dark order",
+  "t tritan: sequential step 3 breaks the light-to-dark order"
+ ],
+ "copyExceptionCountZero": [
+  "source/copy-exceptions.json: a.html \"Refresh\" in \"Refresh\": count must be a whole number of 1 or more",
+  "source/copy-exceptions.json: a.html \"Refresh\" in \"Refresh\": stale exception, nothing matches it"
+ ],
+ "copySingleQuotes": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copyUnquoted": [
+  "a.html:1: banned copy \"Refresh\" in \"Refresh\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copyExceptionOtherRegion": [
+  "a.html:1: banned copy \"Refresh\" in \"Refresh\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json",
+  "source/copy-exceptions.json: a.html \"Refresh\" in \"Refresh\": stale exception, nothing matches it"
+ ],
+ "copyExceptionNoRegion": [
+  "source/copy-exceptions.json: a.html \"Refresh\" in \"Refresh\": an exception needs \"in\", one class of an element around the place",
+  "a.html:1: banned copy \"Refresh\" in \"Refresh\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json",
+  "source/copy-exceptions.json: a.html \"Refresh\" in \"Refresh\": stale exception, nothing matches it"
+ ],
+ "copySplitByBr": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copySplitByTag": [
+  "a.html:1: banned copy \"Log in\" in \"Login\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json",
+  "a.html:1: banned copy \"Login\" in \"Login\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copySpacedEquals": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copyArabicPayAlone": [
+  "a.html:1: banned copy \"ادفع\" in \"ادفع\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copyArabicPaySplit": [
+  "a.html:1: banned copy \"ادفع\" in \"ادفع الآن\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "reserveSpaceForWho": [
+  "c.html:1: domain term \"Reserve a space\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "copyEntity": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copy-aria-description": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copy-aria-valuetext": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copy-aria-roledescription": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copy-aria-placeholder": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "copy-aria-braillelabel": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "reserveFor-0": [
+  "c.html:1: domain term \"Table reserved\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "reserveFor-1": [
+  "c.html:1: domain term \"Your room is reserved\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "reserveFor-2": [
+  "c.html:1: domain term \"Seats reserved\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "reserveFor-3": [
+  "c.html:1: domain term \"Table reserved\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "reserveAriaLabel": [
+  "c.html:1: domain term \"Reserve\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "shadowUnreadable": [
+  "THROWN: shadow layer cannot be read: \"0 1px\" in \"0 1px , rgba(0, 0, 0, 1)\""
+ ],
+ "dtcgSelfAlias": [
+  "DTCG (light, compact): alias cycle a → a",
+  "DTCG (light, default): alias cycle a → a",
+  "DTCG (light, touch): alias cycle a → a",
+  "DTCG (dark, compact): alias cycle a → a",
+  "DTCG (dark, default): alias cycle a → a",
+  "DTCG (dark, touch): alias cycle a → a",
+  "DTCG (hc, compact): alias cycle a → a",
+  "DTCG (hc, default): alias cycle a → a",
+  "DTCG (hc, touch): alias cycle a → a",
+  "DTCG (hc-dark, compact): alias cycle a → a",
+  "DTCG (hc-dark, default): alias cycle a → a",
+  "DTCG (hc-dark, touch): alias cycle a → a"
+ ],
+ "dtcgCycleOverModes": [
+  "DTCG (light, compact): alias cycle a → b → a",
+  "DTCG (light, default): alias cycle a → b → a",
+  "DTCG (light, touch): alias cycle a → b → a",
+  "DTCG (dark, compact): alias cycle a → b → a",
+  "DTCG (dark, default): alias cycle a → b → a",
+  "DTCG (dark, touch): alias cycle a → b → a",
+  "DTCG (hc, compact): alias cycle a → b → a",
+  "DTCG (hc, default): alias cycle a → b → a",
+  "DTCG (hc, touch): alias cycle a → b → a",
+  "DTCG (hc-dark, compact): alias cycle a → b → a",
+  "DTCG (hc-dark, default): alias cycle a → b → a",
+  "DTCG (hc-dark, touch): alias cycle a → b → a"
+ ],
+ "dtcgMissing": [
+  "DTCG (light, compact): a → gone does not exist",
+  "DTCG (light, default): a → gone does not exist",
+  "DTCG (light, touch): a → gone does not exist",
+  "DTCG (dark, compact): a → gone does not exist",
+  "DTCG (dark, default): a → gone does not exist",
+  "DTCG (dark, touch): a → gone does not exist",
+  "DTCG (hc, compact): a → gone does not exist",
+  "DTCG (hc, default): a → gone does not exist",
+  "DTCG (hc, touch): a → gone does not exist",
+  "DTCG (hc-dark, compact): a → gone does not exist",
+  "DTCG (hc-dark, default): a → gone does not exist",
+  "DTCG (hc-dark, touch): a → gone does not exist"
+ ],
+ "dtcgOtherType": [
+  "DTCG (light, compact): a (color) → b (dimension) has another type",
+  "DTCG (light, default): a (color) → b (dimension) has another type",
+  "DTCG (light, touch): a (color) → b (dimension) has another type",
+  "DTCG (dark, compact): a (color) → b (dimension) has another type",
+  "DTCG (dark, default): a (color) → b (dimension) has another type",
+  "DTCG (dark, touch): a (color) → b (dimension) has another type",
+  "DTCG (hc, compact): a (color) → b (dimension) has another type",
+  "DTCG (hc, default): a (color) → b (dimension) has another type",
+  "DTCG (hc, touch): a (color) → b (dimension) has another type",
+  "DTCG (hc-dark, compact): a (color) → b (dimension) has another type",
+  "DTCG (hc-dark, default): a (color) → b (dimension) has another type",
+  "DTCG (hc-dark, touch): a (color) → b (dimension) has another type"
+ ],
+ "dtcgNull": [
+  "DTCG (light, compact): s[0].spread has no valid dimension value",
+  "DTCG (light, default): s[0].spread has no valid dimension value",
+  "DTCG (light, touch): s[0].spread has no valid dimension value",
+  "DTCG (dark, compact): s[0].spread has no valid dimension value",
+  "DTCG (dark, default): s[0].spread has no valid dimension value",
+  "DTCG (dark, touch): s[0].spread has no valid dimension value",
+  "DTCG (hc, compact): s[0].spread has no valid dimension value",
+  "DTCG (hc, default): s[0].spread has no valid dimension value",
+  "DTCG (hc, touch): s[0].spread has no valid dimension value",
+  "DTCG (hc-dark, compact): s[0].spread has no valid dimension value",
+  "DTCG (hc-dark, default): s[0].spread has no valid dimension value",
+  "DTCG (hc-dark, touch): s[0].spread has no valid dimension value"
+ ],
+ "mapPathInvented": [
+  "dtcg_path font.size.display-2xl is not a token in the DTCG sets"
+ ],
+ "mapExtensionInvented": [
+  "dtcg_extension cssEasing does not exist on typography.display-2xl"
+ ],
+ "tsKeyDotDigit": [
+  "ts_key breakpoints.2xl is not a valid TypeScript expression"
+ ],
+ "tsKeyMissing": [
+  "ts_key breakpoints.gone does not resolve in exports/expo/theme.ts (breakpoints.gone)"
+ ],
+ "cardNeverBuiltIsLinted": [
+  "linted: New"
+ ],
+ "cardWithoutSource": [
+  "components/Stray: preview.html has no template in source/previews and is not a hand-written foundation card"
+ ],
+ "inventoryNoPreview": [
+  "source/inventory.ts: B has no preview card"
+ ],
+ "previewNotInInventory": [
+  "source/previews/B.html.tpl has no row in source/inventory.ts"
+ ],
+ "versionOther": [
+  "p.json: version 1.0.0 is not 1.0.1 (source/model.ts)"
+ ],
+ "r2MapLosesUnit": [
+  "a gives 6, but --a is 6ch"
+ ],
+ "r2DtcgNoContexts": [
+  "DTCG mode set light is missing",
+  "DTCG mode set dark is missing",
+  "DTCG mode set hc is missing",
+  "DTCG mode set hc-dark is missing",
+  "DTCG density set compact is missing",
+  "DTCG density set default is missing",
+  "DTCG density set touch is missing"
+ ],
+ "r2DtcgModeMissing": [
+  "DTCG mode set hc-dark is missing"
+ ],
+ "r2DtcgDensityMissing": [
+  "DTCG density set touch is missing"
+ ],
+ "r2DtcgEmptySet": [
+  "DTCG mode set dark has no token",
+  "DTCG mode set dark has no m, which light has",
+  "DTCG mode set dark has no m, which hc has",
+  "DTCG mode set dark has no m, which hc-dark has"
+ ],
+ "r2DtcgTokenInOneMode": [
+  "DTCG mode set light has no only, which dark has",
+  "DTCG mode set hc has no only, which dark has",
+  "DTCG mode set hc-dark has no only, which dark has"
+ ],
+ "r2MapPathInOneMode": [
+  "dtcg_path only is not a token in the DTCG sets"
+ ],
+ "r2ResolverContext": [
+  "exports/dtcg/ak-default.resolver.json: mode context dark is missing",
+  "exports/dtcg/ak-default.resolver.json: mode context hc is missing",
+  "exports/dtcg/ak-default.resolver.json: mode context hc-dark is missing",
+  "exports/dtcg/ak-default.resolver.json: mode context light must be ./mode-light.tokens.json",
+  "exports/dtcg/ak-default.resolver.json: density context compact is missing",
+  "exports/dtcg/ak-default.resolver.json: density context default is missing",
+  "exports/dtcg/ak-default.resolver.json: density context touch is missing",
+  "exports/dtcg/ak-default.resolver.json: the default density must be default",
+  "exports/dtcg/ak-default.resolver.json: resolutionOrder must be base, mode, density"
+ ],
+ "r2CompositeAliasType": [
+  "DTCG (light, compact): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (light, default): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (light, touch): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (dark, compact): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (dark, default): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (dark, touch): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (hc, compact): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (hc, default): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (hc, touch): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (hc-dark, compact): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (hc-dark, default): body.fontFamily (fontFamily) → space.4 (dimension) has another type",
+  "DTCG (hc-dark, touch): body.fontFamily (fontFamily) → space.4 (dimension) has another type"
+ ],
+ "r2CompositeLiteral": [
+  "DTCG (light, compact): body.fontFamily has no valid fontFamily value",
+  "DTCG (light, default): body.fontFamily has no valid fontFamily value",
+  "DTCG (light, touch): body.fontFamily has no valid fontFamily value",
+  "DTCG (dark, compact): body.fontFamily has no valid fontFamily value",
+  "DTCG (dark, default): body.fontFamily has no valid fontFamily value",
+  "DTCG (dark, touch): body.fontFamily has no valid fontFamily value",
+  "DTCG (hc, compact): body.fontFamily has no valid fontFamily value",
+  "DTCG (hc, default): body.fontFamily has no valid fontFamily value",
+  "DTCG (hc, touch): body.fontFamily has no valid fontFamily value",
+  "DTCG (hc-dark, compact): body.fontFamily has no valid fontFamily value",
+  "DTCG (hc-dark, default): body.fontFamily has no valid fontFamily value",
+  "DTCG (hc-dark, touch): body.fontFamily has no valid fontFamily value"
+ ],
+ "r2UnknownType": [
+  "DTCG (light, compact): a has the type gradient, which the gate does not know",
+  "DTCG (light, default): a has the type gradient, which the gate does not know",
+  "DTCG (light, touch): a has the type gradient, which the gate does not know",
+  "DTCG (dark, compact): a has the type gradient, which the gate does not know",
+  "DTCG (dark, default): a has the type gradient, which the gate does not know",
+  "DTCG (dark, touch): a has the type gradient, which the gate does not know",
+  "DTCG (hc, compact): a has the type gradient, which the gate does not know",
+  "DTCG (hc, default): a has the type gradient, which the gate does not know",
+  "DTCG (hc, touch): a has the type gradient, which the gate does not know",
+  "DTCG (hc-dark, compact): a has the type gradient, which the gate does not know",
+  "DTCG (hc-dark, default): a has the type gradient, which the gate does not know",
+  "DTCG (hc-dark, touch): a has the type gradient, which the gate does not know"
+ ],
+ "r2StatusInvented": [
+  "source/model.ts: RELEASE_STATUS must be \"IMPLEMENTED, release candidate, pending owner approval (D-07)\" for VERSION 1.0.1 (LAST_RELEASE is 1.0.0)"
+ ],
+ "r2StatusReleasedPending": [
+  "source/model.ts: RELEASE_STATUS must be \"APPROVED by the owner 2026-12-14 (PD-016)\" for VERSION 1.0.0 (LAST_RELEASE is 1.0.0)"
+ ],
+ "r2ComponentAliasWrong": [
+  "light: button-primary-text on button-primary-bg = 1.00 (needs 4.5)",
+  "dark: button-primary-text on button-primary-bg = 1.00 (needs 4.5)",
+  "hc: button-primary-text on button-primary-bg = 1.00 (needs 7)",
+  "hc-dark: button-primary-text on button-primary-bg = 1.00 (needs 7)",
+  "light: button-primary-text on button-primary-bg-hover = 1.19 (needs 4.5)",
+  "dark: button-primary-text on button-primary-bg-hover = 1.19 (needs 4.5)",
+  "hc: button-primary-text on button-primary-bg-hover = 1.25 (needs 7)",
+  "hc-dark: button-primary-text on button-primary-bg-hover = 1.60 (needs 7)",
+  "light: button-primary-text on button-primary-bg-active = 1.94 (needs 4.5)",
+  "dark: button-primary-text on button-primary-bg-active = 1.29 (needs 4.5)",
+  "hc: button-primary-text on button-primary-bg-active = 1.25 (needs 7)",
+  "hc-dark: button-primary-text on button-primary-bg-active = 1.60 (needs 7)"
+ ],
+ "r2ComponentTokenUnpaired": [
+  "component token new-part-bg is in no contrast pair (add one to COMP_PAIRS in source/checks.ts)"
+ ],
+ "r2CssPairLow": [
+  "light: .ak-a: --color-text-primary on --color-bg-inverse = 1.00 (needs 4.5)",
+  "dark: .ak-a: --color-text-primary on --color-bg-inverse = 1.00 (needs 4.5)",
+  "hc: .ak-a: --color-text-primary on --color-bg-inverse = 1.00 (needs 7)",
+  "hc-dark: .ak-a: --color-text-primary on --color-bg-inverse = 1.00 (needs 7)"
+ ],
+ "r2RampProtanOrder": [
+  "t protan: sequential step 5 breaks the light-to-dark order"
+ ],
+ "r2OutlineImportantNone": [
+  "draws nothing"
+ ],
+ "r2FocusCancelled": [
+  "no cue"
+ ],
+ "r2FocusCancelledInParent": [
+  "no cue"
+ ],
+ "r2TwinOtherExpression": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "r2TwinOtherUnit": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir=\"rtl\"], the same property and the negated offset for .ak-a)"
+ ],
+ "r2PrimitiveInCss": [
+  "source/components.css:1 primitive --palette-neutral-12 in component or preview CSS (README rule 2: use a semantic color-* token)"
+ ],
+ "r2PrimitiveInFallback": [
+  "source/components.css:1 primitive --palette-neutral-12 in component or preview CSS (README rule 2: use a semantic color-* token)"
+ ],
+ "r2StyleWithMedia": [
+  "components/T/preview.html:1 raw length/duration 13px",
+  "components/T/preview.html:1 physical left/right property (use inline-start/end)"
+ ],
+ "r2StyleUpperCase": [
+  "components/T/preview.html:1 raw length/duration 13px",
+  "components/T/preview.html:1 physical left/right property (use inline-start/end)"
+ ],
+ "r2StyleNotClosed": [
+  "components/T/preview.html:1 <style> element without an end tag"
+ ],
+ "r2InlineSpaced": [
+  "components/T/preview.html:1 inline style attribute (use a class)"
+ ],
+ "r2InlineUnquoted": [
+  "components/T/preview.html:1 inline style attribute (use a class)"
+ ],
+ "r2LinkedSheet": [
+  "components/T/preview.html:1 <link> in a card (the lint cannot read a linked stylesheet)"
+ ],
+ "r2SvgColour": [
+  "components/T/preview.html:1 colour #123456 in the attribute fill (use CSS with a token)"
+ ],
+ "r2ReserveMarkup-0": [
+  "c.html:1: domain term \"Reserve a table\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "r2ReserveMarkup-1": [
+  "c.html:1: domain term \"Reserve a table\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "r2ReserveMarkup-2": [
+  "c.html:1: domain term \"Reserve a table\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "r2ReserveMarkup-3": [
+  "c.html:1: domain term \"Your room is reserved\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "r2ReserveMarkup-4": [
+  "c.html:1: domain term \"Reserve a table\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "r2ReserveMarkdown": [
+  "c.md:1: domain term \"reserve a table\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "r2CopySplitWord": [
+  "a.html:1: banned copy \"OK\" in \"OK\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "r2CopySplitWordWbr": [
+  "a.html:1: banned copy \"OK\" in \"OK\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "r2CopyBrStillSpace": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "r2CopyUnknownEntity": [
+  "a.html: HTML entity &hairsp; is not known to the copy gate (write the character, or add it to ENTITIES in source/checks.ts)"
+ ],
+ "r2ThemeUncovered": [
+  "exports/expo/theme.ts: springs.gentle.stiffness has no ts_key in token-map.csv and no documented source (TS_DERIVED in source/build.ts)"
+ ],
+ "r2ThemeStaleSource": [
+  "exports/expo/theme.ts: the documented source ^gone\\. matches no value"
+ ],
+ "r2TsKeyOneMode": [
+  "ts_key colors[mode].x does not resolve in exports/expo/theme.ts (colors.dark.x)"
+ ],
+ "r2VersionMissingFile": [
+  "platforms/expo/package-lock.json: the file is missing"
+ ],
+ "r2CopyMarkOther": [
+  "a.html:1: banned copy \"Create\" in \"Create a request\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json",
+  "source/copy-exceptions.json: a.html \"Create\" in \"Create\": stale exception, nothing matches it"
+ ],
+ "r2CopySplitEm": [
+  "a.html:1: banned copy \"Refresh\" in \"Refresh\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "r2CopySplitArabic": [
+  "a.html:1: banned copy \"ادفع\" in \"ادفع\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "r2CopyRoleButton": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "r2CopyTabEntity": [
+  "a.html:1: banned copy \"Log in\" in \"Log in\" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json"
+ ],
+ "r2ShadowImportantNone": [
+  "draws nothing"
+ ],
+ "r2KeyframesOtherConsumer": [
+  "t.css:1 @keyframes ak-k-rtl is not used by an RTL rule for .ak-a (the same selector with :dir(rtl); a twin with an extra :not() needs an ak-lint: rtl-keyframes comment with the reason)"
+ ],
+ "r2KeyframesOtherStop": [
+  "t.css:1 horizontal translate or shadow offset without an RTL twin (@keyframes ak-k-rtl with the negated offsets at the same stops)"
+ ],
+ "r2KeyframesNarrower": [
+  "t.css:1 @keyframes ak-k-rtl is not used by an RTL rule for .ak-a (the same selector with :dir(rtl); a twin with an extra :not() needs an ak-lint: rtl-keyframes comment with the reason)"
+ ],
+ "r2ReserveMay": [
+  "c.html:1: domain term \"Table reserved\" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)"
+ ],
+ "r2ShadowAliasType": [
+  "DTCG (light, compact): s[0].color (color) → d (dimension) has another type",
+  "DTCG (light, default): s[0].color (color) → d (dimension) has another type",
+  "DTCG (light, touch): s[0].color (color) → d (dimension) has another type",
+  "DTCG (dark, compact): s[0].color (color) → d (dimension) has another type",
+  "DTCG (dark, default): s[0].color (color) → d (dimension) has another type",
+  "DTCG (dark, touch): s[0].color (color) → d (dimension) has another type",
+  "DTCG (hc, compact): s[0].color (color) → d (dimension) has another type",
+  "DTCG (hc, default): s[0].color (color) → d (dimension) has another type",
+  "DTCG (hc, touch): s[0].color (color) → d (dimension) has another type",
+  "DTCG (hc-dark, compact): s[0].color (color) → d (dimension) has another type",
+  "DTCG (hc-dark, default): s[0].color (color) → d (dimension) has another type",
+  "DTCG (hc-dark, touch): s[0].color (color) → d (dimension) has another type"
+ ],
+ "r2InventoryOrphan": [
+  "source/docs.ts: guideline Removed has no row in source/inventory.ts"
+ ],
+ "r2VersionNoRootPackage": [
+  "platforms/expo/package-lock.json: version undefined is not 1.0.1 (source/model.ts)"
+ ]
+}

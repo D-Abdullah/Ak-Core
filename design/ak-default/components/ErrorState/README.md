@@ -2,7 +2,7 @@ A page or section could not load: plain reason, retry, a way back and a support 
 
 - **Use it for:** Load failures, timeouts, server errors.
 - **Don't use it for:** Validation errors (field) or save errors (Alert in the form).
-- **Platforms:** all · **ARIA pattern:** alert region · **Angular:** native · **React Native:** View
+- **Platforms:** all · **ARIA pattern:** alert · **Angular:** native · **React Native:** View
 
 **Variants**
 

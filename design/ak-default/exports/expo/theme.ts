@@ -2,6 +2,7 @@
 // Same token names as the web (camelCased paths). Resolved values per mode; springs for Reanimated withSpring().
 // Display sizes are scaled ×0.6 for phone screens (APP never uses Web fluid sizes). Font family keys map to loaded font names in the app.
 // exports/token-map.csv names the key of every token exported here (ts_key; [mode] / [density] = the active one); tokens without a ts_key are web-only.
+// A key such as type.bodyMd names the whole style. Values without a row of their own: fontFamiliesAr.* = the first Arabic face of the stack font.<name> (mono keeps its Latin face); springs.*.overshootClamping = always true: the springs do not overshoot; borderWidth.control = the light and dark value of borderWidthControl[mode].
 export const modes = ["light","dark","hc","hc-dark"] as const;
 export type Mode = (typeof modes)[number];
 export const colors = {

@@ -2,7 +2,7 @@ Stacks of independent sections that open in place (native details/summary).
 
 - **Use it for:** FAQs, optional detail.
 - **Don't use it for:** Required content or steps; content users must compare side by side.
-- **Platforms:** all · **ARIA pattern:** disclosure / accordion · **Angular:** @angular/aria accordion · **React Native:** Pressable + Collapsible
+- **Platforms:** all · **ARIA pattern:** disclosure (native <details>) · **Angular:** native <details> · **React Native:** Pressable + Collapsible
 
 **Variants**
 

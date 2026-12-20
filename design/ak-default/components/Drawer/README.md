@@ -2,7 +2,7 @@ Side panel next to a list for record detail or a short edit; enters from the inl
 
 - **Use it for:** Admin: look up a row and keep the list in view.
 - **Don't use it for:** Long forms (page) or navigation (MobileDrawer).
-- **Platforms:** Web · Admin · **ARIA pattern:** dialog / complementary · **Angular:** CDK Dialog (side) · **React Native:** —
+- **Platforms:** Web · Admin · **ARIA pattern:** dialog · **Angular:** CDK Dialog (side) · **React Native:** —
 
 **Variants**
 

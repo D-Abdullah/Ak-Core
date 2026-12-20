@@ -16,5 +16,5 @@ Generated on every build from Intl (ICU 78.3). Never hand-type dates, numbers or
 - Store dates as ISO 8601 in UTC with the record's time zone; display in the organization's zone (ui-ux-date). Samples use UTC.
 - Store money as integer minor units + ISO 4217 code; display with `Intl.NumberFormat(locale, { style: 'currency', currency })`. In Arabic the currency follows the number (e.g. `12,450.00 ¤` for the sample currency `XXX`). Samples use one placeholder currency, ISO 4217 `XXX` (no currency), through the build's `{{money:…}}` placeholder (foundations/09-sample-data.md); products set their own.
 - Phone numbers are stored in E.164 and shown LTR inside RTL text (DS-29).
-- Ids, codes, emails, URLs and phone numbers are wrapped in an LTR isolate (`.ak-id` or `<bdi>`).
+- Ids, codes, emails, URLs and phone numbers are wrapped in an LTR isolate: `.ak-id` or `<bdi dir="ltr">`. A bare `<bdi>` takes its direction from the first strong letter, so use it only where that is wanted, for example around a person's name.
 - Percentages and signed numbers inside Arabic sentences are isolated too (`+12%`, `58%`).

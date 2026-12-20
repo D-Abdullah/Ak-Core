@@ -2,7 +2,7 @@ Lead image plus grid; every image is a button with a caption, the last tile open
 
 - **Use it for:** Detail and item pages.
 - **Don't use it for:** Background decoration.
-- **Platforms:** Web · **ARIA pattern:** carousel (APG) / grid · **Angular:** native + CDK a11y · **React Native:** —
+- **Platforms:** Web · **ARIA pattern:** list of buttons + dialog (viewer) · **Angular:** native + CDK Dialog · **React Native:** —
 
 **Variants**
 

@@ -26,7 +26,7 @@ Chooses an approximate value or range on a continuous scale; value always shown 
 | --- | --- |
 | focus | Ring on the thumb, outside the visible disc. |
 | typed error | Text that is not a number, a value outside the range, a value off the step or a minimum above the maximum: field error (aria-invalid, message in aria-describedby: "Enter a number, for example 250" (each field gives its own example), "Enter a value from 0 to 1,000", "Enter a multiple of 50", "The minimum is more than the maximum"); the thumbs do not move, the text is never turned into 0 or the minimum. |
-| touch | Track 44 px tall and each thumb a 44 px hit box (the 20 px disc is drawn inside it) on a coarse pointer, at touch density, in APP and on mobile Web. |
+| touch | The track and the hit box of each thumb are 44 px on a coarse pointer, at touch density and on mobile Web, and 48 px in APP (the 20 px disc is drawn inside). With a fine pointer they are 24 px. |
 
 **Accessibility** — Role: slider Keyboard: Arrows ±step (mirrored in RTL), Page Up/Down ±10%, Home/End. Screen reader: Value text with unit.
 

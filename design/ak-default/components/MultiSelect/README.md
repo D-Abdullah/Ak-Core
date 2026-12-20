@@ -2,7 +2,7 @@ Picks several values from a long list; chosen values show as removable chips.
 
 - **Use it for:** Services, tags, assignees (> 7 options).
 - **Don't use it for:** ≤ 7 options (checkbox group); one value (Combobox).
-- **Platforms:** Web · Admin · **ARIA pattern:** combobox + listbox (multi) · **Angular:** @angular/aria listbox · **React Native:** sheet with checkboxes
+- **Platforms:** Web · Admin · **ARIA pattern:** combobox + listbox (multi) · **Angular:** @angular/aria combobox + listbox · **React Native:** sheet with checkboxes
 
 **Variants**
 
