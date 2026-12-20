@@ -15,15 +15,23 @@ PASS P3-17 hc-dark: every border colour is a theme value
 PASS R2-DS102A-12 light: controls draw 1, theme.borderWidth.control stays 1
 PASS R2-DS102A-12 hc: controls draw 2, theme.borderWidth.control stays 1
 PASS R3-P3-06 light: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged
+PASS R3-PLAT-N1 light: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged
+PASS R3-PLAT-N1 light: a disabled button looks different in every variant
 PASS R3-P3-07 light: focus on an invalid field shows the ring, the error stays
 PASS R3-P3-07 light: focus on a valid field shows the ring
 PASS R3-P3-06 dark: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged
+PASS R3-PLAT-N1 dark: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged
+PASS R3-PLAT-N1 dark: a disabled button looks different in every variant
 PASS R3-P3-07 dark: focus on an invalid field shows the ring, the error stays
 PASS R3-P3-07 dark: focus on a valid field shows the ring
 PASS R3-P3-06 hc: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged
+PASS R3-PLAT-N1 hc: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged
+PASS R3-PLAT-N1 hc: a disabled button looks different in every variant
 PASS R3-P3-07 hc: focus on an invalid field shows the ring, the error stays
 PASS R3-P3-07 hc: focus on a valid field shows the ring
 PASS R3-P3-06 hc-dark: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged
+PASS R3-PLAT-N1 hc-dark: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged
+PASS R3-PLAT-N1 hc-dark: a disabled button looks different in every variant
 PASS R3-P3-07 hc-dark: focus on an invalid field shows the ring, the error stays
 PASS R3-P3-07 hc-dark: focus on a valid field shows the ring
 PASS R2-P3-03 the check mark is laid out left to right in every app direction

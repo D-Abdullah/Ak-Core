@@ -1,4 +1,5 @@
 // Behaviour proof for the Angular kit: the ngc output of the kit runs in Chromium through an import map. usage: node ng-proof.mjs <distDir> <platforms/angular> <package.json of a folder with playwright installed>
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { kit, selfTest, serve } from './ng-server.mjs';
@@ -41,9 +42,16 @@ window.T = {
   svc: (platform) => { const env = createEnvironmentInjector([{ provide: K.AkToasts, useClass: K.AkToasts }, ...(platform ? [{ provide: PLATFORM_ID, useValue: platform }] : [])], window.app.injector); window.env = env; window.svc = env.get(K.AkToasts); },
 };
 window.mount2 = () => mount('<ak-text-field label="L" [formControl]="fc" />', { fc: new FormControl('ab') });
+const KINDS = { ...Object.fromEntries(['primary', 'secondary', 'ghost', 'destructive', 'link'].map((v) => ['button ' + v, '<button akButton variant="' + v + '" [disabled]="off()">x</button>'])), 'anchor without href': '<a akButton [attr.aria-disabled]="off() ? \'true\' : null">x</a>',
+  ...Object.fromEntries(['ghost', 'secondary', 'primary'].map((v) => ['icon button ' + v, '<button akIconButton label="x" variant="' + v + '" [disabled]="off()">x</button>'])), 'text field': '<ak-text-field label="x" [formControl]="fc" />', 'checkbox off': '<ak-checkbox label="x" [formControl]="fc" />', 'checkbox on': '<ak-checkbox label="x" [formControl]="fc" />', 'switch off': '<ak-switch label="x" [formControl]="fc" />', 'switch on': '<ak-switch label="x" [formControl]="fc" />' };
+window.kinds = Object.keys(KINDS);
+T.kind = (k) => mount(KINDS[k], { off: signal(false), fc: new FormControl(k === 'text field' ? 'v' : k.endsWith(' on')) });
+T.own = () => mount('<button akButton id="b" [busy]="busy()" [disabled]="off()">x</button><button akButton id="o" aria-disabled="true" [disabled]="off()">x</button>', { busy: signal(false), off: signal(false) });
+window.paint = () => { const out = []; for (const e of document.querySelectorAll('#out *')) for (const p of [null, '::after']) { const s = getComputedStyle(e, p); if (p && s.content === 'none') continue; out.push([e.tagName + (p ?? ''), s.color, s.backgroundColor, s.borderTopColor, s.borderBottomColor, s.opacity, s.insetInlineStart].join(' ')); } return out.join('|'); };
+window.tokens = () => { const p = document.createElement('i'); document.body.append(p); const r = ['action-disabled-text', 'text-disabled'].map((n) => { p.style.color = 'var(--color-' + n + ')'; return getComputedStyle(p).color; }); p.remove(); return r; };
 window.ready = true;`;
 const html = `<!doctype html><html lang="en"><body><div id="out"></div><script type="importmap">${JSON.stringify({ imports })}</script><script type="module" src="/app.js"></script></body></html>`;
-const srv = await serve(files, new Map([['/', ['text/html', html]], ['/app.js', ['text/javascript', app]]])); const { server } = srv;
+const srv = await serve(files, new Map([['/ds.css', ['text/css', ['ak-default.css', 'ak-components.css'].map((f) => readFileSync(resolve(process.argv[3], '../../exports', f), 'utf8')).join('\n').replace(/@import[^;]+;/g, '') + '\n*, *::after { transition: none !important; animation: none !important; }']], ['/', ['text/html', html]], ['/app.js', ['text/javascript', app]]])); const { server } = srv;
 const browser = await chromium.launch();
 const page = await browser.newPage();
 const logs = []; page.on('console', (m) => logs.push(m.text())); page.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
@@ -228,6 +236,26 @@ await run('R2-P3-06', async () => {
   await page.evaluate(async () => { await T.toast(); h.on.set(true); window.n = 0; h.toasts.show('info', 'x', { label: 'Undo', run: () => window.n++ }, 2147483647); }); await settle(); await page.clock.fastForward(86_400_000); await settle();
   await page.locator('.ak-toast button').first().click(); await settle(); check('R2-P3-06', 'the documented largest timeout keeps the action after a day', await page.evaluate(() => window.n) === 1 && await toastCount() === 0);
 });
+await page.evaluate(() => new Promise((ok, no) => { const l = document.createElement('link'); l.id = 'ds'; l.rel = 'stylesheet'; l.href = '/ds.css'; l.onload = ok; l.onerror = no; document.head.append(l); }));
+for (const kind of await page.evaluate(() => window.kinds)) await run('R3-PLAT-N1', async () => {
+  const bad1 = [];
+  for (const mode of ['light', 'dark', 'hc', 'hc-dark']) {
+    await page.evaluate(async ([k, m]) => { document.documentElement.dataset.theme = m; await T.kind(k); }, [kind, mode]); await settle(); const on = await page.evaluate(() => paint());
+    await page.evaluate(() => { h.off.set(true); h.fc.disable(); }); await settle(); const off = await page.evaluate(() => paint()); const tok = await page.evaluate(() => tokens());
+    await page.evaluate(() => { h.off.set(false); h.fc.enable(); }); await settle(); const again = await page.evaluate(() => paint()); if (on === off || !tok.some((c) => off.includes(c)) || again !== on) bad1.push({ mode, same: on === off, back: again === on }); await page.evaluate(() => window.reset());
+  }
+  check('R3-PLAT-N1', `${kind}: disabled has the disabled colours in the four modes, and they go again`, bad1.length === 0, bad1); await page.evaluate(() => T.own());
+});
+await run('R3-PLAT-N1', async () => {
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; return T.own(); }); await settle(); const at = () => page.evaluate(() => ['b', 'o'].map((i) => document.getElementById(i).getAttribute('aria-disabled')).join()); const seen = [await at()];
+  for (const [busy, off] of [[true, true], [false, true], [false, false]]) { await page.evaluate(([b, o]) => { h.busy.set(b); h.off.set(o); }, [busy, off]); await settle(); seen.push(await at()); }
+  check('R3-PLAT-N1', 'busy and disabled keeps the busy look; an own aria-disabled is never removed', seen.join(' ') === ',true ,true true,true ,true', seen);
+});
+for (const mode of ['light', 'dark', 'hc', 'hc-dark']) await run('R3-PLAT-N1', async () => {
+  const p = []; for (const k of ['switch off', 'switch on', 'checkbox off', 'checkbox on']) { await page.evaluate(async ([x, m]) => { document.documentElement.dataset.theme = m; await T.kind(x); h.fc.disable(); }, [k, mode]); await settle(); p.push(await page.evaluate(() => paint())); await page.evaluate(() => window.reset()); }
+  check('R3-PLAT-N1', `${mode}: disabled on and off look different`, p[0] !== p[1] && p[2] !== p[3], p); await page.evaluate(() => T.own());
+});
+await page.evaluate(() => { document.getElementById('ds').remove(); delete document.documentElement.dataset.theme; });
 const MAX = 2147483647;
 for (const ms of [MAX, 1e12]) await run('R3-P3-04', async () => {
   await page.evaluate(async (t) => { await T.toast(); h.on.set(true); window.n = 0; h.toasts.show('info', 'keep', { label: 'Undo', run: () => window.n++ }, t); h.toasts.show('info', 'short'); }, ms); await settle();

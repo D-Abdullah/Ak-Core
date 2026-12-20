@@ -25,13 +25,14 @@ const T = {
   ids: '@defer (hydrate on interaction) { <div id="block">' + FIELDS + '</div> } @if (extra()) { <ak-text-field label="Eager" hint="E" error="Y" /><ak-checkbox label="EagerCheck" hint="E" /> }',
   replay: BUTTONS,
   anchors: ANCHORS,
+  off: '<button akButton id="q" [disabled]="server">q</button><button akButton id="s" [disabled]="true">s</button><button akButton id="t" aria-disabled="true" [disabled]="server">t</button><button akIconButton label="i" id="i" [disabled]="server">i</button>',
   anchorsBlock: '@defer (hydrate on interaction) { <div>' + ANCHORS + '</div> }',
   block: '@defer (hydrate on interaction) { <div>' + BUTTONS + '</div> }',
 };
 const server = !!globalThis.ngServerMode;
 const run = async (name) => {
   const C = class { constructor() { this.n = { p: 0, bc: 0, bp: 0, mc: 0, mp: 0 }; this.extra = signal(false); this.href = signal(null); this.server = server; this.hits = {}; window.h = this; } hit(k) { this.hits[k] = (this.hits[k] ?? 0) + 1; } };
-  const Cmp = Component({ selector: 'x-app', template: T[name], imports: [K.AkButton, K.AkTextField, K.AkCheckbox] })(C) ?? C;
+  const Cmp = Component({ selector: 'x-app', template: T[name], imports: [K.AkButton, K.AkIconButton, K.AkTextField, K.AkCheckbox] })(C) ?? C;
   const providers = [provideClientHydration(withEventReplay(), withIncrementalHydration()), ...(server ? [{ provide: PLATFORM_ID, useValue: 'server' }] : [])];
   const a = window.app = await bootstrapApplication(Cmp, { providers }, server ? { platformRef: platformBrowser() } : undefined); await a.whenStable(); return a;
 };
@@ -78,6 +79,10 @@ try {
     const q = await hydrated('ids'); await q.evaluate(() => window.hydrate('ids')); await q.evaluate(() => window.second('s')); const w2 = await wiring(q); const waiting = await q.evaluate(() => document.querySelector('[jsaction]') !== null);
     check('R3-P3-03', "a waiting server block of the default application beside a client application with APP_ID 's': unique ids, own labels and descriptions", waiting && w2.inputs === 4 && w2.unique && !w2.bad.length, { waiting, w2 });
     check('R3-P3-03', 'the client ids keep their form', w2.ids.includes('ak-s-field-1'), w2.ids); check('R3-P3-03', 'no console or hydration error', q.errors.length === 0, q.errors); await q.close();
+  }
+  {
+    const q = await hydrated('off'); const at = () => q.evaluate(() => ['q', 's', 't', 'i'].map((i) => document.getElementById(i).getAttribute('aria-disabled')).join()); const a = await at(); await q.evaluate(() => window.hydrate('off')); const b = await at();
+    check('R3-PLAT-N1', 'disabled in the server render: marked there; after hydration only what is still disabled, and an own aria-disabled', a === 'true,true,true,true' && b === ',true,true,' && await q.locator('[data-ak-added]').count() === 0 && q.errors.length === 0, { a, b, e: q.errors }); await q.close();
   }
   for (const name of ['anchors', 'anchorsBlock']) {
     const q = await hydrated(name); const how = name === 'anchors' ? 'whole page' : 'deferred block'; const at = (id) => q.evaluate((i) => { const e = document.getElementById(i); return [e.getAttribute('role'), e.getAttribute('tabindex')].join(); }, id); const all = async () => { const o = {}; for (const id of ['d', 'e', 'a', 'o', 'u', 'r']) o[id] = await at(id); return JSON.stringify(o); };

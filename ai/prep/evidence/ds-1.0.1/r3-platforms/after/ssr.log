@@ -5,6 +5,7 @@ PASS R2-P3-01 no console or hydration error
 PASS R3-P3-03 a waiting server block of the default application beside a client application with APP_ID 's': unique ids, own labels and descriptions
 PASS R3-P3-03 the client ids keep their form
 PASS R3-P3-03 no console or hydration error
+PASS R3-PLAT-N1 disabled in the server render: marked there; after hydration only what is still disabled, and an own aria-disabled
 PASS R3-P3-02 whole page: the server markup has the role, and the tab stop unless switched off; own attributes and links as written
 PASS R3-P3-01 whole page: an early click on an anchor that is switched off runs neither (click) nor (pressed)
 PASS R3-P3-01 whole page: an early click on a working anchor counts once

@@ -75,6 +75,25 @@ PASS R2-P3-08 after a pause at 12 of 20 s it closes about 8 s later
 PASS R2-P3-08 a pause at 9.5 of 10 s leaves 3 s
 PASS R2-P3-08 focusout or resume after a dismissal starts no timer
 PASS R2-P3-06 the documented largest timeout keeps the action after a day
+FAIL R3-PLAT-N1 button primary: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+FAIL R3-PLAT-N1 button secondary: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+FAIL R3-PLAT-N1 button ghost: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+FAIL R3-PLAT-N1 button destructive: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+FAIL R3-PLAT-N1 button link: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+PASS R3-PLAT-N1 anchor without href: disabled has the disabled colours in the four modes, and they go again
+FAIL R3-PLAT-N1 icon button ghost: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+FAIL R3-PLAT-N1 icon button secondary: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+FAIL R3-PLAT-N1 icon button primary: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+FAIL R3-PLAT-N1 text field: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+PASS R3-PLAT-N1 checkbox off: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 checkbox on: disabled has the disabled colours in the four modes, and they go again
+FAIL R3-PLAT-N1 switch off: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+FAIL R3-PLAT-N1 switch on: disabled has the disabled colours in the four modes, and they go again (got [{"mode":"light","same":true,"back":true},{"mode":"dark","same":true,"back":true},{"mode":"hc","same":true,"back":true},{"mode":"hc-dark","same":true,"back":true}])
+FAIL R3-PLAT-N1 busy and disabled keeps the busy look; an own aria-disabled is never removed (got [",true",",true",",true",",true"])
+PASS R3-PLAT-N1 light: disabled on and off look different
+PASS R3-PLAT-N1 dark: disabled on and off look different
+PASS R3-PLAT-N1 hc: disabled on and off look different
+PASS R3-PLAT-N1 hc-dark: disabled on and off look different
 FAIL R3-P3-04 timeoutMs 2147483647: still there after twice the setTimeout maximum, the ordinary toast is gone (got "")
 FAIL R3-P3-04 timeoutMs 1000000000000: still there after twice the setTimeout maximum, the ordinary toast is gone (got "")
 FAIL R3-P3-05 three new regions in 9 s: it still closes 10 s after the first one showed it (got {"a":1,"b":1})
@@ -82,5 +101,5 @@ PASS R3-P3-05 the next toast has its own full time
 FAIL R3-P3-05 paused at 9 s, new region, resumed: closes after the minimum of 3 s (got {"a":1,"b":1,"c":1})
 PASS R2-N1 Escape closes the focused info toast only and goes no further
 PASS R2-N1 Escape closes the focused danger toast only and goes no further
-chromium 153.0.8010.12; failed: 5
+chromium 153.0.8010.12; failed: 17
 exit code 1

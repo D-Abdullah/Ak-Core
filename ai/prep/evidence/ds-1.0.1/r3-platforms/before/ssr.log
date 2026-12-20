@@ -5,6 +5,7 @@ PASS R2-P3-01 no console or hydration error
 FAIL R3-P3-03 a waiting server block of the default application beside a client application with APP_ID 's': unique ids, own labels and descriptions (got {"waiting":true,"w2":{"ids":["ak-s-field-1","ak-s-field-1-hint","ak-s-field-1-error","ak-s-check-label-2","ak-s-check-hint-3","ak-s-field-1","ak-s-field-1-hint","ak-s-field-1-error","ak-s-check-label-2","ak-s-check-hint-3"],"inputs":4,"unique":false,"bad":["label of ak-s-field-1","ak-s-field-1-hint","ak-s-field-1-error","label of ak-s-field-1","ak-s-check-label-2","ak-s-check-hint-3"]}})
 PASS R3-P3-03 the client ids keep their form
 PASS R3-P3-03 no console or hydration error
+FAIL R3-PLAT-N1 disabled in the server render: marked there; after hydration only what is still disabled, and an own aria-disabled (got {"a":",,true,","b":",,true,","e":[]})
 FAIL R3-P3-02 whole page: the server markup has the role, and the tab stop unless switched off; own attributes and links as written (got "{\"d\":\",\",\"e\":\",\",\"a\":\",\",\"o\":\"link,0\",\"u\":\",\",\"r\":\",\"}")
 FAIL R3-P3-01 whole page: an early click on an anchor that is switched off runs neither (click) nor (pressed) (got {"dp":1,"dc":1,"ep":1,"ec":1,"ap":1,"ac":1})
 PASS R3-P3-01 whole page: an early click on a working anchor counts once
@@ -31,5 +32,5 @@ PASS R2-P3-02 deferred block, one click before bootstrap and one before or after
 PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a busy button activates nothing
 PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a later normal click counts once
 PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: no console or hydration error
-chromium 153.0.8010.12; failed: 9
+chromium 153.0.8010.12; failed: 10
 exit code 1
