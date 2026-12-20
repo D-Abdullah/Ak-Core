@@ -11,14 +11,16 @@ Status: IMPLEMENTED as typechecked reference code. `node_modules` is not shipped
 
 1. Styling comes only from the system: Angular applies `ak-*` classes from `exports/ak-components.css`; Expo reads `exports/expo/theme.ts`. No colours, sizes or fonts in component code.
 2. Every control has a visible label. Icon-only buttons require a label input.
-3. Buttons: verb + noun, busy keeps the label and blocks repeat presses (Angular: a capture listener blocks every click handler on the button while busy), disabled only while submitting.
-4. Fields: hint and error wired to the input (`aria-describedby` / `accessibilityHint`), error says how to fix it, validation on blur and submit.
+3. Buttons: verb + noun, busy keeps the label and blocks repeat presses, disabled only while submitting. Angular: while busy, `(pressed)` and every `(click)` binding on the button are blocked; a capture-phase listener on an ancestor, or one added to the button before the directive, is not, so do not submit from one and keep the request idempotent. `<a akButton>` is for navigation and needs `href` or `routerLink` (development mode warns without it); an action is a `<button>`. Expo: when `busy` and `disabled` are both set, busy wins.
+4. Fields: error says how to fix it, validation on blur and submit. Angular: hint and error are the description of the input (`aria-describedby`), and the name stays the label. Expo: React Native has no invalid state, so the error joins the name (`accessibilityLabel` = "label, error") and is announced when it appears; `accessibilityHint` is the hint only.
 5. Switch takes effect immediately; checkbox is for choices applied on submit.
-6. Tabs (Angular): manual activation, arrows mirrored in RTL, Home/End, one tab stop.
-7. Confirm dialog (Angular, CDK): `alertdialog`, initial focus on the safe action, Escape closes, focus returns to the trigger.
-8. Toasts (Angular): never take focus; polite region, assertive only for errors; at least 10 s, paused on hover/focus; errors stay until closed.
+6. Tabs (Angular): manual activation, arrows mirrored in RTL, Home/End, one tab stop (the selected tab, or the focused tab while focus is in the list). Select with `[(selected)]` on `ak-tabs`; `active` on `ak-tab` is state to read.
+7. Confirm dialog (Angular, CDK): `alertdialog`, initial focus on the safe action, Escape closes, focus returns to the element that was focused before. Pass the trigger as the second argument of `confirm()` when it may not hold the focus (Safari does not focus a button on click). If the trigger is removed while the dialog is open, the caller moves the focus.
+8. Toasts (Angular): never take focus; polite region, assertive only for errors; at least 10 s from the moment the region first shows the toast, paused on hover/focus; errors stay until closed, and can offer an action such as Retry. Mount one `ak-toast-region`; a toast that no region shows within its timeout is dropped.
 9. Angular icons use the sprite: inline `exports/icons/sprite.svg` once in the host document (`<use href="#ak-icon-close">`).
 10. Expo: touch targets ≥ 48 × 48 (`minHeight` and `minWidth` = `size.controlTouch`), `accessibilityRole/State`, OS light/dark; high contrast is opt-in from app settings because React Native has no cross-platform "increase contrast" signal.
+11. Language: Angular default texts (`(optional)`, the toast region name, the close label) follow `LOCALE_ID`: Arabic for `ar` and `ar-*`, English otherwise; pass the inputs for any other language or for a language switch at run time. Expo: pass `lang`, and at startup call `I18nManager.allowRTL(lang === 'ar')` and `I18nManager.forceRTL(lang === 'ar')`, then reload the app.
+12. Several Angular applications in one document: give each its own `APP_ID` (Angular requires it); the generated ids carry it, so they stay unique.
 
 ## Covered components
 
