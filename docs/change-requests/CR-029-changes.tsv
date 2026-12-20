@@ -1,0 +1,68 @@
+group	file	replacements
+text	AK-CORE.md	+28 -19
+text	AK-CORE-CATALOG.md	+1 -1
+text	AK-CORE-TRD.md	+1 -1
+text	AK-Core-Master-Implementation-Plan.md	+1 -1
+text	AK-Core-Master-Prompt.md	+3 -3
+text	agent-kit/README.md	+14 -0
+text	docs/README.md	+3 -2
+text	docs/rd/README.md	+32 -32
+text	docs/spec/README.md	+19 -0
+text	readme.md	+14 -12
+text	tooling/codex/README.md	+1 -1
+entry	AK-CORE-BRS.md	2
+entry	AK-CORE-CATALOG.md	1
+entry	AK-CORE-PRD.md	1
+entry	AK-CORE-SRS.md	1
+entry	AK-Core-Master-Implementation-Plan.md	6
+agent-kit	AK-CORE-CATALOG.md	23
+agent-kit	AK-CORE-PRD.md	5
+agent-kit	AK-CORE-SRS.md	16
+agent-kit	AK-CORE-TRD.md	20
+agent-kit	AK-CORE.md	36
+agent-kit	AK-Core-Master-Implementation-Plan.md	11
+agent-kit	AK-Core-Master-Prompt.md	11
+agent-kit	README.md	1
+agent-kit	agent-kit/prompts/21-INDEPENDENT-REVIEW.md	1
+agent-kit	agent-kit/prompts/README.md	1
+agent-kit	agent-kit/schemas/README.md	1
+agent-kit	ai/reviews/README.md	1
+agent-kit	tooling/agents/README.md	2
+agent-kit	tooling/agents/build-prompts.sh	4
+agent-kit	tooling/agents/run-codex-review.sh	3
+agent-kit	tooling/agents/run-unattended.sh	2
+agent-kit	tooling/agents/selftest/run-selftest.sh	2
+agent-kit	tooling/agents/unattended-permission.sh	2
+agent-kit	tooling/tests/test-unattended.sh	8
+agent-kit	tooling/validators/ds-codex-audit.sh	1
+templates	.claude/agents/codex-dispatcher.md	1
+templates	tooling/agent-setup.inventory	2
+templates	tooling/claude/project/agents/codex-dispatcher.md	1
+templates	tooling/install-agent-setup.sh	2
+templates	tooling/tests/test-agent-setup.sh	1
+templates	tooling/tests/test-update-agent-setup.sh	4
+templates	tooling/validators/check-agent-setup.sh	1
+research	AK-Core-Master-Implementation-Plan.md	10
+research	STATUS.md	5
+research	docs/research/AK-CORE-RD-ROUND2.md	4
+research	docs/research/AK-CORE-RD.md	6
+research	docs/research/RD-R10-page-map-and-design-prompts.md	2
+research	docs/research/RD-R12-ui-first-preview-and-integration.md	3
+research	docs/research/RD-R13-unattended-agent-operation.md	1
+research	docs/research/RD-R18-go-to-market-readiness.md	1
+research	docs/research/RD-R20-performance-engineering-2026.md	3
+research	docs/research/RD-R21-mobile-and-desktop-platforms.md	1
+research	docs/research/RD-R22-multi-model-orchestration.md	3
+research	docs/research/RD-R24-ai-native-problems-code-pass2.md	3
+research	docs/research/RD-R26-self-improving-agent-systems.md	3
+research	docs/research/RD-R27-repository-structure-and-docs-architecture.md	2
+research	docs/research/RD-R28-developer-experience-and-onboarding.md	2
+research	docs/research/RD-R29-backend-complete-before-ui.md	4
+research	docs/research/RD-R6-client-lifecycle-and-proposals.md	3
+research	docs/research/RD-R7-foundational-docs-and-spec-driven-dev.md	1
+research	docs/research/RD-R8-architecture-phase.md	1
+research	docs/research/RD-R9-backend-build-and-verification.md	2
+spec	tooling/agents/build-prompts.sh	1
+spec	tooling/agents/run-unattended.sh	1
+spec	.claude/skills/ak/SKILL.md	2
+spec	STATUS.md	1

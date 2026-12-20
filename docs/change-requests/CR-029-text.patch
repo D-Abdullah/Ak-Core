@@ -12,7 +12,7 @@ index 3e9efea..540d33a 100644
          └──► .agents/skills/<id>/        (Codex; Grok Build/OpenCode/Kilo when enabled)
  ```
 diff --git a/AK-CORE-TRD.md b/AK-CORE-TRD.md
-index ed39543..4942d96 100644
+index ed39543..0646024 100644
 --- a/AK-CORE-TRD.md
 +++ b/AK-CORE-TRD.md
 @@ -135,7 +135,7 @@ Module map:
@@ -20,7 +20,7 @@ index ed39543..4942d96 100644
  ## 6. Repository layout
  
 -Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog human view, plan, master prompt) from a project copy, keeps `AK-CORE.md` as `docs/00-ak-core/AK-CORE.md`, keeps `skills/`, `catalogs/` and generated host projections, renames `sandbox-*` apps to `api, worker, web, admin, mobile`, and clears sandbox domain code.
-+Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog human view, plan, master prompt) from a project copy, joins the files of `docs/spec/core/` into `docs/00-ak-core/AK-CORE.md`, removes `docs/research/` and `docs/handoffs/`, keeps `skills/`, `catalogs/` and generated host projections, renames `sandbox-*` apps to `api, worker, web, admin, mobile`, and clears sandbox domain code.
++Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog human view, plan, master prompt) from a project copy, joins the index `AK-CORE.md` (header and table of contents, its links changed back to links to the headings) and the files of `docs/spec/core/` in the order of the index into one whole document `docs/00-ak-core/AK-CORE.md`, removes `docs/research/` and `docs/handoffs/`, keeps `skills/`, `catalogs/` and generated host projections, renames `sandbox-*` apps to `api, worker, web, admin, mobile`, and clears sandbox domain code.
  
  ## 7. Runtime views
  
@@ -38,7 +38,7 @@ index ca6890a..9cfd087 100644
  | D0.7 | Open VS Code in the folder, start Claude Code and run the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`); after AK-PREP closes, paste `MP-ORCH` from `AK-Core-Master-Prompt.md` | AK-PREP closed (`ai/prep/HANDOFF.md`), then AK0 begins |
  
 diff --git a/AK-Core-Master-Prompt.md b/AK-Core-Master-Prompt.md
-index 74329f2..3321d27 100644
+index 74329f2..c5ef360 100644
 --- a/AK-Core-Master-Prompt.md
 +++ b/AK-Core-Master-Prompt.md
 @@ -25,7 +25,7 @@
@@ -50,14 +50,13 @@ index 74329f2..3321d27 100644
  3. Open the folder in VS Code, start Claude Code, and paste **everything inside the MP-ORCH box** (Part B) as your first message.
  4. The same prompt resumes work in any later session (or type `/ak` once that skill exists). Claude Code reads its state files and continues from where it stopped.
  5. Project prompts (Part E) are generated into `prompts/<ID>-<NAME>.md`: P21 in AK3 (T3.6, needed by the review adapter), the rest in AK4 (T5.6); they are copied into every project; in a project, `/ak` selects them by workflow state.
-@@ -48,8 +48,9 @@ AK-Core, the governed foundation template for all of my (Eng. Abdullah Khaled) f
+@@ -48,8 +48,8 @@ AK-Core, the governed foundation template for all of my (Eng. Abdullah Khaled) f
  You run in Claude Code on my Linux machine. You manage the work end to end and choose tools, skills,
  subagents and MCP servers yourself. I approve only at the gates the documents define, inside this session.
  
 -SOURCE OF TRUTH (in this folder; read through subagents, never load everything into one context)
 -- readme.md ........................... entry point and document map
-+SOURCE OF TRUTH (read through subagents, never load everything into one context). README.md and the index
-+AK-CORE.md are in the root; the Parts of AK-CORE.md are in docs/spec/core/; the other files are in docs/spec/.
++SOURCE OF TRUTH (read through subagents, never load everything into one context; README.md and the index AK-CORE.md are in the root, its Parts in docs/spec/core/, the rest in docs/spec/)
 +- README.md ........................... entry point and document map
  - AK-CORE.md .......................... normative rules (lifecycle, gates, contracts, agent/tool governance, schemas)
  - AK-CORE-BRS/-PRD/-SRS/-TRD.md ....... AK-Core as a product: goals, scope, requirements, architecture

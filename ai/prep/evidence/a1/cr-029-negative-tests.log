@@ -1,0 +1,77 @@
+# STR-01 protected paths
+PASS check: move map targets a protected path | FAIL not an approved move: AK-CORE-BRS.md -> governance/AK-CORE-BRS.md (spec)
+PASS apply: move map targets a protected path | FAIL not an approved move: AK-CORE-BRS.md -> governance/AK-CORE-BRS.md (spec)
+PASS check: text patch changes AGENTS.md | FAIL CR-029-text.patch changes a protected path: AGENTS.md
+PASS apply: text patch changes AGENTS.md | FAIL CR-029-text.patch changes a protected path: AGENTS.md
+PASS check: protected-path list lost a rule | FAIL the protected-path list does not cover governance/x
+PASS apply: protected-path list lost a rule | FAIL the protected-path list does not cover governance/x
+# STR-02 writes stay in the clone
+PASS check: tracked symlink to a file outside | FAIL symlink or submodule in the tree: docs/link.md
+PASS apply: tracked symlink to a file outside | FAIL symlink or submodule in the tree: docs/link.md
+PASS check: symlinked target folder | FAIL symlink or submodule in the tree: agent-kit
+PASS apply: symlinked target folder | FAIL symlink or submodule in the tree: agent-kit
+PASS check: parent folder in a split target | FAIL unsafe path: docs/spec/core/../../../../sentinel.txt
+PASS apply: parent folder in a split target | FAIL unsafe path: docs/spec/core/../../../../sentinel.txt
+PASS check: parent folder in a move target | FAIL unsafe path: ../README.md
+PASS apply: parent folder in a move target | FAIL unsafe path: ../README.md
+# STR-04 targets
+PASS check: a tracked file is at a split target | FAIL target exists: docs/spec/core/part-00-truth-and-status.md
+PASS apply: a tracked file is at a split target | FAIL target exists: docs/spec/core/part-00-truth-and-status.md
+PASS check: a split target is ignored | FAIL ignored by git: docs/spec/core/part-07-decision-toolkit.md
+PASS apply: a split target is ignored | FAIL ignored by git: docs/spec/core/part-07-decision-toolkit.md
+PASS check: two parts share a file | FAIL two files share the target: docs/spec/core/part-00-truth-and-status.md
+PASS apply: two parts share a file | FAIL two files share the target: docs/spec/core/part-00-truth-and-status.md
+# STR-05 revision of the sources
+PASS check: edit of a Part, same number of lines | FAIL changed since the maps were made: AK-CORE.md
+PASS apply: edit of a Part, same number of lines | FAIL changed since the maps were made: AK-CORE.md
+PASS check: edit of a moved document | FAIL changed since the maps were made: AK-CORE-SRS.md
+PASS apply: edit of a moved document | FAIL changed since the maps were made: AK-CORE-SRS.md
+PASS check: new file in a moved folder | FAIL no row for: prompts/new.md
+PASS apply: new file in a moved folder | FAIL no row for: prompts/new.md
+PASS check: the text patch does not apply | FAIL CR-029-text.patch does not apply: error: patch failed: docs/README.md:2
+PASS apply: the text patch does not apply | FAIL CR-029-text.patch does not apply: error: patch failed: docs/README.md:2
+PASS check: no entry in the table of contents | FAIL no entry, or two, in the table of contents: Appendix G — Cross-Reference and Change Impact Matrix
+PASS apply: no entry in the table of contents | FAIL no entry, or two, in the table of contents: Appendix G — Cross-Reference and Change Impact Matrix
+# STR-06 move map
+PASS check: row of the BRS deleted | FAIL no row for: AK-CORE-BRS.md
+PASS apply: row of the BRS deleted | FAIL no row for: AK-CORE-BRS.md
+PASS check: both template rows deleted | FAIL no row for: tooling/codex/AGENTS.md
+PASS apply: both template rows deleted | FAIL no row for: tooling/codex/AGENTS.md
+PASS check: misspelled group | FAIL unknown group "specs": AK-CORE-BRS.md
+PASS apply: misspelled group | FAIL unknown group "specs": AK-CORE-BRS.md
+PASS check: one file has two rows | FAIL two rows: readme.md
+PASS apply: one file has two rows | FAIL two rows: readme.md
+PASS check: a source is missing in the tree | FAIL group spec: 6 files in the tree, 7 approved
+PASS apply: a source is missing in the tree | FAIL group spec: 6 files in the tree, 7 approved
+# STR-09 effective rules
+PASS check: CODEOWNERS rule for Markdown files of the root only | FAIL CODEOWNERS differs: AK-CORE.md (@spec-team) -> docs/spec/core/part-00-truth-and-status.md (@D-Abdullah)
+PASS apply: CODEOWNERS rule for Markdown files of the root only | FAIL CODEOWNERS differs: AK-CORE.md (@spec-team) -> docs/spec/core/part-00-truth-and-status.md (@D-Abdullah)
+PASS check: git attribute for the old path only | FAIL git attributes differ: AK-CORE.md (text=auto,eol=lf,linguist-documentation=set) -> docs/spec/core/part-00-truth-and-status.md (text=auto,eol=lf)
+PASS apply: git attribute for the old path only | FAIL git attributes differ: AK-CORE.md (text=auto,eol=lf,linguist-documentation=set) -> docs/spec/core/part-00-truth-and-status.md (text=auto,eol=lf)
+PASS check: guard rule for one moved document | FAIL protected path: AK-CORE-SRS.md
+PASS apply: guard rule for one moved document | FAIL protected path: AK-CORE-SRS.md
+PASS check: markdownlint ignores the new folder | FAIL markdownlint ignores differ: AK-CORE-BRS.md -> docs/spec/AK-CORE-BRS.md
+PASS apply: markdownlint ignores the new folder | FAIL markdownlint ignores differ: AK-CORE-BRS.md -> docs/spec/AK-CORE-BRS.md
+# STR-10 fresh and separate clone
+PASS apply: untracked file in the clone | FAIL the clone is not fresh: changed, untracked or ignored files
+PASS apply: ignored file in the clone | FAIL the clone is not fresh: changed, untracked or ignored files
+PASS apply: worktree instead of a clone | FAIL not a clone with its own .git folder (a worktree is refused)
+PASS apply: the branch exists | FAIL the branch cr-029-moves exists
+PASS apply: repository of the script | FAIL this is the repository of the script; use a separate clone
+# STR-03 and STR-10: failure after the first write
+PASS check: changed generator | FAIL changed since the maps were made: tooling/agents/build-prompts.sh
+PASS apply: changed generator | FAIL changed since the maps were made: tooling/agents/build-prompts.sh
+PASS apply: generator fails | FAIL Command failed: bash tooling/agents/build-prompts.sh
+PASS apply: generator writes another file | FAIL unexpected change: ?? stray.txt
+PASS apply: an exact replacement is missing | FAIL tooling/agents/run-codex-review.sh: not found: "$ROOT/schemas/
+PASS apply: a new file names an old path | + research	docs/new.md	1
+PASS apply: a hook of the clone does not run | exit 0, sentinel unchanged
+# STR-07 and STR-08: a complete run
+PASS apply: complete run | moved 51; protected paths unchanged: 14; join equals AK-CORE.md of the commit before the split; line counts of docs/spec/ unchanged
+PASS apply: file with invalid UTF-8 keeps its bytes | named in the output
+PASS apply: the tool never opens a file with a secret name | 0 open calls by the tool, 1 by git (its own status check, content not used)
+PASS apply: protected paths keep their object IDs | 13 entries, compared with git ls-tree
+PASS join: new clone gives AK-CORE.md of the commit before the split | 281656 bytes, equal
+PASS join: every link of the table of contents has its heading | 37 links
+PASS rollback: merge, then revert, gives the original tree | tree IDs equal
+SUMMARY pass=67 fail=0 (base fdd5444)

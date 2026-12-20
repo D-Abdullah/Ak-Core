@@ -1,0 +1,75 @@
+CR-029 simulation, 2026-12-20T07:42:52Z, node v24.16.0, git version 2.53.0. All clones are throwaway.
+## Apply on a clone of this branch
+{"moves":51,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":7},"pieces":38,"largestLines":282,"pinned":53}
+base fdd5444c6f7d3b1545ee23409893d95938b85073
+5208657 docs(structure): move group entry (CR-029) | 14 files changed, 126 insertions(+), 81 deletions(-)
+f5f9564 docs(structure): move group agent-kit (CR-029) | 22 files changed, 130 insertions(+), 130 deletions(-)
+f8da8b9 docs(structure): move group templates (CR-029) | 9 files changed, 12 insertions(+), 12 deletions(-)
+50058a5 docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
+cb1467c docs(structure): move group spec (CR-029) | 12 files changed, 6 insertions(+), 6 deletions(-)
+a219b17 docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
+moved 51; protected paths unchanged: 13; join equals AK-CORE.md of the commit before the split; line counts of docs/spec/ unchanged
+the changed files equal CR-029-changes.tsv
+owner patch applies
+tree: b7345ba23fc2c5e9f919bbeb0fef4174fdf066d6 (tree of the suites, without the owner patch: b7345ba23fc2c5e9f919bbeb0fef4174fdf066d6)
+## check-references before and after (with the owner patch)
+{"files":291,"links":257,"brokenLinks":0,"idsDefined":634,"idReferences":4303,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3329,"backtickPathsMissing":1646}
+{"files":330,"links":269,"brokenLinks":0,"idsDefined":634,"idReferences":4306,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3363,"backtickPathsMissing":1647}
+## Suites, before (commit 219d7c5)
+hooks exit=0 | hook tests: 207 passed, 0 failed
+node-tests exit=0 | ℹ fail 0
+unattended exit=0 | SUMMARY steps=121 pass=121 fail=0
+update exit=0 | SUMMARY steps=35 pass=35 fail=0
+review6 exit=0 | review6: pass=2 fail=0 (tree: <work>/base)
+setup-review5 exit=0 | review5: pass=9 fail=0 (tree: <work>/base)
+hardening exit=0 | SUMMARY steps=33 pass=33 fail=0
+design exit=0 | 
+harness exit=1 | SUMMARY steps=165 pass=163 fail=2
+## Suites, after (with the owner patch)
+hooks exit=0 | hook tests: 207 passed, 0 failed
+node-tests exit=0 | ℹ fail 0
+unattended exit=0 | SUMMARY steps=121 pass=121 fail=0
+update exit=0 | SUMMARY steps=35 pass=35 fail=0
+review6 exit=0 | review6: pass=2 fail=0 (tree: <work>/suite6)
+setup-review5 exit=0 | review5: pass=9 fail=0 (tree: <work>/suite6)
+hardening exit=0 | SUMMARY steps=33 pass=33 fail=0
+design exit=0 | 
+harness exit=1 | SUMMARY steps=165 pass=163 fail=2
+FAIL [12] R-83: shellcheck available, runs, structured output has only the allowed SC2088 notes (exit=1, expected 0)
+FAIL [31] R-84: trusted context separate, fresh matching delimiters, every reviewed line (directives included) only inside the data (exit=1, expected 0)
+## Option (b)
+14 places in 7 files
+{"files":293,"links":267,"brokenLinks":0,"idsDefined":634,"idReferences":4306,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3356,"backtickPathsMissing":1686}
+live files that still name docs/spec/core or the index: docs/spec/AK-Core-Master-Implementation-Plan.md
+## Newer base: this branch merged with cr-030, a2-records, a2-isolation-sandbox, a4-cr-031
+441a6b8 merge a4-cr-031
+--- check before refresh
+FAIL CR-029-text.patch does not apply: error: patch failed: docs/README.md:2
+FAIL refused: 1 problem(s), nothing was written
+Applying patch docs/README.md with 1 reject...
+Rejected hunk #1.
+ 10 files changed, 89 insertions(+), 53 deletions(-)
+--- check after the patch was made again
+FAIL changed since the maps were made: AK-Core-Master-Implementation-Plan.md
+FAIL refused: 1 problem(s), nothing was written
+--- refresh
+{"moves":51,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":7},"pieces":38,"largestLines":282,"pinned":0}
+written: CR-029-split-map.tsv, CR-029-base.tsv
+{"moves":51,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":7},"pieces":38,"largestLines":282,"pinned":53}
+OK
+--- apply with the recorded list
+{"moves":51,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":7},"pieces":38,"largestLines":282,"pinned":53}
+base 441a6b8a47a41b8fe96cb8c29b91a5f563718613
+71552f8 docs(structure): move group entry (CR-029) | 14 files changed, 126 insertions(+), 81 deletions(-)
+5e9a022 docs(structure): move group agent-kit (CR-029) | 22 files changed, 130 insertions(+), 130 deletions(-)
+5733600 docs(structure): move group templates (CR-029) | 9 files changed, 12 insertions(+), 12 deletions(-)
+f4b7be6 docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
+f98dc59 docs(structure): move group spec (CR-029) | 12 files changed, 6 insertions(+), 6 deletions(-)
+d3b9773 docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
+moved 51; protected paths unchanged: 13; join equals AK-CORE.md of the commit before the split; line counts of docs/spec/ unchanged
+the changed files equal CR-029-changes.tsv
+--- apply --record on a new clone
+recorded: CR-029-changes.tsv
+the changed files equal CR-029-changes.tsv
+{"files":338,"links":276,"brokenLinks":0,"idsDefined":642,"idReferences":4406,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3436,"backtickPathsMissing":1622}
+owner patch applies
