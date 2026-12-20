@@ -26,18 +26,25 @@
 // Optional: FONT_CSS=/path/to/font-face.css to render with the real faces (checks do not depend on it).
 // Exit code 1 when any finding is not listed in qa/accepted.json. Results: qa/results/latest.json.
 import { createRequire } from 'node:module';
-import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MEDIA_QUERY_SOURCE } from '../source/media-grammar.ts';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const AXE = readFileSync(process.env.AXE_PATH ?? require.resolve('axe-core/axe.min.js'), 'utf8');
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
-// D-10 round-5 review fixes (Codex R-01): a given --only/--modes/--densities needs a non-empty value of known names, so a typo cannot pass an empty run
 const usage = (msg: string): never => { console.error(`qa/run.ts: ${msg}`); process.exit(2); };
+// axe-core is the pinned dependency and nothing else (1.0.1 audit, P2-27): no path override; its version must equal the exact pin in qa/package.json and its
+// bytes the reviewed SHA-256 below (change both in the same commit). The identity is written to qa/results/latest.json
+const AXE_SHA256 = '880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb'; // axe-core 4.10.3, axe.min.js
+const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const axeId = { version: require('axe-core/package.json').version as string, sha256: createHash('sha256').update(AXE).digest('hex') };
+const axePin = JSON.parse(readFileSync(join(HERE, 'package.json'), 'utf8')).devDependencies['axe-core'];
+if (axeId.version !== axePin || axeId.sha256 !== AXE_SHA256) usage(`axe-core is ${axeId.version} (sha256 ${axeId.sha256}), expected ${axePin} (sha256 ${AXE_SHA256}); run npm ci`);
+// D-10 round-5 review fixes (Codex R-01): a given --only/--modes/--densities needs a non-empty value of known names, so a typo cannot pass an empty run
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); if (i < 0) return d; const v = process.argv[i + 1];
   if (v === undefined || v.startsWith('--') || !v.split(',').some((x) => x.trim())) usage(`--${k} needs a non-empty comma-separated list`); return v; };
 const list = (k: string, d: string, known?: readonly string[]) => { const v = arg(k, d).split(',').map((x) => x.trim()).filter(Boolean);
@@ -51,10 +58,12 @@ const DENSITIES = list('densities', 'default,compact,touch', ['default', 'compac
 // density's run separately (its maxNodes and detail bounds apply per run, so a density cannot add nodes under another's entry).
 // D-10 round-4 review fixes (Codex P2-CSSQA-01): findings also carry their direction (ltr = the card as authored, rtl = the Arabic RTL document);
 // an entry with "dir" matches that direction only, one without it matches each direction's run separately, with the same per-run bounds.
-type Accepted = { rule: string; page: string; mode: string; density?: string; dir?: string; maxNodes?: number; detail?: string; reason: string };
+type Accepted = { rule: string; page: string; mode: string; density?: string; dir?: string; maxNodes?: number; maxWidth?: number; detail?: string; reason: string };
 const ACCEPTED: Accepted[] = JSON.parse(readFileSync(join(HERE, 'accepted.json'), 'utf8'));
-const badAccepted = ACCEPTED.filter((a) => !a.page || !a.mode || !a.reason || (/horizontal-scroll|color-contrast|clipped/.test(a.rule) && a.maxNodes === undefined) || (/clipped|escapes/.test(a.rule) && !a.detail));
-if (badAccepted.length) { console.error(`qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes; clipping entries also need a detail pattern:\n${JSON.stringify(badAccepted, null, 1)}`); process.exit(2); }
+// 1.0.1 audit (P2-12, P2-13): contrast and overflow entries also pin what they accept with a whole-string detail pattern (^…$), and overflow entries bound the page width (maxWidth, px)
+const badAccepted = ACCEPTED.filter((a) => !a.page || !a.mode || !a.reason || (/horizontal-scroll|color-contrast|clipped/.test(a.rule) && a.maxNodes === undefined) || (/clipped|escapes/.test(a.rule) && !a.detail)
+  || (/horizontal-scroll|color-contrast/.test(a.rule) && !/^\^.*\$$/.test(a.detail ?? '')) || (a.rule === 'horizontal-scroll' && a.maxWidth === undefined));
+if (badAccepted.length) { console.error(`qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes and a detail pattern (^…$ for the first two); horizontal-scroll needs maxWidth:\n${JSON.stringify(badAccepted, null, 1)}`); process.exit(2); }
 const HARNESS_NOISE = new Set(['landmark-one-main', 'page-has-heading-one', 'region', 'landmark-unique', 'landmark-main-is-top-level', 'landmark-no-duplicate-main', 'landmark-complementary-is-top-level']);
 
 const css = readFileSync(join(ROOT, 'tokens.css'), 'utf8') + readFileSync(join(ROOT, 'components', 'bundle.css'), 'utf8').replace(/@import url\([^)]*\);/g, '');
@@ -63,16 +72,33 @@ const CARDS = readdirSync(join(ROOT, 'components')).filter((c) => existsSync(joi
 const unknownOnly = ONLY.filter((c) => !CARDS.includes(c)); if (unknownOnly.length) usage(`unknown --only card(s): ${unknownOnly.join(', ')}`);
 const pages = CARDS.filter((c) => !ONLY.length || ONLY.includes(c)).sort();
 if (!pages.length) usage('no cards selected');
+// Release inventory (1.0.1 audit, P2-11): qa/cards.json lists every card by name; a missing, duplicate or unexpected preview, or an ARIA baseline of a card that is not listed, stops the run
+{ const want: string[] = JSON.parse(readFileSync(join(HERE, 'cards.json'), 'utf8')); const diff = (a: string[], b: string[]) => a.filter((x) => !b.includes(x));
+  const aria = existsSync(join(HERE, 'aria')) ? readdirSync(join(HERE, 'aria')).map((f) => f.replace(/\.yml$/, '')) : [];
+  const bad = [['listed twice in qa/cards.json', want.filter((x, i) => want.indexOf(x) !== i)], ['listed in qa/cards.json but without components/<Card>/preview.html', diff(want, CARDS)], ['with a preview but not listed in qa/cards.json', diff(CARDS, want)], ['with an ARIA baseline but not listed in qa/cards.json', diff(aria, want)]].filter(([, x]) => x.length);
+  if (bad.length) usage(`the cards do not match the release inventory: ${bad.map(([k, x]) => `${k}: ${(x as string[]).join(', ')}`).join('; ')}`); }
+// Visual baselines (1.0.1 audit, P2-24): --compare reads every expected image before anything is written; a missing folder, a missing or damaged image, or the
+// output folder itself as the baseline stops the run
+const SHOTS = [['light', 1280], ['light', 390], ['dark', 1280], ['hc-dark', 390]] as const;
+const shotFile = (c: string, mode: string, width: number) => `${c}-${mode}-${width}.png`;
+const VISUAL = process.argv.includes('--visual'), cmp = arg('compare', ''), baseline = new Map<string, Buffer>();
+if (cmp && !VISUAL) usage('--compare needs --visual');
+if (cmp) { const out = join(HERE, 'visual'); if (!existsSync(cmp)) usage(`--compare: no folder ${cmp}`);
+  const real = (p: string) => (existsSync(p) ? realpathSync(p) : p); if (real(cmp) === real(out)) usage('--compare must not be the output folder qa/visual');
+  const bad: string[] = []; for (const c of pages) for (const [mode, width] of SHOTS) { const f = shotFile(c, mode, width), p = join(cmp, f);
+    if (existsSync(p) && real(p) === real(join(out, f))) { bad.push(`${f} (is the output file)`); continue; }
+    try { const b = readFileSync(p); if (b.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || b.subarray(-8, -4).toString('latin1') !== 'IEND') bad.push(`${f} (not a complete PNG)`); else baseline.set(f, b); } catch { bad.push(`${f} (missing or unreadable)`); } }
+  if (bad.length) usage(`--compare: ${bad.length} baseline image(s) cannot be used: ${bad.slice(0, 8).join(', ')}${bad.length > 8 ? ', …' : ''}`); }
 // dir "rtl" makes the whole document Arabic RTL (D-10 round-4 review fixes, P2-CSSQA-01); panels that declare their own dir and lang keep them
 const page = (c: string, mode: string, density = 'default', dir = 'ltr') => { const html = readFileSync(join(ROOT, 'components', c, 'preview.html'), 'utf8');
   if (!html.includes('<html lang="en">')) throw new Error(`${c}: preview.html must start with <html lang="en"> (the runner sets mode, density and direction there)`);
   return html.replace('<head>', `<head><style>${fonts}</style><style>${css}</style>`).replace('<html lang="en">', `<html lang="${dir === 'rtl' ? 'ar' : 'en'}"${dir === 'rtl' ? ' dir="rtl"' : ''} data-theme="${mode}"${density === 'default' ? '' : ` data-ak-density="${density}"`}>`); };
 
-type Finding = { check: string; rule: string; page: string; mode: string; detail: string; nodes?: number; density?: string; dir?: string };
+type Finding = { check: string; rule: string; page: string; mode: string; detail: string; nodes?: number; width?: number; density?: string; dir?: string };
 const findings: Finding[] = [];
 const counts: Record<string, number> = {};
 const used = new Set<Accepted>();
-const add = (f: Finding) => { const hit = ACCEPTED.find((a) => a.rule === f.rule && a.page === f.page && a.mode === f.mode && (a.density === undefined || a.density === (f.density ?? 'default')) && (a.dir === undefined || a.dir === (f.dir ?? 'ltr')) && (a.maxNodes === undefined || (f.nodes ?? 1) <= a.maxNodes) && (a.detail === undefined || new RegExp(a.detail).test(f.detail)));
+const add = (f: Finding) => { const hit = ACCEPTED.find((a) => a.rule === f.rule && a.page === f.page && a.mode === f.mode && (a.density === undefined || a.density === (f.density ?? 'default')) && (a.dir === undefined || a.dir === (f.dir ?? 'ltr')) && (a.maxNodes === undefined || (f.nodes ?? 1) <= a.maxNodes) && (a.maxWidth === undefined || (f.width ?? Infinity) <= a.maxWidth) && (a.detail === undefined || new RegExp(a.detail).test(f.detail)));
   if (hit) used.add(hit); else findings.push(f); };
 const bump = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
 
@@ -314,16 +340,16 @@ const MOTION = `(() => { const bad = []; const OK = /^(color|background-color|ba
   return [...new Set(bad)]; })()`;
 // Frozen grid columns (D-10 round-3 review fixes, DD3-05): every cell of a data row, moved into view the documented way (focus without scrolling, then
 // scrollIntoView nearest), must not lie under a sticky cell of its row
-const FROZEN = `(async () => { const bad = []; let n = 0;
+const FROZEN = `(async () => { const bad = []; let n = 0, under = 0; // under: checks in a row that really has a frozen cell
   for (const g of document.querySelectorAll('.ak-grid')) { const w = g.closest('.ak-table-wrap'); if (!w || w.scrollWidth <= w.clientWidth + 1) continue;
     const row = [...g.querySelectorAll('tbody tr')].find((r) => r.children.length > 2 && ![...r.children].some((x) => x.hasAttribute('colspan'))); if (!row) continue;
     const cells = [...row.children], sticky = cells.filter((x) => getComputedStyle(x).position === 'sticky');
-    for (const c of cells) for (const from of [0, 1]) { if (sticky.includes(c)) continue; n++; const had = c.getAttribute('tabindex'); if (had === null) c.setAttribute('tabindex', '-1');
+    for (const c of cells) for (const from of [0, 1]) { if (sticky.includes(c)) continue; n++; if (sticky.length) under++; const had = c.getAttribute('tabindex'); if (had === null) c.setAttribute('tabindex', '-1');
       w.scrollLeft = from ? (getComputedStyle(w).direction === 'rtl' ? -1 : 1) * w.scrollWidth : 0; // reached from either end of the scroll range
       c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest', inline: 'nearest' }); await new Promise((r) => requestAnimationFrame(() => r(0)));
       const b = c.getBoundingClientRect(); for (const s of sticky) { const a = s.getBoundingClientRect(); const ov = Math.min(a.right, b.right) - Math.max(a.left, b.left); if (ov > 1) bad.push((c.textContent || '').trim().slice(0, 24) + ' under frozen column by ' + Math.round(ov) + 'px'); }
       if (had === null) c.removeAttribute('tabindex'); c.blur(); } }
-  return { n, bad: [...new Set(bad)].slice(0, 5) }; })()`;
+  return { n, under, bad: [...new Set(bad)].slice(0, 5) }; })()`;
 // Active descendant (D-10 round-4 review fixes, DD4-06): every element that an aria-activedescendant points to, and every [data-active] element
 // with an interactive role (option, tree item, grid cell, menu item …; 1.0.1, K-01), must carry data-active and paint a visible cue: with the attribute removed, at least 20 pixels change by >= 3:1
 // (the same floor as a focus ring). Run in light and in forced colours, where background and box-shadow cues are dropped.
@@ -448,17 +474,28 @@ const RTL_PANEL = `(() => [...document.querySelectorAll('[dir="rtl"]')].filter((
 // Reflow, clipping, containment and the 24 px target at one width (each density; the RTL pass at the authored density)
 const reflow = async (pg: any, c: string, width: number, d: string, dir = 'ltr') => { const tag = `${width}@${d}${dir === 'rtl' ? '@rtl' : ''}`, mode = `${width}px`;
   const sw = await pg.evaluate('document.documentElement.scrollWidth'); bump(`reflow pages @${tag}`);
-  if (sw > width + 1) { const o: string[] = await pg.evaluate(OVERFLOWERS); add({ check: 'reflow', rule: 'horizontal-scroll', page: c, mode, density: d, dir, detail: `scrollWidth ${sw}; ${[...new Set(o)].join(', ')}`, nodes: Math.max(1, o.length) }); } // every distinct overflowing node name, so an accepted detail pattern pins all of them (content round 2, Codex R-02)
+  if (sw > width + 1) { const o: string[] = await pg.evaluate(OVERFLOWERS); add({ check: 'reflow', rule: 'horizontal-scroll', page: c, mode, density: d, dir, detail: `scrollWidth ${sw}; ${[...new Set(o)].join(', ')}`, nodes: Math.max(1, o.length), width: sw }); } // every distinct overflowing node name, so an accepted detail pattern pins all of them (content round 2, Codex R-02)
   { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'reflow', rule: 'clipped-content', page: c, mode, density: d, dir, detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); } // one finding per page and width, counted (round 1, P2-01)
   { const k = await pg.evaluate(CONTAIN); bump(`ellipsis truncations @${tag}`, k.ellipsis); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'content-escapes' : 'text-clipped', page: c, mode, density: d, dir, detail: b }); }
   if (width === 320) for (const t of await pg.evaluate(TARGETS)) add({ check: 'target-size', rule: 'target-size', page: c, mode, density: d, dir, detail: t }); };
+// axe-core: one finding per rule that names every violating node (selector, text and, for contrast, the measured colours), so an accepted entry pins each
+// node and a changed or replaced one fails even when the count stays the same (1.0.1 audit, P2-12)
+const axe = async (pg: any, c: string, mode: string, dir = 'ltr') => { await pg.addScriptTag({ content: AXE });
+  const res: { id: string; nodes: string[] }[] = await pg.evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'] } }).then((r) => r.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((x) => { const t = x.target.join(' '), e = x.element || document.querySelector(t), d = x.any.map((y) => y.data).find((y) => y && y.fgColor);
+    return t + ' "' + ((e && e.textContent) || '').trim().replace(/\\s+/g, ' ').slice(0, 60) + '"' + (d ? ' ' + d.fgColor + ' on ' + d.bgColor : ''); }) })))`);
+  bump(dir === 'rtl' ? 'axe runs @rtl' : 'axe runs');
+  for (const v of res) if (!HARNESS_NOISE.has(v.id)) add({ check: 'axe', rule: v.id, page: c, mode, dir, detail: `${v.nodes.length} node(s): ${v.nodes.join(' | ')}`, nodes: v.nodes.length }); };
 // Frozen grid columns (D-10 round-4 review fixes, DT4-01): at every 10 px from 320 to 800 px, in one context per density and direction
 const SWEEP = Array.from({ length: 49 }, (_, i) => 320 + i * 10);
-const frozen = async (pg: any, c: string, d: string, dir = 'ltr') => {
-  if (!(await pg.evaluate(`document.querySelector('.ak-table-wrap > .ak-grid') !== null`))) return;
+// 1.0.1 audit, P2-25: every selected density runs in both directions, and each density and direction of a card with a grid must have measured cells beside a frozen column
+const hasGrid = (c: string) => /class="[^"]*\bak-grid\b/.test(readFileSync(join(ROOT, 'components', c, 'preview.html'), 'utf8'));
+const frozen = async (c: string, d: string, dir: string) => { const tag = `@320-800@${d}${dir === 'rtl' ? '@rtl' : ''}`; let cells = 0;
+  const { pg, ctx } = await open(c, 'light', 320, {}, d, false, dir);
   for (const w of SWEEP) { await pg.setViewportSize({ width: w, height: 900 }); await pg.evaluate(FRAMES);
-    const fz = await pg.evaluate(FROZEN); bump(`frozen-column cells @320-800@${d}${dir === 'rtl' ? '@rtl' : ''}`, fz.n);
-    if (fz.bad.length) add({ check: 'reflow', rule: 'frozen-column-overlap', page: c, mode: `${w}px`, density: d, dir, detail: fz.bad.join(' | '), nodes: fz.bad.length }); } };
+    const fz = await pg.evaluate(FROZEN); cells += fz.under; bump(`frozen-column cells ${tag}`, fz.n); bump(`cells beside a frozen column ${tag}`, fz.under);
+    if (fz.bad.length) add({ check: 'reflow', rule: 'frozen-column-overlap', page: c, mode: `${w}px`, density: d, dir, detail: fz.bad.join(' | '), nodes: fz.bad.length }); }
+  if (!cells) add({ check: 'reflow', rule: 'frozen-column-not-measured', page: c, mode: '320-800px', density: d, dir, detail: 'the card has an .ak-grid, but no cell beside a frozen column was measured at any width' });
+  await ctx.close(); };
 
 for (const width of [1280, 390]) { const ctx = await browser.newContext({ viewport: { width, height: 900 } }); const pg = await ctx.newPage();
   await pg.setContent(`<!doctype html><html lang="en"><head><style>${css}</style></head><body></body></html>`); const r = await pg.evaluate(DENSITY_CASES); bump('density cases', r.n);
@@ -470,10 +507,7 @@ for (const c of pages) {
     await ctx.close(); }
   for (const mode of MODES) {
     const { pg, ctx } = await open(c, mode, 1280);
-    await pg.addScriptTag({ content: AXE });
-    const res = await pg.evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'] } }).then((r) => r.violations.map((v) => ({ id: v.id, n: v.nodes.length, t: v.nodes[0].target.join(' ') })))`);
-    bump('axe runs');
-    for (const v of res) if (!HARNESS_NOISE.has(v.id)) add({ check: 'axe', rule: v.id, page: c, mode, detail: `${v.n} node(s), first ${v.t}`, nodes: v.n });
+    await axe(pg, c, mode);
     for (const b of await pg.evaluate(CONTRAST)) add({ check: 'contrast', rule: b.startsWith('svg') ? 'svg-text-contrast' : 'non-text-contrast', page: c, mode, detail: b });
     const ids = await pg.evaluate(ID_REFS); bump('id references', ids.checked);
     for (const b of ids.bad) add({ check: 'ids', rule: 'id-reference', page: c, mode, detail: b });
@@ -485,9 +519,8 @@ for (const c of pages) {
   }
   { const { pg, ctx } = await open(c, 'light', 1280, { forcedColors: 'active' }); await walk(pg, c, 'forced-colors'); await active(pg, c, 'forced-colors'); await stateCues(pg, c); await ctx.close(); }
   { // Arabic RTL document (D-10 round-4 review fixes, Codex P2-CSSQA-01): axe, id references, focus walk and active descendants at 1280 px
-    const { pg, ctx } = await open(c, 'light', 1280, {}, 'default', false, 'rtl'); await pg.addScriptTag({ content: AXE });
-    const res = await pg.evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'] } }).then((r) => r.violations.map((v) => ({ id: v.id, n: v.nodes.length, t: v.nodes[0].target.join(' ') })))`);
-    bump('axe runs @rtl'); for (const v of res) if (!HARNESS_NOISE.has(v.id)) add({ check: 'axe', rule: v.id, page: c, mode: 'light', dir: 'rtl', detail: `${v.n} node(s), first ${v.t}`, nodes: v.n });
+    const { pg, ctx } = await open(c, 'light', 1280, {}, 'default', false, 'rtl');
+    await axe(pg, c, 'light', 'rtl');
     const ids = await pg.evaluate(ID_REFS); bump('id references @rtl', ids.checked); for (const b of ids.bad) add({ check: 'ids', rule: 'id-reference', page: c, mode: 'light', dir: 'rtl', detail: b });
     await walk(pg, c, 'light', 'rtl'); await active(pg, c, 'light', 'rtl'); await ctx.close(); }
   if (process.argv.includes('--aria')) { // accessibility-tree baseline per card: what a screen reader is given (names, roles, states); diff it in review
@@ -500,18 +533,18 @@ for (const c of pages) {
   for (const density of DENSITIES) { for (const width of [320, 390, 640]) { // 320 = 400 % zoom of 1280 (WCAG 1.4.10); 640 = 200 % zoom (1.4.4)
       const { pg, ctx } = await open(c, 'light', width, {}, density); await reflow(pg, c, width, density);
       if (width === 390 && density === 'default') await touch(pg, c, 'mobile-web', 390, true); // mobile Web: authored density, fine pointer, targets inside a touch context (round 3 review fixes)
-      if (width === 320) await frozen(pg, c, density);
       await ctx.close(); } }
-  for (const width of [320, 390, 640]) { const { pg, ctx } = await open(c, 'light', width, {}, 'default', false, 'rtl'); await reflow(pg, c, width, 'default', 'rtl'); if (width === 320) await frozen(pg, c, 'default', 'rtl'); await ctx.close(); }
+  for (const width of [320, 390, 640]) { const { pg, ctx } = await open(c, 'light', width, {}, 'default', false, 'rtl'); await reflow(pg, c, width, 'default', 'rtl'); await ctx.close(); }
+  if (hasGrid(c)) for (const density of DENSITIES) for (const dir of ['ltr', 'rtl']) await frozen(c, density, dir);
   if (DENSITIES.includes('touch')) { for (const tw of [360, 390]) { const { pg, ctx } = await open(c, 'light', tw, {}, 'touch'); await touch(pg, c, 'touch', tw); await ctx.close(); } // touch density (D-10 round-2 review fixes; 360 px added by the D-10 round-3 review fixes)
     for (const tw of [360, 390, 1024, 1280]) { const { pg, ctx } = await open(c, 'light', tw, { hasTouch: true }); await touch(pg, c, 'coarse', tw); await ctx.close(); } // coarse pointer at the authored density; wide coarse screens (tablets, touch laptops) added by the D-10 round-4 review fixes (DD4-04)
     { const { pg, ctx } = await open(c, 'light', 390, { hasTouch: true }, 'default', false, 'rtl'); await touch(pg, c, 'coarse', 390, false, 'rtl'); await ctx.close(); } }
-  if (process.argv.includes('--visual')) { // visual baseline (DS-51): qa/visual/<Card>-<mode>-<width>.png; --compare <dir> reports cards whose pixels changed
-    const cmp = arg('compare', ''); mkdirSync(join(HERE, 'visual'), { recursive: true });
-    for (const [mode, width] of [['light', 1280], ['light', 390], ['dark', 1280], ['hc-dark', 390]] as const) {
-      const { pg, ctx } = await open(c, mode, width); const file = `${c}-${mode}-${width}.png`; const png: Buffer = await pg.screenshot({ fullPage: true, animations: 'disabled' });
+  if (VISUAL) { // visual baseline (DS-51): qa/visual/<Card>-<mode>-<width>.png; --compare <dir> reports cards whose pixels changed
+    mkdirSync(join(HERE, 'visual'), { recursive: true });
+    for (const [mode, width] of SHOTS) {
+      const { pg, ctx } = await open(c, mode, width); const file = shotFile(c, mode, width); const png: Buffer = await pg.screenshot({ fullPage: true, animations: 'disabled' });
       writeFileSync(join(HERE, 'visual', file), png); bump('visual shots');
-      if (cmp && existsSync(join(cmp, file)) && !png.equals(readFileSync(join(cmp, file)))) add({ check: 'visual', rule: 'visual-change', page: c, mode: `${mode} ${width}px`, detail: file });
+      if (cmp && !png.equals(baseline.get(file)!)) add({ check: 'visual', rule: 'visual-change', page: c, mode: `${mode} ${width}px`, detail: file });
       await ctx.close(); } }
   { const { pg, ctx } = await open(c, 'light', 1280); await pg.addStyleTag({ content: TEXT_SPACING }); await pg.waitForTimeout(100); bump('text-spacing pages');
     { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'text-spacing', rule: 'text-spacing-clipped', page: c, mode: '1280px', detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); }
@@ -523,7 +556,7 @@ await browser.close();
 mkdirSync(join(HERE, 'results'), { recursive: true });
 // an accepted entry that matched nothing in a full run is stale: it must be removed, not kept as a blanket exception (round 1, P2-01)
 if (!ONLY.length && MODES.length === 4 && DENSITIES.length === 3) for (const a of ACCEPTED) if (!used.has(a)) findings.push({ check: 'accepted', rule: 'accepted-unused', page: a.page, mode: a.mode, detail: `qa/accepted.json entry for ${a.rule} matched nothing; remove it` });
-const summary = { pages: pages.length, modes: MODES, densities: DENSITIES, counts, findings };
+const summary = { tools: { axe: axeId, chromium: browser.version(), playwright: require('playwright/package.json').version, fontCss: !!process.env.FONT_CSS }, pages: pages.length, modes: MODES, densities: DENSITIES, counts, findings };
 writeFileSync(join(HERE, 'results', 'latest.json'), JSON.stringify(summary, null, 1));
 console.log(`\n${pages.length} pages · ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' · ')}`);
 const by: Record<string, number> = {}; for (const f of findings) by[`${f.check}/${f.rule}`] = (by[`${f.check}/${f.rule}`] ?? 0) + 1;
