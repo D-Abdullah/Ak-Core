@@ -2,7 +2,7 @@
 // Generated from here: tokens.json, tokens.css, components/bundle.css, exports/**, foundations/*.md tables.
 import { oklchHex, type LCH } from './color.ts';
 
-export const VERSION = '1.0.1';
+export const VERSION: string = '1.0.1';
 // The last release the owner approved and published (D-07: only the owner approves; agents never move a version into this constant without that record).
 export const LAST_RELEASE = { version: '1.0.0', status: 'APPROVED by the owner 2026-12-14 (PD-016)', lastBatch: 9 } as const;
 // Release status of VERSION. When the owner approves it: update LAST_RELEASE and use its status here.
