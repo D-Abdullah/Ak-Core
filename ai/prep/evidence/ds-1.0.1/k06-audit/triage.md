@@ -2,6 +2,8 @@
 
 Date: 2026-12-20. Author: Claude (plan task A3.3). Reports: `k06-a-l.md` (30 findings) and `k06-m-z.md` (48 findings), copied unchanged. Their paths point to the main working copy; the sources are `design/ak-default/source/previews/`.
 
+Severity, counted from the tables: 44 minor, 34 nit. The headline of `k06-m-z.md` says 29 minor and 19 nit; its table has 28 and 20 (TA-1; the report is kept unchanged).
+
 **Result: 78 findings, 78 FIXED, 0 REJECTED, 0 open.** Four proposals were improved, marked below. Each finding was checked against the card, the fixture sheet (`foundations/09-sample-data.md`) and the glossary (`foundations/10-content-glossary.md`) first. IMPLEMENTED: the writer made and checked these changes; the independent re-check is open. No native speaker has reviewed the Arabic.
 
 | ID | Result | What was done |
@@ -104,8 +106,8 @@ Table showed REQ-2026-004812 as "Awaiting payment"; the fixture sheet and the ot
 | Calendar icons in ButtonGroup, DatePicker, Sidebar, SegmentedControl and beside dates | They mean a calendar or a date |
 | "180" in Pagination and Alert | Totals of projects and imported records, not items of one request |
 | "Date" in DatePicker, InlineMessage and TemplateDocument | A date of its own (chosen date, document date), not a due date |
-| Faq "within 2 hours" | The reply time of support questions, not of a request |
+| Faq "within 2 hours" | Corrected in round 1 (DA-9): the Faq and the contact form are one contact path, so both now say 2 working days |
 | Footer column heading "Contact" | Names the column; the link is "Contact us" |
-| "Reviews" in Rating and the Testimonial card | Customer reviews, the component's own subject |
+| "Reviews" in Rating and the Testimonial card | Corrected in round 1 (DA-2): the same 4.6 / 128 record is "ratings" in TemplateDetail, so all three now say "ratings" |
 | FeatureGrid "مسؤول واحد" | One point of contact, not a document owner |
 | Arabic "قبل" in other sentences | It means "before" there ("before sending", "before launch"), not "by" a date |
