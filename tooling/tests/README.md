@@ -1,0 +1,20 @@
+# `tooling/tests/` — tests of the agent setup
+
+| | |
+|---|---|
+| Purpose | Prove that backup, installation, update, validator and unattended guard behave as specified |
+| Owner | The Orchestrator. A test is never weakened to make it pass |
+
+| File | Covers |
+|---|---|
+| `test-agent-setup.sh` | Backup, installer, validator, guard, keyring wrapper, Codex rules |
+| `test-update-agent-setup.sh` | Update in place |
+| `test-unattended.sh` | Guards and refusals of the unattended launcher |
+| `test-validator-hardening.sh` | Time limits and probes of the setup validator |
+| `test-setup-review5.sh`, `test-review6.sh` | Findings of Codex setup reviews 5 and 6 |
+| `test-daily-report-review5.mjs`, `test-daily-report-review6.mjs` | Findings on the daily-report skill |
+
+They use temporary homes. Store the output of a run that proves a claim in `ai/prep/evidence/`.
+
+**Does not belong here:** hook tests (`.claude/hooks/tests/`), validator unit tests (`tooling/validators/tests/`), adapter
+self-tests (`tooling/agents/selftest/`).

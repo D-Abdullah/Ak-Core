@@ -1,0 +1,39 @@
+# `ai/prep/` — records of the pre-stage AK-PREP
+
+| | |
+|---|---|
+| Purpose | State and proof of all work before build stage AK0 |
+| Owner | The Orchestrator writes; only the owner's own words count as an approval |
+| End of life | Frozen when AK-PREP closes (plan task B8, PREP-10) |
+
+Start with `STATUS.md` in the repository root, then the newest "Resume point" in `HANDOFF.md`.
+
+## Live records
+
+| File | Content |
+|---|---|
+| `HANDOFF.md` | Where the work stopped and what comes next |
+| `DECISIONS.md` | Owner decisions `D-nn` and `PD-nnn` |
+| `BLOCKERS.md` | Blockers `BLK-nnn` |
+| `CONFLICTS.md` | Conflicts between sources, `CONFLICT-PREP-nnn` |
+| `PROBLEM-REGISTER.md` | Failed items, review findings and pending owner decisions (section 7) |
+| `KNOWN-ISSUES-ak-default-1.0.1.md` | Known issues of the design system, K-01 to K-08 |
+| `setup-redesign/` | Agent-setup change requests, their patches and their state |
+| `evidence/` | Command output that proves a claim. Never edited after it is stored |
+| `reviews/` | Independent reviews and their triage |
+
+## Historical records
+
+They describe the repository as it was on 6 to 8 December 2026. Other records cite them, so they stay. Do not use them as a
+description of today.
+
+| File | Content |
+|---|---|
+| `inventory.json`, `inventory-files.md`, `INVENTORY.md` | File inventory before the restructure |
+| `REFERENCE-GRAPH.json` | Cross-references before the restructure |
+| `MIGRATION-MAP.md` | The restructure plan, executed on 7 December 2026 |
+| `CP-1.md`, `GAPS.md`, `SETUP-AUDIT.md`, `TOOLING-INVENTORY.md`, `EVIDENCE.md`, `OPERATIONS-LOG.md`, `rollback.sh` | Audit, gaps, evidence index and operations of the first phases |
+| [`briefs/`](briefs/README.md) | Summaries of the specification, version 2.0.0 |
+| `research/` | Vendor documentation as read on the date in each file name |
+
+**Does not belong here:** specifications, change requests (`docs/change-requests/`), secrets, client data.

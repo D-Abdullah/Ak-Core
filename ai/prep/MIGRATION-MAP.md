@@ -1,5 +1,8 @@
 # AK-PREP Migration Map (PREP-03, for CP-1)
 
+> **Historical record.** The owner approved this map at CP-1 (PD-007), and it was executed
+> (`ai/prep/evidence/prep04-restructure.txt`). It does not describe the repository of today.
+
 Date: 2026-12-07. Status: PROPOSED — nothing below is executed before the owner's CP-1 decision.
 Basis: AK-CORE.md 3.1 (normative layout, lines 315–358), D-02, D-03, D-08, D-11, `ai/prep/GAPS.md`, `ai/prep/inventory.json`
 (792 files, sha256 per file), `ai/prep/evidence/ds-restore-sources.txt`.
