@@ -291,7 +291,7 @@ export const SIZE: Row[] = [
   ['size-icon-lg', '24px', 'APP icons, tab bar.'],
   ['size-icon-xl', '32px', 'Feature icons, permission priming, empty states.'],
   ['size-target-touch', '44px', 'Minimum touch target (mobile Web, touch density, coarse pointer; APP controls use size-control-touch). Grow hit area with padding.'],
-  ['size-target-pointer', '24px', 'Minimum pointer target (WCAG 2.5.8) — Admin only, with spacing.'],
+  ['size-target-pointer', '24px', 'Minimum pointer target on every platform (WCAG 2.5.8), for small controls with a fine pointer: checkboxes, switches, ratings, slider tracks, chip remove buttons, table sort and group buttons, record links in tables, and standalone, breadcrumb, footer, error-summary and source links.'],
   ['size-stroke-icon', '1.5px', 'Icon stroke on the 24px grid.'],
   ['size-underline-offset', '0.18em', 'Link underline offset (relative to the text size).'],
   ['size-visually-hidden', '1px', 'Box of the screen-reader-only utility (.ak-sr-only). Never visible UI.'],

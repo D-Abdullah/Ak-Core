@@ -12,7 +12,7 @@ Generated on every build from Intl (ICU 78.3). Never hand-type dates, numbers or
 
 ## Rules
 
-- Default tags (DS-50): English `en-GB` with `hourCycle: 'h12'` (day-first dates, Monday-first weeks, 8:00 PM) and US spelling; Arabic `ar-EG-u-nu-latn`. The table above shows raw Intl output per tag for reference, so its en-GB time is 24-hour; `exports/locale/format.ts` applies the 12-hour default.
+- Default tags (DS-50): English `en-GB` with `hourCycle: 'h12'` (day-first dates, Monday-first weeks, 8:00 PM) and US spelling; Arabic `ar-EG-u-nu-latn` (day-first dates, Saturday-first weeks). The table above shows raw Intl output per tag for reference, so its en-GB time is 24-hour; `exports/locale/format.ts` applies the 12-hour default.
 - Store dates as ISO 8601 in UTC with the record's time zone; display in the organization's zone (ui-ux-date). Samples use UTC.
 - Store money as integer minor units + ISO 4217 code; display with `Intl.NumberFormat(locale, { style: 'currency', currency })`. In Arabic the currency follows the number (e.g. `12,450.00 ¤` for the sample currency `XXX`). Samples use one placeholder currency, ISO 4217 `XXX` (no currency), through the build's `{{money:…}}` placeholder (foundations/09-sample-data.md); products set their own.
 - Phone numbers are stored in E.164 and shown LTR inside RTL text (DS-29).

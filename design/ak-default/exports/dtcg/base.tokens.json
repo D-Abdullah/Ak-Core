@@ -3087,7 +3087,7 @@
      "value": 24,
      "unit": "px"
     },
-    "$description": "Minimum pointer target (WCAG 2.5.8) — Admin only, with spacing."
+    "$description": "Minimum pointer target on every platform (WCAG 2.5.8), for small controls with a fine pointer: checkboxes, switches, ratings, slider tracks, chip remove buttons, table sort and group buttons, record links in tables, and standalone, breadcrumb, footer, error-summary and source links."
    }
   },
   "stroke": {

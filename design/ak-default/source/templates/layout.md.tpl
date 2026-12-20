@@ -23,7 +23,7 @@ Admin also steps type down one level: body copy `body-sm`, page title `heading-l
 
 ## Size
 
-Icons 16 / 20 / 24 / 32 (`size-icon-sm…xl`), 1.5px stroke (`size-stroke-icon`). Touch minimum `size-target-touch` (44px): on a coarse pointer, at touch density and on Web and Admin below 768px (whatever `data-ak-density` says), every standalone control grows its own box to 44px, and in APP to `size-control-touch` (48px) (the touch-target layer in `components.css`, driven by `--ak-hit`); links inside running text are exempt (WCAG 2.5.8 inline exception), a link on its own uses `data-standalone`. Pointer minimum `size-target-pointer` (24px, Admin only). Grow hit areas with padding, never by scaling glyphs.
+Icons 16 / 20 / 24 / 32 (`size-icon-sm…xl`), 1.5px stroke (`size-stroke-icon`). Touch minimum `size-target-touch` (44px): on a coarse pointer, at touch density and on Web and Admin below 768px (whatever `data-ak-density` says), every standalone control grows its own box to 44px, and in APP to `size-control-touch` (48px) (the touch-target layer in `components.css`, driven by `--ak-hit`); links inside running text are exempt (WCAG 2.5.8 inline exception), a link on its own uses `data-standalone`. Pointer minimum `size-target-pointer` (24px, every platform): with a fine pointer it is the floor of the small controls: checkboxes, switches, ratings, slider tracks, chip remove buttons, table sort and group buttons, record links in tables, and standalone, breadcrumb, footer, error-summary and source links. Buttons, fields and navigation items follow the control height of the density. Grow hit areas with padding, never by scaling glyphs.
 
 ## Radius and borders
 
