@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, input, model, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { akId } from './ids';
 
@@ -17,7 +17,8 @@ import { akId } from './ids';
 export class AkCheckbox implements ControlValueAccessor {
   readonly label = input.required<string>();
   readonly hint = input('');
-  readonly indeterminate = input(false);
+  /** Mixed state. As in the browser, activating the checkbox clears it; `[(indeterminate)]` or `(indeterminateChange)` tells the parent (1.0.1, P3-14). */
+  readonly indeterminate = model(false);
   readonly invalid = input(false);
   // The name comes from the label text only and the hint is the description (round 2, D-10, Codex P3-01: the hint is no longer aria-hidden)
   protected readonly labelId = akId('check-label');
@@ -26,7 +27,7 @@ export class AkCheckbox implements ControlValueAccessor {
   protected readonly disabled = signal(false);
   private onChange: (v: boolean) => void = () => {};
   protected onTouched: () => void = () => {};
-  protected toggle(e: Event): void { const v = (e.target as HTMLInputElement).checked; this.checked.set(v); this.onChange(v); }
+  protected toggle(e: Event): void { const v = (e.target as HTMLInputElement).checked; this.indeterminate.set(false); this.checked.set(v); this.onChange(v); }
   writeValue(v: boolean | null): void { this.checked.set(!!v); }
   registerOnChange(fn: (v: boolean) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }

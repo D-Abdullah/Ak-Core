@@ -17,7 +17,7 @@ export interface AkConfirmData {
   destructive?: boolean;
 }
 
-/** Confirmation dialog (ui-ux-dialog): role=alertdialog, initial focus on the SAFE action, Escape closes, focus returns to the trigger (CDK). */
+/** Confirmation dialog (ui-ux-dialog): role=alertdialog, initial focus on the SAFE action, Escape closes, focus returns to the trigger (see AkDialogs.confirm). */
 @Component({
   selector: 'ak-confirm-dialog',
   imports: [AkButton],
@@ -42,11 +42,16 @@ export class AkConfirmDialog {
 export class AkDialogs {
   private readonly dialog = inject(Dialog);
   private readonly ids = inject(AkIds);
-  /** Resolves true only when the person chose the confirm action. */
-  confirm(input: Omit<AkConfirmData, 'ids'>): Promise<boolean> {
+  /**
+   * Resolves true only when the person chose the confirm action.
+   * `trigger`: the element that gets the focus back on close. Pass it when the trigger may not hold the focus while the dialog opens
+   * (Safari does not focus a button on click; a menu item or a programmatic call). Without it, focus goes back to the element that was
+   * focused before the dialog opened. If that element is gone by then (its row was deleted), the caller moves the focus (1.0.1, P3-11).
+   */
+  confirm(input: Omit<AkConfirmData, 'ids'>, trigger?: HTMLElement): Promise<boolean> {
     const ids = { title: this.ids.next('dialog-title'), body: this.ids.next('dialog-body') };
     const data: AkConfirmData = { ...input, ids };
-    const ref = this.dialog.open<boolean, AkConfirmData>(AkConfirmDialog, { data, role: 'alertdialog', ariaModal: true, ariaLabelledBy: ids.title, ariaDescribedBy: ids.body, autoFocus: '[cdkFocusInitial]', restoreFocus: true, backdropClass: 'ak-scrim', disableClose: false });
+    const ref = this.dialog.open<boolean, AkConfirmData>(AkConfirmDialog, { data, role: 'alertdialog', ariaModal: true, ariaLabelledBy: ids.title, ariaDescribedBy: ids.body, autoFocus: '[cdkFocusInitial]', restoreFocus: trigger ?? true, backdropClass: 'ak-scrim', disableClose: false });
     return new Promise((resolve) => ref.closed.subscribe((v) => resolve(v === true)));
   }
 }
