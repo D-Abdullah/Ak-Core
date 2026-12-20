@@ -160,10 +160,13 @@ const CONTRAST = `(() => { ${PAINT} // round 5, T-14: SVG text (axe skips it) an
     const r = ratio(line, paint(e.parentElement)); if (r < 3) bad.push('control border ' + (e.getAttribute('aria-label') || e.className || e.tagName).toString().slice(0, 30) + ' ' + show(r)); });
   return bad.slice(0, 8); })()`;
 // scrollWidth and scrollHeight count only what goes past the end of a box. Text that a transform, a negative margin or a position moves past its start, or past either side, is found by its
-// own place (R2-GATE-01); text inside a nested box that clips or scrolls is judged there
+// own place (R2-GATE-01); text inside a nested box that clips or scrolls is judged there, and a
+// box does not clip a fixed or absolute element whose containing block lies outside it
 const CLIPPED = `(() => { const moved = (e) => { const b = e.getBoundingClientRect(), L = b.left + e.clientLeft, T = b.top + e.clientTop, R = L + e.clientWidth, w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) { const p = n.parentElement; if (!n.textContent.trim() || p.closest('.ak-sr-only, svg') || !p.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
-    let x = p; while (x !== e && !/hidden|clip|auto|scroll/.test(getComputedStyle(x).overflowX + getComputedStyle(x).overflowY) && !/inset\\(50%\\)/.test(getComputedStyle(x).clipPath)) x = x.parentElement; if (x !== e) continue;
+    let x = p, out = ''; for (;; x = x.parentElement) { const s = getComputedStyle(x); if (s.transform !== 'none' || (out === 'absolute' && s.position !== 'static')) out = ''; if (x === e) break;
+      if (!out && /hidden|clip|auto|scroll|inset\\(50%\\)/.test(s.overflowX + s.overflowY + s.clipPath)) break; if (/absolute|fixed/.test(s.position)) out = s.position; }
+    if (x !== e || out) continue;
     const g = document.createRange(); g.selectNodeContents(n); for (const q of g.getClientRects()) if (q.width && q.height && (q.left < L - 1 || q.right > R + 1 || (q.top + q.bottom) / 2 < T)) return true; } return false; };
   return [...document.querySelectorAll(document.querySelector('.pv-panel, .pv-mode') ? '.pv-panel *, .pv-mode *, body > *' : 'body *')].filter((e) => {
   if (e.closest('.ak-sr-only') || e.classList.contains('ak-sr-only') || e.matches('input, textarea, select')) return false;
