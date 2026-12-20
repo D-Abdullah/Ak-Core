@@ -23,7 +23,7 @@
 |---|---|---|
 | 0 | **First: delete the leaked personal access token** and read the security log of the account (PRB-SD-030, task A2.5). It waits for nothing | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5 |
 | 1 | **Review and merge the safe-tidy pull request** | Section 5 |
-| 2 | **Decide change request CR-030** (AK Default 2.0 inside Phase A, plan corrections), when its pull request is open | `docs/change-requests/` |
+| 2 | **Decide change request CR-030** (AK Default 2.0 inside Phase A, plan corrections; plan version 3.0.1). Options (a), (b) and (c) are in its section 5; (a) is recommended. Merging its pull request puts plan 3.0.1 in force | `docs/change-requests/CR-030-plan-3.0.1-ak-default-2-in-phase-a.md` |
 | 3 | Register the SSH signing key on GitHub (BLK-002, task A2.5) | `ai/prep/BLOCKERS.md` |
 | 4 | The other entries in the list of pending owner decisions of the setup and AK Default work (18 entries, written 2026-12-18; some are decided or done since): residual risks, model remap source, connectors, plugins, post-release steps, housekeeping and more. Plan task A2.6 settles them | `ai/prep/PROBLEM-REGISTER.md` section 7 |
 | 5 | CONFLICT-SD-07 is open: CR-SD-05 row 9 needs exact text | `ai/prep/setup-redesign/CRs.md` |
@@ -40,7 +40,7 @@ Phase A is being executed. Session S2 (2026-12-20) finished A0.4 and A1.3 and im
 
 ### Next three steps
 
-The order follows the owner's direction of 2026-12-19 03:21Z (PD-018) and master plan 3.0.0, section 0.
+The order follows the owner's direction of 2026-12-19 03:21Z (PD-018), PD-022, PD-032 and the master plan, section 0.
 
 1. Phase A1, repository tidy: the safe tidy is ready for review; next is the draft of change request CR-029 for the
    structure moves. No file moves before the owner decides it.
@@ -74,7 +74,7 @@ Nothing in the R&D is applied to the specification before its change request is 
 | A1 | Repository tidy in two pull requests: safe tidy, then structure moves under change request CR-029 | In progress: A1.1 to A1.5 `IMPLEMENTED` on the branch, waiting for the owner's merge, with one exception to an acceptance check of A1.4 (`ai/prep/evidence/tidy/pr1-checks.md`); A1.6 next |
 | A2 | Agent settings confirmed on the tidy tree; leftovers of step 1 settled | Not started |
 | A3 | AK Default 1.0.1 released and published | Not started |
-| A4 (was T-DS) | AK Default 2.0, after A3 and inside Phase A; its release closes roadmap step 2 (PD-022) | Not started; plan 3.0.0 says otherwise until change request CR-030 is approved |
+| A4 (was T-DS) | AK Default 2.0, after A3 and inside Phase A; its release closes roadmap step 2 (PD-022) | Not started; in the plan from version 3.0.1 (change request CR-030, `PROPOSED`) |
 | S1b | Merge pipeline for the AK-Core repository (roadmap step 1b) | Not started; needs A2 and CR-RD-15; must be live before AK3 |
 | B | Specification 3.0: the 16 R&D change-request clusters in four batches, roadmap steps 3 and 4, plan baseline, checkpoint CP-5 | Not started |
 | C | Build AK0 to AK9 | Not started |
@@ -98,7 +98,7 @@ Nothing in the R&D is applied to the specification before its change request is 
 |---|---|---|
 | Each change request CR-RD-01 to CR-RD-16, when drafted | Owner, after Codex review | Several change a line of the fixed baseline (backend before UI, run-time feature switches, agents merging pull requests, duration). |
 | New duration of 1.0 | Owner | Checkpoint CP-5 (plan section 13, task B7), from the sized forecast. First order of magnitude in plan section 18: about week 42 to week 65 from the start of AK0 (INFERENCE, low confidence). |
-| Change request CR-030 (AK Default 2.0 as phase A4, plan corrections from A0.4) | Owner | Plan task A4.0, in its own pull request. |
+| Change request CR-030 (AK Default 2.0 as phase A4, plan corrections from A0.4) | Owner | Plan task A4.0, in its own pull request; decided before A1.6 starts. |
 | Structure change request CR-029 (which moves happen now) | Owner | Plan task A1.7; options in plan section 9, DD-10. Not drafted yet. |
 | AK Default 1.0.1 release | Owner | After the fixes and their checks (plan phase A3). The release bar is decided: zero open findings, minor included (PD-031, closes DD-12). |
 
@@ -107,6 +107,7 @@ Nothing in the R&D is applied to the specification before its change request is 
 | Pull request | Content | State |
 |---|---|---|
 | Branch `agent/claude/tidy-safe` | Safe tidy: plan tasks A0.3, A0.4 and A1.1 to A1.5, and the secret scan | Waits for the owner's review |
+| Branch `agent/claude/cr-030` | Change request CR-030: plan 3.0.1. It is stacked on `agent/claude/tidy-safe`, which is merged first | Waits for the owner's decision |
 
 Pull requests 3 to 8 are merged. The live list is on GitHub; a waiting pull request is also
 announced to the owner at once (D-RD-528).
