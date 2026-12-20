@@ -351,18 +351,18 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
 
    ```bash
    git fetch -q "$NEW" agent/claude/a1-8-moves:agent/claude/a1-8-moves
+   git switch agent/claude/a1-8-moves
    ```
 
 6. Agent, on that branch: refresh the block "Current state" of `ai/prep/HANDOFF.md` (the plan is in `docs/spec/`, the next task) and commit it. Put one line above the history: "Paths and commands below are from before the moves; see CR-029, 2.5." The tool leaves `ai/prep/` as it is, so without this step line 7 names the old path of the plan, and the commands of A0.4 (lines 95 to 97) fail when somebody copies them. The history itself (for example lines 31 and 52) is not rewritten. This is the only edit in `ai/prep/`, apart from new evidence files.
 7. **Owner:** apply and commit the owner patch on the same branch: `AGENTS.md`, `CLAUDE.md`, the dispatcher (two copies) and the `/ak` skill. Until then they name the old paths, so this happens in the same pull request.
 
    ```bash
-   git switch agent/claude/a1-8-moves
    git apply --index docs/change-requests/CR-029-owner.patch
    git commit -m "docs: point the agent instructions to the new paths (CR-029)"
    ```
 
-   Then run these checks again, because the patch changes files that they read. Each must end as in step 4. The other lines of section 6 (`node --test`, the checksums, the history, `join`) read nothing that this patch changes.
+   Then run these checks again, because the patch changes files that they read. Each must end as in step 4. The other lines of section 6 (`node --test`, the checksums, the history, `join`) read nothing that this patch changes. Run the `join` line only in step 4: it compares with `HEAD~1`, so after the commits of steps 6 and 7 it fails although nothing is wrong.
 
    ```bash
    cmp .claude/agents/codex-dispatcher.md tooling/claude/project/agents/codex-dispatcher.md
@@ -388,11 +388,11 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
 
 | Result | How to see it |
 |---|---|
-| The final tree holds exactly the expected files: 51 moved, 39 new, none lost | `apply` stops otherwise. Without the tool: `git diff --name-status -M main...agent/claude/a1-8-moves` |
+| The final tree holds exactly the expected files: 51 moved, 39 new, none lost | `apply` stops otherwise. Without the tool: `git diff --name-status -M main...agent/claude/a1-8-moves` before step 6 shows 50 `R`, 40 `A` and 1 `D`. The 51st move is the pair `D docs/rd/README.md` and `A docs/research/README.md`: its text changes too much for Git to call it a rename. So 50 + 1 moved, and 39 new |
 | The protected files did not change before the owner patch: 21 equal object IDs | Line "protected paths unchanged: 21". Without the tool, before step 7: `git diff main...agent/claude/a1-8-moves -- .claude .github AGENTS.md CLAUDE.md` prints nothing |
 | No text of `AK-CORE.md` is lost in the split | Line "join equals AK-CORE.md of the commit before the split", and the `join` line of section 6 |
 
-**Removal of the tool.** `CR-029-tool.mjs` is for one use. After A1.9 (the result record is stored and checked), the agent opens a small pull request that removes it with the two scripts that only run it (`cr-029-negative-tests.mjs`, `cr-029-runbook.mjs`). The owner approves the removal with the merge. The maps, the patches, the list of changes and the logs stay as the record; the tool stays readable in the git history.
+**Removal of the tool.** `CR-029-tool.mjs` is for one use. After A1.9 (the result record is stored and checked), the agent opens a small pull request that removes it with the two scripts that only run it (`cr-029-negative-tests.mjs`, `cr-029-runbook.mjs`). The owner decides this in question 3 of section 5. The maps, the patches, the list of changes and the logs stay as the record; the tool stays readable in the git history.
 
 Two limits of the tool, on purpose:
 
@@ -449,9 +449,9 @@ Hours are not estimated: there is no measured basis. The moves and the split are
 2. (b) All moves now, the split at AK0.
 3. (c) No moves before AK0.
 
-Options (a) and (b) also approve these proposals of R2-23, which are still `PROPOSED`: D-RD-365 (split of `AK-CORE.md`, the other specification files in `docs/spec/`; with (b) the split waits for AK0), D-RD-367 (`README.md` everywhere), D-RD-368 (at most nine root folders) and D-RD-369 (`docs/research/`; without the generated item register, which stays with CR-RD-13 part 2). Both replace the time in D-RD-366. Option (c) approves none of them.
+Options (a) and (b) also approve these proposals of R2-23, which are still `PROPOSED`: D-RD-365 (split of `AK-CORE.md`, the other specification files in `docs/spec/`; with (b) the split waits for AK0), D-RD-367 (`README.md` everywhere), D-RD-368 (at most nine root folders) and D-RD-369 (`docs/research/`; without the generated item register, which stays with CR-RD-13 part 2). Both replace the time in D-RD-366. Both also replace PD-007, the owner's earlier decision to keep the specification in the root with a lower-case `readme.md`. Option (c) approves none of them and keeps PD-007.
 
-**Question 2. Assumptions for the owner's review.** For each one: accept (recommended), or the alternative.
+**Question 2. Assumptions for the owner's review**, only for options (a) and (b). For each one: accept (recommended), or the alternative.
 
 | # | Accept (recommended) | Reason | Alternative |
 |---|---|---|---|
@@ -468,7 +468,12 @@ Options (a) and (b) also approve these proposals of R2-23, which are still `PROP
 
 The alternative of 7 changes nothing now. Each other alternative changes the move map, the patches or the tool: the agent prepares them and repeats the tests before A1.8.
 
-Short answer that approves all recommendations: "1a, 2 all accepted".
+**Question 3. May the agent remove the tool after A1.9?** Only for options (a) and (b). Three files: `docs/change-requests/CR-029-tool.mjs`, `ai/prep/evidence/a1/cr-029-negative-tests.mjs` and `ai/prep/evidence/a1/cr-029-runbook.mjs`.
+
+1. Yes, in a separate pull request after the result record is stored and checked (recommended). The answer in the `PD` entry of A1.7 is the approval record of the removal.
+2. No, keep them.
+
+Short answer that approves all recommendations: "1a, 2 all accepted, 3 yes".
 
 ## 6. Verification
 
@@ -494,7 +499,7 @@ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setup.
 
 Run on 2026-12-20 with the tool version of review round 3, in a throwaway clone of this branch: `CR-029-tool.mjs apply`, then `git apply` of the owner patch. Log: `ai/prep/evidence/a1/cr-029-simulation.log`. The commands of 2.9 were also run exactly as they are written here, against a local stand-in for GitHub that has this change request on `main`: `ai/prep/evidence/a1/cr-029-runbook-2.log` (steps 1, 3, 4, 5, 7 and the push; without `test-agent-setup.sh` and `gh pr create`). The first run, with `test-agent-setup.sh`, is `cr-029-runbook.log`.
 
-Both columns were measured at commit `f6f511d` (before: that commit; after: the moves with the owner patch). The files of the tool did not change after the runs, only its tests did.
+Both columns were measured at commit `f6f511d` (before: that commit; after: the moves with the owner patch). The row of the negative tests is the exception: it was measured at commit `2a6f97d`. The files of the tool did not change after the runs, only its tests did.
 
 | Check | Before | After |
 |---|---|---|
