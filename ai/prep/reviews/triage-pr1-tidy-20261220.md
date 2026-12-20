@@ -59,3 +59,10 @@ whole file (41 tests).
 
 Proof for R-25 and R-27: 2 new tests. The limit of three rounds is reached. Codex has not seen the corrections of this
 round.
+
+## Check of the round 3 corrections: `independent-reviewer` subagent (Claude), at commit `8f8dc2e`
+
+Used because the Codex limit is reached. One finding on this pull request, accepted: in file content, a token directly
+after other letters was missed (major). Word boundaries are now removed for content as for file names, with one new test
+that the scanner of `8f8dc2e` fails. The other findings concern CR-030 and are in its triage file. This last correction
+has tests but no second review.

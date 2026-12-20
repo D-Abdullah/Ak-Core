@@ -308,3 +308,12 @@ test('--commits refuses a committed allow list that was deleted', (t) => {
   commit(dir, 'start'); fs.rmSync(path.join(dir, ALLOW));
   assert.equal(scan(dir, '--commits', 'HEAD').status, 2);
 });
+
+test('a token directly after other letters in the content is found', (t) => {
+  const v = FAKES['GitHub personal access token'];
+  for (const before of ['{"log":"line\\n', '\u001b[32m', 'backup_']) {
+    const r = scan(repo(t, { 'a.json': `${before}${v}` }));
+    assert.equal(r.status, 1, JSON.stringify(before) + r.out);
+    assert.ok(!r.out.includes(v));
+  }
+});

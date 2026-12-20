@@ -32,7 +32,9 @@ const PATTERNS = [
   [/\b[sr]k_live_[A-Za-z0-9]{16,}/g, 'Stripe live key'],
   [/\bctx7sk-[A-Za-z0-9-]{16,}/g, 'Context7 key'],
   [/\bAGE-SECRET-KEY-1[A-Z0-9]{50,}/g, 'age identity'],
-];
+  // Word boundaries are removed: a token can follow other letters (`backup_<token>`, or an escaped line break in JSON).
+  // The password rule keeps its boundary, because without it the rule matches its own source.
+].map(([re, type]) => [type === 'postgres password' ? re : new RegExp(re.source.replaceAll(String.raw`\b`, ''), re.flags), type]);
 // The names that the review adapter refuses (tooling/agents/run-codex-review.sh), and every other .env* name.
 const SECRET_FILE = new RegExp([
   String.raw`(^|/)\.env[^/]*$`, String.raw`[a-z0-9_-]\.env(\.[^/]*)?$`,
@@ -43,16 +45,14 @@ const SECRET_FILE = new RegExp([
 const ALLOW_FILE = 'tooling/validators/scan-secrets.allow.json';
 
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
-// Without word boundaries: used for file names, where a token can follow other letters (`backup_<token>.txt`).
-const LOOSE = PATTERNS.map(([re, type]) => [new RegExp(re.source.replaceAll(String.raw`\b`, ''), re.flags), type]);
-const matches = (text, patterns = PATTERNS) => {
+const matches = (text) => {
   // Two patterns can match the same value; return it once.
   const found = new Map();
-  for (const [re, type] of patterns) for (const m of text.matchAll(re)) if (!found.has(sha256(m[0]))) found.set(sha256(m[0]), type);
+  for (const [re, type] of PATTERNS) for (const m of text.matchAll(re)) if (!found.has(sha256(m[0]))) found.set(sha256(m[0]), type);
   return found;
 };
 // A path is untrusted text: one that holds a secret is shown by its hash, and control characters are escaped.
-const show = (rel) => (matches(rel, LOOSE).size ? `<path sha256=${sha256(rel).slice(0, 16)}>` : JSON.stringify(rel).slice(1, -1));
+const show = (rel) => (matches(rel).size ? `<path sha256=${sha256(rel).slice(0, 16)}>` : JSON.stringify(rel).slice(1, -1));
 
 const main = () => {
   let root = process.cwd(); let base = null;
@@ -112,8 +112,8 @@ const main = () => {
   }
 
   const findings = new Set(); const known = new Set();
-  const scanText = (text, where, patterns) => {
-    for (const [hash, type] of matches(text, patterns)) {
+  const scanText = (text, where) => {
+    for (const [hash, type] of matches(text)) {
       if (allowed.has(hash)) known.add(`${where} ${hash}`); else findings.add(`SECRET ${where} ${type} sha256=${hash.slice(0, 16)}`);
     }
   };
@@ -129,7 +129,7 @@ const main = () => {
   };
   // True when the name allows the content to be read.
   const nameAllowed = (rel, from) => {
-    scanText(rel, `${from}file name ${show(rel)}`, LOOSE);
+    scanText(rel, `${from}file name ${show(rel)}`);
     if (!SECRET_FILE.test(rel)) return true;
     findings.add(`SECRET-FILE ${from}${show(rel)}`);
     return false;
