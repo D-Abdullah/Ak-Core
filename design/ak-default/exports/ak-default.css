@@ -909,7 +909,7 @@
   --elevation-dialog: none;
   --elevation-palette: none;
 }
-@media (prefers-contrast: more) { :root:not([data-theme]) {
+@media (prefers-contrast: more) { :root:not([data-theme]):not([data-theme]) {
   --border-width-control: var(--border-width-strong);
   --color-bg-canvas: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-1));
   --color-bg-surface: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-1));

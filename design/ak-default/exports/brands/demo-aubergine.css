@@ -624,7 +624,7 @@
   --elevation-dialog: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 40px rgba(0, 0, 0, 0.48);
   --elevation-palette: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 64px rgba(0, 0, 0, 0.56);
 } }
-@media (prefers-contrast: more) { :root:not([data-theme]) [data-ak-brand="demo-aubergine"]:not([data-theme]), :root[data-ak-brand="demo-aubergine"]:not([data-theme]) {
+@media (prefers-contrast: more) { :root:not([data-theme]):not([data-theme]) [data-ak-brand="demo-aubergine"]:not([data-theme]), :root[data-ak-brand="demo-aubergine"]:not([data-theme]):not([data-theme]) {
   --color-bg-canvas: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-1));
   --color-bg-surface: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-1));
   --color-bg-surface-raised: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-1));
@@ -735,4 +735,4 @@
   --elevation-dialog: none;
   --elevation-palette: none;
 } }
-@media (forced-colors: active) { [data-ak-brand="demo-aubergine"] { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; } }
+@media (forced-colors: active) { [data-ak-brand="demo-aubergine"] { --color-focus-ring: Highlight !important; --color-focus-ring-inner: Canvas !important; } }
