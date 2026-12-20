@@ -20,16 +20,16 @@ export function AkSwitch({ label, hint, value, onValueChange, disabled = false }
   );
 }
 
-/** Checkbox: choices applied on submit. Mark drawn with borders in its own LTR box: React Native swaps left and right in an RTL layout, and a check mark never mirrors (R2-P3-03). */
+/** Checkbox: choices applied on submit. Mark drawn with borders in its own LTR box: React Native swaps left and right in an RTL layout, and a check mark never mirrors (R2-P3-03). Disabled uses the disabled colour roles, as on the web; the mark still shows the value (R3 P3-06). */
 export function AkCheckbox({ label, checked, onChange, disabled = false }: { label: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
-  const t = useAkTheme(); const on = t.c.action.primary.bg;
+  const t = useAkTheme(); const off = t.c.action.disabled; const on = t.c.action.primary.bg;
   return (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled}
       onPress={() => onChange(!checked)} style={{ minHeight: t.size.controlTouch, minWidth: t.size.controlTouch, flexDirection: 'row', alignItems: 'center', columnGap: t.space.s12 }}>
-      <View style={{ width: t.size.mark, height: t.size.mark, borderRadius: t.radius.xs, borderWidth: t.borderWidth.strong, borderColor: checked ? on : t.c.border.strong, backgroundColor: checked ? on : t.c.bg.surface, alignItems: 'center', justifyContent: 'center' }}>
-        {checked ? <View style={{ direction: 'ltr', width: t.space.s8 + t.space.s2, height: t.space.s4 + t.borderWidth.hairline, borderLeftWidth: t.borderWidth.strong, borderBottomWidth: t.borderWidth.strong, borderColor: t.c.text.onAccent, transform: [{ rotate: '-45deg' }] }} /> : null}
+      <View style={{ width: t.size.mark, height: t.size.mark, borderRadius: t.radius.xs, borderWidth: t.borderWidth.strong, borderColor: disabled ? off.border : checked ? on : t.c.border.strong, backgroundColor: disabled ? off.bg : checked ? on : t.c.bg.surface, alignItems: 'center', justifyContent: 'center' }}>
+        {checked ? <View style={{ direction: 'ltr', width: t.space.s8 + t.space.s2, height: t.space.s4 + t.borderWidth.hairline, borderLeftWidth: t.borderWidth.strong, borderBottomWidth: t.borderWidth.strong, borderColor: disabled ? off.text : t.c.text.onAccent, transform: [{ rotate: '-45deg' }] }} /> : null}
       </View>
-      <Text style={[textStyle(t, 'bodyMd'), { color: t.c.text.primary, flex: 1 }]}>{label}</Text>
+      <Text style={[textStyle(t, 'bodyMd'), { color: disabled ? t.c.text.disabled : t.c.text.primary, flex: 1 }]}>{label}</Text>
     </Pressable>
   );
 }
