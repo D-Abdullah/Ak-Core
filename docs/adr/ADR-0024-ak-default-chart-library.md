@@ -55,7 +55,7 @@ Proposed: **option A, `echarts` pinned at exactly 6.1.0**, with these rules:
 
 **Acceptance in B2.4.** The pin becomes final only if all of these pass: the chart script is at most 200 KB (gzip), measured as described below; a page with nonces in its content security policy shows no violation; the keyboard path works; all four modes pass the contrast gate. A failure that can be fixed in our own code, with the same pin, limits and scope, is fixed and checked again. If that is not possible, B2.4 stops. The owner then chooses: another pin with the same checks, another limit, or an exception to D-RD-500. The agent does not switch by itself.
 
-**Size measurement.** One test page with bar, line, area, donut and sparkline, the SVG renderer, `AriaComponent`, tooltip, legend and the adapter; production build with the pinned bundler of `qa/`; gzip size of everything that loads on demand for charts. The limit of 200 KB is this author's proposal (ASSUMPTION): the library was not measured. The limit of 170 KB for the initial script is separate and does not change.
+**Size measurement.** One test page with bar, line, area, donut and sparkline, the SVG renderer, `AriaComponent`, tooltip, legend and the adapter; production build with `esbuild` 0.28.2 (MIT, npm registry, 2026-12-20, VERIFIED), which B2.4 adds to the development dependencies of `qa/`; gzip size of everything that loads on demand for charts. The limit of 200 KB is this author's proposal (ASSUMPTION): the library was not measured. The limit of 170 KB for the initial script is separate and does not change.
 
 ## Sources
 

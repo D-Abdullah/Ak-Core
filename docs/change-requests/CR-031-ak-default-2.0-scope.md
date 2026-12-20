@@ -16,7 +16,7 @@
 
 Plan task A4.1 asks for one change request that fixes the scope of 2.0 before work starts. Until it is approved, the R&D decisions about AK Default 2.0 are `PROPOSED` and bind nothing (plan, section 0 rule 5), and A4.2 to A4.6 cannot start.
 
-What exists today, read from the repository on 2026-12-20:
+What exists today (VERIFIED: read from the repository at commit `219d7c5`, 2026-12-20):
 
 - 112 component cards, 11 of them templates (`design/ak-default/components/`).
 - Four modes (`MODES` in `design/ak-default/source/model.ts`), three densities, Arabic as the primary rendering.
@@ -35,7 +35,7 @@ The recommendation is option (a) in every row. "Approve all with (a)" is a compl
 | Q2 | Release bar of 2.0 | The bar of 1.0.1: zero open findings, minor included; after three review rounds the work stops and the owner is asked | (b) No blocker, major or high finding open; minor ones recorded as known issues |
 | Q3 | Typefaces (ADR-0022) | Keep the IBM Plex pair, with the Latin file variable and the Arabic files static, from IBM's own unmodified files | (b) Inter with Noto Sans Arabic, both variable |
 | Q4 | Chart library (ADR-0024) | Apache ECharts 6.1.0 | (b) Observable Plot 0.6.19. (c) No library in 2.0 |
-| Q5 | Token renames (ADR-0023) | 2.0.0 removes no token. Old names become deprecated aliases until 3.0.0 | (b) Remove in 2.0.0 with a migration row, as 1.0.0 did |
+| Q5 | Rule for renamed tokens. The present plan renames none (ADR-0023); the rule covers a rename that a batch may still need | 2.0.0 removes no token. An old name becomes a deprecated alias until 3.0.0 | (b) Remove in 2.0.0 with a migration row, as 1.0.0 did |
 | Q6 | Judges of the blind comparison | Owner, Codex and a fresh `ds-design-auditor`; the majority decides | (b) Codex and a fresh `ds-design-auditor` only. (c) The owner alone |
 | Q7 | Product-type templates of K-08 | Four neutral recipes built from the twelve patterns; no market-specific cards | (b) One full template set per product type |
 | Q8 | Screen readers and real devices (K-08) | VoiceOver and TalkBack on one form, one dialog and one data grid are a release condition. The owner provides the devices | (b) Not a condition; recorded as not covered |
@@ -83,7 +83,7 @@ Approval makes these binding **for `design/ak-default/` only**. For the rest of 
 | D-RD-505 | Key patterns (landing, pricing, onboarding) at least 92; the others at least 90; blind comparison for all |
 | D-RD-506 | The ten reference products, for comparison only |
 
-Not adopted here: D-RD-438 (review of the reference set every three months) and D-RD-138, D-RD-139 (motion stack of products). They belong to phase B; see C-3.
+Not adopted here: D-RD-438 (review of the reference set every three months), because the first review comes after the release of 2.0; and D-RD-138, D-RD-139 (motion stack of products), which belong to phase B (C-3).
 
 ### 3.2 Conflicts found
 
@@ -96,6 +96,7 @@ Not adopted here: D-RD-438 (review of the reference set every three months) and 
 | C-5 | `exports/fonts/README.md` tells products to take IBM Plex from `@fontsource` and to subset it. "Plex" is a Reserved Font Name, and the OFL FAQ says that subsetting normally rules out using such a name | Ship IBM's own unmodified WOFF2 files; reword the README in batch 1 (ADR-0022) |
 | C-6 | D-RD-499 lists spacing and motion level as theme slots. The brand layer has no spacing slot, calls motion a "personality", and also has a motif slot | 3.8 |
 | C-7 | D-RD-492 asks for three signature moments per product. An admin tool at level `quiet` has no place for them | Three is the number wherever the level is `standard` or `expressive`. A product that uses only `quiet` has none and says so in its brand layer (3.4) |
+| C-8 | `AK-CORE.md` 16.3 asks for "subset WOFF2 files per script". ADR-0022 forbids subsetting of Plex | IBM's own files are already split by script and are used as they are. Our own subsetting stops. The wording of 16.3 is handed to phase B; `AK-CORE.md` is not changed here |
 
 ### 3.3 The twelve page patterns
 
@@ -129,8 +130,8 @@ Existing card names stay. New cards follow the `Template…` naming. Every patte
 | Level | Default for | Allows |
 |---|---|---|
 | `quiet` | Admin | Feedback and fades; overlays move 8 px at most |
-| `standard` | Web product pages and APP | The above, plus small movement, list stagger and view transitions |
-| `expressive` | Marketing pages only, by choice | The above, plus scroll reveals and one hero sequence |
+| `standard` | Web product pages and APP | The above, plus small movement, list stagger, view transitions, and section reveals that move 8 px at most |
+| `expressive` | Marketing pages only, by choice | The above, with reveals of up to 24 px and one hero sequence |
 
 ### 3.5 Illustration style
 
@@ -144,7 +145,7 @@ Rules: hand-written SVG only, no stock and no generated raster images; no text i
 
 ### 3.6 Typefaces
 
-Full reasoning, sources and file list: [ADR-0022](../adr/ADR-0022-ak-default-typefaces.md). In short: IBM Plex Sans (variable), IBM Plex Sans Arabic (static 400, 500, 600, 700), IBM Plex Mono for text and code; Fraunces and Amiri for display. All are under SIL OFL 1.1. The WOFF2 files and licence texts are committed to `design/ak-default/exports/fonts/`, which closes PRB-DS-017.
+Full reasoning, sources and file list: [ADR-0022](../adr/ADR-0022-ak-default-typefaces.md). In short: IBM Plex Sans (variable), IBM Plex Sans Arabic (static 400, 500, 600, 700), IBM Plex Mono for text and code; Fraunces and Amiri for display. All are under SIL OFL 1.1. APP needs static TTF or OTF files, because Android does not load WOFF2. The font files and licence texts are committed to `design/ak-default/exports/fonts/`, which closes PRB-DS-017.
 
 ### 3.7 Charts
 
@@ -156,9 +157,9 @@ A theme has these properties and no others: token values for colour, type and ra
 
 - **Spacing** is a new slot with three values: `compact`, `regular` (default), `generous`. It scales only `space-stack-*` and `space-section-*`. Control heights and touch targets never change.
 - **Motion**: the theme names the highest level that the product may use. The page type still limits it: Admin at most `quiet`, product pages and APP at most `standard`, marketing pages up to `expressive` (3.4). A theme with `expressive` therefore never makes a settings page expressive. The level replaces `brand.motion.personality`. Mapping: `calm-precise` to `standard`, `brisk` to `quiet`, `expressive` to `expressive`.
-- **Motif** (hairlines and markers): on by default. A different motif needs a change request.
+- **Motif** (hairlines and markers): on by default. This is narrower than 1.x, where a product could draw its own motif from its logo. A different motif now needs a change request.
 
-Proof: two demo themes (the existing aubergine one and a second one with other typefaces and spacing) render all twelve patterns and pass the contrast gate in four modes with no component CSS.
+Proof: two demo themes (the existing aubergine one, and a second one with other spacing and with the text typefaces in the display slot, so that it needs no new font files) render all twelve patterns and pass the contrast gate in four modes with no component CSS.
 
 ### 3.9 K-08
 
@@ -176,13 +177,13 @@ Keep all four round-1 decisions: text wraps instead of ending in an ellipsis; th
 
 This request changes no specification text. After approval, its content reaches `design/ak-default/` through the batches of section 5. One rule needs exact text now.
 
-### 4.1 `design/ak-default/governance/governance.md`, lines 77 and 82
+### 4.1 Deprecation rule: `design/ak-default/source/templates/gov.md.tpl`, lines 77 and 82
 
-Applied in batch 1, after approval. If release 1.0.1 moves these lines first, the diff is re-issued with the same wording.
+The build writes `governance/governance.md` from this template, so the diff changes the template, and `node source/build.ts` then writes the same lines into `governance.md`. Applied in batch 1, after approval. If release 1.0.1 moves these lines first, the diff is re-issued with the same wording.
 
 ```diff
---- a/design/ak-default/governance/governance.md
-+++ b/design/ak-default/governance/governance.md
+--- a/design/ak-default/source/templates/gov.md.tpl
++++ b/design/ak-default/source/templates/gov.md.tpl
 @@ -74,12 +74,12 @@
  
  - Change values only in `source/model.ts`; run `node source/build.ts`; commit generated files with the source change in one change.
@@ -194,7 +195,7 @@ Applied in batch 1, after approval. If release 1.0.1 moves these lines first, th
  ## Versioning
  
 -Semantic versioning on the whole system. `MAJOR` = a semantic or component token renamed or removed, or a component API break. `MINOR` = new tokens, components or variants. `PATCH` = value tuning that keeps every check passing. A deprecated token stays for one minor version with `$deprecated` (DTCG) and its replacement in its usage note.
-+Semantic versioning on the whole system. `MAJOR` = a semantic or component token removed, or renamed without an alias, or a component API break. `MINOR` = new tokens, components or variants, or a rename that keeps the old name as an alias. `PATCH` = value tuning that keeps every check passing. A deprecated token stays for at least one minor version, until the next major version, with `$deprecated` (DTCG) and its replacement in its usage note.
++Semantic versioning on the whole system. `MAJOR` = a semantic or component token removed, or renamed without an alias, a brand-layer slot removed or narrowed, or a component API break. `MINOR` = new tokens, components or variants, or a rename that keeps the old name as an alias. `PATCH` = value tuning that keeps every check passing. A deprecated token stays for at least one minor version, until the next major version, with `$deprecated` (DTCG) and its replacement in its usage note.
  
  ## Deprecations
  
@@ -202,7 +203,7 @@ Applied in batch 1, after approval. If release 1.0.1 moves these lines first, th
 
 ### 4.2 Effect on 2.0.0
 
-2.0.0 removes no token and no card name. A renamed token keeps its old name as an alias with `$deprecated` in every export that 1.x has (CSS, DTCG, Expo). Removal is possible in 3.0.0 at the earliest. The build fails when an alias has no row in *Deprecations*, or when a component still reads an alias. 2.0 is a major version because the brand layer, the theme slots and the look of the templates change.
+2.0.0 removes no token and no card name. A renamed token keeps its old name as an alias with `$deprecated` in every export that 1.x has (CSS, DTCG, Expo). Removal is possible in 3.0.0 at the earliest. The build fails when an alias has no row in *Deprecations*, or when a component still reads an alias. 2.0 is a major version because two slots of the brand layer change (motion personality, motif) and the look of the templates changes. A brand layer with its own motif does not migrate by itself: the transform stops and names it (6.5).
 
 ## 5. Content of the three batches
 
@@ -216,10 +217,11 @@ Each batch ends with the build, the full QA run, independent technical and desig
 | B1.2 | Tune Arabic and Latin sizes and line heights on the real fonts | No clipped Arabic marks at any type style; text-spacing check passes |
 | B1.3 | Motion tokens and three levels (ADR-0023), each used by at least one card in this batch | The unused-token gate passes without a new exception; every level resolves in CSS, DTCG and Expo; the reduced-motion check passes in each |
 | B1.4 | Chart tokens (ADR-0023), and the present SVG charts of `ChartKit` moved to them in the same batch | Contrast and colour-blindness gates pass in four modes; the unused-token gate passes without a new exception |
-| B1.5 | Spacing slot, motion slot and second demo theme | Both demo themes pass the contrast gate in four modes without component CSS |
+| B1.5 | Spacing slot, motion slot, second demo theme, and the theme check of 3.8 in the build | Both demo themes pass the contrast gate in four modes without component CSS. A theme with an unknown property fails the check (negative test) |
 | B1.6 | Deprecation text of 4.1 and a build check for aliases | A negative test with an undocumented alias fails the build |
 | B1.7 | APCA report | The report is written for every contrast pair and cannot fail the build |
 | B1.8 | Illustration rules and two sample images | Both render in four modes and both demo themes; the licence record is complete |
+| B1.9 | The QA runner measures LCP and CLS on a fixed, recorded throttling profile | Values are written for every template. A test page with a late layout shift fails |
 
 ### Batch 2: components and states
 
@@ -253,7 +255,7 @@ Each batch ends with the build, the full QA run, independent technical and desig
 
 1. Zero open findings of any severity. A finding closes by a fix, or by evidence that it is wrong. After three review rounds with a finding open, the work stops and the owner decides.
 2. Full QA gate passes on every card, as in A3.6 to A3.9.
-3. Scores reach 6.2, and no blind comparison is lost (6.3).
+3. Scores, measured as in 6.2, reach the thresholds of 3.3, and no blind comparison is lost (6.3).
 4. The migration checks of 6.5 pass and the guide is written (A4.5), and the screen-reader pass is recorded (Q8).
 5. The owner approves. Agents never do.
 
@@ -317,7 +319,7 @@ The transforms take a brand layer and the files of a 1.0.1 product as input. Tes
 | Case | Expected result |
 |---|---|
 | Brand layer with each of the three `personality` values | The level of 3.8. With `expressive`, a sample with a landing page and an admin settings page runs the settings page at `quiet` |
-| A deprecated token name in CSS, TypeScript or DTCG | The new name; the value is equal |
+| A deprecated token name in CSS, TypeScript or DTCG (a made-up alias when 2.0 has none) | The new name; the value is equal |
 | Text outside the brand layer that the migration does not know | Unchanged, byte for byte |
 | A property in the brand layer that 2.0 does not allow (3.8) | The run stops and names the property; no file is written |
 | The migrated brand layer | Passes the 2.0 theme check before any file is written |
@@ -355,7 +357,7 @@ The transforms take a brand layer and the files of a 1.0.1 product as input. Tes
 
 **Owner time comes on top.** There are six stops: manual captures (A4.2), three batch approvals, the blind vote with the device pass, and the release. At one working day per answer (the trigger of PR-11) this adds up to six working days.
 
-**What can break the range:** usage limits, more than three rounds, a pattern that keeps losing the comparison, missing test devices. Batch 1 gives the first real measurement; the estimate is corrected in its owner brief. Option Q1 (b) removes B1.8, B2.5 and most of B2.4. The saving was not measured.
+**What can break the range:** usage limits, more than three rounds, a pattern that keeps losing the comparison, patterns without a reference screen, missing test devices. Batch 1 gives the first real measurement; the estimate is corrected in its owner brief. Option Q1 (b) removes B1.8, B2.5 and most of B2.4. The saving was not measured.
 
 ## 9. Impact, risk and rollback
 
@@ -365,6 +367,7 @@ The transforms take a brand layer and the files of a 1.0.1 product as input. Tes
 |---|---|
 | The zero-findings bar never closes | Stop after three rounds; the owner chooses |
 | ECharts makes pages heavy | Import only the used parts; load on demand; measure in B2.4 before it is accepted |
+| Some patterns may have no public reference screen. Today none is known for sign-in, onboarding and assistant chat, and onboarding is a key pattern | A4.2 lists the gaps before the build; the owner decides for each one (6.3) |
 | Screens of other companies leak into a public repository | They stay local; only hashes and notes are committed ([preparation](../../ai/prep/evidence/a4/reference-set-preparation.md)) |
 | 2.0 drifts towards copying a reference | Notes record principles and measurements, never assets, code or copy |
 
@@ -372,7 +375,7 @@ The transforms take a brand layer and the files of a 1.0.1 product as input. Tes
 
 ## 10. Findings handed to this request
 
-`ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md` was read in full. It hands **no finding** to CR-031 by name. One finding has a parallel here: D RD-04 (removal while a supported version still uses the old name), answered by 4.2.
+`ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md` was read in full. It hands **no finding** to CR-031 by name. One finding has a parallel here: RD-04, which is about database columns and endpoints (removal while a supported version still uses the old name), answered by 4.2.
 
 ## 11. Assumptions for the owner's review
 

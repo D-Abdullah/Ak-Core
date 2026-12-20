@@ -66,7 +66,7 @@ Chart colours stay `color-dataviz-*`. `size-dash-length` and `size-dash-gap` sta
 
 - **Positive:** no product has to change a token name; the migration guide stays short.
 - **Negative:** two words stay in use, `dataviz` for colour and `chart` for shape. The foundation page must explain this.
-- **Risk:** existing `motion-*` tokens now depend on the level. In `standard` they equal the values of 1.x, but Admin defaults to `quiet` and gets shorter motion. The migration guide says so.
+- **Risk:** existing `motion-*` tokens now depend on the level. In `standard` the existing `motion-*` tokens equal the values of 1.x, but Admin defaults to `quiet` and gets shorter motion. The foundation page of 1.x also names `duration-page` (600 ms) for routes and `duration-deliberate` (480 ms) for the hero reveal; no component uses them. At `standard` the new route and reveal tokens are shorter (320 ms). The migration guide says all this, and batch 1 updates the template of `foundations/05-motion.md`.
 - **Reversal cost:** two-way door until 2.0.0 is released. After that, a name can only be removed in 3.0.0.
 
 ## Fitness functions guarding this decision
