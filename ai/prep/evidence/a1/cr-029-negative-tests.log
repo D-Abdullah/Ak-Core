@@ -131,8 +131,8 @@ PASS apply: generator stages an edit of another file | FAIL unexpected change by
 PASS apply: generator stages a removal | FAIL unexpected change by the generator: the index
 PASS apply: generator commits another file | FAIL unexpected change by the generator: the index
 PASS apply: generator makes an empty commit | FAIL unexpected change: no change in AK-CORE-CATALOG.md, expected M; no change in AK-CORE-PRD.md, expected M; no change in AK-CORE-SRS.md, expected M; no change in AK-COR
-PASS apply: generator writes a symlink | FAIL not a regular file: <work>/negF/80/clone/agent-kit/prompts/21-IN
-PASS apply: generator removes its output | FAIL ENOENT: no such file or directory, lstat '<work>/negF/81/clone/a
+PASS apply: generator writes a symlink | FAIL not a regular file: <work>/negG/80/clone/agent-kit/prompts/21-IN
+PASS apply: generator removes its output | FAIL ENOENT: no such file or directory, lstat '<work>/negG/81/clone/a
 PASS apply: generator makes its output executable | FAIL unexpected change: A 100755 agent-kit/prompts/21-INDEPENDENT-REVIEW.md, expected prompts/21-INDEPENDENT-REVIEW.md
 # STR-30 files that are approved for a text edit only (second run of the generator)
 PASS apply: staged removal of STATUS.md | FAIL unexpected change by the generator: the index
@@ -143,6 +143,12 @@ PASS apply: STATUS.md becomes a symlink, staged | FAIL unexpected change by the 
 PASS apply: a moved document is removed | FAIL unexpected change by the generator: the index
 PASS apply: an earlier target is removed | FAIL unexpected change by the generator: the index
 PASS apply: a new file names an old path | + research	docs/new.md	1
+# Y-8 the check of each commit, in a group without the generator (entry, the first commit)
+PASS apply: a file that is not expected is staged | FAIL unexpected change: A 100644 stray.txt, expected nothing; no commit was made
+PASS apply: a file approved for a text edit is removed | FAIL unexpected change: D 000000 AK-CORE-BRS.md, expected M; no commit was made
+PASS apply: the target of the move is executable | FAIL unexpected change: A 100755 README.md, expected readme.md; no commit was made
+PASS apply: another file is changed, not staged | FAIL unexpected change: not staged: SECURITY.md; no commit was made
+PASS apply: control: nothing else | exit 0, six commits
 # STR-26 the documented refresh of the text patch
 PASS check: text patch without the new files | FAIL CR-029-text.patch does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md
 PASS apply: text patch without the new files | FAIL CR-029-text.patch does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md
@@ -167,4 +173,4 @@ PASS boundary check refuses: closing marker after DATA begins | markers in the w
 PASS boundary check refuses: other text in the trusted block | the trusted block is not main:AGENTS.md
 NOTE adapter without the branch main: it does not stop; boundary check: 0 opening AGENTS markers
 PASS rollback: merge, then revert, gives the original tree | tree IDs equal
-SUMMARY pass=151 fail=0 (base f6f511d)
+SUMMARY pass=156 fail=0 (base 742ed56)

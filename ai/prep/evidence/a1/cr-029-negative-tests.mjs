@@ -193,6 +193,22 @@ late('STATUS.md becomes a symlink, staged', INDEXED, (x) => inject(x, second(`ln
 late('a moved document is removed', INDEXED, (x) => inject(x, second('git rm -q -f docs/spec/AK-CORE-BRS.md')));
 late('an earlier target is removed', INDEXED, (x) => inject(x, second('git rm -q -f README.md')));
 late('a new file names an old path', '+ research\tdocs/new.md\t1', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), 'See docs/rd/AK-CORE-RD.md\n'); save(x.clone); });
+console.log('# Y-8 the check of each commit, in a group without the generator (entry, the first commit)');
+{ // A git in front of the real one: at the first `add` of the run it also does something else, as a faulty tool or filter would.
+  const real = execFileSync('sh', ['-c', 'command -v git']).toString().trim();
+  for (const [name, code, want] of [
+    ['a file that is not expected is staged', 'echo x > stray.txt; "$G" add stray.txt', 'A 100644 stray.txt, expected nothing'],
+    ['a file approved for a text edit is removed', '"$G" rm -q -f AK-CORE-BRS.md', 'D 000000 AK-CORE-BRS.md, expected M'],
+    ['the target of the move is executable', 'chmod 755 README.md; "$G" add README.md', 'A 100755 README.md, expected readme.md'],
+    ['another file is changed, not staged', 'echo x >> SECURITY.md', 'not staged: SECURITY.md'],
+    ['control: nothing else', ':', null],
+  ]) {
+    const x = setup(); const bin = path.join(x.d, 'bin'); fs.mkdirSync(bin); const mark = path.join(x.d, 'mark'); const base = git(x.clone, 'rev-parse', 'HEAD');
+    fs.writeFileSync(path.join(bin, 'git'), `#!/usr/bin/env bash\nG='${real}'\n"$G" "$@" || exit $?\ncase " $* " in *' add -- '*) if [ ! -e '${mark}' ]; then : > '${mark}'; cd '${x.clone}' || exit 9; ${code}; fi;; esac\n`, { mode: 0o755 });
+    const r = spawnSync('node', [path.join(x.cr, 'CR-029-tool.mjs'), 'apply', x.clone], { maxBuffer: 1 << 28, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } }); const err = r.stderr.toString(); const same = git(x.clone, 'rev-parse', 'HEAD') === base;
+    result(fs.existsSync(mark) && (want ? r.status === 1 && err.includes(want) && same : r.status === 0 && !same), `apply: ${name}`, want ? `${err.split('\n')[0].slice(0, 170)}; no commit was made` : `exit ${r.status}, six commits`);
+  }
+}
 console.log('# STR-26 the documented refresh of the text patch');
 refused('text patch without the new files', 'does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md', (x) => edit(path.join(x.cr, 'CR-029-text.patch'), (p) => p.split(/^(?=diff --git )/m).filter((s) => !s.includes('new file mode')).join('')));
 {

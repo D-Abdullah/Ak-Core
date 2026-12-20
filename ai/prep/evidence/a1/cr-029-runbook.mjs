@@ -1,40 +1,49 @@
 #!/usr/bin/env node
 // Runs the commands of CR-029 sections 2.9 and 6 exactly as they are written there, in disposable clones.
-// Usage: node ai/prep/evidence/a1/cr-029-runbook.mjs <empty work folder>   (prints the log)
-// "repo" stands for the repository: a clone of it on a work branch that holds the present files of the change request.
+// Usage: node ai/prep/evidence/a1/cr-029-runbook.mjs <empty work folder> [--skip-long]   (prints the log)
+// "origin" is a local bare repository that stands for GitHub; its main holds the present files of the change request.
+// --skip-long leaves out test-agent-setup.sh (23 to 35 minutes, twice). `gh pr create` never runs: only its syntax is checked.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../..');
 const work = fs.realpathSync(process.argv[2]); if (fs.readdirSync(work).length) throw new Error('the work folder is not empty');
-const repo = path.join(work, 'repo'); const NEW = path.join(work, 'new'); const OWNER = path.join(work, 'owner');
+const skip = process.argv[3] === '--skip-long'; const LONG = 'tooling/tests/test-agent-setup.sh';
+const origin = path.join(work, 'origin.git'); const repo = path.join(work, 'repo'); const NEW = path.join(work, 'new');
 const git = (d, ...a) => execFileSync('git', ['-C', d, ...a]).toString().trim();
 const cr = fs.readFileSync(path.join(root, 'docs/change-requests/CR-029-repository-structure.md'), 'utf8');
 const section = (from, to) => cr.slice(cr.indexOf(from), cr.indexOf(to, cr.indexOf(from)));
 const blocks = (s) => [...s.matchAll(/^( *)```bash\n([\s\S]*?)^ *```$/gm)].map((m) => m[2].split('\n').map((l) => l.slice(m[1].length)).filter(Boolean));
 const steps = blocks(section('### 2.9 ', '\n## 3.')); const checks = blocks(section('In the clone, after `apply`', '### Simulation'));
-if (steps.length !== 2 || checks.length !== 1) throw new Error('the command blocks of the change request were not found');
+if (steps.length !== 6 || checks.length !== 1) throw new Error('the command blocks of the change request were not found');
+const [prepare, move, fetch, owner, again, publish] = steps;
 
-execFileSync('git', ['clone', '-q', root, repo]);
-// A clone of a clone: origin/main here is origin/main of the real repository.
-git(repo, 'fetch', '-q', root, '+refs/remotes/origin/main:refs/remotes/origin/main');
-for (const p of ['docs/change-requests', 'ai/prep/evidence/a1']) fs.cpSync(path.join(root, p), path.join(repo, p), { recursive: true });
-git(repo, 'switch', '-q', '-c', 'agent/claude/a1-8-prepare'); git(repo, 'add', '-A'); if (git(repo, 'status', '--porcelain')) git(repo, 'commit', '-qm', 'docs: files of the change request (test)');
-let bad = 0;
+// main of the stand-in: this branch with the present files, as after the merge of the change request.
+const seed = path.join(work, 'seed'); execFileSync('git', ['clone', '-q', root, seed]);
+for (const p of ['docs/change-requests', 'ai/prep/evidence/a1']) fs.cpSync(path.join(root, p), path.join(seed, p), { recursive: true });
+git(seed, 'add', '-A'); if (git(seed, 'status', '--porcelain')) git(seed, 'commit', '-qm', 'docs: files of the change request (test)');
+execFileSync('git', ['init', '-q', '--bare', '-b', 'main', origin]); git(seed, 'push', '-q', origin, 'HEAD:refs/heads/main'); fs.rmSync(seed, { recursive: true });
+execFileSync('git', ['clone', '-q', origin, repo]);
+
+let bad = 0; const failed = [];
 const run = (cwd, line) => {
+  if (skip && line.includes(LONG)) { console.log(`$ ${line}\n  SKIPPED (--skip-long)`); return 0; }
   const r = spawnSync('bash', ['-c', line], { cwd, env: { ...process.env, NEW }, maxBuffer: 1 << 28 }); const out = `${r.stdout}${r.stderr}`.trim().split('\n');
   const keep = [...out.filter((l) => /^(FAIL|not ok)|R-84/.test(l)), ...out.filter(Boolean).slice(-2)];
   console.log(`$ ${line}\n  exit=${r.status}${[...new Set(keep)].map((l) => `\n  | ${l.slice(0, 200)}`).join('')}`); return r.status;
 };
-console.log(`# Work branch ${git(repo, 'branch', '--show-current')}, main ${git(repo, 'rev-parse', '--short', 'origin/main')}`);
-console.log('# 2.9 step 3'); for (const l of steps[0]) if (run(repo, l)) { console.log('SUMMARY stopped in step 3'); process.exit(1); }
-console.log(`  main:AGENTS.md in the clone: ${git(NEW, 'rev-parse', 'main:AGENTS.md')}`);
-console.log('# 2.9 step 4, section 6'); const failed = []; for (const l of checks[0]) if (run(NEW, l)) failed.push(l.split(' #')[0].trim());
-console.log('# 2.9 step 5'); for (const l of steps[1]) if (run(repo, l)) bad++;
-if (git(repo, 'rev-parse', 'agent/claude/a1-8-moves') !== git(NEW, 'rev-parse', 'agent/claude/a1-8-moves')) bad++;
-console.log('# 2.9 step 6, the part of the owner, in one more clone');
-execFileSync('git', ['clone', '-q', '-b', 'agent/claude/a1-8-moves', repo, OWNER]); if (run(OWNER, 'git apply docs/change-requests/CR-029-owner.patch')) bad++; if (run(OWNER, 'node tooling/validators/check-references.mjs')) bad++;
-console.log(`SUMMARY other failures=${bad}; checks with a failure: ${failed.join(', ') || 'none'}`);
-for (const d of [repo, NEW, OWNER]) fs.rmSync(d, { recursive: true });
-process.exitCode = bad || failed.length > 1 || (failed[0] && !failed[0].includes('test-agent-setup.sh')) ? 1 : 0;
+const must = (title, cwd, lines) => { console.log(`# ${title}`); for (const l of lines) if (run(cwd, l)) { console.log(`SUMMARY stopped in: ${title}`); process.exit(1); } };
+const check = (title, cwd, lines) => { console.log(`# ${title}`); for (const l of lines) if (run(cwd, l)) { if (l.includes(LONG)) failed.push(title); else bad++; } };
+must('2.9 step 1', repo, prepare); console.log(`  branch: ${git(repo, 'branch', '--show-current')}`);
+must('2.9 step 3', repo, move); console.log(`  main:AGENTS.md in the clone: ${git(NEW, 'rev-parse', 'main:AGENTS.md')}`);
+check('2.9 step 4, section 6', NEW, checks[0]);
+must('2.9 step 5', repo, fetch); if (git(repo, 'rev-parse', 'agent/claude/a1-8-moves') !== git(NEW, 'rev-parse', 'agent/claude/a1-8-moves')) bad++;
+must('2.9 step 7, the owner patch', repo, owner); console.log(`  ${git(repo, 'log', '-1', '--format=%s', '--shortstat').replace(/\n+/g, ' |')}`);
+check('2.9 step 7, the checks again', repo, again);
+if (git(repo, 'status', '--porcelain')) { bad++; console.log('  the working tree is not clean'); }
+must('2.9 step 8, the push (to the stand-in)', repo, publish.filter((l) => l.startsWith('git push')));
+for (const l of publish.filter((x) => !x.startsWith('git push'))) { const r = spawnSync('bash', ['-n', '-c', l]).status; if (r) bad++; console.log(`$ ${l}\n  NOT RUN, syntax check exit=${r}`); }
+console.log(`SUMMARY other failures=${bad}; ${LONG}: ${skip ? 'skipped' : failed.length ? `fails in ${failed.join(' and ')} (expected: R-83 only)` : 'passes'}`);
+for (const d of [origin, repo, NEW]) fs.rmSync(d, { recursive: true });
+process.exitCode = bad ? 1 : 0;
