@@ -1,0 +1,280 @@
+diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
+index 3e9efea..540d33a 100644
+--- a/AK-CORE-CATALOG.md
++++ b/AK-CORE-CATALOG.md
+@@ -112,7 +112,7 @@ skills/                                   # canonical, host-independent (Agent S
+ ├── workflow/<ak-*>/SKILL.md (+ references/ templates/ scripts/ evals/ CHANGELOG.md)
+ ├── specialist/<A-…>/<skill-id>/SKILL.md
+ └── shared/{references,templates,scripts,evals}/
+-        │  pnpm ak skills:sync  (generator; checksum manifest skills/.sync-manifest.json)
++        │  pnpm ak skills:sync  (generator; checksum manifest agent-kit/skills/.sync-manifest.json)
+         ├──► .claude/skills/<id>/        (Claude Code)
+         └──► .agents/skills/<id>/        (Codex; Grok Build/OpenCode/Kilo when enabled)
+ ```
+diff --git a/AK-CORE-TRD.md b/AK-CORE-TRD.md
+index ed39543..4942d96 100644
+--- a/AK-CORE-TRD.md
++++ b/AK-CORE-TRD.md
+@@ -135,7 +135,7 @@ Module map:
+ 
+ ## 6. Repository layout
+ 
+-Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog human view, plan, master prompt) from a project copy, keeps `AK-CORE.md` as `docs/00-ak-core/AK-CORE.md`, keeps `skills/`, `catalogs/` and generated host projections, renames `sandbox-*` apps to `api, worker, web, admin, mobile`, and clears sandbox domain code.
++Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog human view, plan, master prompt) from a project copy, joins the files of `docs/spec/core/` into `docs/00-ak-core/AK-CORE.md`, removes `docs/research/` and `docs/handoffs/`, keeps `skills/`, `catalogs/` and generated host projections, renames `sandbox-*` apps to `api, worker, web, admin, mobile`, and clears sandbox domain code.
+ 
+ ## 7. Runtime views
+ 
+diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementation-Plan.md
+index ca6890a..9cfd087 100644
+--- a/AK-Core-Master-Implementation-Plan.md
++++ b/AK-Core-Master-Implementation-Plan.md
+@@ -154,7 +154,7 @@ Estimated owner time: about 4 hours.
+ | D0.3 | Small VPS for AK-Core staging (4 vCPU / 8 GB) and a test domain on Cloudflare | SSH key access; DNS active (needed by week 22) |
+ | D0.4 | Free/sandbox accounts: Sentry, Cloudflare R2 (or local MinIO), Stripe test mode, one regional payment sandbox (OQ-05), Mailpit locally. Phase B (CR-RD-16) proposes the Paymob and Kashier sandboxes as the first two gateways (D-RD-507) | Credentials in a password manager, never in files |
+ | D0.4b | Identity and mobile accounts (needed by week 7 and week 20): Google Cloud OAuth client (test), Expo account, Firebase project (FCM), Apple Developer Program (Sign in with Apple, APNs, iOS builds; optional: without it the iOS items become `Should@1.0` and are verified after 1.0), Meta WhatsApp Business test number (optional; SMS/email channels cover OTP otherwise) | Test credentials stored in the password manager; the iOS route recorded (EAS Build of the sandbox app only, by ADR under SEC-04, or deferred) |
+-| D0.5 | Repository `ak-core` holds the nine canonical files (it exists before AK-PREP; AK-PREP restructures it per `AK-CORE.md` 3.1) | Files present (`readme.md` lowercase) |
++| D0.5 | Repository `ak-core` holds the nine canonical documents (it exists before AK-PREP; AK-PREP restructures it per `AK-CORE.md` 3.1) | Documents present at the places that 3.1 names |
+ | D0.6 | Before 14 Dec 2026: download any standalone Claude Design projects you need as ZIP and move design systems with "Move to Claude" | Archives stored locally; per archive the sha256 and file count recorded and checked against its file list (AK-CORE 14.1.1). The date has passed; A2.6 confirms whether the archives exist |
+ | D0.7 | Open VS Code in the folder, start Claude Code and run the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`); after AK-PREP closes, paste `MP-ORCH` from `AK-Core-Master-Prompt.md` | AK-PREP closed (`ai/prep/HANDOFF.md`), then AK0 begins |
+ 
+diff --git a/AK-Core-Master-Prompt.md b/AK-Core-Master-Prompt.md
+index 74329f2..3321d27 100644
+--- a/AK-Core-Master-Prompt.md
++++ b/AK-Core-Master-Prompt.md
+@@ -25,7 +25,7 @@
+ # Part A — How to use
+ 
+ 1. Complete Day 0 of the plan (subscriptions signed in, GitHub template repository, staging VPS later, sandbox accounts, Claude Design exports saved before 14 Dec 2026).
+-2. Put the nine canonical files in an empty folder `ak-core/`: `readme.md`, `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`.
++2. Clone the repository. The nine canonical documents are at the places that `AK-CORE.md` 3.1 names: `README.md` and the index `AK-CORE.md` in the root, its Parts in `docs/spec/core/`, and in `docs/spec/`: `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`.
+ 3. Open the folder in VS Code, start Claude Code, and paste **everything inside the MP-ORCH box** (Part B) as your first message.
+ 4. The same prompt resumes work in any later session (or type `/ak` once that skill exists). Claude Code reads its state files and continues from where it stopped.
+ 5. Project prompts (Part E) are generated into `prompts/<ID>-<NAME>.md`: P21 in AK3 (T3.6, needed by the review adapter), the rest in AK4 (T5.6); they are copied into every project; in a project, `/ak` selects them by workflow state.
+@@ -48,8 +48,9 @@ AK-Core, the governed foundation template for all of my (Eng. Abdullah Khaled) f
+ You run in Claude Code on my Linux machine. You manage the work end to end and choose tools, skills,
+ subagents and MCP servers yourself. I approve only at the gates the documents define, inside this session.
+ 
+-SOURCE OF TRUTH (in this folder; read through subagents, never load everything into one context)
+-- readme.md ........................... entry point and document map
++SOURCE OF TRUTH (read through subagents, never load everything into one context). README.md and the index
++AK-CORE.md are in the root; the Parts of AK-CORE.md are in docs/spec/core/; the other files are in docs/spec/.
++- README.md ........................... entry point and document map
+ - AK-CORE.md .......................... normative rules (lifecycle, gates, contracts, agent/tool governance, schemas)
+ - AK-CORE-BRS/-PRD/-SRS/-TRD.md ....... AK-Core as a product: goals, scope, requirements, architecture
+ - AK-CORE-CATALOG.md .................. skills (36 workflow, 266 specialist), tools, plugins, MCP, agents, hosts
+diff --git a/agent-kit/README.md b/agent-kit/README.md
+new file mode 100644
+index 0000000..afcc422
+--- /dev/null
++++ b/agent-kit/README.md
+@@ -0,0 +1,14 @@
++# `agent-kit/` — assets that agents and tools read
++
++| | |
++|---|---|
++| Purpose | One place for the assets that agents and tools read: prompts, schemas and, later, skills, catalogs, templates, markets and evals |
++| Owner | The Orchestrator. The source of the rules is the specification (`AK-CORE.md` 3.1) |
++
++| Path | Content | Status |
++|---|---|---|
++| [prompts/](prompts/README.md) | Prompts that a script sends to an agent | In use |
++| [schemas/](schemas/README.md) | JSON Schemas | In use |
++| skills/, catalogs/, templates/, markets/, evals/ | See `AK-CORE.md` 3.1 | `PLANNED`, stages AK2 to AK8 |
++
++**Does not belong here:** gate definitions (later under governance/), scripts (`tooling/`), the design system (`design/`).
+diff --git a/docs/README.md b/docs/README.md
+index c4c610f..d57d002 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -2,13 +2,14 @@
+ 
+ | | |
+ |---|---|
+-| Purpose | Change requests, research and handover records. The nine specification files are in the repository root (map: `readme.md`) |
++| Purpose | The specification, change requests, research and handover records. Map of the specification: `README.md` in the repository root |
+ | Owner | The owner decides on change requests; the Orchestrator keeps the files |
+ 
+ | Path | Content | Normative |
+ |---|---|---|
++| [spec/](spec/README.md) | The specification. The Parts of `AK-CORE.md` are in `spec/core/` | Yes |
+ | [change-requests/](change-requests/README.md) | One file per change of the specification, the plan or the process; `INDEX.md` lists them | Only after the owner approves, and then through the changed document |
+-| [rd/](rd/README.md) | Research and the R&D decisions `D-RD-nnn` | No, `PROPOSED` |
++| [research/](research/README.md) | Research and the R&D decisions `D-RD-nnn` | No, `PROPOSED` |
+ | [handoffs/](handoffs/README.md) | Prompts and handovers that started earlier work | No, history |
+ 
+ **Belongs here:** documents about AK-Core itself. **Does not belong here:** session state and evidence (`ai/`), design
+diff --git a/docs/rd/README.md b/docs/rd/README.md
+index 113bdbb..0e9722a 100644
+--- a/docs/rd/README.md
++++ b/docs/rd/README.md
+@@ -1,4 +1,4 @@
+-# `docs/rd/` — research and R&D decisions
++# `docs/research/` — research and R&D decisions
+ 
+ | | |
+ |---|---|
+@@ -13,42 +13,42 @@
+ | `AK-CORE-RD.md` | Master file: vision, operating model, decisions D-RD-001 to D-RD-068, gap analysis |
+ | `AK-CORE-RD-ROUND2.md` | Round 2: conflicts, findings, open items, proposed change requests |
+ | `AK-CORE-RD-ROUND2-DECISIONS-1.md`, `-2.md`, `-3.md` | Registers of decisions D-RD-069 to D-RD-530 |
+-| [research/](research/) | 30 research reports, listed below |
++| `RD-R1-….md` to `RD-R30-….md` | 30 research reports, listed below |
+ 
+ ## Research register
+ 
+ | Report | Subject |
+ |---|---|
+-| [RD-R1](research/RD-R1-scaling-problems.md) | Scaling problems catalog |
+-| [RD-R2](research/RD-R2-modern-product-features-2026.md) | Features and qualities of a modern product |
+-| [RD-R3](research/RD-R3-clean-code-architecture-quality.md) | Clean code, architecture and engineering quality |
+-| [RD-R4](research/RD-R4-ai-native-problems-code.md) | Problems of AI-native delivery, code side |
+-| [RD-R5](research/RD-R5-ai-native-problems-process.md) | Problems of AI-native delivery, process and people |
+-| [RD-R6](research/RD-R6-client-lifecycle-and-proposals.md) | Client lifecycle, proposals and change control |
+-| [RD-R7](research/RD-R7-foundational-docs-and-spec-driven-dev.md) | Foundational documents and spec-driven development |
+-| [RD-R8](research/RD-R8-architecture-phase.md) | The architecture phase |
+-| [RD-R9](research/RD-R9-backend-build-and-verification.md) | Backend build and proof that it is done |
+-| [RD-R10](research/RD-R10-page-map-and-design-prompts.md) | Page map and design prompts |
+-| [RD-R11](research/RD-R11-premium-ui-ux-2026.md) | Premium UI and UX in measurable terms |
+-| [RD-R12](research/RD-R12-ui-first-preview-and-integration.md) | UI preview for client approval, integration, end-to-end tests |
+-| [RD-R13](research/RD-R13-unattended-agent-operation.md) | Unattended agent operation |
+-| [RD-R14](research/RD-R14-in-product-ai-agent-architecture.md) | In-product AI agent: architecture |
+-| [RD-R15](research/RD-R15-in-product-ai-agent-safety-and-evals.md) | In-product AI agent: safety and evaluation |
+-| [RD-R16](research/RD-R16-in-product-ai-agent-ux.md) | In-product AI agent: user experience |
+-| [RD-R17](research/RD-R17-deployment-and-production-readiness.md) | Deployment and production readiness |
+-| [RD-R18](research/RD-R18-go-to-market-readiness.md) | Go-to-market readiness |
+-| [RD-R19](research/RD-R19-security-and-privacy-2026.md) | Application security and privacy |
+-| [RD-R20](research/RD-R20-performance-engineering-2026.md) | Performance engineering |
+-| [RD-R21](research/RD-R21-mobile-and-desktop-platforms.md) | Mobile and desktop platforms |
+-| [RD-R22](research/RD-R22-multi-model-orchestration.md) | Orchestration of several AI models and vendors |
+-| [RD-R23](research/RD-R23-delivery-speed-and-reusable-foundations.md) | Delivery speed through reusable foundations |
+-| [RD-R24](research/RD-R24-ai-native-problems-code-pass2.md) | AI-native problems, code side, second pass |
+-| [RD-R25](research/RD-R25-ai-native-problems-process-pass2.md) | AI-native problems, process side, second pass |
+-| [RD-R26](research/RD-R26-self-improving-agent-systems.md) | Self-improving agent systems |
+-| [RD-R27](research/RD-R27-repository-structure-and-docs-architecture.md) | Repository structure and documentation architecture |
+-| [RD-R28](research/RD-R28-developer-experience-and-onboarding.md) | Developer experience and onboarding |
+-| [RD-R29](research/RD-R29-backend-complete-before-ui.md) | The complete backend before any UI |
+-| [RD-R30](research/RD-R30-source-pass-and-vendor-terms.md) | Source check and AI vendor terms |
++| [RD-R1](RD-R1-scaling-problems.md) | Scaling problems catalog |
++| [RD-R2](RD-R2-modern-product-features-2026.md) | Features and qualities of a modern product |
++| [RD-R3](RD-R3-clean-code-architecture-quality.md) | Clean code, architecture and engineering quality |
++| [RD-R4](RD-R4-ai-native-problems-code.md) | Problems of AI-native delivery, code side |
++| [RD-R5](RD-R5-ai-native-problems-process.md) | Problems of AI-native delivery, process and people |
++| [RD-R6](RD-R6-client-lifecycle-and-proposals.md) | Client lifecycle, proposals and change control |
++| [RD-R7](RD-R7-foundational-docs-and-spec-driven-dev.md) | Foundational documents and spec-driven development |
++| [RD-R8](RD-R8-architecture-phase.md) | The architecture phase |
++| [RD-R9](RD-R9-backend-build-and-verification.md) | Backend build and proof that it is done |
++| [RD-R10](RD-R10-page-map-and-design-prompts.md) | Page map and design prompts |
++| [RD-R11](RD-R11-premium-ui-ux-2026.md) | Premium UI and UX in measurable terms |
++| [RD-R12](RD-R12-ui-first-preview-and-integration.md) | UI preview for client approval, integration, end-to-end tests |
++| [RD-R13](RD-R13-unattended-agent-operation.md) | Unattended agent operation |
++| [RD-R14](RD-R14-in-product-ai-agent-architecture.md) | In-product AI agent: architecture |
++| [RD-R15](RD-R15-in-product-ai-agent-safety-and-evals.md) | In-product AI agent: safety and evaluation |
++| [RD-R16](RD-R16-in-product-ai-agent-ux.md) | In-product AI agent: user experience |
++| [RD-R17](RD-R17-deployment-and-production-readiness.md) | Deployment and production readiness |
++| [RD-R18](RD-R18-go-to-market-readiness.md) | Go-to-market readiness |
++| [RD-R19](RD-R19-security-and-privacy-2026.md) | Application security and privacy |
++| [RD-R20](RD-R20-performance-engineering-2026.md) | Performance engineering |
++| [RD-R21](RD-R21-mobile-and-desktop-platforms.md) | Mobile and desktop platforms |
++| [RD-R22](RD-R22-multi-model-orchestration.md) | Orchestration of several AI models and vendors |
++| [RD-R23](RD-R23-delivery-speed-and-reusable-foundations.md) | Delivery speed through reusable foundations |
++| [RD-R24](RD-R24-ai-native-problems-code-pass2.md) | AI-native problems, code side, second pass |
++| [RD-R25](RD-R25-ai-native-problems-process-pass2.md) | AI-native problems, process side, second pass |
++| [RD-R26](RD-R26-self-improving-agent-systems.md) | Self-improving agent systems |
++| [RD-R27](RD-R27-repository-structure-and-docs-architecture.md) | Repository structure and documentation architecture |
++| [RD-R28](RD-R28-developer-experience-and-onboarding.md) | Developer experience and onboarding |
++| [RD-R29](RD-R29-backend-complete-before-ui.md) | The complete backend before any UI |
++| [RD-R30](RD-R30-source-pass-and-vendor-terms.md) | Source check and AI vendor terms |
+ 
+ **Belongs here:** research with sources and dates, and the decision registers. **Does not belong here:** approved rules
+ (the specification), change requests (`docs/change-requests/`), client research.
+diff --git a/docs/spec/README.md b/docs/spec/README.md
+new file mode 100644
+index 0000000..54a1f92
+--- /dev/null
++++ b/docs/spec/README.md
+@@ -0,0 +1,19 @@
++# `docs/spec/` — the specification
++
++| | |
++|---|---|
++| Purpose | The canonical documents of AK-Core, except the entry file `README.md` and the index `AK-CORE.md` in the repository root |
++| Owner | The owner approves every change; it arrives through a change request (`docs/change-requests/`) |
++
++| Path | Content |
++|---|---|
++| [core/](core/) | `AK-CORE.md`, one file per Part and Appendix. Start at the index [`AK-CORE.md`](../../AK-CORE.md) |
++| `AK-CORE-BRS.md`, `-PRD.md`, `-SRS.md`, `-TRD.md` | AK-Core as a product: goals, scope, requirements, architecture |
++| `AK-CORE-CATALOG.md` | Skills, tools, plugins, MCP servers, agents, hosts |
++| `AK-Core-Master-Implementation-Plan.md` | Order of work, stages, tasks, gates |
++| `AK-Core-Master-Prompt.md` | `MP-ORCH` and the prompts P00 to P44 |
++
++A citation such as "`AK-CORE.md` 24.3" means section 24.3 in the file of Part 24. How to read an older citation with a line
++number: `docs/change-requests/CR-029-repository-structure.md`, section 2.5.
++
++**Does not belong here:** research, state, evidence, documents of a client project.
+diff --git a/readme.md b/readme.md
+index cb131fc..cf9dc1c 100644
+--- a/readme.md
++++ b/readme.md
+@@ -14,26 +14,26 @@
+ 
+ ---
+ 
+-## 1. Document map (the nine canonical files)
++## 1. Document map (the nine canonical documents)
+ 
+ | # | File | Read it when you need… | Owns |
+ |---|---|---|---|
+-| 1 | `readme.md` | Orientation (this file) | Entry point, map, getting started |
+-| 2 | `AK-CORE.md` | The rules | Lifecycle, workflow states, gates, approval matrix, kernel modules, architecture rules, design pipeline, security, testing, agent and tool governance, schemas |
+-| 3 | `AK-CORE-BRS.md` | Why AK-Core exists | Business goals BG, business rules BR, constraints, assumptions, risks |
+-| 4 | `AK-CORE-PRD.md` | What AK-Core offers | Capabilities CAP, features FEAT, personas, journeys, acceptance |
+-| 5 | `AK-CORE-SRS.md` | What exactly must work | FR, NFR, DR, IR, SEC, AIS, ACC with priorities and verification |
+-| 6 | `AK-CORE-TRD.md` | How it is built | ADR-0001…0021, runtime views, compatibility matrix, technical risks |
+-| 7 | `AK-CORE-CATALOG.md` | Which skills, tools and agents exist | 36 workflow skills, 266 specialist skills (domains A–T), plugins, MCP servers, CLIs, design tools, agents, hosts, evaluation policy |
+-| 8 | `AK-Core-Master-Implementation-Plan.md` | What to do, week by week | Stages AK0–AK9, tasks `T<week>.<n>`, gates, milestones, risks |
+-| 9 | `AK-Core-Master-Prompt.md` | What to paste into Claude Code | `MP-ORCH` (build AK-Core) and project prompts P00–P44 |
++| 1 | `README.md` | Orientation (this file) | Entry point, map, getting started |
++| 2 | [`AK-CORE.md`](AK-CORE.md): index; one file per Part in `docs/spec/core/` | The rules | Lifecycle, workflow states, gates, approval matrix, kernel modules, architecture rules, design pipeline, security, testing, agent and tool governance, schemas |
++| 3 | [`docs/spec/AK-CORE-BRS.md`](docs/spec/AK-CORE-BRS.md) | Why AK-Core exists | Business goals BG, business rules BR, constraints, assumptions, risks |
++| 4 | [`docs/spec/AK-CORE-PRD.md`](docs/spec/AK-CORE-PRD.md) | What AK-Core offers | Capabilities CAP, features FEAT, personas, journeys, acceptance |
++| 5 | [`docs/spec/AK-CORE-SRS.md`](docs/spec/AK-CORE-SRS.md) | What exactly must work | FR, NFR, DR, IR, SEC, AIS, ACC with priorities and verification |
++| 6 | [`docs/spec/AK-CORE-TRD.md`](docs/spec/AK-CORE-TRD.md) | How it is built | ADR-0001…0021, runtime views, compatibility matrix, technical risks |
++| 7 | [`docs/spec/AK-CORE-CATALOG.md`](docs/spec/AK-CORE-CATALOG.md) | Which skills, tools and agents exist | 36 workflow skills, 266 specialist skills (domains A–T), plugins, MCP servers, CLIs, design tools, agents, hosts, evaluation policy |
++| 8 | [`docs/spec/AK-Core-Master-Implementation-Plan.md`](docs/spec/AK-Core-Master-Implementation-Plan.md) | What to do, week by week | Stages AK0–AK9, tasks `T<week>.<n>`, gates, milestones, risks |
++| 9 | [`docs/spec/AK-Core-Master-Prompt.md`](docs/spec/AK-Core-Master-Prompt.md) | What to paste into Claude Code | `MP-ORCH` (build AK-Core) and project prompts P00–P44 |
+ 
+ Precedence when documents disagree: `AK-CORE.md` Part 0.2. Conflicts are recorded, never resolved silently.
+ 
+ ## 2. Getting started (Day 0)
+ 
+ 1. Do the owner prerequisites in the plan, section 5: Claude and Codex signed in, the GitHub repository (public by the owner's decision) and sandbox accounts. The archive of Claude Design exports was due before 14 December 2026; plan task A2.6 confirms it.
+-2. Clone the repository and keep the nine files in its root.
++2. Clone the repository.
+ 3. Open the folder in VS Code and start Claude Code.
+ 4. The pre-stage **AK-PREP** is running. Read `STATUS.md`, then the block "Current state" at the top of `ai/prep/HANDOFF.md`, and continue there. The order of the remaining work is in the plan, sections 0 and 12 to 14. AK-PREP ends by writing `ai/PROGRESS.json` and `ai/HANDOFF.md`.
+ 5. After AK-PREP, paste the **MP-ORCH** prompt from `AK-Core-Master-Prompt.md`, Part B. Claude Code validates the package, has Codex review it, and asks for your `AK-SPEC` approval. It then builds AK-Core stage by stage and stops at every gate for your decision.
+@@ -82,7 +82,9 @@ The target layout is defined in `AK-CORE.md` Part 3.1:
+ - `libs/`: kernel, contracts, shared
+ - `tooling/`: ak-cli, nx-ak, validators, agents, claude, codex, `install-agent-setup.sh`, doc-builder, design-qa, page-map-builder, metrics, context
+ - `design/`: `ak-default/` (AK Default design system, the single source of truth; its Claude artifact is a copy synced from the signed release tag), `claude-design/` (exports), `approved/` (approved snapshots)
+-- `skills/`, `catalogs/`, `schemas/`, `governance/`, `templates/`, `prompts/`, `markets/`, `infra/`, `docs/`, `ai/`
++- `agent-kit/`: skills, prompts, catalogs, schemas, templates, markets, evals
++- `docs/`: `spec/` (the specification), `change-requests/`, `research/`, `handoffs/` (history)
++- `governance/`, `infra/`, `ai/`
+ - `AGENTS.md` and `CLAUDE.md` (imports `@AGENTS.md`)
+ 
+ ## 6. Implementation truth (20 December 2026)
+diff --git a/tooling/codex/README.md b/tooling/codex/README.md
+index b7a12c4..10bda1c 100644
+--- a/tooling/codex/README.md
++++ b/tooling/codex/README.md
+@@ -11,7 +11,7 @@
+ | `ak-review.config.toml` | Profile of the read-only reviewer |
+ | `ak-task.config.toml` | Profile of scoped tasks in a separate worktree |
+ | `research.config.toml` | Profile of research sessions |
+-| `AGENTS.md` | Global instructions for Codex. It is not an instruction file for this folder |
++| `AGENTS.global.md` | Global instructions for Codex, installed as `~/.codex/AGENTS.md`. The name keeps it from being read as an instruction file for this folder |
+ | [rules/](rules/) | Command rules, with their tests |
+ 
+ Codex is called only through [`tooling/agents/`](../agents/README.md).

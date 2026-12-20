@@ -1,0 +1,39 @@
+first line	last line	file	title
+1	64	AK-CORE.md	Header and table of contents
+65	136	docs/spec/core/part-00-truth-and-status.md	Part 0 — Truth, Status Labels and Reading Rules
+137	196	docs/spec/core/part-01-vision-and-principles.md	Part 1 — Vision and Non-Negotiable Principles
+197	320	docs/spec/core/part-02-lifecycle.md	Part 2 — The AK-Core Lifecycle: From Client Idea to Production
+321	442	docs/spec/core/part-03-repository-layouts.md	Part 3 — Repository Layouts
+443	505	docs/spec/core/part-04-tiers-and-activation.md	Part 4 — Project Tiers, Archetypes and Capability Activation
+506	736	docs/spec/core/part-05-document-standards.md	Part 5 — Document Standards: Client Proposal, BRS, PRD, SRS, TRD
+737	830	docs/spec/core/part-06-delivery-management.md	Part 6 — Product and Delivery Management (Agent-Ready)
+831	894	docs/spec/core/part-07-decision-toolkit.md	Part 7 — Decision and Architecture Governance Toolkit
+895	1161	docs/spec/core/part-08-platform-kernel.md	Part 8 — The Platform Kernel: Modules K01–K30
+1162	1224	docs/spec/core/part-09-feature-toggling.md	Part 9 — Feature Toggling: Modules, Flags, Kill Switches
+1225	1285	docs/spec/core/part-10-capability-packs.md	Part 10 — Capability Packs (Opt-in)
+1286	1350	docs/spec/core/part-11-backend.md	Part 11 — Backend Architecture and Engineering Rules
+1351	1448	docs/spec/core/part-12-data.md	Part 12 — Data Architecture, Modeling and Migrations
+1449	1496	docs/spec/core/part-13-api-contracts.md	Part 13 — API Contracts: OpenAPI, Swagger, Postman
+1497	1678	docs/spec/core/part-14-design-system.md	Part 14 — Design System and Claude Design Production
+1679	1851	docs/spec/core/part-15-page-map.md	Part 15 — PAGE-MAP.html: The Prompt Map
+1852	1912	docs/spec/core/part-16-frontend.md	Part 16 — Frontend Engineering
+1913	1943	docs/spec/core/part-17-integration.md	Part 17 — Integration and Wiring
+1944	1983	docs/spec/core/part-18-quality.md	Part 18 — Quality Engineering and Verification
+1984	2067	docs/spec/core/part-19-security-and-privacy.md	Part 19 — Security, Privacy and Compliance Baseline
+2068	2097	docs/spec/core/part-20-market-profiles.md	Part 20 — Market Profiles (Law, Tax, Payments, Messaging)
+2098	2180	docs/spec/core/part-21-environments-and-delivery.md	Part 21 — Environments, Docker, CI/CD, Staging and Production
+2181	2197	docs/spec/core/part-22-observability.md	Part 22 — Observability and Operations
+2198	2312	docs/spec/core/part-23-ai-orchestration.md	Part 23 — AI Orchestration: Claude Code as the Manager
+2313	2594	docs/spec/core/part-24-claude-code-setup.md	Part 24 — Claude Code Setup: CLAUDE.md, Rules, Skills, Agents, Hooks, MCP, Plugins
+2595	2692	docs/spec/core/part-25-state-and-recovery.md	Part 25 — State, Memory, Progress, Resume and Safe Recovery
+2693	2806	docs/spec/core/part-26-gates-and-evidence.md	Part 26 — Gates, Definition of Done and Evidence
+2807	2831	docs/spec/core/part-27-prompt-library-rules.md	Part 27 — Prompt Library Operating Rules
+2832	2857	docs/spec/core/part-28-building-ak-core.md	Part 28 — Building AK-Core Itself: Stages AK0–AK9
+2858	2904	docs/spec/core/part-29-versions-and-references.md	Part 29 — Versions, Compatibility and Reference Library
+2905	3144	docs/spec/core/appendix-a-schemas.md	Appendix A — Canonical Schemas and Data Contracts
+3145	3190	docs/spec/core/appendix-b-checklists.md	Appendix B — Checklists
+3191	3258	docs/spec/core/appendix-c-decisions.md	Appendix C — Decisions Taken in This Version
+3259	3348	docs/spec/core/appendix-d-templates.md	Appendix D — Working Templates
+3349	3383	docs/spec/core/appendix-e-competency-map.md	Appendix E — Engineering Competency Coverage Map
+3384	3457	docs/spec/core/appendix-f-source-matrix.md	Appendix F — Source Preservation and Reconciliation Matrix
+3458	3477	docs/spec/core/appendix-g-change-impact-matrix.md	Appendix G — Cross-Reference and Change Impact Matrix
