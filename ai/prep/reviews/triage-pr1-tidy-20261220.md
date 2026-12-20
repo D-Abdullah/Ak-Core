@@ -43,3 +43,19 @@ Proof for R-01 to R-05: 11 new tests and one changed test. The old scanner fails
 
 Proof for R-11 to R-14, R-16 and R-19 to R-21: 8 new tests. The scanner of round 1 fails all 8; the new one passes the
 whole file (41 tests).
+
+## Round 3 (last): `codex-review-20261220T053235Z-374754.json`, at commit `4bc7e5e`
+
+6 findings: 0 blocker, 3 major, 3 minor. 4 accepted, 1 accepted in part, 1 waits for the owner.
+
+| ID | Severity | Finding | Disposition |
+|---|---|---|---|
+| R-23 | major | Stored review files and earlier commits still describe the state of the leaked token | **Open, owner decision.** The branch is not pushed until the owner has deleted the token or has accepted the publication. The review files stay as Codex wrote them |
+| R-24 | major | The `/ak` skill does not start with `MP-ORCH` and does not check prerequisites | Accepted. It starts with `MP-ORCH`, and a task starts only when its predecessors are finished with evidence |
+| R-25 | major | A token in an ordinary file name is hidden but not reported | Accepted. File names are searched without word boundaries |
+| R-26 | minor | A replaced parent folder can still lead to opening an outside file | Accepted in part. The open file must now be the one that was checked first, otherwise nothing is read. Opening without reading stays possible: Node has no call that opens a path below a fixed folder. No test covers the race |
+| R-27 | minor | A deleted allow list is not compared with the committed one | Accepted |
+| R-28 | minor | The check record misses a fourth file that cites a removed path | Accepted. The record names the stored review files, and the rule in CR-030 (MP-002) covers them |
+
+Proof for R-25 and R-27: 2 new tests. The limit of three rounds is reached. Codex has not seen the corrections of this
+round.

@@ -290,3 +290,21 @@ test('an allow list entry with a wrong type or an empty reason is an error', (t)
     assert.equal(scan(repo(t, { [ALLOW]: JSON.stringify({ knownFakes: [e] }) })).status, 2, JSON.stringify(e));
   }
 });
+
+test('a token inside an ordinary file name is found, also after its removal', (t) => {
+  const dir = repo(t, { 'a.txt': 'start\n' });
+  commit(dir, 'start'); git(dir, 'tag', 'base');
+  const name = `backup_${FAKES['npm token']}.txt`;
+  write(dir, { [name]: 'clean\n' });
+  assert.equal(scan(dir).status, 1);
+  commit(dir, 'add'); fs.rmSync(path.join(dir, name)); commit(dir, 'remove');
+  const r = scan(dir, '--commits', 'base');
+  assert.equal(r.status, 1, r.out);
+  assert.ok(!r.out.includes(FAKES['npm token']), r.out);
+});
+
+test('--commits refuses a committed allow list that was deleted', (t) => {
+  const dir = repo(t, { [ALLOW]: '{"knownFakes": []}' });
+  commit(dir, 'start'); fs.rmSync(path.join(dir, ALLOW));
+  assert.equal(scan(dir, '--commits', 'HEAD').status, 2);
+});

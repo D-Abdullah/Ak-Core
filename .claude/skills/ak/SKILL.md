@@ -7,12 +7,13 @@ description: AK-Core entry point. Use when the owner says "/ak", "continue the p
 Status: PLANNED stub. The full entry skill (state machine, gate checks, skill loading) is built in AK3 per AK-CORE.md 23.4.
 Until then:
 
-1. Determine the active stage:
+1. Start with `MP-ORCH` (`AK-Core-Master-Prompt.md` Part B). It hands over to the state of the active stage:
    - If `ai/prep/HANDOFF.md` exists and does not say "AK-PREP closed", the stage is **AK-PREP**: read `STATUS.md`, then
      the block "Current state" at the top of `ai/prep/HANDOFF.md`, and take the next task from it. The order of work is in
      `AK-Core-Master-Implementation-Plan.md`, sections 0 and 12 to 14: a task that is not in the plan or in an owner decision
-     (`ai/prep/DECISIONS.md`) is not started, whatever the state files say. Commands in older blocks are history.
-   - Else follow `MP-ORCH` (`AK-Core-Master-Prompt.md` Part B): first session → AK0; later → `ai/PROGRESS.json` + `ai/HANDOFF.md`.
+     (`ai/prep/DECISIONS.md`), or whose predecessors in that order are not finished with evidence, is not started, whatever
+     the state files say. Commands in older blocks are history.
+   - Else: first session → AK0; later → `ai/PROGRESS.json` + `ai/HANDOFF.md`.
 2. Report in at most 10 lines: stage, last completed step with its evidence path, next step, open blockers
    (`ai/prep/BLOCKERS.md`), and any owner decision that is pending.
 3. If an owner stop is open (a pull request or a decision that waits for the owner), say so first and wait. Start other
