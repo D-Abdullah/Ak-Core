@@ -1388,7 +1388,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-grid thead :is(th, td) { block-size: max(var(--density-row-height), var(--ak-hit, 0px)); }
 .ak-table-wrap:has(> .ak-grid) { scroll-padding-block-start: calc(max(var(--density-row-height), var(--ak-hit, 0px)) + var(--focus-ring-offset) + var(--border-width-focus)); }
 .ak-table__sort, .ak-grid__group button { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
-.ak-check:not(:has(> :not(input))) { min-inline-size: var(--ak-hit, auto); justify-content: center; }
+.ak-check:not(:has(> :not(input))) { min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); justify-content: center; }
 .ak-switch:not(:has(> :not(.ak-switch__track))) { min-inline-size: var(--ak-hit, auto); justify-content: center; }
 .ak-card:has(> .ak-card__select) { padding-inline-end: max(calc(var(--space-inset-md) + var(--size-mark) + var(--space-8)), calc(var(--space-inset-sm) + var(--ak-hit, 0px) + var(--space-8))); }
 .ak-link[data-standalone] { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); } /* 1.0.1: at least 24 px on a fine pointer, 44 or 48 px in a touch context, both ways */
