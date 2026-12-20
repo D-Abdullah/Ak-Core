@@ -19,14 +19,14 @@
 
 ## 2. Changes
 
-One file changes: `AK-Core-Master-Implementation-Plan.md`. The pull request applies each part in its own commit, so the owner can take part 1 without part 2:
+One document changes in substance: `AK-Core-Master-Implementation-Plan.md`. The pull request also adds this file and the review records, and updates `INDEX.md`, `CHANGELOG.md`, `STATUS.md` and `ai/prep/HANDOFF.md`. The commits name their part, so the owner can take part 1 without part 2:
 
 | Part | Commit subject |
 |---|---|
-| 1 | `docs(plan): move AK Default 2.0 into phase A (CR-030 part 1)` |
-| 2 | `docs(plan): apply the nine review corrections (CR-030 part 2)` |
+| 1 | `docs(plan): move AK Default 2.0 into phase A (CR-030 part 1)` and `docs(plan): close the review findings on part 1 (CR-030 part 1)` |
+| 2 | `docs(plan): apply the nine review corrections (CR-030 part 2)` and `docs(plan): close the review findings on part 2 (CR-030 part 2)` |
 
-Format note (deviation from `README.md` item 3, as in CR-028): the diff is not repeated here, because the two commits are the diff. Every change of meaning is listed below.
+Format note (deviation from `README.md` item 3, as in CR-028): the diff is not repeated here, because the named commits are the diff. Every change of meaning is listed below.
 
 ### 2.1 Part 1: AK Default 2.0 becomes phase A4
 
@@ -42,8 +42,13 @@ Format note (deviation from `README.md` item 3, as in CR-028): the diff is not r
 | A3.1 | Negative test with `role="button"` | Negative test with a role that the selector misses today. `design/ak-default/qa/run.ts` line 151 already contains `[role=button]`, so the old test would pass without the fix |
 | A3.3, A3.7 | No critical or high finding open | No finding open |
 | A3.10 | The owner decides where K-08 and the fonts go | They go to A4 (PD-022) |
-| B0.2 | Codex review of the R&D files | Replaced by A0.4; each cluster answers the findings handed to it |
-| Section 16 | Track T-DS, tasks DS2.1 to DS2.6 | Phase A4, tasks A4.1 to A4.6: the same tasks in the same order, plus A4.0 (this change request). The owner approves each batch before the next one |
+| B0.2 | Codex review of the R&D files; no blocker open | Replaced by A0.4, which keeps the rule: no blocker open. Each cluster answers the findings handed to it |
+| Section 11 | Validators: two scripts; master plan 3.0.0 | The secret scan is listed as a third script; master plan 3.0.1 |
+| Section 16 | Track T-DS, tasks DS2.1 to DS2.6 | Phase A4, tasks A4.1 to A4.6: the same tasks in the same order |
+| A4.0, A4.7 | — | New: this change request, and the closure report of phase A that the owner signs off |
+| A4.1 | Scope of 2.0 | Also K-08, the release bar of 2.0 and the estimate. CR-031 makes the adopted R&D decisions binding for the design system only, before phase B |
+| A4.3 | Three owner review batches | The owner is named as approver of each batch |
+| A4.6 | Checks of A3.8 and A3.9 | Also the full QA gate and the independent reviews (A3.6, A3.7), on every card of 2.0 |
 | Sections 17, 18 | RP-15 cites MP-D-01; T-DS runs in parallel | RP-15 cites MP-D-03; A4 moves the start of AK0 |
 
 ### 2.2 Part 2: corrections of the Codex review
@@ -51,10 +56,10 @@ Format note (deviation from `README.md` item 3, as in CR-028): the diff is not r
 | Finding | Severity | Location | Correction |
 |---|---|---|---|
 | MP-001 | major | Rule 1 of section 0, A2.5 | The leaked token and the signing key come first and wait for nothing |
-| MP-002 | major | A1.4 | The search for removed paths leaves out the tidy records, which must keep those paths |
+| MP-002 | major | A1.2, A1.4 | The search for removed paths leaves out the tidy records, which must keep those paths |
 | MP-003 | major | T2.5, T3.2, T3.3 | The agent drafts; the owner applies the protected files |
 | MP-004 | major | S1b.4 | Agents that start by a trigger wait for the accepted isolation ADR (B5) |
-| MP-005 | major | Exit of section 14 | A second valid exit: attended operation, when a review can run only on the owner's machine |
+| MP-005 | major | S1b.6, exit of section 14, phase table | A second valid exit with its own trial criteria: attended operation, when a review can run only on the owner's machine |
 | MP-006 | major | AK7 entry | `BACKEND_REVIEWED` and `DESIGN_APPROVED` must exist before the frontend plan |
 | MP-007 | major | RP-04, RP-15, section 15 rule 2 | RP-15 is checked in two steps. RP-04 starts with a release check; deployment follows when the staging server exists |
 | MP-008 | major | Section 17 | A proof must pass. A failed proof keeps phase D open unless the owner accepts it by name |
@@ -66,6 +71,8 @@ Format note (deviation from `README.md` item 3, as in CR-028): the diff is not r
 - **Duration.** A4 is not sized. Task A4.1 gives the estimate, and the owner sees it before the build of 2.0 starts. The build forecast of section 18 does not change.
 - **Phase B.** 2.0 is released before the clusters CR-RD-06, CR-RD-11 and CR-RD-14 are decided. CR-031 records the assumptions and their triggers.
 - **CP-5.** It stays at B7 and keeps its content.
+- **Owner stops.** Phase A4 has six: A4.0, A4.1, the three batches of A4.3 and A4.6. The sign-off of A4.7 closes phase A.
+- **Release bar of 2.0.** Not decided here. PD-031 covers 1.0.1 only; the owner sets the bar of 2.0 in A4.1.
 - **AK6.** Its entry rule does not change. The design pipeline and the pages stay in AK6.
 - **Other documents.** None of the nine specification documents names the track T-DS. CR-028 and the review of 3.0.0 name it as history and are not edited.
 - **Effort of this change.** The plan text is done on the branch.
@@ -74,7 +81,7 @@ Format note (deviation from `README.md` item 3, as in CR-028): the diff is not r
 
 - Risk: A4 takes long and holds back everything after it (PR-17). Mitigation: the estimate comes before the build, and the owner can reduce the scope at A4.1.
 - Risk: a later phase B decision contradicts 2.0 (PR-18). Mitigation: named assumptions with triggers.
-- Rollback: revert the two commits. Version 3.0.0 returns unchanged; PD-022, PD-031 and PD-032 would then contradict the plan again.
+- Rollback: revert the plan commits. Version 3.0.0 returns unchanged; PD-022, PD-031 and PD-032 would then contradict the plan again.
 
 ## 5. Options
 
