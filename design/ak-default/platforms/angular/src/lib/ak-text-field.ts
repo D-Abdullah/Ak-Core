@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { akId } from './ids';
+import { akText } from './locale';
 
 /**
  * Text field with a visible label, optional hint and an error that says how to fix it (ui-ux-form).
@@ -31,7 +32,8 @@ export class AkTextField implements ControlValueAccessor {
   readonly autocomplete = input<string | null>(null);
   readonly inputmode = input<string | null>(null);
   readonly optional = input(false);
-  readonly optionalText = input('(optional)');
+  /** Default follows LOCALE_ID (Arabic or English); pass it for any other language. */
+  readonly optionalText = input(akText('(optional)', '(اختياري)'));
   readonly readonly = input(false);
   /** Phones, emails, codes and ids stay LTR inside Arabic (DS-29). */
   readonly ltr = input(false);

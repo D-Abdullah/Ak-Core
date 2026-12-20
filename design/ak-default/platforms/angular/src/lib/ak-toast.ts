@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, effect, inject, Injectable, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, Injectable, input, PLATFORM_ID, signal } from '@angular/core';
 import { AkButton, AkIconButton } from './ak-button';
+import { akText } from './locale';
 
 export type AkToastTone = 'success' | 'info' | 'warning' | 'danger';
 export interface AkToast { id: number; tone: AkToastTone; text: string; action?: { label: string; run: () => void }; timeoutMs: number }
@@ -7,12 +8,16 @@ export interface AkToast { id: number; tone: AkToastTone; text: string; action?:
 /**
  * Toasts (ui-ux-passive): never take focus; polite live region (assertive only for danger);
  * self-dismiss after ≥ 10 s, paused on hover/focus; errors never self-dismiss.
+ * Mount one `ak-toast-region`. The countdown starts again in full when a region first shows the toast; a toast that no region shows
+ * within its timeout is dropped as out of date, and an error waits for a region (1.0.1, P3-08). No countdown runs in a server render (P3-09).
  */
 @Injectable({ providedIn: 'root' })
 export class AkToasts {
   readonly items = signal<AkToast[]>([]);
   private seq = 0;
   private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
+  private off = inject(PLATFORM_ID) === 'server';
+  constructor() { inject(DestroyRef).onDestroy(() => { this.off = true; this.timers.forEach((h) => clearTimeout(h)); this.timers.clear(); }); }
 
   show(tone: AkToastTone, text: string, action?: AkToast['action'], timeoutMs = 10_000): number {
     const id = ++this.seq; const t: AkToast = { id, tone, text, action, timeoutMs: Number.isFinite(timeoutMs) ? Math.min(Math.max(timeoutMs, 10_000), 2_147_483_647) : 10_000 }; // non-finite → 10 s; capped at the setTimeout maximum (D-10 round-5 review fixes, Codex P3-01)
@@ -21,7 +26,9 @@ export class AkToasts {
   }
   dismiss(id: number): void { this.pause(id); this.items.update((l) => l.filter((t) => t.id !== id)); }
   pause(id: number): void { const h = this.timers.get(id); if (h) { clearTimeout(h); this.timers.delete(id); } }
-  resume(t: AkToast): void { if (t.tone === 'danger') return; this.pause(t.id); this.timers.set(t.id, setTimeout(() => this.dismiss(t.id), t.timeoutMs)); }
+  resume(t: AkToast): void { if (t.tone === 'danger' || this.off) return; this.pause(t.id); this.timers.set(t.id, setTimeout(() => this.dismiss(t.id), t.timeoutMs)); }
+  /** A region calls this when it first shows the toast: a running countdown starts again in full; a paused one stays paused. */
+  present(t: AkToast): void { if (this.timers.has(t.id)) this.resume(t); }
 }
 
 @Component({
@@ -48,16 +55,21 @@ export class AkToasts {
         @if (t.tone === 'danger') {
           <div class="ak-toast" data-tone="danger">
             <div class="ak-toast__body body-sm"><p>{{ t.text }}</p></div>
-            <div class="ak-toast__actions"><button akIconButton size="sm" [label]="closeLabel()" type="button" (click)="close(t.id)"><svg class="ak-icon" aria-hidden="true" focusable="false"><use href="#ak-icon-close" /></svg></button></div>
+            <div class="ak-toast__actions">
+              @if (t.action; as a) { <button akButton size="sm" variant="ghost" type="button" (click)="a.run(); close(t.id)">{{ a.label }}</button> }
+              <button akIconButton size="sm" [label]="closeLabel()" type="button" (click)="close(t.id)"><svg class="ak-icon" aria-hidden="true" focusable="false"><use href="#ak-icon-close" /></svg></button>
+            </div>
           </div>
         }
       }
     </div>`,
 })
 export class AkToastRegion {
-  readonly label = input('Notifications');
-  readonly closeLabel = input('Dismiss notification');
+  /** Both defaults follow LOCALE_ID (Arabic or English); pass them for any other language. */
+  readonly label = input(akText('Notifications', 'الإشعارات'));
+  readonly closeLabel = input(akText('Dismiss notification', 'إغلاق الإشعار'));
   private readonly held = new Map<number, Set<'hover' | 'focus'>>();
+  private readonly shown = new Set<number>();
   /** Pause while the pointer OR keyboard focus is inside; resume only when both have left (round 8, T-26). */
   protected hold(t: AkToast, why: 'hover' | 'focus', on: boolean): void {
     const s = this.held.get(t.id) ?? new Set<'hover' | 'focus'>(); if (on) s.add(why); else s.delete(why);
@@ -68,6 +80,13 @@ export class AkToastRegion {
   protected readonly toasts = inject(AkToasts);
   constructor() {
     // a toast dismissed elsewhere (service call, timer) while hovered or focused leaves no hold state behind (Codex P3-01)
-    effect(() => { const live = new Set(this.toasts.items().map((t) => t.id)); for (const id of [...this.held.keys()]) if (!live.has(id)) this.held.delete(id); });
+    effect(() => {
+      const items = this.toasts.items(); const live = new Set(items.map((t) => t.id));
+      for (const id of [...this.held.keys()]) if (!live.has(id)) this.held.delete(id);
+      for (const id of [...this.shown]) if (!live.has(id)) this.shown.delete(id);
+      for (const t of items) if (!this.shown.has(t.id)) { this.shown.add(t.id); this.toasts.present(t); }
+    });
+    // a region removed while a toast is hovered or focused gets no mouseleave or focusout: release its holds (P3-07)
+    inject(DestroyRef).onDestroy(() => { for (const t of this.toasts.items()) if (this.held.has(t.id)) this.toasts.resume(t); this.held.clear(); });
   }
 }
