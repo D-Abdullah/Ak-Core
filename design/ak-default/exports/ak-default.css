@@ -1069,48 +1069,48 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
   [data-ak-component] { forced-color-adjust: auto; }
   [data-ak-forced-color-keep] { forced-color-adjust: none; } /* data-viz swatches and brand marks only */
 }
-:lang(ar) .display-2xl, .display-2xl:lang(ar) { font-size: var(--type-display-2xl-size-ar); line-height: var(--type-display-2xl-line-height-ar); font-weight: var(--type-display-2xl-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .display-xl, .display-xl:lang(ar) { font-size: var(--type-display-xl-size-ar); line-height: var(--type-display-xl-line-height-ar); font-weight: var(--type-display-xl-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .display-lg, .display-lg:lang(ar) { font-size: var(--type-display-lg-size-ar); line-height: var(--type-display-lg-line-height-ar); font-weight: var(--type-display-lg-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .heading-xl, .heading-xl:lang(ar) { font-size: var(--type-heading-xl-size-ar); line-height: var(--type-heading-xl-line-height-ar); font-weight: var(--type-heading-xl-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .heading-lg, .heading-lg:lang(ar) { font-size: var(--type-heading-lg-size-ar); line-height: var(--type-heading-lg-line-height-ar); font-weight: var(--type-heading-lg-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .heading-md, .heading-md:lang(ar) { font-size: var(--type-heading-md-size-ar); line-height: var(--type-heading-md-line-height-ar); font-weight: var(--type-heading-md-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .heading-sm, .heading-sm:lang(ar) { font-size: var(--type-heading-sm-size-ar); line-height: var(--type-heading-sm-line-height-ar); font-weight: var(--type-heading-sm-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .body-lg, .body-lg:lang(ar) { font-size: var(--type-body-lg-size-ar); line-height: var(--type-body-lg-line-height-ar); font-weight: var(--type-body-lg-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .body-md, .body-md:lang(ar) { font-size: var(--type-body-md-size-ar); line-height: var(--type-body-md-line-height-ar); font-weight: var(--type-body-md-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .body-sm, .body-sm:lang(ar) { font-size: var(--type-body-sm-size-ar); line-height: var(--type-body-sm-line-height-ar); font-weight: var(--type-body-sm-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .caption, .caption:lang(ar) { font-size: var(--type-caption-size-ar); line-height: var(--type-caption-line-height-ar); font-weight: var(--type-caption-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .label, .label:lang(ar) { font-size: var(--type-label-size-ar); line-height: var(--type-label-line-height-ar); font-weight: var(--type-label-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .overline, .overline:lang(ar) { font-size: var(--type-overline-size-ar); line-height: var(--type-overline-line-height-ar); font-weight: var(--type-overline-weight-ar); letter-spacing: 0; text-transform: none; }
-:lang(ar) .mono-md, .mono-md:lang(ar) { font-size: var(--type-mono-md-size-ar); line-height: var(--type-mono-md-line-height-ar); font-weight: var(--type-mono-md-weight-ar); letter-spacing: 0; text-transform: none; }
+.display-2xl:lang(ar) { font-size: var(--type-display-2xl-size-ar); line-height: var(--type-display-2xl-line-height-ar); font-weight: var(--type-display-2xl-weight-ar); letter-spacing: 0; text-transform: none; }
+.display-xl:lang(ar) { font-size: var(--type-display-xl-size-ar); line-height: var(--type-display-xl-line-height-ar); font-weight: var(--type-display-xl-weight-ar); letter-spacing: 0; text-transform: none; }
+.display-lg:lang(ar) { font-size: var(--type-display-lg-size-ar); line-height: var(--type-display-lg-line-height-ar); font-weight: var(--type-display-lg-weight-ar); letter-spacing: 0; text-transform: none; }
+.heading-xl:lang(ar) { font-size: var(--type-heading-xl-size-ar); line-height: var(--type-heading-xl-line-height-ar); font-weight: var(--type-heading-xl-weight-ar); letter-spacing: 0; text-transform: none; }
+.heading-lg:lang(ar) { font-size: var(--type-heading-lg-size-ar); line-height: var(--type-heading-lg-line-height-ar); font-weight: var(--type-heading-lg-weight-ar); letter-spacing: 0; text-transform: none; }
+.heading-md:lang(ar) { font-size: var(--type-heading-md-size-ar); line-height: var(--type-heading-md-line-height-ar); font-weight: var(--type-heading-md-weight-ar); letter-spacing: 0; text-transform: none; }
+.heading-sm:lang(ar) { font-size: var(--type-heading-sm-size-ar); line-height: var(--type-heading-sm-line-height-ar); font-weight: var(--type-heading-sm-weight-ar); letter-spacing: 0; text-transform: none; }
+.body-lg:lang(ar) { font-size: var(--type-body-lg-size-ar); line-height: var(--type-body-lg-line-height-ar); font-weight: var(--type-body-lg-weight-ar); letter-spacing: 0; text-transform: none; }
+.body-md:lang(ar) { font-size: var(--type-body-md-size-ar); line-height: var(--type-body-md-line-height-ar); font-weight: var(--type-body-md-weight-ar); letter-spacing: 0; text-transform: none; }
+.body-sm:lang(ar) { font-size: var(--type-body-sm-size-ar); line-height: var(--type-body-sm-line-height-ar); font-weight: var(--type-body-sm-weight-ar); letter-spacing: 0; text-transform: none; }
+.caption:lang(ar) { font-size: var(--type-caption-size-ar); line-height: var(--type-caption-line-height-ar); font-weight: var(--type-caption-weight-ar); letter-spacing: 0; text-transform: none; }
+.label:lang(ar) { font-size: var(--type-label-size-ar); line-height: var(--type-label-line-height-ar); font-weight: var(--type-label-weight-ar); letter-spacing: 0; text-transform: none; }
+.overline:lang(ar) { font-size: var(--type-overline-size-ar); line-height: var(--type-overline-line-height-ar); font-weight: var(--type-overline-weight-ar); letter-spacing: 0; text-transform: none; }
+.mono-md:lang(ar) { font-size: var(--type-mono-md-size-ar); line-height: var(--type-mono-md-line-height-ar); font-weight: var(--type-mono-md-weight-ar); letter-spacing: 0; text-transform: none; }
 [data-ak-platform="web"] .display-2xl { font-size: var(--font-size-display-2xl); }
-[data-ak-platform="web"] :lang(ar) .display-2xl, [data-ak-platform="web"] .display-2xl:lang(ar) { font-size: var(--font-size-display-2xl-ar); }
+[data-ak-platform="web"] .display-2xl:lang(ar) { font-size: var(--font-size-display-2xl-ar); }
 [data-ak-platform="web"] .display-xl { font-size: var(--font-size-display-xl); }
-[data-ak-platform="web"] :lang(ar) .display-xl, [data-ak-platform="web"] .display-xl:lang(ar) { font-size: var(--font-size-display-xl-ar); }
+[data-ak-platform="web"] .display-xl:lang(ar) { font-size: var(--font-size-display-xl-ar); }
 [data-ak-platform="web"] .display-lg { font-size: var(--font-size-display-lg); }
-[data-ak-platform="web"] :lang(ar) .display-lg, [data-ak-platform="web"] .display-lg:lang(ar) { font-size: var(--font-size-display-lg-ar); }
+[data-ak-platform="web"] .display-lg:lang(ar) { font-size: var(--font-size-display-lg-ar); }
 [data-ak-platform="web"] .heading-xl { font-size: var(--font-size-heading-xl); }
-[data-ak-platform="web"] :lang(ar) .heading-xl, [data-ak-platform="web"] .heading-xl:lang(ar) { font-size: var(--font-size-heading-xl-ar); }
+[data-ak-platform="web"] .heading-xl:lang(ar) { font-size: var(--font-size-heading-xl-ar); }
 [data-ak-platform="web"] .heading-lg { font-size: var(--font-size-heading-lg); }
-[data-ak-platform="web"] :lang(ar) .heading-lg, [data-ak-platform="web"] .heading-lg:lang(ar) { font-size: var(--font-size-heading-lg-ar); }
+[data-ak-platform="web"] .heading-lg:lang(ar) { font-size: var(--font-size-heading-lg-ar); }
 [data-ak-platform="web"] .heading-md { font-size: var(--font-size-heading-md); }
-[data-ak-platform="web"] :lang(ar) .heading-md, [data-ak-platform="web"] .heading-md:lang(ar) { font-size: var(--font-size-heading-md-ar); }
+[data-ak-platform="web"] .heading-md:lang(ar) { font-size: var(--font-size-heading-md-ar); }
 [data-ak-platform="web"] .heading-sm { font-size: var(--font-size-heading-sm); }
-[data-ak-platform="web"] :lang(ar) .heading-sm, [data-ak-platform="web"] .heading-sm:lang(ar) { font-size: var(--font-size-heading-sm-ar); }
+[data-ak-platform="web"] .heading-sm:lang(ar) { font-size: var(--font-size-heading-sm-ar); }
 [data-ak-platform="web"] .body-lg { font-size: var(--font-size-body-lg); }
-[data-ak-platform="web"] :lang(ar) .body-lg, [data-ak-platform="web"] .body-lg:lang(ar) { font-size: var(--font-size-body-lg-ar); }
+[data-ak-platform="web"] .body-lg:lang(ar) { font-size: var(--font-size-body-lg-ar); }
 [data-ak-platform="web"] .body-md { font-size: var(--font-size-body-md); }
-[data-ak-platform="web"] :lang(ar) .body-md, [data-ak-platform="web"] .body-md:lang(ar) { font-size: var(--font-size-body-md-ar); }
+[data-ak-platform="web"] .body-md:lang(ar) { font-size: var(--font-size-body-md-ar); }
 [data-ak-platform="web"] .body-sm { font-size: var(--font-size-body-sm); }
-[data-ak-platform="web"] :lang(ar) .body-sm, [data-ak-platform="web"] .body-sm:lang(ar) { font-size: var(--font-size-body-sm-ar); }
+[data-ak-platform="web"] .body-sm:lang(ar) { font-size: var(--font-size-body-sm-ar); }
 [data-ak-platform="web"] .caption { font-size: var(--font-size-caption); }
-[data-ak-platform="web"] :lang(ar) .caption, [data-ak-platform="web"] .caption:lang(ar) { font-size: var(--font-size-caption-ar); }
+[data-ak-platform="web"] .caption:lang(ar) { font-size: var(--font-size-caption-ar); }
 [data-ak-platform="web"] .label { font-size: var(--font-size-label); }
-[data-ak-platform="web"] :lang(ar) .label, [data-ak-platform="web"] .label:lang(ar) { font-size: var(--font-size-label-ar); }
+[data-ak-platform="web"] .label:lang(ar) { font-size: var(--font-size-label-ar); }
 [data-ak-platform="web"] .overline { font-size: var(--font-size-overline); }
-[data-ak-platform="web"] :lang(ar) .overline, [data-ak-platform="web"] .overline:lang(ar) { font-size: var(--font-size-overline-ar); }
+[data-ak-platform="web"] .overline:lang(ar) { font-size: var(--font-size-overline-ar); }
 [data-ak-platform="web"] .mono-md { font-size: var(--font-size-mono-md); }
-[data-ak-platform="web"] :lang(ar) .mono-md, [data-ak-platform="web"] .mono-md:lang(ar) { font-size: var(--font-size-mono-md-ar); }
+[data-ak-platform="web"] .mono-md:lang(ar) { font-size: var(--font-size-mono-md-ar); }
 }
 @layer ak.base { .display-2xl { font-family: var(--font-display); font-size: var(--type-display-2xl-size); line-height: var(--type-display-2xl-line-height); font-weight: var(--type-display-2xl-weight); letter-spacing: var(--type-display-2xl-tracking); } }
 @layer ak.base { .display-xl { font-family: var(--font-display); font-size: var(--type-display-xl-size); line-height: var(--type-display-xl-line-height); font-weight: var(--type-display-xl-weight); letter-spacing: var(--type-display-xl-tracking); } }

@@ -10,10 +10,15 @@
 /* D-10 round-4 review fixes (DD4-01 class): the hidden attribute always hides, even on components that set their own display (a hidden
    .ak-field__error was shown because display: flex beat the UA rule) */
 [hidden]:not([hidden="until-found"]) { display: none !important; }
+/* 1.0.1: a closed native dialog or popover stays hidden although its component sets display (the author rule beats the UA rule). The same classes on
+   other elements (Angular CDK overlays) are shown as long as they are in the page. */
+dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-actionsheet):not([open]) { display: none; }
+:is(.ak-menu, .ak-popover, .ak-calpop, .ak-listbox, .ak-tooltip, .ak-filterpanel, .ak-sheet, .ak-actionsheet)[popover]:not(:popover-open) { display: none; }
 
 /* ── Icon ── */
 .ak-icon { inline-size: var(--density-icon-size); block-size: var(--density-icon-size); flex: none; stroke-width: var(--size-stroke-icon); vertical-align: middle; }
-[dir="rtl"] .ak-icon[data-ak-mirror] { transform: scaleX(-1); }
+/* 1.0.1: RTL rules read the effective direction, :dir(rtl), so LTR content inside an RTL page is not mirrored (an SVG has no direction of its own: its parent's counts) */
+:dir(rtl) > .ak-icon[data-ak-mirror] { transform: scaleX(-1); }
 
 /* ── Button ── */
 .ak-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--density-control-gap);
@@ -41,13 +46,14 @@
 .ak-btn[data-size="sm"] { --density-control-height: var(--density-control-height-compact); --density-control-padding-inline: var(--density-control-padding-inline-compact); --density-text-body: var(--density-text-body-compact); --density-icon-size: var(--density-icon-size-compact); }
 .ak-btn[data-size="lg"] { --density-control-height: var(--density-control-height-touch); --density-control-padding-inline: var(--density-control-padding-inline-touch); }
 .ak-btn[data-full] { display: flex; inline-size: 100%; box-sizing: border-box; } /* round 1 (D-10): padding and border stay inside the full width */
-.ak-btn[aria-disabled="true"] { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-text); border-color: var(--color-action-disabled-border); cursor: not-allowed; }
+.ak-btn.ak-btn[aria-disabled="true"] { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-text); border-color: var(--color-action-disabled-border); cursor: not-allowed; }
 .ak-btn[aria-busy="true"] { cursor: progress; }
+/* 1.0.1: the doubled class above lets the disabled colours win over every variant's hover and pressed rule */
 .ak-btn__label { min-inline-size: 0; }
 /* HC modes: pressed shows as a thicker border, not a tint */
-[data-theme="hc"] .ak-btn:is(:active, [data-ak-state="active"]), [data-theme="hc-dark"] .ak-btn:is(:active, [data-ak-state="active"]) { border-width: var(--border-width-strong); }
+[data-theme="hc"] .ak-btn:is(:active, [data-ak-state="active"]):not([aria-disabled="true"]), [data-theme="hc-dark"] .ak-btn:is(:active, [data-ak-state="active"]):not([aria-disabled="true"]) { border-width: var(--border-width-strong); }
 
-/* ── Spinner (only looping motion) ── */
+/* ── Spinner (loading indicators are the only motion that loops: spinner, skeleton, typing dots, indeterminate progress) ── */
 .ak-spinner { inline-size: var(--density-icon-size); block-size: var(--density-icon-size); flex: none; border-radius: var(--radius-full);
   border: var(--border-width-strong) solid currentColor; border-inline-end-color: transparent; animation: ak-spin var(--duration-loop) linear infinite; }
 @keyframes ak-spin { to { transform: rotate(1turn); } }
@@ -124,7 +130,7 @@
 
 /* ── Checkbox & radio ── */
 .ak-check { display: inline-flex; align-items: flex-start; gap: var(--space-inline-sm); min-block-size: var(--size-target-pointer); cursor: pointer; color: var(--color-text-primary); }
-[data-ak-density="touch"] .ak-check, [data-ak-platform="app"] .ak-check { min-block-size: var(--size-target-touch); align-items: center; }
+[data-ak-density="touch"] .ak-check, [data-ak-platform="app"] .ak-check { min-block-size: max(var(--size-target-touch), var(--ak-hit, 0px)); align-items: center; }
 .ak-check > :is(input, .ak-check__box) { appearance: none; margin: 0; margin-block-start: var(--space-2); flex: none; inline-size: var(--size-mark); block-size: var(--size-mark);
   border: var(--border-width-control) solid var(--input-border); border-radius: var(--radius-xs); background: var(--input-bg); display: grid; place-items: center; cursor: pointer;
   transition: background-color var(--motion-duration-feedback) var(--easing-standard), border-color var(--motion-duration-feedback) var(--easing-standard); }
@@ -144,7 +150,7 @@
 
 /* ── Switch ── */
 .ak-switch { display: inline-flex; align-items: center; gap: var(--space-inline-sm); min-block-size: var(--size-target-pointer); cursor: pointer; color: var(--color-text-primary); background: none; border: 0; padding: 0; font: inherit; text-align: start; }
-[data-ak-density="touch"] .ak-switch, [data-ak-platform="app"] .ak-switch { min-block-size: var(--size-target-touch); }
+[data-ak-density="touch"] .ak-switch, [data-ak-platform="app"] .ak-switch { min-block-size: max(var(--size-target-touch), var(--ak-hit, 0px)); }
 .ak-switch__track { flex: none; inline-size: var(--space-40); block-size: var(--space-24); border-radius: var(--radius-pill); background: var(--color-bg-surface-sunken);
   border: var(--border-width-control) solid var(--color-border-strong); position: relative; }
 .ak-switch__thumb { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); inline-size: var(--space-16); block-size: var(--space-16); border-radius: var(--radius-full);
@@ -247,7 +253,7 @@
 .ak-table tbody tr:is(:hover, [data-ak-state="hover"]) > * { background: var(--color-bg-hover); }
 .ak-table tbody tr:is([aria-selected="true"], [data-selected]) > * { background: var(--color-bg-selected); }
 .ak-table tbody tr:is([aria-selected="true"], [data-selected]) > :first-child { box-shadow: inset var(--border-width-strong) 0 0 var(--color-border-selected); }
-[dir="rtl"] .ak-table tbody tr:is([aria-selected="true"], [data-selected]) > :first-child { box-shadow: inset calc(var(--border-width-strong) * -1) 0 0 var(--color-border-selected); }
+.ak-table tbody tr:dir(rtl):is([aria-selected="true"], [data-selected]) > :first-child { box-shadow: inset calc(var(--border-width-strong) * -1) 0 0 var(--color-border-selected); }
 .ak-table [data-numeric] { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ak-table [data-select] { inline-size: var(--space-48); }
 .ak-table__sort { all: unset; display: inline-flex; align-items: center; min-block-size: var(--size-target-pointer); gap: var(--space-inline-xs); cursor: pointer; border-radius: var(--radius-xs); }
@@ -335,7 +341,6 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 /* D-10 round-4 review fixes (DD4-10): a value that is always LTR (number, amount, email, phone, code) keeps its LTR order, but in an RTL form it
    sits on the same edge as every other field value and its label (the inline end of the LTR value is the right edge) */
 .ak-control:dir(rtl) > :is(input, textarea)[dir="ltr"], .ak-phone:dir(rtl) > input { text-align: end; }
-[dir="rtl"] .ak-phone > input { text-align: end; }
 
 /* ── One-time code (single input, segmented look) ── */
 .ak-otp { inline-size: fit-content; padding-inline: var(--space-inset-md); }
@@ -369,7 +374,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--color-text-secondary); }
 .ak-breadcrumbs li { display: inline-flex; align-items: center; gap: var(--space-4); }
 .ak-breadcrumbs li + li::before { content: ""; inline-size: var(--space-8); block-size: var(--space-8); border: solid var(--color-text-muted); border-width: var(--border-width-control) var(--border-width-control) 0 0; /* ak-lint: physical chevron from two borders; the [dir="rtl"] rule below rotates it */ transform: rotate(45deg); margin-inline: var(--space-4); }
-[dir="rtl"] .ak-breadcrumbs li + li::before { transform: rotate(-135deg); }
+.ak-breadcrumbs li + li:dir(rtl)::before { transform: rotate(-135deg); }
 .ak-breadcrumbs a { color: var(--color-text-secondary); text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: var(--size-underline-offset); }
 .ak-breadcrumbs a:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-primary); text-decoration-color: currentColor; }
 .ak-breadcrumbs [aria-current="page"] { color: var(--color-text-primary); font-weight: var(--font-weight-medium); }
@@ -432,7 +437,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-drawer__footer { padding: var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); display: grid; gap: var(--space-stack-sm); }
 @media (prefers-reduced-motion: no-preference) { .ak-drawer[open] { animation: ak-drawer-in var(--motion-duration-overlay) var(--motion-easing-enter); } }
 @keyframes ak-drawer-in { from { transform: translateX(-100%); } }
-[dir="rtl"] .ak-drawer[open] { animation-name: ak-drawer-in-rtl; }
+.ak-drawer[open]:dir(rtl):not([data-closing]) { animation-name: ak-drawer-in-rtl; } /* 1.0.1: never over the exit animation */
 @keyframes ak-drawer-in-rtl { from { transform: translateX(100%); } }
 
 /* ── Nav list (drawer + sidebar) ── */
@@ -560,6 +565,9 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-cal__day[data-today]::after { content: ""; position: absolute; inset-block-end: var(--space-4); inline-size: var(--space-4); block-size: var(--space-4); border-radius: var(--radius-full); background: currentColor; }
 .ak-cal__day[data-outside] { color: var(--color-text-muted); }
 .ak-cal__day[data-in-range] { background: var(--color-bg-selected); border-radius: 0; }
+/* 1.0.1: the high-contrast modes have no selection tint, so a day inside the range gets the dashed outline that forced colours use */
+:is([data-theme="hc"], [data-theme="hc-dark"]) .ak-cal__day[data-in-range] { outline: var(--border-width-hairline) dashed var(--color-border-selected); outline-offset: calc(var(--border-width-hairline) * -2); }
+@media (prefers-contrast: more) { :root:not([data-theme]) .ak-cal__day[data-in-range] { outline: var(--border-width-hairline) dashed var(--color-border-selected); outline-offset: calc(var(--border-width-hairline) * -2); } }
 .ak-cal [aria-selected="true"] > .ak-cal__day { background: var(--color-action-primary-bg); color: var(--color-text-on-accent); font-weight: var(--font-weight-semibold); }
 .ak-cal__day[aria-disabled="true"] { color: var(--color-text-disabled); text-decoration: line-through; cursor: not-allowed; background: none; }
 .ak-presets { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); align-content: start; min-inline-size: calc(var(--space-160) - var(--space-16)); }
@@ -701,7 +709,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-treeitem__row > .ak-icon { color: var(--color-text-muted); flex: none; }
 .ak-treeitem__toggle { inline-size: var(--density-icon-size); display: inline-grid; place-items: center; flex: none; }
 .ak-treeitem[aria-expanded="false"] > .ak-treeitem__row .ak-treeitem__toggle .ak-icon { transform: rotate(-90deg); }
-[dir="rtl"] .ak-treeitem[aria-expanded="false"] > .ak-treeitem__row .ak-treeitem__toggle .ak-icon { transform: rotate(90deg); }
+.ak-treeitem:dir(rtl)[aria-expanded="false"] > .ak-treeitem__row .ak-treeitem__toggle .ak-icon { transform: rotate(90deg); }
 .ak-treeitem[aria-expanded="false"] > [role="group"] { display: none; }
 .ak-treeitem > .ak-treeitem__row:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-treeitem[aria-selected="true"] > .ak-treeitem__row { background: var(--color-bg-selected); font-weight: var(--font-weight-semibold); }
@@ -795,7 +803,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-progress progress:not([value])::-webkit-progress-bar { background: transparent; }
 @media (prefers-reduced-motion: no-preference) { .ak-progress progress:not([value]) { animation: ak-indeterminate calc(var(--duration-loop) * 2) linear infinite; } }
 @keyframes ak-indeterminate { from { background-position: 100% 0; /* ak-lint: physical the sweep is mirrored by the [dir="rtl"] animation-direction rule below */ } to { background-position: -100% 0; /* ak-lint: physical mirrored by the [dir="rtl"] rule below */ } }
-[dir="rtl"] .ak-progress progress:not([value]) { animation-direction: reverse; } /* round 1 (D-10, DT-05): the sweep follows the reading direction */
+.ak-progress progress:not([value]):dir(rtl) { animation-direction: reverse; } /* round 1 (D-10, DT-05): the sweep follows the reading direction */
 .ak-progress[data-tone="danger"] progress::-webkit-progress-value { background: var(--color-feedback-danger-icon); }
 .ak-progress[data-tone="danger"] progress::-moz-progress-bar { background: var(--color-feedback-danger-icon); }
 .ak-ring { --ak-ring-value: 0; inline-size: var(--size-avatar-md); block-size: var(--size-avatar-md); border-radius: var(--radius-full); display: inline-grid; place-items: center;
@@ -852,7 +860,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-sidepanel__header > div > * { margin: 0; }
 .ak-sidepanel__body { flex: 1; overflow: auto; padding: var(--space-inset-md); display: grid; gap: var(--space-stack-md); align-content: start; }
 .ak-sidepanel__footer { display: flex; justify-content: flex-end; gap: var(--space-inline-sm); padding: var(--space-inset-sm) var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
-@media (prefers-reduced-motion: no-preference) { .ak-sidepanel[open] { animation: ak-side-in var(--motion-duration-overlay) var(--motion-easing-enter); } [dir="rtl"] .ak-sidepanel[open] { animation-name: ak-side-in-rtl; } }
+@media (prefers-reduced-motion: no-preference) { .ak-sidepanel[open] { animation: ak-side-in var(--motion-duration-overlay) var(--motion-easing-enter); } .ak-sidepanel[open]:dir(rtl):not([data-closing]) { animation-name: ak-side-in-rtl; } }
 @keyframes ak-side-in { from { transform: translateX(100%); } }
 @keyframes ak-side-in-rtl { from { transform: translateX(-100%); } }
 @media (max-width: {bp-md-down}) { .ak-sidepanel { inline-size: 100%; } .ak-sidepanel__footer { flex-direction: column-reverse; } .ak-sidepanel__footer > .ak-btn { inline-size: 100%; } }
@@ -969,7 +977,6 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-rate { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: var(--space-2); border: 0; margin: 0; padding: 0; }
 .ak-rate > input { position: absolute; opacity: var(--opacity-0); inline-size: var(--size-visually-hidden); block-size: var(--size-visually-hidden); }
 .ak-rate > label { display: inline-grid; place-items: center; inline-size: var(--size-target-pointer); block-size: var(--size-target-pointer); color: var(--color-border-strong); cursor: pointer; }
-[data-ak-density="touch"] .ak-rate > label, [data-ak-platform="app"] .ak-rate > label { inline-size: var(--size-target-touch); block-size: var(--size-target-touch); }
 .ak-rate > input:checked ~ label, .ak-rate > label:is(:hover, [data-ak-state="hover"]), .ak-rate > label:hover ~ label { color: var(--color-signature-text); }
 .ak-rate > input:checked ~ label .ak-icon { fill: currentColor; }
 .ak-rate > input:focus-visible + label { box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); border-radius: var(--radius-xs); }
@@ -1012,8 +1019,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-ctaband p { color: var(--color-text-inverse); opacity: var(--opacity-skeleton); }
 .ak-ctaband__actions { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); align-items: center; }
 .ak-ctaband .ak-link { color: var(--color-text-inverse); }
-.ak-ctaband .ak-btn[data-variant="primary"] { background: var(--color-bg-surface); color: var(--color-text-primary); border-color: var(--color-bg-surface); }
-.ak-ctaband .ak-btn[data-variant="primary"]:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
+.ak-ctaband .ak-btn[data-variant="primary"]:not([aria-disabled="true"]) { background: var(--color-bg-surface); color: var(--color-text-primary); border-color: var(--color-bg-surface); }
+.ak-ctaband .ak-btn[data-variant="primary"]:not([aria-disabled="true"]):is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-ctaband .ak-btn:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-border-inverse); }
 
 /* ── Newsletter + contact forms ── */
@@ -1087,7 +1094,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* ── Bottom tab bar ── */
 .ak-tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-block-size: var(--size-tabbar); padding-block-end: env(safe-area-inset-bottom);
   background: var(--color-bg-surface); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
-.ak-tabbar__item { all: unset; position: relative; display: grid; justify-items: center; align-content: center; gap: var(--space-2); min-block-size: var(--size-target-touch); color: var(--color-text-secondary); font-family: var(--font-text); font-size: var(--font-size-caption); cursor: pointer; }
+.ak-tabbar__item { all: unset; position: relative; display: grid; justify-items: center; align-content: center; gap: var(--space-2); min-block-size: max(var(--size-target-touch), var(--ak-hit, 0px)); color: var(--color-text-secondary); font-family: var(--font-text); font-size: var(--font-size-caption); cursor: pointer; }
 .ak-tabbar__item > .ak-icon { --density-icon-size: var(--size-icon-lg); }
 .ak-tabbar__item[aria-current="page"] { color: var(--color-action-primary-bg); font-weight: var(--font-weight-semibold); }
 .ak-tabbar__item[aria-current="page"] > .ak-icon { stroke-width: var(--border-width-control); }
@@ -1127,15 +1134,17 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 
 /* ── Swipe actions (always with a non-swipe path) ── */
 .ak-swipe { position: relative; display: flex; overflow: hidden; border-radius: var(--radius-card); background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default); }
-.ak-swipe__row { flex: none; inline-size: 100%; display: flex; align-items: center; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); background: var(--color-bg-surface); min-block-size: var(--size-control-touch); }
+.ak-swipe__row { box-sizing: border-box; /* 1.0.1 (DA-14): with its padding the row was wider than the list, so the menu button was cut */ flex: none; inline-size: 100%; display: flex; align-items: center; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); background: var(--color-bg-surface); min-block-size: var(--size-control-touch); }
 .ak-swipe { --ak-swipe-action: calc(var(--size-target-touch) * 1.7); } /* one action = 1.7 touch targets; two actions are revealed */
 .ak-swipe[data-open] .ak-swipe__row { transform: translateX(calc(var(--ak-swipe-action) * -2)); }
-[dir="rtl"] .ak-swipe[data-open] .ak-swipe__row { transform: translateX(calc(var(--ak-swipe-action) * 2)); }
+.ak-swipe:dir(rtl)[data-open] .ak-swipe__row { transform: translateX(calc(var(--ak-swipe-action) * 2)); }
+/* 1.0.1 (DA-14): the open row keeps its start in view, so the person sees whose row the actions change; long text wraps beside them */
+.ak-swipe[data-open] .ak-swipe__row { padding-inline-start: calc(var(--ak-swipe-action) * 2 + var(--space-inset-md)); }
 .ak-swipe__actions { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; }
 .ak-swipe__action { all: unset; display: grid; justify-items: center; align-content: center; gap: var(--space-2); inline-size: var(--ak-swipe-action); color: var(--color-text-on-accent); font-family: var(--font-text); font-size: var(--font-size-caption); cursor: pointer; }
 .ak-swipe__action[data-tone="neutral"] { background: var(--color-action-secondary-text); color: var(--color-bg-surface); }
 .ak-swipe__action[data-tone="danger"] { background: var(--color-action-destructive-bg); color: var(--color-action-destructive-text); }
-@media (prefers-reduced-motion: no-preference) { .ak-swipe__row { transition: transform var(--duration-spring-standard) var(--easing-spring-standard); } }
+@media (prefers-reduced-motion: no-preference) { .ak-swipe__row { transition-property: transform, padding; transition-duration: var(--duration-spring-standard); transition-timing-function: var(--easing-spring-standard); } }
 
 /* ── Permission priming ── */
 .ak-priming { display: grid; justify-items: center; gap: var(--space-stack-md); padding: var(--space-inset-xl) var(--space-inset-md); text-align: center; }
@@ -1200,7 +1209,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-grid thead :is(th, td) { z-index: calc(var(--z-raised) + 1); }
 .ak-grid thead :is(th, td):first-child, .ak-grid[data-frozen="2"] thead :is(th, td):nth-child(2) { z-index: calc(var(--z-raised) + 2); }
 .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { position: sticky; inset-inline-start: var(--ak-grid-col1); z-index: var(--z-raised); background: var(--color-bg-surface); box-shadow: inset calc(var(--border-width-hairline) * -1) 0 0 var(--color-border-default); }
-[dir="rtl"] .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-default); }
+.ak-grid:dir(rtl)[data-frozen="2"] :is(th, td):nth-child(2) { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-default); }
 .ak-grid[data-frozen="2"] thead :is(th, td):nth-child(2) { background: var(--color-bg-surface-sunken); }
 .ak-grid[data-frozen="2"] :is(th, td):first-child { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); box-sizing: border-box; }
 .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { inline-size: var(--ak-grid-col2); min-inline-size: var(--ak-grid-col2); max-inline-size: var(--ak-grid-col2); box-sizing: border-box; }
@@ -1212,7 +1221,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-grid__group > th { background: var(--color-bg-surface-sunken); text-align: start; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 .ak-grid__group button { all: unset; display: inline-flex; align-items: center; gap: var(--space-inline-xs); cursor: pointer; }
 .ak-grid__group button[aria-expanded="false"] .ak-icon { transform: rotate(-90deg); }
-[dir="rtl"] .ak-grid__group button[aria-expanded="false"] .ak-icon { transform: rotate(90deg); }
+.ak-grid__group button:dir(rtl)[aria-expanded="false"] .ak-icon { transform: rotate(90deg); }
 .ak-grid__group .caption { color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
 .ak-grid [role="gridcell"][data-active], .ak-grid td[data-active] { box-shadow: inset 0 0 0 var(--border-width-control) var(--color-border-selected); }
 .ak-grid [aria-colindex] { white-space: nowrap; }
@@ -1351,13 +1360,16 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 }
 
 /* ── Touch-target layer (D-10 round-2 review fixes, owner item 1: orchestrator decision; AK-CORE.md: touch targets >= 44x44 px on APP and mobile Web) ──
-   --ak-hit is 0 by default and the touch target (44 px) on a coarse pointer, at touch density and inside APP surfaces. Every standalone
+   --ak-hit is 0 by default, the touch target (44 px) on a coarse pointer, at touch density and on Web and Admin below 768 px, and the APP control
+   size (48 px) inside APP surfaces. Every standalone
    control below grows its own box to at least --ak-hit, so hit areas never reach into a neighbour; rows and lists grow instead.
    Links inside running text keep their line box (WCAG 2.5.8 inline exception); a link that stands on its own uses data-standalone.
    min-inline-size falls back to auto (not 0), so a flex item never shrinks below its content when --ak-hit is unset. */
-[data-ak-density="touch"], [data-ak-platform="app"] { --ak-hit: var(--size-target-touch); }
+[data-ak-density="touch"] { --ak-hit: var(--size-target-touch); }
 @media (pointer: coarse) { :root { --ak-hit: var(--size-target-touch); } }
-@media (max-width: {bp-md-down}) { :is([data-ak-platform="web"], [data-ak-platform="admin"]):not([data-ak-density]) { --ak-hit: var(--size-target-touch); } } /* mobile Web takes touch density (tokens.css) */
+@media (max-width: {bp-md-down}) { :is([data-ak-platform="web"], [data-ak-platform="admin"]) { --ak-hit: var(--size-target-touch); } } /* 1.0.1: also with an explicit data-ak-density, which sets the visual density (tokens.css), not the minimum target */
+/* 1.0.1: ratings, checks, switches and links too, not only buttons; last, so it also wins over the coarse-pointer rule when the platform is set on <html> */
+[data-ak-platform="app"], [data-ak-platform="app"] [data-ak-density] { --ak-hit: var(--size-control-touch); }
 .ak-btn { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); min-inline-size: var(--ak-hit, auto); }
 .ak-iconbtn { inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); block-size: max(var(--density-control-height), var(--ak-hit, 0px)); flex-shrink: 0; }
 .ak-tab { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); min-inline-size: var(--ak-hit, auto); flex-shrink: 0; }
@@ -1379,13 +1391,13 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-check:not(:has(> :not(input))) { min-inline-size: var(--ak-hit, auto); justify-content: center; }
 .ak-switch:not(:has(> :not(.ak-switch__track))) { min-inline-size: var(--ak-hit, auto); justify-content: center; }
 .ak-card:has(> .ak-card__select) { padding-inline-end: max(calc(var(--space-inset-md) + var(--size-mark) + var(--space-8)), calc(var(--space-inset-sm) + var(--ak-hit, 0px) + var(--space-8))); }
-.ak-link[data-standalone] { min-block-size: var(--ak-hit, 0px); }
-.ak-breadcrumbs a, .ak-footer a { display: inline-flex; align-items: center; justify-content: flex-start; min-block-size: var(--ak-hit, 0px); min-inline-size: var(--ak-hit, auto); } /* D-10 round-3 review fixes (DD3-06): a short label keeps the text edge of its column */
+.ak-link[data-standalone] { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); } /* 1.0.1: at least 24 px on a fine pointer, 44 or 48 px in a touch context, both ways */
+.ak-breadcrumbs a, .ak-footer a { display: inline-flex; align-items: center; justify-content: flex-start; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); } /* D-10 round-3 review fixes (DD3-06): a short label keeps the text edge of its column */
 .ak-errsum a { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
-.ak-msg__sources a { min-block-size: var(--ak-hit, 0px); box-sizing: border-box; }
-.ak-chat__suggest > button { display: inline-flex; align-items: center; min-block-size: var(--ak-hit, 0px); box-sizing: border-box; }
-.ak-topnav__brand { min-block-size: var(--ak-hit, 0px); align-content: center; }
-.ak-table :is(th, td) a.ak-id { display: inline-flex; align-items: center; min-block-size: var(--ak-hit, 0px); }
+.ak-msg__sources a { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); box-sizing: border-box; }
+.ak-chat__suggest > button { display: inline-flex; align-items: center; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); box-sizing: border-box; }
+.ak-topnav__brand { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); align-content: center; }
+.ak-table :is(th, td) a.ak-id { display: inline-flex; align-items: center; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
 .ak-check { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
 .ak-switch { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
 .ak-slider__track { block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
@@ -1410,7 +1422,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 } /* side by side only from 768 px; below it the popover is a column */
 /* a coarse pointer gets the touch-density shapes of the parts whose touch layout differs from a plain size change */
 @media (pointer: coarse) { .ak-check { align-items: center; } }
-@media (max-width: {bp-md-down}) { :is([data-ak-platform="web"], [data-ak-platform="admin"]):not([data-ak-density]) .ak-check { align-items: center; } }
+@media (max-width: {bp-md-down}) { :is([data-ak-platform="web"], [data-ak-platform="admin"]) .ak-check { align-items: center; } }
 /* ── D-10 round-3 review fixes — forced colours for every control reset with `all: unset` (Codex P2-01/P2-02) ──
    The shared ring is a box-shadow, which forced colours drop, so each reset control states its system-colour outline here (the build fails if
    a reset control has no :focus-visible rule or is missing from this block). Controls inside a clipping or tightly packed parent draw it inside
@@ -1441,8 +1453,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   .ak-switch[aria-disabled="true"][aria-checked="true"] .ak-switch__track { background: GrayText; border-color: GrayText; }
   .ak-switch[aria-disabled="true"][aria-checked="true"] .ak-switch__thumb { background: Canvas; }
   /* Pressed toggles (DD5-07: IconButton, ButtonGroup; also the password reveal and range presets): the selected-item system pair */
-  [aria-pressed="true"]:not([aria-disabled="true"], :disabled) { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; border-color: SelectedItemText; }
-  [aria-pressed="true"]:not([aria-disabled="true"], :disabled) * { color: inherit; }
+  /* 1.0.1: AK controls only (a host page's own toggles are left alone), and !important because a component's own pressed rule (.ak-btngroup > .ak-btn) is more
+     specific while forced-color-adjust: none keeps its author colours */
+  :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled) { forced-color-adjust: none; background: SelectedItem !important; color: SelectedItemText !important; border-color: SelectedItemText !important; }
+  :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled) * { color: inherit; }
   /* Checked radio (the dot is a background) and checkbox: Highlight box with a HighlightText mark */
   .ak-check > input:is(:checked, :indeterminate) { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
   .ak-check > input[type="radio"]:checked::after { forced-color-adjust: none; background: HighlightText; }
