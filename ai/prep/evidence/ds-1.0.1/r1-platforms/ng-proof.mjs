@@ -1,21 +1,11 @@
 // Behaviour proof for the Angular kit: the ngc output of the kit runs in Chromium through an import map. usage: node ng-proof.mjs <distDir> <platforms/angular> <package.json of a folder with playwright installed>
-import { createServer } from 'node:http';
-import { readFileSync, existsSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { kit, selfTest, serve } from './ng-server.mjs';
 const NM = resolve(process.argv[3], 'node_modules');
 const { chromium } = createRequire(resolve(process.argv[4]))('playwright');
 const DIST = process.argv[2];
-const imports = {};
-for (const p of ['@angular/core', '@angular/common', '@angular/compiler', '@angular/platform-browser', '@angular/forms', '@angular/cdk', 'rxjs', 'tslib']) {
-  const pkg = JSON.parse(readFileSync(join(NM, p, 'package.json'), 'utf8'));
-  for (const [k, v] of Object.entries(pkg.exports ?? {})) {
-    if (k.includes('*') || k.endsWith('.json')) continue;
-    const pick = (x) => typeof x === 'string' ? x : x ? pick(x.es2015 ?? x.module ?? x.import ?? x.default) : null;
-    const f = pick(v); if (f && /\.m?js$/.test(f)) imports[p + k.slice(1)] = `/nm/${p}/${f.replace(/^\.\//, '')}`;
-  }
-}
-imports['kit'] = '/kit/public-api.js';
+const { imports, files } = kit(DIST, NM);
 const app = String.raw`
 import '@angular/compiler';
 import { Component, signal, APP_ID, LOCALE_ID, PLATFORM_ID, Injector, createEnvironmentInjector, ViewEncapsulation, inject } from '@angular/core';
@@ -35,6 +25,8 @@ async function mount(template, fields = {}, opts = {}) {
 }
 const TABS = '<button id="before">b</button><ak-tabs label="L" [selected]="sel()" (selectedChange)="sel.set($event)"><ak-tab label="One">P1</ak-tab><ak-tab label="Two" [active]="ov()">P2</ak-tab><ak-tab label="Three">P3</ak-tab></ak-tabs><button id="after">a</button>';
 window.T = {
+  list: (sel, n, o = {}) => mount('<button id="before">b</button><ak-tabs label="L" ' + (o.field ? '[(selected)]="field"' : '[selected]="sel()" (selectedChange)="log.push($event); sel.set($event)"') + '>@for (x of xs(); track x) { <ak-tab [label]="x">{{ x }}</ak-tab> }</ak-tabs>', { sel: signal(sel), field: sel, xs: signal(['A', 'B', 'C', 'D'].slice(0, n)), log: [] }),
+  anchor: (attrs) => mount('<button id="before">b</button><a akButton id="x" ' + (attrs ?? '') + ' [attr.href]="href()" [busy]="busy()" (click)="n = n + 1" (pressed)="p = p + 1">x</a><button id="after">a</button>', { href: signal(null), busy: signal(false), n: 0, p: 0 }),
   tabs: (s, o = {}) => mount(TABS, { sel: signal(s), ov: signal(false) }, o.shadow ? { enc: ViewEncapsulation.ShadowDom } : {}),
   toast: () => mount('@if (on()) { <ak-toast-region /> }', { on: signal(false) }),
   anchors: () => mount('<a akButton id="bad">x</a><a akButton id="good" href="#x">y</a><button akButton>z</button>'),
@@ -51,22 +43,12 @@ window.T = {
 window.mount2 = () => mount('<ak-text-field label="L" [formControl]="fc" />', { fc: new FormControl('ab') });
 window.ready = true;`;
 const html = `<!doctype html><html lang="en"><body><div id="out"></div><script type="importmap">${JSON.stringify({ imports })}</script><script type="module" src="/app.js"></script></body></html>`;
-const server = createServer((q, r) => {
-  const u = decodeURIComponent(new URL(q.url, 'http://x').pathname);
-  if (u === '/') { r.setHeader('content-type', 'text/html'); return r.end(html); }
-  r.setHeader('content-type', 'text/javascript');
-  if (u === '/app.js') return r.end(app);
-  let f = u.startsWith('/nm/') ? join(NM, u.slice(4)) : u.startsWith('/kit/') ? join(DIST, u.slice(5)) : null;
-  if (f && !existsSync(f) && existsSync(f + '.js')) f += '.js';
-  if (!f || !existsSync(f) || !statSync(f).isFile()) { r.statusCode = 404; return r.end(); }
-  r.end(readFileSync(f));
-}).listen(0);
-await new Promise((r) => server.once('listening', r));
+const srv = await serve(files, new Map([['/', ['text/html', html]], ['/app.js', ['text/javascript', app]]])); const { server } = srv;
 const browser = await chromium.launch();
 const page = await browser.newPage();
 const logs = []; page.on('console', (m) => logs.push(m.text())); page.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
 await page.clock.install();
-await page.goto(`http://localhost:${server.address().port}/`);
+await page.goto(srv.origin + '/');
 try { await page.waitForFunction(() => window.ready, null, { timeout: 15000 }); } catch (e) { console.log(logs.join('\n')); await browser.close(); server.close(); process.exit(2); }
 let bad = 0;
 const settle = async () => { await page.clock.runFor(50); await page.evaluate(() => window.app.whenStable()); };
@@ -173,6 +155,74 @@ for (const [loc, want] of [[null, ['Notifications', 'Dismiss notification', '(op
   await page.evaluate((l) => T.locale(l), loc); await page.evaluate(() => { h.toasts.show('info', 'x'); }); await settle();
   const got = [await page.locator('ak-toast-region').getAttribute('aria-label'), await page.locator('.ak-iconbtn').getAttribute('aria-label'), (await page.locator('label span').textContent()).trim()];
   check('P3-15', `defaults for LOCALE_ID ${loc ?? 'default'}`, got.join('|') === want.join('|'), got);
+});
+await selfTest(srv, check);
+// DS102B-12: an anchor without href
+const anchorState = () => page.evaluate(() => { const e = document.getElementById('x'); return [e.getAttribute('role'), e.getAttribute('tabindex'), h.p, h.n].join(); });
+const keysOn = async () => { await page.locator('#before').focus(); await page.keyboard.press('Tab'); const reached = await active() === 'x'; await page.keyboard.press('Enter'); await page.keyboard.press('Space'); await settle(); return reached; };
+await run('DS102B-12', async () => {
+  await page.evaluate(() => T.anchor()); await settle(); const r = await keysOn(); let st = await anchorState(); check('DS102B-12', 'no href: in the tab order, Enter and Space activate once each', r && st === 'button,0,2,2', { r, st });
+  await page.evaluate(() => h.busy.set(true)); await settle(); await keysOn(); await page.locator('#x').click(); st = await anchorState(); check('DS102B-12', 'busy blocks keys and pointer', st === 'button,0,2,2', st);
+  await page.evaluate(() => { h.busy.set(false); h.href.set('#here'); }); await settle(); st = await anchorState(); check('DS102B-12', 'href set later: link semantics again', st === ',,2,2', st);
+  await page.locator('#before').focus(); await page.keyboard.press('Tab'); await page.keyboard.press('Space'); await settle(); const sp = await anchorState(); await page.keyboard.press('Enter'); await settle(); const en = await anchorState();
+  check('DS102B-12', 'with href: Space does nothing, Enter follows the link once', sp === ',,2,2' && en === ',,3,3' && await page.evaluate(() => location.hash) === '#here', { sp, en });
+  await page.evaluate(() => document.getElementById('x').removeAttribute('href')); await settle(); const r2 = await keysOn(); st = await anchorState(); check('DS102B-12', 'href removed from the element after render: works by keyboard', r2 && st === 'button,0,5,5', { r2, st });
+});
+await run('DS102B-12', async () => {
+  await page.evaluate(() => T.anchor('role="link"')); await settle(); const r = await keysOn(); const st = await anchorState(); check('DS102B-12', 'own role="link" is kept: Enter only', r && st === 'link,0,1,1', { r, st });
+});
+await run('DS102B-12', async () => {
+  await page.evaluate(() => T.anchor('role="button" tabindex="0" (keydown.enter)="p = p + 100"')); await settle(); const r = await keysOn(); const st = await anchorState(); check('DS102B-12', 'own tabindex and key handler: kept, and no second activation', r && st === 'button,0,100,0', { r, st });
+  await page.evaluate(() => h.href.set('#y')); await settle(); const st2 = await anchorState(); check('DS102B-12', 'own attributes stay when href comes', st2.startsWith('button,0'), st2);
+});
+await run('DS102B-12', async () => {
+  await page.evaluate(() => T.anchor('aria-disabled="true"')); await settle(); await page.locator('#before').focus(); await page.keyboard.press('Tab'); const a = await active(); await page.locator('#x').click({ force: true }); const st = await anchorState(); check('DS102B-12', 'aria-disabled: not in the tab order and no pointer activation', a === 'after' && st === ',,0,0', { a, st });
+});
+// R2-P3-05: the index follows the tabs
+for (const field of [false, true]) await run('R2-P3-05', async () => {
+  await page.evaluate((f) => T.list(2, 3, { field: f }), field); await settle(); const state = () => page.evaluate((f) => [f ? h.field : h.sel(), [...document.querySelectorAll('[role=tab]')].findIndex((e) => e.getAttribute('aria-selected') === 'true'), [...document.querySelectorAll('[role=tabpanel]')].filter((e) => !e.hidden).length].join(), field);
+  const how = field ? 'plain field' : 'signal'; await page.evaluate(() => h.xs.set(['A', 'B'])); await settle(); let st = await state(); check('R2-P3-05', `${how}: last tab removed, model and tab agree`, st === '1,1,1', st);
+  await page.evaluate(() => h.xs.set(['A', 'B', 'E'])); await settle(); st = await state(); check('R2-P3-05', `${how}: a new tab does not take the selection`, st === '1,1,1', st);
+  await page.evaluate(() => h.xs.set([])); await settle(); await page.evaluate(() => h.xs.set(['A', 'B', 'C'])); await settle(); st = await state(); check('R2-P3-05', `${how}: the index waits while there are no tabs`, st === '1,1,1', st);
+});
+await run('R2-P3-05', async () => {
+  await page.evaluate(() => T.list(2, 0)); await settle(); await page.evaluate(() => h.xs.set(['A', 'B', 'C'])); await settle(); const r = await page.evaluate(() => [h.sel(), h.log.length].join()); check('R2-P3-05', 'tabs that load later keep the requested index without an event', r === '2,0', r);
+});
+for (const [hostDir, listDir, want] of [['ltr', 'rtl', 0], ['rtl', 'ltr', 2]]) await run('R2-P3-09', async () => {
+  await page.evaluate(() => T.list(1, 3)); await settle(); await page.evaluate(([a, b]) => { document.querySelector('ak-tabs').dir = a; document.querySelector('[role=tablist]').dir = b; }, [hostDir, listDir]);
+  await page.locator('[role=tab]').nth(1).focus(); await page.keyboard.press('ArrowRight'); const i = await page.evaluate(() => [...document.querySelectorAll('[role=tab]')].indexOf(document.activeElement)); check('R2-P3-09', `host ${hostDir}, list ${listDir}: ArrowRight goes to ${want}`, i === want, i);
+});
+await run('R2-P3-10', async () => {
+  await page.evaluate(() => T.list(1, 3)); await settle(); await page.locator('[role=tab]').nth(1).focus();
+  const r = await page.evaluate(() => { const e0 = document.activeElement; const bad = []; for (const m of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter']) { const e = new KeyboardEvent('keydown', { key, [m]: true, bubbles: true, cancelable: true }); e0.dispatchEvent(e); if (e.defaultPrevented || document.activeElement !== e0) bad.push(m + key); e0.focus(); } return bad; });
+  check('R2-P3-10', 'keys with a modifier are left to the browser', r.length === 0, r); await page.keyboard.press('ArrowLeft'); check('R2-P3-10', 'plain ArrowLeft still moves', (await active()) === 'A', await active());
+});
+// toasts
+await run('R2-P3-08', async () => {
+  await page.evaluate(async () => { await T.toast(); h.on.set(true); h.id = h.toasts.show('info', 'x', undefined, 20000); }); await settle(); const t = page.locator('.ak-toast');
+  await page.clock.runFor(12000); await t.dispatchEvent('mouseenter'); await page.clock.runFor(60000); await t.dispatchEvent('mouseleave'); await page.clock.runFor(7000); await settle(); const a = await toastCount(); await page.clock.runFor(1500); await settle(); const b = await toastCount();
+  check('R2-P3-08', 'after a pause at 12 of 20 s it closes about 8 s later', a === 1 && b === 0, { a, b });
+});
+await run('R2-P3-08', async () => {
+  await page.evaluate(async () => { await T.toast(); h.on.set(true); h.toasts.show('info', 'x'); }); await settle(); const t = page.locator('.ak-toast');
+  await page.clock.runFor(9500); await t.dispatchEvent('mouseenter'); await page.clock.runFor(5000); await t.dispatchEvent('mouseleave'); await page.clock.runFor(2500); await settle(); const a = await toastCount(); await page.clock.runFor(800); await settle(); const b = await toastCount();
+  check('R2-P3-08', 'a pause at 9.5 of 10 s leaves 3 s', a === 1 && b === 0, { a, b });
+});
+await run('R2-P3-08', async () => {
+  const r = await page.evaluate(async () => {
+    await T.toast(); h.on.set(true); const id = h.toasts.show('info', 'x', { label: 'Undo', run() {} }); await app.whenStable(); const b = document.querySelector('.ak-toast button'); b.focus(); const item = h.toasts.items()[0];
+    let n = 0; const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => { if (ms >= 1000) n++; return st(f, ms, ...a); };
+    h.toasts.dismiss(id); document.querySelector('.ak-toast')?.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); h.toasts.resume(item); window.setTimeout = st; return n;
+  }); check('R2-P3-08', 'focusout or resume after a dismissal starts no timer', r === 0, r);
+});
+await run('R2-P3-06', async () => {
+  await page.evaluate(async () => { await T.toast(); h.on.set(true); window.n = 0; h.toasts.show('info', 'x', { label: 'Undo', run: () => window.n++ }, 2147483647); }); await settle(); await page.clock.fastForward(86_400_000); await settle();
+  await page.locator('.ak-toast button').first().click(); await settle(); check('R2-P3-06', 'the documented largest timeout keeps the action after a day', await page.evaluate(() => window.n) === 1 && await toastCount() === 0);
+});
+for (const tone of ['info', 'danger']) await run('R2-N1', async () => {
+  await page.evaluate(async (t) => { await T.toast(); h.on.set(true); window.esc = 0; document.body.onkeydown = () => { window.esc++; }; h.toasts.show(t, 'one'); h.toasts.show(t, 'two'); }, tone); await settle();
+  await page.locator('.ak-toast button').first().focus(); await page.keyboard.press('Escape'); await settle(); const left = await page.locator('.ak-toast').allTextContents(); const esc = await page.evaluate(() => { document.body.onkeydown = null; return window.esc; });
+  check('R2-N1', `Escape closes the focused ${tone} toast only and goes no further`, left.length === 1 && left[0].includes('two') && esc === 0, { left, esc });
 });
 console.log(`chromium ${browser.version()}; failed: ${bad}`);
 await browser.close(); server.close(); process.exit(bad ? 1 : 0);
