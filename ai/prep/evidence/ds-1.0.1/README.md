@@ -11,6 +11,7 @@ full gate (A3.6), the independent reviews (A3.7) and the owner's approval (A3.8)
 | `r1-source/` | Checks of the round-1 fixes in source, CSS and tools; its `README.md` says what did not run. The other folders and files here are from before round 1 |
 | `r2-source/` | Checks of the round-2 fixes in source, CSS and documents |
 | `r2-platforms/` | Checks of the round-2 fixes in the platform kits |
+| `commit-map.md` | The reports name commits from before the branch was moved; this table gives the new ones |
 | `r2-merge/` | Checks of the merged round-2 candidate: the runner on the cards with findings, and the negative tests |
 | `focused-qa/` | QA runner on the 58 changed cards: four modes, three densities, both directions, 320 to 1280 px; Slider plural forms in the browser |
 | `build-twice.txt` | Two builds give the same files; the checksum list matches |
