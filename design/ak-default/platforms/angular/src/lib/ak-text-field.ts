@@ -14,7 +14,7 @@ import { akText } from './locale';
   template: `
     <div class="ak-field">
       <label class="ak-field__label label" [attr.for]="inputId">{{ label() }}@if (optional()) {<span> {{ optionalText() }}</span>}</label>
-      <div class="ak-control" [attr.data-invalid]="error() ? '' : null">
+      <div class="ak-control" [attr.data-invalid]="error() ? '' : null" [attr.data-disabled]="disabled() ? '' : null">
         <input #control [id]="inputId" [type]="type()" [attr.autocomplete]="autocomplete()" [attr.inputmode]="inputmode()"
                [attr.dir]="ltr() ? 'ltr' : null" [value]="value()" [disabled]="disabled()" [readOnly]="readonly()"
                [attr.aria-invalid]="error() ? 'true' : null" [attr.aria-describedby]="describedBy()"

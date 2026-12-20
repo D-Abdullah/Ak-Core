@@ -38,14 +38,14 @@ export class AkCheckbox implements ControlValueAccessor {
 
 /**
  * Switch: takes effect immediately (no Save button). The label says what happens and where;
- * the hint names the place it acts on (ui-ux-form toggles).
+ * the hint names the place it acts on (ui-ux-form toggles). `aria-disabled` beside the native state gives the disabled colours (R3-PLAT-N1).
  */
 @Component({
   selector: 'ak-switch',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AkSwitch), multi: true }],
   template: `
-    <button type="button" class="ak-switch body-md" role="switch" [attr.aria-checked]="on()" [disabled]="disabled()" [attr.aria-labelledby]="labelId" [attr.aria-describedby]="hint() ? hintId : null" (click)="flip()" (blur)="onTouched()">
+    <button type="button" class="ak-switch body-md" role="switch" [attr.aria-checked]="on()" [disabled]="disabled()" [attr.aria-disabled]="disabled() ? 'true' : null" [attr.aria-labelledby]="labelId" [attr.aria-describedby]="hint() ? hintId : null" (click)="flip()" (blur)="onTouched()">
       <span class="ak-switch__track"><span class="ak-switch__thumb"></span></span>
       <span class="ak-check__text"><span [id]="labelId">{{ label() }}</span>@if (hint()) {<span class="ak-check__hint caption" [id]="hintId">{{ hint() }}</span>}</span>
     </button>`,

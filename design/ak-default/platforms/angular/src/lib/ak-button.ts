@@ -17,6 +17,8 @@ export type AkButtonSize = 'sm' | 'md' | 'lg';
  * switches such an anchor off: it stays a button for assistive technology, without a tab stop and without activation, also for a click
  * from before hydration (R2-DS102B-12, R3 P3-01). A server render has the role and the tab stop too; a key pressed before hydration is
  * lost, so this is one more reason to use a `<button>` (R3 P3-02).
+ * A native `disabled` also gets aria-disabled="true", which the component CSS needs for the disabled colours; not while busy, because busy
+ * keeps the normal colours (R3-PLAT-N1). The kit reads `disabled` of the button itself, not of a fieldset around it.
  * Prefer `disabled` only while submitting; otherwise keep the button enabled and show what is missing (ui-ux-form).
  */
 @Directive({
@@ -40,7 +42,8 @@ export class AkButton implements AfterViewChecked {
   readonly pressed = output<Event>();
   private readonly guarded = new WeakSet<Event>();
   private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly anchor = this.host.tagName === 'A' ? actionAnchor(this.host, inject(PLATFORM_ID) === 'server') : null;
+  private readonly own = addedAttributes(this.host, inject(PLATFORM_ID) === 'server');
+  private readonly anchor = this.host.tagName === 'A' ? actionAnchor(this.host, this.own) : null;
 
   constructor() {
     const host = this.host; const destroyRef = inject(DestroyRef);
@@ -57,7 +60,7 @@ export class AkButton implements AfterViewChecked {
 
   /** Runs after all bindings of the host, also in a server render and before Angular replays early clicks. */
   ngAfterViewChecked(): void {
-    this.anchor?.sync();
+    if (this.anchor) this.anchor.sync(); else this.own.put('aria-disabled', this.host.hasAttribute('disabled') && !this.busy());
     // Angular finds the target of a replayed click through these attributes of its server render (22.3.2); without them a blocked host gets none (R2-P3-02).
     if (this.blocked()) { this.host.removeAttribute('jsaction'); this.host.removeAttribute('ngb'); }
   }
@@ -74,24 +77,33 @@ const isOff = (host: HTMLElement): boolean => host.getAttribute('aria-disabled')
 
 /** In a server render: the names of the attributes that the kit added, so that the client does not take them for the author's own. */
 const ADDED = 'data-ak-added';
+const VALUES = { role: 'button', tabindex: '0', 'aria-disabled': 'true' } as const;
+type Added = { has: (name: keyof typeof VALUES) => boolean; put: (name: keyof typeof VALUES, on: boolean) => void };
+
+/** Attributes that the kit adds to a host and takes away again. An attribute of the author is never changed. */
+function addedAttributes(host: HTMLElement, server: boolean): Added {
+  const added = new Set(host.getAttribute(ADDED)?.split(' ') ?? []); host.removeAttribute(ADDED);
+  return {
+    has: (name) => added.has(name),
+    put: (name, on) => {
+      if (added.has(name) && host.getAttribute(name) !== VALUES[name]) added.delete(name); // the host took the attribute over
+      if (on && !host.hasAttribute(name)) { host.setAttribute(name, VALUES[name]); added.add(name); }
+      else if (!on && added.delete(name)) host.removeAttribute(name);
+      if (server) { if (added.size) host.setAttribute(ADDED, [...added].join(' ')); else host.removeAttribute(ADDED); }
+    },
+  };
+}
 
 /** Button semantics for an anchor for as long as it has no href. `sync` decides again; `connect` (browser) adds the keys, follows every later change of the attributes and returns the clean-up. */
-function actionAnchor(host: HTMLElement, server: boolean): { sync: () => void; connect: () => () => void } {
-  const added = new Map<string, string>(); let live = false; let warned = false;
-  for (const name of host.getAttribute(ADDED)?.split(' ') ?? []) added.set(name, name === 'role' ? 'button' : '0');
-  host.removeAttribute(ADDED);
+function actionAnchor(host: HTMLElement, own: Added): { sync: () => void; connect: () => () => void } {
+  let live = false; let warned = false;
   const sync = (): void => {
     const role = isAction(host); const stop = role && !isOff(host); // switched off it is still a button, but not a tab stop
-    for (const [name, value, on] of [['role', 'button', role], ['tabindex', '0', stop]] as const) {
-      if (added.has(name) && host.getAttribute(name) !== value) added.delete(name); // the host took the attribute over
-      if (on && !host.hasAttribute(name)) { host.setAttribute(name, value); added.set(name, value); }
-      else if (!on && added.delete(name)) host.removeAttribute(name);
-    }
-    if (server) { if (added.size) host.setAttribute(ADDED, [...added.keys()].join(' ')); else host.removeAttribute(ADDED); }
+    own.put('role', role); own.put('tabindex', stop);
     if (stop && live && !warned && isDevMode()) { warned = true; console.warn('AK Default: <a akButton> without href works as a button. Use <button akButton> for an action, or add href / routerLink for navigation. If you set tabindex yourself, handle Enter and Space too.', host); }
   };
   const onKey = (e: KeyboardEvent): void => {
-    if (e.target !== host || e.defaultPrevented || !added.has('tabindex') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target !== host || e.defaultPrevented || !own.has('tabindex') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key !== 'Enter' && (e.key !== ' ' || host.getAttribute('role') === 'link')) return;
     e.preventDefault(); if (!e.repeat) host.click(); // through the guard, so busy holds
   };
@@ -108,8 +120,12 @@ function actionAnchor(host: HTMLElement, server: boolean): { sync: () => void; c
   selector: 'button[akIconButton]',
   host: { class: 'ak-iconbtn', '[attr.aria-label]': 'label()', '[attr.data-variant]': 'variant()', '[attr.data-size]': 'size() === "md" ? null : size()' },
 })
-export class AkIconButton {
+export class AkIconButton implements AfterViewChecked {
   readonly label = input.required<string>();
   readonly variant = input<'ghost' | 'secondary' | 'primary'>('ghost');
   readonly size = input<AkButtonSize>('md');
+  private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly own = addedAttributes(this.host, inject(PLATFORM_ID) === 'server');
+  /** The disabled colours, as in AkButton (R3-PLAT-N1). */
+  ngAfterViewChecked(): void { this.own.put('aria-disabled', this.host.hasAttribute('disabled')); }
 }
