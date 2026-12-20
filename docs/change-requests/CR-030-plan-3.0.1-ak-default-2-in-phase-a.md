@@ -1,0 +1,96 @@
+# CR-030 — Plan 3.0.1: AK Default 2.0 inside phase A, and the corrections of the Codex review
+
+| Field | Value |
+|---|---|
+| ID | CR-030 |
+| Title | Plan version 3.0.1: the parallel track T-DS becomes phase A4, phase B starts after it; nine corrections from the Codex review of plan 3.0.0 |
+| Date | 2026-12-20 |
+| Author (agent) | Claude (Phase A session S2) |
+| Status | PROPOSED — waits for the owner's decision. `APPROVED` is set by the owner only |
+| Class | process |
+| Sources | PD-022, PD-024, PD-026, PD-027, PD-030, PD-031, PD-032 (owner decisions of 2026-12-20 in `ai/prep/DECISIONS.md`); findings MP-001 to MP-009 of `ai/prep/reviews/codex-review-20261220T045357Z-207366.json`, triaged in `ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md` |
+| Impacted IDs | Plan header, sections 0, 6 (T2.5, T3.2, T3.3, AK6 and AK7 entry), 8, 9, 11 to 19. Replaced: MP-D-01, track T-DS, DS2.1 to DS2.6, B0.2. New: phase A4 with A4.0 to A4.6, tasks A0.4, A1.5b, A2.9, decisions MP-D-03 to MP-D-05, risks PR-17 and PR-18. Closed: DD-07, DD-12 |
+
+## 1. Reason
+
+**Part 1, the owner's decisions.** Plan 3.0.0 puts AK Default 2.0 on a track beside phases B and C, released before AK6 (MP-D-01, PD-019). On 2026-12-20 the owner decided that AK Default is finished inside phase A (PD-022), that phase B starts after it (PD-032) and that 1.0.1 ships with zero open findings (PD-031). The plan contradicts these decisions until it changes.
+
+**Part 2, the review.** The Codex review of plan 3.0.0 (task A0.4) found eight major problems and one minor one. All nine were checked against the plan and accepted. No blocker was found.
+
+## 2. Changes
+
+One file changes: `AK-Core-Master-Implementation-Plan.md`. The pull request applies each part in its own commit, so the owner can take part 1 without part 2:
+
+| Part | Commit subject |
+|---|---|
+| 1 | `docs(plan): move AK Default 2.0 into phase A (CR-030 part 1)` |
+| 2 | `docs(plan): apply the nine review corrections (CR-030 part 2)` |
+
+Format note (deviation from `README.md` item 3, as in CR-028): the diff is not repeated here, because the two commits are the diff. Every change of meaning is listed below.
+
+### 2.1 Part 1: AK Default 2.0 becomes phase A4
+
+| Location | 3.0.0 | 3.0.1 |
+|---|---|---|
+| Header | Version 3.0.0 | Version 3.0.1. The number 3.1 stays reserved for the baseline of task B6 |
+| Section 0, phase table, diagram, rule 1 | T-DS beside B and C; order A0 → A1 → A2 → A3 | Phase A4 after A3; order A0 → A1 → A2 → A3 → A4 → B |
+| Section 0, decisions | MP-D-01 | MP-D-01 marked as replaced; MP-D-03 (2.0 inside phase A), MP-D-04 (zero open findings), MP-D-05 (start of phase B and of client projects) added |
+| AK6 entry | 2.0 released (MP-D-01) | The same rule, source MP-D-03 |
+| Section 8 | — | PR-11 names the A4 batches; PR-17 (A4 delays what follows) and PR-18 (phase B contradicts 2.0) added |
+| Section 9 | DD-07 closed by MP-D-01; DD-12 open | DD-07 closed by MP-D-03; DD-12 closed by MP-D-04 |
+| Section 12 | — | Tasks A0.4, A1.5b and A2.9 added. They carry PD-024, PD-026 and PD-027 |
+| A3.1 | Negative test with `role="button"` | Negative test with a role that the selector misses today. `design/ak-default/qa/run.ts` line 151 already contains `[role=button]`, so the old test would pass without the fix |
+| A3.3, A3.7 | No critical or high finding open | No finding open |
+| A3.10 | The owner decides where K-08 and the fonts go | They go to A4 (PD-022) |
+| B0.2 | Codex review of the R&D files | Replaced by A0.4; each cluster answers the findings handed to it |
+| Section 16 | Track T-DS, tasks DS2.1 to DS2.6 | Phase A4, tasks A4.1 to A4.6: the same tasks in the same order, plus A4.0 (this change request). The owner approves each batch before the next one |
+| Sections 17, 18 | RP-15 cites MP-D-01; T-DS runs in parallel | RP-15 cites MP-D-03; A4 moves the start of AK0 |
+
+### 2.2 Part 2: corrections of the Codex review
+
+| Finding | Severity | Location | Correction |
+|---|---|---|---|
+| MP-001 | major | Rule 1 of section 0, A2.5 | The leaked token and the signing key come first and wait for nothing |
+| MP-002 | major | A1.4 | The search for removed paths leaves out the tidy records, which must keep those paths |
+| MP-003 | major | T2.5, T3.2, T3.3 | The agent drafts; the owner applies the protected files |
+| MP-004 | major | S1b.4 | Agents that start by a trigger wait for the accepted isolation ADR (B5) |
+| MP-005 | major | Exit of section 14 | A second valid exit: attended operation, when a review can run only on the owner's machine |
+| MP-006 | major | AK7 entry | `BACKEND_REVIEWED` and `DESIGN_APPROVED` must exist before the frontend plan |
+| MP-007 | major | RP-04, RP-15, section 15 rule 2 | RP-15 is checked in two steps. RP-04 starts with a release check; deployment follows when the staging server exists |
+| MP-008 | major | Section 17 | A proof must pass. A failed proof keeps phase D open unless the owner accepts it by name |
+| MP-009 | minor | Entry of section 14 | A read-only check names the leftover files; the owner removes them |
+
+## 3. Impact
+
+- **Order.** Phase B, CP-5 and AK0 start later, by the full length of A4. In 3.0.0 that work ran beside them.
+- **Duration.** A4 is not sized. Task A4.1 gives the estimate, and the owner sees it before the build of 2.0 starts. The build forecast of section 18 does not change.
+- **Phase B.** 2.0 is released before the clusters CR-RD-06, CR-RD-11 and CR-RD-14 are decided. CR-031 records the assumptions and their triggers.
+- **CP-5.** It stays at B7 and keeps its content.
+- **AK6.** Its entry rule does not change. The design pipeline and the pages stay in AK6.
+- **Other documents.** None of the nine specification documents names the track T-DS. CR-028 and the review of 3.0.0 name it as history and are not edited.
+- **Effort of this change.** The plan text is done on the branch.
+
+## 4. Risk and rollback
+
+- Risk: A4 takes long and holds back everything after it (PR-17). Mitigation: the estimate comes before the build, and the owner can reduce the scope at A4.1.
+- Risk: a later phase B decision contradicts 2.0 (PR-18). Mitigation: named assumptions with triggers.
+- Rollback: revert the two commits. Version 3.0.0 returns unchanged; PD-022, PD-031 and PD-032 would then contradict the plan again.
+
+## 5. Options
+
+| Option | Content | Consequence |
+|---|---|---|
+| **(a) recommended** | Both parts | The plan agrees with the owner's decisions and the known errors are corrected before anyone follows them |
+| (b) | Part 1 only; part 2 waits for the baseline 3.1 (B6) | Smaller change now. Until B6, the plan keeps rules that cannot be met (MP-002, MP-003, MP-007) |
+| (c) | Neither; only the decision log records the change | The plan and the decisions disagree through the whole of phase A |
+
+## 6. Verification (after applying)
+
+```bash
+node tooling/validators/check-references.mjs                 # 0 broken links
+grep -nF "DS2." AK-Core-Master-Implementation-Plan.md        # one line: the mapping in section 16
+grep -nF "T-DS" AK-Core-Master-Implementation-Plan.md        # two lines: both say what version 3.0.0 called it
+grep -c "^| T[0-9]" AK-Core-Master-Implementation-Plan.md    # 106 build tasks, as in 3.0.0
+```
+
+Independent review: Codex reviews the pull request. The result is recorded in the pull request and under `ai/prep/reviews/`.

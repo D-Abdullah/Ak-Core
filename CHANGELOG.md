@@ -37,6 +37,9 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
   labelled forecast. The plan reports that the forecast cannot meet the 22–26-week window; the window is amended, with the
   committed duration, by one change request at checkpoint CP-5.
   Sections 1 to 11 keep their numbers and every task table of 2.0.0.
+- `AK-Core-Master-Implementation-Plan.md` 3.0.1 (change request CR-030, in force when the owner merges it): AK Default 2.0
+  moves from a parallel track into phase A as phase A4, phase B starts after it, AK Default 1.0.1 ships with zero open
+  findings, and nine findings of the Codex review of 3.0.0 are corrected.
 
 ### Removed
 
