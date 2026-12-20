@@ -1,0 +1,157 @@
+PASS P2-CSS-01 light bulkbar, pressed at rest: 14.13:1
+PASS P2-CSS-01 light bulkbar group, pressed at rest: 14.13:1
+PASS P2-CSS-01 light banner group, pressed at rest: 14.13:1
+PASS P2-CSS-01 light banner icon, pressed at rest: 14.13:1
+PASS P2-CSS-01 dark bulkbar, pressed at rest: 12.66:1
+PASS P2-CSS-01 dark bulkbar group, pressed at rest: 12.66:1
+PASS P2-CSS-01 dark banner group, pressed at rest: 12.66:1
+PASS P2-CSS-01 dark banner icon, pressed at rest: 12.66:1
+PASS P2-CSS-01 hc bulkbar, pressed at rest: 16.36:1
+PASS P2-CSS-01 hc bulkbar group, pressed at rest: 16.36:1
+PASS P2-CSS-01 hc banner group, pressed at rest: 16.36:1
+PASS P2-CSS-01 hc banner icon, pressed at rest: 16.36:1
+PASS P2-CSS-01 hc-dark bulkbar, pressed at rest: 15.71:1
+PASS P2-CSS-01 hc-dark bulkbar group, pressed at rest: 15.71:1
+PASS P2-CSS-01 hc-dark banner group, pressed at rest: 15.71:1
+PASS P2-CSS-01 hc-dark banner icon, pressed at rest: 15.71:1
+PASS P2-CSS-02 light ButtonGroup, aria-disabled="true": 2681 px at 3:1
+PASS P2-CSS-02 light IconButton, aria-disabled="true": 1402 px at 3:1
+PASS P2-CSS-02 light password reveal, aria-disabled="true": 742 px at 3:1
+PASS P2-CSS-02 light ButtonGroup, disabled: 2681 px at 3:1
+PASS P2-CSS-02 light IconButton, disabled: 1402 px at 3:1
+PASS P2-CSS-02 light password reveal, disabled: 742 px at 3:1
+PASS P2-CSS-02 dark ButtonGroup, aria-disabled="true": 2703 px at 3:1
+PASS P2-CSS-02 dark IconButton, aria-disabled="true": 1402 px at 3:1
+PASS P2-CSS-02 dark password reveal, aria-disabled="true": 742 px at 3:1
+PASS P2-CSS-02 dark ButtonGroup, disabled: 2703 px at 3:1
+PASS P2-CSS-02 dark IconButton, disabled: 1402 px at 3:1
+PASS P2-CSS-02 dark password reveal, disabled: 742 px at 3:1
+PASS P2-CSS-03 ltr 144 px: {"input":28,"b":[{"w":49,"h":48,"in":true,"hit":true},{"w":49,"h":48,"in":true,"hit":true}]}
+PASS P2-CSS-03 ltr 320 px: {"input":56,"b":[{"w":49,"h":48,"in":true,"hit":true},{"w":49,"h":48,"in":true,"hit":true}]}
+PASS P2-CSS-03 rtl 144 px: {"input":28,"b":[{"w":49,"h":48,"in":true,"hit":true},{"w":49,"h":48,"in":true,"hit":true}]}
+PASS P2-CSS-03 rtl 320 px: {"input":56,"b":[{"w":49,"h":48,"in":true,"hit":true},{"w":49,"h":48,"in":true,"hit":true}]}
+PASS P2-CSS-04 dialog ltr: parts out of reach: none
+PASS P2-CSS-04 side panel ltr: parts out of reach: none
+PASS P2-CSS-04 side panel as div ltr: parts out of reach: none
+PASS P2-CSS-04 drawer ltr: parts out of reach: none
+PASS P2-CSS-04 dialog rtl: parts out of reach: none
+PASS P2-CSS-04 side panel rtl: parts out of reach: none
+PASS P2-CSS-04 side panel as div rtl: parts out of reach: none
+PASS P2-CSS-04 drawer rtl: parts out of reach: none
+PASS P2-CSS-04 control, normal screen: height (compare before and after), dialog does not scroll: 186.984375, 0
+PASS P2-CSS-05 light: unanswered radio; mixed checkbox still filled: rgb(254, 252, 251) rgb(119, 114, 109) → rgb(254, 252, 251) rgb(119, 114, 109)
+PASS P2-CSS-05 dark: unanswered radio; mixed checkbox still filled: rgb(24, 22, 20) rgb(132, 127, 122) → rgb(24, 22, 20) rgb(132, 127, 122)
+PASS P2-CSS-05 hc: unanswered radio; mixed checkbox still filled: rgb(254, 252, 251) rgb(33, 29, 26) → rgb(254, 252, 251) rgb(33, 29, 26)
+PASS P2-CSS-05 hc-dark: unanswered radio; mixed checkbox still filled: rgb(17, 16, 14) rgb(236, 233, 229) → rgb(17, 16, 14) rgb(236, 233, 229)
+PASS P2-CSS-05 light forced colours: unanswered radio; mixed checkbox still filled: rgb(255, 255, 255) rgb(0, 0, 0) → rgb(255, 255, 255) rgb(0, 0, 0)
+PASS R3-N2 light, disabled attribute: cases of 155 that differ from the marked state: 0; marked state f64c020eb8a1
+PASS R3-N2 light, fieldset disabled: cases of 155 that differ from the marked state: 0; marked state f64c020eb8a1
+PASS R3-N2 dark, disabled attribute: cases of 155 that differ from the marked state: 0; marked state 5b859ddc36ab
+PASS R3-N2 dark, fieldset disabled: cases of 155 that differ from the marked state: 0; marked state 5b859ddc36ab
+PASS R3-N2 hc, disabled attribute: cases of 155 that differ from the marked state: 0; marked state ebda64e8f7b3
+PASS R3-N2 hc, fieldset disabled: cases of 155 that differ from the marked state: 0; marked state ebda64e8f7b3
+PASS R3-N2 hc-dark, disabled attribute: cases of 155 that differ from the marked state: 0; marked state 6247e3a68370
+PASS R3-N2 hc-dark, fieldset disabled: cases of 155 that differ from the marked state: 0; marked state 6247e3a68370
+PASS R3-N2 light forced colours, disabled attribute: cases of 155 that differ from the marked state: 0; marked state 887120cf7926
+PASS R3-N2 light forced colours, fieldset disabled: cases of 155 that differ from the marked state: 0; marked state 887120cf7926
+PASS P21-03 ak-default.css: light inside light, 133 tokens: equal
+PASS P21-03 ak-default.css: dark inside light, 133 tokens: equal
+PASS P21-03 ak-default.css: hc inside light, 133 tokens: equal
+PASS P21-03 ak-default.css: hc-dark inside light, 133 tokens: equal
+PASS P21-03 ak-default.css: light inside dark, 133 tokens: equal
+PASS P21-03 ak-default.css: dark inside dark, 133 tokens: equal
+PASS P21-03 ak-default.css: hc inside dark, 133 tokens: equal
+PASS P21-03 ak-default.css: hc-dark inside dark, 133 tokens: equal
+PASS P21-03 ak-default.css: light inside hc, 133 tokens: equal
+PASS P21-03 ak-default.css: dark inside hc, 133 tokens: equal
+PASS P21-03 ak-default.css: hc inside hc, 133 tokens: equal
+PASS P21-03 ak-default.css: hc-dark inside hc, 133 tokens: equal
+PASS P21-03 ak-default.css: light inside hc-dark, 133 tokens: equal
+PASS P21-03 ak-default.css: dark inside hc-dark, 133 tokens: equal
+PASS P21-03 ak-default.css: hc inside hc-dark, 133 tokens: equal
+PASS P21-03 ak-default.css: hc-dark inside hc-dark, 133 tokens: equal
+PASS P21-03 preview bundle: light inside light, 133 tokens: equal
+PASS P21-03 preview bundle: dark inside light, 133 tokens: equal
+PASS P21-03 preview bundle: hc inside light, 133 tokens: equal
+PASS P21-03 preview bundle: hc-dark inside light, 133 tokens: equal
+PASS P21-03 preview bundle: light inside dark, 133 tokens: equal
+PASS P21-03 preview bundle: dark inside dark, 133 tokens: equal
+PASS P21-03 preview bundle: hc inside dark, 133 tokens: equal
+PASS P21-03 preview bundle: hc-dark inside dark, 133 tokens: equal
+PASS P21-03 preview bundle: light inside hc, 133 tokens: equal
+PASS P21-03 preview bundle: dark inside hc, 133 tokens: equal
+PASS P21-03 preview bundle: hc inside hc, 133 tokens: equal
+PASS P21-03 preview bundle: hc-dark inside hc, 133 tokens: equal
+PASS P21-03 preview bundle: light inside hc-dark, 133 tokens: equal
+PASS P21-03 preview bundle: dark inside hc-dark, 133 tokens: equal
+PASS P21-03 preview bundle: hc inside hc-dark, 133 tokens: equal
+PASS P21-03 preview bundle: hc-dark inside hc-dark, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: light inside light, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: dark inside light, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: hc inside light, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: hc-dark inside light, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: light inside dark, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: dark inside dark, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: hc inside dark, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: hc-dark inside dark, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: light inside hc, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: dark inside hc, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: hc inside hc, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: hc-dark inside hc, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: light inside hc-dark, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: dark inside hc-dark, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: hc inside hc-dark, 133 tokens: equal
+PASS P21-03 ak-default-fallback.css: hc-dark inside hc-dark, 133 tokens: equal
+PASS P21-01 exports/ak-default-fallback.css: Admin density, control border in hc, exit duration with reduced motion, button height: 32px, 2px, 0ms, 32px
+PASS P21-01 exports/ak-default-fallback.css: no light-dark()
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast no-preference, platform none, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast no-preference, platform none, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast no-preference, platform web, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast no-preference, platform web, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast no-preference, platform admin, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast no-preference, platform admin, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast no-preference, platform app, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast no-preference, platform app, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast more, platform none, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast more, platform none, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast more, platform web, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast more, platform web, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast more, platform admin, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast more, platform admin, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast more, platform app, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS light, contrast more, platform app, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast no-preference, platform none, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast no-preference, platform none, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast no-preference, platform web, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast no-preference, platform web, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast no-preference, platform admin, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast no-preference, platform admin, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast no-preference, platform app, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast no-preference, platform app, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast more, platform none, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast more, platform none, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast more, platform web, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast more, platform web, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast more, platform admin, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast more, platform admin, theme light: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast more, platform app, theme none: equal
+PASS P21-01 exports/ak-default-fallback.css = ak-default.css: OS dark, contrast more, platform app, theme light: equal
+PASS DA3-1 TypeSpecimen 320 px: split words, page width 320: none
+PASS DA3-1 TypeSpecimen 360 px: split words, page width 360: none
+PASS DA3-1 TypeSpecimen 390 px: split words, page width 390: none
+PASS DA3-1 TypeSpecimen 768 px: split words, page width 768: none
+PASS DA3-1 TypeSpecimen 1280 px: split words, page width 1280: none
+PASS R3-A12 TypeSpecimen 320 to 1920 px in steps of 20: widths with a mixed row: none
+PASS DA3-2 SwipeActions 320 px, Arabic then English: [{"word":67,"room":104,"caption":1,"act":66,"label":28.578125},{"word":86,"room":104,"caption":1,"act":66,"label":45.34375}]
+PASS DA3-2 SwipeActions 360 px, Arabic then English: [{"word":67,"room":144,"caption":1,"act":66,"label":28.578125},{"word":86,"room":144,"caption":1,"act":66,"label":45.34375}]
+PASS DA3-2 SwipeActions 390 px, Arabic then English: [{"word":67,"room":174,"caption":1,"act":66,"label":28.578125},{"word":86,"room":174,"caption":1,"act":66,"label":45.34375}]
+PASS DA3-3 signs on the wrong side, all cards: none
+PASS DA3-4 ColorRoles, Arabic column: full stop to the right of the last letter: 594 > 586
+PASS P2-QA-01 ColorRoles light: contrast findings without any exception: none
+PASS P2-QA-01 ColorRoles dark: contrast findings without any exception: none
+PASS P2-QA-01 ColorRoles hc: contrast findings without any exception: none
+PASS P2-QA-01 ColorRoles hc-dark: contrast findings without any exception: none
+PASS DA3-5 DatePicker 320 px: lines of the Hijri date, Arabic and English: 1, 1
+PASS DA3-5 DatePicker 360 px: lines of the Hijri date, Arabic and English: 1, 1
+PASS DA3-5 DatePicker 390 px: lines of the Hijri date, Arabic and English: 1, 1
+0 of 156 checks fail

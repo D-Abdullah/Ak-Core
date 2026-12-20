@@ -1,0 +1,141 @@
+FAIL P2-CSS-01 light bulkbar, pressed at rest: 1.16:1
+FAIL P2-CSS-01 light bulkbar group, pressed at rest: 1.16:1
+FAIL P2-CSS-01 light banner group, pressed at rest: 1.16:1
+PASS P2-CSS-01 light banner icon, pressed at rest: 14.13:1
+FAIL P2-CSS-01 dark bulkbar, pressed at rest: 1.24:1
+FAIL P2-CSS-01 dark bulkbar group, pressed at rest: 1.24:1
+FAIL P2-CSS-01 dark banner group, pressed at rest: 1.24:1
+PASS P2-CSS-01 dark banner icon, pressed at rest: 12.66:1
+FAIL P2-CSS-01 hc bulkbar, pressed at rest: 1:1
+FAIL P2-CSS-01 hc bulkbar group, pressed at rest: 1:1
+FAIL P2-CSS-01 hc banner group, pressed at rest: 1:1
+PASS P2-CSS-01 hc banner icon, pressed at rest: 16.36:1
+FAIL P2-CSS-01 hc-dark bulkbar, pressed at rest: 1:1
+FAIL P2-CSS-01 hc-dark bulkbar group, pressed at rest: 1:1
+FAIL P2-CSS-01 hc-dark banner group, pressed at rest: 1:1
+PASS P2-CSS-01 hc-dark banner icon, pressed at rest: 15.71:1
+FAIL P2-CSS-02 light ButtonGroup, aria-disabled="true": 0 px at 3:1
+FAIL P2-CSS-02 light IconButton, aria-disabled="true": 0 px at 3:1
+FAIL P2-CSS-02 light password reveal, aria-disabled="true": 0 px at 3:1
+FAIL P2-CSS-02 light ButtonGroup, disabled: 0 px at 3:1
+FAIL P2-CSS-02 light IconButton, disabled: 0 px at 3:1
+FAIL P2-CSS-02 light password reveal, disabled: 0 px at 3:1
+FAIL P2-CSS-02 dark ButtonGroup, aria-disabled="true": 0 px at 3:1
+FAIL P2-CSS-02 dark IconButton, aria-disabled="true": 0 px at 3:1
+FAIL P2-CSS-02 dark password reveal, aria-disabled="true": 0 px at 3:1
+FAIL P2-CSS-02 dark ButtonGroup, disabled: 0 px at 3:1
+FAIL P2-CSS-02 dark IconButton, disabled: 0 px at 3:1
+FAIL P2-CSS-02 dark password reveal, disabled: 0 px at 3:1
+FAIL P2-CSS-03 ltr 144 px: {"input":56,"b":[{"w":35,"h":48,"in":true,"hit":true},{"w":35,"h":48,"in":true,"hit":true}]}
+PASS P2-CSS-03 ltr 320 px: {"input":56,"b":[{"w":49,"h":48,"in":true,"hit":true},{"w":49,"h":48,"in":true,"hit":true}]}
+FAIL P2-CSS-03 rtl 144 px: {"input":56,"b":[{"w":35,"h":48,"in":true,"hit":true},{"w":35,"h":48,"in":true,"hit":true}]}
+PASS P2-CSS-03 rtl 320 px: {"input":56,"b":[{"w":49,"h":48,"in":true,"hit":true},{"w":49,"h":48,"in":true,"hit":true}]}
+FAIL P2-CSS-04 dialog ltr: parts out of reach: Short text, Short text, Short text, Action one, Action two
+FAIL P2-CSS-04 side panel ltr: parts out of reach: Short text, Short text, Short text
+FAIL P2-CSS-04 side panel as div ltr: parts out of reach: Short text, Short text, Short text, Action one, Action two
+FAIL P2-CSS-04 drawer ltr: parts out of reach: Short text, Short text, Short text
+FAIL P2-CSS-04 dialog rtl: parts out of reach: نص قصير, نص قصير, نص قصير, إجراء one, إجراء two
+PASS P2-CSS-04 side panel rtl: parts out of reach: none
+FAIL P2-CSS-04 side panel as div rtl: parts out of reach: إجراء one, إجراء two, إجراء three
+FAIL P2-CSS-04 drawer rtl: parts out of reach: نص قصير, نص قصير, نص قصير
+PASS P2-CSS-04 control, normal screen: height (compare before and after), dialog does not scroll: 186.984375, 0
+FAIL P2-CSS-05 light: unanswered radio; mixed checkbox still filled: rgb(0, 100, 111) rgb(0, 100, 111) → rgb(254, 252, 251) rgb(119, 114, 109)
+FAIL P2-CSS-05 dark: unanswered radio; mixed checkbox still filled: rgb(114, 184, 195) rgb(114, 184, 195) → rgb(24, 22, 20) rgb(132, 127, 122)
+FAIL P2-CSS-05 hc: unanswered radio; mixed checkbox still filled: rgb(1, 53, 59) rgb(1, 53, 59) → rgb(254, 252, 251) rgb(33, 29, 26)
+FAIL P2-CSS-05 hc-dark: unanswered radio; mixed checkbox still filled: rgb(212, 239, 244) rgb(212, 239, 244) → rgb(17, 16, 14) rgb(236, 233, 229)
+FAIL P2-CSS-05 light forced colours: unanswered radio; mixed checkbox still filled: rgba(5, 0, 73, 0.8) rgba(5, 0, 73, 0.8) → rgb(255, 255, 255) rgb(0, 0, 0)
+FAIL R3-N2 light, disabled attribute: cases of 155 that differ from the marked state: 155, e.g. primary, primary data-ak-state="hover"; marked state f64c020eb8a1
+FAIL R3-N2 light, fieldset disabled: cases of 155 that differ from the marked state: 155, e.g. primary, primary data-ak-state="hover"; marked state f64c020eb8a1
+FAIL R3-N2 dark, disabled attribute: cases of 155 that differ from the marked state: 155, e.g. primary, primary data-ak-state="hover"; marked state 5b859ddc36ab
+FAIL R3-N2 dark, fieldset disabled: cases of 155 that differ from the marked state: 155, e.g. primary, primary data-ak-state="hover"; marked state 5b859ddc36ab
+FAIL R3-N2 hc, disabled attribute: cases of 155 that differ from the marked state: 155, e.g. primary, primary data-ak-state="hover"; marked state ebda64e8f7b3
+FAIL R3-N2 hc, fieldset disabled: cases of 155 that differ from the marked state: 155, e.g. primary, primary data-ak-state="hover"; marked state ebda64e8f7b3
+FAIL R3-N2 hc-dark, disabled attribute: cases of 155 that differ from the marked state: 155, e.g. primary, primary data-ak-state="hover"; marked state 6247e3a68370
+FAIL R3-N2 hc-dark, fieldset disabled: cases of 155 that differ from the marked state: 155, e.g. primary, primary data-ak-state="hover"; marked state 6247e3a68370
+FAIL R3-N2 light forced colours, disabled attribute: cases of 155 that differ from the marked state: 155, e.g. primary, primary data-ak-state="hover"; marked state e61258cb847c
+FAIL R3-N2 light forced colours, fieldset disabled: cases of 155 that differ from the marked state: 155, e.g. primary, primary data-ak-state="hover"; marked state e61258cb847c
+PASS P21-03 ak-default.css: light inside light, 133 tokens: equal
+PASS P21-03 ak-default.css: dark inside light, 133 tokens: equal
+FAIL P21-03 ak-default.css: hc inside light, 133 tokens: 15 wrong, e.g. --button-primary-bg rgb(0, 100, 111), expected rgb(1, 53, 59)
+FAIL P21-03 ak-default.css: hc-dark inside light, 133 tokens: 18 wrong, e.g. --button-primary-bg rgb(114, 184, 195), expected rgb(212, 239, 244)
+FAIL P21-03 ak-default.css: light inside dark, 133 tokens: 9 wrong, e.g. --elevation-1 rgba(255, 255, 255, 0.03) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.3) 0px 1px 2px 0px, expected rgba(33, 29, 26, 0.06) 0px 1px 2px 0px, rgba(33, 29, 26, 0.04) 0px 1px 1px 0px
+PASS P21-03 ak-default.css: dark inside dark, 133 tokens: equal
+FAIL P21-03 ak-default.css: hc inside dark, 133 tokens: 15 wrong, e.g. --button-primary-bg rgb(0, 100, 111), expected rgb(1, 53, 59)
+FAIL P21-03 ak-default.css: hc-dark inside dark, 133 tokens: 18 wrong, e.g. --button-primary-bg rgb(114, 184, 195), expected rgb(212, 239, 244)
+FAIL P21-03 ak-default.css: light inside hc, 133 tokens: 82 wrong, e.g. --color-bg-canvas rgb(254, 252, 251), expected rgb(249, 247, 244)
+FAIL P21-03 ak-default.css: dark inside hc, 133 tokens: 122 wrong, e.g. --color-bg-canvas rgb(254, 252, 251), expected rgb(17, 16, 14)
+PASS P21-03 ak-default.css: hc inside hc, 133 tokens: equal
+FAIL P21-03 ak-default.css: hc-dark inside hc, 133 tokens: 23 wrong, e.g. --button-primary-bg rgb(1, 53, 59), expected rgb(212, 239, 244)
+FAIL P21-03 ak-default.css: light inside hc-dark, 133 tokens: 131 wrong, e.g. --color-bg-canvas rgb(17, 16, 14), expected rgb(249, 247, 244)
+FAIL P21-03 ak-default.css: dark inside hc-dark, 133 tokens: 78 wrong, e.g. --color-bg-surface rgb(17, 16, 14), expected rgb(24, 22, 20)
+FAIL P21-03 ak-default.css: hc inside hc-dark, 133 tokens: 23 wrong, e.g. --button-primary-bg rgb(212, 239, 244), expected rgb(1, 53, 59)
+PASS P21-03 ak-default.css: hc-dark inside hc-dark, 133 tokens: equal
+PASS P21-03 preview bundle: light inside light, 133 tokens: equal
+PASS P21-03 preview bundle: dark inside light, 133 tokens: equal
+PASS P21-03 preview bundle: hc inside light, 133 tokens: equal
+PASS P21-03 preview bundle: hc-dark inside light, 133 tokens: equal
+PASS P21-03 preview bundle: light inside dark, 133 tokens: equal
+PASS P21-03 preview bundle: dark inside dark, 133 tokens: equal
+PASS P21-03 preview bundle: hc inside dark, 133 tokens: equal
+PASS P21-03 preview bundle: hc-dark inside dark, 133 tokens: equal
+FAIL P21-02 preview bundle: light inside hc, 133 tokens: 1 wrong, e.g. --border-width-control 2px, expected 1px
+FAIL P21-02 preview bundle: dark inside hc, 133 tokens: 1 wrong, e.g. --border-width-control 2px, expected 1px
+PASS P21-03 preview bundle: hc inside hc, 133 tokens: equal
+PASS P21-03 preview bundle: hc-dark inside hc, 133 tokens: equal
+FAIL P21-02 preview bundle: light inside hc-dark, 133 tokens: 1 wrong, e.g. --border-width-control 2px, expected 1px
+FAIL P21-02 preview bundle: dark inside hc-dark, 133 tokens: 1 wrong, e.g. --border-width-control 2px, expected 1px
+PASS P21-03 preview bundle: hc inside hc-dark, 133 tokens: equal
+PASS P21-03 preview bundle: hc-dark inside hc-dark, 133 tokens: equal
+FAIL P21-01 tokens.css: Admin density, control border in hc, exit duration with reduced motion, button height: , 1px, 120ms, 0px
+PASS P21-01 tokens.css: no light-dark()
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast no-preference, platform none, theme none: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast no-preference, platform none, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast no-preference, platform web, theme none: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast no-preference, platform web, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast no-preference, platform admin, theme none: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast no-preference, platform admin, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast no-preference, platform app, theme none: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast no-preference, platform app, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast more, platform none, theme none: 83 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast more, platform none, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast more, platform web, theme none: 83 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast more, platform web, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast more, platform admin, theme none: 83 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast more, platform admin, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast more, platform app, theme none: 83 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS light, contrast more, platform app, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast no-preference, platform none, theme none: 131 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast no-preference, platform none, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast no-preference, platform web, theme none: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast no-preference, platform web, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast no-preference, platform admin, theme none: 131 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast no-preference, platform admin, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast no-preference, platform app, theme none: 131 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast no-preference, platform app, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast more, platform none, theme none: 132 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast more, platform none, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast more, platform web, theme none: 83 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast more, platform web, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast more, platform admin, theme none: 132 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast more, platform admin, theme light: 1 differ, e.g. x
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast more, platform app, theme none: 132 differ, e.g. --color-bg-canvas
+FAIL P21-01 tokens.css = ak-default.css: OS dark, contrast more, platform app, theme light: 1 differ, e.g. x
+FAIL DA3-1 TypeSpecimen 320 px: split words, page width 320: confidence | Precision | الكمية | السعر | 48,000.00 | 6,250.00 | Qty | price 48,000.00 ¤ | price 6,250.00 ¤
+FAIL DA3-1 TypeSpecimen 360 px: split words, page width 360: confidence | الكمية | 48,000.00 | 6,250.00 | Qty | price 48,000.00 ¤ | price 6,250.00 ¤
+FAIL DA3-1 TypeSpecimen 390 px: split words, page width 390: confidence | الكمية | 48,000.00 | 6,250.00 | Qty | price 48,000.00 ¤ | price 6,250.00 ¤
+FAIL DA3-1 TypeSpecimen 768 px: split words, page width 768: Qty | price 48,000.00 ¤
+FAIL DA3-1 TypeSpecimen 1280 px: split words, page width 1280: الكمية | Qty | price 48,000.00 ¤
+FAIL R3-A12 TypeSpecimen 320 to 1920 px in steps of 20: widths with a mixed row: 680, 700, 720, 740, 760, 780, 800, 820, 840, 860, 880
+FAIL DA3-2 SwipeActions 320 px, Arabic then English: [{"word":67,"room":42,"caption":2,"act":74.796875,"label":28.578125},{"word":86,"room":42,"caption":1,"act":74.796875,"label":45.34375}]
+FAIL DA3-2 SwipeActions 360 px, Arabic then English: [{"word":67,"room":82,"caption":1,"act":74.796875,"label":28.578125},{"word":86,"room":82,"caption":1,"act":74.796875,"label":45.34375}]
+PASS DA3-2 SwipeActions 390 px, Arabic then English: [{"word":67,"room":112,"caption":1,"act":74.796875,"label":28.578125},{"word":86,"room":112,"caption":1,"act":74.796875,"label":45.34375}]
+FAIL DA3-3 signs on the wrong side, all cards: Avatar (+3); DataViz (−40% | +40%)
+FAIL DA3-4 ColorRoles, Arabic column: full stop to the right of the last letter: 234 > 590
+FAIL P2-QA-01 ColorRoles light: contrast findings without any exception: <p class="body-sm t4">color-text-disabled — not for informat | <span class="btn b-dis">Disabled</span> | <p class="body-sm t4">color-text-disabled — not for informat | <span class="btn b-dis">Disabled</span>
+FAIL P2-QA-01 ColorRoles dark: contrast findings without any exception: <p class="body-sm t4">color-text-disabled — not for informat | <span class="btn b-dis">Disabled</span> | <p class="body-sm t4">color-text-disabled — not for informat | <span class="btn b-dis">Disabled</span>
+FAIL P2-QA-01 ColorRoles hc: contrast findings without any exception: <p class="body-sm t4">color-text-disabled — not for informat | <span class="btn b-dis">Disabled</span> | <p class="body-sm t4">color-text-disabled — not for informat | <span class="btn b-dis">Disabled</span>
+FAIL P2-QA-01 ColorRoles hc-dark: contrast findings without any exception: <p class="body-sm t4">color-text-disabled — not for informat | <span class="btn b-dis">Disabled</span> | <p class="body-sm t4">color-text-disabled — not for informat | <span class="btn b-dis">Disabled</span>
+FAIL DA3-5 DatePicker 320 px: lines of the Hijri date, Arabic and English: 2, 2
+FAIL DA3-5 DatePicker 360 px: lines of the Hijri date, Arabic and English: 1, 2
+PASS DA3-5 DatePicker 390 px: lines of the Hijri date, Arabic and English: 1, 1
+112 of 140 checks fail
