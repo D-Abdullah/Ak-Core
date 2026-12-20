@@ -9,7 +9,9 @@ done only with that second run. Nothing was applied: the patches below are text 
 
 - **No list points at a path that was moved or deleted by mistake.** There are 0 unexplained dangling paths.
 - Four protected folders do not exist yet. They are reserved for later plan tasks, but the lists do not say so (patch 1).
-- One existing file that should be guarded is guarded nowhere: `.mcp.json` (patch 2, decision `18.4`).
+- **Acceptance exception, open:** the settings list is JSON and cannot hold such a mark. The owner decides on the
+  substitute with `X5` in `decision-sheet.md`. Without that answer the check of A2.2 is not met for this list.
+- One existing file that should be guarded is guarded by no hook or deny rule: `.mcp.json` (patch 2, decision `18.4`).
 
 | List | Exists | Reserved for a later task | Local, generated or secret pattern | Unexplained |
 |---|---|---|---|---|
@@ -70,20 +72,23 @@ Rules for `Bash(...)` name commands, not paths, and are not part of this check.
 | `.github/workflows/**` (two spellings) | Missing, reserved for S1b.1 and T3.4. The two `Write(...)` rules have no effect; see CONFLICT-SD-16 in `ai/prep/setup-redesign/CRs.md` |
 | Environment files, `infra/secrets/**` | Secret patterns |
 
-The settings file is JSON and cannot hold a comment. This table is the "reserved" mark for it.
+The settings file is JSON and cannot hold a comment, so "marked in the list itself" cannot be met here. Proposed substitute
+(`X5a`, an owner decision): patch 1 writes the four reservations for the settings rules into `protected-paths.conf`, and the
+second run compares every missing path of the settings rules with that comment.
 
 ## Differences between the lists
 
 | Path | Hook | Settings | CODEOWNERS | Remark |
 |---|---|---|---|---|
-| `.mcp.json` | No | No | Only `*` | It starts programs. Patch 2 |
+| `.mcp.json` | No | No | Only `*` | It starts programs. Patch 2 guards it against direct edits only |
 | `.codex/` | No | No | Only `*` | Project rules of Codex. No patch: CODEOWNERS covers it; decide at T3.2 |
 | `governance/` | Yes | Yes | Only `*` | Add a named line at T4.7, when the folder exists |
 | `.ssh/`, `.aws/`, `.gnupg/`, `.netrc`, `.envrc`, `.secrets/` | Yes | No | - | The hook covers them in the project |
 
 ## Patch 1 for the owner: mark the reserved paths
 
-It adds comments only. This meets the acceptance check of A2.2 ("marked in the list itself").
+It adds comments only. It meets the acceptance check of A2.2 ("marked in the list itself") for `CODEOWNERS` and
+`protected-paths.conf`. For the settings rules it is only a substitute, which needs the answer `X5a`.
 
 ```diff
 --- a/.github/CODEOWNERS
@@ -97,47 +102,95 @@ It adds comments only. This meets the acceptance check of A2.2 ("marked in the l
  /ai/evidence/           @D-Abdullah
 --- a/.claude/hooks/protected-paths.conf
 +++ b/.claude/hooks/protected-paths.conf
-@@ -12,6 +12,7 @@
+@@ -12,6 +12,8 @@
  \.credentials\.json$
  (^|/)\.codex/auth\.json$
  # Records written only by CLI processes (AK-CORE.md 24.3 self-protection), in any worktree.
 +# Reserved, not built yet: ai/approvals/ (T4.7), ai/evidence/ (T4.2), governance/ (T4.7), .github/workflows/ (S1b.1).
++# The same four reservations hold for the deny rules of .claude/settings.json, because JSON has no comments.
  (^|/)ai/approvals/
  (^|/)ai/evidence/
  # Guardrail self-protection (AK-CORE.md 24.3; PD-003, activated 2026-12-08 after CP-2). Changes to these paths are
 ```
 
-## Patch 2 for the owner: protect `.mcp.json`
+## Patch 2 for the owner: guard `.mcp.json` against direct edits
 
-Apply it only with the answer `18.4a` in `decision-sheet.md`. Afterwards an agent can change this file only through you.
+Apply it only with the answer `18.4a` in `decision-sheet.md`. **It is defence in depth, not a border.**
+
+| Layer | What the patch does | What it does not do |
+|---|---|---|
+| Claude file tools | The hook and the deny rules block `Write` and `Edit` on the file | - |
+| Claude shell commands | Nothing | A command such as `cp new.json .mcp.json` still works (tested, see below) |
+| Codex | Names the file, and the workflow folder, in the protected list of `tooling/codex/AGENTS.md` | That list is an instruction. Codex does not enforce it; the enforced version is only planned (`tooling/codex/config.toml:28-41`) |
+| GitHub | A named owner line in `CODEOWNERS` | The protection of `main` requires a pull request, but no review by a code owner (read on 2026-12-20). Your own look at the diff is the control |
+
+**Residual risk:** an agent can still change the file through the shell or Codex, and the server name stays approved. What can
+find it: your review of the diff, and check AC-03, which compares the file with `plugins.lock.json` when the validator runs.
+After applying, run `tooling/update-agent-setup.sh` so that the installed `~/.codex/AGENTS.md` follows.
 
 ```diff
+--- a/.github/CODEOWNERS
++++ b/.github/CODEOWNERS
+@@ -3,6 +3,7 @@
+ *                       @D-Abdullah
+ /AGENTS.md              @D-Abdullah
+ /CLAUDE.md              @D-Abdullah
++/.mcp.json              @D-Abdullah
+ /.claude/               @D-Abdullah
+ /.github/               @D-Abdullah
+ /tooling/               @D-Abdullah
 --- a/.claude/hooks/protected-paths.conf
 +++ b/.claude/hooks/protected-paths.conf
 @@ -18,6 +18,7 @@
  # made by the owner, or by an agent only through an owner-approved change request applied with the owner present.
  ^AGENTS\.md$
  ^CLAUDE\.md$
-+^\.mcp\.json$
++(^|/)\.mcp\.json$
  ^\.claude/settings[^/]*\.json$
  ^\.claude/hooks/
  ^governance/
 --- a/.claude/settings.json
 +++ b/.claude/settings.json
-@@ -37,6 +37,7 @@
+@@ -37,6 +37,8 @@
        "Bash(codex e *)",
        "Edit(/AGENTS.md)",
        "Edit(/CLAUDE.md)",
 +      "Edit(/.mcp.json)",
++      "Edit(**/.mcp.json)",
        "Edit(/.claude/settings.json)",
        "Edit(/.claude/settings.local.json)",
        "Edit(/.claude/hooks/**)",
+--- a/.claude/hooks/tests/test-hooks.sh
++++ b/.claude/hooks/tests/test-hooks.sh
+@@ -206,7 +206,8 @@
+   "$ROOT/infra/secrets/x.yaml" "$ROOT/ai/approvals/pending/A.json" "$ROOT/ai/evidence/r.json" \
+   "$ROOT/docs/../ai/evidence/x.json" "$ROOT//ai/approvals/x" "$ROOT/./ai/evidence/x" "ai/evidence/rel.json" \
+   "$ROOT/.claude/worktrees/w1/ai/evidence/x.json" "$ROOT/../wt-T1/ai/approvals/x.json" \
+-  "$HOME/.ssh/config" "$HOME/.claude/.credentials.json" "$HOME/.netrc"; do path_case 2 "$p"; done
++  "$HOME/.ssh/config" "$HOME/.claude/.credentials.json" "$HOME/.netrc" \
++  "$ROOT/.mcp.json" "$ROOT/.claude/worktrees/w1/.mcp.json"; do path_case 2 "$p"; done
+ for p in "$ROOT/.env.example" "$ROOT/apps/api/.env.local.example" "$ROOT/ai/prep/EVIDENCE.md" "$ROOT/docs/spec/AK-CORE.md" \
+   "$ROOT/README.md" "$ROOT/ai/evidence-staging/x.md"; do path_case 0 "$p"; done
+ 
+--- a/tooling/codex/AGENTS.md
++++ b/tooling/codex/AGENTS.md
+@@ -14,7 +14,7 @@
+ 
+ - Never push to `main`/`master`, force-push, merge, tag, release or approve a gate. Those belong to a human.
+ - Never write to a repository's protected paths (for AK-Core: `AGENTS.md`, `CLAUDE.md`, `.claude/**`,
+-  `ai/approvals/**`, `ai/evidence/**`, `governance/**`). Propose the change instead.
++  `ai/approvals/**`, `ai/evidence/**`, `governance/**`, `.github/workflows/**`, `.mcp.json`). Propose the change instead.
+ - Never read, print or transmit secrets (`.env*`, keys, tokens, credential files, keyring entries).
+ - Never request or suggest `danger-full-access` or sandbox-bypass flags.
+ - Never fabricate file contents, line numbers, command output, versions or test results. Say what you did not verify.
 ```
 
-Both patches pass `git apply --check` at `219d7c5`, and they also apply one after the other. The hook tests were not run
-with them. After applying, run `bash .claude/hooks/tests/test-hooks.sh`.
+Tested in disposable copies of `219d7c5`: both patches apply in either order, and patch 2 also applies alone. With both, the hook
+tests pass (209 of 209; 207 before). The shell copy stays possible. Output: `owner-patches-and-cr-checks.txt`.
 
-Note: the main checkout has an uncommitted change in `.claude/settings.json`. Commit or drop it before patch 2.
+The patches are written against the committed files at `219d7c5`. The main checkout holds an uncommitted change of the owner in
+`.claude/settings.json`. It is not part of this report, and the patches do not depend on it. Only the owner decides how the two
+fit together.
 
 ## The second run, after A1.8
 

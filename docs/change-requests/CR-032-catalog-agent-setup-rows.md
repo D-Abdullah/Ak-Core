@@ -41,10 +41,11 @@ The status `IMPLEMENTED` is a value of the second skills row in Part 1.2. The ca
 diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
 --- a/AK-CORE-CATALOG.md
 +++ b/AK-CORE-CATALOG.md
-@@ -733,6 +733,24 @@ Sources: `anthropics/claude-plugins-official`, <https://claude.com/marketplace/p
+@@ -732,6 +732,24 @@
+ | plg-21st | 21st.dev Claude Code plugin | 21st.dev | MCP + CLI skills | Component discovery | PROPOSED (React-centric; inspiration only) | user | `/plugin uninstall` |
  | plg-graphify | Graphify (not a plugin: `graphify install` writes a skill + hooks) | see ext-graphify-skill | Skill, PreToolUse hook on Glob/Grep, CLAUDE.md block | Knowledge graph | TRIAL | project | `graphify claude uninstall` (verify) |
  | plg-dash0 | `dash0` (OTel for Claude Code sessions) | Dash0 | Hooks/exporter | Agent session observability | DEFERRED | — | — |
- 
++
 +## 7.1 Skills and output style of the agent setup (not plugins)
 +
 +These files ship with this repository and were built in AK-PREP. They are not plugins, and they are not counted in the 36 workflow skills of Part 3 or the 266 specialist skills of Part 4. The `ak` entry skill is row 1 of Part 3. "User" means that `tooling/install-agent-setup.sh` copies the file into `~/.claude/`; "project" means that the owner copies it into `.claude/` of this repository.
@@ -62,11 +63,10 @@ diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
 +| `ak-report` | Output style | user and project | `tooling/claude/global/output-styles/ak-report.md`, `tooling/claude/project/output-styles/ak-report.md` (same content) | Format of replies, phase summaries and gate reports | `outputStyle` setting | IMPLEMENTED |
 +
 +Removal: delete the canonical source and its line in `tooling/agent-setup.inventory`; the owner then deletes the installed copy, because `tooling/update-agent-setup.sh` reports a file that left the inventory and never deletes it.
-+
+ 
  ---
  
- # Part 8 — MCP Server Registry
-@@ -902,6 +920,13 @@ Not every role becomes a subagent: several are skills run by the Orchestrator; o
+@@ -902,6 +920,13 @@
  | `release-manager` | R19 | Read, Bash (`gh`, CI) | ssh, direct server access, deploy without approval | default | none | release stages | release record, GO-NO-GO | PLANNED |
  | `doc-reviewer` | R17 | Read, Grep, Glob | Edit, Write | strongest | none | DOCS-REVIEW gate | findings | PROPOSED |
  | `perf-reviewer` | R15 | Read, Grep, Bash (profilers, k6, Lighthouse) | Edit | default | none | budgets breached, release | profile + prioritized fixes | PROPOSED |
@@ -76,19 +76,19 @@ diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
 +| `ds-tech-auditor` | none (technical audit of a design system) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | inherit | none; builds and QA run in a scratch copy | "use proactively" when a design system, its tokens, cards, platform kits or QA runner change, or before its release | findings in the `independent-reviewer` format and the commands that ran | IMPLEMENTED (project scope; source `tooling/claude/project/agents/ds-tech-auditor.md`) |
 +| `ds-design-auditor` | none (visual and UX audit of a design system) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | inherit | none; screenshots in a scratch copy | "use proactively" with `ds-tech-auditor` before a design-system release or after component changes | findings in the `independent-reviewer` format | IMPLEMENTED (project scope; source `tooling/claude/project/agents/ds-design-auditor.md`) |
 +
-+The last five rows come from the agent setup of AK-PREP and are in use. Their source stays in `tooling/claude/` until `catalogs/agents/subagents.yaml` exists; "user scope" means `~/.claude/agents/`, not `.claude/agents/`.
++The last five rows come from the agent setup of AK-PREP and are in use. Their source is the file named in each row until plan task T4.4 creates `catalogs/agents/subagents.yaml`; from then on that file is the only source (`AK-CORE.md` 24.6); "user scope" means `~/.claude/agents/`, not `.claude/agents/`.
  
  Combined subagent descriptions stay under 3,000 tokens (NFR context budget).
  
 diff --git a/AK-CORE.md b/AK-CORE.md
 --- a/AK-CORE.md
 +++ b/AK-CORE.md
-@@ -2457,7 +2457,7 @@ The full registry — 32 retained + 4 proposed workflow skills and 266 specialis
+@@ -2457,7 +2457,7 @@
  
  ## 24.6 Subagents (`.claude/agents/`)
  
 -Defined in `AK-CORE-CATALOG.md` Part 11.2 (9 retained: `architect`, `db-architect`, `backend-builder`, `frontend-builder`, `test-engineer`, `security-reviewer`, `design-intake`, `doc-keeper`, `release-manager`; 2 proposed: `doc-reviewer`, `perf-reviewer`) and generated from `catalogs/agents/subagents.yaml`. Rules: reviewers and explorers are described with "use proactively"; builders run with `isolation: worktree`; reviewers have no edit tools; combined descriptions stay under 3,000 tokens; the Orchestrator accepts a delegated result only after checking its evidence.
-+Defined in `AK-CORE-CATALOG.md` Part 11.2 (9 retained: `architect`, `db-architect`, `backend-builder`, `frontend-builder`, `test-engineer`, `security-reviewer`, `design-intake`, `doc-keeper`, `release-manager`; 2 proposed: `doc-reviewer`, `perf-reviewer`; 5 in use since AK-PREP: `spec-reader`, `independent-reviewer`, `codex-dispatcher`, `ds-tech-auditor`, `ds-design-auditor`) and generated from `catalogs/agents/subagents.yaml`. Rules: reviewers and explorers are described with "use proactively"; builders run with `isolation: worktree`; reviewers have no edit tools; combined descriptions stay under 3,000 tokens; the Orchestrator accepts a delegated result only after checking its evidence.
++Defined in `AK-CORE-CATALOG.md` Part 11.2 (9 retained: `architect`, `db-architect`, `backend-builder`, `frontend-builder`, `test-engineer`, `security-reviewer`, `design-intake`, `doc-keeper`, `release-manager`; 2 proposed: `doc-reviewer`, `perf-reviewer`; 5 in use since AK-PREP: `spec-reader`, `independent-reviewer`, `codex-dispatcher`, `ds-tech-auditor`, `ds-design-auditor`). Source: the 5 AK-PREP agents are kept by hand in `tooling/claude/global/agents/` (user scope, installed to `~/.claude/agents/`) and `tooling/claude/project/agents/` (project scope, copied to `.claude/agents/`) until plan task T4.4 creates `catalogs/agents/subagents.yaml`; from then on that file is the only source and generates every agent of this Part. Rules: reviewers and explorers are described with "use proactively"; builders run with `isolation: worktree`; reviewers have no edit tools; combined descriptions stay under 3,000 tokens; the Orchestrator accepts a delegated result only after checking its evidence.
  
  ## 24.7 MCP servers (admission policy and defaults)
  
@@ -97,7 +97,7 @@ diff --git a/AK-CORE.md b/AK-CORE.md
 ## 3. Impact
 
 - Files: `AK-CORE-CATALOG.md`, `AK-CORE.md` 24.6. No code, setting or agent file changes.
-- T4.4 (registry seed) imports these rows with the others. Until then they are kept by hand.
+- T4.4 (catalog import) takes these rows over with the others. Until then the files in `tooling/claude/` are the source and are kept by hand; from then on `catalogs/agents/subagents.yaml` is the only source. Both documents say the same.
 - Effort: a few minutes to apply; no effect on dates.
 
 ## 4. Risk and rollback

@@ -291,7 +291,11 @@ Everything in this part is `PROPOSED`. Only the owner decides; the answer codes 
   for the installer run.
 - **Revisit trigger.** The next full installation, a second machine or a second developer, whichever is first. Then the
   installer gets an option that names the Codex program, and it accepts a `~/.codex` that holds only `packages/`.
-- **If it stays as it is:** a full reinstall stops with a clear message and changes nothing.
+- **If it stays as it is.** The installer refuses before it writes, but the move has already happened: the old setup and
+  the Codex program are in `~/backups/ak-setup/<UTC>/moved/`, and the machine has **no working agent setup** until somebody acts.
+- **Recovery.** Run the commands of `UNDO.txt` in the same backup folder; or finish the installation with the workaround.
+- **Check before any move.** `command -v codex` and `readlink -f` of the result. If the program lies below `~/.codex`, write down
+  the path of its `bin` folder for the workaround before you run `MOVE-ASIDE.txt`. Not tested in a disposable home.
 
 ### CONFLICT-SD-09: a Claude session recreates the files that were moved aside
 
@@ -303,7 +307,9 @@ Everything in this part is `PROPOSED`. Only the owner decides; the answer codes 
   installation: run it from a plain terminal, with every Claude app closed from the backup until the installer is done. If
   the two paths came back, move them aside first.
 - **Revisit trigger.** The same as CONFLICT-SD-08; the fix then is one sentence in the printed text.
-- **If it stays as it is:** the installer refuses and changes nothing.
+- **If it stays as it is.** The installer refuses before it writes, but the old setup is already moved aside. The recreated
+  files are a bare default setup without the guards. Recovery: close every Claude app, move the recreated files aside, then
+  install, or run `UNDO.txt`.
 
 ### CONFLICT-SD-10: `allow` or `ask` for the Codex review adapter
 
@@ -319,8 +325,9 @@ Everything in this part is `PROPOSED`. Only the owner decides; the answer codes 
   settings file contains one. `.claude/settings.json` denies `Write(.github/workflows/**)` and the same path with a leading
   slash. The launcher requires the first one (`tooling/agents/run-unattended.sh:125`), and check AC-10 requires one of the
   two (`tooling/validators/check-agent-setup.sh:540`).
-- **Effect today.** None. The `Edit(...)` rules and the `guard-paths` hook protect the folder.
+- **Effect today.** None. The `Edit(...)` rules and the `guard-paths` hook block direct edits of the folder (not shell writes).
 - **Proposed resolution.** Keep the rule of 24.3. Remove the `Write(...)` rules from the settings, the launcher check and
-  AC-10 together.
+  AC-10 together, and only with a replacement: the launcher and AC-10 then require the `Edit(...)` deny rules, and they send
+  one `Write` and one `Edit` call for a workflow file to `guard-paths.sh` and require that both are blocked.
 - **Revisit trigger.** The change that unlocks the launcher, or plan task T3.2 (governed settings), whichever is first.
   A change now would make the stored adapter self-test and checks run again for no gain.
