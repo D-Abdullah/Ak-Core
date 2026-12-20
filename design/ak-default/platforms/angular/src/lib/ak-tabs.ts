@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, contentChildren, effect, inject, input, model, signal, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, contentChildren, effect, input, model, signal, viewChildren } from '@angular/core';
 import { akId } from './ids';
 
 /** One tab panel: `<ng-template akTab label="Payments">…</ng-template>` is avoided on purpose; panels stay in the DOM order authors write. */
@@ -37,10 +37,10 @@ export class AkTab {
 })
 export class AkTabs {
   readonly label = input.required<string>();
+  /** Index of the selected tab. While there are no tabs the value waits; with tabs, an index that no tab has is corrected and emitted (R2-P3-05). */
   readonly selected = model(0);
   protected readonly tabs = contentChildren(AkTab);
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('tabBtn');
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** `selected` clamped to the current tabs, so exactly one tab is selected whenever tabs exist (K-03). */
   protected readonly current = computed(() => {
     const n = this.tabs().length; const s = this.selected();
@@ -50,17 +50,19 @@ export class AkTabs {
   protected readonly focused = signal<AkTab | null>(null);
   protected readonly stop = computed(() => { const f = this.focused(); const i = f ? this.tabs().indexOf(f) : -1; return i < 0 ? this.current() : i; });
   /** The tab list's own computed direction, read at keydown: works for a dir="rtl" section in an LTR page and with CDK [dir] (round 9, T-27). */
-  private rtl(): boolean { return getComputedStyle(this.host.nativeElement).direction === 'rtl'; }
+  private rtl(list: EventTarget | null): boolean { return list instanceof Element && getComputedStyle(list).direction === 'rtl'; }
 
   constructor() {
+    effect(() => { const s = this.current(); if (s >= 0 && s !== this.selected()) this.selected.set(s); });
     // also reads each active(), so a value bound to a panel from outside is put back and one panel shows (P3-05)
     effect(() => { const s = this.current(); this.tabs().forEach((t, i) => { if (t.active() !== (i === s)) t.active.set(i === s); }); });
   }
 
   protected onKey(e: KeyboardEvent): void {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return; // browser and system shortcuts, for example Alt+ArrowLeft = back (R2-P3-10)
     // the key press target, not document.activeElement: inside a shadow root that is the shadow host (P3-12)
     const btns = this.buttons(); const i = btns.findIndex((b) => b.nativeElement === e.target); if (i < 0) return;
-    const next = this.rtl() ? -1 : 1; let j = i;
+    const next = this.rtl(e.currentTarget) ? -1 : 1; let j = i;
     switch (e.key) {
       case 'ArrowRight': j = (i + next + btns.length) % btns.length; break;
       case 'ArrowLeft': j = (i - next + btns.length) % btns.length; break;
