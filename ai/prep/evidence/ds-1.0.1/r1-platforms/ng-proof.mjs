@@ -40,11 +40,15 @@ window.T = {
   anchors: () => mount('<a akButton id="bad">x</a><a akButton id="good" href="#x">y</a><button akButton>z</button>'),
   busy: () => mount('<button akButton id="b" [busy]="true" (click)="n = n + 1" (pressed)="n = n + 1">z</button>', { n: 0 }),
   check: () => mount('<ak-checkbox label="All" [indeterminate]="true" [formControl]="fc" />', { fc: new FormControl(false) }),
+  // a form that refuses every user change: it writes the old value back inside the change callback, or in a microtask
+  veto: (tag, old, late) => { const fc = new FormControl(old); window.wrote = 0; fc.valueChanges.subscribe((v) => { if (v === old) return; window.wrote++; const back = () => fc.setValue(old); if (late) queueMicrotask(back); else back(); });
+    return mount('<' + tag + ' label="L" [formControl]="fc" />', { fc }); },
   locale: (id) => mount('<ak-toast-region /><ak-text-field label="L" [optional]="true" />', {}, { providers: id ? [{ provide: LOCALE_ID, useValue: id }] : [] }),
   dialog: () => mount('<input id="other"><button id="trg">t</button>'),
   roots: async (ids) => { for (const [i, id] of ids.entries()) await mount('<ak-text-field label="L" />', {}, { sel: 'x-root' + i, providers: id ? [{ provide: APP_ID, useValue: id }] : [] }); },
   svc: (platform) => { const env = createEnvironmentInjector([{ provide: K.AkToasts, useClass: K.AkToasts }, ...(platform ? [{ provide: PLATFORM_ID, useValue: platform }] : [])], window.app.injector); window.env = env; window.svc = env.get(K.AkToasts); },
 };
+window.mount2 = () => mount('<ak-text-field label="L" [formControl]="fc" />', { fc: new FormControl('ab') });
 window.ready = true;`;
 const html = `<!doctype html><html lang="en"><body><div id="out"></div><script type="importmap">${JSON.stringify({ imports })}</script><script type="module" src="/app.js"></script></body></html>`;
 const server = createServer((q, r) => {
@@ -143,6 +147,27 @@ await run('P3-14', async () => {
   await page.evaluate(() => T.check()); await settle(); const c = page.locator('#out input'); const i0 = await c.evaluate((e) => e.indeterminate); await c.click(); await settle();
   const r = await page.evaluate(() => { const e = document.querySelector('#out input'); const cmp = window.ng?.getComponent?.(document.querySelector('ak-checkbox')); return { native: e.indeterminate, checked: e.checked, form: h.fc.value, state: cmp ? cmp.indeterminate() : 'no ng debug' }; });
   check('P3-14', 'mixed before; after activation native state, public state and form agree', i0 === true && r.native === false && r.state === false && r.checked && r.form === true, r);
+});
+for (const late of [false, true]) {
+  const how = late ? 'in a microtask' : 'inside the callback';
+  for (const old of [false, true]) await run('P3-22', async () => {
+    await page.evaluate(([o, l]) => T.veto('ak-checkbox', o, l), [old, late]); await settle();
+    for (let i = 1; i <= 2; i++) { await page.locator('#out input').click(); await settle(); const r = await page.evaluate(() => ({ native: document.querySelector('#out input').checked, form: h.fc.value, wrote: window.wrote })); check('P3-22', `checkbox ${old}, change refused ${how}, click ${i}: native state = form value`, r.native === old && r.form === old && r.wrote === i, r); }
+  });
+  await run('P3-22', async () => {
+    await page.evaluate((l) => T.veto('ak-text-field', 'ab', l), late); await settle();
+    await page.locator('#out input').focus(); await page.keyboard.press('End'); await page.keyboard.type('c'); await settle();
+    const r = await page.evaluate(() => ({ native: document.querySelector('#out input').value, form: h.fc.value, wrote: window.wrote })); check('P3-22', `text field, change refused ${how}: native value = form value`, r.native === 'ab' && r.form === 'ab' && r.wrote === 1, r);
+  });
+  await run('P3-22', async () => {
+    await page.evaluate((l) => T.veto('ak-switch', false, l), late); await settle(); await page.locator('#out button').click(); await settle();
+    const r = await page.evaluate(() => ({ aria: document.querySelector('#out button').getAttribute('aria-checked'), form: h.fc.value, wrote: window.wrote })); check('P3-22', `switch, change refused ${how}: aria-checked = form value`, r.aria === 'false' && r.form === false && r.wrote === 1, r);
+  });
+}
+await run('P3-22', async () => {
+  await page.evaluate(() => mount2()); await settle(); const i = page.locator('#out input'); await i.focus(); await page.keyboard.press('Home'); await page.keyboard.type('xy'); await settle();
+  const r = await i.evaluate((e) => [e.value, e.selectionStart]); await page.evaluate(() => h.fc.setValue('new')); await settle(); const v = await i.inputValue();
+  check('P3-22', 'normal typing keeps the caret, and a later form write shows', r.join() === 'xyab,2' && v === 'new', { r, v });
 });
 for (const [loc, want] of [[null, ['Notifications', 'Dismiss notification', '(optional)']], ['ar-SA', ['الإشعارات', 'إغلاق الإشعار', '(اختياري)']]]) await run('P3-15', async () => {
   await page.evaluate((l) => T.locale(l), loc); await page.evaluate(() => { h.toasts.show('info', 'x'); }); await settle();

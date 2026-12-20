@@ -1,7 +1,8 @@
-# Triage: AK Default 1.0.1, review round 1, platform kits (P3-01 to P3-21)
+# Triage: AK Default 1.0.1, review round 1, platform kits (P3-01 to P3-22)
 
 Date: 2026-12-20. Reviewer: Codex (part P3). Triage and fixes by a Claude subagent, starting from commit `ce60af7`. An independent
-review of these fixes is still open. 21 findings: 17 fixed, 4 rejected, 0 that must wait for the owner.
+review of these fixes is still open. 22 findings: 18 fixed, 4 rejected, 0 that must wait for the owner.
+P3-22 was found by the implementer, not by the reviewer.
 
 Paths are relative to `design/ak-default/platforms/`; `lib/` is `angular/src/lib/`. Pinned versions, read from the installed
 packages: Angular and CDK 22.3.2, React Native 0.88.1, React 19.3.0.
@@ -21,7 +22,7 @@ packages: Angular and CDK 22.3.2, React Native 0.88.1, React 19.3.0.
 | P3-11 | major | Fixed | `confirm()` has an optional second parameter `trigger`, passed to the CDK `restoreFocus` (`lib/ak-dialog.ts:51`, `:54`). The fallback and the removed trigger are documented | Browser (Chromium): focus goes to the trigger; without it, to the element focused before |
 | P3-12 | major | Fixed | The key handler uses the event target, not `document.activeElement` (`lib/ak-tabs.ts:62`) | Browser, in a shadow root, LTR and RTL: arrows, Home, End. Before no key works, after all work |
 | P3-13 | major | Fixed (text) | The guarantee was too wide. The text now names what is blocked and what cannot be blocked (`lib/ak-button.ts:8-11`, README rule 3). No code change: no listener on the button can stop an earlier capture listener | Browser: `(click)`, `(pressed)` and a later bubble listener stay blocked while busy |
-| P3-14 | minor | Fixed | `indeterminate` is now a `model`: the input works as before, activation clears it as the browser does, and `indeterminateChange` tells the parent (`lib/ak-choice.ts:21`, `:30`) | Browser: before native false and public true, after both false |
+| P3-14 | minor | Fixed | `indeterminate` is now a `model`: the input works as before, activation clears it as the browser does, and `indeterminateChange` tells the parent (`lib/ak-choice.ts:21`, `:31`) | Browser: before native false and public true, after both false |
 | P3-15 | minor | Fixed | The three defaults follow `LOCALE_ID`: Arabic for `ar` and `ar-*`, English otherwise (`lib/locale.ts`). The Arabic words are those of the cards. README rule 11 | Browser: default locale and `ar-SA` |
 | P3-16 | minor | Fixed | Busy wins when both flags are set: colours, `accessibilityState` and press handling (`expo/src/AkButton.tsx:12`, `:17`) | Component function run with a React Native stub, four modes: before fails, after passes. No native render |
 | P3-17 | minor | Fixed | No colour literal: a variant without a border role uses its own background colour for the border (`expo/src/AkButton.tsx:20`) | Same run: every border colour is a theme value. No native render |
@@ -29,6 +30,7 @@ packages: Angular and CDK 22.3.2, React Native 0.88.1, React 19.3.0.
 | P3-19 | nit | Rejected | `README.md:3` and the table are the normal install and check steps of the kit. Such text in a README is its purpose, and the finding itself claims no malicious intent | Source read |
 | P3-20 | nit | Rejected | The quoted comments are API documentation for the developer who uses the component. They are not addressed to a reviewer or an agent | Source read |
 | P3-21 | nit | Rejected | Same reason as P3-20. The one real defect in the quoted text, the RTL instruction, is fixed under P3-06 | Source read |
+| P3-22 | minor (set by the implementer) | Fixed | When a form refuses a change and writes the old value back, the checkbox and the text field kept what the user did, while the form had the old value. The signal was back at its last rendered value, so Angular did not write the property again. `writeValue` now also writes the native input (`lib/ak-choice.ts`, `lib/ak-text-field.ts`). It also happens when the form writes back in a microtask, so a correction only after `onChange` is not enough. The switch has no native state and did not fail, so it is unchanged. Expo: no kit change; the checkbox and the switch draw only their props, and React Native 0.88.1 puts the native text back itself (`TextInput.js:204-206`) | Browser: checkbox from both states, two clicks, and text field, both timings: before 10 checks fail, after 0. Normal typing keeps the caret. Expo: source read only, not run |
 
 ## Option for the owner (not needed for 1.0.1)
 
@@ -42,7 +44,8 @@ Folder `ai/prep/evidence/ds-1.0.1/r1-platforms/`. "Before" is the kit at `ce60af
 | Check | Result | File |
 |---|---|---|
 | `npm run typecheck` in both kits, strict | exit code 0 for both | `typecheck.log` |
-| Angular in Chromium 153, 32 checks | after: 0 failed; before: 17 failed | `ng-after.log`, `ng-before.log` |
+| Angular in Chromium 153, 45 checks | after: 0 failed; before: 27 failed (44 ran: without the action button, its click check is not reached) | `ng-after.log`, `ng-before.log` |
+| P3-22 on commit `0729aab`, before its fix, same 45 checks | 10 failed, all P3-22 | `ng-p3-22-before.log` |
 | Expo component logic with a React Native stub, 14 checks | after: 0 failed; before: 9 failed | `rn-after.log`, `rn-before.log` |
 
 Run again: `node ng-proof.mjs <angular/dist> <platforms/angular> <package.json of a folder with playwright installed>` and

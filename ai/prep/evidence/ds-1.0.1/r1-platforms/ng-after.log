@@ -28,6 +28,19 @@ PASS P3-12 LTR arrows, Home and End inside a shadow root
 PASS P3-12 RTL arrows, Home and End inside a shadow root
 PASS P3-13 busy blocks (click), (pressed) and a later bubble listener
 PASS P3-14 mixed before; after activation native state, public state and form agree
+PASS P3-22 checkbox false, change refused inside the callback, click 1: native state = form value
+PASS P3-22 checkbox false, change refused inside the callback, click 2: native state = form value
+PASS P3-22 checkbox true, change refused inside the callback, click 1: native state = form value
+PASS P3-22 checkbox true, change refused inside the callback, click 2: native state = form value
+PASS P3-22 text field, change refused inside the callback: native value = form value
+PASS P3-22 switch, change refused inside the callback: aria-checked = form value
+PASS P3-22 checkbox false, change refused in a microtask, click 1: native state = form value
+PASS P3-22 checkbox false, change refused in a microtask, click 2: native state = form value
+PASS P3-22 checkbox true, change refused in a microtask, click 1: native state = form value
+PASS P3-22 checkbox true, change refused in a microtask, click 2: native state = form value
+PASS P3-22 text field, change refused in a microtask: native value = form value
+PASS P3-22 switch, change refused in a microtask: aria-checked = form value
+PASS P3-22 normal typing keeps the caret, and a later form write shows
 PASS P3-15 defaults for LOCALE_ID default
 PASS P3-15 defaults for LOCALE_ID ar-SA
 chromium 153.0.8010.12; failed: 0

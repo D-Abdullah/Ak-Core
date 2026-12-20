@@ -27,7 +27,20 @@ FAIL P3-12 LTR arrows, Home and End inside a shadow root (got ["One","One","One"
 FAIL P3-12 RTL arrows, Home and End inside a shadow root (got ["One","One","One","One"])
 PASS P3-13 busy blocks (click), (pressed) and a later bubble listener
 FAIL P3-14 mixed before; after activation native state, public state and form agree (got {"native":false,"checked":true,"form":true,"state":true})
+FAIL P3-22 checkbox false, change refused inside the callback, click 1: native state = form value (got {"native":true,"form":false,"wrote":1})
+FAIL P3-22 checkbox false, change refused inside the callback, click 2: native state = form value (got {"native":false,"form":false,"wrote":1})
+FAIL P3-22 checkbox true, change refused inside the callback, click 1: native state = form value (got {"native":false,"form":true,"wrote":1})
+FAIL P3-22 checkbox true, change refused inside the callback, click 2: native state = form value (got {"native":true,"form":true,"wrote":1})
+FAIL P3-22 text field, change refused inside the callback: native value = form value (got {"native":"abc","form":"ab","wrote":1})
+PASS P3-22 switch, change refused inside the callback: aria-checked = form value
+FAIL P3-22 checkbox false, change refused in a microtask, click 1: native state = form value (got {"native":true,"form":false,"wrote":1})
+FAIL P3-22 checkbox false, change refused in a microtask, click 2: native state = form value (got {"native":false,"form":false,"wrote":1})
+FAIL P3-22 checkbox true, change refused in a microtask, click 1: native state = form value (got {"native":false,"form":true,"wrote":1})
+FAIL P3-22 checkbox true, change refused in a microtask, click 2: native state = form value (got {"native":true,"form":true,"wrote":1})
+FAIL P3-22 text field, change refused in a microtask: native value = form value (got {"native":"abc","form":"ab","wrote":1})
+PASS P3-22 switch, change refused in a microtask: aria-checked = form value
+PASS P3-22 normal typing keeps the caret, and a later form write shows
 PASS P3-15 defaults for LOCALE_ID default
 FAIL P3-15 defaults for LOCALE_ID ar-SA (got ["Notifications","Dismiss notification","(optional)"])
-chromium 153.0.8010.12; failed: 17
+chromium 153.0.8010.12; failed: 27
 rc 1
