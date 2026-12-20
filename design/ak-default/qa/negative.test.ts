@@ -1,8 +1,8 @@
 // AK Default — negative tests of the QA runner (1.0.1 audit, findings P2-05, P2-06, P2-11 to P2-27, DS101A-05 and DS101A-06). Each case breaks one thing in a temporary copy of the design system and
 // names the finding (or the refusal, exit 2) that run.ts must give; a "clean" case must stay without findings. The tree itself is never changed.
 // Usage: node negative.test.ts [--case P2-14,P2-17] [--old <qa folder>]
-//   --old runs the same cases with the run.ts and accepted.json of an older version, to show that it missed them: a case passes when the expected finding or
-//   refusal is absent. A crash, a run without a result file or an old runner that does report the case is a failure. Exit code 1 when any case fails.
+//   --old runs the same cases with the run.ts and accepted.json of an older version, to show that it missed them: a case passes when the old runner
+//   gives no finding and no refusal. A crash, a run without a result file or any finding of the old runner is a failure. Exit code 1 when any case fails.
 // The release harness (ai/prep/evidence/ds-1.0.1/negative-tests/run-negative-tests.sh) runs this file with the other negative tests.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -44,7 +44,7 @@ const CASES: Case[] = [
   { id: 'P2-11c', what: 'an ARIA baseline without a card', args: D, setup: (d) => cpSync(join(d, 'qa', 'aria', 'Divider.yml'), join(d, 'qa', 'aria', 'Gone.yml')), expect: { stop: /ARIA baseline but not listed in qa\/cards\.json: Gone/ } },
   { id: 'P2-12', what: 'an active low-contrast label replaces a disabled sample, the count stays 4', args: '--only ColorRoles --modes light --densities default', setup: tail('ColorRoles', '<script>{ const b = document.querySelector(\'[data-ak-variant="dark"] .b-dis\'); b.className = "btn"; b.textContent = "Pay now"; b.style.color = "#5f5a55"; }</script>'), expect: rule('color-contrast', /^4 node.*Pay now/) },
   { id: 'P2-13a', what: 'a wide control overflows in place of a removed specimen row', args: '--only TypeSpecimen --modes light --densities default', setup: all((d) => edit(join(d, 'components', 'TypeSpecimen', 'preview.html'), /\n *\['mono-md'.*\n/, '\n'), tail('TypeSpecimen', '<button type="button" class="wide-control" style="all: revert; inline-size: 560px; block-size: 48px">Wide control</button>')), expect: rule('horizontal-scroll', /wide-control/) },
-  { id: 'P2-13b', what: 'an accepted specimen row grows by 400 px', args: '--only TypeSpecimen --modes light --densities default', setup: tail('TypeSpecimen', '<style>.display-2xl { padding-inline-end: 400px; }</style>'), expect: rule('horizontal-scroll', /./, (f) => f.mode === '640px' && (f.width ?? 0) > 900) },
+  { id: 'P2-13b', what: 'an accepted specimen row grows by 400 px', args: '--only TypeSpecimen --modes light --densities default', setup: tail('TypeSpecimen', '<style>@media (max-width: 500px) { .display-2xl { padding-inline-end: 400px; } }</style>'), expect: rule('horizontal-scroll', /./, (f) => Number(/scrollWidth (\d+)/.exec(f.detail)?.[1]) > 735) },
   { id: 'P2-14', what: 'a 20 x 20 px button with free space around it', args: D, setup: card('<div class="fx-row"><button type="button" aria-label="Small" style="all: revert; box-sizing: border-box; inline-size: 20px; block-size: 20px; padding: 0"></button></div>'), expect: rule('target-size', /Small 20\.0x20\.0/) },
   { id: 'P2-15a', what: 'the touch target token is 0px', args: DT, setup: tokens('--size-target-touch: 44px;', '--size-target-touch: 0px;'), expect: rule('density-platform', /token --size-target-touch: "0px"/) },
   { id: 'P2-15b', what: 'the touch density height token is missing', args: D, setup: tokens(/--density-control-height-touch: 48px;/, ''), expect: rule('density-platform', /token --density-control-height-touch: ""/) },
@@ -90,7 +90,7 @@ for (const c of CASES.filter((x) => !WANTED || WANTED.some((w) => x.id.startsWit
     const e = c.expect; const hit = e !== 'clean' && 'finding' in e ? found.filter(e.finding) : [];
     const ran = (r.status === 0 && existsSync(file) && !found.length) || (r.status === 1 && found.length > 0); // a crash exits 1 as well, but leaves no result
     const reported = e === 'clean' ? r.status === 1 && found.length > 0 : 'stop' in e ? r.status === 2 && e.stop.test(r.stderr) : r.status === 1 && hit.length > 0;
-    ok = !OLD ? (e === 'clean' ? ran && !reported : reported) : e === 'clean' ? ran && reported === (c.old === 'reports') : ran && !reported;
+    ok = !OLD ? (e === 'clean' ? ran && !reported : reported) : e === 'clean' ? ran && reported === (c.old === 'reports') : ran && !reported && !found.length; // an old runner that reports anything at all did not miss the case
     const say = (f?: Found) => (f ? `${f.rule} @${f.mode}${f.density ? `@${f.density}` : ''}${f.dir === 'rtl' ? '@rtl' : ''}: ${f.detail}` : ''); const first = hit[0] ?? found[0];
     got = `exit ${r.status}, ${found.length} finding(s)${r.status === 2 ? `, ${r.stderr.trim().split('\n')[0]}` : first ? `, ${say(first)}` : ''}`;
     if (r.status !== 0 && r.status !== 1 && r.status !== 2) got += r.stderr.slice(0, 400);
