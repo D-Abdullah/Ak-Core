@@ -57,7 +57,8 @@ The rule `*` covers every other file, so no path is without an owner.
 |---|---|
 | `.claude/settings.local.json`, `.claude/worktrees/`, `.remember/`, `ai/runs/`, `ai/CHECKPOINT.md` | Local or generated; not in a fresh checkout |
 | `node_modules/`, `*.zip`, `/ak-default-*.tar.gz` | Generated files that are never committed |
-| Environment files (two patterns and two exceptions for examples) | Secret patterns |
+| Environment files (two patterns) | Secret patterns |
+| Example files (two exceptions, `!.env.example` and `!.env.*.example`) | Allowed exceptions |
 
 ## Deny rules of `.claude/settings.json`
 
@@ -121,7 +122,7 @@ Apply it only with the answer `18.4a` in `decision-sheet.md`. **It is defence in
 |---|---|---|
 | Claude file tools | The hook and the deny rules block `Write` and `Edit` on the file | - |
 | Claude shell commands | Nothing | A command such as `cp new.json .mcp.json` still works (tested, see below) |
-| Codex | Names the file, and the workflow folder, in the protected list of `tooling/codex/AGENTS.md` | That list is an instruction. Codex does not enforce it; the enforced version is only planned (`tooling/codex/config.toml:28-41`) |
+| Codex | Names the file, the workflow folder and `CODEOWNERS` in the protected list of `tooling/codex/AGENTS.md` | That list is an instruction. Codex does not enforce it; the enforced version is only planned (`tooling/codex/config.toml:28-41`) |
 | GitHub | A named owner line in `CODEOWNERS` | The protection of `main` requires a pull request, but no review by a code owner (read on 2026-12-20). Your own look at the diff is the control |
 
 **Residual risk:** an agent can still change the file through the shell or Codex, and the server name stays approved. What can
@@ -174,19 +175,21 @@ The patch changes only this repository. The installed `~/.codex/AGENTS.md` stays
  
 --- a/tooling/codex/AGENTS.md
 +++ b/tooling/codex/AGENTS.md
-@@ -14,7 +14,7 @@
+@@ -14,7 +14,8 @@
  
  - Never push to `main`/`master`, force-push, merge, tag, release or approve a gate. Those belong to a human.
  - Never write to a repository's protected paths (for AK-Core: `AGENTS.md`, `CLAUDE.md`, `.claude/**`,
 -  `ai/approvals/**`, `ai/evidence/**`, `governance/**`). Propose the change instead.
-+  `ai/approvals/**`, `ai/evidence/**`, `governance/**`, `.github/workflows/**`, `.mcp.json`). Propose the change instead.
++  `ai/approvals/**`, `ai/evidence/**`, `governance/**`, `.github/workflows/**`,
++  `.github/CODEOWNERS`, `.mcp.json`). Propose the change instead.
  - Never read, print or transmit secrets (`.env*`, keys, tokens, credential files, keyring entries).
  - Never request or suggest `danger-full-access` or sandbox-bypass flags.
  - Never fabricate file contents, line numbers, command output, versions or test results. Say what you did not verify.
 ```
 
 Tested in disposable copies of `219d7c5`: both patches apply in either order, and patch 2 also applies alone. With both, the hook
-tests pass (209 of 209; 207 before). The shell copy stays possible. Output: `owner-patches-and-cr-checks.txt`.
+tests pass (209 of 209; 207 before). The shell copy stays possible. All three sequences and the
+name rules for environment files are in `owner-patches-and-cr-checks.txt`.
 
 The patches are written against the committed files at `219d7c5`. The main checkout holds an uncommitted change of the owner in
 `.claude/settings.json`. It is not part of this report, and the patches do not depend on it. Only the owner decides how the two
@@ -203,7 +206,8 @@ fit together.
    | Reserved | It is missing, a later plan task creates it, and the list (or the substitute of `X5a`) says so |
    | Local | It is missing in a clean checkout and belongs to one machine |
    | Generated | It is missing in a clean checkout and a tool creates it |
-   | Secret pattern | It is missing; a file that matches is a failure |
+   | Secret pattern | No file has such a name, after the exceptions of the ordered rules are applied |
+   | Allowed exception | Always; the file may exist. Check the name only |
 
    Any other missing path is dangling and fails. Remove the reserved mark of a folder that exists by then (`governance/`, if
    CR-034 is applied).

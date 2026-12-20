@@ -45,15 +45,32 @@ JSON). All accepted, none rejected.
 | A2R-23 | major | `.mcp.json` is missing from the guard contract | Accepted | CR-033, block 3, only with `18.4a`: deny rules, probes (root and worktree), self-protection list, `guard-paths` row |
 | A2R-24 | minor | Option (a) claims full agreement | Accepted | It names only CONFLICT-SD-10 and -12. CONFLICT-SD-16 stays open under `X4a` |
 | A2R-25 | minor | The second run would reject local and secret paths | Accepted | Five exclusive states with a pass rule each; only reserved paths are compared with the mark |
-| A2R-26 | minor | Recovery runs unchecked text from a backup | Accepted | Owner only, read first, with the list of allowed operations. Agents never run it. The setup update is no longer a step of the report |
+| A2R-26 | minor | Recovery runs unchecked text from a backup | Accepted | Owner only, read first, with the list of allowed operations (replaced in round 3). Agents never run it. The setup update is no longer a step of the report |
 | A2R-27 | minor | Wrong totals for round 1 | Accepted | 6 major and 4 minor |
 
 Second pass: the isolation ADR is named ADR-0025; `governance/` may exist earlier than T4.7 (CR-034); "the hook protects" became
 "blocks direct edits"; CONFLICT-SD-09 had the same recovery error as -08.
 
+## Round 3 (last Codex round)
+
+Review: `codex-review-20261220T062313Z-3962578.json`, at `74cfc62`. 9 findings: 0 blocker, 5 major, 4 minor (counted from the
+JSON). All accepted, none rejected.
+
+| ID | Severity | Finding | Verdict | Correction |
+|---|---|---|---|---|
+| A2R-40 | major | The recovery list still allows harmful moves | Accepted | Nobody runs the stored `UNDO.txt`. The owner restores by named file after comparing with the encrypted file list, never over something that exists |
+| A2R-41 | major | Git cannot protect the untracked `settings.local.json` | Accepted. The validator reads the file for remaps, agent, plugins, sandbox, disabled hooks and forbidden modes, not for `allow` rules | CR-033 limits the Git control to tracked files, and names the real controls and the gap |
+| A2R-42 | major | `auto` conflicts with the modes per phase | Accepted | An unattended run works only in the build phase and stops at every gate. Stricter than CR-SD-09 4.1, so the CR and `X1a` say it. The launcher does not check the phase yet |
+| A2R-43 | major | `1.1a` does not prove that the archive is complete | Accepted | Compare the copy with the file list, restore one file, and keep the copy if a check fails |
+| A2R-44 | major | `.github/CODEOWNERS` is missing from the guard contract | Accepted | Added to the deny rules, probes, self-protection list, `guard-paths` row and the Codex list of patch 2 |
+| A2R-45 | minor | Removal leaves hooks registered | Accepted | CR-032 separates retiring in the repository from the clean-up on the machine, with the settings references |
+| A2R-46 | minor | The second run rejects allowed example files | Accepted | Own state "allowed exception"; names tested with `git check-ignore` |
+| A2R-47 | minor | `13a` relies on unchecked commands | Accepted | Owner only, with account and fingerprint to compare; open until GitHub verifies the tag |
+| A2R-48 | minor | Two patch sequences had no stored proof | Accepted | All three sequences are stored |
+
 ## State
 
-All corrections are IMPLEMENTED, not VERIFIED: no review has run after round 2.
+All corrections are IMPLEMENTED, not VERIFIED: nobody has reviewed the corrections of round 3.
 
 Evidence: `ai/prep/evidence/a2/owner-patches-and-cr-checks.txt` and `ai/prep/evidence/a2/github-facts.txt`.
 

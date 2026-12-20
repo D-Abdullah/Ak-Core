@@ -48,7 +48,7 @@ Entries 5 and 13 are the two owner actions of task A2.5. They come first and wai
 
 | Point | What it is and state today | Options | If nothing is done |
 |---|---|---|---|
-| 1.1 | When the old setup was moved aside on 2026-12-18, an unencrypted copy stayed under `~/backups/ak-setup/`. Codex has no rule that stops it from reading there (PRB-SD-190). Whether the copy still exists was not checked | **a** In this order: (1) make the moved folder unreachable for a moment, and check in a new terminal that Codex and one adapter self-test run; (2) test that the encrypted archive opens; (3) only then move the unencrypted copy off this machine or delete it. Today the `codex` command points to `~/.codex`, not to the copy, but check 1 is not recorded · **b** Accept the risk with a `PD` entry | Old settings and session files stay readable for every program of your user |
+| 1.1 | When the old setup was moved aside on 2026-12-18, an unencrypted copy stayed under `~/backups/ak-setup/`. Codex has no rule that stops it from reading there (PRB-SD-190). Whether the copy still exists was not checked | **a** In this order: (1) make the moved folder unreachable for a moment, and check in a new terminal that Codex and one adapter self-test run; (2) compare the copy with the encrypted file list of the archive: each file of the copy is listed with the same checksum; (3) restore one file from the archive into an empty folder and compare it; (4) only then move the unencrypted copy off this machine or delete it. **If one check fails or cannot be shown, keep the copy.** Today the `codex` command points to `~/.codex`, not to the copy, but none of these checks is recorded · **b** Accept the risk with a `PD` entry | Old settings and session files stay readable for every program of your user |
 | 1.2 | The fixes of that round (`732ff56`, follow-up in `33ff695`) were merged with pull request 3 (`d9f3faa`). An automated security scan ran, but no independent review is recorded (PRB-SD-016). Besides the daily-report skill they change the backup, the installer, the validator and the global settings. Recorded Codex reviews cover the changes after `945f3d4`; the one review before that looked only at the validator change | **a** One independent review of the whole range `d4130b5..945f3d4`, nothing left out, before A2.8 (27 files outside `ai/`) · **b** Accept without a review; trigger: the next change of one of these files | Rule 2 of `AGENTS.md` was not met before this merge. **A later review finds errors, but it does not repair that.** With `a` and with `b` the `PD` entry records the exception |
 | 1.3 | Your rule for that round ("fix blockers only, the rest are known issues") is not in `DECISIONS.md` (PRB-SD-017) | **a** The agent writes it as a `PD` entry, marked as relayed · **b** Leave it in the review file only | The deferral of R-114 to R-117 has no first-hand record |
 
@@ -97,8 +97,10 @@ knew two. Your name is public in the commits anyway.
 GitHub does not know your signing key. Checked today (`github-facts.txt`): the tag `ak-default-v1.0.0` is `verified: false`, `unknown_key`, and
 the public list of signing keys of the account is empty (BLK-002).
 
-- **a** Register the key now with the commands under "RELEASED" in `ai/prep/HANDOFF.md` · **b** Defer to the start of A3.8 at the latest.
-- The entry stays open until GitHub lists the key. If nothing is done: releases 1.0.1 (A3.8) and 2.0 (A4.6) cannot be published.
+- **a** You register the key now, yourself; an agent never does. First check that `gh` is signed in as `D-Abdullah` and that the public key
+  has the fingerprint of the key that signed the tag, `SHA256:N5I/3owk/ciC7N/BhDTT1mqwkWCJJuXv+G1TuHAkuS8`. The commands under "RELEASED" in
+  `ai/prep/HANDOFF.md` are only a reference · **b** Defer to the start of A3.8 at the latest.
+- The entry stays open until GitHub shows the tag as verified. If nothing is done: releases 1.0.1 (A3.8) and 2.0 (A4.6) cannot be published.
 
 ### 15. Housekeeping
 
@@ -156,7 +158,7 @@ These are not part of the 18. Details: `docs/change-requests/CR-033-unattended-r
 
 | Code | Question | Options |
 |---|---|---|
-| `X1` | CR-033, the specification text for unattended runs. The letters are the options of the CR | **a** CR-033 (a): blocks 1 and 2, applied in phase B, batch 1. CONFLICT-SD-10 and -12 close when applied · **b** CR-033 (b): block 1 only, with the mode rules per host; the text on unattended runs waits for ADR-0025. Only CONFLICT-SD-10 closes, when applied · **c** CR-033 (c): reject. Nothing closes · **d** Decide later, in batch 1. **This approves nothing and closes nothing** |
+| `X1` | CR-033, the specification text for unattended runs. The letters are the options of the CR | **a** CR-033 (a): blocks 1 and 2, applied in phase B, batch 1. A run then works only in the build phase and stops at every gate, which is stricter than CR-SD-09 4.1. CONFLICT-SD-10 and -12 close when applied · **b** CR-033 (b): block 1 only, with the mode rules per host; the text on unattended runs waits for ADR-0025. Only CONFLICT-SD-10 closes, when applied · **c** CR-033 (c): reject. Nothing closes · **d** Decide later, in batch 1. **This approves nothing and closes nothing** |
 | `X2` | CONFLICT-SD-08: a full reinstallation first moves the Codex program away, then the installer refuses. The machine then has no working setup, and no tested way brings Codex back | **a** Accept until the next full installation, a second machine or a second developer; a tested way is built then, before anything is moved · **b** Fix the scripts now |
 | `X3` | CONFLICT-SD-09: an open Claude app recreates files during a full reinstallation, and the installer refuses. The old setup is already moved aside | **a** Accept, same trigger · **b** Fix the text of the script now |
 | `X4` | CONFLICT-SD-16: deny rules that have no effect but that two checks require | **a** Accept until the launcher is unlocked or T3.2. The conflict stays open, also after CR-033 · **b** Change it now |

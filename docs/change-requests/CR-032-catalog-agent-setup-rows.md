@@ -62,7 +62,7 @@ diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
 +| `independent-ds-qa` | Skill | project | `tooling/claude/project/skills/independent-ds-qa/` | Method for the independent QA of a design system | model | IMPLEMENTED |
 +| `ak-report` | Output style | user and project | `tooling/claude/global/output-styles/ak-report.md`, `tooling/claude/project/output-styles/ak-report.md` (same content) | Format of replies, phase summaries and gate reports | `outputStyle` setting | IMPLEMENTED |
 +
-+Removal: delete the canonical source and its line in `tooling/agent-setup.inventory`; the owner then deletes the installed copy, because `tooling/update-agent-setup.sh` reports a file that left the inventory and never deletes it.
++Retire an entry in the repository: delete the source, its line in `tooling/agent-setup.inventory`, and every reference to it (the two hooks of `daily-report` in `tooling/claude/global/settings.baseline.json`; `outputStyle` in that file, in `tooling/claude/project/settings.delta.json` and in `.claude/settings.json`). On the machine, the owner deletes the installed copy and the same references in `~/.claude/settings.json`: `tooling/update-agent-setup.sh` reports such leftovers and never removes them.
  
  ---
  

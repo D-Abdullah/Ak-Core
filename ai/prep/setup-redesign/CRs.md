@@ -296,9 +296,9 @@ Everything in this part is `PROPOSED`. Only the owner decides; the answer codes 
   the installation is finished, the machine has **no working agent setup**.
 - **Recovery is complete only when** Codex is back in a permanent place outside the backup folder, and it starts in a new
   terminal with the normal `PATH` while the moved folder is not reachable, and one adapter self-test passes. Not tested.
-- **Who.** Only the owner moves, restores or installs. `UNDO.txt` is a file that somebody could have changed: the owner reads it first
-  and runs it only if it does nothing but test, create folders and move files between the home folder and this one backup folder. **An agent
-  never runs text from a backup.**
+- **Who and how.** Only the owner restores: one named file or folder at a time, after comparing it with the decrypted file list
+  of the backup (`files.sha256.age`), and never over something that exists. **Nobody runs the stored `UNDO.txt`**, because it could have
+  been changed; this replaces the undo step in `HANDOFF.md`. Agents never run text from a backup.
 - **Revisit trigger.** The next full installation, a second machine or a second developer, whichever is first. Then the
   backup or the installer gets a tested way to keep Codex.
 

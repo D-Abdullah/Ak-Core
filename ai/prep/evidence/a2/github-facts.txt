@@ -11,3 +11,5 @@ public
 {"mergeCommit":{"oid":"d9f3faace44b080ca306794e240886732382f380"},"mergedAt":"2026-12-19T02:28:08Z","state":"MERGED"}
 ## protection of main
 {"approvals":0,"code_owner_review":false,"enforce_admins":true,"force_push":false,"requires_pull_request":true,"status_checks":null}
+## key that signed the tag ak-default-v1.0.0 (local: public key inside the signature of the tag object)
+ssh-rsa SHA256:N5I/3owk/ciC7N/BhDTT1mqwkWCJJuXv+G1TuHAkuS8

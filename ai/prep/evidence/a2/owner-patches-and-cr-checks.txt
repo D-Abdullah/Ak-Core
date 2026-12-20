@@ -1,5 +1,5 @@
 # Checks of the two owner patches and of CR-032 and CR-033, in disposable copies of 219d7c5 (git archive)
-# Date: 2026-12-20T06:22:40Z. Nothing was applied to the repository.
+# Date: 2026-12-20T06:29:44Z. Nothing was applied to the repository.
 
 ## base, no patch
 settings.json parses: yes
@@ -7,8 +7,12 @@ hook tests: 207 passed, 0 failed
 test-hooks.sh exit 0
 guard-paths Write .mcp.json: exit 0 (NOT blocked)
 guard-paths Write .github/workflows/pr.yml: exit 2 (blocked)
+guard-paths Write .github/CODEOWNERS: exit 2 (blocked)
+guard-paths Write .claude/settings.local.json: exit 2 (blocked)
 guard-paths Edit .mcp.json: exit 0 (NOT blocked)
 guard-paths Edit .github/workflows/pr.yml: exit 2 (blocked)
+guard-paths Edit .github/CODEOWNERS: exit 2 (blocked)
+guard-paths Edit .claude/settings.local.json: exit 2 (blocked)
 guard-bash 'cp new.json .mcp.json': exit 0 (NOT blocked)
 
 ## patch 1 and patch 2
@@ -19,42 +23,60 @@ hook tests: 209 passed, 0 failed
 test-hooks.sh exit 0
 guard-paths Write .mcp.json: exit 2 (blocked)
 guard-paths Write .github/workflows/pr.yml: exit 2 (blocked)
+guard-paths Write .github/CODEOWNERS: exit 2 (blocked)
+guard-paths Write .claude/settings.local.json: exit 2 (blocked)
 guard-paths Edit .mcp.json: exit 2 (blocked)
 guard-paths Edit .github/workflows/pr.yml: exit 2 (blocked)
+guard-paths Edit .github/CODEOWNERS: exit 2 (blocked)
+guard-paths Edit .claude/settings.local.json: exit 2 (blocked)
 guard-bash 'cp new.json .mcp.json': exit 0 (NOT blocked)
+
+## owner patch 2 alone
+git apply --check and git apply: exit [(0, 0)]
+hook tests: 209 passed, 0 failed
+
+## owner patch 2, then patch 1
+git apply --check and git apply: exit [(0, 0), (0, 0)]
+hook tests: 209 passed, 0 failed
+
+## Name rules for environment files (git check-ignore on names only; no file exists)
+.env.example: allowed
+apps/api/.env.local.example: allowed
+.env: ignored (secret pattern)
+apps/api/.env.local: ignored (secret pattern)
 
 ## CR-033 block 1 (option b)
 git apply --check and git apply: exit [(0, 0)]
 24.3 JSON parses; defaultMode default; Edit(/.mcp.json) denied: False
-mode table present: True; unattended text present: False; lines with .mcp.json protection: 0
+mode table present: True; unattended text present: False; lines with .mcp.json protection: 0; CODEOWNERS denied: True
 brokenLinks: 0
 
 ## CR-033 blocks 1, 2 (option a)
 git apply --check and git apply: exit [(0, 0), (0, 0)]
 24.3 JSON parses; defaultMode default; Edit(/.mcp.json) denied: False
-mode table present: True; unattended text present: True; lines with .mcp.json protection: 0
+mode table present: True; unattended text present: True; lines with .mcp.json protection: 0; CODEOWNERS denied: True
 brokenLinks: 0
 
 ## CR-033 blocks 1, 3 (b with 18.4a)
 git apply --check and git apply: exit [(0, 0), (0, 0)]
 24.3 JSON parses; defaultMode default; Edit(/.mcp.json) denied: True
-mode table present: True; unattended text present: False; lines with .mcp.json protection: 3
+mode table present: True; unattended text present: False; lines with .mcp.json protection: 3; CODEOWNERS denied: True
 brokenLinks: 0
 
 ## CR-033 blocks 1, 2, 3 (a with 18.4a)
 git apply --check and git apply: exit [(0, 0), (0, 0), (0, 0)]
 24.3 JSON parses; defaultMode default; Edit(/.mcp.json) denied: True
-mode table present: True; unattended text present: True; lines with .mcp.json protection: 3
+mode table present: True; unattended text present: True; lines with .mcp.json protection: 3; CODEOWNERS denied: True
 brokenLinks: 0
 
 ## CR-032, then CR-033 blocks 1, 2, 3
 git apply --check and git apply: exit [(0, 0), (0, 0), (0, 0), (0, 0)]
 24.3 JSON parses; defaultMode default; Edit(/.mcp.json) denied: True
-mode table present: True; unattended text present: True; lines with .mcp.json protection: 3
+mode table present: True; unattended text present: True; lines with .mcp.json protection: 3; CODEOWNERS denied: True
 brokenLinks: 0
 
 ## CR-033 blocks 1, 2, 3, then CR-032
 git apply --check and git apply: exit [(0, 0), (0, 0), (0, 0), (0, 0)]
 24.3 JSON parses; defaultMode default; Edit(/.mcp.json) denied: True
-mode table present: True; unattended text present: True; lines with .mcp.json protection: 3
+mode table present: True; unattended text present: True; lines with .mcp.json protection: 3; CODEOWNERS denied: True
 brokenLinks: 0
