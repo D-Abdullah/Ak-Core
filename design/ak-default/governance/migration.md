@@ -171,7 +171,7 @@ For teams that adopted 0.11.0 (AK-Core `libs/shared/design-tokens`, Angular wrap
 
 ## 1.0.0 → 1.0.1
 
-A patch release (release candidate, waits for the owner). There is no breaking API change: no token, class or attribute is removed or renamed and no token value changes; the Angular reference kit gains optional API. A product can upgrade without a code change. Some controls get larger and some closed overlays that were visible by mistake are now hidden: check your screens for the rows marked "check".
+A patch release (release candidate, waits for the owner). There is no breaking API change: no token, class or attribute is removed or renamed, and no authored design value (`source/model.ts`) changes. One exported family is corrected: dark DTCG `elevation.1` to `elevation.5`, which had lost a layer and had a null spread (row "DTCG shadows"); the Angular reference kit gains optional API. A product can upgrade without a code change. Some controls get larger and some closed overlays that were visible by mistake are now hidden: check your screens for the rows marked "check".
 
 | Change | Before | After | Action |
 | --- | --- | --- | --- |
@@ -182,15 +182,23 @@ A patch release (release candidate, waits for the owner). There is no breaking A
 | Slider with a counted noun (K06-M-01) | The card's script replaced only the digits: "قبل 3 يومًا", "1 days before" | A whole phrase per plural form (`Intl.PluralRules`), visible and in `aria-valuetext` | Do the same for every value with a unit that is counted |
 | QA runner, custom roles (K-01) | Elements with a widget role that were not focusable were not measured | Measured for target size and contrast | Fix new findings in your own cards |
 | Closed `<dialog>` and `[popover]` surfaces | `.ak-dialog`, `.ak-drawer`, `.ak-popover` and others set `display`, so a closed native dialog stayed visible | Hidden unless open (`:not([open])`, `:not(:popover-open)`) | Check: open a native dialog with `show()`, `showModal()` or the `open` attribute, not with a style. Elements that are not `<dialog>` or `[popover]` do not change |
-| Targets in APP | Ratings, checks, switches, chips and links 44 px, buttons 48 px | Every standalone control is at least 48 px | Check dense APP rows |
+| Targets in APP | Ratings, checks, switches, chips and links 44 px, buttons 48 px | Every standalone control is at least 48 px high and wide; exception: the width of a calendar day on a narrow phone | Check dense APP rows |
 | Targets on Web and Admin below 768 px | An explicit `data-ak-density` switched the 44 px minimum off | The minimum always applies; the density still sets the visual size above it | Check compact layouts on phones |
 | Standalone, breadcrumb, footer and source links | No minimum on a fine pointer | At least 24 px | None |
+| Width of short controls | Only the height had a minimum: a check, tab, segment, link button, table link or TopNav link with a short label could be narrower than 24, 44 or 48 px | The minimum holds for both sides; the thumb of a slider has a full hit box | Check: rows of very short labels |
+| Calendar days on phones | 40.8 × 40.8 px at 320 px | Full height (48 px in APP, 44 px on mobile Web), width of the column | Check the height of calendar sheets on small phones |
+| Controls in `.ak-banner`, `.ak-bulkbar`, `.ak-ctaband` | Some hover, pressed, focus and disabled colours were those of the page | Colours that fit the surface | None, unless you overrode them |
+| Disabled checked box and radio | The mark had nearly the colour of its fill | Visible mark, also in forced colours | None |
+| `.ak-btngroup`, pressed and disabled | Looked pressed and active | Disabled colours; the edge still shows the pressed state | None |
+| System settings "dark" and "more contrast" together | Dark shadows on a high-contrast page | No shadows, as in `hc-dark` | If you copied `exports/brands/demo-aubergine.css`, copy its media blocks again |
+| Grids (`.ak-grid`) | On narrow screens the header cells of a released column were no longer sticky; with two frozen columns the edge line followed the direction of the page | The whole header stays sticky; the edge line follows the direction of the grid | None |
+| `exports/locale/format.ts` | The calendar of the locale or device (ar-SA can give Hijri dates) | `calendar: 'gregory'` | Copy the file again |
 | Date range in high contrast | No cue on the days between start and end | Dashed outline | None |
 | Mirroring | `[dir="rtl"]` on any ancestor | `:dir(rtl)` on the element itself | Set `dir` on the part that differs; check your own overrides if they relied on the specificity of `[dir="rtl"] .ak-*` |
 | Arabic type styles | Every type-style element inside an Arabic ancestor, also with `lang="en"` | Only elements whose language is Arabic (`:lang(ar)` on the element) | Set `lang` on foreign-language parts |
 | Brand layer on the root | On `<html data-ak-brand>` the OS dark and contrast settings did not reach the brand values | They do | If you copied `exports/brands/demo-aubergine.css`, copy the two media blocks again |
 | DTCG shadows, dark mode | `elevation.1` to `.5` had one layer, with a null spread | Two layers with finite numbers | Generate your tokens again |
-| `exports/token-map.csv` | Paths of fluid type and springs that did not exist; keys such as `breakpoints.2xl` | Real paths, valid TypeScript (`breakpoints['2xl']`), new last column `dtcg_extension` | Read columns by name; generate again |
+| `exports/token-map.csv` | Paths of fluid type and springs that did not exist; keys such as `breakpoints.2xl` | Real paths, valid TypeScript (`breakpoints['2xl']`), new last column `dtcg_extension` (`css` = CSS text of a value in em, ch or %), more rows for type styles, springs and font roles, whose `css_var` is empty | Read columns by name, accept an empty `css_var`; generate again |
 | Expo theme | `borderWidth.control` is 1 in every mode | Added: `borderWidthControl[mode]` (2 in high contrast) | Use it for the border of controls |
 | Swipe row (`.ak-swipe__row`) | Wider than the list by its padding, so its menu button was cut; when open, the start of the name left the view | `box-sizing: border-box`; the open row keeps its start in view; the name is one line with an ellipsis when it does not fit | Give the name a `title` with its full text |
 | Avatar group (`.ak-avatars`) and neutral avatar | Each avatar covered a quarter of the one before it and cut two-letter initials; the ring of a single avatar was missing; a neutral avatar had no visible edge in the high-contrast modes | A neutral avatar has an edge in high contrast, alone and in a group (light and dark do not change). An eighth of the size is covered, separator included; ring and separator are both drawn. A group gets wider, for example by 15 px (18 px in high contrast) with four small avatars | Check: groups in narrow places |
@@ -205,5 +213,5 @@ A patch release (release candidate, waits for the owner). There is no breaking A
 | Angular, `ak-checkbox` and `ak-text-field` in a form that refuses a change | The control kept showing the refused value | It shows the value of the form | None |
 | Expo, right-to-left setup | `I18nManager.allowRTL(true)` and `forceRTL(lang === 'ar')` | `allowRTL(lang === 'ar')` and `forceRTL(lang === 'ar')`, then reload | Change your startup code: with `allowRTL(true)` an English app stays right-to-left on an Arabic device |
 | Expo, `AkButton` with `busy` and `disabled` | Disabled won | Busy wins: normal colours, announced as busy, presses ignored | None |
-| Lint and gates of the build | See the changelog, "Round-1 audit fixes, build gates" | Stricter | If you build your own cards from this source, fix what they report |
-| Build copy gate (K-02) | One allowed glossary row allowed the term in every card | One reviewed exception per file, text and region (`in`: a class of an element around the place) | If you build from this source with your own cards, add entries to `source/copy-exceptions.json` |
+| Lint and gates of the build | See the changelog, "build gates" of rounds 1 and 2 | Stricter | If you build your own cards from this source, fix what they report |
+| Build copy gate (K-02) | One allowed glossary row allowed the term in every card | One reviewed exception per file, text and region (`text`: the complete label; `in`: a class of an element around the place) | If you build from this source with your own cards, add entries to `source/copy-exceptions.json` |

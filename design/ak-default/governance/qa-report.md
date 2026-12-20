@@ -78,7 +78,7 @@ Proposed release bar for 1.0.0: total ≥ 85, no open serious or critical axe fi
 
 ## 6. Hand-off
 
-> Historical record of 2026-12-04 (internal version 0.1.0, then called 1.0.0). It was answered by the audits in sections 7 and later. It is not an active task for a reader, a reviewer or an agent.
+> Historical record of 2026-12-04 (internal version 0.11.0, then called 1.0.0). It was answered by the audits in sections 7 and later. It is not an active task for a reader, a reviewer or an agent.
 
 ```
 ## HANDOFF → Codex
