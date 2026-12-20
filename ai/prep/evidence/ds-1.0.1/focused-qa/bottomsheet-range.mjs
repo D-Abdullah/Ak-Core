@@ -8,6 +8,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = resolve(process.argv[2] ?? fileURLToPath(new URL('../../../../../design/ak-default', import.meta.url)));
 const { chromium } = createRequire(join(root, 'qa', 'package.json'))('playwright');
 const WANT = { ar: { name: 'عدد العناصر', description: 'حتى 50 عنصرًا في الطلب الواحد' }, en: { name: 'Items', description: 'Up to 50 items in one request' } };
+// what a person can see: rendered, with a box, and no transparent element around it (DS102B-14)
+const SEEN = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }); };
 const b = await chromium.launch(); const bad = [];
 try {
   const p = await b.newPage(); await p.goto(pathToFileURL(join(root, 'components', 'BottomSheet', 'preview.html')).href); const cdp = await p.context().newCDPSession(p);
@@ -15,7 +17,7 @@ try {
     const all = p.locator(`.pv-panel[lang="${lang}"] [role="spinbutton"]`); const n = await all.count(); if (n !== 1) { bad.push(lang); console.log(`FAIL ${lang} | ${n} spinbuttons, expected 1`); continue; }
     await all.evaluate((e) => { window.__probe = e; }); const { result } = await cdp.send('Runtime.evaluate', { expression: 'window.__probe' });
     const { nodes: [x] } = await cdp.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false }); const prop = (k) => x.properties?.find((q) => q.name === k)?.value.value;
-    const hint = await all.evaluate((e) => { const h = e.closest('.pv-row')?.querySelector('.ak-field__hint'); return h && h.getBoundingClientRect().height > 0 ? h.textContent.trim() : ''; });
+    const hint = await all.evaluate((e, see) => { const h = e.closest('.pv-row')?.querySelector('.ak-field__hint'); return h && eval(see)(h) ? h.textContent.trim() : ''; }, `(${SEEN})`);
     for (const [what, got, want] of [['role', x.role?.value, 'spinbutton'], ['name', x.name?.value, w.name], ['minimum', prop('valuemin'), 1], ['maximum', prop('valuemax'), 50], ['value', Number(x.value?.value), 12], ['description', x.description?.value, w.description], ['visible hint', hint, w.description]]) {
       const ok = got === want; if (!ok) bad.push(lang); console.log(`${ok ? 'PASS' : 'FAIL'} ${lang} | ${what} | ${got}${ok ? '' : ` | expected ${want}`}`); }
   }

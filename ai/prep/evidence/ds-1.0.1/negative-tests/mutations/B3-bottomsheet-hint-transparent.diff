@@ -1,0 +1,11 @@
+--- a/source/previews/BottomSheet.html.tpl
++++ b/source/previews/BottomSheet.html.tpl
+@@ -6,7 +6,7 @@
+   <section class="ak-sheet body-md" role="dialog" aria-modal="true" aria-labelledby="{{id:t}}">
+     <span class="ak-sheet__grabber" aria-hidden="true"></span>
+     <div class="ak-sheet__head"><h2 class="heading-sm" id="{{id:t}}">{{t:تغيير عدد العناصر|Change item count}}</h2><button class="ak-iconbtn" data-variant="ghost" aria-label="{{t:إغلاق|Close}}">{{icon:close}}</button></div>
+-    <div class="pv-row"><div class="ak-control ak-numstep"><button type="button" tabindex="-1" aria-label="{{t:تقليل|Decrease}}">{{icon:minus}}</button><input inputmode="numeric" role="spinbutton" aria-label="{{t:عدد العناصر|Items}}" aria-valuemin="1" aria-valuemax="50" aria-valuenow="12" aria-describedby="{{id:h}}" value="12"><button type="button" tabindex="-1" aria-label="{{t:زيادة|Increase}}">{{icon:plus}}</button></div><span class="caption ak-field__hint" id="{{id:h}}">{{t:حتى 50 عنصرًا في الطلب الواحد|Up to 50 items in one request}}</span></div>
++    <div class="pv-row"><div class="ak-control ak-numstep"><button type="button" tabindex="-1" aria-label="{{t:تقليل|Decrease}}">{{icon:minus}}</button><input inputmode="numeric" role="spinbutton" aria-label="{{t:عدد العناصر|Items}}" aria-valuemin="1" aria-valuemax="50" aria-valuenow="12" aria-describedby="{{id:h}}" value="12"><button type="button" tabindex="-1" aria-label="{{t:زيادة|Increase}}">{{icon:plus}}</button></div><span class="caption ak-field__hint" style="opacity: 0" id="{{id:h}}">{{t:حتى 50 عنصرًا في الطلب الواحد|Up to 50 items in one request}}</span></div>
+     <div class="ak-sheet__actions"><button class="ak-btn" data-variant="primary">{{t:حفظ العدد الجديد|Save new count}}</button></div>
+   </section></div>
+ </div>
