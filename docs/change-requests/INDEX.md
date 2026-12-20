@@ -102,7 +102,7 @@ These are not part of the CP-2 set and are not in the canonical apply order of s
 | CR | Title | Class | Sources | Impacted docs | Status |
 |---|---|---|---|---|---|
 | [CR-028](CR-028-master-plan-3.0.md) | Master Implementation Plan 3.0.0: program plan until AK-Core is ready for projects; reports that the forecast cannot meet the 22–26-week window and schedules the change request that amends it (CP-5) | process | Owner direction 2026-12-19; D-RD-320, D-RD-413; CONFLICT-RD-32; F-11; the deferred row "AK4/AK5/AK7 upper effort estimates" of section 5 | Plan | `IMPLEMENTED` (owner merged pull request 6 on 2026-12-19, PD-021) |
-| [CR-030](CR-030-plan-3.0.1-ak-default-2-in-phase-a.md) | Plan 3.0.1: AK Default 2.0 becomes phase A4, phase B starts after it; nine corrections from the Codex review of plan 3.0.0 | process | PD-022, PD-024, PD-026, PD-027, PD-030 to PD-032; findings MP-001 to MP-009 | Plan | `PROPOSED` (waits for the owner) |
+| [CR-030](CR-030-plan-3.0.1-ak-default-2-in-phase-a.md) | Plan 3.0.1: AK Default 2.0 becomes phase A4, phase B starts after it; nine corrections from the Codex review of plan 3.0.0 | process | PD-022, PD-024, PD-026, PD-027, PD-029 to PD-032; findings MP-001 to MP-009 | Plan | `PROPOSED` (waits for the owner) |
 
 CR-029 is reserved for the structure moves (plan task A1.6) and is not drafted yet.
 

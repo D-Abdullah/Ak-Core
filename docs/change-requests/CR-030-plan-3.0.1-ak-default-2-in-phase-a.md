@@ -19,7 +19,7 @@
 
 ## 2. Changes
 
-One document changes in substance: `AK-Core-Master-Implementation-Plan.md`. The pull request also adds this file and the review records, and updates `INDEX.md`, `CHANGELOG.md`, `STATUS.md` and `ai/prep/HANDOFF.md`. The commits name their part, so that option (b) can be prepared from them:
+One document changes in substance: `AK-Core-Master-Implementation-Plan.md`. The pull request also adds this file and the review records, and updates `INDEX.md`, `CHANGELOG.md`, `STATUS.md` and `ai/prep/HANDOFF.md`. The commits name their part:
 
 | Part | Commit subject |
 |---|---|
@@ -90,7 +90,7 @@ Format note (deviation from `README.md` item 3, as in CR-028): the diff is not r
 | Option | Content | Consequence |
 |---|---|---|
 | **(a) recommended** | Both parts | The plan agrees with the owner's decisions and the known errors are corrected before anyone follows them |
-| (b) | Part 1 and MP-002; the rest of part 2 waits for the baseline 3.1 (B6) | Smaller change now. MP-002 cannot wait: without it A1.4 cannot pass, so B6 is never reached. Until B6 the plan keeps the other known errors. The agent prepares this version before the merge: it reverts the commits of part 2 and keeps rows A1.2 and A1.4 |
+| (b) | Part 1 and MP-002; the rest of part 2 waits for the baseline 3.1 (B6) | Smaller change now. MP-002 cannot wait: without it A1.4 cannot pass, so B6 is never reached. Until B6 the plan keeps the other known errors. The agent prepares this version by hand before the merge, from the tables 2.1 and 2.2, and has it reviewed. The commits cannot simply be reverted: both parts change rule 1 of section 0 |
 | (c) | Neither; only the decision log records the change | The plan and the decisions disagree through the whole of phase A. A1.4 then needs its own owner decision on the exception in `ai/prep/evidence/tidy/pr1-checks.md` |
 
 ## 6. Verification (after applying)
