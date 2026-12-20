@@ -87,31 +87,45 @@ const ID_REFS = `(() => { const bad = []; const ids = new Map();
   return { checked: document.querySelectorAll('[aria-labelledby],[aria-describedby],[aria-controls],[aria-activedescendant],label[for]').length, bad }; })()`;
 // demo: the element's own demo focus state, or its field wrapper's (.ak-control / composer within 2 levels), never a generic ancestor (round 6, T-22)
 const FOCUS_STEP = `(() => { const e = document.activeElement; if (!e || e === document.body) return null;
-  if (e.dataset.qaSeen) return { again: true }; e.dataset.qaSeen = '1';
+  if (e.dataset.qaSeen) return { again: true, first: e.dataset.qaSeen === 'first', name: (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 40) }; e.dataset.qaSeen = document.querySelector('[data-qa-seen]') ? '1' : 'first';
   const chain = [e]; let a = e.parentElement; for (let i = 0; i < 3 && a; i++) { chain.push(a); a = a.parentElement; }
   const vis = (s) => [s.boxShadow, s.outlineStyle === 'none' || /rgba\\(0, 0, 0, 0\\)|transparent/.test(s.outlineColor) || parseFloat(s.outlineWidth) === 0 ? 'no-outline' : s.outlineColor + s.outlineWidth, s.borderColor, s.backgroundColor].join('|');
   const f = chain.map((x) => vis(getComputedStyle(x))); e.blur(); const u = chain.map((x) => vis(getComputedStyle(x))); e.focus({ preventScroll: true });
   const r = e.getBoundingClientRect();
   return { name: (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 40), styleChanged: f.some((x, i) => x !== u[i]), demo: e.getAttribute('data-ak-state') === 'focus' || [e.parentElement, e.parentElement && e.parentElement.parentElement].some((w) => w && w.matches('.ak-control[data-ak-state="focus"], .ak-chat__composer[data-ak-state="focus"]')), box: { x: Math.max(0, r.left - 8), y: Math.max(0, r.top - 8), width: r.width + 16, height: r.height + 16 }, visible: r.width > 0 && r.height > 0 }; })()`;
+// Tab stops the walk did not reach (1.0.1 audit, P2-21): every rendered, enabled element in the Tab order, one per radio group (the browser stops once per
+// group), nothing under [inert], and only the content of an open modal <dialog> (the rest of the page is inert while it is open)
+const FOCUS_MISSED = `(() => { const modal = [...document.querySelectorAll('dialog:modal')].pop(), group = (e) => e.matches('input[type=radio]') && e.name ? [...document.querySelectorAll('input[type=radio]')].filter((r) => r.name === e.name && r.form === e.form) : [e];
+  const all = [...document.querySelectorAll('a[href], area[href], button, input:not([type=hidden]), select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable], [tabindex]')].filter((e) => e.tabIndex >= 0 && !e.matches(':disabled') && e.checkVisibility({ visibilityProperty: true }) && !e.closest('[inert]') && (!modal || modal.contains(e)));
+  return all.filter((e) => !group(e).some((r) => r.dataset.qaSeen) && group(e).find((r) => all.includes(r)) === e).map((e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().replace(/\\s+/g, ' ').slice(0, 40)); })()`;
 // Clip = the focused element plus up to 3 ancestors that are not much bigger (where rings are drawn: control wrapper, label of a hidden input, stretched-link card), + 8 px
 const FOCUS_BOX = `(() => { const e = document.activeElement; let r = e.getBoundingClientRect(); let L = r.left, T = r.top, R = r.right, B = r.bottom;
   let a = e.parentElement; for (let i = 0; i < 3 && a; i++, a = a.parentElement) { const q = a.getBoundingClientRect(); if (q.width * q.height > 400000) break; L = Math.min(L, q.left); T = Math.min(T, q.top); R = Math.max(R, q.right); B = Math.max(B, q.bottom); }
   const x = Math.max(0, Math.floor(L - 8)), y = Math.max(0, Math.floor(T - 8));
   return { x, y, width: Math.max(1, Math.min(innerWidth - x, Math.ceil(R - L + 16))), height: Math.max(1, Math.min(innerHeight - y, Math.ceil(B - T + 16))) }; })()`;
-const CONTRAST = `(() => { // round 5, T-14: SVG text (axe skips it) and WCAG 1.4.11 control boundaries
-  const rgb = (c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const v = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v[3] ?? 1 }; };
+// Colour helpers shared by CONTRAST and STATE_RATIO (1.0.1 audit, P2-19): paint() composites a colour (or nothing) at element n over every background from
+// n to the root in paint order, and applies each element's opacity once, to everything painted inside that element (group opacity). Opaque white is the canvas.
+// onImage runs when a background image is visible behind the result. Ratios are never rounded before a comparison (P2-18); show() rounds down for messages.
+const PAINT = `const rgb = (c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const v = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v[3] ?? 1 }; };
   const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  const bg = (e) => { for (let n = e; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c && c.a > 0.95) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
-  const blend = (c, under, a) => ({ r: c.r * a + under.r * (1 - a), g: c.g * a + under.g * (1 - a), b: c.b * a + under.b * (1 - a), a: 1 }); // round 6, T-21: translucent colours and opacity are composited, not skipped
-  const opac = (e) => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const s = getComputedStyle(n); o *= parseFloat(s.opacity); if (n.getAttribute && n.getAttribute('fill-opacity')) o *= parseFloat(n.getAttribute('fill-opacity')); } return o; };
+  const over = (t, c) => { const k = c.a * (1 - t.a); return { r: t.r + c.r * k, g: t.g + c.g * k, b: t.b + c.b * k, a: t.a + k }; }; // t premultiplied, c not
+  const fade = (c, a) => ({ ...c, a: c.a * a });
+  const paint = (n, top, onImage) => { const none = { r: 0, g: 0, b: 0, a: 0 }; let p = over(none, top || none);
+    for (let x = n; x; x = x.parentElement) { const s = getComputedStyle(x); if (onImage && p.a < 0.999 && s.backgroundImage && s.backgroundImage !== 'none') onImage();
+      const c = rgb(s.backgroundColor); if (c) p = over(p, c); const o = parseFloat(s.opacity); p = { r: p.r * o, g: p.g * o, b: p.b * o, a: p.a * o }; }
+    return over(p, { r: 255, g: 255, b: 255, a: 1 }); };
+  const show = (r) => (Math.floor(r * 1000) / 1000).toFixed(3);`;
+const CONTRAST = `(() => { ${PAINT} // round 5, T-14: SVG text (axe skips it) and WCAG 1.4.11 control boundaries
   const bad = [];
-  document.querySelectorAll('svg text').forEach((t) => { const c0 = rgb(getComputedStyle(t).fill); if (!c0 || !t.textContent.trim()) return; const under = bg(t.closest('svg').parentElement);
-    const c = blend(c0, under, c0.a * parseFloat(getComputedStyle(t).fillOpacity || '1') * opac(t)); const r = ratio(c, under); const big = parseFloat(getComputedStyle(t).fontSize) >= 24; if (r < (big ? 3 : 4.5)) bad.push('svg text "' + t.textContent.trim().slice(0, 20) + '" ' + r.toFixed(2)); });
+  document.querySelectorAll('svg text').forEach((t) => { const s = getComputedStyle(t), c0 = rgb(s.fill); if (!c0 || !t.textContent.trim()) return; // computed fill-opacity is inherited: it already holds an ancestor's value
+    const r = ratio(paint(t, fade(c0, parseFloat(s.fillOpacity || '1'))), paint(t)); const big = parseFloat(s.fontSize) >= 24; if (r < (big ? 3 : 4.5)) bad.push('svg text "' + t.textContent.trim().slice(0, 20) + '" ' + show(r)); });
   document.querySelectorAll('input:not([type=hidden]):not([type=range]):not(:disabled), select:not(:disabled), textarea:not(:disabled), .ak-control').forEach((e) => {
     if (e.closest('.ak-control') && e !== e.closest('.ak-control') || e.closest('[aria-disabled="true"], [data-disabled]') || getComputedStyle(e).opacity === '0') return;
     const s = getComputedStyle(e); if (parseFloat(s.borderTopWidth) === 0 && parseFloat(s.borderBottomWidth) === 0) return;
-    const c0 = rgb(s.borderBottomColor); if (!c0 || c0.a === 0) return; const under = bg(e.parentElement); const r = ratio(blend(c0, under, c0.a * opac(e)), under); if (r < 3) bad.push('control border ' + (e.getAttribute('aria-label') || e.className || e.tagName).toString().slice(0, 30) + ' ' + r.toFixed(2)); });
+    const c0 = rgb(s.borderBottomColor); if (!c0 || c0.a === 0) return; // a border is painted over the control's own background (unless that is clipped inside it) and judged against what surrounds the control
+    const line = s.backgroundClip.includes('border-box') ? paint(e, c0) : paint(e.parentElement, fade(c0, parseFloat(s.opacity)));
+    const r = ratio(line, paint(e.parentElement)); if (r < 3) bad.push('control border ' + (e.getAttribute('aria-label') || e.className || e.tagName).toString().slice(0, 30) + ' ' + show(r)); });
   return bad.slice(0, 8); })()`;
 const CLIPPED = `(() => [...document.querySelectorAll('.pv-panel *, .pv-mode *, body > *')].filter((e) => {
   if (e.closest('.ak-sr-only') || e.classList.contains('ak-sr-only') || e.matches('input, textarea, select')) return false;
@@ -136,11 +150,15 @@ const CONTAIN = `(() => { const bad = []; const vis = (e) => { const r = e.getBo
   const name = (e) => (e.className && e.className.baseVal === undefined && e.className ? e.className : e.tagName).toString().trim().split(/\\s+/)[0].slice(0, 40);
   const scope = [...document.querySelectorAll('.pv-panel *, .pv-mode *')].filter((e) => !e.closest('.ak-sr-only, [aria-hidden="true"], svg, [hidden]') && !e.matches('input, textarea, select, option, br, wbr, progress, meter') && vis(e));
   let ellipsis = 0;
+  const texts = (e) => { const out = [], w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.textContent.trim()) continue; let x = n.parentElement;
+    while (x !== e && !x.matches('.ak-sr-only, [aria-hidden="true"], svg') && getComputedStyle(x).overflowX === 'visible') x = x.parentElement; if (x === e) out.push(n); } return out; };
   for (const e of scope) { const s = getComputedStyle(e);
     if (/inset\\(50%\\)/.test(s.clipPath)) continue;
     const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (/hidden|clip/.test(s.overflowX) && text) { const rg = document.createRange(); rg.selectNodeContents(e); const t = rg.getBoundingClientRect(); const r = e.getBoundingClientRect();
-      if (t.right > r.right + 1 || t.left < r.left - 1) { const full = e.textContent.trim(), title = e.getAttribute('title') || (e.parentElement && e.parentElement.getAttribute('title')) || '';
+    // 1.0.1 audit, P2-26: an ellipsis container whose label sits in nested elements is judged by the text it renders (a descendant that clips its own text is judged on its own)
+    const runs = text ? [e] : s.textOverflow === 'ellipsis' && /hidden|clip/.test(s.overflowX) ? texts(e) : [];
+    if (/hidden|clip/.test(s.overflowX) && runs.length) { const q = runs.map((n) => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getBoundingClientRect(); }); const r = e.getBoundingClientRect();
+      if (q.some((t) => t.width > 0 && (t.right > r.right + 1 || t.left < r.left - 1))) { const full = runs.map((n) => n.textContent).join('').trim(), title = [e.parentElement, e, ...(text ? [] : runs.map((n) => n.parentElement))].map((x) => (x && x.getAttribute('title')) || '').join('\\n');
         if (!(s.textOverflow === 'ellipsis' && /nowrap|pre/.test(s.whiteSpace))) bad.push('text cut without ellipsis: ' + name(e));
         else if (!title.includes(full)) bad.push('ellipsis without the full text in a title: ' + name(e)); else ellipsis++; } }
     else if (s.overflowX === 'visible' && text && s.display !== 'inline' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) bad.push('text overflows its box: ' + name(e));
@@ -148,6 +166,8 @@ const CONTAIN = `(() => { const bad = []; const vis = (e) => { const r = e.getBo
       for (const c of e.children) { const cs = getComputedStyle(c); if (!vis(c) || c.closest('.ak-sr-only') || /absolute|fixed/.test(cs.position) || cs.transform !== 'none' || parseFloat(cs.marginLeft) < 0 || parseFloat(cs.marginRight) < 0) continue; // a negative margin is a designed outdent (optical alignment of icon buttons)
         const q = c.getBoundingClientRect(); if (q.right > r.right + 1 || q.left < r.left - 1) { bad.push('escapes ' + name(e) + ': ' + name(c)); break; } } } }
   return { bad: [...new Set(bad)].slice(0, 8), ellipsis }; })()`;
+// Contract floors in px (1.0.1 audit, P2-15): written here, not read from the CSS under test, so a missing or wrong token cannot lower its own gate
+const TARGET_MIN = 24, TOUCH_MIN = 44, APP_MIN = 48;
 // Interactive ARIA roles (1.0.1, K-01): the widget roles of WAI-ARIA 1.2 (section 5.3.2), shared by the target, hover/pressed and active-descendant checks.
 // A custom-role element is a pointer target whether or not it is focusable, so these roles count without a tabindex:
 const WIDGET_ROLES = ['button', 'checkbox', 'combobox', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'radio', 'scrollbar', 'searchbox', 'slider', 'spinbutton', 'switch', 'tab', 'textbox', 'treeitem'];
@@ -160,22 +180,30 @@ const ROLE_SEL = [...WIDGET_ROLES.map((r) => `[role=${r}]`), ...CELLS, '[role=se
 const TARGET_SEL = `a[href], button, input:not([type=hidden]), select, textarea, summary, ${ROLE_SEL}, [tabindex="0"]`;
 // A tree item that owns a group is measured by its own row (its first child that is not the group): the item's box also holds its children and would hide a small row
 const TREE_ROW = `if (e.matches('[role=treeitem]') && e.querySelector('[role=group]')) return [...e.children].find((c) => !c.matches('[role=group]')) || e;`;
+// Hit area of an element: its box plus an absolutely positioned ::before/::after that takes pointer events;
+// an absolutely positioned pseudo-element is placed in its containing block: the element itself when positioned, else its offsetParent (stretched links)
+const HIT = `const hit = (e) => { const r = e.getBoundingClientRect(); let L = r.left, T = r.top, R = r.right, B = r.bottom;
+    const cbEl = getComputedStyle(e).position !== 'static' ? e : e.offsetParent; const cb = cbEl ? cbEl.getBoundingClientRect() : r;
+    for (const p of ['::before', '::after']) { const s = getComputedStyle(e, p); if (s.content === 'none' || s.position !== 'absolute' || s.pointerEvents === 'none' || s.display === 'none') continue;
+      const v = (k) => parseFloat(s[k]); if ([v('top'), v('left'), v('right'), v('bottom')].some(isNaN)) continue;
+      const q = { L: cb.left + v('left'), T: cb.top + v('top'), R: cb.right - v('right'), B: cb.bottom - v('bottom') };
+      L = Math.min(L, q.L); T = Math.min(T, q.T); R = Math.max(R, q.R); B = Math.max(B, q.B); }
+    return { L, T, R, B }; };`;
 // Round 1 (D-10, Codex P2-02): a checkbox or radio with a label is measured by its label (the visible target), not skipped. The mapping runs before the
 // opacity filter, so an input hidden with opacity 0 (segmented control, rating) is measured by its visible label in TARGETS and TOUCH (D-10 round-5 review fixes, Codex R-02)
+// 1.0.1 audit, P2-14: the 24 px minimum of the design system is absolute (prompt digest rule 6: "at least 24 px elsewhere"), so the WCAG 2.5.8 spacing exception is not used
 const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label') || (e.labels && e.labels[0]); if (l) return l; } ${TREE_ROW} return e; };
   const els = [...new Set([...document.querySelectorAll('${TARGET_SEL}')].map(box))];
+  ${HIT}
   return els.filter((e) => {
-  const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; if (r.width >= 24 && r.height >= 24) return false;
+  const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; const h = hit(e); if (h.R - h.L >= ${TARGET_MIN} - 0.01 && h.B - h.T >= ${TARGET_MIN} - 0.01) return false;
   if (e.matches('a') && getComputedStyle(e).display === 'inline' && e.parentElement && /^(P|LI|DD|TD|SPAN|LABEL)$/.test(e.parentElement.tagName) && e.parentElement.textContent.trim().length > e.textContent.trim().length) return false; // inline-link exception: links inside a sentence only
   if (e.closest('.ak-sr-only') || getComputedStyle(e).opacity === '0') return false;
-  const cx = r.left + r.width / 2, cy = r.top + r.height / 2; // spacing exception: 24px circle around the centre hits no other target
-  return els.some((o) => { if (o === e || o.contains(e) || e.contains(o)) return false; const q = o.getBoundingClientRect(); if (!q.width) return false;
-    const dx = Math.max(q.left - cx, 0, cx - q.right), dy = Math.max(q.top - cy, 0, cy - q.bottom); return Math.hypot(dx, dy) < 12; });
-}).slice(0, 5).map((e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30)); })()`;
+  return true;
+}).slice(0, 5).map((e) => { const h = hit(e); return (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30) + ' ' + (h.R - h.L).toFixed(1) + 'x' + (h.B - h.T).toFixed(1); }); })()`;
 // Touch (D-10 round-2 review fixes, owner item 1: orchestrator decision): hit area = the box plus an absolutely positioned ::before/::after that takes pointer events; every hit
 // area >= the touch minimum on every surface and no two hit areas of unrelated targets overlap; inside data-ak-platform="app" controls are >= the APP control size.
-const TOUCH = `((onlyHit) => { const px = (v) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0;
-  const MIN = px('--size-target-touch'), APP = px('--size-control-touch');
+const TOUCH = `((onlyHit) => { const MIN = ${TOUCH_MIN}, APP = ${APP_MIN};
   const box = (e) => { if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label') || (e.labels && e.labels[0]); if (l) return l; } ${TREE_ROW} return e; };
   const els = [...new Set([...document.querySelectorAll('${TARGET_SEL}')].map(box))].filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
     return r.width && r.height && !e.closest('.ak-sr-only, [aria-hidden="true"], [inert]') && s.opacity !== '0' && s.visibility !== 'hidden' && s.pointerEvents !== 'none'
@@ -183,28 +211,26 @@ const TOUCH = `((onlyHit) => { const px = (v) => parseFloat(getComputedStyle(doc
       && (!onlyHit || s.getPropertyValue('--ak-hit').trim() !== ''); }); // mobile Web pass: only targets inside a touch context
   // Range thumbs (D-10 round-3 review fixes, DD3-02): an input that takes pointer events only on its thumb is hit-tested along its centre line; each run of
   // points that hit it is one thumb, whose width and height must reach the touch minimum
-  const thumbs = []; document.querySelectorAll('input[type=range]').forEach((e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect();
-    if (s.pointerEvents !== 'none' || !r.width || e.closest('.ak-sr-only, [aria-hidden="true"], [inert]') || (onlyHit && s.getPropertyValue('--ak-hit').trim() === '')) return;
-    const cy = r.top + r.height / 2, on = (x, y) => document.elementFromPoint(x, y) === e; let x0 = null;
+  // 1.0.1 audit, P2-16: each range is scrolled into view first, and a range without a hittable thumb is a finding. While two thumbs meet
+  // ([data-ak-thumbs-met]) the track takes the pointer for both by design, so there the track must be hit at each thumb's place and reach the minimum height
+  const thumbs = [], lost = []; document.querySelectorAll('input[type=range]').forEach((e) => { const s = getComputedStyle(e), r0 = e.getBoundingClientRect();
+    if (s.pointerEvents !== 'none' || !r0.width || e.closest('.ak-sr-only, [aria-hidden="true"], [inert]') || (onlyHit && s.getPropertyValue('--ak-hit').trim() === '')) return;
+    e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); const r = e.getBoundingClientRect(), cy = r.top + r.height / 2;
+    if (e.closest('[data-ak-thumbs-met]')) { const t = e.parentElement; let f = (e.value - e.min) / (e.max - e.min); if (s.direction === 'rtl') f = 1 - f; const p = document.elementFromPoint(r.left + MIN / 2 + f * (r.width - MIN), cy);
+      if (p && t.contains(p)) thumbs.push({ e: t, w: t.getBoundingClientRect().width, h: t.getBoundingClientRect().height }); else lost.push(e); return; }
+    const on = (x, y) => document.elementFromPoint(x, y) === e, before = thumbs.length; let x0 = null;
     for (let x = Math.floor(r.left) - 30; x <= r.right + 30; x++) { const h = on(x, cy); if (h && x0 === null) x0 = x; if ((!h || x > r.right + 29) && x0 !== null) { const cx = (x0 + x) / 2; let y0 = cy, y1 = cy; while (y0 > cy - 60 && on(cx, y0 - 1)) y0--; while (y1 < cy + 60 && on(cx, y1 + 1)) y1++;
-      thumbs.push({ e, w: x - x0, h: y1 - y0 + 1 }); x0 = null; } } });
-  // an absolutely positioned pseudo-element is placed in its containing block: the element itself when positioned, else its offsetParent (stretched links)
-  const hit = (e) => { const r = e.getBoundingClientRect(); let L = r.left, T = r.top, R = r.right, B = r.bottom, ext = false;
-    const cbEl = getComputedStyle(e).position !== 'static' ? e : e.offsetParent; const cb = cbEl ? cbEl.getBoundingClientRect() : r;
-    for (const p of ['::before', '::after']) { const s = getComputedStyle(e, p); if (s.content === 'none' || s.position !== 'absolute' || s.pointerEvents === 'none' || s.display === 'none') continue;
-      const v = (k) => parseFloat(s[k]); if ([v('top'), v('left'), v('right'), v('bottom')].some(isNaN)) continue;
-      const q = { L: cb.left + v('left'), T: cb.top + v('top'), R: cb.right - v('right'), B: cb.bottom - v('bottom') };
-      if (q.L < L - 0.5 || q.T < T - 0.5 || q.R > R + 0.5 || q.B > B + 0.5) ext = true;
-      L = Math.min(L, q.L); T = Math.min(T, q.T); R = Math.max(R, q.R); B = Math.max(B, q.B); }
-    return { L, T, R, B, ext }; };
+      thumbs.push({ e, w: x - x0, h: y1 - y0 + 1 }); x0 = null; } }
+    if (thumbs.length === before) lost.push(e); });
+  ${HIT}
   const name = (e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/)[0] : '') + ' "' + (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 24) + '"';
   const small = [], overlap = [], app = []; const H = els.map(hit);
   els.forEach((e, i) => { const h = H[i]; if ((h.R - h.L < MIN - 0.5 || h.B - h.T < MIN - 0.5)) small.push(name(e) + ' ' + Math.round(h.R - h.L) + 'x' + Math.round(h.B - h.T));
     if (e.closest('[data-ak-platform="app"]') && e.matches('.ak-btn, .ak-iconbtn, input:not([type=checkbox]):not([type=radio]), select, textarea')) { const r = e.getBoundingClientRect(); if (r.width < APP - 0.5 || r.height < APP - 0.5) app.push(name(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
-    for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o) || !(h.ext || g.ext)) continue; // only a hit area grown past the element's own box can land on a neighbour (box overlaps are layout, checked by containment)
+    for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o)) continue; // every pair of unrelated targets, two plain boxes included (1.0.1 audit, P2-17)
       if (Math.min(h.R, g.R) - Math.max(h.L, g.L) > 0.5 && Math.min(h.B, g.B) - Math.max(h.T, g.T) > 0.5) overlap.push(name(e) + ' / ' + name(o)); } });
   for (const t of thumbs) if (t.w < MIN - 0.5 || t.h < MIN - 0.5) small.push(name(t.e) + ' thumb ' + t.w + 'x' + t.h);
-  return { checked: els.length + thumbs.length, small: small.slice(0, 5), nSmall: small.length, overlap: overlap.slice(0, 5), nOverlap: overlap.length, app: app.slice(0, 5), nApp: app.length }; })`;
+  return { checked: els.length + thumbs.length, lost: lost.map(name), small: small.slice(0, 5), nSmall: small.length, overlap: overlap.slice(0, 5), nOverlap: overlap.length, app: app.slice(0, 5), nApp: app.length }; })`;
 // Chromium keeps an invalid query's text (it just never matches), so each width query is parsed and its matchMedia() result compared with the
 // viewport; any other query must be a single (feature: keyword) test
 // D-10 round-3 review fixes (DT3-08): the grammar is source/media-grammar.ts, the same one the build checks; width tests are evaluated against the viewport and
@@ -243,39 +269,37 @@ const STATE_MARK = `(() => { const row = (e) => { ${TREE_ROW} return e; };
   for (const els of [core, more]) shown(els).forEach((e, k) => { const g = sig(e); if (k < 40 || !seen.has(g)) pick.push(e); seen.add(g); });
   pick.forEach((e, i) => e.setAttribute('data-qa-s', String(i))); return pick.length; })()`;
 const STATE_RATIO = `((i) => { const e = document.querySelector('[data-qa-s="' + i + '"]'); if (!e) return null;
-  const rgb = (c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const v = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v[3] ?? 1 }; };
-  const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
-  const blend = (c, u, a) => ({ r: c.r * a + u.r * (1 - a), g: c.g * a + u.g * (1 - a), b: c.b * a + u.b * (1 - a), a: 1 });
-  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  let gradient = false;
-  const bgOf = (n) => { const layers = []; for (let x = n; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.backgroundImage && s.backgroundImage !== 'none') gradient = true; const c = rgb(s.backgroundColor); if (c && c.a > 0) { layers.push(c); if (c.a > 0.95) break; } }
-    let base = { r: 255, g: 255, b: 255, a: 1 }; for (let k = layers.length - 1; k >= 0; k--) base = blend(layers[k], base, layers[k].a); return base; };
-  const opac = (n) => { let o = 1; for (let x = n; x && x.nodeType === 1; x = x.parentElement) o *= parseFloat(getComputedStyle(x).opacity); return o; };
+  ${PAINT}
+  let gradient = false; const under = (n) => paint(n, null, () => { gradient = true; });
   const name = (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 40) || e.tagName;
   let worst = null;
   // every visible text node (not only the first), with the opacity chain composited (round 8, T-28)
   const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() && !n.parentElement.closest('.ak-sr-only, [aria-hidden="true"]') ? 1 : 3 });
   for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.parentElement; const s = getComputedStyle(t); const fg0 = rgb(s.color); if (!fg0) continue;
-    const bg = bgOf(t); const r = ratio(blend(fg0, bg, fg0.a * opac(t)), bg); const big = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && +s.fontWeight >= 700);
-    const min = big ? 3 : 4.5; if (!worst || r / min < worst.ratio / worst.min) worst = { ratio: Math.round(r * 100) / 100, min, name }; }
+    const r = ratio(paint(t, fg0), under(t)); const big = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && +s.fontWeight >= 700);
+    const min = big ? 3 : 4.5; if (!worst || r / min < worst.ratio / worst.min) worst = { ratio: r, shown: show(r), min, name }; }
   // icon-only controls: the icon stroke/fill against its background, WCAG 1.4.11 (round 8, T-30)
-  if (!worst) { const svg = e.querySelector('svg'); if (svg) { const shape = svg.querySelector('path, circle, rect, line, polyline, polygon, use') || svg; const s = getComputedStyle(shape); const c0 = (s.stroke && s.stroke !== 'none' ? rgb(s.stroke) : null) || (s.fill && s.fill !== 'none' ? rgb(s.fill) : null) || rgb(s.color); /* the drawn shape, not only the <svg> (round 9, T-32) */ if (c0) { const bg = bgOf(svg);
-    const r = ratio(blend(c0, bg, c0.a * opac(svg)), bg); worst = { ratio: Math.round(r * 100) / 100, min: 3, name: name + ' (icon)' }; } } }
+  if (!worst) { const svg = e.querySelector('svg'); if (svg) { const shape = svg.querySelector('path, circle, rect, line, polyline, polygon, use') || svg; const s = getComputedStyle(shape); const stroke = s.stroke && s.stroke !== 'none' ? rgb(s.stroke) : null, fill = s.fill && s.fill !== 'none' ? rgb(s.fill) : null;
+    const c0 = stroke ? fade(stroke, parseFloat(s.strokeOpacity || '1')) : fill ? fade(fill, parseFloat(s.fillOpacity || '1')) : rgb(s.color); /* the drawn shape, not only the <svg> (round 9, T-32) */ if (c0) {
+    const r = ratio(paint(shape, c0), under(shape)); worst = { ratio: r, shown: show(r), min: 3, name: name + ' (icon)' }; } } }
   if (worst && gradient) worst.gradient = true; // a background image/gradient cannot be measured from styles: reported for review (round 8, T-29)
   return worst; })`;
 const states = async (pg: any, c: string, mode: string) => {
   const n: number = await pg.evaluate(STATE_MARK);
   for (let i = 0; i < n; i++) {
     const loc = pg.locator(`[data-qa-s="${i}"]`);
-    try { await loc.hover({ timeout: 1500 }); } catch { continue; }
-    const h = await pg.evaluate(`${STATE_RATIO}(${i})`); bump(`hover checks (${mode})`);
+    // 1.0.1 audit, P2-20: a sampled control that cannot be hovered or measured is a finding, never a silent gap
+    const gap = async (why: string) => { const who = await pg.evaluate(`(() => { const e = document.querySelector('[data-qa-s="${i}"]'); return e ? e.tagName.toLowerCase() + ' "' + (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40) + '"' : 'removed element'; })()`);
+      add({ check: 'state-contrast', rule: 'state-not-measured', page: c, mode, detail: `${who}: ${why}` }); };
+    try { await loc.hover({ timeout: 1500 }); } catch (e) { const msg = String(e); await gap(`hover failed, ${/<[^\n]*intercepts pointer events/.exec(msg)?.[0].slice(0, 200) ?? msg.split('\n')[0]}`); continue; }
+    const h = await pg.evaluate(`${STATE_RATIO}(${i})`); bump(`hover checks (${mode})`); if (!h) await gap('no text or icon colour to measure (hover)');
     if (h?.gradient) add({ check: 'state-contrast', rule: 'state-on-gradient', page: c, mode, detail: `${h.name}: background image under the text, check by eye` });
-    else if (h && h.ratio < h.min) add({ check: 'state-contrast', rule: 'hover-contrast', page: c, mode, detail: `${h.name} ${h.ratio}:1` });
-    await pg.mouse.down(); const p = await pg.evaluate(`${STATE_RATIO}(${i})`); bump(`pressed checks (${mode})`);
+    else if (h && h.ratio < h.min) add({ check: 'state-contrast', rule: 'hover-contrast', page: c, mode, detail: `${h.name} ${h.shown}:1` });
+    await pg.mouse.down(); const p = await pg.evaluate(`${STATE_RATIO}(${i})`); bump(`pressed checks (${mode})`); if (!p) await gap('no text or icon colour to measure (pressed)');
     await pg.mouse.move(0, 0); await pg.mouse.up(); // leave before releasing: no click fires, the card's state is unchanged
     // 1.0.0 content round 2 (Codex R-01): a pressed state over a background image is reported for review like hover, never skipped
     if (p?.gradient) add({ check: 'state-contrast', rule: 'state-on-gradient', page: c, mode, detail: `${p.name} (pressed): background image under the text, check by eye` });
-    else if (p && p.ratio < p.min) add({ check: 'state-contrast', rule: 'pressed-contrast', page: c, mode, detail: `${p.name} ${p.ratio}:1` });
+    else if (p && p.ratio < p.min) add({ check: 'state-contrast', rule: 'pressed-contrast', page: c, mode, detail: `${p.name} ${p.shown}:1` });
   }
 };
 
@@ -323,19 +347,24 @@ const active = async (pg: any, c: string, mode: string, dir = 'ltr') => {
 // Disabled is drawn in GrayText, which a forced-colour theme need not contrast with CanvasText (Chromium's emulation: rgb(96, 0, 0) on black text),
 // so for disabled the 20 pixels need a different colour only (>= 1.1:1). A checkbox or radio is measured on its label, like the target checks, and a field on its .ak-control box.
 // Run once per card in forced colours.
-const FC_STATE_MARK = `(() => { const sel = '[aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [disabled], [aria-disabled="true"], input[type=checkbox]:checked, input[type=radio]:checked';
-  const els = [...document.querySelectorAll(sel)].filter((e) => { const v = e.matches('input[type=checkbox], input[type=radio]') ? (e.closest('label') || (e.labels && e.labels[0]) || e) : e; const r = v.getBoundingClientRect();
+// 1.0.1 audit, P2-22: each state of an element is one check: a checked, disabled checkbox is measured as checked and as disabled, with its other states left on.
+// An attribute and a property that say the same thing (checked + aria-checked, disabled + aria-disabled) are switched together. In a disabled control
+// every cue is drawn in GrayText, so its other states use the disabled floor as well.
+const FC_STATE_MARK = `(() => { const KINDS = { checked: '[aria-checked="true"], input[type=checkbox]:checked, input[type=radio]:checked', pressed: '[aria-pressed="true"]', selected: '[aria-selected="true"]', disabled: '[disabled], [aria-disabled="true"]' };
+  const els = [...document.querySelectorAll(Object.values(KINDS).join(', '))].filter((e) => { const v = e.matches('input[type=checkbox], input[type=radio]') ? (e.closest('label') || (e.labels && e.labels[0]) || e) : e; const r = v.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && !e.closest('.ak-sr-only, [hidden], [aria-hidden="true"], [inert]') && !(e.matches('[disabled]') && e.closest('fieldset[disabled]')) && !e.matches('option, optgroup, fieldset'); });
-  els.forEach((e, i) => e.setAttribute('data-qa-fc', String(i))); return els.length; })()`;
-const FC_STATE_TOGGLE = (sel: string) => `((on) => { const e = document.querySelector('${sel}'); if (!e.dataset.qaKind) e.dataset.qaKind = e.matches('input[type=checkbox]:checked, input[type=radio]:checked') ? 'checked' : e.getAttribute('aria-checked') === 'true' ? 'aria-checked' : e.getAttribute('aria-pressed') === 'true' ? 'aria-pressed' : e.getAttribute('aria-selected') === 'true' ? 'aria-selected' : e.hasAttribute('disabled') ? 'disabled' : 'aria-disabled';
-  const k = e.dataset.qaKind; if (k === 'checked') e.checked = on; else if (k === 'disabled') { if (on) e.setAttribute('disabled', ''); else e.removeAttribute('disabled'); } else e.setAttribute(k, on ? 'true' : 'false'); return k; })`;
-const stateCues = async (pg: any, c: string) => { const mode = 'forced-colors'; const n: number = await pg.evaluate(FC_STATE_MARK);
-  for (let i = 0; i < n; i++) { const sel = `[data-qa-fc="${i}"]`;
+  return els.flatMap((e, i) => { e.setAttribute('data-qa-fc', String(i)); return Object.keys(KINDS).filter((k) => e.matches(KINDS[k])).map((kind) => ({ i, kind, off: e.matches(':disabled, [aria-disabled="true"]') })); }); })()`;
+const FC_STATE_TOGGLE = (sel: string, kind: string) => `((on) => { const e = document.querySelector('${sel}'), kind = '${kind}';
+  if (!on) { const was = { checked: e.checked, attrs: {} }; for (const a of ['aria-' + kind, kind]) was.attrs[a] = e.getAttribute(a); e.__qaWas = was;
+    if (e.getAttribute('aria-' + kind) === 'true') e.setAttribute('aria-' + kind, 'false'); if (kind === 'checked' && 'checked' in e) e.checked = false; if (kind === 'disabled') e.removeAttribute('disabled'); return; }
+  const was = e.__qaWas; for (const a in was.attrs) if (was.attrs[a] === null) e.removeAttribute(a); else e.setAttribute(a, was.attrs[a]); if (kind === 'checked' && 'checked' in e) e.checked = was.checked; })`;
+const stateCues = async (pg: any, c: string) => { const mode = 'forced-colors'; const marks: { i: number; kind: string; off: boolean }[] = await pg.evaluate(FC_STATE_MARK);
+  for (const { i, kind, off: inactive } of marks) { const sel = `[data-qa-fc="${i}"]`;
     const box = await pg.evaluate(`(() => { const e0 = document.querySelector('${sel}'); const e = e0.matches('input[type=checkbox], input[type=radio]') ? (e0.closest('label') || (e0.labels && e0.labels[0]) || e0) : (e0.matches('input, select, textarea') && e0.closest('.ak-control')) || e0; e.scrollIntoView({ block: 'center', inline: 'nearest' }); const r = e.getBoundingClientRect(); const x = Math.max(0, Math.floor(r.left - 4)), y = Math.max(0, Math.floor(r.top - 4)); return { x, y, width: Math.max(1, Math.min(innerWidth - x, Math.ceil(r.width + 8))), height: Math.max(1, Math.min(innerHeight - y, Math.ceil(r.height + 8))), name: ((e0.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 30) || e0.className || e0.tagName) }; })()`);
     const { name, ...clip } = box; const on = await shot(pg, clip, c, mode);
-    const kind: string = await pg.evaluate(`${FC_STATE_TOGGLE(sel)}(false)`); const off = await shot(pg, clip, c, mode);
-    await pg.evaluate(`${FC_STATE_TOGGLE(sel)}(true)`); bump('state cues (forced-colors)');
-    const min = /disabled/.test(kind) ? 1.1 : 3; const shown: number = await pg.evaluate(RING_CONTRAST, [on.toString('base64'), off.toString('base64'), min]);
+    await pg.evaluate(`${FC_STATE_TOGGLE(sel, kind)}(false)`); const off = await shot(pg, clip, c, mode);
+    await pg.evaluate(`${FC_STATE_TOGGLE(sel, kind)}(true)`); bump('state cues (forced-colors)');
+    const min = inactive ? 1.1 : 3; const shown: number = await pg.evaluate(RING_CONTRAST, [on.toString('base64'), off.toString('base64'), min]);
     if (shown < 20) add({ check: 'forced-colors', rule: 'state-not-visible', page: c, mode, detail: `${kind}: ${name} (${shown} px at >= ${min}:1)` }); } };
 // Density matrix (D-10 round-3 review fixes, DT3-02 owner rule): APP is always touch; on Web and Admin data-ak-density wins, else the platform default (Admin
 // compact, Web default), and Web and Admin take touch below 768 px; no platform = default. Checked once per run at 1280 and 390 px.
@@ -344,9 +373,13 @@ const DENSITY_CASES = `(() => { const P = ['', 'web', 'admin', 'app'], D = ['', 
     + (p ? '<div data-ak-platform="' + p + '"><div data-case="' + p + '|' + d + '|nested"' + (d ? ' data-ak-density="' + d + '"' : '') + '></div></div>' : '');
   document.body.innerHTML = h; const tok = (k) => getComputedStyle(document.documentElement).getPropertyValue('--density-control-height-' + k).trim();
   const bad = []; let n = 0; const mobile = innerWidth < 768;
+  // 1.0.1 audit, P2-15: the tokens the gates rely on exist, are px values, reach the contract floors, and the three densities differ in order
+  const raw = (k) => getComputedStyle(document.documentElement).getPropertyValue(k).trim(), num = (k) => /^\\d+(\\.\\d+)?px$/.test(raw(k)) ? parseFloat(raw(k)) : NaN;
+  for (const [k, min] of [['--size-target-pointer', ${TARGET_MIN}], ['--size-target-touch', ${TOUCH_MIN}], ['--size-control-touch', ${APP_MIN}], ['--density-control-height-compact', ${TARGET_MIN}], ['--density-control-height-touch', ${APP_MIN}]]) { n++; if (!(num(k) >= min)) bad.push('token ' + k + ': "' + raw(k) + '", expected a px value of at least ' + min); }
+  { const v = ['compact', 'default', 'touch'].map((k) => num('--density-control-height-' + k)); n++; if (!(v[0] < v[1] && v[1] < v[2])) bad.push('density control heights must rise compact < default < touch: ' + v.join(', ')); }
   for (const e of document.querySelectorAll('[data-case]')) { const [p, d] = e.dataset.case.split('|'); n++;
     const want = p === 'app' ? 'touch' : d ? d : p === 'admin' ? (mobile ? 'touch' : 'compact') : p === 'web' ? (mobile ? 'touch' : 'default') : 'default';
-    const got = getComputedStyle(e).getPropertyValue('--density-control-height').trim(); if (got !== tok(want)) bad.push(e.dataset.case + ' @' + innerWidth + ': ' + got + ', expected ' + want + ' (' + tok(want) + ')'); }
+    const got = getComputedStyle(e).getPropertyValue('--density-control-height').trim(); if (!got || got !== tok(want)) bad.push(e.dataset.case + ' @' + innerWidth + ': ' + got + ', expected ' + want + ' (' + tok(want) + ')'); }
   return { n, bad }; })()`;
 
 // Touch targets (D-10 round-2 review fixes, owner item 1: orchestrator decision): run at 390 px with data-ak-density="touch", and again with a coarse pointer (hasTouch) at the authored density.
@@ -354,18 +387,19 @@ const DENSITY_CASES = `(() => { const P = ['', 'web', 'admin', 'app'], D = ['', 
 // if the emulation does not take, the pass is a finding (coarse-pointer-not-emulated) and stops, so it can never pass without coverage.
 const touch = async (pg: any, c: string, d: string, width: number, onlyHit = false, dir = 'ltr') => { const mode = `${width}px`, tag = `${width}@${d}${dir === 'rtl' ? '@rtl' : ''}`;
   if (d === 'coarse') { const e = await pg.evaluate(`({ coarse: matchMedia('(pointer: coarse)').matches, hit: getComputedStyle(document.documentElement).getPropertyValue('--ak-hit').trim(), touch: getComputedStyle(document.documentElement).getPropertyValue('--size-target-touch').trim() })`);
-    if (!e.coarse || !e.hit || e.hit !== e.touch) { console.error(`\nQA: coarse pointer not emulated on ${c} @${tag}: ${JSON.stringify(e)}`); add({ check: 'target-size', rule: 'coarse-pointer-not-emulated', page: c, mode, density: d, dir, detail: JSON.stringify(e) }); return; }
+    if (!e.coarse || !/^\d+(\.\d+)?px$/.test(e.hit) || parseFloat(e.hit) < TOUCH_MIN || e.hit !== e.touch) { console.error(`\nQA: coarse pointer not emulated on ${c} @${tag}: ${JSON.stringify(e)}`); add({ check: 'target-size', rule: 'coarse-pointer-not-emulated', page: c, mode, density: d, dir, detail: JSON.stringify(e) }); return; }
     bump(`coarse pointer asserted @${tag}`); }
   const t = await pg.evaluate(`${TOUCH}(${onlyHit})`); bump(`touch targets @${tag}`, t.checked);
+  if (t.lost.length) add({ check: 'target-size', rule: 'range-thumb-not-hit', page: c, mode, density: d, dir, detail: t.lost.join(' | '), nodes: t.lost.length });
   if (t.nSmall) add({ check: 'target-size', rule: 'touch-target-size', page: c, mode, density: d, dir, detail: t.small.join(' | '), nodes: t.nSmall });
   if (t.nOverlap) add({ check: 'target-size', rule: 'touch-target-overlap', page: c, mode, density: d, dir, detail: t.overlap.join(' | '), nodes: t.nOverlap });
   if (t.nApp) add({ check: 'target-size', rule: 'app-control-size', page: c, mode, density: d, dir, detail: t.app.join(' | '), nodes: t.nApp }); };
 const browser = await chromium.launch();
 const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}, density = 'default', raw = false, dir = 'ltr') => {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...opts });
-  const pg = await ctx.newPage(); const errors: string[] = []; pg.on('pageerror', (e: Error) => errors.push(String(e)));
+  const pg = await ctx.newPage(); 
+  pg.on('pageerror', (e: Error) => add({ check: 'page', rule: 'page-error', page: c, mode: opts.forcedColors ? 'forced-colors' : `${mode} ${width}px`, density, dir, detail: String(e) })); // for the whole life of the page, not only the first 600 ms (1.0.1 audit, P2-23)
   await pg.setContent(page(c, mode, density, dir), { waitUntil: 'load' }); if (!raw) await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600);
-  for (const e of errors) add({ check: 'page', rule: 'page-error', page: c, mode, dir, detail: e });
   return { pg, ctx };
 };
 // Stable paint (D-10 round-4 review fixes, DT4-07): a screenshot counts only when two consecutive captures are equal (each capture renders a
@@ -377,13 +411,14 @@ const shot = async (pg: any, clip: any, c: string, mode: string, dir = 'ltr'): P
   add({ check: 'keyboard', rule: 'paint-unstable', page: c, mode, dir, detail: `a ${clip.width}x${clip.height} clip at ${clip.x},${clip.y} changed in each of 8 frames` }); return prev as Buffer; };
 // A stop passes only if PIXELS change between focused and blurred (round 5, T-12/T-13): computed-style changes that are not painted
 // (forced colors drop box-shadow; transparent or background-coloured rings) do not count. Demo cards showing a forced focus state are noted, not failed.
-// D-10 round-3 review fixes (Codex P2-03): the walk ends only when focus wraps (a stop seen again) or leaves the page; reaching WALK_CAP first is a
+// D-10 round-3 review fixes (Codex P2-03): the walk ends only when focus wraps (to the first stop; a return to any other
+// stop is a trap, and every stop of the Tab order must have been seen: 1.0.1 audit, P2-21) or leaves the page; reaching WALK_CAP first is a
 // finding, so stops past the cap can never pass unchecked. The largest card has 58 stops; the cap is far above any card.
 const WALK_CAP = 2000;
 const walk = async (pg: any, c: string, mode: string, dir = 'ltr') => {
   let done = false; const k = `${mode}${dir === 'rtl' ? '@rtl' : ''}`;
   for (let i = 0; i < WALK_CAP; i++) {
-    await pg.keyboard.press('Tab'); const r = await pg.evaluate(FOCUS_STEP); if (!r || r.again) { done = true; break; } bump(`focus stops (${k})`);
+    await pg.keyboard.press('Tab'); const r = await pg.evaluate(FOCUS_STEP); if (!r || r.again) { done = true; if (r && !r.first) add({ check: 'keyboard', rule: 'focus-trap', page: c, mode, dir, detail: `Tab returned to ${r.name}, which is not the first stop: focus cycles inside the page` }); break; } bump(`focus stops (${k})`);
     if (!r.visible) { add({ check: 'keyboard', rule: 'focus-not-visible', page: c, mode, dir, detail: `${r.name} (zero size)` }); continue; }
     await pg.evaluate('document.activeElement.scrollIntoView({ block: "center", inline: "nearest" })');
     const box = (await pg.evaluate(FOCUS_BOX));
@@ -405,6 +440,7 @@ const walk = async (pg: any, c: string, mode: string, dir = 'ltr') => {
     if (strong < 20 && !r.demo) add({ check: 'keyboard', rule: 'focus-low-contrast', page: c, mode, dir, detail: `${r.name} (${strong} px at >= 3:1)` });
   }
   if (!done) add({ check: 'keyboard', rule: 'focus-walk-incomplete', page: c, mode, dir, detail: `the Tab walk reached ${WALK_CAP} stops without wrapping; later stops were not checked` });
+  const missed: string[] = await pg.evaluate(FOCUS_MISSED); if (missed.length) add({ check: 'keyboard', rule: 'focus-stop-unreached', page: c, mode, dir, detail: missed.slice(0, 5).join(' | '), nodes: missed.length });
 };
 // Arabic RTL panel (D-10 round-4 review fixes, Codex P2-CSSQA-01): every card shows its Arabic RTL rendering (a dir="rtl" element in Arabic with
 // visible text); the checks above run on both panels, and the RTL document pass runs the whole page right to left
