@@ -1,0 +1,4 @@
+# 2026-12-20T10:22:48Z step=00-checksums dir=/tmp/claude-1000/-home-abdullah-projects-AK-Core/2ac8a1f4-c39e-4dab-a732-7284e3028961/scratchpad/ak-default-1.0.1
+$ tooling/validators/ds-checksums.sh --check
+SHA256SUMS OK: 538 files
+exit=0
