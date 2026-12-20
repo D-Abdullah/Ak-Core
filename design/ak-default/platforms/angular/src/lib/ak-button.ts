@@ -25,7 +25,7 @@ export type AkButtonSize = 'sm' | 'md' | 'lg';
     '[attr.data-size]': 'size() === "md" ? null : size()',
     '[attr.data-full]': 'full() ? "" : null',
     '[attr.aria-busy]': 'busy() ? "true" : null',
-    '(click)': 'replayed($event)', // an Angular listener, so that event replay knows the host; native clicks go through the guard below
+    '(click)': 'replayed($event)', // an Angular listener, so that the replay of a click after hydration knows the host; native clicks go through the guard below
   },
 })
 export class AkButton {
