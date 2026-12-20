@@ -1,5 +1,8 @@
 # Removal list for the repository tidy (task A1.2)
 
+> Note of 2026-12-20: the owner approved this list (PD-029) and the 31 files of group A were removed. The text below is the
+> list as it was approved.
+
 Status: PROPOSED. Nothing is removed until the owner approves this list (task A1.3) and the approval is recorded as a
 `PD` entry. Commit: `45c547a1f030e4d0f204b98306cec297ca94876c`. Generated 2026-12-20 from git blob ids and a text search over all 1497 tracked files.
 

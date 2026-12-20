@@ -66,3 +66,14 @@ Used because the Codex limit is reached. One finding on this pull request, accep
 after other letters was missed (major). Word boundaries are now removed for content as for file names, with one new test
 that the scanner of `8f8dc2e` fails. The other findings concern CR-030 and are in its triage file. This last correction
 has tests but no second review.
+
+## Second-model review: `independent-reviewer` subagent on Claude Sonnet, at commit `eced1c0` (PD-033)
+
+0 blocker, 0 major. Four findings on this pull request, all accepted and fixed.
+
+| ID | Severity | Finding | Correction |
+|---|---|---|---|
+| S-1 | minor | The password rule still missed a value after other letters | The rule is written without a boundary; one new test, which the scanner of `eced1c0` fails |
+| S-2 | minor | A short hash of a guessable password can confirm a guess | No hash is printed for passwords |
+| N-1 | nit | `STATUS.md` counts two validators | Points to the folder instead of a count |
+| N-4 | nit | The removal list still says that nothing is removed | Dated note at the top |

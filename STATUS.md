@@ -12,7 +12,7 @@
 | **Main goal** | AK-Core is a machine that finishes and closes many projects at very high speed while keeping quality and cleanliness (owner rule D-RD-417). |
 | **Product** | A governed foundation template: template repository, enforced workflow, kernel of 30 modules, agent and tool ecosystem. |
 | **Current stage** | **AK-PREP** (the stage before AK0). Build stages AK0 to AK9 have not started. |
-| **Implementation status** | `PLANNED`. No kernel code exists. What exists: the nine specification documents, the agent setup, the AK Default design system 1.0.0, two validators (references, secrets) and the R&D files. |
+| **Implementation status** | `PLANNED`. No kernel code exists. What exists: the nine specification documents, the agent setup, the AK Default design system 1.0.0, the validators in `tooling/validators/` and the R&D files. |
 | **Progress** | Roadmap steps closed: **1 of 5** (step 1, agent setup, closed by the owner's merge of pull request 7 on 2026-12-19 03:41Z). Build stages closed: **0 of 10**. A percentage is not calculated yet, because `ai/PROGRESS.json` does not exist before AK0. |
 | **Target** | AK-Core 1.0, then proof that it is ready for real projects. The specification still states a window of 22 to 26 weeks (BRS CON-10). Master plan 3.0.0 (change request CR-028, merged by the owner on 2026-12-19) reports that the forecast cannot meet it, because every round-2 addition is inside 1.0 (D-RD-413). A labelled forecast is in the plan, section 18; the committed duration is set at owner checkpoint CP-5. |
 | **Blockers** | None that stop all work. BLK-002 (signing key not registered on GitHub) blocks checkpoint CP-4 and both AK Default releases. BLK-004 (agent sandbox) is closed: the owner keeps the sandbox off (PD-027). |
