@@ -73,6 +73,8 @@ TemplateAdminStates 2.4 s each, per density and direction). The other new checks
 
 ## Order of the merge
 
+History, nothing to do: these steps were completed when round 1 was integrated in `2439862`.
+
 1. Fix the defects below in the source half.
 2. Then narrow `accepted.json` again. With `trial-source-fixes.diff` TypeSpecimen measures 417 px and 15 nodes at 320 and 390 px and does not overflow at 640 px: set
    `maxNodes` 15 and `maxWidth` 420 for both, and delete the 640 px entry, because a full run reports an unused entry. It is not done here: on this branch the source is not repaired.
