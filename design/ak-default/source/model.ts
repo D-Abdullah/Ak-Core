@@ -3,8 +3,10 @@
 import { oklchHex, type LCH } from './color.ts';
 
 export const VERSION = '1.0.0';
-// Release status of VERSION (D-07: only the owner approves; the old 1.4.0 approval is history, now 0.15.0).
-export const RELEASE_STATUS = 'IMPLEMENTED, pending owner approval (D-07)';
+// The last release the owner approved and published (D-07: only the owner approves; agents never move a version into this constant without that record).
+export const LAST_RELEASE = { version: '1.0.0', status: 'APPROVED by the owner 2026-12-14 (PD-016)', lastBatch: 9 } as const;
+// Release status of VERSION. A new version starts as 'IMPLEMENTED, release candidate, pending owner approval (D-07)'.
+export const RELEASE_STATUS: string = LAST_RELEASE.status;
 export const MODES = ['light', 'dark', 'hc', 'hc-dark'] as const;
 export type Mode = (typeof MODES)[number];
 export const DENSITIES = ['compact', 'default', 'touch'] as const;

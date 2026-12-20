@@ -1,4 +1,4 @@
-// Component inventory — the contract for Batches 1–8 (all in the owner-approved 0.15.0 content). A new batch is IMPLEMENTED until the owner approves it.
+// Component inventory — the contract for Batches 1–9 (all in release 1.0.0, approved by the owner 2026-12-14, PD-016). A new batch is IMPLEMENTED until the owner approves it.
 // Angular column: primitive to build on (Angular CDK, @angular/aria headless directives — names to re-verify at AK1).
 // RN column: Expo / React Native base. ARIA: WAI-ARIA Authoring Practices pattern.
 export type Inv = { name: string; batch: number; platforms: string; aria: string; angular: string; rn: string };
@@ -111,6 +111,6 @@ export const INVENTORY: Inv[] = [
   I('TemplateAdminStates', 8, 'Admin', 'region per state; status/alert live regions', 'state templates', '—'),
   I('TemplateFlowStates', 8, 'Web', 'alert / status; error summary links to fields', 'state templates', '—'),
   I('TemplateAppStates', 8, 'APP', 'status live region', '—', 'expo-router screen states'),
-  // 1.0.0 content pass (CONFLICT-PREP-023, owner 2026-12-13): domain-free requirements document page; new in 1.0.0, so IMPLEMENTED until approved
+  // 1.0.0 content pass (CONFLICT-PREP-023, owner 2026-12-13): domain-free requirements document page; new in 1.0.0, approved with it (PD-016)
   I('TemplateDocument', 9, 'Web', 'main + region per table (caption, row/column headers)', 'route + standalone components', '—'),
 ];

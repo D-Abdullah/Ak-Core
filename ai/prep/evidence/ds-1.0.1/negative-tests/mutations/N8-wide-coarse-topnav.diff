@@ -1,11 +1,11 @@
---- a/source/components.css	2026-12-13 20:54:09.448868403 +0200
-+++ b/source/components.css	2026-12-13 20:54:09.449378810 +0200
-@@ -1393,7 +1393,7 @@
+--- a/source/components.css
++++ b/source/components.css
+@@ -1395,7 +1395,7 @@
  /* D-10 round-4 review fixes (DD4-04): wide touch screens (tablets, touch laptops: a coarse pointer at 1024 px and up) show the desktop TopNav
     links and the two-column range picker, so they take the touch target too; the range calendar keeps the width of seven targets and moves
     under the presets when the row cannot hold both, instead of shrinking its days */
 -.ak-topnav__link { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); min-inline-size: var(--ak-hit, auto); justify-content: center; }
 +
- @media (min-width: {bp-md}) { .ak-rangepop { flex-wrap: wrap; } .ak-rangepop > :last-child { flex: 1 0 min(100%, calc(max(var(--density-control-height), var(--ak-hit, 0px)) * 7 + var(--space-2) * 8)); } } /* side by side only from 768 px; below it the popover is a column */
- /* a coarse pointer gets the touch-density shapes of the parts whose touch layout differs from a plain size change */
- @media (pointer: coarse) { .ak-check { align-items: center; } }
+ /* D-10 round-5 review fixes (DD5-01): only where --ak-hit applies (touch density, APP, coarse pointer); with a fine pointer the presets stay beside the
+    calendar as before. There the presets lose their divider (the calendar may wrap under them) and the calendar fills the row it lands on */
+ @media (min-width: {bp-md}) {

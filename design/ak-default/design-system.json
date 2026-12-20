@@ -14,7 +14,7 @@
   "lastChange": {
     "at": "2026-12-14T00:00:00Z",
     "by": "AK-Core Orchestrator (Claude Code)",
-    "note": "1.0.0 \u2014 0.15.0 (APPROVED by the owner 2026-12-05) plus the D-10 fixes of rounds 0\u20135 (round 0: clean-environment QA; D-10 round-N review fixes, N = 1\u20135, answer review round N) and the 1.0.0 content pass with content round 2 (domain-free samples; layout-named templates TemplateDetail, TemplateFlow, TemplateFlowStates; new TemplateDocument card with document states; foundation 11 Document standards; domain-term and contrast-coverage build gates): component CSS, QA runner, build gates, platform kits, cards; IMPLEMENTED, pending owner approval (D-07). Paths starting with project/ are relative to the Claude design-system artifact root (design/ak-default/ in the AK-Core repository).",
+    "note": "1.0.0 \u2014 0.15.0 (APPROVED by the owner 2026-12-05) plus the D-10 fixes of rounds 0\u20135 (round 0: clean-environment QA; D-10 round-N review fixes, N = 1\u20135, answer review round N) and the 1.0.0 content pass with content round 2 (domain-free samples; layout-named templates TemplateDetail, TemplateFlow, TemplateFlowStates; new TemplateDocument card with document states; foundation 11 Document standards; domain-term and contrast-coverage build gates): component CSS, QA runner, build gates, platform kits, cards; APPROVED by the owner 2026-12-14 (PD-016). Paths starting with project/ are relative to the Claude design-system artifact root (design/ak-default/ in the AK-Core repository).",
     "via": "Claude Code"
   },
   "layout": "files",

@@ -428,11 +428,14 @@ ${toks.length ? `\n**Tokens used** (from \`exports/ak-components.css\`): ${toks.
 w('exports/icons/icons.json', J(I.ICON_NAMES.map((n) => ({ name: n, group: I.ICONS[n].group, label: I.ICONS[n].label, mirrorInRtl: !!I.ICONS[n].mirror }))));
 w('exports/icons/sprite.svg', `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n<!-- AK Default ${M.VERSION} icons — original work, 24 grid, stroke 1.5, currentColor. Use: <svg class="ak-icon" aria-hidden="true"><use href="sprite.svg#ak-icon-NAME"/></svg>. Mirror directional icons in RTL (see icons.json). -->\n${I.ICON_NAMES.map((n) => `<symbol id="ak-icon-${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${I.ICONS[n].body}</symbol>`).join('\n')}\n</svg>\n`);
 // inventory + iconography sections
-// Batches 1–8 were all part of 0.15.0, approved by the owner 2026-12-05 (round 1, D-10, DT-06); a later batch would be IMPLEMENTED until approved.
-const invRows = INVENTORY.map((r) => [r.name, r.batch <= 8 ? `APPROVED (0.15.0); release ${M.VERSION} ${M.RELEASE_STATUS}` : `IMPLEMENTED (${M.VERSION}), pending owner approval (D-07)`, r.platforms, r.aria, r.angular, r.rn]);
+// Batches 1–8 were part of 0.15.0 (approved 2026-12-05, round 1, D-10, DT-06) and batches 1–9 of 1.0.0 (approved 2026-12-14, PD-016). A later batch is IMPLEMENTED
+// until approved, and a later version says that its own changes still wait for the owner.
+const released = M.VERSION === M.LAST_RELEASE.version;
+const inRelease = (r: { batch: number }) => r.batch <= M.LAST_RELEASE.lastBatch;
+const invRows = INVENTORY.map((r) => [r.name, inRelease(r) ? `APPROVED (${M.LAST_RELEASE.version})${released ? '' : `; ${M.VERSION} changes pending owner approval (D-07)`}` : `IMPLEMENTED (${M.VERSION}), pending owner approval (D-07)`, r.platforms, r.aria, r.angular, r.rn]);
 w('foundations/06-component-inventory.md', `# Component inventory
 
-Contract for Batches 1–8 (Batch 8 = state templates, Divider and Spinner). Every row has reference CSS in \`exports/ak-components.css\`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. **APPROVED (0.15.0)** = in the content the owner approved on 2026-12-05; the 1.0.0 release itself is pending (D-07). There are no PLANNED rows: anything not listed here is not part of the system. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
+Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batch 9 = TemplateDocument). Every row has reference CSS in \`exports/ak-components.css\`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. **APPROVED (${M.LAST_RELEASE.version})** = in the release the owner approved on 2026-12-14 (PD-016).${released ? '' : ` Version ${M.VERSION} is a release candidate: its changes wait for the owner (D-07).`} There are no PLANNED rows: anything not listed here is not part of the system. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
 
 ${t2(['Component', 'Status', 'Platforms', 'ARIA pattern', 'Angular', 'React Native'], invRows)}
 
@@ -688,7 +691,7 @@ Motion: ${pick(/^--motion-duration-/).join(' · ')}
 
 ## Components
 
-${INVENTORY.map((r) => `- ${r.name} — ${r.batch <= 8 ? `APPROVED (0.15.0; ${M.VERSION} pending owner approval)` : 'IMPLEMENTED'} — ${r.platforms}`).join('\n')}
+${INVENTORY.map((r) => `- ${r.name} — ${inRelease(r) ? `APPROVED (${M.LAST_RELEASE.version}${released ? '' : `; ${M.VERSION} pending owner approval`})` : 'IMPLEMENTED'} — ${r.platforms}`).join('\n')}
 `;
 w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt: token values, then the system's normative design rules for the designed product (D-10 round-3 review fixes, Codex round-3 P2-05). The file holds descriptive data only; how a prompt includes it is described in the AK Default README, section "Exports" (1.0.0 content round 2, Codex R-03). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-platform="web|app|admin"\` sets it (APP always touch); \`data-ak-density="compact|default|touch"\` overrides it on Web and Admin. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
 

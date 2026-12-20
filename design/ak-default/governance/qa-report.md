@@ -1,6 +1,6 @@
-# QA report — AK Default: history from Batch 8 (§1–§12, old numbers 1.0.0–1.4.0 = 0.11.0–0.15.0) and the current release 1.0.0 (§13–§19)
+# QA report — AK Default: history from Batch 8 (§1–§12, old numbers 1.0.0–1.4.0 = 0.11.0–0.15.0), release 1.0.0 (§13–§19) and release candidate 1.0.1 (§20)
 
-> **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The current release is 1.0.0: 0.15.0 plus the D-10 fixes of rounds 0–5 (D-10 round-N review fixes, N = 1–5, answer review round N), so its content is *not* equal to 0.15.0 (changelog in `governance/governance.md`, consumer changes in `governance/migration.md`; corrected in round 4, Codex P1-01). It is IMPLEMENTED and pending owner approval (D-07); the claims of §1–§12 do not cover it, §13–§16 do. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
+> **Renumbered on 2026-12-08 (AK-PREP, D-08) — old numbers in this report.** This report is a historical record and keeps the version numbers it was written with. Read them through this mapping: 1.0.0-rc.N (or rc.N) → 0.N.0; 1.0.0 → 0.11.0; 1.0.1 → 0.11.1; 1.1.0 → 0.12.0; 1.1.1 → 0.12.1; 1.2.0 → 0.13.0; 1.2.1 → 0.13.1; 1.3.0 → 0.14.0; 1.4.0 → 0.15.0 (full table in `governance/governance.md`). The owner approval of 2026-12-05 recorded in §12 applies to 0.15.0. The last approved release is 1.0.0: 0.15.0 plus the D-10 fixes of rounds 0–5 (D-10 round-N review fixes, N = 1–5, answer review round N), so its content is *not* equal to 0.15.0 (changelog in `governance/governance.md`, consumer changes in `governance/migration.md`; corrected in round 4, Codex P1-01). The owner approved it on 2026-12-14 (PD-016) and it was released that day (tag `ak-default-v1.0.0`); the claims of §1–§12 do not cover it, §13–§19 do. In §1–§12 "1.0.1" is the old number of 0.11.1; the release candidate 1.0.1 of December 2026 is §20 only. WCAG success-criterion numbers (1.4.3, 1.4.10, 1.4.11, 1.4.12, 1.4.13) are not versions.
 
 > **Correction (1.1.1).** Five author claims in §8 (1.1.0) were not reproduced by independent audit 2: every focus stop visible (false in forced colors, 136 stops), no overflow except FileUpload (Dialog Arabic title clipped at 320 px), DataGridAdvanced active cell stronger on focus (0 px change), exit motion 0 ms under reduced motion (was 120 ms), unused tokens wired (only partly). See §9; the provisional 86 in §8 is replaced by §9.
 
@@ -512,7 +512,7 @@ Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-reviewed
 
 **ARIA snapshots changed on purpose:** Sidebar (the rail's Invoices link now reads "Invoices 4 due") and Slider (the typed Minimum/Maximum fields). No other card's tree changed.
 
-**Gate.** `AK_DS_ALLOW_DIRTY=1 tooling/validators/ds-qa-round.sh ai/prep/evidence/ds-1.0.0/round-4-gate-draft` (draft: uncommitted tree). `qa/results/latest.json` in this folder was then that draft gate's full run (replaced in §16). Result (2026-12-13T08:30Z, head edb2b95, dirty tree): steps 01–11 PASS, overall=DRAFT-PASS, QA 0 findings outside `qa/accepted.json` (444 axe runs, 1067 light-mode focus stops, 1250 touch targets at 360 px coarse, 111 reduced-motion pages, 56 density cases). The round-4 review then found DT4-06: this run was a draft, not a release gate.
+**Gate.** `AK_DS_ALLOW_DIRTY=1 tooling/validators/ds-qa-round.sh ai/prep/evidence/ds-1.0.0/round-4-gate-draft` (draft: uncommitted tree). `qa/results/latest.json` in this folder was then that draft gate's full run (1.0.0 shipped with it; see §20). Result (2026-12-13T08:30Z, head edb2b95, dirty tree): steps 01–11 PASS, overall=DRAFT-PASS, QA 0 findings outside `qa/accepted.json` (444 axe runs, 1067 light-mode focus stops, 1250 touch targets at 360 px coarse, 111 reduced-motion pages, 56 density cases). The round-4 review then found DT4-06: this run was a draft, not a release gate.
 
 
 ## 16. 1.0.0 — D-10 round-4 review fixes: method, negative tests and gate
@@ -539,7 +539,7 @@ Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-reviewed
 
 **D-10 round-5 review fixes.** Inputs: `ai/prep/evidence/ds-1.0.0/round-5/` (Codex R-01…R-03, P1-01, P3-01; ds-design-auditor DD5-01…DD5-07; release-readiness review RR-01…RR-15). Runner: unknown or empty `--only`, `--modes`, `--densities` exit 2 (R-01); segmented options are measured by their label (R-02: already the case; a probe with 6 px segment labels gave 10 `target-size` and 7 `touch-target-size` findings on SegmentedControl). Angular toast: non-finite `timeoutMs` → 10 000 ms (P3-01). Prompt digest header: pass as delimited reference data (R-03). DateRangePicker presets beside the calendar with a fine pointer (DD5-01; probe at 1024/1280 px: side by side with a fine pointer, wrapped without divider at touch density and with a coarse pointer; HEAD cb2d637 was wrapped in all four). Slider overlap, tap and step handling (DD5-02…DD5-05; behaviour probe). New runner check `state-not-visible` (forced colours: checked, pressed, selected, disabled states must paint differently from resting); on cb2d637 CSS it reported 56 states, after the DD5-06/DD5-07 fixes and the sweep 0. Docs: changelog in `governance/governance.md`.
 
-**Gate.** PENDING — filled from the clean-tree gate ai/prep/evidence/ds-1.0.0/final-gate/SUMMARY.txt
+**Gate.** Clean-tree final gate, 2026-12-14T06:25:03Z, head 93a3926, dirty=0 (`ai/prep/evidence/ds-1.0.0/final-gate/SUMMARY.txt`): steps 01–10 PASS, 11-qa FAIL (7 target-size findings on one control, the tabs of TemplateAdminDetail), overall=FAIL. The cause was fixed after the gate and only the two affected cards were checked again; §19 has the details. (This line said PENDING until 1.0.1; PRB-DS-008.)
 
 ## 17. 1.0.0 — content pass: domain-free samples, TemplateDocument, document standards
 
@@ -553,7 +553,7 @@ Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-reviewed
 
 ## 18. 1.0.0 — content round 2 (fixes to the content-pass reviews)
 
-**Inputs.** Reviews of the content pass stored in `ai/prep/evidence/ds-1.0.0/content-review/`: design audit DDC-01…17, tech audit DTC-01…14, Codex (reports `ai/runs/codex-review-20261214T05*.json`; the copies in `content-review/codex/` are empty). Owner rule: sample content is domain-free (no booking, venue, event, capacity, availability, cancellation or per-unit story, no market data such as a tax rate, no SaaS, LMS or e-commerce story); flows are a neutral request flow (details, documents, review, confirmation).
+**Inputs.** Reviews of the content pass stored in `ai/prep/evidence/ds-1.0.0/content-review/`: design audit DDC-01…17, tech audit DTC-01…14, Codex (four reports `codex-review-20261214T05*.json`, stored in `content-review/codex/`; byte for byte the same as the local runs in `ai/runs/`. Earlier text here said that the copies were empty; corrected in 1.0.1, PRB-DS-021). Owner rule: sample content is domain-free (no booking, venue, event, capacity, availability, cancellation or per-unit story, no market data such as a tax rate, no SaaS, LMS or e-commerce story); flows are a neutral request flow (details, documents, review, confirmation).
 
 **Disposition.** Fixed = changed in source and regenerated by `node source/build.ts`; lines are at the time of writing.
 
@@ -615,3 +615,21 @@ Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-reviewed
 **Release bar (owner-approved 2026-12-14, PD-016):** the D-10 bar "zero findings of any severity" (2026-12-06) is replaced for 1.0.0 by "no critical/high finding open; lower findings tracked as known issues for 1.0.1". The owner also approved known issues K-04 and K-05 and releasing 1.0.0. The release itself (merge, signed tag `ak-default-v1.0.0`, GitHub Release with SHA256SUMS, Claude sync) is done by the owner. Known issues and recommendations: `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md`.
 
 **K-03 fixed in 1.0.0:** `platforms/angular/src/lib/ak-tabs.ts` clamps the selected index to the tabs that exist (`current`), so one tab is always selected and focusable. Checks: Angular `ngc` typecheck rc 0; `npm run platforms` rc 0.
+
+
+## 20. 1.0.1 — release candidate: open points of 1.0.0 closed
+
+Date: 2026-12-20. Author: Claude (plan task A3). Status: IMPLEMENTED; a release candidate that waits for the independent review, the full gate and the owner's approval (D-07). Release bar: zero open findings, minor included (PD-031). Evidence: `ai/prep/evidence/ds-1.0.1/`.
+
+| Item | Result | Where |
+| --- | --- | --- |
+| K-01, target size of custom roles | Every WAI-ARIA 1.2 widget role is in one shared selector for target size, touch targets, hover and pressed contrast and active descendants. Grid cells count only when they are interactive; a tree item that owns a group is measured by its own row | `qa/run.ts` (`WIDGET_ROLES`, `ROLE_SEL`); mutations K1–K3 |
+| K-02, copy gate | The global allow-list is replaced by reviewed exceptions (file, term, text, count, reason). An unused or stale exception fails the build | `source/copy-exceptions.json`, `source/checks.ts`; mutations C1, C2 |
+| K-04, "reserve" | Back on the denylist for the booking sense only ("reserve a table"); "reserve space" and "All rights reserved" stay allowed | `source/checks.ts` (`RESERVE_RE`); mutation C3 and lint cases |
+| K-06, review of the rewritten cards | Two audits read the cards A–L and M–Z: 78 findings (45 minor, 33 nit), all answered | `ai/prep/evidence/ds-1.0.1/k06-audit/` (reports and `triage.md`) |
+
+**How many cards.** `node source/build.ts` builds **108 component previews** from `source/previews/*.html.tpl`. The QA runner checks every `components/*/preview.html`: these 108 and the 4 foundation cards written by hand (ColorRoles, Cover, DataViz, TypeSpecimen), so **112 QA cards**. Older lines in this report that say 111 pages are from before TemplateDocument was added.
+
+**What `qa/results/latest.json` is.** A copy of one runner result, kept for a quick look. It is not the proof of a release: the proof is the `SUMMARY.txt` of the gate in `ai/prep/evidence/`, which names the commit and says if the tree was clean. The copy that 1.0.0 shipped is the round-4 *draft* run (111 pages, uncommitted tree; the same bytes as `ai/prep/evidence/ds-1.0.0/round-4-gate-draft/qa-results/latest.json`), although the changelog said it was the final gate's run (PRB-DS-006, PRB-DS-007). The file is unchanged in this candidate until the full gate of 1.0.1 has run.
+
+**Counts of the auditor reports.** In three stored 1.0.0 reports the headline count does not match the table below it. The tables are the source: round 1 design has 7 minor and 4 nit (headline 6 and 5); round 3 tech has 5 minor and 5 nit (headline 4 and 6); round 4 design has 2 major and 6 minor (headline 3 and 5). The stored reports are not changed (PRB-DS-020).
