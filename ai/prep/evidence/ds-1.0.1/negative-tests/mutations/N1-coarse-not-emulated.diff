@@ -1,11 +1,7 @@
---- a/qa/run.ts	2026-12-13 20:54:09.421674726 +0200
-+++ b/qa/run.ts	2026-12-13 20:54:09.421849664 +0200
-@@ -423,7 +423,7 @@
-       await ctx.close(); } }
-   for (const width of [320, 390, 640]) { const { pg, ctx } = await open(c, 'light', width, {}, 'default', false, 'rtl'); await reflow(pg, c, width, 'default', 'rtl'); if (width === 320) await frozen(pg, c, 'default', 'rtl'); await ctx.close(); }
-   if (DENSITIES.includes('touch')) { for (const tw of [360, 390]) { const { pg, ctx } = await open(c, 'light', tw, {}, 'touch'); await touch(pg, c, 'touch', tw); await ctx.close(); } // touch density (D-10 round-2 review fixes; 360 px added by the D-10 round-3 review fixes)
--    for (const tw of [360, 390, 1024, 1280]) { const { pg, ctx } = await open(c, 'light', tw, { hasTouch: true }); await touch(pg, c, 'coarse', tw); await ctx.close(); } // coarse pointer at the authored density; wide coarse screens (tablets, touch laptops) added by the D-10 round-4 review fixes (DD4-04)
-+    for (const tw of [360, 390, 1024, 1280]) { const { pg, ctx } = await open(c, 'light', tw, {}); await touch(pg, c, 'coarse', tw); await ctx.close(); } // coarse pointer at the authored density; wide coarse screens (tablets, touch laptops) added by the D-10 round-4 review fixes (DD4-04)
-     { const { pg, ctx } = await open(c, 'light', 390, { hasTouch: true }, 'default', false, 'rtl'); await touch(pg, c, 'coarse', 390, false, 'rtl'); await ctx.close(); } }
-   if (process.argv.includes('--visual')) { // visual baseline (DS-51): qa/visual/<Card>-<mode>-<width>.png; --compare <dir> reports cards whose pixels changed
-     const cmp = arg('compare', ''); mkdirSync(join(HERE, 'visual'), { recursive: true });
+--- a/qa/run.ts
++++ b/qa/run.ts
+@@ -636,3 +636,3 @@
+   if (DENSITIES.includes('touch')) { { const { pg, ctx } = await open(c, 'light', 360, {}, 'touch'); await targets(pg, c, 'touch', 360); await ctx.close(); } // the narrowest common phone; 320, 390 and wider pages at touch density are measured above
+-    for (const tw of [360, 390, 1024, 1280]) { const { pg, ctx } = await open(c, 'light', tw, { hasTouch: true }); await targets(pg, c, 'coarse', tw); await ctx.close(); } // coarse pointer at the authored density; wide coarse screens (tablets, touch laptops) added by the D-10 round-4 review fixes (DD4-04)
++    for (const tw of [360, 390, 1024, 1280]) { const { pg, ctx } = await open(c, 'light', tw, {}); await targets(pg, c, 'coarse', tw); await ctx.close(); } // coarse pointer at the authored density; wide coarse screens (tablets, touch laptops) added by the D-10 round-4 review fixes (DD4-04)
+     { const { pg, ctx } = await open(c, 'light', 390, { hasTouch: true }, 'default', false, 'rtl'); await targets(pg, c, 'coarse', 390, 'rtl'); await ctx.close(); } }
