@@ -198,6 +198,9 @@ fit together.
 
 ## Patch 3, only with the answer `18.2a`: neutral language rule
 
+It changes the last commit of `ak-report.md`, so the commit named for it in CR-032 is updated when both are applied.
+`ai/prep/setup-redesign/DESIGN.md` line 52 also names the dialect; it is the design history of the setup and stays as it is.
+
 The dialect is in four files: the Codex instructions and the three copies of the output style `ak-report`.
 
 ```diff

@@ -85,9 +85,19 @@ coordinator; the severity was given only for V-1. All accepted, none disproved.
 | V-8 | CR-032 mixes kinds, and the statuses lack a commit | One table per skill kind, a sentence for the output style, a commit in every status |
 | Nits | Plugin status, `.gitignore` count, no text for `18.2a` | Corrected; patch 3 is the exact diff. Own check: the dialect is also in the three copies of `ak-report.md`, so the patch covers four files, not one line |
 
+## Final review of the changed parts: same reviewer, range `9c8ef8a..ea75aea`
+
+All earlier findings are closed. One minor and two nits, all accepted and fixed.
+
+| ID | Severity | Finding | Correction |
+|---|---|---|---|
+| W-1 | minor | "Workflow skills" in CR-032 does not fit the definition in Part 1.1 | The headings describe the skills and say that they are not entries of Part 3 or 4 |
+| W-2 | nit | The titles of CR-032 still promise a row for the output style | Titles corrected |
+| W-3 | nit | Patch 3 changes a commit named in CR-032; `DESIGN.md` still names the dialect | Both noted at patch 3 |
+
 ## State
 
-All corrections are IMPLEMENTED, not VERIFIED: nobody has reviewed the corrections of the last review.
+All corrections are IMPLEMENTED. The corrections of the final review were checked by the automated checks and by the coordinator only.
 
 Evidence: `ai/prep/evidence/a2/owner-patches-and-cr-checks.txt` and `ai/prep/evidence/a2/github-facts.txt`.
 

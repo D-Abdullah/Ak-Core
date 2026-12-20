@@ -1,9 +1,9 @@
-# CR-032 — Catalog rows for the agents, skills and output style of the agent setup
+# CR-032 — Catalog rows for the agents and skills of the agent setup
 
 | Field | Value |
 |---|---|
 | ID | CR-032 |
-| Title | `AK-CORE-CATALOG.md` lists the five subagents, eight skills and one output style that the agent setup already ships |
+| Title | `AK-CORE-CATALOG.md` lists the five subagents and eight skills that the agent setup already ships, and names its output style |
 | Date | 2026-12-20 |
 | Author (agent) | Claude Code (Phase A, task A2.4) |
 | Status | PROPOSED — waits for the owner's decision. `APPROVED` is set by the owner only |
@@ -28,7 +28,7 @@
 | Row 9 | This CR | Why |
 |---|---|---|
 | "the five skills", without names | Eight skills, all named | The repository ships eight besides the `ak` stub, which is row 1 of Part 3 already. No set of exactly five is named in any record |
-| Rows in Part 7 or Part 11 | A new section 7.1 with one table per skill kind, and one sentence for the output style | Part 1.1 forbids mixing entry kinds. It has no kind for an output style. Which skill is workflow and which is specialist is an ASSUMPTION from the definitions in 1.1 |
+| Rows in Part 7 or Part 11 | A new section 7.1 with two tables, and one sentence for the output style | Part 1.1 forbids mixing entry kinds. It has no kind for an output style. Which skill belongs in which table is an ASSUMPTION from the definitions in 1.1 |
 | Plugin shas and removal commands | **Left out** | Every sha in `tooling/claude/global/plugins.lock.json` is still `PENDING-CATALOG-1.6-INSPECTION`. Nothing is invented here |
 
 **Trigger for the plugin rows.** When the inspection of a plugin by CATALOG 1.6 is finished and its sha is in `plugins.lock.json` with status `PINNED`, a follow-up change request updates its Part 7 row. The first candidate is `typescript-lsp` at plan task T4.8.
@@ -52,7 +52,7 @@ diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
 +
 +The commit in each status is the last change of the source.
 +
-+Workflow skills (they steer a step of the work):
++Setup skills that steer a step of the work (not `ak-*` lifecycle skills, so not entries of Part 3):
 +
 +| Name | Scope | Canonical source | Purpose | Invocation | Status |
 +|---|---|---|---|---|---|
@@ -62,7 +62,7 @@ diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
 +| `daily-report` | user | `tooling/claude/global/skills/daily-report/` | Work log and daily report; it never sends a message | model; hooks on PostToolUse(Bash) and SessionEnd | IMPLEMENTED (`33ff695`) |
 +| `evidence-capture` | user | `tooling/claude/global/skills/evidence-capture/` | Records proof before a claim of done, verified or fixed | model | IMPLEMENTED (`d9dd973`) |
 +
-+Specialist skills (they bring knowledge of a field):
++Setup skills that bring knowledge of a field (not entries of Part 4):
 +
 +| Name | Scope | Canonical source | Purpose | Invocation | Status |
 +|---|---|---|---|---|---|
