@@ -23,7 +23,7 @@ Lead image plus grid; every image is a button with a caption, the last tile open
 | --- | --- |
 | focus | Ring on the tile. |
 
-**Accessibility** — Role: list of buttons Keyboard: Enter opens the viewer (Dialog) at that photo. Screen reader: Position and caption read.
+**Accessibility** — Role: list of buttons Keyboard: Enter opens the viewer (Dialog) at that image. Screen reader: Position and caption read.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 

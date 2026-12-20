@@ -5,13 +5,13 @@
   <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="default">
     <p class="ak-kpi__label label">{{t:إيرادات فبراير|February revenue}}</p>
     <p class="ak-kpi__value heading-md">{{t:1.24 مليون ¤|¤1.24M}}</p>
-    <p class="ak-kpi__delta caption" data-trend="good">{{icon:arrow-up}}<strong class="ak-id">+12%</strong><span>{{t:مقارنة بيناير|vs January}}</span></p>
+    <p class="ak-kpi__delta caption" data-trend="good">{{icon:arrow-up}}<strong>{{t:زيادة|Up}} <span class="ak-id">12%</span></strong><span>{{t:مقارنة بيناير|vs January}}</span></p>
     <svg class="ak-spark" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="{{t:اتجاه صاعد خلال 6 أشهر|Rising trend over 6 months}}"><path d="M0 24 L20 22 L40 25 L60 16 L80 12 L100 6"/><circle cx="100" cy="6" r="2.2"/></svg>
   </div>
   <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="bad">
     <p class="ak-kpi__label label">{{t:نسبة التأخر|Overdue rate}}</p>
     <p class="ak-kpi__value heading-md">4.8%</p>
-    <p class="ak-kpi__delta caption" data-trend="bad">{{icon:arrow-up}}<strong><span class="ak-id">+1.1</span> {{t:نقطة|pts}}</strong><span>{{t:مقارنة بيناير|vs January}}</span></p>
+    <p class="ak-kpi__delta caption" data-trend="bad">{{icon:arrow-up}}<strong>{{t:زيادة|Up}} <span class="ak-id">1.1</span> {{t:نقطة|pts}}</strong><span>{{t:مقارنة بيناير|vs January}}</span></p>
   </div>
   <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="signature">
     <p class="ak-kpi__label label">{{t:طلبات هذا العام|Requests this year}}</p>

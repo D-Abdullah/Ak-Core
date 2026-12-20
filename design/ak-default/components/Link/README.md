@@ -10,7 +10,7 @@ Navigates to another page or resource.
 | --- | --- |
 | inline | Underlined inside running text; exempt from the 44 px touch target (WCAG 2.5.8 inline exception), so the line box never grows. |
 | standalone | A link on its own line or in an action row (data-standalone): medium weight, hairline underline at rest and the strong underline on hover, may carry an icon; 44 px tall on a coarse pointer, at touch density and on mobile Web. |
-| external | Opens in a new tab: the external icon and a visible hint inside the link, .ak-link__hint "(opens in a new tab)" / "(يفتح في نافذة جديدة)", so sighted and screen-reader users get the same words. |
+| external | Opens in a new tab: the external icon and a visible hint inside the link, .ak-link__hint "(opens in a new tab)" / "(يفتح في علامة تبويب جديدة)", so sighted and screen-reader users get the same words. |
 
 **Attributes**
 

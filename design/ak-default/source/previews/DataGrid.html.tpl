@@ -3,7 +3,7 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:شبكة بيانات|Data grid}}</p>
 <div class="ak-grid-toolbar" data-ak-density="compact">
-  <div class="ak-control ak-search">{{icon:search}}<input type="search" aria-label="{{t:البحث في الفواتير|Search invoices}}" placeholder="{{t:رقم الفاتورة أو العميل|Invoice number or client}}"></div>
+  <div class="ak-control ak-search">{{icon:search}}<input type="search" aria-label="{{t:البحث في الفواتير|Search invoices}}" placeholder="{{t:رقم الفاتورة أو مقدّم الطلب|Invoice number or requester}}"></div>
   <button class="ak-btn" data-variant="secondary">{{icon:filter}}<span>{{t:تصفية|Filter}}</span></button>
   <button class="ak-btn" data-variant="secondary" aria-haspopup="dialog">{{icon:grid}}<span>{{t:الأعمدة|Columns}}</span></button>
   <fieldset class="ak-segmented caption"><legend class="ak-sr-only">{{t:كثافة الصفوف|Row density}}</legend><label><input type="radio" name="{{id:d}}" checked>{{t:مضغوط|Compact}}</label><label><input type="radio" name="{{id:d}}">{{t:عادي|Default}}</label></fieldset>

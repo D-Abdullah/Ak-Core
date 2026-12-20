@@ -1,4 +1,4 @@
-Web flow states: detail page loading, form error with summary, submit failed, document changed meanwhile, offline, sign-in required, submitted (confirmation).
+Web flow states: detail page loading, form error with summary, submission not confirmed, document changed meanwhile, offline, sign-in required, submitted (confirmation).
 
 - **Use it for:** Reference for a multi-step flow's recovery paths and its end.
 - **Don't use it for:** Clearing the form after a failed submit; disabling Submit without saying why.
@@ -10,7 +10,7 @@ Web flow states: detail page loading, form error with summary, submit failed, do
 | --- | --- |
 | loading | Skeleton in the shape of the detail page. |
 | form-error | Error summary links to the field; field error says how to fix it; Submit stays enabled. |
-| submit-failed | Says nothing was sent, keeps input, offers Try again and Save as draft. |
+| submit-failed | The server did not answer in time: never claims that nothing was sent, keeps input, says where to check, offers Try again and Save as draft. |
 | document-changed | Keeps answers and offers Review the change or Back to details. |
 | offline | Banner says what is saved and that nothing was sent. |
 | sign-in-required | Explains why and returns to the same step after sign-in. |

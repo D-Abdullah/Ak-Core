@@ -17,7 +17,7 @@
 </div>
 <div class="ak-field" data-ak-component="FormField" data-ak-variant="counter">
   <label class="ak-field__label label" for="{{id:d}}">{{t:ملاحظة للمراجع|Note to the reviewer}}</label>
-  <div class="ak-control" data-multiline><textarea id="{{id:d}}" maxlength="280" aria-describedby="{{id:dc}}">{{t:نحتاج نسخة بخط كبير من التقرير لعضو يستخدم قارئ شاشة.|We need a large-print copy of the report for a member who uses a screen reader.}}</textarea></div>
-  <div class="ak-field__meta"><span class="caption ak-field__hint">{{t:لا تكتب كلمات المرور هنا|Never add passwords here}}</span><span class="ak-field__counter caption" id="{{id:dc}}">{{t:63 / 280|63 / 280}}</span></div>
+  <div class="ak-control" data-multiline><textarea id="{{id:d}}" maxlength="280" aria-describedby="{{id:dc}}">{{t:نحتاج نسخة بخط كبير من التقرير لعضو ضعيف البصر.|We need a large-print copy of the report for a member with low vision.}}</textarea></div>
+  <div class="ak-field__meta"><span class="caption ak-field__hint">{{t:لا تكتب كلمات المرور هنا|Never add passwords here}}</span><span class="ak-field__counter caption" id="{{id:dc}}">{{t:47 / 280|70 / 280}}</span></div>
 </div>
 <!--/PANEL-->

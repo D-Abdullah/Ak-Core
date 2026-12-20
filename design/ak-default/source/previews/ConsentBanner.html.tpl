@@ -3,7 +3,7 @@
 <p class="pv-title overline">{{t:موافقة ملفات تعريف الارتباط|Consent banner}}</p>
 <section class="ak-consent body-sm" role="region" aria-labelledby="{{id:t}}" data-ak-component="ConsentBanner" data-ak-variant="first-visit">
   <h2 class="heading-sm" id="{{id:t}}">{{t:خصوصيتك|Your privacy}}</h2>
-  <p>{{t:نستخدم ملفات ضرورية لتشغيل الموقع. بموافقتك نستخدم أيضًا ملفات لقياس الزيارات وتحسين الموقع. يمكنك تغيير اختيارك في أي وقت من «إعدادات الخصوصية» أسفل الصفحة.|We use necessary cookies to run the site. With your consent we also use cookies to measure visits and improve the site. You can change your choice any time from "Privacy settings" at the bottom of the page.}}</p>
+  <p>{{t:نستخدم ملفات تعريف ارتباط ضرورية لتشغيل الموقع. بموافقتك نستخدم أيضًا ملفات تعريف ارتباط لقياس الزيارات وتحسين الموقع. يمكنك تغيير اختيارك في أي وقت من «إعدادات الخصوصية» أسفل الصفحة.|We use necessary cookies to run the site. With your consent we also use cookies to measure visits and improve the site. You can change your choice any time from "Privacy settings" at the bottom of the page.}}</p>
   <div class="ak-consent__actions"><button class="ak-btn" data-variant="secondary">{{t:رفض غير الضروري|Reject non-essential}}</button><button class="ak-btn" data-variant="secondary">{{t:قبول الكل|Accept all}}</button><button class="ak-btn" data-variant="link" aria-expanded="true" aria-controls="{{id:p}}">{{t:إدارة الاختيارات|Manage choices}}</button></div>
 </section>
 <section class="ak-consent body-sm" role="dialog" aria-labelledby="{{id:t2}}" id="{{id:p}}" data-ak-component="ConsentBanner" data-ak-variant="settings">

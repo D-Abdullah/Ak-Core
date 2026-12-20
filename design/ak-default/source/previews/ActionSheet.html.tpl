@@ -1,4 +1,4 @@
-<!-- @dsCard group="APP" height=778 subtitle="Choices about one object from the bottom: title names the object, destructive last-but-one in danger color, Cancel separate" -->
+<!-- @dsCard group="APP" height=778 subtitle="Choices about one object from the bottom: title names the object, destructive last-but-one in danger color, Close separate" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:قائمة إجراءات|Action sheet}}</p>
 <div class="pv-phone" data-ak-platform="app" data-ak-component="ActionSheet" data-ak-variant="default"><div class="ak-scaffold"><div><div class="ak-scaffold__status caption" aria-hidden="true"><span>10:42</span></div></div><main class="ak-scaffold__body"></main></div>
