@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, afterNextRender, booleanAttribute, effect, inject, input, isDevMode, output } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, PLATFORM_ID, afterNextRender, booleanAttribute, inject, input, isDevMode, output, type AfterViewChecked } from '@angular/core';
 
 export type AkButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive' | 'link';
 export type AkButtonSize = 'sm' | 'md' | 'lg';
@@ -14,7 +14,9 @@ export type AkButtonSize = 'sm' | 'md' | 'lg';
  * `<a akButton href="…">` (or routerLink) is for navigation and keeps link semantics: Enter follows it, Space does not. Use a
  * `<button>` for an action. While an anchor has no href it works as a button: role="button", a tab stop, Enter and Space; development
  * mode warns. A role or tabindex that you set yourself is kept; with your own tabindex the keys are yours too. `aria-disabled="true"`
- * switches such an anchor off: no tab stop and no activation (R2-DS102B-12).
+ * switches such an anchor off: it stays a button for assistive technology, without a tab stop and without activation, also for a click
+ * from before hydration (R2-DS102B-12, R3 P3-01). A server render has the role and the tab stop too; a key pressed before hydration is
+ * lost, so this is one more reason to use a `<button>` (R3 P3-02).
  * Prefer `disabled` only while submitting; otherwise keep the button enabled and show what is missing (ui-ux-form).
  */
 @Directive({
@@ -28,7 +30,7 @@ export type AkButtonSize = 'sm' | 'md' | 'lg';
     '(click)': 'replayed($event)', // an Angular listener, so that the replay of a click after hydration knows the host; native clicks go through the guard below
   },
 })
-export class AkButton {
+export class AkButton implements AfterViewChecked {
   readonly variant = input<AkButtonVariant>('secondary');
   readonly size = input<AkButtonSize>('md');
   readonly full = input(false, { transform: booleanAttribute });
@@ -37,49 +39,68 @@ export class AkButton {
   /** Emits on activation; never while busy. A (click) binding on the same element is blocked while busy too (round 1, D-10, P3-02). */
   readonly pressed = output<Event>();
   private readonly guarded = new WeakSet<Event>();
+  private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly anchor = this.host.tagName === 'A' ? actionAnchor(this.host, inject(PLATFORM_ID) === 'server') : null;
 
   constructor() {
-    const host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement; const destroyRef = inject(DestroyRef);
+    const host = this.host; const destroyRef = inject(DestroyRef);
     // Capture listeners on the target run before its non-capture (click) bindings (DOM: at-target capture first), so busy blocks every binding.
     const guard = (event: Event): void => {
       this.guarded.add(event);
-      if (this.busy() || (isAction(host) && isOff(host))) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+      if (this.blocked()) { event.preventDefault(); event.stopImmediatePropagation(); return; }
       this.pressed.emit(event);
     };
     host.addEventListener('click', guard, { capture: true });
     destroyRef.onDestroy(() => host.removeEventListener('click', guard, { capture: true }));
-    // Angular finds the target of a replayed click through these attributes of its server render (22.3.2); without them a busy host gets none (R2-P3-02).
-    effect(() => { if (this.busy()) { host.removeAttribute('jsaction'); host.removeAttribute('ngb'); } });
-    if (host.tagName === 'A') afterNextRender(() => destroyRef.onDestroy(actionAnchor(host)));
+    const anchor = this.anchor; if (anchor) afterNextRender(() => destroyRef.onDestroy(anchor.connect()));
   }
 
+  /** Runs after all bindings of the host, also in a server render and before Angular replays early clicks. */
+  ngAfterViewChecked(): void {
+    this.anchor?.sync();
+    // Angular finds the target of a replayed click through these attributes of its server render (22.3.2); without them a blocked host gets none (R2-P3-02).
+    if (this.blocked()) { this.host.removeAttribute('jsaction'); this.host.removeAttribute('ngb'); }
+  }
+
+  /** One rule for native and replayed clicks (R3 P3-01). */
+  private blocked(): boolean { return this.busy() || (isAction(this.host) && isOff(this.host)); }
+
   /** A click from before hydration did not pass the guard. */
-  protected replayed(event: Event): void { if (!this.guarded.has(event) && !this.busy()) this.pressed.emit(event); }
+  protected replayed(event: Event): void { if (!this.guarded.has(event) && !this.blocked()) this.pressed.emit(event); }
 }
 
 const isAction = (host: HTMLElement): boolean => host.tagName === 'A' && !host.hasAttribute('href');
 const isOff = (host: HTMLElement): boolean => host.getAttribute('aria-disabled') === 'true';
 
-/** Button semantics for an anchor for as long as it has no href, decided again when one of the attributes changes. Returns the clean-up. */
-function actionAnchor(host: HTMLElement): () => void {
-  const added = new Map<string, string>(); let warned = false;
+/** In a server render: the names of the attributes that the kit added, so that the client does not take them for the author's own. */
+const ADDED = 'data-ak-added';
+
+/** Button semantics for an anchor for as long as it has no href. `sync` decides again; `connect` (browser) adds the keys, follows every later change of the attributes and returns the clean-up. */
+function actionAnchor(host: HTMLElement, server: boolean): { sync: () => void; connect: () => () => void } {
+  const added = new Map<string, string>(); let live = false; let warned = false;
+  for (const name of host.getAttribute(ADDED)?.split(' ') ?? []) added.set(name, name === 'role' ? 'button' : '0');
+  host.removeAttribute(ADDED);
   const sync = (): void => {
-    const on = isAction(host) && !isOff(host);
-    for (const [name, value] of [['role', 'button'], ['tabindex', '0']] as const) {
+    const role = isAction(host); const stop = role && !isOff(host); // switched off it is still a button, but not a tab stop
+    for (const [name, value, on] of [['role', 'button', role], ['tabindex', '0', stop]] as const) {
       if (added.has(name) && host.getAttribute(name) !== value) added.delete(name); // the host took the attribute over
       if (on && !host.hasAttribute(name)) { host.setAttribute(name, value); added.set(name, value); }
       else if (!on && added.delete(name)) host.removeAttribute(name);
     }
-    if (on && !warned && isDevMode()) { warned = true; console.warn('AK Default: <a akButton> without href works as a button. Use <button akButton> for an action, or add href / routerLink for navigation. If you set tabindex yourself, handle Enter and Space too.', host); }
+    if (server) { if (added.size) host.setAttribute(ADDED, [...added.keys()].join(' ')); else host.removeAttribute(ADDED); }
+    if (stop && live && !warned && isDevMode()) { warned = true; console.warn('AK Default: <a akButton> without href works as a button. Use <button akButton> for an action, or add href / routerLink for navigation. If you set tabindex yourself, handle Enter and Space too.', host); }
   };
   const onKey = (e: KeyboardEvent): void => {
     if (e.target !== host || e.defaultPrevented || !added.has('tabindex') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key !== 'Enter' && (e.key !== ' ' || host.getAttribute('role') === 'link')) return;
     e.preventDefault(); if (!e.repeat) host.click(); // through the guard, so busy holds
   };
-  const observer = new MutationObserver(sync); observer.observe(host, { attributes: true, attributeFilter: ['href', 'role', 'tabindex', 'aria-disabled'] });
-  host.addEventListener('keydown', onKey); sync();
-  return () => { observer.disconnect(); host.removeEventListener('keydown', onKey); };
+  const connect = (): (() => void) => {
+    const observer = new MutationObserver(sync); observer.observe(host, { attributes: true, attributeFilter: ['href', 'role', 'tabindex', 'aria-disabled'] });
+    live = true; host.addEventListener('keydown', onKey); sync();
+    return () => { observer.disconnect(); host.removeEventListener('keydown', onKey); };
+  };
+  return { sync, connect };
 }
 
 /** `<button akIconButton label="Close dialog">…icon…</button>` — the label is required and becomes aria-label. */
