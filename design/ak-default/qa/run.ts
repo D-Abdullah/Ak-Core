@@ -269,7 +269,7 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
       fail(min, e, w, th, ' thumb'); } }
     if (!n) lost.push(e); });
   // Two neighbours in a documented joined control (button group, split button) share one border line. Only there, only between two visible borders, and only as wide as both of
-  // them: anything more, or the same geometry outside such a group, is an overlap (round 2, DS102B-07)
+  // them, never for an area that grew past the box: anything more, or the same geometry outside such a group, is an overlap (round 2, DS102B-07)
   const line = (e, side) => { const s = getComputedStyle(e), c = rgb(s['border' + side + 'Color']); return s['border' + side + 'Style'] === 'none' || !c || c.a === 0 ? 0 : parseFloat(s['border' + side + 'Width']); };
   const joined = (e, o, w) => { const g = e.parentElement; if (o.previousElementSibling !== e || !g.matches('.ak-btngroup, .ak-splitbtn') || !e.matches('.ak-btn') || !o.matches('.ak-btn')) return false;
     const rtl = getComputedStyle(g).direction === 'rtl'; return w <= Math.min(line(e, rtl ? 'Left' : 'Right'), line(o, rtl ? 'Right' : 'Left')) + 0.1; };
@@ -278,7 +278,7 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
     if (w < min - tol || t < min - tol) { const col = e.matches('.ak-cal__day') ? e.closest('td') : e.matches('.ak-cal td') ? e : null, cal = col && col.closest('.ak-cal');
       if (min > ${TARGET_MIN} && cal && t >= min - tol && w >= ${TARGET_MIN} && w >= col.getBoundingClientRect().width - 0.5 && cal.getBoundingClientRect().width < 7 * min) days++; else fail(min, e, w, t); }
     for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o)) continue; // every pair of unrelated targets, two plain boxes included (1.0.1 audit, P2-17)
-      const x = Math.min(h.R, g.R) - Math.max(h.L, g.L); if (x > 0.5 && !joined(e, o, x) && Math.min(h.B, g.B) - Math.max(h.T, g.T) > 0.5) overlap.push(name(e) + ' / ' + name(o)); } });
+      const x = Math.min(h.R, g.R) - Math.max(h.L, g.L); if (x > 0.5 && (h.grown || g.grown || !joined(e, o, x)) && Math.min(h.B, g.B) - Math.max(h.T, g.T) > 0.5) overlap.push(name(e) + ' / ' + name(o)); } });
   return { checked, days, small, overlap, lost: lost.map(name) }; })()`;
 // Chromium keeps an invalid query's text (it just never matches), so each width query is parsed and its matchMedia() result compared with the
 // viewport; any other query must be a single (feature: keyword) test
