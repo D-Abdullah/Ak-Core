@@ -24,18 +24,18 @@ approved nothing itself. Protected paths of CR-SD-05 (`CLAUDE.md`, `.claude/sett
 | CR-SD-02 | Codex interactive use beside the adapters | `AK-CORE.md:2205`, `AK-CORE.md:2282`, `tooling/agents/README.md` "When to use what" | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 23.1, 23.3, `tooling/agents/README.md` |
 | CR-SD-03 | Replace PD-002 and PD-004 | `ai/prep/DECISIONS.md:27`, `ai/prep/DECISIONS.md:29` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `ai/prep/DECISIONS.md` (PD-017) |
 | CR-SD-04 | `acceptEdits` at user scope vs Part 24.8 | `AK-CORE.md:2467-2474` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.8 |
-| CR-SD-05 | Exact L1 edits in AK-Core (`CLAUDE.md`, `.claude/`) | `CLAUDE.md:8`, `.claude/settings.json`, `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` (rows 6-8); rows 1-5, 10 APPLIED by the owner (`CR-SD-05-owner.patch`, commit `bc87329`); row 9 partly, rest CONFLICT-SD-07 |
+| CR-SD-05 | Exact L1 edits in AK-Core (`CLAUDE.md`, `.claude/`) | `CLAUDE.md:8`, `.claude/settings.json`, `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` (rows 6-8); rows 1-5, 10 APPLIED by the owner (`CR-SD-05-owner.patch`, commit `bc87329`); row 9 partly, rest CONFLICT-SD-07 **Note 2026-12-20 (A2.4):** row 9 is drafted as CR-032. |
 | CR-SD-06 | Setup procedure v8: backup script + fresh-only installer, no rollback script | `DESIGN.md` §0, §6; AK-CORE.md 3.1 tooling list (with CR-SD-01) | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 3.1, `DESIGN.md` §0, §6 |
 | CR-SD-07 | Daily-report skill and hooks shipped globally from AK-Core (generic) | `DESIGN.md` §2; `tooling/claude/global/skills/daily-report/`; D-13 | APPROVED by owner 2026-12-18 (questions window); APPLIED in `tooling/claude/global/skills/daily-report/`, `tooling/claude/global/settings.baseline.json` (already present; untouched in this pass) |
 | CR-SD-08 | Codex skills deferred from the install inventory | `DESIGN.md` §5 `skills/` row | APPROVED by owner 2026-12-18 (questions window): deferral confirmed; APPLIED in `DESIGN.md` §5 |
-| CR-SD-09 | Unattended runs between owner gates; global operating model; solo/team modes | `AK-CORE.md` 24.3, 24.8, 26.1; `settings.baseline.json`; `.claude/settings.json`; `tooling/codex/AGENTS.md` | APPROVED by owner 2026-12-18 19:47Z (Q1a, Q2a, Q3a); full text `CR-SD-09-unattended-runs.md` (rev 2, with CONFLICT-SD-10..14); implementation in progress |
+| CR-SD-09 | Unattended runs between owner gates; global operating model; solo/team modes | `AK-CORE.md` 24.3, 24.8, 26.1; `settings.baseline.json`; `.claude/settings.json`; `tooling/codex/AGENTS.md` | APPROVED by owner 2026-12-18 19:47Z (Q1a, Q2a, Q3a); full text `CR-SD-09-unattended-runs.md` (rev 2, with CONFLICT-SD-10..14); implementation in progress **Note 2026-12-20 (A2.4):** no longer in progress. The current text is revision 4 (owner decisions 2026-12-19): local only, real runs locked. Implemented and merged with pull requests 3 (`d9f3faa`) and 7 (`d7fcd73`). Open: the specification text (CR-033) and the isolation ADR (plan A2.7, B5). |
 | CONFLICT-SD-01 | Context7: user MCP vs plugin | `AK-CORE.md:2532` vs `AK-CORE-CATALOG.md:729` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE-CATALOG.md` Parts 7, 8 |
 | CONFLICT-SD-02 | Context7: stdio pinned package vs HTTP + API key | `AK-CORE.md:2532` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.10 |
 | CONFLICT-SD-03 | User-scope MCP location | `AK-CORE.md:2502` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.9 |
 | CONFLICT-SD-04 | GitHub: read-only MCP vs `gh` CLI | `AK-CORE.md:755, 2290, 2359` vs `CLAUDE.md` tool routing | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 6.2, 23.4, 24.x routing block, `AK-CORE-CATALOG.md` Part 8 |
 | CONFLICT-SD-05 | `ASSUMPTION` label missing from Part 0.1 | `AK-CORE.md:82` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 0.1 |
 | CONFLICT-SD-06 | Owner Q10 (`acceptEdits` at user scope) vs Codex review R-12 | `DESIGN.md` §1 Q10 | RESOLVED with owner option 2 (2026-12-18); install uses `--enable-accept-edits` after CR-SD-05 owner patch |
-| CONFLICT-SD-07 | CR-SD-05 row 9 has no exact proposed text | `AK-CORE-CATALOG.md` Parts 7, 11 | OPEN (recorded 2026-12-18 by the agent; needs exact rows) |
+| CONFLICT-SD-07 | CR-SD-05 row 9 has no exact proposed text | `AK-CORE-CATALOG.md` Parts 7, 11 | OPEN (recorded 2026-12-18 by the agent; needs exact rows) **Note 2026-12-20 (A2.4):** exact rows drafted as CR-032, `PROPOSED`; the conflict stays open until the owner decides. |
 
 ---
 
@@ -260,4 +260,67 @@ repository (patch not applied) it refuses: "--enable-accept-edits refused: … m
 - **Applied so far:** the Context7 part (CONFLICT-SD-01).
 - **Proposed resolution:** the agent drafts the exact rows (from the agent frontmatter in `tooling/claude/project/` and
   `tooling/claude/global/agents/`) as a follow-up CR for the owner; plugin shas follow the CATALOG 1.6 inspection.
-- **Status:** OPEN.
+- **Status:** OPEN. **Note 2026-12-20 (A2.4):** see the status notes at the end of this file.
+
+---
+
+## Status notes and resolution proposals of 2026-12-20 (plan task A2.4)
+
+Everything in this part is `PROPOSED`. Only the owner decides; the answer codes are in
+`ai/prep/evidence/a2/decision-sheet.md`.
+
+| ID | State on 2026-12-20 | Proposal |
+|---|---|---|
+| CONFLICT-SD-07 | Exact rows drafted from the real files | `docs/change-requests/CR-032-catalog-agent-setup-rows.md`. Plugin shas stay out until their inspection |
+| CONFLICT-SD-08 | Open; recorded only in `ai/prep/setup-redesign/HANDOFF.md:237` | Accepted risk with a trigger, below |
+| CONFLICT-SD-09 | Open; recorded only in `ai/prep/setup-redesign/HANDOFF.md:240` | Accepted risk with a trigger, below |
+| CONFLICT-SD-10 | Open; the first proposal (`allow`) no longer works | Change the specification, not the settings: `docs/change-requests/CR-033-unattended-runs-spec-text.md` |
+| CONFLICT-SD-16 | New, found while writing CR-033 | Below |
+| CR-SD-09 | Implemented; the lock of revision 4 is active (`tooling/agents/run-unattended.sh:47`) | The specification text is CR-033, for phase B batch 1 |
+
+### CONFLICT-SD-08: the move-aside step takes the Codex program away
+
+- **Evidence.** The Codex program lives in `~/.codex/packages`. `tooling/backup-agent-setup.sh:59` puts the whole `.codex`
+  folder into the move-aside commands. `tooling/install-agent-setup.sh:212` then refuses `--with-codex`, because it
+  needs the `codex` command. Seen on 2026-12-18.
+- **Related (INFERENCE, not tested).** On a new machine where Codex is installed first, `~/.codex` is not empty, and the
+  installer accepts only an absent or empty folder (`tooling/install-agent-setup.sh:52-61`).
+- **What changed since.** An installed setup is now updated in place with `tooling/update-agent-setup.sh`. No normal
+  update needs the move-aside step.
+- **Proposed resolution.** Accept the risk for now. Workaround: put the `bin` folder of the moved release first in `PATH`
+  for the installer run.
+- **Revisit trigger.** The next full installation, a second machine or a second developer, whichever is first. Then the
+  installer gets an option that names the Codex program, and it accepts a `~/.codex` that holds only `packages/`.
+- **If it stays as it is:** a full reinstall stops with a clear message and changes nothing.
+
+### CONFLICT-SD-09: a Claude session recreates the files that were moved aside
+
+- **Evidence.** Any Claude Code, Desktop or Remote Control session started after the move recreates `~/.claude` and
+  `~/.claude.json` (seen 2026-12-18 14:13Z). The installer then refuses (`tooling/install-agent-setup.sh:52-61`). The printed
+  text says to close the sessions before the move (`tooling/backup-agent-setup.sh:164`). It does not say to keep them
+  closed until the installation is finished.
+- **Proposed resolution.** Accept the risk for now, for the same reason: updates run in place. Rule for a full
+  installation: run it from a plain terminal, with every Claude app closed from the backup until the installer is done. If
+  the two paths came back, move them aside first.
+- **Revisit trigger.** The same as CONFLICT-SD-08; the fix then is one sentence in the printed text.
+- **If it stays as it is:** the installer refuses and changes nothing.
+
+### CONFLICT-SD-10: `allow` or `ask` for the Codex review adapter
+
+- **Evidence.** `AK-CORE.md:2379` lists `run-codex-review.sh` under `allow`; `.claude/settings.json:14` has it under `ask`.
+  `CR-SD-09-unattended-runs.md` section 5 proposed to follow the specification.
+- **Why that proposal no longer works.** The launcher refuses to start when an `allow` rule covers `tooling/agents/`
+  (`tooling/agents/run-unattended.sh:127-132`).
+- **Proposed resolution.** Keep `ask` and change the specification (CR-033).
+
+### CONFLICT-SD-16: `Write(...)` deny rules for the workflow folder
+
+- **Evidence.** `AK-CORE.md` 24.3 says that `Write(path)` rules never match, and that `ak doctor` fails when a committed
+  settings file contains one. `.claude/settings.json` denies `Write(.github/workflows/**)` and the same path with a leading
+  slash. The launcher requires the first one (`tooling/agents/run-unattended.sh:125`), and check AC-10 requires one of the
+  two (`tooling/validators/check-agent-setup.sh:540`).
+- **Effect today.** None. The `Edit(...)` rules and the `guard-paths` hook protect the folder.
+- **Proposed resolution.** Keep the rule of 24.3. Remove the `Write(...)` rules from the settings, the launcher check and
+  AC-10 together.
+- **Revisit trigger.** The change that unlocks the launcher, or plan task T3.2 (governed settings), whichever is first.
+  A change now would make the stored adapter self-test and checks run again for no gain.

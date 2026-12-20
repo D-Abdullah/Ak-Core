@@ -1,0 +1,133 @@
+# CR-032 — Catalog rows for the agents, skills and output style of the agent setup
+
+| Field | Value |
+|---|---|
+| ID | CR-032 |
+| Title | `AK-CORE-CATALOG.md` lists the five subagents, eight skills and one output style that the agent setup already ships |
+| Date | 2026-12-20 |
+| Author (agent) | Claude Code (Phase A, task A2.4) |
+| Status | PROPOSED — waits for the owner's decision. `APPROVED` is set by the owner only |
+| Class | spec-text |
+| Sources | CONFLICT-SD-07 and CR-SD-05 row 9 (`ai/prep/setup-redesign/CRs.md`); PRB-SD-196; plan task A2.4 |
+| Impacted IDs | CATALOG Part 7 (new section 7.1) and Part 11.2; `AK-CORE.md` 24.6 (one sentence). No requirement ID changes |
+
+## 1. Reason
+
+- The owner approved CR-SD-05 on 2026-12-18. Its row 9 says "add `spec-reader`, `independent-reviewer`, `codex-dispatcher`, `ds-*`, the five skills, `ak-report`", but it gives no row text. The agent did not invent it and recorded CONFLICT-SD-07.
+- The files exist and are in use, and the catalog does not know them. The catalog "owns the content of every registry" (`AK-CORE-CATALOG.md`, header).
+- Every cell below comes from the frontmatter or body of the real file. Checked on 2026-12-20 at `219d7c5`:
+
+| Fact | Check |
+|---|---|
+| Five agents: name, `tools`, `disallowedTools`, `model` | Frontmatter in `tooling/claude/global/agents/` (2) and `tooling/claude/project/agents/` (3) |
+| The installed project copies equal the source | `diff -r tooling/claude/project/agents .claude/agents`: no difference; the same for `output-styles`; for `skills` the only extra folder is `.claude/skills/ak` |
+| What the installer puts in the user scope | `tooling/agent-setup.inventory:9-33` |
+
+### What differs from the words of row 9
+
+| Row 9 | This CR | Why |
+|---|---|---|
+| "the five skills", without names | Eight skills, all named | The repository ships eight besides the `ak` stub, which is row 1 of Part 3 already. No set of exactly five is named in any record |
+| Rows in Part 7 or Part 11 | Skills and output style in a new section 7.1 | Part 1.1 forbids mixing entry kinds, and Part 7 is the table of plugins |
+| Plugin shas and removal commands | **Left out** | Every sha in `tooling/claude/global/plugins.lock.json` is still `PENDING-CATALOG-1.6-INSPECTION`. Nothing is invented here |
+
+**Trigger for the plugin rows.** When the inspection of a plugin by CATALOG 1.6 is finished and its sha is in `plugins.lock.json` with status `PINNED`, a follow-up change request updates its Part 7 row. The first candidate is `typescript-lsp` at plan task T4.8.
+
+## 2. Changes
+
+The status `IMPLEMENTED` is a value of the second skills row in Part 1.2. The catalog version does not change here; phase B sets one version per batch (plan 13.1, step 6).
+
+````diff
+diff --git a/AK-CORE-CATALOG.md b/AK-CORE-CATALOG.md
+--- a/AK-CORE-CATALOG.md
++++ b/AK-CORE-CATALOG.md
+@@ -733,6 +733,24 @@ Sources: `anthropics/claude-plugins-official`, <https://claude.com/marketplace/p
+ | plg-graphify | Graphify (not a plugin: `graphify install` writes a skill + hooks) | see ext-graphify-skill | Skill, PreToolUse hook on Glob/Grep, CLAUDE.md block | Knowledge graph | TRIAL | project | `graphify claude uninstall` (verify) |
+ | plg-dash0 | `dash0` (OTel for Claude Code sessions) | Dash0 | Hooks/exporter | Agent session observability | DEFERRED | — | — |
+ 
++## 7.1 Skills and output style of the agent setup (not plugins)
++
++These files ship with this repository and were built in AK-PREP. They are not plugins, and they are not counted in the 36 workflow skills of Part 3 or the 266 specialist skills of Part 4. The `ak` entry skill is row 1 of Part 3. "User" means that `tooling/install-agent-setup.sh` copies the file into `~/.claude/`; "project" means that the owner copies it into `.claude/` of this repository.
++
++| Name | Kind | Scope | Canonical source | Purpose | Invocation | Status |
++|---|---|---|---|---|---|---|
++| `ak-default-design-system` | Skill | user | `tooling/claude/global/skills/ak-default-design-system/` | Applies AK Default to any UI or design work | model | IMPLEMENTED |
++| `ak-default-documents` | Skill | user, and claude.ai by owner upload | `tooling/claude/claudeai/ak-default-documents/` | Document standards for requirements and project documents | model | IMPLEMENTED |
++| `change-request` | Skill | user | `tooling/claude/global/skills/change-request/` | Drafts a change request with exact diffs | model | IMPLEMENTED |
++| `daily-report` | Skill with two hooks | user | `tooling/claude/global/skills/daily-report/` | Work log and daily report; it never sends a message | model; hooks on PostToolUse(Bash) and SessionEnd | IMPLEMENTED |
++| `evidence-capture` | Skill | user | `tooling/claude/global/skills/evidence-capture/` | Records proof before a claim of done, verified or fixed | model | IMPLEMENTED |
++| `codex-review` | Skill | project | `tooling/claude/project/skills/codex-review/` | Independent Codex review through the adapter | model | IMPLEMENTED |
++| `codex-task` | Skill | project | `tooling/claude/project/skills/codex-task/` | Isolated Codex implementation task through the adapter | explicit request only (`disable-model-invocation: true`) | IMPLEMENTED |
++| `independent-ds-qa` | Skill | project | `tooling/claude/project/skills/independent-ds-qa/` | Method for the independent QA of a design system | model | IMPLEMENTED |
++| `ak-report` | Output style | user and project | `tooling/claude/global/output-styles/ak-report.md`, `tooling/claude/project/output-styles/ak-report.md` (same content) | Format of replies, phase summaries and gate reports | `outputStyle` setting | IMPLEMENTED |
++
++Removal: delete the canonical source and its line in `tooling/agent-setup.inventory`; the owner then deletes the installed copy, because `tooling/update-agent-setup.sh` reports a file that left the inventory and never deletes it.
++
+ ---
+ 
+ # Part 8 — MCP Server Registry
+@@ -902,6 +920,13 @@ Not every role becomes a subagent: several are skills run by the Orchestrator; o
+ | `release-manager` | R19 | Read, Bash (`gh`, CI) | ssh, direct server access, deploy without approval | default | none | release stages | release record, GO-NO-GO | PLANNED |
+ | `doc-reviewer` | R17 | Read, Grep, Glob | Edit, Write | strongest | none | DOCS-REVIEW gate | findings | PROPOSED |
+ | `perf-reviewer` | R15 | Read, Grep, Bash (profilers, k6, Lighthouse) | Edit | default | none | budgets breached, release | profile + prioritized fixes | PROPOSED |
++| `spec-reader` | none (supports R01) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | `sonnet` | none | "use proactively" when facts are needed from large specifications, plans, prompts or design-system documents | brief with `file:line` citations | IMPLEMENTED (user scope; source `tooling/claude/global/agents/spec-reader.md`) |
++| `independent-reviewer` | R18 (when Codex wrote the work or cannot run) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | `opus` | none | "use proactively" before any merge, gate, release or "done" claim on significant work | findings table, or JSON by the project's findings schema, and a PASS/FAIL line per check | IMPLEMENTED (user scope; source `tooling/claude/global/agents/independent-reviewer.md`) |
++| `codex-dispatcher` | none (routes work to Codex, which fills R18, R09 or R10) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit; direct `codex exec` | inherit | none; a Codex task gets its own worktree from the adapter | "use proactively" before significant merges, gates and releases, and for isolated implementation tasks | adapter command, exit code, output paths, finding counts by severity | IMPLEMENTED (project scope; source `tooling/claude/project/agents/codex-dispatcher.md`) |
++| `ds-tech-auditor` | none (technical audit of a design system) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | inherit | none; builds and QA run in a scratch copy | "use proactively" when a design system, its tokens, cards, platform kits or QA runner change, or before its release | findings in the `independent-reviewer` format and the commands that ran | IMPLEMENTED (project scope; source `tooling/claude/project/agents/ds-tech-auditor.md`) |
++| `ds-design-auditor` | none (visual and UX audit of a design system) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | inherit | none; screenshots in a scratch copy | "use proactively" with `ds-tech-auditor` before a design-system release or after component changes | findings in the `independent-reviewer` format | IMPLEMENTED (project scope; source `tooling/claude/project/agents/ds-design-auditor.md`) |
++
++The last five rows come from the agent setup of AK-PREP and are in use. Their source stays in `tooling/claude/` until `catalogs/agents/subagents.yaml` exists; "user scope" means `~/.claude/agents/`, not `.claude/agents/`.
+ 
+ Combined subagent descriptions stay under 3,000 tokens (NFR context budget).
+ 
+diff --git a/AK-CORE.md b/AK-CORE.md
+--- a/AK-CORE.md
++++ b/AK-CORE.md
+@@ -2457,7 +2457,7 @@ The full registry — 32 retained + 4 proposed workflow skills and 266 specialis
+ 
+ ## 24.6 Subagents (`.claude/agents/`)
+ 
+-Defined in `AK-CORE-CATALOG.md` Part 11.2 (9 retained: `architect`, `db-architect`, `backend-builder`, `frontend-builder`, `test-engineer`, `security-reviewer`, `design-intake`, `doc-keeper`, `release-manager`; 2 proposed: `doc-reviewer`, `perf-reviewer`) and generated from `catalogs/agents/subagents.yaml`. Rules: reviewers and explorers are described with "use proactively"; builders run with `isolation: worktree`; reviewers have no edit tools; combined descriptions stay under 3,000 tokens; the Orchestrator accepts a delegated result only after checking its evidence.
++Defined in `AK-CORE-CATALOG.md` Part 11.2 (9 retained: `architect`, `db-architect`, `backend-builder`, `frontend-builder`, `test-engineer`, `security-reviewer`, `design-intake`, `doc-keeper`, `release-manager`; 2 proposed: `doc-reviewer`, `perf-reviewer`; 5 in use since AK-PREP: `spec-reader`, `independent-reviewer`, `codex-dispatcher`, `ds-tech-auditor`, `ds-design-auditor`) and generated from `catalogs/agents/subagents.yaml`. Rules: reviewers and explorers are described with "use proactively"; builders run with `isolation: worktree`; reviewers have no edit tools; combined descriptions stay under 3,000 tokens; the Orchestrator accepts a delegated result only after checking its evidence.
+ 
+ ## 24.7 MCP servers (admission policy and defaults)
+ 
+````
+
+## 3. Impact
+
+- Files: `AK-CORE-CATALOG.md`, `AK-CORE.md` 24.6. No code, setting or agent file changes.
+- T4.4 (registry seed) imports these rows with the others. Until then they are kept by hand.
+- Effort: a few minutes to apply; no effect on dates.
+
+## 4. Risk and rollback
+
+| Risk | Control |
+|---|---|
+| A row and its file drift apart | The rows name the source file; the registry check arrives in AK3 and AK4 |
+| The "36" and "266" counts look wrong | Section 7.1 says that these entries are not counted |
+
+Rollback: `git revert` of the commit that applies it.
+
+## 5. Options
+
+| Option | Consequence |
+|---|---|
+| **(a) Apply as written (recommended)** | CONFLICT-SD-07 closes, except the plugin rows with their trigger |
+| (b) Only the five agent rows (Part 11.2 and 24.6) | The skills stay unlisted until T4.4 |
+| (c) Defer everything to T4.4 | No catalog edit now; CONFLICT-SD-07 stays open with the trigger T4.4 |
+
+## 6. Order with other change requests
+
+CR-033 also edits `AK-CORE.md`, in other places. The two apply in either order (checked, section 7).
+
+## 7. Verification
+
+| Check | Result 2026-12-20 |
+|---|---|
+| `git apply --check` of the block above, on the tree `219d7c5` plus the records of this branch | exit 0 |
+| CR-032 then CR-033, and CR-033 then CR-032, with plain `git apply` | exit 0 in both orders |
+
+After it is applied: `grep -c "IMPLEMENTED (user scope\|IMPLEMENTED (project scope" AK-CORE-CATALOG.md` prints 5, and `node tooling/validators/check-references.mjs` reports 0 broken links.
+
+`tooling/validators/apply-crs.sh` does not know this CR: its order list ends with the CP-2 set (`INDEX.md`, section 2).
