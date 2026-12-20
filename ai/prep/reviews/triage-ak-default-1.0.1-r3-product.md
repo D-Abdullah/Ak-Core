@@ -71,6 +71,10 @@ Some cases of `qa/negative.test.ts` use the old text of two cards. They need new
 | R2-10c | `qa/accepted.json` has no contrast entry left to change | Let the case add its own entry with a pattern in place of a colour |
 | P2-13b | It expects a width above 735 px. Measured: 449 px, on `a5e0757` as well, so this is older than these fixes | Lower the limit to 400 px |
 
+**After the merge with the platform fixes (orchestrator, 2026-12-20).** The five cases are updated in `qa/negative.test.ts`; `qa/run.ts` is not changed. P2-13b failed in
+the full harness run on `a5e0757`: the runner reported the fault, but the case still expected the old width. All five pass with the current runner, and the runner of the
+version that each case names still misses them (R2-10a: it reports other findings, as before). R2-10b now expects `undecided-contrast`, because axe leaves this text to the runner.
+
 Also for the gate: the media-query grammar of the build knows no height, so a rule for low screens (P2-CSS-04) cannot use one; the fix does not need it.
 
 ## Seen, not changed
