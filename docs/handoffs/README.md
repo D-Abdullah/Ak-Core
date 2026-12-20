@@ -8,6 +8,6 @@
 | Path | Content |
 |---|---|
 | `PROMPT-claude-code-AK-PREP.md` | The owner's prompt for the pre-stage AK-PREP |
-| `2026-12-05-cowork/` | Handover of AK Default 1.4.0 (renumbered 0.15.0 since): integration notes, audit prompt, path analysis |
+| [2026-12-05-cowork/](2026-12-05-cowork/) | Handover of AK Default 1.4.0 (renumbered 0.15.0 since): integration notes, audit prompt, path analysis |
 
 **Does not belong here:** the current state. Resume from `STATUS.md` and `ai/prep/HANDOFF.md`.

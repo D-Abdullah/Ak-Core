@@ -6,7 +6,8 @@
 | Owner | The Orchestrator writes; only the owner's own words count as an approval |
 | End of life | Frozen when AK-PREP closes (plan task B8, PREP-10) |
 
-Start with `STATUS.md` in the repository root, then the newest "Resume point" in `HANDOFF.md`.
+Start with `STATUS.md` in the repository root, then the block "Current state" at the top of `HANDOFF.md`.
+The "Resume point" blocks below it are history.
 
 ## Live records
 
@@ -18,9 +19,9 @@ Start with `STATUS.md` in the repository root, then the newest "Resume point" in
 | `CONFLICTS.md` | Conflicts between sources, `CONFLICT-PREP-nnn` |
 | `PROBLEM-REGISTER.md` | Failed items, review findings and pending owner decisions (section 7) |
 | `KNOWN-ISSUES-ak-default-1.0.1.md` | Known issues of the design system, K-01 to K-08 |
-| `setup-redesign/` | Agent-setup change requests, their patches and their state |
-| `evidence/` | Command output that proves a claim. Never edited after it is stored |
-| `reviews/` | Independent reviews and their triage |
+| [setup-redesign/](setup-redesign/) | Agent-setup change requests, their patches and their state |
+| [evidence/](evidence/) | Command output that proves a claim. Never edited after it is stored |
+| [reviews/](reviews/) | Independent reviews and their triage |
 
 ## Historical records
 
@@ -33,7 +34,7 @@ description of today.
 | `REFERENCE-GRAPH.json` | Cross-references before the restructure |
 | `MIGRATION-MAP.md` | The restructure plan, executed on 7 December 2026 |
 | `CP-1.md`, `GAPS.md`, `SETUP-AUDIT.md`, `TOOLING-INVENTORY.md`, `EVIDENCE.md`, `OPERATIONS-LOG.md`, `rollback.sh` | Audit, gaps, evidence index and operations of the first phases |
-| [`briefs/`](briefs/README.md) | Summaries of the specification, version 2.0.0 |
-| `research/` | Vendor documentation as read on the date in each file name |
+| [briefs/](briefs/README.md) | Summaries of the specification, version 2.0.0 |
+| [research/](research/) | Vendor documentation as read on the date in each file name |
 
 **Does not belong here:** specifications, change requests (`docs/change-requests/`), secrets, client data.

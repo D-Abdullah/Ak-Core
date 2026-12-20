@@ -11,5 +11,5 @@
 
 The other schemas of Appendix A are `PLANNED` (stage AK3).
 
-**Does not belong here:** API contracts of the kernel (`libs/contracts/`, later), example data, design tokens
+**Does not belong here:** API contracts of the kernel (later under libs/contracts), example data, design tokens
 (`design/ak-default/`).

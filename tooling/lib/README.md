@@ -10,4 +10,4 @@
 | `ak-setup-lib.sh` | Path checks, lock, trusted tools and file lists for backup and installation. Sourced, never run alone |
 | `ak-reap.py` | Runs a command with a time limit and leaves no process behind |
 
-**Does not belong here:** code used by one script only, kernel libraries (`libs/`, later).
+**Does not belong here:** code used by one script only, kernel libraries (later under libs/).

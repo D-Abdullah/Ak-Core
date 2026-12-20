@@ -15,6 +15,6 @@
 | `apply-crs.sh` | Applies the diffs of the CP-2 change requests in order | With such a change request |
 | `inventory.mjs` | Lists every file with its size and hash | When an inventory is needed |
 | `restructure-prep04.sh` | Historical record: the restructure of 7 December 2026. Never run it again | Never |
-| `tests/` | Unit tests: `node --test 'tooling/validators/tests/*.test.mjs'` | After a change of a `.mjs` file |
+| [tests/](tests/) | Unit tests: `node --test 'tooling/validators/tests/*.test.mjs'` | After a change of a `.mjs` file |
 
 **Does not belong here:** results (`ai/prep/evidence/`), tests of the agent setup ([`tooling/tests/`](../tests/README.md)).

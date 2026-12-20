@@ -13,7 +13,7 @@
 | `AK-CORE-RD.md` | Master file: vision, operating model, decisions D-RD-001 to D-RD-068, gap analysis |
 | `AK-CORE-RD-ROUND2.md` | Round 2: conflicts, findings, open items, proposed change requests |
 | `AK-CORE-RD-ROUND2-DECISIONS-1.md`, `-2.md`, `-3.md` | Registers of decisions D-RD-069 to D-RD-530 |
-| `research/` | 30 research reports, listed below |
+| [research/](research/) | 30 research reports, listed below |
 
 ## Research register
 

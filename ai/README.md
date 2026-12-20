@@ -7,13 +7,13 @@
 
 | Path | Content |
 |---|---|
-| [`prep/`](prep/README.md) | Everything of the pre-stage AK-PREP: state, decisions, blockers, evidence, reviews |
-| [`reviews/`](reviews/README.md) | Review results that the Codex adapter stores by default |
-| `runs/` | Raw adapter logs. Ignored by git, because they can hold the reviewed material |
+| [prep/](prep/README.md) | Everything of the pre-stage AK-PREP: state, decisions, blockers, evidence, reviews |
+| [reviews/](reviews/README.md) | Review results that the Codex adapter stores by default |
+| runs/ | Raw adapter logs. Ignored by git, because they can hold the reviewed material |
 | `CHECKPOINT.md` | Written by a hook before the context is compacted. Ignored by git |
 
 **Belongs here:** state, evidence, reviews. **Does not belong here:** specifications and change requests (`docs/` and the
 root), source code (`tooling/`), secrets, client data.
 
-`PROGRESS.json`, `HANDOFF.md`, `approvals/` and `evidence/` are `PLANNED`: they arrive when AK-PREP closes and stage AK3
-builds the `ak` tool.
+`PROGRESS.json`, `HANDOFF.md` and the folders for approvals and evidence are `PLANNED`: they arrive when AK-PREP closes
+and stage AK3 builds the `ak` tool.
