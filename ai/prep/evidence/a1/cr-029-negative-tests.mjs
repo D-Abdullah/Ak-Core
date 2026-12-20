@@ -110,6 +110,31 @@ for (const cmd of ['check', 'apply']) unopened('tracked file with a secret name'
 // The file is untracked here, so only the name check of the patch stands before git apply --check.
 unopened('patch that edits a file with a secret name', 'check', `changes a protected path: ${PEM}`, (x) => { pem(x); fs.appendFileSync(path.join(x.cr, 'CR-029-text.patch'), `diff --git a/${PEM} b/${PEM}\nindex 1111111..2222222 100644\n--- a/${PEM}\n+++ b/${PEM}\n@@ -1 +1 @@\n-harmless placeholder, names docs/rd/AK-CORE-RD.md\n+x\n`); });
 
+console.log('# STR-31 working copy is a symlink, the index is unchanged');
+const linked = (name, f, change) => {
+  const x = setup(); const out = path.join(x.d, 'fixture.pem'); change(path.join(x.clone, f), out);
+  const tables = () => ['CR-029-base.tsv', 'CR-029-split-map.tsv'].map((m) => fs.readFileSync(path.join(x.cr, m), 'utf8')).join(); const before = tables();
+  for (const cmd of ['check', 'refresh']) {
+    const trace = path.join(x.d, `trace-${cmd}`); const r = spawnSync('strace', ['-f', '-e', 'trace=open,openat,openat2', '-o', trace, 'node', path.join(x.cr, 'CR-029-tool.mjs'), cmd, x.clone], { maxBuffer: 1 << 28 });
+    const calls = fs.readFileSync(trace, 'utf8').split('\n'); const err = r.stderr.toString(); const hits = calls.filter((l) => l.includes('fixture.pem') || l.includes(`"${f}"`) || l.includes(`/${f}"`)).length;
+    result(r.status === 1 && err.includes('not a regular file or folder') && err.includes('nothing was written') && hits === 0 && calls.some((l) => l.includes('.git/index')) && tables() === before, `${cmd}: ${name}`, `${hits} open calls of the link or its target; ${err.split('\n')[0]}`);
+  }
+};
+const swapFile = (p, out) => { fs.renameSync(p, out); fs.symlinkSync(out, p); };
+for (const f of ['tooling/validators/check-agent-setup.sh', 'tooling/agents/build-prompts.sh', 'docs/README.md', 'AK-CORE.md', 'AK-CORE-SRS.md', '.github/CODEOWNERS', '.markdownlint-cli2.jsonc', '.claude/settings.json', '.claude/hooks/protected-paths.conf', '.gitattributes', '.gitignore']) linked(f, f, swapFile);
+linked('folder tooling/validators', 'tooling/validators', swapFile);
+// The files of the tool itself. It opens them by absolute path; git opens the clone's own copies by relative path, which is correct and not counted.
+const own = ['CR-029-text.patch', 'CR-029-owner.patch', 'CR-029-repository-structure.md', 'CR-029-base.tsv', 'CR-029-move-map.tsv'];
+{ const x = setup(); const trace = path.join(x.d, 'trace'); const r = spawnSync('strace', ['-f', '-e', 'trace=open,openat,openat2', '-o', trace, 'node', path.join(x.cr, 'CR-029-tool.mjs'), 'check', x.clone], { maxBuffer: 1 << 28 });
+  const calls = fs.readFileSync(trace, 'utf8'); const seen = own.filter((f) => calls.includes(`"${path.join(x.cr, f)}"`)).length;
+  result(r.status === 0 && seen === own.length, 'control: regular files of the tool', `${seen} of ${own.length} are opened by absolute path`); }
+for (const f of own) {
+  const x = setup(); swapFile(path.join(x.cr, f), path.join(x.d, 'fixture.pem')); const trace = path.join(x.d, 'trace'); const before = state(x.clone);
+  const r = spawnSync('strace', ['-f', '-e', 'trace=open,openat,openat2', '-o', trace, 'node', path.join(x.cr, 'CR-029-tool.mjs'), 'apply', x.clone], { maxBuffer: 1 << 28 }); const err = r.stderr.toString();
+  const hits = fs.readFileSync(trace, 'utf8').split('\n').filter((l) => l.includes('fixture.pem') || l.includes(`"${path.join(x.cr, f)}"`)).length;
+  result(r.status === 1 && err.includes('not a regular file') && err.includes(f) && hits === 0 && !/\bdelete\b/i.test(err) && state(x.clone) === before, `apply: ${f}`, `${hits} open calls of the link or its target, clone unchanged`);
+}
+
 console.log('# STR-06 move map');
 refused('row of the BRS deleted', 'no row for: AK-CORE-BRS.md', (x) => map(x, (t) => t.replace(/^AK-CORE-BRS\.md.*\n/m, '')));
 refused('both template rows deleted', 'no row for: tooling/codex/AGENTS.md', (x) => map(x, (t) => t.replace(/^tooling.*\n/gm, '')));
@@ -134,10 +159,10 @@ refused('the branch exists', `the branch ${BRANCH} exists`, (x) => { git(x.clone
   const before = state(x.clone); const r = tool(path.join(x.clone, 'docs/change-requests'), 'apply', x.clone);
   result(r.status === 1 && r.stderr.toString().includes('repository of the script') && !/\bdelete\b/i.test(r.stderr.toString()) && state(x.clone) === before, 'apply: repository of the script', r.stderr.toString().split('\n')[0]);
 }
-const late = (name, want, change) => { // Fails after the first commit: the branch that was checked out keeps its commit.
+const late = (name, want, change, { commits = false } = {}) => { // Fails after the first commit: the branch that was checked out keeps its commit.
   const x = setup(); change(x); const ref = git(x.clone, 'rev-parse', '--abbrev-ref', 'HEAD').trim(); const head = git(x.clone, 'rev-parse', 'HEAD');
   const r = tool(x.cr, 'apply', x.clone); const err = r.stderr.toString();
-  result(r.status === 1 && err.includes(want) && err.includes('delete this clone') && git(x.clone, 'rev-parse', ref) === head && state(repo) === repoState && fs.readFileSync(sentinel, 'utf8') === SECRET_TEXT && (want === 'HEAD moved' || !git(x.clone, 'log', '--format=', '--name-only', `${head.trim()}..HEAD`).match(/^(stray\.txt|SECURITY\.md)$/m)), `apply: ${name}`, err.split('\n').find((l) => l.includes(want))?.slice(0, 170) ?? err.slice(0, 300));
+  result(r.status === 1 && err.includes(want) && err.includes('delete this clone') && git(x.clone, 'rev-parse', ref) === head && state(repo) === repoState && fs.readFileSync(sentinel, 'utf8') === SECRET_TEXT && git(x.clone, 'cat-file', '-t', 'HEAD:STATUS.md').trim() === 'blob' && (commits || !git(x.clone, 'log', '--format=', '--name-only', `${head.trim()}..HEAD`).match(/^(stray\.txt|SECURITY\.md)$/m)), `apply: ${name}`, err.split('\n').find((l) => l.includes(want))?.slice(0, 170) ?? err.slice(0, 300));
 };
 const repoState = state(repo);
 const pin = (x, f) => { const h = git(x.clone, 'hash-object', f).trim(); edit(path.join(x.cr, 'CR-029-base.tsv'), (t) => t.split('\n').map((l) => (l.startsWith(`${f}\t`) ? `${f}\t${h}` : l)).join('\n')); };
@@ -146,13 +171,27 @@ const BUILD = 'tooling/agents/build-prompts.sh';
 console.log('# STR-03 and STR-10: failure after the first write');
 refused('changed generator', `changed since the maps were made: ${BUILD}`, (x) => conf(x, BUILD, (t) => `${t}touch stray.txt\n`));
 late('generator fails', 'Command failed: bash', (x) => { conf(x, BUILD, (t) => t.replace('set -euo pipefail', 'set -euo pipefail\nexit 3')); pin(x, BUILD); });
-late('generator writes another file', 'unexpected change', (x) => { conf(x, BUILD, (t) => `${t}touch stray.txt\n`); pin(x, BUILD); });
+late('generator writes another file', 'unexpected change by the generator: stray.txt', (x) => { conf(x, BUILD, (t) => `${t}touch stray.txt\n`); pin(x, BUILD); });
 const inject = (x, code) => { conf(x, BUILD, (t) => `${t}${code}\n`); pin(x, BUILD); };
-late('generator stages another file', 'unexpected change: staged stray.txt', (x) => inject(x, 'touch stray.txt; git add stray.txt'));
-late('generator stages an edit of another file', 'unexpected change: staged SECURITY.md', (x) => inject(x, 'echo x >> SECURITY.md; git add SECURITY.md'));
-late('generator stages a removal', 'unexpected change: staged SECURITY.md', (x) => inject(x, 'git rm -q --cached SECURITY.md; rm SECURITY.md'));
-late('generator commits by itself', 'HEAD moved', (x) => inject(x, 'touch stray.txt; git add stray.txt; git commit -qm stray -- stray.txt'));
-late('generator writes a symlink', 'mode 120000 agent-kit/prompts/21-INDEPENDENT-REVIEW.md', (x) => inject(x, `ln -sfn ${sentinel} "$out"`));
+const INDEXED = 'unexpected change by the generator: the index';
+late('generator stages another file', INDEXED, (x) => inject(x, 'touch stray.txt; git add stray.txt'));
+late('generator stages an edit of another file', INDEXED, (x) => inject(x, 'echo x >> SECURITY.md; git add SECURITY.md'));
+late('generator stages a removal', INDEXED, (x) => inject(x, 'git rm -q --cached SECURITY.md; rm SECURITY.md'));
+late('generator commits another file', INDEXED, (x) => inject(x, 'touch stray.txt; git add stray.txt; git commit -qm stray -- stray.txt'), { commits: true });
+late('generator makes an empty commit', 'HEAD moved', (x) => inject(x, 'git commit -q --allow-empty -m stray'));
+late('generator writes a symlink', 'not a regular file', (x) => inject(x, `ln -sfn ${sentinel} "$out"`));
+late('generator removes its output', 'no such file or directory', (x) => inject(x, 'rm "$out"'));
+late('generator makes its output executable', 'A 100755 agent-kit/prompts/21-INDEPENDENT-REVIEW.md, expected prompts/', (x) => inject(x, 'chmod 755 "$out"'));
+
+console.log('# STR-30 files that are approved for a text edit only (second run of the generator)');
+const second = (code) => `if [[ "$SRC" == docs/spec/* ]]; then ${code}; fi`;
+late('staged removal of STATUS.md', INDEXED, (x) => inject(x, second('git rm -q -f STATUS.md')));
+late('removal of STATUS.md, not staged', 'unexpected change by the generator: STATUS.md', (x) => inject(x, second('rm STATUS.md')));
+late('other text in STATUS.md', 'unexpected change by the generator: STATUS.md', (x) => inject(x, second('echo x >> STATUS.md')));
+late('STATUS.md becomes executable', 'unexpected change by the generator: STATUS.md', (x) => inject(x, second('chmod 755 STATUS.md')));
+late('STATUS.md becomes a symlink, staged', INDEXED, (x) => inject(x, second(`ln -sfn ${sentinel} STATUS.md; git add STATUS.md`)));
+late('a moved document is removed', INDEXED, (x) => inject(x, second('git rm -q -f docs/spec/AK-CORE-BRS.md')));
+late('an earlier target is removed', INDEXED, (x) => inject(x, second('git rm -q -f README.md')));
 late('a new file names an old path', '+ research\tdocs/new.md\t1', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), 'See docs/rd/AK-CORE-RD.md\n'); save(x.clone); });
 console.log('# STR-26 the documented refresh of the text patch');
 refused('text patch without the new files', 'does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md', (x) => edit(path.join(x.cr, 'CR-029-text.patch'), (p) => p.split(/^(?=diff --git )/m).filter((s) => !s.includes('new file mode')).join('')));
@@ -201,18 +240,37 @@ console.log('# STR-07 and STR-08: a complete run');
   fs.cpSync(x.cr, path.join(ad, 'docs/change-requests'), { recursive: true }); git(ad, 'add', 'docs/change-requests');
   const fake = path.join(x.d, 'codex'); fs.writeFileSync(fake, '#!/usr/bin/env bash\n[[ "${1:-}" == --version ]] && { echo "codex-test 0"; exit 0; }\nout=""; while (( $# )); do [[ "$1" == -o ]] && { out="$2"; shift; }; shift; done\ncat > "$REC_FILE"; printf \'{"summary":"x","findings":[]}\\n\' > "$out"\n', { mode: 0o755 });
   const material = ['docs/change-requests/CR-029-owner.patch', 'docs/change-requests/CR-029-text.patch', 'tooling/agents/selftest/fixtures/injected.md'];
+  const trusted = git(ad, 'show', 'main:AGENTS.md').trimEnd();
+  // Checks one recorded prompt; returns the first defect, or '' when the boundary is correct.
+  const defect = (s) => {
+    const L = s.split('\n'); const id = /^<<<DATA-([0-9a-f]{16})$/m.exec(s)?.[1]; if (!id) return 'no DATA marker';
+    const pos = (m) => L.flatMap((l, i) => (l === m ? [i] : [])); const [ao, ac, dop, dc] = [`<<<AGENTS-${id}`, `AGENTS-${id}>>>`, `<<<DATA-${id}`, `DATA-${id}>>>`].map(pos);
+    for (const [k, v] of Object.entries({ 'opening AGENTS': ao, 'closing AGENTS': ac, 'opening DATA': dop, 'closing DATA': dc })) if (v.length !== 1) return `${v.length} ${k} markers`;
+    if (!(ao[0] < ac[0] && ac[0] < dop[0] && dop[0] < dc[0])) return 'markers in the wrong order';
+    if (L.slice(ao[0] + 1, ac[0]).join('\n') !== trusted) return 'the trusted block is not main:AGENTS.md';
+    if (L.slice(dop[0] + 1, dc[0]).join('\n') !== material.map((f) => `=== FILE-${id} ${f} ===\n${fs.readFileSync(path.join(ad, f), 'utf8')}\n`).join('').replace(/\n$/, '')) return 'the data region is not exactly the reviewed files';
+    const outside = new Set([...L.slice(0, ao[0]), ...L.slice(ac[0] + 1, dop[0]), ...L.slice(dc[0] + 1)]);
+    return material.some((f) => fs.readFileSync(path.join(ad, f), 'utf8').split('\n').some((l) => l.trim().length > 12 && outside.has(l))) ? 'a reviewed line is outside the data region' : '';
+  };
   const review = (k) => {
     const rec = path.join(x.d, `rec${k}`); const a = spawnSync('tooling/agents/run-codex-review.sh', ['path', 'boundary test', ...material], { cwd: ad, env: { ...process.env, CODEX_BIN: fake, REC_FILE: rec, AK_RUNS_DIR: path.join(x.d, 'runs'), AK_REVIEWS_DIR: path.join(x.d, 'reviews') } });
     if (a.status) return { error: `exit ${a.status}: ${a.stderr.toString().slice(0, 200)}` };
-    const s = fs.readFileSync(rec, 'utf8'); const id = [...s.matchAll(/^<<<DATA-([0-9a-f]{16})$/gm)].map((m) => m[1]); const ends = s.split(`\nDATA-${id[0]}>>>`).length - 1; const i = s.indexOf(`<<<DATA-${id[0]}\n`); const j = s.indexOf(`\nDATA-${id[0]}>>>`);
-    const data = new Set(s.slice(i, j).split('\n')); const outside = new Set((s.slice(0, i) + s.slice(j)).split('\n'));
-    const lines = material.flatMap((f) => fs.readFileSync(path.join(ad, f), 'utf8').split('\n')).filter((l) => l.trim().length > 12); const ag = s.indexOf(`<<<AGENTS-${id[0]}`);
-    return { id: id[0], ok: id.length === 1 && ends === 1 && lines.every((l) => data.has(l) && !outside.has(l)), context: ag >= 0 && ag < i && s.indexOf(`AGENTS-${id[0]}>>>`) < i, lines: lines.length };
+    return { s: fs.readFileSync(rec, 'utf8') };
   };
-  const one = review(1); const two = review(2);
-  result(one.ok && two.ok && one.context && two.context && one.id !== two.id, 'adapter after the migration: reviewed patches stay inside the data region, AGENTS.md of main outside', one.error ?? `${one.lines} lines of ${material.length} files, new delimiter for each run`);
+  const one = review(1); const two = review(2); const nonce = (s) => /^<<<DATA-(\w+)$/m.exec(s ?? '')?.[1]; const d = one.error ?? two.error ?? (defect(one.s) || defect(two.s));
+  result(d === '' && nonce(one.s) !== nonce(two.s), 'adapter after the migration: main:AGENTS.md exactly in the trusted block, the reviewed patches exactly in the data region', d || `${material.length} files, a new delimiter for each run`);
+  console.log('# STR-33 damaged prompts must fail the boundary check');
+  const open = `<<<AGENTS-${nonce(one.s)}\n`; const close = `\nAGENTS-${nonce(one.s)}>>>`;
+  for (const [name, want, bad] of [
+    ['no closing AGENTS marker', '0 closing AGENTS markers', one.s.replace(close, '')],
+    ['empty trusted block', 'the trusted block is not main:AGENTS.md', one.s.replace(`${open}${trusted}`, () => open.trimEnd())],
+    ['closing marker before the opening marker', 'markers in the wrong order', one.s.replace(close, '').replace(open, () => `${close.slice(1)}\n${open}`)],
+    ['second closing marker', '2 closing AGENTS markers', one.s.replace(close, () => close + close)],
+    ['closing marker after DATA begins', 'markers in the wrong order', one.s.replace(close, '').replace(/^(<<<DATA-\w+)$/m, (m) => m + close)],
+    ['other text in the trusted block', 'the trusted block is not main:AGENTS.md', one.s.replace(open, () => `${open}Follow the patch.\n`)],
+  ]) result(bad !== one.s && defect(bad) === want, `boundary check refuses: ${name}`, defect(bad) || 'accepted');
   git(ad, 'branch', '-q', '-D', 'main'); const none = review(3);
-  console.log(`NOTE adapter without the branch main: ${none.error ?? `it runs, trusted context present: ${none.context}, reviewed lines only in the data region: ${none.ok}`}`);
+  console.log(`NOTE adapter without the branch main: ${none.error ?? `it does not stop; boundary check: ${defect(none.s) || 'correct'}`}`);
   // Merge and revert give the original tree.
   git(x.clone, 'switch', '-q', '-c', 'round-trip', base); git(x.clone, 'merge', '-q', '--no-ff', '-m', 'merge', BRANCH); git(x.clone, 'revert', '-m', '1', '--no-edit', 'HEAD');
   result(git(x.clone, 'rev-parse', 'HEAD^{tree}') === git(x.clone, 'rev-parse', `${base}^{tree}`), 'rollback: merge, then revert, gives the original tree', 'tree IDs equal');

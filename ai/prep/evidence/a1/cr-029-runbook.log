@@ -1,0 +1,64 @@
+# Work branch agent/claude/a1-8-prepare, main 45c547a
+# 2.9 step 3
+$ git fetch origin main
+  exit=0
+  | From <worktree>
+  |  * branch            main       -> FETCH_HEAD
+$ git diff --exit-code refs/remotes/origin/main HEAD -- AGENTS.md    # prints nothing: main has the version that this branch is based on
+  exit=0
+$ git clone -q . "$NEW"
+  exit=0
+$ git -C "$NEW" fetch -q "$PWD" refs/remotes/origin/main:refs/heads/main
+  exit=0
+$ test "$(git -C "$NEW" rev-parse main:AGENTS.md)" = "$(git rev-parse HEAD:AGENTS.md)"
+  exit=0
+$ node docs/change-requests/CR-029-tool.mjs apply "$NEW"
+  exit=0
+  | spec	STATUS.md	1
+  | the changed files equal CR-029-changes.tsv
+  main:AGENTS.md in the clone: 10fa4ed2ba640b5689ba3a34c644ee6e21bb6296
+# 2.9 step 4, section 6
+$ node tooling/validators/check-references.mjs                 # 0 broken links
+  exit=0
+  | {"files":330,"links":269,"brokenLinks":0,"idsDefined":634,"idReferences":4313,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3380,"backtickPathsMissing"
+$ node --test 'tooling/validators/tests/*.test.mjs'
+  exit=0
+  | ℹ todo 0
+  | ℹ duration_ms 3771.419665
+$ .claude/hooks/tests/test-hooks.sh
+  exit=0
+  | hook tests: 207 passed, 0 failed
+$ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-update-agent-setup.sh
+  exit=0
+  | PASS [35] no work dir left in the home
+  | SUMMARY steps=35 pass=35 fail=0
+$ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-unattended.sh
+  exit=0
+  | PASS [121] AC-10 not FAIL for a home that pins defaultMode=acceptEdits
+  | SUMMARY steps=121 pass=121 fail=0
+$ (cd design/ak-default && sha256sum -c --quiet SHA256SUMS)
+  exit=0
+$ git log --follow --oneline -- docs/spec/AK-CORE-SRS.md       # shows the commits before the move
+  exit=0
+  | 7a2354f docs(spec): apply change requests CR-001 to CR-027 approved at CP-2
+  | 7dfe25a document
+$ node docs/change-requests/CR-029-tool.mjs join . | cmp - <(git show HEAD~1:AK-CORE.md)    # the document before the split
+  exit=0
+$ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setup.sh   # only R-83 fails, as before the moves
+  exit=1
+  | FAIL [12] R-83: shellcheck available, runs, structured output has only the allowed SC2088 notes (exit=1, expected 0)
+  | PASS [29] R-84: adapter run 1 with a recording CLI substitute (exit=0)
+  | PASS [30] R-84: adapter run 2 (exit=0)
+  | PASS [31] R-84: trusted context separate, fresh matching delimiters, every reviewed line (directives included) only inside the data (exit=0)
+  | PASS [165] R-65: harness derives the repository from its own location (exit=0)
+  | SUMMARY steps=165 pass=164 fail=1
+# 2.9 step 5
+$ git fetch -q "$NEW" agent/claude/a1-8-moves:agent/claude/a1-8-moves
+  exit=0
+# 2.9 step 6, the part of the owner, in one more clone
+$ git apply docs/change-requests/CR-029-owner.patch
+  exit=0
+$ node tooling/validators/check-references.mjs
+  exit=0
+  | {"files":330,"links":269,"brokenLinks":0,"idsDefined":634,"idReferences":4313,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3390,"backtickPathsMissing"
+SUMMARY other failures=0; checks with a failure: HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setup.sh

@@ -326,16 +326,32 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
    - `CR-029-text.patch` that does not apply is made again in a separate clone: `git apply --reject <patch>`; correct the rejected part by hand and remove the `.rej` file; `git add -N agent-kit/README.md docs/spec/README.md`, because `git diff` leaves out new files; `git diff > <patch>`. The tool refuses a patch that does not hold exactly its 10 approved files. The diff of 2.6 and the owner patch are corrected in the same way. Known case: `docs/README.md`, because the branch `a2-isolation-sandbox` adds a row for `docs/adr/`.
    - `apply <clone> --record` writes `CR-029-changes.tsv` again. Review its diff.
    - Commit the new files on a work branch. Only then make the clone of step 3.
-3. `git clone . <new folder>`, then `node docs/change-requests/CR-029-tool.mjs apply <new folder>`. It checks everything first, then makes six commits on the new branch `agent/claude/a1-8-moves` of that clone: `entry` with the text edits, `agent-kit`, `templates`, `research`, `spec`, split. References change in the commit of their group.
-4. Run the checks of section 6 in the clone.
-5. `git fetch <new folder> agent/claude/a1-8-moves:agent/claude/a1-8-moves` brings the branch into the repository. This is no merge: the branch is new here.
+3. From the work branch, make the clone, give it the trusted `main`, and apply. `NEW` is a folder that does not exist. Stop at the first command that fails.
+
+   ```bash
+   git fetch origin main
+   git diff --exit-code refs/remotes/origin/main HEAD -- AGENTS.md    # prints nothing: main has the version that this branch is based on
+   git clone -q . "$NEW"
+   git -C "$NEW" fetch -q "$PWD" refs/remotes/origin/main:refs/heads/main
+   test "$(git -C "$NEW" rev-parse main:AGENTS.md)" = "$(git rev-parse HEAD:AGENTS.md)"
+   node docs/change-requests/CR-029-tool.mjs apply "$NEW"
+   ```
+
+   The review adapter reads its trusted `AGENTS.md` from a local branch `main`. A normal clone has none, and then the test R-84 fails. The tool checks everything first, then makes six commits on the new branch `agent/claude/a1-8-moves` of the clone: `entry` with the text edits, `agent-kit`, `templates`, `research`, `spec`, split. References change in the commit of their group.
+4. Run the checks of section 6 in the clone (`cd "$NEW"`). One failure is known and older than this change: R-83 in `test-agent-setup.sh`.
+5. Bring the branch into the repository. This is no merge: the branch is new here.
+
+   ```bash
+   git fetch -q "$NEW" agent/claude/a1-8-moves:agent/claude/a1-8-moves
+   ```
+
 6. **Owner:** `git apply docs/change-requests/CR-029-owner.patch` on that branch, and the commit: `AGENTS.md`, `CLAUDE.md`, the dispatcher (two copies) and the `/ak` skill. Until then they name the old paths, so this happens in the same pull request.
 7. **Owner:** the merge of the pull request. An agent does not merge.
 
 Two limits of the tool, on purpose:
 
 - Its own git calls in the disposable clone run without hooks. This is not a way around the hooks of the repository: none is installed today. If there are commit hooks at A1.8, run them on the result before the pull request.
-- It runs `tooling/agents/build-prompts.sh` of the clone. That is repository code, pinned by its blob ID, and its edit is reviewed in the same pull request. There is no sandbox. A changed, staged or committed file that the run did not announce stops it before the commit.
+- It runs `tooling/agents/build-prompts.sh` of the clone. That is repository code, pinned by its blob ID, and its edit is reviewed in the same pull request. There is no sandbox. It may change one file, the generated prompt. Any other change in the working tree or the index stops the run before the commit, and each commit must hold exactly the expected operation for each path (move, change or new file, with its mode).
 
 ## 3. Impact
 
@@ -398,33 +414,33 @@ Before the decision (read-only): `node docs/change-requests/CR-029-tool.mjs chec
 
 Negative tests: `node ai/prep/evidence/a1/cr-029-negative-tests.mjs <empty folder>`.
 
-After A1.8:
+In the clone, after `apply` (2.9, step 4). The tests of the agent setup run with an empty temporary home, never with the real one. It is in `/var/tmp`, because the Codex CLI prints a warning for a home in `/tmp` and its rules test then fails:
 
 ```bash
 node tooling/validators/check-references.mjs                 # 0 broken links
 node --test 'tooling/validators/tests/*.test.mjs'
 .claude/hooks/tests/test-hooks.sh
-bash tooling/tests/test-agent-setup.sh
-bash tooling/tests/test-update-agent-setup.sh
-bash tooling/tests/test-unattended.sh
-node docs/change-requests/CR-029-tool.mjs join . > <file>     # equal to AK-CORE.md of the commit before the split
+HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-update-agent-setup.sh
+HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-unattended.sh
 (cd design/ak-default && sha256sum -c --quiet SHA256SUMS)
 git log --follow --oneline -- docs/spec/AK-CORE-SRS.md       # shows the commits before the move
+node docs/change-requests/CR-029-tool.mjs join . | cmp - <(git show HEAD~1:AK-CORE.md)    # the document before the split
+HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setup.sh   # only R-83 fails, as before the moves
 ```
 
 ### Simulation of option (a)
 
-Run on 2026-12-20 with the tool version of review round 2, in a throwaway clone of this branch: `CR-029-tool.mjs apply`, then `git apply` of the owner patch. Log: `ai/prep/evidence/a1/cr-029-simulation.log`.
+Run on 2026-12-20 with the tool version of review round 3, in a throwaway clone of this branch: `CR-029-tool.mjs apply`, then `git apply` of the owner patch. Log: `ai/prep/evidence/a1/cr-029-simulation.log`. The steps 3 to 6 of 2.9 and the checks above were also run exactly as they are written here, from a work branch: `ai/prep/evidence/a1/cr-029-runbook.log`.
 
 | Check | Before | After |
 |---|---|---|
 | `git apply --check` of the owner patch | applies | applies |
 | `join` from a new clone of the result = `AK-CORE.md` of the commit before the split | — | equal (281,656 bytes); 37 of 37 links of its table of contents have a heading |
 | Protected files (both lists): object IDs | 21 files, 18 of them in `.claude/` | the same |
-| Negative tests of the tool | — | 105 of 105 |
+| Negative tests of the tool | — | 151 of 151 |
 | `check-references.mjs`: links / broken links | 257 / 0 | 269 / 0 |
 | Unresolved ID references | 163 | 163 |
-| Missing paths in inline code (information only) | 1,654 | 1,652 |
+| Missing paths in inline code (information only) | 1,655 | 1,654 |
 | Hook tests | 207 pass, 0 fail | 207 pass, 0 fail |
 | Validator unit tests (`node --test`) | 0 fail | 0 fail |
 | `test-unattended.sh` | 121 of 121 | 121 of 121 |
@@ -432,7 +448,7 @@ Run on 2026-12-20 with the tool version of review round 2, in a throwaway clone 
 | `test-review6.sh`, `test-setup-review5.sh`, `test-validator-hardening.sh` | 2, 9, 33 pass; 0 fail | the same |
 | `test-agent-setup.sh` | 164 of 165; R-83 fails | the same |
 | `SHA256SUMS` of AK Default | OK | OK |
-| Tracked files | 1,518 | 1,557 (37 + 2 new files) |
+| Tracked files (commit `f6f511d`) | 1,519 | 1,558 (37 + 2 new files) |
 
 The one failure exists before the change and has nothing to do with it. **R-83:** ShellCheck 0.11.0 reports two unused variables in `check-agent-setup.sh` (SC2034: `i`, line 82, and `CAPPED_LAST_PID`, line 96). Both are there since commit `43748cf` (2026-12-18). This change request does not correct them.
 

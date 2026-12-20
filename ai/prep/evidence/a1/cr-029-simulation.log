@@ -1,27 +1,30 @@
-CR-029 simulation, review round 2, 2026-12-20T08:25:37Z, node v24.16.0, git version 2.53.0. All clones are throwaway.
+CR-029 simulation, review round 3, 2026-12-20T10:05:17Z, node v24.16.0, git version 2.53.0. All clones are throwaway.
 ## Apply on a clone of this branch
 {"moves":51,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":7},"pieces":38,"largestLines":282,"pinned":53}
-base 9cab8ca35cd063ca23cb2ed72082d8d627f444db
-6d14b6f docs(structure): move group entry (CR-029) | 14 files changed, 126 insertions(+), 81 deletions(-)
-368c0d3 docs(structure): move group agent-kit (CR-029) | 22 files changed, 130 insertions(+), 130 deletions(-)
-6fd7013 docs(structure): move group templates (CR-029) | 7 files changed, 10 insertions(+), 10 deletions(-)
-ce1fc24 docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
-676bdeb docs(structure): move group spec (CR-029) | 11 files changed, 4 insertions(+), 4 deletions(-)
-134f44a docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
+base f6f511d37c6187a6916ed679a3940c5b9ea7f6dd
+8ae0686 docs(structure): move group entry (CR-029) | 14 files changed, 126 insertions(+), 81 deletions(-)
+109c2c4 docs(structure): move group agent-kit (CR-029) | 22 files changed, 130 insertions(+), 130 deletions(-)
+085bc77 docs(structure): move group templates (CR-029) | 7 files changed, 10 insertions(+), 10 deletions(-)
+8cec083 docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
+105b448 docs(structure): move group spec (CR-029) | 11 files changed, 4 insertions(+), 4 deletions(-)
+02fae2d docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
 moved 51; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; line counts of docs/spec/ unchanged
 the changed files equal CR-029-changes.tsv
 owner patch applied:  5 files changed, 14 insertions(+), 14 deletions(-)
-difference to the tree of the suites, without the files of this change request and ai/prep: none
+difference to the tree of the suites: none
 ## check-references before and after (with the owner patch)
-{"files":291,"links":257,"brokenLinks":0,"idsDefined":634,"idReferences":4307,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3348,"backtickPathsMissing":1654}
-{"files":330,"links":269,"brokenLinks":0,"idsDefined":634,"idReferences":4310,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3382,"backtickPathsMissing":1652}
-## Suites, before (commit 9cab8ca; the clone has the branch main)
+before3: 1519 tracked files
+{"files":291,"links":257,"brokenLinks":0,"idsDefined":634,"idReferences":4310,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3355,"backtickPathsMissing":1655}
+after3: 1558 tracked files
+{"files":330,"links":269,"brokenLinks":0,"idsDefined":634,"idReferences":4313,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3389,"backtickPathsMissing":1654}
+## Suites, before the moves (empty temporary HOME, local main = origin/main; code of commit f6f511d)
+HOME=/var/tmp/ak-home.MtlZfP (new and empty)
 hooks exit=0 | hook tests: 207 passed, 0 failed
 node-tests exit=0 | ℹ fail 0
 unattended exit=0 | SUMMARY steps=121 pass=121 fail=0
 update exit=0 | SUMMARY steps=35 pass=35 fail=0
-review6 exit=0 | review6: pass=2 fail=0 (tree: <work>/before2)
-setup-review5 exit=0 | review5: pass=9 fail=0 (tree: <work>/before2)
+review6 exit=0 | review6: pass=2 fail=0 (tree: <work>/before3)
+setup-review5 exit=0 | review5: pass=9 fail=0 (tree: <work>/before3)
 hardening exit=0 | SUMMARY steps=33 pass=33 fail=0
 design exit=0 |
 harness exit=1 | SUMMARY steps=165 pass=164 fail=1
@@ -29,13 +32,14 @@ FAIL [12] R-83: shellcheck available, runs, structured output has only the allow
 PASS [29] R-84: adapter run 1 with a recording CLI substitute (exit=0)
 PASS [30] R-84: adapter run 2 (exit=0)
 PASS [31] R-84: trusted context separate, fresh matching delimiters, every reviewed line (directives included) only inside the data (exit=0)
-## Suites, after (with the owner patch; the clone has the branch main)
+## Suites, after the moves (empty temporary HOME, local main = origin/main; code of commit f6f511d)
+HOME=/var/tmp/ak-home.dG1wjg (new and empty)
 hooks exit=0 | hook tests: 207 passed, 0 failed
 node-tests exit=0 | ℹ fail 0
 unattended exit=0 | SUMMARY steps=121 pass=121 fail=0
 update exit=0 | SUMMARY steps=35 pass=35 fail=0
-review6 exit=0 | review6: pass=2 fail=0 (tree: <work>/after2)
-setup-review5 exit=0 | review5: pass=9 fail=0 (tree: <work>/after2)
+review6 exit=0 | review6: pass=2 fail=0 (tree: <work>/after3)
+setup-review5 exit=0 | review5: pass=9 fail=0 (tree: <work>/after3)
 hardening exit=0 | SUMMARY steps=33 pass=33 fail=0
 design exit=0 |
 harness exit=1 | SUMMARY steps=165 pass=164 fail=1
@@ -53,10 +57,10 @@ c3a1820 2026-12-19: 82:3: warning: i appears unused. Verify use (or export if us
 219d7c5 2026-12-20: 82:3: warning: i appears unused. Verify use (or export if used externally). [SC2034];96:61: warning: CAPPED_LAST_PID appears unused. Verify use (or export if used externally). [SC2034];
 ## Option (b)
 14 places in 7 files
-{"files":293,"links":267,"brokenLinks":0,"idsDefined":634,"idReferences":4310,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3375,"backtickPathsMissing":1693}
+{"files":293,"links":267,"brokenLinks":0,"idsDefined":634,"idReferences":4313,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3382,"backtickPathsMissing":1695}
 live files that still name docs/spec/core or the index: docs/spec/AK-Core-Master-Implementation-Plan.md
 ## Newer base: this branch merged with cr-030, a2-records, a2-isolation-sandbox, a4-cr-031
-0675a78 merge a4-cr-031
+e6a5cf1 merge a4-cr-031
 --- check before refresh
 FAIL CR-029-text.patch does not apply: error: patch failed: docs/README.md:2
 FAIL refused: 1 problem(s), nothing was written
@@ -73,17 +77,17 @@ written: CR-029-split-map.tsv, CR-029-base.tsv
 OK
 --- apply with the recorded list
 {"moves":51,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":7},"pieces":38,"largestLines":282,"pinned":53}
-base 0675a7827d1cd6aeb06b50dc697d0498f395a737
-ad8904c docs(structure): move group entry (CR-029) | 14 files changed, 126 insertions(+), 81 deletions(-)
-4233531 docs(structure): move group agent-kit (CR-029) | 22 files changed, 130 insertions(+), 130 deletions(-)
-1f445d4 docs(structure): move group templates (CR-029) | 7 files changed, 10 insertions(+), 10 deletions(-)
-05a5f6c docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
-fa4c612 docs(structure): move group spec (CR-029) | 11 files changed, 4 insertions(+), 4 deletions(-)
-8c1bf1e docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
+base e6a5cf1950c54bc2aa43f7af44b69019e54d30a5
+c157d64 docs(structure): move group entry (CR-029) | 14 files changed, 126 insertions(+), 81 deletions(-)
+a3614d3 docs(structure): move group agent-kit (CR-029) | 22 files changed, 130 insertions(+), 130 deletions(-)
+6c154f4 docs(structure): move group templates (CR-029) | 7 files changed, 10 insertions(+), 10 deletions(-)
+21e0267 docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
+60e7b58 docs(structure): move group spec (CR-029) | 11 files changed, 4 insertions(+), 4 deletions(-)
+9854be6 docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
 moved 51; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; line counts of docs/spec/ unchanged
 the changed files equal CR-029-changes.tsv
 --- apply --record on a new clone
 recorded: CR-029-changes.tsv
 the changed files equal CR-029-changes.tsv
-{"files":338,"links":276,"brokenLinks":0,"idsDefined":642,"idReferences":4414,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3448,"backtickPathsMissing":1628}
+{"files":338,"links":276,"brokenLinks":0,"idsDefined":642,"idReferences":4417,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3455,"backtickPathsMissing":1630}
 owner patch applies

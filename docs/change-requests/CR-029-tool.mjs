@@ -16,12 +16,12 @@ const here = path.dirname(fs.realpathSync(new URL(import.meta.url).pathname));
 const repo = path.resolve(here, '../..');
 const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'core.hooksPath=/dev/null', ...a], { maxBuffer: 1 << 28 }).toString();
 const gitIn = (dir, input, ...a) => execFileSync('git', ['-C', dir, ...a], { input, maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'pipe'] }).toString();
-// One strict reader for every text that can be written back: regular file, reached without a symlink, valid UTF-8, no NUL.
+// One strict reader for every file that the tool opens: regular file, real path checked before the open, valid UTF-8, no NUL.
 const decode = (raw) => { try { return raw.includes(0) ? null : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw); } catch { return null; } };
 const regular = (f) => { if (fs.realpathSync(f) !== f || !fs.lstatSync(f).isFile()) throw new Error(`not a regular file: ${f}`); return f; };
 const text = (f) => { const s = decode(fs.readFileSync(regular(f))); if (s === null) throw new Error(`not valid UTF-8: ${f}`); return s; };
 const tsv = (f) => text(path.join(here, f)).trim().split('\n').slice(1).map((l) => l.split('\t'));
-const write = (f, head, rows) => fs.writeFileSync(path.join(here, f), [head, ...rows].map((r) => r.join('\t')).join('\n') + '\n');
+const write = (f, head, rows) => fs.writeFileSync(fs.lstatSync(path.join(here, f), { throwIfNoEntry: false }) ? regular(path.join(here, f)) : path.join(here, f), [head, ...rows].map((r) => r.join('\t')).join('\n') + '\n');
 const moves = tsv('CR-029-move-map.tsv').map(([from, to, group, reason]) => ({ from, to, group, reason }));
 const parts = tsv('CR-029-split-map.tsv').map(([first, last, file, title]) => ({ first: +first, last: +last, file, title }));
 const INDEX = 'AK-CORE.md';
@@ -97,8 +97,6 @@ const preflight = (dir, { base = true } = {}) => {
   if (fs.realpathSync(git(dir, 'rev-parse', '--show-toplevel').trim()) !== dir) return [`not the root of a repository: ${dir}`];
   const [entries, secrets] = names(dir); if (secrets.length) return secrets;
   const files = new Set(entries.map((e) => e.f));
-  for (const e of entries) if (!e.mode.startsWith('100')) no(`symlink or submodule in the tree: ${e.f}`);
-  if (bad.length) return bad; // Everything below reads files.
   // A path is safe when it is relative, normal, outside .git, and no existing part of it is a symlink.
   const safe = (p, exists) => {
     if (!p || path.isAbsolute(p) || path.posix.normalize(p) !== p || /\\|(^|\/)\.\.?(\/|$)|^\.git(\/|$)/.test(p)) { no(`unsafe path: ${p}`); return false; }
@@ -110,6 +108,9 @@ const preflight = (dir, { base = true } = {}) => {
     }
     return true;
   };
+  // The index and the working copy of every tracked file, before this tool or git opens one.
+  for (const { mode, f } of entries) if (!mode.startsWith('100')) no(`symlink or submodule in the tree: ${f}`); else safe(f, true);
+  if (bad.length) return bad;
   const isProtected = protection(dir);
   const hook = hookList(dir);
   for (const p of MUST_PROTECT) if (!hook(p)) no(`the protected-path list does not cover ${p}`);
@@ -156,9 +157,9 @@ const preflight = (dir, { base = true } = {}) => {
   // Effective rules must be the same for source and target.
   const pairs = [...moves.map((m) => [m.from, m.to]), ...parts.slice(1).map((p) => [INDEX, p.file])];
   const all = [...new Set([...pairs.flat(), ...created])];
-  const owners = fs.readFileSync(path.join(dir, '.github/CODEOWNERS'), 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.trim().split(/\s+/)).map(([p, ...o]) => [glob(p), o.sort().join(' ')]);
+  const owners = text(path.join(dir, '.github/CODEOWNERS')).split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.trim().split(/\s+/)).map(([p, ...o]) => [glob(p), o.sort().join(' ')]);
   const owner = (f) => owners.findLast(([r]) => r.test(f))?.[1] ?? 'nobody';
-  const lint = JSON.parse(fs.readFileSync(path.join(dir, '.markdownlint-cli2.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, '')).ignores.map(glob);
+  const lint = JSON.parse(text(path.join(dir, '.markdownlint-cli2.jsonc')).replace(/^\s*\/\/.*$/gm, '')).ignores.map(glob);
   const attr = {}; const A = git(dir, 'check-attr', '-z', '-a', '--', ...all).split('\0');
   for (let i = 0; i + 2 < A.length; i += 3) (attr[A[i]] ??= []).push(`${A[i + 1]}=${A[i + 2]}`);
   const ig = spawnSync('git', ['-C', dir, 'check-ignore', '-z', '--no-index', '--stdin'], { input: `${all.join('\0')}\0` });
@@ -170,7 +171,7 @@ const preflight = (dir, { base = true } = {}) => {
     if (String(attr[a]) !== String(attr[b])) no(`git attributes differ: ${a} (${attr[a]}) -> ${b} (${attr[b]})`);
     if (lint.some((r) => r.test(a)) !== lint.some((r) => r.test(b))) no(`markdownlint ignores differ: ${a} -> ${b}`);
   }
-  const settings = fs.readFileSync(path.join(dir, '.claude/settings.json'), 'utf8');
+  const settings = text(path.join(dir, '.claude/settings.json'));
   for (const p of ['docs/rd/', 'prompts/', 'schemas/', INDEX, ...moves.map((m) => m.from)]) if (settings.includes(p)) no(`.claude/settings.json names ${p}`);
 
   // Recorded revision of the sources, and the split.
@@ -178,7 +179,7 @@ const preflight = (dir, { base = true } = {}) => {
   if (base) { for (const [f, h] of blobs(dir)) if (rec.get(f) !== h) no(`changed since the maps were made: ${f}`); if (rec.size !== pinned().length) no('CR-029-base.tsv has other rows than the maps'); }
   for (const [f, a] of Object.values(EXACT).flat()) {
     if (!files.has(f) || isProtected(f)) { no(`exact replacement in a missing or protected file: ${f}`); continue; }
-    const s = decode(fs.readFileSync(path.join(dir, f))); if (s === null) no(`not valid UTF-8: ${f}`); else if (!s.includes(a)) no(`${f}: not found: ${a}`);
+    const s = decode(fs.readFileSync(regular(path.join(dir, f)))); if (s === null) no(`not valid UTF-8: ${f}`); else if (!s.includes(a)) no(`${f}: not found: ${a}`);
   }
   const doc = text(path.join(dir, INDEX)); const pieces = cut(doc);
   if (pieces.map((p) => p.text).join('\n') !== doc) no('the pieces do not join to the original');
@@ -237,7 +238,7 @@ const EXACT = {
 let started = false; // True once the branch exists in an accepted clone. Only then can the clone hold a partial run.
 const apply = (dir, record) => {
   // Only a fresh, separate clone.
-  if (!fs.statSync(path.join(dir, '.git'), { throwIfNoEntry: false })?.isDirectory()) refuse(['not a clone with its own .git folder (a worktree is refused)']);
+  if (!fs.lstatSync(path.join(dir, '.git'), { throwIfNoEntry: false })?.isDirectory()) refuse(['not a clone with its own .git folder (a worktree is refused)']);
   const common = (d) => fs.realpathSync(path.resolve(d, git(d, 'rev-parse', '--git-common-dir').trim()));
   if (common(dir) === common(repo)) refuse(['this is the repository of the script; use a separate clone']);
   const [, secrets] = names(dir); if (secrets.length) refuse(secrets); // Before `git status`, which can open files.
@@ -253,18 +254,31 @@ const apply = (dir, record) => {
   console.log(`base ${base}`);
   git(dir, 'switch', '-q', '-c', BRANCH); started = true; let last = base;
   const put = (f, t) => { if (isProtected(f)) throw new Error(`protected path: ${f}`); fs.writeFileSync(regular(at(f)), t); };
-  // Stages the named paths only. Any other change, staged or not, and any file that is not regular stops the run before the commit.
-  const commit = (msg, paths) => {
-    git(dir, 'add', '-A', '--', ...new Set(paths.filter((f) => fs.existsSync(at(f)))));
-    const rest = git(dir, 'status', '--porcelain', '--ignored').split('\n').filter((l) => l && l[1] !== ' ');
+  const tree = (rev) => new Map(git(dir, 'ls-tree', '-r', '-z', rev).split('\0').filter(Boolean).map((l) => [l.split('\t')[1], l.split(' ')[0]]));
+  const stage = (ops) => git(dir, 'add', '--', ...[...ops].filter(([, op]) => op !== 'D').map(([f]) => f));
+  // Differences between the working tree and the index, untracked and ignored files included.
+  const loose = () => [...git(dir, 'diff', '--name-only', '-z').split('\0'), ...git(dir, 'ls-files', '-o', '-z').split('\0')].filter(Boolean);
+  // Runs the generator on the staged tree. It may change its one output file in the working tree and nothing else.
+  const generate = (ops) => {
+    stage(ops); const before = git(dir, 'write-tree');
+    const out = execFileSync('bash', [BUILD], { cwd: dir }).toString().trim(); if (out !== GENERATED) throw new Error(`${BUILD} wrote: ${out}`); regular(at(GENERATED));
+    const rest = loose().filter((f) => f !== GENERATED); if (git(dir, 'write-tree') !== before) rest.push('the index');
+    if (rest.length) throw new Error(`unexpected change by the generator: ${rest.join(', ')}`);
+    if (!ops.has(GENERATED)) ops.set(GENERATED, 'M');
+  };
+  // ops: path -> A (new), D (old path of a move), M (text only), or the old path, for the new path of a move. The staged set
+  // must be exactly this, with the old mode, or 100644 for a new file. Otherwise the run stops before the commit.
+  const commit = (msg, ops) => {
+    stage(ops); const old = tree('HEAD'); const rest = loose().map((f) => `not staged: ${f}`); const left = new Map(ops);
     const raw = git(dir, 'diff', '--cached', '--raw', '--no-renames', '-z').split('\0').filter(Boolean);
     for (let i = 0; i < raw.length; i += 2) {
-      const [from, to] = raw[i].slice(1).split(' ');
-      if (!paths.includes(raw[i + 1]) || isProtected(raw[i + 1])) rest.push(`staged ${raw[i + 1]}`);
-      else if (!(to === '000000' || to === '100644' || (to === '100755' && from === to))) rest.push(`mode ${to} ${raw[i + 1]}`);
+      const f = raw[i + 1]; const [, mode, , , op] = raw[i].split(' '); const want = left.get(f); left.delete(f);
+      const ok = want && !isProtected(f) && op === (want.length === 1 ? want : 'A') && mode === (want === 'D' ? '000000' : want === 'A' ? '100644' : old.get(want === 'M' ? f : want));
+      if (!ok) rest.push(`${op} ${mode} ${f}, expected ${want ?? 'nothing'}`);
     }
+    for (const [f, want] of left) rest.push(`no change in ${f}, expected ${want}`);
     if (git(dir, 'rev-parse', 'HEAD').trim() !== last || git(dir, 'branch', '--show-current').trim() !== BRANCH) rest.push('HEAD moved');
-    if (rest.length) throw new Error(`unexpected change: ${rest.join(', ')}`);
+    if (rest.length) throw new Error(`unexpected change: ${rest.join('; ')}`);
     git(dir, 'commit', '-qm', msg); last = git(dir, 'rev-parse', 'HEAD').trim(); console.log(git(dir, 'log', '-1', '--format=%h %s', '--shortstat').trim().replace(/\n+/g, ' |'));
   };
   const tracked = () => git(dir, 'ls-files', '-z').split('\0').filter((f) => f && !isProtected(f) && fs.existsSync(at(f)));
@@ -289,14 +303,13 @@ const apply = (dir, record) => {
 
   // 1. The text edits, then each group of moves with its references.
   let extra = [];
-  for (const input of [...crDiffs(), textPatch()]) { for (const p of patched(dir, input)) { changes.push(['text', p.file, `+${p.add} -${p.del}`]); extra.push(p.file); } gitIn(dir, input, 'apply', '-'); }
+  for (const input of [...crDiffs(), textPatch()]) { for (const p of patched(dir, input)) { changes.push(['text', p.file, `+${p.add} -${p.del}`]); extra.push([p.file, TEXT_FILES.includes(`*${p.file}`) ? 'A' : 'M']); } gitIn(dir, input, 'apply', '-'); }
   for (const g of Object.keys(GROUPS)) {
     const mine = moves.filter((x) => x.group === g);
     for (const m of mine) { fs.mkdirSync(path.dirname(at(m.to)), { recursive: true }); git(dir, 'mv', m.from, m.to); }
-    const moved = new Map(mine.map((m) => [m.from, m.to]));
-    const paths = [...extra.map((f) => moved.get(f) ?? f), ...mine.flatMap((m) => [m.from, m.to]), ...rewrite(g)]; extra = [];
-    if (g === 'agent-kit' || g === 'spec') { const out = execFileSync('bash', [BUILD], { cwd: dir }).toString().trim(); if (out !== GENERATED) throw new Error(`${BUILD} wrote: ${out}`); paths.push(GENERATED); }
-    commit(`docs(structure): move group ${g} (CR-029)`, paths);
+    const ops = new Map([...extra, ...rewrite(g).map((f) => [f, 'M'])].concat(mine.flatMap((m) => [[m.from, 'D'], [m.to, m.from]]))); extra = []; // A move wins over an edit of the same file.
+    if (g === 'agent-kit' || g === 'spec') generate(ops);
+    commit(`docs(structure): move group ${g} (CR-029)`, ops);
   }
   // 2. Split.
   const pieces = cut(read(INDEX)); let index = pieces[0].text;
@@ -305,12 +318,14 @@ const apply = (dir, record) => {
   fs.mkdirSync(at('docs/spec/core'));
   parts.slice(1).forEach((p, i) => fs.writeFileSync(at(p.file), pieces[i + 1].text, { flag: 'wx' }));
   put(INDEX, index);
-  commit('docs(structure): split AK-CORE.md by Part (CR-029)', parts.map((p) => p.file));
+  commit('docs(structure): split AK-CORE.md by Part (CR-029)', new Map(parts.map((p, i) => [p.file, i ? 'A' : 'M'])));
 
   // 3. Proof, read from the commits.
   const show = (rev, f) => git(dir, 'show', `${rev}:${f}`);
-  const now = new Set(git(dir, 'ls-tree', '-r', '-z', '--name-only', 'HEAD').split('\0').filter(Boolean));
-  for (const m of moves) if (now.has(m.from) || !now.has(m.to)) throw new Error(`not moved: ${m.from}`);
+  // The final tree holds exactly the old files, the targets in place of the sources, the Parts and the new files, with their modes.
+  const exp = tree(base); for (const m of moves) { exp.set(m.to, exp.get(m.from)); exp.delete(m.from); }
+  for (const f of [...parts.slice(1).map((p) => p.file), ...TEXT_FILES.filter((f) => f.startsWith('*')).map((f) => f.slice(1))]) exp.set(f, '100644');
+  const list = (m) => [...m].map((e) => e.join(' ')).sort().join('\n'); if (list(exp) !== list(tree('HEAD'))) throw new Error('the final tree does not hold exactly the expected files');
   if (guarded('HEAD') !== guardedBefore) throw new Error('a protected path changed');
   if (join((f) => show('HEAD', f)) !== show('HEAD~1', INDEX)) throw new Error('join differs from AK-CORE.md before the split');
   for (const m of moves.filter((x) => x.group === 'spec')) if (show(base, m.from).split('\n').length !== show('HEAD', m.to).split('\n').length) throw new Error(`line numbers shifted: ${m.to}`);
@@ -319,8 +334,8 @@ const apply = (dir, record) => {
   const head = ['group', 'file', 'replacements'];
   console.log([head, ...changes].map((r) => r.join('\t')).join('\n'));
   if (record) { write('CR-029-changes.tsv', head, changes); console.log('recorded: CR-029-changes.tsv'); return; }
-  const got = changes.map((r) => r.join('\t')); const exp = tsv('CR-029-changes.tsv').map((r) => r.join('\t'));
-  const diff = [...got.filter((l) => !exp.includes(l)).map((l) => `+ ${l}`), ...exp.filter((l) => !got.includes(l)).map((l) => `- ${l}`)];
+  const got = changes.map((r) => r.join('\t')); const want = tsv('CR-029-changes.tsv').map((r) => r.join('\t'));
+  const diff = [...got.filter((l) => !want.includes(l)).map((l) => `+ ${l}`), ...want.filter((l) => !got.includes(l)).map((l) => `- ${l}`)];
   if (diff.length) throw new Error(`the changed files differ from CR-029-changes.tsv (review, then --record):\n${diff.join('\n')}`);
   console.log('the changed files equal CR-029-changes.tsv');
 };

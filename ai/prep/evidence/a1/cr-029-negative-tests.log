@@ -64,6 +64,37 @@ PASS apply: text patch with an invalid byte | refused, clone unchanged
 PASS check: tracked file with a secret name | 0 open calls in 10 processes and threads, refused: secret file name in the tree: docs/fixture.pem
 PASS apply: tracked file with a secret name | 0 open calls in 11 processes and threads, refused: secret file name in the tree: docs/fixture.pem
 PASS check: patch that edits a file with a secret name | 0 open calls in 15 processes and threads, refused: changes a protected path: docs/fixture.pem
+# STR-31 working copy is a symlink, the index is unchanged
+PASS check: tooling/validators/check-agent-setup.sh | 0 open calls of the link or its target; FAIL not a regular file or folder: tooling/validators/check-agent-setup.sh
+PASS refresh: tooling/validators/check-agent-setup.sh | 0 open calls of the link or its target; FAIL not a regular file or folder: tooling/validators/check-agent-setup.sh
+PASS check: tooling/agents/build-prompts.sh | 0 open calls of the link or its target; FAIL not a regular file or folder: tooling/agents/build-prompts.sh
+PASS refresh: tooling/agents/build-prompts.sh | 0 open calls of the link or its target; FAIL not a regular file or folder: tooling/agents/build-prompts.sh
+PASS check: docs/README.md | 0 open calls of the link or its target; FAIL not a regular file or folder: docs/README.md
+PASS refresh: docs/README.md | 0 open calls of the link or its target; FAIL not a regular file or folder: docs/README.md
+PASS check: AK-CORE.md | 0 open calls of the link or its target; FAIL not a regular file or folder: AK-CORE.md
+PASS refresh: AK-CORE.md | 0 open calls of the link or its target; FAIL not a regular file or folder: AK-CORE.md
+PASS check: AK-CORE-SRS.md | 0 open calls of the link or its target; FAIL not a regular file or folder: AK-CORE-SRS.md
+PASS refresh: AK-CORE-SRS.md | 0 open calls of the link or its target; FAIL not a regular file or folder: AK-CORE-SRS.md
+PASS check: .github/CODEOWNERS | 0 open calls of the link or its target; FAIL not a regular file or folder: .github/CODEOWNERS
+PASS refresh: .github/CODEOWNERS | 0 open calls of the link or its target; FAIL not a regular file or folder: .github/CODEOWNERS
+PASS check: .markdownlint-cli2.jsonc | 0 open calls of the link or its target; FAIL not a regular file or folder: .markdownlint-cli2.jsonc
+PASS refresh: .markdownlint-cli2.jsonc | 0 open calls of the link or its target; FAIL not a regular file or folder: .markdownlint-cli2.jsonc
+PASS check: .claude/settings.json | 0 open calls of the link or its target; FAIL not a regular file or folder: .claude/settings.json
+PASS refresh: .claude/settings.json | 0 open calls of the link or its target; FAIL not a regular file or folder: .claude/settings.json
+PASS check: .claude/hooks/protected-paths.conf | 0 open calls of the link or its target; FAIL not a regular file or folder: .claude/hooks/protected-paths.conf
+PASS refresh: .claude/hooks/protected-paths.conf | 0 open calls of the link or its target; FAIL not a regular file or folder: .claude/hooks/protected-paths.conf
+PASS check: .gitattributes | 0 open calls of the link or its target; FAIL not a regular file or folder: .gitattributes
+PASS refresh: .gitattributes | 0 open calls of the link or its target; FAIL not a regular file or folder: .gitattributes
+PASS check: .gitignore | 0 open calls of the link or its target; FAIL not a regular file or folder: .gitignore
+PASS refresh: .gitignore | 0 open calls of the link or its target; FAIL not a regular file or folder: .gitignore
+PASS check: folder tooling/validators | 0 open calls of the link or its target; FAIL not a regular file or folder: tooling/validators
+PASS refresh: folder tooling/validators | 0 open calls of the link or its target; FAIL not a regular file or folder: tooling/validators
+PASS control: regular files of the tool | 5 of 5 are opened by absolute path
+PASS apply: CR-029-text.patch | 0 open calls of the link or its target, clone unchanged
+PASS apply: CR-029-owner.patch | 0 open calls of the link or its target, clone unchanged
+PASS apply: CR-029-repository-structure.md | 0 open calls of the link or its target, clone unchanged
+PASS apply: CR-029-base.tsv | 0 open calls of the link or its target, clone unchanged
+PASS apply: CR-029-move-map.tsv | 0 open calls of the link or its target, clone unchanged
 # STR-06 move map
 PASS check: row of the BRS deleted | FAIL no row for: AK-CORE-BRS.md
 PASS apply: row of the BRS deleted | FAIL no row for: AK-CORE-BRS.md
@@ -94,12 +125,23 @@ PASS apply: repository of the script | FAIL this is the repository of the script
 PASS check: changed generator | FAIL changed since the maps were made: tooling/agents/build-prompts.sh
 PASS apply: changed generator | FAIL changed since the maps were made: tooling/agents/build-prompts.sh
 PASS apply: generator fails | FAIL Command failed: bash tooling/agents/build-prompts.sh
-PASS apply: generator writes another file | FAIL unexpected change: ?? stray.txt
-PASS apply: generator stages another file | FAIL unexpected change: staged stray.txt
-PASS apply: generator stages an edit of another file | FAIL unexpected change: staged SECURITY.md
-PASS apply: generator stages a removal | FAIL unexpected change: staged SECURITY.md
-PASS apply: generator commits by itself | FAIL unexpected change: HEAD moved
-PASS apply: generator writes a symlink | FAIL unexpected change: mode 120000 agent-kit/prompts/21-INDEPENDENT-REVIEW.md
+PASS apply: generator writes another file | FAIL unexpected change by the generator: stray.txt
+PASS apply: generator stages another file | FAIL unexpected change by the generator: the index
+PASS apply: generator stages an edit of another file | FAIL unexpected change by the generator: the index
+PASS apply: generator stages a removal | FAIL unexpected change by the generator: the index
+PASS apply: generator commits another file | FAIL unexpected change by the generator: the index
+PASS apply: generator makes an empty commit | FAIL unexpected change: no change in AK-CORE-CATALOG.md, expected M; no change in AK-CORE-PRD.md, expected M; no change in AK-CORE-SRS.md, expected M; no change in AK-COR
+PASS apply: generator writes a symlink | FAIL not a regular file: <work>/negF/80/clone/agent-kit/prompts/21-IN
+PASS apply: generator removes its output | FAIL ENOENT: no such file or directory, lstat '<work>/negF/81/clone/a
+PASS apply: generator makes its output executable | FAIL unexpected change: A 100755 agent-kit/prompts/21-INDEPENDENT-REVIEW.md, expected prompts/21-INDEPENDENT-REVIEW.md
+# STR-30 files that are approved for a text edit only (second run of the generator)
+PASS apply: staged removal of STATUS.md | FAIL unexpected change by the generator: the index
+PASS apply: removal of STATUS.md, not staged | FAIL unexpected change by the generator: STATUS.md
+PASS apply: other text in STATUS.md | FAIL unexpected change by the generator: STATUS.md
+PASS apply: STATUS.md becomes executable | FAIL unexpected change by the generator: STATUS.md
+PASS apply: STATUS.md becomes a symlink, staged | FAIL unexpected change by the generator: the index
+PASS apply: a moved document is removed | FAIL unexpected change by the generator: the index
+PASS apply: an earlier target is removed | FAIL unexpected change by the generator: the index
 PASS apply: a new file names an old path | + research	docs/new.md	1
 # STR-26 the documented refresh of the text patch
 PASS check: text patch without the new files | FAIL CR-029-text.patch does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md
@@ -115,7 +157,14 @@ PASS apply: the tree object of .claude/ is equal before and after | 03acf20865dd
 PASS owner patch: holds both .claude/ edits, the two dispatcher copies stay equal | 5 files changed, 14 insertions(+), 14 deletions(-)
 PASS join: new clone gives AK-CORE.md of the commit before the split | 281656 bytes, equal
 PASS join: every link of the table of contents has its heading | 37 links
-PASS adapter after the migration: reviewed patches stay inside the data region, AGENTS.md of main outside | 327 lines of 3 files, new delimiter for each run
-NOTE adapter without the branch main: it runs, trusted context present: false, reviewed lines only in the data region: true
+PASS adapter after the migration: main:AGENTS.md exactly in the trusted block, the reviewed patches exactly in the data region | 3 files, a new delimiter for each run
+# STR-33 damaged prompts must fail the boundary check
+PASS boundary check refuses: no closing AGENTS marker | 0 closing AGENTS markers
+PASS boundary check refuses: empty trusted block | the trusted block is not main:AGENTS.md
+PASS boundary check refuses: closing marker before the opening marker | markers in the wrong order
+PASS boundary check refuses: second closing marker | 2 closing AGENTS markers
+PASS boundary check refuses: closing marker after DATA begins | markers in the wrong order
+PASS boundary check refuses: other text in the trusted block | the trusted block is not main:AGENTS.md
+NOTE adapter without the branch main: it does not stop; boundary check: 0 opening AGENTS markers
 PASS rollback: merge, then revert, gives the original tree | tree IDs equal
-SUMMARY pass=105 fail=0 (base 9cab8ca)
+SUMMARY pass=151 fail=0 (base f6f511d)
