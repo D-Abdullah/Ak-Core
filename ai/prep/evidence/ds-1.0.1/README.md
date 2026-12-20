@@ -13,6 +13,9 @@ full gate (A3.6), the independent reviews (A3.7) and the owner's approval (A3.8)
 | `r2-platforms/` | Checks of the round-2 fixes in the platform kits |
 | `commit-map.md` | The reports name commits from before the branch was moved; this table gives the new ones |
 | `r2-merge/` | Checks of the merged round-2 candidate: the runner on the cards with findings, and the negative tests |
+| `round-3/` | The last review round on `a5e0757`: gate, Codex reports, negative tests |
+| `r3-source/`, `r3-platforms/` | Proofs of the round-3 product fixes |
+| `round-3-fixes/` | Full gate and negative tests on the corrected candidate `0d45f0c` |
 | `focused-qa/` | QA runner on the 58 changed cards: four modes, three densities, both directions, 320 to 1280 px; Slider plural forms in the browser |
 | `build-twice.txt` | Two builds give the same files; the checksum list matches |
 | `typecheck.txt` | Strict typecheck of the build and the QA runner |
