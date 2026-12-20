@@ -11,7 +11,7 @@ Represents a person or organisation with initials or an icon; photos only when t
 | xs / sm / md / lg | 24 / 32 / 40 / 64 px. |
 | initials | Latin: two initials. Arabic: first letter of the first name only (Arabic letters join, so two-letter initials read as a word). |
 | icon | No name known. |
-| group | Overlap + "+3". |
+| group | Small overlap that leaves the initials free + "+3". |
 
 **Attributes**
 

@@ -27,7 +27,7 @@ Swipe a row to reveal 1–3 actions from the inline end; the same actions live i
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 
-**Do:** Mirror direction in RTL.  
+**Do:** Mirror direction in RTL. Give the name a title with its full text: the open row cuts a long name with an ellipsis, the closed row shows it in full.  
 **Don't:** Full-swipe delete without undo.
 
 **Tokens used** (from `exports/ak-components.css`): `--ak-swipe-action`, `--border-width-default`, `--border-width-focus`, `--color-action-destructive-bg`, `--color-action-destructive-text`, `--color-action-secondary-text`, `--color-bg-surface`, `--color-border-default`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-on-accent`, `--duration-spring-standard`, `--easing-spring-standard`, `--focus-ring-offset`, `--font-size-caption`, `--font-text`, `--radius-card`, `--radius-xs`, `--size-control-touch`, `--size-target-touch`, `--space-2`, `--space-inline-md`, `--space-inset-md`, `--space-inset-sm`

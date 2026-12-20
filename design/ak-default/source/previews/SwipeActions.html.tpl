@@ -5,7 +5,7 @@
   <span class="pv-label">closed</span>
   <div class="ak-swipe body-md"><div class="ak-swipe__row"><span class="ak-avatar caption" aria-hidden="true">{{t:ل|L}}</span><span class="ak-list__text"><span>{{t:ليلى حسن|Layla Hassan}}</span><span class="caption">{{t:الفريق 7|Team 7}}</span></span><button class="ak-iconbtn" data-variant="ghost" aria-label="{{t:خيارات ليلى حسن|Options for Layla Hassan}}">{{icon:more-horizontal}}</button></div></div>
   <span class="pv-label">open</span>
-  <div class="ak-swipe body-md" data-open><div class="ak-swipe__row" aria-hidden="true"><span class="ak-avatar caption">{{t:أ|A}}</span><span class="ak-list__text"><span>{{t:ألكسندرا مونتغمري-ويتفيلد|Alexandra Montgomery-Whitfield}}</span><span class="caption">{{t:الفريق 4|Team 4}}</span></span></div>
+  <div class="ak-swipe body-md" data-open><div class="ak-swipe__row" aria-hidden="true"><span class="ak-avatar caption">{{t:أ|A}}</span><span class="ak-list__text"><span title="{{t:ألكسندرا مونتغمري-ويتفيلد|Alexandra Montgomery-Whitfield}}">{{t:ألكسندرا مونتغمري-ويتفيلد|Alexandra Montgomery-Whitfield}}</span><span class="caption">{{t:الفريق 4|Team 4}}</span></span></div>
     <div class="ak-swipe__actions"><button class="ak-swipe__action" data-tone="neutral">{{icon:edit}}<span>{{t:تعديل|Edit}}</span></button><button class="ak-swipe__action" data-tone="danger">{{icon:trash}}<span>{{t:إزالة|Remove}}</span></button></div></div>
 </div>
 <!--/PANEL-->

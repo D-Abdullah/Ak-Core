@@ -18,7 +18,7 @@
   .sec { color: var(--color-text-secondary); }
   .marker { display: flex; align-items: baseline; gap: var(--space-inline-sm); }
   .marker hr { flex: 1; }
-  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-160) + var(--space-40))), 1fr)); gap: var(--space-inline-lg); }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(var(--space-160) + var(--space-40)), calc((100% - 3 * var(--space-inline-lg)) / 4))), 1fr)); gap: var(--space-inline-lg); } /* at most 4 in a row, so a row never mixes the languages */
   .mode { background: var(--color-bg-surface); color: var(--color-text-primary); border: var(--border-width-control) solid var(--color-border-default);
           border-radius: var(--radius-card); padding: var(--space-inset-md); display: grid; gap: var(--space-stack-sm); }
   table { border-collapse: collapse; width: 100%; }
