@@ -58,7 +58,7 @@ export class AkTabs {
   }
 
   protected onKey(e: KeyboardEvent): void {
-    // the event target, not document.activeElement: inside a shadow root that is the shadow host (P3-12)
+    // the key press target, not document.activeElement: inside a shadow root that is the shadow host (P3-12)
     const btns = this.buttons(); const i = btns.findIndex((b) => b.nativeElement === e.target); if (i < 0) return;
     const next = this.rtl() ? -1 : 1; let j = i;
     switch (e.key) {
