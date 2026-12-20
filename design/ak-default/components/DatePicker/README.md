@@ -17,7 +17,7 @@ Typed date field with a calendar helper. Week start, month and day names come fr
 | --- | --- | --- |
 | inputmode="numeric" |  | Typed path always complete. |
 | format hint | aria-describedby | Shown, never only placeholder; readable date + Hijri echo. |
-| role="grid" | calendar | Days are buttons with full-date names. Seven days of 48 px do not fit on a narrow phone: a day keeps its full height (48 px in APP, 44 px on mobile Web) and is as wide as its column, 40.8 px at 320 px. The typed field is the full-size way to enter a date. |
+| role="grid" | calendar | Days are buttons with full-date names. Seven days of 48 px do not fit on a narrow phone: a day keeps its full height (48 px in APP, 44 px on mobile Web) and is as wide as its column, for example 40.8 px at 320 px with page margins of 16 px. The typed field is the full-size way to enter a date. |
 
 **States**
 

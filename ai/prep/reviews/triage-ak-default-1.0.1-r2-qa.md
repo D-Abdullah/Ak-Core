@@ -110,6 +110,8 @@ Measured on `34db063` of `agent/claude/ak-default-1.0.1` with the new runner. No
 
 Fixed by the source half in the meantime, seen on `2439862`: slider thumbs of 20 x 20 px with a fine pointer, and calendar days 38 px high at 320 px with touch density.
 
+**After the merge (orchestrator, 2026-12-20).** The proposal is applied on `agent/claude/ak-default-1.0.1`, and the four `horizontal-scroll` entries of ColorRoles and TypeSpecimen are removed from `accepted.json` (11 to 7 entries). Every check with `--aria` on ColorRoles, DataViz, TypeSpecimen, SplitButton, TemplateAdminDetail and Cover: 0 findings, no unused entry (`ai/prep/evidence/ds-1.0.1/r2-merge/`).
+
 ### Calendar days: one exception waits for the owner
 
 The runner has the exception built in, and counts the days in its result (`calendar days at full column width (narrow calendar)`). It is not hidden, but it is also not yet a decision of the owner.

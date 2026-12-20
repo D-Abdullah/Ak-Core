@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <style>
   body { margin: 0; background: var(--color-bg-canvas); font-family: var(--font-text); }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-inline-lg); padding: var(--space-inset-lg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-160) * 3)), 1fr)); gap: var(--space-inline-lg); padding: var(--space-inset-lg); }
   .mode { background: var(--color-bg-canvas); color: var(--color-text-primary); border: var(--border-width-control) solid var(--color-border-default);
           border-radius: var(--radius-dialog); padding: var(--space-inset-md); display: grid; gap: var(--space-stack-md); align-content: start; }
   p, h3 { margin: 0; }
