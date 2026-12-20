@@ -1,0 +1,16 @@
+PASS R2-P3-01 the server render has the deferred block, still not hydrated
+FAIL R2-P3-01 server block and new client controls: unique ids, own labels and descriptions (got {"ids":["ak-field-1","ak-field-1-hint","ak-field-1-error","ak-check-label-2","ak-check-hint-3","ak-field-1","ak-field-1-hint","ak-field-1-error","ak-check-label-2","ak-check-hint-3"],"inputs":4,"unique":false,"bad":["label of ak-field-1","ak-field-1-hint","ak-field-1-error","label of ak-field-1","ak-check-label-2","ak-check-hint-3"]})
+PASS R2-P3-01 after the block hydrates: the same elements, unique ids, own labels, focus kept
+PASS R2-P3-01 no console or hydration error
+FAIL R2-P3-02 one click before hydration: (pressed) alone gets each click once (got {"p":0,"bc":1,"bp":0,"mc":1,"mp":0})
+FAIL R2-P3-02 one click before hydration: (click) and (pressed) together, each once (got {"p":0,"bc":1,"bp":0,"mc":1,"mp":0})
+FAIL R2-P3-02 one click before hydration: a busy button activates nothing (got {"p":0,"bc":1,"bp":0,"mc":1,"mp":0})
+PASS R2-P3-02 one click before hydration: a later normal click counts once
+PASS R2-P3-02 one click before hydration: no console or hydration error
+FAIL R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (pressed) alone gets each click once (got {"p":1,"bc":1,"bp":0,"mc":2,"mp":1})
+FAIL R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (click) and (pressed) together, each once (got {"p":1,"bc":1,"bp":0,"mc":2,"mp":1})
+FAIL R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a busy button activates nothing (got {"p":1,"bc":1,"bp":0,"mc":2,"mp":1})
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a later normal click counts once
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: no console or hydration error
+chromium 153.0.8010.12; failed: 7
+exit code 1
