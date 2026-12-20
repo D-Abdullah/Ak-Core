@@ -45,12 +45,12 @@ The recommendation is option (a) in every row. "Approve all with (a)" is a compl
 
 | Answer | Effect on this request | Can work start at once? |
 |---|---|---|
-| Q1 (b) | B1.8 and B2.5 are dropped. B2.4 only moves the present SVG charts to the chart tokens. The `PD` entry names the exceptions to D-RD-497 and D-RD-500; Q4 is not asked | Yes |
+| Q1 (b) | B1.8, B2.4 and B2.5 are dropped. The SVG charts of B1.4 stay and are checked by the QA run of every card; ADR-0024 does not apply. In the rubric, the check "motif and illustration style" (4 points) is scored on the motif alone. The `PD` entry names the exceptions to D-RD-497 and D-RD-500; Q4 is not asked | Yes |
 | Q1 (c) | Nine patterns, the scores of task A4.4 and the batches no longer fit | No: a revised request first |
 | Q2 (b) | 6.1 item 1 reads: no blocker, major or high finding open; each open minor finding is in the release notes with a reason | Yes |
 | Q3 (b) | ADR-0022 is rewritten with files, versions and licences of the other pair; C-2 and C-5 change | No: a revised ADR first |
 | Q4 (b) | ADR-0024 is rewritten for Plot 0.6.19: rules, test page, size measurement and licence files. The limits and the accessibility checks stay the same | Batch 1 yes; B2.4 only after the revised ADR |
-| Q4 (c) | As Q1 (b) for B2.4, with the exception to D-RD-500 named in the `PD` entry | Yes |
+| Q4 (c) | B2.4 is dropped as in Q1 (b), and ADR-0024 does not apply. The exception to D-RD-500 is named in the `PD` entry | Yes |
 | Q5 (b) | 4.1 and 4.2 no longer fit | No: a revised request first |
 | Q6 (b) | A pair is lost when one agent prefers the reference and the other does not prefer our page. When the two prefer different pages, the owner decides that pair | Yes |
 | Q6 (c) | A pair is lost when the owner prefers the reference. No image goes to any agent for judging | Yes |
@@ -228,7 +228,7 @@ Each batch ends with the build, the full QA run, independent technical and desig
 | B2.1 | Move all component cards to the new tokens | No component reads a deprecated name; QA has no open finding |
 | B2.2 | Refine spacing, type and states to the character of D-RD-491 | Design audit of every changed card; all applicable states present in light and dark |
 | B2.3 | Motion per component, with level and reduced alternative | Each animated card declares its purpose; the runner finds no undeclared animation |
-| B2.4 | Charts on the pinned library: bar, line, area, donut, sparkline | All acceptance checks of ADR-0024 pass, the size limit included; colours come from tokens in four modes. If one check fails, B2.4 stops and the owner decides |
+| B2.4 | Charts on the pinned library: bar, line, area, donut, sparkline | All acceptance checks of ADR-0024 pass, the size limit included; colours come from tokens in four modes. Escalation as in ADR-0024 |
 | B2.5 | Remaining six illustrations | Licence record complete; right-to-left variants checked |
 | B2.6 | Angular and Expo reference kits updated | `npm run platforms` passes in both kits |
 
@@ -288,10 +288,10 @@ Method:
 ### 6.3 Blind comparison (Q6)
 
 1. **Pairs.** A list of pairs, `ai/prep/evidence/a4/pair-list.md`, is committed at the end of A4.2, before any page of batch 3 is built. It does not change after that without an owner decision.
-   - Every pattern is paired with every reference product that has a matching capture in the A4.2 record.
-   - Each match gives one pair per viewport that was captured (1440 and 390 px). The first screen is compared, in light mode, in Arabic when the reference has an Arabic page, otherwise in English.
+   - A4.2 first decides which public page of which product matches which pattern. When a product has several matching pages, the first one in the record is used, and the reason for that order is written down.
+   - Each match gives two expected pairs, 1440 and 390 px, whether a capture succeeded or not. The first screen is compared, in light mode, in Arabic when the reference has an Arabic page, otherwise in English.
    - Detail has two cards. Each one is paired on its own.
-   - The list first names every pair that is expected: pattern, product, card and viewport. A broken capture is taken again before the list is committed.
+   - Each row names pattern, product, card, viewport, capture ID and the SHA-256 of the masked image. The hash is checked before each vote, so no other image can take its place. A broken capture is taken again before the list is committed.
    - An expected pair whose capture is missing or unusable goes to the owner, and so does a pattern with no match. The owner's answer is written in the list. Neither passes by default.
    - The comparison is complete only when every expected pair has a result or an exception that the owner approved by name.
 2. **Blinding.** Same viewport, mode and language where the reference allows it. Names and logos are masked on both sides. Order is random; a key file holds the mapping and is opened after the votes.
@@ -318,7 +318,9 @@ The transforms take a brand layer and the files of a 1.0.1 product as input. Tes
 |---|---|
 | Brand layer with each of the three `personality` values | The level of 3.8. With `expressive`, a sample with a landing page and an admin settings page runs the settings page at `quiet` |
 | A deprecated token name in CSS, TypeScript or DTCG | The new name; the value is equal |
-| Settings, comments and tokens that the migration does not know | Unchanged, byte for byte |
+| Text outside the brand layer that the migration does not know | Unchanged, byte for byte |
+| A property in the brand layer that 2.0 does not allow (3.8) | The run stops and names the property; no file is written |
+| The migrated brand layer | Passes the 2.0 theme check before any file is written |
 | An unknown `personality` value, or a file that cannot be read | The run stops with the file and the line; no file is written |
 | A second run, after the first result was committed | The run completes, and there is no difference |
 | A folder with uncommitted changes | The tool refuses and writes nothing |

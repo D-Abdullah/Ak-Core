@@ -61,6 +61,6 @@ Check before every commit of A4.2: `git status --short` shows no image file, `gi
 
 ## 5. Done when
 
-- Every product has at least one capture with a date and a source, or a recorded reason why not.
+- Every product has at least one capture with a date and a source, or a recorded reason why not. This closes the capture work only; the list of expected pairs (CR-031, 6.3) needs a capture or an owner exception for each row.
 - Every hash in the record matches its local file.
 - The table of patterns and matches is complete, and patterns without a match are listed for the owner.
