@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, forwardRef, input, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, forwardRef, input, model, signal, viewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { akId } from './ids';
 
@@ -9,7 +9,7 @@ import { akId } from './ids';
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AkCheckbox), multi: true }],
   template: `
     <label class="ak-check body-md">
-      <input type="checkbox" [checked]="checked()" [indeterminate]="indeterminate()" [disabled]="disabled()" [attr.aria-labelledby]="labelId" [attr.aria-describedby]="hint() ? hintId : null"
+      <input #box type="checkbox" [checked]="checked()" [indeterminate]="indeterminate()" [disabled]="disabled()" [attr.aria-labelledby]="labelId" [attr.aria-describedby]="hint() ? hintId : null"
              [attr.aria-invalid]="invalid() ? 'true' : null" (change)="toggle($event)" (blur)="onTouched()" />
       <span class="ak-check__text"><span [id]="labelId">{{ label() }}</span>@if (hint()) {<span class="ak-check__hint caption" [id]="hintId">{{ hint() }}</span>}</span>
     </label>`,
@@ -24,11 +24,13 @@ export class AkCheckbox implements ControlValueAccessor {
   protected readonly labelId = akId('check-label');
   protected readonly hintId = akId('check-hint');
   protected readonly checked = signal(false);
+  private readonly box = viewChild<ElementRef<HTMLInputElement>>('box');
   protected readonly disabled = signal(false);
   private onChange: (v: boolean) => void = () => {};
   protected onTouched: () => void = () => {};
   protected toggle(e: Event): void { const v = (e.target as HTMLInputElement).checked; this.indeterminate.set(false); this.checked.set(v); this.onChange(v); }
-  writeValue(v: boolean | null): void { this.checked.set(!!v); }
+  /** Also writes the native state: when the form refuses a change, the signal is back at its last rendered value and the binding does not run (1.0.1, P3-22). */
+  writeValue(v: boolean | null): void { this.checked.set(!!v); const el = this.box()?.nativeElement; if (el) el.checked = !!v; }
   registerOnChange(fn: (v: boolean) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
   setDisabledState(d: boolean): void { this.disabled.set(d); }

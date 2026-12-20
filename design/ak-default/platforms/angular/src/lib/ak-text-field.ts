@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, forwardRef, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, forwardRef, input, signal, viewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { akId } from './ids';
 import { akText } from './locale';
@@ -15,7 +15,7 @@ import { akText } from './locale';
     <div class="ak-field">
       <label class="ak-field__label label" [attr.for]="inputId">{{ label() }}@if (optional()) {<span> {{ optionalText() }}</span>}</label>
       <div class="ak-control" [attr.data-invalid]="error() ? '' : null">
-        <input [id]="inputId" [type]="type()" [attr.autocomplete]="autocomplete()" [attr.inputmode]="inputmode()"
+        <input #control [id]="inputId" [type]="type()" [attr.autocomplete]="autocomplete()" [attr.inputmode]="inputmode()"
                [attr.dir]="ltr() ? 'ltr' : null" [value]="value()" [disabled]="disabled()" [readOnly]="readonly()"
                [attr.aria-invalid]="error() ? 'true' : null" [attr.aria-describedby]="describedBy()"
                (input)="onInput($event)" (blur)="onTouched()" />
@@ -42,6 +42,7 @@ export class AkTextField implements ControlValueAccessor {
   protected readonly hintId = `${this.inputId}-hint`;
   protected readonly errorId = `${this.inputId}-error`;
   protected readonly value = signal('');
+  private readonly control = viewChild<ElementRef<HTMLInputElement>>('control');
   protected readonly disabled = signal(false);
   protected readonly describedBy = computed(() => [this.hint() ? this.hintId : '', this.error() ? this.errorId : ''].filter(Boolean).join(' ') || null);
 
@@ -49,7 +50,8 @@ export class AkTextField implements ControlValueAccessor {
   protected onTouched: () => void = () => {};
 
   protected onInput(e: Event): void { const v = (e.target as HTMLInputElement).value; this.value.set(v); this.onChange(v); }
-  writeValue(v: string | null): void { this.value.set(v ?? ''); }
+  /** Also writes the native value: when the form refuses a change, the signal is back at its last rendered value and the binding does not run (1.0.1, P3-22). */
+  writeValue(v: string | null): void { const s = v ?? ''; this.value.set(s); const el = this.control()?.nativeElement; if (el && el.value !== s) el.value = s; }
   registerOnChange(fn: (v: string) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
   setDisabledState(d: boolean): void { this.disabled.set(d); }
