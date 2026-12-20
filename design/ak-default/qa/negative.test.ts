@@ -1,4 +1,4 @@
-// AK Default — negative tests of the QA runner (1.0.1 audit, findings P2-11 to P2-27, DS101A-05 and DS101A-06). Each case breaks one thing in a temporary copy of the design system and
+// AK Default — negative tests of the QA runner (1.0.1 audit, findings P2-05, P2-06, P2-11 to P2-27, DS101A-05 and DS101A-06). Each case breaks one thing in a temporary copy of the design system and
 // names the finding (or the refusal, exit 2) that run.ts must give; a "clean" case must stay without findings. The tree itself is never changed.
 // Usage: node negative.test.ts [--case P2-14,P2-17] [--old <qa folder>]
 //   --old runs the same cases with the run.ts and accepted.json of an older version, to show that it missed them: a case passes when the expected finding or
@@ -37,6 +37,8 @@ const rule = (r: string, detail = /./, more: (f: Found) => boolean = () => true)
 
 const CASES: Case[] = [
   { id: 'base', what: 'the bare fixture page has no finding', args: DT, setup: card('<div class="fx-row"><button type="button" class="ak-btn" data-variant="primary">Save</button></div>'), expect: 'clean' },
+  { id: 'P2-05b', what: 'a rating option of 44 x 44 px inside APP', args: DT, setup: card('<div data-ak-platform="app" style="padding: 8px"><div role="radiogroup" aria-label="Rating"><label style="all: revert; display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px">1<input type="radio" name="r" value="1" style="all: revert"></label></div></div>'), expect: rule('app-control-size', /^label "1" 44x44/) },
+  { id: 'P2-06b', what: 'a compact button on mobile Web that has no --ak-hit', args: D, setup: card('<div data-ak-platform="web" data-ak-density="compact" style="--ak-hit: initial; padding: 8px"><button type="button" class="ak-btn" data-variant="secondary">Save all</button></div>'), expect: rule('touch-target-size', /Save all" \d+x32/, (f) => f.density === 'mobile-web') },
   { id: 'P2-11a', what: 'a listed card loses its preview', args: '--only Button --modes light --densities default', setup: (d) => rmSync(join(d, 'components', 'Divider', 'preview.html')), expect: { stop: /without components\/<Card>\/preview\.html: Divider/ } },
   { id: 'P2-11b', what: 'a preview that is not listed', args: D, setup: (d) => cpSync(join(d, 'components', 'Divider'), join(d, 'components', 'Extra'), { recursive: true }), expect: { stop: /not listed in qa\/cards\.json: Extra/ } },
   { id: 'P2-11c', what: 'an ARIA baseline without a card', args: D, setup: (d) => cpSync(join(d, 'qa', 'aria', 'Divider.yml'), join(d, 'qa', 'aria', 'Gone.yml')), expect: { stop: /ARIA baseline but not listed in qa\/cards\.json: Gone/ } },
