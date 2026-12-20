@@ -58,7 +58,7 @@ Format note (deviation from `README.md` item 3, as in CR-028): the diff is not r
 | Finding | Severity | Location | Correction |
 |---|---|---|---|
 | MP-001 | major | Rule 1 of section 0, A2.5 | The leaked token and the signing key come first and wait for nothing |
-| MP-002 | major | A1.2, A1.4 | The search for removed paths leaves out the tidy records, which must keep those paths |
+| MP-002 | major | A1.2, A1.4 | The search for removed paths leaves out the tidy records and the stored review files, which must keep those paths |
 | MP-003 | major | T2.5, T3.2 to T3.5, T22.2, section 2 | The agent drafts; the owner applies the protected files. Section 2 states it as a general rule |
 | MP-004 | major | S1b.4 | Agents that start by a trigger wait for the accepted isolation ADR (B5) |
 | MP-005 | major | S1b.2, S1b.3, S1b.6, exit of section 14, phase table | A second valid exit with its own trial criteria: attended operation, when a review can run only on the owner's machine |
