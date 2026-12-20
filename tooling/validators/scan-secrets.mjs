@@ -8,7 +8,7 @@
 // Usage: node tooling/validators/scan-secrets.mjs [--root <dir>] [--commits <base>]
 // Before a pull request: --commits refs/remotes/origin/main. An ambiguous base is an error, and the allow list must be
 // committed, so that a reviewer sees every exception.
-// Output: path, line, type and a short hash of the value; never the value itself.
+// Output: path, line, type and a short hash of the value (withheld for passwords); never the value itself.
 // A file whose name says that it holds a secret is reported by its name and never opened.
 // A known fake (test fixture) is listed by the sha256 of its value in scan-secrets.allow.json, with a reason.
 // Limits: known token formats only. It does not find an unknown format, a password in prose, or text inside compressed
@@ -33,8 +33,10 @@ const PATTERNS = [
   [/\bctx7sk-[A-Za-z0-9-]{16,}/g, 'Context7 key'],
   [/\bAGE-SECRET-KEY-1[A-Z0-9]{50,}/g, 'age identity'],
   // Word boundaries are removed: a token can follow other letters (`backup_<token>`, or an escaped line break in JSON).
-  // The password rule keeps its boundary, because without it the rule matches its own source.
-].map(([re, type]) => [type === 'postgres password' ? re : new RegExp(re.source.replaceAll(String.raw`\b`, ''), re.flags), type]);
+  // The password rule is written again, so that it does not match the source text of the shared rule or of this one.
+].map(([re, type]) => [type === 'postgres password' ? new RegExp('PG' + String.raw`PASSWORD=(?!\\S)\S+`, 'g') : new RegExp(re.source.replaceAll(String.raw`\b`, ''), re.flags), type]);
+// A short hash of a guessable value would confirm a guess, so these types are printed without one.
+const GUESSABLE = new Set(['postgres password', 'connection string with a password']);
 // The names that the review adapter refuses (tooling/agents/run-codex-review.sh), and every other .env* name.
 const SECRET_FILE = new RegExp([
   String.raw`(^|/)\.env[^/]*$`, String.raw`[a-z0-9_-]\.env(\.[^/]*)?$`,
@@ -114,7 +116,7 @@ const main = () => {
   const findings = new Set(); const known = new Set();
   const scanText = (text, where) => {
     for (const [hash, type] of matches(text)) {
-      if (allowed.has(hash)) known.add(`${where} ${hash}`); else findings.add(`SECRET ${where} ${type} sha256=${hash.slice(0, 16)}`);
+      if (allowed.has(hash)) known.add(`${where} ${hash}`); else findings.add(`SECRET ${where} ${type} sha256=${GUESSABLE.has(type) ? 'withheld' : hash.slice(0, 16)}`);
     }
   };
   // Content with NUL bytes is read as bytes and as UTF-16 in both byte orders, at an even and an odd offset.

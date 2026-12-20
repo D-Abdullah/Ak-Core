@@ -317,3 +317,12 @@ test('a token directly after other letters in the content is found', (t) => {
     assert.ok(!r.out.includes(v));
   }
 });
+
+test('a password after other letters is found, and no hash of it is printed', (t) => {
+  const v = FAKES['postgres password'];
+  for (const before of ['{"cmd":"set -e\\n', 'MY_']) {
+    const r = scan(repo(t, { 'a.json': `${before}${v} psql"}` }));
+    assert.equal(r.status, 1, JSON.stringify(before) + r.out);
+    assert.ok(r.out.includes('postgres password sha256=withheld'), r.out);
+  }
+});
