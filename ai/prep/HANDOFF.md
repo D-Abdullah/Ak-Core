@@ -60,6 +60,34 @@ The owner closes the planning session after the merge of the pull request that c
   waits (D-RD-528); `STATUS.md` updated in the same pull request at the end of the session (D-RD-524); the R&D
   decisions stay `PROPOSED` until their change requests are approved (plan section 0, rule 5).
 
+### Resume point 2026-12-20 04:30Z: Phase A, session S1 stopped at A1.3
+
+This block replaces the block of 2026-12-19 04:14Z. Branch: `agent/claude/tidy-safe`, from `main` at `45c547a`, not pushed.
+
+| Task | State | Evidence |
+|---|---|---|
+| A0.3 no open pull request or branch in the way | Done | `ai/prep/evidence/tidy/baseline-record.md` |
+| A0.4 Codex review of the R&D files and plan 3.0.0 | Waits for the owner's terminal; then triage, 3 rounds at most | Commands below |
+| A1.1 baseline manifest | Done, `sha256sum -c` passes | `ai/prep/evidence/tidy/baseline-manifest.txt` |
+| A1.2 removal list | Done, waits for the owner | `ai/prep/evidence/tidy/removal-list.md` |
+| A1.3 owner approval | **Open. Nothing is removed before it is recorded as a `PD` entry** | - |
+
+Commands for A0.4, from the repository root. Each prints the path of its findings file:
+
+```bash
+export AK_REVIEWS_DIR=ai/prep/reviews
+tooling/agents/run-codex-review.sh path "A0.4 master plan 3.0.0" AK-Core-Master-Implementation-Plan.md
+tooling/agents/run-codex-review.sh path "A0.4 R&D record" docs/rd/AK-CORE-RD.md docs/rd/AK-CORE-RD-ROUND2.md
+tooling/agents/run-codex-review.sh path "A0.4 R&D decision registers" docs/rd/AK-CORE-RD-ROUND2-DECISIONS-1.md docs/rd/AK-CORE-RD-ROUND2-DECISIONS-2.md docs/rd/AK-CORE-RD-ROUND2-DECISIONS-3.md
+```
+
+- Next, after A1.3 and the triage: A1.4 (approved removals, banners, stale text), A1.5 (READMEs, `VERSION`,
+  `SECURITY.md`) and the secret-scan script (PD-026), all in one pull request. Then the draft of CR-029.
+- New owner decisions: PD-022 to PD-026. New blocker entry: BLK-004.
+- Owner steps that wait for nothing: PRB-SD-030 (token) and BLK-002 (signing key), plan task A2.5.
+- Open questions, with the recommendation: the 1.0.1 release bar (no blocker or major finding open; needed by A3.0);
+  when Phase B starts (after A4; needed by CR-030); which devices exist for the K-08 tests (needed by A4.1).
+
 ## Done
 
 - PREP-00: preflight recorded, backups created and verified (EVIDENCE.md EV-PREP-00), branch created, ai/prep scaffold, rollback.sh written (not run).
