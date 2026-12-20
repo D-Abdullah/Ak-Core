@@ -78,6 +78,8 @@ Proposed release bar for 1.0.0: total ≥ 85, no open serious or critical axe fi
 
 ## 6. Hand-off
 
+> Historical record of 2026-12-04 (internal version 0.1.0, then called 1.0.0). It was answered by the audits in sections 7 and later. It is not an active task for a reader, a reviewer or an agent.
+
 ```
 ## HANDOFF → Codex
 Objective: Independent post-release audit of AK Default 1.0.0 (released 2026-12-04 on a self-assessment).
@@ -623,10 +625,11 @@ Date: 2026-12-20. Author: Claude (plan task A3). Status: IMPLEMENTED; a release 
 
 | Item | Result | Where |
 | --- | --- | --- |
-| K-01, target size of custom roles | Every WAI-ARIA 1.2 widget role is in one shared selector for target size, touch targets, hover and pressed contrast and active descendants. Grid cells count only when they are interactive; a tree item that owns a group is measured by its own row | `qa/run.ts` (`WIDGET_ROLES`, `ROLE_SEL`); mutations K1–K3 |
-| K-02, copy gate | The global allow-list is replaced by reviewed exceptions (file, term, text, count, reason). An unused or stale exception fails the build | `source/copy-exceptions.json`, `source/checks.ts`; mutations C1, C2 |
+| K-01, target size of custom roles | The WAI-ARIA 1.2 widget roles are in one shared selector for target size, touch targets, hover and pressed contrast and active descendants. Not measured: `progressbar` and `tabpanel`, which are not operated. Grid cells, rows and separators count only when they are interactive; a tree item that owns a group is measured by its own row | `qa/run.ts` (`WIDGET_ROLES`, `ROLE_SEL`); mutations K1–K3 |
+| K-02, copy gate | The global allow-list is replaced by reviewed exceptions (file, term, text, region, count, reason). An unused or stale exception fails the build | `source/copy-exceptions.json`, `source/checks.ts`; mutations C1, C2 |
 | K-04, "reserve" | Back on the denylist for the booking sense only ("reserve a table"); "reserve space" and "All rights reserved" stay allowed | `source/checks.ts` (`RESERVE_RE`); mutation C3 and lint cases |
-| K-06, review of the rewritten cards | Two audits read the cards A–L and M–Z: 78 findings (45 minor, 33 nit), all answered | `ai/prep/evidence/ds-1.0.1/k06-audit/` (reports and `triage.md`) |
+| K-06, review of the rewritten cards | Two audits read the cards A–L and M–Z: 78 findings (44 minor, 34 nit; counted from the tables, the headline of the M–Z report is off by one), all answered | `ai/prep/evidence/ds-1.0.1/k06-audit/` (reports and `triage.md`) |
+| Review round 1, source, CSS and documents | Codex, a technical and a design audit and a diff review: 85 findings, 77 fixed, 6 rejected with a reason, 2 wait for the owner (Node 24.23.0, target of K-07). The fixes are not yet reviewed. The QA runner and the platform kits have their own triage | `ai/prep/reviews/triage-ak-default-1.0.1-r1-source.md`, `ai/prep/evidence/ds-1.0.1/r1-source/` |
 
 **How many cards.** `node source/build.ts` builds **108 component previews** from `source/previews/*.html.tpl`. The QA runner checks every `components/*/preview.html`: these 108 and the 4 foundation cards written by hand (ColorRoles, Cover, DataViz, TypeSpecimen), so **112 QA cards**. Older lines in this report that say 111 pages are from before TemplateDocument was added.
 

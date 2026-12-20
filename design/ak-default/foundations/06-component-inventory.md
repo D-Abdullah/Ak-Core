@@ -22,14 +22,14 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | Tabs | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | tablist / tab / tabpanel | @angular/aria tabs | top tabs (material-top-tabs) or segmented |
 | Badge | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | none (text) | standalone component | View + Text |
 | StatusTag | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | none (text + icon) | standalone component | View + Text |
-| Table | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | table (static) / grid (interactive, Batch 3) | CDK table | FlatList rows |
+| Table | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | table (selected rows: data-selected + a labelled checkbox) | CDK table | FlatList rows |
 | ButtonGroup | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | group / toolbar | @angular/aria toolbar | View |
 | SplitButton | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | button + menu | @angular/aria menu | ActionSheet |
 | FAB | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | button | — | Pressable |
 | Password | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | textbox + toggle button | native input | TextInput secureTextEntry |
 | NumberStepper | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | spinbutton | native input type=number | TextInput + buttons |
 | PhoneInput | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | combobox + textbox (LTR digits) | @angular/aria combobox | TextInput |
-| OtpInput | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | group of textboxes, autocomplete=one-time-code | native inputs | TextInput (textContentType oneTimeCode) |
+| OtpInput | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | textbox (one input, autocomplete=one-time-code) | one native <input>, digits spaced by CSS | one TextInput (textContentType oneTimeCode) |
 | MultiSelect | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | combobox + listbox (multi) | @angular/aria listbox | sheet with checkboxes |
 | Slider | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | slider | native range | @react-native-community/slider |
 | DatePicker | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | dialog + grid | @angular/aria grid + CDK overlay | platform date picker |
@@ -49,7 +49,7 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | Footer | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | contentinfo | native | — |
 | Card | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | article / group | native | View |
 | List | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | list / listbox | @angular/aria listbox (interactive) | FlatList |
-| DataGrid | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | grid | @angular/aria grid + CDK table, virtual scroll | — |
+| DataGrid | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | table (Tab moves between controls; cell navigation with role=grid is DataGridAdvanced) | CDK table, virtual scroll | — |
 | BulkActionsBar | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | toolbar + status | @angular/aria toolbar | — |
 | Filters | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | group of form controls | forms | sheet |
 | DescriptionList | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | dl | native | View |

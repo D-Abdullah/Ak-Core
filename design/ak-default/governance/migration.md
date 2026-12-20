@@ -171,7 +171,7 @@ For teams that adopted 0.11.0 (AK-Core `libs/shared/design-tokens`, Angular wrap
 
 ## 1.0.0 → 1.0.1
 
-A patch release (release candidate, waits for the owner). No token, class, attribute or API changes, so a product needs no action to upgrade. These points matter only if you copied the named part.
+A patch release (release candidate, waits for the owner). There is no breaking API change: no token, class or attribute is removed or renamed and no token value changes; the Angular reference kit gains optional API. A product can upgrade without a code change. Some controls get larger and some closed overlays that were visible by mistake are now hidden: check your screens for the rows marked "check".
 
 | Change | Before | After | Action |
 | --- | --- | --- | --- |
@@ -181,4 +181,28 @@ A patch release (release candidate, waits for the owner). No token, class, attri
 | `.ak-kpi__delta` (K06-A-18) | One line; in a narrow tile the change and the comparison each broke into a column | `flex-wrap: wrap`: the comparison moves to the next line | None (CSS only) |
 | Slider with a counted noun (K06-M-01) | The card's script replaced only the digits: "قبل 3 يومًا", "1 days before" | A whole phrase per plural form (`Intl.PluralRules`), visible and in `aria-valuetext` | Do the same for every value with a unit that is counted |
 | QA runner, custom roles (K-01) | Elements with a widget role that were not focusable were not measured | Measured for target size and contrast | Fix new findings in your own cards |
-| Build copy gate (K-02) | One allowed glossary row allowed the term in every card | One reviewed exception per file and text | If you build from this source with your own cards, add entries to `source/copy-exceptions.json` |
+| Closed `<dialog>` and `[popover]` surfaces | `.ak-dialog`, `.ak-drawer`, `.ak-popover` and others set `display`, so a closed native dialog stayed visible | Hidden unless open (`:not([open])`, `:not(:popover-open)`) | Check: open a native dialog with `show()`, `showModal()` or the `open` attribute, not with a style. Elements that are not `<dialog>` or `[popover]` do not change |
+| Targets in APP | Ratings, checks, switches, chips and links 44 px, buttons 48 px | Every standalone control is at least 48 px | Check dense APP rows |
+| Targets on Web and Admin below 768 px | An explicit `data-ak-density` switched the 44 px minimum off | The minimum always applies; the density still sets the visual size above it | Check compact layouts on phones |
+| Standalone, breadcrumb, footer and source links | No minimum on a fine pointer | At least 24 px | None |
+| Date range in high contrast | No cue on the days between start and end | Dashed outline | None |
+| Mirroring | `[dir="rtl"]` on any ancestor | `:dir(rtl)` on the element itself | Set `dir` on the part that differs; check your own overrides if they relied on the specificity of `[dir="rtl"] .ak-*` |
+| Arabic type styles | Every type-style element inside an Arabic ancestor, also with `lang="en"` | Only elements whose language is Arabic (`:lang(ar)` on the element) | Set `lang` on foreign-language parts |
+| Brand layer on the root | On `<html data-ak-brand>` the OS dark and contrast settings did not reach the brand values | They do | If you copied `exports/brands/demo-aubergine.css`, copy the two media blocks again |
+| DTCG shadows, dark mode | `elevation.1` to `.5` had one layer, with a null spread | Two layers with finite numbers | Generate your tokens again |
+| `exports/token-map.csv` | Paths of fluid type and springs that did not exist; keys such as `breakpoints.2xl` | Real paths, valid TypeScript (`breakpoints['2xl']`), new last column `dtcg_extension` | Read columns by name; generate again |
+| Expo theme | `borderWidth.control` is 1 in every mode | Added: `borderWidthControl[mode]` (2 in high contrast) | Use it for the border of controls |
+| Swipe row (`.ak-swipe__row`) | Wider than the list by its padding, so its menu button was cut; when open, the start of the name left the view | `box-sizing: border-box`; the open row keeps its start in view and wraps long text beside the actions | None (CSS only) |
+| Sample texts of cards | Ratings, Sidebar, PricingTable, Faq, PhoneInput, Progress, KpiStat, ContactForm, FormField, NewsletterSignup, TemplateDetail, TemplateFlowStates (round-1 audits) | Corrected, see the changelog | Change the text if you copied it |
+| Angular, added: `AkDialogs.confirm(data, trigger?)` | Focus always returned to the element focused before | Optional second parameter: the element that gets the focus back | Pass the trigger where the button may not hold the focus (Safari does not focus a button on click) |
+| Angular, added: `indeterminateChange` of `ak-checkbox` | `indeterminate` was an input only and stayed true after a click | Activation clears it, as in the browser, and the output tells the parent; `[(indeterminate)]` works | Check a parent that keeps its own mixed state |
+| Angular, added: `AkToasts.present()` | The countdown started when the toast was created | It starts in full when a region first shows the toast; `ak-toast-region` calls `present()` | Call it only in a toast region of your own |
+| Angular, error toasts | The action was not shown | Shown; the toast still stays until it is closed | Check error toasts that already pass an action |
+| Angular, default texts | English in every locale | Arabic for `LOCALE_ID` `ar` and `ar-*`, English otherwise: "(optional)", the toast region name, the close label | Pass the inputs for another language or to keep the old text |
+| Angular, generated ids | `ak-field-1` in every application | With a non-default `APP_ID` the id carries it (`ak-app-b-field-1`) | Change tests or selectors that use these ids |
+| Angular, `ak-tabs` | The tab stop stayed on the selected tab; a write to `active` of an `ak-tab` could show a second panel | The tab stop follows the focus inside the list; a written `active` is put back | Select with `[(selected)]` on `ak-tabs` |
+| Angular, `ak-checkbox` and `ak-text-field` in a form that refuses a change | The control kept showing the refused value | It shows the value of the form | None |
+| Expo, right-to-left setup | `I18nManager.allowRTL(true)` and `forceRTL(lang === 'ar')` | `allowRTL(lang === 'ar')` and `forceRTL(lang === 'ar')`, then reload | Change your startup code: with `allowRTL(true)` an English app stays right-to-left on an Arabic device |
+| Expo, `AkButton` with `busy` and `disabled` | Disabled won | Busy wins: normal colours, announced as busy, presses ignored | None |
+| Lint and gates of the build | See the changelog, "Round-1 audit fixes, build gates" | Stricter | If you build your own cards from this source, fix what they report |
+| Build copy gate (K-02) | One allowed glossary row allowed the term in every card | One reviewed exception per file, text and region (`in`: a class of an element around the place) | If you build from this source with your own cards, add entries to `source/copy-exceptions.json` |

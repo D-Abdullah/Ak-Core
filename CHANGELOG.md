@@ -30,9 +30,11 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 - AK Default 1.0.0 (release approved by the owner on 2026-12-14, PD-016): first stable public version; 0.15.0 plus the AK-PREP changes
   and the D-10 fixes of rounds 0–5 (component CSS, tokens, QA runner, build gates, platform kits, some cards). Changelog in
   `design/ak-default/governance/governance.md`; consumer changes in `design/ak-default/governance/migration.md`.
-- AK Default 1.0.1 (release candidate, waits for the owner's approval): closes the known issues of 1.0.0. The QA runner measures
-  every interactive ARIA role, the copy gate uses reviewed exceptions, 78 findings of two card audits are fixed, and the release
-  records are corrected. No token or API change. `tooling/validators/ds-checksums.sh` writes and checks the checksum list.
+- AK Default 1.0.1 (release candidate, waits for the owner's approval): closes the known issues K-01, K-02, K-04 and
+  K-06 of 1.0.0; K-07 (a full QA run) is open until the gate has passed on the candidate, K-08 stays deferred. The QA runner measures
+  the interactive ARIA roles, the copy gate uses reviewed exceptions, 78 findings of two card audits are fixed, and the release
+  records are corrected. No breaking API change: no token, class or attribute is removed
+  or renamed and no token value changes; the Angular reference kit gains optional API. `tooling/validators/ds-checksums.sh` writes and checks the checksum list.
 - Cowork hand-offs and the AK-PREP prompt moved to `docs/handoffs/`.
 - `AK-Core-Master-Implementation-Plan.md` 3.0.0 (change request CR-028, merged by the owner on 2026-12-19): program plan
   with the phases before the build (repository tidy, agent settings, AK Default 1.0.1, merge pipeline, specification 3.0),
