@@ -1,0 +1,35 @@
+PASS R2-P3-01 the server render has the deferred block, still not hydrated
+PASS R2-P3-01 server block and new client controls: unique ids, own labels and descriptions
+PASS R2-P3-01 after the block hydrates: the same elements, unique ids, own labels, focus kept
+PASS R2-P3-01 no console or hydration error
+FAIL R3-P3-03 a waiting server block of the default application beside a client application with APP_ID 's': unique ids, own labels and descriptions (got {"waiting":true,"w2":{"ids":["ak-s-field-1","ak-s-field-1-hint","ak-s-field-1-error","ak-s-check-label-2","ak-s-check-hint-3","ak-s-field-1","ak-s-field-1-hint","ak-s-field-1-error","ak-s-check-label-2","ak-s-check-hint-3"],"inputs":4,"unique":false,"bad":["label of ak-s-field-1","ak-s-field-1-hint","ak-s-field-1-error","label of ak-s-field-1","ak-s-check-label-2","ak-s-check-hint-3"]}})
+PASS R3-P3-03 the client ids keep their form
+PASS R3-P3-03 no console or hydration error
+FAIL R3-P3-02 whole page: the server markup has the role, and the tab stop unless switched off; own attributes and links as written (got "{\"d\":\",\",\"e\":\",\",\"a\":\",\",\"o\":\"link,0\",\"u\":\",\",\"r\":\",\"}")
+FAIL R3-P3-01 whole page: an early click on an anchor that is switched off runs neither (click) nor (pressed) (got {"dp":1,"dc":1,"ep":1,"ec":1,"ap":1,"ac":1})
+PASS R3-P3-01 whole page: an early click on a working anchor counts once
+FAIL R3-P3-02 whole page: the same after hydration (got "{\"d\":\",\",\"e\":\",\",\"a\":\"button,0\",\"o\":\"link,0\",\"u\":\"button,0\",\"r\":\",\"}")
+PASS R3-P3-02 whole page: the keys work on the generated tab stop, and stay with the author on an own one
+PASS R3-P3-02 whole page: href later: the attributes from the server are removed
+FAIL R3-P3-01 whole page: switched on later, a click counts once (got {"dp":2,"dc":2,"ep":1,"ec":1,"ap":2,"ac":2})
+PASS R3-P3-01 whole page: no console or hydration error
+FAIL R3-P3-02 deferred block: the server markup has the role, and the tab stop unless switched off; own attributes and links as written (got "{\"d\":\",\",\"e\":\",\",\"a\":\",\",\"o\":\"link,0\",\"u\":\",\",\"r\":\",\"}")
+FAIL R3-P3-01 deferred block: an early click on an anchor that is switched off runs neither (click) nor (pressed) (got {"dp":1,"dc":1,"ep":1,"ec":1,"ap":2,"ac":2})
+PASS R3-P3-01 deferred block: an early click on a working anchor counts once
+FAIL R3-P3-02 deferred block: the same after hydration (got "{\"d\":\",\",\"e\":\",\",\"a\":\"button,0\",\"o\":\"link,0\",\"u\":\"button,0\",\"r\":\",\"}")
+PASS R3-P3-02 deferred block: the keys work on the generated tab stop, and stay with the author on an own one
+PASS R3-P3-02 deferred block: href later: the attributes from the server are removed
+FAIL R3-P3-01 deferred block: switched on later, a click counts once (got {"dp":2,"dc":2,"ep":1,"ec":1,"ap":3,"ac":3})
+PASS R3-P3-01 deferred block: no console or hydration error
+PASS R2-P3-02 one click before hydration: (pressed) alone gets each click once
+PASS R2-P3-02 one click before hydration: (click) and (pressed) together, each once
+PASS R2-P3-02 one click before hydration: a busy button activates nothing
+PASS R2-P3-02 one click before hydration: a later normal click counts once
+PASS R2-P3-02 one click before hydration: no console or hydration error
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (pressed) alone gets each click once
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (click) and (pressed) together, each once
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a busy button activates nothing
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a later normal click counts once
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: no console or hydration error
+chromium 153.0.8010.12; failed: 9
+exit code 1

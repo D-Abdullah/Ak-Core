@@ -12,21 +12,25 @@ const { chromium } = createRequire(resolve(process.argv[4]))('playwright');
 const { imports, files } = kit(process.argv[2], NM);
 const contract = readFileSync(resolve(NM, '@angular/core/event-dispatch-contract.min.js'), 'utf8');
 const BUTTONS = '<button akButton id="p" (pressed)="n.p = n.p + 1"><span>p</span></button><button akButton id="b" [busy]="true" (click)="n.bc = n.bc + 1" (pressed)="n.bp = n.bp + 1">b</button><button akButton id="m" (click)="n.mc = n.mc + 1" (pressed)="n.mp = n.mp + 1">m</button>';
+// R3: anchors without href. d is switched off, e only in the browser, a works, o has its own attributes, u gets an href later
+const ANCHORS = '<a akButton id="d" aria-disabled="true" (click)="hit(\'dc\')" (pressed)="hit(\'dp\')">d</a><a akButton id="e" [attr.aria-disabled]="server ? null : \'true\'" (click)="hit(\'ec\')" (pressed)="hit(\'ep\')">e</a><a akButton id="a" (click)="hit(\'ac\')" (pressed)="hit(\'ap\')">a</a><a akButton id="o" role="link" tabindex="0" (pressed)="hit(\'op\')">o</a><a akButton id="u" [attr.href]="href()">u</a><a akButton id="r" href="#r">r</a>';
 const FIELDS = '<ak-text-field label="Deferred" hint="H" error="X" /><ak-checkbox label="DefCheck" hint="H" />';
 const app = String.raw`
 import '@angular/compiler';
-import { Component, signal, TransferState, PLATFORM_ID, inject, ɵannotateForHydration } from '@angular/core';
+import { Component, signal, TransferState, APP_ID, PLATFORM_ID, inject, ɵannotateForHydration } from '@angular/core';
 import { bootstrapApplication, platformBrowser, provideClientHydration, withEventReplay, withIncrementalHydration } from '@angular/platform-browser';
 import * as K from 'kit';
-const BUTTONS = ${JSON.stringify(BUTTONS)}, FIELDS = ${JSON.stringify(FIELDS)};
+const BUTTONS = ${JSON.stringify(BUTTONS)}, FIELDS = ${JSON.stringify(FIELDS)}, ANCHORS = ${JSON.stringify(ANCHORS)};
 const T = {
   ids: '@defer (hydrate on interaction) { <div id="block">' + FIELDS + '</div> } @if (extra()) { <ak-text-field label="Eager" hint="E" error="Y" /><ak-checkbox label="EagerCheck" hint="E" /> }',
   replay: BUTTONS,
+  anchors: ANCHORS,
+  anchorsBlock: '@defer (hydrate on interaction) { <div>' + ANCHORS + '</div> }',
   block: '@defer (hydrate on interaction) { <div>' + BUTTONS + '</div> }',
 };
 const server = !!globalThis.ngServerMode;
 const run = async (name) => {
-  const C = class { constructor() { this.n = { p: 0, bc: 0, bp: 0, mc: 0, mp: 0 }; this.extra = signal(false); window.h = this; } };
+  const C = class { constructor() { this.n = { p: 0, bc: 0, bp: 0, mc: 0, mp: 0 }; this.extra = signal(false); this.href = signal(null); this.server = server; this.hits = {}; window.h = this; } hit(k) { this.hits[k] = (this.hits[k] ?? 0) + 1; } };
   const Cmp = Component({ selector: 'x-app', template: T[name], imports: [K.AkButton, K.AkTextField, K.AkCheckbox] })(C) ?? C;
   const providers = [provideClientHydration(withEventReplay(), withIncrementalHydration()), ...(server ? [{ provide: PLATFORM_ID, useValue: 'server' }] : [])];
   const a = window.app = await bootstrapApplication(Cmp, { providers }, server ? { platformRef: platformBrowser() } : undefined); await a.whenStable(); return a;
@@ -37,6 +41,8 @@ window.render = async (name) => {
   return { body: document.querySelector('x-app').outerHTML, state: a.injector.get(TransferState).toJson(), regular: [...ev.regular], capture: [...ev.capture] };
 };
 window.hydrate = run;
+// a second application in the same document, rendered in the browser only
+window.second = async (id) => { const C = class {}; const Cmp = Component({ selector: 'x-two', template: FIELDS, imports: [K.AkTextField, K.AkCheckbox] })(C) ?? C; document.body.append(document.createElement('x-two')); window.two = await bootstrapApplication(Cmp, { providers: [{ provide: APP_ID, useValue: id }] }); await two.whenStable(); };
 window.ready = true;`;
 const map = `<script type="importmap">${JSON.stringify({ imports })}</script>`; const mod = '<script type="module" src="/app.js"></script>';
 const pages = new Map([['/app.js', ['text/javascript', app]], ['/server', ['text/html', `<!doctype html><html><head><script>globalThis.ngServerMode = true</script>${map}</head><body>${mod}</body></html>`]]]);
@@ -53,7 +59,7 @@ async function hydrated(name) {
   await p.goto(origin + '/' + name); await p.waitForFunction(() => window.ready, null, { timeout: 15000 }); p.html = r.body; return p;
 }
 const wiring = (p) => p.evaluate(() => {
-  const ids = [...document.querySelectorAll('x-app [id^="ak-"]')].map((e) => e.id); const inputs = [...document.querySelectorAll('x-app input')]; const bad = [];
+  const ids = [...document.querySelectorAll('[id^="ak"]')].map((e) => e.id); const inputs = [...document.querySelectorAll('input')]; const bad = [];
   for (const i of inputs) {
     const own = i.closest('ak-text-field, ak-checkbox'); for (const a of ['aria-labelledby', 'aria-describedby']) for (const id of (i.getAttribute(a) ?? '').split(' ').filter(Boolean)) if (!own.contains(document.getElementById(id))) bad.push(id);
     if (!i.labels.length || ![...i.labels].every((l) => l.control === i && own.contains(l))) bad.push('label of ' + i.id);
@@ -68,6 +74,22 @@ try {
   const node = await p.evaluateHandle(() => document.querySelector('#block input')); await p.locator('#block input').first().click(); await p.waitForFunction(() => !document.querySelector('[jsaction]'), null, { timeout: 5000 }).catch(() => {}); await p.evaluate(() => app.whenStable());
   w = await wiring(p); const kept = await node.evaluate((n) => n.isConnected && document.activeElement === n); check('R2-P3-01', 'after the block hydrates: the same elements, unique ids, own labels, focus kept', kept && w.inputs === 4 && w.unique && !w.bad.length && w.ids.length === 10, { kept, w });
   check('R2-P3-01', 'no console or hydration error', p.errors.length === 0, p.errors); await p.close();
+  {
+    const q = await hydrated('ids'); await q.evaluate(() => window.hydrate('ids')); await q.evaluate(() => window.second('s')); const w2 = await wiring(q); const waiting = await q.evaluate(() => document.querySelector('[jsaction]') !== null);
+    check('R3-P3-03', "a waiting server block of the default application beside a client application with APP_ID 's': unique ids, own labels and descriptions", waiting && w2.inputs === 4 && w2.unique && !w2.bad.length, { waiting, w2 });
+    check('R3-P3-03', 'the client ids keep their form', w2.ids.includes('ak-s-field-1'), w2.ids); check('R3-P3-03', 'no console or hydration error', q.errors.length === 0, q.errors); await q.close();
+  }
+  for (const name of ['anchors', 'anchorsBlock']) {
+    const q = await hydrated(name); const how = name === 'anchors' ? 'whole page' : 'deferred block'; const at = (id) => q.evaluate((i) => { const e = document.getElementById(i); return [e.getAttribute('role'), e.getAttribute('tabindex')].join(); }, id); const all = async () => { const o = {}; for (const id of ['d', 'e', 'a', 'o', 'u', 'r']) o[id] = await at(id); return JSON.stringify(o); };
+    const st = await all(); check('R3-P3-02', `${how}: the server markup has the role, and the tab stop unless switched off; own attributes and links as written`, st === JSON.stringify({ d: 'button,', e: 'button,0', a: 'button,0', o: 'link,0', u: 'button,0', r: ',' }), st);
+    for (const id of ['d', 'e', 'a']) await q.locator('#' + id).click({ force: true }); await q.evaluate((n) => window.hydrate(n), name); if (name === 'anchorsBlock') await q.locator('#a').click(); await q.waitForTimeout(500); let n = await q.evaluate(() => h.hits);
+    const k = name === 'anchors' ? 1 : 2; check('R3-P3-01', `${how}: an early click on an anchor that is switched off runs neither (click) nor (pressed)`, !n.dc && !n.dp && !n.ec && !n.ep, n); check('R3-P3-01', `${how}: an early click on a working anchor counts once`, n.ac === k && n.ap === k, n);
+    const s2 = await all(); check('R3-P3-02', `${how}: the same after hydration`, s2 === JSON.stringify({ d: 'button,', e: 'button,', a: 'button,0', o: 'link,0', u: 'button,0', r: ',' }) && await q.locator('[data-ak-added]').count() === 0, s2);
+    for (const id of ['a', 'o']) { await q.locator('#' + id).focus(); await q.keyboard.press('Enter'); } n = await q.evaluate(() => h.hits); check('R3-P3-02', `${how}: the keys work on the generated tab stop, and stay with the author on an own one`, n.ap === k + 1 && !n.op, n);
+    await q.evaluate(() => h.href.set('#u')); await q.evaluate(() => app.whenStable()); const u = await at('u'); check('R3-P3-02', `${how}: href later: the attributes from the server are removed`, u === ',', u);
+    await q.evaluate(() => document.getElementById('d').removeAttribute('aria-disabled')); await q.waitForTimeout(50); await q.locator('#d').click(); n = await q.evaluate(() => h.hits); check('R3-P3-01', `${how}: switched on later, a click counts once`, n.dc === 1 && n.dp === 1 && await at('d') === 'button,0', n);
+    check('R3-P3-01', `${how}: no console or hydration error`, q.errors.length === 0, q.errors); await q.close();
+  }
   for (const name of ['replay', 'block']) {
     const q = await hydrated(name); for (const id of ['p', 'b', 'm']) await q.locator('#' + id).click();
     const before = await q.evaluate(() => typeof window.h); await q.evaluate((n) => window.hydrate(n), name); if (name === 'block') for (const id of ['p', 'b', 'm']) await q.locator('#' + id).click();

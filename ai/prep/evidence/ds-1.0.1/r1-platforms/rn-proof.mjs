@@ -22,7 +22,7 @@ registerHooks({
     return { format: 'module', source: o.outputText, shortCircuit: true };
   },
 });
-React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H = { useContext: (c) => c._currentValue, useMemo: (f) => f(), useState: (v) => [v, () => {}], useEffect: () => {} };
+React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H = { useContext: (c) => c._currentValue, useMemo: (f) => f(), useState: (v) => [globalThis.focusNow ?? v, () => {}], useEffect: () => {} };
 const dir = pathToFileURL(resolve(process.argv[2])).href + '/';
 const { AkThemeProvider } = await import(dir + 'theme.tsx'); const { AkButton } = await import(dir + 'AkButton.tsx'); const { AkCheckbox } = await import(dir + 'AkChoice.tsx'); const { AkTextField } = await import(dir + 'AkTextField.tsx');
 let bad = 0; const check = (n, ok, got) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${n}${ok ? '' : ` (got ${JSON.stringify(got)})`}`); };
@@ -45,6 +45,15 @@ for (const mode of ['light', 'hc']) {
   const t = provide({ mode }); const want = mode === 'hc' ? 2 : 1;
   const b = AkButton({ label: 'x', onPress() {} }).props.style({ pressed: false }).borderWidth; const f = flat(find(AkTextField({ label: 'x', value: '', onChangeText() {} }), 'TextInput')[0].props.style).borderWidth;
   check(`R2-DS102A-12 ${mode}: controls draw ${want}, theme.borderWidth.control stays 1`, b === want && f === want && t.borderWidth.control === 1 && t.borderWidth.strong === 2, { b, f, theme: t.borderWidth });
+}
+for (const mode of ['light', 'dark', 'hc', 'hc-dark']) {
+  const t = provide({ mode }); const look = (disabled, checked) => { const el = AkCheckbox({ label: 'x', checked, disabled, onChange() {} }); const v = find(el, 'View').map((x) => flat(x.props.style)); return { el, box: [v[0].backgroundColor, v[0].borderColor], mark: v[1]?.borderColor, text: flat(find(el, 'Text')[0].props.style).color }; };
+  const d = t.c.action.disabled; const bad06 = [];
+  for (const checked of [false, true]) { const on = look(false, checked); const off = look(true, checked); if (off.box.join() !== [d.bg, d.border].join() || off.text !== t.c.text.disabled || off.mark !== (checked ? d.text : undefined) || off.box.join() === on.box.join() || off.text === on.text) bad06.push({ checked, box: off.box, mark: off.mark, text: off.text }); if (off.el.props.disabled !== true || off.el.props.accessibilityState.disabled !== true) bad06.push('state'); }
+  const e = look(false, true); if (e.box[0] !== t.c.action.primary.bg || e.text !== t.c.text.primary || e.mark !== t.c.text.onAccent) bad06.push('enabled changed');
+  check(`R3-P3-06 ${mode}: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged`, bad06.length === 0, bad06);
+  const field = (focused, error) => { globalThis.focusNow = focused; const el = AkTextField({ label: 'x', value: '', onChangeText() {}, error }); globalThis.focusNow = undefined; const s = flat(find(el, 'TextInput')[0].props.style); return { border: `${s.borderWidth} ${s.borderColor}`, ring: s.outlineWidth ? `${s.outlineWidth} ${s.outlineOffset} ${s.outlineColor}` : 'none', text: find(el, 'Text').length }; };
+  for (const error of ['Fix it', undefined]) { const a = field(false, error); const b = field(true, error); check(`R3-P3-07 ${mode}: focus on ${error ? 'an invalid' : 'a valid'} field shows the ring${error ? ', the error stays' : ''}`, a.ring === 'none' && b.ring === `2 2 ${t.c.focus.ring}` && a.text === b.text && (!error || (a.border === b.border && b.border === `2 ${t.c.feedback.danger.border}`)), { a, b }); }
 }
 provide({}); const mark = find(AkCheckbox({ label: 'x', checked: true, onChange() {} }), 'View').map((v) => flat(v.props.style)).find((v) => v.transform);
 check('R2-P3-03 the check mark is laid out left to right in every app direction', mark.direction === 'ltr' && mark.borderLeftWidth > 0 && mark.borderBottomWidth > 0, mark);

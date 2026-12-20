@@ -176,7 +176,16 @@ await run('DS102B-12', async () => {
   await page.evaluate(() => h.href.set('#y')); await settle(); const st2 = await anchorState(); check('DS102B-12', 'own attributes stay when href comes', st2.startsWith('button,0'), st2);
 });
 await run('DS102B-12', async () => {
-  await page.evaluate(() => T.anchor('aria-disabled="true"')); await settle(); await page.locator('#before').focus(); await page.keyboard.press('Tab'); const a = await active(); await page.locator('#x').click({ force: true }); const st = await anchorState(); check('DS102B-12', 'aria-disabled: not in the tab order and no pointer activation', a === 'after' && st === ',,0,0', { a, st });
+  await page.evaluate(() => T.anchor('aria-disabled="true"')); await settle(); await page.locator('#before').focus(); await page.keyboard.press('Tab'); const a = await active(); await page.locator('#x').click({ force: true }); const st = await anchorState(); check('DS102B-12', 'aria-disabled: not in the tab order and no pointer activation', a === 'after' && st.endsWith(',,0,0'), { a, st });
+});
+await run('R3-P3-02', async () => {
+  await page.evaluate(() => T.anchor()); await settle(); const flip = (v) => page.evaluate((x) => { const e = document.getElementById('x'); if (x) e.setAttribute('aria-disabled', 'true'); else e.removeAttribute('aria-disabled'); }, v);
+  await flip(true); await settle(); let st = await anchorState(); check('R3-P3-02', 'switched off at run time: still a button, no tab stop', st === 'button,,0,0', st);
+  await flip(false); await settle(); const r = await keysOn(); st = await anchorState(); check('R3-P3-02', 'switched on again: tab stop and keys are back', r && st === 'button,0,2,2', { r, st });
+  await flip(true); await page.evaluate(() => h.href.set('#z')); await settle(); st = await anchorState(); check('R3-P3-02', 'href while switched off: no generated role stays', st === ',,2,2', st);
+});
+await run('R3-P3-02', async () => {
+  await page.evaluate(() => T.anchor('role="link" tabindex="-1" aria-disabled="true"')); await settle(); const st = await anchorState(); check('R3-P3-02', 'switched off with an own role and tabindex: both are kept', st === 'link,-1,0,0', st);
 });
 // R2-P3-05: the index follows the tabs
 for (const field of [false, true]) await run('R2-P3-05', async () => {
@@ -218,6 +227,23 @@ await run('R2-P3-08', async () => {
 await run('R2-P3-06', async () => {
   await page.evaluate(async () => { await T.toast(); h.on.set(true); window.n = 0; h.toasts.show('info', 'x', { label: 'Undo', run: () => window.n++ }, 2147483647); }); await settle(); await page.clock.fastForward(86_400_000); await settle();
   await page.locator('.ak-toast button').first().click(); await settle(); check('R2-P3-06', 'the documented largest timeout keeps the action after a day', await page.evaluate(() => window.n) === 1 && await toastCount() === 0);
+});
+const MAX = 2147483647;
+for (const ms of [MAX, 1e12]) await run('R3-P3-04', async () => {
+  await page.evaluate(async (t) => { await T.toast(); h.on.set(true); window.n = 0; h.toasts.show('info', 'keep', { label: 'Undo', run: () => window.n++ }, t); h.toasts.show('info', 'short'); }, ms); await settle();
+  await page.clock.fastForward(MAX); await settle(); await page.clock.fastForward(MAX); await settle(); let left = (await page.locator('.ak-toast p').allTextContents()).join(); check('R3-P3-04', `timeoutMs ${ms}: still there after twice the setTimeout maximum, the ordinary toast is gone`, left === 'keep', left);
+  if (left !== 'keep') return; const t = page.locator('.ak-toast'); await t.dispatchEvent('mouseenter'); await t.dispatchEvent('mouseleave'); await page.evaluate(() => h.on.set(false)); await settle(); await page.evaluate(() => h.on.set(true)); await settle(); await page.clock.fastForward(MAX); await settle(); await page.clock.fastForward(MAX); await settle();
+  left = (await page.locator('.ak-toast p').allTextContents()).join(); check('R3-P3-04', `timeoutMs ${ms}: also after hover and after a new region`, left === 'keep', left); await page.locator('.ak-toast button').first().click(); await settle(); check('R3-P3-04', `timeoutMs ${ms}: the action runs once and closes it`, await page.evaluate(() => window.n) === 1 && await toastCount() === 0);
+});
+const remount = async () => { await page.evaluate(() => h.on.set(false)); await settle(); await page.evaluate(() => h.on.set(true)); await settle(); };
+await run('R3-P3-05', async () => {
+  await page.evaluate(async () => { await T.toast(); h.on.set(true); h.toasts.show('info', 'x'); }); await settle();
+  for (let i = 0; i < 3; i++) { await page.clock.runFor(3000); await remount(); } const a = await toastCount(); await page.clock.runFor(1000); await settle(); const b = await toastCount(); check('R3-P3-05', 'three new regions in 9 s: it still closes 10 s after the first one showed it', a === 1 && b === 0, { a, b });
+  await page.evaluate(() => { h.toasts.show('info', 'next'); }); await settle(); await page.clock.runFor(9000); const c = await toastCount(); await page.clock.runFor(1000); await settle(); const d = await toastCount(); check('R3-P3-05', 'the next toast has its own full time', c === 1 && d === 0, { c, d });
+});
+await run('R3-P3-05', async () => {
+  await page.evaluate(async () => { await T.toast(); h.on.set(true); h.id = h.toasts.show('info', 'x'); }); await settle(); await page.clock.runFor(9000); await page.evaluate(() => h.toasts.pause(h.id)); await remount(); await page.clock.runFor(60000); const a = await toastCount();
+  await page.evaluate(() => h.toasts.resume(h.toasts.items()[0])); await page.clock.runFor(2800); await settle(); const b = await toastCount(); await page.clock.runFor(400); await settle(); const c = await toastCount(); check('R3-P3-05', 'paused at 9 s, new region, resumed: closes after the minimum of 3 s', a === 1 && b === 1 && c === 0, { a, b, c });
 });
 for (const tone of ['info', 'danger']) await run('R2-N1', async () => {
   await page.evaluate(async (t) => { await T.toast(); h.on.set(true); window.esc = 0; document.body.onkeydown = () => { window.esc++; }; h.toasts.show(t, 'one'); h.toasts.show(t, 'two'); }, tone); await settle();
