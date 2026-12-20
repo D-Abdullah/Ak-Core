@@ -43,7 +43,7 @@ const SECRET_FILE = new RegExp([
 const ALLOW_FILE = 'tooling/validators/scan-secrets.allow.json';
 
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
-// Without word boundaries: used only to decide whether a path is safe to print.
+// Without word boundaries: used for file names, where a token can follow other letters (`backup_<token>.txt`).
 const LOOSE = PATTERNS.map(([re, type]) => [new RegExp(re.source.replaceAll(String.raw`\b`, ''), re.flags), type]);
 const matches = (text, patterns = PATTERNS) => {
   // Two patterns can match the same value; return it once.
@@ -82,24 +82,26 @@ const main = () => {
   // through a symbolic link, so nothing outside the repository is read.
   const readFile = (rel) => {
     const abs = path.join(root, rel);
-    if (!fs.lstatSync(abs, { throwIfNoEntry: false })?.isFile()) return null;
+    const first = fs.lstatSync(abs, { throwIfNoEntry: false });
+    if (!first?.isFile()) return null;
     if (fs.realpathSync(abs) !== abs) return null;
     const fd = fs.openSync(abs, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
     try {
-      // The path may have been replaced since the check: read only when the open file is still the one at this path.
-      const [open, now] = [fs.fstatSync(fd), fs.lstatSync(abs)];
-      if (fs.realpathSync(abs) !== abs || open.ino !== now.ino || open.dev !== now.dev) fail('a file changed during the scan; run it again');
+      // The path may have been replaced since the check: read only when the open file is the one that was checked.
+      const open = fs.fstatSync(fd);
+      if (fs.realpathSync(abs) !== abs || open.ino !== first.ino || open.dev !== first.dev) fail('a file changed during the scan; run it again');
       return fs.readFileSync(fd);
     } finally { fs.closeSync(fd); }
   };
 
   const allowed = new Set();
-  if (fs.lstatSync(path.join(root, ALLOW_FILE), { throwIfNoEntry: false })) {
-    const text = readFile(ALLOW_FILE) ?? fail(`${ALLOW_FILE} must be a regular file inside the repository`);
-    if (base) {
-      const head = run(['cat-file', 'blob', `HEAD:${ALLOW_FILE}`]);
-      if (head.status !== 0 || !head.stdout.equals(text)) fail(`${ALLOW_FILE} differs from the committed file; commit it first`);
-    }
+  const text = fs.lstatSync(path.join(root, ALLOW_FILE), { throwIfNoEntry: false })
+    ? readFile(ALLOW_FILE) ?? fail(`${ALLOW_FILE} must be a regular file inside the repository`) : null;
+  if (base) {
+    const head = run(['cat-file', 'blob', `HEAD:${ALLOW_FILE}`]);
+    if (text ? head.status !== 0 || !head.stdout.equals(text) : head.status === 0) fail(`${ALLOW_FILE} differs from the committed file; commit it first`);
+  }
+  if (text) {
     let entries;
     try { entries = JSON.parse(text.toString('utf8')).knownFakes; } catch { fail(`${ALLOW_FILE} is not valid JSON`); }
     if (!Array.isArray(entries)) fail(`${ALLOW_FILE}: knownFakes must be a list`);
@@ -110,8 +112,8 @@ const main = () => {
   }
 
   const findings = new Set(); const known = new Set();
-  const scanText = (text, where) => {
-    for (const [hash, type] of matches(text)) {
+  const scanText = (text, where, patterns) => {
+    for (const [hash, type] of matches(text, patterns)) {
       if (allowed.has(hash)) known.add(`${where} ${hash}`); else findings.add(`SECRET ${where} ${type} sha256=${hash.slice(0, 16)}`);
     }
   };
@@ -127,7 +129,7 @@ const main = () => {
   };
   // True when the name allows the content to be read.
   const nameAllowed = (rel, from) => {
-    scanText(rel, `${from}file name ${show(rel)}`);
+    scanText(rel, `${from}file name ${show(rel)}`, LOOSE);
     if (!SECRET_FILE.test(rel)) return true;
     findings.add(`SECRET-FILE ${from}${show(rel)}`);
     return false;

@@ -21,12 +21,11 @@
 
 | # | Item | Where |
 |---|---|---|
-| 0 | **First: delete the leaked personal access token** and read the security log of the account (PRB-SD-030, task A2.5). It waits for nothing | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5 |
+| 0 | **First, task A2.5: delete the leaked personal access token** and read the security log of the account (PRB-SD-030); then register the SSH signing key on GitHub (BLK-002). Both wait for nothing | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5; `ai/prep/BLOCKERS.md` |
 | 1 | **Review and merge the safe-tidy pull request** | Section 5 |
 | 2 | **Decide change request CR-030** (AK Default 2.0 inside Phase A, plan corrections; plan version 3.0.1). Options (a), (b) and (c) are in its section 5; (a) is recommended. Merging its pull request puts plan 3.0.1 in force | `docs/change-requests/CR-030-plan-3.0.1-ak-default-2-in-phase-a.md` |
-| 3 | Register the SSH signing key on GitHub (BLK-002, task A2.5) | `ai/prep/BLOCKERS.md` |
-| 4 | The other entries in the list of pending owner decisions of the setup and AK Default work (18 entries, written 2026-12-18; some are decided or done since): residual risks, model remap source, connectors, plugins, post-release steps, housekeeping and more. Plan task A2.6 settles them | `ai/prep/PROBLEM-REGISTER.md` section 7 |
-| 5 | CONFLICT-SD-07 is open: CR-SD-05 row 9 needs exact text | `ai/prep/setup-redesign/CRs.md` |
+| 3 | The other entries in the list of pending owner decisions of the setup and AK Default work (18 entries, written 2026-12-18; some are decided or done since): residual risks, model remap source, connectors, plugins, post-release steps, housekeeping and more. Plan task A2.6 settles them | `ai/prep/PROBLEM-REGISTER.md` section 7 |
+| 4 | CONFLICT-SD-07 is open: CR-SD-05 row 9 needs exact text | `ai/prep/setup-redesign/CRs.md` |
 
 ### Waiting for a client
 

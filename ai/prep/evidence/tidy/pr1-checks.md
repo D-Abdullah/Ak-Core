@@ -11,7 +11,7 @@ commit and any uncommitted file at the time of the run. The expected values come
 | Secret scan | `node tooling/validators/scan-secrets.mjs --commits refs/remotes/origin/main` | 0 findings |
 | AK Default unchanged | `sha256sum -c --quiet SHA256SUMS` in `design/ak-default/`, and `git diff --stat origin/main` on the folder | No output from either |
 | Removed files | `git diff --name-status --diff-filter=D origin/main` | Exactly the 31 files of `removal-list.md` |
-| Live citations | `git grep -lF` for every removed path | Only the records of this folder |
+| Live citations | `git grep -lF` for every removed path | Only the records of this folder and stored review files |
 | Twins stay | `sha256sum -c` on the 31 twins, with the hashes of the approved list | All match |
 
 ## Notes
@@ -24,7 +24,8 @@ commit and any uncommitted file at the time of the run. The expected values come
   CR-030, a change request that the new records name before its file exists.
 - **Exception to the acceptance check of A1.4, not approved yet.** Plan 3.0.0 asks that no tracked file cites a removed
   path. Three records of this folder cite them on purpose: `baseline-manifest.txt`, `removal-list.md` and
-  `pr1-checks.log`. No other tracked file does (last block of the log). The check cannot pass as written, because the plan
+  `pr1-checks.log`. So does the stored output of the Codex reviews of this pull request, which quotes a removed path
+  (`ai/prep/reviews/`). No other tracked file does (last block of the log). The check cannot pass as written, because the plan
   also asks for the first two records. CR-030 corrects the text (finding MP-002). Until the owner decides, A1.4 is
   `IMPLEMENTED`, not `VERIFIED`.
 - Markdown lint (markdownlint-cli2 0.24.2) on the changed files reports 8 issues in 3 files: `ai/prep/HANDOFF.md`,
