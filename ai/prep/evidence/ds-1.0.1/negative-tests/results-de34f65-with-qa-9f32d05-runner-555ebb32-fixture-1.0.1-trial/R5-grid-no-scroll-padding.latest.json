@@ -1,0 +1,234 @@
+{
+ "tools": {
+  "axe": {
+   "version": "4.10.3",
+   "sha256": "880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb"
+  },
+  "chromium": "153.0.8010.12",
+  "playwright": "1.63.0",
+  "fontCss": false
+ },
+ "pages": 1,
+ "modes": [
+  "light"
+ ],
+ "densities": [
+  "default"
+ ],
+ "counts": {
+  "density cases": 68,
+  "reduced-motion pages": 1,
+  "Arabic RTL panels": 1,
+  "axe runs": 1,
+  "id references": 2,
+  "media-query checks": 1,
+  "focus stops (light)": 36,
+  "hover checks (light)": 20,
+  "pressed checks (light)": 20,
+  "focus stops (forced-colors)": 36,
+  "state cues (forced-colors)": 6,
+  "axe runs @rtl": 1,
+  "id references @rtl": 2,
+  "focus stops (light@rtl)": 36,
+  "reflow pages @320@default": 1,
+  "ellipsis truncations @320@default": 0,
+  "reflow pages @390@default": 1,
+  "ellipsis truncations @390@default": 0,
+  "touch targets @390@mobile-web": 0,
+  "reflow pages @640@default": 1,
+  "ellipsis truncations @640@default": 0,
+  "reflow pages @320@default@rtl": 1,
+  "ellipsis truncations @320@default@rtl": 0,
+  "reflow pages @390@default@rtl": 1,
+  "ellipsis truncations @390@default@rtl": 0,
+  "reflow pages @640@default@rtl": 1,
+  "ellipsis truncations @640@default@rtl": 0,
+  "frozen-column cells @320-800@default": 524,
+  "cells beside a frozen column @320-800@default": 140,
+  "frozen-column cells @320-800@default@rtl": 524,
+  "cells beside a frozen column @320-800@default@rtl": 140,
+  "text-spacing pages": 1
+ },
+ "findings": [
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "480px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "ليلى حسن under frozen column by 49px | Layla Hassan under frozen column by 86px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "490px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "ليلى حسن under frozen column by 39px | Layla Hassan under frozen column by 76px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "500px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "ليلى حسن under frozen column by 29px | Layla Hassan under frozen column by 66px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "510px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "ليلى حسن under frozen column by 19px | Layla Hassan under frozen column by 56px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "520px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "ليلى حسن under frozen column by 9px | Layla Hassan under frozen column by 46px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "530px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "Layla Hassan under frozen column by 36px",
+   "nodes": 1
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "540px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "Layla Hassan under frozen column by 26px",
+   "nodes": 1
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "550px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "Layla Hassan under frozen column by 16px",
+   "nodes": 1
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "560px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "Layla Hassan under frozen column by 6px",
+   "nodes": 1
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "480px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "ليلى حسن under frozen column by 49px | Layla Hassan under frozen column by 86px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "490px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "ليلى حسن under frozen column by 39px | Layla Hassan under frozen column by 76px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "500px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "ليلى حسن under frozen column by 29px | Layla Hassan under frozen column by 66px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "510px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "ليلى حسن under frozen column by 19px | Layla Hassan under frozen column by 56px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "520px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "ليلى حسن under frozen column by 9px | Layla Hassan under frozen column by 46px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "530px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "Layla Hassan under frozen column by 36px",
+   "nodes": 1
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "540px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "Layla Hassan under frozen column by 26px",
+   "nodes": 1
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "550px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "Layla Hassan under frozen column by 16px",
+   "nodes": 1
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "DataGrid",
+   "mode": "560px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "Layla Hassan under frozen column by 6px",
+   "nodes": 1
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+PASS base    the bare fixture page has no finding
+         exit 0, 0 finding(s)
+PASS P2-05b  a rating option of 44 x 44 px inside APP
+         exit 1, 8 finding(s), app-control-size @390px@mobile-web: label "1" 44x44
+PASS P2-06b  a compact button on mobile Web that has no --ak-hit
+         exit 1, 1 finding(s), touch-target-size @390px@mobile-web: button.ak-btn "Save all" 75x32
+PASS P2-11a  a listed card loses its preview
+         exit 2, 0 finding(s), qa/run.ts: the cards do not match the release inventory: listed in qa/cards.json but without components/<Card>/preview.html: Divider
+PASS P2-11b  a preview that is not listed
+         exit 2, 0 finding(s), qa/run.ts: the cards do not match the release inventory: with a preview but not listed in qa/cards.json: Extra
+PASS P2-11c  an ARIA baseline without a card
+         exit 2, 0 finding(s), qa/run.ts: the cards do not match the release inventory: with an ARIA baseline but not listed in qa/cards.json: Gone
+PASS P2-12   an active low-contrast label replaces a disabled sample, the count stays 4
+         exit 1, 2 finding(s), color-contrast @light: 4 node(s): section[data-ak-variant="light"] > .surface > .t4 "color-text-disabled — not for information" #a39d98 on #fefcfb | section[data-ak-variant="light"] > .actions > .b-dis.btn "Disabled" #a39d98 on #f3efec | section[data-theme="dark"] > .surface > 
+PASS P2-13a  a wide control overflows in place of a removed specimen row
+         exit 1, 4 finding(s), horizontal-scroll @320px@default: scrollWidth 560; marker, row, wide-control
+PASS P2-13b  an accepted specimen row grows by 400 px
+         exit 1, 4 finding(s), horizontal-scroll @320px@default: scrollWidth 817; marker, row
+PASS P2-14   a 20 x 20 px button with free space around it
+         exit 1, 2 finding(s), target-size @320px@default: Small 20.0x20.0
+PASS P2-15a  the touch target token is 0px
+         exit 1, 9 finding(s), density-platform @1280px: token --size-target-touch: "0px", expected a px value of at least 44
+PASS P2-15b  the touch density height token is missing
+         exit 1, 34 finding(s), density-platform @1280px: token --density-control-height-touch: "", expected a px value of at least 48
+PASS P2-16a  a 10 px slider thumb below the fold
+         exit 1, 7 finding(s), touch-target-size @360px@touch: input "Minimum" thumb 10x10 | input "Maximum" thumb 10x10
+PASS P2-16b  a slider whose thumbs are covered
+         exit 1, 7 finding(s), range-thumb-not-hit @360px@touch: input "Minimum" | input "Maximum"
+PASS P2-17   two 44 px buttons that overlap inside one parent
+         exit 1, 7 finding(s), touch-target-overlap @360px@touch: button.ak-btn "First" / button.ak-btn "Second"
+PASS P2-17b  a button group whose neighbours share their border line
+         exit 0, 0 finding(s)
+PASS P2-17c  a button group whose neighbours overlap by 8 px
+         exit 1, 7 finding(s), touch-target-overlap @360px@touch: button.ak-btn "First" / button.ak-btn "Second"
+PASS P2-18   a hover colour at 4.497:1
+         exit 1, 2 finding(s), hover-contrast @light: Rounded 4.496:1
+PASS P2-19a  SVG text on an 80 % black layer
+         exit 1, 1 finding(s), svg-text-contrast @light: svg text "Total" 1.803
+PASS P2-19b  SVG text with fill-opacity 0.7 (5.7:1 when it is applied once)
+         exit 0, 0 finding(s)
+PASS P2-20   a button under a transparent layer
+         exit 1, 1 finding(s), state-not-measured @light: button "Covered": hover failed, <div></div> intercepts pointer events
+PASS P2-21a  Tab cycles between two buttons, the last one is never reached
+         exit 1, 6 finding(s), focus-trap @light: Tab returned to Two, which is not the first stop: focus cycles inside the page
+PASS P2-21b  focus wraps to the first stop before the last control
+         exit 1, 3 finding(s), focus-stop-unreached @light: Three
+PASS P2-22   a pressed and disabled button that shows only "pressed" in forced colours
+         exit 1, 1 finding(s), state-not-visible @forced-colors: disabled: Bold (0 px at >= 1.1:1)
+PASS P2-23   a script error 1.2 s after load
+         exit 1, 1 finding(s), page-error @light 1280px@default: Error: late failure
+PASS P2-24a  --compare with a folder that does not exist
+         exit 2, 0 finding(s), qa/run.ts: --compare: no folder ../no-such-folder
+PASS P2-24b  --compare with one baseline image missing
+         exit 2, 0 finding(s), qa/run.ts: --compare: 1 baseline image(s) cannot be used: Divider-dark-1280.png (missing or unreadable)
+PASS P2-24c  --compare with the output folder
+         exit 2, 0 finding(s), qa/run.ts: --compare must not be the output folder qa/visual
+PASS P2-24d  --compare with a good baseline of the same page
+         exit 0, 0 finding(s)
+PASS P2-25a  the grid loses its scroll padding in compact RTL only
+         exit 1, 9 finding(s), frozen-column-overlap @480px@compact@rtl: ليلى حسن under frozen column by 49px | Layla Hassan under frozen column by 86px
+PASS P2-25b  no column is frozen any more
+         exit 1, 2 finding(s), frozen-column-not-measured @320-800px@default: no cell beside a frozen column was measured at any width
+PASS P2-26a  a cut label inside a nested span, without a title
+         exit 1, 7 finding(s), text-clipped @320px@default: ellipsis without the full text in a title: DIV
+PASS P2-26b  the same label with its full text in a title
+         exit 0, 0 finding(s)
+PASS A-05a   a 16 px control with a fallback role list and no tabindex
+         exit 1, 2 finding(s), target-size @320px@default: On 16.0x16.0
+PASS A-05b   a 16 px selectable native table row without a role
+         exit 1, 2 finding(s), target-size @320px@default: Contract 270.0x16.0
+PASS A-06    a 16 px tree row behind a hidden description
+         exit 1, 10 finding(s), touch-target-size @360px@touch: div.ak-treeitem__row "Reports" 310x16
+PASS P2-27a  AXE_PATH points to a script that never reports
+         exit 1, 2 finding(s), image-alt @light: 1 node(s): img ""
+PASS P2-27b  the installed axe.min.js was changed
+         exit 2, 0 finding(s), qa/run.ts: axe-core is 4.10.3 (sha256 f0a2331d55e8f45e842379b91878565cd6c41b13554214af4fc5702a7685b90a), expected 4.10.3 (sha256 880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb); run npm ci
+NEGATIVE TESTS OK
