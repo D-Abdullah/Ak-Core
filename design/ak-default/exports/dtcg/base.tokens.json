@@ -3079,7 +3079,7 @@
      "value": 44,
      "unit": "px"
     },
-    "$description": "Minimum touch target (APP, mobile web). Grow hit area with padding."
+    "$description": "Minimum touch target (mobile Web, touch density, coarse pointer; APP controls use size-control-touch). Grow hit area with padding."
    },
    "pointer": {
     "$type": "dimension",
@@ -3884,7 +3884,7 @@
     "value": 900,
     "unit": "ms"
    },
-   "$description": "Spinner rotation — the only looping motion; replaced by a static mark under reduced motion."
+   "$description": "One turn of a loading indicator (spinner, typing dots; skeleton and indeterminate progress take two): the only motion that loops; static under reduced motion."
   }
  },
  "motion": {

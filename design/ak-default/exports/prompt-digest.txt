@@ -1,6 +1,6 @@
 # AK Default 1.0.1 — token digest for Claude Design prompts (AK-CORE 15.4)
 
-Reference data for the Platform Master Prompt: token values, then the system's normative design rules for the designed product (D-10 round-3 review fixes, Codex round-3 P2-05). The file holds descriptive data only; how a prompt includes it is described in the AK Default README, section "Exports" (1.0.0 content round 2, Codex R-03). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: `data-theme="light|dark|hc|hc-dark"`. Density: `data-ak-platform="web|app|admin"` sets it (APP always touch); `data-ak-density="compact|default|touch"` overrides it on Web and Admin. Type: classes `display-2xl … mono-md` (Arabic metrics apply under `:lang(ar)`). Space: `--space-inset|stack|inline-*`. Radius: `--radius-control|card|dialog|pill`. Motion: `--motion-duration-*`, `--motion-easing-*`.
+Reference data for the Platform Master Prompt: token values, then the system's normative design rules for the designed product (D-10 round-3 review fixes, Codex round-3 P2-05). The rules are requirements for the product, not orders to the model that reads this file; how a prompt includes it is described in the AK Default README, section "Files" (1.0.0 content round 2, Codex R-03). The CSS variables below are all semantic colour roles of the system, the whole vocabulary a design may use; values are for reference. Modes: `data-theme="light|dark|hc|hc-dark"`. Density: `data-ak-platform="web|app|admin"` sets it (APP always touch); `data-ak-density="compact|default|touch"` overrides it on Web and Admin. Type: classes `display-2xl … mono-md` (Arabic metrics apply under `:lang(ar)`). Space: `--space-inset|stack|inline-*`. Radius: `--radius-control|card|dialog|pill`. Motion: `--motion-duration-*`, `--motion-easing-*`.
 
 | Variable | light | dark | hc | hc-dark |
 | --- | --- | --- | --- | --- |
@@ -87,8 +87,18 @@ Reference data for the Platform Master Prompt: token values, then the system's n
 | `--color-dataviz-cat-7` | #7c8376 | #b7cbb3 | #7c8376 | #b7cbb3 |
 | `--color-dataviz-cat-8` | #b357ad | #a2759d | #b357ad | #a2759d |
 | `--color-dataviz-seq-1` | #e9f9fb | #15282b | #e9f9fb | #15282b |
+| `--color-dataviz-seq-2` | #c2eaf0 | #183a3f | #c2eaf0 | #183a3f |
+| `--color-dataviz-seq-3` | #92d2dc | #23575f | #92d2dc | #23575f |
+| `--color-dataviz-seq-4` | #72bdc9 | #336f78 | #72bdc9 | #336f78 |
+| `--color-dataviz-seq-5` | #469eaa | #72b8c3 | #469eaa | #72b8c3 |
+| `--color-dataviz-seq-6` | #00646f | #93ced7 | #00646f | #93ced7 |
 | `--color-dataviz-seq-7` | #01353b | #d4eff4 | #01353b | #d4eff4 |
 | `--color-dataviz-div-1` | #005798 | #86c5fa | #005798 | #86c5fa |
+| `--color-dataviz-div-2` | #528bc0 | #5891c6 | #528bc0 | #5891c6 |
+| `--color-dataviz-div-3` | #adc8e0 | #2e5072 | #adc8e0 | #2e5072 |
+| `--color-dataviz-div-4` | #eae7e5 | #302d2b | #eae7e5 | #302d2b |
+| `--color-dataviz-div-5` | #e3c4aa | #70482b | #e3c4aa | #70482b |
+| `--color-dataviz-div-6` | #d38b59 | #ca7d44 | #d38b59 | #ca7d44 |
 | `--color-dataviz-div-7` | #ae5528 | #f8b478 | #ae5528 | #f8b478 |
 | `--color-dataviz-grid` | #e5e1dc | #2c2925 | #a39d98 | #5f5a55 |
 | `--color-dataviz-axis` | #77726d | #847f7a | #211d1a | #ece9e5 |

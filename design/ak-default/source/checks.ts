@@ -60,11 +60,18 @@ export const DECO_MIN = 1.2;
 export const CONTRAST_EXEMPT: Record<string, string> = {
   'color-scrim': 'dims the page behind a modal; never a foreground and never the only cue (the dialog has its own surface and border)',
   'color-skeleton': 'decorative loading placeholder: aria-hidden, the loading state is announced as text (role=status)',
-  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => [`color-dataviz-seq-${i}`, 'sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation'])),
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => [`color-dataviz-seq-${i}`, 'sequential ramp step: charts label values in text (color-dataviz-label); runViz gates the order and the distance of neighbouring steps (normal and 3 CVD simulations)'])),
   ...Object.fromEntries([2, 3, 4, 5, 6].map((i) => [`color-dataviz-div-${i}`, 'diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI'])),
+  // roles of the "exempt" pairs (1.0.1): their ratios are shown in the table but not enforced
+  'color-text-disabled': 'label of a disabled control (WCAG 1.4.3 exempts inactive components); never used for information',
+  'color-action-disabled-text': 'label of a disabled control (WCAG 1.4.3 exempts inactive components); the reason is given in other text',
+  'color-action-disabled-bg': 'fill of a disabled control (WCAG 1.4.11 exempts inactive components)',
+  'color-action-disabled-border': 'edge of a disabled control (WCAG 1.4.11 exempts inactive components)',
 };
 export function contrastCoverage(colorRoles: string[], pairs: [string, string, Kind][] = PAIRS, exempt: Record<string, string> = CONTRAST_EXEMPT): string[] {
-  const inPair = new Set(pairs.flatMap(([f, b]) => [f, b])), roles = new Set(colorRoles), fails: string[] = [];
+  // only enforced pairs count as coverage; an "exempt" pair needs a reasoned exemption of its foreground role (1.0.1)
+  const inPair = new Set(pairs.filter(([, , k]) => k !== 'exempt').flatMap(([f, b]) => [f, b])), roles = new Set(colorRoles), fails: string[] = [];
+  for (const [f, b, k] of pairs) if (k === 'exempt' && !exempt[f]?.trim()) fails.push(`contrast coverage: exempt pair ${f} on ${b} has no reasoned CONTRAST_EXEMPT entry for ${f}`);
   for (const r of colorRoles) if (!inPair.has(r) && !exempt[r]) fails.push(`contrast coverage: colour role ${r} has no contrast pair and no exemption (add a pair in source/checks.ts PAIRS or a reasoned CONTRAST_EXEMPT entry)`);
   for (const [r, why] of Object.entries(exempt)) {
     if (!roles.has(r)) fails.push(`contrast coverage: exemption for unknown colour role ${r}`);
@@ -97,6 +104,17 @@ export function runContrast(prims: Record<string, { hex: string }> = PRIMS, tag 
 
 // CVD: categorical series must stay ≥ 6 ΔE (OKLab×100) apart for every pair, every mode, normal + 3 simulations.
 export const VIZ_MIN = 6;
+// Sequential ramp (1.0.1): every step must be lighter or darker than the one before it, always in the same direction, and neighbours must stay ≥ 5 ΔE apart
+// in normal vision and the 3 simulations (an AK Default floor, ASSUMPTION; values are also labelled in text). Returns the problems of one ramp.
+export const SEQ_MIN = 5;
+export function seqRampProblems(ramp: string[], tag: string): string[] {
+  const fails: string[] = [], lum = ramp.map((h) => wcag(h, '#000000')), dir = Math.sign(lum[lum.length - 1] - lum[0]);
+  for (let i = 1; i < ramp.length; i++) {
+    if (!dir || Math.sign(lum[i] - lum[i - 1]) !== dir) fails.push(`${tag}: sequential step ${i + 1} breaks the light-to-dark order`);
+    for (const sim of SIMS) { const d = deltaE(ramp[i - 1], ramp[i], sim); if (d < SEQ_MIN) fails.push(`${tag} ${sim ?? 'normal'}: sequential steps ${i}↔${i + 1} ΔE ${d.toFixed(1)} < ${SEQ_MIN}`); }
+  }
+  return fails;
+}
 export function runViz() {
   const out: Record<string, { sim: string; min: number; pair: string }[]> = {}, fails: string[] = [];
   for (const m of MODES) {
@@ -107,6 +125,7 @@ export function runViz() {
       if (min < VIZ_MIN) fails.push(`${m} ${sim ?? 'normal'}: min ΔE ${min.toFixed(1)} (${pair})`);
       return { sim: sim ?? 'normal', min, pair };
     });
+    fails.push(...seqRampProblems(Array.from({ length: 7 }, (_, i) => resolve(`color-dataviz-seq-${i + 1}`, m)), m));
     // diverging ends must separate under every simulation
     const e1 = resolve('color-dataviz-div-1', m), e7 = resolve('color-dataviz-div-7', m);
     for (const sim of SIMS) { const d = deltaE(e1, e7, sim); if (d < 15) fails.push(`${m} ${sim ?? 'normal'}: diverging ends ΔE ${d.toFixed(1)} < 15`); }
@@ -175,17 +194,58 @@ const COLOR_TOKEN = /^(#[0-9a-f]{3,8}|(rgba?|hsla?|hwb|oklch|oklab|lab|lch|color
 const LEN_VAR = /^var\(--(space|size|border-width|radius|blur|density|ak-hit)[\w-]*/i; // length tokens (content round 2, DTC-05)
 const LENGTHISH = (x: string) => /^-?(\d|\.\d)/.test(x) || /^calc\(/i.test(x) || LEN_VAR.test(x);
 const isZero = (a: string) => /^-?0(\.0+)?([a-z%]*)$/i.test(a.trim());
-const DIR_SEL = /\[dir=|:dir\(/;
+// A focus rule must draw something (1.0.1): the last outline wins, with its longhands; !important, zero widths, a missing or "none" style and a
+// transparent colour are read. A box-shadow draws when one layer has a non-zero length.
+const declsOf = (body: string) => body.split(';').map((d) => { const i = d.indexOf(':'); return i < 0 ? ['', ''] : [d.slice(0, i).trim().toLowerCase(), d.slice(i + 1).replace(/!\s*important/i, '').replace(/\s+/g, ' ').trim()]; });
+export function drawsOutline(body: string): boolean {
+  let style = 'none', width = 'medium', color = 'auto';
+  const STYLE = /^(none|hidden|auto|dotted|dashed|solid|double|groove|ridge|inset|outset)$/i, isWidth = (t: string) => LENGTHISH(t) || /^(thin|medium|thick)$/i.test(t);
+  for (const [p, v] of declsOf(body)) {
+    if (p === 'outline') { const t = splitTop(v); style = t.find((x) => STYLE.test(x)) ?? 'none'; width = t.find(isWidth) ?? 'medium'; color = t.find((x) => !STYLE.test(x) && !isWidth(x)) ?? 'auto'; }
+    else if (p === 'outline-style') style = v; else if (p === 'outline-width') width = v; else if (p === 'outline-color') color = v;
+  }
+  return !/^(none|hidden)$/i.test(style) && !isZero(width) && !/^transparent$/i.test(color);
+}
+export function drawsShadow(body: string): boolean {
+  const v = declsOf(body).filter(([p]) => p === 'box-shadow').at(-1)?.[1];
+  return !!v && !/^none$/i.test(v) && splitComma(v).some((layer) => splitTop(layer).some((t) => LENGTHISH(t) && !isZero(t)) && !/(^|\s)transparent(\s|$)/i.test(layer));
+}
+// Fixed artboards that may use ak-lint: fixed-canvas, each a hand-written foundation card; the marker anywhere else fails (1.0.1)
+export const FIXED_CANVAS_FILES = ['components/Cover/preview.html'];
+const RTL_SEL = /\[dir=["']?rtl["']?\]|:dir\(rtl\)/;
+const noDir = (sel: string) => sel.replace(/(?:html|:root)?\[dir=["']?(?:rtl|ltr)["']?\]\s+(?=[.:#[a-z*])/g, '').replace(/\[dir=["']?(?:rtl|ltr)["']?\]|:dir\((?:rtl|ltr)\)/g, '').replace(/\s+/g, ' ').trim();
+// Value of a length expression with every var() replaced by a fixed number of its own, so that "-x" and "x * -1" compare equal. null = not readable.
+export function lengthValue(expr: string): number | null {
+  const ids: string[] = []; let i = 0; // var(--a) → a number that depends on the name only
+  const src = expr.replace(/var\(\s*(--[\w-]+)[^()]*\)/g, (_, n: string) => { let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 99991; ids.push(n); return String(1000 + h / 7); }).replace(/(\d)(%|[a-z]+)(?![\w(])/gi, '$1').replace(/\s+/g, ' ').trim();
+  const ws = () => { while (src[i] === ' ') i++; };
+  const atom = (): number => { ws(); const neg = src[i] === '-' ? (i++, -1) : 1; ws();
+    const fn = /^(calc|min|max|clamp)?\(/.exec(src.slice(i));
+    if (fn) { i += fn[0].length; const args = [sum()]; ws(); while (src[i] === ',') { i++; args.push(sum()); ws(); } if (src[i++] !== ')') return NaN;
+      return neg * (fn[1] === 'min' ? Math.min(...args) : fn[1] === 'max' ? Math.max(...args) : fn[1] === 'clamp' ? Math.max(args[0], Math.min(args[1], args[2])) : args[0]); }
+    const n = /^\d*\.?\d+/.exec(src.slice(i)); if (!n) return NaN; i += n[0].length; return neg * Number(n[0]); };
+  const product = (): number => { let v = atom(); for (;;) { ws(); if (src[i] === '*') { i++; v *= atom(); } else if (src[i] === '/') { i++; v /= atom(); } else return v; } };
+  function sum(): number { let v = product(); for (;;) { ws(); if (src[i] === '+') { i++; v += product(); } else if (src[i] === '-') { i++; v -= product(); } else return v; } }
+  const v = sum(); ws(); return i === src.length && Number.isFinite(v) ? v : null;
+}
+const mirrors = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => { const p = lengthValue(x), q = lengthValue(b[i]); return p !== null && q !== null && Math.abs(p + q) < 1e-6; });
 export function lintCss(file: string, css: string) {
   const fails: string[] = [];
-  const fixedCanvas = /ak-lint:\s*fixed-canvas/.test(css);
+  const canvasNote = /\/\*\s*ak-lint:\s*fixed-canvas\b([^*]*)\*\//.exec(css);
+  const fixedCanvas = !!canvasNote && FIXED_CANVAS_FILES.includes(file) && /[A-Za-z]{3,}/.test(canvasNote[1]);
+  if (canvasNote && !FIXED_CANVAS_FILES.includes(file)) fails.push(`${file}: ak-lint: fixed-canvas is only for the foundation artboards in FIXED_CANVAS_FILES (source/checks.ts)`);
+  else if (canvasNote && !fixedCanvas) fails.push(`${file}: ak-lint: fixed-canvas comment without a reason (a word of 3+ letters)`);
   const blank = (s: string) => s.replace(/[^\n]/g, ' '); // keeps offsets, so line numbers stay right
   const body = css.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/@import[^;]+;/g, blank).replace(/url\([^)]*\)/g, (m) => 'url()' + blank(m.slice(5))) /* content round 2 (DTC-04): keep an empty url() so the shorthand lint sees the image slot */
     .replace(/"[^"\n]*"|'[^'\n]*'/g, (s) => s[0] + blank(s.slice(1, -1)) + s[0]); // string contents (content, attribute values) are not values
   const lineOf = (i: number) => body.slice(0, i).split('\n').length;
   const stack: string[] = []; // enclosing preludes (selectors, @media, @keyframes)
-  const translates: { line: number; key: string; kind: 'keyframes' | 'class' }[] = [];
-  const dirRules: string[] = []; const keyframes = new Set<string>();
+  const rawStack: string[] = []; // the same preludes with their attribute values ([dir="rtl"])
+  // A horizontal offset (translate, shadow) and its RTL twin (1.0.1): the twin has the same selector with an RTL condition, the same property, conditions
+  // that the first rule has too, and the negated offsets. For @keyframes x the twin is @keyframes x-rtl, used by an RTL rule.
+  type Offset = { line: number; prop: string; xs: string[]; sels: string[]; ctx: string[] };
+  const offsets: Offset[] = [], rtlOffsets: Offset[] = [], rtlAnimations: string[] = [];
+  const kfOffsets = new Map<string, { line: number; xs: string[] }>();
   const PHYS_COMMENT = /\/\*\s*ak-lint:\s*physical\b[^*]*\*\//g;
   const boundPhys = new Set<number>(); // offsets of ak-lint: physical comments that directly follow a declaration
   const decl = (raw: string, at: number, end: number) => {
@@ -203,7 +263,7 @@ export function lintCss(file: string, css: string) {
     if (/\b(rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\(/.test(v)) fails.push(`${L} raw color function`);
     if (!NON_COLOR_PROPS.test(prop) && NAMED_RE.test(v)) fails.push(`${L} named color in ${prop}`);
     const units = v.match(new RegExp(`(?<![\\w-])-?\\d*\\.?\\d+(${LEN_UNITS})\\b`, 'gi')) || [];
-    for (const u of units) if (parseFloat(u) !== 0 && !(fixedCanvas && /(px|em)$/.test(u))) fails.push(`${L} raw length/duration ${u}`);
+    for (const u of units) if (parseFloat(u) !== 0 && !(fixedCanvas && /(px|\dem)$/.test(u))) fails.push(`${L} raw length/duration ${u}`);
     for (const a of v.match(/(?<![\w-])-?\d*\.?\d+(deg|grad|rad|turn)\b/g) || []) {
       const deg = /turn$/.test(a) ? parseFloat(a) * 360 : /grad$/.test(a) ? parseFloat(a) * 0.9 : /rad$/.test(a) ? parseFloat(a) * 180 / Math.PI : parseFloat(a);
       if (Math.abs(deg % 45) > 1e-9) fails.push(`${L} raw angle ${a} (only orientation steps of 45deg)`);
@@ -252,10 +312,13 @@ export function lintCss(file: string, css: string) {
     if (after && !physicalOk) fails.push(`${L} ak-lint: physical comment without a reason (a word of 3+ letters)`);
     if (physicalOk && !phys.length && !tx.some((x) => !isZero(x))) fails.push(`${L} ak-lint: physical comment exempts nothing in this declaration (it binds to the declaration it follows on the same line)`);
     if (!physicalOk) fails.push(...phys);
-    if (!physicalOk && tx.some((x) => !isZero(x)) && !DIR_SEL.test(stack.join(' '))) {
-      const kf = stack.find((p) => /^@keyframes\s/.test(p));
-      if (kf) translates.push({ line, key: kf.replace(/^@keyframes\s+/, '').trim(), kind: 'keyframes' });
-      else { const sel = stack.filter((p) => !p.startsWith('@')).at(-1) ?? ''; const cls = (sel.split(',')[0].match(/\.[a-z][\w-]*/gi) ?? []).at(-1) ?? sel; translates.push({ line, key: cls, kind: 'class' }); }
+    const sels = splitComma(rawStack.filter((p) => !p.startsWith('@')).at(-1) ?? '').map((x) => x.trim()), isRtl = sels.every((x) => RTL_SEL.test(x));
+    if (isRtl && /^animation(-name)?$/.test(prop)) rtlAnimations.push(value);
+    const kf = stack.find((p) => /^@keyframes\s/.test(p))?.replace(/^@keyframes\s+/, '').trim();
+    if (!physicalOk && tx.some((x) => !isZero(x))) {
+      const xs = tx.map((x) => x.trim());
+      if (kf) { const k = kfOffsets.get(kf); if (k) k.xs.push(...xs); else kfOffsets.set(kf, { line, xs }); }
+      else (isRtl ? rtlOffsets : offsets).push({ line, prop, xs, sels, ctx: rawStack.filter((p) => p.startsWith('@')) });
     }
     // audit 2, T-07: unitless raw values in properties that have tokens
     if (/^(font-weight|line-height|z-index)$/.test(prop) && /^-?\d*\.?\d+\s*(!important)?$/.test(v.trim()) && !fixedCanvas && !(prop === 'z-index' && /^0\b/.test(v.trim()))) fails.push(`${L} raw ${prop} ${v.trim()}`);
@@ -268,18 +331,20 @@ export function lintCss(file: string, css: string) {
     if (t === '{') {
       const text = (pending?.text ?? '').replace(/\s+/g, ' ').trim(), at = pending?.at ?? m.index;
       if (/^@(media|container)/.test(text) && new RegExp(`(?<![\\w-])\\d*\\.?\\d+(${LEN_UNITS})\\b`, 'i').test(text.replace(/(?<![\w-])0(px|em|rem)?\b/g, ''))) fails.push(`${file}:${lineOf(at)} raw breakpoint in ${text.split(/\s/)[0]} (use {bp-*} placeholders)`);
-      if (/^@keyframes\s/.test(text)) keyframes.add(text.replace(/^@keyframes\s+/, '').trim());
-      if (DIR_SEL.test(text)) dirRules.push(text);
-      stack.push(text); pending = null; continue;
+      stack.push(text); rawStack.push(css.slice(at, m.index).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\s+/g, ' ').trim()); pending = null; continue;
     }
-    if (t === '}' || t === ';') { if (pending) decl(pending.text, pending.at, m.index); pending = null; if (t === '}') stack.pop(); continue; }
+    if (t === '}' || t === ';') { if (pending) decl(pending.text, pending.at, m.index); pending = null; if (t === '}') { stack.pop(); rawStack.pop(); } continue; }
     pending = { text: t, at: m.index + (t.length - t.trimStart().length) };
   }
   if (pending) decl(pending.text, pending.at, body.length);
-  for (const x of translates) {
-    const whole = new RegExp(`${x.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`); // whole class name, not a prefix (D-10 round-3 review fixes, DT3-03)
-    const twin = x.kind === 'keyframes' ? x.key.endsWith('-rtl') || keyframes.has(`${x.key}-rtl`) : dirRules.some((r) => whole.test(r));
-    if (!twin) fails.push(`${file}:${x.line} horizontal translate or shadow offset without an RTL twin (${x.kind === 'keyframes' ? `@keyframes ${x.key}-rtl` : `a [dir="rtl"] rule for ${x.key}`})`);
+  for (const x of offsets) for (const sel of x.sels) {
+    const twin = rtlOffsets.some((r) => r.prop === x.prop && r.sels.some((q) => noDir(q) === noDir(sel)) && r.ctx.every((c) => x.ctx.includes(c)) && mirrors(x.xs, r.xs));
+    if (!twin) fails.push(`${file}:${x.line} horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for ${sel})`);
+  }
+  for (const [name, k] of kfOffsets) if (!name.endsWith('-rtl')) {
+    const t = kfOffsets.get(`${name}-rtl`);
+    if (!t || !mirrors(k.xs, t.xs)) fails.push(`${file}:${k.line} horizontal translate or shadow offset without an RTL twin (@keyframes ${name}-rtl with the negated offsets)`);
+    else if (!rtlAnimations.some((v) => new RegExp(`(?<![\\w-])${name}-rtl(?![\\w-])`).test(v))) fails.push(`${file}:${k.line} @keyframes ${name}-rtl is not used by any :dir(rtl) or [dir="rtl"] rule`);
   }
   for (const m of css.matchAll(PHYS_COMMENT)) if (!boundPhys.has(m.index!)) fails.push(`${file}:${css.slice(0, m.index).split('\n').length} ak-lint: physical comment does not directly follow a declaration on the same line`);
   return fails;
@@ -293,10 +358,12 @@ export function lintCss(file: string, css: string) {
 // "pointer-events" ("pointer events"), Angular's "$event", and in code files (.ts/.tsx/.js/.mjs) the identifier "event" before . : ) , and the DOM
 // type "Event" after < : | (e.g. "event.preventDefault()", "(event: Event)", "output<Event>()"). "bookmark", "KeyboardEvent", "addEventListener" are
 // not hits (no word boundary). The noun "reservation(s)" is always a hit. The verb "reserve" is a hit only in a booking sense (1.0.1, K-04: RESERVE_RE):
-// "reserve a table", "reserve your seat", "your room is reserved", "Reserve now" or a bare "Reserve" label; the generic senses are not ("reserve space for
-// the image", "All rights reserved", "red is reserved for status").
+// "reserve a table", "reserve your seat", "your room is reserved", "table reserved for 8 PM", "Reserve now" or a bare "Reserve" label, in an accessible name
+// too; the generic senses are not ("reserve space for the image", "All rights reserved", "red is reserved for status").
 // Arabic: matched after normalisation (marks and tatweel removed; أ إ آ ٱ → ا; ى → ي; word-final ه → ة), with stacked proclitics (و/ف, then ب/ل/ك,
 // then ال/لل) on nouns and the future/person prefixes (س, then ي/ت/ن/ا) on the verb stems; any suffix.
+// Attributes that a reader or a screen reader is given as text; shared by the copy gate and the reserve rule (1.0.1)
+export const COPY_ATTRS = 'aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|aria-braillelabel|aria-brailleroledescription|title|placeholder|alt|value|label';
 export const DOMAIN_TERMS_EN = ['book', 'books', 'booked', 'booking', 'bookings', 'rebook', 'venue', 'venues', 'hall', 'halls', 'guest', 'guests', 'wedding', 'weddings',
   'event', 'events', 'catering', 'buffet', 'buffets', 'banquet', 'banquets', 'ceremony', 'ceremonies', 'rsvp', 'rsvps', 'attendee', 'attendees', 'hospitality',
   'reservation', 'reservations', 'capacity', 'capacities', 'availability', 'availabilities', 'cancellation', 'cancellations', 'per unit',
@@ -314,12 +381,17 @@ export const normAr = (s: string) => s.replace(/\p{M}/gu, '').replace(/\u0640/g,
 const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
 const AR_PRE_NOUN = '[وف]?[بلك]?(?:ال|لل)?', AR_PRE_DEF = '[وف]?[بلك]?(?:ال|لل)', AR_PRE_VERB = '[وف]?س?[يتنا]';
 const BOOKABLE = '(?:tables?|rooms?|seats?|spots?|places?|slots?|desks?|dates?|tickets?|appointments?|beds?|cars?|courts?|stays?|tours?|sessions?|spaces?)';
+const IS_RESERVED = '(?:(?:is|are|was|were|has\\s+been|have\\s+been)\\s+)?(?:now\\s+|already\\s+)?reserved';
+// "reserved for status" is generic; "reserved for 8 PM", "for tonight", "for 14 March", "for you" or "for two people" is a booking (1.0.1)
+const WHEN_OR_WHO = '(?:you|me|us|him|them|tonight|today|tomorrow|now|noon|midnight|(?:this|next|the)\\s+(?:morning|afternoon|evening|night|weekend|week|month)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|\\d{1,2}(?::\\d{2})?\\s*[ap]\\.?m|\\d{1,2}:\\d{2}|\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|(?:jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+\\d|(?:\\d+|one|two|three|four|five|six)\\s+(?:people|persons|adults|nights?|hours?))';
 const RESERVE_RE = new RegExp([
-  `(?<![\\p{L}\\p{N}_-])(?:pre-?)?reserv(?:e|es|ed|ing)\\s+(?:an?|the|your|my|our|their|his|her|this|that|another|\\d+|one|two|three|four|five|six)\\s+(?:[\\p{L}\\p{N}-]+\\s+){0,2}?${BOOKABLE}(?![\\p{L}\\p{N}_-])`, // reserve a (quiet corner) table
+  `(?<![\\p{L}\\p{N}_-])(?!reserv(?:e|es|ed|ing)\\s+(?:an?|the)\\s+spaces?\\s+for\\s+(?!${WHEN_OR_WHO}))(?:pre-?)?reserv(?:e|es|ed|ing)\\s+(?:an?|the|your|my|our|their|his|her|this|that|another|\\d+|one|two|three|four|five|six)\\s+(?:[\\p{L}\\p{N}-]+\\s+){0,2}?${BOOKABLE}(?![\\p{L}\\p{N}_-])`, // reserve a (quiet corner) table; not "reserve the space for the image"
   `(?<![\\p{L}\\p{N}_-])reserv(?:e|es|ed|ing)\\s+(?:tables|rooms|seats|spots|places|slots|desks|tickets|appointments)(?![\\p{L}\\p{N}_-])`, // reserve tables
-  `(?<![\\p{L}\\p{N}_-])${BOOKABLE}\\s+(?:(?:is|are|was|were|has\\s+been|have\\s+been)\\s+)?(?:now\\s+|already\\s+)?reserved(?!\\s+for\\b)(?![\\p{L}\\p{N}_-])`, // your table is reserved
+  `(?<![\\p{L}\\p{N}_-])${BOOKABLE}\\s+${IS_RESERVED}(?:(?!\\s+for\\b)|(?=\\s+for\\s+${WHEN_OR_WHO}))(?![\\p{L}\\p{N}_-])`, // the table is reserved; table reserved for 8 PM, for tonight, for you
+  `(?<![\\p{L}\\p{N}_-])(?:your|my|our|their|his|her)\\s+(?:[\\p{L}\\p{N}-]+\\s+){0,2}?${BOOKABLE}\\s+${IS_RESERVED}(?![\\p{L}\\p{N}_-])`, // your room is reserved for (anything)
   '(?<![\\p{L}\\p{N}_-])reserve\\s+(?:now|online|today)(?![\\p{L}\\p{N}_-])', // reserve now
   '(?<=>\\s*)reserved?(?=\\s*<)', // a label or status that is only "Reserve" or "Reserved"
+  `(?<=\\s(?:${COPY_ATTRS})\\s*=\\s*(?:"\\s*|'\\s*|))reserved?(?=\\s*(?:["'>]|\\s))(?!\\s+[\\p{L}])`, // the same as an accessible name or a button value
 ].join('|'), 'giu');
 const DOMAIN_RE: [string, RegExp, 'en' | 'ar'][] = [
   ['reserve (booking sense)', RESERVE_RE, 'en'],
@@ -346,34 +418,125 @@ export function domainTermHits(file: string, text: string): string[] {
 // glossary row allows ("Refresh", "New request") or that is wrong only in context ("Create") is still a hit: it passes only where
 // source/copy-exceptions.json lists that card, term and exact text with a reason. There is no term-wide allow-list.
 export type CopyTerm = [term: string, re: RegExp];
-export type CopyException = { file: string; term: string; text: string; count: number; reason: string };
+// in = a class of an element around the place ("ak-pagehead__actions"), so the same words in another region of the card are still a hit
+export type CopyException = { file: string; term: string; text: string; in: string; count: number; reason: string };
 export function bannedCopy(glossary: string): CopyTerm[] {
   const rows = glossary.split('\n').filter((l) => /^\| /.test(l) && !/Concept|---/.test(l));
   // capitalised terms, Arabic terms and lowercase phrases; single lowercase words (order, user, job) are review-only because they occur inside allowed names
   const terms = rows.flatMap((l) => (l.split('|')[4] ?? '').split(/[,/]/)).map((t) => t.replace(/\(.*?\)/g, '').trim()).filter((t) => /^[A-Z][A-Za-z ]+$/.test(t) || /[\u0600-\u06FF]/.test(t) || /^[a-z]+ [a-z ]+$/.test(t));
   return [...[...new Set(terms)].map((t): CopyTerm => [t, new RegExp(`(?<![A-Za-z])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)]),
-    ['Deposit', /\bDeposit\b/], ['العربون', /العربون/], ['Are you sure', /Are you sure/i], ['OK', /^OK$/], ['Visa', /\bVisa\b/], ['Mastercard', /Mastercard/], ['WhatsApp', /WhatsApp/], ['واتساب', /واتساب/], ['ادفع', /ادفع /], ['Create request', /Create request/]];
+    ['Deposit', /\bDeposit\b/], ['العربون', /العربون/], ['Are you sure', /Are you sure/i], ['OK', /^OK$/], ['Visa', /\bVisa\b/], ['Mastercard', /Mastercard/], ['WhatsApp', /WhatsApp/], ['واتساب', /واتساب/], ['ادفع', /ادفع(?!\p{L})/u], ['Create request', /Create request/]];
 }
-// What a reader or a screen reader is given: every text run between tags and every aria-label, title, placeholder, alt and value attribute, with its line
-export function copySegments(html: string): { line: number; text: string }[] {
-  const t = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, blankOut); const out: { line: number; text: string }[] = [];
-  const push = (raw: string, at: number) => { const text = raw.replace(/\s+/g, ' ').trim(); if (text) out.push({ line: t.slice(0, at).split('\n').length, text }); };
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ensp: ' ', emsp: ' ', thinsp: ' ', shy: '', zwj: '', zwnj: '', lrm: '', rlm: '', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘' };
+export const decodeEntities = (s: string) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));?/gi, (m, hex, dec, name) => { const c = hex ? parseInt(hex, 16) : dec ? +dec : -1;
+  return c >= 0 ? (c === 0xad || (c >= 0x200b && c <= 0x200f) ? '' : c <= 0x10ffff ? String.fromCodePoint(c) : m) : ENTITIES[name.toLowerCase()] ?? m; });
+// What a reader or a screen reader is given: every text run between tags and every text attribute (COPY_ATTRS; double, single or no quotes), decoded, with its line
+// and the classes of the elements around it (classes). A label that markup splits ("Log<br>in") is also given as one text, with the runs it joins (runs).
+export type CopySegment = { line: number; text: string; classes: string[]; runs: string[] };
+export function copySegments(html: string): CopySegment[] {
+  const t = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, blankOut); const out: CopySegment[] = [];
+  // the classes of the open elements after each tag; the cards are written by the build, so every element that is not void is closed
+  const marks: { at: number; open: string[] }[] = [{ at: -1, open: [] }]; let open: { tag: string; cls: string }[] = [];
+  for (const m of t.matchAll(/<(\/?)([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi)) { const tag = m[2].toLowerCase();
+    if (m[1]) { const i = open.map((x) => x.tag).lastIndexOf(tag); if (i >= 0) open = open.slice(0, i); }
+    else if (!/\/$/.test(m[3]) && !/^(area|br|col|hr|img|input|link|meta|source|track|wbr)$/.test(tag)) open = [...open, { tag, cls: /\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(m[3])?.slice(1).find(Boolean) ?? '' }];
+    marks.push({ at: m.index! + m[0].length, open: open.flatMap((x) => x.cls.split(/\s+/)).filter(Boolean) }); }
+  const around = (at: number) => { let lo = 0, hi = marks.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (marks[mid].at <= at) lo = mid; else hi = mid - 1; } return marks[lo].open; };
+  const norm = (raw: string) => decodeEntities(raw).replace(/\s+/g, ' ').trim();
+  const push = (raw: string, at: number, runs: string[] = []) => { const text = norm(raw); if (text) out.push({ line: t.slice(0, at).split('\n').length, text, classes: around(at), runs }); };
   for (const m of t.matchAll(/(?<=^|>)[^<>]+(?=<|$)/g)) push(m[0], m.index! + m[0].search(/\S|$/));
-  for (const m of t.matchAll(/\s(?:aria-label|title|placeholder|alt|value)="([^"]*)"/g)) push(m[1], m.index! + 1);
+  for (const m of t.matchAll(new RegExp(`\\s(?:${COPY_ATTRS})\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\`]+))`, 'gi'))) push(m[1] ?? m[2] ?? m[3] ?? '', m.index! + 1);
+  for (const m of t.matchAll(/<(button|a|label|summary|option|legend|figcaption|h[1-6]|p)(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/gi)) if (m[2].includes('<')) {
+    const runs = m[2].split(/<[^>]*>/).map(norm).filter(Boolean); if (runs.length > 1) push(runs.join(' '), m.index! + m[0].indexOf('>') + 1, runs); }
   return out;
 }
-export function copyTermHits(file: string, html: string, terms: CopyTerm[]): { file: string; line: number; term: string; text: string }[] {
-  return copySegments(html).flatMap((s) => terms.filter(([, re]) => re.test(s.text)).map(([term]) => ({ file, line: s.line, term, text: s.text })));
+export function copyTermHits(file: string, html: string, terms: CopyTerm[]): { file: string; line: number; term: string; text: string; classes: string[] }[] {
+  // a joined label is a hit only for a term that none of its runs shows alone (those are hits already)
+  return copySegments(html).flatMap((s) => terms.filter(([, re]) => re.test(s.text) && !s.runs.some((r) => re.test(r))).map(([term]) => ({ file, line: s.line, term, text: s.text, classes: s.classes })));
 }
 export function copyGate(cards: [file: string, html: string][], terms: CopyTerm[], exceptions: CopyException[]): string[] {
-  const fails: string[] = [], key = (x: { file: string; term: string; text: string }) => JSON.stringify([x.file, x.term, x.text]);
+  const fails: string[] = [], key = (x: { file: string; term: string; text: string }, region: string) => JSON.stringify([x.file, x.term, x.text, region]);
   const allowed = new Map<string, CopyException>(), seen = new Map<string, number>();
-  for (const x of exceptions) { const at = `source/copy-exceptions.json: ${x.file} "${x.term}" in "${x.text}"`;
+  for (const x of exceptions) { const at = `source/copy-exceptions.json: ${x.file} "${x.term}" in "${x.text}"`, k = key(x, x.in);
+    if (!/^[\w-]+$/.test(x.in ?? '')) fails.push(`${at}: an exception needs "in", one class of an element around the place`);
     if (!x.reason || x.reason.trim().length < 15) fails.push(`${at}: an exception needs a reason`);
-    if (allowed.has(key(x))) fails.push(`${at}: listed twice`);
-    allowed.set(key(x), x); }
-  for (const h of cards.flatMap(([f, html]) => copyTermHits(f, html, terms))) { seen.set(key(h), (seen.get(key(h)) ?? 0) + 1);
-    if (!allowed.has(key(h))) fails.push(`${h.file}:${h.line}: banned copy "${h.term}" in "${h.text}" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json`); }
-  for (const [k, x] of allowed) { const n = seen.get(k) ?? 0; if (n !== x.count) fails.push(`source/copy-exceptions.json: ${x.file} "${x.term}" in "${x.text}": ${n === 0 ? 'stale exception, nothing matches it' : `expected ${x.count} place(s), found ${n}`}`); }
+    if (!Number.isInteger(x.count) || x.count < 1) fails.push(`${at}: count must be a whole number of 1 or more`);
+    if (allowed.has(k)) fails.push(`${at}: listed twice`);
+    allowed.set(k, x); }
+  for (const h of cards.flatMap(([f, html]) => copyTermHits(f, html, terms))) { const k = h.classes.map((c) => key(h, c)).find((x) => allowed.has(x)); if (k) seen.set(k, (seen.get(k) ?? 0) + 1);
+    else fails.push(`${h.file}:${h.line}: banned copy "${h.term}" in "${h.text}" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json`); }
+  for (const [k, x] of allowed) { const n = seen.get(k) ?? 0; if (n === 0 || n !== x.count) fails.push(`source/copy-exceptions.json: ${x.file} "${x.term}" in "${x.text}": ${n === 0 ? 'stale exception, nothing matches it' : `expected ${x.count} place(s) inside .${x.in}, found ${n}`}`); }
   return fails;
+}
+// The approval that a document states for the last approved release: version, date and decision come from one record (LAST_RELEASE in model.ts)
+export const approvalText = (r: { version: string; date: string; decision: string }) => `APPROVED by the owner ${r.date} (${r.decision})`;
+
+// ───────────────────────── export gates (1.0.1)
+// One layer of a CSS box-shadow as numbers (px); the only place that reads a shadow string. Throws instead of exporting a value that is not a number.
+export type ShadowLayer = { color: string; x: number; y: number; blur: number; spread: number; inset: boolean };
+export function shadowLayers(css: string): ShadowLayer[] {
+  if (css.trim() === 'none') return [];
+  return splitComma(css).map((layer) => {
+    const t = splitTop(layer), color = t.filter((x) => /^rgba?\(/.test(x)), len = t.filter((x) => !/^rgba?\(/.test(x) && x !== 'inset'), n = len.map((x) => /^-?\d*\.?\d+(px)?$/.test(x) ? parseFloat(x) : NaN);
+    if (color.length !== 1 || n.length < 2 || n.length > 4 || n.some((x) => !Number.isFinite(x))) throw new Error(`shadow layer cannot be read: "${layer.trim()}" in "${css}"`);
+    const [x, y, blur = 0, spread = 0] = n; return { color: color[0], x, y, blur, spread, inset: t.includes('inset') };
+  });
+}
+
+// DTCG sets: every alias must resolve in every mode × density combination to a token of the same type, without a cycle, and no value may hold null or a
+// number that is not finite. sets = base, modes and densities as the files are written (a later set overrides an earlier one, as the resolver does).
+type Tree = { [k: string]: any };
+const dtcgTokens = (tree: Tree, path: string[] = [], out = new Map<string, Tree>()) => { for (const [k, v] of Object.entries(tree)) if (!k.startsWith('$') && v && typeof v === 'object') { if ('$value' in v) out.set([...path, k].join('.'), v); else dtcgTokens(v, [...path, k], out); } return out; };
+export function dtcgProblems(base: Tree, modes: Record<string, Tree>, densities: Record<string, Tree>): string[] {
+  const fails = new Set<string>();
+  const flat = (v: unknown): unknown[] => Array.isArray(v) ? v.flatMap(flat) : v && typeof v === 'object' ? Object.values(v).flatMap(flat) : [v];
+  for (const [m, ms] of Object.entries(modes)) for (const [d, ds] of Object.entries(densities)) {
+    const all = new Map([...dtcgTokens(base), ...dtcgTokens(ms), ...dtcgTokens(ds)]);
+    const refs = (t: Tree) => flat(t.$value).filter((x): x is string => typeof x === 'string').map((x) => /^\{(.+)\}$/.exec(x)?.[1]).filter((x): x is string => !!x);
+    const done = new Set<string>();
+    const visit = (name: string, chain: string[]) => {
+      if (chain.includes(name)) { fails.add(`DTCG (${m}, ${d}): alias cycle ${[...chain.slice(chain.indexOf(name)), name].join(' → ')}`); return; }
+      if (done.has(name)) return; const t = all.get(name)!;
+      for (const r of refs(t)) { const to = all.get(r);
+        if (!to) fails.add(`DTCG (${m}, ${d}): ${name} → ${r} does not exist`);
+        else { if (typeof t.$value === 'string' && to.$type !== t.$type) fails.add(`DTCG (${m}, ${d}): ${name} (${t.$type}) → ${r} (${to.$type}) has another type`); visit(r, [...chain, name]); } }
+      done.add(name); };
+    for (const [name, t] of all) { if (flat(t.$value).some((x) => x === null || x === undefined || (typeof x === 'number' && !Number.isFinite(x)))) fails.add(`DTCG (${m}, ${d}): ${name} has an empty or non-finite value`); visit(name, []); }
+  }
+  return [...fails];
+}
+// token-map.csv rows against the written sets: the path must be a token in the base set or in every mode (or density) set, and an extension field must exist there
+export function mapRowProblem(path: string, field: string, base: Tree, modes: Record<string, Tree>, densities: Record<string, Tree>): string | null {
+  const at = (t: Tree) => path.split('.').reduce<any>((o, k) => o?.[k], t), isTok = (t: any) => t && typeof t === 'object' && '$value' in t;
+  const b = at(base), hits = isTok(b) ? [b] : [modes, densities].map((g) => Object.values(g).map(at)).find((g) => g.length && g.every(isTok));
+  if (!hits) return `dtcg_path ${path} is not a token in the DTCG sets`;
+  return field && !hits.every((t: any) => t.$extensions?.['com.ak-core']?.[field] !== undefined) ? `dtcg_extension ${field} does not exist on ${path}` : null;
+}
+// A ts_key is a whole TypeScript member expression ("breakpoints['2xl']", not "breakpoints.2xl") that resolves in the exported objects
+export const tsMember = (seg: string) => /^[A-Za-z_$][\w$]*$/.test(seg) ? `.${seg}` : `['${seg}']`;
+export function tsKeyProblem(key: string, root: Tree): string | null {
+  if (!/^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\['[^'\\]+'\]|\[(?:mode|density)\])*$/.test(key)) return `ts_key ${key} is not a valid TypeScript expression`;
+  const parts = [...key.replace('[mode]', "['light']").replace('[density]', "['default']").matchAll(/\['([^']+)'\]|([A-Za-z_$][\w$]*)/g)].map((m) => m[1] ?? m[2]);
+  return parts.reduce<any>((o, k) => o?.[k], root) === undefined ? `ts_key ${key} does not resolve in exports/expo/theme.ts` : null;
+}
+
+// Preview cards: what the CSS lint must read (the template when there is one, also one that has never been built) and cards without a source
+export const HAND_WRITTEN_CARDS = ['ColorRoles', 'Cover', 'DataViz', 'TypeSpecimen'];
+export function cardSources(templates: string[], cards: string[], handWritten: string[] = HAND_WRITTEN_CARDS): { lint: string[]; fails: string[] } {
+  return { lint: [...new Set([...templates, ...cards])].sort(), fails: [
+    ...cards.filter((c) => !templates.includes(c) && !handWritten.includes(c)).map((c) => `components/${c}: preview.html has no template in source/previews and is not a hand-written foundation card`),
+    ...handWritten.filter((c) => !cards.includes(c)).map((c) => `components/${c}: hand-written foundation card is missing`),
+    ...handWritten.filter((c) => templates.includes(c)).map((c) => `components/${c}: is both hand-written and generated`)] };
+}
+// Inventory rows, cards and guidelines must be the same set, and the approved list may only name components of the approved release
+export function inventoryProblems(inventory: string[], previews: string[], docs: string[]): string[] {
+  const fails: string[] = [], twice = inventory.filter((x, i) => inventory.indexOf(x) !== i);
+  for (const x of twice) fails.push(`source/inventory.ts: ${x} is listed twice`);
+  for (const x of inventory) { if (!previews.includes(x)) fails.push(`source/inventory.ts: ${x} has no preview card`); if (!docs.includes(x)) fails.push(`source/inventory.ts: ${x} has no guideline in source/docs.ts`); }
+  for (const x of previews) if (!inventory.includes(x)) fails.push(`source/previews/${x}.html.tpl has no row in source/inventory.ts`);
+  return fails;
+}
+// Version fields of the platform packages (package.json, and package-lock.json at the top and for the root package) equal VERSION
+export function versionProblems(files: [file: string, json: Tree][], version: string): string[] {
+  return files.flatMap(([f, j]) => [j.version, ...(j.packages ? [j.packages['']?.version] : [])].filter((v) => v !== version).map((v) => `${f}: version ${v} is not ${version} (source/model.ts)`));
 }

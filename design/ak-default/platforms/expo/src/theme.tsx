@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { I18nManager, useColorScheme } from 'react-native';
-import { borderWidth, colors, fontFamilies, fontFamiliesAr, radius, size, space, type, type Mode } from '../../../exports/expo/theme.ts';
+import { borderWidth, borderWidthControl, colors, fontFamilies, fontFamiliesAr, radius, size, space, type, type Mode } from '../../../exports/expo/theme.ts';
 
 type Family = keyof typeof fontFamilies;
 /** Maps a family + weight to the name your font loader registered (e.g. expo-font with per-weight files: "IBMPlexSansArabic_600SemiBold"). */
@@ -8,7 +8,7 @@ export type FontResolver = (family: string, weight: string) => string;
 const defaultFont: FontResolver = (family) => family;
 
 export type AkTheme = {
-  mode: Mode; c: (typeof colors)[Mode]; space: typeof space; radius: typeof radius; size: typeof size; borderWidth: typeof borderWidth; type: typeof type;
+  mode: Mode; c: (typeof colors)[Mode]; space: typeof space; radius: typeof radius; size: typeof size; borderWidth: Record<keyof typeof borderWidth, number>; type: typeof type;
   lang: 'ar' | 'en'; dir: 'rtl' | 'ltr'; font: FontResolver;
 };
 const Ctx = createContext<AkTheme | null>(null);
@@ -26,7 +26,7 @@ export function AkThemeProvider({ children, highContrast = false, lang = 'ar', m
   const mode: Mode = forced ?? (scheme === 'dark' ? (highContrast ? 'hc-dark' : 'dark') : highContrast ? 'hc' : 'light');
   const dir: 'rtl' | 'ltr' = lang === 'ar' ? 'rtl' : 'ltr';
   if (__DEV__ && (dir === 'rtl') !== I18nManager.isRTL) console.warn(`AK Default: lang=${lang} but I18nManager.isRTL=${I18nManager.isRTL}; call I18nManager.forceRTL and reload.`);
-  const value = useMemo<AkTheme>(() => ({ mode, c: colors[mode], space, radius, size, borderWidth, type, lang, dir, font }), [mode, lang, dir, font]);
+  const value = useMemo<AkTheme>(() => ({ mode, c: colors[mode], space, radius, size, borderWidth: { ...borderWidth, control: borderWidthControl[mode] }, type, lang, dir, font }), [mode, lang, dir, font]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 export function useAkTheme(): AkTheme { const t = useContext(Ctx); if (!t) throw new Error('Wrap the app in <AkThemeProvider>'); return t; }

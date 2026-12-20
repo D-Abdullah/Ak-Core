@@ -5,9 +5,9 @@ import { MEDIA_QUERY } from './media-grammar.ts';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as M from './model.ts';
-import { resolve, runContrast, runViz, runTiers, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT, bannedCopy, copyGate } from './checks.ts';
+import { resolve, runContrast, runViz, runTiers, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT, bannedCopy, copyGate, drawsOutline, drawsShadow, shadowLayers, dtcgProblems, mapRowProblem, tsMember, tsKeyProblem, cardSources, inventoryProblems, versionProblems, approvalText } from './checks.ts';
 import * as I from './icons.ts';
-import { INVENTORY } from './inventory.ts';
+import { INVENTORY, APPROVED_COMPONENTS } from './inventory.ts';
 import { DOCS, FC, FC_DEFAULT } from './docs.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -20,14 +20,16 @@ const J = (o: unknown) => JSON.stringify(o, null, 1);
 const contrast = runContrast(), viz = runViz(), tiers = runTiers();
 const coverageFails = contrastCoverage(Object.keys(M.SEM).filter((k) => k.startsWith('color-'))); // content round 2 (Codex P1-01)
 const lintFails: string[] = [];
-for (const comp of readdirSync(join(OUT, 'components'), { withFileTypes: true })) {
-  const f = join(OUT, 'components', comp.name, 'preview.html');
-  if (!comp.isDirectory() || !existsSync(f)) continue;
+// every template, also one that was never built (1.0.1), and every card; a card without a source fails
+const TEMPLATES = readdirSync(join(HERE, 'previews')).filter((f) => f.endsWith('.html.tpl')).map((f) => f.replace('.html.tpl', '')).sort();
+const CARD_SOURCES = cardSources(TEMPLATES, readdirSync(join(OUT, 'components')).filter((c) => existsSync(join(OUT, 'components', c, 'preview.html'))));
+lintFails.push(...CARD_SOURCES.fails, ...inventoryProblems(INVENTORY.map((r) => r.name), TEMPLATES, Object.keys(DOCS)));
+for (const name of CARD_SOURCES.lint) {
   // round 4 (T-11c/d): lint the template source when there is one (not last build's output), including inline style attributes
-  const tpl = join(HERE, 'previews', `${comp.name}.html.tpl`);
+  const f = join(OUT, 'components', name, 'preview.html'), tpl = join(HERE, 'previews', `${name}.html.tpl`);
   const html = readFileSync(existsSync(tpl) ? tpl : f, 'utf8');
   const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n') + '\n' + [...html.matchAll(/\sstyle="([^"]*)"/g)].map((m) => `.inline { ${m[1]} }`).join('\n');
-  lintFails.push(...lintCss(`components/${comp.name}/preview.html`, (/ak-lint:\s*fixed-canvas/.test(html) ? '/* ak-lint: fixed-canvas */\n' : '') + css));
+  lintFails.push(...lintCss(`components/${name}/preview.html`, css));
 }
 
 // ───────────────────────── DTCG path mapping (flat name → path); CSS var = "--" + path.join("-")
@@ -70,8 +72,8 @@ const fluid = M.TYPE.flatMap(([nm, , mn, mx, , , , ar]) => [
   { name: `font-size-${nm}`, value: M.clamp(mn, mx), usage: `Fluid ${nm} on Web (${mn}px @360 → ${mx}px @1440).` },
   { name: `font-size-${nm}-ar`, value: M.clamp(ar[0], ar[1]), usage: `Fluid ${nm} in Arabic (${ar[0]} → ${ar[1]}px).` },
 ]);
-const SAMPLE_EN: Record<string, string> = { display: 'Quiet confidence, precisely set', heading: 'Quarterly request overview', body: 'Every state is designed: default, hover, focus, loading, empty, error.', caption: 'Updated 4 Dec 2026, 14:05', label: 'Email address', overline: '01 — Principles', mono: 'INV-2026-000481 · 3f9c2a7' };
-const SAMPLE_AR: Record<string, string> = { display: 'ثقة هادئة ودقة في التفاصيل', heading: 'نظرة عامة على طلبات الربع', body: 'كل حالة مصممة: الافتراضية، والتمرير، والتركيز، والتحميل، والفراغ، والخطأ.', caption: 'آخر تحديث 4 ديسمبر 2026، 14:05', label: 'البريد الإلكتروني', overline: '01 — المبادئ', mono: 'INV-2026-000481 · 3f9c2a7' };
+const SAMPLE_EN: Record<string, string> = { display: 'Quiet confidence, precisely set', heading: 'Quarterly request overview', body: 'Every state is designed: default, hover, focus, loading, empty, error.', caption: 'Updated 4 Dec 2026, 2:05 PM', label: 'Email address', overline: '01 — Principles', mono: 'INV-2026-000481 · 3f9c2a7' };
+const SAMPLE_AR: Record<string, string> = { display: 'ثقة هادئة ودقة في التفاصيل', heading: 'نظرة عامة على طلبات الربع', body: 'كل حالة مصممة: الافتراضية، والتمرير، والتركيز، والتحميل، والفراغ، والخطأ.', caption: 'آخر تحديث 4 ديسمبر 2026، 2:05 م', label: 'البريد الإلكتروني', overline: '01 — المبادئ', mono: 'INV-2026-000481 · 3f9c2a7' };
 const samp = (nm: string, d: Record<string, string>) => d[Object.keys(d).find((k) => nm.startsWith(k))!];
 const GROUPS: [string, string[]][] = [['Display', ['display-2xl', 'display-xl', 'display-lg']], ['Headings', ['heading-xl', 'heading-lg', 'heading-md', 'heading-sm']], ['Body', ['body-lg', 'body-md', 'body-sm']], ['UI & data', ['caption', 'label', 'overline', 'mono-md']]];
 const TM = Object.fromEntries(M.TYPE.map((t) => [t[0], t]));
@@ -140,8 +142,9 @@ w('tokens.css', `/* AK Default — generated from tokens.json. Layered so that a
 
 // ───────────────────────── base layer (shared by previews and the export)
 const densityVars = (d: M.Density) => Object.keys(M.DENSITY).map((k) => `--${k}: var(--${k}-${d});`).join(' '); // reads the per-density tokens (audit T-16)
-const arRules = M.TYPE.map(([nm, , , , , , , ar]) => `:lang(ar) .${nm}, .${nm}:lang(ar) { font-size: var(--type-${nm}-size-ar); line-height: var(--type-${nm}-line-height-ar); font-weight: var(--type-${nm}-weight-ar); letter-spacing: 0; text-transform: none; }`);
-const fluidRules = M.TYPE.flatMap(([nm]) => [`[data-ak-platform="web"] .${nm} { font-size: var(--font-size-${nm}); }`, `[data-ak-platform="web"] :lang(ar) .${nm}, [data-ak-platform="web"] .${nm}:lang(ar) { font-size: var(--font-size-${nm}-ar); }`]);
+// 1.0.1: the language of the styled element counts, not of an ancestor (:lang() is inherited), so an English part of an Arabic page keeps the Latin metrics
+const arRules = M.TYPE.map(([nm, , , , , , , ar]) => `.${nm}:lang(ar) { font-size: var(--type-${nm}-size-ar); line-height: var(--type-${nm}-line-height-ar); font-weight: var(--type-${nm}-weight-ar); letter-spacing: 0; text-transform: none; }`);
+const fluidRules = M.TYPE.flatMap(([nm]) => [`[data-ak-platform="web"] .${nm} { font-size: var(--font-size-${nm}); }`, `[data-ak-platform="web"] .${nm}:lang(ar) { font-size: var(--font-size-${nm}-ar); }`]);
 // Density (DS-11; D-10 round-3 review fixes, DT3-02 owner rule): APP is always touch density (48 px controls), whatever data-ak-density says, on the
 // APP element and inside it. On Web and Admin an explicit data-ak-density wins; without one the platform default applies (Admin compact,
 // Web default) and both take touch density below 768 px (mobile Web). The QA runner asserts the computed density for every platform × density.
@@ -235,8 +238,8 @@ for (const [f, out] of [['exports/ak-components.css', COMP_CSS.replace(/\/\*[\s\
   const forcedRules = ctxRules.filter((r) => r.ctx.some((c) => /^@media \(forced-colors: active\)$/.test(c)) && r.ctx.every((c) => isLayer(c) || /^@media \(forced-colors: active\)$/.test(c)));
   const plainRules = ctxRules.filter((r) => r.ctx.every(isLayer));
   const resetRules = ctxRules.filter((r) => !r.ctx.some((c) => /^@media \(forced-colors: active\)$/.test(c)));
-  const draws = (body: string) => /(^|;)\s*(outline|box-shadow)\s*:(?!\s*(none|0)\s*(;|$))/.test(body);
-  const outlines = (body: string) => /(^|;)\s*outline\s*:(?!\s*(none|0)\s*(;|$))/.test(body);
+  const draws = (body: string) => drawsOutline(body) || drawsShadow(body); // the declarations are read in checks.ts (1.0.1)
+  const outlines = drawsOutline;
   const has = (rules: { sels: string[]; body: string }[], one: string, ok: (b: string) => boolean) => { const re = new RegExp(`^${one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:focus-visible(::[\\w-]+)?$`);
     return rules.some((r) => ok(r.body) && r.sels.some((x) => re.test(x))); };
   for (const r of resetRules.filter((x) => /(^|;)\s*all:\s*unset/.test(x.body))) for (const one of r.sels.filter((x) => !WRAPPED.has(x))) {
@@ -261,9 +264,9 @@ const demoSh = (m: M.Mode) => Object.entries(demoShadow).filter(([k, v]) => v[m]
 const DEMO_CSS = `/* Brand layer "${DEMO}" — fictional test brand (never ship). Swaps primitives + radius only (shadow tint and light scrim follow its neutral); semantic and component maps are re-bound on the scoped element. */
 [data-ak-brand="${DEMO}"] {\n${demoDiff.map(([k, p]) => `  --${k}: ${p.hex};`).join('\n')}\n  --palette-scrim-light: ${demoScrim};\n${Object.entries(M.DEMO_RADIUS).map(([k, v]) => `  --${k}: ${v};`).join('\n')}\n${brandLD('light', 'dark')}\n${Object.entries(M.COMP).map(([k, [r]]) => `  --${k}: var(--${r});`).join('\n')}\n${demoSh('light')}\n}
 ${(['dark', 'hc', 'hc-dark'] as const).map((m) => `${bSel(m)} {\n${brandSem(m)}\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${v[m]};`).join('\n')}\n}`).join('\n')}
-/* Follows the OS like :root does: system dark via light-dark(), prefers-contrast and forced colors (audit 2, T-02) */
-@media (prefers-color-scheme: dark) { :root:not([data-theme]):not([data-ak-platform="web"]) [data-ak-brand="${DEMO}"]:not([data-theme]) {\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${v.dark};`).join('\n')}\n} }
-@media (prefers-contrast: more) { :root:not([data-theme]) [data-ak-brand="${DEMO}"]:not([data-theme]) {\n${brandLD('hc', 'hc-dark')}\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${v.hc};`).join('\n')}\n} }
+/* Follows the OS like :root does: system dark via light-dark(), prefers-contrast and forced colors (audit 2, T-02); the brand may sit on the root element itself or on any element inside it (1.0.1) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme]):not([data-ak-platform="web"]) [data-ak-brand="${DEMO}"]:not([data-theme]), :root[data-ak-brand="${DEMO}"]:not([data-theme]):not([data-ak-platform="web"]) {\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${v.dark};`).join('\n')}\n} }
+@media (prefers-contrast: more) { :root:not([data-theme]) [data-ak-brand="${DEMO}"]:not([data-theme]), :root[data-ak-brand="${DEMO}"]:not([data-theme]) {\n${brandLD('hc', 'hc-dark')}\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${v.hc};`).join('\n')}\n} }
 @media (forced-colors: active) { [data-ak-brand="${DEMO}"] { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; } }
 `;
 w(`exports/brands/${DEMO}.css`, `/* AK Default ${M.VERSION}. Generated by source/build.ts. */\n${DEMO_CSS}`);
@@ -327,13 +330,16 @@ function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
   const sel = new Set((o.sel ?? '').split(',').filter(Boolean).map(Number));
   const wd = (i: number, style: 'short' | 'long' | 'narrow') => new Intl.DateTimeFormat(LOC[lang], { weekday: style, timeZone: 'UTC' }).format(dUTC(2027, 3, 7 + ((ws + i) % 7))); // 7 Mar 2027 = Sunday
   const full = (d: number) => new Intl.DateTimeFormat(LOC[lang], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dUTC(y, m, d));
+  // one tab stop per grid (roving tabindex, 1.0.1): the focused day, else the first selected day, else today, else the first available day, else the first day
+  const free = (d: number) => d >= 1 && d <= days && !off.has(d);
+  const stop = +o.focus >= 1 && +o.focus <= days ? +o.focus : [...sel].sort((a, b) => a - b).find(free) ?? (free(+o.today) ? +o.today : Array.from({ length: days }, (_, i) => i + 1).find(free) ?? 1);
   const cells: string[] = [];
   for (let i = 0; i < first; i++) cells.push('<td></td>');
   for (let d = 1; d <= days; d++) {
     const a = [`class="ak-cal__day"`, `aria-label="${full(d)}"`];
     if (+o.today === d) a.push('data-today aria-current="date"');
     if (off.has(d)) a.push('aria-disabled="true"'); if (r0 && d > r0 && d < r1) a.push('data-in-range');
-    a.push(sel.has(d) || (+o.focus === d) ? 'tabindex="0"' : 'tabindex="-1"'); if (+o.focus === d) a.push('data-ak-state="focus"');
+    a.push(d === stop ? 'tabindex="0"' : 'tabindex="-1"'); if (+o.focus === d) a.push('data-ak-state="focus"');
     cells.push(`<td${sel.has(d) ? ' aria-selected="true"' : ''}><button type="button" ${a.join(' ')}>${d}</button></td>`);
   }
   while (cells.length % 7) cells.push('<td></td>');
@@ -350,7 +356,7 @@ function localeRows() {
     const tag = l.startsWith('ar') ? `${l}-u-nu-latn` : l; const L: any = new Intl.Locale(l); const wi = L.getWeekInfo?.() ?? L.weekInfo;
     const wd = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 2, 7 + (wi.firstDay % 7))));
     const tz = 'UTC';
-    return { l, week: wd, date: new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeZone: tz }).format(SAMPLE), short: new Intl.DateTimeFormat(tag, { dateStyle: 'short', timeZone: tz }).format(SAMPLE),
+    return { l, tag, week: wd, date: new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeZone: tz }).format(SAMPLE), short: new Intl.DateTimeFormat(tag, { dateStyle: 'short', timeZone: tz }).format(SAMPLE),
       time: new Intl.DateTimeFormat(tag, { timeStyle: 'short', timeZone: tz }).format(SAMPLE), num: new Intl.NumberFormat(tag).format(1234567.89),
       money: new Intl.NumberFormat(tag, { style: 'currency', currency: SAMPLE_CURRENCY }).format(12450),
       hijri: new Intl.DateTimeFormat(`${l}-u-ca-islamic-umalqura${l.startsWith('ar') ? '-nu-latn' : ''}`, { dateStyle: 'medium', timeZone: tz }).format(SAMPLE) };
@@ -358,8 +364,8 @@ function localeRows() {
 }
 const localeTable = () => `<div class="ak-table-wrap" tabindex="0" role="region" aria-label="Intl output per locale"><table class="ak-table caption"><caption class="heading-sm">Intl output for 14 March 2027, 8:00 PM UTC</caption><thead><tr><th scope="col">Locale</th><th scope="col">Week starts</th><th scope="col">Date (medium)</th><th scope="col">Date (short)</th><th scope="col">Time</th><th scope="col" data-numeric>Number</th><th scope="col" data-numeric>Money (sample currency XXX)</th><th scope="col">Hijri (Umm al-Qura)</th></tr></thead><tbody>${localeRows().map((r) => `<tr><th scope="row"><span class="ak-id">${r.l}</span></th><td>${r.week}</td><td><bdi lang="${r.l}">${r.date}</bdi></td><td><bdi lang="${r.l}">${r.short}</bdi></td><td><bdi lang="${r.l}">${r.time}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.num}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.money}</bdi></td><td><bdi lang="${r.l}">${r.hijri}</bdi></td></tr>`).join('')}</tbody></table></div>`;
 const PREVIEWS: string[] = [];
-for (const f of readdirSync(join(HERE, 'previews')).filter((f) => f.endsWith('.html.tpl')).sort()) {
-  const comp = f.replace('.html.tpl', ''); PREVIEWS.push(comp);
+for (const comp of TEMPLATES) {
+  const f = `${comp}.html.tpl`; PREVIEWS.push(comp);
   const src = readFileSync(join(HERE, 'previews', f), 'utf8');
   const marker = src.split('\n')[0];
   if (!marker.startsWith('<!-- @dsCard')) lintFails.push(`${f}: first line must be the @dsCard marker`);
@@ -397,7 +403,7 @@ const INV = Object.fromEntries(INVENTORY.map((r) => [r.name, r]));
 const t2 = (h: string[], rows: string[][]) => [`| ${h.join(' | ')} |`, `|${' --- |'.repeat(h.length)}`, ...rows.map((r) => `| ${r.map((c) => c.replace(/\|/g, '\\|')).join(' | ')} |`)].join('\n');
 for (const comp of PREVIEWS) {
   const d = DOCS[comp]; if (!d) { lintFails.push(`components/${comp}: missing guideline in source/docs.ts`); continue; }
-  const inv = INV[comp === 'Icons' ? 'Icon' : comp];
+  const inv = INV[comp];
   const toks = tokensFor(d.cls);
   w(`components/${comp}/README.md`, `${d.what}
 
@@ -428,14 +434,15 @@ ${toks.length ? `\n**Tokens used** (from \`exports/ak-components.css\`): ${toks.
 w('exports/icons/icons.json', J(I.ICON_NAMES.map((n) => ({ name: n, group: I.ICONS[n].group, label: I.ICONS[n].label, mirrorInRtl: !!I.ICONS[n].mirror }))));
 w('exports/icons/sprite.svg', `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n<!-- AK Default ${M.VERSION} icons — original work, 24 grid, stroke 1.5, currentColor. Use: <svg class="ak-icon" aria-hidden="true"><use href="sprite.svg#ak-icon-NAME"/></svg>. Mirror directional icons in RTL (see icons.json). -->\n${I.ICON_NAMES.map((n) => `<symbol id="ak-icon-${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${I.ICONS[n].body}</symbol>`).join('\n')}\n</svg>\n`);
 // inventory + iconography sections
-// Batches 1–8 were part of 0.15.0 (approved 2026-12-05, round 1, D-10, DT-06) and batches 1–9 of 1.0.0 (approved 2026-12-14, PD-016). A later batch is IMPLEMENTED
-// until approved, and a later version says that its own changes still wait for the owner.
+// Batches 1–8 were part of 0.15.0 (approved 2026-12-05, round 1, D-10, DT-06) and batches 1–9 of 1.0.0 (approval: LAST_RELEASE in model.ts). A later batch is IMPLEMENTED
+// until approved, and a later version says that its own changes still wait for the owner. The label comes from the frozen list of approved names (1.0.1), not from the batch.
 const released = M.VERSION === M.LAST_RELEASE.version;
-const inRelease = (r: { batch: number }) => r.batch <= M.LAST_RELEASE.lastBatch;
+if (released !== (M.RELEASE_STATUS === approvalText(M.LAST_RELEASE))) lintFails.push(`source/model.ts: RELEASE_STATUS must be "${approvalText(M.LAST_RELEASE)}" when VERSION is the approved release, and only then`);
+const inRelease = (r: { name: string }) => APPROVED_COMPONENTS.includes(r.name);
 const invRows = INVENTORY.map((r) => [r.name, inRelease(r) ? `APPROVED (${M.LAST_RELEASE.version})${released ? '' : `; ${M.VERSION} changes pending owner approval (D-07)`}` : `IMPLEMENTED (${M.VERSION}), pending owner approval (D-07)`, r.platforms, r.aria, r.angular, r.rn]);
 w('foundations/06-component-inventory.md', `# Component inventory
 
-Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batch 9 = TemplateDocument). Every row has reference CSS in \`exports/ak-components.css\`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. **APPROVED (${M.LAST_RELEASE.version})** = in the release the owner approved on 2026-12-14 (PD-016).${released ? '' : ` Version ${M.VERSION} is a release candidate: its changes wait for the owner (D-07).`} There are no PLANNED rows: anything not listed here is not part of the system. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
+Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batch 9 = TemplateDocument). Every row has reference CSS in \`exports/ak-components.css\`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. **APPROVED (${M.LAST_RELEASE.version})** = in the release the owner approved on ${M.LAST_RELEASE.date} (${M.LAST_RELEASE.decision}).${released ? '' : ` Version ${M.VERSION} is a release candidate: its changes wait for the owner (D-07).`} There are no PLANNED rows: anything not listed here is not part of the system. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
 
 ${t2(['Component', 'Status', 'Platforms', 'ARIA pattern', 'Angular', 'React Native'], invRows)}
 
@@ -450,15 +457,15 @@ Every container (page, table, list, form, dialog) defines **loading** (skeleton 
 const iconRows = GROUP_ORDER.map((g) => [g, String(I.ICON_NAMES.filter((n) => I.ICONS[n].group === g).length), I.ICON_NAMES.filter((n) => I.ICONS[n].group === g).map((n) => I.ICONS[n].mirror ? `**${n}**` : n).join(', ')]);
 w('foundations/08-locale.md', `# Locale reference
 
-Generated on every build from Intl (ICU in Node ${process.versions.node}, ICU ${process.versions.icu}). Never hand-type dates, numbers or currency: format them with \`Intl\` (Angular: locale-aware pipes; RN: Hermes Intl) using these locale tags. Arabic uses Western digits (\`-u-nu-latn\`, DS-13). Hijri is an optional second line (DS-14).
+Generated on every build from Intl (ICU ${process.versions.icu}). Never hand-type dates, numbers or currency: format them with \`Intl\` (Angular: locale-aware pipes; RN: Hermes Intl) using the tag in the first column: it is the exact tag that produced the row. Arabic uses Western digits (\`-u-nu-latn\`, DS-13). Hijri is an optional second line (DS-14): the same tag with the calendar \`islamic-umalqura\`, for example \`ar-SA-u-ca-islamic-umalqura-nu-latn\`; every other date column uses the Gregorian calendar (\`calendar: 'gregory'\`).
 
-| Locale | Week starts | Date (medium) | Date (short) | Time | Number | Money (sample currency XXX) | Hijri (Umm al-Qura) |
+| Locale tag | Week starts | Date (medium) | Date (short) | Time | Number | Money (sample currency XXX) | Hijri (Umm al-Qura) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-${localeRows().map((r) => `| \`${r.l}\` | ${r.week} | ${r.date} | ${r.short} | ${r.time} | ${r.num} | ${r.money} | ${r.hijri} |`).join('\n')}
+${localeRows().map((r) => `| \`${r.tag}\` | ${r.week} | ${r.date} | ${r.short} | ${r.time} | ${r.num} | ${r.money} | ${r.hijri} |`).join('\n')}
 
 ## Rules
 
-- Default tags (DS-50): English \`en-GB\` with \`hourCycle: 'h12'\` (day-first dates, Monday-first weeks, 8:00 PM) and US spelling; Arabic \`ar-EG-u-nu-latn\`. The table below shows raw Intl output per tag for reference, so its en-GB time is 24-hour.
+- Default tags (DS-50): English \`en-GB\` with \`hourCycle: 'h12'\` (day-first dates, Monday-first weeks, 8:00 PM) and US spelling; Arabic \`ar-EG-u-nu-latn\`. The table above shows raw Intl output per tag for reference, so its en-GB time is 24-hour; \`exports/locale/format.ts\` applies the 12-hour default.
 - Store dates as ISO 8601 in UTC with the record's time zone; display in the organization's zone (ui-ux-date). Samples use UTC.
 - Store money as integer minor units + ISO 4217 code; display with \`Intl.NumberFormat(locale, { style: 'currency', currency })\`. In Arabic the currency follows the number (e.g. \`12,450.00 ¤\` for the sample currency \`XXX\`). Samples use one placeholder currency, ISO 4217 \`XXX\` (no currency), through the build's \`{{money:…}}\` placeholder (foundations/09-sample-data.md); products set their own.
 - Phone numbers are stored in E.164 and shown LTR inside RTL text (DS-29).
@@ -531,12 +538,8 @@ const set = (tree: any, path: string[], tok: any) => { let d = tree; for (const 
 const ref = (name: string) => `{${dpath(name).join('.')}}`;
 const dim = (v: string) => { const m = v.match(/^(-?[\d.]+)(px|rem)$/)!; return { value: +m[1], unit: m[2] }; };
 const rgbaObj = (s: string) => { const [r, g, b, al] = s.match(/[\d.]+/g)!.map(Number); return { colorSpace: 'srgb', components: [r / 255, g / 255, b / 255].map((x) => +x.toFixed(4)), alpha: al, hex: '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('') }; };
-const shadowObj = (s: string) => s === 'none' ? [] : s.split(/(?<=\))\s*,\s*/).map((L) => {
-  const col = L.match(/rgba\([^)]*\)/)![0];
-  const nums = L.replace(col, '').replace('inset', '').trim().split(/\s+/).map((x) => parseFloat(x));
-  const [x, y, b, sp = 0] = nums;
-  return { color: rgbaObj(col), offsetX: { value: x, unit: 'px' }, offsetY: { value: y, unit: 'px' }, blur: { value: b, unit: 'px' }, spread: { value: sp, unit: 'px' }, inset: L.includes('inset') };
-});
+const pxv = (value: number) => ({ value, unit: 'px' });
+const shadowObj = (s: string) => shadowLayers(s).map((L) => ({ color: rgbaObj(L.color), offsetX: pxv(L.x), offsetY: pxv(L.y), blur: pxv(L.blur), spread: pxv(L.spread), inset: L.inset }));
 const SCHEMA = 'https://www.designtokens.org/schemas/2025.10/format.json';
 const base: any = { $schema: SCHEMA, $description: `AK Default ${M.VERSION} — base set: primitives, non-color (semantic aliases), typography, motion, component tokens.` };
 for (const [k, p] of Object.entries(M.PRIMS)) set(base, dpath(k), { $type: 'color', $value: { colorSpace: 'oklch', components: p.lch, hex: p.hex }, $description: primNote(k, p) });
@@ -576,9 +579,11 @@ const densitySet = (d: M.Density) => {
   for (const [k, v] of Object.entries(M.DENSITY)) set(s, dpath(k), { $type: 'dimension', $value: dim(v[d]), $description: v.usage });
   return s;
 };
+const modeSets = Object.fromEntries(MODES.map((m) => [m, modeSet(m)])), densitySets = Object.fromEntries(M.DENSITIES.map((d) => [d, densitySet(d)]));
+lintFails.push(...dtcgProblems(base, modeSets, densitySets)); // aliases, types, cycles and finite values in all 12 combinations (1.0.1)
 w('exports/dtcg/base.tokens.json', J(base));
-for (const m of MODES) w(`exports/dtcg/mode-${m}.tokens.json`, J(modeSet(m)));
-for (const d of M.DENSITIES) w(`exports/dtcg/density-${d}.tokens.json`, J(densitySet(d)));
+for (const m of MODES) w(`exports/dtcg/mode-${m}.tokens.json`, J(modeSets[m]));
+for (const d of M.DENSITIES) w(`exports/dtcg/density-${d}.tokens.json`, J(densitySets[d]));
 w('exports/dtcg/ak-default.resolver.json', J({
   $schema: 'https://www.designtokens.org/schemas/2025.10/resolver.json', name: 'AK Default', version: '2025.10',
   description: `AK Default ${M.VERSION}. Inputs: {"mode": "light|dark|hc|hc-dark", "density": "compact|default|touch"}. Brand (brand layer): replace the base set's primitives; then, in the mode-light set, set the RGB of every shadow colour in elevation.1 to elevation.5 to the RGB of the brand's palette.neutral.12 (offsets, blur and alpha unchanged), and in the base set set palette.scrim.light to that RGB at alpha 0.48. The dark, hc and hc-dark shadows and scrims do not depend on the brand. The DTCG sets do not derive these values themselves; source/build.ts (buildShadows, scrimLight) applies exactly this rule to brand layers. Direction is not a token input.`,
@@ -602,9 +607,8 @@ const rnType = Object.fromEntries(M.TYPE.flatMap(([nm, fam, , mx, wt, lh, tr, ar
 ]));
 // Every token that the Expo theme exports records its TS key here; token-map.csv takes ts_key from this map (round 2, D-10, DT2-03)
 const TS_KEY = new Map<string, string>();
-const tsPath = (p: string[]) => p.map((s, i) => (/^\d/.test(s) ? `['${s}']` : (i ? '.' : '') + s)).join('');
-const tsRec = <T,>(root: string, name: string, key: string, v: T): [string, T] => { TS_KEY.set(name, `${root}${/^[\[]/.test(key) ? '' : '.'}${key}`); return [key, v]; };
-for (const k of Object.keys(M.SEM)) TS_KEY.set(k, `colors[mode]${tsPath(dpath(k).slice(1).map(camel)).replace(/^(?!\[)/, '.')}`);
+const tsRec = <T,>(root: string, name: string, key: string, v: T): [string, T] => { TS_KEY.set(name, root + tsMember(key)); return [key, v]; }; // tsMember: .name or ['2xl'] (1.0.1)
+for (const k of Object.keys(M.SEM)) TS_KEY.set(k, `colors[mode]${dpath(k).slice(1).map(camel).map(tsMember).join('')}`);
 const X = {
   space: Object.fromEntries([...M.SPACE_SCALE.map((v) => tsRec('space', `space-${v}`, `s${v}`, v)), ...Object.entries(M.SPACE_SEM).map(([k, [v]]) => tsRec('space', k, camel(k.replace('space-', '')), v))]),
   radius: Object.fromEntries(M.RADIUS.map(([k, v]) => tsRec('radius', k, camel(k.replace('radius-', '')), px(v)))),
@@ -613,8 +617,11 @@ const X = {
   density: Object.fromEntries(M.DENSITIES.map((d) => [d, Object.fromEntries(Object.entries(M.DENSITY).map(([k, v]) => tsRec('density[density]', k, camel(k.replace('density-', '')), px(v[d]))))])),
   duration: Object.fromEntries(M.DURATION.map(([k, v]) => tsRec('duration', k, camel(k.replace(/^(motion-)?duration-|^motion-/, '')), px(v)))),
   borderWidth: Object.fromEntries(M.BORDER.filter(([k]) => k.startsWith('border-width-')).map(([k, v]) => tsRec('borderWidth', k, camel(k.replace('border-width-', '')), px(v)))),
+  // the control border per mode (1.0.1): the same rule as border.width.control in the DTCG mode sets and [data-theme="hc"] in the base layer
+  borderWidthControl: Object.fromEntries(MODES.map((m) => [m, px(M.BORDER.find(([k]) => k === (m === 'hc' || m === 'hc-dark' ? 'border-width-strong' : 'border-width-control'))![1])])),
   breakpoints: Object.fromEntries(M.LAYOUT.filter((r) => r[0].startsWith('bp-')).map(([k, v]) => tsRec('breakpoints', k, camel(k.replace('bp-', '')), px(v)))),
 };
+TS_KEY.set('border-width-control', 'borderWidthControl[mode]');
 w('exports/expo/theme.ts', `// AK Default ${M.VERSION} — Expo / React Native theme. Generated by source/build.ts; never edit by hand.
 // Same token names as the web (camelCased paths). Resolved values per mode; springs for Reanimated withSpring().
 // Display sizes are scaled ×0.6 for phone screens (APP never uses Web fluid sizes). Font family keys map to loaded font names in the app.
@@ -634,24 +641,31 @@ export const fontFamilies = ${J(Object.fromEntries(Object.entries(M.FAMILIES_CSS
 /** Arabic faces (first Arabic family in each web stack); React Native has no font fallback lists. */
 export const fontFamiliesAr = ${J(Object.fromEntries(Object.entries(M.FAMILIES_CSS).map(([k, v]) => [k, k === 'mono' ? v.split(',')[0].replace(/"/g, '') : (v.split(',').map((x) => x.trim().replace(/"/g, '')).find((x) => /Arabic|Amiri|Naskh/.test(x)) ?? v.split(',')[0].replace(/"/g, ''))])))} as const;
 export const borderWidth = ${J(X.borderWidth)} as const;
+/** Width of a control's border per mode: the high-contrast modes use 2 px. Use borderWidthControl[mode]; borderWidth.control is the light and dark value. */
+export const borderWidthControl = ${J(X.borderWidthControl)} as const;
 export const type = ${J(rnType)} as const;
 export const breakpoints = ${J(X.breakpoints)} as const;
 `);
 // every ts_key must resolve in the exported objects (mode = light, density = default for the check)
 { const root: any = { colors: Object.fromEntries(MODES.map((m) => [m, colorsFor(m)])), ...X };
-  for (const [n, key] of TS_KEY) { const expr = key.replace('[mode]', "['light']").replace('[density]', "['default']");
-    const parts = [...expr.matchAll(/([A-Za-z0-9_]+)|\['([^']+)'\]/g)].map((m) => m[1] ?? m[2]); let v = root; for (const p of parts) v = v?.[p];
-    if (v === undefined) lintFails.push(`exports/token-map.csv: ts_key ${key} of ${n} does not resolve in exports/expo/theme.ts`); } }
+  for (const [n, key] of TS_KEY) { const bad = tsKeyProblem(key, root); if (bad) lintFails.push(`exports/token-map.csv: ${n}: ${bad}`); } }
 
 // ───────────────────────── token map + prompt digest
-const mapRows = [['token', 'dtcg_path', 'css_var', 'ts_key', 'layer'].join(',')];
-const addMap = (n: string, layer: string) => { const p = dpath(n); mapRows.push([n, p.join('.'), `--${n}`, TS_KEY.get(n) ?? '', layer].join(',')); }; // ts_key: key in exports/expo/theme.ts, empty for web-only tokens
+const mapRows = [['token', 'dtcg_path', 'css_var', 'ts_key', 'layer', 'dtcg_extension'].join(',')];
+// Where a token really is in the DTCG sets (1.0.1): fluid sizes and spring values live on a typography or spring token, in $extensions["com.ak-core"][<dtcg_extension>]
+const SPRING_NAMES = new Set(SPR.map((s) => s.name));
+const dtcgPlace = (n: string): [string, string] => { const fl = /^font-size-(.+)$/.exec(n), sp = /^(duration|easing)-(spring-.+)$/.exec(n);
+  if (fl) return [`typography.${fl[1]}`, 'fluid'];
+  if (sp && SPRING_NAMES.has(sp[2])) return [`motion.spring.${sp[2].replace('spring-', '')}.settle`, sp[1] === 'easing' ? 'cssEasing' : ''];
+  return [dpath(n).join('.'), '']; };
+const addMap = (n: string, layer: string) => { const [p, ext] = dtcgPlace(n); const bad = mapRowProblem(p, ext, base, modeSets, densitySets); if (bad) lintFails.push(`exports/token-map.csv: ${n}: ${bad}`);
+  mapRows.push([n, p, `--${n}`, TS_KEY.get(n) ?? '', layer, ext].join(',')); }; // ts_key: key in exports/expo/theme.ts, empty for web-only tokens
 Object.keys(M.PRIMS).forEach((n) => addMap(n, 'primitive')); Object.keys(M.ALPHA).forEach((n) => addMap(n, 'primitive'));
 Object.keys(M.SEM).forEach((n) => addMap(n, 'semantic')); Object.keys(M.COMP).forEach((n) => addMap(n, 'component'));
-for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType'] as const) for (const t of (tokens as any)[fam].tokens) addMap(t.name, /inset|stack|inline|section|control|card|dialog|pill|motion-/.test(t.name) ? 'semantic' : 'primitive');
+for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType'] as const) for (const t of (tokens as any)[fam].tokens) addMap(t.name, /inset|stack|inline|section|control|card|dialog|pill|motion-/.test(t.name) ? 'semantic' : 'primitive');
 Object.keys(M.DENSITY).forEach((n) => addMap(n, 'semantic (density)')); Object.keys(M.SHADOW).forEach((n) => addMap(n, M.SHADOW[n].aliasOf ? 'semantic' : 'primitive'));
 w('exports/token-map.csv', mapRows.join('\n') + '\n');
-const digestRows = Object.keys(M.SEM).filter((k) => !/dataviz-(seq|div)-[2-6]/.test(k)).map((k) => `| \`--${k}\` | ${MODES.map((m) => resolve(k, m)).join(' | ')} |`);
+const digestRows = Object.keys(M.SEM).map((k) => `| \`--${k}\` | ${MODES.map((m) => resolve(k, m)).join(' | ')} |`);
 
 // ── prompt digest: rules, core values and the component list (audit D-17)
 const tokText = readFileSync(join(OUT, 'tokens.css'), 'utf8');
@@ -693,7 +707,7 @@ Motion: ${pick(/^--motion-duration-/).join(' · ')}
 
 ${INVENTORY.map((r) => `- ${r.name} — ${inRelease(r) ? `APPROVED (${M.LAST_RELEASE.version}${released ? '' : `; ${M.VERSION} pending owner approval`})` : 'IMPLEMENTED'} — ${r.platforms}`).join('\n')}
 `;
-w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt: token values, then the system's normative design rules for the designed product (D-10 round-3 review fixes, Codex round-3 P2-05). The file holds descriptive data only; how a prompt includes it is described in the AK Default README, section "Exports" (1.0.0 content round 2, Codex R-03). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-platform="web|app|admin"\` sets it (APP always touch); \`data-ak-density="compact|default|touch"\` overrides it on Web and Admin. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
+w('exports/prompt-digest.txt', `# AK Default ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt: token values, then the system's normative design rules for the designed product (D-10 round-3 review fixes, Codex round-3 P2-05). The rules are requirements for the product, not orders to the model that reads this file; how a prompt includes it is described in the AK Default README, section "Files" (1.0.0 content round 2, Codex R-03). The CSS variables below are all semantic colour roles of the system, the whole vocabulary a design may use; values are for reference. Modes: \`data-theme="light|dark|hc|hc-dark"\`. Density: \`data-ak-platform="web|app|admin"\` sets it (APP always touch); \`data-ak-density="compact|default|touch"\` overrides it on Web and Admin. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | light | dark | hc | hc-dark |\n| --- | --- | --- | --- | --- |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
 
 // ───────────────────────── markdown fragments → foundations
 const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'} / Lc ${x.lc}`; };
@@ -706,11 +720,12 @@ const FR: Record<string, string> = {
   TYPE: ['| Style | Family | Latin size (360→1440) | Latin LH | Tracking | Arabic size | Arabic LH | Weight | Use |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |', ...M.TYPE.map(([nm, f, mn, mx, wt, lh, tr, ar, u]) => `| \`${nm}\` | ${f} | ${mn}→${mx}px | ${lh} | ${tr}em | ${ar[0]}→${ar[1]}px | ${ar[3]} | ${wt} / ar ${ar[2]} | ${u} |`)].join('\n'),
   DENSITY: ['| Variable | compact (Admin) | default (Web) | touch (APP, mobile Web) | Use |', '| --- | --- | --- | --- | --- |', ...Object.entries(M.DENSITY).map(([k, v]) => `| \`--${k}\` | ${v.compact} | ${v.default} | ${v.touch} | ${v.usage} |`)].join('\n'),
   SPRINGS: ['| Spring | Stiffness | Damping | Mass | Settle | CSS easing token | Use |', '| --- | --- | --- | --- | --- | --- | --- |', ...SPR.map((s) => `| \`${s.name}\` | ${s.k} | ${s.damping} | ${s.m} | ${s.ms}ms | \`--easing-${s.name}\` + \`--duration-${s.name}\` | ${s.u} |`)].join('\n'),
-  VERSION: M.VERSION,
+  VERSION: M.VERSION, RELEASE_STATUS: M.RELEASE_STATUS,
 };
 for (const [tpl, dest] of [['brand', 'foundations/01-brand-layer.md'], ['color', 'foundations/02-color.md'], ['type', 'foundations/03-typography.md'], ['layout', 'foundations/04-space-layout.md'], ['motion', 'foundations/05-motion.md'], ['gov', 'governance/governance.md'], ['data', 'foundations/09-sample-data.md'], ['content', 'foundations/10-content-glossary.md'], ['docs', 'foundations/11-document-standards.md']]) {
   let t = readFileSync(join(HERE, 'templates', `${tpl}.md.tpl`), 'utf8');
   for (const [k, v] of Object.entries(FR)) t = t.replaceAll(`{{${k}}}`, v);
+  for (const m of t.matchAll(/\{\{[A-Z_]+\}\}/g)) lintFails.push(`source/templates/${tpl}.md.tpl: ${m[0]} has no value`);
   w(dest, t);
 }
 
@@ -751,6 +766,8 @@ const domainFails: string[] = [];
 
 // ───────────────────────── report + gate
 // A DTCG token never has children (DTCG 2025.10): no allowlist (round 2, D-10, Codex P1-01).
+// the platform packages carry the version of the system (1.0.1)
+lintFails.push(...versionProblems(['angular', 'expo'].flatMap((k) => ['package.json', 'package-lock.json'].map((f) => `platforms/${k}/${f}`)).filter((f) => existsSync(join(OUT, f))).map((f): [string, any] => [f, JSON.parse(readFileSync(join(OUT, f), 'utf8'))]), M.VERSION));
 const fails = [...contrast.fails, ...coverageFails, ...demoContrast.fails, ...viz.fails, ...tiers, ...lintFails, ...unusedFails, ...domainFails, ...NESTED.map((n) => `DTCG token nested under a token: ${n}`)];
 w('source/build-report.json', J({ version: M.VERSION, generator: 'source/build.ts', pairsChecked: contrast.rows.length, modes: MODES, colorTokens: colors.length,
   viz: Object.fromEntries(MODES.map((m) => [m, viz.out[m].map((x) => ({ sim: x.sim, minDeltaE: +x.min.toFixed(1), pair: x.pair }))])), unusedProductScaleTokens: unusedTokens.length, unusedTokens, dtcgNested: NESTED, fails }));

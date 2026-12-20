@@ -776,6 +776,13 @@ export const borderWidth = {
  "strong": 2,
  "focus": 2
 } as const;
+/** Width of a control's border per mode: the high-contrast modes use 2 px. Use borderWidthControl[mode]; borderWidth.control is the light and dark value. */
+export const borderWidthControl = {
+ "light": 1,
+ "dark": 1,
+ "hc": 2,
+ "hc-dark": 2
+} as const;
 export const type = {
  "display2xl": {
   "fontFamily": "display",

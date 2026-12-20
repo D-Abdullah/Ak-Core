@@ -22,14 +22,14 @@ export const INVENTORY: Inv[] = [
   I('Tabs', 1, 'all', 'tablist / tab / tabpanel', '@angular/aria tabs', 'top tabs (material-top-tabs) or segmented'),
   I('Badge', 1, 'all', 'none (text)', 'standalone component', 'View + Text'),
   I('StatusTag', 1, 'all', 'none (text + icon)', 'standalone component', 'View + Text'),
-  I('Table', 1, 'Web · Admin', 'table (static) / grid (interactive, Batch 3)', 'CDK table', 'FlatList rows'),
+  I('Table', 1, 'Web · Admin', 'table (selected rows: data-selected + a labelled checkbox)', 'CDK table', 'FlatList rows'),
   I('ButtonGroup', 2, 'Web · Admin', 'group / toolbar', '@angular/aria toolbar', 'View'),
   I('SplitButton', 2, 'Web · Admin', 'button + menu', '@angular/aria menu', 'ActionSheet'),
   I('FAB', 6, 'APP', 'button', '—', 'Pressable'),
   I('Password', 2, 'all', 'textbox + toggle button', 'native input', 'TextInput secureTextEntry'),
   I('NumberStepper', 2, 'all', 'spinbutton', 'native input type=number', 'TextInput + buttons'),
   I('PhoneInput', 2, 'all', 'combobox + textbox (LTR digits)', '@angular/aria combobox', 'TextInput'),
-  I('OtpInput', 2, 'all', 'group of textboxes, autocomplete=one-time-code', 'native inputs', 'TextInput (textContentType oneTimeCode)'),
+  I('OtpInput', 2, 'all', 'textbox (one input, autocomplete=one-time-code)', 'one native <input>, digits spaced by CSS', 'one TextInput (textContentType oneTimeCode)'),
   I('MultiSelect', 3, 'Web · Admin', 'combobox + listbox (multi)', '@angular/aria listbox', 'sheet with checkboxes'),
   I('Slider', 3, 'all', 'slider', 'native range', '@react-native-community/slider'),
   I('DatePicker', 3, 'all', 'dialog + grid', '@angular/aria grid + CDK overlay', 'platform date picker'),
@@ -49,7 +49,7 @@ export const INVENTORY: Inv[] = [
   I('Footer', 2, 'Web', 'contentinfo', 'native', '—'),
   I('Card', 3, 'all', 'article / group', 'native', 'View'),
   I('List', 3, 'all', 'list / listbox', '@angular/aria listbox (interactive)', 'FlatList'),
-  I('DataGrid', 3, 'Admin', 'grid', '@angular/aria grid + CDK table, virtual scroll', '—'),
+  I('DataGrid', 3, 'Admin', 'table (Tab moves between controls; cell navigation with role=grid is DataGridAdvanced)', 'CDK table, virtual scroll', '—'),
   I('BulkActionsBar', 3, 'Admin', 'toolbar + status', '@angular/aria toolbar', '—'),
   I('Filters', 3, 'Web · Admin', 'group of form controls', 'forms', 'sheet'),
   I('DescriptionList', 3, 'all', 'dl', 'native', 'View'),
@@ -113,4 +113,19 @@ export const INVENTORY: Inv[] = [
   I('TemplateAppStates', 8, 'APP', 'status live region', '—', 'expo-router screen states'),
   // 1.0.0 content pass (CONFLICT-PREP-023, owner 2026-12-13): domain-free requirements document page; new in 1.0.0, approved with it (PD-016)
   I('TemplateDocument', 9, 'Web', 'main + region per table (caption, row/column headers)', 'route + standalone components', '—'),
+];
+// The components of the last approved release, 1.0.0 (PD-016), copied from this file at tag ak-default-v1.0.0. A frozen record: only the owner's approval of a
+// release changes it, together with LAST_RELEASE in model.ts. A new or renamed component is not in it, so it is never shown as approved (1.0.1).
+export const APPROVED_COMPONENTS: readonly string[] = [
+  'Button', 'IconButton', 'Link', 'Icons', 'FormField', 'TextField', 'Textarea', 'Select', 'Combobox', 'Checkbox', 'Radio', 'Switch', 'Dialog',
+  'Toast', 'Tooltip', 'Tabs', 'Badge', 'StatusTag', 'Table', 'ButtonGroup', 'SplitButton', 'FAB', 'Password', 'NumberStepper', 'PhoneInput',
+  'OtpInput', 'MultiSelect', 'Slider', 'DatePicker', 'DateRangePicker', 'TimePicker', 'FileUpload', 'SearchField', 'TopNav', 'MobileDrawer',
+  'Sidebar', 'Breadcrumbs', 'SegmentedControl', 'Pagination', 'Stepper', 'TabBar', 'CommandPalette', 'Footer', 'Card', 'List', 'DataGrid',
+  'BulkActionsBar', 'Filters', 'DescriptionList', 'Avatar', 'Popover', 'Timeline', 'Accordion', 'TreeView', 'KpiStat', 'ChartKit', 'PriceDisplay',
+  'Rating', 'CodeBlock', 'Kbd', 'Divider', 'Alert', 'InlineMessage', 'Drawer', 'BottomSheet', 'ActionSheet', 'Progress', 'Skeleton', 'Spinner',
+  'ReskinDemo', 'EmptyState', 'ErrorState', 'OfflineBanner', 'PermissionDenied', 'ConsentBanner', 'AssistantChat', 'Hero', 'SectionHeader',
+  'FeatureGrid', 'LogoStrip', 'Testimonial', 'PricingTable', 'Faq', 'CtaBand', 'NewsletterSignup', 'ContactForm', 'Gallery', 'VideoShell', 'MapCard',
+  'SafeAreaScaffold', 'LargeTitleHeader', 'PullToRefresh', 'SwipeActions', 'PermissionPriming', 'InAppNotification', 'DataGridAdvanced',
+  'LocaleReference', 'TemplateWebHome', 'TemplateDetail', 'TemplateFlow', 'TemplateAdminList', 'TemplateAdminDetail', 'TemplateAppHome',
+  'TemplateAdminDetailStates', 'TemplateAdminStates', 'TemplateFlowStates', 'TemplateAppStates', 'TemplateDocument',
 ];
