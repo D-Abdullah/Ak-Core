@@ -25,7 +25,7 @@ Files that belong to this change request, all in this folder:
 
 The tests of the tool and their log: `ai/prep/evidence/a1/`.
 
-Nothing has moved. Line numbers refer to commit `219d7c5`.
+Nothing has moved. Line numbers refer to commit `78b3cf6`, the base of this branch. `AK-CORE.md` and six of the seven documents of `docs/spec/` are the same there as in `219d7c5`; only the plan changed (3 lines, and 2 new lines after line 679).
 
 ## 1. Reason
 
@@ -47,7 +47,7 @@ design/             unchanged
 docs/spec/          seven documents, README.md (new)
 docs/spec/core/     30 Parts and 7 Appendices
 docs/research/      R&D files and reports in one folder, README.md is the index
-docs/change-requests/  docs/handoffs/   unchanged
+docs/adr/  docs/change-requests/  docs/handoffs/   unchanged
 tooling/            unchanged, except two renamed templates
 ```
 
@@ -138,10 +138,10 @@ Lines 1 to 64 stay in `AK-CORE.md`. Only the links of its table of contents chan
 
 Limits of the line rule:
 
-- It is exact for the text of commit `219d7c5`. `AK-CORE.md` last changed in `33ff695` (2026-12-18).
+- It is exact for the text of commit `78b3cf6`. `AK-CORE.md` last changed in `33ff695` (2026-12-18).
 - An older record cites an older text. Read it with `git show <commit of the record>:AK-CORE.md`, find the section, then use the section number.
 - The text edits of this change request shift lines in the header, Part 0 and Part 3.
-- The rule for the seven other documents is also exact for commit `219d7c5` only. For an older or a newer record, use `git show <commit of the record>:<old path>`.
+- The rule for the seven other documents is also exact for commit `78b3cf6` only. For an older or a newer record, use `git show <commit of the record>:<old path>`.
 
 Records are not rewritten: 398 citations of the form `AK-CORE.md:LINE` in 43 files stay as they are, most of them in `ai/prep/` and in older change requests. Basis: the tracked files of commit `219d7c5` without `ai/prep/REFERENCE-GRAPH.json`. That generated file holds 462 more, so the total is 860 in 44 files.
 
@@ -277,7 +277,7 @@ The text edits of the other files are in `CR-029-text.patch`: `readme.md` (docum
 
 ### 2.7 References that change with the moves
 
-Rule for text: a folder name at the start of a path gets the new prefix (`prompts/`, `schemas/`, `catalogs/`, `skills/`, `markets/`, `templates/` → `agent-kit/…`; `docs/rd/` → `docs/research/`; `readme.md` → `README.md`). The tool applies it to live files only: 235 replacements in 45 files, and text edits in 11 files. `CR-029-changes.tsv` lists each file with its count; a run with another result fails. In the R&D files it updates only the full paths of other R&D files. In `AK-CORE.md` the rule also changes cells of three appendices: Appendix C (D5: `catalogs/`; T8: `skills/`), Appendix F (rows 3 and 23: `skills/`, `catalogs/`, `templates/`) and Appendix G (rows "Skill" and "Market profile"). Reason: these tables say where something is, and a reader must find a valid path there. Only the folder prefix changes, never the decision. The old text stays readable in the git history: `git show 219d7c5:AK-CORE.md`, lines 3238, 3252, 3395, 3415, 3469 and 3474. The rule does not touch records (`ai/prep/`, `docs/handoffs/`, change requests, `CHANGELOG.md`), `design/ak-default/`, installed files in `tooling/claude/global/` and protected files.
+Rule for text: a folder name at the start of a path gets the new prefix (`prompts/`, `schemas/`, `catalogs/`, `skills/`, `markets/`, `templates/` → `agent-kit/…`; `docs/rd/` → `docs/research/`; `readme.md` → `README.md`). The tool applies it to live files only: 235 replacements in 45 files, and text edits in 11 files. `CR-029-changes.tsv` lists each file with its count; a run with another result fails. In the R&D files it updates only the full paths of other R&D files. In `AK-CORE.md` the rule also changes cells of three appendices: Appendix C (D5: `catalogs/`; T8: `skills/`), Appendix F (rows 3 and 23: `skills/`, `catalogs/`, `templates/`) and Appendix G (rows "Skill" and "Market profile"). Reason: these tables say where something is, and a reader must find a valid path there. Only the folder prefix changes, never the decision. The old text stays readable in the git history: `git show 78b3cf6:AK-CORE.md`, lines 3238, 3252, 3395, 3415, 3469 and 3474. The rule does not touch records (`ai/prep/`, `docs/handoffs/`, change requests, `CHANGELOG.md`), `design/ak-default/`, installed files in `tooling/claude/global/` and protected files.
 
 | File with a hardcoded path | Change | By |
 |---|---|---|
@@ -320,7 +320,7 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
 
 ### 2.9 Order of work in A1.8
 
-1. Merge the other open branches first, this change request included. Then make the **work branch** `agent/claude/a1-8-prepare`. Do not name it `agent/claude/a1-8-moves`: the tool makes that branch itself and refuses a clone that has it.
+1. Merge the other open branches first, this change request included. The branch `ak-default-1.0.1` will be stacked above this one and is not in the tests of this change request: after its merge, step 2 (`check`) must run again on the merged `main` before anything else. CR-032, CR-033 and CR-034 need no fixed place in this order; section 3 says how each one is handled. Then make the **work branch** `agent/claude/a1-8-prepare`. Do not name it `agent/claude/a1-8-moves`: the tool makes that branch itself and refuses a clone that has it.
 
    ```bash
    git fetch origin main
@@ -331,7 +331,7 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
    Node.js: use 24.16.0, the version of all stored runs. The tool also runs on 20.20.2, 24.15.0 and 26.1.0 (`check` and `apply`, same result). The line `node --test` of section 6 fails on 20.20.2, so do not use Node.js 20 there.
 2. `node docs/change-requests/CR-029-tool.mjs check`. If a source changed since this draft, it fails and writes nothing. Then, on purpose:
    - `refresh` writes the blob IDs and the line ranges again. A new file in a moved folder first needs a row in the move map and a new count in the tool.
-   - `CR-029-text.patch` that does not apply is made again in a separate clone: `git apply --reject <patch>`; correct the rejected part by hand and remove the `.rej` file; `git add -N agent-kit/README.md docs/spec/README.md`, because `git diff` leaves out new files; `git diff > <patch>`. The tool refuses a patch that does not hold exactly its 10 approved files. The diff of 2.6 and the owner patch are corrected in the same way. Known case: `docs/README.md`, because the branch `a2-isolation-sandbox` adds a row for `docs/adr/`.
+   - `CR-029-text.patch` that does not apply is made again in a separate clone: `git apply --reject <patch>`; correct the rejected part by hand and remove the `.rej` file; `git add -N agent-kit/README.md docs/spec/README.md`, because `git diff` leaves out new files; `git diff > <patch>`. The tool refuses a patch that does not hold exactly its 10 approved files. The diff of 2.6 and the owner patch are corrected in the same way. This was done once, on 2026-12-20, for the base `78b3cf6`: `docs/README.md` had a new row for `docs/adr/`, and the plan had a new blob ID. The move map, the line ranges, the counts in the tool and `CR-029-changes.tsv` stayed the same.
    - `apply <clone> --record` writes `CR-029-changes.tsv` again. Review its diff.
    - Commit the new files on the work branch. Only then make the clone of step 3.
 3. From the work branch, make the clone, give it the trusted `main`, and apply. `NEW` is a folder that does not exist. Stop at the first command that fails.
@@ -403,9 +403,19 @@ Two limits of the tool, on purpose:
 
 - **Requirements.** No requirement, ID, gate or section number changes. FR, DR and ADR rows change only in the folder prefix.
 - **Findings handed over.** The triage of A0.4 hands no finding to CR-029 (no row names it). The one open offer, moving `ai/prep/briefs/` here (removal list, question 3), was answered by PD-029: the briefs stay.
-- **R2-23 decisions.** Carried here: D-RD-365, -367, -368, and -369 without the generated item register. D-RD-366 is replaced by the owner's answer to this change request. Left for CR-RD-13 part 2: D-RD-370 to D-RD-377. Still over the size limit: the plan (878 lines), the Master Prompt (1,180), the catalog (976), the SRS (46,632 bytes) and most research files.
+- **R2-23 decisions.** Carried here: D-RD-365, -367, -368, and -369 without the generated item register. D-RD-366 is replaced by the owner's answer to this change request. Left for CR-RD-13 part 2: D-RD-370 to D-RD-377. Still over the size limit: the plan (880 lines), the Master Prompt (1,180), the catalog (976), the SRS (46,632 bytes) and most research files.
 - **Phase B.** The clusters are written against small files.
-- **Other open branches.** A branch that edits a moved file must be rebased after the merge. Merge the other A1 and A2 branches first.
+- **Other open branches.** A branch that edits a moved file must be rebased after the merge. Merge the other A1, A2 and A4 branches first.
+- **New files since the first draft.** `docs/adr/ADR-0022` to `ADR-0025` are live text by the rule of 2.7, so the tool reads them; they name no moved path today, and nothing changes in them. CR-031 to CR-034 (change requests and patches) and the new files in `ai/prep/` are records: they stay as they are. `STATUS.md`, the plan and `docs/README.md` are live and change.
+- **Open change requests with a diff on old paths.** CR-032, CR-033 and CR-034 are `PROPOSED`. The tool does not rewrite them, and no one changes an unapproved diff in silence. Each can be applied before or after the moves. Both orders were tested in clones and give the same tree, with 0 broken links (log of section 6):
+
+  | Change request | Applied before A1.8 | Applied after the moves |
+  |---|---|---|
+  | CR-032 (`AK-CORE-CATALOG.md`, `AK-CORE.md` 24.6) | As written. Then `check` refuses, and step 2 of 2.9 (`refresh`, `--record`) is needed | Does not apply as written; a converted copy is needed |
+  | CR-033 (`AK-CORE.md` 24.3, 24.8, 26.1; planned for phase B, batch 1) | The same | The same. Its hunks go to two files, Part 24 and Part 26 |
+  | CR-034 (two patch files) | As written. `check` stays OK | As written. It names no moved path |
+
+  Recommended: keep the plan of each request. CR-033 then comes after the moves; CR-032 comes before them only if the owner approves it before A1.8. For a request that comes after, the agent makes a converted copy as a new file beside it (`CR-032-after-moves.patch`, `CR-033-after-moves.patch`, one part for each block), and the owner sees it before it is applied. The original stays. The conversion changes only three things: the file path (`docs/spec/AK-CORE-CATALOG.md`; for `AK-CORE.md` the Part file of 2.4 that holds the line), the line numbers of the hunks, and the folder prefix of 2.7 inside the lines (`catalogs/agents/subagents.yaml` becomes `agent-kit/catalogs/agents/subagents.yaml`). The command in section 7 of CR-032 then reads `docs/spec/AK-CORE-CATALOG.md`.
 - **Codex self-test.** The stored result (`ai/prep/evidence/codex-selftest/manifest.txt`) lists hashes and paths of adapter files. It is already out of date today, because `run-unattended.sh` changed. After the moves it must run again (task A2.1, owner's machine).
 - **Installed setup.** The content of the two templates does not change, so nothing must be installed again because of the rename.
 - **Effort.** The moves are scripted. Review of the pull request is the main work.
