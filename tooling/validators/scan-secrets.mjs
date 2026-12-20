@@ -34,7 +34,7 @@ const PATTERNS = [
   [/\bAGE-SECRET-KEY-1[A-Z0-9]{50,}/g, 'age identity'],
   // Word boundaries are removed: a token can follow other letters (`backup_<token>`, or an escaped line break in JSON).
   // The password rule is written again, so that it does not match the source text of the shared rule or of this one.
-].map(([re, type]) => [type === 'postgres password' ? new RegExp('PG' + String.raw`PASSWORD=(?!\\S)\S+`, 'g') : new RegExp(re.source.replaceAll(String.raw`\b`, ''), re.flags), type]);
+].map(([re, type]) => [type === 'postgres password' ? new RegExp('PG' + String.raw`PASSWORD=(?!\\S\+)\S+`, 'g') : new RegExp(re.source.replaceAll(String.raw`\b`, ''), re.flags), type]);
 // A short hash of a guessable value would confirm a guess, so these types are printed without one.
 const GUESSABLE = new Set(['postgres password', 'connection string with a password']);
 // The names that the review adapter refuses (tooling/agents/run-codex-review.sh), and every other .env* name.
@@ -53,8 +53,13 @@ const matches = (text) => {
   for (const [re, type] of PATTERNS) for (const m of text.matchAll(re)) if (!found.has(sha256(m[0]))) found.set(sha256(m[0]), type);
   return found;
 };
-// A path is untrusted text: one that holds a secret is shown by its hash, and control characters are escaped.
-const show = (rel) => (matches(rel).size ? `<path sha256=${sha256(rel).slice(0, 16)}>` : JSON.stringify(rel).slice(1, -1));
+// A path is untrusted text: one that holds a secret is shown by its hash, or not at all when the secret is guessable.
+// Control characters are escaped.
+const show = (rel) => {
+  const types = [...matches(rel).values()];
+  if (types.some((t) => GUESSABLE.has(t))) return '<path withheld>';
+  return types.length ? `<path sha256=${sha256(rel).slice(0, 16)}>` : JSON.stringify(rel).slice(1, -1);
+};
 
 const main = () => {
   let root = process.cwd(); let base = null;

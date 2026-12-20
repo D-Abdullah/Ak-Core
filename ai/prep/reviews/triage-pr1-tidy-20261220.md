@@ -67,7 +67,7 @@ after other letters was missed (major). Word boundaries are now removed for cont
 that the scanner of `8f8dc2e` fails. The other findings concern CR-030 and are in its triage file. This last correction
 has tests but no second review.
 
-## Second-model review: `independent-reviewer` subagent on Claude Sonnet, at commit `eced1c0` (PD-033)
+## Second-model review: `independent-reviewer` subagent on Claude Sonnet, at commit `eced1c0` (asked for by the owner for the night work)
 
 0 blocker, 0 major. Four findings on this pull request, all accepted and fixed.
 
@@ -77,3 +77,16 @@ has tests but no second review.
 | S-2 | minor | A short hash of a guessable password can confirm a guess | No hash is printed for passwords |
 | N-1 | nit | `STATUS.md` counts two validators | Points to the folder instead of a count |
 | N-4 | nit | The removal list still says that nothing is removed | Dated note at the top |
+
+## Final review of the changed parts: same reviewer type and model, range `eced1c0..2e7b3a3`
+
+0 blocker, 0 major. Four findings on this pull request, all accepted and fixed. The F-3 finding concerns CR-030.
+
+| ID | Severity | Finding | Correction |
+|---|---|---|---|
+| F-1 | minor | A password in a file name still printed a hash of the path | The path is withheld; new test |
+| F-2 | minor | A password that starts with a backslash and a capital S was missed | Narrower exception; new test |
+| F-4 | nit | This file cited a decision that is recorded on a later branch | Reworded |
+| F-5 | nit | The withheld hash of a connection string had no test | Assertion added |
+
+The scanner of `2e7b3a3` fails both new tests. These corrections were checked by the tests, not by another review.
