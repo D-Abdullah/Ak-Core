@@ -14,7 +14,7 @@ Web page footer: link groups, contact, language and legal line.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <footer> | contentinfo |  |
+| `<footer>` | contentinfo |  |
 | h2 per group |  | Headings for screen-reader navigation. |
 
 **States**

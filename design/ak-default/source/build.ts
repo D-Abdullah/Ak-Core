@@ -158,6 +158,7 @@ const BASE = `/* ── density: APP is always touch; on Web and Admin data-ak-d
 /* ── modes ── */
 [data-theme="light"], [data-theme="hc"] { color-scheme: light; }
 [data-theme="dark"], [data-theme="hc-dark"] { color-scheme: dark; }
+[data-theme="light"], [data-theme="dark"] { --border-width-control: ${M.BORDER.find((r) => r[0] === 'border-width-control')![1]}; } /* 1.0.1: also inside a high-contrast area, which would pass its width on */
 [data-theme="hc"], [data-theme="hc-dark"] { --border-width-control: var(--border-width-strong); }
 /* ── base ── */
 html { font-family: var(--font-text); color: var(--color-text-primary); background: var(--color-bg-canvas);
@@ -186,7 +187,7 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 }
 @media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
 @media (forced-colors: active) {
-  :root { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; }
+  :root, [data-theme] { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; } /* 1.0.1: a nested mode states its own colours, the ring included */
   /* a child whose wrapper draws the ring (inputs in .ak-control and the palette, the card's stretched link) gets no second outline (round 2, D-10, DD2-03) */
   :is(:focus-visible, [data-ak-state="focus"]):not(.ak-control > :is(input, textarea, select), .ak-palette__input > input, .ak-card__link) { outline: var(--border-width-focus) solid Highlight !important; outline-offset: var(--focus-ring-offset); box-shadow: none; }
   :is(.ak-control > :is(input, textarea, select), .ak-palette__input > input, .ak-card__link):focus-visible { outline: none; box-shadow: none; }
@@ -322,7 +323,8 @@ const dUTC = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d,
 const monthTitle = (ym: string, lang: 'ar' | 'en') => { const [y, m] = ym.split('-').map(Number); return new Intl.DateTimeFormat(LOC[lang], { calendar: 'gregory', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dUTC(y, m, 1)); };
 // {{date:YYYY-MM-DD}}: a sample date through Intl in the card's locale, "4 Mar 2027" / "4 مارس 2027" (content round 2, DDC-14)
 const sampleDate = (iso: string, lang: 'ar' | 'en') => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { calendar: 'gregory', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00Z'));
-const hijri = (iso: string, lang: 'ar' | 'en') => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-GB-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00Z'));
+// no-break spaces: a Hijri date is one unit, and a line never ends after the day number (1.0.1)
+const hijri = (iso: string, lang: 'ar' | 'en') => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-GB-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00Z')).replace(/ /g, '\u00a0');
 function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
   const [ym, ...opts] = spec.split('|'); const o: Record<string, string> = Object.fromEntries(opts.map((x) => x.split('=')));
   const [y, m] = ym.split('-').map(Number); const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -400,16 +402,18 @@ lintFails.push(...copyGate(PREVIEWS.map((comp): [string, string] => [`components
 const rules = [...COMP_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1], body: m[2] }));
 const tokensFor = (prefixes: string[]) => [...new Set(rules.filter((r) => prefixes.some((p) => r.sel.includes(p))).flatMap((r) => [...r.body.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => m[1])))].filter((t) => !t.startsWith('status-') && !t.startsWith('toast-')).sort();
 const INV = Object.fromEntries(INVENTORY.map((r) => [r.name, r]));
-const t2 = (h: string[], rows: string[][]) => [`| ${h.join(' | ')} |`, `|${' --- |'.repeat(h.length)}`, ...rows.map((r) => `| ${r.map((c) => c.replace(/\|/g, '\\|')).join(' | ')} |`)].join('\n');
+// 1.0.1: an HTML tag in a text is an example, never markup: outside a code span it becomes one, and a lone < or & is escaped. Raw, a <textarea> swallowed the rest of the page.
+const md = (s: string) => s.split(/(`[^`]*`)/).map((p, i) => (i % 2 ? p : p.split(/(<\/?[a-zA-Z][^<>]*>)/).map((q, j) => (j % 2 ? `\`${q}\`` : q.replace(/&(?=#?\w+;)/g, '&amp;').replace(/</g, '&lt;'))).join(''))).join('');
+const t2 = (h: string[], rows: string[][]) => [`| ${h.join(' | ')} |`, `|${' --- |'.repeat(h.length)}`, ...rows.map((r) => `| ${r.map((c) => md(c).replace(/\|/g, '\\|')).join(' | ')} |`)].join('\n');
 for (const comp of PREVIEWS) {
   const d = DOCS[comp]; if (!d) { lintFails.push(`components/${comp}: missing guideline in source/docs.ts`); continue; }
   const inv = INV[comp];
   const toks = tokensFor(d.cls);
-  w(`components/${comp}/README.md`, `${d.what}
+  w(`components/${comp}/README.md`, `${md(d.what)}
 
-- **Use it for:** ${d.use}
-- **Don't use it for:** ${d.avoid}
-${inv ? `- **Platforms:** ${inv.platforms} · **ARIA pattern:** ${inv.aria} · **Angular:** ${inv.angular} · **React Native:** ${inv.rn}\n` : ''}
+- **Use it for:** ${md(d.use)}
+- **Don't use it for:** ${md(d.avoid)}
+${inv ? `- **Platforms:** ${inv.platforms} · **ARIA pattern:** ${md(inv.aria)} · **Angular:** ${md(inv.angular)} · **React Native:** ${md(inv.rn)}\n` : ''}
 **Variants**
 
 ${t2(['Variant', 'Use when'], d.variants)}
@@ -422,12 +426,12 @@ ${t2(['Attribute', 'Values', 'Meaning'], d.props)}
 
 ${t2(['State', 'Behaviour'], d.states)}
 
-**Accessibility** — Role: ${d.role} Keyboard: ${d.keyboard} Screen reader: ${d.sr}
+**Accessibility** — Role: ${md(d.role)} Keyboard: ${md(d.keyboard)} Screen reader: ${md(d.sr)}
 
-**Forced colours** — ${d.fc ?? FC[comp] ?? FC_DEFAULT}
+**Forced colours** — ${md(d.fc ?? FC[comp] ?? FC_DEFAULT)}
 
-**Do:** ${d.dos.join(' ')}  
-**Don't:** ${d.donts.join(' ')}
+**Do:** ${md(d.dos.join(' '))}  
+**Don't:** ${md(d.donts.join(' '))}
 ${toks.length ? `\n**Tokens used** (from \`exports/ak-components.css\`): ${toks.map((t) => `\`--${t}\``).join(', ')}\n` : ''}`);
 }
 // icons export
@@ -448,7 +452,7 @@ ${t2(['Component', 'Status', 'Platforms', 'ARIA pattern', 'Angular', 'React Nati
 
 ## State attributes (DS-26, DS-27)
 
-Native ARIA carries state: \`aria-pressed\`, \`aria-selected\`, \`aria-checked\`, \`aria-busy\`, \`aria-disabled\`, \`aria-invalid\`, \`aria-expanded\`, \`aria-sort\`. Visual-only variants use \`data-variant\`, \`data-size\`, \`data-tone\`. \`data-ak-state="hover|active|focus"\` forces a state for previews and visual tests only. Disabled controls stay focusable with \`aria-disabled\` and a visible reason.
+Native ARIA carries state: \`aria-pressed\`, \`aria-selected\`, \`aria-checked\`, \`aria-busy\`, \`aria-disabled\`, \`aria-invalid\`, \`aria-expanded\`, \`aria-sort\`. The native \`disabled\` attribute, also on a \`<fieldset>\` around the control, looks the same as \`aria-disabled\`. Visual-only variants use \`data-variant\`, \`data-size\`, \`data-tone\`. \`data-ak-state="hover|active|focus"\` forces a state for previews and visual tests only. Disabled controls stay focusable with \`aria-disabled\` and a visible reason.
 
 ## Container states
 
@@ -493,6 +497,9 @@ const semLD = Object.entries(M.SEM).map(([k, s]) => {
 });
 const semHC = Object.entries(M.SEM).map(([k, s]) => { const l = val(`{${s.hc}}`), d = val(`{${s['hc-dark']}}`); return l === d ? `  --${k}: ${l};` : `  --${k}: light-dark(${l}, ${d});`; });
 const semFixed = (m: M.Mode) => Object.entries(M.SEM).map(([k, s]) => `  --${k}: ${val(`{${s[m]}}`)};`);
+// Component tokens are aliases, and the browser resolves an alias on the element that declares it. So each explicit mode declares them again (1.0.1), and light and dark
+// declare their colours again too: before, an area kept the component colours of the page, and a light area inside a high-contrast one stayed high contrast.
+const compBind = Object.entries(M.COMP).map(([k, [r]]) => `  --${k}: var(--${r});`);
 const shadowsFor = (m: M.Mode) => Object.entries(M.SHADOW).map(([k, s]) => `  --${k}: ${s[m]};`);
 const EXPORT = `/* AK Default ${M.VERSION} — drop-in CSS for Web/Admin (Angular). Generated by source/build.ts; never edit by hand.
    <html data-theme="light|dark|hc|hc-dark"> (omit = follow OS; Web defaults to light) · dir · lang · data-ak-platform="web|app|admin" · data-ak-density="compact|default|touch".
@@ -504,15 +511,17 @@ const EXPORT = `/* AK Default ${M.VERSION} — drop-in CSS for Web/Admin (Angula
 ${Object.entries(M.PRIMS).map(([k, p]) => `  --${k}: ${p.hex};`).join('\n')}
 ${Object.entries(M.ALPHA).map(([k, v]) => `  --${k}: ${v};`).join('\n')}
 ${semLD.join('\n')}
-${Object.entries(M.COMP).map(([k, [r]]) => `  --${k}: var(--${r});`).join('\n')}
+${compBind.join('\n')}
 ${shadowsFor('light').join('\n')}
 ${rootOther.join('\n')}
 }
 [data-ak-platform="web"]:not([data-theme]) { color-scheme: light; }
+[data-theme="light"], [data-theme="dark"] {\n${semLD.join('\n')}\n${compBind.join('\n')}\n}
+[data-theme="light"] {\n${shadowsFor('light').join('\n')}\n}
 [data-theme="dark"] {\n${shadowsFor('dark').join('\n')}\n}
 @media (prefers-color-scheme: dark) { :root:not([data-theme]):not([data-ak-platform="web"]) {\n${shadowsFor('dark').join('\n')}\n} }
-[data-theme="hc"] {\n${semFixed('hc').join('\n')}\n${shadowsFor('hc').join('\n')}\n}
-[data-theme="hc-dark"] {\n${semFixed('hc-dark').join('\n')}\n${shadowsFor('hc-dark').join('\n')}\n}
+[data-theme="hc"] {\n${semFixed('hc').join('\n')}\n${compBind.join('\n')}\n${shadowsFor('hc').join('\n')}\n}
+[data-theme="hc-dark"] {\n${semFixed('hc-dark').join('\n')}\n${compBind.join('\n')}\n${shadowsFor('hc-dark').join('\n')}\n}
 @media (prefers-contrast: more) { :root:not([data-theme]):not([data-theme]) {\n  --border-width-control: var(--border-width-strong);\n${semHC.join('\n')}\n${shadowsFor('hc').join('\n')}\n} }
 }
 @layer ak.base {
@@ -520,6 +529,24 @@ ${BASE}}
 ${typeClasses.map((c) => `@layer ak.base { ${c} }`).join('\n')}
 `;
 w('exports/ak-default.css', EXPORT);
+// The same file for browsers without light-dark() (1.0.1): every mode has its own complete block, also for the OS settings, and the base layer is the same. tokens.css has
+// no base layer, so a page that loaded it as a fallback had no density, no high-contrast border width, no reduced motion and no Arabic type.
+const OS = (m: M.Mode, sel: string) => `${sel} {\n  color-scheme: ${/dark/.test(m) ? 'dark' : 'light'};\n${themeBlock(m, false)}\n${/^hc/.test(m) ? '  --border-width-control: var(--border-width-strong);\n' : ''}}`;
+w('exports/ak-default-fallback.css', `/* AK Default ${M.VERSION} — the same as exports/ak-default.css for browsers without light-dark(). Load one of the two, then exports/ak-components.css.
+   Generated by source/build.ts; never edit by hand. It follows the OS settings in the same way; only one case differs: an element inside the page that has
+   data-ak-platform="web" and no data-theme keeps the mode of the page. Put data-ak-platform on <html>. */
+@layer ak.tokens, ak.base, ak.components, ak.utilities;
+@layer ak.tokens {
+:root { color-scheme: light; }
+${TOKENS_CSS.slice(0, TOKENS_CSS.indexOf(typeClasses[0]))}
+@media (prefers-color-scheme: dark) { ${OS('dark', ':root:not([data-theme]):not([data-ak-platform="web"])')} }
+@media (prefers-contrast: more) { ${OS('hc', ':root:not([data-theme]):not([data-theme])')} }
+@media (prefers-contrast: more) { @media (prefers-color-scheme: dark) { ${OS('hc-dark', ':root:not([data-theme]):not([data-theme]):not([data-ak-platform="web"])')} } }
+}
+@layer ak.base {
+${BASE}}
+${typeClasses.map((c) => `@layer ak.base { ${c} }`).join('\n')}
+`);
 
 // ───────────────────────── fonts (self-host contract)
 const AR = 'U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F';
@@ -682,9 +709,12 @@ for (const [k, v] of Object.entries(M.DENSITY)) CSS_VALUE.set(`--${k}`, v.defaul
 const addMap = (n: string, layer: string, noVar = false) => { const [p, ext] = noVar ? [n.startsWith('typography-') ? `typography.${n.slice(11)}` : `motion.${n.replaceAll('-', '.')}`, ''] : dtcgPlace(n);
   const bad = mapRowProblem(p, ext, base, modeSets, densitySets) ?? (noVar ? null : mapValueProblem(`--${n}`, p, ext, [base, modeSets.light, densitySets.default], CSS_VALUE)); if (bad) lintFails.push(`exports/token-map.csv: ${n}: ${bad}`);
   mapRows.push([n, p, noVar ? '' : `--${n}`, TS_KEY.get(n) ?? '', layer, ext].join(',')); }; // ts_key: key in exports/expo/theme.ts, empty for web-only tokens; css_var is empty for a token that has no custom property of its own (springs, whole type styles)
+// The layer comes from the token's definition, not from words in its name (1.0.1): semantic = an alias of another token, a space role, a section space, or one of these roles with a
+// value of its own. Every other token of these families is a primitive, the control heights and dialog widths (size-*) too.
+const ROLE_TOKENS = new Set(['border-width-control', 'motion-stagger', ...Object.keys(M.SPACE_SEM), ...M.SECTION_SPACE.map((r) => r[0]), ...[...M.RADIUS, ...M.SIZE, ...M.BORDER, ...M.OPACITY, ...M.TEXT, ...M.BLUR, ...M.ZINDEX, ...M.LAYOUT, ...M.DURATION, ...M.EASING].filter((r) => r[3]).map((r) => r[0])]);
 Object.keys(M.PRIMS).forEach((n) => addMap(n, 'primitive')); Object.keys(M.ALPHA).forEach((n) => addMap(n, 'primitive'));
 Object.keys(M.SEM).forEach((n) => addMap(n, 'semantic')); Object.keys(M.COMP).forEach((n) => addMap(n, 'component'));
-for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType'] as const) for (const t of (tokens as any)[fam].tokens) addMap(t.name, /inset|stack|inline|section|control|card|dialog|pill|motion-/.test(t.name) ? 'semantic' : 'primitive');
+for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType'] as const) for (const t of (tokens as any)[fam].tokens) addMap(t.name, ROLE_TOKENS.has(t.name) ? 'semantic' : 'primitive');
 Object.keys(M.DENSITY).forEach((n) => addMap(n, 'semantic (density)')); Object.keys(M.SHADOW).forEach((n) => addMap(n, M.SHADOW[n].aliasOf ? 'semantic' : 'primitive'));
 Object.keys(M.FAMILIES_CSS).forEach((n) => addMap(`font-${n}`, 'primitive'));
 for (const n of TS_KEY.keys()) if (/^(typography-|spring-)/.test(n)) addMap(n, n.startsWith('spring-') ? 'primitive' : 'semantic', true);

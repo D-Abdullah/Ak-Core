@@ -8,6 +8,6 @@
   <span class="ak-avatar" data-size="lg" data-tone="neutral" role="img" aria-label="{{t:عضو بدون صورة|Member without photo}}">{{icon:user}}</span>
 </div>
 <div class="ak-avatars" role="group" aria-label="{{t:6 مراجعين|6 reviewers}}" data-ak-component="Avatar" data-ak-variant="group">
-  <span class="ak-avatar" aria-hidden="true">{{t:أ|AM}}</span><span class="ak-avatar" data-tone="neutral" aria-hidden="true">{{t:ل|LH}}</span><span class="ak-avatar" aria-hidden="true">{{t:ع|ON}}</span><span class="ak-avatar caption" data-tone="neutral" aria-hidden="true">+3</span>
+  <span class="ak-avatar" aria-hidden="true">{{t:أ|AM}}</span><span class="ak-avatar" data-tone="neutral" aria-hidden="true">{{t:ل|LH}}</span><span class="ak-avatar" aria-hidden="true">{{t:ع|ON}}</span><span class="ak-avatar caption" data-tone="neutral" aria-hidden="true"><bdi dir="ltr">+3</bdi></span>
 </div>
 <!--/PANEL-->

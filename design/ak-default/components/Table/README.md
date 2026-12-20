@@ -1,7 +1,7 @@
-Rows of records with sortable columns, selection and row actions. Static table semantics (interactive grid in Batch 3).
+Rows of records with sortable columns, selection and row actions. Static table semantics (the interactive grid is DataGridAdvanced).
 
 - **Use it for:** Comparing records.
-- **Don't use it for:** Layout; < 3 columns of one record (description list).
+- **Don't use it for:** Layout; &lt; 3 columns of one record (description list).
 - **Platforms:** Web · Admin · **ARIA pattern:** table (selected rows: data-selected + a labelled checkbox) · **Angular:** CDK table · **React Native:** FlatList rows
 
 **Variants**

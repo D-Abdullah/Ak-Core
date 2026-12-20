@@ -15,7 +15,7 @@ Chooses an approximate value or range on a continuous scale; value always shown 
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <input type="range"> | min max step | Native semantics. |
+| `<input type="range">` | min max step | Native semantics. |
 | aria-valuetext | with unit | "Up to 15 kilometres"; updated with the value. |
 | --ak-slider-from / --ak-slider-to | % | Set by code for the filled part. |
 | .ak-slider__typed | two .ak-field | Typed alternative for exact numbers (range variant): Western, Arabic-Indic (٠–٩) and Persian (۰–۹) digits, a point or ٫ as decimal separator, thousands separators ignored; `inputmode="numeric"` when the step is a whole number, `"decimal"` otherwise; a value off the step is an error, never rounded. |

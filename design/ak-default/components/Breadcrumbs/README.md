@@ -9,7 +9,7 @@ Path to the current page in a 3+ level hierarchy.
 | Variant | Use when |
 | --- | --- |
 | full | All levels; separators mirror in RTL. |
-| mobile | Only "Back to <parent>". |
+| mobile | Only "Back to `<parent>`". |
 
 **Attributes**
 

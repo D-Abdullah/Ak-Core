@@ -1,4 +1,4 @@
-Admin data grid built on Table: toolbar, sticky first column (exactly 200 px; from 480 px up, below that the grid scrolls as a whole), sort, selection with bulk bar, column visibility, density, one-cell inline edit, column priorities. Frozen extra columns and grouping come in Batch 7.
+Admin data grid built on Table: toolbar, sticky first column (exactly 200 px; from 480 px up, below that the grid scrolls as a whole), sort, selection with bulk bar, column visibility, density, one-cell inline edit, column priorities. For frozen extra columns and grouping use DataGridAdvanced.
 
 - **Use it for:** Managing many records.
 - **Don't use it for:** Fewer than ~10 rows or read-only summaries (Table, List).
@@ -28,7 +28,7 @@ Admin data grid built on Table: toolbar, sticky first column (exactly 200 px; fr
 | cell invalid | Danger outline + message in the row. |
 | density | compact / default, remembered per user. |
 
-**Accessibility** — Role: table (grid role only when cells are navigated with arrows — Batch 7) Keyboard: Tab through links, checkboxes, editors; Enter edits/saves; Escape cancels. Screen reader: Caption with total; result count in a live region after filtering.
+**Accessibility** — Role: table (grid role only when cells are navigated with arrows: DataGridAdvanced) Keyboard: Tab through links, checkboxes, editors; Enter edits/saves; Escape cancels. Screen reader: Caption with total; result count in a live region after filtering.
 
 **Forced colours** — Current page in SelectedItem / SelectedItemText; the active cell keeps an outline; selected rows also carry the checked checkbox.
 

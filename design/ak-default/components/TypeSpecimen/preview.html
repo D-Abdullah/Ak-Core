@@ -8,8 +8,8 @@
   .wrap { padding: var(--space-inset-lg); display: grid; gap: var(--space-stack-xl); }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-160) * 3)), 1fr)); gap: var(--space-inline-xl); }
   .col { background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default);
-         border-radius: var(--radius-card); padding: var(--space-inset-lg); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); align-content: start; min-width: 0; overflow-wrap: anywhere; }
-  .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); padding-block-end: var(--space-stack-md); }
+         border-radius: var(--radius-card); padding: var(--space-inset-lg); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); align-content: start; min-width: 0; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); padding-block-end: var(--space-stack-md); overflow-wrap: break-word; }
   .row:last-child { border: 0; padding: 0; }
   .meta { font-family: var(--font-mono); font-size: var(--font-size-caption); line-height: var(--line-height-snug); color: var(--color-text-muted); direction: ltr; unicode-bidi: isolate; text-align: start; }
   .col[dir="rtl"] .meta { text-align: end; }
@@ -18,13 +18,13 @@
   .sec { color: var(--color-text-secondary); }
   .marker { display: flex; align-items: baseline; gap: var(--space-inline-sm); }
   .marker hr { flex: 1; }
-  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(var(--space-160) + var(--space-40)), calc((100% - 3 * var(--space-inline-lg)) / 4))), 1fr)); gap: var(--space-inline-lg); } /* at most 4 in a row, so a row never mixes the languages */
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-160) + var(--space-40))), 1fr)); gap: var(--space-inline-lg); } /* one grid per language, so a row never mixes the languages */
   .mode { background: var(--color-bg-surface); color: var(--color-text-primary); border: var(--border-width-control) solid var(--color-border-default);
           border-radius: var(--radius-card); padding: var(--space-inset-md); display: grid; gap: var(--space-stack-sm); }
   table { border-collapse: collapse; width: 100%; }
   td, th { text-align: start; padding: var(--space-inset-xs) 0; border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
   th { color: var(--color-text-muted); font-weight: var(--font-weight-medium); }
-  td.n { text-align: end; }
+  td.n { text-align: end; white-space: nowrap; } /* a price is one unit: the currency sign stays with its number */
   td + td, th + th { padding-inline-start: var(--space-inline-md); }
 .ts-end { text-align: end; }
 </style>
@@ -55,7 +55,7 @@
       <table class="body-sm ak-num">
         <thead><tr><th>Item</th><th>Qty</th><th class="ts-end">Price</th></tr></thead>
         <tbody>
-          <tr><td>Consolidated annual report — East region appendix and detailed tables for every team</td><td>2</td><td class="n"><span class="ak-num">48,000.00 ¤</span></td></tr>
+          <tr><td>Consolidated annual report — East region appendix and detailed tables for every team</td><td>2</td><td class="n"><span class="ak-ltr">¤48,000.00</span></td></tr>
           <tr><td>Data export</td><td>1</td><td class="n"><span class="ak-ltr">¤6,250.00</span></td></tr>
         </tbody>
       </table>
@@ -67,6 +67,8 @@
     <section class="mode" data-theme="dark" lang="ar" dir="rtl"><p class="overline">داكن · Dark</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
     <section class="mode" data-theme="hc" lang="ar" dir="rtl"><p class="overline">تباين عالٍ · High contrast</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
     <section class="mode" data-theme="hc-dark" lang="ar" dir="rtl"><p class="overline">تباين عالٍ داكن · HC dark</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
+  </div>
+  <div class="modes">
     <section class="mode" data-theme="light" lang="en" dir="ltr"><p class="overline">Light</p><h3 class="heading-md">Requests overview</h3><p class="body-sm sec">Secondary text on surface.</p><p class="caption muted">Updated 2 minutes ago</p><a href="#" class="ak-link body-sm" data-standalone>View details</a></section>
     <section class="mode" data-theme="dark" lang="en" dir="ltr"><p class="overline">Dark</p><h3 class="heading-md">Requests overview</h3><p class="body-sm sec">Secondary text on surface.</p><p class="caption muted">Updated 2 minutes ago</p><a href="#" class="ak-link body-sm" data-standalone>View details</a></section>
     <section class="mode" data-theme="hc" lang="en" dir="ltr"><p class="overline">High contrast</p><h3 class="heading-md">Requests overview</h3><p class="body-sm sec">Secondary text on surface.</p><p class="caption muted">Updated 2 minutes ago</p><a href="#" class="ak-link body-sm" data-standalone>View details</a></section>
@@ -112,6 +114,7 @@
     return s;
   };
   const host = document.getElementById('specimen');
+  if (matchMedia('(max-width: 767px)').matches) host.dataset.akPlatform = 'web'; // 1.0.1: on phones the fluid Web sizes, so no word is split; wider, the sizes of the tokens
   host.appendChild(col('rtl', 'ar', 1));
   host.appendChild(col('ltr', 'en', 2));
 </script>

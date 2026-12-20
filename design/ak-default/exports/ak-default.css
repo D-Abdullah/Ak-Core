@@ -663,6 +663,142 @@
   --type-mono-md-weight-ar: var(--font-weight-regular);
 }
 [data-ak-platform="web"]:not([data-theme]) { color-scheme: light; }
+[data-theme="light"], [data-theme="dark"] {
+  --color-bg-canvas: light-dark(var(--palette-neutral-2), var(--palette-neutral-dark-1));
+  --color-bg-surface: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-2));
+  --color-bg-surface-raised: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-3));
+  --color-bg-surface-sunken: light-dark(var(--palette-neutral-3), var(--palette-neutral-dark-1));
+  --color-bg-overlay: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-4));
+  --color-bg-inverse: light-dark(var(--palette-neutral-12), var(--palette-neutral-dark-12));
+  --color-bg-hover: light-dark(var(--palette-neutral-4), var(--palette-neutral-dark-4));
+  --color-bg-active: light-dark(var(--palette-neutral-5), var(--palette-neutral-dark-5));
+  --color-bg-selected: light-dark(var(--palette-accent-3), var(--palette-accent-dark-3));
+  --color-accent-subtle: light-dark(var(--palette-accent-3), var(--palette-accent-dark-3));
+  --color-accent-subtle-border: light-dark(var(--palette-accent-6), var(--palette-accent-dark-7));
+  --color-signature-fill: light-dark(var(--palette-signature-9), var(--palette-signature-dark-9));
+  --color-signature-text: light-dark(var(--palette-signature-11), var(--palette-signature-dark-11));
+  --color-signature-on-fill: light-dark(var(--palette-neutral-12), var(--palette-neutral-dark-1));
+  --color-skeleton: light-dark(var(--palette-neutral-4), var(--palette-neutral-dark-4));
+  --color-text-primary: light-dark(var(--palette-neutral-12), var(--palette-neutral-dark-12));
+  --color-text-secondary: light-dark(var(--palette-neutral-11), var(--palette-neutral-dark-11));
+  --color-text-muted: light-dark(var(--palette-neutral-10), var(--palette-neutral-dark-10));
+  --color-text-disabled: light-dark(var(--palette-neutral-8), var(--palette-neutral-dark-8));
+  --color-text-inverse: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-1));
+  --color-text-on-accent: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-1));
+  --color-text-link: light-dark(var(--palette-accent-11), var(--palette-accent-dark-11));
+  --color-text-link-hover: light-dark(var(--palette-accent-12), var(--palette-accent-dark-12));
+  --color-tooltip-bg: var(--color-bg-inverse);
+  --color-tooltip-text: var(--color-text-inverse);
+  --color-border-subtle: light-dark(var(--palette-neutral-5), var(--palette-neutral-dark-5));
+  --color-border-default: light-dark(var(--palette-neutral-6), var(--palette-neutral-dark-6));
+  --color-border-strong: light-dark(var(--palette-neutral-9), var(--palette-neutral-dark-9));
+  --color-border-control-hover: light-dark(var(--palette-neutral-11), var(--palette-neutral-dark-10));
+  --color-border-selected: light-dark(var(--palette-accent-9), var(--palette-accent-dark-9));
+  --color-border-overlay: light-dark(var(--palette-neutral-6), var(--palette-neutral-dark-6));
+  --color-border-focus: light-dark(var(--palette-accent-9), var(--palette-accent-dark-10));
+  --color-border-inverse: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-1));
+  --color-action-primary-bg: light-dark(var(--palette-accent-9), var(--palette-accent-dark-9));
+  --color-action-primary-bg-hover: light-dark(var(--palette-accent-10), var(--palette-accent-dark-10));
+  --color-action-primary-bg-active: light-dark(var(--palette-accent-12), var(--palette-accent-dark-11));
+  --color-action-primary-text: var(--color-text-on-accent);
+  --color-action-secondary-bg: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-3));
+  --color-action-secondary-bg-hover: light-dark(var(--palette-neutral-4), var(--palette-neutral-dark-4));
+  --color-action-secondary-bg-active: light-dark(var(--palette-neutral-5), var(--palette-neutral-dark-5));
+  --color-action-secondary-text: light-dark(var(--palette-neutral-12), var(--palette-neutral-dark-12));
+  --color-action-secondary-border: light-dark(var(--palette-neutral-9), var(--palette-neutral-dark-9));
+  --color-action-ghost-bg: var(--palette-transparent);
+  --color-action-ghost-bg-hover: light-dark(var(--palette-neutral-4), var(--palette-neutral-dark-4));
+  --color-action-ghost-bg-active: light-dark(var(--palette-neutral-5), var(--palette-neutral-dark-5));
+  --color-action-ghost-text: light-dark(var(--palette-neutral-12), var(--palette-neutral-dark-12));
+  --color-action-destructive-bg: light-dark(var(--palette-danger-9), var(--palette-danger-dark-9));
+  --color-action-destructive-bg-hover: light-dark(var(--palette-danger-10), var(--palette-danger-dark-10));
+  --color-action-destructive-bg-active: light-dark(var(--palette-danger-12), var(--palette-danger-dark-11));
+  --color-action-destructive-text: light-dark(var(--palette-neutral-1), var(--palette-neutral-dark-1));
+  --color-action-disabled-bg: light-dark(var(--palette-neutral-3), var(--palette-neutral-dark-3));
+  --color-action-disabled-text: light-dark(var(--palette-neutral-8), var(--palette-neutral-dark-8));
+  --color-action-disabled-border: light-dark(var(--palette-neutral-6), var(--palette-neutral-dark-6));
+  --color-feedback-success-bg: light-dark(var(--palette-success-2), var(--palette-success-dark-3));
+  --color-feedback-success-border: light-dark(var(--palette-success-7), var(--palette-success-dark-7));
+  --color-feedback-success-text: light-dark(var(--palette-success-11), var(--palette-success-dark-11));
+  --color-feedback-success-icon: light-dark(var(--palette-success-9), var(--palette-success-dark-9));
+  --color-feedback-warning-bg: light-dark(var(--palette-warning-2), var(--palette-warning-dark-3));
+  --color-feedback-warning-border: light-dark(var(--palette-warning-7), var(--palette-warning-dark-7));
+  --color-feedback-warning-text: light-dark(var(--palette-warning-12), var(--palette-warning-dark-11));
+  --color-feedback-warning-icon: light-dark(var(--palette-warning-11), var(--palette-warning-dark-9));
+  --color-feedback-danger-bg: light-dark(var(--palette-danger-2), var(--palette-danger-dark-3));
+  --color-feedback-danger-border: light-dark(var(--palette-danger-7), var(--palette-danger-dark-7));
+  --color-feedback-danger-text: light-dark(var(--palette-danger-11), var(--palette-danger-dark-11));
+  --color-feedback-danger-icon: light-dark(var(--palette-danger-9), var(--palette-danger-dark-9));
+  --color-feedback-info-bg: light-dark(var(--palette-info-2), var(--palette-info-dark-3));
+  --color-feedback-info-border: light-dark(var(--palette-info-7), var(--palette-info-dark-7));
+  --color-feedback-info-text: light-dark(var(--palette-info-11), var(--palette-info-dark-11));
+  --color-feedback-info-icon: light-dark(var(--palette-info-9), var(--palette-info-dark-9));
+  --color-focus-ring: var(--color-border-focus);
+  --color-focus-ring-inner: var(--color-bg-surface);
+  --color-selection: light-dark(var(--palette-accent-5), var(--palette-accent-dark-6));
+  --color-highlight: light-dark(var(--palette-signature-4), var(--palette-signature-dark-5));
+  --color-scrim: light-dark(var(--palette-scrim-light), var(--palette-scrim-dark));
+  --color-dataviz-cat-1: light-dark(var(--palette-viz-1), var(--palette-viz-dark-1));
+  --color-dataviz-cat-2: light-dark(var(--palette-viz-2), var(--palette-viz-dark-2));
+  --color-dataviz-cat-3: light-dark(var(--palette-viz-3), var(--palette-viz-dark-3));
+  --color-dataviz-cat-4: light-dark(var(--palette-viz-4), var(--palette-viz-dark-4));
+  --color-dataviz-cat-5: light-dark(var(--palette-viz-5), var(--palette-viz-dark-5));
+  --color-dataviz-cat-6: light-dark(var(--palette-viz-6), var(--palette-viz-dark-6));
+  --color-dataviz-cat-7: light-dark(var(--palette-viz-7), var(--palette-viz-dark-7));
+  --color-dataviz-cat-8: light-dark(var(--palette-viz-8), var(--palette-viz-dark-8));
+  --color-dataviz-seq-1: light-dark(var(--palette-accent-2), var(--palette-accent-dark-3));
+  --color-dataviz-seq-2: light-dark(var(--palette-accent-4), var(--palette-accent-dark-5));
+  --color-dataviz-seq-3: light-dark(var(--palette-accent-6), var(--palette-accent-dark-7));
+  --color-dataviz-seq-4: light-dark(var(--palette-accent-7), var(--palette-accent-dark-8));
+  --color-dataviz-seq-5: light-dark(var(--palette-accent-8), var(--palette-accent-dark-9));
+  --color-dataviz-seq-6: light-dark(var(--palette-accent-9), var(--palette-accent-dark-11));
+  --color-dataviz-seq-7: light-dark(var(--palette-accent-12), var(--palette-accent-dark-12));
+  --color-dataviz-div-1: light-dark(var(--palette-div-1), var(--palette-div-dark-1));
+  --color-dataviz-div-2: light-dark(var(--palette-div-2), var(--palette-div-dark-2));
+  --color-dataviz-div-3: light-dark(var(--palette-div-3), var(--palette-div-dark-3));
+  --color-dataviz-div-4: light-dark(var(--palette-div-4), var(--palette-div-dark-4));
+  --color-dataviz-div-5: light-dark(var(--palette-div-5), var(--palette-div-dark-5));
+  --color-dataviz-div-6: light-dark(var(--palette-div-6), var(--palette-div-dark-6));
+  --color-dataviz-div-7: light-dark(var(--palette-div-7), var(--palette-div-dark-7));
+  --color-dataviz-grid: light-dark(var(--palette-neutral-5), var(--palette-neutral-dark-5));
+  --color-dataviz-axis: light-dark(var(--palette-neutral-9), var(--palette-neutral-dark-9));
+  --color-dataviz-label: light-dark(var(--palette-neutral-10), var(--palette-neutral-dark-10));
+  --button-primary-bg: var(--color-action-primary-bg);
+  --button-primary-bg-hover: var(--color-action-primary-bg-hover);
+  --button-primary-bg-active: var(--color-action-primary-bg-active);
+  --button-primary-text: var(--color-action-primary-text);
+  --button-secondary-bg: var(--color-action-secondary-bg);
+  --button-secondary-bg-hover: var(--color-action-secondary-bg-hover);
+  --button-secondary-border: var(--color-action-secondary-border);
+  --button-secondary-text: var(--color-action-secondary-text);
+  --button-ghost-bg-hover: var(--color-action-ghost-bg-hover);
+  --button-ghost-text: var(--color-action-ghost-text);
+  --button-destructive-bg: var(--color-action-destructive-bg);
+  --button-destructive-bg-hover: var(--color-action-destructive-bg-hover);
+  --button-destructive-text: var(--color-action-destructive-text);
+  --input-bg: var(--color-bg-surface);
+  --input-border: var(--color-border-strong);
+  --input-border-hover: var(--color-border-control-hover);
+  --input-border-focus: var(--color-border-focus);
+  --input-border-invalid: var(--color-feedback-danger-icon);
+  --input-text: var(--color-text-primary);
+  --input-placeholder: var(--color-text-muted);
+  --card-bg: var(--color-bg-surface-raised);
+  --card-border: var(--color-border-default);
+  --signature-numeral-text: var(--color-signature-text);
+}
+[data-theme="light"] {
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(33, 29, 26, 0.06), 0 1px 1px rgba(33, 29, 26, 0.04);
+  --elevation-2: 0 2px 4px rgba(33, 29, 26, 0.05), 0 4px 12px rgba(33, 29, 26, 0.06);
+  --elevation-3: 0 4px 8px rgba(33, 29, 26, 0.05), 0 12px 24px rgba(33, 29, 26, 0.08);
+  --elevation-4: 0 8px 16px rgba(33, 29, 26, 0.06), 0 24px 48px rgba(33, 29, 26, 0.1);
+  --elevation-5: 0 12px 24px rgba(33, 29, 26, 0.08), 0 40px 80px rgba(33, 29, 26, 0.14);
+  --elevation-raised: 0 2px 4px rgba(33, 29, 26, 0.05), 0 4px 12px rgba(33, 29, 26, 0.06);
+  --elevation-overlay: 0 4px 8px rgba(33, 29, 26, 0.05), 0 12px 24px rgba(33, 29, 26, 0.08);
+  --elevation-dialog: 0 8px 16px rgba(33, 29, 26, 0.06), 0 24px 48px rgba(33, 29, 26, 0.1);
+  --elevation-palette: 0 12px 24px rgba(33, 29, 26, 0.08), 0 40px 80px rgba(33, 29, 26, 0.14);
+}
 [data-theme="dark"] {
   --elevation-0: none;
   --elevation-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -787,6 +923,29 @@
   --color-dataviz-grid: var(--palette-neutral-8);
   --color-dataviz-axis: var(--palette-neutral-12);
   --color-dataviz-label: var(--palette-neutral-11);
+  --button-primary-bg: var(--color-action-primary-bg);
+  --button-primary-bg-hover: var(--color-action-primary-bg-hover);
+  --button-primary-bg-active: var(--color-action-primary-bg-active);
+  --button-primary-text: var(--color-action-primary-text);
+  --button-secondary-bg: var(--color-action-secondary-bg);
+  --button-secondary-bg-hover: var(--color-action-secondary-bg-hover);
+  --button-secondary-border: var(--color-action-secondary-border);
+  --button-secondary-text: var(--color-action-secondary-text);
+  --button-ghost-bg-hover: var(--color-action-ghost-bg-hover);
+  --button-ghost-text: var(--color-action-ghost-text);
+  --button-destructive-bg: var(--color-action-destructive-bg);
+  --button-destructive-bg-hover: var(--color-action-destructive-bg-hover);
+  --button-destructive-text: var(--color-action-destructive-text);
+  --input-bg: var(--color-bg-surface);
+  --input-border: var(--color-border-strong);
+  --input-border-hover: var(--color-border-control-hover);
+  --input-border-focus: var(--color-border-focus);
+  --input-border-invalid: var(--color-feedback-danger-icon);
+  --input-text: var(--color-text-primary);
+  --input-placeholder: var(--color-text-muted);
+  --card-bg: var(--color-bg-surface-raised);
+  --card-border: var(--color-border-default);
+  --signature-numeral-text: var(--color-signature-text);
   --elevation-0: none;
   --elevation-1: none;
   --elevation-2: none;
@@ -898,6 +1057,29 @@
   --color-dataviz-grid: var(--palette-neutral-dark-8);
   --color-dataviz-axis: var(--palette-neutral-dark-12);
   --color-dataviz-label: var(--palette-neutral-dark-11);
+  --button-primary-bg: var(--color-action-primary-bg);
+  --button-primary-bg-hover: var(--color-action-primary-bg-hover);
+  --button-primary-bg-active: var(--color-action-primary-bg-active);
+  --button-primary-text: var(--color-action-primary-text);
+  --button-secondary-bg: var(--color-action-secondary-bg);
+  --button-secondary-bg-hover: var(--color-action-secondary-bg-hover);
+  --button-secondary-border: var(--color-action-secondary-border);
+  --button-secondary-text: var(--color-action-secondary-text);
+  --button-ghost-bg-hover: var(--color-action-ghost-bg-hover);
+  --button-ghost-text: var(--color-action-ghost-text);
+  --button-destructive-bg: var(--color-action-destructive-bg);
+  --button-destructive-bg-hover: var(--color-action-destructive-bg-hover);
+  --button-destructive-text: var(--color-action-destructive-text);
+  --input-bg: var(--color-bg-surface);
+  --input-border: var(--color-border-strong);
+  --input-border-hover: var(--color-border-control-hover);
+  --input-border-focus: var(--color-border-focus);
+  --input-border-invalid: var(--color-feedback-danger-icon);
+  --input-text: var(--color-text-primary);
+  --input-placeholder: var(--color-text-muted);
+  --card-bg: var(--color-bg-surface-raised);
+  --card-border: var(--color-border-default);
+  --signature-numeral-text: var(--color-signature-text);
   --elevation-0: none;
   --elevation-1: none;
   --elevation-2: none;
@@ -1033,6 +1215,7 @@
 /* ── modes ── */
 [data-theme="light"], [data-theme="hc"] { color-scheme: light; }
 [data-theme="dark"], [data-theme="hc-dark"] { color-scheme: dark; }
+[data-theme="light"], [data-theme="dark"] { --border-width-control: 1px; } /* 1.0.1: also inside a high-contrast area, which would pass its width on */
 [data-theme="hc"], [data-theme="hc-dark"] { --border-width-control: var(--border-width-strong); }
 /* ── base ── */
 html { font-family: var(--font-text); color: var(--color-text-primary); background: var(--color-bg-canvas);
@@ -1061,7 +1244,7 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 }
 @media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
 @media (forced-colors: active) {
-  :root { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; }
+  :root, [data-theme] { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; } /* 1.0.1: a nested mode states its own colours, the ring included */
   /* a child whose wrapper draws the ring (inputs in .ak-control and the palette, the card's stretched link) gets no second outline (round 2, D-10, DD2-03) */
   :is(:focus-visible, [data-ak-state="focus"]):not(.ak-control > :is(input, textarea, select), .ak-palette__input > input, .ak-card__link) { outline: var(--border-width-focus) solid Highlight !important; outline-offset: var(--focus-ring-offset); box-shadow: none; }
   :is(.ak-control > :is(input, textarea, select), .ak-palette__input > input, .ak-card__link):focus-visible { outline: none; box-shadow: none; }

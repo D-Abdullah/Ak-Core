@@ -82,13 +82,13 @@ export const DOCS: Record<string, Doc> = {
   TextField: {
     what: 'Single-line text input with optional affixes.', use: 'Names, emails, phone, search, amounts.', avoid: 'Long text (Textarea); choosing from a known set (Select/Combobox).',
     variants: [['default', 'Text.'], ['affix', 'Prefix/suffix (+00, ¤, icon).'], ['search', 'Leading search icon, clear button.']],
-    props: [['type / inputmode / autocomplete', 'per data', 'Correct keyboard and autofill.'], ['dir="ltr"', 'phone, email, codes', 'Keep LTR data LTR inside RTL.'], ['data-invalid / data-readonly / data-disabled', 'on .ak-control', 'Visual state.']],
+    props: [['type / inputmode / autocomplete', 'per data', 'Correct keyboard and autofill.'], ['dir="ltr"', 'phone, email, codes', 'Keep LTR data LTR inside RTL.'], ['data-invalid / data-readonly / data-disabled', 'on .ak-control', 'Visual state. A native `disabled` on the field, or on a fieldset around it, gives the disabled look without the attribute.']],
     states: [['hover', 'border-control-hover.'], ['focus', 'border-focus + ring.'], ['invalid', 'border-invalid + error text.'], ['readonly', 'Sunken, reason shown.'], ['disabled', 'Disabled tokens, reason shown.']],
     role: 'textbox', keyboard: 'Standard text editing.', sr: 'Label, value, invalid, description.',
     dos: ['Parse tolerantly (spaces, Arabic-Indic digits).'], donts: ['Validate on every keystroke.'], cls: ['.ak-control'],
   },
   Textarea: {
-    what: 'Multi-line text with optional counter; grows with content where field-sizing is supported.', use: 'Notes, messages, descriptions.', avoid: 'Rich text (Batch 4 editor).',
+    what: 'Multi-line text with optional counter; grows with content where field-sizing is supported.', use: 'Notes, messages, descriptions.', avoid: 'Rich text: the system has no rich-text editor; a product that needs one builds it from the tokens and marks it as unreviewed.',
     variants: [['default', '3 rows min.'], ['with counter', 'Shows remaining characters.']],
     props: [['rows', 'number', 'Minimum rows.'], ['maxlength', 'number', 'Pair with counter.']], states: [['as TextField', '']],
     role: 'textbox (multiline)', keyboard: 'Enter = new line.', sr: 'Counter text in a polite live region only near the limit.',
@@ -149,7 +149,7 @@ export const DOCS: Record<string, Doc> = {
     dos: ['Name the object and the result.'], donts: ['"Success!" without content.', 'Covering the primary action at 375 px.'], cls: ['.ak-toast'],
   },
   Tooltip: {
-    what: 'Short label or shortcut shown on hover and focus.', use: 'Naming icon buttons, adding shortcut keys.', avoid: 'Essential information, links or buttons inside (use Popover, Batch 2).',
+    what: 'Short label or shortcut shown on hover and focus.', use: 'Naming icon buttons, adding shortcut keys.', avoid: 'Essential information, links or buttons inside (use Popover).',
     variants: [['label', 'Same text as aria-label.'], ['shortcut', 'Name + kbd.'], ['description', 'One sentence via aria-describedby.']],
     props: [['popover="hint" + anchor', '', 'Native where supported; CDK overlay fallback.'], ['id', '', 'Referenced by trigger.'], ['data-placement', 'inline-end', 'Beside the trigger instead of above it (Sidebar rail); flips to inline-start when there is no room.']],
     states: [['visible', 'After ~500 ms hover or immediately on focus; Escape hides.']], role: 'tooltip', keyboard: 'Shows on focus; Escape hides without moving focus.', sr: 'Via aria-labelledby or aria-describedby.',
@@ -170,14 +170,14 @@ export const DOCS: Record<string, Doc> = {
     dos: ['Cap at 99+.'], donts: ['Badge without a labelled parent.'], cls: ['.ak-badge'],
   },
   StatusTag: {
-    what: 'State of an object as text, with tone and dot or icon. Color is never the only cue.', use: 'Request, payment, sync status in rows and headers.', avoid: 'Actions (Button) or filters (Chip, Batch 2).',
+    what: 'State of an object as text, with tone and dot or icon. Color is never the only cue.', use: 'Request, payment, sync status in rows and headers.', avoid: 'Actions (Button) or filters (Filters).',
     variants: [['success / warning / danger / info', 'Feedback tones.'], ['accent', 'New.'], ['premium', 'Signature fill (plans).'], ['neutral', 'Draft, archived, taken: no data-tone (or data-tone="neutral") gives the neutral pill, never plain text.']],
     props: [['data-tone', 'success | warning | danger | info | accent | premium | neutral', 'Omitted = neutral.'], ['icon child', 'optional', 'Replaces the dot.']], states: [['n/a', 'Static.']],
     role: 'none (text)', keyboard: 'n/a', sr: 'Text read as is.',
     dos: ['Use the user\'s words ("Awaiting reply").'], donts: ['Color-only dots.'], cls: ['.ak-status'],
   },
   Table: {
-    what: 'Rows of records with sortable columns, selection and row actions. Static table semantics (interactive grid in Batch 3).', use: 'Comparing records.', avoid: 'Layout; < 3 columns of one record (description list).',
+    what: 'Rows of records with sortable columns, selection and row actions. Static table semantics (the interactive grid is DataGridAdvanced).', use: 'Comparing records.', avoid: 'Layout; < 3 columns of one record (description list).',
     variants: [['ready', 'Caption with count, sticky header.'], ['loading', 'Skeleton rows in the table shape, aria-busy.'], ['empty / no results', 'Message + a way out (clear filters).']],
     props: [['aria-sort', 'ascending | descending', 'On the sorted th.'], ['data-selected', '', 'Selected row (bar on the inline start edge). The row\'s labelled checkbox carries the state for assistive technology; aria-selected belongs to grids only.'], ['data-numeric', '', 'End-aligned tabular figures.']],
     states: [['hover row', 'bg-hover.'], ['selected', 'bg-selected + bar.'], ['loading', 'Skeleton.'], ['empty', 'Empty state.']],
@@ -378,11 +378,11 @@ export const DOCS: Record<string, Doc> = {
     dos: ['Relative times with exact time on hover/focus.'], donts: ['More than one inline action per row.'], cls: ['.ak-list'],
   },
   DataGrid: {
-    what: 'Admin data grid built on Table: toolbar, sticky first column (exactly 200 px; from 480 px up, below that the grid scrolls as a whole), sort, selection with bulk bar, column visibility, density, one-cell inline edit, column priorities. Frozen extra columns and grouping come in Batch 7.', use: 'Managing many records.', avoid: 'Fewer than ~10 rows or read-only summaries (Table, List).',
+    what: 'Admin data grid built on Table: toolbar, sticky first column (exactly 200 px; from 480 px up, below that the grid scrolls as a whole), sort, selection with bulk bar, column visibility, density, one-cell inline edit, column priorities. For frozen extra columns and grouping use DataGridAdvanced.', use: 'Managing many records.', avoid: 'Fewer than ~10 rows or read-only summaries (Table, List).',
     variants: [['ready', 'Caption with total.'], ['editing', 'One cell editor; error under the value; Enter saves, Escape cancels.'], ['loading / empty / no results / load error', 'As Table, filters kept.']],
     props: [['data-priority', '2 | 3', 'Hidden below 768 / 1024 px — no horizontal page scroll.'], ['aria-sort', 'th', ''], ['row checkbox label', '"Select INV-…"', '']],
     states: [['selected', 'Selected fill incl. sticky cell.'], ['cell invalid', 'Danger outline + message in the row.'], ['density', 'compact / default, remembered per user.']],
-    role: 'table (grid role only when cells are navigated with arrows — Batch 7)', keyboard: 'Tab through links, checkboxes, editors; Enter edits/saves; Escape cancels.', sr: 'Caption with total; result count in a live region after filtering.',
+    role: 'table (grid role only when cells are navigated with arrows: DataGridAdvanced)', keyboard: 'Tab through links, checkboxes, editors; Enter edits/saves; Escape cancels.', sr: 'Caption with total; result count in a live region after filtering.',
     dos: ['Toolbar: search, filter, columns, density, one primary action.'], donts: ['Errors as toasts.', 'Toggles in the toolbar.'], cls: ['.ak-grid'],
   },
   BulkActionsBar: {

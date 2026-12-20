@@ -10,7 +10,7 @@ Modal surface for a short task or a decision that must be made now.
 | --- | --- |
 | confirm (alertdialog) | Title = question with the object; body = consequence with numbers; safe action focused. |
 | form | First field focused; primary = verb + noun. |
-| sizes | sm 400 / md 560 / lg 720; full width at < 768 px with stacked buttons. |
+| sizes | sm 400 / md 560 / lg 720; full width at &lt; 768 px with stacked buttons. |
 
 **Attributes**
 
@@ -35,4 +35,4 @@ Modal surface for a short task or a decision that must be made now.
 **Do:** "Cancel request" / "Keep request".  
 **Don't:** "Are you sure?" + Yes/No. Closing a form on outside click.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-bg-overlay`, `--color-bg-surface`, `--color-border-overlay`, `--color-border-subtle`, `--color-scrim`, `--color-text-primary`, `--color-text-secondary`, `--elevation-dialog`, `--motion-duration-exit`, `--motion-duration-overlay`, `--motion-easing-enter`, `--motion-easing-exit`, `--radius-dialog`, `--size-dialog-lg`, `--size-dialog-md`, `--size-dialog-sm`, `--space-16`, `--space-32`, `--space-80`, `--space-inline-md`, `--space-inset-lg`, `--space-inset-md`, `--space-stack-md`, `--space-stack-sm`, `--type-heading-sm-size`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-bg-overlay`, `--color-bg-surface`, `--color-border-overlay`, `--color-border-subtle`, `--color-scrim`, `--color-text-primary`, `--color-text-secondary`, `--elevation-dialog`, `--motion-duration-exit`, `--motion-duration-overlay`, `--motion-easing-enter`, `--motion-easing-exit`, `--radius-dialog`, `--size-dialog-lg`, `--size-dialog-md`, `--size-dialog-sm`, `--space-16`, `--space-24`, `--space-32`, `--space-80`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-lg`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`, `--space-stack-sm`, `--type-heading-sm-size`

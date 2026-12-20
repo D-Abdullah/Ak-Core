@@ -2,7 +2,7 @@ Independent on/off choices, or select-all with mixed state.
 
 - **Use it for:** Multiple selection, consent.
 - **Don't use it for:** Settings that apply immediately (Switch).
-- **Platforms:** all · **ARIA pattern:** checkbox (tri-state) · **Angular:** native <input type=checkbox> · **React Native:** Pressable role=checkbox
+- **Platforms:** all · **ARIA pattern:** checkbox (tri-state) · **Angular:** native `<input type=checkbox>` · **React Native:** Pressable role=checkbox
 
 **Variants**
 

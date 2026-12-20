@@ -2,7 +2,7 @@ Square button with an icon only. Always has an accessible name.
 
 - **Use it for:** Dense toolbars, close, row actions, toggles like bold/pin.
 - **Don't use it for:** Actions whose icon is not universally understood — use Button with text.
-- **Platforms:** Web · APP · Admin · **ARIA pattern:** button (aria-label), toggle (aria-pressed) · **Angular:** native <button> · **React Native:** Pressable + accessibilityLabel
+- **Platforms:** Web · APP · Admin · **ARIA pattern:** button (aria-label), toggle (aria-pressed) · **Angular:** native `<button>` · **React Native:** Pressable + accessibilityLabel
 
 **Variants**
 

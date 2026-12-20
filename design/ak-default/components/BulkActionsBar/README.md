@@ -32,4 +32,4 @@ Appears when rows are selected: count, scope, 2–3 actions, clear.
 **Do:** Say the scope in words.  
 **Don't:** Delete without count in the confirmation.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--color-action-disabled-bg`, `--color-action-ghost-bg-active`, `--color-bg-hover`, `--color-bg-inverse`, `--color-border-inverse`, `--color-text-inverse`, `--color-text-primary`, `--elevation-overlay`, `--font-weight-semibold`, `--radius-card`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--color-action-disabled-bg`, `--color-action-ghost-bg-active`, `--color-bg-hover`, `--color-bg-inverse`, `--color-bg-selected`, `--color-border-inverse`, `--color-text-inverse`, `--color-text-primary`, `--elevation-overlay`, `--font-weight-semibold`, `--radius-card`, `--space-4`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`

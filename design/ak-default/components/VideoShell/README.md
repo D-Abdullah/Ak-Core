@@ -2,7 +2,7 @@ Poster with a labelled play button; third-party player loads only after the pres
 
 - **Use it for:** Tours, explainers.
 - **Don't use it for:** Autoplay with sound; background video with text over it.
-- **Platforms:** Web · **ARIA pattern:** figure + button, then native controls · **Angular:** native <video> · **React Native:** expo-video
+- **Platforms:** Web · **ARIA pattern:** figure + button, then native controls · **Angular:** native `<video>` · **React Native:** expo-video
 
 **Variants**
 

@@ -30,4 +30,4 @@ Persistent banner while the device is offline; says what still works, what waits
 **Do:** Keep input locally and say so.  
 **Don't:** Blocking the whole screen.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--color-action-ghost-bg-active`, `--color-bg-hover`, `--color-bg-inverse`, `--color-feedback-warning-bg`, `--color-feedback-warning-border`, `--color-feedback-warning-icon`, `--color-feedback-warning-text`, `--color-text-inverse`, `--color-text-primary`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--color-action-ghost-bg-active`, `--color-bg-hover`, `--color-bg-inverse`, `--color-bg-selected`, `--color-feedback-warning-bg`, `--color-feedback-warning-border`, `--color-feedback-warning-icon`, `--color-feedback-warning-text`, `--color-text-inverse`, `--color-text-primary`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`

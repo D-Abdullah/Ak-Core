@@ -2,7 +2,7 @@ One choice from 2–6 visible options.
 
 - **Use it for:** Payment method, layout choice.
 - **Don't use it for:** More than ~6 options (Select).
-- **Platforms:** all · **ARIA pattern:** radiogroup + radio · **Angular:** native radios in <fieldset> · **React Native:** Pressable role=radio
+- **Platforms:** all · **ARIA pattern:** radiogroup + radio · **Angular:** native radios in `<fieldset>` · **React Native:** Pressable role=radio
 
 **Variants**
 

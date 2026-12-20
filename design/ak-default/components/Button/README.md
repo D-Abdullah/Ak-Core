@@ -2,7 +2,7 @@ Triggers an action on the current page or submits a form. Label is a verb + noun
 
 - **Use it for:** Any action the user starts: save, confirm, add, download.
 - **Don't use it for:** Navigation to another page (use Link); toggling a setting that applies immediately (use Switch).
-- **Platforms:** Web · APP · Admin · **ARIA pattern:** button · **Angular:** native <button> + CDK a11y · **React Native:** Pressable
+- **Platforms:** Web · APP · Admin · **ARIA pattern:** button · **Angular:** native `<button>` + CDK a11y · **React Native:** Pressable
 
 **Variants**
 
@@ -35,7 +35,7 @@ Triggers an action on the current page or submits a form. Label is a verb + noun
 | loading | Spinner (static under reduced motion), label reads "Saving…". |
 | disabled | Disabled tokens + visible reason. |
 
-**Accessibility** — Role: button (native <button>; type="submit" only for form submit). Keyboard: Enter and Space activate. Tab reaches aria-disabled buttons so the reason can be read. Screen reader: Name = visible label; busy announced via aria-busy; reason via aria-describedby.
+**Accessibility** — Role: button (native `<button>`; type="submit" only for form submit). Keyboard: Enter and Space activate. Tab reaches aria-disabled buttons so the reason can be read. Screen reader: Name = visible label; busy announced via aria-busy; reason via aria-describedby.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 

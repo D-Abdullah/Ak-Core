@@ -16,7 +16,7 @@ Picks several values from a long list; chosen values show as removable chips.
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | aria-multiselectable="true" | listbox |  |
-| chip remove button | aria-label "Remove <value>" |  |
+| chip remove button | aria-label "Remove `<value>`" |  |
 
 **States**
 

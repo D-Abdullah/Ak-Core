@@ -55,7 +55,7 @@ Chain: `CP → BG/BR → CAP/FEAT/JRN → FR/NFR/DR → MOD/ENT/API/PAGE → TES
 ## 6. Writing rules
 
 - One requirement per statement, with the ISO/IEC/IEEE 29148 qualities: atomic, testable, unambiguous, feasible, traceable, necessary (AK-CORE 5.2).
-- EARS patterns: ubiquitous "The system shall …"; triggered "When <trigger>, the system shall …"; state "While <state>, the system shall …"; unwanted "If <condition>, then the system shall …"; optional "Where <feature is enabled>, the system shall …".
+- EARS patterns: ubiquitous "The system shall …"; triggered "When `<trigger>`, the system shall …"; state "While `<state>`, the system shall …"; unwanted "If `<condition>`, then the system shall …"; optional "Where `<feature is enabled>`, the system shall …".
 - Banned without a number: fast, easy, user-friendly, secure, scalable, robust, seamless, etc., soon, as needed, and/or.
 - Every NFR has a metric, a threshold, a measurement method and an environment, mapped to an ISO/IEC 25010:2023 characteristic (AK-CORE 5.2, 5.6).
 - Every requirement has: ID, statement, rationale, source, priority, acceptance criteria, owner, status. Priority is MoSCoW plus release (`Must@R1`, `Should@R1`, `Could@R2`, `Won't@R1`; the AK-Core SRS also writes `Must@1.0`, CONFLICT-PREP-024).

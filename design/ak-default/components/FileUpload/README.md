@@ -16,7 +16,7 @@ Choose or drop files; limits shown before choosing; each file shows progress, su
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | accept / multiple |  | Same limits checked on the server. |
-| labelled remove buttons | "Remove <file name>" |  |
+| labelled remove buttons | "Remove `<file name>`" |  |
 
 **States**
 

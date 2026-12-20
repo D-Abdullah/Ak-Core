@@ -16,7 +16,7 @@ Keyboard-first launcher for pages, actions and records (Admin).
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <dialog> | modal |  |
+| `<dialog>` | modal |  |
 | combobox + listbox | aria-activedescendant | APG combobox inside a dialog. |
 
 **States**

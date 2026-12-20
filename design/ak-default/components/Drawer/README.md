@@ -15,7 +15,7 @@ Side panel next to a list for record detail or a short edit; enters from the inl
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <dialog> | showModal() or show() |  |
+| `<dialog>` | showModal() or show() |  |
 | aria-labelledby | title |  |
 
 **States**
@@ -32,4 +32,4 @@ Side panel next to a list for record detail or a short edit; enters from the inl
 **Do:** Put the record id above the title.  
 **Don't:** Drawer from a drawer.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-bg-overlay`, `--color-border-overlay`, `--color-border-subtle`, `--color-scrim`, `--color-text-primary`, `--elevation-dialog`, `--motion-duration-exit`, `--motion-duration-overlay`, `--motion-easing-enter`, `--motion-easing-exit`, `--size-side-panel`, `--space-2`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`, `--z-modal`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-bg-overlay`, `--color-border-overlay`, `--color-border-subtle`, `--color-scrim`, `--color-text-primary`, `--elevation-dialog`, `--motion-duration-exit`, `--motion-duration-overlay`, `--motion-easing-enter`, `--motion-easing-exit`, `--size-side-panel`, `--space-16`, `--space-2`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`, `--z-modal`

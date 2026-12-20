@@ -15,8 +15,8 @@ History of one record: who did what and when, newest first.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <ol> |  |  |
-| <time datetime> |  | Machine-readable. |
+| `<ol>` |  |  |
+| `<time datetime>` |  | Machine-readable. |
 
 **States**
 

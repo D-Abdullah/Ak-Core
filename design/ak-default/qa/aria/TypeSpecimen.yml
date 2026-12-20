@@ -93,10 +93,10 @@
       - columnheader "Qty"
       - columnheader "Price"
   - rowgroup:
-    - row "Consolidated annual report — East region appendix and detailed tables for every team 2 48,000.00 ¤":
+    - row "Consolidated annual report — East region appendix and detailed tables for every team 2 ¤48,000.00":
       - cell "Consolidated annual report — East region appendix and detailed tables for every team"
       - cell "2"
-      - cell "48,000.00 ¤"
+      - cell "¤48,000.00"
     - row "Data export 1 ¤6,250.00":
       - cell "Data export"
       - cell "1"

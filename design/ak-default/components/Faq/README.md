@@ -2,7 +2,7 @@ A section of questions in users' words with a contact route beside it.
 
 - **Use it for:** Questions before someone starts.
 - **Don't use it for:** Hiding required terms in an accordion.
-- **Platforms:** Web · **ARIA pattern:** region + disclosure (native <details>) · **Angular:** native <details> · **React Native:** —
+- **Platforms:** Web · **ARIA pattern:** region + disclosure (native `<details>`) · **Angular:** native `<details>` · **React Native:** —
 
 **Variants**
 
