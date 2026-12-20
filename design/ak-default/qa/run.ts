@@ -1,11 +1,11 @@
 // AK Default — reproducible QA runner (Node >= 22.18 runs .ts without flags; Playwright + axe-core, versions pinned in qa/package.json).
 // Usage:  cd qa && npm ci && npx playwright install chromium && node run.ts [--modes light,dark,hc,hc-dark] [--densities default,compact,touch] [--only Button,Dialog] [--aria] [--visual [--compare dir]]
 // Densities (round 2, D-10, Codex P2-QA-01): reflow, clipping, containment and the 24 px target check run once per density the release claims
-// (default = the card as authored; compact and touch set data-ak-density on <html>; parts that declare their own platform or density keep it).
+// (at least 24 px, no spacing exception; default = the card as authored; compact and touch set data-ak-density on <html>; parts that declare their own platform or density keep it).
 // Touch targets (Codex P2-QA-02, DD2-02; the D-10 round-2 review fixes, owner item 1: orchestrator decision, extend them to every surface): at 390 px, once with data-ak-density="touch" and once with a
 // coarse pointer (hasTouch) at the authored density, every target's hit area (its box plus an absolutely positioned ::before/::after) is at least
-// --size-target-touch (44 px), Web and Admin included; links inside running text are exempt (WCAG 2.5.8 inline exception); no hit area that grows
-// past its own box overlaps another target's; inside data-ak-platform="app" every control (button, icon button, field, select) is at least
+// --size-target-touch (44 px), Web and Admin included; links inside running text are exempt (WCAG 2.5.8 inline exception); no two hit areas of unrelated
+// targets overlap; inside data-ak-platform="app" every control (button, icon button, field, select) is at least
 // --size-control-touch (48 px) tall and wide, the APP contract the Expo kit also follows (platforms/README.md rule 10).
 // D-10 round-3 review fixes: touch targets are also checked at 360 px (the narrowest common phone) and on mobile Web (390 px, authored density,
 // fine pointer: every target whose --ak-hit is set); range-slider thumbs are hit-tested; the focus walk fails loudly when it reaches its cap
@@ -199,13 +199,16 @@ const TARGET_MIN = 24, TOUCH_MIN = 44, APP_MIN = 48;
 const WIDGET_ROLES = ['button', 'checkbox', 'combobox', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'radio', 'scrollbar', 'searchbox', 'slider', 'spinbutton', 'switch', 'tab', 'textbox', 'treeitem'];
 // These roles are interactive only sometimes: a grid cell, header or row when it is a focus stop (any tabindex: roving focus uses -1), selectable or the
 // active cell; a separator when it is a splitter (focusable or with a value). A plain one is static content and is not measured.
-const CELLS = ['[role=gridcell]', '[role=columnheader]', '[role=rowheader]', '[role=row]', 'td', 'th'].map((x) => `${x}:is([tabindex], [aria-selected], [data-active])`);
-const ROLE_SEL = [...WIDGET_ROLES.map((r) => `[role=${r}]`), ...CELLS, '[role=separator]:is([tabindex], [aria-valuenow])'].join(', ');
+const CELLS = ['[role~=gridcell i]', '[role~=columnheader i]', '[role~=rowheader i]', '[role~=row i]', 'tr', 'td', 'th'].map((x) => `${x}:is([tabindex], [aria-selected], [data-active])`);
+// role may hold a list of fallback roles: any widget role in the list counts ([role~=…], not only an exact value), so a list can never hide a target (DS101A-05).
+// A native tr, td or th that is a focus stop, selectable or active counts like the explicit role.
+const ROLE_SEL = [...WIDGET_ROLES.map((r) => `[role~=${r} i]`), ...CELLS, '[role~=separator i]:is([tabindex], [aria-valuenow])'].join(', ');
 // Not listed on purpose: progressbar (read-only), tabpanel (content), and the composites grid, listbox, menu, menubar, radiogroup, tablist, tree and
 // treegrid (containers: their items are the targets). Any of them with tabindex="0" is still measured by the last selector.
 const TARGET_SEL = `a[href], button, input:not([type=hidden]), select, textarea, summary, ${ROLE_SEL}, [tabindex="0"]`;
-// A tree item that owns a group is measured by its own row (its first child that is not the group): the item's box also holds its children and would hide a small row
-const TREE_ROW = `if (e.matches('[role=treeitem]') && e.querySelector('[role=group]')) return [...e.children].find((c) => !c.matches('[role=group]')) || e;`;
+// A tree item that owns a group is measured by its own row: the component's .ak-treeitem__row, else its first rendered child that is not the group and not
+// hidden from people (DS101A-06: a hidden description before the row must not be measured instead of it). The item's box also holds its children and would hide a small row
+const TREE_ROW = `if (e.matches('[role~=treeitem i]') && e.querySelector('[role~=group i]')) { const kids = [...e.children].filter((c) => !c.matches('[role~=group i], .ak-sr-only, [aria-hidden="true"]') && c.getBoundingClientRect().width > 0 && c.getBoundingClientRect().height > 0); return kids.find((c) => c.matches('.ak-treeitem__row')) || kids[0] || e; }`;
 // Hit area of an element: its box plus an absolutely positioned ::before/::after that takes pointer events;
 // an absolutely positioned pseudo-element is placed in its containing block: the element itself when positioned, else its offsetParent (stretched links)
 const HIT = `const hit = (e) => { const r = e.getBoundingClientRect(); let L = r.left, T = r.top, R = r.right, B = r.bottom;
@@ -222,7 +225,8 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
   const els = [...new Set([...document.querySelectorAll('${TARGET_SEL}')].map(box))];
   ${HIT}
   return els.filter((e) => {
-  const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; const h = hit(e); if (h.R - h.L >= ${TARGET_MIN} - 0.01 && h.B - h.T >= ${TARGET_MIN} - 0.01) return false;
+  const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; const h = hit(e); if (h.R - h.L >= ${TARGET_MIN} - 0.01 && h.B - h.T >= ${TARGET_MIN} - 0.01
+    && (r.width >= ${TARGET_MIN} - 0.01 && r.height >= ${TARGET_MIN} - 0.01 || !els.some((o) => { const q = o.getBoundingClientRect(); return o !== e && !o.contains(e) && !e.contains(o) && Math.min(h.R, q.right) - Math.max(h.L, q.left) > 0.5 && Math.min(h.B, q.bottom) - Math.max(h.T, q.top) > 0.5; }))) return false; // an area grown past a small box counts only where it does not cover another target
   if (e.matches('a') && getComputedStyle(e).display === 'inline' && e.parentElement && /^(P|LI|DD|TD|SPAN|LABEL)$/.test(e.parentElement.tagName) && e.parentElement.textContent.trim().length > e.textContent.trim().length) return false; // inline-link exception: links inside a sentence only
   if (e.closest('.ak-sr-only') || getComputedStyle(e).opacity === '0') return false;
   return true;
@@ -442,9 +446,11 @@ const shot = async (pg: any, clip: any, c: string, mode: string, dir = 'ltr'): P
 // finding, so stops past the cap can never pass unchecked. The largest card has 58 stops; the cap is far above any card.
 const WALK_CAP = 2000;
 const walk = async (pg: any, c: string, mode: string, dir = 'ltr') => {
-  let done = false; const k = `${mode}${dir === 'rtl' ? '@rtl' : ''}`;
+  let done = false, left = false; const k = `${mode}${dir === 'rtl' ? '@rtl' : ''}`;
   for (let i = 0; i < WALK_CAP; i++) {
-    await pg.keyboard.press('Tab'); const r = await pg.evaluate(FOCUS_STEP); if (!r || r.again) { done = true; if (r && !r.first) add({ check: 'keyboard', rule: 'focus-trap', page: c, mode, dir, detail: `Tab returned to ${r.name}, which is not the first stop: focus cycles inside the page` }); break; } bump(`focus stops (${k})`);
+    await pg.keyboard.press('Tab'); const r = await pg.evaluate(FOCUS_STEP);
+    if (!r && !left) { left = true; if ((await pg.evaluate(FOCUS_MISSED)).length) continue; } // a page with autofocus starts in the middle: after the last stop, Tab once more from the top
+    if (!r || r.again) { done = true; if (r && !r.first) add({ check: 'keyboard', rule: 'focus-trap', page: c, mode, dir, detail: `Tab returned to ${r.name}, which is not the first stop: focus cycles inside the page` }); break; } bump(`focus stops (${k})`);
     if (!r.visible) { add({ check: 'keyboard', rule: 'focus-not-visible', page: c, mode, dir, detail: `${r.name} (zero size)` }); continue; }
     await pg.evaluate('document.activeElement.scrollIntoView({ block: "center", inline: "nearest" })');
     const box = (await pg.evaluate(FOCUS_BOX));
