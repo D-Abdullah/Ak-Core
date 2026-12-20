@@ -1486,7 +1486,8 @@
 /* ── modes ── */
 [data-theme="light"], [data-theme="hc"] { color-scheme: light; }
 [data-theme="dark"], [data-theme="hc-dark"] { color-scheme: dark; }
-[data-theme="light"], [data-theme="dark"] { --border-width-control: 1px; } /* 1.0.1: also inside a high-contrast area, which would pass its width on */
+:is([data-theme="hc"], [data-theme="hc-dark"]) :is([data-theme="light"], [data-theme="dark"]) { --border-width-control: 1px; } /* 1.0.1: a high-contrast area would pass its width on */
+@media (prefers-contrast: more) { :root:not([data-theme]) :is([data-theme="light"], [data-theme="dark"]) { --border-width-control: 1px; } }
 [data-theme="hc"], [data-theme="hc-dark"] { --border-width-control: var(--border-width-strong); }
 /* ── base ── */
 html { font-family: var(--font-text); color: var(--color-text-primary); background: var(--color-bg-canvas);

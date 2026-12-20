@@ -1,0 +1,33 @@
+$ node negative.test.ts --case P2-12,P2-13b,R2-10,R2-G1 (current runner)
+PASS P2-12   an active low-contrast label replaces a disabled sample
+         exit 1, 2 finding(s), color-contrast @light: 1 node(s): section[data-theme="dark"] > .actions > .btn:nth-child(5) "Pay now" [not a control] #5f5a55 on #11100e
+PASS P2-12a  an accepted contrast entry that names its node
+         exit 0, 0 finding(s)
+PASS P2-12b  another label takes the place of the accepted one, the count stays 1
+         exit 1, 2 finding(s), color-contrast @light: 1 node(s): section[data-theme="dark"] > .actions > .btn:nth-child(5) "Pay now" [not a control] #5f5a55 on #11100e
+PASS P2-13b  a specimen row grows by 400 px
+         exit 1, 8 finding(s), horizontal-scroll @320px@default: scrollWidth 449; display-2xl
+PASS R2-10a  the disabled sample becomes a control that works
+         exit 1, 8 finding(s), color-contrast @light: 3 node(s): section[data-ak-variant="light"] > .actions > button "Disabled" [enabled control] #a39d98 on #f3efec | section[data-theme="dark"] > .actions > button "Disabled" [enabled control] #5f5a55 on #1e1c19 | section[data-ak-variant="light-rtl"] > .acti
+PASS R2-10b  a label becomes light grey on white
+         exit 1, 2 finding(s), undecided-contrast @light: section[data-ak-variant="light"] > .overline.t3 "Light · فاتح" 1.358:1 | section[data-ak-variant="light"] > .surface > .t3:nth-child(3) "color-text-muted — metadata, 2:05 PM" 1.358:1 | section[data-ak-variant="light"] > .surface > .t3:nth-child(4) "co
+PASS R2-10c  an accepted contrast entry that gives a pattern in place of a colour
+         exit 2, 0 finding(s), qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes and a detail pattern (^…$ for the first two); horizontal-scroll needs maxWidth; color-contrast needs the state and the exact colours of each node:
+PASS R2-G1a  a swipe row wider than its list again: the end of the row is cut (four accepted entries hid this)
+         exit 1, 17 finding(s), clipped-content @320px@default: ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+PASS R2-G1b  the open swipe row loses its start padding: the name is cut at the start of the row
+         exit 1, 7 finding(s), clipped-content @320px@default: ak-swipe body-md | ak-swipe body-md
+PASS R2-G1c  a fixed label outside of a static clipping box, which does not clip it
+         exit 0, 0 finding(s)
+PASS R2-G1d  the same box with position: relative and an absolute label past its start
+         exit 1, 7 finding(s), clipped-content @320px@default: DIV
+NEGATIVE TESTS OK
+
+$ the same for P2-12 with --old: run.ts and accepted.json of 4538c27
+PASS P2-12   an active low-contrast label replaces a disabled sample (the old runner missed it)
+         exit 0, 0 finding(s)
+PASS P2-12a  an accepted contrast entry that names its node
+         exit 0, 0 finding(s)
+PASS P2-12b  another label takes the place of the accepted one, the count stays 1 (the old runner missed it)
+         exit 0, 0 finding(s)
+NEGATIVE TESTS OK (old runner)
