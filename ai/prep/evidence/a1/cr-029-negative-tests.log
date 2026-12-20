@@ -5,6 +5,26 @@ PASS check: text patch changes AGENTS.md | FAIL CR-029-text.patch changes a prot
 PASS apply: text patch changes AGENTS.md | FAIL CR-029-text.patch changes a protected path: AGENTS.md
 PASS check: protected-path list lost a rule | FAIL the protected-path list does not cover governance/x
 PASS apply: protected-path list lost a rule | FAIL the protected-path list does not cover governance/x
+# STR-20 the whole of .claude/ and the global list
+PASS check: text patch changes the /ak skill | FAIL CR-029-text.patch changes a protected path: .claude/skills/ak/SKILL.md
+PASS apply: text patch changes the /ak skill | FAIL CR-029-text.patch changes a protected path: .claude/skills/ak/SKILL.md
+PASS check: text patch adds a file in .claude/agents | FAIL CR-029-text.patch changes a protected path: .claude/agents/new.md
+PASS apply: text patch adds a file in .claude/agents | FAIL CR-029-text.patch changes a protected path: .claude/agents/new.md
+PASS check: text patch adds a file in governance | FAIL CR-029-text.patch changes a protected path: governance/new.md
+PASS apply: text patch adds a file in governance | FAIL CR-029-text.patch changes a protected path: governance/new.md
+PASS check: text patch touches a file that is not approved | FAIL CR-029-text.patch does not hold exactly its approved files: +SECURITY.md
+PASS apply: text patch touches a file that is not approved | FAIL CR-029-text.patch does not hold exactly its approved files: +SECURITY.md
+PASS check: owner patch without the dispatcher | FAIL CR-029-owner.patch does not hold exactly its approved files: -.claude/agents/codex-dispatcher.md
+PASS apply: owner patch without the dispatcher | FAIL CR-029-owner.patch does not hold exactly its approved files: -.claude/agents/codex-dispatcher.md
+# STR-21 patches hold plain edits of regular files only
+PASS check: patch creates a symlink to a file outside | FAIL CR-029-text.patch: not a plain edit: new file mode 120000
+PASS apply: patch creates a symlink to a file outside | FAIL CR-029-text.patch: not a plain edit: new file mode 120000
+PASS check: patch replaces a file with a symlink | FAIL CR-029-text.patch: not a plain edit: deleted file mode 100644
+PASS apply: patch replaces a file with a symlink | FAIL CR-029-text.patch: not a plain edit: deleted file mode 100644
+PASS check: patch changes a file mode | FAIL CR-029-text.patch: not a plain edit: old mode 100644
+PASS apply: patch changes a file mode | FAIL CR-029-text.patch: not a plain edit: old mode 100644
+PASS check: patch deletes a file | FAIL CR-029-text.patch: not a plain edit: deleted file mode 100644
+PASS apply: patch deletes a file | FAIL CR-029-text.patch: not a plain edit: deleted file mode 100644
 # STR-02 writes stay in the clone
 PASS check: tracked symlink to a file outside | FAIL symlink or submodule in the tree: docs/link.md
 PASS apply: tracked symlink to a file outside | FAIL symlink or submodule in the tree: docs/link.md
@@ -32,6 +52,18 @@ PASS check: the text patch does not apply | FAIL CR-029-text.patch does not appl
 PASS apply: the text patch does not apply | FAIL CR-029-text.patch does not apply: error: patch failed: docs/README.md:2
 PASS check: no entry in the table of contents | FAIL no entry, or two, in the table of contents: Appendix G — Cross-Reference and Change Impact Matrix
 PASS apply: no entry in the table of contents | FAIL no entry, or two, in the table of contents: Appendix G — Cross-Reference and Change Impact Matrix
+# STR-23 one strict reader
+PASS check: target of an exact replacement with an invalid byte | FAIL not valid UTF-8: tooling/validators/check-agent-setup.sh
+PASS apply: target of an exact replacement with an invalid byte | FAIL not valid UTF-8: tooling/validators/check-agent-setup.sh
+PASS check: target of an exact replacement with a NUL byte | FAIL not valid UTF-8: tooling/install-agent-setup.sh
+PASS apply: target of an exact replacement with a NUL byte | FAIL not valid UTF-8: tooling/install-agent-setup.sh
+PASS check: an exact replacement is missing | FAIL tooling/agents/run-codex-review.sh: not found: "$ROOT/schemas/
+PASS apply: an exact replacement is missing | FAIL tooling/agents/run-codex-review.sh: not found: "$ROOT/schemas/
+PASS apply: text patch with an invalid byte | refused, clone unchanged
+# STR-24 no process opens a file with a secret name
+PASS check: tracked file with a secret name | 0 open calls in 10 processes and threads, refused: secret file name in the tree: docs/fixture.pem
+PASS apply: tracked file with a secret name | 0 open calls in 11 processes and threads, refused: secret file name in the tree: docs/fixture.pem
+PASS check: patch that edits a file with a secret name | 0 open calls in 15 processes and threads, refused: changes a protected path: docs/fixture.pem
 # STR-06 move map
 PASS check: row of the BRS deleted | FAIL no row for: AK-CORE-BRS.md
 PASS apply: row of the BRS deleted | FAIL no row for: AK-CORE-BRS.md
@@ -56,22 +88,34 @@ PASS apply: markdownlint ignores the new folder | FAIL markdownlint ignores diff
 PASS apply: untracked file in the clone | FAIL the clone is not fresh: changed, untracked or ignored files
 PASS apply: ignored file in the clone | FAIL the clone is not fresh: changed, untracked or ignored files
 PASS apply: worktree instead of a clone | FAIL not a clone with its own .git folder (a worktree is refused)
-PASS apply: the branch exists | FAIL the branch cr-029-moves exists
+PASS apply: the branch exists | FAIL the branch agent/claude/a1-8-moves exists
 PASS apply: repository of the script | FAIL this is the repository of the script; use a separate clone
 # STR-03 and STR-10: failure after the first write
 PASS check: changed generator | FAIL changed since the maps were made: tooling/agents/build-prompts.sh
 PASS apply: changed generator | FAIL changed since the maps were made: tooling/agents/build-prompts.sh
 PASS apply: generator fails | FAIL Command failed: bash tooling/agents/build-prompts.sh
 PASS apply: generator writes another file | FAIL unexpected change: ?? stray.txt
-PASS apply: an exact replacement is missing | FAIL tooling/agents/run-codex-review.sh: not found: "$ROOT/schemas/
+PASS apply: generator stages another file | FAIL unexpected change: staged stray.txt
+PASS apply: generator stages an edit of another file | FAIL unexpected change: staged SECURITY.md
+PASS apply: generator stages a removal | FAIL unexpected change: staged SECURITY.md
+PASS apply: generator commits by itself | FAIL unexpected change: HEAD moved
+PASS apply: generator writes a symlink | FAIL unexpected change: mode 120000 agent-kit/prompts/21-INDEPENDENT-REVIEW.md
 PASS apply: a new file names an old path | + research	docs/new.md	1
+# STR-26 the documented refresh of the text patch
+PASS check: text patch without the new files | FAIL CR-029-text.patch does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md
+PASS apply: text patch without the new files | FAIL CR-029-text.patch does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md
+PASS refresh: conflict, patch made again, recorded, applied | both new README files are in the commit;
 PASS apply: a hook of the clone does not run | exit 0, sentinel unchanged
 # STR-07 and STR-08: a complete run
-PASS apply: complete run | moved 51; protected paths unchanged: 14; join equals AK-CORE.md of the commit before the split; line counts of docs/spec/ unchanged
+PASS apply: complete run | moved 51; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; line counts of docs/spec/ unchanged
 PASS apply: file with invalid UTF-8 keeps its bytes | named in the output
-PASS apply: the tool never opens a file with a secret name | 0 open calls by the tool, 1 by git (its own status check, content not used)
-PASS apply: protected paths keep their object IDs | 13 entries, compared with git ls-tree
+PASS apply: the branch name follows AGENTS.md rule 9 | agent/claude/a1-8-moves
+PASS apply: protected paths keep their object IDs | 21 entries, compared with git ls-tree
+PASS apply: the tree object of .claude/ is equal before and after | 03acf20865ddf94d60994926c85a52d2345ad5f1
+PASS owner patch: holds both .claude/ edits, the two dispatcher copies stay equal | 5 files changed, 14 insertions(+), 14 deletions(-)
 PASS join: new clone gives AK-CORE.md of the commit before the split | 281656 bytes, equal
 PASS join: every link of the table of contents has its heading | 37 links
+PASS adapter after the migration: reviewed patches stay inside the data region, AGENTS.md of main outside | 327 lines of 3 files, new delimiter for each run
+NOTE adapter without the branch main: it runs, trusted context present: false, reviewed lines only in the data region: true
 PASS rollback: merge, then revert, gives the original tree | tree IDs equal
-SUMMARY pass=67 fail=0 (base fdd5444)
+SUMMARY pass=105 fail=0 (base 9cab8ca)

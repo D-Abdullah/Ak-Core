@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Checks and applies change request CR-029 (no dependencies; Node >= 22). One use, trusted repository: it refuses, it does not repair.
 //   CR-029-tool.mjs check [<repo>]            read-only: every condition below, against <repo> (default: the repository of this script)
-//   CR-029-tool.mjs apply <clone> [--record]  the same check, then moves, references and split on the new branch cr-029-moves of <clone>
+//   CR-029-tool.mjs apply <clone> [--record]  the same check, then moves, references and split on a new branch of <clone>
 //   CR-029-tool.mjs join <root>               prints the whole AK-CORE.md from the index and docs/spec/core/
 //   CR-029-tool.mjs refresh [<repo>]          after a change of the base: writes the blob IDs and the line ranges again
-// `apply` works only in a fresh, separate clone: no ignored or untracked file, own .git folder. If it fails, delete the clone.
+// `apply` works only in a fresh, separate clone: no ignored or untracked file, own .git folder. A refusal writes nothing.
 // It runs its own git calls in that clone without hooks, and it runs the clone's tooling/agents/build-prompts.sh: repository
 // code, pinned by its blob ID. There is no sandbox. It never changes a protected path; the owner applies CR-029-owner.patch.
 import fs from 'node:fs';
@@ -16,14 +16,18 @@ const here = path.dirname(fs.realpathSync(new URL(import.meta.url).pathname));
 const repo = path.resolve(here, '../..');
 const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'core.hooksPath=/dev/null', ...a], { maxBuffer: 1 << 28 }).toString();
 const gitIn = (dir, input, ...a) => execFileSync('git', ['-C', dir, ...a], { input, maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'pipe'] }).toString();
-const tsv = (f) => fs.readFileSync(path.join(here, f), 'utf8').trim().split('\n').slice(1).map((l) => l.split('\t'));
+// One strict reader for every text that can be written back: regular file, reached without a symlink, valid UTF-8, no NUL.
+const decode = (raw) => { try { return raw.includes(0) ? null : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw); } catch { return null; } };
+const regular = (f) => { if (fs.realpathSync(f) !== f || !fs.lstatSync(f).isFile()) throw new Error(`not a regular file: ${f}`); return f; };
+const text = (f) => { const s = decode(fs.readFileSync(regular(f))); if (s === null) throw new Error(`not valid UTF-8: ${f}`); return s; };
+const tsv = (f) => text(path.join(here, f)).trim().split('\n').slice(1).map((l) => l.split('\t'));
 const write = (f, head, rows) => fs.writeFileSync(path.join(here, f), [head, ...rows].map((r) => r.join('\t')).join('\n') + '\n');
 const moves = tsv('CR-029-move-map.tsv').map(([from, to, group, reason]) => ({ from, to, group, reason }));
 const parts = tsv('CR-029-split-map.tsv').map(([first, last, file, title]) => ({ first: +first, last: +last, file, title }));
 const INDEX = 'AK-CORE.md';
 const BUILD = 'tooling/agents/build-prompts.sh';
 const GENERATED = 'agent-kit/prompts/21-INDEPENDENT-REVIEW.md';
-const BRANCH = 'cr-029-moves';
+const BRANCH = 'agent/claude/a1-8-moves';
 
 // The approved moves. The move map must hold exactly these files and targets, and the counts must match.
 const GROUPS = {
@@ -34,14 +38,26 @@ const GROUPS = {
   spec: [7, (f) => (/^(AK-CORE-(BRS|PRD|SRS|TRD|CATALOG)|AK-Core-Master-(Implementation-Plan|Prompt))\.md$/.test(f) ? `docs/spec/${f}` : null)],
 };
 
-// One list of protected paths for moves, patches and rewrites: the list of the guard hook in the target. These samples
-// prove that the list still covers what it must cover.
+// The files that the patches may touch; * marks a new file. The owner patch holds every edit of a protected path, and the
+// repository copy of the dispatcher, so that the two copies stay equal in every commit.
+const TEXT_FILES = ['AK-CORE-CATALOG.md', 'AK-CORE-TRD.md', 'AK-Core-Master-Implementation-Plan.md', 'AK-Core-Master-Prompt.md', '*agent-kit/README.md', 'docs/README.md', 'docs/rd/README.md', '*docs/spec/README.md', 'readme.md', 'tooling/codex/README.md'];
+const OWNER_FILES = ['.claude/agents/codex-dispatcher.md', '.claude/skills/ak/SKILL.md', 'AGENTS.md', 'CLAUDE.md', 'tooling/claude/project/agents/codex-dispatcher.md'];
+
+// Protected paths for moves, patches and rewrites: the global rules (tooling/codex/AGENTS.md) and the list of the guard hook
+// of the target together. The samples prove that the hook list did not shrink.
+const PROTECTED = /^(AGENTS\.md$|CLAUDE\.md$|\.claude\/|\.github\/|governance\/|ai\/(approvals|evidence)\/)/;
 const MUST_PROTECT = ['AGENTS.md', 'CLAUDE.md', '.claude/settings.json', '.claude/hooks/x', 'governance/x', '.github/CODEOWNERS', '.github/workflows/x', 'ai/approvals/x', 'ai/evidence/x', '.env', '.env.local'];
-// Names of secret files. They are never opened.
-const SECRET = /(^|\/)\.env|\.env(\.|$)|(^|\/)(\.netrc|\.npmrc|\.pgpass|\.git-credentials|id_(rsa|ed25519|ecdsa))$|credentials\.json$|\.(pem|key|p12|pfx|agekey)$/i;
-const protection = (dir) => {
-  const res = fs.readFileSync(path.join(dir, '.claude/hooks/protected-paths.conf'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => new RegExp(l));
-  return (f) => res.some((r) => r.test(f)) || SECRET.test(f);
+// Names of secret files. A tree that tracks one is refused by its name, before any command that could open it.
+const SECRET = /(^|\/)\.env|(^|\/)(infra\/secrets|\.secrets|\.ssh|\.aws|\.gnupg|\.kube)\/|\.env(\.|$)|(^|\/)(\.netrc|\.npmrc|\.pgpass|\.git-credentials|id_(rsa|ed25519|ecdsa))$|credentials\.json$|\.(pem|key|p12|pfx|agekey)$/i;
+const hookList = (dir) => {
+  const res = text(path.join(dir, '.claude/hooks/protected-paths.conf')).split('\n').filter((l) => l && !l.startsWith('#')).map((l) => new RegExp(l));
+  return (f) => res.some((r) => r.test(f));
+};
+const protection = (dir) => { const hook = hookList(dir); return (f) => PROTECTED.test(f) || SECRET.test(f) || hook(f); };
+// Reads names and modes from the index only; opens no file of the tree.
+const names = (dir) => {
+  const entries = git(dir, 'ls-files', '-s', '-z').split('\0').filter(Boolean).map((l) => /^(\d+) \w+ \d\t(.*)$/s.exec(l)).map(([, mode, f]) => ({ mode, f }));
+  return [entries, entries.filter((e) => SECRET.test(e.f)).map((e) => `secret file name in the tree: ${e.f}`)];
 };
 
 // Cuts AK-CORE.md at its Part and Appendix headings; pieces.join('\n') is the original text.
@@ -66,9 +82,11 @@ const glob = (p) => {
   const body = p.replace(/^\//, '').replace(/[.+^$()|]/g, '\\$&').replace(/\*\*\/|\*\*|\*/g, (m) => ({ '**/': '(.*/)?', '**': '.*', '*': '[^/]*' })[m]);
   return new RegExp(`${anchored ? '^' : '(^|/)'}${body}${p.endsWith('/') ? '.*' : p.endsWith('/*') ? '' : '(/.*)?'}$`);
 };
-const crDiffs = () => [...fs.readFileSync(path.join(here, 'CR-029-repository-structure.md'), 'utf8').matchAll(/^(`{3,})diff\n([\s\S]*?)^\1$/gm)].map((m) => m[2]);
-const textPatch = () => fs.readFileSync(path.join(here, 'CR-029-text.patch'), 'utf8');
-const ownerPatch = () => fs.readFileSync(path.join(here, 'CR-029-owner.patch'), 'utf8');
+const crDiffs = () => [...text(path.join(here, 'CR-029-repository-structure.md')).matchAll(/^(`{3,})diff\n([\s\S]*?)^\1$/gm)].map((m) => m[2]);
+const textPatch = () => text(path.join(here, 'CR-029-text.patch'));
+const ownerPatch = () => text(path.join(here, 'CR-029-owner.patch'));
+// Patch headers: only edits of regular files and new regular files (lines of a hunk start with ' ', '+', '-' or '\').
+const oddHeader = (p) => /^(?:(?:old|new) mode|deleted file|rename |copy |(?:dis)?similarity |GIT binary|Binary files|\+\+\+ \/dev\/null).*|^new file mode (?!100644$).*|^index \S+ (?!100(?:644|755)$).*/m.exec(p)?.[0];
 const patched = (dir, input) => gitIn(dir, input, 'apply', '--numstat', '-z', '-').split('\0').filter(Boolean).map((l) => l.split('\t')).map(([add, del, file]) => ({ add, del, file }));
 const pinned = () => [...moves.map((m) => m.from), INDEX, BUILD];
 const blobs = (dir) => { const p = pinned(); const h = git(dir, 'hash-object', '--', ...p).trim().split('\n'); return p.map((f, i) => [f, h[i]]); };
@@ -77,9 +95,10 @@ const blobs = (dir) => { const p = pinned(); const h = git(dir, 'hash-object', '
 const preflight = (dir, { base = true } = {}) => {
   const bad = []; const no = (m) => bad.push(m);
   if (fs.realpathSync(git(dir, 'rev-parse', '--show-toplevel').trim()) !== dir) return [`not the root of a repository: ${dir}`];
-  const entries = git(dir, 'ls-files', '-s', '-z').split('\0').filter(Boolean).map((l) => /^(\d+) \w+ \d\t(.*)$/s.exec(l)).map(([, mode, f]) => ({ mode, f }));
+  const [entries, secrets] = names(dir); if (secrets.length) return secrets;
   const files = new Set(entries.map((e) => e.f));
   for (const e of entries) if (!e.mode.startsWith('100')) no(`symlink or submodule in the tree: ${e.f}`);
+  if (bad.length) return bad; // Everything below reads files.
   // A path is safe when it is relative, normal, outside .git, and no existing part of it is a symlink.
   const safe = (p, exists) => {
     if (!p || path.isAbsolute(p) || path.posix.normalize(p) !== p || /\\|(^|\/)\.\.?(\/|$)|^\.git(\/|$)/.test(p)) { no(`unsafe path: ${p}`); return false; }
@@ -92,7 +111,8 @@ const preflight = (dir, { base = true } = {}) => {
     return true;
   };
   const isProtected = protection(dir);
-  for (const p of MUST_PROTECT) if (!isProtected(p)) no(`the protected-path list does not cover ${p}`);
+  const hook = hookList(dir);
+  for (const p of MUST_PROTECT) if (!hook(p)) no(`the protected-path list does not cover ${p}`);
 
   // Move map: exactly the approved files, targets, groups and counts.
   const want = new Map(); const count = {};
@@ -110,15 +130,19 @@ const preflight = (dir, { base = true } = {}) => {
   for (const f of want.keys()) if (!seen.has(f)) no(`no row for: ${f}`);
 
   // Patches: they apply, and they touch only files that they may touch.
-  const diffs = crDiffs(); const text = textPatch(); const created = [];
+  const diffs = crDiffs(); const created = [];
   if (diffs.length !== 1) no(`${diffs.length} diff blocks in the change request, 1 expected`);
-  for (const [name, input] of [['the diff of section 2.6', diffs[0] ?? ''], ['CR-029-text.patch', text], ['CR-029-owner.patch', ownerPatch()]]) {
+  const [fresh, known] = [true, false].map((k) => TEXT_FILES.filter((f) => f.startsWith('*') === k).map((f) => f.replace('*', '')));
+  for (const [name, input, want] of [['the diff of section 2.6', diffs[0] ?? '', [INDEX]], ['CR-029-text.patch', textPatch(), [...known, ...fresh].sort()], ['CR-029-owner.patch', ownerPatch(), OWNER_FILES]]) {
+    const odd = oddHeader(input); if (odd) { no(`${name}: not a plain edit: ${odd}`); continue; }
+    // Names first (--numstat opens no file of the tree), then the content.
+    const list = patched(dir, input).map((p) => p.file); const own = want === OWNER_FILES;
+    const wrong = own ? [] : list.filter(isProtected); for (const f of wrong) no(`${name} changes a protected path: ${f}`);
+    if (list.slice().sort().join() !== want.join()) { no(`${name} does not hold exactly its approved files: ${[...list.filter((f) => !want.includes(f)).map((f) => `+${f}`), ...want.filter((f) => !list.includes(f)).map((f) => `-${f}`)].join(' ') || 'a file appears twice'}`); continue; }
+    if (wrong.length || !list.filter((f) => !fresh.includes(f)).every((f) => safe(f, true))) continue;
     const r = spawnSync('git', ['-C', dir, 'apply', '--check', '-'], { input });
     if (r.status) { no(`${name} does not apply: ${r.stderr.toString().trim().split('\n')[0]}`); continue; }
-    const list = patched(dir, input).map((p) => p.file);
-    if (name === 'CR-029-owner.patch') { if (list.join() !== 'AGENTS.md,CLAUDE.md') no(`${name} touches: ${list.join()}`); continue; }
-    if (name.startsWith('the diff') && list.join() !== INDEX) no(`${name} touches: ${list.join()}`);
-    for (const f of list) { if (isProtected(f)) no(`${name} changes a protected path: ${f}`); if (files.has(f)) safe(f, true); else created.push(f); }
+    if (!own) created.push(...list.filter((f) => fresh.includes(f)));
   }
 
   // Sources and targets of moves, split and patches.
@@ -152,7 +176,11 @@ const preflight = (dir, { base = true } = {}) => {
   // Recorded revision of the sources, and the split.
   const rec = new Map(base ? tsv('CR-029-base.tsv') : []);
   if (base) { for (const [f, h] of blobs(dir)) if (rec.get(f) !== h) no(`changed since the maps were made: ${f}`); if (rec.size !== pinned().length) no('CR-029-base.tsv has other rows than the maps'); }
-  const doc = fs.readFileSync(path.join(dir, INDEX), 'utf8'); const pieces = cut(doc);
+  for (const [f, a] of Object.values(EXACT).flat()) {
+    if (!files.has(f) || isProtected(f)) { no(`exact replacement in a missing or protected file: ${f}`); continue; }
+    const s = decode(fs.readFileSync(path.join(dir, f))); if (s === null) no(`not valid UTF-8: ${f}`); else if (!s.includes(a)) no(`${f}: not found: ${a}`);
+  }
+  const doc = text(path.join(dir, INDEX)); const pieces = cut(doc);
   if (pieces.map((p) => p.text).join('\n') !== doc) no('the pieces do not join to the original');
   if (pieces.length !== parts.length) no(`${pieces.length} pieces, ${parts.length} rows`);
   pieces.forEach((p, i) => {
@@ -169,7 +197,7 @@ const refuse = (bad) => { for (const b of bad) console.error(`FAIL ${b}`); throw
 
 // Reference updates do not touch these files (and no protected path): records, files that are installed as they are, and
 // the new agent-kit/README.md, whose names are relative to its folder.
-const FROZEN = /^(ai\/prep\/|ai\/reviews\/codex-|design\/ak-default\/|docs\/handoffs\/|docs\/change-requests\/(?!README\.md$)|docs\/(rd|research)\/(?!README\.md$)|CHANGELOG\.md$|LICENSE$|\.github\/|tooling\/claude\/global\/|tooling\/claude\/project\/README\.md$|tooling\/validators\/restructure-prep04\.sh$|agent-kit\/README\.md$)/;
+const FROZEN = /^(ai\/prep\/|ai\/reviews\/codex-|design\/ak-default\/|docs\/handoffs\/|docs\/change-requests\/(?!README\.md$)|docs\/(rd|research)\/(?!README\.md$)|CHANGELOG\.md$|LICENSE$|\.github\/|tooling\/claude\/global\/|tooling\/claude\/project\/(README|agents\/codex-dispatcher)\.md$|tooling\/validators\/restructure-prep04\.sh$|agent-kit\/README\.md$)/;
 // Plan lines that describe this change or cite its sources.
 const PLAN_HISTORY = /^(Inputs for CR-029|\| A1\.|\| MP-C-01|\*\*Authority|Not part of A1)/;
 const B = '(?<![\\w./-])';
@@ -202,42 +230,49 @@ const EXACT = {
   spec: [
     [BUILD, `SRC=${PROMPT_MD}`, `SRC=docs/spec/${PROMPT_MD}`],
     ['tooling/agents/run-unattended.sh', `(${PROMPT_MD} Part B)`, `(docs/spec/${PROMPT_MD} Part B)`],
-    ['.claude/skills/ak/SKILL.md', `\`${PROMPT_MD}\``, `\`docs/spec/${PROMPT_MD}\``],
-    ['.claude/skills/ak/SKILL.md', `\`${PLAN_MD}\``, `\`docs/spec/${PLAN_MD}\``],
     ['STATUS.md', `\`${PLAN_MD}\``, `\`docs/spec/${PLAN_MD}\``],
   ],
 };
 
+let started = false; // True once the branch exists in an accepted clone. Only then can the clone hold a partial run.
 const apply = (dir, record) => {
   // Only a fresh, separate clone.
   if (!fs.statSync(path.join(dir, '.git'), { throwIfNoEntry: false })?.isDirectory()) refuse(['not a clone with its own .git folder (a worktree is refused)']);
   const common = (d) => fs.realpathSync(path.resolve(d, git(d, 'rev-parse', '--git-common-dir').trim()));
   if (common(dir) === common(repo)) refuse(['this is the repository of the script; use a separate clone']);
+  const [, secrets] = names(dir); if (secrets.length) refuse(secrets); // Before `git status`, which can open files.
   if (git(dir, 'status', '--porcelain', '--ignored')) refuse(['the clone is not fresh: changed, untracked or ignored files']);
   if (git(dir, 'ls-files', '-v').split('\n').some((l) => l && !l.startsWith('H '))) refuse(['the index hides files (assume-unchanged or skip-worktree)']);
   if (git(dir, 'branch', '--list', BRANCH)) refuse([`the branch ${BRANCH} exists`]);
   const bad = preflight(dir); if (bad.length) refuse(bad);
 
   const base = git(dir, 'rev-parse', 'HEAD').trim(); const isProtected = protection(dir);
-  const at = (f) => path.join(dir, f); const read = (f) => fs.readFileSync(at(f), 'utf8');
+  const at = (f) => path.join(dir, f); const read = (f) => text(at(f));
   const guarded = (rev) => git(dir, 'ls-tree', '-r', '-z', rev).split('\0').filter((l) => l && isProtected(l.split('\t')[1])).join('\n');
   const guardedBefore = guarded(base); const changes = []; const notText = new Set();
   console.log(`base ${base}`);
-  git(dir, 'switch', '-q', '-c', BRANCH);
-  const put = (f, t) => { if (isProtected(f)) throw new Error(`protected path: ${f}`); fs.writeFileSync(at(f), t); };
-  // Stages the named paths only. Any other change in the tree stops the run.
+  git(dir, 'switch', '-q', '-c', BRANCH); started = true; let last = base;
+  const put = (f, t) => { if (isProtected(f)) throw new Error(`protected path: ${f}`); fs.writeFileSync(regular(at(f)), t); };
+  // Stages the named paths only. Any other change, staged or not, and any file that is not regular stops the run before the commit.
   const commit = (msg, paths) => {
-    git(dir, 'add', '-A', '--', ...new Set(paths));
+    git(dir, 'add', '-A', '--', ...new Set(paths.filter((f) => fs.existsSync(at(f)))));
     const rest = git(dir, 'status', '--porcelain', '--ignored').split('\n').filter((l) => l && l[1] !== ' ');
+    const raw = git(dir, 'diff', '--cached', '--raw', '--no-renames', '-z').split('\0').filter(Boolean);
+    for (let i = 0; i < raw.length; i += 2) {
+      const [from, to] = raw[i].slice(1).split(' ');
+      if (!paths.includes(raw[i + 1]) || isProtected(raw[i + 1])) rest.push(`staged ${raw[i + 1]}`);
+      else if (!(to === '000000' || to === '100644' || (to === '100755' && from === to))) rest.push(`mode ${to} ${raw[i + 1]}`);
+    }
+    if (git(dir, 'rev-parse', 'HEAD').trim() !== last || git(dir, 'branch', '--show-current').trim() !== BRANCH) rest.push('HEAD moved');
     if (rest.length) throw new Error(`unexpected change: ${rest.join(', ')}`);
-    git(dir, 'commit', '-qm', msg); console.log(git(dir, 'log', '-1', '--format=%h %s', '--shortstat').trim().replace(/\n+/g, ' |'));
+    git(dir, 'commit', '-qm', msg); last = git(dir, 'rev-parse', 'HEAD').trim(); console.log(git(dir, 'log', '-1', '--format=%h %s', '--shortstat').trim().replace(/\n+/g, ' |'));
   };
   const tracked = () => git(dir, 'ls-files', '-z').split('\0').filter((f) => f && !isProtected(f) && fs.existsSync(at(f)));
   const rewrite = (group) => {
     const n = new Map(); const add = (f, k) => n.set(f, (n.get(f) ?? 0) + k);
     const edit = (f, fn) => {
-      const raw = fs.readFileSync(at(f)); if (raw.includes(0)) return;
-      let old; try { old = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw); } catch { notText.add(f); return; }
+      const raw = fs.readFileSync(regular(at(f))); const old = decode(raw);
+      if (old === null) { if (!raw.includes(0)) notText.add(f); return; }
       const neu = fn(old, () => add(f, 1)); if (neu !== old) put(f, neu);
     };
     if (RULES[group].length) for (const f of tracked()) if (!FROZEN.test(f)) edit(f, (t, hit) => t.split('\n').map((l) => {
@@ -259,12 +294,12 @@ const apply = (dir, record) => {
     const mine = moves.filter((x) => x.group === g);
     for (const m of mine) { fs.mkdirSync(path.dirname(at(m.to)), { recursive: true }); git(dir, 'mv', m.from, m.to); }
     const moved = new Map(mine.map((m) => [m.from, m.to]));
-    const paths = [...extra.map((f) => moved.get(f) ?? f), ...mine.map((m) => m.to), ...rewrite(g)]; extra = [];
+    const paths = [...extra.map((f) => moved.get(f) ?? f), ...mine.flatMap((m) => [m.from, m.to]), ...rewrite(g)]; extra = [];
     if (g === 'agent-kit' || g === 'spec') { const out = execFileSync('bash', [BUILD], { cwd: dir }).toString().trim(); if (out !== GENERATED) throw new Error(`${BUILD} wrote: ${out}`); paths.push(GENERATED); }
     commit(`docs(structure): move group ${g} (CR-029)`, paths);
   }
   // 2. Split.
-  const text = read(INDEX); const pieces = cut(text); let index = pieces[0].text;
+  const pieces = cut(read(INDEX)); let index = pieces[0].text;
   if (pieces.length !== parts.length || pieces.some((p, i) => p.title !== parts[i].title)) throw new Error('the headings of AK-CORE.md differ from the split map');
   for (const p of parts.slice(1)) index = swap(index, `](#${slug(p.title)})`, `](${p.file})`);
   fs.mkdirSync(at('docs/spec/core'));
@@ -292,7 +327,7 @@ const apply = (dir, record) => {
 
 const refresh = (dir) => {
   const bad = preflight(dir, { base: false }); if (bad.length) refuse(bad);
-  const pieces = cut(fs.readFileSync(path.join(dir, INDEX), 'utf8'));
+  const pieces = cut(text(path.join(dir, INDEX)));
   write('CR-029-split-map.tsv', ['first line', 'last line', 'file', 'title'], pieces.map((p, i) => [p.first, p.last, parts[i].file, p.title]));
   write('CR-029-base.tsv', ['path', 'blob'], blobs(dir));
   console.log('written: CR-029-split-map.tsv, CR-029-base.tsv');
@@ -303,10 +338,10 @@ try {
   const dir = cmd === 'check' || cmd === 'refresh' ? fs.realpathSync(arg ?? repo) : arg && fs.realpathSync(arg);
   if (cmd === 'check') { const bad = preflight(dir); if (bad.length) refuse(bad); console.log('OK'); }
   else if (cmd === 'refresh') refresh(dir);
-  else if (cmd === 'join' && dir) process.stdout.write(join((f) => fs.readFileSync(path.join(dir, f), 'utf8')));
+  else if (cmd === 'join' && dir) process.stdout.write(join((f) => text(path.join(dir, f))));
   else if (cmd === 'apply' && dir && (!flag || flag === '--record')) apply(dir, flag === '--record');
   else { console.error('usage: CR-029-tool.mjs check [<repo>] | apply <clone> [--record] | join <root> | refresh [<repo>]'); process.exitCode = 2; }
 } catch (e) {
-  console.error(`FAIL ${e.message}`); if (cmd === 'apply') console.error('Delete the clone and start again from a new one. The branch that you cloned from is unchanged.');
+  console.error(`FAIL ${e.message}`); if (started) console.error(`The run had started: delete this clone and start again from a new one: ${fs.realpathSync(arg)}. The repository that you cloned from is unchanged.`);
   process.exitCode = 1;
 }

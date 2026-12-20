@@ -35,9 +35,7 @@ agent-kit	tooling/agents/selftest/run-selftest.sh	2
 agent-kit	tooling/agents/unattended-permission.sh	2
 agent-kit	tooling/tests/test-unattended.sh	8
 agent-kit	tooling/validators/ds-codex-audit.sh	1
-templates	.claude/agents/codex-dispatcher.md	1
 templates	tooling/agent-setup.inventory	2
-templates	tooling/claude/project/agents/codex-dispatcher.md	1
 templates	tooling/install-agent-setup.sh	2
 templates	tooling/tests/test-agent-setup.sh	1
 templates	tooling/tests/test-update-agent-setup.sh	4
@@ -64,5 +62,4 @@ research	docs/research/RD-R8-architecture-phase.md	1
 research	docs/research/RD-R9-backend-build-and-verification.md	2
 spec	tooling/agents/build-prompts.sh	1
 spec	tooling/agents/run-unattended.sh	1
-spec	.claude/skills/ak/SKILL.md	2
 spec	STATUS.md	1
