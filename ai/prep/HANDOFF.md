@@ -1,8 +1,69 @@
 # AK-PREP Handoff
 
-## Current state (2026-12-20, Phase A, session S2)
+## Current state (2026-12-20 14:00Z, Phase A, end of the night work, PD-033)
 
 Read this block first. Everything below it is history, kept as it was written.
+
+**Nothing is pushed.** Every branch is local until the owner has deleted the leaked token and has written "اتمسح". Then push
+and open the pull requests in this order; each one is stacked on the one above it.
+
+| # | Branch | Content | State |
+|---|---|---|---|
+| 1 | `agent/claude/tidy-safe` | Safe tidy: A0.3, A0.4, A1.1 to A1.5, secret scan | Ready |
+| 2 | `agent/claude/cr-030` | CR-030, plan 3.0.1 (A4.0) | Ready, needs a decision |
+| 3 | `agent/claude/a2-records` | CR-032, CR-033, decision sheet, path parity (A2.2, A2.4, A2.6) | Ready, needs decisions |
+| 4 | `agent/claude/a2-isolation-sandbox` | ADR-0025 and CR-034 (A2.7, A2.9) | Ready, needs decisions |
+| 5 | `agent/claude/a4-cr-031` | CR-031, ADR-0022 to ADR-0024 (A4.1), preparation of A4.2 | Ready, needs decisions |
+| 6 | `agent/claude/a1-cr-029` | CR-029, the structure change request (A1.6) | Ready, needs a decision |
+| 7 | `agent/claude/phase-a-state` | This file, `STATUS.md`, the decision log, the commit map | Ready |
+| 8 | `agent/claude/ak-default-1.0.1` | Release candidate 1.0.1 (A3.1 to A3.7) | **Not ready:** round 3 left findings |
+
+**AK Default 1.0.1.** Review rounds gave 134, 96 and 71 findings (duplicates counted). Round 3 was the last one. PD-031 says: stop and ask.
+Of the 71, 32 concern the product (cards, CSS, exports, kits, documents) and 39 concern build gates, the QA runner and tools that could
+miss a fault; none of the 39 names a defect that a user of the design system meets. All 11 findings that Codex calls a blocker are in the product part. Fixes for
+the product part are in work on `agent/claude/ak-default-1.0.1-fix3` and `...-fix3-platforms`; they are needed with every answer.
+Reports: `ai/prep/reviews/ak-default-1.0.1-r3-*` and `ai/prep/evidence/ds-1.0.1/round-3/` on the candidate branch.
+
+**Questions for the owner**, recommendation first:
+
+| # | Question | Options |
+|---|---|---|
+| 1 | Closing rule of 1.0.1 after round 3 | (a) fix the product part, one review of the changed parts, and move the 39 check findings to a register that closes before the 2.0 gate; (b) fix all 71 and run a fourth full round; (c) skip 1.0.1 and go to 2.0 |
+| 2 | CR-030 | (a), (b), (c) in its section 5; (a) recommended. With it: the exception of task A1.4 |
+| 3 | CR-029 | Recommended answer `1a, 2 all accepted, 3 yes` |
+| 4 | The 18 entries of A2.6, and CR-032, CR-033 | Recommended answers in `ai/prep/evidence/a2/decision-sheet.md` |
+| 5 | CR-034, and ADR-0025 (at task B5) | Accept as written; a virtual machine |
+| 6 | CR-031, questions Q1 to Q9 | (a) in each |
+| 7 | 1.0.1: calendar days narrower than 48 px on a narrow phone; a toast with an action that closes after 10 s; minimum browsers Chrome and Edge 123, Safari 17.5, Firefox 125 | Accept the documented exception; keep and decide in the next minor release; accept |
+| 8 | Target of K-07 | The gate of 1.0.1 replaces the run on the old tag (CONFLICT-PREP-025) |
+
+**Steps only the owner can do:** delete the token and register the signing key (A2.5); install Node 24.23.0 (the gate marks every
+result as a draft until then); say whether the change of `.claude/settings.json` of 2026-12-20 05:46Z is theirs: the whole `ask` list is gone, the
+file is not committed and no agent work needs it.
+
+**Assumptions taken in the night**, for the owner's review:
+
+| # | Assumption |
+|---|---|
+| 1 | Tasks of A2 to A4 were prepared before A1 closed (PD-033 allows it) |
+| 2 | CR-029 is stacked after CR-031, so its file map is refreshed once |
+| 3 | Only this branch changes `STATUS.md`, this file and the decision log |
+| 4 | Local commits were moved onto the stack. Review records name the old commits: `ai/prep/commit-map-20261220.md` |
+| 5 | The night builds ran on Node 24.16.0 |
+| 6 | The release number stays 1.0.1 although the kits gain optional API |
+| 7 | `SHA256SUMS` is in byte order of the paths |
+| 8 | Sample texts promise a reply in 2 working days |
+| 9 | Neighbours in the sequential chart ramp differ by at least 5 ΔE |
+| 10 | Each change request lists its own assumptions |
+
+**Next for the agent:** finish the product fixes of round 3, add them to the candidate, wait for question 1. After "اتمسح": push and open
+pull requests 1 to 7. The setup test suite (`test-agent-setup.sh`) was not run after the rebase. It must run with an empty `HOME`
+under `/var/tmp`, never with the real one.
+
+**Follow-up tasks found on the way, not started:** `tooling/agents/run-codex-review.sh` goes on when the base branch is missing (line 74); a gap
+in `tooling/tests/test-agent-setup.sh` (line 138, STR-33); the two lists of protected paths differ (CR-029, section 2.7).
+
+## State at the start of session S2 (2026-12-20) — history
 
 - **Where:** branch `agent/claude/tidy-safe`, pull request 1 of the tidy. Plan: `AK-Core-Master-Implementation-Plan.md`,
   section 12, with the owner decisions PD-022 to PD-032 in `ai/prep/DECISIONS.md`.
@@ -11,11 +72,24 @@ Read this block first. Everything below it is history, kept as it was written.
   acceptance check of A1.4: `ai/prep/evidence/tidy/pr1-checks.md`. Codex review: `ai/prep/reviews/triage-pr1-tidy-20261220.md`.
 - **Next for the owner, in this order:** (1) task A2.5, now: delete the leaked token, then register
   the signing key (commands under "RELEASED" below); (2) merge pull request 1; (3) decide CR-030 (plan 3.0.1), drafted on
-  branch `agent/claude/cr-030`, which is stacked on the tidy branch. Record the answer as the next free PD number.
+  branch `agent/claude/cr-030`, which is stacked on the tidy branch. Record the answer as the next free `PD` number.
 - **Next for the agent, after the owner answered and the chosen option of CR-030 is merged:** A1.6, the draft of CR-029 (structure). Then stop for its decision (A1.7). No file moves before.
 - **Rules:** one writing session on this folder. Stop at each ready pull request and at the end of each group (PD-030).
   Phase B starts after A4 (PD-032). Release bar of 1.0.1: zero open findings (PD-031).
 - **Open blocker:** BLK-002 (signing key). It stops A3.8 and A4.6.
+
+### State note, 2026-12-20 06:00Z: start of the night work (PD-033)
+
+| State | Tasks |
+|---|---|
+| Done | A0.1 to A0.4, A1.1 to A1.3 |
+| Ready on a local branch, not pushed | `agent/claude/tidy-safe` (A1.4, A1.5, A1.5b); `agent/claude/cr-030` (A4.0: plan 3.0.1) |
+| In progress, prepared tonight | A1.6 (CR-029), A2.2, A2.4, A2.6, A2.7, A2.9, A3.1 to A3.7, A4.1 (CR-031), preparation of A4.2 |
+| Needs the owner | A1.7, A1.8 (protected paths), A2.1, A2.3, A2.5, the decisions of A2.6 and A2.9, A3.8, A3.9, A4.0, A4.1, A4.3, A4.6, A4.7 |
+| Waits for other tasks | A1.9, A2.8, A3.10, A4.2 to A4.7 |
+
+Owner decisions pending: the token and the signing key (A2.5), pull request 1, CR-030 with the exception of A1.4. The
+tasks prepared tonight add CR-029, the decision sheet of A2.6, the sandbox change request (A2.9) and CR-031.
 
 ## Owner roadmap (2026-12-18 19:33Z, project chat) — history
 
