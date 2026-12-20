@@ -8,7 +8,7 @@ commit and any uncommitted file at the time of the run. The expected values come
 | Reference checker | `node tooling/validators/check-references.mjs --root <clean copy of the tracked files>`, as in the baseline | 0 broken links; missing backtick paths not above 1573 |
 | Hook tests | `.claude/hooks/tests/test-hooks.sh` | 207 passed, 0 failed |
 | Validator tests | `node --test` on the two test files (references, secrets) in `tooling/validators/tests/` | 0 failed |
-| Secret scan | `node tooling/validators/scan-secrets.mjs --commits origin/main` | 0 findings |
+| Secret scan | `node tooling/validators/scan-secrets.mjs --commits refs/remotes/origin/main` | 0 findings |
 | AK Default unchanged | `sha256sum -c --quiet SHA256SUMS` in `design/ak-default/`, and `git diff --stat origin/main` on the folder | No output from either |
 | Removed files | `git diff --name-status --diff-filter=D origin/main` | Exactly the 31 files of `removal-list.md` |
 | Live citations | `git grep -lF` for every removed path | Only the records of this folder |

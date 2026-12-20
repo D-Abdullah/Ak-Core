@@ -8,7 +8,7 @@
 | File | Checks | Run it |
 |---|---|---|
 | `check-references.mjs` | Links, requirement IDs and paths in Markdown files | Before every pull request |
-| `scan-secrets.mjs` | Known secret formats in files, and in commits with `--commits origin/main`. Known fakes: `scan-secrets.allow.json` | Before every pull request |
+| `scan-secrets.mjs` | Known secret formats in files, and in commits with `--commits refs/remotes/origin/main`. Known fakes: `scan-secrets.allow.json` | Before every pull request |
 | `check-agent-setup.sh` | The installed agent setup, AC-01 to AC-10 | On the owner's machine after a setup change |
 | `ds-qa-round.sh` | Build and QA of AK Default from a clean copy | Before a design-system release |
 | `ds-codex-audit.sh` | Codex audit of AK Default in three parts | Before a design-system release |

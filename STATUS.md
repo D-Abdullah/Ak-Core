@@ -21,7 +21,7 @@
 
 | # | Item | Where |
 |---|---|---|
-| 0 | **First: delete the leaked personal access token** and read the security log of the account. The owner reports that the token is still active (PRB-SD-030, task A2.5). It waits for nothing | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5 |
+| 0 | **First: delete the leaked personal access token** and read the security log of the account (PRB-SD-030, task A2.5). It waits for nothing | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5 |
 | 1 | **Review and merge the safe-tidy pull request** | Section 5 |
 | 2 | **Decide change request CR-030** (AK Default 2.0 inside Phase A, plan corrections), when its pull request is open | `docs/change-requests/` |
 | 3 | Register the SSH signing key on GitHub (BLK-002, task A2.5) | `ai/prep/BLOCKERS.md` |

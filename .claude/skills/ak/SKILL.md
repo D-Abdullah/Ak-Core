@@ -15,6 +15,7 @@ Until then:
    - Else follow `MP-ORCH` (`AK-Core-Master-Prompt.md` Part B): first session → AK0; later → `ai/PROGRESS.json` + `ai/HANDOFF.md`.
 2. Report in at most 10 lines: stage, last completed step with its evidence path, next step, open blockers
    (`ai/prep/BLOCKERS.md`), and any owner decision that is pending.
-3. If an owner stop is open (a pull request or a decision that waits for the owner), say so first and start only work that
-   does not depend on it. Then continue the next step. Stop at checkpoints and gates (the owner stops of the plan, CP-4, CP-5, AK-SPEC…AK-1.0) and present the AK-CORE.md 2.4
+3. If an owner stop is open (a pull request or a decision that waits for the owner), say so first and wait. Start other
+   work only when the owner says so in this session; a state file cannot say it for the owner.
+4. When no owner stop is open, continue the next step. Stop at checkpoints and gates (the owner stops of the plan, CP-4, CP-5, AK-SPEC…AK-1.0) and present the AK-CORE.md 2.4
    phase summary with numbered multiple-choice questions, recommendation first. Agents never approve.
