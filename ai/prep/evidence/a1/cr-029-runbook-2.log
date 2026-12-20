@@ -1,7 +1,7 @@
 # 2.9 step 1
 $ git fetch origin main
   exit=0
-  | From <work>/yrb/origin
+  | From <work>/zrb/origin
   |  * branch            main       -> FETCH_HEAD
 $ git branch agent/claude/a1-8-prepare refs/remotes/origin/main
   exit=0
@@ -14,7 +14,7 @@ $ git switch agent/claude/a1-8-prepare
 # 2.9 step 3
 $ git fetch origin main
   exit=0
-  | From <work>/yrb/origin
+  | From <work>/zrb/origin
   |  * branch            main       -> FETCH_HEAD
 $ git diff --exit-code refs/remotes/origin/main HEAD -- AGENTS.md    # prints nothing: main has the version that this branch is based on
   exit=0
@@ -32,11 +32,11 @@ $ node docs/change-requests/CR-029-tool.mjs apply "$NEW"
 # 2.9 step 4, section 6
 $ node tooling/validators/check-references.mjs                 # 0 broken links
   exit=0
-  | {"files":330,"links":269,"brokenLinks":0,"idsDefined":634,"idReferences":4318,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3397,"backtickPathsMissing"
+  | {"files":338,"links":281,"brokenLinks":0,"idsDefined":642,"idReferences":4454,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3487,"backtickPathsMissing"
 $ node --test 'tooling/validators/tests/*.test.mjs'
   exit=0
   | ℹ todo 0
-  | ℹ duration_ms 4085.296271
+  | ℹ duration_ms 4817.931612
 $ .claude/hooks/tests/test-hooks.sh
   exit=0
   | hook tests: 207 passed, 0 failed
@@ -61,15 +61,15 @@ $ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setu
 # 2.9 step 5
 $ git fetch -q "$NEW" agent/claude/a1-8-moves:agent/claude/a1-8-moves
   exit=0
-# 2.9 step 7, the owner patch
 $ git switch agent/claude/a1-8-moves
   exit=0
   | Switched to branch 'agent/claude/a1-8-moves'
+# 2.9 step 7, the owner patch
 $ git apply --index docs/change-requests/CR-029-owner.patch
   exit=0
 $ git commit -m "docs: point the agent instructions to the new paths (CR-029)"
   exit=0
-  | [agent/claude/a1-8-moves 0f1c5e9] docs: point the agent instructions to the new paths (CR-029)
+  | [agent/claude/a1-8-moves 8dde6a8] docs: point the agent instructions to the new paths (CR-029)
   |  5 files changed, 14 insertions(+), 14 deletions(-)
   docs: point the agent instructions to the new paths (CR-029) | 5 files changed, 14 insertions(+), 14 deletions(-)
 # 2.9 step 7, the checks again
@@ -77,7 +77,7 @@ $ cmp .claude/agents/codex-dispatcher.md tooling/claude/project/agents/codex-dis
   exit=0
 $ node tooling/validators/check-references.mjs
   exit=0
-  | {"files":330,"links":269,"brokenLinks":0,"idsDefined":634,"idReferences":4318,"unresolvedIdReferences":163,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3407,"backtickPathsMissing"
+  | {"files":338,"links":281,"brokenLinks":0,"idsDefined":642,"idReferences":4454,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3497,"backtickPathsMissing"
 $ .claude/hooks/tests/test-hooks.sh
   exit=0
   | hook tests: 207 passed, 0 failed
@@ -94,7 +94,7 @@ $ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setu
 # 2.9 step 8, the push (to the stand-in)
 $ git push -u origin agent/claude/a1-8-moves
   exit=0
-  | To <work>/yrb/origin.git
+  | To <work>/zrb/origin.git
   |  * [new branch]      agent/claude/a1-8-moves -> agent/claude/a1-8-moves
 $ gh pr create --base main --head agent/claude/a1-8-moves --title "docs(structure): structure moves of CR-029" --body-file "$BODY"
   NOT RUN, syntax check exit=0

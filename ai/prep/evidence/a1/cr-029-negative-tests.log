@@ -131,8 +131,8 @@ PASS apply: generator stages an edit of another file | FAIL unexpected change by
 PASS apply: generator stages a removal | FAIL unexpected change by the generator: the index
 PASS apply: generator commits another file | FAIL unexpected change by the generator: the index
 PASS apply: generator makes an empty commit | FAIL unexpected change: no change in AK-CORE-CATALOG.md, expected M; no change in AK-CORE-PRD.md, expected M; no change in AK-CORE-SRS.md, expected M; no change in AK-COR
-PASS apply: generator writes a symlink | FAIL not a regular file: <work>/negG/80/clone/agent-kit/prompts/21-IN
-PASS apply: generator removes its output | FAIL ENOENT: no such file or directory, lstat '<work>/negG/81/clone/a
+PASS apply: generator writes a symlink | FAIL not a regular file: <work>/negH/80/clone/agent-kit/prompts/21-IN
+PASS apply: generator removes its output | FAIL ENOENT: no such file or directory, lstat '<work>/negH/81/clone/a
 PASS apply: generator makes its output executable | FAIL unexpected change: A 100755 agent-kit/prompts/21-INDEPENDENT-REVIEW.md, expected prompts/21-INDEPENDENT-REVIEW.md
 # STR-30 files that are approved for a text edit only (second run of the generator)
 PASS apply: staged removal of STATUS.md | FAIL unexpected change by the generator: the index
@@ -173,4 +173,4 @@ PASS boundary check refuses: closing marker after DATA begins | markers in the w
 PASS boundary check refuses: other text in the trusted block | the trusted block is not main:AGENTS.md
 NOTE adapter without the branch main: it does not stop; boundary check: 0 opening AGENTS markers
 PASS rollback: merge, then revert, gives the original tree | tree IDs equal
-SUMMARY pass=156 fail=0 (base 742ed56)
+SUMMARY pass=156 fail=0 (base f9dd544)

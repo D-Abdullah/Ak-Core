@@ -143,7 +143,7 @@ Limits of the line rule:
 - The text edits of this change request shift lines in the header, Part 0 and Part 3.
 - The rule for the seven other documents is also exact for commit `78b3cf6` only. For an older or a newer record, use `git show <commit of the record>:<old path>`.
 
-Records are not rewritten: 398 citations of the form `AK-CORE.md:LINE` in 43 files stay as they are, most of them in `ai/prep/` and in older change requests. Basis: the tracked files of commit `219d7c5` without `ai/prep/REFERENCE-GRAPH.json`. That generated file holds 462 more, so the total is 860 in 44 files.
+Records are not rewritten: 401 citations of the form `AK-CORE.md:LINE` in 44 files stay as they are, most of them in `ai/prep/` and in older change requests. Basis: the tracked files of commit `78b3cf6` without `ai/prep/REFERENCE-GRAPH.json`. That generated file holds 462 more, so the total is 863 in 45 files.
 
 ### 2.6 New text of `AK-CORE.md` (header, 0.2, 3.1, 3.2, 23.3, 24.1)
 
@@ -507,9 +507,9 @@ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setup.
 
 ### Simulation of option (a)
 
-Run on 2026-12-20 with the tool version of review round 3, in a throwaway clone of this branch: `CR-029-tool.mjs apply`, then `git apply` of the owner patch. Log: `ai/prep/evidence/a1/cr-029-simulation.log`. The commands of 2.9 were also run exactly as they are written here, against a local stand-in for GitHub that has this change request on `main`: `ai/prep/evidence/a1/cr-029-runbook-2.log` (steps 1, 3, 4, 5, 7 and the push; without `test-agent-setup.sh` and `gh pr create`). The first run, with `test-agent-setup.sh`, is `cr-029-runbook.log`.
+Run on 2026-12-20 on the base `78b3cf6` (the branches `tidy-safe`, `cr-030`, `a2-records`, `a2-isolation-sandbox` and `a4-cr-031`), in throwaway clones of this branch: `CR-029-tool.mjs apply`, then the owner patch. Log: `ai/prep/evidence/a1/cr-029-simulation.log`. The commands of 2.9 were also run exactly as they are written here, against a local stand-in for GitHub that has this change request on `main`: `ai/prep/evidence/a1/cr-029-runbook-2.log` (steps 1, 3, 4, 5, 7 and the push; without `test-agent-setup.sh` and `gh pr create`).
 
-Both columns were measured at commit `f6f511d` (before: that commit; after: the moves with the owner patch). The row of the negative tests is the exception: it was measured at commit `2a6f97d`. The files of the tool did not change after the runs, only its tests did.
+Both columns were measured at commit `f9dd544` (before: that commit; after: the moves with the owner patch). One row is older: `test-agent-setup.sh` was not run again on this base. Its numbers come from the state before the rebase (commit `f6f511d`, now `7bcc01f`: the same change on the older base; log `cr-029-runbook.log`). Reason: the logic of the tool and the tested files did not change. The only changed file that this test reads is `ai/prep/setup-redesign/CRs.md`, for one text search (no user name or home path); that search was repeated by hand and finds nothing. Step 4 of 2.9 runs the whole test again in any case.
 
 | Check | Before | After |
 |---|---|---|
@@ -517,17 +517,19 @@ Both columns were measured at commit `f6f511d` (before: that commit; after: the 
 | `join` from a new clone of the result = `AK-CORE.md` of the commit before the split | — | equal (281,656 bytes); 37 of 37 links of its table of contents have a heading |
 | Protected files (both lists): object IDs | 21 files, 18 of them in `.claude/` | the same |
 | Negative tests of the tool | — | 156 of 156 |
-| `check-references.mjs`: links / broken links | 257 / 0 | 269 / 0 |
-| Unresolved ID references | 163 | 163 |
-| Missing paths in inline code (information only) | 1,655 | 1,654 |
+| `check-references.mjs`: links / broken links | 269 / 0 | 281 / 0 |
+| Unresolved ID references | 156 | 156 |
+| Missing paths in inline code (information only) | 1,694 | 1,687 |
 | Hook tests | 207 pass, 0 fail | 207 pass, 0 fail |
 | Validator unit tests (`node --test`) | 0 fail | 0 fail |
 | `test-unattended.sh` | 121 of 121 | 121 of 121 |
 | `test-update-agent-setup.sh` | 35 of 35 | 35 of 35 |
 | `test-review6.sh`, `test-setup-review5.sh`, `test-validator-hardening.sh` | 2, 9, 33 pass; 0 fail | the same |
-| `test-agent-setup.sh` | 164 of 165; R-83 fails | the same |
+| `test-agent-setup.sh` (before the rebase) | 164 of 165; R-83 fails | the same |
 | `SHA256SUMS` of AK Default | OK | OK |
-| Tracked files | 1,519 | 1,558 (37 + 2 new files) |
+| Tracked files | 1,552 | 1,591 (37 + 2 new files) |
+| `git diff --name-status -M` of the six commits | — | 50 `R`, 40 `A`, 1 `D`, 18 `M` |
+| CR-032, CR-033 (each allowed set of blocks) and CR-034: applied before or after the moves | — | The same tree in both orders, 0 broken links |
 
 The one failure exists before the change and has nothing to do with it. **R-83:** ShellCheck 0.11.0 reports two unused variables in `check-agent-setup.sh` (SC2034: `i`, line 82, and `CAPPED_LAST_PID`, line 96). Both are there since commit `43748cf` (2026-12-18). This change request does not correct them.
 
@@ -538,6 +540,6 @@ What the simulation found, now fixed in the tool:
 - `install-agent-setup.sh` builds the path of the Claude template from a variable. A search for the full path does not find it. The first run failed with "mandatory row missing or changed".
 - `check-agent-setup.sh` (AC-07) compares `~/.codex/AGENTS.md` with a source of the same name. It was found by reading the script; a test install with `--with-codex` then gave `fails=0`.
 
-The same run on a newer base (this branch merged with `cr-030` at `f7dd670`, `a2-records`, `a2-isolation-sandbox` and `a4-cr-031`): the check refused twice, for the patch of `docs/README.md` and for the changed plan. After the steps of 2.9 (2) the run passed with 0 broken links, the same `CR-029-changes.tsv`, and an owner patch that applies.
+This is the second base. The first runs were made on `219d7c5`. On the new base `check` refused twice, for the patch of `docs/README.md` and for the changed plan; after step 2 of 2.9 it passed, and `CR-029-changes.tsv` stayed the same. So the refresh works as it is written. It is needed again when the base changes: the branch `ak-default-1.0.1` comes above this one, and `check` must run on the merged `main` before A1.8 (2.9, steps 1 and 2).
 
 Not tested: a real Codex review with the new prompt and schema paths (needs the owner's login), the installed setup in the owner's home (task A2.1), and the branch `ak-default-1.0.1` together with the moves.
