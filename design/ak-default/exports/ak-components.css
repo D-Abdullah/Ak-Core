@@ -1,4 +1,4 @@
-/* AK Default 1.0.0 — reference component CSS (tokens only). Load after exports/ak-default.css. Generated from source/components.css. */
+/* AK Default 1.0.1 — reference component CSS (tokens only). Load after exports/ak-default.css. Generated from source/components.css. */
 @layer ak.components {
 /* AK Default — component layer (framework-neutral reference implementation).
    Tokens only: the build lints this file and fails on any raw color, length or duration.

@@ -1,0 +1,6 @@
+patching file source/previews/Link.html.tpl
+Hunk #1 succeeded at 8 with fuzz 1.
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+.
+1 pages · density cases: 56 · reduced-motion pages: 1 · Arabic RTL panels: 1 · axe runs: 1 · id references: 0 · media-query checks: 1 · focus stops (light): 10 · hover checks (light): 10 · pressed checks (light): 10 · focus stops (forced-colors): 10 · axe runs @rtl: 1 · id references @rtl: 0 · focus stops (light@rtl): 10 · reflow pages @320@default: 1 · ellipsis truncations @320@default: 0 · reflow pages @390@default: 1 · ellipsis truncations @390@default: 0 · touch targets @390@mobile-web: 0 · reflow pages @640@default: 1 · ellipsis truncations @640@default: 0 · reflow pages @320@default@rtl: 1 · ellipsis truncations @320@default@rtl: 0 · reflow pages @390@default@rtl: 1 · ellipsis truncations @390@default@rtl: 0 · reflow pages @640@default@rtl: 1 · ellipsis truncations @640@default@rtl: 0 · text-spacing pages: 1
+FINDINGS 50: {"keyboard/paint-unstable":30,"keyboard/focus-low-contrast":8,"state-contrast/hover-contrast":6,"state-contrast/pressed-contrast":6}

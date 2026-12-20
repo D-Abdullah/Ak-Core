@@ -1,117 +1,117 @@
 # Component inventory
 
-Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batch 9 = TemplateDocument). Every row has reference CSS in `exports/ak-components.css`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. **APPROVED (1.0.0)** = in the release the owner approved on 2026-12-14 (PD-016). There are no PLANNED rows: anything not listed here is not part of the system. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
+Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batch 9 = TemplateDocument). Every row has reference CSS in `exports/ak-components.css`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. **APPROVED (1.0.0)** = in the release the owner approved on 2026-12-14 (PD-016). Version 1.0.1 is a release candidate: its changes wait for the owner (D-07). There are no PLANNED rows: anything not listed here is not part of the system. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
 
 | Component | Status | Platforms | ARIA pattern | Angular | React Native |
 | --- | --- | --- | --- | --- | --- |
-| Button | APPROVED (1.0.0) | Web · APP · Admin | button | native <button> + CDK a11y | Pressable |
-| IconButton | APPROVED (1.0.0) | Web · APP · Admin | button (aria-label), toggle (aria-pressed) | native <button> | Pressable + accessibilityLabel |
-| Link | APPROVED (1.0.0) | Web · Admin | link | RouterLink | Link (expo-router) |
-| Icons | APPROVED (1.0.0) | all | presentational (aria-hidden) | standalone component, inline SVG | react-native-svg |
-| FormField | APPROVED (1.0.0) | all | label + aria-describedby | ControlValueAccessor host | View + Text |
-| TextField | APPROVED (1.0.0) | all | textbox | native <input> + CDK text-field | TextInput |
-| Textarea | APPROVED (1.0.0) | all | textbox (multiline) | native <textarea> + cdkTextareaAutosize | TextInput multiline |
-| Select | APPROVED (1.0.0) | all | native select / listbox | native <select>; base-select when Baseline | platform picker |
-| Combobox | APPROVED (1.0.0) | Web · Admin · APP | combobox + listbox | @angular/aria combobox + listbox, CDK overlay | TextInput + FlatList sheet |
-| Checkbox | APPROVED (1.0.0) | all | checkbox (tri-state) | native <input type=checkbox> | Pressable role=checkbox |
-| Radio | APPROVED (1.0.0) | all | radiogroup + radio | native radios in <fieldset> | Pressable role=radio |
-| Switch | APPROVED (1.0.0) | all | switch | native <button role=switch> | Switch |
-| Dialog | APPROVED (1.0.0) | Web · Admin · APP | dialog / alertdialog | CDK Dialog (focus trap, return) | Modal |
-| Toast | APPROVED (1.0.0) | all | status (polite) / alert | CDK LiveAnnouncer + overlay | Animated view + AccessibilityInfo.announce |
-| Tooltip | APPROVED (1.0.0) | Web · Admin | tooltip | popover + anchor positioning; CDK overlay fallback | n/a (long-press hint) |
-| Tabs | APPROVED (1.0.0) | all | tablist / tab / tabpanel | @angular/aria tabs | top tabs (material-top-tabs) or segmented |
-| Badge | APPROVED (1.0.0) | all | none (text) | standalone component | View + Text |
-| StatusTag | APPROVED (1.0.0) | all | none (text + icon) | standalone component | View + Text |
-| Table | APPROVED (1.0.0) | Web · Admin | table (static) / grid (interactive, Batch 3) | CDK table | FlatList rows |
-| ButtonGroup | APPROVED (1.0.0) | Web · Admin | group / toolbar | @angular/aria toolbar | View |
-| SplitButton | APPROVED (1.0.0) | Web · Admin | button + menu | @angular/aria menu | ActionSheet |
-| FAB | APPROVED (1.0.0) | APP | button | — | Pressable |
-| Password | APPROVED (1.0.0) | all | textbox + toggle button | native input | TextInput secureTextEntry |
-| NumberStepper | APPROVED (1.0.0) | all | spinbutton | native input type=number | TextInput + buttons |
-| PhoneInput | APPROVED (1.0.0) | all | combobox + textbox (LTR digits) | @angular/aria combobox | TextInput |
-| OtpInput | APPROVED (1.0.0) | all | group of textboxes, autocomplete=one-time-code | native inputs | TextInput (textContentType oneTimeCode) |
-| MultiSelect | APPROVED (1.0.0) | Web · Admin | combobox + listbox (multi) | @angular/aria listbox | sheet with checkboxes |
-| Slider | APPROVED (1.0.0) | all | slider | native range | @react-native-community/slider |
-| DatePicker | APPROVED (1.0.0) | all | dialog + grid | @angular/aria grid + CDK overlay | platform date picker |
-| DateRangePicker | APPROVED (1.0.0) | Web · Admin | dialog + grid | @angular/aria grid | platform picker ×2 |
-| TimePicker | APPROVED (1.0.0) | all | listbox / spinbutton | @angular/aria listbox | platform picker |
-| FileUpload | APPROVED (1.0.0) | all | button + list + progressbar | native input type=file, CDK drag-drop | expo-document-picker |
-| SearchField | APPROVED (1.0.0) | all | searchbox | native input type=search | TextInput |
-| TopNav | APPROVED (1.0.0) | Web | navigation + disclosure (mega-menu) | disclosure buttons + CDK a11y (no menu roles, DS-30) | — |
-| MobileDrawer | APPROVED (1.0.0) | Web | dialog (modal navigation) | CDK Dialog | — |
-| Sidebar | APPROVED (1.0.0) | Admin | navigation + tree | @angular/aria tree | drawer navigator |
-| Breadcrumbs | APPROVED (1.0.0) | Web · Admin | navigation + aria-current | RouterLink | — |
-| SegmentedControl | APPROVED (1.0.0) | all | radiogroup | native radios | SegmentedControl |
-| Pagination | APPROVED (1.0.0) | Web · Admin | navigation | native buttons | — |
-| Stepper | APPROVED (1.0.0) | all | list + aria-current=step | CDK stepper | View |
-| TabBar | APPROVED (1.0.0) | APP | navigation + aria-current="page" (web, DS-45) | — | expo-router Tabs |
-| CommandPalette | APPROVED (1.0.0) | Admin | dialog + combobox + listbox | @angular/aria combobox, CDK Dialog | — |
-| Footer | APPROVED (1.0.0) | Web | contentinfo | native | — |
-| Card | APPROVED (1.0.0) | all | article / group | native | View |
-| List | APPROVED (1.0.0) | all | list / listbox | @angular/aria listbox (interactive) | FlatList |
-| DataGrid | APPROVED (1.0.0) | Admin | grid | @angular/aria grid + CDK table, virtual scroll | — |
-| BulkActionsBar | APPROVED (1.0.0) | Admin | toolbar + status | @angular/aria toolbar | — |
-| Filters | APPROVED (1.0.0) | Web · Admin | group of form controls | forms | sheet |
-| DescriptionList | APPROVED (1.0.0) | all | dl | native | View |
-| Avatar | APPROVED (1.0.0) | all | img (alt) / none | native | Image |
-| Popover | APPROVED (1.0.0) | Web · Admin | dialog (non-modal) | popover + anchor positioning; CDK overlay | sheet |
-| Timeline | APPROVED (1.0.0) | all | list | native | FlatList |
-| Accordion | APPROVED (1.0.0) | all | disclosure / accordion | @angular/aria accordion | Pressable + Collapsible |
-| TreeView | APPROVED (1.0.0) | Admin | tree | @angular/aria tree | — |
-| KpiStat | APPROVED (1.0.0) | Web · Admin | group (text) | native | View |
-| ChartKit | APPROVED (1.0.0) | Web · Admin | img + table alternative | SVG + data table | react-native-svg |
-| PriceDisplay | APPROVED (1.0.0) | all | text (Intl) | pipe | Text |
-| Rating | APPROVED (1.0.0) | all | radiogroup (input) / img (display) | native radios | Pressable |
-| CodeBlock | APPROVED (1.0.0) | Web · Admin | code region | native <pre> | Text mono |
-| Kbd | APPROVED (1.0.0) | Web · Admin | kbd | native | — |
-| Divider | APPROVED (1.0.0) | all | separator | native <hr> | View |
-| Alert | APPROVED (1.0.0) | all | status / alert | native + LiveAnnouncer | View |
-| InlineMessage | APPROVED (1.0.0) | all | status | native | View |
-| Drawer | APPROVED (1.0.0) | Web · Admin | dialog / complementary | CDK Dialog (side) | — |
-| BottomSheet | APPROVED (1.0.0) | APP | dialog | — | @gorhom/bottom-sheet or Modal |
-| ActionSheet | APPROVED (1.0.0) | APP | menu | — | ActionSheetIOS / sheet |
-| Progress | APPROVED (1.0.0) | all | progressbar | native <progress> | View |
-| Skeleton | APPROVED (1.0.0) | all | aria-busy on region | native | View |
-| Spinner | APPROVED (1.0.0) | all | aria-busy on owner | native | ActivityIndicator |
-| ReskinDemo | APPROVED (1.0.0) | all | — (demonstration) | — | — |
-| EmptyState | APPROVED (1.0.0) | all | status region | native | View |
-| ErrorState | APPROVED (1.0.0) | all | alert region | native | View |
-| OfflineBanner | APPROVED (1.0.0) | all | status | native + navigator.onLine | NetInfo |
-| PermissionDenied | APPROVED (1.0.0) | all | main content | route | screen |
-| ConsentBanner | APPROVED (1.0.0) | Web | region + dialog (settings) | CDK Dialog | — |
-| AssistantChat | APPROVED (1.0.0) | Web · APP · Admin | log + form | CDK a11y LiveAnnouncer | FlatList (inverted) |
-| Hero | APPROVED (1.0.0) | Web | banner/region | native | — |
-| SectionHeader | APPROVED (1.0.0) | Web | heading | native | — |
-| FeatureGrid | APPROVED (1.0.0) | Web | list | native | — |
-| LogoStrip | APPROVED (1.0.0) | Web | list of img | native | — |
-| Testimonial | APPROVED (1.0.0) | Web | figure + blockquote | native | — |
-| PricingTable | APPROVED (1.0.0) | Web | table / list | native | — |
-| Faq | APPROVED (1.0.0) | Web | accordion | @angular/aria accordion | — |
-| CtaBand | APPROVED (1.0.0) | Web | region | native | — |
-| NewsletterSignup | APPROVED (1.0.0) | Web | form | forms | — |
-| ContactForm | APPROVED (1.0.0) | Web | form | forms | — |
-| Gallery | APPROVED (1.0.0) | Web | carousel (APG) / grid | native + CDK a11y | — |
-| VideoShell | APPROVED (1.0.0) | Web | region + native controls | native <video> | expo-video |
-| MapCard | APPROVED (1.0.0) | Web · APP | region + link | native | react-native-maps |
-| SafeAreaScaffold | APPROVED (1.0.0) | APP | — | — | SafeAreaView |
-| LargeTitleHeader | APPROVED (1.0.0) | APP | heading | — | Stack header (large title) |
-| PullToRefresh | APPROVED (1.0.0) | APP | status | — | RefreshControl |
-| SwipeActions | APPROVED (1.0.0) | APP | buttons revealed (+ visible alternative) | — | react-native-gesture-handler Swipeable |
-| PermissionPriming | APPROVED (1.0.0) | APP | dialog / screen | — | screen + expo permissions |
-| InAppNotification | APPROVED (1.0.0) | APP | status | — | Animated view |
-| DataGridAdvanced | APPROVED (1.0.0) | Admin | grid (arrow keys) + rowgroup | CDK table + roving cell focus | — |
-| LocaleReference | APPROVED (1.0.0) | all | table | Intl pipes (DatePipe, CurrencyPipe with locale) | Intl (Hermes) |
-| TemplateWebHome | APPROVED (1.0.0) | Web | banner + main + contentinfo | route + standalone components | — |
-| TemplateDetail | APPROVED (1.0.0) | Web | main + complementary | route + standalone components | — |
-| TemplateFlow | APPROVED (1.0.0) | Web · APP | form + list (steps) | route + reactive forms | stack screens |
-| TemplateAdminList | APPROVED (1.0.0) | Admin | navigation + main | route + CDK table | — |
-| TemplateAdminDetail | APPROVED (1.0.0) | Admin | navigation + main + complementary | route | — |
-| TemplateAppHome | APPROVED (1.0.0) | APP | screen | — | expo-router screen |
-| TemplateAdminDetailStates | APPROVED (1.0.0) | Admin | region per state; status/alert live regions | state templates | — |
-| TemplateAdminStates | APPROVED (1.0.0) | Admin | region per state; status/alert live regions | state templates | — |
-| TemplateFlowStates | APPROVED (1.0.0) | Web | alert / status; error summary links to fields | state templates | — |
-| TemplateAppStates | APPROVED (1.0.0) | APP | status live region | — | expo-router screen states |
-| TemplateDocument | APPROVED (1.0.0) | Web | main + region per table (caption, row/column headers) | route + standalone components | — |
+| Button | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · APP · Admin | button | native <button> + CDK a11y | Pressable |
+| IconButton | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · APP · Admin | button (aria-label), toggle (aria-pressed) | native <button> | Pressable + accessibilityLabel |
+| Link | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | link | RouterLink | Link (expo-router) |
+| Icons | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | presentational (aria-hidden) | standalone component, inline SVG | react-native-svg |
+| FormField | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | label + aria-describedby | ControlValueAccessor host | View + Text |
+| TextField | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | textbox | native <input> + CDK text-field | TextInput |
+| Textarea | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | textbox (multiline) | native <textarea> + cdkTextareaAutosize | TextInput multiline |
+| Select | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | native select / listbox | native <select>; base-select when Baseline | platform picker |
+| Combobox | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin · APP | combobox + listbox | @angular/aria combobox + listbox, CDK overlay | TextInput + FlatList sheet |
+| Checkbox | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | checkbox (tri-state) | native <input type=checkbox> | Pressable role=checkbox |
+| Radio | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | radiogroup + radio | native radios in <fieldset> | Pressable role=radio |
+| Switch | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | switch | native <button role=switch> | Switch |
+| Dialog | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin · APP | dialog / alertdialog | CDK Dialog (focus trap, return) | Modal |
+| Toast | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | status (polite) / alert | CDK LiveAnnouncer + overlay | Animated view + AccessibilityInfo.announce |
+| Tooltip | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | tooltip | popover + anchor positioning; CDK overlay fallback | n/a (long-press hint) |
+| Tabs | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | tablist / tab / tabpanel | @angular/aria tabs | top tabs (material-top-tabs) or segmented |
+| Badge | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | none (text) | standalone component | View + Text |
+| StatusTag | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | none (text + icon) | standalone component | View + Text |
+| Table | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | table (static) / grid (interactive, Batch 3) | CDK table | FlatList rows |
+| ButtonGroup | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | group / toolbar | @angular/aria toolbar | View |
+| SplitButton | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | button + menu | @angular/aria menu | ActionSheet |
+| FAB | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | button | — | Pressable |
+| Password | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | textbox + toggle button | native input | TextInput secureTextEntry |
+| NumberStepper | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | spinbutton | native input type=number | TextInput + buttons |
+| PhoneInput | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | combobox + textbox (LTR digits) | @angular/aria combobox | TextInput |
+| OtpInput | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | group of textboxes, autocomplete=one-time-code | native inputs | TextInput (textContentType oneTimeCode) |
+| MultiSelect | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | combobox + listbox (multi) | @angular/aria listbox | sheet with checkboxes |
+| Slider | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | slider | native range | @react-native-community/slider |
+| DatePicker | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | dialog + grid | @angular/aria grid + CDK overlay | platform date picker |
+| DateRangePicker | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | dialog + grid | @angular/aria grid | platform picker ×2 |
+| TimePicker | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | listbox / spinbutton | @angular/aria listbox | platform picker |
+| FileUpload | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | button + list + progressbar | native input type=file, CDK drag-drop | expo-document-picker |
+| SearchField | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | searchbox | native input type=search | TextInput |
+| TopNav | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | navigation + disclosure (mega-menu) | disclosure buttons + CDK a11y (no menu roles, DS-30) | — |
+| MobileDrawer | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | dialog (modal navigation) | CDK Dialog | — |
+| Sidebar | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | navigation + tree | @angular/aria tree | drawer navigator |
+| Breadcrumbs | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | navigation + aria-current | RouterLink | — |
+| SegmentedControl | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | radiogroup | native radios | SegmentedControl |
+| Pagination | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | navigation | native buttons | — |
+| Stepper | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | list + aria-current=step | CDK stepper | View |
+| TabBar | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | navigation + aria-current="page" (web, DS-45) | — | expo-router Tabs |
+| CommandPalette | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | dialog + combobox + listbox | @angular/aria combobox, CDK Dialog | — |
+| Footer | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | contentinfo | native | — |
+| Card | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | article / group | native | View |
+| List | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | list / listbox | @angular/aria listbox (interactive) | FlatList |
+| DataGrid | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | grid | @angular/aria grid + CDK table, virtual scroll | — |
+| BulkActionsBar | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | toolbar + status | @angular/aria toolbar | — |
+| Filters | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | group of form controls | forms | sheet |
+| DescriptionList | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | dl | native | View |
+| Avatar | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | img (alt) / none | native | Image |
+| Popover | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | dialog (non-modal) | popover + anchor positioning; CDK overlay | sheet |
+| Timeline | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | list | native | FlatList |
+| Accordion | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | disclosure / accordion | @angular/aria accordion | Pressable + Collapsible |
+| TreeView | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | tree | @angular/aria tree | — |
+| KpiStat | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | group (text) | native | View |
+| ChartKit | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | img + table alternative | SVG + data table | react-native-svg |
+| PriceDisplay | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | text (Intl) | pipe | Text |
+| Rating | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | radiogroup (input) / img (display) | native radios | Pressable |
+| CodeBlock | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | code region | native <pre> | Text mono |
+| Kbd | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | kbd | native | — |
+| Divider | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | separator | native <hr> | View |
+| Alert | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | status / alert | native + LiveAnnouncer | View |
+| InlineMessage | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | status | native | View |
+| Drawer | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | dialog / complementary | CDK Dialog (side) | — |
+| BottomSheet | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | dialog | — | @gorhom/bottom-sheet or Modal |
+| ActionSheet | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | menu | — | ActionSheetIOS / sheet |
+| Progress | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | progressbar | native <progress> | View |
+| Skeleton | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | aria-busy on region | native | View |
+| Spinner | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | aria-busy on owner | native | ActivityIndicator |
+| ReskinDemo | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | — (demonstration) | — | — |
+| EmptyState | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | status region | native | View |
+| ErrorState | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | alert region | native | View |
+| OfflineBanner | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | status | native + navigator.onLine | NetInfo |
+| PermissionDenied | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | main content | route | screen |
+| ConsentBanner | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | region + dialog (settings) | CDK Dialog | — |
+| AssistantChat | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · APP · Admin | log + form | CDK a11y LiveAnnouncer | FlatList (inverted) |
+| Hero | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | banner/region | native | — |
+| SectionHeader | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | heading | native | — |
+| FeatureGrid | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | list | native | — |
+| LogoStrip | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | list of img | native | — |
+| Testimonial | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | figure + blockquote | native | — |
+| PricingTable | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | table / list | native | — |
+| Faq | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | accordion | @angular/aria accordion | — |
+| CtaBand | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | region | native | — |
+| NewsletterSignup | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | form | forms | — |
+| ContactForm | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | form | forms | — |
+| Gallery | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | carousel (APG) / grid | native + CDK a11y | — |
+| VideoShell | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | region + native controls | native <video> | expo-video |
+| MapCard | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · APP | region + link | native | react-native-maps |
+| SafeAreaScaffold | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | — | — | SafeAreaView |
+| LargeTitleHeader | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | heading | — | Stack header (large title) |
+| PullToRefresh | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | status | — | RefreshControl |
+| SwipeActions | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | buttons revealed (+ visible alternative) | — | react-native-gesture-handler Swipeable |
+| PermissionPriming | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | dialog / screen | — | screen + expo permissions |
+| InAppNotification | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | status | — | Animated view |
+| DataGridAdvanced | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | grid (arrow keys) + rowgroup | CDK table + roving cell focus | — |
+| LocaleReference | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | table | Intl pipes (DatePipe, CurrencyPipe with locale) | Intl (Hermes) |
+| TemplateWebHome | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateDetail | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | main + complementary | route + standalone components | — |
+| TemplateFlow | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · APP | form + list (steps) | route + reactive forms | stack screens |
+| TemplateAdminList | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | navigation + main | route + CDK table | — |
+| TemplateAdminDetail | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | navigation + main + complementary | route | — |
+| TemplateAppHome | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | screen | — | expo-router screen |
+| TemplateAdminDetailStates | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | region per state; status/alert live regions | state templates | — |
+| TemplateAdminStates | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Admin | region per state; status/alert live regions | state templates | — |
+| TemplateFlowStates | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | alert / status; error summary links to fields | state templates | — |
+| TemplateAppStates | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | APP | status live region | — | expo-router screen states |
+| TemplateDocument | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | main + region per table (caption, row/column headers) | route + standalone components | — |
 
 ## State attributes (DS-26, DS-27)
 

@@ -1,0 +1,60 @@
+{
+ "pages": 1,
+ "modes": [
+  "light"
+ ],
+ "densities": [
+  "default"
+ ],
+ "counts": {
+  "density cases": 56,
+  "reduced-motion pages": 1,
+  "Arabic RTL panels": 1,
+  "axe runs": 1,
+  "id references": 12,
+  "media-query checks": 1,
+  "focus stops (light)": 8,
+  "active descendants (light)": 2,
+  "hover checks (light)": 8,
+  "pressed checks (light)": 8,
+  "focus stops (forced-colors)": 8,
+  "active descendants (forced-colors)": 2,
+  "state cues (forced-colors)": 2,
+  "axe runs @rtl": 1,
+  "id references @rtl": 12,
+  "focus stops (light@rtl)": 8,
+  "active descendants (light@rtl)": 2,
+  "reflow pages @320@default": 1,
+  "ellipsis truncations @320@default": 0,
+  "reflow pages @390@default": 1,
+  "ellipsis truncations @390@default": 0,
+  "touch targets @390@mobile-web": 0,
+  "reflow pages @640@default": 1,
+  "ellipsis truncations @640@default": 0,
+  "reflow pages @320@default@rtl": 1,
+  "ellipsis truncations @320@default@rtl": 0,
+  "reflow pages @390@default@rtl": 1,
+  "ellipsis truncations @390@default@rtl": 0,
+  "reflow pages @640@default@rtl": 1,
+  "ellipsis truncations @640@default@rtl": 0,
+  "text-spacing pages": 1
+ },
+ "findings": [
+  {
+   "check": "keyboard",
+   "rule": "active-descendant-not-visible",
+   "page": "Combobox",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "تقرير المراجعةفريق الجودة (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "active-descendant-not-visible",
+   "page": "Combobox",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "Review notesQuality team (0 px at >= 3:1)"
+  }
+ ]
+}

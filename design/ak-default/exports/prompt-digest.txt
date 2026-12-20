@@ -1,4 +1,4 @@
-# AK Default 1.0.0 — token digest for Claude Design prompts (AK-CORE 15.4)
+# AK Default 1.0.1 — token digest for Claude Design prompts (AK-CORE 15.4)
 
 Reference data for the Platform Master Prompt: token values, then the system's normative design rules for the designed product (D-10 round-3 review fixes, Codex round-3 P2-05). The file holds descriptive data only; how a prompt includes it is described in the AK Default README, section "Exports" (1.0.0 content round 2, Codex R-03). The CSS variables below are the system's whole colour vocabulary; values are for reference. Modes: `data-theme="light|dark|hc|hc-dark"`. Density: `data-ak-platform="web|app|admin"` sets it (APP always touch); `data-ak-density="compact|default|touch"` overrides it on Web and Admin. Type: classes `display-2xl … mono-md` (Arabic metrics apply under `:lang(ar)`). Space: `--space-inset|stack|inline-*`. Radius: `--radius-control|card|dialog|pill`. Motion: `--motion-duration-*`, `--motion-easing-*`.
 
@@ -127,111 +127,111 @@ Motion: `--motion-duration-enter` var(--duration-base) · `--motion-duration-exi
 
 ## Components
 
-- Button — APPROVED (1.0.0) — Web · APP · Admin
-- IconButton — APPROVED (1.0.0) — Web · APP · Admin
-- Link — APPROVED (1.0.0) — Web · Admin
-- Icons — APPROVED (1.0.0) — all
-- FormField — APPROVED (1.0.0) — all
-- TextField — APPROVED (1.0.0) — all
-- Textarea — APPROVED (1.0.0) — all
-- Select — APPROVED (1.0.0) — all
-- Combobox — APPROVED (1.0.0) — Web · Admin · APP
-- Checkbox — APPROVED (1.0.0) — all
-- Radio — APPROVED (1.0.0) — all
-- Switch — APPROVED (1.0.0) — all
-- Dialog — APPROVED (1.0.0) — Web · Admin · APP
-- Toast — APPROVED (1.0.0) — all
-- Tooltip — APPROVED (1.0.0) — Web · Admin
-- Tabs — APPROVED (1.0.0) — all
-- Badge — APPROVED (1.0.0) — all
-- StatusTag — APPROVED (1.0.0) — all
-- Table — APPROVED (1.0.0) — Web · Admin
-- ButtonGroup — APPROVED (1.0.0) — Web · Admin
-- SplitButton — APPROVED (1.0.0) — Web · Admin
-- FAB — APPROVED (1.0.0) — APP
-- Password — APPROVED (1.0.0) — all
-- NumberStepper — APPROVED (1.0.0) — all
-- PhoneInput — APPROVED (1.0.0) — all
-- OtpInput — APPROVED (1.0.0) — all
-- MultiSelect — APPROVED (1.0.0) — Web · Admin
-- Slider — APPROVED (1.0.0) — all
-- DatePicker — APPROVED (1.0.0) — all
-- DateRangePicker — APPROVED (1.0.0) — Web · Admin
-- TimePicker — APPROVED (1.0.0) — all
-- FileUpload — APPROVED (1.0.0) — all
-- SearchField — APPROVED (1.0.0) — all
-- TopNav — APPROVED (1.0.0) — Web
-- MobileDrawer — APPROVED (1.0.0) — Web
-- Sidebar — APPROVED (1.0.0) — Admin
-- Breadcrumbs — APPROVED (1.0.0) — Web · Admin
-- SegmentedControl — APPROVED (1.0.0) — all
-- Pagination — APPROVED (1.0.0) — Web · Admin
-- Stepper — APPROVED (1.0.0) — all
-- TabBar — APPROVED (1.0.0) — APP
-- CommandPalette — APPROVED (1.0.0) — Admin
-- Footer — APPROVED (1.0.0) — Web
-- Card — APPROVED (1.0.0) — all
-- List — APPROVED (1.0.0) — all
-- DataGrid — APPROVED (1.0.0) — Admin
-- BulkActionsBar — APPROVED (1.0.0) — Admin
-- Filters — APPROVED (1.0.0) — Web · Admin
-- DescriptionList — APPROVED (1.0.0) — all
-- Avatar — APPROVED (1.0.0) — all
-- Popover — APPROVED (1.0.0) — Web · Admin
-- Timeline — APPROVED (1.0.0) — all
-- Accordion — APPROVED (1.0.0) — all
-- TreeView — APPROVED (1.0.0) — Admin
-- KpiStat — APPROVED (1.0.0) — Web · Admin
-- ChartKit — APPROVED (1.0.0) — Web · Admin
-- PriceDisplay — APPROVED (1.0.0) — all
-- Rating — APPROVED (1.0.0) — all
-- CodeBlock — APPROVED (1.0.0) — Web · Admin
-- Kbd — APPROVED (1.0.0) — Web · Admin
-- Divider — APPROVED (1.0.0) — all
-- Alert — APPROVED (1.0.0) — all
-- InlineMessage — APPROVED (1.0.0) — all
-- Drawer — APPROVED (1.0.0) — Web · Admin
-- BottomSheet — APPROVED (1.0.0) — APP
-- ActionSheet — APPROVED (1.0.0) — APP
-- Progress — APPROVED (1.0.0) — all
-- Skeleton — APPROVED (1.0.0) — all
-- Spinner — APPROVED (1.0.0) — all
-- ReskinDemo — APPROVED (1.0.0) — all
-- EmptyState — APPROVED (1.0.0) — all
-- ErrorState — APPROVED (1.0.0) — all
-- OfflineBanner — APPROVED (1.0.0) — all
-- PermissionDenied — APPROVED (1.0.0) — all
-- ConsentBanner — APPROVED (1.0.0) — Web
-- AssistantChat — APPROVED (1.0.0) — Web · APP · Admin
-- Hero — APPROVED (1.0.0) — Web
-- SectionHeader — APPROVED (1.0.0) — Web
-- FeatureGrid — APPROVED (1.0.0) — Web
-- LogoStrip — APPROVED (1.0.0) — Web
-- Testimonial — APPROVED (1.0.0) — Web
-- PricingTable — APPROVED (1.0.0) — Web
-- Faq — APPROVED (1.0.0) — Web
-- CtaBand — APPROVED (1.0.0) — Web
-- NewsletterSignup — APPROVED (1.0.0) — Web
-- ContactForm — APPROVED (1.0.0) — Web
-- Gallery — APPROVED (1.0.0) — Web
-- VideoShell — APPROVED (1.0.0) — Web
-- MapCard — APPROVED (1.0.0) — Web · APP
-- SafeAreaScaffold — APPROVED (1.0.0) — APP
-- LargeTitleHeader — APPROVED (1.0.0) — APP
-- PullToRefresh — APPROVED (1.0.0) — APP
-- SwipeActions — APPROVED (1.0.0) — APP
-- PermissionPriming — APPROVED (1.0.0) — APP
-- InAppNotification — APPROVED (1.0.0) — APP
-- DataGridAdvanced — APPROVED (1.0.0) — Admin
-- LocaleReference — APPROVED (1.0.0) — all
-- TemplateWebHome — APPROVED (1.0.0) — Web
-- TemplateDetail — APPROVED (1.0.0) — Web
-- TemplateFlow — APPROVED (1.0.0) — Web · APP
-- TemplateAdminList — APPROVED (1.0.0) — Admin
-- TemplateAdminDetail — APPROVED (1.0.0) — Admin
-- TemplateAppHome — APPROVED (1.0.0) — APP
-- TemplateAdminDetailStates — APPROVED (1.0.0) — Admin
-- TemplateAdminStates — APPROVED (1.0.0) — Admin
-- TemplateFlowStates — APPROVED (1.0.0) — Web
-- TemplateAppStates — APPROVED (1.0.0) — APP
-- TemplateDocument — APPROVED (1.0.0) — Web
+- Button — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · APP · Admin
+- IconButton — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · APP · Admin
+- Link — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- Icons — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- FormField — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- TextField — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Textarea — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Select — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Combobox — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin · APP
+- Checkbox — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Radio — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Switch — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Dialog — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin · APP
+- Toast — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Tooltip — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- Tabs — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Badge — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- StatusTag — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Table — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- ButtonGroup — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- SplitButton — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- FAB — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- Password — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- NumberStepper — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- PhoneInput — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- OtpInput — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- MultiSelect — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- Slider — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- DatePicker — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- DateRangePicker — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- TimePicker — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- FileUpload — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- SearchField — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- TopNav — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- MobileDrawer — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- Sidebar — APPROVED (1.0.0; 1.0.1 pending owner approval) — Admin
+- Breadcrumbs — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- SegmentedControl — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Pagination — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- Stepper — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- TabBar — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- CommandPalette — APPROVED (1.0.0; 1.0.1 pending owner approval) — Admin
+- Footer — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- Card — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- List — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- DataGrid — APPROVED (1.0.0; 1.0.1 pending owner approval) — Admin
+- BulkActionsBar — APPROVED (1.0.0; 1.0.1 pending owner approval) — Admin
+- Filters — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- DescriptionList — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Avatar — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Popover — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- Timeline — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Accordion — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- TreeView — APPROVED (1.0.0; 1.0.1 pending owner approval) — Admin
+- KpiStat — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- ChartKit — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- PriceDisplay — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Rating — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- CodeBlock — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- Kbd — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- Divider — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Alert — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- InlineMessage — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Drawer — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · Admin
+- BottomSheet — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- ActionSheet — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- Progress — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Skeleton — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- Spinner — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- ReskinDemo — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- EmptyState — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- ErrorState — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- OfflineBanner — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- PermissionDenied — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- ConsentBanner — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- AssistantChat — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · APP · Admin
+- Hero — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- SectionHeader — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- FeatureGrid — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- LogoStrip — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- Testimonial — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- PricingTable — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- Faq — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- CtaBand — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- NewsletterSignup — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- ContactForm — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- Gallery — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- VideoShell — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- MapCard — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · APP
+- SafeAreaScaffold — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- LargeTitleHeader — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- PullToRefresh — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- SwipeActions — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- PermissionPriming — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- InAppNotification — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- DataGridAdvanced — APPROVED (1.0.0; 1.0.1 pending owner approval) — Admin
+- LocaleReference — APPROVED (1.0.0; 1.0.1 pending owner approval) — all
+- TemplateWebHome — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- TemplateDetail — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- TemplateFlow — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web · APP
+- TemplateAdminList — APPROVED (1.0.0; 1.0.1 pending owner approval) — Admin
+- TemplateAdminDetail — APPROVED (1.0.0; 1.0.1 pending owner approval) — Admin
+- TemplateAppHome — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- TemplateAdminDetailStates — APPROVED (1.0.0; 1.0.1 pending owner approval) — Admin
+- TemplateAdminStates — APPROVED (1.0.0; 1.0.1 pending owner approval) — Admin
+- TemplateFlowStates — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web
+- TemplateAppStates — APPROVED (1.0.0; 1.0.1 pending owner approval) — APP
+- TemplateDocument — APPROVED (1.0.0; 1.0.1 pending owner approval) — Web

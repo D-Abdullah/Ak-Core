@@ -1,0 +1,24 @@
+# Evidence: AK Default 1.0.1 (release candidate)
+
+Plan phase A3, tasks A3.1 to A3.5. Date: 2026-12-20. Status: IMPLEMENTED. The candidate is not approved and not released: the
+full gate (A3.6), the independent reviews (A3.7) and the owner's approval (A3.8) are still open. The stored 1.0.0 evidence
+(`../ds-1.0.0/`) is unchanged.
+
+| Path | What it proves |
+|---|---|
+| `negative-tests/` | Each check fires on a deliberately broken copy. Copy of the 1.0.0 set plus K1 to K3 (custom roles) and C1 to C3 (copy gate, "reserve"). `results/SUMMARY.txt` is the full run on the 1.0.1 tree; the lines with `@ ak-default-v1.0.0` show that the old version missed them |
+| `k06-audit/` | The two card audits, unchanged, and `triage.md` with the answer to each of the 78 findings |
+| `focused-qa/` | QA runner on the 58 changed cards: four modes, three densities, both directions, 320 to 1280 px; Slider plural forms in the browser |
+| `build-twice.txt` | Two builds give the same files; the checksum list matches |
+| `codex-json-copies.txt` | Each local Codex review file that is not empty has an identical tracked copy |
+
+Run the negative tests again (`npm ci` in `qa/` of the tree first; about 20 minutes):
+
+`bash ai/prep/evidence/ds-1.0.1/negative-tests/run-negative-tests.sh <design/ak-default> <output folder> ak-default-v1.0.0`
+
+**Differences from the 1.0.0 set.** The mutation `D1-domain-term-in-card` is left out: the 1.0.0 content rewrite removed the line it changes, and D2 covers the same gate.
+The stored `N8-wide-coarse-topnav` did not apply to the released 1.0.0 tree, because a later fix changed the lines around it; here it makes the
+same change with new context lines. The Slider probes of 1.0.0 are not repeated here.
+
+**Node version.** These builds ran on Node 24.16.0. `.nvmrc` pins 24.23.0, which was not installed. `foundations/08-locale.md`
+prints the Node and ICU version, so the final candidate must be built again with 24.23.0, with a new `SHA256SUMS`.

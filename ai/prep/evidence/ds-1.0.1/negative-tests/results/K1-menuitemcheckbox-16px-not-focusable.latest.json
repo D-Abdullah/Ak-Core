@@ -1,0 +1,116 @@
+{
+ "pages": 1,
+ "modes": [
+  "light"
+ ],
+ "densities": [
+  "default"
+ ],
+ "counts": {
+  "density cases": 56,
+  "reduced-motion pages": 1,
+  "Arabic RTL panels": 1,
+  "axe runs": 1,
+  "id references": 4,
+  "media-query checks": 1,
+  "focus stops (light)": 16,
+  "demo focus states (light)": 2,
+  "hover checks (light)": 14,
+  "pressed checks (light)": 14,
+  "focus stops (forced-colors)": 16,
+  "demo focus states (forced-colors)": 2,
+  "state cues (forced-colors)": 2,
+  "axe runs @rtl": 1,
+  "id references @rtl": 4,
+  "focus stops (light@rtl)": 16,
+  "demo focus states (light@rtl)": 2,
+  "reflow pages @320@default": 1,
+  "ellipsis truncations @320@default": 0,
+  "reflow pages @390@default": 1,
+  "ellipsis truncations @390@default": 0,
+  "touch targets @390@mobile-web": 0,
+  "reflow pages @640@default": 1,
+  "ellipsis truncations @640@default": 0,
+  "reflow pages @320@default@rtl": 1,
+  "ellipsis truncations @320@default@rtl": 0,
+  "reflow pages @390@default@rtl": 1,
+  "ellipsis truncations @390@default@rtl": 0,
+  "reflow pages @640@default@rtl": 1,
+  "ellipsis truncations @640@default@rtl": 0,
+  "text-spacing pages": 1
+ },
+ "findings": [
+  {
+   "check": "target-size",
+   "rule": "target-size",
+   "page": "SplitButton",
+   "mode": "320px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "إظهار الشبكة"
+  },
+  {
+   "check": "target-size",
+   "rule": "target-size",
+   "page": "SplitButton",
+   "mode": "320px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "إظهار المسطرة"
+  },
+  {
+   "check": "target-size",
+   "rule": "target-size",
+   "page": "SplitButton",
+   "mode": "320px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "Show grid"
+  },
+  {
+   "check": "target-size",
+   "rule": "target-size",
+   "page": "SplitButton",
+   "mode": "320px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "Show ruler"
+  },
+  {
+   "check": "target-size",
+   "rule": "target-size",
+   "page": "SplitButton",
+   "mode": "320px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "إظهار الشبكة"
+  },
+  {
+   "check": "target-size",
+   "rule": "target-size",
+   "page": "SplitButton",
+   "mode": "320px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "إظهار المسطرة"
+  },
+  {
+   "check": "target-size",
+   "rule": "target-size",
+   "page": "SplitButton",
+   "mode": "320px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "Show grid"
+  },
+  {
+   "check": "target-size",
+   "rule": "target-size",
+   "page": "SplitButton",
+   "mode": "320px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "Show ruler"
+  }
+ ]
+}

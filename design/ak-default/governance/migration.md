@@ -1,6 +1,6 @@
-# Migration notes: 0.11.0 → 0.15.0 → 1.0.0
+# Migration notes: 0.11.0 → 0.15.0 → 1.0.0 → 1.0.1
 
-> **Renumbered on 2026-12-08 (AK-PREP, D-08):** the internal history 1.0.0-rc.1…1.4.0 is now 0.1.0…0.15.0 (1.0.0 → 0.11.0, 1.0.1 → 0.11.1, 1.1.0 → 0.12.0, 1.1.1 → 0.12.1, 1.2.0 → 0.13.0, 1.2.1 → 0.13.1, 1.3.0 → 0.14.0, 1.4.0 → 0.15.0; full table in `governance/governance.md`). The rows below use the new numbers; "rc only" means a pre-release before 0.11.0 (old 1.0.0-rc.N = 0.N.0).
+> **Renumbered on 2026-12-08 (AK-PREP, D-08):** the internal history 1.0.0-rc.1…1.4.0 is now 0.1.0…0.15.0 (1.0.0 → 0.11.0, the old 1.0.1 → 0.11.1, 1.1.0 → 0.12.0, 1.1.1 → 0.12.1, 1.2.0 → 0.13.0, 1.2.1 → 0.13.1, 1.3.0 → 0.14.0, 1.4.0 → 0.15.0; full table in `governance/governance.md`). The rows below use the new numbers; "rc only" means a pre-release before 0.11.0 (old 1.0.0-rc.N = 0.N.0).
 
 For teams that adopted 0.11.0 (AK-Core `libs/shared/design-tokens`, Angular wrappers, Expo theme). Every change below is additive unless it says **Action**. Rows marked "rc only" shipped inside 0.11.0 (Batch 8 QA); they matter only if you built from a release candidate (0.1.0–0.10.0).
 
@@ -167,3 +167,18 @@ For teams that adopted 0.11.0 (AK-Core `libs/shared/design-tokens`, Angular wrap
 | Media-query grammar and print | no print rules | `print` is a valid query; generic print block in `components.css` | None (CSS only) |
 | Lint (DT5-04/05) and `all: unset` gate (DT5-06) | `var()` positions in shorthands unchecked; colour-first shadows misread; focus rules inside any `@media` counted | linted; leading colour skipped; only unconditional focus rules count | Fix flagged CSS in your own templates |
 | Slider typed fields (DT5-02) | an order error stayed after the other field made it valid | the other field is re-checked after every valid change | None |
+
+
+## 1.0.0 → 1.0.1
+
+A patch release (release candidate, waits for the owner). No token, class, attribute or API changes, so a product needs no action to upgrade. These points matter only if you copied the named part.
+
+| Change | Before | After | Action |
+| --- | --- | --- | --- |
+| External link hint, Arabic (K06-A-29) | "(يفتح في نافذة جديدة)" (new window) | "(يفتح في علامة تبويب جديدة)" (new tab), the same meaning as the English | Change the text if you copied it |
+| Navigation landmark, Arabic (K06-M-40) | `aria-label="الرئيسية"`, the same name as the Home link | `aria-label="التنقل الرئيسي"` | Change the label if you copied it |
+| Flow state "submit failed" (K06-M-39) | After a timeout it said that nothing was sent | Says that sending could not be confirmed and where to check first | Change the text if you copied it; the old promise can lead to a duplicate |
+| `.ak-kpi__delta` (K06-A-18) | One line; in a narrow tile the change and the comparison each broke into a column | `flex-wrap: wrap`: the comparison moves to the next line | None (CSS only) |
+| Slider with a counted noun (K06-M-01) | The card's script replaced only the digits: "قبل 3 يومًا", "1 days before" | A whole phrase per plural form (`Intl.PluralRules`), visible and in `aria-valuetext` | Do the same for every value with a unit that is counted |
+| QA runner, custom roles (K-01) | Elements with a widget role that were not focusable were not measured | Measured for target size and contrast | Fix new findings in your own cards |
+| Build copy gate (K-02) | One allowed glossary row allowed the term in every card | One reviewed exception per file and text | If you build from this source with your own cards, add entries to `source/copy-exceptions.json` |
