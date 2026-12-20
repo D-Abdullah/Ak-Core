@@ -2,17 +2,17 @@
   - paragraph: نافذة حوار
   - alertdialog "إلغاء الطلب REQ-2026-004812؟":
     - heading "إلغاء الطلب REQ-2026-004812؟" [level=2]
-    - paragraph: سيُبلَّغ المراجعون الثلاثة بالإلغاء، وتنتقل مستندات الطلب إلى الأرشيف. لا يمكن التراجع عن هذا الإجراء.
+    - paragraph: سيُبلَّغ المراجع عمر نبيل بالإلغاء، وينتقل مرفقا الطلب إلى الأرشيف. لا يمكن التراجع عن هذا الإجراء.
     - button "إلغاء الطلب"
     - button "الاحتفاظ بالطلب"
   - dialog "إضافة عضو":
     - heading "إضافة عضو" [level=2]
     - button "إغلاق"
     - text: الاسم الكامل
-    - textbox "الاسم الكامل": عبد الرحمن محمد عبد العزيز الشريف
+    - textbox "الاسم الكامل": ألكسندرا مونتغمري-ويتفيلد
     - text: رقم الجوال +00
     - textbox "رقم الجوال" [invalid]: 000 000 00
-    - paragraph: رقم الجوال في دولة المثال أ 10 أرقام بعد +00
+    - paragraph: "أكمل الرقم: 10 أرقام بعد +00"
     - text: ملاحظة (اختياري)
     - textbox "ملاحظة (اختياري)"
     - button "إلغاء"
@@ -21,7 +21,7 @@
   - paragraph: Dialog
   - alertdialog "Cancel request REQ-2026-004812?":
     - heading "Cancel request REQ-2026-004812?" [level=2]
-    - paragraph: The 3 reviewers will be notified, and the request's documents move to the archive. This can't be undone.
+    - paragraph: The reviewer, Omar Nabil, will be notified, and the request's 2 attachments move to the archive. This can't be undone.
     - button "Cancel request"
     - button "Keep request"
   - dialog "Add member":
@@ -31,7 +31,7 @@
     - textbox "Full name": Alexandra Montgomery-Whitfield
     - text: Mobile number +00
     - textbox "Mobile number" [invalid]: 000 000 00
-    - paragraph: A mobile number in Example country A has 10 digits after +00
+    - paragraph: "Complete the number: 10 digits after +00"
     - text: Note (optional)
     - textbox "Note (optional)"
     - button "Cancel"

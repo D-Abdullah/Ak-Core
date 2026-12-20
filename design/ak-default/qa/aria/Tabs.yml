@@ -2,7 +2,7 @@
   - paragraph: تبويبات
   - tablist "تفاصيل الطلب":
     - tab "نظرة عامة" [selected]
-    - tab "المستندات 180"
+    - tab "المستندات 2"
     - tab "النشاط"
     - tab "التقييمات" [disabled]
   - tabpanel "نظرة عامة":
@@ -12,9 +12,9 @@
   - paragraph: Tabs
   - tablist "Request details":
     - tab "Overview" [selected]
-    - tab "Documents 180"
+    - tab "Documents 2"
     - tab "Activity"
-    - tab "Reviews" [disabled]
+    - tab "Ratings" [disabled]
   - tabpanel "Overview":
     - paragraph: Annual report review · Project Atlas · 14 March 2027, 8:00 PM
-    - paragraph: Reviews open after the request closes
+    - paragraph: Ratings open after the request closes

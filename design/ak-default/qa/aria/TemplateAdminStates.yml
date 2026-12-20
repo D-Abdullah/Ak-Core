@@ -12,10 +12,10 @@
     - region "جارٍ تحميل الطلبات":
       - table:
         - rowgroup:
-          - row "رقم الطلب مقدّم الطلب التاريخ الحالة الإجمالي (¤)":
+          - row "رقم الطلب مقدّم الطلب تاريخ الاستحقاق الحالة الإجمالي (¤)":
             - columnheader "رقم الطلب"
             - columnheader "مقدّم الطلب"
-            - columnheader "التاريخ"
+            - columnheader "تاريخ الاستحقاق"
             - columnheader "الحالة"
             - columnheader "الإجمالي (¤)"
         - rowgroup:
@@ -46,14 +46,14 @@
     - button "تصفية ، عامل واحد مفعّل"
     - text: مارس 2028
     - button "إزالة مارس 2028"
-    - status: 0 نتائج
+    - status: لا توجد نتائج
     - region "نتائج البحث":
       - table:
         - rowgroup:
-          - row "رقم الطلب مقدّم الطلب التاريخ الحالة الإجمالي (¤)":
+          - row "رقم الطلب مقدّم الطلب تاريخ الاستحقاق الحالة الإجمالي (¤)":
             - columnheader "رقم الطلب"
             - columnheader "مقدّم الطلب"
-            - columnheader "التاريخ"
+            - columnheader "تاريخ الاستحقاق"
             - columnheader "الحالة"
             - columnheader "الإجمالي (¤)"
         - rowgroup:
@@ -78,9 +78,9 @@
     - paragraph: لا صلاحية
     - heading "الطلبات" [level=2]
     - heading "ليست لديك صلاحية لعرض الطلبات" [level=3]
-    - paragraph: دورك الحالي «محاسب». يمنح مدير الحساب هذه الصلاحية.
+    - paragraph: دورك الحالي «محاسب». يمكن لمالك الحساب منحك هذه الصلاحية.
     - button "طلب الصلاحية"
-    - link "العودة إلى نظرة عامة":
+    - link "العودة إلى النظرة العامة":
       - /url: "#"
 - region "English":
   - paragraph: Admin list states
@@ -96,10 +96,10 @@
     - region "Loading requests":
       - table:
         - rowgroup:
-          - row "Request Requester Date Status Total (¤)":
+          - row "Request Requester Due date Status Total (¤)":
             - columnheader "Request"
             - columnheader "Requester"
-            - columnheader "Date"
+            - columnheader "Due date"
             - columnheader "Status"
             - columnheader "Total (¤)"
         - rowgroup:
@@ -134,10 +134,10 @@
     - region "Search results":
       - table:
         - rowgroup:
-          - row "Request Requester Date Status Total (¤)":
+          - row "Request Requester Due date Status Total (¤)":
             - columnheader "Request"
             - columnheader "Requester"
-            - columnheader "Date"
+            - columnheader "Due date"
             - columnheader "Status"
             - columnheader "Total (¤)"
         - rowgroup:

@@ -14,11 +14,11 @@
     - checkbox "أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة" [invalid]
     - text: أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة أكّد البيانات لنرسل طلبك. يمكنك الرجوع وتعديلها أولًا.
     - button "إرسال الطلب"
-  - region "تعذّر الإرسال":
-    - paragraph: تعذّر الإرسال
+  - region "الإرسال غير مؤكَّد":
+    - paragraph: الإرسال غير مؤكَّد
     - alert:
-      - strong: لم يُرسل طلبك
-      - paragraph: لم يرد الخادم في الوقت المحدد. إجاباتك ما زالت في النموذج، ولم يُرسل أي شيء.
+      - strong: تعذّر التأكد من إرسال طلبك
+      - paragraph: لم يرد الخادم في الوقت المحدد. إجاباتك ما زالت في النموذج. راجع صفحة الطلبات قبل إعادة المحاولة.
       - button "إعادة المحاولة"
       - button "حفظ كمسودة"
   - region "تغيّر المستند":
@@ -63,11 +63,11 @@
     - checkbox "I confirm the details are correct and accept the terms of service" [invalid]
     - text: I confirm the details are correct and accept the terms of service Confirm the details so we can send your request. You can go back and edit them first.
     - button "Submit request"
-  - region "Submit failed":
-    - paragraph: Submit failed
+  - region "Submission not confirmed":
+    - paragraph: Submission not confirmed
     - alert:
-      - strong: Your request wasn't sent
-      - paragraph: The server didn't respond in time. Your answers are still in the form, and nothing was sent.
+      - strong: We couldn't confirm your request was sent
+      - paragraph: The server didn't respond in time. Your answers are still in the form. Check the Requests page before you try again.
       - button "Try again"
       - button "Save as draft"
   - region "Document changed":

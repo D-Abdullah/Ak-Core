@@ -17,15 +17,15 @@
           - columnheader "القياسية الأكثر اختيارًا ‏450 ¤ للطلب"
           - columnheader "المتقدمة ‏720 ¤ للطلب"
       - rowgroup:
-        - row "مدة الدعم 4 ساعات 6 ساعات 8 ساعات":
-          - rowheader "مدة الدعم"
-          - cell "4 ساعات"
-          - cell "6 ساعات"
-          - cell "8 ساعات"
-        - row "التقارير تقارير شهرية تقارير كاملة تقارير أسبوعية + مخصصة":
+        - row "ساعات الدعم 4 ساعات يوميًا 6 ساعات يوميًا 8 ساعات يوميًا":
+          - rowheader "ساعات الدعم"
+          - cell "4 ساعات يوميًا"
+          - cell "6 ساعات يوميًا"
+          - cell "8 ساعات يوميًا"
+        - row "التقارير تقارير شهرية تقارير أسبوعية تقارير أسبوعية + مخصصة":
           - rowheader "التقارير"
           - cell "تقارير شهرية"
-          - cell "تقارير كاملة"
+          - cell "تقارير أسبوعية"
           - cell "تقارير أسبوعية + مخصصة"
         - row "التصدير غير مشمول CSV CSV + PDF":
           - rowheader "التصدير"
@@ -64,15 +64,15 @@
           - columnheader "Standard Most chosen ¤450 per request"
           - columnheader "Advanced ¤720 per request"
       - rowgroup:
-        - row "Support hours 4 hours 6 hours 8 hours":
+        - row "Support hours 4 hours a day 6 hours a day 8 hours a day":
           - rowheader "Support hours"
-          - cell "4 hours"
-          - cell "6 hours"
-          - cell "8 hours"
-        - row "Reports Monthly reports Full reports Weekly + custom reports":
+          - cell "4 hours a day"
+          - cell "6 hours a day"
+          - cell "8 hours a day"
+        - row "Reports Monthly reports Weekly reports Weekly + custom reports":
           - rowheader "Reports"
           - cell "Monthly reports"
-          - cell "Full reports"
+          - cell "Weekly reports"
           - cell "Weekly + custom reports"
         - row "Export Not included CSV CSV + PDF":
           - rowheader "Export"

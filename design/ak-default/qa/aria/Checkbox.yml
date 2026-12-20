@@ -1,7 +1,7 @@
 - region "العربية":
   - paragraph: مربع اختيار
-  - group "فحوصات إضافية":
-    - text: فحوصات إضافية
+  - group "خيارات إضافية":
+    - text: خيارات إضافية
     - checkbox "الكل (2 من 4)" [checked=mixed]
     - text: الكل (2 من 4)
     - checkbox "مراجع ثانٍ يضيف يوم عمل واحدًا" [checked]
@@ -10,15 +10,15 @@
     - text: تدقيق قانوني
     - checkbox "نسخة للأرشيف"
     - text: نسخة للأرشيف
-    - checkbox "ترجمة المستندات غير متاح في هذا المشروع" [disabled]
-    - text: ترجمة المستندات غير متاح في هذا المشروع
+    - checkbox "ترجمة المستندات غير متاحة في هذا المشروع" [disabled]
+    - text: ترجمة المستندات غير متاحة في هذا المشروع
   - checkbox "أوافق على شروط الخدمة" [invalid]
   - text: أوافق على شروط الخدمة
   - paragraph: وافق على الشروط لإتمام الطلب
 - region "English":
   - paragraph: Checkbox
-  - group "Optional checks":
-    - text: Optional checks
+  - group "Extra options":
+    - text: Extra options
     - checkbox "All (2 of 4)" [checked=mixed]
     - text: All (2 of 4)
     - checkbox "Second reviewer Adds 1 working day" [checked]

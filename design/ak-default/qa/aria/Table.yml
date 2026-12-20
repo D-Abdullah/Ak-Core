@@ -4,35 +4,35 @@
     - table "الطلبات القادمة (3)":
       - caption: الطلبات القادمة (3)
       - rowgroup:
-        - row "تحديد كل الطلبات رقم الطلب مقدّم الطلب التاريخ الحالة الإجمالي (¤) إجراءات":
+        - row "تحديد كل الطلبات رقم الطلب مقدّم الطلب تاريخ الاستحقاق الحالة الإجمالي (¤) إجراءات":
           - columnheader "تحديد كل الطلبات":
             - checkbox "تحديد كل الطلبات" [checked=mixed]
           - columnheader "رقم الطلب"
           - columnheader "مقدّم الطلب"
-          - columnheader "التاريخ":
-            - button "التاريخ"
+          - columnheader "تاريخ الاستحقاق":
+            - button "تاريخ الاستحقاق"
           - columnheader "الحالة"
           - columnheader "الإجمالي (¤)":
             - button "الإجمالي (¤)"
           - columnheader "إجراءات"
       - rowgroup:
-        - row "تحديد REQ-2026-004821 REQ-2026-004821 عبد الرحمن محمد عبد العزيز الشريف 14 مارس 2027 مؤكَّد 12,450.00 خيارات REQ-2026-004821":
+        - row "تحديد REQ-2026-004821 REQ-2026-004821 ألكسندرا مونتغمري-ويتفيلد 14 مارس 2027 مؤكَّد 12,450.00 خيارات REQ-2026-004821":
           - cell "تحديد REQ-2026-004821":
             - checkbox "تحديد REQ-2026-004821" [checked]
           - cell "REQ-2026-004821"
-          - cell "عبد الرحمن محمد عبد العزيز الشريف"
+          - cell "ألكسندرا مونتغمري-ويتفيلد"
           - cell "14 مارس 2027"
           - cell "مؤكَّد"
           - cell "12,450.00"
           - cell "خيارات REQ-2026-004821":
             - button "خيارات REQ-2026-004821"
-        - row "تحديد REQ-2026-004812 REQ-2026-004812 ليلى حسن 14 مارس 2027 بانتظار الدفع 81,000.00 خيارات REQ-2026-004812":
+        - row "تحديد REQ-2026-004812 REQ-2026-004812 ليلى حسن 14 مارس 2027 مؤكَّد 81,000.00 خيارات REQ-2026-004812":
           - cell "تحديد REQ-2026-004812":
             - checkbox "تحديد REQ-2026-004812"
           - cell "REQ-2026-004812"
           - cell "ليلى حسن"
           - cell "14 مارس 2027"
-          - cell "بانتظار الدفع"
+          - cell "مؤكَّد"
           - cell "81,000.00"
           - cell "خيارات REQ-2026-004812":
             - button "خيارات REQ-2026-004812"
@@ -82,13 +82,13 @@
     - table "Upcoming requests (3)":
       - caption: Upcoming requests (3)
       - rowgroup:
-        - row "Select all requests Request Requester Date Status Total (¤) Actions":
+        - row "Select all requests Request Requester Due date Status Total (¤) Actions":
           - columnheader "Select all requests":
             - checkbox "Select all requests" [checked=mixed]
           - columnheader "Request"
           - columnheader "Requester"
-          - columnheader "Date":
-            - button "Date"
+          - columnheader "Due date":
+            - button "Due date"
           - columnheader "Status"
           - columnheader "Total (¤)":
             - button "Total (¤)"
@@ -104,13 +104,13 @@
           - cell "12,450.00"
           - cell "Options for REQ-2026-004821":
             - button "Options for REQ-2026-004821"
-        - row "Select REQ-2026-004812 REQ-2026-004812 Layla Hassan 14 Mar 2027 Awaiting payment 81,000.00 Options for REQ-2026-004812":
+        - row "Select REQ-2026-004812 REQ-2026-004812 Layla Hassan 14 Mar 2027 Confirmed 81,000.00 Options for REQ-2026-004812":
           - cell "Select REQ-2026-004812":
             - checkbox "Select REQ-2026-004812"
           - cell "REQ-2026-004812"
           - cell "Layla Hassan"
           - cell "14 Mar 2027"
-          - cell "Awaiting payment"
+          - cell "Confirmed"
           - cell "81,000.00"
           - cell "Options for REQ-2026-004812":
             - button "Options for REQ-2026-004812"

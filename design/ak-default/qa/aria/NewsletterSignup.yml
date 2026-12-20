@@ -2,17 +2,17 @@
   - paragraph: الاشتراك في النشرة
   - heading "تحديثات المنتج وأدلة جديدة، مرة في الشهر" [level=3]
   - text: البريد الإلكتروني
-  - textbox "البريد الإلكتروني" [invalid]: mona@example
+  - textbox "البريد الإلكتروني" [invalid]: name@example
   - button "اشترك"
-  - paragraph: أكمل عنوان البريد (مثل layla@example.com)
+  - paragraph: أكمل عنوان البريد (مثل name@example.com)
   - paragraph: يمكنك إلغاء الاشتراك من أي رسالة. لن نشارك بريدك.
   - status: أرسلنا رابط تأكيد إلى بريدك. افتحه لتفعيل الاشتراك.
 - region "English":
   - paragraph: Newsletter signup
   - heading "Product updates and new guides, once a month" [level=3]
   - text: Email address
-  - textbox "Email address" [invalid]: mona@example
+  - textbox "Email address" [invalid]: name@example
   - button "Subscribe"
-  - paragraph: Complete the email address (like layla@example.com)
+  - paragraph: Complete the email address (like name@example.com)
   - paragraph: Unsubscribe from any email. We never share your address.
   - status: We sent a confirmation link to your inbox. Open it to start your subscription.
