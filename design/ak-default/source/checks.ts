@@ -392,6 +392,10 @@ export function lintCss(file: string, css: string) {
     for (const u of users) for (const sel of u.sels) if (!rtlAnimations.some((v) => plays(v.value, `${name}-rtl`) && v.ctx.every((c) => u.ctx.includes(c)) && v.sels.some((q) => noDir(q) === noDir(sel) || (v.noted && bare(noDir(q)) === noDir(sel)))))
       fails.push(`${file}:${k.line} @keyframes ${name}-rtl is not used by an RTL rule for ${sel} (the same selector with :dir(rtl); a twin with an extra :not() needs an ak-lint: rtl-keyframes comment with the reason)`);
   }
+  // 1.0.1 (TA2-2): a [dir] attribute on an ancestor also matches an island of the other direction inside it; the system's own CSS uses :dir() on the element.
+  // A rule that needs the ancestor carries a comment ak-lint: dir-ancestor with the reason, inside its braces.
+  if (/^(source\/|components\/bundle|tokens)/.test(file)) { const noted = css.replace(/\/\*[\s\S]*?\*\//g, (c) => /ak-lint:\s*dir-ancestor\s+[^*]*[A-Za-z]{3,}/.test(c) ? '\u0001' + blank(c.slice(1)) : blank(c));
+    for (const m of noted.matchAll(/([^{};]+)\{(?=([^{}]*))/g)) { const sel = splitComma(m[1]).map((x) => x.trim()).find((x) => /\[dir\b[^\]]*\][^\s>+~]*[\s>+~]+\S/.test(x)); if (sel && !m[2].includes('\u0001')) fails.push(`${file}:${noted.slice(0, m.index! + m[1].length).split('\n').length} [dir] on an ancestor in "${sel}" (use :dir(rtl) on the element, or an ak-lint: dir-ancestor comment with the reason)`); } }
   for (const m of css.matchAll(PHYS_COMMENT)) if (!boundPhys.has(m.index!)) fails.push(`${file}:${css.slice(0, m.index).split('\n').length} ak-lint: physical comment does not directly follow a declaration on the same line`);
   return fails;
 }

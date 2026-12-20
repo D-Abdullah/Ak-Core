@@ -272,6 +272,11 @@ const roundCases: [string, 'fail' | 'ok', () => string[]][] = [
   ['r2ShadowAliasType', 'fail', shadowOf('{d}')],
   ['r2ShadowAliasGood', 'ok', shadowOf('{c}')],
   ['r2InventoryOrphan', 'fail', call('inventoryProblems', ['A'], ['A'], ['A', 'Removed'])],
+  // technical audit of round 2 (TA2-2)
+  ['r2DirAncestor', 'fail', lintIn('source/components.css', '.ak-a { color: var(--c1); } [dir="rtl"] .ak-a { color: var(--c2); }')],
+  ['r2DirAncestorInMedia', 'fail', lintIn('source/components.css', '@media print { .ak-b, .x[dir=rtl] > .ak-a { color: var(--c2); } }')],
+  ['r2DirAncestorNoted', 'ok', lintIn('source/components.css', '[dir="rtl"] .ak-a { /* ak-lint: dir-ancestor the page decides here */ color: var(--c2); }')],
+  ['r2DirOwnAttribute', 'ok', lintIn('source/components.css', '.ak-a:dir(rtl) > input[dir="ltr"], .ak-b { color: var(--c2); }')],
   ['r2VersionNoRootPackage', 'fail', call('versionProblems', [['platforms/expo/package-lock.json', { version: '1.0.1' }]], '1.0.1')],
 ];
 // content round 2 (Codex P1-01): contrast coverage. The real roles must be fully covered; a new unpaired role, an unknown or reasonless exemption must fail.

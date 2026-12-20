@@ -859,6 +859,12 @@
  "r2InventoryOrphan": [
   "source/docs.ts: guideline Removed has no row in source/inventory.ts"
  ],
+ "r2DirAncestor": [
+  "source/components.css:1 [dir] on an ancestor in \"[dir=\"rtl\"] .ak-a\" (use :dir(rtl) on the element, or an ak-lint: dir-ancestor comment with the reason)"
+ ],
+ "r2DirAncestorInMedia": [
+  "source/components.css:1 [dir] on an ancestor in \".x[dir=rtl] > .ak-a\" (use :dir(rtl) on the element, or an ak-lint: dir-ancestor comment with the reason)"
+ ],
  "r2VersionNoRootPackage": [
   "platforms/expo/package-lock.json: version undefined is not 1.0.1 (source/model.ts)"
  ]
