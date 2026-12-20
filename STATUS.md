@@ -74,7 +74,7 @@ Nothing in the R&D is applied to the specification before its change request is 
 | A1 | Repository tidy in two pull requests: safe tidy, then structure moves under change request CR-029 | In progress: A1.1 to A1.5 `IMPLEMENTED` on the branch, waiting for the owner's merge, with one exception to an acceptance check of A1.4 (`ai/prep/evidence/tidy/pr1-checks.md`); A1.6 next |
 | A2 | Agent settings confirmed on the tidy tree; leftovers of step 1 settled | Not started |
 | A3 | AK Default 1.0.1 released and published | Not started |
-| A4 (was T-DS) | AK Default 2.0, after A3 and inside Phase A; its release closes roadmap step 2 (PD-022) | Not started; in the plan from version 3.0.1 (change request CR-030, `PROPOSED`) |
+| A4 (was T-DS) | AK Default 2.0, after A3 and inside Phase A (PD-022). Its release and the owner's sign-off on the closure report (A4.7) close roadmap step 2; phase B waits for both | Not started; in the plan from version 3.0.1 (change request CR-030, `PROPOSED`) |
 | S1b | Merge pipeline for the AK-Core repository (roadmap step 1b) | Not started; needs A2 and CR-RD-15; must be live before AK3 |
 | B | Specification 3.0: the 16 R&D change-request clusters in four batches, roadmap steps 3 and 4, plan baseline, checkpoint CP-5 | Not started |
 | C | Build AK0 to AK9 | Not started |
@@ -98,7 +98,7 @@ Nothing in the R&D is applied to the specification before its change request is 
 |---|---|---|
 | Each change request CR-RD-01 to CR-RD-16, when drafted | Owner, after Codex review | Several change a line of the fixed baseline (backend before UI, run-time feature switches, agents merging pull requests, duration). |
 | New duration of 1.0 | Owner | Checkpoint CP-5 (plan section 13, task B7), from the sized forecast. First order of magnitude in plan section 18: about week 42 to week 65 from the start of AK0 (INFERENCE, low confidence). |
-| Change request CR-030 (AK Default 2.0 as phase A4, plan corrections from A0.4) | Owner | Plan task A4.0, in its own pull request; decided before A1.6 starts. |
+| Change request CR-030 (AK Default 2.0 as phase A4, plan corrections from A0.4) | Owner | Plan task A4.0, in its own pull request; decided and merged before A1.6 starts. |
 | Structure change request CR-029 (which moves happen now) | Owner | Plan task A1.7; options in plan section 9, DD-10. Not drafted yet. |
 | AK Default 1.0.1 release | Owner | After the fixes and their checks (plan phase A3). The release bar is decided: zero open findings, minor included (PD-031, closes DD-12). |
 

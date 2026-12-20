@@ -8,8 +8,8 @@
 | Author (agent) | Claude (Phase A session S2) |
 | Status | PROPOSED — waits for the owner's decision. `APPROVED` is set by the owner only |
 | Class | process |
-| Sources | PD-022, PD-024, PD-026, PD-027, PD-030, PD-031, PD-032 (owner decisions of 2026-12-20 in `ai/prep/DECISIONS.md`); findings MP-001 to MP-009 of `ai/prep/reviews/codex-review-20261220T045357Z-207366.json`, triaged in `ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md` |
-| Impacted IDs | Plan header, sections 0, 6 (T2.5, T3.2, T3.3, AK6 and AK7 entry), 8, 9, 11 to 19. Replaced: MP-D-01, track T-DS, DS2.1 to DS2.6, B0.2. New: phase A4 with A4.0 to A4.7, tasks A0.4, A1.5b, A2.9, decisions MP-D-03 to MP-D-05, risks PR-17 and PR-18. Closed: DD-07, DD-12 |
+| Sources | PD-022, PD-024, PD-026, PD-027, PD-029, PD-030, PD-031, PD-032 (owner decisions of 2026-12-20 in `ai/prep/DECISIONS.md`); findings MP-001 to MP-009 of `ai/prep/reviews/codex-review-20261220T045357Z-207366.json`, triaged in `ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md` |
+| Impacted IDs | Plan header, sections 0, 2, 6 (T2.5, T3.2 to T3.5, T22.2, AK6 and AK7 entry), 8, 9, 11 to 19. Replaced: MP-D-01, track T-DS, DS2.1 to DS2.6, B0.2. New: phase A4 with A4.0 to A4.7, tasks A0.4, A1.5b, A2.9, decisions MP-D-03 to MP-D-05, risks PR-17 and PR-18. Closed: DD-07, DD-12 |
 
 ## 1. Reason
 
@@ -23,8 +23,8 @@ One document changes in substance: `AK-Core-Master-Implementation-Plan.md`. The 
 
 | Part | Commit subject |
 |---|---|
-| 1 | `docs(plan): move AK Default 2.0 into phase A (CR-030 part 1)`, `docs(plan): close the review findings on part 1 (CR-030 part 1)` and `docs(plan): close the second review round on part 1 (CR-030 part 1)` |
-| 2 | `docs(plan): apply the nine review corrections (CR-030 part 2)`, `docs(plan): close the review findings on part 2 (CR-030 part 2)` and `docs(plan): close the second review round on part 2 (CR-030 part 2)` |
+| 1 | `docs(plan): move AK Default 2.0 into phase A (CR-030 part 1)`, `docs(plan): close the review findings on part 1 (CR-030 part 1)`, and the same subject for the second and the third review round |
+| 2 | `docs(plan): apply the nine review corrections (CR-030 part 2)`, `docs(plan): close the review findings on part 2 (CR-030 part 2)`, and the same subject for the second and the third review round |
 
 Format note (deviation from `README.md` item 3, as in CR-028): the diff is not repeated here, because the named commits are the diff. Every change of meaning is listed below.
 
@@ -45,7 +45,8 @@ Format note (deviation from `README.md` item 3, as in CR-028): the diff is not r
 | B0.2 | Codex review of the R&D files; no blocker open | Replaced by A0.4, which keeps the rule: no blocker open. Each cluster answers the findings handed to it |
 | Section 11 | Validators: two scripts; master plan 3.0.0 | The secret scan is listed as a third script; master plan 3.0.1 |
 | Section 16 | Track T-DS, tasks DS2.1 to DS2.6 | Phase A4, tasks A4.1 to A4.6: the same tasks in the same order |
-| A4.0, A4.7 | — | New: this change request, decided after pull request 1 and before A1.6 (rule 1 of section 0), and the closure report of phase A that the owner signs off |
+| A4.0, A4.7 | — | New: this change request, decided and merged after pull request 1 and before A1.6 (rule 1 of section 0), and the closure report of phase A that the owner signs off |
+| A4.5 | Six months of fixes for 1.x without start or executor | A support statement; the support itself does not hold back the release |
 | A4.4 | Scores stored | The scores of the quality rule must be reached, and A4.6 waits for that |
 | A4.1 | Scope of 2.0 | Also K-08, the release bar of 2.0 and the estimate. CR-031 makes the adopted R&D decisions binding for the design system only, before phase B |
 | A4.3 | Three owner review batches | The owner is named as approver of each batch |
@@ -60,7 +61,7 @@ Format note (deviation from `README.md` item 3, as in CR-028): the diff is not r
 | MP-002 | major | A1.2, A1.4 | The search for removed paths leaves out the tidy records, which must keep those paths |
 | MP-003 | major | T2.5, T3.2 to T3.5, T22.2, section 2 | The agent drafts; the owner applies the protected files. Section 2 states it as a general rule |
 | MP-004 | major | S1b.4 | Agents that start by a trigger wait for the accepted isolation ADR (B5) |
-| MP-005 | major | S1b.3, S1b.6, exit of section 14, phase table | A second valid exit with its own trial criteria: attended operation, when a review can run only on the owner's machine |
+| MP-005 | major | S1b.2, S1b.3, S1b.6, exit of section 14, phase table | A second valid exit with its own trial criteria: attended operation, when a review can run only on the owner's machine |
 | MP-006 | major | AK7 entry | `BACKEND_REVIEWED` and `DESIGN_APPROVED` must exist before the frontend plan |
 | MP-007 | major | RP-04, RP-15, section 15 rule 2 | RP-15 is checked in two steps. RP-04 starts with a release check; deployment follows when the staging server exists |
 | MP-008 | major | Section 17 | A proof must pass. A failed proof keeps phase D open unless the owner accepts it by name |
