@@ -213,9 +213,9 @@ Each batch ends with the build, the full QA run, independent technical and desig
 
 | ID | Task | Acceptance check |
 |---|---|---|
-| B1.1 | Add WOFF2 files, licence texts and hashes (ADR-0022); update `font-face.css` and the fonts README | Hashes equal the pinned packages. The browser reports the shipped face as the rendered font for Arabic and Latin sample text at every weight, with no false bold and no request to another origin. A negative test without the Arabic `@font-face` rule fails |
+| B1.1 | Add the WOFF2 files for Web and Admin, the static TTF or OTF files for APP, licence texts and hashes (ADR-0022); update `font-face.css` and the fonts README | WOFF2 hashes equal the pinned packages. Each APP file has a recorded SHA-256 and the same glyph set as the WOFF2 file of its weight. The browser reports the shipped face as the rendered font for Arabic and Latin sample text at every weight, with no false bold and no request to another origin. A negative test without the Arabic `@font-face` rule fails |
 | B1.2 | Tune Arabic and Latin sizes and line heights on the real fonts | No clipped Arabic marks at any type style; text-spacing check passes |
-| B1.3 | Motion tokens and three levels (ADR-0023), each used by at least one card in this batch | The unused-token gate passes without a new exception; every level resolves in CSS, DTCG and Expo; the reduced-motion check passes in each |
+| B1.3 | Motion tokens and three levels (ADR-0023), each used by at least one card in this batch; the template of `foundations/05-motion.md` updated | The unused-token gate passes without a new exception; every level resolves in CSS, DTCG and Expo; the reduced-motion check passes in each |
 | B1.4 | Chart tokens (ADR-0023), and the present SVG charts of `ChartKit` moved to them in the same batch | Contrast and colour-blindness gates pass in four modes; the unused-token gate passes without a new exception |
 | B1.5 | Spacing slot, motion slot, second demo theme, and the theme check of 3.8 in the build | Both demo themes pass the contrast gate in four modes without component CSS. A theme with an unknown property fails the check (negative test) |
 | B1.6 | Deprecation text of 4.1 and a build check for aliases | A negative test with an undocumented alias fails the build |

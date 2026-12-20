@@ -57,7 +57,7 @@ Proposed: **option A**. The WOFF2 files are copied unmodified into `design/ak-de
 | Fraunces (variable) | `@fontsource-variable/fraunces` 5.3.2 | `fraunces-latin-standard-normal.woff2` | 67,380 |
 | Amiri | `@fontsource/amiri` 5.3.1 | `amiri-arabic-400-normal.woff2`, `amiri-arabic-700-normal.woff2` | 108,560 and 99,968 |
 
-**APP.** The table above is for Web and Admin. `expo-font` loads TTF and OTF on Android and iOS, but WOFF2 only on iOS, and variable fonts only from SDK 58. APP therefore gets static files in the weights 400, 500 and 600 for both scripts. The npm packages hold no TTF or OTF. The source is the vendor's release archives on GitHub: `@ibm/plex-sans@1.3.6` (`ibm-plex-sans.zip`, SHA-256 published) and `@ibm/plex-sans-arabic@1.1.0` (`ibm-plex-sans-arabic.zip`, no published digest). ASSUMPTION until B1.1: the archives hold TTF files in these weights.
+**APP.** The table above is for Web and Admin. `expo-font` loads TTF and OTF on Android and iOS, but WOFF2 only on iOS. Variable files would work in SDK 58, which the Expo kit uses, but the Arabic family has none, and Android needs extra setup for each weight. APP therefore gets static files in the weights 400, 500 and 600 for both scripts. The npm packages hold no TTF or OTF. The source is the vendor's release archives on GitHub: `@ibm/plex-sans@1.3.6` (`ibm-plex-sans.zip`, SHA-256 published) and `@ibm/plex-sans-arabic@1.1.0` (`ibm-plex-sans-arabic.zip`, no published digest). ASSUMPTION until B1.1: the archives hold TTF files in these weights, and their drawings equal those of the npm packages. The version numbers differ (no release 2.0.0 exists on GitHub), so B1.1 compares the glyph sets and records a SHA-256 for every file.
 
 Rules:
 
