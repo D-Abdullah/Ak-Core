@@ -2,6 +2,7 @@
 // plural forms, in the Arabic and the English panel (K06-M-01). Exit code 1 on any difference, a missing slider or a missing panel.
 // Corrected 2026-12-20 (DS101B-07): the card and Playwright are found from the design-system folder (default: this repository's), and the result is asserted.
 // Round 2 (DS102B-14): the value must also be visible. slider-plurals.txt is the output of the first version; the output of this version is in ../negative-tests/results-*/.
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -15,9 +16,11 @@ const WANT = {
 };
 // what a person can see: rendered, with a box, and no transparent element around it (DS102B-14)
 const SEEN = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }); };
+// a card holds no link to the component CSS, so the probe adds it as the runner does; without it a value that the CSS hides looks visible
+const css = readFileSync(join(root, 'tokens.css'), 'utf8') + readFileSync(join(root, 'components', 'bundle.css'), 'utf8').replace(/@import url\([^)]*\);/g, '');
 const b = await chromium.launch(); const bad = [];
 try {
-  const p = await b.newPage(); await p.goto(pathToFileURL(join(root, 'components', 'Slider', 'preview.html')).href);
+  const p = await b.newPage(); await p.goto(pathToFileURL(join(root, 'components', 'Slider', 'preview.html')).href); await p.addStyleTag({ content: css });
   for (const [lang, want] of Object.entries(WANT)) {
     const got = await p.evaluate(([l, values, see]) => { const SEEN = eval(see); return [...document.querySelectorAll('[data-ak-unit="days-before"]')].filter((s) => s.closest('[lang]').lang === l).map((s) => {
       const i = s.querySelector('input'), o = s.querySelector('output'), read = (v) => ({ v, text: o.textContent, aria: i.getAttribute('aria-valuetext'), seen: SEEN(o) }); const start = read(Number(i.value));

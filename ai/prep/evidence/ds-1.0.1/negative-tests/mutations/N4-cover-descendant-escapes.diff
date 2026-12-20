@@ -1,10 +1,18 @@
---- a/components/Cover/preview.html	2026-12-13 20:54:09.432870670 +0200
-+++ b/components/Cover/preview.html	2026-12-13 20:54:09.432906988 +0200
-@@ -44,6 +44,7 @@
-   <p class="ver">v1.0.0 · WEB · APP · ADMIN</p>
+--- a/components/Cover/preview.html
++++ b/components/Cover/preview.html
+@@ -21,6 +21,7 @@
+   .tag-ar { position: absolute; inset-inline-start: 48px; /* the containing block (.cover) is LTR, so this is the left edge (css-logical: insets map by the containing block) */ width: fit-content; inset-block-end: 64px; margin: 0; max-width: 440px; font-family: var(--font-text); font-size: 15px; line-height: var(--line-height-normal); color: var(--color-text-secondary); }
+   .tag { position: absolute; inset-inline-start: 48px; inset-block-end: 40px; margin: 0; max-width: 440px;
+          font-family: var(--font-text); font-size: 14px; line-height: 1.4; color: var(--color-text-muted); }
++  .stray { position: fixed; inset-inline-start: 1000px; inset-block-start: 0; }
+ </style>
+ </head>
+ <body>
+@@ -44,6 +45,7 @@
+   <p class="ver">v1.0.1 · WEB · APP · ADMIN</p>
    <h1 class="name">AK Default</h1>
    <p class="tag-ar" lang="ar" dir="rtl">أساس هادئ بلغتين، يتغيّر بطبقة علامة واحدة.</p>
-+  <span class="tag" style="position: fixed; inset-inline-start: 1000px; inset-block-start: 0">!</span>
++  <span class="tag stray">!</span>
    <p class="tag">A quiet, bilingual foundation — re-skinned by one brand layer.</p>
  </div>
  </body>
