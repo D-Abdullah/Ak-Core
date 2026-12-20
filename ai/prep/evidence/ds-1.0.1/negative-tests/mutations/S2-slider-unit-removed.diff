@@ -1,0 +1,11 @@
+--- a/source/previews/Slider.html.tpl
++++ b/source/previews/Slider.html.tpl
+@@ -1,7 +1,7 @@
+ <!-- @dsCard group="Forms" height=334 subtitle="Single value and range (two native thumbs); value always shown as text; typed alternative for exact numbers" -->
+ <!--PANEL-->
+ <p class="pv-title overline">{{t:شريط تمرير|Slider}}</p>
+-<div class="ak-slider" data-ak-component="Slider" data-ak-variant="single" data-ak-unit="days-before" data-from="0" data-to="60">
++<div class="ak-slider" data-ak-component="Slider" data-ak-variant="single" data-from="0" data-to="60">
+   <div class="ak-slider__head"><label class="label" for="{{id:a}}">{{t:التذكير قبل تاريخ الاستحقاق|Reminder before the due date}}</label><output class="ak-slider__value body-sm" for="{{id:a}}">{{t:قبل 15 يومًا|15 days before}}</output></div>
+   <div class="ak-slider__track"><span class="ak-slider__rail"></span><span class="ak-slider__fill"></span><input id="{{id:a}}" type="range" min="0" max="25" step="1" value="15" aria-valuetext="{{t:قبل 15 يومًا|15 days before}}"></div>
+   <div class="ak-slider__scale caption"><span>0</span><span>{{t:25 يومًا|25 days}}</span></div>
