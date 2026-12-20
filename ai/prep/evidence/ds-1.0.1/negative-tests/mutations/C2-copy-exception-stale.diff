@@ -1,0 +1,11 @@
+--- a/source/copy-exceptions.json
++++ b/source/copy-exceptions.json
+@@ -5,7 +5,7 @@
+   {
+    "file": "components/CommandPalette/preview.html",
+    "term": "Create",
+-   "text": "Create",
++   "text": "Create something",
+    "count": 1,
+    "reason": "Group heading of the commands that create something; the glossary bans Create only as the label of the new-request action."
+   },

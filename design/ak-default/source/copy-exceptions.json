@@ -1,0 +1,69 @@
+{
+ "about": "Reviewed exceptions of the copy gate (source/checks.ts copyGate; 1.0.1, K-02). One entry = one card, one banned term, the exact text it stands in and how many places show it. The text is the anchor, because line numbers move. A stale, unused, miscounted or reasonless entry fails the build.",
+ "reviewed": "Each entry checked against foundations/10-content-glossary.md by the 1.0.1 implementation agent on 2026-12-20; independent review is part of the release candidate review.",
+ "exceptions": [
+  {
+   "file": "components/CommandPalette/preview.html",
+   "term": "Create",
+   "text": "Create",
+   "count": 1,
+   "reason": "Group heading of the commands that create something; the glossary bans Create only as the label of the new-request action."
+  },
+  {
+   "file": "components/ErrorState/preview.html",
+   "term": "Reload",
+   "text": "Reload",
+   "count": 1,
+   "reason": "Glossary row \"Reload data that failed to load\": this is the way out of a failed load, so Reload is the right word (Refresh would be wrong here)."
+  },
+  {
+   "file": "components/TemplateAdminDetailStates/preview.html",
+   "term": "Reload",
+   "text": "Reload",
+   "count": 1,
+   "reason": "Glossary row \"Reload data that failed to load\": this is the way out of a failed load, so Reload is the right word (Refresh would be wrong here)."
+  },
+  {
+   "file": "components/TemplateAdminStates/preview.html",
+   "term": "Reload",
+   "text": "Reload",
+   "count": 1,
+   "reason": "Glossary row \"Reload data that failed to load\": this is the way out of a failed load, so Reload is the right word (Refresh would be wrong here)."
+  },
+  {
+   "file": "components/TemplateAppStates/preview.html",
+   "term": "Reload",
+   "text": "Reload",
+   "count": 1,
+   "reason": "Glossary row \"Reload data that failed to load\": this is the way out of a failed load, so Reload is the right word (Refresh would be wrong here)."
+  },
+  {
+   "file": "components/TemplateDocument/preview.html",
+   "term": "Reload",
+   "text": "Reload",
+   "count": 1,
+   "reason": "Glossary row \"Reload data that failed to load\": this is the way out of a failed load, so Reload is the right word (Refresh would be wrong here)."
+  },
+  {
+   "file": "components/TemplateAdminList/preview.html",
+   "term": "New request",
+   "text": "New request",
+   "count": 1,
+   "reason": "Glossary row \"Start a new request (Admin)\": the primary action of the Admin request list, not the first-use action of an empty list."
+  },
+  {
+   "file": "components/TemplateAdminStates/preview.html",
+   "term": "New request",
+   "text": "New request",
+   "count": 4,
+   "reason": "Glossary row \"Start a new request (Admin)\": the primary action of the Admin request list, not the first-use action of an empty list. It stays in the page head of four states; the empty list itself offers \"Add a request\"."
+  },
+  {
+   "file": "components/TemplateAppHome/preview.html",
+   "term": "New request",
+   "text": "New request",
+   "count": 1,
+   "reason": "Quick action on a home screen that already shows a request, so this is not the first-use action of an empty list; same label as Admin for one concept."
+  }
+ ]
+}

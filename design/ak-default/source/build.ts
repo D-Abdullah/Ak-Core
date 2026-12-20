@@ -5,7 +5,7 @@ import { MEDIA_QUERY } from './media-grammar.ts';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as M from './model.ts';
-import { resolve, runContrast, runViz, runTiers, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT } from './checks.ts';
+import { resolve, runContrast, runViz, runTiers, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT, bannedCopy, copyGate } from './checks.ts';
 import * as I from './icons.ts';
 import { INVENTORY } from './inventory.ts';
 import { DOCS, FC, FC_DEFAULT } from './docs.ts';
@@ -386,18 +386,10 @@ lintFails.push(...ICON_FAILS);
     const html = readFileSync(join(OUT, 'components', comp, 'preview.html'), 'utf8');
     for (const m of html.matchAll(/class="([^"]+)"/g)) for (const c of m[1].split(/\s+/)) if (c && !defined.has(c) && !allow.has(c)) lintFails.push(`components/${comp}: undefined class .${c}`);
   } }
-// copy gate (audit 2, D-09/D-22): banned terms from foundations/10-content-glossary.md and real brand names never ship in previews
-{ // English "Do not use" terms come from the glossary table (whole words, case-sensitive); plus fixed patterns for brands and banned phrasing
-  const gl = readFileSync(join(OUT, 'source', 'templates', 'content.md.tpl'), 'utf8').split('\n').filter((l) => /^\| /.test(l) && !/Concept|---/.test(l));
-  const fromGlossary = gl.flatMap((l) => (l.split('|')[4] ?? '').split(/[,/]/)).map((t) => t.replace(/\(.*?\)/g, '').trim()).filter((t) => /^[A-Z][A-Za-z ]+$/.test(t) || /[\u0600-\u06FF]/.test(t) || /^[a-z]+ [a-z ]+$/.test(t)); // capitalised terms, Arabic terms and lowercase phrases; single lowercase words (order, user, job) are review-only because they occur inside allowed names
-  const allowedTerms = new Set(gl.map((l) => (l.split('|')[2] ?? '').trim())); // a term banned in one row but allowed in another is context-dependent (Reload vs Refresh): left to review
-  const contextOnly = new Set(['Create']); // banned only as a request action ('Create request'), fine elsewhere ('Create invoice')
-  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const banned = [...fromGlossary.filter((t) => !allowedTerms.has(t) && !contextOnly.has(t)).map((t) => new RegExp(`(?<![A-Za-z])${esc(t)}(?![A-Za-z])`)), /\bDeposit\b/, /العربون/, /Are you sure/i, />\s*OK\s*</, /\bVisa\b/, /Mastercard/, /WhatsApp/, /واتساب/, /ادفع /, /Create request/];
-  for (const comp of PREVIEWS) {
-    const html = readFileSync(join(OUT, 'components', comp, 'preview.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
-    for (const re of banned) if (re.test(html)) lintFails.push(`components/${comp}: banned copy ${re}`);
-  } }
+// copy gate (audit 2, D-09/D-22; per-place exceptions since 1.0.1, K-02): the matcher and the exception rules are in checks.ts (copyTermHits, copyGate).
+// A hit fails the build unless source/copy-exceptions.json lists exactly that place; an unused, stale or reasonless exception fails it too.
+lintFails.push(...copyGate(PREVIEWS.map((comp): [string, string] => [`components/${comp}/preview.html`, readFileSync(join(OUT, 'components', comp, 'preview.html'), 'utf8')]),
+  bannedCopy(readFileSync(join(HERE, 'templates', 'content.md.tpl'), 'utf8')), JSON.parse(readFileSync(join(HERE, 'copy-exceptions.json'), 'utf8')).exceptions));
 // tokens used per component (scanned from the reference CSS by class prefix)
 const rules = [...COMP_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1], body: m[2] }));
 const tokensFor = (prefixes: string[]) => [...new Set(rules.filter((r) => prefixes.some((p) => r.sel.includes(p))).flatMap((r) => [...r.body.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => m[1])))].filter((t) => !t.startsWith('status-') && !t.startsWith('toast-')).sort();

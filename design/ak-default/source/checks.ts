@@ -292,8 +292,9 @@ export function lintCss(file: string, css: string) {
 // English: case-insensitive, whole words; a hyphen is a word boundary ("pre-booking", "booking-id" are hits). Explicitly not hits: the CSS property
 // "pointer-events" ("pointer events"), Angular's "$event", and in code files (.ts/.tsx/.js/.mjs) the identifier "event" before . : ) , and the DOM
 // type "Event" after < : | (e.g. "event.preventDefault()", "(event: Event)", "output<Event>()"). "bookmark", "KeyboardEvent", "addEventListener" are
-// not hits (no word boundary). The verb "reserve" is not listed: it is generic ("reserve space", "All rights reserved"); the noun
-// "reservation(s)" is.
+// not hits (no word boundary). The noun "reservation(s)" is always a hit. The verb "reserve" is a hit only in a booking sense (1.0.1, K-04: RESERVE_RE):
+// "reserve a table", "reserve your seat", "your room is reserved", "Reserve now" or a bare "Reserve" label; the generic senses are not ("reserve space for
+// the image", "All rights reserved", "red is reserved for status").
 // Arabic: matched after normalisation (marks and tatweel removed; أ إ آ ٱ → ا; ى → ي; word-final ه → ة), with stacked proclitics (و/ف, then ب/ل/ك,
 // then ال/لل) on nouns and the future/person prefixes (س, then ي/ت/ن/ا) on the verb stems; any suffix.
 export const DOMAIN_TERMS_EN = ['book', 'books', 'booked', 'booking', 'bookings', 'rebook', 'venue', 'venues', 'hall', 'halls', 'guest', 'guests', 'wedding', 'weddings',
@@ -312,7 +313,16 @@ export const DOMAIN_PHRASES_AR: [string, RegExp][] = [
 export const normAr = (s: string) => s.replace(/\p{M}/gu, '').replace(/\u0640/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ه(?!\p{L})/gu, 'ة');
 const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
 const AR_PRE_NOUN = '[وف]?[بلك]?(?:ال|لل)?', AR_PRE_DEF = '[وف]?[بلك]?(?:ال|لل)', AR_PRE_VERB = '[وف]?س?[يتنا]';
+const BOOKABLE = '(?:tables?|rooms?|seats?|spots?|places?|slots?|desks?|dates?|tickets?|appointments?|beds?|cars?|courts?|stays?|tours?|sessions?|spaces?)';
+const RESERVE_RE = new RegExp([
+  `(?<![\\p{L}\\p{N}_-])(?:pre-?)?reserv(?:e|es|ed|ing)\\s+(?:an?|the|your|my|our|their|his|her|this|that|another|\\d+|one|two|three|four|five|six)\\s+(?:[\\p{L}\\p{N}-]+\\s+){0,2}?${BOOKABLE}(?![\\p{L}\\p{N}_-])`, // reserve a (quiet corner) table
+  `(?<![\\p{L}\\p{N}_-])reserv(?:e|es|ed|ing)\\s+(?:tables|rooms|seats|spots|places|slots|desks|tickets|appointments)(?![\\p{L}\\p{N}_-])`, // reserve tables
+  `(?<![\\p{L}\\p{N}_-])${BOOKABLE}\\s+(?:(?:is|are|was|were|has\\s+been|have\\s+been)\\s+)?(?:now\\s+|already\\s+)?reserved(?!\\s+for\\b)(?![\\p{L}\\p{N}_-])`, // your table is reserved
+  '(?<![\\p{L}\\p{N}_-])reserve\\s+(?:now|online|today)(?![\\p{L}\\p{N}_-])', // reserve now
+  '(?<=>\\s*)reserved?(?=\\s*<)', // a label or status that is only "Reserve" or "Reserved"
+].join('|'), 'giu');
 const DOMAIN_RE: [string, RegExp, 'en' | 'ar'][] = [
+  ['reserve (booking sense)', RESERVE_RE, 'en'],
   ...DOMAIN_TERMS_EN.map((t) => [t, new RegExp(`(?<![\\p{L}\\p{N}_$])${esc(t)}(?![\\p{L}\\p{N}_])`, 'giu'), 'en'] as [string, RegExp, 'en']),
   // a term written with its article (القاهرة) is matched as article + stem, so للقاهرة and بالقاهرة are hits too
   ...DOMAIN_NOUNS_AR.map((t) => [t, new RegExp(`(?<!\\p{L})${t.startsWith('ال') ? AR_PRE_DEF + normAr(t.slice(2)) : AR_PRE_NOUN + normAr(t)}\\p{L}*`, 'gu'), 'ar'] as [string, RegExp, 'ar']),
@@ -329,4 +339,41 @@ export function domainTermHits(file: string, text: string): string[] {
   t.split('\n').forEach((ln, i) => { const ar = normAr(ln);
     for (const [term, re, lang] of DOMAIN_RE) { re.lastIndex = 0; const m = re.exec(lang === 'ar' ? ar : ln); if (m) out.push(`${file}:${i + 1}: domain term "${m[0].trim()}" (${term}) — sample content must be domain-free (foundations/09-sample-data.md)`); } });
   return out;
+}
+
+// ───────────────────────── copy gate (audit 2, D-09/D-22; 1.0.1, K-02)
+// Banned copy = the "Do not use" terms of the glossary (foundations/10-content-glossary.md) plus fixed patterns for brands and phrasing. A term that another
+// glossary row allows ("Refresh", "New request") or that is wrong only in context ("Create") is still a hit: it passes only where
+// source/copy-exceptions.json lists that card, term and exact text with a reason. There is no term-wide allow-list.
+export type CopyTerm = [term: string, re: RegExp];
+export type CopyException = { file: string; term: string; text: string; count: number; reason: string };
+export function bannedCopy(glossary: string): CopyTerm[] {
+  const rows = glossary.split('\n').filter((l) => /^\| /.test(l) && !/Concept|---/.test(l));
+  // capitalised terms, Arabic terms and lowercase phrases; single lowercase words (order, user, job) are review-only because they occur inside allowed names
+  const terms = rows.flatMap((l) => (l.split('|')[4] ?? '').split(/[,/]/)).map((t) => t.replace(/\(.*?\)/g, '').trim()).filter((t) => /^[A-Z][A-Za-z ]+$/.test(t) || /[\u0600-\u06FF]/.test(t) || /^[a-z]+ [a-z ]+$/.test(t));
+  return [...[...new Set(terms)].map((t): CopyTerm => [t, new RegExp(`(?<![A-Za-z])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)]),
+    ['Deposit', /\bDeposit\b/], ['العربون', /العربون/], ['Are you sure', /Are you sure/i], ['OK', /^OK$/], ['Visa', /\bVisa\b/], ['Mastercard', /Mastercard/], ['WhatsApp', /WhatsApp/], ['واتساب', /واتساب/], ['ادفع', /ادفع /], ['Create request', /Create request/]];
+}
+// What a reader or a screen reader is given: every text run between tags and every aria-label, title, placeholder, alt and value attribute, with its line
+export function copySegments(html: string): { line: number; text: string }[] {
+  const t = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, blankOut); const out: { line: number; text: string }[] = [];
+  const push = (raw: string, at: number) => { const text = raw.replace(/\s+/g, ' ').trim(); if (text) out.push({ line: t.slice(0, at).split('\n').length, text }); };
+  for (const m of t.matchAll(/(?<=^|>)[^<>]+(?=<|$)/g)) push(m[0], m.index! + m[0].search(/\S|$/));
+  for (const m of t.matchAll(/\s(?:aria-label|title|placeholder|alt|value)="([^"]*)"/g)) push(m[1], m.index! + 1);
+  return out;
+}
+export function copyTermHits(file: string, html: string, terms: CopyTerm[]): { file: string; line: number; term: string; text: string }[] {
+  return copySegments(html).flatMap((s) => terms.filter(([, re]) => re.test(s.text)).map(([term]) => ({ file, line: s.line, term, text: s.text })));
+}
+export function copyGate(cards: [file: string, html: string][], terms: CopyTerm[], exceptions: CopyException[]): string[] {
+  const fails: string[] = [], key = (x: { file: string; term: string; text: string }) => JSON.stringify([x.file, x.term, x.text]);
+  const allowed = new Map<string, CopyException>(), seen = new Map<string, number>();
+  for (const x of exceptions) { const at = `source/copy-exceptions.json: ${x.file} "${x.term}" in "${x.text}"`;
+    if (!x.reason || x.reason.trim().length < 15) fails.push(`${at}: an exception needs a reason`);
+    if (allowed.has(key(x))) fails.push(`${at}: listed twice`);
+    allowed.set(key(x), x); }
+  for (const h of cards.flatMap(([f, html]) => copyTermHits(f, html, terms))) { seen.set(key(h), (seen.get(key(h)) ?? 0) + 1);
+    if (!allowed.has(key(h))) fails.push(`${h.file}:${h.line}: banned copy "${h.term}" in "${h.text}" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json`); }
+  for (const [k, x] of allowed) { const n = seen.get(k) ?? 0; if (n !== x.count) fails.push(`source/copy-exceptions.json: ${x.file} "${x.term}" in "${x.text}": ${n === 0 ? 'stale exception, nothing matches it' : `expected ${x.count} place(s), found ${n}`}`); }
+  return fails;
 }

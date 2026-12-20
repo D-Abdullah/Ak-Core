@@ -1,0 +1,11 @@
+--- a/source/previews/Card.html.tpl
++++ b/source/previews/Card.html.tpl
+@@ -15,7 +15,7 @@
+     <div class="ak-card__foot"><span class="label">{{t:{{money:450}} للطلب|{{money:450}} per request}}</span><span class="ak-status caption" data-tone="premium">{{icon:star}}{{t:الأكثر اختيارًا|Most chosen}}</span></div>
+   </article>
+   <article class="ak-card" data-ak-component="Card" data-ak-variant="link">
+-    <h3 class="heading-sm"><a class="ak-card__link" href="#" data-ak-state="focus">{{t:قائمة فحص الجودة|Quality checklist}}</a></h3>
++    <h3 class="heading-sm"><a class="ak-card__link" href="#" data-ak-state="focus">{{t:قائمة فحص الجودة|Refresh}}</a></h3>
+     <p class="ak-card__meta caption">{{icon:file}}<span>{{t:مشروع الأرز|Project Cedar}}</span> · <span>{{t:حُدّث في 1 مارس 2027|Updated 1 Mar 2027}}</span></p>
+     <div class="ak-card__foot"><span class="body-sm">{{t:طلب واحد مفتوح|1 open request}}</span><span class="ak-status caption" data-tone="success">{{t:نشط|Active}}</span></div>
+   </article>
