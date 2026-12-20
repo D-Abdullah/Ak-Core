@@ -12,7 +12,7 @@
 | `ak-task.config.toml` | Profile of scoped tasks in a separate worktree |
 | `research.config.toml` | Profile of research sessions |
 | `AGENTS.md` | Global instructions for Codex. It is not an instruction file for this folder |
-| `rules/` | Command rules, with their tests |
+| [rules/](rules/) | Command rules, with their tests |
 
 Codex is called only through [`tooling/agents/`](../agents/README.md).
 

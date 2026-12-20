@@ -6,10 +6,12 @@ Read this block first. Everything below it is history, kept as it was written.
 
 - **Where:** branch `agent/claude/tidy-safe`, pull request 1 of the tidy. Plan: `AK-Core-Master-Implementation-Plan.md`,
   section 12, with the owner decisions PD-022 to PD-032 in `ai/prep/DECISIONS.md`.
-- **Done:** A0.3, A0.4 (triage: `ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md`), A1.1, A1.2, A1.3 (PD-029), A1.4,
-  A1.5 and the secret scan (PD-026). Proof: `ai/prep/evidence/tidy/pr1-checks.md`.
-- **Next for the owner:** merge pull request 1; decide CR-030; task A2.5 (delete the leaked token, register the signing
-  key: commands under "RELEASED" below).
+- **Done:** A0.3, A0.4 (triage: `ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md`), A1.1, A1.2, A1.3 (PD-029).
+- **Implemented, waiting for the owner's merge:** A1.4, A1.5 and the secret scan (PD-026). Proof, and one exception to an
+  acceptance check of A1.4: `ai/prep/evidence/tidy/pr1-checks.md`. Codex review: `ai/prep/reviews/triage-pr1-tidy-20261220.md`.
+- **Next for the owner, in this order:** (1) task A2.5, now: delete the leaked token, which is still active, then register
+  the signing key (commands under "RELEASED" below); (2) merge pull request 1; (3) decide CR-030, drafted on branch
+  `agent/claude/cr-030`, which is stacked on this one.
 - **Next for the agent:** A1.6, the draft of CR-029 (structure). Then stop for its decision (A1.7). No file moves before.
 - **Rules:** one writing session on this folder. Stop at each ready pull request and at the end of each group (PD-030).
   Phase B starts after A4 (PD-032). Release bar of 1.0.1: zero open findings (PD-031).
@@ -74,7 +76,7 @@ The owner closes the planning session after the merge of the pull request that c
   waits (D-RD-528); `STATUS.md` updated in the same pull request at the end of the session (D-RD-524); the R&D
   decisions stay `PROPOSED` until their change requests are approved (plan section 0, rule 5).
 
-### Resume point 2026-12-20 04:30Z: Phase A, session S1 stopped at A1.3
+### Resume point 2026-12-20 04:30Z: Phase A, session S1 stopped at A1.3 (history: A1.3 is approved, A0.4 is done)
 
 This block replaces the block of 2026-12-19 04:14Z. Branch: `agent/claude/tidy-safe`, from `main` at `45c547a`, not pushed.
 
