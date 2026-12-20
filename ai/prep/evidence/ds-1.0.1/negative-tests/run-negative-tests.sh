@@ -8,6 +8,7 @@
 #   The output folder must be new or empty, so no earlier result can be read (DS101A-09).
 #   old-ref (e.g. ak-default-v1.0.0): K1–K3 with that runner, C1 and C3 with that build gate. audit-ref (e.g. ce60af7): qa/negative.test.ts with that runner.
 #   The old versions must miss every case: a detection, a setup error or a crash fails the run (DS101A-10).
+#   AK_NEG_SOURCE="text" names the commits of a tree that is not in a repository (a scratch copy).
 #   AK_NEG_ONLY="K1|N3" limits the mutations (no baseline, lint or P2 cases then; the result line says PARTIAL).
 # Safety (DS101A-08): every path resolution, temporary folder, copy and link is checked and stops the run; an empty or root path is refused before any file operation.
 # Self-test with stubs: test-harness.sh. Exit: 0 all passed, 1 a test failed, 3 the harness could not run safely.
@@ -34,7 +35,7 @@ say() { printf '%-42s %s\n' "$1" "$2" | tee -a "$OUT/SUMMARY.txt"; [[ "$2" == PA
 sha() { sha256sum < "$1" | cut -c1-64; }
 tree_id() { ( cd "$T0" && find . -type f -not -path '*/node_modules/*' -not -path './qa/results/*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16 ); }
 FIXTURE="version $(sed -n "s/^export const VERSION.*'\(.*\)';.*/\1/p" "$T0/source/model.ts" 2>/dev/null), content $(tree_id)"
-COMMIT="$(git -C "$T0" rev-parse HEAD 2>/dev/null || echo 'not in a repository')"; DIRTY="$(git -C "$T0" status --porcelain -- . 2>/dev/null | wc -l)"
+COMMIT="$(git -C "$T0" rev-parse HEAD 2>/dev/null || echo "${AK_NEG_SOURCE:-not in a repository}")"; DIRTY="$(git -C "$T0" status --porcelain -- . 2>/dev/null | wc -l)"
 { echo "# negative tests $(date -u +%FT%TZ) node=$(node --version)"; echo "# tree: commit $COMMIT, $DIRTY uncommitted path(s); fixture $FIXTURE"; echo "# runner: qa/run.ts sha256 $(sha "$T0/qa/run.ts")"; } | tee "$OUT/SUMMARY.txt"
 # id | kind (build: the build must fail; qa: the build passes, the runner must report; probe: the build passes, the probe must fail for ar and en) | arguments | expectation
 L="--modes light --densities default"; LT="$L,touch"
