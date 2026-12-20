@@ -159,12 +159,18 @@ const CONTRAST = `(() => { ${PAINT} // round 5, T-14: SVG text (axe skips it) an
     const line = s.backgroundClip.includes('border-box') ? paint(e, c0) : paint(e.parentElement, fade(c0, parseFloat(s.opacity)));
     const r = ratio(line, paint(e.parentElement)); if (r < 3) bad.push('control border ' + (e.getAttribute('aria-label') || e.className || e.tagName).toString().slice(0, 30) + ' ' + show(r)); });
   return bad.slice(0, 8); })()`;
-const CLIPPED = `(() => [...document.querySelectorAll(document.querySelector('.pv-panel, .pv-mode') ? '.pv-panel *, .pv-mode *, body > *' : 'body *')].filter((e) => {
+// scrollWidth and scrollHeight count only what goes past the end of a box. Text that a transform, a negative margin or a position moves past its start, or past either side, is found by its
+// own place (R2-GATE-01); text inside a nested box that clips or scrolls is judged there
+const CLIPPED = `(() => { const moved = (e) => { const b = e.getBoundingClientRect(), L = b.left + e.clientLeft, T = b.top + e.clientTop, R = L + e.clientWidth, w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) { const p = n.parentElement; if (!n.textContent.trim() || p.closest('.ak-sr-only, svg') || !p.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    let x = p; while (x !== e && !/hidden|clip|auto|scroll/.test(getComputedStyle(x).overflowX + getComputedStyle(x).overflowY) && !/inset\\(50%\\)/.test(getComputedStyle(x).clipPath)) x = x.parentElement; if (x !== e) continue;
+    const g = document.createRange(); g.selectNodeContents(n); for (const q of g.getClientRects()) if (q.width && q.height && (q.left < L - 1 || q.right > R + 1 || (q.top + q.bottom) / 2 < T)) return true; } return false; };
+  return [...document.querySelectorAll(document.querySelector('.pv-panel, .pv-mode') ? '.pv-panel *, .pv-mode *, body > *' : 'body *')].filter((e) => {
   if (e.closest('.ak-sr-only') || e.classList.contains('ak-sr-only') || e.matches('input, textarea, select')) return false;
   const s = getComputedStyle(e); if (/inset\\(50%\\)/.test(s.clipPath) || !/hidden|clip/.test(s.overflowX + s.overflowY)) return false; // only the visually-hidden pattern (clip-path: inset(50%)) is skipped (round 5, T-16)
   if (s.textOverflow === 'ellipsis' && /nowrap|pre/.test(s.whiteSpace) && !(e.scrollHeight > e.clientHeight + 1 && /hidden|clip/.test(s.overflowY))) return false; // single-line ellipsis: judged by CONTAIN (needs the full text in a title)
-  return e.scrollWidth > e.clientWidth + 1 || (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1);
-}).slice(0, 40).map((e) => (e.className && e.className.baseVal === undefined ? e.className : e.tagName).toString().slice(0, 60)))()`;
+  return e.scrollWidth > e.clientWidth + 1 || (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1) || moved(e);
+}).slice(0, 40).map((e) => (e.className && e.className.baseVal === undefined ? e.className : e.tagName).toString().slice(0, 60)); })()`;
 // Round 1 (D-10, P2-01): nodes = outermost elements that stick out of the viewport, so an accepted artboard cannot hide a second overflow.
 // D-10 round-4 review fixes (Codex P2-CSSQA-03): a node is also reported when it sticks out of the viewport AND escapes the box of its nearest
 // ancestor that sticks out (a descendant overflowing an accepted artboard is a second node, so a maxNodes: 1 entry no longer matches).
