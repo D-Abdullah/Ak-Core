@@ -6,13 +6,23 @@
 # The list is sorted by the byte order of the paths (LC_ALL=C), the same on every machine. The list of 1.0.0 used the same command with
 # LC_ALL=en_US.UTF-8 (byte for byte reproduced from tag ak-default-v1.0.0 on 2026-12-20).
 # It refuses input that the list could describe wrongly: a symlink or another special file, a path with a part that starts with "-" or with a
-# line break or backslash, and files of this folder that are changed but not staged or not tracked (the list must describe what is committed).
+# line break or backslash, a folder on the way to it that is a symlink, and files of this folder that are changed but not staged or not tracked (the list must describe what is committed).
+# --check also needs the list itself to be tracked and staged, because the commit takes the staged list.
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel)/design/ak-default"
 refuse() { echo "ds-checksums: $1" >&2; exit 1; }
-[[ ! -L . && ! -L SHA256SUMS ]] || refuse "SHA256SUMS or the folder is a symlink"
+MODE="${1:-}"; [[ $# -le 1 && ( -z "$MODE" || "$MODE" == --check ) ]] || { echo "usage: tooling/validators/ds-checksums.sh [--check]" >&2; exit 2; }
+ROOT="$(git rev-parse --show-toplevel)" || refuse "not inside a repository"
+ROOT="$(cd -- "$ROOT" && pwd -P)" || refuse "the repository folder cannot be opened"
+for d in design design/ak-default; do [[ ! -L "$ROOT/$d" && -d "$ROOT/$d" ]] || refuse "$d is a symlink or not a folder"; done # before the cd, which would follow the link
+cd -- "$ROOT/design/ak-default" || refuse "design/ak-default cannot be opened"
+[[ "$(pwd -P)" == "$ROOT/design/ak-default" ]] || refuse "design/ak-default is not where it must be"
+[[ ! -L SHA256SUMS ]] || refuse "SHA256SUMS is a symlink"
 [[ ! -e SHA256SUMS || -f SHA256SUMS ]] || refuse "SHA256SUMS is not a regular file"
 git diff --quiet -- . ':(exclude)SHA256SUMS' || refuse "changes under design/ak-default are not staged (git add them first)"
+if [[ "$MODE" == --check ]]; then
+  git ls-files --error-unmatch -- SHA256SUMS > /dev/null 2>&1 || refuse "SHA256SUMS is not tracked (git add it first)"
+  git diff --quiet -- SHA256SUMS || refuse "SHA256SUMS is not staged as it is in the folder (git add it first)"
+fi
 [[ -z "$(git ls-files --others --exclude-standard -- .)" ]] || refuse "untracked files under design/ak-default (git add or remove them first)"
 files=(); while IFS= read -r -d '' f; do
   [[ "$f" == SHA256SUMS ]] && continue
@@ -24,8 +34,7 @@ done < <(git ls-files -z | LC_ALL=C sort -z)
 tmp="$(mktemp ./.SHA256SUMS.XXXXXX)"; trap 'rm -f -- "$tmp"' EXIT
 sha256sum -- "${files[@]}" > "$tmp"
 [[ "$(wc -l < "$tmp")" -eq ${#files[@]} ]] || refuse "the list does not have one line per file"
-case "${1:-}" in
+case "$MODE" in
   "") chmod 644 "$tmp"; mv -f -- "$tmp" SHA256SUMS; echo "SHA256SUMS written: ${#files[@]} files" ;;
   --check) if diff "$tmp" SHA256SUMS; then echo "SHA256SUMS OK: ${#files[@]} files"; else echo "SHA256SUMS does not match the files" >&2; exit 1; fi ;;
-  *) echo "usage: tooling/validators/ds-checksums.sh [--check]" >&2; exit 2 ;;
 esac
