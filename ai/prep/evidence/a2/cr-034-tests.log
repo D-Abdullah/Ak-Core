@@ -1,0 +1,511 @@
+# CR-034 test log, after Codex round 2, 2026-12-20. It replaces the log of commit cc21b0d.
+# Runs of the patch of commit d5bbe57 come first. Runs after Codex round 3 are at the end; their headings start with R3.
+# Runs of the present patch (after the second-model review) are last; their headings start with R4. Only these are current.
+# Throwaway copies; temporary HOME; substitutes for the claude and codex commands. Work paths are shown as <work>.
+# In the sections without the line of every check, only PASS and SKIP lines and headings were left out.
+
+######## patches apply to a clean copy
+git apply --check CR-034-validator.patch: exit=0
+git apply --check CR-034-owner.patch: exit=0
+
+######## RED 1: new test, unpatched tree (expected exit 1)
+FAIL [1] sandbox off with the record -> RISK that names PD-027
+      wanted RISK with "accepted risk PD-027 (record AR-001)"; got: AC-05  FAIL     sandbox disabled in a settings scope (c6728f60) effective sandbox.enabled is false
+FAIL [3] the missing record adds exactly one FAIL
+FAIL [27] --sandbox-off-accepted, valid record
+FAIL [28] ... the sandbox is off
+FAIL [29] ... the message says so
+FAIL [32] --sandbox-off-accepted without a record -> refused, nothing installed
+FAIL [33] --sandbox-off-accepted with a double key -> refused, nothing installed
+FAIL [34] accepted risk, bwrap probe exit 0 -> RISK
+      wanted RISK with "PD-027"; got: AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+FAIL [35] ... the validator ends with fails=0 and exit 0
+FAIL [36] ... the file of this run holds the RISK line
+FAIL [37] accepted risk, bwrap probe exit 1 -> RISK
+      wanted RISK with "PD-027"; got: AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+FAIL [38] ... the validator ends with fails=0 and exit 0
+FAIL [39] ... the file of this run holds the RISK line
+ac05-accepted-risk: checks=44 fail=13
+exit=1
+
+######## RED 2: new test, round 2 patch of commit cc21b0d (expected exit 1: ISO-20, installer default)
+FAIL [5] committed, but a key is there twice -> FAIL
+      wanted FAIL with "sandbox disabled"; got: AC-05  RISK     accepted risk PD-027 (record AR-001): the Bash sandbox is off in the user settings by owner decision. Not a pass: shell commands have 
+FAIL [25] ... the sandbox is on
+FAIL [26] ... the message does not speak of an accepted risk
+FAIL [27] --sandbox-off-accepted, valid record
+FAIL [28] ... the sandbox is off
+FAIL [29] ... the message says so
+FAIL [32] --sandbox-off-accepted without a record -> refused, nothing installed
+FAIL [33] --sandbox-off-accepted with a double key -> refused, nothing installed
+FAIL [34] accepted risk, bwrap probe exit 0 -> RISK
+      wanted RISK with "PD-027"; got: AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+FAIL [35] ... the validator ends with fails=0 and exit 0
+FAIL [36] ... the file of this run holds the RISK line
+FAIL [37] accepted risk, bwrap probe exit 1 -> RISK
+      wanted RISK with "PD-027"; got: AC-05  FAIL     effective sandbox.enabled is unset effective allowUnsandboxedCommands is unset
+FAIL [38] ... the validator ends with fails=0 and exit 0
+FAIL [39] ... the file of this run holds the RISK line
+ac05-accepted-risk: checks=44 fail=14
+exit=1
+
+######## GREEN 1: validator patch only (expected exit 0)
+== the accepted risk
+PASS [1] sandbox off with the record -> RISK that names PD-027
+PASS [2] sandbox off without a record -> FAIL
+PASS [3] the missing record adds exactly one FAIL
+== records that do not count (one case per reason)
+PASS [4] committed, but another content (PD-026) -> FAIL
+PASS [5] committed, but a key is there twice -> FAIL
+PASS [6] valid, but not committed -> FAIL
+PASS [7] (setup) git diff does not see the next case
+PASS [8] valid in the working tree only, hidden with assume-unchanged -> FAIL
+PASS [9] committed, but the working file differs -> FAIL
+PASS [10] committed, but the working file is a symlink -> FAIL
+PASS [11] only in the inspected project -> FAIL
+== the record covers nothing else
+PASS [12] off, allowUnsandboxedCommands=true -> FAIL
+PASS [13] off, wider network list -> FAIL
+PASS [14] off in the project too -> FAIL
+PASS [15] off for the user, on in the project (effectively on) -> FAIL
+PASS [16] the same with a failing bwrap probe -> FAIL
+PASS [17] on, the bwrap probe fails -> FAIL
+PASS [18] on for the user, off in the project -> FAIL
+PASS [19] on, allowUnsandboxedCommands=true -> FAIL
+PASS [20] on, wider network list -> FAIL
+PASS [21] sandbox.enabled = null -> FAIL
+PASS [22] no sandbox section -> FAIL
+PASS [23] on, not hardened -> MANUAL
+== installer
+PASS [24] default install, record present
+PASS [25] ... the sandbox is on
+PASS [26] ... the message does not speak of an accepted risk
+PASS [27] --sandbox-off-accepted, valid record
+PASS [28] ... the sandbox is off
+PASS [29] ... the message says so
+PASS [30] --sandbox-hardened
+PASS [31] ... the sandbox is on and hardened
+PASS [32] --sandbox-off-accepted without a record -> refused, nothing installed
+PASS [33] --sandbox-off-accepted with a double key -> refused, nothing installed
+== complete installs: result file and exit status
+PASS [34] accepted risk, bwrap probe exit 0 -> RISK
+PASS [35] ... the validator ends with fails=0 and exit 0
+PASS [36] ... the file of this run holds the RISK line
+PASS [37] accepted risk, bwrap probe exit 1 -> RISK
+PASS [38] ... the validator ends with fails=0 and exit 0
+PASS [39] ... the file of this run holds the RISK line
+PASS [40] hardened install -> MANUAL hardened
+== the unattended launcher
+PASS [41] the known AC-05 condition is there exactly once, and no other
+PASS [42] it stands at the top level of the script
+PASS [43] its pattern refuses the RISK line
+PASS [44] its pattern accepts the hardened line (control)
+SKIP the record of this repository (governance/accepted-risks.json is not there yet)
+ac05-accepted-risk: checks=44 fail=0
+exit=0
+
+######## ISO-26: owner procedure of CR-034 in disposable checkouts
+   8 prepare.sh
+   7 commit.sh
+  15 total
+prepare with an unrelated edit (expected stop): exit=1; staged files: 0; new commits: 0
+prepare when git status itself fails (expected stop): exit=1; staged files: 0
+prepare, clean (expected 0): exit=0; staged files: 6; new commits: 0
+commit after an unrelated file was staged (expected stop): exit=1; staged files: 7; new commits: 0
+commit after a reviewed file was edited (expected stop): exit=1; staged files: 6; new commits: 0
+commit, unchanged (expected 0): exit=0; staged files: 0; new commits: 1
+feat(setup): report the switched-off sandbox as an accepted risk (CR-034)
+
+ governance/accepted-risks.json           |  13 +++
+ tooling/install-agent-setup.sh           |  20 +++--
+ tooling/lib/ak-setup-lib.sh              |  30 ++++++-
+ tooling/tests/test-ac05-accepted-risk.sh | 144 +++++++++++++++++++++++++++++++
+ tooling/tests/test-agent-setup.sh        |   1 +
+ tooling/validators/check-agent-setup.sh  |  17 +++-
+ 6 files changed, 215 insertions(+), 10 deletions(-)
+
+######## GREEN 2: both patches, committed (expected exit 0)
+ac05-accepted-risk: checks=45 fail=0
+exit=0
+
+######## ISO-05: inherited GIT_* variables that point to a sentinel repository with uncommitted changes
+ac05-accepted-risk: checks=45 fail=0
+sentinel unchanged: yes
+
+######## ISO-21: symlinks in the source tree that lead to the sentinel (expected exit 2)
+file is a symlink:
+fixture: the tooling folder holds a symlink; nothing was written
+exit=2
+sentinel unchanged: yes
+folder is a symlink:
+fixture: the tooling folder holds a symlink; nothing was written
+exit=2
+sentinel unchanged: yes
+
+######## ISO-22: changes of the launcher in a copy (expected exit 1 each)
+-- accept-risk:
+FAIL [41] the known AC-05 condition is there exactly once, and no other
+FAIL [42] it stands at the top level of the script
+ac05-accepted-risk: checks=45 fail=2
+exit=1
+-- removed:
+FAIL [41] the known AC-05 condition is there exactly once, and no other
+FAIL [42] it stands at the top level of the script
+ac05-accepted-risk: checks=45 fail=2
+exit=1
+-- in-if:
+FAIL [42] it stands at the top level of the script
+ac05-accepted-risk: checks=45 fail=1
+exit=1
+-- in-function:
+FAIL [42] it stands at the top level of the script
+ac05-accepted-risk: checks=45 fail=1
+exit=1
+-- twice:
+FAIL [41] the known AC-05 condition is there exactly once, and no other
+FAIL [42] it stands at the top level of the script
+ac05-accepted-risk: checks=45 fail=2
+exit=1
+
+######## ISO-27: changes of the validator in a copy (expected exit 1 each)
+-- not-stored:
+FAIL [36] ... the file of this run holds the RISK line
+FAIL [39] ... the file of this run holds the RISK line
+ac05-accepted-risk: checks=45 fail=2
+exit=1
+-- probe-first:
+FAIL [37] accepted risk, bwrap probe exit 1 -> RISK
+      wanted RISK with "PD-027"; got: AC-05  FAIL     bwrap probe failed: isolation unavailable (nested-userns-probe=FAILED enabled=false allowUnsandboxedCommands=false failIfUnavailable=f
+FAIL [38] ... the validator ends with fails=0 and exit 0
+FAIL [39] ... the file of this run holds the RISK line
+ac05-accepted-risk: checks=45 fail=3
+exit=1
+
+######## updater test, unpatched and patched
+SUMMARY steps=35 pass=35 fail=0
+base exit=0
+SUMMARY steps=35 pass=35 fail=0
+green exit=0
+
+######## review-5 test, unpatched and patched (age test key in /var/tmp, removed by the script)
+PASS R-86: install refuses a mode-0777 ~/.claude and backup refuses a mode-0777 backups/ak-setup, writing nothing (rc=65,65)
+PASS R-90: empty .claude.json directory refused by --dry-run and install, home unchanged (rc=65,65)
+PASS R-91: UNDO exits nonzero when a moved original is missing and restores nothing (rc=1)
+PASS R-92: a managed root created during the backup is not in MOVE-ASIDE (backup rc=1)
+PASS R-93: backup with a mode-0555 directory exits 0, leaves no .ak-setup-work.* and keeps the mode (rc=0)
+PASS R-94: AC-03 fails a non-PINNED project plugin without settings.local.json, and accepts a valid pinned project installation
+PASS R-95: AC-08 FAIL on a malformed allowlist entry with a matching manifest digest
+PASS R-96: result files are never written through a planted symlink; concurrent runs give 2 complete results
+PASS R-104: AC-05 MANUAL describes the settings edit (no reinstall); Codex config and rules have no --fresh/rollback references
+review5: pass=9 fail=0 (tree: <work>/base)
+base exit=0
+PASS R-86: install refuses a mode-0777 ~/.claude and backup refuses a mode-0777 backups/ak-setup, writing nothing (rc=65,65)
+PASS R-90: empty .claude.json directory refused by --dry-run and install, home unchanged (rc=65,65)
+PASS R-91: UNDO exits nonzero when a moved original is missing and restores nothing (rc=1)
+PASS R-92: a managed root created during the backup is not in MOVE-ASIDE (backup rc=1)
+PASS R-93: backup with a mode-0555 directory exits 0, leaves no .ak-setup-work.* and keeps the mode (rc=0)
+PASS R-94: AC-03 fails a non-PINNED project plugin without settings.local.json, and accepts a valid pinned project installation
+PASS R-95: AC-08 FAIL on a malformed allowlist entry with a matching manifest digest
+PASS R-96: result files are never written through a planted symlink; concurrent runs give 2 complete results
+PASS R-104: AC-05 MANUAL describes the settings edit (no reinstall); Codex config and rules have no --fresh/rollback references
+review5: pass=9 fail=0 (tree: <work>/green)
+green exit=0
+left in /var/tmp: 0
+
+######## shellcheck -x -S warning, unpatched and patched (expected: no new finding)
+base:
+      2 tooling/validators/check-agent-setup.sh [SC2034]
+      2 tooling/validators/check-agent-setup.sh [SC2088]
+green:
+      2 tooling/validators/check-agent-setup.sh [SC2034]
+      2 tooling/validators/check-agent-setup.sh [SC2088]
+new test file: exit=0
+END
+
+######## R3 patches apply to a clean copy
+git apply --check CR-034-validator.patch: exit=0
+git apply --check CR-034-owner.patch: exit=0
+
+######## R3 RED: new test, patch of commit d5bbe57 with the record (expected exit 1: ISO-46)
+FAIL [11] committed, but git reports an error after the right bytes -> FAIL
+      wanted FAIL with "sandbox disabled"; got: AC-05  RISK     accepted risk PD-027 (record AR-001): the Bash sandbox is off in the user settings by owner decision. Not a pass: shell commands have 
+FAIL [35] --sandbox-off-accepted when git reports an error -> refused, nothing installed
+ac05-accepted-risk: checks=47 fail=2
+exit=1
+
+######## R3 GREEN 1: new patch, no record (expected exit 0)
+== the accepted risk
+PASS [1] sandbox off with the record -> RISK that names PD-027
+PASS [2] sandbox off without a record -> FAIL
+PASS [3] the missing record adds exactly one FAIL
+== records that do not count (one case per reason)
+PASS [4] committed, but another content (PD-026) -> FAIL
+PASS [5] committed, but a key is there twice -> FAIL
+PASS [6] valid, but not committed -> FAIL
+PASS [7] (setup) git diff does not see the next case
+PASS [8] valid in the working tree only, hidden with assume-unchanged -> FAIL
+PASS [9] committed, but the working file differs -> FAIL
+PASS [10] committed, but the working file is a symlink -> FAIL
+PASS [11] committed, but git reports an error after the right bytes -> FAIL
+PASS [12] only in the inspected project -> FAIL
+== the record covers nothing else
+PASS [13] off, allowUnsandboxedCommands=true -> FAIL
+PASS [14] off, wider network list -> FAIL
+PASS [15] off in the project too -> FAIL
+PASS [16] off for the user, on in the project (effectively on) -> FAIL
+PASS [17] the same with a failing bwrap probe -> FAIL
+PASS [18] on, the bwrap probe fails -> FAIL
+PASS [19] on for the user, off in the project -> FAIL
+PASS [20] on, allowUnsandboxedCommands=true -> FAIL
+PASS [21] on, wider network list -> FAIL
+PASS [22] sandbox.enabled = null -> FAIL
+PASS [23] no sandbox section -> FAIL
+PASS [24] on, not hardened -> MANUAL
+== installer
+PASS [25] default install, record present
+PASS [26] ... the sandbox is on
+PASS [27] ... the message does not speak of an accepted risk
+PASS [28] --sandbox-off-accepted, valid record
+PASS [29] ... the sandbox is off
+PASS [30] ... the message says so
+PASS [31] --sandbox-hardened
+PASS [32] ... the sandbox is on and hardened
+PASS [33] --sandbox-off-accepted without a record -> refused, nothing installed
+PASS [34] --sandbox-off-accepted with a double key -> refused, nothing installed
+PASS [35] --sandbox-off-accepted when git reports an error -> refused, nothing installed
+== complete installs: result file and exit status
+PASS [36] accepted risk, bwrap probe exit 0 -> RISK
+PASS [37] ... the validator ends with fails=0 and exit 0
+PASS [38] ... the file of this run holds the RISK line
+PASS [39] accepted risk, bwrap probe exit 1 -> RISK
+PASS [40] ... the validator ends with fails=0 and exit 0
+PASS [41] ... the file of this run holds the RISK line
+PASS [42] hardened install -> MANUAL hardened
+== the unattended launcher
+PASS [43] text: the known AC-05 line is there exactly once, and no other
+PASS [44] text: the script before it parses on its own
+PASS [45] its pattern refuses the RISK line
+PASS [46] its pattern accepts the hardened line (control)
+SKIP the record of this repository (governance/accepted-risks.json is not there yet)
+ac05-accepted-risk: checks=46 fail=0
+exit=0
+
+######## R3 GREEN 2: both patches, committed (expected exit 0)
+ac05-accepted-risk: checks=47 fail=0
+exit=0
+
+######## R3 ISO-45: the source record or its folder is a symlink to a valid record
+record is a symlink, earlier test (shows the finding):
+PASS [45] the record of this repository -> RISK
+ac05-accepted-risk: checks=45 fail=0
+record is a symlink, new test (expected exit 2):
+fixture: governance/accepted-risks.json is a symlink; nothing was copied
+exit=2
+folder is a symlink, new test (expected exit 2):
+fixture: governance is a symlink; nothing was copied
+exit=2
+
+######## R3 ISO-43: what the textual launcher check sees and does not see
+-- removed (expected exit 1):
+FAIL [43] text: the known AC-05 line is there exactly once, and no other
+FAIL [44] text: the script before it parses on its own
+ac05-accepted-risk: checks=47 fail=2
+exit=1
+-- in-if (expected exit 1):
+FAIL [44] text: the script before it parses on its own
+ac05-accepted-risk: checks=47 fail=1
+exit=1
+-- continued-no-op (known limit, stated in CR-034: expected exit 0):
+ac05-accepted-risk: checks=47 fail=0
+exit=0
+
+######## R3 ISO-41: owner procedure of CR-034 in a disposable checkout
+  11 prepare.sh
+   8 commit.sh
+  19 total
+prepare with an unrelated edit (expected stop): exit=1; STOP: the tree is not clean; staged files: 0; new commits: 0
+prepare when git status itself fails (expected stop): exit=1; STOP: git status failed; staged files: 0; new commits: 0
+prepare, a named file is edited and staged during the test (expected stop): exit=1; STOP: the staged files changed after the diff was shown; staged files: 6; new commits: 0
+commit after that stop (expected stop): exit=1; STOP: the staged files changed; staged files: 6; new commits: 0
+prepare, clean (expected 0): exit=0; ; staged files: 6; new commits: 0
+the shown diff is the diff of the two patches: 6 files
+commit after an unrelated file was staged (expected stop): exit=1; STOP: the staged files changed; staged files: 7; new commits: 0
+commit after a reviewed file was edited (expected stop): exit=1; STOP: a file changed after the review; staged files: 6; new commits: 0
+commit, unchanged (expected 0): exit=0; ; staged files: 0; new commits: 1
+feat(setup): report the switched-off sandbox as an accepted risk (CR-034)
+
+ governance/accepted-risks.json           |  13 +++
+ tooling/install-agent-setup.sh           |  20 ++--
+ tooling/lib/ak-setup-lib.sh              |  33 ++++++-
+ tooling/tests/test-ac05-accepted-risk.sh | 156 +++++++++++++++++++++++++++++++
+ tooling/tests/test-agent-setup.sh        |   1 +
+ tooling/validators/check-agent-setup.sh  |  17 +++-
+ 6 files changed, 230 insertions(+), 10 deletions(-)
+
+######## R3 shellcheck -x -S warning, unpatched and patched (expected: no new finding)
+base:
+      2 tooling/validators/check-agent-setup.sh [SC2034]
+      2 tooling/validators/check-agent-setup.sh [SC2088]
+green:
+      2 tooling/validators/check-agent-setup.sh [SC2034]
+      2 tooling/validators/check-agent-setup.sh [SC2088]
+new test file: exit=0
+END
+
+######## R4 patches apply to a clean copy
+git apply --check CR-034-validator.patch: exit=0
+git apply --check CR-034-owner.patch: exit=0
+
+######## R4 RED: new test, unpatched tree (expected exit 1)
+FAIL [1] sandbox off with the record -> RISK that names PD-027
+      wanted RISK with "accepted risk PD-027 (record AR-001)"; got: AC-05  FAIL     sandbox disabled in a settings scope (48f27b24) effective sandbox.enabled is false
+FAIL [3] the missing record adds exactly one FAIL
+FAIL [26] accepted risk, bwrap probe exit 0 -> RISK
+      wanted RISK with "PD-027"; got: AC-05  FAIL     sandbox disabled in a settings scope (474ab527) effective sandbox.enabled is false
+FAIL [27] ... the validator ends with fails=0 and exit 0
+FAIL [28] ... the file of this run holds the RISK line
+FAIL [29] accepted risk, bwrap probe exit 1 -> RISK
+      wanted RISK with "PD-027"; got: AC-05  FAIL     sandbox disabled in a settings scope (474ab527) effective sandbox.enabled is false
+FAIL [30] ... the validator ends with fails=0 and exit 0
+FAIL [31] ... the file of this run holds the RISK line
+ac05-accepted-risk: checks=31 fail=8
+exit=1
+
+######## R4 GREEN 1: validator patch, no record (expected exit 0)
+== the accepted risk
+PASS [1] sandbox off with the record -> RISK that names PD-027
+PASS [2] sandbox off without a record -> FAIL
+PASS [3] the missing record adds exactly one FAIL
+== records that do not count (one case per reason)
+PASS [4] committed, but another content (PD-026) -> FAIL
+PASS [5] committed, but a key is there twice -> FAIL
+PASS [6] valid, but not committed -> FAIL
+PASS [7] (setup) git diff does not see the next case
+PASS [8] valid in the working tree only, hidden with assume-unchanged -> FAIL
+PASS [9] committed, but the working file differs -> FAIL
+PASS [10] committed, but the working file is a symlink -> FAIL
+PASS [11] committed, but git reports an error after the right bytes -> FAIL
+PASS [12] only in the inspected project -> FAIL
+== the record covers nothing else
+PASS [13] off, allowUnsandboxedCommands=true -> FAIL
+PASS [14] off, wider network list -> FAIL
+PASS [15] off in the project too -> FAIL
+PASS [16] off for the user, on in the project (effectively on) -> FAIL
+PASS [17] the same with a failing bwrap probe -> FAIL
+PASS [18] on, the bwrap probe fails -> FAIL
+PASS [19] on for the user, off in the project -> FAIL
+PASS [20] on, allowUnsandboxedCommands=true -> FAIL
+PASS [21] on, wider network list -> FAIL
+PASS [22] sandbox.enabled = null -> FAIL
+PASS [23] no sandbox section -> FAIL
+PASS [24] on, not hardened -> MANUAL
+PASS [25] on and hardened -> MANUAL hardened
+== a complete install whose owner switched the sandbox off: result file and exit status
+PASS [26] accepted risk, bwrap probe exit 0 -> RISK
+PASS [27] ... the validator ends with fails=0 and exit 0
+PASS [28] ... the file of this run holds the RISK line
+PASS [29] accepted risk, bwrap probe exit 1 -> RISK
+PASS [30] ... the validator ends with fails=0 and exit 0
+PASS [31] ... the file of this run holds the RISK line
+SKIP the record of this repository (governance/accepted-risks.json is not there yet)
+ac05-accepted-risk: checks=31 fail=0
+exit=0
+
+######## R4 GREEN 2: both patches, committed (expected exit 0)
+ac05-accepted-risk: checks=32 fail=0
+exit=0
+
+######## R4 changed validators (expected exit 1 each)
+-- not-stored:
+FAIL [28] ... the file of this run holds the RISK line
+FAIL [31] ... the file of this run holds the RISK line
+ac05-accepted-risk: checks=32 fail=2
+exit=1
+-- probe-first:
+FAIL [29] accepted risk, bwrap probe exit 1 -> RISK
+      wanted RISK with "PD-027"; got: AC-05  FAIL     bwrap probe failed (nested-userns-probe=FAILED enabled=false allowUnsandboxedCommands=false failIfUnavailable=false domains=7)
+FAIL [30] ... the validator ends with fails=0 and exit 0
+FAIL [31] ... the file of this run holds the RISK line
+ac05-accepted-risk: checks=32 fail=3
+exit=1
+
+######## R4 symlinks in the source tree (expected exit 2 each)
+file in the tooling folder:
+fixture: the tooling folder holds a symlink; nothing was written
+exit=2
+target unchanged: yes
+record:
+fixture: governance/accepted-risks.json is a symlink; nothing was copied
+exit=2
+folder of the record:
+fixture: governance is a symlink; nothing was copied
+exit=2
+
+######## R4 owner procedure of CR-034 in a disposable checkout
+  8 prepare.sh
+  5 commit.sh
+ 13 total
+-- bash
+prepare with an unrelated edit (expected stop): exit=1; done line: 0; staged files: 0; new commits: 0
+prepare when git status itself fails (expected stop): exit=128; done line: 0; staged files: 0; new commits: 0
+prepare, a file is edited and staged during the test (expected stop): exit=1; done line: 0; staged files: 4; new commits: 0
+commit after that stop (expected stop): exit=1; done line: 0; staged files: 4; new commits: 0
+prepare, clean (expected done): exit=0; done line: 1; staged files: 4; new commits: 0
+files in the shown diff: 4
+commit after an unrelated file was staged (expected stop): exit=1; done line: 0; staged files: 5; new commits: 0
+commit with an unrelated unstaged edit (expected stop): exit=1; done line: 0; staged files: 4; new commits: 0
+commit after a reviewed file was edited (expected stop): exit=1; done line: 0; staged files: 4; new commits: 0
+commit, unchanged (expected done): exit=0; done line: 1; staged files: 0; new commits: 1
+feat(setup): report the switched-off sandbox as an accepted risk (CR-034)
+
+ governance/accepted-risks.json           |  13 ++++
+ tooling/tests/test-ac05-accepted-risk.sh | 130 +++++++++++++++++++++++++++++++
+ tooling/tests/test-agent-setup.sh        |   1 +
+ tooling/validators/check-agent-setup.sh  |  44 ++++++++++-
+ 4 files changed, 185 insertions(+), 3 deletions(-)
+-- zsh
+prepare with an unrelated edit (expected stop): exit=1; done line: 0; staged files: 0; new commits: 0
+prepare when git status itself fails (expected stop): exit=128; done line: 0; staged files: 0; new commits: 0
+prepare, a file is edited and staged during the test (expected stop): exit=1; done line: 0; staged files: 4; new commits: 0
+commit after that stop (expected stop): exit=1; done line: 0; staged files: 4; new commits: 0
+prepare, clean (expected done): exit=0; done line: 1; staged files: 4; new commits: 0
+files in the shown diff: 4
+commit after an unrelated file was staged (expected stop): exit=1; done line: 0; staged files: 5; new commits: 0
+commit with an unrelated unstaged edit (expected stop): exit=1; done line: 0; staged files: 4; new commits: 0
+commit after a reviewed file was edited (expected stop): exit=1; done line: 0; staged files: 4; new commits: 0
+commit, unchanged (expected done): exit=0; done line: 1; staged files: 0; new commits: 1
+feat(setup): report the switched-off sandbox as an accepted risk (CR-034)
+
+ governance/accepted-risks.json           |  13 ++++
+ tooling/tests/test-ac05-accepted-risk.sh | 130 +++++++++++++++++++++++++++++++
+ tooling/tests/test-agent-setup.sh        |   1 +
+ tooling/validators/check-agent-setup.sh  |  44 ++++++++++-
+ 4 files changed, 185 insertions(+), 3 deletions(-)
+
+######## R4 updater test, patched tree
+SUMMARY steps=35 pass=35 fail=0
+exit=0
+
+######## R4 review-5 test, patched tree (age test key in /var/tmp, removed by the script)
+PASS R-86: install refuses a mode-0777 ~/.claude and backup refuses a mode-0777 backups/ak-setup, writing nothing (rc=65,65)
+PASS R-90: empty .claude.json directory refused by --dry-run and install, home unchanged (rc=65,65)
+PASS R-91: UNDO exits nonzero when a moved original is missing and restores nothing (rc=1)
+PASS R-92: a managed root created during the backup is not in MOVE-ASIDE (backup rc=1)
+PASS R-93: backup with a mode-0555 directory exits 0, leaves no .ak-setup-work.* and keeps the mode (rc=0)
+PASS R-94: AC-03 fails a non-PINNED project plugin without settings.local.json, and accepts a valid pinned project installation
+PASS R-95: AC-08 FAIL on a malformed allowlist entry with a matching manifest digest
+PASS R-96: result files are never written through a planted symlink; concurrent runs give 2 complete results
+PASS R-104: AC-05 MANUAL describes the settings edit (no reinstall); Codex config and rules have no --fresh/rollback references
+review5: pass=9 fail=0 (tree: <work>/green)
+exit=0
+left in /var/tmp: 0
+
+######## R4 shellcheck -x -S warning, unpatched and patched (expected: no new finding)
+base:
+      2 tooling/validators/check-agent-setup.sh [SC2034]
+      2 tooling/validators/check-agent-setup.sh [SC2088]
+green:
+      2 tooling/validators/check-agent-setup.sh [SC2034]
+      2 tooling/validators/check-agent-setup.sh [SC2088]
+new test file: exit=0
+END
