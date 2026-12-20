@@ -326,3 +326,17 @@ test('a password after other letters is found, and no hash of it is printed', (t
     assert.ok(r.out.includes('postgres password sha256=withheld'), r.out);
   }
 });
+
+test('a password that starts with a backslash and S is found', (t) => {
+  const r = scan(repo(t, { 'a.txt': j('PG', 'PASSWORD=', '\\Secret1') }));
+  assert.equal(r.status, 1, r.out);
+});
+
+test('no hash confirms a guess of a password, in content or in a file name', (t) => {
+  const name = `${FAKES['postgres password']}.txt`;
+  const r = scan(repo(t, { [name]: 'x', 'b.txt': FAKES['connection string with a password'] }));
+  assert.equal(r.status, 1, r.out);
+  assert.ok(r.out.includes('connection string with a password sha256=withheld'), r.out);
+  assert.ok(r.out.includes('<path withheld>'), r.out);
+  assert.ok(!r.out.includes(createHash('sha256').update(name).digest('hex').slice(0, 16)), r.out);
+});
