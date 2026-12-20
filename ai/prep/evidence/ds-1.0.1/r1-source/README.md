@@ -14,6 +14,9 @@ Triage: `ai/prep/reviews/triage-ak-default-1.0.1-r1-source.md`. "Old" is commit 
 | `qa-2-full.log` | The same on 13 cards: the cards changed after the first run, PricingTable and cards whose APP targets changed. 0 findings outside `qa/accepted.json` |
 | `qa-3-changed.log` | 21 changed cards, light mode, default density, with the reviewed ARIA snapshots. 0 findings outside `qa/accepted.json` |
 
+**Correction, round 2 (DS102A-06).** The PASS lines of P2-05 and P2-06 in `css-proof-new.log` measured only the height. A check with a short
+label was 34.5 px wide in APP, so the claim "at least 48 px" was wrong. The proof now asserts both sides; the new runs are in `../r2-source/`.
+
 ## Not run
 
 - The full gate with all 112 cards. It runs after the halves of round 1 are merged.

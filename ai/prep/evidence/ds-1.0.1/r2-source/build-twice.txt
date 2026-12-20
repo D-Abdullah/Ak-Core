@@ -1,5 +1,7 @@
-# 2026-12-20T10:43:46Z node v24.16.0
+v24.16.0
 OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
-4acde621bdb7bd317943f9786bb4960166fc858afe73cab5fe26fed388737dcc  -
+exit 0
 OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
-4acde621bdb7bd317943f9786bb4960166fc858afe73cab5fe26fed388737dcc  -
+exit 0
+identical: 538 files
+e2858c8d168aa1d56c723fa27a8473d317e2312bf2c80c76297f436f03bf146e  -

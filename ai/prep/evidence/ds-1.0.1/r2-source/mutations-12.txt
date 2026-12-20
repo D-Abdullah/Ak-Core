@@ -1,0 +1,16 @@
+# negative tests 2026-12-20T11:37:12Z node=v24.16.0
+# tree: commit 70f5d996000ab112ba2d05777387cd93c02efb21, 0 uncommitted path(s); fixture version 1.0.1, content 00ea81320ddcd960
+# runner: qa/run.ts sha256 555ebb3234b6b33af4600fe017a92bff1c777089e95acb9ffceac9924fa56518
+M1-forced-list-substring                   PASS (build failed as expected)
+M2-forced-rule-no-outline                  PASS (build failed as expected)
+M3-own-focus-rule-substring                PASS (build failed as expected)
+M4-own-focus-rule-in-media                 PASS (build failed as expected)
+D2-domain-term-in-card-round2              PASS (build failed as expected)
+N6-frozen-threshold-400                    PASS (runner reported it)
+N8-wide-coarse-topnav                      PASS (runner reported it)
+R4-slider-thumb-20px                       PASS (runner reported it)
+R5-grid-no-scroll-padding                  PASS (runner reported it)
+C1-copy-term-allowed-in-another-row        PASS (build failed as expected)
+C2-copy-exception-stale                    PASS (build failed as expected)
+C3-reserve-booking-sense                   PASS (build failed as expected)
+overall=PASS PARTIAL (M1|M2|M3|M4|D2|C1|C2|C3|N6|N8|R4|R5)
