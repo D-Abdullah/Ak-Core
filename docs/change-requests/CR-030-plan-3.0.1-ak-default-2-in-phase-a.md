@@ -24,7 +24,7 @@ One document changes in substance: `AK-Core-Master-Implementation-Plan.md`. The 
 | Part | Commit subject |
 |---|---|
 | 1 | `docs(plan): move AK Default 2.0 into phase A (CR-030 part 1)`, `docs(plan): close the review findings on part 1 (CR-030 part 1)`, and the same subject for the second and the third review round |
-| 2 | `docs(plan): apply the nine review corrections (CR-030 part 2)`, `docs(plan): close the review findings on part 2 (CR-030 part 2)`, and the same subject for the second and the third review round |
+| 2 | `docs(plan): apply the nine review corrections (CR-030 part 2)`, `docs(plan): close the review findings on part 2 (CR-030 part 2)`, the same subject for the second and the third review round, `docs(plan): name the stored review files in the rule on removed paths (CR-030 part 2, MP-002)` and `docs(plan): close the findings of the last check (CR-030 part 2)` |
 
 Format note (deviation from `README.md` item 3, as in CR-028): the diff is not repeated here, because the named commits are the diff. Every change of meaning is listed below.
 
@@ -61,7 +61,7 @@ Format note (deviation from `README.md` item 3, as in CR-028): the diff is not r
 | MP-002 | major | A1.2, A1.4 | The search for removed paths leaves out the tidy records and the stored review files, which must keep those paths |
 | MP-003 | major | T2.5, T3.2 to T3.5, T22.2, section 2 | The agent drafts; the owner applies the protected files. Section 2 states it as a general rule |
 | MP-004 | major | S1b.4 | Agents that start by a trigger wait for the accepted isolation ADR (B5) |
-| MP-005 | major | S1b.2, S1b.3, S1b.6, exit of section 14, phase table | A second valid exit with its own trial criteria: attended operation, when a review can run only on the owner's machine |
+| MP-005 | major | S1b.1, S1b.2, S1b.3, S1b.6, exit of section 14, phase table | A second valid exit with its own trial criteria: attended operation, when a review can run only on the owner's machine |
 | MP-006 | major | AK7 entry | `BACKEND_REVIEWED` and `DESIGN_APPROVED` must exist before the frontend plan |
 | MP-007 | major | RP-04, RP-15, section 15 rule 2 | RP-15 is checked in two steps. RP-04 starts with a release check; deployment follows when the staging server exists |
 | MP-008 | major | Section 17 | A proof must pass. A failed proof keeps phase D open unless the owner accepts it by name |
