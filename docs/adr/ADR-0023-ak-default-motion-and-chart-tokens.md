@@ -25,7 +25,7 @@ Only two options are serious, so there is no weighted matrix (`AK-CORE.md` 7.3).
 
 ## Decision
 
-Proposed: **option A**. Values below are starting points; batch 1 tunes them.
+Proposed: **option A**. Values below are starting points; batch 1 tunes them. Every new token gets a real user in the same batch, because an unused token fails the build.
 
 **Motion level** is a modifier, like density, not a token. It is set with `data-ak-motion="quiet|standard|expressive"` and, in DTCG, with a resolver modifier named `motion`. The levels change the values of these semantic tokens:
 
@@ -35,7 +35,7 @@ Proposed: **option A**. Values below are starting points; batch 1 tunes them.
 | `motion-duration-overlay` (exists) | 200 ms | 320 ms | 320 ms | Dialog, drawer, sheet |
 | `motion-duration-route` (new) | 120 ms | 320 ms | 600 ms | Route change |
 | `motion-duration-reveal` (new) | 0 ms | 320 ms | 480 ms | Section reveal |
-| `motion-duration-signature` (new) | 0 ms | 480 ms | 600 ms | The three signature moments |
+| `motion-duration-signature` (new) | 0 ms | 480 ms | 600 ms | The signature moments |
 | `motion-distance-enter` (new) | 0 px | 8 px | 8 px | Movement of small enters |
 | `motion-distance-overlay` (new) | 8 px | 8 px | 8 px | Movement of overlays |
 | `motion-distance-reveal` (new) | 0 px | 8 px | 24 px | Movement of reveals |
@@ -47,7 +47,7 @@ Durations refer to the existing `duration-*` primitives. Reduced motion override
 
 | Token | Start value | Use |
 |---|---|---|
-| `chart-line-width` | 2 px | Data line |
+| `chart-line-width-default` | 2 px | Data line |
 | `chart-line-width-emphasis` | 3 px | The series that matters |
 | `chart-point-size` | 8 px | Point on a line |
 | `chart-bar-radius` | `radius-xs` | Outer bar corners |
@@ -55,6 +55,8 @@ Durations refer to the existing `duration-*` primitives. Reduced motion override
 | `chart-area-opacity` | 0.16 | Fill under a line |
 | `chart-grid-width` | `border-width-hairline` | Grid lines |
 | `chart-height` | `size-chart` | Default plot height |
+
+In DTCG each hyphen-separated part is one path level (`chart.line.width.default`, `chart.line.width.emphasis`), so no name in this table may be the beginning of another one.
 
 Chart colours stay `color-dataviz-*`. `size-dash-length` and `size-dash-gap` stay as they are.
 

@@ -23,7 +23,7 @@ D-RD-500 asks for one pinned chart library with checked colours and screen-reade
 - **A. Apache ECharts 6.1.0**
 - **B. Observable Plot 0.6.19**
 - **C. Chart.js 4.6.3**
-- **D. No library:** keep hand-written SVG. This does not meet D-RD-500; it is the fallback if the checks below fail.
+- **D. No library:** keep hand-written SVG. This does not meet D-RD-500, so only the owner can choose it, as a named exception.
 
 ## Weighted decision matrix
 
@@ -53,7 +53,9 @@ Proposed: **option A, `echarts` pinned at exactly 6.1.0**, with these rules:
 6. The plot stays left-to-right; titles, legends and labels follow the page.
 7. APP keeps SVG references through `react-native-svg`. The wrapper `@wuba/react-native-echarts` (3.1.1, MIT) is a candidate, decided with CR-RD-06.
 
-**Acceptance in B2.4.** The pin becomes final only if all of these pass: the size of the used parts is measured and recorded; a page with nonces in its content security policy shows no violation; the keyboard path works; all four modes pass the contrast gate. If one fails and cannot be fixed, option B is tried, then D.
+**Acceptance in B2.4.** The pin becomes final only if all of these pass: the chart script is at most 200 KB (gzip), measured as described below; a page with nonces in its content security policy shows no violation; the keyboard path works; all four modes pass the contrast gate. If one fails and cannot be fixed, B2.4 stops. The owner then chooses: another pin with the same checks, another limit, or an exception to D-RD-500. The agent does not switch by itself.
+
+**Size measurement.** One test page with bar, line, area, donut and sparkline, the SVG renderer, `AriaComponent`, tooltip, legend and the adapter; production build with the pinned bundler of `qa/`; gzip size of everything that loads on demand for charts. The limit of 200 KB is this author's proposal (ASSUMPTION): the library was not measured. The limit of 170 KB for the initial script is separate and does not change.
 
 ## Sources
 
@@ -76,14 +78,14 @@ All read on 2026-12-20.
 ## Consequences
 
 - **Positive:** many chart types and server rendering from one library; a clear licence.
-- **Negative:** the wrapper must supply keyboard access and the table view; the library is the largest of the three.
+- **Negative:** the wrapper must supply keyboard access and the table view; the library is probably the largest of the three (ASSUMPTION; the size row of the matrix rests on it too).
 - **Risk:** a chart theme holds resolved colours, so a missed refresh shows colours of the wrong mode. QA switches the mode on an open page.
 - **Reversal cost:** two-way door. Products use the AK Default wrapper, not the ECharts API.
 
 ## Fitness functions guarding this decision
 
 - A lint rule allows imports of `echarts` only in the adapter.
-- A size limit for the chart chunk, set from the measurement of B2.4.
+- The size limit of 200 KB for the chart script. It can be lowered after the measurement of B2.4; only the owner raises it.
 - The licence and notice files of `echarts` and `zrender` ship with every product that bundles them.
 
 ## Follow-ups and review date

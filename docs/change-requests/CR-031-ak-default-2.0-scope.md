@@ -9,6 +9,7 @@
 | Status | PROPOSED — waits for the owner's decision. `APPROVED` is set by the owner only |
 | Class | design (+ scope, process) |
 | Sources | Plan 3.0.1 section 16 (A4.0 to A4.7), section 0 rule 5, PR-17, PR-18; PD-014 to PD-016, PD-022, PD-031; K-08; PRB-DS-012, PRB-DS-017, PRB-DS-019; R&D rounds R2-34 and R2-37; CONFLICT-RD-20, CONFLICT-RD-49, CONFLICT-RD-51 |
+| Depends on | CR-030, option (a) or (b), merged. Until then plan 3.0.1 is itself a proposal, and this request cannot take effect |
 | Impacted IDs | Tasks A4.2 to A4.7; D-RD-437, D-RD-490 to D-RD-502, D-RD-505, D-RD-506; proposed ADR-0022, ADR-0023, ADR-0024 |
 
 ## 1. Reason
@@ -39,6 +40,23 @@ The recommendation is option (a) in every row. "Approve all with (a)" is a compl
 | Q7 | Product-type templates of K-08 | Four neutral recipes built from the twelve patterns; no market-specific cards | (b) One full template set per product type |
 | Q8 | Screen readers and real devices (K-08) | VoiceOver and TalkBack on one form, one dialog and one data grid are a release condition. The owner provides the devices | (b) Not a condition; recorded as not covered |
 | Q9 | Four round-1 decisions of 1.0.0 (PRB-DS-019) | Keep all four | (b) Reopen named ones |
+
+**What another answer changes.** The text below is written for option (a) everywhere. Another answer changes it as follows:
+
+| Answer | Effect on this request | Can work start at once? |
+|---|---|---|
+| Q1 (b) | B1.8 and B2.5 are dropped. B2.4 only moves the present SVG charts to the chart tokens. The `PD` entry names the exceptions to D-RD-497 and D-RD-500; Q4 is not asked | Yes |
+| Q1 (c) | Nine patterns, the scores of task A4.4 and the batches no longer fit | No: a revised request first |
+| Q2 (b) | 6.1 item 1 reads: no blocker, major or high finding open; each open minor finding is in the release notes with a reason | Yes |
+| Q3 (b) | ADR-0022 is rewritten with files, versions and licences of the other pair; C-2 and C-5 change | No: a revised ADR first |
+| Q4 (b) | ADR-0024 names Plot 0.6.19. The same acceptance list applies | Yes |
+| Q4 (c) | As Q1 (b) for B2.4, with the exception to D-RD-500 named in the `PD` entry | Yes |
+| Q5 (b) | 4.1 and 4.2 no longer fit | No: a revised request first |
+| Q6 (b) | A pair is lost when one agent prefers the reference and the other does not prefer our page. When the two prefer different pages, the owner decides that pair | Yes |
+| Q6 (c) | A pair is lost when the owner prefers the reference. No image goes to any agent for judging | Yes |
+| Q7 (b) | Scope and estimate grow by an unknown amount | No: a revised request first |
+| Q8 (b) | B3.7 is dropped, and 6.1 item 4 no longer asks for the screen-reader pass. The release notes say that it was not done | Yes |
+| Q9 (b) | The named decisions become tasks of batch 2 | Yes |
 
 ## 3. Scope
 
@@ -77,6 +95,7 @@ Not adopted here: D-RD-438 (review of the reference set every three months) and 
 | C-4 | `governance/governance.md` line 77 keeps an old name "for one minor version"; line 82 says that a removal is a `MAJOR` change. Together they do not say when an alias may go | New wording in 4.1 |
 | C-5 | `exports/fonts/README.md` tells products to take IBM Plex from `@fontsource` and to subset it. "Plex" is a Reserved Font Name, and the OFL FAQ says that subsetting normally rules out using such a name | Ship IBM's own unmodified WOFF2 files; reword the README in batch 1 (ADR-0022) |
 | C-6 | D-RD-499 lists spacing and motion level as theme slots. The brand layer has no spacing slot, calls motion a "personality", and also has a motif slot | 3.8 |
+| C-7 | D-RD-492 asks for three signature moments per product. An admin tool at level `quiet` has no place for them | Three is the number wherever the level is `standard` or `expressive`. A product that uses only `quiet` has none and says so in its brand layer (3.4) |
 
 ### 3.3 The twelve page patterns
 
@@ -103,7 +122,7 @@ Existing card names stay. New cards follow the `Template…` naming. Every patte
 
 1. Motion explains a change: enter, exit, relationship or feedback. It never blocks input. Nothing loops except the spinner.
 2. Three levels: `quiet`, `standard`, `expressive` (table below; token names in ADR-0023).
-3. A product has at most three signature moments. Each is declared with its purpose and its still alternative. The reference pages show: first reveal of the landing hero, completion of onboarding, and success of checkout.
+3. A product has exactly three signature moments, or none when it uses only `quiet` (C-7). Each is declared with its purpose and its still alternative, and the check counts the declarations. The reference pages show: first reveal of the landing hero, completion of onboarding, and success of checkout.
 4. Under `prefers-reduced-motion: reduce`, every level behaves the same: no movement, short fades only.
 5. Springs stay critically damped: no visible bounce.
 
@@ -193,10 +212,10 @@ Each batch ends with the build, the full QA run, independent technical and desig
 
 | ID | Task | Acceptance check |
 |---|---|---|
-| B1.1 | Add WOFF2 files, licence texts and hashes (ADR-0022); update `font-face.css` and the fonts README | Hashes equal the pinned packages; QA runs on the real fonts with no request to another origin |
+| B1.1 | Add WOFF2 files, licence texts and hashes (ADR-0022); update `font-face.css` and the fonts README | Hashes equal the pinned packages. The browser reports the shipped face as the rendered font for Arabic and Latin sample text at every weight, with no false bold and no request to another origin. A negative test without the Arabic `@font-face` rule fails |
 | B1.2 | Tune Arabic and Latin sizes and line heights on the real fonts | No clipped Arabic marks at any type style; text-spacing check passes |
-| B1.3 | Motion tokens and three levels (ADR-0023) | Every level resolves in CSS, DTCG and Expo; the reduced-motion check passes in each |
-| B1.4 | Chart tokens (ADR-0023) | Contrast and colour-blindness gates pass in four modes; the unused-token gate passes |
+| B1.3 | Motion tokens and three levels (ADR-0023), each used by at least one card in this batch | The unused-token gate passes without a new exception; every level resolves in CSS, DTCG and Expo; the reduced-motion check passes in each |
+| B1.4 | Chart tokens (ADR-0023), and the present SVG charts of `ChartKit` moved to them in the same batch | Contrast and colour-blindness gates pass in four modes; the unused-token gate passes without a new exception |
 | B1.5 | Spacing slot, motion slot and second demo theme | Both demo themes pass the contrast gate in four modes without component CSS |
 | B1.6 | Deprecation text of 4.1 and a build check for aliases | A negative test with an undocumented alias fails the build |
 | B1.7 | APCA report | The report is written for every contrast pair and cannot fail the build |
@@ -209,7 +228,7 @@ Each batch ends with the build, the full QA run, independent technical and desig
 | B2.1 | Move all component cards to the new tokens | No component reads a deprecated name; QA has no open finding |
 | B2.2 | Refine spacing, type and states to the character of D-RD-491 | Design audit of every changed card; all applicable states present in light and dark |
 | B2.3 | Motion per component, with level and reduced alternative | Each animated card declares its purpose; the runner finds no undeclared animation |
-| B2.4 | Charts on the pinned library: bar, line, area, donut, sparkline | Keyboard access, name, summary and table view pass; colours come from tokens in four modes |
+| B2.4 | Charts on the pinned library: bar, line, area, donut, sparkline | All acceptance checks of ADR-0024 pass, the size limit included; colours come from tokens in four modes. If one check fails, B2.4 stops and the owner decides |
 | B2.5 | Remaining six illustrations | Licence record complete; right-to-left variants checked |
 | B2.6 | Angular and Expo reference kits updated | `npm run platforms` passes in both kits |
 
@@ -224,6 +243,7 @@ Each batch ends with the build, the full QA run, independent technical and desig
 | B3.5 | Four product-type recipes | Each recipe names patterns, density and motion level; no market-specific term |
 | B3.6 | Both demo themes on the twelve patterns | Screens in four modes and both directions; no component CSS |
 | B3.7 | Device and screen-reader script, then the pass (Q8) | Record with device, system version, steps and results; findings count towards the release bar |
+| B3.8 | Migration transforms and their test samples (A4.5) | 6.5 passes |
 
 ## 6. Quality rule and release
 
@@ -234,7 +254,7 @@ Each batch ends with the build, the full QA run, independent technical and desig
 1. Zero open findings of any severity. A finding closes by a fix, or by evidence that it is wrong. After three review rounds with a finding open, the work stops and the owner decides.
 2. Full QA gate passes on every card, as in A3.6 to A3.9.
 3. Scores reach 6.2, and no blind comparison is lost (6.3).
-4. Migration guide and transforms are done (A4.5), and the screen-reader pass is recorded (Q8).
+4. The migration checks of 6.5 pass and the guide is written (A4.5), and the screen-reader pass is recorded (Q8).
 5. The owner approves. Agents never do.
 
 ### 6.2 Scoring rubric
@@ -267,7 +287,13 @@ Method:
 
 ### 6.3 Blind comparison (Q6)
 
-1. **Pairs.** Each pattern is compared with every reference product that has a matching public screen in the A4.2 record, at least two where they exist. A pattern with no match goes to the owner at the end of A4.2. It does not pass by default.
+1. **Pairs.** A list of pairs, `ai/prep/evidence/a4/pair-list.md`, is committed at the end of A4.2, before any page of batch 3 is built. It does not change after that without an owner decision.
+   - Every pattern is paired with every reference product that has a matching capture in the A4.2 record.
+   - Each match gives one pair per viewport that was captured (1440 and 390 px). The first screen is compared, in light mode, in Arabic when the reference has an Arabic page, otherwise in English.
+   - Detail has two cards. Each one is paired on its own.
+   - A broken capture is taken again before the list is committed. If that fails, the row stays, with the reason.
+   - A pattern with no match goes to the owner, whose answer is written in the list. It does not pass by default.
+   - The comparison is complete only when every pair in the list has a result.
 2. **Blinding.** Same viewport, mode and language where the reference allows it. Names and logos are masked on both sides. Order is random; a key file holds the mapping and is opened after the votes.
 3. **Judges.** The owner, Codex and a fresh `ds-design-auditor`. Question: "Which screen does this job better, and looks more finished?" Answers: A, B or equal, with one reason. Each agent votes twice with the sides swapped; contradicting votes count as equal.
 4. **Pass rule.** A pattern loses a pair when at least two of three judges prefer the reference. Every other result is no loss. One lost pair fails the pattern; it is improved and compared again on a new candidate, with fresh agent contexts.
@@ -283,6 +309,19 @@ The 2.0.0 tag and its record are never rewritten.
 | AK6 scorer below the threshold | Re-score the same page once with the three scorers of 6.2. If their median is also below, fix the pattern in a 2.x release **before** an AK6 page uses it. If not, the scorer is calibrated and the case becomes a test for it |
 | AK6 scorer finds an accessibility or flow blocker that is confirmed | Patch release 2.0.x at once |
 | No agreement after one re-score | The owner decides |
+
+### 6.5 Migration checks (A4.5)
+
+The transforms take a brand layer and the files of a 1.0.1 product as input. Test samples are stored beside them.
+
+| Case | Expected result |
+|---|---|
+| Brand layer with each of the three `personality` values | The level of 3.8 |
+| A deprecated token name in CSS, TypeScript or DTCG | The new name; the value is equal |
+| Settings, comments and tokens that the migration does not know | Unchanged, byte for byte |
+| An unknown `personality` value, or a file that cannot be read | The run stops with the file and the line; no file is written |
+| A second run on the result | No difference |
+| Recovery | The tool refuses a folder with uncommitted changes, so `git restore` returns the old state. It has a mode that only prints the changes |
 
 ## 7. Assumptions about phase B
 
@@ -336,7 +375,7 @@ The 2.0.0 tag and its record are never rewritten.
 
 1. ASSUMPTION: the plan's list of decisions is complete for 2.0; D-RD-438 is left out on purpose.
 2. ASSUMPTION: empty and error states count as one pattern. Only then does the list in D-RD-495 have twelve entries.
-3. ASSUMPTION: Codex can receive images for the comparison. `tooling/agents/run-codex-review.sh` was not tested with images. If it cannot, `independent-reviewer` takes the vote and the gap is recorded.
+3. ASSUMPTION: Codex can receive images for the comparison. `tooling/agents/run-codex-review.sh` was not tested with images. If it cannot, the owner is asked for a replacement judge; no other agent takes the vote without that decision.
 4. ASSUMPTION: the owner has, or can borrow, one iPhone and one Android phone.
 5. ASSUMPTION: the spacing slot, the set of eight illustrations and the four recipes are this author's proposals; no R&D decision fixes them.
 6. ASSUMPTION: ADR numbers 0022 to 0024 are free. No other use was found in the repository.

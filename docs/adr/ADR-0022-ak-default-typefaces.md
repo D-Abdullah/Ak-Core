@@ -93,6 +93,7 @@ This is a reading of the licence texts, not legal advice.
 - The build compares each font file with a recorded SHA-256.
 - The build fails when a font family has no licence file.
 - QA fails on any font request to another origin.
+- QA asks the browser which font it really rendered, for Arabic and Latin sample text at every shipped weight. It fails on a fallback font, on false bold or italic, and on a font file that did not load. Hashes alone cannot show this.
 
 ## Follow-ups and review date
 

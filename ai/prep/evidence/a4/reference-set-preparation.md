@@ -26,7 +26,7 @@ Source of the list: D-RD-506. Use: the blind comparison of CR-031, section 6.3.
 
 One row per capture, in `ai/prep/evidence/a4/reference-record.md`:
 
-- ID `REF-<product>-<nn>`, product, page address after redirects, pattern
+- ID `REF-<product>-<nn>`, product, page address, pattern. The address is written without query string and fragment, because a redirect can add session or tracking values. A parameter stays only when the page cannot be opened without it, and then its value is checked by hand
 - Date and time in UTC, who captured it
 - Viewport, scale, language, direction, light or dark
 - Source type: live page, public demo, or image published by the vendor
@@ -54,10 +54,10 @@ The repository is public, and the screens belong to other companies.
 
 - Images stay on the owner's machine, in a folder **outside** the repository. They are never committed, attached to a pull request or a release, or published in an artifact.
 - The repository holds only the record: addresses, dates, settings, notes and SHA-256 values.
-- An agent that judges the comparison receives only the masked images it needs. The judges are named in CR-031, so approving it also approves this transfer to Codex.
+- An agent that judges the comparison receives only the masked images it needs. The images may go only to the judges that the owner's recorded answer to Q6 of CR-031 names. This file gives no permission. With an answer of owner only, no image goes to an agent for judging. A replacement judge needs a new owner decision.
 - The owner keeps the images until the closure report of phase A (A4.7) is signed off, then decides whether to delete them. The hashes stay.
 
-Check before every commit of A4.2: `git status --short` shows no image file, and `git diff --cached --stat` lists only Markdown files.
+Check before every commit of A4.2: `git status --short` shows no image file, `git diff --cached --stat` lists only Markdown files, and a search for `?` and `#` in the addresses of the record finds only checked values.
 
 ## 5. Done when
 
