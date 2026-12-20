@@ -1,6 +1,6 @@
 == time and commit
-2026-12-20T05:38:24Z
-7676a1faff6b2e1f14a7b4ed5c8114b0a0924075
+2026-12-20T05:41:54Z
+f745670542d3f5c1b82601d6258e772809475b92
 == uncommitted files
 == reference checker, clean copy of the tracked files
 {"files":289,"links":255,"brokenLinks":0,"idsDefined":632,"idReferences":4226,"unresolvedIdReferences":180,"exampleReferencesExempted":11,"unresolvedIds":42,"backtickPaths":3178,"backtickPathsMissing":1570}
@@ -8,11 +8,11 @@ exit 0
 == hook tests
 hook tests: 207 passed, 0 failed
 == validator tests
-ℹ tests 46
-ℹ pass 46
+ℹ tests 47
+ℹ pass 47
 ℹ fail 0
 == secret scan
-{"filesScanned":1500,"stagedScanned":0,"commitsScanned":11,"knownFakes":3,"findings":0}
+{"filesScanned":1500,"stagedScanned":0,"commitsScanned":13,"knownFakes":3,"findings":0}
 exit 0
 == AK Default
 checksums exit 0
