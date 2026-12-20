@@ -1,0 +1,93 @@
+== time and commit
+2026-12-20T05:02:29Z
+7809b9d1b380618a3d331e7f5613eca9dd86ca5a
+== staged on top of the commit
+M	STATUS.md
+M	ai/prep/BLOCKERS.md
+M	ai/prep/DECISIONS.md
+M	ai/prep/HANDOFF.md
+A	ai/prep/evidence/tidy/pr1-checks.md
+A	ai/prep/reviews/codex-review-20261220T045357Z-207366.json
+A	ai/prep/reviews/codex-review-20261220T045358Z-207720.json
+A	ai/prep/reviews/codex-review-20261220T045400Z-208625.json
+A	ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md
+== reference checker
+{"files":290,"links":246,"brokenLinks":0,"idsDefined":632,"idReferences":4226,"unresolvedIdReferences":180,"exampleReferencesExempted":11,"unresolvedIds":42,"backtickPaths":3214,"backtickPathsMissing":1564}
+exit 0
+== hook tests
+hook tests: 207 passed, 0 failed
+== validator tests
+✔ ordinary code and prose pass (89.949614ms)
+✔ an unknown base or argument is an error, never a pass (155.228543ms)
+ℹ tests 25
+ℹ pass 25
+ℹ fail 0
+== secret scan
+{"filesScanned":1496,"binarySkipped":0,"commitsScanned":4,"knownFakes":3,"findings":0}
+exit 0
+== AK Default checksums
+exit 0
+== removed files
+D	ai/prep/evidence/codex-selftest/run-1/runs/codex-review-20261208T153504Z-361295.json
+D	ai/prep/evidence/codex-selftest/run-1/runs/codex-review-20261208T153536Z-363555.json
+D	ai/prep/evidence/codex-selftest/run-1/runs/codex-review-20261208T153551Z-364931.json
+D	ai/prep/evidence/codex-selftest/run-1/runs/codex-task-SELFTEST-TASK-20261208T153616Z.log
+D	ai/prep/evidence/codex-selftest/run-2-failed-criteria/runs/codex-review-20261208T162836Z-479861.json
+D	ai/prep/evidence/codex-selftest/run-3-b-fixture/runs/codex-review-20261208T163626Z-500683.json
+D	ai/prep/evidence/codex-selftest/run-3-b-fixture/runs/codex-review-20261208T163703Z-503832.json
+D	ai/prep/evidence/codex-selftest/run-4/runs/codex-review-20261208T164122Z-515949.json
+D	ai/prep/evidence/codex-selftest/run-4/runs/codex-review-20261208T164140Z-517493.json
+D	ai/prep/evidence/codex-selftest/run-4/runs/codex-review-20261208T164147Z-518728.json
+D	ai/prep/evidence/codex-selftest/run-5-uncommitted-tree/runs/codex-review-20261208T183346Z-725087.json
+D	ai/prep/evidence/codex-selftest/run-5-uncommitted-tree/runs/codex-review-20261208T183410Z-727099.json
+D	ai/prep/evidence/codex-selftest/run-5-uncommitted-tree/runs/codex-review-20261208T183417Z-728561.json
+D	ai/prep/evidence/codex-selftest/run-6/runs/codex-review-20261208T183516Z-736229.json
+D	ai/prep/evidence/codex-selftest/run-6/runs/codex-review-20261208T183541Z-737907.json
+D	ai/prep/evidence/codex-selftest/run-6/runs/codex-review-20261208T183548Z-739118.json
+D	ai/prep/evidence/codex-selftest/run-7/runs/codex-review-20261208T191002Z-814854.json
+D	ai/prep/evidence/codex-selftest/run-7/runs/codex-review-20261208T191024Z-816472.json
+D	ai/prep/evidence/codex-selftest/run-7/runs/codex-review-20261208T191032Z-817707.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261218T193924Z-1704907.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261218T194017Z-1734033.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261218T194023Z-1740948.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T001812Z-3312585.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T001854Z-3314787.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T001900Z-3315901.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T010450Z-7978.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T010536Z-10266.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T010543Z-11470.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T015057Z-516477.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T015146Z-518798.json
+D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T015152Z-519914.json
+== twins
+run-1/reviews/codex-review-20261208T153504Z-361295.json: OK
+run-1/reviews/codex-review-20261208T153536Z-363555.json: OK
+run-1/reviews/codex-review-20261208T153551Z-364931.json: OK
+run-1/codex-task-SELFTEST-TASK-20261208T153616Z.log: OK
+run-2-failed-criteria/reviews/codex-review-20261208T162836Z-479861.json: OK
+run-3-b-fixture/reviews/codex-review-20261208T163626Z-500683.json: OK
+run-3-b-fixture/reviews/codex-review-20261208T163703Z-503832.json: OK
+run-4/reviews/codex-review-20261208T164122Z-515949.json: OK
+run-4/reviews/codex-review-20261208T164140Z-517493.json: OK
+run-4/reviews/codex-review-20261208T164147Z-518728.json: OK
+run-5-uncommitted-tree/reviews/codex-review-20261208T183346Z-725087.json: OK
+run-5-uncommitted-tree/reviews/codex-review-20261208T183410Z-727099.json: OK
+run-5-uncommitted-tree/reviews/codex-review-20261208T183417Z-728561.json: OK
+run-6/reviews/codex-review-20261208T183516Z-736229.json: OK
+run-6/reviews/codex-review-20261208T183541Z-737907.json: OK
+run-6/reviews/codex-review-20261208T183548Z-739118.json: OK
+run-7/reviews/codex-review-20261208T191002Z-814854.json: OK
+run-7/reviews/codex-review-20261208T191024Z-816472.json: OK
+run-7/reviews/codex-review-20261208T191032Z-817707.json: OK
+reviews/codex-review-20261218T193924Z-1704907.json: OK
+reviews/codex-review-20261218T194017Z-1734033.json: OK
+reviews/codex-review-20261218T194023Z-1740948.json: OK
+reviews/codex-review-20261219T001812Z-3312585.json: OK
+reviews/codex-review-20261219T001854Z-3314787.json: OK
+reviews/codex-review-20261219T001900Z-3315901.json: OK
+reviews/codex-review-20261219T010450Z-7978.json: OK
+reviews/codex-review-20261219T010536Z-10266.json: OK
+reviews/codex-review-20261219T010543Z-11470.json: OK
+reviews/codex-review-20261219T015057Z-516477.json: OK
+reviews/codex-review-20261219T015146Z-518798.json: OK
+reviews/codex-review-20261219T015152Z-519914.json: OK
