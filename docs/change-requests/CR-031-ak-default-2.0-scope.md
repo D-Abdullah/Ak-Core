@@ -36,7 +36,7 @@ The recommendation is option (a) in every row. "Approve all with (a)" is a compl
 | Q3 | Typefaces (ADR-0022) | Keep the IBM Plex pair, with the Latin file variable and the Arabic files static, from IBM's own unmodified files | (b) Inter with Noto Sans Arabic, both variable |
 | Q4 | Chart library (ADR-0024) | Apache ECharts 6.1.0 | (b) Observable Plot 0.6.19. (c) No library in 2.0 |
 | Q5 | Token renames (ADR-0023) | 2.0.0 removes no token. Old names become deprecated aliases until 3.0.0 | (b) Remove in 2.0.0 with a migration row, as 1.0.0 did |
-| Q6 | Judges of the blind comparison | Owner, Codex and a fresh `ds-design-auditor`; the majority decides | (b) Two agents only. (c) The owner alone |
+| Q6 | Judges of the blind comparison | Owner, Codex and a fresh `ds-design-auditor`; the majority decides | (b) Codex and a fresh `ds-design-auditor` only. (c) The owner alone |
 | Q7 | Product-type templates of K-08 | Four neutral recipes built from the twelve patterns; no market-specific cards | (b) One full template set per product type |
 | Q8 | Screen readers and real devices (K-08) | VoiceOver and TalkBack on one form, one dialog and one data grid are a release condition. The owner provides the devices | (b) Not a condition; recorded as not covered |
 | Q9 | Four round-1 decisions of 1.0.0 (PRB-DS-019) | Keep all four | (b) Reopen named ones |
@@ -49,7 +49,7 @@ The recommendation is option (a) in every row. "Approve all with (a)" is a compl
 | Q1 (c) | Nine patterns, the scores of task A4.4 and the batches no longer fit | No: a revised request first |
 | Q2 (b) | 6.1 item 1 reads: no blocker, major or high finding open; each open minor finding is in the release notes with a reason | Yes |
 | Q3 (b) | ADR-0022 is rewritten with files, versions and licences of the other pair; C-2 and C-5 change | No: a revised ADR first |
-| Q4 (b) | ADR-0024 names Plot 0.6.19. The same acceptance list applies | Yes |
+| Q4 (b) | ADR-0024 is rewritten for Plot 0.6.19: rules, test page, size measurement and licence files. The limits and the accessibility checks stay the same | Batch 1 yes; B2.4 only after the revised ADR |
 | Q4 (c) | As Q1 (b) for B2.4, with the exception to D-RD-500 named in the `PD` entry | Yes |
 | Q5 (b) | 4.1 and 4.2 no longer fit | No: a revised request first |
 | Q6 (b) | A pair is lost when one agent prefers the reference and the other does not prefer our page. When the two prefer different pages, the owner decides that pair | Yes |
@@ -152,11 +152,11 @@ Token names: [ADR-0023](../adr/ADR-0023-ak-default-motion-and-chart-tokens.md). 
 
 ### 3.8 Client themes
 
-A theme sets token values in five groups and nothing else: colour, type, radius, spacing, motion level. A change of component structure needs a change request to AK Default.
+A theme has these properties and no others: token values for colour, type and radius; the spacing value; the motion level; and one switch, motif on or off. The last three choose between variants that AK Default ships, so none of them changes component structure. Any other change needs a change request to AK Default. The theme check rejects an unknown property.
 
 - **Spacing** is a new slot with three values: `compact`, `regular` (default), `generous`. It scales only `space-stack-*` and `space-section-*`. Control heights and touch targets never change.
-- **Motion**: the level replaces `brand.motion.personality`. Mapping: `calm-precise` to `standard`, `brisk` to `quiet`, `expressive` to `expressive`.
-- **Motif** (hairlines and markers) is structure. A theme may switch it off; a different motif needs a change request.
+- **Motion**: the theme names the highest level that the product may use. The page type still limits it: Admin at most `quiet`, product pages and APP at most `standard`, marketing pages up to `expressive` (3.4). A theme with `expressive` therefore never makes a settings page expressive. The level replaces `brand.motion.personality`. Mapping: `calm-precise` to `standard`, `brisk` to `quiet`, `expressive` to `expressive`.
+- **Motif** (hairlines and markers): on by default. A different motif needs a change request.
 
 Proof: two demo themes (the existing aubergine one and a second one with other typefaces and spacing) render all twelve patterns and pass the contrast gate in four modes with no component CSS.
 
@@ -291,9 +291,9 @@ Method:
    - Every pattern is paired with every reference product that has a matching capture in the A4.2 record.
    - Each match gives one pair per viewport that was captured (1440 and 390 px). The first screen is compared, in light mode, in Arabic when the reference has an Arabic page, otherwise in English.
    - Detail has two cards. Each one is paired on its own.
-   - A broken capture is taken again before the list is committed. If that fails, the row stays, with the reason.
-   - A pattern with no match goes to the owner, whose answer is written in the list. It does not pass by default.
-   - The comparison is complete only when every pair in the list has a result.
+   - The list first names every pair that is expected: pattern, product, card and viewport. A broken capture is taken again before the list is committed.
+   - An expected pair whose capture is missing or unusable goes to the owner, and so does a pattern with no match. The owner's answer is written in the list. Neither passes by default.
+   - The comparison is complete only when every expected pair has a result or an exception that the owner approved by name.
 2. **Blinding.** Same viewport, mode and language where the reference allows it. Names and logos are masked on both sides. Order is random; a key file holds the mapping and is opened after the votes.
 3. **Judges.** The owner, Codex and a fresh `ds-design-auditor`. Question: "Which screen does this job better, and looks more finished?" Answers: A, B or equal, with one reason. Each agent votes twice with the sides swapped; contradicting votes count as equal.
 4. **Pass rule.** A pattern loses a pair when at least two of three judges prefer the reference. Every other result is no loss. One lost pair fails the pattern; it is improved and compared again on a new candidate, with fresh agent contexts.
@@ -316,12 +316,13 @@ The transforms take a brand layer and the files of a 1.0.1 product as input. Tes
 
 | Case | Expected result |
 |---|---|
-| Brand layer with each of the three `personality` values | The level of 3.8 |
+| Brand layer with each of the three `personality` values | The level of 3.8. With `expressive`, a sample with a landing page and an admin settings page runs the settings page at `quiet` |
 | A deprecated token name in CSS, TypeScript or DTCG | The new name; the value is equal |
 | Settings, comments and tokens that the migration does not know | Unchanged, byte for byte |
 | An unknown `personality` value, or a file that cannot be read | The run stops with the file and the line; no file is written |
-| A second run on the result | No difference |
-| Recovery | The tool refuses a folder with uncommitted changes, so `git restore` returns the old state. It has a mode that only prints the changes |
+| A second run, after the first result was committed | The run completes, and there is no difference |
+| A folder with uncommitted changes | The tool refuses and writes nothing |
+| Recovery | Because of that rule, `git restore` returns the old state. It has a mode that only prints the changes |
 
 ## 7. Assumptions about phase B
 

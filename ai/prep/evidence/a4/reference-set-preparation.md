@@ -26,7 +26,7 @@ Source of the list: D-RD-506. Use: the blind comparison of CR-031, section 6.3.
 
 One row per capture, in `ai/prep/evidence/a4/reference-record.md`:
 
-- ID `REF-<product>-<nn>`, product, page address, pattern. The address is written without query string and fragment, because a redirect can add session or tracking values. A parameter stays only when the page cannot be opened without it, and then its value is checked by hand
+- ID `REF-<product>-<nn>`, product, page address, pattern. The address is the stable public entry address, not the one after a redirect, and has no query string, fragment or user name. An address that carries a session, a signature or an access value in any part, the path included, is never recorded; the row then says how to reach the page from the entry address
 - Date and time in UTC, who captured it
 - Viewport, scale, language, direction, light or dark
 - Source type: live page, public demo, or image published by the vendor
@@ -57,7 +57,7 @@ The repository is public, and the screens belong to other companies.
 - An agent that judges the comparison receives only the masked images it needs. The images may go only to the judges that the owner's recorded answer to Q6 of CR-031 names. This file gives no permission. With an answer of owner only, no image goes to an agent for judging. A replacement judge needs a new owner decision.
 - The owner keeps the images until the closure report of phase A (A4.7) is signed off, then decides whether to delete them. The hashes stay.
 
-Check before every commit of A4.2: `git status --short` shows no image file, `git diff --cached --stat` lists only Markdown files, and a search for `?` and `#` in the addresses of the record finds only checked values.
+Check before every commit of A4.2: `git status --short` shows no image file, `git diff --cached --stat` lists only Markdown files, and every address of the record was read in full against the rule in section 2.
 
 ## 5. Done when
 

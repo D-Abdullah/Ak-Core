@@ -27,7 +27,7 @@ Only two options are serious, so there is no weighted matrix (`AK-CORE.md` 7.3).
 
 Proposed: **option A**. Values below are starting points; batch 1 tunes them. Every new token gets a real user in the same batch, because an unused token fails the build.
 
-**Motion level** is a modifier, like density, not a token. It is set with `data-ak-motion="quiet|standard|expressive"` and, in DTCG, with a resolver modifier named `motion`. The levels change the values of these semantic tokens:
+**Motion level** is a modifier, like density, not a token. The theme names the highest level and the page type limits it (CR-031, 3.8). It is set with `data-ak-motion="quiet|standard|expressive"` and, in DTCG, with a resolver modifier named `motion`. The levels change the values of these semantic tokens:
 
 | Token | `quiet` | `standard` | `expressive` | Use |
 |---|---|---|---|---|
