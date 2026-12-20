@@ -1,6 +1,6 @@
 # AK-PREP Handoff
 
-## Current state (2026-12-20 14:00Z, Phase A, end of the night work, PD-033)
+## Current state (2026-12-20 16:30Z, Phase A, end of the night work, PD-033)
 
 Read this block first. Everything below it is history, kept as it was written.
 
@@ -16,26 +16,33 @@ and open the pull requests in this order; each one is stacked on the one above i
 | 5 | `agent/claude/a4-cr-031` | CR-031, ADR-0022 to ADR-0024 (A4.1), preparation of A4.2 | Ready, needs decisions |
 | 6 | `agent/claude/a1-cr-029` | CR-029, the structure change request (A1.6) | Ready, needs a decision |
 | 7 | `agent/claude/phase-a-state` | This file, `STATUS.md`, the decision log, the commit map | Ready |
-| 8 | `agent/claude/ak-default-1.0.1` | Release candidate 1.0.1 (A3.1 to A3.7) | **Not ready:** round 3 left findings |
+| 8 | `agent/claude/ak-default-1.0.1` | Release candidate 1.0.1 (A3.1 to A3.7) | **Not ready:** waits for question 1 and the final gate on Node 24.23.0 |
+
+Branch 8 is based on branch 6, beside branch 7.
 
 **AK Default 1.0.1.** Review rounds gave 134, 96 and 71 findings (duplicates counted). Round 3 was the last one. PD-031 says: stop and ask.
-Of the 71, 32 concern the product (cards, CSS, exports, kits, documents) and 39 concern build gates, the QA runner and tools that could
-miss a fault; none of the 39 names a defect that a user of the design system meets. All 11 findings that Codex calls a blocker are in the product part. Fixes for
-the product part are in work on `agent/claude/ak-default-1.0.1-fix3` and `...-fix3-platforms`; they are needed with every answer.
-Reports: `ai/prep/reviews/ak-default-1.0.1-r3-*` and `ai/prep/evidence/ds-1.0.1/round-3/` on the candidate branch.
+
+| Part of round 3 | Findings | State |
+|---|---|---|
+| Product: cards, CSS, exports, kits, documents. All 11 that Codex calls a blocker | 32 | `IMPLEMENTED`. A second model reviewed the fixes (7 findings, all closed) and then the changed parts (none) |
+| Build gates, QA runner and tools that could miss a fault. None names a fault of the product | 39 | **Open**, question 1. List: `ai/prep/reviews/triage-ak-default-1.0.1-r3-checks.md` on that branch |
+
+Runs on the corrected candidate `0d45f0c`: the full gate is `DRAFT-PASS` (112 cards, 0 findings; a draft because of Node 24.16.0), the negative tests are
+`overall=PASS`. Evidence: `ai/prep/evidence/ds-1.0.1/round-3-fixes/` on that branch.
 
 **Questions for the owner**, recommendation first:
 
 | # | Question | Options |
 |---|---|---|
-| 1 | Closing rule of 1.0.1 after round 3 | (a) fix the product part, one review of the changed parts, and move the 39 check findings to a register that closes before the 2.0 gate; (b) fix all 71 and run a fourth full round; (c) skip 1.0.1 and go to 2.0 |
+| 1 | Closing rule of 1.0.1 after round 3 | (a) release with the product part fixed, as it is now, and move the 39 check findings to a register that closes before the 2.0 gate; (b) fix the 39 too and run a fourth full round; (c) skip 1.0.1 and go to 2.0 |
 | 2 | CR-030 | (a), (b), (c) in its section 5; (a) recommended. With it: the exception of task A1.4 |
 | 3 | CR-029 | Recommended answer `1a, 2 all accepted, 3 yes` |
 | 4 | The 18 entries of A2.6, and CR-032, CR-033 | Recommended answers in `ai/prep/evidence/a2/decision-sheet.md` |
 | 5 | CR-034, and ADR-0025 (at task B5) | Accept as written; a virtual machine |
 | 6 | CR-031, questions Q1 to Q9 | (a) in each |
 | 7 | 1.0.1: calendar days narrower than 48 px on a narrow phone; a toast with an action that closes after 10 s; minimum browsers Chrome and Edge 123, Safari 17.5, Firefox 125 | Accept the documented exception; keep and decide in the next minor release; accept |
-| 8 | Target of K-07 | The gate of 1.0.1 replaces the run on the old tag (CONFLICT-PREP-025) |
+| 8 | The QA rule `touch-target-overlap` has the new name `target-overlap` without an alias, against the versioning rule | Allow this one exception: it names a check, not a token or class; or add an alias until 1.1.0 |
+| 9 | Target of K-07 | The gate of 1.0.1 replaces the run on the old tag (CONFLICT-PREP-025) |
 
 **Steps only the owner can do:** delete the token and register the signing key (A2.5); install Node 24.23.0 (the gate marks every
 result as a draft until then); say whether the change of `.claude/settings.json` of 2026-12-20 05:46Z is theirs: the whole `ask` list is gone, the
@@ -56,7 +63,7 @@ file is not committed and no agent work needs it.
 | 9 | Neighbours in the sequential chart ramp differ by at least 5 ΔE |
 | 10 | Each change request lists its own assumptions |
 
-**Next for the agent:** finish the product fixes of round 3, add them to the candidate, wait for question 1. After "اتمسح": push and open
+**Next for the agent:** wait for question 1; then the final build and gate on Node 24.23.0, `qa/results/latest.json` and `SHA256SUMS`. After "اتمسح": push and open
 pull requests 1 to 7. The setup test suite (`test-agent-setup.sh`) was not run after the rebase. It must run with an empty `HOME`
 under `/var/tmp`, never with the real one.
 

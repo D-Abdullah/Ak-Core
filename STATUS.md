@@ -1,6 +1,6 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-20 14:00Z (hand-written). **Source commit:** `main` at `45c547a` (pull request 8 merged).
+> **Last updated:** 2026-12-20 16:30Z (hand-written). **Source commit:** `main` at `45c547a` (pull request 8 merged).
 > This file is the one place to read after an absence. It is a view of the state records listed in section 8; it is
 > not a second source of truth. If it disagrees with a record, the record wins and this file is corrected.
 > Rules for this file: `docs/rd/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
@@ -23,7 +23,7 @@
 |---|---|---|
 | 0 | **First, task A2.5: delete the leaked personal access token** and read the security log of the account (PRB-SD-030); then register the SSH signing key on GitHub (BLK-002). Both wait for nothing | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5; `ai/prep/BLOCKERS.md` |
 | 1 | **Write "اتمسح" after the token is deleted.** Nothing is pushed before (PD-033). Then seven stacked pull requests open, the safe tidy first | Section 5 |
-| 2 | **Answer the eight questions of the night work.** The first one: how 1.0.1 closes, because the third review round still left findings (PD-031) | `ai/prep/HANDOFF.md`, "Current state" |
+| 2 | **Answer the nine questions of the night work.** The first one: how 1.0.1 closes, because 39 findings of the third review round, all on checks and tools, are still open (PD-031) | `ai/prep/HANDOFF.md`, "Current state" |
 | 3 | Install Node 24.23.0, the version in `.nvmrc`. Until then every design system gate is a draft | `ai/prep/HANDOFF.md` |
 
 ### Waiting for a client
