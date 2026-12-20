@@ -257,11 +257,13 @@ const TOUCH = `((onlyHit) => { const MIN = ${TOUCH_MIN}, APP = ${APP_MIN};
     if (thumbs.length === before) lost.push(e); });
   ${HIT}
   const name = (e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/)[0] : '') + ' "' + (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 24) + '"';
+  // neighbours of a joined group (split button, button group) share one border line through a negative margin of exactly that border width; only that line is no overlap
+  const joined = (e, o, w) => { const s = getComputedStyle(o), b = parseFloat(s.borderInlineStartWidth); return o.previousElementSibling === e && b > 0 && Math.abs(parseFloat(s.marginInlineStart) + b) < 0.1 && w <= b + 0.5; };
   const small = [], overlap = [], app = []; const H = els.map(hit);
   els.forEach((e, i) => { const h = H[i]; if ((h.R - h.L < MIN - 0.5 || h.B - h.T < MIN - 0.5)) small.push(name(e) + ' ' + Math.round(h.R - h.L) + 'x' + Math.round(h.B - h.T));
     if (e.closest('[data-ak-platform="app"]') && e.matches('.ak-btn, .ak-iconbtn, input, select, textarea, label, [role~=checkbox i], [role~=radio i], [role~=switch i]')) { const r = e.getBoundingClientRect(); if (r.width < APP - 0.5 || r.height < APP - 0.5) app.push(name(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
     for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o)) continue; // every pair of unrelated targets, two plain boxes included (1.0.1 audit, P2-17)
-      if (Math.min(h.R, g.R) - Math.max(h.L, g.L) > 0.5 && Math.min(h.B, g.B) - Math.max(h.T, g.T) > 0.5) overlap.push(name(e) + ' / ' + name(o)); } });
+      const w = Math.min(h.R, g.R) - Math.max(h.L, g.L); if (w > 0.5 && !joined(e, o, w) && Math.min(h.B, g.B) - Math.max(h.T, g.T) > 0.5) overlap.push(name(e) + ' / ' + name(o)); } });
   for (const t of thumbs) if (t.w < MIN - 0.5 || t.h < MIN - 0.5) small.push(name(t.e) + ' thumb ' + t.w + 'x' + t.h);
   return { checked: els.length + thumbs.length, lost: lost.map(name), small: small.slice(0, 5), nSmall: small.length, overlap: overlap.slice(0, 5), nOverlap: overlap.length, app: app.slice(0, 5), nApp: app.length }; })`;
 // Chromium keeps an invalid query's text (it just never matches), so each width query is parsed and its matchMedia() result compared with the
