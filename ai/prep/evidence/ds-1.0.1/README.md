@@ -9,6 +9,7 @@ full gate (A3.6), the independent reviews (A3.7) and the owner's approval (A3.8)
 | `negative-tests/` | Each check fires on a deliberately broken copy. Copy of the 1.0.0 set plus K1 to K3 (custom roles) and C1 to C3 (copy gate, "reserve"). `results/SUMMARY.txt` is the full run on the 1.0.1 tree; the lines with `@ ak-default-v1.0.0` show that the old version missed them |
 | `k06-audit/` | The two card audits, unchanged, and `triage.md` with the answer to each of the 78 findings |
 | `r1-source/` | Checks of the round-1 fixes in source, CSS and tools; its `README.md` says what did not run. The other folders and files here are from before round 1 |
+| `r2-source/` | Checks of the round-2 fixes in source, CSS and documents |
 | `focused-qa/` | QA runner on the 58 changed cards: four modes, three densities, both directions, 320 to 1280 px; Slider plural forms in the browser |
 | `build-twice.txt` | Two builds give the same files; the checksum list matches |
 | `typecheck.txt` | Strict typecheck of the build and the QA runner |

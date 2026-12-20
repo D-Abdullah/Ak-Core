@@ -1,0 +1,33 @@
+OK   light ltr xs: AM 1.2, LH 3, ON 2.1, OM 0.7, MW -0.9
+OK   light ltr sm: AM 2.6, LH 4.3, ON 2.1, OM 2, MW -0.8 | rgb(146, 210, 220) 0px 0px 0px 1px inset, rgb(254, 252, 251) 0px 0px 0px 1px
+OK   light ltr md: AM 3, LH 5.6, ON 3.1, OM 2.2, MW -0.8
+OK   light ltr lg: AM 5.2, LH 8.6, ON 5.2, OM 3.9, MW -0.7
+OK   light rtl xs: أ 7.7, ل 5.5, ع 6.3
+OK   light rtl sm: أ 10.3, ل 7.3, ع 8.4
+OK   light rtl md: أ 12.8, ل 9.1, ع 10.4
+OK   light rtl lg: أ 20.5, ل 14.5, ع 16.7
+OK   dark ltr xs: AM 1.2, LH 3, ON 2.1, OM 0.7, MW -0.9
+OK   dark ltr sm: AM 2.6, LH 4.3, ON 2.1, OM 2, MW -0.8 | rgb(35, 87, 95) 0px 0px 0px 1px inset, rgb(24, 22, 20) 0px 0px 0px 1px
+OK   dark ltr md: AM 3, LH 5.6, ON 3.1, OM 2.2, MW -0.8
+OK   dark ltr lg: AM 5.2, LH 8.6, ON 5.2, OM 3.9, MW -0.7
+OK   dark rtl xs: أ 7.7, ل 5.5, ع 6.3
+OK   dark rtl sm: أ 10.3, ل 7.3, ع 8.4
+OK   dark rtl md: أ 12.8, ل 9.1, ع 10.4
+OK   dark rtl lg: أ 20.5, ل 14.5, ع 16.7
+OK   hc ltr xs: AM 1.2, LH 3, ON 2.1, OM 0.7, MW -0.9
+OK   hc ltr sm: AM 2.6, LH 4.3, ON 2.1, OM 2, MW -0.8 | rgb(1, 53, 59) 0px 0px 0px 1px inset, rgb(254, 252, 251) 0px 0px 0px 2px
+OK   hc ltr md: AM 3, LH 5.6, ON 3.1, OM 2.2, MW -0.8
+OK   hc ltr lg: AM 5.2, LH 8.6, ON 5.2, OM 3.9, MW -0.7
+OK   hc rtl xs: أ 7.7, ل 5.5, ع 6.3
+OK   hc rtl sm: أ 10.3, ل 7.3, ع 8.4
+OK   hc rtl md: أ 12.8, ل 9.1, ع 10.4
+OK   hc rtl lg: أ 20.5, ل 14.5, ع 16.7
+OK   hc-dark ltr xs: AM 1.2, LH 3, ON 2.1, OM 0.7, MW -0.9
+OK   hc-dark ltr sm: AM 2.6, LH 4.3, ON 2.1, OM 2, MW -0.8 | rgb(212, 239, 244) 0px 0px 0px 1px inset, rgb(17, 16, 14) 0px 0px 0px 2px
+OK   hc-dark ltr md: AM 3, LH 5.6, ON 3.1, OM 2.2, MW -0.8
+OK   hc-dark ltr lg: AM 5.2, LH 8.6, ON 5.2, OM 3.9, MW -0.7
+OK   hc-dark rtl xs: أ 7.7, ل 5.5, ع 6.3
+OK   hc-dark rtl sm: أ 10.3, ل 7.3, ع 8.4
+OK   hc-dark rtl md: أ 12.8, ل 9.1, ع 10.4
+OK   hc-dark rtl lg: أ 20.5, ل 14.5, ع 16.7
+0 of 32 with cut initials
