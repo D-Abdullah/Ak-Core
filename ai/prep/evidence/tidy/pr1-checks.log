@@ -1,32 +1,21 @@
 == time and commit
-2026-12-20T05:02:29Z
-7809b9d1b380618a3d331e7f5613eca9dd86ca5a
-== staged on top of the commit
-M	STATUS.md
-M	ai/prep/BLOCKERS.md
-M	ai/prep/DECISIONS.md
-M	ai/prep/HANDOFF.md
-A	ai/prep/evidence/tidy/pr1-checks.md
-A	ai/prep/reviews/codex-review-20261220T045357Z-207366.json
-A	ai/prep/reviews/codex-review-20261220T045358Z-207720.json
-A	ai/prep/reviews/codex-review-20261220T045400Z-208625.json
-A	ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md
-== reference checker
-{"files":290,"links":246,"brokenLinks":0,"idsDefined":632,"idReferences":4226,"unresolvedIdReferences":180,"exampleReferencesExempted":11,"unresolvedIds":42,"backtickPaths":3214,"backtickPathsMissing":1564}
+2026-12-20T05:10:36Z
+9182432c4d1f83de7fe3bdb1a9fb1b255d0c20f2
+== uncommitted files
+== reference checker, clean copy of the tracked files
+{"files":289,"links":255,"brokenLinks":0,"idsDefined":632,"idReferences":4226,"unresolvedIdReferences":180,"exampleReferencesExempted":11,"unresolvedIds":42,"backtickPaths":3178,"backtickPathsMissing":1570}
 exit 0
 == hook tests
 hook tests: 207 passed, 0 failed
 == validator tests
-✔ ordinary code and prose pass (89.949614ms)
-✔ an unknown base or argument is an error, never a pass (155.228543ms)
-ℹ tests 25
-ℹ pass 25
+ℹ tests 36
+ℹ pass 36
 ℹ fail 0
 == secret scan
-{"filesScanned":1496,"binarySkipped":0,"commitsScanned":4,"knownFakes":3,"findings":0}
+{"filesScanned":1498,"stagedScanned":0,"commitsScanned":7,"knownFakes":3,"findings":0}
 exit 0
-== AK Default checksums
-exit 0
+== AK Default
+checksums exit 0
 == removed files
 D	ai/prep/evidence/codex-selftest/run-1/runs/codex-review-20261208T153504Z-361295.json
 D	ai/prep/evidence/codex-selftest/run-1/runs/codex-review-20261208T153536Z-363555.json
@@ -59,7 +48,7 @@ D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T010543Z-11470.json
 D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T015057Z-516477.json
 D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T015146Z-518798.json
 D	ai/prep/evidence/codex-selftest/runs/codex-review-20261219T015152Z-519914.json
-== twins
+== twins of the removed files
 run-1/reviews/codex-review-20261208T153504Z-361295.json: OK
 run-1/reviews/codex-review-20261208T153536Z-363555.json: OK
 run-1/reviews/codex-review-20261208T153551Z-364931.json: OK
@@ -91,3 +80,7 @@ reviews/codex-review-20261219T010543Z-11470.json: OK
 reviews/codex-review-20261219T015057Z-516477.json: OK
 reviews/codex-review-20261219T015146Z-518798.json: OK
 reviews/codex-review-20261219T015152Z-519914.json: OK
+== tracked files that cite a removed path
+ai/prep/evidence/tidy/baseline-manifest.txt
+ai/prep/evidence/tidy/pr1-checks.log
+ai/prep/evidence/tidy/removal-list.md
