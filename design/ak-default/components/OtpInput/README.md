@@ -2,7 +2,7 @@ One input for a one-time code, styled as spaced digits. SMS autofill and paste w
 
 - **Use it for:** Phone or email verification, 2-step sign-in.
 - **Don't use it for:** Separate boxes per digit (break paste, autofill and screen readers).
-- **Platforms:** all · **ARIA pattern:** group of textboxes, autocomplete=one-time-code · **Angular:** native inputs · **React Native:** TextInput (textContentType oneTimeCode)
+- **Platforms:** all · **ARIA pattern:** textbox (one input, autocomplete=one-time-code) · **Angular:** one native <input>, digits spaced by CSS · **React Native:** one TextInput (textContentType oneTimeCode)
 
 **Variants**
 

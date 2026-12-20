@@ -2,6 +2,7 @@ Original 24-grid line icon set (1.5 stroke, round caps), drawn for AK Default. I
 
 - **Use it for:** Reinforce a label, or name an IconButton.
 - **Don't use it for:** Decoration without meaning; replacing words in primary actions.
+- **Platforms:** all · **ARIA pattern:** presentational (aria-hidden) · **Angular:** standalone component, inline SVG · **React Native:** react-native-svg
 
 **Variants**
 

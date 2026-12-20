@@ -34,7 +34,6 @@
   - region "أول استخدام":
     - paragraph: أول استخدام
     - heading "الطلبات" [level=2]
-    - button "طلب جديد"
     - heading "لا توجد طلبات بعد" [level=3]
     - paragraph: عندما يرسل أحد طلبًا أو تضيف طلبًا يدويًا، يظهر هنا مع حالته وموعد استحقاقه.
     - button "إضافة طلب"
@@ -118,7 +117,6 @@
   - region "First use":
     - paragraph: First use
     - heading "Requests" [level=2]
-    - button "New request"
     - heading "No requests yet" [level=3]
     - paragraph: When someone sends a request or you add one by hand, it shows here with its status and due date.
     - button "Add a request"

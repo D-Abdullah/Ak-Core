@@ -34,4 +34,4 @@ Navigates to another page or resource.
 **Do:** Keep underline — color is never the only cue.  
 **Don't:** "Click here". Links styled as buttons for actions.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-hairline`, `--border-width-strong`, `--color-text-inverse`, `--color-text-link`, `--color-text-link-hover`, `--font-weight-medium`, `--font-weight-regular`, `--size-icon-sm`, `--size-underline-offset`, `--space-inline-xs`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-hairline`, `--border-width-strong`, `--color-text-inverse`, `--color-text-link`, `--color-text-link-hover`, `--font-weight-medium`, `--font-weight-regular`, `--size-icon-sm`, `--size-target-pointer`, `--size-underline-offset`, `--space-inline-xs`

@@ -3,13 +3,13 @@
   - heading "الخطط" [level=2]
   - group "عدد الطلبات":
     - text: عدد الطلبات
-    - radio "حتى 150" [checked]
-    - text: حتى 150
-    - radio "حتى 400"
-    - text: حتى 400
+    - radio "حتى 150 طلبًا" [checked]
+    - text: حتى 150 طلبًا
+    - radio "حتى 400 طلب"
+    - text: حتى 400 طلب
   - region "مقارنة الخطط":
-    - table "مقارنة الخطط لحتى 150 طلبًا":
-      - caption: مقارنة الخطط لحتى 150 طلبًا
+    - table "مقارنة الخطط لما يصل إلى 150 طلبًا":
+      - caption: مقارنة الخطط لما يصل إلى 150 طلبًا
       - rowgroup:
         - row "الأساسية ‏280 ¤ للطلب القياسية الأكثر اختيارًا ‏450 ¤ للطلب المتقدمة ‏720 ¤ للطلب":
           - cell
@@ -50,8 +50,8 @@
   - heading "Plans" [level=2]
   - group "Request volume":
     - text: Request volume
-    - radio "Up to 150" [checked]
-    - text: Up to 150
+    - radio "Up to 150 requests" [checked]
+    - text: Up to 150 requests
     - radio "Up to 400"
     - text: Up to 400
   - region "Plan comparison":

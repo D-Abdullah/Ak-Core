@@ -2,7 +2,7 @@ Admin data grid built on Table: toolbar, sticky first column (exactly 200 px; fr
 
 - **Use it for:** Managing many records.
 - **Don't use it for:** Fewer than ~10 rows or read-only summaries (Table, List).
-- **Platforms:** Admin · **ARIA pattern:** grid · **Angular:** @angular/aria grid + CDK table, virtual scroll · **React Native:** —
+- **Platforms:** Admin · **ARIA pattern:** table (Tab moves between controls; cell navigation with role=grid is DataGridAdvanced) · **Angular:** CDK table, virtual scroll · **React Native:** —
 
 **Variants**
 

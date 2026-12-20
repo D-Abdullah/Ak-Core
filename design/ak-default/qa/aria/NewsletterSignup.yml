@@ -2,7 +2,7 @@
   - paragraph: الاشتراك في النشرة
   - heading "تحديثات المنتج وأدلة جديدة، مرة في الشهر" [level=3]
   - text: البريد الإلكتروني
-  - textbox "البريد الإلكتروني" [invalid]: name@example
+  - textbox "البريد الإلكتروني" [invalid]: name@
   - button "اشترك"
   - paragraph: أكمل عنوان البريد (مثل name@example.com)
   - paragraph: يمكنك إلغاء الاشتراك من أي رسالة. لن نشارك بريدك.
@@ -11,7 +11,7 @@
   - paragraph: Newsletter signup
   - heading "Product updates and new guides, once a month" [level=3]
   - text: Email address
-  - textbox "Email address" [invalid]: name@example
+  - textbox "Email address" [invalid]: name@
   - button "Subscribe"
   - paragraph: Complete the email address (like name@example.com)
   - paragraph: Unsubscribe from any email. We never share your address.

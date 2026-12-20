@@ -6,7 +6,7 @@
   - textbox "اسم الشركة (اختياري)"
   - paragraph: يظهر على الفاتورة فقط
   - text: البريد الإلكتروني
-  - textbox "البريد الإلكتروني" [invalid]: name@example
+  - textbox "البريد الإلكتروني" [invalid]: name@
   - paragraph: أكمل نطاق البريد، مثل name@example.com
   - text: ملاحظة للمراجع
   - textbox "ملاحظة للمراجع": نحتاج نسخة بخط كبير من التقرير لعضو ضعيف البصر.
@@ -19,7 +19,7 @@
   - textbox "Company name (optional)"
   - paragraph: Shown on the invoice only
   - text: Email
-  - textbox "Email" [invalid]: name@example
+  - textbox "Email" [invalid]: name@
   - paragraph: Add the domain, for example name@example.com
   - text: Note to the reviewer
   - textbox "Note to the reviewer": We need a large-print copy of the report for a member with low vision.

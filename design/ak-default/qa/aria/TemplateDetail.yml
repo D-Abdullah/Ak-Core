@@ -18,10 +18,10 @@
     - list "صور المستند":
       - listitem:
         - figure:
-          - button "فتح الصورة 1 من 24"
+          - 'button "فتح الصورة 1 من 24: الغلاف"'
       - listitem:
         - figure:
-          - button "فتح الصورة 2 من 24"
+          - 'button "فتح الصورة 2 من 24: ملخص الأرقام"'
     - term: المشروع
     - definition: مشروع أطلس
     - term: المالك
@@ -55,10 +55,10 @@
     - list "Document images":
       - listitem:
         - figure:
-          - button "Open image 1 of 24"
+          - 'button "Open image 1 of 24: cover"'
       - listitem:
         - figure:
-          - button "Open image 2 of 24"
+          - 'button "Open image 2 of 24: summary of figures"'
     - term: Project
     - definition: Project Atlas
     - term: Owner

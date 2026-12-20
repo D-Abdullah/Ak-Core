@@ -13,7 +13,7 @@
   </div></section>
   <section class="ak-shell body-sm" aria-labelledby="{{id:h2}}"><div class="ak-shell__main">
     <p class="pv-title overline" id="{{id:h2}}">{{t:أول استخدام|First use}}</p>
-    <div class="ak-pagehead"><div><h2 class="heading-lg">{{t:الطلبات|Requests}}</h2></div><div class="ak-pagehead__actions"><button class="ak-btn" data-variant="secondary">{{icon:plus}}<span>{{t:طلب جديد|New request}}</span></button></div></div>
+    <div class="ak-pagehead"><div><h2 class="heading-lg">{{t:الطلبات|Requests}}</h2></div></div>
     <div class="ak-state" data-ak-component="EmptyState" data-ak-variant="first-use"><span class="ak-state__art" aria-hidden="true">{{icon:ticket}}</span><h3 class="heading-md">{{t:لا توجد طلبات بعد|No requests yet}}</h3><p class="body-sm">{{t:عندما يرسل أحد طلبًا أو تضيف طلبًا يدويًا، يظهر هنا مع حالته وموعد استحقاقه.|When someone sends a request or you add one by hand, it shows here with its status and due date.}}</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary">{{icon:plus}}<span>{{t:إضافة طلب|Add a request}}</span></button></div></div>
   </div></section>
   <section class="ak-shell body-sm" aria-labelledby="{{id:h3}}"><div class="ak-shell__main">

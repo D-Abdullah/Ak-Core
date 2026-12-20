@@ -19,6 +19,8 @@
     - alert:
       - strong: تعذّر التأكد من إرسال طلبك
       - paragraph: لم يرد الخادم في الوقت المحدد. إجاباتك ما زالت في النموذج. راجع صفحة الطلبات قبل إعادة المحاولة.
+      - link "مراجعة الطلبات":
+        - /url: "#"
       - button "إعادة المحاولة"
       - button "حفظ كمسودة"
   - region "تغيّر المستند":
@@ -68,6 +70,8 @@
     - alert:
       - strong: We couldn't confirm your request was sent
       - paragraph: The server didn't respond in time. Your answers are still in the form. Check the Requests page before you try again.
+      - link "Check requests":
+        - /url: "#"
       - button "Try again"
       - button "Save as draft"
   - region "Document changed":
