@@ -80,21 +80,7 @@ Proposed release bar for 1.0.0: total ≥ 85, no open serious or critical axe fi
 
 > Historical record of 2026-12-04 (internal version 0.11.0, then called 1.0.0). It was answered by the audits in sections 7 and later. It is not an active task for a reader, a reviewer or an agent.
 
-```
-## HANDOFF → Codex
-Objective: Independent post-release audit of AK Default 1.0.0 (released 2026-12-04 on a self-assessment).
-Context: Brand-neutral bilingual design system (DTCG 2025.10 tokens, reference CSS, 101 preview cards). Author self-score 88/100 (governance/qa-report.md).
-Inputs and sources: exports/dtcg/*, exports/ak-default.css, exports/ak-components.css, components/*/preview.html + README.md, governance/governance.md, governance/qa-report.md, source/build.ts.
-Constraints and non-goals: Do not change token values to pass checks; no new components; findings only, with file + selector + rule.
-Acceptance criteria (testable):
-  1. `node source/build.ts` exits 0 on Node 22.
-  2. axe-core 4.10.x (wcag2a…wcag22aa) on every preview in 4 modes: 0 serious/critical outside governance/qa-report.md §3.
-  3. Keyboard: every focus stop shows a visible indicator; no focus trap outside dialogs.
-  4. Each scorecard line in §4 confirmed or re-scored with evidence.
-Risks: Static previews cannot prove composite-widget keyboard behaviour; screen-reader output untested.
-Open questions: none.
-Decisions needed from me: which findings ship as 1.0.x patches and which wait for 1.1.0.
-```
+The author asked for an independent audit of that version: build, axe in four modes, keyboard walk, and each line of the scorecard in section 4. The text of the request is in the release tag `ak-default-v1.0.0` (this file, section 6); it is not repeated here, so that no tool takes it for a request.
 
 ## 7. Independent audit 1 and 1.0.1 (2026-12-04)
 
@@ -636,6 +622,7 @@ Date: 2026-12-20. Author: Claude (plan task A3). Status: IMPLEMENTED; a release 
 | Review round 2, source, CSS and documents | 59 findings, 58 fixed, 1 waits for the owner (width of calendar days on a narrow phone). The fixes are not yet reviewed | `ai/prep/reviews/triage-ak-default-1.0.1-r2-source.md` |
 | Review round 2, platform kits | 13 findings, 12 fixed, 1 waits for the owner (time of a toast with an action). The fixes are not yet reviewed; no device was used | `ai/prep/reviews/triage-ak-default-1.0.1-r2-platforms.md` |
 | Review round 2, QA runner | 24 findings, all fixed. The stricter runner then reported 28 findings on 5 cards; their causes are fixed and 8 of the 15 accepted entries are removed. The rule `touch-target-overlap` of section 15 is now `target-overlap` and covers all pairs of targets. The fixes are not yet reviewed | `ai/prep/reviews/triage-ak-default-1.0.1-r2-qa.md`, `qa/negative.test.ts` |
+| Review round 3, source, CSS, cards, exports and documents | 22 findings and one more from the platform work, all fixed; one renaming waits for the owner. The four accepted entries of ColorRoles are removed. The fixes are not yet reviewed | `ai/prep/reviews/triage-ak-default-1.0.1-r3-product.md` |
 
 **How many cards.** `node source/build.ts` builds **108 component previews** from `source/previews/*.html.tpl`. The QA runner checks every `components/*/preview.html`: these 108 and the 4 foundation cards written by hand (ColorRoles, Cover, DataViz, TypeSpecimen), so **112 QA cards**. Older lines in this report that say 111 pages are from before TemplateDocument was added.
 
