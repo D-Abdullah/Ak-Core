@@ -148,10 +148,21 @@ const CONTAIN = `(() => { const bad = []; const vis = (e) => { const r = e.getBo
       for (const c of e.children) { const cs = getComputedStyle(c); if (!vis(c) || c.closest('.ak-sr-only') || /absolute|fixed/.test(cs.position) || cs.transform !== 'none' || parseFloat(cs.marginLeft) < 0 || parseFloat(cs.marginRight) < 0) continue; // a negative margin is a designed outdent (optical alignment of icon buttons)
         const q = c.getBoundingClientRect(); if (q.right > r.right + 1 || q.left < r.left - 1) { bad.push('escapes ' + name(e) + ': ' + name(c)); break; } } } }
   return { bad: [...new Set(bad)].slice(0, 8), ellipsis }; })()`;
-const TARGET_SEL = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=option], [role=switch], [role=checkbox], [role=radio], [role=link], [role=menuitem], [tabindex="0"]';
+// Interactive ARIA roles (1.0.1, K-01): the widget roles of WAI-ARIA 1.2 (section 5.3.2), shared by the target, hover/pressed and active-descendant checks.
+// A custom-role element is a pointer target whether or not it is focusable, so these roles count without a tabindex:
+const WIDGET_ROLES = ['button', 'checkbox', 'combobox', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'radio', 'scrollbar', 'searchbox', 'slider', 'spinbutton', 'switch', 'tab', 'textbox', 'treeitem'];
+// These roles are interactive only sometimes: a grid cell, header or row when it is a focus stop (any tabindex: roving focus uses -1), selectable or the
+// active cell; a separator when it is a splitter (focusable or with a value). A plain one is static content and is not measured.
+const CELLS = ['[role=gridcell]', '[role=columnheader]', '[role=rowheader]', '[role=row]', 'td', 'th'].map((x) => `${x}:is([tabindex], [aria-selected], [data-active])`);
+const ROLE_SEL = [...WIDGET_ROLES.map((r) => `[role=${r}]`), ...CELLS, '[role=separator]:is([tabindex], [aria-valuenow])'].join(', ');
+// Not listed on purpose: progressbar (read-only), tabpanel (content), and the composites grid, listbox, menu, menubar, radiogroup, tablist, tree and
+// treegrid (containers: their items are the targets). Any of them with tabindex="0" is still measured by the last selector.
+const TARGET_SEL = `a[href], button, input:not([type=hidden]), select, textarea, summary, ${ROLE_SEL}, [tabindex="0"]`;
+// A tree item that owns a group is measured by its own row (its first child that is not the group): the item's box also holds its children and would hide a small row
+const TREE_ROW = `if (e.matches('[role=treeitem]') && e.querySelector('[role=group]')) return [...e.children].find((c) => !c.matches('[role=group]')) || e;`;
 // Round 1 (D-10, Codex P2-02): a checkbox or radio with a label is measured by its label (the visible target), not skipped. The mapping runs before the
 // opacity filter, so an input hidden with opacity 0 (segmented control, rating) is measured by its visible label in TARGETS and TOUCH (D-10 round-5 review fixes, Codex R-02)
-const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label') || (e.labels && e.labels[0]); if (l) return l; } return e; };
+const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label') || (e.labels && e.labels[0]); if (l) return l; } ${TREE_ROW} return e; };
   const els = [...new Set([...document.querySelectorAll('${TARGET_SEL}')].map(box))];
   return els.filter((e) => {
   const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; if (r.width >= 24 && r.height >= 24) return false;
@@ -165,7 +176,7 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
 // area >= the touch minimum on every surface and no two hit areas of unrelated targets overlap; inside data-ak-platform="app" controls are >= the APP control size.
 const TOUCH = `((onlyHit) => { const px = (v) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0;
   const MIN = px('--size-target-touch'), APP = px('--size-control-touch');
-  const box = (e) => { if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label') || (e.labels && e.labels[0]); if (l) return l; } return e; };
+  const box = (e) => { if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label') || (e.labels && e.labels[0]); if (l) return l; } ${TREE_ROW} return e; };
   const els = [...new Set([...document.querySelectorAll('${TARGET_SEL}')].map(box))].filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
     return r.width && r.height && !e.closest('.ak-sr-only, [aria-hidden="true"], [inert]') && s.opacity !== '0' && s.visibility !== 'hidden' && s.pointerEvents !== 'none'
       && !(e.matches('a') && s.display === 'inline' && e.parentElement && e.parentElement.textContent.trim().length > e.textContent.trim().length) // inline links inside a sentence are exempt (WCAG 2.5.8)
@@ -221,12 +232,15 @@ const TEXT_SPACING = `* { line-height: 1.5 !important; letter-spacing: 0.12em !i
 // Hover and pressed contrast (0.15.0, round 8): every text node (opacity composited) or, for icon-only controls, the icon against the composited
 // background, in the hover and pressed end states. Limits: ::before/::after text is not read; mousedown/pointerdown handlers do run (no click fires)
 // — a card that changes state on mousedown must reset it; background images are reported for review, not measured.
-const STATE_MARK = `(() => { const sel = 'button, a[href], [role=tab], [role=option], [role=menuitem], [role=button], summary, .ak-chip';
-  const all = [...document.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('.ak-sr-only, [aria-hidden="true"]') && !e.matches(':disabled, [aria-disabled="true"]') && ((e.textContent || '').trim() || e.querySelector('svg')); });
+// 1.0.1 (K-01): every interactive role (ROLE_SEL) is sampled after the native controls, with its own 40 + one per signature, so no control sampled before is dropped.
+const STATE_MARK = `(() => { const row = (e) => { ${TREE_ROW} return e; };
+  const core = [...document.querySelectorAll('button, a[href], [role=tab], [role=option], [role=menuitem], [role=button], summary, .ak-chip')];
+  const more = [...new Set([...document.querySelectorAll('${ROLE_SEL}')].map(row))].filter((e) => !core.includes(e));
+  const shown = (els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('.ak-sr-only, [aria-hidden="true"]') && !e.matches(':disabled, [aria-disabled="true"]') && ((e.textContent || '').trim() || e.querySelector('svg')); });
   // first 40 in DOM order, then one more per distinct component/variant signature so later variants are not skipped (round 8, T-28)
   const sig = (e) => [e.tagName, e.className && e.className.baseVal === undefined ? e.className : '', e.getAttribute('data-variant'), e.getAttribute('role'), e.querySelector('svg') && !(e.textContent || '').trim() ? 'icon' : ''].join('|');
   const seen = new Set(); const pick = [];
-  all.forEach((e, k) => { const g = sig(e); if (k < 40 || !seen.has(g)) pick.push(e); seen.add(g); });
+  for (const els of [core, more]) shown(els).forEach((e, k) => { const g = sig(e); if (k < 40 || !seen.has(g)) pick.push(e); seen.add(g); });
   pick.forEach((e, i) => e.setAttribute('data-qa-s', String(i))); return pick.length; })()`;
 const STATE_RATIO = `((i) => { const e = document.querySelector('[data-qa-s="' + i + '"]'); if (!e) return null;
   const rgb = (c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const v = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v[3] ?? 1 }; };
@@ -286,12 +300,12 @@ const FROZEN = `(async () => { const bad = []; let n = 0;
       const b = c.getBoundingClientRect(); for (const s of sticky) { const a = s.getBoundingClientRect(); const ov = Math.min(a.right, b.right) - Math.max(a.left, b.left); if (ov > 1) bad.push((c.textContent || '').trim().slice(0, 24) + ' under frozen column by ' + Math.round(ov) + 'px'); }
       if (had === null) c.removeAttribute('tabindex'); c.blur(); } }
   return { n, bad: [...new Set(bad)].slice(0, 5) }; })()`;
-// Active descendant (D-10 round-4 review fixes, DD4-06): every element that an aria-activedescendant points to, and every [data-active] option,
-// tree item or grid cell, must carry data-active and paint a visible cue: with the attribute removed, at least 20 pixels change by >= 3:1
+// Active descendant (D-10 round-4 review fixes, DD4-06): every element that an aria-activedescendant points to, and every [data-active] element
+// with an interactive role (option, tree item, grid cell, menu item …; 1.0.1, K-01), must carry data-active and paint a visible cue: with the attribute removed, at least 20 pixels change by >= 3:1
 // (the same floor as a focus ring). Run in light and in forced colours, where background and box-shadow cues are dropped.
 const ACTIVE_MARK = `(() => { const set = new Set(), bad = [];
   document.querySelectorAll('[aria-activedescendant]').forEach((o) => { const t = document.getElementById(o.getAttribute('aria-activedescendant')); if (t) { set.add(t); if (!t.hasAttribute('data-active')) bad.push('#' + t.id + ' is the active descendant but has no data-active cue'); } });
-  document.querySelectorAll('[role=option][data-active], [role=treeitem][data-active], [role=gridcell][data-active], td[data-active]').forEach((t) => set.add(t));
+  document.querySelectorAll('${ROLE_SEL}').forEach((t) => { if (t.hasAttribute('data-active')) set.add(t); });
   const els = [...set].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.hasAttribute('data-active') && !e.closest('.ak-sr-only, [hidden]'); });
   els.forEach((e, i) => e.setAttribute('data-qa-a', String(i))); return { n: els.length, bad }; })()`;
 const active = async (pg: any, c: string, mode: string, dir = 'ltr') => {

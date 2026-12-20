@@ -1,0 +1,11 @@
+--- a/source/build.ts	2026-12-13 20:54:09.452469232 +0200
++++ b/source/build.ts	2026-12-13 20:54:09.452637277 +0200
+@@ -150,7 +150,7 @@
+ [data-ak-density="touch"] { ${densityVars('touch')} }
+ @media (max-width: 767px) { :is([data-ak-platform="web"], [data-ak-platform="admin"]):not([data-ak-density]) { ${densityVars('touch')} } }
+ [data-ak-density="default"] { ${densityVars('default')} }
+-[data-ak-platform="app"], [data-ak-platform="app"] [data-ak-density], [data-ak-platform="app"][data-ak-density] { ${densityVars('touch')} }
++[data-ak-platform="app"] { ${densityVars('touch')} }
+ /* ── modes ── */
+ [data-theme="light"], [data-theme="hc"] { color-scheme: light; }
+ [data-theme="dark"], [data-theme="hc-dark"] { color-scheme: dark; }

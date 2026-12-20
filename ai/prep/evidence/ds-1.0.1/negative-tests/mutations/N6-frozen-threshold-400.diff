@@ -1,0 +1,11 @@
+--- a/source/components.css	2026-12-13 20:54:09.440283673 +0200
++++ b/source/components.css	2026-12-13 20:54:09.440963948 +0200
+@@ -1187,7 +1187,7 @@
+ /* below 480 px a single 200 px frozen column leaves too little room for one cell (D-10 round-4 review fixes, DT4-01: at 400–410 px a status
+    cell was partly under it; the 400 px threshold was set from checks at 320 and 390 px only): the plain grid scrolls as a whole
+    (DataGridAdvanced keeps its 128 px frozen column, see below) */
+-@media (max-width: {bp-sm-down}) { .ak-grid:not([data-frozen="2"]) :is(th, td):first-child { position: static; inline-size: auto; min-inline-size: 0; max-inline-size: none; } .ak-table-wrap:has(> .ak-grid:not([data-frozen="2"])) { scroll-padding-inline-start: 0; } }
++@media (max-width: {bp-xs-down}) { .ak-grid:not([data-frozen="2"]) :is(th, td):first-child { position: static; inline-size: auto; min-inline-size: 0; max-inline-size: none; } .ak-table-wrap:has(> .ak-grid:not([data-frozen="2"])) { scroll-padding-inline-start: 0; } }
+ /* ── Advanced grid: frozen columns, groups, cell focus (role=grid) ── */
+ .ak-grid[data-frozen="2"], .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { --ak-grid-col1: var(--space-160); --ak-grid-col2: calc(var(--space-160) + var(--space-40)); --ak-grid-ring: calc(var(--focus-ring-offset) + var(--border-width-focus)); }
+ /* round 1 (D-10, DD-04) + round 2 (DD2-01): the frozen columns and the header row have exact sizes (content wraps inside them), and the scroll

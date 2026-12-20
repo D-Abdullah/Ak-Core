@@ -1,0 +1,10 @@
+--- a/source/previews/SplitButton.html.tpl
++++ b/source/previews/SplitButton.html.tpl
+@@ -10,6 +10,7 @@
+   <li role="none"><button class="ak-menuitem" role="menuitem">{{icon:receipt}}<span>{{t:إيصال ضريبي|Tax receipt}}</span></button></li>
+   <li role="none"><button class="ak-menuitem" role="menuitem" aria-disabled="true" aria-describedby="{{id:why}}">{{icon:mail}}<span class="ak-check__text"><span>{{t:إرسال إلى المحاسب|Email to accountant}}</span><span class="caption" id="{{id:why}}">{{t:أضف بريد المحاسب في الإعدادات|Add an accountant email in Settings}}</span></span></button></li>
+   <li role="separator" class="ak-menu__sep"></li>
++  <li role="none"><style>.ak-menuitem[role="menuitemcheckbox"]:hover span { color: var(--color-border-default); }</style><div class="ak-menuitem" role="menuitemcheckbox" aria-checked="false"><span>{{t:إظهار الشبكة|Show grid}}</span></div></li>
+   <li role="none"><button class="ak-menuitem" role="menuitem" data-destructive>{{icon:trash}}<span>{{t:حذف المسودة|Delete draft}}</span></button></li>
+ </ul>
+ <!--/PANEL-->
