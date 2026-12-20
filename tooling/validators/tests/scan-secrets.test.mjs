@@ -32,8 +32,10 @@ const FAKES = {
   'age identity': j('AGE-', 'SECRET-KEY-1', 'J'.repeat(58)),
 };
 
+// Inherited GIT_* variables would send the writes of a test into another repository.
+const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
 const git = (dir, ...a) => {
-  const r = spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8' });
+  const r = spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8', env });
   assert.equal(r.status, 0, r.stderr);
 };
 const repo = (t, files) => {
@@ -54,10 +56,11 @@ const write = (dir, files) => {
   }
 };
 const commit = (dir, msg) => { git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', msg); };
-const scan = (dir, ...a) => {
-  const r = spawnSync(process.execPath, [scanner, '--root', dir, ...a], { encoding: 'utf8' });
+const scanEnv = (extra, dir, ...a) => {
+  const r = spawnSync(process.execPath, [scanner, '--root', dir, ...a], { encoding: 'utf8', env: { ...env, ...extra } });
   return { status: r.status, out: r.stdout + r.stderr };
 };
+const scan = (dir, ...a) => scanEnv({}, dir, ...a);
 
 for (const [type, value] of Object.entries(FAKES)) {
   test(`finds and does not print: ${type}`, (t) => {
@@ -215,4 +218,75 @@ test('a shallow clone is an error for --commits, never a pass', (t) => {
   const clone = path.join(repo(t, {}), 'clone');
   git(dir, 'clone', '-q', '--depth', '1', `file://${dir}`, clone);
   assert.equal(scan(clone, '--commits', 'HEAD').status, 2);
+});
+
+test('--commits refuses an allow list that is not committed', (t) => {
+  const v = FAKES['npm token'];
+  const dir = repo(t, { [ALLOW]: '{"knownFakes": []}', 'a.txt': 'start\n' });
+  commit(dir, 'start'); git(dir, 'tag', 'base');
+  write(dir, { 'a.txt': v }); commit(dir, 'add');
+  const sha256 = createHash('sha256').update(v).digest('hex');
+  write(dir, { [ALLOW]: JSON.stringify({ knownFakes: [{ sha256, reason: 'test' }] }) });
+  assert.equal(scan(dir, '--commits', 'base').status, 2);
+  commit(dir, 'exception');
+  assert.equal(scan(dir, '--commits', 'base').status, 0);
+});
+
+test('an ambiguous base is an error, never a pass', (t) => {
+  const dir = repo(t, { 'a.txt': 'start\n' });
+  commit(dir, 'start'); git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  write(dir, { 'a.txt': FAKES['npm token'] }); commit(dir, 'add');
+  write(dir, { 'a.txt': 'clean\n' }); commit(dir, 'remove');
+  git(dir, 'tag', 'origin/main');
+  assert.equal(scan(dir, '--commits', 'origin/main').status, 2);
+  assert.equal(scan(dir, '--commits', 'refs/remotes/origin/main').status, 1);
+});
+
+test('a token inside a longer file name is not printed', (t) => {
+  const r = scan(repo(t, { [`backup_${FAKES['npm token']}.key`]: 'clean\n' }));
+  assert.equal(r.status, 1, r.out);
+  assert.ok(!r.out.includes(FAKES['npm token']), r.out);
+});
+
+test('a secret between NUL bytes, or in UTF-16 after other letters, is found', (t) => {
+  const v = FAKES['npm token'];
+  const le = Buffer.from(`\u4e2d${v}`, 'utf16le');
+  const cases = { nul: Buffer.from(`field\0${v}\0next`), le, be: Buffer.from(le).swap16(), odd: Buffer.concat([Buffer.from('x'), le]) };
+  for (const [name, bytes] of Object.entries(cases)) {
+    const dir = repo(t, {});
+    fs.writeFileSync(path.join(dir, 'a.bin'), bytes);
+    const r = scan(dir);
+    assert.equal(r.status, 1, `${name}: ${r.out}`);
+    assert.ok(!r.out.includes(v), name);
+  }
+});
+
+test('inherited git variables do not change which repository is scanned', (t) => {
+  const other = repo(t, { 'a.txt': 'clean\n' });
+  const dir = repo(t, { 'a.txt': FAKES['npm token'] });
+  const r = scanEnv({ GIT_DIR: path.join(other, '.git'), GIT_WORK_TREE: other }, dir);
+  assert.equal(r.status, 1, r.out);
+});
+
+test('a file name that is not valid UTF-8 is an error, never a pass', { skip: process.platform !== 'linux' }, (t) => {
+  const dir = repo(t, {});
+  fs.writeFileSync(Buffer.concat([Buffer.from(path.join(dir, 'a')), Buffer.from([0xff])]), FAKES['npm token']);
+  assert.equal(scan(dir).status, 2);
+});
+
+test('a submodule entry with a secret file name is reported from the history', (t) => {
+  const dir = repo(t, { 'a.txt': 'start\n' });
+  commit(dir, 'start'); git(dir, 'tag', 'base');
+  git(dir, 'update-index', '--add', '--cacheinfo', `160000,${'1'.repeat(40)},.env.example`); git(dir, 'commit', '-q', '-m', 'add');
+  git(dir, 'rm', '-q', '--cached', '.env.example'); git(dir, 'commit', '-q', '-m', 'remove');
+  const r = scan(dir, '--commits', 'base');
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /SECRET-FILE commit [0-9a-f]{10} \.env\.example/);
+});
+
+test('an allow list entry with a wrong type or an empty reason is an error', (t) => {
+  const sha256 = 'a'.repeat(64);
+  for (const e of [{ sha256: [sha256], reason: 'x' }, { sha256, reason: [] }, { sha256, reason: '  ' }, null]) {
+    assert.equal(scan(repo(t, { [ALLOW]: JSON.stringify({ knownFakes: [e] }) })).status, 2, JSON.stringify(e));
+  }
 });

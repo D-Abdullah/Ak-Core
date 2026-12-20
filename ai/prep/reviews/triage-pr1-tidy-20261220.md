@@ -21,3 +21,25 @@ Date: 2026-12-20. Triage by Claude (Orchestrator). Reviewer: Codex (profile `ak-
 
 Proof for R-01 to R-05: 11 new tests and one changed test. The old scanner fails all 12; the new one passes the whole file
 (33 tests).
+
+## Round 2: `codex-review-20261220T051243Z-317420.json`, at commit `66e2865`
+
+12 findings: 0 blocker, 8 major, 4 minor. 9 accepted, 2 accepted in part, 1 needs no change.
+
+| ID | Severity | Finding | Disposition |
+|---|---|---|---|
+| R-11 | major | An allow list that is not committed can hide a secret | Accepted. With `--commits`, the allow list must equal the committed file; otherwise exit 2. Without `--commits` the scan is a local preview, not the check before a pull request |
+| R-12 | major | An ambiguous base name can empty the range | Accepted. An ambiguous base gives exit 2; the documented command uses `refs/remotes/origin/main` |
+| R-13 | major | A token inside a longer file name can be printed | Accepted. A path is printed only when no format matches it, word boundaries ignored |
+| R-14 | major | Removing NUL bytes can hide a token | Accepted. Such content is read as bytes and as UTF-16 in both byte orders |
+| R-15 | major | A file can be replaced by a link between check and read | Accepted. The open file must be the one at the checked path, otherwise exit 2. The existing link tests pass; the race itself has no test, because it cannot be timed reliably |
+| R-16 | major | Inherited `GIT_*` variables can point git at another repository | Accepted. The scanner and the tests remove them |
+| R-17 | major | The `/ak` skill lets work go on during an owner stop, and does not start with `MP-ORCH` | Accepted in part. The skill now waits at an open owner stop. Not accepted: the start through `MP-ORCH`. `CLAUDE.md` says that a session resumes from `ai/prep/HANDOFF.md` while AK-PREP runs, and `AGENTS.md` says that `MP-ORCH` hands over to that file. The protected-path point is answered under R-07 |
+| R-18 | major | Public records confirm that the leaked token is still usable | Accepted in part. The sentence is gone from `STATUS.md` and `HANDOFF.md`. Earlier commits of this branch and the stored review files keep it. `main` already says in public that no rotation record exists, and no record holds the value. Deleting the token (A2.5) is the real fix |
+| R-19 | minor | A file name that is not valid UTF-8 is skipped | Accepted. It gives exit 2 |
+| R-20 | minor | The name of a submodule entry is not checked in the history | Accepted. Names are checked before the entry type |
+| R-21 | minor | Allow list entries with wrong types pass | Accepted. Both fields must be strings, and the reason must not be empty |
+| R-22 | minor | Archived test transcripts hold agent instructions | No change. Content of files is data (`AGENTS.md` rule 7), and the deleted copies had identical twins that stay as evidence |
+
+Proof for R-11 to R-14, R-16 and R-19 to R-21: 8 new tests. The scanner of round 1 fails all 8; the new one passes the
+whole file (41 tests).

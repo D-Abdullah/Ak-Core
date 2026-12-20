@@ -9,10 +9,10 @@ Read this block first. Everything below it is history, kept as it was written.
 - **Done:** A0.3, A0.4 (triage: `ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md`), A1.1, A1.2, A1.3 (PD-029).
 - **Implemented, waiting for the owner's merge:** A1.4, A1.5 and the secret scan (PD-026). Proof, and one exception to an
   acceptance check of A1.4: `ai/prep/evidence/tidy/pr1-checks.md`. Codex review: `ai/prep/reviews/triage-pr1-tidy-20261220.md`.
-- **Next for the owner, in this order:** (1) task A2.5, now: delete the leaked token, which is still active, then register
+- **Next for the owner, in this order:** (1) task A2.5, now: delete the leaked token, then register
   the signing key (commands under "RELEASED" below); (2) merge pull request 1; (3) decide CR-030, drafted on branch
   `agent/claude/cr-030`, which is stacked on this one.
-- **Next for the agent:** A1.6, the draft of CR-029 (structure). Then stop for its decision (A1.7). No file moves before.
+- **Next for the agent, after the owner answers:** A1.6, the draft of CR-029 (structure). Then stop for its decision (A1.7). No file moves before.
 - **Rules:** one writing session on this folder. Stop at each ready pull request and at the end of each group (PD-030).
   Phase B starts after A4 (PD-032). Release bar of 1.0.1: zero open findings (PD-031).
 - **Open blocker:** BLK-002 (signing key). It stops A3.8 and A4.6.

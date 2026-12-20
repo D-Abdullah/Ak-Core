@@ -1,6 +1,6 @@
 == time and commit
-2026-12-20T05:10:36Z
-9182432c4d1f83de7fe3bdb1a9fb1b255d0c20f2
+2026-12-20T05:22:06Z
+75776b2165cfdf453cf3f36ee17181143bc040a2
 == uncommitted files
 == reference checker, clean copy of the tracked files
 {"files":289,"links":255,"brokenLinks":0,"idsDefined":632,"idReferences":4226,"unresolvedIdReferences":180,"exampleReferencesExempted":11,"unresolvedIds":42,"backtickPaths":3178,"backtickPathsMissing":1570}
@@ -8,11 +8,11 @@ exit 0
 == hook tests
 hook tests: 207 passed, 0 failed
 == validator tests
-ℹ tests 36
-ℹ pass 36
+ℹ tests 44
+ℹ pass 44
 ℹ fail 0
 == secret scan
-{"filesScanned":1498,"stagedScanned":0,"commitsScanned":7,"knownFakes":3,"findings":0}
+{"filesScanned":1499,"stagedScanned":0,"commitsScanned":9,"knownFakes":3,"findings":0}
 exit 0
 == AK Default
 checksums exit 0
@@ -84,3 +84,4 @@ reviews/codex-review-20261219T015152Z-519914.json: OK
 ai/prep/evidence/tidy/baseline-manifest.txt
 ai/prep/evidence/tidy/pr1-checks.log
 ai/prep/evidence/tidy/removal-list.md
+ai/prep/reviews/codex-review-20261220T051243Z-317420.json
