@@ -1,5 +1,5 @@
-# Checks of the two owner patches and of CR-032 and CR-033, in disposable copies of 219d7c5 (git archive)
-# Date: 2026-12-20T06:29:44Z. Nothing was applied to the repository.
+# Checks of the three owner patches and of CR-032 and CR-033, in disposable copies of 219d7c5 (git archive)
+# Date: 2026-12-20T06:43:59Z. Nothing was applied to the repository.
 
 ## base, no patch
 settings.json parses: yes
@@ -37,6 +37,18 @@ hook tests: 209 passed, 0 failed
 
 ## owner patch 2, then patch 1
 git apply --check and git apply: exit [(0, 0), (0, 0)]
+hook tests: 209 passed, 0 failed
+
+## owner patch 3 alone
+git apply --check and git apply: exit [(0, 0)]
+hook tests: 207 passed, 0 failed
+
+## owner patches 1, 2, 3
+git apply --check and git apply: exit [(0, 0), (0, 0), (0, 0)]
+hook tests: 209 passed, 0 failed
+
+## owner patches 3, 2, 1
+git apply --check and git apply: exit [(0, 0), (0, 0), (0, 0)]
 hook tests: 209 passed, 0 failed
 
 ## Name rules for environment files (git check-ignore on names only; no file exists)

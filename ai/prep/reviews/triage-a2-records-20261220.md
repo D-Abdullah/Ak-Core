@@ -68,9 +68,26 @@ JSON). All accepted, none rejected.
 | A2R-47 | minor | `13a` relies on unchecked commands | Accepted | Owner only, with account and fingerprint to compare; open until GitHub verifies the tag |
 | A2R-48 | minor | Two patch sequences had no stored proof | Accepted | All three sequences are stored |
 
+## Second-model review
+
+Reviewer: `independent-reviewer` subagent on Claude Sonnet, with repository access, at commit `9c8ef8a`. 8 findings and 3 nits, received through the
+coordinator; the severity was given only for V-1. All accepted, none disproved.
+
+| ID | Finding | Correction |
+|---|---|---|
+| V-1 (major) | CR-033 adds rules and presents them as decided in CR-SD-09 | Section 6 "Beyond CR-SD-09" lists four rules; `X1a` and `X1b` name them in plain words; new title. "Before AK0" is back in lock condition 1 |
+| V-2 | AC-07 and AC-08 fail after patch 2 or `18.2a` | Said at both answers and in the report: the owner runs `tooling/update-agent-setup.sh` |
+| V-3 | Entry 4 cites a result from before PD-027 | Entry 4 says so and that AC-05 fails now |
+| V-4 | Section numbers collide with entry numbers | Sections have no numbers; entries 5 and 13 come first in their group |
+| V-5 | `16b` and similar codes have no clear meaning | Without a point number only `a` is valid for entries 1 and 14 to 18 |
+| V-6 | `14.3a` and `16.1a` could read as proof | The `PD` entry must say "not checked" |
+| V-7 | CR-034, ADR-0025 and PD-033 are not on this branch | The branch is named at the first mention |
+| V-8 | CR-032 mixes kinds, and the statuses lack a commit | One table per skill kind, a sentence for the output style, a commit in every status |
+| Nits | Plugin status, `.gitignore` count, no text for `18.2a` | Corrected; patch 3 is the exact diff. Own check: the dialect is also in the three copies of `ak-report.md`, so the patch covers four files, not one line |
+
 ## State
 
-All corrections are IMPLEMENTED, not VERIFIED: nobody has reviewed the corrections of round 3.
+All corrections are IMPLEMENTED, not VERIFIED: nobody has reviewed the corrections of the last review.
 
 Evidence: `ai/prep/evidence/a2/owner-patches-and-cr-checks.txt` and `ai/prep/evidence/a2/github-facts.txt`.
 

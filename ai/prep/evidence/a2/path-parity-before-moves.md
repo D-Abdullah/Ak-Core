@@ -18,7 +18,7 @@ done only with that second run. Nothing was applied: the patches below are text 
 | `.github/CODEOWNERS` (9 rules) | 7 | 2 | 0 | 0 |
 | `.claude/hooks/protected-paths.conf` (20 patterns) | 5 | 4 | 11 | 0 |
 | `.markdownlint-cli2.jsonc` (9 ignores) | 7 | 0 | 2 | 0 |
-| `.gitignore` (12 patterns, 2 of them exceptions) | 0 | 0 | 12 | 0 |
+| `.gitignore` (10 patterns; its 2 exceptions allow example files and are not counted) | 0 | 0 | 10 | 0 |
 | `.claude/settings.json`, deny rules with a path | see below | see below | see below | 0 |
 
 "Secret pattern" means a rule for files that must never exist in the repository. A missing file is the wanted state.
@@ -83,7 +83,7 @@ second run compares the reserved paths of the settings rules, and only those, wi
 |---|---|---|---|---|
 | `.mcp.json` | No | No | Only `*` | It starts programs. Patch 2 guards it against direct edits only |
 | `.codex/` | No | No | Only `*` | Project rules of Codex. No patch: CODEOWNERS covers it; decide at T3.2 |
-| `governance/` | Yes | Yes | Only `*` | Add a named line when the folder exists: with CR-034, if approved, otherwise at T4.7 |
+| `governance/` | Yes | Yes | Only `*` | Add a named line when the folder exists: with CR-034 (branch `agent/claude/a2-isolation-sandbox`, merged after this one), if approved, otherwise at T4.7 |
 | `.ssh/`, `.aws/`, `.gnupg/`, `.netrc`, `.envrc`, `.secrets/` | Yes | No | - | The hook covers them in the project |
 
 ## Patch 1 for the owner: mark the reserved paths
@@ -127,7 +127,8 @@ Apply it only with the answer `18.4a` in `decision-sheet.md`. **It is defence in
 
 **Residual risk:** an agent can still change the file through the shell or Codex, and the server name stays approved. What can
 find it: your review of the diff, and check AC-03, which compares the file with `plugins.lock.json` when the validator runs.
-The patch changes only this repository. The installed `~/.codex/AGENTS.md` stays old until the owner runs the normal setup update.
+The patch changes only this repository. The installed `~/.codex/AGENTS.md` then differs, so the checks **AC-07 and AC-08 fail until the owner
+runs `tooling/update-agent-setup.sh`**. Patch 3 has the same effect on AC-08, and on AC-07 for its Codex file.
 
 ```diff
 --- a/.github/CODEOWNERS
@@ -194,6 +195,56 @@ name rules for environment files are in `owner-patches-and-cr-checks.txt`.
 The patches are written against the committed files at `219d7c5`. The main checkout holds an uncommitted change of the owner in
 `.claude/settings.json`. It is not part of this report, and the patches do not depend on it. Only the owner decides how the two
 fit together.
+
+## Patch 3, only with the answer `18.2a`: neutral language rule
+
+The dialect is in four files: the Codex instructions and the three copies of the output style `ak-report`.
+
+```diff
+--- a/.claude/output-styles/ak-report.md
++++ b/.claude/output-styles/ak-report.md
+@@ -25,7 +25,7 @@
+ 
+ ## Language
+ 
+-- Chat in the user's language; when the user writes in Arabic, reply in Egyptian Arabic. Keep technical terms, code,
++- Chat in the user's language. Keep technical terms, code,
+   paths and commands in English.
+ - Everything written to files, commits, PRs and prompts is English.
+ 
+--- a/tooling/claude/global/output-styles/ak-report.md
++++ b/tooling/claude/global/output-styles/ak-report.md
+@@ -25,7 +25,7 @@
+ 
+ ## Language
+ 
+-- Chat in the user's language; when the user writes in Arabic, reply in Egyptian Arabic. Keep technical terms, code,
++- Chat in the user's language. Keep technical terms, code,
+   paths and commands in English.
+ - Everything written to files, commits, PRs and prompts is English.
+ 
+--- a/tooling/claude/project/output-styles/ak-report.md
++++ b/tooling/claude/project/output-styles/ak-report.md
+@@ -25,7 +25,7 @@
+ 
+ ## Language
+ 
+-- Chat in the user's language; when the user writes in Arabic, reply in Egyptian Arabic. Keep technical terms, code,
++- Chat in the user's language. Keep technical terms, code,
+   paths and commands in English.
+ - Everything written to files, commits, PRs and prompts is English.
+ 
+--- a/tooling/codex/AGENTS.md
++++ b/tooling/codex/AGENTS.md
+@@ -62,4 +62,4 @@
+ ## Language
+ 
+ - Write findings, code, commits and files in English.
+-- When the user talks to you in Arabic, reply in Egyptian Arabic; keep technical terms and code in English.
++- Reply in the user's language; keep technical terms and code in English.
+```
+
+It applies with and without the other two. Run the setup update afterwards, as for patch 2.
 
 ## The second run, after A1.8
 

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | CR-033 |
-| Title | The specification says what CR-SD-09 revision 4 decided: unattended runs are local only, stop at every gate, and are locked until an isolation ADR |
+| Title | Unattended runs in the specification: the decisions of CR-SD-09 revision 4, and four stricter rules (section 6) |
 | Date | 2026-12-20 |
 | Author (agent) | Claude Code (Phase A, task A2.4) |
 | Status | PROPOSED — for phase B, batch 1. `APPROVED` is set by the owner only |
@@ -23,7 +23,7 @@ The owner approved CR-SD-09 on 2026-12-18 and changed it twice on 2026-12-19: lo
 | 24.3 doctor probes, 24.4 `guard-paths` row | Name neither of the two | The hook blocks direct edits of both (`.claude/hooks/protected-paths.conf`, last two lines) |
 | 24.3 self-protection | Owner review and CI are enforced in Git | Neither is (CONFLICT-SD-17). The text now separates the manual control of today from the planned one, and it says that Git does not cover the untracked `settings.local.json` |
 | 24.8 | "Project settings override user settings" | The VS Code extension ignores the project pin (CONFLICT-SD-15), so a verification session could run in `acceptEdits` |
-| 24.8 | No profile for unattended runs | CR-SD-09 4.1, 4.2a, 4.2b |
+| 24.8 | No profile for unattended runs | CR-SD-09 4.1, 4.2a, 4.2b, made stricter (section 6) |
 | 26.1 | `DESIGN-APPROVED` needs the owner's record only | Product repositories also need a reference to the client's sign-off (CR-SD-09 4.5) |
 
 ### CONFLICT-SD-10: the first proposal no longer works
@@ -160,7 +160,7 @@ diff --git a/AK-CORE.md b/AK-CORE.md
 +- **Other stops.** A blocker, a used-up limit, or three failures in a row of the same check. The run writes `ai/HANDOFF.md` before it ends. A question goes to `ai/OPEN-QUESTIONS.md` with a recommended option; work continues only on items that do not depend on the answer.
 +- **High-impact actions** (19.8) are never part of an unattended run.
 +
-+**Lock.** The launcher refuses every real run; only `--dry-run` works. The guard matches command text, which is defense in depth and not a security boundary. The lock is removed only when all four conditions hold: (1) an accepted ADR chooses the isolated environment, for example a separate operating-system user or a container; (2) the launcher enforces that environment at start and refuses otherwise: another user than the owner, no reachable GitHub or GitLab credential, no SSH agent or readable SSH key, and an owner home that is not writable; (3) tests execute each of those refusals, and a live run records that publishing fails from inside the environment; (4) an independent review of the unlock change is stored and the owner approves it.
++**Lock.** The launcher refuses every real run; only `--dry-run` works. The guard matches command text, which is defense in depth and not a security boundary. The lock is removed only when all four conditions hold: (1) an ADR accepted before AK0 chooses the isolated environment, for example a separate operating-system user or a container; (2) the launcher enforces that environment at start and refuses otherwise: another user than the owner, no reachable GitHub or GitLab credential, no SSH agent or readable SSH key, and an owner home that is not writable; (3) tests execute each of those refusals, and a live run records that publishing fails from inside the environment; (4) an independent review of the unlock change is stored and the owner approves it.
  
  ## 24.9 Engineering machine and AI environment (Linux reference)
  
@@ -215,7 +215,7 @@ diff --git a/AK-CORE.md b/AK-CORE.md
 |---|---|
 | The rev 2 push and pull-request grant | Replaced by revision 3: a run never publishes |
 | `DESIGN-APPROVED` name and position | Lifecycle v3 and v4 (CR-RD-02, CR-RD-07) may change the gate. The client reference then moves with it |
-| The sandbox | PD-027 and CR-034 (task A2.9) |
+| The sandbox | PD-027 and CR-034 (task A2.9, same branch as ADR-0025) |
 
 ### Two conflicts that stay open
 
@@ -226,7 +226,7 @@ diff --git a/AK-CORE.md b/AK-CORE.md
 ## 3. Impact
 
 - Specification only. No setting, hook or script changes, and the lock of the launcher stays.
-- Plan: part of B1. B5 decides the isolation ADR (ADR-0025, proposed), which is condition 1 of the lock. Prompts: none.
+- Plan: part of B1. B5 decides the isolation ADR (ADR-0025, proposed, on branch `agent/claude/a2-isolation-sandbox`), which is condition 1 of the lock. Prompts: none.
 - Effort: a few minutes to apply; review with batch 1.
 
 ## 4. Risk and rollback
@@ -250,12 +250,18 @@ Rollback: `git revert` of the commit that applies it.
 
 Block 3 follows the answer to `18.4`, not this choice. With (c) it is not applied.
 
-## 6. Assumption
+## 6. Beyond CR-SD-09
 
-- **Narrower than CR-SD-09 4.1.** There a run may pass an automated gate with green evidence. Here it stops at every gate, because
-  the evidence for a gate must come from a session in `default` mode. `X1a` approves this difference too.
-- The launcher does not check the phase today (`tooling/agents/run-unattended.sh:62-92` checks stage, pending approval and gates). Real runs are
-  locked; the change that unlocks them must add the check.
+These rules are new or stricter than CR-SD-09. `X1a` approves all of them; `X1b` approves 1 and 4.
+
+1. **No verification and no release in VS Code**, or in any other host that ignores the project pin (block 1).
+2. **Build phase only, and a stop at every gate** (block 2). CR-SD-09 section 1, items 2 and 4, also wants unattended documentation, design production,
+   integration and verification, and 4.1 lets a run pass automated gates. All of that stays attended, because its mode is `default`. The launcher does not check
+   the phase today (`tooling/agents/run-unattended.sh:62-92`); the change that unlocks it must add the check.
+3. **Only `tooling/agents/run-unattended.sh` starts a run** (block 2). CR-SD-09 4.1 also allows `auto` from the Desktop mode picker.
+4. **The owner reads `settings.local.json`** before every verification or release session, until `ak doctor` checks the effective permissions (block 1).
+
+The corrections on the Git control and on the guard lists in 24.3 and 24.4 come from CONFLICT-SD-17 and from the live hook, not from CR-SD-09.
 
 ## 7. Verification
 
