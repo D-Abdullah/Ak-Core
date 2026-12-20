@@ -25,6 +25,7 @@ One document changes in substance: `AK-Core-Master-Implementation-Plan.md`. The 
 |---|---|
 | 1 | `docs(plan): move AK Default 2.0 into phase A (CR-030 part 1)`, `docs(plan): close the review findings on part 1 (CR-030 part 1)`, and the same subject for the second and the third review round |
 | 2 | `docs(plan): apply the nine review corrections (CR-030 part 2)`, `docs(plan): close the review findings on part 2 (CR-030 part 2)`, the same subject for the second and the third review round, `docs(plan): name the stored review files in the rule on removed paths (CR-030 part 2, MP-002)` and `docs(plan): close the findings of the last check (CR-030 part 2)` |
+| 1 and 2 | `docs(plan): close the findings of the second-model review (CR-030)`, and the same subject for the final review |
 
 Format note (deviation from `README.md` item 3, as in CR-028): the diff is not repeated here, because the named commits are the diff. Every change of meaning is listed below.
 
@@ -39,6 +40,9 @@ Format note (deviation from `README.md` item 3, as in CR-028): the diff is not r
 | Section 8 | — | PR-11 names the A4 batches; PR-17 (A4 delays what follows) and PR-18 (phase B contradicts 2.0) added |
 | Section 9 | DD-07 closed by MP-D-01; DD-12 open | DD-07 closed by MP-D-03; DD-12 closed by MP-D-04 |
 | Section 12 | — | Tasks A0.4, A1.5b and A2.9 added. They carry PD-024, PD-026 and PD-027 |
+| Section 12.1 | `design/ak-default/` changes only in A3 | It changes only in A3 and A4 |
+| A1.2 | 109 duplicate files | The same count, with the note that the approved list holds 31 of them (PD-029) |
+| Section 13 | No entry rule for phase B | Entry: A4 closed and A4.7 signed off (MP-D-05) |
 | A3.1 | Negative test with `role="button"` | Negative test with a role that the selector misses today. `design/ak-default/qa/run.ts` line 151 already contains `[role=button]`, so the old test would pass without the fix |
 | A3.3, A3.7 | No critical or high finding open | No finding open. A3.7 names the owner stop after round three and what the owner can choose |
 | A3.10 | The owner decides where K-08 and the fonts go | They go to A4 (PD-022) |
