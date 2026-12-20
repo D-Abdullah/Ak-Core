@@ -1,7 +1,7 @@
 <!-- @dsCard group="Forms" height=334 subtitle="Single value and range (two native thumbs); value always shown as text; typed alternative for exact numbers" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:شريط تمرير|Slider}}</p>
-<div class="ak-slider" data-ak-component="Slider" data-ak-variant="single" data-from="0" data-to="60">
+<div class="ak-slider" data-ak-component="Slider" data-ak-variant="single" data-ak-unit="days-before" data-from="0" data-to="60">
   <div class="ak-slider__head"><label class="label" for="{{id:a}}">{{t:التذكير قبل تاريخ الاستحقاق|Reminder before the due date}}</label><output class="ak-slider__value body-sm" for="{{id:a}}">{{t:قبل 15 يومًا|15 days before}}</output></div>
   <div class="ak-slider__track"><span class="ak-slider__rail"></span><span class="ak-slider__fill"></span><input id="{{id:a}}" type="range" min="0" max="25" step="1" value="15" aria-valuetext="{{t:قبل 15 يومًا|15 days before}}"></div>
   <div class="ak-slider__scale caption"><span>0</span><span>{{t:25 يومًا|25 days}}</span></div>
@@ -38,10 +38,15 @@ document.querySelectorAll('.ak-slider__track').forEach(function (t) {
   var overlap = function () { var box = Math.max(px('--size-slider-thumb'), px('--ak-hit')), w = t.getBoundingClientRect().width;
     return Math.abs(pct(ins[1]) - pct(ins[0])) / 100 * Math.max(0, w - box) < box; };
   var fmt = function (i) { return Number(i.value).toLocaleString('en'); };
+  // a value with a counted noun is a whole phrase per plural form (glossary rule 4), never a number swapped inside a fixed text (1.0.1, K06-M-01)
+  var host = s.closest('[lang]'), ar = !!host && host.lang.slice(0, 2) === 'ar';
+  var DAYS = ar ? { zero: 'في يوم الاستحقاق', one: 'قبل يوم واحد', two: 'قبل يومين', few: 'قبل # أيام', many: 'قبل # يومًا', other: 'قبل # يوم' } : { zero: 'On the due date', one: '1 day before', other: '# days before' };
+  var phrase = function (i) { var v = Number(i.value); return DAYS[v === 0 ? 'zero' : new Intl.PluralRules(ar ? 'ar' : 'en').select(v)].replace('#', fmt(i)); };
   var sync = function () {
+    var days = s.dataset.akUnit === 'days-before';
     if (ins.length > 1) { s.style.setProperty('--ak-slider-from', pct(ins[0]) + '%'); s.style.setProperty('--ak-slider-to', pct(ins[1]) + '%'); s.toggleAttribute('data-ak-thumbs-met', overlap()); } else { s.style.setProperty('--ak-slider-from', '0%'); s.style.setProperty('--ak-slider-to', pct(ins[0]) + '%'); }
-    ins.forEach(function (i, k) { i.setAttribute('aria-valuetext', i.getAttribute('aria-valuetext').replace(/\d[\d,]*/, fmt(i))); if (typed[k] && typed[k].getAttribute('aria-invalid') !== 'true') typed[k].value = i.value; });
-    var out = s.querySelector('output'), n = 0; if (out) out.textContent = out.textContent.replace(/\d[\d,]*/g, function (m) { var i = ins[n++]; return i ? fmt(i) : m; });
+    ins.forEach(function (i, k) { i.setAttribute('aria-valuetext', days ? phrase(i) : i.getAttribute('aria-valuetext').replace(/\d[\d,]*/, fmt(i))); if (typed[k] && typed[k].getAttribute('aria-invalid') !== 'true') typed[k].value = i.value; });
+    var out = s.querySelector('output'), n = 0; if (out) out.textContent = days ? phrase(ins[0]) : out.textContent.replace(/\d[\d,]*/g, function (m) { var i = ins[n++]; return i ? fmt(i) : m; });
   };
   var snap = function (i, v) { var st = Number(i.step) || 1; return Math.min(Number(i.max), Math.max(Number(i.min), Math.round(v / st) * st)); };
   var put = function (i, v) { var k = ins.indexOf(i); v = snap(i, v);
