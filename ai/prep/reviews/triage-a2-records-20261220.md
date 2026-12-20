@@ -3,8 +3,9 @@
 Date: 2026-12-20. Triage by Claude Code, the writer of the reviewed files. Reviewer: Codex (profile `ak-review`).
 Review: `codex-review-20261220T060524Z-942660.json`, round 1, of branch `agent/claude/a2-records` at `efdec7a`.
 
-10 findings: 0 blocker, 7 major, 3 minor. All accepted, each checked against the repository first. None rejected. A second
-round has not run, so the corrections are IMPLEMENTED, not VERIFIED.
+## Round 1
+
+10 findings: 0 blocker, 6 major, 4 minor (counted from the JSON). All accepted, each checked against the repository first.
 
 | ID | Severity | Finding | Verdict | Correction |
 |---|---|---|---|---|
@@ -19,7 +20,7 @@ round has not run, so the corrections are IMPLEMENTED, not VERIFIED.
 | A2R-09 | minor | Two different sources for the five agents | Accepted | CR-032: 24.6 and the catalog now name the same source (the files in `tooling/claude/`) and one switch (plan task T4.4) |
 | A2R-10 | minor | "Commit or drop" could destroy a change of the owner | Accepted | The sentence is removed. The patches were tested in clean copies of `219d7c5`; the owner decides how they fit with the open change |
 
-## The same errors, found in the second pass over the sheet
+### The same errors, found in the second pass over the sheet
 
 | Entry | Correction |
 |---|---|
@@ -30,6 +31,29 @@ round has not run, so the corrections are IMPLEMENTED, not VERIFIED.
 | 16.5 | The Node 26 test in CI was described as if it existed. It is planned |
 | 14.3 | The proof was indirect: AC-03 does not name the `remember` plugin. Now marked as an inference |
 | 15.2, 13, 16.2 | The GitHub output is now stored |
+
+## Round 2
+
+Review: `codex-review-20261220T061539Z-3013586.json`, at `3313896`. 8 findings: 0 blocker, 4 major, 4 minor (counted from the
+JSON). All accepted, none rejected.
+
+| ID | Severity | Finding | Verdict | Correction |
+|---|---|---|---|---|
+| A2R-20 | major | Option (b) of CR-033 brings the mode contradiction back | Accepted | CR-033 has three blocks. Block 1, part of (a) and (b), holds the mode rules per host and the limits for verification and release. Only block 2 (unattended runs) waits for ADR-0025 |
+| A2R-21 | major | The workaround does not bring Codex back, and `1.1a` could delete the only copy | Accepted. Today `codex` resolves to `~/.codex`, not to the backup | CONFLICT-SD-08 says that no tested way exists and when a recovery is complete. `1.1a` removes the copy only after the check in a new terminal |
+| A2R-22 | major | The text relies on a Git control that does not exist | Accepted (`github-facts.txt`) | New CONFLICT-SD-17. CR-033 separates the manual control of today from the planned one and names the conditions that make it active |
+| A2R-23 | major | `.mcp.json` is missing from the guard contract | Accepted | CR-033, block 3, only with `18.4a`: deny rules, probes (root and worktree), self-protection list, `guard-paths` row |
+| A2R-24 | minor | Option (a) claims full agreement | Accepted | It names only CONFLICT-SD-10 and -12. CONFLICT-SD-16 stays open under `X4a` |
+| A2R-25 | minor | The second run would reject local and secret paths | Accepted | Five exclusive states with a pass rule each; only reserved paths are compared with the mark |
+| A2R-26 | minor | Recovery runs unchecked text from a backup | Accepted | Owner only, read first, with the list of allowed operations. Agents never run it. The setup update is no longer a step of the report |
+| A2R-27 | minor | Wrong totals for round 1 | Accepted | 6 major and 4 minor |
+
+Second pass: the isolation ADR is named ADR-0025; `governance/` may exist earlier than T4.7 (CR-034); "the hook protects" became
+"blocks direct edits"; CONFLICT-SD-09 had the same recovery error as -08.
+
+## State
+
+All corrections are IMPLEMENTED, not VERIFIED: no review has run after round 2.
 
 Evidence: `ai/prep/evidence/a2/owner-patches-and-cr-checks.txt` and `ai/prep/evidence/a2/github-facts.txt`.
 

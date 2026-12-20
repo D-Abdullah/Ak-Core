@@ -28,7 +28,7 @@ approved nothing itself. Protected paths of CR-SD-05 (`CLAUDE.md`, `.claude/sett
 | CR-SD-06 | Setup procedure v8: backup script + fresh-only installer, no rollback script | `DESIGN.md` §0, §6; AK-CORE.md 3.1 tooling list (with CR-SD-01) | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 3.1, `DESIGN.md` §0, §6 |
 | CR-SD-07 | Daily-report skill and hooks shipped globally from AK-Core (generic) | `DESIGN.md` §2; `tooling/claude/global/skills/daily-report/`; D-13 | APPROVED by owner 2026-12-18 (questions window); APPLIED in `tooling/claude/global/skills/daily-report/`, `tooling/claude/global/settings.baseline.json` (already present; untouched in this pass) |
 | CR-SD-08 | Codex skills deferred from the install inventory | `DESIGN.md` §5 `skills/` row | APPROVED by owner 2026-12-18 (questions window): deferral confirmed; APPLIED in `DESIGN.md` §5 |
-| CR-SD-09 | Unattended runs between owner gates; global operating model; solo/team modes | `AK-CORE.md` 24.3, 24.8, 26.1; `settings.baseline.json`; `.claude/settings.json`; `tooling/codex/AGENTS.md` | APPROVED by owner 2026-12-18 19:47Z (Q1a, Q2a, Q3a); full text `CR-SD-09-unattended-runs.md` (rev 2, with CONFLICT-SD-10..14); implementation in progress **Note 2026-12-20 (A2.4):** no longer in progress. The current text is revision 4 (owner decisions 2026-12-19): local only, real runs locked. Implemented and merged with pull requests 3 (`d9f3faa`) and 7 (`d7fcd73`). Open: the specification text (CR-033) and the isolation ADR (plan A2.7, B5). |
+| CR-SD-09 | Unattended runs between owner gates; global operating model; solo/team modes | `AK-CORE.md` 24.3, 24.8, 26.1; `settings.baseline.json`; `.claude/settings.json`; `tooling/codex/AGENTS.md` | APPROVED by owner 2026-12-18 19:47Z (Q1a, Q2a, Q3a); full text `CR-SD-09-unattended-runs.md` (rev 2, with CONFLICT-SD-10..14); implementation in progress **Note 2026-12-20 (A2.4):** no longer in progress. The current text is revision 4 (owner decisions 2026-12-19): local only, real runs locked. Implemented and merged with pull requests 3 (`d9f3faa`) and 7 (`d7fcd73`). Open: the specification text (CR-033) and the isolation ADR (ADR-0025, proposed; plan A2.7, B5). |
 | CONFLICT-SD-01 | Context7: user MCP vs plugin | `AK-CORE.md:2532` vs `AK-CORE-CATALOG.md:729` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE-CATALOG.md` Parts 7, 8 |
 | CONFLICT-SD-02 | Context7: stdio pinned package vs HTTP + API key | `AK-CORE.md:2532` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.10 |
 | CONFLICT-SD-03 | User-scope MCP location | `AK-CORE.md:2502` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.9 |
@@ -276,6 +276,7 @@ Everything in this part is `PROPOSED`. Only the owner decides; the answer codes 
 | CONFLICT-SD-09 | Open; recorded only in `ai/prep/setup-redesign/HANDOFF.md:240` | Accepted risk with a trigger, below |
 | CONFLICT-SD-10 | Open; the first proposal (`allow`) no longer works | Change the specification, not the settings: `docs/change-requests/CR-033-unattended-runs-spec-text.md` |
 | CONFLICT-SD-16 | New, found while writing CR-033 | Below |
+| CONFLICT-SD-17 | New, found by Codex (A2R-22) | Below |
 | CR-SD-09 | Implemented; the lock of revision 4 is active (`tooling/agents/run-unattended.sh:47`) | The specification text is CR-033, for phase B batch 1 |
 
 ### CONFLICT-SD-08: the move-aside step takes the Codex program away
@@ -287,15 +288,19 @@ Everything in this part is `PROPOSED`. Only the owner decides; the answer codes 
   installer accepts only an absent or empty folder (`tooling/install-agent-setup.sh:52-61`).
 - **What changed since.** An installed setup is now updated in place with `tooling/update-agent-setup.sh`. No normal
   update needs the move-aside step.
-- **Proposed resolution.** Accept the risk for now. Workaround: put the `bin` folder of the moved release first in `PATH`
-  for the installer run.
+- **Proposed resolution.** Accept the risk until the trigger. A full installation then needs a tested way to bring Codex
+  back. None exists today.
+- **Known so far.** The idea of 2026-12-18 was to put the `bin` folder of the moved release first in `PATH`. No run with it is
+  recorded. It would help one installer run only: it does not restore Codex, and it depends on the moved folder.
+- **Effect.** The installer refuses before it writes, but the move has already happened. Until the old setup is put back or
+  the installation is finished, the machine has **no working agent setup**.
+- **Recovery is complete only when** Codex is back in a permanent place outside the backup folder, and it starts in a new
+  terminal with the normal `PATH` while the moved folder is not reachable, and one adapter self-test passes. Not tested.
+- **Who.** Only the owner moves, restores or installs. `UNDO.txt` is a file that somebody could have changed: the owner reads it first
+  and runs it only if it does nothing but test, create folders and move files between the home folder and this one backup folder. **An agent
+  never runs text from a backup.**
 - **Revisit trigger.** The next full installation, a second machine or a second developer, whichever is first. Then the
-  installer gets an option that names the Codex program, and it accepts a `~/.codex` that holds only `packages/`.
-- **If it stays as it is.** The installer refuses before it writes, but the move has already happened: the old setup and
-  the Codex program are in `~/backups/ak-setup/<UTC>/moved/`, and the machine has **no working agent setup** until somebody acts.
-- **Recovery.** Run the commands of `UNDO.txt` in the same backup folder; or finish the installation with the workaround.
-- **Check before any move.** `command -v codex` and `readlink -f` of the result. If the program lies below `~/.codex`, write down
-  the path of its `bin` folder for the workaround before you run `MOVE-ASIDE.txt`. Not tested in a disposable home.
+  backup or the installer gets a tested way to keep Codex.
 
 ### CONFLICT-SD-09: a Claude session recreates the files that were moved aside
 
@@ -307,9 +312,8 @@ Everything in this part is `PROPOSED`. Only the owner decides; the answer codes 
   installation: run it from a plain terminal, with every Claude app closed from the backup until the installer is done. If
   the two paths came back, move them aside first.
 - **Revisit trigger.** The same as CONFLICT-SD-08; the fix then is one sentence in the printed text.
-- **If it stays as it is.** The installer refuses before it writes, but the old setup is already moved aside. The recreated
-  files are a bare default setup without the guards. Recovery: close every Claude app, move the recreated files aside, then
-  install, or run `UNDO.txt`.
+- **Effect.** The installer refuses before it writes, but the old setup is already moved aside. The recreated files are a
+  bare default setup without the guards. The owner closes every Claude app and continues under the rules of CONFLICT-SD-08.
 
 ### CONFLICT-SD-10: `allow` or `ask` for the Codex review adapter
 
@@ -331,3 +335,15 @@ Everything in this part is `PROPOSED`. Only the owner decides; the answer codes 
   one `Write` and one `Edit` call for a workflow file to `guard-paths.sh` and require that both are blocked.
 - **Revisit trigger.** The change that unlocks the launcher, or plan task T3.2 (governed settings), whichever is first.
   A change now would make the stored adapter self-test and checks run again for no gain.
+
+### CONFLICT-SD-17: the specification describes a Git control that is not active
+
+- **Evidence.** `AK-CORE.md:2430` (24.3) says that branch protection requires the owner's review on guardrail paths and that CI
+  fails a change without an approved change record. GitHub shows for `main`: a pull request is required, 0 approvals, no
+  code-owner review, no status checks (`ai/prep/evidence/a2/github-facts.txt`). No workflow exists in the repository.
+- **Effect today.** The only control on these paths in Git is the owner's own look before the merge.
+- **Why one switch is not enough (INFERENCE).** Agents push with the owner's account, and GitHub does not let an author approve
+  their own pull request. A required code-owner review would block every merge until agents have their own identity.
+- **Proposed resolution.** Correct the text now (CR-033, block 1): manual control today, planned control with the conditions that make it
+  active. Build the control with S1b (S1b.1 to S1b.3, S1b.6) and T4.7.
+- **Closes when** a stored check shows every condition of the new text.

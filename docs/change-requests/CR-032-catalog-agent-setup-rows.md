@@ -97,7 +97,7 @@ diff --git a/AK-CORE.md b/AK-CORE.md
 ## 3. Impact
 
 - Files: `AK-CORE-CATALOG.md`, `AK-CORE.md` 24.6. No code, setting or agent file changes.
-- T4.4 (catalog import) takes these rows over with the others. Until then the files in `tooling/claude/` are the source and are kept by hand; from then on `catalogs/agents/subagents.yaml` is the only source. Both documents say the same.
+- T4.4 (catalog import) takes these rows over with the others. Until then the files in `tooling/claude/` are the source and are kept by hand; from then on `catalogs/agents/subagents.yaml` is the only source.
 - Effort: a few minutes to apply; no effect on dates.
 
 ## 4. Risk and rollback

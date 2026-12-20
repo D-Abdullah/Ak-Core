@@ -74,7 +74,7 @@ Rules for `Bash(...)` name commands, not paths, and are not part of this check.
 
 The settings file is JSON and cannot hold a comment, so "marked in the list itself" cannot be met here. Proposed substitute
 (`X5a`, an owner decision): patch 1 writes the four reservations for the settings rules into `protected-paths.conf`, and the
-second run compares every missing path of the settings rules with that comment.
+second run compares the reserved paths of the settings rules, and only those, with that comment.
 
 ## Differences between the lists
 
@@ -82,7 +82,7 @@ second run compares every missing path of the settings rules with that comment.
 |---|---|---|---|---|
 | `.mcp.json` | No | No | Only `*` | It starts programs. Patch 2 guards it against direct edits only |
 | `.codex/` | No | No | Only `*` | Project rules of Codex. No patch: CODEOWNERS covers it; decide at T3.2 |
-| `governance/` | Yes | Yes | Only `*` | Add a named line at T4.7, when the folder exists |
+| `governance/` | Yes | Yes | Only `*` | Add a named line when the folder exists: with CR-034, if approved, otherwise at T4.7 |
 | `.ssh/`, `.aws/`, `.gnupg/`, `.netrc`, `.envrc`, `.secrets/` | Yes | No | - | The hook covers them in the project |
 
 ## Patch 1 for the owner: mark the reserved paths
@@ -126,7 +126,7 @@ Apply it only with the answer `18.4a` in `decision-sheet.md`. **It is defence in
 
 **Residual risk:** an agent can still change the file through the shell or Codex, and the server name stays approved. What can
 find it: your review of the diff, and check AC-03, which compares the file with `plugins.lock.json` when the validator runs.
-After applying, run `tooling/update-agent-setup.sh` so that the installed `~/.codex/AGENTS.md` follows.
+The patch changes only this repository. The installed `~/.codex/AGENTS.md` stays old until the owner runs the normal setup update.
 
 ```diff
 --- a/.github/CODEOWNERS
@@ -195,6 +195,17 @@ fit together.
 ## The second run, after A1.8
 
 1. Read the list of moves in CR-029 and look for each old path in the five lists.
-2. Repeat the tables above. Each path must exist or be marked as reserved.
+2. Repeat the tables above. Give each path exactly one state:
+
+   | State | Passes when |
+   |---|---|
+   | Exists | It is in the repository |
+   | Reserved | It is missing, a later plan task creates it, and the list (or the substitute of `X5a`) says so |
+   | Local | It is missing in a clean checkout and belongs to one machine |
+   | Generated | It is missing in a clean checkout and a tool creates it |
+   | Secret pattern | It is missing; a file that matches is a failure |
+
+   Any other missing path is dangling and fails. Remove the reserved mark of a folder that exists by then (`governance/`, if
+   CR-034 is applied).
 3. Look at every new folder: does it need a guard, an owner line or a lint exception?
 4. Update the patches if the moves changed one of these files, then run the hook tests.
