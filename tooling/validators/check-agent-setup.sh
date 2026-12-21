@@ -73,13 +73,13 @@ opaque() { printf '%s' "$1" | sha256sum | cut -c1-8; }
 # legitimate writes of the command to other files (logs, updater downloads) must not be cut. An over-cap or unreadable
 # capture is withdrawn and CAPPED_OVERFLOW=1; the real exit status is kept, except that a command that exited 0 returns
 # 125. prc() reads CAPPED_OVERFLOW, not the code.
-CAP_KB=4096; CAPPED_OVERFLOW=0; CAPPED_LAST_PID=
+CAP_KB=4096; CAPPED_OVERFLOW=0
 AK_REAP="${AK_REAP:-$REPO/tooling/lib/ak-reap.py}"   # absolute: the validator runs from / (R-74)
 [[ -f "$AK_REAP" ]] || { echo "check-agent-setup: missing $AK_REAP" >&2; exit 70; }
 reap() { # reap <helper pid> : stop the helper (it kills its tree), then its whole process group; bounded to ~3 s
-  local pid="$1" i
+  local pid="$1"
   kill -TERM "$pid" 2>/dev/null
-  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
   kill -KILL -- "-$pid" 2>/dev/null; return 0; }
 capfin() { # capfin <rc> <file...> : sets CAPPED_OVERFLOW; 125 only when the command itself succeeded
   local rc="$1" f sz; shift; CAPPED_OVERFLOW=0
@@ -93,7 +93,7 @@ capfin() { # capfin <rc> <file...> : sets CAPPED_OVERFLOW; 125 only when the com
   return "$rc"; }
 crun() { # crun <seconds> <capture file> [<capture file 2> or ''] <command...> : stdio redirected by the caller
   local t="$1" c1="$2" c2="$3" pid rc f sz end; shift 3
-  setsid "${PY:-python3}" -I "$AK_REAP" "$t" "$@" & pid=$!; CAPPED_LAST_PID="$pid"
+  setsid "${PY:-python3}" -I "$AK_REAP" "$t" "$@" & pid=$!
   # Independent deadline (Codex re-review F-12): a stalled or stopped helper is killed by the shell as well.
   end=$(( SECONDS + ${t%.*} + 15 ))
   while kill -0 "$pid" 2>/dev/null; do
