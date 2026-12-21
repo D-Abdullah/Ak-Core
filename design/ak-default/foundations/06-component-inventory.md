@@ -35,7 +35,7 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | DatePicker | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | textbox + dialog with grid | @angular/aria grid + CDK overlay | platform date picker |
 | DateRangePicker | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · Admin | group + dialog with grid | @angular/aria grid + CDK overlay | platform picker ×2 |
 | TimePicker | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | combobox + listbox | @angular/aria combobox + listbox, CDK overlay | platform picker |
-| FileUpload | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | group (input type=file) + list + progressbar | native input type=file, CDK drag-drop | expo-document-picker |
+| FileUpload | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | input type=file + list + progressbar | native input type=file, CDK drag-drop | expo-document-picker |
 | SearchField | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | searchbox | native input type=search | TextInput |
 | TopNav | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | navigation + disclosure (mega-menu) | disclosure buttons + CDK a11y (no menu roles, DS-30) | — |
 | MobileDrawer | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | dialog (modal navigation) | CDK Dialog | — |
@@ -74,10 +74,10 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | Skeleton | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | aria-busy on region | native | View |
 | Spinner | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | aria-busy on owner | native | ActivityIndicator |
 | ReskinDemo | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | — (demonstration) | — | — |
-| EmptyState | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | region | native | View |
+| EmptyState | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | section; region when it has a name | native | View |
 | ErrorState | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | alert | native | View |
 | OfflineBanner | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | status | native + navigator.onLine | NetInfo |
-| PermissionDenied | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | region | route | screen |
+| PermissionDenied | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | all | section; region when it has a name | route | screen |
 | ConsentBanner | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | region + dialog (settings) | CDK Dialog | — |
 | AssistantChat | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web · APP · Admin | log + form | CDK a11y LiveAnnouncer | FlatList (inverted) |
 | Hero | APPROVED (1.0.0); 1.0.1 changes pending owner approval (D-07) | Web | region | native | — |

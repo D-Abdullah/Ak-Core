@@ -28,7 +28,7 @@ Modal surface for a short task or a decision that must be made now.
 | busy | Not closable, button shows progress. |
 | error | Error inside, input kept. |
 
-**Accessibility** — Role: dialog / alertdialog, aria-modal Keyboard: Focus trapped; Escape closes (not while busy); focus returns to trigger. Screen reader: Title and description announced on open.
+**Accessibility** — Role: dialog / alertdialog, aria-modal Keyboard: Focus trapped; Escape closes (not while busy); focus returns to trigger. A body that can scroll and has no control in it needs tabindex="0", role="region" and a name: not every supported browser lets the keyboard reach a scroll area by itself. Screen reader: Title and description announced on open.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 

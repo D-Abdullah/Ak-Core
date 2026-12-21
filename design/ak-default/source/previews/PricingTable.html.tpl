@@ -3,7 +3,7 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:جدول الأسعار|Pricing table}}</p>
 <section class="ak-pricing body-sm" data-ak-component="PricingTable" data-ak-variant="compare">
-  <div class="ak-pricing__head"><h2 class="heading-md">{{t:الخطط|Plans}}</h2><fieldset class="ak-segmented caption"><legend class="ak-sr-only">{{t:عدد الطلبات|Request volume}}</legend><label><input type="radio" name="{{id:g}}" checked>{{t:حتى 150 طلبًا|Up to 150 requests}}</label><label><input type="radio" name="{{id:g}}">{{t:حتى 400 طلب|Up to 400}}</label></fieldset></div>
+  <div class="ak-pricing__head"><h2 class="heading-md">{{t:الخطط|Plans}}</h2><fieldset class="ak-segmented caption"><legend class="ak-sr-only">{{t:الحد الأقصى للطلبات|Maximum requests}}</legend><label><input type="radio" name="{{id:g}}" checked>{{t:150 طلبًا|150 requests}}</label><label><input type="radio" name="{{id:g}}">{{t:400 طلب|400 requests}}</label></fieldset></div>
   <p class="ak-pricing__hint caption">{{t:اسحب الجدول جانبيًا لرؤية كل الخطط.|Swipe the table sideways to see every plan.}}</p>
 <div class="ak-pricing__wrap" tabindex="0" role="region" aria-label="{{t:مقارنة الخطط|Plan comparison}}"><table>
     <caption class="ak-sr-only">{{t:مقارنة الخطط لما يصل إلى 150 طلبًا|Plan comparison for up to 150 requests}}</caption>

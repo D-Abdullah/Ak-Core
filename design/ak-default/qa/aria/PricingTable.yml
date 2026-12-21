@@ -1,12 +1,12 @@
 - region "العربية":
   - paragraph: جدول الأسعار
   - heading "الخطط" [level=2]
-  - group "عدد الطلبات":
-    - text: عدد الطلبات
-    - radio "حتى 150 طلبًا" [checked]
-    - text: حتى 150 طلبًا
-    - radio "حتى 400 طلب"
-    - text: حتى 400 طلب
+  - group "الحد الأقصى للطلبات":
+    - text: الحد الأقصى للطلبات
+    - radio "150 طلبًا" [checked]
+    - text: 150 طلبًا
+    - radio "400 طلب"
+    - text: 400 طلب
   - region "مقارنة الخطط":
     - table "مقارنة الخطط لما يصل إلى 150 طلبًا":
       - caption: مقارنة الخطط لما يصل إلى 150 طلبًا
@@ -48,12 +48,12 @@
 - region "English":
   - paragraph: Pricing table
   - heading "Plans" [level=2]
-  - group "Request volume":
-    - text: Request volume
-    - radio "Up to 150 requests" [checked]
-    - text: Up to 150 requests
-    - radio "Up to 400"
-    - text: Up to 400
+  - group "Maximum requests":
+    - text: Maximum requests
+    - radio "150 requests" [checked]
+    - text: 150 requests
+    - radio "400 requests"
+    - text: 400 requests
   - region "Plan comparison":
     - table "Plan comparison for up to 150 requests":
       - caption: Plan comparison for up to 150 requests

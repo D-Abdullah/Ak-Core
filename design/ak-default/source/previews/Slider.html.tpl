@@ -34,8 +34,8 @@ document.querySelectorAll('.ak-slider__track').forEach(function (t) {
   var s = t.closest('.ak-slider'), ins = [].slice.call(t.querySelectorAll('input[type=range]')), typed = [].slice.call(s.querySelectorAll('[data-ak-slider-typed]'));
   var pct = function (i) { return (i.value - i.min) / (i.max - i.min) * 100; };
   var px = function (n) { return parseFloat(getComputedStyle(s).getPropertyValue(n)) || 0; };
-  // thumb hit boxes overlap when their centres are closer than one box (the box is max(thumb, --ak-hit); centres travel width - box)
-  var overlap = function () { var box = Math.max(px('--size-slider-thumb'), px('--ak-hit')), w = t.getBoundingClientRect().width;
+  // thumb hit boxes overlap when their centres are closer than one box (the box is max(thumb, pointer target, --ak-hit), as in the CSS; centres travel width - box)
+  var overlap = function () { var box = Math.max(px('--size-slider-thumb'), px('--size-target-pointer'), px('--ak-hit')), w = t.getBoundingClientRect().width;
     return Math.abs(pct(ins[1]) - pct(ins[0])) / 100 * Math.max(0, w - box) < box; };
   var fmt = function (i) { return Number(i.value).toLocaleString('en'); };
   // a value with a counted noun is a whole phrase per plural form (glossary rule 4), never a number swapped inside a fixed text (1.0.1, K06-M-01)

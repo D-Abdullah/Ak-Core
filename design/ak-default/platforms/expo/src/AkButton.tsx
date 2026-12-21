@@ -5,6 +5,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 /**
  * Verb + noun label (glossary rule 1). Touch target ≥ size.controlTouch (48) in both dimensions (minHeight and minWidth). Busy keeps the label and full colour, is announced as busy
  * (not disabled) and ignores presses; when both flags are set, busy wins (1.0.1, P3-16). Disabled uses the disabled colour roles, only while submitting or with the reason shown next to it.
+ * The spinner and the padding take about 62 px beside the label, so give a button that can be busy more room than its label needs; in a very narrow one the label breaks inside words.
  */
 export function AkButton({ label, onPress, variant = 'secondary', busy = false, disabled = false, accessibilityHint }: {
   label: string; onPress: () => void; variant?: Variant; busy?: boolean; disabled?: boolean; accessibilityHint?: string;

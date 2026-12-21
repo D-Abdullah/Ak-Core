@@ -1,6 +1,6 @@
 # Triage: AK Default 1.0.1, review round 3, product part
 
-Date: 2026-12-20. Triage and fixes by a Claude subagent, starting from commit `a5e0757`. An independent review of these fixes is still open.
+Date: 2026-12-20. Triage and fixes by a Claude subagent, starting from commit `a5e0757`. A second model reviewed the fixes (last section), and the final review of 2026-12-22 read the whole change (`triage-ak-default-1.0.1-final.md`).
 Status of every fix: IMPLEMENTED. Scope: CSS, cards, exports and documents. Build gates, QA runner, tools and `platforms/` are not in this file.
 
 | Source | Findings | Fixed | Rejected | Needs the owner |
@@ -53,6 +53,8 @@ folder (after) are in `ai/prep/evidence/ds-1.0.1/r3-source/`; every proof named 
 | TA3-2 | nit | Fixed | Migration row for the divider of a secondary SplitButton | Row found |
 
 ## Question for the owner (P21-18)
+
+**Answered on 2026-12-22: option 1, one exception (PD-040).**
 
 The QA rule `touch-target-overlap` has the new name `target-overlap` without an alias. The versioning rule says that an old name stays for one minor version.
 

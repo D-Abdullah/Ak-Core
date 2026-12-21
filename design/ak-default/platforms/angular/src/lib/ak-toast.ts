@@ -96,8 +96,8 @@ export class AkToastRegion {
   }
   /** Dismiss from this region: the hold state goes with the toast (1.0.0 content round 2, Codex P3-01). */
   protected close(id: number): void { this.held.delete(id); this.toasts.dismiss(id); }
-  /** Escape closes the focused toast only, not a dialog behind it. */
-  protected escape(id: number, e: Event): void { e.stopPropagation(); this.close(id); }
+  /** Escape closes the focused toast only, not a dialog behind it: a native <dialog> closes by the default action of the key (final review). */
+  protected escape(id: number, e: Event): void { e.preventDefault(); e.stopPropagation(); this.close(id); }
   protected readonly toasts = inject(AkToasts);
   constructor() {
     // a toast dismissed elsewhere (service call, timer) while hovered or focused leaves no hold state behind (Codex P3-01)

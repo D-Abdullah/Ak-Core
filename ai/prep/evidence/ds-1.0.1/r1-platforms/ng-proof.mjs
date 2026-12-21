@@ -30,6 +30,7 @@ window.T = {
   anchor: (attrs) => mount('<button id="before">b</button><a akButton id="x" ' + (attrs ?? '') + ' [attr.href]="href()" [busy]="busy()" (click)="n = n + 1" (pressed)="p = p + 1">x</a><button id="after">a</button>', { href: signal(null), busy: signal(false), n: 0, p: 0 }),
   tabs: (s, o = {}) => mount(TABS, { sel: signal(s), ov: signal(false) }, o.shadow ? { enc: ViewEncapsulation.ShadowDom } : {}),
   toast: () => mount('@if (on()) { <ak-toast-region /> }', { on: signal(false) }),
+  toastInDialog: () => mount('<dialog id="dlg"><button id="in">i</button><ak-toast-region /></dialog>'),
   anchors: () => mount('<a akButton id="bad">x</a><a akButton id="good" href="#x">y</a><button akButton>z</button>'),
   busy: () => mount('<button akButton id="b" [busy]="true" (click)="n = n + 1" (pressed)="n = n + 1">z</button>', { n: 0 }),
   check: () => mount('<ak-checkbox label="All" [indeterminate]="true" [formControl]="fc" />', { fc: new FormControl(false) }),
@@ -277,6 +278,16 @@ for (const tone of ['info', 'danger']) await run('R2-N1', async () => {
   await page.evaluate(async (t) => { await T.toast(); h.on.set(true); window.esc = 0; document.body.onkeydown = () => { window.esc++; }; h.toasts.show(t, 'one'); h.toasts.show(t, 'two'); }, tone); await settle();
   await page.locator('.ak-toast button').first().focus(); await page.keyboard.press('Escape'); await settle(); const left = await page.locator('.ak-toast').allTextContents(); const esc = await page.evaluate(() => { document.body.onkeydown = null; return window.esc; });
   check('R2-N1', `Escape closes the focused ${tone} toast only and goes no further`, left.length === 1 && left[0].includes('two') && esc === 0, { left, esc });
+});
+// Final review of 1.0.1
+for (const tone of ['info', 'danger']) await run('FR-P2-04', async () => {
+  await page.evaluate(async (t) => { await T.toastInDialog(); document.getElementById('dlg').showModal(); h.toasts.show(t, 'one'); }, tone); await settle();
+  await page.locator('.ak-toast button').first().focus(); await page.keyboard.press('Escape'); await settle(); const isOpen = () => page.evaluate(() => document.getElementById('dlg').open); const a = [await toastCount(), await isOpen()].join();
+  await page.locator('#in').focus({ timeout: 2000 }).catch(() => {}); await page.keyboard.press('Escape'); await settle(); check('FR-P2-04', `Escape in a ${tone} toast closes the toast and not the native dialog around it; the next Escape closes the dialog`, a === '0,true' && await isOpen() === false, a);
+});
+await run('FR-P2-01', async () => {
+  await page.evaluate(() => { location.hash = ''; return T.anchor('aria-disabled="true"'); }); await page.evaluate(() => h.href.set('#off')); await settle(); await page.locator('#x').click({ force: true }); await page.locator('#x').focus(); await page.keyboard.press('Enter'); await settle();
+  const st = [await anchorState(), await page.evaluate(() => location.hash)].join(); check('FR-P2-01', 'a link with href that is switched off: no navigation, no (click), no (pressed), by pointer or key', st === ',,0,0,', st);
 });
 console.log(`chromium ${browser.version()}; failed: ${bad}`);
 await browser.close(); server.close(); process.exit(bad ? 1 : 0);

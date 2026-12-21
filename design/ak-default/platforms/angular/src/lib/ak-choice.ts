@@ -38,7 +38,7 @@ export class AkCheckbox implements ControlValueAccessor {
 
 /**
  * Switch: takes effect immediately (no Save button). The label says what happens and where;
- * the hint names the place it acts on (ui-ux-form toggles). `aria-disabled` beside the native state gives the disabled colours (R3-PLAT-N1).
+ * the hint names the place it acts on (ui-ux-form toggles). `aria-disabled` beside the native state: component CSS from before 1.0.1 needs it for the disabled colours (R3-PLAT-N1).
  */
 @Component({
   selector: 'ak-switch',

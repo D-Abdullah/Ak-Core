@@ -607,7 +607,7 @@ Date: 2026-12-13. Author: Claude (D-10 writer). Status: IMPLEMENTED; re-reviewed
 
 ## 20. 1.0.1 — release candidate: open points of 1.0.0 closed
 
-Date: 2026-12-20. Author: Claude (plan task A3). Status: IMPLEMENTED; a release candidate that waits for the owner's approval (D-07). Release bar: zero open findings on the product, minor included (PD-031, amended by PD-037: 39 findings on checks and tools stay open until the gate of 2.0). Evidence: `ai/prep/evidence/ds-1.0.1/`.
+Date: 2026-12-20. Author: Claude (plan task A3). Status: IMPLEMENTED; a release candidate that waits for the owner's approval (D-07). Release bar: zero open findings on the product, minor included (PD-031, amended by PD-037: 42 findings on checks and tools stay open until the gate of 2.0). Evidence: `ai/prep/evidence/ds-1.0.1/`.
 
 | Item | Result | Where |
 | --- | --- | --- |
@@ -623,8 +623,9 @@ Date: 2026-12-20. Author: Claude (plan task A3). Status: IMPLEMENTED; a release 
 | Review round 2, platform kits | 13 findings, 12 fixed, 1 decided by the owner (a toast with an action closes after 10 s, PD-039). Round 3 reviewed the fixes; no device was used | `ai/prep/reviews/triage-ak-default-1.0.1-r2-platforms.md` |
 | Review round 2, QA runner | 24 findings, all fixed. The stricter runner then reported 28 findings on 5 cards; their causes are fixed and 8 of the 15 accepted entries are removed. The rule `touch-target-overlap` of section 15 is now `target-overlap` and covers all pairs of targets. Round 3 reviewed the fixes | `ai/prep/reviews/triage-ak-default-1.0.1-r2-qa.md`, `qa/negative.test.ts` |
 | Review round 3, source, CSS, cards, exports and documents | 22 findings and one more from the platform work, all fixed; the owner allowed one renaming without an alias (PD-040). The four accepted entries of ColorRoles are removed. A second model reviewed the fixes: 7 findings, all closed | `ai/prep/reviews/triage-ak-default-1.0.1-r3-product.md` |
-| Review round 3, platform kits | 10 findings, 7 different defects, all fixed, and one more found on the way. The same second model reviewed the fixes; no device was used | `ai/prep/reviews/triage-ak-default-1.0.1-r3-platforms.md` |
+| Review round 3, platform kits | 10 findings, 7 different defects, all fixed, and one more found on the way. The final review read all kit sources; no device was used | `ai/prep/reviews/triage-ak-default-1.0.1-r3-platforms.md` |
 | Review round 3, build gates, QA runner and tools | 39 findings (34 major, 5 minor) say that a check could miss a fault. None names a fault of the product. **Open**, by decision of the owner (PD-037): PRB-DS-214 to PRB-DS-252, to close before the gate of 2.0 | `ai/prep/reviews/triage-ak-default-1.0.1-r3-checks.md`, `ai/prep/PROBLEM-REGISTER.md` |
+| Final review of the whole change, 2026-12-22 | A fresh reviewer and a second model: 37 findings. 25 are fixed, 4 are documented limits (a scrolling dialog body, the narrowest NumberStepper, two points of Angular before hydration), 4 are in the register (3 new: PRB-DS-253 to 255), 4 are rejected with a reason. Each fix of a behaviour has a browser proof that failed before | `ai/prep/reviews/triage-ak-default-1.0.1-final.md`, `ai/prep/evidence/ds-1.0.1/final-review/` |
 | Final gate, Node 24.23.0 (K-07) | The result is in `SUMMARY.txt` of the folder. This gate replaces the run on the tag of 1.0.0 (PD-041). 1.0.0 was never run in full after its last CSS change | `ai/prep/evidence/ds-1.0.1/final-gate/` |
 
 **How many cards.** `node source/build.ts` builds **108 component previews** from `source/previews/*.html.tpl`. The QA runner checks every `components/*/preview.html`: these 108 and the 4 foundation cards written by hand (ColorRoles, Cover, DataViz, TypeSpecimen), so **112 QA cards**. Older lines in this report that say 111 pages are from before TemplateDocument was added.

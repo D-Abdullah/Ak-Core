@@ -1,7 +1,7 @@
 # Evidence: AK Default 1.0.1 (release candidate)
 
-Plan phase A3, tasks A3.1 to A3.5. Date: 2026-12-20. Status: IMPLEMENTED. The candidate is not approved and not released: the
-owner's approval (A3.8) is open. The owner's decisions of 2026-12-22 (PD-037, PD-039 to PD-041) are in the texts. The stored 1.0.0 evidence
+Plan phase A3, tasks A3.1 to A3.5. Date: 2026-12-20. Status: IMPLEMENTED. The candidate is not approved and not released. Open steps:
+the owner's approval (A3.8), then the commit that writes the approval, its gate and the signed tag. The owner's decisions of 2026-12-22 (PD-037, PD-039 to PD-041) are in the texts. The stored 1.0.0 evidence
 (`../ds-1.0.0/`) is unchanged.
 
 | Path | What it proves |
@@ -16,6 +16,7 @@ owner's approval (A3.8) is open. The owner's decisions of 2026-12-22 (PD-037, PD
 | `round-3/` | The last review round on `a5e0757`: gate, Codex reports, negative tests |
 | `r3-source/`, `r3-platforms/` | Proofs of the round-3 product fixes |
 | `round-3-fixes/` | Full gate and negative tests on the corrected candidate `0d45f0c` |
+| `final-review/` | Browser proof of the fixes of the final review (`css-proof.mjs`), with logs from before and after, and the logs of the kit proofs |
 | `final-gate/` | Full gate on Node 24.23.0, the version in `.nvmrc`; `SUMMARY.txt` has the commit and the result |
 | `focused-qa/` | QA runner on the 58 changed cards: four modes, three densities, both directions, 320 to 1280 px; Slider plural forms in the browser |
 | `build-twice.txt` | Two builds give the same files; the checksum list matches |

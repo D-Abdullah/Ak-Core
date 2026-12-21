@@ -2,7 +2,7 @@ The user cannot see or do this: why, who can grant it, how to ask, how to go bac
 
 - **Use it for:** Role-gated pages and actions.
 - **Don't use it for:** 404 for existing pages; silent grey buttons.
-- **Platforms:** all · **ARIA pattern:** region · **Angular:** route · **React Native:** screen
+- **Platforms:** all · **ARIA pattern:** section; region when it has a name · **Angular:** route · **React Native:** screen
 
 **Variants**
 

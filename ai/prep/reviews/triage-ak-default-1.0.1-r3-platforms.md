@@ -1,7 +1,7 @@
 # Triage: AK Default 1.0.1, review round 3, platform kits
 
 Date: 2026-12-20. Reviewers: Codex (P3-01 to P3-07, R3-B-01, R3-B-02) and the technical auditor (TA3-1). Triage and fixes by a Claude
-subagent, starting from commit `a5e0757`. Status: IMPLEMENTED. An independent review of these fixes is still open.
+subagent, starting from commit `a5e0757`. Status: IMPLEMENTED. The final review of 2026-12-22 read all kit sources (`triage-ak-default-1.0.1-final.md`).
 10 findings, 7 different defects: 7 fixed, 0 rejected, 0 need the owner. One more defect, R3-PLAT-N1, was found and fixed by the
 implementer.
 

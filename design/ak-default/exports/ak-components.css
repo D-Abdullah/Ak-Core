@@ -14,8 +14,14 @@
 [hidden]:not([hidden="until-found"]) { display: none !important; }
 /* 1.0.1: a closed native dialog or popover stays hidden although its component sets display (the author rule beats the UA rule). The same classes on
    other elements (Angular CDK overlays) are shown as long as they are in the page. */
-dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-actionsheet):not([open]) { display: none; }
-:is(.ak-menu, .ak-popover, .ak-calpop, .ak-listbox, .ak-tooltip, .ak-filterpanel, .ak-sheet, .ak-actionsheet)[popover]:not(:popover-open) { display: none; }
+/* An element can be a dialog and a popover: it is closed only when it is neither open nor shown as a popover (final review). */
+dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-actionsheet):not([open], :popover-open) { display: none; }
+:is(.ak-menu, .ak-popover, .ak-calpop, .ak-listbox, .ak-tooltip, .ak-filterpanel, .ak-sheet, .ak-actionsheet)[popover]:not(:popover-open, dialog[open]) { display: none; }
+/* 1.0.1: the edge that replaces a tint in the high-contrast modes. It is inherited, and an area with its own theme states it again, so a light or dark area
+   inside high contrast does not get it (final review) */
+[data-theme="light"], [data-theme="dark"] { --ak-hc-edge: initial; }
+[data-theme="hc"], [data-theme="hc-dark"] { --ak-hc-edge: var(--border-width-hairline); }
+@media (prefers-contrast: more) { :root:not([data-theme]) { --ak-hc-edge: var(--border-width-hairline); } }
 
 /* ── Icon ── */
 .ak-icon { inline-size: var(--density-icon-size); block-size: var(--density-icon-size); flex: none; stroke-width: var(--size-stroke-icon); vertical-align: middle; }
@@ -575,8 +581,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-cal__day[data-outside] { color: var(--color-text-muted); }
 .ak-cal__day[data-in-range] { background: var(--color-bg-selected); border-radius: 0; }
 /* 1.0.1: the high-contrast modes have no selection tint, so a day inside the range gets the dashed outline that forced colours use */
-:is([data-theme="hc"], [data-theme="hc-dark"]) .ak-cal__day[data-in-range]:not(:focus-visible) { outline: var(--border-width-hairline) dashed var(--color-border-selected); outline-offset: calc(var(--border-width-hairline) * -2); }
-@media (prefers-contrast: more) { :root:not([data-theme]) .ak-cal__day[data-in-range]:not(:focus-visible) { outline: var(--border-width-hairline) dashed var(--color-border-selected); outline-offset: calc(var(--border-width-hairline) * -2); } }
+.ak-cal__day[data-in-range]:where(:not(:focus-visible)) { outline: var(--ak-hc-edge, 0px) dashed var(--color-border-selected); outline-offset: calc(var(--border-width-hairline) * -2); }
 .ak-cal [aria-selected="true"] > .ak-cal__day { background: var(--color-action-primary-bg); color: var(--color-text-on-accent); font-weight: var(--font-weight-semibold); }
 .ak-cal__day:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-disabled); text-decoration: line-through; cursor: not-allowed; background: none; }
 .ak-cal [aria-selected="true"] > .ak-cal__day:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-text); box-shadow: inset 0 0 0 var(--border-width-control) var(--color-border-selected); } /* 1.0.1: a selected day that is no longer available */
@@ -630,16 +635,13 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-avatar[data-size="md"] { --avatar: var(--size-avatar-md); }
 .ak-avatar[data-size="lg"] { --avatar: var(--size-avatar-lg); }
 .ak-avatar > .ak-icon { --density-icon-size: calc(var(--avatar) * 0.55); color: var(--color-text-secondary); }
-.ak-avatar[data-tone="neutral"] { background: var(--color-bg-active); box-shadow: none; }
+/* 1.0.1 (DA2-1): the high-contrast modes have no neutral fill, so the neutral tone gets an edge there (--ak-hc-edge), alone and in a group */
+.ak-avatar[data-tone="neutral"] { background: var(--color-bg-active); box-shadow: inset 0 0 0 var(--ak-hc-edge, 0px) var(--color-border-strong); }
 .ak-avatar__status { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: calc(var(--avatar) * 0.3); block-size: calc(var(--avatar) * 0.3); border-radius: var(--radius-full); background: var(--color-feedback-success-icon); box-shadow: 0 0 0 var(--border-width-control) var(--color-bg-surface); }
 .ak-avatars { display: inline-flex; }
 /* 1.0.1 (DA2-1): an avatar in a group keeps the ring of a single one, inside the separator; the overlap was 25 % and cut two-letter initials in every mode */
 .ak-avatars > .ak-avatar { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-accent-subtle-border), 0 0 0 var(--border-width-control) var(--color-bg-surface); }
-.ak-avatars > .ak-avatar[data-tone="neutral"] { box-shadow: 0 0 0 var(--border-width-control) var(--color-bg-surface); }
-/* 1.0.1 (DA2-1): the high-contrast modes have no neutral fill, so the neutral tone gets an edge there, alone and in a group */
-:is([data-theme="hc"], [data-theme="hc-dark"]) .ak-avatar[data-tone="neutral"] { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-strong); }
-:is([data-theme="hc"], [data-theme="hc-dark"]) .ak-avatars > .ak-avatar[data-tone="neutral"] { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-strong), 0 0 0 var(--border-width-control) var(--color-bg-surface); }
-@media (prefers-contrast: more) { :root:not([data-theme]) .ak-avatar[data-tone="neutral"] { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-strong); } :root:not([data-theme]) .ak-avatars > .ak-avatar[data-tone="neutral"] { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-strong), 0 0 0 var(--border-width-control) var(--color-bg-surface); } }
+.ak-avatars > .ak-avatar[data-tone="neutral"] { box-shadow: inset 0 0 0 var(--ak-hc-edge, 0px) var(--color-border-strong), 0 0 0 var(--border-width-control) var(--color-bg-surface); }
 .ak-avatars > .ak-avatar + .ak-avatar { margin-inline-start: calc(var(--avatar) * -0.0625 + var(--border-width-control)); } /* a sixteenth is covered in every mode, separator included: the widest initials, "MW", stay whole too */
 
 /* ── Description list ── */
@@ -1014,7 +1016,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-price__save { color: var(--color-feedback-success-text); font-weight: var(--font-weight-semibold); }
 
 /* ── Pricing table (comparison, one recommended column) ── */
-.ak-pricing { display: grid; gap: var(--space-stack-md); }
+.ak-pricing { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); } /* 1.0.1: the column does not grow with a wide switch in the head; the switch scrolls (final review) */
 .ak-pricing__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-inline-md); }
 .ak-pricing table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-family: var(--font-text); color: var(--color-text-primary); }
 .ak-pricing :is(th, td) { padding: var(--space-inset-sm) var(--space-inset-md); text-align: start; border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); vertical-align: top; }
@@ -1161,11 +1163,14 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* ── Swipe actions (always with a non-swipe path) ── */
 .ak-swipe { position: relative; display: flex; overflow: hidden; border-radius: var(--radius-card); background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default); }
 .ak-swipe__row { box-sizing: border-box; /* 1.0.1 (DA-14): with its padding the row was wider than the list, so the menu button was cut */ flex: none; inline-size: 100%; display: flex; align-items: center; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); background: var(--color-bg-surface); min-block-size: var(--size-control-touch); }
-.ak-swipe { --ak-swipe-action: calc(var(--size-target-touch) * 1.7); } /* one action = 1.7 touch targets; two actions are revealed */
-.ak-swipe[data-open] .ak-swipe__row { transform: translateX(calc(var(--ak-swipe-action) * -2)); }
-.ak-swipe:dir(rtl)[data-open] .ak-swipe__row { transform: translateX(calc(var(--ak-swipe-action) * 2)); }
+.ak-swipe { --ak-swipe-action: calc(var(--size-target-touch) * 1.7); } /* one action = 1.7 touch targets */
+/* 1.0.1: the row opens by the number of its actions, one to three; with one action it left an empty strip, with three the end of the row was covered (final review) */
+.ak-swipe:has(> .ak-swipe__actions > :only-child) { --ak-swipe-count: 1; }
+.ak-swipe:has(> .ak-swipe__actions > :nth-child(3)) { --ak-swipe-count: 3; }
+.ak-swipe[data-open] .ak-swipe__row { transform: translateX(calc(var(--ak-swipe-action) * var(--ak-swipe-count, 2) * -1)); }
+.ak-swipe:dir(rtl)[data-open] .ak-swipe__row { transform: translateX(calc(var(--ak-swipe-action) * var(--ak-swipe-count, 2))); }
 /* 1.0.1 (DA-14): the open row keeps its start in view, so the person sees whose row the actions change. (DA2-2): its first line, the name, is one line with an ellipsis (title = full name); the closed row shows it in full */
-.ak-swipe[data-open] .ak-swipe__row { padding-inline-start: calc(var(--ak-swipe-action) * 2 + var(--space-inset-md)); }
+.ak-swipe[data-open] .ak-swipe__row { padding-inline-start: calc(var(--ak-swipe-action) * var(--ak-swipe-count, 2) + var(--space-inset-md)); }
 .ak-swipe[data-open] .ak-list__text > :first-child { overflow-x: clip; overflow-y: visible; white-space: nowrap; text-overflow: ellipsis; }
 /* 1.0.1 (DA3-2): on narrow phones the open row gives the room of the avatar to the name (the avatar repeats its first letter), and an action is 1.5 touch targets */
 @media (max-width: 399px) { .ak-swipe[data-open] .ak-list__text > * { white-space: nowrap; } .ak-swipe { --ak-swipe-action: calc(var(--size-target-touch) * 1.5); } .ak-swipe[data-open] .ak-avatar { display: none; } }
@@ -1237,8 +1242,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-col2) + var(--ak-grid-ring)); }
 .ak-grid thead :is(th, td) { z-index: calc(var(--z-raised) + 1); }
 .ak-grid thead :is(th, td):first-child, .ak-grid[data-frozen="2"] thead :is(th, td):nth-child(2) { z-index: calc(var(--z-raised) + 2); }
-.ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { position: sticky; inset-inline-start: var(--ak-grid-col1); z-index: var(--z-raised); background: var(--color-bg-surface); box-shadow: inset calc(var(--border-width-hairline) * -1) 0 0 var(--color-border-default); }
-.ak-grid:dir(rtl)[data-frozen="2"] :is(th, td):nth-child(2) { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-default); }
+.ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { position: sticky; inset-inline-start: var(--ak-grid-col1); z-index: var(--z-raised); background: var(--color-bg-surface); }
+/* 1.0.1: the line after the second column has a low specificity, so the active, focused or invalid look of a cell in that column wins (final review) */
+:where(.ak-grid[data-frozen="2"]) :is(th, td):nth-child(2) { box-shadow: inset calc(var(--border-width-hairline) * -1) 0 0 var(--color-border-default); }
+:where(.ak-grid:dir(rtl)[data-frozen="2"]) :is(th, td):nth-child(2) { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-default); }
 .ak-grid[data-frozen="2"] thead :is(th, td):nth-child(2) { background: var(--color-bg-surface-sunken); }
 .ak-grid[data-frozen="2"] :is(th, td):first-child { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); box-sizing: border-box; }
 .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { inline-size: var(--ak-grid-col2); min-inline-size: var(--ak-grid-col2); max-inline-size: var(--ak-grid-col2); box-sizing: border-box; }
@@ -1247,7 +1254,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* 1.0.1: below these widths only the body cells leave the frozen column; their header cells stay sticky at the top (both rules: here and for the plain grid above).
    Phones: only the first column stays frozen, so the scrolling area keeps room for the focused cell; the second column wraps at the first
    column's width, so a focused cell scrolled into view (scroll-padding) is never partly under the frozen column (D-10 round-3 review fixes, DD3-05) */
-@media (max-width: 767px) { .ak-grid[data-frozen="2"], .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { --ak-grid-col1: var(--space-128); } .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { box-shadow: none; } .ak-grid[data-frozen="2"] tbody :is(th, td):nth-child(2) { position: static; } .ak-grid[data-frozen="2"] thead :is(th, td):nth-child(2) { inset-inline-start: auto; z-index: calc(var(--z-raised) + 1); } .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); } .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-ring)); } .ak-grid[data-frozen="2"] :is(th, td):first-child { box-shadow: inset calc(var(--border-width-hairline) * -1) 0 0 var(--color-border-default); } .ak-grid:dir(rtl)[data-frozen="2"] :is(th, td):first-child { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-default); } }
+@media (max-width: 767px) { .ak-grid[data-frozen="2"], .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { --ak-grid-col1: var(--space-128); } :where(.ak-grid[data-frozen="2"]) :is(th, td):nth-child(2) { box-shadow: none; } .ak-grid[data-frozen="2"] tbody :is(th, td):nth-child(2) { position: static; } .ak-grid[data-frozen="2"] thead :is(th, td):nth-child(2) { inset-inline-start: auto; z-index: calc(var(--z-raised) + 1); } .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); } .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-ring)); } .ak-grid[data-frozen="2"] :is(th, td):first-child { box-shadow: inset calc(var(--border-width-hairline) * -1) 0 0 var(--color-border-default); } .ak-grid:dir(rtl)[data-frozen="2"] :is(th, td):first-child { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-default); } }
 .ak-grid__group > th { background: var(--color-bg-surface-sunken); text-align: start; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 .ak-grid__group button { all: unset; display: inline-flex; align-items: center; gap: var(--space-inline-xs); cursor: pointer; }
 .ak-grid__group button[aria-expanded="false"] .ak-icon { transform: rotate(-90deg); }
@@ -1435,7 +1442,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-slider__track { block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
 .ak-rate > label { inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
 /* 1.0.1: seven targets side by side need 308 px (44 px) or 336 px (48 px) plus the popover's edge, so in a narrower calendar a day keeps the full target height
-   and takes the width of its column (documented exception of the target rule: DatePicker, DateRangePicker, foundations/02-layout.md) */
+   and takes the width of its column (documented exception of the target rule: DatePicker, DateRangePicker, foundations/04-space-layout.md) */
 .ak-cal__day { max-inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); min-block-size: var(--ak-hit, 0px); }
 .ak-numstep > button { inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
 /* D-10 round-4 review fixes (DD4-04): wide touch screens (tablets, touch laptops: a coarse pointer at 1024 px and up) show the desktop TopNav

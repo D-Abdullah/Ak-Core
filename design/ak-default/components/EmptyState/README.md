@@ -2,7 +2,7 @@ First use: says what will appear here and offers the one action that fills it.
 
 - **Use it for:** New lists, dashboards, inboxes.
 - **Don't use it for:** Search/filter with no results (that names the query and offers "Clear filters").
-- **Platforms:** all · **ARIA pattern:** region · **Angular:** native · **React Native:** View
+- **Platforms:** all · **ARIA pattern:** section; region when it has a name · **Angular:** native · **React Native:** View
 
 **Variants**
 
