@@ -6,8 +6,8 @@ technical audit. 32 concern the product; they are in `triage-ak-default-1.0.1-r3
 They say that a check could miss a fault, or that a tool is not strict enough. None names a fault of the released product. Nobody has verified
 them one by one yet, so the severity is the reviewer's. Status of all: **OPEN**.
 
-Round 3 was the last round. PD-031 says: stop and ask. The question is in `ai/prep/HANDOFF.md` (question 1). Recommended: they move to a register
-and close before the gate of 2.0.
+Round 3 was the last round. PD-031 says: stop and ask. **The owner decided on 2026-12-22 (PD-037):** they are listed in `ai/prep/PROBLEM-REGISTER.md`, section 4.2, as
+PRB-DS-214 to PRB-DS-252 (the order of this table) and close before the gate of 2.0.
 
 | ID | Severity (reviewer) | Finding | Place | Note |
 |---|---|---|---|---|

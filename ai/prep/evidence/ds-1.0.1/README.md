@@ -1,7 +1,7 @@
 # Evidence: AK Default 1.0.1 (release candidate)
 
 Plan phase A3, tasks A3.1 to A3.5. Date: 2026-12-20. Status: IMPLEMENTED. The candidate is not approved and not released: the
-full gate (A3.6), the independent reviews (A3.7) and the owner's approval (A3.8) are still open. The stored 1.0.0 evidence
+owner's approval (A3.8) is open. The owner's decisions of 2026-12-22 (PD-037, PD-039 to PD-041) are in the texts. The stored 1.0.0 evidence
 (`../ds-1.0.0/`) is unchanged.
 
 | Path | What it proves |
@@ -16,6 +16,7 @@ full gate (A3.6), the independent reviews (A3.7) and the owner's approval (A3.8)
 | `round-3/` | The last review round on `a5e0757`: gate, Codex reports, negative tests |
 | `r3-source/`, `r3-platforms/` | Proofs of the round-3 product fixes |
 | `round-3-fixes/` | Full gate and negative tests on the corrected candidate `0d45f0c` |
+| `final-gate/` | Full gate on Node 24.23.0, the version in `.nvmrc`; `SUMMARY.txt` has the commit and the result |
 | `focused-qa/` | QA runner on the 58 changed cards: four modes, three densities, both directions, 320 to 1280 px; Slider plural forms in the browser |
 | `build-twice.txt` | Two builds give the same files; the checksum list matches |
 | `typecheck.txt` | Strict typecheck of the build and the QA runner |
@@ -29,7 +30,8 @@ Run the negative tests again (`npm ci` in `qa/` of the tree first; about 20 minu
 The stored `N8-wide-coarse-topnav` did not apply to the released 1.0.0 tree, because a later fix changed the lines around it; here it makes the
 same change with new context lines. The Slider probes of 1.0.0 are not repeated here.
 
-**Node version.** These builds ran on Node 24.16.0. `.nvmrc` pins 24.23.0, which was not installed. `foundations/08-locale.md`
+**Node version.** The owner installed Node 24.23.0, the version in `.nvmrc`. The build with it on 2026-12-22 changed no generated file. The rest of this paragraph
+is history. The builds up to round 3 ran on Node 24.16.0. `.nvmrc` pins 24.23.0, which was not installed. `foundations/08-locale.md`
 printed the Node and ICU version; since audit round 1 it prints the ICU version only. The final candidate must still be built again with
 24.23.0, with a new `SHA256SUMS`: the ICU data of that version may differ. Installing it is a decision of the owner. Until then the gate
 marks its result `DRAFT-`.

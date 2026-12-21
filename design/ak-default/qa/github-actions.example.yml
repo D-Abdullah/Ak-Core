@@ -2,7 +2,7 @@
 # Versions are pinned (never "latest"); actions by full commit SHA with the release tag as a comment. Bump them in one reviewed change.
 # VERIFIED 2026-12-12 with `gh api repos/<action>/tags`: checkout v7.0.1, setup-node v7.2.0, upload-artifact v7.0.2 point at the SHAs below.
 # Node comes from .nvmrc at the repository root (24.23.0 on 2026-12-20; package.json engines: >= 22.18, which runs .ts without flags).
-# The QA rounds so far ran on Node 24.16.0, not yet on the version in .nvmrc.
+# The final gate of 1.0.1 runs on the version in .nvmrc; the QA rounds before it ran on Node 24.16.0.
 name: design-system-qa
 on: [pull_request]
 permissions: { contents: read }
