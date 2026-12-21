@@ -1,8 +1,52 @@
 # AK-PREP Handoff
 
-## Current state (2026-12-20 16:30Z, Phase A, end of the night work, PD-033)
+## Current state (2026-12-21 23:04Z, Phase A, after the owner's answers of 2026-12-22)
 
 Read this block first. Everything below it is history, kept as it was written.
+
+The leaked token is deleted (owner's statement, PD-034). Branches 1 to 7 are pushed and have open pull requests with the base `main`. The owner reviews and merges
+them in this order, each with a **merge commit**, not squash: later branches contain the commits of earlier ones.
+
+| Part | Pull request | Branch | Content | Decision that stays open after the merge |
+|---|---|---|---|---|
+| 1 | [#9](https://github.com/D-Abdullah/Ak-Core/pull/9) | `agent/claude/tidy-safe` | Safe tidy: A0.3, A0.4, A1.1 to A1.5, secret scan | Nothing |
+| 2 | [#10](https://github.com/D-Abdullah/Ak-Core/pull/10) | `agent/claude/cr-030` | CR-030, plan 3.0.1 (A4.0); option (a) approved, PD-038 | Nothing |
+| 3 | [#11](https://github.com/D-Abdullah/Ak-Core/pull/11) | `agent/claude/a2-records` | CR-032, CR-033, decision sheet, path parity (A2.2, A2.4, A2.6) | Question 4 |
+| 4 | [#12](https://github.com/D-Abdullah/Ak-Core/pull/12) | `agent/claude/a2-isolation-sandbox` | ADR-0025 and CR-034 (A2.7, A2.9) | Question 5 |
+| 5 | [#13](https://github.com/D-Abdullah/Ak-Core/pull/13) | `agent/claude/a4-cr-031` | CR-031, ADR-0022 to ADR-0024 (A4.1), preparation of A4.2 | Question 6 |
+| 6 | [#14](https://github.com/D-Abdullah/Ak-Core/pull/14) | `agent/claude/a1-cr-029` | CR-029, the structure change request (A1.6); moves no file | Question 3 |
+| 7 | the one that holds this file | `agent/claude/phase-a-state` | This file, `STATUS.md`, the decision log, the owner's settings change | Nothing |
+
+AK Default 1.0.1 is branch `agent/claude/ak-default-1.0.1`, based on part 6. The final review of 2026-12-22 found product findings; they are being fixed, then the final gate runs on Node 24.23.0. Its pull request is not open yet.
+
+**Decided on 2026-12-22** (`ai/prep/DECISIONS.md`, PD-034 to PD-042): questions 1, 2, 7, 8 and 9 of the night work, all as recommended.
+**Not decided, and not to be treated as approved:**
+
+| # | Question | Recommendation |
+|---|---|---|
+| 3 | CR-029, the structure | `1a, 2 all accepted, 3 yes` |
+| 4 | The 18 entries of A2.6 (entry 5 is answered by PD-034), CR-032, CR-033 | `ai/prep/evidence/a2/decision-sheet.md`. CR-033 must be revised first: it describes the `ask` list that the owner removed (PD-035) |
+| 5 | CR-034, and ADR-0025 (at task B5) | CR-034 as written; a virtual machine |
+| 6 | CR-031, questions Q1 to Q9 | (a) in each |
+
+**Checks before the push:** secret scan on every branch, 0 findings. Setup tests with an empty `HOME` under `/var/tmp` on Node 24.23.0, on parts 1 to 7 merged:
+165 of 165 pass (`ai/prep/evidence/a2/setup-tests-20261222.log`). The first run had one failure, step R-83 (ShellCheck: two unused variables in `check-agent-setup.sh`, also on
+`main`). Part 1 removes the two variables.
+
+**Next for the owner:** (1) review and merge parts 1 to 7 in order; (2) answer questions 3 to 6; (3) review the pull request of AK Default 1.0.1; (4) register
+the signing key (BLK-002), which every release tag needs.
+
+**Next for the agent:** after the merge of parts 1 to 7, run the A1.4 check on `main` and mark it. After the owner approves 1.0.1 (A3.8): one commit writes the approval into
+`source/model.ts` (`LAST_RELEASE`, `RELEASE_STATUS`), because the build allows only two status texts; then build, checksums and a full gate on that commit; then the owner
+signs the tag. After an answer to question 3: tasks A1.7 and A1.8.
+
+**Working limits (PD-042):** at most two agents; never stop a process, container or port that the session did not start; run a failed gate once more alone before
+it counts as a failure; no tag, no release, no merge.
+
+**Follow-up tasks, not started:** `tooling/agents/run-codex-review.sh` goes on when the base branch is missing (line 74); a gap in
+`tooling/tests/test-agent-setup.sh` (line 138, STR-33); the two lists of protected paths differ (CR-029, section 2.7); `AK-CORE.md` 24.3 still shows an `ask` list (PD-035).
+
+## State after the night work (2026-12-20 16:30Z, PD-033) — history
 
 **Nothing is pushed.** Every branch is local until the owner has deleted the leaked token and has written "اتمسح". Then push
 and open the pull requests in this order; each one is stacked on the one above it.

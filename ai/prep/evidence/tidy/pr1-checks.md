@@ -22,7 +22,7 @@ commit and any uncommitted file at the time of the run. The expected values come
   verifies. The log holds the run after this correction.
 - The number of unresolved ID references rises from 170 (41 IDs) to the number in the log (42 IDs). The additional ID is
   CR-030, a change request that the new records name before its file exists.
-- **Exception to the acceptance check of A1.4, not approved yet.** Plan 3.0.0 asks that no tracked file cites a removed
+- **Exception to the acceptance check of A1.4.** Approved by the owner on 2026-12-22 (PD-038). The text below is from before that. Plan 3.0.0 asks that no tracked file cites a removed
   path. Three records of this folder cite them on purpose: `baseline-manifest.txt`, `removal-list.md` and
   `pr1-checks.log`. So does the stored output of the Codex reviews of this pull request, which quotes a removed path
   (`ai/prep/reviews/`). No other tracked file does (last block of the log). The check cannot pass as written, because the plan

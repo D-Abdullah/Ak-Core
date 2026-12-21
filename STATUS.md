@@ -1,6 +1,6 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-20 16:30Z (hand-written). **Source commit:** `main` at `45c547a` (pull request 8 merged).
+> **Last updated:** 2026-12-21 23:04Z (hand-written). **Source commit:** `main` at `45c547a` (pull request 8 merged).
 > This file is the one place to read after an absence. It is a view of the state records listed in section 8; it is
 > not a second source of truth. If it disagrees with a record, the record wins and this file is corrected.
 > Rules for this file: `docs/rd/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
@@ -21,10 +21,10 @@
 
 | # | Item | Where |
 |---|---|---|
-| 0 | **First, task A2.5: delete the leaked personal access token** and read the security log of the account (PRB-SD-030); then register the SSH signing key on GitHub (BLK-002). Both wait for nothing | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5; `ai/prep/BLOCKERS.md` |
-| 1 | **Write "اتمسح" after the token is deleted.** Nothing is pushed before (PD-033). Then seven stacked pull requests open, the safe tidy first | Section 5 |
-| 2 | **Answer the nine questions of the night work.** The first one: how 1.0.1 closes, because 39 findings of the third review round, all on checks and tools, are still open (PD-031) | `ai/prep/HANDOFF.md`, "Current state" |
-| 3 | Install Node 24.23.0, the version in `.nvmrc`. Until then every design system gate is a draft | `ai/prep/HANDOFF.md` |
+| 0 | **Task A2.5, second half: register the SSH signing key on GitHub** (BLK-002); it waits for nothing, and every release tag needs it. The leaked token is deleted (owner's statement of 2026-12-22, PD-034); the reading of the security log is not recorded | `ai/prep/PROBLEM-REGISTER.md` section 7, item 5; `ai/prep/BLOCKERS.md` |
+| 1 | **Review and merge the seven open pull requests**, in order, each with a merge commit | Section 5 |
+| 2 | **Answer questions 3 to 6** (CR-029; the 18 entries with CR-032 and CR-033; CR-034 and ADR-0025; CR-031). Questions 1, 2, 7, 8 and 9 were decided on 2026-12-22 (PD-037 to PD-041) | `ai/prep/HANDOFF.md`, "Current state" |
+| 3 | Approve AK Default 1.0.1 (task A3.8) after the review of its pull request | `ai/prep/HANDOFF.md` |
 
 ### Waiting for a client
 
@@ -32,8 +32,8 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 
 ### Start here (next session)
 
-Phase A is being executed. The night work of 2026-12-20 (PD-033) prepared every task that does not need the owner, on local
-branches. Read in this order: this file, then `ai/prep/HANDOFF.md` ("Current state").
+Phase A is being executed. The night work of 2026-12-20 (PD-033) prepared every task that does not need the owner; its branches
+are open as pull requests since 2026-12-22. Read in this order: this file, then `ai/prep/HANDOFF.md` ("Current state").
 
 ### Next three steps
 
@@ -69,8 +69,8 @@ Nothing in the R&D is applied to the specification before its change request is 
 | A0 | Quiet tree: merge the open pull requests; Codex review of the plan and the R&D (A0.4) | Done: pull requests 6, 7 and 8 merged; A0.4 done on 2026-12-20 |
 | A1 | Repository tidy in two pull requests: safe tidy, then structure moves under change request CR-029 | In progress: A1.1 to A1.5 `IMPLEMENTED` on the branch, waiting for the owner's merge, with one exception to an acceptance check of A1.4 (`ai/prep/evidence/tidy/pr1-checks.md`); A1.6 (CR-029) drafted, `PROPOSED` |
 | A2 | Agent settings confirmed on the tidy tree; leftovers of step 1 settled | Prepared: path parity (A2.2), CR-032 and CR-033 (A2.4), decision sheet (A2.6), ADR-0025 (A2.7), CR-034 (A2.9). Waits for the owner's decisions and steps |
-| A3 | AK Default 1.0.1 released and published | In progress: release candidate on a local branch. Review rounds gave 134, 96 and 71 findings; the owner decides how it closes |
-| A4 (was T-DS) | AK Default 2.0, after A3 and inside Phase A (PD-022). Its release and the owner's sign-off on the closure report (A4.7) close roadmap step 2; phase B waits for both | Scope drafted (CR-031, `PROPOSED`), build not started; in the plan from version 3.0.1 (change request CR-030, `PROPOSED`) |
+| A3 | AK Default 1.0.1 released and published | In progress: release candidate. Review rounds gave 134, 96 and 71 findings. The product part is fixed; 39 findings on checks and tools close before the 2.0 gate (PD-037) |
+| A4 (was T-DS) | AK Default 2.0, after A3 and inside Phase A (PD-022). Its release and the owner's sign-off on the closure report (A4.7) close roadmap step 2; phase B waits for both | Scope drafted (CR-031, `PROPOSED`), build not started; in the plan from version 3.0.1 (change request CR-030, option (a) approved, PD-038) |
 | S1b | Merge pipeline for the AK-Core repository (roadmap step 1b) | Not started; needs A2 and CR-RD-15; must be live before AK3 |
 | B | Specification 3.0: the 16 R&D change-request clusters in four batches, roadmap steps 3 and 4, plan baseline, checkpoint CP-5 | Not started |
 | C | Build AK0 to AK9 | Not started |
@@ -94,17 +94,17 @@ Nothing in the R&D is applied to the specification before its change request is 
 |---|---|---|
 | Each change request CR-RD-01 to CR-RD-16, when drafted | Owner, after Codex review | Several change a line of the fixed baseline (backend before UI, run-time feature switches, agents merging pull requests, duration). |
 | New duration of 1.0 | Owner | Checkpoint CP-5 (plan section 13, task B7), from the sized forecast. First order of magnitude in plan section 18: about week 42 to week 65 from the start of AK0 (INFERENCE, low confidence). |
-| Change request CR-030 (AK Default 2.0 as phase A4, plan corrections from A0.4) | Owner | Plan task A4.0, in its own pull request; decided and merged before A1.6 starts. |
+| Merge of change request CR-030 (AK Default 2.0 as phase A4, plan corrections from A0.4) | Owner | Plan task A4.0. Option (a) approved on 2026-12-22 (PD-038); in force with the merge. |
 | Structure change request CR-029 (which moves happen now) | Owner | Plan task A1.7. Drafted: `docs/change-requests/CR-029-repository-structure.md`. |
 | Change requests CR-031 (scope of AK Default 2.0), CR-032, CR-033 and CR-034 | Owner | Drafted and reviewed. Index: `docs/change-requests/INDEX.md`. |
-| AK Default 1.0.1 release | Owner | After the fixes and their checks (plan phase A3). The release bar is decided: zero open findings, minor included (PD-031, closes DD-12). |
+| AK Default 1.0.1 release | Owner | After the fixes and their checks (plan phase A3). The release bar is decided: zero open findings on the product (PD-031, closes DD-12, amended by PD-037). |
 
 ## 5. Open pull requests
 
 | Pull request | Content | State |
 |---|---|---|
-| None is open. Seven local branches are ready, stacked in this order | `tidy-safe`, `cr-030`, `a2-records`, `a2-isolation-sandbox`, `a4-cr-031`, `a1-cr-029`, `phase-a-state` (all `agent/claude/`) | Wait for "اتمسح" |
-| Local branch `agent/claude/ak-default-1.0.1` | Release candidate 1.0.1 | Not ready |
+| [#9](https://github.com/D-Abdullah/Ak-Core/pull/9), [#10](https://github.com/D-Abdullah/Ak-Core/pull/10), [#11](https://github.com/D-Abdullah/Ak-Core/pull/11), [#12](https://github.com/D-Abdullah/Ak-Core/pull/12), [#13](https://github.com/D-Abdullah/Ak-Core/pull/13), [#14](https://github.com/D-Abdullah/Ak-Core/pull/14), and the one that holds this file, in this order | `tidy-safe`, `cr-030`, `a2-records`, `a2-isolation-sandbox`, `a4-cr-031`, `a1-cr-029`, `phase-a-state` (all `agent/claude/`) | Wait for the owner's review and merge |
+| Branch `agent/claude/ak-default-1.0.1` | Release candidate 1.0.1 | The final review of 2026-12-22 found product findings; they are being fixed, then the final gate runs on Node 24.23.0. Its pull request is not open yet. |
 
 Pull requests 3 to 8 are merged. The live list is on GitHub; a waiting pull request is also
 announced to the owner at once (D-RD-528).
