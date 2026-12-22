@@ -4,7 +4,7 @@ Codex review `codex-review-20261222T120011Z-1288632.json` of the branch without 
 
 | Finding | Severity | Answer |
 |---|---|---|
-| R01: an unreadable folder passes the backup check | major | Fixed in `ai/prep/evidence/a2/old-backup-checks.sh`: each read error stops the check. The test failed before the fix |
+| R01: an unreadable folder passes the backup check | major | Fixed in `old-backup-checks.sh`: each read error stops the check. The test failed before the fix |
 | R02: a failed restore leaves the original aside and the checks go on | major | Fixed: the script goes on only when the same folder (device and inode) is in its place again and nothing is left aside. An earlier interrupted run is recognised. Three tests failed before the fix |
 | R03: the owner's list hides PD-115 to PD-117 | major | Fixed: a second table in `STATUS.md`, "Choice of the agent, not confirmed", with the wider limits of 1.0.1; the handoff names them |
 | R04: AK Default 2.0 seems to wait for the parked batch | major | Recorded as CONFLICT-PREP-027 with a working rule and a proposal. The plan text is not changed |
@@ -19,7 +19,7 @@ Codex review `codex-review-20261222T120011Z-1288632.json` of the branch without 
 
 **Questions of the review.** CR-036 is approved by an owner message of 2026-12-22; its record (PD-107 to PD-112) comes with its own pull request. After the gate of 1.0.1 only `SHA256SUMS`, `governance/qa-report.md` and `qa/results/latest.json` changed in the design system; that is checked in the pull request of 1.0.1.
 
-**Tests.** `old-backup-checks.test.sh`: 15 cases, 9 failed before, 0 after (`ai/prep/evidence/a2/old-backup-checks-test-round2-20261222.log`). They use a stand-in for the decryption program, so real decryption is not covered.
+**Tests.** `old-backup-checks.test.sh`: 15 cases, 9 failed before, 0 after (`old-backup-checks-test-round2-20261222.log`). They use a stand-in for the decryption program, so real decryption is not covered.
 
 **Breach by the agent, for the owner's attention.** The first test of this script (`old-backup-checks-test-20261222.log`) created a throwaway key with the key tool of `age` inside a test script. The guard keeps that tool for the owner. The key was made up, lived in a temporary folder and is gone; no real key was read. The new tests make no key.
 
@@ -40,4 +40,19 @@ Codex review `codex-review-20261222T120914Z-1813671.json` of the fixed branch: 5
 | D09: details about devices and folders | minor | Removed from the current text |
 | D10: operating instructions in the records | nit | No change, as for R12 |
 
-**Tests.** 21 cases, 5 failed before, 0 after (`ai/prep/evidence/a2/old-backup-checks-test-round3-20261222.log`).
+**Tests.** 21 cases, 5 failed before, 0 after (`old-backup-checks-test-round3-20261222.log`).
+
+## Third review, and the end of the script in this pull request
+
+Codex review `codex-review-20261222T121536Z-2227379.json` of the fixes of round 2 (`93ddc27..ea61550`): 1 major, 3 minor. **D02 to D09 are closed. D01 is not:** all four findings are about `old-backup-checks.sh` and its test.
+
+The script failed three reviews in a row, so it is parked (PD-118) and is not part of this pull request. The script, its test and the three test logs named above are on the local branch `agent/claude/old-backup-checks` @ `ea61550`. The commits of this branch before the removal still hold older versions: **do not run them.** No review ran after the removal; it takes out these five files and changes the rows that named them.
+
+Open fixes for the next attempt:
+
+| Finding | Severity | Fix |
+|---|---|---|
+| D01: `cd` can resolve a path with a link and `..` to another folder than the one given | major | Resolve with `cd -P` and an empty `CDPATH`, then compare device and inode with the folder that was given; stop when they differ |
+| R3-01: a failed removal of the temporary folder is not reported; decrypted files can stay | minor | Report it with a fixed sentence, exit with an error, and print the success line only after the clean-up |
+| R3-02: the two tests of late changes depend on a waiting time and on the folder name | minor | Match the exact name of the archive, wait for the end of the first reading, and ask for the message "the copy changed" |
+| R3-03: a failed search is reported as an interrupted earlier run | minor | Two messages |

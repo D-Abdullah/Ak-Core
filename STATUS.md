@@ -19,7 +19,7 @@
 
 ### Waiting for the owner
 
-The owner approved the decision table (rows 1 to 35; rows 7 and 11 stay deferred) and the seven questions on 2026-12-22: PD-043 to PD-105. Two things are left: the actions in the first table, and three choices
+The owner approved the decision table (rows 1 to 35; rows 7 and 11 stay deferred) and the seven questions on 2026-12-22: PD-043 to PD-105. Two things are left: the actions in the first table, and four choices
 of the agent in the second one. The agent made them under PD-114; they can be undone and wait for the owner's word.
 
 | # | Item | Where |
@@ -29,7 +29,7 @@ of the agent in the second one. The agent made them under PD-114; they can be un
 | 3 | Review the pull request of AK Default 1.0.1 when it is open, then approve the release or not (A3.8). Look first at the known limits: PD-113 accepts one of them, choice A below names more | Section 5 |
 | 4 | Apply the patches of protected files: **not yet.** The patches for settings and paths wait with the team tools (PD-117); the agent says when a patch is ready | `docs/change-requests/CR-034-sandbox-off-accepted-risk.md` |
 | 5 | Changes of `~/.claude` and `~/.codex`: once, with a backup, when the other project on the machine is not running (PD-075) | `ai/prep/HANDOFF.md` |
-| 6 | Delete the unencrypted copy of the old setup, after the three checks (PD-050) | `ai/prep/evidence/a2/old-backup-checks.sh` |
+| 6 | Delete the unencrypted copy of the old setup, after the three checks (PD-050): **not yet.** The script for the checks is not ready (PD-118). Keep the copy | `ai/prep/HANDOFF.md` |
 | 7 | Ask OpenAI about unattended runs (PD-076) | `ai/prep/HANDOFF.md` |
 
 | Choice of the agent, not confirmed | What it changes | Where |
@@ -37,6 +37,7 @@ of the agent in the second one. The agent made them under PD-114; they can be un
 | A. The known issue of AK Default 1.0.1 (PRB-DS-266) names more than the owner accepted | PD-113 accepts that the end of a long menu is out of reach at 400% zoom. The agent added: calendars, filter panels and sheets on a screen of 320 x 256 px; at 200% text the result list of the command palette, its last key hint in Arabic, and the last line of a dialog, side panel or drawer text. All of it is in 1.0.0 too. If the owner says no, these are fixed before the release | PD-115 |
 | B. The early starter batch CR-035 is parked | It was planned between 1.0.1 and AK Default 2.0 (PD-105) | PD-116, CONFLICT-PREP-027 |
 | C. The team tools are parked | They were the middle one of three commits (PD-097) | PD-117 |
+| D. The script that checks the old backup is parked | The old copy stays until a corrected script is reviewed (PD-050) | PD-118 |
 
 ### Waiting for a client
 

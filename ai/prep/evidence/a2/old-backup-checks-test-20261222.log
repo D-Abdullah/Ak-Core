@@ -1,8 +1,0 @@
-PASS clean copy
-PASS Codex fails without the copy
-PASS extra file in the copy
-PASS changed file in the copy
-PASS changed link
-PASS damaged archive
-PASS no file name printed
-6+1 cases, 0 failed

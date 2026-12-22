@@ -39,7 +39,7 @@ stop after three rounds: fix and review again; after two more failures of the sa
 | 1 | Register the signing key (BLK-002) | `ai/prep/evidence/a2/decision-sheet.md`, entry 13 |
 | 2 | When they are open: merge the pull requests of steps 2 and 1, in this order, with a merge commit | GitHub |
 | 3 | Patches of protected files: **not yet**, see above | `docs/change-requests/CR-034-sandbox-off-accepted-risk.md`, section 7 |
-| 4 | Three checks on the old backup, then delete the unencrypted copy | `ai/prep/evidence/a2/old-backup-checks.sh`; the last line must be `ALL THREE CHECKS PASSED` |
+| 4 | Three checks on the old backup, then delete the unencrypted copy: **not yet.** Keep the copy | The script is parked on the local branch `agent/claude/old-backup-checks` @ `ea61550` (PD-118). Do not run any version of it, also not one from the history of this branch |
 | 5 | Read the list of old cards before anything is removed (task A3.9) | `ai/prep/evidence/a2/old-cards-20261222.md` |
 | 6 | Home changes, once, when the other project is not running | CR-034 answer 3a, PD-075 and PD-099. The agent writes the exact commands before that step |
 | 7 | Ask OpenAI | "May Codex CLI, signed in with a ChatGPT account on my own computer, run unattended on a public repository?" |
