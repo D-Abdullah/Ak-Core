@@ -18,6 +18,8 @@ THE SAME IN ALL THREE STYLES, use it unchanged:
 - Navigation: <labels>
 - Sample records: <list>
 - Colours: brand accent and signature as in the token block. Logo: <word mark in its box | file>
+- Components: <name and variant, laptop | phone>
+Material: theme file and fonts of this style <paths>; component sheets <names>; shell: none; anchor page: none.
 
 THIS STYLE, and only this one:
 - Idea in one sentence: <what a person should feel and understand>
@@ -41,6 +43,7 @@ answers what this is, for whom, and what to do.
 ```text
 Create <file>, one page that shows home page styles A, B and C to <client role>. No style is picked yet; do not prefer one
 in the layout: default type and corners, no motif, no motion, the same frame for all. The three pages are finished: <file A, file B, file C>, in the same folder as this page.
+Material: default theme and fonts of the project; component sheets <names>; shell: none; anchor page: none.
 For each style: a picture of each view of the profile (web: laptop and phone) side by side at the same scale, a link to open the full page, its name, and three
 lines: what it says about you, whom it suits, what it needs from you.
 Then one table with the six axes and the three styles. Then the question: "Which one do we continue with?"
@@ -69,6 +72,7 @@ Changes: <date, what, who decided, pages that change with it>
 
 ```text
 Create <file>, page <PAGE-ID>, the shell of <PROFILE>.
+Material: component sheets <names>; shell: none, this page is the shell; anchor page: none.
 Navigation: <places in order, with icon, for each role>. Account, language, notifications: <where>.
 Laptop: <TopNav or Sidebar>, open and closed. Phone: <TabBar with places | drawer>.
 Between 768 and 1023: <view>; the menu button opens <MobileDrawer | the Sidebar as a drawer>. Every place stays reachable.
@@ -83,6 +87,7 @@ It keeps the 14 points of `AK-CORE.md` 15.6 and adds the lines marked with `+`.
 
 ```text
 Create <file>, page <PAGE-ID> "<title in every language>". Shell for each role: <role: PAGE-ID>. Anchor page: <PAGE-ID | this is the anchor>.
+Material: component sheets <the names of point 6>; shell <file>; anchor page <file | none, this is the anchor>.
 
  1. Purpose and the person's job: <one paragraph>. Primary action: <verb and noun>. Success: <result>.
  2. People and rights: <roles; what each sees, does, cannot do>.

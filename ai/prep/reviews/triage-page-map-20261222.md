@@ -84,3 +84,20 @@ Result: FAIL, no blocker, 7 major, 8 minor. All accepted. This reviewer had AK D
 | PM-C-15 nobody says how three theme files are made | minor | Fixed: build in a copy; tried, the pinned folder keeps its checksums |
 
 Two procedures were run on 2026-12-22 with Node.js 24.23.0 and Chrome 159: the build of AK Default in a copy (unchanged source: all checksums equal; another accent colour: the build passes and `exports/ak-default.css` differs), and the swap test on the template `TemplateAdminList` (three pictures compared by eye, light theme only).
+
+## Round 5: fresh Claude reviewer, only the answers to round 4, commit `03a7d5a`
+
+Result: FAIL, no blocker, 4 major, 6 minor. 11 of the 15 findings of round 4 are closed, 4 were closed in part. All new findings accepted. The procedures were then tried with scripts; scripts and logs are in `ai/prep/evidence/b4/`.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| D-01 the artifact prompt stops on the first home page | major | Fixed: every page prompt has a line "Material"; "none" is an answer, and a tool stops only for what the line names |
+| D-02 fonts are missing in the material and in the recipe | major | Fixed: row, step and rule; a style in a fallback font is not finished |
+| D-03 the recipe fails for corners and does not place the motif | major | Fixed: exact edits for each slot. Reproduced: with the values alone the build stops. `sharp`, `soft`, `round` and one complete candidate now build. The reviewer expected `round` to need a change request; without an alias for the two values it builds, and the style lock notes it |
+| D-04 the swap test fails correct pages of a `soft` project | major | Fixed: three corner values that no personality uses. Tried with a `soft` theme in four themes |
+| D-05 digest and theme path in the Claude Code adapter | minor | Fixed |
+| D-06 the list of instruction lines looks complete | minor | Fixed: "every labelled line", with examples |
+| D-07 rows without a rule for messages | minor | Fixed: C1, D2, F3 to F5, K2 |
+| D-08 N5 and N7 and the candidates | minor | Fixed: they count after the pick; candidates go to the archive; N5 is answered again after a change of the brand |
+| D-09 the edited theme source is deleted | minor | Fixed: the slot patch is kept; tried, it gives the same file again |
+| D-10 "tried" without stored output | minor | Fixed |

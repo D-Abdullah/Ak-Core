@@ -66,7 +66,8 @@ Picked: B "Workbench", by the workshop manager, on 10 March 2027. Mixed in: noth
 Brand status: provisional until 29 March 2027. Theme file: design/brand/theme.css, checksum: written at the build.
 Axes: layout dense grid, search first; type text face only; pictures small photos of single tools; density many tools per
 screen; motion balanced; shape and motif refined corners, dots of a peg board.
-Slot values: typefaces IBM Plex Sans and IBM Plex Sans Arabic; radius refined; motion calm-precise; motif peg-board dots.
+Slot values: typefaces IBM Plex Sans and IBM Plex Sans Arabic; radius refined; motion calm-precise; motif peg-board dots. Slot patch: design/brand/theme-slots.patch,
+on AK Default 1.0.1. Fonts: design/brand/fonts/.
 Rules every page follows:
 1. Search or the next task comes first, before any welcome text. Home: the search field is the first element.
 2. A tool is always a row or tile with photo, name and next free day. Home: "Free today".

@@ -1,0 +1,25 @@
+Google Chrome 159.0.8154.112
+
+## light: 235 elements, 229 with another colour
+  corners before: 8px x16, 9999px x12, 12px x10
+  corners after:  1px x16, 9999px x12, 3px x10
+  corners with the block replaced instead: 8px x16, 12px x10
+  colours found before and after: rgb(0, 109, 66) | rgb(0, 93, 161) | rgba(0, 0, 0, 0) | rgb(231, 250, 238) | rgb(237, 246, 255) | rgb(105, 198, 147) | rgb(110, 181, 252)
+
+## dark: 235 elements, 229 with another colour
+  corners before: 8px x16, 9999px x12, 12px x10
+  corners after:  1px x16, 9999px x12, 3px x10
+  corners with the block replaced instead: 8px x16, 12px x10
+  colours found before and after: rgb(134, 213, 168) | rgb(143, 198, 255) | rgba(0, 0, 0, 0) | rgb(17, 43, 29) | rgb(20, 38, 56) | rgb(14, 93, 58) | rgb(32, 81, 127)
+
+## hc: 235 elements, 235 with another colour
+  corners before: 8px x16, 9999px x12, 12px x10
+  corners after:  1px x16, 9999px x12, 3px x10
+  corners with the block replaced instead: 8px x16, 12px x10
+  colours found before and after: rgb(0, 56, 32) | rgb(1, 47, 86) | rgba(0, 0, 0, 0)
+
+## hc-dark: 235 elements, 235 with another colour
+  corners before: 8px x16, 9999px x12, 12px x10
+  corners after:  1px x16, 9999px x12, 3px x10
+  corners with the block replaced instead: 8px x16, 12px x10
+  colours found before and after: rgb(208, 244, 221) | rgb(218, 236, 255) | rgba(0, 0, 0, 0) | rgb(134, 213, 168) | rgb(143, 198, 255)

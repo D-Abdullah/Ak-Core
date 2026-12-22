@@ -8,13 +8,14 @@ Add this at the end of the master prompt:
 
 ```text
 YOUR TOOL: CLAUDE ARTIFACT
-- Work only from the attached material: token block, component styles, sheets of the named components, icons, shell, anchor
-  page. If one is missing, say which and stop. Do not write a class, a value or an icon from memory.
+- Work only from the attached material: token block, fonts, component styles, icons, and what the line "Material" of the page
+  prompt names (component sheets, shell, anchor page). "None" in that line is an answer. If something named is missing, say
+  which and stop. Do not write a class, a value or an icon from memory.
 - One complete HTML document, everything inline: token block, component styles, icons, scripts. At most 16 MiB.
 - Pictures are embedded as data. Pictures from other hosts do not load. No service worker, no frames of other sites, no
   print dialog, no downloads: do not use them and do not simulate them.
-- Fonts: embed the project's subsets as data. If they are too large, use the fallback fonts of the token block and say so
-  in the report.
+- Fonts: embed the project's subsets as data. If they are too large, embed the weights that the page uses. A page in a
+  fallback font is not finished: say so in the report.
 - The view switch sets an attribute on the page that shows the laptop or the phone view in a box of the chosen width. The
   real phone view is checked on a phone or in a narrow window, because media queries follow the window and not the box.
 - Links work only between files of the same artifact, with relative paths. Any other page is shown as text.

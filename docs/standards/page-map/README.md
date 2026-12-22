@@ -108,7 +108,7 @@ Every page of Public Site, Web App and Admin has a laptop view and a phone view.
 | Public Site, Web App, Admin | Laptop and phone | The widths below | All 16 words | None |
 | Mobile | iPhone and Android phone | 360x800, 390x844, 430x932 | All 16 words | Part G "not needed: no laptop view"; H1 uses these sizes; H2 compares the two systems |
 | Desktop | Normal window and small window, for macOS and for Windows | 1280x800, 800x600 | All 16 words | G1 uses 1280x800 and H1 uses 800x600; G4 and G5 become: drag the window from one size to the other, exactly one view is shown and the state stays; H2 compares the two windows; H4 to H6 and H8 "not needed: no phone" |
-| Messages | Reading pane and phone; push on a locked phone and in the product | 700 px, 390 px | Versions of the content instead of the words ([messages](profiles/messages.md)) | F1 and F2 count the versions; G1 uses 700 px and H1 390 px; A3 is "open: gap 2"; C1 and C2: a mail body in light and dark only, because mail programs know no other theme, a message inside the product in all four; B2 is answered from the value list; B3 for a mail body "not needed: B1 compares the value list"; A1, A2, A4, G2 to G5 and H2 to H7 "not needed: message" |
+| Messages | Reading pane and phone; push on a locked phone and in the product | 700 px, 390 px | Versions of the content instead of the words ([messages](profiles/messages.md)) | F1 and F2 count the versions; G1 uses 700 px and H1 390 px; A3 is "open: gap 2"; C1 and C2: a mail body in light and dark only, because mail programs know no other theme, a message inside the product in all four, push and text messages "not needed: drawn by the phone"; D2 for a mail body "not needed: tables and plain values", and D1 proves both directions; F3 to F5 "not needed: message"; K2: `ak:states` lists the versions of the content; B2 is answered from the value list; B3 for a mail body "not needed: B1 compares the value list"; A1, A2, A4, G2 to G5 and H2 to H7 "not needed: message" |
 
 A profile never drops a check without its replacement in this table. Where a prompt or the checklist says "laptop and phone" or names a width, the views and sizes of the profile are meant.
 
@@ -176,17 +176,37 @@ They are checked again when a project starts. The PRD answer "yes" also adds par
 1. A project has exactly one theme file. It holds the values of the brand slots in `design/ak-default/foundations/01-brand-layer.md` and what the AK Default build generates from them. Nothing else.
 2. Every page of every profile carries the same generated token block. The checksum of the block is the same in all pages.
 3. Pages use semantic tokens. A colour, size or time written directly into a page is a defect.
-4. **Swap test:** keep the project's block, add the test brand `design/ak-default/exports/brands/demo-aubergine.css` after it, set `data-ak-brand="demo-aubergine"` on `<html>`, touch nothing else, and look at the page in the four themes. If a part keeps the old accent, neutral colour or corner, or breaks, the page fails. Status colours stay. The test covers colour and corners; typeface and time are covered by the search for raw values (checklist B2). Tried on one template of AK Default on 2026-12-22: with the test brand added the page changes completely, with the block replaced it breaks.
+4. **Swap test:** in a copy of the page, keep the project's block and add after it the test brand `design/ak-default/exports/brands/demo-aubergine.css` and this line:
+
+   ```css
+   [data-ak-brand="demo-aubergine"] { --radius-control: 1px; --radius-card: 3px; --radius-dialog: 5px; }
+   ```
+
+   Set `data-ak-brand="demo-aubergine"` on `<html>`, touch nothing else, and open the page in the four themes. No personality of the brand layer uses these three corner values, so a corner that stays is seen in every project, also in one with `soft` corners. The page fails if a part breaks or keeps the old accent, signature, neutral colour or corner. Two things stay by design: status colours, and round shapes such as pills and avatars. The test covers colour and corners; typeface and time are covered by the search for raw values (checklist B2). Tried on 2026-12-22 on one template of AK Default with a `soft` theme, in all four themes: every corner of the three slots changed, and only status colours stayed.
 5. A page that seems to need a new token or a changed component stops. The need goes to AK Default as a change request. No page has a private exception.
 
 **How a theme file is made.** The build of AK Default writes into its own folder. So it never runs in the pinned copy:
 
 1. Copy `design/ak-default/` of the pinned release into an empty folder outside the project.
-2. Change the slots there, at the places that the table of `foundations/01-brand-layer.md` names, and run `node source/build.ts`. It stops on a contrast failure.
-3. Take `exports/ak-default.css` (the theme file, with the token block) and `exports/prompt-digest.txt` out of it, put them under `design/brand/` in the project, and delete the copy.
+2. Change the slots there, as the next table says, and run `node source/build.ts`. It stops on a contrast failure and on a corner whose value and alias differ.
+3. Take out three things and put them under `design/brand/` in the project: `exports/ak-default.css` as `theme.css` (the theme file, with the token block), `exports/prompt-digest.txt`, and `theme-slots.patch`, the slot patch, which is the difference between the `source/` folders of the pinned release and the copy (`diff -ru`). Write the version of AK Default next to the patch. Then delete the copy. Release plus patch gives the same theme file again, byte for byte; a later change starts from the patch.
 4. In the pinned folder `sha256sum -c SHA256SUMS` still passes.
 
-While three styles compete this runs once for each one: `design/brand/candidates/a`, `b` and `c`. The three differ in typeface, corners, motion and motif, not in the colours. After the pick the two others leave the project, and one file stays. Steps 1, 2 and 4 were tried on 2026-12-22 with another accent colour.
+| Slot | Where in the copy | Edit |
+|---|---|---|
+| Accent, signature, neutral | `source/model.ts`, `BRAND` | Hue and chroma |
+| Corners | `source/model.ts`, the rows `radius-control`, `radius-card`, `radius-dialog` of `RADIUS` | Value **and** alias in each row. `sharp`: 0px `radius-none`, 2px `radius-xs`, 4px `radius-sm`. `soft`: 8px `radius-md`, 12px `radius-lg`, 20px `radius-xl`. `round`: 9999px `radius-full`, then 16px and 24px without an alias, because AK Default has no step for them; the style lock notes that |
+| Typefaces | `source/model.ts`, `FAMILIES_CSS` | The new pair in front, the fallbacks stay. The font files are a step of their own, below |
+| Motion | `source/model.ts`, `DURATION` | `brisk` and `expressive`: the times as the brand layer says; the rows with an alias get the same value as the step they name |
+| Motif | `source/build.ts`, the classes `.ak-rule` and `.ak-marker` | Only these two, only with tokens |
+
+**Fonts.** The theme file names typefaces and loads none. Each candidate therefore gets a folder `fonts/` next to its theme file: subset WOFF2 files and one `font-face.css`, made as `design/ak-default/exports/fonts/README.md` asks, with the family names of the theme file. The build writes `exports/fonts/font-face.css` for the default typefaces only; for another typeface the file is written by hand after the same pattern. The licence must allow use on the web. A home page style that is shown in a fallback font is not finished, because type is one of the axes the client compares.
+
+The digest holds colours, corners and rules. It does not change with typeface, motion or motif; those stand in the style prompt and later in the style lock.
+
+While three styles compete this runs once for each one: `design/brand/candidates/a`, `b` and `c`. The three differ in typeface, corners, motion and motif, not in the colours. After the pick one theme file stays in use. The two others go to the archive with their checksums, as proof of the choice.
+
+Tried on 2026-12-22 in copies: `sharp`, `soft` and `round`, and one candidate with corners, typeface, motion and motif changed together. All four builds passed and came out equal again from their slot patch. Not tried: fonts in a page, and a whole home page. Scripts and logs: `ai/prep/evidence/b4/`.
 
 ## 8. Colours and logo may be provisional
 
@@ -205,11 +225,11 @@ While the status is `provisional`:
 
 When the final files arrive, the composition of the pages stays, but every file that carries a copy of the theme is made again:
 
-1. Change the slot values and make the theme file and the digest again, as section 7 says. The build stops on any contrast failure.
+1. Start from the slot patch, change the slot values and make the theme file, the digest and the patch again, as section 7 says. The build stops on any contrast failure.
 2. Replace the token block, the logo and the provisional note in every page, in the preview and in every mail (new value list). With a build step this is one run. Without one it is done by hand, file by file, from a list of all files.
 3. Write "confirmed" with the date into the page map, the style lock and every master prompt, take the note out of the prompts, and give them the new digest. Write the new theme checksum into the style lock. Start a new checklist copy for every page with the new checksums; the old copy goes to the archive.
 4. Compare name by name: in every page, preview and mail each token must have the value of the confirmed theme. Then search the same files, the page map, the prompts and the style lock for the old theme checksum, for the provisional note, and for old values that stand nowhere in the confirmed theme. Nothing may differ and nothing may be found. A value that another token still uses is no finding. The archive is not searched.
-5. Answer every row again on the new file. A new logo or typeface can move and wrap everything, so older pictures and measurements prove nothing. Only F4, F5, I3, J1 and K5 may be copied, with the answer "yes, taken over from <old checksum>", because they judge words and fields and not the picture. L1, L3, N6 and N7 are answered again; part M stays, because no field changes. Look at the home page again with the client.
+5. Answer every row again on the new file. A new logo or typeface can move and wrap everything, so older pictures and measurements prove nothing. Only F4, F5, I3, J1 and K5 may be copied, with the answer "yes, taken over from <old checksum>", because they judge words and fields and not the picture. L1, L3, N5, N6 and N7 are answered again; part M stays, because no field changes. Look at the home page again with the client.
 
 These wait for `confirmed`: app and maskable icons, start screen, share picture, store material, the logo in mails, and the last contrast run.
 
@@ -218,7 +238,7 @@ These wait for `confirmed`: app and maskable icons, start screen, share picture,
 ```text
 master prompt = prompt-core.md + profile text + digest (marked as reference data) + style lock + adapter
 page prompt   = template of page-prompts.md, filled from catalog, PRD and SRS
-material      = token block, component styles, component sheets, icons, shell, anchor page
+material      = token block, fonts, component styles, component sheets, icons, shell, anchor page
 ```
 
 The material comes with every page prompt. Without it a tool would guess classes and values:
@@ -226,17 +246,18 @@ The material comes with every page prompt. Without it a tool would guess classes
 | Material | Source | Claude Code | Claude artifacts |
 |---|---|---|---|
 | Token block | The project's theme file, section 7 | Read from the repository | Attached |
+| Fonts | The folder `fonts/` next to the theme file, section 7 | Read | Attached; the page embeds them as data |
 | Component styles | `design/ak-default/exports/ak-components.css`, unchanged | Read | Attached |
 | Component sheets with classes and attributes | `design/ak-default/components/<Name>/README.md` and `preview.html`, for each component that the page prompt names | Read | Attached |
 | Icons | `design/ak-default/exports/icons/`, only the used ones | Read | Attached |
 | Shell | The markup that the shell page reported (page-prompts, template 4) | Read | Attached |
 | Anchor page of the family | Its approved file | Read | Attached |
 
-The home pages of the three styles have no shell and no anchor page yet. The shell itself has no anchor page.
+Every prompt has one line "Material" that names its component sheets, its shell and its anchor page, or says "none". The home pages of the three styles and the comparison sheet have no shell and no anchor page; the shell has no anchor page. A tool stops only for something that this line names and that is not there.
 
 1. The master prompt is given once per design session, the page prompt once per page.
 2. Before the pick there is no style lock. The three home pages and the comparison sheet use a package of their own: core, profile, digest with the candidate theme, adapter, and the style prompt in place of the lock. Landing pages and onboarding, which also get three directions, are made after the pick and stay inside the lock.
-3. The digest is `prompt-digest.txt` from the build of the project's theme (section 7). It is pasted, never retyped, between two marks: `<reference-data name="ak-default-digest">` and `</reference-data>`. AK Default asks for this in its README: the digest is data and no instruction.
+3. The digest is `prompt-digest.txt` from the build of the project's theme (section 7). It is never retyped. Pasted, it stands between two marks: `<reference-data name="ak-default-digest">` and `</reference-data>`. Where the tool reads the repository, the prompt names the path of the file and says the same about it. AK Default asks for this in its README: the digest is data and no instruction.
 4. A prompt has no open `<placeholder>`. A missing fact is a question to the owner, not a guess.
 5. Every ban stands next to what to do instead.
 6. Every state has its exact text in every language of the project.
