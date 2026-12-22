@@ -107,6 +107,7 @@ agent-kit/schemas/README.md	`AK-CORE.md`	1	cited
 agent-kit/schemas/README.md	`agent-kit/schemas/`	1	new
 agent-kit/schemas/README.md	schemas	1	term
 ai/README.md	`AK-CORE.md`	1	cited
+ai/reviews/README.md	`agent-kit/schemas/review-findings.schema.json`	1	new
 design/README.md	`AK-CORE.md`	1	cited
 design/ak-default/README.md	prompts:	1	term
 design/ak-default/README.md	templates	2	term

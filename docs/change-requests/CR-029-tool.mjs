@@ -129,6 +129,7 @@ const preflight = (dir, { base = true } = {}) => {
   if (fs.realpathSync(git(dir, 'rev-parse', '--show-toplevel').trim()) !== dir) return [`not the root of a repository: ${dir}`];
   const [entries, secrets] = names(dir); if (secrets.length) return secrets;
   const files = new Set(entries.map((e) => e.f));
+  for (const f of files) if (/[\0-\x1f\x7f]/.test(f)) no(`a control character in a file name: ${JSON.stringify(f)}`); // The lists have one name in each column and row.
   // A path is safe when it is relative, normal, outside .git, and no existing part of it is a symlink.
   const safe = (p, exists) => {
     if (!p || path.isAbsolute(p) || path.posix.normalize(p) !== p || /\\|(^|\/)\.\.?(\/|$)|^\.git(\/|$)/.test(p)) { no(`unsafe path: ${p}`); return false; }
@@ -235,7 +236,7 @@ const FROZEN = /^(ai\/prep\/|ai\/reviews\/codex-|design\/ak-default\/|docs\/hand
 // The list of names covers every tracked file but the records; protected and installed files are in it. A word is what stands between two
 // spaces. It counts when one of the names is anywhere in it; in an R&D text, which keeps its wording, only the old or the new research folder
 // counts. No rule says which word is a mistake: a reader does, with one of the REASONS, or two of them joined by `+`.
-const RECORDS = /^(ai\/(prep|reviews)\/|docs\/handoffs\/|docs\/change-requests\/(?!(README|INDEX)\.md$)|CHANGELOG\.md$)/;
+const RECORDS = /^(ai\/prep\/|ai\/reviews\/codex-|docs\/handoffs\/|docs\/change-requests\/(?!(README|INDEX)\.md$)|CHANGELOG\.md$)/;
 const OLD = /prompts|schemas|catalogs|markets|skills|templates|docs\/rd|(?<![A-Za-z0-9])rd(?![A-Za-z0-9])|readme\.md|(CLAUDE|AGENTS|AK-CORE(-(BRS|PRD|SRS|TRD|CATALOG))?|AK-Core-Master-(Implementation-Plan|Prompt))\.md/;
 const oldIn = (f) => (/^docs\/research\/(AK-|RD-)/.test(f) ? /docs\/(rd|research)/ : OLD);
 const REASONS = ['new', 'term', 'cited', 'other', 'owner', 'history']; const OPEN = 'NOT REVIEWED';

@@ -234,6 +234,8 @@ for (const [name, p] of Object.entries(OLDS)) shown(`${name}, ${AFTER.length} en
 shown('a folder without a slash, a glob, a part of a longer name', 'docs/new.md', ['cd prompts', 'cd ./prompts', 'cd ./docs/rd', 'for d in schemas; do', 'ls rd', '"$R/templates"', 'join(root, \'catalogs\')', 'prompts/+x', 'prompts/\u00e9.md', 'prompts/21-*.md', 'prompts/README.*', 'prompts/README.**', '**see prompts/README.*', '`prompts/README.*`', 'readme.md.backup', './readme.md-', './readme.md_', './readme.mdx', 'docs/rdx/a.md', 'myprompts/a.md', 'promptsx/a.md']);
 shown('in a script', 'tooling/new.sh', ['cd prompts', "printf 'a\\nprompts/README.md'", 'X="${X:-./schemas/x.json}"']);
 shown('in a protected file, which the tool does not change', 'AGENTS.md', ['See prompts/none.md.', 'See ./readme.md.', 'cd schemas']);
+shown('in the README of the reviews, which is live', 'ai/reviews/README.md', ['cd prompts', 'See ./schemas/x.json.', 'The plan is ../AK-Core-Master-Implementation-Plan.md']);
+refused('a tab in a file name', 'a control character in a file name: "docs/note.md\\told"', (x) => { for (const f of ['docs/note.md', 'docs/note.md\told']) fs.writeFileSync(path.join(x.clone, f), 'cd prompts\n'); save(x.clone); });
 shown('in an installed file, which the tool does not change', 'tooling/claude/global/output-styles/ak-report.md', ['See prompts/none.md.']);
 { const RD = 'docs/rd/research/RD-R9-backend-build-and-verification.md'; const p = 'docs/rd/AK-CORE-RD.md'; shown('in an R&D text', RD, [`x+${p}`, `a/${p}`, `${p}+x`, `${p}:12+notes`, './docs/rd/none.md'], (x) => pin(x, RD)); }
 late('one more of a word that is in the list', '+ ai/README.md\t`AK-CORE.md`\t2\tNOT REVIEWED', (x) => conf(x, 'ai/README.md', (s) => `${s}\nSee \`AK-CORE.md\` too.\n`));
@@ -242,7 +244,7 @@ late('an exact replacement has a folder in front of it', NEW('tooling/agents/REA
 late('an exact replacement stands behind a variable and leads up', NEW('tooling/agents/README.md', '`$ROOT/../../agent-kit/schemas/README.md`.'), (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`$ROOT/../../schemas/README.md\`.\n`));
 late('a file that is no text', NEW('docs/new.bin', '(not text)'), (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.bin'), Buffer.from([0, 1, 2])); save(x.clone); });
 { // Records keep their old names, and they are not in the list.
-  const x = setup(); for (const f of ['ai/prep/new.md', 'docs/handoffs/new.md', 'docs/change-requests/new.md', 'ai/reviews/new.md']) fs.writeFileSync(at(x.clone, f), 'cd prompts; See ./readme.md\n'); save(x.clone); const r = tool(x.cr, 'apply', x.clone);
+  const x = setup(); for (const f of ['ai/prep/new.md', 'docs/handoffs/new.md', 'docs/change-requests/new.md', 'ai/reviews/codex-new.json']) fs.writeFileSync(at(x.clone, f), 'cd prompts; See ./readme.md\n'); save(x.clone); const r = tool(x.cr, 'apply', x.clone);
   result(r.status === 0, 'apply: control: old names in records', r.stderr.toString().slice(0, 200) || 'accepted');
 }
 { // --record writes a new row without a reason, and keeps the reasons of the others. Such a row does not pass, a false reason neither.
