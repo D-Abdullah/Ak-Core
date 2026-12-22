@@ -1,0 +1,3 @@
+# 2026-12-22T02:12:58Z node=v24.23.0 tooling/validators/ds-checksums.sh --check, on the staged tree
+SHA256SUMS OK: 540 files
+exit=0

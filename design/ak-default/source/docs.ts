@@ -137,7 +137,7 @@ export const DOCS: Record<string, Doc> = {
     variants: [['confirm (alertdialog)', 'Title = question with the object; body = consequence with numbers; safe action focused.'], ['form', 'First field focused; primary = verb + noun.'], ['sizes', 'sm 400 / md 560 / lg 720; full width at < 768 px with stacked buttons.']],
     props: [['role', 'dialog | alertdialog', ''], ['aria-labelledby / aria-describedby', 'ids', ''], ['data-size', 'sm | lg', '']],
     states: [['open', 'Scrim + elevation-dialog, enter motion (reduced motion: none).'], ['busy', 'Not closable, button shows progress.'], ['error', 'Error inside, input kept.']],
-    role: 'dialog / alertdialog, aria-modal', keyboard: 'Focus trapped; Escape closes (not while busy); focus returns to trigger. A body that can scroll and has no control in it needs tabindex="0", role="region" and a name: not every supported browser lets the keyboard reach a scroll area by itself.', sr: 'Title and description announced on open.',
+    role: 'dialog / alertdialog, aria-modal', keyboard: 'Focus trapped; Escape closes (not while busy); focus returns to trigger. A body that can scroll and in which Tab reaches nothing (no control, or only controls that are disabled, also while busy, or that have tabindex="-1") needs tabindex="0", role="region" and a name: not every supported browser lets the keyboard reach a scroll area by itself.', sr: 'Title and description announced on open.',
     dos: ['"Cancel request" / "Keep request".'], donts: ['"Are you sure?" + Yes/No.', 'Closing a form on outside click.'], cls: ['.ak-dialog'],
   },
   Toast: {

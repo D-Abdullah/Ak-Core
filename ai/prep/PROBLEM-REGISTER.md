@@ -53,19 +53,20 @@ reviews; `n/a` where the source gives none).
 | Area | OPEN | FIXED-VERIFIED | FIXED-UNVERIFIED | OBSOLETE | DEFERRED | NEEDS-OWNER-DECISION | ACCEPTED | UNVERIFIED | Total |
 |---|---|---|---|---|---|---|---|---|---|
 | Setup redesign | 23 | 121 | 30 | 7 | 5 | 5 | 2 | 3 | 196 |
-| AK Default DS | 45 | 108 | 91 | 1 | 2 | 3 | 4 | 1 | 255 |
+| AK Default DS | 44 | 109 | 91 | 1 | 2 | 3 | 4 | 1 | 255 |
 | PREP general | 3 | 2 | 48 | 0 | 5 | 8 | 2 | 13 | 81 |
 | Tooling and guards | 3 | 28 | 26 | 0 | 1 | 0 | 9 | 6 | 73 |
-| **Total** | **74** | **259** | **195** | **8** | **13** | **16** | **17** | **23** | **605** |
+| **Total** | **73** | **260** | **195** | **8** | **13** | **16** | **17** | **23** | **605** |
 
-Open table (section 4) = OPEN + DEFERRED + NEEDS-OWNER-DECISION + UNVERIFIED = 126 rows. Closed = the rest = 479 rows.
+Open table (section 4) = OPEN + DEFERRED + NEEDS-OWNER-DECISION + UNVERIFIED = 125 rows. Closed = the rest = 480 rows.
 Update 2026-12-20 (plan task A3.4): 13 design-system rows were closed for AK Default 1.0.1. They stay in section 4.2 with their new status, so section 4 holds 97 rows (84 open and 13 closed) and section 5 holds the other 466 closed rows.
 Update 2026-12-22 (PD-037): 39 open rows added, PRB-DS-214 to PRB-DS-252, so section 4 held 136 rows (123 open and 13 closed).
-Update 2026-12-22 (final review of AK Default 1.0.1): 3 open rows added, PRB-DS-253 to PRB-DS-255, so section 4 holds 139 rows (126 open and 13 closed).
+Update 2026-12-22 (final review of AK Default 1.0.1): 3 open rows added, PRB-DS-253 to PRB-DS-255, so section 4 held 139 rows (126 open and 13 closed).
+Update 2026-12-22 (owner decision after the review of the fixes, RC101): PRB-DS-253 is fixed in AK Default 1.0.1 and stays in section 4.2 with its new status; PD-037 now covers PRB-DS-254 and PRB-DS-255 too. So section 4 holds 139 rows (125 open and 14 closed).
 
 Most important open items: Codex setup review round 6 blockers R-105..R-112 (and R-113) fixed and verified (harness 162/162, commit pending); R-114..R-117 deferred as known issues by owner decision, with R-102 = R-117 still open; independent review of the round-6 change set not done; R-110 deny rules bind only Claude Code; real-home install and validation not done (owner);
-tag `ak-default-v1.0.0` not verified on GitHub (BLK-002, re-checked 2026-12-18); AK Default: 42 findings on checks and tools
-(PRB-DS-214 to 255), to close before the 2.0 gate (K-01 and K-02 are fixed in the 1.0.1 candidate, K-07 closes with its gate, PD-041); setup CRs approved 2026-12-18 but `CR-SD-05-owner.patch` not applied and CONFLICT-SD-07 open; rotation of the previously leaked PAT
+tag `ak-default-v1.0.0` not verified on GitHub (BLK-002, re-checked 2026-12-18); AK Default: 41 findings on checks and tools
+(PRB-DS-214 to 252, 254 and 255), to close before the 2.0 gate (K-01 and K-02 are fixed in the 1.0.1 candidate, K-07 closes with its gate, PD-041); setup CRs approved 2026-12-18 but `CR-SD-05-owner.patch` not applied and CONFLICT-SD-07 open; rotation of the previously leaked PAT
 not recorded; OS sandbox still blocked by the kernel (BLK-001).
 
 ## 3. Review rounds log
@@ -162,7 +163,7 @@ Includes OPEN, DEFERRED, NEEDS-OWNER-DECISION and UNVERIFIED rows.
 | PRB-SD-055 | Review-round naming | Setup redesign | nit | Two different reviews are both called "review round 1": DESIGN §10 (F-01..F-16) and the v4 changelog (M-01..m-13, "4 major, 9 minor") | `ai/prep/setup-redesign/DESIGN.md:179`; `ai/prep/setup-redesign/DESIGN.md:219` | OPEN | No | Rename the second one (for example "review round 2") in DESIGN.md |
 | PRB-SD-057 | Setup independent review (DESIGN §10) F-11 | Setup redesign | major | F-11 silent conflict resolution | `ai/prep/setup-redesign/DESIGN.md:193`; resolution: CONFLICT-SD-01..05 | NEEDS-OWNER-DECISION | Yes | Decide CONFLICT-SD-01..05 |
 
-### 4.2 AK Default DS (61)
+### 4.2 AK Default DS (64)
 
 | ID | Source ID(s) | Area | Severity | Problem | Evidence / location | Status | Owner decision needed? | Next action |
 |---|---|---|---|---|---|---|---|---|
@@ -189,11 +190,11 @@ Includes OPEN, DEFERRED, NEEDS-OWNER-DECISION and UNVERIFIED rows.
 | PRB-DS-021 | DS Codex copy claim | AK Default DS | nit | qa-report §18 says the content-review Codex copies are empty, but four non-empty JSON copies exist in `content-review/codex/` (dated Dec) | `design/ak-default/governance/qa-report.md:556` | FIXED-VERIFIED (1.0.1, 2026-12-20) | No | The four copies are byte for byte the same as `ai/runs/` (`ai/prep/evidence/ds-1.0.1/codex-json-copies.txt`); the sentence in §18 is corrected |
 | PRB-DS-022 | Raw DS review JSON in git-ignored folder | AK Default DS | n/a | Some raw Codex review JSON exists only in git-ignored `ai/runs/` (for example DS round-1 platforms run 20261212T173513Z); a cleanup would lose it | `.gitignore:18`; `ai/prep/evidence/ds-1.0.0/round-1/codex/` (2 of 3 JSON) | FIXED-VERIFIED (1.0.1, 2026-12-20) | No | Nothing had to be copied: each of the local review JSON files that is not empty already has an identical tracked copy, the round-1 file 20261212T173513Z included. Three local files are empty (0 bytes; runs that did not finish) and stay out (`ai/prep/evidence/ds-1.0.1/codex-json-copies.txt`) |
 
-**Checks that could miss a fault (AK Default 1.0.1): 39 rows of review round 3, added 2026-12-22 by owner decision PD-037, and 3 rows of the final review (PRB-DS-253 to 255), which the writer put under the same task.** None names a fault of the released product. The severity is the reviewer's; nobody has verified the findings one by one. Source and full texts: `ai/prep/reviews/triage-ak-default-1.0.1-r3-checks.md` and `ai/prep/reviews/triage-ak-default-1.0.1-final.md`.
+**Checks that could miss a fault (AK Default 1.0.1): 41 rows, deferred by the owner to before the 2.0 gate: 39 of review round 3 (PRB-DS-214 to 252, PD-037, 2026-12-22) and 2 of the final review (PRB-DS-254 and 255; the owner extended PD-037 to these two on 2026-12-22). PRB-DS-253 of the final review is not deferred: it is fixed in 1.0.1.** None names a fault of the released product. The severity is the reviewer's; nobody has verified the findings one by one. Source and full texts: `ai/prep/reviews/triage-ak-default-1.0.1-r3-checks.md` and `ai/prep/reviews/triage-ak-default-1.0.1-final.md`.
 
-| Owner task of all 42 rows | |
+| Owner task of the 41 rows | |
 |---|---|
-| Task | Plan task A4.3, first batch of AK Default 2.0 (gates before new cards are built on them), in four work packages: WP1 build gates (21), WP2 QA runner (14), WP3 test harness and proofs (4), WP4 validators and review tools (3) |
+| Task | Plan task A4.3, first batch of AK Default 2.0 (gates before new cards are built on them), in four work packages: WP1 build gates (21), WP2 QA runner (14), WP3 test harness and proofs (4), WP4 validators and review tools (2) |
 | Responsible | Claude prepares; Codex or a fresh reviewer checks; the owner approves the batch |
 | Deadline | Before the 2.0 gate: the full QA gate of task A4.6 may not start while one of these rows is OPEN |
 
@@ -238,9 +239,9 @@ Includes OPEN, DEFERRED, NEEDS-OWNER-DECISION and UNVERIFIED rows.
 | PRB-DS-250 | AK Default 1.0.1 round 3, R3-B-09 | AK Default DS | major | A fully transparent Arabic panel passes the RTL rendering check | `design/ak-default/qa/run.ts:543` | OPEN | No (decided, PD-037) | WP2 QA runner. Verify, fix with a negative test that is red before and green after, or reject with evidence |
 | PRB-DS-251 | AK Default 1.0.1 round 3, R3-B-10 | AK Default DS | major | An invisible SVG stroke can hide a failing icon fill | `design/ak-default/qa/run.ts:352` | OPEN | No (decided, PD-037) | WP2 QA runner. Verify, fix with a negative test that is red before and green after, or reject with evidence |
 | PRB-DS-252 | AK Default 1.0.1 round 3, R3-B-11 | AK Default DS | minor | Focused visibility probes accept completely clipped text | `ai/prep/evidence/ds-1.0.1/focused-qa/slider-plurals.mjs:17` | OPEN | No (decided, PD-037) | WP3 test harness and proofs. Verify, fix with a negative test that is red before and green after, or reject with evidence |
-| PRB-DS-253 | AK Default 1.0.1 final review, R3-02 | AK Default DS | major | The checksum list is made from the files in the folder, not from the committed blobs; with a line-ending conversion or a filter the two differ | `tooling/validators/ds-checksums.sh:35`; `ai/prep/reviews/triage-ak-default-1.0.1-final.md` | OPEN | No (same kind as PD-037) | WP4 validators and review tools. Verify, fix with a negative test that is red before and green after, or reject with evidence |
-| PRB-DS-254 | AK Default 1.0.1 final review, R3-04 | AK Default DS | minor | A page error after a change of the window width is recorded with the width at opening | `design/ak-default/qa/run.ts:492`; `ai/prep/reviews/triage-ak-default-1.0.1-final.md` | OPEN | No (same kind as PD-037) | WP2 QA runner. Verify, fix with a negative test that is red before and green after, or reject with evidence |
-| PRB-DS-255 | AK Default 1.0.1 final review, R3-05 | AK Default DS | minor | A shadow colour with a percentage alpha would be exported as a wrong DTCG alpha, and the gate accepts it | `design/ak-default/source/build.ts:578`; `ai/prep/reviews/triage-ak-default-1.0.1-final.md` | OPEN | No (same kind as PD-037) | WP1 build gates. Verify, fix with a negative test that is red before and green after, or reject with evidence |
+| PRB-DS-253 | AK Default 1.0.1 final review, R3-02 | AK Default DS | major | The checksum list is made from the files in the folder, not from the committed blobs; with a line-ending conversion or a filter the two differ | `tooling/validators/ds-checksums.sh`; `ai/prep/reviews/triage-ak-default-1.0.1-final.md` | FIXED-VERIFIED (1.0.1, 2026-12-22) | No (owner: fix it in 1.0.1) | The list is made from the staged blobs, and a folder with other bytes is refused. `tooling/validators/tests/ds-checksums.test.mjs`: 4 of 6 tests failed before; logs in `ai/prep/evidence/ds-1.0.1/final-review/rc101/` |
+| PRB-DS-254 | AK Default 1.0.1 final review, R3-04 | AK Default DS | minor | A page error after a change of the window width is recorded with the width at opening | `design/ak-default/qa/run.ts:492`; `ai/prep/reviews/triage-ak-default-1.0.1-final.md` | OPEN | No (decided, PD-037) | WP2 QA runner. Verify, fix with a negative test that is red before and green after, or reject with evidence |
+| PRB-DS-255 | AK Default 1.0.1 final review, R3-05 | AK Default DS | minor | A shadow colour with a percentage alpha would be exported as a wrong DTCG alpha, and the gate accepts it | `design/ak-default/source/build.ts:585`; `ai/prep/reviews/triage-ak-default-1.0.1-final.md` | OPEN | No (decided, PD-037) | WP1 build gates. Verify, fix with a negative test that is red before and green after, or reject with evidence |
 
 ### 4.3 PREP general (29)
 

@@ -17,8 +17,9 @@ export type AkButtonSize = 'sm' | 'md' | 'lg';
  * switches such an anchor off: it stays a button for assistive technology, without a tab stop and without activation, also for a click
  * from before hydration (R2-DS102B-12, R3 P3-01). On an anchor with href, `aria-disabled="true"` stops the click too, but the link stays a tab
  * stop and the browser's own menu can still open it: for a link that is off, remove href as well (final review).
- * Until hydration the page is plain HTML: a submit button submits and a link navigates, whatever `busy` says. Bind `disabled` too where that
- * matters. A host that is busy when it hydrates loses the replay of all its early input, not only of the click. A server render has the role and the tab stop too; a key pressed before hydration is
+ * Until hydration the page is plain HTML: a submit button submits and a link navigates, whatever `busy` says. Where that matters, bind
+ * `disabled` on the submit button. A link ignores `disabled`: render it without `href` (`[routerLink]` or `[attr.href]` bound to null) and with
+ * `aria-disabled="true"` until it may be used (RC101-02). A host that is busy when it hydrates loses the replay of all its early input, not only of the click. A server render has the role and the tab stop too; a key pressed before hydration is
  * lost, so this is one more reason to use a `<button>` (R3 P3-02).
  * A native `disabled` also gets aria-disabled="true". Copies of the component CSS from before 1.0.1 need it for the disabled colours; since
  * 1.0.1 the CSS reads the native state too. Not while busy, because busy keeps the normal colours (R3-PLAT-N1). The kit reads `disabled` of the button itself, not of a fieldset around it.

@@ -2,7 +2,7 @@
 // with ngServerMode = true and PLATFORM_ID "server", Angular's own ɵannotateForHydration marks the result, and the markup, the transfer state
 // and Angular's own event-dispatch script are put together as platform-server does. A second page without any of that state then hydrates it
 // with withIncrementalHydration and withEventReplay. This is an emulation of the server render, not platform-server itself.
-// usage: node ssr-proof.mjs <distDir> <platforms/angular> <package.json of a folder with playwright installed>
+// usage: node ssr-proof.mjs <distDir> <platforms/angular> <package.json of a folder with playwright installed> [platforms/README.md whose advice for a link is tested]
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -10,6 +10,7 @@ import { kit, serve } from './ng-server.mjs';
 const NM = resolve(process.argv[3], 'node_modules');
 const { chromium } = createRequire(resolve(process.argv[4]))('playwright');
 const { imports, files } = kit(process.argv[2], NM);
+const readme = readFileSync(process.argv[5] ?? resolve(process.argv[3], '../README.md'), 'utf8');
 const contract = readFileSync(resolve(NM, '@angular/core/event-dispatch-contract.min.js'), 'utf8');
 const BUTTONS = '<button akButton id="p" (pressed)="n.p = n.p + 1"><span>p</span></button><button akButton id="b" [busy]="true" (click)="n.bc = n.bc + 1" (pressed)="n.bp = n.bp + 1">b</button><button akButton id="m" (click)="n.mc = n.mc + 1" (pressed)="n.mp = n.mp + 1">m</button>';
 // R3: anchors without href. d is switched off, e only in the browser, a works, o has its own attributes, u gets an href later
@@ -26,6 +27,8 @@ const T = {
   replay: BUTTONS,
   anchors: ANCHORS,
   off: '<button akButton id="q" [disabled]="server">q</button><button akButton id="s" [disabled]="true">s</button><button akButton id="t" aria-disabled="true" [disabled]="server">t</button><button akIconButton label="i" id="i" [disabled]="server">i</button>',
+  // RC101-02: a busy link before hydration, as it was documented (disabled) and as it is now (no href, aria-disabled)
+  links: '<a akButton id="x" [busy]="true" [attr.disabled]="server ? \'\' : null" href="#x" (click)="hit(\'xc\')">x</a><a akButton id="y" [busy]="server" [attr.href]="server ? null : \'#y\'" [attr.aria-disabled]="server ? \'true\' : null" (click)="hit(\'yc\')" (pressed)="hit(\'yp\')">y</a>',
   anchorsBlock: '@defer (hydrate on interaction) { <div>' + ANCHORS + '</div> }',
   block: '@defer (hydrate on interaction) { <div>' + BUTTONS + '</div> }',
 };
@@ -83,6 +86,19 @@ try {
   {
     const q = await hydrated('off'); const at = () => q.evaluate(() => ['q', 's', 't', 'i'].map((i) => document.getElementById(i).getAttribute('aria-disabled')).join()); const a = await at(); await q.evaluate(() => window.hydrate('off')); const b = await at();
     check('R3-PLAT-N1', 'disabled in the server render: marked there; after hydration only what is still disabled, and an own aria-disabled', a === 'true,true,true,true' && b === ',true,true,' && await q.locator('[data-ak-added]').count() === 0 && q.errors.length === 0, { a, b, e: q.errors }); await q.close();
+  }
+  {
+    const q = await hydrated('links'); const press = async (id) => { await q.evaluate(() => history.replaceState(null, '', location.pathname)); await q.locator('#' + id).click({ force: true }); const a = await q.evaluate(() => location.hash); await q.evaluate(() => history.replaceState(null, '', location.pathname)); await q.locator('#' + id).evaluate((e) => e.focus()); await q.keyboard.press('Enter'); return a + '|' + await q.evaluate(() => location.hash); };
+    const x = await press('x'); check('RC101-02', 'before hydration: a busy link with href and disabled opens, by pointer and by key', x === '#x|#x', x);
+    const y = await press('y'); const s = await q.evaluate(() => { const e = document.getElementById('y'); return [e.getAttribute('role'), e.getAttribute('tabindex'), e.hasAttribute('href')].join(); });
+    check('RC101-02', 'before hydration: a link without href and with aria-disabled="true" opens nothing and is no tab stop', y === '|' && s === 'button,,false', { y, s });
+    // the advice itself: a link written as the README says must open nothing. It says either "bind disabled too" (x) or "without href" (y)
+    const advice = readme.includes('A link ignores `disabled`: render it without `href`') ? 'y' : readme.includes('so bind `disabled` too where that matters') ? 'x' : 'none';
+    const got = { x, y }[advice]; check('RC101-02', `before hydration: a busy link written as the README says (${{ x: 'href and disabled', y: 'no href, aria-disabled' }[advice] ?? 'no advice found'}) opens nothing`, got === '|', got ?? advice);
+    // a page of its own: after an early click on a link with (click), Angular 22.3.2 itself stops the default action of the later clicks, also without the kit
+    const z = await hydrated('links'); await z.evaluate(() => window.hydrate('links')); await z.waitForTimeout(500); const t = await z.evaluate(() => { const e = document.getElementById('y'); return [e.getAttribute('role'), e.getAttribute('tabindex'), e.getAttribute('aria-disabled'), e.getAttribute('href')].join(); });
+    check('RC101-02', 'after hydration: the link is a link again', t === ',,,#y', t); await z.locator('#y').click(); const n = await z.evaluate(() => [h.hits.yc, h.hits.yp, location.hash].join()); check('RC101-02', 'after hydration: one click counts once and opens the link', n === '1,1,#y' && z.errors.length === 0, { n, e: z.errors }); await z.close();
+    check('RC101-02', 'no console or hydration error', q.errors.length === 0, q.errors); await q.close();
   }
   for (const name of ['anchors', 'anchorsBlock']) {
     const q = await hydrated(name); const how = name === 'anchors' ? 'whole page' : 'deferred block'; const at = (id) => q.evaluate((i) => { const e = document.getElementById(i); return [e.getAttribute('role'), e.getAttribute('tabindex')].join(); }, id); const all = async () => { const o = {}; for (const id of ['d', 'e', 'a', 'o', 'u', 'r']) o[id] = await at(id); return JSON.stringify(o); };

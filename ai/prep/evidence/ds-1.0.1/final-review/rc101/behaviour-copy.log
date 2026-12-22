@@ -1,0 +1,122 @@
+# 2026-12-22T02:08:13Z node=v24.23.0 npm run behaviour in a copy outside the repository, as the gate runs it
+
+> behaviour
+> node behaviour.test.ts
+
+PASS RC101-01 ak-default.css: the four modes of the brand differ
+PASS RC101-01 ak-default.css, no system setting, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, no theme, no platform, brand on a part: light
+PASS RC101-01 ak-default.css, no system setting, no theme, no platform, brand on <html>: light
+PASS RC101-01 ak-default.css, no system setting, no theme, data-ak-platform="web", brand on a part: light
+PASS RC101-01 ak-default.css, no system setting, no theme, data-ak-platform="web", brand on <html>: light
+PASS RC101-01 ak-default.css, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, no theme, no platform, brand on a part: dark
+PASS RC101-01 ak-default.css, system dark, no theme, no platform, brand on <html>: dark
+PASS RC101-01 ak-default.css, system dark, no theme, data-ak-platform="web", brand on a part: light
+PASS RC101-01 ak-default.css, system dark, no theme, data-ak-platform="web", brand on <html>: light
+PASS RC101-01 ak-default.css, system contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, no theme, no platform, brand on a part: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, no platform, brand on <html>: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, data-ak-platform="web", brand on a part: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, data-ak-platform="web", brand on <html>: hc
+PASS RC101-01 ak-default.css, system dark and contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, no platform, brand on a part: hc-dark
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, no platform, brand on <html>: hc-dark
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, data-ak-platform="web", brand on a part: hc
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, data-ak-platform="web", brand on <html>: hc
+PASS RC101-01 ak-default.css, forced colours, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css: the four modes of the brand differ
+PASS RC101-01 ak-default-fallback.css, no system setting, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, no system setting, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, no system setting, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 dark > brand > light area and light > brand > dark area: the brand colours of the area
+PASS RC101-01 dark > Web part without a theme > brand: dark
+PASS RC101-04 ltr, 320 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 ltr, 320 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 ltr, 1280 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 rtl, 320 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 rtl, 1280 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-02 platform: a busy link with href and disabled still opens, by pointer and by key
+PASS RC101-02 platform: a busy submit button without disabled still submits
+PASS RC101-02 the documented way for a link, no href and aria-disabled: no navigation and no request
+PASS RC101-02 the documented way for a submit button, disabled: no request
+PASS RC101-02 governance/migration.md tells a button from a link
+PASS RC101-02 platforms/README.md tells a button from a link
+PASS RC101-02 platforms/angular/src/lib/ak-button.ts tells a button from a link
+PASS RC101-05 platform: a body with only a disabled field and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with only a disabled field: Tab reaches it and Page Down shows its end
+PASS RC101-05 platform: a body with only a control with tabindex="-1" and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with only a control with tabindex="-1": Tab reaches it and Page Down shows its end
+PASS RC101-05 platform: a body with no control and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with no control: Tab reaches it and Page Down shows its end
+PASS RC101-05 source/docs.ts names the controls that Tab does not reach
+PASS RC101-05 components/Dialog/README.md names the controls that Tab does not reach
+chromium 153.0.8010.12; 115 checks, failed: 0
+exit=0

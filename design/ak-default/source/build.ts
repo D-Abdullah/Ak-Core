@@ -259,10 +259,15 @@ const demoDiff = Object.entries(demoPrims).filter(([k, p]) => M.PRIMS[k]?.hex !=
 const demoContrast = runContrast(demoPrims, `[${DEMO}] `), demoViz = runViz(demoPrims, `[${DEMO}] `); // the chart colours too: the sequential ramp follows the brand (1.0.1)
 // component aliases, and the text and background pairs that one CSS rule sets together, for the default and the demo brand (1.0.1)
 const pairFails = [...compFails, ...componentContrast(demoPrims, `[${DEMO}] `), ...cssPairProblems(COMP_CSS_SRC), ...cssPairProblems(COMP_CSS_SRC, demoPrims, `[${DEMO}] `)];
-const brandSem = (m: M.Mode) => [...Object.entries(M.SEM).map(([k, s]) => `  --${k}: var(--${s[m]});`), ...Object.entries(M.COMP).map(([k, [r]]) => `  --${k}: var(--${r});`)].join('\n');
-const brandLD = (a: M.Mode, b: M.Mode) => Object.entries(M.SEM).map(([k, s]) => s[a] === s[b] ? `  --${k}: var(--${s[a]});` : `  --${k}: light-dark(var(--${s[a]}), var(--${s[b]}));`).join('\n');
-// The nearest theme decides (1.0.1, final review): a brand element in an area of another theme inside this one is left out, and the OS rules below apply only where no area has a theme of its own.
-const bSel = (m: string) => `[data-theme="${m}"] [data-ak-brand="${DEMO}"]:not([data-theme], [data-theme="${m}"] [data-theme]:not([data-theme="${m}"]) *), [data-ak-brand="${DEMO}"][data-theme="${m}"]`;
+const ldRef = (s: Record<M.Mode, string>, a: M.Mode, b: M.Mode) => (s[a] === s[b] ? `var(--${s[a]})` : `light-dark(var(--${s[a]}), var(--${s[b]}))`);
+const brandLD = (a: M.Mode, b: M.Mode) => Object.entries(M.SEM).map(([k, s]) => `  --${k}: ${ldRef(s, a, b)};`).join('\n');
+// The nearest theme decides (1.0.1, RC101-01). No selector finds the nearest of several ancestors at any depth, an inherited property does: every area switches its own mode on and the
+// others off, and the brand element reads the switches. On = initial, so var() takes its fallback; off = empty, so var() gives nothing. Custom properties are older than every supported browser;
+// @scope (Firefox 146) and style queries (Firefox 151) are not. "plain" is light or dark. The OS rules below apply only where no area has a theme of its own.
+const SWITCHES: Record<string, readonly M.Mode[]> = { plain: ['light', 'dark'], light: ['light'], dark: ['dark'], hc: ['hc'], 'hc-dark': ['hc-dark'] };
+const switched = (o: Record<string, string>) => (new Set(Object.values(o)).size === 1 ? Object.values(o)[0] : Object.entries(o).map(([k, v]) => `var(--ak-in-${k}, ${v})`).join(' '));
+const areaSwitches = MODES.map((m) => `[data-theme="${m}"] { --ak-in-scheme: ${/dark/.test(m) ? 'dark' : 'light'}; ${Object.entries(SWITCHES).map(([k, on]) => `--ak-in-${k}: ${on.includes(m) ? 'initial' : ''};`).join(' ')} }`).join('\n');
+const inArea = `:is(${MODES.map((m) => `[data-theme="${m}"]`).join(', ')})`;
 const bFree = `[data-ak-brand="${DEMO}"]:not([data-theme], [data-theme] *)`;
 // Shadows and the light scrim are tinted from the brand's own neutral (round 1, D-10, Codex P1-03): the brand layer re-emits them.
 const demoShadow = M.buildShadows(demoPrims), demoScrim = M.scrimLight(demoPrims);
@@ -270,7 +275,9 @@ const demoSh = (m: M.Mode) => Object.entries(demoShadow).filter(([k, v]) => v[m]
 // The contrast rules repeat :not([data-theme]) (1.0.1): system dark carries one more :not(), and when both preferences are on, high contrast (no shadows) must win.
 const DEMO_CSS = `/* Brand layer "${DEMO}" — fictional test brand (never ship). Swaps primitives + radius only (shadow tint and light scrim follow its neutral); semantic and component maps are re-bound on the scoped element. */
 [data-ak-brand="${DEMO}"] {\n${demoDiff.map(([k, p]) => `  --${k}: ${p.hex};`).join('\n')}\n  --palette-scrim-light: ${demoScrim};\n${Object.entries(M.DEMO_RADIUS).map(([k, v]) => `  --${k}: ${v};`).join('\n')}\n${brandLD('light', 'dark')}\n${Object.entries(M.COMP).map(([k, [r]]) => `  --${k}: var(--${r});`).join('\n')}\n${demoSh('light')}\n}
-${(['dark', 'hc', 'hc-dark'] as const).map((m) => `${bSel(m)} {\n${brandSem(m)}\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${v[m]};`).join('\n')}\n}`).join('\n')}
+/* The nearest data-theme decides, at any depth (1.0.1): each area sets the --ak-in-* switches, initial = on, empty = off. Keep the space in an empty value. */
+${areaSwitches}
+:where(${inArea}) [data-ak-brand="${DEMO}"], [data-ak-brand="${DEMO}"]:where(${inArea}) {\n  color-scheme: var(--ak-in-scheme);\n${Object.entries(M.SEM).map(([k, s]) => `  --${k}: ${switched({ plain: ldRef(s, 'light', 'dark'), hc: `var(--${s.hc})`, 'hc-dark': `var(--${s['hc-dark']})` })};`).join('\n')}\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${switched(Object.fromEntries(MODES.map((m) => [m, v[m]])))};`).join('\n')}\n}
 /* Follows the OS like :root does: system dark via light-dark(), prefers-contrast and forced colors (audit 2, T-02); the brand may sit on the root element itself or on any element inside it (1.0.1) */
 @media (prefers-color-scheme: dark) { :root:not([data-theme]):not([data-ak-platform="web"]) ${bFree}, :root[data-ak-brand="${DEMO}"]:not([data-theme]):not([data-ak-platform="web"]) {\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${v.dark};`).join('\n')}\n} }
 @media (prefers-contrast: more) { :root:not([data-theme]):not([data-theme]) ${bFree}, :root[data-ak-brand="${DEMO}"]:not([data-theme]):not([data-theme]) {\n${brandLD('hc', 'hc-dark')}\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${v.hc};`).join('\n')}\n} }
