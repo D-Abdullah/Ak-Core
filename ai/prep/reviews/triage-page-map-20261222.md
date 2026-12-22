@@ -116,3 +116,13 @@ Result: FAIL, no blocker, 1 major, 5 minor. Nine findings of round 5 are closed 
 | E-06 the line "Material" is missing in template 6 and the sample; one shell only | minor | Fixed |
 
 The reviewer also named, outside the commit, that template 1 has no list of the 16 state words. Added.
+
+## Round 7: the same reviewer as in round 6, only the answers to round 6, commit `c2de6a7`
+
+Result: **PASS**, 3 minor. E-01 to E-06 are closed; both scripts were run again and gave the stored logs, byte for byte. The three are fixed in the next commit; that commit had no further review.
+
+| Finding | Answer |
+|---|---|
+| F-01 a correction of the picked home page points to a folder that is gone | Fixed in template 6 and in the sentence after it |
+| F-02 a mix or a new round has no folder | Fixed: a folder of its own; the move happens after the last pick |
+| F-03 rows N5 and N7 do not know the folder `sheet` | Fixed |

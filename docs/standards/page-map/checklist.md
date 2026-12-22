@@ -181,9 +181,9 @@ Page <PAGE-ID> · API version <...> with checksum <...> · field list of <date> 
 | N2 | **B** | Does the table of the six axes show at least four clear differences for each pair, and do the pages show them too? | P |
 | N3 | **B** | Is the client's pick recorded with style, person and date, and is the style lock confirmed by the owner before the first prompt after it? | P |
 | N4 | **B** | Did the client get the PDF "How the work runs" before the first decision: right order of work, client's language, two pages, no open placeholder? Proof: file, checksum, date | P |
-| N5 | **B** | Is there one master prompt for each profile in use, stored, without an open placeholder, all with the same style lock and digest? The prompts of the three candidates do not count; they are in the archive | S |
+| N5 | **B** | Is there one master prompt for each profile in use, stored, without an open placeholder, all with the same style lock and digest? The prompts of the candidates and of the comparison sheet do not count; they are in the archive | S |
 | N6 | **B** | Has the owner approved every shell, every anchor page and every key page, each with a date? | P |
-| N7 | **B** | Is there one theme file in use, with its slot patch and fonts, and do all pages after the pick carry its checksum? The two candidates that were not picked are in the archive, each with its own checksum | S |
+| N7 | **B** | Is there one theme file in use, with its slot patch and fonts, and do all pages after the pick carry its checksum? The candidates that were not picked and the folder `sheet` are in the archive, each with its own checksum | S |
 
 ## Result
 

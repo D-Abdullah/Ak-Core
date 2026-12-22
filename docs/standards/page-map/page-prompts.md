@@ -19,7 +19,7 @@ THE SAME IN ALL THREE STYLES, use it unchanged:
 - Sample records: <list>
 - Colours: brand accent and signature as in the token block. Logo: <word mark in its box | file>
 - Components: <name and variant, laptop | phone>
-Material: candidate folder design/brand/candidates/<a | b | c> with theme file, digest and fonts; component sheets <names>;
+Material: candidate folder design/brand/candidates/<a | b | c, or the folder of a mix or new round> with theme file, digest and fonts; component sheets <names>;
 shell: none; anchor page: none.
 States, all 16 words, each "text in every language" or "not needed: reason": <list as in template 5>
 
@@ -133,8 +133,9 @@ Correct <file>, page <PAGE-ID>. Correction <1 | 2> of at most 2.
 One defect: <what is wrong, in which view, state, theme and direction, with the picture or measured value>.
 Rule it breaks: <checklist row or style lock rule>.
 Wanted: <what is there afterwards>.
-Material: the page itself <file, checksum>, and the material of its page prompt.
+Material: the page itself <file, checksum>, and the material of its page prompt. After the pick, design/brand/ and the style
+lock take the place of the candidate folder.
 Change nothing else. End with a list of the lines you changed and why.
 ```
 
-After the second correction without success the page is made again from its page prompt in a new session. If that fails too, the owner decides.
+After the second correction without success the page is made again from its page prompt in a new session. For the picked home page the prompt then names `design/brand/` and the style lock instead of the candidate folder. If that fails too, the owner decides.
