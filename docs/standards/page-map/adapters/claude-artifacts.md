@@ -8,6 +8,8 @@ Add this at the end of the master prompt:
 
 ```text
 YOUR TOOL: CLAUDE ARTIFACT
+- Work only from the attached material: token block, component styles, sheets of the named components, icons, shell, anchor
+  page. If one is missing, say which and stop. Do not write a class, a value or an icon from memory.
 - One complete HTML document, everything inline: token block, component styles, icons, scripts. At most 16 MiB.
 - Pictures are embedded as data. Pictures from other hosts do not load. No service worker, no frames of other sites, no
   print dialog, no downloads: do not use them and do not simulate them.

@@ -60,3 +60,27 @@ Reviewer: Codex through the review adapter, level deep, static review of the dif
 Question of the reviewer: gap 2 covers mail and push messages. The gap table says so now.
 
 This was the last of the three Codex rounds. The answers to round 3 are checked by a fresh Claude reviewer (below).
+
+## Round 4: fresh Claude reviewer (`independent-reviewer`) on the whole tree, commit `d1dc881`
+
+Result: FAIL, no blocker, 7 major, 8 minor. All accepted. This reviewer had AK Default, `AK-CORE.md` and the R&D decisions in its input, which Codex did not have.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| PM-C-01 the core still refuses filled lines of the shell, rights, events and PWA parts | major | Fixed: every labelled line counts, with the same limit; free text inside it stays data |
+| PM-C-02 the swap test cannot work as written | major | Fixed and tried: block replaced, the template breaks; test brand added, it changes completely |
+| PM-C-03 the package lacks the token block, component classes, shell and anchor page | major | Fixed: table "material" with source for each tool; the artifact adapter stops when something is missing |
+| PM-C-04 no row proves three styles, the client PDF and the master prompts | major | Fixed: part N, one copy per project; closing question 12 |
+| PM-C-05 phone rules against the profiles Admin and Public Site | major | Fixed: the profile wins; row H6 reworded |
+| PM-C-06 no mail can pass C1 | major | Fixed in the table of profiles, also for B2 and B3 |
+| PM-C-07 shells use the reserved section 00 | major | Fixed: section 90, rule in section 11 |
+| PM-C-08 the change of the brand leaves old values in prompts and page map | minor | Fixed |
+| PM-C-09 navigation between 768 and 1023 | minor | Fixed in both profiles and in the shell prompt |
+| PM-C-10 the digest counted as instructions | minor | Fixed: reference data between marks |
+| PM-C-11 wrong source for two kinds of sample data | minor | Fixed |
+| PM-C-12 key pages without the owner's approval | minor | Fixed: step 7, row N6 |
+| PM-C-13 the sample's style lock had no axes and slots | minor | Fixed |
+| PM-C-14 `PermissionPriming` missing in gap 1; Sidebar as Drawer | minor | Fixed |
+| PM-C-15 nobody says how three theme files are made | minor | Fixed: build in a copy; tried, the pinned folder keeps its checksums |
+
+Two procedures were run on 2026-12-22 with Node.js 24.23.0 and Chrome 159: the build of AK Default in a copy (unchanged source: all checksums equal; another accent colour: the build passes and `exports/ak-default.css` differs), and the swap test on the template `TemplateAdminList` (three pictures compared by eye, light theme only).

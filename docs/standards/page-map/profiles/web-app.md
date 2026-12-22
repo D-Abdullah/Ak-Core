@@ -12,7 +12,7 @@ FRAME OF THE FILE
 - <html data-ak-platform="web">. The laptop view follows it.
 - The phone view stands in one element with data-ak-platform="app": touch density, controls of 48 px.
 - Below 768 px only the phone view is shown, from 1024 px only the laptop view. Between them the page prompt decides;
-  without a word there, the laptop view with one column less.
+  without a word there, the laptop view with one column less. TopNav shows a menu button there; it opens MobileDrawer.
 
 LAPTOP VIEW (designed at 1440, checked at 1024, 1280 and 1920)
 - TopNav with the main places, search and account. Breadcrumbs from the third level on.
@@ -40,10 +40,10 @@ If yes, the app is also used without browser bars:
 - Install: a quiet entry in Account and one hint after a finished task. Never on the first visit. The hint can be
   closed and then stays closed. On iPhone and iPad a drawn guide through the Share menu, because there is no install button.
 - New version: a notice with "Reload", never while someone is typing.
-- Push: first the reason, then the system question after a tap; screens for allowed, refused and not possible.
+- Push: first the reason (PermissionPriming), then the system question after a tap; screens for allowed, refused and not possible.
 
 COMPONENTS THAT CARRY THIS PLATFORM
-Laptop: TopNav, Breadcrumbs, Tabs, Table, Filters, Drawer, Dialog, Popover, DateRangePicker, Timeline.
+Laptop: TopNav, MobileDrawer (768 to 1023), Breadcrumbs, Tabs, Table, Filters, Drawer, Dialog, Popover, DateRangePicker, Timeline.
 Phone: TabBar, LargeTitleHeader, SafeAreaScaffold, BottomSheet, List, SegmentedControl, DatePicker, Stepper.
 Both: Card, StatusTag, Badge, FormField and its fields, SearchField, Toast, InlineMessage, Skeleton, EmptyState,
 ErrorState, OfflineBanner, PermissionDenied.

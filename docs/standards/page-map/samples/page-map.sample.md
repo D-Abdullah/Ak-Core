@@ -19,8 +19,8 @@ Version 1.0 · 11 March 2027 · Follows: PRD 1.0, SRS 1.0 · Owner: project owne
 
 | Page | Title | Profile | From | Critical | Between 768 and 1023 |
 |---|---|---|---|---|---|
-| WEB-00-01 | Shell, public | Public Site | PRD 9 | Yes | Phone navigation |
-| WEB-00-02 | Shell, signed in | Web App | PRD 9 | Yes | Laptop |
+| WEB-90-01 | Shell, public | Public Site | PRD 9 | Yes | Phone navigation |
+| WEB-90-02 | Shell, signed in | Web App | PRD 9 | Yes | Laptop |
 | WEB-01-01 | Home | Public Site | JRN-01 | Yes | Phone navigation, two columns |
 | WEB-01-02 | How it works | Public Site | PRD 9 | No | Phone navigation, two columns |
 | WEB-01-03 | Rules | Public Site | BR-01 to BR-05 | No | Text page |
@@ -64,6 +64,9 @@ hours), action "Find a tool", colours, word mark. Motion is "balanced" in all th
 STYLE LOCK Toolshelf, version 1, 10 March 2027
 Picked: B "Workbench", by the workshop manager, on 10 March 2027. Mixed in: nothing.
 Brand status: provisional until 29 March 2027. Theme file: design/brand/theme.css, checksum: written at the build.
+Axes: layout dense grid, search first; type text face only; pictures small photos of single tools; density many tools per
+screen; motion balanced; shape and motif refined corners, dots of a peg board.
+Slot values: typefaces IBM Plex Sans and IBM Plex Sans Arabic; radius refined; motion calm-precise; motif peg-board dots.
 Rules every page follows:
 1. Search or the next task comes first, before any welcome text. Home: the search field is the first element.
 2. A tool is always a row or tile with photo, name and next free day. Home: "Free today".
@@ -77,7 +80,7 @@ Changes: none.
 ## 4. Page prompt, filled: Tool
 
 Create design/claude-design/Web/02_Shelf/02-02_tool.html, page WEB-02-02 "[Arabic text] / Tool".
-Shell for each role: visitor WEB-00-01, member WEB-00-02. Anchor page: this is the anchor of the details.
+Shell for each role: visitor WEB-90-01, member WEB-90-02. Anchor page: this is the anchor of the details.
 
 1. Purpose: the member decides whether this tool on this day is the right one and reserves it in under a minute.
    Primary action: "[Arabic text] / Reserve tool". Success: a reservation with pick-up day and due day.
@@ -173,4 +176,4 @@ Approval: ____________ (owner only)   Date: ______
 | The phone is planned as a different screen with reasons, not as a narrow laptop page | Page prompt, point 5 |
 | All 16 state words are answered; three of them with "not needed" or without a text, and a reason | Page prompt, point 7 |
 | Every message in the page says what the person can do next (rule UX-04 of the PRD sample) | States |
-| Two languages with real sentences, not translated labels | States |
+| Every text has a place in both languages. The English sentences are complete sentences and not labels; the Arabic ones are marked, see the top | States |

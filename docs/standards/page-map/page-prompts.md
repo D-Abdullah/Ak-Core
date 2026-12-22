@@ -58,6 +58,7 @@ STYLE LOCK <product>, version <n>, <date>
 Picked: <style>, by <role>, on <date>. Mixed in: <nothing | what, from which style>.
 Brand status: <provisional until <day> | confirmed on <day>>. Theme file: <path>, checksum <sha256>.
 Axes: layout <...>; type <...>; pictures <...>; density <...>; motion <...>; shape and motif <...>.
+Slot values: typefaces <...>; radius <...>; motion <...>; motif <...>.
 Rules every page follows: 1. <rule, example on the home page> ... 8.
 Not allowed: <...>
 Per profile: Web App <what carries over, what gets calmer>; Admin <type, radius, accent only>; Mobile <...>.
@@ -70,6 +71,7 @@ Changes: <date, what, who decided, pages that change with it>
 Create <file>, page <PAGE-ID>, the shell of <PROFILE>.
 Navigation: <places in order, with icon, for each role>. Account, language, notifications: <where>.
 Laptop: <TopNav or Sidebar>, open and closed. Phone: <TabBar with places | drawer>.
+Between 768 and 1023: <view>; the menu button opens <MobileDrawer | the Sidebar as a drawer>. Every place stays reachable.
 Show: current place, a place with a counter, a very long label in both languages, no access, offline banner, narrowest
 window. The content area holds one neutral sample page.
 Every later page uses this shell unchanged. End with the exact markup that is to be reused.

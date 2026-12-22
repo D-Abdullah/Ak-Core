@@ -4,7 +4,7 @@
 
 One filled copy per page, stored next to the page. The person or model that made the page does not fill it.
 
-**How to answer.** `yes`, `no`, `not needed: reason`, or, in row A3 only, `open: gap <number>`. A `yes` names its proof: picture, command output or line. Without proof the answer is `no`. "Not run" is an honest answer and counts as `no`. One `no` in a row marked **B** (blocker) stops the page, whatever the score says.
+**How to answer.** `yes`, `no`, `not needed: reason`, or, in row A3 only, `open: gap <number>`. After a change of the brand, rows F4, F5, I3, J1 and K5 may say `yes, taken over from <old checksum>`. A `yes` names its proof: picture, command output or line. Without proof the answer is `no`. "Not run" is an honest answer and counts as `no`. One `no` in a row marked **B** (blocker) stops the page, whatever the score says.
 
 **Who measures.** S = a script can answer it (the scripts are `PLANNED`, stage AK6; until then the browser's own tools and search), P = a person or another model looks.
 
@@ -31,8 +31,8 @@ Made by <model or person> · checked by <another one> · date <...> · browser a
 | # | | Question | By |
 |---|---|---|---|
 | B1 | **B** | Is there one token block, with the same checksum as the project's theme file? | S |
-| B2 | **B** | Is there no raw colour, size or time in the page's own CSS, and no `--palette-` token? | S |
-| B3 | **B** | Swap test: with the block of the test brand, does everything change, and does nothing break? | P |
+| B2 | **B** | Is there no raw colour, size, time or typeface in the page's own CSS, and no `--palette-` token? | S |
+| B3 | **B** | Swap test as in section 7 of the standard (test brand added, not replaced): do accent, neutral colours and corners change everywhere, and does nothing break? | P |
 | B4 | | Does the signature colour cover at most 3 percent of the view? | P |
 | B5 | | While the brand is provisional: is the note shown, and does the logo stand in its fixed box? | P |
 
@@ -103,7 +103,7 @@ An automatic check finds only a part of the problems. E1 alone never proves acce
 | H3 | **B** | Is everything that matters reachable on the phone? | P |
 | H4 | | Is the navigation the one of the shell (tab bar or drawer), with a way back on every detail? | P |
 | H5 | | Is the primary action at the lower edge, clear of home bar, tab bar and keyboard? | P |
-| H6 | | Are tables lists, choices sheets, and long forms steps? | P |
+| H6 | | Do tables, choices and long forms take the form that the profile names for the phone (Web App: list, sheet, steps; Admin: list, drawer)? | P |
 | H7 | | Does every gesture have a visible second way? | P |
 | H8 | | Was the page looked at on a real phone at least once per page family? | P |
 
@@ -173,6 +173,18 @@ Page <PAGE-ID> · API version <...> with checksum <...> · field list of <date> 
 | M2 | **B** | Is every action of the page an operation of the API, with its errors matched to states of the page? | P |
 | M3 | **B** | Is every difference closed, and were the changed pages checked again? | P |
 
+## N. The project, one copy per project
+
+| # | | Question | By |
+|---|---|---|---|
+| N1 | **B** | Are there three complete home pages, each with file and checksum, and are text, sample records, primary action, navigation labels, colours and logo the same in all three? | P |
+| N2 | **B** | Does the table of the six axes show at least four clear differences for each pair, and do the pages show them too? | P |
+| N3 | **B** | Is the client's pick recorded with style, person and date, and is the style lock confirmed by the owner before the first prompt after it? | P |
+| N4 | **B** | Did the client get the PDF "How the work runs" before the first decision: right order of work, client's language, two pages, no open placeholder? Proof: file, checksum, date | P |
+| N5 | **B** | Is there one master prompt for each profile in use, stored, without an open placeholder, all with the same style lock and digest? | S |
+| N6 | **B** | Has the owner approved every shell, every anchor page and every key page, each with a date? | P |
+| N7 | **B** | Is there one theme file, and do all pages carry its checksum? | S |
+
 ## Result
 
 ```text
@@ -186,5 +198,5 @@ The last line is `yes` only when every row of parts A to F is `yes` or a true `n
 
 For the whole project one table counts the filled copies, one for each page and, in the Desktop and Mobile profiles, for each system: passed, blockers, rows not run, and the last line as three numbers (yes, no, pending).
 
-- The page map is finished when every copy passes, part L passes if PWA is yes, and no row says "not run" without a named reason and an owner decision.
+- The page map is finished when every copy passes, part N passes, part L passes if PWA is yes, and no row says "not run" without a named reason and an owner decision.
 - The words "follows AK Default in full" are used for a project only when every copy says `yes` in the last line. One `no` or `pending` is enough to leave them out.

@@ -14,10 +14,13 @@ LAPTOP VIEW (designed at 1440, checked at 1024, 1280 and 1920)
 - Detail: facts first, then actions, then history (Timeline). Edit in place only for single values.
 - Type is one step smaller than on the web. No space-section-*, no scroll reveals.
 - The style lock applies through type, radius and accent. Decoration of the public site stays outside.
+- Between 768 and 1023: this view with one column less, unless the page prompt says otherwise. The Sidebar is behind a
+  menu button and opens as a drawer.
 
 PHONE VIEW: FOR THE FEW THINGS PEOPLE DO ON THE GO (designed at 390, checked at 320, 360 and 430)
 - Staff on a phone want to see, decide or hand over; they do not maintain tables. Start with "what needs me now".
-- The Sidebar becomes a Drawer behind a menu button in the top bar; search stays visible.
+- The Sidebar opens as a drawer (its own variant "below 1024 px", not the component Drawer) behind a menu button in the
+  top bar; search stays visible.
 - A DataGrid becomes a List: title, status, the one number that matters. Filters open in a Drawer.
 - Bulk work is not offered on the phone. The page says so and gives the way to do it one by one.
 - Controls are 44 px and more. The primary action is at the lower edge.

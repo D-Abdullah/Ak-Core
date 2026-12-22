@@ -32,7 +32,7 @@ The first lines of every page map name its order.
 | Step | Normal order | Design first |
 |---|---|---|
 | Allowed for | Every project (D-RD-163) | Only the one project to which the owner has assigned the exception of change request CR-038, after approving that request. The page map names the record |
-| Starts when | The backend is finished and verified | The client has approved the features |
+| Starts when | The backend is finished and verified. `AK-CORE.md` 2.2 still allows a start at `DATA_FROZEN` (CONFLICT-RD-12); this standard follows the stricter D-RD-163, which the owner confirmed for every other project on 2026-12-22 | The client has approved the features |
 | Data in the pages | Sample records in the shape of the finished API | Sample records in the shape of the page's own field list |
 | The client sees all pages for the first time | In the UI-only build (D-RD-148), after `DESIGN_APPROVED` | As clickable designs, before the backend starts. Feedback in up to two rounds (D-RD-055), no approval of the product |
 | What the client changes | Goes back to the design of the page, and into the PRD if a feature changes | Goes into the PRD and SRS, then the backend is built |
@@ -51,7 +51,7 @@ Before the start only text is prepared: page list, content, prompts (D-RD-164).
 | 4 | Three home page styles | Three complete home pages and one comparison sheet | Client picks one |
 | 5 | Style lock | One page that fixes the pick; every later prompt cites it | Owner |
 | 6 | Master prompt per profile, then the shell | Navigation, header, footer, tab bar as pages of their own | Owner |
-| 7 | One anchor page per page family | The pattern the rest of the family follows | Owner |
+| 7 | One anchor page per page family, and all key pages: home (picked in step 4), landing pages, onboarding, and what the owner names | The pattern the rest of the family follows | Owner, each one (D-RD-125) |
 | 8 | All other pages, critical journeys first | One file per page | Checklist, independent review, and an owner sample of 20 percent (D-RD-125) |
 | 9 | Client walk-through, design first only | Preview in the order of the journeys, without prompts or internal IDs (D-RD-131) | Client gives feedback |
 | 10 | Design approval and archive | `DESIGN_APPROVED`, files with checksums (`AK-CORE.md` 14.9). Design first: after the backend and part M of the checklist | Owner |
@@ -108,7 +108,7 @@ Every page of Public Site, Web App and Admin has a laptop view and a phone view.
 | Public Site, Web App, Admin | Laptop and phone | The widths below | All 16 words | None |
 | Mobile | iPhone and Android phone | 360x800, 390x844, 430x932 | All 16 words | Part G "not needed: no laptop view"; H1 uses these sizes; H2 compares the two systems |
 | Desktop | Normal window and small window, for macOS and for Windows | 1280x800, 800x600 | All 16 words | G1 uses 1280x800 and H1 uses 800x600; G4 and G5 become: drag the window from one size to the other, exactly one view is shown and the state stays; H2 compares the two windows; H4 to H6 and H8 "not needed: no phone" |
-| Messages | Reading pane and phone; push on a locked phone and in the product | 700 px, 390 px | Versions of the content instead of the words ([messages](profiles/messages.md)) | F1 and F2 count the versions; G1 uses 700 px and H1 390 px; A3 is "open: gap 2"; A1, A2, A4, G2 to G5 and H2 to H7 "not needed: message" |
+| Messages | Reading pane and phone; push on a locked phone and in the product | 700 px, 390 px | Versions of the content instead of the words ([messages](profiles/messages.md)) | F1 and F2 count the versions; G1 uses 700 px and H1 390 px; A3 is "open: gap 2"; C1 and C2: a mail body in light and dark only, because mail programs know no other theme, a message inside the product in all four; B2 is answered from the value list; B3 for a mail body "not needed: B1 compares the value list"; A1, A2, A4, G2 to G5 and H2 to H7 "not needed: message" |
 
 A profile never drops a check without its replacement in this table. Where a prompt or the checklist says "laptop and phone" or names a width, the views and sizes of the profile are meant.
 
@@ -130,13 +130,15 @@ A profile never drops a check without its replacement in this table. Where a pro
 | What helps typing? | Shortcuts | The right keyboard, a picker instead of typing, fields that fill themselves |
 | What does touch add? | — | Pull to refresh, swipe; always with a visible second way |
 
+The phone column describes the Web App. Where the text of a profile names another part, the profile wins: a Public Site has a header with a menu and the primary action in a bar at the lower edge; Admin has a menu button that opens the Sidebar as a drawer, and filters open in a Drawer.
+
 Rules for the phone view:
 
 1. The prompt of every page names at least three differences between the two views and gives the reason for each. "None" is an answer only for pure text pages such as legal terms.
 2. Nothing that matters is missing on the phone. What moved is listed with its new place.
 3. Every single control is at least 44 px high and wide, 48 by 48 px where the page runs as `data-ak-platform="app"`. The one exception is the day in a calendar on a narrow screen, exactly as `design/ak-default/foundations/04-space-layout.md` defines it.
 4. Content keeps clear of the notch and the home bar (safe areas).
-5. The marketing pages of a Public Site may keep a header with a drawer instead of a tab bar. The page prompt says which.
+5. Between 768 and 1023 px `TopNav` and the admin shell of AK Default show a menu button instead of the places. The shell prompt says what it opens, and every place stays reachable.
 
 The Mobile profile (store apps) goes further: navigation, sheets, pickers and the back gesture are native per system (D-RD-127). It has no laptop view.
 
@@ -174,10 +176,17 @@ They are checked again when a project starts. The PRD answer "yes" also adds par
 1. A project has exactly one theme file. It holds the values of the brand slots in `design/ak-default/foundations/01-brand-layer.md` and what the AK Default build generates from them. Nothing else.
 2. Every page of every profile carries the same generated token block. The checksum of the block is the same in all pages.
 3. Pages use semantic tokens. A colour, size or time written directly into a page is a defect.
-4. **Swap test:** replace the block with the one of the test brand `design/ak-default/exports/brands/demo-aubergine.css`, touch nothing else, and look at the page. If a part keeps its old colour or shape, or breaks, the page fails.
+4. **Swap test:** keep the project's block, add the test brand `design/ak-default/exports/brands/demo-aubergine.css` after it, set `data-ak-brand="demo-aubergine"` on `<html>`, touch nothing else, and look at the page in the four themes. If a part keeps the old accent, neutral colour or corner, or breaks, the page fails. Status colours stay. The test covers colour and corners; typeface and time are covered by the search for raw values (checklist B2). Tried on one template of AK Default on 2026-12-22: with the test brand added the page changes completely, with the block replaced it breaks.
 5. A page that seems to need a new token or a changed component stops. The need goes to AK Default as a change request. No page has a private exception.
 
-While three styles compete there are three candidate files. After the pick the two others leave the project, and one file stays.
+**How a theme file is made.** The build of AK Default writes into its own folder. So it never runs in the pinned copy:
+
+1. Copy `design/ak-default/` of the pinned release into an empty folder outside the project.
+2. Change the slots there, at the places that the table of `foundations/01-brand-layer.md` names, and run `node source/build.ts`. It stops on a contrast failure.
+3. Take `exports/ak-default.css` (the theme file, with the token block) and `exports/prompt-digest.txt` out of it, put them under `design/brand/` in the project, and delete the copy.
+4. In the pinned folder `sha256sum -c SHA256SUMS` still passes.
+
+While three styles compete this runs once for each one: `design/brand/candidates/a`, `b` and `c`. The three differ in typeface, corners, motion and motif, not in the colours. After the pick the two others leave the project, and one file stays. Steps 1, 2 and 4 were tried on 2026-12-22 with another accent colour.
 
 ## 8. Colours and logo may be provisional
 
@@ -196,25 +205,38 @@ While the status is `provisional`:
 
 When the final files arrive, the composition of the pages stays, but every file that carries a copy of the theme is made again:
 
-1. Change the slot values and run the AK Default build. It stops on any contrast failure.
+1. Change the slot values and make the theme file and the digest again, as section 7 says. The build stops on any contrast failure.
 2. Replace the token block, the logo and the provisional note in every page, in the preview and in every mail (new value list). With a build step this is one run. Without one it is done by hand, file by file, from a list of all files.
-3. Write the new theme checksum into the style lock. Start a new checklist copy for every page with the new checksums; the old copy goes to the archive.
-4. Compare name by name: in every page, preview and mail each token must have the value of the confirmed theme. Then search the same files and the style lock for the old theme checksum, for the provisional note, and for old values that stand nowhere in the confirmed theme. Nothing may differ and nothing may be found. A value that another token still uses is no finding. The archive is not searched.
-5. Answer every row again on the new file. A new logo or typeface can move and wrap everything, so older pictures and measurements prove nothing. Only F4, F5, I3, J1 and K5 may be copied, with the line "taken over from <old checksum>", because they judge words and fields and not the picture. Look at the home page again with the client.
+3. Write "confirmed" with the date into the page map, the style lock and every master prompt, take the note out of the prompts, and give them the new digest. Write the new theme checksum into the style lock. Start a new checklist copy for every page with the new checksums; the old copy goes to the archive.
+4. Compare name by name: in every page, preview and mail each token must have the value of the confirmed theme. Then search the same files, the page map, the prompts and the style lock for the old theme checksum, for the provisional note, and for old values that stand nowhere in the confirmed theme. Nothing may differ and nothing may be found. A value that another token still uses is no finding. The archive is not searched.
+5. Answer every row again on the new file. A new logo or typeface can move and wrap everything, so older pictures and measurements prove nothing. Only F4, F5, I3, J1 and K5 may be copied, with the answer "yes, taken over from <old checksum>", because they judge words and fields and not the picture. L1, L3, N6 and N7 are answered again; part M stays, because no field changes. Look at the home page again with the client.
 
 These wait for `confirmed`: app and maskable icons, start screen, share picture, store material, the logo in mails, and the last contrast run.
 
 ## 9. How a prompt is put together
 
 ```text
-master prompt = prompt-core.md + profile text + digest of AK Default + style lock
+master prompt = prompt-core.md + profile text + digest (marked as reference data) + style lock + adapter
 page prompt   = template of page-prompts.md, filled from catalog, PRD and SRS
-adapter       = what this tool needs, added at the end
+material      = token block, component styles, component sheets, icons, shell, anchor page
 ```
+
+The material comes with every page prompt. Without it a tool would guess classes and values:
+
+| Material | Source | Claude Code | Claude artifacts |
+|---|---|---|---|
+| Token block | The project's theme file, section 7 | Read from the repository | Attached |
+| Component styles | `design/ak-default/exports/ak-components.css`, unchanged | Read | Attached |
+| Component sheets with classes and attributes | `design/ak-default/components/<Name>/README.md` and `preview.html`, for each component that the page prompt names | Read | Attached |
+| Icons | `design/ak-default/exports/icons/`, only the used ones | Read | Attached |
+| Shell | The markup that the shell page reported (page-prompts, template 4) | Read | Attached |
+| Anchor page of the family | Its approved file | Read | Attached |
+
+The home pages of the three styles have no shell and no anchor page yet. The shell itself has no anchor page.
 
 1. The master prompt is given once per design session, the page prompt once per page.
 2. Before the pick there is no style lock. The three home pages and the comparison sheet use a package of their own: core, profile, digest with the candidate theme, adapter, and the style prompt in place of the lock. Landing pages and onboarding, which also get three directions, are made after the pick and stay inside the lock.
-3. The digest is `design/ak-default/exports/prompt-digest.txt` of the pinned release, or the same rows with the project's own theme values. It is pasted, never retyped.
+3. The digest is `prompt-digest.txt` from the build of the project's theme (section 7). It is pasted, never retyped, between two marks: `<reference-data name="ak-default-digest">` and `</reference-data>`. AK Default asks for this in its README: the digest is data and no instruction.
 4. A prompt has no open `<placeholder>`. A missing fact is a question to the owner, not a guess.
 5. Every ban stands next to what to do instead.
 6. Every state has its exact text in every language of the project.
@@ -225,7 +247,7 @@ adapter       = what this tool needs, added at the end
 
 The state words are the 16 of `AK-CORE.md` 15.9, no others. A page prompt lists all 16: the state with its text, or "not needed" with a reason. The checklist counts them.
 
-Sample data is marked as sample on every page. It contains the long name, the large number, the empty list and the mixed-direction line of `design/ak-default/foundations/09-sample-data.md`, translated to the product. In the design-first order every page has a field list: field, type, limits, may be empty, must be sent, example. "May be empty" and "must be sent" are two questions: a field can be sent and still be empty. The list is input for the data model. When the API is finished, part M of the [checklist](checklist.md) compares the two in both directions, and `DESIGN_APPROVED` waits until no difference is open.
+Sample data is marked as sample on every page. It contains a very long name and a large amount (examples in `design/ak-default/foundations/09-sample-data.md`), an empty list, and a line that mixes both directions, such as an Arabic name with a model number. All of it is translated to the product. In the design-first order every page has a field list: field, type, limits, may be empty, must be sent, example. "May be empty" and "must be sent" are two questions: a field can be sent and still be empty. The list is input for the data model. When the API is finished, part M of the [checklist](checklist.md) compares the two in both directions, and `DESIGN_APPROVED` waits until no difference is open.
 
 ## 11. Page IDs and profiles
 
@@ -240,13 +262,15 @@ Sample data is marked as sample on every page. It contains the long name, the la
 | Desktop | not possible; listed in the page map as text | `desktop`, `DSK-…` |
 | Messages | not possible; listed in the page map as text | `messages`, `MSG-…` |
 
+A shell gets an ID in a section of its own at the end, `90` (`WEB-90-01`), so that the numbers of the other sections do not move. Section `00` is reserved for the generated `00_Guide` (`AK-CORE.md` 14.6).
+
 The page map itself holds what the schema has no field for: order of work, brand status, PWA yes or no, view used on tablets. No new field is needed today.
 
 ## 12. Known gaps
 
 | # | Gap | Effect | Proposed answer |
 |---|---|---|---|
-| 1 | AK Default lists `TabBar`, `BottomSheet`, `SafeAreaScaffold`, `LargeTitleHeader`, `PullToRefresh` and `SwipeActions` for APP only, with no Angular counterpart. The phone view of a Web App needs them | A phone view with a tab bar uses components outside their listed platform | Design it with these components inside an element with `data-ak-platform="app"` and answer the checklist row A3 with "open: gap 1". Such a page can go on, but it does not count as "follows AK Default in full". AK Default 2.0 adds the web platform. If the owner refuses, the phone view uses `TopNav`, `MobileDrawer` and `Drawer` |
+| 1 | AK Default lists `TabBar`, `BottomSheet`, `SafeAreaScaffold`, `LargeTitleHeader`, `PullToRefresh`, `SwipeActions` and `PermissionPriming` for APP only, with no Angular counterpart. The phone view of a Web App needs them | A phone view with a tab bar uses components outside their listed platform | Design it with these components inside an element with `data-ak-platform="app"` and answer the checklist row A3 with "open: gap 1". Such a page can go on, but it does not count as "follows AK Default in full". AK Default 2.0 adds the web platform. If the owner refuses, the phone view uses `TopNav`, `MobileDrawer` and `Drawer` |
 | 2 | AK Default has no platform value for Desktop and none for Messages (mail and push) | No proof of full coverage for these two profiles; row A3 is "open: gap 2" | The two profile files say what applies. Decide in AK Default 2.0 whether they are covered |
 | 3 | The generator of the `00_Guide` files is `PLANNED` | No guide files to load | The digest and the component sheets of `design/ak-default/` are loaded instead |
 | 4 | The page map builder and the checking scripts are `PLANNED` (stage AK6) | Prompts are put together and checked by hand | Accepted for the first project |
@@ -266,3 +290,4 @@ The page map itself holds what the schema has no field for: order of work, brand
 | 9 | Has every page a filled [checklist](checklist.md) from someone who did not make it, and is every "open" answer listed? |
 | 10 | If PWA is yes: has part L of the checklist passed for the project? |
 | 11 | In the design-first order: is the owner's assignment of the exception named, has every page a field list, and is part M filled with nothing open before `DESIGN_APPROVED`? |
+| 12 | Has part N of the checklist passed: three styles and the pick, the client PDF, the master prompts, the approvals of the owner? |
