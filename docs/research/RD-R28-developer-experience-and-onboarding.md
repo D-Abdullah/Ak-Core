@@ -13,7 +13,7 @@ Out of scope, because earlier catalogs cover them: agent-side problems (RD-R4, R
 
 ## Method
 
-1. Grep of the AK-Core specification for existing coverage (`AK-CORE.md`, `AK-CORE-SRS.md`, `docs/rd/AK-CORE-RD.md`, `AGENTS.md`) and of RD-R1 to R25 for duplicates. No file was read in full.
+1. Grep of the AK-Core specification for existing coverage (`AK-CORE.md`, `AK-CORE-SRS.md`, `docs/research/AK-CORE-RD.md`, `AGENTS.md`) and of RD-R1 to R25 for duplicates. No file was read in full.
 2. Web research inside the budget: **18 of 18 WebSearch calls** and **8 of 8 WebFetch calls** used.
 3. Each item was written from the opened sources first, then from search hits, then from the author's own knowledge, with a label.
 
@@ -794,4 +794,4 @@ Found by search, not opened (title and URL only). S27, S29, S34, S35 and S40 are
 - S44 — DEV Community, "The anatomy of sabotage: why developers bypass security controls and how to fix it" — https://dev.to/eldor_zufarov_1966/the-anatomy-of-sabotage-why-developers-bypass-security-controls-and-how-to-fix-it-3i9e
 - S45 — Hugging Face blog, "From doctest to runnable Markdown" — https://api-inference.huggingface.co/blog/huggingface/runnable-examples
 
-Internal references (grep only): `AK-CORE.md` (lines 98, 346, 347, 438, 1328, 1356, 1970, 2423, 2478), `docs/rd/AK-CORE-RD.md` (D-RD-006, 008, 013, 030, 036, 044, 058, 067; KA-009; section 12; OI-02), `AGENTS.md`, `CLAUDE.md`, RD-R5 (RD-AIW-133, 136, 146, 152, 181) and RD-R25 (RD-AIW-247 to 253).
+Internal references (grep only): `AK-CORE.md` (lines 98, 346, 347, 438, 1328, 1356, 1970, 2423, 2478), `docs/research/AK-CORE-RD.md` (D-RD-006, 008, 013, 030, 036, 044, 058, 067; KA-009; section 12; OI-02), `AGENTS.md`, `CLAUDE.md`, RD-R5 (RD-AIW-133, 136, 146, 152, 181) and RD-R25 (RD-AIW-247 to 253).

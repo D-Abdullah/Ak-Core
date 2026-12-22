@@ -16,7 +16,7 @@ target_item_count: "60 to 80"
 
 **Method.**
 
-1. Spec mapping by `grep` on `AK-CORE.md`, `AK-CORE-SRS.md` and `docs/rd/AK-CORE-RD.md`. The "AK-Core" field says `Covered`, `Partial` or `GAP` and names the section or decision found that way (13.4 = gate `BACKEND-VERIFIED`, 18.1 = test portfolio, 12.7 = migration safety, D-RD-041/050/052 = R&D decisions).
+1. Spec mapping by `grep` on `AK-CORE.md`, `AK-CORE-SRS.md` and `docs/research/AK-CORE-RD.md`. The "AK-Core" field says `Covered`, `Partial` or `GAP` and names the section or decision found that way (13.4 = gate `BACKEND-VERIFIED`, 18.1 = test portfolio, 12.7 = migration safety, D-RD-041/050/052 = R&D decisions).
 2. Web research on 2026-12-18: **18 WebSearch calls** and **8 WebFetch calls** (the hard limit). Six fetches returned content. Two failed: The Register (cross-host redirect) and the Claude Code issue aggregator (robots file unreachable).
 3. Tool behaviour was checked in current documentation through Context7 (16 lookups, not part of the web budget): Schemathesis, StrykerJS, fast-check, Squawk, Testcontainers for Node.js, oasdiff, k6.
 
@@ -735,4 +735,4 @@ OWASP API Security Top 10 (2023 edition), OWASP ASVS 5, RFC 9457 Problem Details
 
 **Internal**
 
-`AK-CORE.md` sections 6.3, 6.4, 11.1 to 11.5, 12.2 to 12.7, 13.1 to 13.4, 18.1 to 18.3, 23.1, 23.3, 25.4, 25.8, 26.1; `AK-CORE-SRS.md` FR-021, FR-183, NFR-11; `docs/rd/AK-CORE-RD.md` D-RD-040, D-RD-041, D-RD-049, D-RD-050, D-RD-052, QB-022 to QB-025.
+`AK-CORE.md` sections 6.3, 6.4, 11.1 to 11.5, 12.2 to 12.7, 13.1 to 13.4, 18.1 to 18.3, 23.1, 23.3, 25.4, 25.8, 26.1; `AK-CORE-SRS.md` FR-021, FR-183, NFR-11; `docs/research/AK-CORE-RD.md` D-RD-040, D-RD-041, D-RD-049, D-RD-050, D-RD-052, QB-022 to QB-025.

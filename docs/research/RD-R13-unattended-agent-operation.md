@@ -4,7 +4,7 @@
 - **Status:** `RESEARCH (non-normative)`
 - **ID prefix:** `RD-AGO-###` (80 items)
 - **Scope:** The positive design of a multi-hour to multi-day autonomous build with Claude Code (orchestrator) and OpenAI Codex (independent reviewer and isolated implementer): verified platform settings, harness patterns, parallelism, orchestration, speed levers, quality levers, stop rules, budgets, recovery and field evidence. Round 1 (RD-R4, RD-R5) catalogued the problems. This file does not repeat them. It records what to build so that those problems do not occur.
-- **Relation to existing decisions:** builds on `docs/rd/AK-CORE-RD.md` D-RD-031 (caps), D-RD-037 (feature ledger), AIC-001…006 (unattended run contract) and CR-SD-09. Where an item only confirms one of those, the item says so.
+- **Relation to existing decisions:** builds on `docs/research/AK-CORE-RD.md` D-RD-031 (caps), D-RD-037 (feature ledger), AIC-001…006 (unattended run contract) and CR-SD-09. Where an item only confirms one of those, the item says so.
 
 ## Method
 

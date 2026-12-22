@@ -18,7 +18,7 @@
 
 ## Method
 
-1. Grepped `AK-CORE.md` and `docs/rd/AK-CORE-RD.md` for the gate and freeze rules (line numbers below refer to `AK-CORE.md` on 2026-12-18). Grepped RD-R1..R25 for keywords to avoid repeats; none was read in full.
+1. Grepped `AK-CORE.md` and `docs/research/AK-CORE-RD.md` for the gate and freeze rules (line numbers below refer to `AK-CORE.md` on 2026-12-18). Grepped RD-R1..R25 for keywords to avoid repeats; none was read in full.
 2. Web research inside the shared budget, then synthesis. Tool and guideline text was also read through Context7 (not part of the web budget; disclosed below).
 3. Items that rest on engineering judgement and not on an opened source are labelled `UNVERIFIED`.
 
@@ -585,7 +585,7 @@ Each item ends with the questions to ask of every entry in the text screen inven
 - Why it matters: Client-originated changes are billable scope (D-RD-054). Missed discoveries are a process cost. Hidden changes break the freeze without moving a hash.
 - Remedy: Origin tag on every change request: `client-scope`, `discovery-miss`, `defect`, `regulatory`. Review rules against field reuse and undeclared JSON keys.
 - AK-Core: Origin is a required field. The reviewer rubric lists the three bypass patterns.
-- Source: own analysis; `docs/rd/AK-CORE-RD.md` D-RD-054 — `UNVERIFIED`
+- Source: own analysis; `docs/research/AK-CORE-RD.md` D-RD-054 — `UNVERIFIED`
 
 ### I. Risks of the serial order, and mitigations that obey the rule
 
@@ -608,7 +608,7 @@ Each item ends with the questions to ask of every entry in the text screen inven
 - Why it matters: The sign-off then gives contractual cover and no real validation. The misunderstanding returns at design approval.
 - Remedy: A guided walkthrough per journey: read the inventory steps aloud, the client restates each in their own words, differences are logged. Sign the journey list and the data sheets together.
 - AK-Core: Sign-off stored as hashed evidence (D-RD-053). Who signs is owner question Q4.
-- Source: own analysis; `docs/rd/AK-CORE-RD.md` D-RD-053 — `UNVERIFIED`
+- Source: own analysis; `docs/research/AK-CORE-RD.md` D-RD-053 — `UNVERIFIED`
 
 **RD-BFU-077 — Usability problems are found late**
 - Problem: Too many steps, a confusing flow or an overloaded form are seen only when screens exist.
@@ -778,5 +778,5 @@ Located by search, not opened (claims at most `PARTIALLY_VERIFIED`):
 
 Located and not used for any claim (possible follow-up reading): https://blog.thepete.net/blog/2023/12/05/expand/contract-making-a-breaking-change-without-a-big-bang/ ; https://planetscale.com/blog/backward-compatible-databases-changes ; https://devblogs.microsoft.com/azure-sql/schema-change/ ; https://www.postman.com/state-of-api/2025/ ; https://dev.to/dileeparanawake/surface-first-schema-design-ekp ; https://openpracticelibrary.com/practice/expand-and-contract-pattern/
 
-AK-Core internal references: `AK-CORE.md` lines 182, 230, 272, 284, 285, 1149, 1312, 1346, 1408–1425, 1455, 1470, 1472, 1845, 2761, 3237; `docs/rd/AK-CORE-RD.md` D-RD-053, D-RD-054.
+AK-Core internal references: `AK-CORE.md` lines 182, 230, 272, 284, 285, 1149, 1312, 1346, 1408–1425, 1455, 1470, 1472, 1845, 2761, 3237; `docs/research/AK-CORE-RD.md` D-RD-053, D-RD-054.
 

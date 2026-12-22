@@ -30,7 +30,7 @@ or accountant.
 
 1. Read `/tmp/rdwave/BRIEF.md`. Checked the specification by targeted `grep` and line ranges only: `AK-CORE.md` Part 20
    (market profiles), gate table (`MARKET-COMPLIANCE`), Appendix B.4, kernel modules K11, K17, K27, K28, K30; and
-   `docs/rd/AK-CORE-RD.md` decisions D-RD-029a, D-RD-056, D-RD-059, D-RD-062, QB-047, QB-063, KA-018, KA-020.
+   `docs/research/AK-CORE-RD.md` decisions D-RD-029a, D-RD-056, D-RD-059, D-RD-062, QB-047, QB-063, KA-018, KA-020.
 2. Checked round 1 and wave 1 files by `grep` for overlap (consent, GPC, account deletion, llms.txt, EAA, Article 50,
    sender authentication, store privacy declarations, status page).
 3. Web research: **20 WebSearch calls and 8 WebFetch calls.** The limit was 18 searches. I miscounted while running

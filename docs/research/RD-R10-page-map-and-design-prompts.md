@@ -20,7 +20,7 @@ Out of scope (covered by round 1 or other agents): frontend build, backend contr
 ## Method
 
 1. Read the existing rules first so this file builds on them: `AK-CORE.md` Part 14 (14.1, 14.11, anti-generic policy),
-   Part 15 (15.1–15.9), 16.2, and `docs/rd/AK-CORE-RD.md` 11.2 and decisions D-RD-024 to D-RD-029, D-RD-046. Read by
+   Part 15 (15.1–15.9), 16.2, and `docs/research/AK-CORE-RD.md` 11.2 and decisions D-RD-024 to D-RD-029, D-RD-046. Read by
    targeted `grep`/line ranges, not in full.
 2. Web research inside the shared budget: **18 of 18 WebSearch calls and 8 of 8 WebFetch calls used.**
 3. Each item compares a finding with what the specification already says, and states only the delta.
@@ -272,7 +272,7 @@ Opened and read (VERIFIED basis):
 - S5 — arXiv 2611.29822, "Can Vibe Coding Produce Accessible Websites: An Empirical Study on LLM Coding Agents and Skills", 2026: <https://arxiv.org/pdf/2611.29822>
 - S6 — "LLM UI smells" two-step audit article, 2026-12-12: <https://yage.ai/share/llm-ui-smells-two-step-audit-en-20261212.html>
 - S7 — Muzli, "Claude Design, One Week In: Hacks, Best Practices & Tips From Real-World Use", 2026-04-27: <https://muz.li/blog/claude-design-one-week-in-hacks-best-practices-tips-from-real-world-use/>
-- AK — local specification: `AK-CORE.md` Parts 14–16; `AK-CORE-SRS.md` FR-120 to FR-125; `docs/rd/AK-CORE-RD.md` 11.2 and decision table.
+- AK — local specification: `AK-CORE.md` Parts 14–16; `AK-CORE-SRS.md` FR-120 to FR-125; `docs/research/AK-CORE-RD.md` 11.2 and decision table.
 
 Found by search, title and URL only (PARTIALLY_VERIFIED basis):
 

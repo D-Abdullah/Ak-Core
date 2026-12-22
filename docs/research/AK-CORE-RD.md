@@ -164,7 +164,7 @@ normative only when a CR applies them. "Rec" marks where the owner chose differe
 | D-RD-001 | Nature of this file | Owner intent + external research + gap analysis + proposed CRs |
 | D-RD-002 | Relation to spec | Status `PROPOSED`; spec stays source of truth; changes via CR |
 | D-RD-003 | Research depth | Every changing fact verified from official sources with dates; benchmark against comparable frameworks |
-| D-RD-004 | Location | `docs/rd/AK-CORE-RD.md` on a branch with a draft PR |
+| D-RD-004 | Location | `docs/research/AK-CORE-RD.md` on a branch with a draft PR |
 | D-RD-005 | User priority | Owner + agents first-class in 1.0; owner's human team supported in 1.0; external teams after 1.0 |
 | D-RD-006 | Team roles | Owner/lead, developer, reviewer/QA, designer, client (read-only + approvals) |
 | D-RD-007 | Gate approvers | Owner only; delegation stays closed until an ADR opens it (confirmed again in D-RD-030) |
@@ -709,7 +709,7 @@ catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time ta
 
 **Version 0.2.1 and earlier**
 
-- **Added:** `docs/rd/AK-CORE-RD.md` (this file) and five research annexes under `docs/rd/research/`.
+- **Added:** `docs/research/AK-CORE-RD.md` (this file) and five research annexes under `docs/rd/research/`.
 - **Changed / removed:** nothing. No canonical document, setup file or AK Default file was touched.
 - **New provisional IDs:** D-RD-001..068 (+029a, 029b), CONFLICT-RD-01..11, CR-RD-01..06, QB-001..083, AIC-001..027, KA-001..023, OI-01..12.
 - **Review:** independent fresh-context Claude review (23 findings, verdict FAIL with 2 blockers) dispositioned in v0.2.0; RV-01 became CONFLICT-RD-10 and the owner resolved it in v0.2.1 (D-RD-068). Codex review is pending (it runs only through the adapter on the owner's machine).
@@ -719,11 +719,11 @@ catch-rate minimum; OI-10 detection of same-session scripts; OI-11 owner-time ta
 ```text
 HANDOFF → Claude Code
 
-Note (version 0.3.0): this block covers round 1. Round 2 adds a newer HANDOFF in docs/rd/AK-CORE-RD-ROUND2.md,
+Note (version 0.3.0): this block covers round 1. Round 2 adds a newer HANDOFF in docs/research/AK-CORE-RD-ROUND2.md,
 which extends this one (CR-RD-07..16, D-RD-069..530, CONFLICT-RD-12..53) and governs where they differ.
 
 Objective
-Turn the AK-Core R&D master file (docs/rd/AK-CORE-RD.md, status PROPOSED) into six change requests and apply
+Turn the AK-Core R&D master file (docs/research/AK-CORE-RD.md, status PROPOSED) into six change requests and apply
 only what the owner approves.
 
 Context & Current State
@@ -732,7 +732,7 @@ Context & Current State
 - The Claude Code/Codex setup is owned by the setup thread (CR-SD-09, PR 3). Do not modify it from here.
 
 Inputs & Sources
-docs/rd/AK-CORE-RD.md §4 (decisions), §6 (state machine draft), §8–§10 (rules), §14 (clusters), §16 (conflicts);
+docs/research/AK-CORE-RD.md §4 (decisions), §6 (state machine draft), §8–§10 (rules), §14 (clusters), §16 (conflicts);
 docs/rd/research/*.md; AK-CORE.md Parts 2, 4, 5, 7, 8, 11–22, 24–26, Appendix A/B; CR-SD-09.
 
 Requested Work
@@ -768,5 +768,5 @@ Expected Deliverables
 - docs/change-requests/CR-0nn-*.md (aliases CR-RD-01..06), review records, updated CONFLICTS.md, updated INDEX.md.
 
 Next Action
-- Run the independent review of docs/rd/AK-CORE-RD.md, then draft CR-RD-01.
+- Run the independent review of docs/research/AK-CORE-RD.md, then draft CR-RD-01.
 ```

@@ -17,7 +17,7 @@ running_total_code_side: 220
 - **Continues.** `RD-R4-ai-native-problems-code.md` (RD-AIP-001 to 124). This file adds RD-AIP-125 to RD-AIP-220 (96 items). **New running total on the code side: 124 + 96 = 220.** With the 184 process-side items of round 1, the catalog stands at 404 of the 500 the owner asked for.
 - **Method.**
   1. Read `RD-R4` section 14 (40 unverified candidates C-01 to C-40) and extracted the titles of RD-AIP-001 to 124 and of RD-BEV-001 to 079 (`RD-R9`) to avoid duplicates.
-  2. Checked the existing controls in `AK-CORE.md` (11.2, 12.2, 12.3, 13.1, 16.3, 18.1, 19.2, 21.4, 26.3) and in `docs/rd/AK-CORE-RD.md` (QB-001 to QB-083, AIC-010 to AIC-027), so each item says whether AK-Core has a rule, a detector, both or neither.
+  2. Checked the existing controls in `AK-CORE.md` (11.2, 12.2, 12.3, 13.1, 16.3, 18.1, 19.2, 21.4, 26.3) and in `docs/research/AK-CORE-RD.md` (QB-001 to QB-083, AIC-010 to AIC-027), so each item says whether AK-Core has a rule, a detector, both or neither.
   3. Web research on 2026-12-18, then wrote only what the sources support.
 - **Web budget used.** 18 of 18 searches, 8 of 8 fetches. No call was refused.
 - **Confidence labels.**
@@ -868,4 +868,4 @@ Recommended option first. None of these repeats a decision already taken (test i
 
 **Internal**
 
-- `docs/rd/research/RD-R4-ai-native-problems-code.md` (items 001–124, backlog C-01 to C-40), `RD-R9-backend-build-and-verification.md` (RD-BEV-001 to 079), `docs/rd/AK-CORE-RD.md` (QB and AIC tables), `AK-CORE.md` sections 11.2, 12.2, 12.3, 13.1, 16.3, 18.1, 19.2, 21.4, 26.3.
+- `docs/research/RD-R4-ai-native-problems-code.md` (items 001–124, backlog C-01 to C-40), `RD-R9-backend-build-and-verification.md` (RD-BEV-001 to 079), `docs/research/AK-CORE-RD.md` (QB and AIC tables), `AK-CORE.md` sections 11.2, 12.2, 12.3, 13.1, 16.3, 18.1, 19.2, 21.4, 26.3.

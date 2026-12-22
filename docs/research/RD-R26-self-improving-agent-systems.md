@@ -14,7 +14,7 @@
 
 1. Web research inside the fixed budget: **18 of 18 WebSearch calls and 8 of 8 WebFetch calls used.** Seven fetches returned content. One fetch (GitHub's agentic-memory article, S8) returned only a redirect, and the budget ended before it could be repeated.
 2. Search results in this session returned titles and URLs only, with no text snippets. A source marked "title only" was therefore not read. Where such an item carries details, they come from my own recollection and the item says so.
-3. AK-Core context by `grep` and short line ranges only: `AK-CORE.md` (Parts 6.7, 6.8, 24.1–24.5, 24.12, 25.3, D.5), `docs/rd/AK-CORE-RD.md` (D-RD-037, D-RD-051, AIC-001..027, QB-020), `AK-CORE-SRS.md` (FR-222), the plan (line 430), `.claude/hooks/protected-paths.conf` (24 lines, read in full) and the stored Claude Code documentation check `ai/prep/research/claude-code-docs-2026-12-06.md`.
+3. AK-Core context by `grep` and short line ranges only: `AK-CORE.md` (Parts 6.7, 6.8, 24.1–24.5, 24.12, 25.3, D.5), `docs/research/AK-CORE-RD.md` (D-RD-037, D-RD-051, AIC-001..027, QB-020), `AK-CORE-SRS.md` (FR-222), the plan (line 430), `.claude/hooks/protected-paths.conf` (24 lines, read in full) and the stored Claude Code documentation check `ai/prep/research/claude-code-docs-2026-12-06.md`.
 4. Duplicate check by `grep` over RD-R1…R25. Existing coverage that this file builds on: RD-AIW-025 ("add anything corrected twice to CLAUDE.md or rules"), RD-AIP-051 (Rules File Backdoor), ImpossibleBench (R4), context rot (R5), template sync (R23), harness engineering as a source for unattended runs (R13). Those items are not repeated; this file tests and extends them.
 
 **Confidence labels.**
@@ -87,7 +87,7 @@ trigger (finding, incident, repeat, guard block)
 | S23 | Memory and continual-learning benchmarks for coding agents: SWE-Bench-CL https://arxiv.org/pdf/2507.00014 ; SWE Context Bench https://arxiv.org/html/2602.08316 ; VibeMemBench https://arxiv.org/pdf/2609.23570 ; MemDev-Bench https://arxiv.org/pdf/2610.27524 ; CoReMem https://arxiv.org/pdf/2611.17316 ; DejaVuBench https://arxiv.org/pdf/2612.10884 | 2025-07 … 2026-12 | Titles only |
 | S24 | Agent skills security: "SoK: Agentic Skills" https://arxiv.org/pdf/2602.20867 ; "Towards Secure Agent Skills" https://arxiv.org/pdf/2604.02837 | 2026 | Titles only |
 | I1 | `AK-CORE.md` lines 427, 801, 811–817, 2280, 2314–2336, 2429–2456, 2540–2570, 2608, 2634–2640, 3303–3309 | repo | grep / line ranges |
-| I2 | `docs/rd/AK-CORE-RD.md` lines 192, 211, 329, 406, 463–475 | repo | grep |
+| I2 | `docs/research/AK-CORE-RD.md` lines 192, 211, 329, 406, 463–475 | repo | grep |
 | I3 | `.claude/hooks/protected-paths.conf` | repo | Read in full (24 lines) |
 | I4 | `ai/prep/research/claude-code-docs-2026-12-06.md` lines 42, 75, 81, 83, 151–156, 200 | 2026-12-06 | grep (stored check of official docs by an earlier session) |
 | I5 | `AK-CORE-SRS.md` FR-222 (line 253); `AK-Core-Master-Implementation-Plan.md` line 430 | repo | grep |
@@ -860,4 +860,4 @@ External (deduplicated):
 
 Cited inside S6 and not opened: arXiv:2608.23550 (Yan, enforcement of `CLAUDE.md` security rules); arXiv:2608.30686 (Zhu et al., CIPR benchmark).
 
-Internal: `AK-CORE.md`, `docs/rd/AK-CORE-RD.md`, `AK-CORE-SRS.md`, `AK-Core-Master-Implementation-Plan.md`, `.claude/hooks/protected-paths.conf`, `ai/prep/research/claude-code-docs-2026-12-06.md`, and `grep` over `docs/rd/research/RD-R1…R25`.
+Internal: `AK-CORE.md`, `docs/research/AK-CORE-RD.md`, `AK-CORE-SRS.md`, `AK-Core-Master-Implementation-Plan.md`, `.claude/hooks/protected-paths.conf`, `ai/prep/research/claude-code-docs-2026-12-06.md`, and `grep` over `docs/rd/research/RD-R1…R25`.

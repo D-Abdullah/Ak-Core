@@ -569,18 +569,18 @@ HANDOFF → Claude Code
 
 Objective
 Turn the round-2 R&D decisions into change requests CR-RD-07..16 and apply only what the owner approves.
-This block extends the HANDOFF in docs/rd/AK-CORE-RD.md; where the two differ, this one is newer and governs.
+This block extends the HANDOFF in docs/research/AK-CORE-RD.md; where the two differ, this one is newer and governs.
 
 Context & Current State
-- `main` (pull request 4, merged 2026-12-19) and pull request 5 hold docs/rd/AK-CORE-RD.md v0.3.0, this file, three decision
+- `main` (pull request 4, merged 2026-12-19) and pull request 5 hold docs/research/AK-CORE-RD.md v0.3.0, this file, three decision
   registers and research annexes RD-R1..R30. Status PROPOSED. Nothing canonical changed.
 - Rows D-RD-069..530 are in three registers; most were decided by the owner on decision cards. Every row has
   an owner answer; none is pending.
 - The Claude Code/Codex setup (PR 3) and AK Default belong to other threads. Do not modify them from here.
 
 Inputs & Sources
-docs/rd/AK-CORE-RD-ROUND2.md §3–§6 (flow, rules, choices), §8 (findings to verify), §9 (conflicts), §10 (clusters);
-docs/rd/AK-CORE-RD-ROUND2-DECISIONS-1..3.md; docs/rd/research/RD-R6..R30; AK-CORE.md Parts 2–8, 10,
+docs/research/AK-CORE-RD-ROUND2.md §3–§6 (flow, rules, choices), §8 (findings to verify), §9 (conflicts), §10 (clusters);
+docs/research/AK-CORE-RD-ROUND2-DECISIONS-1..3.md; docs/rd/research/RD-R6..R30; AK-CORE.md Parts 2–8, 10,
 12–26, 28; AGENTS.md.
 
 Requested Work

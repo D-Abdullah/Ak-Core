@@ -21,7 +21,7 @@ RD-R5 items `RD-AIW-039…068` already cover the Böckeler criticisms of SDD too
 words, scope creep and flat task lists. This catalog cross-references them and adds only new material.
 
 **Method.**
-1. Spec mapping with `grep`/`sed` on `AK-CORE.md`, `AK-CORE-SRS.md`, `docs/rd/AK-CORE-RD.md` and the RD-R3…R5
+1. Spec mapping with `grep`/`sed` on `AK-CORE.md`, `AK-CORE-SRS.md`, `docs/research/AK-CORE-RD.md` and the RD-R3…R5
    catalogs, to learn what AK-Core already says (Parts 5, 6, 7, Appendix A and D) and avoid duplicates.
 2. Web research inside the budget: **18 WebSearch calls** and **8 WebFetch calls** (both limits fully used).
 3. Synthesis. The "Best remedy" and "AK-Core implication" columns are the author's synthesis. The confidence

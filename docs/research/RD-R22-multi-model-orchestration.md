@@ -16,7 +16,7 @@
 
 ## Method
 
-1. Local facts were read with `grep`/`sed` from `tooling/agents/README.md`, `schemas/review-findings.schema.json`, `AK-CORE.md` 23.1–23.3 and `docs/rd/AK-CORE-RD.md` (keys L1–L4). RD-R5 and RD-R13 were searched for duplicates only.
+1. Local facts were read with `grep`/`sed` from `tooling/agents/README.md`, `schemas/review-findings.schema.json`, `AK-CORE.md` 23.1–23.3 and `docs/research/AK-CORE-RD.md` (keys L1–L4). RD-R5 and RD-R13 were searched for duplicates only.
 2. Web: 18 `WebSearch` calls and 8 `WebFetch` calls (the full budget). Search results returned titles and URLs only, no text snippets. One fetch was lost to a paywall redirect.
 3. Official documentation and source code were read through the Context7 documentation index (not counted in the web budget): Claude Code docs (4 queries), `openai/codex` source on `main` (3), `openai/codex-plugin-cc` (1), `xai-org/grok-build` (1), Gemini CLI docs (1).
 4. Confidence labels: **VERIFIED** = the source text was opened (fetch or Context7) and supports the claim. **PARTIALLY_VERIFIED** = only the title or part of the claim was confirmed; details recalled from memory are marked "recalled". **UNVERIFIED** = own knowledge or design inference.
@@ -281,7 +281,7 @@
 - **Source:** S12 · VERIFIED (practice); transition rule · UNVERIFIED (design)
 
 #### RD-MMO-035 — CONFLICT: the review profile pins the smallest model while the plan is said to be Pro
-- **Problem / practice:** `tooling/agents/README.md` pins `gpt-6-luna` for review and task profiles and states that the owner is on the ChatGPT Free plan (PD-004). `docs/rd/AK-CORE-RD.md` D-RD-060 states ChatGPT Pro. On the pricing page Luna is the cheapest listed model (2.5 credits per million input tokens against 200 for GPT-6.3 Astra).
+- **Problem / practice:** `tooling/agents/README.md` pins `gpt-6-luna` for review and task profiles and states that the owner is on the ChatGPT Free plan (PD-004). `docs/research/AK-CORE-RD.md` D-RD-060 states ChatGPT Pro. On the pricing page Luna is the cheapest listed model (2.5 credits per million input tokens against 200 for GPT-6.3 Astra).
 - **Why it matters:** Decision 1 puts the top model on high-risk review. A small reviewer at high effort may be one cause of noisy rounds; this is a hypothesis to test, not a finding.
 - **Remedy (2026):** Confirm the plan, run `codex debug models` (the check PD-004 names), re-pin the review profile, and run the seeded-review benchmark before and after.
 - **AK-Core:** Record a CONFLICT (L1 against D-RD-060) and revisit PD-004 through a change request; update the profile files in `tooling/codex/` with date and reason.
@@ -818,4 +818,4 @@ Keys used in the catalog. "Title only" means the page was found by search but it
 | L1 | `tooling/agents/README.md` (adapters, verified environment 2026-12-06/07) | local | Read |
 | L2 | `schemas/review-findings.schema.json` | local | Read |
 | L3 | `AK-CORE.md` 23.1–23.3 | local | Read (section only) |
-| L4 | Owner decisions and experience as given in the research task; `docs/rd/AK-CORE-RD.md` D-RD-060 | local | Read (grep) |
+| L4 | Owner decisions and experience as given in the research task; `docs/research/AK-CORE-RD.md` D-RD-060 | local | Read (grep) |

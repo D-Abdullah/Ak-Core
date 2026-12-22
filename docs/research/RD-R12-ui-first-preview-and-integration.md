@@ -8,7 +8,7 @@
 
 ## Method
 
-1. Grepped the AK-Core specification for existing coverage (`AK-CORE.md` 2.2, 14.7, 14.9, 15.9, 16, 17.1–17.3, 18.1; `docs/rd/AK-CORE-RD.md` D-RD-028). Line numbers below refer to `AK-CORE.md` on 2026-12-18.
+1. Grepped the AK-Core specification for existing coverage (`AK-CORE.md` 2.2, 14.7, 14.9, 15.9, 16, 17.1–17.3, 18.1; `docs/research/AK-CORE-RD.md` D-RD-028). Line numbers below refer to `AK-CORE.md` on 2026-12-18.
 2. Web research inside the shared budget, then synthesis. Items that rest on engineering judgement, not on an opened source, are labelled `UNVERIFIED`.
 
 ## Limitations (read before relying on any item)
@@ -351,7 +351,7 @@
 - Why it matters: Integration cannot start; cost is unbounded.
 - Remedy: Two rounds (already decided in D-RD-028), each with a deadline and one consolidated list. Later changes go through a change request.
 - AK-Core: Round counter in the preview record; third round requires a change-request ID.
-- Source: `docs/rd/AK-CORE-RD.md` D-RD-028, 11.2 (internal). Confidence: PARTIALLY_VERIFIED.
+- Source: `docs/research/AK-CORE-RD.md` D-RD-028, 11.2 (internal). Confidence: PARTIALLY_VERIFIED.
 
 **RD-FEI-045 — Approval granularity: one big approval or slices**
 - Problem: One approval at the end delays integration; approval per page fragments decisions.
@@ -752,4 +752,4 @@ Located in search results, not opened:
 37. https://argos-ci.com/blog/playwright-visual-regression-testing-ci
 38. https://maestro.dev/insights/detox-vs-maestro-reducing-flakiness-react-native (vendor)
 
-Internal references: `AK-CORE.md` (lines 285, 1629, 1674, 1847, 1883, 1896, 1916–1917, 17.2, 17.3, 18.1, 2104), `AK-CORE-SRS.md` FR-140 and FR-145, `AK-CORE-TRD.md` ADR-0017, `docs/rd/AK-CORE-RD.md` D-RD-028 and 11.2, round 1 items RD-SCL-063, RD-CCA-064, RD-CCA-069.
+Internal references: `AK-CORE.md` (lines 285, 1629, 1674, 1847, 1883, 1896, 1916–1917, 17.2, 17.3, 18.1, 2104), `AK-CORE-SRS.md` FR-140 and FR-145, `AK-CORE-TRD.md` ADR-0017, `docs/research/AK-CORE-RD.md` D-RD-028 and 11.2, round 1 items RD-SCL-063, RD-CCA-064, RD-CCA-069.

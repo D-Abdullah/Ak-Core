@@ -10,7 +10,7 @@
 
 1. Planned 18 search queries by lifecycle stage, with weight on first-person failure reports from freelancers and small agencies.
 2. Opened the eight sources that carried the most concrete detail (two failure write-ups, one agency retrospective, one law-firm contract checklist, one regulator guidance page, one clause write-up, one warranty write-up, one 2026 article on AI-written code in contracts).
-3. Grepped `AK-CORE.md` and `docs/rd/AK-CORE-RD.md` for each topic to state what AK-Core already covers.
+3. Grepped `AK-CORE.md` and `docs/research/AK-CORE-RD.md` for each topic to state what AK-Core already covers.
 
 ## Limitations (read before using)
 
@@ -327,4 +327,4 @@ Found by search, not opened (basis for `PARTIALLY_VERIFIED` rows; titles as retu
 - S56 — Sprintlaw UK, "Limitation of liability clauses for UK app development agencies". https://sprintlaw.co.uk/articles/limitation-of-liability-clauses-for-uk-app-development-agencies/
 - S59 — MinterEllison, "Back to basics: negotiating IP rights in technology development agreements". https://www.minterellison.com/articles/back-to-basics-negotiating-ip-rights-in-technology-development-agreements
 
-Internal references: `AK-CORE.md` 2.4, 5.2, 5.3, 6.7, 6.9, Part 21, 24.13, 25.8; `docs/rd/AK-CORE-RD.md` decisions `D-RD-009` to `D-RD-014`, `D-RD-021`, `D-RD-027` to `D-RD-029a`, `D-RD-036`, `D-RD-053` to `D-RD-058`; `docs/rd/research/RD-R5-ai-native-problems-process.md` items `RD-AIW-169` to `RD-AIW-184`.
+Internal references: `AK-CORE.md` 2.4, 5.2, 5.3, 6.7, 6.9, Part 21, 24.13, 25.8; `docs/research/AK-CORE-RD.md` decisions `D-RD-009` to `D-RD-014`, `D-RD-021`, `D-RD-027` to `D-RD-029a`, `D-RD-036`, `D-RD-053` to `D-RD-058`; `docs/research/RD-R5-ai-native-problems-process.md` items `RD-AIW-169` to `RD-AIW-184`.

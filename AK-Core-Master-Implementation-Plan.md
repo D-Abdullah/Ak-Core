@@ -7,7 +7,7 @@
 | Date | 22 December 2026 |
 | Owner | Eng. Abdullah Khaled |
 | Status | `PLANNED` — every task below is `PLANNED` until evidence exists. Version 3.0.0 is in force since 19 December 2026 (CR-028). Version 3.0.1 is in force since the owner merged the pull request that carries CR-030. Version 3.0.2 is in force on `main` once the owner merges the pull request that carries the text of CR-035 |
-| Inputs | `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`. Non-normative inputs: the R&D files `docs/rd/AK-CORE-RD.md` and `docs/rd/AK-CORE-RD-ROUND2.md` with their decision registers (decisions D-RD-001…D-RD-530 are `PROPOSED` until their change requests are approved, section 13), and the owner's direction of 19 December 2026 (section 0) |
+| Inputs | `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`. Non-normative inputs: the R&D files `docs/research/AK-CORE-RD.md` and `docs/research/AK-CORE-RD-ROUND2.md` with their decision registers (decisions D-RD-001…D-RD-530 are `PROPOSED` until their change requests are approved, section 13), and the owner's direction of 19 December 2026 (section 0) |
 | Driver | `AK-Core-Master-Prompt.md` → prompt `MP-ORCH` |
 | Capacity | Owner full time (40+ h/week) + Claude Code (orchestrator) + Codex (independent review, delegated tasks); optional adapters only after verification. Agents run unattended between owner gates only after the isolation ADR is accepted (section 13, B5); until then runs are attended |
 | Duration | Not committed in this version. Version 2.0.0 targeted **24 weeks** (range 22–26) from the start of AK0 to AK-Core `1.0.0`, with R1 at the end of week 9 and R2 at the end of week 14. The decided scope can no longer meet that window (D-RD-320, D-RD-413). The window of 22–26 weeks stays the recorded constraint in the BRS (CON-10) and in the other documents that state it, until the change request of checkpoint CP-5 amends them (MP-C-05 in section 19). Section 18 gives a labelled forecast; the committed duration is set at the owner checkpoint CP-5 (section 13). Until then the week numbers in sections 3, 4 and 6 are the 2.0.0 baseline, counted from the start of AK0. The pre-stage AK-PREP (sections 6 and 12–14) runs before week 0 and takes no plan week |
@@ -688,7 +688,7 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
 
 ## 13. Phase B — Specification 3.0
 
-**Goal.** The specification says what the R&D decided, in one approved baseline, before the build starts (owner decision MP-D-02). Today the nine documents describe version 2 of AK-Core, and 440 answered decision cards with 22 owner rules sit beside them as `PROPOSED` text (`docs/rd/AK-CORE-RD.md`, `docs/rd/AK-CORE-RD-ROUND2.md` and its three decision registers). Phase B closes that gap through change requests, and then sets the real duration of the build.
+**Goal.** The specification says what the R&D decided, in one approved baseline, before the build starts (owner decision MP-D-02). Today the nine documents describe version 2 of AK-Core, and 440 answered decision cards with 22 owner rules sit beside them as `PROPOSED` text (`docs/research/AK-CORE-RD.md`, `docs/research/AK-CORE-RD-ROUND2.md` and its three decision registers). Phase B closes that gap through change requests, and then sets the real duration of the build.
 
 **Entry.** Phase A4 is closed: AK Default 2.0 is released and the owner has signed off the closure report (A4.7, MP-D-05).
 
@@ -710,7 +710,7 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
 | 3 | CR-RD-04 data and runtime hygiene; CR-RD-05 product features; CR-RD-06 mobile; CR-RD-08 in-product AI agent (K29); CR-RD-11 performance, motion, mobile and desktop; CR-RD-16 run-time configuration (Paymob and Kashier first, feature switches from the admin dashboard) | Kernel and product content of AK4–AK7 | AK2 architecture scope |
 | 4 | CR-RD-09 operations with the production server first; CR-RD-14 client lifecycle, documents, page map, go-to-market and kernel distribution; the document standards (roadmap step 3); the page-map prompt standards and one master prompt per platform (roadmap step 4); the plan baseline 3.1 | Everything that describes a client project from intake to hypercare; the plan is re-baselined last, when all work is known | CP-5 |
 
-The batches group the clusters by the specification Parts they edit and keep the spirit of D-RD-066 (agents and security first, then quality and data, then product and mobile). The drafting sequence differs from the cluster order written in `docs/rd/AK-CORE-RD-ROUND2.md` section 10; the differences are recorded as MP-C-03 in section 19.
+The batches group the clusters by the specification Parts they edit and keep the spirit of D-RD-066 (agents and security first, then quality and data, then product and mobile). The drafting sequence differs from the cluster order written in `docs/research/AK-CORE-RD-ROUND2.md` section 10; the differences are recorded as MP-C-03 in section 19.
 
 ### 13.3 Tasks
 
@@ -760,7 +760,7 @@ Client repositories keep a different path: the agents prepare, check and brief, 
 
 The build keeps the stages, gates and task tables of sections 3–6. They are the baseline backlog of version 2.0.0. The R&D adds the work packages below. A package enters a stage only when its change request is approved (phase B); B6 then turns it into tasks `T<week>.<n>` in the stage tables.
 
-Sizes are rough orders of magnitude in working days on the critical lane. For WP-01…WP-06 they are the R&D estimates (`docs/rd/AK-CORE-RD.md` section 14, INFERENCE). For WP-07…WP-16 the R&D gave no estimate (OI-17); the numbers are this plan's first judgement from the deliverable lists (INFERENCE, low confidence) and are replaced at B6.
+Sizes are rough orders of magnitude in working days on the critical lane. For WP-01…WP-06 they are the R&D estimates (`docs/research/AK-CORE-RD.md` section 14, INFERENCE). For WP-07…WP-16 the R&D gave no estimate (OI-17); the numbers are this plan's first judgement from the deliverable lists (INFERENCE, low confidence) and are replaced at B6.
 
 | Package | Cluster | Main deliverables | Kind | Lands in | Size (days) |
 |---|---|---|---|---|---|
@@ -841,14 +841,14 @@ No date is promised in this version. The numbers below show the order of magnitu
 | Component | Days | Source and label |
 |---|---|---|
 | Build baseline of version 2.0.0 (AK0–AK9) | 107–133 | Stage cards of section 6. The upper end already exceeded the about 125 days available before week 25 (section 7.1) |
-| WP-01…WP-06 | 34–50 | `docs/rd/AK-CORE-RD.md` section 14, INFERENCE |
+| WP-01…WP-06 | 34–50 | `docs/research/AK-CORE-RD.md` section 14, INFERENCE |
 | WP-07…WP-16 | 99–148 | Section 15, INFERENCE, low confidence |
 | Total on the build lanes | 240–331 | Sum |
 | Internal reference project | 5–10 | Section 15 rule 2, INFERENCE; lane C |
 | S1b merge pipeline | 3–5 | INFERENCE; before AK3, off the critical lane |
 | Phase A4, AK Default 2.0 | Not sized | A4.1 gives the estimate. It runs before phase B, so it is not part of the build duration below, but it moves the start of AK0 |
 
-The R&D used this rule of thumb (`docs/rd/AK-CORE-RD.md` section 15, INFERENCE): weeks beyond 24 ≈ (8 + added days) ÷ 5. The rule starts from the upper end of the 2.0.0 baseline (133 days, 8 more than the capacity). The added days are 133–198 (WP-01…WP-16). Dividing the whole range 240–331 by five gives week 48 to week 66, which agrees with the serial row below.
+The R&D used this rule of thumb (`docs/research/AK-CORE-RD.md` section 15, INFERENCE): weeks beyond 24 ≈ (8 + added days) ÷ 5. The rule starts from the upper end of the 2.0.0 baseline (133 days, 8 more than the capacity). The added days are 133–198 (WP-01…WP-16). Dividing the whole range 240–331 by five gives week 48 to week 66, which agrees with the serial row below.
 
 | Case | Assumption | Build duration from the start of AK0 |
 |---|---|---|
@@ -857,7 +857,7 @@ The R&D used this rule of thumb (`docs/rd/AK-CORE-RD.md` section 15, INFERENCE):
 
 Both rows are INFERENCE with low confidence. They do not include phases A and B (INFERENCE: A0 to A3 one to two weeks of agent work plus the owner's steps; A4 not sized; B four to eight weeks) or the reference project.
 
-What this means for the main goal: version 2.0.0 promised a first client project after week 24. With every round-2 addition inside 1.0 (D-RD-413) and all 30 modules before the first client project (D-RD-320), the first client project moves to about ten to fifteen months after the start of AK0. That is risk PR-10. The decisions stand; the owner sees the sized forecast at CP-5 and may then keep everything inside 1.0, use the descoping order of 7.1 and a ranked list of the additions (recommended in `docs/rd/AK-CORE-RD-ROUND2.md` section 5, row D-RD-413), or stage the release.
+What this means for the main goal: version 2.0.0 promised a first client project after week 24. With every round-2 addition inside 1.0 (D-RD-413) and all 30 modules before the first client project (D-RD-320), the first client project moves to about ten to fifteen months after the start of AK0. That is risk PR-10. The decisions stand; the owner sees the sized forecast at CP-5 and may then keep everything inside 1.0, use the descoping order of 7.1 and a ranked list of the additions (recommended in `docs/research/AK-CORE-RD-ROUND2.md` section 5, row D-RD-413), or stage the release.
 
 Re-baseline rules:
 
@@ -874,7 +874,7 @@ Conflicts found while writing version 3.0.0. Each has a proposed resolution; non
 |---|---|---|---|
 | MP-C-01 | File moves now (owner direction of 19 December 2026) against "moves in AK0" (D-RD-366) and against the layout of `AK-CORE.md` 3.1 | Owner message 03:21Z; `docs/rd/AK-CORE-RD-ROUND2-DECISIONS-3.md` D-RD-366; `AK-CORE.md` 3.1 | The later owner direction sets the time (PD-018). Moves that change 3.1 still wait for CR-029 and the owner's decision on it (A1.6–A1.8) |
 | MP-C-02 | The owner roadmap of 18 December puts the document standards (step 3) and the page-map prompt standards (step 4) before the plan (step 5); the owner asked for the plan now | `ai/prep/HANDOFF.md` roadmap; owner message 03:21Z | The plan is written now. Steps 3 and 4 are scheduled in phase B batch 4; their tools are built in AK4 and AK6 |
-| MP-C-03 | The batch order of 13.2 differs from the cluster order of `docs/rd/AK-CORE-RD-ROUND2.md` section 10 (01–06, then 12 with 15, then 07, 13, 10, 09, 08, 11, 14, 16) | Section 10 of the supplement | The batches group clusters by the Parts they edit. Differences from section 10: CR-RD-07 is drafted with CR-RD-02 (same Parts); CR-RD-15 moves to batch 1 (it unlocks S1b) and is separated from CR-RD-12; the structure part of CR-RD-13 moves to A1 (owner direction); CR-RD-10 is drafted before CR-RD-04…06; CR-RD-08, 11 and 16 are drafted before CR-RD-09. No cluster is dropped and all are approved before AK0 (MP-D-02), so only the drafting sequence changes |
+| MP-C-03 | The batch order of 13.2 differs from the cluster order of `docs/research/AK-CORE-RD-ROUND2.md` section 10 (01–06, then 12 with 15, then 07, 13, 10, 09, 08, 11, 14, 16) | Section 10 of the supplement | The batches group clusters by the Parts they edit. Differences from section 10: CR-RD-07 is drafted with CR-RD-02 (same Parts); CR-RD-15 moves to batch 1 (it unlocks S1b) and is separated from CR-RD-12; the structure part of CR-RD-13 moves to A1 (owner direction); CR-RD-10 is drafted before CR-RD-04…06; CR-RD-08, 11 and 16 are drafted before CR-RD-09. No cluster is dropped and all are approved before AK0 (MP-D-02), so only the drafting sequence changes |
 | MP-C-04 | D-RD-447 says the merge pipeline is built together with the closing of the setup; the setup records say the owner made it a separate step 1b | `ai/prep/HANDOFF.md` roadmap item 1b (on `main` since pull request 7). PARTIALLY_VERIFIED: the record was read; the owner's answer itself was given in the setup thread | Section 14 follows step 1b. B0.3 aligns the R&D supplement |
 | MP-C-05 | The fixed baseline of about 24 weeks no longer matches the decided scope | D-RD-320, D-RD-413, CONFLICT-RD-32, finding F-11. The same window is stated outside the plan: `AK-CORE-BRS.md` CON-10, AS-07 and RK-01; `AK-CORE-PRD.md` release table; `AK-CORE-TRD.md` TR-03; `AK-CORE.md` Part 28 and decision D4; `README.md` | The plan does not own those statements. CON-10 stays the recorded constraint until the CP-5 change request amends all of them (B6). This version only reports that the forecast cannot meet it, and gives a labelled forecast (section 18) |
 | MP-C-06 | D0.2 said "private repository"; the repository is public by the owner's choice | CONFLICT-PREP-017; D-RD-444; GitHub API read on 19 December 2026 | D0.2 text corrected in this version |

@@ -566,7 +566,7 @@ The nine canonical files:
 
 ### RD-STR-059 — `docs/rd/research/`: 25 catalogs, each larger than one read, no index
 
-- **Evidence:** 25 files, 55,350 to 119,021 bytes each; `docs/rd` totals 2,484,464 bytes. No README or index in `docs/rd/` or `docs/rd/research/`. `docs/rd/AK-CORE-RD.md` (58,030 bytes) has no linked table of contents and names 10 of the 25 files. This file is of the same kind.
+- **Evidence:** 25 files, 55,350 to 119,021 bytes each; `docs/rd` totals 2,484,464 bytes. No README or index in `docs/rd/` or `docs/rd/research/`. `docs/research/AK-CORE-RD.md` (58,030 bytes) has no linked table of contents and names 10 of the 25 files. This file is of the same kind.
 - **Impact:** A — no way to find an item without `grep`; no file can be read whole in one call. B — will not open them. M, S — cannot see which items were accepted, rejected or turned into requirements. In addition, AK-Core is a template: unless `ak init` prunes it, 2.5 MB of research is copied into every client project.
 - **Proposal:** (1) A generated `INDEX.md` per folder: file, ID prefix, item count, date, top takeaways. (2) An item register (`docs/research/register.yaml` or CSV): ID, title, status (`open | accepted | rejected | merged`), target requirement or CR. Agents query the register and open one item. (3) Add `docs/research/`, `docs/change-requests/`, `docs/handoffs/` and `ai/archive/` to the `ak init` prune list.
 
@@ -604,7 +604,7 @@ The nine canonical files:
 
 ### RD-STR-065 — The document map omits most of the tree
 
-- **Evidence:** `readme.md`, `AGENTS.md` and `CLAUDE.md` contain no mention of `docs/rd`, `research` or `docs/change-requests` (27 change requests, 460,225 bytes). `prompts/` and `schemas/` appear only in the target layout list. `docs/rd/AK-CORE-RD.md` carries the `AK-CORE` name prefix without being one of the nine canonical files.
+- **Evidence:** `readme.md`, `AGENTS.md` and `CLAUDE.md` contain no mention of `docs/rd`, `research` or `docs/change-requests` (27 change requests, 460,225 bytes). `prompts/` and `schemas/` appear only in the target layout list. `docs/research/AK-CORE-RD.md` carries the `AK-CORE` name prefix without being one of the nine canonical files.
 - **Impact:** A — treats research as normative or does not find it. B, M — do not know which documents are rules and which are background. S — the precedence order does not say where non-normative material ranks.
 - **Proposal:** Add a "non-normative material" block to the map: research, hand-offs, pre-stage records. Rename the R&D master so it does not look canonical (for example `docs/research/README.md` plus `rd-master.md`).
 

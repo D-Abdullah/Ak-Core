@@ -13,7 +13,7 @@ Out of scope (covered elsewhere): code-level clean-code rules, API lint and migr
 
 ## Method
 
-1. Keyword greps (not full reads) of `AK-CORE.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `docs/rd/AK-CORE-RD.md` and RD-R3 to mark each item `PRESENT`, `PARTIAL` or `GAP` in AK-Core and to avoid duplicates.
+1. Keyword greps (not full reads) of `AK-CORE.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `docs/research/AK-CORE-RD.md` and RD-R3 to mark each item `PRESENT`, `PARTIAL` or `GAP` in AK-Core and to avoid duplicates.
 2. Web research inside the shared budget: **18 of 18 WebSearch calls and 8 of 8 WebFetch calls used.**
 3. Sources opened and read (basis for `VERIFIED`): arXiv 2605.02741 (AI-generated smells), arXiv 2602.07609 (LLMs detecting ADR violations), arXiv 2609.30334 (focus group: what remains human in architecture), O'Reilly Radar "Coding agents love decision records", Bytebase "Postgres Row-Level Security footguns", martinfowler.com "Threat Modeling Guide for Software Teams", Nx Conformance documentation, and one secondary article on the CNCF survey and microservices consolidation.
 

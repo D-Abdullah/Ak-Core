@@ -20,7 +20,7 @@ Decisions already taken by the owner and used as fixed inputs: Core Web Vitals a
 
 ## 2. Method
 
-1. Grepped RD-R1, RD-R2 and RD-R11 for overlapping items, and `AK-CORE.md`, `AK-CORE-SRS.md` and `docs/rd/AK-CORE-RD.md` for existing budgets (16.3, NFR-03, NFR-04, QB-025, QB-060, KA-016, KA-017).
+1. Grepped RD-R1, RD-R2 and RD-R11 for overlapping items, and `AK-CORE.md`, `AK-CORE-SRS.md` and `docs/research/AK-CORE-RD.md` for existing budgets (16.3, NFR-03, NFR-04, QB-025, QB-060, KA-016, KA-017).
 2. Web research with the full budget: **18 WebSearch calls, 8 WebFetch calls**.
 3. Library documentation through Context7 (not counted in the web budget): 10 documentation queries (Angular ×3, BullMQ ×2, Caddy, Lighthouse, Lighthouse CI, k6, Expo).
 4. Everything else comes from the author's own engineering knowledge and is labelled `UNVERIFIED`.
@@ -42,8 +42,8 @@ Confidence labels:
 
 ## 4. Conflicts found (for the orchestrator)
 
-- **CONFLICT-1.** `docs/rd/AK-CORE-RD.md` line 411 (QB-025) says the k6 PR check fails "when p95 regresses more than 15% from the stored baseline (proposed)". The owner's decision given to this research is that the PR check fails on absolute NFR thresholds. Proposed resolution: reword QB-025 to absolute thresholds; keep relative comparison as advisory trend data (see RD-PRF-083).
-- **CONFLICT-2.** `docs/rd/AK-CORE-RD.md` line 501 (KA-017) lists "HTTP/3 + Brotli/zstd at the edge" for Caddy. The Caddy documentation lists only `zstd` and `gzip` for the `encode` directive; Brotli is supported only as precompressed sidecar files (RD-PRF-010). Proposed resolution: specify "Brotli precompressed at build time; zstd and gzip on the fly".
+- **CONFLICT-1.** `docs/research/AK-CORE-RD.md` line 411 (QB-025) says the k6 PR check fails "when p95 regresses more than 15% from the stored baseline (proposed)". The owner's decision given to this research is that the PR check fails on absolute NFR thresholds. Proposed resolution: reword QB-025 to absolute thresholds; keep relative comparison as advisory trend data (see RD-PRF-083).
+- **CONFLICT-2.** `docs/research/AK-CORE-RD.md` line 501 (KA-017) lists "HTTP/3 + Brotli/zstd at the edge" for Caddy. The Caddy documentation lists only `zstd` and `gzip` for the `encode` directive; Brotli is supported only as precompressed sidecar files (RD-PRF-010). Proposed resolution: specify "Brotli precompressed at build time; zstd and gzip on the fly".
 - **CONFLICT-3 (possible).** `AK-CORE.md` 16.3 sets the JavaScript budget in gzip kilobytes. Angular CLI budgets are believed to measure raw bytes (not verified, RD-PRF-029). If so, a second check is needed for the gzip number.
 
 ## 5. Catalog

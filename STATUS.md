@@ -3,7 +3,7 @@
 > **Last updated:** 2026-12-23 (hand-written). **Source commit:** `main` at `a89d40d` (pull requests 9 to 18 merged).
 > This file is the one place to read after an absence. It is a view of the state records listed in section 8; it is
 > not a second source of truth. If it disagrees with a record, the record wins and this file is corrected.
-> Rules for this file: `docs/rd/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
+> Rules for this file: `docs/research/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
 
 ## 1. One screen
 
@@ -106,7 +106,7 @@ Both are `PLANNED`; the order of work above does not change. For the AI setup on
 
 | Item | State |
 |---|---|
-| Files | `docs/rd/AK-CORE-RD.md` (master) and `docs/rd/AK-CORE-RD-ROUND2.md` (supplement), three decision registers, 30 research files under `docs/rd/research/` |
+| Files | `docs/research/AK-CORE-RD.md` (master) and `docs/research/AK-CORE-RD-ROUND2.md` (supplement), three decision registers, 30 research files under `docs/research/` |
 | Status | `PROPOSED`, not normative. Version 0.3.0. |
 | Decisions | Round 1: D-RD-001 to D-RD-068. Round 2: 440 decision cards answered in 40 rounds (D-RD-069 to D-RD-530), 22 owner rules, 34 own choices against the recommendation. No card is open. |
 | Conflicts with the specification | 42 recorded in round 2 (CONFLICT-RD-12 to CONFLICT-RD-53). None is resolved silently. Three are marked resolved by later owner decisions (CONFLICT-RD-16, 19, 45); the others wait for their change requests. |
@@ -168,6 +168,6 @@ announced to the owner at once (D-RD-528).
 | `ai/prep/BLOCKERS.md`, `ai/prep/DECISIONS.md`, `ai/prep/CONFLICTS.md` | Blockers, owner decisions (PD), conflicts of AK-PREP |
 | `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` | Open AK Default issues |
 | `ai/prep/PROBLEM-REGISTER.md` | Every failed item and review finding of the setup work |
-| `docs/rd/` | R&D decisions, conflicts, proposed change requests |
+| `docs/research/` | R&D decisions, conflicts, proposed change requests |
 | `AK-Core-Master-Implementation-Plan.md` | The order of work, phases, stages AK0 to AK9 and their gates, tasks, forecast and readiness list |
 | `CHANGELOG.md` | What changed in the repository |
