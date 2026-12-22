@@ -25,3 +25,17 @@ Reviewer: Codex through the review adapter, level deep, static review of the dif
 | B41-20 the load test runs out of free days | minor | Fixed: fixed list of requests that do not overlap; the number of tools is calculated; 99% must succeed |
 
 Question of the reviewer: "active membership" is now defined (opened by staff for one person after the fee is paid, one for each person).
+
+## Round 3: `codex-review-20261222T195406Z-581842.json`, base `5bfbf39`, commit `44ddb3a`
+
+3 major, 2 minor. Closed: eight of the eleven findings of round 2. All new findings are about one idea of the sample: loans that are written on paper and entered later. Every correction of it opened a new hole, in three rounds.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| B41-R3-01 cancelling or moving frees a tool that left on paper | major | The idea is removed from the sample: a tool leaves the desk only when the hand-out is recorded. The tablet has a second way into the network; without both, the desk waits. FR-010, ACC-12, API-05 and API-06 are gone, their numbers are not used again, and the sample says why |
+| B41-R3-02 a day closed too early has no clean repair | major | Gone with it; there is no closing of the day by hand |
+| B41-R3-03 the journey says "released" although the day may be open | major | Gone with it: the release runs at 18:00 again |
+| B41-R3-04 lock against a repeated entry | minor | Gone with it |
+| B41-R3-05 the client file promises a next free day in every case | minor | Fixed |
+
+This was the last of the three Codex rounds. The removal is checked by a fresh Claude reviewer (below). The six standards themselves have no open finding since round 2; the open points were in the filled sample.

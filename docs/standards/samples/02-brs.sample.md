@@ -90,13 +90,11 @@ BR-03 Seven days, one extension
 - Status: reviewed
 
 BR-04 Not collected means free again
-- Statement: A reservation that is not collected on its pick-up day ends when staff close that day.
-- Words: A tool can be handed out until 18:00, workshop time. After that staff close the day, as soon as every loan that
-  was written on paper is entered. Until then the tool stays held.
+- Statement: A reservation that is not collected when the desk closes on the pick-up day ends.
+- Words: The desk closes at 18:00, workshop time. A tool leaves the desk only when the hand-out is recorded.
 - Reason: The tool should not wait for someone who does not come.
 - Source: Client file, "What if".
-- Example: Collected at 17:59, the loan starts. Not collected, and the day is closed at 18:10: the tool is free from the
-  next day.
+- Example: Collected at 17:59, the loan starts. Not collected at 18:00, the tool is free from the next day.
 - Exception: Staff may move the pick-up day before 18:00 if the member asks for it and BR-01 still holds.
 - Status: reviewed
 

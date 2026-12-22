@@ -78,7 +78,7 @@ ENT-02 items · owner MOD-02 · from DR-01
 | member_id | uuid, can be empty | Empty only when the state is returned, cancelled or released (check). Emptied 24 months after the end, or when the account is deleted |
 | pickup_day, due_day | date | The promise. An early return does not change them |
 | held_days | daterange | What is really blocked: pick-up day to last held day, both included |
-| handed_out_at, returned_at | timestamptz, can be empty | Real times; FR-010, FR-011 |
+| handed_out_at, returned_at | timestamptz, can be empty | Real times; hand-out, FR-011 |
 | state | text with a check on the five states | reserved, on_loan, returned, cancelled, released |
 | extended | boolean | One extension at most |
 
@@ -90,9 +90,6 @@ ENT-02 items · owner MOD-02 · from DR-01
 Early return (FR-011): one transaction sets state, returned_at and the new end of held_days. The rule of ADR-0001 looks at
 held_days, so the days after the return are free at once, and due_day still says what was agreed.
 
-Closing a day (FR-005) and a paper loan (FR-010) lock the same row of that desk day. So a paper loan is saved before the
-day is closed, or refused after it. A reserved item keeps its days and its member until then.
-
 Growth: 1,200 loans a month in the busy case is 43,200 items in three years. No partitions.
 
 ## 8. API
@@ -103,8 +100,6 @@ Growth: 1,200 loans a month in the busy case is 43,200 items in three years. No 
 | API-02 | POST /api/v1/items | Member (own), staff, manager | Required | Decision table of FR-002 | FR-002, FR-003, SEC-02 |
 | API-03 | GET /api/v1/items/{id} | Member (own), staff, manager | — | ERR-ITEM-UNKNOWN | SEC-01 |
 | API-04 | POST /api/v1/items/{id}/return | Staff, manager | Not needed: the second call changes nothing | ERR-ITEM-STATE, ERR-ITEM-UNKNOWN | FR-011 |
-| API-05 | POST /api/v1/items/{id}/paper-loan | Staff, manager | Not needed: the second call changes nothing | ERR-ITEM-STATE, ERR-ITEM-UNKNOWN | FR-010 |
-| API-06 | POST /api/v1/desk-days/{day}/close | Staff, manager | Not needed: the second call changes nothing | ERR-DAY-OPEN | FR-005 |
 
 (Cancel, extend, move and hand out follow the same pattern and are cut.)
 
@@ -114,7 +109,7 @@ Growth: 1,200 loans a month in the busy case is 43,200 items in three years. No 
 |---|---|---|
 | Public site | On the server, for search engines | Not installed |
 | Web app | In the browser after sign-in | Can be installed. Offline shows "My tools" as last seen, with the time, and no button that needs the network |
-| Admin | In the browser | Needs the network; staff use paper when it is down (client file, "What if") |
+| Admin | In the browser | Needs the network. The tablet has a second way, the mobile network; without both, handing out and taking back wait (client file, "What if") |
 
 ## 11. Outside services
 
@@ -140,9 +135,9 @@ Restore test: planned for 20 April 2027, NOT RUN.
 | ID | Level | Proves |
 |---|---|---|
 | TST-01 | API test with a real database | ACC-01, ACC-07 |
-| TST-02 | API test | ACC-02, ACC-04, ACC-05, ACC-08, ACC-09, ACC-12 to ACC-16, ACC-18 |
+| TST-02 | API test | ACC-02, ACC-04, ACC-08, ACC-09, ACC-13 to ACC-16, ACC-18 |
 | TST-03 | API test with two connections, 100 rounds | ACC-03 |
-| TST-05 | Worker test with a set clock | ACC-10, ACC-11, ACC-17 |
+| TST-05 | Worker test with a set clock | ACC-05, ACC-10, ACC-11, ACC-17 |
 | TST-06 | Load test | NFR-01 |
 | TST-07 | Property test: random items, no day held twice | "Must always hold" of FR-003 |
 
@@ -170,10 +165,9 @@ Not used in the product.
 | FR-001 | MOD-02 | ENT-02 | API-01 | TST-01 |
 | FR-002 | MOD-02 | ENT-02 | API-02 | TST-02 |
 | FR-003 | MOD-02 | ENT-02, ADR-0001 | API-02 | TST-03, TST-07 |
-| FR-005 | MOD-02 | ENT-02 | API-06 | TST-02 |
+| FR-005 | MOD-02 | ENT-02 | — (worker) | TST-05 |
 | FR-007 | MOD-02 | ENT-02 | API-01 | TST-01 |
 | FR-008 | MOD-02, K11 | ENT-02 | — (worker) | TST-05 |
-| FR-010 | MOD-02 | ENT-02 | API-05 | TST-02 |
 | FR-011 | MOD-02 | ENT-02 | API-04 | TST-02 |
 | SEC-01 | MOD-02 | ENT-02 | API-03 | TST-02 |
 | SEC-02 | MOD-02, K13 audit | — | API-02 | TST-02 |
