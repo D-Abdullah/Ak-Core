@@ -116,7 +116,7 @@ The register rows of D-RD-163 and D-RD-320 get no edit; CR-RD-07 cites this requ
 | The design shows data that the backend cannot give | Limits 4 and 6 |
 | The client takes the mock-up for the finished product | Limit 3, and the PDF "How the work runs" says it |
 | The review never ends | Two rounds; a third is a scope decision of the owner |
-| The private copy is made before AK-Core is finished, so modules and the gate engine can be missing in it | Open, not part of the approval. The owner decides it before the copy is made. Proposal of the agent: the project builds what is missing, and the owner checks a gate by hand while no engine checks it |
+| The private copy is made before AK-Core is finished, so modules and the gate engine can be missing in it | Open, not part of the approval. Proposal of the agent: the project builds what is missing, the owner checks a gate by hand while no engine checks it, and he decides on this before the copy is made |
 | Client data comes back into the public repository | Limit 8 and BR-01. Generic work comes back only by the harvest rule of `AK-CORE.md`, without client data |
 | The exception becomes a habit, or two projects call themselves the first | Limit 1: without the entry of the owner there is no preview. The early start (limit 8) is for this one project only |
 
@@ -138,4 +138,4 @@ After the diff is applied: `node tooling/validators/check-references.mjs` report
 
 ## 9. Decision of the owner
 
-2026-12-22: **a**, clickable HTML prototypes with mock data, with the limit on client demos in all other projects, and with the addition in limit 8 (PD-127). The entry that assigns the preview (limit 1) is a separate step and is not made yet; the planning does not wait for it. The owner's words are the first paragraph of limit 8 and "AK-Core stays public: no client name or data in it". The other sentences under limit 8 and the plan rows in section 4 are the agent's; the owner reads them before the merge.
+2026-12-22: **a**, clickable HTML prototypes with mock data, with the limit on client demos in all other projects, and with the addition in limit 8 (PD-127). The entry that assigns the preview (limit 1) is a separate step and is not made yet; the planning does not wait for it. The first paragraph of limit 8 sums up the owner's decision, and "AK-Core stays public" with no client name or data is his too. That the decision also changes MP-D-05 and section 17 of the plan, and the other sentences under limit 8, are the agent's application of it; the owner reads them before the merge.

@@ -56,10 +56,10 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 
 1. The three pull requests of section 5: B4.1, B4.2, and the change requests with this file.
 2. The file moves of CR-029 in their own pull request.
-3. CR-035, then CR-036. Both are built and tested inside AK-Core only.
-4. The rest of phase A in the approved order: the release of 1.0.1, the team tools, then AK Default 2.0 (CR-031) with PRB-DS-266 and the three dependency alerts.
+3. CR-035, then CR-036. Both are built and tested inside AK-Core only. The batch of CR-035 and its pull request start only after the owner has published 1.0.1 (PD-129), so the release of step 4 comes before them; the local preparation goes on.
+4. The rest of phase A in the approved order: the release of 1.0.1 (needed by step 3), the team tools, then AK Default 2.0 (CR-031) with PRB-DS-266 and the three dependency alerts.
 
-Choice of the agent, not confirmed (PD-132): the release commit of 1.0.1 (approved, PD-131) and the script for the old backup (one more try, PD-128) come between 2 and 3, as soon as the preparation of the moves has passed its review. The pull request of CR-035 waits for the release itself (PD-129).
+Choice of the agent, not confirmed (PD-132): the release commit of 1.0.1 (approved, PD-131) and the script for the old backup (one more try, PD-128) start as soon as the preparation of the moves has passed its review.
 
 Not part of this order: the moves leave three tool files over (CR-029, 2.9). PD-049 gives their removal a pull request of its own, and PD-122 forbids agents to delete. Until the owner decides, they stay (CONFLICT-PREP-030).
 
