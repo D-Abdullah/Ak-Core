@@ -1,5 +1,5 @@
 // Are the surfaces that commit 2d6f6cd changed for a low screen back to their state at 66339d7, and to 1.0.0 where 66339d7 did not differ from it? (review round 3 of AK Default 1.0.1, point 2)
-// Part A compares every rule of exports/ak-components.css. Part B opens each surface in Chromium with the markup of its card and compares all computed styles and the place of each element at 320, 768 and
+// Part A compares every rule of exports/ak-components.css, and the token file as it is, with its @import lines (RC101-R4-05). The browser copy of parts B and C is without @import, because these pages have no address to load from. Part B opens each surface in Chromium with the markup of its card and compares all computed styles and the place of each element at 320, 768 and
 // 1280 px, and at 320 x 256 px, ltr and rtl. Part C does the same for a product dialog in the real Angular CDK with .ak-dialog on its host. The markup is the same for all three trees; only the CSS differs.
 // usage: node compare-surfaces.mjs [--new <commit>]   Without --new the working tree is compared; --new 0f5f0b1 shows the comparison failing
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ const ROOT = resolve(import.meta.dirname, '../../../../../..'), DS = 'design/ak-
 if (process.argv.length > 2 && !NEW) { console.error('usage: node compare-surfaces.mjs [--new <commit>]'); process.exit(2); }
 const at = (ref, f) => { if (!ref) return readFileSync(join(ROOT, DS, f), 'utf8'); const r = spawnSync('git', ['-C', ROOT, 'show', `${ref}:${DS}/${f}`], { encoding: 'utf8', maxBuffer: 1 << 26 }); if (r.status) throw new Error(r.stderr); return r.stdout; };
 const TREES = { new: NEW, old: '66339d7', v1: 'ak-default-v1.0.0' }, NAMES = Object.keys(TREES);
-const css = Object.fromEntries(NAMES.map((k) => [k, ['exports/ak-default.css', 'exports/ak-components.css'].map((f) => at(TREES[k], f).replace(/@import[^;]+;/g, ''))]));
+const files = Object.fromEntries(NAMES.map((k) => [k, ['exports/ak-default.css', 'exports/ak-components.css'].map((f) => at(TREES[k], f))])), IMPORT = /@import[^;]+;/g, css = Object.fromEntries(NAMES.map((k) => [k, files[k].map((t) => t.replace(IMPORT, ''))]));
 const { chromium } = createRequire(join(ROOT, DS, 'qa/package.json'))('playwright'); const browser = await chromium.launch();
 let bad = 0, ran = 0; const check = (name, ok, got) => { ran++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : `\n     ${JSON.stringify(got).slice(0, 900)}`}`); };
 console.log(`new = ${NEW || 'the working tree'}, old = 66339d7, v1 = ak-default-v1.0.0; chromium ${browser.version()}`);
@@ -30,7 +30,8 @@ for (const [name, re] of Object.entries(SURFACES)) { const of = (k) => R[k].filt
   console.log(changed.length + gone.length ? `     1.0.0 to 66339d7: ${changed.length} rules new or changed, ${gone.length} gone or changed` : '     1.0.0 to 66339d7: no difference'); }
 const more = minus(R.new, R.old), less = minus(R.old, R.new);
 check('A all rules of the file: against 66339d7 there are only the ring of the three bodies (1), the swipe count (3 in place of 3) and the confirm dialog (2)', more.filter((r) => RING.test(r)).length === 1 && more.filter((r) => SWIPE.test(r)).length === 3 && more.filter((r) => CONFIRM.test(r)).length === 2 && more.length === 6 && less.length === 3 && less.every((r) => SWIPE.test(r)), { more, less });
-check('A ak-default.css (the token file) is the same as at 66339d7', css.new[0] === css.old[0], '');
+check('A ak-default.css (the token file) is the same as at 66339d7, with its @import lines', files.new[0] === files.old[0], files.new[0].match(IMPORT));
+const imports = (k) => (files[k][1].match(IMPORT) ?? []).join('\n'); check('A ak-components.css has the @import lines of 66339d7', imports('new') === imports('old'), imports('new'));
 
 // ── B: the surfaces in the browser. State of each element: every computed property, also of ::before, ::after and ::backdrop, and its box
 const snapshot = (p) => p.evaluate(() => { const s = document.getElementById('s'), out = {}; let i = 0; for (const e of [s, ...s.querySelectorAll('*')]) { const id = `${i++} ${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''}`, r = e.getBoundingClientRect(); out[`${id} | box`] = [r.x, r.y, r.width, r.height].map((n) => n.toFixed(2)).join(' ');
