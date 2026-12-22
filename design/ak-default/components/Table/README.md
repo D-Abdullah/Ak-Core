@@ -1,8 +1,8 @@
-Rows of records with sortable columns, selection and row actions. Static table semantics (interactive grid in Batch 3).
+Rows of records with sortable columns, selection and row actions. Static table semantics (the interactive grid is DataGridAdvanced).
 
 - **Use it for:** Comparing records.
-- **Don't use it for:** Layout; < 3 columns of one record (description list).
-- **Platforms:** Web · Admin · **ARIA pattern:** table (static) / grid (interactive, Batch 3) · **Angular:** CDK table · **React Native:** FlatList rows
+- **Don't use it for:** Layout; &lt; 3 columns of one record (description list).
+- **Platforms:** Web · Admin · **ARIA pattern:** table (selected rows: data-selected + a labelled checkbox) · **Angular:** CDK table · **React Native:** FlatList rows
 
 **Variants**
 
@@ -17,7 +17,7 @@ Rows of records with sortable columns, selection and row actions. Static table s
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | aria-sort | ascending \| descending | On the sorted th. |
-| aria-selected | true | Selected row (bar on the inline start edge). |
+| data-selected |  | Selected row (bar on the inline start edge). The row's labelled checkbox carries the state for assistive technology; aria-selected belongs to grids only. |
 | data-numeric |  | End-aligned tabular figures. |
 
 **States**

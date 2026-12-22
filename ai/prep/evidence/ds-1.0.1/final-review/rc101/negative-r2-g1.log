@@ -1,0 +1,13 @@
+# 2026-12-22T02:11:41Z node=v24.23.0 node qa/negative.test.ts --case base,R2-G1, in a copy
+PASS base    the bare fixture page has no finding
+         exit 0, 0 finding(s)
+PASS R2-G1a  a swipe row wider than its list again: the end of the row is cut (four accepted entries hid this)
+         exit 1, 17 finding(s), clipped-content @320px@default: ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+PASS R2-G1b  the open swipe row loses its start padding: the name is cut at the start of the row
+         exit 1, 7 finding(s), clipped-content @320px@default: ak-swipe body-md | ak-swipe body-md
+PASS R2-G1c  a fixed label outside of a static clipping box, which does not clip it
+         exit 0, 0 finding(s)
+PASS R2-G1d  the same box with position: relative and an absolute label past its start
+         exit 1, 7 finding(s), clipped-content @320px@default: DIV
+NEGATIVE TESTS OK
+exit=0

@@ -1,0 +1,11 @@
+# runner under test: ak-default-v1.0.0
+# fixture: version 1.0.1, content 8695888edc4fabe1, tree commit 4f4f7d12584925ff4defe0e6031802073ef42374, mutation K1-menuitemcheckbox-16px-not-focusable (sha256 09e9afd2ac8835781a6c0594e999fb41ae533be15d5c4bc0ca83f243ddee61ee)
+patching file source/previews/SplitButton.html.tpl
+# design/ak-default/qa/run.ts from d91e88a4fd38264c7455cb94b5e995ac76554d69 (git blob cceb7735e14685d749fc25b0ec1d734d28fb6882, sha256 eb90d85e45c5c9e946b73cd944807e96d566bd42d6d519c8a13e48bf93c13ee9)
+# design/ak-default/qa/accepted.json from d91e88a4fd38264c7455cb94b5e995ac76554d69 (git blob b3e2e83d9285352299e7710bc0be69dbdc4289d4, sha256 eae51c48dda6741e16c70399d496b8cf6037d09e2450167761cf81469797f97a)
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+$ node run-old.ts --only SplitButton --modes light --densities default
+.
+1 pages · density cases: 56 · reduced-motion pages: 1 · Arabic RTL panels: 1 · axe runs: 1 · id references: 4 · media-query checks: 1 · focus stops (light): 16 · demo focus states (light): 2 · hover checks (light): 14 · pressed checks (light): 14 · focus stops (forced-colors): 16 · demo focus states (forced-colors): 2 · state cues (forced-colors): 2 · axe runs @rtl: 1 · id references @rtl: 4 · focus stops (light@rtl): 16 · demo focus states (light@rtl): 2 · reflow pages @320@default: 1 · ellipsis truncations @320@default: 0 · reflow pages @390@default: 1 · ellipsis truncations @390@default: 0 · touch targets @390@mobile-web: 0 · reflow pages @640@default: 1 · ellipsis truncations @640@default: 0 · reflow pages @320@default@rtl: 1 · ellipsis truncations @320@default@rtl: 0 · reflow pages @390@default@rtl: 1 · ellipsis truncations @390@default@rtl: 0 · reflow pages @640@default@rtl: 1 · ellipsis truncations @640@default@rtl: 0 · text-spacing pages: 1
+QA OK: 0 findings outside qa/accepted.json
+no finding

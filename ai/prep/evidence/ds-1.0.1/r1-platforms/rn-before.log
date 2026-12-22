@@ -1,0 +1,16 @@
+FAIL P3-06 English on an RTL layout: the warning names allowRTL(false) and forceRTL(false) (got ["AK Default: lang=en but I18nManager.isRTL=true; call I18nManager.forceRTL and reload."])
+PASS P3-06 no warning when theme and native direction agree
+FAIL P3-16 light: busy + disabled looks and announces busy (got {"s":{"minHeight":48,"minWidth":48,"paddingHorizontal":16,"borderRadius":4,"borderWidth":1,"borderColor":"#ddd8d3","backgroundColor":"#f3efec","alignItems":"center","justifyContent":"center"},"a":{"disabled":true,"busy":true}})
+PASS P3-16 light: disabled alone is unchanged
+FAIL P3-17 light: every border colour is a theme value (got [["primary",false,"transparent",false],["primary",true,"transparent",false],["ghost",false,"transparent",false],["ghost",true,"transparent",false],["destructive",false,"transparent",false],["destructive",true,"transparent",false]])
+FAIL P3-16 dark: busy + disabled looks and announces busy (got {"s":{"minHeight":48,"minWidth":48,"paddingHorizontal":16,"borderRadius":4,"borderWidth":1,"borderColor":"#35322d","backgroundColor":"#1e1c19","alignItems":"center","justifyContent":"center"},"a":{"disabled":true,"busy":true}})
+PASS P3-16 dark: disabled alone is unchanged
+FAIL P3-17 dark: every border colour is a theme value (got [["primary",false,"transparent",false],["primary",true,"transparent",false],["ghost",false,"transparent",false],["ghost",true,"transparent",false],["destructive",false,"transparent",false],["destructive",true,"transparent",false]])
+FAIL P3-16 hc: busy + disabled looks and announces busy (got {"s":{"minHeight":48,"minWidth":48,"paddingHorizontal":16,"borderRadius":4,"borderWidth":1,"borderColor":"#77726d","backgroundColor":"#fefcfb","alignItems":"center","justifyContent":"center"},"a":{"disabled":true,"busy":true}})
+PASS P3-16 hc: disabled alone is unchanged
+FAIL P3-17 hc: every border colour is a theme value (got [["primary",false,"transparent",false],["primary",true,"transparent",false],["ghost",false,"transparent",false],["ghost",true,"transparent",false],["destructive",false,"transparent",false],["destructive",true,"transparent",false]])
+FAIL P3-16 hc-dark: busy + disabled looks and announces busy (got {"s":{"minHeight":48,"minWidth":48,"paddingHorizontal":16,"borderRadius":4,"borderWidth":1,"borderColor":"#847f7a","backgroundColor":"#11100e","alignItems":"center","justifyContent":"center"},"a":{"disabled":true,"busy":true}})
+PASS P3-16 hc-dark: disabled alone is unchanged
+FAIL P3-17 hc-dark: every border colour is a theme value (got [["primary",false,"transparent",false],["primary",true,"transparent",false],["ghost",false,"transparent",false],["ghost",true,"transparent",false],["destructive",false,"transparent",false],["destructive",true,"transparent",false]])
+failed: 9
+rc 1

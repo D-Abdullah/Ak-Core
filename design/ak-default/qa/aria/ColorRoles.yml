@@ -1,14 +1,16 @@
 - paragraph: Light · فاتح
 - heading "color-text-primary · نص أساسي" [level=3]
 - paragraph: color-text-secondary — supporting copy on surface.
-- paragraph: color-text-muted — metadata, 14:05
+- paragraph: color-text-muted — metadata, 2:05 PM
 - paragraph: color-text-disabled — not for information
 - paragraph:
   - link "color-text-link":
     - /url: "#"
   - text: ·
   - mark: color-highlight
-- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete Disabled Focus
+- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete
+- button "Disabled" [disabled]
+- text: Focus
 - img
 - text: Saved. تم الحفظ.
 - img
@@ -22,14 +24,16 @@
 - paragraph: Dark · داكن
 - heading "color-text-primary · نص أساسي" [level=3]
 - paragraph: color-text-secondary — supporting copy on surface.
-- paragraph: color-text-muted — metadata, 14:05
+- paragraph: color-text-muted — metadata, 2:05 PM
 - paragraph: color-text-disabled — not for information
 - paragraph:
   - link "color-text-link":
     - /url: "#"
   - text: ·
   - mark: color-highlight
-- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete Disabled Focus
+- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete
+- button "Disabled" [disabled]
+- text: Focus
 - img
 - text: Saved. تم الحفظ.
 - img
@@ -43,14 +47,16 @@
 - paragraph: High contrast · تباين عالٍ
 - heading "color-text-primary · نص أساسي" [level=3]
 - paragraph: color-text-secondary — supporting copy on surface.
-- paragraph: color-text-muted — metadata, 14:05
+- paragraph: color-text-muted — metadata, 2:05 PM
 - paragraph: color-text-disabled — not for information
 - paragraph:
   - link "color-text-link":
     - /url: "#"
   - text: ·
   - mark: color-highlight
-- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete Disabled Focus
+- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete
+- button "Disabled" [disabled]
+- text: Focus
 - img
 - text: Saved. تم الحفظ.
 - img
@@ -64,14 +70,16 @@
 - paragraph: High contrast dark · تباين عالٍ داكن
 - heading "color-text-primary · نص أساسي" [level=3]
 - paragraph: color-text-secondary — supporting copy on surface.
-- paragraph: color-text-muted — metadata, 14:05
+- paragraph: color-text-muted — metadata, 2:05 PM
 - paragraph: color-text-disabled — not for information
 - paragraph:
   - link "color-text-link":
     - /url: "#"
   - text: ·
   - mark: color-highlight
-- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete Disabled Focus
+- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse Primary Secondary Ghost (hover) Delete
+- button "Disabled" [disabled]
+- text: Focus
 - img
 - text: Saved. تم الحفظ.
 - img
@@ -85,13 +93,16 @@
 - paragraph: Light, Arabic RTL · فاتح، عربي
 - heading "color-text-primary · نص أساسي" [level=3]
 - paragraph: color-text-secondary — supporting copy on surface.
-- paragraph: color-text-muted — metadata, 14:05
+- paragraph: color-text-muted — metadata, 2:05 PM
+- paragraph: color-text-disabled — not for information
 - paragraph:
   - link "color-text-link":
     - /url: "#"
   - text: ·
   - mark: color-highlight
-- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse أساسي ثانوي شفاف (تمرير) حذف تركيز
+- text: surface-raised + elevation-2 surface-sunken bg-selected (+ non-color cue) bg-inverse · text-inverse أساسي ثانوي شفاف (تمرير) حذف
+- button "معطّل" [disabled]
+- text: تركيز
 - img
 - text: تم الحفظ.
 - img

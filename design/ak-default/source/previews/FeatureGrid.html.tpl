@@ -10,8 +10,8 @@
     <a class="ak-link body-sm" data-standalone href="#">{{t:كيف نسجّل الخطوات|How we record each step}}</a>
   </div>
   <ul class="ak-features__list body-sm">
-    <li>{{icon:calendar}}<strong>{{t:مستندات مشتركة|Shared documents}}</strong><p>{{t:الملفات تبقى مع الطلب الذي تخصه.|Files stay with the request they belong to.}}</p></li>
-    <li>{{icon:card}}<strong>{{t:تذكيرات|Reminders}}</strong><p>{{t:تذكير لمقدّم الطلب والمراجع قبل كل موعد استحقاق.|A reminder for the requester and the reviewer before each due date.}}</p></li>
+    <li>{{icon:file}}<strong>{{t:مستندات مشتركة|Shared documents}}</strong><p>{{t:الملفات تبقى مع الطلب الذي تخصه.|Files stay with the request they belong to.}}</p></li>
+    <li>{{icon:bell}}<strong>{{t:تذكيرات|Reminders}}</strong><p>{{t:تذكير لمقدّم الطلب والمراجع قبل كل موعد استحقاق.|A reminder for the requester and the reviewer before each due date.}}</p></li>
     <li>{{icon:users}}<strong>{{t:الأدوار والصلاحيات|Roles and access}}</strong><p>{{t:دعوة الأعضاء وتحديد ما يراه كل دور.|Invite members and set what each role can see.}}</p></li>
     <li>{{icon:phone}}<strong>{{t:مسؤول واحد|One point of contact}}</strong><p>{{t:شخص واحد يتابع معك حتى يُغلق الطلب.|One person follows up with you until the request closes.}}</p></li>
   </ul>

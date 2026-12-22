@@ -9,7 +9,7 @@ The fixtures are **domain-free** (1.0.0 content pass, CONFLICT-PREP-023): they d
 | What | Value | Rule |
 | --- | --- | --- |
 | Currency | ISO 4217 `XXX` ("no currency") | One constant (`SAMPLE_CURRENCY` in `source/build.ts`); cards write `{{money:81000.00}}` and the build formats it with `Intl.NumberFormat` in the card's locale: `¤81,000.00` (en-GB), `81,000.00 ¤` (ar-EG, currency after the number). Verified: Node 24 Intl formats `XXX` with the generic currency sign `¤`. Money is stored as minor units; display rules in `08-locale.md`. |
-| Email | `name@example.com` | `example.com` is reserved for documentation (RFC 2606). |
+| Email | `name@example.com` | `example.com` is reserved for documentation (RFC 2606). An incomplete address in an error sample is `name@` (no domain; `name@example` would be valid for a browser). Organization mailboxes use `hello@` and `billing@`; the wrapping test in List uses one long local part. |
 | Phone | `+00 000 000 0000` | Not a real country code and not tied to any market; products use their own format. |
 | Address | 1 Example Street, Example City / 1 شارع المثال، مدينة المثال | Fictional. |
 | Time zone | UTC | Products set their own. |
@@ -24,6 +24,7 @@ The fixtures are **domain-free** (1.0.0 content pass, CONFLICT-PREP-023): they d
 | Sara Ali | سارة علي | Team member, assignee |
 | Example Organization Ltd. | شركة المثال المحدودة | Organization account |
 | Alexandra Montgomery-Whitfield | ألكسندرا مونتغمري-ويتفيلد | Long-name test |
+| Fatima-Alexandra Montgomery-Whitfield-Abdelrahman | فاطمة الزهراء عبد الرحمن محمود الحسيني الأنصاري | Very long name in both languages; only for wrapping tests (List). The two names test length and are not a translation of each other |
 
 ## Requests
 
@@ -55,6 +56,6 @@ Totals: the three dated requests amount to **¤139,050.00** (TemplateAdminList K
 - Plans (PricingTable, Card, PriceDisplay) are priced per request: Basic ¤280, Standard ¤450, Advanced ¤720; prices include tax and no rate is shown (no market tax rate in samples).
 - Invoices use `INV-2026-0004xx` and belong to the invoices story in DataGrid, not to the requests above. KPI figures (KpiStat, ChartKit: yearly requests, monthly totals) are illustrative aggregates for the whole workspace, not sums of the three requests above.
 - Documents use the AK-Core ID scheme (`BR-01`, `FR-001`, `NFR-01`, `ADR-0001`; foundation `11-document-standards.md`); IDs in samples are fictional.
-- Support references use `ERR-xxxx-xx`. Times shown "now" use 10:42 AM; "today" is 4 March 2027 in APP and Admin samples.
+- Support references use `ERR-xxxx-xx`. Times shown "now" use 10:42 AM (phone status bars: 10:42); "today" is 4 March 2027 in APP and Admin samples.
 
 Changing a fixture: update this file first, then every card that shows the record, in both languages.

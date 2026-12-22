@@ -67,3 +67,9 @@ Found while extracting rules for AK Default "Document standards" (brief ai/prep/
 5. No general CR ID format (only SCR-###); no BRD type (nearest BRS).
 6. AK-CORE-SRS.md:82 FR table omits owner, status, rationale required by :538.
 Proposed handling for AK Default 1.0.0: the Document standards foundation documents the union (ASSUMPTION allowed as a claim label alongside CONTRADICTORY; BRD treated as BRS alias; CR-NNN for change requests) and cites this conflict; spec CR to align AK-CORE.md follows after release.
+
+## CONFLICT-PREP-025 — K-07 has two different targets (2026-12-20)
+- Location: `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` K-07 (recommendation, approved with PD-016) and `ai/prep/PROBLEM-REGISTER.md` PRB-DS-011 ask for the full QA gate on the tag `ak-default-v1.0.0`. `AK-Core-Master-Implementation-Plan.md`, task A3.6, defines K-07 as the full gate on the 1.0.1 release candidate.
+- Evidence: the four texts as they stand; found by the Codex review of the 1.0.1 diff (DS101B-05). A run on 1.0.1 says nothing about the files of the old tag, because the CSS, the cards and the runner have changed since.
+- Proposed resolution: the gate on 1.0.1 replaces the run on the old tag. 1.0.1 replaces 1.0.0 for every product, and the old runner has the gap K-01. After the gate has passed, K-07 gets the status "superseded by the gate on 1.0.1", and the record keeps saying that 1.0.0 was never run in full after its last CSS change.
+- Status: RESOLVED 2026-12-22. The owner approved the proposed resolution (PD-041).

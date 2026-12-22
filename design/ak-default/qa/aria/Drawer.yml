@@ -6,13 +6,13 @@
     - button "إغلاق"
     - term: مقدّم الطلب
     - definition: ليلى حسن
-    - term: التاريخ
+    - term: تاريخ الاستحقاق
     - definition: الأحد 14 مارس 2027، 8:00 م
     - term: العناصر
-    - definition: "180"
+    - definition: "3"
     - term: الحالة
     - definition: مؤكَّد
-    - paragraph: سؤال المراجع ينتظر ردك قبل 7 مارس.
+    - paragraph: سؤال المراجع ينتظر رد مقدّم الطلب في موعد أقصاه 7 مارس.
     - button "فتح الطلب"
     - button "إرسال تذكير"
 - region "English":
@@ -23,12 +23,12 @@
     - button "Close"
     - term: Requester
     - definition: Layla Hassan
-    - term: Date
+    - term: Due date
     - definition: Sun 14 Mar 2027, 8:00 PM
     - term: Items
-    - definition: "180"
+    - definition: "3"
     - term: Status
     - definition: Confirmed
-    - paragraph: The reviewer's question needs your reply by 7 March.
+    - paragraph: The reviewer's question needs the requester's reply by 7 March.
     - button "Open request"
     - button "Send reminder"

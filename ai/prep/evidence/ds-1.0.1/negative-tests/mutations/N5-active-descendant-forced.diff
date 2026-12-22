@@ -1,0 +1,11 @@
+--- a/source/components.css	2026-12-13 20:54:09.435907421 +0200
++++ b/source/components.css	2026-12-13 20:54:09.436276833 +0200
+@@ -1328,7 +1328,7 @@
+ /* D-10 round-4 review fixes (DD4-06): the active descendant (aria-activedescendant option, tree item, grid cell) is drawn with background and
+    box-shadow elsewhere, both dropped in forced colours: a Highlight outline inside its box shows it (the QA runner checks every one) */
+ @media (forced-colors: active) {
+-  :is(.ak-option, .ak-grid [role="gridcell"], .ak-grid td)[data-active], .ak-treeitem[data-active] > .ak-treeitem__row { outline: var(--border-width-focus) dashed Highlight; outline-offset: calc(var(--border-width-focus) * -1); }
++  :is(.ak-option, .ak-grid [role="gridcell"], .ak-grid td)[data-active], .ak-treeitem[data-active] > .ak-treeitem__row { outline: 0 solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); }
+   /* a dashed outline marks the active descendant; real focus on it is the solid outline, so focus still changes what is painted */
+   :is(.ak-grid [role="gridcell"], .ak-grid td)[data-active]:focus-visible, .ak-treeitem[data-active]:focus-visible > .ak-treeitem__row { outline-style: solid; }
+ }

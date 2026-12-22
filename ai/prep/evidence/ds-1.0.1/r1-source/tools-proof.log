@@ -1,0 +1,18 @@
+PASS write the list (exit 0): SHA256SUMS written: 2 files
+PASS check the list (exit 0): SHA256SUMS OK: 2 files
+PASS B-04 a change that is not staged is refused (exit 1): ds-checksums: changes under design/ak-default are not staged (git add them first)
+PASS B-04 also when writing (exit 1): ds-checksums: changes under design/ak-default are not staged (git add them first)
+PASS a staged change does not match the old list (exit 1): SHA256SUMS does not match the files
+PASS the new list is written (exit 0): SHA256SUMS written: 2 files
+PASS and matches (exit 0): SHA256SUMS OK: 2 files
+PASS B-04 an untracked file is refused (exit 1): ds-checksums: untracked files under design/ak-default (git add or remove them first)
+PASS B-02 a file named --help is refused (exit 1): ds-checksums: path with a part that starts with '-': --help
+PASS B-02 a folder that starts with - is refused (exit 1): ds-checksums: path with a part that starts with '-': -d/a
+PASS B-03 a symlink as the list is refused (exit 1): ds-checksums: SHA256SUMS or the folder is a symlink
+PASS B-03 the file behind the symlink is unchanged
+PASS B-03 a tracked symlink is refused (exit 1): ds-checksums: not a regular file: l.txt
+PASS B-06 an approval record without the matching status fails the build (exit 1): source/model.ts: RELEASE_STATUS must be "APPROVED by the owner 2027-01-02 (PD-999)" when VERSION is the approved release, and only then
+PASS B-06 with the matching status the build passes (exit 0): OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+PASS B-06 inventory and governance name the new approval, not PD-016
+PASS A-01 the same number of "New request", one in the empty state, fails the build (exit 1): source/copy-exceptions.json: components/TemplateAdminStates/preview.html "New request" in "New request": expected 3 place(s) inside .ak-pagehead__actions, found 2
+overall=PASS

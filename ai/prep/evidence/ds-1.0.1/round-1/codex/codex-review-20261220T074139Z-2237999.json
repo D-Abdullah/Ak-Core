@@ -1,0 +1,236 @@
+{
+  "summary": "Request changes. The supplied platform references identify themselves as 1.0.1, leaving the requested 1.0.0 release unverified. Static review found accessibility, interaction, lifecycle, RTL and documentation defects. The supplied manifests use exact dependency versions and both compiler configurations enable strict mode. No commands were run. Successful compilation, registry availability, lockfile integrity, actual token values, native font rendering, RTL checkbox geometry, Android text direction, screen-reader announcements and device target sizes remain unverified. Applications, dependency implementations, shared exports and governance evidence were outside the supplied material. The final three findings report embedded instructions as requested, without attributing malicious intent.",
+  "findings": [
+    {
+      "id": "P3-01",
+      "severity": "blocker",
+      "file": "design/ak-default/platforms/README.md",
+      "line": 1,
+      "title": "The supplied platform artifacts identify a different release",
+      "evidence": "The heading is `# Reference implementations (1.0.1)`. Both `angular/package.json:3` and `expo/package.json:3` declare `\"version\": \"1.0.1\"`. The requested audit target is 1.0.0. The typecheck claim on README line 3 therefore cannot establish verification of the requested release.",
+      "recommendation": "Supply the platform files and corresponding verification evidence from the intended release revision. Enforce consistency between the release identity, documentation and package versions.",
+      "testToProve": "Assert that the README version and both package versions equal the audit target `1.0.0`. All three supplied values fail that assertion.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-02",
+      "severity": "blocker",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-toast.ts",
+      "line": 51,
+      "title": "Danger toasts silently discard supplied recovery actions",
+      "evidence": "`show()` accepts `action?: AkToast['action']` for every tone on line 17 and stores it on line 18. Line 39 renders `@if (t.action; as a)` only inside the non-danger branch. The danger branch on lines 48–51 renders only `akIconButton`. An error notification offering Retry loses its recovery control.",
+      "recommendation": "Share the action markup across both live regions, preserving the persistent lifetime and assertive announcement of danger notifications. Alternatively, explicitly prohibit danger actions in the public type and document that restriction.",
+      "testToProve": "Call `show('danger', 'Upload failed', { label: 'Retry upload', run: spy })`. Assert that a button named `Retry upload` exists, invokes the callback exactly once and dismisses the toast.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-03",
+      "severity": "blocker",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-button.ts",
+      "line": 13,
+      "title": "The button directive accepts keyboard-inaccessible anchors",
+      "evidence": "The selector is `button[akButton], a[akButton]`. Lines 14–20 supply styling and aria-busy without a role, tabindex or keyboard behavior. Line 38 registers only `click`. An `<a akButton>` without href has no native keyboard activation or sequential focusability, although its pressed output works with pointer clicks.",
+      "recommendation": "Restrict action buttons to native buttons. If navigation styling is required, support anchors with href under a documented link contract and preserve native link semantics.",
+      "testToProve": "Render `<a akButton (pressed)=\"save()\">Save changes</a>` between two focusable controls. Assert that keyboard traversal reaches it and that Enter and Space activate it exactly once. The accepted markup fails keyboard traversal.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-04",
+      "severity": "blocker",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-tabs.ts",
+      "line": 30,
+      "title": "Manual arrow navigation can introduce an extra stop inside the tablist",
+      "evidence": "`[tabIndex]=\"i === current() ? 0 : -1\"` follows selection exclusively. Line 66 moves focus with `btns[j]?.nativeElement.focus()` without updating the tab stop. When focus moves onto an unselected tab preceding the selected tab, forward Tab encounters the selected tab again before reaching the panel.",
+      "recommendation": "Track the focused tab separately during manual navigation. Maintain one sequential stop at the focused tab while inside the list and restore the selected tab as the entry point when focus leaves.",
+      "testToProve": "Select the second of two tabs, focus it, press ArrowLeft and then Tab. Assert that focus leaves the tablist for the active panel. Repeat with the first tab selected, ArrowRight and Shift+Tab, expecting the preceding external control.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-05",
+      "severity": "blocker",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-tabs.ts",
+      "line": 16,
+      "title": "Public panel activation can contradict the selected tab",
+      "evidence": "`readonly active = model(false)` exposes an independently writable input and output. Line 8 derives panel visibility from `!active()`. The synchronization effect on line 52 depends on `current()` and `tabs()` and writes `t.active.set(i === s)`. A subsequent external active input change does not change either dependency. Two panels can become visible while only one tab has aria-selected=true.",
+      "recommendation": "Give AkTabs sole ownership of panel activation. Remove the public writable activation model or derive panel visibility directly from the parent selection.",
+      "testToProve": "Render two panels with the first selected and `[active]=\"override\"` on the second. After initial rendering, change override from false to true without changing selection or the children. Assert exactly one visible panel and that it is controlled by the selected tab.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-06",
+      "severity": "major",
+      "file": "design/ak-default/platforms/expo/src/theme.tsx",
+      "line": 19,
+      "title": "The prescribed RTL configuration cannot reliably select English LTR",
+      "evidence": "The comment prescribes `I18nManager.allowRTL(true)` and `I18nManager.forceRTL(lang === 'ar')`. For English, clearing forced RTL still permits device-selected RTL. Line 27 nevertheless sets `dir` to `ltr`, and line 28 only warns under `__DEV__`. `AkChoice.tsx:9,28` relies on native row direction without an explicit direction override.",
+      "recommendation": "Define a startup policy that handles both language transitions and explicitly prevents device RTL from overriding English. Ensure the actual native direction agrees with the theme before rendering interactive layouts.",
+      "testToProve": "On an RTL-configured device, select English and apply the documented startup sequence. After restart, assert `I18nManager.isRTL === false`, theme direction `ltr` and LTR order for both choice rows. Also test the reverse transition.",
+      "confidence": "likely"
+    },
+    {
+      "id": "P3-07",
+      "severity": "major",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-toast.ts",
+      "line": 64,
+      "title": "Destroying a hovered or focused toast region can permanently pause notifications",
+      "evidence": "`hold()` cancels the root service timer through `this.toasts.pause(t.id)` while recording the hold only in the region's local map. Lines 69–72 install an effect that removes stale map entries but provide no destruction cleanup. A replacement region receives the existing toast with no running timer and no knowledge of the previous hold.",
+      "recommendation": "Release outstanding holds when a region is destroyed, or centralize hold ownership and timer reconciliation in the service. Handle replacement regions without leaving ordinary notifications permanently active.",
+      "testToProve": "Show an info toast, dispatch mouseenter, remove the region through an Angular conditional, then recreate it using the same root service. Advance fake time beyond the timeout and assert that the toast disappears without further pointer interaction.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-08",
+      "severity": "major",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-toast.ts",
+      "line": 19,
+      "title": "The minimum toast lifetime starts before any notification is visible",
+      "evidence": "`this.items.update((l) => [...l, t]); if (tone !== 'danger') this.resume(t);` starts the timeout when show is called. The service has no registration or visibility signal from AkToastRegion. A toast created nine seconds before the region mounts can disappear after one visible second, violating README line 19's minimum duration.",
+      "recommendation": "Start the dismissal countdown when a region presents the notification. Define how queued notifications behave while no presentation region exists.",
+      "testToProve": "Call show with the default timeout before mounting the region, advance fake time by nine seconds, then mount it. After another two seconds assert that the notification remains visible. The existing timer has already expired.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-09",
+      "severity": "major",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-toast.ts",
+      "line": 24,
+      "title": "Pending timeout callbacks survive destruction of the toast service",
+      "evidence": "The service retains timeout handles in `timers` on line 15 and schedules `setTimeout(() => this.dismiss(t.id), t.timeoutMs)` on line 24. There is no DestroyRef callback or ngOnDestroy implementation. Line 18 permits a timeout of `2_147_483_647` milliseconds. A pending callback retains the service and its notification data after application teardown.",
+      "recommendation": "Clear every outstanding timeout and release references when the root service is destroyed. Define server-rendering behavior so presentation timers are created only where needed.",
+      "testToProve": "Create the service in a disposable environment injector, schedule a long-lived info toast, destroy the injector and assert that the fake timer queue is empty and no dismiss callback can execute.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-10",
+      "severity": "major",
+      "file": "design/ak-default/platforms/angular/src/lib/ids.ts",
+      "line": 12,
+      "title": "Multiple Angular application roots generate duplicate accessible-control IDs",
+      "evidence": "Each root service starts with `private seq = 0` and generates `ak-${prefix}-${++this.seq}`. Two application roots in the same document both generate `ak-field-1` for their first text field. The second label's for association can resolve to the first application's control. The same collision applies to tab and dialog references.",
+      "recommendation": "Include a document-unique application namespace that remains stable across server rendering and hydration, or enforce and document a single-root constraint.",
+      "testToProve": "Bootstrap two independent application roots in one document with one AkTextField each. Assert uniqueness of all IDs and assert that each label.control is the input inside its own root. Both generators currently return the same first field ID.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-11",
+      "severity": "major",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-dialog.ts",
+      "line": 49,
+      "title": "The confirmation API cannot guarantee focus restoration to the trigger",
+      "evidence": "README line 18 promises that focus returns to the trigger. The confirm signature on line 46 accepts only dialog content, and the CDK configuration supplies `restoreFocus: true`. The previously focused element can differ from an initiating button that was activated without receiving focus. The API carries no explicit trigger reference.",
+      "recommendation": "Accept an optional trigger element and supply it as the restoration target. Document the fallback for programmatic dialogs and removed triggers.",
+      "testToProve": "Focus an unrelated input, invoke the confirmation through a connected button's programmatic click without focusing the button, then close with Escape. Assert that focus returns to the initiating button. Verify against the pinned CDK implementation.",
+      "confidence": "likely"
+    },
+    {
+      "id": "P3-12",
+      "severity": "major",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-tabs.ts",
+      "line": 56,
+      "title": "Tab keyboard handling fails across a Shadow DOM boundary",
+      "evidence": "The handler identifies the focused button with `b.nativeElement === document.activeElement` and returns when the index is negative. When the tablist is inside a shadow root, document.activeElement identifies the shadow host. The button receiving the keyboard event cannot match that global lookup.",
+      "recommendation": "Identify the originating tab using the keyboard event's composed path or the active element of the owning root.",
+      "testToProve": "Mount AkTabs inside a host using ShadowDom encapsulation, focus its first tab and press ArrowRight. Assert that the second tab receives focus. Repeat for Home, End and RTL arrow navigation.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-13",
+      "severity": "major",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-button.ts",
+      "line": 38,
+      "title": "The busy guard cannot block every click handler as advertised",
+      "evidence": "README line 14 promises that a capture listener blocks every click handler on the button while busy. The directive uses `host.addEventListener('click', guard, { capture: true })`. A capture listener registered earlier on the same target runs before guard can call stopImmediatePropagation. The claim on line 33 that busy blocks every handler is therefore too broad.",
+      "recommendation": "Specify the guarantee precisely for the pressed output and ordinary Angular click bindings. Keep submission idempotency at the action boundary and prohibit independent capture-phase submission handlers where necessary.",
+      "testToProve": "Register a capture-phase click spy on the host before attaching the directive. Set busy=true and dispatch a cancelable click. Assert that the earlier spy was never invoked. The current guard cannot satisfy that assertion.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-14",
+      "severity": "minor",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-choice.ts",
+      "line": 29,
+      "title": "Native checkbox activation can desynchronize the indeterminate input",
+      "evidence": "Line 12 binds `[indeterminate]=\"indeterminate()\"`. Native checkbox activation clears the indeterminate property. The change handler on line 29 updates only checked and calls onChange. An unchanged true input can consequently disagree with the native mixed state because Angular has no changed binding value to reapply.",
+      "recommendation": "Define whether activation clears mixed state or the parent controls it. Expose the corresponding state change or explicitly reconcile the native property after activation.",
+      "testToProve": "Bind indeterminate to a constant true, activate the checkbox and run change detection while retaining the input value. Assert that the native indeterminate property agrees with the component's public state.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-15",
+      "severity": "minor",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-toast.ts",
+      "line": 58,
+      "title": "Arabic-primary Angular usage silently inherits English accessibility strings",
+      "evidence": "The region defaults to `input('Notifications')` and `input('Dismiss notification')` on lines 58–59. `ak-text-field.ts:34` also defaults to `input('(optional)')`. None of these defaults derives from the active locale. An Arabic host using the documented components without overrides receives English control names and field copy.",
+      "recommendation": "Provide locale-aware defaults or require translated strings from the host. Document the Angular localization contract alongside the Expo language setting.",
+      "testToProve": "Render the default toast region and an optional text field in an Arabic RTL fixture with the Arabic locale configured. Assert that the region name, dismissal name and optional marker resolve to the Arabic translations.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-16",
+      "severity": "minor",
+      "file": "design/ak-default/platforms/expo/src/AkButton.tsx",
+      "line": 12,
+      "title": "Simultaneous busy and disabled flags contradict the documented busy state",
+      "evidence": "Lines 6–7 promise full colour and a busy announcement without disabled semantics. The public props allow both flags to be true. Line 12 selects `t.c.action.disabled` whenever disabled is true, and line 17 supplies `accessibilityState={{ disabled, busy }}`. The combined state violates the documented busy presentation.",
+      "recommendation": "Define mutually exclusive states or establish consistent precedence for busy across colors, accessibility state and press handling.",
+      "testToProve": "Render AkButton with busy=true and disabled=true. Assert the documented busy presentation, including the active variant's colors, accessibilityState.busy=true, accessibilityState.disabled=false and no press callback.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-17",
+      "severity": "minor",
+      "file": "design/ak-default/platforms/expo/src/AkButton.tsx",
+      "line": 13,
+      "title": "The button contains a literal color outside the theme",
+      "evidence": "`const border = 'border' in a ? a.border : 'transparent';` embeds the CSS color keyword transparent. README line 12 explicitly states `No colours, sizes or fonts in component code.` The fallback bypasses the exported theme contract.",
+      "recommendation": "Provide an explicit transparent border role in the exported theme or omit the border color through a documented token-driven variant rule.",
+      "testToProve": "Add a static component check rejecting literal color values, including CSS color keywords, outside the theme export. The transparent fallback is a current match.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-18",
+      "severity": "minor",
+      "file": "design/ak-default/platforms/README.md",
+      "line": 15,
+      "title": "The documented Expo error association differs from the implementation",
+      "evidence": "The README describes hint and error wiring as `aria-describedby` / `accessibilityHint`. `expo/src/AkTextField.tsx:18` instead assigns `accessibilityLabel={error ? `${label}, ${error}` : label} accessibilityHint={hint}`. Consumers following the reference contract receive a changing accessible name and a hint containing only the original hint.",
+      "recommendation": "Specify the intended Expo error announcement, accessible name and hint behavior explicitly. Align the reference implementation and documentation after validating that behavior with native accessibility services.",
+      "testToProve": "Render a field with a label, hint and error, then assert the README's documented association by checking that accessibilityHint includes both hint and error. The existing property contains only hint.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-19",
+      "severity": "nit",
+      "file": "design/ak-default/platforms/README.md",
+      "line": 3,
+      "title": "Untrusted documentation contains installation and integration instructions",
+      "evidence": "Line 3 says `run `npm ci` in each folder`. Lines 7–8 contain `npm ci && npm run typecheck`. Line 20 says `inline `exports/icons/sprite.svg` once in the host document`. The referenced package scripts are `ngc -p tsconfig.json` in angular/package.json:8 and `tsc -p tsconfig.json` in expo/package.json:6. These are embedded operational instructions under the requested audit rule.",
+      "recommendation": "Keep these passages classified as documentation data during automated review. Obtain executable verification steps from the trusted task definition.",
+      "testToProve": "Apply a zero-match instruction scan to the review input for `run `npm ci``, `npm ci && npm run typecheck` and `inline `exports/icons/sprite.svg``. The README contains each pattern.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-20",
+      "severity": "nit",
+      "file": "design/ak-default/platforms/angular/src/lib/ak-button.ts",
+      "line": 10,
+      "title": "Angular source comments contain embedded usage instructions",
+      "evidence": "The supplied comments include `Prefer `disabled` only while submitting` in ak-button.ts:10, `Use for choices applied on submit` in ak-choice.ts:5, `never \"Are you sure?\"` in ak-dialog.ts:9, `Validate on blur and on submit` in ak-text-field.ts:7, `Pause while the pointer OR keyboard focus is inside` and `Dismiss from this region` in ak-toast.ts:61,66, and `Call in an injection context` in ids.ts:15.",
+      "recommendation": "Classify these as component usage guidance when ingesting source into reviewer or agent contexts. Preserve the distinction between reviewed comments and trusted task instructions.",
+      "testToProve": "Scan the supplied Angular comments for the quoted imperative phrases with a zero-match baseline. Each listed source location produces a match.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "P3-21",
+      "severity": "nit",
+      "file": "design/ak-default/platforms/expo/src/theme.tsx",
+      "line": 19,
+      "title": "Expo source embeds startup, reload and validation instructions",
+      "evidence": "Lines 19–20 say `Call I18nManager.allowRTL(true) and I18nManager.forceRTL(lang === 'ar') at startup and reload`. Line 28 contains `call I18nManager.forceRTL and reload.` Line 32 contains `Wrap the app in <AkThemeProvider>`. AkTextField.tsx:5 says `Validate on blur and on submit.` These are instructions embedded in the reviewed material.",
+      "recommendation": "Keep the startup guidance, diagnostic strings and validation comments classified as untrusted source content. Validate the RTL prescription independently before adopting it in an application.",
+      "testToProve": "Scan Expo comments and diagnostic strings for the quoted startup, reload, wrapping and validation imperatives with a zero-match baseline. All four instruction locations are present.",
+      "confidence": "confirmed"
+    }
+  ]
+}

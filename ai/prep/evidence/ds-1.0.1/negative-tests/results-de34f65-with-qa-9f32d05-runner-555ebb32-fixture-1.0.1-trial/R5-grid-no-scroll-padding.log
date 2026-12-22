@@ -1,0 +1,9 @@
+patching file source/components.css
+Hunk #1 succeeded at 1191 (offset 10 lines).
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+$ node run.ts --only DataGrid --modes light --densities default
+.
+1 pages · density cases: 68 · reduced-motion pages: 1 · Arabic RTL panels: 1 · axe runs: 1 · id references: 2 · media-query checks: 1 · focus stops (light): 36 · hover checks (light): 20 · pressed checks (light): 20 · focus stops (forced-colors): 36 · state cues (forced-colors): 6 · axe runs @rtl: 1 · id references @rtl: 2 · focus stops (light@rtl): 36 · reflow pages @320@default: 1 · ellipsis truncations @320@default: 0 · reflow pages @390@default: 1 · ellipsis truncations @390@default: 0 · touch targets @390@mobile-web: 0 · reflow pages @640@default: 1 · ellipsis truncations @640@default: 0 · reflow pages @320@default@rtl: 1 · ellipsis truncations @320@default@rtl: 0 · reflow pages @390@default@rtl: 1 · ellipsis truncations @390@default@rtl: 0 · reflow pages @640@default@rtl: 1 · ellipsis truncations @640@default@rtl: 0 · frozen-column cells @320-800@default: 524 · cells beside a frozen column @320-800@default: 140 · frozen-column cells @320-800@default@rtl: 524 · cells beside a frozen column @320-800@default@rtl: 140 · text-spacing pages: 1
+FINDINGS 18: {"reflow/frozen-column-overlap":18}
+18 finding(s), first: {"check":"reflow","rule":"frozen-column-overlap","page":"DataGrid","mode":"480px","density":"default","dir":"ltr","detail":"ليلى حسن under frozen column by 49px | Layla Hassan under frozen column by 86px","nodes":2}
+matched: {"check":"reflow","rule":"frozen-column-overlap","page":"DataGrid","mode":"480px","density":"default","dir":"ltr","detail":"ليلى حسن under frozen column by 49px | Layla Hassan under frozen column by 86px","nodes":2}

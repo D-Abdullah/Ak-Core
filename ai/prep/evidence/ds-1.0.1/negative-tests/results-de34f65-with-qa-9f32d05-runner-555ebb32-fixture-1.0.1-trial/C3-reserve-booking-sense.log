@@ -1,0 +1,4 @@
+patching file source/previews/Card.html.tpl
+BUILD FAILED (2)
+components/Card/preview.html:62: domain term "Reserve a table" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+source/previews/Card.html.tpl:18: domain term "Reserve a table" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)

@@ -1,0 +1,21 @@
+PASS P3-06 English on an RTL layout: the warning names allowRTL(false) and forceRTL(false)
+PASS P3-06 no warning when theme and native direction agree
+PASS P3-16 light: busy + disabled looks and announces busy
+PASS P3-16 light: disabled alone is unchanged
+PASS P3-17 light: every border colour is a theme value
+PASS P3-16 dark: busy + disabled looks and announces busy
+PASS P3-16 dark: disabled alone is unchanged
+PASS P3-17 dark: every border colour is a theme value
+PASS P3-16 hc: busy + disabled looks and announces busy
+PASS P3-16 hc: disabled alone is unchanged
+PASS P3-17 hc: every border colour is a theme value
+PASS P3-16 hc-dark: busy + disabled looks and announces busy
+PASS P3-16 hc-dark: disabled alone is unchanged
+PASS P3-17 hc-dark: every border colour is a theme value
+PASS R2-DS102A-12 light: controls draw 1, theme.borderWidth.control stays 1
+FAIL R2-DS102A-12 hc: controls draw 2, theme.borderWidth.control stays 1 (got {"b":2,"f":2,"theme":{"hairline":1,"default":1,"control":2,"strong":2,"focus":2}})
+FAIL R2-P3-03 the check mark is laid out left to right in every app direction (got {"width":10,"height":5,"borderLeftWidth":2,"borderBottomWidth":2,"borderColor":"#fefcfb","transform":[{"rotate":"-45deg"}]})
+FAIL R2-P3-07 the busy label can shrink, the row stays inside the button (got {"label":{"fontFamily":"IBM Plex Sans Arabic","fontSize":14,"lineHeight":21,"fontWeight":"500","letterSpacing":0,"writingDirection":"rtl","color":"#211d1a"},"row":{"flexDirection":"row","alignItems":"center","columnGap":8}})
+FAIL R2-P3-04 startup: no reload when the direction fits, one when it differs, one and no loop when the build cannot apply it (got "no startup lines in the comment")
+failed: 4
+exit code 1

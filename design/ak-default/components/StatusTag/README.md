@@ -1,7 +1,7 @@
 State of an object as text, with tone and dot or icon. Color is never the only cue.
 
 - **Use it for:** Request, payment, sync status in rows and headers.
-- **Don't use it for:** Actions (Button) or filters (Chip, Batch 2).
+- **Don't use it for:** Actions (Button) or filters (Filters).
 - **Platforms:** all · **ARIA pattern:** none (text + icon) · **Angular:** standalone component · **React Native:** View + Text
 
 **Variants**

@@ -3,7 +3,7 @@
 <p class="pv-title overline">{{t:غلاف الحقل|Form field}}</p>
 <div class="ak-field" data-ak-component="FormField" data-ak-variant="default">
   <label class="ak-field__label label" for="{{id:a}}">{{t:الاسم الكامل|Full name}}</label>
-  <div class="ak-control"><input id="{{id:a}}" autocomplete="name" value="{{t:عبد الرحمن محمد عبد العزيز الشريف|Alexandra Montgomery-Whitfield}}"></div>
+  <div class="ak-control"><input id="{{id:a}}" autocomplete="name" value="{{t:ألكسندرا مونتغمري-ويتفيلد|Alexandra Montgomery-Whitfield}}"></div>
 </div>
 <div class="ak-field" data-ak-component="FormField" data-ak-variant="optional-hint">
   <label class="ak-field__label label" for="{{id:b}}">{{t:اسم الشركة|Company name}} <span class="ak-field__optional">{{t:(اختياري)|(optional)}}</span></label>
@@ -12,12 +12,12 @@
 </div>
 <div class="ak-field" data-ak-component="FormField" data-ak-variant="error">
   <label class="ak-field__label label" for="{{id:c}}">{{t:البريد الإلكتروني|Email}}</label>
-  <div class="ak-control" data-invalid><input id="{{id:c}}" type="email" dir="ltr" aria-invalid="true" aria-describedby="{{id:ce}}" value="nadia.hassan@example"></div>
+  <div class="ak-control" data-invalid><input id="{{id:c}}" type="email" dir="ltr" aria-invalid="true" aria-describedby="{{id:ce}}" value="name@"></div>
   <p class="ak-field__error caption" id="{{id:ce}}">{{icon:alert-octagon}}<span>{{t:أكمل نطاق البريد، مثل <bdi>name@example.com</bdi>|Add the domain, for example <bdi>name@example.com</bdi>}}</span></p>
 </div>
 <div class="ak-field" data-ak-component="FormField" data-ak-variant="counter">
   <label class="ak-field__label label" for="{{id:d}}">{{t:ملاحظة للمراجع|Note to the reviewer}}</label>
-  <div class="ak-control" data-multiline><textarea id="{{id:d}}" maxlength="280" aria-describedby="{{id:dc}}">{{t:نحتاج نسخة بخط كبير من التقرير لعضو يستخدم قارئ شاشة.|We need a large-print copy of the report for a member who uses a screen reader.}}</textarea></div>
-  <div class="ak-field__meta"><span class="caption ak-field__hint">{{t:لا تكتب كلمات المرور هنا|Never add passwords here}}</span><span class="ak-field__counter caption" id="{{id:dc}}">{{t:63 / 280|63 / 280}}</span></div>
+  <div class="ak-control" data-multiline><textarea id="{{id:d}}" maxlength="280" aria-describedby="{{id:dc}}">{{t:نحتاج نسخة بخط كبير من التقرير لعضو ضعيف البصر.|We need a large-print copy of the report for a member with low vision.}}</textarea></div>
+  <div class="ak-field__meta"><span class="caption ak-field__hint">{{t:لا تكتب كلمات المرور هنا|Never add passwords here}}</span><span class="ak-field__counter caption" id="{{id:dc}}">{{t:47 / 280|70 / 280}}</span></div>
 </div>
 <!--/PANEL-->

@@ -1,0 +1,4 @@
+# tsc -p qa/tsconfig.json --noEmit (build and QA runner)
+exit=0
+# tsc --noEmit -p platforms/expo/tsconfig.json (Expo kit of this branch, with the new exports/expo/theme.ts)
+exit=0

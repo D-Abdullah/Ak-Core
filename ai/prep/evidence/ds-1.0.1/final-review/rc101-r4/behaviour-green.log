@@ -1,0 +1,419 @@
+# 2026-12-22T07:11:22Z node=v24.23.0 behaviour.test.ts, all checks
+PASS RC101-01 ak-default.css: the four modes of the brand differ
+PASS RC101-01 ak-default.css, no system setting, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, no theme, no platform, brand on a part: light
+PASS RC101-01 ak-default.css, no system setting, no theme, no platform, brand on <html>: light
+PASS RC101-01 ak-default.css, no system setting, no theme, data-ak-platform="web", brand on a part: light
+PASS RC101-01 ak-default.css, no system setting, no theme, data-ak-platform="web", brand on <html>: light
+PASS RC101-01 ak-default.css, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, no theme, no platform, brand on a part: dark
+PASS RC101-01 ak-default.css, system dark, no theme, no platform, brand on <html>: dark
+PASS RC101-01 ak-default.css, system dark, no theme, data-ak-platform="web", brand on a part: light
+PASS RC101-01 ak-default.css, system dark, no theme, data-ak-platform="web", brand on <html>: light
+PASS RC101-01 ak-default.css, system contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, no theme, no platform, brand on a part: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, no platform, brand on <html>: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, data-ak-platform="web", brand on a part: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, data-ak-platform="web", brand on <html>: hc
+PASS RC101-01 ak-default.css, system dark and contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, no platform, brand on a part: hc-dark
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, no platform, brand on <html>: hc-dark
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, data-ak-platform="web", brand on a part: hc
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, data-ak-platform="web", brand on <html>: hc
+PASS RC101-01 ak-default.css, forced colours, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css: the four modes of the brand differ
+PASS RC101-01 ak-default-fallback.css, no system setting, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, no system setting, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, no system setting, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 dark > brand > light area and light > brand > dark area: the brand colours of the area
+PASS RC101-01 dark > Web part without a theme > brand: dark
+PASS F-06 ak-default.css, root without a theme: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root without a theme: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="light": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="light": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="hc": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="hc": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="hc-dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="hc-dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root without a theme: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root without a theme: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="light": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="light": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="hc": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="hc": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="hc-dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="hc-dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root without a theme: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root without a theme: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="light": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="light": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="hc": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="hc": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="hc-dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="hc-dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS RC101-04 ltr, 320 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 ltr, 320 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 ltr, 1280 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 rtl, 320 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 rtl, 1280 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-R2-04 ltr, 320 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 ltr, 320 px, no group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, an empty group: the row does not move
+PASS RC101-R2-04 ltr, 320 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 ltr, 320 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 ltr, 320 px: a group inside another element still opens the row
+PASS RC101-R2-04 ltr, 1280 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 ltr, 1280 px, no group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, an empty group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 ltr, 1280 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 ltr, 1280 px: a group inside another element still opens the row
+PASS RC101-R2-04 rtl, 320 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 rtl, 320 px, no group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, an empty group: the row does not move
+PASS RC101-R2-04 rtl, 320 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 rtl, 320 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 rtl, 320 px: a group inside another element still opens the row
+PASS RC101-R2-04 rtl, 1280 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 rtl, 1280 px, no group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, an empty group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 rtl, 1280 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 rtl, 1280 px: a group inside another element still opens the row
+PASS RC101-R3-06 the SwipeActions guideline and the migration guide say where hidden goes
+PASS RC101-R3-06 ltr: hidden on the group or on both actions: the row does not move; on an element around the group: it moves, as the texts say
+PASS RC101-R3-06 rtl: hidden on the group or on both actions: the row does not move; on an element around the group: it moves, as the texts say
+PASS RC101-02 platform: a busy link with href and disabled still opens, by pointer and by key
+PASS RC101-02 platform: a busy submit button without disabled still submits
+PASS RC101-02 the documented way for a link, no href and aria-disabled: no navigation and no request
+PASS RC101-02 the documented way for a submit button, disabled: no request
+PASS RC101-02 governance/migration.md tells a button from a link
+PASS RC101-02 platforms/README.md tells a button from a link
+PASS RC101-02 platforms/angular/src/lib/ak-button.ts tells a button from a link
+PASS RC101-05 platform: a body with only a disabled field and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with only a disabled field: Tab reaches it and Page Down shows its end
+PASS RC101-05 platform: a body with only a control with tabindex="-1" and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with only a control with tabindex="-1": Tab reaches it and Page Down shows its end
+PASS RC101-05 platform: a body with no control and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with no control: Tab reaches it and Page Down shows its end
+PASS RC101-R2-02 source/docs.ts: every dialog body that can scroll needs a tab stop, whatever controls it holds
+PASS RC101-R2-02 components/Dialog/README.md: every dialog body that can scroll needs a tab stop, whatever controls it holds
+PASS RC101-R2-02 components/Drawer/README.md has the same rule for the side panel
+PASS RC101-R2-02 components/MobileDrawer/README.md says when a body needs none
+PASS RC101-R3-05 components/MobileDrawer/README.md: disabled buttons and links with tabindex="-1" do not count as reached
+PASS RC101-R2-02 platform: ltr, dialog body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, dialog body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, dialog body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, dialog body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, dialog body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, dialog body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, sidepanel body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, sidepanel body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, sidepanel body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, sidepanel body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, sidepanel body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, sidepanel body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, dialog body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, dialog body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, dialog body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, dialog body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, dialog body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, dialog body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, sidepanel body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, sidepanel body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, sidepanel body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, sidepanel body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, sidepanel body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, sidepanel body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 ltr, drawer body with only links: Tab reaches the last one and shows it
+PASS RC101-R3-05 platform: ltr, drawer body with only disabled buttons and links with tabindex="-1", no tab stop: the end is out of reach
+PASS RC101-R3-05 ltr, the same body written as the guideline says: the keyboard reaches the end, and it is still the navigation
+PASS RC101-R2-02 rtl, drawer body with only links: Tab reaches the last one and shows it
+PASS RC101-R3-05 platform: rtl, drawer body with only disabled buttons and links with tabindex="-1", no tab stop: the end is out of reach
+PASS RC101-R3-05 rtl, the same body written as the guideline says: the keyboard reaches the end, and it is still the navigation
+PASS F-02 light, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS PRB-DS-265 governance/migration.md gives these declarations for a toast region and a consent banner
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-palette as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-palette as a modal dialog: all of it but .ak-palette__list, .ak-palette__foot > :last-child (PRB-DS-266) can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-palette as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-palette as a modal dialog: all of it but .ak-palette__list (PRB-DS-266) can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, long .ak-sheet as a dialog: the keyboard reaches the last line
+PASS PRB-DS-265 320 x 256, en, long .ak-sheet as a dialog: the keyboard reaches the last line
+PASS PRB-DS-265 1280 x 800, ar, trigger at the top: the popover is below it, without a limit
+PASS PRB-DS-265 1280 x 800, ar, trigger at the bottom: the popover is flipped above it, without a limit
+PASS PRB-DS-265 390 x 844, ar, trigger at the top: the popover is below it, without a limit
+PASS PRB-DS-265 390 x 844, ar, trigger at the bottom: the popover is flipped above it, without a limit
+PASS PRB-DS-265 1280 x 800, en, trigger at the top: the popover is below it, without a limit
+PASS PRB-DS-265 1280 x 800, en, trigger at the bottom: the popover is flipped above it, without a limit
+PASS PRB-DS-265 390 x 844, en, trigger at the top: the popover is below it, without a limit
+PASS PRB-DS-265 390 x 844, en, trigger at the bottom: the popover is flipped above it, without a limit
+chromium 153.0.8010.12; 416 checks, failed: 0
+exit=0

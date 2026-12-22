@@ -2,7 +2,7 @@ Shows where the user is in one multi-step task.
 
 - **Use it for:** Multi-step requests, onboarding, setup (3–6 steps).
 - **Don't use it for:** Navigation between unrelated pages (Tabs).
-- **Platforms:** all · **ARIA pattern:** list + aria-current=step · **Angular:** CDK stepper · **React Native:** View
+- **Platforms:** all · **ARIA pattern:** list + aria-current=step · **Angular:** native `<ol>` · **React Native:** View
 
 **Variants**
 
@@ -15,7 +15,7 @@ Shows where the user is in one multi-step task.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <ol> |  | Order is meaningful. |
+| `<ol>` |  | Order is meaningful. |
 | aria-current="step" | current |  |
 | data-state | complete \| error \| upcoming | Icon + text status, never color alone. |
 

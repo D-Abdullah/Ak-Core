@@ -1,0 +1,16 @@
+ar | 0 | في يوم الاستحقاق | valuetext same
+ar | 1 | قبل يوم واحد | valuetext same
+ar | 2 | قبل يومين | valuetext same
+ar | 3 | قبل 3 أيام | valuetext same
+ar | 11 | قبل 11 يومًا | valuetext same
+ar | 15 | قبل 15 يومًا | valuetext same
+ar | 25 | قبل 25 يومًا | valuetext same
+ar | start | قبل 15 يومًا
+en | 0 | On the due date | valuetext same
+en | 1 | 1 day before | valuetext same
+en | 2 | 2 days before | valuetext same
+en | 3 | 3 days before | valuetext same
+en | 11 | 11 days before | valuetext same
+en | 15 | 15 days before | valuetext same
+en | 25 | 25 days before | valuetext same
+en | start | 15 days before

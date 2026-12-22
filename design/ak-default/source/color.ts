@@ -67,6 +67,8 @@ function oklabFromLinear([r, g, b]: number[]) {
   const s = cb(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
   return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
 }
+/** Relative luminance as a simulated viewer sees it (undefined = normal vision). */
+export function simLum(h: string, sim?: Sim) { const lin = hexRgb(h).map(dec), [r, g, b] = sim ? CVD[sim].map((row) => Math.min(Math.max(row[0] * lin[0] + row[1] * lin[1] + row[2] * lin[2], 0), 1)) : lin; return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
 export function deltaE(h1: string, h2: string, sim?: Sim) {
   const lab = (h: string) => {
     let lin = hexRgb(h).map(dec);

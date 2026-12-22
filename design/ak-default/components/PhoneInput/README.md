@@ -2,7 +2,7 @@ Country picker + national number. Default country from the product locale; store
 
 - **Use it for:** Any phone or messaging-app number.
 - **Don't use it for:** Splitting the number into several fields.
-- **Platforms:** all · **ARIA pattern:** combobox + textbox (LTR digits) · **Angular:** @angular/aria combobox · **React Native:** TextInput
+- **Platforms:** all · **ARIA pattern:** button (listbox popup) + textbox (LTR digits) · **Angular:** @angular/aria listbox, CDK overlay · **React Native:** TextInput
 
 **Variants**
 

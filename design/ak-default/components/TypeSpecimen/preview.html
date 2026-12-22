@@ -6,10 +6,10 @@
 <style>
   body { margin: 0; background: var(--color-bg-canvas); color: var(--color-text-primary); font-family: var(--font-text); }
   .wrap { padding: var(--space-inset-lg); display: grid; gap: var(--space-stack-xl); }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-inline-xl); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-160) * 3)), 1fr)); gap: var(--space-inline-xl); }
   .col { background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default);
-         border-radius: var(--radius-card); padding: var(--space-inset-lg); display: grid; gap: var(--space-stack-lg); align-content: start; min-width: 0; }
-  .row { display: grid; gap: var(--space-stack-xs); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); padding-block-end: var(--space-stack-md); }
+         border-radius: var(--radius-card); padding: var(--space-inset-lg); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); align-content: start; min-width: 0; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); padding-block-end: var(--space-stack-md); overflow-wrap: break-word; }
   .row:last-child { border: 0; padding: 0; }
   .meta { font-family: var(--font-mono); font-size: var(--font-size-caption); line-height: var(--line-height-snug); color: var(--color-text-muted); direction: ltr; unicode-bidi: isolate; text-align: start; }
   .col[dir="rtl"] .meta { text-align: end; }
@@ -18,14 +18,15 @@
   .sec { color: var(--color-text-secondary); }
   .marker { display: flex; align-items: baseline; gap: var(--space-inline-sm); }
   .marker hr { flex: 1; }
-  .modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-inline-lg); }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-160) + var(--space-40))), 1fr)); gap: var(--space-inline-lg); } /* one grid per language, so a row never mixes the languages */
   .mode { background: var(--color-bg-surface); color: var(--color-text-primary); border: var(--border-width-control) solid var(--color-border-default);
           border-radius: var(--radius-card); padding: var(--space-inset-md); display: grid; gap: var(--space-stack-sm); }
   table { border-collapse: collapse; width: 100%; }
   td, th { text-align: start; padding: var(--space-inset-xs) 0; border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
   th { color: var(--color-text-muted); font-weight: var(--font-weight-medium); }
-  td.n { text-align: end; }
+  td.n { text-align: end; white-space: nowrap; } /* a price is one unit: the currency sign stays with its number */
   td + td, th + th { padding-inline-start: var(--space-inline-md); }
+.ts-end { text-align: end; }
 </style>
 </head>
 <body>
@@ -39,7 +40,7 @@
       <p class="body-md">رمز الطلب <code class="mono-md ak-ltr">ORD-2026-00481</code>، والمبلغ <span class="ak-num">12,450.00 ¤</span>.</p>
       <p class="body-sm sec">تُعزل الأسماء اللاتينية والأرقام والهواتف والبريد والأكواد داخل النص العربي حتى تبقى علامات الترقيم في مكانها الصحيح.</p>
       <table class="body-sm ak-num">
-        <thead><tr><th>البند</th><th>الكمية</th><th style="text-align:end">السعر</th></tr></thead>
+        <thead><tr><th>البند</th><th>الكمية</th><th class="ts-end">السعر</th></tr></thead>
         <tbody>
           <tr><td>التقرير السنوي الموحّد — ملحق المنطقة الشرقية والجداول التفصيلية لكل الفرق</td><td>2</td><td class="n"><span class="ak-num">48,000.00 ¤</span></td></tr>
           <tr><td>تصدير البيانات</td><td>1</td><td class="n"><span class="ak-num">6,250.00 ¤</span></td></tr>
@@ -52,9 +53,9 @@
       <p class="body-md">Order <code class="mono-md">ORD-2026-00481</code>, total <span class="ak-num">¤12,450.00</span>.</p>
       <p class="body-sm sec">Western digits (0–9) by default; tabular figures in tables and prices. A product may switch to Arabic-Indic digits per locale.</p>
       <table class="body-sm ak-num">
-        <thead><tr><th>Item</th><th>Qty</th><th style="text-align:end">Price</th></tr></thead>
+        <thead><tr><th>Item</th><th>Qty</th><th class="ts-end">Price</th></tr></thead>
         <tbody>
-          <tr><td>Consolidated annual report — East region appendix and detailed tables for every team</td><td>2</td><td class="n"><span class="ak-num">48,000.00 ¤</span></td></tr>
+          <tr><td>Consolidated annual report — East region appendix and detailed tables for every team</td><td>2</td><td class="n"><span class="ak-ltr">¤48,000.00</span></td></tr>
           <tr><td>Data export</td><td>1</td><td class="n"><span class="ak-ltr">¤6,250.00</span></td></tr>
         </tbody>
       </table>
@@ -66,6 +67,8 @@
     <section class="mode" data-theme="dark" lang="ar" dir="rtl"><p class="overline">داكن · Dark</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
     <section class="mode" data-theme="hc" lang="ar" dir="rtl"><p class="overline">تباين عالٍ · High contrast</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
     <section class="mode" data-theme="hc-dark" lang="ar" dir="rtl"><p class="overline">تباين عالٍ داكن · HC dark</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
+  </div>
+  <div class="modes">
     <section class="mode" data-theme="light" lang="en" dir="ltr"><p class="overline">Light</p><h3 class="heading-md">Requests overview</h3><p class="body-sm sec">Secondary text on surface.</p><p class="caption muted">Updated 2 minutes ago</p><a href="#" class="ak-link body-sm" data-standalone>View details</a></section>
     <section class="mode" data-theme="dark" lang="en" dir="ltr"><p class="overline">Dark</p><h3 class="heading-md">Requests overview</h3><p class="body-sm sec">Secondary text on surface.</p><p class="caption muted">Updated 2 minutes ago</p><a href="#" class="ak-link body-sm" data-standalone>View details</a></section>
     <section class="mode" data-theme="hc" lang="en" dir="ltr"><p class="overline">High contrast</p><h3 class="heading-md">Requests overview</h3><p class="body-sm sec">Secondary text on surface.</p><p class="caption muted">Updated 2 minutes ago</p><a href="#" class="ak-link body-sm" data-standalone>View details</a></section>
@@ -84,7 +87,7 @@
     ['body-lg', 'نصمم كل حالة: الافتراضية والتمرير والتركيز والتحميل والفراغ والخطأ، حتى لا يواجه المستخدم شاشة لم يفكر فيها أحد.', 'We design every state — default, hover, focus, loading, empty, error — so nobody meets a screen no one thought about.', '400'],
     ['body-md', 'أدخل رقم هاتفك وسنرسل رمز تحقق مكوّنًا من ستة أرقام خلال دقيقة.', 'Enter your phone number and we will send a six-digit code within a minute.', '400'],
     ['body-sm', 'تم حفظ التغييرات تلقائيًا. يمكنك التراجع خلال 30 ثانية.', 'Changes saved automatically. You can undo for 30 seconds.', '400'],
-    ['caption', 'آخر تحديث 4 ديسمبر 2026', 'Updated 4 Dec 2026, 14:05', '400'],
+    ['caption', 'آخر تحديث 4 ديسمبر 2026', 'Updated 4 Dec 2026, 2:05 PM', '400'],
     ['label', 'البريد الإلكتروني', 'Email address', '500'],
     ['overline', '01 — المبادئ', '01 — Principles', '600'],
     ['mono-md', 'INV-2026-000481', 'INV-2026-000481', 'Plex Mono'],
@@ -111,6 +114,7 @@
     return s;
   };
   const host = document.getElementById('specimen');
+  if (matchMedia('(max-width: 767px)').matches) host.dataset.akPlatform = 'web'; // 1.0.1: on phones the fluid Web sizes, so no word is split; wider, the sizes of the tokens
   host.appendChild(col('rtl', 'ar', 1));
   host.appendChild(col('ltr', 'en', 2));
 </script>

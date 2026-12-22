@@ -1,0 +1,24 @@
+PASS realpath fail: refused before any file operation
+PASS realpath empty: refused before any file operation
+PASS realpath root: refused before any file operation
+PASS mktemp fail: refused before any copy
+PASS mktemp empty: refused before any copy
+PASS mktemp root: refused before any copy
+PASS empty tree argument
+PASS a folder that is not a design system
+PASS an output folder inside the tree
+PASS rsync fails
+PASS ln fails
+PASS control: the expected finding passes
+PASS an output folder with an earlier result is refused
+PASS a runner that exits 1 without a result fails
+PASS a runner that reports nothing fails
+PASS control: N3 with its own finding passes
+PASS N3 with an unrelated RTL finding fails
+PASS N8 with a finding on another control fails
+PASS an unknown old reference fails
+PASS control: an old runner that misses K1 passes, and its log names commit and blob
+PASS an old runner that detects K1 fails the run
+PASS an old runner that crashes fails the run
+PASS no temporary folder is left
+HARNESS SELF-TEST OK

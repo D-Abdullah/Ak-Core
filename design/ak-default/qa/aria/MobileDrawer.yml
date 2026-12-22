@@ -3,7 +3,7 @@
   - dialog "القائمة":
     - text: اسم العلامة
     - button "إغلاق القائمة"
-    - navigation "الرئيسية":
+    - navigation "التنقل الرئيسي":
       - list:
         - listitem:
           - link "الرئيسية":
@@ -50,7 +50,7 @@
           - link "Help":
             - /url: "#"
         - listitem:
-          - link "Contact":
+          - link "Contact us":
             - /url: "#"
     - link "Start a request":
       - /url: "#"

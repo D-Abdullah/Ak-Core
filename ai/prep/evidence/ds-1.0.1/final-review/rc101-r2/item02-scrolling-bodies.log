@@ -1,0 +1,7 @@
+# 2026-12-22T03:49:58Z node=v24.23.0 item 2: every dialog body of the cards, in the sizes and modes of the runner: does one scroll?
+files that name such a body: components/Dialog/preview.html, components/Drawer/preview.html, components/MobileDrawer/preview.html, governance/governance.md, governance/migration.md, platforms/angular/src/lib/ak-dialog.ts, qa/behaviour.test.ts, source/previews/Dialog.html.tpl, source/previews/Drawer.html.tpl, source/previews/MobileDrawer.html.tpl, source/templates/gov.md.tpl
+PASS RC101-R2-02 components/Dialog/preview.html: 168 bodies measured, 0 scroll, 0 of them without a tab stop
+PASS RC101-R2-02 components/Drawer/preview.html: 84 bodies measured, 0 scroll, 0 of them without a tab stop
+PASS RC101-R2-02 components/MobileDrawer/preview.html: 84 bodies measured, 0 scroll, 0 of them without a tab stop
+failed: 0
+exit=0

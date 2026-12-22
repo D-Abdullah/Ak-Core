@@ -1,0 +1,11 @@
+--- a/source/components.css	2026-12-13 20:54:09.411880049 +0200
++++ b/source/components.css	2026-12-13 20:54:09.412327958 +0200
+@@ -1403,7 +1403,7 @@
+    a reset control has no :focus-visible rule or is missing from this block). Controls inside a clipping or tightly packed parent draw it inside
+    their box. Badges and slider parts keep their shape in system colours. */
+ @media (forced-colors: active) {
+-  :is(.ak-table__sort, .ak-control__action, .ak-chip > button, .ak-cal__day, .ak-presets button, .ak-chat__suggest > button, .ak-gallery button, .ak-video__play, .ak-grid__group button):focus-visible { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
++  :is(.ak-table__sort, .ak-control__action, .ak-chip > button, .ak-cal__day, .ak-presets button, .ak-chat__suggest > button, .ak-gallery button, .ak-video__play, .ak-grid__group button):focus-visible { color: Highlight; }
+   :is(.ak-numstep > button, .ak-phone__country, .ak-swipe__action, .ak-tabbar__item, .ak-actionsheet__item):focus-visible { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); }
+   .ak-badge { outline: var(--border-width-hairline) solid CanvasText; outline-offset: calc(var(--border-width-hairline) * -1); }
+   .ak-slider__track { forced-color-adjust: none; }

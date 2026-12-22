@@ -1,7 +1,7 @@
 Short label or shortcut shown on hover and focus.
 
 - **Use it for:** Naming icon buttons, adding shortcut keys.
-- **Don't use it for:** Essential information, links or buttons inside (use Popover, Batch 2).
+- **Don't use it for:** Essential information, links or buttons inside (use Popover).
 - **Platforms:** Web · Admin · **ARIA pattern:** tooltip · **Angular:** popover + anchor positioning; CDK overlay fallback · **React Native:** n/a (long-press hint)
 
 **Variants**

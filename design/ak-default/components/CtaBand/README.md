@@ -29,4 +29,4 @@ Closing call to action: one sentence, one primary action, one quiet alternative.
 **Do:** Specific, time-bound reason to act.  
 **Don't:** Fake urgency timers.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--color-bg-hover`, `--color-bg-inverse`, `--color-bg-surface`, `--color-border-inverse`, `--color-text-inverse`, `--color-text-primary`, `--container-prose`, `--opacity-skeleton`, `--radius-dialog`, `--space-inline-sm`, `--space-inline-xl`, `--space-inset-xl`, `--space-stack-md`, `--space-stack-xs`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--color-bg-active`, `--color-bg-hover`, `--color-bg-inverse`, `--color-bg-surface`, `--color-border-inverse`, `--color-text-inverse`, `--color-text-primary`, `--container-prose`, `--opacity-skeleton`, `--radius-dialog`, `--space-inline-sm`, `--space-inline-xl`, `--space-inset-xl`, `--space-stack-md`, `--space-stack-xs`

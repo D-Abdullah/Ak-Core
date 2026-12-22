@@ -16,7 +16,7 @@ Search input inside a search landmark with clear button and result count.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <search> | landmark |  |
+| `<search>` | landmark |  |
 | type="search" enterkeyhint="search" |  |  |
 | role="status" | count | Announced politely after typing pauses. |
 

@@ -1,6 +1,6 @@
 # Content and glossary
 
-Version 1.0.0. Words used in the interface, in both languages, so the same thing always has the same name (audit finding D-23). English is US English spelling, with dates and numbers formatted as `en-GB` (day-first, Monday-first calendars), the default for the Arabic and English locales the system ships (owner decision 2026-12-04, DS-50); sentence case, no full stop on labels and buttons. Arabic is Modern Standard Arabic; Western digits. Sample nouns are domain-free (record, request, project, document, member, task, report, plan, file, team); see `09-sample-data.md`.
+Version 1.0.1. Words used in the interface, in both languages, so the same thing always has the same name (audit finding D-23). English is US English spelling, with dates and numbers formatted as `en-GB` (day-first; calendars start on Monday). Arabic uses `ar-EG` (day-first; calendars start on Saturday). These are the two default locales of the system (owner decision 2026-12-04, DS-50; week starts from `Intl`, see `08-locale.md`). Interface text uses sentence case, no full stop on labels and buttons. Arabic is Modern Standard Arabic; Western digits. Sample nouns are domain-free (record, request, project, document, member, task, report, plan, file, team); see `09-sample-data.md`.
 
 ## Rules
 
@@ -30,7 +30,7 @@ Version 1.0.0. Words used in the interface, in both languages, so the same thing
 | First-use action on an empty list | Add a request | إضافة طلب | New request |
 | Cancel a request | Cancel request | إلغاء الطلب | Delete request |
 | Start a session | Sign in | تسجيل الدخول | Log in, Login |
-| Status: confirmed | Confirmed | مؤكد | Approved |
+| Status: confirmed | Confirmed | مؤكَّد | Approved |
 | Status: waiting for review | In review | قيد المراجعة | Pending |
 | Status: payment missing | Awaiting payment / Due | بانتظار الدفع / مستحق | Unpaid |
 | Status: canceled | Canceled | ملغى | Cancelled (UK) |

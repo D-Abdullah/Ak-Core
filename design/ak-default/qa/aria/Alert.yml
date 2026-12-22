@@ -1,7 +1,7 @@
 - region "العربية":
   - paragraph: تنبيه
   - status:
-    - strong: تتغير قواعد المراجعة يوم 1 يناير 2027
+    - strong: تتغير قواعد المراجعة يوم 1 أبريل 2027
     - paragraph: الطلبات المرسلة قبل هذا التاريخ تتبع القواعد الحالية.
     - button "إغلاق التنبيه"
   - status:
@@ -10,7 +10,7 @@
     - button "مراجعة 8 سجلات"
   - status:
     - strong: باقي 3 أيام على موعد الرد
-    - paragraph: إذا لم تُجب عن سؤال المراجع قبل 7 مارس يُغلق الطلب تلقائيًا.
+    - paragraph: إذا لم تُجب عن سؤال المراجع في موعد أقصاه 7 مارس، يُغلق الطلب تلقائيًا.
     - button "الرد الآن"
   - alert:
     - strong: تعذّر حفظ التغييرات
@@ -19,7 +19,7 @@
 - region "English":
   - paragraph: Alert
   - status:
-    - strong: Review rules change on 1 January 2027
+    - strong: Review rules change on 1 April 2027
     - paragraph: Requests sent before then follow the current rules.
     - button "Dismiss alert"
   - status:

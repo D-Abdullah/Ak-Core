@@ -2,7 +2,7 @@ One component for a period: presets first, two typed fields, one calendar showin
 
 - **Use it for:** Report periods, list filters.
 - **Don't use it for:** Two unrelated single date fields.
-- **Platforms:** Web · Admin · **ARIA pattern:** dialog + grid · **Angular:** @angular/aria grid · **React Native:** platform picker ×2
+- **Platforms:** Web · Admin · **ARIA pattern:** group + dialog with grid · **Angular:** @angular/aria grid + CDK overlay · **React Native:** platform picker ×2
 
 **Variants**
 
@@ -17,6 +17,7 @@ One component for a period: presets first, two typed fields, one calendar showin
 | --- | --- | --- |
 | fieldset + legend |  | Fields named "Period from" / "Period to". |
 | aria-pressed | preset buttons |  |
+| calendar days |  | Width on a narrow phone as in DatePicker; presets and typed fields are the full-size way. |
 
 **States**
 

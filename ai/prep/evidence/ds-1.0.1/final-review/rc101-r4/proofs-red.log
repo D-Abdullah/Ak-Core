@@ -1,0 +1,79 @@
+# 2026-12-22T07:11:14Z node=v24.23.0 item 9: proofs.test.mjs with rn-proof.mjs of b34341d
+✖ RC101-R4-04: the hint of a text field has a prefix and one line only: rn-proof.mjs fails and names it (366.8236ms)
+ℹ exit 0
+PASS PRB-DS-265 the kit uses no overlay of React Native
+PASS PRB-DS-265 no control of the kit has a fixed height around its text, cuts lines or limits the text size
+PASS RC101-R3-09 this check finds a fixed height and a cut line in the parts after a long label
+failed: 0
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 436.165267
+
+✖ failing tests:
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r4/proofs.test.mjs:11:1
+✖ RC101-R4-04: the hint of a text field has a prefix and one line only: rn-proof.mjs fails and names it (366.8236ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^FAIL PRB-DS-265 no control of the kit has a fixed height.*Text limits its text/m. Input:
+  
+  'PASS P3-06 English on an RTL layout: the warning names allowRTL(false) and forceRTL(false)\n' +
+    'PASS P3-06 no warning when theme and native direction agree\n' +
+    'PASS P3-16 light: busy + disabled looks and announces busy\n' +
+    'PASS P3-16 light: disabled alone is unchanged\n' +
+    'PASS P3-17 light: every border colour is a theme value\n' +
+    'PASS P3-16 dark: busy + disabled looks and announces busy\n' +
+    'PASS P3-16 dark: disabled alone is unchanged\n' +
+    'PASS P3-17 dark: every border colour is a theme value\n' +
+    'PASS P3-16 hc: busy + disabled looks and announces busy\n' +
+    'PASS P3-16 hc: disabled alone is unchanged\n' +
+    'PASS P3-17 hc: every border colour is a theme value\n' +
+    'PASS P3-16 hc-dark: busy + disabled looks and announces busy\n' +
+    'PASS P3-16 hc-dark: disabled alone is unchanged\n' +
+    'PASS P3-17 hc-dark: every border colour is a theme value\n' +
+    'PASS R2-DS102A-12 light: controls draw 1, theme.borderWidth.control stays 1\n' +
+    'PASS R2-DS102A-12 hc: controls draw 2, theme.borderWidth.control stays 1\n' +
+    'PASS R3-P3-06 light: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 light: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 light: a disabled button looks different in every variant\n' +
+    'PASS R3-P3-07 light: focus on an invalid field shows the ring, the error stays\n' +
+    'PASS R3-P3-07 light: focus on a valid field shows the ring\n' +
+    'PASS R3-P3-06 dark: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 dark: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 dark: a disabled button looks different in every variant\n' +
+    'PASS R3-P3-07 dark: focus on an invalid field shows the ring, the error stays\n' +
+    'PASS R3-P3-07 dark: focus on a valid field shows the ring\n' +
+    'PASS R3-P3-06 hc: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 hc: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 hc: a disabled button looks different in every variant\n' +
+    'PASS R3-P3-07 hc: focus on an invalid field shows the ring, the error stays\n' +
+    'PASS R3-P3-07 hc: focus on a valid field shows the ring\n' +
+    'PASS R3-P3-06 hc-dark: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 hc-dark: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 hc-dark: a disabled button looks different in every variant\n' +
+    'PASS R3-P3-07 hc-dark: focus on an invalid field shows the ring, the error stays\n' +
+    'PASS R3-P3-07 hc-dark: focus on a valid field shows the ring\n' +
+    'PASS R2-P3-03 the check mark is laid out left to right in every app direction\n' +
+    'PASS R2-P3-07 the busy label can shrink, the row stays inside the button\n' +
+    'PASS R2-P3-04 startup: no reload when the direction fits, one when it differs, one and no loop when the build cannot apply it\n' +
+    'PASS PRB-DS-265 the kit uses no overlay of React Native\n' +
+    'PASS PRB-DS-265 no control of the kit has a fixed height around its text, cuts lines or limits the text size\n' +
+    'PASS RC101-R3-09 this check finds a fixed height and a cut line in the parts after a long label\n' +
+    'failed: 0\n'
+  
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r4/proofs.test.mjs:15:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS P3-06 English on an RTL layout: the warning names allowRTL(false) and forceRTL(false)\nPASS P3-06 no warning when theme and native direction agree\nPASS P3-16 light: busy + disabled looks and announces busy\nPASS P3-16 light: disabled alone is unchanged\nPASS P3-17 light: every border colour is a theme value\nPASS P3-16 dark: busy + disabled looks and announces busy\nPASS P3-16 dark: disabled alone is unchanged\nPASS P3-17 dark: every border colour is a theme value\nPASS P3-16 hc: busy + disabled looks and announces busy\nPASS P3-16 hc: disabled alone is unchanged\nPASS P3-17 hc: every border colour is a theme value\nPASS P3-16 hc-dark: busy + disabled looks and announces busy\nPASS P3-16 hc-dark: disabled alone is unchanged\nPASS P3-17 hc-dark: every border colour is a theme value\nPASS R2-DS102A-12 light: controls draw 1, theme.borderWidth.control stays 1\nPASS R2-DS102A-12 hc: controls draw 2, theme.borderWidth.control stays 1\nPASS R3-P3-06 light: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\nPASS R3-PLAT-N1 light: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\nPASS R3-PLAT-N1 light: a disabled button looks different in every variant\nPASS R3-P3-07 light: focus on an invalid field shows the ring, the error stays\nPASS R3-P3-07 light: focus on a valid field shows the ring\nPASS R3-P3-06 dark: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\nPASS R3-PLAT-N1 dark: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\nPASS R3-PLAT-N1 dark: a disabled button looks different in every variant\nPASS R3-P3-07 dark: focus on an invalid field shows the ring, the error stays\nPASS R3-P3-07 dark: focus on a valid field shows the ring\nPASS R3-P3-06 hc: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\nPASS R3-PLAT-N1 hc: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\nPASS R3-PLAT-N1 hc: a disabled button looks different in every variant\nPASS R3-P3-07 hc: focus on an invalid field shows the ring, the error stays\nPASS R3-P3-07 hc: focus on a valid field shows the ring\nPASS R3-P3-06 hc-dark: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\nPASS R3-PLAT-N1 hc-dark: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\nPASS R3-PLAT-N1 hc-dark: a disabled button looks different in every variant\nPASS R3-P3-07 hc-dark: focus on an invalid field shows the ring, the error stays\nPASS R3-P3-07 hc-dark: focus on a valid field shows the ring\nPASS R2-P3-03 the check mark is laid out left to right in every app direction\nPASS R2-P3-07 the busy label can shrink, the row stays inside the button\nPASS R2-P3-04 startup: no reload when the direction fits, one when it differs, one and no loop when the build cannot apply it\nPASS PRB-DS-265 the kit uses no overlay of React Native\nPASS PRB-DS-265 no control of the kit has a fixed height around its text, cuts lines or limits the text size\nPASS RC101-R3-09 this check finds a fixed height and a cut line in the parts after a long label\nfailed: 0\n',
+    expected: /^FAIL PRB-DS-265 no control of the kit has a fixed height.*Text limits its text/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+exit=1

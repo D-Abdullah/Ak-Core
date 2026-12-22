@@ -1,0 +1,12 @@
+# runner under test: ak-default-v1.0.0
+# fixture: version 1.0.1, content bcdc0243b932e97a, tree commit 977dd02bf3ac59fa508c1815a01e23cfc6fd6ce1, mutation K2-treeitem-row-hidden-by-group (sha256 a66fbb737708c7167c5964639357931f0e9459ba1ec56195449b4f0f7263dc85)
+patching file source/components.css
+Hunk #1 succeeded at 718 (offset 23 lines).
+# design/ak-default/qa/run.ts from d91e88a4fd38264c7455cb94b5e995ac76554d69 (git blob cceb7735e14685d749fc25b0ec1d734d28fb6882, sha256 eb90d85e45c5c9e946b73cd944807e96d566bd42d6d519c8a13e48bf93c13ee9)
+# design/ak-default/qa/accepted.json from d91e88a4fd38264c7455cb94b5e995ac76554d69 (git blob b3e2e83d9285352299e7710bc0be69dbdc4289d4, sha256 eae51c48dda6741e16c70399d496b8cf6037d09e2450167761cf81469797f97a)
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+$ node run-old.ts --only TreeView --modes light --densities default,touch
+.
+1 pages · density cases: 56 · reduced-motion pages: 1 · Arabic RTL panels: 1 · axe runs: 1 · id references: 0 · media-query checks: 1 · focus stops (light): 2 · active descendants (light): 2 · focus stops (forced-colors): 2 · active descendants (forced-colors): 2 · state cues (forced-colors): 2 · axe runs @rtl: 1 · id references @rtl: 0 · focus stops (light@rtl): 2 · active descendants (light@rtl): 2 · reflow pages @320@default: 1 · ellipsis truncations @320@default: 0 · reflow pages @390@default: 1 · ellipsis truncations @390@default: 0 · touch targets @390@mobile-web: 0 · reflow pages @640@default: 1 · ellipsis truncations @640@default: 0 · reflow pages @320@touch: 1 · ellipsis truncations @320@touch: 0 · reflow pages @390@touch: 1 · ellipsis truncations @390@touch: 0 · reflow pages @640@touch: 1 · ellipsis truncations @640@touch: 0 · reflow pages @320@default@rtl: 1 · ellipsis truncations @320@default@rtl: 0 · reflow pages @390@default@rtl: 1 · ellipsis truncations @390@default@rtl: 0 · reflow pages @640@default@rtl: 1 · ellipsis truncations @640@default@rtl: 0 · touch targets @360@touch: 2 · touch targets @390@touch: 2 · coarse pointer asserted @360@coarse: 1 · touch targets @360@coarse: 2 · coarse pointer asserted @390@coarse: 1 · touch targets @390@coarse: 2 · coarse pointer asserted @1024@coarse: 1 · touch targets @1024@coarse: 2 · coarse pointer asserted @1280@coarse: 1 · touch targets @1280@coarse: 2 · coarse pointer asserted @390@coarse@rtl: 1 · touch targets @390@coarse@rtl: 2 · text-spacing pages: 1
+QA OK: 0 findings outside qa/accepted.json
+no finding

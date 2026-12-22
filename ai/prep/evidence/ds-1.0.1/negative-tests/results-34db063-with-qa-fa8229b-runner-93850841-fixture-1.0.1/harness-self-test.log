@@ -1,0 +1,35 @@
+PASS realpath fail: refused before any file operation
+PASS realpath empty: refused before any file operation
+PASS realpath root: refused before any file operation
+PASS mktemp fail: refused before any copy
+PASS mktemp empty: refused before any copy
+PASS mktemp root: refused before any copy
+PASS empty tree argument
+PASS a folder that is not a design system
+PASS an output folder inside the tree
+PASS qa is a link to another folder (replaced): refused, that folder is unchanged
+PASS qa is a link to another folder (tracked): refused, that folder is unchanged
+PASS a link that appears in the copy: refused, the folder behind it is unchanged
+PASS a tracked file with the name of a credential file: refused
+PASS a part of the tree
+PASS rsync fails
+PASS ln fails
+PASS control: the expected finding passes
+PASS an output folder with an earlier result is refused
+PASS a runner that exits 1 without a result fails
+PASS a runner that reports nothing fails
+PASS control: N3 with its own finding passes
+PASS N3 with an unrelated RTL finding fails
+PASS N8 with a finding on another control fails
+PASS an ignored credential file, content 1: not read, not copied, same fingerprint
+PASS an ignored credential file, content 2: not read, not copied, same fingerprint
+PASS an unknown old reference fails
+PASS control: an old runner that misses K1 passes, and its log names commit and blob
+PASS an old runner that detects K1 fails the run
+PASS an old runner that crashes fails the run
+PASS control: a comparison run that writes a clean result counts
+PASS a comparison run that writes no result fails, the result of the setup is not used
+PASS a result without a page fails
+PASS a result without a findings list fails
+PASS no temporary folder is left
+HARNESS SELF-TEST OK

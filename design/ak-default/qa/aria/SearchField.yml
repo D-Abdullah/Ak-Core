@@ -13,7 +13,7 @@
     - text: البحث في الطلبات
     - searchbox "البحث في الطلبات": REQ-2031
     - button "مسح البحث"
-    - status: لا توجد نتائج لـ «REQ-2031». تحقق من الرقم أو ابحث باسم العميل.
+    - status: لا توجد نتائج لـ «REQ-2031». تحقق من الرقم أو ابحث باسم مقدّم الطلب.
 - region "English":
   - paragraph: Search field
   - search:
@@ -29,4 +29,4 @@
     - text: Search requests
     - searchbox "Search requests": REQ-2031
     - button "Clear search"
-    - status: No results for "REQ-2031". Check the number or search by client name.
+    - status: No results for "REQ-2031". Check the number or search by requester name.

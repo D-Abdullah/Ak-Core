@@ -1,6 +1,6 @@
 {
  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
- "$description": "AK Default 1.0.0 — semantic colors and elevation for mode \"dark\".",
+ "$description": "AK Default 1.0.1 — semantic colors and elevation for mode \"dark\".",
  "color": {
   "bg": {
    "canvas": {
@@ -11,7 +11,7 @@
    "surface": {
     "$type": "color",
     "$value": "{palette.neutral-dark.2}",
-    "$description": "Default container: cards, panels, table body, sheets. Pairs with every color-text-* role."
+    "$description": "Default container: cards, panels, table body, sheets. Text on it: color-text-primary, -secondary, -muted and -link; never color-text-inverse or -on-accent."
    },
    "surface-raised": {
     "$type": "color",
@@ -87,12 +87,12 @@
    "primary": {
     "$type": "color",
     "$value": "{palette.neutral-dark.12}",
-    "$description": "Body copy and headings on every bg-* surface."
+    "$description": "Body copy and headings on canvas, surface, overlay, hover, active and selected backgrounds. Never on color-bg-inverse (use color-text-inverse)."
    },
    "secondary": {
     "$type": "color",
     "$value": "{palette.neutral-dark.11}",
-    "$description": "Supporting copy on all surfaces. HC modes: same as primary."
+    "$description": "Supporting copy on the same backgrounds as color-text-primary. HC modes: same as primary."
    },
    "muted": {
     "$type": "color",
@@ -575,10 +575,39 @@
       "unit": "px"
      },
      "spread": {
-      "value": null,
+      "value": 0,
       "unit": "px"
      },
      "inset": true
+    },
+    {
+     "color": {
+      "colorSpace": "srgb",
+      "components": [
+       0,
+       0,
+       0
+      ],
+      "alpha": 0.3,
+      "hex": "#000000"
+     },
+     "offsetX": {
+      "value": 0,
+      "unit": "px"
+     },
+     "offsetY": {
+      "value": 1,
+      "unit": "px"
+     },
+     "blur": {
+      "value": 2,
+      "unit": "px"
+     },
+     "spread": {
+      "value": 0,
+      "unit": "px"
+     },
+     "inset": false
     }
    ],
    "$description": "Resting controls above content (segmented thumb, switch knob)."
@@ -610,10 +639,39 @@
       "unit": "px"
      },
      "spread": {
-      "value": null,
+      "value": 0,
       "unit": "px"
      },
      "inset": true
+    },
+    {
+     "color": {
+      "colorSpace": "srgb",
+      "components": [
+       0,
+       0,
+       0
+      ],
+      "alpha": 0.32,
+      "hex": "#000000"
+     },
+     "offsetX": {
+      "value": 0,
+      "unit": "px"
+     },
+     "offsetY": {
+      "value": 4,
+      "unit": "px"
+     },
+     "blur": {
+      "value": 12,
+      "unit": "px"
+     },
+     "spread": {
+      "value": 0,
+      "unit": "px"
+     },
+     "inset": false
     }
    ],
    "$description": "Raised cards on hover, sticky headers."
@@ -645,10 +703,39 @@
       "unit": "px"
      },
      "spread": {
-      "value": null,
+      "value": 0,
       "unit": "px"
      },
      "inset": true
+    },
+    {
+     "color": {
+      "colorSpace": "srgb",
+      "components": [
+       0,
+       0,
+       0
+      ],
+      "alpha": 0.4,
+      "hex": "#000000"
+     },
+     "offsetX": {
+      "value": 0,
+      "unit": "px"
+     },
+     "offsetY": {
+      "value": 8,
+      "unit": "px"
+     },
+     "blur": {
+      "value": 24,
+      "unit": "px"
+     },
+     "spread": {
+      "value": 0,
+      "unit": "px"
+     },
+     "inset": false
     }
    ],
    "$description": "Menus, popovers, dropdowns, toasts."
@@ -680,10 +767,39 @@
       "unit": "px"
      },
      "spread": {
-      "value": null,
+      "value": 0,
       "unit": "px"
      },
      "inset": true
+    },
+    {
+     "color": {
+      "colorSpace": "srgb",
+      "components": [
+       0,
+       0,
+       0
+      ],
+      "alpha": 0.48,
+      "hex": "#000000"
+     },
+     "offsetX": {
+      "value": 0,
+      "unit": "px"
+     },
+     "offsetY": {
+      "value": 16,
+      "unit": "px"
+     },
+     "blur": {
+      "value": 40,
+      "unit": "px"
+     },
+     "spread": {
+      "value": 0,
+      "unit": "px"
+     },
+     "inset": false
     }
    ],
    "$description": "Dialogs, drawers, bottom sheets."
@@ -715,10 +831,39 @@
       "unit": "px"
      },
      "spread": {
-      "value": null,
+      "value": 0,
       "unit": "px"
      },
      "inset": true
+    },
+    {
+     "color": {
+      "colorSpace": "srgb",
+      "components": [
+       0,
+       0,
+       0
+      ],
+      "alpha": 0.56,
+      "hex": "#000000"
+     },
+     "offsetX": {
+      "value": 0,
+      "unit": "px"
+     },
+     "offsetY": {
+      "value": 24,
+      "unit": "px"
+     },
+     "blur": {
+      "value": 64,
+      "unit": "px"
+     },
+     "spread": {
+      "value": 0,
+      "unit": "px"
+     },
+     "inset": false
     }
    ],
    "$description": "Command palette, full-screen takeovers."

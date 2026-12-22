@@ -1,0 +1,7 @@
+# 2026-12-22T03:26:28Z node=v24.23.0 item 8: qa-args.mjs
+PASS RC101-R2-07 without options: all cards with --aria, then the behaviour suite
+PASS RC101-R2-07 -- --only SwipeActions --modes light,dark: run.ts gets them, the behaviour suite gets none
+PASS RC101-R2-07 a run with findings: the script fails and the behaviour suite does not run
+PASS RC101-R2-07 a failed behaviour suite fails the script
+failed: 0
+exit=0

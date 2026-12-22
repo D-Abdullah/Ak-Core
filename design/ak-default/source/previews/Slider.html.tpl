@@ -1,7 +1,7 @@
 <!-- @dsCard group="Forms" height=334 subtitle="Single value and range (two native thumbs); value always shown as text; typed alternative for exact numbers" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:شريط تمرير|Slider}}</p>
-<div class="ak-slider" data-ak-component="Slider" data-ak-variant="single" data-from="0" data-to="60">
+<div class="ak-slider" data-ak-component="Slider" data-ak-variant="single" data-ak-unit="days-before" data-from="0" data-to="60">
   <div class="ak-slider__head"><label class="label" for="{{id:a}}">{{t:التذكير قبل تاريخ الاستحقاق|Reminder before the due date}}</label><output class="ak-slider__value body-sm" for="{{id:a}}">{{t:قبل 15 يومًا|15 days before}}</output></div>
   <div class="ak-slider__track"><span class="ak-slider__rail"></span><span class="ak-slider__fill"></span><input id="{{id:a}}" type="range" min="0" max="25" step="1" value="15" aria-valuetext="{{t:قبل 15 يومًا|15 days before}}"></div>
   <div class="ak-slider__scale caption"><span>0</span><span>{{t:25 يومًا|25 days}}</span></div>
@@ -11,8 +11,8 @@
   <div class="ak-slider__track"><span class="ak-slider__rail"></span><span class="ak-slider__fill"></span><input type="range" min="0" max="1000" step="50" value="250" aria-label="{{t:الحد الأدنى|Minimum}}" aria-valuetext="{{t:{{money:250}}|{{money:250}}}}"><input type="range" min="0" max="1000" step="50" value="600" aria-label="{{t:الحد الأقصى|Maximum}}" aria-valuetext="{{t:{{money:600}}|{{money:600}}}}"></div>
   <div class="ak-slider__scale caption"><span>0</span><span>1,000</span></div>
   <div class="ak-slider__typed">
-    <div class="ak-field"><label class="ak-field__label label" for="{{id:mn}}">{{t:الحد الأدنى (¤)|Minimum (¤)}}</label><div class="ak-control"><input id="{{id:mn}}" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="250" data-ak-slider-typed="0"></div><p class="ak-field__error caption" id="{{id:mne}}" hidden>{{icon:alert-octagon}}<span data-ak-msg="number">{{t:أدخل رقمًا، مثل 250|Enter a number, for example 250}}</span><span data-ak-msg="range" hidden>{{t:أدخل قيمة من 0 إلى 1,000|Enter a value from 0 to 1,000}}</span><span data-ak-msg="step" hidden>{{t:أدخل قيمة من مضاعفات 50|Enter a multiple of 50}}</span><span data-ak-msg="order" hidden>{{t:الحد الأدنى أكبر من الحد الأقصى|The minimum is more than the maximum}}</span></p></div>
-    <div class="ak-field"><label class="ak-field__label label" for="{{id:mx}}">{{t:الحد الأقصى (¤)|Maximum (¤)}}</label><div class="ak-control"><input id="{{id:mx}}" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="600" data-ak-slider-typed="1"></div><p class="ak-field__error caption" id="{{id:mxe}}" hidden>{{icon:alert-octagon}}<span data-ak-msg="number">{{t:أدخل رقمًا، مثل 600|Enter a number, for example 600}}</span><span data-ak-msg="range" hidden>{{t:أدخل قيمة من 0 إلى 1,000|Enter a value from 0 to 1,000}}</span><span data-ak-msg="step" hidden>{{t:أدخل قيمة من مضاعفات 50|Enter a multiple of 50}}</span><span data-ak-msg="order" hidden>{{t:الحد الأدنى أكبر من الحد الأقصى|The minimum is more than the maximum}}</span></p></div>
+    <div class="ak-field"><label class="ak-field__label label" for="{{id:mn}}">{{t:الحد الأدنى (¤)|Minimum (¤)}}</label><div class="ak-control"><input id="{{id:mn}}" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="250" data-ak-slider-typed="0"></div><p class="ak-field__error caption" id="{{id:mne}}" hidden>{{icon:alert-octagon}}<span data-ak-msg="number">{{t:أدخل رقمًا، مثل 250|Enter a number, for example 250}}</span><span data-ak-msg="range" hidden>{{t:أدخل قيمة من 0 إلى 1,000|Enter a value from 0 to 1,000}}</span><span data-ak-msg="step" hidden>{{t:أدخل قيمة من مضاعفات 50|Enter a multiple of 50}}</span><span data-ak-msg="order" hidden>{{t:أدخل حدًا أدنى لا يتجاوز الحد الأقصى|Enter a minimum that is not above the maximum}}</span></p></div>
+    <div class="ak-field"><label class="ak-field__label label" for="{{id:mx}}">{{t:الحد الأقصى (¤)|Maximum (¤)}}</label><div class="ak-control"><input id="{{id:mx}}" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="600" data-ak-slider-typed="1"></div><p class="ak-field__error caption" id="{{id:mxe}}" hidden>{{icon:alert-octagon}}<span data-ak-msg="number">{{t:أدخل رقمًا، مثل 600|Enter a number, for example 600}}</span><span data-ak-msg="range" hidden>{{t:أدخل قيمة من 0 إلى 1,000|Enter a value from 0 to 1,000}}</span><span data-ak-msg="step" hidden>{{t:أدخل قيمة من مضاعفات 50|Enter a multiple of 50}}</span><span data-ak-msg="order" hidden>{{t:أدخل حدًا أقصى لا يقل عن الحد الأدنى|Enter a maximum that is not below the minimum}}</span></p></div>
   </div>
 </fieldset>
 <!--/PANEL-->
@@ -34,14 +34,19 @@ document.querySelectorAll('.ak-slider__track').forEach(function (t) {
   var s = t.closest('.ak-slider'), ins = [].slice.call(t.querySelectorAll('input[type=range]')), typed = [].slice.call(s.querySelectorAll('[data-ak-slider-typed]'));
   var pct = function (i) { return (i.value - i.min) / (i.max - i.min) * 100; };
   var px = function (n) { return parseFloat(getComputedStyle(s).getPropertyValue(n)) || 0; };
-  // thumb hit boxes overlap when their centres are closer than one box (the box is max(thumb, --ak-hit); centres travel width - box)
-  var overlap = function () { var box = Math.max(px('--size-slider-thumb'), px('--ak-hit')), w = t.getBoundingClientRect().width;
+  // thumb hit boxes overlap when their centres are closer than one box (the box is max(thumb, pointer target, --ak-hit), as in the CSS; centres travel width - box)
+  var overlap = function () { var box = Math.max(px('--size-slider-thumb'), px('--size-target-pointer'), px('--ak-hit')), w = t.getBoundingClientRect().width;
     return Math.abs(pct(ins[1]) - pct(ins[0])) / 100 * Math.max(0, w - box) < box; };
   var fmt = function (i) { return Number(i.value).toLocaleString('en'); };
+  // a value with a counted noun is a whole phrase per plural form (glossary rule 4), never a number swapped inside a fixed text (1.0.1, K06-M-01)
+  var host = s.closest('[lang]'), ar = !!host && host.lang.slice(0, 2) === 'ar';
+  var DAYS = ar ? { zero: 'في يوم الاستحقاق', one: 'قبل يوم واحد', two: 'قبل يومين', few: 'قبل # أيام', many: 'قبل # يومًا', other: 'قبل # يوم' } : { zero: 'On the due date', one: '1 day before', other: '# days before' };
+  var phrase = function (i) { var v = Number(i.value); return DAYS[v === 0 ? 'zero' : new Intl.PluralRules(ar ? 'ar' : 'en').select(v)].replace('#', fmt(i)); };
   var sync = function () {
+    var days = s.dataset.akUnit === 'days-before';
     if (ins.length > 1) { s.style.setProperty('--ak-slider-from', pct(ins[0]) + '%'); s.style.setProperty('--ak-slider-to', pct(ins[1]) + '%'); s.toggleAttribute('data-ak-thumbs-met', overlap()); } else { s.style.setProperty('--ak-slider-from', '0%'); s.style.setProperty('--ak-slider-to', pct(ins[0]) + '%'); }
-    ins.forEach(function (i, k) { i.setAttribute('aria-valuetext', i.getAttribute('aria-valuetext').replace(/\d[\d,]*/, fmt(i))); if (typed[k] && typed[k].getAttribute('aria-invalid') !== 'true') typed[k].value = i.value; });
-    var out = s.querySelector('output'), n = 0; if (out) out.textContent = out.textContent.replace(/\d[\d,]*/g, function (m) { var i = ins[n++]; return i ? fmt(i) : m; });
+    ins.forEach(function (i, k) { i.setAttribute('aria-valuetext', days ? phrase(i) : i.getAttribute('aria-valuetext').replace(/\d[\d,]*/, fmt(i))); if (typed[k] && typed[k].getAttribute('aria-invalid') !== 'true') typed[k].value = i.value; });
+    var out = s.querySelector('output'), n = 0; if (out) out.textContent = days ? phrase(ins[0]) : out.textContent.replace(/\d[\d,]*/g, function (m) { var i = ins[n++]; return i ? fmt(i) : m; });
   };
   var snap = function (i, v) { var st = Number(i.step) || 1; return Math.min(Number(i.max), Math.max(Number(i.min), Math.round(v / st) * st)); };
   var put = function (i, v) { var k = ins.indexOf(i); v = snap(i, v);

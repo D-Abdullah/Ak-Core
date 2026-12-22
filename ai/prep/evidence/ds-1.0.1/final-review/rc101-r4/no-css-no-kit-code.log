@@ -1,0 +1,12 @@
+# 2026-12-22T07:26:22Z node=v24.23.0 what changed in design/ak-default against b34341d
+changed files:
+ design/ak-default/SHA256SUMS                  | 10 +++++-----
+ design/ak-default/governance/governance.md    |  6 +++---
+ design/ak-default/governance/migration.md     |  5 +++--
+ design/ak-default/governance/qa-report.md     |  5 +++--
+ design/ak-default/qa/behaviour.test.ts        | 17 +++++++++--------
+ design/ak-default/source/templates/gov.md.tpl |  6 +++---
+ 6 files changed, 26 insertions(+), 23 deletions(-)
+changed among *.css, exports/, components/, source/ without templates/, platforms/:
+none
+exit=0

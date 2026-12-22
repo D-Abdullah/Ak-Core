@@ -1,6 +1,6 @@
 Every non-ready state of the Admin list page: loading, first use, no results, load failed, no access.
 
-- **Use it for:** Reference when building any Admin list; each state keeps the page head and filters (the card omits the sidebar for space) and offers a way out.
+- **Use it for:** Reference when building any Admin list; each state keeps the page head and filters (the card omits the sidebar for space) and offers a way out; on first use the page-head action moves into the empty state, so one action shows once.
 - **Don't use it for:** One generic "nothing here" for both empty and no-results; spinners over the page.
 - **Platforms:** Admin · **ARIA pattern:** region per state; status/alert live regions · **Angular:** state templates · **React Native:** —
 

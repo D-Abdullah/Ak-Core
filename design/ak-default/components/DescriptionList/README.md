@@ -15,7 +15,7 @@ Label–value pairs for one record.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <dl> | dt / dd |  |
+| `<dl>` | dt / dd |  |
 | .ak-id | LTR values | Ids, phones isolated. |
 
 **States**

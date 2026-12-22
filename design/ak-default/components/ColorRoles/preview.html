@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <style>
   body { margin: 0; background: var(--color-bg-canvas); font-family: var(--font-text); }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-inline-lg); padding: var(--space-inset-lg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-160) * 3)), 1fr)); gap: var(--space-inline-lg); padding: var(--space-inset-lg); }
   .mode { background: var(--color-bg-canvas); color: var(--color-text-primary); border: var(--border-width-control) solid var(--color-border-default);
           border-radius: var(--radius-dialog); padding: var(--space-inset-md); display: grid; gap: var(--space-stack-md); align-content: start; }
   p, h3 { margin: 0; }
@@ -14,9 +14,10 @@
   .raised { background: var(--color-bg-surface-raised); box-shadow: var(--elevation-2); border: var(--border-width-default) solid var(--color-border-subtle);
             border-radius: var(--radius-card); padding: var(--space-inset-sm) var(--space-inset-md); }
   .sunken { background: var(--color-bg-surface-sunken); border-radius: var(--radius-control); padding: var(--space-inset-sm) var(--space-inset-md); }
-  .t2 { color: var(--color-text-secondary); } .t3 { color: var(--color-text-muted); } .t4 { color: var(--color-text-disabled); }
+  .t2 { color: var(--color-text-secondary); } .t3 { color: var(--color-text-muted); }
+  .sw { display: inline-block; inline-size: var(--space-16); block-size: var(--space-16); vertical-align: middle; border-radius: var(--radius-xs); background: var(--color-text-disabled); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
-  .btn { display: inline-flex; align-items: center; min-height: var(--density-control-height); padding-inline: var(--density-control-padding-inline); border-radius: var(--radius-control);
+  .btn { display: inline-flex; align-items: center; min-height: max(var(--density-control-height), var(--ak-hit, 0px)); padding-inline: var(--density-control-padding-inline); border-radius: var(--radius-control);
          border: var(--border-width-control) solid transparent; font-family: var(--font-text); font-weight: var(--font-weight-medium); font-size: var(--density-text-body); line-height: var(--line-height-none); box-sizing: border-box; }
   .b-pri { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
   .b-sec { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); border-color: var(--color-action-secondary-border); }
@@ -55,8 +56,8 @@
     <div class="surface">
       <h3 class="heading-sm">color-text-primary · <span lang="ar" dir="rtl">نص أساسي</span></h3>
       <p class="body-sm t2">color-text-secondary — supporting copy on surface.</p>
-      <p class="body-sm t3">color-text-muted — metadata, 14:05</p>
-      <p class="body-sm t4">color-text-disabled — not for information</p>
+      <p class="body-sm t3">color-text-muted — metadata, 2:05 PM</p>
+      <p class="body-sm t3"><span class="sw" aria-hidden="true"></span> color-text-disabled — not for information</p>
       <p class="body-sm"><a href="#">color-text-link</a> · <mark>color-highlight</mark></p>
       <div class="raised body-sm">surface-raised + elevation-2</div>
       <div class="sunken body-sm t2">surface-sunken</div>
@@ -65,7 +66,7 @@
     </div>
     <div class="actions">
       <span class="btn b-pri">Primary</span><span class="btn b-sec">Secondary</span><span class="btn b-gho">Ghost (hover)</span>
-      <span class="btn b-des">Delete</span><span class="btn b-dis">Disabled</span><span class="btn b-sec focus">Focus</span>
+      <span class="btn b-des">Delete</span><button type="button" class="btn b-dis" disabled>Disabled</button><span class="btn b-sec focus">Focus</span>
     </div>
     <div class="fb s body-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span><b>Saved.</b> <span lang="ar" dir="rtl">تم الحفظ.</span></span></div>
     <div class="fb w body-sm"><svg viewBox="0 0 24 24"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span><b>Check dates.</b> <span lang="ar" dir="rtl">راجع التواريخ.</span></span></div>
@@ -77,7 +78,7 @@
   </section>
 </template>
 <script>
-  // round 1 (D-10, DT-08): Arabic labels carry lang/dir; the fifth column is light mode in Arabic RTL (its disabled samples are left out: they are exempt and shown once per mode already)
+  // round 1 (D-10, DT-08): Arabic labels carry lang/dir; the fifth column is light mode in Arabic RTL. 1.0.1: the disabled text colour is a swatch with a readable label, and the disabled button is a disabled control; the English lines of the Arabic column are isolated
   const modes = [['light', 'Light', 'فاتح'], ['dark', 'Dark', 'داكن'], ['hc', 'High contrast', 'تباين عالٍ'], ['hc-dark', 'High contrast dark', 'تباين عالٍ داكن'], ['light', 'Light, Arabic RTL', 'فاتح، عربي', 'rtl']];
   const g = document.getElementById('g'), t = document.getElementById('t');
   const h = [62, 48, 40, 54, 30, 36, 44, 24];
@@ -85,9 +86,9 @@
     const n = t.content.firstElementChild.cloneNode(true);
     n.setAttribute('data-theme', id); n.setAttribute('data-ak-variant', dir ? id + '-' + dir : id);
     const o = n.querySelector('.overline'); const a = document.createElement('span'); a.lang = 'ar'; a.dir = 'rtl'; a.textContent = ar; o.append(label + ' · ', a);
-    if (dir) { n.dir = 'rtl'; n.lang = 'ar'; n.querySelectorAll('.t4, .b-dis').forEach((x) => x.remove());
+    if (dir) { n.dir = 'rtl'; n.lang = 'ar'; n.querySelectorAll('.surface > :not(h3, :has(a)), .lbl').forEach((x) => { const b = document.createElement('bdi'); b.lang = 'en'; b.dir = 'ltr'; b.append(...x.childNodes); x.append(b); });
       const s = n.querySelectorAll('.fb > span'); ['تم الحفظ.', 'راجع التواريخ.', 'فشل الدفع.', 'إصدار جديد.'].forEach((x, i) => { s[i].textContent = x; });
-      const b = n.querySelectorAll('.actions .btn'); ['أساسي', 'ثانوي', 'شفاف (تمرير)', 'حذف', 'تركيز'].forEach((x, i) => { b[i].textContent = x; }); }
+      const b = n.querySelectorAll('.actions .btn'); ['أساسي', 'ثانوي', 'شفاف (تمرير)', 'حذف', 'معطّل', 'تركيز'].forEach((x, i) => { b[i].textContent = x; }); }
     const v = n.querySelector('.viz');
     h.forEach((x, i) => { const s = document.createElement('span'); s.style.blockSize = 'calc(var(--space-4) * ' + (x / 4) + ')'; s.style.background = 'var(--color-dataviz-cat-' + (i + 1) + ')'; v.appendChild(s); });
     g.appendChild(n);

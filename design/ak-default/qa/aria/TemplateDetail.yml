@@ -18,13 +18,13 @@
     - list "صور المستند":
       - listitem:
         - figure:
-          - button "فتح الصورة 1 من 24"
+          - 'button "فتح الصورة 1 من 24: الغلاف"'
       - listitem:
         - figure:
-          - button "فتح الصورة 2 من 24"
+          - 'button "فتح الصورة 2 من 24: ملخص الأرقام"'
     - term: المشروع
     - definition: مشروع أطلس
-    - term: المسؤول
+    - term: المالك
     - definition: عمر نبيل
     - term: آخر تحديث
     - definition: 4 مارس 2027
@@ -33,7 +33,7 @@
     - complementary "ملخص الطلب":
       - heading "ملخص الطلب" [level=2]
       - text: النوع مراجعة المراجع عمر نبيل المرفقات ملفان الرد المتوقع خلال يومَي عمل
-      - button "متابعة الطلب"
+      - button "إكمال الطلب"
       - paragraph: لا يُرسل شيء قبل أن تؤكد في خطوة المراجعة.
 - region "English":
   - paragraph: Detail page template
@@ -50,15 +50,15 @@
     - heading "Annual report 2026" [level=1]
     - paragraph:
       - strong: "4.6"
-      - text: of 5 · 128 reviews
+      - text: of 5 · 128 ratings
     - button "Share"
     - list "Document images":
       - listitem:
         - figure:
-          - button "Open photo 1 of 24"
+          - 'button "Open image 1 of 24: cover"'
       - listitem:
         - figure:
-          - button "Open photo 2 of 24"
+          - 'button "Open image 2 of 24: summary of figures"'
     - term: Project
     - definition: Project Atlas
     - term: Owner

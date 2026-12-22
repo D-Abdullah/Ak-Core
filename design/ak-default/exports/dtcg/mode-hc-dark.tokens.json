@@ -1,6 +1,6 @@
 {
  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
- "$description": "AK Default 1.0.0 — semantic colors and elevation for mode \"hc-dark\".",
+ "$description": "AK Default 1.0.1 — semantic colors and elevation for mode \"hc-dark\".",
  "color": {
   "bg": {
    "canvas": {
@@ -11,7 +11,7 @@
    "surface": {
     "$type": "color",
     "$value": "{palette.neutral-dark.1}",
-    "$description": "Default container: cards, panels, table body, sheets. Pairs with every color-text-* role."
+    "$description": "Default container: cards, panels, table body, sheets. Text on it: color-text-primary, -secondary, -muted and -link; never color-text-inverse or -on-accent."
    },
    "surface-raised": {
     "$type": "color",
@@ -87,12 +87,12 @@
    "primary": {
     "$type": "color",
     "$value": "{palette.neutral-dark.12}",
-    "$description": "Body copy and headings on every bg-* surface."
+    "$description": "Body copy and headings on canvas, surface, overlay, hover, active and selected backgrounds. Never on color-bg-inverse (use color-text-inverse)."
    },
    "secondary": {
     "$type": "color",
     "$value": "{palette.neutral-dark.12}",
-    "$description": "Supporting copy on all surfaces. HC modes: same as primary."
+    "$description": "Supporting copy on the same backgrounds as color-text-primary. HC modes: same as primary."
    },
    "muted": {
     "$type": "color",

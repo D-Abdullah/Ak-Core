@@ -1,0 +1,534 @@
+{
+ "tools": {
+  "axe": {
+   "version": "4.10.3",
+   "sha256": "880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb"
+  },
+  "chromium": "153.0.8010.12",
+  "playwright": "1.63.0",
+  "fontCss": false
+ },
+ "pages": 1,
+ "modes": [
+  "light"
+ ],
+ "densities": [
+  "default"
+ ],
+ "counts": {
+  "density cases": 68,
+  "reduced-motion pages": 1,
+  "Arabic RTL panels": 1,
+  "axe runs": 1,
+  "contrast nodes axe left undecided, measured here": 0,
+  "id references": 0,
+  "media-query checks": 1,
+  "focus stops (light)": 10,
+  "demo focus states (light)": 1,
+  "hover checks (light)": 10,
+  "pressed checks (light)": 10,
+  "focus stops (forced-colors)": 10,
+  "demo focus states (forced-colors)": 2,
+  "axe runs @rtl": 1,
+  "id references @rtl": 0,
+  "focus stops (light@rtl)": 10,
+  "demo focus states (light@rtl)": 2,
+  "reflow pages @320@default": 1,
+  "ellipsis truncations @320@default": 0,
+  "targets @320@default": 4,
+  "reflow pages @390@default": 1,
+  "ellipsis truncations @390@default": 0,
+  "targets @390@default": 4,
+  "reflow pages @640@default": 1,
+  "ellipsis truncations @640@default": 0,
+  "targets @640@default": 4,
+  "targets @1024@default": 4,
+  "targets @1280@default": 4,
+  "reflow pages @320@default@rtl": 1,
+  "ellipsis truncations @320@default@rtl": 0,
+  "targets @320@default@rtl": 4,
+  "reflow pages @390@default@rtl": 1,
+  "ellipsis truncations @390@default@rtl": 0,
+  "targets @390@default@rtl": 4,
+  "reflow pages @640@default@rtl": 1,
+  "ellipsis truncations @640@default@rtl": 0,
+  "targets @640@default@rtl": 4,
+  "targets @1024@default@rtl": 4,
+  "targets @1280@default@rtl": 4,
+  "text-spacing pages": 1
+ },
+ "findings": [
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "عرض التفاصيل (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "مركز المساعدة(يفتح في علامة تبويب جديدة) (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "terms of service (1 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "View details (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "View details (demo state paints no ring; 0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "All requests (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "hover-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "شروط الخدمة 4.453:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "pressed-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "شروط الخدمة 4.453:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "hover-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "عرض التفاصيل 3.504:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "pressed-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "عرض التفاصيل 3.504:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "hover-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "كل الطلبات 3.307:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "pressed-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "كل الطلبات 3.307:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "hover-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "مركز المساعدة(يفتح في علامة تبويب جديدة) 2.376:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "pressed-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "مركز المساعدة(يفتح في علامة تبويب جديدة) 2.376:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "hover-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "terms of service 3.396:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "pressed-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "terms of service 3.396:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "hover-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "View details 2.534:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "pressed-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "View details 2.534:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "hover-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "View details 3.698:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "pressed-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "View details 3.698:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "hover-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "Help center(opens in a new tab) 3.207:1"
+  },
+  {
+   "check": "state-contrast",
+   "rule": "pressed-contrast",
+   "page": "Link",
+   "mode": "light",
+   "detail": "Help center(opens in a new tab) 3.207:1"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "عرض التفاصيل (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "كل الطلبات (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "View details (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "All requests (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "forced-colors",
+   "dir": "ltr",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "عرض التفاصيل (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "terms of service (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "View details (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "All requests (0 px at >= 3:1)"
+  },
+  {
+   "check": "keyboard",
+   "rule": "paint-unstable",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "a 1248x242 clip at 16,16 changed in each of 8 frames"
+  },
+  {
+   "check": "keyboard",
+   "rule": "focus-low-contrast",
+   "page": "Link",
+   "mode": "light",
+   "dir": "rtl",
+   "detail": "Help center(opens in a new tab) (0 px at >= 3:1)"
+  }
+ ]
+}

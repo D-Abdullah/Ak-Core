@@ -1,0 +1,19 @@
+# 2026-12-22T03:26:06Z node=v24.23.0 items 1 and 4: ds-checksums.test.mjs
+✔ the list has the hash of each staged blob, and --check accepts it (100.911286ms)
+✔ refused: git stores LF, the folder has CRLF (42.781824ms)
+✔ refused: a clean filter stores other bytes than the folder has (60.8027ms)
+✔ refused: a change that git was told not to look at (assume-unchanged) (44.559341ms)
+✔ --check fails when the list describes the folder and not the blobs (45.867326ms)
+✔ changes that are not staged are refused, as before (14.080289ms)
+✔ --check fails when the staged list differs from the list in the folder (assume-unchanged), whichever of the two is wrong (297.332019ms)
+✔ --check fails when a clean filter stages another list than the folder has (107.394936ms)
+✔ these tests leave another repository alone when the caller has GIT_INDEX_FILE, GIT_DIR and the like (RC101-R2-03) (796.484868ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1566.21699
+exit=0

@@ -27,7 +27,7 @@ Text input with a filtered listbox (autocomplete).
 | open | Overlay surface + elevation. |
 | active option | bg-hover. |
 | selected | Check icon. |
-| match | <mark> with highlight token. |
+| match | `<mark>` with highlight token. |
 
 **Accessibility** — Role: combobox + listbox (APG) Keyboard: Down opens/moves, Up moves, Enter selects, Escape closes then clears, Home/End in input. Screen reader: Count of results announced politely ("3 results").
 
