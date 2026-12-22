@@ -421,55 +421,11 @@ Two limits of the tool, on purpose:
 
 ### 2.10 Refresh on a new `main`
 
-**Order.** This branch (`agent/claude/move-preparation`), the owner decisions (`agent/claude/owner-decisions`) and the new agent tools (`agent/claude/team-tools`) come to `main` together, in one pull request, before the moves. AK Default 1.0.1 has its own pull request, also before the moves (PD-046). Then `main` has a new catalog, plan, `AK-CORE.md`, SRS, TRD and `STATUS.md`, so `check` will refuse, and this refresh is needed.
+**Order.** The owner decisions (`agent/claude/owner-decisions`, without the files of the new agent tools) and this branch (`agent/claude/move-preparation`) come to `main` first. AK Default 1.0.1 has its own pull request, also before the moves (PD-046). The moves run on that `main`. It has a new catalog, plan, `AK-CORE.md`, SRS, TRD and audit prompt, so `check` will refuse, and this refresh is needed. The new agent tools (`agent/claude/team-tools`) are a later pull request (PD-114); the end of this section says what changes with them.
 
-When the three branches are merged into one, Git reports these conflicts. The decisions hold an older copy of the agent tools (`b8f9668`), so:
-
-| File | Take |
-|---|---|
-| `tooling/agents/README.md`, `heavy-job.sh`, `metrics.mjs`, `run-codex-review.sh`, `run-codex-task.sh`, `split-diff.mjs`, `selftest/test-offline.sh` (all in `tooling/agents/`), `tooling/tests/test-split-diff.mjs`, `tooling/patches/2026-12-22/README.md` | The version of `agent/claude/team-tools` |
-| `ai/prep/reviews/split-diff-proof-20261222.md` | The version of `agent/claude/owner-decisions`: it is newer and has the paragraph "Evidence" |
-| `docs/change-requests/INDEX.md` | The row CR-029 of this branch, every other row of the decisions |
-| `tooling/validators/ds-codex-audit.sh`: only when AK Default 1.0.1 and the agent tools meet | The version of 1.0.1, without the value `AK_CODEX_TIMEOUT="${AK_CODEX_TIMEOUT:-2400}"` at the end of its `export` line. The new adapter sets the limit |
-
-Another conflict is new: read it, and do not choose by this table.
+When the decisions and this branch are merged, Git reports one conflict, `docs/change-requests/INDEX.md`: take the row CR-029 of this branch and every other row of the decisions. AK Default 1.0.1 gives no conflict. Another conflict is new: read it before you choose. No file of the tool or of its tests needs an edit by hand.
 
 Run the refresh on the work branch of 2.9 step 1, in the root of the repository, in Bash, line by line. Each line names its expected exit status at its end (`echo $?` shows it). **Stop at a line with another status.** `W` is a new folder.
-
-**Known edits, before part 1.** Both belong on the new `main` and not here, because each is wrong for the agent tools of `ffea077`. First look at the files that are really there:
-
-```bash
-ls tooling/agents/selftest/test-offline.sh                      # exit 0
-grep -c "../../schemas/" tooling/agents/README.md               # exit 1 and the count 0; exit 0 with another count
-grep -n "echo .DATA-.NONCE>>>" tooling/agents/run-codex-review.sh   # exit 0
-```
-
-| Output | Meaning |
-|---|---|
-| The file exists, and the count is 0 (`grep` then has exit status 1) | The first edit is needed |
-| The line of the adapter has an `echo;` of its own before the closing marker: `…; echo; echo "DATA-$NONCE>>>"` | The second edit is needed |
-| The line has no such `echo;`: `cat "$DATA"; echo "DATA-$NONCE>>>"` | The old form: no second edit |
-| `ls` has exit status 2 | The agent tools are not on `main`: no known edit. Go on with part 1 |
-| Anything else | The files changed again. Make the edit that fits the text that is there, and correct this section |
-
-First edit: `CR-029-tool.mjs`, `EXACT`, group `agent-kit`. The README has no such path any more, and the new test has paths behind variables. Without it, `check` and `refresh` stop with `tooling/agents/README.md: not found: ../../schemas/`.
-
-```text
--    ['tooling/agents/README.md', '../../schemas/', '../../agent-kit/schemas/'],
-+    ['tooling/agents/selftest/test-offline.sh', '"$TOP/prompts', '"$TOP/agent-kit/prompts'],
-+    ['tooling/agents/selftest/test-offline.sh', '"$TOP/schemas', '"$TOP/agent-kit/schemas'],
-+    ['tooling/agents/selftest/test-offline.sh', '"$R/prompts', '"$R/agent-kit/prompts'],
-+    ['tooling/agents/selftest/test-offline.sh', '"$R/schemas', '"$R/agent-kit/schemas'],
-```
-
-Second edit: `ai/prep/evidence/a1/cr-029-negative-tests.mjs`, the function `defect`. The new review adapter prints one more line break before the closing data marker. The test compares the data region exactly, so it needs the exact form of the adapter that is there; a form that accepts both would prove less. Without it, the test "adapter after the migration" fails with "the data region is not exactly the reviewed files".
-
-```text
--    if (L.slice(dop[0] + 1, dc[0]).join('\n') !== material.map((f) => `=== FILE-${id} ${f} ===\n${fs.readFileSync(path.join(ad, f), 'utf8')}\n`).join('').replace(/\n$/, '')) return 'the data region is not exactly the reviewed files';
-+    if (L.slice(dop[0] + 1, dc[0]).join('\n') !== material.map((f) => `=== FILE-${id} ${f} ===\n${fs.readFileSync(path.join(ad, f), 'utf8')}\n`).join('')) return 'the data region is not exactly the reviewed files';
-```
-
-Nothing else is edited by hand for the new agent tools. The rule of the tool, not an edit, keeps `templates/task-brief.md` in `tooling/agents/README.md` (2.7).
 
 **1. Find the patches that do not apply.** `check` names them: "the diff of section 2.6", `CR-029-text.patch` or `CR-029-owner.patch`. Other messages ("changed since the maps were made") need only part 2.
 
@@ -524,7 +480,7 @@ grep -n "^+.*docs/spec/" docs/change-requests/CR-029-owner.patch   # exit 0: new
 
 After both ways, compare the new patch with the old one (`git diff -- docs/change-requests/CR-029-owner.patch`): every edit of the old one must still be there, and the two copies of the dispatcher must have the same edit. The owner applies the patch and compares the copies in 2.9, step 7, in any case.
 
-**2. Write the maps again, record the counts, check.** First commit the known edits and the new patches: this commit is the way back if part 2 stops. `refresh` writes `CR-029-base.tsv`, `CR-029-split-map.tsv` and the line ranges in the table of 2.4. `--record` writes `CR-029-changes.tsv`, `CR-029-missing-paths.tsv` and `CR-029-kept-paths.tsv`.
+**2. Write the maps again, record the counts, check.** First commit the new patches, if part 1 made any: this commit is the way back if part 2 stops. `refresh` writes `CR-029-base.tsv`, `CR-029-split-map.tsv` and the line ranges in the table of 2.4. `--record` writes `CR-029-changes.tsv`, `CR-029-missing-paths.tsv` and `CR-029-kept-paths.tsv`.
 
 ```bash
 node docs/change-requests/CR-029-tool.mjs refresh               # exit 0
@@ -545,10 +501,9 @@ Tested on 2026-12-22 in clones, following this section:
 | Commits on `main` + this version | Result |
 |---|---|
 | `5fda503` (decisions only) | Parts 1 and 2 are enough, without a known edit. One count changes: `agent-kit`, `AK-CORE-CATALOG.md`, 23 → 24. A run with one changed line under each patch went through part 1 for all three. Measured before the corrections of the first review (section 7) |
-| `c87f8d3` (decisions) and `9890aa6` (branch `agent/claude/team-tools`), merged; and again with the later `b67dbe8` and `bd10001` | Both give the same result. The two known edits and part 2 are enough; no patch needs part 1. `CR-029-changes.tsv`: `AK-CORE-CATALOG.md` 23 → 24, and three new rows: `test-offline.sh` 9, `task-brief.md` 1, `tooling/patches/2026-12-22/README.md` 1. `CR-029-missing-paths.tsv`: one new row, the example `prompts/none.md` in `test-offline.sh`. `CR-029-kept-paths.tsv`: one new row, `templates/task-brief.md` in `tooling/agents/README.md`. The tests of part 3 pass, with `--skip-long`; the numbers are in section 6 |
-| The same, and one changed line in the table of `AGENTS.md` | Both ways for the owner patch were run as written, with a script in the place of the owner. They give the same files, and `check` accepts both |
-
-AK Default 1.0.1 was not tested.
+| The files of `5e74c33` (decisions) without the 42 files of `b8f9668` (agent tools); of `ai/prep/HANDOFF.md` all but the lines about the tools | Part 2 is enough. The same one count changes; no new row in a list |
+| The same, and `45ab16c` (AK Default 1.0.1, branch `agent/claude/ak-default-1.0.1-fixes`) | The same result; `check` also names the changed audit prompt |
+| The same with AK Default 1.0.1, and one changed line under each patch | Part 1 for all three patches, with both ways for the owner patch; a script did the part of the owner in a throwaway clone. This is a simulation, not a step for an agent |
 
 Review the diff of `CR-029-changes.tsv`: each new line must be a wanted change. Review the diff of `CR-029-missing-paths.tsv` too: a new line is right only for a planned file or an example. In the diff of `CR-029-kept-paths.tsv`, read the text of each new line: `kept` is right if it means the file beside it, `rewritten` if it means the file in the root. In the list of `AK-CORE.md`, each line must be a comment, a message or a citation with a section. A new line that **opens** the file, or passes its path to a command, needs an exact replacement in the tool (`EXACT`, group `spec`). Then correct the numbers in 2.7 and 2.9 if they changed, and commit.
 
@@ -560,7 +515,7 @@ Review the diff of `CR-029-changes.tsv`: each new line must be a wanted change. 
 | "pieces, … rows", "split map row … differs" with another title | A Part is new or renamed: change the split map by hand, then the table of 2.4 |
 | "relative link inside" | Remove the link from `AK-CORE.md`, or write the path as text |
 | "over 500 lines or 40 KB" | Ask the owner: a Part needs a second cut |
-| "not found:" | A file changed: correct its row in `EXACT`, or remove the row if the text is gone (see the first known edit) |
+| "not found:" | A file changed: correct its row in `EXACT`, or remove the row if the text is gone (see the first edit for the agent tools below) |
 | "rewritten to a path that does not exist" (from `apply`) | The rule changed a path that was right, or the target did not move with it: correct the rule or the move map. Do not add the path to the list of missing paths |
 | "a path with a character before or after it that the check cannot read" (from `apply`) | Read the word. If the character is not part of the name, write the text in another way or add the form to `BEFORE` or `AFTER` in the tool. If it belongs to the name, the rule must not touch it: correct the rule |
 | "old path that the rule does not reach" (from `apply`) | Correct the text: in `AK-CORE.md` with the diff of 2.6, in another file with `CR-029-text.patch` |
@@ -572,13 +527,52 @@ node ai/prep/evidence/a1/cr-029-negative-tests.mjs "$(mktemp -d /var/tmp/ak-neg.
 node ai/prep/evidence/a1/cr-029-runbook.mjs "$(mktemp -d /var/tmp/ak-run.XXXXXX)"   # exit 0
 ```
 
-With the new agent tools, run their offline tests too, on a clone after the moves. `"$W/record"` is one:
+Store the outputs in `ai/prep/evidence/a1/` with the date in the file name. Then go on with 2.9, step 3.
+
+**If the new agent tools are merged before the moves.** AK Default 1.0.1 and the tools then have one conflict, `tooling/validators/ds-codex-audit.sh`: take the version of 1.0.1, without the value `AK_CODEX_TIMEOUT="${AK_CODEX_TIMEOUT:-2400}"` at the end of its `export` line, because the new adapter sets the limit. When the owner patches of the tools are on `main` too, 22 files are protected (2.9). Before part 1, two edits can be needed. Look at the files that are really there:
+
+```bash
+ls tooling/agents/selftest/test-offline.sh                      # exit 0
+grep -c "../../schemas/" tooling/agents/README.md               # exit 1 and the count 0; exit 0 with another count
+grep -n "echo .DATA-.NONCE>>>" tooling/agents/run-codex-review.sh   # exit 0
+```
+
+| Output | Meaning |
+|---|---|
+| The file exists, and the count is 0 (`grep` then has exit status 1) | The first edit is needed |
+| The line of the adapter has an `echo;` of its own before the closing marker: `…; echo; echo "DATA-$NONCE>>>"` | The second edit is needed |
+| The line has no such `echo;`: `cat "$DATA"; echo "DATA-$NONCE>>>"` | The old form: no second edit |
+| `ls` has exit status 2 | The agent tools are not on `main`: this part is not needed |
+| Anything else | The files changed again. Make the edit that fits the text that is there, and correct this section |
+
+First edit: `CR-029-tool.mjs`, `EXACT`, group `agent-kit`. The README has no such path any more, and the new test has paths behind variables. Without it, `check` and `refresh` stop with `tooling/agents/README.md: not found: ../../schemas/`.
+
+```text
+-    ['tooling/agents/README.md', '../../schemas/', '../../agent-kit/schemas/'],
++    ['tooling/agents/selftest/test-offline.sh', '"$TOP/prompts', '"$TOP/agent-kit/prompts'],
++    ['tooling/agents/selftest/test-offline.sh', '"$TOP/schemas', '"$TOP/agent-kit/schemas'],
++    ['tooling/agents/selftest/test-offline.sh', '"$R/prompts', '"$R/agent-kit/prompts'],
++    ['tooling/agents/selftest/test-offline.sh', '"$R/schemas', '"$R/agent-kit/schemas'],
+```
+
+Second edit: `ai/prep/evidence/a1/cr-029-negative-tests.mjs`, the function `defect`. The new review adapter prints one more line break before the closing data marker. The test compares the data region exactly, so it needs the exact form of the adapter that is there; a form that accepts both would prove less. Without it, the test "adapter after the migration" fails with "the data region is not exactly the reviewed files".
+
+```text
+-    if (L.slice(dop[0] + 1, dc[0]).join('\n') !== material.map((f) => `=== FILE-${id} ${f} ===\n${fs.readFileSync(path.join(ad, f), 'utf8')}\n`).join('').replace(/\n$/, '')) return 'the data region is not exactly the reviewed files';
++    if (L.slice(dop[0] + 1, dc[0]).join('\n') !== material.map((f) => `=== FILE-${id} ${f} ===\n${fs.readFileSync(path.join(ad, f), 'utf8')}\n`).join('')) return 'the data region is not exactly the reviewed files';
+```
+
+Nothing else is edited by hand for the new agent tools. The rule of the tool, not an edit, keeps `templates/task-brief.md` in `tooling/agents/README.md` (2.7).
+
+In part 3, run the offline tests of the tools too, on a clone after the moves. `"$W/record"` is one:
 
 ```bash
 test ! -e tooling/agents/selftest/test-offline.sh || (cd "$W/record" && HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/agents/selftest/test-offline.sh)   # exit 0
 ```
 
-Store the outputs in `ai/prep/evidence/a1/` with the date in the file name. Then go on with 2.9, step 3.
+Tested with the commits `c87f8d3` + `9890aa6` and `b67dbe8` + `bd10001` (decisions + agent tools) before the tools got their own pull request: the two edits and part 2 were enough. `CR-029-changes.tsv` then has three more rows: `test-offline.sh` 9, `task-brief.md` 1, `tooling/patches/2026-12-22/README.md` 1. `CR-029-missing-paths.tsv` has one more, the example `prompts/none.md` in `test-offline.sh`, and `CR-029-kept-paths.tsv` one more, `templates/task-brief.md` in `tooling/agents/README.md`. A newer version of the tools can differ.
+
+**If they are merged after the moves,** no refresh is needed. Their branch still names the old folders, so it gets the new paths of 2.2 in its own pull request, before it is merged. This case is not tested.
 
 ## 3. Impact
 
@@ -732,4 +726,4 @@ Not tested: a real Codex review with the new prompt and schema paths (needs the 
 | 2026-12-22 | Section 2.10 (refresh, with one known edit of the tool for the new agent tools). Base `ffea077`. `test-agent-setup.sh` must now pass completely | Other pull requests come before the moves; R-83 was corrected on `main` |
 | 2026-12-22 | Corrections after the first independent review (F-1 to F-7). Tool: a path to a file beside the text stays; a rewritten path must exist or be in the new list `CR-029-missing-paths.tsv`; `ak-core/markets/` in Part 20 is corrected (2.6). Tests for these checks and for five older ones. 2.9: broken links in the first five commits; merge commit, never squash. 2.10: two known edits, and both come first | Review findings |
 | 2026-12-22 | Corrections after the second independent review (CR029-01 to -08, N-1 to N-4). Tool: it stops at a path that it cannot read to its end; new list `CR-029-kept-paths.tsv`; it replaces its files in this folder all together or not at all; `diff <file>` accepts only a patch of `AK-CORE.md` that applies; the summary comes after the comparison. Runbook: only exit status 0 is a pass. 2.10: order of the pull requests, known conflicts, two ways for the owner patch, `test-offline.sh`. Section 6: the numbers name their commit. Status and section 5: the line in Part 20 waits for the owner | Review findings |
-| 2026-12-22 | Corrections after the third independent review (R3-01 to R3-06, MP3-01 to MP3-06). Tool: it reads the whole word around a path, before and after it, and stops at a form that the tree does not use; bold text is no glob; a failed cleanup is reported as it is. 2.10: an expected exit status for each line, an agent only reads the owner patch, safe search for `.rej` files, repair after a stop, one more known conflict with AK Default 1.0.1 | Review findings |
+| 2026-12-22 | Corrections after the third independent review (R3-01 to R3-06, MP3-01 to MP3-06). Tool: it reads the whole word around a path, before and after it, and stops at a form that the tree does not use; bold text is no glob; a failed cleanup is reported as it is. 2.10: an expected exit status for each line, an agent only reads the owner patch, safe search for `.rej` files, repair after a stop, the agent tools are a later pull request, so the normal case has no known edit | Review findings |
