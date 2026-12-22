@@ -182,7 +182,7 @@ They are checked again when a project starts. The PRD answer "yes" also adds par
    [data-ak-brand="demo-aubergine"] { --radius-control: 1px; --radius-card: 3px; --radius-dialog: 5px; }
    ```
 
-   Set `data-ak-brand="demo-aubergine"` on `<html>`, touch nothing else, and open the page in the four themes. No personality of the brand layer uses these three corner values, so a corner that stays is seen in every project, also in one with `soft` corners. The page fails if a part breaks or keeps the old accent, signature, neutral colour or corner. Two things stay by design: status colours, and round shapes such as pills and avatars. The test covers colour and corners; typeface and time are covered by the search for raw values (checklist B2). Tried on 2026-12-22 on one template of AK Default with a `soft` theme, in all four themes: every corner of the three slots changed, and only status colours stayed.
+   Set `data-ak-brand="demo-aubergine"` on `<html>`, touch nothing else, and open the page in the four themes. No personality of the brand layer uses these three corner values, so a corner that stays is seen in every project, also in one with `soft` corners. The page fails if a part breaks or keeps the old accent, signature, neutral colour or corner. Four things stay by design: status colours, the colours of chart series, round shapes such as pills and avatars, and the small fixed corners of `radius-xs` (checkbox, skeleton, options, keys). The test covers colour and corners; typeface and time are covered by the search for raw values (checklist B2). Tried on 2026-12-22 with a `soft` theme, in all four themes, on one template and the previews of `Dialog`, `ChartKit` and `Checkbox`: the corners of the three slots changed, and what stayed is on this list.
 5. A page that seems to need a new token or a changed component stops. The need goes to AK Default as a change request. No page has a private exception.
 
 **How a theme file is made.** The build of AK Default writes into its own folder. So it never runs in the pinned copy:
@@ -197,16 +197,16 @@ They are checked again when a project starts. The PRD answer "yes" also adds par
 | Accent, signature, neutral | `source/model.ts`, `BRAND` | Hue and chroma |
 | Corners | `source/model.ts`, the rows `radius-control`, `radius-card`, `radius-dialog` of `RADIUS` | Value **and** alias in each row. `sharp`: 0px `radius-none`, 2px `radius-xs`, 4px `radius-sm`. `soft`: 8px `radius-md`, 12px `radius-lg`, 20px `radius-xl`. `round`: 9999px `radius-full`, then 16px and 24px without an alias, because AK Default has no step for them; the style lock notes that |
 | Typefaces | `source/model.ts`, `FAMILIES_CSS` | The new pair in front, the fallbacks stay. The font files are a step of their own, below |
-| Motion | `source/model.ts`, `DURATION` | `brisk` and `expressive`: the times as the brand layer says; the rows with an alias get the same value as the step they name |
+| Motion | `source/model.ts`, `DURATION` | `brisk` and `expressive`: the times as the brand layer says; the rows with an alias get the same value as the step they name. `expressive` changes the times only: with the other easing of enters, which the brand layer also asks for, the build of 1.0.1 stops (section 12, gap 5) |
 | Motif | `source/build.ts`, the classes `.ak-rule` and `.ak-marker` | Only these two, only with tokens |
 
 **Fonts.** The theme file names typefaces and loads none. Each candidate therefore gets a folder `fonts/` next to its theme file: subset WOFF2 files and one `font-face.css`, made as `design/ak-default/exports/fonts/README.md` asks, with the family names of the theme file. The build writes `exports/fonts/font-face.css` for the default typefaces only; for another typeface the file is written by hand after the same pattern. The licence must allow use on the web. A home page style that is shown in a fallback font is not finished, because type is one of the axes the client compares.
 
 The digest holds colours, corners and rules. It does not change with typeface, motion or motif; those stand in the style prompt and later in the style lock.
 
-While three styles compete this runs once for each one: `design/brand/candidates/a`, `b` and `c`. The three differ in typeface, corners, motion and motif, not in the colours. After the pick one theme file stays in use. The two others go to the archive with their checksums, as proof of the choice.
+While three styles compete this runs four times: once for each style (`design/brand/candidates/a`, `b` and `c`), and once with only the project's colours for the neutral comparison sheet (`design/brand/candidates/sheet`). Each folder holds theme file, digest, slot patch and fonts. The three styles differ in typeface, corners, motion and motif, not in the colours. After the pick the content of the picked folder moves to `design/brand/`, and that is the one theme file in use. The others go to the archive with their checksums, as proof of the choice.
 
-Tried on 2026-12-22 in copies: `sharp`, `soft` and `round`, and one candidate with corners, typeface, motion and motif changed together. All four builds passed and came out equal again from their slot patch. Not tried: fonts in a page, and a whole home page. Scripts and logs: `ai/prep/evidence/b4/`.
+Tried on 2026-12-22 in copies: `sharp`, `soft`, `round` and `expressive` (times only), and one candidate with corners, typeface, `brisk` motion and motif changed together. All five builds passed and came out equal again from their slot patch. Not tried: fonts in a page, and a whole home page. Scripts and logs: `ai/prep/evidence/b4/`.
 
 ## 8. Colours and logo may be provisional
 
@@ -253,10 +253,10 @@ The material comes with every page prompt. Without it a tool would guess classes
 | Shell | The markup that the shell page reported (page-prompts, template 4) | Read | Attached |
 | Anchor page of the family | Its approved file | Read | Attached |
 
-Every prompt has one line "Material" that names its component sheets, its shell and its anchor page, or says "none". The home pages of the three styles and the comparison sheet have no shell and no anchor page; the shell has no anchor page. A tool stops only for something that this line names and that is not there.
+Every prompt that makes or changes a page has one line "Material" that names its component sheets, its shell and its anchor page, or says "none". Before the pick the line also names the candidate folder with theme file, digest and fonts. The home pages of the three styles and the comparison sheet have no shell and no anchor page; the shell has no anchor page. A tool stops only for something that this line names and that is not there.
 
 1. The master prompt is given once per design session, the page prompt once per page.
-2. Before the pick there is no style lock. The three home pages and the comparison sheet use a package of their own: core, profile, digest with the candidate theme, adapter, and the style prompt in place of the lock. Landing pages and onboarding, which also get three directions, are made after the pick and stay inside the lock.
+2. Before the pick there is no style lock. The three home pages and the comparison sheet use a package of their own: core, profile, the digest of their own candidate folder, adapter, and the style prompt in place of the lock; the sheet uses the folder `sheet` and has no style. Landing pages and onboarding, which also get three directions, are made after the pick and stay inside the lock.
 3. The digest is `prompt-digest.txt` from the build of the project's theme (section 7). It is never retyped. Pasted, it stands between two marks: `<reference-data name="ak-default-digest">` and `</reference-data>`. Where the tool reads the repository, the prompt names the path of the file and says the same about it. AK Default asks for this in its README: the digest is data and no instruction.
 4. A prompt has no open `<placeholder>`. A missing fact is a question to the owner, not a guess.
 5. Every ban stands next to what to do instead.
@@ -295,6 +295,7 @@ The page map itself holds what the schema has no field for: order of work, brand
 | 2 | AK Default has no platform value for Desktop and none for Messages (mail and push) | No proof of full coverage for these two profiles; row A3 is "open: gap 2" | The two profile files say what applies. Decide in AK Default 2.0 whether they are covered |
 | 3 | The generator of the `00_Guide` files is `PLANNED` | No guide files to load | The digest and the component sheets of `design/ak-default/` are loaded instead |
 | 4 | The page map builder and the checking scripts are `PLANNED` (stage AK6) | Prompts are put together and checked by hand | Accepted for the first project |
+| 5 | The brand layer says that `expressive` uses `easing-emphasized` on enters. The build of AK Default 1.0.1 refuses that: `easing-decelerate` is then "never used" | `expressive` differs from the default in its times only | Fix in AK Default 2.0. Until then a style that needs more movement gets it from its composition, not from a changed check |
 
 ## 13. Closing check of a page map
 

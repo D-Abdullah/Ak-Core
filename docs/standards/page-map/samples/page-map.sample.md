@@ -82,6 +82,7 @@ Changes: none.
 
 Create design/claude-design/Web/02_Shelf/02-02_tool.html, page WEB-02-02 "[Arabic text] / Tool".
 Shell for each role: visitor WEB-90-01, member WEB-90-02. Anchor page: this is the anchor of the details.
+Material: component sheets of the components in point 6; shells WEB-90-01 and WEB-90-02; anchor page: none.
 
 1. Purpose: the member decides whether this tool on this day is the right one and reserves it in under a minute.
    Primary action: "[Arabic text] / Reserve tool". Success: a reservation with pick-up day and due day.

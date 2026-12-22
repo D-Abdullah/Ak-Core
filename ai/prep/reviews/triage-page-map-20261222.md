@@ -101,3 +101,18 @@ Result: FAIL, no blocker, 4 major, 6 minor. 11 of the 15 findings of round 4 are
 | D-08 N5 and N7 and the candidates | minor | Fixed: they count after the pick; candidates go to the archive; N5 is answered again after a change of the brand |
 | D-09 the edited theme source is deleted | minor | Fixed: the slot patch is kept; tried, it gives the same file again |
 | D-10 "tried" without stored output | minor | Fixed |
+
+## Round 6: fresh Claude reviewer, only the answers to round 5, commit `f71412e`
+
+Result: FAIL, no blocker, 1 major, 5 minor. Nine findings of round 5 are closed for the artifact tool or in full; the reviewer ran both scripts and got the stored logs. All new findings accepted.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| E-01 the Claude Code adapter names files that do not exist before the pick | major | Fixed: before the pick, digest, theme and fonts come from the candidate folder in the line "Material", and there is no lock; after the pick that folder moves to `design/brand/` |
+| E-02 no step makes the theme of the comparison sheet | minor | Fixed: a fourth folder `sheet`, only the project's colours |
+| E-03 the swap test names too few things that stay | minor | Fixed: chart series and `radius-xs` added; tried on `ChartKit` and `Checkbox` |
+| E-04 no dialog corner in the log | minor | Fixed: `Dialog` added to script and log |
+| E-05 `expressive` also needs the easing of enters | minor | Tried: the build of 1.0.1 refuses it (`easing-decelerate` is never used). The recipe changes the times only, and gap 5 records it for AK Default 2.0 |
+| E-06 the line "Material" is missing in template 6 and the sample; one shell only | minor | Fixed |
+
+The reviewer also named, outside the commit, that template 1 has no list of the 16 state words. Added.

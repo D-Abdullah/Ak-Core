@@ -27,9 +27,14 @@ const face = [[M, 'display: \'"Fraunces", "Amiri", ', 'display: \'"IBM Plex Sans
 const brisk = [['duration-fast', 120, 90], ['duration-base', 200, 150], ['duration-slow', 320, 240], ['duration-deliberate', 480, 360], ['duration-page', 600, 450],
   ['motion-duration-enter', 200, 150], ['motion-duration-exit', 120, 90], ['motion-duration-feedback', 120, 90], ['motion-duration-overlay', 320, 240]]
   .map(([n, a, b]) => [M, `['${n}', '${a}ms'`, `['${n}', '${b}ms'`]);
+const expressive = [...[['duration-fast', 120, 150], ['duration-base', 200, 250], ['duration-slow', 320, 400], ['duration-deliberate', 480, 600], ['duration-page', 600, 750],
+  ['motion-duration-enter', 200, 250], ['motion-duration-exit', 120, 150], ['motion-duration-feedback', 120, 150], ['motion-duration-overlay', 320, 400]]
+  .map(([n, a, b]) => [M, `['${n}', '${a}ms'`, `['${n}', '${b}ms'`]),
+  [M, "['motion-easing-enter', 'cubic-bezier(0.22, 1, 0.36, 1)', 'Semantic: enters.', 'easing-decelerate']", "['motion-easing-enter', 'cubic-bezier(0.3, 0, 0, 1)', 'Semantic: enters.', 'easing-emphasized']"]];
 const motif = [[B, '.ak-rule { border: 0; border-block-start: var(--border-width-hairline) solid', '.ak-rule { border: 0; border-block-start: var(--border-width-hairline) dotted']];
 const CASES = [
   ['unchanged', []], ['corners: only the values, alias not moved', valuesOnly], ['sharp', sharp], ['soft', soft], ['round, card and dialog without an alias', round],
+  ['expressive: times only', expressive.slice(0, 9)], ['expressive: times and the easing of enters', expressive],
   ['complete candidate: soft, one typeface, brisk, dotted rule', [...soft, ...face, ...brisk, ...motif]],
 ];
 
@@ -44,10 +49,10 @@ CASES.forEach(([name, edits], i) => {
   }
   const r = run(dir, 'node', 'source/build.ts');
   console.log(`\n## ${name}\nedits=${edits.length} build exit=${r.code}`);
-  if (r.code !== 0) console.log(r.out.split('\n').filter((l) => /differs|alias|fail|Error/i.test(l)).slice(0, 6).map((l) => `  | ${l.slice(0, 220)}`).join('\n'));
+  if (r.code !== 0) console.log(r.out.split('\n').filter((l) => /differs|alias|fail|Error|never used/i.test(l)).slice(0, 6).map((l) => `  | ${l.slice(0, 220)}`).join('\n'));
   else {
     const css = fs.readFileSync(path.join(dir, 'exports/ak-default.css'), 'utf8');
-    for (const n of ['radius-control', 'radius-card', 'radius-dialog', 'font-display', 'motion-duration-enter']) console.log(`  --${n}: ${css.match(new RegExp(`--${n}: ([^;]+);`))?.[1]}`);
+    for (const n of ['radius-control', 'radius-card', 'radius-dialog', 'font-display', 'motion-duration-enter', 'duration-base', 'motion-easing-enter']) console.log(`  --${n}: ${css.match(new RegExp(`--${n}: ([^;]+);`))?.[1]}`);
     console.log(`  .ak-rule dotted: ${/\.ak-rule \{[^}]*dotted/.test(css)}`);
     for (const f of ['exports/ak-default.css', 'exports/prompt-digest.txt', 'exports/ak-components.css', 'exports/fonts/font-face.css'])
       console.log(`  ${f}: ${sha(path.join(dir, f)).slice(0, 16)} ${sha(path.join(dir, f)) === sha(path.join(pinned, f)) ? 'same as the release' : 'changed'}`);

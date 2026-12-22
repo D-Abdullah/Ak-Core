@@ -1,25 +1,97 @@
 Google Chrome 159.0.8154.112
 
-## light: 235 elements, 229 with another colour
+## TemplateAdminList, light: 235 elements, 229 with another colour
   corners before: 8px x16, 9999px x12, 12px x10
   corners after:  1px x16, 9999px x12, 3px x10
   corners with the block replaced instead: 8px x16, 12px x10
   colours found before and after: rgb(0, 109, 66) | rgb(0, 93, 161) | rgba(0, 0, 0, 0) | rgb(231, 250, 238) | rgb(237, 246, 255) | rgb(105, 198, 147) | rgb(110, 181, 252)
 
-## dark: 235 elements, 229 with another colour
+## TemplateAdminList, dark: 235 elements, 229 with another colour
   corners before: 8px x16, 9999px x12, 12px x10
   corners after:  1px x16, 9999px x12, 3px x10
   corners with the block replaced instead: 8px x16, 12px x10
   colours found before and after: rgb(134, 213, 168) | rgb(143, 198, 255) | rgba(0, 0, 0, 0) | rgb(17, 43, 29) | rgb(20, 38, 56) | rgb(14, 93, 58) | rgb(32, 81, 127)
 
-## hc: 235 elements, 235 with another colour
+## TemplateAdminList, hc: 235 elements, 235 with another colour
   corners before: 8px x16, 9999px x12, 12px x10
   corners after:  1px x16, 9999px x12, 3px x10
   corners with the block replaced instead: 8px x16, 12px x10
   colours found before and after: rgb(0, 56, 32) | rgb(1, 47, 86) | rgba(0, 0, 0, 0)
 
-## hc-dark: 235 elements, 235 with another colour
+## TemplateAdminList, hc-dark: 235 elements, 235 with another colour
   corners before: 8px x16, 9999px x12, 12px x10
   corners after:  1px x16, 9999px x12, 3px x10
   corners with the block replaced instead: 8px x16, 12px x10
   colours found before and after: rgb(208, 244, 221) | rgb(218, 236, 255) | rgba(0, 0, 0, 0) | rgb(134, 213, 168) | rgb(143, 198, 255)
+
+## Dialog, light: 97 elements, 83 with another colour
+  corners before: 8px x16, 20px x4
+  corners after:  1px x16, 5px x4
+  corners with the block replaced instead: 8px x16, 20px x4
+  colours found before and after: rgb(162, 37, 35) | rgb(191, 59, 53) | rgba(0, 0, 0, 0)
+
+## Dialog, dark: 97 elements, 83 with another colour
+  corners before: 8px x16, 20px x4
+  corners after:  1px x16, 5px x4
+  corners with the block replaced instead: 8px x16, 20px x4
+  colours found before and after: rgb(255, 166, 155) | rgb(228, 124, 114) | rgba(0, 0, 0, 0)
+
+## Dialog, hc: 97 elements, 83 with another colour
+  corners before: 8px x16, 20px x4
+  corners after:  1px x16, 5px x4
+  corners with the block replaced instead: 8px x16, 20px x4
+  colours found before and after: rgb(86, 16, 14) | rgba(0, 0, 0, 0)
+
+## Dialog, hc-dark: 97 elements, 83 with another colour
+  corners before: 8px x16, 20px x4
+  corners after:  1px x16, 5px x4
+  corners with the block replaced instead: 8px x16, 20px x4
+  colours found before and after: rgb(255, 226, 222) | rgb(255, 166, 155) | rgba(0, 0, 0, 0)
+
+## ChartKit, light: 133 elements, 129 with another colour
+  corners before: 9999px x4, 8px x2
+  corners after:  9999px x4, 1px x2
+  corners with the block replaced instead: 8px x2
+  colours found before and after: rgb(4, 112, 124) | rgb(163, 144, 0) | rgba(0, 0, 0, 0)
+
+## ChartKit, dark: 133 elements, 129 with another colour
+  corners before: 9999px x4, 8px x2
+  corners after:  9999px x4, 1px x2
+  corners with the block replaced instead: 8px x2
+  colours found before and after: rgb(87, 180, 194) | rgb(226, 193, 98) | rgba(0, 0, 0, 0)
+
+## ChartKit, hc: 133 elements, 129 with another colour
+  corners before: 9999px x4, 8px x2
+  corners after:  9999px x4, 1px x2
+  corners with the block replaced instead: 8px x2
+  colours found before and after: rgb(4, 112, 124) | rgb(163, 144, 0) | rgba(0, 0, 0, 0)
+
+## ChartKit, hc-dark: 133 elements, 129 with another colour
+  corners before: 9999px x4, 8px x2
+  corners after:  9999px x4, 1px x2
+  corners with the block replaced instead: 8px x2
+  colours found before and after: rgb(87, 180, 194) | rgb(226, 193, 98) | rgba(0, 0, 0, 0)
+
+## Checkbox, light: 68 elements, 56 with another colour
+  corners before: 2px x12
+  corners after:  2px x12
+  corners with the block replaced instead: 
+  colours found before and after: rgb(0, 0, 0) | rgb(84, 84, 84) | rgb(162, 37, 35) | rgb(191, 59, 53) | rgba(0, 0, 0, 0)
+
+## Checkbox, dark: 68 elements, 56 with another colour
+  corners before: 2px x12
+  corners after:  2px x12
+  corners with the block replaced instead: 
+  colours found before and after: rgb(255, 255, 255) | rgb(170, 170, 170) | rgb(255, 166, 155) | rgb(228, 124, 114) | rgba(0, 0, 0, 0)
+
+## Checkbox, hc: 68 elements, 56 with another colour
+  corners before: 2px x12
+  corners after:  2px x12
+  corners with the block replaced instead: 
+  colours found before and after: rgb(0, 0, 0) | rgb(84, 84, 84) | rgb(86, 16, 14) | rgba(0, 0, 0, 0)
+
+## Checkbox, hc-dark: 68 elements, 56 with another colour
+  corners before: 2px x12
+  corners after:  2px x12
+  corners with the block replaced instead: 
+  colours found before and after: rgb(255, 255, 255) | rgb(170, 170, 170) | rgb(255, 226, 222) | rgb(255, 166, 155) | rgba(0, 0, 0, 0)
