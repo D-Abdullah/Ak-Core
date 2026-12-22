@@ -1,0 +1,442 @@
+# 2026-12-22T04:34:10Z node=v24.23.0 item 11: behaviour.test.ts against the tree of 61466bd
+PASS RC101-01 ak-default.css: the four modes of the brand differ
+PASS RC101-01 ak-default.css, no system setting, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, no theme, no platform, brand on a part: light
+PASS RC101-01 ak-default.css, no system setting, no theme, no platform, brand on <html>: light
+PASS RC101-01 ak-default.css, no system setting, no theme, data-ak-platform="web", brand on a part: light
+PASS RC101-01 ak-default.css, no system setting, no theme, data-ak-platform="web", brand on <html>: light
+PASS RC101-01 ak-default.css, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, no theme, no platform, brand on a part: dark
+PASS RC101-01 ak-default.css, system dark, no theme, no platform, brand on <html>: dark
+PASS RC101-01 ak-default.css, system dark, no theme, data-ak-platform="web", brand on a part: light
+PASS RC101-01 ak-default.css, system dark, no theme, data-ak-platform="web", brand on <html>: light
+PASS RC101-01 ak-default.css, system contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, no theme, no platform, brand on a part: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, no platform, brand on <html>: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, data-ak-platform="web", brand on a part: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, data-ak-platform="web", brand on <html>: hc
+PASS RC101-01 ak-default.css, system dark and contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, no platform, brand on a part: hc-dark
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, no platform, brand on <html>: hc-dark
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, data-ak-platform="web", brand on a part: hc
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, data-ak-platform="web", brand on <html>: hc
+PASS RC101-01 ak-default.css, forced colours, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css: the four modes of the brand differ
+PASS RC101-01 ak-default-fallback.css, no system setting, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, no system setting, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, no system setting, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 dark > brand > light area and light > brand > dark area: the brand colours of the area
+PASS RC101-01 dark > Web part without a theme > brand: dark
+PASS F-06 ak-default.css, root without a theme: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root without a theme: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="light": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="light": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="hc": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="hc": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="hc-dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="hc-dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root without a theme: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root without a theme: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="light": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="light": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="hc": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="hc": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="hc-dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="hc-dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root without a theme: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root without a theme: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="light": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="light": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="hc": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="hc": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="hc-dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="hc-dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS RC101-04 ltr, 320 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 ltr, 320 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 ltr, 1280 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 rtl, 320 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 rtl, 1280 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-R2-04 ltr, 320 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 ltr, 320 px, no group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, an empty group: the row does not move
+PASS RC101-R2-04 ltr, 320 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 ltr, 320 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 ltr, 320 px: a group inside another element still opens the row
+PASS RC101-R2-04 ltr, 1280 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 ltr, 1280 px, no group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, an empty group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 ltr, 1280 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 ltr, 1280 px: a group inside another element still opens the row
+PASS RC101-R2-04 rtl, 320 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 rtl, 320 px, no group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, an empty group: the row does not move
+PASS RC101-R2-04 rtl, 320 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 rtl, 320 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 rtl, 320 px: a group inside another element still opens the row
+PASS RC101-R2-04 rtl, 1280 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 rtl, 1280 px, no group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, an empty group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 rtl, 1280 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 rtl, 1280 px: a group inside another element still opens the row
+PASS RC101-02 platform: a busy link with href and disabled still opens, by pointer and by key
+PASS RC101-02 platform: a busy submit button without disabled still submits
+PASS RC101-02 the documented way for a link, no href and aria-disabled: no navigation and no request
+PASS RC101-02 the documented way for a submit button, disabled: no request
+PASS RC101-02 governance/migration.md tells a button from a link
+PASS RC101-02 platforms/README.md tells a button from a link
+PASS RC101-02 platforms/angular/src/lib/ak-button.ts tells a button from a link
+PASS RC101-05 platform: a body with only a disabled field and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with only a disabled field: Tab reaches it and Page Down shows its end
+PASS RC101-05 platform: a body with only a control with tabindex="-1" and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with only a control with tabindex="-1": Tab reaches it and Page Down shows its end
+PASS RC101-05 platform: a body with no control and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with no control: Tab reaches it and Page Down shows its end
+PASS RC101-R2-02 source/docs.ts: every dialog body that can scroll needs a tab stop, whatever controls it holds
+PASS RC101-R2-02 components/Dialog/README.md: every dialog body that can scroll needs a tab stop, whatever controls it holds
+PASS RC101-R2-02 components/Drawer/README.md has the same rule for the side panel
+PASS RC101-R2-02 components/MobileDrawer/README.md says when a body needs none
+PASS RC101-R2-02 platform: ltr, dialog body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, dialog body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, dialog body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, dialog body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, dialog body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, dialog body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, sidepanel body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, sidepanel body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, sidepanel body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, sidepanel body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, sidepanel body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, sidepanel body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, dialog body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, dialog body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, dialog body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, dialog body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, dialog body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, dialog body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, sidepanel body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, sidepanel body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, sidepanel body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, sidepanel body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, sidepanel body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, sidepanel body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 ltr, drawer body with only links: Tab reaches the last one and shows it
+PASS RC101-R2-02 rtl, drawer body with only links: Tab reaches the last one and shows it
+PASS F-02 light, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+FAIL PRB-DS-265 governance/migration.md gives these declarations for a toast region and a consent banner
+     got null
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-palette as a modal dialog: all of it can be reached
+FAIL PRB-DS-265 320 x 256, ar, 200% text size: .ak-palette as a modal dialog: all of it can be reached
+     got {"wrong":74,"first":["usual text, trigger top: scroll, first line: الصفحات","usual text, trigger top: scroll, last line: الصفحات","usual text, trigger top: scroll, control: فاتورة مستحقة","usual text, trigger top: focus, control: فاتورة مستحقة"]}
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-palette as a modal dialog: all of it can be reached
+FAIL PRB-DS-265 320 x 256, en, 200% text size: .ak-palette as a modal dialog: all of it can be reached
+     got {"wrong":68,"first":["usual text, trigger top: scroll, first line: Pages","usual text, trigger top: scroll, last line: Pages","usual text, trigger top: scroll, control: Invoices · Due","usual text, trigger top: focus, control: Invoices · Due"]}
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-actionsheet as a modal dialog: all of it can be reached
+FAIL PRB-DS-265 320 x 256, ar, usual text size: .ak-sheet as a popover: all of it can be reached
+     got {"wrong":42,"first":["long text, trigger top: scroll, first line: تغيير عدد العناصر يبقى ا","long text, trigger top: scroll, last line: تغيير عدد العناصر يبقى ا","long text, trigger top: scroll, control: تقليل","long text, trigger top: focus, control: تقليل"]}
+FAIL PRB-DS-265 320 x 256, ar, 200% text size: .ak-sheet as a popover: all of it can be reached
+     got {"wrong":54,"first":["usual text, trigger top: scroll, control: حفظ العدد الجديد","usual text, trigger top: focus, control: حفظ العدد الجديد","usual text, trigger top: scroll, first line: حفظ العدد الجديد","usual text, trigger top: scroll, last line: حفظ العدد الجديد"]}
+FAIL PRB-DS-265 320 x 256, en, usual text size: .ak-sheet as a popover: all of it can be reached
+     got {"wrong":42,"first":["long text, trigger top: scroll, first line: Change item count The re","long text, trigger top: scroll, last line: Change item count The re","long text, trigger top: scroll, control: Decrease","long text, trigger top: focus, control: Decrease"]}
+FAIL PRB-DS-265 320 x 256, en, 200% text size: .ak-sheet as a popover: all of it can be reached
+     got {"wrong":42,"first":["long text, trigger top: scroll, first line: Change item count The re","long text, trigger top: scroll, last line: Change item count The re","long text, trigger top: scroll, control: Decrease","long text, trigger top: focus, control: Decrease"]}
+FAIL PRB-DS-265 320 x 256, ar, usual text size: .ak-actionsheet as a popover: all of it can be reached
+     got {"wrong":42,"first":["long text, trigger top: scroll, first line: REQ-2026-004812 · مراجعة","long text, trigger top: scroll, last line: REQ-2026-004812 · مراجعة","long text, trigger top: scroll, first line: REQ-2026-004812","long text, trigger top: scroll, last line: REQ-2026-004812"]}
+FAIL PRB-DS-265 320 x 256, ar, 200% text size: .ak-actionsheet as a popover: all of it can be reached
+     got {"wrong":84,"first":["usual text, trigger top: scroll, first line: REQ-2026-004812 · مراجعة","usual text, trigger top: scroll, last line: REQ-2026-004812 · مراجعة","usual text, trigger top: scroll, first line: REQ-2026-004812","usual text, trigger top: scroll, last line: REQ-2026-004812"]}
+FAIL PRB-DS-265 320 x 256, en, usual text size: .ak-actionsheet as a popover: all of it can be reached
+     got {"wrong":60,"first":["long text, trigger top: scroll, first line: REQ-2026-004812 · Annual","long text, trigger top: scroll, last line: REQ-2026-004812 · Annual","long text, trigger top: scroll, first line: REQ-2026-004812","long text, trigger top: scroll, last line: REQ-2026-004812"]}
+FAIL PRB-DS-265 320 x 256, en, 200% text size: .ak-actionsheet as a popover: all of it can be reached
+     got {"wrong":84,"first":["usual text, trigger top: scroll, first line: REQ-2026-004812 · Annual","usual text, trigger top: scroll, last line: REQ-2026-004812 · Annual","usual text, trigger top: scroll, first line: REQ-2026-004812","usual text, trigger top: scroll, last line: REQ-2026-004812"]}
+FAIL PRB-DS-265 320 x 256, ar, usual text size: .ak-popover as a popover: all of it can be reached
+     got {"wrong":15,"first":["long text, trigger top: scroll, last line: يرى أي شخص لديه الرابط ع","long text, trigger top: scroll, control: إيقاف الرابط","long text, trigger top: focus, control: إيقاف الرابط","long text, trigger top: scroll, first line: إيقاف الرابط"]}
+FAIL PRB-DS-265 320 x 256, ar, 200% text size: .ak-popover as a popover: all of it can be reached
+     got {"wrong":30,"first":["usual text, trigger top: scroll, last line: يرى أي شخص لديه الرابط ع","usual text, trigger top: scroll, control: إيقاف الرابط","usual text, trigger top: focus, control: إيقاف الرابط","usual text, trigger top: scroll, first line: إيقاف الرابط"]}
+FAIL PRB-DS-265 320 x 256, en, usual text size: .ak-popover as a popover: all of it can be reached
+     got {"wrong":15,"first":["long text, trigger top: scroll, last line: Anyone with the link see","long text, trigger top: scroll, control: Turn off link","long text, trigger top: focus, control: Turn off link","long text, trigger top: scroll, first line: Turn off link"]}
+FAIL PRB-DS-265 320 x 256, en, 200% text size: .ak-popover as a popover: all of it can be reached
+     got {"wrong":30,"first":["usual text, trigger top: scroll, last line: Anyone with the link see","usual text, trigger top: scroll, control: Turn off link","usual text, trigger top: focus, control: Turn off link","usual text, trigger top: scroll, first line: Turn off link"]}
+FAIL PRB-DS-265 320 x 256, ar, usual text size: .ak-filterpanel as a popover: all of it can be reached
+     got {"wrong":48,"first":["usual text, trigger top: scroll, control: مسح عوامل التصفية","usual text, trigger top: focus, control: مسح عوامل التصفية","usual text, trigger top: scroll, first line: مسح عوامل التصفية","usual text, trigger top: scroll, last line: مسح عوامل التصفية"]}
+FAIL PRB-DS-265 320 x 256, ar, 200% text size: .ak-filterpanel as a popover: all of it can be reached
+     got {"wrong":72,"first":["usual text, trigger top: scroll, control: ","usual text, trigger top: focus, control: ","usual text, trigger top: scroll, first line: ملغى (1)","usual text, trigger top: scroll, last line: ملغى (1)"]}
+FAIL PRB-DS-265 320 x 256, en, usual text size: .ak-filterpanel as a popover: all of it can be reached
+     got {"wrong":30,"first":["usual text, trigger top: scroll, control: Clear filters","usual text, trigger top: scroll, control: Show 12 requests","usual text, trigger top: focus, control: Show 12 requests","usual text, trigger top: scroll, first line: Show 12 requests"]}
+FAIL PRB-DS-265 320 x 256, en, 200% text size: .ak-filterpanel as a popover: all of it can be reached
+     got {"wrong":72,"first":["usual text, trigger top: scroll, control: ","usual text, trigger top: focus, control: ","usual text, trigger top: scroll, first line: Canceled (1)","usual text, trigger top: scroll, last line: Canceled (1)"]}
+FAIL PRB-DS-265 320 x 256, ar, usual text size: .ak-menu as a popover: all of it can be reached
+     got {"wrong":48,"first":["usual text, trigger top: wider than the screen: -10 to 320","usual text, trigger middle: wider than the screen: -10 to 320","usual text, trigger bottom: wider than the screen: -10 to 320","long text, trigger top: scroll, control: إيصال ضريبي"]}
+FAIL PRB-DS-265 320 x 256, ar, 200% text size: .ak-menu as a popover: all of it can be reached
+     got {"wrong":69,"first":["usual text, trigger top: scroll, control: حذف المسودة","usual text, trigger top: focus, control: حذف المسودة","usual text, trigger top: scroll, first line: حذف المسودة","usual text, trigger top: scroll, last line: حذف المسودة"]}
+FAIL PRB-DS-265 320 x 256, en, usual text size: .ak-menu as a popover: all of it can be reached
+     got {"wrong":51,"first":["usual text, trigger top: wider than the screen: 0 to 330","usual text, trigger middle: wider than the screen: 0 to 330","usual text, trigger bottom: wider than the screen: 0 to 330","long text, trigger top: scroll, last line: Default The request stay"]}
+FAIL PRB-DS-265 320 x 256, en, 200% text size: .ak-menu as a popover: all of it can be reached
+     got {"wrong":69,"first":["usual text, trigger top: scroll, control: Delete draft","usual text, trigger top: focus, control: Delete draft","usual text, trigger top: scroll, first line: Delete draft","usual text, trigger top: scroll, last line: Delete draft"]}
+FAIL PRB-DS-265 320 x 256, ar, usual text size: .ak-listbox as a popover: all of it can be reached
+     got {"wrong":54,"first":["usual text, trigger top: wider than the screen: -10 to 320","usual text, trigger middle: wider than the screen: -10 to 320","usual text, trigger bottom: wider than the screen: -10 to 320","long text, trigger top: scroll, control: تقرير المراجعةفريق الجود"]}
+FAIL PRB-DS-265 320 x 256, ar, 200% text size: .ak-listbox as a popover: all of it can be reached
+     got {"wrong":42,"first":["usual text, trigger top: scroll, control: مسودة تقرير الإصدارفريق ","usual text, trigger top: scroll, last line: مسودة تقرير الإصدار","usual text, trigger top: scroll, last line: فريق المنتج","usual text, trigger top: wider than the screen: -10 to 320"]}
+FAIL PRB-DS-265 320 x 256, en, usual text size: .ak-listbox as a popover: all of it can be reached
+     got {"wrong":54,"first":["usual text, trigger top: wider than the screen: 0 to 330","usual text, trigger middle: wider than the screen: 0 to 330","usual text, trigger bottom: wider than the screen: 0 to 330","long text, trigger top: scroll, control: Review notesQuality team"]}
+FAIL PRB-DS-265 320 x 256, en, 200% text size: .ak-listbox as a popover: all of it can be reached
+     got {"wrong":48,"first":["usual text, trigger top: scroll, last line: Draft release plan","usual text, trigger top: scroll, first line: re","usual text, trigger top: scroll, last line: re","usual text, trigger top: scroll, first line: Product team"]}
+FAIL PRB-DS-265 320 x 256, ar, usual text size: .ak-menu as a popover beside its trigger: all of it can be reached
+     got {"wrong":48,"first":["usual text, trigger top: wider than the screen: -10 to 320","usual text, trigger middle: wider than the screen: -10 to 320","usual text, trigger bottom: wider than the screen: -10 to 320","long text, trigger top: scroll, control: إيصال ضريبي"]}
+FAIL PRB-DS-265 320 x 256, ar, 200% text size: .ak-menu as a popover beside its trigger: all of it can be reached
+     got {"wrong":69,"first":["usual text, trigger top: scroll, control: حذف المسودة","usual text, trigger top: focus, control: حذف المسودة","usual text, trigger top: scroll, first line: حذف المسودة","usual text, trigger top: scroll, last line: حذف المسودة"]}
+FAIL PRB-DS-265 320 x 256, en, usual text size: .ak-menu as a popover beside its trigger: all of it can be reached
+     got {"wrong":51,"first":["usual text, trigger top: wider than the screen: 0 to 330","usual text, trigger middle: wider than the screen: 0 to 330","usual text, trigger bottom: wider than the screen: 0 to 330","long text, trigger top: scroll, last line: Default The request stay"]}
+FAIL PRB-DS-265 320 x 256, en, 200% text size: .ak-menu as a popover beside its trigger: all of it can be reached
+     got {"wrong":69,"first":["usual text, trigger top: scroll, control: Delete draft","usual text, trigger top: focus, control: Delete draft","usual text, trigger top: scroll, first line: Delete draft","usual text, trigger top: scroll, last line: Delete draft"]}
+FAIL PRB-DS-265 320 x 256, ar, usual text size: .ak-listbox as a popover beside its trigger: all of it can be reached
+     got {"wrong":54,"first":["usual text, trigger top: wider than the screen: -2 to 320","usual text, trigger middle: wider than the screen: -2 to 320","usual text, trigger bottom: wider than the screen: -2 to 320","long text, trigger top: scroll, control: تقرير المراجعةفريق الجود"]}
+FAIL PRB-DS-265 320 x 256, ar, 200% text size: .ak-listbox as a popover beside its trigger: all of it can be reached
+     got {"wrong":42,"first":["usual text, trigger top: scroll, control: مسودة تقرير الإصدارفريق ","usual text, trigger top: scroll, last line: مسودة تقرير الإصدار","usual text, trigger top: scroll, last line: فريق المنتج","usual text, trigger top: wider than the screen: -2 to 320"]}
+FAIL PRB-DS-265 320 x 256, en, usual text size: .ak-listbox as a popover beside its trigger: all of it can be reached
+     got {"wrong":54,"first":["usual text, trigger top: wider than the screen: 0 to 322","usual text, trigger middle: wider than the screen: 0 to 322","usual text, trigger bottom: wider than the screen: 0 to 322","long text, trigger top: scroll, control: Review notesQuality team"]}
+FAIL PRB-DS-265 320 x 256, en, 200% text size: .ak-listbox as a popover beside its trigger: all of it can be reached
+     got {"wrong":48,"first":["usual text, trigger top: scroll, last line: Draft release plan","usual text, trigger top: scroll, first line: re","usual text, trigger top: scroll, last line: re","usual text, trigger top: scroll, first line: Product team"]}
+FAIL PRB-DS-265 320 x 256, ar, usual text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+     got {"wrong":222,"first":["usual text, trigger top: scroll, control: السبت، 20 مارس 2027","usual text, trigger top: focus, control: السبت، 20 مارس 2027","usual text, trigger top: scroll, control: الأحد، 21 مارس 2027","usual text, trigger top: focus, control: الأحد، 21 مارس 2027"]}
+FAIL PRB-DS-265 320 x 256, ar, 200% text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+     got {"wrong":348,"first":["usual text, trigger top: scroll, control: السبت، 13 مارس 2027","usual text, trigger top: scroll, control: الأحد، 14 مارس 2027","usual text, trigger top: scroll, control: الاثنين، 15 مارس 2027","usual text, trigger top: scroll, control: الثلاثاء، 16 مارس 2027"]}
+FAIL PRB-DS-265 320 x 256, en, usual text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+     got {"wrong":174,"first":["usual text, trigger top: scroll, control: Monday, 22 March 2027","usual text, trigger top: focus, control: Monday, 22 March 2027","usual text, trigger top: scroll, control: Tuesday, 23 March 2027","usual text, trigger top: focus, control: Tuesday, 23 March 2027"]}
+FAIL PRB-DS-265 320 x 256, en, 200% text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+     got {"wrong":258,"first":["usual text, trigger top: scroll, control: Monday, 22 March 2027","usual text, trigger top: focus, control: Monday, 22 March 2027","usual text, trigger top: scroll, first line: Monday, 22 March 2027","usual text, trigger top: scroll, last line: Monday, 22 March 2027"]}
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+FAIL PRB-DS-265 320 x 256, ar, a browser without anchor positioning: .ak-popover as a popover: all of it can be reached
+     got {"wrong":15,"first":["16px, long text: scroll, last line: يرى أي شخص لديه الرابط ع","16px, long text: scroll, control: إيقاف الرابط","16px, long text: focus, control: إيقاف الرابط","16px, long text: scroll, first line: إيقاف الرابط"]}
+FAIL PRB-DS-265 320 x 256, en, a browser without anchor positioning: .ak-popover as a popover: all of it can be reached
+     got {"wrong":14,"first":["16px, long text: scroll, last line: Anyone with the link see","16px, long text: scroll, control: Turn off link","16px, long text: focus, control: Turn off link","16px, long text: scroll, first line: Turn off link"]}
+FAIL PRB-DS-265 320 x 256, ar, a browser without anchor positioning: .ak-filterpanel as a popover: all of it can be reached
+     got {"wrong":28,"first":["16px, usual text: scroll, control: مسح عوامل التصفية","16px, usual text: scroll, control: عرض 12 طلبًا","16px, long text: scroll, control: مسح عوامل التصفية","16px, long text: scroll, control: عرض 12 طلبًا"]}
+FAIL PRB-DS-265 320 x 256, en, a browser without anchor positioning: .ak-filterpanel as a popover: all of it can be reached
+     got {"wrong":28,"first":["16px, usual text: scroll, control: Clear filters","16px, usual text: scroll, control: Show 12 requests","16px, long text: scroll, control: Clear filters","16px, long text: scroll, control: Show 12 requests"]}
+FAIL PRB-DS-265 320 x 256, ar, a browser without anchor positioning: .ak-menu as a popover: all of it can be reached
+     got {"wrong":39,"first":["16px, usual text: wider than the screen: -10 to 320","16px, long text: scroll, control: إيصال ضريبي","16px, long text: focus, control: إيصال ضريبي","16px, long text: scroll, first line: إيصال ضريبي"]}
+FAIL PRB-DS-265 320 x 256, en, a browser without anchor positioning: .ak-menu as a popover: all of it can be reached
+     got {"wrong":40,"first":["16px, usual text: wider than the screen: 0 to 330","16px, long text: scroll, last line: Default The request stay","16px, long text: scroll, control: Tax receipt","16px, long text: focus, control: Tax receipt"]}
+FAIL PRB-DS-265 320 x 256, ar, a browser without anchor positioning: .ak-listbox as a popover: all of it can be reached
+     got {"wrong":32,"first":["16px, usual text: wider than the screen: -10 to 320","16px, long text: scroll, control: تقرير المراجعةفريق الجود","16px, long text: focus, control: تقرير المراجعةفريق الجود","16px, long text: scroll, first line: تقرير المراجعة"]}
+FAIL PRB-DS-265 320 x 256, en, a browser without anchor positioning: .ak-listbox as a popover: all of it can be reached
+     got {"wrong":34,"first":["16px, usual text: wider than the screen: 0 to 330","16px, long text: scroll, control: Review notesQuality team","16px, long text: focus, control: Review notesQuality team","16px, long text: scroll, first line: Review notes"]}
+FAIL PRB-DS-265 320 x 256, ar, a browser without anchor positioning: .ak-calpop as a popover: all of it can be reached
+     got {"wrong":237,"first":["16px, usual text: scroll, control: الشهر السابق","16px, usual text: focus, control: الشهر السابق","16px, usual text: scroll, first line: مارس 2027","16px, usual text: scroll, last line: مارس 2027"]}
+FAIL PRB-DS-265 320 x 256, en, a browser without anchor positioning: .ak-calpop as a popover: all of it can be reached
+     got {"wrong":259,"first":["16px, usual text: scroll, control: Previous month","16px, usual text: focus, control: Previous month","16px, usual text: scroll, first line: March 2027","16px, usual text: scroll, last line: March 2027"]}
+FAIL PRB-DS-265 320 x 256, ar, long .ak-popover as a popover: the keyboard reaches the last line
+     got {"bottom":952,"box":966,"screen":256}
+FAIL PRB-DS-265 320 x 256, ar, long .ak-sheet as a popover: the keyboard reaches the last line
+     got {"bottom":576,"box":589,"screen":256}
+PASS PRB-DS-265 320 x 256, ar, long .ak-sheet as a dialog: the keyboard reaches the last line
+FAIL PRB-DS-265 320 x 256, en, long .ak-popover as a popover: the keyboard reaches the last line
+     got {"bottom":1135,"box":1152,"screen":256}
+FAIL PRB-DS-265 320 x 256, en, long .ak-sheet as a popover: the keyboard reaches the last line
+     got {"bottom":663,"box":679,"screen":256}
+PASS PRB-DS-265 320 x 256, en, long .ak-sheet as a dialog: the keyboard reaches the last line
+PASS PRB-DS-265 1280 x 800, ar, trigger at the top: the popover is below it, without a limit
+PASS PRB-DS-265 1280 x 800, ar, trigger at the bottom: the popover is flipped above it, without a limit
+PASS PRB-DS-265 390 x 844, ar, trigger at the top: the popover is below it, without a limit
+PASS PRB-DS-265 390 x 844, ar, trigger at the bottom: the popover is flipped above it, without a limit
+PASS PRB-DS-265 1280 x 800, en, trigger at the top: the popover is below it, without a limit
+PASS PRB-DS-265 1280 x 800, en, trigger at the bottom: the popover is flipped above it, without a limit
+PASS PRB-DS-265 390 x 844, en, trigger at the top: the popover is below it, without a limit
+PASS PRB-DS-265 390 x 844, en, trigger at the bottom: the popover is flipped above it, without a limit
+chromium 153.0.8010.12; 386 checks, failed: 53
+exit=1

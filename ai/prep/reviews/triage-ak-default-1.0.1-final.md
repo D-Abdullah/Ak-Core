@@ -97,7 +97,7 @@ approved fixing all ten. Status: IMPLEMENTED; the independent review of these fi
 | ID | Severity | Answer | What changed | Proof |
 |---|---|---|---|---|
 | RC101-R2-01, F-03 | major | Fixed | `ds-checksums.sh --check` compares the new list with the list in the folder and with its staged blob | `ds-checksums.test.mjs` |
-| RC101-R2-02, F-01 | major | Fixed (texts) | Every dialog or side panel body that can scroll needs a named tab stop, whatever controls it holds. No body in the cards scrolls (336 measured); in the Angular confirm dialog the body does not scroll either, see below | `qa/behaviour.test.ts`, `scrolling-bodies.mjs`, `ng-proof.mjs` |
+| RC101-R2-02, F-01 | major | Fixed (texts) | Every dialog or side panel body that can scroll needs a named tab stop, whatever controls it holds. No body in the cards scrolls (336 measured); the body of the Angular confirm dialog scrolls since PRB-DS-265 and is a named tab stop, see below | `qa/behaviour.test.ts`, `scrolling-bodies.mjs`, `ng-proof.mjs` |
 | F-02 | major | Fixed | The ring is inside the three bodies. It is an outline with a negative offset, not the inset shadow that other controls use: the scrollbar covered the shadow at the end side, and fields covered it at the top | `qa/behaviour.test.ts`: 72 cases, each at three scroll positions |
 | RC101-R2-03 | major | Fixed | The tests give git an environment without `GIT_*`. `scan-secrets.test.mjs` did so already, and `check-references.test.mjs` does not use git | `ds-checksums.test.mjs` |
 | RC101-R2-04, F-05 | minor | Fixed | A row whose action group is hidden (`until-found` too) or missing does not move. The 121 sets of up to four actions have the result of before | `qa/behaviour.test.ts` |
@@ -107,8 +107,9 @@ approved fixing all ten. Status: IMPLEMENTED; the independent review of these fi
 | F-04 | minor | Fixed (records) | PD-104 and PD-096 are cited; the sentence with the rule of PD-080, which is about 2.0, is corrected | `records-check.mjs` |
 | F-06 | nit | Fixed | The brand layer states its light shadows again for a light area inside it. Wider than reported: with `ak-default-fallback.css` and `tokens.css` such an area lost all brand colours, so the primitives are stated again too | `qa/behaviour.test.ts`: 456 orders, 7 roots and settings, 3 CSS files |
 
-**Seen on the way, not one of the ten, not changed:** the Angular confirm dialog does not get a height limit from the CDK container. With an ordinary text it is 321 px high on a screen of 320 × 256 px (1280 × 1024 at 400% zoom), and neither
-its body nor the dialog scrolls (`item02-angular-kit.log`). The orchestrator or the owner decides what to do with it.
+**Found on the way, not one of the ten, fixed under PD-096 (PRB-DS-265, major):** the Angular confirm dialog got no height limit from the CDK container. With an ordinary text it was 321 px high on a screen of 320 × 256 px (1280 × 1024 at 400%
+zoom), and nothing scrolled. The search for the same cause found every surface with the `popover` attribute, and two parts that were too low at 200% text size (list of the command palette, text of a dialog). Proof: `ng-proof.mjs`,
+`rn-proof.mjs` and `qa/behaviour.test.ts`, logs `item11-*` in `rc101-r2/`. What stays with the product (toast region, consent banner, a calendar popover without a place, a popover in a CDK overlay) is in `governance/migration.md`.
 
 ## Proofs
 

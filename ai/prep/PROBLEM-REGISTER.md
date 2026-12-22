@@ -53,17 +53,18 @@ reviews; `n/a` where the source gives none).
 | Area | OPEN | FIXED-VERIFIED | FIXED-UNVERIFIED | OBSOLETE | DEFERRED | NEEDS-OWNER-DECISION | ACCEPTED | UNVERIFIED | Total |
 |---|---|---|---|---|---|---|---|---|---|
 | Setup redesign | 23 | 121 | 30 | 7 | 5 | 5 | 2 | 3 | 196 |
-| AK Default DS | 44 | 118 | 91 | 1 | 2 | 3 | 4 | 1 | 264 |
+| AK Default DS | 44 | 119 | 91 | 1 | 2 | 3 | 4 | 1 | 265 |
 | PREP general | 3 | 2 | 48 | 0 | 5 | 8 | 2 | 13 | 81 |
 | Tooling and guards | 3 | 28 | 26 | 0 | 1 | 0 | 9 | 6 | 73 |
-| **Total** | **73** | **269** | **195** | **8** | **13** | **16** | **17** | **23** | **614** |
+| **Total** | **73** | **270** | **195** | **8** | **13** | **16** | **17** | **23** | **615** |
 
-Open table (section 4) = OPEN + DEFERRED + NEEDS-OWNER-DECISION + UNVERIFIED = 125 rows. Closed = the rest = 489 rows.
+Open table (section 4) = OPEN + DEFERRED + NEEDS-OWNER-DECISION + UNVERIFIED = 125 rows. Closed = the rest = 490 rows.
 Update 2026-12-20 (plan task A3.4): 13 design-system rows were closed for AK Default 1.0.1. They stay in section 4.2 with their new status, so section 4 holds 97 rows (84 open and 13 closed) and section 5 holds the other 466 closed rows.
 Update 2026-12-22 (PD-037): 39 open rows added, PRB-DS-214 to PRB-DS-252, so section 4 held 136 rows (123 open and 13 closed).
 Update 2026-12-22 (final review of AK Default 1.0.1): 3 open rows added, PRB-DS-253 to PRB-DS-255, so section 4 held 139 rows (126 open and 13 closed).
 Update 2026-12-22 (owner decision after the review of the fixes, RC101): PRB-DS-253 is fixed in AK Default 1.0.1 and stays in section 4.2 with its new status; PD-037 now covers PRB-DS-254 and PRB-DS-255 too (PD-104). So section 4 held 139 rows (125 open and 14 closed).
-Update 2026-12-22 (second review of the fixes, RC101-R2): 9 rows added, PRB-DS-256 to PRB-DS-264, all fixed in AK Default 1.0.1; PRB-DS-253 is completed. So section 4 holds 148 rows (125 open and 23 closed).
+Update 2026-12-22 (second review of the fixes, RC101-R2): 9 rows added, PRB-DS-256 to PRB-DS-264, all fixed in AK Default 1.0.1; PRB-DS-253 is completed. So section 4 held 148 rows (125 open and 23 closed).
+Update 2026-12-22 (very low screens): 1 row added, PRB-DS-265, fixed in AK Default 1.0.1. So section 4 holds 149 rows (125 open and 24 closed).
 PD-104 (rows PRB-DS-253 to 255) and PD-096 (release bar of 1.0.1) are in `ai/prep/DECISIONS.md` from commit `5fda503` (branch `agent/claude/owner-decisions`), which is merged before this branch.
 
 Most important open items: Codex setup review round 6 blockers R-105..R-112 (and R-113) fixed and verified (harness 162/162, commit pending); R-114..R-117 deferred as known issues by owner decision, with R-102 = R-117 still open; independent review of the round-6 change set not done; R-110 deny rules bind only Claude Code; real-home install and validation not done (owner);
@@ -165,7 +166,7 @@ Includes OPEN, DEFERRED, NEEDS-OWNER-DECISION and UNVERIFIED rows.
 | PRB-SD-055 | Review-round naming | Setup redesign | nit | Two different reviews are both called "review round 1": DESIGN §10 (F-01..F-16) and the v4 changelog (M-01..m-13, "4 major, 9 minor") | `ai/prep/setup-redesign/DESIGN.md:179`; `ai/prep/setup-redesign/DESIGN.md:219` | OPEN | No | Rename the second one (for example "review round 2") in DESIGN.md |
 | PRB-SD-057 | Setup independent review (DESIGN §10) F-11 | Setup redesign | major | F-11 silent conflict resolution | `ai/prep/setup-redesign/DESIGN.md:193`; resolution: CONFLICT-SD-01..05 | NEEDS-OWNER-DECISION | Yes | Decide CONFLICT-SD-01..05 |
 
-### 4.2 AK Default DS (73)
+### 4.2 AK Default DS (74)
 
 | ID | Source ID(s) | Area | Severity | Problem | Evidence / location | Status | Owner decision needed? | Next action |
 |---|---|---|---|---|---|---|---|---|
@@ -253,6 +254,7 @@ Includes OPEN, DEFERRED, NEEDS-OWNER-DECISION and UNVERIFIED rows.
 | PRB-DS-262 | AK Default 1.0.1 second review of the fixes, RC101-R2-07 | AK Default DS | minor | `npm run qa -- --only X` gives the options to the behaviour suite, and the runner checks all cards | `design/ak-default/qa/package.json`, `design/ak-default/qa/qa.ts`; `ai/prep/reviews/triage-ak-default-1.0.1-final.md` | FIXED-VERIFIED (1.0.1, 2026-12-22) | No | A small script gives the options to `run.ts` and then starts the behaviour suite. Failed before and passes now: `ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/item08-qa-args-red.log`, `item08-qa-args-green.log` |
 | PRB-DS-263 | AK Default 1.0.1 second review of the fixes, F-04 | AK Default DS | minor | The records cite the extension of PD-037 and the release bar without the decisions that say so, and one sentence gives a rule of 2.0 as a rule of 1.0.1 | `ai/prep/PROBLEM-REGISTER.md`, `design/ak-default/governance/`; `ai/prep/reviews/triage-ak-default-1.0.1-final.md` | FIXED-VERIFIED (1.0.1, 2026-12-22) | No | PD-104 and PD-096 are cited, the sentence is corrected. Failed before and passes now: `ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/item09-records-red.log`, `item09-records-green.log` |
 | PRB-DS-264 | AK Default 1.0.1 second review of the fixes, F-06 | AK Default DS | nit | A light area inside a brand element in dark or high contrast has the shadows of AK Default; with `ak-default-fallback.css` and `tokens.css` it loses the colours of the brand too | `design/ak-default/source/build.ts` (brand layer); `ai/prep/reviews/triage-ak-default-1.0.1-final.md` | FIXED-VERIFIED (1.0.1, 2026-12-22) | No | The brand layer states its light shadows and primitives again for such an area. Failed before and passes now: `ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/item02-03-05-10-behaviour-red.log`, `item02-03-05-10-behaviour-green.log` |
+| PRB-DS-265 | AK Default 1.0.1, found by the writer with the proof for RC101-R2-02 | AK Default DS | major | On a very low screen (320 × 256 px, 400% zoom) a part of the Angular confirm dialog is out of reach: the CDK container has no height, so the limit of `.ak-dialog` in % has no effect; for the same reason it stands beside the middle on every screen (left edge at 174 px instead of 439 px at 1280 px). Same cause, no limit against the screen: every surface with the `popover` attribute. At 200% text size the result list of the command palette shrinks to 8 px, and the last line of a dialog text never shows whole | `design/ak-default/platforms/angular/src/lib/ak-dialog.ts`, `design/ak-default/source/components.css`; `ai/prep/reviews/triage-ak-default-1.0.1-final.md` | FIXED-VERIFIED (1.0.1, 2026-12-22) | No (PD-096) | The confirm dialog is placed as a native modal dialog and its body is a named tab stop; popovers have a last fallback that uses the screen and scrolls. Limits that stay with the product: `design/ak-default/governance/migration.md`. Failed before and passes now: `ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/item11-low-screen-red.log`, `item11-low-screen-green.log` (popovers and HTML dialogs: `item11-behaviour-red` and `-green` beside them) |
 
 ### 4.3 PREP general (29)
 
