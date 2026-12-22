@@ -26,4 +26,22 @@ Reviewer: Codex through the review adapter, level deep, static review of the dif
 | PM-16 Arabic and English texts differed | minor | Fixed |
 | PM-17 fixed measures in the guide | minor | Fixed: tokens; two named exceptions (paper, one screen width) |
 
+## Round 2: `codex-review-20261222T195216Z-567243.json`, base `18bb381`, commit `ea16292`
+
+6 major, 5 minor. Closed from round 1: PM-01, 04, 05, 09, 11, 12, 14, 15, 16, 17. All new findings accepted.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| PM-R2-01 a page that says `no` did not stop the word "in full" for the project | major | Fixed: every copy must say `yes`; three numbers are counted |
+| PM-R2-02 the project could be finished with an open PWA list | major | Fixed: part L has a pass condition and is part of "finished"; L9 is a blocker; the sample names L2, and L9 is not needed there |
+| PM-R2-03 the guide still promised laptop designs to every product | major | Fixed: "for every kind of screen in your product" |
+| PM-R2-04 the comparison with the API misses a field that must be sent | major | Fixed: a column of its own in the field list, in part M and in the sample, with the source of the value |
+| PM-R2-05 filled-in text counted as an order | major | Fixed: only the fixed wording gives orders; reports describe a strange sentence and do not copy it |
+| PM-R2-06 old pictures as proof for files with the new brand | major | Fixed: new checklist copy, and all parts that depend on the picture are answered again |
+| PM-R2-07 two answers for A3 in mails | minor | Fixed: `open: gap 2` |
+| PM-R2-08 tablet rows for Desktop and Messages | minor | Fixed in the table of profiles; prompts name the sizes of the profile |
+| PM-R2-09 the guide has an older rule for CR-038 | minor | Fixed |
+| PM-R2-10 search before the old checksum is replaced | minor | Fixed: order changed, the archive is not searched |
+| PM-R2-11 no style rule for the comparison sheet | minor | Fixed: neutral, with its own criteria |
+
 **Question of the reviewer, open for the owner:** the samples hold Arabic interface text, and `AGENTS.md` rule 10 asks for English. AK Default already holds Arabic sample text. The same question is open for the trigger tests of CR-035. Proposed: a narrow exception for sample and test data in a second language.

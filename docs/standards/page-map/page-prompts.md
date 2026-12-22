@@ -40,8 +40,8 @@ answers what this is, for whom, and what to do.
 
 ```text
 Create <file>, one page that shows home page styles A, B and C to <client role>. No style is picked yet; do not prefer one
-in the layout. The three pages are finished: <file A, file B, file C>, in the same folder as this page.
-For each style: laptop and phone picture side by side at the same scale, a link to open the full page, its name, and three
+in the layout: default type and corners, no motif, no motion, the same frame for all. The three pages are finished: <file A, file B, file C>, in the same folder as this page.
+For each style: a picture of each view of the profile (web: laptop and phone) side by side at the same scale, a link to open the full page, its name, and three
 lines: what it says about you, whom it suits, what it needs from you.
 Then one table with the six axes and the three styles. Then the question: "Which one do we continue with?"
 Everyday words, no product or design jargon, no internal IDs, no prices.
@@ -86,7 +86,7 @@ Create <file>, page <PAGE-ID> "<title in every language>". Shell for each role: 
  2. People and rights: <roles; what each sees, does, cannot do>.
  3. Ways in and out: <from, to, deep links; after signing in>.
  4. Content and data:
-+   Field list: <field | type | limits | may be empty | example in every language>
++   Field list: <field | type | limits | may be empty | must be sent, and where the value comes from | example in every language>
 +   Source of the shape: <API operation | field list only, design-first order>
  5. Laptop view: <what stands side by side, what is largest, what is visible without scrolling>.
 +  Phone view: <the one task, order, what opens as a sheet, place of the primary action>.
@@ -110,7 +110,7 @@ Create <file>, page <PAGE-ID> "<title in every language>". Shell for each role: 
 
 Finish with these checks and answer each yes or no: every needed state can be switched on; both views show the same facts;
 one primary action per view; no raw colour, size or time; every control has a name and a visible focus;
-no horizontal scroll at 320; 768 and 1023 checked; nothing covers the focused element; all texts are the given texts.
+every width or size of the profile checked, without horizontal scroll (web: 320 to 1920, with 768 and 1023); nothing covers the focused element; all texts are the given texts.
 ```
 
 How the state words are used: `loading` is the page or part that waits for data, `skeleton` is the shape it shows meanwhile. A page that shows a skeleton while loading names both and builds them as one view.

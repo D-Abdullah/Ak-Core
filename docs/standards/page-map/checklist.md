@@ -122,7 +122,7 @@ An automatic check finds only a part of the problems. E1 alone never proves acce
 |---|---|---|---|
 | J1 | **B** | Is all data marked as sample, and is nothing invented: praise, logos, awards, numbers, prices? | P |
 | J2 | | Do the long name, the large number, the empty list and the mixed-direction line hold? | P |
-| J3 | **B** | Does the page follow every rule of the style lock? A rule that cannot apply here is named with its reason. For the three candidate home pages: every point of their style prompt | P |
+| J3 | **B** | Does the page follow every rule of the style lock? A rule that cannot apply here is named with its reason. Before the pick: a candidate home page follows every point of its style prompt; the comparison sheet is neutral (default type and corners, no motif, no motion, the three styles in the same size and frame) | P |
 | J4 | **B** | Would the page be recognised as this product without its logo (D-RD-147)? If not, a written reason is needed | P |
 | J5 | | Does moving content explain something, and is every library beyond CSS justified in the page prompt? | P |
 
@@ -139,7 +139,7 @@ An automatic check finds only a part of the problems. E1 alone never proves acce
 
 ## L. PWA, one copy per project (only if the page map says yes)
 
-Every row names the page or file that owns it, and the proof. A row without an owner is `no`.
+Every row names the page or file that owns it, and the proof. A row without an owner is `no`. Part L passes when every row is `yes`; L9 may be `not needed` only if the PRD has no push messages.
 
 | # | | Question | By |
 |---|---|---|---|
@@ -151,7 +151,7 @@ Every row names the page or file that owns it, and the proof. A row without an o
 | L6 | **B** | Way back, title and reload on every page without browser bars? | P |
 | L7 | **B** | Offline state on every page, with what works and what is sent later? | P |
 | L8 | **B** | Notice for a new version, and no reload while someone types? | P |
-| L9 | | Push, if the PRD has it: reason first, question after a tap, screens for allowed, refused and not possible? | P |
+| L9 | **B** | Push, if the PRD has it: reason first, question after a tap, screens for allowed, refused and not possible? | P |
 
 While the brand is provisional, L1 and L3 are answered `no: waits for the brand`. They close after the final files.
 
@@ -163,20 +163,20 @@ Only for the order "design first". One copy per page, filled when the backend is
 Page <PAGE-ID> · API version <...> with checksum <...> · field list of <date> · compared by <not the maker> · <date>
 ```
 
-| Field on the page | Field in the API | Type | Limits | May be empty | Difference | Closed by |
-|---|---|---|---|---|---|---|
-| <name> | <operation, name, or "missing"> | same, or <...> | same, or <...> | same, or <...> | none, or <...> | <design changed and rows checked again, or change request ID> |
+| Field on the page | Field in the API | Type | Limits | May be empty | Must be sent | Difference | Closed by |
+|---|---|---|---|---|---|---|---|
+| <name> | <operation, name, or "missing"> | same, or <...> | same, or <...> | same, or <...> | no, or yes: value comes from <input, choice, sign-in, address> | none, or <...> | <design changed and rows checked again, or change request ID> |
 
 | # | | Question | By |
 |---|---|---|---|
-| M1 | **B** | Is every field of the page in the table, and every field of its API operations too, used or "not shown: reason"? | P |
+| M1 | **B** | Is every field of the page in the table, and every field of its API operations too, used or "not shown: reason"? Has every field that must be sent a source on the page or in the session, also when it is not shown? | P |
 | M2 | **B** | Is every action of the page an operation of the API, with its errors matched to states of the page? | P |
 | M3 | **B** | Is every difference closed, and were the changed pages checked again? | P |
 
 ## Result
 
 ```text
-Blockers: <number of B rows answered no>   Rows answered no: <list>   Not run: <list>   A3: <yes | open: gap n>
+Blockers: <number of B rows answered no>   Rows answered no: <list>   Not run: <list>   A3: <yes | no | open: gap n>
 Score by AK-CORE.md 14.9: <n> of 100 (pass from 85 with zero blockers)
 Page: <passes | goes back with correction 1 | made again | to the owner>
 Follows AK Default in full: <yes | no | pending: gap n>
@@ -184,4 +184,7 @@ Follows AK Default in full: <yes | no | pending: gap n>
 
 The last line is `yes` only when every row of parts A to F is `yes` or a true `not needed`, and A3 is `yes`. The score cannot replace it. With `open` in A3 the page may pass, and the line says `pending`.
 
-For the whole project one table counts the filled copies: pages, passed, blockers, rows not run, pages that are pending. The page map is finished when every page passes and no row says "not run" without a named reason and an owner decision. The words "follows AK Default in full" are used for a project only when no page is pending.
+For the whole project one table counts the filled copies, one for each page and, in the Desktop and Mobile profiles, for each system: passed, blockers, rows not run, and the last line as three numbers (yes, no, pending).
+
+- The page map is finished when every copy passes, part L passes if PWA is yes, and no row says "not run" without a named reason and an owner decision.
+- The words "follows AK Default in full" are used for a project only when every copy says `yes` in the last line. One `no` or `pending` is enough to leave them out.

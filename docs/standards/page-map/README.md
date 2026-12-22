@@ -106,11 +106,11 @@ Every page of Public Site, Web App and Admin has a laptop view and a phone view.
 | Profile | Views | Checked at | States | Checklist rows that change |
 |---|---|---|---|---|
 | Public Site, Web App, Admin | Laptop and phone | The widths below | All 16 words | None |
-| Mobile | iPhone and Android phone | 360x800, 390x844, 430x932 | All 16 words | Part G "not needed: no laptop view"; H2 compares the two systems |
-| Desktop | Normal window and small window, for macOS and for Windows | 1280x800, 800x600 | All 16 words | G1 and H1 use these sizes; H2 compares the two windows; H4 to H6 and H8 "not needed: no phone" |
-| Messages | Reading pane and phone; push on a locked phone and in the product | 700 px, 390 px | Versions of the content instead of the words ([messages](profiles/messages.md)) | F1 and F2 count the versions; A1 to A4, G2, G3, H2 to H7 "not needed: message" |
+| Mobile | iPhone and Android phone | 360x800, 390x844, 430x932 | All 16 words | Part G "not needed: no laptop view"; H1 uses these sizes; H2 compares the two systems |
+| Desktop | Normal window and small window, for macOS and for Windows | 1280x800, 800x600 | All 16 words | G1 uses 1280x800 and H1 uses 800x600; G4 and G5 become: drag the window from one size to the other, exactly one view is shown and the state stays; H2 compares the two windows; H4 to H6 and H8 "not needed: no phone" |
+| Messages | Reading pane and phone; push on a locked phone and in the product | 700 px, 390 px | Versions of the content instead of the words ([messages](profiles/messages.md)) | F1 and F2 count the versions; G1 uses 700 px and H1 390 px; A3 is "open: gap 2"; A1, A2, A4, G2 to G5 and H2 to H7 "not needed: message" |
 
-A profile never drops a check without its replacement in this table.
+A profile never drops a check without its replacement in this table. Where a prompt or the checklist says "laptop and phone" or names a width, the views and sizes of the profile are meant.
 
 | | Laptop | Phone |
 |---|---|---|
@@ -198,9 +198,9 @@ When the final files arrive, the composition of the pages stays, but every file 
 
 1. Change the slot values and run the AK Default build. It stops on any contrast failure.
 2. Replace the token block, the logo and the provisional note in every page, in the preview and in every mail (new value list). With a build step this is one run. Without one it is done by hand, file by file, from a list of all files.
-3. Search all files for the old checksum, the old values and the word "provisional". Nothing may be found.
-4. Write the new theme checksum into the style lock and into the head of every checklist copy, and the new file checksums next to it.
-5. Answer again on every page: parts B and C, row K1, and J3. Look at the home page again with the client.
+3. Write the new theme checksum into the style lock. Start a new checklist copy for every page with the new checksums; the old copy goes to the archive.
+4. Search the pages, the previews, the mails and the style lock for the old theme checksum, for the token values that really changed, and for the provisional note. Nothing may be found. The archive is not searched.
+5. Answer again on every page, on the new file: parts B, C, E, G and H, and rows F3, J3 and K1. A new logo or typeface can move and wrap everything, so older pictures and measurements prove nothing. The other answers may be copied with the line "taken over from <old checksum>". Look at the home page again with the client.
 
 These wait for `confirmed`: app and maskable icons, start screen, share picture, store material, the logo in mails, and the last contrast run.
 
@@ -225,7 +225,7 @@ adapter       = what this tool needs, added at the end
 
 The state words are the 16 of `AK-CORE.md` 15.9, no others. A page prompt lists all 16: the state with its text, or "not needed" with a reason. The checklist counts them.
 
-Sample data is marked as sample on every page. It contains the long name, the large number, the empty list and the mixed-direction line of `design/ak-default/foundations/09-sample-data.md`, translated to the product. In the design-first order every page has a field list: field, type, limits, may be empty, example. The list is input for the data model. When the API is finished, part M of the [checklist](checklist.md) compares the two in both directions, and `DESIGN_APPROVED` waits until no difference is open.
+Sample data is marked as sample on every page. It contains the long name, the large number, the empty list and the mixed-direction line of `design/ak-default/foundations/09-sample-data.md`, translated to the product. In the design-first order every page has a field list: field, type, limits, may be empty, must be sent, example. "May be empty" and "must be sent" are two questions: a field can be sent and still be empty. The list is input for the data model. When the API is finished, part M of the [checklist](checklist.md) compares the two in both directions, and `DESIGN_APPROVED` waits until no difference is open.
 
 ## 11. Page IDs and profiles
 
@@ -264,5 +264,5 @@ The page map itself holds what the schema has no field for: order of work, brand
 | 7 | Does every critical journey have an unbroken chain of pages? |
 | 8 | Do all pages carry the same token block? |
 | 9 | Has every page a filled [checklist](checklist.md) from someone who did not make it, and is every "open" answer listed? |
-| 10 | If PWA is yes: is part L of the checklist filled for the project? |
+| 10 | If PWA is yes: has part L of the checklist passed for the project? |
 | 11 | In the design-first order: is the owner's assignment of the exception named, has every page a field list, and is part M filled with nothing open before `DESIGN_APPROVED`? |

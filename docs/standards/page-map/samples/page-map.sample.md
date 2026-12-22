@@ -84,13 +84,16 @@ Shell for each role: visitor WEB-00-01, member WEB-00-02. Anchor page: this is t
    person is back here with the same day.
 4. Field list. Source of the shape: API operations of FR-001 and FR-002.
 
-| Field | Type | Limits | May be empty | Example |
-|---|---|---|---|---|
-| name | Text per language | 1 to 80 characters | No | مثقاب لاسلكي / Cordless drill |
-| photo | Picture | One | Yes, then the placeholder | — |
-| what it is for | Text per language | Up to 400 characters | Yes, then the part is left out | للخشب والمعدن / For wood and metal |
-| free days | Day and yes or no | Today to today plus 60 | No | 11 May 2027: free |
-| next free pick-up day | Day from which the whole loan is free | Within the 60 days | Yes, see state empty | 11 May 2027 |
+| Field | Type | Limits | May be empty | Must be sent | Example |
+|---|---|---|---|---|---|
+| name | Text per language | 1 to 80 characters | No | No | مثقاب لاسلكي / Cordless drill |
+| photo | Picture | One | Yes, then the placeholder | No | — |
+| what it is for | Text per language | Up to 400 characters | Yes, then the part is left out | No | للخشب والمعدن / For wood and metal |
+| free days | Day and yes or no | Today to today plus 60 | No | No | 11 May 2027: free |
+| next free pick-up day | Day from which the whole loan is free | Within the 60 days | Yes, see state empty | No | 11 May 2027 |
+| tool | Reference | — | No | Yes: from the address of the page | — |
+| pick-up day | Day | A free pick-up day | No | Yes: chosen in the calendar | 11 May 2027 |
+| member | Reference | — | No | Yes: from the sign-in | — |
 
 5. Laptop: photo and text in the first column, calendar with two months and the summary "Pick up, bring back"
    in the second. The button is under the summary, visible at 1440 by 900.
@@ -154,7 +157,8 @@ Shell for each role: visitor WEB-00-01, member WEB-00-02. Anchor page: this is t
 | WEB-02-02 | Not started | — | All |
 
 PWA list of the project (checklist, part L): L4 hint on WEB-02-02, entry and L5 guide on WEB-04-01; L1 and L3 wait for the
-brand; L6 and L7 on every page of the Web App; L8 in both shells; L9: messages of WEB-04-01. Nothing is proved yet.
+brand; L2 names in both languages, in the file of the web app; L6 and L7 on every page of the Web App; L8 in both
+shells; L9 not needed: the PRD has no push messages. Nothing is proved yet.
 
 Approval: ____________ (owner only)   Date: ______
 ```
