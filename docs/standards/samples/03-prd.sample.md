@@ -10,7 +10,7 @@ Version 1.0 · 1 February 2027 · Owner: project owner · Status: reviewed · Fo
 ## 0. Decision brief
 
 - Two users: members and desk staff. Three platforms: public site, web app (can be installed), admin.
-- First release: shelf, reservation, reminder, desk screen.
+- First release: shelf, reservation, reminder, desk screen, place on the home screen.
 - Left out: store apps (option C), payment, fines.
 - Different from the kernel defaults: nothing.
 - Open: nothing that touches a Must row.
@@ -78,7 +78,7 @@ FEAT-04 Reminder before the due day
 - Does not include: SMS (cost; not in option B).
 - Rules: BR-03.
 - Edge cases: returned or extended before the reminder: none for the old day. No email address, or no
-  confirmed delivery by 18:00: the loan stands on the desk list "Please call".
+  confirmed delivery by 18:00: the loan stands on the desk list "Please call", if the tool is still out.
 - Switch: reminders.enabled
 - Priority: Must@R1
 

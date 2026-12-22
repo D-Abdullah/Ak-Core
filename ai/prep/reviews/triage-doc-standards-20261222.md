@@ -58,3 +58,21 @@ This was the reserve after three Codex rounds, with the whole worktree as input.
 | R4-10 the lock on the member's row can break ARCH-01 | minor | Fixed: MOD-02 owns the memberships |
 
 Not checked by the reviewer: outside sources, the SQL of the ADR sample (its status is `NOT RUN`), legal wording.
+
+## Round 5: fresh Claude reviewer on the change only, `2163e49..3e1bf37`
+
+Result: **PASS**, no blocker, no major, 9 minor. R4-01 to R4-06 and R4-10 closed, R4-07 to R4-09 closed in part. The six cases ACC-01, 03, 19, 20, 21 and 26 were worked out by hand and give the expected results.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| D-01 a return during a network failure is late in the SRS, not in BR-05 | minor | Fixed: "returned" means recorded, in the BRS and in the client file |
+| D-02 memberships without a data row | minor | Fixed: DR-03 and ENT-03 are named as cut |
+| D-03 the offline half of FEAT-06 has no requirement | minor | Fixed: FR-013 |
+| D-04 split cases are not linked | minor | Fixed |
+| D-05 place of the request-key check | minor | Fixed: between rows 2 and 3 |
+| D-06 "is reserved again" sounds automatic | minor | Fixed |
+| D-07 the mobile network is a fact in the TRD and a condition in the client file | minor | Fixed: AS-02 |
+| D-08 three copies of the call-list rule are old | minor | Fixed |
+| D-09 two cases without day or free tool | minor | Fixed |
+
+These last nine corrections are small and were checked by the writer and the validators only, not by another reviewer.

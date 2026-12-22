@@ -101,7 +101,8 @@ BR-04 Not collected means free again
 
 BR-05 Late members wait
 - Statement: A member with a late loan cannot make a new reservation.
-- Words: A loan is late from closing time on its due day until it is returned.
+- Words: A loan is late from closing time on its due day until it is returned. "Returned" means that the return
+  is recorded.
 - Reason: It is the only pressure without fines.
 - Source: Intake answer of 11 January 2027.
 - Example: Due on 10 May, returned on 10 May at 17:30: not late. Not returned at 18:00: late.
@@ -133,6 +134,7 @@ Check for conflicts: BR-01 wins over BR-03. An extension never pushes another me
 | ID | Statement | Owner | Check by | If false |
 |---|---|---|---|---|
 | AS-01 | Nine of ten members have an email address; the desk calls the others | STK-03 | 1 February 2027 | The desk calls more people, and BG-02 is at risk |
+| AS-02 | The client gives the desk tablet mobile data of its own | STK-03 | 19 April 2027 | The desk waits whenever its internet fails |
 
 ## 10. Risks
 

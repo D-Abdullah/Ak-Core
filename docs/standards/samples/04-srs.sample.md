@@ -9,7 +9,7 @@ Version 1.0 · 8 February 2027 · Owner: project owner · Status: reviewed · Fo
 
 ## 0. Decision brief
 
-- In this sample: 11 functional, 3 quality, 3 security rows. Written out: 7 functional; the other 4 follow the pattern.
+- In this sample: 12 functional, 3 quality, 3 security rows. Written out: 7 functional; the other 5 follow the pattern.
   FR-010 is retired and not counted.
 - From the kernel packs without change: sign-in, sessions, roles, audit, jobs, email.
 - Hardest: FR-003 (two members in the same second), FR-007 (a tool that is still out).
@@ -56,14 +56,15 @@ FR-002 Make a reservation
 - Twice: when the same caller sends the same request key for the same tool, day and member again within 24 hours, the API
   checks rows 1 and 2 with the rights of now, then returns the reservation that was made and creates nothing. Rows 3 to 8 are
   not looked at. Only a success is remembered. A refused request is checked again from the start, because its answer may have changed.
-  The same key with another tool, day or member is refused with ERR-REQUEST-KEY and creates nothing.
+  After rows 1 and 2 and before row 3, a remembered key with another tool, day or member is refused with
+  ERR-REQUEST-KEY and creates nothing.
 - At once: see FR-003.
 - Time: workshop time.
 - When it fails: the error of the row that applies. No item and no request key is kept.
 - Trace left: audit entry; receipt by email (FEAT-02); event reservation_made.
-- Verification: test, ACC-02, ACC-04, ACC-16, ACC-18, ACC-20, ACC-21, ACC-24, ACC-25
+- Verification: test, ACC-02, ACC-04, ACC-15, ACC-16, ACC-18, ACC-20, ACC-21, ACC-22, ACC-24, ACC-25
 
-Decision table for FR-002, checked from top to bottom, the first match decides:
+Decision table for FR-002, checked from top to bottom, the first match decides. The request key is looked at between rows 2 and 3:
 
 | Row | Condition | Result |
 |---|---|---|
@@ -101,12 +102,13 @@ FR-005 Not collected
 - Twice: a second run changes nothing. At once: a hand-out that was recorded before 18:00 wins.
 - Time: closing time of that day, workshop time.
 - When it fails: the run is repeated; an alert after 15 minutes. Until it has run, the tool stays held. A desk without
-  a network does not stop the release: a tool that could not be handed out is reserved again (IR-03).
+  a network does not stop the release: the item is released, and nothing is reserved
+  automatically. The member or staff make a new reservation (FR-002, IR-03).
 - Trace left: audit entry; email to the member.
 - Verification: test, ACC-05
 
-(FR-004 cancel, FR-006 extend, FR-009 move the pick-up day and FR-012 put the web app on the home screen (CP-05,
-FEAT-06) follow the same pattern and are cut.)
+(FR-004 cancel, FR-006 extend, FR-009 move the pick-up day, FR-012 put the web app on the home screen and FR-013
+show "My tools" as last seen when offline (both CP-05, FEAT-06) follow the same pattern and are cut.)
 
 FR-010 Loans on paper · Status: retired. It made BR-01 impossible to keep. ACC-12 is retired with it.
 
@@ -164,7 +166,7 @@ A repeated event whose requirement says so under "Twice" (take back) gets the fi
 
 ## 4. Data (part)
 
-Cut: DR-02 reminders with the time of hand-over and the last report (FR-008). The reason of an exception is in the audit entry of the kernel (SEC-02).
+Cut: DR-02 reminders with the time of hand-over and the last report (FR-008); DR-03 memberships with person, account (unique), start and end (SEC-03). The reason of an exception is in the audit entry of the kernel (SEC-02).
 
 DR-01 Item
 
@@ -187,8 +189,8 @@ is removed from all items.
 | ID | Boundary | When it is down |
 |---|---|---|
 | IR-01 | Web app page "Tool" (page map: the tool page) shows FR-001 and starts FR-002 | — |
-| IR-02 | Email service sends receipts and reminders | The reservation stays valid; a receipt is tried again for 24 hours, a reminder until 18:00 of the same day; then the loan stands on the list "Please call" |
-| IR-03 | Admin app on the tablet at the desk, over the network of the workshop or the mobile network | Hand-out and take-back wait; the page says so. The release at closing time runs all the same. A return that waited counts from its record, so it can be late in KPI-01 by the length of the failure |
+| IR-02 | Email service sends receipts and reminders | The reservation stays valid; a receipt is tried again for 24 hours, a reminder until 18:00 of the same day; then FR-008 decides who stands on the list "Please call" |
+| IR-03 | Admin app on the tablet at the desk, over the network of the workshop, or the mobile network if the client gives the tablet one (AS-02) | Hand-out and take-back wait; the page says so. The release at closing time runs all the same. A return that waited counts from its record, so it can be late in KPI-01 by the length of the failure |
 
 ## 6. Quality
 
@@ -207,11 +209,11 @@ SEC-01 Own items only · ASVS 5.0 chapter V8 (authorization) · FEAT-03
 If a member asks for an item of another member, then the API shall answer as if it did not exist. ACC-08
 
 SEC-02 Staff exception · ASVS 5.0 chapter V16 (logging) · BR-02, BR-05
-When staff allow an exception to BR-02 or BR-05, the API shall record who, when, for whom and the reason. ACC-09
+When staff allow an exception to BR-02 or BR-05, the API shall record who, when, for whom and the reason. ACC-09, ACC-22
 
 SEC-03 One membership, one account · ASVS 5.0 chapter V2 (business logic) · PRD, abuse case of the reservation journey
 The API shall accept reservations only for an account that is linked to an active membership, and a membership shall have
-one account. So BR-02 cannot be passed with a second account. ACC-15
+one account. So BR-02 cannot be passed with a second account. ACC-15, ACC-23
 
 Permission matrix (part):
 
@@ -225,19 +227,20 @@ Permission matrix (part):
 
 ## 12. Acceptance and errors
 
-Data set "May": today is 1 May 2027, 10:00. The desk is open every day in May. Member A holds the drill from 3 to 10 May.
+Data set "May": today is 1 May 2027, 10:00. The desk is open every day in May. The saw is free on every day. Member A holds the drill from 3 to 10 May.
 Member B has two open items. Member C has three and leads a course. Member D has none. Nobody is late.
+ACC-22 was split from ACC-09, ACC-23 from ACC-15, ACC-24 and ACC-25 from ACC-16. ACC-06 is not used.
 
 | ID | Proves | Given | When | Then |
 |---|---|---|---|---|
 | ACC-01 | FR-001 | Data set May | a visitor asks for the free days of the drill | 3 to 10 May are taken; 2 May is free but not a pick-up day; the next pick-up day is 11 May; the answer holds no member |
 | ACC-02 | FR-002 | Data set May | B reserves the drill from 11 May | B has a reservation with due day 18 May and three open items |
-| ACC-03 | FR-003 | Data set May, saw is free | B and D reserve the saw from 11 May in the same moment, 100 times with new data | each time exactly one reservation exists and the other answer is ERR-RSV-TAKEN with 19 May |
+| ACC-03 | FR-003 | Data set May | B and D reserve the saw from 11 May in the same moment, 100 times with new data | each time exactly one reservation exists and the other answer is ERR-RSV-TAKEN with 19 May |
 | ACC-04 | FR-002 row 7 | Data set May | C reserves the saw, staff recorded no exception | ERR-RSV-LIMIT, still three open items |
 | ACC-05 | FR-005 | A reservation for 3 May, not collected | it is 18:05 on 3 May | its state is released and 4 May is free |
 | ACC-07 | FR-007 | A has not returned the drill, it is 9:00 on 11 May | a member asks for the free days | 11 May is taken |
 | ACC-08 | SEC-01 | Data set May | B asks for the item of A | the same answer as for an unknown item |
-| ACC-09 | SEC-02 | Data set May | staff reserve a fourth item for C with the reason "course" | it exists; the audit entry holds staff, time, member and reason |
+| ACC-09 | SEC-02 | Data set May | staff reserve the saw from 11 May as a fourth item for C, with the reason "course" | it exists; the audit entry holds staff, time, member and reason |
 | ACC-10 | FR-008 | A has an email address and the drill is due on 10 May | it is 9:00 on 9 May | one reminder is handed to the email service |
 | ACC-11 | FR-008 | As ACC-10, A has no email address | it is 9:00 on 9 May | no email; the loan stands on the list "Please call" |
 | ACC-12 | FR-010 | retired | | |
@@ -247,13 +250,13 @@ Member B has two open items. Member C has three and leads a course. Member D has
 | ACC-16 | FR-002 row 1 | Data set May | a visitor reserves the saw | ERR-SIGN-IN |
 | ACC-17 | FR-008 | As ACC-10; the email service took the reminder at 9:00 and reported nothing since | it is 18:00 on 9 May | the loan stands on the list "Please call" |
 | ACC-18 | FR-002 row 2, "Twice" | Staff member S reserved the saw for D with key 1. S is no longer staff and has no membership | S sends the same request with key 1 again | ERR-RSV-NOT-ALLOWED; the reservation stays |
-| ACC-19 | FR-001, closing time | Data set May, but it is 18:05; the saw is free | a visitor asks for the free days of the saw | 1 May is no pick-up day; the next pick-up day is 2 May |
+| ACC-19 | FR-001, closing time | Data set May, but it is 18:05 | a visitor asks for the free days of the saw | 1 May is no pick-up day; the next pick-up day is 2 May |
 | ACC-20 | FR-002, "Twice" | B reserved the drill from 11 May with key 2, one hour ago | B sends the same request with key 2 again | the same reservation with the same ID; still three open items; no second receipt |
 | ACC-21 | FR-002, "Twice" | As ACC-20 | B sends key 2 for the saw | ERR-REQUEST-KEY; nothing new exists |
 | ACC-22 | SEC-02, FR-002 row 7 | C has five open items | staff reserve a sixth item for C with the reason "course" | ERR-RSV-LIMIT |
 | ACC-23 | SEC-03 | A's membership has an account | a second account is opened for the same membership | it is refused |
-| ACC-24 | FR-002 row 2 | Data set May | B reserves the saw for D | ERR-RSV-NOT-ALLOWED |
-| ACC-25 | FR-002 rows 2 and 9 | Data set May | the manager reserves the saw for D | the reservation is made for D |
+| ACC-24 | FR-002 row 2 | Data set May | B reserves the saw from 11 May for D | ERR-RSV-NOT-ALLOWED |
+| ACC-25 | FR-002 rows 2 and 9 | Data set May | the manager reserves the saw from 11 May for D | the reservation is made for D |
 | ACC-26 | FR-008 | As ACC-10; the reminder bounced and A returned the drill at 14:00 on 9 May | it is 18:00 on 9 May | the loan is not on the list "Please call" |
 
 Errors (part). Every text exists in Arabic and English:

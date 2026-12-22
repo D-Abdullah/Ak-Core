@@ -60,7 +60,7 @@ in drafts are provisional until Example Workshop confirms them (see "What we nee
 | two members reserve the same tool in the same second? | One gets it. The other sees at once that it is taken, with the next day it can be picked up, or that there is no later one in the next 60 days |
 | a member does not come? | The tool is free again when the desk closes that day |
 | a tool is still out when the next member's day comes? | The next member is told that morning and can choose another tool or day |
-| the internet at the desk fails? | The tablet uses its mobile network, if you gave it one (see "What we need from you"). Without any network, handing out and taking back wait until one of them works again |
+| the internet at the desk fails? | The tablet uses its mobile network, if you gave it one (see "What we need from you"). Without any network, handing out and taking back wait until one of them works again. A return counts from the moment it is recorded |
 | a tool breaks? | Staff take it off the shelf. Members with a reservation are told |
 | a member wants to leave? | The account is deleted on request, once all tools are back |
 

@@ -43,7 +43,7 @@ The email service is the only outside system (IR-02).
 | K09 Localization | Languages, translated content | CON-02 |
 | K10 Files & Media | Tool photos | FEAT-01 |
 | K11 Notifications | Emails, tries, templates | FEAT-04, IR-02 |
-| K15 Realtime, Web Push & PWA | Installation, offline page | FR-012 |
+| K15 Realtime, Web Push & PWA | Installation, offline page | FR-012, FR-013 |
 
 Core kernel modules are on by default and are not listed. MOD-02 asks MOD-01 "is this tool on the shelf?" through
 its public interface and never reads its tables (ARCH-01).
@@ -66,7 +66,9 @@ Failing branch: if the connection breaks after step 4, the app sends the same re
 reservation that was made, after sign-in and rights are checked again. The loser is checked again from the start, because a refusal is not remembered. The request key
 is stored in the same transaction as the item, with caller, tool, day and member.
 
-## 7. Data
+## 7. Data (part)
+
+Cut: ENT-03 memberships · owner MOD-02 · from DR-03, one account for each membership (unique).
 
 ENT-02 items · owner MOD-02 · from DR-01
 
@@ -110,13 +112,13 @@ Growth: 1,200 loans a month in the busy case is 43,200 items in three years. No 
 |---|---|---|
 | Public site | On the server, for search engines | Not installed |
 | Web app | In the browser after sign-in | Can be installed. Offline shows "My tools" as last seen, with the time, and no button that needs the network |
-| Admin | In the browser | Needs the network. The tablet has a second way, the mobile network; without both, handing out and taking back wait (IR-03) |
+| Admin | In the browser | Needs the network. The tablet has a second way if the client gives it mobile data (AS-02); without any network, handing out and taking back wait (IR-03) |
 
 ## 11. Outside services
 
 | Service | Time limit | Tries | When it is down | Way out |
 |---|---|---|---|---|
-| Email | 5 seconds | Growing pauses: a receipt for 24 hours, a reminder until 18:00 of the same day; delivery reports are read until then | Reservation stays valid; a reminder without the report "delivered" goes to the list "Please call" | Another adapter of K11 |
+| Email | 5 seconds | Growing pauses: a receipt for 24 hours, a reminder until 18:00 of the same day; delivery reports are read until then | Reservation stays valid; a reminder without the report "delivered" goes to the list "Please call", as FR-008 says | Another adapter of K11 |
 
 ## 13. Performance
 
@@ -172,7 +174,7 @@ Not used in the product.
 | FR-011 | MOD-02 | ENT-02 | API-04 | TST-02 |
 | SEC-01 | MOD-02 | ENT-02 | API-03 | TST-02 |
 | SEC-02 | MOD-02, K13 audit | — | API-02 | TST-02 |
-| SEC-03 | MOD-02, accounts of the kernel | — | API-02 | TST-02 |
+| SEC-03 | MOD-02, accounts of the kernel | ENT-03 | API-02; opening an account is an operation of the kernel | TST-02 |
 | NFR-01 | MOD-02 | — | API-02 | TST-06 |
 
 Approval of the architecture: ____________ (owner only)   Date: ______
