@@ -32,4 +32,4 @@ Short task or details sliding up from the bottom; primary action within thumb re
 **Do:** Keep content above the home indicator.  
 **Don't:** Sheet on sheet.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--color-bg-overlay`, `--color-border-overlay`, `--color-border-strong`, `--color-text-primary`, `--elevation-dialog`, `--motion-duration-exit`, `--motion-easing-exit`, `--radius-dialog`, `--radius-pill`, `--size-grabber`, `--space-4`, `--space-8`, `--space-inline-sm`, `--space-inset-md`, `--space-stack-sm`, `--space-stack-xs`, `--z-modal`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--color-bg-overlay`, `--color-border-overlay`, `--color-border-strong`, `--color-text-primary`, `--elevation-dialog`, `--motion-duration-exit`, `--motion-easing-exit`, `--radius-dialog`, `--radius-pill`, `--size-grabber`, `--space-32`, `--space-4`, `--space-8`, `--space-inline-sm`, `--space-inset-md`, `--space-stack-sm`, `--space-stack-xs`, `--z-modal`

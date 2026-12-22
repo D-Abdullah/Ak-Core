@@ -24,6 +24,7 @@ Non-modal panel anchored to its trigger, for short content and a few controls.
 | --- | --- |
 | open | Overlay surface; focus moves in. |
 | flip | Flips when it does not fit. |
+| low screen | When it fits on no side, it takes the height of the screen and scrolls. |
 
 **Accessibility** — Role: dialog (non-modal) Keyboard: Escape closes and returns focus; Tab leaves and closes. Screen reader: Title announced on open.
 

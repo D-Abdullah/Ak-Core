@@ -419,7 +419,7 @@ export const DOCS: Record<string, Doc> = {
     what: 'Non-modal panel anchored to its trigger, for short content and a few controls.', use: 'Share link, quick settings, filter panel.', avoid: 'Long forms (Dialog/page); plain hints (Tooltip).',
     variants: [['default', 'Title, content, actions.']],
     props: [['popover + anchor', '', 'Native where supported; CDK overlay fallback.'], ['role="dialog" aria-labelledby', '', ''], ['aria-expanded / aria-controls', 'trigger', '']],
-    states: [['open', 'Overlay surface; focus moves in.'], ['flip', 'Flips when it does not fit.']],
+    states: [['open', 'Overlay surface; focus moves in.'], ['flip', 'Flips when it does not fit.'], ['low screen', 'When it fits on no side, it takes the height of the screen and scrolls.']],
     role: 'dialog (non-modal)', keyboard: 'Escape closes and returns focus; Tab leaves and closes.', sr: 'Title announced on open.',
     dos: ['Keep it under ~5 controls.'], donts: ['Popover inside popover.'], cls: ['.ak-popover'],
   },

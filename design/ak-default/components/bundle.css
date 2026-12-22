@@ -285,7 +285,7 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-dialog::backdrop { background: var(--color-scrim); }
 .ak-dialog__header { display: flex; align-items: flex-start; gap: var(--space-inline-md); padding: var(--space-inset-lg) var(--space-inset-lg) var(--space-stack-sm); }
 .ak-dialog__header > :first-child { flex: 1; margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
-.ak-dialog__body { padding-inline: var(--space-inset-lg); padding-block-end: var(--space-inset-lg); overflow: auto; display: grid; gap: var(--space-stack-md); min-block-size: var(--space-24); } /* 1.0.1: with its padding the body keeps 48 px on a very low screen; without a minimum it shrank to nothing and its text was out of reach */
+.ak-dialog__body { padding-inline: var(--space-inset-lg); padding-block-end: var(--space-inset-lg); overflow: auto; display: grid; gap: var(--space-stack-md); min-block-size: calc(var(--font-size-body-md) * 1.5); } /* 1.0.1: with its padding the body keeps 48 px on a very low screen, and one line at 200% text size; without a minimum it shrank to nothing and its text was out of reach */
 .ak-dialog__body > * { min-inline-size: 0; }
 .ak-dialog__body > p { margin: 0; color: var(--color-text-secondary); }
 /* 1.0.1: the ring of a scrolling body that is a tab stop is inside, because .ak-dialog, .ak-sidepanel and .ak-drawer clip it outside. An outline and not an inset shadow: scrollbar and content cover the shadow. Forced colours keep the offset */
@@ -583,12 +583,12 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 
 /* ── Command palette ── */
 .ak-palette { inline-size: min(100% - var(--space-32), var(--size-palette)); padding: 0; display: flex; flex-direction: column; max-block-size: min(100% - var(--space-64), calc(var(--size-dialog-lg) - var(--space-80)));
-  background: var(--color-bg-overlay); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-overlay); border-radius: var(--radius-dialog); box-shadow: var(--elevation-palette); overflow: hidden; }
+  background: var(--color-bg-overlay); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-overlay); border-radius: var(--radius-dialog); box-shadow: var(--elevation-palette); overflow: auto; } /* 1.0.1: scrolls as .ak-dialog does */
 .ak-palette::backdrop { background: var(--color-scrim); }
 .ak-palette__input { display: flex; align-items: center; gap: var(--space-inline-sm); padding-inline: var(--space-inset-md); min-block-size: calc(var(--density-control-height) + var(--space-8)); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
 .ak-palette__input > .ak-icon { color: var(--color-text-muted); }
 .ak-palette__input > input { all: unset; flex: 1; min-inline-size: 0; font-family: var(--font-text); font-size: var(--font-size-body-lg); }
-.ak-palette__list { flex: 1; overflow: auto; margin: 0; padding: var(--space-4); list-style: none; }
+.ak-palette__list { flex: 1; overflow: auto; margin: 0; padding: var(--space-4); list-style: none; min-block-size: var(--space-64); } /* 1.0.1: as in .ak-dialog__body */
 .ak-palette__sub { margin: 0; padding: 0; list-style: none; }
 .ak-palette__group { display: block; padding: var(--space-8) var(--space-inset-sm) var(--space-4); color: var(--color-text-muted); }
 .ak-palette__foot { display: flex; flex-wrap: wrap; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); color: var(--color-text-muted); background: var(--color-bg-surface); }
@@ -755,7 +755,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-popover__head > :first-child { min-inline-size: 0; overflow-wrap: anywhere; } /* round 1 (D-10, DD-02): a long title wraps instead of pushing the close button out */
 .ak-popover__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-popover__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); }
-@supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }
+@supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline, --ak-fit; } }
 
 /* ── Filters ── */
 .ak-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
@@ -1385,6 +1385,13 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-filterbar > .ak-chip { min-block-size: max(var(--space-24), var(--ak-hit, 0px), min(calc(var(--ak-hit, 0px) * 1000), var(--density-control-height))); }
 :is(.ak-popover, .ak-filterpanel) { box-sizing: border-box; max-inline-size: 100%; }
 :is(.ak-popover, .ak-filterpanel)[popover] { max-inline-size: calc(100% - var(--space-32)); } /* top layer: 100% is the viewport (no raw vw, round 1 DT-03) */
+/* 1.0.1: a popover that is taller than the screen, or than the room on every side of its trigger, uses the height of the screen and scrolls; before, its end was out of reach.
+   It is the last fallback and no plain limit, because with a limit in % an anchored popover always fits on its first side and never flips. It limits the width too: a fallback
+   counts only when it fits in both directions, and a menu is 330 px wide. A sheet has no trigger to flip around, so it has the plain limit */
+@position-try --ak-fit { position-area: span-all; margin: 0; min-inline-size: 0; max-inline-size: calc(100% - var(--space-32)); max-block-size: calc(100% - var(--space-32)); }
+:is(.ak-menu, .ak-calpop, .ak-listbox)[popover] { position-try-fallbacks: --ak-fit; }
+:is(.ak-sheet, .ak-actionsheet)[popover] { max-block-size: calc(100% - var(--space-32)); }
+@supports not (position-try-fallbacks: --ak-fit) { :is(.ak-menu, .ak-popover, .ak-calpop, .ak-listbox)[popover] { max-block-size: calc(100% - var(--space-32)); } :is(.ak-menu, .ak-listbox)[popover] { min-inline-size: min(var(--size-popover), 100% - var(--space-32)); max-inline-size: calc(100% - var(--space-32)); } } /* browsers without anchor positioning: nothing flips there, 100% is the viewport */
 @media (max-width: 479px) { .ak-calpop { inline-size: 100%; padding-inline: 0; } .ak-cal { inline-size: 100%; border-spacing: 0 var(--space-2); } } /* D-10 round-3 review fixes (DD3-04): on phones the seven days use the full popover width, so each stays a 44 px target at 360 px */
 .ak-control > select { flex: 1 1 auto; inline-size: auto; }
 .ak-shell:not(.ak-shell--admin) { grid-template-columns: minmax(0, 1fr); }
@@ -1463,6 +1470,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 @media (forced-colors: active) { .ak-tabbar__item[aria-current="page"]::before { background: Highlight; } }
 /* Scrim behind non-native dialogs (Angular CDK backdrop, sheets in web views); native <dialog> uses ::backdrop (round 8, D-45) */
 .ak-scrim { background: var(--color-scrim); }
+/* 1.0.1: a dialog in the container of the Angular CDK, which has no height of its own: the limits of .ak-dialog in % had no effect there. Placed as the browser places a native modal dialog, 100% is the viewport */
+.cdk-dialog-container > .ak-dialog { position: fixed; inset: 0; margin: auto; block-size: fit-content; }
 /* ── Round 1 (D-10) — forced colours: focus and current/selected cues that do not rely on box-shadow, background or weight ── */
 @media (forced-colors: active) {
   .ak-menuitem:is(:focus-visible, [data-ak-state="focus"]) { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); } /* P2-03: the inset box-shadow ring is dropped in forced colours */

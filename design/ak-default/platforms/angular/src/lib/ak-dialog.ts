@@ -17,7 +17,7 @@ export interface AkConfirmData {
   destructive?: boolean;
 }
 
-/** Confirmation dialog (ui-ux-dialog): role=alertdialog, initial focus on the SAFE action, Escape closes, focus returns to the trigger (see AkDialogs.confirm). */
+/** Confirmation dialog (ui-ux-dialog): role=alertdialog, initial focus on the SAFE action, Escape closes, focus returns to the trigger (see AkDialogs.confirm). On a low screen the body scrolls, so it is a named tab stop (1.0.1). */
 @Component({
   selector: 'ak-confirm-dialog',
   imports: [AkButton],
@@ -25,7 +25,7 @@ export interface AkConfirmData {
   host: { class: 'ak-dialog', 'data-size': 'sm' }, // role, aria-modal and the name live on the CDK container (one alertdialog, round 8 T-25)
   template: `
     <div class="ak-dialog__header"><h2 class="heading-md" [id]="titleId">{{ data.title }}</h2></div>
-    <div class="ak-dialog__body body-md"><p [id]="bodyId">{{ data.consequence }}</p></div>
+    <div class="ak-dialog__body body-md" tabindex="0" role="region" [attr.aria-labelledby]="titleId"><p [id]="bodyId">{{ data.consequence }}</p></div>
     <div class="ak-dialog__footer">
       <button akButton [variant]="data.destructive === false ? 'primary' : 'destructive'" type="button" (pressed)="ref.close(true)">{{ data.confirmLabel }}</button>
       <button akButton variant="secondary" cdkFocusInitial type="button" (pressed)="ref.close(false)">{{ data.cancelLabel }}</button>
