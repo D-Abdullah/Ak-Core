@@ -25,7 +25,7 @@ allow() { [[ "$(decide Bash "$1")" == allow ]]; }
 none() { [[ "$(decide "${2:-Bash}" "$1")" == none ]]; }
 
 chk "allow: Codex review adapter" allow 'tooling/agents/run-codex-review.sh diff 945f3d4 "scope text"'
-chk "allow: Codex review adapter, path mode" allow 'tooling/agents/run-codex-review.sh path AK-CORE.md "scope"'
+chk "allow: Codex review adapter, path mode" allow 'tooling/agents/run-codex-review.sh path docs/spec/AK-CORE.md "scope"'
 chk "deny: push of the run branch (local only)" none "git push origin $BR"
 chk "deny: push -u of the run branch (local only)" none "git push -u origin $BR"
 chk "deny: draft-PR wrapper (owner tool)" none 'tooling/agents/open-draft-pr.sh'

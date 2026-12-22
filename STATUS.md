@@ -169,5 +169,5 @@ announced to the owner at once (D-RD-528).
 | `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` | Open AK Default issues |
 | `ai/prep/PROBLEM-REGISTER.md` | Every failed item and review finding of the setup work |
 | `docs/research/` | R&D decisions, conflicts, proposed change requests |
-| `AK-Core-Master-Implementation-Plan.md` | The order of work, phases, stages AK0 to AK9 and their gates, tasks, forecast and readiness list |
+| `docs/spec/AK-Core-Master-Implementation-Plan.md` | The order of work, phases, stages AK0 to AK9 and their gates, tasks, forecast and readiness list |
 | `CHANGELOG.md` | What changed in the repository |

@@ -4,7 +4,7 @@
 # Generated files are never edited by hand; change the Master Prompt and re-run.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-SRC=AK-Core-Master-Prompt.md
+SRC=docs/spec/AK-Core-Master-Prompt.md
 ids=("$@"); [[ ${#ids[@]} -eq 0 ]] && ids=(P21)
 mkdir -p agent-kit/prompts
 for id in "${ids[@]}"; do
