@@ -46,6 +46,17 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 
 ### Start here (next session)
 
+**Now: plan tasks B4.1 and B4.2, brought forward by the owner on 2026-12-22 (PD-120).** Nothing else in the plan moves.
+
+| Part | Branch | State |
+|---|---|---|
+| CR-037, the change of the plan | `agent/claude/cr-037`, on top of pull request #18 | `PROPOSED`; the owner approves the text |
+| B4.1, standards for client file, BRS, PRD, SRS, TRD and ADR | `agent/claude/doc-standards`, from `main`, new files only | In work |
+| B4.2, Page Map standard | `agent/claude/page-map-standard`, from `main`, new files only | In work |
+
+**AS.1 (guards of CR-036) is parked:** local branch `agent/claude/as1-guards`, safe point `59f05b9`, not pushed, not reviewed after its fixes.
+What is done, left and not run is in `STATUS.md` and `ai/prep/as1/WIP.md` on that branch. Its patches are not to be applied.
+
 Phase A is being executed. Read in this order: this file, then `ai/prep/HANDOFF.md` ("Current state").
 
 **The agent works on without a stop at each question (PD-114).** State on 2026-12-22. All branches are local worktrees under `.claude/worktrees/`; what is pushed is in section 5.
@@ -58,7 +69,7 @@ Phase A is being executed. Read in this order: this file, then `ai/prep/HANDOFF.
 | 4 | AK Default 1.0.1 | `agent/claude/ak-default-1.0.1` @ `45ab16c` | Review round 4: no major open. The full gate passed on `703b9ff` (12 of 12 steps, 112 cards), and all negative tests passed on `4f4f7d1`; both are stored on that branch. Not approved and not released | The owner reviews its pull request, merges it after 3, and approves the release or not (A3.8) |
 | 5 | Moves of CR-029 | New local branch on top of 3 | Not started | Wait for 2; merge commit, never squash |
 | 6 | CR-035 | `agent/claude/early-starter-batch` @ `1258a52` (local) | **Parked (PD-116):** the review failed again with 7 majors, six of them in the test runner. Open fixes: `ai/prep/evidence/starter-batch/review-round1.md` there, last section | Nothing until the owner agrees to one more attempt |
-| 7 | CR-036 build and test | New local branch | Not started | Local preparation inside AK-Core only. What needs the moves or CR-035 waits |
+| 7 | CR-036 build and test | `agent/claude/as1-guards` @ `59f05b9` (local) | AS.1 parked in the fixes of review round 1 | After B4.1 and B4.2, inside AK-Core only. What needs the moves or CR-035 waits |
 
 ### Next steps, in the owner's order (PD-105)
 
@@ -79,8 +90,8 @@ Nothing in the R&D is applied to the specification before its change request is 
 |---|---|---|---|
 | 1 | Agent setup closed: global and project Claude Code and Codex configuration | **Closed** on 2026-12-19 03:41Z by the owner's merge of pull request 7 | Pull requests 3 and 7 merged. Validator `fails=0` on the owner's machine (2026-12-19 01:04Z). Codex rounds 3-6: 10, 10, 9, 6 findings; all fixed or recorded (triage files in `ai/prep/reviews/`). Real unattended runs locked (CR-SD-09 4.2b). Left open with records: BLK-002, PRB-SD-030, CONFLICT-SD-07 (plan phase A2). |
 | 2 | AK Default closed completely | Not started (no longer paused: step 1 is closed); it follows the tidy and the settings confirmation in the owner's order of 2026-12-19 | 1.0.0 released on 2026-12-14 (tag `ak-default-v1.0.0`). Open for 1.0.1: K-01, K-02, K-04, K-06, K-07. Version 2.0 is decided in the R&D (round R2-34) and follows 1.0.1 inside Phase A (owner decision PD-022, which replaces PD-019). |
-| 3 | Standards for the foundational documents (BRS, PRD, SRS, TRD, client file, ADRs) | Not started | Decisions exist in the R&D (rounds R2-01, R2-02, R2-31). Scheduled in plan phase B, batch 4 (task B4.1). |
-| 4 | Page-map prompt standards and a master prompt per platform | Not started | Decisions exist in the R&D (rounds R2-05, R2-06, R2-07). Scheduled in plan phase B, batch 4 (task B4.2). |
+| 3 | Standards for the foundational documents (BRS, PRD, SRS, TRD, client file, ADRs) | In work | Brought forward by the owner (PD-120, CR-037). Decisions exist in the R&D (rounds R2-01, R2-02, R2-31). Task B4.1; the specification text follows in phase B, batch 4. |
+| 4 | Page-map prompt standards and a master prompt per platform | In work | Brought forward by the owner (PD-120, CR-037). Decisions exist in the R&D (rounds R2-05, R2-06, R2-07). Task B4.2; the specification text follows in phase B, batch 4. |
 | 5 | Master implementation plan finalised, then AK-Core is built (AK0 to AK9) | Plan 3.0.1 in force on `main` (CR-028 and CR-030, merged by the owner); version 3.0.2 with the text of CR-035 comes with this pull request; build not started | The committed duration follows at checkpoint CP-5, after the R&D change requests are approved (plan section 13). |
 
 ### Later work named by the owner on 2026-12-22 (PD-106)
@@ -135,6 +146,8 @@ Both are `PLANNED`; the order of work above does not change. For the AI setup on
 | The one that holds this file (`agent/claude/owner-decisions`) | Decisions and state (PD-097 without its second and third commit: PD-117, PD-119) | Waits for the owner's review and merge |
 | Branch `agent/claude/ak-default-1.0.1` | Release candidate 1.0.1 | Review, full gate and negative tests are done. It follows the first one and is merged after it |
 | Branch `agent/claude/cr-036` | The approved change request CR-036 (text only, PD-107 to PD-112). Nothing is built | It contains the first one, so it is merged after it |
+| Branch `agent/claude/cr-037` | Change request CR-037 and this status. Text only | In work. It contains #18, so it is merged after it |
+| Branches `agent/claude/doc-standards` and `agent/claude/page-map-standard` | B4.1 and B4.2, new files under `docs/standards/` | In work. They depend on no open pull request |
 
 Pull requests 3 to 15 are merged. The live list is on GitHub; a waiting pull request is also
 announced to the owner at once (D-RD-528).
