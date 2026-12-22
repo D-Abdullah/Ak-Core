@@ -6,7 +6,7 @@
 | Title | For the first client project only, the client picks a home page style and reviews the full UI/UX with mock data before the backend is built; the project runs in parallel with AK-Core |
 | Date | 2026-12-22 |
 | Author (agent) | Claude Code (Phase A) |
-| Status | Approved by the owner on 2026-12-22: option a, with the limit on client demos in all other projects and with one addition of his own, the parallel start (limit 8) (PD-123, PD-127). The diffs are not applied yet |
+| Status | Approved by the owner on 2026-12-22: option a, with the limit on client demos in all other projects and with one addition of his own, the parallel start (limit 8) (PD-123, PD-127). The diffs are applied on the paths after CR-029 (plan version 3.0.3), in force once the owner merges them. The patch for `AGENTS.md` waits for the owner |
 | Class | process + spec-text |
 | Sources | Owner messages of 2026-12-22 (PD-123, PD-127); D-RD-320, MP-D-05 and PD-032 (start of client projects); D-RD-163, D-RD-164, D-RD-403 (CONFLICT-RD-30), CONFLICT-RD-12; `AK-CORE.md` 2.2; `AGENTS.md` rule 1 |
 | Impacted IDs | BR-02 (its exception column points to 2.2); `AK-CORE.md` 2.2; `AGENTS.md` rule 1 (owner patch); plan, MP-D-05 and section 17. Not changed: P1, FR-028, the transition map of 26.1 and prompt P11, because the design track still starts at `DATA_FROZEN`. D-RD-163 and D-RD-320 stay as they are |
@@ -100,6 +100,8 @@ The register rows of D-RD-163 and D-RD-320 get no edit; CR-RD-07 cites this requ
 
 > A client preview before `DATA_FROZEN` is allowed for one project only, under `AK-CORE.md` 2.2, "Exception for one project": it needs an open entry of the owner (CR-038).
 
+The patch is `docs/change-requests/CR-038-owner.patch`. It has one more sentence, at the end of rule 10, because the owner decided it on the same day (PD-130): "Arabic sentences are allowed in test data and samples only." It touches no line of `CR-029-owner.patch`, so the order of the two does not matter.
+
 ## 5. Impact
 
 | Area | Effect |
@@ -134,7 +136,7 @@ Rollback: the owner closes the entry and the project goes back to the normal ord
 
 ## 8. Verification
 
-After the diff is applied: `node tooling/validators/check-references.mjs` reports no broken link, `grep -n CR-038 AK-CORE.md` shows one line in 2.2, the exception column of BR-02 names 2.2, `grep -n CR-038 AK-Core-Master-Implementation-Plan.md` shows MP-D-05 and section 17, and after the owner's patch `grep -n CR-038 AGENTS.md` shows one line in rule 1.
+After the diff is applied: `node tooling/validators/check-references.mjs` reports no broken link, `grep -n CR-038 docs/spec/core/part-02-lifecycle.md` shows one line in 2.2, the exception column of BR-02 names 2.2, `grep -n CR-038 docs/spec/AK-Core-Master-Implementation-Plan.md` shows the header, MP-D-05 and section 17, and after the owner's patch `grep -n CR-038 AGENTS.md` shows one line in rule 1.
 
 ## 9. Decision of the owner
 

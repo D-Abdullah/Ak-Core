@@ -1,0 +1,13 @@
+diff --git a/AGENTS.md b/AGENTS.md
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -35,3 +35,3 @@
+ 
+-1. **Backend and data first.** The design track starts only after `DATA_FROZEN`. `FRONTEND_PLAN` needs `BACKEND_REVIEWED` and `DESIGN_APPROVED`. This governs product design work; maintaining the AK Default design system (`design/ak-default/`, a kernel asset) is not design-track work.
++1. **Backend and data first.** The design track starts only after `DATA_FROZEN`. `FRONTEND_PLAN` needs `BACKEND_REVIEWED` and `DESIGN_APPROVED`. This governs product design work; maintaining the AK Default design system (`design/ak-default/`, a kernel asset) is not design-track work. A client preview before `DATA_FROZEN` is allowed for one project only, under `AK-CORE.md` 2.2, "Exception for one project": it needs an open entry of the owner (CR-038).
+ 2. **Writer ≠ reviewer.** Every significant change gets an independent review before merge.
+@@ -44,3 +44,3 @@
+ 9. **Git.** Never push to `main` or force-push. Use branches `agent/<agent>/<task-id>`, Conventional Commits and PRs with what/why/how-verified.
+-10. **Language.** All repository content is English.
++10. **Language.** All repository content is English. Arabic sentences are allowed in test data and samples only (PD-130).
+ 

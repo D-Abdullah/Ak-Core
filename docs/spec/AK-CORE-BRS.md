@@ -149,7 +149,7 @@ Capability packs (`AK-CORE.md` Part 10): multi-tenancy activation, booking, tick
 | ID | Rule | Example | Exception |
 |---|---|---|---|
 | BR-01 | AK-Core stays project-agnostic and market-neutral; nothing specific to a client project is stored in AK-Core | A payment adapter is generic; a client's price list is not | None |
-| BR-02 | Backend and data first: no production UI work (`FRONTEND_PLAN` onward) before `BACKEND_REVIEWED` (owner-approved `BACKEND_VERIFIED`) and `DESIGN_APPROVED`; design work starts once the data model is frozen | Design track runs in parallel with backend build after `DATA_FROZEN` | Static, clearly-marked non-production prototypes for client demos |
+| BR-02 | Backend and data first: no production UI work (`FRONTEND_PLAN` onward) before `BACKEND_REVIEWED` (owner-approved `BACKEND_VERIFIED`) and `DESIGN_APPROVED`; design work starts once the data model is frozen | Design track runs in parallel with backend build after `DATA_FROZEN` | Static, clearly-marked non-production prototypes for client demos, with the content that `AK-CORE.md` 2.2 allows |
 | BR-03 | Every significant change is reviewed by a different agent or human than its author | Codex reviews a Claude Code backend diff | Trivial formatting changes |
 | BR-04 | Nothing is "done" without stored evidence | Test report saved under `ai/evidence/` | None |
 | BR-05 | The owner approves at the end of every phase, at design approval and before production | Phase summary presented inside Claude Code | Data-model freeze is automated with two independent reviews |
