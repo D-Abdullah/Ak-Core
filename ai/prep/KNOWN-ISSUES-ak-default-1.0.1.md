@@ -2,8 +2,8 @@
 
 Update 2026-12-22: the owner approved the release of 1.0.1 (A3.8, PD-131). The full gate passed again on the release commit `72360b6` (`ai/prep/evidence/ds-1.0.1/release-gate/SUMMARY.txt`); the owner signs the tag and publishes.
 
-Update 2026-12-20 (plan phase A3): the Status column shows the state in the 1.0.1 release candidate. The candidate waits for the full gate, the
-independent reviews and the owner. The rest of the text is as the owner approved it.
+Update 2026-12-20 (plan phase A3): the Status column shows the state in the 1.0.1 release candidate of that day. Its gate, its reviews and the approval
+followed on 2026-12-22, see the line above. The rest of the text is as the owner approved it.
 
 Status: owner-approved on 2026-12-14 (PD-016 in `ai/prep/DECISIONS.md`). The release bar is "no critical/high finding open; lower findings recorded here".
 The owner's words (relayed verbatim, 14:49:57Z): "أيوه موافق. طبعا كل حاجة لازم تبقى متسجلة، لو في أي أخطاء لازم تبقى متسجلة،

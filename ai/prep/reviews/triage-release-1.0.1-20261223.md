@@ -19,3 +19,29 @@ notes and the records.
 The writer found one more while testing: `"$C:design"` means something else in `zsh`, so the block failed there. It is now `"${C}:design"`.
 
 Proof: `ai/prep/evidence/ds-1.0.1/release/owner-steps-test.log`, 13 cases in `bash` and the same 13 in `zsh`, with a local stand-in for GitHub.
+
+## Claude `independent-reviewer`, full round, fresh context, on `bf4d9fa`: PASS, no blocker
+
+It ran the test script, tried failing blocks in an interactive `zsh`, and compared every claim of the release notes.
+
+## Codex, re-check of the fixes, `codex-review-20261222T231156Z-3198792.json`: 4 major, 1 minor
+
+By PD-136 a blocker is a reproduced defect. None of these was reproduced: they need another push address in the settings, or somebody who replaces
+the tag in the same seconds. The fixes are one or two lines each, so they are made anyway. There is no third round: **no reviewer has seen these last
+fixes**; the test script has.
+
+| Finding | Decision |
+|---|---|
+| RC-01 a different push address of `origin` gets the tag | Fixed: the address is written out for fetch, check and push. New test case with a fork |
+| RC-02 the local tag can be replaced between the check and the push | Fixed: the block takes the id of the tag object once, checks it and pushes it |
+| RC-03 the tag on GitHub can be replaced during the publishing | Reduced: step 3 compares the object again after the publishing, so it cannot end with "complete". A rule on GitHub that protects release tags is backlog |
+| RC-04 a sign-in code could be copied to the agent | Fixed: the text asks only for the block number and the last command |
+| RC-05 only blocks 2 and 3 were tried | Fixed |
+
+## Backlog
+
+| Item | Source |
+|---|---|
+| Protect release tags on GitHub against change and deletion (owner setting) | RC-03 |
+| Release notes: say that full right-to-left pages ran in light mode, and that the cut last line of a dialog is about text at 200% | Claude B5, B6 |
+| Test script: assert the command at which a block stops | Claude B7 |

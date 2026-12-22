@@ -38,6 +38,7 @@ setup() { # a new origin, a new clone, a new home with a new key
   git init -q --bare -b main "$T/origin.git"; git -C "$ROOT" push -q "$T/origin.git" "$COMMIT:refs/heads/main"
   git clone -q "$T/origin.git" "$T/repo"; : > "$T/gh.log"
   HOME="$T/home" git config --global user.name Test; HOME="$T/home" git config --global user.email test@example.invalid
+  HOME="$T/home" git config --global "url.$T/origin.git.insteadOf" git@github.com:D-Abdullah/Ak-Core.git # no test can reach GitHub
 }
 commit() { # <file> <text>: one more commit on main of origin
   git clone -q "$T/origin.git" "$T/other"; echo "$2" >> "$T/other/$1"; git -C "$T/other" -c user.name=T -c user.email=t@example.invalid commit -qam later; git -C "$T/other" push -q origin main; rm -rf "$T/other"
@@ -62,7 +63,8 @@ for SH in bash zsh; do
   setup; commit ai/prep/evidence/ds-1.0.1/release/release-notes.md x; a="$(no run 2)"; result "$(both "$a" "$(no remote_tag)")" "$SH: other release notes on main: no tag"
   setup; git -C "$T/repo" tag ak-default-v1.0.1; a="$(no run 2)"; result "$(both "$a" "$(no remote_tag)")" "$SH: the tag exists here: it is not pushed"
   setup; git -C "$T/origin.git" tag ak-default-v1.0.1 main; a="$(no run 2)"; result "$(both "$a" "$(no git -C "$T/repo" rev-parse -q --verify refs/tags/ak-default-v1.0.1)")" "$SH: the tag exists on GitHub: no second one"
-  setup; git clone -q --bare "$T/origin.git" "$T/fork.git"; commit STATUS.md x; git -C "$T/repo" remote set-url origin "$T/fork.git"; a="$(no run 2)"; result "$a" "$SH: origin is not the repository on GitHub: stops"
+  setup; git clone -q --bare "$T/origin.git" "$T/fork.git"; git -C "$T/repo" remote set-url origin "$T/fork.git"; a="$(ok run 2)"; b="$(ok remote_tag)"; c="$(no git -C "$T/fork.git" rev-parse -q --verify refs/tags/ak-default-v1.0.1)"
+  result "$(both "$(both "$a" "$b")" "$c")" "$SH: origin is a fork: the tag goes to the named repository only"
   setup; ssh-keygen -q -t ed25519 -N '' -C other -f "$T/other"; cp "$T/other" "$T/home/.ssh/id_rsa"; a="$(no run 2)"; result "$(both "$a" "$(no remote_tag)")" "$SH: the private key does not belong to the public key: no push"
   setup; a="$(no run 2 GH_VERIFIED=false)"; result "$a" "$SH: GitHub does not verify the signature: block 2 stops"
   a="$(no run 3 GH_VERIFIED=false)"; result "$(both "$a" "$(no published)")" "$SH: the same in block 3: nothing is published"
