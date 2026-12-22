@@ -20,7 +20,7 @@
   - paragraph: Rating
   - paragraph:
     - strong: "4.6"
-    - text: of 5 · 128 reviews
+    - text: of 5 · 128 ratings
   - group "Rate your experience":
     - text: Rate your experience
     - radio "5 — Excellent"

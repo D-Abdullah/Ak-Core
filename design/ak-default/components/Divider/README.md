@@ -2,7 +2,7 @@ A hairline rule that separates groups of content.
 
 - **Use it for:** Between groups that spacing alone cannot separate; inset after icons in lists; a labelled 'or' between alternative actions.
 - **Don't use it for:** Between every list item (use spacing); as the only cue for grouping in forms (use fieldset).
-- **Platforms:** all · **ARIA pattern:** separator · **Angular:** native <hr> · **React Native:** View
+- **Platforms:** all · **ARIA pattern:** separator · **Angular:** native `<hr>` · **React Native:** View
 
 **Variants**
 
@@ -29,7 +29,7 @@ A hairline rule that separates groups of content.
 | forced colors | Borders become CanvasText; the rule stays visible. |
 | reduced motion | No motion. |
 
-**Accessibility** — Role: <hr> = separator; purely decorative rules get aria-hidden Keyboard: Not focusable. Screen reader: Separator (only when it marks a real break); labelled: 'or'.
+**Accessibility** — Role: `<hr>` = separator; purely decorative rules get aria-hidden Keyboard: Not focusable. Screen reader: Separator (only when it marks a real break); labelled: 'or'.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 

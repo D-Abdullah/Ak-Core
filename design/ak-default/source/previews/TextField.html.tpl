@@ -10,7 +10,7 @@
     <div class="ak-control" data-ak-state="focus" data-ak-component="TextField" data-ak-variant="phone"><span class="ak-control__affix ak-ltr">+00</span><input id="{{id:c}}" type="tel" dir="ltr" autocomplete="tel-national" value="000 000 0000"></div></div>
   <div class="ak-field"><label class="ak-field__label label" for="{{id:d}}">{{t:المبلغ|Amount}}</label>
     <div class="ak-control" data-ak-component="TextField" data-ak-variant="amount"><input id="{{id:d}}" inputmode="decimal" dir="ltr" class="ak-num" value="1,248,500.00"><span class="ak-control__affix">{{t:¤|¤}}</span></div></div>
-  <div class="ak-field"><label class="ak-field__label label" for="{{id:e}}">{{t:رقم الطلب|Request reference}}</label>
+  <div class="ak-field"><label class="ak-field__label label" for="{{id:e}}">{{t:رقم الطلب|Request number}}</label>
     <div class="ak-control" data-readonly data-ak-component="TextField" data-ak-variant="readonly"><input id="{{id:e}}" readonly dir="ltr" class="mono-md" value="REQ-2026-004812" aria-describedby="{{id:eh}}">{{icon:lock}}</div>
     <p class="ak-field__hint caption" id="{{id:eh}}">{{t:يُنشأ تلقائيًا ولا يمكن تعديله|Generated automatically; cannot be changed}}</p></div>
   <div class="ak-field"><label class="ak-field__label label" for="{{id:f}}">{{t:رمز الموافقة|Approval code}}</label>
@@ -18,7 +18,7 @@
     <p class="ak-field__hint caption" id="{{id:fh}}">{{t:لا يلزم للطلبات الداخلية|Not needed for internal requests}}</p></div>
   <div class="ak-field"><label class="ak-field__label label" for="{{id:g}}">{{t:تاريخ البدء|Start date}}</label>
     <div class="ak-control" data-invalid data-ak-component="TextField" data-ak-variant="invalid"><input id="{{id:g}}" dir="ltr" aria-invalid="true" aria-describedby="{{id:ge}}" value="31/02/2027">{{icon:calendar}}</div>
-    <p class="ak-field__error caption" id="{{id:ge}}">{{icon:alert-octagon}}<span>{{t:فبراير لا يحتوي على 31 يومًا. اكتب التاريخ بصيغة يوم/شهر/سنة|February has no 31st. Use day/month/year}}</span></p></div>
+    <p class="ak-field__error caption" id="{{id:ge}}">{{icon:alert-octagon}}<span>{{t:لا يوجد يوم 31 في فبراير. أدخل يومًا من 1 إلى 28|February has no 31st. Enter a day from 1 to 28}}</span></p></div>
 </div>
 <!--/PANEL-->
 <!--MODES-->

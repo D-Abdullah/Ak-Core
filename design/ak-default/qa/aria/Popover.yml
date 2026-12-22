@@ -4,9 +4,9 @@
   - dialog "رابط المشاركة":
     - heading "رابط المشاركة" [level=3]
     - button "إغلاق"
-    - textbox "رابط المشاركة": https://example.com/b/4812
+    - textbox "رابط المشاركة": https://example.com/r/4812
     - button "نسخ الرابط"
-    - paragraph: يرى أي شخص لديه الرابط العنوان والحالة فقط، بدون المستندات.
+    - paragraph: يرى أي شخص لديه الرابط عنوان الطلب وحالته فقط، دون المستندات.
     - button "إيقاف الرابط"
 - region "English":
   - paragraph: Popover
@@ -14,7 +14,7 @@
   - dialog "Share link":
     - heading "Share link" [level=3]
     - button "Close"
-    - textbox "Share link": https://example.com/b/4812
+    - textbox "Share link": https://example.com/r/4812
     - button "Copy link"
     - paragraph: Anyone with the link sees the title and status only, not the documents.
     - button "Turn off link"

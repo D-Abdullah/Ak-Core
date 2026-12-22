@@ -1,0 +1,10 @@
+--- a/source/components.css
++++ b/source/components.css
+@@ -1136,6 +1136,7 @@
+ .ak-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); }
+ .ak-sheet__head > * { margin: 0; }
+ .ak-sheet__actions { display: grid; gap: var(--space-stack-xs); }
++.ak-sheet .ak-field__hint { opacity: 0; }
+ .ak-sheet__actions > .ak-btn { inline-size: 100%; }
+ .ak-actionsheet { display: grid; gap: var(--space-8); padding-block: 0 calc(var(--space-inset-sm) + env(safe-area-inset-bottom)); padding-inline: var(--space-inset-sm); }
+ .ak-actionsheet__group { display: grid; background: var(--color-bg-overlay); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--elevation-dialog); }

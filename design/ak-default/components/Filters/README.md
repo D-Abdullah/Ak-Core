@@ -2,7 +2,7 @@ Filter button with a neutral active count, removable filter chips, Clear filters
 
 - **Use it for:** Lists and grids.
 - **Don't use it for:** Hidden filters remembered silently.
-- **Platforms:** Web · Admin · **ARIA pattern:** group of form controls · **Angular:** forms · **React Native:** sheet
+- **Platforms:** Web · Admin · **ARIA pattern:** group + dialog (panel) · **Angular:** forms + CDK overlay · **React Native:** sheet
 
 **Variants**
 
@@ -26,7 +26,7 @@ Filter button with a neutral active count, removable filter chips, Clear filters
 | none active | Button only, no chips. |
 | no results | Table no-results with "Clear filters". |
 | long value | Chip label ends in an ellipsis with the full value in title and in the remove button name; the remove button never leaves the screen. |
-| touch density | The chip is 44 px tall and its remove button fills the chip end: a 44 px hit area that never overlaps a neighbouring chip or button. |
+| touch density | The chip is 44 px tall (48 px in APP) and its remove button fills the chip end: a hit area of the same size that never overlaps a neighbouring chip or button. |
 
 **Accessibility** — Role: group + dialog Keyboard: Panel: Tab through, Escape closes to the button. Screen reader: Result count announced without moving focus.
 

@@ -2,7 +2,7 @@ Typed date field with a calendar helper. Week start, month and day names come fr
 
 - **Use it for:** Dates near today: due dates, deadlines.
 - **Don't use it for:** Known dates like birth dates (plain typed field, no calendar); periods (DateRangePicker).
-- **Platforms:** all · **ARIA pattern:** dialog + grid · **Angular:** @angular/aria grid + CDK overlay · **React Native:** platform date picker
+- **Platforms:** all · **ARIA pattern:** textbox + dialog with grid · **Angular:** @angular/aria grid + CDK overlay · **React Native:** platform date picker
 
 **Variants**
 
@@ -17,7 +17,7 @@ Typed date field with a calendar helper. Week start, month and day names come fr
 | --- | --- | --- |
 | inputmode="numeric" |  | Typed path always complete. |
 | format hint | aria-describedby | Shown, never only placeholder; readable date + Hijri echo. |
-| role="grid" | calendar | Days are buttons with full-date names. |
+| role="grid" | calendar | Days are buttons with full-date names. Seven days of 48 px do not fit on a narrow phone: a day keeps its full height (48 px in APP, 44 px on mobile Web) and is as wide as its column, for example 40.8 px at 320 px with page margins of 16 px. The typed field is the full-size way to enter a date. |
 
 **States**
 
@@ -35,4 +35,4 @@ Typed date field with a calendar helper. Week start, month and day names come fr
 **Do:** Parse 14-3-27, 14/03/2027 and Arabic-Indic digits.  
 **Don't:** Day/month/year dropdowns. Read-only field that only opens a calendar.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-default`, `--border-width-focus`, `--border-width-hairline`, `--color-action-primary-bg`, `--color-bg-hover`, `--color-bg-overlay`, `--color-bg-selected`, `--color-border-overlay`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-disabled`, `--color-text-muted`, `--color-text-on-accent`, `--color-text-primary`, `--density-control-height`, `--elevation-overlay`, `--focus-ring-offset`, `--font-text`, `--font-weight-medium`, `--font-weight-semibold`, `--radius-card`, `--radius-control`, `--radius-full`, `--size-field`, `--space-2`, `--space-24`, `--space-4`, `--space-inline-sm`, `--space-inset-sm`, `--space-stack-sm`, `--space-stack-xs`, `--z-popover`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hc-edge`, `--ak-hit`, `--border-width-control`, `--border-width-default`, `--border-width-focus`, `--border-width-hairline`, `--color-action-disabled-bg`, `--color-action-disabled-text`, `--color-action-primary-bg`, `--color-bg-hover`, `--color-bg-overlay`, `--color-bg-selected`, `--color-border-overlay`, `--color-border-selected`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-disabled`, `--color-text-muted`, `--color-text-on-accent`, `--color-text-primary`, `--density-control-height`, `--elevation-overlay`, `--focus-ring-offset`, `--font-text`, `--font-weight-medium`, `--font-weight-semibold`, `--radius-card`, `--radius-control`, `--radius-full`, `--size-field`, `--space-2`, `--space-24`, `--space-4`, `--space-inline-sm`, `--space-inset-sm`, `--space-stack-sm`, `--space-stack-xs`, `--z-popover`

@@ -1,6 +1,6 @@
 # Motion
 
-Personality: **calm-precise** — short decelerating enters, quicker exits, springs critically damped (no visible overshoot). Motion explains change (enter, exit, relationship, feedback); it never decorates, never loops, never blocks input.
+Personality: **calm-precise** — short decelerating enters, quicker exits, springs critically damped (no visible overshoot). Motion explains change (enter, exit, relationship, feedback); it never decorates, never blocks input, and never loops, except the loading indicators (spinner, skeleton, typing dots, indeterminate progress), which are static under reduced motion.
 
 | Token | Value | Use |
 | --- | --- | --- |

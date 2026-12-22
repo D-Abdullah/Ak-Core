@@ -1,0 +1,39 @@
+# 2026-12-22T07:16:47Z node=v24.23.0 item 10: compare-surfaces.mjs of this commit, part A, on the same file
+new = the working tree, old = 66339d7, v1 = ak-default-v1.0.0; chromium 153.0.8010.12
+rules: new 1137, old 1134, v1 1099
+PASS A menu: 4 rules, the same text in the same order as at 66339d7
+PASS A menu: what 66339d7 has unchanged from 1.0.0 (3 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A popover: 12 rules, the same text in the same order as at 66339d7
+PASS A popover: what 66339d7 has unchanged from 1.0.0 (11 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A calendar popover: 8 rules, the same text in the same order as at 66339d7
+PASS A calendar popover: what 66339d7 has unchanged from 1.0.0 (7 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A listbox: 11 rules, the same text in the same order as at 66339d7
+PASS A listbox: what 66339d7 has unchanged from 1.0.0 (10 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A filter panel: 5 rules, the same text in the same order as at 66339d7
+PASS A filter panel: what 66339d7 has unchanged from 1.0.0 (4 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A sheet: 11 rules, the same text in the same order as at 66339d7
+PASS A sheet: what 66339d7 has unchanged from 1.0.0 (9 rules) is unchanged now
+     1.0.0 to 66339d7: 2 rules new or changed, 0 gone or changed
+PASS A action sheet: 14 rules, the same text in the same order as at 66339d7
+PASS A action sheet: what 66339d7 has unchanged from 1.0.0 (12 rules) is unchanged now
+     1.0.0 to 66339d7: 2 rules new or changed, 0 gone or changed
+PASS A command palette: 15 rules, the same text in the same order as at 66339d7
+PASS A command palette: what 66339d7 has unchanged from 1.0.0 (14 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A dialog and its body: 20 rules, the same text in the same order as at 66339d7
+PASS A dialog and its body: what 66339d7 has unchanged from 1.0.0 (17 rules) is unchanged now
+     1.0.0 to 66339d7: 3 rules new or changed, 2 gone or changed
+PASS A position-try rules: 3 rules, the same text in the same order as at 66339d7
+PASS A position-try rules: what 66339d7 has unchanged from 1.0.0 (3 rules) is unchanged now
+     1.0.0 to 66339d7: no difference
+PASS A all rules of the file: against 66339d7 there are only the ring of the three bodies (1), the swipe count (3 in place of 3) and the confirm dialog (2)
+FAIL A ak-default.css (the token file) is the same as at 66339d7, with its @import lines
+     ["@import url(\"other.css\");"]
+PASS A ak-components.css has the @import lines of 66339d7
+part A: 22 passed, 1 failed
+exit=1

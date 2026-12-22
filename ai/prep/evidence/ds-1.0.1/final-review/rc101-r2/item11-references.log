@@ -1,0 +1,3 @@
+# 2026-12-22T04:36:33Z node=v24.23.0 after item 11: check-references.mjs, without the installed node_modules
+{"files":300,"links":269,"brokenLinks":0,"idsDefined":642,"idReferences":4561,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3635,"backtickPathsMissing":1784}
+exit=0

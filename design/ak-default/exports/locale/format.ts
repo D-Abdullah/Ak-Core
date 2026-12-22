@@ -8,7 +8,7 @@ export function formatTime(d: Date, lang: Lang, timeZone = 'UTC'): string {
 }
 /** "Sun 14 Mar 2027" / "الأحد 14 مارس 2027" — no comma after the weekday. */
 export function formatDate(d: Date, lang: Lang, timeZone = 'UTC'): string {
-  const parts = new Intl.DateTimeFormat(TAG[lang], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone }).formatToParts(d);
+  const parts = new Intl.DateTimeFormat(TAG[lang], { calendar: 'gregory', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone }).formatToParts(d);
   return parts.map((p, i) => (p.type === 'literal' && i > 0 && parts[i - 1].type === 'weekday' ? ' ' : p.value)).join('');
 }
 /** "Sun 14 Mar 2027, 8:00 PM" */

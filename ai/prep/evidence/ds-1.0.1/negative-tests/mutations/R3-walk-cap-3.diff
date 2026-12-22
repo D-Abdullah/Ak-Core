@@ -1,0 +1,11 @@
+--- a/qa/run.ts	2026-12-13 20:54:09.460897338 +0200
++++ b/qa/run.ts	2026-12-13 20:54:09.461044133 +0200
+@@ -334,7 +334,7 @@
+ // (forced colors drop box-shadow; transparent or background-coloured rings) do not count. Demo cards showing a forced focus state are noted, not failed.
+ // D-10 round-3 review fixes (Codex P2-03): the walk ends only when focus wraps (a stop seen again) or leaves the page; reaching WALK_CAP first is a
+ // finding, so stops past the cap can never pass unchecked. The largest card has 58 stops; the cap is far above any card.
+-const WALK_CAP = 2000;
++const WALK_CAP = 3;
+ const walk = async (pg: any, c: string, mode: string, dir = 'ltr') => {
+   let done = false; const k = `${mode}${dir === 'rtl' ? '@rtl' : ''}`;
+   for (let i = 0; i < WALK_CAP; i++) {

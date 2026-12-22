@@ -1,6 +1,6 @@
 {
  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
- "$description": "AK Default 1.0.0 — base set: primitives, non-color (semantic aliases), typography, motion, component tokens.",
+ "$description": "AK Default 1.0.1 — base set: primitives, non-color (semantic aliases), typography, motion, component tokens.",
  "palette": {
   "neutral": {
    "1": {
@@ -3079,7 +3079,7 @@
      "value": 44,
      "unit": "px"
     },
-    "$description": "Minimum touch target (APP, mobile web). Grow hit area with padding."
+    "$description": "Minimum touch target (mobile Web, touch density, coarse pointer; APP controls use size-control-touch). Grow hit area with padding."
    },
    "pointer": {
     "$type": "dimension",
@@ -3087,7 +3087,7 @@
      "value": 24,
      "unit": "px"
     },
-    "$description": "Minimum pointer target (WCAG 2.5.8) — Admin only, with spacing."
+    "$description": "Minimum pointer target on every platform (WCAG 2.5.8), for small controls with a fine pointer: checkboxes, switches, ratings, tabs, segmented options, slider tracks and thumbs, chip remove buttons, table sort and group buttons, links in tables, link buttons, TopNav links, and standalone, breadcrumb, footer, error-summary and source links."
    }
   },
   "stroke": {
@@ -3884,7 +3884,7 @@
     "value": 900,
     "unit": "ms"
    },
-   "$description": "Spinner rotation — the only looping motion; replaced by a static mark under reduced motion."
+   "$description": "One turn of a loading indicator (spinner, typing dots; skeleton and indeterminate progress take two): the only motion that loops; static under reduced motion."
   }
  },
  "motion": {

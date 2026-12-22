@@ -1,9 +1,9 @@
 - region "العربية":
   - paragraph: قائمة إجراءات
   - main
-  - dialog "REQ-2026-004812 · مراجعة":
-    - menu "REQ-2026-004812 · مراجعة":
-      - paragraph: REQ-2026-004812 · مراجعة
+  - dialog "REQ-2026-004812 · مراجعة التقرير السنوي":
+    - menu "REQ-2026-004812 · مراجعة التقرير السنوي":
+      - paragraph: REQ-2026-004812 · مراجعة التقرير السنوي
       - menuitem "مشاركة تفاصيل الطلب"
       - menuitem "تنزيل PDF"
       - menuitem "إلغاء الطلب"
@@ -11,9 +11,9 @@
 - region "English":
   - paragraph: Action sheet
   - main
-  - dialog "REQ-2026-004812 · Review":
-    - menu "REQ-2026-004812 · Review":
-      - paragraph: REQ-2026-004812 · Review
+  - dialog "REQ-2026-004812 · Annual report review":
+    - menu "REQ-2026-004812 · Annual report review":
+      - paragraph: REQ-2026-004812 · Annual report review
       - menuitem "Share request details"
       - menuitem "Download PDF"
       - menuitem "Cancel request"

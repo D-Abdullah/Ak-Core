@@ -7,7 +7,7 @@
     - option "7:30 م"
     - option "8:00 م" [selected]
     - option "8:30 م خارج ساعات العمل" [disabled]
-    - option "9:00 م"
+    - option "9:00 م خارج ساعات العمل" [disabled]
   - paragraph: بالتوقيت العالمي المنسق (UTC). يعادل 9:00 م بتوقيت UTC+1.
 - region "English":
   - paragraph: Time picker
@@ -18,5 +18,5 @@
     - option "7:30 PM"
     - option "8:00 PM" [selected]
     - option "8:30 PM Outside working hours" [disabled]
-    - option "9:00 PM"
+    - option "9:00 PM Outside working hours" [disabled]
   - paragraph: Coordinated Universal Time (UTC). Same as 9:00 PM at UTC+1.

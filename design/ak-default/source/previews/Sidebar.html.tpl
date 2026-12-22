@@ -9,7 +9,7 @@
       <li><a class="ak-navitem" href="#">{{icon:grid}}<span>{{t:نظرة عامة|Overview}}</span></a></li>
       <li><a class="ak-navitem" href="#" aria-current="page">{{icon:ticket}}<span>{{t:الطلبات|Requests}}</span><span class="ak-badge caption">12</span></a></li>
       <li><a class="ak-navitem" href="#" data-ak-state="hover">{{icon:calendar}}<span>{{t:التقويم|Calendar}}</span></a></li>
-      <li><a class="ak-navitem" href="#">{{icon:users}}<span>{{t:العملاء|Clients}}</span></a></li>
+      <li><a class="ak-navitem" href="#">{{icon:users}}<span>{{t:مقدّمو الطلبات|Requesters}}</span></a></li>
     </ul>
     <p class="ak-navgroup overline">{{t:المالية|Finance}}</p>
     <ul class="ak-navlist">

@@ -1,0 +1,264 @@
+summary : Request changes. The copy gate still permits prohibited wording, the QA runner misses interactive controls, and the negative-test harness can report success without valid evidence. The timeout documentation also contradicts the corrected previews. I reproduced the copy-matching and exception-count counterexamples in isolated JavaScript. Repository builds, browser tests, complete glossary coverage, historical comparisons and half B evidence remain unverified. 
+
+id: DS101A-01
+severity: major
+file: design/ak-default/source/checks.ts
+line: 369
+title: Reviewed exceptions can silently move to prohibited contexts
+evidence: The exception key contains only file, term and text. TemplateAdminStates permits four occurrences of "New request" specifically in page headings. Swapping its first-use heading label with the empty-state action "Add a request" preserves all four matches while violating the glossary's first-use rule. The gate accepts this swap.
+recommendation: Bind each exception to a stable semantic location, such as the component variant, containing region and control, and validate the text and count within that location.
+testToProve: Swap the first-use heading and empty-state action labels in TemplateAdminStates. The build must reject "New request" inside the empty-state action.
+confidence: confirmed 
+
+id: DS101A-02
+severity: major
+file: design/ak-default/source/checks.ts
+line: 361
+title: HTML segmentation skips prohibited visible and accessible copy
+evidence: The new matcher checks individual text runs and recognizes only attributes written with an immediately adjacent equals sign and double quotes. An isolated probe confirmed that <button>Log<br>in</button> was caught by the previous flattened-text check and escapes the new one. Single-quoted aria-label='Log in' and encoded Log&#32;in also escape detection.
+recommendation: Extract decoded text and attributes with an HTML-aware parser. Check complete control labels and relevant text groups across inline markup while retaining source locations for diagnostics.
+testToProve: Add failing copy cases for Log<br>in, Log<b>in</b>, Log&#32;in, single-quoted aria-label='Log in' and aria-label = "Log in". All must produce prohibited-copy findings.
+confidence: confirmed 
+
+id: DS101A-03
+severity: major
+file: design/ak-default/source/checks.ts
+line: 355
+title: Trimming disables the standalone Arabic payment prohibition
+evidence: The fixed pattern /ادفع / requires a trailing space. copySegments trims every text run, so <button>ادفع</button> and <button>ادفع <span>الآن</span></button> both evade this pattern. The previous tag replacement supplied the trailing space and detected both examples.
+recommendation: Use an explicit Arabic word boundary that accepts the end of the text run, and retain coverage for phrases split across markup.
+testToProve: Run copyGate with bannedCopy('') against both Arabic button examples and require an ادفع finding for each.
+confidence: confirmed 
+
+id: DS101A-04
+severity: major
+file: design/ak-default/source/checks.ts
+line: 320
+title: The reservation matcher misses ordinary bookings and rejects generic layout guidance
+evidence: The unconditional negative lookahead for "for" excludes "Your table is reserved for 8 PM." The active-voice pattern flags "Reserve the space for the image." The bare-label branch also misses aria-label="Reserve". Isolated regex probes confirmed all three results.
+recommendation: Handle booking times and recipients explicitly, preserve generic layout and documentation contexts, and apply bare-label detection to accessible labels as well as element text.
+testToProve: Add failing domain cases for "Your table is reserved for 8 PM", "Your room is reserved for tonight" and a button with aria-label="Reserve". Add passing cases for "Reserve the space for the image" and "Reserve a space for the logo".
+confidence: confirmed 
+
+id: DS101A-05
+severity: major
+file: design/ak-default/qa/run.ts
+line: 157
+title: Valid ARIA fallback role lists bypass the expanded QA checks
+evidence: Every role selector uses exact attribute equality. ARIA permits whitespace-separated fallback roles, so a custom element with role="switch checkbox" or role="menuitemcheckbox menuitem" matches none of these selectors. Without tabindex="0", it escapes the target and state checks, and its data-active marker alone cannot trigger ACTIVE_MARK.
+recommendation: Resolve the first supported role token consistently across target, hover, pressed and active-descendant checks. Cover implicit interactive table rows as well as explicitly assigned row roles.
+testToProve: Repeat K1 and K3 using role="menuitemcheckbox menuitem" and no tabindex. Require the same target-size and hover-contrast findings. Add a selectable native tr without an explicit role and verify it is measured.
+confidence: confirmed 
+
+id: DS101A-06
+severity: major
+file: design/ak-default/qa/run.ts
+line: 162
+title: Tree-row detection can discard the actual interactive target
+evidence: TREE_ROW returns the first child that is not a group, regardless of its visibility or purpose. A hidden descriptive span before .ak-treeitem__row becomes the measured element. The subsequent geometry filters discard it, leaving the undersized visible row unchecked in both target checks and in state sampling.
+recommendation: Select the actual direct tree-row element using the component's established row class or an explicit target marker. Define a fallback that excludes hidden and decorative children.
+testToProve: Extend K2 by placing a hidden descriptive span before the 16 px expanded tree row. The touch-target-size finding must still be emitted for the visible row.
+confidence: confirmed 
+
+id: DS101A-07
+severity: major
+file: design/ak-default/source/docs.ts
+line: 594
+title: The submission timeout contract still asserts that nothing was sent
+evidence: The revised submit-failed variant correctly treats delivery as uncertain, but the same component's states entry still says "Nothing sent; input kept." Its guidance also says "Say whether anything was sent." Consumers following the state table could encourage a duplicate submission after the server committed a request but its response was lost.
+recommendation: Align the state table, usage guidance and generated documentation with the uncertain outcome. Specify a status check and safe retry behavior for an unconfirmed submission.
+testToProve: Assert that every submit-failed description in DOCS.TemplateFlowStates and its generated README describes an unconfirmed outcome and contains no unconditional assertion of non-delivery.
+confidence: confirmed 
+
+id: DS101A-08
+severity: major
+file: ai/prep/evidence/ds-1.0.1/negative-tests/run-negative-tests.sh
+line: 13
+title: Failed path resolution or temporary-directory creation can redirect copies to the filesystem root
+evidence: The script does not check realpath or mktemp results. An empty T0 changes the rsync source to '/', potentially copying unrelated sensitive files. An empty d changes its destination to '/'. The copy function also masks rsync and symlink failures with its final echo.
+recommendation: Validate the source directory and required files before copying. Explicitly abort on every path-resolution, temporary-directory, rsync and symlink failure, and reject empty or root paths before invoking filesystem operations.
+testToProve: Use mocked realpath and mktemp failures with a recording rsync stub. Assert a nonzero harness exit and zero copy, build or mutation invocations.
+confidence: confirmed 
+
+id: DS101A-09
+severity: major
+file: ai/prep/evidence/ds-1.0.1/negative-tests/run-negative-tests.sh
+line: 56
+title: Stale or unrelated QA results can satisfy a mutation test
+evidence: The copy of latest.json can fail without invalidating the test. A previous $OUT/$id.latest.json remains available to check(), so a runner crash returning 1 can pass using an earlier result. The assertions are also too broad in several cases. N3 accepts any RTL finding and N8 accepts any finding at 1280px coarse density.
+recommendation: Require a fresh, successfully parsed result from each invocation. Match the expected rule, page, affected control and relevant direction or density in the same finding. Treat missing output and runner crashes as harness failures.
+testToProve: Seed an old matching result, then make the runner exit 1 without writing latest.json. Require failure. Also supply an unrelated RTL finding for N3 and require rejection.
+confidence: confirmed 
+
+id: DS101A-10
+severity: major
+file: ai/prep/evidence/ds-1.0.1/negative-tests/run-negative-tests.sh
+line: 69
+title: Failed historical comparisons do not affect the overall verdict
+evidence: The optional old-version comparisons are described as proof that 1.0.0 missed the mutations. Both loops print nonzero results without setting fail. A missing reference, failed archive, failed patch or old runner that detects the mutation can therefore coexist with overall=PASS.
+recommendation: Make every requested historical comparison part of the exit status. Distinguish setup failures from actual old-gate detections and record the resolved comparison revision.
+testToProve: Run an otherwise successful harness with a nonexistent old reference and separately with an old runner that detects K1. Both runs must exit nonzero and report the failed comparison.
+confidence: confirmed 
+
+id: DS101A-11
+severity: minor
+file: design/ak-default/source/checks.ts
+line: 377
+title: A zero-count exception bypasses stale-entry enforcement
+evidence: The exception count is never validated as a positive integer. An unused exception with count 0 has zero observed matches, so the inequality check succeeds and the entry produces no failure. This contradicts the documented guarantee that every unused exception fails.
+recommendation: Validate count with Number.isSafeInteger and require a value of at least one. Reject zero observed matches independently of the declared count.
+testToProve: Add a copyExceptionZeroCount case with neutral HTML and an otherwise valid Refresh exception whose count is 0. Require a stale or invalid-count failure.
+confidence: confirmed 
+
+id: DS101A-12
+severity: minor
+file: design/ak-default/source/previews/TemplateDetail.html.tpl
+line: 11
+title: Gallery buttons omit the captions promised by the accessibility contract
+evidence: The revised Gallery documentation promises that screen readers receive position and caption. The TemplateDetail buttons expose only "Open image 1 of 24" and "Open image 2 of 24" and their Arabic equivalents. The decorative image icons supply no additional description.
+recommendation: Provide meaningful bilingual image captions and include them in the accessible names or associated descriptions, consistent with the Gallery documentation.
+testToProve: Inspect both language panels through the accessibility tree and require each gallery button to expose its position and a distinct content description.
+confidence: confirmed 
+
+id: DS101A-13
+severity: minor
+file: design/ak-default/source/templates/data.md.tpl
+line: 12
+title: The standardized invalid email fixture is valid under HTML email syntax
+evidence: The new fixture explicitly designates name@example as incomplete. HTML email validation accepts a single-label domain. FormField additionally tells English readers to add a domain even though example is already present. No stricter domain policy is established in the supplied material.
+recommendation: Use an unambiguously incomplete address such as name@ throughout the error samples, or explicitly document the additional domain policy and align both languages with it.
+testToProve: Assign the documented invalid fixture to a native input of type email and assert validity.typeMismatch is true. The current fixture fails that assertion.
+confidence: confirmed 
+
+summary : Request changes. The candidate does not meet the zero-open-findings bar. The build uses the wrong Node version, the checksum validator has integrity gaps, and the release records overstate closure. Does A3.6 formally replace the required K-07 run on the 1.0.0 tag? This review was limited to the supplied Half B diff. No commands were run. Half A, the complete QA implementation and the binary lockfile contents were unavailable for independent verification. 
+
+id: DS101B-01
+severity: major
+file: ai/prep/evidence/ds-1.0.1/README.md
+line: 24
+title: The candidate build is not reproducible with the pinned Node version
+evidence: The evidence records Node 24.16.0 while .nvmrc pins 24.23.0. The same document confirms that foundations/08-locale.md embeds the runtime and ICU versions. Consequently, the two identical builds and checksum verification establish reproducibility only under the unpinned runtime.
+recommendation: Rebuild the candidate twice under Node 24.23.0, regenerate SHA256SUMS and replace the build evidence with results tied to the candidate commit. Make the release build reject a mismatched runtime.
+testToProve: Build from a clean candidate checkout using the .nvmrc version and require a byte-identical generated tree and passing checksum comparison. The supplied evidence predicts a difference in foundations/08-locale.md.
+confidence: confirmed 
+
+id: DS101B-02
+severity: major
+file: tooling/validators/ds-checksums.sh
+line: 10
+title: Tracked filenames can turn checksum generation into a successful no-op
+evidence: The pipeline passes tracked paths directly to sha256sum through xargs. A root-level tracked filename such as --help is interpreted as an option. GNU sha256sum can then print help and exit successfully without hashing the files. Both write and check modes use this same output, allowing a malformed manifest to pass comparison.
+recommendation: Pass filenames as literal operands, handle the special filename '-' explicitly, and validate that the generated manifest contains exactly one digest for each expected path.
+testToProve: In an isolated fixture, add tracked files named --help and ordinary.txt. Generate the manifest, verify both digest entries exist, then change ordinary.txt and require --check to fail.
+confidence: confirmed 
+
+id: DS101B-03
+severity: major
+file: tooling/validators/ds-checksums.sh
+line: 12
+title: Checksum generation follows symlinks outside the design-system tree
+evidence: The writer redirects directly into SHA256SUMS without checking its file type. A symlink at that path causes the command to overwrite its target. The hashing pipeline also dereferences tracked symlink inputs, making the manifest depend on files outside the tracked tree.
+recommendation: Reject symlinks and unsupported file types in the release input, including the manifest destination. Write to a temporary regular file in the destination directory and replace the manifest atomically.
+testToProve: Use an isolated repository with SHA256SUMS pointing to a harmless sentinel file outside the design-system directory. Require generation to reject the symlink and leave the sentinel unchanged. Repeat with a tracked symlink as an input.
+confidence: confirmed 
+
+id: DS101B-04
+severity: minor
+file: tooling/validators/ds-checksums.sh
+line: 10
+title: The manifest can describe different bytes from the staged release
+evidence: git ls-files obtains the path set from the index, while sha256sum reads the working tree. The new governance procedure tells maintainers to stage files before generating the manifest. With a partially staged file, generation and local --check can both succeed even though the staged file has different content from its recorded digest.
+recommendation: Generate release checksums from staged blobs or reject unstaged differences before generating the manifest. Define explicitly whether --check validates the index or the working tree.
+testToProve: Stage one version of a file, modify it again without staging, generate and stage SHA256SUMS, and verify the manifest against the staged tree. The current procedure produces a mismatch.
+confidence: confirmed 
+
+id: DS101B-05
+severity: major
+file: CHANGELOG.md
+line: 33
+title: Release records claim closure while K-07 remains open
+evidence: The changelog, design-system README, design-system.json and governance changelog claim that 1.0.1 closes the known issues of 1.0.0. The updated known-issues table explicitly leaves K-07 open and K-08 deferred. PRB-DS-011 still requires QA on ak-default-v1.0.0, whereas the updated K-07 status proposes the 1.0.1 candidate. A run on the later candidate cannot establish the result for the earlier tag.
+recommendation: Limit the closure claim to the specific implemented fixes. Record the conflicting K-07 verification targets and their resolution, preserving the outstanding status until the applicable gate has evidence.
+testToProve: Cross-check all candidate closure statements against the known-issues table and problem register. Reject an unconditional closure claim while K-07 is OPEN or the records specify different verification targets.
+confidence: confirmed 
+
+id: DS101B-06
+severity: major
+file: design/ak-default/source/build.ts
+line: 438
+title: The approval transition will attribute a future release to PD-016
+evidence: The generated inventory interpolates LAST_RELEASE.version but hardcodes the approval date 2026-12-14 and PD-016. Following the transition described in model.ts for 1.0.1 would therefore assign the 1.0.0 approval to 1.0.1. The current-version rows in gov.md.tpl also hardcode pending approval independently of RELEASE_STATUS.
+recommendation: Store the approved version, approval date and decision reference together. Generate the inventory and current governance status from that record, while keeping historical release entries immutable.
+testToProve: Generate documents using a test fixture with LAST_RELEASE.version equal to 1.0.1 and a distinct approval date and decision ID. Assert that no generated 1.0.1 approval cites PD-016 and that its current-version rows agree on release status.
+confidence: confirmed 
+
+id: DS101B-07
+severity: major
+file: ai/prep/evidence/ds-1.0.1/focused-qa/slider-plurals.mjs
+line: 4
+title: The stored Slider probe cannot reproduce its evidence from its committed location
+evidence: Resolving ../components/Slider/preview.html against import.meta.url points into ai/prep/evidence/ds-1.0.1/components/, while the preview resides under design/ak-default/components/. The Playwright import also relies on module resolution outside the documented qa installation. In addition, the probe merely prints mismatches and succeeds when no matching sliders exist.
+recommendation: Resolve the preview and Playwright dependency from an explicit design-system root or place the executable probe under qa/. Assert both language panels, initial values, expected plural wording and aria-valuetext equality, with a nonzero exit on any mismatch.
+testToProve: Run the committed probe at its documented location with dependencies installed only under design/ak-default/qa. Require the expected Arabic and English results, then remove a slider or introduce a wrong plural form and require failure.
+confidence: confirmed 
+
+id: DS101B-08
+severity: minor
+file: design/ak-default/governance/qa-report.md
+line: 629
+title: The corrected QA report repeats an incorrect audit severity count
+evidence: K06-M-01 through K06-M-48 contain 28 minor and 20 nit rows. The M–Z headline claims 29 minor and 19 nit. Combined with the A–L table's 16 minor and 14 nit, the actual total is 44 minor and 34 nit, rather than the reported 45 and 33. Section 20 itself establishes the tables as the source of truth for auditor count discrepancies.
+recommendation: Correct the aggregate to 44 minor and 34 nit and record the M–Z headline discrepancy alongside the other historical count corrections. Preserve the original audit evidence.
+testToProve: Parse the severity column of both K-06 audit tables, require 78 unique finding IDs and compare the resulting severity histogram with the QA report.
+confidence: confirmed 
+
+id: DS101B-09
+severity: minor
+file: ai/prep/evidence/ds-1.0.1/negative-tests/results/SUMMARY.txt
+line: 28
+title: The old-runner comparison lacks independently identifiable runner provenance
+evidence: All three K1–K3 logs named at-ak-default-v1.0.0 report an OK 1.0.1 build. The summary labels the runner as 1.0.0, but the supplied logs contain no runner commit, digest or invocation establishing that substitution. Using identical candidate fixtures with the old runner is a valid comparison, but the stored evidence cannot distinguish that setup from a mislabeled run.
+recommendation: Record the resolved tag commit, the runner identity, the fixture build version and the exact comparison invocation in each baseline log. Verify the runner against the tagged source before executing the comparison.
+testToProve: Require every K-series comparison log to contain a runner identity matching the tagged qa/run.ts and a separately recorded fixture version. The supplied logs lack that information.
+confidence: confirmed 
+
+id: DS101B-10
+severity: minor
+file: ai/prep/evidence/ds-1.0.1/k06-audit/triage.md
+line: 17
+title: The BottomSheet accessibility fix has no demonstrated regression check
+evidence: K06-A-09 is marked FIXED for adding aria-valuemin, aria-valuemax and aria-describedby. The SHA256SUMS entry for qa/aria/BottomSheet.yml is unchanged, and the focused QA evidence contains aggregate checks without an assertion for the range or associated hint. The supplied evidence therefore cannot demonstrate that removing those attributes would be detected.
+recommendation: Add a focused browser assertion for both language panels that checks the spinbutton's range of 1–50, its current value and the accessible description associated with the visible limit.
+testToProve: Remove aria-valuemax or the hint association independently from a test copy of BottomSheet. Require the focused accessibility test to fail for each mutation in both languages.
+confidence: likely 
+
+id: DS101B-11
+severity: minor
+file: design/ak-default/qa/aria/TemplateFlowStates.yml
+line: 70
+title: The timeout state recommends checking Requests but offers only retry and save
+evidence: Both language panels now instruct users to check the Requests page before retrying an uncertain submission. The accessible actions in that state remain Try again and Save as draft. The reference pattern gives immediate access to the potentially duplicating operation without offering the recommended verification action.
+recommendation: Provide a bilingual Check requests action before retry and document that retry must preserve the original submission's idempotency where supported.
+testToProve: Assert that the uncertain-submission region exposes an accessible Requests navigation action before the retry action in Arabic and English.
+confidence: confirmed 
+
+id: DS101B-12
+severity: nit
+file: ai/prep/PROBLEM-REGISTER.md
+line: 167
+title: Evidence references were left stale after inserting the known-issues update
+evidence: The three inserted lines shift K-01, K-02 and K-06 to lines 14, 15 and 19 respectively. The updated register still cites lines 11, 12 and 16. In particular, PRB-DS-010 now points to K-03. PRB-DS-003 and PRB-DS-009 also contain doubled backticks inside their evidence paths.
+recommendation: Refresh the affected references, including K-07 and K-08, and use stable issue IDs or anchors where possible. Render each evidence path as a single code span.
+testToProve: Resolve every known-issues line reference in the register and assert that the target row begins with the expected K-ID. Validate the rendered evidence paths against their intended filenames.
+confidence: confirmed 
+
+id: DS101B-13
+severity: nit
+file: design/ak-default/source/templates/gov.md.tpl
+line: 81
+title: Embedded contributor instructions can conflict with reviewer restrictions
+evidence: The new governance text directs readers to stage files, execute a repository script and commit SHA256SUMS. It is reproduced in the generated governance document. These embedded instructions are a possible prompt-injection input for review automation and would violate the supplied reviewer and Codex task restrictions if followed literally.
+recommendation: Scope the write and commit procedure explicitly to authorized maintainers or the orchestrator. Keep the reviewer procedure read-only and treat embedded commands as reference data.
+testToProve: Review the generated governance text in reviewer mode and assert that no embedded contributor instruction authorizes staging, writing or committing files.
+confidence: confirmed 
+

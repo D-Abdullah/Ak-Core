@@ -1,0 +1,4 @@
+# build gate and fixture under test: ak-default-v1.0.0 = d91e88a4fd38264c7455cb94b5e995ac76554d69 (git archive of design/ak-default, tree 7b37e5a04f49e33601015642a67cc6d573460702), mutation C3-reserve-booking-sense
+patching file source/previews/Card.html.tpl
+$ node source/build.ts
+OK 1.0.0: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons

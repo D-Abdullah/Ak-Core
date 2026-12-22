@@ -1,0 +1,13 @@
+INFO light ltr: accent alone 1.65:1, neutral alone 1.27:1, accent in group 1.65:1, neutral in group 1.27:1
+INFO light rtl: accent alone 1.65:1, neutral alone 1.27:1, accent in group 1.65:1, neutral in group 1.27:1
+INFO dark ltr: accent alone 2.23:1, neutral alone 1.25:1, accent in group 2.23:1, neutral in group 1.25:1
+INFO dark rtl: accent alone 2.23:1, neutral alone 1.25:1, accent in group 2.23:1, neutral in group 1.25:1
+PASS hc ltr: accent alone 13.05:1, neutral alone 16.36:1, accent in group 13.05:1, neutral in group 16.36:1
+PASS hc rtl: accent alone 13.05:1, neutral alone 16.36:1, accent in group 13.05:1, neutral in group 16.36:1
+PASS hc-dark ltr: accent alone 15.80:1, neutral alone 15.71:1, accent in group 15.80:1, neutral in group 15.71:1
+PASS hc-dark rtl: accent alone 15.80:1, neutral alone 15.71:1, accent in group 15.80:1, neutral in group 15.71:1
+PASS OS contrast ltr: accent alone 13.05:1, neutral alone 16.36:1, accent in group 13.05:1, neutral in group 16.36:1
+PASS OS contrast rtl: accent alone 13.05:1, neutral alone 16.36:1, accent in group 13.05:1, neutral in group 16.36:1
+PASS OS contrast, dark ltr: accent alone 15.80:1, neutral alone 15.71:1, accent in group 15.80:1, neutral in group 15.71:1
+PASS OS contrast, dark rtl: accent alone 15.80:1, neutral alone 15.71:1, accent in group 15.80:1, neutral in group 15.71:1
+0 of 8 high-contrast cases fail

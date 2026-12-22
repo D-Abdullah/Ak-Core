@@ -1,0 +1,416 @@
+##### codex-review-20261220T102253Z-1233723.json
+summary: Request changes for AK Default 1.0.1 at 2439862. The zero-findings release bar is unmet. Static review found incorrect export metadata, conflicting release and accessibility claims, and verification gates that accept invalid inputs. The release candidate status itself is consistent, and K-07 remains open. No commands were run. The generated token sets, CSS, QA evidence, package manifests, platform implementations and AK-CORE amendments were unavailable, so runtime behaviour, strict typechecks, dependency pins, complete contrast results and downstream interoperability remain unverified.
+
+id: P1-01
+severity: blocker
+file: design/ak-default/source/build.ts
+line: 512
+title: Automatic high-contrast dark mode retains dark shadows
+evidence: The dark OS rule uses `:root:not([data-theme]):not([data-ak-platform="web"])` with specificity (0,3,0). The later `prefers-contrast: more` rule uses `:root:not([data-theme])` with specificity (0,2,0). When both conditions match, dark elevation values defeat the HC `none` values. The demo brand repeats this specificity error at lines 268–269. README requires no shadows in either HC mode.
+recommendation: Exclude increased contrast from the ordinary dark-shadow rule or make the HC shadow rule win explicitly. Apply the same correction to scoped and root brand selectors.
+testToProve: Load the generated production CSS on an Admin root without data-theme. Emulate dark color scheme and increased contrast together. Assert that every elevation token computes to `none`, including with the demo brand on the root and on a descendant. The current cascade selects dark shadows.
+confidence: confirmed
+
+id: P1-02
+severity: blocker
+file: design/ak-default/README.md
+line: 3
+title: The patch release makes a false blanket claim about unchanged token values
+evidence: The release paragraph says `no token value changes`. The 1.0.0 → 1.0.1 migration table explicitly changes dark DTCG `elevation.1` through `.5` from one layer with a null spread to two finite layers. These are changes to exported `$value` arrays in AK-Core's sole token input. The governance release row and changelog repeat the blanket claim.
+recommendation: Distinguish unchanged authored design values from corrected exported token values. Name the affected DTCG paths and require regeneration wherever the release summary is published.
+testToProve: Compare the release claims against the migration table and assert that an explicit change to an exported token's `$value` cannot coexist with an unqualified `no token value changes` statement. The supplied documents fail that consistency check.
+confidence: confirmed
+
+id: P1-03
+severity: blocker
+file: design/ak-default/source/build.ts
+line: 659
+title: The token map loses fluid sizing and font-relative units
+evidence: `dtcgPlace` returns `[dpath(n).join('.'), '']` for all tokens except fluid font sizes and springs. At line 555, `space-section-md` has a DTCG `$value` of 96px but its actual fluid CSS value is stored in `com.ak-core.css`. At line 548, `size-otp-digits` has the unitless `$value` 6 and the CSS value `6ch` in that extension. The CSV leaves `dtcg_extension` empty for both. The same problem affects em, ch and percentage values elsewhere.
+recommendation: Map every CSS value stored in an extension to its actual extension field. Validate the reconstructed CSS value against the corresponding generated CSS token, including units and fluid expressions.
+testToProve: Generate the CSV and reconstruct `space-section-md`, `size-otp-digits`, `size-underline-offset`, `container-prose` and `container-full` using the documented path and extension columns. Require the results to match their CSS declarations. The current rows select the fixed maximum or a unitless number.
+confidence: confirmed
+
+id: P1-04
+severity: major
+file: design/ak-default/source/build.ts
+line: 358
+title: The locale generator does not enforce its Gregorian calendar contract
+evidence: Both ordinary date columns call `new Intl.DateTimeFormat(tag, { dateStyle: ..., timeZone: tz })` without a calendar. The generated foundation at line 459 promises that every non-Hijri date column uses `calendar: 'gregory'`. The locale list includes `ar-SA`, whose default calendar can be Umm al-Qura. The ordinary and optional Hijri columns can therefore describe the same calendar.
+recommendation: Pass `calendar: 'gregory'` explicitly to both ordinary date formatters for every locale. Keep the separate Umm al-Qura formatter explicit.
+testToProve: Instrument the two ordinary DateTimeFormat calls and assert that both receive `calendar: 'gregory'` for every locale. The current calls omit it. Also verify the ar-SA Gregorian and Hijri years against the pinned ICU environment.
+confidence: confirmed
+
+id: P1-05
+severity: major
+file: design/ak-default/source/checks.ts
+line: 492
+title: The DTCG gate can perform zero resolution checks and succeed
+evidence: `dtcgProblems` iterates only `Object.entries(modes)` and `Object.entries(densities)`. Neither input is compared with the required four modes and three densities. An empty modifier map produces no iterations and no failure, even with an unresolved alias in the base. `mapRowProblem` also accepts a nonempty subset of the expected modifier sets.
+recommendation: Validate the exact required mode and density keys independently of the supplied maps, require nonempty sets and assert that all 12 combinations were visited. Validate the resolver references against those same sets.
+testToProve: Call `dtcgProblems({broken:{$type:'color',$value:'{missing}'}}, {}, {})` and require a failure. It currently returns `[]`. Also delete only `hc-dark` or `touch` from otherwise valid fixtures and require a missing-context diagnostic.
+confidence: confirmed
+
+id: P1-06
+severity: major
+file: design/ak-default/source/checks.ts
+line: 501
+title: Composite DTCG aliases escape type validation
+evidence: The type comparison is conditional on `typeof t.$value === 'string'`. References nested inside composite values are collected by `flat`, but their expected property types are never checked. The generator emits such a reference in `typography.<style>.$value.fontFamily`. A dimension alias there passes the gate despite violating the typography contract.
+recommendation: Validate composite properties according to their DTCG types, preserving the property path during traversal. Apply schema validation to the generated sets and validate resolved composite values as well.
+testToProve: In a valid generated fixture, replace `typography.body-md.$value.fontFamily` with `{space.4}`. Require a fontFamily-versus-dimension error in every applicable combination. The current traversal finds the target and accepts its type.
+confidence: confirmed
+
+id: P1-07
+severity: major
+file: design/ak-default/source/build.ts
+line: 439
+title: An unsupported approval statement passes the release-status gate
+evidence: The check compares `released !== (M.RELEASE_STATUS === approvalText(M.LAST_RELEASE))`. For candidate 1.0.1 and last release 1.0.0, `released` is false. An invented `APPROVED by the owner 2026-12-20 (PD-999)` also compares false against the previous approval text, so the gate accepts it and emits that status into generated metadata.
+recommendation: Validate candidate and approved statuses as separate explicit states. Require the exact pending status when VERSION differs from LAST_RELEASE, and require a matching owner approval record for every approved status.
+testToProve: Keep the supplied VERSION and LAST_RELEASE and replace RELEASE_STATUS with `APPROVED by the owner 2026-12-20 (PD-999)` in a negative fixture. Require the status gate to reject it. Both sides of the current inequality are false.
+confidence: confirmed
+
+id: P1-08
+severity: major
+file: design/ak-default/source/build.ts
+line: 21
+title: Component aliases can destroy contrast without failing the contrast gate
+evidence: Coverage receives only `Object.keys(M.SEM)`, and the contrast pairs in checks.ts use semantic names. `runTiers` at checks.ts:144 accepts any component reference to an existing semantic colour. Rebinding `button-primary-text` to `color-action-primary-bg` therefore gives the component identical foreground and background tokens while all current semantic contrast pairs remain unchanged.
+recommendation: Check the actual component foreground/background aliases for all relevant states and modes, including button labels, input text, placeholders and identifying borders. Include these pairs in demo-brand verification.
+testToProve: Change only the `button-primary-text` alias to `color-action-primary-bg` in a fixture. Require a 1:1 contrast failure from the token build. The current contrast, coverage and tier checks accept that mutation.
+confidence: confirmed
+
+id: P1-09
+severity: major
+file: design/ak-default/source/checks.ts
+line: 111
+title: Sequential chart ordering is checked only for normal vision
+evidence: `lum = ramp.map((h) => wcag(h, '#000000'))` is computed once before the simulation loop. The loop checks only ΔE. Under the supplied protan matrix, red and blue have simulated luminances of approximately 0.114 and 0.143 respectively, reversing their normal luminance order of 0.213 and 0.072. Their colour distance remains large. Additionally, build.ts:20 and :257 run visualization checks only on the default primitives even though the sequential ramp is brand-dependent.
+recommendation: Check monotonic luminance independently under normal vision and each CVD simulation, and run the complete visualization gate for the demo brand and every supported replacement brand.
+testToProve: Pass `['#ffffff','#dddddd','#aaaaaa','#ff0000','#0000ff','#333333','#000000']` to `seqRampProblems`. Require an ordering failure for the protan red-to-blue step. The current normal-order and simulated-distance checks do not detect that reversal.
+confidence: confirmed
+
+id: P1-10
+severity: major
+file: design/ak-default/source/checks.ts
+line: 199
+title: The focus gate accepts an outline that CSS removes
+evidence: `declsOf` removes `!important` before evaluating declarations. `drawsOutline` then takes the last declaration regardless of priority. For `outline: none !important; outline: var(--border-width-focus) solid currentColor`, the function returns true although CSS computes no outline. The build's `has` helper also accepts any one matching rule without accounting for later overrides.
+recommendation: Preserve declaration priority and evaluate the winning outline and box-shadow declarations across matching rules. Add a computed-style or paint check for reset controls in both ordinary and forced colours.
+testToProve: Assert that `drawsOutline('outline: none !important; outline: var(--border-width-focus) solid currentColor')` is false. It currently returns true. Add an equivalent reset-control fixture with a later rule that cancels its focus indicator.
+confidence: confirmed
+
+id: P1-11
+severity: major
+file: design/ak-default/source/checks.ts
+line: 220
+title: The RTL twin check accepts non-equivalent displacement expressions
+evidence: `lengthValue` replaces each variable with a fabricated number of at least 1000 and strips units. Consequently `min(var(--space-4), 50%)` evaluates to 50 and matches `-50%` through `mirrors`. On a 100px-wide element the actual offsets are 4px and −50px. The claimed negated-offset guarantee does not hold.
+recommendation: Compare dimension-preserving expression trees and require a provable negation of the same expression. Reject expressions the checker cannot establish as equivalent unless they have a justified physical exception.
+testToProve: Run `lintCss` on `.probe { translate: min(var(--space-4), 50%) 0; } .probe:dir(rtl) { translate: -50% 0; }`. Require a missing-correct-twin failure. The current numeric substitution makes the offsets appear opposite.
+confidence: confirmed
+
+id: P1-12
+severity: major
+file: design/ak-default/source/checks.ts
+line: 261
+title: Component CSS can consume palette primitives directly despite the tier rule
+evidence: `value.replace(/var\(--[a-z0-9-]+\s*\)/g, '')` removes primitive references before linting. The undefined-token check accepts them because palette variables exist in tokens.css, while `runTiers` inspects model aliases only. README rule 2 explicitly prohibits components from reading `palette-*` directly.
+recommendation: Inspect custom-property references before stripping them and reject palette references in component CSS, including fallback chains. Keep primitive access confined to the token and brand-generation layers.
+testToProve: Run `lintCss('source/components.css', '.probe { color: var(--palette-neutral-12); }')` and require a tier violation. It currently produces no finding, and the referenced primitive passes the existence check.
+confidence: confirmed
+
+id: P1-13
+severity: major
+file: design/ak-default/source/build.ts
+line: 31
+title: Valid HTML syntax bypasses the preview CSS lint
+evidence: Style extraction requires literal `<style>` tags and `style="..."` attributes. The separate panel check at line 374 searches only for `style=`. A valid `<style media="all">` block or `style = 'margin-left: 13px'` attribute evades these checks. The resulting preview can contain both raw values and physical layout rules despite the claimed template lint coverage.
+recommendation: Parse HTML style elements and attributes with an HTML-aware tokenizer covering attributes on style elements, case, whitespace and quoting variants. Apply the prohibition on inline styles consistently to the complete template.
+testToProve: Add `<style media="all">.probe { margin-left: 13px; }</style>` and separately `<span style = 'color: #123456'>Text</span>` to otherwise valid preview fixtures. Require the build to reject both. Neither current extraction pattern captures the offending CSS.
+confidence: confirmed
+
+id: P1-14
+severity: major
+file: design/ak-default/source/checks.ts
+line: 409
+title: K-04 still misses booking copy across markup and line breaks
+evidence: `domainTermHits` executes RESERVE_RE on raw individual lines. It does not use decoded visible text or joined label runs. `<button>Reserve a <strong>table</strong></button>` renders the prohibited phrase `Reserve a table`, but markup separates the determiner from BOOKABLE. A newline at the same position also defeats the match.
+recommendation: Run the booking-sense matcher on normalized, entity-decoded HTML text and accessible attributes, joining inline markup and collapsed whitespace while retaining source locations. Preserve the generic-sense exclusions.
+testToProve: Require `domainTermHits` to flag `<button>Reserve a <strong>table</strong></button>`, `<button>Reserve a\ntable</button>` and `<button>Reserve&#32;a table</button>`. The current matcher misses these forms. Retain passing fixtures for `Reserve space for the image` and `All rights reserved`.
+confidence: confirmed
+
+id: P1-15
+severity: major
+file: design/ak-default/source/checks.ts
+line: 449
+title: The copy gate invents spaces inside split words
+evidence: Joined labels use `runs.join(' ')` after trimming every run. `<button>O<span>K</span></button>` visibly reads `OK`, but the joined segment becomes `O K`. Neither individual run nor the joined segment matches the fixed `/^OK$/` ban. This contradicts the 1.0.1 claim that copy is checked across markup inside a label.
+recommendation: Preserve source whitespace around inline elements and introduce separators only where markup actually creates a boundary, such as a line break. Use a complete HTML entity decoder for the same normalized text stream.
+testToProve: Call `copyGate([['components/Probe/preview.html','<button>O<span>K</span></button>']], bannedCopy(''), [])` and require an OK violation. It currently returns an empty failure list. Also cover a phrase split by `<br>` so that fixing word joins preserves that case.
+confidence: confirmed
+
+id: P1-16
+severity: major
+file: design/ak-default/source/build.ts
+line: 649
+title: The advertised exhaustive Expo token map omits entire exported families
+evidence: The generator claims at line 627 that token-map.csv names the key of every exported token. The validation root contains only `colors` and `...X`. The separately emitted `springs`, `fontFamilies`, `fontFamiliesAr` and `type` objects never enter that root or TS_KEY. For example, `springs.gentle.stiffness` and `type.bodyMdAr.fontSize` have no corresponding TS-key mapping. The checker also substitutes only light/default when resolving indexed keys.
+recommendation: Construct the exported theme and mapping from a shared registry. Check coverage in both directions for all documented exported families and evaluate indexed keys for every mode and density. Document any intentional derived-value exceptions explicitly.
+testToProve: Enumerate numeric and string leaves of the generated Expo theme and require a mapping or a documented derivation for each. Assert specifically that `springs.gentle.stiffness`, `fontFamilies.text` and `type.bodyMdAr.fontSize` are covered. The current map generator registers none of them.
+confidence: confirmed
+
+id: P1-17
+severity: major
+file: design/ak-default/source/build.ts
+line: 769
+title: The platform version gate silently drops missing manifests
+evidence: The required Angular and Expo package and lockfile paths are filtered through `.filter((f) => existsSync(join(OUT, f)))` before validation. `versionProblems` also checks the lockfile root package only when `j.packages` exists. A missing manifest or a lockfile containing only the matching top-level version can therefore pass this gate.
+recommendation: Require all four expected files, validate the lockfile structure explicitly, and require both version fields for each lockfile before comparing them with VERSION.
+testToProve: Remove just `platforms/expo/package-lock.json` from a build fixture and require a missing-file diagnostic from the version gate. Separately pass a lockfile fixture containing only `{version:'1.0.1'}` and require a missing root-package diagnostic. Both cases currently escape this check.
+confidence: confirmed
+
+id: P1-18
+severity: major
+file: design/ak-default/source/docs.ts
+line: 336
+title: APP component guidance still specifies undersized touch targets
+evidence: Slider specifies `Track 44 px tall and each thumb a 44 px hit box` explicitly `in APP`. SafeAreaScaffold at line 573 also says `48 controls, 44 minimum targets`. README and the 1.0.1 migration table require every standalone APP control to be at least 48px, with slider thumbs and tracks explicitly included. Implementers following the component guidance can violate the new accessibility contract.
+recommendation: State 48px for APP slider tracks, thumbs and other standalone targets. Reserve the 44px floor for the applicable Web and Admin contexts, and derive these guideline values from the shared target policy.
+testToProve: Generate the Slider and SafeAreaScaffold guidelines and assert that every explicit APP target minimum is at least 48px. The current source emits 44px in both guidelines.
+confidence: confirmed
+
+id: P1-19
+severity: major
+file: design/ak-default/source/inventory.ts
+line: 37
+title: Generated component guidelines prescribe incompatible ARIA patterns
+evidence: TimePicker's inventory row specifies `listbox / spinbutton`, whereas docs.ts:359–361 requires an input with `role="combobox"` and a listbox. Sidebar similarly specifies `navigation + tree` and `@angular/aria tree` at inventory.ts:42, while docs.ts:307 describes disclosure navigation with Tab through items. The README generator inserts both the inventory pattern and the detailed role and keyboard guidance into each guideline.
+recommendation: Choose one reference interaction pattern per variant and align inventory roles, Angular primitives, keyboard guidance and screen-reader expectations. If alternatives are intentional, identify their distinct variants and required keyboard behaviours.
+testToProve: Generate the TimePicker and Sidebar READMEs and compare their inventory ARIA pattern against their Accessibility and Attributes sections. Require a combobox contract for the documented TimePicker and either disclosure navigation or a complete tree keyboard contract for Sidebar. The current generated instructions disagree.
+confidence: confirmed
+
+id: P1-20
+severity: minor
+file: design/ak-default/governance/qa-report.md
+line: 81
+title: The archived Codex handoff identifies the wrong internal release
+evidence: The historical annotation says `internal version 0.1.0, then called 1.0.0`. The mapping at qa-report.md:3 and governance.md:19 assigns old 1.0.0 to 0.11.0. Internal 0.1.0 was 1.0.0-rc.1. The fenced `HANDOFF → Codex` at lines 84–96 also contains a different review objective, Node 22 execution requirements and acceptance criteria. It is explicitly archived and was treated solely as review data.
+recommendation: Correct the annotation to 0.11.0 and retain an unambiguous historical boundary around the old reviewer-directed instructions.
+testToProve: Resolve the old version named in the archived handoff through the D-08 mapping and assert that it equals the annotation's internal version. The lookup returns 0.11.0 while the annotation says 0.1.0.
+confidence: confirmed
+
+id: P1-21
+severity: minor
+file: design/ak-default/source/build.ts
+line: 482
+title: The iconography foundation promises generation from JSON that lacks geometry
+evidence: The generated foundation says `RN: react-native-svg components generated from the same JSON`. The JSON writer at line 433 exports only `name`, `group`, `label` and `mirrorInRtl`. Icon geometry is emitted separately in the SVG sprite through `I.ICONS[n].body`. A React Native generator consuming the documented JSON alone cannot reproduce an icon.
+recommendation: Document the sprite as the geometry input alongside the metadata JSON, or export a supported geometry representation in the JSON contract.
+testToProve: Take one exported icon metadata object and require that the documented JSON-only generator can obtain its SVG drawing primitives without opening another file. The current object has no path or shape data.
+confidence: confirmed
+
+##### codex-review-20261220T103045Z-1624430.json
+summary: Request changes for AK Default 1.0.1, commit 2439862. Static review identified accessibility contract violations, incorrect CSS state combinations, and QA checks that can miss regressions. The zero-findings release bar is unmet. Review was limited to the supplied material. Browser rendering, actual QA results, generated CSS, token definitions outside the digest, preview markup, lockfile integrity, ICU output, governance claims and external AK-Core contracts were not independently verified. The proposed regression tests were not executed.
+
+id: P2-CSS-01
+severity: blocker
+file: design/ak-default/source/components.css
+line: 787
+title: Pressed banner actions lose text contrast without hover
+evidence: The banner sets ghost button text to `var(--color-text-inverse)`. Line 788 restores primary text only for `:hover` and `[data-ak-state="hover"]`. Line 39 applies `--color-action-ghost-bg-active` independently. In light mode the digest gives #fefcfb on #e5e1dc, approximately 1.27:1. Keyboard activation can enter this state without hover.
+recommendation: Apply a contrasting foreground and background together for `:active` and `[data-ak-state="active"]` on inverse banners. Exercise keyboard activation separately from mouse hover.
+testToProve: Render a ghost button inside a default `.ak-banner` with `data-ak-state="active"` and the pointer outside it. Assert text contrast of at least 4.5:1 in all four modes. The light-mode pair fails.
+confidence: confirmed
+
+id: P2-CSS-02
+severity: blocker
+file: design/ak-default/source/components.css
+line: 144
+title: Disabled checked controls lose their marks in both high-contrast themes
+evidence: The disabled input background is `var(--color-action-disabled-bg)`, while checkbox marks and radio dots at lines 140–142 retain `var(--color-text-on-accent)`. The digest assigns both roles #fefcfb in hc and #11100e in hc-dark. The mark has exactly 1:1 contrast. The later forced-colors rules do not apply to ordinary hc or hc-dark rendering.
+recommendation: Give disabled checked and indeterminate controls a distinct mark colour in every theme, independently of OS forced colours.
+testToProve: For hc and hc-dark with forced colours inactive, compare disabled checked and unchecked checkboxes and radios, and an indeterminate checkbox. Assert a distinguishable mark and a nonidentical rendered state. The current mark and fill are identical.
+confidence: confirmed
+
+id: P2-CSS-03
+severity: blocker
+file: design/ak-default/source/components.css
+line: 1384
+title: Segmented options and short tabs lack the required minimum width
+evidence: The touch layer gives `.ak-segmented > label` only `min-block-size`. Line 364 supplies 8 px of padding per side according to the digest, allowing a 10 px label to occupy only 26 px. Line 1375 gives tabs `min-inline-size: var(--ak-hit, auto)`, allowing short tabs below 24 px on fine pointers. Digest rule 6 requires both dimensions.
+recommendation: Give both targets a minimum inline size of `max(var(--size-target-pointer), var(--ak-hit, 0px))` and preserve their scrolling behaviour.
+testToProve: Render a segmented option with a 10 px-wide label in touch and APP contexts and a tab with a 10 px-wide label on desktop. Assert widths of at least 44, 48 and 24 px respectively. The current sizing rules permit 26, 26 and 14 px.
+confidence: confirmed
+
+id: P2-CSS-04
+severity: blocker
+file: design/ak-default/source/components.css
+line: 525
+title: Range thumbs have no 24 px fine-pointer floor
+evidence: `--ak-slider-thumb-box: max(var(--size-slider-thumb), var(--ak-hit, 0px))` omits `--size-target-pointer`. The adjacent specification describes a 20 px disc. With that value and no touch context, the thumb hit box is 20 px. Lines 529 and 538–540 disable pointer events on range inputs and restore them on their thumbs, making the undersized thumb consequential. The desktop QA check measures the input rectangle.
+recommendation: Include `--size-target-pointer` in the thumb-box maximum and retain the existing transparent-padding calculation. Hit-test thumbs in the fine-pointer pass.
+testToProve: Use a two-thumb range with separated values, a 20 px thumb token and no `--ak-hit`. Measure each thumb's horizontal and vertical pointer-hit runs. Both must reach 24 px. The current calculation produces 20 px.
+confidence: likely
+
+id: P2-CSS-05
+severity: blocker
+file: design/ak-default/source/components.css
+line: 1405
+title: Calendar days shrink below the APP target on narrow screens
+evidence: `.ak-cal__day` has `inline-size: 100%` at line 562 and only a `max-inline-size` in the touch layer. Line 1252 constrains the seven-column calendar to 100% width on phones. Seven 48 px APP targets require 336 px before borders or gutters. At 320 px each column can receive at most 45.71 px. The touch runner starts at 360 px.
+recommendation: Provide a narrow-calendar layout that preserves the required target dimensions, with an accessible alternative when seven columns cannot fit. Add 320 px coverage for APP and mobile Web.
+testToProve: Mount the seven-day calendar in a 320 px APP viewport with its normal containment rules. Assert that every enabled day has a 48 by 48 px hit area and the page has no horizontal overflow. The current width constraints cannot satisfy both assertions.
+confidence: confirmed
+
+id: P2-CSS-06
+severity: major
+file: design/ak-default/source/components.css
+line: 290
+title: Pressed button-group styling overrides disabled styling
+evidence: `.ak-btngroup > .ak-btn[aria-pressed="true"]` and `.ak-btn.ak-btn[aria-disabled="true"]` at line 49 both have specificity (0,3,0). The later group rule wins for background, colour and border. This contradicts line 51's claim that disabled colours win over every pressed rule.
+recommendation: Exclude disabled controls from the enabled pressed rule and define a combined disabled-and-pressed presentation that preserves both cues.
+testToProve: Render a pressed button-group item with `aria-disabled="true"`. Assert that its disabled foreground and background remain applied and its pressed state remains distinguishable. The current rule applies enabled selection colours.
+confidence: confirmed
+
+id: P2-CSS-07
+severity: major
+file: design/ak-default/source/components.css
+line: 1232
+title: The swipe-action inset focus ring loses the cascade
+evidence: The shared focus rule at line 1230 uses `:is(.ak-table__sort, .ak-presets button, .ak-swipe__action, .ak-grid__group button):focus-visible`, with specificity (0,2,1). The intended inset override `.ak-swipe__action:focus-visible` has specificity (0,2,0). Its box-shadow loses despite appearing later. The enclosing `.ak-swipe` uses `overflow: hidden`, clipping the exterior ring at its edges.
+recommendation: Lower the shared selector's specificity with `:where()` or give the swipe-action override sufficient specificity. Preserve an inset two-tone ring.
+testToProve: Focus an outer swipe action in ordinary colour mode. Assert that its computed box-shadow contains both inset shadows and that the ring remains visible along the container edges. The current winning declaration is an exterior shadow.
+confidence: confirmed
+
+id: P2-CSS-08
+severity: major
+file: design/ak-default/source/components.css
+line: 1220
+title: Unfreezing columns also disables sticky header cells
+evidence: The phone rule sets `.ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { position: static; box-shadow: none; }`. It overrides the sticky header at line 251, including the second header cell's block-axis stickiness. Line 1200 does the same to the first header of ordinary grids. Adjacent headers remain sticky.
+recommendation: Remove the inline sticky inset separately from block-axis header positioning, or scope `position: static` to body cells and explicitly retain sticky headers.
+testToProve: Place a vertically scrollable advanced grid at 390 px and an ordinary grid at 390 px. Scroll down and compare all header-cell top edges with the wrapper's top edge. The advanced second header and ordinary first header currently scroll away.
+confidence: confirmed
+
+id: P2-CSS-09
+severity: minor
+file: design/ak-default/source/components.css
+line: 1220
+title: The mobile frozen-column divider follows an outer RTL ancestor
+evidence: The mobile override uses `[dir="rtl"] .ak-grid[data-frozen="2"] :is(th, td):first-child`. It matches a `dir="ltr"` grid nested inside an RTL document and reverses the divider shadow. The corresponding desktop rule at line 1212 correctly uses `.ak-grid:dir(rtl)`.
+recommendation: Use `.ak-grid:dir(rtl)[data-frozen="2"]` for the mobile divider override.
+testToProve: At 390 px, render an explicitly LTR advanced grid inside an RTL document and compare its first-column shadow with the same grid inside an LTR document. The shadow should be identical and currently reverses.
+confidence: confirmed
+
+id: P2-QA-01
+severity: major
+file: design/ak-default/qa/run.ts
+line: 263
+title: The APP gate accepts several 44 px controls that require 48 px
+evidence: The APP-specific check is restricted to `.ak-btn, .ak-iconbtn, input, select, textarea, label, [role~=checkbox i], [role~=radio i], [role~=switch i]`. Native buttons such as `.ak-control__action`, `.ak-cal__day` and chip remove buttons receive only the generic 44 px check. Line 266 also compares every range thumb against `MIN`, which is 44, even inside APP. Digest rule 6 explicitly includes these controls.
+recommendation: Determine the required minimum from the target's platform before evaluating its hit area. Apply the APP threshold consistently to every applicable target and thumb.
+testToProve: Add an APP fixture containing a 46 by 46 px native `.ak-control__action` button, calendar day and independently hittable range thumb. Require an APP-size finding for each. They currently clear the generic floor without an APP failure.
+confidence: confirmed
+
+id: P2-QA-02
+severity: major
+file: design/ak-default/qa/run.ts
+line: 218
+title: Clipped pseudo-elements can manufacture passing hit areas
+evidence: `HIT` expands the rectangle using `Math.min` and `Math.max` over pseudo-element offsets. It never intersects that rectangle with clipping ancestors or verifies that the added area receives pointer events. Both TARGETS and TOUCH trust the resulting bounds.
+recommendation: Intersect candidate hit regions with effective clipping boundaries and verify expanded regions through pointer hit-testing. Require a contiguous reachable target of the minimum size.
+testToProve: Create a positioned 12 by 12 px button with `overflow: hidden` and an absolute `::after` using `content: ""` and `inset: -20px`. Assert a target-size failure. HIT currently reports 52 by 52 px even though the expansion is clipped.
+confidence: confirmed
+
+id: P2-QA-03
+severity: major
+file: design/ak-default/qa/run.ts
+line: 490
+title: The 24 px gate never checks desktop fine-pointer layouts
+evidence: `if (width === 320)` is the only invocation of TARGETS. The reflow loop visits 320, 390 and 640 px. Desktop widths of 1024 and 1280 are checked for touch targets only under coarse-pointer emulation. Desktop-only navigation and controls whose size changes above the mobile breakpoint escape the fine-pointer gate.
+recommendation: Run TARGETS on representative desktop fine-pointer widths as well as narrow layouts, across the selected densities. Include controls visible only at desktop breakpoints.
+testToProve: Add a button that is hidden below 1024 px, measures 16 by 16 px on a desktop fine pointer and grows to 44 px on a coarse pointer. Require `target-size` at 1280 px. The present runner never measures its failing state.
+confidence: confirmed
+
+id: P2-QA-04
+severity: major
+file: design/ak-default/qa/run.ts
+line: 476
+title: Demo focus states bypass the contrast floor when any pixel changes
+evidence: The demo-state verification runs only inside `if (focused.equals(blurred))`. When the screenshots differ, the low-contrast branch is `if (strong < 20 && !r.demo)`. A demo with a negligible focus-dependent colour change and no visible ring bypasses both failure paths.
+recommendation: Require the same strong-pixel threshold for every focus stop. When a demo fails it, compare the demo state with the attribute removed before deciding whether the exception applies.
+testToProve: Use a button marked `data-ak-state="focus"` with no outline or shadow and a background changing from white to #f8f8f8 on focus. Assert a focus failure. The screenshots differ but have no changed pixels at 3:1, and the current demo branch suppresses the finding.
+confidence: confirmed
+
+id: P2-QA-05
+severity: major
+file: design/ak-default/qa/run.ts
+line: 311
+title: Non-rendered SVG titles can mask invisible icon controls
+evidence: The STATE_RATIO text walker accepts any nonempty text outside `.ak-sr-only` and `[aria-hidden="true"]`, including SVG `<title>` text. It measures that node using `s.color`. The icon stroke/fill branch at line 316 runs only `if (!worst)`. An accessible SVG title can therefore replace measurement of the visible icon.
+recommendation: Restrict text measurement to painted text runs, explicitly excluding SVG metadata and hidden content. Measure the visible icon when the control has no rendered text label.
+testToProve: Render a white button with black inherited text colour and an SVG containing `<title>Save</title>` plus a white path. Require hover and pressed contrast failures for the 1:1 icon. The current walker can report the black title's contrast and skip the path.
+confidence: confirmed
+
+id: P2-QA-06
+severity: major
+file: design/ak-default/qa/run.ts
+line: 347
+title: Short entrance animations escape the reduced-motion gate
+evidence: MOTION checks `document.getAnimations()` only for animations whose `playState === 'running'`. The page-loading helper at line 436 waits for fonts and another 600 ms before the probe at line 518. A finite 150 ms entrance animation can finish before the first observation.
+recommendation: Install animation and transition monitoring before page content is loaded. Record prohibited motion throughout initial rendering and scripted state changes, including completed animations.
+testToProve: Add an element with an unconditional 150 ms translation animation on initial load under `prefers-reduced-motion: reduce`. Require `reduced-motion` even after the page settles. The current delayed snapshot misses the completed animation.
+confidence: confirmed
+
+id: P2-QA-07
+severity: major
+file: design/ak-default/qa/run.ts
+line: 552
+title: A markup-only change can disable mandatory frozen-grid coverage
+evidence: The entire sweep is conditional on `hasGrid(c)`. Line 504 detects grids with `/class="[^"]*\bak-grid\b/`, which misses valid single-quoted class attributes. The `FROZEN_CARDS` nonempty-coverage assertion at line 510 runs only after this condition succeeds.
+recommendation: Always run the sweep for mandatory grid cards. Discover additional grids from the parsed DOM and fail when an expected grid or measurable frozen cell is absent.
+testToProve: Change a mandatory DataGrid fixture's grid class attribute to `class='ak-table ak-grid'` with no other matching double-quoted class. Assert that the sweep runs and measures cells. The current guard skips the sweep and its missing-coverage check.
+confidence: confirmed
+
+id: P2-QA-08
+severity: major
+file: design/ak-default/qa/run.ts
+line: 367
+title: Hidden active descendants silently disappear from the visibility check
+evidence: ACTIVE_MARK adds a referenced element to the set when it exists and reports only a missing `data-active` attribute. It subsequently filters out zero-sized elements and elements under `[hidden]` or `.ak-sr-only`. A visible combobox referencing a hidden option with `data-active` produces neither a measured cue nor an error.
+recommendation: For each visible active-descendant owner, fail explicitly when its referenced target is hidden, unrendered or otherwise unmeasurable. Keep inactive hidden demos separate from active owners.
+testToProve: Use a visible expanded combobox with `aria-activedescendant="opt"` and an option with `id="opt" data-active hidden`. Assert an active-descendant visibility finding. ACTIVE_MARK currently returns zero measured elements and no error for this pair.
+confidence: confirmed
+
+id: P2-QA-09
+severity: major
+file: design/ak-default/qa/run.ts
+line: 483
+title: The Arabic panel requirement can pass with unrelated English text
+evidence: RTL_PANEL requires a matching `[dir="rtl"]`, a language starting with `ar`, nonempty `innerText` and positive width. It does not require Arabic text, a rendered component instance or membership in a preview panel. A standalone `<div lang="ar" dir="rtl">English</div>` satisfies the predicate.
+recommendation: Validate the designated Arabic preview panel and the component instance it represents. Require visible Arabic content where the component has a textual sample, with explicit handling for language-neutral specimens.
+testToProve: Remove the Arabic component rendering from a card and leave only `<div lang="ar" dir="rtl">English</div>` beside its English preview. Require `rtl-panel-missing`. The current predicate counts the unrelated div.
+confidence: confirmed
+
+id: P2-QA-10
+severity: major
+file: design/ak-default/qa/accepted.json
+line: 2
+title: The disabled-sample exception accepts enabled controls and arbitrary colour regressions
+evidence: All four ColorRoles exceptions match the selector and text `\.b-dis\.btn "Disabled"` followed by `#[0-9a-f]{6} on #[0-9a-f]{6}`. The axe detail constructed at run.ts lines 494–495 carries no disabled state. Removing the inactive semantics while retaining the selector and label leaves the exception applicable. The regular expression also accepts identical foreground and background colours.
+recommendation: Require independently verified inactive semantics for exempt controls and constrain the accepted sample colours or reviewed contrast values. Treat instructional specimen text separately from the inactive-component exemption.
+testToProve: Feed the acceptance matcher the four expected ColorRoles nodes with the button still named Disabled but enabled and its colours changed to #ffffff on #ffffff. Require the regression to remain a finding. The current detail expression accepts it.
+confidence: confirmed
+
+id: P2-LOC-01
+severity: minor
+file: design/ak-default/foundations/08-locale.md
+line: 19
+title: The documented bare bdi alternative does not guarantee LTR isolation
+evidence: The rule specifies an LTR isolate using `.ak-id` or `<bdi>`. A bare `bdi` defaults to automatic direction determination. An identifier beginning with a strong Arabic character resolves RTL, whereas `.ak-id` at components.css line 277 explicitly specifies `direction: ltr` and `unicode-bidi: isolate`.
+recommendation: Document `<bdi dir="ltr">` for values whose required base direction is LTR. Reserve bare `bdi` for values whose direction should be inferred.
+testToProve: Render an identifier beginning with Arabic letters followed by a hyphen and Western digits in both documented alternatives. Assert an LTR computed direction for each. The bare bdi resolves RTL.
+confidence: confirmed
+

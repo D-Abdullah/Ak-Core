@@ -1,0 +1,3 @@
+patching file source/previews/Card.html.tpl
+BUILD FAILED (1)
+components/Card/preview.html:62: banned copy "Refresh" in "Refresh" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json

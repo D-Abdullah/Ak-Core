@@ -1,0 +1,7 @@
+--- a/qa/run.ts
++++ b/qa/run.ts
+@@ -636,3 +636,3 @@
+   if (DENSITIES.includes('touch')) { { const { pg, ctx } = await open(c, 'light', 360, {}, 'touch'); await targets(pg, c, 'touch', 360); await ctx.close(); } // the narrowest common phone; 320, 390 and wider pages at touch density are measured above
+-    for (const tw of [360, 390, 1024, 1280]) { const { pg, ctx } = await open(c, 'light', tw, { hasTouch: true }); await targets(pg, c, 'coarse', tw); await ctx.close(); } // coarse pointer at the authored density; wide coarse screens (tablets, touch laptops) added by the D-10 round-4 review fixes (DD4-04)
++    for (const tw of [360, 390, 1024, 1280]) { const { pg, ctx } = await open(c, 'light', tw, {}); await targets(pg, c, 'coarse', tw); await ctx.close(); } // coarse pointer at the authored density; wide coarse screens (tablets, touch laptops) added by the D-10 round-4 review fixes (DD4-04)
+     { const { pg, ctx } = await open(c, 'light', 390, { hasTouch: true }, 'default', false, 'rtl'); await targets(pg, c, 'coarse', 390, 'rtl'); await ctx.close(); } }

@@ -8,7 +8,7 @@ Three layers: **primitive** (`palette-*`, OKLCH ramps) → **semantic** (`color-
 | --- | --- | --- | --- |
 | Light | `light` | Web default; OS light elsewhere | Warm paper canvas, near-white surfaces, graphite text, shadows tinted from `palette-neutral-12` |
 | Dark | `dark` | OS dark (Admin, APP) or user choice | Designed ramp: canvas L 0.17 (no `#000`), text L 0.94 (no `#fff`), surfaces lighten as they rise, accent desaturated 15% and lightened so primary fills carry dark text |
-| High contrast | `hc` | OS `prefers-contrast: more` in light, or user choice | Every text role ≥ 7:1; control borders 2px; no shadows, tints or translucency; hover/pressed/selected shown by borders and markers |
+| High contrast | `hc` | OS `prefers-contrast: more` in light, or user choice | Every text role ≥ 7:1; control borders 2px; no shadows and no tint that carries a state; the scrim behind a modal (80% black) is the only translucent layer; hover/pressed/selected/in-range shown by borders and markers |
 | High contrast dark | `hc-dark` | OS `prefers-contrast: more` in dark, or user choice | Same rules on the dark ramp |
 
 Web defaults to light even when the OS is dark (art direction, DS-10); the user can still switch. Forced colors (Windows contrast themes) are handled separately: system colors replace tokens, the focus ring becomes `Highlight`, and only data-viz swatches and brand marks opt out (`data-ak-forced-color-keep`).
@@ -34,7 +34,7 @@ Twelve steps per family, lightness monotonic (the build enforces it), with a sep
 
 ## Data visualization — color-vision proof
 
-Minimum pairwise ΔE (OKLab × 100) across all 8 categorical colors, for normal vision and simulated protanopia, deuteranopia and tritanopia (Machado 2009, severity 1.0). Gate: ≥ 6 for every pair in every mode; the build fails below it. The palette was solved by `source/viz-solve.ts`, which keeps ≥ 30° between hues so legends name distinct colors and keeps each series in the same hue family across modes. The diverging ends must stay ≥ 15 apart under every simulation.
+Minimum pairwise ΔE (OKLab × 100) across all 8 categorical colors, for normal vision and simulated protanopia, deuteranopia and tritanopia (Machado 2009, severity 1.0). Gate: ≥ 6 for every pair in every mode; the build fails below it. The palette was solved by `source/viz-solve.ts`, which keeps ≥ 30° between hues so legends name distinct colors and keeps each series in the same hue family across modes. The diverging ends must stay ≥ 15 apart under every simulation. The sequential ramp must keep one light-to-dark direction, with neighbouring steps ≥ 5 apart in normal vision and every simulation (an AK Default floor, ASSUMPTION; charts label values in text as well).
 
 {{VIZ}}
 
@@ -44,6 +44,6 @@ WCAG 2.x ratio (✓ = meets the requirement for that mode) and APCA Lc (advisory
 
 {{CONTRAST}}
 
-**Coverage.** Every `color-*` role is in the table above or exempt with a reason; the build fails on a role that is neither (content round 2, Codex P1-01). Exempt roles:
+**Coverage.** Every `color-*` role is in the table above or exempt with a reason; the build fails on a role that is neither (content round 2, Codex P1-01). A pair of an exempt role may still be shown in the table; its ratio is then information, not a gate. Exempt roles:
 
 {{CONTRAST_EXEMPT}}

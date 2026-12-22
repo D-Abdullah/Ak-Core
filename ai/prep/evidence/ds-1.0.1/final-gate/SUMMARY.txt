@@ -1,0 +1,17 @@
+# ds-qa-round 2026-12-22T07:59:25Z head=703b9ff07b19aab2b548f03c5e63d506dd6e59db node=v24.23.0 npm=11.21.3
+# ds-content=92a43d7e5c49b3a4 (sha256 of the tested copy's file list, before build)
+00-checksums                 PASS
+01-build-1                   PASS
+02-build-2                   PASS
+03-determinism             PASS
+04-rebuild-equals-repo      PASS
+05-npm-ci-qa                 PASS
+06-playwright-chromium       PASS
+07-typecheck                 PASS
+08-npm-ci-angular            PASS
+09-npm-ci-expo               PASS
+10-platforms                 PASS
+11-qa                        PASS
+node=24.23.0 pinned=24.23.0
+dirty=0
+overall=PASS

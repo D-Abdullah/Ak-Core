@@ -1,0 +1,19 @@
+PASS ar | value visible | true
+PASS ar | start 15 | قبل 15 يومًا | aria-valuetext قبل 15 يومًا
+PASS ar | set 0 | في يوم الاستحقاق | aria-valuetext في يوم الاستحقاق
+PASS ar | set 1 | قبل يوم واحد | aria-valuetext قبل يوم واحد
+PASS ar | set 2 | قبل يومين | aria-valuetext قبل يومين
+PASS ar | set 3 | قبل 3 أيام | aria-valuetext قبل 3 أيام
+PASS ar | set 11 | قبل 11 يومًا | aria-valuetext قبل 11 يومًا
+PASS ar | set 15 | قبل 15 يومًا | aria-valuetext قبل 15 يومًا
+PASS ar | set 25 | قبل 25 يومًا | aria-valuetext قبل 25 يومًا
+PASS en | value visible | true
+PASS en | start 15 | 15 days before | aria-valuetext 15 days before
+PASS en | set 0 | On the due date | aria-valuetext On the due date
+PASS en | set 1 | 1 day before | aria-valuetext 1 day before
+PASS en | set 2 | 2 days before | aria-valuetext 2 days before
+PASS en | set 3 | 3 days before | aria-valuetext 3 days before
+PASS en | set 11 | 11 days before | aria-valuetext 11 days before
+PASS en | set 15 | 15 days before | aria-valuetext 15 days before
+PASS en | set 25 | 25 days before | aria-valuetext 25 days before
+SLIDER PLURALS OK

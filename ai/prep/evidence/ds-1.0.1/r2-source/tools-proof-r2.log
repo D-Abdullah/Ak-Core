@@ -1,0 +1,17 @@
+PASS A-02 pending: adapter called=yes, expected yes
+PASS A-02 approved: adapter called=yes, expected yes
+PASS A-02 instruction: adapter called=no, expected no
+PASS A-02 other-status: adapter called=no, expected no
+PASS A-02 version: adapter called=no, expected no
+PASS A-02 doubled: adapter called=no, expected no
+PASS A-03 without a temporary folder: exit 2, 0 file commands
+PASS A-04 ak-default is a link, mode write: exit 1, ds-checksums: design/ak-default is a symlink or not a folder
+PASS A-04 ak-default is a link, mode --check: exit 1, ds-checksums: design/ak-default is a symlink or not a folder
+PASS A-04 design is a link, mode write: exit 1, ds-checksums: design is a symlink or not a folder
+PASS A-04 design is a link, mode --check: exit 1, ds-checksums: design is a symlink or not a folder
+PASS A-05 a list that is not tracked: exit 1
+PASS A-05 tracked and staged: exit 0
+PASS A-05 a new list that is not staged: exit 1
+PASS A-05 and staged: exit 0
+PASS A-05 an unknown argument: exit 2
+overall=PASS

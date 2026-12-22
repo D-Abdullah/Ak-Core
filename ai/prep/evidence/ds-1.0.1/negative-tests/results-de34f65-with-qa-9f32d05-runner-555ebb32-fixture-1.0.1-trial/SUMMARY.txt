@@ -1,0 +1,45 @@
+# negative tests 2026-12-20T09:47:34Z node=v24.16.0
+# tree: commit scratch copy: design/ak-default of de34f65, the files run.ts, accepted.json, cards.json and negative.test.ts in qa/ of 9f32d05, and trial-source-fixes.diff, 0 uncommitted path(s); fixture version 1.0.1, content 808a064fdfa5c509
+# runner: qa/run.ts sha256 555ebb3234b6b33af4600fe017a92bff1c777089e95acb9ffceac9924fa56518
+baseline (build, qa Badge,Button,Combobox,Cover,DataGrid,Link,Slider,SplitButton,Switch,Table,TemplateAdminList,TopNav,TreeView) PASS (0 findings)
+probe slider-plurals                       PASS
+probe bottomsheet-range                    PASS
+M1-forced-list-substring                   PASS (build failed as expected)
+M2-forced-rule-no-outline                  PASS (build failed as expected)
+M3-own-focus-rule-substring                PASS (build failed as expected)
+M4-own-focus-rule-in-media                 PASS (build failed as expected)
+D2-domain-term-in-card-round2              PASS (build failed as expected)
+N1-coarse-not-emulated                     PASS (runner reported it)
+N2-rtl-panel-missing                       PASS (runner reported it)
+N3-rtl-document-only-overflow              PASS (runner reported it)
+N4-cover-descendant-escapes                PASS (runner reported it)
+N5-active-descendant-forced                PASS (runner reported it)
+N6-frozen-threshold-400                    PASS (runner reported it)
+N7-paint-unstable                          PASS (runner reported it)
+N8-wide-coarse-topnav                      PASS (runner reported it)
+R1-app-compact-density                     PASS (runner reported it)
+R2-switch-motion-unguarded                 PASS (runner reported it)
+R3-walk-cap-3                              PASS (runner reported it)
+R4-slider-thumb-20px                       PASS (runner reported it)
+R5-grid-no-scroll-padding                  PASS (runner reported it)
+K1-menuitemcheckbox-16px-not-focusable     PASS (runner reported it)
+K2-treeitem-row-hidden-by-group            PASS (runner reported it)
+K3-menuitemcheckbox-hover-contrast         PASS (runner reported it)
+C1-copy-term-allowed-in-another-row        PASS (build failed as expected)
+C2-copy-exception-stale                    PASS (build failed as expected)
+C3-reserve-booking-sense                   PASS (build failed as expected)
+S1-slider-wrong-plural                     PASS (the probe failed for ar and en)
+S2-slider-unit-removed                     PASS (the probe failed for ar and en)
+B1-bottomsheet-no-maximum                  PASS (the probe failed for ar and en)
+B2-bottomsheet-no-hint-link                PASS (the probe failed for ar and en)
+lint harness                               PASS (LINT HARNESS: all 221 cases as expected)
+audit cases (qa/negative.test.ts)          PASS (38 cases)
+# old-ref ak-default-v1.0.0 = d91e88a4fd38264c7455cb94b5e995ac76554d69
+K1-menuitemcheckbox-16px-not-focusable @ ak-default-v1.0.0 PASS (the old runner missed it)
+K2-treeitem-row-hidden-by-group @ ak-default-v1.0.0 PASS (the old runner missed it)
+K3-menuitemcheckbox-hover-contrast @ ak-default-v1.0.0 PASS (the old runner missed it)
+C1-copy-term-allowed-in-another-row @ ak-default-v1.0.0 PASS (the old gate missed it)
+C3-reserve-booking-sense @ ak-default-v1.0.0 PASS (the old gate missed it)
+# audit-ref ce60af7 = ce60af7668badc7ae1dc372becfa66ff06076a13
+audit cases @ ce60af7                      PASS (33 cases missed by the old runner)
+overall=PASS

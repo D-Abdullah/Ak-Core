@@ -1,0 +1,72 @@
+{
+ "pages": 1,
+ "modes": [
+  "light"
+ ],
+ "densities": [
+  "default"
+ ],
+ "counts": {
+  "density cases": 56,
+  "reduced-motion pages": 1,
+  "Arabic RTL panels": 1,
+  "axe runs": 1,
+  "id references": 0,
+  "media-query checks": 1,
+  "focus stops (light)": 24,
+  "hover checks (light)": 22,
+  "pressed checks (light)": 22,
+  "focus stops (forced-colors)": 24,
+  "axe runs @rtl": 1,
+  "id references @rtl": 0,
+  "focus stops (light@rtl)": 24,
+  "reflow pages @320@default": 1,
+  "ellipsis truncations @320@default": 0,
+  "frozen-column cells @320-800@default": 24,
+  "reflow pages @390@default": 1,
+  "ellipsis truncations @390@default": 0,
+  "touch targets @390@mobile-web": 20,
+  "reflow pages @640@default": 1,
+  "ellipsis truncations @640@default": 0,
+  "reflow pages @320@default@rtl": 1,
+  "ellipsis truncations @320@default@rtl": 0,
+  "frozen-column cells @320-800@default@rtl": 32,
+  "reflow pages @390@default@rtl": 1,
+  "ellipsis truncations @390@default@rtl": 0,
+  "reflow pages @640@default@rtl": 1,
+  "ellipsis truncations @640@default@rtl": 0,
+  "text-spacing pages": 1
+ },
+ "findings": [
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "TemplateAdminList",
+   "mode": "400px",
+   "density": "default",
+   "dir": "ltr",
+   "detail": "مؤكَّد under frozen column by 11px | Confirmed under frozen column by 8px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "TemplateAdminList",
+   "mode": "400px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "مؤكَّد under frozen column by 11px | Confirmed under frozen column by 13px",
+   "nodes": 2
+  },
+  {
+   "check": "reflow",
+   "rule": "frozen-column-overlap",
+   "page": "TemplateAdminList",
+   "mode": "410px",
+   "density": "default",
+   "dir": "rtl",
+   "detail": "Confirmed under frozen column by 3px",
+   "nodes": 1
+  }
+ ]
+}

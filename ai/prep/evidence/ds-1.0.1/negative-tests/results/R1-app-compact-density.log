@@ -1,0 +1,6 @@
+patching file source/build.ts
+Hunk #1 succeeded at 151 (offset 1 line).
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+.
+1 pages · density cases: 56 · reduced-motion pages: 1 · Arabic RTL panels: 1 · axe runs: 1 · id references: 0 · media-query checks: 1 · focus stops (light): 4 · hover checks (light): 4 · pressed checks (light): 4 · focus stops (forced-colors): 4 · axe runs @rtl: 1 · id references @rtl: 0 · focus stops (light@rtl): 4 · reflow pages @320@default: 1 · ellipsis truncations @320@default: 0 · reflow pages @390@default: 1 · ellipsis truncations @390@default: 0 · touch targets @390@mobile-web: 0 · reflow pages @640@default: 1 · ellipsis truncations @640@default: 0 · reflow pages @320@default@rtl: 1 · ellipsis truncations @320@default@rtl: 0 · reflow pages @390@default@rtl: 1 · ellipsis truncations @390@default@rtl: 0 · reflow pages @640@default@rtl: 1 · ellipsis truncations @640@default@rtl: 0 · text-spacing pages: 1
+FINDINGS 4: {"density/density-platform":4}

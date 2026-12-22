@@ -1,0 +1,38 @@
+# 2026-12-22T07:11:59Z node=v24.23.0 items 1 to 4, 7, 8: records-gate.test.mjs with records-check.mjs of this commit
+✔ F3 fixed after a passing gate on the expected commit with a clean tree: accepted, and the totals agree (72.449068ms)
+✔ F3 pending without a gate, or with one that does not count: accepted (132.090697ms)
+✔ F3 fixed without a gate: refused (64.628835ms)
+✔ F3 fixed after a gate on another commit: refused (61.621874ms)
+✔ F3 fixed, and nobody says which commit is expected: refused (63.409058ms)
+✔ F3 fixed after a gate on a changed tree: refused, also when it says PASS (132.660606ms)
+✔ F3 fixed after a gate with another Node version: refused (63.286878ms)
+✔ RC101-R3-08: F3 fixed after a gate whose header names another Node version than its end: refused (55.620835ms)
+✔ RC101-R3-08: F3 fixed after a gate that names a wrong version everywhere, also as its pin: refused (59.989071ms)
+✔ RC101-R3-08: F3 fixed after a gate with a step of another name, or in another order: refused (128.823406ms)
+✔ F3 fixed after a mixed summary: refused (373.493233ms)
+✔ F3 fixed with another latest.json than the one of the gate: refused (56.953826ms)
+✔ RC101-R4-02: F3 fixed after a gate whose end is not in the complete format: refused (314.540376ms)
+✔ RC101-R4-02: F3 fixed after a gate with its commit and its Node version in two headers: refused (195.40676ms)
+✔ RC101-R4-03: the decisions are merged, with PD-113 as the owner wrote it and PD-115: accepted (87.661108ms)
+✔ RC101-R4-03: PD-113 declines the exception, is about something else, or has no date: refused (294.788758ms)
+✔ RC101-R4-03: PD-115 or PD-113 is missing, or PD-115 is about something else: refused (354.747012ms)
+✔ RC101-R4-06: the change log, the migration guide and the register name every part of the known limit: accepted (100.783278ms)
+✔ RC101-R4-06: one of the three texts does not name the start: refused (296.5643ms)
+✔ RC101-R4-06: one of the three texts does not name ordinary calendars: refused (228.443192ms)
+✔ RC101-R4-06: one of the three texts does not name ordinary filter panels: refused (227.035631ms)
+✔ RC101-R4-06: one of the three texts does not name the width: refused (409.945334ms)
+✔ RC101-R4-06: one of the three texts does not name the palette at 200% text: refused (372.795423ms)
+✔ RC101-R4-06: one of the three texts does not name the key hint at 200% text: refused (325.681208ms)
+✔ RC101-R4-06: one of the three texts does not name the last line at 200% text: refused (228.360557ms)
+✔ RC101-R4-06: the migration guide has no advice for a calendar without a place of its own: refused (99.782861ms)
+✔ RC101-R4-07: the limit of Angular is written for every link, for every early click, or without its version: refused (392.199469ms)
+✔ R4-03: the register gives PD-115 as confirmed, or not at all: refused (193.018999ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5462.239345
+exit=0

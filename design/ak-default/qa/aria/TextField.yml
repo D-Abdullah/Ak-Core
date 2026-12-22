@@ -16,7 +16,7 @@
   - paragraph: لا يلزم للطلبات الداخلية
   - text: تاريخ البدء
   - textbox "تاريخ البدء" [invalid]: 31/02/2027
-  - paragraph: فبراير لا يحتوي على 31 يومًا. اكتب التاريخ بصيغة يوم/شهر/سنة
+  - paragraph: لا يوجد يوم 31 في فبراير. أدخل يومًا من 1 إلى 28
 - region "English":
   - paragraph: Text field
   - text: Find a project
@@ -27,15 +27,15 @@
   - textbox "Mobile number focus": 000 000 0000
   - text: Amount
   - textbox "Amount": 1,248,500.00
-  - text: ¤ Request reference
-  - textbox "Request reference": REQ-2026-004812
+  - text: ¤ Request number
+  - textbox "Request number": REQ-2026-004812
   - paragraph: Generated automatically; cannot be changed
   - text: Approval code
   - textbox "Approval code" [disabled]
   - paragraph: Not needed for internal requests
   - text: Start date
   - textbox "Start date" [invalid]: 31/02/2027
-  - paragraph: February has no 31st. Use day/month/year
+  - paragraph: February has no 31st. Enter a day from 1 to 28
 - text: light Items
 - textbox "Items": "24"
 - textbox "Invalid example": 31/02/2027

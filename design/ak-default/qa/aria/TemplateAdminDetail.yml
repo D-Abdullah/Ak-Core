@@ -20,11 +20,11 @@
     - heading "مراجعة التقرير السنوي · ليلى حسن" [level=1]
     - paragraph: مؤكَّد
     - button "إرسال تذكير"
-    - button "تعيين مراجع"
+    - button "تغيير المراجع"
     - button "إجراءات أخرى"
     - status:
       - strong: الرد مستحق خلال 3 أيام
-      - paragraph: سؤال المراجع ينتظر رد مقدّم الطلب قبل 7 مارس.
+      - paragraph: سؤال المراجع ينتظر رد مقدّم الطلب في موعد أقصاه 7 مارس.
     - tablist "تفاصيل الطلب":
       - tab "نظرة عامة" [selected]
       - tab "المستندات 2"
@@ -32,7 +32,7 @@
     - tabpanel "نظرة عامة":
       - term: المشروع
       - definition: مشروع أطلس
-      - term: التاريخ
+      - term: تاريخ الاستحقاق
       - definition: الأحد 14 مارس 2027، 8:00 م
       - term: الجوال
       - definition: +00 000 000 0000
@@ -42,11 +42,14 @@
       - heading "النشاط" [level=2]
       - list:
         - listitem:
+          - paragraph: سأل المراجع سؤالًا
+          - time: 3 مارس 2027
+        - listitem:
           - paragraph: تم تعيين المراجع عمر نبيل
-          - time: 28 نوفمبر
+          - time: 28 نوفمبر 2026
         - listitem:
           - paragraph: تم إنشاء الطلب
-          - time: 28 نوفمبر
+          - time: 28 نوفمبر 2026
 - region "English":
   - paragraph: Admin detail template
   - complementary:
@@ -69,7 +72,7 @@
     - heading "Annual report review · Layla Hassan" [level=1]
     - paragraph: Confirmed
     - button "Send reminder"
-    - button "Assign reviewer"
+    - button "Change reviewer"
     - button "More actions"
     - status:
       - strong: Reply due in 3 days
@@ -81,7 +84,7 @@
     - tabpanel "Overview":
       - term: Project
       - definition: Project Atlas
-      - term: Date
+      - term: Due date
       - definition: Sun 14 Mar 2027, 8:00 PM
       - term: Mobile
       - definition: +00 000 000 0000
@@ -91,8 +94,11 @@
       - heading "Activity" [level=2]
       - list:
         - listitem:
+          - paragraph: Reviewer asked a question
+          - time: 3 Mar 2027
+        - listitem:
           - paragraph: Reviewer Omar Nabil assigned
-          - time: 28 Nov
+          - time: 28 Nov 2026
         - listitem:
           - paragraph: Request created
-          - time: 28 Nov
+          - time: 28 Nov 2026

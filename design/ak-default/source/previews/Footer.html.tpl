@@ -8,6 +8,6 @@
     <div><h2 class="label">{{t:المساعدة|Help}}</h2><ul><li><a href="#">{{t:الأسئلة الشائعة|FAQ}}</a></li><li><a href="#">{{t:إمكانية الوصول|Accessibility}}</a></li><li><a href="#">{{t:تواصل معنا|Contact us}}</a></li></ul></div>
     <div><h2 class="label">{{t:تواصل|Contact}}</h2><ul><li><a href="#" dir="ltr">+00 000 000 0000</a></li><li><a href="#">hello@example.com</a></li><li>{{t:السبت–الخميس، 10 ص – 8 م|Sat–Thu, 10 AM – 8 PM}}</li></ul></div>
   </div>
-  <div class="ak-footer__legal caption"><span>{{t:© 2026 اسم العلامة. جميع الحقوق محفوظة.|© 2026 Brand name. All rights reserved.}}</span><span class="ak-cluster"><a href="#">{{t:الخصوصية|Privacy}}</a><a href="#">{{t:الشروط|Terms}}</a><a href="#" lang="{{t:en|ar}}">{{t:English|العربية}}</a></span></div>
+  <div class="ak-footer__legal caption"><span>{{t:© 2027 اسم العلامة. جميع الحقوق محفوظة.|© 2027 Brand name. All rights reserved.}}</span><span class="ak-cluster"><a href="#">{{t:الخصوصية|Privacy}}</a><a href="#">{{t:إعدادات الخصوصية|Privacy settings}}</a><a href="#">{{t:الشروط|Terms}}</a><a href="#" lang="{{t:en|ar}}">{{t:English|العربية}}</a></span></div>
 </footer>
 <!--/PANEL-->

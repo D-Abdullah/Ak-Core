@@ -1,0 +1,11 @@
+--- a/source/previews/Slider.html.tpl
++++ b/source/previews/Slider.html.tpl
+@@ -40,7 +40,7 @@
+   var fmt = function (i) { return Number(i.value).toLocaleString('en'); };
+   // a value with a counted noun is a whole phrase per plural form (glossary rule 4), never a number swapped inside a fixed text (1.0.1, K06-M-01)
+   var host = s.closest('[lang]'), ar = !!host && host.lang.slice(0, 2) === 'ar';
+-  var DAYS = ar ? { zero: 'في يوم الاستحقاق', one: 'قبل يوم واحد', two: 'قبل يومين', few: 'قبل # أيام', many: 'قبل # يومًا', other: 'قبل # يوم' } : { zero: 'On the due date', one: '1 day before', other: '# days before' };
++  var DAYS = ar ? { zero: 'في يوم الاستحقاق', one: 'قبل يوم واحد', two: 'قبل يومين', few: 'قبل # يومًا', many: 'قبل # يومًا', other: 'قبل # يوم' } : { zero: 'On the due date', one: '1 days before', other: '# days before' };
+   var phrase = function (i) { var v = Number(i.value); return DAYS[v === 0 ? 'zero' : new Intl.PluralRules(ar ? 'ar' : 'en').select(v)].replace('#', fmt(i)); };
+   var sync = function () {
+     var days = s.dataset.akUnit === 'days-before';

@@ -26,8 +26,8 @@
 - region "English":
   - paragraph: File upload
   - text: Project images
-  - paragraph: Drag photos here or choose from your device
-  - paragraph: JPG, PNG or WebP, up to 10 MB each, 12 photos max
+  - paragraph: Drag images here or choose from your device
+  - paragraph: JPG, PNG or WebP, up to 10 MB each, 12 images max
   - button "Project images"
   - list "Selected files":
     - listitem:

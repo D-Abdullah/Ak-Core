@@ -1,0 +1,43 @@
+# 2026-12-22T02:07:23Z node=v24.23.0 node r1-platforms/ssr-proof.mjs
+PASS R2-P3-01 the server render has the deferred block, still not hydrated
+PASS R2-P3-01 server block and new client controls: unique ids, own labels and descriptions
+PASS R2-P3-01 after the block hydrates: the same elements, unique ids, own labels, focus kept
+PASS R2-P3-01 no console or hydration error
+PASS R3-P3-03 a waiting server block of the default application beside a client application with APP_ID 's': unique ids, own labels and descriptions
+PASS R3-P3-03 the client ids keep their form
+PASS R3-P3-03 no console or hydration error
+PASS R3-PLAT-N1 disabled in the server render: marked there; after hydration only what is still disabled, and an own aria-disabled
+PASS RC101-02 before hydration: a busy link with href and disabled opens, by pointer and by key
+PASS RC101-02 before hydration: a link without href and with aria-disabled="true" opens nothing and is no tab stop
+PASS RC101-02 before hydration: a busy link written as the README says (no href, aria-disabled) opens nothing
+PASS RC101-02 after hydration: the link is a link again
+PASS RC101-02 after hydration: one click counts once and opens the link
+PASS RC101-02 no console or hydration error
+PASS R3-P3-02 whole page: the server markup has the role, and the tab stop unless switched off; own attributes and links as written
+PASS R3-P3-01 whole page: an early click on an anchor that is switched off runs neither (click) nor (pressed)
+PASS R3-P3-01 whole page: an early click on a working anchor counts once
+PASS R3-P3-02 whole page: the same after hydration
+PASS R3-P3-02 whole page: the keys work on the generated tab stop, and stay with the author on an own one
+PASS R3-P3-02 whole page: href later: the attributes from the server are removed
+PASS R3-P3-01 whole page: switched on later, a click counts once
+PASS R3-P3-01 whole page: no console or hydration error
+PASS R3-P3-02 deferred block: the server markup has the role, and the tab stop unless switched off; own attributes and links as written
+PASS R3-P3-01 deferred block: an early click on an anchor that is switched off runs neither (click) nor (pressed)
+PASS R3-P3-01 deferred block: an early click on a working anchor counts once
+PASS R3-P3-02 deferred block: the same after hydration
+PASS R3-P3-02 deferred block: the keys work on the generated tab stop, and stay with the author on an own one
+PASS R3-P3-02 deferred block: href later: the attributes from the server are removed
+PASS R3-P3-01 deferred block: switched on later, a click counts once
+PASS R3-P3-01 deferred block: no console or hydration error
+PASS R2-P3-02 one click before hydration: (pressed) alone gets each click once
+PASS R2-P3-02 one click before hydration: (click) and (pressed) together, each once
+PASS R2-P3-02 one click before hydration: a busy button activates nothing
+PASS R2-P3-02 one click before hydration: a later normal click counts once
+PASS R2-P3-02 one click before hydration: no console or hydration error
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (pressed) alone gets each click once
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (click) and (pressed) together, each once
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a busy button activates nothing
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a later normal click counts once
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: no console or hydration error
+chromium 153.0.8010.12; failed: 0
+exit=0

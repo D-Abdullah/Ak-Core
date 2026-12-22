@@ -1,0 +1,1004 @@
+# 2026-12-22T07:16:44Z node=v24.23.0 item 10: compare-surfaces.mjs, the working tree against 66339d7 and 1.0.0
+new = the working tree, old = 66339d7, v1 = ak-default-v1.0.0; chromium 153.0.8010.12
+rules: new 1137, old 1134, v1 1099
+PASS A menu: 4 rules, the same text in the same order as at 66339d7
+PASS A menu: what 66339d7 has unchanged from 1.0.0 (3 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A popover: 12 rules, the same text in the same order as at 66339d7
+PASS A popover: what 66339d7 has unchanged from 1.0.0 (11 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A calendar popover: 8 rules, the same text in the same order as at 66339d7
+PASS A calendar popover: what 66339d7 has unchanged from 1.0.0 (7 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A listbox: 11 rules, the same text in the same order as at 66339d7
+PASS A listbox: what 66339d7 has unchanged from 1.0.0 (10 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A filter panel: 5 rules, the same text in the same order as at 66339d7
+PASS A filter panel: what 66339d7 has unchanged from 1.0.0 (4 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A sheet: 11 rules, the same text in the same order as at 66339d7
+PASS A sheet: what 66339d7 has unchanged from 1.0.0 (9 rules) is unchanged now
+     1.0.0 to 66339d7: 2 rules new or changed, 0 gone or changed
+PASS A action sheet: 14 rules, the same text in the same order as at 66339d7
+PASS A action sheet: what 66339d7 has unchanged from 1.0.0 (12 rules) is unchanged now
+     1.0.0 to 66339d7: 2 rules new or changed, 0 gone or changed
+PASS A command palette: 15 rules, the same text in the same order as at 66339d7
+PASS A command palette: what 66339d7 has unchanged from 1.0.0 (14 rules) is unchanged now
+     1.0.0 to 66339d7: 1 rules new or changed, 0 gone or changed
+PASS A dialog and its body: 20 rules, the same text in the same order as at 66339d7
+PASS A dialog and its body: what 66339d7 has unchanged from 1.0.0 (17 rules) is unchanged now
+     1.0.0 to 66339d7: 3 rules new or changed, 2 gone or changed
+PASS A position-try rules: 3 rules, the same text in the same order as at 66339d7
+PASS A position-try rules: what 66339d7 has unchanged from 1.0.0 (3 rules) is unchanged now
+     1.0.0 to 66339d7: no difference
+PASS A all rules of the file: against 66339d7 there are only the ring of the three bodies (1), the swipe count (3 in place of 3) and the confirm dialog (2)
+PASS A ak-default.css (the token file) is the same as at 66339d7, with its @import lines
+PASS A ak-components.css has the @import lines of 66339d7
+PASS B menu, popover, ltr, 320 x 640, trigger at the top: 42327 values as at 66339d7
+PASS B menu, popover, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 320 x 640, trigger at the top, long text: 42327 values as at 66339d7
+PASS B menu, popover, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 320 x 640, trigger at the bottom: 42327 values as at 66339d7
+PASS B menu, popover, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 320 x 640, trigger at the bottom, long text: 42327 values as at 66339d7
+PASS B menu, popover, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 768 x 1024, trigger at the top: 42290 values as at 66339d7
+PASS B menu, popover, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 768 x 1024, trigger at the top, long text: 42290 values as at 66339d7
+PASS B menu, popover, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 768 x 1024, trigger at the bottom: 42290 values as at 66339d7
+PASS B menu, popover, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 768 x 1024, trigger at the bottom, long text: 42290 values as at 66339d7
+PASS B menu, popover, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 1280 x 800, trigger at the top: 42290 values as at 66339d7
+PASS B menu, popover, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 1280 x 800, trigger at the top, long text: 42290 values as at 66339d7
+PASS B menu, popover, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 1280 x 800, trigger at the bottom: 42290 values as at 66339d7
+PASS B menu, popover, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 1280 x 800, trigger at the bottom, long text: 42290 values as at 66339d7
+PASS B menu, popover, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 320 x 256, trigger at the top: 42327 values as at 66339d7
+PASS B menu, popover, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 320 x 256, trigger at the top, long text: 42327 values as at 66339d7
+PASS B menu, popover, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 320 x 256, trigger at the bottom: 42327 values as at 66339d7
+PASS B menu, popover, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, ltr, 320 x 256, trigger at the bottom, long text: 42327 values as at 66339d7
+PASS B menu, popover, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 320 x 640, trigger at the top: 42327 values as at 66339d7
+PASS B menu, anchored, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 320 x 640, trigger at the top, long text: 42327 values as at 66339d7
+PASS B menu, anchored, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 320 x 640, trigger at the bottom: 42327 values as at 66339d7
+PASS B menu, anchored, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 320 x 640, trigger at the bottom, long text: 42327 values as at 66339d7
+PASS B menu, anchored, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 768 x 1024, trigger at the top: 42290 values as at 66339d7
+PASS B menu, anchored, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 768 x 1024, trigger at the top, long text: 42290 values as at 66339d7
+PASS B menu, anchored, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 768 x 1024, trigger at the bottom: 42290 values as at 66339d7
+PASS B menu, anchored, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 768 x 1024, trigger at the bottom, long text: 42290 values as at 66339d7
+PASS B menu, anchored, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 1280 x 800, trigger at the top: 42290 values as at 66339d7
+PASS B menu, anchored, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 1280 x 800, trigger at the top, long text: 42290 values as at 66339d7
+PASS B menu, anchored, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 1280 x 800, trigger at the bottom: 42290 values as at 66339d7
+PASS B menu, anchored, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 1280 x 800, trigger at the bottom, long text: 42290 values as at 66339d7
+PASS B menu, anchored, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 320 x 256, trigger at the top: 42327 values as at 66339d7
+PASS B menu, anchored, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 320 x 256, trigger at the top, long text: 42327 values as at 66339d7
+PASS B menu, anchored, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 320 x 256, trigger at the bottom: 42327 values as at 66339d7
+PASS B menu, anchored, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, ltr, 320 x 256, trigger at the bottom, long text: 42327 values as at 66339d7
+PASS B menu, anchored, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 320 x 640, trigger at the top: 42327 values as at 66339d7
+PASS B menu, popover, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 320 x 640, trigger at the top, long text: 42327 values as at 66339d7
+PASS B menu, popover, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 320 x 640, trigger at the bottom: 42327 values as at 66339d7
+PASS B menu, popover, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 320 x 640, trigger at the bottom, long text: 42327 values as at 66339d7
+PASS B menu, popover, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 768 x 1024, trigger at the top: 42290 values as at 66339d7
+PASS B menu, popover, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 768 x 1024, trigger at the top, long text: 42290 values as at 66339d7
+PASS B menu, popover, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 768 x 1024, trigger at the bottom: 42290 values as at 66339d7
+PASS B menu, popover, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 768 x 1024, trigger at the bottom, long text: 42290 values as at 66339d7
+PASS B menu, popover, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 1280 x 800, trigger at the top: 42290 values as at 66339d7
+PASS B menu, popover, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 1280 x 800, trigger at the top, long text: 42290 values as at 66339d7
+PASS B menu, popover, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 1280 x 800, trigger at the bottom: 42290 values as at 66339d7
+PASS B menu, popover, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 1280 x 800, trigger at the bottom, long text: 42290 values as at 66339d7
+PASS B menu, popover, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 320 x 256, trigger at the top: 42327 values as at 66339d7
+PASS B menu, popover, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 320 x 256, trigger at the top, long text: 42327 values as at 66339d7
+PASS B menu, popover, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 320 x 256, trigger at the bottom: 42327 values as at 66339d7
+PASS B menu, popover, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, popover, rtl, 320 x 256, trigger at the bottom, long text: 42327 values as at 66339d7
+PASS B menu, popover, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 320 x 640, trigger at the top: 42327 values as at 66339d7
+PASS B menu, anchored, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 320 x 640, trigger at the top, long text: 42327 values as at 66339d7
+PASS B menu, anchored, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 320 x 640, trigger at the bottom: 42327 values as at 66339d7
+PASS B menu, anchored, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 320 x 640, trigger at the bottom, long text: 42327 values as at 66339d7
+PASS B menu, anchored, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 768 x 1024, trigger at the top: 42290 values as at 66339d7
+PASS B menu, anchored, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 768 x 1024, trigger at the top, long text: 42290 values as at 66339d7
+PASS B menu, anchored, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 768 x 1024, trigger at the bottom: 42290 values as at 66339d7
+PASS B menu, anchored, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 768 x 1024, trigger at the bottom, long text: 42290 values as at 66339d7
+PASS B menu, anchored, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 1280 x 800, trigger at the top: 42290 values as at 66339d7
+PASS B menu, anchored, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 1280 x 800, trigger at the top, long text: 42290 values as at 66339d7
+PASS B menu, anchored, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 1280 x 800, trigger at the bottom: 42290 values as at 66339d7
+PASS B menu, anchored, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 1280 x 800, trigger at the bottom, long text: 42290 values as at 66339d7
+PASS B menu, anchored, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 320 x 256, trigger at the top: 42327 values as at 66339d7
+PASS B menu, anchored, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 320 x 256, trigger at the top, long text: 42327 values as at 66339d7
+PASS B menu, anchored, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 320 x 256, trigger at the bottom: 42327 values as at 66339d7
+PASS B menu, anchored, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B menu, anchored, rtl, 320 x 256, trigger at the bottom, long text: 42327 values as at 66339d7
+PASS B menu, anchored, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 320 x 640, trigger at the top: 19447 values as at 66339d7
+PASS B popover, popover, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 320 x 640, trigger at the top, long text: 19447 values as at 66339d7
+PASS B popover, popover, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 320 x 640, trigger at the bottom: 19447 values as at 66339d7
+PASS B popover, popover, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 320 x 640, trigger at the bottom, long text: 19447 values as at 66339d7
+PASS B popover, popover, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 768 x 1024, trigger at the top: 19430 values as at 66339d7
+PASS B popover, popover, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 768 x 1024, trigger at the top, long text: 19430 values as at 66339d7
+PASS B popover, popover, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 768 x 1024, trigger at the bottom: 19430 values as at 66339d7
+PASS B popover, popover, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 768 x 1024, trigger at the bottom, long text: 19430 values as at 66339d7
+PASS B popover, popover, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 1280 x 800, trigger at the top: 19430 values as at 66339d7
+PASS B popover, popover, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 1280 x 800, trigger at the top, long text: 19430 values as at 66339d7
+PASS B popover, popover, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 1280 x 800, trigger at the bottom: 19430 values as at 66339d7
+PASS B popover, popover, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 1280 x 800, trigger at the bottom, long text: 19430 values as at 66339d7
+PASS B popover, popover, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 320 x 256, trigger at the top: 19447 values as at 66339d7
+PASS B popover, popover, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 320 x 256, trigger at the top, long text: 19447 values as at 66339d7
+PASS B popover, popover, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 320 x 256, trigger at the bottom: 19447 values as at 66339d7
+PASS B popover, popover, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, ltr, 320 x 256, trigger at the bottom, long text: 19447 values as at 66339d7
+PASS B popover, popover, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 320 x 640, trigger at the top: 19447 values as at 66339d7
+PASS B popover, popover, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 320 x 640, trigger at the top, long text: 19447 values as at 66339d7
+PASS B popover, popover, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 320 x 640, trigger at the bottom: 19447 values as at 66339d7
+PASS B popover, popover, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 320 x 640, trigger at the bottom, long text: 19447 values as at 66339d7
+PASS B popover, popover, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 768 x 1024, trigger at the top: 19430 values as at 66339d7
+PASS B popover, popover, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 768 x 1024, trigger at the top, long text: 19430 values as at 66339d7
+PASS B popover, popover, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 768 x 1024, trigger at the bottom: 19430 values as at 66339d7
+PASS B popover, popover, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 768 x 1024, trigger at the bottom, long text: 19430 values as at 66339d7
+PASS B popover, popover, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 1280 x 800, trigger at the top: 19430 values as at 66339d7
+PASS B popover, popover, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 1280 x 800, trigger at the top, long text: 19430 values as at 66339d7
+PASS B popover, popover, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 1280 x 800, trigger at the bottom: 19430 values as at 66339d7
+PASS B popover, popover, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 1280 x 800, trigger at the bottom, long text: 19430 values as at 66339d7
+PASS B popover, popover, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 320 x 256, trigger at the top: 19447 values as at 66339d7
+PASS B popover, popover, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 320 x 256, trigger at the top, long text: 19447 values as at 66339d7
+PASS B popover, popover, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 320 x 256, trigger at the bottom: 19447 values as at 66339d7
+PASS B popover, popover, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B popover, popover, rtl, 320 x 256, trigger at the bottom, long text: 19447 values as at 66339d7
+PASS B popover, popover, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 320 x 640, trigger at the top: 113254 values as at 66339d7
+PASS B calendar popover, popover, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 320 x 640, trigger at the top, long text: 113254 values as at 66339d7
+PASS B calendar popover, popover, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 320 x 640, trigger at the bottom: 113254 values as at 66339d7
+PASS B calendar popover, popover, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 320 x 640, trigger at the bottom, long text: 113254 values as at 66339d7
+PASS B calendar popover, popover, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 768 x 1024, trigger at the top: 113155 values as at 66339d7
+PASS B calendar popover, popover, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 768 x 1024, trigger at the top, long text: 113155 values as at 66339d7
+PASS B calendar popover, popover, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 768 x 1024, trigger at the bottom: 113155 values as at 66339d7
+PASS B calendar popover, popover, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 768 x 1024, trigger at the bottom, long text: 113155 values as at 66339d7
+PASS B calendar popover, popover, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 1280 x 800, trigger at the top: 113155 values as at 66339d7
+PASS B calendar popover, popover, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 1280 x 800, trigger at the top, long text: 113155 values as at 66339d7
+PASS B calendar popover, popover, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 1280 x 800, trigger at the bottom: 113155 values as at 66339d7
+PASS B calendar popover, popover, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 1280 x 800, trigger at the bottom, long text: 113155 values as at 66339d7
+PASS B calendar popover, popover, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 320 x 256, trigger at the top: 113254 values as at 66339d7
+PASS B calendar popover, popover, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 320 x 256, trigger at the top, long text: 113254 values as at 66339d7
+PASS B calendar popover, popover, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 320 x 256, trigger at the bottom: 113254 values as at 66339d7
+PASS B calendar popover, popover, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, ltr, 320 x 256, trigger at the bottom, long text: 113254 values as at 66339d7
+PASS B calendar popover, popover, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 320 x 640, trigger at the top: 113254 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 320 x 640, trigger at the top, long text: 113254 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 320 x 640, trigger at the bottom: 113254 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 320 x 640, trigger at the bottom, long text: 113254 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 768 x 1024, trigger at the top: 113155 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 768 x 1024, trigger at the top, long text: 113155 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 768 x 1024, trigger at the bottom: 113155 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 768 x 1024, trigger at the bottom, long text: 113155 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 1280 x 800, trigger at the top: 113155 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 1280 x 800, trigger at the top, long text: 113155 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 1280 x 800, trigger at the bottom: 113155 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 1280 x 800, trigger at the bottom, long text: 113155 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 320 x 256, trigger at the top: 113254 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 320 x 256, trigger at the top, long text: 113254 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 320 x 256, trigger at the bottom: 113254 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, ltr, 320 x 256, trigger at the bottom, long text: 113254 values as at 66339d7
+PASS B calendar popover, anchored, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 320 x 640, trigger at the top: 113254 values as at 66339d7
+PASS B calendar popover, popover, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 320 x 640, trigger at the top, long text: 113254 values as at 66339d7
+PASS B calendar popover, popover, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 320 x 640, trigger at the bottom: 113254 values as at 66339d7
+PASS B calendar popover, popover, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 320 x 640, trigger at the bottom, long text: 113254 values as at 66339d7
+PASS B calendar popover, popover, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 768 x 1024, trigger at the top: 113155 values as at 66339d7
+PASS B calendar popover, popover, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 768 x 1024, trigger at the top, long text: 113155 values as at 66339d7
+PASS B calendar popover, popover, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 768 x 1024, trigger at the bottom: 113155 values as at 66339d7
+PASS B calendar popover, popover, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 768 x 1024, trigger at the bottom, long text: 113155 values as at 66339d7
+PASS B calendar popover, popover, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 1280 x 800, trigger at the top: 113155 values as at 66339d7
+PASS B calendar popover, popover, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 1280 x 800, trigger at the top, long text: 113155 values as at 66339d7
+PASS B calendar popover, popover, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 1280 x 800, trigger at the bottom: 113155 values as at 66339d7
+PASS B calendar popover, popover, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 1280 x 800, trigger at the bottom, long text: 113155 values as at 66339d7
+PASS B calendar popover, popover, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 320 x 256, trigger at the top: 113254 values as at 66339d7
+PASS B calendar popover, popover, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 320 x 256, trigger at the top, long text: 113254 values as at 66339d7
+PASS B calendar popover, popover, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 320 x 256, trigger at the bottom: 113254 values as at 66339d7
+PASS B calendar popover, popover, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, popover, rtl, 320 x 256, trigger at the bottom, long text: 113254 values as at 66339d7
+PASS B calendar popover, popover, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 320 x 640, trigger at the top: 113254 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 320 x 640, trigger at the top, long text: 113254 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 320 x 640, trigger at the bottom: 113254 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 320 x 640, trigger at the bottom, long text: 113254 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 768 x 1024, trigger at the top: 113155 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 768 x 1024, trigger at the top, long text: 113155 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 768 x 1024, trigger at the bottom: 113155 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 768 x 1024, trigger at the bottom, long text: 113155 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 1280 x 800, trigger at the top: 113155 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 1280 x 800, trigger at the top, long text: 113155 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 1280 x 800, trigger at the bottom: 113155 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 1280 x 800, trigger at the bottom, long text: 113155 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 320 x 256, trigger at the top: 113254 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 320 x 256, trigger at the top, long text: 113254 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 320 x 256, trigger at the bottom: 113254 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B calendar popover, anchored, rtl, 320 x 256, trigger at the bottom, long text: 113254 values as at 66339d7
+PASS B calendar popover, anchored, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 320 x 640, trigger at the top: 22879 values as at 66339d7
+PASS B listbox, popover, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 320 x 640, trigger at the top, long text: 22879 values as at 66339d7
+PASS B listbox, popover, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 320 x 640, trigger at the bottom: 22879 values as at 66339d7
+PASS B listbox, popover, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 320 x 640, trigger at the bottom, long text: 22879 values as at 66339d7
+PASS B listbox, popover, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 768 x 1024, trigger at the top: 22859 values as at 66339d7
+PASS B listbox, popover, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 768 x 1024, trigger at the top, long text: 22859 values as at 66339d7
+PASS B listbox, popover, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 768 x 1024, trigger at the bottom: 22859 values as at 66339d7
+PASS B listbox, popover, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 768 x 1024, trigger at the bottom, long text: 22859 values as at 66339d7
+PASS B listbox, popover, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 1280 x 800, trigger at the top: 22859 values as at 66339d7
+PASS B listbox, popover, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 1280 x 800, trigger at the top, long text: 22859 values as at 66339d7
+PASS B listbox, popover, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 1280 x 800, trigger at the bottom: 22859 values as at 66339d7
+PASS B listbox, popover, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 1280 x 800, trigger at the bottom, long text: 22859 values as at 66339d7
+PASS B listbox, popover, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 320 x 256, trigger at the top: 22879 values as at 66339d7
+PASS B listbox, popover, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 320 x 256, trigger at the top, long text: 22879 values as at 66339d7
+PASS B listbox, popover, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 320 x 256, trigger at the bottom: 22879 values as at 66339d7
+PASS B listbox, popover, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, ltr, 320 x 256, trigger at the bottom, long text: 22879 values as at 66339d7
+PASS B listbox, popover, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 320 x 640, trigger at the top: 22879 values as at 66339d7
+PASS B listbox, anchored, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 320 x 640, trigger at the top, long text: 22879 values as at 66339d7
+PASS B listbox, anchored, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 320 x 640, trigger at the bottom: 22879 values as at 66339d7
+PASS B listbox, anchored, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 320 x 640, trigger at the bottom, long text: 22879 values as at 66339d7
+PASS B listbox, anchored, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 768 x 1024, trigger at the top: 22859 values as at 66339d7
+PASS B listbox, anchored, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 768 x 1024, trigger at the top, long text: 22859 values as at 66339d7
+PASS B listbox, anchored, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 768 x 1024, trigger at the bottom: 22859 values as at 66339d7
+PASS B listbox, anchored, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 768 x 1024, trigger at the bottom, long text: 22859 values as at 66339d7
+PASS B listbox, anchored, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 1280 x 800, trigger at the top: 22859 values as at 66339d7
+PASS B listbox, anchored, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 1280 x 800, trigger at the top, long text: 22859 values as at 66339d7
+PASS B listbox, anchored, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 1280 x 800, trigger at the bottom: 22859 values as at 66339d7
+PASS B listbox, anchored, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 1280 x 800, trigger at the bottom, long text: 22859 values as at 66339d7
+PASS B listbox, anchored, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 320 x 256, trigger at the top: 22879 values as at 66339d7
+PASS B listbox, anchored, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 320 x 256, trigger at the top, long text: 22879 values as at 66339d7
+PASS B listbox, anchored, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 320 x 256, trigger at the bottom: 22879 values as at 66339d7
+PASS B listbox, anchored, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, ltr, 320 x 256, trigger at the bottom, long text: 22879 values as at 66339d7
+PASS B listbox, anchored, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 320 x 640, trigger at the top: 22879 values as at 66339d7
+PASS B listbox, popover, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 320 x 640, trigger at the top, long text: 22879 values as at 66339d7
+PASS B listbox, popover, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 320 x 640, trigger at the bottom: 22879 values as at 66339d7
+PASS B listbox, popover, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 320 x 640, trigger at the bottom, long text: 22879 values as at 66339d7
+PASS B listbox, popover, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 768 x 1024, trigger at the top: 22859 values as at 66339d7
+PASS B listbox, popover, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 768 x 1024, trigger at the top, long text: 22859 values as at 66339d7
+PASS B listbox, popover, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 768 x 1024, trigger at the bottom: 22859 values as at 66339d7
+PASS B listbox, popover, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 768 x 1024, trigger at the bottom, long text: 22859 values as at 66339d7
+PASS B listbox, popover, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 1280 x 800, trigger at the top: 22859 values as at 66339d7
+PASS B listbox, popover, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 1280 x 800, trigger at the top, long text: 22859 values as at 66339d7
+PASS B listbox, popover, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 1280 x 800, trigger at the bottom: 22859 values as at 66339d7
+PASS B listbox, popover, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 1280 x 800, trigger at the bottom, long text: 22859 values as at 66339d7
+PASS B listbox, popover, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 320 x 256, trigger at the top: 22879 values as at 66339d7
+PASS B listbox, popover, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 320 x 256, trigger at the top, long text: 22879 values as at 66339d7
+PASS B listbox, popover, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 320 x 256, trigger at the bottom: 22879 values as at 66339d7
+PASS B listbox, popover, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, popover, rtl, 320 x 256, trigger at the bottom, long text: 22879 values as at 66339d7
+PASS B listbox, popover, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 320 x 640, trigger at the top: 22879 values as at 66339d7
+PASS B listbox, anchored, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 320 x 640, trigger at the top, long text: 22879 values as at 66339d7
+PASS B listbox, anchored, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 320 x 640, trigger at the bottom: 22879 values as at 66339d7
+PASS B listbox, anchored, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 320 x 640, trigger at the bottom, long text: 22879 values as at 66339d7
+PASS B listbox, anchored, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 768 x 1024, trigger at the top: 22859 values as at 66339d7
+PASS B listbox, anchored, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 768 x 1024, trigger at the top, long text: 22859 values as at 66339d7
+PASS B listbox, anchored, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 768 x 1024, trigger at the bottom: 22859 values as at 66339d7
+PASS B listbox, anchored, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 768 x 1024, trigger at the bottom, long text: 22859 values as at 66339d7
+PASS B listbox, anchored, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 1280 x 800, trigger at the top: 22859 values as at 66339d7
+PASS B listbox, anchored, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 1280 x 800, trigger at the top, long text: 22859 values as at 66339d7
+PASS B listbox, anchored, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 1280 x 800, trigger at the bottom: 22859 values as at 66339d7
+PASS B listbox, anchored, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 1280 x 800, trigger at the bottom, long text: 22859 values as at 66339d7
+PASS B listbox, anchored, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 320 x 256, trigger at the top: 22879 values as at 66339d7
+PASS B listbox, anchored, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 320 x 256, trigger at the top, long text: 22879 values as at 66339d7
+PASS B listbox, anchored, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 320 x 256, trigger at the bottom: 22879 values as at 66339d7
+PASS B listbox, anchored, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B listbox, anchored, rtl, 320 x 256, trigger at the bottom, long text: 22879 values as at 66339d7
+PASS B listbox, anchored, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 320 x 640, trigger at the top: 21734 values as at 66339d7
+PASS B filter panel, popover, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 320 x 640, trigger at the top, long text: 21734 values as at 66339d7
+PASS B filter panel, popover, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 320 x 640, trigger at the bottom: 21734 values as at 66339d7
+PASS B filter panel, popover, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 320 x 640, trigger at the bottom, long text: 21734 values as at 66339d7
+PASS B filter panel, popover, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 768 x 1024, trigger at the top: 21715 values as at 66339d7
+PASS B filter panel, popover, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 768 x 1024, trigger at the top, long text: 21715 values as at 66339d7
+PASS B filter panel, popover, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 768 x 1024, trigger at the bottom: 21715 values as at 66339d7
+PASS B filter panel, popover, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 768 x 1024, trigger at the bottom, long text: 21715 values as at 66339d7
+PASS B filter panel, popover, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 1280 x 800, trigger at the top: 21715 values as at 66339d7
+PASS B filter panel, popover, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 1280 x 800, trigger at the top, long text: 21715 values as at 66339d7
+PASS B filter panel, popover, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 1280 x 800, trigger at the bottom: 21715 values as at 66339d7
+PASS B filter panel, popover, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 1280 x 800, trigger at the bottom, long text: 21715 values as at 66339d7
+PASS B filter panel, popover, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 320 x 256, trigger at the top: 21734 values as at 66339d7
+PASS B filter panel, popover, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 320 x 256, trigger at the top, long text: 21734 values as at 66339d7
+PASS B filter panel, popover, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 320 x 256, trigger at the bottom: 21734 values as at 66339d7
+PASS B filter panel, popover, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, ltr, 320 x 256, trigger at the bottom, long text: 21734 values as at 66339d7
+PASS B filter panel, popover, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 320 x 640, trigger at the top: 21734 values as at 66339d7
+PASS B filter panel, popover, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 320 x 640, trigger at the top, long text: 21734 values as at 66339d7
+PASS B filter panel, popover, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 320 x 640, trigger at the bottom: 21734 values as at 66339d7
+PASS B filter panel, popover, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 320 x 640, trigger at the bottom, long text: 21734 values as at 66339d7
+PASS B filter panel, popover, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 768 x 1024, trigger at the top: 21715 values as at 66339d7
+PASS B filter panel, popover, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 768 x 1024, trigger at the top, long text: 21715 values as at 66339d7
+PASS B filter panel, popover, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 768 x 1024, trigger at the bottom: 21715 values as at 66339d7
+PASS B filter panel, popover, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 768 x 1024, trigger at the bottom, long text: 21715 values as at 66339d7
+PASS B filter panel, popover, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 1280 x 800, trigger at the top: 21715 values as at 66339d7
+PASS B filter panel, popover, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 1280 x 800, trigger at the top, long text: 21715 values as at 66339d7
+PASS B filter panel, popover, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 1280 x 800, trigger at the bottom: 21715 values as at 66339d7
+PASS B filter panel, popover, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 1280 x 800, trigger at the bottom, long text: 21715 values as at 66339d7
+PASS B filter panel, popover, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 320 x 256, trigger at the top: 21734 values as at 66339d7
+PASS B filter panel, popover, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 320 x 256, trigger at the top, long text: 21734 values as at 66339d7
+PASS B filter panel, popover, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 320 x 256, trigger at the bottom: 21734 values as at 66339d7
+PASS B filter panel, popover, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel, popover, rtl, 320 x 256, trigger at the bottom, long text: 21734 values as at 66339d7
+PASS B filter panel, popover, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 320 x 640, trigger at the top: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 320 x 640, trigger at the top, long text: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 320 x 640, trigger at the bottom: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 320 x 640, trigger at the bottom, long text: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 768 x 1024, trigger at the top: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 768 x 1024, trigger at the top, long text: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 768 x 1024, trigger at the bottom: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 768 x 1024, trigger at the bottom, long text: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 1280 x 800, trigger at the top: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 1280 x 800, trigger at the top, long text: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 1280 x 800, trigger at the bottom: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 1280 x 800, trigger at the bottom, long text: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 320 x 256, trigger at the top: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 320 x 256, trigger at the top, long text: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 320 x 256, trigger at the bottom: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, ltr, 320 x 256, trigger at the bottom, long text: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 320 x 640, trigger at the top: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 320 x 640, trigger at the top, long text: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 320 x 640, trigger at the bottom: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 320 x 640, trigger at the bottom, long text: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 768 x 1024, trigger at the top: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 768 x 1024, trigger at the top, long text: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 768 x 1024, trigger at the bottom: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 768 x 1024, trigger at the bottom, long text: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 1280 x 800, trigger at the top: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 1280 x 800, trigger at the top, long text: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 1280 x 800, trigger at the bottom: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 1280 x 800, trigger at the bottom, long text: 21715 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 320 x 256, trigger at the top: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 320 x 256, trigger at the top, long text: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 320 x 256, trigger at the bottom: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B filter panel with this one class, popover, rtl, 320 x 256, trigger at the bottom, long text: 21734 values as at 66339d7
+PASS B filter panel with this one class, popover, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 320 x 640, trigger at the top: 25167 values as at 66339d7
+PASS B sheet, popover, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 320 x 640, trigger at the top, long text: 25167 values as at 66339d7
+PASS B sheet, popover, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 320 x 640, trigger at the bottom: 25167 values as at 66339d7
+PASS B sheet, popover, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 320 x 640, trigger at the bottom, long text: 25167 values as at 66339d7
+PASS B sheet, popover, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 768 x 1024, trigger at the top: 25145 values as at 66339d7
+PASS B sheet, popover, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 768 x 1024, trigger at the top, long text: 25145 values as at 66339d7
+PASS B sheet, popover, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 768 x 1024, trigger at the bottom: 25145 values as at 66339d7
+PASS B sheet, popover, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 768 x 1024, trigger at the bottom, long text: 25145 values as at 66339d7
+PASS B sheet, popover, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 1280 x 800, trigger at the top: 25145 values as at 66339d7
+PASS B sheet, popover, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 1280 x 800, trigger at the top, long text: 25145 values as at 66339d7
+PASS B sheet, popover, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 1280 x 800, trigger at the bottom: 25145 values as at 66339d7
+PASS B sheet, popover, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 1280 x 800, trigger at the bottom, long text: 25145 values as at 66339d7
+PASS B sheet, popover, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 320 x 256, trigger at the top: 25167 values as at 66339d7
+PASS B sheet, popover, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 320 x 256, trigger at the top, long text: 25167 values as at 66339d7
+PASS B sheet, popover, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 320 x 256, trigger at the bottom: 25167 values as at 66339d7
+PASS B sheet, popover, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, ltr, 320 x 256, trigger at the bottom, long text: 25167 values as at 66339d7
+PASS B sheet, popover, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, ltr, 320 x 640, trigger at the top: 25167 values as at 66339d7
+PASS B sheet, dialog, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, ltr, 320 x 640, trigger at the top, long text: 25167 values as at 66339d7
+PASS B sheet, dialog, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, ltr, 768 x 1024, trigger at the top: 25145 values as at 66339d7
+PASS B sheet, dialog, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, ltr, 768 x 1024, trigger at the top, long text: 25145 values as at 66339d7
+PASS B sheet, dialog, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, ltr, 1280 x 800, trigger at the top: 25145 values as at 66339d7
+PASS B sheet, dialog, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, ltr, 1280 x 800, trigger at the top, long text: 25145 values as at 66339d7
+PASS B sheet, dialog, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, ltr, 320 x 256, trigger at the top: 25167 values as at 66339d7
+PASS B sheet, dialog, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, ltr, 320 x 256, trigger at the top, long text: 25167 values as at 66339d7
+PASS B sheet, dialog, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 320 x 640, trigger at the top: 25167 values as at 66339d7
+PASS B sheet, popover, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 320 x 640, trigger at the top, long text: 25167 values as at 66339d7
+PASS B sheet, popover, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 320 x 640, trigger at the bottom: 25167 values as at 66339d7
+PASS B sheet, popover, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 320 x 640, trigger at the bottom, long text: 25167 values as at 66339d7
+PASS B sheet, popover, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 768 x 1024, trigger at the top: 25145 values as at 66339d7
+PASS B sheet, popover, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 768 x 1024, trigger at the top, long text: 25145 values as at 66339d7
+PASS B sheet, popover, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 768 x 1024, trigger at the bottom: 25145 values as at 66339d7
+PASS B sheet, popover, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 768 x 1024, trigger at the bottom, long text: 25145 values as at 66339d7
+PASS B sheet, popover, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 1280 x 800, trigger at the top: 25145 values as at 66339d7
+PASS B sheet, popover, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 1280 x 800, trigger at the top, long text: 25145 values as at 66339d7
+PASS B sheet, popover, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 1280 x 800, trigger at the bottom: 25145 values as at 66339d7
+PASS B sheet, popover, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 1280 x 800, trigger at the bottom, long text: 25145 values as at 66339d7
+PASS B sheet, popover, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 320 x 256, trigger at the top: 25167 values as at 66339d7
+PASS B sheet, popover, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 320 x 256, trigger at the top, long text: 25167 values as at 66339d7
+PASS B sheet, popover, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 320 x 256, trigger at the bottom: 25167 values as at 66339d7
+PASS B sheet, popover, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, popover, rtl, 320 x 256, trigger at the bottom, long text: 25167 values as at 66339d7
+PASS B sheet, popover, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, rtl, 320 x 640, trigger at the top: 25167 values as at 66339d7
+PASS B sheet, dialog, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, rtl, 320 x 640, trigger at the top, long text: 25167 values as at 66339d7
+PASS B sheet, dialog, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, rtl, 768 x 1024, trigger at the top: 25145 values as at 66339d7
+PASS B sheet, dialog, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, rtl, 768 x 1024, trigger at the top, long text: 25145 values as at 66339d7
+PASS B sheet, dialog, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, rtl, 1280 x 800, trigger at the top: 25145 values as at 66339d7
+PASS B sheet, dialog, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, rtl, 1280 x 800, trigger at the top, long text: 25145 values as at 66339d7
+PASS B sheet, dialog, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, rtl, 320 x 256, trigger at the top: 25167 values as at 66339d7
+PASS B sheet, dialog, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B sheet, dialog, rtl, 320 x 256, trigger at the top, long text: 25167 values as at 66339d7
+PASS B sheet, dialog, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 320 x 640, trigger at the top: 11439 values as at 66339d7
+PASS B action sheet, popover, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 320 x 640, trigger at the top, long text: 11439 values as at 66339d7
+PASS B action sheet, popover, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 320 x 640, trigger at the bottom: 11439 values as at 66339d7
+PASS B action sheet, popover, ltr, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 320 x 640, trigger at the bottom, long text: 11439 values as at 66339d7
+PASS B action sheet, popover, ltr, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 768 x 1024, trigger at the top: 11429 values as at 66339d7
+PASS B action sheet, popover, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 768 x 1024, trigger at the top, long text: 11429 values as at 66339d7
+PASS B action sheet, popover, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 768 x 1024, trigger at the bottom: 11429 values as at 66339d7
+PASS B action sheet, popover, ltr, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 768 x 1024, trigger at the bottom, long text: 11429 values as at 66339d7
+PASS B action sheet, popover, ltr, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 1280 x 800, trigger at the top: 11429 values as at 66339d7
+PASS B action sheet, popover, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 1280 x 800, trigger at the top, long text: 11429 values as at 66339d7
+PASS B action sheet, popover, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 1280 x 800, trigger at the bottom: 11429 values as at 66339d7
+PASS B action sheet, popover, ltr, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 1280 x 800, trigger at the bottom, long text: 11429 values as at 66339d7
+PASS B action sheet, popover, ltr, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 320 x 256, trigger at the top: 11439 values as at 66339d7
+PASS B action sheet, popover, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 320 x 256, trigger at the top, long text: 11439 values as at 66339d7
+PASS B action sheet, popover, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 320 x 256, trigger at the bottom: 11439 values as at 66339d7
+PASS B action sheet, popover, ltr, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, ltr, 320 x 256, trigger at the bottom, long text: 11439 values as at 66339d7
+PASS B action sheet, popover, ltr, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, ltr, 320 x 640, trigger at the top: 11439 values as at 66339d7
+PASS B action sheet, dialog, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, ltr, 320 x 640, trigger at the top, long text: 11439 values as at 66339d7
+PASS B action sheet, dialog, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, ltr, 768 x 1024, trigger at the top: 11429 values as at 66339d7
+PASS B action sheet, dialog, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, ltr, 768 x 1024, trigger at the top, long text: 11429 values as at 66339d7
+PASS B action sheet, dialog, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, ltr, 1280 x 800, trigger at the top: 11429 values as at 66339d7
+PASS B action sheet, dialog, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, ltr, 1280 x 800, trigger at the top, long text: 11429 values as at 66339d7
+PASS B action sheet, dialog, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, ltr, 320 x 256, trigger at the top: 11439 values as at 66339d7
+PASS B action sheet, dialog, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, ltr, 320 x 256, trigger at the top, long text: 11439 values as at 66339d7
+PASS B action sheet, dialog, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 320 x 640, trigger at the top: 11439 values as at 66339d7
+PASS B action sheet, popover, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 320 x 640, trigger at the top, long text: 11439 values as at 66339d7
+PASS B action sheet, popover, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 320 x 640, trigger at the bottom: 11439 values as at 66339d7
+PASS B action sheet, popover, rtl, 320 x 640, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 320 x 640, trigger at the bottom, long text: 11439 values as at 66339d7
+PASS B action sheet, popover, rtl, 320 x 640, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 768 x 1024, trigger at the top: 11429 values as at 66339d7
+PASS B action sheet, popover, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 768 x 1024, trigger at the top, long text: 11429 values as at 66339d7
+PASS B action sheet, popover, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 768 x 1024, trigger at the bottom: 11429 values as at 66339d7
+PASS B action sheet, popover, rtl, 768 x 1024, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 768 x 1024, trigger at the bottom, long text: 11429 values as at 66339d7
+PASS B action sheet, popover, rtl, 768 x 1024, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 1280 x 800, trigger at the top: 11429 values as at 66339d7
+PASS B action sheet, popover, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 1280 x 800, trigger at the top, long text: 11429 values as at 66339d7
+PASS B action sheet, popover, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 1280 x 800, trigger at the bottom: 11429 values as at 66339d7
+PASS B action sheet, popover, rtl, 1280 x 800, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 1280 x 800, trigger at the bottom, long text: 11429 values as at 66339d7
+PASS B action sheet, popover, rtl, 1280 x 800, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 320 x 256, trigger at the top: 11439 values as at 66339d7
+PASS B action sheet, popover, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 320 x 256, trigger at the top, long text: 11439 values as at 66339d7
+PASS B action sheet, popover, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 320 x 256, trigger at the bottom: 11439 values as at 66339d7
+PASS B action sheet, popover, rtl, 320 x 256, trigger at the bottom: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, popover, rtl, 320 x 256, trigger at the bottom, long text: 11439 values as at 66339d7
+PASS B action sheet, popover, rtl, 320 x 256, trigger at the bottom, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, rtl, 320 x 640, trigger at the top: 11439 values as at 66339d7
+PASS B action sheet, dialog, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, rtl, 320 x 640, trigger at the top, long text: 11439 values as at 66339d7
+PASS B action sheet, dialog, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, rtl, 768 x 1024, trigger at the top: 11429 values as at 66339d7
+PASS B action sheet, dialog, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, rtl, 768 x 1024, trigger at the top, long text: 11429 values as at 66339d7
+PASS B action sheet, dialog, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, rtl, 1280 x 800, trigger at the top: 11429 values as at 66339d7
+PASS B action sheet, dialog, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, rtl, 1280 x 800, trigger at the top, long text: 11429 values as at 66339d7
+PASS B action sheet, dialog, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, rtl, 320 x 256, trigger at the top: 11439 values as at 66339d7
+PASS B action sheet, dialog, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B action sheet, dialog, rtl, 320 x 256, trigger at the top, long text: 11439 values as at 66339d7
+PASS B action sheet, dialog, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, ltr, 320 x 640, trigger at the top: 73215 values as at 66339d7
+PASS B command palette, dialog, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, ltr, 320 x 640, trigger at the top, long text: 73215 values as at 66339d7
+PASS B command palette, dialog, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, ltr, 768 x 1024, trigger at the top: 73151 values as at 66339d7
+PASS B command palette, dialog, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, ltr, 768 x 1024, trigger at the top, long text: 73151 values as at 66339d7
+PASS B command palette, dialog, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, ltr, 1280 x 800, trigger at the top: 73151 values as at 66339d7
+PASS B command palette, dialog, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, ltr, 1280 x 800, trigger at the top, long text: 73151 values as at 66339d7
+PASS B command palette, dialog, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, ltr, 320 x 256, trigger at the top: 73215 values as at 66339d7
+PASS B command palette, dialog, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, ltr, 320 x 256, trigger at the top, long text: 73215 values as at 66339d7
+PASS B command palette, dialog, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, rtl, 320 x 640, trigger at the top: 73215 values as at 66339d7
+PASS B command palette, dialog, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, rtl, 320 x 640, trigger at the top, long text: 73215 values as at 66339d7
+PASS B command palette, dialog, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, rtl, 768 x 1024, trigger at the top: 73151 values as at 66339d7
+PASS B command palette, dialog, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, rtl, 768 x 1024, trigger at the top, long text: 73151 values as at 66339d7
+PASS B command palette, dialog, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, rtl, 1280 x 800, trigger at the top: 73151 values as at 66339d7
+PASS B command palette, dialog, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, rtl, 1280 x 800, trigger at the top, long text: 73151 values as at 66339d7
+PASS B command palette, dialog, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, rtl, 320 x 256, trigger at the top: 73215 values as at 66339d7
+PASS B command palette, dialog, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B command palette, dialog, rtl, 320 x 256, trigger at the top, long text: 73215 values as at 66339d7
+PASS B command palette, dialog, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, ltr, 320 x 640, trigger at the top: 12583 values as at 66339d7
+PASS B dialog, dialog, ltr, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, ltr, 320 x 640, trigger at the top, long text: 12583 values as at 66339d7
+PASS B dialog, dialog, ltr, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, ltr, 768 x 1024, trigger at the top: 12572 values as at 66339d7
+PASS B dialog, dialog, ltr, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, ltr, 768 x 1024, trigger at the top, long text: 12572 values as at 66339d7
+PASS B dialog, dialog, ltr, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, ltr, 1280 x 800, trigger at the top: 12572 values as at 66339d7
+PASS B dialog, dialog, ltr, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, ltr, 1280 x 800, trigger at the top, long text: 12572 values as at 66339d7
+PASS B dialog, dialog, ltr, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, ltr, 320 x 256, trigger at the top: 12583 values as at 66339d7
+PASS B dialog, dialog, ltr, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, ltr, 320 x 256, trigger at the top, long text: 12583 values as at 66339d7
+PASS B dialog, dialog, ltr, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, rtl, 320 x 640, trigger at the top: 12583 values as at 66339d7
+PASS B dialog, dialog, rtl, 320 x 640, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, rtl, 320 x 640, trigger at the top, long text: 12583 values as at 66339d7
+PASS B dialog, dialog, rtl, 320 x 640, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, rtl, 768 x 1024, trigger at the top: 12572 values as at 66339d7
+PASS B dialog, dialog, rtl, 768 x 1024, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, rtl, 768 x 1024, trigger at the top, long text: 12572 values as at 66339d7
+PASS B dialog, dialog, rtl, 768 x 1024, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, rtl, 1280 x 800, trigger at the top: 12572 values as at 66339d7
+PASS B dialog, dialog, rtl, 1280 x 800, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, rtl, 1280 x 800, trigger at the top, long text: 12572 values as at 66339d7
+PASS B dialog, dialog, rtl, 1280 x 800, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, rtl, 320 x 256, trigger at the top: 12583 values as at 66339d7
+PASS B dialog, dialog, rtl, 320 x 256, trigger at the top: as in 1.0.0 wherever 66339d7 is
+PASS B dialog, dialog, rtl, 320 x 256, trigger at the top, long text: 12583 values as at 66339d7
+PASS B dialog, dialog, rtl, 320 x 256, trigger at the top, long text: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 320 x 640: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 320 x 640: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 320 x 640: it stands in its pane
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 320 x 640: 9143 values as at 66339d7
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 320 x 640: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 320 x 640: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 320 x 640: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 320 x 640: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 320 x 640: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 320 x 640: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 320 x 640: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 320 x 640: it stands in its pane
+PASS C product dialog in the CDK, no settings, ltr, 320 x 640: 9143 values as at 66339d7
+PASS C product dialog in the CDK, no settings, ltr, 320 x 640: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, no settings, ltr, 320 x 640: it stands in its pane
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 768 x 1024: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 768 x 1024: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 768 x 1024: it stands in its pane
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 768 x 1024: 9143 values as at 66339d7
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 768 x 1024: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 768 x 1024: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 768 x 1024: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 768 x 1024: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 768 x 1024: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 768 x 1024: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 768 x 1024: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 768 x 1024: it stands in its pane
+PASS C product dialog in the CDK, no settings, ltr, 768 x 1024: 9143 values as at 66339d7
+PASS C product dialog in the CDK, no settings, ltr, 768 x 1024: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, no settings, ltr, 768 x 1024: it stands in its pane
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 1280 x 800: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 1280 x 800: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 1280 x 800: it stands in its pane
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 1280 x 800: 9143 values as at 66339d7
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 1280 x 800: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 1280 x 800: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 1280 x 800: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 1280 x 800: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 1280 x 800: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 1280 x 800: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 1280 x 800: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 1280 x 800: it stands in its pane
+PASS C product dialog in the CDK, no settings, ltr, 1280 x 800: 9143 values as at 66339d7
+PASS C product dialog in the CDK, no settings, ltr, 1280 x 800: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, no settings, ltr, 1280 x 800: it stands in its pane
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 320 x 256: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 320 x 256: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a pane of 320 px, ltr, 320 x 256: it stands in its pane
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 320 x 256: 9143 values as at 66339d7
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 320 x 256: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, the width of the CDK, 480 px, ltr, 320 x 256: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 320 x 256: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 320 x 256: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, top and end, ltr, 320 x 256: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 320 x 256: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 320 x 256: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, ltr, 320 x 256: it stands in its pane
+PASS C product dialog in the CDK, no settings, ltr, 320 x 256: 9143 values as at 66339d7
+PASS C product dialog in the CDK, no settings, ltr, 320 x 256: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, no settings, ltr, 320 x 256: it stands in its pane
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 320 x 640: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 320 x 640: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 320 x 640: it stands in its pane
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 320 x 640: 9143 values as at 66339d7
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 320 x 640: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 320 x 640: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 320 x 640: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 320 x 640: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 320 x 640: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 320 x 640: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 320 x 640: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 320 x 640: it stands in its pane
+PASS C product dialog in the CDK, no settings, rtl, 320 x 640: 9143 values as at 66339d7
+PASS C product dialog in the CDK, no settings, rtl, 320 x 640: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, no settings, rtl, 320 x 640: it stands in its pane
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 768 x 1024: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 768 x 1024: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 768 x 1024: it stands in its pane
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 768 x 1024: 9143 values as at 66339d7
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 768 x 1024: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 768 x 1024: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 768 x 1024: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 768 x 1024: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 768 x 1024: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 768 x 1024: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 768 x 1024: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 768 x 1024: it stands in its pane
+PASS C product dialog in the CDK, no settings, rtl, 768 x 1024: 9143 values as at 66339d7
+PASS C product dialog in the CDK, no settings, rtl, 768 x 1024: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, no settings, rtl, 768 x 1024: it stands in its pane
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 1280 x 800: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 1280 x 800: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 1280 x 800: it stands in its pane
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 1280 x 800: 9143 values as at 66339d7
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 1280 x 800: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 1280 x 800: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 1280 x 800: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 1280 x 800: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 1280 x 800: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 1280 x 800: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 1280 x 800: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 1280 x 800: it stands in its pane
+PASS C product dialog in the CDK, no settings, rtl, 1280 x 800: 9143 values as at 66339d7
+PASS C product dialog in the CDK, no settings, rtl, 1280 x 800: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, no settings, rtl, 1280 x 800: it stands in its pane
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 320 x 256: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 320 x 256: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a pane of 320 px, rtl, 320 x 256: it stands in its pane
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 320 x 256: 9143 values as at 66339d7
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 320 x 256: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, the width of the CDK, 480 px, rtl, 320 x 256: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 320 x 256: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 320 x 256: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, top and end, rtl, 320 x 256: it stands in its pane
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 320 x 256: 9143 values as at 66339d7
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 320 x 256: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, a position strategy, connected to its trigger, rtl, 320 x 256: it stands in its pane
+PASS C product dialog in the CDK, no settings, rtl, 320 x 256: 9143 values as at 66339d7
+PASS C product dialog in the CDK, no settings, rtl, 320 x 256: as in 1.0.0 wherever 66339d7 is
+PASS C product dialog in the CDK, no settings, rtl, 320 x 256: it stands in its pane
+
+Properties that 66339d7 already changed against 1.0.0 (other fixes of 1.0.1, not part of this comparison):
+  menu: --ak-hc-edge
+  popover: --ak-hc-edge
+  calendar popover: --ak-hc-edge, min-block-size, min-height
+  listbox: --ak-hc-edge
+  filter panel: --ak-hc-edge, min-inline-size, min-width
+  filter panel with this one class: --ak-hc-edge, min-inline-size, min-width
+  sheet: --ak-hc-edge, flex-shrink, max-inline-size, max-width
+  action sheet: --ak-hc-edge
+  command palette: --ak-hc-edge
+  dialog: --ak-hc-edge, min-block-size, min-height, overflow-block, overflow-inline, overflow-x, overflow-y, block-size, box, height, perspective-origin, transform-origin
+  product dialog in the CDK: --ak-hc-edge, min-block-size, min-height, overflow-block, overflow-inline, overflow-x, overflow-y
+
+975 checks, failed: 0
+exit=0

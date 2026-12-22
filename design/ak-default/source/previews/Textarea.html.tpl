@@ -3,7 +3,7 @@
 <p class="pv-title overline">{{t:نص متعدد الأسطر|Textarea}}</p>
 <div class="ak-field"><label class="ak-field__label label" for="{{id:a}}">{{t:تفاصيل الطلب|Request details}}</label>
   <div class="ak-control" data-multiline data-ak-component="Textarea" data-ak-variant="default"><textarea id="{{id:a}}" aria-describedby="{{id:ac}}" maxlength="500">{{t:راجعوا القسم 3 من التقرير السنوي. تغيّرت أرقام الجدول 2 بعد آخر تصدير، ويجب أن يطابقها الملخص.|Please review section 3 of the annual report. The figures in table 2 changed after the last export, and the summary must match them.}}</textarea></div>
-  <div class="ak-field__meta"><span></span><span class="ak-field__counter caption" id="{{id:ac}}">{{t:97 / 500|108 / 500}}</span></div></div>
+  <div class="ak-field__meta"><span></span><span class="ak-field__counter caption" id="{{id:ac}}">{{t:94 / 500|132 / 500}}</span></div></div>
 <div class="ak-field"><label class="ak-field__label label" for="{{id:b}}">{{t:سبب الإلغاء|Reason for canceling}}</label>
   <div class="ak-control" data-multiline data-invalid data-ak-component="Textarea" data-ak-variant="invalid"><textarea id="{{id:b}}" aria-invalid="true" aria-describedby="{{id:be}}"></textarea></div>
   <p class="ak-field__error caption" id="{{id:be}}">{{icon:alert-octagon}}<span>{{t:اكتب السبب في جملة واحدة على الأقل ليعرف المراجع ما حدث|Add at least one sentence so the reviewer knows what happened}}</span></p></div>

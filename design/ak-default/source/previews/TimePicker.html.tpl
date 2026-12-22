@@ -9,7 +9,7 @@
     <li class="ak-option" role="option" aria-selected="false">{{icon:check}}<span>{{t:7:30 م|7:30 PM}}</span></li>
     <li class="ak-option" role="option" aria-selected="true" id="{{id:o2}}" data-active>{{icon:check}}<span>{{t:8:00 م|8:00 PM}}</span></li>
     <li class="ak-option" role="option" aria-disabled="true">{{icon:check}}<span>{{t:8:30 م|8:30 PM}}</span><span class="ak-option__meta caption">{{t:خارج ساعات العمل|Outside working hours}}</span></li>
-    <li class="ak-option" role="option" aria-selected="false">{{icon:check}}<span>{{t:9:00 م|9:00 PM}}</span></li>
+    <li class="ak-option" role="option" aria-disabled="true">{{icon:check}}<span>{{t:9:00 م|9:00 PM}}</span><span class="ak-option__meta caption">{{t:خارج ساعات العمل|Outside working hours}}</span></li>
   </ul>
   <p class="ak-field__hint caption" id="{{id:h}}">{{t:بالتوقيت العالمي المنسق (UTC). يعادل 9:00 م بتوقيت UTC+1.|Coordinated Universal Time (UTC). Same as 9:00 PM at UTC+1.}}</p>
 </div>

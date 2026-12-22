@@ -1,0 +1,35 @@
+INFO light disabled checked: mark on fill 2.34:1
+INFO light disabled mixed: mark on fill 2.34:1
+INFO light disabled radio: mark on fill 2.34:1
+INFO dark disabled checked: mark on fill 2.49:1
+INFO dark disabled mixed: mark on fill 2.49:1
+INFO dark disabled radio: mark on fill 2.49:1
+INFO hc disabled checked: mark on fill 4.65:1
+INFO hc disabled mixed: mark on fill 4.65:1
+INFO hc disabled radio: mark on fill 4.65:1
+INFO hc-dark disabled checked: mark on fill 4.80:1
+INFO hc-dark disabled mixed: mark on fill 4.80:1
+INFO hc-dark disabled radio: mark on fill 4.80:1
+INFO light + forced colours disabled checked: mark on fill 14.02:1
+INFO light + forced colours disabled mixed: mark on fill 14.02:1
+INFO light + forced colours disabled radio: mark on fill 14.02:1
+INFO hc + forced colours disabled checked: mark on fill 14.02:1
+INFO hc + forced colours disabled mixed: mark on fill 14.02:1
+INFO hc + forced colours disabled radio: mark on fill 14.02:1
+INFO calendar app 320 px: day 40.8 × 48.0, column 40.8
+INFO calendar web 320 px: day 40.8 × 44.0, column 40.8
+INFO calendar app 360 px: day 46.6 × 48.0, column 46.6
+INFO calendar web 360 px: day 46.6 × 46.6, column 46.6
+INFO calendar app 390 px: day 48.0 × 48.0, column 50.8
+INFO calendar web 390 px: day 48.0 × 48.0, column 50.8
+PASS R2-P1-01: 18 pass, 0 fail
+PASS R2-P2-CSS-01: 312 pass, 0 fail
+PASS R2-P2-CSS-06: 128 pass, 0 fail
+PASS R2-P2-CSS-02: 18 pass, 0 fail
+PASS R2-P2-CSS-03: 149 pass, 0 fail
+PASS R2-P2-CSS-04: 12 pass, 0 fail
+PASS R2-P2-CSS-05: 6 pass, 0 fail
+PASS R2-P2-CSS-07: 7 pass, 0 fail
+PASS R2-P2-CSS-08: 24 pass, 0 fail
+PASS R2-P2-CSS-09: 2 pass, 0 fail
+0 of 676 checks fail

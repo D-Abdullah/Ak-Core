@@ -3,7 +3,7 @@
   - list "نشاط الطلب":
     - listitem:
       - paragraph:
-        - strong: اعتُمد الطلب
+        - strong: تم تأكيد الطلب
         - text: — عمر نبيل
       - time: 3 ديسمبر 2026، 2:05 م
     - listitem:
@@ -20,7 +20,7 @@
   - list "Request activity":
     - listitem:
       - paragraph:
-        - strong: Request approved
+        - strong: Request confirmed
         - text: — Omar Nabil
       - time: 3 Dec 2026, 2:05 PM
     - listitem:

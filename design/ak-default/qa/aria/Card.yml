@@ -9,7 +9,7 @@
   - article:
     - checkbox "المراجعة القياسية" [checked]
     - heading "المراجعة القياسية" [level=3]
-    - paragraph: مراجعان وتعليقات مكتوبة، والرد خلال يومَي عمل.
+    - paragraph: مراجع واحد وتعليقات مكتوبة، والرد خلال يومَي عمل.
     - text: ‏450 ¤ للطلب الأكثر اختيارًا
   - article:
     - heading "قائمة فحص الجودة" [level=3]:
@@ -40,7 +40,7 @@
   - article:
     - checkbox "Standard review" [checked]
     - heading "Standard review" [level=3]
-    - paragraph: Two reviewers, written comments and a reply within 2 working days.
+    - paragraph: One reviewer, written comments and a reply within 2 working days.
     - text: ¤450 per request Most chosen
   - article:
     - heading "Quality checklist" [level=3]:

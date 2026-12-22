@@ -1,0 +1,11 @@
+--- a/source/components.css	2026-12-13 20:54:09.471181673 +0200
++++ b/source/components.css	2026-12-13 20:54:09.471564110 +0200
+@@ -1181,7 +1181,7 @@
+    end of the scroll range is never under it. The runner checks every grid at every 10 px from 320 to 800 px, per density and in both
+    directions (frozen-column-overlap; D-10 round-4 review fixes, DT4-01). ── */
+ .ak-grid, .ak-table-wrap:has(> .ak-grid) { --ak-grid-col1: calc(var(--space-160) + var(--space-40)); --ak-grid-ring: calc(var(--focus-ring-offset) + var(--border-width-focus)); }
+-.ak-table-wrap:has(> .ak-grid) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-ring)); }
++
+ .ak-grid :is(th, td):first-child:not([colspan]) { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); box-sizing: border-box; }
+ .ak-grid tbody :is(th, td):first-child:not([colspan]) { white-space: normal; }
+ /* below 480 px a single 200 px frozen column leaves too little room for one cell (D-10 round-4 review fixes, DT4-01: at 400–410 px a status

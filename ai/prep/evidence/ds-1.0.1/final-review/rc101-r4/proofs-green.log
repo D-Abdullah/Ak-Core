@@ -1,0 +1,17 @@
+# 2026-12-22T07:11:14Z node=v24.23.0 item 9: proofs.test.mjs with rn-proof.mjs of this commit
+✔ RC101-R4-04: the hint of a text field has a prefix and one line only: rn-proof.mjs fails and names it (353.329642ms)
+ℹ exit 1
+PASS PRB-DS-265 the kit uses no overlay of React Native
+FAIL PRB-DS-265 no control of the kit has a fixed height around its text, cuts lines or limits the text size (got ["Text limits its text"])
+PASS RC101-R3-09 this check finds a fixed height and a cut line in the parts after a long label
+PASS RC101-R4-04 this check finds text that was formatted, and leaves a part without text alone
+failed: 1
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 419.247977
+exit=0

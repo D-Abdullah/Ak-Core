@@ -1,0 +1,3 @@
+patching file source/components.css
+BUILD FAILED (1)
+source/components.css: .ak-cal__day is reset with all: unset but has no :focus-visible rule of its own (exactly ".ak-cal__day:focus-visible", drawing an outline or box-shadow)

@@ -16,7 +16,7 @@ A self-contained summary of one object, optionally a single link or selectable.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <article> |  | Heading inside. |
+| `<article>` |  | Heading inside. |
 | .ak-card__link | one per card | Other controls sit above it (no nested links). |
 
 **States**

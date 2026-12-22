@@ -2,7 +2,7 @@
   - paragraph: قالب الصفحة الرئيسية
   - link "اسم العلامة":
     - /url: "#"
-  - navigation "الرئيسية":
+  - navigation "التنقل الرئيسي":
     - list:
       - listitem:
         - link "الرئيسية":
@@ -41,16 +41,16 @@
       - paragraph: مشروع الأرز · حُدّث في 1 مارس 2027
       - text: طلب واحد مفتوح
     - article:
-      - heading "دليل الإجراءات" [level=3]:
-        - link "دليل الإجراءات":
+      - heading "سياسة السجلات" [level=3]:
+        - link "سياسة السجلات":
           - /url: "#"
-      - paragraph: مشروع دلتا · حُدّث في 2 مارس 2027
+      - paragraph: مشروع الأرز · حُدّث في 2 مارس 2027
       - text: لا طلبات مفتوحة
     - region "هل أنت مستعد لإرسال طلبك الأول؟":
       - heading "هل أنت مستعد لإرسال طلبك الأول؟" [level=2]
       - link "ابدأ طلبًا":
         - /url: "#"
-  - text: © 2026 اسم العلامة
+  - text: © 2027 اسم العلامة
   - link "الخصوصية":
     - /url: "#"
   - link "إعدادات الخصوصية":
@@ -98,16 +98,16 @@
       - paragraph: Project Cedar · Updated 1 Mar 2027
       - text: 1 open request
     - article:
-      - heading "Process guide" [level=3]:
-        - link "Process guide":
+      - heading "Records policy" [level=3]:
+        - link "Records policy":
           - /url: "#"
-      - paragraph: Project Delta · Updated 2 Mar 2027
+      - paragraph: Project Cedar · Updated 2 Mar 2027
       - text: No open requests
     - region "Ready to send your first request?":
       - heading "Ready to send your first request?" [level=2]
       - link "Start a request":
         - /url: "#"
-  - text: © 2026 Brand name
+  - text: © 2027 Brand name
   - link "Privacy":
     - /url: "#"
   - link "Privacy settings":

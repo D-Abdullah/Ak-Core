@@ -1,9 +1,9 @@
 - region "العربية":
   - paragraph: مفتاح تشغيل
   - switch "إظهار المشروع في نتائج البحث يُطبَّق فورًا على الموقع العام" [checked]
-  - switch "إشعارات رسائل للطلبات الجديدة"
+  - switch "إشعارات عبر الرسائل عند وصول طلبات جديدة"
   - switch "الوضع الداكن focus"
-  - switch "التذكيرات التلقائية يتطلب إعداد مرسل البريد أولًا" [checked] [disabled]
+  - switch "التذكيرات التلقائية تتطلب إعداد مرسل البريد أولًا" [checked] [disabled]
 - region "English":
   - paragraph: Switch
   - switch "Show project in search results Applies immediately on the public website" [checked]

@@ -1,0 +1,9 @@
+patching file source/components.css
+Hunk #1 succeeded at 165 with fuzz 1 (offset 18 lines).
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+$ node run.ts --only Switch --modes light --densities default
+.
+1 pages · density cases: 68 · reduced-motion pages: 1 · Arabic RTL panels: 1 · axe runs: 1 · contrast nodes axe left undecided, measured here: 0 · id references: 2 · media-query checks: 1 · focus stops (light): 8 · demo focus states (light): 2 · hover checks (light): 6 · pressed checks (light): 6 · focus stops (forced-colors): 8 · demo focus states (forced-colors): 2 · state cues (forced-colors): 6 · axe runs @rtl: 1 · id references @rtl: 2 · focus stops (light@rtl): 8 · demo focus states (light@rtl): 2 · reflow pages @320@default: 1 · ellipsis truncations @320@default: 0 · targets @320@default: 8 · reflow pages @390@default: 1 · ellipsis truncations @390@default: 0 · targets @390@default: 8 · reflow pages @640@default: 1 · ellipsis truncations @640@default: 0 · targets @640@default: 8 · targets @1024@default: 8 · targets @1280@default: 8 · reflow pages @320@default@rtl: 1 · ellipsis truncations @320@default@rtl: 0 · targets @320@default@rtl: 8 · reflow pages @390@default@rtl: 1 · ellipsis truncations @390@default@rtl: 0 · targets @390@default@rtl: 8 · reflow pages @640@default@rtl: 1 · ellipsis truncations @640@default@rtl: 0 · targets @640@default@rtl: 8 · targets @1024@default@rtl: 8 · targets @1280@default@rtl: 8 · text-spacing pages: 1
+FINDINGS 1: {"motion/reduced-motion":1}
+1 finding(s), first: {"check":"motion","rule":"reduced-motion","page":"Switch","mode":"light","detail":".ak-switch__thumb transition inset-inline-start 120ms","nodes":1}
+matched: {"check":"motion","rule":"reduced-motion","page":"Switch","mode":"light","detail":".ak-switch__thumb transition inset-inline-start 120ms","nodes":1}

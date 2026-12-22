@@ -1,8 +1,8 @@
 Multi-line text with optional counter; grows with content where field-sizing is supported.
 
 - **Use it for:** Notes, messages, descriptions.
-- **Don't use it for:** Rich text (Batch 4 editor).
-- **Platforms:** all · **ARIA pattern:** textbox (multiline) · **Angular:** native <textarea> + cdkTextareaAutosize · **React Native:** TextInput multiline
+- **Don't use it for:** Rich text: the system has no rich-text editor; a product that needs one builds it from the tokens and marks it as unreviewed.
+- **Platforms:** all · **ARIA pattern:** textbox (multiline) · **Angular:** native `<textarea>` + cdkTextareaAutosize · **React Native:** TextInput multiline
 
 **Variants**
 

@@ -1,0 +1,4 @@
+# 2026-12-20T13:23:45Z step=00-checksums dir=<scratch>/ak-default-1.0.1
+$ tooling/validators/ds-checksums.sh --check
+SHA256SUMS OK: 538 files
+exit=0

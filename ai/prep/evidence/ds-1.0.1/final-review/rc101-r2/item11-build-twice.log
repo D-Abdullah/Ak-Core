@@ -1,0 +1,5 @@
+# 2026-12-22T04:29:32Z node=v24.23.0 after item 11: build twice and compare
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+two builds: identical, 541 files, sha256 of the list e3ad6b78a38dfa82
+exit=0

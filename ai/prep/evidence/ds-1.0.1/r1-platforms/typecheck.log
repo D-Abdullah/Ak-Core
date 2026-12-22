@@ -1,0 +1,10 @@
+
+> @ak-core/ak-default-angular@1.0.1 typecheck
+> ngc -p tsconfig.json
+
+angular rc 0
+
+> @ak-core/ak-default-expo@1.0.1 typecheck
+> tsc -p tsconfig.json
+
+expo rc 0

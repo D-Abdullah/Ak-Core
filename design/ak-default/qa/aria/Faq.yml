@@ -2,7 +2,7 @@
   - paragraph: الأسئلة الشائعة
   - region "أسئلة قبل البدء":
     - heading "أسئلة قبل البدء" [level=2]
-    - paragraph: لم تجد إجابتك؟ يرد فريقنا خلال ساعتين من 10 ص إلى 8 م.
+    - paragraph: لم تجد إجابتك؟ أرسل لنا طلبًا ونرد خلال يومَي عمل.
     - link "تواصل معنا":
       - /url: "#"
     - group:
@@ -14,7 +14,7 @@
   - paragraph: FAQ
   - region "Questions before you start":
     - heading "Questions before you start" [level=2]
-    - paragraph: Didn't find your answer? Our team replies within 2 hours, 10 AM to 8 PM.
+    - paragraph: Didn't find your answer? Send us a request and we reply within 2 working days.
     - link "Contact us":
       - /url: "#"
     - group:

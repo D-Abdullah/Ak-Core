@@ -2,7 +2,7 @@ Moves through long lists. Admin: numbered pages + range + page size. Web: load m
 
 - **Use it for:** Lists over one screen.
 - **Don't use it for:** Short lists; infinite scroll on pages with a footer users need.
-- **Platforms:** Web · Admin · **ARIA pattern:** navigation · **Angular:** native buttons · **React Native:** —
+- **Platforms:** Web · Admin · **ARIA pattern:** navigation · **Angular:** RouterLink · **React Native:** —
 
 **Variants**
 
