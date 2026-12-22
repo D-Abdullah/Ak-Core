@@ -231,7 +231,7 @@ for (const [group, p] of [['entry', 'readme.md'], ['agent-kit', 'prompts/README.
 words('a folder in front of a template', 'docs/new.md', ['x/tooling/codex/AGENTS.md', '../tooling/claude/global/CLAUDE.md']);
 const RD = 'docs/rd/research/RD-R9-backend-build-and-verification.md';
 { const p = 'docs/rd/AK-CORE-RD.md'; words('the text of an R&D file', RD, ['x+' + p, 'a/' + p, p + '+x', p + ':12+notes'], (x) => pin(x, RD)); }
-late('an exact replacement goes on with "+x"', 'cannot read: tooling/agents/run-codex-review.sh: agent-kit/prompts/21-INDEPENDENT-REVIEW.md+x}"', (x) => conf(x, 'tooling/agents/run-codex-review.sh', (s) => s.replace('prompts/21-INDEPENDENT-REVIEW.md}', 'prompts/21-INDEPENDENT-REVIEW.md+x}')), { flags: ['--record'] });
+late('an exact replacement goes on with "+x"', 'cannot read: tooling/agents/run-codex-review.sh: PROMPT=agent-kit/prompts/21-INDEPENDENT-REVIEW.md+x}"', (x) => conf(x, 'tooling/agents/run-codex-review.sh', (s) => s.replace('prompts/21-INDEPENDENT-REVIEW.md}', 'prompts/21-INDEPENDENT-REVIEW.md+x}')), { flags: ['--record'] });
 late('an exact replacement has a folder in front of it', 'cannot read: tooling/agents/README.md: `child/../../agent-kit/schemas/x.json`', (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`child/../../schemas/x.json\`.\n`), { flags: ['--record'] });
 { // R4-05: names that only begin like readme.md are other files.
   const x = setup(); fs.writeFileSync(path.join(x.clone, 'docs/new.md'), './readme.mdx\n./readme.md.backup\n./readme.md-example\n'); save(x.clone); const r = tool(x.cr, 'apply', x.clone, '--record');
