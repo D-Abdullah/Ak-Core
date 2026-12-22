@@ -1,0 +1,229 @@
+diff --git a/tooling/tests/test-ac05-accepted-risk.sh b/tooling/tests/test-ac05-accepted-risk.sh
+new file mode 100755
+index 0000000..f53de62
+--- /dev/null
++++ b/tooling/tests/test-ac05-accepted-risk.sh
+@@ -0,0 +1,130 @@
++#!/usr/bin/env bash
++# test-ac05-accepted-risk.sh — AC-05 and the owner-accepted risk "Bash sandbox off" (CR-034, AR-001, PD-027).
++# Usage: tooling/tests/test-ac05-accepted-risk.sh [repo-root-to-test]
++# Works on a copy of the tooling in a temporary git repository with temporary homes. Inherited GIT_* variables are
++# dropped, HOME points to a temporary home, and claude, codex and bwrap are substitutes: the caller's repository, the
++# real home, the network and the real CLIs are never used. Run it against an older tree to see it fail. Exit 1 when
++# any check fails, 2 when the fixture cannot be built safely.
++set -uo pipefail
++export LC_ALL=C
++die() { echo "fixture: $*" >&2; exit 2; }
++while IFS= read -r v; do unset "$v"; done < <(compgen -e GIT_)
++ROOT="$(cd "${1:-$(dirname "$0")/../..}" && pwd)" || die "no tree to test"
++# cp follows a symlink that is named as its source: refuse one in any path that is copied below.
++SREC="$ROOT/governance/accepted-risks.json"
++for f in tooling .mcp.json .claude .claude/settings.json .claude/hooks .claude/hooks/protected-paths.conf governance governance/accepted-risks.json; do
++  [[ ! -L "$ROOT/$f" ]] || die "$f is a symlink; nothing was copied"
++done
++[[ ! -e "$SREC" || -f "$SREC" ]] || die "the record is not a regular file"
++S="$(mktemp -d "${TMPDIR:-/tmp}/ak-ac05.XXXXXX")" && S="$(realpath -- "$S")" || die "no temporary directory"
++trap 'rm -rf -- "$S"' EXIT
++R="$S/repo"; H="$S/home"; P="$S/project"; BIN="$S/bin"
++mkdir -p "$R/governance" "$R/.claude/hooks" "$H/.claude" "$P/.claude" "$BIN" || die "cannot create the folders"
++export HOME="$H" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
++for c in claude codex; do printf '#!/bin/sh\necho "0.0.0 (test substitute)"\n' > "$BIN/$c"; done
++probe() { printf '#!/bin/sh\nexit %s\n' "$1" > "$BIN/bwrap"; chmod 755 "$BIN/bwrap"; }
++GIT="$(command -v git)" || die "no git"
++gitbad() { # git substitute: cat-file prints the right bytes and then reports an error
++  printf '#!/bin/sh\n"%s" "$@" || exit\n[ "$1" != cat-file ] || exit 1\n' "$GIT" > "$BIN/git"; chmod 755 "$BIN/git"; hash -r; }
++gitgood() { rm -f -- "$BIN/git"; hash -r; }
++probe 0; chmod 755 "$BIN/claude" "$BIN/codex"; export PATH="$BIN:$PATH"
++cp -a "$ROOT/tooling" "$R/" && cp "$ROOT/.mcp.json" "$R/" && cp "$ROOT/.claude/settings.json" "$R/.claude/" \
++  && cp "$ROOT/.claude/hooks/protected-paths.conf" "$R/.claude/hooks/" || die "copy failed"
++# cp -a keeps symlinks, and a later write through one would leave the fixture: refuse a tree that has any.
++links="$(find "$R/tooling" -type l -print -quit)" && [[ -z "$links" ]] || die "the tooling folder holds a symlink; nothing was written"
++# This test covers AC-05 only; the slow guard self-test that AC-06 runs is replaced in the copy.
++GT="$R/tooling/claude/global/hooks/tests/test-guard.sh"
++rm -f -- "$GT" && printf '#!/bin/sh\necho "guard self-test: replaced"\n' > "$GT" && chmod 755 "$GT" || die "cannot replace the guard test"
++V="$R/tooling/validators/check-agent-setup.sh"; BL="$R/tooling/claude/global/settings.baseline.json"
++REC="$R/governance/accepted-risks.json"
++good='{
++  "version": 1,
++  "risks": [
++    {
++      "id": "AR-001",
++      "check": "AC-05",
++      "decision": "PD-027",
++      "scope": "user",
++      "setting": "sandbox.enabled",
++      "value": false
++    }
++  ]
++}'
++git init -q "$R" || die "git init failed"
++[[ "$(git -C "$R" rev-parse --absolute-git-dir)" == "$R/.git" && "$(git -C "$R" rev-parse --show-toplevel)" == "$R" ]] \
++  || die "the repository is not inside the temporary directory"
++git -C "$R" config user.email t@example.invalid; git -C "$R" config user.name t
++commit() { git -C "$R" add -A && git -C "$R" commit -qm t --allow-empty || die "commit failed"; }
++record() { rm -f -- "$REC"; [[ -z "$1" ]] || printf '%s\n' "$1" > "$REC"; commit; }
++user() { jq "$1" "$BL" > "$H/.claude/settings.json"; }         # user settings = baseline + a change
++proj() { rm -f -- "$P/.claude/settings.local.json"; [[ -z "$1" ]] || printf '%s\n' "$1" > "$P/.claude/settings.local.json"; }
++n=0; bad=0; L=""; RC=0; EV=""
++run() { # each run has its own evidence folder
++  EV="$(mktemp -d "$S/ev.XXXXXX")" || die "no evidence folder"
++  "$V" --claude-only --home "$1" --project "$2" "$EV" > "$S/v.out" 2>&1; RC=$?; L="$(grep -E '^AC-05 ' "$S/v.out")"; }
++fails() { sed -n 's/^# result: fails=\([0-9]*\) .*/\1/p' "$S/v.out"; }
++ok() { n=$((n+1)); echo "PASS [$n] $1"; }
++no() { n=$((n+1)); bad=$((bad+1)); echo "FAIL [$n] $1"; }
++line() { # line <name> <status> <text that the AC-05 line must contain>
++  if [[ "$L" =~ ^AC-05\ +$2\  && "$L" == *"$3"* ]]; then ok "$1"
++  else no "$1"; printf '      wanted %s with "%s"; got: %s\n' "$2" "$3" "${L:0:150}"; fi; }
++is() { run "$H" "$P"; line "$@"; }
++chk() { local name="$1"; shift; if "$@" >/dev/null 2>&1; then ok "$name"; else no "$name"; fi; }
++off_fail() { is "$1 -> FAIL" FAIL "sandbox disabled"; }
++OFF='.sandbox.enabled = false'; ON='.sandbox.enabled = true'
++
++echo "== the accepted risk"
++record "$good"; user "$OFF"; proj ""
++is "sandbox off with the record -> RISK that names PD-027" RISK "accepted risk PD-027 (record AR-001)"; f0="$(fails)"
++record ""; off_fail "sandbox off without a record"
++chk "the missing record adds exactly one FAIL" test "$(fails)" = "$((f0 + 1))"
++
++echo "== records that do not count (one case per reason)"
++dup="${good/\"decision\"/\"decision\": \"PD-026\", \"decision\"}"
++record "${good/PD-027/PD-026}"; off_fail "committed, but another content (PD-026)"
++record "$dup"; off_fail "committed, but a key is there twice"
++record ""; printf '%s\n' "$good" > "$REC"; off_fail "valid, but not committed"
++record "$dup"; printf '%s\n' "$good" > "$REC"; git -C "$R" update-index --assume-unchanged governance/accepted-risks.json
++chk "(setup) git diff does not see the next case" git -C "$R" diff --quiet HEAD -- governance/accepted-risks.json
++off_fail "valid in the working tree only, hidden with assume-unchanged"
++git -C "$R" update-index --no-assume-unchanged governance/accepted-risks.json
++record "$good"; printf ' \n' >> "$REC"; off_fail "committed, but the working file differs"
++record "$good"; mv "$REC" "$S/real.json"; ln -s "$S/real.json" "$REC"; off_fail "committed, but the working file is a symlink"
++record "$good"; gitbad; off_fail "committed, but git reports an error after the right bytes"; gitgood
++record ""; mkdir -p "$P/governance"; printf '%s\n' "$good" > "$P/governance/accepted-risks.json"; off_fail "only in the inspected project"
++
++echo "== the record covers nothing else"
++record "$good"
++user "$OFF | .sandbox.allowUnsandboxedCommands = true"; is "off, allowUnsandboxedCommands=true -> FAIL" FAIL "allowUnsandboxedCommands=true"
++user "$OFF | .sandbox.network.allowedDomains += [\"evil.example\"]"; is "off, wider network list -> FAIL" FAIL "outside the baseline"
++user "$OFF"; proj '{"sandbox":{"enabled":false}}'; off_fail "off in the project too"
++proj '{"sandbox":{"enabled":true}}'; off_fail "off for the user, on in the project (effectively on)"
++probe 1; off_fail "the same with a failing bwrap probe"
++user "$ON"; proj ""; is "on, the bwrap probe fails -> FAIL" FAIL "bwrap probe failed"; probe 0
++proj '{"sandbox":{"enabled":false}}'; off_fail "on for the user, off in the project"; proj ""
++user "$ON | .sandbox.allowUnsandboxedCommands = true"; is "on, allowUnsandboxedCommands=true -> FAIL" FAIL "allowUnsandboxedCommands=true"
++user "$ON | .sandbox.network.allowedDomains += [\"evil.example\"]"; is "on, wider network list -> FAIL" FAIL "outside the baseline"
++user '.sandbox.enabled = null'; is "sandbox.enabled = null -> FAIL" FAIL "non-boolean"
++user 'del(.sandbox)'; is "no sandbox section -> FAIL" FAIL "effective sandbox.enabled is unset"
++user "$ON"; is "on, not hardened -> MANUAL" MANUAL "effective over all scopes"
++user "$ON | .sandbox.failIfUnavailable = true"; is "on and hardened -> MANUAL hardened" MANUAL "  hardened"
++
++echo "== a complete install whose owner switched the sandbox off: result file and exit status"
++I="$S/installed"; mkdir -m 700 "$I" && : > "$I/.ak-setup-test-home"; record "$good"
++"$R/tooling/install-agent-setup.sh" --home "$I" > "$S/i.out" 2>&1 || die "the installer failed"
++jq "$OFF" "$I/.claude/settings.json" > "$S/s.json" && cat "$S/s.json" > "$I/.claude/settings.json" || die "cannot edit the test settings"
++stored() { # stored <regex> : this run wrote exactly one file, and it holds exactly one AC-05 line, which matches
++  local f=("$EV"/*); [[ ${#f[@]} == 1 && -f "${f[0]}" && "$(grep -c '^AC-05 ' "${f[0]}")" == 1 ]] && grep -qE "$1" "${f[0]}"; }
++for p in 0 1; do
++  probe "$p"; run "$I" "$R"; line "accepted risk, bwrap probe exit $p -> RISK" RISK "PD-027"
++  chk "... the validator ends with fails=0 and exit 0" test "$(fails) $RC" = "0 0"
++  chk "... the file of this run holds the RISK line" stored '^AC-05 +RISK .*PD-027'
++done
++probe 0
++
++if [[ -f "$SREC" ]]; then
++  rm -f -- "$REC"; cp "$SREC" "$REC"; commit; user "$OFF"; is "the record of this repository -> RISK" RISK "PD-027"
++else echo "SKIP the record of this repository (governance/accepted-risks.json is not there yet)"; fi
++
++echo "ac05-accepted-risk: checks=$n fail=$bad"
++(( bad == 0 ))
+diff --git a/tooling/tests/test-agent-setup.sh b/tooling/tests/test-agent-setup.sh
+index 34497b8..9bbc97e 100755
+--- a/tooling/tests/test-agent-setup.sh
++++ b/tooling/tests/test-agent-setup.sh
+@@ -420,6 +420,7 @@ jq '.sandbox.enabled = {"note": "PERSONAL-MARKER-7QX"}' "$S/settings.ok" > "$H4/
+ step "R-64: non-boolean sandbox value with a personal marker -> AC-05 FAIL" 0 bash -c "$V --home $H4 $S/ev4m > $S/v4m.out 2> $S/v4m.err; grep -E '^AC-05 +FAIL' $S/v4m.out"
+ assert "R-64: the marker is absent from stdout, stderr and the evidence directory" bash -c "! grep -rq PERSONAL-MARKER-7QX $S/v4m.out $S/v4m.err $S/ev4m"
+ cp "$S/settings.ok" "$H4/.claude/settings.json"
++step "CR-034: AC-05 accepted risk (tooling/tests/test-ac05-accepted-risk.sh)" 0 env TMPDIR="$S" bash "$REPO/tooling/tests/test-ac05-accepted-risk.sh"
+ # Codex review 5: daily-report (R-85, R-87..R-89, R-97..R-103) and installer/backup/validator (R-86, R-90..R-96, R-104)
+ step "Codex review 5: daily-report regression tests (tooling/tests/test-daily-report-review5.mjs)" 0 env TMPDIR="$S" node "$REPO/tooling/tests/test-daily-report-review5.mjs"
+ step "Codex review 5: installer, backup and validator regression tests (tooling/tests/test-setup-review5.sh)" 0 env TMPDIR="$S" bash "$REPO/tooling/tests/test-setup-review5.sh" "$REPO"
+diff --git a/tooling/validators/check-agent-setup.sh b/tooling/validators/check-agent-setup.sh
+index e4dfb62..228ab23 100755
+--- a/tooling/validators/check-agent-setup.sh
++++ b/tooling/validators/check-agent-setup.sh
+@@ -9,7 +9,7 @@
+ #   (R-76); python3 is resolved from a fixed PATH and always runs isolated (-I) from / (R-74).
+ #   out-dir defaults to ai/prep/evidence/ (in the repository). Result file: agent-setup-check-<UTC>.txt
+ # Statuses: PASS, FAIL, PENDING (a recorded prerequisite is still open), MANUAL (needs a live session; the line says
+-# how). Exit 1 if any FAIL, else 0.
++# how), RISK (the one accepted risk of CR-034; never a pass). Exit 1 if any FAIL, else 0.
+ # Never executes code from the inspected home or from another project (Codex review R-18, R-47): installed copies are
+ # compared with the repository; only repository copies run; project hook tests run only for this validator's own
+ # repository with committed, unmodified hooks. Never prints secret values (names only). Output is sanitized with
+@@ -263,6 +263,38 @@ else r AC-04 FAIL "outputStyle='$(safev "${os:-none}")', style file $( [[ -f "$C
+ # or any applicable scope (user, project, project-local) disables or weakens it (R-62). Only fixed labels and counts
+ # are printed for inspected values (R-64).
+ lbl() { case "$1" in true|false) printf '%s' "$1";; absent) printf 'unset';; *) printf 'invalid';; esac; }   # R-79: null is invalid
++# CR-034: the one accepted risk, "the Bash sandbox is off in the user settings" (AR-001, decision PD-027). The record has
++# exactly one valid content, the text below. Both the version in the HEAD commit of <repo> and the working file must be
++# these bytes; nothing is parsed. Another decision needs a reviewed change.
++sandbox_off_record() { cat <<'JSON'
++{
++  "version": 1,
++  "risks": [
++    {
++      "id": "AR-001",
++      "check": "AC-05",
++      "decision": "PD-027",
++      "scope": "user",
++      "setting": "sandbox.enabled",
++      "value": false
++    }
++  ]
++}
++JSON
++}
++sandbox_off_accepted() ( # sandbox_off_accepted <repo> ; runs in a subshell
++  while IFS= read -r v; do unset "$v"; done < <(compgen -e GIT_)
++  export GIT_NO_REPLACE_OBJECTS=1
++  f=governance/accepted-risks.json
++  cd -- "$1" 2>/dev/null && [[ ! -L governance && -f "$f" && ! -L "$f" ]] || exit 1
++  t="$(mktemp)" || exit 1
++  trap 'rm -f -- "$t"' EXIT
++  git cat-file blob "HEAD:./$f" > "$t" 2>/dev/null || exit 1   # bytes from a git that reports an error do not count
++  cmp -s <(sandbox_off_record) "$f" && cmp -s <(sandbox_off_record) "$t"
++)
++# With the record of this repository (never of the inspected project), a sandbox that is off because of the user settings
++# alone is reported as RISK. Every other case keeps its earlier result.
++off5=0   # 1 = switched off in the user settings and covered by the record
+ d5=(); declare -A eff=()
+ for f in "${SCOPES[@]}"; do   # lowest to highest precedence: user, user-local, project, project-local
+   [[ -e "$f" || -L "$f" ]] || continue
+@@ -275,13 +307,18 @@ for f in "${SCOPES[@]}"; do   # lowest to highest precedence: user, user-local,
+     v="$(jq -r --arg k "$k" '(if has("sandbox") then .sandbox else {} end) | if has($k) then (.[$k] | tojson) else "absent" end' "$f")"; l="$(lbl "$v")"
+     [[ "$l" == invalid ]] && d5+=("sandbox.$k has a non-boolean value in a settings scope ($(opaque "$f"))")
+     [[ "$l" == true || "$l" == false ]] && eff[$k]="$l"
+-    [[ "$k" == enabled && "$l" == false ]] && d5+=("sandbox disabled in a settings scope ($(opaque "$f"))")
++    if [[ "$k" == enabled && "$l" == false ]]; then
++      if [[ "$f" == "$CL/settings.json" ]] && sandbox_off_accepted "$REPO"; then off5=1
++      else d5+=("sandbox disabled in a settings scope ($(opaque "$f"))"); fi
++    fi
+     [[ "$k" == allowUnsandboxedCommands && "$l" == true ]] && d5+=("allowUnsandboxedCommands=true in a settings scope ($(opaque "$f"))")
+   done
+   wide="$(jq -r --slurpfile b "$SRC/settings.baseline.json" '(((.sandbox // {}).network // {}).allowedDomains // []) - ($b[0].sandbox.network.allowedDomains // []) | length' "$f" 2>/dev/null || echo invalid)"
+   [[ "$wide" == 0 ]] || d5+=("network allow list in a settings scope ($(opaque "$f")) has $wide entr(ies) outside the baseline")
+ done
+-[[ "${eff[enabled]:-unset}" == true ]] || d5+=("effective sandbox.enabled is ${eff[enabled]:-unset}")
++if (( off5 )) && [[ "${eff[enabled]}" != false ]]; then   # another scope switches it on: the record does not apply
++  off5=0; d5+=("sandbox disabled in a settings scope ($(opaque "$CL/settings.json"))"); fi
++[[ "${eff[enabled]:-unset}" == true ]] || (( off5 )) || d5+=("effective sandbox.enabled is ${eff[enabled]:-unset}")
+ [[ "${eff[allowUnsandboxedCommands]:-unset}" == false ]] || d5+=("effective allowUnsandboxedCommands is ${eff[allowUnsandboxedCommands]:-unset}")
+ probe=FAILED; command -v bwrap >/dev/null 2>&1 && capped 20 "$WD/bwrap" bwrap --ro-bind / / --dev /dev --unshare-all true && probe=OK
+ # SD-FIX-02: Claude Code's seccomp helper (apply-seccomp) runs in a nested user namespace inside bwrap; the plain probe
+@@ -291,6 +328,7 @@ nested=FAILED; command -v bwrap >/dev/null 2>&1 && command -v unshare >/dev/null
+   && capped 20 "$WD/nested" bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all sh -c 'unshare --user --map-root-user true' && nested=OK
+ sb="nested-userns-probe=$nested enabled=${eff[enabled]:-unset} allowUnsandboxedCommands=${eff[allowUnsandboxedCommands]:-unset} failIfUnavailable=${eff[failIfUnavailable]:-unset} domains=$(jq -r '(.sandbox.network.allowedDomains // []) | if type == "array" then length else "invalid" end' "$CL/settings.json" 2>/dev/null || echo invalid)"
+ if (( ${#d5[@]} )); then r AC-05 FAIL "${d5[*]}"
++elif (( off5 )); then r AC-05 RISK "accepted risk PD-027 (record AR-001): the Bash sandbox is off in the user settings by owner decision. Not a pass: shell commands have no OS isolation ($sb)"
+ elif [[ "$probe" != OK ]]; then r AC-05 FAIL "bwrap probe failed: isolation unavailable ($sb)"
+ elif [[ "${eff[failIfUnavailable]:-unset}" == true ]]; then r AC-05 MANUAL "hardened (effective over all scopes): $sb; bwrap OK. Live check: write outside the workspace and fetch a non-allowlisted domain; both must be blocked"
+ else r AC-05 MANUAL "effective over all scopes: $sb; bwrap OK. Live check (write outside workspace, non-allowlisted fetch, both blocked); then the owner sets sandbox.failIfUnavailable=true in ~/.claude/settings.json and re-runs this validator (no reinstall)"; fi

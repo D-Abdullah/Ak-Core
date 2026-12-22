@@ -1,0 +1,18 @@
+diff --git a/governance/accepted-risks.json b/governance/accepted-risks.json
+new file mode 100644
+--- /dev/null
++++ b/governance/accepted-risks.json
+@@ -0,0 +1,13 @@
++{
++  "version": 1,
++  "risks": [
++    {
++      "id": "AR-001",
++      "check": "AC-05",
++      "decision": "PD-027",
++      "scope": "user",
++      "setting": "sandbox.enabled",
++      "value": false
++    }
++  ]
++}
