@@ -1,0 +1,65 @@
+# 2026-12-22T03:25:58Z node=v24.23.0 item 1: the new tests with the script of 66339d7
+✔ the list has the hash of each staged blob, and --check accepts it (101.062ms)
+✔ refused: git stores LF, the folder has CRLF (41.881304ms)
+✔ refused: a clean filter stores other bytes than the folder has (60.528446ms)
+✔ refused: a change that git was told not to look at (assume-unchanged) (44.651384ms)
+✔ --check fails when the list describes the folder and not the blobs (44.061506ms)
+✔ changes that are not staged are refused, as before (14.446407ms)
+✖ --check fails when the staged list differs from the list in the folder (assume-unchanged), whichever of the two is wrong (97.592827ms)
+✖ --check fails when a clean filter stages another list than the folder has (103.650929ms)
+✔ these tests leave another repository alone when the caller has GIT_INDEX_FILE, GIT_DIR and the like (RC101-R2-03) (791.748377ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1362.280589
+
+✖ failing tests:
+
+test at tooling/validators/tests/ds-checksums.test.mjs:64:1
+✖ --check fails when the staged list differs from the list in the folder (assume-unchanged), whichever of the two is wrong (97.592827ms)
+  AssertionError [ERR_ASSERTION]: SHA256SUMS OK: 2 files
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/tooling/validators/tests/ds-checksums.test.mjs:67:174)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tooling/validators/tests/ds-checksums.test.mjs:71:1
+✖ --check fails when a clean filter stages another list than the folder has (103.650929ms)
+  AssertionError [ERR_ASSERTION]: SHA256SUMS OK: 2 files
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/tooling/validators/tests/ds-checksums.test.mjs:74:38)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

@@ -9,7 +9,7 @@
 # line break or backslash, a folder on the way to it that is a symlink, and files of this folder that are changed but not staged or not tracked (the list must describe what is committed).
 # It also refuses a folder whose bytes are not those of the staged blobs: a line-ending conversion, a filter or a file that git was told not to look at
 # hides the difference from git diff, and the list would not fit a clean export (PRB-DS-253). Tests: tests/ds-checksums.test.mjs.
-# --check also needs the list itself to be tracked and staged, because the commit takes the staged list.
+# --check also needs the list itself to be tracked and staged, because the commit takes the staged list: it compares both, the list in the folder and the staged blob.
 set -euo pipefail
 refuse() { echo "ds-checksums: $1" >&2; exit 1; }
 MODE="${1:-}"; [[ $# -le 1 && ( -z "$MODE" || "$MODE" == --check ) ]] || { echo "usage: tooling/validators/ds-checksums.sh [--check]" >&2; exit 2; }
@@ -41,5 +41,7 @@ differ="$(LC_ALL=C sha256sum --check --quiet -- "$tmp" 2> /dev/null)" || refuse 
 $differ"
 case "$MODE" in
   "") chmod 644 "$tmp"; mv -f -- "$tmp" SHA256SUMS; echo "SHA256SUMS written: ${#files[@]} files" ;;
-  --check) if diff "$tmp" SHA256SUMS; then echo "SHA256SUMS OK: ${#files[@]} files"; else echo "SHA256SUMS does not match the files" >&2; exit 1; fi ;;
+  --check) diff "$tmp" SHA256SUMS || refuse "SHA256SUMS does not match the files"
+    git cat-file blob :design/ak-default/SHA256SUMS | diff "$tmp" - || refuse "the staged SHA256SUMS, which the commit takes, does not match the files"
+    echo "SHA256SUMS OK: ${#files[@]} files" ;;
 esac
