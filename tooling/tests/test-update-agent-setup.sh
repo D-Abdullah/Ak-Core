@@ -23,11 +23,11 @@ jq '.sandbox.failIfUnavailable = true' "$H/.claude/settings.json" > "$S/s" && ca
 upd; rc=$?
 chk "no change in the repository -> nothing to update (exit 0)" bash -c '[[ $1 == 0 ]] && grep -q "nothing to update" "$2"' _ "$rc" "$S/u.out"
 
-printf '\n- test line added by the update test\n' >> "$R/tooling/claude/global/CLAUDE.md"
+printf '\n- test line added by the update test\n' >> "$R/tooling/claude/global/CLAUDE.global.md"
 upd --dry-run; rc=$?
-chk "dry run lists the replace and changes nothing" bash -c '[[ $1 == 0 ]] && grep -q "replace  ~/.claude/CLAUDE.md" "$2" && ! cmp -s "$3" "$4"' _ "$rc" "$S/u.out" "$R/tooling/claude/global/CLAUDE.md" "$H/.claude/CLAUDE.md"
+chk "dry run lists the replace and changes nothing" bash -c '[[ $1 == 0 ]] && grep -q "replace  ~/.claude/CLAUDE.md" "$2" && ! cmp -s "$3" "$4"' _ "$rc" "$S/u.out" "$R/tooling/claude/global/CLAUDE.global.md" "$H/.claude/CLAUDE.md"
 upd; rc=$?
-chk "update replaces the changed managed file" bash -c '[[ $1 == 0 ]] && cmp -s "$2" "$3"' _ "$rc" "$R/tooling/claude/global/CLAUDE.md" "$H/.claude/CLAUDE.md"
+chk "update replaces the changed managed file" bash -c '[[ $1 == 0 ]] && cmp -s "$2" "$3"' _ "$rc" "$R/tooling/claude/global/CLAUDE.global.md" "$H/.claude/CLAUDE.md"
 B="$(ls -d "$H"/.config/ak-setup/backups/* 2>/dev/null | head -1)"
 chk "backup holds the previous version with its mode" bash -c '[[ -f "$1/.claude/CLAUDE.md" && "$(stat -c %a "$1/.claude/CLAUDE.md")" == "$(stat -c %a "$2/.claude/CLAUDE.md")" ]] && ! grep -q "test line" "$1/.claude/CLAUDE.md"' _ "$B" "$H"
 chk "backup holds the previous manifest at its real path" test -f "$B/.config/ak-setup/manifest.sha256"
@@ -37,7 +37,7 @@ chk "owner sandbox setting kept" bash -c 'jq -e ".sandbox.failIfUnavailable == t
 upd; chk "second update -> nothing to update" grep -q "nothing to update" "$S/u.out"
 
 printf 'owner edit\n' >> "$H/.claude/CLAUDE.md"; cp "$H/.claude/CLAUDE.md" "$S/edited"
-printf '\n- second repo change\n' >> "$R/tooling/claude/global/CLAUDE.md"
+printf '\n- second repo change\n' >> "$R/tooling/claude/global/CLAUDE.global.md"
 upd; rc=$?
 chk "owner-edited managed file -> refused (65), file unchanged" bash -c '[[ $1 == 65 ]] && cmp -s "$2" "$3" && grep -q "edited since install" "$4"' _ "$rc" "$S/edited" "$H/.claude/CLAUDE.md" "$S/u.out"
 # Undo the owner edit (drop the appended line) so the next cases start from the recorded bytes.

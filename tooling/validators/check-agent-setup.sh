@@ -366,7 +366,7 @@ if [[ "$codexmode" != 1 ]]; then
   r AC-07 PASS "Codex is outside the selected installation scope (claude-only, from $state_note); nothing checked"
 else
 for f in ak-review.config.toml ak-task.config.toml research.config.toml AGENTS.md rules/ak-protected.rules rules/tests/test-rules.sh; do
-  if ! insp "$CX/$f"; then d7+=("missing or not a regular file: $f"); elif ! cmp -s "$CX/$f" "$REPO/tooling/codex/$f"; then d7+=("$f differs from the repository"); fi
+  if ! insp "$CX/$f"; then d7+=("missing or not a regular file: $f"); elif ! cmp -s "$CX/$f" "$REPO/tooling/codex/${f/#AGENTS.md/AGENTS.global.md}"; then d7+=("$f differs from the repository"); fi
 done
 if ! insp "$CX/config.toml"; then d7+=("missing or not a regular file: config.toml")
 elif [[ -z "$PY" ]] || ! "$PY" -I -c 'import tomllib' 2>/dev/null; then d7+=("python3 with tomllib is required to check config.toml")
