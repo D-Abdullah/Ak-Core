@@ -1,0 +1,145 @@
+# Checklist: this page follows AK Default in full
+
+`PROPOSED`, version 0.1.0, 2026-12-22. Standard: [README.md](README.md). Rules cited: `design/ak-default/` 1.0.1 and `AK-CORE.md` 14.7, 14.9, 15.9.
+
+One filled copy per page, stored next to the page. The person or model that made the page does not fill it.
+
+**How to answer.** `yes`, `no`, or `not needed: reason`. A `yes` names its proof: picture, command output or line. Without proof the answer is `no`. "Not run" is an honest answer and counts as `no`. One `no` in a row marked **B** (blocker) stops the page, whatever the score says.
+
+**Who measures.** S = a script can answer it (the scripts are `PLANNED`, stage AK6; until then the browser's own tools and search), P = a person or another model looks.
+
+Head of every filled copy:
+
+```text
+Page <PAGE-ID> · file <path> · sha256 <...> · AK Default <version> · style lock <version> · theme checksum <...>
+Made by <model or person> · checked by <another one> · date <...> · browser and version <...>
+```
+
+## A. Components
+
+| # | | Question | By |
+|---|---|---|---|
+| A1 | **B** | Is every interface part a component from the AK Default list, with its marker `data-ak-component`? | S |
+| A2 | **B** | Is no component changed: no own CSS on `.ak-` classes, no copy with another name? | S |
+| A3 | | Is every component used on a platform it is listed for, or is the page marked "component platform open"? | S |
+| A4 | | Does every control show hover, focus, pressed, disabled and, where it waits, loading? | P |
+| A5 | | Is there one primary action per view, and one only? | P |
+| A6 | | Are all icons from the AK Default set, and does every icon without text have a name? | S |
+
+## B. One theme layer
+
+| # | | Question | By |
+|---|---|---|---|
+| B1 | **B** | Is there one token block, with the same checksum as the project's theme file? | S |
+| B2 | **B** | Is there no raw colour, size or time in the page's own CSS, and no `--palette-` token? | S |
+| B3 | **B** | Swap test: with the block of the test brand, does everything change, and does nothing break? | P |
+| B4 | | Does the signature colour cover at most 3 percent of the view? | P |
+| B5 | | While the brand is provisional: is the note shown, and does the logo stand in its fixed box? | P |
+
+## C. Themes
+
+| # | | Question | By |
+|---|---|---|---|
+| C1 | **B** | Were light, dark, hc and hc-dark opened, in both views? | P |
+| C2 | **B** | Is the contrast reached in all four: text 4.5 (hc 7), large text and controls 3 (hc: large text 4.5)? | S |
+| C3 | | Is no information given by colour alone? | P |
+| C4 | | Do pictures, charts and the logo work on dark? | P |
+
+## D. RTL and LTR
+
+| # | | Question | By |
+|---|---|---|---|
+| D1 | **B** | Was every view opened in both directions, with text in the matching language? | P |
+| D2 | **B** | Does the CSS use logical properties only? | S |
+| D3 | | Do direction icons, steps, progress and sheets turn, and do clocks, media controls, check marks and logos stay? | P |
+| D4 | | Do codes, mails, addresses, phone numbers and signed numbers read correctly inside Arabic sentences? | P |
+| D5 | | Are digits Western and dates, numbers and money formatted for the language? | P |
+| D6 | | Is Arabic text free of tracking, of capital styling and of cut marks? | P |
+
+A project with one direction answers D1 with "not needed: one direction". D2 stays, so that a second language can be added.
+
+## E. Accessibility
+
+| # | | Question | By |
+|---|---|---|---|
+| E1 | **B** | Does an automatic check (axe) report zero violations in every state, theme and direction? | S |
+| E2 | **B** | Can the whole task be done with the keyboard, in an order that makes sense, without a trap? | P |
+| E3 | **B** | Is the focus always visible and never covered by a bar that stays in place? | P |
+| E4 | **B** | Is every single control at least 44 by 44 px on touch, and 48 px high inside `data-ak-platform="app"`? | S |
+| E5 | | Are there one h1, headings in order, landmarks and a page title? | S |
+| E6 | | Are errors tied to their field, and are results announced? | P |
+| E7 | | Does the page stay usable with text at 200 percent and in forced colours? | P |
+| E8 | | With reduced motion: does nothing move, and is everything still understandable? | P |
+
+An automatic check finds only a part of the problems. E1 alone never proves accessibility.
+
+## F. States
+
+| # | | Question | By |
+|---|---|---|---|
+| F1 | **B** | Are all 16 words answered: built, or "not needed" with a reason that is true? | S |
+| F2 | **B** | Can every built state be switched on in both views? | S |
+| F3 | | Does loading have the shape of the content, without a jump when it arrives? | P |
+| F4 | | Does every empty state say what is missing and give one way on? | P |
+| F5 | | Does every error say what happened, what was kept and what to do next? | P |
+| F6 | | Are the texts of the states exactly those of the page prompt, in every language? | S |
+
+## G. Laptop
+
+| # | | Question | By |
+|---|---|---|---|
+| G1 | **B** | Opened at 1024, 1280, 1440 and 1920: no overflow, no overlap, no lost content? | S |
+| G2 | | Does the layout use the width: no stretched phone column, no line longer than the text container? | P |
+| G3 | | Is the primary action visible at 1440 by 900 without scrolling? | P |
+
+## H. A mobile design of its own
+
+| # | | Question | By |
+|---|---|---|---|
+| H1 | **B** | Opened at 320, 360, 390 and 430: no horizontal scroll, nothing cut? | S |
+| H2 | **B** | Are there at least three real differences to the laptop view, each with a reason? | P |
+| H3 | **B** | Is everything that matters reachable on the phone? | P |
+| H4 | | Is the navigation the one of the shell (tab bar or drawer), with a way back on every detail? | P |
+| H5 | | Is the primary action at the lower edge, clear of home bar, tab bar and keyboard? | P |
+| H6 | | Are tables lists, choices sheets, and long forms steps? | P |
+| H7 | | Does every gesture have a visible second way? | P |
+| H8 | | Was the page looked at on a real phone at least once per page family? | P |
+
+## I. PWA (only if the page map says yes)
+
+| # | | Question | By |
+|---|---|---|---|
+| I1 | | Without browser bars: are there title, way back and reload? | P |
+| I2 | | Does content keep clear of the safe areas, upright and across? | P |
+| I3 | | Is the offline state honest about what works and what is sent later? | P |
+| I4 | | On the pages that have them: install hint, iPhone guide, new version, the three push states? | P |
+
+## J. Content and style
+
+| # | | Question | By |
+|---|---|---|---|
+| J1 | **B** | Is all data marked as sample, and is nothing invented: praise, logos, awards, numbers, prices? | P |
+| J2 | | Do the long name, the large number, the empty list and the mixed-direction line hold? | P |
+| J3 | | Does the page follow every rule of the style lock? | P |
+| J4 | **B** | Would the page be recognised as this product without its logo (D-RD-147)? If not, a written reason is needed | P |
+| J5 | | Does moving content explain something, and is every library beyond CSS justified in the page prompt? | P |
+
+## K. File
+
+| # | | Question | By |
+|---|---|---|---|
+| K1 | **B** | Does the file open without a network, and does it load nothing from another host? | S |
+| K2 | | Are the six `ak:` meta values there and right, `ak:states` equal to the built states? | S |
+| K3 | | Does the preview toolbar have theme, direction, language, view and state, and is it hidden in print? | P |
+| K4 | | Does every id exist once, and is the hidden view hidden from assistive technology? | S |
+| K5 | | In the design-first order: does the page show only fields of its field list? | P |
+
+## Result
+
+```text
+Blockers: <number of B rows answered no>   Open rows: <list>   Not run: <list>
+Score by AK-CORE.md 14.9: <n> of 100 (pass from 85 with zero blockers)
+Result: <passes | goes back with correction 1 | made again | to the owner>
+```
+
+For the whole project one table counts the filled copies: pages, passed, blockers, rows not run. The page map is finished when every page passes and no row says "not run" without a named reason and an owner decision.

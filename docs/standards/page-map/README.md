@@ -1,0 +1,247 @@
+# Page Map standard
+
+| Field | Value |
+|---|---|
+| Status | `PROPOSED`. Plan task B4.2, brought forward by the owner on 2026-12-22 (change request CR-037). In force only after change request CR-RD-14 puts it into the specification |
+| Version | 0.1.0, 2026-12-22 |
+| Owner | The owner approves; the Orchestrator keeps the files |
+| Reader | Whoever plans, writes or reviews page designs, person or agent |
+| Tried on real pages | No. The trial pages are plan stage AK6. Until then every prompt here is a draft that has not been run |
+
+The page map turns an approved PRD into finished page designs: which pages exist, in which order they are made, which prompt makes each one, and how we prove that it is right.
+
+## 1. The parts
+
+| Part | File | Used for |
+|---|---|---|
+| Standard | this file | Rules and order of work |
+| Prompt core | [prompt-core.md](prompt-core.md) | The text that every master prompt starts with. It names no tool |
+| Master prompts | [public site](profiles/public-site.md) · [web app](profiles/web-app.md) · [admin](profiles/admin.md) · [mobile](profiles/mobile.md) · [desktop](profiles/desktop.md) · [messages](profiles/messages.md) | One per platform profile (D-RD-121): core plus profile text |
+| Page prompts | [page-prompts.md](page-prompts.md) | Home page style, app shell, one page, correction |
+| Adapters | [Claude Code](adapters/claude-code.md) · [Claude artifacts](adapters/claude-artifacts.md) | What the tool can do, with date (D-RD-122) |
+| Checklist | [checklist.md](checklist.md) | Proves that a page follows AK Default in full |
+| Client PDF | [client-guide](client-guide/README.md) | "How the work runs", two pages |
+| Sample | [samples/page-map.sample.md](samples/page-map.sample.md) | A filled page map for the invented product Toolshelf |
+
+Sources that are cited and not copied: `AK-CORE.md` 14.2 to 14.9 and Part 15 (they win where this folder differs, until CR-RD-14 is approved), `design/ak-default/` 1.0.1 (every visual rule and value), and the decisions `D-RD-121` to `D-RD-164` (`PROPOSED`).
+
+## 2. Two orders of work
+
+The first lines of every page map name its order.
+
+| Step | Normal order | Design first |
+|---|---|---|
+| Allowed for | Every project (D-RD-163) | Only the first client project, and only after the owner has approved change request CR-038 |
+| Starts when | The backend is finished and verified | The client has approved the features |
+| Data in the pages | Sample records in the shape of the finished API | Sample records in the shape of the page's own field list |
+| After the client's review | The UI is built | Changes go into the PRD and SRS, then the backend is built |
+| Extra step before `DESIGN_APPROVED` | None | Every page is compared with the finished API, field by field |
+
+Before the start only text is prepared: page list, content, prompts (D-RD-164).
+
+## 3. The steps
+
+| # | Step | Result | Who decides |
+|---|---|---|---|
+| 1 | Brand intake (`AK-CORE.md` 14.2) | Brand brief with the brand status, section 8 | Client |
+| 2 | Page list | `PAGE-CATALOG.yaml` (`AK-CORE.md` 15.2): every page of the PRD structure, the page families of 15.8, the system pages, the messages | Owner |
+| 3 | Theme layer | One file for the project, section 7 | Owner |
+| 4 | Three home page styles | Three complete home pages and one comparison sheet | Client picks one |
+| 5 | Style lock | One page that fixes the pick; every later prompt cites it | Owner |
+| 6 | Master prompt per profile, then the shell | Navigation, header, footer, tab bar as pages of their own | Owner |
+| 7 | One anchor page per page family | The pattern the rest of the family follows | Owner |
+| 8 | All other pages, critical journeys first | One file per page | Checklist, independent review, and an owner sample of 20 percent (D-RD-125) |
+| 9 | Client review | Preview in the order of the journeys, without prompts or internal IDs (D-RD-131) | Client |
+| 10 | Archive | Approved files with checksums (`AK-CORE.md` 14.9) | Owner |
+
+The session that makes a page never audits it. The auditor is another model (D-RD-135) or a fresh reviewer.
+
+## 4. Three home page styles
+
+The client chooses by looking, not by reading. Every style is therefore close to the real page.
+
+**The same in all three:** the text, the sections and their purpose, the primary action, the navigation labels, the sample records, the colours and the logo. The client compares styles, not contents.
+
+**Different:** six axes. Each pair of styles differs clearly in at least four. An axis that the PRD has already fixed, such as the motion level, is the same in all three.
+
+| Axis | From | To |
+|---|---|---|
+| Layout | Editorial columns, much white space | Dense grid with quick access |
+| Type | Large display type carries the page | Text face only, small steps |
+| Pictures | Full-width photographs | Drawings, or no pictures |
+| Density | One idea per screen | Many entries per screen |
+| Motion (D-RD-140) | Calm | Expressive |
+| Shape and motif | `sharp` corners, hairlines | `soft` corners, a curve from the logo |
+
+All six axes are set by composition and by slots of the brand layer (typeface, radius, motion, motif). No style edits a component. A style that needs a changed component is not offered.
+
+**Close to the real page means:**
+
+1. Every section is finished, from header to footer. No grey boxes, no filler text.
+2. The text is the real text of the PRD or a full draft in the project's languages.
+3. Laptop and phone, each composed on its own (section 5).
+4. Both directions when the project has an RTL and an LTR language; light and dark.
+5. No invented testimonials, client logos, awards or numbers (D-RD-126). A section that needs them shows what the client has to deliver.
+
+**The comparison sheet** is one page: the three styles side by side, laptop and phone, then three lines per style: what it says about the brand, whom it suits, what it costs (for example, "needs 12 good photographs"). It may name a recommendation with a reason.
+
+**The pick:**
+
+- It is a choice of direction, not the approval of the product. The client approves the built product once, at the end (D-RD-162).
+- "A, but with the pictures of B" is allowed once. The mix is built as a complete page and picked again. It is recorded in the style lock.
+- If no style is picked, the reasons are written per axis and one new round starts. A third round is a decision of the owner.
+
+**The style lock** holds the picked style, date and person; the position on each axis; the slot values; five to eight rules that every other page follows, each with an example ("a section opens with a numbered marker"); what is forbidden; and the brand status. A later change of the lock lists the finished pages it touches.
+
+Three directions are made for the home page, landing pages and onboarding only (D-RD-124). Every other page has one design.
+
+## 5. Two views of every page
+
+Every page of Public Site, Web App and Admin has a laptop view and a phone view. Both live in one file. They share text, data and states, not the layout.
+
+| | Laptop | Phone |
+|---|---|---|
+| Designed at | 1440 px wide | 390 px wide |
+| Also checked at | 1024, 1280, 1920 | 320, 360, 430 |
+| Between, 768 to 1023 | The page prompt says which view is used and what changes | |
+
+**A mobile design of its own.** A phone view that only stacks the laptop columns fails the review. The phone view is planned as an app screen:
+
+| Question | Laptop | Phone |
+|---|---|---|
+| How do I move around? | Top navigation or sidebar | Tab bar with three to five places; a detail opens on top and has a way back |
+| Where is the primary action? | In the reading flow, visible without scrolling | At the lower edge, in reach of the thumb, above the tab bar |
+| Where do choices open? | Beside the content, popover, dialog | Bottom sheet |
+| How is a table shown? | Table | List with the two or three facts that decide; the rest in the detail |
+| How much at once? | Overview and detail side by side | One task per screen |
+| What helps typing? | Shortcuts | The right keyboard, a picker instead of typing, fields that fill themselves |
+| What does touch add? | — | Pull to refresh, swipe; always with a visible second way |
+
+Rules for the phone view:
+
+1. The prompt of every page names at least three differences between the two views and gives the reason for each. "None" is an answer only for pure text pages such as legal terms.
+2. Nothing that matters is missing on the phone. What moved is listed with its new place.
+3. Every single control is at least 44 px high and wide, 48 px where the page runs as `data-ak-platform="app"`.
+4. Content keeps clear of the notch and the home bar (safe areas).
+5. The marketing pages of a Public Site may keep a header with a drawer instead of a tab bar. The page prompt says which.
+
+The Mobile profile (store apps) goes further: navigation, sheets, pickers and the back gesture are native per system (D-RD-127). It has no laptop view.
+
+## 6. PWA
+
+An installable web app is an option of Public Site and Web App. The PRD decides it (platforms section). If it is not chosen, the page map says "PWA: no" and this section does not apply.
+
+What has to be designed:
+
+| Part | Content |
+|---|---|
+| Icons | 192 px and 512 px, and a maskable icon with the mark inside the inner circle (80 percent of the width) on a full background |
+| Name | Full name and a short name that fits under an icon |
+| Start | Which page opens; the colours behind the start screen and the system bar, light and dark |
+| Offer to install | A quiet place in the account page and one hint after a finished task, never on the first visit. Can be closed, and stays closed |
+| Install steps for iPhone and iPad | A drawn guide through the Share menu, because no install button can be offered there |
+| Without browser bars | Every page has its own way back, title and reload |
+| Offline | The `offline` state of every page, what still works, and what is sent later |
+| New version | A notice with "Reload"; never a reload while someone is typing |
+| Push messages | The reason first, then the system question after a tap. Three states: allowed, refused, not possible |
+
+Facts used, checked on 2026-12-22:
+
+| Fact | Label | Source |
+|---|---|---|
+| Chromium browsers need a name or short name, icons of 192 and 512 px, `start_url`, `display`, no `prefer_related_applications: true`, and HTTPS. A service worker is not needed to install | VERIFIED | <https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable> |
+| On iOS 16.4 and later, a web app is installed from the Share menu, also from browsers other than Safari. Firefox for desktop cannot install | VERIFIED | the same page |
+| The safe zone of a maskable icon is a circle with 80 percent of the smaller side as its diameter | VERIFIED | <https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Define_app_icons> |
+| Push on iOS and iPadOS 16.4 and later works only for a web app on the Home Screen, after a user's own tap | VERIFIED | <https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/> |
+
+They are checked again when a project starts. A design preview shows the offline and install states through its state switcher. It has no service worker (D-RD-149).
+
+## 7. One theme layer per project
+
+1. A project has exactly one theme file. It holds the values of the brand slots in `design/ak-default/foundations/01-brand-layer.md` and what the AK Default build generates from them. Nothing else.
+2. Every page of every profile carries the same generated token block. The checksum of the block is the same in all pages.
+3. Pages use semantic tokens. A colour, size or time written directly into a page is a defect.
+4. **Swap test:** replace the block with the one of the test brand `design/ak-default/exports/brands/demo-aubergine.css`, touch nothing else, and look at the page. If a part keeps its old colour or shape, or breaks, the page fails.
+5. A page that seems to need a new token or a changed component stops. The need goes to AK Default as a change request. No page has a private exception.
+
+While three styles compete there are three candidate files. After the pick the two others leave the project, and one file stays.
+
+## 8. Colours and logo may be provisional
+
+Work starts without the final brand. The brand brief has one status line:
+
+| Status | Meaning |
+|---|---|
+| `provisional` | Neutral or suggested values. Every preview says "Colours and logo are provisional" |
+| `confirmed` | The client has given the final files, with date and person |
+
+While the status is `provisional`:
+
+- the logo stands in a box of fixed height and largest width, as a word mark in the project's typeface. The box does not change when the logo comes;
+- no picture, drawing or text contains the logo or a brand colour;
+- the page map names the last day for the final files and what moves if they are late.
+
+When the final files arrive: change the slot values, run the AK Default build (it stops on any contrast failure), run the swap test and the checklist rows of group C on every page, and look at the home page again with the client. The pages themselves are not edited.
+
+These wait for `confirmed`: app and maskable icons, start screen, share picture, store material, the logo in mails, and the last contrast run.
+
+## 9. How a prompt is put together
+
+```text
+master prompt = prompt-core.md + profile text + digest of AK Default + style lock
+page prompt   = template of page-prompts.md, filled from catalog, PRD and SRS
+adapter       = what this tool needs, added at the end
+```
+
+1. The master prompt is given once per design session, the page prompt once per page.
+2. The digest is `design/ak-default/exports/prompt-digest.txt` of the pinned release, or the same rows with the project's own theme values. It is pasted, never retyped.
+3. A prompt has no open `<placeholder>`. A missing fact is a question to the owner, not a guess.
+4. Every ban stands next to what to do instead.
+5. Every state has its exact text in every language of the project.
+6. A prompt ends with checks a script or a reviewer can answer.
+7. **Corrections:** one defect per corrective prompt, at most two. Then the page is made again from its page prompt. Then it goes to the owner (D-RD-130).
+
+## 10. States and sample data
+
+The state words are the 16 of `AK-CORE.md` 15.9, no others. A page prompt lists all 16: the state with its text, or "not needed" with a reason. The checklist counts them.
+
+Sample data is marked as sample on every page. It contains the long name, the large number, the empty list and the mixed-direction line of `design/ak-default/foundations/09-sample-data.md`, translated to the product. In the design-first order every page has a field list: field, type, limits, may be empty, example. The list is input for the data model, and it is the list the later comparison uses.
+
+## 11. Page IDs and profiles
+
+`AK-CORE.md` 15.2 knows three platforms: `web`, `app`, `admin`. The schema refuses other words. Until CR-RD-14 is decided:
+
+| Profile | Catalog today | Proposed for CR-RD-14 |
+|---|---|---|
+| Public Site | `web`, IDs `WEB-…` | unchanged |
+| Web App | `web`, IDs `WEB-…`, own section numbers | `webapp`, `WAPP-…` |
+| Admin | `admin`, IDs `ADM-…` | unchanged |
+| Mobile | `app`, IDs `APP-…` | unchanged |
+| Desktop | not possible; listed in the page map as text | `desktop`, `DSK-…` |
+| Messages | not possible; listed in the page map as text | `messages`, `MSG-…` |
+
+The page map itself holds what the schema has no field for: order of work, brand status, PWA yes or no, view used on tablets. No new field is needed today.
+
+## 12. Known gaps
+
+| # | Gap | Effect | Proposed answer |
+|---|---|---|---|
+| 1 | AK Default lists `TabBar`, `BottomSheet`, `SafeAreaScaffold`, `LargeTitleHeader`, `PullToRefresh` and `SwipeActions` for APP only, with no Angular counterpart. The phone view of a Web App needs them | A phone view with a tab bar uses components outside their listed platform | Design it with these components inside an element with `data-ak-platform="app"` and mark the page "component platform open". AK Default 2.0 adds the web platform. If the owner refuses, the phone view uses `TopNav`, `MobileDrawer` and `Drawer` |
+| 2 | AK Default has no platform value for Desktop and none for mail | No proof of full coverage for these two profiles | The two profile files say what applies. Decide in AK Default 2.0 whether they are covered |
+| 3 | The generator of the `00_Guide` files is `PLANNED` | No guide files to load | The digest and the component sheets of `design/ak-default/` are loaded instead |
+| 4 | The page map builder and the checking scripts are `PLANNED` (stage AK6) | Prompts are put together and checked by hand | Accepted for the first project |
+
+## 13. Closing check of a page map
+
+| # | Question |
+|---|---|
+| 1 | Do the first lines name the order of work, the brand status with its last day, PWA yes or no, and the AK Default version? |
+| 2 | Does every page of the PRD structure have a row, and every row a feature or a reason? |
+| 3 | Does every page family of `AK-CORE.md` 15.8 have pages or a reason? |
+| 4 | Are the system pages there: 403, 404, 500, maintenance, offline, session expired, empty account? |
+| 5 | Is there a style lock with date and person before the first page prompt is used? |
+| 6 | Does every page prompt have both views, all 16 states and no open placeholder? |
+| 7 | Does every critical journey have an unbroken chain of pages? |
+| 8 | Do all pages carry the same token block? |
+| 9 | Has every page a filled [checklist](checklist.md) from someone who did not make it? |
+| 10 | In the design-first order: has every page a field list, and is the comparison with the API planned? |
