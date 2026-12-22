@@ -12,8 +12,8 @@ in `ai/prep/DECISIONS.md`. **Deferred, not approved:** row 7 (CR-033, phase B ba
 | # | Work | Branch | Starts when |
 |---|---|---|---|
 | 1 | AK Default 1.0.1: findings RC101-01 to RC101-06 and PRB-DS-253, each with a test that fails first; independent review; one full gate on the final commit (Node 24.23.0); negative tests; pull request | `agent/claude/ak-default-1.0.1` | Now. If a major finding is open after the review: stop and ask the owner |
-| 2 | One pull request. The owner's order was three commits: decisions and state, team tools, move preparation (PD-097). The agent parked the team tools (PD-117, not confirmed); the move preparation goes in only if its review passes | `agent/claude/owner-decisions` (this one) | Now, in parallel |
-| 3 | The moves of CR-029 in their own pull request; then one more that removes the three tool files | New branch from `main` | The owner merged 1 and 2. Refresh the tool on the new `main` and run its tests first |
+| 2 | One pull request. The owner's order was three commits: decisions and state, team tools, move preparation (PD-097). The agent parked the team tools and the move preparation (PD-117 and PD-119, not confirmed), so it holds the decisions and the state | `agent/claude/owner-decisions` (this one) | Now, in parallel |
+| 3 | The moves of CR-029 in their own pull request; then one more that removes the three tool files | New branch from `main` | The owner merged 1 and 2, and the parked preparation has passed a review (PD-119). Refresh the tool on the new `main` and run its tests first |
 | 4 | Early starter batch, CR-035 (ES.1 to ES.4). Parked by the agent (PD-116, not confirmed) | `agent/claude/early-starter-batch` (local) | 1.0.1 is released and the owner agrees to one more attempt |
 | 5 | AK Default 2.0, CR-031 | New branches | 1.0.1 is released. It does not wait for the parked row 4 (CONFLICT-PREP-027) |
 
@@ -22,7 +22,7 @@ in `ai/prep/DECISIONS.md`. **Deferred, not approved:** row 7 (CR-033, phase B ba
 | Step | State | Next action |
 |---|---|---|
 | 1 | The low-screen fix is narrowed as the owner decided (PD-113). The agent named more known limits than PD-113 does (PD-115, not confirmed): the owner sees them with A3.8. Review round 4: no major open. Full gate passed on `703b9ff`, negative tests on `4f4f7d1`; all on `agent/claude/ak-default-1.0.1-fixes` @ `45ab16c` | Pull request after step 2, as `agent/claude/ak-default-1.0.1`; then the owner approves or not (A3.8) |
-| 2 | Decisions done. Team tools parked after round 4 (`ai/prep/reviews/triage-team-tools-round4-20261222.md`). Move preparation: the fixes of round 3 run (`ai/prep/reviews/triage-move-preparation-round3-20261222.md`) | Review round 4 of the move preparation; open the pull request, without it when a major is still open. It is merged **before** 1.0.1, because the records of 1.0.1 cite PD-096 and PD-104 |
+| 2 | Decisions done, reviewed three times. Parked: team tools (`ai/prep/reviews/triage-team-tools-round4-20261222.md`) and move preparation (`ai/prep/reviews/triage-move-preparation-round4-20261222.md`) | The owner merges it **before** 1.0.1, because the records of 1.0.1 cite PD-096, PD-104, PD-113 and PD-115 |
 | AI setup | CR-036 is approved for this repository only, on `agent/claude/ai-setup-cr` @ `5a4f3bb` | Its pull request comes after the one of step 2. AS.1 starts after the moves are merged |
 
 The owner runs no patch of protected files for now. The settings and path patches of 2026-12-22 wait with the team tools (PD-117).
