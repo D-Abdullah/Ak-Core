@@ -21,7 +21,7 @@ in `ai/prep/DECISIONS.md`. **Deferred, not approved:** row 7 (CR-033, phase B ba
 
 | Step | State | Next action |
 |---|---|---|
-| 1 | The low-screen fix is narrowed as the owner decided (PD-113). The agent named more known limits than PD-113 does (PD-115, not confirmed): the owner sees them with A3.8. Review round 4: no major open. Full gate passed on `703b9ff`, negative tests on `4f4f7d1`; all on `agent/claude/ak-default-1.0.1-fixes` @ `45ab16c` | Pull request after step 2, as `agent/claude/ak-default-1.0.1`; then the owner approves or not (A3.8) |
+| 1 | The low-screen fix is narrowed as the owner decided (PD-113). The agent named more known limits than PD-113 does (PD-115, not confirmed): the owner sees them with A3.8. Review round 4: no major open. Full gate passed on `703b9ff`, negative tests on `4f4f7d1`; all on `agent/claude/ak-default-1.0.1` @ `45ab16c` | Pull request after step 2, as `agent/claude/ak-default-1.0.1`; then the owner approves or not (A3.8) |
 | 2 | Decisions done, reviewed three times. Parked: team tools (`ai/prep/reviews/triage-team-tools-round4-20261222.md`) and move preparation (`ai/prep/reviews/triage-move-preparation-round4-20261222.md`) | The owner merges it **before** 1.0.1, because the records of 1.0.1 cite PD-096, PD-104, PD-113 and PD-115 |
 | AI setup | CR-036 is approved for this repository only, on `agent/claude/ai-setup-cr` @ `5a4f3bb` | Its pull request comes after the one of step 2. AS.1 starts after the moves are merged |
 
