@@ -45,6 +45,19 @@ Location of conflicts during AK-PREP: this file. Long-term location is itself a 
 
 Proposed resolution: `independent-reviewer` stands in until `security-reviewer` is built; then the three files name `security-reviewer`. The owner's rule of 2026-12-22 (PD-087) asks for a review by both models and names no agent. **Open**; the text changes with a change request of phase B, batch 1.
 
+## CONFLICT-PREP-027 — Place of the early starter batch (CR-035) and of its fallback (2026-12-22)
+
+| Source | Text |
+|---|---|
+| PD-105 (owner, order of work) | After the release of 1.0.1: CR-035, **then** AK Default 2.0 |
+| `AK-Core-Master-Implementation-Plan.md`, section 0 rule 1 and section 12.4 (text of CR-035, PD-098 to PD-100) | The batch runs **beside** A4 and does not hold it back |
+| Same file, 12.4 "Exit" | If the batch is not finished when phase B could start, the owner decides whether phase B waits |
+| PD-100 (owner) | Already decided: phase B starts, and the rest returns to its original tasks |
+
+State today: CR-035 is parked (PD-116, a choice of the agent). Working rule until the owner decides: AK Default 2.0 starts after the release of 1.0.1 and does not wait for a parked batch; PD-114 (2) says that the next independent item is taken. If the owner allows one more attempt, the batch runs beside A4.
+
+Proposed resolution: the owner confirms "beside A4"; the next change request that touches plan 12.4 replaces its last sentence by PD-100. **Open**; the plan text is not changed here.
+
 ## CONFLICT-PREP-024 — Document-rule inconsistencies in the specification (2026-12-13)
 Found while extracting rules for AK Default "Document standards" (brief ai/prep/briefs/G13-document-rules.md). Not resolved here; spec edits need a change request.
 1. BRS ID set: AK-CORE.md:90 (AS, RK) vs :514 (KPI, STK); risk IDs RK-* (:90) vs RISK-NNN (:3334).

@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `AK-Core-Master-Implementation-Plan.md` |
-| Version | `3.0.1` (supersedes `3.0.0` of 19 December 2026; change request CR-030. Version 3.0.0 came with CR-028; the number 3.1 stays reserved for the baseline of task B6) |
-| Date | 20 December 2026 |
+| Version | `3.0.2` (supersedes `3.0.1` of 20 December 2026; change request CR-035, the early starter batch of section 12.4. Version 3.0.1 came with CR-030 and version 3.0.0 with CR-028; the number 3.1 stays reserved for the baseline of task B6) |
+| Date | 22 December 2026 |
 | Owner | Eng. Abdullah Khaled |
-| Status | `PLANNED` — every task below is `PLANNED` until evidence exists. Version 3.0.0 is in force since 19 December 2026 (CR-028). Version 3.0.1 is in force on `main` once the owner merges the pull request that carries CR-030 |
+| Status | `PLANNED` — every task below is `PLANNED` until evidence exists. Version 3.0.0 is in force since 19 December 2026 (CR-028). Version 3.0.1 is in force since the owner merged the pull request that carries CR-030. Version 3.0.2 is in force on `main` once the owner merges the pull request that carries the text of CR-035 |
 | Inputs | `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`. Non-normative inputs: the R&D files `docs/rd/AK-CORE-RD.md` and `docs/rd/AK-CORE-RD-ROUND2.md` with their decision registers (decisions D-RD-001…D-RD-530 are `PROPOSED` until their change requests are approved, section 13), and the owner's direction of 19 December 2026 (section 0) |
 | Driver | `AK-Core-Master-Prompt.md` → prompt `MP-ORCH` |
 | Capacity | Owner full time (40+ h/week) + Claude Code (orchestrator) + Codex (independent review, delegated tasks); optional adapters only after verification. Agents run unattended between owner gates only after the isolation ADR is accepted (section 13, B5); until then runs are attended |
@@ -571,7 +571,7 @@ Implementation truth on 19 December 2026 (rows without a newer date are unchange
 |---|---|
 | Specification (nine documents) | IMPLEMENTED (committed in `7dfe25a`, 4 December 2026; the approved change requests of CP-2 applied on 8 December 2026, `docs/change-requests/INDEX.md`; APPROVED at `AK-SPEC`) |
 | R&D (master file, round-2 supplement, three decision registers, 30 research files) | IMPLEMENTED as documents; every decision is `PROPOSED` until its change request is approved (section 13) |
-| Master plan | IMPLEMENTED as a document: version 3.0.1, carried by CR-028 and CR-030 |
+| Master plan | IMPLEMENTED as a document: version 3.0.2, carried by CR-028, CR-030 and CR-035 |
 | Agent setup (global and project, Claude Code and Codex) | IMPLEMENTED; roadmap step 1 closed by pull request 7 on 19 December 2026 after Codex rounds 3 to 6; real unattended runs locked (CR-SD-09 4.2b); confirmation on the tidy tree PLANNED (section 12.2) |
 | AK Default design system | IMPLEMENTED: 1.0.0 released on 14 December 2026 (tag `ak-default-v1.0.0`). PLANNED: 1.0.1 and 2.0 (sections 12.3 and 16) |
 | Repository | IMPLEMENTED (git with remote; `main` protected on 7 December 2026, evidence `ai/prep/evidence/branch-protection.txt`; public; tidy PLANNED, section 12.1) |

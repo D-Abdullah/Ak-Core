@@ -12,38 +12,49 @@ in `ai/prep/DECISIONS.md`. **Deferred, not approved:** row 7 (CR-033, phase B ba
 | # | Work | Branch | Starts when |
 |---|---|---|---|
 | 1 | AK Default 1.0.1: findings RC101-01 to RC101-06 and PRB-DS-253, each with a test that fails first; independent review; one full gate on the final commit (Node 24.23.0); negative tests; pull request | `agent/claude/ak-default-1.0.1` | Now. If a major finding is open after the review: stop and ask the owner |
-| 2 | One pull request, three ordered commits: decisions and state, team tools, move preparation | `agent/claude/owner-decisions` (this one) | Now, in parallel |
+| 2 | One pull request. The owner's order was three commits: decisions and state, team tools, move preparation (PD-097). The agent parked the team tools (PD-117, not confirmed); the move preparation goes in only if its review passes | `agent/claude/owner-decisions` (this one) | Now, in parallel |
 | 3 | The moves of CR-029 in their own pull request; then one more that removes the three tool files | New branch from `main` | The owner merged 1 and 2. Refresh the tool on the new `main` and run its tests first |
-| 4 | Early starter batch, CR-035 (ES.1 to ES.4) | New branch | 1.0.1 is released |
-| 5 | AK Default 2.0, CR-031 | New branches | After 4 |
+| 4 | Early starter batch, CR-035 (ES.1 to ES.4). Parked by the agent (PD-116, not confirmed) | `agent/claude/early-starter-batch` (local) | 1.0.1 is released and the owner agrees to one more attempt |
+| 5 | AK Default 2.0, CR-031 | New branches | 1.0.1 is released. It does not wait for the parked row 4 (CONFLICT-PREP-027) |
+
+**Where each step stands (2026-12-22).** The current table is in `STATUS.md`, "Start here"; this one is the short form.
+
+| Step | State | Next action |
+|---|---|---|
+| 1 | The low-screen fix is narrowed as the owner decided (PD-113). The agent named more known limits than PD-113 does (PD-115, not confirmed): the owner sees them with A3.8. Review round 4: no major open. Full gate passed on `703b9ff`, negative tests on `4f4f7d1`; all on `agent/claude/ak-default-1.0.1-fixes` @ `45ab16c` | Pull request after step 2, as `agent/claude/ak-default-1.0.1`; then the owner approves or not (A3.8) |
+| 2 | Decisions done. Team tools parked after round 4 (`ai/prep/reviews/triage-team-tools-round4-20261222.md`). Move preparation: the fixes of round 3 run (`ai/prep/reviews/triage-move-preparation-round3-20261222.md`) | Review round 4 of the move preparation; open the pull request, without it when a major is still open. It is merged **before** 1.0.1, because the records of 1.0.1 cite PD-096 and PD-104 |
+| AI setup | CR-036 is approved for this repository only, on `agent/claude/ai-setup-cr` @ `5a4f3bb` | Its pull request comes after the one of step 2. AS.1 starts after the moves are merged |
+
+The owner runs no patch of protected files for now. The settings and path patches of 2026-12-22 wait with the team tools (PD-117).
 
 **Limits.** No merge, tag, release, push to `main` or force-push. No agent deletes the old backup (row 5) or the old cards (15.1): the owner sees the checks and the list
 first. Protected files, `~/.claude` and `~/.codex`: patches and exact commands only. Nothing paid. At most ten agents, Codex included, at most four writers (PD-083). One
-heavy job at a time (PD-086). Review rounds stop when no major finding is open, at most three (PD-093).
+heavy job at a time (PD-086). Review rounds stop when no major finding is open, at most three (PD-093). PD-114 replaces the
+stop after three rounds: fix and review again; after two more failures of the same item, write down why and take the next independent item.
 
 **Steps of the owner**
 
 | # | Step | How |
 |---|---|---|
 | 1 | Register the signing key (BLK-002) | `ai/prep/evidence/a2/decision-sheet.md`, entry 13 |
-| 2 | Merge the two pull requests of steps 1 and 2 with a merge commit | GitHub |
-| 3 | Patches of protected files | CR-034 section 7, and the files in `ai/prep/evidence/a2/owner-patches/` |
+| 2 | When they are open: merge the pull requests of steps 2 and 1, in this order, with a merge commit | GitHub |
+| 3 | Patches of protected files: **not yet**, see above | `docs/change-requests/CR-034-sandbox-off-accepted-risk.md`, section 7 |
 | 4 | Three checks on the old backup, then delete the unencrypted copy | `ai/prep/evidence/a2/old-backup-checks.sh`; the last line must be `ALL THREE CHECKS PASSED` |
 | 5 | Read the list of old cards before anything is removed (task A3.9) | `ai/prep/evidence/a2/old-cards-20261222.md` |
-| 6 | Home changes, once, when the other project is not running | CR-034 answer 3a, PD-099, and the list in `ai/prep/evidence/a2/owner-patches/` |
+| 6 | Home changes, once, when the other project is not running | CR-034 answer 3a, PD-075 and PD-099. The agent writes the exact commands before that step |
 | 7 | Ask OpenAI | "May Codex CLI, signed in with a ChatGPT account on my own computer, run unattended on a public repository?" |
 | 8 | Remove the second worktree of the other tool (15.3); run `/status` (PD-058); state whether the security log of GitHub was read (PD-034) | |
 
 **After the owner approves 1.0.1 (A3.8):** one commit writes the approval into `source/model.ts` (`LAST_RELEASE`, `RELEASE_STATUS`); then build, checksums and a full gate on
 that commit; then the owner signs the tag.
 
-**Power cut on 2026-12-22, 03:11 Cairo time.** The full gate on `28f804f` and the tests that ran at that moment count as not run. The files of all branches were checked and are whole. The one full gate runs on the final commit of 1.0.1.
+**Interrupted runs.** The full gate on `28f804f` and the tests that ran with it were interrupted and count as not run. The files of all branches were checked and are whole. The one full gate ran later, on the final commit of 1.0.1.
 
-**AI setup (PD-106), files seen on 2026-12-22.** The three files lie untracked in the owner's main folder since 04:04 Cairo time. The work has not started: the prompt file says "NOT SENT yet", so the owner confirms first. **Never commit these files:** the repository is public, and the prompt says that the plan stays outside it.
+**AI setup (PD-106).** The three files of the owner are in a private folder outside this public repository. **Never commit them.**
 
-**Late review of the setup range (PD-053):** done, 12 findings, none about a secret or a guard. Triage: `ai/prep/reviews/triage-setup-range-20261222.md`. The owner decides when PRB-SD-200 to PRB-SD-208 are fixed.
+**Late review of the setup range (PD-053):** done, 12 findings. None proves a leaked secret or a bypassed guard; SD6-10 (a refused answer is shown in part) and SD6-09 (results of the policy probe) name a risk there. Triage: `ai/prep/reviews/triage-setup-range-20261222.md`. The owner decides when PRB-SD-200 to PRB-SD-208 are fixed.
 
-**Follow-up tasks, not started:** a gap in `tooling/tests/test-agent-setup.sh` (line 138, STR-33); `AK-CORE.md` 24.3 still shows an `ask` list (PD-035).
+**Follow-up tasks, not started:** `tooling/agents/run-codex-review.sh` on `main` goes on when the base branch is missing (line 74; the fix waits with the team tools, PD-117); a gap in `tooling/tests/test-agent-setup.sh` (line 138, STR-33); `AK-CORE.md` 24.3 still shows an `ask` list (PD-035).
 
 ## State after the owner's answers (2026-12-21 23:04Z, Phase A) — history
 
@@ -85,6 +96,7 @@ signs the tag. After an answer to question 3: tasks A1.7 and A1.8.
 
 **Working limits (PD-042):** at most two agents; never stop a process, container or port that the session did not start; run a failed gate once more alone before
 it counts as a failure; no tag, no release, no merge.
+(Note of 2026-12-22: the number of agents is replaced by PD-083 and PD-086, see the top of this file.)
 
 **Follow-up tasks, not started:** `tooling/agents/run-codex-review.sh` goes on when the base branch is missing (line 74); a gap in
 `tooling/tests/test-agent-setup.sh` (line 138, STR-33); the two lists of protected paths differ (CR-029, section 2.7); `AK-CORE.md` 24.3 still shows an `ask` list (PD-035).

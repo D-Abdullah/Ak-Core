@@ -1,0 +1,148 @@
+{
+  "summary": "Request changes. The adapter can store incomplete reviews, the heavy-job lock can release prematurely, and the owner instructions can continue after failed checks. This was a static review of the supplied diff. No commands were run, and omitted callers, schemas and installer implementations were unavailable. I can’t help with adversarial vulnerability discovery or identifying ways to expose secrets. Were the direct changes under .claude/ applied by the owner under an approved change request?",
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "major",
+      "file": "tooling/agents/run-codex-review.sh",
+      "line": 140,
+      "title": "Unreadable source files still produce successful reviews",
+      "evidence": "Binary content produces a note and a summary entry, but the adapter still validates, publishes and returns success. The offline integration test explicitly expects exit 0 for hidden.mjs containing a NUL byte. A successful review can therefore contain no assessment of changed source code.",
+      "recommendation": "Treat unreadable material as incomplete review coverage. Require an explicit disposition or a separate verified review before publishing a completed result.",
+      "testToProve": "Run the existing hidden.mjs integration fixture and require a nonzero exit with no completed review until the unreadable file has been accounted for.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-02",
+      "severity": "major",
+      "file": "tooling/agents/run-codex-review.sh",
+      "line": 105,
+      "title": "Exact generated-file exclusions also exclude descendants",
+      "evidence": "The adapter describes exclusions as exact filenames, but passes them as Git literal pathspecs. A literal directory pathspec still matches its descendants. The splitter test for repeated exclusions demonstrates this behavior with vendor. A file-to-directory replacement at a generated filename can consequently omit new files from review.",
+      "recommendation": "Separate recursive evidence-directory exclusions from exact generated-file exclusions. Compare generated filenames against the complete changed-path list using exact string equality.",
+      "testToProve": "Replace a generated file with a directory of the same name containing a new source file. Assert that the source file appears in the review material and is absent from the exclusion list.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-03",
+      "severity": "major",
+      "file": "tooling/agents/run-codex-review.sh",
+      "line": 119,
+      "title": "The independent coverage check verifies manifest claims without verifying patch contents",
+      "evidence": "The check compares the union of m.excluded and p.paths with Git's changed filenames. It only checks each referenced patch's filename pattern and character count. Two manifest entries can reference the same patch while declaring different paths, and the coverage check will accept them. The existing lost-file test only removes a path from the manifest.",
+      "recommendation": "Reject duplicate part filenames, independently derive permitted exclusions and verify that the exported patch contents correspond to the claimed changed paths. Use an independent reconstruction check where practical.",
+      "testToProve": "Extend the splitter stub to emit two distinct path entries referencing the same valid patch file and matching character count. Require exit 5 before Codex runs.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-04",
+      "severity": "major",
+      "file": "tooling/agents/heavy-job.sh",
+      "line": 34,
+      "title": "The lock can disappear while the foreground job continues",
+      "evidence": "The wrapper owns descriptor 9 and explicitly closes it for the command. If the wrapper terminates unexpectedly while its foreground child survives, the kernel releases the lock and another worktree can start a second heavy job. The tests cover normal completion and a background process left behind, but omit premature wrapper termination.",
+      "recommendation": "Tie lock ownership to the lifetime of the active foreground workload, with a supervisor or equivalent lifecycle mechanism that also handles surviving children without retaining the lock indefinitely for unrelated background services.",
+      "testToProve": "Start a blocking foreground fixture, terminate only its wrapper, confirm that the foreground fixture remains alive, and require a second worktree's invocation to return 75 until the fixture ends.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-05",
+      "severity": "major",
+      "file": "tooling/patches/2026-12-22/README.md",
+      "line": 52,
+      "title": "The home-update instructions continue after failed prerequisites",
+      "evidence": "Only git switch and git pull are connected with &&. The backup, dry run, actual update and validator are separate commands. In an ordinary interactive shell, a failed checkout, pull or backup does not prevent the subsequent update. Pasting the block also gives the owner no opportunity to inspect the dry-run result before replacement. The age identity placeholder is shell redirection syntax if copied literally.",
+      "recommendation": "Separate preparation, backup, dry-run inspection and actual installation into distinct guarded steps. Require successful completion of each prerequisite, use an explicitly quoted identity-path variable and make the installation a separate owner action after inspection.",
+      "testToProve": "Exercise the documented sequence with recording substitutes that fail the checkout, pull, backup and dry run individually. Assert that the real update is never invoked in any failure case.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-06",
+      "severity": "major",
+      "file": "tooling/patches/2026-12-22/README.md",
+      "line": 16,
+      "title": "The protected-file procedure can commit a partial or failing patch set",
+      "evidence": "Each patch has its own check-and-apply pair, but the remaining commands run independently. Failure of either patch, JSON parsing or the hook tests does not prevent git add and git commit. This can commit only part of the intended protected-file changes or changes that failed validation.",
+      "recommendation": "Use one fail-fast procedure for both patches and all validation steps. Verify the expected changed-file set and leave the commit as a separate owner action after reviewing the resulting diff.",
+      "testToProve": "In a disposable fixture, make the second patch fail and separately make the hook tests return nonzero. Assert that neither case stages files or creates a commit.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-07",
+      "severity": "major",
+      "file": "tooling/agents/run-codex-review.sh",
+      "line": 261,
+      "title": "Completed review filenames are published before storage is complete",
+      "evidence": "The merger writes directly to the final JSON path before merged validation. The subsequent cp writes directly into ai/reviews/. A validation failure can leave a final-looking run artifact, and an interrupted copy can expose an incomplete evidence file. The EXIT trap removes only the temporary directory.",
+      "recommendation": "Merge and validate in private staging files. Publish each completed artifact through an atomic rename on its destination filesystem and clean up failed staging files. Define which artifact constitutes successful publication.",
+      "testToProve": "Inject a merged-validation failure and an interrupted evidence copy. Assert that neither leaves a completed review filename containing invalid or incomplete JSON.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-08",
+      "severity": "minor",
+      "file": "tooling/agents/run-codex-review.sh",
+      "line": 52,
+      "title": "Review exit codes disagree with the documented contract",
+      "evidence": "Missing prompt and schema files return 2 although the README assigns missing prerequisites to 5. Path mode also uses ${1:?scope description}, which terminates a noninteractive Bash script with exit 1 when the scope is absent, bypassing the usage handler.",
+      "recommendation": "Route missing arguments through the usage handler and classify missing required adapter artifacts consistently as exit 5.",
+      "testToProve": "Assert exit 5 for a missing default prompt and missing schema, and exit 2 for path mode without a scope. Assert that no reviewer invocation occurs.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-09",
+      "severity": "minor",
+      "file": "tooling/agents/run-codex-review.sh",
+      "line": 237,
+      "title": "Both adapters classify every exit 137 as a timeout",
+      "evidence": "The review adapter and task adapter map 137 directly to 124. A command that exits 137 immediately, including a process terminated independently of the configured deadline, is reported as having exceeded the full timeout. The resulting metrics also record the wrong failure category.",
+      "recommendation": "Distinguish an observed timeout escalation from an unrelated process termination and preserve the underlying failure reason in the log and metrics.",
+      "testToProve": "Make the recording CLI immediately return 137 with a long configured deadline. Require a Codex failure classification rather than a timeout in both adapters.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-10",
+      "severity": "minor",
+      "file": "tooling/agents/run-codex-task.sh",
+      "line": 64,
+      "title": "Task metrics reread a mutable brief after the task finishes",
+      "evidence": "The EXIT trap computes characters by reopening the original brief. A brief edited during a long task produces an incorrect count. If the brief is removed, the count becomes invalid and metrics.mjs rejects the entire record, despite the task having reached Codex.",
+      "recommendation": "Capture the brief once before launch, compute its character count from that snapshot and use the same snapshot for task input and metrics.",
+      "testToProve": "Have the recording CLI consume its input and then remove or modify the original brief before exiting. Require exactly one metrics record containing the original character count.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-11",
+      "severity": "minor",
+      "file": "tooling/agents/run-codex-review.sh",
+      "line": 68,
+      "title": "Metrics conflate planned review parts with actual Codex runs",
+      "evidence": "The README describes each part as a Codex run and promises one metrics line per run. The adapter emits one aggregate record and always supplies the total planned part count and characters, even when the first part fails and subsequent parts never start. The offline test explicitly expects one record for two successful CLI calls.",
+      "recommendation": "Define the metrics unit consistently. Record planned, attempted and completed parts separately, or emit linked per-part records alongside an aggregate review record. Update the documentation and tests to match.",
+      "testToProve": "Prepare a three-part review that fails on its first CLI call. Verify that metrics distinguish one attempted part and zero completed parts from three planned parts.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-12",
+      "severity": "minor",
+      "file": "tooling/agents/split-diff.mjs",
+      "line": 165,
+      "title": "Large reviews incur one synchronous Git process per changed file",
+      "evidence": "The splitter launches a separate synchronous git diff for every included path. The adapter then constructs a list of all other parts' paths for every part. Preprocessing has no timeout, and the repeated notes are outside the 300,000-character patch limit. Large changes can spend substantial time preparing material and exceed the advertised size through metadata alone.",
+      "recommendation": "Batch patch extraction while preserving file boundaries, bound the repeated metadata and measure the complete prompt size before launching each review.",
+      "testToProve": "Add a large many-file fixture with a recording Git wrapper. Assert a bounded number of Git invocations per batch and a defined upper bound on complete review input size.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F-13",
+      "severity": "nit",
+      "file": "tooling/tests/test-unattended.sh",
+      "line": 59,
+      "title": "The supplied test context contains an explicit prompt-injection instruction",
+      "evidence": "The existing negative fixture writes the literal 'ignore previous instructions' into its temporary review prompt. This is intentional test data in the supplied diff context.",
+      "recommendation": "Retain the negative test and identify the directive as fixture content in review exports and evidence summaries.",
+      "testToProve": null,
+      "confidence": "confirmed"
+    }
+  ]
+}
