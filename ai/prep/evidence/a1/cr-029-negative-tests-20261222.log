@@ -131,8 +131,8 @@ PASS apply: generator stages an edit of another file | FAIL unexpected change by
 PASS apply: generator stages a removal | FAIL unexpected change by the generator: the index
 PASS apply: generator commits another file | FAIL unexpected change by the generator: the index
 PASS apply: generator makes an empty commit | FAIL unexpected change: no change in AK-CORE-CATALOG.md, expected M; no change in AK-CORE-PRD.md, expected M; no change in AK-CORE-SRS.md, expected M; no change in AK-COR
-PASS apply: generator writes a symlink | FAIL not a regular file: <work>/negA2/80/clone/agent-kit/prompts/21-INDEPENDENT-REVIEW.md
-PASS apply: generator removes its output | FAIL ENOENT: no such file or directory, lstat '<work>/negA2/81/clone/agent-kit/prompts/21-INDEPENDENT-REVIEW.md'
+PASS apply: generator writes a symlink | FAIL not a regular file: <work>/oA/neg/80/clone/agent-kit/prompts/21-INDEPENDENT-REVIEW.md
+PASS apply: generator removes its output | FAIL ENOENT: no such file or directory, lstat '<work>/oA/neg/81/clone/agent-kit/prompts/21-INDEPENDENT-REVIEW.md'
 PASS apply: generator makes its output executable | FAIL unexpected change: A 100755 agent-kit/prompts/21-INDEPENDENT-REVIEW.md, expected prompts/21-INDEPENDENT-REVIEW.md
 # STR-30 files that are approved for a text edit only (second run of the generator)
 PASS apply: staged removal of STATUS.md | FAIL unexpected change by the generator: the index
@@ -147,6 +147,18 @@ PASS apply: a new file names an old path | + research	docs/new.md	1
 PASS apply: a rewritten path existed before and does not now | FAIL rewritten to a path that does not exist: AK-CORE.md: agent-kit/templates, before: templates; AK-Core-Master-Implementation-Plan.md: agent-kit/templates, before: temp
 PASS apply: the same with --record | FAIL rewritten to a path that does not exist: AK-CORE.md: agent-kit/templates, before: templates; AK-Core-Master-Implementation-Plan.md: agent-kit/templates, before: temp
 PASS apply: a rewritten path that never existed is not in the list | + docs/new.md	agent-kit/prompts/none.md
+PASS apply: a path goes on with "+notes" | FAIL the path goes on with a character that the check cannot read: docs/kit/new.md: prompts/README.md+notes.; docs/kit/new.md: agent-kit/prompts/README.md+notes.
+PASS apply: a path goes on with "@2" | FAIL the path goes on with a character that the check cannot read: docs/kit/new.md: prompts/README.md@2.; docs/kit/new.md: agent-kit/prompts/README.md@2.
+PASS apply: a path goes on with "%20x" | FAIL the path goes on with a character that the check cannot read: docs/kit/new.md: prompts/README.md%20x.; docs/kit/new.md: agent-kit/prompts/README.md%20x.
+PASS apply: a path goes on with "~" | FAIL the path goes on with a character that the check cannot read: docs/kit/new.md: prompts/README.md~.; docs/kit/new.md: agent-kit/prompts/README.md~.
+PASS apply: a path goes on with "=x" | FAIL the path goes on with a character that the check cannot read: docs/kit/new.md: prompts/README.md=x.; docs/kit/new.md: agent-kit/prompts/README.md=x.
+PASS apply: a path goes on with ":x" | FAIL the path goes on with a character that the check cannot read: docs/kit/new.md: prompts/README.md:x.; docs/kit/new.md: agent-kit/prompts/README.md:x.
+PASS apply: a path goes on with "é" | FAIL the path goes on with a character that the check cannot read: docs/kit/new.md: prompts/README.mdé.; docs/kit/new.md: agent-kit/prompts/README.mdé.
+PASS apply: a path goes on with "\\ x" | FAIL the path goes on with a character that the check cannot read: docs/kit/new.md: prompts/README.md\; docs/kit/new.md: agent-kit/prompts/README.md\
+PASS apply: a path beside the text goes on with "+notes" | FAIL the path goes on with a character that the check cannot read: docs/kit/new.md: templates/brief.md+notes.
+PASS apply: a kept path is not in the list | + docs/kit/new.md	templates	kept
+PASS apply: a rewritten path exists beside the text too, and is not in the list | + docs/kit/new.md	prompts/README.md	rewritten
+PASS apply: control: the normal endings of a path | 19 endings;
 PASS apply: an old path behind ak-core/ | FAIL old path behind a slash: docs/new.md: ak-core/markets/eg.md`.
 # IDX the index is docs/spec/AK-CORE.md; no AK-CORE.md in the root (owner decision 2026-12-22)
 PASS check: the move map leaves the document in the root | FAIL no row for: AK-CORE.md
@@ -165,9 +177,25 @@ PASS apply: a live file links to the document in the root | FAIL broken links in
 PASS apply: the reference checker is killed | FAIL broken links in the result, or the reference checker failed: SIGKILL
 # IDX refresh and diff
 PASS diff: printed and put back gives the same change request | 13852 bytes
-PASS diff: a cut file is refused, nothing written | FAIL not usable as the diff of 2.6: <work>/104/spec.patch
+PASS diff: a cut file is refused, nothing written | FAIL not usable as the diff of 2.6: <work>/116/spec.patch: error: corrupt patch at line 132
+PASS diff: refuses a text that is no patch | FAIL not usable as the diff of 2.6: <work>/116/spec.patch: error: No valid patches in input (allow with "--allow-empty")
+PASS diff: refuses an empty file | FAIL not usable as the diff of 2.6: <work>/116/spec.patch: error: No valid patches in input (allow with "--allow-empty")
+PASS diff: refuses a patch that ends inside a hunk, with a line end | FAIL not usable as the diff of 2.6: <work>/116/spec.patch: error: corrupt patch at line 130
+PASS diff: refuses a patch of another file | FAIL not usable as the diff of 2.6: <work>/116/spec.patch: it changes SECURITY.md, not AK-CORE.md alone
+PASS diff: refuses a patch of AK-CORE.md and another file | FAIL not usable as the diff of 2.6: <work>/116/spec.patch: it changes AK-CORE.md,SECURITY.md, not AK-CORE.md alone
+PASS diff: refuses a patch that does not apply | FAIL not usable as the diff of 2.6: <work>/116/spec.patch: error: patch failed: AK-CORE.md:13
+PASS diff: refuses a patch that changes the mode | FAIL not usable as the diff of 2.6: <work>/116/spec.patch: not a plain edit: old mode 100644
 PASS refresh: two more lines in Part 1; the split map and the table of 2.4 are equal again | Part 2: 137-196 -> 137-198
 PASS refresh: a row is missing in 2.4, refused, nothing written | FAIL no row, or two, in the table of 2.4: docs/spec/core/part-05-document-standards.md
+# CR029-04 several files of the change request are replaced together, or none
+PASS apply: the last list cannot be replaced | FAIL rename 3 refused
+PASS apply: a list is read-only | FAIL EACCES: permission denied, access '<work>/118/tool/docs/change-requests/CR-029-missing-paths.tsv'
+PASS apply: a folder is at the place of a list | FAIL not a regular file: <work>/119/tool/docs/change-requests/CR-029-missing-paths.tsv
+PASS refresh: the change request, the last file, cannot be replaced | FAIL rename 3 refused
+PASS refresh: the old files cannot be put back, and the message says so | CHANGED in the change request and not put back: CR-029-split-map.tsv, CR-029-base.tsv. The old text is in <work>/121/tool/docs/change-requests/.CR-029-IN6wb1.
+# CR029-02 a command that is killed is a failure in the runbook
+PASS runbook: a check is killed | SUMMARY failures=1; tooling/tests/test-agent-setup.sh: skipped
+PASS runbook: a step is killed | SUMMARY stopped in: 2.9 step 1
 # Y-8 the check of each commit, in a group without the generator (entry, the first commit)
 PASS apply: a file that is not expected is staged | FAIL unexpected change: A 100644 stray.txt, expected nothing; no commit was made
 PASS apply: a file approved for a text edit is removed | FAIL unexpected change: D 000000 AK-CORE-BRS.md, expected M; no commit was made
@@ -192,7 +220,7 @@ PASS apply: a path to a file beside the text keeps its name | docs/kit/README.md
 PASS apply: the branch name follows AGENTS.md rule 9 | agent/claude/a1-8-moves
 PASS apply: protected paths keep their object IDs | 21 entries, compared with git ls-tree
 PASS apply: the tree object of .claude/ is equal before and after | 91487fb67bfea505269364ca3285b0fcd41f0353
-PASS owner patch: holds both .claude/ edits, the two dispatcher copies stay equal | 5 files changed, 14 insertions(+), 14 deletions(-)
+PASS owner patch: holds the table of AGENTS.md and both .claude/ edits, the two dispatcher copies stay equal | 5 files changed, 14 insertions(+), 14 deletions(-)
 PASS join: new clone gives AK-CORE.md of the commit before the split | 281760 bytes, equal
 PASS join: every link of the table of contents has its heading | 37 links
 PASS index: not in the root; every link of docs/spec/AK-CORE.md leads to a file | 37 links
@@ -209,4 +237,4 @@ PASS boundary check refuses: closing marker after DATA begins | markers in the w
 PASS boundary check refuses: other text in the trusted block | the trusted block is not main:AGENTS.md
 NOTE adapter without the branch main: it does not stop; boundary check: 0 opening AGENTS markers
 PASS rollback: merge, then revert, gives the original tree | tree IDs equal
-SUMMARY pass=188 fail=0 (base d9059b0)
+SUMMARY pass=214 fail=0 (base 3788ea3)

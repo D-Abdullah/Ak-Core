@@ -541,7 +541,8 @@ Tested on 2026-12-22 in clones, following this section:
 | Commits on `main` + this version | Result |
 |---|---|
 | `5fda503` (decisions only) | Parts 1 and 2 are enough, without a known edit. One count changes: `agent-kit`, `AK-CORE-CATALOG.md`, 23 → 24. A run with one changed line under each patch went through part 1 for all three. Measured before the corrections of the first review (section 7) |
-| `bae4be6` (decisions) and `9890aa6` (branch `agent/claude/team-tools`), merged | The two known edits and part 2 are enough; no patch needs part 1. `CR-029-changes.tsv`: `AK-CORE-CATALOG.md` 23 → 24, and three new rows: `test-offline.sh` 9, `task-brief.md` 1, `tooling/patches/2026-12-22/README.md` 1. `CR-029-missing-paths.tsv`: one new row, the example `prompts/none.md` in `test-offline.sh`. `tooling/agents/README.md` keeps `templates/task-brief.md`. Negative tests 188 of 188, `test-offline.sh` 141 of 141, `test-unattended.sh` 123 of 123, hook tests 207 of 207, 0 broken links |
+| `c87f8d3` (decisions) and `9890aa6` (branch `agent/claude/team-tools`), merged; and again with the later `b67dbe8` and `bd10001` | Both give the same result. The two known edits and part 2 are enough; no patch needs part 1. `CR-029-changes.tsv`: `AK-CORE-CATALOG.md` 23 → 24, and three new rows: `test-offline.sh` 9, `task-brief.md` 1, `tooling/patches/2026-12-22/README.md` 1. `CR-029-missing-paths.tsv`: one new row, the example `prompts/none.md` in `test-offline.sh`. `CR-029-kept-paths.tsv`: one new row, `templates/task-brief.md` in `tooling/agents/README.md`. The tests of part 3 pass, with `--skip-long`; the numbers are in section 6 |
+| The same, and one changed line in the table of `AGENTS.md` | Both ways for the owner patch were run as written, with a script in the place of the owner. They give the same files, and `check` accepts both |
 
 AK Default 1.0.1 was not tested.
 
@@ -667,11 +668,11 @@ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setup.
 
 ### Simulation
 
-Run on 2026-12-22 on `main` at `ffea077`, with Node.js 24.23.0, in throwaway clones: `CR-029-tool.mjs apply`, then the owner patch. The runs were repeated after the corrections of the first review (section 7), apart from the two rows marked "earlier version" and the suites of the column "Before", which read nothing that the corrections change.
+Run on 2026-12-22 with Node.js 24.23.0, in throwaway clones. The base of both columns is commit `3788ea3` of the branch `agent/claude/move-preparation`, which stands on `main` at `ffea077` and holds the tool, the maps, the patches and the tests of this version. "Before" is that commit itself. "After" is the result of `CR-029-tool.mjs apply` on it, with the owner patch. The next commit changes only text and numbers of 2.10 and 6 in this file, and the logs. The two rows marked "earlier version" were measured on `ffea077` with the tool of `950aead`.
 
 | Log in `ai/prep/evidence/a1/` | Content |
 |---|---|
-| `cr-029-simulation-20261222.log` | `check`, `apply`, all suites after the moves, broken links for each commit, the refresh of 2.10 with the new agent tools, and the removal of each check of the tool. Then the earlier runs of the same day: the suites before the moves, `test-agent-setup.sh` after the moves, the order test of CR-032 to CR-034, the refresh with the decisions only and with changed lines |
+| `cr-029-simulation-20261222.log` | The findings of the second review reproduced with `52a6655`; `check`, `apply`, all suites before and after the moves, broken links for each commit; the merge with the decisions and the new agent tools, the refresh of 2.10 there, both ways for the owner patch, `test-offline.sh`; the removal of each check of the tool. Then the earlier runs of the same day with `950aead`: `test-agent-setup.sh` after the moves, the order test of CR-032 to CR-034, the refresh with the decisions only and with changed lines |
 | `cr-029-negative-tests-20261222.log` | Negative tests of the tool |
 | `cr-029-runbook-20261222.log` | The commands of 2.9 and of this section exactly as they are written, against a local stand-in for GitHub; without `test-agent-setup.sh` and `gh pr create` |
 | `cr-029-simulation.log`, `cr-029-runbook.log`, `cr-029-runbook-2.log`, `cr-029-negative-tests.log` | The runs of 2026-12-20, with the index in the root. History |
@@ -682,10 +683,10 @@ Run on 2026-12-22 on `main` at `ffea077`, with Node.js 24.23.0, in throwaway clo
 | `join` from a new clone of the result = `docs/spec/AK-CORE.md` of the commit before the split | — | equal (281,760 bytes); 37 of 37 links of its table of contents have a heading |
 | `AK-CORE.md` in the root | yes | no; 37 of 37 links of the index lead to a file |
 | Protected files (both lists): object IDs | 21 files, 18 of them in `.claude/` | the same |
-| Negative tests of the tool | — | 188 of 188 (178 before the corrections of the first review). With one check of the tool removed, at least one test fails: tried for nine checks, one at a time |
+| Negative tests of the tool | — | 214 of 214. With one check of the tool or of the runbook removed, at least one test fails: tried for 22 checks, one at a time, and for the checks of `diff <file>` together |
 | `check-references.mjs`: links / broken links | 269 / 0 | 281 / 0 |
-| Unresolved ID references | 156 | 156 |
-| Missing paths in inline code (information only) | 1,713 | 1,662 |
+| Unresolved ID references | 157 | 157 |
+| Missing paths in inline code (information only) | 1,753 | 1,686 |
 | Hook tests | 207 of 207 | 207 of 207 |
 | Validator unit tests (`node --test`) | 0 fail | 0 fail |
 | `test-unattended.sh` | 121 of 121 | 121 of 121 |
@@ -693,10 +694,19 @@ Run on 2026-12-22 on `main` at `ffea077`, with Node.js 24.23.0, in throwaway clo
 | `test-review6.sh`, `test-setup-review5.sh`, `test-validator-hardening.sh` | 2, 9, 33 pass; 0 fail | the same |
 | `test-agent-setup.sh` (earlier version) | 165 of 165 (`ai/prep/evidence/a2/setup-tests-20261222.log`, parts 1 to 7 merged; not run again) | 165 of 165 in the second run. The first run had 164: test 151 reached its limit of 60 seconds (exit 124) on a busy machine, at low priority; it passed in the second run |
 | `SHA256SUMS` of AK Default | OK | OK |
-| Tracked files | 1,554 | 1,593 (37 + 2 new files) |
+| Tracked files | 1,559 | 1,598 (37 + 2 new files) |
 | `git diff --name-status -M` of the six commits | — | 50 `R`, 41 `A`, 2 `D`, 17 `M` |
 | `git log --follow` of `docs/spec/AK-CORE.md` and `docs/spec/AK-CORE-SRS.md` | — | Both reach the first commit of the file (`7dfe25a`) |
 | CR-032, CR-033 (each allowed set of blocks) and CR-034: applied before or after the moves (earlier version) | — | The same tree in both orders, 0 broken links |
+
+The unresolved ID references are one more than on `ffea077` (156). The new one is in section 3 of this file, the last ID in the range of change requests that stay records. That change request (the early starter batch) comes with the owner decisions, so the reference resolves after the merge.
+
+**The same runs on two merges** of this branch (`3788ea3`) with the owner decisions and the new agent tools, each refreshed by 2.10. Every suite of the table above passes, and the runbook with `--skip-long`. `test-agent-setup.sh` did not run:
+
+| Decisions + agent tools | Negative tests | Hook tests | `test-unattended.sh` | `test-offline.sh` | Links / broken | Unresolved ID references | Missing paths | Tracked files before / after |
+|---|---|---|---|---|---|---|---|---|
+| `c87f8d3` + `9890aa6` | 214 of 214 | 207 | 123 | 141 | 282 / 0 | 160 | 1,707 | 1,590 / 1,629 |
+| `b67dbe8` + `bd10001` | 214 of 214 | 207 | 123 | 157 | 283 / 0 | 160 | 1,708 | 1,595 / 1,634 |
 
 What the simulations found, now fixed in the tool:
 
