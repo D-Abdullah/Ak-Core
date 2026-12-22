@@ -25,7 +25,7 @@ The goal is what the first client project needs. AK Default 2.0 has no estimate 
 | Closure report of phase A (A4.7) | After 2.0, before phase B | Without 2.0, before CP-5. It covers what is still open in phase A: the four skills, the AI setup, the team tools, the check of the old backup |
 | Both need the same agents or the owner | — | Phase B goes first |
 
-The last two rows and the condition on the file moves are proposals of the agent. The rest is the owner's.
+Proposals of the agent: the last two rows, the condition on the file moves, and the end of the early starter batch (12.4: closed before CP-5 instead of before phase B, and phase B does not wait for it, where the owner decided case by case before). The rest is the owner's.
 
 ## 3. Changes
 
@@ -33,7 +33,7 @@ One file, the plan. The diff is written on top of the diffs of CR-037 and CR-038
 
 ```diff
 diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementation-Plan.md
-index a9d6910..e826c21 100644
+index a9d6910..bf2225f 100644
 --- a/AK-Core-Master-Implementation-Plan.md
 +++ b/AK-Core-Master-Implementation-Plan.md
 @@ -42,3 +42,3 @@
@@ -63,8 +63,8 @@ index a9d6910..e826c21 100644
 +| MP-D-03 | When AK Default 2.0 is done (PD-022, replaces MP-D-01 and PD-019) | Inside phase A, after 1.0.1, up to the signed tag `ak-default-v2.0.0`, with K-08 and the fonts. The design pipeline and the pages of AK6 stay outside phase A | **Replaced by MP-D-06** |
  | MP-D-04 | Release bar of AK Default 1.0.1 (PD-031) | Zero open findings, minor included. After three review rounds with a finding still open, the work stops and the owner is asked | Section 12.3; DD-12 closed |
 -| MP-D-05 | When phase B starts, and when a client project may start (PD-032) | Phase B after A4 closes. No client project before all 30 modules, release 1.0 and phase D are finished. One exception, for one project, the early project of CR-038: it is planned now and built in parallel with AK-Core, in a private copy made at build time after its TRD | Sections 13 and 17 |
-+| MP-D-05 | When phase B starts, and when a client project may start (PD-032; the start of phase B is replaced by MP-D-06) | Phase B after A3 closes. No client project before all 30 modules, release 1.0 and phase D are finished. One exception, for one project, the early project of CR-038: it is planned now and built in parallel with AK-Core, in a private copy made at build time after its TRD | Sections 13 and 17 |
-+| MP-D-06 | When AK Default 2.0 is done and when phase B starts (CR-039, replaces MP-D-03) | 2.0 leaves phase A and runs beside phase B. Phase B starts after 1.0.1. AK6 still needs 2.0 | Sections 0, 13 and 16; DD-07 |
++| MP-D-05 | When phase B starts, and when a client project may start (PD-032; the start of phase B is **replaced by MP-D-06**) | Phase B after A4 closes. No client project before all 30 modules, release 1.0 and phase D are finished. One exception, for one project, the early project of CR-038: it is planned now and built in parallel with AK-Core, in a private copy made at build time after its TRD | Sections 13 and 17 |
++| MP-D-06 | When AK Default 2.0 is done and when phase B starts (PD-136, point 6; CR-039; replaces MP-D-03 and the start of phase B in MP-D-05) | 2.0 leaves phase A and runs beside phase B. Phase B starts after 1.0.1. AK6 still needs 2.0 | Sections 0, 13 and 16; DD-07 |
  
 @@ -385,3 +387,3 @@ Since version 3.0.0 the remaining AK-PREP work is organised as phases (A0–A3 i
  
@@ -76,7 +76,7 @@ index a9d6910..e826c21 100644
 -| PR-17 | Phase A4 delays phase B, CP-5 and AK0, because it is no longer parallel | The estimate of A4.1 is larger than the owner accepts, or a batch of A4.3 takes longer than its estimate | The owner sees the estimate before the build of 2.0 starts and may reduce the scope at A4.1; a batch that runs over is reported at once with options |
 -| PR-18 | A phase B decision contradicts AK Default 2.0, which is released first | A cluster (CR-RD-06 mobile, CR-RD-11 motion, CR-RD-14 page map) is decided differently from the assumption in CR-031 | CR-031 lists each assumption with its trigger; a contradiction becomes a 2.x change request, not a silent edit |
 +| PR-17 | Track A4 is not released when AK6 is due, so AK6 waits | At the entry of AK4 fewer than two of the three batches of A4.3 are approved, or a batch takes longer than its estimate | The owner sees the estimate before the build of 2.0 starts and may reduce the scope at A4.1; a batch that runs over is reported at once with options |
-+| PR-18 | A phase B decision contradicts AK Default 2.0, which is built at the same time | A cluster (CR-RD-06 mobile, CR-RD-11 motion, CR-RD-14 page map) is decided differently from the assumption in CR-031 | CR-031 lists each assumption with its trigger; before the release of 2.0 the open batch is corrected, after it a 2.x change request follows, never a silent edit |
++| PR-18 | A phase B decision contradicts AK Default 2.0, which is built at the same time | A cluster (CR-RD-06 mobile, CR-RD-11 motion, CR-RD-14 page map) is decided differently from the assumption in CR-031 | CR-031 lists each assumption with its trigger; before the release of 2.0 the affected batch is corrected, also when the owner has approved it already; then its reviews, its approval and the checks of the candidate are repeated. After the release a 2.x change request follows, never a silent edit |
  
 @@ -542,3 +544,3 @@ The 24-week target is aggressive: the upper effort ranges (≈ 133 working days)
  | DD-06 | Which P2/P3 specialist skills to author after 1.0 | Post-1.0 | Owner |
@@ -96,7 +96,7 @@ index a9d6910..e826c21 100644
 @@ -673,3 +675,3 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
  
 -**Exit of A3.** A3.8 and A3.9 done; A3.10 stored. Phase A4 (section 16) starts. It is the last part of phase A; phase B starts after it.
-+**Exit of A3.** A3.8 and A3.9 done; A3.10 stored. Phase B (section 13) and track A4 (section 16) can start.
++**Exit of A3.** A3.8 and A3.9 done; A3.10 stored. Track A4 (section 16) can start. Phase B starts when every entry condition of section 13 is met.
  
 @@ -677,3 +679,3 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
  
@@ -106,12 +106,12 @@ index a9d6910..e826c21 100644
 @@ -686,3 +688,3 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
  
 -**Exit.** ES.1 to ES.4 done before phase B starts. A part that failed or was removed goes back to its original task: the threat note to T2.3, a skill to T4.6, Context7 to T4.8. If the batch is not finished when phase B could start, the owner decides whether phase B waits.
-+**Exit.** ES.1 to ES.4 done before CP-5. A part that failed or was removed goes back to its original task: the threat note to T2.3, a skill to T4.6, Context7 to T4.8. Phase B does not wait for the batch.
++**Exit.** Before CP-5 each of ES.1 to ES.4 is done, or its part is recorded as removed or deferred with the task that takes it; that record is enough for A4.7. A part that failed or was removed goes back to its original task: the threat note to T2.3, a skill to T4.6, Context7 to T4.8. Phase B does not wait for the batch.
  
 @@ -692,3 +694,3 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
  
 -**Entry.** Phase A4 is closed: AK Default 2.0 is released and the owner has signed off the closure report (A4.7, MP-D-05). B4.1 and B4.2 do not wait for it (CR-037).
-+**Entry.** Phase A3 is closed: AK Default 1.0.1 is published. The file moves of CR-029 are merged, or the owner has postponed them, because the clusters are written against the new files. AK Default 2.0 is not needed (MP-D-06). B4.1 and B4.2 do not wait for it (CR-037).
++**Entry.** Phase A3 is closed: AK Default 1.0.1 is published. The file moves of CR-029 are merged, or the owner has postponed them, because the clusters are written against the new files. AK Default 2.0 is not needed (MP-D-06). B4.1 and B4.2 wait for none of these conditions (CR-037).
  
 @@ -732,3 +734,3 @@ The batches group the clusters by the specification Parts they edit and keep the
  
@@ -161,7 +161,7 @@ index a9d6910..e826c21 100644
 |---|---|
 | 2.0 is not ready when AK6 is due | PR-17 with a new trigger at the entry of AK4 |
 | Two tracks need the owner at the same time | Phase B goes first; one review brief for each batch |
-| A phase B decision changes something that 2.0 has already built | PR-18: the open batch is corrected before the release |
+| A phase B decision changes something that 2.0 has already built | PR-18: the affected batch is corrected and approved again before the release |
 
 Rollback: revert the diff. The old order comes back, and work on 2.0 that is done stays valid.
 
