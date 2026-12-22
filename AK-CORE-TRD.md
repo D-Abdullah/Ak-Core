@@ -292,7 +292,7 @@ Pino → stdout (JSON) → log store; OpenTelemetry SDK (traces + metrics, `@nes
 - Instructions: `AGENTS.md` canonical; `CLAUDE.md` imports it and adds Claude-only items; path-scoped rules in `.claude/rules/`.
 - Skills: canonical `skills/` projected per host (runtime view 7.4); registry in `catalogs/skills/`.
 - Subagents and roles: `AK-CORE-CATALOG.md` Part 11.
-- Context toolkit (ADR-0015): stage 1 at AK3 (TS LSP, Context7, Serena), stage 2 at AK7 (RTK, Graphify, measured), Caveman restricted, AutoJev deferred. Install commands re-verified at setup and recorded in `tooling/context/README.md`.
+- Context toolkit (ADR-0015): stage 1 at AK3 (TS LSP, Context7, Serena; Context7 earlier if ES.1 of CR-035 passes), stage 2 at AK7 (RTK, Graphify, measured), Caveman restricted, AutoJev deferred. Install commands re-verified at setup and recorded in `tooling/context/README.md`.
 - In-product AI (kernel K29): provider-agnostic gateway; sandbox uses fakes unless keys are provided by a project.
 
 ## 20. Compatibility matrix

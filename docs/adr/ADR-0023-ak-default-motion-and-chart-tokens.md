@@ -1,6 +1,6 @@
 # ADR-0023: Token names for motion and charts in AK Default 2.0
 
-Status: PROPOSED · Date: 2026-12-20
+Status: accepted by the owner on 2026-12-22 (PD-077) · Date: 2026-12-20
 Deciders: owner (decides), Claude (draft) · Related: CR-031 (Q5), D-RD-437, D-RD-492, D-RD-499, D-RD-500, `AK-CORE.md` 14.4, ADR-0024
 
 ## Context and problem

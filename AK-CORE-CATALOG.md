@@ -733,6 +733,34 @@ Sources: `anthropics/claude-plugins-official`, <https://claude.com/marketplace/p
 | plg-graphify | Graphify (not a plugin: `graphify install` writes a skill + hooks) | see ext-graphify-skill | Skill, PreToolUse hook on Glob/Grep, CLAUDE.md block | Knowledge graph | TRIAL | project | `graphify claude uninstall` (verify) |
 | plg-dash0 | `dash0` (OTel for Claude Code sessions) | Dash0 | Hooks/exporter | Agent session observability | DEFERRED | — | — |
 
+## 7.1 Skills and output style of the agent setup (not plugins)
+
+These files ship with this repository and were built in AK-PREP. They are not plugins, and they are not counted in the 36 workflow skills of Part 3 or the 266 specialist skills of Part 4. The `ak` entry skill is row 1 of Part 3. "User" means that `tooling/install-agent-setup.sh` copies the file into `~/.claude/`; "project" means that the owner copies it into `.claude/` of this repository.
+
+The commit in each status is the last change of the source.
+
+Setup skills that steer a step of the work (not `ak-*` lifecycle skills, so not entries of Part 3):
+
+| Name | Scope | Canonical source | Purpose | Invocation | Status |
+|---|---|---|---|---|---|
+| `change-request` | user | `tooling/claude/global/skills/change-request/` | Drafts a change request with exact diffs | model | IMPLEMENTED (`d9dd973`) |
+| `codex-review` | project | `tooling/claude/project/skills/codex-review/` | Independent Codex review through the adapter | model | IMPLEMENTED (`e73400d`) |
+| `codex-task` | project | `tooling/claude/project/skills/codex-task/` | Isolated Codex implementation task through the adapter | explicit request only (`disable-model-invocation: true`) | IMPLEMENTED (`e73400d`) |
+| `daily-report` | user | `tooling/claude/global/skills/daily-report/` | Work log and daily report; it never sends a message | model; hooks on PostToolUse(Bash) and SessionEnd | IMPLEMENTED (`33ff695`) |
+| `evidence-capture` | user | `tooling/claude/global/skills/evidence-capture/` | Records proof before a claim of done, verified or fixed | model | IMPLEMENTED (`d9dd973`) |
+
+Setup skills that bring knowledge of a field (not entries of Part 4):
+
+| Name | Scope | Canonical source | Purpose | Invocation | Status |
+|---|---|---|---|---|---|
+| `ak-default-design-system` | user | `tooling/claude/global/skills/ak-default-design-system/` | Applies AK Default to any UI or design work | model | IMPLEMENTED (`e73400d`) |
+| `ak-default-documents` | user, and claude.ai by owner upload | `tooling/claude/claudeai/ak-default-documents/` | Document standards for requirements and project documents | model | IMPLEMENTED (`93a3926`) |
+| `independent-ds-qa` | project | `tooling/claude/project/skills/independent-ds-qa/` | Method for the independent QA of a design system | model | IMPLEMENTED (`e73400d`) |
+
+The output style `ak-report` (`tooling/claude/global/output-styles/ak-report.md`, same content in `tooling/claude/project/output-styles/`; user and project scope; IMPLEMENTED, `e73400d`) sets the format of replies and reports. It is not an entry kind of Part 1.1, so it has no registry row.
+
+Retire an entry in the repository: delete the source, its line in `tooling/agent-setup.inventory`, and every reference to it (the two hooks of `daily-report` in `tooling/claude/global/settings.baseline.json`; `outputStyle` in that file, in `tooling/claude/project/settings.delta.json` and in `.claude/settings.json`). On the machine, the owner deletes the installed copy and the same references in `~/.claude/settings.json`: `tooling/update-agent-setup.sh` reports such leftovers and never removes them.
+
 ---
 
 # Part 8 — MCP Server Registry
@@ -902,6 +930,13 @@ Not every role becomes a subagent: several are skills run by the Orchestrator; o
 | `release-manager` | R19 | Read, Bash (`gh`, CI) | ssh, direct server access, deploy without approval | default | none | release stages | release record, GO-NO-GO | PLANNED |
 | `doc-reviewer` | R17 | Read, Grep, Glob | Edit, Write | strongest | none | DOCS-REVIEW gate | findings | PROPOSED |
 | `perf-reviewer` | R15 | Read, Grep, Bash (profilers, k6, Lighthouse) | Edit | default | none | budgets breached, release | profile + prioritized fixes | PROPOSED |
+| `spec-reader` | none (supports R01) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | `sonnet` | none | "use proactively" when facts are needed from large specifications, plans, prompts or design-system documents | brief with `file:line` citations | IMPLEMENTED (user scope; source `tooling/claude/global/agents/spec-reader.md`, `e73400d`) |
+| `independent-reviewer` | R18 (when Codex wrote the work or cannot run) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | `opus` | none | "use proactively" before any merge, gate, release or "done" claim on significant work | findings table, or JSON by the project's findings schema, and a PASS/FAIL line per check | IMPLEMENTED (user scope; source `tooling/claude/global/agents/independent-reviewer.md`, `e73400d`) |
+| `codex-dispatcher` | none (routes work to Codex, which fills R18, R09 or R10) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit; direct `codex exec` | inherit | none; a Codex task gets its own worktree from the adapter | "use proactively" before significant merges, gates and releases, and for isolated implementation tasks | adapter command, exit code, output paths, finding counts by severity | IMPLEMENTED (project scope; source `tooling/claude/project/agents/codex-dispatcher.md`, `d16871a`) |
+| `ds-tech-auditor` | none (technical audit of a design system) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | inherit | none; builds and QA run in a scratch copy | "use proactively" when a design system, its tokens, cards, platform kits or QA runner change, or before its release | findings in the `independent-reviewer` format and the commands that ran | IMPLEMENTED (project scope; source `tooling/claude/project/agents/ds-tech-auditor.md`, `e73400d`) |
+| `ds-design-auditor` | none (visual and UX audit of a design system) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | inherit | none; screenshots in a scratch copy | "use proactively" with `ds-tech-auditor` before a design-system release or after component changes | findings in the `independent-reviewer` format | IMPLEMENTED (project scope; source `tooling/claude/project/agents/ds-design-auditor.md`, `e73400d`) |
+
+The last five rows come from the agent setup of AK-PREP and are in use. Their source is the file named in each row until plan task T4.4 creates `catalogs/agents/subagents.yaml`; from then on that file is the only source (`AK-CORE.md` 24.6); "user scope" means `~/.claude/agents/`, not `.claude/agents/`.
 
 Combined subagent descriptions stay under 3,000 tokens (NFR context budget).
 
