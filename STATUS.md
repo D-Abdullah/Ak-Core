@@ -85,11 +85,11 @@ Nothing in the R&D is applied to the specification before its change request is 
 
 ### Later work named by the owner on 2026-12-22 (PD-106)
 
-Both are `PLANNED`. No work starts from this entry, and the order of work above does not change.
+Both are `PLANNED`; the order of work above does not change. For the AI setup only the read-only checks and the change request exist.
 
 | Item | Content | Starts when |
 |---|---|---|
-| AI setup | One AI setup, built and tested inside AK-Core first. Only what passes moves to the global settings later | The owner attaches three files: `ak-core-session-prompt.md`, `ak-setup-plan.md`, `roles-and-engines.json` |
+| AI setup | One AI setup, built and tested inside AK-Core first. Only what passes moves to the global settings later | The files arrived on 2026-12-22 and stay outside this repository. Change request CR-036 is approved for this repository (PD-110, PD-111); the build is prepared on a local branch only, until the moves of CR-029 are merged (their preparation is parked, PD-119). The global install is not approved |
 | Control panel | A web command centre that governs AK-Core and the projects. It is the last step of AK-Core, before client projects | Its design is being prepared and is **not approved** |
 
 ### Order of work from 2026-12-19 (owner direction 03:21Z, PD-018; plan 3.0.0 section 0)
@@ -134,6 +134,7 @@ Both are `PLANNED`. No work starts from this entry, and the order of work above 
 |---|---|---|
 | The one that holds this file (`agent/claude/owner-decisions`) | Decisions and state (PD-097 without its second and third commit: PD-117, PD-119) | Waits for the owner's review and merge |
 | Branch `agent/claude/ak-default-1.0.1` | Release candidate 1.0.1 | Review, full gate and negative tests are done. It follows the first one and is merged after it |
+| Branch `agent/claude/cr-036` | The approved change request CR-036 (text only, PD-107 to PD-112). Nothing is built | It contains the first one, so it is merged after it |
 
 Pull requests 3 to 15 are merged. The live list is on GitHub; a waiting pull request is also
 announced to the owner at once (D-RD-528).

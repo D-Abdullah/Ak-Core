@@ -23,7 +23,7 @@ in `ai/prep/DECISIONS.md`. **Deferred, not approved:** row 7 (CR-033, phase B ba
 |---|---|---|
 | 1 | The low-screen fix is narrowed as the owner decided (PD-113). The agent named more known limits than PD-113 does (PD-115, not confirmed): the owner sees them with A3.8. Review round 4: no major open. Full gate passed on `703b9ff`, negative tests on `4f4f7d1`; all on `agent/claude/ak-default-1.0.1` @ `45ab16c` | Pull request after step 2, as `agent/claude/ak-default-1.0.1`; then the owner approves or not (A3.8) |
 | 2 | Decisions done, reviewed three times. Parked: team tools (`ai/prep/reviews/triage-team-tools-round4-20261222.md`) and move preparation (`ai/prep/reviews/triage-move-preparation-round4-20261222.md`) | The owner merges it **before** 1.0.1, because the records of 1.0.1 cite PD-096, PD-104, PD-113 and PD-115 |
-| AI setup | CR-036 is approved for this repository only, on `agent/claude/ai-setup-cr` @ `5a4f3bb` | Its pull request comes after the one of step 2. AS.1 starts after the moves are merged |
+| AI setup | CR-036 is approved for this repository only (PD-110, PD-111); its text is in the pull request of `agent/claude/cr-036` | Merge that one after steps 2 and 1. AS.1 is prepared on a local branch; its pull request waits for the moves |
 
 The owner runs no patch of protected files for now. The settings and path patches of 2026-12-22 wait with the team tools (PD-117).
 
@@ -50,7 +50,7 @@ that commit; then the owner signs the tag.
 
 **Interrupted runs.** The full gate on `28f804f` and the tests that ran with it were interrupted and count as not run. The files of all branches were checked and are whole. The one full gate ran later, on `703b9ff`. The commits after it hold only the records of that gate: `SHA256SUMS`, the QA report, the stored results and evidence, no product file. So no gate covers the branch tip itself; the pull request says it, and the gate runs again on the release commit after A3.8, before the tag.
 
-**AI setup (PD-106).** The three files of the owner are in a private folder outside this public repository. **Never commit them.**
+**AI setup (PD-106 to PD-111).** The three files of the owner stay in a private folder outside this public repository. **Never commit them.** Change request CR-036 is approved (PD-110) with local engines from any source (PD-111). Nothing is built. AS.1 needs the moves of CR-029, whose preparation is parked (PD-119); until then it is prepared on a local branch only. AS.6, the global install, is not approved.
 
 **Late review of the setup range (PD-053):** done, 12 findings. None proves a leaked secret or a bypassed guard; SD6-10 (a refused answer is shown in part) and SD6-09 (results of the policy probe) name a risk there. Triage: `ai/prep/reviews/triage-setup-range-20261222.md`. The owner decides when PRB-SD-200 to PRB-SD-208 are fixed.
 
