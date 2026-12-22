@@ -51,6 +51,12 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 - **Proposed:** a narrow exception for sample and test data in a second language, as an owner patch of rule 10.
 - **State:** open, the owner decides. Until then no new file brings Arabic sentences to `main` (PD-125); the released design system is not touched.
 
+## CONFLICT-PREP-030 — Who removes the three tool files of CR-029 (2026-12-22)
+
+- **Places:** PD-049 and CR-029 2.9 (after the moves the agent opens a pull request of its own that removes them) against the later limit of the owner in PD-122 (agents do not delete).
+- **Proposed:** the later limit counts. The agent prepares nothing; the files stay until the owner removes them or asks for that pull request. They do no harm.
+- **State:** open, the owner decides after the moves.
+
 ## CONFLICT-PREP-028 — Start of CR-035 before the release of 1.0.1 (2026-12-22)
 
 - **Places:** plan section 0 rule 1 and section 12.4 (CR-035 starts after the signed tag `ak-default-v1.0.1`) against the owner's order of 2026-12-22 (PD-122: standards, moves, CR-035, CR-036), which does not name the release.

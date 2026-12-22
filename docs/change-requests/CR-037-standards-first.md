@@ -29,7 +29,7 @@ The owner wants the standards for the foundational documents and for the page ma
 
 ## 3. Changes
 
-The plan is the only specification file that changes. The diff is **not applied**; that happens after the owner's approval, together with the next version number of the plan.
+The plan is the only specification file that changes. The diff is **not applied**; that happens after the owner's approval, together with the next version number of the plan. If the file moves of CR-029 come first, the path in the diff is written again, and the owner sees the new diff before it is applied.
 
 ```diff
 diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementation-Plan.md

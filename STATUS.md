@@ -42,11 +42,11 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 
 | # | Item | Branch | State | Next action |
 |---|---|---|---|---|
-| 1 | B4.1, standards for client file, BRS, PRD, SRS, TRD and ADR | `agent/claude/doc-standards` | In work | Codex review, pull request |
+| 1 | B4.1, standards for client file, BRS, PRD, SRS, TRD and ADR | `agent/claude/doc-standards` | Pull request #19 open; `PROPOSED`. Three Codex rounds and two fresh Claude reviews, the last one passed; its nine small fixes had no further review | The owner reviews and merges |
 | 2 | B4.2, Page Map standard | `agent/claude/page-map-standard` | In work | Codex review, pull request |
 | 3 | CR-037 (order of the plan) and CR-038 (first client project: design first) | `agent/claude/cr-037` | `PROPOSED` | The owner approves the texts |
-| 4 | File moves of CR-029, own pull request | `agent/claude/move-preparation` (local) | One more try (PD-122). The findings of review round 4 are fixed on that branch and the maps are refreshed; tests and review are running | The preparation passes its review (PD-119), then the moves in their own pull request, after 1 to 3 are merged |
-| 5 | First skills, CR-035 | `agent/claude/early-starter-batch` @ `1258a52` (local) | One more try. Open fixes: `ai/prep/evidence/starter-batch/review-round1.md` there | Local preparation is allowed (PD-114, point 3). The batch itself starts, and its pull request opens, after 4 and after the release of 1.0.1 (CONFLICT-PREP-028) |
+| 4 | File moves of CR-029, own pull request | `agent/claude/move-preparation` (local) | One more try (PD-122). The findings of review round 4 are fixed on that branch, the maps are refreshed, and all 246 negative tests pass on `5a43007`; the next review is open | The preparation passes its review (PD-119), then the moves in their own pull request, after 1 to 3 are merged |
+| 5 | First skills, CR-035 | `agent/claude/early-starter-batch` (local) | One more try. The open fixes are written at `4507f86` and the self-test passes; the evals and the next review are open | Local preparation is allowed (PD-114, point 3). The batch itself starts, and its pull request opens, after 4 and after the release of 1.0.1 (CONFLICT-PREP-028) |
 | 6 | AI setup, CR-036 | `agent/claude/as1-guards` (local) | AS.1 parked in the fixes of review round 1; its patches are not to be applied. State: `ai/prep/as1/WIP.md` there | After 5, inside AK-Core only |
 | 7 | Team tools | `agent/claude/team-tools` @ `51967e6` (local) | One more try. Open fixes: `ai/prep/reviews/triage-team-tools-round4-20261222.md` | After 6, with the rest of phase A |
 | 8 | AK Default 1.0.1 | Merged with #17 | Not released | The owner approves the release or not (A3.8) |
@@ -59,7 +59,7 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 3. CR-035, then CR-036. Both are built and tested inside AK-Core only.
 4. The rest of phase A in the approved order: the release of 1.0.1 as soon as the owner approves it (it can come earlier, it waits only for his steps), the team tools, then AK Default 2.0 (CR-031) with PRB-DS-266 and the three dependency alerts.
 
-Not part of this order: the moves leave three tool files over (CR-029, 2.9). Only the owner removes them; no agent prepares a commit that deletes them unless he asks for it.
+Not part of this order: the moves leave three tool files over (CR-029, 2.9). PD-049 gives their removal a pull request of its own, and PD-122 forbids agents to delete. Until the owner decides, they stay (CONFLICT-PREP-030).
 
 After these: the R&D decisions become change requests in four batches (phase B), and the merge pipeline is built as
 roadmap step 1b once change request CR-RD-15 is approved (CONFLICT-RD-47; the owner's answer of 2026-12-19 ~02:25Z in
