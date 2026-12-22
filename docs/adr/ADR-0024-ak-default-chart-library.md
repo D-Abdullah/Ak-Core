@@ -1,6 +1,6 @@
 # ADR-0024: Chart library pinned by AK Default 2.0
 
-Status: PROPOSED · Date: 2026-12-20
+Status: accepted by the owner on 2026-12-22 (PD-079) · Date: 2026-12-20
 Deciders: owner (decides), Claude (draft) · Related: CR-031 (Q4), D-RD-500, ADR-0023, card `ChartKit`, `AK-CORE.md` 16.3
 
 ## Context and problem

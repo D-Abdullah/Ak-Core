@@ -14,7 +14,7 @@ Web page footer: link groups, contact, language and legal line.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <footer> | contentinfo |  |
+| `<footer>` | contentinfo |  |
 | h2 per group |  | Headings for screen-reader navigation. |
 
 **States**
@@ -30,4 +30,4 @@ Web page footer: link groups, contact, language and legal line.
 **Do:** Phone numbers as tel: links, LTR.  
 **Don't:** Hiding legal links in a menu.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-hairline`, `--color-bg-surface-sunken`, `--color-border-subtle`, `--color-text-primary`, `--color-text-secondary`, `--size-underline-offset`, `--space-160`, `--space-inline-lg`, `--space-inline-md`, `--space-inset-lg`, `--space-inset-xl`, `--space-stack-lg`, `--space-stack-md`, `--space-stack-sm`, `--space-stack-xl`, `--space-stack-xs`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-hairline`, `--color-bg-surface-sunken`, `--color-border-subtle`, `--color-text-primary`, `--color-text-secondary`, `--size-target-pointer`, `--size-underline-offset`, `--space-160`, `--space-inline-lg`, `--space-inline-md`, `--space-inset-lg`, `--space-inset-xl`, `--space-stack-lg`, `--space-stack-md`, `--space-stack-sm`, `--space-stack-xl`, `--space-stack-xs`

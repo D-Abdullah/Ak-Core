@@ -1,0 +1,162 @@
+# 2026-12-22T05:43:14Z node=v24.23.0 R3-07 and R3-09: proofs.test.mjs with ssr-proof.mjs and rn-proof.mjs of 0f5f0b1
+✖ RC101-R3-07: a kit whose links do not open after hydration, also without an early click: ssr-proof.mjs fails (33241.648896ms)
+ℹ exit 0
+PASS RC101-R2-05 Angular 22.3.2 without the kit: after a click from before hydration a link with (click) does not navigate any more, without one it does (if this fails, Angular has changed: correct the texts)
+PASS RC101-R2-05 the original page, after hydration: the link is a link again
+PASS RC101-R2-05 the original page: the early click is replayed once and each later activation counts once
+LIMIT RC101-R2-05 the original page, both links activated early by pointer and key: the link does NOT open after hydration, as in plain Angular
+PASS RC101-R2-05 only the recommended unavailable link, early activation: pointer: nothing opens before hydration, then a link again, each callback once per activation
+LIMIT RC101-R2-05 only the recommended unavailable link, early activation: pointer: the link does NOT open after hydration, as in plain Angular
+PASS RC101-R2-05 only the recommended unavailable link, early activation: key: nothing opens before hydration, then a link again, each callback once per activation
+LIMIT RC101-R2-05 only the recommended unavailable link, early activation: key: the link does NOT open after hydration, as in plain Angular
+PASS RC101-R2-05 only the recommended unavailable link, early activation: none: nothing opens before hydration, then a link again, each callback once per activation
+LIMIT RC101-R2-05 only the recommended unavailable link, early activation: none: the link does NOT open after hydration, as in plain Angular
+PASS RC101-R2-05 the way out in the README, the recommended link with pointer-events: none until it may be used: an early click is not replayed, and after hydration the link opens and counts once
+PASS RC101-R2-05 README, class comment and migration guide name the limit and the way out
+✖ RC101-R3-09: a text field with a fixed height and a hint of one line, both after its long label: rn-proof.mjs fails and names both (336.072974ms)
+ℹ exit 0
+PASS PRB-DS-265 the kit uses no overlay of React Native
+PASS PRB-DS-265 no control of the kit has a fixed height around its text, cuts lines or limits the text size
+failed: 0
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33638.429297
+
+✖ failing tests:
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r3/proofs.test.mjs:14:1
+✖ RC101-R3-07: a kit whose links do not open after hydration, also without an early click: ssr-proof.mjs fails (33241.648896ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^FAIL RC101-R2-05 only the recommended unavailable link, early activation: none: the link opens after hydration/m. Input:
+  
+  'PASS R2-P3-01 the server render has the deferred block, still not hydrated\n' +
+    'PASS R2-P3-01 server block and new client controls: unique ids, own labels and descriptions\n' +
+    'PASS R2-P3-01 after the block hydrates: the same elements, unique ids, own labels, focus kept\n' +
+    'PASS R2-P3-01 no console or hydration error\n' +
+    "PASS R3-P3-03 a waiting server block of the default application beside a client application with APP_ID 's': unique ids, own labels and descriptions\n" +
+    'PASS R3-P3-03 the client ids keep their form\n' +
+    'PASS R3-P3-03 no console or hydration error\n' +
+    'PASS R3-PLAT-N1 disabled in the server render: marked there; after hydration only what is still disabled, and an own aria-disabled\n' +
+    'PASS RC101-02 before hydration: a busy link with href and disabled opens, by pointer and by key\n' +
+    'PASS RC101-02 before hydration: a link without href and with aria-disabled="true" opens nothing and is no tab stop\n' +
+    'PASS RC101-02 before hydration: a busy link written as the README says (no href, aria-disabled) opens nothing\n' +
+    'PASS RC101-R2-05 Angular 22.3.2 without the kit: after a click from before hydration a link with (click) does not navigate any more, without one it does (if this fails, Angular has changed: correct the texts)\n' +
+    'PASS RC101-R2-05 the original page, after hydration: the link is a link again\n' +
+    'PASS RC101-R2-05 the original page: the early click is replayed once and each later activation counts once\n' +
+    'LIMIT RC101-R2-05 the original page, both links activated early by pointer and key: the link does NOT open after hydration, as in plain Angular\n' +
+    'PASS RC101-R2-05 only the recommended unavailable link, early activation: pointer: nothing opens before hydration, then a link again, each callback once per activation\n' +
+    'LIMIT RC101-R2-05 only the recommended unavailable link, early activation: pointer: the link does NOT open after hydration, as in plain Angular\n' +
+    'PASS RC101-R2-05 only the recommended unavailable link, early activation: key: nothing opens before hydration, then a link again, each callback once per activation\n' +
+    'LIMIT RC101-R2-05 only the recommended unavailable link, early activation: key: the link does NOT open after hydration, as in plain Angular\n' +
+    'PASS RC101-R2-05 only the recommended unavailable link, early activation: none: nothing opens before hydration, then a link again, each callback once per activation\n' +
+    'LIMIT RC101-R2-05 only the recommended unavailable link, early activation: none: the link does NOT open after hydration, as in plain Angular\n' +
+    'PASS RC101-R2-05 the way out in the README, the recommended link with pointer-events: none until it may be used: an early click is not replayed, and after hydration the link opens and counts once\n' +
+    'PASS RC101-R2-05 README, class comment and migration guide name the limit and the way out\n' +
+    'PASS RC101-02 no console or hydration error\n' +
+    'PASS R3-P3-02 whole page: the server markup has the role, and the tab stop unless switched off; own attributes and links as written\n' +
+    'PASS R3-P3-01 whole page: an early click on an anchor that is switched off runs neither (click) nor (pressed)\n' +
+    'PASS R3-P3-01 whole page: an early click on a working anchor counts once\n' +
+    'PASS R3-P3-02 whole page: the same after hydration\n' +
+    'PASS R3-P3-02 whole page: the keys work on the generated tab stop, and stay with the author on an own one\n' +
+    'PASS R3-P3-02 whole page: href later: the attributes from the server are removed\n' +
+    'PASS R3-P3-01 whole page: switched on later, a click counts once\n' +
+    'PASS R3-P3-01 whole page: no console or hydration error\n' +
+    'PASS R3-P3-02 deferred block: the server markup has the role, and the tab stop unless switched off; own attributes and links as written\n' +
+    'PASS R3-P3-01 deferred block: an early click on an anchor that is switched off runs neither (click) nor (pressed)\n' +
+    'PASS R3-P3-01 deferred block: an early click on a working anchor counts once\n' +
+    'PASS R3-P3-02 deferred block: the same after hydration\n' +
+    'PASS R3-P3-02 deferred block: the keys work on the generated tab stop, and stay with the author on an own one\n' +
+    'PASS R3-P3-02 deferred block: href later: the attributes from the server are removed\n' +
+    'PASS R3-P3-01 deferred block: switched on later, a click counts once\n' +
+    'PASS R3-P3-01 deferred block: no console or hydration error\n' +
+    'PASS R2-P3-02 one click before hydration: (pressed) alone gets each click once\n' +
+    'PASS R2-P3-02 one click before hydration: (click) and (pressed) together, each once\n' +
+    'PASS R2-P3-02 one click before hydration: a busy button activates nothing\n' +
+    'PASS R2-P3-02 one click before hydration: a later normal click counts once\n' +
+    'PASS R2-P3-02 one click before hydration: no console or hydration error\n' +
+    'PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (pressed) alone gets each click once\n' +
+    'PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (click) and (pressed) together, each once\n' +
+    'PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a busy button activates nothing\n' +
+    'PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a later normal click counts once\n' +
+    'PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: no console or hydration error\n' +
+    'chromium 153.0.8010.12; failed: 0; limits of the platform: 4\n'
+  
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r3/proofs.test.mjs:19:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `PASS R2-P3-01 the server render has the deferred block, still not hydrated\nPASS R2-P3-01 server block and new client controls: unique ids, own labels and descriptions\nPASS R2-P3-01 after the block hydrates: the same elements, unique ids, own labels, focus kept\nPASS R2-P3-01 no console or hydration error\nPASS R3-P3-03 a waiting server block of the default application beside a client application with APP_ID 's': unique ids, own labels and descriptions\nPASS R3-P3-03 the client ids keep their form\nPASS R3-P3-03 no console or hydration error\nPASS R3-PLAT-N1 disabled in the server render: marked there; after hydration only what is still disabled, and an own aria-disabled\nPASS RC101-02 before hydration: a busy link with href and disabled opens, by pointer and by key\nPASS RC101-02 before hydration: a link without href and with aria-disabled="true" opens nothing and is no tab stop\nPASS RC101-02 before hydration: a busy link written as the README says (no href, aria-disabled) opens nothing\nPASS RC101-R2-05 Angular 22.3.2 without the kit: after a click from before hydration a link with (click) does not navigate any more, without one it does (if this fails, Angular has changed: correct the texts)\nPASS RC101-R2-05 the original page, after hydration: the link is a link again\nPASS RC101-R2-05 the original page: the early click is replayed once and each later activation counts once\nLIMIT RC101-R2-05 the original page, both links activated early by pointer and key: the link does NOT open after hydration, as in plain Angular\nPASS RC101-R2-05 only the recommended unavailable link, early activation: pointer: nothing opens before hydration, then a link again, each callback once per activation\nLIMIT RC101-R2-05 only the recommended unavailable link, early activation: pointer: the link does NOT open after hydration, as in plain Angular\nPASS RC101-R2-05 only the recommended unavailable link, early activation: key: nothing opens before hydration, then a link again, each callback once per activation\nLIMIT RC101-R2-05 only the recommended unavailable link, early activation: key: the link does NOT open after hydration, as in plain Angular\nPASS RC101-R2-05 only the recommended unavailable link, early activation: none: nothing opens before hydration, then a link again, each callback once per activation\nLIMIT RC101-R2-05 only the recommended unavailable link, early activation: none: the link does NOT open after hydration, as in plain Angular\nPASS RC101-R2-05 the way out in the README, the recommended link with pointer-events: none until it may be used: an early click is not replayed, and after hydration the link opens and counts once\nPASS RC101-R2-05 README, class comment and migration guide name the limit and the way out\nPASS RC101-02 no console or hydration error\nPASS R3-P3-02 whole page: the server markup has the role, and the tab stop unless switched off; own attributes and links as written\nPASS R3-P3-01 whole page: an early click on an anchor that is switched off runs neither (click) nor (pressed)\nPASS R3-P3-01 whole page: an early click on a working anchor counts once\nPASS R3-P3-02 whole page: the same after hydration\nPASS R3-P3-02 whole page: the keys work on the generated tab stop, and stay with the author on an own one\nPASS R3-P3-02 whole page: href later: the attributes from the server are removed\nPASS R3-P3-01 whole page: switched on later, a click counts once\nPASS R3-P3-01 whole page: no console or hydration error\nPASS R3-P3-02 deferred block: the server markup has the role, and the tab stop unless switched off; own attributes and links as written\nPASS R3-P3-01 deferred block: an early click on an anchor that is switched off runs neither (click) nor (pressed)\nPASS R3-P3-01 deferred block: an early click on a working anchor counts once\nPASS R3-P3-02 deferred block: the same after hydration\nPASS R3-P3-02 deferred block: the keys work on the generated tab stop, and stay with the author on an own one\nPASS R3-P3-02 deferred block: href later: the attributes from the server are removed\nPASS R3-P3-01 deferred block: switched on later, a click counts once\nPASS R3-P3-01 deferred block: no console or hydration error\nPASS R2-P3-02 one click before hydration: (pressed) alone gets each click once\nPASS R2-P3-02 one click before hydration: (click) and (pressed) together, each once\nPASS R2-P3-02 one click before hydration: a busy button activates nothing\nPASS R2-P3-02 one click before hydration: a later normal click counts once\nPASS R2-P3-02 one click before hydration: no console or hydration error\nPASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (pressed) alone gets each click once\nPASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (click) and (pressed) together, each once\nPASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a busy button activates nothing\nPASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a later normal click counts once\nPASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: no console or hydration error\nchromium 153.0.8010.12; failed: 0; limits of the platform: 4\n`,
+    expected: /^FAIL RC101-R2-05 only the recommended unavailable link, early activation: none: the link opens after hydration/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r3/proofs.test.mjs:23:1
+✖ RC101-R3-09: a text field with a fixed height and a hint of one line, both after its long label: rn-proof.mjs fails and names both (336.072974ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^FAIL PRB-DS-265 no control of the kit has a fixed height.*TextInput has a fixed height.*Text limits its text/m. Input:
+  
+  'PASS P3-06 English on an RTL layout: the warning names allowRTL(false) and forceRTL(false)\n' +
+    'PASS P3-06 no warning when theme and native direction agree\n' +
+    'PASS P3-16 light: busy + disabled looks and announces busy\n' +
+    'PASS P3-16 light: disabled alone is unchanged\n' +
+    'PASS P3-17 light: every border colour is a theme value\n' +
+    'PASS P3-16 dark: busy + disabled looks and announces busy\n' +
+    'PASS P3-16 dark: disabled alone is unchanged\n' +
+    'PASS P3-17 dark: every border colour is a theme value\n' +
+    'PASS P3-16 hc: busy + disabled looks and announces busy\n' +
+    'PASS P3-16 hc: disabled alone is unchanged\n' +
+    'PASS P3-17 hc: every border colour is a theme value\n' +
+    'PASS P3-16 hc-dark: busy + disabled looks and announces busy\n' +
+    'PASS P3-16 hc-dark: disabled alone is unchanged\n' +
+    'PASS P3-17 hc-dark: every border colour is a theme value\n' +
+    'PASS R2-DS102A-12 light: controls draw 1, theme.borderWidth.control stays 1\n' +
+    'PASS R2-DS102A-12 hc: controls draw 2, theme.borderWidth.control stays 1\n' +
+    'PASS R3-P3-06 light: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 light: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 light: a disabled button looks different in every variant\n' +
+    'PASS R3-P3-07 light: focus on an invalid field shows the ring, the error stays\n' +
+    'PASS R3-P3-07 light: focus on a valid field shows the ring\n' +
+    'PASS R3-P3-06 dark: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 dark: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 dark: a disabled button looks different in every variant\n' +
+    'PASS R3-P3-07 dark: focus on an invalid field shows the ring, the error stays\n' +
+    'PASS R3-P3-07 dark: focus on a valid field shows the ring\n' +
+    'PASS R3-P3-06 hc: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 hc: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 hc: a disabled button looks different in every variant\n' +
+    'PASS R3-P3-07 hc: focus on an invalid field shows the ring, the error stays\n' +
+    'PASS R3-P3-07 hc: focus on a valid field shows the ring\n' +
+    'PASS R3-P3-06 hc-dark: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 hc-dark: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\n' +
+    'PASS R3-PLAT-N1 hc-dark: a disabled button looks different in every variant\n' +
+    'PASS R3-P3-07 hc-dark: focus on an invalid field shows the ring, the error stays\n' +
+    'PASS R3-P3-07 hc-dark: focus on a valid field shows the ring\n' +
+    'PASS R2-P3-03 the check mark is laid out left to right in every app direction\n' +
+    'PASS R2-P3-07 the busy label can shrink, the row stays inside the button\n' +
+    'PASS R2-P3-04 startup: no reload when the direction fits, one when it differs, one and no loop when the build cannot apply it\n' +
+    'PASS PRB-DS-265 the kit uses no overlay of React Native\n' +
+    'PASS PRB-DS-265 no control of the kit has a fixed height around its text, cuts lines or limits the text size\n' +
+    'failed: 0\n'
+  
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r3/proofs.test.mjs:27:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS P3-06 English on an RTL layout: the warning names allowRTL(false) and forceRTL(false)\nPASS P3-06 no warning when theme and native direction agree\nPASS P3-16 light: busy + disabled looks and announces busy\nPASS P3-16 light: disabled alone is unchanged\nPASS P3-17 light: every border colour is a theme value\nPASS P3-16 dark: busy + disabled looks and announces busy\nPASS P3-16 dark: disabled alone is unchanged\nPASS P3-17 dark: every border colour is a theme value\nPASS P3-16 hc: busy + disabled looks and announces busy\nPASS P3-16 hc: disabled alone is unchanged\nPASS P3-17 hc: every border colour is a theme value\nPASS P3-16 hc-dark: busy + disabled looks and announces busy\nPASS P3-16 hc-dark: disabled alone is unchanged\nPASS P3-17 hc-dark: every border colour is a theme value\nPASS R2-DS102A-12 light: controls draw 1, theme.borderWidth.control stays 1\nPASS R2-DS102A-12 hc: controls draw 2, theme.borderWidth.control stays 1\nPASS R3-P3-06 light: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\nPASS R3-PLAT-N1 light: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\nPASS R3-PLAT-N1 light: a disabled button looks different in every variant\nPASS R3-P3-07 light: focus on an invalid field shows the ring, the error stays\nPASS R3-P3-07 light: focus on a valid field shows the ring\nPASS R3-P3-06 dark: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\nPASS R3-PLAT-N1 dark: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\nPASS R3-PLAT-N1 dark: a disabled button looks different in every variant\nPASS R3-P3-07 dark: focus on an invalid field shows the ring, the error stays\nPASS R3-P3-07 dark: focus on a valid field shows the ring\nPASS R3-P3-06 hc: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\nPASS R3-PLAT-N1 hc: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\nPASS R3-PLAT-N1 hc: a disabled button looks different in every variant\nPASS R3-P3-07 hc: focus on an invalid field shows the ring, the error stays\nPASS R3-P3-07 hc: focus on a valid field shows the ring\nPASS R3-P3-06 hc-dark: a disabled checkbox has the disabled colours, checked and not; an enabled one is unchanged\nPASS R3-PLAT-N1 hc-dark: a disabled switch has the disabled colours, on and off, with a visible thumb; an enabled one is unchanged\nPASS R3-PLAT-N1 hc-dark: a disabled button looks different in every variant\nPASS R3-P3-07 hc-dark: focus on an invalid field shows the ring, the error stays\nPASS R3-P3-07 hc-dark: focus on a valid field shows the ring\nPASS R2-P3-03 the check mark is laid out left to right in every app direction\nPASS R2-P3-07 the busy label can shrink, the row stays inside the button\nPASS R2-P3-04 startup: no reload when the direction fits, one when it differs, one and no loop when the build cannot apply it\nPASS PRB-DS-265 the kit uses no overlay of React Native\nPASS PRB-DS-265 no control of the kit has a fixed height around its text, cuts lines or limits the text size\nfailed: 0\n',
+    expected: /^FAIL PRB-DS-265 no control of the kit has a fixed height.*TextInput has a fixed height.*Text limits its text/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+exit=1

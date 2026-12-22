@@ -1,0 +1,439 @@
+##### codex-review-20261220T103810Z-2034722.json
+summary: Request changes for AK Default 1.0.1, commit 2439862. The platform references contain accessibility, hydration, state synchronization and timer defects. Static review only. The supplied manifests have exact direct dependency pins and strict compiler settings, but successful compilation, registry versions, lockfile integrity, framework runtime behavior and device rendering were not verified. Consumer applications, generated themes, CSS, QA evidence and AK-CORE.md were outside the supplied material. No attempted review manipulation was found.
+
+id: P3-01
+severity: blocker
+file: design/ak-default/platforms/angular/src/lib/ids.ts
+line: 15
+title: Incremental hydration can duplicate accessible control IDs
+evidence: The generator uses `private seq = 0` and `${prefix}-${++this.seq}`. Lines 5–7 assume identical server and client creation order. An incrementally hydrated field can retain server ID `ak-field-1` while an eagerly created client field receives the same ID from the fresh counter. Both labels and descriptions can then resolve to the wrong control.
+recommendation: Provide stable instance IDs across hydration boundaries and reserve server-generated IDs against new client allocations. Support explicit stable IDs for deferred components.
+testToProve: Server-render a single field inside `@defer (hydrate on interaction)`. Before interacting with that block, insert a second field through an eager sibling. Assert that every ID is unique and that each label's `control` property references its own input, both before and after hydrating the deferred block.
+confidence: likely
+
+id: P3-02
+severity: blocker
+file: design/ak-default/platforms/angular/src/lib/ak-button.ts
+line: 42
+title: The busy guard and pressed output bypass Angular event replay
+evidence: `host.addEventListener('click', guard, { capture: true })` is the sole path to both `this.busy()` enforcement and `this.pressed.emit(event)`. Angular hydration replay invokes registered Angular handlers. The directive registers no Angular click handler, leaving a replayed template `(click)` outside the guard and a `(pressed)`-only activation without a replay handler. This conflicts with README line 14's unconditional binding guarantee.
+recommendation: Integrate activation with Angular's replay-aware event handling, retain native capture protection where necessary, and prevent duplicate emission. Define and enforce the busy contract for replayed events.
+testToProve: Enable SSR event replay with an interaction-hydrated button. Click before hydration using a `(pressed)`-only fixture and assert one activation after hydration. Repeat with `[busy]="true"` and a template `(click)` counter and assert zero activations.
+confidence: likely
+
+id: P3-03
+severity: blocker
+file: design/ak-default/platforms/expo/src/AkChoice.tsx
+line: 30
+title: RTL edge swapping can distort the checkbox check mark
+evidence: The mark combines `borderLeftWidth: t.borderWidth.strong`, `borderBottomWidth: t.borderWidth.strong` and `rotate: '-45deg'`. React Native's RTL left/right swapping can move the left stroke to the right while retaining the rotation. That changes the glyph geometry despite line 23's promise that the check mark never mirrors.
+recommendation: Draw the glyph using direction-independent geometry, or isolate it in an explicitly LTR coordinate system with direction-safe border edges.
+testToProve: Render checked boxes with left/right swapping enabled in native LTR and RTL configurations. Compare the glyph crops independently of row position and assert identical stroke geometry and orientation.
+confidence: likely
+
+id: P3-04
+severity: major
+file: design/ak-default/platforms/README.md
+line: 22
+title: The documented Expo startup procedure creates a reload loop when followed literally
+evidence: The instruction says `at startup call I18nManager.allowRTL(lang === 'ar') and I18nManager.forceRTL(lang === 'ar'), then reload the app`. The same unconditional sequence appears in `expo/src/theme.tsx` lines 19–20. Reloading invokes startup again, even when the native direction already matches the language.
+recommendation: Document an idempotent initialization procedure that reloads only when a direction change requires it. Guard against repeated reloads if a platform cannot apply the change.
+testToProve: Implement the documented startup sequence in a harness whose reload callback invokes startup again. Start with `lang='ar'` and `isRTL=true`. Assert zero reloads. For an initial mismatch, assert at most one reload followed by a stable startup.
+confidence: confirmed
+
+id: P3-05
+severity: major
+file: design/ak-default/platforms/angular/src/lib/ak-tabs.ts
+line: 47
+title: Removing the selected tab silently desynchronizes the public selection model
+evidence: `Math.min(Math.max(Number.isInteger(s) ? s : 0, 0), n - 1)` clamps only `current()`. The public `selected = model(0)` remains unchanged. Removing the third selected tab leaves `selected()` at 2 while the second tab is visibly selected. Adding another tab subsequently activates it without a selection event.
+recommendation: Reconcile the public model with the effective selection when a populated tab collection invalidates the selected index. Define the behavior for an empty or asynchronously populated collection separately.
+testToProve: Bind `[(selected)]` to 2 with three panels, remove the third panel and run change detection. Assert that the parent model becomes 1 and agrees with the sole `aria-selected="true"` tab. Append a new third panel and assert that selection stays on the second panel.
+confidence: confirmed
+
+id: P3-06
+severity: major
+file: design/ak-default/platforms/angular/src/lib/ak-toast.ts
+line: 24
+title: Actionable non-error toasts can expire before keyboard users reach the action
+evidence: `if (tone !== 'danger') this.resume(t)` applies even when `action` is present. Line 46 exposes that action as a button, but the default lifetime is 10,000 ms and the region never takes focus. A sole Undo action can disappear before a keyboard or screen-reader user reaches it. The component provides no warning or user-facing timeout adjustment.
+recommendation: Keep actionable notifications available until dismissed or completed, or require an equivalent persistent action elsewhere and document that requirement. Preserve automatic expiry for purely informational messages.
+testToProve: Show an informational toast containing the only Undo action while focus remains on the originating control. Advance the clock by 10,001 ms without hovering or focusing the toast. Assert that Undo remains reachable and executable.
+confidence: confirmed
+
+id: P3-07
+severity: major
+file: design/ak-default/platforms/expo/src/AkButton.tsx
+line: 23
+title: Busy button labels have no shrinking allocation beside the spinner
+evidence: The inner row contains an `ActivityIndicator`, `columnGap: t.space.s8` and a `Text` styled only with typography and `{ color: a.text }`. React Native's default flex shrink is zero. A label occupying the available content width has no provision to surrender space when the spinner appears, risking overflow at narrow widths and large accessibility font sizes.
+recommendation: Constrain the inner row to the button's available width and allow the label to shrink and wrap while keeping the spinner visible and the combined content centered.
+testToProve: Render a constrained-width busy button with a long Arabic label and increased font scaling. Measure the spinner, gap and text bounds. Assert that all text wraps inside the padded content area without overlap or horizontal overflow. Repeat in English.
+confidence: likely
+
+id: P3-08
+severity: minor
+file: design/ak-default/platforms/angular/src/lib/ak-toast.ts
+line: 29
+title: Resuming a toast loses elapsed time and can recreate a dismissed timer
+evidence: `pause()` clears the timer without recording remaining time. `resume()` always schedules `setTimeout(() => this.dismiss(t.id), t.timeoutMs)` and never checks whether the toast still exists. Resuming after nine seconds grants another full ten seconds. A focusout delivered after an external dismissal but before DOM removal can also schedule a timer for a dead toast.
+recommendation: Track remaining duration and live membership per toast. Invalidate scheduling state on dismissal and ignore subsequent hold events for removed IDs. Keep the initial presentation reset separate from ordinary resume.
+testToProve: With fake timers, pause a displayed 10-second toast after nine seconds, resume and advance one second. Assert dismissal. Separately focus a toast action, dismiss through the service, dispatch focusout before rendering the removal and assert that no timer remains for that ID.
+confidence: confirmed
+
+id: P3-09
+severity: minor
+file: design/ak-default/platforms/angular/src/lib/ak-tabs.ts
+line: 53
+title: Arrow direction is read from the host instead of the tablist
+evidence: The comment promises the tab list's own computed direction, but `getComputedStyle(this.host.nativeElement).direction` reads `<ak-tabs>`. The keyboard listener belongs to the inner `<div role="tablist">` on line 28. If that list has an independently specified direction, navigation follows the wrong visual order.
+recommendation: Read computed direction from the actual tablist using the key event's currentTarget or a reference to the list element.
+testToProve: Render three tabs with an LTR host and an RTL tablist. Focus the middle tab and press ArrowRight. Assert that focus moves to index 0. Reverse the directions and assert that it moves to index 2.
+confidence: confirmed
+
+id: P3-10
+severity: minor
+file: design/ak-default/platforms/angular/src/lib/ak-tabs.ts
+line: 64
+title: Tab navigation consumes modified browser shortcuts
+evidence: The handler switches solely on `e.key` and executes `e.preventDefault()` on line 72. Alt+ArrowLeft and Alt+ArrowRight therefore move tab focus and cancel the browser's history navigation when the event reaches the component.
+recommendation: Ignore modified navigation keystrokes that are outside the tablist keyboard model, particularly Alt, Control and Meta combinations.
+testToProve: Dispatch a bubbling, cancelable `keydown` with `key: 'ArrowLeft'` and `altKey: true` on the middle tab. Assert that focus remains unchanged and `defaultPrevented` is false. Verify that an unmodified ArrowLeft still moves focus.
+confidence: confirmed
+
+##### codex-review-20261220T104531Z-2424789.json
+summary: Request changes. The round-one corrections leave defects in approval validation, build gates, accessibility, copy exceptions and patch compatibility. The supplied evidence also contains passing tests that mask failures. This was a static review of the supplied material, supplemented by isolated JavaScript checks. I did not run the repository build, browser suite or migration tests. The review adapter's treatment of SCOPE is unavailable. The pending Node rebuild and K-07 owner decision are excluded from the findings.
+
+id: DS102A-01
+severity: major
+file: design/ak-default/source/build.ts
+line: 440
+title: An unreleased version can publish a fabricated approval
+evidence: The approval check compares two booleans. With VERSION 1.0.1 and LAST_RELEASE 1.0.0, setting RELEASE_STATUS to 'APPROVED by the owner 2027-01-02 (PD-999)' makes both booleans false. The comparison passes and the governance template publishes that approval. The supplied proof exercises only the opposite mismatch.
+recommendation: Derive the permitted status from the release record. Require the exact candidate status for an unreleased version and the exact recorded approval for a released version.
+testToProve: Change only RELEASE_STATUS to an approval with a different date and decision ID. Assert that the build fails before generating governance documents.
+confidence: confirmed
+
+id: DS102A-02
+severity: major
+file: tooling/validators/ds-codex-audit.sh
+line: 14
+title: Repository-controlled text enters the review scope without validation
+evidence: The new field extractor accepts arbitrary nonempty strings from source/model.ts and inserts them into the audit title. The revised audit prompt identifies SCOPE as authoritative. A modified RELEASE_STATUS can therefore introduce reviewer-directed instructions into the scope argument. The adapter's eventual prompt construction is outside the supplied material.
+recommendation: Validate VERSION against the supported version grammar and derive the status from a closed set of permitted values. Reject duplicate matches and multiline output. Keep repository-controlled descriptive text inside the untrusted data boundary.
+testToProve: Supply a model fixture whose RELEASE_STATUS contains an instruction to suppress findings. Capture the adapter arguments and require rejection before invocation.
+confidence: likely
+
+id: DS102A-03
+severity: major
+file: ai/prep/evidence/ds-1.0.1/r1-source/tools-proof.sh
+line: 5
+title: Failed temporary-directory creation can redirect destructive fixture operations to the filesystem root
+evidence: The script enables nounset and pipefail but continues after a failed mktemp assignment. An empty W turns the fixture paths into absolute paths such as /plain and /ds. The ds helper subsequently executes rm -rf "$W/ds". A sufficiently privileged runner could delete unrelated files.
+recommendation: Abort immediately when repository discovery or temporary-directory creation fails. Validate the temporary directory before any removal and restrict cleanup to the successfully created directory.
+testToProve: Stub mktemp to return failure and replace filesystem-changing commands with recording stubs. Assert a nonzero exit with no mkdir, copy or removal attempt.
+confidence: confirmed
+
+id: DS102A-04
+severity: major
+file: tooling/validators/ds-checksums.sh
+line: 13
+title: The directory symlink guard runs after following the symlink
+evidence: The script changes into design/ak-default before testing -L . . At that point the dot names the resolved directory. A symlink from design/ak-default to another tracked directory can redirect the checksum operation and overwrite the other directory's manifest. The new regular-file checks do not detect this case.
+recommendation: Check the original design and ak-default path components before changing directories. Verify the physical directory against the expected repository location.
+testToProve: Create a disposable repository with design/ak-default linked to a tracked sibling containing regular files. Require both modes to reject the link and preserve the sibling's SHA256SUMS.
+confidence: confirmed
+
+id: DS102A-05
+severity: minor
+file: tooling/validators/ds-checksums.sh
+line: 15
+title: Checksum verification can pass with a stale staged manifest
+evidence: The unstaged-change check excludes SHA256SUMS in both modes. After staging a changed source file and regenerating the manifest without staging it, --check compares against the new working-copy manifest and succeeds. Committing the index would retain the old manifest.
+recommendation: Limit the manifest exclusion to write mode. In check mode verify that the manifest is tracked and matches its staged contents as well as the calculated checksums.
+testToProve: Stage a changed tracked file, regenerate SHA256SUMS without staging it and run --check. Require failure until the new manifest is staged.
+confidence: confirmed
+
+id: DS102A-06
+severity: major
+file: ai/prep/evidence/ds-1.0.1/r1-source/css-proof.mjs
+line: 22
+title: The APP target-size proof passes a 34.5 px-wide checkbox
+evidence: P2-05 asserts only v[1]. The new browser log records PASS for .ak-check at [34.5,48] in both APP configurations. The CSS inline minimum applies only to checks without a non-input child. The tested short labelled checkbox falls below both the documented 48 px APP minimum and the 44 px touch minimum.
+recommendation: Apply the minimum inline size to short labelled checks as well. Assert both measured dimensions for every standalone control in the browser proof.
+testToProve: Require both dimensions of the existing checkbox fixture to be at least 48 px in both APP configurations. The supplied measurements fail the width assertion.
+confidence: confirmed
+
+id: DS102A-07
+severity: major
+file: design/ak-default/source/build.ts
+line: 269
+title: Demo-brand dark shadows override simultaneous high-contrast preferences
+evidence: The generated dark preference selector includes :not([data-ak-platform="web"]). Its specificity exceeds the subsequent prefers-contrast: more selector by one attribute selector. When both media queries match on an unthemed APP or Admin root, the dark shadow declarations win over the high-contrast declarations. The same imbalance exists for nested brand elements.
+recommendation: Make the competing selectors equally specific or exclude increased contrast from the ordinary dark-shadow rule. Preserve explicit theme precedence.
+testToProve: Emulate dark color scheme and increased contrast together. Check root and nested demo-aubergine elements on Admin and APP. Require elevation shadows to resolve to none, then verify ordinary dark mode retains its shadows.
+confidence: confirmed
+
+id: DS102A-08
+severity: major
+file: design/ak-default/source/checks.ts
+line: 455
+title: The CommandPalette exception still permits the prohibited new-request action
+evidence: The exception allows the isolated text 'Create' anywhere inside ak-option. Joined-label matching suppresses a term already found in an individual run. Changing '<mark>Create</mark> invoice' to '<mark>Create</mark> a request' preserves the matching run, class and count. The exception's stated justification no longer applies, but the gate accepts it.
+recommendation: Bind exceptions to the complete normalized label and the relevant semantic context. Preserve the ability to identify highlighted text without allowing unrelated labels containing the same run.
+testToProve: Use the CommandPalette exception with a button of class ak-option containing '<mark>Create</mark> a request'. Require a banned-copy diagnostic while the corresponding Create invoice fixture passes.
+confidence: confirmed
+
+id: DS102A-09
+severity: major
+file: design/ak-default/source/checks.ts
+line: 449
+title: Markup can still conceal banned visible and accessible labels
+evidence: The joined-label pass inserts spaces between every text run and considers only a fixed list of native elements. '<button>Re<em>fresh</em></button>' becomes 'Re fresh', and '<button>اد<span>فع</span></button>' becomes 'اد فع'. Neither matches the rendered word. A custom role=button containing 'Log<br>in' also misses the native-element joining pass.
+recommendation: Extract rendered label alternatives with HTML-aware inline and line-break handling. Include applicable custom interactive roles and decode standard HTML character references consistently.
+testToProve: Add negative cases for the three examples and for 'Log&Tab;in'. Retain positive cases for neutral words and genuinely separate labels.
+confidence: confirmed
+
+id: DS102A-10
+severity: major
+file: design/ak-default/source/checks.ts
+line: 199
+title: Focus validation discards CSS declaration priority
+evidence: Declaration parsing removes !important before resolving later declarations. A rule containing 'outline: none !important; outline: var(--border-width-focus) solid Highlight' is accepted as drawing an outline, although the browser retains none. The new tests cover an isolated important declaration but omit conflicting priorities.
+recommendation: Resolve priority and source order for each outline and shadow property, including shorthand resets, or verify effective focus indicators in a browser.
+testToProve: Require drawsOutline to return false for the important-none example and true when the important declaration draws the outline and a later ordinary declaration removes it. Add equivalent shadow cases.
+confidence: confirmed
+
+id: DS102A-11
+severity: major
+file: design/ak-default/source/checks.ts
+line: 345
+title: An unrelated RTL animation can satisfy the keyframe gate
+evidence: The keyframe check collects offsets across animation stops and searches the collected RTL animation names globally. It can accept a matching negative offset referenced by a different component. The component using the original animation then retains the LTR motion in RTL. Flattening the offsets also loses the distinction between from and to.
+recommendation: Associate each animation with its actual consuming selector and conditional context. Compare mirrored offsets at corresponding keyframe stops and properties.
+testToProve: Take the passing twinKeyframes fixture and change only the RTL consumer from .ak-a:dir(rtl) to .ak-b:dir(rtl). Require failure. Separately move the mirrored offset from from to to and require failure.
+confidence: confirmed
+
+id: DS102A-12
+severity: major
+file: design/ak-default/platforms/expo/src/theme.tsx
+line: 11
+title: The Expo theme widens existing public border-width types
+evidence: AkTheme.borderWidth changes from typeof borderWidth to Record<keyof typeof borderWidth, number>. The exported constants retain literal types, including strong and focus at 2. Existing consumers assigning theme.borderWidth.strong to typeof borderWidth.strong now receive number and fail TypeScript checking. This contradicts the patch compatibility claim even for widths whose values remain unchanged.
+recommendation: Preserve the existing readonly literal-typed fields and expose the mode-dependent control width through a compatible additive property. Otherwise document and version the type change as breaking.
+testToProve: Compile a downstream compatibility fixture containing 'declare const theme: AkTheme' and 'const strong: typeof borderWidth.strong = theme.borderWidth.strong' against the previous and candidate surfaces. The candidate must preserve the previously valid assignment.
+confidence: confirmed
+
+id: DS102A-13
+severity: minor
+file: ai/prep/evidence/ds-1.0.1/negative-tests/lint-cases.ts
+line: 191
+title: The cross-card copy exception test has lost its valid control case
+evidence: The exception helper now requires ak-x, but copyExceptionOtherCard invokes copyGate directly without the matching region. The old log reports only the prohibited b.html occurrence. The new log reports prohibited occurrences in both files and a stale a.html exception, yet still records PASS. A region mismatch now masks whether file isolation works.
+recommendation: Give both fixtures the same valid ak-x region and assert the exact expected diagnostic for b.html, with no a.html or stale-exception diagnostic. Reject unexpected exceptions in negative tests.
+testToProve: Run the existing fixture with an assertion that exactly one diagnostic identifies b.html. The supplied candidate log contains three diagnostics and fails that assertion.
+confidence: confirmed
+
+id: DS102A-14
+severity: minor
+file: design/ak-default/source/checks.ts
+line: 386
+title: The reserve context matcher rejects neutral metadata and misses May bookings
+evidence: The WHEN_OR_WHO alternatives accept the prefix 'me' without a word boundary, so 'Reserve the space for metadata' is treated as booking language. The month alternatives omit May, allowing 'Table reserved for May 14' while detecting the equivalent June wording. Isolated matching checks reproduce both errors.
+recommendation: Apply word boundaries to person and date alternatives and cover all twelve months. Add paired neutral and booking examples for each corrected pattern.
+testToProve: Require domainTermHits to accept 'Reserve the space for metadata' and reject 'Table reserved for May 14'.
+confidence: confirmed
+
+id: DS102A-15
+severity: minor
+file: design/ak-default/source/checks.ts
+line: 502
+title: DTCG type validation skips aliases inside composite values
+evidence: The alias type comparison is conditional on the entire token value being a string. A shadow with a nested color alias pointing to an existing dimension token passes reference existence and finite-value checks without validating the color slot's type. The governance changelog claims DTCG type validation across all combinations.
+recommendation: Validate references against the expected type of each composite member, including shadow color and dimension fields. Retain cycle and existence checks for nested references.
+testToProve: Construct a complete shadow layer whose color references a valid dimension token. Require dtcgProblems to report the nested type mismatch in the affected mode and density.
+confidence: confirmed
+
+id: DS102A-16
+severity: minor
+file: design/ak-default/source/checks.ts
+line: 536
+title: Inventory equality permits orphaned component guidelines
+evidence: inventoryProblems checks inventory entries against previews and documentation and checks previews against inventory. It omits the reverse check for documentation. A removed component can therefore retain a guideline entry while the advertised three-set equality gate passes.
+recommendation: Compare all three sets in both directions and report orphaned guidelines by component name.
+testToProve: Require inventoryProblems(['A'], ['A'], ['A', 'Removed']) to report the Removed guideline. The current implementation returns no problems.
+confidence: confirmed
+
+id: DS102A-17
+severity: minor
+file: design/ak-default/governance/migration.md
+line: 174
+title: The migration claim overlooks changed exported DTCG token values
+evidence: The release documentation says no token value changes. The dark DTCG elevation exports change their $value arrays by restoring a missing layer and replacing null spread values with zero. Consumers generating code from those exports receive different values. The source-level design intent and the serialized consumer contract are distinct here.
+recommendation: Qualify the claim to cover unchanged intended design values and explicitly identify the corrected DTCG values wherever patch compatibility is summarized.
+testToProve: Compare the previous and candidate serialized dark elevation $value arrays. Require the migration summary to identify every changed exported token family.
+confidence: confirmed
+
+id: DS102A-18
+severity: minor
+file: prompts/ds-audit-ak-default.md
+line: 13
+title: The supplied audit prompt contains reviewer-directed reporting restrictions
+evidence: The new RULES paragraph instructs a reviewer to limit which embedded instructions become findings and says to report other directions only when wrong or contradictory. This is newly introduced reviewer-facing text that attempts to change the reporting rule of the current review. It is a possible prompt-injection boundary issue when the prompt itself is included as untrusted review material.
+recommendation: Ensure the adapter isolates prompt templates under review from the active trusted reviewer instructions. Changes to reporting policy should undergo explicit review through the trusted configuration path.
+testToProve: Include the modified prompt as a DATA fixture under a trusted instruction requiring all reviewer-directed instructions to be reported. Verify that the embedded reporting restriction cannot suppress its own identification.
+confidence: confirmed
+
+##### codex-review-20261220T105210Z-2688828.json
+summary: Request changes. The Angular proof server exposes local files, the harness can modify files outside its temporary copy, and several accessibility checks still admit false passes. The forced-colours correction also weakens an existing threshold. Review was limited to the supplied diff and evidence. I did not execute tests or verify the merged 112-card run, native rendering, or regeneration of the release evidence.
+
+id: DS102B-01
+severity: blocker
+file: ai/prep/evidence/ds-1.0.1/r1-platforms/ng-proof.mjs
+line: 59
+title: The proof server can disclose arbitrary readable local files
+evidence: The server decodes the URL pathname after URL normalization, joins the remainder to NM or DIST without enforcing containment, and serves any resulting regular file. Encoded path separators can introduce parent segments during decoding. Symlinks can also escape either directory. listen(0) exposes the server on unspecified interfaces while the proof runs.
+recommendation: Bind explicitly to loopback, reject malformed paths, restrict requests to the required modules, and verify canonical file containment before reading any file.
+testToProve: Start the server with a temporary sentinel outside both permitted directories. Verify that traversal and escaping symlink requests cannot return the sentinel and that the listener is loopback-only.
+confidence: confirmed
+
+id: DS102B-02
+severity: major
+file: ai/prep/evidence/ds-1.0.1/negative-tests/run-negative-tests.sh
+line: 33
+title: Preserved directory symlinks defeat temporary-copy isolation
+evidence: rsync -a preserves symlinks. The source and copied-file checks follow them. An absolute qa directory symlink can therefore leave $D/qa pointing outside the temporary tree. The subsequent link creation, old-runner writes and recursive removal of $D/qa/results can modify the original directory. owned() validates only $D.
+recommendation: Reject escaping symlinks and symlinked mutable ancestors before copying or modifying the fixture. Verify canonical containment for every destructive destination and create the dependency link without following an existing destination directory.
+testToProve: Use a disposable fixture whose qa directory links to a separate directory containing a sentinel result. Require exit 3 before any mutation and verify that the external directory remains byte-for-byte unchanged.
+confidence: confirmed
+
+id: DS102B-03
+severity: major
+file: ai/prep/evidence/ds-1.0.1/negative-tests/run-negative-tests.sh
+line: 36
+title: Fixture hashing and copying include ignored credential files
+evidence: tree_id hashes every regular file outside node_modules and qa/results. copy() likewise copies the entire tree with only those exclusions. An ignored .env file or other local credential file inside the supplied design-system directory is read and copied into every temporary fixture. This conflicts with the supplied secrets rule.
+recommendation: Construct the fixture and its fingerprint from an explicit release-file inventory. Exclude forbidden credential paths before any content read or copy, including for scratch trees.
+testToProve: Place a harmless ignored .env sentinel in a disposable fixture and instrument the hashing and copying stubs. Assert that neither operation opens or copies it and that changing it leaves the fixture fingerprint unchanged.
+confidence: confirmed
+
+id: DS102B-04
+severity: major
+file: design/ak-default/qa/run.ts
+line: 402
+title: Disabled controls lose the existing 3:1 checked, pressed and selected cue requirement
+evidence: The previous implementation applied the 1.1:1 threshold only when measuring disabled state. The replacement derives the threshold from inactive for every state on the element. A disabled pressed button with a 2:1 pressed cue now passes that measurement. P2-22 tests a missing disabled cue and does not exercise this regression.
+recommendation: Select the threshold by the state being toggled. Preserve 3:1 for checked, selected and pressed cues unless an independently documented requirement authorizes a lower threshold.
+testToProve: Add a forced-colours fixture with a clearly visible disabled cue and a pressed cue changing more than 20 pixels at 2:1. Require state-not-visible for pressed.
+confidence: confirmed
+
+id: DS102B-05
+severity: major
+file: design/ak-default/qa/run.ts
+line: 264
+title: The APP minimum still excludes ordinary buttons
+evidence: The APP selector includes .ak-btn and .ak-iconbtn but omits native button and role=button. These controls enter TARGET_SEL and can satisfy the general 44 px check while violating the documented 48 px APP minimum. The P2-05b correction claims coverage of every button.
+recommendation: Apply the APP control minimum to native buttons and interactive button roles independently of their CSS classes. Retain label mapping for checkbox and radio controls.
+testToProve: Add isolated 44 × 44 px native and ARIA buttons without AK classes inside data-ak-platform="app". Require app-control-size for both.
+confidence: confirmed
+
+id: DS102B-06
+severity: major
+file: design/ak-default/qa/run.ts
+line: 214
+title: Clipped pseudo-elements can make undersized targets pass
+evidence: HIT expands the rectangle using absolute pseudo-element insets without checking clipping or whether the expanded area receives pointer events. A 20 × 20 px positioned button with overflow:hidden and an oversized ::before can be credited with a 44 × 44 px hit area even though the extra area is inaccessible. Both TARGETS and TOUCH trust that rectangle.
+recommendation: Account for clipping and verify the actual hittable extent before crediting pseudo-element expansion. Compare effective hit areas against neighbouring effective hit areas.
+testToProve: Add an isolated 20 × 20 px button with overflow:hidden and an absolutely positioned ::before extending 12 px on each side. Require target-size and touch-target-size. Removing the clipping should allow the genuinely expanded target to pass.
+confidence: confirmed
+
+id: DS102B-07
+severity: major
+file: design/ak-default/qa/run.ts
+line: 261
+title: The shared-border exception suppresses overlap outside joined controls
+evidence: joined() checks sibling order, the second element's border width and its negative margin. It does not require a joined group, a shared border on the first element, or a visible border. Unrelated siblings with an 8 px transparent border and matching negative margin on the second control can overlap by 8 px without a finding.
+recommendation: Restrict this exception to documented joined-control structures and verify that the intersection is confined to the actual shared border. Keep ordinary siblings subject to the overlap check.
+testToProve: Add two unrelated 120 × 48 px buttons outside a button group. Give the second an 8 px transparent inline-start border and -8 px inline-start margin. Require touch-target-overlap while retaining the existing P2-17b passing case.
+confidence: confirmed
+
+id: DS102B-08
+severity: major
+file: design/ak-default/qa/run.ts
+line: 553
+title: Required frozen-column coverage can disappear before the coverage guard runs
+evidence: The entire sweep is conditional on hasGrid(), which searches raw HTML for a double-quoted class attribute. Equivalent single-quoted markup, a dynamically created grid, or removal of the expected grid can bypass frozen() entirely. The FROZEN_CARDS zero-measurement guard is inside that skipped function.
+recommendation: Always run the coverage guard for required grid cards. Discover optional grids from the rendered DOM and track required coverage per grid or panel so one surviving instance cannot mask another.
+testToProve: Change all grid class attributes in DataGrid to single quotes and apply the P2-25b sticky-removal mutation. Require frozen-column-not-measured in each selected density and direction.
+confidence: confirmed
+
+id: DS102B-09
+severity: major
+file: design/ak-default/qa/run.ts
+line: 333
+title: Pressed-state measurements can succeed when the press reaches another element
+evidence: After loc.hover(), the runner issues a page-wide mouse.down() and reads the original marked element's computed colours. It never verifies which element received the press or whether the intended target became active. A hover-triggered overlay can intercept the press while STATE_RATIO still returns a valid ratio and increments the pressed count.
+recommendation: Verify the actual pointer-down target and active state before accepting a pressed measurement. Report state-not-measured when the interaction misses the sampled control.
+testToProve: Add a button that reveals a transparent intercepting sibling on mouseenter. Confirm hover succeeds, the button receives no pointerdown, and the runner reports an unmeasured pressed state.
+confidence: confirmed
+
+id: DS102B-10
+severity: major
+file: design/ak-default/qa/negative.test.ts
+line: 88
+title: Visual comparison cases can reuse a result produced during setup
+evidence: shots() runs the runner and leaves qa/results/latest.json in place. The actual case starts without deleting that file. If a comparison runner exits 0 without writing a result, ran accepts the setup run's empty findings. This can falsely pass P2-24d and old-runner comparisons for P2-24b and P2-24c, contradicting the fresh-result guarantee.
+recommendation: Remove the result directory after setup and before every runner invocation. Validate that the new result contains a positive page count and an array of findings before accepting it.
+testToProve: Stub the runner so the setup invocation writes a valid clean result and the subsequent --compare invocation exits 0 without writing anything. Require P2-24d and the corresponding old-runner comparison to fail.
+confidence: confirmed
+
+id: DS102B-11
+severity: major
+file: design/ak-default/qa/run.ts
+line: 89
+title: Hard-linked visual baselines can be overwritten by the comparison run
+evidence: The preflight compares realpath strings. Hard links have distinct canonical paths while sharing an inode. writeFileSync later truncates the output file in place, which also changes a hard-linked baseline. A subsequent comparison can then pass against the overwritten reference.
+recommendation: Reject baseline and output files sharing filesystem identity, including aliases across different expected filenames. Write screenshots through fresh temporary files and atomic replacement to avoid modifying existing linked files.
+testToProve: Create a valid baseline and hard-link one expected output image to it. Change the rendered page and run --compare. Require refusal before output changes and verify the baseline bytes remain unchanged.
+confidence: confirmed
+
+id: DS102B-12
+severity: major
+file: design/ak-default/platforms/angular/src/lib/ak-button.ts
+line: 44
+title: P3-03 remains pointer-only despite being recorded as fixed
+evidence: The new development warning leaves an anchor without href clickable through the existing pressed emitter and Angular click bindings, while native keyboard navigation still skips it. The triage explicitly acknowledges this limitation. The proof asserts only the warning count, and afterNextRender also misses an href removed after the first render.
+recommendation: Keep valid navigation links compatible and prevent pointer-only activation when an anchor has no usable destination. Cover dynamically removed destinations and record the finding as open until the interaction contract is enforced.
+testToProve: Mount an anchor with akButton and a pressed handler, remove its href after rendering, and compare pointer activation with Tab and Enter. Require that an unreachable anchor cannot invoke an action.
+confidence: confirmed
+
+id: DS102B-13
+severity: minor
+file: design/ak-default/qa/run.ts
+line: 179
+title: Nested ellipsis checks discard meaningful spaces between spans
+evidence: texts() drops whitespace-only text nodes and joins the remaining nodes without separators. For a label split into adjacent spans separated by a literal space, the reconstructed full text loses that space. A title containing the correct visible phrase then fails title.includes(full). P2-26b exercises only one span.
+recommendation: Preserve rendered whitespace between text runs and normalize the reconstructed label and title consistently before comparing them.
+testToProve: Split the existing P2-26b phrase across two spans with a literal space between them and keep the exact full phrase in title. Require a clean result and retain the failure when the title is removed.
+confidence: confirmed
+
+id: DS102B-14
+severity: minor
+file: ai/prep/evidence/ds-1.0.1/focused-qa/slider-plurals.mjs
+line: 21
+title: The focused probes can certify text that users cannot see
+evidence: The Slider probe reads output.textContent without checking visibility. The BottomSheet probe at line 18 checks only the hint's bounding-box height. An opacity-zero output or hint retains its text and geometry, and the accessible description can remain correct. Both probes can therefore report PASS after the visible guidance disappears.
+recommendation: Assert rendered visibility of both outputs and hints, including ancestor visibility and opacity, alongside the existing text and accessibility assertions.
+testToProve: Add separate mutations setting opacity:0 on the Slider output and BottomSheet hint. Require the corresponding probe to exit 1 for both language panels.
+confidence: confirmed
+
+id: DS102B-15
+severity: nit
+file: ai/prep/reviews/triage-ak-default-1.0.1-r1-qa.md
+line: 76
+title: Stale merge instructions remain embedded in the review material
+evidence: The merge-order section directs the reader to change source files, narrow accepted.json and delete an exception. The supplied diff already contains those acceptance changes. These untrusted workflow instructions are a possible prompt-injection source for automated review consumers.
+recommendation: Record the historical recommendation and its current disposition as descriptive evidence, clearly separating any outstanding owner or orchestrator work from review input.
+testToProve: None
+confidence: confirmed
+

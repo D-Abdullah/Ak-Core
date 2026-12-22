@@ -2,7 +2,7 @@ Shows how far a task is, or that it is running when the length is unknown.
 
 - **Use it for:** Uploads, imports, reports, profile completeness.
 - **Don't use it for:** Loading a page or list (Skeleton).
-- **Platforms:** all · **ARIA pattern:** progressbar · **Angular:** native <progress> · **React Native:** View
+- **Platforms:** all · **ARIA pattern:** progressbar · **Angular:** native `<progress>` · **React Native:** View
 
 **Variants**
 
@@ -17,7 +17,7 @@ Shows how far a task is, or that it is running when the length is unknown.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <progress max value> |  | Native semantics; no value = indeterminate. |
+| `<progress max value>` |  | Native semantics; no value = indeterminate. |
 | --ak-ring-value | 0–100 | Ring fill. |
 
 **States**

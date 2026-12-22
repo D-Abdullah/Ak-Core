@@ -1,0 +1,37 @@
+DTCG base: 435 values, 0 changed, 0 added, 0 removed
+DTCG mode-light: 105 values, 0 changed, 0 added, 0 removed
+DTCG mode-dark: 105 values, 5 changed, 0 added, 0 removed
+  changed elevation.1
+    {"type":"shadow","value":[{"color":{"colorSpace":"srgb","components":[1,1,1],"alpha":0.03,"hex":"#ffffff"},"offsetX":{"value":0,"unit":"px"},"offsetY":{"value":1,"unit":"px"},"blur":{"value":0,"unit":"px"},"spread":{"value":null,"unit":"px"},"inset":true}]}
+    {"type":"shadow","value":[{"color":{"colorSpace":"srgb","components":[1,1,1],"alpha":0.03,"hex":"#ffffff"},"offsetX":{"value":0,"unit":"px"},"offsetY":{"value":1,"unit":"px"},"blur":{"value":0,"unit":"px"},"spread":{"value":0,"unit":"px"},"inset":true},{"color
+  changed elevation.2
+    {"type":"shadow","value":[{"color":{"colorSpace":"srgb","components":[1,1,1],"alpha":0.04,"hex":"#ffffff"},"offsetX":{"value":0,"unit":"px"},"offsetY":{"value":1,"unit":"px"},"blur":{"value":0,"unit":"px"},"spread":{"value":null,"unit":"px"},"inset":true}]}
+    {"type":"shadow","value":[{"color":{"colorSpace":"srgb","components":[1,1,1],"alpha":0.04,"hex":"#ffffff"},"offsetX":{"value":0,"unit":"px"},"offsetY":{"value":1,"unit":"px"},"blur":{"value":0,"unit":"px"},"spread":{"value":0,"unit":"px"},"inset":true},{"color
+  changed elevation.3
+    {"type":"shadow","value":[{"color":{"colorSpace":"srgb","components":[1,1,1],"alpha":0.05,"hex":"#ffffff"},"offsetX":{"value":0,"unit":"px"},"offsetY":{"value":1,"unit":"px"},"blur":{"value":0,"unit":"px"},"spread":{"value":null,"unit":"px"},"inset":true}]}
+    {"type":"shadow","value":[{"color":{"colorSpace":"srgb","components":[1,1,1],"alpha":0.05,"hex":"#ffffff"},"offsetX":{"value":0,"unit":"px"},"offsetY":{"value":1,"unit":"px"},"blur":{"value":0,"unit":"px"},"spread":{"value":0,"unit":"px"},"inset":true},{"color
+  changed elevation.4
+    {"type":"shadow","value":[{"color":{"colorSpace":"srgb","components":[1,1,1],"alpha":0.05,"hex":"#ffffff"},"offsetX":{"value":0,"unit":"px"},"offsetY":{"value":1,"unit":"px"},"blur":{"value":0,"unit":"px"},"spread":{"value":null,"unit":"px"},"inset":true}]}
+    {"type":"shadow","value":[{"color":{"colorSpace":"srgb","components":[1,1,1],"alpha":0.05,"hex":"#ffffff"},"offsetX":{"value":0,"unit":"px"},"offsetY":{"value":1,"unit":"px"},"blur":{"value":0,"unit":"px"},"spread":{"value":0,"unit":"px"},"inset":true},{"color
+  changed elevation.5
+    {"type":"shadow","value":[{"color":{"colorSpace":"srgb","components":[1,1,1],"alpha":0.06,"hex":"#ffffff"},"offsetX":{"value":0,"unit":"px"},"offsetY":{"value":1,"unit":"px"},"blur":{"value":0,"unit":"px"},"spread":{"value":null,"unit":"px"},"inset":true}]}
+    {"type":"shadow","value":[{"color":{"colorSpace":"srgb","components":[1,1,1],"alpha":0.06,"hex":"#ffffff"},"offsetX":{"value":0,"unit":"px"},"offsetY":{"value":1,"unit":"px"},"blur":{"value":0,"unit":"px"},"spread":{"value":0,"unit":"px"},"inset":true},{"color
+DTCG mode-hc: 106 values, 0 changed, 0 added, 0 removed
+DTCG mode-hc-dark: 106 values, 0 changed, 0 added, 0 removed
+DTCG density-compact: 8 values, 0 changed, 0 added, 0 removed
+DTCG density-default: 8 values, 0 changed, 0 added, 0 removed
+DTCG density-touch: 8 values, 0 changed, 0 added, 0 removed
+tokens.css: 656 values, 0 changed, 0 added, 0 removed
+exports/ak-default.css: 664 values, 0 changed, 0 added, 0 removed
+exports/brands/demo-aubergine.css: 208 values, 2 changed, 0 added, 0 removed
+  changed --color-focus-ring
+    ["Highlight","var(--color-border-focus)"]
+    ["Highlight !important","var(--color-border-focus)"]
+  changed --color-focus-ring-inner
+    ["Canvas","var(--color-bg-surface)"]
+    ["Canvas !important","var(--color-bg-surface)"]
+exports/expo/theme.ts: 698 values, 0 changed, 4 added, 0 removed
+  added borderWidthControl.light = 1
+  added borderWidthControl.dark = 1
+  added borderWidthControl.hc = 2
+  added borderWidthControl.hc-dark = 2

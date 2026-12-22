@@ -31,4 +31,4 @@ Bottom navigation between 3–5 top-level destinations; icon and label always.
 **Do:** Remember each tab's scroll and stack.  
 **Don't:** Hiding labels.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-focus`, `--border-width-hairline`, `--border-width-strong`, `--color-action-primary-bg`, `--color-bg-surface`, `--color-border-subtle`, `--color-focus-ring`, `--color-text-secondary`, `--font-size-caption`, `--font-text`, `--font-weight-semibold`, `--radius-control`, `--radius-pill`, `--size-icon-lg`, `--size-tabbar`, `--size-target-touch`, `--space-2`, `--space-4`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-control`, `--border-width-focus`, `--border-width-hairline`, `--border-width-strong`, `--color-action-primary-bg`, `--color-bg-surface`, `--color-border-subtle`, `--color-focus-ring`, `--color-text-secondary`, `--font-size-caption`, `--font-text`, `--font-weight-semibold`, `--radius-control`, `--radius-pill`, `--size-icon-lg`, `--size-tabbar`, `--size-target-touch`, `--space-2`, `--space-4`

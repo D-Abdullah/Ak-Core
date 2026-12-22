@@ -1,0 +1,67 @@
+FAIL F1 light: disabled attribute and busy, cases that do not look busy: 128 of 128, e.g. btn primary, btn primary data-ak-state="hover", btn primary data-ak-state="active"
+FAIL F1 light: fieldset disabled and busy, cases that do not look busy: 128 of 128, e.g. btn primary, btn primary data-ak-state="hover", btn primary data-ak-state="active"
+PASS F1 light: aria-disabled and busy, cases that changed since a5e0757: 0 of 128
+FAIL F1 dark: disabled attribute and busy, cases that do not look busy: 128 of 128, e.g. btn primary, btn primary data-ak-state="hover", btn primary data-ak-state="active"
+FAIL F1 dark: fieldset disabled and busy, cases that do not look busy: 128 of 128, e.g. btn primary, btn primary data-ak-state="hover", btn primary data-ak-state="active"
+PASS F1 dark: aria-disabled and busy, cases that changed since a5e0757: 0 of 128
+FAIL F1 hc: disabled attribute and busy, cases that do not look busy: 128 of 128, e.g. btn primary, btn primary data-ak-state="hover", btn primary data-ak-state="active"
+FAIL F1 hc: fieldset disabled and busy, cases that do not look busy: 128 of 128, e.g. btn primary, btn primary data-ak-state="hover", btn primary data-ak-state="active"
+PASS F1 hc: aria-disabled and busy, cases that changed since a5e0757: 0 of 128
+FAIL F1 hc-dark: disabled attribute and busy, cases that do not look busy: 128 of 128, e.g. btn primary, btn primary data-ak-state="hover", btn primary data-ak-state="active"
+FAIL F1 hc-dark: fieldset disabled and busy, cases that do not look busy: 128 of 128, e.g. btn primary, btn primary data-ak-state="hover", btn primary data-ak-state="active"
+PASS F1 hc-dark: aria-disabled and busy, cases that changed since a5e0757: 0 of 128
+FAIL F1 light forced colours: disabled attribute and busy, cases that do not look busy: 128 of 128, e.g. btn primary, btn primary data-ak-state="hover", btn primary data-ak-state="active"
+FAIL F1 light forced colours: fieldset disabled and busy, cases that do not look busy: 128 of 128, e.g. btn primary, btn primary data-ak-state="hover", btn primary data-ak-state="active"
+PASS F1 light forced colours: aria-disabled and busy, cases that changed since a5e0757: 0 of 128
+FAIL F2 light inside light: overrides on :root that no longer arrive, beyond the migration row: semantic colour, component, shadow, border
+FAIL F2 dark inside light: overrides on :root that no longer arrive, beyond the migration row: semantic colour, component, border
+PASS F2 hc inside light: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+PASS F2 hc-dark inside light: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+FAIL F2 light inside dark: overrides on :root that no longer arrive, beyond the migration row: semantic colour, component, border
+FAIL F2 dark inside dark: overrides on :root that no longer arrive, beyond the migration row: semantic colour, component, border
+PASS F2 hc inside dark: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+PASS F2 hc-dark inside dark: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+PASS F2 light inside hc: overrides on :root that no longer arrive, beyond the migration row: none (documented: semantic colour, component, shadow, border)
+PASS F2 dark inside hc: overrides on :root that no longer arrive, beyond the migration row: none (documented: semantic colour, component, border)
+FAIL F2 hc inside hc: overrides on :root that no longer arrive, beyond the migration row: component
+PASS F2 hc-dark inside hc: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+PASS F2 light inside hc-dark: overrides on :root that no longer arrive, beyond the migration row: none (documented: semantic colour, component, shadow, border)
+PASS F2 dark inside hc-dark: overrides on :root that no longer arrive, beyond the migration row: none (documented: semantic colour, component, border)
+PASS F2 hc inside hc-dark: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+FAIL F2 hc-dark inside hc-dark: overrides on :root that no longer arrive, beyond the migration row: component
+FAIL F2 light inside no theme: overrides on :root that no longer arrive, beyond the migration row: semantic colour, component, shadow, border
+FAIL F2 dark inside no theme: overrides on :root that no longer arrive, beyond the migration row: semantic colour, component, border
+PASS F2 hc inside no theme: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+PASS F2 hc-dark inside no theme: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+FAIL F2 light inside OS dark: overrides on :root that no longer arrive, beyond the migration row: semantic colour, component, border
+FAIL F2 dark inside OS dark: overrides on :root that no longer arrive, beyond the migration row: semantic colour, component, border
+PASS F2 hc inside OS dark: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+PASS F2 hc-dark inside OS dark: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+PASS F2 light inside OS contrast: overrides on :root that no longer arrive, beyond the migration row: none (documented: semantic colour, component, shadow, border)
+PASS F2 dark inside OS contrast: overrides on :root that no longer arrive, beyond the migration row: none (documented: semantic colour, component, border)
+PASS F2 hc inside OS contrast: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+PASS F2 hc-dark inside OS contrast: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+PASS F2 light inside OS dark and contrast: overrides on :root that no longer arrive, beyond the migration row: none (documented: semantic colour, component, shadow, border)
+PASS F2 dark inside OS dark and contrast: overrides on :root that no longer arrive, beyond the migration row: none (documented: semantic colour, component, border)
+PASS F2 hc inside OS dark and contrast: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+PASS F2 hc-dark inside OS dark and contrast: overrides on :root that no longer arrive, beyond the migration row: none (documented: component)
+FAIL F2 light area inside a brand: shadow as on a5e0757
+PASS F2 dark area inside a brand: shadow as on a5e0757
+PASS F2 exports/ak-default.css: 64 chains of three modes with a wrong value: 0
+PASS F2 exports/ak-default.css: 32 areas on a page that follows the OS, with a wrong value: 0
+PASS F2 exports/ak-default-fallback.css: 64 chains of three modes with a wrong value: 0
+PASS F2 exports/ak-default-fallback.css: 32 areas on a page that follows the OS, with a wrong value: 0
+FAIL F3 light: one of two fields disabled looks enabled, both look disabled
+FAIL F3 dark: one of two fields disabled looks enabled, both look disabled
+FAIL F3 hc: one of two fields disabled looks enabled, both look disabled
+FAIL F3 hc-dark: one of two fields disabled looks enabled, both look disabled
+FAIL F3 light forced colours: one of two fields disabled looks enabled, both look disabled
+PASS F5 399 px: white-space of the second line: nowrap
+FAIL F5 400 px: white-space of the second line: nowrap
+FAIL F5 600 px: white-space of the second line: nowrap
+PASS F6 144 px, block: {"stepper":144,"shown":true}
+PASS F6 144 px, display: grid; grid-template-columns: minmax(0, 1fr): {"stepper":144,"shown":true}
+INFO F6 grid with an auto column: {"stepper":172,"shown":true}; flex row with a long text: {"stepper":144,"shown":true}; the same with min-inline-size: 0: {"stepper":48,"shown":false}
+FAIL F6 the migration row names the grid column
+FAIL F7 the browser row does not say that there is no fallback
+30 of 65 checks fail

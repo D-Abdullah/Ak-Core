@@ -1,0 +1,4 @@
+# 2026-12-20T08:37:35Z tsc -p qa/tsconfig.json --noEmit
+exit=0
+# 2026-12-20T08:37:36Z platforms/expo: tsc -p tsconfig.json --noEmit
+exit=0

@@ -1,0 +1,47 @@
+PASS P3-02 danger toast renders its action
+PASS P3-02 the action is in the assertive region
+PASS P3-02 danger toast stays
+PASS P3-02 callback ran once and the toast closed
+PASS P3-03 one development warning, for the anchor without href only
+PASS P3-04 selected 1, ArrowLeft, Tab leaves the list to P2; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-04 selected 0, ArrowRight, Shift+Tab leaves the list to before; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-04 selected 1, ArrowRight, Shift+Tab leaves the list to before; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-04 selected 0, End, Tab leaves the list to P1; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-05 one visible panel after [active] is set from outside
+PASS P3-05 selection still works
+PASS P3-07 hover pauses
+PASS P3-07 the new region shows the toast
+PASS P3-07 it closes after the timeout without pointer input
+PASS P3-08 visible 2 s after a mount at 9 s
+PASS P3-08 still visible at 9.5 s of display
+PASS P3-08 closed after 10 s of display
+PASS P3-09 a timer runs, none is left after destroy, none starts later or on the server
+PASS P3-10 two roots with their own APP_ID: unique ids, each label has its own input
+PASS P3-10 default APP_ID keeps ak-field-1
+PASS P3-11 with a trigger: focus goes to the trigger
+PASS P3-11 without: focus goes to the element focused before
+PASS P3-12 LTR arrows, Home and End inside a shadow root
+PASS P3-12 RTL arrows, Home and End inside a shadow root
+PASS P3-13 busy blocks (click), (pressed) and a later bubble listener
+PASS P3-14 mixed before; after activation native state, public state and form agree
+FAIL P3-22 checkbox false, change refused inside the callback, click 1: native state = form value (got {"native":true,"form":false,"wrote":1})
+FAIL P3-22 checkbox false, change refused inside the callback, click 2: native state = form value (got {"native":false,"form":false,"wrote":1})
+FAIL P3-22 checkbox true, change refused inside the callback, click 1: native state = form value (got {"native":false,"form":true,"wrote":1})
+FAIL P3-22 checkbox true, change refused inside the callback, click 2: native state = form value (got {"native":true,"form":true,"wrote":1})
+FAIL P3-22 text field, change refused inside the callback: native value = form value (got {"native":"abc","form":"ab","wrote":1})
+PASS P3-22 switch, change refused inside the callback: aria-checked = form value
+FAIL P3-22 checkbox false, change refused in a microtask, click 1: native state = form value (got {"native":true,"form":false,"wrote":1})
+FAIL P3-22 checkbox false, change refused in a microtask, click 2: native state = form value (got {"native":false,"form":false,"wrote":1})
+FAIL P3-22 checkbox true, change refused in a microtask, click 1: native state = form value (got {"native":false,"form":true,"wrote":1})
+FAIL P3-22 checkbox true, change refused in a microtask, click 2: native state = form value (got {"native":true,"form":true,"wrote":1})
+FAIL P3-22 text field, change refused in a microtask: native value = form value (got {"native":"abc","form":"ab","wrote":1})
+PASS P3-22 switch, change refused in a microtask: aria-checked = form value
+PASS P3-22 normal typing keeps the caret, and a later form write shows
+PASS P3-15 defaults for LOCALE_ID default
+PASS P3-15 defaults for LOCALE_ID ar-SA
+chromium 153.0.8010.12; failed: 10
+rc 1

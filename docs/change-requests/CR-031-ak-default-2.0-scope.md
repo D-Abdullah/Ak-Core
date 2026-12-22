@@ -6,7 +6,7 @@
 | Title | Scope of AK Default 2.0: adopted R&D decisions, page patterns, motion, illustration, typefaces, charts, client themes, K-08, release bar, scoring and estimate |
 | Date | 2026-12-20 |
 | Author (agent) | Claude (Phase A, task A4.1) |
-| Status | PROPOSED — waits for the owner's decision. `APPROVED` is set by the owner only |
+| Status | Approved by the owner on 2026-12-22: Q1 a, Q2 b with two limits, Q3 to Q9 a (PD-077 to PD-082). Work starts after AK Default 1.0.1 is released |
 | Class | design (+ scope, process) |
 | Sources | Plan 3.0.1 section 16 (A4.0 to A4.7), section 0 rule 5, PR-17, PR-18; PD-014 to PD-016, PD-022, PD-031; K-08; PRB-DS-012, PRB-DS-017, PRB-DS-019; R&D rounds R2-34 and R2-37; CONFLICT-RD-20, CONFLICT-RD-49, CONFLICT-RD-51 |
 | Depends on | CR-030, option (a) or (b), merged. Until then plan 3.0.1 is itself a proposal, and this request cannot take effect |

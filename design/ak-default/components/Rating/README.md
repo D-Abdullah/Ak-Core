@@ -31,4 +31,4 @@ Shows an average with count, or lets a user rate 1–5.
 **Do:** Always show the count.  
 **Don't:** Stars without a number.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-focus`, `--color-border-strong`, `--color-focus-ring`, `--color-signature-text`, `--color-text-primary`, `--color-text-secondary`, `--opacity-0`, `--radius-xs`, `--size-icon-sm`, `--size-target-pointer`, `--size-target-touch`, `--size-visually-hidden`, `--space-2`, `--space-inline-xs`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-focus`, `--color-border-strong`, `--color-focus-ring`, `--color-signature-text`, `--color-text-primary`, `--color-text-secondary`, `--opacity-0`, `--radius-xs`, `--size-icon-sm`, `--size-target-pointer`, `--size-visually-hidden`, `--space-2`, `--space-inline-xs`

@@ -2,7 +2,7 @@ Admin primary navigation with groups, counts and expandable sections; collapses 
 
 - **Use it for:** Admin and back-office apps.
 - **Don't use it for:** Public web (TopNav).
-- **Platforms:** Admin · **ARIA pattern:** navigation + tree · **Angular:** @angular/aria tree · **React Native:** drawer navigator
+- **Platforms:** Admin · **ARIA pattern:** navigation + disclosure (sections) · **Angular:** disclosure buttons + RouterLink (no tree or menu roles) · **React Native:** drawer navigator
 
 **Variants**
 

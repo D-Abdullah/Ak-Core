@@ -1,0 +1,22 @@
+PASS P2-02 closed #a is hidden  got "none"
+PASS P2-02 closed #b is hidden  got "none"
+PASS P2-02 closed #c is hidden  got "none"
+PASS P2-02 closed #d is hidden  got "none"
+PASS P2-02 open dialog shows  got "flex"
+PASS P2-03 range day has a cue in hc  got "dashed"
+PASS P2-03 range day has a cue in hc-dark  got "dashed"
+PASS P2-04 standalone link is at least 24 x 24  got [24,24]
+PASS P2-05 .ak-rate > label is at least 48 x 48 px (platform on a part)  got [48,48]
+PASS P2-05 .ak-check is at least 48 x 48 px (platform on a part)  got [48,48]
+PASS P2-05 .ak-switch is at least 48 x 48 px (platform on a part)  got [58.5,48]
+PASS P2-05 .ak-rate > label is at least 48 x 48 px (platform on <html>, coarse pointer)  got [48,48]
+PASS P2-05 .ak-check is at least 48 x 48 px (platform on <html>, coarse pointer)  got [48,48]
+PASS P2-05 .ak-switch is at least 48 x 48 px (platform on <html>, coarse pointer)  got [58.5,48]
+PASS P2-06 compact Web button at 390 px is at least 44 x 44 px  got [44,44]
+PASS P2-07 icon in an English part is not mirrored  got "none"
+PASS P2-07 icon in the Arabic page is mirrored  got "matrix(-1, 0, 0, 1, 0, 0)"
+PASS P2-08 closing drawer in RTL uses the exit animation  got "ak-fade-out"
+PASS P2-09 pressed button in a group takes a system colour  got ["rgb(25, 103, 210)","rgb(25, 103, 210)","rgba(5, 0, 73, 0.8)"]
+PASS P2-09 a control outside the system is left alone  got "auto"
+PASS P2-10 disabled button keeps its colour under the pointer  got ["rgb(243, 239, 236)","rgb(243, 239, 236)"]
+21 checks, 0 failed

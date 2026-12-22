@@ -1,0 +1,233 @@
+FAIL R2-P1-01 admin, system dark + more contrast, brand none: 9 of 110 tokens differ from hc-dark: --elevation-1=0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.3); --elevation-2=0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 4px 12px rgba(0, 0
+FAIL R2-P1-01 admin, system dark + more contrast, brand root: 9 of 110 tokens differ from hc-dark: --elevation-1=0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.3); --elevation-2=0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 4px 12px rgba(0, 0
+FAIL R2-P1-01 admin, system dark + more contrast, brand descendant: 9 of 110 tokens differ from hc-dark: --elevation-1=0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.3); --elevation-2=0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 4px 12px rgba(0, 0
+FAIL R2-P1-01 app, system dark + more contrast, brand none: 9 of 110 tokens differ from hc-dark: --elevation-1=0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.3); --elevation-2=0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 4px 12px rgba(0, 0
+FAIL R2-P1-01 app, system dark + more contrast, brand root: 9 of 110 tokens differ from hc-dark: --elevation-1=0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.3); --elevation-2=0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 4px 12px rgba(0, 0
+FAIL R2-P1-01 app, system dark + more contrast, brand descendant: 9 of 110 tokens differ from hc-dark: --elevation-1=0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.3); --elevation-2=0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 4px 12px rgba(0, 0
+FAIL R2-P2-CSS-01 light banner ghost/rest/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(243, 239, 236))
+FAIL R2-P2-CSS-01 light banner ghost/hover/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(237, 233, 229))
+FAIL R2-P2-CSS-01 light banner ghost/active/on: text contrast 1.27:1
+FAIL R2-P2-CSS-01 light banner ghost/active/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(243, 239, 236))
+FAIL R2-P2-CSS-01 light banner warning ghost/rest/disabled: disabled colours lost (rgb(67, 38, 0) on rgb(243, 239, 236))
+FAIL R2-P2-CSS-01 light banner warning ghost/hover/disabled: disabled colours lost (rgb(67, 38, 0) on rgb(237, 233, 229))
+FAIL R2-P2-CSS-01 light banner warning ghost/active/disabled: disabled colours lost (rgb(67, 38, 0) on rgb(243, 239, 236))
+FAIL R2-P2-CSS-01 light bulkbar ghost/rest/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(243, 239, 236))
+FAIL R2-P2-CSS-01 light bulkbar icon ghost/rest/disabled: disabled colours lost (rgb(254, 252, 251) on rgba(0, 0, 0, 0))
+FAIL R2-P2-CSS-01 light bulkbar ghost/hover/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(237, 233, 229))
+FAIL R2-P2-CSS-01 light bulkbar icon ghost/hover/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(237, 233, 229))
+FAIL R2-P2-CSS-01 light bulkbar ghost/active/on: text contrast 1.27:1
+FAIL R2-P2-CSS-01 light bulkbar icon ghost/active/on: text contrast 1.27:1
+FAIL R2-P2-CSS-01 light bulkbar ghost/active/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(243, 239, 236))
+FAIL R2-P2-CSS-01 light bulkbar icon ghost/active/disabled: disabled colours lost (rgb(254, 252, 251) on rgba(0, 0, 0, 0))
+FAIL R2-P2-CSS-01 light bulkbar link/rest/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(243, 239, 236))
+FAIL R2-P2-CSS-01 light bulkbar link/hover/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(243, 239, 236))
+FAIL R2-P2-CSS-01 light bulkbar link/active/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(243, 239, 236))
+FAIL R2-P2-CSS-06 light group pressed true/rest/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(213, 241, 246))
+FAIL R2-P2-CSS-06 light group pressed true/hover/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(213, 241, 246))
+FAIL R2-P2-CSS-06 light group pressed true/active/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(213, 241, 246))
+FAIL R2-P2-CSS-01 dark banner ghost/rest/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(30, 28, 25))
+FAIL R2-P2-CSS-01 dark banner ghost/hover/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(37, 34, 31))
+FAIL R2-P2-CSS-01 dark banner ghost/active/on: text contrast 1.31:1
+FAIL R2-P2-CSS-01 dark banner ghost/active/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(30, 28, 25))
+FAIL R2-P2-CSS-01 dark banner warning ghost/rest/disabled: disabled colours lost (rgb(240, 179, 112) on rgb(30, 28, 25))
+FAIL R2-P2-CSS-01 dark banner warning ghost/hover/disabled: disabled colours lost (rgb(240, 179, 112) on rgb(37, 34, 31))
+FAIL R2-P2-CSS-01 dark banner warning ghost/active/disabled: disabled colours lost (rgb(240, 179, 112) on rgb(30, 28, 25))
+FAIL R2-P2-CSS-01 dark bulkbar ghost/rest/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(30, 28, 25))
+FAIL R2-P2-CSS-01 dark bulkbar icon ghost/rest/disabled: disabled colours lost (rgb(17, 16, 14) on rgba(0, 0, 0, 0))
+FAIL R2-P2-CSS-01 dark bulkbar ghost/hover/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(37, 34, 31))
+FAIL R2-P2-CSS-01 dark bulkbar icon ghost/hover/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(37, 34, 31))
+FAIL R2-P2-CSS-01 dark bulkbar ghost/active/on: text contrast 1.31:1
+FAIL R2-P2-CSS-01 dark bulkbar icon ghost/active/on: text contrast 1.31:1
+FAIL R2-P2-CSS-01 dark bulkbar ghost/active/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(30, 28, 25))
+FAIL R2-P2-CSS-01 dark bulkbar icon ghost/active/disabled: disabled colours lost (rgb(17, 16, 14) on rgba(0, 0, 0, 0))
+FAIL R2-P2-CSS-01 dark bulkbar link/rest/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(30, 28, 25))
+FAIL R2-P2-CSS-01 dark bulkbar link/hover/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(30, 28, 25))
+FAIL R2-P2-CSS-01 dark bulkbar link/active/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(30, 28, 25))
+FAIL R2-P2-CSS-06 dark group pressed true/rest/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(21, 40, 43))
+FAIL R2-P2-CSS-06 dark group pressed true/hover/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(21, 40, 43))
+FAIL R2-P2-CSS-06 dark group pressed true/active/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(21, 40, 43))
+FAIL R2-P2-CSS-01 hc banner ghost/rest/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc banner ghost/hover/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc banner ghost/active/on: text contrast 1.18:1
+FAIL R2-P2-CSS-01 hc banner ghost/active/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc banner warning ghost/rest/disabled: disabled colours lost (rgb(67, 38, 0) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc banner warning ghost/hover/disabled: disabled colours lost (rgb(67, 38, 0) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc banner warning ghost/active/disabled: disabled colours lost (rgb(67, 38, 0) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc bulkbar ghost/rest/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc bulkbar icon ghost/rest/disabled: disabled colours lost (rgb(254, 252, 251) on rgba(0, 0, 0, 0))
+FAIL R2-P2-CSS-01 hc bulkbar ghost/hover/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc bulkbar icon ghost/hover/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc bulkbar ghost/active/on: text contrast 1.18:1
+FAIL R2-P2-CSS-01 hc bulkbar icon ghost/active/on: text contrast 1.18:1
+FAIL R2-P2-CSS-01 hc bulkbar ghost/active/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc bulkbar icon ghost/active/disabled: disabled colours lost (rgb(254, 252, 251) on rgba(0, 0, 0, 0))
+FAIL R2-P2-CSS-01 hc bulkbar link/rest/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc bulkbar link/hover/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc bulkbar link/active/disabled: disabled colours lost (rgb(254, 252, 251) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-06 hc group pressed true/rest/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-06 hc group pressed true/hover/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-06 hc group pressed true/active/disabled: disabled colours lost (rgb(33, 29, 26) on rgb(254, 252, 251))
+FAIL R2-P2-CSS-01 hc-dark banner ghost/rest/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark banner ghost/hover/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark banner ghost/active/on: text contrast 1.20:1
+FAIL R2-P2-CSS-01 hc-dark banner ghost/active/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark banner warning ghost/rest/disabled: disabled colours lost (rgb(255, 228, 201) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark banner warning ghost/hover/disabled: disabled colours lost (rgb(255, 228, 201) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark banner warning ghost/active/disabled: disabled colours lost (rgb(255, 228, 201) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark bulkbar ghost/rest/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark bulkbar icon ghost/rest/disabled: disabled colours lost (rgb(17, 16, 14) on rgba(0, 0, 0, 0))
+FAIL R2-P2-CSS-01 hc-dark bulkbar ghost/hover/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark bulkbar icon ghost/hover/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark bulkbar ghost/active/on: text contrast 1.20:1
+FAIL R2-P2-CSS-01 hc-dark bulkbar icon ghost/active/on: text contrast 1.20:1
+FAIL R2-P2-CSS-01 hc-dark bulkbar ghost/active/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark bulkbar icon ghost/active/disabled: disabled colours lost (rgb(17, 16, 14) on rgba(0, 0, 0, 0))
+FAIL R2-P2-CSS-01 hc-dark bulkbar link/rest/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark bulkbar link/hover/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-01 hc-dark bulkbar link/active/disabled: disabled colours lost (rgb(17, 16, 14) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-06 hc-dark group pressed true/rest/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-06 hc-dark group pressed true/hover/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-06 hc-dark group pressed true/active/disabled: disabled colours lost (rgb(236, 233, 229) on rgb(17, 16, 14))
+FAIL R2-P2-CSS-06 light a disabled selected day keeps the enabled selected colours
+FAIL R2-P2-CSS-06 dark a disabled selected day keeps the enabled selected colours
+FAIL R2-P2-CSS-06 hc a disabled selected day keeps the enabled selected colours
+FAIL R2-P2-CSS-06 hc-dark a disabled selected day keeps the enabled selected colours
+FAIL R2-P2-CSS-02 light disabled checked: mark on fill 1.12:1
+INFO light disabled checked: mark on fill 1.12:1
+FAIL R2-P2-CSS-02 light disabled mixed: mark on fill 1.12:1
+INFO light disabled mixed: mark on fill 1.12:1
+FAIL R2-P2-CSS-02 light disabled radio: mark on fill 1.12:1
+INFO light disabled radio: mark on fill 1.12:1
+FAIL R2-P2-CSS-02 dark disabled checked: mark on fill 1.12:1
+INFO dark disabled checked: mark on fill 1.12:1
+FAIL R2-P2-CSS-02 dark disabled mixed: mark on fill 1.12:1
+INFO dark disabled mixed: mark on fill 1.12:1
+FAIL R2-P2-CSS-02 dark disabled radio: mark on fill 1.12:1
+INFO dark disabled radio: mark on fill 1.12:1
+FAIL R2-P2-CSS-02 hc disabled checked: mark on fill 1.00:1
+INFO hc disabled checked: mark on fill 1.00:1
+FAIL R2-P2-CSS-02 hc disabled mixed: mark on fill 1.00:1
+INFO hc disabled mixed: mark on fill 1.00:1
+FAIL R2-P2-CSS-02 hc disabled radio: mark on fill 1.00:1
+INFO hc disabled radio: mark on fill 1.00:1
+FAIL R2-P2-CSS-02 hc-dark disabled checked: mark on fill 1.00:1
+INFO hc-dark disabled checked: mark on fill 1.00:1
+FAIL R2-P2-CSS-02 hc-dark disabled mixed: mark on fill 1.00:1
+INFO hc-dark disabled mixed: mark on fill 1.00:1
+FAIL R2-P2-CSS-02 hc-dark disabled radio: mark on fill 1.00:1
+INFO hc-dark disabled radio: mark on fill 1.00:1
+INFO light + forced colours disabled checked: mark on fill 14.02:1
+INFO light + forced colours disabled mixed: mark on fill 14.02:1
+INFO light + forced colours disabled radio: mark on fill 14.02:1
+INFO hc + forced colours disabled checked: mark on fill 14.02:1
+INFO hc + forced colours disabled mixed: mark on fill 14.02:1
+INFO hc + forced colours disabled radio: mark on fill 14.02:1
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  segment: 20.3 × 29.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  segment: 19.6 × 29.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  tab: 7.6 × 32.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  link button: 9.6 × 32.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  nav link: 12.1 × 36.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  record id: 8.0 × 29.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  table link: 8.0 × 29.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  sort button: 3.6 × 29.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  error link: 4.1 × 34.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  source link: 22.1 × 40.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  suggestion: 22.1 × 44.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  brand: 12.3 × 38.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="admin"  sidebar brand: 12.3 × 38.0, needs 24
+FAIL R2-P2-CSS-04 data-ak-platform="admin"  thumb hit run 20.5 × 20.5, needs 24
+FAIL R2-P2-CSS-04 data-ak-platform="admin"  thumb hit run 20.5 × 20.5, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  segment: 20.9 × 36.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  segment: 20.1 × 36.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  tab: 8.1 × 40.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  link button: 10.1 × 40.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  nav link: 12.1 × 40.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  record id: 9.2 × 34.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  table link: 9.2 × 34.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  sort button: 4.1 × 34.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  error link: 4.1 × 34.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  source link: 22.1 × 40.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  suggestion: 22.1 × 44.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  brand: 12.9 × 30.0, needs 24
+FAIL R2-P2-CSS-03 data-ak-platform="web"  sidebar brand: 12.9 × 30.0, needs 24
+FAIL R2-P2-CSS-04 data-ak-platform="web"  thumb hit run 20.5 × 20.5, needs 24
+FAIL R2-P2-CSS-04 data-ak-platform="web"  thumb hit run 20.5 × 20.5, needs 24
+FAIL R2-P2-CSS-03 data-ak-density="touch"  segment: 20.9 × 48.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  segment: 20.1 × 48.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  record id: 9.2 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  table link: 9.2 × 34.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  sort button: 4.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  check: 30.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  radio: 30.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  error link: 4.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  source link: 22.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  suggestion: 22.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  brand: 12.9 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-density="touch"  sidebar brand: 12.9 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  segment: 20.9 × 48.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  segment: 20.1 × 48.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  record id: 9.2 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  table link: 9.2 × 34.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  sort button: 4.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  check: 30.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  radio: 30.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  error link: 4.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  source link: 22.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  suggestion: 22.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  brand: 12.3 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="web"  sidebar brand: 12.3 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse segment: 20.3 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse segment: 19.6 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse record id: 8.0 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse table link: 8.0 × 29.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse sort button: 3.6 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse check: 30.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse radio: 30.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse error link: 4.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse source link: 22.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse suggestion: 22.1 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse brand: 12.3 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="admin" coarse sidebar brand: 12.3 × 44.0, needs 44
+FAIL R2-P2-CSS-03 data-ak-platform="app"  segment: 20.9 × 48.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  segment: 20.1 × 48.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  record id: 9.2 × 48.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  table link: 9.2 × 34.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  sort button: 4.1 × 48.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  check: 30.1 × 48.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  radio: 30.1 × 48.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  error link: 4.1 × 48.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  source link: 22.1 × 48.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  suggestion: 22.1 × 48.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  brand: 12.9 × 48.0, needs 48
+FAIL R2-P2-CSS-03 data-ak-platform="app"  sidebar brand: 12.9 × 48.0, needs 48
+INFO calendar app 320 px: day 40.8 × 40.8, column 40.8
+FAIL R2-P2-CSS-05 app 320 px: day 40.8 × 40.8 in a 40.8 px column, height needs 48
+INFO calendar web 320 px: day 40.8 × 40.8, column 40.8
+FAIL R2-P2-CSS-05 web 320 px: day 40.8 × 40.8 in a 40.8 px column, height needs 44
+INFO calendar app 360 px: day 46.6 × 46.6, column 46.6
+FAIL R2-P2-CSS-05 app 360 px: day 46.6 × 46.6 in a 46.6 px column, height needs 48
+INFO calendar web 360 px: day 46.6 × 46.6, column 46.6
+INFO calendar app 390 px: day 48.0 × 48.0, column 50.8
+INFO calendar web 390 px: day 48.0 × 48.0, column 50.8
+FAIL R2-P2-CSS-07 light swipe action ring: rgb(254, 252, 251) 0px 0px 0px 2px, rgb(0, 100, 111) 0px 0px 0px 4px
+FAIL R2-P2-CSS-07 dark swipe action ring: rgb(24, 22, 20) 0px 0px 0px 2px, rgb(133, 199, 210) 0px 0px 0px 4px
+FAIL R2-P2-CSS-07 hc swipe action ring: rgb(254, 252, 251) 0px 0px 0px 2px, rgb(33, 29, 26) 0px 0px 0px 4px
+FAIL R2-P2-CSS-07 hc-dark swipe action ring: rgb(17, 16, 14) 0px 0px 0px 2px, rgb(236, 233, 229) 0px 0px 0px 4px
+FAIL R2-P2-CSS-08 390 px ltr plain grid: header offsets after scrolling -120, 0, 0, 0, 0, 0
+FAIL R2-P2-CSS-08 390 px rtl plain grid: header offsets after scrolling -120, 0, 0, 0, 0, 0
+FAIL R2-P2-CSS-08 390 px ltr advanced grid: header offsets after scrolling 0, -120, 0, 0, 0, 0
+FAIL R2-P2-CSS-08 390 px rtl advanced grid: header offsets after scrolling 0, -120, 0, 0, 0, 0
+FAIL R2-P2-CSS-08 600 px ltr advanced grid: header offsets after scrolling 0, -120, 0, 0, 0, 0
+FAIL R2-P2-CSS-08 600 px rtl advanced grid: header offsets after scrolling 0, -120, 0, 0, 0, 0
+FAIL R2-P2-CSS-09 ltr grid: divider differs between an LTR and an RTL page (rgb(221, 216, 211) -1px 0px 0px 0px inset / rgb(221, 216, 211) 1px 0px 0px 0px inset)
+FAIL R2-P1-01: 12 pass, 6 fail
+FAIL R2-P2-CSS-01: 240 pass, 72 fail
+FAIL R2-P2-CSS-06: 112 pass, 16 fail
+FAIL R2-P2-CSS-02: 6 pass, 12 fail
+FAIL R2-P2-CSS-03: 75 pass, 74 fail
+FAIL R2-P2-CSS-04: 8 pass, 4 fail
+FAIL R2-P2-CSS-05: 3 pass, 3 fail
+FAIL R2-P2-CSS-07: 3 pass, 4 fail
+FAIL R2-P2-CSS-08: 18 pass, 6 fail
+FAIL R2-P2-CSS-09: 1 pass, 1 fail
+198 of 676 checks fail

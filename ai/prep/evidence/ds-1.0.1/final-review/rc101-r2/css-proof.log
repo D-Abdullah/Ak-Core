@@ -1,0 +1,41 @@
+# 2026-12-22T03:54:28Z node=v24.23.0 the proofs of the round before that: css-proof.mjs
+PASS P2-CSS-01 a dialog shown as a popover and a popover opened as a dialog are visible, a closed one is not
+PASS P2-CSS-02 thumbs whose boxes overlap are marked, others are not
+PASS P2-CSS-06 ltr, 1 action(s): the row ends where the actions start and each action can be pressed
+PASS P2-CSS-06 ltr, 2 action(s): the row ends where the actions start and each action can be pressed
+PASS P2-CSS-06 ltr, 3 action(s): the row ends where the actions start and each action can be pressed
+PASS P2-CSS-06 rtl, 1 action(s): the row ends where the actions start and each action can be pressed
+PASS P2-CSS-06 rtl, 2 action(s): the row ends where the actions start and each action can be pressed
+PASS P2-CSS-06 rtl, 3 action(s): the row ends where the actions start and each action can be pressed
+PASS P2-CSS-07 ltr, 1280 px: active, focused and invalid look are the same in the second column as in the third
+PASS P2-CSS-07 ltr, 1280 px: an ordinary cell of the second column has the line only on a wide page
+PASS P2-CSS-07 ltr, 390 px: active, focused and invalid look are the same in the second column as in the third
+PASS P2-CSS-07 ltr, 390 px: an ordinary cell of the second column has the line only on a wide page
+PASS P2-CSS-07 rtl, 1280 px: active, focused and invalid look are the same in the second column as in the third
+PASS P2-CSS-07 rtl, 1280 px: an ordinary cell of the second column has the line only on a wide page
+PASS P2-CSS-07 rtl, 390 px: active, focused and invalid look are the same in the second column as in the third
+PASS P2-CSS-07 rtl, 390 px: an ordinary cell of the second column has the line only on a wide page
+PASS P2-PRICE the head keeps the width of its place and the switch scrolls
+PASS P2-CSS-08 root data-theme="hc", area none, contrast no-preference: edges 1,1,1
+PASS P2-CSS-08 root data-theme="hc-dark", area none, contrast no-preference: edges 1,1,1
+PASS P2-CSS-08 root without a theme, area none, contrast more: edges 1,1,1
+PASS P2-CSS-08 root data-theme="light", area none, contrast more: edges 0,0,0
+PASS P2-CSS-08 root data-theme="light", area none, contrast no-preference: edges 0,0,0
+PASS P2-CSS-08 root data-theme="hc", area light, contrast no-preference: edges 0,0,0
+PASS P2-CSS-08 root data-theme="hc-dark", area dark, contrast no-preference: edges 0,0,0
+PASS P2-CSS-08 root without a theme, area dark, contrast more: edges 0,0,0
+PASS P2-CSS-08 root data-theme="light", area hc, contrast no-preference: edges 1,1,1
+PASS R3-03 the four modes of the brand differ
+PASS R3-03 root without a theme, areas dark, system {"contrast":"more","colorScheme":"dark"}: dark
+PASS R3-03 root without a theme, areas light, system {"contrast":"more"}: light
+PASS R3-03 root without a theme, areas light, system {"colorScheme":"dark"}: light
+PASS R3-03 root without a theme, areas hc, system {"colorScheme":"dark"}: hc
+PASS R3-03 root data-theme="dark", areas light, system {}: light
+PASS R3-03 root data-theme="hc", areas dark, system {}: dark
+PASS R3-03 root data-theme="hc-dark", areas light, system {}: light
+PASS R3-03 root data-theme="dark", areas hc, system {}: hc
+PASS R3-03 root without a theme, areas none, system {"contrast":"more"}: hc
+PASS R3-03 root without a theme, areas none, system {"contrast":"more","colorScheme":"dark"}: hc-dark
+PASS R3-03 root without a theme, areas none, system {"colorScheme":"dark"}: dark
+chromium 153.0.8010.12; failed: 0
+exit=0

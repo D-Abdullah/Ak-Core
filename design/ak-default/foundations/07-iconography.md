@@ -6,7 +6,7 @@
 - **Size:** follows density — `--density-icon-size` 16 / 20 / 24. Colour is `currentColor`, so icons take the state colour of their control.
 - **RTL:** icons in **bold** mirror under `dir="rtl"` (arrows, chevrons, send, undo/redo, external, log-out). Clocks, checks, search and media never mirror.
 - **Accessibility:** always `aria-hidden="true"` and `focusable="false"`; the meaning comes from visible text or the button's accessible name.
-- **Files:** `exports/icons/sprite.svg` (`<use href="sprite.svg#ak-icon-NAME">`), `exports/icons/icons.json`; Angular: one standalone icon component reading the sprite; RN: react-native-svg components generated from the same JSON.
+- **Files:** `exports/icons/sprite.svg` (`<use href="sprite.svg#ak-icon-NAME">`), `exports/icons/icons.json`; Angular: one standalone icon component reading the sprite; RN: react-native-svg components. The shapes are only in the sprite (one `<symbol>` per icon); the JSON has the metadata (name, group, label, `mirrorInRtl`). A generator needs both files.
 
 | Group | Count | Icons |
 | --- | --- | --- |

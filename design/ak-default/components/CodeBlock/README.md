@@ -2,7 +2,7 @@ Preformatted code, always LTR, with language label and copy.
 
 - **Use it for:** Developer docs, API keys, embed snippets.
 - **Don't use it for:** Short inline values (inline code).
-- **Platforms:** Web · Admin · **ARIA pattern:** code region · **Angular:** native <pre> · **React Native:** Text mono
+- **Platforms:** Web · Admin · **ARIA pattern:** code region · **Angular:** native `<pre>` · **React Native:** Text mono
 
 **Variants**
 
@@ -14,7 +14,7 @@ Preformatted code, always LTR, with language label and copy.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <pre tabindex="0"> |  | Scrollable region reachable by keyboard. |
+| `<pre tabindex="0">` |  | Scrollable region reachable by keyboard. |
 | direction | ltr | Even inside RTL pages. |
 
 **States**

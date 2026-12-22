@@ -1,0 +1,53 @@
+# 2026-12-22T05:34:59Z node=v24.23.0 ssr-proof.mjs
+PASS R2-P3-01 the server render has the deferred block, still not hydrated
+PASS R2-P3-01 server block and new client controls: unique ids, own labels and descriptions
+PASS R2-P3-01 after the block hydrates: the same elements, unique ids, own labels, focus kept
+PASS R2-P3-01 no console or hydration error
+PASS R3-P3-03 a waiting server block of the default application beside a client application with APP_ID 's': unique ids, own labels and descriptions
+PASS R3-P3-03 the client ids keep their form
+PASS R3-P3-03 no console or hydration error
+PASS R3-PLAT-N1 disabled in the server render: marked there; after hydration only what is still disabled, and an own aria-disabled
+PASS RC101-02 before hydration: a busy link with href and disabled opens, by pointer and by key
+PASS RC101-02 before hydration: a link without href and with aria-disabled="true" opens nothing and is no tab stop
+PASS RC101-02 before hydration: a busy link written as the README says (no href, aria-disabled) opens nothing
+PASS RC101-R2-05 Angular 22.3.2 without the kit: after a click from before hydration a link with (click) does not navigate any more, without one it does (if this fails, Angular has changed: correct the texts)
+PASS RC101-R2-05 the original page, after hydration: the link is a link again
+PASS RC101-R2-05 the original page: the early click is replayed once and each later activation counts once
+LIMIT RC101-R2-05 the original page, both links activated early by pointer and key: the link does NOT open after hydration, as in plain Angular
+PASS RC101-R2-05 only the recommended unavailable link, early activation: pointer: nothing opens before hydration, then a link again, each callback once per activation
+LIMIT RC101-R2-05 only the recommended unavailable link, early activation: pointer: the link does NOT open after hydration, as in plain Angular
+PASS RC101-R2-05 only the recommended unavailable link, early activation: key: nothing opens before hydration, then a link again, each callback once per activation
+PASS RC101-R2-05 only the recommended unavailable link, early activation: key: the link opens after hydration
+PASS RC101-R2-05 only the recommended unavailable link, early activation: none: nothing opens before hydration, then a link again, each callback once per activation
+PASS RC101-R2-05 only the recommended unavailable link, early activation: none: the link opens after hydration
+PASS RC101-R2-05 the way out in the README, the recommended link with pointer-events: none until it may be used: an early click is not replayed, and after hydration the link opens and counts once
+PASS RC101-R2-05 README, class comment and migration guide name the limit and the way out
+PASS RC101-02 no console or hydration error
+PASS R3-P3-02 whole page: the server markup has the role, and the tab stop unless switched off; own attributes and links as written
+PASS R3-P3-01 whole page: an early click on an anchor that is switched off runs neither (click) nor (pressed)
+PASS R3-P3-01 whole page: an early click on a working anchor counts once
+PASS R3-P3-02 whole page: the same after hydration
+PASS R3-P3-02 whole page: the keys work on the generated tab stop, and stay with the author on an own one
+PASS R3-P3-02 whole page: href later: the attributes from the server are removed
+PASS R3-P3-01 whole page: switched on later, a click counts once
+PASS R3-P3-01 whole page: no console or hydration error
+PASS R3-P3-02 deferred block: the server markup has the role, and the tab stop unless switched off; own attributes and links as written
+PASS R3-P3-01 deferred block: an early click on an anchor that is switched off runs neither (click) nor (pressed)
+PASS R3-P3-01 deferred block: an early click on a working anchor counts once
+PASS R3-P3-02 deferred block: the same after hydration
+PASS R3-P3-02 deferred block: the keys work on the generated tab stop, and stay with the author on an own one
+PASS R3-P3-02 deferred block: href later: the attributes from the server are removed
+PASS R3-P3-01 deferred block: switched on later, a click counts once
+PASS R3-P3-01 deferred block: no console or hydration error
+PASS R2-P3-02 one click before hydration: (pressed) alone gets each click once
+PASS R2-P3-02 one click before hydration: (click) and (pressed) together, each once
+PASS R2-P3-02 one click before hydration: a busy button activates nothing
+PASS R2-P3-02 one click before hydration: a later normal click counts once
+PASS R2-P3-02 one click before hydration: no console or hydration error
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (pressed) alone gets each click once
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: (click) and (pressed) together, each once
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a busy button activates nothing
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: a later normal click counts once
+PASS R2-P3-02 deferred block, one click before bootstrap and one before or after the block hydrates: no console or hydration error
+chromium 153.0.8010.12; failed: 0; limits of the platform: 2
+exit=0

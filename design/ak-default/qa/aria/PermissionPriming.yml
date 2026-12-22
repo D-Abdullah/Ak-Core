@@ -4,7 +4,7 @@
     - heading "نذكّرك قبل مواعيد الاستحقاق" [level=1]
     - list:
       - listitem: تذكير قبل 3 أيام من كل موعد استحقاق
-      - listitem: تأكيد فوري عند رد المراجع
+      - listitem: إشعار فوري عند رد المراجع
       - listitem: بدونها ستصلك التذكيرات بالبريد فقط
     - button "السماح بالإشعارات"
     - button "ليس الآن"
@@ -14,7 +14,7 @@
     - heading "Get reminded before due dates" [level=1]
     - list:
       - listitem: A reminder 3 days before each due date
-      - listitem: Instant confirmation when the reviewer replies
+      - listitem: Instant notification when the reviewer replies
       - listitem: Without them, reminders come by email only
     - button "Allow notifications"
     - button "Not now"

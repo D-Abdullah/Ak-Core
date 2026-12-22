@@ -17,5 +17,5 @@
 </div>
 <!--/PANEL-->
 <!--MODES-->
-<div class="pv-row"><span class="ak-status caption" data-tone="success">Confirmed</span><span class="ak-status caption" data-tone="warning">Awaiting</span><span class="ak-status caption" data-tone="danger">Canceled</span><span class="ak-status caption" data-tone="info">In review</span><span class="ak-status caption" data-tone="premium">Advanced</span></div>
+<div class="pv-row"><span class="ak-status caption" data-tone="success">Confirmed</span><span class="ak-status caption" data-tone="warning">Awaiting payment</span><span class="ak-status caption" data-tone="danger">Canceled</span><span class="ak-status caption" data-tone="info">In review</span><span class="ak-status caption" data-tone="premium">Advanced</span></div>
 <!--/MODES-->

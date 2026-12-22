@@ -28,7 +28,7 @@ APP screen skeleton: safe areas for status bar and home indicator, header, scrol
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 
-**Do:** Touch density (48 controls, 44 minimum targets).  
+**Do:** Touch density: every standalone control is at least 48 px.  
 **Don't:** Content under the status bar or home indicator.
 
 **Tokens used** (from `exports/ak-components.css`): `--color-bg-canvas`, `--color-text-primary`, `--font-text`, `--space-8`, `--space-inset-md`, `--space-stack-md`

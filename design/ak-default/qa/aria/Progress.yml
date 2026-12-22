@@ -7,8 +7,8 @@
   - text: استيراد قائمة الأعضاء توقف عند 40%
   - progressbar "استيراد قائمة الأعضاء": 40%
   - paragraph: الصف 73 بلا رقم جوال. صحّح الملف وأعد الاستيراد.
-  - progressbar "اكتمال الملف": 75%
-  - text: اكتمال الملف
+  - progressbar "اكتمال الملف الشخصي": 75%
+  - text: اكتمال الملف الشخصي
 - region "English":
   - paragraph: Progress
   - text: Uploading project images 7 of 12 · 58%

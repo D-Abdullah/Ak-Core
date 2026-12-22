@@ -12,7 +12,7 @@
     - option "فرنك سويسري (CHF)"
     - option "ين ياباني (JPY)"
     - option "يورو (EUR)"
-    - option "يورو (EUR)"
+    - option "دولار كندي (CAD)"
   - text: المشروع
   - combobox "المشروع" [invalid]:
     - option "اختر مشروعًا" [selected]
@@ -35,7 +35,7 @@
     - option "Swiss franc (CHF)"
     - option "Japanese yen (JPY)"
     - option "Euro (EUR)"
-    - option "Euro (EUR)"
+    - option "Canadian dollar (CAD)"
   - text: Project
   - combobox "Project" [invalid]:
     - option "Choose a project" [selected]

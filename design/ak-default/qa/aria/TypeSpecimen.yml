@@ -49,7 +49,7 @@
 - text: body-md · 16px / 1.55 · 400 · 400
 - paragraph: Changes saved automatically. You can undo for 30 seconds.
 - text: body-sm · 14px / 1.50 · 400 · 400
-- paragraph: Updated 4 Dec 2026, 14:05
+- paragraph: Updated 4 Dec 2026, 2:05 PM
 - text: caption · 12px / 1.40 · 400 · 400
 - paragraph: Email address
 - text: label · 13px / 1.30 · 500 · 500
@@ -93,10 +93,10 @@
       - columnheader "Qty"
       - columnheader "Price"
   - rowgroup:
-    - row "Consolidated annual report — East region appendix and detailed tables for every team 2 48,000.00 ¤":
+    - row "Consolidated annual report — East region appendix and detailed tables for every team 2 ¤48,000.00":
       - cell "Consolidated annual report — East region appendix and detailed tables for every team"
       - cell "2"
-      - cell "48,000.00 ¤"
+      - cell "¤48,000.00"
     - row "Data export 1 ¤6,250.00":
       - cell "Data export"
       - cell "1"

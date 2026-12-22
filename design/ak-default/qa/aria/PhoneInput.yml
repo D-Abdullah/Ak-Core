@@ -14,7 +14,7 @@
   - text: رقم تطبيق المراسلة
   - 'button "الدولة: دولة المثال أ +00"': XA +00
   - textbox "رقم تطبيق المراسلة" [invalid]: 000 000
-  - paragraph: رقم الجوال في دولة المثال أ 10 أرقام بعد +00 (مثل 000 000 0000)
+  - paragraph: "أكمل الرقم: 10 أرقام بعد +00 (مثل 000 000 0000)"
 - region "English":
   - paragraph: Phone input
   - text: Mobile number
@@ -31,4 +31,4 @@
   - text: Messaging app number
   - 'button "Country: Example country A +00"': XA +00
   - textbox "Messaging app number" [invalid]: 000 000
-  - paragraph: A mobile number in Example country A has 10 digits after +00 (like 000 000 0000)
+  - paragraph: "Complete the number: 10 digits after +00 (like 000 000 0000)"

@@ -1,0 +1,14 @@
+PASS R2-P3-03 LTR: the short stroke of the check mark is on the left
+PASS R2-P3-07 LTR, width 160, font scale 1.0: spinner and text inside the padding, 8 apart, centred (text 98.0 wide, 160.0 high)
+PASS R2-P3-07 LTR, width 220, font scale 1.0: spinner and text inside the padding, 8 apart, centred (text 125.0 wide, 80.0 high)
+PASS R2-P3-07 LTR, width 220, font scale 2.0: spinner and text inside the padding, 8 apart, centred (text 120.0 wide, 320.0 high)
+PASS R2-P3-07 LTR, width 600, font scale 1.0: spinner and text inside the padding, 8 apart, centred (text 515.0 wide, 20.0 high)
+PASS R2-P3-07 LTR, width 600, font scale 2.0: spinner and text inside the padding, 8 apart, centred (text 510.0 wide, 80.0 high)
+PASS R2-P3-03 RTL: the short stroke of the check mark is on the left
+PASS R2-P3-07 RTL, width 160, font scale 1.0: spinner and text inside the padding, 8 apart, centred (text 98.0 wide, 160.0 high)
+PASS R2-P3-07 RTL, width 220, font scale 1.0: spinner and text inside the padding, 8 apart, centred (text 125.0 wide, 80.0 high)
+PASS R2-P3-07 RTL, width 220, font scale 2.0: spinner and text inside the padding, 8 apart, centred (text 120.0 wide, 320.0 high)
+PASS R2-P3-07 RTL, width 600, font scale 1.0: spinner and text inside the padding, 8 apart, centred (text 515.0 wide, 20.0 high)
+PASS R2-P3-07 RTL, width 600, font scale 2.0: spinner and text inside the padding, 8 apart, centred (text 510.0 wide, 80.0 high)
+failed: 0
+exit code 0

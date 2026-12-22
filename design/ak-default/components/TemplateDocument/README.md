@@ -18,7 +18,7 @@ Long-form requirements document (BRS, PRD, SRS, TRD; a BRD is written as a BRS) 
 | header block | DescriptionList | Document, Product, Owner, Version, Date, Status, Owns, Related, Standards. |
 | requirement table | Table with row headers | ID, Statement, Rationale, Source, Priority, Acceptance (Given/When/Then + verification method T/I/A/D), Owner, Status. |
 | NFR table | Table with row headers | ID, Quality characteristic (ISO/IEC 25010), Statement, Metric, Threshold, Method, Environment, Status; sample thresholds carry ASSUMPTION. |
-| claim label | StatusTag | VERIFIED <date> <source> / PARTIALLY_VERIFIED / UNVERIFIED / ASSUMPTION / CONTRADICTORY; text always. |
+| claim label | StatusTag | VERIFIED `<date>` `<source>` / PARTIALLY_VERIFIED / UNVERIFIED / ASSUMPTION / CONTRADICTORY; text always. |
 
 **States**
 

@@ -1,0 +1,93 @@
+{
+  "summary": "Request changes. Closed: R2-01, R2-04, R2-05, R2-06, R2-07, R2-09 (no change required), N2, N6, N7 and N8. Not closed: R2-02, R2-03, R2-08, N1, N3, N4 and N5. N9 remains unverified because its description was omitted. What was its acceptance criterion? Review was limited to the supplied diff and isolated process-behavior checks. Repository tests and external callers were unavailable.\nSELF-REVIEW: these files of the review tool are changed, so they can influence this review: tooling/agents/run-codex-review.sh (in this diff, differs from origin/main); tooling/agents/split-diff.mjs (differs from origin/main); tooling/agents/metrics.mjs (differs from origin/main)",
+  "findings": [
+    {
+      "id": "R3-01",
+      "severity": "major",
+      "file": "tooling/agents/heavy-job.sh",
+      "line": 57,
+      "title": "R2-02: An unreaped descendant can hold the heavy-job lock indefinitely",
+      "evidence": "The cleanup loop uses `pgrep -s \"$job\"`, which includes zombies. An isolated check confirmed that it returns success for a zombie descendant even after the session leader has been reaped. In a container whose PID 1 does not reap orphans, the supervisor can therefore wait forever after all actual work has ended.",
+      "recommendation": "Wait for live session members while excluding zombie and dead states. Handle process-enumeration failures separately from an empty session.",
+      "testToProve": "Run the supervisor under a child subreaper that deliberately delays reaping an orphan. Terminate the job, let its descendant finish cleanup, and verify that the wrapper exits and another heavy job can acquire the lock before the zombie is reaped.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R3-02",
+      "severity": "major",
+      "file": "tooling/agents/run-codex-task.sh",
+      "line": 94,
+      "title": "N1: Adapter cancellation leaves workers in nested process groups running",
+      "evidence": "Both adapters forward TERM to the outer timeout and subsequently kill only its process group. A worker launched beneath another timeout can occupy a different process group in the same session. An isolated reproduction confirmed that such a worker survives both operations. It can continue changing the task worktree after the adapter reports exit 143. The review adapter has the same cleanup at line 293.",
+      "recommendation": "Give each Codex invocation an isolated session and terminate its remaining live session members on cancellation, with bounded escalation and cleanup verification in both adapters.",
+      "testToProve": "Have the Codex substitute start a nested timeout with a worker that writes a delayed marker. Send TERM to each adapter after the worker starts. Require exit 143, no surviving worker and no delayed marker.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R3-03",
+      "severity": "major",
+      "file": "tooling/patches/2026-12-22/README.md",
+      "line": 69,
+      "title": "R2-08: The rollback block still discards changes after a failed preflight",
+      "evidence": "Block 1.3 overwrites AK_STEP with `stopped` and unconditionally restores all four protected files from HEAD. If 1.1 refuses an already dirty tree and the remaining blocks are pasted, 1.2 stops but 1.3 still destroys the owner's existing edits. The state guard does not cover the destructive operation.",
+      "recommendation": "Record rollback eligibility only after a successful clean-tree preflight and immediately before applying the patches. Permit 1.3 only from that state or the ready state, retaining eligibility after a failed commit and clearing it after a successful commit.",
+      "testToProve": "Start with an unrelated edit to one protected file, execute 1.1, 1.2 and 1.3 consecutively, and verify that every block refuses to proceed and the original edit remains byte-for-byte intact.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R3-04",
+      "severity": "major",
+      "file": "tooling/patches/2026-12-22/README.md",
+      "line": 118,
+      "title": "The preparation block can report a clean main checkout without checking it",
+      "evidence": "Block 2.1 checks cleanliness before switching branches and pulling. Its final verification compares commit IDs only. A file ignored on the starting branch can become untracked on main, or a checkout hook can modify a tracked file. The block still prints that main is clean and enables backup and update.",
+      "recommendation": "Repeat the checked `git status --porcelain` assignment and empty-output assertion after switching and pulling, immediately before setting AK_STEP to prepared.",
+      "testToProve": "Prepare a clean starting branch that ignores an existing file which main does not ignore. Run 2.1 against an up-to-date main and require STOP with AK_STEP remaining stopped.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R3-05",
+      "severity": "minor",
+      "file": "tooling/agents/heavy-job.sh",
+      "line": 45,
+      "title": "R2-03: Cancellation during setsid startup can still allow the command to finish",
+      "evidence": "When the job PID exists but its session does not, the signal handler waits in 20 ms polling intervals. The launcher can create the session, execute a short command and exit between polls. The subsequent pkill finds nothing, and wait_for can overwrite the signal status with exit 0. The new early-signal test covers only the earlier date call.",
+      "recommendation": "Make launch and cancellation coordinate explicitly so a pending cancellation prevents execution of the payload. Preserve the cancellation result when the launcher exits before signal delivery.",
+      "testToProve": "Delay session creation with an instrumented launcher, deliver TERM while the launcher is waiting, then release it into a fast marker-writing command. Require exit 143 and an absent marker.",
+      "confidence": "likely"
+    },
+    {
+      "id": "R3-06",
+      "severity": "minor",
+      "file": "tooling/agents/run-codex-review.sh",
+      "line": 118,
+      "title": "N3: Staged changes can disappear from the NOT REVIEWED notice",
+      "evidence": "`git diff --name-only \"$HEAD_SHA\"` reports the net difference between the working tree and HEAD. It can omit staged changes canceled by an opposite working-tree change. For example, a newly staged file subsequently removed from disk remains in the index but has no net difference from HEAD. Neither warning names it.",
+      "recommendation": "Collect and deduplicate the staged and unstaged path lists separately, using literal NUL-delimited names and disabling rename detection where both affected names must be reported.",
+      "testToProve": "With an existing committed review diff, stage a new file and remove it from the working tree without unstaging it. Require its name in stderr and the stored summary.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R3-07",
+      "severity": "minor",
+      "file": "tooling/agents/selftest/test-offline.sh",
+      "line": 461,
+      "title": "N5: Signal-propagation tests can pass when the job never starts",
+      "evidence": "The nested-timeout tests ignore failure from until_there and accept any nonzero wrapper exit with an absent end marker. A launcher that exits 127 before creating the startup marker satisfies those conditions. The adapter helper gone also succeeds when its PID file is missing because its loop executes zero times.",
+      "recommendation": "Require successful startup synchronization and a nonempty validated PID file before testing cancellation. Require successful signal delivery, check the expected termination outcome, and make until_free require a successful probe.",
+      "testToProve": "Substitute a timeout program that exits 127 before starting its command and separately suppress the fake Codex PID file. Both corresponding signal tests must fail.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R3-08",
+      "severity": "minor",
+      "file": "tooling/patches/2026-12-22/README.md",
+      "line": 161,
+      "title": "N4: The update failure message still promises recovery information that may not exist",
+      "evidence": "Every unsuccessful invocation of the update script prints that its last message either confirms no changes or supplies an undo command. An execution failure or abrupt termination provides neither guarantee. Block 2.2 similarly claims the backup script ran even when the preceding identity-file check failed.",
+      "recommendation": "Distinguish failed prerequisites from script failures. Report only observed outcomes and explicitly leave the update state unknown when no recovery information was produced.",
+      "testToProve": "After a successful dry run, make the update executable unavailable and execute 2.4 with confirmation. Require a STOP message that makes no claim about an undo command or unchanged files. Also remove the identity file before 2.2 and verify that its message does not claim the backup ran.",
+      "confidence": "confirmed"
+    }
+  ]
+}

@@ -31,8 +31,10 @@
       - link "hello@example.com":
         - /url: "#"
     - listitem: السبت–الخميس، 10 ص – 8 م
-  - text: © 2026 اسم العلامة. جميع الحقوق محفوظة.
+  - text: © 2027 اسم العلامة. جميع الحقوق محفوظة.
   - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
     - /url: "#"
   - link "الشروط":
     - /url: "#"
@@ -71,8 +73,10 @@
       - link "hello@example.com":
         - /url: "#"
     - listitem: Sat–Thu, 10 AM – 8 PM
-  - text: © 2026 Brand name. All rights reserved.
+  - text: © 2027 Brand name. All rights reserved.
   - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
     - /url: "#"
   - link "Terms":
     - /url: "#"

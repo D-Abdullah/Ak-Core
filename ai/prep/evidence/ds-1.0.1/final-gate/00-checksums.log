@@ -1,0 +1,4 @@
+# 2026-12-22T07:59:25Z step=00-checksums dir=~/projects/AK-Core/.claude/worktrees/fix-1.0.1
+$ tooling/validators/ds-checksums.sh --check
+SHA256SUMS OK: 541 files
+exit=0

@@ -16,7 +16,7 @@ Library-neutral chart rules and SVG references (DS-33): data-viz tokens, hairlin
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <figure> + <figcaption> |  | Title. |
+| `<figure>` + `<figcaption>` |  | Title. |
 | svg role="img" aria-labelledby/-describedby |  | Name + one-sentence finding. |
 | "Show as table" | button | Same data as a table. |
 

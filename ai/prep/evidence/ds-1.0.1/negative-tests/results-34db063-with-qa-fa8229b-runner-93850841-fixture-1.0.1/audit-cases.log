@@ -1,0 +1,171 @@
+PASS base    the bare fixture page has no finding
+         exit 0, 0 finding(s)
+PASS P2-05b  a rating option of 44 x 44 px inside APP
+         exit 1, 21 finding(s), app-control-size @320px@default: label "1" 44x44
+PASS P2-06b  a compact button on mobile Web that has no --ak-hit
+         exit 1, 6 finding(s), touch-target-size @390px@default: button.ak-btn "Save all" 75.2x32
+PASS P2-11a  a listed card loses its preview
+         exit 2, 0 finding(s), qa/run.ts: the cards do not match the release inventory: listed in qa/cards.json but without components/<Card>/preview.html: Divider
+PASS P2-11b  a preview that is not listed
+         exit 2, 0 finding(s), qa/run.ts: the cards do not match the release inventory: with a preview but not listed in qa/cards.json: Extra
+PASS P2-11c  an ARIA baseline without a card
+         exit 2, 0 finding(s), qa/run.ts: the cards do not match the release inventory: with an ARIA baseline but not listed in qa/cards.json: Gone
+PASS P2-12   an active low-contrast label replaces a disabled sample, the count stays 4
+         exit 1, 6 finding(s), color-contrast @light: 4 node(s): section[data-ak-variant="light"] > .surface > .t4 "color-text-disabled — not for information" [not a control] #a39d98 on #fefcfb | section[data-ak-variant="light"] > .actions > .b-dis.btn "Disabled" [not a control] #a39d98 on #f3efec | section[
+PASS P2-13a  a wide control overflows in place of a removed specimen row
+         exit 1, 8 finding(s), horizontal-scroll @320px@default: scrollWidth 560; marker, row, wide-control
+PASS P2-13b  an accepted specimen row grows by 400 px
+         exit 1, 8 finding(s), horizontal-scroll @320px@default: scrollWidth 817; marker, row
+PASS P2-14   a 20 x 20 px button with free space around it
+         exit 1, 10 finding(s), target-size @320px@default: button "Small" 20x20
+PASS P2-15a  the touch target token is 0px
+         exit 1, 13 finding(s), density-platform @1280px: token --size-target-touch: "0px", expected a px value of at least 44
+PASS P2-15b  the touch density height token is missing
+         exit 1, 34 finding(s), density-platform @1280px: token --density-control-height-touch: "", expected a px value of at least 48
+PASS P2-16a  a 10 px slider thumb below the fold
+         exit 1, 21 finding(s), touch-target-size @320px@touch: input "Minimum" thumb 10x10 | input "Maximum" thumb 10x10
+PASS P2-16b  a slider whose thumbs are covered
+         exit 1, 21 finding(s), range-thumb-not-hit @320px@default: input "Minimum" | input "Maximum"
+PASS P2-17   two 44 px buttons that overlap inside one parent
+         exit 1, 21 finding(s), target-overlap @320px@default: button.ak-btn "First" / button.ak-btn "Second"
+PASS P2-17b  a button group whose neighbours share their border line
+         exit 0, 0 finding(s)
+PASS P2-17c  a button group whose neighbours overlap by 8 px
+         exit 1, 21 finding(s), target-overlap @320px@default: button.ak-btn "First" / button.ak-btn "Second"
+PASS P2-18   a hover colour at 4.497:1
+         exit 1, 2 finding(s), hover-contrast @light: Rounded 4.496:1
+PASS P2-19a  SVG text on an 80 % black layer
+         exit 1, 3 finding(s), svg-text-contrast @light: svg text "Total" 1.803
+PASS P2-19b  SVG text with fill-opacity 0.7 (5.7:1 when it is applied once)
+         exit 0, 0 finding(s)
+PASS P2-20   a button under a transparent layer
+         exit 1, 1 finding(s), state-not-measured @light: button "Covered": hover failed, <div></div> intercepts pointer events
+PASS P2-21a  Tab cycles between two buttons, the last one is never reached
+         exit 1, 6 finding(s), focus-trap @light: Tab returned to Two, which is not the first stop: focus cycles inside the page
+PASS P2-21b  focus wraps to the first stop before the last control
+         exit 1, 3 finding(s), focus-stop-unreached @light: Three
+PASS P2-22   a pressed and disabled button that shows only "pressed" in forced colours
+         exit 1, 1 finding(s), state-not-visible @forced-colors: disabled: Bold (0 px at >= 1.1:1)
+PASS P2-23   a script error 1.2 s after load
+         exit 1, 2 finding(s), page-error @light 1280px@default: Error: late failure
+PASS P2-24a  --compare with a folder that does not exist
+         exit 2, 0 finding(s), qa/run.ts: --compare: no folder ../no-such-folder
+PASS P2-24b  --compare with one baseline image missing
+         exit 2, 0 finding(s), qa/run.ts: --compare: 1 baseline image(s) cannot be used: Divider-dark-1280.png (missing or unreadable)
+PASS P2-24c  --compare with the output folder
+         exit 2, 0 finding(s), qa/run.ts: --compare must not be the output folder qa/visual
+PASS P2-24d  --compare with a good baseline of the same page
+         exit 0, 0 finding(s)
+PASS P2-25a  the grid loses its scroll padding in compact RTL only
+         exit 1, 9 finding(s), frozen-column-overlap @480px@compact@rtl: ليلى حسن under frozen column by 49px | Layla Hassan under frozen column by 86px
+PASS P2-25b  no column is frozen any more
+         exit 1, 2 finding(s), frozen-column-not-measured @320-800px@default: no cell beside a frozen column was measured at any width
+PASS P2-26a  a cut label inside a nested span, without a title
+         exit 1, 7 finding(s), text-clipped @320px@default: ellipsis without the full text in a title: DIV
+PASS P2-26b  the same label with its full text in a title
+         exit 0, 0 finding(s)
+PASS A-05a   a 16 px control with a fallback role list and no tabindex
+         exit 1, 10 finding(s), target-size @320px@default: span "On" 16x16
+PASS A-05b   a 16 px selectable native table row without a role
+         exit 1, 10 finding(s), target-size @320px@default: tr "Contract" 270x16
+PASS A-06    a 16 px tree row behind a hidden description
+         exit 1, 21 finding(s), touch-target-size @320px@touch: div.ak-treeitem__row "Reports" 270x16
+PASS R2-01a  a 46 px field action inside APP
+         exit 1, 21 finding(s), app-control-size @320px@default: button.ak-control__action "Clear" 46x46
+PASS R2-01b  a 46 px calendar day inside APP, in a calendar with room for 48 px
+         exit 1, 21 finding(s), app-control-size @640px@default: button.ak-cal__day "1" 46x46
+PASS R2-01c  a 46 px slider thumb inside APP
+         exit 1, 21 finding(s), app-control-size @320px@default: input "Minimum" thumb 47x46 | input "Maximum" thumb 47x46
+PASS R2-01d  days of full height and full column width in a calendar too narrow for 7 x 48 px
+         exit 0, 0 finding(s)
+PASS R2-01e  the same narrow calendar with days 45 px high
+         exit 1, 21 finding(s), app-control-size @320px@default: button.ak-cal__day "1" 41.4x45 | button.ak-cal__day "2" 41.4x45 | button.ak-cal__day "3" 41.4x45 | button.ak-cal__day "4" 41.4x45 | button.ak-cal__day "5" 41.4x45 | button.ak-cal__day "6" 41.4x45 | button.ak-cal__day "7" 41.4x45
+PASS R2-01f  a 30 px button at 320 px in a touch context
+         exit 1, 1 finding(s), touch-target-size @320px@touch: button.fx-n "Narrow" 96x30
+PASS R2-02a  a 12 px button whose ::after is cut by its own overflow
+         exit 1, 17 finding(s), target-size @320px@default: button.fx-c "Clipped" 12x12
+PASS R2-02b  a 12 px button whose ::after is covered by its neighbour
+         exit 1, 10 finding(s), target-size @320px@default: button.fx-c "Covered" 12x12
+PASS R2-02c  a 12 px button whose ::after really takes the pointer over 52 px
+         exit 0, 0 finding(s)
+PASS R2-03   a 16 px button that exists only on wide pages with a fine pointer
+         exit 1, 4 finding(s), target-size @1280px@default: button.fx-w "Wide" 16x16
+PASS R2-04   a demo focus state that changes white to #f8f8f8 only
+         exit 1, 2 finding(s), focus-low-contrast @light: Demo (demo state paints no ring; 0 px at >= 3:1)
+PASS R2-05a  a white icon on white whose SVG title is black
+         exit 1, 2 finding(s), hover-contrast @light: Save (icon) 1.000:1
+PASS R2-05b  the second shape of an icon is white on white
+         exit 1, 2 finding(s), hover-contrast @light: Open (icon) 1.000:1
+PASS R2-05c  a symbol of one letter at 1.2:1, which axe leaves undecided
+         exit 1, 2 finding(s), undecided-contrast @light: span "x" 1.225:1
+PASS R2-06a  a 150 ms entrance that ends before the page settles
+         exit 1, 1 finding(s), reduced-motion @light: fx-enter 150ms on .fx-in2 (observed)
+PASS R2-06b  a dialog that slides in when it is opened
+         exit 1, 1 finding(s), reduced-motion @light: fx-slide 120ms on .fx-dlg (observed)
+PASS R2-06c  element.animate() moves a box for 100 ms
+         exit 1, 1 finding(s), reduced-motion @light: script animation 100ms on p (observed)
+PASS R2-07a  the class of the grid is written with single quotes and no column is frozen
+         exit 1, 2 finding(s), frozen-column-not-measured @320-800px@default: no cell beside a frozen column was measured at any width
+PASS R2-07b  the grid of a mandatory grid card lost its class
+         exit 1, 8 finding(s), frozen-column-not-measured @320-800px@default: no cell beside a frozen column was measured at any width
+PASS R2-08a  an open combobox whose active option is hidden
+         exit 1, 3 finding(s), active-descendant-cue @light: #fx-opt is the active descendant of a visible combobox but is not rendered
+PASS R2-08b  the same combobox with a visible active option
+         exit 0, 0 finding(s)
+PASS R2-09a  the Arabic panel is gone, only an English text marked as Arabic is left
+         exit 1, 1 finding(s), rtl-panel-missing @light: no visible .pv-panel in Arabic, right to left, with Arabic text: the card must show its Arabic RTL rendering
+PASS R2-09b  the Arabic panel keeps its title but not the component
+         exit 1, 1 finding(s), rtl-panel-missing @light: the Arabic panel renders 16 component instance(s), the English panel 17, or not the same ones: the card must show its Arabic RTL rendering
+PASS R2-09c  the component in the Arabic panel speaks English
+         exit 1, 1 finding(s), rtl-panel-missing @light: the Arabic component instances hold no Arabic: the card must show its Arabic RTL rendering
+PASS R2-10a  the disabled sample becomes a control that works
+         exit 1, 6 finding(s), color-contrast @light: 4 node(s): section[data-ak-variant="light"] > .surface > .t4 "color-text-disabled — not for information" [not a control] #a39d98 on #fefcfb | section[data-ak-variant="light"] > .actions > .b-dis.btn[onclick="void 0"] "Disabled" [enabled control] #a39d98 o
+PASS R2-10b  the disabled sample becomes light grey on white
+         exit 1, 6 finding(s), color-contrast @light: 4 node(s): section[data-ak-variant="light"] > .surface > .t4 "color-text-disabled — not for information" [not a control] #a39d98 on #fefcfb | section[data-ak-variant="light"] > .actions > .b-dis.btn "Disabled" [not a control] #dddddd on #ffffff | section[
+PASS R2-10c  an accepted contrast entry that gives a pattern in place of a colour
+         exit 2, 0 finding(s), qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes and a detail pattern (^…$ for the first two); horizontal-scroll needs maxWidth; color-contrast needs the state and the exact colours of each node:
+PASS R2-11   text cut in a hand-written card, which has no panels
+         exit 1, 18 finding(s), text-clipped @320px@default: text cut without ellipsis: fx-cut
+PASS R2-12a  text over a gradient that ends close to its own colour; axe leaves it undecided
+         exit 1, 2 finding(s), undecided-contrast @light: span "Total amount" 1.564:1 over a background image
+PASS R2-12b  black text over a light gradient
+         exit 0, 0 finding(s)
+PASS B2-04   a disabled toggle with a clear disabled cue and a pressed cue of 2.2:1 in forced colours
+         exit 1, 1 finding(s), state-not-visible @forced-colors: pressed: Bold (0 px at >= 3:1)
+PASS B2-05a  a native 44 x 44 px button without a component class inside APP
+         exit 1, 21 finding(s), app-control-size @320px@default: button "Close" 44x44
+PASS B2-05b  the same size as a role=button
+         exit 1, 21 finding(s), app-control-size @320px@default: div.fx-b "Close" 44x44
+PASS B2-06a  a 20 px button that cuts its own ::before of 12 px on each side
+         exit 1, 31 finding(s), target-size @320px@default: button.fx-c "Cut" 20x20
+PASS B2-06b  the same button without the clipping
+         exit 0, 0 finding(s)
+PASS B2-07   two unrelated buttons that overlap by a transparent border of 8 px
+         exit 1, 21 finding(s), target-overlap @320px@default: button.fx-j "First" / button.fx-j "Second"
+PASS B2-08a  single-quoted grid classes and no frozen column: a finding in each density and direction
+         exit 1, 6 finding(s), frozen-column-not-measured @320-800px@default: no cell beside a frozen column was measured at any width
+PASS B2-08b  only the Arabic grid loses its frozen column
+         exit 1, 2 finding(s), frozen-column-not-measured @320-800px@default: grid 1 (ar) scrolls, but no cell beside a frozen column was measured in it at any width
+PASS B2-09   a layer that appears on hover takes the press
+         exit 1, 1 finding(s), state-not-measured @light: button "Pay": the press did not reach it (pressed)
+PASS B2-11a  --compare with a baseline image that is a hard link to the output image
+         exit 2, 0 finding(s), qa/run.ts: --compare: 1 baseline image(s) cannot be used: Divider-dark-1280.png (is the output file qa/visual/Divider-dark-1280.png)
+PASS B2-11b  the same across two names, on a page that changed: the baseline keeps its bytes
+         exit 2, 0 finding(s), qa/run.ts: --compare: 1 baseline image(s) cannot be used: Divider-light-1280.png (is the output file qa/visual/Divider-light-390.png)
+PASS B2-13a  a cut label in two spans with a space between them, its full text in a title
+         exit 0, 0 finding(s)
+PASS B2-13b  the same label without the title
+         exit 1, 7 finding(s), text-clipped @320px@default: ellipsis without the full text in a title: DIV
+PASS R2-G1a  a swipe row wider than its list again: the end of the row is cut (four accepted entries hid this)
+         exit 1, 17 finding(s), clipped-content @320px@default: ak-swipe body-md | ak-swipe body-md | ak-swipe body-md | ak-swipe body-md
+PASS R2-G1b  the open swipe row loses its start padding: the name is cut at the start of the row
+         exit 1, 7 finding(s), clipped-content @320px@default: ak-swipe body-md | ak-swipe body-md
+PASS R2-G1c  a fixed label outside of a static clipping box, which does not clip it
+         exit 0, 0 finding(s)
+PASS R2-G1d  the same box with position: relative and an absolute label past its start
+         exit 1, 7 finding(s), clipped-content @320px@default: DIV
+PASS P2-27a  AXE_PATH points to a script that never reports
+         exit 1, 2 finding(s), image-alt @light: 1 node(s): img ""
+PASS P2-27b  the installed axe.min.js was changed
+         exit 2, 0 finding(s), qa/run.ts: axe-core is 4.10.3 (sha256 f0a2331d55e8f45e842379b91878565cd6c41b13554214af4fc5702a7685b90a), expected 4.10.3 (sha256 880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb); run npm ci
+NEGATIVE TESTS OK

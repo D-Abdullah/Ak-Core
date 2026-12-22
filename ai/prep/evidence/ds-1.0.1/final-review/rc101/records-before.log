@@ -1,0 +1,19 @@
+# 2026-12-22T02:05:53Z node=v24.23.0 node records-check.mjs <28f804f>
+FAIL RC101-03 the rows under PD-037 are exactly the 41 that the owner named, all OPEN (got [253])
+FAIL RC101-03 no row gives the reading of the writer in place of a decision (got [253,254,255])
+FAIL RC101-03 PRB-DS-253 is fixed in 1.0.1 (got {"n":253,"severity":"major","status":"OPEN","owner":"No (same kind as PD-037)","next":"WP4 validators and review tools. Verify, fix with a negative test that is red before and green after, or reject with evidence"})
+FAIL RC101-03 the work packages of the task have the counts of the rows (got {"rows":{"1":21,"2":14,"3":4,"4":2},"task":"| Task | Plan task A4.3, first batch of AK Default 2.0 (gates before new cards are built on them), in four work packages: WP1 build gates (21), WP2 QA runner (14), WP3 test harness and proofs (4), WP4 validators and review tools (3) |"})
+PASS RC101-03 summary table: open and total of the design-system rows are the counts of the rows
+PASS RC101-03 summary table: each total is the sum of its column
+PASS RC101-03 the lines under the table have the same numbers
+FAIL RC101-03 the heading of section 4.2 has the number of its rows (got {"heading":"### 4.2 AK Default DS (61)","inFour":64})
+FAIL RC101-03 PROBLEM-REGISTER.md: 41 findings are deferred, nowhere 42, and no range that takes in PRB-DS-253 (got "02, re-checked 2026-12-18); AK Default: 42 findings on checks and tools")
+FAIL RC101-03 qa-report.md: 41 findings are deferred, nowhere 42, and no range that takes in PRB-DS-253 (got "or included (PD-031, amended by PD-037: 42 findings on checks and tools stay open until the")
+FAIL RC101-03 governance.md: 41 findings are deferred, nowhere 42, and no range that takes in PRB-DS-253 (got "he product (PD-031, amended by PD-037). 42 findings on build gates, the QA runner and tools")
+FAIL RC101-03 the triage names the decision of the owner, not a reading of the writer (got undefined)
+FAIL RC101-06 F3 is pending: no final gate has passed with the result that is in qa/results/latest.json (got ["F3","minor","Fixed with the gate","`qa/results/latest.json` is replaced by the result of the final gate, after it"])
+FAIL RC101-06 the totals of the triage are the counts of its rows (got {"fixed":25,"limit":4,"rejected":4,"register":4})
+FAIL RC101-06 the QA report has the same totals and does not count F3 as fixed (got "| Final review of the whole change, 2026-12-22 | A fresh reviewer and a second model: 37 findings. 25 are fixed, 4 are documented limits (a scrolling dialog body, the narrowest NumberStepper, two points of Angular before hydration), 4 are in the register (3 new: PRB-DS-253 to 255), 4 are rejected wi")
+FAIL RC101-06 the QA report does not say that latest.json is the result of the gate already (got undefined)
+failed: 13
+exit=1

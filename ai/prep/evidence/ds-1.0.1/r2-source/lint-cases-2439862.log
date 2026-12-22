@@ -1,0 +1,309 @@
+PASS twoGradAngles          want=fail got=fail  t.css:1 gradient angle 90deg runs left/right in background-image (needs an RTL twin, or is symmetric: say so with ak-lint: physical)
+PASS radialAtPct            want=fail got=fail  t.css:1 gradient centre "at 20% 50%" is a left/right position in background-image (use center, or an RTL twin)
+PASS conicAtPct             want=fail got=fail  t.css:1 gradient centre "at 25% 50%" is a left/right position in background-image (use center, or an RTL twin)
+PASS radialAtCenter         want=ok got=ok
+PASS posVarLen              want=fail got=fail  t.css:1 horizontal position var(--space-8) in background-position is a left offset (use center, or an RTL twin)
+PASS bgShorthandPct         want=fail got=fail  t.css:1 horizontal position 20% in the background shorthand is a left offset (use center, or an RTL twin)
+PASS bgShorthandCenter      want=ok got=ok
+PASS bgShorthandVarAfterUrl want=fail got=fail  t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)
+PASS maskShorthandVarAfterGrad want=fail got=fail  t.css:1 horizontal position var(--space-8) in the mask shorthand is a left offset (use center, or an RTL twin)
+PASS bgShorthandVarNextToPos want=fail got=fail  t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)
+PASS bgShorthandVarColourFirst want=ok got=ok
+PASS bgShorthandVarColourOnly want=ok got=ok
+PASS shadowColourFirstY     want=ok got=ok
+PASS shadowColourFirstX     want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS boxShadowX             want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS boxShadowXTwin         want=ok got=ok
+PASS textShadowX            want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS dropShadowX            want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS shadowY                want=ok got=ok
+PASS cursorEW               want=fail got=fail  t.css:1 cursor e-resize points left/right (use ew-resize or col-resize, or an RTL twin)
+PASS cursorNW               want=fail got=fail  t.css:1 cursor nw-resize points left/right (use ew-resize or col-resize, or an RTL twin)
+PASS cursorColResize        want=ok got=ok
+PASS containerCh            want=fail got=fail  t.css:1 raw breakpoint in @container (use {bp-*} placeholders)
+PASS containerVw            want=fail got=fail  t.css:1 raw breakpoint in @container (use {bp-*} placeholders)
+PASS mediaCqi               want=fail got=fail  t.css:1 raw breakpoint in @media (use {bp-*} placeholders)
+PASS containerPlaceholder   want=ok got=ok
+PASS maskPosVar             want=fail got=fail  t.css:1 horizontal position var(--space-8) in mask-position is a left offset (use center, or an RTL twin)
+PASS positionTop            want=ok got=ok
+PASS gradToLeft             want=fail got=fail  t.css:1 gradient direction to/at left|right in mask-image (needs an RTL twin or a logical layout)
+PASS gradAngle90            want=fail got=fail  t.css:1 gradient angle 90deg runs left/right in background-image (needs an RTL twin, or is symmetric: say so with ak-lint: physical)
+PASS gradAngle180           want=ok got=ok
+PASS pctPosition            want=fail got=fail  t.css:1 horizontal position 20% in background-position is a left offset (use center, or an RTL twin)
+PASS clipPathInset          want=fail got=fail  t.css:1 clip-path inset() with different left and right sides
+PASS anchorLeft             want=fail got=fail  t.css:1 anchor(left|right) (use inside/outside, start/end)
+PASS positionAreaLeft       want=fail got=fail  t.css:1 position-area left/right keyword (use inline-start/end)
+PASS containerPx            want=fail got=fail  t.css:1 raw breakpoint in @container (use {bp-*} placeholders)
+PASS translateCalc          want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS twinPrefix             want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-swipe__row)
+PASS twinWhole              want=ok got=ok
+PASS insetShorthand         want=fail got=fail  t.css:1 4-value inset with different left and right sides (use the -inline / -block longhands)
+PASS physNoReason           want=fail got=fail  t.css:1 ak-lint: physical comment without a reason (a word of 3+ letters) || t.css:1 physical left/right property (use inline-start/end)
+PASS physShortReason        want=fail got=fail  t.css:1 ak-lint: physical comment without a reason (a word of 3+ letters) || t.css:1 physical left/right property (use inline-start/end)
+PASS physOnNothing          want=fail got=fail  t.css:1 ak-lint: physical comment exempts nothing in this declaration (it binds to the declaration it follows on the same line)
+PASS physNextLine           want=fail got=fail  t.css:1 physical left/right property (use inline-start/end) || t.css:2 ak-lint: physical comment does not directly follow a declaration on the same line
+PASS physWithReason         want=ok got=ok
+PASS borderInlineOK         want=ok got=ok
+PASS bgGradThenColourVar    want=ok got=ok
+PASS bgUrlRepeatVarVar      want=fail got=fail  t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)
+PASS bgUrlFixedVarPos       want=fail got=fail  t.css:1 horizontal position var(--space-8) in the background shorthand is a left offset (use center, or an RTL twin)
+PASS shadowTintVarFirstY    want=ok got=ok
+PASS shadowTintVarFirstX    want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS shadowLenVarFirstX     want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS domain:ar-0            want=fail got=fail  c.html:1: domain term "يحجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-1            want=fail got=fail  c.html:1: domain term "نحجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-2            want=fail got=fail  c.html:1: domain term "ساحجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-3            want=fail got=fail  c.html:1: domain term "وبالحجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-4            want=fail got=fail  c.html:1: domain term "حجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-5            want=fail got=fail  c.html:1: domain term "حجز" (حجز) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-6            want=fail got=fail  c.html:1: domain term "قاعة" (قاعة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-7            want=fail got=fail  c.html:1: domain term "مناسبة" (مناسبة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-8            want=fail got=fail  c.html:1: domain term "الاسكندرية" (الاسكندرية) — sample content must be domain-free (foundations/09-sample-data.md) || c.html:1: domain term "الاسكندرية" (اسكندرية) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-9            want=fail got=fail  c.html:1: domain term "بالاسكندرية" (الاسكندرية) — sample content must be domain-free (foundations/09-sample-data.md) || c.html:1: domain term "بالاسكندرية" (اسكندرية) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-10           want=fail got=fail  c.html:1: domain term "الجيزة" (الجيزة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-11           want=fail got=fail  c.html:1: domain term "للقاهرة" (القاهرة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-12           want=fail got=fail  c.html:1: domain term "ج.م" (ج.م) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-13           want=fail got=fail  c.html:1: domain term "ج م." (ج.م) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-14           want=fail got=fail  c.html:1: domain term "السعة" (سعة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-15           want=fail got=fail  c.html:1: domain term "بسعة" (سعة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-16           want=fail got=fail  c.html:1: domain term "التوفر" (التوفر) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-17           want=fail got=fail  c.html:1: domain term "للوحدة" (للوحدة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-18           want=fail got=fail  c.html:1: domain term "لكل وحدة" (لكل وحدة) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-19           want=fail got=fail  c.html:1: domain term "تتسع" (تتسع لـ) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-20           want=fail got=fail  c.html:1: domain term "خصص لي مكان" (خصّص لي مكانًا) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-21           want=fail got=fail  c.html:1: domain term "سياسة الالغاء" (سياسة الإلغاء) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-22           want=fail got=fail  c.html:1: domain term "الغاء مجاني" (إلغاء مجاني) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:ar-23           want=fail got=fail  c.html:1: domain term "المصرية" (مصر) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-0            want=fail got=fail  c.html:1: domain term "booking" (booking) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-1            want=fail got=fail  c.html:1: domain term "event" (event) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-2            want=fail got=fail  c.html:1: domain term "booking" (booking) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-3            want=fail got=fail  c.html:1: domain term "book" (book) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-4            want=fail got=fail  c.html:1: domain term "rebook" (rebook) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-5            want=fail got=fail  c.html:1: domain term "reservation" (reservation) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-6            want=fail got=fail  c.html:1: domain term "Reservations" (reservations) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-7            want=fail got=fail  c.html:1: domain term "banquet" (banquet) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-8            want=fail got=fail  c.html:1: domain term "RSVP" (rsvp) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-9            want=fail got=fail  c.html:1: domain term "ceremony" (ceremony) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-10           want=fail got=fail  c.html:1: domain term "attendees" (attendees) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-11           want=fail got=fail  c.html:1: domain term "hospitality" (hospitality) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-12           want=fail got=fail  c.html:1: domain term "Capacity" (capacity) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-13           want=fail got=fail  c.html:1: domain term "availability" (availability) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-14           want=fail got=fail  c.html:1: domain term "Cancellation" (cancellation) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-15           want=fail got=fail  c.html:1: domain term "per unit" (per unit) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-16           want=fail got=fail  c.html:1: domain term "LE" (LE / £E currency) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-17           want=fail got=fail  c.html:1: domain term "LE" (LE / £E currency) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-18           want=fail got=fail  c.html:1: domain term "£E" (LE / £E currency) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-19           want=fail got=fail  c.html:1: domain term "EGP" (egp) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:en-20           want=fail got=fail  c.html:1: domain term "+20" (+20 phone) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:tsEventVariable want=fail got=fail  x.html:1: domain term "event" (event) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:cssPointerEvents want=ok got=ok
+PASS domain:proseNoPointerEvents want=ok got=ok
+PASS domain:ngDollarEvent   want=ok got=ok
+PASS domain:tsEventDot      want=ok got=ok
+PASS domain:tsOutputEvent   want=ok got=ok
+PASS domain:tsKeyboardEvent want=ok got=ok
+PASS domain:bookmark        want=ok got=ok
+PASS domain:rightsReserved  want=ok got=ok
+PASS domain:reserveSpace    want=ok got=ok
+PASS domain:reserve-0       want=fail got=fail  c.html:1: domain term "Reserve a table" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-1       want=fail got=fail  c.html:1: domain term "Reserve your seat" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-2       want=fail got=fail  c.html:1: domain term "reserved the meeting room" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-3       want=fail got=fail  c.html:1: domain term "reserving two quiet corner tables" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-4       want=fail got=fail  c.html:1: domain term "Reserve tables" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-5       want=fail got=fail  c.html:1: domain term "Your table is reserved" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-6       want=fail got=fail  c.html:1: domain term "seats have been reserved" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-7       want=fail got=fail  c.html:1: domain term "Reserve now" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-8       want=fail got=fail  c.html:1: domain term "Reserve online" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-9       want=fail got=fail  c.html:1: domain term "Pre-reserve a spot" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-10      want=fail got=fail  c.html:1: domain term "Reserve" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-11      want=fail got=fail  c.html:1: domain term "Reserved" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserve-12      want=fail got=fail  c.html:1: domain term "Reserve a parking space" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS domain:reserveGeneric-0 want=ok got=ok
+PASS domain:reserveGeneric-1 want=ok got=ok
+PASS domain:reserveGeneric-2 want=ok got=ok
+PASS domain:reserveGeneric-3 want=ok got=ok
+PASS domain:reserveGeneric-4 want=ok got=ok
+PASS domain:reserveGeneric-5 want=ok got=ok
+PASS domain:reserveGeneric-6 want=ok got=ok
+PASS domain:reserveGeneric-7 want=ok got=ok
+PASS domain:arNine          want=ok got=ok
+PASS domain:arProvides      want=ok got=ok
+PASS domain:arExpansion     want=ok got=ok
+PASS domain:arWide          want=ok got=ok
+PASS domain:neutralCopy     want=ok got=ok
+PASS coverageCurrent        want=ok got=ok
+PASS coverageNewRole        want=fail got=fail  contrast coverage: colour role color-new-role has no contrast pair and no exemption (add a pair in source/checks.ts PAIRS or a reasoned CONTRAST_EXEMPT entry)
+PASS coverageUnknownExempt  want=fail got=fail  contrast coverage: exemption for unknown colour role color-gone
+PASS coverageNoReason       want=fail got=fail  contrast coverage: exemption for color-new-role has no reason
+PASS coveragePairedAndExempt want=fail got=fail  contrast coverage: color-text-primary is both paired and exempt
+PASS copyAllowedInOtherRow  want=fail got=fail  a.html:1: banned copy "Refresh" in "Refresh" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyContextOnlyTerm    want=fail got=fail  a.html:1: banned copy "Create" in "Create a request" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyExceptionHere      want=ok got=ok
+PASS copyExceptionOtherCard want=fail got=fail  b.html:1: banned copy "Refresh" in "Refresh" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyExceptionOtherText want=fail got=fail  a.html:1: banned copy "Refresh" in "Refresh the page" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyExceptionSecondPlace want=fail got=fail  source/copy-exceptions.json: a.html "Refresh" in "Refresh": expected 1 place(s) inside .ak-x, found 2
+PASS copyExceptionStale     want=fail got=fail  source/copy-exceptions.json: a.html "Refresh" in "Refresh": stale exception, nothing matches it
+PASS copyExceptionNoReason  want=fail got=fail  source/copy-exceptions.json: a.html "Refresh" in "Refresh": an exception needs a reason
+PASS copyExceptionTwice     want=fail got=fail  source/copy-exceptions.json: a.html "Refresh" in "Refresh": listed twice
+PASS copyInAriaLabel        want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyOkButton           want=fail got=fail  a.html:1: banned copy "OK" in "OK" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyArabic             want=fail got=fail  a.html:1: banned copy "الأكثر طلبًا" in "الأكثر طلبًا" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyNeutral            want=ok got=ok
+PASS twinUnrelatedRule      want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS twinLtrSelector        want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a) || t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for [dir="ltr"] .ak-a)
+PASS twinSameOffset         want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS twinOtherState         want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a[data-open])
+PASS twinNarrowerContext    want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS twinOtherProperty      want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS twinKeyframesSame      want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (@keyframes ak-k-rtl with the negated offsets)
+PASS twinDirPseudo          want=ok got=ok
+PASS twinKeyframes          want=ok got=ok
+PASS canvasInComponentCss   want=fail got=fail  source/components.css: ak-lint: fixed-canvas is only for the foundation artboards in FIXED_CANVAS_FILES (source/checks.ts) || source/components.css:1 raw length/duration 300px || source/components.css:1 raw z-index 5
+PASS canvasNoReason         want=fail got=fail  components/Cover/preview.html: ak-lint: fixed-canvas comment without a reason (a word of 3+ letters) || components/Cover/preview.html:1 raw length/duration 300px
+PASS canvasRem              want=fail got=fail  components/Cover/preview.html:1 raw length/duration 30rem
+PASS canvasCover            want=ok got=ok
+PASS outlineNoneImportant   want=fail got=fail  draws nothing
+PASS outlineZeroSolid       want=fail got=fail  draws nothing
+PASS outlineLonghandNone    want=fail got=fail  draws nothing
+PASS outlineReal            want=ok got=ok
+PASS shadowReal             want=ok got=ok
+PASS exemptPairNoReason     want=fail got=fail  contrast coverage: exempt pair color-new-role on color-bg-canvas has no reasoned CONTRAST_EXEMPT entry for color-new-role || contrast coverage: colour role color-new-role has no contrast pair and no exemption (add a pair in source/checks.ts PAIRS or a reasoned CONTRAST_EXEMPT entry)
+PASS seqRampGood            want=ok got=ok
+PASS seqRampCollapsed       want=fail got=fail  t: sequential step 2 breaks the light-to-dark order || t normal: sequential steps 1↔2 ΔE 0.0 < 5 || t protan: sequential steps 1↔2 ΔE 0.0 < 5 || t deutan: sequential steps 1↔2 ΔE 0.0 < 5 || t tritan: sequential steps 1↔2 ΔE 0.0 < 5 || t: sequential step 3 breaks the light-to-dark order || t normal: sequential steps 2↔3 ΔE 0.0 < 5 || t protan: sequential steps 2↔3 ΔE 0.0 < 5 || t deutan: sequential steps 2↔3 ΔE 0.0 < 5 || t tritan: sequential steps 2↔3 ΔE 0.0 < 5 || t: sequential step 4 breaks the light-to-dark order || t normal: sequential steps 3↔4 ΔE 0.0 < 5 || t protan: sequential steps 3↔4 ΔE 0.0 < 5 || t deutan: sequential steps 3↔4 ΔE 0.0 < 5 || t tritan: sequential steps 3↔4 ΔE 0.0 < 5 || t: sequential step 5 breaks the light-to-dark order || t normal: sequential steps 4↔5 ΔE 0.0 < 5 || t protan: sequential steps 4↔5 ΔE 0.0 < 5 || t deutan: sequential steps 4↔5 ΔE 0.0 < 5 || t tritan: sequential steps 4↔5 ΔE 0.0 < 5 || t: sequential step 6 breaks the light-to-dark order || t normal: sequential steps 5↔6 ΔE 0.0 < 5 || t protan: sequential steps 5↔6 ΔE 0.0 < 5 || t deutan: sequential steps 5↔6 ΔE 0.0 < 5 || t tritan: sequential steps 5↔6 ΔE 0.0 < 5 || t: sequential step 7 breaks the light-to-dark order || t normal: sequential steps 6↔7 ΔE 0.0 < 5 || t protan: sequential steps 6↔7 ΔE 0.0 < 5 || t deutan: sequential steps 6↔7 ΔE 0.0 < 5 || t tritan: sequential steps 6↔7 ΔE 0.0 < 5
+PASS seqRampOrder           want=fail got=fail  t: sequential step 3 breaks the light-to-dark order
+PASS copyExceptionCountZero want=fail got=fail  source/copy-exceptions.json: a.html "Refresh" in "Refresh": count must be a whole number of 1 or more || source/copy-exceptions.json: a.html "Refresh" in "Refresh": stale exception, nothing matches it
+PASS copySingleQuotes       want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyUnquoted           want=fail got=fail  a.html:1: banned copy "Refresh" in "Refresh" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyExceptionOtherRegion want=fail got=fail  a.html:1: banned copy "Refresh" in "Refresh" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json || source/copy-exceptions.json: a.html "Refresh" in "Refresh": stale exception, nothing matches it
+PASS copyExceptionNoRegion  want=fail got=fail  source/copy-exceptions.json: a.html "Refresh" in "Refresh": an exception needs "in", one class of an element around the place || a.html:1: banned copy "Refresh" in "Refresh" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json || source/copy-exceptions.json: a.html "Refresh" in "Refresh": stale exception, nothing matches it
+PASS copySplitByBr          want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copySplitByTag         want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copySpacedEquals       want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copySplitNeutral       want=ok got=ok
+PASS copyArabicPayAlone     want=fail got=fail  a.html:1: banned copy "ادفع" in "ادفع" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyArabicPaySplit     want=fail got=fail  a.html:1: banned copy "ادفع" in "ادفع" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copyArabicPushOther    want=ok got=ok
+PASS reserveSpaceFor-0      want=ok got=ok
+PASS reserveSpaceFor-1      want=ok got=ok
+PASS reserveSpaceForWho     want=fail got=fail  c.html:1: domain term "Reserve a space" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS copyEntity             want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copy-aria-description  want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copy-aria-valuetext    want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copy-aria-roledescription want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copy-aria-placeholder  want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS copy-aria-braillelabel want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+PASS reserveFor-0           want=fail got=fail  c.html:1: domain term "Table reserved" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS reserveFor-1           want=fail got=fail  c.html:1: domain term "Your room is reserved" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS reserveFor-2           want=fail got=fail  c.html:1: domain term "Seats reserved" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS reserveFor-3           want=fail got=fail  c.html:1: domain term "Table reserved" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS reserveAriaLabel       want=fail got=fail  c.html:1: domain term "Reserve" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+PASS reserveForData         want=ok got=ok
+PASS shadowInsetFirst       want=ok got=ok
+PASS shadowUnreadable       want=fail got=fail  THROWN: shadow layer cannot be read: "0 1px" in "0 1px , rgba(0, 0, 0, 1)"
+PASS dtcgGood               want=ok got=ok
+PASS dtcgSelfAlias          want=fail got=fail  DTCG (light, compact): alias cycle a → a || DTCG (light, default): alias cycle a → a || DTCG (light, touch): alias cycle a → a || DTCG (dark, compact): alias cycle a → a || DTCG (dark, default): alias cycle a → a || DTCG (dark, touch): alias cycle a → a || DTCG (hc, compact): alias cycle a → a || DTCG (hc, default): alias cycle a → a || DTCG (hc, touch): alias cycle a → a || DTCG (hc-dark, compact): alias cycle a → a || DTCG (hc-dark, default): alias cycle a → a || DTCG (hc-dark, touch): alias cycle a → a
+PASS dtcgCycleOverModes     want=fail got=fail  DTCG (light, compact): alias cycle a → b → a || DTCG (light, default): alias cycle a → b → a || DTCG (light, touch): alias cycle a → b → a || DTCG (dark, compact): alias cycle a → b → a || DTCG (dark, default): alias cycle a → b → a || DTCG (dark, touch): alias cycle a → b → a || DTCG (hc, compact): alias cycle a → b → a || DTCG (hc, default): alias cycle a → b → a || DTCG (hc, touch): alias cycle a → b → a || DTCG (hc-dark, compact): alias cycle a → b → a || DTCG (hc-dark, default): alias cycle a → b → a || DTCG (hc-dark, touch): alias cycle a → b → a
+PASS dtcgMissing            want=fail got=fail  DTCG (light, compact): a → gone does not exist || DTCG (light, default): a → gone does not exist || DTCG (light, touch): a → gone does not exist || DTCG (dark, compact): a → gone does not exist || DTCG (dark, default): a → gone does not exist || DTCG (dark, touch): a → gone does not exist || DTCG (hc, compact): a → gone does not exist || DTCG (hc, default): a → gone does not exist || DTCG (hc, touch): a → gone does not exist || DTCG (hc-dark, compact): a → gone does not exist || DTCG (hc-dark, default): a → gone does not exist || DTCG (hc-dark, touch): a → gone does not exist
+PASS dtcgOtherType          want=fail got=fail  DTCG (light, compact): a (color) → b (dimension) has another type || DTCG (light, default): a (color) → b (dimension) has another type || DTCG (light, touch): a (color) → b (dimension) has another type || DTCG (dark, compact): a (color) → b (dimension) has another type || DTCG (dark, default): a (color) → b (dimension) has another type || DTCG (dark, touch): a (color) → b (dimension) has another type || DTCG (hc, compact): a (color) → b (dimension) has another type || DTCG (hc, default): a (color) → b (dimension) has another type || DTCG (hc, touch): a (color) → b (dimension) has another type || DTCG (hc-dark, compact): a (color) → b (dimension) has another type || DTCG (hc-dark, default): a (color) → b (dimension) has another type || DTCG (hc-dark, touch): a (color) → b (dimension) has another type
+PASS dtcgNull               want=fail got=fail  DTCG (light, compact): s has an empty or non-finite value || DTCG (light, default): s has an empty or non-finite value || DTCG (light, touch): s has an empty or non-finite value || DTCG (dark, compact): s has an empty or non-finite value || DTCG (dark, default): s has an empty or non-finite value || DTCG (dark, touch): s has an empty or non-finite value || DTCG (hc, compact): s has an empty or non-finite value || DTCG (hc, default): s has an empty or non-finite value || DTCG (hc, touch): s has an empty or non-finite value || DTCG (hc-dark, compact): s has an empty or non-finite value || DTCG (hc-dark, default): s has an empty or non-finite value || DTCG (hc-dark, touch): s has an empty or non-finite value
+PASS mapPathReal            want=ok got=ok
+PASS mapPathInvented        want=fail got=fail  dtcg_path font.size.display-2xl is not a token in the DTCG sets
+PASS mapExtensionInvented   want=fail got=fail  dtcg_extension cssEasing does not exist on typography.display-2xl
+PASS tsKeyBracket           want=ok got=ok
+PASS tsKeyDotDigit          want=fail got=fail  ts_key breakpoints.2xl is not a valid TypeScript expression
+PASS tsKeyMissing           want=fail got=fail  ts_key breakpoints.gone does not resolve in exports/expo/theme.ts
+PASS cardNeverBuiltIsLinted want=fail got=fail  linted: New
+PASS cardWithoutSource      want=fail got=fail  components/Stray: preview.html has no template in source/previews and is not a hand-written foundation card
+PASS inventorySame          want=ok got=ok
+PASS inventoryNoPreview     want=fail got=fail  source/inventory.ts: B has no preview card
+PASS previewNotInInventory  want=fail got=fail  source/previews/B.html.tpl has no row in source/inventory.ts
+PASS versionSame            want=ok got=ok
+PASS versionOther           want=fail got=fail  p.json: version 1.0.0 is not 1.0.1 (source/model.ts)
+MISS r2MapLosesUnit         want=fail got=ok
+PASS r2MapKeepsUnit         want=ok got=ok
+PASS r2MapPlainValue        want=ok got=ok
+MISS r2GregoryEverywhere    want=ok got=fail  new Intl.DateTimeFormat(TAG[lang], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone }) || new Intl.DateTimeFormat(LOC[lang], { month: 'long', year: 'numeric', timeZone: 'UTC' }) || new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) || new Intl.DateTimeFormat(LOC[lang], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) || new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeZone: tz }) || new Intl.DateTimeFormat(tag, { dateStyle: 'short', timeZone: tz })
+MISS r2CssNoDirAncestor     want=ok got=fail  [dir="rtl"] .ak-grid[data-frozen="2"] :is(th, td):first-child {
+MISS r2DtcgNoContexts       want=fail got=ok
+MISS r2DtcgModeMissing      want=fail got=ok
+MISS r2DtcgDensityMissing   want=fail got=ok
+MISS r2DtcgEmptySet         want=fail got=ok
+MISS r2DtcgTokenInOneMode   want=fail got=ok
+MISS r2MapPathInOneMode     want=fail got=ok
+MISS r2ResolverContext      want=fail got=ok
+PASS r2CompositeGood        want=ok got=ok
+MISS r2CompositeAliasType   want=fail got=ok
+MISS r2CompositeLiteral     want=fail got=ok
+MISS r2UnknownType          want=fail got=ok
+MISS r2StatusInvented       want=fail got=ok
+PASS r2StatusPending        want=ok got=ok
+PASS r2StatusApproved       want=ok got=ok
+MISS r2StatusReleasedPending want=fail got=ok
+PASS r2ComponentAliases     want=ok got=ok
+MISS r2ComponentAliasWrong  want=fail got=ok
+MISS r2ComponentTokenUnpaired want=fail got=ok
+MISS r2CssPairLow           want=fail got=ok
+PASS r2CssPairGood          want=ok got=ok
+MISS r2RampProtanOrder      want=fail got=ok
+MISS r2OutlineImportantNone want=fail got=ok
+MISS r2OutlineImportantReal want=ok got=fail  draws nothing
+MISS r2FocusCancelled       want=fail got=ok
+MISS r2FocusCancelledInParent want=fail got=ok
+PASS r2FocusRadiusOnly      want=ok got=ok
+MISS r2TwinOtherExpression  want=fail got=ok
+PASS r2TwinSameMin          want=ok got=ok
+PASS r2TwinOtherUnit        want=fail got=fail  t.css:1 horizontal translate or shadow offset without an RTL twin (the same selector with :dir(rtl) or [dir="rtl"], the same property and the negated offset for .ak-a)
+PASS r2TwinSum              want=ok got=ok
+PASS r2TwinFactor           want=ok got=ok
+MISS r2PrimitiveInCss       want=fail got=ok
+MISS r2PrimitiveInFallback  want=fail got=ok
+MISS r2StyleWithMedia       want=fail got=ok
+MISS r2StyleUpperCase       want=fail got=ok
+MISS r2StyleNotClosed       want=fail got=ok
+MISS r2InlineSpaced         want=fail got=ok
+MISS r2InlineUnquoted       want=fail got=ok
+MISS r2LinkedSheet          want=fail got=ok
+MISS r2SvgColour            want=fail got=ok
+MISS r2CardClean            want=ok got=fail  style=
+MISS r2ReserveMarkup-0      want=fail got=ok
+MISS r2ReserveMarkup-1      want=fail got=ok
+MISS r2ReserveMarkup-2      want=fail got=ok
+MISS r2ReserveMarkup-3      want=fail got=ok
+MISS r2ReserveMarkup-4      want=fail got=ok
+MISS r2ReserveMarkdown      want=fail got=ok
+PASS r2ReserveGeneric-0     want=ok got=ok
+PASS r2ReserveGeneric-1     want=ok got=ok
+PASS r2ReserveGeneric-2     want=ok got=ok
+MISS r2CopySplitWord        want=fail got=ok
+MISS r2CopySplitWordWbr     want=fail got=ok
+PASS r2CopyBrStillSpace     want=fail got=fail  a.html:1: banned copy "Log in" in "Log in" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json
+MISS r2CopyUnknownEntity    want=fail got=ok
+MISS r2ThemeUncovered       want=fail got=ok
+PASS r2ThemeCovered         want=ok got=ok
+MISS r2ThemeStaleSource     want=fail got=ok
+MISS r2TsKeyOneMode         want=fail got=ok
+PASS r2VersionMissingFile   want=fail got=fail  THROWN: Cannot read properties of null (reading 'version')
+MISS r2CopyMarkOther        want=fail got=ok
+MISS r2CopyMarkSame         want=ok got=fail  a.html:1: banned copy "Create" in "Create" (foundations/10-content-glossary.md); fix the copy or add a reviewed exception to source/copy-exceptions.json || source/copy-exceptions.json: a.html "Create" in "Create invoice": stale exception, nothing matches it
+MISS r2CopySplitEm          want=fail got=ok
+MISS r2CopySplitArabic      want=fail got=ok
+MISS r2CopyRoleButton       want=fail got=ok
+MISS r2CopyTabEntity        want=fail got=ok
+PASS r2CopySeparateLabels   want=ok got=ok
+MISS r2ShadowImportantNone  want=fail got=ok
+MISS r2ShadowImportantReal  want=ok got=fail  draws nothing
+MISS r2KeyframesOtherConsumer want=fail got=ok
+MISS r2KeyframesOtherStop   want=fail got=ok
+MISS r2KeyframesNarrower    want=fail got=ok
+PASS r2KeyframesNarrowerNoted want=ok got=ok
+MISS r2ReserveMetadata      want=ok got=fail  c.html:1: domain term "Reserve the space" (reserve (booking sense)) — sample content must be domain-free (foundations/09-sample-data.md)
+MISS r2ReserveMay           want=fail got=ok
+MISS r2ShadowAliasType      want=fail got=ok
+PASS r2ShadowAliasGood      want=ok got=ok
+MISS r2InventoryOrphan      want=fail got=ok
+MISS r2DirAncestor          want=fail got=ok
+MISS r2DirAncestorInMedia   want=fail got=ok
+PASS r2DirAncestorNoted     want=ok got=ok
+PASS r2DirOwnAttribute      want=ok got=ok
+MISS r2VersionNoRootPackage want=fail got=ok
+LINT HARNESS: 64 case(s) wrong

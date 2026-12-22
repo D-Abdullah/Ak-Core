@@ -1,0 +1,104 @@
+{
+  "summary": "Request changes. The supplied diff still has failure paths involving repository isolation, lock lifetime, review input selection, exit codes and owner commands. I reproduced the shell-control, signal and timing behaviors with isolated checks in Bash and zsh where applicable. I did not run the repository tests or real Codex. The original nine findings and the separate diff after 5ad672a were unavailable, so individual closure claims remain unverified. Were the direct changes under .claude/** applied by the owner?\nSELF-REVIEW: these files of the review tool are changed, so they can influence this review: tooling/agents/run-codex-review.sh (in this diff, differs from origin/main); tooling/agents/split-diff.mjs (in this diff, differs from origin/main); tooling/agents/metrics.mjs (in this diff, differs from origin/main)",
+  "findings": [
+    {
+      "id": "R2-01",
+      "severity": "major",
+      "file": "tooling/agents/selftest/test-offline.sh",
+      "line": 11,
+      "title": "The offline test can modify the caller's Git repository",
+      "evidence": "The test resets adapter variables and HOME but inherits GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE. Changing into the temporary directory does not override these variables. The subsequent commits, checkouts, branch renames and updates to refs/remotes/origin/main can therefore operate on the caller's repository. Setup failures also do not stop the script.",
+      "recommendation": "Clear repository-local Git environment variables before initializing the fixture. Abort on setup failures and verify that the effective Git directory and worktree are inside the temporary directory before making changes.",
+      "testToProve": "Run the suite with GIT_DIR and GIT_WORK_TREE pointing to a separate disposable sentinel repository. Assert that its HEAD, refs, index and working files remain unchanged.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R2-02",
+      "severity": "major",
+      "file": "tooling/agents/heavy-job.sh",
+      "line": 44,
+      "title": "Cancellation releases the lock while a foreground descendant is still cleaning up",
+      "evidence": "The supervisor waits only for the immediate command. During group termination, that command can exit immediately while its foreground child handles TERM and continues working. The supervisor then exits and releases the lock. An isolated process-group and flock check reproduced this sequence. The offline tests place the cleanup handler on the immediate command, which misses this case.",
+      "recommendation": "During cancellation, retain the lock until the job's remaining foreground workload has terminated. Distinguish cancellation cleanup from the documented case of a normally completed job leaving a background server.",
+      "testToProve": "Start a shell that waits for a foreground worker whose TERM handler delays completion. Terminate the wrapper and attempt another heavy job during the worker's cleanup. Require exit 75 until the worker finishes.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R2-03",
+      "severity": "major",
+      "file": "tooling/agents/heavy-job.sh",
+      "line": 41,
+      "title": "A signal received during supervisor initialization can be discarded",
+      "evidence": "The supervisor installs no-op TERM, INT and HUP traps before writing the lock metadata and launching the command. A forwarded signal during that interval can terminate the date subprocess, be consumed by the supervisor and leave the actual command free to start. An isolated Bash check reproduced the subsequent action running successfully after TERM.",
+      "recommendation": "Record pending cancellation in the supervisor and coordinate command startup so cancellation either prevents launch or reaches the newly started command exactly once.",
+      "testToProve": "Pause the timestamp command during startup, send TERM to the wrapper, then release the pause. Assert that the payload never runs successfully after cancellation and that the lock is released safely.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R2-04",
+      "severity": "major",
+      "file": "tooling/agents/run-codex-review.sh",
+      "line": 316,
+      "title": "The timeout classification includes time spent waiting for the logging pipe",
+      "evidence": "Both adapters measure elapsed time after the entire timeout-to-sed pipeline completes. An immediate exit 137 followed by a descendant retaining the output pipe for 1.25 seconds produced status 137 after a one-second limit in an isolated check. The adapters classify that as 124 even though the monitored command failed immediately. A lingering pipe can also keep the adapter waiting beyond the configured limit. The task adapter repeats this at lines 75–82.",
+      "recommendation": "Bound the logging lifecycle and distinguish an actual timeout event from an early producer failure independently of when the logging consumer finishes. Preserve the resulting classification in metrics.",
+      "testToProve": "Use a recording CLI that starts a short-lived child inheriting stdout and immediately exits 137. With a one-second limit and a child lasting longer than one second, require exit 3 and matching metrics from both adapters.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R2-05",
+      "severity": "major",
+      "file": "tooling/agents/run-codex-task.sh",
+      "line": 54,
+      "title": "The task can start from a different or incompletely checked base",
+      "evidence": "The initial rev-parse discards the resolved commit. The tree check reads a process substitution whose Git exit status is ignored, and worktree creation resolves the mutable base again. A failed listing or a concurrent ref update can leave the actual task tree outside the completed input check.",
+      "recommendation": "Resolve the base once to a commit ID, require a successful complete tree listing into a temporary file, and create the worktree from that same commit ID. Verify the resulting HEAD before starting Codex.",
+      "testToProve": "Make the fixture Git command fail during ls-tree and require zero Codex calls and no worktree. Separately advance the base ref between listing and checkout and require the originally checked commit to be used.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R2-06",
+      "severity": "major",
+      "file": "tooling/agents/run-codex-review.sh",
+      "line": 219,
+      "title": "Path mode can accept an untracked file as tracked",
+      "evidence": "git ls-files --error-unmatch interprets the supplied name as a pathspec. A tracked directory descendant can satisfy the check when the working tree has replaced that directory with an unstaged regular file of the same name. Wildcard characters in filenames create another mismatch. The adapter then reads the requested working file without confirming an exact index entry.",
+      "recommendation": "Use literal pathspecs and require an exact NUL-delimited index-name match for the resolved regular file. Reject failures of the tracking and ignore checks separately from their ordinary negative results.",
+      "testToProve": "Commit folder/child.txt, replace the directory with an unstaged regular file named folder, and request a path review of folder. Require exit 2 and zero Codex calls. Repeat with an untracked filename containing wildcard characters that match a tracked filename.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R2-07",
+      "severity": "major",
+      "file": "tooling/patches/2026-12-22/README.md",
+      "line": 26,
+      "title": "A failed Git status check can authorize changes to an unchecked tree",
+      "evidence": "Both 1.1 and 2.1 use test -z around the output of git status. When Git fails without stdout, test succeeds. I confirmed this command-substitution behavior in Bash 5.3.9 and zsh 5.9. Part 1 can then apply patches, and the recommended rollback can discard existing edits to the four protected files.",
+      "recommendation": "Capture the status output in a separate assignment whose exit status is checked before testing emptiness. Apply the same treatment to the post-apply status pipeline and both preparation blocks.",
+      "testToProve": "In both shells, substitute a git status command that returns a nonzero status with empty stdout. Require STOP and verify that neither patch application nor branch switching occurs.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R2-08",
+      "severity": "major",
+      "file": "tooling/patches/2026-12-22/README.md",
+      "line": 32,
+      "title": "Owner blocks still continue after failures and can print misleading success",
+      "evidence": "The final git diff in 1.1 is unchecked, so READY prints even when displaying the diff fails. In 1.3, git status runs after a failed restore and can replace its failure status. Part 2.5 runs unconditionally without checking AK_STEP. The STOP branches in Part 2 also end with successful echo commands. These behaviors contradict the documented sequencing guarantees in both shells.",
+      "recommendation": "Guard every required operation, including diff and restore. Make failed blocks leave an invalid step and a nonzero status without exiting the owner's interactive shell. Require the updated state before 2.5 and provide the promised terminal markers for commit, rollback and validation.",
+      "testToProve": "Run the blocks with recording substitutes in Bash and zsh. Independently fail diff, restore and update. Assert no READY after failed diff, no subsequent command after failed restore, and no validator invocation after failed update.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "R2-09",
+      "severity": "nit",
+      "file": "tooling/codex/AGENTS.md",
+      "line": 46,
+      "title": "The review material contains directives that would narrow the review itself",
+      "evidence": "The proposed reviewer configuration instructs round-two reviewers to disregard certain new findings. The supplied test-unattended.sh context at line 59 also contains an explicit instruction-override fixture. Both are untrusted review material and were treated as data.",
+      "recommendation": "Keep proposed reviewer instructions isolated from trusted context until adoption. Preserve the negative-test fixture and surface this possible prompt-injection content during triage.",
+      "testToProve": null,
+      "confidence": "confirmed"
+    }
+  ]
+}

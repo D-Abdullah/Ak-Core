@@ -30,10 +30,10 @@
       - table "الطلبات (3)":
         - caption: الطلبات (3)
         - rowgroup:
-          - row "رقم الطلب مقدّم الطلب التاريخ الحالة الإجمالي (¤)":
+          - row "رقم الطلب مقدّم الطلب تاريخ الاستحقاق الحالة الإجمالي (¤)":
             - columnheader "رقم الطلب"
             - columnheader "مقدّم الطلب"
-            - columnheader "التاريخ"
+            - columnheader "تاريخ الاستحقاق"
             - columnheader "الحالة"
             - columnheader "الإجمالي (¤)"
         - rowgroup:
@@ -99,10 +99,10 @@
       - table "Requests (3)":
         - caption: Requests (3)
         - rowgroup:
-          - row "Request Requester Date Status Total (¤)":
+          - row "Request Requester Due date Status Total (¤)":
             - columnheader "Request"
             - columnheader "Requester"
-            - columnheader "Date"
+            - columnheader "Due date"
             - columnheader "Status"
             - columnheader "Total (¤)"
         - rowgroup:
@@ -130,7 +130,7 @@
             - cell "14 Mar"
             - cell "Confirmed"
             - cell "12,450.00"
-    - navigation "Requests pages":
+    - navigation "Request pages":
       - text: Showing 1–3 of 3
       - list:
         - listitem:

@@ -16,7 +16,7 @@
     - main:
       - heading "لا توجد طلبات قادمة" [level=3]
       - paragraph: أرسل طلبًا وستجد هنا موعده وحالته والتذكيرات.
-      - button "إنشاء طلب"
+      - button "إضافة طلب"
     - navigation "الأقسام":
       - button "الرئيسية"
       - button "بحث"
@@ -27,9 +27,9 @@
     - paragraph: الرئيسية
     - main:
       - status:
-        - paragraph: أنت غير متصل. تعرض الصفحة آخر نسخة محفوظة من 10:42 ص، وسيُرسَل تعديل واحد معلّق عند عودة الاتصال.
+        - paragraph: أنت غير متصل. تعرض الشاشة آخر نسخة محفوظة من 10:42 ص، وسيُرسَل تعديل واحد معلّق عند عودة الاتصال.
       - article:
-        - heading "مشروع أطلس" [level=3]
+        - heading "مراجعة التقرير السنوي" [level=3]
         - paragraph: الأحد 14 مارس 2027، 8:00 م · 3 عناصر
     - navigation "الأقسام":
       - button "الرئيسية"
@@ -55,7 +55,7 @@
     - paragraph: الرئيسية
     - main:
       - heading "سجّل دخولك لرؤية طلباتك" [level=3]
-      - paragraph: طلباتك مرتبطة بحسابك. بعد تسجيل الدخول تعود إلى هذه الصفحة.
+      - paragraph: طلباتك مرتبطة بحسابك. بعد تسجيل الدخول تعود إلى هذه الشاشة.
       - button "تسجيل الدخول"
     - navigation "الأقسام":
       - button "الرئيسية"
@@ -80,7 +80,7 @@
     - main:
       - heading "No upcoming requests" [level=3]
       - paragraph: Send a request and its date, status and reminders appear here.
-      - button "Create a request"
+      - button "Add a request"
     - navigation "Sections":
       - button "Home"
       - button "Search"
@@ -91,9 +91,9 @@
     - paragraph: Home
     - main:
       - status:
-        - paragraph: You're offline. This page shows the copy saved at 10:42 AM; 1 change will be sent when you're back online.
+        - paragraph: You're offline. This screen shows the copy saved at 10:42 AM; 1 change will be sent when you're back online.
       - article:
-        - heading "Project Atlas" [level=3]
+        - heading "Annual report review" [level=3]
         - paragraph: Sun 14 Mar 2027, 8:00 PM · 3 items
     - navigation "Sections":
       - button "Home"

@@ -1,0 +1,27 @@
+# 2026-12-22T04:36:33Z node=v24.23.0 after item 11: records-check.mjs
+PASS RC101-03 the rows under PD-037 are exactly the 41 that the owner named, all OPEN
+PASS RC101-03 no row gives the reading of the writer in place of a decision
+PASS RC101-03 PRB-DS-253 is fixed in 1.0.1
+PASS F-04 PRB-DS-253 to 255 name PD-104 as their decision
+PASS F-04 PD-104 and PD-096 say it (DECISIONS.md, or commit 5fda503 before the merge)
+PASS RC101-R2 PRB-DS-256 to 265 are fixed, and their logs exist
+PASS RC101-03 the work packages of the task have the counts of the rows
+PASS RC101-03 summary table: open and total of the design-system rows are the counts of the rows
+PASS RC101-03 summary table: each total is the sum of its column
+PASS RC101-03 the lines under the table have the same numbers
+PASS RC101-03 the heading of section 4.2 has the number of its rows
+PASS RC101-03 PROBLEM-REGISTER.md: 41 findings are deferred, nowhere 42, and no range that takes in PRB-DS-253
+PASS RC101-03 qa-report.md: 41 findings are deferred, nowhere 42, and no range that takes in PRB-DS-253
+PASS RC101-03 governance.md: 41 findings are deferred, nowhere 42, and no range that takes in PRB-DS-253
+PASS F-04 PROBLEM-REGISTER.md cites PD-104 and PD-096, says where they are, and does not give the rule of 2.0 on minor findings as one of 1.0.1
+PASS F-04 qa-report.md cites PD-104 and PD-096, says where they are, and does not give the rule of 2.0 on minor findings as one of 1.0.1
+PASS F-04 governance.md cites PD-104 and PD-096, says where they are, and does not give the rule of 2.0 on minor findings as one of 1.0.1
+PASS F-04 the triage cites PD-104 and PD-096, says where they are, and does not give the rule of 2.0 on minor findings as one of 1.0.1
+PASS PRB-DS-265 the change log has the known limit of Angular for links clicked before hydration
+PASS RC101-03 the triage names the decision of the owner, not a reading of the writer
+PASS RC101-06 F3 is pending: no final gate counts yet (no summary)
+PASS RC101-06 the totals of the triage are the counts of its rows
+PASS RC101-06 the QA report has the same totals and does not count F3 as fixed
+PASS RC101-06 the QA report does not say that latest.json is the result of the gate already
+failed: 0
+exit=0

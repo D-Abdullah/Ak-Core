@@ -1,0 +1,10 @@
+--- a/source/components.css
++++ b/source/components.css
+@@ -529,6 +529,7 @@
+ .ak-slider { --ak-slider-from: 0%; --ak-slider-to: 50%; --ak-slider-thumb-box: max(var(--size-slider-thumb), var(--size-target-pointer), var(--ak-hit, 0px)); --ak-slider-thumb-pad: calc((var(--ak-slider-thumb-box) - var(--size-slider-thumb)) / 2); display: grid; gap: var(--space-stack-xs); max-inline-size: var(--size-field); }
+ .ak-slider__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-inline-sm); }
+ .ak-slider__value { font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
++.ak-slider__value { opacity: 0; }
+ .ak-slider__track { position: relative; block-size: var(--size-target-pointer); }
+ .ak-slider input[type="range"] { appearance: none; position: absolute; inset: 0; inline-size: 100%; margin: 0; background: none; pointer-events: none; }
+ .ak-slider input[type="range"]::-webkit-slider-runnable-track { block-size: var(--size-slider-track); border-radius: var(--radius-pill); background: transparent; }

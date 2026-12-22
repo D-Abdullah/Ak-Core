@@ -14,7 +14,7 @@ A real, verified review with source, date and rating (DS-39). Card text is a lab
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <figure> + <blockquote> |  |  |
+| `<figure>` + `<blockquote>` |  |  |
 | source | "Verified after use" | From the review system. |
 
 **States**

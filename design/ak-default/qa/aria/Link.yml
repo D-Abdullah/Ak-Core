@@ -2,7 +2,7 @@
   - paragraph: رابط
   - paragraph:
     - text: بإتمام الطلب فإنك توافق على
-    - link "شروط الخدمة وسياسة الخصوصية":
+    - link "شروط الخدمة":
       - /url: "#"
     - text: .
   - paragraph:
@@ -14,13 +14,13 @@
       - /url: "#"
   - link "كل الطلبات":
     - /url: "#"
-  - link "مركز المساعدة (يفتح في نافذة جديدة)":
+  - link "مركز المساعدة (يفتح في علامة تبويب جديدة)":
     - /url: "#"
 - region "English":
   - paragraph: Link
   - paragraph:
     - text: By completing the request you accept the
-    - link "terms of service and privacy policy":
+    - link "terms of service":
       - /url: "#"
     - text: .
   - paragraph:

@@ -10,6 +10,6 @@
 </search>
 <search class="pv-stack" data-ak-component="SearchField" data-ak-variant="no-results">
   <div class="ak-control ak-search"><label class="ak-sr-only" for="{{id:c}}">{{t:البحث في الطلبات|Search requests}}</label>{{icon:search}}<input id="{{id:c}}" type="search" value="REQ-2031"><button class="ak-control__action" type="button" aria-label="{{t:مسح البحث|Clear search}}">{{icon:close}}</button></div>
-  <p class="caption ak-field__hint" role="status">{{t:لا توجد نتائج لـ «REQ-2031». تحقق من الرقم أو ابحث باسم العميل.|No results for "REQ-2031". Check the number or search by client name.}}</p>
+  <p class="caption ak-field__hint" role="status">{{t:لا توجد نتائج لـ «REQ-2031». تحقق من الرقم أو ابحث باسم مقدّم الطلب.|No results for "REQ-2031". Check the number or search by requester name.}}</p>
 </search>
 <!--/PANEL-->

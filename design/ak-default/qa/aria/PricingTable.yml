@@ -1,15 +1,15 @@
 - region "العربية":
   - paragraph: جدول الأسعار
   - heading "الخطط" [level=2]
-  - group "عدد الطلبات":
-    - text: عدد الطلبات
-    - radio "حتى 150" [checked]
-    - text: حتى 150
-    - radio "حتى 400"
-    - text: حتى 400
+  - group "الحد الأقصى للطلبات":
+    - text: الحد الأقصى للطلبات
+    - radio "150 طلبًا" [checked]
+    - text: 150 طلبًا
+    - radio "400 طلب"
+    - text: 400 طلب
   - region "مقارنة الخطط":
-    - table "مقارنة الخطط لحتى 150 طلبًا":
-      - caption: مقارنة الخطط لحتى 150 طلبًا
+    - table "مقارنة الخطط لما يصل إلى 150 طلبًا":
+      - caption: مقارنة الخطط لما يصل إلى 150 طلبًا
       - rowgroup:
         - row "الأساسية ‏280 ¤ للطلب القياسية الأكثر اختيارًا ‏450 ¤ للطلب المتقدمة ‏720 ¤ للطلب":
           - cell
@@ -17,15 +17,15 @@
           - columnheader "القياسية الأكثر اختيارًا ‏450 ¤ للطلب"
           - columnheader "المتقدمة ‏720 ¤ للطلب"
       - rowgroup:
-        - row "مدة الدعم 4 ساعات 6 ساعات 8 ساعات":
-          - rowheader "مدة الدعم"
-          - cell "4 ساعات"
-          - cell "6 ساعات"
-          - cell "8 ساعات"
-        - row "التقارير تقارير شهرية تقارير كاملة تقارير أسبوعية + مخصصة":
+        - row "ساعات الدعم 4 ساعات يوميًا 6 ساعات يوميًا 8 ساعات يوميًا":
+          - rowheader "ساعات الدعم"
+          - cell "4 ساعات يوميًا"
+          - cell "6 ساعات يوميًا"
+          - cell "8 ساعات يوميًا"
+        - row "التقارير تقارير شهرية تقارير أسبوعية تقارير أسبوعية + مخصصة":
           - rowheader "التقارير"
           - cell "تقارير شهرية"
-          - cell "تقارير كاملة"
+          - cell "تقارير أسبوعية"
           - cell "تقارير أسبوعية + مخصصة"
         - row "التصدير غير مشمول CSV CSV + PDF":
           - rowheader "التصدير"
@@ -48,12 +48,12 @@
 - region "English":
   - paragraph: Pricing table
   - heading "Plans" [level=2]
-  - group "Request volume":
-    - text: Request volume
-    - radio "Up to 150" [checked]
-    - text: Up to 150
-    - radio "Up to 400"
-    - text: Up to 400
+  - group "Maximum requests":
+    - text: Maximum requests
+    - radio "150 requests" [checked]
+    - text: 150 requests
+    - radio "400 requests"
+    - text: 400 requests
   - region "Plan comparison":
     - table "Plan comparison for up to 150 requests":
       - caption: Plan comparison for up to 150 requests
@@ -64,15 +64,15 @@
           - columnheader "Standard Most chosen ¤450 per request"
           - columnheader "Advanced ¤720 per request"
       - rowgroup:
-        - row "Support hours 4 hours 6 hours 8 hours":
+        - row "Support hours 4 hours a day 6 hours a day 8 hours a day":
           - rowheader "Support hours"
-          - cell "4 hours"
-          - cell "6 hours"
-          - cell "8 hours"
-        - row "Reports Monthly reports Full reports Weekly + custom reports":
+          - cell "4 hours a day"
+          - cell "6 hours a day"
+          - cell "8 hours a day"
+        - row "Reports Monthly reports Weekly reports Weekly + custom reports":
           - rowheader "Reports"
           - cell "Monthly reports"
-          - cell "Full reports"
+          - cell "Weekly reports"
           - cell "Weekly + custom reports"
         - row "Export Not included CSV CSV + PDF":
           - rowheader "Export"

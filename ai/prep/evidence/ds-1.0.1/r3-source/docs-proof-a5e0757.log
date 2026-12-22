@@ -1,0 +1,14 @@
+FAIL P21-04 live HTML tags in 127 Markdown files: 37 files, e.g. components/Accordion/README.md <details>
+PASS P21-04 inventory: 109 rows, cells per row 8
+FAIL P21-17 token-map.csv size-control-compact: semantic
+FAIL P21-17 token-map.csv size-control-default: semantic
+FAIL P21-17 token-map.csv size-control-touch: semantic
+PASS P21-17 token-map.csv radius-control: semantic
+PASS P21-17 token-map.csv space-inset-md: semantic
+FAIL P21-18 governance/governance.md: a table row for touch-target-overlap -> target-overlap
+FAIL P21-18 governance/migration.md: a table row for touch-target-overlap -> target-overlap
+FAIL P21-19 guidelines that send the reader to a build batch: DataGrid, StatusTag, Table, Textarea, Tooltip
+FAIL P21-19 alternatives named under "Don't use" that are not a component: StatusTag: Chip
+FAIL P21-20 qa-report.md: no request to an agent; names the release tag
+FAIL TA3-2 migration.md: a row for the SplitButton divider
+10 of 13 checks fail

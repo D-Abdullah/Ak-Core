@@ -2,9 +2,11 @@
 // Generated from here: tokens.json, tokens.css, components/bundle.css, exports/**, foundations/*.md tables.
 import { oklchHex, type LCH } from './color.ts';
 
-export const VERSION = '1.0.0';
-// Release status of VERSION (D-07: only the owner approves; the old 1.4.0 approval is history, now 0.15.0).
-export const RELEASE_STATUS = 'IMPLEMENTED, pending owner approval (D-07)';
+export const VERSION: string = '1.0.1';
+// The last release the owner approved and published (D-07: only the owner approves; agents never move a version into this constant without that record).
+export const LAST_RELEASE = { version: '1.0.0', date: '2026-12-14', decision: 'PD-016' } as const; // its components: APPROVED_COMPONENTS in inventory.ts
+// Release status of VERSION. When the owner approves it: update LAST_RELEASE (version, date, decision) and write the same approval here; the build compares them.
+export const RELEASE_STATUS: string = 'IMPLEMENTED, release candidate, pending owner approval (D-07)';
 export const MODES = ['light', 'dark', 'hc', 'hc-dark'] as const;
 export type Mode = (typeof MODES)[number];
 export const DENSITIES = ['compact', 'default', 'touch'] as const;
@@ -117,7 +119,7 @@ const g = (s: number) => P('signature', s), gd = (s: number) => P('signature', s
 
 // background
 S('color-bg-canvas', n(2), nd(1), n(1), nd(1), 'Page background behind everything.');
-S('color-bg-surface', n(1), nd(2), n(1), nd(1), 'Default container: cards, panels, table body, sheets. Pairs with every color-text-* role.');
+S('color-bg-surface', n(1), nd(2), n(1), nd(1), 'Default container: cards, panels, table body, sheets. Text on it: color-text-primary, -secondary, -muted and -link; never color-text-inverse or -on-accent.');
 S('color-bg-surface-raised', n(1), nd(3), n(1), nd(1), 'Raised layers. Light: surface tone + elevation-raised; dark: one step lighter (elevation by lightness); HC: border instead.');
 S('color-bg-surface-sunken', n(3), nd(1), n(1), nd(1), 'Recessed wells: code, table header band, Admin sidebar. Not for long reading.');
 S('color-bg-overlay', n(1), nd(4), n(1), nd(1), 'Floating layers: menus, popovers, dialogs, sheets, toasts. Always with color-border-overlay and/or elevation-overlay.');
@@ -132,8 +134,8 @@ S('color-signature-text', g(11), gd(11), g(12), gd(12), 'brand.signature as text
 S('color-signature-on-fill', n(12), nd(1), n(12), nd(1), 'Text on color-signature-fill.');
 S('color-skeleton', n(4), nd(4), n(5), nd(5), 'Skeleton placeholder blocks (shimmer peak uses opacity-skeleton).');
 // text
-S('color-text-primary', n(12), nd(12), n(12), nd(12), 'Body copy and headings on every bg-* surface.');
-S('color-text-secondary', n(11), nd(11), n(12), nd(12), 'Supporting copy on all surfaces. HC modes: same as primary.');
+S('color-text-primary', n(12), nd(12), n(12), nd(12), 'Body copy and headings on canvas, surface, overlay, hover, active and selected backgrounds. Never on color-bg-inverse (use color-text-inverse).');
+S('color-text-secondary', n(11), nd(11), n(12), nd(12), 'Supporting copy on the same backgrounds as color-text-primary. HC modes: same as primary.');
 S('color-text-muted', n(10), nd(10), n(11), nd(11), 'Hints, metadata, timestamps, placeholders. Lightest informative text.');
 S('color-text-disabled', n(8), nd(8), n(9), nd(9), 'Disabled labels only (exempt from WCAG 1.4.3). Never information.');
 S('color-text-inverse', n(1), nd(1), n(1), nd(1), 'Text on color-bg-inverse.');
@@ -288,8 +290,8 @@ export const SIZE: Row[] = [
   ['size-icon-md', '20px', 'Default icon in buttons, fields, nav (Web, Admin).'],
   ['size-icon-lg', '24px', 'APP icons, tab bar.'],
   ['size-icon-xl', '32px', 'Feature icons, permission priming, empty states.'],
-  ['size-target-touch', '44px', 'Minimum touch target (APP, mobile web). Grow hit area with padding.'],
-  ['size-target-pointer', '24px', 'Minimum pointer target (WCAG 2.5.8) — Admin only, with spacing.'],
+  ['size-target-touch', '44px', 'Minimum touch target (mobile Web, touch density, coarse pointer; APP controls use size-control-touch). Grow hit area with padding.'],
+  ['size-target-pointer', '24px', 'Minimum pointer target on every platform (WCAG 2.5.8), for small controls with a fine pointer: checkboxes, switches, ratings, tabs, segmented options, slider tracks and thumbs, chip remove buttons, table sort and group buttons, links in tables, link buttons, TopNav links, and standalone, breadcrumb, footer, error-summary and source links.'],
   ['size-stroke-icon', '1.5px', 'Icon stroke on the 24px grid.'],
   ['size-underline-offset', '0.18em', 'Link underline offset (relative to the text size).'],
   ['size-visually-hidden', '1px', 'Box of the screen-reader-only utility (.ak-sr-only). Never visible UI.'],
@@ -385,7 +387,7 @@ export const DURATION: Row[] = [
   ['motion-duration-feedback', '120ms', 'Semantic: hover/press/toggle feedback.', 'duration-fast'],
   ['motion-duration-overlay', '320ms', 'Semantic: overlay enter.', 'duration-slow'],
   ['motion-stagger', '40ms', 'Per-item stagger, max 6 items.'],
-  ['duration-loop', '900ms', 'Spinner rotation — the only looping motion; replaced by a static mark under reduced motion.'],
+  ['duration-loop', '900ms', 'One turn of a loading indicator (spinner, typing dots; skeleton and indeterminate progress take two): the only motion that loops; static under reduced motion.'],
 ];
 export const EASING: Row[] = [
   ['easing-standard', 'cubic-bezier(0.2, 0, 0, 1)', 'On-screen moves and resizes.'],

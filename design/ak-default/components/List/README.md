@@ -2,7 +2,7 @@ Vertical rows for people, messages or records with one primary line and one seco
 
 - **Use it for:** Members, notifications, recent items.
 - **Don't use it for:** Many columns (Table).
-- **Platforms:** all · **ARIA pattern:** list / listbox · **Angular:** @angular/aria listbox (interactive) · **React Native:** FlatList
+- **Platforms:** all · **ARIA pattern:** list · **Angular:** native `<ul>` · **React Native:** FlatList
 
 **Variants**
 
@@ -15,7 +15,7 @@ Vertical rows for people, messages or records with one primary line and one seco
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <ul aria-label> |  |  |
+| `<ul aria-label>` |  |  |
 | a.ak-list__text | row link | Name in the link; actions outside it. |
 
 **States**

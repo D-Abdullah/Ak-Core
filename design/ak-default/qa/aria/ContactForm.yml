@@ -19,11 +19,11 @@
     - paragraph: "أكمل الرقم: 10 أرقام بعد +00"
     - text: تاريخ البدء
     - textbox "تاريخ البدء" [invalid]:
-      - /placeholder: DD/MM/YYYY
+      - /placeholder: يوم/شهر/سنة
     - paragraph: يوم/شهر/سنة
     - paragraph: اختر تاريخًا لنخطط للعمل
     - text: عدد العناصر (اختياري)
-    - textbox "عدد العناصر (اختياري)": "180"
+    - textbox "عدد العناصر (اختياري)": "12"
     - group "كيف نتواصل معك؟":
       - text: كيف نتواصل معك؟
       - radio "تطبيق مراسلة" [checked]
@@ -35,7 +35,7 @@
     - text: تفاصيل إضافية (اختياري)
     - textbox "تفاصيل إضافية (اختياري)"
     - button "إرسال الطلب"
-    - text: نرد خلال ساعتين في أوقات العمل.
+    - text: نرد خلال يومَي عمل.
 - region "English":
   - paragraph: Contact form
   - form "Send a request":
@@ -61,7 +61,7 @@
     - paragraph: DD/MM/YYYY
     - paragraph: Choose a date so we can plan the work
     - text: Items (optional)
-    - textbox "Items (optional)": "180"
+    - textbox "Items (optional)": "12"
     - group "How should we contact you?":
       - text: How should we contact you?
       - radio "Messaging app" [checked]
@@ -73,4 +73,4 @@
     - text: More details (optional)
     - textbox "More details (optional)"
     - button "Send request"
-    - text: We reply within 2 hours during working hours.
+    - text: We reply within 2 working days.

@@ -9,7 +9,7 @@ Path to the current page in a 3+ level hierarchy.
 | Variant | Use when |
 | --- | --- |
 | full | All levels; separators mirror in RTL. |
-| mobile | Only "Back to <parent>". |
+| mobile | Only "Back to `<parent>`". |
 
 **Attributes**
 
@@ -31,4 +31,4 @@ Path to the current page in a 3+ level hierarchy.
 **Do:** Use the page titles users see.  
 **Don't:** Session history as breadcrumbs.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-control`, `--color-border-strong`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--font-weight-medium`, `--size-underline-offset`, `--space-4`, `--space-8`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-control`, `--color-border-strong`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--font-weight-medium`, `--size-target-pointer`, `--size-underline-offset`, `--space-4`, `--space-8`

@@ -14,7 +14,7 @@ Static location preview with address, directions and landmarks; interactive map 
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <address> |  |  |
+| `<address>` |  |  |
 | directions | external link | Opens the user's map app. |
 
 **States**

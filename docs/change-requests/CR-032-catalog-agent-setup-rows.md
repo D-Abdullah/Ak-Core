@@ -6,7 +6,7 @@
 | Title | `AK-CORE-CATALOG.md` lists the five subagents and eight skills that the agent setup already ships, and names its output style |
 | Date | 2026-12-20 |
 | Author (agent) | Claude Code (Phase A, task A2.4) |
-| Status | PROPOSED — waits for the owner's decision. `APPROVED` is set by the owner only |
+| Status | Option a approved by the owner on 2026-12-22 (PD-055). `IMPLEMENTED` with the pull request that carries this line |
 | Class | spec-text |
 | Sources | CONFLICT-SD-07 and CR-SD-05 row 9 (`ai/prep/setup-redesign/CRs.md`); PRB-SD-196; plan task A2.4 |
 | Impacted IDs | CATALOG Part 7 (new section 7.1) and Part 11.2; `AK-CORE.md` 24.6 (one sentence). No requirement ID changes |

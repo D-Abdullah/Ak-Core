@@ -1,0 +1,11 @@
+--- a/source/components.css
++++ b/source/components.css
+@@ -1431,7 +1431,7 @@
+ /* D-10 round-4 review fixes (DD4-04): wide touch screens (tablets, touch laptops: a coarse pointer at 1024 px and up) show the desktop TopNav
+    links and the two-column range picker, so they take the touch target too; the range calendar keeps the width of seven targets and moves
+    under the presets when the row cannot hold both, instead of shrinking its days */
+-.ak-topnav__link { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); justify-content: center; }
++
+ /* D-10 round-5 review fixes (DD5-01): only where --ak-hit applies (touch density, APP, coarse pointer); with a fine pointer the presets stay beside the
+    calendar as before. There the presets lose their divider (the calendar may wrap under them) and the calendar fills the row it lands on */
+ @media (min-width: {bp-md}) {

@@ -2,12 +2,12 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:مربع اختيار|Checkbox}}</p>
 <fieldset class="ak-fieldset" data-ak-component="Checkbox" data-ak-variant="group">
-  <legend class="label">{{t:فحوصات إضافية|Optional checks}}</legend>
+  <legend class="label">{{t:خيارات إضافية|Extra options}}</legend>
   <label class="ak-check body-md"><input type="checkbox" class="pv-indeterminate" aria-checked="mixed"><span>{{t:الكل (2 من 4)|All (2 of 4)}}</span></label>
   <label class="ak-check body-md"><input type="checkbox" checked><span class="ak-check__text"><span>{{t:مراجع ثانٍ|Second reviewer}}</span><span class="ak-check__hint caption">{{t:يضيف يوم عمل واحدًا|Adds 1 working day}}</span></span></label>
   <label class="ak-check body-md"><input type="checkbox" checked><span>{{t:تدقيق قانوني|Legal check}}</span></label>
   <label class="ak-check body-md"><input type="checkbox"><span>{{t:نسخة للأرشيف|Archive copy}}</span></label>
-  <label class="ak-check body-md"><input type="checkbox" disabled aria-describedby="{{id:dh}}"><span class="ak-check__text"><span>{{t:ترجمة المستندات|Document translation}}</span><span class="ak-check__hint caption" id="{{id:dh}}">{{t:غير متاح في هذا المشروع|Not available in this project}}</span></span></label>
+  <label class="ak-check body-md"><input type="checkbox" disabled aria-describedby="{{id:dh}}"><span class="ak-check__text"><span>{{t:ترجمة المستندات|Document translation}}</span><span class="ak-check__hint caption" id="{{id:dh}}">{{t:غير متاحة في هذا المشروع|Not available in this project}}</span></span></label>
 </fieldset>
 <div class="ak-field">
   <label class="ak-check body-md" data-ak-component="Checkbox" data-ak-variant="invalid"><input type="checkbox" aria-invalid="true" aria-describedby="{{id:te}}"><span>{{t:أوافق على شروط الخدمة|I accept the terms of service}}</span></label>

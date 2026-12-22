@@ -35,6 +35,29 @@ Location of conflicts during AK-PREP: this file. Long-term location is itself a 
 - Rule: AGENTS.md "project-agnostic and market-neutral".
 - Resolution (in progress, release blocker for 1.0.0): neutral, domain-free fixtures and copy (no tailoring to any product type, per owner 2026-12-13 21:04Z), layout-based template names with migration rows, currency as a single fixture placeholder formatted by locale, build lint that fails on domain terms. Owner 21:07Z: add one domain-free TemplateDocument (requirements document layout following AK-Core document standards: BR/FR/NFR/ACC IDs, requirement and traceability tables, explicit statuses, decision/risk callouts). Follow-up after release: plan reuse of templates across products the same way AK-Core is reused. Also covers RR-14 note: first Claude publish follows PD-015 (Claude Code publishes after checks), later syncs from the signed tag.
 
+## CONFLICT-PREP-026 — Name of the second reviewer for high-risk changes (2026-12-22)
+
+| Source | Text |
+|---|---|
+| `AK-CORE.md:2281` | High-risk diffs get a second reviewer, the Claude subagent `security-reviewer`, in addition to Codex |
+| `.claude/agents/codex-dispatcher.md:15`, `CLAUDE.md` (tool routing) | `independent-reviewer` for high-risk changes |
+| `AK-CORE-CATALOG.md`, Part 11.2 | `security-reviewer` is `PLANNED`; it does not exist yet |
+
+Proposed resolution: `independent-reviewer` stands in until `security-reviewer` is built; then the three files name `security-reviewer`. The owner's rule of 2026-12-22 (PD-087) asks for a review by both models and names no agent. **Open**; the text changes with a change request of phase B, batch 1.
+
+## CONFLICT-PREP-027 — Place of the early starter batch (CR-035) and of its fallback (2026-12-22)
+
+| Source | Text |
+|---|---|
+| PD-105 (owner, order of work) | After the release of 1.0.1: CR-035, **then** AK Default 2.0 |
+| `AK-Core-Master-Implementation-Plan.md`, section 0 rule 1 and section 12.4 (text of CR-035, PD-098 to PD-100) | The batch runs **beside** A4 and does not hold it back |
+| Same file, 12.4 "Exit" | If the batch is not finished when phase B could start, the owner decides whether phase B waits |
+| PD-100 (owner) | Already decided: phase B starts, and the rest returns to its original tasks |
+
+State today: CR-035 is parked (PD-116, a choice of the agent). Working rule until the owner decides: AK Default 2.0 starts after the release of 1.0.1 and does not wait for a parked batch; PD-114 (2) says that the next independent item is taken. If the owner allows one more attempt, the batch runs beside A4.
+
+Proposed resolution: the owner confirms "beside A4"; the next change request that touches plan 12.4 replaces its last sentence by PD-100. **Open**; the plan text is not changed here.
+
 ## CONFLICT-PREP-024 — Document-rule inconsistencies in the specification (2026-12-13)
 Found while extracting rules for AK Default "Document standards" (brief ai/prep/briefs/G13-document-rules.md). Not resolved here; spec edits need a change request.
 1. BRS ID set: AK-CORE.md:90 (AS, RK) vs :514 (KPI, STK); risk IDs RK-* (:90) vs RISK-NNN (:3334).
@@ -44,3 +67,9 @@ Found while extracting rules for AK Default "Document standards" (brief ai/prep/
 5. No general CR ID format (only SCR-###); no BRD type (nearest BRS).
 6. AK-CORE-SRS.md:82 FR table omits owner, status, rationale required by :538.
 Proposed handling for AK Default 1.0.0: the Document standards foundation documents the union (ASSUMPTION allowed as a claim label alongside CONTRADICTORY; BRD treated as BRS alias; CR-NNN for change requests) and cites this conflict; spec CR to align AK-CORE.md follows after release.
+
+## CONFLICT-PREP-025 — K-07 has two different targets (2026-12-20)
+- Location: `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` K-07 (recommendation, approved with PD-016) and `ai/prep/PROBLEM-REGISTER.md` PRB-DS-011 ask for the full QA gate on the tag `ak-default-v1.0.0`. `AK-Core-Master-Implementation-Plan.md`, task A3.6, defines K-07 as the full gate on the 1.0.1 release candidate.
+- Evidence: the four texts as they stand; found by the Codex review of the 1.0.1 diff (DS101B-05). A run on 1.0.1 says nothing about the files of the old tag, because the CSS, the cards and the runner have changed since.
+- Proposed resolution: the gate on 1.0.1 replaces the run on the old tag. 1.0.1 replaces 1.0.0 for every product, and the old runner has the gap K-01. After the gate has passed, K-07 gets the status "superseded by the gate on 1.0.1", and the record keeps saying that 1.0.0 was never run in full after its last CSS change.
+- Status: RESOLVED 2026-12-22. The owner approved the proposed resolution (PD-041).

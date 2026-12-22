@@ -1,6 +1,6 @@
 {
   "name": "@ak-core/ak-default-expo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Reference React Native (Expo SDK 58) components for AK Default, built on exports/expo/theme.ts. Native semantics via accessibilityRole/State; RTL via I18nManager and logical styles.",
   "scripts": { "typecheck": "tsc -p tsconfig.json" },

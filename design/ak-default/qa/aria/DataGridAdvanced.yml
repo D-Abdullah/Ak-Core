@@ -13,9 +13,9 @@
           - columnheader "التقدير (¤)"
           - columnheader "النهائي (¤)"
       - rowgroup:
-        - row "مارس 2027 · 3 طلبات · الإجمالي 139,050.00":
-          - rowheader "مارس 2027 · 3 طلبات · الإجمالي 139,050.00":
-            - button "مارس 2027 · 3 طلبات · الإجمالي 139,050.00" [expanded]
+        - row "مارس 2027 · 3 طلبات · إجمالي التقدير 139,050.00":
+          - rowheader "مارس 2027 · 3 طلبات · إجمالي التقدير 139,050.00":
+            - button "مارس 2027 · 3 طلبات · إجمالي التقدير 139,050.00" [expanded]
         - row "REQ-2026-004812 ليلى حسن مشروع أطلس 3 مؤكَّد 81,000.00 81,000.00":
           - gridcell "REQ-2026-004812"
           - gridcell "ليلى حسن"
@@ -59,9 +59,9 @@
           - columnheader "Estimate (¤)"
           - columnheader "Final (¤)"
       - rowgroup:
-        - row "March 2027 · 3 requests · 139,050.00 in total":
-          - rowheader "March 2027 · 3 requests · 139,050.00 in total":
-            - button "March 2027 · 3 requests · 139,050.00 in total" [expanded]
+        - row "March 2027 · 3 requests · 139,050.00 estimated in total":
+          - rowheader "March 2027 · 3 requests · 139,050.00 estimated in total":
+            - button "March 2027 · 3 requests · 139,050.00 estimated in total" [expanded]
         - row "REQ-2026-004812 Layla Hassan Project Atlas 3 Confirmed 81,000.00 81,000.00":
           - gridcell "REQ-2026-004812"
           - gridcell "Layla Hassan"

@@ -2,7 +2,7 @@ Single-line text input with optional affixes.
 
 - **Use it for:** Names, emails, phone, search, amounts.
 - **Don't use it for:** Long text (Textarea); choosing from a known set (Select/Combobox).
-- **Platforms:** all · **ARIA pattern:** textbox · **Angular:** native <input> + CDK text-field · **React Native:** TextInput
+- **Platforms:** all · **ARIA pattern:** textbox · **Angular:** native `<input>` + CDK text-field · **React Native:** TextInput
 
 **Variants**
 
@@ -18,7 +18,7 @@ Single-line text input with optional affixes.
 | --- | --- | --- |
 | type / inputmode / autocomplete | per data | Correct keyboard and autofill. |
 | dir="ltr" | phone, email, codes | Keep LTR data LTR inside RTL. |
-| data-invalid / data-readonly / data-disabled | on .ak-control | Visual state. |
+| data-invalid / data-readonly / data-disabled | on .ak-control | Visual state. A native `disabled` on the field, or on a fieldset around it, gives the disabled look without the attribute. |
 
 **States**
 

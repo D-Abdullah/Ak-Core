@@ -1,0 +1,6 @@
+# 2026-12-22T02:05:53Z node=v24.23.0 npm run typecheck in qa/ (tsc: build, runner, tests, exports)
+
+> typecheck
+> tsc -p tsconfig.json
+
+exit=0

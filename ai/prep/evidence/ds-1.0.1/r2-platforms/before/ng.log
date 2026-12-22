@@ -1,0 +1,77 @@
+PASS P3-02 danger toast renders its action
+PASS P3-02 the action is in the assertive region
+PASS P3-02 danger toast stays
+PASS P3-02 callback ran once and the toast closed
+PASS P3-03 one development warning, for the anchor without href only
+PASS P3-04 selected 1, ArrowLeft, Tab leaves the list to P2; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-04 selected 0, ArrowRight, Shift+Tab leaves the list to before; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-04 selected 1, ArrowRight, Shift+Tab leaves the list to before; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-04 selected 0, End, Tab leaves the list to P1; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-05 one visible panel after [active] is set from outside
+PASS P3-05 selection still works
+PASS P3-07 hover pauses
+PASS P3-07 the new region shows the toast
+PASS P3-07 it closes after the timeout without pointer input
+PASS P3-08 visible 2 s after a mount at 9 s
+PASS P3-08 still visible at 9.5 s of display
+PASS P3-08 closed after 10 s of display
+PASS P3-09 a timer runs, none is left after destroy, none starts later or on the server
+PASS P3-10 two roots with their own APP_ID: unique ids, each label has its own input
+PASS P3-10 default APP_ID keeps ak-field-1
+PASS P3-11 with a trigger: focus goes to the trigger
+PASS P3-11 without: focus goes to the element focused before
+PASS P3-12 LTR arrows, Home and End inside a shadow root
+PASS P3-12 RTL arrows, Home and End inside a shadow root
+PASS P3-13 busy blocks (click), (pressed) and a later bubble listener
+PASS P3-14 mixed before; after activation native state, public state and form agree
+PASS P3-22 checkbox false, change refused inside the callback, click 1: native state = form value
+PASS P3-22 checkbox false, change refused inside the callback, click 2: native state = form value
+PASS P3-22 checkbox true, change refused inside the callback, click 1: native state = form value
+PASS P3-22 checkbox true, change refused inside the callback, click 2: native state = form value
+PASS P3-22 text field, change refused inside the callback: native value = form value
+PASS P3-22 switch, change refused inside the callback: aria-checked = form value
+PASS P3-22 checkbox false, change refused in a microtask, click 1: native state = form value
+PASS P3-22 checkbox false, change refused in a microtask, click 2: native state = form value
+PASS P3-22 checkbox true, change refused in a microtask, click 1: native state = form value
+PASS P3-22 checkbox true, change refused in a microtask, click 2: native state = form value
+PASS P3-22 text field, change refused in a microtask: native value = form value
+PASS P3-22 switch, change refused in a microtask: aria-checked = form value
+PASS P3-22 normal typing keeps the caret, and a later form write shows
+PASS P3-15 defaults for LOCALE_ID default
+PASS P3-15 defaults for LOCALE_ID ar-SA
+PASS DS102B-01 listens on 127.0.0.1 only
+PASS DS102B-01 traversal, malformed and unlisted paths give 404 without content
+PASS DS102B-01 a link or an import that leaves the folder stops the list
+PASS DS102B-01 a listed module is served
+FAIL DS102B-12 no href: in the tab order, Enter and Space activate once each (got {"r":false,"st":",,0,0"})
+FAIL DS102B-12 busy blocks keys and pointer (got ",,0,0")
+FAIL DS102B-12 href set later: link semantics again (got ",,0,0")
+FAIL DS102B-12 with href: Space does nothing, Enter follows the link once (got {"sp":",,0,0","en":",,1,1"})
+FAIL DS102B-12 href removed from the element after render: works by keyboard (got {"r2":false,"st":",,1,1"})
+FAIL DS102B-12 own role="link" is kept: Enter only (got {"r":false,"st":"link,,0,0"})
+PASS DS102B-12 own tabindex and key handler: kept, and no second activation
+PASS DS102B-12 own attributes stay when href comes
+FAIL DS102B-12 aria-disabled: not in the tab order and no pointer activation (got {"a":"after","st":",,1,1"})
+FAIL R2-P3-05 signal: last tab removed, model and tab agree (got "2,1,1")
+FAIL R2-P3-05 signal: a new tab does not take the selection (got "2,2,1")
+FAIL R2-P3-05 signal: the index waits while there are no tabs (got "2,2,1")
+FAIL R2-P3-05 plain field: last tab removed, model and tab agree (got "2,1,1")
+FAIL R2-P3-05 plain field: a new tab does not take the selection (got "2,2,1")
+FAIL R2-P3-05 plain field: the index waits while there are no tabs (got "2,2,1")
+PASS R2-P3-05 tabs that load later keep the requested index without an event
+FAIL R2-P3-09 host ltr, list rtl: ArrowRight goes to 0 (got 2)
+FAIL R2-P3-09 host rtl, list ltr: ArrowRight goes to 2 (got 0)
+FAIL R2-P3-10 keys with a modifier are left to the browser (got ["altKeyArrowLeft","altKeyArrowRight","altKeyHome","altKeyEnd","altKeyEnter","ctrlKeyArrowLeft","ctrlKeyArrowRight","ctrlKeyHome","ctrlKeyEnd","ctrlKeyEnter","metaKeyArrowLeft","metaKeyArrowRight","metaKeyHome","metaKeyEnd","metaKeyEnter","shiftKeyArrowLeft","shiftKeyArrowRight","shiftKeyHome","shiftKeyEnd","shiftKeyEnter"])
+PASS R2-P3-10 plain ArrowLeft still moves
+FAIL R2-P3-08 after a pause at 12 of 20 s it closes about 8 s later (got {"a":1,"b":1})
+FAIL R2-P3-08 a pause at 9.5 of 10 s leaves 3 s (got {"a":1,"b":1})
+FAIL R2-P3-08 focusout or resume after a dismissal starts no timer (got 2)
+PASS R2-P3-06 the documented largest timeout keeps the action after a day
+FAIL R2-N1 Escape closes the focused info toast only and goes no further (got {"left":["one","two"],"esc":1})
+FAIL R2-N1 Escape closes the focused danger toast only and goes no further (got {"left":["one","two"],"esc":1})
+chromium 153.0.8010.12; failed: 21
+exit code 1

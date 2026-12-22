@@ -14,7 +14,7 @@ Shows a keyboard key or shortcut.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <kbd> |  | Always LTR, isolated. |
+| `<kbd>` |  | Always LTR, isolated. |
 
 **States**
 

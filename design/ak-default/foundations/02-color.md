@@ -8,7 +8,7 @@ Three layers: **primitive** (`palette-*`, OKLCH ramps) → **semantic** (`color-
 | --- | --- | --- | --- |
 | Light | `light` | Web default; OS light elsewhere | Warm paper canvas, near-white surfaces, graphite text, shadows tinted from `palette-neutral-12` |
 | Dark | `dark` | OS dark (Admin, APP) or user choice | Designed ramp: canvas L 0.17 (no `#000`), text L 0.94 (no `#fff`), surfaces lighten as they rise, accent desaturated 15% and lightened so primary fills carry dark text |
-| High contrast | `hc` | OS `prefers-contrast: more` in light, or user choice | Every text role ≥ 7:1; control borders 2px; no shadows, tints or translucency; hover/pressed/selected shown by borders and markers |
+| High contrast | `hc` | OS `prefers-contrast: more` in light, or user choice | Every text role ≥ 7:1; control borders 2px; no shadows and no tint that carries a state; the scrim behind a modal (80% black) is the only translucent layer; hover/pressed/selected/in-range shown by borders and markers |
 | High contrast dark | `hc-dark` | OS `prefers-contrast: more` in dark, or user choice | Same rules on the dark ramp |
 
 Web defaults to light even when the OS is dark (art direction, DS-10); the user can still switch. Forced colors (Windows contrast themes) are handled separately: system colors replace tokens, the focus ring becomes `Highlight`, and only data-viz swatches and brand marks opt out (`data-ak-forced-color-keep`).
@@ -49,7 +49,7 @@ Twelve steps per family, lightness monotonic (the build enforces it), with a sep
 
 ## Data visualization — color-vision proof
 
-Minimum pairwise ΔE (OKLab × 100) across all 8 categorical colors, for normal vision and simulated protanopia, deuteranopia and tritanopia (Machado 2009, severity 1.0). Gate: ≥ 6 for every pair in every mode; the build fails below it. The palette was solved by `source/viz-solve.ts`, which keeps ≥ 30° between hues so legends name distinct colors and keeps each series in the same hue family across modes. The diverging ends must stay ≥ 15 apart under every simulation.
+Minimum pairwise ΔE (OKLab × 100) across all 8 categorical colors, for normal vision and simulated protanopia, deuteranopia and tritanopia (Machado 2009, severity 1.0). Gate: ≥ 6 for every pair in every mode; the build fails below it. The palette was solved by `source/viz-solve.ts`, which keeps ≥ 30° between hues so legends name distinct colors and keeps each series in the same hue family across modes. The diverging ends must stay ≥ 15 apart under every simulation. The sequential ramp must keep one light-to-dark direction, with neighbouring steps ≥ 5 apart in normal vision and every simulation (an AK Default floor, ASSUMPTION; charts label values in text as well).
 
 | Mode | Normal | Protan | Deutan | Tritan |
 | --- | --- | --- | --- | --- |
@@ -190,21 +190,25 @@ WCAG 2.x ratio (✓ = meets the requirement for that mode) and APCA Lc (advisory
 | `color-border-overlay` | `color-bg-overlay` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.38 ✓ / Lc 18.5 | 1.24 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
 | `color-dataviz-grid` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.27 ✓ / Lc 13.4 | 1.25 ✓ / Lc 0 | 2.62 ✓ / Lc 50.5 | 2.79 ✓ / Lc -17.9 |
 
-**Coverage.** Every `color-*` role is in the table above or exempt with a reason; the build fails on a role that is neither (content round 2, Codex P1-01). Exempt roles:
+**Coverage.** Every `color-*` role is in the table above or exempt with a reason; the build fails on a role that is neither (content round 2, Codex P1-01). A pair of an exempt role may still be shown in the table; its ratio is then information, not a gate. Exempt roles:
 
 | Role | Why it has no contrast pair |
 | --- | --- |
 | `color-scrim` | dims the page behind a modal; never a foreground and never the only cue (the dialog has its own surface and border) |
 | `color-skeleton` | decorative loading placeholder: aria-hidden, the loading state is announced as text (role=status) |
-| `color-dataviz-seq-1` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
-| `color-dataviz-seq-2` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
-| `color-dataviz-seq-3` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
-| `color-dataviz-seq-4` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
-| `color-dataviz-seq-5` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
-| `color-dataviz-seq-6` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
-| `color-dataviz-seq-7` | sequential ramp step: charts label values in text (color-dataviz-label) and runViz gates CVD separation |
+| `color-dataviz-seq-1` | sequential ramp step: charts label values in text (color-dataviz-label); runViz gates the order and the distance of neighbouring steps (normal and 3 CVD simulations) |
+| `color-dataviz-seq-2` | sequential ramp step: charts label values in text (color-dataviz-label); runViz gates the order and the distance of neighbouring steps (normal and 3 CVD simulations) |
+| `color-dataviz-seq-3` | sequential ramp step: charts label values in text (color-dataviz-label); runViz gates the order and the distance of neighbouring steps (normal and 3 CVD simulations) |
+| `color-dataviz-seq-4` | sequential ramp step: charts label values in text (color-dataviz-label); runViz gates the order and the distance of neighbouring steps (normal and 3 CVD simulations) |
+| `color-dataviz-seq-5` | sequential ramp step: charts label values in text (color-dataviz-label); runViz gates the order and the distance of neighbouring steps (normal and 3 CVD simulations) |
+| `color-dataviz-seq-6` | sequential ramp step: charts label values in text (color-dataviz-label); runViz gates the order and the distance of neighbouring steps (normal and 3 CVD simulations) |
+| `color-dataviz-seq-7` | sequential ramp step: charts label values in text (color-dataviz-label); runViz gates the order and the distance of neighbouring steps (normal and 3 CVD simulations) |
 | `color-dataviz-div-2` | diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI |
 | `color-dataviz-div-3` | diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI |
 | `color-dataviz-div-4` | diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI |
 | `color-dataviz-div-5` | diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI |
 | `color-dataviz-div-6` | diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI |
+| `color-text-disabled` | label of a disabled control (WCAG 1.4.3 exempts inactive components); never used for information |
+| `color-action-disabled-text` | label of a disabled control (WCAG 1.4.3 exempts inactive components); the reason is given in other text |
+| `color-action-disabled-bg` | fill of a disabled control (WCAG 1.4.11 exempts inactive components) |
+| `color-action-disabled-border` | edge of a disabled control (WCAG 1.4.11 exempts inactive components) |

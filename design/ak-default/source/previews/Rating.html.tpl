@@ -1,7 +1,7 @@
 <!-- @dsCard group="Data" height=278 subtitle="Display: number + count in text, stars decorative. Input: native radios, 5 → 1 for hover fill, labelled" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:التقييم|Rating}}</p>
-<p class="ak-rating body-sm" data-ak-component="Rating" data-ak-variant="display"><span class="ak-rating__stars" aria-hidden="true">{{icon:star}}{{icon:star}}{{icon:star}}{{icon:star}}{{icon:star}}</span><strong>4.6</strong><span>{{t:من 5 · 128 تقييمًا|of 5 · 128 reviews}}</span></p>
+<p class="ak-rating body-sm" data-ak-component="Rating" data-ak-variant="display"><span class="ak-rating__stars" aria-hidden="true">{{icon:star}}{{icon:star}}{{icon:star}}{{icon:star}}{{icon:star}}</span><strong>4.6</strong><span>{{t:من 5 · 128 تقييمًا|of 5 · 128 ratings}}</span></p>
 <fieldset class="ak-fieldset" data-ak-component="Rating" data-ak-variant="input"><legend class="label">{{t:قيّم تجربتك|Rate your experience}}</legend>
   <div class="ak-rate">
     <input type="radio" name="{{id:r}}" id="{{id:r5}}" value="5"><label for="{{id:r5}}" title="{{t:ممتاز|Excellent}}">{{icon:star}}<span class="ak-sr-only">{{t:5 — ممتاز|5 — Excellent}}</span></label>

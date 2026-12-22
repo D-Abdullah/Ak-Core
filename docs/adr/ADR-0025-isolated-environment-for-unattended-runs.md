@@ -1,7 +1,7 @@
 # ADR-0025: Isolated environment for unattended agent runs
 
 Status: proposed · Date: 2026-12-20
-Deciders: owner (decides at plan task B5); drafted by Claude (task A2.7) · Related: CR-SD-09 4.2 to 4.2b, PD-017, PD-025, PD-027, BLK-001, BLK-004, CR-034, `tooling/agents/run-unattended.sh`
+Deciders: owner (decides at plan task B5); drafted by Claude (task A2.7) · Related: CR-SD-09 4.2 to 4.2b, PD-017, PD-025, PD-027, PD-043, BLK-001, BLK-004, CR-034, `tooling/agents/run-unattended.sh`
 Number: ADR-0022 to ADR-0024 are reserved by CR-031, so this draft is ADR-0025.
 
 This is a draft. Nothing is installed, no account exists, and the launcher stays locked. Acceptance meets only the first of the four unlock conditions.
@@ -147,7 +147,7 @@ Why C: it leads the scores, it needs no change of a mandatory condition, and the
 | Refusal tests | T1 to T8 in the guest | T1 to T8 |
 | The owner settles the sign-in question | Record of B5 | Record of B5 |
 
-If a condition fails, that option is out. The other one counts only when the owner chose it and all its own conditions hold. Otherwise E. If the sign-in question has no permitted answer (no account sign-in and no paid API key), the result is E for every option.
+If a condition fails, that option is out. The other one counts only when the owner chose it and all its own conditions hold. Otherwise E. If OpenAI does not permit the account sign-in, or does not answer by B5, the result is E for every option. A paid API key is not a fallback (PD-043).
 
 ### Questions for the owner (B5)
 
@@ -159,9 +159,9 @@ If a condition fails, that option is out. The other one counts only when the own
 
 **2. How does Codex sign in for unattended runs?** Claude uses its own separate login in every case.
 
-- (a) **Recommended: ask first, then decide.** You ask OpenAI support in writing: "May Codex CLI, signed in with a ChatGPT account on my own computer, run unattended on a public repository?" The written answer goes into the record of B5. Yes: account sign-in. No, or no answer by B5: (b).
-- (b) API key with a monthly spending limit that you set. It is the documented default for automation. It costs money per use.
-- (c) Account sign-in now, on our own reading of the guide. Not recommended, because the reading can be wrong.
+- (a) **Recommended: ask first, then decide.** You ask OpenAI support in writing: "May Codex CLI, signed in with a ChatGPT account on my own computer, run unattended on a public repository?" The written answer goes into the record of B5. Yes: account sign-in. No, or no answer by B5: runs stay attended (option E).
+- (b) Withdrawn by the owner on 2026-12-22 (PD-043): an API key with a monthly spending limit. It costs money per use, and AK-Core uses nothing paid beyond the existing subscriptions.
+- (c) Account sign-in now, on our own reading of the guide. Not recommended, because the reading can be wrong, and because PD-043 keeps runs attended without a yes from OpenAI. Only a new owner decision could choose it.
 
 ### What each option gives
 

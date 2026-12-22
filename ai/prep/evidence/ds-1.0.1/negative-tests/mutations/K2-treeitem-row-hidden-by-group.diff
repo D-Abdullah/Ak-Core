@@ -1,0 +1,10 @@
+--- a/source/components.css
++++ b/source/components.css
+@@ -695,6 +695,7 @@
+ .ak-accordion__body > * { margin: 0; }
+ 
+ /* ── Tree view ── */
++.ak-treeitem[aria-expanded="true"] > .ak-treeitem__row { min-block-size: 0; block-size: var(--space-16); overflow: visible; }
+ .ak-tree, .ak-tree [role="group"] { margin: 0; padding: 0; list-style: none; }
+ .ak-tree [role="group"] { padding-inline-start: var(--space-20); }
+ .ak-treeitem > .ak-treeitem__row { display: flex; align-items: center; gap: var(--space-inline-xs); min-block-size: var(--density-row-height); padding-inline: var(--space-4) var(--space-inset-sm); border-radius: var(--radius-control); cursor: pointer; color: var(--color-text-primary); }

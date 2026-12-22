@@ -2,7 +2,7 @@ On/off for a setting that applies immediately.
 
 - **Use it for:** Preferences, visibility, notifications.
 - **Don't use it for:** Inside a form that is submitted later (Checkbox).
-- **Platforms:** all · **ARIA pattern:** switch · **Angular:** native <button role=switch> · **React Native:** Switch
+- **Platforms:** all · **ARIA pattern:** switch · **Angular:** native `<button role=switch>` · **React Native:** Switch
 
 **Variants**
 

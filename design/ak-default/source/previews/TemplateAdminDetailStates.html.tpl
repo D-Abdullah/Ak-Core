@@ -23,7 +23,7 @@
   <section class="ak-shell body-sm" aria-labelledby="{{id:h4}}"><div class="ak-shell__main">
     <p class="pv-title overline" id="{{id:h4}}">{{t:لا صلاحية|No access}}</p>
     <nav class="ak-breadcrumbs caption" aria-label="{{t:مسار التنقل|Breadcrumb}}"><ol><li><a href="#">{{t:الطلبات|Requests}}</a></li><li><span aria-current="page" class="ak-id">REQ-2026-004812</span></li></ol></nav>
-    <div class="ak-state" data-tone="warning"><span class="ak-state__art" aria-hidden="true">{{icon:lock}}</span><h3 class="heading-md">{{t:ليست لديك صلاحية لعرض هذا الطلب|You don't have access to this request}}</h3><p class="body-sm">{{t:دورك الحالي «محاسب». يمنح مدير الحساب هذه الصلاحية.|Your role is "Accountant". The account owner can grant this access.}}</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary">{{icon:send}}<span>{{t:طلب الصلاحية|Request access}}</span></button><a class="ak-btn" data-variant="ghost" href="#">{{t:العودة إلى الطلبات|Back to requests}}</a></div></div>
+    <div class="ak-state" data-tone="warning"><span class="ak-state__art" aria-hidden="true">{{icon:lock}}</span><h3 class="heading-md">{{t:ليست لديك صلاحية لعرض هذا الطلب|You don't have access to this request}}</h3><p class="body-sm">{{t:دورك الحالي «محاسب». يمكن لمالك الحساب منحك هذه الصلاحية.|Your role is "Accountant". The account owner can grant this access.}}</p><div class="ak-state__actions"><button class="ak-btn" data-variant="primary">{{icon:send}}<span>{{t:طلب الصلاحية|Request access}}</span></button><a class="ak-btn" data-variant="ghost" href="#">{{t:العودة إلى الطلبات|Back to requests}}</a></div></div>
   </div></section>
 </div>
 <!--/PANEL-->

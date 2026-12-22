@@ -1,0 +1,9 @@
+patching file qa/run.ts
+Hunk #1 succeeded at 449 with fuzz 2 (offset 115 lines).
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+$ node run.ts --only Button --modes light --densities default
+.
+1 pages · density cases: 68 · reduced-motion pages: 1 · Arabic RTL panels: 1 · axe runs: 1 · id references: 2 · media-query checks: 1 · focus stops (light): 3 · hover checks (light): 40 · pressed checks (light): 40 · focus stops (forced-colors): 3 · state cues (forced-colors): 6 · axe runs @rtl: 1 · id references @rtl: 2 · focus stops (light@rtl): 3 · reflow pages @320@default: 1 · ellipsis truncations @320@default: 0 · reflow pages @390@default: 1 · ellipsis truncations @390@default: 0 · touch targets @390@mobile-web: 0 · reflow pages @640@default: 1 · ellipsis truncations @640@default: 0 · reflow pages @320@default@rtl: 1 · ellipsis truncations @320@default@rtl: 0 · reflow pages @390@default@rtl: 1 · ellipsis truncations @390@default@rtl: 0 · reflow pages @640@default@rtl: 1 · ellipsis truncations @640@default@rtl: 0 · text-spacing pages: 1
+FINDINGS 6: {"keyboard/focus-walk-incomplete":3,"keyboard/focus-stop-unreached":3}
+6 finding(s), first: {"check":"keyboard","rule":"focus-walk-incomplete","page":"Button","mode":"light","dir":"ltr","detail":"the Tab walk reached 3 stops without wrapping; later stops were not checked"}
+matched: {"check":"keyboard","rule":"focus-walk-incomplete","page":"Button","mode":"light","dir":"ltr","detail":"the Tab walk reached 3 stops without wrapping; later stops were not checked"}

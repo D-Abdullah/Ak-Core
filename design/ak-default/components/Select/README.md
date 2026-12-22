@@ -2,7 +2,7 @@ Native select styled with tokens. Customizable select (appearance: base-select) 
 
 - **Use it for:** ≤ 15 options, single choice.
 - **Don't use it for:** Long lists or search (Combobox); 2–5 visible options (Radio).
-- **Platforms:** all · **ARIA pattern:** native select / listbox · **Angular:** native <select>; base-select when Baseline · **React Native:** platform picker
+- **Platforms:** all · **ARIA pattern:** combobox (native select) · **Angular:** native `<select>`; base-select when Baseline · **React Native:** platform picker
 
 **Variants**
 

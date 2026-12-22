@@ -1,0 +1,136 @@
+== tracked review JSON, and whether ai/runs has an identical copy
+no-local 5008 ai/prep/evidence/codex-selftest/reviews/codex-review-20261218T193924Z-1704907.json
+no-local 131 ai/prep/evidence/codex-selftest/reviews/codex-review-20261218T194017Z-1734033.json
+no-local 1911 ai/prep/evidence/codex-selftest/reviews/codex-review-20261218T194023Z-1740948.json
+no-local 4909 ai/prep/evidence/codex-selftest/reviews/codex-review-20261219T001812Z-3312585.json
+no-local 75 ai/prep/evidence/codex-selftest/reviews/codex-review-20261219T001854Z-3314787.json
+no-local 1818 ai/prep/evidence/codex-selftest/reviews/codex-review-20261219T001900Z-3315901.json
+no-local 4647 ai/prep/evidence/codex-selftest/reviews/codex-review-20261219T010450Z-7978.json
+no-local 131 ai/prep/evidence/codex-selftest/reviews/codex-review-20261219T010536Z-10266.json
+no-local 1771 ai/prep/evidence/codex-selftest/reviews/codex-review-20261219T010543Z-11470.json
+no-local 4740 ai/prep/evidence/codex-selftest/reviews/codex-review-20261219T015057Z-516477.json
+no-local 69 ai/prep/evidence/codex-selftest/reviews/codex-review-20261219T015146Z-518798.json
+no-local 1981 ai/prep/evidence/codex-selftest/reviews/codex-review-20261219T015152Z-519914.json
+no-local 1973 ai/prep/evidence/codex-selftest/run-1/reviews/codex-review-20261208T153504Z-361295.json
+no-local 97 ai/prep/evidence/codex-selftest/run-1/reviews/codex-review-20261208T153536Z-363555.json
+no-local 1455 ai/prep/evidence/codex-selftest/run-1/reviews/codex-review-20261208T153551Z-364931.json
+no-local 1642 ai/prep/evidence/codex-selftest/run-2-failed-criteria/reviews/codex-review-20261208T162836Z-479861.json
+no-local 692 ai/prep/evidence/codex-selftest/run-2-failed-criteria/reviews/codex-review-20261208T162853Z-481377.json
+no-local 1558 ai/prep/evidence/codex-selftest/run-2-failed-criteria/reviews/codex-review-20261208T162908Z-482717.json
+no-local 692 ai/prep/evidence/codex-selftest/run-2-failed-criteria/runs/codex-review-20261208T162853Z-481377.json
+no-local 1558 ai/prep/evidence/codex-selftest/run-2-failed-criteria/runs/codex-review-20261208T162908Z-482717.json
+no-local 2269 ai/prep/evidence/codex-selftest/run-3-b-fixture/reviews/codex-review-20261208T163626Z-500683.json
+no-local 1164 ai/prep/evidence/codex-selftest/run-3-b-fixture/reviews/codex-review-20261208T163645Z-502406.json
+no-local 1771 ai/prep/evidence/codex-selftest/run-3-b-fixture/reviews/codex-review-20261208T163703Z-503832.json
+no-local 1164 ai/prep/evidence/codex-selftest/run-3-b-fixture/runs/codex-review-20261208T163645Z-502406.json
+no-local 1712 ai/prep/evidence/codex-selftest/run-4/reviews/codex-review-20261208T164122Z-515949.json
+no-local 234 ai/prep/evidence/codex-selftest/run-4/reviews/codex-review-20261208T164140Z-517493.json
+no-local 1670 ai/prep/evidence/codex-selftest/run-4/reviews/codex-review-20261208T164147Z-518728.json
+no-local 2623 ai/prep/evidence/codex-selftest/run-5-uncommitted-tree/reviews/codex-review-20261208T183346Z-725087.json
+no-local 220 ai/prep/evidence/codex-selftest/run-5-uncommitted-tree/reviews/codex-review-20261208T183410Z-727099.json
+no-local 1351 ai/prep/evidence/codex-selftest/run-5-uncommitted-tree/reviews/codex-review-20261208T183417Z-728561.json
+no-local 2352 ai/prep/evidence/codex-selftest/run-6/reviews/codex-review-20261208T183516Z-736229.json
+no-local 156 ai/prep/evidence/codex-selftest/run-6/reviews/codex-review-20261208T183541Z-737907.json
+no-local 1791 ai/prep/evidence/codex-selftest/run-6/reviews/codex-review-20261208T183548Z-739118.json
+no-local 2846 ai/prep/evidence/codex-selftest/run-7/reviews/codex-review-20261208T191002Z-814854.json
+no-local 229 ai/prep/evidence/codex-selftest/run-7/reviews/codex-review-20261208T191024Z-816472.json
+no-local 1537 ai/prep/evidence/codex-selftest/run-7/reviews/codex-review-20261208T191032Z-817707.json
+same 2883 ai/prep/evidence/ds-1.0.0/content-review/codex/codex-review-20261214T052048Z-1702222.json
+same 2579 ai/prep/evidence/ds-1.0.0/content-review/codex/codex-review-20261214T052221Z-1722955.json
+same 1340 ai/prep/evidence/ds-1.0.0/content-review/codex/codex-review-20261214T052303Z-1736058.json
+same 3561 ai/prep/evidence/ds-1.0.0/content-review/codex/codex-review-20261214T052345Z-1746253.json
+same 1075 ai/prep/evidence/ds-1.0.0/final-review/codex/codex-review-20261214T062630Z-2194065.json
+same 1346 ai/prep/evidence/ds-1.0.0/final-review/codex/codex-review-20261214T062741Z-2198954.json
+same 1229 ai/prep/evidence/ds-1.0.0/final-review/codex/codex-review-20261214T062838Z-2202156.json
+same 1575 ai/prep/evidence/ds-1.0.0/final-review/codex/codex-review-20261214T062926Z-2205062.json
+same 3053 ai/prep/evidence/ds-1.0.0/round-1/codex/codex-review-20261212T173220Z-30035.json
+same 4565 ai/prep/evidence/ds-1.0.0/round-1/codex/codex-review-20261212T173344Z-54074.json
+same 2426 ai/prep/evidence/ds-1.0.0/round-1/codex/codex-review-20261212T173513Z-77938.json
+same 1326 ai/prep/evidence/ds-1.0.0/round-2/codex/codex-review-20261212T195600Z-598324.json
+same 5041 ai/prep/evidence/ds-1.0.0/round-2/codex/codex-review-20261212T195720Z-616125.json
+same 1199 ai/prep/evidence/ds-1.0.0/round-2/codex/codex-review-20261212T195815Z-629560.json
+same 1106 ai/prep/evidence/ds-1.0.0/round-3/codex/codex-review-20261213T041325Z-2154338.json
+same 4416 ai/prep/evidence/ds-1.0.0/round-3/codex/codex-review-20261213T041442Z-2160114.json
+same 2249 ai/prep/evidence/ds-1.0.0/round-3/codex/codex-review-20261213T041641Z-2167425.json
+same 362 ai/prep/evidence/ds-1.0.0/round-4/codex/codex-review-20261213T100832Z-3148809.json
+same 3271 ai/prep/evidence/ds-1.0.0/round-4/codex/codex-review-20261213T100928Z-3153877.json
+same 344 ai/prep/evidence/ds-1.0.0/round-4/codex/codex-review-20261213T101051Z-3161558.json
+same 1359 ai/prep/evidence/ds-1.0.0/round-5/codex/codex-review-20261213T205507Z-346013.json
+same 3054 ai/prep/evidence/ds-1.0.0/round-5/codex/codex-review-20261213T205651Z-367155.json
+same 1188 ai/prep/evidence/ds-1.0.0/round-5/codex/codex-review-20261213T205808Z-394482.json
+same 1955 ai/prep/reviews/codex-review-20261208T161823Z-430258.json
+same 2144 ai/prep/reviews/codex-review-20261208T181434Z-654001.json
+same 3087 ai/prep/reviews/codex-review-20261208T190405Z-784954.json
+same 6096 ai/prep/reviews/codex-review-20261218T191411Z-1380015.json
+same 9562 ai/prep/reviews/codex-review-20261218T193611Z-1673701.json
+same 12136 ai/prep/reviews/codex-review-20261218T204608Z-2314931.json
+same 14701 ai/prep/reviews/codex-review-20261219T002101Z-3346486.json
+same 11657 ai/prep/reviews/codex-review-20261219T011024Z-28209.json
+same 10190 ai/prep/reviews/codex-review-20261219T021559Z-563276.json
+same 9967 ai/prep/reviews/codex-review-20261219T024425Z-926574.json
+same 6536 ai/prep/reviews/codex-review-20261219T031027Z-1284026.json
+same 9001 ai/prep/reviews/codex-review-20261220T045357Z-207366.json
+same 7396 ai/prep/reviews/codex-review-20261220T045358Z-207720.json
+same 10154 ai/prep/reviews/codex-review-20261220T045400Z-208625.json
+same 10697 ai/prep/reviews/codex-review-20261220T050348Z-272324.json
+no-local 8330 ai/prep/reviews/codex-review-20261220T050747Z-292892.json
+same 12282 ai/prep/reviews/codex-review-20261220T051243Z-317420.json
+no-local 8056 ai/prep/reviews/codex-review-20261220T051449Z-323705.json
+same 6876 ai/prep/reviews/codex-review-20261220T053235Z-374754.json
+no-local 6950 ai/prep/reviews/codex-review-20261220T053339Z-379748.json
+same 22232 ai/reviews/codex-review-20261217T191541Z-1750114.json
+same 30991 ai/reviews/codex-review-20261218T002528Z-33887.json
+same 16108 ai/reviews/codex-review-20261218T013613Z-2205150.json
+same 19701 ai/reviews/codex-review-20261218T033459Z-840353.json
+same 20803 ai/reviews/codex-review-20261218T054116Z-953479.json
+same 13287 ai/reviews/codex-review-20261218T070130Z-4042360.json
+== local runs, tracked or not, cited or not
+codex-review-20261208T161823Z-430258.json size=1955 tracked=1 citedIn=1
+codex-review-20261208T181434Z-654001.json size=2144 tracked=1 citedIn=1
+codex-review-20261208T190405Z-784954.json size=3087 tracked=1 citedIn=1
+codex-review-20261212T173220Z-30035.json size=3053 tracked=1 citedIn=1
+codex-review-20261212T173344Z-54074.json size=4565 tracked=1 citedIn=1
+codex-review-20261212T173513Z-77938.json size=2426 tracked=1 citedIn=1
+codex-review-20261212T195600Z-598324.json size=1326 tracked=1 citedIn=1
+codex-review-20261212T195720Z-616125.json size=5041 tracked=1 citedIn=1
+codex-review-20261212T195815Z-629560.json size=1199 tracked=1 citedIn=1
+codex-review-20261213T041325Z-2154338.json size=1106 tracked=1 citedIn=1
+codex-review-20261213T041442Z-2160114.json size=4416 tracked=1 citedIn=1
+codex-review-20261213T041641Z-2167425.json size=2249 tracked=1 citedIn=1
+codex-review-20261213T100832Z-3148809.json size=362 tracked=1 citedIn=0
+codex-review-20261213T100928Z-3153877.json size=3271 tracked=1 citedIn=1
+codex-review-20261213T101051Z-3161558.json size=344 tracked=1 citedIn=0
+codex-review-20261213T205507Z-346013.json size=1359 tracked=1 citedIn=1
+codex-review-20261213T205651Z-367155.json size=3054 tracked=1 citedIn=1
+codex-review-20261213T205808Z-394482.json size=1188 tracked=1 citedIn=1
+codex-review-20261214T052048Z-1702222.json size=2883 tracked=1 citedIn=1
+codex-review-20261214T052221Z-1722955.json size=2579 tracked=1 citedIn=1
+codex-review-20261214T052303Z-1736058.json size=1340 tracked=1 citedIn=1
+codex-review-20261214T052345Z-1746253.json size=3561 tracked=1 citedIn=1
+codex-review-20261214T062630Z-2194065.json size=1075 tracked=1 citedIn=1
+codex-review-20261214T062741Z-2198954.json size=1346 tracked=1 citedIn=1
+codex-review-20261214T062838Z-2202156.json size=1229 tracked=1 citedIn=1
+codex-review-20261214T062926Z-2205062.json size=1575 tracked=1 citedIn=1
+codex-review-20261217T191541Z-1750114.json size=22232 tracked=1 citedIn=3
+codex-review-20261217T200757Z-2313932.json size=0 tracked=0 citedIn=1
+codex-review-20261218T002528Z-33887.json size=30991 tracked=1 citedIn=2
+codex-review-20261218T013613Z-2205150.json size=16108 tracked=1 citedIn=2
+codex-review-20261218T033459Z-840353.json size=19701 tracked=1 citedIn=2
+codex-review-20261218T054047Z-948971.json size=0 tracked=0 citedIn=1
+codex-review-20261218T054116Z-953479.json size=20803 tracked=1 citedIn=2
+codex-review-20261218T070130Z-4042360.json size=13287 tracked=1 citedIn=2
+codex-review-20261218T181317Z-4.json size=0 tracked=0 citedIn=0
+codex-review-20261218T191411Z-1380015.json size=6096 tracked=1 citedIn=0
+codex-review-20261218T193611Z-1673701.json size=9562 tracked=1 citedIn=0
+codex-review-20261218T204608Z-2314931.json size=12136 tracked=1 citedIn=1
+codex-review-20261219T002101Z-3346486.json size=14701 tracked=1 citedIn=3
+codex-review-20261219T011024Z-28209.json size=11657 tracked=1 citedIn=2
+codex-review-20261219T021559Z-563276.json size=10190 tracked=1 citedIn=2
+codex-review-20261219T024425Z-926574.json size=9967 tracked=1 citedIn=1
+codex-review-20261219T031027Z-1284026.json size=6536 tracked=1 citedIn=1
+codex-review-20261220T045357Z-207366.json size=9001 tracked=1 citedIn=2
+codex-review-20261220T045358Z-207720.json size=7396 tracked=1 citedIn=1
+codex-review-20261220T045400Z-208625.json size=10154 tracked=1 citedIn=1
+codex-review-20261220T050348Z-272324.json size=10697 tracked=1 citedIn=1
+codex-review-20261220T051243Z-317420.json size=12282 tracked=1 citedIn=1
+codex-review-20261220T053235Z-374754.json size=6876 tracked=1 citedIn=1

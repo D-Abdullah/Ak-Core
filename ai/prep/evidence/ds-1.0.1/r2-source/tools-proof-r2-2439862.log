@@ -1,0 +1,17 @@
+PASS A-02 pending: adapter called=yes, expected yes
+PASS A-02 approved: adapter called=yes, expected yes
+FAIL A-02 instruction: adapter called=yes, expected no
+FAIL A-02 other-status: adapter called=yes, expected no
+FAIL A-02 version: adapter called=yes, expected no
+FAIL A-02 doubled: adapter called=yes, expected no
+FAIL A-03 without a temporary folder: exit 2, 2 file commands
+FAIL A-04 ak-default is a link, mode write: exit 0, SHA256SUMS written: 1 files
+FAIL A-04 ak-default is a link, mode --check: exit 1, SHA256SUMS does not match the files
+FAIL A-04 design is a link, mode write: exit 0, SHA256SUMS written: 1 files
+FAIL A-04 design is a link, mode --check: exit 1, SHA256SUMS does not match the files
+PASS A-05 a list that is not tracked: exit 1
+PASS A-05 tracked and staged: exit 0
+FAIL A-05 a new list that is not staged: exit 0
+PASS A-05 and staged: exit 0
+PASS A-05 an unknown argument: exit 2
+overall=FAIL

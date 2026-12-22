@@ -1,0 +1,185 @@
+# 2026-12-22T05:33:57Z node=v24.23.0 ng-proof.mjs, all checks
+PASS P3-02 danger toast renders its action
+PASS P3-02 the action is in the assertive region
+PASS P3-02 danger toast stays
+PASS P3-02 callback ran once and the toast closed
+PASS P3-03 one development warning, for the anchor without href only
+PASS P3-04 selected 1, ArrowLeft, Tab leaves the list to P2; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-04 selected 0, ArrowRight, Shift+Tab leaves the list to before; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-04 selected 1, ArrowRight, Shift+Tab leaves the list to before; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-04 selected 0, End, Tab leaves the list to P1; one stop inside
+PASS P3-04 outside the list the selected tab is the stop
+PASS P3-05 one visible panel after [active] is set from outside
+PASS P3-05 selection still works
+PASS P3-07 hover pauses
+PASS P3-07 the new region shows the toast
+PASS P3-07 it closes after the timeout without pointer input
+PASS P3-08 visible 2 s after a mount at 9 s
+PASS P3-08 still visible at 9.5 s of display
+PASS P3-08 closed after 10 s of display
+PASS P3-09 a timer runs, none is left after destroy, none starts later or on the server
+PASS P3-10 two roots with their own APP_ID: unique ids, each label has its own input
+PASS P3-10 default APP_ID keeps ak-field-1
+PASS P3-11 with a trigger: focus goes to the trigger
+PASS P3-11 without: focus goes to the element focused before
+PASS P3-12 LTR arrows, Home and End inside a shadow root
+PASS P3-12 RTL arrows, Home and End inside a shadow root
+PASS P3-13 busy blocks (click), (pressed) and a later bubble listener
+PASS P3-14 mixed before; after activation native state, public state and form agree
+PASS P3-22 checkbox false, change refused inside the callback, click 1: native state = form value
+PASS P3-22 checkbox false, change refused inside the callback, click 2: native state = form value
+PASS P3-22 checkbox true, change refused inside the callback, click 1: native state = form value
+PASS P3-22 checkbox true, change refused inside the callback, click 2: native state = form value
+PASS P3-22 text field, change refused inside the callback: native value = form value
+PASS P3-22 switch, change refused inside the callback: aria-checked = form value
+PASS P3-22 checkbox false, change refused in a microtask, click 1: native state = form value
+PASS P3-22 checkbox false, change refused in a microtask, click 2: native state = form value
+PASS P3-22 checkbox true, change refused in a microtask, click 1: native state = form value
+PASS P3-22 checkbox true, change refused in a microtask, click 2: native state = form value
+PASS P3-22 text field, change refused in a microtask: native value = form value
+PASS P3-22 switch, change refused in a microtask: aria-checked = form value
+PASS P3-22 normal typing keeps the caret, and a later form write shows
+PASS P3-15 defaults for LOCALE_ID default
+PASS P3-15 defaults for LOCALE_ID ar-SA
+PASS DS102B-01 listens on 127.0.0.1 only
+PASS DS102B-01 traversal, malformed and unlisted paths give 404 without content
+PASS DS102B-01 a link or an import that leaves the folder stops the list
+PASS DS102B-01 a listed module is served
+PASS DS102B-12 no href: in the tab order, Enter and Space activate once each
+PASS DS102B-12 busy blocks keys and pointer
+PASS DS102B-12 href set later: link semantics again
+PASS DS102B-12 with href: Space does nothing, Enter follows the link once
+PASS DS102B-12 href removed from the element after render: works by keyboard
+PASS DS102B-12 own role="link" is kept: Enter only
+PASS DS102B-12 own tabindex and key handler: kept, and no second activation
+PASS DS102B-12 own attributes stay when href comes
+PASS DS102B-12 aria-disabled: not in the tab order and no pointer activation
+PASS R3-P3-02 switched off at run time: still a button, no tab stop
+PASS R3-P3-02 switched on again: tab stop and keys are back
+PASS R3-P3-02 href while switched off: no generated role stays
+PASS R3-P3-02 switched off with an own role and tabindex: both are kept
+PASS R2-P3-05 signal: last tab removed, model and tab agree
+PASS R2-P3-05 signal: a new tab does not take the selection
+PASS R2-P3-05 signal: the index waits while there are no tabs
+PASS R2-P3-05 plain field: last tab removed, model and tab agree
+PASS R2-P3-05 plain field: a new tab does not take the selection
+PASS R2-P3-05 plain field: the index waits while there are no tabs
+PASS R2-P3-05 tabs that load later keep the requested index without an event
+PASS R2-P3-09 host ltr, list rtl: ArrowRight goes to 0
+PASS R2-P3-09 host rtl, list ltr: ArrowRight goes to 2
+PASS R2-P3-10 keys with a modifier are left to the browser
+PASS R2-P3-10 plain ArrowLeft still moves
+PASS R2-P3-08 after a pause at 12 of 20 s it closes about 8 s later
+PASS R2-P3-08 a pause at 9.5 of 10 s leaves 3 s
+PASS R2-P3-08 focusout or resume after a dismissal starts no timer
+PASS R2-P3-06 the documented largest timeout keeps the action after a day
+PASS R3-PLAT-N1 button primary: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 button secondary: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 button ghost: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 button destructive: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 button link: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 anchor without href: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 icon button ghost: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 icon button secondary: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 icon button primary: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 text field: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 checkbox off: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 checkbox on: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 switch off: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 switch on: disabled has the disabled colours in the four modes, and they go again
+PASS R3-PLAT-N1 busy and disabled keeps the busy look; an own aria-disabled is never removed
+PASS R3-PLAT-N1 light: disabled on and off look different
+PASS R3-PLAT-N1 dark: disabled on and off look different
+PASS R3-PLAT-N1 hc: disabled on and off look different
+PASS R3-PLAT-N1 hc-dark: disabled on and off look different
+PASS R3-P3-04 timeoutMs 2147483647: still there after twice the setTimeout maximum, the ordinary toast is gone
+PASS R3-P3-04 timeoutMs 2147483647: also after hover and after a new region
+PASS R3-P3-04 timeoutMs 2147483647: the action runs once and closes it
+PASS R3-P3-04 timeoutMs 1000000000000: still there after twice the setTimeout maximum, the ordinary toast is gone
+PASS R3-P3-04 timeoutMs 1000000000000: also after hover and after a new region
+PASS R3-P3-04 timeoutMs 1000000000000: the action runs once and closes it
+PASS R3-P3-05 three new regions in 9 s: it still closes 10 s after the first one showed it
+PASS R3-P3-05 the next toast has its own full time
+PASS R3-P3-05 paused at 9 s, new region, resumed: closes after the minimum of 3 s
+PASS R2-N1 Escape closes the focused info toast only and goes no further
+PASS R2-N1 Escape closes the focused danger toast only and goes no further
+PASS FR-P2-04 Escape in a info toast closes the toast and not the native dialog around it; the next Escape closes the dialog
+PASS FR-P2-04 Escape in a danger toast closes the toast and not the native dialog around it; the next Escape closes the dialog
+PASS FR-P2-01 a link with href that is switched off: no navigation, no (click), no (pressed), by pointer or key
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, short text, usual text size: the dialog is inside the screen, and nothing is wider than it
+PASS RC101-R2-02 confirm dialog at 320 x 256, ltr, short text, usual text size: a body that scrolls has a named tab stop
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, short text, usual text size: the keyboard shows the title, the first and last line of the text and both buttons
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, short text, usual text size: the focus starts on the safe action, stays in the dialog, and the body has the ring inside
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, short text, usual text size: scrolling shows the same
+     PRB-DS-265 confirm dialog at 320 x 256, ltr, short text, usual text size: dialog 226 px high, body scrolls: true
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, long text, usual text size: the dialog is inside the screen, and nothing is wider than it
+PASS RC101-R2-02 confirm dialog at 320 x 256, ltr, long text, usual text size: a body that scrolls has a named tab stop
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, long text, usual text size: the keyboard shows the title, the first and last line of the text and both buttons
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, long text, usual text size: the focus starts on the safe action, stays in the dialog, and the body has the ring inside
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, long text, usual text size: scrolling shows the same
+     PRB-DS-265 confirm dialog at 320 x 256, ltr, long text, usual text size: dialog 226 px high, body scrolls: true
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, short text, usual text size: the dialog is inside the screen, and nothing is wider than it
+PASS RC101-R2-02 confirm dialog at 320 x 256, rtl, short text, usual text size: a body that scrolls has a named tab stop
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, short text, usual text size: the keyboard shows the title, the first and last line of the text and both buttons
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, short text, usual text size: the focus starts on the safe action, stays in the dialog, and the body has the ring inside
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, short text, usual text size: scrolling shows the same
+     PRB-DS-265 confirm dialog at 320 x 256, rtl, short text, usual text size: dialog 226 px high, body scrolls: true
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, long text, usual text size: the dialog is inside the screen, and nothing is wider than it
+PASS RC101-R2-02 confirm dialog at 320 x 256, rtl, long text, usual text size: a body that scrolls has a named tab stop
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, long text, usual text size: the keyboard shows the title, the first and last line of the text and both buttons
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, long text, usual text size: the focus starts on the safe action, stays in the dialog, and the body has the ring inside
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, long text, usual text size: scrolling shows the same
+     PRB-DS-265 confirm dialog at 320 x 256, rtl, long text, usual text size: dialog 226 px high, body scrolls: true
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, short text, 200% text size: the dialog is inside the screen, and nothing is wider than it
+PASS RC101-R2-02 confirm dialog at 320 x 256, ltr, short text, 200% text size: a body that scrolls has a named tab stop
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, short text, 200% text size: the keyboard shows the title, the first and last line of the text and both buttons
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, short text, 200% text size: the focus starts on the safe action, stays in the dialog, and the body has the ring inside
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, short text, 200% text size: scrolling shows the same
+     PRB-DS-265 confirm dialog at 320 x 256, ltr, short text, 200% text size: dialog 226 px high, body scrolls: true
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, long text, 200% text size: the dialog is inside the screen, and nothing is wider than it
+PASS RC101-R2-02 confirm dialog at 320 x 256, ltr, long text, 200% text size: a body that scrolls has a named tab stop
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, long text, 200% text size: the keyboard shows the title, the first and last line of the text and both buttons
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, long text, 200% text size: the focus starts on the safe action, stays in the dialog, and the body has the ring inside
+PASS PRB-DS-265 confirm dialog at 320 x 256, ltr, long text, 200% text size: scrolling shows the same
+     PRB-DS-265 confirm dialog at 320 x 256, ltr, long text, 200% text size: dialog 226 px high, body scrolls: true
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, short text, 200% text size: the dialog is inside the screen, and nothing is wider than it
+PASS RC101-R2-02 confirm dialog at 320 x 256, rtl, short text, 200% text size: a body that scrolls has a named tab stop
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, short text, 200% text size: the keyboard shows the title, the first and last line of the text and both buttons
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, short text, 200% text size: the focus starts on the safe action, stays in the dialog, and the body has the ring inside
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, short text, 200% text size: scrolling shows the same
+     PRB-DS-265 confirm dialog at 320 x 256, rtl, short text, 200% text size: dialog 226 px high, body scrolls: true
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, long text, 200% text size: the dialog is inside the screen, and nothing is wider than it
+PASS RC101-R2-02 confirm dialog at 320 x 256, rtl, long text, 200% text size: a body that scrolls has a named tab stop
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, long text, 200% text size: the keyboard shows the title, the first and last line of the text and both buttons
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, long text, 200% text size: the focus starts on the safe action, stays in the dialog, and the body has the ring inside
+PASS PRB-DS-265 confirm dialog at 320 x 256, rtl, long text, 200% text size: scrolling shows the same
+     PRB-DS-265 confirm dialog at 320 x 256, rtl, long text, 200% text size: dialog 226 px high, body scrolls: true
+PASS PRB-DS-265 320 x 256, ltr: the confirm dialog has the place and height of a native modal <dialog class="ak-dialog">, and its width but for the 6 px that the browser keeps
+PASS PRB-DS-265 320 x 256, ltr: a click on the scrim beside it still closes it as cancelled
+PASS PRB-DS-265 320 x 256, rtl: the confirm dialog has the place and height of a native modal <dialog class="ak-dialog">, and its width but for the 6 px that the browser keeps
+PASS PRB-DS-265 320 x 256, rtl: a click on the scrim beside it still closes it as cancelled
+PASS PRB-DS-265 568 x 320, ltr: the confirm dialog has the place and height of a native modal <dialog class="ak-dialog">, and its width but for the 6 px that the browser keeps
+PASS PRB-DS-265 568 x 320, ltr: a click on the scrim beside it still closes it as cancelled
+PASS PRB-DS-265 568 x 320, rtl: the confirm dialog has the place and height of a native modal <dialog class="ak-dialog">, and its width but for the 6 px that the browser keeps
+PASS PRB-DS-265 568 x 320, rtl: a click on the scrim beside it still closes it as cancelled
+PASS PRB-DS-265 390 x 844, ltr: the confirm dialog has the place and height of a native modal <dialog class="ak-dialog">, and its width but for the 6 px that the browser keeps
+PASS PRB-DS-265 390 x 844, ltr: a click on the scrim beside it still closes it as cancelled
+PASS PRB-DS-265 390 x 844, rtl: the confirm dialog has the place and height of a native modal <dialog class="ak-dialog">, and its width but for the 6 px that the browser keeps
+PASS PRB-DS-265 390 x 844, rtl: a click on the scrim beside it still closes it as cancelled
+PASS PRB-DS-265 1280 x 800, ltr: the confirm dialog has the place and height of a native modal <dialog class="ak-dialog">, and its width but for the 6 px that the browser keeps
+PASS PRB-DS-265 1280 x 800, ltr: a click on the scrim beside it still closes it as cancelled
+PASS PRB-DS-265 1280 x 800, rtl: the confirm dialog has the place and height of a native modal <dialog class="ak-dialog">, and its width but for the 6 px that the browser keeps
+PASS PRB-DS-265 1280 x 800, rtl: a click on the scrim beside it still closes it as cancelled
+PASS RC101-R3-01 product dialog in the CDK, a pane of 320 px, ltr: the pane has its width and place, and the dialog stands in it
+PASS RC101-R3-01 product dialog in the CDK, a pane of 320 px, rtl: the pane has its width and place, and the dialog stands in it
+PASS RC101-R3-01 product dialog in the CDK, the width of the CDK, 480 px, ltr: the pane has its width and place, and the dialog stands in it
+PASS RC101-R3-01 product dialog in the CDK, the width of the CDK, 480 px, rtl: the pane has its width and place, and the dialog stands in it
+PASS RC101-R3-01 product dialog in the CDK, a position strategy, 24 px from the top and 16 px from the end, ltr: the pane has its width and place, and the dialog stands in it
+PASS RC101-R3-01 product dialog in the CDK, a position strategy, 24 px from the top and 16 px from the end, rtl: the pane has its width and place, and the dialog stands in it
+PASS RC101-R3-01 product dialog in the CDK, a position strategy, connected to its trigger, ltr: the pane has its width and place, and the dialog stands in it
+PASS RC101-R3-01 product dialog in the CDK, a position strategy, connected to its trigger, rtl: the pane has its width and place, and the dialog stands in it
+chromium 153.0.8010.12; failed: 0
+exit=0

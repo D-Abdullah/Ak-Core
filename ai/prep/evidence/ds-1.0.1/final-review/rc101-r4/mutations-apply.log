@@ -1,0 +1,33 @@
+# 2026-12-22T07:12:10Z node=v24.23.0 do the patches of the negative harness still apply? (dry run)
+B1-bottomsheet-no-maximum.diff: applies 
+B2-bottomsheet-no-hint-link.diff: applies 
+B3-bottomsheet-hint-transparent.diff: applies (offset 10 lines). 
+C1-copy-term-allowed-in-another-row.diff: applies 
+C2-copy-exception-stale.diff: applies 
+C3-reserve-booking-sense.diff: applies 
+D2-domain-term-in-card-round2.diff: applies 
+K1-menuitemcheckbox-16px-not-focusable.diff: applies 
+K2-treeitem-row-hidden-by-group.diff: applies (offset 32 lines). 
+K3-menuitemcheckbox-hover-contrast.diff: applies 
+M1-forced-list-substring.diff: applies (offset 72 lines). 
+M2-forced-rule-no-outline.diff: applies (offset 72 lines). 
+M3-own-focus-rule-substring.diff: applies (offset 20 lines). 
+M4-own-focus-rule-in-media.diff: applies (offset 20 lines). 
+N1-coarse-not-emulated.diff: applies (offset 9 lines). 
+N2-rtl-panel-missing.diff: applies with fuzz 2. 
+N3-rtl-document-only-overflow.diff: applies (offset 11 lines). 
+N4-cover-descendant-escapes.diff: applies 
+N5-active-descendant-forced.diff: applies (offset 54 lines). 
+N6-frozen-threshold-400.diff: applies (offset 17 lines). 
+N7-paint-unstable.diff: applies with fuzz 1. 
+N8-wide-coarse-topnav.diff: applies (offset 23 lines). 
+R1-app-compact-density.diff: applies (offset 6 lines). 
+R2-switch-motion-unguarded.diff: applies with fuzz 1 (offset 18 lines). 
+R3-walk-cap-3.diff: applies with fuzz 2 (offset 171 lines). 
+R4-slider-thumb-20px.diff: applies (offset 11 lines). 
+R5-grid-no-scroll-padding.diff: applies (offset 46 lines). 
+S1-slider-wrong-plural.diff: applies 
+S2-slider-unit-removed.diff: applies 
+S3-slider-value-transparent.diff: applies (offset 11 lines). 
+30 patches, 0 do not apply
+exit=0

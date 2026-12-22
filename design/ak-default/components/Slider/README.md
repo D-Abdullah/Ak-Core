@@ -15,7 +15,7 @@ Chooses an approximate value or range on a continuous scale; value always shown 
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| <input type="range"> | min max step | Native semantics. |
+| `<input type="range">` | min max step | Native semantics. |
 | aria-valuetext | with unit | "Up to 15 kilometres"; updated with the value. |
 | --ak-slider-from / --ak-slider-to | % | Set by code for the filled part. |
 | .ak-slider__typed | two .ak-field | Typed alternative for exact numbers (range variant): Western, Arabic-Indic (٠–٩) and Persian (۰–۹) digits, a point or ٫ as decimal separator, thousands separators ignored; `inputmode="numeric"` when the step is a whole number, `"decimal"` otherwise; a value off the step is an error, never rounded. |
@@ -25,8 +25,8 @@ Chooses an approximate value or range on a continuous scale; value always shown 
 | State | Behaviour |
 | --- | --- |
 | focus | Ring on the thumb, outside the visible disc. |
-| typed error | Text that is not a number, a value outside the range, a value off the step or a minimum above the maximum: field error (aria-invalid, message in aria-describedby: "Enter a number, for example 250" (each field gives its own example), "Enter a value from 0 to 1,000", "Enter a multiple of 50", "The minimum is more than the maximum"); the thumbs do not move, the text is never turned into 0 or the minimum. |
-| touch | Track 44 px tall and each thumb a 44 px hit box (the 20 px disc is drawn inside it) on a coarse pointer, at touch density, in APP and on mobile Web. |
+| typed error | Text that is not a number, a value outside the range, a value off the step or a minimum above the maximum: field error (aria-invalid, message in aria-describedby: "Enter a number, for example 250" (each field gives its own example), "Enter a value from 0 to 1,000", "Enter a multiple of 50", "Enter a minimum that is not above the maximum", "Enter a maximum that is not below the minimum"); the thumbs do not move, the text is never turned into 0 or the minimum. |
+| touch | The track and the hit box of each thumb are 44 px on a coarse pointer, at touch density and on mobile Web, and 48 px in APP (the 20 px disc is drawn inside). With a fine pointer they are 24 px. |
 
 **Accessibility** — Role: slider Keyboard: Arrows ±step (mirrored in RTL), Page Up/Down ±10%, Home/End. Screen reader: Value text with unit.
 

@@ -2,7 +2,7 @@ Top of a Web page: a specific promise, one primary action, a quiet proof line an
 
 - **Use it for:** Home and landing pages.
 - **Don't use it for:** Admin/APP; carousels of several heroes.
-- **Platforms:** Web · **ARIA pattern:** banner/region · **Angular:** native · **React Native:** —
+- **Platforms:** Web · **ARIA pattern:** region · **Angular:** native · **React Native:** —
 
 **Variants**
 

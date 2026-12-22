@@ -1,0 +1,41 @@
+v24.23.0
+FAIL P2-CSS-01 a dialog shown as a popover and a popover opened as a dialog are visible, a closed one is not (got "false,false,false")
+FAIL P2-CSS-02 thumbs whose boxes overlap are marked, others are not (got {"near":false,"far":false})
+FAIL P2-CSS-06 ltr, 1 action(s): the row ends where the actions start and each action can be pressed (got {"gap":75,"hit":1})
+PASS P2-CSS-06 ltr, 2 action(s): the row ends where the actions start and each action can be pressed
+FAIL P2-CSS-06 ltr, 3 action(s): the row ends where the actions start and each action can be pressed (got {"gap":-75,"hit":3})
+FAIL P2-CSS-06 rtl, 1 action(s): the row ends where the actions start and each action can be pressed (got {"gap":75,"hit":1})
+PASS P2-CSS-06 rtl, 2 action(s): the row ends where the actions start and each action can be pressed
+FAIL P2-CSS-06 rtl, 3 action(s): the row ends where the actions start and each action can be pressed (got {"gap":-75,"hit":3})
+FAIL P2-CSS-07 ltr, 1280 px: active, focused and invalid look are the same in the second column as in the third (got {"a":["rgb(221, 216, 211) -1px 0px 0px 0px inset","rgb(0, 100, 111) 0px 0px 0px 1px inset"],"v":["rgb(221, 216, 211) -1px 0px 0px 0px inset","rgb(191, 59, 53) 0px 0px 0px 1px inset"],"fx":"rgb(0, 100, 111) 0px 0px 0px 4px inset, rgb(254, 252, 251) 0px 0px 0px 6px inset","fy":"rgb(0, 100, 111) 0px 0px 0px 4px inset, rgb(254, 252, 251) 0px 0px 0px 6px inset"})
+PASS P2-CSS-07 ltr, 1280 px: an ordinary cell of the second column has the line only on a wide page
+FAIL P2-CSS-07 ltr, 390 px: active, focused and invalid look are the same in the second column as in the third (got {"a":["none","rgb(0, 100, 111) 0px 0px 0px 1px inset"],"v":["none","rgb(191, 59, 53) 0px 0px 0px 1px inset"],"fx":"rgb(0, 100, 111) 0px 0px 0px 4px inset, rgb(254, 252, 251) 0px 0px 0px 6px inset","fy":"rgb(0, 100, 111) 0px 0px 0px 4px inset, rgb(254, 252, 251) 0px 0px 0px 6px inset"})
+PASS P2-CSS-07 ltr, 390 px: an ordinary cell of the second column has the line only on a wide page
+FAIL P2-CSS-07 rtl, 1280 px: active, focused and invalid look are the same in the second column as in the third (got {"a":["rgb(221, 216, 211) 1px 0px 0px 0px inset","rgb(0, 100, 111) 0px 0px 0px 1px inset"],"v":["rgb(221, 216, 211) 1px 0px 0px 0px inset","rgb(191, 59, 53) 0px 0px 0px 1px inset"],"fx":"rgb(221, 216, 211) 1px 0px 0px 0px inset","fy":"rgb(0, 100, 111) 0px 0px 0px 4px inset, rgb(254, 252, 251) 0px 0px 0px 6px inset"})
+PASS P2-CSS-07 rtl, 1280 px: an ordinary cell of the second column has the line only on a wide page
+FAIL P2-CSS-07 rtl, 390 px: active, focused and invalid look are the same in the second column as in the third (got {"a":["rgb(221, 216, 211) 1px 0px 0px 0px inset","rgb(0, 100, 111) 0px 0px 0px 1px inset"],"v":["rgb(221, 216, 211) 1px 0px 0px 0px inset","rgb(191, 59, 53) 0px 0px 0px 1px inset"],"fx":"rgb(221, 216, 211) 1px 0px 0px 0px inset","fy":"rgb(0, 100, 111) 0px 0px 0px 4px inset, rgb(254, 252, 251) 0px 0px 0px 6px inset"})
+FAIL P2-CSS-07 rtl, 390 px: an ordinary cell of the second column has the line only on a wide page (got ["rgb(221, 216, 211) 1px 0px 0px 0px inset","none"])
+FAIL P2-PRICE the head keeps the width of its place and the switch scrolls (got {"head":124,"scrolls":false})
+PASS P2-CSS-08 root data-theme="hc", area none, contrast no-preference: edges 1,1,1
+PASS P2-CSS-08 root data-theme="hc-dark", area none, contrast no-preference: edges 1,1,1
+PASS P2-CSS-08 root without a theme, area none, contrast more: edges 1,1,1
+PASS P2-CSS-08 root data-theme="light", area none, contrast more: edges 0,0,0
+PASS P2-CSS-08 root data-theme="light", area none, contrast no-preference: edges 0,0,0
+FAIL P2-CSS-08 root data-theme="hc", area light, contrast no-preference: edges 0,0,0 (got "1,1,1")
+FAIL P2-CSS-08 root data-theme="hc-dark", area dark, contrast no-preference: edges 0,0,0 (got "1,1,1")
+FAIL P2-CSS-08 root without a theme, area dark, contrast more: edges 0,0,0 (got "1,1,1")
+PASS P2-CSS-08 root data-theme="light", area hc, contrast no-preference: edges 1,1,1
+PASS R3-03 the four modes of the brand differ
+FAIL R3-03 root without a theme, areas dark, system {"contrast":"more","colorScheme":"dark"}: dark (got {"r":"rgb(16, 16, 17)|rgb(233, 233, 237)|rgb(233, 233, 237)|none","want":"rgb(16, 16, 17)|rgb(186, 186, 191)|rgb(50, 50, 54)|rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 8px 24px 0px"})
+FAIL R3-03 root without a theme, areas light, system {"contrast":"more"}: light (got {"r":"rgb(252, 253, 254)|rgb(30, 30, 33)|rgb(30, 30, 33)|none","want":"rgb(247, 247, 249)|rgb(86, 86, 92)|rgb(216, 216, 222)|rgba(30, 30, 33, 0.05) 0px 4px 8px 0px, rgba(30, 30, 33, 0.08) 0px 12px 24px 0px"})
+FAIL R3-03 root without a theme, areas light, system {"colorScheme":"dark"}: light (got {"r":"rgb(247, 247, 249)|rgb(86, 86, 92)|rgb(216, 216, 222)|rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 8px 24px 0px","want":"rgb(247, 247, 249)|rgb(86, 86, 92)|rgb(216, 216, 222)|rgba(30, 30, 33, 0.05) 0px 4px 8px 0px, rgba(30, 30, 33, 0.08) 0px 12px 24px 0px"})
+FAIL R3-03 root without a theme, areas hc, system {"colorScheme":"dark"}: hc (got {"r":"rgb(252, 253, 254)|rgb(30, 30, 33)|rgb(30, 30, 33)|rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 8px 24px 0px","want":"rgb(252, 253, 254)|rgb(30, 30, 33)|rgb(30, 30, 33)|none"})
+FAIL R3-03 root data-theme="dark", areas light, system {}: light (got {"r":"rgb(16, 16, 17)|rgb(186, 186, 191)|rgb(50, 50, 54)|rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 8px 24px 0px","want":"rgb(247, 247, 249)|rgb(86, 86, 92)|rgb(216, 216, 222)|rgba(30, 30, 33, 0.05) 0px 4px 8px 0px, rgba(30, 30, 33, 0.08) 0px 12px 24px 0px"})
+FAIL R3-03 root data-theme="hc", areas dark, system {}: dark (got {"r":"rgb(252, 253, 254)|rgb(30, 30, 33)|rgb(30, 30, 33)|none","want":"rgb(16, 16, 17)|rgb(186, 186, 191)|rgb(50, 50, 54)|rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 8px 24px 0px"})
+FAIL R3-03 root data-theme="hc-dark", areas light, system {}: light (got {"r":"rgb(16, 16, 17)|rgb(233, 233, 237)|rgb(233, 233, 237)|none","want":"rgb(247, 247, 249)|rgb(86, 86, 92)|rgb(216, 216, 222)|rgba(30, 30, 33, 0.05) 0px 4px 8px 0px, rgba(30, 30, 33, 0.08) 0px 12px 24px 0px"})
+PASS R3-03 root data-theme="dark", areas hc, system {}: hc
+PASS R3-03 root without a theme, areas none, system {"contrast":"more"}: hc
+PASS R3-03 root without a theme, areas none, system {"contrast":"more","colorScheme":"dark"}: hc-dark
+PASS R3-03 root without a theme, areas none, system {"colorScheme":"dark"}: dark
+chromium 153.0.8010.12; failed: 22
+exit code 1

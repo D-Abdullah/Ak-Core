@@ -18,6 +18,6 @@
 <div class="ak-field">
   <label class="ak-field__label label" for="{{id:c}}">{{t:رقم تطبيق المراسلة|Messaging app number}}</label>
   <div class="ak-control ak-phone" data-invalid><button class="ak-phone__country" type="button" aria-label="{{t:الدولة: دولة المثال أ +00|Country: Example country A +00}}"><span dir="ltr">XA</span><span class="ak-phone__code" dir="ltr">+00</span>{{icon:chevron-down}}</button><input id="{{id:c}}" type="tel" inputmode="tel" value="000 000" aria-invalid="true" aria-describedby="{{id:ce}}"></div>
-  <p class="ak-field__error caption" id="{{id:ce}}">{{icon:alert-octagon}}<span>{{t:رقم الجوال في دولة المثال أ 10 أرقام بعد|A mobile number in Example country A has 10 digits after}} <span class="ak-id">+00</span> {{t:(مثل|(like}} <span class="ak-id">000 000 0000</span>)</span></p>
+  <p class="ak-field__error caption" id="{{id:ce}}">{{icon:alert-octagon}}<span>{{t:أكمل الرقم: 10 أرقام بعد|Complete the number: 10 digits after}} <span class="ak-id">+00</span> {{t:(مثل|(like}} <span class="ak-id">000 000 0000</span>)</span></p>
 </div>
 <!--/PANEL-->
