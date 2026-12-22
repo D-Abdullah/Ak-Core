@@ -47,14 +47,15 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 
 ## CONFLICT-PREP-029 — Arabic sample text and the English rule (2026-12-22)
 
-- **Places:** `AGENTS.md` rule 10 ("All repository content is English") against the Arabic sentences in the samples under `docs/standards/`, in the trigger tests of CR-035 (local branch) and in the released `design/ak-default/`.
+- **Places:** `AGENTS.md` rule 10 ("All repository content is English") against the Arabic sentences in the trigger tests of CR-035 (local branch) and in the released `design/ak-default/`. The samples under `docs/standards/` had some too; they now hold the mark `[Arabic text]`.
 - **Proposed:** a narrow exception for sample and test data in a second language, as an owner patch of rule 10.
-- **State:** open, the owner decides. Until then the sentences stay (PD-125).
+- **State:** open, the owner decides. Until then no new file brings Arabic sentences to `main` (PD-125); the released design system is not touched.
 
 ## CONFLICT-PREP-028 — Start of CR-035 before the release of 1.0.1 (2026-12-22)
 
 - **Places:** plan section 0 rule 1 and section 12.4 (CR-035 starts after the signed tag `ak-default-v1.0.1`) against the owner's order of 2026-12-22 (PD-122: standards, moves, CR-035, CR-036), which does not name the release.
-- **Proposed:** the local work follows the newer order. The pull request of CR-035 opens when the tag exists, as the plan says, or when the owner says that it need not wait.
+- **In force:** the condition of the plan stays. The preparation on a local branch is not the start of the batch: the owner allowed it in his own words ("prepare the next steps on local branches: the CR-029 moves (merge commit only), then CR-035, then the CR-036 build and test inside AK-Core only", PD-114, point 3).
+- **Proposed:** no change of the plan. The pull request of CR-035 opens when the tag exists, or when the owner says that it need not wait.
 - **State:** open, the owner decides. Nothing is lost if he keeps the plan.
 
 ## CONFLICT-PREP-027 — Place of the early starter batch (CR-035) and of its fallback (2026-12-22)

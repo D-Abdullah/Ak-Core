@@ -32,8 +32,8 @@ D-RD-163 allows no UI for the client before the whole backend is finished and ve
 
 1. **It is used once, and the owner assigns it.** Without an entry of the owner in `ai/prep/DECISIONS.md` (later the approval record of the project) nobody may use it. The entry says "the exception of CR-038 is assigned", with the date and without a name; which project it is stands only in the private records of the owner and in the project's own repository. A copy of the template does not carry the exception with it.
    - The entry stays open for that project until its `DESIGN_APPROVED`, then the owner closes it. Two open entries at the same time are not possible.
-   - The project is cancelled before the client has seen the designs: the owner may assign the exception again with a new entry. Cancelled after that: it is used up.
-   - Any later project needs a new change request.
+   - The first entry uses the exception up for good. Cancelling the project, going back to the normal order or closing the entry does not free it again.
+   - Any other project needs a new change request.
 2. **Design only, and in this order.** The client reviews clickable HTML prototypes with mock data. The backend starts after that review and not beside it. No production UI code is written before `BACKEND_REVIEWED` and `DESIGN_APPROVED`; that rule does not change.
 3. **Marked as sample.** Every page says that its data is sample data.
 4. **Mock data has a shape.** Each page lists the fields it shows, with type and limits. These lists are input for the data model, not a replacement for it.
@@ -53,7 +53,7 @@ index 4871463..6b19cd1 100644
 +++ b/AK-CORE.md
 @@ -284,2 +284,3 @@ Rules:
  - Design may begin before `BACKEND_VERIFIED` because it depends on the frozen data model, the PRD journeys and the draft API catalog — not on finished code. If a design needs an API change, it becomes a change request (P20), never a silent contract edit.
-+- **Exception for one project, the first client project (CR-038).** It is valid only while the owner's decision log holds an open entry that assigns it to that project. The order is then fixed: (1) the client approves the features; (2) Page Map and three home page styles; (3) the client picks one style; (4) the full UI/UX as clearly marked HTML prototypes with mock data, each page with a field list; (5) the client reviews all of it, and the changes go into the PRD and SRS; (6) only then the backend starts, with data modeling. Steps 2 to 5 run before `DATA_FROZEN` and are not the approval of the product. No production UI code is written before `BACKEND_REVIEWED` and `DESIGN_APPROVED`. After `BACKEND_REVIEWED` every page is compared with the finished API; `DESIGN_APPROVED` needs that comparison with no difference open: the design is corrected, or a change request (P20) is decided.
++- **Exception for one project, the first client project (CR-038).** It is valid only while the owner's decision log holds an open entry that assigns it to that project. The order is then fixed: (1) the client approves the features; (2) Page Map and three home page styles; (3) the client picks one style; (4) the full UI/UX as clearly marked HTML prototypes with mock data, each page with a field list; (5) the client reviews all of it, and the changes go into the PRD and SRS; (6) only then the backend starts, with data modeling. Steps 2 to 5 run before `DATA_FROZEN` and are not the approval of the product. No production UI code is written before `BACKEND_REVIEWED` and `DESIGN_APPROVED`. After `BACKEND_REVIEWED` every page is compared with the finished API; `DESIGN_APPROVED` needs that comparison with no difference open: the design is corrected, or a change request (P20) is decided. The first entry uses the exception up. Every other project shows its client no page of the product before the whole backend is verified (D-RD-163); a client demo there shows the generic AK Default showcase only (D-RD-403).
  - `FRONTEND_PLAN` requires both `BACKEND_REVIEWED` (main track) and `DESIGN_APPROVED` (design track). Static, clearly-marked non-production prototypes for client demos are allowed at any time (BR-02 exception).
 ```
 
@@ -65,7 +65,7 @@ The register row of D-RD-163 gets no edit; CR-RD-07 cites this request when it w
 |---|---|---|---|
 | `AK-CORE.md` 2.2 and `AGENTS.md` rule 1 | The design track starts at `DATA_FROZEN` | Steps 2 to 5 run before it | No change by this request. CR-RD-07 moves the start to the backend gate (CONFLICT-RD-12) |
 | D-RD-163, `PROPOSED` | No UI for the client before the whole backend is verified | Does not apply to steps 2 to 5 | Stays |
-| `AK-CORE.md` 2.2, "prototypes for client demos are allowed at any time" | Demos at any time | Not needed, the exception covers it | A demo shows the generic AK Default showcase and no page of the project (D-RD-403, CONFLICT-RD-30). It is no way around D-RD-163 |
+| `AK-CORE.md` 2.2, "prototypes for client demos are allowed at any time" | Demos at any time | Not needed, the exception covers it | A demo shows the generic AK Default showcase and no page of the project (D-RD-403, CONFLICT-RD-30). The last sentence of the new rule says so, because the sentence on demos would otherwise be a way around D-RD-163 |
 
 `AGENTS.md` is a protected file, so no agent edits it. If the owner approves this request, the agent prepares a patch that he applies. Proposed sentence at the end of rule 1:
 
@@ -88,7 +88,9 @@ The register row of D-RD-163 gets no edit; CR-RD-07 cites this request when it w
 | The review never ends | Two rounds; a third is a scope decision of the owner |
 | The exception becomes a habit, or two projects call themselves the first | Limit 1: no entry of the owner, no exception |
 
-Rollback: the owner closes the entry and the project goes back to the normal order; finished designs stay as input.
+**One point to know before approving:** D-RD-163 and D-RD-403 are `PROPOSED` in the register. The last sentence of the new rule puts these two into force for all other projects now, before CR-RD-07. That follows the owner's words "the rule stays for every other project". CR-RD-07 can still write them out in full.
+
+Rollback: the owner closes the entry and the project goes back to the normal order; finished designs stay as input. The exception stays used up.
 
 ## 7. Options
 

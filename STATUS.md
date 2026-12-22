@@ -19,7 +19,7 @@
 
 ### Waiting for the owner
 
-The owner's answers are PD-043 to PD-123. Choices of the agent that are not confirmed yet: PD-121 (1), PD-124 and PD-125.
+The owner's answers are in PD-043 to PD-123. Eight entries are choices of the agent: PD-115 was confirmed by PD-122; PD-116 to PD-119 (parking) stand as they were written, and PD-122 grants the retries, with the question on PD-118 open; PD-121 (1), PD-124 and PD-125 are not confirmed yet.
 
 | # | Item | Where |
 |---|---|---|
@@ -30,7 +30,7 @@ The owner's answers are PD-043 to PD-123. Choices of the agent that are not conf
 | 5 | Apply the patches of protected files: **not yet.** The agent says when a patch is ready | `docs/change-requests/CR-034-sandbox-off-accepted-risk.md` |
 | 6 | Changes of `~/.claude` and `~/.codex`: once, with a backup, when the other project is not running (PD-075) | `ai/prep/HANDOFF.md` |
 | 7 | Ask OpenAI about unattended runs (PD-076) | `ai/prep/HANDOFF.md` |
-| 8 | Two small conflicts: does CR-035 wait for the release of 1.0.1 (CONFLICT-PREP-028), and may samples hold Arabic sentences (CONFLICT-PREP-029) | `ai/prep/CONFLICTS.md` |
+| 8 | Two small conflicts: does CR-035 wait for the release of 1.0.1 (CONFLICT-PREP-028), and may test and sample data hold Arabic sentences (CONFLICT-PREP-029; the samples of the standards hold none) | `ai/prep/CONFLICTS.md` |
 
 ### Waiting for a client
 
@@ -46,7 +46,7 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 | 2 | B4.2, Page Map standard | `agent/claude/page-map-standard` | In work | Codex review, pull request |
 | 3 | CR-037 (order of the plan) and CR-038 (first client project: design first) | `agent/claude/cr-037` | `PROPOSED` | The owner approves the texts |
 | 4 | File moves of CR-029, own pull request | `agent/claude/move-preparation` (local) | One more try (PD-122). The findings of review round 4 are fixed on that branch and the maps are refreshed; tests and review are running | The preparation passes its review (PD-119), then the moves in their own pull request, after 1 to 3 are merged |
-| 5 | First skills, CR-035 | `agent/claude/early-starter-batch` @ `1258a52` (local) | One more try. Open fixes: `ai/prep/evidence/starter-batch/review-round1.md` there | After 4. Its pull request waits for the release of 1.0.1, as the plan says (CONFLICT-PREP-028) |
+| 5 | First skills, CR-035 | `agent/claude/early-starter-batch` @ `1258a52` (local) | One more try. Open fixes: `ai/prep/evidence/starter-batch/review-round1.md` there | Local preparation is allowed (PD-114, point 3). The batch itself starts, and its pull request opens, after the release of 1.0.1 (CONFLICT-PREP-028) |
 | 6 | AI setup, CR-036 | `agent/claude/as1-guards` (local) | AS.1 parked in the fixes of review round 1; its patches are not to be applied. State: `ai/prep/as1/WIP.md` there | After 5, inside AK-Core only |
 | 7 | Team tools | `agent/claude/team-tools` @ `51967e6` (local) | One more try. Open fixes: `ai/prep/reviews/triage-team-tools-round4-20261222.md` | After 6, with the rest of phase A |
 | 8 | AK Default 1.0.1 | Merged with #17 | Not released | The owner approves the release or not (A3.8) |
@@ -55,7 +55,7 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 ### Next steps, in the owner's order (PD-122, which replaces the order of PD-105)
 
 1. The three pull requests of section 5: B4.1, B4.2, and the change requests with this file.
-2. The file moves of CR-029 in their own pull request, then one that removes the three tool files.
+2. The file moves of CR-029 in their own pull request. The three tool files that the moves leave over are deleted later and only on the owner's word; nothing waits for that.
 3. CR-035, then CR-036. Both are built and tested inside AK-Core only.
 4. The rest of phase A in the approved order: the release of 1.0.1 as soon as the owner approves it (it can come earlier, it waits only for his steps), the team tools, then AK Default 2.0 (CR-031) with PRB-DS-266 and the three dependency alerts.
 
