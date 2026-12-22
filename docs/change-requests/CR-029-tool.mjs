@@ -380,7 +380,11 @@ const apply = (dir, record) => {
   for (const input of [...crDiffs(), textPatch()]) { for (const p of patched(dir, input)) { changes.push(['text', p.file, `+${p.add} -${p.del}`]); extra.push([p.file, TEXT_FILES.includes(`*${p.file}`) ? 'A' : 'M']); } gitIn(dir, input, 'apply', '-'); }
   for (const g of Object.keys(GROUPS)) {
     const mine = moves.filter((x) => x.group === g);
-    for (const m of mine) { fs.mkdirSync(path.dirname(at(m.to)), { recursive: true }); git(dir, 'mv', m.from, m.to); }
+    for (const m of mine) {
+      fs.mkdirSync(path.dirname(at(m.to)), { recursive: true }); git(dir, 'mv', m.from, m.to);
+      // `git mv` leaves an empty folder. Git does not store it, but the reference checker would count it as a target that exists.
+      for (let d = path.posix.dirname(m.from); d !== '.'; d = path.posix.dirname(d)) try { fs.rmdirSync(at(d)); } catch (e) { if (e.code !== 'ENOTEMPTY') throw e; break; }
+    }
     const ops = new Map([...extra, ...rewrite(g).map((f) => [f, 'M'])].concat(mine.flatMap((m) => [[m.from, 'D'], [m.to, m.from]]))); extra = []; // A move wins over an edit of the same file.
     if (g === 'agent-kit' || g === 'spec') generate(ops);
     commit(`docs(structure): move group ${g} (CR-029)`, ops);

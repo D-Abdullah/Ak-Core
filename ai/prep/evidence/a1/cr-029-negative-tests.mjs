@@ -259,6 +259,7 @@ refused('relative link in a Part', 'relative link inside Part 1 ', (x) => conf(x
 refused('relative link in the header', 'relative link inside Header', (x) => conf(x, ROOT_DOC, (t) => t.replace('\n## Table of Contents\n', '\nSee [design](design/README.md).\n\n## Table of Contents\n')));
 late('a copy of the document stays in the root', `unexpected change by the generator: ${ROOT_DOC}`, (x) => inject(x, second(`cp ${INDEX} ${ROOT_DOC}`)));
 late('a copy of the document stays in the root, staged', INDEXED, (x) => inject(x, second(`cp ${INDEX} ${ROOT_DOC}; git add ${ROOT_DOC}`)));
+for (const d of ['prompts', 'schemas', 'docs/rd/research']) late(`a live file links to the old folder ${d}/, which git mv leaves empty`, `BROKEN-LINK docs/new.md:1 -> ../${d}/ (missing file)`, (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), `See [the folder](../${d}/).\n`); save(x.clone); });
 late('a live file links to the document in the root', `BROKEN-LINK docs/new.md:1 -> ../${ROOT_DOC} (missing file)`, (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), `See [the rules](../${ROOT_DOC}).\n`); save(x.clone); });
 late('the reference checker is killed', 'the reference checker failed: SIGKILL', (x) => { const f = 'tooling/validators/check-references.mjs'; conf(x, f, (t) => `${t}process.kill(process.pid, 'SIGKILL');\n`.replace('process.exit(brokenLinks', '// process.exit(brokenLinks')); pin(x, f); });
 console.log('# IDX refresh and diff');
