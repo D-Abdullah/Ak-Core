@@ -12,6 +12,7 @@ import '@angular/compiler';
 import { Component, signal, APP_ID, LOCALE_ID, PLATFORM_ID, Injector, createEnvironmentInjector, ViewEncapsulation, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { createFlexibleConnectedPositionStrategy, createGlobalPositionStrategy } from '@angular/cdk/overlay';
 import * as K from 'kit';
 const out = document.getElementById('out');
 let apps = [];
@@ -42,6 +43,10 @@ window.T = {
   roots: async (ids) => { for (const [i, id] of ids.entries()) await mount('<ak-text-field label="L" />', {}, { sel: 'x-root' + i, providers: id ? [{ provide: APP_ID, useValue: id }] : [] }); },
   svc: (platform) => { const env = createEnvironmentInjector([{ provide: K.AkToasts, useClass: K.AkToasts }, ...(platform ? [{ provide: PLATFORM_ID, useValue: platform }] : [])], window.app.injector); window.env = env; window.svc = env.get(K.AkToasts); },
 };
+// RC101-R3-01: a dialog of a product in the CDK, with .ak-dialog on its host and the pane that the product asks for
+class ProductBase {}
+const ProductClass = Component({ selector: 'x-product', host: { class: 'ak-dialog' }, template: '<div class="ak-dialog__header"><h2 class="heading-md">Request</h2></div><div class="ak-dialog__body body-md"><p>One line of the request.</p></div><div class="ak-dialog__footer"><button>Close</button></div>' })(ProductBase) ?? ProductBase;
+T.product = (how) => { const i = window.app.injector, trg = document.getElementById('trg'); window.h.dialogs.dialog.open(ProductClass, { pane: () => ({ width: '320px' }), width: () => ({ width: '480px' }), place: () => ({ width: '300px', positionStrategy: createGlobalPositionStrategy(i).top('24px').end('16px') }), connected: () => ({ width: '280px', positionStrategy: createFlexibleConnectedPositionStrategy(i, trg).withPositions([{ originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' }]) }) }[how]()); };
 window.mount2 = () => mount('<ak-text-field label="L" [formControl]="fc" />', { fc: new FormControl('ab') });
 const KINDS = { ...Object.fromEntries(['primary', 'secondary', 'ghost', 'destructive', 'link'].map((v) => ['button ' + v, '<button akButton variant="' + v + '" [disabled]="off()">x</button>'])), 'anchor without href': '<a akButton [attr.aria-disabled]="off() ? \'true\' : null">x</a>',
   ...Object.fromEntries(['ghost', 'secondary', 'primary'].map((v) => ['icon button ' + v, '<button akIconButton label="x" variant="' + v + '" [disabled]="off()">x</button>'])), 'text field': '<ak-text-field label="x" [formControl]="fc" />', 'checkbox off': '<ak-checkbox label="x" [formControl]="fc" />', 'checkbox on': '<ak-checkbox label="x" [formControl]="fc" />', 'switch off': '<ak-switch label="x" [formControl]="fc" />', 'switch on': '<ak-switch label="x" [formControl]="fc" />' };
@@ -314,5 +319,11 @@ for (const at of [[320, 256], [568, 320], [390, 844], [1280, 800]]) for (const d
   await page.evaluate(() => { const k = document.querySelector('ak-confirm-dialog'), d = document.createElement('dialog'); d.id = 'native'; d.className = 'ak-dialog'; d.dataset.size = 'sm'; d.innerHTML = k.innerHTML; document.body.append(d); d.showModal(); }); const native = await box('#native'); await page.evaluate(() => document.getElementById('native').remove());
   check('PRB-DS-265', `${at.join(' x ')}, ${dir}: the confirm dialog has the place and height of a native modal <dialog class="ak-dialog">, and its width but for the 6 px that the browser keeps`, [[0, 6], [1, 1], [2, 6], [3, 1]].every(([i, d]) => Math.abs(kit[i] - native[i]) <= d) && Math.abs(kit[0] * 2 + kit[2] - native[0] * 2 - native[2]) <= 2, { kit, native });
   await page.mouse.click(Math.max(kit[0] - 4, 1), kit[1] + kit[3] / 2); await settle(); check('PRB-DS-265', `${at.join(' x ')}, ${dir}: a click on the scrim beside it still closes it as cancelled`, await page.evaluate(() => window.res === false && !document.querySelector('ak-confirm-dialog')), await page.evaluate(() => String(window.res))); });
+// RC101-R3-01: only AkDialogs.confirm() is placed by the kit. A product dialog with .ak-dialog on its host keeps the place and the size of its pane. Compared with 66339d7: ../final-review/rc101-r3/compare-surfaces.mjs
+for (const [how, name, width] of [['pane', 'a pane of 320 px', 320], ['width', 'the width of the CDK, 480 px', 480], ['place', 'a position strategy, 24 px from the top and 16 px from the end', 300], ['connected', 'a position strategy, connected to its trigger', 280]]) for (const dir of ['ltr', 'rtl']) await low('RC101-R3-01', async () => {
+  await page.setViewportSize({ width: 1280, height: 800 }); await page.evaluate((dir) => { document.documentElement.dir = dir; return T.dialog(); }, dir); await settle(); await page.evaluate((how) => T.product(how), how); await settle();
+  const r = await page.evaluate(() => { const b = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, right: q.right, top: q.top, bottom: q.bottom }; }, s = document.querySelector('x-product'); return { host: b(s), pane: b(s.closest('.cdk-overlay-pane')), trigger: b(document.getElementById('trg')), position: getComputedStyle(s).position }; });
+  const near = (a, b) => Math.abs(a - b) < 1, { host, pane, trigger } = r, rtl = dir === 'rtl', placed = { place: () => near(pane.top, 24) && near(rtl ? pane.left : 1280 - pane.right, 16), connected: () => near(pane.top, trigger.bottom) && near(rtl ? pane.right : pane.left, rtl ? trigger.right : trigger.left) }[how] ?? (() => near(pane.left, 1280 - pane.right));
+  check('RC101-R3-01', `product dialog in the CDK, ${name}, ${dir}: the pane has its width and place, and the dialog stands in it`, near(pane.right - pane.left, width) && placed() && host.left >= pane.left - 0.5 && host.right <= pane.right + 0.5 && near(host.top, pane.top) && r.position !== 'fixed', r); });
 console.log(`chromium ${browser.version()}; failed: ${bad}`);
 await browser.close(); server.close(); process.exit(bad ? 1 : 0);

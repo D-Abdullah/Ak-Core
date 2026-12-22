@@ -7,10 +7,10 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 const REPO = resolve(import.meta.dirname, '../../../../../..'), CHECK = process.env.AK_RECORDS_CHECK ?? join(import.meta.dirname, '../records-check.mjs');
-const FILES = ['ai/prep/PROBLEM-REGISTER.md', 'ai/prep/DECISIONS.md', 'ai/prep/reviews/triage-ak-default-1.0.1-final.md', 'design/ak-default/governance/qa-report.md', 'design/ak-default/governance/governance.md'];
+const FILES = ['ai/prep/PROBLEM-REGISTER.md', 'ai/prep/DECISIONS.md', 'ai/prep/reviews/triage-ak-default-1.0.1-final.md', 'design/ak-default/governance/qa-report.md', 'design/ak-default/governance/governance.md', 'design/ak-default/governance/migration.md', 'design/ak-default/components/Popover/README.md', 'design/ak-default/platforms/README.md', '.nvmrc'];
 const SHA = 'a'.repeat(40), OTHER = 'b'.repeat(40), LATEST = '{"made-up":"result of the gate"}\n';
 const STEPS = ['00-checksums', '01-build-1', '02-build-2', '03-determinism', '04-rebuild-equals-repo', '05-npm-ci-qa', '06-playwright-chromium', '07-typecheck', '08-npm-ci-angular', '09-npm-ci-expo', '10-platforms', '11-qa'];
-const summary = ({ head = SHA, dirty = 0, overall = 'PASS', node = '24.23.0', fail = '' } = {}) => [`# ds-qa-round 2026-12-22T00:00:00Z head=${head} node=v${node} npm=11.13.0`, '# ds-content=0123456789abcdef (made up)', ...STEPS.map((s) => `${s.padEnd(28)} ${s === fail ? 'FAIL (1)' : 'PASS'}`), `node=${node} pinned=24.23.0`, `dirty=${dirty}`, `overall=${overall}`, ''].join('\n');
+const summary = ({ head = SHA, dirty = 0, overall = 'PASS', node = '24.23.0', header = node, pin = '24.23.0', fail = '' } = {}) => [`# ds-qa-round 2026-12-22T00:00:00Z head=${head} node=v${header} npm=11.13.0`, '# ds-content=0123456789abcdef (made up)', ...STEPS.map((s) => `${s.padEnd(28)} ${s === fail ? 'FAIL (1)' : 'PASS'}`), `node=${node} pinned=${pin}`, `dirty=${dirty}`, `overall=${overall}`, ''].join('\n');
 
 /** The F3 line of the check, with the records as they are or with F3 written as fixed and the totals corrected. */
 function f3(t, { gate, fixed = true, expected = SHA, latest = LATEST }) {
@@ -30,6 +30,9 @@ test('F3 fixed after a gate on another commit: refused', (t) => refused(t, { gat
 test('F3 fixed, and nobody says which commit is expected: refused', (t) => refused(t, { gate: summary(), expected: '' }, /no expected commit given/));
 test('F3 fixed after a gate on a changed tree: refused, also when it says PASS', (t) => { refused(t, { gate: summary({ dirty: 1, overall: 'DRAFT-PASS' }) }); refused(t, { gate: summary({ dirty: 1 }) }, /tree not clean/); });
 test('F3 fixed after a gate with another Node version: refused', (t) => refused(t, { gate: summary({ node: '24.16.0' }) }, /not the pinned Node/));
+test('RC101-R3-08: F3 fixed after a gate whose header names another Node version than its end: refused', (t) => refused(t, { gate: summary({ header: '24.16.0' }) }, /not the pinned Node/));
+test('RC101-R3-08: F3 fixed after a gate that names a wrong version everywhere, also as its pin: refused', (t) => refused(t, { gate: summary({ node: '24.16.0', pin: '24.16.0' }) }, /not the pinned Node/));
+test('RC101-R3-08: F3 fixed after a gate with a step of another name, or in another order: refused', (t) => { refused(t, { gate: summary().replace(/^11-qa /m, '11-unrelated ') }, /steps missing/); refused(t, { gate: summary().replace(/^(01-build-1.*\n)(02-build-2.*\n)/m, '$2$1') }, /steps missing/); });
 test('F3 fixed after a mixed summary: refused', (t) => {
   refused(t, { gate: summary({ head: OTHER }) + summary() }); refused(t, { gate: summary() + summary({ head: OTHER, dirty: 1, overall: 'DRAFT-PASS' }) }); // two runs in one file
   refused(t, { gate: summary({ fail: '11-qa' }) }, /steps missing/); refused(t, { gate: summary().replace(/^11-qa.*\n/m, '') }, /steps missing/); refused(t, { gate: `${summary()}overall=FAIL\n` }); refused(t, { gate: summary().replace(/^dirty=.*\n/m, '') });
