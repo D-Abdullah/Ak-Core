@@ -1,0 +1,62 @@
+CR-029 simulation on the base 78b3cf6 (a4-cr-031), commit f9dd544, 2026-12-20T11:59:50Z, node v24.16.0, git version 2.53.0. Throwaway clones; every process had an empty HOME in /var/tmp.
+## check
+OK
+## Apply on a clone of this branch
+{"moves":51,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":7},"pieces":38,"largestLines":282,"pinned":53}
+base f9dd544e88165cc7d8c16139c781dd19b274842a
+1ec34d7 docs(structure): move group entry (CR-029) | 14 files changed, 126 insertions(+), 81 deletions(-)
+2c8ebb4 docs(structure): move group agent-kit (CR-029) | 22 files changed, 130 insertions(+), 130 deletions(-)
+61682a6 docs(structure): move group templates (CR-029) | 7 files changed, 10 insertions(+), 10 deletions(-)
+8c0fc37 docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
+6a48929 docs(structure): move group spec (CR-029) | 11 files changed, 4 insertions(+), 4 deletions(-)
+8192e56 docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
+moved 51; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; line counts of docs/spec/ unchanged
+the changed files equal CR-029-changes.tsv
+## git diff --name-status -M of the six commits
+     40 A
+      1 D
+     18 M
+     50 R
+A	agent-kit/README.md
+D	docs/rd/README.md
+A	docs/research/README.md
+A	docs/spec/README.md
+## check-references on fresh clones, before and after (with the owner patch)
+zb: 1552 tracked files
+{"files":299,"links":269,"brokenLinks":0,"idsDefined":642,"idReferences":4451,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3463,"backtickPathsMissing":1694}
+za: 1591 tracked files
+{"files":338,"links":281,"brokenLinks":0,"idsDefined":642,"idReferences":4454,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3497,"backtickPathsMissing":1687}
+## Suites, before the moves
+HOME=/var/tmp/ak-home.MSGcBu (new and empty)
+hooks exit=0 | hook tests: 207 passed, 0 failed
+node-tests exit=0 | ℹ fail 0
+unattended exit=0 | SUMMARY steps=121 pass=121 fail=0
+update exit=0 | SUMMARY steps=35 pass=35 fail=0
+review6 exit=0 | review6: pass=2 fail=0 (tree: <work>/zb)
+setup-review5 exit=0 | review5: pass=9 fail=0 (tree: <work>/zb)
+hardening exit=0 | SUMMARY steps=33 pass=33 fail=0
+design exit=0 |
+## Suites, after the moves
+HOME=/var/tmp/ak-home.ON5ECY (new and empty)
+hooks exit=0 | hook tests: 207 passed, 0 failed
+node-tests exit=0 | ℹ fail 0
+unattended exit=0 | SUMMARY steps=121 pass=121 fail=0
+update exit=0 | SUMMARY steps=35 pass=35 fail=0
+review6 exit=0 | review6: pass=2 fail=0 (tree: <work>/za)
+setup-review5 exit=0 | review5: pass=9 fail=0 (tree: <work>/za)
+hardening exit=0 | SUMMARY steps=33 pass=33 fail=0
+design exit=0 |
+test-agent-setup.sh: NOT RUN on this base. Last result: cr-029-runbook.log (164 of 165, only R-83).
+## CR-032, CR-033, CR-034 before and after the moves
+blocks: CR-032 1, CR-033 3, CR-034 2
+CR-032: before the moves applies=true, check refuses (FAIL changed since the maps were made: AK-CORE-CATALOG.md), refresh=true, record=true, moves=true; after the moves as written=false, converted=true; same tree in both orders=true; broken links=0
+CR-033 block 1: before the moves applies=true, check refuses (FAIL changed since the maps were made: AK-CORE.md), refresh=true, record=true, moves=true; after the moves as written=false, converted=true; same tree in both orders=true; broken links=0
+CR-033 blocks 1+2: before the moves applies=true, check refuses (FAIL changed since the maps were made: AK-CORE.md), refresh=true, record=true, moves=true; after the moves as written=false, converted=true; same tree in both orders=true; broken links=0
+CR-033 blocks 1+3: before the moves applies=true, check refuses (FAIL changed since the maps were made: AK-CORE.md), refresh=true, record=true, moves=true; after the moves as written=false, converted=true; same tree in both orders=true; broken links=0
+CR-033 blocks 1+2+3: before the moves applies=true, check refuses (FAIL changed since the maps were made: AK-CORE.md), refresh=true, record=true, moves=true; after the moves as written=false, converted=true; same tree in both orders=true; broken links=0
+CR-032 and CR-033 blocks 1+2+3: before the moves applies=true, check refuses (FAIL changed since the maps were made: AK-CORE-CATALOG.md), refresh=true, record=true, moves=true; after the moves as written=false, converted=true; same tree in both orders=true; broken links=0
+CR-034 both patches: before the moves applies=true, check OK, refresh=true, record=true, moves=true; after the moves as written=true, as written, applied=true; same tree in both orders=true; broken links=0
+## Option (b)
+14 places in 7 files
+{"files":301,"links":279,"brokenLinks":0,"idsDefined":642,"idReferences":4454,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3490,"backtickPathsMissing":1728}
+live files that still name docs/spec/core or the index: docs/spec/AK-Core-Master-Implementation-Plan.md
