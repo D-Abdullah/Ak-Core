@@ -226,7 +226,9 @@ const words = (name, file, words, change = () => {}) => { // Every word must be 
   result(r.status === 1 && err.includes('that the check cannot read') && err.includes('delete this clone') && !not.length, `apply: words that are not read to their end: ${name}`, not.length ? `not refused: ${not.join('  ').slice(0, 250)}` : `${words.length} words refused`);
 };
 words('after a file', 'docs/new.md', AFTER.map((e) => `prompts/README.md${e}`));
-words('after a folder', 'docs/new.md', ['prompts/+x', 'prompts/~x', 'prompts/\u00e9.md', 'prompts/21-*.md', 'prompts/a<x>', 'prompts/21-*', 'prompts/README.*', 'prompts/README*', '`prompts/README.*`', '**see prompts/README.*']);
+words('after a folder', 'docs/new.md', ['prompts/+x', 'prompts/~x', 'prompts/\u00e9.md', 'prompts/21-*.md', 'prompts/a<x>', 'prompts/21-*', 'prompts/README.*', 'prompts/README*', '`prompts/README.*`']);
+// The message names a word from its last space on, so a glob behind an open `**` needs a run of its own.
+late('a glob in a file name after bold text', 'that the check cannot read: docs/new.md: prompts/README.*', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), '**see prompts/README.*\n'); save(x.clone); }, { flags: ['--record'] });
 for (const [group, p] of [['entry', 'readme.md'], ['agent-kit', 'prompts/README.md'], ['templates', 'tooling/codex/AGENTS.md'], ['research', 'docs/rd/AK-CORE-RD.md']]) words(`group ${group}`, 'docs/new.md', [...FRONT.map((e) => e + p), `${p}:12+notes`, `${p}+x`]);
 words('a folder in front of a template', 'docs/new.md', ['x/tooling/codex/AGENTS.md', '../tooling/claude/global/CLAUDE.md']);
 const RD = 'docs/rd/research/RD-R9-backend-build-and-verification.md';
