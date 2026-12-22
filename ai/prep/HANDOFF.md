@@ -4,14 +4,14 @@
 
 Read this block first. Everything below it is history, kept as it was written.
 
-**Now (PD-120, PD-122): B4.1 and B4.2 first, then the file moves, CR-035, CR-036, then the rest of phase A.** Pull requests #16 to #18 are merged,
+**Now (PD-136): the release pull request of 1.0.1, the file moves (CR-029), the diffs of CR-037 and CR-038, CR-035 with four skills only. The team tools and AS.1 wait for the end of phase A. The review and test rules of PD-136 win over older ones.** Pull requests #16 to #18 are merged,
 `main` is `a89d40d`. State, branches and next action of each item: `STATUS.md`, "Start here". Limits for every agent (PD-122): no merge, no push to
 `main`, no tag, no release, no deletion, no approval; `~/.claude`, `~/.codex` and the owner patches are not touched. **New on 2026-12-22 (PD-126 to PD-131):** CR-037 and CR-038 are
 approved, the release of 1.0.1 is approved (the owner signs and publishes), and Arabic
 is allowed in test data and samples only. CR-035: the local preparation goes on, but its pull request waits until 1.0.1 is really released, not only until the release commit
-exists (PD-129). The owner said: finish the preparation of CR-029 first. The order after it is a choice of the agent (PD-132): the release commit of 1.0.1, then CR-035.
+exists (PD-129).
 **2026-12-23 (PD-133 to PD-135):** the preparation of CR-029 gets one last try with a reviewed list of the old names; the check of the old backup is postponed to the end of phase A, and nobody works on its script or its commands until then. The release commit of 1.0.1 passed the full gate; the owner's
-steps are in `ai/prep/evidence/ds-1.0.1/release/owner-steps.md`. Next for an agent: the last try of CR-029, then the local preparation of CR-035.
+steps are in `ai/prep/evidence/ds-1.0.1/release/owner-steps.md`.
 
 ### History: written before pull requests 16 to 18 were merged
 

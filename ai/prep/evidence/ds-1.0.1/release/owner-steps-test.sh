@@ -11,7 +11,7 @@ pass=0; fail=0
 result() { if [[ "$1" == 0 ]]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2"; fi; }
 block() { awk -v n="$1" '/^```bash$/ { k++; on = (k == n); next } /^```$/ { on = 0 } on' "$DOC"; }
 block 2 > "$W/2.sh"; block 3 > "$W/3.sh"
-grep -q 'step 2 complete' "$W/2.sh" && grep -q 'step 3 complete' "$W/3.sh" || { echo "the blocks were not found"; exit 2; }
+if ! grep -q 'step 2 complete' "$W/2.sh" || ! grep -q 'step 3 complete' "$W/3.sh"; then echo "the blocks were not found"; exit 2; fi
 if grep -n '#' "$W/2.sh" "$W/3.sh"; then echo "a comment in a block: an interactive zsh does not know comments"; exit 2; fi
 
 mkdir "$W/bin"
