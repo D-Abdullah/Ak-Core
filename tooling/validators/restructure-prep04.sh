@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# HISTORICAL RECORD: already executed. Do not run it again. It stays because evidence cites it.
 # PREP-04 restructure per ai/prep/MIGRATION-MAP.md (approved at CP-1, PD-007). One-off, idempotent where possible.
 # Order is fixed (map §3): move DS → restore 12 files → verify checksums → move docs → delete duplicates → remove
 # backup-only files. Every removal is appended to ai/prep/OPERATIONS-LOG.md. Backup: ~/backups/ak-prep/AK-Core-20261206T200907Z.tar.gz

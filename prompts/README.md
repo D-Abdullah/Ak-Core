@@ -1,0 +1,16 @@
+# `prompts/` — prompt files used by the tools
+
+| | |
+|---|---|
+| Purpose | Prompts that a script sends to an agent |
+| Owner | The Orchestrator. A change of a generated prompt starts in `AK-Core-Master-Prompt.md` |
+
+| File | Source | Used by |
+|---|---|---|
+| `21-INDEPENDENT-REVIEW.md` | Generated from `AK-Core-Master-Prompt.md` (P21) with `tooling/agents/build-prompts.sh`. Never edited by hand | `tooling/agents/run-codex-review.sh` |
+| `ds-audit-ak-default.md` | Written by hand | `tooling/validators/ds-codex-audit.sh` |
+
+The other prompts P00 to P44 are generated when a tool needs them.
+
+**Does not belong here:** the prompt library itself (`AK-Core-Master-Prompt.md`), one-off prompts of the owner
+(`docs/handoffs/`), prompts with client data.

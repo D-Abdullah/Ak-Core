@@ -1,10 +1,26 @@
 # AK-PREP Handoff
 
-Resume with the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`) in `~/projects/AK-Core`, branch `agent/claude/ak-prep`.
+## Current state (2026-12-20, Phase A, session S2)
 
-## Owner roadmap (2026-12-18 19:33Z, project chat) — governs the order of all remaining AK-PREP work
+Read this block first. Everything below it is history, kept as it was written.
 
-AK Default work (1.0.1 fixes and the rest of PREP-07) is **PAUSED** until step 1 is closed. Order:
+- **Where:** branch `agent/claude/tidy-safe`, pull request 1 of the tidy. Plan: `AK-Core-Master-Implementation-Plan.md`,
+  section 12, with the owner decisions PD-022 to PD-032 in `ai/prep/DECISIONS.md`.
+- **Done:** A0.3, A0.4 (triage: `ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md`), A1.1, A1.2, A1.3 (PD-029).
+- **Implemented, waiting for the owner's merge:** A1.4, A1.5 and the secret scan (PD-026). Proof, and one exception to an
+  acceptance check of A1.4: `ai/prep/evidence/tidy/pr1-checks.md`. Codex review: `ai/prep/reviews/triage-pr1-tidy-20261220.md`.
+- **Next for the owner, in this order:** (1) task A2.5, now: delete the leaked token, then register
+  the signing key (commands under "RELEASED" below); (2) merge pull request 1; (3) decide CR-030, drafted on branch
+  `agent/claude/cr-030`, which is stacked on this one.
+- **Next for the agent, after the owner answers:** A1.6, the draft of CR-029 (structure). Then stop for its decision (A1.7). No file moves before.
+- **Rules:** one writing session on this folder. Stop at each ready pull request and at the end of each group (PD-030).
+  Phase B starts after A4 (PD-032). Release bar of 1.0.1: zero open findings (PD-031).
+- **Open blocker:** BLK-002 (signing key). It stops A3.8 and A4.6.
+
+## Owner roadmap (2026-12-18 19:33Z, project chat) — history
+
+The current order is in plan section 0. The pause of AK Default named here ended on 2026-12-19, when step 1 closed. Order
+at that time:
 
 1. **Agent setup closed** — global and project Claude Code + Codex configuration for three working modes (AI-native,
    owner as senior engineer, team of developers; solo or team): validator `fails=0`, harness `fail=0`, Codex review of
@@ -60,13 +76,41 @@ The owner closes the planning session after the merge of the pull request that c
   waits (D-RD-528); `STATUS.md` updated in the same pull request at the end of the session (D-RD-524); the R&D
   decisions stay `PROPOSED` until their change requests are approved (plan section 0, rule 5).
 
-## Done
+### Resume point 2026-12-20 04:30Z: Phase A, session S1 stopped at A1.3 (history: A1.3 is approved, A0.4 is done)
+
+This block replaces the block of 2026-12-19 04:14Z. Branch: `agent/claude/tidy-safe`, from `main` at `45c547a`, not pushed.
+
+| Task | State | Evidence |
+|---|---|---|
+| A0.3 no open pull request or branch in the way | Done | `ai/prep/evidence/tidy/baseline-record.md` |
+| A0.4 Codex review of the R&D files and plan 3.0.0 | Waits for the owner's terminal; then triage, 3 rounds at most | Commands below |
+| A1.1 baseline manifest | Done, `sha256sum -c` passes | `ai/prep/evidence/tidy/baseline-manifest.txt` |
+| A1.2 removal list | Done, waits for the owner | `ai/prep/evidence/tidy/removal-list.md` |
+| A1.3 owner approval | **Open. Nothing is removed before it is recorded as a `PD` entry** | - |
+
+Commands for A0.4, from the repository root. Each prints the path of its findings file:
+
+```bash
+export AK_REVIEWS_DIR=ai/prep/reviews
+tooling/agents/run-codex-review.sh path "A0.4 master plan 3.0.0" AK-Core-Master-Implementation-Plan.md
+tooling/agents/run-codex-review.sh path "A0.4 R&D record" docs/rd/AK-CORE-RD.md docs/rd/AK-CORE-RD-ROUND2.md
+tooling/agents/run-codex-review.sh path "A0.4 R&D decision registers" docs/rd/AK-CORE-RD-ROUND2-DECISIONS-1.md docs/rd/AK-CORE-RD-ROUND2-DECISIONS-2.md docs/rd/AK-CORE-RD-ROUND2-DECISIONS-3.md
+```
+
+- Next, after A1.3 and the triage: A1.4 (approved removals, banners, stale text), A1.5 (READMEs, `VERSION`,
+  `SECURITY.md`) and the secret-scan script (PD-026), all in one pull request. Then the draft of CR-029.
+- New owner decisions: PD-022 to PD-026. New blocker entry: BLK-004.
+- Owner steps that wait for nothing: PRB-SD-030 (token) and BLK-002 (signing key), plan task A2.5.
+- Open questions, with the recommendation: the 1.0.1 release bar (no blocker or major finding open; needed by A3.0);
+  when Phase B starts (after A4; needed by CR-030); which devices exist for the K-08 tests (needed by A4.1).
+
+## Done (history of AK-PREP until 2026-12-14)
 
 - PREP-00: preflight recorded, backups created and verified (EVIDENCE.md EV-PREP-00), branch created, ai/prep scaffold, rollback.sh written (not run).
 
 - Owner-requested tooling/structure inventory: `ai/prep/TOOLING-INVENTORY.md` (commit 2bddeb7).
 
-## In progress
+## Log of PREP-06 and PREP-07 (closed)
 
 - PREP-07 D-10 loop (AK Default 1.0.0), 2026-12-13: rounds 1-3 fixed (0f97ad4, 248c9aa, 1e9c6d2); round-4 reviews
   stored (8e26cad: Codex 3 major, design 10, tech 9; clean gate PASS). Round-4 writer is editing design/ak-default
@@ -126,7 +170,7 @@ The owner closes the planning session after the merge of the pull request that c
   residual read-confinement risk accepted (PD-013). Guardrail files stay protected; every protected edit so far was
   owner-approved and logged in OPERATIONS-LOG.
 
-## Next
+## Work list of PREP-07 (closed by the release of 1.0.0; item 2, the 00_Guide generator, stays `PLANNED` for T16.2)
 
 - PREP-07 AK Default 1.0.0 (`design/ak-default/`):
   1. Renumber (D-08): VERSION in `source/model.ts:5` = 1.0.0; history map rc.1–rc.10 → 0.1.0–0.10.0, 1.0.0 → 0.11.0,
@@ -142,11 +186,3 @@ The owner closes the planning session after the merge of the pull request that c
      `docs/handoffs/2026-12-05-cowork/codex-prompt-ak-default-1.4.0-audit.txt` (update paths/version, keep 10 areas);
      plus ds-tech-auditor + ds-design-auditor; fix loop ≤ 5 rounds → CP-3 if findings remain (D-10).
 - Owner: SSH signing commands (PD-010) before CP-4.
-
-## Exact next command
-
-`cd ~/projects/AK-Core && git switch agent/claude/ak-prep && cat ai/prep/HANDOFF.md`
-
-## Open
-
-- BLK-002 signing setup (owner, before CP-4).

@@ -9,13 +9,22 @@ also resolves CONFLICT-SD-06 with option 2. The agent recorded the decision and 
 approved nothing itself. Protected paths of CR-SD-05 (`CLAUDE.md`, `.claude/settings*.json`) are denied to agents
 (permission deny + `guard-paths`): their exact edits are in `CR-SD-05-owner.patch` for the owner to apply.
 
+**Owner patches (recorded 2026-12-20, PD-029).** All three are applied and stay in this folder as a record. Proof:
+`ai/prep/evidence/tidy/removal-list.md`, section D.
+
+| Patch | Applied in commit | Date |
+|---|---|---|
+| `CR-SD-05-owner.patch` | `bc87329` | 2026-12-18 |
+| `CR-SD-09-owner.patch` | `8ef2a10` | 2026-12-18 |
+| `CR-SD-09-owner-2.patch` | `8229628` | 2026-12-19 |
+
 | ID | Title | Location | Status |
 |---|---|---|---|
 | CR-SD-01 | Tooling layout for agent setup in AK-CORE 3.1 | `AK-CORE.md:349-351` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 3.1 (merged with CR-SD-06) |
 | CR-SD-02 | Codex interactive use beside the adapters | `AK-CORE.md:2205`, `AK-CORE.md:2282`, `tooling/agents/README.md` "When to use what" | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 23.1, 23.3, `tooling/agents/README.md` |
 | CR-SD-03 | Replace PD-002 and PD-004 | `ai/prep/DECISIONS.md:27`, `ai/prep/DECISIONS.md:29` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `ai/prep/DECISIONS.md` (PD-017) |
 | CR-SD-04 | `acceptEdits` at user scope vs Part 24.8 | `AK-CORE.md:2467-2474` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 24.8 |
-| CR-SD-05 | Exact L1 edits in AK-Core (`CLAUDE.md`, `.claude/`) | `CLAUDE.md:8`, `.claude/settings.json`, `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` (rows 6-8); rows 1-5, 10 OWNER-APPLY (`CR-SD-05-owner.patch`); row 9 partly, rest CONFLICT-SD-07 |
+| CR-SD-05 | Exact L1 edits in AK-Core (`CLAUDE.md`, `.claude/`) | `CLAUDE.md:8`, `.claude/settings.json`, `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` | APPROVED by owner 2026-12-18 (questions window); APPLIED in `.claude/agents/`, `.claude/skills/`, `.claude/output-styles/` (rows 6-8); rows 1-5, 10 APPLIED by the owner (`CR-SD-05-owner.patch`, commit `bc87329`); row 9 partly, rest CONFLICT-SD-07 |
 | CR-SD-06 | Setup procedure v8: backup script + fresh-only installer, no rollback script | `DESIGN.md` §0, §6; AK-CORE.md 3.1 tooling list (with CR-SD-01) | APPROVED by owner 2026-12-18 (questions window); APPLIED in `AK-CORE.md` 3.1, `DESIGN.md` §0, §6 |
 | CR-SD-07 | Daily-report skill and hooks shipped globally from AK-Core (generic) | `DESIGN.md` §2; `tooling/claude/global/skills/daily-report/`; D-13 | APPROVED by owner 2026-12-18 (questions window); APPLIED in `tooling/claude/global/skills/daily-report/`, `tooling/claude/global/settings.baseline.json` (already present; untouched in this pass) |
 | CR-SD-08 | Codex skills deferred from the install inventory | `DESIGN.md` §5 `skills/` row | APPROVED by owner 2026-12-18 (questions window): deferral confirmed; APPLIED in `DESIGN.md` §5 |

@@ -1,3 +1,5 @@
+> **Historical record** of 2026-12-07, before the restructure. Summary: `ai/prep/INVENTORY.md`.
+
 | Path | Size | sha256 (12) | Tracked | Duplicate of |
 |---|---|---|---|---|
 | .claude/hooks/checkpoint.sh | 595 | 7b9303682c2e | yes |  |

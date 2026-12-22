@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Specification version | `2.0.0` (3 December 2026) |
-| Implementation status | **`PLANNED`**. Nothing below exists as code yet; only the nine draft documents exist. |
+| Implementation status | **`PLANNED`** for the product: no kernel code exists. What exists today: the nine documents, the agent setup, development tools and the AK Default design system 1.0.0. Current state: `STATUS.md` |
 | Target | AK-Core `1.0.0` in about 24 weeks (range 22–26); R1 at week 9, R2 at week 14 |
 | Language | English (all documents, code, prompts) |
 | Owner | Eng. Abdullah Khaled |
@@ -32,12 +32,12 @@ Precedence when documents disagree: `AK-CORE.md` Part 0.2. Conflicts are recorde
 
 ## 2. Getting started (Day 0)
 
-1. Do the owner prerequisites in the plan, section 5: Claude and Codex signed in, a private GitHub template repository, sandbox accounts, and Claude Design exports archived before 14 Dec 2026.
-2. Keep these nine files in the `ak-core` repository.
+1. Do the owner prerequisites in the plan, section 5: Claude and Codex signed in, the GitHub repository (public by the owner's decision) and sandbox accounts. The archive of Claude Design exports was due before 14 December 2026; plan task A2.6 confirms it.
+2. Clone the repository and keep the nine files in its root.
 3. Open the folder in VS Code and start Claude Code.
-4. Run the pre-stage **AK-PREP** with the owner's prompt `docs/handoffs/PROMPT-claude-code-AK-PREP.md`. It audits the agent setup, restructures the repository, applies approved change requests and stops at checkpoints CP-1…CP-4. It ends by writing `ai/PROGRESS.json` and `ai/HANDOFF.md`.
-5. Paste the **MP-ORCH** prompt from `AK-Core-Master-Prompt.md`, Part B. Claude Code validates the package, has Codex review it, and asks for your `AK-SPEC` approval. It then builds AK-Core stage by stage and stops at every gate for your decision.
-6. To resume in a later session, paste MP-ORCH again (or `/ak` once that skill exists). Work continues from `ai/PROGRESS.json` and `ai/HANDOFF.md`; while AK-PREP runs, from `ai/prep/HANDOFF.md`.
+4. The pre-stage **AK-PREP** is running. Read `STATUS.md`, then the block "Current state" at the top of `ai/prep/HANDOFF.md`, and continue there. The order of the remaining work is in the plan, sections 0 and 12 to 14. AK-PREP ends by writing `ai/PROGRESS.json` and `ai/HANDOFF.md`.
+5. After AK-PREP, paste the **MP-ORCH** prompt from `AK-Core-Master-Prompt.md`, Part B. Claude Code validates the package, has Codex review it, and asks for your `AK-SPEC` approval. It then builds AK-Core stage by stage and stops at every gate for your decision.
+6. To resume in a later session, type `/ak` or paste MP-ORCH again. Work continues from `ai/PROGRESS.json` and `ai/HANDOFF.md`; while AK-PREP runs, from `ai/prep/HANDOFF.md`.
 
 ## 3. Baseline decisions (approved 2026-12-03)
 
@@ -85,12 +85,16 @@ The target layout is defined in `AK-CORE.md` Part 3.1:
 - `skills/`, `catalogs/`, `schemas/`, `governance/`, `templates/`, `prompts/`, `markets/`, `infra/`, `docs/`, `ai/`
 - `AGENTS.md` and `CLAUDE.md` (imports `@AGENTS.md`)
 
-## 6. Implementation truth (3 December 2026)
+## 6. Implementation truth (20 December 2026)
 
 | Area | Status |
 |---|---|
-| Nine specification documents | PLANNED (drafts written; committed at T0.4; `APPROVED` only at `AK-SPEC`) |
-| Everything else (repository, CLI, kernel modules, skills, agents, hooks, MCP, plugins, generators, validators, CI/CD, evals, sandbox apps, production readiness) | PLANNED |
+| Nine specification documents | IMPLEMENTED as documents; `APPROVED` only at `AK-SPEC` |
+| Repository, hooks, MCP configuration, first validators, agent setup | IMPLEMENTED |
+| AK Default design system | IMPLEMENTED: 1.0.0 released on 14 December 2026 |
+| CLI, kernel modules, skill catalog, plugins, generators, CI/CD, evals, sandbox apps, production readiness | PLANNED |
+
+The detailed table is in the plan, section 11.
 
 ## 7. Versioning and change control
 
