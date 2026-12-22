@@ -1,0 +1,75 @@
+# 2026-12-22T09:12:00Z after the final gate on 703b9ff: records, tests, build
+## records-check.mjs . 703b9ff07b19aab2b548f03c5e63d506dd6e59db
+PASS RC101-03 the rows under PD-037 are exactly the 41 that the owner named, all OPEN
+PASS RC101-03 no row gives the reading of the writer in place of a decision
+PASS RC101-03 PRB-DS-253 is fixed in 1.0.1
+PASS F-04 PRB-DS-253 to 255 name PD-104 as their decision
+PASS F-04 PD-104 and PD-096 say it (DECISIONS.md, or commit 5fda503 before the merge)
+NOTE LR-05 the decisions PD-096, PD-104, PD-113 and PD-115 are not in this tree yet: their pull request must be merged first
+PASS LR-05 as soon as PD-104 is in DECISIONS.md, PD-113 is there as the exception to PD-096 until the gate of 2.0, and PD-115 for PRB-DS-266
+PASS RC101-R2 PRB-DS-256 to 265 are fixed, and their logs exist
+PASS RC101-03 the work packages of the task have the counts of the rows
+PASS RC101-03 summary table: open and total of the design-system rows are the counts of the rows
+PASS RC101-03 summary table: each total is the sum of its column
+PASS RC101-03 the lines under the table have the same numbers
+PASS RC101-03 the heading of section 4.2 has the number of its rows
+PASS RC101-03 PROBLEM-REGISTER.md: 41 findings are deferred, nowhere 42, and no range that takes in PRB-DS-253
+PASS RC101-03 qa-report.md: 41 findings are deferred, nowhere 42, and no range that takes in PRB-DS-253
+PASS RC101-03 governance.md: 41 findings are deferred, nowhere 42, and no range that takes in PRB-DS-253
+PASS F-04 PROBLEM-REGISTER.md cites PD-104, PD-096, PD-113 and PD-115 with the condition that they are merged first, says that the owner has not confirmed PD-115 yet, and does not give the rule of 2.0 on minor findings as one of 1.0.1
+PASS F-04 qa-report.md cites PD-104, PD-096, PD-113 and PD-115 with the condition that they are merged first, says that the owner has not confirmed PD-115 yet, and does not give the rule of 2.0 on minor findings as one of 1.0.1
+PASS F-04 governance.md cites PD-104, PD-096, PD-113 and PD-115 with the condition that they are merged first, says that the owner has not confirmed PD-115 yet, and does not give the rule of 2.0 on minor findings as one of 1.0.1
+PASS F-04 the triage cites PD-104, PD-096, PD-113 and PD-115 with the condition that they are merged first, says that the owner has not confirmed PD-115 yet, and does not give the rule of 2.0 on minor findings as one of 1.0.1
+PASS RC101-R4-07 the change log has the known limit of Angular 22.3.2: a link with a click handler, clicked with a pointer before hydration; one without a handler navigates
+PASS PRB-DS-266 the known issue is one open major row with the exception PD-113, the wider list PD-115 (not confirmed yet) and the gate of 2.0
+PASS PRB-DS-266 the known limits of the change log name it
+PASS RC101-R4-06 change log, migration guide and register name every part of the known limit
+PASS PRB-DS-266 change log, migration guide and QA report give it as open, and no text or component README promises the fix that was taken back
+PASS RC101-03 the triage names the decision of the owner, not a reading of the writer
+PASS RC101-06 F3 is fixed or pending: the gate passed on the expected commit and its result is in place
+PASS RC101-06 the totals of the triage are the counts of its rows
+PASS RC101-06 the QA report has the same totals and does not count F3 as fixed
+PASS RC101-06 the QA report does not say that latest.json is the result of the gate already
+PASS RC101-R3-10 the QA report says that the final gate is pending while no gate counts
+failed: 0
+## records-gate.test.mjs
+✔ F3 fixed after a passing gate on the expected commit with a clean tree: accepted, and the totals agree (62.632157ms)
+✔ F3 pending without a gate, or with one that does not count: accepted (126.87045ms)
+✔ F3 fixed without a gate: refused (69.3355ms)
+✔ F3 fixed after a gate on another commit: refused (64.468774ms)
+✔ F3 fixed, and nobody says which commit is expected: refused (64.123537ms)
+✔ F3 fixed after a gate on a changed tree: refused, also when it says PASS (135.519113ms)
+✔ F3 fixed after a gate with another Node version: refused (59.648587ms)
+✔ RC101-R3-08: F3 fixed after a gate whose header names another Node version than its end: refused (59.99101ms)
+✔ RC101-R3-08: F3 fixed after a gate that names a wrong version everywhere, also as its pin: refused (55.197634ms)
+✔ RC101-R3-08: F3 fixed after a gate with a step of another name, or in another order: refused (111.440718ms)
+✔ F3 fixed after a mixed summary: refused (356.679358ms)
+✔ F3 fixed with another latest.json than the one of the gate: refused (57.67908ms)
+✔ RC101-R4-02: F3 fixed after a gate whose end is not in the complete format: refused (257.66282ms)
+✔ RC101-R4-02: F3 fixed after a gate with its commit and its Node version in two headers: refused (126.574454ms)
+✔ RC101-R4-03: the decisions are merged, with PD-113 as the owner wrote it and PD-115: accepted (54.797843ms)
+✔ RC101-R4-03: PD-113 declines the exception, is about something else, or has no date: refused (181.158515ms)
+✔ RC101-R4-03: PD-115 or PD-113 is missing, or PD-115 is about something else: refused (158.893846ms)
+✔ RC101-R4-06: the change log, the migration guide and the register name every part of the known limit: accepted (53.190346ms)
+✔ RC101-R4-06: one of the three texts does not name the start: refused (162.296402ms)
+✔ RC101-R4-06: one of the three texts does not name ordinary calendars: refused (158.639068ms)
+✔ RC101-R4-06: one of the three texts does not name ordinary filter panels: refused (156.645435ms)
+✔ RC101-R4-06: one of the three texts does not name the width: refused (162.988231ms)
+✔ RC101-R4-06: one of the three texts does not name the palette at 200% text: refused (166.844028ms)
+✔ RC101-R4-06: one of the three texts does not name the key hint at 200% text: refused (158.960721ms)
+✔ RC101-R4-06: one of the three texts does not name the last line at 200% text: refused (162.899615ms)
+✔ RC101-R4-06: the migration guide has no advice for a calendar without a place of its own: refused (54.197807ms)
+✔ RC101-R4-07: the limit of Angular is written for every link, for every early click, or without its version: refused (276.008283ms)
+✔ R4-03: the register gives PD-115 as confirmed, or not at all: refused (105.078747ms)
+ℹ tests 28
+ℹ pass 28
+ℹ fail 0
+## build: files that differ from the commit after a new build
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+0
+## checksums
+SHA256SUMS OK: 541 files
+## design system files changed since the gate
+design/ak-default/SHA256SUMS
+design/ak-default/governance/qa-report.md
+design/ak-default/qa/results/latest.json

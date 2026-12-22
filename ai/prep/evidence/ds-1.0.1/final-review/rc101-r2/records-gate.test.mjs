@@ -12,12 +12,12 @@ const SHA = 'a'.repeat(40), OTHER = 'b'.repeat(40), LATEST = '{"made-up":"result
 const STEPS = ['00-checksums', '01-build-1', '02-build-2', '03-determinism', '04-rebuild-equals-repo', '05-npm-ci-qa', '06-playwright-chromium', '07-typecheck', '08-npm-ci-angular', '09-npm-ci-expo', '10-platforms', '11-qa'];
 const summary = ({ head = SHA, dirty = 0, overall = 'PASS', node = '24.23.0', header = node, pin = '24.23.0', fail = '' } = {}) => [`# ds-qa-round 2026-12-22T00:00:00Z head=${head} node=v${header} npm=11.13.0`, '# ds-content=0123456789abcdef (made up)', ...STEPS.map((s) => `${s.padEnd(28)} ${s === fail ? 'FAIL (1)' : 'PASS'}`), `node=${node} pinned=${pin}`, `dirty=${dirty}`, `overall=${overall}`, ''].join('\n');
 
-/** The F3 line of the check, with the records as they are or with F3 written as fixed and the totals corrected. */
+/** The F3 line of the check, with the records as they are (F3 is fixed since the final gate of 2026-12-22) or with F3 written as pending and the totals of that time. */
 function f3(t, { gate, fixed = true, expected = SHA, latest = LATEST }) {
   const root = mkdtempSync(join(tmpdir(), 'records-gate-')); t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const f of FILES) cpSync(join(REPO, f), join(root, f)); const put = (f, text) => { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), text); };
   const change = (f, pairs) => { let s = readFileSync(join(root, f), 'utf8'); for (const [a, b] of pairs) { assert.equal(s.split(a).length, 2, `${f}: ${a}`); s = s.replace(a, b); } put(f, s); };
-  if (fixed) { change(FILES[2], [['| F3 | minor | Pending, closes with the final gate |', '| F3 | minor | Fixed |'], ['a tool or a text: 25. Closes with the final gate: 1 (F3)', 'a tool or a text: 26. Closes with the final gate: 0 (F3)']]); change(FILES[3], [['25 are fixed, 1 closes with the final gate (F3', '26 are fixed, 0 closes with the final gate (F3']]); }
+  if (!fixed) { change(FILES[2], [['| F3 | minor | Fixed (record), by the final gate |', '| F3 | minor | Pending, closes with the final gate |'], ['a tool or a text: 26. Closes with the final gate: 0 (F3)', 'a tool or a text: 25. Closes with the final gate: 1 (F3)']]); change(FILES[3], [['26 are fixed, one of them by the final gate (F3', '25 are fixed, 1 closes with the final gate (F3']]); }
   put('design/ak-default/qa/results/latest.json', latest); if (gate !== undefined) { put('ai/prep/evidence/ds-1.0.1/final-gate/SUMMARY.txt', gate); put('ai/prep/evidence/ds-1.0.1/final-gate/qa-results/latest.json', LATEST); }
   const r = spawnSync(process.execPath, [CHECK, root, ...(expected ? [expected] : [])], { encoding: 'utf8' }), line = r.stdout.split('\n').find((l) => / RC101-06 F3 is /.test(l)) ?? r.stderr; return { ok: line.startsWith('PASS'), line, out: r.stdout };
 }
