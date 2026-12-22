@@ -295,8 +295,8 @@ Four limits of the rule, and what the tool does about each:
 
 - **A path to a file beside the text stays.** `tooling/agents/README.md` of the new agent tools names `templates/task-brief.md`, which is in `tooling/agents/templates/`. If a path exists in the folder of the file and not in the root, the rule leaves it (`kept`). If it exists in both places, the rule changes it (`rewritten`), and a person must read whether that is right. Both cases must be in `CR-029-kept-paths.tsv`; a new one stops the run. Here the list is empty; with the new agent tools it has one row.
 - **A rewritten path must exist.** If the old path existed and the new one does not, the run stops, with `--record` too. If the old path did not exist either, it must be in `CR-029-missing-paths.tsv`; a new one stops the run. The list has 70 rows with 38 different paths. Of these, 36 are planned files and folders of the specification (`catalogs/`, `skills/`, `markets/`, `templates/`, and schemas that are not written yet). The other two are the example `prompts/t1.md` in `test-unattended.sh` and the short form `…-DECISIONS-1..3.md`, which stands for three files that exist.
-- **The check must be able to read the whole path.** It reads letters, digits and `_ . / -`. After them it accepts only the endings that a text uses: the end of the line, a space, a quote, a backtick, a closing bracket, `,`, `;`, `|`, `>`, `#anchor`, `:` with a number or a space, `\n` in a script, and a placeholder or a glob (`<`, `{`, `*`, `$`), where only the folder is checked. With any other character, for example `README.md+notes`, the run stops.
-- **The rule does not reach a path behind a slash**, because most of these lead somewhere else (`.claude/skills/`). A search in the whole result found one wrong path of this kind: `ak-core/markets/<code>.md` in the first paragraph of Part 20. It is now in the diff of 2.6 (added after the approval, see section 5), and the tool stops if a live file still has one of the six folders behind `ak-core/`.
+- **The check must be able to read the whole word.** A path holds letters, digits and `_ . / -`. Before it, its word may only have an opening mark (quote, backtick, `(`, `[`, `*`), `KEY=`, `node[`, or a variable such as `$R/`. After it, a line number (`:12`) or an `#anchor`, and then only closing marks and punctuation up to a space or the end of the line. After a slash, a placeholder or a glob (`<`, `{`, `*`, `$`) can follow; then the folder is checked. These are the forms in the tree of today. With anything else, for example `x+prompts/README.md` or `README.md:12+notes`, the run stops. Bold text is no glob: `**prompts/none.md**` is checked as a file. One limit: a space always ends a path, and `KEY=` and `node[` always begin one, so a name that holds them is not recognised.
+- **The rule does not reach a path behind a slash, a hyphen or a letter**, because most of these lead somewhere else (`.claude/skills/`). A search in the whole result found one wrong path of this kind: `ak-core/markets/<code>.md` in the first paragraph of Part 20. It is now in the diff of 2.6 (added after the approval, see section 5), and the tool stops if a live file still has one of the six folders, `docs/rd/` or `readme.md` behind `ak-core/`, `./`, `:-` (the default of a shell variable), or `\n` and `\t` in a script.
 
 | File with a hardcoded path | Change | By |
 |---|---|---|
@@ -403,12 +403,12 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
 
 `test-agent-setup.sh` takes 23 to 35 minutes (measured: 23 in our runs, about 35 in the second review) and runs twice, in step 4 and in step 7. The other checks take a few minutes together.
 
-**What the owner reviews.** The tool has about 460 lines. The owner is not expected to review it line by line. These results prove the moves, whatever the tool does inside:
+**What the owner reviews.** The tool has about 470 lines. The owner is not expected to review it line by line. These results prove the moves, whatever the tool does inside:
 
 | Result | How to see it |
 |---|---|
 | The final tree holds exactly the expected files: 52 moved, 39 new, none lost | `apply` stops otherwise. Without the tool: `git diff --name-status -M main...agent/claude/a1-8-moves` before step 6 shows 50 `R`, 41 `A` and 2 `D`. The two other moves are the pairs `docs/rd/README.md` → `docs/research/README.md` and `AK-CORE.md` → `docs/spec/AK-CORE.md`: their text changes too much for Git to call the whole step a rename. So 50 + 2 moved, and 39 new |
-| The protected files did not change before the owner patch: 21 equal object IDs | Line "protected paths unchanged: 21". Without the tool, before step 7: `git diff main...agent/claude/a1-8-moves -- .claude .github AGENTS.md CLAUDE.md` prints nothing |
+| The protected files did not change before the owner patch: 21 equal object IDs | Line "protected paths unchanged: 21". It says 22 when the owner patches of the new agent tools (`tooling/patches/2026-12-22/`) are on `main`: then `.mcp.json` is protected too. Without the tool, before step 7: `git diff main...agent/claude/a1-8-moves -- .claude .github AGENTS.md CLAUDE.md` prints nothing |
 | No `AK-CORE.md` is left in the root, and no link is broken | The same line of the tool. Without the tool: `test ! -e AK-CORE.md` and `node tooling/validators/check-references.mjs` |
 | No text of `AK-CORE.md` is lost in the split | Line "join equals AK-CORE.md of the commit before the split", and the `join` line of section 6 |
 
@@ -430,24 +430,26 @@ When the three branches are merged into one, Git reports these conflicts. The de
 | `tooling/agents/README.md`, `heavy-job.sh`, `metrics.mjs`, `run-codex-review.sh`, `run-codex-task.sh`, `split-diff.mjs`, `selftest/test-offline.sh` (all in `tooling/agents/`), `tooling/tests/test-split-diff.mjs`, `tooling/patches/2026-12-22/README.md` | The version of `agent/claude/team-tools` |
 | `ai/prep/reviews/split-diff-proof-20261222.md` | The version of `agent/claude/owner-decisions`: it is newer and has the paragraph "Evidence" |
 | `docs/change-requests/INDEX.md` | The row CR-029 of this branch, every other row of the decisions |
+| `tooling/validators/ds-codex-audit.sh`: only when AK Default 1.0.1 and the agent tools meet | The version of 1.0.1, without the value `AK_CODEX_TIMEOUT="${AK_CODEX_TIMEOUT:-2400}"` at the end of its `export` line. The new adapter sets the limit |
 
 Another conflict is new: read it, and do not choose by this table.
 
-Run the refresh on the work branch of 2.9 step 1, in the root of the repository, in Bash, line by line. Stop at a line that fails. `W` is a new folder.
+Run the refresh on the work branch of 2.9 step 1, in the root of the repository, in Bash, line by line. Each line names its expected exit status at its end (`echo $?` shows it). **Stop at a line with another status.** `W` is a new folder.
 
 **Known edits, before part 1.** Both belong on the new `main` and not here, because each is wrong for the agent tools of `ffea077`. First look at the files that are really there:
 
 ```bash
-ls tooling/agents/selftest/test-offline.sh
-grep -c "../../schemas/" tooling/agents/README.md
-grep -n "echo .DATA-.NONCE>>>" tooling/agents/run-codex-review.sh
+ls tooling/agents/selftest/test-offline.sh                      # exit 0
+grep -c "../../schemas/" tooling/agents/README.md               # exit 1 and the count 0; exit 0 with another count
+grep -n "echo .DATA-.NONCE>>>" tooling/agents/run-codex-review.sh   # exit 0
 ```
 
 | Output | Meaning |
 |---|---|
-| The file exists, and the count is 0 | The first edit is needed |
+| The file exists, and the count is 0 (`grep` then has exit status 1) | The first edit is needed |
 | The line of the adapter has an `echo;` of its own before the closing marker: `…; echo; echo "DATA-$NONCE>>>"` | The second edit is needed |
 | The line has no such `echo;`: `cat "$DATA"; echo "DATA-$NONCE>>>"` | The old form: no second edit |
+| `ls` has exit status 2 | The agent tools are not on `main`: no known edit. Go on with part 1 |
 | Anything else | The files changed again. Make the edit that fits the text that is there, and correct this section |
 
 First edit: `CR-029-tool.mjs`, `EXACT`, group `agent-kit`. The README has no such path any more, and the new test has paths behind variables. Without it, `check` and `refresh` stop with `tooling/agents/README.md: not found: ../../schemas/`.
@@ -472,67 +474,69 @@ Nothing else is edited by hand for the new agent tools. The rule of the tool, no
 **1. Find the patches that do not apply.** `check` names them: "the diff of section 2.6", `CR-029-text.patch` or `CR-029-owner.patch`. Other messages ("changed since the maps were made") need only part 2.
 
 ```bash
-W="$(mktemp -d /var/tmp/ak-moves.XXXXXX)"
-node docs/change-requests/CR-029-tool.mjs check
+W="$(mktemp -d /var/tmp/ak-moves.XXXXXX)"                       # exit 0
+node docs/change-requests/CR-029-tool.mjs check                 # exit 1: read the messages; exit 0: go to part 3
 ```
 
-For each patch that `check` names, run its block. After `apply --reject`, make each rejected edit by hand in the clone and remove its `.rej` file. If the command prints an error although every hunk applied, there is nothing to do by hand. `add -N` is needed because `git diff` leaves out new files. A `.rej` file that is left means that its edit is lost, so the last line of each block refuses then. Only the owner edits protected files, in a clone too; so the owner patch has its own two ways below.
+For each patch that `check` names, run its block. `apply --reject` ends with status 1 when an edit is rejected: that is expected here, and its output names the file. Make each rejected edit by hand in the clone and remove its `.rej` file. Status 0: there is nothing to do by hand. Status 1 without a `.rej` file: stop, because a file of the patch is gone and nothing was applied. `add -N` is needed because `git diff` leaves out new files. The line with `rej=` refuses while a `.rej` file is left, or when `git` cannot list them; the old patch is replaced only by the line after it. Only the owner edits protected files, in a clone too; so the owner patch has its own two ways below.
 
 ```bash
 # CR-029-text.patch
-git clone -q . "$W/text"
-git -C "$W/text" apply --reject "$PWD/docs/change-requests/CR-029-text.patch"
+git clone -q . "$W/text"                                        # exit 0
+git -C "$W/text" apply --reject "$PWD/docs/change-requests/CR-029-text.patch"   # exit 0 or 1
 # now repair each rejected edit and remove its .rej file
-git -C "$W/text" add -N agent-kit/README.md docs/spec/README.md
-test -z "$(git -C "$W/text" ls-files -o -- "*.rej")" && git -C "$W/text" diff > docs/change-requests/CR-029-text.patch
+git -C "$W/text" add -N agent-kit/README.md docs/spec/README.md   # exit 0
+rej="$(git -C "$W/text" ls-files -o -- "*.rej")" && test -z "$rej" && git -C "$W/text" diff > "$W/text-new.patch"   # exit 0
+mv "$W/text-new.patch" docs/change-requests/CR-029-text.patch     # exit 0
 ```
 
 ```bash
 # the diff of section 2.6
-node docs/change-requests/CR-029-tool.mjs diff > "$W/spec.patch"
-git clone -q . "$W/spec"
-git -C "$W/spec" apply --reject "$W/spec.patch"
+node docs/change-requests/CR-029-tool.mjs diff > "$W/spec.patch"  # exit 0
+git clone -q . "$W/spec"                                        # exit 0
+git -C "$W/spec" apply --reject "$W/spec.patch"                 # exit 0 or 1
 # now repair each rejected edit and remove its .rej file
-test -z "$(git -C "$W/spec" ls-files -o -- "*.rej")" && git -C "$W/spec" diff > "$W/spec-new.patch"
-node docs/change-requests/CR-029-tool.mjs diff "$W/spec-new.patch"
+rej="$(git -C "$W/spec" ls-files -o -- "*.rej")" && test -z "$rej" && git -C "$W/spec" diff > "$W/spec-new.patch"   # exit 0
+node docs/change-requests/CR-029-tool.mjs diff "$W/spec-new.patch"   # exit 0
 ```
 
 `diff <file>` takes only a patch of `AK-CORE.md` alone that applies to this repository. Otherwise the change request stays as it is.
 
 `CR-029-owner.patch`: use **one** of these two ways, never both.
 
-**(a) The owner repairs the files in the clone, all of them, and then makes the patch again.** An agent does not do this, because it would edit protected files.
+**(a) Only the owner:** repair the files in the clone, all of them, and then make the patch again.
 
 ```bash
-git clone -q . "$W/owner"
-git -C "$W/owner" apply --reject "$PWD/docs/change-requests/CR-029-owner.patch"
+git clone -q . "$W/owner"                                       # exit 0
+git -C "$W/owner" apply --reject "$PWD/docs/change-requests/CR-029-owner.patch"   # exit 0 or 1
 # the owner repairs each rejected edit and removes its .rej file
-test -z "$(git -C "$W/owner" ls-files -o -- "*.rej")" && git -C "$W/owner" diff > docs/change-requests/CR-029-owner.patch
+rej="$(git -C "$W/owner" ls-files -o -- "*.rej")" && test -z "$rej" && git -C "$W/owner" diff > "$W/owner-new.patch"   # exit 0
+mv "$W/owner-new.patch" docs/change-requests/CR-029-owner.patch   # exit 0
 ```
 
-**(b) The agent or the owner corrects the text of `CR-029-owner.patch` by hand, and then tests it on a new clone.** Do not run the last command of (a) after this: it writes the patch again from a clone that does not have the correction, and the correction is lost.
+**(b) An agent or the owner:** correct the text of `CR-029-owner.patch` itself, by hand. An agent then only reads: it does not apply this patch, in a clone neither. Do not run the block of (a) after this: it writes the patch again without the correction.
 
 ```bash
-git clone -q . "$W/owner-check"
-git -C "$W/owner-check" apply "$PWD/docs/change-requests/CR-029-owner.patch"
-git -C "$W/owner-check" diff --stat
-cmp "$W/owner-check/.claude/agents/codex-dispatcher.md" "$W/owner-check/tooling/claude/project/agents/codex-dispatcher.md"
-grep -n "docs/spec/" "$W/owner-check/AGENTS.md" "$W/owner-check/CLAUDE.md" "$W/owner-check/.claude/skills/ak/SKILL.md"
+git apply --check docs/change-requests/CR-029-owner.patch       # exit 0
+git apply --stat docs/change-requests/CR-029-owner.patch        # exit 0, five files
+grep -n "^+.*docs/spec/" docs/change-requests/CR-029-owner.patch   # exit 0: new lines for AGENTS.md, CLAUDE.md and the /ak skill
 ```
 
-`diff --stat` must show five files, and the last command the new paths in all three files. After both ways, compare the new patch with the old one (`git diff -- docs/change-requests/CR-029-owner.patch`): every edit of the old one must still be there. The owner applies the patch in 2.9, step 7, in any case.
+After both ways, compare the new patch with the old one (`git diff -- docs/change-requests/CR-029-owner.patch`): every edit of the old one must still be there, and the two copies of the dispatcher must have the same edit. The owner applies the patch and compares the copies in 2.9, step 7, in any case.
 
-**2. Write the maps again, record the counts, check.** `refresh` writes `CR-029-base.tsv`, `CR-029-split-map.tsv` and the line ranges in the table of 2.4. `--record` writes `CR-029-changes.tsv`, `CR-029-missing-paths.tsv` and `CR-029-kept-paths.tsv`. Each command replaces all its files or none, and it says so when it fails.
+**2. Write the maps again, record the counts, check.** First commit the known edits and the new patches: this commit is the way back if part 2 stops. `refresh` writes `CR-029-base.tsv`, `CR-029-split-map.tsv` and the line ranges in the table of 2.4. `--record` writes `CR-029-changes.tsv`, `CR-029-missing-paths.tsv` and `CR-029-kept-paths.tsv`.
 
 ```bash
-node docs/change-requests/CR-029-tool.mjs refresh
-git clone -q . "$W/record"
-node docs/change-requests/CR-029-tool.mjs apply "$W/record" --record
-node docs/change-requests/CR-029-tool.mjs check
-git diff --stat -- docs/change-requests
-git grep -n "AK-CORE\.md" -- tooling .claude .codex .github
-git -C "$W/record" grep -n -e "prompts/" -e "schemas/" -- tooling .claude .codex .github ":!tooling/patches" | sed -e "s#agent-kit/prompts/##g" -e "s#agent-kit/schemas/##g" | grep -e "prompts/" -e "schemas/"
+node docs/change-requests/CR-029-tool.mjs refresh               # exit 0
+git clone -q . "$W/record"                                      # exit 0
+node docs/change-requests/CR-029-tool.mjs apply "$W/record" --record   # exit 0
+node docs/change-requests/CR-029-tool.mjs check                 # exit 0
+git diff --stat -- docs/change-requests                         # exit 0
+git grep -n "AK-CORE\.md" -- tooling .claude .codex .github     # exit 0
+git -C "$W/record" grep -n -e "prompts/" -e "schemas/" -- tooling .claude .codex .github ":!tooling/patches" | sed -e "s#agent-kit/prompts/##g" -e "s#agent-kit/schemas/##g" | grep -e "prompts/" -e "schemas/"   # exit 0, one line
 ```
+
+`refresh`, `--record` and `diff <file>` prepare all new files first and then replace the old ones, one after the other. When one step fails, they put the old files back and print what is true. This is not a guarantee. The files can be a mixture of old and new after the message "CHANGED in the change request and not put back", and after a killed process, which prints nothing. A folder `docs/change-requests/.CR-029-*` is a sign of both, and of a cleanup that failed. Repair: `git restore -- docs/change-requests`, remove that folder, `git status` must show nothing, and begin part 2 again with a new `$W/record`.
 
 The last command lists old paths that the tool did not change. `apply` does not see them, because a path after a variable (`"$TOP/prompts/`) needs its own row in `EXACT`. One line is right and stays: the example in `tooling/claude/global/agents/independent-reviewer.md`.
 
@@ -558,20 +562,20 @@ Review the diff of `CR-029-changes.tsv`: each new line must be a wanted change. 
 | "over 500 lines or 40 KB" | Ask the owner: a Part needs a second cut |
 | "not found:" | A file changed: correct its row in `EXACT`, or remove the row if the text is gone (see the first known edit) |
 | "rewritten to a path that does not exist" (from `apply`) | The rule changed a path that was right, or the target did not move with it: correct the rule or the move map. Do not add the path to the list of missing paths |
-| "goes on with a character that the check cannot read" (from `apply`) | Read the path. If the character ends it, write the text in another way or add the character to `END` in the tool. If it belongs to the name, the rule must not touch it: correct the rule |
-| "old path behind a slash" (from `apply`) | Correct the text: in `AK-CORE.md` with the diff of 2.6, in another file with `CR-029-text.patch` |
+| "a path with a character before or after it that the check cannot read" (from `apply`) | Read the word. If the character is not part of the name, write the text in another way or add the form to `BEFORE` or `AFTER` in the tool. If it belongs to the name, the rule must not touch it: correct the rule |
+| "old path that the rule does not reach" (from `apply`) | Correct the text: in `AK-CORE.md` with the diff of 2.6, in another file with `CR-029-text.patch` |
 
-**3. Run the tests again.** Commit first. Each command wants a new, empty folder. The runbook runs the commands of 2.9 and of section 6 exactly as they are written; without `--skip-long` it also runs `test-agent-setup.sh` twice (23 to 35 minutes each).
+**3. Run the tests again.** Commit first. Each command wants a new, empty folder. The runbook runs the commands of 2.9 and of section 6 exactly as they are written; without `--skip-long` it also runs `test-agent-setup.sh` twice (23 to 35 minutes each). Both programs apply the owner patch in throwaway clones of their own. That is a simulation, not a step for an agent.
 
 ```bash
-node ai/prep/evidence/a1/cr-029-negative-tests.mjs "$(mktemp -d /var/tmp/ak-neg.XXXXXX)"
-node ai/prep/evidence/a1/cr-029-runbook.mjs "$(mktemp -d /var/tmp/ak-run.XXXXXX)"
+node ai/prep/evidence/a1/cr-029-negative-tests.mjs "$(mktemp -d /var/tmp/ak-neg.XXXXXX)"   # exit 0
+node ai/prep/evidence/a1/cr-029-runbook.mjs "$(mktemp -d /var/tmp/ak-run.XXXXXX)"   # exit 0
 ```
 
 With the new agent tools, run their offline tests too, on a clone after the moves. `"$W/record"` is one:
 
 ```bash
-test ! -e tooling/agents/selftest/test-offline.sh || (cd "$W/record" && HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/agents/selftest/test-offline.sh)
+test ! -e tooling/agents/selftest/test-offline.sh || (cd "$W/record" && HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/agents/selftest/test-offline.sh)   # exit 0
 ```
 
 Store the outputs in `ai/prep/evidence/a1/` with the date in the file name. Then go on with 2.9, step 3.
@@ -609,7 +613,7 @@ Store the outputs in `ai/prep/evidence/a1/` with the date in the file name. Then
 | A reader opens only the index | The index says in its first lines where the Parts are |
 | The check reports more missing paths in inline code | Records keep old paths on purpose; the number is in section 6 |
 
-**Recovery before the merge.** The moves are written only in the disposable clone. A refusal writes nothing, and the tool gives no advice to delete anything: the folder may hold other work. Only after the tool has created its branch in an accepted clone does it name that clone for deletion (failure before the first commit, between two groups, or in the split). Then start again from a new clone. `apply` without `--record` changes nothing in the repository of the change request. `apply --record`, `refresh` and `diff <file>` replace files there, all or none; the message of a failure says what is true. If step 5 is done but the pull request is not merged: close it and make a new branch from `main`.
+**Recovery before the merge.** The moves are written only in the disposable clone. A refusal writes nothing, and the tool gives no advice to delete anything: the folder may hold other work. Only after the tool has created its branch in an accepted clone does it name that clone for deletion (failure before the first commit, between two groups, or in the split). Then start again from a new clone. `apply` without `--record` changes nothing in the repository of the change request. `apply --record`, `refresh` and `diff <file>` replace files there. After a failure they put the old files back if they can, and the message says what is true; the repair is in 2.10, part 2. If step 5 is done but the pull request is not merged: close it and make a new branch from `main`.
 
 **Recovery after the merge.** The owner decides. `git revert -m 1 <merge>` on a branch gives the original tree (tested: equal tree IDs), as long as no later change edits a moved file; a later change needs a revert or a conflict resolution first. The moves change no data and no installed file.
 
@@ -625,7 +629,7 @@ Store the outputs in `ai/prep/evidence/a1/` with the date in the file name. Then
 
 The answer to question 1 also approves these proposals of R2-23: D-RD-365 (split of `AK-CORE.md`, the specification in `docs/spec/`; it proposed an index in the root, the owner changed that), D-RD-367 (`README.md` everywhere), D-RD-368 (at most nine root folders) and D-RD-369 (`docs/research/`; without the generated item register, which stays with CR-RD-13 part 2). It replaces the time in D-RD-366, and PD-007, the earlier decision to keep the specification in the root with a lower-case `readme.md`.
 
-**Added after the approval, not approved yet.** The diff of 2.6 also changes one path in the first paragraph of Part 20: `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md`. The first review found it (F-4). It follows from assumption 1, but the owner did not see this line when he approved. It waits for his confirmation in the pull request. If he does not confirm it: remove these lines from the diff of 2.6, and correct the stop "old path behind a slash" in the tool, which this path would cause.
+**Added after the approval, not approved yet.** The diff of 2.6 also changes one path in the first paragraph of Part 20: `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md`. The first review found it (F-4). It follows from assumption 1, but the owner did not see this line when he approved. It waits for his confirmation in the pull request. If he does not confirm it: remove these lines from the diff of 2.6, and correct the stop "old path that the rule does not reach" in the tool, which this path would cause.
 
 **Options that were not taken:** (b) all moves now, the split at AK0: a second pull request with a second owner patch, and phase B edits one file of 3,477 lines. (c) No moves before AK0 (D-RD-366 as recorded): more references to change later. The full comparison is in the git history: `git show ffea077:docs/change-requests/CR-029-repository-structure.md`, section 5.
 
@@ -728,3 +732,4 @@ Not tested: a real Codex review with the new prompt and schema paths (needs the 
 | 2026-12-22 | Section 2.10 (refresh, with one known edit of the tool for the new agent tools). Base `ffea077`. `test-agent-setup.sh` must now pass completely | Other pull requests come before the moves; R-83 was corrected on `main` |
 | 2026-12-22 | Corrections after the first independent review (F-1 to F-7). Tool: a path to a file beside the text stays; a rewritten path must exist or be in the new list `CR-029-missing-paths.tsv`; `ak-core/markets/` in Part 20 is corrected (2.6). Tests for these checks and for five older ones. 2.9: broken links in the first five commits; merge commit, never squash. 2.10: two known edits, and both come first | Review findings |
 | 2026-12-22 | Corrections after the second independent review (CR029-01 to -08, N-1 to N-4). Tool: it stops at a path that it cannot read to its end; new list `CR-029-kept-paths.tsv`; it replaces its files in this folder all together or not at all; `diff <file>` accepts only a patch of `AK-CORE.md` that applies; the summary comes after the comparison. Runbook: only exit status 0 is a pass. 2.10: order of the pull requests, known conflicts, two ways for the owner patch, `test-offline.sh`. Section 6: the numbers name their commit. Status and section 5: the line in Part 20 waits for the owner | Review findings |
+| 2026-12-22 | Corrections after the third independent review (R3-01 to R3-06, MP3-01 to MP3-06). Tool: it reads the whole word around a path, before and after it, and stops at a form that the tree does not use; bold text is no glob; a failed cleanup is reported as it is. 2.10: an expected exit status for each line, an agent only reads the owner patch, safe search for `.rej` files, repair after a stop, one more known conflict with AK Default 1.0.1 | Review findings |

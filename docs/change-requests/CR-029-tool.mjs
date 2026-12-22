@@ -30,19 +30,23 @@ const text = (f) => { const s = decode(fs.readFileSync(regular(f))); if (s === n
 const tsv = (f) => text(path.join(here, f)).trim().split('\n').slice(1).map((l) => l.split('\t'));
 const table = (head, rows) => [head, ...rows].map((r) => r.join('\t')).join('\n') + '\n';
 // Replaces files of the change request together: [name, text] each. The new files and copies of the old ones are written to a
-// folder beside them first, then renamed one by one. After a failure the old files are put back; `source` says what is true.
+// folder beside them first, then renamed one by one. After a failure the old files are put back, if that is possible. `source`
+// is printed with every failure and says what is true at that moment.
 let source = 'The files of the change request are unchanged.';
 const replace = (files) => {
   const all = files.map(([f, s]) => { const p = path.join(here, f); const old = Boolean(fs.lstatSync(p, { throwIfNoEntry: false })); if (old) fs.accessSync(regular(p), fs.constants.W_OK); return { f, p, s, old }; });
-  const tmp = fs.mkdtempSync(path.join(here, '.CR-029-')); const done = []; const stuck = [];
+  const tmp = fs.mkdtempSync(path.join(here, '.CR-029-')); const done = []; const stuck = []; let failed = null;
   try {
     for (const x of all) { fs.writeFileSync(path.join(tmp, x.f), x.s); if (x.old) fs.copyFileSync(x.p, path.join(tmp, `${x.f}.old`)); }
     for (const x of all) { fs.renameSync(path.join(tmp, x.f), x.p); done.push(x); }
+    source = `These files of the change request are replaced and complete: ${all.map((x) => x.f).join(', ')}.`;
   } catch (e) {
+    failed = e;
     for (const x of done) try { if (x.old) fs.renameSync(path.join(tmp, `${x.f}.old`), x.p); else fs.rmSync(x.p); } catch { stuck.push(x.f); }
-    if (stuck.length) source = `CHANGED in the change request and not put back: ${stuck.join(', ')}. The old text is in ${tmp}.`;
-    throw e;
-  } finally { if (!stuck.length) fs.rmSync(tmp, { recursive: true }); }
+  }
+  if (stuck.length) source = `CHANGED in the change request and not put back: ${stuck.join(', ')}. The old text is in ${tmp}.`;
+  else try { fs.rmSync(tmp, { recursive: true }); } catch (e) { failed ??= e; source += ` This folder is left, remove it by hand: ${tmp}`; }
+  if (failed) throw failed;
 };
 const moves = tsv('CR-029-move-map.tsv').map(([from, to, group, reason]) => ({ from, to, group, reason }));
 const parts = tsv('CR-029-split-map.tsv').map(([first, last, file, title]) => ({ first: +first, last: +last, file, title }));
@@ -264,7 +268,7 @@ const EXACT = {
   ],
 };
 
-let started = false; // True once the branch exists in an accepted clone. Only then can the clone hold a partial run.
+let started = false; // True from the first write in an accepted clone. Only then can the clone hold a partial run.
 const apply = (dir, record) => {
   // Only a fresh, separate clone.
   if (!fs.lstatSync(path.join(dir, '.git'), { throwIfNoEntry: false })?.isDirectory()) refuse(['not a clone with its own .git folder (a worktree is refused)']);
@@ -281,7 +285,7 @@ const apply = (dir, record) => {
   const guarded = (rev) => git(dir, 'ls-tree', '-r', '-z', rev).split('\0').filter((l) => l && isProtected(l.split('\t')[1])).join('\n');
   const guardedBefore = guarded(base); const changes = []; const notText = new Set();
   console.log(`base ${base}`);
-  git(dir, 'switch', '-q', '-c', BRANCH); started = true; let last = base;
+  started = true; git(dir, 'switch', '-q', '-c', BRANCH); let last = base;
   const put = (f, t) => { if (isProtected(f)) throw new Error(`protected path: ${f}`); fs.writeFileSync(regular(at(f)), t); };
   const tree = (rev) => new Map(git(dir, 'ls-tree', '-r', '-z', rev).split('\0').filter(Boolean).map((l) => [l.split('\t')[1], l.split(' ')[0]]));
   const stage = (ops) => git(dir, 'add', '--', ...[...ops].filter(([, op]) => op !== 'D').map(([f]) => f));
@@ -311,15 +315,19 @@ const apply = (dir, record) => {
     git(dir, 'commit', '-qm', msg); last = git(dir, 'rev-parse', 'HEAD').trim(); console.log(git(dir, 'log', '-1', '--format=%h %s', '--shortstat').trim().replace(/\n+/g, ' |'));
   };
   const tracked = () => git(dir, 'ls-files', '-z').split('\0').filter((f) => f && !isProtected(f) && fs.existsSync(at(f)));
-  // Where a rewritten path leads. A path runs to the first character outside [\w./-]; before a placeholder or a glob only its
-  // folder counts. Any other character that is not in END can belong to the name, and then the run stops. It can start in the root or in the folder of its file; `was` knows the tree before the moves.
+  // Where a rewritten path leads. A path holds the characters [\w./-]. The rest of its word, up to a space or the end of the
+  // line, may only be one of the forms that the tree uses; anything else can belong to the name, and then the run stops. After a
+  // slash a placeholder or a glob can follow: then the path is the folder. A path can start in the root or in the folder of its
+  // file; `was` knows the tree before the moves.
   const was = new Set([...tree(base).keys()].flatMap((f) => f.split('/').map((_, i, s) => s.slice(0, i + 1).join('/'))));
   const from = new Map(moves.map((m) => [m.to, m.from])); const missing = new Set(); const kept = new Set(); const gone = []; const unread = new Set();
-  const END = /^($|[\s`"')\]}>,;|#<{*$]|:(\d|\s|$)|\\n)/; // The endings that occur in the tree, and `:12`, `#anchor`, `|` and `>`.
-  const pathOf = (f, p, rest) => {
-    const s = p + rest; const t = /^[\w./-]*/.exec(s)[0]; const open = /^[<{*$]/.test(s.slice(t.length));
-    if (!END.test(s.slice(t.length))) unread.add(`${f}: ${/^\S{1,80}/.exec(s)[0]}`);
-    return path.posix.normalize(open ? t.replace(/[^/]*$/, '') : t.replace(/\.+$/, '')).replace(/\/$/, '');
+  const BEFORE = /(^|[ \t\n]|\\t)(\w+[=[])?[`"'([*]*(\$\w+\/)?$/; // For example `"`, `KEY="`, `node[`, `**` and `"$R/`.
+  const AFTER = /^(:\d+|#[\w-]+)?([`"')\]}>*|.,;:]|\\n)*([ \t\n]|$)/; // A line number or an anchor, then closing marks only.
+  const token = (s) => /^[\w./-]*/.exec(s)[0];
+  const pathOf = (s) => path.posix.normalize(token(s).replace(/\.+$/, '')).replace(/\/$/, '');
+  const readable = (f, before, s) => {
+    const t = token(s); const rest = s.slice(t.length);
+    if (!BEFORE.test(before) || !(AFTER.test(rest) || /\/[<{*$]/.test(t.slice(-1) + rest[0]))) unread.add(`${f}: ${/[^ \t\n]*$/.exec(before)[0].slice(-40)}${/^[^ \t\n]{1,80}/.exec(s)[0]}`);
   };
   const beside = (f, p) => path.posix.join(path.posix.dirname(f), p);
   const near = (f, p) => { const b = beside(from.get(f) ?? f, p); return b !== p && was.has(b); };
@@ -339,22 +347,22 @@ const apply = (dir, record) => {
     if (RULES[group].length) for (const f of tracked()) if (!FROZEN.test(f)) edit(f, (t, hit) => t.split('\n').map((l) => {
       if (/[├└│]/.test(l) || (f.endsWith(PLAN_MD) && PLAN_HISTORY.test(l))) return l;
       for (const [r, to] of RULES[group]) l = l.replace(r, (...a) => {
-        const m = a[0]; const rest = l.slice(a.at(-2) + m.length); const old = pathOf(f, m, rest);
+        const m = a[0]; const rest = l.slice(a.at(-2) + m.length); const old = pathOf(m + rest); readable(f, l.slice(0, a.at(-2)), m + rest);
         if (inFolder(f, old)) { kept.add(`${f}\t${old}\tkept`); return m; } // For example `templates/task-brief.md` in tooling/agents/README.md.
-        hit(); lead(f, old, pathOf(f, to, rest)); return to;
+        hit(); lead(f, old, pathOf(to + rest)); return to;
       });
       return l;
     }).join('\n'));
     // R&D text keeps its wording; only full paths of R&D files that it cites are updated.
     if (group === 'research') for (const f of tracked().filter((x) => /^docs\/research\/(AK-|RD-)/.test(x))) edit(f, (t, hit) => t.replace(/docs\/rd\/(research\/)?(?=(AK-CORE-RD|RD-R\d)[\w.-]*\.md)/g, (...a) => {
-      const rest = t.slice(a.at(-2) + a[0].length); hit(); lead(f, pathOf(f, a[0], rest), pathOf(f, 'docs/research/', rest)); return 'docs/research/';
+      const rest = t.slice(a.at(-2) + a[0].length); readable(f, t.slice(0, a.at(-2)), a[0] + rest); hit(); lead(f, pathOf(a[0] + rest), pathOf(`docs/research/${rest}`)); return 'docs/research/';
     }));
     for (const [f, a, b] of EXACT[group] ?? []) {
       const t = read(f).split(a); if (t.length < 2) throw new Error(`${f}: not found: ${a}`); put(f, t.join(b)); add(f, t.length - 1);
       // The path in the replacement, if it is written out; the two rows of `templates` build theirs from a variable.
-      const p = /(\.\.\/)*(agent-kit|docs\/spec)\/.*/s.exec(b)?.[0]; if (p) for (const rest of t.slice(1)) { const neu = pathOf(f, p, rest); lead(f, neu.replace(/(agent-kit|docs\/spec)\//, ''), neu); }
+      const p = /(\.\.\/)*(agent-kit|docs\/spec)\/.*/s.exec(b)?.[0]; if (p) for (const rest of t.slice(1)) { const neu = pathOf(p + rest); readable(f, '', p + rest); lead(f, neu.replace(/(agent-kit|docs\/spec)\//, ''), neu); }
     }
-    if (unread.size) throw new Error(`the path goes on with a character that the check cannot read: ${[...unread].join('; ')}`);
+    if (unread.size) throw new Error(`a path with a character before or after it that the check cannot read: ${[...unread].join('; ')}`);
     if (gone.length) throw new Error(`rewritten to a path that does not exist: ${gone.join('; ')}`);
     for (const [f, k] of n) changes.push([group, f, String(k)]);
     return [...n.keys()];
@@ -392,9 +400,10 @@ const apply = (dir, record) => {
   if (refs.status !== 0) throw new Error(`broken links in the result, or the reference checker failed: ${String(refs.stdout).split('\n').filter((l) => l.startsWith('BROKEN-LINK')).join('; ') || refs.signal || String(refs.stderr).slice(0, 300)}`);
   if (loose().length) throw new Error(`unexpected change by the reference checker: ${loose().join(', ')}`);
   for (const m of moves.filter((x) => x.group === 'spec' && x.to !== INDEX)) if (show(base, m.from).split('\n').length !== show('HEAD', m.to).split('\n').length) throw new Error(`line numbers shifted: ${m.to}`);
-  // The rules skip a path behind a slash, because most of these lead somewhere else (.claude/skills/). The one form that means the root is refused.
-  const hidden = tracked().filter((f) => !FROZEN.test(f)).flatMap((f) => (decode(fs.readFileSync(at(f))) ?? '').match(/(?<![\w.-])ak-core\/(prompts|schemas|catalogs|markets|skills|templates)\/.*/g)?.map((l) => `${f}: ${l.slice(0, 80)}`) ?? []);
-  if (hidden.length) throw new Error(`old path behind a slash: ${hidden.join('; ')}`);
+  // The rules skip a path behind a slash, a hyphen or a letter, because most of these lead somewhere else (.claude/skills/).
+  // The forms that can mean the root are refused: ak-core/, ./, the default of a shell variable (:-) and \n or \t in a script.
+  const hidden = tracked().filter((f) => !FROZEN.test(f)).flatMap((f) => (decode(fs.readFileSync(at(f))) ?? '').match(/(?:(?<![\w.-])ak-core\/|(?<![\w./-])\.\/|:-|\\[nt])((prompts|schemas|catalogs|markets|skills|templates|docs\/rd)\/|readme\.md).*/g)?.map((l) => `${f}: ${l.slice(0, 80)}`) ?? []);
+  if (hidden.length) throw new Error(`old path that the rule does not reach: ${hidden.join('; ')}`);
   const summary = `moved ${moves.length}; protected paths unchanged: ${guardedBefore.split('\n').length}; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged`;
   for (const f of notText) console.log(`not valid UTF-8, left as it is: ${f}`);
   // The lists are recorded and compared in the same way. The summary comes last: before the comparison the run has not passed. A path that leads nowhere is never only counted.
