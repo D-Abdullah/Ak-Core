@@ -29,7 +29,7 @@ The order may change. A section may be left out only where the table allows it.
 | 11 | How we work | The steps, who decides what | Refers to the short PDF "How the work runs" (Page Map standard) |
 | 12 | Timeline | Steps with dates, and which date depends on the client | Each client date is also in section 15 |
 | 13 | Running costs | One line per cost at three levels of use: fixed, by use, payment fees, renewal price; the exchange rate with its date when two currencies appear | No development cost. A range now, exact figures after the architecture is approved (D-RD-079, D-RD-080) |
-| 14 | Scope options | Three options side by side, one recommended (D-RD-075) | The difference is visible in one table |
+| 14 | Scope options | Three options side by side, one recommended (D-RD-075) | The difference is visible in one table. In the file that is signed the table stays and carries the line "For information. What you sign is option <X>, described in the rest of this file" |
 | 15 | What we need from you | Item, person at the client, date, effect if late | Every item has a date |
 | 16 | Scope and warranty | Included, not included, later by separate agreement; 30 days of fixes for defects (D-RD-076) | "Not included" names what a reader could expect by mistake |
 | 17 | Acceptance summary | One page: what must work at handover, exclusions, client duties, how acceptance happens | Each numbered promise cites its `CP`; exclusions, duties and the way of acceptance need none |
@@ -74,7 +74,7 @@ Deemed acceptance, licence and handover are contract terms. Until then each of t
 | CF11 | Is author and tool data removed from the PDF, with the business name as author (D-RD-469)? | Reviewer |
 | CF12 | Does each numbered promise of the acceptance summary cite a `CP` that says the same? | Reviewer |
 | CF13 | Are there no emojis and no invented quotes, logos or results? | Reviewer |
-| CF14 | Does the file that is signed describe the chosen option only: scope, dates, acceptance? | Owner |
+| CF14 | Outside the comparison table of section 14, does the file that is signed describe the chosen option only: scope, dates, acceptance? Does the table carry its line "For information"? | Owner |
 | CF15 | Has the lawyer closed the review of licence, handover and acceptance before the file goes out for signature? | Owner |
 
 ## 6. Differences from `AK-CORE.md`

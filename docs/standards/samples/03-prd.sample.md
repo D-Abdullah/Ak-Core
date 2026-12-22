@@ -47,8 +47,8 @@ JRN-01 Reserve and collect a tool · PER-01 · BG-02 · critical
 | 4 | Collect | Staff confirm the hand-out | Member comes a day late | The tool was released; reserve again if free |
 
 Way back: the chosen tool and day survive sign-in and a closed browser tab.
-Abuse case: as someone with bad intent I reserve all drills under several accounts. An account needs an active, paid
-membership, a membership has one account, and BR-02 limits each one.
+Abuse case: as someone with bad intent I reserve all drills under several accounts. An account needs an active membership.
+Staff open a membership for a person when the fee is paid, one for each person, and it has one account. BR-02 limits each one.
 
 (JRN-02 "Return or extend" and JRN-03 "Hand out at the desk" follow the same pattern and are cut.)
 
@@ -77,8 +77,8 @@ FEAT-04 Reminder before the due day
 - Includes: one email the day before the due day; it opens "My tools" with the button to extend.
 - Does not include: SMS (cost; not in option B).
 - Rules: BR-03.
-- Edge cases: returned or extended before the reminder: none for the old day. No email address, or the email
-  cannot be delivered by 18:00: the loan stands on the desk list "Please call".
+- Edge cases: returned or extended before the reminder: none for the old day. No email address, or no
+  confirmed delivery by 18:00: the loan stands on the desk list "Please call".
 - Switch: reminders.enabled
 - Priority: Must@R1
 
@@ -118,7 +118,7 @@ The mobile profile (store apps) is not used: option C was not chosen. The web ap
 
 | ID | Rule |
 |---|---|
-| UX-01 | A tool always shows its next pick-up day, or until when it is taken; never only "not available" |
+| UX-01 | A tool always shows its next pick-up day, or the last day we looked at when there is none; never only "not available" |
 | UX-02 | Motion level: balanced |
 | UX-03 | Staff can do hand-out and return with one hand on a tablet |
 | UX-04 | Every message about a refusal says what the member can do next |

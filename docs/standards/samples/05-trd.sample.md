@@ -63,7 +63,7 @@ its public interface and never reads its tables (ARCH-01).
 6. The web app of B shows the message and the next day; B's choice of tool is kept.
 
 Failing branch: if the connection breaks after step 4, the app sends the same request key again. The winner gets the
-reservation that was made. The loser is checked again from the start, because a refusal is not remembered. The request key
+reservation that was made, after sign-in and rights are checked again. The loser is checked again from the start, because a refusal is not remembered. The request key
 is stored in the same transaction as the item, with caller, tool, day and member.
 
 ## 7. Data
@@ -90,6 +90,9 @@ ENT-02 items · owner MOD-02 · from DR-01
 Early return (FR-011): one transaction sets state, returned_at and the new end of held_days. The rule of ADR-0001 looks at
 held_days, so the days after the return are free at once, and due_day still says what was agreed.
 
+Closing a day (FR-005) and a paper loan (FR-010) lock the same row of that desk day. So a paper loan is saved before the
+day is closed, or refused after it. A reserved item keeps its days and its member until then.
+
 Growth: 1,200 loans a month in the busy case is 43,200 items in three years. No partitions.
 
 ## 8. API
@@ -100,7 +103,8 @@ Growth: 1,200 loans a month in the busy case is 43,200 items in three years. No 
 | API-02 | POST /api/v1/items | Member (own), staff, manager | Required | Decision table of FR-002 | FR-002, FR-003, SEC-02 |
 | API-03 | GET /api/v1/items/{id} | Member (own), staff, manager | — | ERR-ITEM-UNKNOWN | SEC-01 |
 | API-04 | POST /api/v1/items/{id}/return | Staff, manager | Not needed: the second call changes nothing | ERR-ITEM-STATE, ERR-ITEM-UNKNOWN | FR-011 |
-| API-05 | POST /api/v1/items/{id}/paper-loan | Staff, manager | Not needed: the second call changes nothing | ERR-ITEM-STATE, ERR-RSV-TAKEN, ERR-ITEM-UNKNOWN | FR-010 |
+| API-05 | POST /api/v1/items/{id}/paper-loan | Staff, manager | Not needed: the second call changes nothing | ERR-ITEM-STATE, ERR-ITEM-UNKNOWN | FR-010 |
+| API-06 | POST /api/v1/desk-days/{day}/close | Staff, manager | Not needed: the second call changes nothing | ERR-DAY-OPEN | FR-005 |
 
 (Cancel, extend, move and hand out follow the same pattern and are cut.)
 
@@ -116,13 +120,14 @@ Growth: 1,200 loans a month in the busy case is 43,200 items in three years. No 
 
 | Service | Time limit | Tries | When it is down | Way out |
 |---|---|---|---|---|
-| Email | 5 seconds | Growing pauses: a receipt for 24 hours, a reminder until 18:00 of the same day | Reservation stays valid; failed messages in a list for staff | Another adapter of K11 |
+| Email | 5 seconds | Growing pauses: a receipt for 24 hours, a reminder until 18:00 of the same day; delivery reports are read until then | Reservation stays valid; a reminder without the report "delivered" goes to the list "Please call" | Another adapter of K11 |
 
 ## 13. Performance
 
 Load on the opening day: ASSUMPTION 300 members in the first hour, 10 requests each = 3,000 an hour, on average 0.83 a
 second. Busiest second: ASSUMPTION six times the average = 5 requests, all kinds together. The target of 50
-a second in NFR-01 is ten times that, and the test sends only reservations, the most expensive kind.
+a second in NFR-01 is ten times that, and the test sends only reservations, the most expensive kind. A tool has room for
+eight reservations in 61 days, so 30,000 successful ones need at least 3,750 tools; the test has 5,000.
 Budget of FR-002 (p95): network inside the server 10 ms, checks 60 ms, write 50 ms, answer 30 ms = 150 ms of 300 ms.
 
 ## 14. Reliability
@@ -135,9 +140,9 @@ Restore test: planned for 20 April 2027, NOT RUN.
 | ID | Level | Proves |
 |---|---|---|
 | TST-01 | API test with a real database | ACC-01, ACC-07 |
-| TST-02 | API test | ACC-02, ACC-04, ACC-08, ACC-09, ACC-12 to ACC-16 |
+| TST-02 | API test | ACC-02, ACC-04, ACC-05, ACC-08, ACC-09, ACC-12 to ACC-16, ACC-18 |
 | TST-03 | API test with two connections, 100 rounds | ACC-03 |
-| TST-05 | Worker test with a set clock | ACC-05, ACC-10, ACC-11 |
+| TST-05 | Worker test with a set clock | ACC-10, ACC-11, ACC-17 |
 | TST-06 | Load test | NFR-01 |
 | TST-07 | Property test: random items, no day held twice | "Must always hold" of FR-003 |
 
@@ -165,7 +170,7 @@ Not used in the product.
 | FR-001 | MOD-02 | ENT-02 | API-01 | TST-01 |
 | FR-002 | MOD-02 | ENT-02 | API-02 | TST-02 |
 | FR-003 | MOD-02 | ENT-02, ADR-0001 | API-02 | TST-03, TST-07 |
-| FR-005 | MOD-02 | ENT-02 | — (worker) | TST-05 |
+| FR-005 | MOD-02 | ENT-02 | API-06 | TST-02 |
 | FR-007 | MOD-02 | ENT-02 | API-01 | TST-01 |
 | FR-008 | MOD-02, K11 | ENT-02 | — (worker) | TST-05 |
 | FR-010 | MOD-02 | ENT-02 | API-05 | TST-02 |

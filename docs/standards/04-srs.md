@@ -56,7 +56,7 @@ The 14 sections are those of `AK-CORE.md` 5.6, after the decision brief. Lite pr
 |---|---|
 | Who | Which role, and own records only or all? |
 | At the edge | What happens at the limit, one below, one above? |
-| Twice | What if the same request comes twice? |
+| Twice | What if the same request comes twice? Sign-in and rights are checked again before the first answer is given out |
 | At once | What if two people do it in the same moment? |
 | Time | Which clock, which zone, which day? |
 | When it fails | Which `ERR`, and is anything kept? |
@@ -68,7 +68,7 @@ A field that does not apply says "not needed" and why.
 
 ## 5. States and decisions
 
-Anything with a life (an order, a loan, a ticket) has a state table: state, event, new state, condition, what else happens. Pairs that are not listed are forbidden, and the table says which error they give.
+Anything with a life (an order, a loan, a ticket) has a state table: state, event, new state, condition, what else happens. Pairs that are not listed are forbidden, and the table says which error they give. The table also says what a repeated event gets, so that it does not contradict the line "Twice" of the requirement.
 
 A decision table lists its rows in the order in which they are checked. The first row that matches decides.
 

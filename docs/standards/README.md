@@ -114,6 +114,7 @@ Follow one line through all six files:
 | `BR` | A line "Rules" in the `FEAT` row, with the last allowed and the first forbidden case |
 | `FR`, `ACC` | The `FEAT` row itself, with two or three cases in Given/When/Then, numbered `ACC-NN` |
 | `NFR` | The kernel profile; a difference is a line in TRD section 2 |
+| `ERR` | A line "Refusals" in the `FEAT` row: name and the text the user reads. TRD section 8 cites the name, and an `ACC` case that ends in a refusal names it |
 | `DR`, `SEC` | TRD section 7, written there first; security is the kernel default, and a difference is a line in TRD section 0 |
 | `IR` | PRD section 8 and TRD section 3 |
 | Trace | `CP` → `FEAT` → `ACC` → `MOD` → `TST`, in TRD section 21 |

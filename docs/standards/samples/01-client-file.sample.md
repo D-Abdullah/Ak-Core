@@ -57,9 +57,9 @@ in drafts are provisional until Example Workshop confirms them (see "What we nee
 | What if … | What happens |
 |---|---|
 | two members reserve the same tool in the same second? | One gets it. The other sees at once that it is taken, with the next free day |
-| a member does not come? | The tool is free again when the desk closes that day |
+| a member does not come? | The tool is free again when staff close the day on the desk screen |
 | a tool is still out when the next member's day comes? | The next member is told that morning and can choose another tool or day |
-| the internet at the desk fails? | Staff write the loan down and enter it later with the real time |
+| the internet at the desk fails? | Staff write the loan down and enter it with the real time before they close the day |
 | a tool breaks? | Staff take it off the shelf. Members with a reservation are told |
 | a member wants to leave? | The account is deleted on request, once all tools are back |
 
@@ -111,7 +111,7 @@ Toolshelf is not part of this file. There are no online payments, so there are n
 | Opening | 19 April 2027 | 3 May 2027 | 28 June 2027 |
 | Reaches the goal for late returns (our estimate) | Not likely | Yes | Yes |
 
-The rest of this file describes option B.
+This table is for information. What you sign is option B, described in the rest of this file.
 
 ## What we need from you
 
