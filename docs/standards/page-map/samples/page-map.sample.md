@@ -2,6 +2,8 @@
 
 Invented client, product and numbers. Standard: [../README.md](../README.md). The product Toolshelf is the one of the document samples in `docs/standards/samples/`: members of a workshop reserve tools, collect them at the desk and bring them back within seven days. Rows that repeat a pattern are cut and say so. No page of this sample has been made; it shows how the text is filled in.
 
+This repository holds English only (`AGENTS.md` rule 10). `[Arabic text]` marks the places where a project writes its real Arabic text. In a project such a place is never left open.
+
 ```markdown example
 # Page map: Toolshelf
 
@@ -74,11 +76,11 @@ Changes: none.
 
 ## 4. Page prompt, filled: Tool
 
-Create design/claude-design/Web/02_Shelf/02-02_tool.html, page WEB-02-02 "أداة / Tool".
+Create design/claude-design/Web/02_Shelf/02-02_tool.html, page WEB-02-02 "[Arabic text] / Tool".
 Shell for each role: visitor WEB-00-01, member WEB-00-02. Anchor page: this is the anchor of the details.
 
 1. Purpose: the member decides whether this tool on this day is the right one and reserves it in under a minute.
-   Primary action: "احجز الأداة / Reserve tool". Success: a reservation with pick-up day and due day.
+   Primary action: "[Arabic text] / Reserve tool". Success: a reservation with pick-up day and due day.
 2. People: visitor sees everything and signs in to reserve; member reserves for himself or herself; staff reserve in Admin.
 3. Ways in: Shelf, search, a shared link, the mail "Tool still out". Out: My tools, similar tools. After signing in the
    person is back here with the same day.
@@ -86,9 +88,9 @@ Shell for each role: visitor WEB-00-01, member WEB-00-02. Anchor page: this is t
 
 | Field | Type | Limits | May be empty | Must be sent | Example |
 |---|---|---|---|---|---|
-| name | Text per language | 1 to 80 characters | No | No | مثقاب لاسلكي / Cordless drill |
+| name | Text per language | 1 to 80 characters | No | No | [Arabic text] / Cordless drill |
 | photo | Picture | One | Yes, then the placeholder | No | — |
-| what it is for | Text per language | Up to 400 characters | Yes, then the part is left out | No | للخشب والمعدن / For wood and metal |
+| what it is for | Text per language | Up to 400 characters | Yes, then the part is left out | No | [Arabic text] / For wood and metal |
 | free days | Day and yes or no | Today to today plus 60 | No | No | 11 May 2027: free |
 | next free pick-up day | Day from which the whole loan is free | Within the 60 days | Yes, see state empty | No | 11 May 2027 |
 | tool | Reference | — | No | Yes: from the address of the page | — |
@@ -101,7 +103,7 @@ Shell for each role: visitor WEB-00-01, member WEB-00-02. Anchor page: this is t
    the lower edge above the tab bar.
    Differences:
    (1) The calendar opens as a sheet, because it is needed once and takes half of the screen.
-   (2) The button says the next free pick-up day, "احجز ليوم الثلاثاء 11 مايو / Reserve for Tue 11 May", because most people take it.
+   (2) The button says the next free pick-up day, "[Arabic text] / Reserve for Tue 11 May", because most people take it.
    (3) Similar tools are a list to swipe through with a visible "All" link, because the thumb is there.
    Moved on the phone: the rules in short go into the sheet, under the calendar.
    Between 768 and 1023: laptop view, the calendar with one month under the photo.
@@ -112,22 +114,22 @@ Shell for each role: visitor WEB-00-01, member WEB-00-02. Anchor page: this is t
 
 | State | Text (Arabic / English) or reason |
 |---|---|
-| initial | اختر يوم الاستلام / Choose a pick-up day |
-| loading | With skeleton, no text. Announced: جارٍ تحميل الأيام المتاحة / Loading free days |
+| initial | [Arabic text] / Choose a pick-up day |
+| loading | With skeleton, no text. Announced: [Arabic text] / Loading free days |
 | skeleton | Photo, two lines, calendar |
-| success | الاستلام الثلاثاء 11 مايو، الإعادة حتى الثلاثاء 18 مايو / Pick up Tue 11 May, bring back by Tue 18 May |
-| empty | لا يوجد يوم استلام متاح حتى 9 يوليو. شاهد أدوات مشابهة / No free pick-up day until 9 July. See similar tools |
+| success | [Arabic text] / Pick up Tue 11 May, bring back by Tue 18 May |
+| empty | [Arabic text] / No free pick-up day until 9 July. See similar tools |
 | no-results | Not needed: the page has no search or filter |
-| error | تعذّر تحميل الأيام المتاحة. أعد المحاولة / We could not load the free days. Try again |
+| error | [Arabic text] / We could not load the free days. Try again |
 | partial | Similar tools are missing: the part is left out, the rest works. No text |
-| offline | أنت غير متصل. هذه أيام آخر تحديث، 10:20 ص. الحجز يحتاج إلى اتصال / You are offline. Days as of 10:20 AM. Reserving needs a connection |
+| offline | [Arabic text] / You are offline. Days as of 10:20 AM. Reserving needs a connection |
 | forbidden | Not needed: everybody may see a tool |
-| unauthenticated | سجّل الدخول لإتمام الحجز. تبقى الأداة واليوم في هذا النموذج، ولم يُحجز شيء بعد / Sign in to reserve. Tool and day stay in this form; nothing is reserved yet |
-| disabled | Day: محجوز / Taken, or المكتب مغلق / Desk closed. Button at the limit: لديك 3 أدوات. أعد واحدة لتحجز غيرها / You have 3 tools. Return one to reserve another |
-| submitting | جارٍ الحجز… / Reserving… The button cannot be pressed twice |
-| success-feedback | تم الحجز. الاستلام الثلاثاء 11 مايو / Reserved. Pick up on Tue 11 May. Link: أدواتي / My tools |
-| conflict | سبقك عضو آخر إلى هذا اليوم. اخترنا لك أقرب يوم متاح: الأربعاء 19 مايو. أكّد الحجز أو غيّر اليوم / Someone was faster. We chose the next free day for you: Wed 19 May. Confirm it or change the day |
-| rate-limited | محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة. اختيارك محفوظ / Too many tries. Wait a minute and try again. Your choice is kept |
+| unauthenticated | [Arabic text] / Sign in to reserve. Tool and day stay in this form; nothing is reserved yet |
+| disabled | Day: [Arabic text] / Taken, or [Arabic text] / Desk closed. Button at the limit: [Arabic text] / You have 3 tools. Return one to reserve another |
+| submitting | [Arabic text] / Reserving… The button cannot be pressed twice |
+| success-feedback | [Arabic text] / Reserved. Pick up on Tue 11 May. Link: [Arabic text] / My tools |
+| conflict | [Arabic text] / Someone was faster. We chose the next free day for you: Wed 19 May. Confirm it or change the day |
+| rate-limited | [Arabic text] / Too many tries. Wait a minute and try again. Your choice is kept |
 
 8. Motion, level balanced: the sheet rises, the chosen day fills, the summary changes in place. Nothing else moves.
 9. Widths: as in the template. Special: at 320 a calendar day is as wide as its column and keeps its full height (the
@@ -135,7 +137,7 @@ Shell for each role: visitor WEB-00-01, member WEB-00-02. Anchor page: this is t
 10. Accessibility: one h1 with the tool name. Laptop focus: breadcrumbs, photo, calendar, button. Phone focus: back, button, and
     in the sheet first its title. A chosen day announces pick-up and due day together. After signing in, the public shell
     changes to the member shell, and the focus is back on the button.
-11. Search: title "مثقاب لاسلكي | Toolshelf / Cordless drill | Toolshelf"; description: use and next free day; type Product
+11. Search: title "[Arabic text] / Cordless drill | Toolshelf"; description: use and next free day; type Product
     without a price.
 12. Events: reservation_made on success.
 13. Rules a person can see: 60 days ahead; back within 7 days (BR-03); at most 3 open items (BR-02); a late tool blocks a new
@@ -145,7 +147,7 @@ Shell for each role: visitor WEB-00-01, member WEB-00-02. Anchor page: this is t
 15. PWA: offline shows the last loaded days with their time. The header has a way back. Parts that live here: the install
     hint, once after the first reservation, never on the first visit; closed stays closed.
 16. Sample data, "today" is Monday 10 May 2027: normal: cordless drill; longest name: 80 characters in both languages;
-    largest: 61 days, all free; empty: a table saw without a free day; mixed direction: "منشار XR-200 (18V)".
+    largest: 61 days, all free; empty: a table saw without a free day; mixed direction: "[Arabic text] XR-200 (18V)".
 
 (The finishing checks of the template follow unchanged.)
 

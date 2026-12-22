@@ -199,8 +199,8 @@ When the final files arrive, the composition of the pages stays, but every file 
 1. Change the slot values and run the AK Default build. It stops on any contrast failure.
 2. Replace the token block, the logo and the provisional note in every page, in the preview and in every mail (new value list). With a build step this is one run. Without one it is done by hand, file by file, from a list of all files.
 3. Write the new theme checksum into the style lock. Start a new checklist copy for every page with the new checksums; the old copy goes to the archive.
-4. Search the pages, the previews, the mails and the style lock for the old theme checksum, for the token values that really changed, and for the provisional note. Nothing may be found. The archive is not searched.
-5. Answer again on every page, on the new file: parts B, C, E, G and H, and rows F3, J3 and K1. A new logo or typeface can move and wrap everything, so older pictures and measurements prove nothing. The other answers may be copied with the line "taken over from <old checksum>". Look at the home page again with the client.
+4. Compare name by name: in every page, preview and mail each token must have the value of the confirmed theme. Then search the same files and the style lock for the old theme checksum, for the provisional note, and for old values that stand nowhere in the confirmed theme. Nothing may differ and nothing may be found. A value that another token still uses is no finding. The archive is not searched.
+5. Answer every row again on the new file. A new logo or typeface can move and wrap everything, so older pictures and measurements prove nothing. Only F4, F5, I3, J1 and K5 may be copied, with the line "taken over from <old checksum>", because they judge words and fields and not the picture. Look at the home page again with the client.
 
 These wait for `confirmed`: app and maskable icons, start screen, share picture, store material, the logo in mails, and the last contrast run.
 
@@ -247,7 +247,7 @@ The page map itself holds what the schema has no field for: order of work, brand
 | # | Gap | Effect | Proposed answer |
 |---|---|---|---|
 | 1 | AK Default lists `TabBar`, `BottomSheet`, `SafeAreaScaffold`, `LargeTitleHeader`, `PullToRefresh` and `SwipeActions` for APP only, with no Angular counterpart. The phone view of a Web App needs them | A phone view with a tab bar uses components outside their listed platform | Design it with these components inside an element with `data-ak-platform="app"` and answer the checklist row A3 with "open: gap 1". Such a page can go on, but it does not count as "follows AK Default in full". AK Default 2.0 adds the web platform. If the owner refuses, the phone view uses `TopNav`, `MobileDrawer` and `Drawer` |
-| 2 | AK Default has no platform value for Desktop and none for mail | No proof of full coverage for these two profiles; row A3 is "open: gap 2" | The two profile files say what applies. Decide in AK Default 2.0 whether they are covered |
+| 2 | AK Default has no platform value for Desktop and none for Messages (mail and push) | No proof of full coverage for these two profiles; row A3 is "open: gap 2" | The two profile files say what applies. Decide in AK Default 2.0 whether they are covered |
 | 3 | The generator of the `00_Guide` files is `PLANNED` | No guide files to load | The digest and the component sheets of `design/ak-default/` are loaded instead |
 | 4 | The page map builder and the checking scripts are `PLANNED` (stage AK6) | Prompts are put together and checked by hand | Accepted for the first project |
 

@@ -12,7 +12,7 @@
 
 1. A copy lives in the client's project, never here. It gets the language of the client, the theme file of the project, and the client's name.
 2. It names no price for building, no tool, no model and no internal ID.
-3. The steps say "every kind of screen in your product", which is true for every profile. The part "Laptop and phone" and the tip "on your own phone first, then on a laptop" fit a product with a website or web app. For another product it is written new from the table of views in section 5 of the [standard](../README.md): a store app has an iPhone and an Android design and no laptop page, a desktop program has two window sizes.
+3. The steps promise each page only for the kinds of screen that it is made for. That is true for every profile and for a product with several of them; which page has which views stands in the page map. The part "Laptop and phone" and the tip "on your own phone first, then on a laptop" fit a product with a website or web app. For another product it is written new from the table of views in section 5 of the [standard](../README.md): a store app has an iPhone and an Android design and no laptop page, a desktop program has two window sizes. A product with several profiles names each one with its own sentence.
 4. "Up to two rounds" is the number of D-RD-055. If the client file says another number, that one is used. The one approval of the client comes on the finished pages with sample data, before they are connected (D-RD-162); trying the product afterwards finds errors and is no second approval of the design.
 5. It promises nothing that the client file does not say. Features, dates and conditions stay in the client file.
 6. Two pages stay two pages. What does not fit belongs in the client file.

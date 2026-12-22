@@ -44,4 +44,19 @@ Reviewer: Codex through the review adapter, level deep, static review of the dif
 | PM-R2-10 search before the old checksum is replaced | minor | Fixed: order changed, the archive is not searched |
 | PM-R2-11 no style rule for the comparison sheet | minor | Fixed: neutral, with its own criteria |
 
-**Question of the reviewer, open for the owner:** the samples hold Arabic interface text, and `AGENTS.md` rule 10 asks for English. AK Default already holds Arabic sample text. The same question is open for the trigger tests of CR-035. Proposed: a narrow exception for sample and test data in a second language.
+**Question of the reviewer:** the sample held Arabic interface text, and `AGENTS.md` rule 10 asks for English. Answered after round 3: the sample now holds the mark `[Arabic text]`. Whether the rule gets an exception is the owner's decision (CONFLICT-PREP-029).
+
+## Round 3: `codex-review-20261222T195815Z-709856.json`, base `ea16292`, commit `2c1afef`
+
+3 major, 1 minor. Closed: seven of the eleven findings of round 2. All new findings accepted.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| PM-R3-01 a product with several profiles is promised every page on every screen | major | Fixed: each page only for the kinds of screen that it is made for; the guide's README has a rule for mixed products |
+| PM-R3-02 the core also refuses the design lines of a page prompt | major | Fixed: two sources of instructions, the fixed wording and the design lines, with the limit of what a design line may decide; everything else stays data |
+| PM-R3-03 J2 and J4 could be copied after a change of the brand | major | Fixed the other way round: every row is answered again; only five rows about words and fields may be copied |
+| PM-R3-04 a value that another token still uses is no old value | minor | Fixed: values are compared name by name, the search looks only for values that the confirmed theme does not hold |
+
+Question of the reviewer: gap 2 covers mail and push messages. The gap table says so now.
+
+This was the last of the three Codex rounds. The answers to round 3 are checked by a fresh Claude reviewer (below).
