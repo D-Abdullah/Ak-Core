@@ -28,11 +28,11 @@ Files that belong to this change request, all in this folder:
 
 The tests of the tool and their log: `ai/prep/evidence/a1/`.
 
-Nothing has moved. Line numbers refer to commit `ffea077`, the base of this version. `AK-CORE.md` and the seven other documents are the same there as in `78b3cf6`, the base of the version of 2026-12-20.
+Nothing has moved. The base of this version is `main` at `a89d40d`, after pull requests 9 to 18. `AK-CORE.md` has the same line numbers there as in `78b3cf6`, the base of the version of 2026-12-20; the text of two lines differs. The catalog and the plan have new lines.
 
 ## 1. Reason
 
-- `AK-CORE.md` has 3,477 lines and 280,068 bytes. An agent cannot load it in one read, and phase B edits it in 16 clusters. After the split the largest file has 282 lines (Part 24), under the limit of 500 lines or 40 KB (D-RD-373). VERIFIED with `CR-029-tool.mjs check`.
+- `AK-CORE.md` has 3,477 lines and 280,525 bytes. An agent cannot load it in one read, and phase B edits it in 16 clusters. After the split the largest file has 282 lines (Part 24), under the limit of 500 lines or 40 KB (D-RD-373). VERIFIED with `CR-029-tool.mjs check`.
 - Seven large specification files sit in the root beside the entry files. `AK-CORE.md` 3.1 (lines 327 to 378) plans 15 visible folders; D-RD-368 allows nine.
 - The entry file is `readme.md`; every other folder uses `README.md` (RD-STR-063).
 - `tooling/claude/global/CLAUDE.md` and `tooling/codex/AGENTS.md` are templates with the names of live instruction files. An agent that works in those folders can read them as project rules (RD-STR-070).
@@ -141,10 +141,10 @@ The first row is the index. Only the links of its table of contents change: they
 
 Limits of the line rule:
 
-- It is exact for the text of commit `78b3cf6`, which is also the text of `ffea077`. `AK-CORE.md` last changed in `33ff695` (2026-12-18). After a change, `refresh` writes the line ranges of 2.4 again (2.10); a citation of the older text then follows the next point.
+- It is exact for every text from commit `78b3cf6` to `a89d40d`: `AK-CORE.md` last changed in `5fda503` (2026-12-22), and no line moved. After a change, `refresh` writes the line ranges of 2.4 again (2.10); a citation of the older text then follows the next point.
 - An older record cites an older text. Read it with `git show <commit of the record>:AK-CORE.md`, find the section, then use the section number.
 - The text edits of this change request shift lines in the header, Part 0 and Part 3.
-- The rule for the seven other documents is also exact for commit `78b3cf6` only. For an older or a newer record, use `git show <commit of the record>:<old path>`.
+- The rule for the seven other documents is exact for commit `a89d40d`. The catalog and the plan had fewer lines before. For an older or a newer record, use `git show <commit of the record>:<old path>`.
 
 Records are not rewritten: 401 citations of the form `AK-CORE.md:LINE` in 44 files stay as they are, most of them in `ai/prep/` and in older change requests. Basis: the tracked files of commit `78b3cf6` without `ai/prep/REFERENCE-GRAPH.json`. That generated file holds 462 more, so the total is 863 in 45 files.
 
@@ -289,7 +289,7 @@ The text edits of the other files are in `CR-029-text.patch`: `readme.md` (docum
 
 ### 2.7 References that change with the moves
 
-Rule for text: a folder name at the start of a path gets the new prefix (`prompts/`, `schemas/`, `catalogs/`, `skills/`, `markets/`, `templates/` → `agent-kit/…`; `docs/rd/` → `docs/research/`; `readme.md` → `README.md`). The tool applies it to live files only: 236 replacements in 45 files, and text edits in 11 files. `CR-029-changes.tsv` lists each file with its count; a run with another result fails. In the R&D files it updates only the full paths of other R&D files. In `AK-CORE.md` the rule also changes cells of three appendices: Appendix C (D5: `catalogs/`; T8: `skills/`), Appendix F (rows 3 and 23: `skills/`, `catalogs/`, `templates/`) and Appendix G (rows "Skill" and "Market profile"). Reason: these tables say where something is, and a reader must find a valid path there. Only the folder prefix changes, never the decision. The old text stays readable in the git history: `git show 78b3cf6:AK-CORE.md`, lines 3238, 3252, 3395, 3415, 3469 and 3474. The rule does not touch records (`ai/prep/`, `docs/handoffs/`, change requests, `CHANGELOG.md`), `design/ak-default/`, installed files in `tooling/claude/global/` and protected files.
+Rule for text: a folder name at the start of a path gets the new prefix (`prompts/`, `schemas/`, `catalogs/`, `skills/`, `markets/`, `templates/` → `agent-kit/…`; `docs/rd/` → `docs/research/`; `readme.md` → `README.md`). The tool applies it to live files only: 237 replacements in 45 files, and text edits in 11 files. `CR-029-changes.tsv` lists each file with its count; a run with another result fails. In the R&D files it updates only the full paths of other R&D files. In `AK-CORE.md` the rule also changes cells of three appendices: Appendix C (D5: `catalogs/`; T8: `skills/`), Appendix F (rows 3 and 23: `skills/`, `catalogs/`, `templates/`) and Appendix G (rows "Skill" and "Market profile"). Reason: these tables say where something is, and a reader must find a valid path there. Only the folder prefix changes, never the decision. The old text stays readable in the git history: `git show 78b3cf6:AK-CORE.md`, lines 3238, 3252, 3395, 3415, 3469 and 3474. The rule does not touch records (`ai/prep/`, `docs/handoffs/`, change requests, `CHANGELOG.md`), `design/ak-default/`, installed files in `tooling/claude/global/` and protected files.
 
 Four limits of the rule, and what the tool does about each:
 
@@ -342,7 +342,7 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
 
 ### 2.9 Order of work in A1.8
 
-1. Wait until the pull requests of AK Default 1.0.1 and of the owner decisions of 2026-12-22 are merged (PD-046). This version of the change request comes with the second one. Both change sources of the moves, so the refresh of 2.10 is needed. Then make the **work branch** `agent/claude/a1-8-prepare`. Do not name it `agent/claude/a1-8-moves`: the tool makes that branch itself and refuses a clone that has it.
+1. The pull requests of AK Default 1.0.1 and of the owner decisions are merged (PD-046), and this version stands on them. Wait until this version of the change request is merged, and the pull requests that are open beside it. Each of them can change a source of the moves; then the refresh of 2.10 is needed. Then make the **work branch** `agent/claude/a1-8-prepare`. Do not name it `agent/claude/a1-8-moves`: the tool makes that branch itself and refuses a clone that has it.
 
    ```bash
    git fetch origin main
@@ -666,45 +666,40 @@ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setup.
 
 ### Simulation
 
-Run on 2026-12-22 with Node.js 24.23.0, in throwaway clones. The base of both columns is commit `3788ea3` of the branch `agent/claude/move-preparation`, which stands on `main` at `ffea077` and holds the tool, the maps, the patches and the tests of this version. "Before" is that commit itself. "After" is the result of `CR-029-tool.mjs apply` on it, with the owner patch. The next commit changes only text and numbers of 2.10 and 6 in this file, and the logs. The two rows marked "earlier version" were measured on `ffea077` with the tool of `950aead`.
+Run on 2026-12-22 with Node.js 24.23.0, in throwaway clones, on commit `5a43007` of the branch `agent/claude/move-preparation`, which stands on `main` at `a89d40d`. "Before" is that commit itself. "After" is the result of `CR-029-tool.mjs apply` on it, with the owner patch. The next commit changes only text and numbers of this file, and the logs.
 
 | Log in `ai/prep/evidence/a1/` | Content |
 |---|---|
-| `cr-029-simulation-20261222.log` | The findings of the second review reproduced with `52a6655`; `check`, `apply`, all suites before and after the moves, broken links for each commit; the merge with the decisions and the new agent tools, the refresh of 2.10 there, both ways for the owner patch, `test-offline.sh`; the removal of each check of the tool. Then the earlier runs of the same day with `950aead`: `test-agent-setup.sh` after the moves, the order test of CR-032 to CR-034, the refresh with the decisions only and with changed lines |
-| `cr-029-negative-tests-20261222.log` | Negative tests of the tool |
-| `cr-029-runbook-20261222.log` | The commands of 2.9 and of this section exactly as they are written, against a local stand-in for GitHub; without `test-agent-setup.sh` and `gh pr create` |
+| `cr-029-negative-tests-20261222-r4.log` | Negative tests of the tool on `5a43007` |
+| `cr-029-runbook-20261222-r4.log` | The commands of 2.9 and of this section exactly as they are written, against a local stand-in for GitHub; without `test-agent-setup.sh` and `gh pr create` |
+| `cr-029-suites-20261222-r4.log` | The other numbers of the next table |
+| `cr-029-simulation-20261222.log`, `cr-029-negative-tests-20261222.log`, `cr-029-runbook-20261222.log` | The runs on `3788ea3`, before the fixes of the fourth review. They also hold the merge with the new agent tools, the removal of each check of the tool, and the order test of CR-032 to CR-034. History |
 | `cr-029-simulation.log`, `cr-029-runbook.log`, `cr-029-runbook-2.log`, `cr-029-negative-tests.log` | The runs of 2026-12-20, with the index in the root. History |
 
 | Check | Before | After |
 |---|---|---|
 | `git apply --check` of the owner patch | applies | applies |
-| `join` from a new clone of the result = `docs/spec/AK-CORE.md` of the commit before the split | — | equal (281,760 bytes); 37 of 37 links of its table of contents have a heading |
-| `AK-CORE.md` in the root | yes | no; 37 of 37 links of the index lead to a file |
-| Protected files (both lists): object IDs | 21 files, 18 of them in `.claude/` | the same |
-| Negative tests of the tool | — | 214 of 214. With one check of the tool or of the runbook removed, at least one test fails: tried for 22 checks, one at a time, and for the checks of `diff <file>` together |
-| `check-references.mjs`: links / broken links | 269 / 0 | 281 / 0 |
-| Unresolved ID references | 157 | 157 |
-| Missing paths in inline code (information only) | 1,753 | 1,686 |
+| `join` of the result = `docs/spec/AK-CORE.md` of the commit before the split | — | equal (282,217 bytes) |
+| `AK-CORE.md` in the root | yes | no |
+| Protected files (both lists): object IDs | 21 files | the same |
+| Negative tests of the tool | — | 246 of 246. A first run on `ee0cd7d` had 245: one test still expected the old text of a message; `5a43007` corrects that text and nothing in the tool |
+| `check-references.mjs`: links / broken links | 271 / 0 | 283 / 0 |
+| Unresolved ID references | 156 | 156 |
+| Missing paths in inline code (information only) | 1,854 | 1,783 |
 | Hook tests | 207 of 207 | 207 of 207 |
 | Validator unit tests (`node --test`) | 0 fail | 0 fail |
-| `test-unattended.sh` | 121 of 121 | 121 of 121 |
-| `test-update-agent-setup.sh` | 35 of 35 | 35 of 35 |
-| `test-review6.sh`, `test-setup-review5.sh`, `test-validator-hardening.sh` | 2, 9, 33 pass; 0 fail | the same |
-| `test-agent-setup.sh` (earlier version) | 165 of 165 (`ai/prep/evidence/a2/setup-tests-20261222.log`, parts 1 to 7 merged; not run again) | 165 of 165 in the second run. The first run had 164: test 151 reached its limit of 60 seconds (exit 124) on a busy machine, at low priority; it passed in the second run |
+| `test-unattended.sh` | not run on this base | 121 of 121 |
+| `test-update-agent-setup.sh` | not run on this base | 35 of 35 |
+| `test-review6.sh`, `test-setup-review5.sh` | not run on this base | 2 and 9 pass, 0 fail |
+| `test-validator-hardening.sh` | 33 of 33 | 33 of 33 |
+| `test-agent-setup.sh` | **not run** | **not run** |
 | `SHA256SUMS` of AK Default | OK | OK |
-| Tracked files | 1,559 | 1,598 (37 + 2 new files) |
+| Tracked files | 2,307 | 2,346 (37 + 2 new files) |
 | `git diff --name-status -M` of the six commits | — | 50 `R`, 41 `A`, 2 `D`, 17 `M` |
-| `git log --follow` of `docs/spec/AK-CORE.md` and `docs/spec/AK-CORE-SRS.md` | — | Both reach the first commit of the file (`7dfe25a`) |
-| CR-032, CR-033 (each allowed set of blocks) and CR-034: applied before or after the moves (earlier version) | — | The same tree in both orders, 0 broken links |
 
-The unresolved ID references are one more than on `ffea077` (156). The new one is in section 3 of this file, the last ID in the range of change requests that stay records. That change request (the early starter batch) comes with the owner decisions, so the reference resolves after the merge.
+`test-agent-setup.sh` was last run on `ffea077` with the tool of `950aead`: 165 of 165 before the moves, and 165 of 165 after them in the second run (in the first, one test reached its limit of 60 seconds on a busy machine). Not repeated since the tool was corrected. It is part of the command block above, so it runs on the real branch before the pull request of the moves is opened. It makes its own test keys with `age-keygen`; the agent does not start it, the owner does.
 
-**The same runs on two merges** of this branch (`3788ea3`) with the owner decisions and the new agent tools, each refreshed by 2.10. Every suite of the table above passes, and the runbook with `--skip-long`. `test-agent-setup.sh` did not run:
-
-| Decisions + agent tools | Negative tests | Hook tests | `test-unattended.sh` | `test-offline.sh` | Links / broken | Unresolved ID references | Missing paths | Tracked files before / after |
-|---|---|---|---|---|---|---|---|---|
-| `c87f8d3` + `9890aa6` | 214 of 214 | 207 | 123 | 141 | 282 / 0 | 160 | 1,707 | 1,590 / 1,629 |
-| `b67dbe8` + `bd10001` | 214 of 214 | 207 | 123 | 157 | 283 / 0 | 160 | 1,708 | 1,595 / 1,634 |
+**The new agent tools** (`agent/claude/team-tools`) are not in this base. The runs with them are history (`3788ea3`); they are repeated when that branch comes back.
 
 What the simulations found, now fixed in the tool:
 
@@ -713,7 +708,7 @@ What the simulations found, now fixed in the tool:
 
 Found on the way, not part of this change request: without a local branch `main` the review adapter does not stop. It runs the review without the trusted context (R-84 in the tests).
 
-Not tested: a real Codex review with the new prompt and schema paths (needs the owner's login), the installed setup in the owner's home (task A2.1), the changes of AK Default 1.0.1 together with the moves, and `test-agent-setup.sh` with the corrected tool, alone or together with the new agent tools.
+Not tested: a real Codex review with the new prompt and schema paths (needs the owner's login), the installed setup in the owner's home (task A2.1), and `test-agent-setup.sh` with the corrected tool, alone or together with the new agent tools.
 
 ## 7. Revisions
 
@@ -727,3 +722,4 @@ Not tested: a real Codex review with the new prompt and schema paths (needs the 
 | 2026-12-22 | Corrections after the first independent review (F-1 to F-7). Tool: a path to a file beside the text stays; a rewritten path must exist or be in the new list `CR-029-missing-paths.tsv`; `ak-core/markets/` in Part 20 is corrected (2.6). Tests for these checks and for five older ones. 2.9: broken links in the first five commits; merge commit, never squash. 2.10: two known edits, and both come first | Review findings |
 | 2026-12-22 | Corrections after the second independent review (CR029-01 to -08, N-1 to N-4). Tool: it stops at a path that it cannot read to its end; new list `CR-029-kept-paths.tsv`; it replaces its files in this folder all together or not at all; `diff <file>` accepts only a patch of `AK-CORE.md` that applies; the summary comes after the comparison. Runbook: only exit status 0 is a pass. 2.10: order of the pull requests, known conflicts, two ways for the owner patch, `test-offline.sh`. Section 6: the numbers name their commit. Status and section 5: the line in Part 20 waits for the owner | Review findings |
 | 2026-12-22 | Corrections after the third independent review (R3-01 to R3-06, MP3-01 to MP3-06). Tool: it reads the whole word around a path, before and after it, and stops at a form that the tree does not use; bold text is no glob; a failed cleanup is reported as it is. 2.10: an expected exit status for each line, an agent only reads the owner patch, safe search for `.rej` files, repair after a stop, the agent tools are a later pull request, so the normal case has no known edit | Review findings |
+| 2026-12-22 | Corrections after the fourth independent review (R4-01 to R4-06, N-2, N-3, N-5), on `main` at `a89d40d`. Tool: it checks the complete word at the place of each exact replacement; the search for hidden paths asks for the end of the name. 2.9: the check by hand also compares `.mcp.json`. 2.10: one repair step for each part. Maps refreshed (237 replacements). Section 6: new runs; `test-agent-setup.sh` is not run and says so | Review findings; pull requests 16 to 18 |
