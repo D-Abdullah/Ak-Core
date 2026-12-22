@@ -2,7 +2,7 @@ path	blob
 readme.md	cb131fc03e8a7f60ef07c3caa00d76f41d1af6bd
 prompts/21-INDEPENDENT-REVIEW.md	18b71aceecf06983a3d636655ab40fb97189150a
 prompts/README.md	34c359b715df76620d40c3b929b3c3c5e90f3451
-prompts/ds-audit-ak-default.md	2c8d2df6bca390ebcdf42e4dc25e2e3e426a077b
+prompts/ds-audit-ak-default.md	1cc9af075b77a2aeac3bf4d4b60110eaa332b021
 schemas/README.md	bf2fcd98925eea1cae42cd3080e7072dd0358349
 schemas/review-findings.schema.json	47dbc5cd1399409bc972892838140a1449569dce
 tooling/claude/global/CLAUDE.md	0072d16639e2b45ba254a530c3ad94828e3c4f65
@@ -43,13 +43,13 @@ docs/rd/research/RD-R6-client-lifecycle-and-proposals.md	5951495a12e3b03a76ddfdd
 docs/rd/research/RD-R7-foundational-docs-and-spec-driven-dev.md	03c7c83486212a65ea60e406e80a4f904a77c54a
 docs/rd/research/RD-R8-architecture-phase.md	111736ce759d7ef21ee7f22593fce738cea2ce47
 docs/rd/research/RD-R9-backend-build-and-verification.md	3457819511d497c8cf9509a792bc436c5783b7a3
-AK-CORE.md	e993240223ce4663dd03e18a7f13b50c91522c18
+AK-CORE.md	487146312e5fd7cf359a18cd8e50c6fd9ed20ae4
 AK-CORE-BRS.md	d6ac6bf81b87fec4bbd4c237f6ee039662f7878d
-AK-CORE-CATALOG.md	3e9efeafaba4111266d6238051aae86590c82a17
+AK-CORE-CATALOG.md	c9e0c28c5a39cbb873deaf6fef02a8afc93a4ba9
 AK-CORE-PRD.md	691b7bad1a29303e144c0e2ef72c85034aefb2c6
-AK-CORE-SRS.md	d8d895b1c17e1c2ad1376c2b1d5412c21ec16538
-AK-CORE-TRD.md	ed39543b53f02613fc3d030aa51f7bfc5069f746
-AK-Core-Master-Implementation-Plan.md	fb62ca20ea564cff50ae4115ae9878bc430c695d
+AK-CORE-SRS.md	3464da8d15f9858910c78010b082746e5d5f0d33
+AK-CORE-TRD.md	8d71ee4cc3dc779ca84ad6a2052c56d009c9a4ce
+AK-Core-Master-Implementation-Plan.md	d24375522b7fbd1b0c936ade7512d6088f0022b5
 AK-Core-Master-Prompt.md	74329f21ac1b4826b2cf6548e7c30ba02b425231
 tooling/agents/build-prompts.sh	a696d2a34dcb8eb1b28fb51d5b80a5f790d831c3
 tooling/validators/check-references.mjs	2b2e9dbe048711604e67f6880d83c1b76278e5fd
