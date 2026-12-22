@@ -6,7 +6,9 @@ Read this block first. Everything below it is history, kept as it was written.
 
 **Now (PD-120, PD-122): B4.1 and B4.2 first, then the file moves, CR-035, CR-036, then the rest of phase A.** Pull requests #16 to #18 are merged,
 `main` is `a89d40d`. State, branches and next action of each item: `STATUS.md`, "Start here". Limits for every agent (PD-122): no merge, no push to
-`main`, no tag, no release, no deletion, no approval; `~/.claude`, `~/.codex`, the owner patches and the old backup script are not touched.
+`main`, no tag, no release, no deletion, no approval; `~/.claude`, `~/.codex` and the owner patches are not touched. **New on 2026-12-22 (PD-126 to PD-131):** CR-037 and CR-038 are
+approved, the release of 1.0.1 is approved (the owner signs and publishes), the script for the old backup may be fixed and reviewed but not run by an agent, and Arabic
+is allowed in test data and samples only. Order: the preparation of CR-029, the release commit of 1.0.1, the backup script, CR-035 (PD-132).
 
 ### History: written before pull requests 16 to 18 were merged
 

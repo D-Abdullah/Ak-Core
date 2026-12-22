@@ -6,7 +6,7 @@
 | Title | The document standards (B4.1) and the Page Map standard (B4.2) are written now, before the rest of phase B |
 | Date | 2026-12-22 |
 | Author (agent) | Claude Code (Phase A) |
-| Status | `PROPOSED`. The owner asked for this move on 2026-12-22 (PD-120). His approval of this text is open. The standards are drafted meanwhile on their own branches |
+| Status | Approved by the owner on 2026-12-22: option a (PD-120, PD-126). The diff is not applied yet. The standards are in their own pull requests |
 | Class | process |
 | Sources | Owner message of 2026-12-22 (PD-120); plan tasks B4.1 and B4.2; STATUS roadmap steps 3 and 4 |
 | Impacted IDs | Plan: rule 1 of section 0, section 13 (entry, B4.1, B4.2). No requirement ID |
@@ -29,7 +29,7 @@ The owner wants the standards for the foundational documents and for the page ma
 
 ## 3. Changes
 
-The plan is the only specification file that changes. The diff is **not applied**; that happens after the owner's approval, together with the next version number of the plan. If the file moves of CR-029 come first, the path in the diff is written again, and the owner sees the new diff before it is applied.
+The plan is the only specification file that changes. The diff is **not applied**; that happens in a pull request of its own, together with the next version number of the plan. If the file moves of CR-029 come first, the path in the diff is written again, and the owner sees the new diff before it is applied.
 
 ```diff
 diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementation-Plan.md
@@ -89,6 +89,6 @@ Rollback: revert the plan diff. The standards stay as input for batch 4.
 
 After the diff is applied: `node tooling/validators/check-references.mjs` reports no broken link, and `grep -n CR-037 AK-Core-Master-Implementation-Plan.md` shows rule 1, the entry of section 13 and the two task rows.
 
-## 8. Decision asked from the owner
+## 8. Decision of the owner
 
-1. Approve the move of B4.1 and B4.2? **a** (recommended) · b · c
+2026-12-22: **a**. B4.1 and B4.2 come first, the rest of the plan stays (PD-126).

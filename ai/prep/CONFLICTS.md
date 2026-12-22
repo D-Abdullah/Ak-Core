@@ -49,7 +49,7 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 
 - **Places:** `AGENTS.md` rule 10 ("All repository content is English") against the Arabic sentences in the trigger tests of CR-035 (local branch) and in the released `design/ak-default/`. The samples under `docs/standards/` had some too; they now hold the mark `[Arabic text]`.
 - **Proposed:** a narrow exception for sample and test data in a second language, as an owner patch of rule 10.
-- **State:** open, the owner decides. Until then no new file brings Arabic sentences to `main` (PD-125); the released design system is not touched.
+- **State:** RESOLVED 2026-12-22 by the owner: Arabic sentences are allowed in test data and samples only, the rest of the repository stays English (PD-130). The text of rule 10 follows as an owner patch (PD-132).
 
 ## CONFLICT-PREP-030 — Who removes the three tool files of CR-029 (2026-12-22)
 
@@ -62,7 +62,7 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 - **Places:** plan section 0 rule 1 and section 12.4 (CR-035 starts after the signed tag `ak-default-v1.0.1`) against the owner's order of 2026-12-22 (PD-122: standards, moves, CR-035, CR-036), which does not name the release.
 - **In force:** the condition of the plan stays. The preparation on a local branch is not the start of the batch: the owner allowed it in his own words ("prepare the next steps on local branches: the CR-029 moves (merge commit only), then CR-035, then the CR-036 build and test inside AK-Core only", PD-114, point 3).
 - **Proposed:** no change of the plan. The pull request of CR-035 opens when the tag exists, or when the owner says that it need not wait.
-- **State:** open, the owner decides. Nothing is lost if he keeps the plan.
+- **State:** RESOLVED 2026-12-22 by the owner: the local preparation goes on, the pull request waits for the release of 1.0.1 (PD-129). The plan does not change.
 
 ## CONFLICT-PREP-027 — Place of the early starter batch (CR-035) and of its fallback (2026-12-22)
 
