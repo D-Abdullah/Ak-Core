@@ -51,6 +51,13 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 - **Proposed:** a narrow exception for sample and test data in a second language, as an owner patch of rule 10.
 - **State:** RESOLVED 2026-12-22 by the owner: Arabic sentences are allowed in test data and samples only, the rest of the repository stays English (PD-130). The text of rule 10 follows as an owner patch (PD-132).
 
+## CONFLICT-PREP-031 — Release bar of 1.0.1 in the plan (2026-12-22)
+
+- **Places:** plan, MP-D-04 ("Zero open findings, minor included", from PD-031) against PD-096 (no blocker or major open; accessibility and right-to-left findings are fixed now), which replaced PD-031, and PD-113, PD-115 and PD-122 (PRB-DS-266 closes before 2.0).
+- **In force:** PD-096 with its named exceptions; the owner approved the release on that ground (PD-131).
+- **Proposed:** the text of MP-D-04 follows in the pull request that applies CR-037 and CR-038 to the plan.
+- **State:** open, the owner sees the line in that pull request.
+
 ## CONFLICT-PREP-030 — Who removes the three tool files of CR-029 (2026-12-22)
 
 - **Places:** PD-049 and CR-029 2.9 (after the moves the agent opens a pull request of its own that removes them) against the later limit of the owner in PD-122 (agents do not delete).

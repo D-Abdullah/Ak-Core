@@ -43,7 +43,8 @@ D-RD-163 allows no UI for the client before the whole backend is finished and ve
 7. **The review is not the final approval.** The client still approves the built UI once (D-RD-162).
 8. **It starts early, and only this one.** The first client project is planned now and built in parallel with AK-Core, in a private copy that is made at build time, after its TRD. D-RD-320 and MP-D-05 stay for every other project: none starts before AK-Core 1.0 and phase D.
    - AK-Core stays public: no name, data or rule of the client comes into it. Until the private copy exists, the documents, the preview and the approval record of the project are kept in a private place outside AK-Core; then they move into the copy.
-   - The golden reference stays the first new client project after 1.0 (`AK-CORE.md` D1, BRS CON-07 and AS-04).
+   - The rule on the golden reference does not change: it is the first new client project after 1.0 (`AK-CORE.md` D1, BRS CON-07 and AS-04), so not this one.
+   - Planning may go on now. The preview (steps 2 to 5) also needs the two records of limit 1.
 
 ## 4. Changes
 
@@ -76,12 +77,12 @@ index d243755..96ff121 100644
 @@ -82,3 +82,3 @@ Owner decisions already taken for this plan (19 and 20 December 2026; recorded i
  | MP-D-04 | Release bar of AK Default 1.0.1 (PD-031) | Zero open findings, minor included. After three review rounds with a finding still open, the work stops and the owner is asked | Section 12.3; DD-12 closed |
 -| MP-D-05 | When phase B starts, and when a client project may start (PD-032) | Phase B after A4 closes. No client project before all 30 modules, release 1.0 and phase D are finished | Sections 13 and 17 |
-+| MP-D-05 | When phase B starts, and when a client project may start (PD-032) | Phase B after A4 closes. No client project before all 30 modules, release 1.0 and phase D are finished. One exception, for the first client project only (CR-038): it is planned now and built in parallel with AK-Core, in a private copy made at build time after its TRD | Sections 13 and 17 |
++| MP-D-05 | When phase B starts, and when a client project may start (PD-032) | Phase B after A4 closes. No client project before all 30 modules, release 1.0 and phase D are finished. One exception, for one project, the early project of CR-038: it is planned now and built in parallel with AK-Core, in a private copy made at build time after its TRD | Sections 13 and 17 |
  
 @@ -834,3 +834,3 @@ How a proof is closed: the Orchestrator runs it at the gate named in the last co
  
 -After phase D the first client project starts from the release (D-RD-320). A module is called field-proven only after a project reached production with it (D-RD-328); that label is earned in client projects and is not a condition of phase D.
-+After phase D the first client project starts from the release (D-RD-320). The one project that starts earlier (MP-D-05, CR-038) changes nothing here: in this plan "first client project" means the first one that starts from the release, and that one stays the golden reference. A module is called field-proven only after a project reached production with it (D-RD-328); that label is earned in client projects and is not a condition of phase D.
++After phase D the first new client project starts from the release (D-RD-320). It is the golden reference; the early project of CR-038 (MP-D-05) is not. A module is called field-proven only after a project reached production with it (D-RD-328); that label is earned in client projects and is not a condition of phase D.
  
 ```
 
@@ -115,9 +116,9 @@ The register rows of D-RD-163 and D-RD-320 get no edit; CR-RD-07 cites this requ
 | The design shows data that the backend cannot give | Limits 4 and 6 |
 | The client takes the mock-up for the finished product | Limit 3, and the PDF "How the work runs" says it |
 | The review never ends | Two rounds; a third is a scope decision of the owner |
-| The private copy is made before AK-Core is finished | It holds what exists on that day. What is missing is built in the project, and the owner checks a gate by hand where the gate engine does not exist yet |
+| The private copy is made before AK-Core is finished, so modules and the gate engine can be missing in it | Open, not part of the approval. The owner decides it before the copy is made. Proposal of the agent: the project builds what is missing, and the owner checks a gate by hand while no engine checks it |
 | Client data comes back into the public repository | Limit 8 and BR-01. Generic work comes back only by the harvest rule of `AK-CORE.md`, without client data |
-| The exception becomes a habit, or two projects call themselves the first | Limit 1: no entry of the owner, no exception |
+| The exception becomes a habit, or two projects call themselves the first | Limit 1: without the entry of the owner there is no preview. The early start (limit 8) is for this one project only |
 
 **What the approval also puts into force:** D-RD-163 and D-RD-403 are `PROPOSED` in the register, and the end of the new rule makes both valid before CR-RD-07. For D-RD-163 that follows the owner's words "the rule stays for every other project". The limit on demos (D-RD-403) was a proposal of the agent; the owner approved it (PD-127). It ends for a project at `BACKEND_REVIEWED`, the owner's gate. CR-RD-07 can still write both out in full.
 
@@ -137,4 +138,4 @@ After the diff is applied: `node tooling/validators/check-references.mjs` report
 
 ## 9. Decision of the owner
 
-2026-12-22: **a**, clickable HTML prototypes with mock data, with the limit on client demos in all other projects, and with the addition in limit 8 (PD-127). The entry that assigns the exception (limit 1) is a separate step and is not made yet.
+2026-12-22: **a**, clickable HTML prototypes with mock data, with the limit on client demos in all other projects, and with the addition in limit 8 (PD-127). The entry that assigns the preview (limit 1) is a separate step and is not made yet; the planning does not wait for it. The owner's words are the first paragraph of limit 8 and "AK-Core stays public: no client name or data in it". The other sentences under limit 8 and the plan rows in section 4 are the agent's; the owner reads them before the merge.
