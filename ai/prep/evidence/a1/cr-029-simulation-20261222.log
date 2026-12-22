@@ -1,0 +1,566 @@
+Exit codes and end times (UTC, 2026-12-22):
+negative exit=0 02:44:24
+suites exit=0 03:09:04
+orders exit=0 03:10:09
+refresh exit=0 03:10:18
+conflicts exit=0 03:13:44
+runbook exit=0 03:27:27
+done
+conflicts2 exit=0 03:30:56
+team exit=0 03:33:19
+long (second run) exit=0 04:43:36
+done
+
+
+######## Suites before and after the moves
+CR-029 simulation on the base ffea077 (main), index in docs/spec/, 2026-12-22T02:44:29Z, node v24.23.0, git version 2.53.0. Throwaway clones; every suite had an empty HOME in /var/tmp.
+## check
+{"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":54}
+OK
+## apply on a clone
+{"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":54}
+base ffea077d06b214de51aca8f53e34ee5971791b99
+3d4ab6b docs(structure): move group entry (CR-029) | 14 files changed, 127 insertions(+), 81 deletions(-)
+c7371ca docs(structure): move group agent-kit (CR-029) | 22 files changed, 130 insertions(+), 130 deletions(-)
+fa88f53 docs(structure): move group templates (CR-029) | 7 files changed, 10 insertions(+), 10 deletions(-)
+9587da5 docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
+cd8179b docs(structure): move group spec (CR-029) | 13 files changed, 5 insertions(+), 5 deletions(-)
+005629b docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
+moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged
+the changed files equal CR-029-changes.tsv
+## git diff --name-status -M main...HEAD of the six commits
+     41 A
+      2 D
+     17 M
+     50 R
+D	AK-CORE.md
+R076	readme.md	README.md
+A	agent-kit/README.md
+R092	prompts/README.md	agent-kit/prompts/README.md
+R093	schemas/README.md	agent-kit/schemas/README.md
+M	ai/reviews/README.md
+M	docs/README.md
+D	docs/rd/README.md
+A	docs/research/README.md
+A	docs/spec/AK-CORE.md
+A	docs/spec/README.md
+M	tooling/agents/README.md
+M	tooling/codex/README.md
+## tracked files: before 1554, after 1593
+## visible root entries after: AGENTS.md CHANGELOG.md CLAUDE.md LICENSE README.md SECURITY.md STATUS.md VERSION agent-kit ai design docs tooling
+## changed protected files before the owner patch: 0
+## git log --follow: number of commits, and the oldest
+docs/spec/AK-CORE.md: 7, 7dfe25a document
+docs/spec/AK-CORE-SRS.md: 5, 7dfe25a document
+docs/research/AK-CORE-RD.md: 15, 62f144b docs(rd): add AK-Core R&D master file v0.2.0 and its independent review
+agent-kit/prompts/README.md: 2, 7809b9d docs: add entry files, VERSION and SECURITY.md, mark historical records and correct stale text (A1.4, A1.5)
+git blame -C -C -C of docs/spec/core/part-24-claude-code-setup.md: 5 different commits
+## join from a new clone against the document before the split
+equal, 281758 bytes
+## owner patch
+docs: owner patch (test)   5 files changed, 14 insertions(+), 14 deletions(-)
+## suites, before the moves (HOME=<work>/suites/home.iDQUG3, new and empty)
+check-references exit=0 | {"files":300,"links":269,"brokenLinks":0,"idsDefined":642,"idReferences":4544,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3496,"backtickPathsMissing":1713}
+hooks exit=0 | hook tests: 207 passed, 0 failed
+node-tests exit=0 | ℹ pass 50 ℹ fail 0
+unattended exit=0 | SUMMARY steps=121 pass=121 fail=0
+update exit=0 | SUMMARY steps=35 pass=35 fail=0
+review6 exit=0 | review6: pass=2 fail=0 (tree: <work>/suites/zb)
+setup-review5 exit=0 | review5: pass=9 fail=0 (tree: <work>/suites/zb)
+hardening exit=0 | SUMMARY steps=33 pass=33 fail=0
+design-checksums exit=0 |
+AK-CORE.md in the root: yes
+## suites, after the moves, with the owner patch (HOME=<work>/suites/home.32X1IN, new and empty)
+check-references exit=0 | {"files":339,"links":281,"brokenLinks":0,"idsDefined":642,"idReferences":4547,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3535,"backtickPathsMissing":1662}
+hooks exit=0 | hook tests: 207 passed, 0 failed
+node-tests exit=0 | ℹ pass 50 ℹ fail 0
+unattended exit=0 | SUMMARY steps=121 pass=121 fail=0
+update exit=0 | SUMMARY steps=35 pass=35 fail=0
+review6 exit=0 | review6: pass=2 fail=0 (tree: <work>/suites/za)
+setup-review5 exit=0 | review5: pass=9 fail=0 (tree: <work>/suites/za)
+hardening exit=0 | SUMMARY steps=33 pass=33 fail=0
+design-checksums exit=0 |
+AK-CORE.md in the root: no
+
+######## test-agent-setup.sh after the moves, with the owner patch, second run
+base ffea077d06b214de51aca8f53e34ee5971791b99
+moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged
+the changed files equal CR-029-changes.tsv
+tree: the moves with the owner patch, base ffea077; node v24.23.0; HOME=<work>/long/home (new and empty); start 2026-12-22T04:12:15Z
+exit=0; end 2026-12-22T04:43:36Z
+PASS [12] R-83: shellcheck available, runs, structured output has only the allowed SC2088 notes (exit=0)
+PASS [13] R-83: the ShellCheck check fails when shellcheck cannot run (exit=1)
+PASS [29] R-84: adapter run 1 with a recording CLI substitute (exit=0)
+PASS [30] R-84: adapter run 2 (exit=0)
+PASS [31] R-84: trusted context separate, fresh matching delimiters, every reviewed line (directives included) only inside the data (exit=0)
+SUMMARY steps=165 pass=165 fail=0
+working tree after the test: 1 changes
+
+######## First run of test-agent-setup.sh: test 151 reached its limit of 60 seconds; nice 10, load averages 16, 18, 19 two minutes after the end
+base ffea077d06b214de51aca8f53e34ee5971791b99
+moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged
+the changed files equal CR-029-changes.tsv
+tree: the moves with the owner patch, base ffea077; node v24.23.0; HOME=<work>/long/home (new and empty); start 2026-12-22T03:33:52Z
+exit=1; end 2026-12-22T04:07:47Z
+PASS [12] R-83: shellcheck available, runs, structured output has only the allowed SC2088 notes (exit=0)
+PASS [13] R-83: the ShellCheck check fails when shellcheck cannot run (exit=1)
+PASS [29] R-84: adapter run 1 with a recording CLI substitute (exit=0)
+PASS [30] R-84: adapter run 2 (exit=0)
+PASS [31] R-84: trusted context separate, fresh matching delimiters, every reviewed line (directives included) only inside the data (exit=0)
+FAIL [151] R-76: settings.json is a FIFO -> validator finishes, reports FAIL (exit=124, expected 0)
+SUMMARY steps=165 pass=164 fail=1
+working tree after the test: 1 changes
+(A second start at 04:07:47Z followed in the same folder, because the lock script was edited by another task while it ran. It was stopped and does not count.)
+
+######## CR-032, CR-033 and CR-034 before and after the moves
+blocks: CR-032 1, CR-033 3, CR-034 2
+CR-032: before the moves: applies, check refuses (FAIL changed since the maps were made: AK-CORE.md), refresh and --record done, moves done; after the moves: applies only as a converted copy; same tree in both orders: True; broken links 0
+CR-033 blocks 1: before the moves: applies, check refuses (FAIL changed since the maps were made: AK-CORE.md), refresh and --record done, moves done; after the moves: applies only as a converted copy; same tree in both orders: True; broken links 0
+CR-033 blocks 1+2: before the moves: applies, check refuses (FAIL changed since the maps were made: AK-CORE.md), refresh and --record done, moves done; after the moves: applies only as a converted copy; same tree in both orders: True; broken links 0
+CR-033 blocks 1+3: before the moves: applies, check refuses (FAIL changed since the maps were made: AK-CORE.md), refresh and --record done, moves done; after the moves: applies only as a converted copy; same tree in both orders: True; broken links 0
+CR-033 blocks 1+2+3: before the moves: applies, check refuses (FAIL changed since the maps were made: AK-CORE.md), refresh and --record done, moves done; after the moves: applies only as a converted copy; same tree in both orders: True; broken links 0
+CR-032 and CR-033 blocks 1+2+3: before the moves: applies, check refuses (FAIL changed since the maps were made: AK-CORE.md), refresh and --record done, moves done; after the moves: applies only as a converted copy; same tree in both orders: True; broken links 0
+CR-034 both patches: before the moves: applies, check OK, moves done; after the moves: applies as written; same tree in both orders: True; broken links 0
+SUMMARY different trees=0
+
+######## Refresh of 2.10 with the decisions only
+base: main + this version + 5fda503 at 5fda503
+$ node docs/change-requests/CR-029-tool.mjs check
+  exit=1
+  | FAIL changed since the maps were made: AK-CORE.md
+  | FAIL changed since the maps were made: AK-CORE-CATALOG.md
+  | FAIL changed since the maps were made: AK-CORE-SRS.md
+  | FAIL changed since the maps were made: AK-CORE-TRD.md
+  | FAIL changed since the maps were made: AK-Core-Master-Implementation-Plan.md
+  | FAIL refused: 5 problem(s), nothing was written
+# CR-029-text.patch: not named by check, not needed
+# CR-029-owner.patch: not named by check, not needed
+# the diff of section 2.6: not named by check, not needed
+$ node docs/change-requests/CR-029-tool.mjs refresh
+  exit=0
+  | {"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":0}
+  | written: CR-029-split-map.tsv, CR-029-base.tsv, the line ranges in 2.4 of the change request
+$ git clone -q . "$W/record"
+  exit=0
+$ node docs/change-requests/CR-029-tool.mjs apply "$W/record" --record
+  exit=0
+  | {"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":54}
+  | base 9ceb1d4cc75aadacdf0240ca9a85b0f3f91c1f15
+  | db646c3 docs(structure): move group entry (CR-029) | 14 files changed, 127 insertions(+), 81 deletions(-)
+  | e5cd3f0 docs(structure): move group agent-kit (CR-029) | 22 files changed, 131 insertions(+), 131 deletions(-)
+  | 9787f6a docs(structure): move group templates (CR-029) | 7 files changed, 10 insertions(+), 10 deletions(-)
+  | c70c8d4 docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
+  | 4fba4d6 docs(structure): move group spec (CR-029) | 13 files changed, 5 insertions(+), 5 deletions(-)
+  | aa77314 docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
+  | moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other
+  | recorded: CR-029-changes.tsv
+$ node docs/change-requests/CR-029-tool.mjs check
+  exit=0
+  | {"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":54}
+  | OK
+$ git diff --stat -- docs/change-requests
+  exit=0
+  | docs/change-requests/CR-029-base.tsv    | 10 +++++-----
+  |  docs/change-requests/CR-029-changes.tsv |  2 +-
+  |  2 files changed, 6 insertions(+), 6 deletions(-)
+$ git -C "$W/record" grep -n -e "prompts/" -e "schemas/" -- tooling .claude .codex .github ":!tooling/patches" | sed -e "s#agent-kit/prompts/##g" -e "s#agent-kit/schemas/##g" | grep -e "prompts/" -e "schemas/"
+  exit=0
+  | tooling/claude/global/agents/independent-reviewer.md:21:If a project ships a findings schema (for example `schemas/review-findings.schema.json`), produce JSON that valida
+  (git grep AK-CORE.md: 20 lines)
+  (old paths left: tooling/claude/global/agents/independent-reviewer.md:21:If a project ships a findings schema (for example `schemas/revie)
+changed counts:
+-agent-kit  AK-CORE-CATALOG.md  23
++agent-kit  AK-CORE-CATALOG.md  24
+SUMMARY failures=0
+
+######## Refresh of 2.10 with one changed line under each patch
+base: main + this version + 5fda503 at 5fda503
+fixture: one changed line under each of the three patches (AK-CORE-TRD.md, AGENTS.md, AK-CORE.md)
+$ node docs/change-requests/CR-029-tool.mjs check
+  exit=1
+  | FAIL the diff of section 2.6 does not apply: error: patch failed: AK-CORE.md:95
+  | FAIL CR-029-text.patch does not apply: error: patch failed: AK-CORE-TRD.md:135
+  | FAIL CR-029-owner.patch does not apply: error: patch failed: AGENTS.md:6
+  | FAIL refused: 3 problem(s), nothing was written
+# CR-029-text.patch
+$ git clone -q . "$W/text"
+  exit=0
+$ git -C "$W/text" apply --reject "$PWD/docs/change-requests/CR-029-text.patch"
+  exit=1
+  | Checking patch AK-CORE-CATALOG.md...
+  | Checking patch AK-CORE-TRD.md...
+  | error: while searching for:
+  | ## 6. Repository layout
+  | Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog
+  | ## 7. Runtime views
+  | error: patch failed: AK-CORE-TRD.md:135
+  | Checking patch AK-Core-Master-Implementation-Plan.md...
+  | Checking patch AK-Core-Master-Prompt.md...
+  | Checking patch agent-kit/README.md...
+  | Checking patch docs/README.md...
+  | Checking patch docs/rd/README.md...
+  | Checking patch docs/spec/README.md...
+  | Checking patch readme.md...
+  | Checking patch tooling/codex/README.md...
+  | Applied patch AK-CORE-CATALOG.md cleanly.
+  | Applying patch AK-CORE-TRD.md with 1 reject...
+  | Rejected hunk #1.
+  | Applied patch AK-Core-Master-Implementation-Plan.md cleanly.
+  | Applied patch AK-Core-Master-Prompt.md cleanly.
+  | Applied patch agent-kit/README.md cleanly.
+  | Applied patch docs/README.md cleanly.
+  | Applied patch docs/rd/README.md cleanly.
+  | Applied patch docs/spec/README.md cleanly.
+  | Applied patch readme.md cleanly.
+  | Applied patch tooling/codex/README.md cleanly.
+  by hand: AK-CORE-TRD.md, 1 rejected hunk; AK-CORE-TRD.md.rej removed
+$ git -C "$W/text" add -N agent-kit/README.md docs/spec/README.md
+  exit=0
+$ git -C "$W/text" diff > docs/change-requests/CR-029-text.patch
+  exit=0
+# CR-029-owner.patch
+$ git clone -q . "$W/owner"
+  exit=0
+$ git -C "$W/owner" apply --reject "$PWD/docs/change-requests/CR-029-owner.patch"
+  exit=1
+  | Checking patch .claude/agents/codex-dispatcher.md...
+  | Checking patch .claude/skills/ak/SKILL.md...
+  | Checking patch AGENTS.md...
+  | error: while searching for:
+  | AK-Core is a governed foundation template. It combines a template repository, an enforced engineering workflow, a reusable kernel of 30 modules for backend, web and mobil
+  | Current state: the specification is written. The pre-stage AK-PREP prepares the repository and the agent setup (state in `ai/prep/`, resume from `ai/prep/HANDOFF.md`). Ev
+  | ## Sources of truth (read the relevant sections, never everything at once)
+  | | File | Owns |
+  | |---|---|
+  | | `readme.md` | Map and getting started |
+  | | `AK-CORE.md` | Normative rules: lifecycle, gates, approval matrix, kernel, architecture, security, testing, agent/tool governance, schemas |
+  | | `AK-CORE-BRS.md` / `-PRD.md` / `-SRS.md` / `-TRD.md` | AK-Core as a product: BG/BR, CAP/FEAT, FR/NFR/ACC, ADRs |
+  | | `AK-CORE-CATALOG.md` | Skills (36 workflow, 266 specialist), tools, MCP servers, agents, hosts |
+  | | `AK-Core-Master-Implementation-Plan.md` | Stages AK0–AK9, weekly tasks `T<week>.<n>`, gates `AK-SPEC` … `AK-1.0` |
+  | | `AK-Core-Master-Prompt.md` | `MP-ORCH` (build orchestrator) and prompts P00–P44 |
+  | | `design/ak-default/` | AK Default design system (tokens, components, foundations, governance, QA). Single source of truth; the Claude design-system artifact is a downst
+  | Precedence: `AK-CORE.md` Part 0.2. If two sources conflict, or a source conflicts with reality, record a CONFLICT (location, evidence, proposed resolution). Never resolve
+  | error: patch failed: AGENTS.md:6
+  | Checking patch CLAUDE.md...
+  | Checking patch tooling/claude/project/agents/codex-dispatcher.md...
+  | Applied patch .claude/agents/codex-dispatcher.md cleanly.
+  | Applied patch .claude/skills/ak/SKILL.md cleanly.
+  | Applying patch AGENTS.md with 1 reject...
+  | Rejected hunk #1.
+  | Hunk #2 applied cleanly.
+  | Applied patch CLAUDE.md cleanly.
+  | Applied patch tooling/claude/project/agents/codex-dispatcher.md cleanly.
+  by hand: AGENTS.md, 1 rejected hunk; AGENTS.md.rej removed
+$ git -C "$W/owner" diff > docs/change-requests/CR-029-owner.patch
+  exit=0
+# the diff of section 2.6
+$ node docs/change-requests/CR-029-tool.mjs diff > "$W/spec.patch"
+  exit=0
+$ git clone -q . "$W/spec"
+  exit=0
+$ git -C "$W/spec" apply --reject "$W/spec.patch"
+  exit=1
+  | Checking patch AK-CORE.md...
+  | error: while searching for:
+  | | `AK-CORE-CATALOG.md` | Registry content: skill IDs, tools, plugins, MCP servers, agent roles, subagents, host adapters — until AK3 passes; from then `catalogs/**` owns
+  | | `AK-Core-Master-Implementation-Plan.md` | Execution sequence, tasks, milestones, progress baseline for building AK-Core |
+  | | `AK-Core-Master-Prompt.md` | Operational prompts; they reference rules here and never restate them in conflicting form |
+  | | `readme.md` | Entry point, navigation, operator onboarding; no normative content |
+  | Precedence when sources disagree (applies to AK-Core itself and to every project):
+  | error: patch failed: AK-CORE.md:95
+  | Hunk #3 succeeded at 326 (offset -2 lines).
+  | Hunk #4 succeeded at 336 (offset -2 lines).
+  | Hunk #5 succeeded at 358 (offset -2 lines).
+  | Hunk #6 succeeded at 366 (offset -2 lines).
+  | Hunk #7 succeeded at 381 (offset -2 lines).
+  | Hunk #8 succeeded at 440 (offset -2 lines).
+  | Hunk #9 succeeded at 2239 (offset -2 lines).
+  | Hunk #10 succeeded at 2337 (offset -2 lines).
+  | Applying patch AK-CORE.md with 1 reject...
+  | Hunk #1 applied cleanly.
+  | Rejected hunk #2.
+  | Hunk #3 applied cleanly.
+  | Hunk #4 applied cleanly.
+  | Hunk #5 applied cleanly.
+  | Hunk #6 applied cleanly.
+  | Hunk #7 applied cleanly.
+  | Hunk #8 applied cleanly.
+  | Hunk #9 applied cleanly.
+  | Hunk #10 applied cleanly.
+  by hand: AK-CORE.md, 1 rejected hunk; AK-CORE.md.rej removed
+$ git -C "$W/spec" diff > "$W/spec-new.patch"
+  exit=0
+$ node docs/change-requests/CR-029-tool.mjs diff "$W/spec-new.patch"
+  exit=0
+$ node docs/change-requests/CR-029-tool.mjs refresh
+  exit=0
+  | {"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":0}
+  | written: CR-029-split-map.tsv, CR-029-base.tsv, the line ranges in 2.4 of the change request
+$ git clone -q . "$W/record"
+  exit=0
+$ node docs/change-requests/CR-029-tool.mjs apply "$W/record" --record
+  exit=0
+  | {"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":54}
+  | base b44ca872be3a5e68006665bee887a90f4ec6a78e
+  | a1f4e66 docs(structure): move group entry (CR-029) | 14 files changed, 127 insertions(+), 81 deletions(-)
+  | d264a5e docs(structure): move group agent-kit (CR-029) | 22 files changed, 131 insertions(+), 131 deletions(-)
+  | 5b68e55 docs(structure): move group templates (CR-029) | 7 files changed, 10 insertions(+), 10 deletions(-)
+  | 04fe441 docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
+  | 84b17cc docs(structure): move group spec (CR-029) | 13 files changed, 5 insertions(+), 5 deletions(-)
+  | d65f707 docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
+  | moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other
+  | recorded: CR-029-changes.tsv
+$ node docs/change-requests/CR-029-tool.mjs check
+  exit=0
+  | {"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":54}
+  | OK
+$ git diff --stat -- docs/change-requests
+  exit=0
+  | docs/change-requests/CR-029-base.tsv                | 10 +++++-----
+  |  docs/change-requests/CR-029-changes.tsv             |  2 +-
+  |  docs/change-requests/CR-029-owner.patch             |  6 +++---
+  |  docs/change-requests/CR-029-repository-structure.md |  6 +++---
+  |  docs/change-requests/CR-029-text.patch              | 10 +++++-----
+  |  5 files changed, 17 insertions(+), 17 deletions(-)
+$ git -C "$W/record" grep -n -e "prompts/" -e "schemas/" -- tooling .claude .codex .github ":!tooling/patches" | sed -e "s#agent-kit/prompts/##g" -e "s#agent-kit/schemas/##g" | grep -e "prompts/" -e "schemas/"
+  exit=0
+  | tooling/claude/global/agents/independent-reviewer.md:21:If a project ships a findings schema (for example `schemas/review-findings.schema.json`), produce JSON that valida
+  (git grep AK-CORE.md: 20 lines)
+  (old paths left: tooling/claude/global/agents/independent-reviewer.md:21:If a project ships a findings schema (for example `schemas/revie)
+changed counts:
+-agent-kit  AK-CORE-CATALOG.md  23
++agent-kit  AK-CORE-CATALOG.md  24
+negative tests on the refreshed branch: exit=0 SUMMARY pass=178 fail=0 (base 551d5c2)
+SUMMARY failures=0
+
+######## Refresh with the new agent tools and the edit of EXACT
+<stdin>:1221: trailing whitespace.
+
+<stdin>:1239: trailing whitespace.
+
+<stdin>:2890: trailing whitespace.
+
+warning: 3 lines add whitespace errors.
+base: main + this version + b8f9668 at b8f9668
+-    ['tooling/agents/README.md', '../../schemas/', '../../agent-kit/schemas/'],
++    ['tooling/agents/selftest/test-offline.sh', '"$TOP/prompts', '"$TOP/agent-kit/prompts'],
++    ['tooling/agents/selftest/test-offline.sh', '"$TOP/schemas', '"$TOP/agent-kit/schemas'],
++    ['tooling/agents/selftest/test-offline.sh', '"$R/prompts', '"$R/agent-kit/prompts'],
++    ['tooling/agents/selftest/test-offline.sh', '"$R/schemas', '"$R/agent-kit/schemas'],
+{"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":0}
+written: CR-029-split-map.tsv, CR-029-base.tsv, the line ranges in 2.4 of the change request
+{"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":54}
+base d38287bb64e1c8ccf2b516164385e0f07ac097b3
+a95072d docs(structure): move group entry (CR-029) | 14 files changed, 127 insertions(+), 81 deletions(-)
+b9f7b32 docs(structure): move group agent-kit (CR-029) | 24 files changed, 135 insertions(+), 135 deletions(-)
+8fce3ab docs(structure): move group templates (CR-029) | 8 files changed, 11 insertions(+), 11 deletions(-)
+1f5b0b6 docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
+19534fb docs(structure): move group spec (CR-029) | 13 files changed, 5 insertions(+), 5 deletions(-)
+545fa15 docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
+moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged
+group	file	replacements
+text	AK-CORE.md	+28 -19
+text	AK-CORE-CATALOG.md	+1 -1
+text	AK-CORE-TRD.md	+1 -1
+text	AK-Core-Master-Implementation-Plan.md	+1 -1
+text	AK-Core-Master-Prompt.md	+3 -3
+text	agent-kit/README.md	+14 -0
+text	docs/README.md	+3 -2
+text	docs/rd/README.md	+32 -32
+text	docs/spec/README.md	+20 -0
+text	readme.md	+14 -12
+text	tooling/codex/README.md	+1 -1
+entry	AK-CORE-BRS.md	2
+entry	AK-CORE-CATALOG.md	1
+entry	AK-CORE-PRD.md	1
+entry	AK-CORE-SRS.md	1
+entry	AK-Core-Master-Implementation-Plan.md	6
+agent-kit	AK-CORE-CATALOG.md	24
+agent-kit	AK-CORE-PRD.md	5
+agent-kit	AK-CORE-SRS.md	16
+agent-kit	AK-CORE-TRD.md	20
+agent-kit	AK-CORE.md	36
+agent-kit	AK-Core-Master-Implementation-Plan.md	11
+agent-kit	AK-Core-Master-Prompt.md	11
+agent-kit	README.md	1
+agent-kit	agent-kit/prompts/21-INDEPENDENT-REVIEW.md	1
+agent-kit	agent-kit/prompts/README.md	1
+agent-kit	agent-kit/schemas/README.md	1
+agent-kit	ai/reviews/README.md	1
+agent-kit	tooling/agents/README.md	3
+agent-kit	tooling/agents/build-prompts.sh	4
+agent-kit	tooling/agents/run-codex-review.sh	3
+agent-kit	tooling/agents/run-unattended.sh	2
+agent-kit	tooling/agents/selftest/run-selftest.sh	2
+agent-kit	tooling/agents/templates/task-brief.md	1
+agent-kit	tooling/agents/unattended-permission.sh	2
+agent-kit	tooling/tests/test-unattended.sh	8
+agent-kit	tooling/validators/ds-codex-audit.sh	1
+agent-kit	tooling/agents/selftest/test-offline.sh	6
+templates	tooling/agent-setup.inventory	2
+templates	tooling/install-agent-setup.sh	2
+templates	tooling/patches/2026-12-22/README.md	1
+templates	tooling/tests/test-agent-setup.sh	1
+templates	tooling/tests/test-update-agent-setup.sh	4
+templates	tooling/validators/check-agent-setup.sh	1
+research	AK-Core-Master-Implementation-Plan.md	10
+research	STATUS.md	5
+research	docs/research/AK-CORE-RD-ROUND2.md	4
+research	docs/research/AK-CORE-RD.md	6
+research	docs/research/RD-R10-page-map-and-design-prompts.md	2
+research	docs/research/RD-R12-ui-first-preview-and-integration.md	3
+research	docs/research/RD-R13-unattended-agent-operation.md	1
+research	docs/research/RD-R18-go-to-market-readiness.md	1
+research	docs/research/RD-R20-performance-engineering-2026.md	3
+research	docs/research/RD-R21-mobile-and-desktop-platforms.md	1
+research	docs/research/RD-R22-multi-model-orchestration.md	3
+research	docs/research/RD-R24-ai-native-problems-code-pass2.md	3
+research	docs/research/RD-R26-self-improving-agent-systems.md	3
+research	docs/research/RD-R27-repository-structure-and-docs-architecture.md	2
+research	docs/research/RD-R28-developer-experience-and-onboarding.md	2
+research	docs/research/RD-R29-backend-complete-before-ui.md	4
+research	docs/research/RD-R6-client-lifecycle-and-proposals.md	3
+research	docs/research/RD-R7-foundational-docs-and-spec-driven-dev.md	1
+research	docs/research/RD-R8-architecture-phase.md	1
+research	docs/research/RD-R9-backend-build-and-verification.md	2
+spec	tooling/agents/build-prompts.sh	1
+spec	tooling/agents/run-unattended.sh	1
+spec	STATUS.md	1
+spec	tooling/tests/test-unattended.sh	1
+recorded: CR-029-changes.tsv
+{"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":54}
+OK
+ docs/change-requests/CR-029-base.tsv    | 12 ++++++------
+ docs/change-requests/CR-029-changes.tsv |  7 +++++--
+ docs/change-requests/CR-029-tool.mjs    |  5 ++++-
+ 3 files changed, 15 insertions(+), 9 deletions(-)
+-agent-kit	AK-CORE-CATALOG.md	23
++agent-kit	AK-CORE-CATALOG.md	24
+-agent-kit	tooling/agents/README.md	2
++agent-kit	tooling/agents/README.md	3
++agent-kit	tooling/agents/templates/task-brief.md	1
++agent-kit	tooling/agents/selftest/test-offline.sh	6
++templates	tooling/patches/2026-12-22/README.md	1
+spec	tooling/tests/test-unattended.sh	1
+the changed files equal CR-029-changes.tsv
+owner patch applied
+## old paths that are left in scripts and live tooling text
+tooling/claude/global/agents/independent-reviewer.md:23:If the request asks for JSON, or the project ships a findings schema (for example `schemas/review-findings.schema.json`),
+tooling/agents/selftest/test-offline.sh exit=0 | 0 FAIL | test-offline: 56 passed, 0 failed
+tooling/tests/test-unattended.sh exit=0 | 0 FAIL | SUMMARY steps=123 pass=123 fail=0
+.claude/hooks/tests/test-hooks.sh exit=0 | 0 FAIL | hook tests: 207 passed, 0 failed
+{"files":343,"links":282,"brokenLinks":0,"idsDefined":643,"idReferences":4688,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3628,"backtickPathsMissing":1677}
+exit=0
+
+######## The same with a newer commit of the agent tools
+<stdin>:2116: trailing whitespace.
+
+warning: 1 line adds whitespace errors.
+base: main + this version + 9f6250b at 9f6250b
+-    ['tooling/agents/README.md', '../../schemas/', '../../agent-kit/schemas/'],
++    ['tooling/agents/selftest/test-offline.sh', '"$TOP/prompts', '"$TOP/agent-kit/prompts'],
++    ['tooling/agents/selftest/test-offline.sh', '"$TOP/schemas', '"$TOP/agent-kit/schemas'],
++    ['tooling/agents/selftest/test-offline.sh', '"$R/prompts', '"$R/agent-kit/prompts'],
++    ['tooling/agents/selftest/test-offline.sh', '"$R/schemas', '"$R/agent-kit/schemas'],
+{"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":0}
+written: CR-029-split-map.tsv, CR-029-base.tsv, the line ranges in 2.4 of the change request
+{"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":54}
+base 5fb8ee404c620ad03b566ecf1f1ccc91b440e309
+b3b6f69 docs(structure): move group entry (CR-029) | 14 files changed, 127 insertions(+), 81 deletions(-)
+3db38b1 docs(structure): move group agent-kit (CR-029) | 24 files changed, 136 insertions(+), 136 deletions(-)
+897d224 docs(structure): move group templates (CR-029) | 8 files changed, 11 insertions(+), 11 deletions(-)
+dfbb5cb docs(structure): move group research (CR-029) | 38 files changed, 54 insertions(+), 54 deletions(-)
+ae8021e docs(structure): move group spec (CR-029) | 13 files changed, 5 insertions(+), 5 deletions(-)
+35a16d1 docs(structure): split AK-CORE.md by Part (CR-029) | 38 files changed, 3423 insertions(+), 3460 deletions(-)
+moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged
+group	file	replacements
+text	AK-CORE.md	+28 -19
+text	AK-CORE-CATALOG.md	+1 -1
+text	AK-CORE-TRD.md	+1 -1
+text	AK-Core-Master-Implementation-Plan.md	+1 -1
+text	AK-Core-Master-Prompt.md	+3 -3
+text	agent-kit/README.md	+14 -0
+text	docs/README.md	+3 -2
+text	docs/rd/README.md	+32 -32
+text	docs/spec/README.md	+20 -0
+text	readme.md	+14 -12
+text	tooling/codex/README.md	+1 -1
+entry	AK-CORE-BRS.md	2
+entry	AK-CORE-CATALOG.md	1
+entry	AK-CORE-PRD.md	1
+entry	AK-CORE-SRS.md	1
+entry	AK-Core-Master-Implementation-Plan.md	6
+agent-kit	AK-CORE-CATALOG.md	23
+agent-kit	AK-CORE-PRD.md	5
+agent-kit	AK-CORE-SRS.md	16
+agent-kit	AK-CORE-TRD.md	20
+agent-kit	AK-CORE.md	36
+agent-kit	AK-Core-Master-Implementation-Plan.md	11
+agent-kit	AK-Core-Master-Prompt.md	11
+agent-kit	README.md	1
+agent-kit	agent-kit/prompts/21-INDEPENDENT-REVIEW.md	1
+agent-kit	agent-kit/prompts/README.md	1
+agent-kit	agent-kit/schemas/README.md	1
+agent-kit	ai/reviews/README.md	1
+agent-kit	tooling/agents/README.md	3
+agent-kit	tooling/agents/build-prompts.sh	4
+agent-kit	tooling/agents/run-codex-review.sh	3
+agent-kit	tooling/agents/run-unattended.sh	2
+agent-kit	tooling/agents/selftest/run-selftest.sh	2
+agent-kit	tooling/agents/selftest/test-offline.sh	9
+agent-kit	tooling/agents/templates/task-brief.md	1
+agent-kit	tooling/agents/unattended-permission.sh	2
+agent-kit	tooling/tests/test-unattended.sh	8
+agent-kit	tooling/validators/ds-codex-audit.sh	1
+templates	tooling/agent-setup.inventory	2
+templates	tooling/install-agent-setup.sh	2
+templates	tooling/patches/2026-12-22/README.md	1
+templates	tooling/tests/test-agent-setup.sh	1
+templates	tooling/tests/test-update-agent-setup.sh	4
+templates	tooling/validators/check-agent-setup.sh	1
+research	AK-Core-Master-Implementation-Plan.md	10
+research	STATUS.md	5
+research	docs/research/AK-CORE-RD-ROUND2.md	4
+research	docs/research/AK-CORE-RD.md	6
+research	docs/research/RD-R10-page-map-and-design-prompts.md	2
+research	docs/research/RD-R12-ui-first-preview-and-integration.md	3
+research	docs/research/RD-R13-unattended-agent-operation.md	1
+research	docs/research/RD-R18-go-to-market-readiness.md	1
+research	docs/research/RD-R20-performance-engineering-2026.md	3
+research	docs/research/RD-R21-mobile-and-desktop-platforms.md	1
+research	docs/research/RD-R22-multi-model-orchestration.md	3
+research	docs/research/RD-R24-ai-native-problems-code-pass2.md	3
+research	docs/research/RD-R26-self-improving-agent-systems.md	3
+research	docs/research/RD-R27-repository-structure-and-docs-architecture.md	2
+research	docs/research/RD-R28-developer-experience-and-onboarding.md	2
+research	docs/research/RD-R29-backend-complete-before-ui.md	4
+research	docs/research/RD-R6-client-lifecycle-and-proposals.md	3
+research	docs/research/RD-R7-foundational-docs-and-spec-driven-dev.md	1
+research	docs/research/RD-R8-architecture-phase.md	1
+research	docs/research/RD-R9-backend-build-and-verification.md	2
+spec	tooling/agents/build-prompts.sh	1
+spec	tooling/agents/run-unattended.sh	1
+spec	STATUS.md	1
+spec	tooling/tests/test-unattended.sh	1
+recorded: CR-029-changes.tsv
+{"moves":52,"groups":{"entry":1,"agent-kit":5,"templates":2,"research":36,"spec":8},"pieces":38,"largestLines":282,"pinned":54}
+OK
+ docs/change-requests/CR-029-base.tsv    | 2 +-
+ docs/change-requests/CR-029-changes.tsv | 5 ++++-
+ docs/change-requests/CR-029-tool.mjs    | 5 ++++-
+ 3 files changed, 9 insertions(+), 3 deletions(-)
+-agent-kit	tooling/agents/README.md	2
++agent-kit	tooling/agents/README.md	3
++agent-kit	tooling/agents/selftest/test-offline.sh	9
++agent-kit	tooling/agents/templates/task-brief.md	1
++templates	tooling/patches/2026-12-22/README.md	1
+spec	tooling/tests/test-unattended.sh	1
+the changed files equal CR-029-changes.tsv
+owner patch applied
+## old paths that are left in scripts and live tooling text
+tooling/claude/global/agents/independent-reviewer.md:23:If the request asks for JSON, or the project ships a findings schema (for example `schemas/review-findings.schema.json`),
+tooling/agents/selftest/test-offline.sh exit=0 | 0 FAIL | test-offline: 117 passed, 0 failed
+tooling/tests/test-unattended.sh exit=0 | 0 FAIL | SUMMARY steps=123 pass=123 fail=0
+.claude/hooks/tests/test-hooks.sh exit=0 | 0 FAIL | hook tests: 207 passed, 0 failed
+{"files":341,"links":281,"brokenLinks":0,"idsDefined":642,"idReferences":4554,"unresolvedIdReferences":157,"exampleReferencesExempted":11,"unresolvedIds":41,"backtickPaths":3567,"backtickPathsMissing":1672}
+exit=0

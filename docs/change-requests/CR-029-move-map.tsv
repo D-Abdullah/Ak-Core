@@ -43,6 +43,7 @@ docs/rd/research/RD-R6-client-lifecycle-and-proposals.md	docs/research/RD-R6-cli
 docs/rd/research/RD-R7-foundational-docs-and-spec-driven-dev.md	docs/research/RD-R7-foundational-docs-and-spec-driven-dev.md	research	One research location with an index (D-RD-369)
 docs/rd/research/RD-R8-architecture-phase.md	docs/research/RD-R8-architecture-phase.md	research	One research location with an index (D-RD-369)
 docs/rd/research/RD-R9-backend-build-and-verification.md	docs/research/RD-R9-backend-build-and-verification.md	research	One research location with an index (D-RD-369)
+AK-CORE.md	docs/spec/AK-CORE.md	spec	Index beside the other documents (owner decision 2026-12-22); the split then cuts it there
 AK-CORE-BRS.md	docs/spec/AK-CORE-BRS.md	spec	Specification set in one folder (D-RD-365)
 AK-CORE-CATALOG.md	docs/spec/AK-CORE-CATALOG.md	spec	Specification set in one folder (D-RD-365)
 AK-CORE-PRD.md	docs/spec/AK-CORE-PRD.md	spec	Specification set in one folder (D-RD-365)

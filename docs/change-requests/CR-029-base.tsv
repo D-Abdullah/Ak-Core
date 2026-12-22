@@ -43,6 +43,7 @@ docs/rd/research/RD-R6-client-lifecycle-and-proposals.md	5951495a12e3b03a76ddfdd
 docs/rd/research/RD-R7-foundational-docs-and-spec-driven-dev.md	03c7c83486212a65ea60e406e80a4f904a77c54a
 docs/rd/research/RD-R8-architecture-phase.md	111736ce759d7ef21ee7f22593fce738cea2ce47
 docs/rd/research/RD-R9-backend-build-and-verification.md	3457819511d497c8cf9509a792bc436c5783b7a3
+AK-CORE.md	e993240223ce4663dd03e18a7f13b50c91522c18
 AK-CORE-BRS.md	d6ac6bf81b87fec4bbd4c237f6ee039662f7878d
 AK-CORE-CATALOG.md	3e9efeafaba4111266d6238051aae86590c82a17
 AK-CORE-PRD.md	691b7bad1a29303e144c0e2ef72c85034aefb2c6
@@ -50,5 +51,5 @@ AK-CORE-SRS.md	d8d895b1c17e1c2ad1376c2b1d5412c21ec16538
 AK-CORE-TRD.md	ed39543b53f02613fc3d030aa51f7bfc5069f746
 AK-Core-Master-Implementation-Plan.md	fb62ca20ea564cff50ae4115ae9878bc430c695d
 AK-Core-Master-Prompt.md	74329f21ac1b4826b2cf6548e7c30ba02b425231
-AK-CORE.md	e993240223ce4663dd03e18a7f13b50c91522c18
 tooling/agents/build-prompts.sh	a696d2a34dcb8eb1b28fb51d5b80a5f790d831c3
+tooling/validators/check-references.mjs	2b2e9dbe048711604e67f6880d83c1b76278e5fd

@@ -12,7 +12,7 @@ index 3e9efea..540d33a 100644
          └──► .agents/skills/<id>/        (Codex; Grok Build/OpenCode/Kilo when enabled)
  ```
 diff --git a/AK-CORE-TRD.md b/AK-CORE-TRD.md
-index ed39543..0646024 100644
+index ed39543..bb9084a 100644
 --- a/AK-CORE-TRD.md
 +++ b/AK-CORE-TRD.md
 @@ -135,7 +135,7 @@ Module map:
@@ -20,7 +20,7 @@ index ed39543..0646024 100644
  ## 6. Repository layout
  
 -Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog human view, plan, master prompt) from a project copy, keeps `AK-CORE.md` as `docs/00-ak-core/AK-CORE.md`, keeps `skills/`, `catalogs/` and generated host projections, renames `sandbox-*` apps to `api, worker, web, admin, mobile`, and clears sandbox domain code.
-+Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog human view, plan, master prompt) from a project copy, joins the index `AK-CORE.md` (header and table of contents, its links changed back to links to the headings) and the files of `docs/spec/core/` in the order of the index into one whole document `docs/00-ak-core/AK-CORE.md`, removes `docs/research/` and `docs/handoffs/`, keeps `skills/`, `catalogs/` and generated host projections, renames `sandbox-*` apps to `api, worker, web, admin, mobile`, and clears sandbox domain code.
++Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog human view, plan, master prompt) from a project copy, joins the index `docs/spec/AK-CORE.md` (header and table of contents, its links changed back to links to the headings) and the files of `docs/spec/core/` in the order of the index into one whole document `docs/00-ak-core/AK-CORE.md`, removes `docs/research/` and `docs/handoffs/`, keeps `skills/`, `catalogs/` and generated host projections, renames `sandbox-*` apps to `api, worker, web, admin, mobile`, and clears sandbox domain code.
  
  ## 7. Runtime views
  
@@ -38,7 +38,7 @@ index fb62ca2..58fb532 100644
  | D0.7 | Open VS Code in the folder, start Claude Code and run the owner's AK-PREP prompt (`docs/handoffs/PROMPT-claude-code-AK-PREP.md`); after AK-PREP closes, paste `MP-ORCH` from `AK-Core-Master-Prompt.md` | AK-PREP closed (`ai/prep/HANDOFF.md`), then AK0 begins |
  
 diff --git a/AK-Core-Master-Prompt.md b/AK-Core-Master-Prompt.md
-index 74329f2..c5ef360 100644
+index 74329f2..062ebd1 100644
 --- a/AK-Core-Master-Prompt.md
 +++ b/AK-Core-Master-Prompt.md
 @@ -25,7 +25,7 @@
@@ -46,7 +46,7 @@ index 74329f2..c5ef360 100644
  
  1. Complete Day 0 of the plan (subscriptions signed in, GitHub template repository, staging VPS later, sandbox accounts, Claude Design exports saved before 14 Dec 2026).
 -2. Put the nine canonical files in an empty folder `ak-core/`: `readme.md`, `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`.
-+2. Clone the repository. The nine canonical documents are at the places that `AK-CORE.md` 3.1 names: `README.md` and the index `AK-CORE.md` in the root, its Parts in `docs/spec/core/`, and in `docs/spec/`: `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`.
++2. Clone the repository. The nine canonical documents are at the places that `AK-CORE.md` 3.1 names: `README.md` in the root, and in `docs/spec/`: the index `AK-CORE.md` (its Parts are in `docs/spec/core/`), `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`.
  3. Open the folder in VS Code, start Claude Code, and paste **everything inside the MP-ORCH box** (Part B) as your first message.
  4. The same prompt resumes work in any later session (or type `/ak` once that skill exists). Claude Code reads its state files and continues from where it stopped.
  5. Project prompts (Part E) are generated into `prompts/<ID>-<NAME>.md`: P21 in AK3 (T3.6, needed by the review adapter), the rest in AK4 (T5.6); they are copied into every project; in a project, `/ak` selects them by workflow state.
@@ -56,7 +56,7 @@ index 74329f2..c5ef360 100644
  
 -SOURCE OF TRUTH (in this folder; read through subagents, never load everything into one context)
 -- readme.md ........................... entry point and document map
-+SOURCE OF TRUTH (read through subagents, never load everything into one context; README.md and the index AK-CORE.md are in the root, its Parts in docs/spec/core/, the rest in docs/spec/)
++SOURCE OF TRUTH (read through subagents, never load everything into one context; README.md is in the root, the rest in docs/spec/; AK-CORE.md there is the index, its Parts are in docs/spec/core/)
 +- README.md ........................... entry point and document map
  - AK-CORE.md .......................... normative rules (lifecycle, gates, contracts, agent/tool governance, schemas)
  - AK-CORE-BRS/-PRD/-SRS/-TRD.md ....... AK-Core as a product: goals, scope, requirements, architecture
@@ -82,7 +82,7 @@ index 0000000..afcc422
 +
 +**Does not belong here:** gate definitions (later under governance/), scripts (`tooling/`), the design system (`design/`).
 diff --git a/docs/README.md b/docs/README.md
-index 75ee6b7..9a57408 100644
+index 75ee6b7..eba3e8c 100644
 --- a/docs/README.md
 +++ b/docs/README.md
 @@ -2,14 +2,15 @@
@@ -95,7 +95,7 @@ index 75ee6b7..9a57408 100644
  
  | Path | Content | Normative |
  |---|---|---|
-+| [spec/](spec/README.md) | The specification. The Parts of `AK-CORE.md` are in `spec/core/` | Yes |
++| [spec/](spec/README.md) | The specification, with the index `AK-CORE.md`. Its Parts are in `spec/core/` | Yes |
  | [change-requests/](change-requests/README.md) | One file per change of the specification, the plan or the process; `INDEX.md` lists them | Only after the owner approves, and then through the changed document |
  | `adr/` | Architecture decision records (`AK-CORE.md` Part 0.2). Four drafts so far: [ADR-0022](adr/ADR-0022-ak-default-typefaces.md), [ADR-0023](adr/ADR-0023-ak-default-motion-and-chart-tokens.md), [ADR-0024](adr/ADR-0024-ak-default-chart-library.md) and [ADR-0025](adr/ADR-0025-isolated-environment-for-unattended-runs.md) | Only with the status `accepted` |
 -| [rd/](rd/README.md) | Research and the R&D decisions `D-RD-nnn` | No, `PROPOSED` |
@@ -189,20 +189,21 @@ index 113bdbb..0e9722a 100644
  (the specification), change requests (`docs/change-requests/`), client research.
 diff --git a/docs/spec/README.md b/docs/spec/README.md
 new file mode 100644
-index 0000000..54a1f92
+index 0000000..43b8c0d
 --- /dev/null
 +++ b/docs/spec/README.md
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,20 @@
 +# `docs/spec/` — the specification
 +
 +| | |
 +|---|---|
-+| Purpose | The canonical documents of AK-Core, except the entry file `README.md` and the index `AK-CORE.md` in the repository root |
++| Purpose | The canonical documents of AK-Core, except the entry file `README.md` in the repository root |
 +| Owner | The owner approves every change; it arrives through a change request (`docs/change-requests/`) |
 +
 +| Path | Content |
 +|---|---|
-+| [core/](core/) | `AK-CORE.md`, one file per Part and Appendix. Start at the index [`AK-CORE.md`](../../AK-CORE.md) |
++| [`AK-CORE.md`](AK-CORE.md) | The operating specification: header and table of contents. Start here |
++| [core/](core/) | The text of `AK-CORE.md`, one file per Part and Appendix |
 +| `AK-CORE-BRS.md`, `-PRD.md`, `-SRS.md`, `-TRD.md` | AK-Core as a product: goals, scope, requirements, architecture |
 +| `AK-CORE-CATALOG.md` | Skills, tools, plugins, MCP servers, agents, hosts |
 +| `AK-Core-Master-Implementation-Plan.md` | Order of work, stages, tasks, gates |
@@ -213,7 +214,7 @@ index 0000000..54a1f92
 +
 +**Does not belong here:** research, state, evidence, documents of a client project.
 diff --git a/readme.md b/readme.md
-index cb131fc..cf9dc1c 100644
+index cb131fc..e2ee3eb 100644
 --- a/readme.md
 +++ b/readme.md
 @@ -14,26 +14,26 @@
@@ -235,7 +236,7 @@ index cb131fc..cf9dc1c 100644
 -| 8 | `AK-Core-Master-Implementation-Plan.md` | What to do, week by week | Stages AK0–AK9, tasks `T<week>.<n>`, gates, milestones, risks |
 -| 9 | `AK-Core-Master-Prompt.md` | What to paste into Claude Code | `MP-ORCH` (build AK-Core) and project prompts P00–P44 |
 +| 1 | `README.md` | Orientation (this file) | Entry point, map, getting started |
-+| 2 | [`AK-CORE.md`](AK-CORE.md): index; one file per Part in `docs/spec/core/` | The rules | Lifecycle, workflow states, gates, approval matrix, kernel modules, architecture rules, design pipeline, security, testing, agent and tool governance, schemas |
++| 2 | [`docs/spec/AK-CORE.md`](docs/spec/AK-CORE.md): index; one file per Part in `docs/spec/core/` | The rules | Lifecycle, workflow states, gates, approval matrix, kernel modules, architecture rules, design pipeline, security, testing, agent and tool governance, schemas |
 +| 3 | [`docs/spec/AK-CORE-BRS.md`](docs/spec/AK-CORE-BRS.md) | Why AK-Core exists | Business goals BG, business rules BR, constraints, assumptions, risks |
 +| 4 | [`docs/spec/AK-CORE-PRD.md`](docs/spec/AK-CORE-PRD.md) | What AK-Core offers | Capabilities CAP, features FEAT, personas, journeys, acceptance |
 +| 5 | [`docs/spec/AK-CORE-SRS.md`](docs/spec/AK-CORE-SRS.md) | What exactly must work | FR, NFR, DR, IR, SEC, AIS, ACC with priorities and verification |

@@ -1,5 +1,5 @@
 group	file	replacements
-text	AK-CORE.md	+29 -19
+text	AK-CORE.md	+28 -19
 text	AK-CORE-CATALOG.md	+1 -1
 text	AK-CORE-TRD.md	+1 -1
 text	AK-Core-Master-Implementation-Plan.md	+1 -1
@@ -7,7 +7,7 @@ text	AK-Core-Master-Prompt.md	+3 -3
 text	agent-kit/README.md	+14 -0
 text	docs/README.md	+3 -2
 text	docs/rd/README.md	+32 -32
-text	docs/spec/README.md	+19 -0
+text	docs/spec/README.md	+20 -0
 text	readme.md	+14 -12
 text	tooling/codex/README.md	+1 -1
 entry	AK-CORE-BRS.md	2
@@ -63,3 +63,4 @@ research	docs/research/RD-R9-backend-build-and-verification.md	2
 spec	tooling/agents/build-prompts.sh	1
 spec	tooling/agents/run-unattended.sh	1
 spec	STATUS.md	1
+spec	tooling/tests/test-unattended.sh	1
