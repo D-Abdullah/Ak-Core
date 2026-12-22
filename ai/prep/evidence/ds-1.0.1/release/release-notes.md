@@ -18,11 +18,18 @@ cards in four modes and both writing directions. The result is in `ai/prep/evide
 
 ## Known limits
 
+- **Very low screens (PRB-DS-266, a major accessibility limit, open until 2.0).** On a screen of 320 × 256 px (1280 × 1024 at 400% zoom), the
+  start or the end of a menu, listbox, popover, calendar, filter panel or sheet with the `popover` attribute can be out of reach, and a menu
+  can be wider than the screen. With text at 200% on such a screen, the command palette shows only 8 px of its results and, in Arabic, cuts
+  its last key hint. A dialog, side panel or drawer can cut the last line of a long text. Details and what helps: `governance/migration.md`.
+- An Angular link with a click handler that is clicked before the page has hydrated does not open until the page is loaded again
+  (`platforms/README.md`, rule 3).
 - Not done yet: the checks on real devices and with the screen readers VoiceOver and TalkBack, APCA contrast, and
   templates per product type (K-08).
 - The samples keep generic invoices and prices on purpose (K-05).
 
-The complete list is in `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md`, the changelog in `governance/governance.md`.
+The changelog with all known limits of this version is in `governance/governance.md`. `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` is the list of
+the issues of 1.0.0 and what became of each.
 
 ## Files
 
