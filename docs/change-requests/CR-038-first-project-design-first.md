@@ -53,7 +53,7 @@ index 4871463..6b19cd1 100644
 +++ b/AK-CORE.md
 @@ -284,2 +284,3 @@ Rules:
  - Design may begin before `BACKEND_VERIFIED` because it depends on the frozen data model, the PRD journeys and the draft API catalog — not on finished code. If a design needs an API change, it becomes a change request (P20), never a silent contract edit.
-+- **Exception for one project, the first client project (CR-038).** It is valid only while the owner's decision log holds an open entry that assigns it to that project. The order is then fixed: (1) the client approves the features; (2) Page Map and three home page styles; (3) the client picks one style; (4) the full UI/UX as clearly marked HTML prototypes with mock data, each page with a field list; (5) the client reviews all of it, and the changes go into the PRD and SRS; (6) only then the backend starts, with data modeling. Steps 2 to 5 run before `DATA_FROZEN` and are not the approval of the product. No production UI code is written before `BACKEND_REVIEWED` and `DESIGN_APPROVED`. After `BACKEND_REVIEWED` every page is compared with the finished API; `DESIGN_APPROVED` needs that comparison with no difference open: the design is corrected, or a change request (P20) is decided. The first entry uses the exception up. Every other project shows its client no page of the product before the whole backend is verified (D-RD-163); a client demo there shows the generic AK Default showcase only (D-RD-403).
++- **Exception for one project, the first client project (CR-038).** It is valid only while the owner's decision log holds an open entry that assigns it to that project. The order is then fixed: (1) the client approves the features; (2) Page Map and three home page styles; (3) the client picks one style; (4) the full UI/UX as clearly marked HTML prototypes with mock data, each page with a field list; (5) the client reviews all of it, and the changes go into the PRD and SRS; (6) only then the backend starts, with data modeling. Steps 2 to 5 run before `DATA_FROZEN` and are not the approval of the product. No production UI code is written before `BACKEND_REVIEWED` and `DESIGN_APPROVED`. After `BACKEND_REVIEWED` every page is compared with the finished API; `DESIGN_APPROVED` needs that comparison with no difference open: the design is corrected, or a change request (P20) is decided. The first entry uses the exception up. Every project without an open entry, also this one before its entry or after a rollback, shows its client no page of the product before the whole backend is verified (D-RD-163). Until then a client demo shows the generic AK Default showcase only (D-RD-403), also under the BR-02 exception in the next rule.
  - `FRONTEND_PLAN` requires both `BACKEND_REVIEWED` (main track) and `DESIGN_APPROVED` (design track). Static, clearly-marked non-production prototypes for client demos are allowed at any time (BR-02 exception).
 ```
 
@@ -61,11 +61,11 @@ The register row of D-RD-163 gets no edit; CR-RD-07 cites this request when it w
 
 **How it fits with the other rules.** Three texts speak about early design today, and they do not say the same:
 
-| Text | Says today | In the project with the exception | In every other project |
+| Text | Says today | In the project with an open entry | In every project without one |
 |---|---|---|---|
 | `AK-CORE.md` 2.2 and `AGENTS.md` rule 1 | The design track starts at `DATA_FROZEN` | Steps 2 to 5 run before it | No change by this request. CR-RD-07 moves the start to the backend gate (CONFLICT-RD-12) |
 | D-RD-163, `PROPOSED` | No UI for the client before the whole backend is verified | Does not apply to steps 2 to 5 | Stays |
-| `AK-CORE.md` 2.2, "prototypes for client demos are allowed at any time" | Demos at any time | Not needed, the exception covers it | A demo shows the generic AK Default showcase and no page of the project (D-RD-403, CONFLICT-RD-30). The last sentence of the new rule says so, because the sentence on demos would otherwise be a way around D-RD-163 |
+| `AK-CORE.md` 2.2, "prototypes for client demos are allowed at any time" | Demos at any time | Not needed, the exception covers it | A demo shows the generic AK Default showcase and no page of the project (D-RD-403, CONFLICT-RD-30). The end of the new rule says so, because the sentence on demos would otherwise be a way around D-RD-163 |
 
 `AGENTS.md` is a protected file, so no agent edits it. If the owner approves this request, the agent prepares a patch that he applies. Proposed sentence at the end of rule 1:
 
@@ -88,7 +88,7 @@ The register row of D-RD-163 gets no edit; CR-RD-07 cites this request when it w
 | The review never ends | Two rounds; a third is a scope decision of the owner |
 | The exception becomes a habit, or two projects call themselves the first | Limit 1: no entry of the owner, no exception |
 
-**One point to know before approving:** D-RD-163 and D-RD-403 are `PROPOSED` in the register. The last sentence of the new rule puts these two into force for all other projects now, before CR-RD-07. That follows the owner's words "the rule stays for every other project". CR-RD-07 can still write them out in full.
+**One point to know before approving:** D-RD-163 and D-RD-403 are `PROPOSED` in the register, and the end of the new rule puts both into force before CR-RD-07. For D-RD-163 that follows the owner's words "the rule stays for every other project". The limit on demos (D-RD-403) is a proposal of the agent and needs the owner's approval: without it the sentence on demos stays open as a way around the rule. It ends for a project when its backend is verified. CR-RD-07 can still write both out in full.
 
 Rollback: the owner closes the entry and the project goes back to the normal order; finished designs stay as input. The exception stays used up.
 
@@ -106,4 +106,4 @@ After the diff is applied: `node tooling/validators/check-references.mjs` report
 
 ## 9. Decision asked from the owner
 
-1. Approve the exception for the first client project? **a** (recommended) · b · c · no exception
+1. Approve the exception for the first client project, with the limit on client demos in all other projects (section 6)? **a** (recommended) · b · c · no exception
