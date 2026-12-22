@@ -70,10 +70,10 @@ A rule with three or more conditions gets a small decision table instead of a lo
 | BR2 | Is a missing baseline an open question, not a guess? | Reviewer |
 | BR3 | Does every `BR` show the last allowed and the first forbidden case? | Reviewer |
 | BR4 | Does every `BR` name its exception and who may use it? | Reviewer |
-| BR5 | Do any two rules give different answers for the same case? If yes, which one wins? | Reviewer |
+| BR5 | Does every pair of rules that can meet in one case either give the same answer or have a written winner? | Reviewer |
 | BR6 | Does every rule about time name the day, the hour and the time zone? | Reviewer |
 | BR7 | Does every legal line name the law and the person who confirms it? | Owner |
-| BR8 | Is the text free of screens, buttons, tables and product names? | Reviewer |
+| BR8 | Is the text free of screens, buttons, database tables and names of technical products? | Reviewer |
 | BR9 | Does every `CP` of the client file appear? | Reviewer |
 | BR10 | Is each kind of personal data listed with how long it is kept? | Reviewer |
 | BR11 | Does every stakeholder with a decision right know about it? | Owner |

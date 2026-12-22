@@ -20,7 +20,7 @@ API runs in more than one process, so a lock inside one process is not enough.
 | Driver | From | Weight |
 |---|---|---|
 | Right under every order of events | FR-003 | 40 |
-| Simple to build and run | BG-02 (small team, small product) | 25 |
+| Simple to build and run | CON-01 (opening on 3 May 2027 leaves no time for extra infrastructure) | 25 |
 | Clear answer for the member who lost | FR-003 | 15 |
 | Can be tested with a real database | TST-03 | 10 |
 | Easy to change the rule later | BR-03 may change | 10 |
@@ -68,6 +68,8 @@ The statement above has not been run in this sample: NOT RUN.
 - Bad: a change of the rule needs a migration. The error comes from the database and must be translated.
 - Risk: a later developer changes the days of an item without thinking of the rule; the write then fails,
   which is loud and safe.
+- Needs: held_days holds what is really blocked. An early return shortens it in the same transaction; the agreed due day has
+  its own column (TRD, section 7).
 - Not solved: a tool that is still out after its due day. The plan says free, the shelf is empty. FR-007 covers it.
 - Cost of undoing it: low. Drop the constraint and take option B; no data changes.
 

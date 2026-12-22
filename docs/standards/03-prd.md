@@ -25,7 +25,7 @@ The 19 sections are those of `AK-CORE.md` 5.5, after the decision brief. **L** m
 | 6 | Journeys **L** | `JRN` as step tables with a failure path and an abuse case | Section 4 below |
 | 7 | Features **L** | `CAP` with their `FEAT` rows | Section 5 below |
 | 8 | Platforms **L** | Which of the six profiles are used (D-RD-121), and a table feature × platform: full, reduced, none | Every "reduced" and "none" has a reason |
-| 9 | Structure of the product | Navigation tree for each platform, at most two levels unless a reason is given | Every screen a journey needs is in a tree |
+| 9 | Structure of the product **L** | Navigation tree for each platform, at most two levels unless a reason is given | Every screen a journey needs is in a tree |
 | 10 | Roles | Table role × feature: see, do, own only, none | No empty cell |
 | 11 | Experience rules | `UX`: tone, motion level (calm, balanced, expressive), density, recovery from errors, right-to-left | Each rule can be seen in a design |
 | 12 | Content and languages | Who writes what, in which language, by when | Every page has a content owner |

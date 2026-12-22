@@ -74,7 +74,7 @@ The 21 sections are those of `AK-CORE.md` 5.7, after the decision brief. **L** m
 | TR7 | Do the budgets add up to the `NFR`? | Reviewer |
 | TR8 | Does every one-way door have an accepted ADR? | Reviewer |
 | TR9 | Is every version exact, with source and date? | Reviewer |
-| TR10 | Is there a tested way back for release and data? If not tested yet, does it say so? | Reviewer |
+| TR10 | Does each way back, for release and for data, name its last successful test, or say `NOT RUN` with a planned date? | Reviewer |
 | TR11 | Are secrets named and never shown? | Reviewer |
 | TR12 | Could a builder start with the first module without asking? | Reviewer who did not write it |
 

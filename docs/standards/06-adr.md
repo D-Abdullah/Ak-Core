@@ -56,7 +56,7 @@ Rejected proposals stay in the folder with the status `deprecated` and the reaso
 
 ## 5. Who decides
 
-An agent writes the draft with the status `proposed`. Only the owner accepts it. The kernel's own ADRs are already accepted; a project records only differences (D-RD-089).
+An agent writes the draft with the status `proposed`. Only the owner accepts it. A project does not repeat a kernel ADR that the owner has accepted; it records only differences. This inheritance is the proposal D-RD-089. A kernel ADR without a recorded acceptance is not inherited and counts as open.
 
 ## 6. Quality checklist
 

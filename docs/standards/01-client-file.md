@@ -32,8 +32,8 @@ The order may change. A section may be left out only where the table allows it.
 | 14 | Scope options | Three options side by side, one recommended (D-RD-075) | The difference is visible in one table |
 | 15 | What we need from you | Item, person at the client, date, effect if late | Every item has a date |
 | 16 | Scope and warranty | Included, not included, later by separate agreement; 30 days of fixes for defects (D-RD-076) | "Not included" names what a reader could expect by mistake |
-| 17 | Acceptance summary | One page: what must work at handover, exclusions, client duties, how acceptance happens | Each line cites its `CP` |
-| 18 | Signatures | Names, roles, date, chosen option | Empty until people sign |
+| 17 | Acceptance summary | One page: what must work at handover, exclusions, client duties, how acceptance happens | Each numbered promise cites its `CP`; exclusions, duties and the way of acceptance need none |
+| 18 | Signatures | Names, roles, date, chosen option | Names and dates are empty until people sign. If the client wants another option than the recommended one, the file is issued again for that option first |
 
 ## 3. Required IDs
 
@@ -55,7 +55,7 @@ In the version for the client the ID is small print at the end of the row. No ot
 | If the client asks how the work is produced | The owner gives a short, truthful answer. Before signature the intake asks whether the client's contract limits development tools | D-RD-428 |
 | AI features of the product | Named and described fully, as features the client buys | D-RD-468 |
 
-Deemed acceptance, licence and handover are contract terms. **A lawyer of the client's market checks them before first use**; AK-Core gives no legal advice.
+Deemed acceptance, licence and handover are contract terms. Until then each of the three carries the note "Legal review: open". **A lawyer of the client's market checks them before first use**; AK-Core gives no legal advice.
 
 ## 5. Quality checklist
 
@@ -72,8 +72,10 @@ Deemed acceptance, licence and handover are contract terms. **A lawyer of the cl
 | CF9 | Are these absent: "guaranteed", "100% secure", "phase 2", internal version words, "maintenance"? | Reviewer |
 | CF10 | Does the file avoid naming AI, an agent or a model as the producer, and also avoid any statement that would be untrue about it? | Reviewer |
 | CF11 | Is author and tool data removed from the PDF, with the business name as author (D-RD-469)? | Reviewer |
-| CF12 | Does each line of the acceptance summary cite a `CP` that says the same? | Reviewer |
+| CF12 | Does each numbered promise of the acceptance summary cite a `CP` that says the same? | Reviewer |
 | CF13 | Are there no emojis and no invented quotes, logos or results? | Reviewer |
+| CF14 | Does the file that is signed describe the chosen option only: scope, dates, acceptance? | Owner |
+| CF15 | Has the lawyer closed the review of licence, handover and acceptance before the file goes out for signature? | Owner |
 
 ## 6. Differences from `AK-CORE.md`
 

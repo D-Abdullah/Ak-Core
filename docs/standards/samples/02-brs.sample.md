@@ -95,7 +95,8 @@ BR-04 Not collected means free again
 - Reason: The tool should not wait for someone who does not come.
 - Source: Client file, "What if".
 - Example: Collected at 17:59, the loan starts. Not collected at 18:00, the tool is free from the next day.
-- Exception: Staff may move the pick-up day before closing time if the member calls and BR-01 still holds.
+- Exception: Staff may move the pick-up day before closing time if the member calls and BR-01 still holds. A hand-out
+  written on paper while the network was down counts with its real time.
 - Status: reviewed
 
 BR-05 Late members wait
@@ -116,7 +117,7 @@ Check for conflicts: BR-01 wins over BR-03. An extension never pushes another me
 | Thing | Owner | Sensitivity | Kept for |
 |---|---|---|---|
 | Member: name, email, phone | STK-02 | Personal | Until the account is deleted |
-| Loan: member, tool, days | STK-03 | Personal | 24 months, then without the member (see OQ-01) |
+| Loan: member, tool, days | STK-03 | Personal | With the member for 24 months after it ended (see OQ-01) or until the account is deleted; after that without the member |
 | Tool: name, photo, state | STK-03 | Public | As long as the tool exists |
 
 ## 8. Constraints
@@ -131,7 +132,7 @@ Check for conflicts: BR-01 wins over BR-03. An extension never pushes another me
 
 | ID | Statement | Owner | Check by | If false |
 |---|---|---|---|---|
-| AS-01 | Nine of ten members have an email address | STK-03 | 1 February 2027 | Reminders reach fewer people and BG-01 is at risk |
+| AS-01 | Nine of ten members have an email address; the desk calls the others | STK-03 | 1 February 2027 | The desk calls more people, and BG-02 is at risk |
 
 ## 10. Risks
 

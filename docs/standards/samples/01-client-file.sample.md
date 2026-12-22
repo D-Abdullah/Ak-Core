@@ -41,7 +41,7 @@ in drafts are provisional until Example Workshop confirms them (see "What we nee
 |---|---|---|---|
 | Online shelf: people ask "is it free?" all day | They see free days without calling | Fewer calls | CP-01 |
 | Reservation: today two people can be promised one tool | The tool is not promised to anyone else | No arguments at the desk | CP-02 |
-| Reminder the day before the due date: people forget | No awkward call | Fewer late returns | CP-03 |
+| Reminder by email the day before the due date, and a call list for members without email: people forget | No surprise | Fewer late returns | CP-03 |
 | Desk screen: paper cards get lost | A short visit | A record of every loan | CP-04 |
 
 (The chapters "Account" and "Reports" follow the same pattern and are cut in this sample.)
@@ -68,6 +68,7 @@ in drafts are provisional until Example Workshop confirms them (see "What we nee
 Example Workshop owns the project code, its data, its brand and its design. The foundation that Example
 Provider builds on is licensed to Example Workshop for ever, with its source. The code and the rights are
 handed over at the end: everything finished, live, and the final payment recorded.
+[Legal review of licence and handover: open. This file is not signed before it is closed]
 
 ## How we work
 
@@ -80,8 +81,8 @@ opening. The short PDF "How the work runs" shows each step and where you decide.
 |---|---|---|
 | Scope signed | 18 January 2027 | Yes |
 | Engine finished and checked | 1 March 2027 | No |
-| Home page style chosen | 8 March 2027 | Yes, within 5 business days |
-| All pages ready for your approval | 5 April 2027 | Yes, within 5 business days |
+| Three home page styles shown | 8 March 2027 | Yes, your choice by 15 March |
+| All pages ready for your approval | 5 April 2027 | Yes, by 12 April |
 | Trial at your desk | 19 April 2027 | Yes, two staff for one day |
 | Opening | 3 May 2027 | Yes |
 
@@ -116,12 +117,14 @@ The rest of this file describes option B.
 
 | Item | Who | By | If it is late |
 |---|---|---|---|
+| Signed file | Workshop manager | 18 January 2027 | Every date moves by the same number of business days. After 4 February we send a new file |
 | Decision on the home page style | Workshop manager | 15 March 2027 | The pages start later, day by day |
 | Text of the lending rules | Workshop manager | 15 February 2027 | Reservations cannot open |
 | Final logo and colours | Workshop manager | 1 March 2027 | Drafts stay provisional; the opening moves if they are missing on 29 March |
 | Tool list with photos | Desk lead | 15 March 2027 | We open with the tools we have |
 | Approval of all pages | Workshop manager | 12 April 2027 | The trial and the opening move |
 | Two staff for the trial | Desk lead | 19 April 2027 | The opening moves |
+| Your word to open | Workshop manager | 30 April 2027 | The opening moves, day by day |
 
 ## Scope and warranty
 
@@ -136,16 +139,21 @@ At handover Example Workshop can check that:
 
 1. A member sees which days a tool is free (CP-01).
 2. The same tool cannot be reserved twice for the same day (CP-02).
-3. A member gets an email the day before the due date (CP-03).
+3. The day before the due date, a member with an email address is sent a reminder. Members without one, or whose email
+   cannot be delivered, stand on a list for the desk (CP-03).
 4. Staff can hand out and take back a tool on the desk screen (CP-04).
 
 Not part of the handover: the items under "Not included". Your duties are the dated list above.
-You test for up to 10 business days. Without a written rejection in that time the product counts as
-accepted. [Legal review of this sentence: open, before the first use]
+You test for 10 business days at Example Workshop, starting on the business day after our written message that
+the product is ready for the test. If no written rejection has reached us by the end of the tenth day, the product
+counts as accepted. [Legal review of this paragraph: open. This file is not signed before it is closed]
 
 ## Signatures
 
-Chosen option: ____
+This file is written for option B. For option A or C we send a new file with its own scope, dates and acceptance
+summary before anything is signed.
+
+Chosen option: B
 For Example Workshop: ____________ Date: ______
 For Example Provider: ____________ Date: ______
 ```

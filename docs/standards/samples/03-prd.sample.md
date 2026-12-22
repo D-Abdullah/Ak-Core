@@ -40,15 +40,15 @@ JRN-01 Reserve and collect a tool · PER-01 · BG-02 · critical
 
 | Step | Member wants | Product does | Can fail because | Member sees then |
 |---|---|---|---|---|
-| 1 | Find a drill | Shows matching tools and the next free day | Nothing matches | Similar tools and a way to clear the search |
+| 1 | Find a drill | Shows matching tools and the next pick-up day | Nothing matches | Similar tools and a way to clear the search |
 | 2 | Pick a day | Shows free and taken days | Tool is taken all month | The first free day and similar tools |
-| 3 | Reserve | Confirms with pick-up day and due day | Someone was faster | "Just taken", the next free day, nothing lost |
+| 3 | Reserve | Confirms with pick-up day and due day | Someone was faster | "Just taken", the next pick-up day, nothing lost |
 | 3 | Reserve | — | Already three open items | Which three, and what to return first |
 | 4 | Collect | Staff confirm the hand-out | Member comes a day late | The tool was released; reserve again if free |
 
 Way back: the chosen tool and day survive sign-in and a closed browser tab.
-Abuse case: as someone with bad intent I reserve all drills under several accounts. Accounts belong to paid
-memberships, and BR-02 limits each one.
+Abuse case: as someone with bad intent I reserve all drills under several accounts. An account needs an active, paid
+membership, a membership has one account, and BR-02 limits each one.
 
 (JRN-02 "Return or extend" and JRN-03 "Hand out at the desk" follow the same pattern and are cut.)
 
@@ -77,7 +77,8 @@ FEAT-04 Reminder before the due day
 - Includes: one email the day before the due day; it opens "My tools" with the button to extend.
 - Does not include: SMS (cost; not in option B).
 - Rules: BR-03.
-- Edge cases: returned before the reminder; extended before the reminder; no email address; email bounces.
+- Edge cases: returned or extended before the reminder: none for the old day. No email address, or the email
+  cannot be delivered by 18:00: the loan stands on the desk list "Please call".
 - Switch: reminders.enabled
 - Priority: Must@R1
 
@@ -117,7 +118,7 @@ The mobile profile (store apps) is not used: option C was not chosen. The web ap
 
 | ID | Rule |
 |---|---|
-| UX-01 | A tool always shows its next free day, never only "not available" |
+| UX-01 | A tool always shows its next pick-up day, or until when it is taken; never only "not available" |
 | UX-02 | Motion level: balanced |
 | UX-03 | Staff can do hand-out and return with one hand on a tablet |
 | UX-04 | Every message about a refusal says what the member can do next |

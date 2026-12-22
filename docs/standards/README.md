@@ -64,7 +64,7 @@ Three kinds of ID are used here that the specification does not define fully:
 | `OQ-NN` | Open question with owner and date | The document that asks it |
 | `ERR-<AREA>-<REASON>` | One error the user or a client program can get | SRS |
 
-Digits: three for `FR` and `RISK`, four for `ADR`, two for all others in a project.
+Digits in a project: three for `FR`, `RISK` and `CR`, four for `ADR`, two for the others that end in a number. `ERR` has no number. IDs of the kernel and of outside sources (`K10`, `D-RD-…`, ticket numbers) keep their own form.
 
 ## 4. Closing check, the same for every document
 
@@ -106,4 +106,16 @@ Follow one line through all six files:
 
 ## 6. Which documents a project needs
 
-`AK-CORE.md` 4.1 decides this by tier. For a Lite project the PRD and TRD are short: they keep the sections marked **L** in their standard and say "not needed: tier Lite" for the rest.
+`AK-CORE.md` 4.1 decides this by tier. A Lite project has a client file, a short PRD and a short TRD. It has no BRS and no SRS. The PRD and TRD keep the sections marked **L** in their standard and say "not needed: tier Lite" for the rest. What the missing documents would have carried has a new home:
+
+| Asked for | Source in a Lite project |
+|---|---|
+| `BG` | PRD section 3, from the goals of the client file |
+| `BR` | A line "Rules" in the `FEAT` row, with the last allowed and the first forbidden case |
+| `FR`, `ACC` | The `FEAT` row itself, with two or three cases in Given/When/Then, numbered `ACC-NN` |
+| `NFR` | The kernel profile; a difference is a line in TRD section 2 |
+| `DR`, `SEC` | TRD section 7, written there first; security is the kernel default, and a difference is a line in TRD section 0 |
+| `IR` | PRD section 8 and TRD section 3 |
+| Trace | `CP` → `FEAT` → `ACC` → `MOD` → `TST`, in TRD section 21 |
+
+In the checklists "SRS", `FR` and "requirement" then mean these places. Three PRD checks change: PR7 (roles) applies when the project has accounts, PR9 (messages) when it sends messages, and then the section is written although it has no **L**. PR12 uses sections 6 and 9, and 13 if there is one. C3 follows the trace above. No other check is dropped.
