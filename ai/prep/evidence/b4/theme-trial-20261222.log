@@ -1,0 +1,111 @@
+node v24.23.0; pinned folder: SHA256SUMS exit=0
+
+## unchanged
+edits=0 build exit=0
+  --radius-control: 4px
+  --radius-card: 8px
+  --radius-dialog: 12px
+  --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif
+  --motion-duration-enter: var(--duration-base)
+  --duration-base: 200ms
+  --motion-easing-enter: var(--easing-decelerate)
+  .ak-rule dotted: false
+  exports/ak-default.css: 007a959c1a39ddcd same as the release
+  exports/prompt-digest.txt: 2d322c40354f24ed same as the release
+  exports/ak-components.css: b639d811553546c2 same as the release
+  exports/fonts/font-face.css: a63cca50a9970688 same as the release
+  SHA256SUMS of the copy: exit=0
+
+## corners: only the values, alias not moved
+edits=3 build exit=1
+  | BUILD FAILED (6)
+  | radius-control value 8px differs from its alias radius-sm (4px)
+  | radius-card value 12px differs from its alias radius-md (8px)
+  | radius-dialog value 20px differs from its alias radius-lg (12px)
+
+## sharp
+edits=3 build exit=0
+  --radius-control: 0px
+  --radius-card: 2px
+  --radius-dialog: 4px
+  --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif
+  --motion-duration-enter: var(--duration-base)
+  --duration-base: 200ms
+  --motion-easing-enter: var(--easing-decelerate)
+  .ak-rule dotted: false
+  exports/ak-default.css: a67b5cf8cfd3338f changed
+  exports/prompt-digest.txt: 3f38b946eec101d0 changed
+  exports/ak-components.css: b639d811553546c2 same as the release
+  exports/fonts/font-face.css: a63cca50a9970688 same as the release
+  again from the slot patch: patch exit=0 build exit=0 theme file equal
+
+## soft
+edits=3 build exit=0
+  --radius-control: 8px
+  --radius-card: 12px
+  --radius-dialog: 20px
+  --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif
+  --motion-duration-enter: var(--duration-base)
+  --duration-base: 200ms
+  --motion-easing-enter: var(--easing-decelerate)
+  .ak-rule dotted: false
+  exports/ak-default.css: d2a09058a85f738d changed
+  exports/prompt-digest.txt: a9698844faad5ec4 changed
+  exports/ak-components.css: b639d811553546c2 same as the release
+  exports/fonts/font-face.css: a63cca50a9970688 same as the release
+  again from the slot patch: patch exit=0 build exit=0 theme file equal
+
+## round, card and dialog without an alias
+edits=3 build exit=0
+  --radius-control: 9999px
+  --radius-card: 16px
+  --radius-dialog: 24px
+  --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif
+  --motion-duration-enter: var(--duration-base)
+  --duration-base: 200ms
+  --motion-easing-enter: var(--easing-decelerate)
+  .ak-rule dotted: false
+  exports/ak-default.css: ca78f731a6c63ee4 changed
+  exports/prompt-digest.txt: bd72b323be2aabe7 changed
+  exports/ak-components.css: b639d811553546c2 same as the release
+  exports/fonts/font-face.css: a63cca50a9970688 same as the release
+  again from the slot patch: patch exit=0 build exit=0 theme file equal
+
+## expressive: times only
+edits=9 build exit=0
+  --radius-control: 4px
+  --radius-card: 8px
+  --radius-dialog: 12px
+  --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif
+  --motion-duration-enter: var(--duration-base)
+  --duration-base: 250ms
+  --motion-easing-enter: var(--easing-decelerate)
+  .ak-rule dotted: false
+  exports/ak-default.css: 071072d26a42c9c8 changed
+  exports/prompt-digest.txt: 2d322c40354f24ed same as the release
+  exports/ak-components.css: b639d811553546c2 same as the release
+  exports/fonts/font-face.css: a63cca50a9970688 same as the release
+  again from the slot patch: patch exit=0 build exit=0 theme file equal
+
+## expressive: times and the easing of enters
+edits=10 build exit=1
+  | BUILD FAILED (1)
+  | tokens.css: --easing-decelerate is never used and is not a documented product scale
+
+## complete candidate: soft, one typeface, brisk, dotted rule
+edits=14 build exit=0
+  --radius-control: 8px
+  --radius-card: 12px
+  --radius-dialog: 20px
+  --font-display: "IBM Plex Sans", "IBM Plex Sans Arabic", "Noto Naskh Arabic", Georgia, "Times New Roman", serif
+  --motion-duration-enter: var(--duration-base)
+  --duration-base: 150ms
+  --motion-easing-enter: var(--easing-decelerate)
+  .ak-rule dotted: true
+  exports/ak-default.css: 56b7b9e7aa903b81 changed
+  exports/prompt-digest.txt: a9698844faad5ec4 changed
+  exports/ak-components.css: b639d811553546c2 same as the release
+  exports/fonts/font-face.css: a63cca50a9970688 same as the release
+  again from the slot patch: patch exit=0 build exit=0 theme file equal
+
+pinned folder afterwards: SHA256SUMS exit=0
