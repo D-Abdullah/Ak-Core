@@ -25,7 +25,7 @@
 # Part A — How to use
 
 1. Complete Day 0 of the plan (subscriptions signed in, GitHub template repository, staging VPS later, sandbox accounts, Claude Design exports saved before 14 Dec 2026).
-2. Put the nine canonical files in an empty folder `ak-core/`: `readme.md`, `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`.
+2. Clone the repository. The nine canonical documents are at the places that `AK-CORE.md` 3.1 names: `README.md` in the root, and in `docs/spec/`: the index `AK-CORE.md` (its Parts are in `docs/spec/core/`), `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`.
 3. Open the folder in VS Code, start Claude Code, and paste **everything inside the MP-ORCH box** (Part B) as your first message.
 4. The same prompt resumes work in any later session (or type `/ak` once that skill exists). Claude Code reads its state files and continues from where it stopped.
 5. Project prompts (Part E) are generated into `prompts/<ID>-<NAME>.md`: P21 in AK3 (T3.6, needed by the review adapter), the rest in AK4 (T5.6); they are copied into every project; in a project, `/ak` selects them by workflow state.
@@ -48,8 +48,8 @@ AK-Core, the governed foundation template for all of my (Eng. Abdullah Khaled) f
 You run in Claude Code on my Linux machine. You manage the work end to end and choose tools, skills,
 subagents and MCP servers yourself. I approve only at the gates the documents define, inside this session.
 
-SOURCE OF TRUTH (in this folder; read through subagents, never load everything into one context)
-- readme.md ........................... entry point and document map
+SOURCE OF TRUTH (read through subagents, never load everything into one context; README.md is in the root, the rest in docs/spec/; AK-CORE.md there is the index, its Parts are in docs/spec/core/)
+- README.md ........................... entry point and document map
 - AK-CORE.md .......................... normative rules (lifecycle, gates, contracts, agent/tool governance, schemas)
 - AK-CORE-BRS/-PRD/-SRS/-TRD.md ....... AK-Core as a product: goals, scope, requirements, architecture
 - AK-CORE-CATALOG.md .................. skills (36 workflow, 266 specialist), tools, plugins, MCP, agents, hosts

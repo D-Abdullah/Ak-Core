@@ -265,7 +265,7 @@ Specification, code, prompts and engineering documents in English. Client-facing
 
 | ID | Criterion | Verified by |
 |---|---|---|
-| PAC-01 | A fresh Linux machine reaches a bootstrapped project in ≤ 1 working day following only `readme.md`, the Master Prompt and P07 | SRS ACC-01, NFR-09 |
+| PAC-01 | A fresh Linux machine reaches a bootstrapped project in ≤ 1 working day following only `README.md`, the Master Prompt and P07 | SRS ACC-01, NFR-09 |
 | PAC-02 | Every kernel module can be enabled/disabled per its class without manual code edits | ACC-02, ACC-17, NFR-13 |
 | PAC-03 | Frontend build cannot start before backend and design approvals | ACC-16 |
 | PAC-04 | Every skill/tool in use has a valid registry entry; no 266-baseline ID is missing | ACC-14, NFR-17 |

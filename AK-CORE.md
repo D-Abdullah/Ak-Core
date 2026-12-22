@@ -13,10 +13,10 @@
 | Language | English (owner decision D10). Client-facing documents are produced in the client's language |
 | Scope | Project-agnostic and market-neutral. Market specifics live in market profiles (Part 20); nothing here belongs to a specific client project |
 | Primary reader | Claude Code acting as the AK-Core Orchestrator. Secondary: the owner, Codex, optional adapters, human collaborators |
-| Canonical set (9 files) | `readme.md` (entry point) · `AK-CORE.md` (this file) · `AK-CORE-BRS.md` · `AK-CORE-PRD.md` · `AK-CORE-SRS.md` · `AK-CORE-TRD.md` · `AK-CORE-CATALOG.md` (skills, tools, MCP, plugins, agents, hosts) · `AK-Core-Master-Implementation-Plan.md` · `AK-Core-Master-Prompt.md` (prompt library) |
+| Canonical set (9 documents) | `README.md` (entry point, in the root) · in `docs/spec/`: `AK-CORE.md` (this document: the index, with one file per Part in `docs/spec/core/`) · `AK-CORE-BRS.md` · `AK-CORE-PRD.md` · `AK-CORE-SRS.md` · `AK-CORE-TRD.md` · `AK-CORE-CATALOG.md` (skills, tools, MCP, plugins, agents, hosts) · `AK-Core-Master-Implementation-Plan.md` · `AK-Core-Master-Prompt.md` (prompt library) |
 | Distribution | Template repository copied per project (`ak init`); updates pulled with `ak sync` |
 
-> **How to use this file.** Put it at the root of the AK-Core repository as `AK-CORE.md`. Every generated project receives a copy pinned to the AK-Core version that created it (`docs/00-ak-core/AK-CORE.md`). Claude Code reads the sections it needs through skills and path-scoped rules generated from it; it never loads the whole file at once. Prompts live in `AK-Core-Master-Prompt.md`; registries live in `AK-CORE-CATALOG.md`; this file defines the rules both must obey.
+> **How to use this document.** In the AK-Core repository, `docs/spec/AK-CORE.md` is the index. Each Part and each Appendix is one file in `docs/spec/core/`; the files joined in order are the whole document. "`AK-CORE.md` 24.3" means section 24.3 in the file of Part 24. Every generated project receives the joined document, pinned to the AK-Core version that created it (`docs/00-ak-core/AK-CORE.md`). Claude Code reads the sections it needs through skills and path-scoped rules generated from it; it never loads the whole file at once. Prompts live in `AK-Core-Master-Prompt.md`; registries live in `AK-CORE-CATALOG.md`; this file defines the rules both must obey.
 
 ---
 
@@ -95,7 +95,9 @@ Each kind of information has exactly one owning document. Others reference it by
 | `AK-CORE-CATALOG.md` | Registry content: skill IDs, tools, plugins, MCP servers, agent roles, subagents, host adapters — until AK3 passes; from then `catalogs/**` owns registry content and this file is regenerated from it (`AK-CORE-CATALOG.md` header) |
 | `AK-Core-Master-Implementation-Plan.md` | Execution sequence, tasks, milestones, progress baseline for building AK-Core |
 | `AK-Core-Master-Prompt.md` | Operational prompts; they reference rules here and never restate them in conflicting form |
-| `readme.md` | Entry point, navigation, operator onboarding; no normative content |
+| `README.md` | Entry point, navigation, operator onboarding; no normative content |
+
+`README.md` is in the repository root. The other documents of this table are in `docs/spec/`, the index `AK-CORE.md` too; its Parts are in `docs/spec/core/`. Text may name a document without its folder; a link, a script or a command uses the path.
 
 Precedence when sources disagree (applies to AK-Core itself and to every project):
 
@@ -326,12 +328,8 @@ AK-Core is distributed as a **template repository**. A project starts as a copy;
 
 ```text
 ak-core/
-├── readme.md                      # entry point (lowercase by decision; no README.md)
-├── AK-CORE.md                     # operating specification (this file)
-├── AK-CORE-BRS.md  AK-CORE-PRD.md  AK-CORE-SRS.md  AK-CORE-TRD.md   # AK-Core as a product
-├── AK-CORE-CATALOG.md             # skills, tools, plugins, MCP, agents, hosts (human view)
-├── AK-Core-Master-Implementation-Plan.md  AK-Core-Master-Prompt.md   # how AK-Core is built + prompt library
-├── VERSION  CHANGELOG.md  LICENSE  SECURITY.md
+├── README.md                      # entry point
+├── STATUS.md  VERSION  CHANGELOG.md  LICENSE  SECURITY.md
 ├── apps/                          # sandbox-api, sandbox-worker, sandbox-web, sandbox-admin, sandbox-mobile
 ├── libs/
 │   ├── kernel/backend/<slug>/     # NestJS module per kernel module K01–K30, plus platform (Part 8.1)
@@ -340,8 +338,14 @@ ak-core/
 │   ├── contracts/<module>/        # shared Zod schemas, branded IDs, error codes, event payloads
 │   ├── shared/                    # design-tokens (generated from design/ak-default, 14.4), result, ids, testing utilities
 │   └── api-client/                # generated (never edited)
-├── skills/                        # canonical skills (workflow/, specialist/, shared/) — Agent Skills format
-├── catalogs/                      # machine-readable registries (skills, agents, tooling) — AK-CORE-CATALOG Part 13
+├── agent-kit/                     # assets that agents and tools read
+│   ├── skills/                    # canonical skills (workflow/, specialist/, shared/) — Agent Skills format
+│   ├── prompts/                   # one file per prompt, generated from AK-Core-Master-Prompt.md
+│   ├── catalogs/                  # machine-readable registries (skills, agents, tooling) — AK-CORE-CATALOG Part 13
+│   ├── schemas/                   # JSON Schemas (Appendix A)
+│   ├── templates/                 # client, business, product, requirements, technical, architecture, design, quality
+│   ├── markets/                   # market profiles eg, sa, ae, eu, uk (Part 20)
+│   └── evals/                     # evaluation sets
 ├── tooling/
 │   ├── ak-cli/                    # ak init | enable | disable | doctor | gate | state | approve | sync | skills:sync | catalog:* | g …
 │   ├── nx-ak/                     # Nx generators: module, entity, page, skill, adr, rfc, prune, rename
@@ -356,10 +360,6 @@ ak-core/
 │   ├── agents/                    # Codex adapters (+ optional host adapters, disabled by default)
 │   ├── context/                   # context-engineering tools setup + measurement (Part 24.12)
 │   └── metrics/                   # flow, DORA, Monte Carlo
-├── templates/                     # client, business, product, requirements, technical, architecture, design, quality
-├── prompts/                       # one file per prompt, generated from AK-Core-Master-Prompt.md
-├── markets/                       # market profiles eg, sa, ae, eu, uk (Part 20)
-├── schemas/                       # JSON Schemas (Appendix A)
 ├── governance/                    # principles, gate definitions (gates/*.yaml), DoD, exceptions register
 ├── infra/                         # docker, caddy, nginx (adapter), scripts (deploy, backup, restore), cloudflare, observability
 ├── design/
@@ -368,13 +368,22 @@ ak-core/
 │   ├── brand/  inbox/  reviews/   # brand assets (14.2), export intake (15.7), Design QA reports (14.9)
 │   ├── claude-design/             # Claude Design exports per platform (14.6)
 │   └── approved/<date>/           # approved design snapshots with manifest and checksums (14.9, 14.11)
-├── docs/  ai/  evals/
+├── docs/
+│   ├── spec/                      # AK-CORE.md (index), AK-CORE-BRS, -PRD, -SRS, -TRD, -CATALOG, Master Implementation Plan, Master Prompt
+│   │   └── core/                  # the text of AK-CORE.md by Part: part-00-… to part-29-…, appendix-a-… to appendix-g-…
+│   ├── change-requests/           # one file per change request, with INDEX.md
+│   ├── adr/                       # architecture decision records (Part 0.2)
+│   ├── research/                  # R&D decisions and reports; not normative; `ak init` removes it
+│   └── handoffs/                  # history; `ak init` removes it
+├── ai/                            # state, evidence, reviews (25.1); prep/ is the record of AK-PREP
 ├── .claude/                       # settings.json, rules/, agents/, hooks/, output-styles/, skills/ (generated)
 ├── .agents/skills/                # generated projection for Codex and other Agent-Skills hosts
 ├── .mcp.json  CLAUDE.md  AGENTS.md
 ├── .github/workflows/             # pr, main, nightly, release, ak-core-release
 └── ak.modules.yaml  nx.json  pnpm-workspace.yaml  package.json  .nvmrc  renovate.json
 ```
+
+The root has at most nine visible folders: the ones above. A new asset goes into one of them; a tenth folder needs a change request. `CLAUDE.md` and `AGENTS.md` are names of live instruction files only; a template of one carries another name (`CLAUDE.global.md`, `AGENTS.global.md` under `tooling/`).
 
 Capability packs (Part 10) are not pre-built in 1.0: the first project that needs a pack builds it inside the project following the module contract, then it is harvested into AK-Core.
 
@@ -433,7 +442,7 @@ Capability packs (Part 10) are not pre-built in 1.0: the first project that need
 ├── .claude/  CLAUDE.md  AGENTS.md
 ├── ak.modules.yaml                # enabled kernel modules and packs (Part 9)
 ├── .github/workflows/
-└── readme.md  SECURITY.md  CHANGELOG.md
+└── README.md  SECURITY.md  CHANGELOG.md
 ```
 
 Rule: generators create only what enabled modules need. Empty placeholder documents are forbidden ("documentation deadwood").
@@ -2067,7 +2076,7 @@ Agents may never: bypass a failed gate, hide or skip a failing test, delete or r
 
 # Part 20 — Market Profiles (Law, Tax, Payments, Messaging)
 
-AK-Core's core is market-neutral. Market-specific obligations live in **market profiles** (`ak-core/markets/<code>.md`) enabled per project in `ak.modules.yaml` (`markets: [eg, sa]`). Each profile configures K17 (privacy), K27 (payments/invoicing), K11 (messaging), K09 (locales, numerals, calendars), legal pages and the compliance checklist. Every profile entry is **guidance to verify with the client's lawyer and accountant**; it is re-checked at bootstrap and dated.
+AK-Core's core is market-neutral. Market-specific obligations live in **market profiles** (`agent-kit/markets/<code>.md`) enabled per project in `ak.modules.yaml` (`markets: [eg, sa]`). Each profile configures K17 (privacy), K27 (payments/invoicing), K11 (messaging), K09 (locales, numerals, calendars), legal pages and the compliance checklist. Every profile entry is **guidance to verify with the client's lawyer and accountant**; it is re-checked at bootstrap and dated.
 
 ## 20.1 Profile contract
 
@@ -2232,7 +2241,7 @@ tooling/agents/
 ├── run-codex-review.sh     # read-only review of a diff/path with a JSON schema for findings
 ├── run-codex-task.sh       # implement a task in a dedicated worktree with workspace-write sandbox
 ├── run-grok-task.sh        # optional Grok Build adapter; disabled until verified at bootstrap
-└── README.md               # exact verified CLI versions and flags, date verified; findings schema: schemas/review-findings.schema.json (Appendix A.2)
+└── README.md               # exact verified CLI versions and flags, date verified; findings schema: agent-kit/schemas/review-findings.schema.json (Appendix A.2)
 ```
 
 Codex flags (VERIFIED on 2026-12-06 against Codex CLI 0.173.0/0.174.0 `codex exec --help` and <https://learn.chatgpt.com/docs/non-interactive-mode.md>, <https://learn.chatgpt.com/docs/config-file/config-advanced.md>, <https://learn.chatgpt.com/docs/mcp-server.md>; `developers.openai.com/codex/*` now redirects there; re-verify at T1.2): `codex exec` runs read-only by default; `--sandbox workspace-write` allows edits; `--full-auto` has been removed — never used; `codex exec` has no `-a/--ask-for-approval` flag, so the approval policy is set with `-c approval_policy="never"` or in a profile; `-p/--profile <name>` layers `~/.codex/<name>.config.toml` on top of `config.toml` (`[profiles.<name>]` tables and the `profile = "…"` selector are no longer read); `codex exec review` takes no `-p` or `-s`, so the adapters use `codex exec` with the P21 prompt; `--output-schema <file>` enforces a JSON Schema on the final answer; `-o/--output-last-message <file>` writes it to a file; `--json` streams JSONL events; `-C` sets the working directory; the prompt can come from stdin with `-`; project configuration and project MCP servers load only for trusted projects; inside `workspace-write`, `.git` is read-only, so Codex cannot commit. `codex mcp-server` was removed in 0.154.0 (its documented successor, `codex app-server`, is experimental JSON-RPC, not MCP), so Codex is never registered as an MCP server.
@@ -2330,7 +2339,7 @@ skills/                            # canonical skills → generated into .claude
 │   ├── design.md       (paths: design/**, docs/09-design/**)
 │   ├── infra.md        (paths: infra/**, .github/**, **/Dockerfile*, **/compose*.yml)
 │   └── docs.md         (paths: docs/**)
-├── skills/                        # GENERATED from skills/ (Part 24.5) — never edit
+├── skills/                        # GENERATED from agent-kit/skills/ (Part 24.5) — never edit
 ├── agents/                        # Part 24.6
 ├── hooks/                         # scripts referenced by settings.json
 └── output-styles/ak-report.md     # phase summaries and gate reports format

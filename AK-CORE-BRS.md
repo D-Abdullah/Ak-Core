@@ -9,7 +9,7 @@
 | Date | 3 December 2026 |
 | Status | `PROPOSED` — pending owner sign-off (decision T10). Version 1.0 (2 Dec 2026) was approved for build; this version changes business scope materially (D1–D11), so approval is re-requested in §15. |
 | Owns | Business goals `BG-*`, business rules `BR-*`, constraints `CON-*`, assumptions `AS-*`, risks `RK-*`, stakeholders `STK-*`, licensing and cost principles |
-| Related | `AK-CORE.md` (operating specification), `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`, `readme.md` |
+| Related | `AK-CORE.md` (operating specification), `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`, `README.md` |
 | Standards | BABOK v3 practice; business-level information items of ISO/IEC/IEEE 29148:2018 |
 
 ---
@@ -186,7 +186,7 @@ Capability packs (`AK-CORE.md` Part 10): multi-tenancy activation, booking, tick
 | CON-06 | All canonical documents in English; client documents in the client's language |
 | CON-07 | AK-Core is built as a standalone product first; the first new client project after 1.0 is the golden reference validation |
 | CON-08 | Design production uses Claude Design inside Claude (artifacts); no Figma dependency |
-| CON-09 | Nine canonical files: `readme.md`, `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md` |
+| CON-09 | Nine canonical files: `README.md`, `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md` |
 | CON-10 | Build window for 1.0: 22–26 weeks (target 24) |
 
 ## 10. Assumptions and dependencies

@@ -293,7 +293,7 @@ Module-specific requirements (class: C = core, G = gated):
 | NFR-06 | Reliability | Outbox delivery lag p95 ≤ 5 s under baseline load; metric | BG-04, FEAT-17 |
 | NFR-07 | Security | Zero critical/high scanner findings at release; ASVS 5.0 L2 checklist complete for kernel modules | BG-04, FEAT-36 |
 | NFR-08 | Security | 100% of routes declare permissions; fitness function | BG-04, BR-15, FEAT-09 |
-| NFR-09 | Interaction capability | Owner reaches a running bootstrapped project following only `readme.md`, the Master Prompt and P07, with zero manual edits to generated config; demonstration | BG-01, JRN-01, FEAT-11 |
+| NFR-09 | Interaction capability | Owner reaches a running bootstrapped project following only `README.md`, the Master Prompt and P07, with zero manual edits to generated config; demonstration | BG-01, JRN-01, FEAT-11 |
 | NFR-10 | Interaction capability | All kernel UI passes WCAG 2.2 AA (axe zero critical/serious; keyboard journeys) | BG-05, FEAT-25 |
 | NFR-11 | Maintainability | Domain/application coverage ≥ 85% for critical modules; mutation score ≥ 70%; zero dependency cycles | BG-04, FEAT-34, FEAT-35 |
 | NFR-12 | Maintainability | Every module README ≤ 300 lines and complete per template; inspection | BG-07, FEAT-17, FEAT-18 |

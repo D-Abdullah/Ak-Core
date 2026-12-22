@@ -14,26 +14,26 @@
 
 ---
 
-## 1. Document map (the nine canonical files)
+## 1. Document map (the nine canonical documents)
 
 | # | File | Read it when you need… | Owns |
 |---|---|---|---|
-| 1 | `readme.md` | Orientation (this file) | Entry point, map, getting started |
-| 2 | `AK-CORE.md` | The rules | Lifecycle, workflow states, gates, approval matrix, kernel modules, architecture rules, design pipeline, security, testing, agent and tool governance, schemas |
-| 3 | `AK-CORE-BRS.md` | Why AK-Core exists | Business goals BG, business rules BR, constraints, assumptions, risks |
-| 4 | `AK-CORE-PRD.md` | What AK-Core offers | Capabilities CAP, features FEAT, personas, journeys, acceptance |
-| 5 | `AK-CORE-SRS.md` | What exactly must work | FR, NFR, DR, IR, SEC, AIS, ACC with priorities and verification |
-| 6 | `AK-CORE-TRD.md` | How it is built | ADR-0001…0021, runtime views, compatibility matrix, technical risks |
-| 7 | `AK-CORE-CATALOG.md` | Which skills, tools and agents exist | 36 workflow skills, 266 specialist skills (domains A–T), plugins, MCP servers, CLIs, design tools, agents, hosts, evaluation policy |
-| 8 | `AK-Core-Master-Implementation-Plan.md` | What to do, week by week | Stages AK0–AK9, tasks `T<week>.<n>`, gates, milestones, risks |
-| 9 | `AK-Core-Master-Prompt.md` | What to paste into Claude Code | `MP-ORCH` (build AK-Core) and project prompts P00–P44 |
+| 1 | `README.md` | Orientation (this file) | Entry point, map, getting started |
+| 2 | [`docs/spec/AK-CORE.md`](docs/spec/AK-CORE.md): index; one file per Part in `docs/spec/core/` | The rules | Lifecycle, workflow states, gates, approval matrix, kernel modules, architecture rules, design pipeline, security, testing, agent and tool governance, schemas |
+| 3 | [`docs/spec/AK-CORE-BRS.md`](docs/spec/AK-CORE-BRS.md) | Why AK-Core exists | Business goals BG, business rules BR, constraints, assumptions, risks |
+| 4 | [`docs/spec/AK-CORE-PRD.md`](docs/spec/AK-CORE-PRD.md) | What AK-Core offers | Capabilities CAP, features FEAT, personas, journeys, acceptance |
+| 5 | [`docs/spec/AK-CORE-SRS.md`](docs/spec/AK-CORE-SRS.md) | What exactly must work | FR, NFR, DR, IR, SEC, AIS, ACC with priorities and verification |
+| 6 | [`docs/spec/AK-CORE-TRD.md`](docs/spec/AK-CORE-TRD.md) | How it is built | ADR-0001…0021, runtime views, compatibility matrix, technical risks |
+| 7 | [`docs/spec/AK-CORE-CATALOG.md`](docs/spec/AK-CORE-CATALOG.md) | Which skills, tools and agents exist | 36 workflow skills, 266 specialist skills (domains A–T), plugins, MCP servers, CLIs, design tools, agents, hosts, evaluation policy |
+| 8 | [`docs/spec/AK-Core-Master-Implementation-Plan.md`](docs/spec/AK-Core-Master-Implementation-Plan.md) | What to do, week by week | Stages AK0–AK9, tasks `T<week>.<n>`, gates, milestones, risks |
+| 9 | [`docs/spec/AK-Core-Master-Prompt.md`](docs/spec/AK-Core-Master-Prompt.md) | What to paste into Claude Code | `MP-ORCH` (build AK-Core) and project prompts P00–P44 |
 
 Precedence when documents disagree: `AK-CORE.md` Part 0.2. Conflicts are recorded, never resolved silently.
 
 ## 2. Getting started (Day 0)
 
 1. Do the owner prerequisites in the plan, section 5: Claude and Codex signed in, the GitHub repository (public by the owner's decision) and sandbox accounts. The archive of Claude Design exports was due before 14 December 2026; plan task A2.6 confirms it.
-2. Clone the repository and keep the nine files in its root.
+2. Clone the repository.
 3. Open the folder in VS Code and start Claude Code.
 4. The pre-stage **AK-PREP** is running. Read `STATUS.md`, then the block "Current state" at the top of `ai/prep/HANDOFF.md`, and continue there. The order of the remaining work is in the plan, sections 0 and 12 to 14. AK-PREP ends by writing `ai/PROGRESS.json` and `ai/HANDOFF.md`.
 5. After AK-PREP, paste the **MP-ORCH** prompt from `AK-Core-Master-Prompt.md`, Part B. Claude Code validates the package, has Codex review it, and asks for your `AK-SPEC` approval. It then builds AK-Core stage by stage and stops at every gate for your decision.
@@ -82,7 +82,9 @@ The target layout is defined in `AK-CORE.md` Part 3.1:
 - `libs/`: kernel, contracts, shared
 - `tooling/`: ak-cli, nx-ak, validators, agents, claude, codex, `install-agent-setup.sh`, doc-builder, design-qa, page-map-builder, metrics, context
 - `design/`: `ak-default/` (AK Default design system, the single source of truth; its Claude artifact is a copy synced from the signed release tag), `claude-design/` (exports), `approved/` (approved snapshots)
-- `skills/`, `catalogs/`, `schemas/`, `governance/`, `templates/`, `prompts/`, `markets/`, `infra/`, `docs/`, `ai/`
+- `agent-kit/`: skills, prompts, catalogs, schemas, templates, markets, evals
+- `docs/`: `spec/` (the specification), `change-requests/`, `research/`, `handoffs/` (history)
+- `governance/`, `infra/`, `ai/`
 - `AGENTS.md` and `CLAUDE.md` (imports `@AGENTS.md`)
 
 ## 6. Implementation truth (20 December 2026)

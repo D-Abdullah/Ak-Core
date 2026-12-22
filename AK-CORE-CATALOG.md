@@ -10,7 +10,7 @@
 | Authority | Owns the **content** of every registry (skill IDs, tool entries, agent roles, host adapters). `AK-CORE.md` owns the **rules** that govern them (Part 24, Part 26). |
 | Machine form | Seeded in AK3 into `catalogs/**/*.yaml` by `tooling/validators/catalog-import`; from then on the YAML is the editable source and this file is regenerated from it (`pnpm ak catalog:render`). Until AK3 passes, this file is authoritative. |
 | Source preserved | `AK-CORE-MASTER-BLUEPRINT-AR-FINAL-DEFINITIVE.md` Part 11 (skill taxonomy A–T), Part 10 (agent roles, handoff), Part 11 tool registry, Part 8 design tools, Part 22 tooling library |
-| Related | `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`, `readme.md` |
+| Related | `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`, `README.md` |
 
 > **Truth rule.** A name in this catalog is not proof that a skill, tool or agent exists. Status changes only through the lifecycle in Part 1 with evidence recorded in `ai/evidence/`. Facts about third-party tools were checked on 3 December 2026 against public sources; anything not confirmed is marked `UNVERIFIED` and must be re-checked at AK3 before adoption.
 
@@ -112,7 +112,7 @@ skills/                                   # canonical, host-independent (Agent S
 ├── workflow/<ak-*>/SKILL.md (+ references/ templates/ scripts/ evals/ CHANGELOG.md)
 ├── specialist/<A-…>/<skill-id>/SKILL.md
 └── shared/{references,templates,scripts,evals}/
-        │  pnpm ak skills:sync  (generator; checksum manifest skills/.sync-manifest.json)
+        │  pnpm ak skills:sync  (generator; checksum manifest agent-kit/skills/.sync-manifest.json)
         ├──► .claude/skills/<id>/        (Claude Code)
         └──► .agents/skills/<id>/        (Codex; Grok Build/OpenCode/Kilo when enabled)
 ```
