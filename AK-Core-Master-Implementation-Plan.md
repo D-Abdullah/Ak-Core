@@ -65,7 +65,7 @@ A0 quiet tree → A1 tidy → A2 settings → A3 AK Default 1.0.1 → A4 AK Defa
 
 Rules that hold in every phase:
 
-1. **Order.** A0 → A1 → A2 → A3 → A4 → B is sequential (owner direction, PD-022 and PD-032). Two tasks are exceptions. A2.5 (leaked token, signing key) waits for nothing and is the first owner step of phase A. A4.0 (the decision on CR-030 and the merge of the option that the owner chooses) comes right after pull request 1 of the tidy, before A1.6: it changes the rules of tasks in A1, A2 and A3. The tasks done before it (A0.4, A1.3 to A1.5b) rest on the owner decisions PD-024, PD-026 and PD-029; A1.4 closes only after it. S1b and B may overlap each other. C starts only after CP-5 and PREP-10. S1b is not an entry criterion of AK0; it must be live before AK3, and until it is live the owner merges.
+1. **Order.** A0 → A1 → A2 → A3 → A4 → B is sequential (owner direction, PD-022 and PD-032). Two tasks and one small batch are exceptions. The early starter batch (12.4, CR-035) runs beside A4 after the release of AK Default 1.0.1. A2.5 (leaked token, signing key) waits for nothing and is the first owner step of phase A. A4.0 (the decision on CR-030 and the merge of the option that the owner chooses) comes right after pull request 1 of the tidy, before A1.6: it changes the rules of tasks in A1, A2 and A3. The tasks done before it (A0.4, A1.3 to A1.5b) rest on the owner decisions PD-024, PD-026 and PD-029; A1.4 closes only after it. S1b and B may overlap each other. C starts only after CP-5 and PREP-10. S1b is not an entry criterion of AK0; it must be live before AK3, and until it is live the owner merges.
 2. **Named owner stops.** The owner decides at the stops named in each phase (rows with executor `OW`) and nowhere else. Every stop comes with a review brief of one screen in the format of D-RD-471: what changed in three lines, what was verified with evidence, three to seven points that need the owner's eye, the risks, and the options with the recommendation first (D-RD-421).
 3. **Pull requests.** Each phase delivers through small pull requests. The owner is told at once when a pull request waits for review (D-RD-528). Until S1b is live, the owner merges; agents never merge, approve a gate or push to `main`.
 4. **Status.** `STATUS.md` is updated in the same pull request at the end of every session (D-RD-524).
@@ -262,7 +262,7 @@ Since version 3.0.0 the remaining AK-PREP work is organised as phases (A0–A3 i
 |---|---|---|---|---|
 | T2.1 | ADR-0001…0021 from TRD §4 with weighted matrices where > 2 options | CC/architect | `docs/adr/` | Codex review no blockers |
 | T2.2 | C4 diagrams (Mermaid) and arc42 skeleton for AK-Core | CC/architect | `docs/architecture/` | Diagrams render |
-| T2.3 | Threat models: engineering agents & MCP (`AK-CORE.md` 19.9), supply chain, design-export intake | CC/security-reviewer | `docs/security/` | Codex review |
+| T2.3 | Threat models: engineering agents & MCP (`AK-CORE.md` 19.9; includes the threat note on Context7 from ES.1, if there is one), supply chain, design-export intake | CC/security-reviewer | `docs/security/` | Codex review |
 | T2.4 | JSON Schemas (Appendix A list, 16) + fixtures | CC/subagent, or CX through `tooling/agents/run-codex-task.sh` (built in AK-PREP PREP-06; worktree, never merges) | `schemas/` | Valid/invalid fixtures behave (DR-01…09); independent review through `tooling/agents/run-codex-review.sh` |
 | T2.5 | Gate definitions incl. two-track rules | CC drafts, OW applies (`governance/` is a protected path) | `governance/gates/` | Parse; FR-028 cases listed |
 
@@ -295,9 +295,9 @@ Since version 3.0.0 the remaining AK-PREP work is organised as phases (A0–A3 i
 | T4.3 | Validators: schemas, traceability, forbidden words, drift framework | CX | `tooling/validators` | FR-021; seeded orphans fail |
 | T4.4 | Catalog import from `AK-CORE-CATALOG.md` → `catalogs/**`; `baseline-266.txt`; `catalog:validate/report/render`; registry pin check | CX | `catalogs/`, validator | FR-014, 170, 171; ACC-14, ACC-15 |
 | T4.5 | `skills/` scaffolding; `ak skills:sync` (Claude + Codex projections, manifest, `--check`) | CC | Sync tool | FR-013; ACC-13 |
-| T4.6 | P0 workflow skills `ak`, `ak-review`, `ak-decision`, `ak-backlog` with trigger evals | CC | `skills/workflow/` | Evals behave |
+| T4.6 | P0 workflow skills `ak`, `ak-review`, `ak-decision`, `ak-backlog` with trigger evals: full edition, from the early edition of ES.2 where one was accepted, moved to the canonical folder and projected by T4.5 | CC | `skills/workflow/` | Evals behave |
 | T4.7 | Owner-only `ak approve` (TTY, dedicated approval key separate from commit signing, `governance/approvers.allowed_signers`) + CI check of record signatures; `CODEOWNERS` + branch protection for guardrail paths; guardrail self-protection tests (settings, hooks, approvals, evidence paths) | CC + OW | CLI, CI job | FR-012, FR-162; ACC-07 |
-| T4.8 | MCP stage 1 (GitHub read-only, Playwright pinned, Serena) + context stage 1 (TS LSP plugin, Context7); registry entries `TRIAL` | OW + CC | `.mcp.json` rendered, registry | `claude mcp list` connected; FR-171, FR-172 |
+| T4.8 | MCP stage 1 (GitHub read-only, Playwright pinned, Serena) + context stage 1 (TS LSP plugin; Context7: taken over only if ES.1 passed and the running version is the one that ES.1 checked; in every other case, also when it is still installed, all ten adoption checks run here. Its dependencies are locked at the latest here and the running server is shown to use the lock, or it is switched off); registry entries `TRIAL` | OW + CC | `.mcp.json` rendered, registry | `claude mcp list` connected; FR-171, FR-172 |
 | T4.9 | AK-Core `ai/` state files and GitHub Project board; backlog for weeks 5–9 | CC | Board, `ai/TODO.md` | FR-024; items Ready |
 
 ### AK4 — Kernel Foundations (weeks 5–9) → R1
@@ -672,6 +672,19 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
 | A3.10 | Closure record: K-08 (product-type templates, APCA, device and screen-reader tests) and the fonts question (PRB-DS-017) move to phase A4 (MP-D-03); the `00_Guide` generator stays `PLANNED` for T16.2 | CC | Closure record, `STATUS.md` | No AK Default item is open without a named home |
 
 **Exit of A3.** A3.8 and A3.9 done; A3.10 stored. Phase A4 (section 16) starts. It is the last part of phase A; phase B starts after it.
+
+### 12.4 Early starter batch (CR-035)
+
+**Goal.** Four workflow skills and the documentation server Context7 are in use before phase B, so that its change requests are written, reviewed and recorded the same way each time. **Entry:** CR-035 approved and the signed tag `ak-default-v1.0.1` published. It runs beside A4 and does not hold it back. **Not in it:** Serena, the TypeScript LSP plugin and the GitHub MCP server; they stay in AK3.
+
+| ID | Task | Exec | Output | Acceptance |
+|---|---|---|---|---|
+| ES.1 | Context7: complete the adoption checklist of `AK-CORE-CATALOG.md` 1.6 and a short threat note (data that leaves, untrusted content, supply chain); keep the exact version and the free use | CC, OW decides | Checklist record under `ai/prep/evidence/` | All ten items have evidence, the dependencies are locked and the running server uses the lock, or the owner has accepted the open ranges in writing, and only one Context7 connection is left in this project. Otherwise the server is removed |
+| ES.2 | Early edition of `ak`, `ak-review`, `ak-decision` and `ak-backlog`: project scope, no scripts, no `allowed-tools`, no write outside the repository | CC | `SKILL.md`, `CHANGELOG.md` and trigger cases per skill | The limits of CR-035 section 4 hold; a wording check finds no conflict with `codex-review`, `codex-task` and `change-request` |
+| ES.3 | Trigger evals: at least five positive and five negative prompts per skill in fresh sessions of the existing subscription, and one real task per skill with its expected result written down first | CC | Eval record with every miss | At least nine of ten prompts right per skill, no wrong start of `ak-backlog`, and every real task gives the expected result without an approval, a write outside the repository or a skipped review. Running the evals in CI (FR-168) starts in AK3. After two failed rounds the skill is removed |
+| ES.4 | Independent review, removal test on a throwaway clone (one skill, and all four skills; the live Context7 setting is not touched), owner decision | CX, `independent-reviewer`, OW | Review, removal log, `PD` entry | No blocker or major finding open; the setup check passes with and without the batch |
+
+**Exit.** ES.1 to ES.4 done before phase B starts. A part that failed or was removed goes back to its original task: the threat note to T2.3, a skill to T4.6, Context7 to T4.8. If the batch is not finished when phase B could start, the owner decides whether phase B waits.
 
 ## 13. Phase B — Specification 3.0
 

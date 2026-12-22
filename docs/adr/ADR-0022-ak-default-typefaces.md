@@ -1,6 +1,6 @@
 # ADR-0022: Typefaces of AK Default 2.0 and their licences
 
-Status: PROPOSED · Date: 2026-12-20
+Status: accepted by the owner on 2026-12-22 (PD-078) · Date: 2026-12-20
 Deciders: owner (decides), Claude (draft) · Related: CR-031 (Q3), D-RD-494, D-RD-498, PRB-DS-017, CR-008, `AK-CORE.md` 16.3
 
 ## Context and problem

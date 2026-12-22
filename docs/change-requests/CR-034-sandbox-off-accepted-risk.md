@@ -6,7 +6,7 @@
 | Title | The owner's decision to keep the Claude Code sandbox off (PD-027) becomes a record that setup check AC-05 reads |
 | Date | 2026-12-20; revision 5 after Codex rounds 1 to 3 and the second-model review |
 | Author (agent) | Claude (task A2.9) |
-| Status | PROPOSED — waits for the owner's decision. `APPROVED` is set by the owner only |
+| Status | Approved by the owner on 2026-12-22: 1a, 2a, 3a (PD-074, PD-075). Not applied: the owner applies both patches (section 7) |
 | Class | process |
 | Sources | PD-027 (replaces the sandbox item of PD-017 and the purpose of PD-025), BLK-004, plan tasks A2.9 and A2.1 |
 | Impacted IDs | AC-05; R-13, R-40, R-62, R-79, R-104 (kept); `DESIGN.md` Q11 and AC-05 of SD-2026-12 |

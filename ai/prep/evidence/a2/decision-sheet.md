@@ -1,6 +1,7 @@
 # Decision sheet: the 18 pending owner decisions (plan task A2.6)
 
 Date: 2026-12-20. Author: Claude Code (Phase A). Status: PROPOSED. **Nothing here is decided; only the owner decides.**
+**Update 2026-12-22:** the owner answered every entry. The answers are PD-050 to PD-073 in `ai/prep/DECISIONS.md`: recommendation `a` everywhere, except X1 (option d, deferred). The text below stays as it was given to the owner.
 Source list: `ai/prep/PROBLEM-REGISTER.md` section 7. State checked on 2026-12-20 at commit `219d7c5`.
 
 ## How to answer

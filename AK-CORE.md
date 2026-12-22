@@ -2457,7 +2457,7 @@ The full registry — 32 retained + 4 proposed workflow skills and 266 specialis
 
 ## 24.6 Subagents (`.claude/agents/`)
 
-Defined in `AK-CORE-CATALOG.md` Part 11.2 (9 retained: `architect`, `db-architect`, `backend-builder`, `frontend-builder`, `test-engineer`, `security-reviewer`, `design-intake`, `doc-keeper`, `release-manager`; 2 proposed: `doc-reviewer`, `perf-reviewer`) and generated from `catalogs/agents/subagents.yaml`. Rules: reviewers and explorers are described with "use proactively"; builders run with `isolation: worktree`; reviewers have no edit tools; combined descriptions stay under 3,000 tokens; the Orchestrator accepts a delegated result only after checking its evidence.
+Defined in `AK-CORE-CATALOG.md` Part 11.2 (9 retained: `architect`, `db-architect`, `backend-builder`, `frontend-builder`, `test-engineer`, `security-reviewer`, `design-intake`, `doc-keeper`, `release-manager`; 2 proposed: `doc-reviewer`, `perf-reviewer`; 5 in use since AK-PREP: `spec-reader`, `independent-reviewer`, `codex-dispatcher`, `ds-tech-auditor`, `ds-design-auditor`). Source: the 5 AK-PREP agents are kept by hand in `tooling/claude/global/agents/` (user scope, installed to `~/.claude/agents/`) and `tooling/claude/project/agents/` (project scope, copied to `.claude/agents/`) until plan task T4.4 creates `catalogs/agents/subagents.yaml`; from then on that file is the only source and generates every agent of this Part. Rules: reviewers and explorers are described with "use proactively"; builders run with `isolation: worktree`; reviewers have no edit tools; combined descriptions stay under 3,000 tokens; the Orchestrator accepts a delegated result only after checking its evidence.
 
 ## 24.7 MCP servers (admission policy and defaults)
 
@@ -2563,7 +2563,7 @@ Context is the agent's working memory and its scarcest resource. AK-Core manages
 |---|---|---|---|---|---|
 | Built-in | Claude Code built-ins | Subagents, skills, hooks, compaction, `/context`, worktrees | — | APPROVED (host capability) | Part 24 |
 | 1 (AK3) | `typescript-lsp` plugin | Type diagnostics after edits; symbol navigation | Part 24.11 | TRIAL → APPROVED on evidence | — |
-| 1 (AK3) | Context7 | Current library documentation | Part 24.10 | TRIAL → APPROVED on evidence | Docs only; key in env |
+| 1 (AK3; earlier if ES.1 of CR-035 passes) | Context7 | Current library documentation | Part 24.10 | TRIAL → APPROVED on evidence | Docs only; keyless |
 | 1 (AK3) | Serena | Symbol-level retrieval and edits | `uv tool install -p 3.13 serena-agent` (pinned); `serena setup claude-code` or `.mcp.json` entry; context `claude-code` | TRIAL → APPROVED after measurement | Project-scoped; duplicate shell/file tools disabled |
 | 2 (AK7, measured) | RTK | Compresses Bash output via PreToolUse rewrite (Bash tool only; Read/Grep/Glob unaffected) | `cargo install --git https://github.com/rtk-ai/rtk --tag <pin>`; `rtk init -g`; verify `rtk gain` (name clash with "Rust Type Kit") | TRIAL | Full output for failures, tests, diffs, scanners, migrations (`rtk bypass` or excluded commands) |
 | 2 (AK7, measured) | Graphify | Code + docs knowledge graph for impact analysis | `uv tool install graphifyy==<pin>`; `graphify install --project`; output `graphify-out/` (git-ignored) | TRIAL after provenance check (two repository owners cited) | Local only; rebuild after significant merges; never replaces tests or the type checker |
