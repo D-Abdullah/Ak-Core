@@ -16,7 +16,7 @@ the final gate on the final commit (until it has run, `final-gate/` is missing o
 | `round-3/` | The last review round on `a5e0757`: gate, Codex reports, negative tests |
 | `r3-source/`, `r3-platforms/` | Proofs of the round-3 product fixes |
 | `round-3-fixes/` | Full gate and negative tests on the corrected candidate `0d45f0c` |
-| `final-review/` | Browser proof of the fixes of the final review (`css-proof.mjs`), with logs from before and after, and the logs of the kit proofs; `records-check.mjs` compares the records with the decision of the owner; `rc101/` has the logs for the 6 findings on those fixes and for PRB-DS-253; `rc101-r2/` those for the 10 findings of the second review, with its own `README.md` |
+| `final-review/` | Browser proof of the fixes of the final review (`css-proof.mjs`), with logs from before and after, and the logs of the kit proofs; `records-check.mjs` compares the records with the decision of the owner; `rc101/` has the logs for the 6 findings on those fixes and for PRB-DS-253; `rc101-r2/` those for the 10 findings of the second review, with its own `README.md`; `rc101-r3/` those for the third review and the comparison of the surfaces with `66339d7` and 1.0.0, also with its own |
 | `final-gate/` | Full gate on Node 24.23.0, the version in `.nvmrc`; `SUMMARY.txt` has the commit and the result |
 | `focused-qa/` | QA runner on the 58 changed cards: four modes, three densities, both directions, 320 to 1280 px; Slider plural forms in the browser |
 | `build-twice.txt` | Two builds give the same files; the checksum list matches |

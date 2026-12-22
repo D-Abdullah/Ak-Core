@@ -1,0 +1,30 @@
+# 2026-12-22T05:43:48Z node=v24.23.0 R3-07 and R3-09: proofs.test.mjs with the proofs of this commit
+✔ RC101-R3-07: a kit whose links do not open after hydration, also without an early click: ssr-proof.mjs fails (33743.341953ms)
+ℹ exit 1
+PASS RC101-R2-05 Angular 22.3.2 without the kit: after a click from before hydration a link with (click) does not navigate any more, without one it does (if this fails, Angular has changed: correct the texts)
+PASS RC101-R2-05 the original page, after hydration: the link is a link again
+PASS RC101-R2-05 the original page: the early click is replayed once and each later activation counts once
+LIMIT RC101-R2-05 the original page, both links activated early by pointer and key: the link does NOT open after hydration, as in plain Angular
+PASS RC101-R2-05 only the recommended unavailable link, early activation: pointer: nothing opens before hydration, then a link again, each callback once per activation
+LIMIT RC101-R2-05 only the recommended unavailable link, early activation: pointer: the link does NOT open after hydration, as in plain Angular
+PASS RC101-R2-05 only the recommended unavailable link, early activation: key: nothing opens before hydration, then a link again, each callback once per activation
+FAIL RC101-R2-05 only the recommended unavailable link, early activation: key: the link opens after hydration (got {"before":"","replayed":"{}","opened":"false,false,false","hits":"{\"yp\":3,\"yc\":3}","errors":[],"state
+PASS RC101-R2-05 only the recommended unavailable link, early activation: none: nothing opens before hydration, then a link again, each callback once per activation
+FAIL RC101-R2-05 only the recommended unavailable link, early activation: none: the link opens after hydration (got {"before":"","replayed":"{}","opened":"false,false,false","hits":"{\"yp\":3,\"yc\":3}","errors":[],"stat
+PASS RC101-R2-05 the way out in the README, the recommended link with pointer-events: none until it may be used: an early click is not replayed, and after hydration the link opens and counts once
+PASS RC101-R2-05 README, class comment and migration guide name the limit and the way out
+✔ RC101-R3-09: a text field with a fixed height and a hint of one line, both after its long label: rn-proof.mjs fails and names both (338.215274ms)
+ℹ exit 1
+PASS PRB-DS-265 the kit uses no overlay of React Native
+FAIL PRB-DS-265 no control of the kit has a fixed height around its text, cuts lines or limits the text size (got ["TextInput has a fixed height","Text limits its text"])
+PASS RC101-R3-09 this check finds a fixed height and a cut line in the parts after a long label
+failed: 1
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34135.801566
+exit=0

@@ -1,0 +1,81 @@
+# 2026-12-22T05:44:22Z node=v24.23.0 R3-08: records-gate.test.mjs with records-check.mjs of 0f5f0b1
+✔ F3 fixed after a passing gate on the expected commit with a clean tree: accepted, and the totals agree (61.696421ms)
+✔ F3 pending without a gate, or with one that does not count: accepted (107.736255ms)
+✔ F3 fixed without a gate: refused (55.81737ms)
+✔ F3 fixed after a gate on another commit: refused (55.728844ms)
+✔ F3 fixed, and nobody says which commit is expected: refused (52.24135ms)
+✔ F3 fixed after a gate on a changed tree: refused, also when it says PASS (100.744525ms)
+✔ F3 fixed after a gate with another Node version: refused (51.774183ms)
+✖ RC101-R3-08: F3 fixed after a gate whose header names another Node version than its end: refused (53.528194ms)
+✖ RC101-R3-08: F3 fixed after a gate that names a wrong version everywhere, also as its pin: refused (50.138894ms)
+✖ RC101-R3-08: F3 fixed after a gate with a step of another name, or in another order: refused (54.318037ms)
+✔ F3 fixed after a mixed summary: refused (320.454476ms)
+✔ F3 fixed with another latest.json than the one of the gate: refused (54.26133ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 9
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1074.006693
+
+✖ failing tests:
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:33:1
+✖ RC101-R3-08: F3 fixed after a gate whose header names another Node version than its end: refused (53.528194ms)
+  AssertionError [ERR_ASSERTION]: accepted: PASS RC101-06 F3 is fixed or pending: the gate passed on the expected commit and its result is in place
+      at refused (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:24:142)
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:33:113)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:34:1
+✖ RC101-R3-08: F3 fixed after a gate that names a wrong version everywhere, also as its pin: refused (50.138894ms)
+  AssertionError [ERR_ASSERTION]: accepted: PASS RC101-06 F3 is fixed or pending: the gate passed on the expected commit and its result is in place
+      at refused (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:24:142)
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:34:115)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:35:1
+✖ RC101-R3-08: F3 fixed after a gate with a step of another name, or in another order: refused (54.318037ms)
+  AssertionError [ERR_ASSERTION]: accepted: PASS RC101-06 F3 is fixed or pending: the gate passed on the expected commit and its result is in place
+      at refused (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:24:142)
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:35:111)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit=1

@@ -55,8 +55,8 @@ again on the corrected candidate.
 | R3-06 | nit | Rejected | As DS101-10 | |
 
 The owner decided on 2026-12-22 (PD-104): PD-037 (39 findings, PRB-DS-214 to PRB-DS-252) also covers PRB-DS-254 and PRB-DS-255, so 41 findings are deferred to before the 2.0
-gate; PRB-DS-253 is fixed in 1.0.1. The release bar of 1.0.1 is PD-096. PD-096 and PD-104 are in `ai/prep/DECISIONS.md` from commit `5fda503` (branch `agent/claude/owner-decisions`), which is
-merged before this branch.
+gate; PRB-DS-253 is fixed in 1.0.1. The release bar of 1.0.1 is PD-096. One exception, PD-113: PRB-DS-266 stays open until the gate of 2.0. PD-096, PD-104 and PD-113 come with the pull request of branch `agent/claude/owner-decisions` (`ai/prep/DECISIONS.md`; PD-096 and PD-104: commit
+`5fda503`), on condition that it is merged first.
 
 ## Reviewer
 
@@ -109,7 +109,26 @@ approved fixing all ten. Status: IMPLEMENTED; the independent review of these fi
 
 **Found on the way, not one of the ten, fixed under PD-096 (PRB-DS-265, major):** the Angular confirm dialog got no height limit from the CDK container. With an ordinary text it was 321 px high on a screen of 320 × 256 px (1280 × 1024 at 400%
 zoom), and nothing scrolled. The search for the same cause found every surface with the `popover` attribute, and two parts that were too low at 200% text size (list of the command palette, text of a dialog). Proof: `ng-proof.mjs`,
-`rn-proof.mjs` and `qa/behaviour.test.ts`, logs `item11-*` in `rc101-r2/`. What stays with the product (toast region, consent banner, a calendar popover without a place, a popover in a CDK overlay) is in `governance/migration.md`.
+`rn-proof.mjs` and `qa/behaviour.test.ts`, logs `item11-*` in `rc101-r2/`. **The fix of those other surfaces is taken back**, see the next section; the one of the confirm dialog stays.
+
+## Third review of the fixes
+
+A fresh Claude reviewer (`ak-default-1.0.1-rc101-round3-20261222.md`, LR-01 to LR-05) and Codex (`codex-review-20261222T044909Z-229334.json`, RC101-R3-01 to 10) on commit `0f5f0b1`: five majors, all from the wide part of
+PRB-DS-265. The owner decided on 2026-12-22: the fix stays for the confirm dialog of the kit only, the other surfaces go back, and their case is a known issue (PRB-DS-266, PD-113). Status: IMPLEMENTED; the fourth review, of
+this change only, and the final gate are still to come.
+
+| ID | Severity | Answer | What changed | Proof |
+|---|---|---|---|---|
+| RC101-R3-01, LR-03 | major | Fixed | The rule is on `.ak-dialog--confirm`, a class that only the host of the confirm dialog has. A product dialog in the CDK keeps the place and the size of its pane | `ng-proof.mjs`, lines RC101-R3-01; `compare-surfaces.mjs`, part C |
+| RC101-R3-02, 03, 04, LR-01, LR-02 | major | Taken back | All rules for popovers, menus, listboxes, calendars, filter panels, sheets and the command palette are those of commit `66339d7`. The low screen is PRB-DS-266, open | `compare-surfaces.mjs`, parts A and B |
+| RC101-R3-05 | minor | Fixed (text) | The MobileDrawer guideline asks if Tab reaches all of the content; disabled buttons and links with `tabindex="-1"` do not count | `qa/behaviour.test.ts` |
+| RC101-R3-06 | minor | Fixed (texts) | `hidden` goes on the action group or on its actions. On an element around the group it does not count; no support for that is added | `qa/behaviour.test.ts` |
+| RC101-R3-07 | minor | Fixed (proof) | `LIMIT` is allowed only for a link with a confirmed early pointer click, beside a stopped link of plain Angular | `proofs.test.mjs` |
+| RC101-R3-08 | minor | Fixed (check) | The gate summary needs the Node version of `.nvmrc` in its header and at its end, and the exact names of the steps in order | `records-gate.test.mjs` |
+| RC101-R3-09 | minor | Fixed (proof) | The Expo proof looks at every part, also after the first long text | `proofs.test.mjs` |
+| RC101-R3-10 | minor | Fixed (record) | The row of the final gate says that it is pending | `records-check.mjs` |
+| LR-04 | minor | Fixed (test) | The focus ring test runs in right-to-left too, with the scrollbar on the start side | `qa/behaviour.test.ts`, lines LR-04 |
+| LR-05 | nit | Fixed (records) | The decisions are cited with the condition that their pull request is merged first | `records-check.mjs` |
 
 ## Proofs
 
@@ -122,4 +141,4 @@ zoom), and nothing scrolled. The search for the same cause found every surface w
 | `ai/prep/evidence/ds-1.0.1/r1-platforms/ssr-proof.mjs` with the link advice of `platforms/README.md` (before: `28f804f`) | 1 failed: the link opened | 0 failed |
 | `ai/prep/evidence/ds-1.0.1/final-review/records-check.mjs` (before: `28f804f`) | 13 of 16 failed | 0 of 16 failed |
 
-Logs: `ai/prep/evidence/ds-1.0.1/final-review/`, those of RC101 in `rc101/`, those of RC101-R2 in `rc101-r2/` (its `README.md` has the red and the green log of each item). Not run: Firefox, Safari, devices, screen readers.
+Logs: `ai/prep/evidence/ds-1.0.1/final-review/`, those of RC101 in `rc101/`, those of RC101-R2 in `rc101-r2/` and those of RC101-R3 in `rc101-r3/` (their `README.md` have the red and the green log of each item). Not run: Firefox, Safari, devices, screen readers.

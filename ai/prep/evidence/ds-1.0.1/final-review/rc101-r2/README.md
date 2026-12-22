@@ -16,7 +16,7 @@ and the negative harness have not run on this state; F3 stays pending until the 
 | 9 | F-04: decisions behind the records | PRB-DS-263 | `item09-records-red.log` | `item09-records-green.log` |
 | 10 | F-06: shadows of a light area in a brand element | PRB-DS-264 | the behaviour log, lines F-06 | the behaviour log |
 
-| 11 | Very low screens: Angular confirm dialog, popovers, 200% text size | PRB-DS-265 | `item11-low-screen-red.log` (Angular), `item11-behaviour-red.log` (HTML); both against `61466bd` | `item11-low-screen-green.log`, `item11-behaviour-green.log`; `item11-expo.log` |
+| 11 | Very low screens: Angular confirm dialog, popovers, 200% text size. Only the part of the confirm dialog is still in the tree; the rest was taken back after the third review, see `../rc101-r3/README.md` | PRB-DS-265 | `item11-low-screen-red.log` (Angular), `item11-behaviour-red.log` (HTML); both against `61466bd` | `item11-low-screen-green.log`, `item11-behaviour-green.log`; `item11-expo.log` |
 
 Tests: `../records-check.mjs`, `records-gate.test.mjs`, `qa-args.mjs` and `scrolling-bodies.mjs` here; `design/ak-default/qa/behaviour.test.ts`; `tooling/validators/tests/ds-checksums.test.mjs`; `../../r1-platforms/`.
 

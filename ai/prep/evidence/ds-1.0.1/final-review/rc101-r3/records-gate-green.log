@@ -1,0 +1,22 @@
+# 2026-12-22T05:44:23Z node=v24.23.0 R3-08: records-gate.test.mjs with records-check.mjs of this commit
+✔ F3 fixed after a passing gate on the expected commit with a clean tree: accepted, and the totals agree (57.120706ms)
+✔ F3 pending without a gate, or with one that does not count: accepted (107.267566ms)
+✔ F3 fixed without a gate: refused (57.660398ms)
+✔ F3 fixed after a gate on another commit: refused (55.1458ms)
+✔ F3 fixed, and nobody says which commit is expected: refused (56.104379ms)
+✔ F3 fixed after a gate on a changed tree: refused, also when it says PASS (110.917023ms)
+✔ F3 fixed after a gate with another Node version: refused (56.052642ms)
+✔ RC101-R3-08: F3 fixed after a gate whose header names another Node version than its end: refused (54.114806ms)
+✔ RC101-R3-08: F3 fixed after a gate that names a wrong version everywhere, also as its pin: refused (55.112657ms)
+✔ RC101-R3-08: F3 fixed after a gate with a step of another name, or in another order: refused (108.415219ms)
+✔ F3 fixed after a mixed summary: refused (315.799191ms)
+✔ F3 fixed with another latest.json than the one of the gate: refused (53.55264ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1150.709464
+exit=0
