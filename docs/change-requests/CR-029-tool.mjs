@@ -10,6 +10,8 @@
 // It runs its own git calls in that clone without hooks, and it runs two scripts of the clone: tooling/agents/build-prompts.sh
 // and, on the result, tooling/validators/check-references.mjs. Both are repository code, pinned by blob ID. There is no sandbox.
 // It never changes a protected path; the owner applies CR-029-owner.patch.
+// A rewritten path must exist. One that existed before and does not now stops the run, with --record too. One that did not exist
+// before either (a planned file or an example) must be listed in CR-029-missing-paths.tsv, which --record writes.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -292,6 +294,20 @@ const apply = (dir, record) => {
     git(dir, 'commit', '-qm', msg); last = git(dir, 'rev-parse', 'HEAD').trim(); console.log(git(dir, 'log', '-1', '--format=%h %s', '--shortstat').trim().replace(/\n+/g, ' |'));
   };
   const tracked = () => git(dir, 'ls-files', '-z').split('\0').filter((f) => f && !isProtected(f) && fs.existsSync(at(f)));
+  // Where a rewritten path leads. A path runs to the first character that no name here holds; before a placeholder or a glob
+  // only its folder counts. It can start in the root or in the folder of its file; `was` knows the tree before the moves.
+  const was = new Set([...tree(base).keys()].flatMap((f) => f.split('/').map((_, i, s) => s.slice(0, i + 1).join('/'))));
+  const from = new Map(moves.map((m) => [m.to, m.from])); const missing = new Set(); const gone = [];
+  const pathOf = (p, rest) => {
+    const s = p + rest; const t = /^[\w./-]*/.exec(s)[0]; const open = /^[<{*$]/.test(s.slice(t.length));
+    return path.posix.normalize(open ? t.replace(/[^/]*$/, '') : t.replace(/\.+$/, '')).replace(/\/$/, '');
+  };
+  const beside = (f, p) => path.posix.join(path.posix.dirname(f), p);
+  const inFolder = (f, p) => !was.has(p) && was.has(beside(from.get(f) ?? f, p)); // Means a file beside this one, not one in the root.
+  const lead = (f, old, neu) => {
+    if ([neu, beside(f, neu)].some((p) => !p.startsWith('../') && fs.existsSync(at(p)))) return;
+    if (was.has(old) || inFolder(f, old)) gone.push(`${f}: ${neu}, before: ${old}`); else missing.add(`${f}\t${neu}`);
+  };
   const rewrite = (group) => {
     const n = new Map(); const add = (f, k) => n.set(f, (n.get(f) ?? 0) + k);
     const edit = (f, fn) => {
@@ -301,12 +317,23 @@ const apply = (dir, record) => {
     };
     if (RULES[group].length) for (const f of tracked()) if (!FROZEN.test(f)) edit(f, (t, hit) => t.split('\n').map((l) => {
       if (/[├└│]/.test(l) || (f.endsWith(PLAN_MD) && PLAN_HISTORY.test(l))) return l;
-      for (const [r, to] of RULES[group]) l = l.replace(r, () => { hit(); return to; });
+      for (const [r, to] of RULES[group]) l = l.replace(r, (...a) => {
+        const m = a[0]; const rest = l.slice(a.at(-2) + m.length); const old = pathOf(m, rest);
+        if (inFolder(f, old)) return m; // For example `templates/task-brief.md` in tooling/agents/README.md.
+        hit(); lead(f, old, pathOf(to, rest)); return to;
+      });
       return l;
     }).join('\n'));
     // R&D text keeps its wording; only full paths of R&D files that it cites are updated.
-    if (group === 'research') for (const f of tracked().filter((x) => /^docs\/research\/(AK-|RD-)/.test(x))) edit(f, (t, hit) => t.replace(/docs\/rd\/(research\/)?(?=(AK-CORE-RD|RD-R\d)[\w.-]*\.md)/g, () => { hit(); return 'docs/research/'; }));
-    for (const [f, a, b] of EXACT[group] ?? []) { const t = read(f); const k = t.split(a).length - 1; if (!k) throw new Error(`${f}: not found: ${a}`); put(f, t.replaceAll(a, b)); add(f, k); }
+    if (group === 'research') for (const f of tracked().filter((x) => /^docs\/research\/(AK-|RD-)/.test(x))) edit(f, (t, hit) => t.replace(/docs\/rd\/(research\/)?(?=(AK-CORE-RD|RD-R\d)[\w.-]*\.md)/g, (...a) => {
+      const rest = t.slice(a.at(-2) + a[0].length); hit(); lead(f, pathOf(a[0], rest), pathOf('docs/research/', rest)); return 'docs/research/';
+    }));
+    for (const [f, a, b] of EXACT[group] ?? []) {
+      const t = read(f).split(a); if (t.length < 2) throw new Error(`${f}: not found: ${a}`); put(f, t.join(b)); add(f, t.length - 1);
+      // The path in the replacement, if it is written out; the two rows of `templates` build theirs from a variable.
+      const p = /(\.\.\/)*(agent-kit|docs\/spec)\/.*/s.exec(b)?.[0]; if (p) for (const rest of t.slice(1)) { const neu = pathOf(p, rest); lead(f, neu.replace(/(agent-kit|docs\/spec)\//, ''), neu); }
+    }
+    if (gone.length) throw new Error(`rewritten to a path that does not exist: ${gone.join('; ')}`);
     for (const [f, k] of n) changes.push([group, f, String(k)]);
     return [...n.keys()];
   };
@@ -343,15 +370,22 @@ const apply = (dir, record) => {
   if (refs.status !== 0) throw new Error(`broken links in the result, or the reference checker failed: ${String(refs.stdout).split('\n').filter((l) => l.startsWith('BROKEN-LINK')).join('; ') || refs.signal || String(refs.stderr).slice(0, 300)}`);
   if (loose().length) throw new Error(`unexpected change by the reference checker: ${loose().join(', ')}`);
   for (const m of moves.filter((x) => x.group === 'spec' && x.to !== INDEX)) if (show(base, m.from).split('\n').length !== show('HEAD', m.to).split('\n').length) throw new Error(`line numbers shifted: ${m.to}`);
+  // The rules skip a path behind a slash, because most of these lead somewhere else (.claude/skills/). The one form that means the root is refused.
+  const hidden = tracked().filter((f) => !FROZEN.test(f)).flatMap((f) => (decode(fs.readFileSync(at(f))) ?? '').match(/(?<![\w.-])ak-core\/(prompts|schemas|catalogs|markets|skills|templates)\/.*/g)?.map((l) => `${f}: ${l.slice(0, 80)}`) ?? []);
+  if (hidden.length) throw new Error(`old path behind a slash: ${hidden.join('; ')}`);
   console.log(`moved ${moves.length}; protected paths unchanged: ${guardedBefore.split('\n').length}; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged`);
   for (const f of notText) console.log(`not valid UTF-8, left as it is: ${f}`);
-  const head = ['group', 'file', 'replacements'];
-  console.log([head, ...changes].map((r) => r.join('\t')).join('\n'));
-  if (record) { write('CR-029-changes.tsv', head, changes); console.log('recorded: CR-029-changes.tsv'); return; }
-  const got = changes.map((r) => r.join('\t')); const want = tsv('CR-029-changes.tsv').map((r) => r.join('\t'));
-  const diff = [...got.filter((l) => !want.includes(l)).map((l) => `+ ${l}`), ...want.filter((l) => !got.includes(l)).map((l) => `- ${l}`)];
-  if (diff.length) throw new Error(`the changed files differ from CR-029-changes.tsv (review, then --record):\n${diff.join('\n')}`);
-  console.log('the changed files equal CR-029-changes.tsv');
+  // Both lists are recorded and compared in the same way. A path that leads nowhere is never only counted.
+  const lists = [['CR-029-changes.tsv', ['group', 'file', 'replacements'], changes], ['CR-029-missing-paths.tsv', ['file', 'path'], [...missing].sort().map((l) => l.split('\t'))]];
+  for (const [f, head, rows] of lists) console.log([`# ${f}`, ...[head, ...rows].map((r) => r.join('\t'))].join('\n'));
+  if (record) { for (const [f, head, rows] of lists) { write(f, head, rows); console.log(`recorded: ${f}`); } return; }
+  const diff = lists.flatMap(([f, , rows]) => {
+    const got = rows.map((r) => r.join('\t')); const want = tsv(f).map((r) => r.join('\t'));
+    const d = [...got.filter((l) => !want.includes(l)).map((l) => `+ ${l}`), ...want.filter((l) => !got.includes(l)).map((l) => `- ${l}`)];
+    return d.length ? [`the result differs from ${f} (review, then --record):`, ...d] : [];
+  });
+  if (diff.length) throw new Error(diff.join('\n'));
+  console.log('the result equals CR-029-changes.tsv and CR-029-missing-paths.tsv');
 };
 
 const refresh = (dir) => {

@@ -159,9 +159,9 @@ refused('the branch exists', `the branch ${BRANCH} exists`, (x) => { git(x.clone
   const before = state(x.clone); const r = tool(path.join(x.clone, 'docs/change-requests'), 'apply', x.clone);
   result(r.status === 1 && r.stderr.toString().includes('repository of the script') && !/\bdelete\b/i.test(r.stderr.toString()) && state(x.clone) === before, 'apply: repository of the script', r.stderr.toString().split('\n')[0]);
 }
-const late = (name, want, change, { commits = false } = {}) => { // Fails after the first commit: the branch that was checked out keeps its commit.
+const late = (name, want, change, { commits = false, flags = [] } = {}) => { // Fails after the first commit: the branch that was checked out keeps its commit.
   const x = setup(); change(x); const ref = git(x.clone, 'rev-parse', '--abbrev-ref', 'HEAD').trim(); const head = git(x.clone, 'rev-parse', 'HEAD');
-  const r = tool(x.cr, 'apply', x.clone); const err = r.stderr.toString();
+  const r = tool(x.cr, 'apply', x.clone, ...flags); const err = r.stderr.toString();
   result(r.status === 1 && err.includes(want) && err.includes('delete this clone') && git(x.clone, 'rev-parse', ref) === head && state(repo) === repoState && fs.readFileSync(sentinel, 'utf8') === SECRET_TEXT && git(x.clone, 'cat-file', '-t', 'HEAD:STATUS.md').trim() === 'blob' && (commits || !git(x.clone, 'log', '--format=', '--name-only', `${head.trim()}..HEAD`).match(/^(stray\.txt|SECURITY\.md)$/m)), `apply: ${name}`, err.split('\n').find((l) => l.includes(want))?.slice(0, 170) ?? err.slice(0, 300));
 };
 const repoState = state(repo);
@@ -193,6 +193,14 @@ late('STATUS.md becomes a symlink, staged', INDEXED, (x) => inject(x, second(`ln
 late('a moved document is removed', INDEXED, (x) => inject(x, second('git rm -q -f docs/spec/AK-CORE-BRS.md')));
 late('an earlier target is removed', INDEXED, (x) => inject(x, second('git rm -q -f README.md')));
 late('a new file names an old path', '+ research\tdocs/new.md\t1', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), 'See docs/rd/AK-CORE-RD.md\n'); save(x.clone); });
+console.log('# F-1 and F-4 a rewritten path must exist, and no old path stays behind a slash');
+const cite = (x, s) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), `See \`${s}\`.\n`); save(x.clone); };
+const NOWHERE = 'docs/new.md: agent-kit/templates/brief.md, before: templates/brief.md';
+const stays = (x) => { fs.writeFileSync(at(x.clone, 'templates/brief.md'), 'x\n'); cite(x, 'templates/brief.md'); };
+late('a rewritten path existed before and does not now', NOWHERE, stays);
+late('the same with --record', NOWHERE, stays, { flags: ['--record'] });
+late('a rewritten path that never existed is not in the list', '+ docs/new.md\tagent-kit/prompts/none.md', (x) => cite(x, 'prompts/none.md'));
+late('an old path behind ak-core/', 'old path behind a slash: docs/new.md: ak-core/markets/eg.md', (x) => cite(x, 'ak-core/markets/eg.md'));
 console.log('# IDX the index is docs/spec/AK-CORE.md; no AK-CORE.md in the root (owner decision 2026-12-22)');
 const ROOT_DOC = 'AK-CORE.md'; const INDEX = 'docs/spec/AK-CORE.md';
 refused('the move map leaves the document in the root', `no row for: ${ROOT_DOC}`, (x) => map(x, (t) => t.replace(/^AK-CORE\.md\t.*\n/m, '')));
@@ -234,6 +242,23 @@ console.log('# Y-8 the check of each commit, in a group without the generator (e
     result(fs.existsSync(mark) && (want ? r.status === 1 && err.includes(want) && same : r.status === 0 && !same), `apply: ${name}`, want ? `${err.split('\n')[0].slice(0, 170)}; no commit was made` : `exit ${r.status}, six commits`);
   }
 }
+console.log('# F-5 the last checks: a git in front of the real one does something else just before one of its calls');
+{
+  const real = execFileSync('sh', ['-c', 'command -v git']).toString().trim(); const CONF = '.claude/hooks/protected-paths.conf'; const SRS = 'docs/spec/AK-CORE-SRS.md';
+  for (const [name, want, ...steps] of [
+    // The rule is there only while `apply` reads the list, after the checks: the exact replacement in STATUS.md then meets a protected file.
+    ['a protected file would be written', 'FAIL protected path: STATUS.md', ['rev-parse HEAD', `cp ${CONF} ../conf; echo '^STATUS\\.md$' >> ${CONF}`], ['switch -q', `cp ../conf ${CONF}`]],
+    ['the final tree holds one file more', 'FAIL the final tree does not hold exactly the expected files', ['commit -qm', 'echo x > other.txt; "$G" add other.txt']],
+    ['a commit changes a protected file', 'FAIL a protected path changed', ['commit -qm', 'echo x >> AGENTS.md; "$G" add AGENTS.md']],
+    ['a Part gets other text in the split', 'FAIL join differs from AK-CORE.md before the split', ['commit -qm docs(structure): split', `echo x >> ${PART0}; "$G" add ${PART0}`]],
+    ['a moved document gets one more line', `FAIL line numbers shifted: ${SRS}`, ['commit -qm docs(structure): move group spec', `echo x >> ${SRS}; "$G" add ${SRS}`]],
+  ]) {
+    const x = setup(); const bin = path.join(x.d, 'bin'); fs.mkdirSync(bin); const ref = git(x.clone, 'branch', '--show-current').trim(); const head = git(x.clone, 'rev-parse', 'HEAD'); const marks = steps.map((_, i) => path.join(x.d, `mark${i}`));
+    fs.writeFileSync(path.join(bin, 'git'), `#!/usr/bin/env bash\nG='${real}'\n${steps.map(([call, code], i) => `case " $* " in *' ${call}'*) if [ ! -e '${marks[i]}' ]; then : > '${marks[i]}'; ( cd '${x.clone}' && { ${code}; } ) || exit 9; fi;; esac\n`).join('')}exec "$G" "$@"\n`, { mode: 0o755 });
+    const r = spawnSync('node', [path.join(x.cr, 'CR-029-tool.mjs'), 'apply', x.clone], { maxBuffer: 1 << 28, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } }); const err = r.stderr.toString();
+    result(marks.every((m) => fs.existsSync(m)) && r.status === 1 && err.includes(want) && err.includes('delete this clone') && git(x.clone, 'rev-parse', ref) === head, `apply: ${name}`, r.status ? err.split('\n')[0].slice(0, 170) : 'accepted');
+  }
+}
 console.log('# STR-26 the documented refresh of the text patch');
 refused('text patch without the new files', 'does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md', (x) => edit(path.join(x.cr, 'CR-029-text.patch'), (p) => p.split(/^(?=diff --git )/m).filter((s) => !s.includes('new file mode')).join('')));
 {
@@ -256,11 +281,13 @@ refused('text patch without the new files', 'does not hold exactly its approved 
 console.log('# STR-07 and STR-08: a complete run');
 {
   const x = setup(); const bad = Buffer.concat([Buffer.from('docs/rd/AK-CORE-RD.md '), Buffer.from([0xff, 0xfe, 0x0a])]);
-  fs.writeFileSync(path.join(x.clone, 'docs/latin.txt'), bad);
+  fs.writeFileSync(path.join(x.clone, 'docs/latin.txt'), bad); const KIT = 'See `templates/brief.md`.\n';
+  fs.writeFileSync(at(x.clone, 'docs/kit/templates/brief.md'), 'x\n'); fs.writeFileSync(path.join(x.clone, 'docs/kit/README.md'), KIT);
   save(x.clone); const base = git(x.clone, 'rev-parse', 'HEAD').trim();
   const r = tool(x.cr, 'apply', x.clone);
   const out = r.stdout?.toString() ?? ''; result(r.status === 0, 'apply: complete run', out.split('\n').find((l) => l.startsWith('moved')) ?? r.stderr?.toString().slice(0, 300) ?? String(r.error));
   result(fs.readFileSync(path.join(x.clone, 'docs/latin.txt')).equals(bad) && out.includes('not valid UTF-8, left as it is: docs/latin.txt'), 'apply: file with invalid UTF-8 keeps its bytes', 'named in the output');
+  result(fs.readFileSync(path.join(x.clone, 'docs/kit/README.md'), 'utf8') === KIT, 'apply: a path to a file beside the text keeps its name', 'docs/kit/README.md names templates/brief.md, which is in docs/kit/');
   const branch = git(x.clone, 'branch', '--show-current').trim();
   result(/^agent\/[a-z]+\/[a-z0-9.-]+$/.test(branch), 'apply: the branch name follows AGENTS.md rule 9', branch);
   const tree = (rev) => git(x.clone, 'ls-tree', '-r', rev, '--', 'AGENTS.md', 'CLAUDE.md', '.claude', '.github', 'ai/approvals', 'ai/evidence', 'governance');

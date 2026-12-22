@@ -107,8 +107,8 @@ PASS apply: one file has two rows | FAIL two rows: readme.md
 PASS check: a source is missing in the tree | FAIL group spec: 7 files in the tree, 8 approved
 PASS apply: a source is missing in the tree | FAIL group spec: 7 files in the tree, 8 approved
 # STR-09 effective rules
-PASS check: CODEOWNERS rule for Markdown files of the root only | FAIL CODEOWNERS differs: AK-CORE.md (@spec-team) -> docs/spec/AK-CORE.md (@<owner>)
-PASS apply: CODEOWNERS rule for Markdown files of the root only | FAIL CODEOWNERS differs: AK-CORE.md (@spec-team) -> docs/spec/AK-CORE.md (@<owner>)
+PASS check: CODEOWNERS rule for Markdown files of the root only | FAIL CODEOWNERS differs: AK-CORE.md (@spec-team) -> docs/spec/AK-CORE.md (@D-Abdullah)
+PASS apply: CODEOWNERS rule for Markdown files of the root only | FAIL CODEOWNERS differs: AK-CORE.md (@spec-team) -> docs/spec/AK-CORE.md (@D-Abdullah)
 PASS check: git attribute for the old path only | FAIL git attributes differ: AK-CORE.md (text=auto,eol=lf,linguist-documentation=set) -> docs/spec/AK-CORE.md (text=auto,eol=lf)
 PASS apply: git attribute for the old path only | FAIL git attributes differ: AK-CORE.md (text=auto,eol=lf,linguist-documentation=set) -> docs/spec/AK-CORE.md (text=auto,eol=lf)
 PASS check: guard rule for one moved document | FAIL protected path: AK-CORE-SRS.md
@@ -131,8 +131,8 @@ PASS apply: generator stages an edit of another file | FAIL unexpected change by
 PASS apply: generator stages a removal | FAIL unexpected change by the generator: the index
 PASS apply: generator commits another file | FAIL unexpected change by the generator: the index
 PASS apply: generator makes an empty commit | FAIL unexpected change: no change in AK-CORE-CATALOG.md, expected M; no change in AK-CORE-PRD.md, expected M; no change in AK-CORE-SRS.md, expected M; no change in AK-COR
-PASS apply: generator writes a symlink | FAIL not a regular file: <work>/negative/80/clone/agent-kit/prompts/21-INDEPENDENT-REVIEW.md
-PASS apply: generator removes its output | FAIL ENOENT: no such file or directory, lstat '<work>/negative/81/clone/agent-kit/prompts/21-INDEPENDENT-REVIEW.md'
+PASS apply: generator writes a symlink | FAIL not a regular file: <work>/negA2/80/clone/agent-kit/prompts/21-INDEPENDENT-REVIEW.md
+PASS apply: generator removes its output | FAIL ENOENT: no such file or directory, lstat '<work>/negA2/81/clone/agent-kit/prompts/21-INDEPENDENT-REVIEW.md'
 PASS apply: generator makes its output executable | FAIL unexpected change: A 100755 agent-kit/prompts/21-INDEPENDENT-REVIEW.md, expected prompts/21-INDEPENDENT-REVIEW.md
 # STR-30 files that are approved for a text edit only (second run of the generator)
 PASS apply: staged removal of STATUS.md | FAIL unexpected change by the generator: the index
@@ -143,6 +143,11 @@ PASS apply: STATUS.md becomes a symlink, staged | FAIL unexpected change by the 
 PASS apply: a moved document is removed | FAIL unexpected change by the generator: the index
 PASS apply: an earlier target is removed | FAIL unexpected change by the generator: the index
 PASS apply: a new file names an old path | + research	docs/new.md	1
+# F-1 and F-4 a rewritten path must exist, and no old path stays behind a slash
+PASS apply: a rewritten path existed before and does not now | FAIL rewritten to a path that does not exist: AK-CORE.md: agent-kit/templates, before: templates; AK-Core-Master-Implementation-Plan.md: agent-kit/templates, before: temp
+PASS apply: the same with --record | FAIL rewritten to a path that does not exist: AK-CORE.md: agent-kit/templates, before: templates; AK-Core-Master-Implementation-Plan.md: agent-kit/templates, before: temp
+PASS apply: a rewritten path that never existed is not in the list | + docs/new.md	agent-kit/prompts/none.md
+PASS apply: an old path behind ak-core/ | FAIL old path behind a slash: docs/new.md: ak-core/markets/eg.md`.
 # IDX the index is docs/spec/AK-CORE.md; no AK-CORE.md in the root (owner decision 2026-12-22)
 PASS check: the move map leaves the document in the root | FAIL no row for: AK-CORE.md
 PASS apply: the move map leaves the document in the root | FAIL no row for: AK-CORE.md
@@ -159,8 +164,8 @@ PASS apply: a copy of the document stays in the root, staged | FAIL unexpected c
 PASS apply: a live file links to the document in the root | FAIL broken links in the result, or the reference checker failed: BROKEN-LINK docs/new.md:1 -> ../AK-CORE.md (missing file)
 PASS apply: the reference checker is killed | FAIL broken links in the result, or the reference checker failed: SIGKILL
 # IDX refresh and diff
-PASS diff: printed and put back gives the same change request | 12704 bytes
-PASS diff: a cut file is refused, nothing written | FAIL not usable as the diff of 2.6: <work>/100/spec.patch
+PASS diff: printed and put back gives the same change request | 13852 bytes
+PASS diff: a cut file is refused, nothing written | FAIL not usable as the diff of 2.6: <work>/104/spec.patch
 PASS refresh: two more lines in Part 1; the split map and the table of 2.4 are equal again | Part 2: 137-196 -> 137-198
 PASS refresh: a row is missing in 2.4, refused, nothing written | FAIL no row, or two, in the table of 2.4: docs/spec/core/part-05-document-standards.md
 # Y-8 the check of each commit, in a group without the generator (entry, the first commit)
@@ -169,6 +174,12 @@ PASS apply: a file approved for a text edit is removed | FAIL unexpected change:
 PASS apply: the target of the move is executable | FAIL unexpected change: A 100755 README.md, expected readme.md; no commit was made
 PASS apply: another file is changed, not staged | FAIL unexpected change: not staged: SECURITY.md; no commit was made
 PASS apply: control: nothing else | exit 0, six commits
+# F-5 the last checks: a git in front of the real one does something else just before one of its calls
+PASS apply: a protected file would be written | FAIL protected path: STATUS.md
+PASS apply: the final tree holds one file more | FAIL the final tree does not hold exactly the expected files
+PASS apply: a commit changes a protected file | FAIL a protected path changed
+PASS apply: a Part gets other text in the split | FAIL join differs from AK-CORE.md before the split
+PASS apply: a moved document gets one more line | FAIL line numbers shifted: docs/spec/AK-CORE-SRS.md
 # STR-26 the documented refresh of the text patch
 PASS check: text patch without the new files | FAIL CR-029-text.patch does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md
 PASS apply: text patch without the new files | FAIL CR-029-text.patch does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md
@@ -177,11 +188,12 @@ PASS apply: a hook of the clone does not run | exit 0, sentinel unchanged
 # STR-07 and STR-08: a complete run
 PASS apply: complete run | moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged
 PASS apply: file with invalid UTF-8 keeps its bytes | named in the output
+PASS apply: a path to a file beside the text keeps its name | docs/kit/README.md names templates/brief.md, which is in docs/kit/
 PASS apply: the branch name follows AGENTS.md rule 9 | agent/claude/a1-8-moves
 PASS apply: protected paths keep their object IDs | 21 entries, compared with git ls-tree
 PASS apply: the tree object of .claude/ is equal before and after | 91487fb67bfea505269364ca3285b0fcd41f0353
 PASS owner patch: holds both .claude/ edits, the two dispatcher copies stay equal | 5 files changed, 14 insertions(+), 14 deletions(-)
-PASS join: new clone gives AK-CORE.md of the commit before the split | 281758 bytes, equal
+PASS join: new clone gives AK-CORE.md of the commit before the split | 281760 bytes, equal
 PASS join: every link of the table of contents has its heading | 37 links
 PASS index: not in the root; every link of docs/spec/AK-CORE.md leads to a file | 37 links
 PASS index: git log --follow shows the commits before the move | 7 commits, 3 of them before the move
@@ -197,4 +209,4 @@ PASS boundary check refuses: closing marker after DATA begins | markers in the w
 PASS boundary check refuses: other text in the trusted block | the trusted block is not main:AGENTS.md
 NOTE adapter without the branch main: it does not stop; boundary check: 0 opening AGENTS markers
 PASS rollback: merge, then revert, gives the original tree | tree IDs equal
-SUMMARY pass=178 fail=0 (base ffea077)
+SUMMARY pass=188 fail=0 (base d9059b0)
