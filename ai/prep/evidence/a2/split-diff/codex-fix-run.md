@@ -1,9 +1,9 @@
 # Codex task split-diff-2: extract of the log
 
-Header lines, token count and last message, copied by the orchestrator on 2026-12-22. Home paths are shortened.
+Header lines, token count and last message, copied by the orchestrator on 2026-12-22. Paths are given from the repository root.
 
 ```text
-# run-codex-task split-diff-2 base=agent/codex/split-diff branch=agent/codex/split-diff-2 worktree=~/projects/AK-Core/.claude/worktrees/wt-split-diff-2 network=false
+# run-codex-task split-diff-2 base=agent/codex/split-diff branch=agent/codex/split-diff-2 worktree=.claude/worktrees/wt-split-diff-2 network=false
 # base-commit=c7dce6ef9a89c7ef8c4d99418460bb540e8a5e73 codex=codex-cli 0.179.0
 # Task split-diff-2: fix the review findings in the diff splitter
 # Subtest: tooling/tests/test-split-diff.mjs

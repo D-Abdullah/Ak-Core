@@ -22,3 +22,22 @@ Codex review `codex-review-20261222T120011Z-1288632.json` of the branch without 
 **Tests.** `old-backup-checks.test.sh`: 15 cases, 9 failed before, 0 after (`ai/prep/evidence/a2/old-backup-checks-test-round2-20261222.log`). They use a stand-in for the decryption program, so real decryption is not covered.
 
 **Breach by the agent, for the owner's attention.** The first test of this script (`old-backup-checks-test-20261222.log`) created a throwaway key with the key tool of `age` inside a test script. The guard keeps that tool for the owner. The key was made up, lived in a temporary folder and is gone; no real key was read. The new tests make no key.
+
+## Second review
+
+Codex review `codex-review-20261222T120914Z-1813671.json` of the fixed branch: 5 major, 4 minor, 1 nit. None of them is a leak or a missing approval.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| D01: a folder given as a link hides an earlier interrupted run | major | Fixed: the path is resolved first, a failed search stops the script, and the search runs again before the last line. Two tests failed before the fix |
+| D02: the copy can change while it is checked | major | Fixed: the whole copy is read a second time after the archive; the last lines say that nothing in it may change before it is deleted. Two tests failed before the fix |
+| D03: the gate of 1.0.1 ran on `703b9ff`, not on the branch tip | major | The wording is corrected in both state files and in the text of that pull request. The later commits hold only the records of the gate, which cannot be inside the commit it tests. The gate runs again on the release commit, before the tag |
+| D04: PRB-DS-266 is missing in the list for 2.0 | major | Fixed: 42 findings, PRB-DS-266 named, with what is decided and what is not |
+| D05: PD-069 can be read as "patch applied" | major | Fixed: the patch is named, state "not applied" |
+| D06: the test goes on without a temporary folder | minor | Fixed |
+| D07: setup errors still print paths | minor | Fixed: messages of other programs are never shown. One test failed before the fix |
+| D08: no answer is named for entry 5 | minor | Fixed: PD-034; the statement on the security log is still missing |
+| D09: details about devices and folders | minor | Removed from the current text |
+| D10: operating instructions in the records | nit | No change, as for R12 |
+
+**Tests.** 21 cases, 5 failed before, 0 after (`ai/prep/evidence/a2/old-backup-checks-test-round3-20261222.log`).

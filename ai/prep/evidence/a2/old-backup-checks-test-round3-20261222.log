@@ -1,0 +1,47 @@
+# 2026-12-22T12:15:15Z bash ai/prep/evidence/a2/old-backup-checks.test.sh, made-up folders, stand-in for the decryption program
+## before the fixes of round 2 (sha256 a37f49f260c6)
+PASS clean copy
+PASS Codex fails without the copy
+PASS extra file in the copy
+PASS changed file in the copy
+PASS changed link
+PASS special file in the copy
+PASS damaged archive
+PASS damaged archive with a matching checksum
+PASS damaged file list
+PASS folder that cannot be read
+PASS file that cannot be read
+PASS a matching part of the copy takes its place during check 1
+PASS the original disappears during check 1
+PASS an earlier run left a copy aside
+PASS stopped during check 1
+FAIL an earlier run left a copy aside, folder given as a link: exit 0 or a success line; no warning that the original is aside
+PASS clean copy, folder given as a link
+FAIL another copy is aside at the end: exit 0 or a success line
+FAIL a file is added while the archive is read: exit 0 or a success line
+FAIL a file is changed while the archive is read: exit 0 or a success line
+FAIL no temporary folder: a private name or path is printed
+21 cases, 5 failed
+## after (sha256 06dad7701b66)
+PASS clean copy
+PASS Codex fails without the copy
+PASS extra file in the copy
+PASS changed file in the copy
+PASS changed link
+PASS special file in the copy
+PASS damaged archive
+PASS damaged archive with a matching checksum
+PASS damaged file list
+PASS folder that cannot be read
+PASS file that cannot be read
+PASS a matching part of the copy takes its place during check 1
+PASS the original disappears during check 1
+PASS an earlier run left a copy aside
+PASS stopped during check 1
+PASS an earlier run left a copy aside, folder given as a link
+PASS clean copy, folder given as a link
+PASS another copy is aside at the end
+PASS a file is added while the archive is read
+PASS a file is changed while the archive is read
+PASS no temporary folder
+21 cases, 0 failed

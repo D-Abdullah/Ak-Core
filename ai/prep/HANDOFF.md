@@ -48,7 +48,7 @@ stop after three rounds: fix and review again; after two more failures of the sa
 **After the owner approves 1.0.1 (A3.8):** one commit writes the approval into `source/model.ts` (`LAST_RELEASE`, `RELEASE_STATUS`); then build, checksums and a full gate on
 that commit; then the owner signs the tag.
 
-**Interrupted runs.** The full gate on `28f804f` and the tests that ran with it were interrupted and count as not run. The files of all branches were checked and are whole. The one full gate ran later, on the final commit of 1.0.1.
+**Interrupted runs.** The full gate on `28f804f` and the tests that ran with it were interrupted and count as not run. The files of all branches were checked and are whole. The one full gate ran later, on `703b9ff`. The commits after it hold only the records of that gate: `SHA256SUMS`, the QA report, the stored results and evidence, no product file. So no gate covers the branch tip itself; the pull request says it, and the gate runs again on the release commit after A3.8, before the tag.
 
 **AI setup (PD-106).** The three files of the owner are in a private folder outside this public repository. **Never commit them.**
 
