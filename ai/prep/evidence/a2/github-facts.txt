@@ -1,0 +1,15 @@
+# GitHub facts for the decision sheet, read-only API calls with gh, 2026-12-20T06:14:31Z
+## release ak-default-v1.0.0
+{"assets":[{"digest":"sha256:8e207736acc6f540c1f3269430307f3ad8ad796b272d4118f8627c6a54ab5433","name":"ak-default-1.0.0.tar.gz","size":844704},{"digest":"sha256:e767d2d2a82d599b0e9d3c7c2f9b8e5b5d82662114b38cf7d5e70f01f93c1f86","name":"SHA256SUMS","size":51691}],"isDraft":false,"publishedAt":"2026-12-14T14:58:50Z","tagName":"ak-default-v1.0.0"}
+## tag signature
+{"reason":"unknown_key","tag":"ak-default-v1.0.0","verified":false}
+## number of public signing keys of the account
+0
+## visibility
+public
+## pull request 3
+{"mergeCommit":{"oid":"d9f3faace44b080ca306794e240886732382f380"},"mergedAt":"2026-12-19T02:28:08Z","state":"MERGED"}
+## protection of main
+{"approvals":0,"code_owner_review":false,"enforce_admins":true,"force_push":false,"requires_pull_request":true,"status_checks":null}
+## key that signed the tag ak-default-v1.0.0 (local: public key inside the signature of the tag object)
+ssh-rsa SHA256:N5I/3owk/ciC7N/BhDTT1mqwkWCJJuXv+G1TuHAkuS8
