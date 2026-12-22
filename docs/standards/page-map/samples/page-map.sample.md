@@ -75,7 +75,7 @@ Changes: none.
 ## 4. Page prompt, filled: Tool
 
 Create design/claude-design/Web/02_Shelf/02-02_tool.html, page WEB-02-02 "أداة / Tool".
-Shell: WEB-00-02. Anchor page: this is the anchor of the details.
+Shell for each role: visitor WEB-00-01, member WEB-00-02. Anchor page: this is the anchor of the details.
 
 1. Purpose: the member decides whether this tool on this day is the right one and reserves it in under a minute.
    Primary action: "احجز الأداة / Reserve tool". Success: a reservation with pick-up day and due day.
@@ -104,7 +104,7 @@ Shell: WEB-00-02. Anchor page: this is the anchor of the details.
    Between 768 and 1023: laptop view, the calendar with one month under the photo.
 6. Components: laptop: DatePicker (open), Card, Breadcrumbs. Phone: LargeTitleHeader, BottomSheet, List. Both: Button primary,
    StatusTag, Skeleton, Toast, InlineMessage, OfflineBanner, EmptyState, ErrorState.
-   Marked "component platform open" because of LargeTitleHeader, BottomSheet and the tab bar.
+   Checklist row A3 will be "open: gap 1" because of LargeTitleHeader, BottomSheet and the tab bar.
 7. States:
 
 | State | Text (Arabic / English) or reason |
@@ -119,17 +119,19 @@ Shell: WEB-00-02. Anchor page: this is the anchor of the details.
 | partial | Similar tools are missing: the part is left out, the rest works. No text |
 | offline | أنت غير متصل. هذه أيام آخر تحديث، 10:20 ص. الحجز يحتاج إلى اتصال / You are offline. Days as of 10:20 AM. Reserving needs a connection |
 | forbidden | Not needed: everybody may see a tool |
-| unauthenticated | سجّل الدخول لإتمام الحجز. سنحتفظ بالأداة واليوم الذي اخترته / Sign in to reserve. We keep your tool and day in this form |
+| unauthenticated | سجّل الدخول لإتمام الحجز. تبقى الأداة واليوم في هذا النموذج، ولم يُحجز شيء بعد / Sign in to reserve. Tool and day stay in this form; nothing is reserved yet |
 | disabled | Day: محجوز / Taken, or المكتب مغلق / Desk closed. Button at the limit: لديك 3 أدوات. أعد واحدة لتحجز غيرها / You have 3 tools. Return one to reserve another |
 | submitting | جارٍ الحجز… / Reserving… The button cannot be pressed twice |
 | success-feedback | تم الحجز. الاستلام الثلاثاء 11 مايو / Reserved. Pick up on Tue 11 May. Link: أدواتي / My tools |
-| conflict | سبقك عضو آخر إلى هذا اليوم. أقرب يوم استلام متاح: الأربعاء 19 مايو / Someone was faster. Next free pick-up day: Wed 19 May. The day is already chosen |
+| conflict | سبقك عضو آخر إلى هذا اليوم. اخترنا لك أقرب يوم متاح: الأربعاء 19 مايو. أكّد الحجز أو غيّر اليوم / Someone was faster. We chose the next free day for you: Wed 19 May. Confirm it or change the day |
 | rate-limited | محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة. اختيارك محفوظ / Too many tries. Wait a minute and try again. Your choice is kept |
 
 8. Motion, level balanced: the sheet rises, the chosen day fills, the summary changes in place. Nothing else moves.
-9. Widths: as in the template. Special: at 320 a calendar day is as wide as its column.
+9. Widths: as in the template. Special: at 320 a calendar day is as wide as its column and keeps its full height (the
+   exception of AK Default); a typed date field stands above the calendar.
 10. Accessibility: one h1 with the tool name. Laptop focus: breadcrumbs, photo, calendar, button. Phone focus: back, button, and
-    in the sheet first its title. A chosen day announces pick-up and due day together.
+    in the sheet first its title. A chosen day announces pick-up and due day together. After signing in, the public shell
+    changes to the member shell, and the focus is back on the button.
 11. Search: title "مثقاب لاسلكي | Toolshelf / Cordless drill | Toolshelf"; description: use and next free day; type Product
     without a price.
 12. Events: reservation_made on success.
@@ -137,7 +139,8 @@ Shell: WEB-00-02. Anchor page: this is the anchor of the details.
     reservation (BR-05); a tool that is not collected is released when the desk closes (BR-04).
 14. Not on this page: who has the tool. Instead: "taken" and the next free day. No countdown and no "only one left";
     instead the plain next free day.
-15. PWA: offline shows the last loaded days with their time. The header has a way back.
+15. PWA: offline shows the last loaded days with their time. The header has a way back. Parts that live here: the install
+    hint, once after the first reservation, never on the first visit; closed stays closed.
 16. Sample data, "today" is Monday 10 May 2027: normal: cordless drill; longest name: 80 characters in both languages;
     largest: 61 days, all free; empty: a table saw without a free day; mixed direction: "منشار XR-200 (18V)".
 
@@ -149,6 +152,9 @@ Shell: WEB-00-02. Anchor page: this is the anchor of the details.
 |---|---|---|---|
 | WEB-01-01 | Style B picked, page not checked yet | — | All |
 | WEB-02-02 | Not started | — | All |
+
+PWA list of the project (checklist, part L): L4 hint on WEB-02-02, entry and L5 guide on WEB-04-01; L1 and L3 wait for the
+brand; L6 and L7 on every page of the Web App; L8 in both shells; L9: messages of WEB-04-01. Nothing is proved yet.
 
 Approval: ____________ (owner only)   Date: ______
 ```

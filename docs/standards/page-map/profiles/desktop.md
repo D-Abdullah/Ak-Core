@@ -9,7 +9,8 @@ PLATFORM: DESKTOP PROGRAM  (<html data-ak-platform="web" data-ak-density="defaul
 A program in its own window, with files, menus and shortcuts, next to other programs.
 
 TWO DESIGNS: MACOS AND WINDOWS
-Make both, as separate files with the endings _mac and _win. Content, components and colours are the same.
+One task makes one file for one system; the page prompt names the system and the file (ending _mac or _win). Both files
+have the same page ID, and the meta value ak:system says which one it is. Content, components and colours are the same.
 | Part | macOS | Windows |
 | Window buttons | At the upper left | At the upper right |
 | Menu | Menu bar of the system, listed as text | Menu inside the window or none |
@@ -20,7 +21,7 @@ Make both, as separate files with the endings _mac and _win. Content, components
 
 VIEWS
 Wherever the core says "laptop and phone", design "normal window" (1280x800) and "small window" (800x600) instead.
-Say what folds away first. State the smallest window size.
+Both are in the same file. Say what folds away first. State the smallest window size.
 
 RULES
 - Everything works with the keyboard. The page prompt lists the shortcuts; menus show them.
@@ -37,6 +38,8 @@ Tabs, Breadcrumbs, Table, List, Drawer, Dialog, Popover, Tooltip, Kbd, Progress,
 STATES THAT ARE OFTEN FORGOTTEN HERE
 First start without files, offline, no permission for a folder, update failed, two windows with the same file.
 ```
+
+Each page therefore has two page prompts and two filled checklists, one per system. The second task gets the finished first file as its anchor page.
 
 ## Pages to expect
 

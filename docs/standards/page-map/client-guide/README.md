@@ -4,7 +4,7 @@
 
 | File | For |
 |---|---|
-| [how-the-work-runs.html](how-the-work-runs.html) | The source, both orders of work. Values come from AK Default; there is no colour in the file itself |
+| [how-the-work-runs.html](how-the-work-runs.html) | The source, both orders of work. Values come from AK Default; there is no colour in the file itself. Fixed measures are the paper size and one screen width, both named in the file |
 | [how-the-work-runs.normal.pdf](how-the-work-runs.normal.pdf) | Every project in the normal order |
 | [how-the-work-runs.design-first.pdf](how-the-work-runs.design-first.pdf) | Only the first client project, only after the owner has approved change request CR-038 |
 
@@ -12,9 +12,11 @@
 
 1. A copy lives in the client's project, never here. It gets the language of the client, the theme file of the project, and the client's name.
 2. It names no price for building, no tool, no model and no internal ID.
-3. It promises nothing that the client file does not say. Features, dates and conditions stay in the client file.
-4. Two pages stay two pages. What does not fit belongs in the client file.
-5. A native speaker reads the translation before it goes out.
+3. The part "Laptop and phone" fits a product with a website or web app. For another product it is written new from the table of views in section 5 of the [standard](../README.md): a store app has an iPhone and an Android design and no laptop page, a desktop program has two window sizes.
+4. "Up to two rounds" is the number of D-RD-055. If the client file says another number, that one is used. The one approval of the client comes on the finished pages with sample data, before they are connected (D-RD-162); trying the product afterwards finds errors and is no second approval of the design.
+5. It promises nothing that the client file does not say. Features, dates and conditions stay in the client file.
+6. Two pages stay two pages. What does not fit belongs in the client file.
+7. A native speaker reads the translation before it goes out.
 
 ## Making the PDF
 

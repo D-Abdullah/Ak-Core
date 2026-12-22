@@ -42,6 +42,6 @@ As in the product. No alarm where there is none, no "Dear customer", no guilt.
 
 ## Pages to expect
 
-A mail frame with header and footer, then one file per message: receipts, reminders, sign-in codes, invitations, changes, failures. In the checklist, rows about page states and components are answered "not needed: message", and rows about tokens are answered from the value list.
+A mail frame with header and footer, then one file per message: receipts, reminders, sign-in codes, invitations, changes, failures. Which checklist rows change is in section 5 of the [standard](../README.md). Rows about tokens are answered from the value list, and B1 compares the list with the project's theme file.
 
 The lengths of subject, preview line and push text are working limits of this standard, not limits of a provider. Whether a mail reads well is proved by test mails in real programs, which is part of the build.

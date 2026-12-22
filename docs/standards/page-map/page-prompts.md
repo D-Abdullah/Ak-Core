@@ -6,7 +6,7 @@ Six templates, used after the master prompt of the profile. Lines that do not ap
 
 ## 1. Home page style
 
-One prompt per style, in a session of its own, so that the three do not grow alike.
+One prompt per style, in a session of its own, so that the three do not grow alike. The master prompt of these sessions has no style lock (section 9 of the standard); in its line "WHAT YOU GET" item 4 reads "the style prompt; no style is picked yet".
 
 ```text
 Create <file>, page <PAGE-ID>, home page style <A | B | C> "<name of the style>".
@@ -39,7 +39,8 @@ answers what this is, for whom, and what to do.
 ## 2. Comparison sheet
 
 ```text
-Create <file>, one page that shows home page styles A, B and C to <client role>.
+Create <file>, one page that shows home page styles A, B and C to <client role>. No style is picked yet; do not prefer one
+in the layout. The three pages are finished: <file A, file B, file C>, in the same folder as this page.
 For each style: laptop and phone picture side by side at the same scale, a link to open the full page, its name, and three
 lines: what it says about you, whom it suits, what it needs from you.
 Then one table with the six axes and the three styles. Then the question: "Which one do we continue with?"
@@ -79,7 +80,7 @@ Every later page uses this shell unchanged. End with the exact markup that is to
 It keeps the 14 points of `AK-CORE.md` 15.6 and adds the lines marked with `+`.
 
 ```text
-Create <file>, page <PAGE-ID> "<title in every language>". Shell: <PAGE-ID>. Anchor page: <PAGE-ID | this is the anchor>.
+Create <file>, page <PAGE-ID> "<title in every language>". Shell for each role: <role: PAGE-ID>. Anchor page: <PAGE-ID | this is the anchor>.
 
  1. Purpose and the person's job: <one paragraph>. Primary action: <verb and noun>. Success: <result>.
  2. People and rights: <roles; what each sees, does, cannot do>.
@@ -98,16 +99,18 @@ Create <file>, page <PAGE-ID> "<title in every language>". Shell: <PAGE-ID>. Anc
  8. Interaction and motion: <what reacts, what moves and why, level from the style lock>.
  9. Widths: checked at 320, 360, 390, 430, 768, 1024, 1280, 1440, 1920. Special: <...>.
 10. Accessibility: <landmarks, focus order on both views, names, announcements>.
+    If the shell differs by role: show both, and the change from one to the other after signing in.
 11. Search and sharing (public pages): <title, description, structured data type>.
 12. Events: <name on element through data-ak-event>.
 13. Rules a person can see: <limit, time, price; rule ID; what happens at the limit>.
 14. Not on this page: <ban, and what to do instead>.
-+15. PWA (if yes): <what works offline, way back without browser bars>.
++15. PWA (if yes): <what works offline, way back without browser bars>. Parts of the project's PWA list that live on this page:
++    <none | install hint: not on the first visit, after <task>, closed stays closed | iPhone guide | new version | push screens>.
 +16. Sample data: normal, longest name, largest number, empty, mixed direction: <records>.
 
 Finish with these checks and answer each yes or no: every needed state can be switched on; both views show the same facts;
 one primary action per view; no raw colour, size or time; every control has a name and a visible focus;
-no horizontal scroll at 320; nothing covers the focused element; all texts are the given texts.
+no horizontal scroll at 320; 768 and 1023 checked; nothing covers the focused element; all texts are the given texts.
 ```
 
 How the state words are used: `loading` is the page or part that waits for data, `skeleton` is the shape it shows meanwhile. A page that shows a skeleton while loading names both and builds them as one view.

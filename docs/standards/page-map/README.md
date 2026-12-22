@@ -31,11 +31,13 @@ The first lines of every page map name its order.
 
 | Step | Normal order | Design first |
 |---|---|---|
-| Allowed for | Every project (D-RD-163) | Only the first client project, and only after the owner has approved change request CR-038 |
+| Allowed for | Every project (D-RD-163) | Only the one project to which the owner has assigned the exception of change request CR-038, after approving that request. The page map names the record |
 | Starts when | The backend is finished and verified | The client has approved the features |
 | Data in the pages | Sample records in the shape of the finished API | Sample records in the shape of the page's own field list |
-| After the client's review | The UI is built | Changes go into the PRD and SRS, then the backend is built |
-| Extra step before `DESIGN_APPROVED` | None | Every page is compared with the finished API, field by field |
+| The client sees all pages for the first time | In the UI-only build (D-RD-148), after `DESIGN_APPROVED` | As clickable designs, before the backend starts. Feedback in up to two rounds (D-RD-055), no approval of the product |
+| What the client changes | Goes back to the design of the page, and into the PRD if a feature changes | Goes into the PRD and SRS, then the backend is built |
+| Extra step before `DESIGN_APPROVED` | None | Every page is compared with the finished API, and every difference is closed ([checklist](checklist.md), part M) |
+| The one approval of the client (D-RD-162) | On the UI-only build, before pages and engine are connected and tested | The same |
 
 Before the start only text is prepared: page list, content, prompts (D-RD-164).
 
@@ -51,8 +53,10 @@ Before the start only text is prepared: page list, content, prompts (D-RD-164).
 | 6 | Master prompt per profile, then the shell | Navigation, header, footer, tab bar as pages of their own | Owner |
 | 7 | One anchor page per page family | The pattern the rest of the family follows | Owner |
 | 8 | All other pages, critical journeys first | One file per page | Checklist, independent review, and an owner sample of 20 percent (D-RD-125) |
-| 9 | Client review | Preview in the order of the journeys, without prompts or internal IDs (D-RD-131) | Client |
-| 10 | Archive | Approved files with checksums (`AK-CORE.md` 14.9) | Owner |
+| 9 | Client walk-through, design first only | Preview in the order of the journeys, without prompts or internal IDs (D-RD-131) | Client gives feedback |
+| 10 | Design approval and archive | `DESIGN_APPROVED`, files with checksums (`AK-CORE.md` 14.9). Design first: after the backend and part M of the checklist | Owner |
+
+After step 10 the UI is built from these files. The client's one approval belongs to that build and not to the page map.
 
 The session that makes a page never audits it. The auditor is another model (D-RD-135) or a fresh reviewer.
 
@@ -87,7 +91,7 @@ All six axes are set by composition and by slots of the brand layer (typeface, r
 
 **The pick:**
 
-- It is a choice of direction, not the approval of the product. The client approves the built product once, at the end (D-RD-162).
+- It is a choice of direction, not the approval of the product. The client approves the product once, on the UI-only build (D-RD-162, section 2).
 - "A, but with the pictures of B" is allowed once. The mix is built as a complete page and picked again. It is recorded in the style lock.
 - If no style is picked, the reasons are written per axis and one new round starts. A third round is a decision of the owner.
 
@@ -97,7 +101,16 @@ Three directions are made for the home page, landing pages and onboarding only (
 
 ## 5. Two views of every page
 
-Every page of Public Site, Web App and Admin has a laptop view and a phone view. Both live in one file. They share text, data and states, not the layout.
+Every page of Public Site, Web App and Admin has a laptop view and a phone view. Both live in one file. They share text, data and states, not the layout. The other profiles have views of their own:
+
+| Profile | Views | Checked at | States | Checklist rows that change |
+|---|---|---|---|---|
+| Public Site, Web App, Admin | Laptop and phone | The widths below | All 16 words | None |
+| Mobile | iPhone and Android phone | 360x800, 390x844, 430x932 | All 16 words | Part G "not needed: no laptop view"; H2 compares the two systems |
+| Desktop | Normal window and small window, for macOS and for Windows | 1280x800, 800x600 | All 16 words | G1 and H1 use these sizes; H2 compares the two windows; H4 to H6 and H8 "not needed: no phone" |
+| Messages | Reading pane and phone; push on a locked phone and in the product | 700 px, 390 px | Versions of the content instead of the words ([messages](profiles/messages.md)) | F1 and F2 count the versions; A1 to A4, G2, G3, H2 to H7 "not needed: message" |
+
+A profile never drops a check without its replacement in this table.
 
 | | Laptop | Phone |
 |---|---|---|
@@ -121,7 +134,7 @@ Rules for the phone view:
 
 1. The prompt of every page names at least three differences between the two views and gives the reason for each. "None" is an answer only for pure text pages such as legal terms.
 2. Nothing that matters is missing on the phone. What moved is listed with its new place.
-3. Every single control is at least 44 px high and wide, 48 px where the page runs as `data-ak-platform="app"`.
+3. Every single control is at least 44 px high and wide, 48 by 48 px where the page runs as `data-ak-platform="app"`. The one exception is the day in a calendar on a narrow screen, exactly as `design/ak-default/foundations/04-space-layout.md` defines it.
 4. Content keeps clear of the notch and the home bar (safe areas).
 5. The marketing pages of a Public Site may keep a header with a drawer instead of a tab bar. The page prompt says which.
 
@@ -154,7 +167,7 @@ Facts used, checked on 2026-12-22:
 | The safe zone of a maskable icon is a circle with 80 percent of the smaller side as its diameter | VERIFIED | <https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Define_app_icons> |
 | Push on iOS and iPadOS 16.4 and later works only for a web app on the Home Screen, after a user's own tap | VERIFIED | <https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/> |
 
-They are checked again when a project starts. A design preview shows the offline and install states through its state switcher. It has no service worker (D-RD-149).
+They are checked again when a project starts. The PRD answer "yes" also adds part L of the [checklist](checklist.md), one filled copy per project: every row of the first table has a page or a file that owns it, and a proof. A design preview shows the offline and install states through its state switcher. It has no service worker (D-RD-149).
 
 ## 7. One theme layer per project
 
@@ -181,7 +194,13 @@ While the status is `provisional`:
 - no picture, drawing or text contains the logo or a brand colour;
 - the page map names the last day for the final files and what moves if they are late.
 
-When the final files arrive: change the slot values, run the AK Default build (it stops on any contrast failure), run the swap test and the checklist rows of group C on every page, and look at the home page again with the client. The pages themselves are not edited.
+When the final files arrive, the composition of the pages stays, but every file that carries a copy of the theme is made again:
+
+1. Change the slot values and run the AK Default build. It stops on any contrast failure.
+2. Replace the token block, the logo and the provisional note in every page, in the preview and in every mail (new value list). With a build step this is one run. Without one it is done by hand, file by file, from a list of all files.
+3. Search all files for the old checksum, the old values and the word "provisional". Nothing may be found.
+4. Write the new theme checksum into the style lock and into the head of every checklist copy, and the new file checksums next to it.
+5. Answer again on every page: parts B and C, row K1, and J3. Look at the home page again with the client.
 
 These wait for `confirmed`: app and maskable icons, start screen, share picture, store material, the logo in mails, and the last contrast run.
 
@@ -194,18 +213,19 @@ adapter       = what this tool needs, added at the end
 ```
 
 1. The master prompt is given once per design session, the page prompt once per page.
-2. The digest is `design/ak-default/exports/prompt-digest.txt` of the pinned release, or the same rows with the project's own theme values. It is pasted, never retyped.
-3. A prompt has no open `<placeholder>`. A missing fact is a question to the owner, not a guess.
-4. Every ban stands next to what to do instead.
-5. Every state has its exact text in every language of the project.
-6. A prompt ends with checks a script or a reviewer can answer.
-7. **Corrections:** one defect per corrective prompt, at most two. Then the page is made again from its page prompt. Then it goes to the owner (D-RD-130).
+2. Before the pick there is no style lock. The three home pages and the comparison sheet use a package of their own: core, profile, digest with the candidate theme, adapter, and the style prompt in place of the lock. Landing pages and onboarding, which also get three directions, are made after the pick and stay inside the lock.
+3. The digest is `design/ak-default/exports/prompt-digest.txt` of the pinned release, or the same rows with the project's own theme values. It is pasted, never retyped.
+4. A prompt has no open `<placeholder>`. A missing fact is a question to the owner, not a guess.
+5. Every ban stands next to what to do instead.
+6. Every state has its exact text in every language of the project.
+7. A prompt ends with checks a script or a reviewer can answer.
+8. **Corrections:** one defect per corrective prompt, at most two. Then the page is made again from its page prompt. Then it goes to the owner (D-RD-130).
 
 ## 10. States and sample data
 
 The state words are the 16 of `AK-CORE.md` 15.9, no others. A page prompt lists all 16: the state with its text, or "not needed" with a reason. The checklist counts them.
 
-Sample data is marked as sample on every page. It contains the long name, the large number, the empty list and the mixed-direction line of `design/ak-default/foundations/09-sample-data.md`, translated to the product. In the design-first order every page has a field list: field, type, limits, may be empty, example. The list is input for the data model, and it is the list the later comparison uses.
+Sample data is marked as sample on every page. It contains the long name, the large number, the empty list and the mixed-direction line of `design/ak-default/foundations/09-sample-data.md`, translated to the product. In the design-first order every page has a field list: field, type, limits, may be empty, example. The list is input for the data model. When the API is finished, part M of the [checklist](checklist.md) compares the two in both directions, and `DESIGN_APPROVED` waits until no difference is open.
 
 ## 11. Page IDs and profiles
 
@@ -226,8 +246,8 @@ The page map itself holds what the schema has no field for: order of work, brand
 
 | # | Gap | Effect | Proposed answer |
 |---|---|---|---|
-| 1 | AK Default lists `TabBar`, `BottomSheet`, `SafeAreaScaffold`, `LargeTitleHeader`, `PullToRefresh` and `SwipeActions` for APP only, with no Angular counterpart. The phone view of a Web App needs them | A phone view with a tab bar uses components outside their listed platform | Design it with these components inside an element with `data-ak-platform="app"` and mark the page "component platform open". AK Default 2.0 adds the web platform. If the owner refuses, the phone view uses `TopNav`, `MobileDrawer` and `Drawer` |
-| 2 | AK Default has no platform value for Desktop and none for mail | No proof of full coverage for these two profiles | The two profile files say what applies. Decide in AK Default 2.0 whether they are covered |
+| 1 | AK Default lists `TabBar`, `BottomSheet`, `SafeAreaScaffold`, `LargeTitleHeader`, `PullToRefresh` and `SwipeActions` for APP only, with no Angular counterpart. The phone view of a Web App needs them | A phone view with a tab bar uses components outside their listed platform | Design it with these components inside an element with `data-ak-platform="app"` and answer the checklist row A3 with "open: gap 1". Such a page can go on, but it does not count as "follows AK Default in full". AK Default 2.0 adds the web platform. If the owner refuses, the phone view uses `TopNav`, `MobileDrawer` and `Drawer` |
+| 2 | AK Default has no platform value for Desktop and none for mail | No proof of full coverage for these two profiles; row A3 is "open: gap 2" | The two profile files say what applies. Decide in AK Default 2.0 whether they are covered |
 | 3 | The generator of the `00_Guide` files is `PLANNED` | No guide files to load | The digest and the component sheets of `design/ak-default/` are loaded instead |
 | 4 | The page map builder and the checking scripts are `PLANNED` (stage AK6) | Prompts are put together and checked by hand | Accepted for the first project |
 
@@ -239,9 +259,10 @@ The page map itself holds what the schema has no field for: order of work, brand
 | 2 | Does every page of the PRD structure have a row, and every row a feature or a reason? |
 | 3 | Does every page family of `AK-CORE.md` 15.8 have pages or a reason? |
 | 4 | Are the system pages there: 403, 404, 500, maintenance, offline, session expired, empty account? |
-| 5 | Is there a style lock with date and person before the first page prompt is used? |
-| 6 | Does every page prompt have both views, all 16 states and no open placeholder? |
+| 5 | Is there a style lock with date and person before the first prompt after the pick is used? |
+| 6 | Does every page prompt have the views and states of its profile (section 5) and no open placeholder? |
 | 7 | Does every critical journey have an unbroken chain of pages? |
 | 8 | Do all pages carry the same token block? |
-| 9 | Has every page a filled [checklist](checklist.md) from someone who did not make it? |
-| 10 | In the design-first order: has every page a field list, and is the comparison with the API planned? |
+| 9 | Has every page a filled [checklist](checklist.md) from someone who did not make it, and is every "open" answer listed? |
+| 10 | If PWA is yes: is part L of the checklist filled for the project? |
+| 11 | In the design-first order: is the owner's assignment of the exception named, has every page a field list, and is part M filled with nothing open before `DESIGN_APPROVED`? |

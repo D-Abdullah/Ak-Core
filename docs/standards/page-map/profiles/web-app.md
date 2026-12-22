@@ -2,7 +2,7 @@
 
 `PROPOSED`, version 0.1.0, 2026-12-22. Not tried yet. Use: core ([../prompt-core.md](../prompt-core.md)), then this text, then digest, style lock and adapter.
 
-The phone view uses components that AK Default 1.0.1 lists for APP only (gap 1 of the [standard](../README.md)). Until that is decided, such pages are marked "component platform open".
+The phone view uses components that AK Default 1.0.1 lists for APP only (gap 1 of the [standard](../README.md)). Until that is decided, the checklist row A3 of such pages says "open: gap 1".
 
 ```text
 PLATFORM: WEB APP
@@ -37,8 +37,8 @@ If yes, the app is also used without browser bars:
 - Every screen has its own way back, title and refresh.
 - Keep clear of safe areas with env(safe-area-inset-*); bars at the edge fill the area with their own colour.
 - Offline: OfflineBanner, what still works, what is sent later. Never a blank page.
-- Install: a quiet entry in Account, one hint after a finished task. On iPhone and iPad a drawn guide through the
-  Share menu, because there is no install button.
+- Install: a quiet entry in Account and one hint after a finished task. Never on the first visit. The hint can be
+  closed and then stays closed. On iPhone and iPad a drawn guide through the Share menu, because there is no install button.
 - New version: a notice with "Reload", never while someone is typing.
 - Push: first the reason, then the system question after a tap; screens for allowed, refused and not possible.
 

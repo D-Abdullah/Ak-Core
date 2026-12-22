@@ -6,29 +6,29 @@
 <title>How the work runs</title>
 <link rel="stylesheet" href="../../../../design/ak-default/exports/ak-default.css">
 <style>
-  /* Tokens only. The page size is the one fixed measure: paper. */
+  /* Tokens only. Two fixed measures: the paper, and the width in the last line, because a media query cannot read a token. */
   @page { size: A4; margin: 13mm 18mm; }
   body { margin: 0; background: var(--color-bg-surface); color: var(--color-text-primary); font-family: var(--font-text); }
-  main { max-inline-size: 44rem; margin-inline: auto; padding: var(--space-inset-lg); }
+  main { max-inline-size: var(--container-prose); margin-inline: auto; padding: var(--space-inset-lg); }
   h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
   h1 { font-family: var(--font-display); }
-  h2 { border-block-start: var(--border-width-default, 1px) solid var(--color-border-default); padding-block-start: var(--space-stack-md); margin-block: var(--space-stack-lg) var(--space-stack-sm); break-after: avoid; }
+  h2 { border-block-start: var(--border-width-default) solid var(--color-border-default); padding-block-start: var(--space-stack-md); margin-block: var(--space-stack-lg) var(--space-stack-sm); break-after: avoid; }
   .lead { color: var(--color-text-secondary); margin-block-start: var(--space-stack-sm); }
   .steps { list-style: none; padding: 0; counter-reset: step; }
-  .steps li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr 13rem; column-gap: var(--space-inline-md); padding-block: var(--space-stack-sm); border-block-end: var(--border-width-default, 1px) solid var(--color-border-subtle); break-inside: avoid; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: var(--space-32) 2.4fr 1fr; column-gap: var(--space-inline-md); padding-block: var(--space-stack-sm); border-block-end: var(--border-width-default) solid var(--color-border-subtle); break-inside: avoid; }
   .steps li::before { content: counter(step); color: var(--color-text-link); font-weight: 600; }
   .you { color: var(--color-text-link); }
   .you.none { color: var(--color-text-muted); }
-  .plain { padding-inline-start: 1.25rem; }
+  .plain { padding-inline-start: var(--space-20); }
   .plain li { margin-block-end: var(--space-stack-xs); }
   table { inline-size: 100%; border-collapse: collapse; }
-  th, td { text-align: start; vertical-align: top; padding-block: var(--space-stack-xs); padding-inline-end: var(--space-inline-md); border-block-end: var(--border-width-default, 1px) solid var(--color-border-subtle); }
+  th, td { text-align: start; vertical-align: top; padding-block: var(--space-stack-xs); padding-inline-end: var(--space-inline-md); border-block-end: var(--border-width-default) solid var(--color-border-subtle); }
   section { break-inside: avoid; }
   .page-two { break-before: page; }
   [data-order="normal"] .design-first, [data-order="design-first"] .normal { display: none; }
   footer { margin-block-start: var(--space-stack-lg); color: var(--color-text-muted); }
   @media print { html, body { background: none; } main { max-inline-size: none; padding: 0; } h2 { margin-block-start: var(--space-stack-md); } }
-  @media (max-width: 40rem) { .steps li { grid-template-columns: 2rem 1fr; } .you { grid-column: 2; } }
+  @media (max-width: 40rem) { .steps li { grid-template-columns: var(--space-32) 1fr; } .you { grid-column: 2; } }
 </style>
 <script>
   // how-the-work-runs.html?order=design-first shows the second order of work
@@ -48,7 +48,7 @@
     <li><div><strong>We agree on the product.</strong> You get a document with every feature, what it is good for, and what is not included.</div><div class="you">You confirm the features.</div></li>
     <li><div><strong>We build the engine.</strong> Data, rules and protection come first and are checked completely. There is little to look at yet, so you get a short report instead.</div><div class="you none">Nothing to decide.</div></li>
     <li><div><strong>You see three home pages.</strong> The same content in three styles, close to the finished page, on laptop and phone.</div><div class="you">You pick one style.</div></li>
-    <li><div><strong>All pages follow your style.</strong> You walk through the whole product with sample data and tell us what should change.</div><div class="you">You approve the pages, once, for the whole product.</div></li>
+    <li><div><strong>All pages follow your style.</strong> You walk through the whole product with sample data and tell us what should change.</div><div class="you">You approve all pages together, once. Then we connect them.</div></li>
     <li><div><strong>We connect and test.</strong> Pages and engine are joined. Your team tries the product with real tasks.</div><div class="you">You name the people who try it.</div></li>
     <li><div><strong>We open.</strong> The product goes live, your team is trained, and you receive what the client file lists.</div><div class="you">You give the word to open.</div></li>
   </ol>
@@ -58,7 +58,7 @@
     <li><div><strong>You see three home pages.</strong> The same content in three styles, close to the finished page, on laptop and phone.</div><div class="you">You pick one style.</div></li>
     <li><div><strong>You walk through the whole design.</strong> Every page, on laptop and phone, with sample data. It can be clicked, but nothing is stored: it is a design, not the finished product.</div><div class="you">You tell us what should change, in up to two rounds.</div></li>
     <li><div><strong>We build the engine.</strong> Data, rules and protection, checked completely. There is little to look at in this time, so you get a short report instead.</div><div class="you none">Nothing to decide.</div></li>
-    <li><div><strong>We build the pages.</strong> Each page is compared with the engine first. If something has to differ from the design, we show you.</div><div class="you">You approve the pages, once, for the whole product.</div></li>
+    <li><div><strong>We build the pages.</strong> Each page is compared with the engine first. If something has to differ from the design, we show you.</div><div class="you">You approve all pages together, once. Then we connect them.</div></li>
     <li><div><strong>We test and open.</strong> Your team tries the product with real tasks. Then it goes live, and you receive what the client file lists.</div><div class="you">You name the people who try it, and give the word to open.</div></li>
   </ol>
 
@@ -75,7 +75,7 @@
 
   <section>
     <h2 class="heading-sm">Laptop and phone</h2>
-    <p class="body-sm">Every page has two designs. The phone design works like an app: the main button is near your thumb, choices open from below, and each screen has one task. It is not the laptop page made smaller. If your product includes it, people can also put it on their home screen without an app store.</p>
+    <p class="body-sm">Every page of your website or web app has two designs. The phone design works like an app: the main button is near your thumb, choices open from below, and each screen has one task. It is not the laptop page made smaller. If your product includes it, people can also put it on their home screen without an app store.</p>
   </section>
 
   <section class="page-two">

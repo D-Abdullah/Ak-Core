@@ -5,7 +5,7 @@
 For apps in the app stores. An installable web app belongs to the [Web App](web-app.md) profile.
 
 ```text
-PLATFORM: MOBILE APP  (<html data-ak-platform="app">, touch density, controls of 48 px)
+PLATFORM: MOBILE APP  (<html data-ak-platform="app">, touch density, controls of 48 by 48 px)
 There is no laptop view. Wherever the core says "laptop and phone", design "iPhone and Android phone" instead.
 
 ONE BRAND, TWO SYSTEMS
