@@ -19,17 +19,18 @@
 
 ### Waiting for the owner
 
-The owner's earlier answers are PD-043 to PD-106, his answers of the last message PD-122 and PD-123.
+The owner's answers are PD-043 to PD-123. Choices of the agent that are not confirmed yet: PD-121 (1), PD-124 and PD-125.
 
 | # | Item | Where |
 |---|---|---|
 | 1 | **Register the SSH signing key on GitHub** (task A2.5, second half; BLK-002). It waits for nothing, and every release tag needs it | `ai/prep/evidence/a2/decision-sheet.md`, entry 13 |
-| 2 | Approve CR-037 and CR-038, or change them. Both recommend option a | `docs/change-requests/` |
-| 3 | Approve the release of AK Default 1.0.1 or not (A3.8); it is merged, not released. After the approval the agent prepares the release commit and runs the full gate again | `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` |
+| 2 | Review and merge the three pull requests of section 5. Approve the texts of CR-037 and CR-038, or change them; both recommend option a. Merging alone approves neither | `docs/change-requests/` |
+| 3 | Approve the release of AK Default 1.0.1 or not (A3.8); it is merged, not released. After the approval the agent prepares the release commit and runs the full gate again; the owner signs the tag and publishes | `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` |
 | 4 | Say whether the script for the old backup gets one more try (PD-118, PD-122). Until then the unencrypted copy stays (PD-050) | `ai/prep/reviews/triage-decisions-pr-20261222.md` |
 | 5 | Apply the patches of protected files: **not yet.** The agent says when a patch is ready | `docs/change-requests/CR-034-sandbox-off-accepted-risk.md` |
 | 6 | Changes of `~/.claude` and `~/.codex`: once, with a backup, when the other project is not running (PD-075) | `ai/prep/HANDOFF.md` |
 | 7 | Ask OpenAI about unattended runs (PD-076) | `ai/prep/HANDOFF.md` |
+| 8 | Two small conflicts: does CR-035 wait for the release of 1.0.1 (CONFLICT-PREP-028), and may samples hold Arabic sentences (CONFLICT-PREP-029) | `ai/prep/CONFLICTS.md` |
 
 ### Waiting for a client
 
@@ -44,20 +45,19 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 | 1 | B4.1, standards for client file, BRS, PRD, SRS, TRD and ADR | `agent/claude/doc-standards` | In work | Codex review, pull request |
 | 2 | B4.2, Page Map standard | `agent/claude/page-map-standard` | In work | Codex review, pull request |
 | 3 | CR-037 (order of the plan) and CR-038 (first client project: design first) | `agent/claude/cr-037` | `PROPOSED` | The owner approves the texts |
-| 4 | File moves of CR-029, own pull request | `agent/claude/move-preparation` @ `ec6982c` (local) | One more try (PD-122). Open fixes: `ai/prep/reviews/triage-move-preparation-round4-20261222.md` | After 1 and 2 |
-| 5 | First skills, CR-035 | `agent/claude/early-starter-batch` @ `1258a52` (local) | One more try. Open fixes: `ai/prep/evidence/starter-batch/review-round1.md` there | After 4 |
-| 6 | AI setup, CR-036 | `agent/claude/as1-guards` @ `59f05b9` (local) | AS.1 parked in the fixes of review round 1; its patches are not to be applied. State: `ai/prep/as1/WIP.md` there | After 5, inside AK-Core only |
-| 7 | Team tools | `agent/claude/team-tools` @ `51967e6` (local) | One more try. Open fixes: `ai/prep/reviews/triage-team-tools-round4-20261222.md` | After 4 |
+| 4 | File moves of CR-029, own pull request | `agent/claude/move-preparation` (local) | One more try (PD-122). The findings of review round 4 are fixed on that branch and the maps are refreshed; tests and review are running | The preparation passes its review (PD-119), then the moves in their own pull request, after 1 to 3 are merged |
+| 5 | First skills, CR-035 | `agent/claude/early-starter-batch` @ `1258a52` (local) | One more try. Open fixes: `ai/prep/evidence/starter-batch/review-round1.md` there | After 4. Its pull request waits for the release of 1.0.1, as the plan says (CONFLICT-PREP-028) |
+| 6 | AI setup, CR-036 | `agent/claude/as1-guards` (local) | AS.1 parked in the fixes of review round 1; its patches are not to be applied. State: `ai/prep/as1/WIP.md` there | After 5, inside AK-Core only |
+| 7 | Team tools | `agent/claude/team-tools` @ `51967e6` (local) | One more try. Open fixes: `ai/prep/reviews/triage-team-tools-round4-20261222.md` | After 6, with the rest of phase A |
 | 8 | AK Default 1.0.1 | Merged with #17 | Not released | The owner approves the release or not (A3.8) |
 | 9 | Script for the old backup | `agent/claude/old-backup-checks` @ `ea61550` (local) | Not touched (PD-122) | The owner says whether it gets one more try |
 
-### Next steps, in the owner's order (PD-105)
+### Next steps, in the owner's order (PD-122, which replaces the order of PD-105)
 
-1. AK Default 1.0.1: six review findings and PRB-DS-253 fixed with tests, independent review, one full gate on the final commit, pull request.
-2. In parallel: one pull request with the decisions and the state. It is the one that holds this file. In the owner's order it also had the team tools and the move preparation (PD-097); the agent parked both (PD-117 and PD-119, not confirmed).
-3. After both merges, and when the parked preparation has passed a review: the file moves of CR-029 in a pull request of their own, then a pull request that removes the three tool files.
-4. After the release of 1.0.1: the early starter batch, CR-035. The agent parked it (PD-116, not confirmed).
-5. Then AK Default 2.0 (CR-031). Phase B starts after it (PD-032). The parked batch does not hold it back: plan 12.4 and CONFLICT-PREP-027.
+1. The three pull requests of section 5: B4.1, B4.2, and the change requests with this file.
+2. The file moves of CR-029 in their own pull request, then one that removes the three tool files.
+3. CR-035, then CR-036. Both are built and tested inside AK-Core only.
+4. The rest of phase A in the approved order: the release of 1.0.1 as soon as the owner approves it (it can come earlier, it waits only for his steps), the team tools, then AK Default 2.0 (CR-031) with PRB-DS-266 and the three dependency alerts.
 
 After these: the R&D decisions become change requests in four batches (phase B), and the merge pipeline is built as
 roadmap step 1b once change request CR-RD-15 is approved (CONFLICT-RD-47; the owner's answer of 2026-12-19 ~02:25Z in
@@ -72,7 +72,7 @@ Nothing in the R&D is applied to the specification before its change request is 
 | 2 | AK Default closed completely | Not started (no longer paused: step 1 is closed); it follows the tidy and the settings confirmation in the owner's order of 2026-12-19 | 1.0.0 released on 2026-12-14 (tag `ak-default-v1.0.0`). Open for 1.0.1: K-01, K-02, K-04, K-06, K-07. Version 2.0 is decided in the R&D (round R2-34) and follows 1.0.1 inside Phase A (owner decision PD-022, which replaces PD-019). |
 | 3 | Standards for the foundational documents (BRS, PRD, SRS, TRD, client file, ADRs) | In work | Brought forward by the owner (PD-120, CR-037). Decisions exist in the R&D (rounds R2-01, R2-02, R2-31). Task B4.1; the specification text follows in phase B, batch 4. |
 | 4 | Page-map prompt standards and a master prompt per platform | In work | Brought forward by the owner (PD-120, CR-037). Decisions exist in the R&D (rounds R2-05, R2-06, R2-07). Task B4.2; the specification text follows in phase B, batch 4. |
-| 5 | Master implementation plan finalised, then AK-Core is built (AK0 to AK9) | Plan 3.0.1 in force on `main` (CR-028 and CR-030, merged by the owner); version 3.0.2 with the text of CR-035 comes with this pull request; build not started | The committed duration follows at checkpoint CP-5, after the R&D change requests are approved (plan section 13). |
+| 5 | Master implementation plan finalised, then AK-Core is built (AK0 to AK9) | Plan 3.0.2 in force on `main` (CR-028, CR-030 and CR-035, merged by the owner); the text of CR-037 is not applied; build not started | The committed duration follows at checkpoint CP-5, after the R&D change requests are approved (plan section 13). |
 
 ### Later work named by the owner on 2026-12-22 (PD-106)
 
@@ -80,17 +80,17 @@ Both are `PLANNED`; the order of work above does not change. For the AI setup on
 
 | Item | Content | Starts when |
 |---|---|---|
-| AI setup | One AI setup, built and tested inside AK-Core first. Only what passes moves to the global settings later | The files arrived on 2026-12-22 and stay outside this repository. Change request CR-036 is approved for this repository (PD-110, PD-111); the build is prepared on a local branch only, until the moves of CR-029 are merged (their preparation is parked, PD-119). The global install is not approved |
+| AI setup | One AI setup, built and tested inside AK-Core first. Only what passes moves to the global settings later | The files arrived on 2026-12-22 and stay outside this repository. Change request CR-036 is approved for this repository (PD-110, PD-111); the build is prepared on a local branch only, until the moves of CR-029 and CR-035 are done (PD-122). The global install is not approved |
 | Control panel | A web command centre that governs AK-Core and the projects. It is the last step of AK-Core, before client projects | Its design is being prepared and is **not approved** |
 
 ### Order of work from 2026-12-19 (owner direction 03:21Z, PD-018; plan 3.0.0 section 0)
 
 | Phase | Content | State |
 |---|---|---|
-| A0 | Quiet tree: merge the open pull requests; Codex review of the plan and the R&D (A0.4) | Done: pull requests 6 to 15 merged; A0.4 done on 2026-12-20 |
-| A1 | Repository tidy: safe tidy, then the structure moves of change request CR-029 | Safe tidy merged (pull request 9). CR-029 accepted on 2026-12-22 (PD-046 to PD-049): 51 files move, `AK-CORE.md` is split, its index becomes `docs/spec/AK-CORE.md`. The moves wait for the merge of the first two pull requests of section 5 and for their preparation, which is parked (PD-119) |
+| A0 | Quiet tree: merge the open pull requests; Codex review of the plan and the R&D (A0.4) | Done: pull requests 6 to 18 merged; A0.4 done on 2026-12-20 |
+| A1 | Repository tidy: safe tidy, then the structure moves of change request CR-029 | Safe tidy merged (pull request 9). CR-029 accepted on 2026-12-22 (PD-046 to PD-049): 51 files move, `AK-CORE.md` is split, its index becomes `docs/spec/AK-CORE.md`. The moves wait for their preparation, which gets one more try (PD-119, PD-122) |
 | A2 | Agent settings confirmed on the tidy tree; leftovers of step 1 settled | Decided (A2.6): the 18 entries, CR-032 and CR-034; CR-033 is deferred to phase B, ADR-0025 to B5. The late review of the setup range (PD-053) is done, 12 findings; the merge without it stays recorded as an exception. Open: when PRB-SD-200 to PRB-SD-208 are fixed (owner), the owner's steps, then the confirmation record A2.8 |
-| A3 | AK Default 1.0.1 released and published | Release candidate ready for its pull request: the findings of the fresh review and PRB-DS-253 are fixed, review round 4 left no major open, the full gate passed on `703b9ff` and the negative tests on `4f4f7d1`; later commits hold only records of these runs, and the gate runs again on the release commit. Not approved, not released. 42 findings close before the 2.0 gate: 39 on checks and tools (PD-037), PRB-DS-254 and PRB-DS-255 (PD-104), and the major PRB-DS-266. For menus and small popovers the owner decided that (PD-113); its other surfaces wait for the owner's word (PD-115) |
+| A3 | AK Default 1.0.1 released and published | Merged with pull request 17, not released: the findings of the fresh review and PRB-DS-253 are fixed, review round 4 left no major open, the full gate passed on `703b9ff` and the negative tests on `4f4f7d1`; later commits hold only records of these runs, and the gate runs again on the release commit. Not approved, not released. 42 findings close before the 2.0 gate: 39 on checks and tools (PD-037), PRB-DS-254 and PRB-DS-255 (PD-104), and the major PRB-DS-266. For menus and small popovers the owner decided that in PD-113, for its other surfaces in PD-122 (1a) |
 | A4 (was T-DS) | AK Default 2.0, after A3 and inside Phase A (PD-022). Its release and the owner's sign-off on the closure report (A4.7) close roadmap step 2; phase B waits for both | Scope accepted (CR-031, PD-077 to PD-082), build not started; it follows the release of 1.0.1. PD-105 puts CR-035 before it and the plan puts CR-035 beside it (CONFLICT-PREP-027); the parked batch does not hold it back. In the plan from version 3.0.1 (change request CR-030, option (a) approved, PD-038) |
 | S1b | Merge pipeline for the AK-Core repository (roadmap step 1b) | Not started; needs A2 and CR-RD-15; must be live before AK3 |
 | B | Specification 3.0: the 16 R&D change-request clusters in four batches, roadmap steps 3 and 4, plan baseline, checkpoint CP-5 | Not started |
@@ -117,7 +117,7 @@ Both are `PLANNED`; the order of work above does not change. For the AI setup on
 | New duration of 1.0 | Owner | Checkpoint CP-5 (plan section 13, task B7), from the sized forecast. First order of magnitude in plan section 18: about week 42 to week 65 from the start of AK0 (INFERENCE, low confidence). |
 | CR-033 (guard list) | Owner | Deferred to phase B, batch 1 (PD-052). Its text must be revised first: it describes the `ask` list that the owner removed (PD-035). |
 | ADR-0025 (isolated environment for unattended runs) | Owner | Deferred to task B5 (PD-076). Until then runs stay attended. |
-| AK Default 1.0.1 release | Owner | Task A3.8, after its pull request. The release bar: no blocker or major finding open; accessibility and right-to-left findings are fixed now (PD-096, which replaces PD-031). |
+| AK Default 1.0.1 release | Owner | Task A3.8; its pull request 17 is merged. The release bar: no blocker or major finding open; accessibility and right-to-left findings are fixed now (PD-096, which replaces PD-031). |
 
 ## 5. Open pull requests
 

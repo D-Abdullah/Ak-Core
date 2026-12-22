@@ -5,8 +5,10 @@
 Read this block first. Everything below it is history, kept as it was written.
 
 **Now (PD-120, PD-122): B4.1 and B4.2 first, then the file moves, CR-035, CR-036, then the rest of phase A.** Pull requests #16 to #18 are merged,
-`main` is `a89d40d`. State, branches and next action of each item: `STATUS.md`, "Start here". The tables below were written before these merges
-and stay as history where they differ.
+`main` is `a89d40d`. State, branches and next action of each item: `STATUS.md`, "Start here". Limits for every agent (PD-122): no merge, no push to
+`main`, no tag, no release, no deletion, no approval; `~/.claude`, `~/.codex`, the owner patches and the old backup script are not touched.
+
+### History: written before pull requests 16 to 18 were merged
 
 Pull requests 9 to 15 are merged; `main` is `ffea077`. The owner approved the decision table, rows 1 to 35, and the seven questions. The entries are PD-043 to PD-105
 in `ai/prep/DECISIONS.md`. **Deferred, not approved:** row 7 (CR-033, phase B batch 1) and row 11 (ADR-0025, task B5).
