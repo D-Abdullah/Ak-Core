@@ -19,7 +19,8 @@ export type AkButtonSize = 'sm' | 'md' | 'lg';
  * stop and the browser's own menu can still open it: for a link that is off, remove href as well (final review).
  * Until hydration the page is plain HTML: a submit button submits and a link navigates, whatever `busy` says. Where that matters, bind
  * `disabled` on the submit button. A link ignores `disabled`: render it without `href` (`[routerLink]` or `[attr.href]` bound to null) and with
- * `aria-disabled="true"` until it may be used (RC101-02). A host that is busy when it hydrates loses the replay of all its early input, not only of the click. A server render has the role and the tab stop too; a key pressed before hydration is
+ * `aria-disabled="true"` until it may be used (RC101-02), and with `pointer-events: none` until then: after a click from before hydration on a link with
+ * a click listener (this directive has one), Angular 22.3.2 stops the navigation of all later clicks on that link (RC101-R2-05). A host that is busy when it hydrates loses the replay of all its early input, not only of the click. A server render has the role and the tab stop too; a key pressed before hydration is
  * lost, so this is one more reason to use a `<button>` (R3 P3-02).
  * A native `disabled` also gets aria-disabled="true". Copies of the component CSS from before 1.0.1 need it for the disabled colours; since
  * 1.0.1 the CSS reads the native state too. Not while busy, because busy keeps the normal colours (R3-PLAT-N1). The kit reads `disabled` of the button itself, not of a fieldset around it.

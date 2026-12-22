@@ -9,7 +9,7 @@
   "scripts": {
     "build": "node ../source/build.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "qa": "node run.ts --aria && npm run behaviour",
+    "qa": "node qa.ts",
     "behaviour": "node behaviour.test.ts",
     "platforms": "npm --prefix ../platforms/angular run typecheck && npm --prefix ../platforms/expo run typecheck",
     "all": "npm run build && npm run typecheck && npm run platforms && npm run qa",

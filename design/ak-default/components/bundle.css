@@ -288,6 +288,8 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-dialog__body { padding-inline: var(--space-inset-lg); padding-block-end: var(--space-inset-lg); overflow: auto; display: grid; gap: var(--space-stack-md); min-block-size: var(--space-24); } /* 1.0.1: with its padding the body keeps 48 px on a very low screen; without a minimum it shrank to nothing and its text was out of reach */
 .ak-dialog__body > * { min-inline-size: 0; }
 .ak-dialog__body > p { margin: 0; color: var(--color-text-secondary); }
+/* 1.0.1: the ring of a scrolling body that is a tab stop is inside, because .ak-dialog, .ak-sidepanel and .ak-drawer clip it outside. An outline and not an inset shadow: scrollbar and content cover the shadow. Forced colours keep the offset */
+:is(.ak-dialog__body, .ak-sidepanel__body, .ak-drawer__body):focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
 .ak-dialog__footer { display: flex; justify-content: flex-end; gap: var(--space-inline-md); padding: var(--space-inset-md) var(--space-inset-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); background: var(--color-bg-surface); }
 @media (prefers-reduced-motion: no-preference) { .ak-dialog[open] { animation: ak-dialog-in var(--motion-duration-overlay) var(--motion-easing-enter); } } /* round 1 (D-10, P2-04): no entrance movement under reduced motion */
 @keyframes ak-dialog-in { from { opacity: var(--opacity-0); transform: translateY(var(--space-8)); } }
@@ -1260,10 +1262,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-swipe__row { box-sizing: border-box; /* 1.0.1 (DA-14): with its padding the row was wider than the list, so the menu button was cut */ flex: none; inline-size: 100%; display: flex; align-items: center; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); background: var(--color-bg-surface); min-block-size: var(--size-control-touch); }
 .ak-swipe { --ak-swipe-action: calc(var(--size-target-touch) * 1.7); --ak-swipe-count: 2; } /* one action = 1.7 touch targets */
 /* 1.0.1: the row opens by the number of its actions, one to three; with one action it left an empty strip, with three the end of the row was covered (final review).
-   Only the actions that show count (RC101-04): the same condition as the [hidden] rule at the top of this file. Not :nth-child(n of S): inside :has(), Chromium 153 keeps the old count when hidden changes */
-.ak-swipe:has(> .ak-swipe__actions):not(:has(> .ak-swipe__actions > :is(:not([hidden]), [hidden="until-found"]))) { --ak-swipe-count: 0; }
-.ak-swipe:has(> .ak-swipe__actions > :is(:not([hidden]), [hidden="until-found"])):not(:has(> .ak-swipe__actions > :is(:not([hidden]), [hidden="until-found"]) ~ :is(:not([hidden]), [hidden="until-found"]))) { --ak-swipe-count: 1; }
-.ak-swipe:has(> .ak-swipe__actions > :is(:not([hidden]), [hidden="until-found"]) ~ :is(:not([hidden]), [hidden="until-found"]) ~ :is(:not([hidden]), [hidden="until-found"])) { --ak-swipe-count: 3; }
+   Only the actions that show count (RC101-04): the same condition as the [hidden] rule at the top of this file. A row whose action group is hidden or missing does not move (RC101-R2-04). Not :nth-child(n of S): inside :has(), Chromium 153 keeps the old count when hidden changes */
+.ak-swipe:not(:has(.ak-swipe__actions:not([hidden]) > :is(:not([hidden]), [hidden="until-found"]))) { --ak-swipe-count: 0; }
+.ak-swipe:has(.ak-swipe__actions:not([hidden]) > :is(:not([hidden]), [hidden="until-found"])):not(:has(.ak-swipe__actions:not([hidden]) > :is(:not([hidden]), [hidden="until-found"]) ~ :is(:not([hidden]), [hidden="until-found"]))) { --ak-swipe-count: 1; }
+.ak-swipe:has(.ak-swipe__actions:not([hidden]) > :is(:not([hidden]), [hidden="until-found"]) ~ :is(:not([hidden]), [hidden="until-found"]) ~ :is(:not([hidden]), [hidden="until-found"])) { --ak-swipe-count: 3; }
 .ak-swipe[data-open] .ak-swipe__row { transform: translateX(calc(var(--ak-swipe-action) * var(--ak-swipe-count, 2) * -1)); }
 .ak-swipe:dir(rtl)[data-open] .ak-swipe__row { transform: translateX(calc(var(--ak-swipe-action) * var(--ak-swipe-count, 2))); }
 /* 1.0.1 (DA-14): the open row keeps its start in view, so the person sees whose row the actions change. (DA2-2): its first line, the name, is one line with an ellipsis (title = full name); the closed row shows it in full */
@@ -1867,6 +1869,91 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   --card-bg: var(--color-bg-surface-raised);
   --card-border: var(--color-border-default);
   --signature-numeral-text: var(--color-signature-text);
+  --elevation-1: 0 1px 2px rgba(30, 30, 33, 0.06), 0 1px 1px rgba(30, 30, 33, 0.04);
+  --elevation-2: 0 2px 4px rgba(30, 30, 33, 0.05), 0 4px 12px rgba(30, 30, 33, 0.06);
+  --elevation-3: 0 4px 8px rgba(30, 30, 33, 0.05), 0 12px 24px rgba(30, 30, 33, 0.08);
+  --elevation-4: 0 8px 16px rgba(30, 30, 33, 0.06), 0 24px 48px rgba(30, 30, 33, 0.1);
+  --elevation-5: 0 12px 24px rgba(30, 30, 33, 0.08), 0 40px 80px rgba(30, 30, 33, 0.14);
+  --elevation-raised: 0 2px 4px rgba(30, 30, 33, 0.05), 0 4px 12px rgba(30, 30, 33, 0.06);
+  --elevation-overlay: 0 4px 8px rgba(30, 30, 33, 0.05), 0 12px 24px rgba(30, 30, 33, 0.08);
+  --elevation-dialog: 0 8px 16px rgba(30, 30, 33, 0.06), 0 24px 48px rgba(30, 30, 33, 0.1);
+  --elevation-palette: 0 12px 24px rgba(30, 30, 33, 0.08), 0 40px 80px rgba(30, 30, 33, 0.14);
+}
+/* A light area inside the brand element gets the shadows of AK Default from exports/ak-default.css, and its primitives too from ak-default-fallback.css and tokens.css: here the brand states its own again (1.0.1) */
+[data-ak-brand="demo-aubergine"] [data-theme="light"]:not([data-ak-brand]) {
+  --palette-neutral-1: #fcfdfe;
+  --palette-neutral-2: #f7f7f9;
+  --palette-neutral-3: #eff0f4;
+  --palette-neutral-4: #e9e9ee;
+  --palette-neutral-5: #e1e1e7;
+  --palette-neutral-6: #d8d8de;
+  --palette-neutral-7: #c8c8cf;
+  --palette-neutral-8: #9e9ea4;
+  --palette-neutral-9: #727278;
+  --palette-neutral-10: #64646a;
+  --palette-neutral-11: #56565c;
+  --palette-neutral-12: #1e1e21;
+  --palette-neutral-dark-1: #101011;
+  --palette-neutral-dark-2: #161618;
+  --palette-neutral-dark-3: #1c1c1f;
+  --palette-neutral-dark-4: #222226;
+  --palette-neutral-dark-5: #29292d;
+  --palette-neutral-dark-6: #323236;
+  --palette-neutral-dark-7: #404045;
+  --palette-neutral-dark-8: #5a5a60;
+  --palette-neutral-dark-9: #7f7f85;
+  --palette-neutral-dark-10: #919198;
+  --palette-neutral-dark-11: #bababf;
+  --palette-neutral-dark-12: #e9e9ed;
+  --palette-accent-1: #fff9fd;
+  --palette-accent-2: #fef0fb;
+  --palette-accent-3: #fbe3f5;
+  --palette-accent-4: #f7d5ef;
+  --palette-accent-5: #f2c6e7;
+  --palette-accent-6: #e6b3da;
+  --palette-accent-7: #d49ac6;
+  --palette-accent-8: #b577a7;
+  --palette-accent-9: #79416e;
+  --palette-accent-10: #6c3761;
+  --palette-accent-11: #66325c;
+  --palette-accent-12: #40213a;
+  --palette-accent-dark-1: #191317;
+  --palette-accent-dark-2: #21181f;
+  --palette-accent-dark-3: #2e1f2a;
+  --palette-accent-dark-4: #382433;
+  --palette-accent-dark-5: #432b3e;
+  --palette-accent-dark-6: #51334a;
+  --palette-accent-dark-7: #65405d;
+  --palette-accent-dark-8: #7f5476;
+  --palette-accent-dark-9: #cd97c0;
+  --palette-accent-dark-10: #dca7cf;
+  --palette-accent-dark-11: #e1b1d5;
+  --palette-accent-dark-12: #f9e1f3;
+  --palette-signature-1: #fffaf8;
+  --palette-signature-2: #fff3ef;
+  --palette-signature-3: #ffe8e1;
+  --palette-signature-4: #feded5;
+  --palette-signature-5: #fcd4c7;
+  --palette-signature-6: #f8c8b9;
+  --palette-signature-7: #f1baaa;
+  --palette-signature-8: #ecb19e;
+  --palette-signature-9: #e2a795;
+  --palette-signature-10: #d39c8a;
+  --palette-signature-11: #865545;
+  --palette-signature-12: #4c3027;
+  --palette-signature-dark-1: #1a1513;
+  --palette-signature-dark-2: #221a17;
+  --palette-signature-dark-3: #2e211d;
+  --palette-signature-dark-4: #392721;
+  --palette-signature-dark-5: #442e27;
+  --palette-signature-dark-6: #52372e;
+  --palette-signature-dark-7: #66453b;
+  --palette-signature-dark-8: #815a4d;
+  --palette-signature-dark-9: #e3b0a0;
+  --palette-signature-dark-10: #efbeae;
+  --palette-signature-dark-11: #f2c6b8;
+  --palette-signature-dark-12: #fbe6df;
+  --palette-scrim-light: rgba(30, 30, 33, 0.48);
   --elevation-1: 0 1px 2px rgba(30, 30, 33, 0.06), 0 1px 1px rgba(30, 30, 33, 0.04);
   --elevation-2: 0 2px 4px rgba(30, 30, 33, 0.05), 0 4px 12px rgba(30, 30, 33, 0.06);
   --elevation-3: 0 4px 8px rgba(30, 30, 33, 0.05), 0 12px 24px rgba(30, 30, 33, 0.08);

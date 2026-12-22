@@ -137,7 +137,7 @@ export const DOCS: Record<string, Doc> = {
     variants: [['confirm (alertdialog)', 'Title = question with the object; body = consequence with numbers; safe action focused.'], ['form', 'First field focused; primary = verb + noun.'], ['sizes', 'sm 400 / md 560 / lg 720; full width at < 768 px with stacked buttons.']],
     props: [['role', 'dialog | alertdialog', ''], ['aria-labelledby / aria-describedby', 'ids', ''], ['data-size', 'sm | lg', '']],
     states: [['open', 'Scrim + elevation-dialog, enter motion (reduced motion: none).'], ['busy', 'Not closable, button shows progress.'], ['error', 'Error inside, input kept.']],
-    role: 'dialog / alertdialog, aria-modal', keyboard: 'Focus trapped; Escape closes (not while busy); focus returns to trigger. A body that can scroll and in which Tab reaches nothing (no control, or only controls that are disabled, also while busy, or that have tabindex="-1") needs tabindex="0", role="region" and a name: not every supported browser lets the keyboard reach a scroll area by itself.', sr: 'Title and description announced on open.',
+    role: 'dialog / alertdialog, aria-modal', keyboard: 'Focus trapped; Escape closes (not while busy); focus returns to trigger. A body that can scroll needs tabindex="0", role="region" and a name, whatever controls it holds: controls such as a select, a range slider or a listbox take the scroll keys, and not every supported browser lets the keyboard reach a scroll area by itself.', sr: 'Title and description announced on open.',
     dos: ['"Cancel request" / "Keep request".'], donts: ['"Are you sure?" + Yes/No.', 'Closing a form on outside click.'], cls: ['.ak-dialog'],
   },
   Toast: {
@@ -296,7 +296,7 @@ export const DOCS: Record<string, Doc> = {
     variants: [['open', 'Scrim, current page marked, CTA and language in the footer.']],
     props: [['<dialog> showModal()', '', 'Focus trap and inert page for free.'], ['aria-label', '"Menu"', '']],
     states: [['enter', 'Slide from inline start (left in LTR, right in RTL); reduced motion: no slide.'], ['nested section', 'Disclosure buttons with aria-expanded.']],
-    role: 'dialog (modal)', keyboard: 'Focus to close button on open; Escape closes; focus returns to the menu button.', sr: '"Menu, dialog".',
+    role: 'dialog (modal)', keyboard: 'Focus to close button on open; Escape closes; focus returns to the menu button. A body with only links and buttons needs no tab stop of its own, because Tab reaches each of them; any other body that can scroll follows Dialog.', sr: '"Menu, dialog".',
     dos: ['Leave a tap-out edge (≥ 48 px).'], donts: ['Swipe-only close.'], cls: ['.ak-drawer', '.ak-navlist', '.ak-navitem'],
   },
   Sidebar: {
@@ -536,7 +536,7 @@ export const DOCS: Record<string, Doc> = {
     variants: [['modal', 'Scrim; focus trapped.'], ['non-modal', 'No scrim; list stays usable; Escape closes.']],
     props: [['<dialog>', 'showModal() or show()', ''], ['aria-labelledby', 'title', '']],
     states: [['enter', 'Slides from the inline end (left in RTL); reduced motion: none.'], ['phone', 'Full width, stacked buttons.']],
-    role: 'dialog', keyboard: 'Escape closes; focus returns to the row that opened it.', sr: 'Title announced.',
+    role: 'dialog', keyboard: 'Escape closes; focus returns to the row that opened it. A body that can scroll needs tabindex="0", role="region" and a name, as in Dialog.', sr: 'Title announced.',
     dos: ['Put the record id above the title.'], donts: ['Drawer from a drawer.'], cls: ['.ak-sidepanel'],
   },
   ConsentBanner: {
