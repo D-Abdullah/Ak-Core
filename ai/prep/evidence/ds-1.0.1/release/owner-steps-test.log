@@ -5,7 +5,7 @@ PASS bash: another design folder on main: no tag
 PASS bash: other release notes on main: no tag
 PASS bash: the tag exists here: it is not pushed
 PASS bash: the tag exists on GitHub: no second one
-PASS bash: origin is not the repository on GitHub: stops
+PASS bash: origin is a fork: the tag goes to the named repository only
 PASS bash: the private key does not belong to the public key: no push
 PASS bash: GitHub does not verify the signature: block 2 stops
 PASS bash: the same in block 3: nothing is published
@@ -18,10 +18,10 @@ PASS zsh: another design folder on main: no tag
 PASS zsh: other release notes on main: no tag
 PASS zsh: the tag exists here: it is not pushed
 PASS zsh: the tag exists on GitHub: no second one
-PASS zsh: origin is not the repository on GitHub: stops
+PASS zsh: origin is a fork: the tag goes to the named repository only
 PASS zsh: the private key does not belong to the public key: no push
 PASS zsh: GitHub does not verify the signature: block 2 stops
 PASS zsh: the same in block 3: nothing is published
 PASS zsh: another tag object on GitHub: nothing is published
 PASS zsh: block 3 without a tag: nothing is published
-SUMMARY pass=26 fail=0 (commit d24b4a6)
+SUMMARY pass=26 fail=0 (commit 06ef925)
