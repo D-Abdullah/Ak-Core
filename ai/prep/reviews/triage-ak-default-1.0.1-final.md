@@ -9,6 +9,7 @@ Date: 2026-12-22. Reviewed commit: `dca0a54`. Reviewers: a fresh `independent-re
 limit: 4. In the problem register: 3, one of them known already. Rejected with a reason: 4.
 
 Update of the same day: Codex reviewed the fixes in commit `28f804f` and gave 6 findings (section "Review of the fixes"). The counts above and the rows R3-02, R3-04, R3-05 and F3 are corrected there.
+A second review of those fixes, commit `9c32680`, gave 10 more (section "Second review of the fixes").
 
 **The final gate on `dca0a54` was stopped by the session before its QA step ended**, because these findings change the design system. It gives no result. The gate runs
 again on the corrected candidate.
@@ -19,7 +20,7 @@ again on the corrected candidate.
 |---|---|---|---|---|
 | DS101-01 | major | Fixed | An element that is a dialog and a popover is hidden only when it is neither open nor shown as a popover | P2-CSS-01 |
 | DS101-02 | major | Fixed | The Slider card compares the thumbs with the same box as the CSS: disc, pointer target or `--ak-hit`, the largest | P2-CSS-02 |
-| DS101-03 | major | Documented limit | The Dialog guideline says (corrected with RC101-05) when a scrolling body needs `tabindex="0"`, a role and a name. A stylesheet cannot add a tab stop; the behaviour is that of 1.0.0 | Read |
+| DS101-03 | major | Documented limit | The Dialog guideline says (corrected with RC101-05 and RC101-R2-02) that a scrolling body needs `tabindex="0"`, a role and a name. A stylesheet cannot add a tab stop; the behaviour is that of 1.0.0 | Read |
 | DS101-04 | major | Fixed | The open row is no longer hidden from assistive technology, and each action names its person; the ARIA snapshot shows it | `qa/aria/SwipeActions.yml` |
 | DS101-05 | major | Documented limit | Guideline and migration guide give the minimum place: 132 px on touch, 144 px in APP. In a narrower one three full targets have no room; 1.0.0 shrank the buttons there | Read |
 | DS101-06 | minor | Fixed | The row opens by the number of its actions, 1 to 3; only those that show count (RC101-04) | P2-CSS-06, RC101-04 |
@@ -53,8 +54,9 @@ again on the corrected candidate.
 | R3-05 | minor | Register | New row PRB-DS-255. No shadow of this release uses a percentage | |
 | R3-06 | nit | Rejected | As DS101-10 | |
 
-The owner decided on 2026-12-22: PD-037 (39 findings, PRB-DS-214 to PRB-DS-252) also covers PRB-DS-254 and PRB-DS-255, so 41 findings are deferred to before the 2.0
-gate; PRB-DS-253 is fixed in 1.0.1.
+The owner decided on 2026-12-22 (PD-104): PD-037 (39 findings, PRB-DS-214 to PRB-DS-252) also covers PRB-DS-254 and PRB-DS-255, so 41 findings are deferred to before the 2.0
+gate; PRB-DS-253 is fixed in 1.0.1. The release bar of 1.0.1 is PD-096. PD-096 and PD-104 are in `ai/prep/DECISIONS.md` from commit `5fda503` (branch `agent/claude/owner-decisions`), which is
+merged before this branch.
 
 ## Reviewer
 
@@ -84,8 +86,29 @@ Status: IMPLEMENTED; the independent review of these fixes and the final gate ar
 | RC101-02 | major | Fixed (texts) | Three texts: `disabled` stops a submit button; a link ignores it and needs no `href` and `aria-disabled="true"` until it may be used | `qa/behaviour.test.ts`; Angular kit: `ssr-proof.mjs` |
 | RC101-03 | major | Fixed (records) | 41 findings deferred by the owner, PRB-DS-253 fixed; register, report, changelog and this file | `records-check.mjs` |
 | RC101-04 | minor | Fixed | Only actions that show count; each swipe row has its own default | `qa/behaviour.test.ts`, 320 and 1280 px, both directions |
-| RC101-05 | minor | Fixed (text) | The guideline asks if Tab reaches something in the body, not if there is a control | `qa/behaviour.test.ts`; Chromium stands for a browser without automatic tab stops. Not run in Safari |
+| RC101-05 | minor | Fixed (text) | The guideline asks if Tab reaches something in the body, not if there is a control. Not enough: see RC101-R2-02 | `qa/behaviour.test.ts`; Chromium stands for a browser without automatic tab stops. Not run in Safari |
 | RC101-06 | minor | Fixed (records) | F3 is pending until the final gate has passed; totals corrected | `records-check.mjs` |
+
+## Second review of the fixes
+
+A fresh Claude reviewer (`ak-default-1.0.1-rc101-round2-claude-20261222.md`, F-01 to F-06) and Codex (`codex-review-20261222T021409Z-538867.json`, RC101-R2-01 to 07) on commit `9c32680`: 13 findings, 10 different ones. The owner
+approved fixing all ten. Status: IMPLEMENTED; the independent review of these fixes and the final gate are still to come.
+
+| ID | Severity | Answer | What changed | Proof |
+|---|---|---|---|---|
+| RC101-R2-01, F-03 | major | Fixed | `ds-checksums.sh --check` compares the new list with the list in the folder and with its staged blob | `ds-checksums.test.mjs` |
+| RC101-R2-02, F-01 | major | Fixed (texts) | Every dialog or side panel body that can scroll needs a named tab stop, whatever controls it holds. No body in the cards scrolls (336 measured); in the Angular confirm dialog the body does not scroll either, see below | `qa/behaviour.test.ts`, `scrolling-bodies.mjs`, `ng-proof.mjs` |
+| F-02 | major | Fixed | The ring is inside the three bodies. It is an outline with a negative offset, not the inset shadow that other controls use: the scrollbar covered the shadow at the end side, and fields covered it at the top | `qa/behaviour.test.ts`: 72 cases, each at three scroll positions |
+| RC101-R2-03 | major | Fixed | The tests give git an environment without `GIT_*`. `scan-secrets.test.mjs` did so already, and `check-references.test.mjs` does not use git | `ds-checksums.test.mjs` |
+| RC101-R2-04, F-05 | minor | Fixed | A row whose action group is hidden (`until-found` too) or missing does not move. The 121 sets of up to four actions have the result of before | `qa/behaviour.test.ts` |
+| RC101-R2-05 | minor | Fixed (proof and texts); one platform limit | The page with the early clicks is the one that hydrates. After a pointer click from before hydration Angular 22.3.2 stops every later navigation of a link with a click listener, also without the kit. The proof prints this as `LIMIT`. The texts name it and the way out, `pointer-events: none` until the link may be used, which is tested | `ssr-proof.mjs` |
+| RC101-R2-06 | minor | Fixed (records) | A fixed F3 needs one consistent gate summary of the expected commit with a clean tree. F3 stays pending | `records-gate.test.mjs` |
+| RC101-R2-07 | minor | Fixed | `qa/qa.ts` gives the options to `run.ts`, then starts the behaviour suite | `qa-args.mjs` |
+| F-04 | minor | Fixed (records) | PD-104 and PD-096 are cited; the sentence with the rule of PD-080, which is about 2.0, is corrected | `records-check.mjs` |
+| F-06 | nit | Fixed | The brand layer states its light shadows again for a light area inside it. Wider than reported: with `ak-default-fallback.css` and `tokens.css` such an area lost all brand colours, so the primitives are stated again too | `qa/behaviour.test.ts`: 456 orders, 7 roots and settings, 3 CSS files |
+
+**Seen on the way, not one of the ten, not changed:** the Angular confirm dialog does not get a height limit from the CDK container. With an ordinary text it is 321 px high on a screen of 320 × 256 px (1280 × 1024 at 400% zoom), and neither
+its body nor the dialog scrolls (`item02-angular-kit.log`). The orchestrator or the owner decides what to do with it.
 
 ## Proofs
 
@@ -98,4 +121,4 @@ Status: IMPLEMENTED; the independent review of these fixes and the final gate ar
 | `ai/prep/evidence/ds-1.0.1/r1-platforms/ssr-proof.mjs` with the link advice of `platforms/README.md` (before: `28f804f`) | 1 failed: the link opened | 0 failed |
 | `ai/prep/evidence/ds-1.0.1/final-review/records-check.mjs` (before: `28f804f`) | 13 of 16 failed | 0 of 16 failed |
 
-Logs: `ai/prep/evidence/ds-1.0.1/final-review/`, those of RC101 in `rc101/`. Not run: Firefox, Safari, devices, screen readers.
+Logs: `ai/prep/evidence/ds-1.0.1/final-review/`, those of RC101 in `rc101/`, those of RC101-R2 in `rc101-r2/` (its `README.md` has the red and the green log of each item). Not run: Firefox, Safari, devices, screen readers.
