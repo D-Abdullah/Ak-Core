@@ -360,7 +360,12 @@ const apply = (dir, record) => {
     for (const [f, a, b] of EXACT[group] ?? []) {
       const t = read(f).split(a); if (t.length < 2) throw new Error(`${f}: not found: ${a}`); put(f, t.join(b)); add(f, t.length - 1);
       // The path in the replacement, if it is written out; the two rows of `templates` build theirs from a variable.
-      const p = /(\.\.\/)*(agent-kit|docs\/spec)\/.*/s.exec(b)?.[0]; if (p) for (const rest of t.slice(1)) { const neu = pathOf(p + rest); readable(f, '', p + rest); lead(f, neu.replace(/(agent-kit|docs\/spec)\//, ''), neu); }
+      // Each place is read with the text in front of it, so `child/../../schemas/` is refused. The default of a shell variable (`"${X:-`) is
+      // the one beginning that only an exact row may have.
+      const p = /(\.\.\/)*(agent-kit|docs\/spec)\/.*/s.exec(b)?.[0]; if (p) t.slice(1).forEach((rest, i) => {
+        let before = t.slice(0, i + 1).join(b) + b.slice(0, b.length - p.length); if (b.startsWith(':-')) before = before.replace(/"?\$\{\w+:-$/, '');
+        const neu = pathOf(p + rest); readable(f, before, p + rest); lead(f, neu.replace(/(agent-kit|docs\/spec)\//, ''), neu);
+      });
     }
     if (unread.size) throw new Error(`a path with a character before or after it that the check cannot read: ${[...unread].join('; ')}`);
     if (gone.length) throw new Error(`rewritten to a path that does not exist: ${gone.join('; ')}`);
@@ -402,7 +407,7 @@ const apply = (dir, record) => {
   for (const m of moves.filter((x) => x.group === 'spec' && x.to !== INDEX)) if (show(base, m.from).split('\n').length !== show('HEAD', m.to).split('\n').length) throw new Error(`line numbers shifted: ${m.to}`);
   // The rules skip a path behind a slash, a hyphen or a letter, because most of these lead somewhere else (.claude/skills/).
   // The forms that can mean the root are refused: ak-core/, ./, the default of a shell variable (:-) and \n or \t in a script.
-  const hidden = tracked().filter((f) => !FROZEN.test(f)).flatMap((f) => (decode(fs.readFileSync(at(f))) ?? '').match(/(?:(?<![\w.-])ak-core\/|(?<![\w./-])\.\/|:-|\\[nt])((prompts|schemas|catalogs|markets|skills|templates|docs\/rd)\/|readme\.md).*/g)?.map((l) => `${f}: ${l.slice(0, 80)}`) ?? []);
+  const hidden = tracked().filter((f) => !FROZEN.test(f)).flatMap((f) => (decode(fs.readFileSync(at(f))) ?? '').match(/(?:(?<![\w.-])ak-core\/|(?<![\w./-])\.\/|:-|\\[nt])((prompts|schemas|catalogs|markets|skills|templates|docs\/rd)\/|readme\.md(?![\w-]|\.\w)).*/g)?.map((l) => `${f}: ${l.slice(0, 80)}`) ?? []);
   if (hidden.length) throw new Error(`old path that the rule does not reach: ${hidden.join('; ')}`);
   const summary = `moved ${moves.length}; protected paths unchanged: ${guardedBefore.split('\n').length}; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged`;
   for (const f of notText) console.log(`not valid UTF-8, left as it is: ${f}`);

@@ -220,7 +220,9 @@ late('a rewritten path exists beside the text too, and is not in the list', '+ d
 const AFTER = [':12+notes', ':12:x', ':x', '#a+b', '#', ',v', ';1', ')x', ']x', '}x', '>x', '`x', "'x", '"x', '|x', '.+x', '*x', '**x', '<x>', '{a,b}', '$x', '$', '\\notes', '\\', '+', '~', '%20', '\u00a0x', '\u200bx', '\u2026', '\u00e9'];
 const FRONT = ['x+', 'x@', '\u00e9', '~', '%', 'x,', 'x;', 'x:', 'x(', 'x`', "x'", '"x"', '=', 'a=b=', '<', '>', '{', '}', '|', '$', '&', '!', '\u00a0', '\u200b', '\\'];
 const words = (name, file, words, change = () => {}) => { // Every word must be named, in one run, with --record.
-  const x = setup(); fs.appendFileSync(path.join(x.clone, file), words.map((w) => `\n${w}`).join('')); change(x); save(x.clone); const r = tool(x.cr, 'apply', x.clone, '--record'); const err = r.stderr.toString(); const not = words.filter((w) => !err.includes(`${file.replace(/^docs\/rd\/research\//, 'docs/research/')}: ${w}`));
+  const x = setup(); fs.appendFileSync(path.join(x.clone, file), words.map((w) => `\n${w}`).join('')); change(x); save(x.clone); const r = tool(x.cr, 'apply', x.clone, '--record'); const err = r.stderr.toString(); const now = file.replace(/^docs\/rd\/research\//, 'docs/research/');
+  // Complete entries: a short word must not hide behind a longer one that begins in the same way.
+  const named = new Set((/that the check cannot read: (.*)/.exec(err)?.[1] ?? '').slice(now.length + 2).split(`; ${now}: `)); const not = words.filter((w) => !named.has(w));
   result(r.status === 1 && err.includes('that the check cannot read') && err.includes('delete this clone') && !not.length, `apply: words that are not read to their end: ${name}`, not.length ? `not refused: ${not.join('  ').slice(0, 250)}` : `${words.length} words refused`);
 };
 words('after a file', 'docs/new.md', AFTER.map((e) => `prompts/README.md${e}`));
@@ -230,6 +232,12 @@ words('a folder in front of a template', 'docs/new.md', ['x/tooling/codex/AGENTS
 const RD = 'docs/rd/research/RD-R9-backend-build-and-verification.md';
 { const p = 'docs/rd/AK-CORE-RD.md'; words('the text of an R&D file', RD, ['x+' + p, 'a/' + p, p + '+x', p + ':12+notes'], (x) => pin(x, RD)); }
 late('an exact replacement goes on with "+x"', 'cannot read: tooling/agents/run-codex-review.sh: agent-kit/prompts/21-INDEPENDENT-REVIEW.md+x}"', (x) => conf(x, 'tooling/agents/run-codex-review.sh', (s) => s.replace('prompts/21-INDEPENDENT-REVIEW.md}', 'prompts/21-INDEPENDENT-REVIEW.md+x}')), { flags: ['--record'] });
+late('an exact replacement has a folder in front of it', 'cannot read: tooling/agents/README.md: `child/../../agent-kit/schemas/x.json`', (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`child/../../schemas/x.json\`.\n`), { flags: ['--record'] });
+{ // R4-05: names that only begin like readme.md are other files.
+  const x = setup(); fs.writeFileSync(path.join(x.clone, 'docs/new.md'), './readme.mdx\n./readme.md.backup\n./readme.md-example\n'); save(x.clone); const r = tool(x.cr, 'apply', x.clone, '--record');
+  result(r.status === 0, 'apply: control: ./readme.mdx, ./readme.md.backup and ./readme.md-example are other files', r.stderr.toString().slice(0, 200) || 'accepted');
+}
+late('an old path ./readme.md at the end of a sentence', 'old path that the rule does not reach: docs/new.md: ./readme.md.', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), 'See ./readme.md.\n'); save(x.clone); });
 for (const m of ['**', '*']) late(`a path between ${m} that leads nowhere is not in the list`, '+ docs/new.md\tagent-kit/prompts/none.md', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), `See ${m}prompts/none.md${m}.\n`); save(x.clone); });
 for (const p of ['./', '${X:-', '\\n', '\\t']) late(`an old path behind ${p}`, `old path that the rule does not reach: docs/new.md: ${p.replace('${X', '')}prompts/README.md`, (x) => cite(x, `${p}prompts/README.md`));
 for (const p of ['./readme.md', './docs/rd/AK-CORE-RD.md']) late(`an old path: ${p}`, `old path that the rule does not reach: docs/new.md: ${p}`, (x) => cite(x, p));
