@@ -45,7 +45,7 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 | 1 | B4.1, standards for client file, BRS, PRD, SRS, TRD and ADR | `agent/claude/doc-standards` | Pull request #19 open; `PROPOSED`. Three Codex rounds and two fresh Claude reviews, the last one passed; its nine small fixes had no further review | The owner reviews and merges |
 | 2 | B4.2, Page Map standard | `agent/claude/page-map-standard` | In work | Codex review, pull request |
 | 3 | CR-037 (order of the plan) and CR-038 (first client project: design first) | `agent/claude/cr-037` | `PROPOSED` | The owner approves the texts |
-| 4 | File moves of CR-029, own pull request | `agent/claude/move-preparation` (local) | One more try (PD-122). The findings of review round 4 are fixed on that branch, the maps are refreshed, and all 246 negative tests pass on `5a43007`; the next review is open | The preparation passes its review (PD-119), then the moves in their own pull request, after 1 to 3 are merged |
+| 4 | File moves of CR-029, own pull request | `agent/claude/move-preparation` (local) | One more try (PD-122). The findings of review round 4 are fixed on that branch, the maps are refreshed, and the negative tests ran on `5a43007` with 246 of 246 passed (the log is stored with the next commit of that branch); the next review is open | The preparation passes its review (PD-119), then the moves in their own pull request, after 1 to 3 are merged |
 | 5 | First skills, CR-035 | `agent/claude/early-starter-batch` (local) | One more try. The open fixes are written at `4507f86` and the self-test passes; the evals and the next review are open | Local preparation is allowed (PD-114, point 3). The batch itself starts, and its pull request opens, after 4 and after the release of 1.0.1 (CONFLICT-PREP-028) |
 | 6 | AI setup, CR-036 | `agent/claude/as1-guards` (local) | AS.1 parked in the fixes of review round 1; its patches are not to be applied. State: `ai/prep/as1/WIP.md` there | After 5, inside AK-Core only |
 | 7 | Team tools | `agent/claude/team-tools` @ `51967e6` (local) | One more try. Open fixes: `ai/prep/reviews/triage-team-tools-round4-20261222.md` | After 6, with the rest of phase A |
@@ -126,7 +126,7 @@ Both are `PLANNED`; the order of work above does not change. For the AI setup on
 | Pull request | Content | State |
 |---|---|---|
 | Branch `agent/claude/cr-037` (holds this file) | CR-037, CR-038 and this status. Text only | In work |
-| Branch `agent/claude/doc-standards` | B4.1, new files under `docs/standards/` | In work |
+| [#19](https://github.com/D-Abdullah/Ak-Core/pull/19), `agent/claude/doc-standards` | B4.1, new files under `docs/standards/` | Ready for the owner |
 | Branch `agent/claude/page-map-standard` | B4.2, new files under `docs/standards/page-map/` | In work |
 
 Pull requests 3 to 18 are merged. The live list is on GitHub; a waiting pull request is also
