@@ -24,6 +24,19 @@ Date: 2026-12-23. Reviewed: commit `cf3e04a` on `agent/claude/move-preparation`,
 | Claude F-6: `history` is not exact for two source citations in R&D texts | minor | The meaning of the reason in 2.7 names them |
 | Codex CR029-02 (major): `refresh` and `--record` can write over an edit that `git status` hides (`assume-unchanged`) | not a blocker: needs a flag that nobody sets here | 2.10 says that no such flag may be set |
 
+## Re-check of the fixes (`56d9210`), the last one
+
+| Reviewer | Result |
+|---|---|
+| Claude `independent-reviewer`, with trials in clones | PASS: the blocker is closed, 2 minor |
+| Codex, static, `codex-review-20261222T234522Z-2176857.json` | The blocker is closed, no blocker or major, 3 minor (two are the same as above) |
+
+| Finding | Severity | Answer |
+|---|---|---|
+| Both: 12 words of the list hold a single quote, so the search example breaks | minor | Fixed: 2.10 takes the word from a file |
+| Both: `git log -p` leaves out the README and the index of the change requests, and the changes of a merge | minor | Fixed: 2.10 uses `git diff` and leaves out only `CR-*` |
+| Codex: "control character" says more than the tool refuses (not U+0080 to U+009F) | minor | The text now says "ASCII control character". The code stays as it is (backlog); no file in the tree has such a name |
+
 ## Backlog
 
 The tool is used once and then removed (PD-049), so these are done only if the tool stays.

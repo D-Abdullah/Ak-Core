@@ -1,0 +1,50 @@
+base cf3e04a, main a89d40d, node v24.23.0
+apply exit=0
+moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged
+the result equals CR-029-changes.tsv, CR-029-missing-paths.tsv, CR-029-kept-paths.tsv, CR-029-names.tsv
+owner patch: git apply --check passes on the base and on the six commits
+tracked files: base 2395, moved 2434
+name-status of the six commits:  41 A 2 D 18 M 50 R 
+join: 282217 bytes, equal to the commit before the split: yes
+[base] references exit=0
+  | {"files":332,"links":345,"brokenLinks":0,"idsDefined":652,"idReferences":5403,"unresolvedIdReferences":150,"exampleReferencesExempted":381,"unresolvedIds":39,"backtickPaths":3826,"backtickPathsMissing":1873}
+[base] node-test exit=0
+  | # tests 59
+  | # pass 59
+  | # fail 0
+[base] hooks exit=0
+  | hook tests: 207 passed, 0 failed
+[base] review6 exit=0
+  | review6: pass=2 fail=0 (tree: <work>/base)
+[base] review5 exit=0
+  | review5: pass=9 fail=0 (tree: <work>/base)
+[base] hardening exit=0
+  | SUMMARY steps=33 pass=33 fail=0
+[base] update exit=0
+  | SUMMARY steps=35 pass=35 fail=0
+[base] unattended exit=0
+  | SUMMARY steps=121 pass=121 fail=0
+[base] sums exit=0
+[moved] references exit=0
+  | {"files":371,"links":357,"brokenLinks":0,"idsDefined":652,"idReferences":5406,"unresolvedIdReferences":150,"exampleReferencesExempted":381,"unresolvedIds":39,"backtickPaths":3854,"backtickPathsMissing":1850}
+[moved] node-test exit=0
+  | # tests 59
+  | # pass 59
+  | # fail 0
+[moved] hooks exit=0
+  | hook tests: 207 passed, 0 failed
+[moved] review6 exit=0
+  | review6: pass=2 fail=0 (tree: <work>/moved)
+[moved] review5 exit=0
+  | review5: pass=9 fail=0 (tree: <work>/moved)
+[moved] hardening exit=0
+  | SUMMARY steps=33 pass=33 fail=0
+[moved] update exit=0
+  | SUMMARY steps=35 pass=35 fail=0
+[moved] unattended exit=0
+  | SUMMARY steps=121 pass=121 fail=0
+[moved] sums exit=0
+[moved] references-with-three-empty-folders exit=0
+  | {"files":371,"links":357,"brokenLinks":0,"idsDefined":652,"idReferences":5406,"unresolvedIdReferences":150,"exampleReferencesExempted":381,"unresolvedIds":39,"backtickPaths":3854,"backtickPathsMissing":1804}
+NOT RUN: test-agent-setup.sh
+SUMMARY commands that did not end with 0: 0

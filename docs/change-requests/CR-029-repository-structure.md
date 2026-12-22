@@ -364,7 +364,7 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
    git switch agent/claude/a1-8-prepare
    ```
 
-   Node.js: use 24.23.0 (`.nvmrc`), the version of the runs of 2026-12-22. The line `node --test` of section 6 fails on Node.js 20.
+   Node.js: use 24.23.0 (`.nvmrc`), the version of the runs of 2026-12-23. The line `node --test` of section 6 fails on Node.js 20.
 2. `node docs/change-requests/CR-029-tool.mjs check`. If a source changed, it fails and writes nothing: do the refresh of 2.10, and commit it on the work branch. Only then make the clone of step 3.
 3. From the work branch, make the clone, give it the trusted `main`, and apply. `NEW` is a folder that does not exist. Stop at the first command that fails.
 
@@ -519,7 +519,7 @@ grep -n "NOT REVIEWED" docs/change-requests/CR-029-names.tsv    # exit 0: the ro
 
 A second start of part 2 finds the output of the first `refresh` in the folder. Read it and commit it, or restore the three files of `refresh`; then the first line passes.
 
-**Read every row with `NOT REVIEWED`.** Look at the word in the clone, for example with `git -C "$W/record" grep -nF -e '<word>' -- '<file>'`, in single quotes, because many words hold backticks. The tool does not show a word that changed its meaning with the same count, so look at the change of the live files too: `git log -p <old base>..HEAD -- . ':!ai/prep' ':!docs/change-requests'`. Then do one of these:
+**Read every row with `NOT REVIEWED`.** Look at the word in the clone. Many words hold backticks and some hold a quote, so never put one in a command: copy it into a file with an editor, one word in one line, and search with `git -C "$W/record" grep -nF -f <word file> -- <file>`. The tool does not show a word that changed its meaning with the same count, so look at the change of the live files too: `git diff <old base>..HEAD -- . ':!ai/prep' ':!docs/change-requests/CR-*'`. Then do one of these:
 
 - The text is right: write the reason of 2.7 in the place of `NOT REVIEWED`.
 - It is an old path: correct the text, in `AK-CORE.md` with the diff of 2.6, in another file with `CR-029-text.patch`, in a protected file with the owner patch. A script that **opens** the file, or passes its path to a command, needs an exact replacement in the tool (`EXACT`). Commit and begin part 2 again with a new `$W/record`; for the owner patch write `owner` instead, because the tool does not apply it.
@@ -701,7 +701,7 @@ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setup.
 
 ### Simulation
 
-Run on 2026-12-22 with Node.js 24.23.0, in throwaway clones, on commit `85386be` of the branch `agent/claude/move-preparation`, which stands on `main` at `a89d40d`. The commits after it change only text and numbers of this file, the logs and the review records. There are three states:
+Run on 2026-12-23 with Node.js 24.23.0, in throwaway clones, on the branch `agent/claude/move-preparation`, which stands on `main` at `a89d40d` with pull requests 19 to 22. The suites and the runbook ran on `cf3e04a`. The review then changed the tool in two places (the README of `ai/reviews/` is live; odd file names are refused), so the negative tests and the proof on a new clone ran again, on `56d9210`. The scripts and tests that the suites run are the same in the result of both commits (`cr-029-same-code-20261223.log`). The commits after `56d9210` change only text, the lists, the logs and the review records. There are three states:
 
 - **Base:** the commit itself.
 - **Six commits:** the result of `CR-029-tool.mjs apply`, before the owner patch.
@@ -711,23 +711,25 @@ Run on 2026-12-22 with Node.js 24.23.0, in throwaway clones, on commit `85386be`
 
 | Log in `ai/prep/evidence/a1/` | Content |
 |---|---|
-| `cr-029-negative-tests-20261222-r5.log` | Negative tests of the tool |
-| `cr-029-suites-20261222-r5.log` | `cr-029-suites.sh`: every suite on the base and on the six commits |
-| `cr-029-runbook-20261222-r5.log` | The commands of 2.9 and of this section exactly as they are written, against a local stand-in for GitHub; without `test-agent-setup.sh` and `gh pr create`. The only source for the column "with owner patch" |
+| `cr-029-negative-tests-20261223-r7.log` | Negative tests of the tool, on `56d9210` |
+| `cr-029-suites-20261223-r7.log` | `cr-029-suites.sh`, on `cf3e04a`: every suite on the base and on the six commits |
+| `cr-029-runbook-20261223-r7.log` | On `cf3e04a`: the commands of 2.9 and of this section exactly as they are written, against a local stand-in for GitHub; without `test-agent-setup.sh` and `gh pr create`. The only source for the column "with owner patch" |
+| `cr-029-same-code-20261223.log` | Every file that differs between the results of the moves on `cf3e04a` and on the last commit before the push, and the proof on a new clone |
+| `cr-029-negative-tests-20261222-r5.log`, `cr-029-runbook-20261222-r5.log`, `cr-029-suites-20261222-r5.log` | The runs on `85386be`, with the old design of the tool. History |
 | `cr-029-negative-tests-20261222-r4.log`, `cr-029-runbook-20261222-r4.log`, `cr-029-suites-20261222-r4.log` | The runs on `ee0cd7d` and `5a43007`, before the fixes of the fifth review. History |
 | `cr-029-simulation-20261222.log`, `cr-029-negative-tests-20261222.log`, `cr-029-runbook-20261222.log` | The runs on `3788ea3`, before the fixes of the fourth review. They also hold the merge with the new agent tools, the removal of each check of the tool, and the order test of CR-032 to CR-034. History |
 | `cr-029-simulation.log`, `cr-029-runbook.log`, `cr-029-runbook-2.log`, `cr-029-negative-tests.log` | The runs of 2026-12-20, with the index in the root. History |
 
 | Check | Base | Six commits | With owner patch |
 |---|---|---|---|
-| Negative tests of the tool | 259 of 259 | — | — |
+| Negative tests of the tool | 253 of 253 | — | — |
 | Owner patch | `git apply --check` passes | applies | — |
 | Protected files (both lists): object IDs | 21 files | the same 21 | not compared; the patch changes five files |
 | `join` of the result = `docs/spec/AK-CORE.md` of the commit before the split | — | equal (282,217 bytes) | not run; the patch changes no Part |
 | `AK-CORE.md` in the root | yes | no | no |
-| `check-references.mjs`: links / broken links | 271 / 0 | 283 / 0 | 283 / 0 |
-| Unresolved ID references | 156 | 156 | 156 |
-| Missing paths in inline code (information only) | 1,849 | 1,827 | 1,825 |
+| `check-references.mjs`: links / broken links | 345 / 0 | 357 / 0 | 357 / 0 |
+| Unresolved ID references | 150 | 150 | 150 |
+| Missing paths in inline code (information only) | 1,873 | 1,850 | 1,848 |
 | Hook tests | 207 pass, 0 fail | 207 pass, 0 fail | 207 pass, 0 fail |
 | Validator unit tests (`node --test`) | 59 pass, 0 fail | 59 pass, 0 fail | not run |
 | `test-unattended.sh` | 121 pass, 0 fail | 121 pass, 0 fail | 121 pass, 0 fail |
@@ -737,10 +739,10 @@ Run on 2026-12-22 with Node.js 24.23.0, in throwaway clones, on commit `85386be`
 | `test-validator-hardening.sh` | 33 pass, 0 fail | 33 pass, 0 fail | not run |
 | `test-agent-setup.sh` | **not run** | **not run** | **not run** |
 | `SHA256SUMS` of AK Default | OK | OK | not run |
-| Tracked files | 2,311 | 2,350 (37 + 2 new files) | not run; the patch adds no file |
-| `git diff --name-status -M` | — | 50 `R`, 41 `A`, 2 `D`, 17 `M` | not run |
+| Tracked files | 2,395 | 2,434 (37 + 2 new files) | not run; the patch adds no file |
+| `git diff --name-status -M` | — | 50 `R`, 41 `A`, 2 `D`, 18 `M` | not run |
 
-Older numbers of missing paths after the moves (1,783 in the runs before) were too low by 45. `git mv` left three old folders empty in the clone, and the checker counted them as existing. The tool now removes them.
+Older numbers of missing paths after the moves (1,783 in the runs up to 2026-12-22) were too low by 45. `git mv` left three old folders empty in the clone, and the checker counted them as existing. The tool now removes them. On this base the difference is 46: 1,804 with the three folders, 1,850 without them.
 
 `test-agent-setup.sh` was last run on `ffea077` with the tool of `950aead`: 165 of 165 before the moves, and 165 of 165 after them in the second run (in the first, one test reached its limit of 60 seconds on a busy machine). Not repeated since the tool was corrected. It is part of the command block above, so it runs on the real branch before the pull request of the moves is opened. It makes its own test keys with `age-keygen`; the agent does not start it, the owner does.
 
@@ -769,4 +771,4 @@ Not tested: a real Codex review with the new prompt and schema paths (needs the 
 | 2026-12-22 | Corrections after the third independent review (R3-01 to R3-06, MP3-01 to MP3-06). Tool: it reads the whole word around a path, before and after it, and stops at a form that the tree does not use; bold text is no glob; a failed cleanup is reported as it is. 2.10: an expected exit status for each line, an agent only reads the owner patch, safe search for `.rej` files, repair after a stop, the agent tools are a later pull request, so the normal case has no known edit | Review findings |
 | 2026-12-22 | Corrections after the fourth independent review (R4-01 to R4-06, N-2, N-3, N-5), on `main` at `a89d40d`. Tool: it checks the complete word at the place of each exact replacement; the search for hidden paths asks for the end of the name. 2.9: the check by hand also compares `.mcp.json`. 2.10: one repair step for each part. Maps refreshed (237 replacements). Section 6: new runs; `test-agent-setup.sh` is not run and says so | Review findings; pull requests 16 to 18 |
 | 2026-12-22 | Corrections after the fifth independent review (R5-01 to R5-06, F-1 to F-9). Tool: several beginnings of a path in a row, the complete file name, a glob behind a name, and a variable before `../` stop the run; empty old folders are removed, so a link to one of them is found. 2.9: the check by hand compares all protected folders. 2.10: commit first, a repair restores only named files, order of work for `a89d40d`. Section 6: one column for each state, new runs on `85386be`, new script `cr-029-suites.sh` | Review findings; one found by the agent |
-| 2026-12-23 | **Simpler design (owner decision PD-134), after the fifth and sixth review found new spellings each time.** Tool: it no longer guesses which old name is a mistake. It lists every old name that is left, compares the list with the reviewed list `CR-029-names.tsv`, and stops at any difference. The search for hidden paths is gone. Base: `main` at `a89d40d` with pull requests 19 to 22. 2.9 and 2.10 follow. After the review of this version: the README of `ai/reviews/` is live and in the list, a file name with a control character is refused, limits in 2.7 | Owner decision; review findings |
+| 2026-12-23 | **Simpler design (owner decision PD-134), after the fifth and sixth review found new spellings each time.** Tool: it no longer guesses which old name is a mistake. It lists every old name that is left, compares the list with the reviewed list `CR-029-names.tsv`, and stops at any difference. The search for hidden paths is gone. Base: `main` at `a89d40d` with pull requests 19 to 22. 2.9 and 2.10 follow. After the review of this version: the README of `ai/reviews/` is live and in the list, a file name with an ASCII control character is refused, limits in 2.7 | Owner decision; review findings |
