@@ -4,6 +4,17 @@
 
 Read this block first. Everything below it is history, kept as it was written.
 
+**Now (PD-136): the release pull request of 1.0.1, the file moves (CR-029), the diffs of CR-037 and CR-038, CR-035 with four skills only. The team tools and AS.1 wait for the end of phase A. The review and test rules of PD-136 win over older ones.** Pull requests #16 to #18 are merged,
+`main` is `a89d40d`. State, branches and next action of each item: `STATUS.md`, "Start here". Limits for every agent (PD-122): no merge, no push to
+`main`, no tag, no release, no deletion, no approval; `~/.claude`, `~/.codex` and the owner patches are not touched. **New on 2026-12-22 (PD-126 to PD-131):** CR-037 and CR-038 are
+approved, the release of 1.0.1 is approved (the owner signs and publishes), and Arabic
+is allowed in test data and samples only. CR-035: the local preparation goes on, but its pull request waits until 1.0.1 is really released, not only until the release commit
+exists (PD-129).
+**2026-12-23 (PD-133 to PD-135):** the preparation of CR-029 gets one last try with a reviewed list of the old names; the check of the old backup is postponed to the end of phase A, and nobody works on its script or its commands until then. The release commit of 1.0.1 passed the full gate; the owner's
+steps are in `ai/prep/evidence/ds-1.0.1/release/owner-steps.md`.
+
+### History: written before pull requests 16 to 18 were merged
+
 Pull requests 9 to 15 are merged; `main` is `ffea077`. The owner approved the decision table, rows 1 to 35, and the seven questions. The entries are PD-043 to PD-105
 in `ai/prep/DECISIONS.md`. **Deferred, not approved:** row 7 (CR-033, phase B batch 1) and row 11 (ADR-0025, task B5).
 
