@@ -42,6 +42,7 @@ templates	tooling/tests/test-update-agent-setup.sh	4
 templates	tooling/validators/check-agent-setup.sh	1
 research	AK-Core-Master-Implementation-Plan.md	10
 research	STATUS.md	5
+research	docs/standards/README.md	1
 research	docs/research/AK-CORE-RD-ROUND2.md	4
 research	docs/research/AK-CORE-RD.md	6
 research	docs/research/RD-R10-page-map-and-design-prompts.md	2

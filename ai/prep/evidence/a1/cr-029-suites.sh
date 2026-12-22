@@ -27,7 +27,9 @@ one() { # <tree> <name> <command...>: exit status and the last lines
   (cd "$W/$t" && HOME="$h" "$@") > "$W/$t-$n.log" 2>&1; local rc=$?; (( rc == 0 )) || bad=$((bad+1))
   echo "[$t] $n exit=$rc"; grep -E '^(FAIL|not ok)' "$W/$t-$n.log" | cut -c1-200; grep -E '^(# (tests|pass|fail) |SUMMARY|hook tests|review[56]:|\{"files")' "$W/$t-$n.log" | cut -c1-400 | sed "s#$W#<work>#g; s/^/  | /"
 }
-for t in base moved; do
+# The two trees run side by side: each has its own clone, homes and logs. The exit status is the number of failed commands.
+suites() {
+  local t="$1"
   one "$t" references node tooling/validators/check-references.mjs
   one "$t" node-test node --test --test-reporter=tap 'tooling/validators/tests/*.test.mjs'
   one "$t" hooks .claude/hooks/tests/test-hooks.sh
@@ -37,7 +39,11 @@ for t in base moved; do
   one "$t" update bash tooling/tests/test-update-agent-setup.sh
   one "$t" unattended bash tooling/tests/test-unattended.sh
   one "$t" sums bash -c 'cd design/ak-default && sha256sum -c --quiet SHA256SUMS'
-done
+  return "$bad"
+}
+suites base > "$W/base.log" & p1=$!
+suites moved > "$W/moved.log" & p2=$!
+wait "$p1"; b1=$?; wait "$p2"; b2=$?; cat "$W/base.log" "$W/moved.log"; bad=$((b1 + b2))
 # Why older logs have a lower number of missing paths: `git mv` left three empty folders, and the checker counted them as targets.
 mkdir -p "$W/moved/prompts" "$W/moved/schemas" "$W/moved/docs/rd/research" || stop "the three empty folders"
 one moved references-with-three-empty-folders node tooling/validators/check-references.mjs

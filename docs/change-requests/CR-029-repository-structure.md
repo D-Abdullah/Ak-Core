@@ -4,7 +4,7 @@
 |---|---|
 | ID | CR-029 (alias CR-RD-13 part 1) |
 | Title | Structure moves of plan task A1.8: 52 files move, and `AK-CORE.md` is split into an index, `docs/spec/AK-CORE.md`, and 37 files in `docs/spec/core/` |
-| Date | 2026-12-20; changed on 2026-12-22 (section 7) |
+| Date | 2026-12-20; changed on 2026-12-22 and 2026-12-23 (section 7) |
 | Author (agent) | Claude (Phase A, task A1.6) |
 | Status | Approved by the owner on 2026-12-22 with the change of the index place; not yet applied. **One line was added after the approval and is not approved yet:** in Part 20, `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md` (2.6). It waits for the owner's confirmation in the pull request |
 | Class | spec-text (layout) + process |
@@ -24,12 +24,12 @@ Files that belong to this change request, all in this folder:
 | `CR-029-changes.tsv` | Every file whose text changes, with the number of replacements |
 | `CR-029-missing-paths.tsv` | Every rewritten path that leads nowhere because its target is planned or an example: 70 rows (2.7) |
 | `CR-029-kept-paths.tsv` | Every path that exists beside its text: `kept`, or `rewritten` when it exists in the root too (2.7). No row on this base |
-| `CR-029-names.tsv` | Every word with an old name that is left in a file after the moves, with its count and the reason of a reader: 1,020 rows (2.7) |
+| `CR-029-names.tsv` | Every word with an old name that is left in a file after the moves, with its count and the reason of a reader: 1,061 rows (2.7) |
 | `CR-029-tool.mjs` | `check` (read-only), `apply <clone>`, `join <root>`, `diff`, `refresh` |
 
 The tests of the tool and their log: `ai/prep/evidence/a1/`.
 
-Nothing has moved. The base of this version is `main` at `a89d40d`, after pull requests 9 to 18. `AK-CORE.md` has the same line numbers there as in `78b3cf6`, the base of the version of 2026-12-20; the text of two lines differs. The catalog and the plan have new lines.
+Nothing has moved. The base of this version is `main` at `a89d40d` together with the four pull requests that were open on 2026-12-23: 19 (document standards), 20 (CR-037 and CR-038), 21 (page map standard) and 22 (AK Default 1.0.1). They change none of the eight documents that move to `docs/spec/`. `AK-CORE.md` has the same line numbers there as in `78b3cf6`, the base of the version of 2026-12-20; the text of two lines differs. The catalog and the plan have new lines.
 
 ## 1. Reason
 
@@ -290,7 +290,7 @@ The text edits of the other files are in `CR-029-text.patch`: `readme.md` (docum
 
 ### 2.7 References that change with the moves
 
-Rule for text: a folder name at the start of a path gets the new prefix (`prompts/`, `schemas/`, `catalogs/`, `skills/`, `markets/`, `templates/` → `agent-kit/…`; `docs/rd/` → `docs/research/`; `readme.md` → `README.md`). The tool applies it to live files only: 237 replacements in 45 files, and text edits in 11 files. `CR-029-changes.tsv` lists each file with its count; a run with another result fails. In the R&D files it updates only the full paths of other R&D files. In `AK-CORE.md` the rule also changes cells of three appendices: Appendix C (D5: `catalogs/`; T8: `skills/`), Appendix F (rows 3 and 23: `skills/`, `catalogs/`, `templates/`) and Appendix G (rows "Skill" and "Market profile"). Reason: these tables say where something is, and a reader must find a valid path there. Only the folder prefix changes, never the decision. The old text stays readable in the git history: `git show 78b3cf6:AK-CORE.md`, lines 3238, 3252, 3395, 3415, 3469 and 3474. The rule does not touch records (`ai/prep/`, `docs/handoffs/`, change requests, `CHANGELOG.md`), `design/ak-default/`, installed files in `tooling/claude/global/` and protected files.
+Rule for text: a folder name at the start of a path gets the new prefix (`prompts/`, `schemas/`, `catalogs/`, `skills/`, `markets/`, `templates/` → `agent-kit/…`; `docs/rd/` → `docs/research/`; `readme.md` → `README.md`). The tool applies it to live files only: 238 replacements in 46 files, and text edits in 11 files. `CR-029-changes.tsv` lists each file with its count; a run with another result fails. In the R&D files it updates only the full paths of other R&D files. In `AK-CORE.md` the rule also changes cells of three appendices: Appendix C (D5: `catalogs/`; T8: `skills/`), Appendix F (rows 3 and 23: `skills/`, `catalogs/`, `templates/`) and Appendix G (rows "Skill" and "Market profile"). Reason: these tables say where something is, and a reader must find a valid path there. Only the folder prefix changes, never the decision. The old text stays readable in the git history: `git show 78b3cf6:AK-CORE.md`, lines 3238, 3252, 3395, 3415, 3469 and 3474. The rule does not touch records (`ai/prep/`, `docs/handoffs/`, change requests, `CHANGELOG.md`), `design/ak-default/`, installed files in `tooling/claude/global/` and protected files.
 
 Three limits of the rule, and what the tool does about each:
 
@@ -298,14 +298,14 @@ Three limits of the rule, and what the tool does about each:
 - **A rewritten path must exist.** If the old path existed and the new one does not, the run stops, with `--record` too. If the old path did not exist either, it must be in `CR-029-missing-paths.tsv`; a new one stops the run. The list has 70 rows with 38 different paths. Of these, 36 are planned files and folders of the specification (`catalogs/`, `skills/`, `markets/`, `templates/`, and schemas that are not written yet). The other two are the example `prompts/t1.md` in `test-unattended.sh` and the short form `…-DECISIONS-1..3.md`, which stands for three files that exist.
 - **The rule does not reach every old name, so a list shows what is left.** It skips a path behind a slash, a hyphen or a letter, because most of these lead somewhere else (`.claude/skills/`). The tool does not guess which of them are a mistake. After the moves it splits the text of every tracked file at its spaces, protected and installed files included, records not. It counts each word that holds one of these names anywhere: the six folders, `docs/rd`, `rd` alone, `readme.md`, `CLAUDE.md`, `AGENTS.md` and the eight documents of the specification. In an R&D text, which keeps its wording, only `docs/rd` and `docs/research` count. Each word is a row of `CR-029-names.tsv` with its count and the reason why it may stay. A new word, another count, a row that is gone or a row without a reason stops the run. A file that is not text has the row `(not text)`.
 
-The list has 1,020 rows in 165 files:
+The list has 1,061 rows in 187 files:
 
 | Reason | Meaning | Rows |
 |---|---|---|
 | `new` | A new path of 2.2 | 207 |
-| `term` | The plain word, for example "skills", or a name that is no path | 294 |
-| `cited` | The name of a document of the specification as a citation, not as a path (2.5) | 181 |
-| `other` | Another file or folder with the same name, for example `.claude/skills/` | 299 |
+| `term` | The plain word, for example "skills", or a name that is no path | 306 |
+| `cited` | The name of a document of the specification as a citation, not as a path (2.5) | 204 |
+| `other` | Another file or folder with the same name, for example `.claude/skills/` | 305 |
 | `history` | An old path that is right there, because the text says what was | 25 |
 | `owner` | An old path in a protected file; the owner patch changes it | 12 |
 | Two reasons joined by `+` | The same word stands in the file more than once, with different meanings | 2 |
@@ -356,7 +356,7 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
 
 ### 2.9 Order of work in A1.8
 
-1. The pull requests of AK Default 1.0.1 and of the owner decisions are merged (PD-046), and this version stands on them. Wait until this version of the change request is merged, and the pull requests that are open beside it. Each of them can change a source of the moves; then the refresh of 2.10 is needed. Then make the **work branch** `agent/claude/a1-8-prepare`. Do not name it `agent/claude/a1-8-moves`: the tool makes that branch itself and refuses a clone that has it.
+1. This version stands on pull requests 19 to 22, AK Default 1.0.1 among them (PD-046). Wait until these four and this version of the change request are merged, and every other pull request that is open beside it. Each of them can change a source of the moves; then the refresh of 2.10 is needed. Then make the **work branch** `agent/claude/a1-8-prepare`. Do not name it `agent/claude/a1-8-moves`: the tool makes that branch itself and refuses a clone that has it.
 
    ```bash
    git fetch origin main
@@ -436,7 +436,7 @@ Two limits of the tool, on purpose:
 
 ### 2.10 Refresh on a new `main`
 
-**Order.** The owner decisions and AK Default 1.0.1 are on `main` (`a89d40d`), and this version stands on it: `check` passes there, and no refresh is needed. This section is for a later `main`. If another pull request is merged before the moves and changes a file that the maps name, `check` refuses, or `apply` finds another count; then do this refresh. A conflict while merging is read before you choose. The new agent tools (`agent/claude/team-tools`) are a later pull request (PD-114); the end of this section says what changes with them.
+**Order.** This version stands on `main` at `a89d40d` with pull requests 19 to 22 merged into it: `check` passes there. When these four are merged as they are, no refresh is needed. This section is for a later `main`. If another pull request is merged before the moves and changes a file that the maps name, `check` refuses, or `apply` finds another count; then do this refresh. A conflict while merging is read before you choose. The new agent tools (`agent/claude/team-tools`) are a later pull request (PD-114); the end of this section says what changes with them.
 
 Run the refresh on the work branch of 2.9 step 1, in the root of the repository, in Bash, line by line. Each line names its expected exit status at its end (`echo $?` shows it). **Stop at a line with another status.** `W` is a new folder.
 
