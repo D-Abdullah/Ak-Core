@@ -26,7 +26,7 @@ git(seed, 'add', '-A'); if (git(seed, 'status', '--porcelain')) git(seed, 'commi
 execFileSync('git', ['init', '-q', '--bare', '-b', 'main', origin]); git(seed, 'push', '-q', origin, 'HEAD:refs/heads/main'); fs.rmSync(seed, { recursive: true });
 execFileSync('git', ['clone', '-q', origin, repo]);
 
-let bad = 0;
+let bad = 0; console.log(`base ${git(root, 'rev-parse', '--short', 'HEAD')}, node ${process.version}`);
 // Only exit status 0 is a pass. After a signal, or when the command did not start, the status is null: a failure with its reason.
 const why = (r) => `exit=${r.status}${r.signal ? ` signal=${r.signal}` : ''}${r.error ? ` error=${r.error.message}` : ''}`;
 const run = (cwd, line) => {

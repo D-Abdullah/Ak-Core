@@ -9,11 +9,18 @@ echo "base $(git -C "$R" rev-parse --short HEAD), main $(git -C "$R" rev-parse -
 git clone -q "$R" "$W/base" || exit 2
 git clone -q "$R" "$W/moved" || exit 2
 git -C "$W/moved" fetch -q "$R" refs/remotes/origin/main:refs/heads/main || exit 2
-(cd "$W/base" && node docs/change-requests/CR-029-tool.mjs apply "$W/moved") > "$W/apply.log" 2>&1
-echo "apply exit=$?"; tail -n 2 "$W/apply.log"
+stop() { echo "SUMMARY stopped: $1"; exit 1; } # No suite runs on a tree that is not the result of the moves.
+(cd "$W/base" && node docs/change-requests/CR-029-tool.mjs apply "$W/moved") > "$W/apply.log" 2>&1; rc=$?
+echo "apply exit=$rc"; tail -n 2 "$W/apply.log"; (( rc == 0 )) || stop "apply"
+git -C "$W/base" apply --check docs/change-requests/CR-029-owner.patch || stop "the owner patch does not apply to the base"
+git -C "$W/moved" apply --check docs/change-requests/CR-029-owner.patch || stop "the owner patch does not apply to the six commits"
+echo "owner patch: git apply --check passes on the base and on the six commits"
 echo "tracked files: base $(git -C "$W/base" ls-files | wc -l), moved $(git -C "$W/moved" ls-files | wc -l)"
 echo "name-status of the six commits: $(git -C "$W/moved" diff --name-status -M "$(git -C "$W/base" rev-parse HEAD)" HEAD | cut -c1 | sort | uniq -c | tr -s ' \n' ' ')"
-echo "join: $(cd "$W/moved" && node docs/change-requests/CR-029-tool.mjs join . | tee "$W/join.md" | wc -c) bytes, equal to the commit before the split: $(git -C "$W/moved" show HEAD~1:docs/spec/AK-CORE.md | cmp -s - "$W/join.md" && echo yes || echo NO)"
+(cd "$W/moved" && node docs/change-requests/CR-029-tool.mjs join .) > "$W/join.md" || stop "join"
+git -C "$W/moved" show HEAD~1:docs/spec/AK-CORE.md > "$W/before.md" || stop "the document before the split"
+cmp "$W/before.md" "$W/join.md" || stop "join differs from the commit before the split"
+echo "join: $(wc -c < "$W/join.md") bytes, equal to the commit before the split: yes"
 bad=0
 one() { # <tree> <name> <command...>: exit status and the last lines
   local t="$1" n="$2"; shift 2; local h; h="$(mktemp -d "$W/home.XXXXXX")"
@@ -31,6 +38,9 @@ for t in base moved; do
   one "$t" unattended bash tooling/tests/test-unattended.sh
   one "$t" sums bash -c 'cd design/ak-default && sha256sum -c --quiet SHA256SUMS'
 done
+# Why older logs have a lower number of missing paths: `git mv` left three empty folders, and the checker counted them as targets.
+mkdir -p "$W/moved/prompts" "$W/moved/schemas" "$W/moved/docs/rd/research" || stop "the three empty folders"
+one moved references-with-three-empty-folders node tooling/validators/check-references.mjs
 echo "NOT RUN: test-agent-setup.sh"
 echo "SUMMARY commands that did not end with 0: $bad"
 (( bad == 0 ))

@@ -205,9 +205,6 @@ late('the same with --record', NOWHERE, stays, { flags: ['--record'] });
 late('a rewritten path that never existed is not in the list', '+ docs/new.md\tagent-kit/prompts/none.md', (x) => cite(x, 'prompts/none.md'));
 // CR029-01: a character that can belong to the name. N-1: a path that exists beside its text.
 const beside = (x, f, s) => { fs.writeFileSync(at(x.clone, `docs/kit/${f}`), 'x\n'); fs.writeFileSync(path.join(x.clone, 'docs/kit/new.md'), `See ${s}.\n`); save(x.clone); };
-const ODD = 'that the check cannot read: docs/kit/new.md: prompts/README.md';
-for (const c of ['+notes', '@2', '%20x', '~', '=x', ':x', '\u00e9', '\\ x']) late(`a path goes on with ${JSON.stringify(c)}`, `${ODD}${c.split(' ')[0]}`, (x) => beside(x, 'prompts/README.md+notes', `prompts/README.md${c}`), { flags: ['--record'] });
-late('a path beside the text goes on with "+notes"', 'that the check cannot read: docs/kit/new.md: templates/brief.md+notes', (x) => beside(x, 'templates/brief.md', 'templates/brief.md+notes'), { flags: ['--record'] });
 late('a kept path is not in the list', '+ docs/kit/new.md\ttemplates\tkept', (x) => beside(x, 'templates/brief.md', '`templates/`'));
 late('a rewritten path exists beside the text too, and is not in the list', '+ docs/kit/new.md\tprompts/README.md\trewritten', (x) => beside(x, 'prompts/README.md', '`prompts/README.md`'));
 {
@@ -216,40 +213,50 @@ late('a rewritten path exists beside the text too, and is not in the list', '+ d
   fs.writeFileSync(path.join(x.clone, 'docs/new.md'), all.join('\n')); save(x.clone); const r = tool(x.cr, 'apply', x.clone, '--record');
   result(r.status === 0 && fs.readFileSync(path.join(x.clone, 'docs/new.md'), 'utf8') === all.join('\n').replaceAll('prompts/', 'agent-kit/prompts/'), 'apply: control: the normal forms of a path', `${ends.length} endings, ${starts.length} beginnings, ${folders.length} folders; ${r.stderr.toString().slice(0, 200)}`);
 }
-// R3-01, MP3-01, MP3-02: the whole word is read, before and after the path, in each place where the tool rewrites one.
-const AFTER = [':12+notes', ':12:x', ':x', '#a+b', '#', ',v', ';1', ')x', ']x', '}x', '>x', '`x', "'x", '"x', '|x', '.+x', '*x', '**x', '<x>', '{a,b}', '$x', '$', '\\notes', '\\', '+', '~', '%20', '\u00a0x', '\u200bx', '\u2026', '\u00e9'];
-const FRONT = ['x+', 'x@', '\u00e9', '~', '%', 'x,', 'x;', 'x:', 'x(', 'x`', "x'", '"x"', '=', 'a=b=', '<', '>', '{', '}', '|', '$', '&', '!', '\u00a0', '\u200b', '\\'];
-const words = (name, file, words, change = () => {}) => { // Every word must be named, in one run, with --record.
-  const x = setup(); fs.appendFileSync(path.join(x.clone, file), words.map((w) => `\n${w}`).join('')); change(x); save(x.clone); const r = tool(x.cr, 'apply', x.clone, '--record'); const err = r.stderr.toString(); const now = file.replace(/^docs\/rd\/research\//, 'docs/research/');
-  // Complete entries: a short word must not hide behind a longer one that begins in the same way.
-  const named = new Set((/that the check cannot read: (.*)/.exec(err)?.[1] ?? '').slice(now.length + 2).split(`; ${now}: `)); const not = words.filter((w) => !named.has(w));
-  result(r.status === 1 && err.includes('that the check cannot read') && err.includes('delete this clone') && !not.length, `apply: words that are not read to their end: ${name}`, not.length ? `not refused: ${not.join('  ').slice(0, 250)}` : `${words.length} words refused`);
+// Rounds 3 to 6 of the review: spellings that an earlier version did not see or could not read. None is refused by a rule now. Every line
+// must give a new row of the list of names, whatever stands around the name, and the run stops. The rows are compared with the text of the
+// result, not with the tool. In R&D texts only the names of the R&D folder count. A line that the rule changed to a new name without an old
+// one in it (README.md, docs/research/, the two templates) is not a leftover: it stops the run through the number in CR-029-changes.tsv.
+const RENAMED = [['readme.md', 'README.md'], ['docs/rd/', 'docs/research/'], ['tooling/codex/AGENTS.md', 'tooling/codex/AGENTS.global.md'], ['tooling/claude/global/CLAUDE.md', 'tooling/claude/global/CLAUDE.global.md']];
+const NEW = (f, w, k = 1) => `+ ${f}\t${w}\t${k}\tNOT REVIEWED`;
+const shown = (name, file, lines, change = () => {}) => {
+  const x = setup(); fs.appendFileSync(at(x.clone, file), lines.map((l) => `\n${l}`).join('') + '\n'); change(x); save(x.clone); const r = tool(x.cr, 'apply', x.clone); const err = r.stderr.toString().split('\n');
+  const now = file.replace(/^docs\/rd\/(research\/)?/, 'docs/research/').replace(/^prompts\//, 'agent-kit/prompts/'); const after = fs.readFileSync(path.join(x.clone, now), 'utf8').trimEnd().split('\n').slice(-lines.length);
+  const row = (w) => err.some((l) => l.startsWith(`+ ${now}\t${w}\t`) && l.endsWith('\tNOT REVIEWED')); const names = /prompts|schemas|catalogs|markets|skills|templates|rd|research|readme|CLAUDE|AGENTS|AK-C/;
+  const counted = err.some((l) => l.startsWith('+ ') && l.split('\t').length === 3 && l.split('\t')[1] === now); const renamed = (l, i) => counted && RENAMED.some(([a, b]) => lines[i].includes(a) && lines[i].replace(a, b) === l);
+  const not = after.filter((l, i) => !l.split(/\s+/).some((w) => names.test(w) && row(w)) && !renamed(l, i));
+  result(r.status === 1 && err.some((l) => l.includes('the result differs from CR-029-names.tsv')) && after.length === lines.length && !not.length, `apply: every spelling is a new row: ${name}`, not.length ? `not shown: ${JSON.stringify(not).slice(0, 300)}` : `${lines.length} lines shown`);
 };
-words('after a file', 'docs/new.md', AFTER.map((e) => `prompts/README.md${e}`));
-words('after a folder', 'docs/new.md', ['prompts/+x', 'prompts/~x', 'prompts/\u00e9.md', 'prompts/21-*.md', 'prompts/a<x>', 'prompts/21-*', 'prompts/README.*', 'prompts/README*', '`prompts/README.*`']);
-// The message names a word from its last space on, so a glob behind an open `**` needs a run of its own.
-late('a glob in a file name after bold text', 'that the check cannot read: docs/new.md: prompts/README.*', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), '**see prompts/README.*\n'); save(x.clone); }, { flags: ['--record'] });
-for (const [group, p] of [['entry', 'readme.md'], ['agent-kit', 'prompts/README.md'], ['templates', 'tooling/codex/AGENTS.md'], ['research', 'docs/rd/AK-CORE-RD.md']]) words(`group ${group}`, 'docs/new.md', [...FRONT.map((e) => e + p), `${p}:12+notes`, `${p}+x`]);
-words('a folder in front of a template', 'docs/new.md', ['x/tooling/codex/AGENTS.md', '../tooling/claude/global/CLAUDE.md']);
-const RD = 'docs/rd/research/RD-R9-backend-build-and-verification.md';
-{ const p = 'docs/rd/AK-CORE-RD.md'; words('the text of an R&D file', RD, ['x+' + p, 'a/' + p, p + '+x', p + ':12+notes'], (x) => pin(x, RD)); }
-late('an exact replacement goes on with "+x"', 'cannot read: tooling/agents/run-codex-review.sh: PROMPT=agent-kit/prompts/21-INDEPENDENT-REVIEW.md+x}"', (x) => conf(x, 'tooling/agents/run-codex-review.sh', (s) => s.replace('prompts/21-INDEPENDENT-REVIEW.md}', 'prompts/21-INDEPENDENT-REVIEW.md+x}')), { flags: ['--record'] });
-late('an exact replacement has a folder in front of it', 'cannot read: tooling/agents/README.md: `child/../../agent-kit/schemas/x.json`', (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`child/../../schemas/x.json\`.\n`), { flags: ['--record'] });
-late('an exact replacement stands behind a variable and leads up', 'cannot read: tooling/agents/README.md: `$ROOT/../../agent-kit/schemas/README.md`', (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`$ROOT/../../schemas/README.md\`.\n`), { flags: ['--record'] });
-{ // R4-05: names that only begin like readme.md are other files.
-  const x = setup(); fs.writeFileSync(path.join(x.clone, 'docs/new.md'), './readme.mdx\n./readme.md.backup\n./readme.md-example\n./readme.md..bak\n./readme.md.-backup\n${X:-./readme.md.bak}\n./promptsx/a.md\n'); save(x.clone); const r = tool(x.cr, 'apply', x.clone, '--record');
-  result(r.status === 0, 'apply: control: ./readme.mdx, ./readme.md.backup, ./readme.md-example and four more are other files', r.stderr.toString().slice(0, 200) || 'accepted');
+const AFTER = [':12+notes', ':12:x', ':x', '#a+b', '#', ',v', ';1', ')x', ']x', '}x', '>x', '`x', "'x", '"x', '|x', '.+x', '*x', '**x', '<x>', '{a,b}', '$x', '$', '\\notes', '\\', '+', '+notes', '@2', '=x', '~', '%20', '%20x', '\\ x', '\u00a0x', '\u200bx', '\u2026', '\u00e9'];
+const FRONT = ['x+', 'x@', '\u00e9', '~', '%', 'x,', 'x;', 'x:', 'x(', 'x`', "x'", '"x"', '=', 'a=b=', '<', '>', '{', '}', '|', '$', '&', '!', '\u00a0', '\u200b', '\\', './', '././', '../', '../../', 'x/../', './docs/../', './/', '//', '/', '-', 'x-', 'X:-', '${X:-', '${X:-./', 'X:-/opt/ak-core/', 'ak-core/', './ak-core/', '\\n', '\\t', '\\n./', '$R/', '$R/../', '**', '*', 'x'];
+const OLDS = { entry: 'readme.md', prompts: 'prompts/README.md', schemas: 'schemas/x.json', research: 'docs/rd/AK-CORE-RD.md', codex: 'tooling/codex/AGENTS.md', claude: 'tooling/claude/global/CLAUDE.md', spec: 'AK-CORE.md', plan: 'AK-Core-Master-Implementation-Plan.md' };
+for (const [name, p] of Object.entries(OLDS)) shown(`${name}, ${AFTER.length} endings and ${FRONT.length} beginnings`, 'docs/new.md', [...AFTER.map((e) => p + e), ...FRONT.map((e) => e + p)]);
+shown('a folder without a slash, a glob, a part of a longer name', 'docs/new.md', ['cd prompts', 'cd ./prompts', 'cd ./docs/rd', 'for d in schemas; do', 'ls rd', '"$R/templates"', 'join(root, \'catalogs\')', 'prompts/+x', 'prompts/\u00e9.md', 'prompts/21-*.md', 'prompts/README.*', 'prompts/README.**', '**see prompts/README.*', '`prompts/README.*`', 'readme.md.backup', './readme.md-', './readme.md_', './readme.mdx', 'docs/rdx/a.md', 'myprompts/a.md', 'promptsx/a.md']);
+shown('in a script', 'tooling/new.sh', ['cd prompts', "printf 'a\\nprompts/README.md'", 'X="${X:-./schemas/x.json}"']);
+shown('in a protected file, which the tool does not change', 'AGENTS.md', ['See prompts/none.md.', 'See ./readme.md.', 'cd schemas']);
+shown('in an installed file, which the tool does not change', 'tooling/claude/global/output-styles/ak-report.md', ['See prompts/none.md.']);
+{ const RD = 'docs/rd/research/RD-R9-backend-build-and-verification.md'; const p = 'docs/rd/AK-CORE-RD.md'; shown('in an R&D text', RD, [`x+${p}`, `a/${p}`, `${p}+x`, `${p}:12+notes`, './docs/rd/none.md'], (x) => pin(x, RD)); }
+late('one more of a word that is in the list', '+ ai/README.md\t`AK-CORE.md`\t2\tNOT REVIEWED', (x) => conf(x, 'ai/README.md', (s) => `${s}\nSee \`AK-CORE.md\` too.\n`));
+late('an exact replacement goes on with "+x"', NEW('tooling/agents/run-codex-review.sh', 'PROMPT="${AK_REVIEW_PROMPT:-agent-kit/prompts/21-INDEPENDENT-REVIEW.md+x}"'), (x) => conf(x, 'tooling/agents/run-codex-review.sh', (s) => s.replace('prompts/21-INDEPENDENT-REVIEW.md}', 'prompts/21-INDEPENDENT-REVIEW.md+x}')));
+late('an exact replacement has a folder in front of it', NEW('tooling/agents/README.md', '`child/../../agent-kit/schemas/x.json`.'), (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`child/../../schemas/x.json\`.\n`));
+late('an exact replacement stands behind a variable and leads up', NEW('tooling/agents/README.md', '`$ROOT/../../agent-kit/schemas/README.md`.'), (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`$ROOT/../../schemas/README.md\`.\n`));
+late('a file that is no text', NEW('docs/new.bin', '(not text)'), (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.bin'), Buffer.from([0, 1, 2])); save(x.clone); });
+{ // Records keep their old names, and they are not in the list.
+  const x = setup(); for (const f of ['ai/prep/new.md', 'docs/handoffs/new.md', 'docs/change-requests/new.md', 'ai/reviews/new.md']) fs.writeFileSync(at(x.clone, f), 'cd prompts; See ./readme.md\n'); save(x.clone); const r = tool(x.cr, 'apply', x.clone);
+  result(r.status === 0, 'apply: control: old names in records', r.stderr.toString().slice(0, 200) || 'accepted');
 }
-late('an old path ./readme.md at the end of a sentence', 'old path that the rule does not reach: docs/new.md: ./readme.md.', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), 'See ./readme.md.\n'); save(x.clone); });
+{ // --record writes a new row without a reason, and keeps the reasons of the others. Such a row does not pass, a false reason neither.
+  const x = setup(); const LIST = path.join(x.cr, 'CR-029-names.tsv'); const old = fs.readFileSync(LIST, 'utf8'); fs.writeFileSync(path.join(x.clone, 'docs/new.md'), 'See .claude/skills/x/SKILL.md\n'); save(x.clone);
+  const again = () => { const c = path.join(x.d, `c${++n}`); execFileSync('git', ['clone', '-q', x.clone, c]); return c; }; const branch = git(x.clone, 'branch', '--show-current').trim();
+  const rec = tool(x.cr, 'apply', x.clone, '--record'); const got = fs.readFileSync(LIST, 'utf8'); git(x.clone, 'switch', '-q', branch); const row = 'docs/new.md\t.claude/skills/x/SKILL.md\t1\t';
+  result(rec.status === 0 && rec.stdout.toString().includes('1 rows of CR-029-names.tsv wait for a reader') && got.replace(`${row}NOT REVIEWED\n`, '') === old && got !== old, 'apply --record: one new row without a reason, all other rows as before', rec.stderr.toString().slice(0, 200) || 'recorded');
+  const open = tool(x.cr, 'apply', again()); result(open.status === 1 && open.stderr.toString().includes('CR-029-names.tsv: 1 rows without a reason') && !/^moved \d/m.test(open.stdout.toString()), 'apply: a row without a reason', open.stderr.toString().split('\n')[0]);
+  for (const bad of ['', 'fine', 'other+fine', 'Other', 'other+']) { fs.writeFileSync(LIST, got.replace(`${row}NOT REVIEWED`, row + bad)); const r = tool(x.cr, 'apply', again()); result(r.status === 1 && r.stderr.toString().includes(`+ ${row}NOT REVIEWED`), `apply: the reason ${JSON.stringify(bad)} is not one of the list`, r.stderr.toString().split('\n')[0].slice(0, 170)); }
+  for (const good of ['other', 'other+cited']) { fs.writeFileSync(LIST, got.replace(`${row}NOT REVIEWED`, row + good)); const r = tool(x.cr, 'apply', again()); result(r.status === 0, `apply: control: the reason ${good}`, r.stderr.toString().slice(0, 170) || 'accepted'); }
+}
 for (const m of ['**', '*']) late(`a path between ${m} that leads nowhere is not in the list`, '+ docs/new.md\tagent-kit/prompts/none.md', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), `See ${m}prompts/none.md${m}.\n`); save(x.clone); });
-for (const p of ['./', '${X:-', '\\n', '\\t']) late(`an old path behind ${p}`, `old path that the rule does not reach: docs/new.md: ${p.replace('${X', '')}prompts/README.md`, (x) => cite(x, `${p}prompts/README.md`));
-for (const p of ['./readme.md', './docs/rd/AK-CORE-RD.md']) late(`an old path: ${p}`, `old path that the rule does not reach: docs/new.md: ${p}`, (x) => cite(x, p));
 // MP3-04: a recorded row that the run no longer gives.
-for (const [f, row] of [['changes', 'entry\tdocs/gone.md\t1'], ['missing-paths', 'docs/gone.md\tagent-kit/prompts/gone.md'], ['kept-paths', 'docs/gone.md\ttemplates\tkept']]) late(`a row of CR-029-${f}.tsv no longer occurs`, `- ${row}`, (x) => fs.appendFileSync(path.join(x.cr, `CR-029-${f}.tsv`), `${row}\n`));
-// R5-02 and F-6: several beginnings in a row, and punctuation at the end of the name.
-for (const p of [':-./readme.md', ':-./prompts/README.md', '././readme.md', ':-././docs/rd/AK-CORE-RD.md', './ak-core/schemas/x.json', '\\n./readme.md']) late(`beginnings in a row: ${p}`, `old path that the rule does not reach: docs/new.md: ${p}`, (x) => cite(x, p.startsWith(':-') ? `\${X${p}}` : p));
-for (const p of ['./readme.md-', './readme.md_']) late(`an old path with a mark at its end: ${p}`, `old path that the rule does not reach: docs/new.md: ${p}`, (x) => cite(x, p));
-late('an old path behind ak-core/', 'old path that the rule does not reach: docs/new.md: ak-core/markets/eg.md', (x) => cite(x, 'ak-core/markets/eg.md'));
+for (const [f, row] of [['changes', 'entry\tdocs/gone.md\t1'], ['missing-paths', 'docs/gone.md\tagent-kit/prompts/gone.md'], ['kept-paths', 'docs/gone.md\ttemplates\tkept'], ['names', 'docs/gone.md\t`templates/`\t1\tterm']]) late(`a row of CR-029-${f}.tsv no longer occurs`, `- ${row}`, (x) => fs.appendFileSync(path.join(x.cr, `CR-029-${f}.tsv`), `${row}\n`));
 console.log('# IDX the index is docs/spec/AK-CORE.md; no AK-CORE.md in the root (owner decision 2026-12-22)');
 const ROOT_DOC = 'AK-CORE.md'; const INDEX = 'docs/spec/AK-CORE.md';
 refused('the move map leaves the document in the root', `no row for: ${ROOT_DOC}`, (x) => map(x, (t) => t.replace(/^AK-CORE\.md\t.*\n/m, '')));
@@ -295,7 +302,7 @@ console.log('# CR029-04 several files of the change request are replaced togethe
   const faulty = (x, from, to, ...a) => { const m = path.join(x.d, 'fault.cjs'); fs.writeFileSync(m, `const fs = require('node:fs'); const real = fs.renameSync; let k = 0; fs.renameSync = (...a) => { k++; if (k >= ${from} && k <= ${to}) throw new Error('rename ' + k + ' refused'); return real(...a); };\n`); return spawnSync('node', ['-r', m, path.join(x.cr, 'CR-029-tool.mjs'), ...a], { maxBuffer: 1 << 28 }); };
   const LIST = 'CR-029-missing-paths.tsv'; const line = (x) => conf(x, ROOT_DOC, (t) => t.replace('\n## 1.1', '\nOne more line.\n\n## 1.1'));
   for (const [name, cmd, want, prepare, run] of [
-    ['the last list cannot be replaced', 'apply', 'rename 3 refused', (x) => cite(x, 'prompts/none.md'), (x) => faulty(x, 3, 3, 'apply', x.clone, '--record')],
+    ['the last list cannot be replaced', 'apply', 'rename 4 refused', (x) => cite(x, 'prompts/none.md'), (x) => faulty(x, 4, 4, 'apply', x.clone, '--record')],
     ['a list is read-only', 'apply', 'EACCES', (x) => { cite(x, 'prompts/none.md'); fs.chmodSync(path.join(x.cr, LIST), 0o444); }, (x) => tool(x.cr, 'apply', x.clone, '--record')],
     ['a folder is at the place of a list', 'apply', 'not a regular file', (x) => { cite(x, 'prompts/none.md'); fs.rmSync(path.join(x.cr, LIST)); fs.mkdirSync(path.join(x.cr, LIST)); }, (x) => tool(x.cr, 'apply', x.clone, '--record')],
     ['the change request, the last file, cannot be replaced', 'refresh', 'rename 3 refused', line, (x) => faulty(x, 3, 3, 'refresh', x.clone)],
@@ -304,7 +311,7 @@ console.log('# CR029-04 several files of the change request are replaced togethe
     result(r.status === 1 && err.includes(want) && err.includes(UNCHANGED) && files(x.cr) === before, `${cmd}: ${name}`, err.split('\n')[0].replaceAll(work, '<work>').slice(0, 170));
   }
   // What a run without a fault gives, for the same fixture: the complete new set.
-  const read = (d, f) => fs.readFileSync(path.join(d, f), 'utf8'); const SET = ['CR-029-split-map.tsv', 'CR-029-base.tsv', 'CR-029-repository-structure.md']; const LISTS = ['CR-029-changes.tsv', 'CR-029-missing-paths.tsv', 'CR-029-kept-paths.tsv'];
+  const read = (d, f) => fs.readFileSync(path.join(d, f), 'utf8'); const SET = ['CR-029-split-map.tsv', 'CR-029-base.tsv', 'CR-029-repository-structure.md']; const LISTS = ['CR-029-changes.tsv', 'CR-029-missing-paths.tsv', 'CR-029-kept-paths.tsv', 'CR-029-names.tsv'];
   const left = (d) => fs.readdirSync(d).filter((f) => f.startsWith('.CR-029-'));
   const x = setup(); line(x); const was = SET.map((f) => read(x.cr, f)); const clean = path.join(x.d, 'clean/docs/change-requests'); fs.cpSync(x.cr, clean, { recursive: true }); git(x.d, 'init', '-q', 'clean'); const good = tool(clean, 'refresh', x.clone); const goal = SET.map((f) => read(clean, f));
   const r = faulty(x, 3, 9, 'refresh', x.clone); const err = r.stderr.toString(); const tmp = left(x.cr)[0] ?? '';
@@ -403,6 +410,7 @@ console.log('# STR-07 and STR-08: a complete run');
   fs.writeFileSync(path.join(x.clone, 'docs/latin.txt'), bad); const KIT = 'See `templates/brief.md`.\n';
   fs.writeFileSync(at(x.clone, 'docs/kit/templates/brief.md'), 'x\n'); fs.writeFileSync(path.join(x.clone, 'docs/kit/README.md'), KIT);
   fs.appendFileSync(path.join(x.cr, 'CR-029-kept-paths.tsv'), 'docs/kit/README.md\ttemplates/brief.md\tkept\n');
+  fs.appendFileSync(path.join(x.cr, 'CR-029-names.tsv'), 'docs/kit/README.md\t`templates/brief.md`.\t1\tother\ndocs/latin.txt\t(not text)\t1\tother\n');
   save(x.clone); const base = git(x.clone, 'rev-parse', 'HEAD').trim();
   const r = tool(x.cr, 'apply', x.clone);
   const out = r.stdout?.toString() ?? ''; result(r.status === 0, 'apply: complete run', out.split('\n').find((l) => l.startsWith('moved')) ?? r.stderr?.toString().slice(0, 300) ?? String(r.error));

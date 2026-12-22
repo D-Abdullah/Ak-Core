@@ -13,7 +13,8 @@
 // It never changes a protected path; the owner applies CR-029-owner.patch.
 // A rewritten path must exist. One that existed before and does not now stops the run, with --record too. One that did not exist
 // before either (a planned file or an example) must be listed in CR-029-missing-paths.tsv. A path that exists beside its text
-// must be listed in CR-029-kept-paths.tsv, also when it exists in the root and is rewritten. --record writes both lists.
+// must be listed in CR-029-kept-paths.tsv, also when it exists in the root and is rewritten. After the moves every word of a live file that
+// holds an old name, right or wrong, must be in CR-029-names.tsv with its count and the reason of a reader. --record writes the lists.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -231,6 +232,13 @@ const refuse = (bad) => { for (const b of bad) console.error(`FAIL ${b}`); throw
 // Reference updates do not touch these files (and no protected path): records, files that are installed as they are, and
 // the new agent-kit/README.md, whose names are relative to its folder.
 const FROZEN = /^(ai\/prep\/|ai\/reviews\/codex-|design\/ak-default\/|docs\/handoffs\/|docs\/change-requests\/(?!README\.md$)|docs\/(rd|research)\/(?!README\.md$)|CHANGELOG\.md$|LICENSE$|\.github\/|tooling\/claude\/global\/|tooling\/claude\/project\/(README|agents\/codex-dispatcher)\.md$|tooling\/validators\/restructure-prep04\.sh$|agent-kit\/README\.md$)/;
+// The list of names covers every tracked file but the records; protected and installed files are in it. A word is what stands between two
+// spaces. It counts when one of the names is anywhere in it; in an R&D text, which keeps its wording, only the old or the new research folder
+// counts. No rule says which word is a mistake: a reader does, with one of the REASONS, or two of them joined by `+`.
+const RECORDS = /^(ai\/(prep|reviews)\/|docs\/handoffs\/|docs\/change-requests\/(?!(README|INDEX)\.md$)|CHANGELOG\.md$)/;
+const OLD = /prompts|schemas|catalogs|markets|skills|templates|docs\/rd|(?<![A-Za-z0-9])rd(?![A-Za-z0-9])|readme\.md|(CLAUDE|AGENTS|AK-CORE(-(BRS|PRD|SRS|TRD|CATALOG))?|AK-Core-Master-(Implementation-Plan|Prompt))\.md/;
+const oldIn = (f) => (/^docs\/research\/(AK-|RD-)/.test(f) ? /docs\/(rd|research)/ : OLD);
+const REASONS = ['new', 'term', 'cited', 'other', 'owner', 'history']; const OPEN = 'NOT REVIEWED';
 // Plan lines that describe this change or cite its sources.
 const PLAN_HISTORY = /^(Inputs for CR-029|\| A1\.|\| MP-C-01|\*\*Authority|Not part of A1)/;
 const B = '(?<![\\w./-])';
@@ -315,22 +323,11 @@ const apply = (dir, record) => {
     git(dir, 'commit', '-qm', msg); last = git(dir, 'rev-parse', 'HEAD').trim(); console.log(git(dir, 'log', '-1', '--format=%h %s', '--shortstat').trim().replace(/\n+/g, ' |'));
   };
   const tracked = () => git(dir, 'ls-files', '-z').split('\0').filter((f) => f && !isProtected(f) && fs.existsSync(at(f)));
-  // Where a rewritten path leads. A path holds the characters [\w./-]. The rest of its word, up to a space or the end of the
-  // line, may only be one of the forms that the tree uses; anything else can belong to the name, and then the run stops. After a
-  // slash a placeholder or a glob can follow: then the path is the folder. A path can start in the root or in the folder of its
-  // file; `was` knows the tree before the moves.
+  // Where a rewritten path leads. A path holds the characters [\w./-]; a name that goes on with another one shows in the list of names.
+  // A path can start in the root or in the folder of its file; `was` knows the tree before the moves.
   const was = new Set([...tree(base).keys()].flatMap((f) => f.split('/').map((_, i, s) => s.slice(0, i + 1).join('/'))));
-  const from = new Map(moves.map((m) => [m.to, m.from])); const missing = new Set(); const kept = new Set(); const gone = []; const unread = new Set();
-  const BEFORE = /(^|[ \t\n]|\\t)(\w+[=[])?[`"'([*]*(\$\w+\/)?$/; // For example `"`, `KEY="`, `node[`, `**` and `"$R/`.
-  const AFTER = /^(:\d+|#[\w-]+)?([`"')\]}>*|.,;:]|\\n)*([ \t\n]|$)/; // A line number or an anchor, then closing marks only.
-  const token = (s) => /^[\w./-]*/.exec(s)[0];
-  const pathOf = (s) => path.posix.normalize(token(s).replace(/\.+$/, '')).replace(/\/$/, '');
-  const readable = (f, before, s) => {
-    const t = token(s); const rest = s.slice(t.length);
-    // One `*` after a name is a glob (`README.*`), if no single `*` opens the word. `$X/../` can lead anywhere.
-    const glob = !t.endsWith('/') && /^\*(?!\*)/.test(rest) && !/(^|[^*])\*$/.test(before); const up = s.startsWith('../') && /\$\w+\/$/.test(before);
-    if (glob || up || !BEFORE.test(before) || !(AFTER.test(rest) || /\/[<{*$]/.test(t.slice(-1) + rest[0]))) unread.add(`${f}: ${/[^ \t\n]*$/.exec(before)[0].slice(-40)}${/^[^ \t\n]{1,80}/.exec(s)[0]}`);
-  };
+  const from = new Map(moves.map((m) => [m.to, m.from])); const missing = new Set(); const kept = new Set(); const gone = [];
+  const pathOf = (s) => path.posix.normalize(/^[\w./-]*/.exec(s)[0].replace(/\.+$/, '')).replace(/\/$/, '');
   const beside = (f, p) => path.posix.join(path.posix.dirname(f), p);
   const near = (f, p) => { const b = beside(from.get(f) ?? f, p); return b !== p && was.has(b); };
   const inFolder = (f, p) => !was.has(p) && near(f, p); // Means a file beside this one, not one in the root.
@@ -349,7 +346,7 @@ const apply = (dir, record) => {
     if (RULES[group].length) for (const f of tracked()) if (!FROZEN.test(f)) edit(f, (t, hit) => t.split('\n').map((l) => {
       if (/[├└│]/.test(l) || (f.endsWith(PLAN_MD) && PLAN_HISTORY.test(l))) return l;
       for (const [r, to] of RULES[group]) l = l.replace(r, (...a) => {
-        const m = a[0]; const rest = l.slice(a.at(-2) + m.length); const old = pathOf(m + rest); readable(f, l.slice(0, a.at(-2)), m + rest);
+        const m = a[0]; const rest = l.slice(a.at(-2) + m.length); const old = pathOf(m + rest);
         if (inFolder(f, old)) { kept.add(`${f}\t${old}\tkept`); return m; } // For example `templates/task-brief.md` in tooling/agents/README.md.
         hit(); lead(f, old, pathOf(to + rest)); return to;
       });
@@ -357,19 +354,13 @@ const apply = (dir, record) => {
     }).join('\n'));
     // R&D text keeps its wording; only full paths of R&D files that it cites are updated.
     if (group === 'research') for (const f of tracked().filter((x) => /^docs\/research\/(AK-|RD-)/.test(x))) edit(f, (t, hit) => t.replace(/docs\/rd\/(research\/)?(?=(AK-CORE-RD|RD-R\d)[\w.-]*\.md)/g, (...a) => {
-      const rest = t.slice(a.at(-2) + a[0].length); readable(f, t.slice(0, a.at(-2)), a[0] + rest); hit(); lead(f, pathOf(a[0] + rest), pathOf(`docs/research/${rest}`)); return 'docs/research/';
+      const rest = t.slice(a.at(-2) + a[0].length); hit(); lead(f, pathOf(a[0] + rest), pathOf(`docs/research/${rest}`)); return 'docs/research/';
     }));
     for (const [f, a, b] of EXACT[group] ?? []) {
       const t = read(f).split(a); if (t.length < 2) throw new Error(`${f}: not found: ${a}`); put(f, t.join(b)); add(f, t.length - 1);
       // The path in the replacement, if it is written out; the two rows of `templates` build theirs from a variable.
-      // Each place is read with the text in front of it, so `child/../../schemas/` is refused. The default of a shell variable (`"${X:-`) is
-      // the one beginning that only an exact row may have.
-      const p = /(\.\.\/)*(agent-kit|docs\/spec)\/.*/s.exec(b)?.[0]; if (p) t.slice(1).forEach((rest, i) => {
-        let before = t.slice(0, i + 1).join(b) + b.slice(0, b.length - p.length); if (b.startsWith(':-')) before = before.replace(/"?\$\{\w+:-$/, '');
-        const neu = pathOf(p + rest); readable(f, before, p + rest); lead(f, neu.replace(/(agent-kit|docs\/spec)\//, ''), neu);
-      });
+      const p = /(\.\.\/)*(agent-kit|docs\/spec)\/.*/s.exec(b)?.[0]; if (p) for (const rest of t.slice(1)) { const neu = pathOf(p + rest); lead(f, neu.replace(/(agent-kit|docs\/spec)\//, ''), neu); }
     }
-    if (unread.size) throw new Error(`a path with a character before or after it that the check cannot read: ${[...unread].join('; ')}`);
     if (gone.length) throw new Error(`rewritten to a path that does not exist: ${gone.join('; ')}`);
     for (const [f, k] of n) changes.push([group, f, String(k)]);
     return [...n.keys()];
@@ -411,27 +402,30 @@ const apply = (dir, record) => {
   if (refs.status !== 0) throw new Error(`broken links in the result, or the reference checker failed: ${String(refs.stdout).split('\n').filter((l) => l.startsWith('BROKEN-LINK')).join('; ') || refs.signal || String(refs.stderr).slice(0, 300)}`);
   if (loose().length) throw new Error(`unexpected change by the reference checker: ${loose().join(', ')}`);
   for (const m of moves.filter((x) => x.group === 'spec' && x.to !== INDEX)) if (show(base, m.from).split('\n').length !== show('HEAD', m.to).split('\n').length) throw new Error(`line numbers shifted: ${m.to}`);
-  // The rules skip a path behind a slash, a hyphen or a letter, because most of these lead somewhere else (.claude/skills/).
-  // The forms that can mean the root are refused: ak-core/, ./, the default of a shell variable (:-) and \n or \t in a script, also
-  // several of them in a row (`${X:-./`). The complete name is compared, without punctuation at its end: readme.md.backup is another file.
-  const isOld = (p) => /^(prompts|schemas|catalogs|markets|skills|templates|docs\/rd)\//.test(p) || p.replace(/[._-]+$/, '') === 'readme.md';
-  const HIDDEN = /(?:(?<![\w.-])ak-core\/|(?<![\w./-])\.\/|:-|\\[nt])(?:\.\/|ak-core\/)*([\w./-]+)/g;
-  const hidden = tracked().filter((f) => !FROZEN.test(f)).flatMap((f) => [...(decode(fs.readFileSync(at(f))) ?? '').matchAll(HIDDEN)].filter((m) => isOld(m[1])).map((m) => `${f}: ${m[0].slice(0, 80)}`));
-  if (hidden.length) throw new Error(`old path that the rule does not reach: ${hidden.join('; ')}`);
+  // The rules skip a path behind a slash, a hyphen or a letter, because most of these lead somewhere else (.claude/skills/). So nothing is
+  // decided here: every word with an old name is counted, and the count must be in the reviewed list. A new or changed row has no reason.
+  const counts = new Map(); for (const f of tree('HEAD').keys()) if (!RECORDS.test(f)) {
+    const s = decode(fs.readFileSync(regular(at(f)))); if (s === null) { counts.set(`${f}\t(not text)`, 1); continue; }
+    for (const w of s.split(/\s+/)) if (oldIn(f).test(w)) counts.set(`${f}\t${w}`, (counts.get(`${f}\t${w}`) ?? 0) + 1);
+  }
+  const reason = new Map(tsv('CR-029-names.tsv').filter((r) => r[3]?.split('+').every((x) => REASONS.includes(x))).map(([f, w, k, why]) => [`${f}\t${w}\t${k}`, why]));
+  const words = [...counts].map(([l, k]) => `${l}\t${k}`).sort().map((l) => [...l.split('\t'), reason.get(l) ?? OPEN]);
+  const open = words.filter((w) => w[3] === OPEN).length;
   const summary = `moved ${moves.length}; protected paths unchanged: ${guardedBefore.split('\n').length}; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged`;
   for (const f of notText) console.log(`not valid UTF-8, left as it is: ${f}`);
   // The lists are recorded and compared in the same way. The summary comes last: before the comparison the run has not passed. A path that leads nowhere is never only counted.
   const lists = [['CR-029-changes.tsv', ['group', 'file', 'replacements'], changes], ['CR-029-missing-paths.tsv', ['file', 'path'], [...missing].sort().map((l) => l.split('\t'))],
-    ['CR-029-kept-paths.tsv', ['file', 'path', 'treatment'], [...kept].sort().map((l) => l.split('\t'))]];
-  for (const [f, head, rows] of lists) console.log([`# ${f}`, ...[head, ...rows].map((r) => r.join('\t'))].join('\n'));
+    ['CR-029-kept-paths.tsv', ['file', 'path', 'treatment'], [...kept].sort().map((l) => l.split('\t'))], ['CR-029-names.tsv', ['file', 'word', 'count', 'reason'], words]];
+  for (const [f, head, rows] of lists) console.log([`# ${f}`, ...(rows === words ? [`${rows.length} rows, ${open} without a reason`] : [head, ...rows].map((r) => r.join('\t')))].join('\n'));
   const all = lists.map(([f]) => f).join(', ');
-  if (record) { replace(lists.map(([f, head, rows]) => [f, table(head, rows)])); console.log(`${summary}\nrecorded: ${all}`); return; }
+  if (record) { replace(lists.map(([f, head, rows]) => [f, table(head, rows)])); console.log(`${summary}\nrecorded: ${all}${open ? `; ${open} rows of CR-029-names.tsv wait for a reader` : ''}`); return; }
   const diff = lists.flatMap(([f, , rows]) => {
     const got = rows.map((r) => r.join('\t')); const want = tsv(f).map((r) => r.join('\t'));
     const d = [...got.filter((l) => !want.includes(l)).map((l) => `+ ${l}`), ...want.filter((l) => !got.includes(l)).map((l) => `- ${l}`)];
     return d.length ? [`the result differs from ${f} (review, then --record):`, ...d] : [];
   });
   if (diff.length) throw new Error(diff.join('\n'));
+  if (open) throw new Error(`CR-029-names.tsv: ${open} rows without a reason`);
   console.log(`${summary}\nthe result equals ${all}`);
 };
 
