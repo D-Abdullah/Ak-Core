@@ -43,6 +43,7 @@ in drafts are provisional until Example Workshop confirms them (see "What we nee
 | Reservation: today two people can be promised one tool | The tool is not promised to anyone else | No arguments at the desk | CP-02 |
 | Reminder by email the day before the due date, and a call list for members without email: people forget | No surprise | Fewer late returns | CP-03 |
 | Desk screen: paper cards get lost | A short visit | A record of every loan | CP-04 |
+| Place on the phone's home screen: a web address is forgotten | One tap to "My tools" | Fewer calls | CP-05 |
 
 (The chapters "Account" and "Reports" follow the same pattern and are cut in this sample.)
 
@@ -56,10 +57,10 @@ in drafts are provisional until Example Workshop confirms them (see "What we nee
 
 | What if … | What happens |
 |---|---|
-| two members reserve the same tool in the same second? | One gets it. The other sees at once that it is taken, with the next day it can be picked up, or that there is none in the next 60 days |
+| two members reserve the same tool in the same second? | One gets it. The other sees at once that it is taken, with the next day it can be picked up, or that there is no later one in the next 60 days |
 | a member does not come? | The tool is free again when the desk closes that day |
 | a tool is still out when the next member's day comes? | The next member is told that morning and can choose another tool or day |
-| the internet at the desk fails? | The tablet uses the mobile network. If that fails too, handing out and taking back wait until one of them works again |
+| the internet at the desk fails? | The tablet uses its mobile network, if you gave it one (see "What we need from you"). Without any network, handing out and taking back wait until one of them works again |
 | a tool breaks? | Staff take it off the shelf. Members with a reservation are told |
 | a member wants to leave? | The account is deleted on request, once all tools are back |
 
@@ -96,7 +97,8 @@ opening. The short PDF "How the work runs" shows each step and where you decide.
 | Reserve for price changes | ¤160 | ¤200 | ¤400 |
 | **Total** | **¤600** | **¤700** | **¤1,500** |
 
-These are estimates; the exact figures follow when the technical plan is approved. The price for building
+These are estimates; the exact figures follow when the technical plan is approved. The mobile data of the tablet is your own
+contract and not in this table. The price for building
 Toolshelf is not part of this file. There are no online payments, so there are no payment fees.
 
 ## Three options
@@ -123,6 +125,7 @@ This table is for information. What you sign is option B, described in the rest 
 | Final logo and colours | Workshop manager | 1 March 2027 | Drafts stay provisional; the opening moves if they are missing on 29 March |
 | Tool list with photos | Desk lead | 15 March 2027 | We open with the tools we have |
 | Approval of all pages | Workshop manager | 12 April 2027 | The trial and the opening move |
+| Tablet for the desk, with mobile data of your own contract | Desk lead | 19 April 2027 | Without mobile data the desk waits whenever its internet fails |
 | Two staff for the trial | Desk lead | 19 April 2027 | The opening moves |
 | Your word to open | Workshop manager | 30 April 2027 | The opening moves, day by day |
 
@@ -142,6 +145,7 @@ At handover Example Workshop can check that:
 3. The day before the due date, a member with an email address is sent a reminder. Members without one, or whose email
    cannot be delivered, stand on a list for the desk (CP-03).
 4. Staff can hand out and take back a tool on the desk screen (CP-04).
+5. A member can put Toolshelf on the home screen of the phone (CP-05).
 
 Not part of the handover: the items under "Not included". Your duties are the dated list above.
 You test for 10 business days at Example Workshop, starting on the business day after our written message that

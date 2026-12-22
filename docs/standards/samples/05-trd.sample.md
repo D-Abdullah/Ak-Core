@@ -39,11 +39,11 @@ The email service is the only outside system (IR-02).
 | Part | Owns | Needed by |
 |---|---|---|
 | MOD-01 catalog | Tools, photos, state of a tool | FEAT-01 |
-| MOD-02 lending | Items, free days, lending rules | FEAT-02, FEAT-03, FEAT-05 |
+| MOD-02 lending | Items, memberships, free days, lending rules | FEAT-02, FEAT-03, FEAT-05, SEC-03 |
 | K09 Localization | Languages, translated content | CON-02 |
 | K10 Files & Media | Tool photos | FEAT-01 |
 | K11 Notifications | Emails, tries, templates | FEAT-04, IR-02 |
-| K15 Realtime, Web Push & PWA | Installation, offline page | PRD section 8 |
+| K15 Realtime, Web Push & PWA | Installation, offline page | FR-012 |
 
 Core kernel modules are on by default and are not listed. MOD-02 asks MOD-01 "is this tool on the shelf?" through
 its public interface and never reads its tables (ARCH-01).
@@ -80,12 +80,13 @@ ENT-02 items · owner MOD-02 · from DR-01
 | held_days | daterange | What is really blocked: pick-up day to last held day, both included |
 | handed_out_at, returned_at | timestamptz, can be empty | Real times; hand-out, FR-011 |
 | state | text with a check on the five states | reserved, on_loan, returned, cancelled, released |
+| days_late | integer, can be empty | Empty: not returned, or not late. 0: returned on the due day after closing |
 | extended | boolean | One extension at most |
 
 | Must always hold | Enforced by | Not covered there |
 |---|---|---|
 | No two members hold one tool on one day (FR-003) | Database rule, ADR-0001 | A tool that is still out after its due day: FR-007, checked by the API |
-| At most three open items; up to five for a course leader with a recorded exception (BR-02) | API, with a lock on the member's row in the same transaction | — |
+| At most three open items; up to five for a course leader with a recorded exception (BR-02) | API, with a lock on the row of the membership in the same transaction; MOD-02 owns both tables (ARCH-01) | — |
 
 Early return (FR-011): one transaction sets state, returned_at and the new end of held_days. The rule of ADR-0001 looks at
 held_days, so the days after the return are free at once, and due_day still says what was agreed.
@@ -97,11 +98,11 @@ Growth: 1,200 loans a month in the busy case is 43,200 items in three years. No 
 | ID | Operation | Role | Request key | Errors | From |
 |---|---|---|---|---|---|
 | API-01 | GET /api/v1/tools/{id}/free-days | Everybody | — | ERR-TOOL-UNKNOWN | FR-001, FR-007 |
-| API-02 | POST /api/v1/items | Member (own), staff, manager | Required | Decision table of FR-002 | FR-002, FR-003, SEC-02 |
+| API-02 | POST /api/v1/items | Member (own), staff, manager | Required | Decision table of FR-002, ERR-REQUEST-KEY | FR-002, FR-003, SEC-02 |
 | API-03 | GET /api/v1/items/{id} | Member (own), staff, manager | — | ERR-ITEM-UNKNOWN | SEC-01 |
 | API-04 | POST /api/v1/items/{id}/return | Staff, manager | Not needed: the second call changes nothing | ERR-ITEM-STATE, ERR-ITEM-UNKNOWN | FR-011 |
 
-(Cancel, extend, move and hand out follow the same pattern and are cut.)
+(Cancel, extend, move and hand out follow the same pattern and are cut. API-05 and API-06 are retired with FR-010.)
 
 ## 9. Web front end
 
@@ -109,7 +110,7 @@ Growth: 1,200 loans a month in the busy case is 43,200 items in three years. No 
 |---|---|---|
 | Public site | On the server, for search engines | Not installed |
 | Web app | In the browser after sign-in | Can be installed. Offline shows "My tools" as last seen, with the time, and no button that needs the network |
-| Admin | In the browser | Needs the network. The tablet has a second way, the mobile network; without both, handing out and taking back wait (client file, "What if") |
+| Admin | In the browser | Needs the network. The tablet has a second way, the mobile network; without both, handing out and taking back wait (IR-03) |
 
 ## 11. Outside services
 
@@ -134,10 +135,10 @@ Restore test: planned for 20 April 2027, NOT RUN.
 
 | ID | Level | Proves |
 |---|---|---|
-| TST-01 | API test with a real database | ACC-01, ACC-07 |
-| TST-02 | API test | ACC-02, ACC-04, ACC-08, ACC-09, ACC-13 to ACC-16, ACC-18 |
+| TST-01 | API test with a real database | ACC-01, ACC-07, ACC-19 |
+| TST-02 | API test | ACC-02, ACC-04, ACC-08, ACC-09, ACC-13 to ACC-16, ACC-18, ACC-20 to ACC-25 |
 | TST-03 | API test with two connections, 100 rounds | ACC-03 |
-| TST-05 | Worker test with a set clock | ACC-05, ACC-10, ACC-11, ACC-17 |
+| TST-05 | Worker test with a set clock | ACC-05, ACC-10, ACC-11, ACC-17, ACC-26 |
 | TST-06 | Load test | NFR-01 |
 | TST-07 | Property test: random items, no day held twice | "Must always hold" of FR-003 |
 

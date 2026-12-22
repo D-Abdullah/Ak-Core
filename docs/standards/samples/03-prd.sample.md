@@ -25,7 +25,7 @@ them before it is due. Staff hand tools out and take them back on one screen.
 | Goal | Features |
 |---|---|
 | BG-01 fewer late returns | FEAT-04 reminder, FEAT-03 my tools and extension |
-| BG-02 less desk work | FEAT-01 shelf, FEAT-02 reservation, FEAT-05 desk |
+| BG-02 less desk work | FEAT-01 shelf, FEAT-02 reservation, FEAT-05 desk, FEAT-06 home screen |
 
 ## 4. Users
 
@@ -41,7 +41,7 @@ JRN-01 Reserve and collect a tool · PER-01 · BG-02 · critical
 | Step | Member wants | Product does | Can fail because | Member sees then |
 |---|---|---|---|---|
 | 1 | Find a drill | Shows matching tools and the next pick-up day | Nothing matches | Similar tools and a way to clear the search |
-| 2 | Pick a day | Shows free and taken days | Tool is taken all month | The first free day and similar tools |
+| 2 | Pick a day | Shows free and taken days | Tool is taken all month | The next pick-up day and similar tools |
 | 3 | Reserve | Confirms with pick-up day and due day | Someone was faster | "Just taken", the next pick-up day, nothing lost |
 | 3 | Reserve | — | Already three open items | Which three, and what to return first |
 | 4 | Collect | Staff confirm the hand-out | Member comes a day late | The tool was released; reserve again if free |
@@ -84,6 +84,8 @@ FEAT-04 Reminder before the due day
 
 CAP-04 Run the desk · BG-02 — FEAT-05 Hand out and take back (cut)
 
+CAP-05 Close at hand · BG-02 — FEAT-06 Put on the home screen, with "My tools" as last seen when offline · CP-05 (cut)
+
 ## 8. Platforms
 
 | Feature | Public site | Web app | Admin |
@@ -93,6 +95,7 @@ CAP-04 Run the desk · BG-02 — FEAT-05 Hand out and take back (cut)
 | FEAT-03 My tools | None: private | Full | Full, for any member |
 | FEAT-04 Reminder | None: sent by email | None: sent by email | Reduced: on or off |
 | FEAT-05 Desk | None: staff only | None: staff only | Full |
+| FEAT-06 Home screen | None: sign-in page only | Full | None: the desk needs the network |
 
 The mobile profile (store apps) is not used: option C was not chosen. The web app can be put on the home screen.
 
@@ -128,6 +131,8 @@ The mobile profile (store apps) is not used: option C was not chosen. The web ap
 | Event | Channel | Reader | Opens | Can be stopped |
 |---|---|---|---|---|
 | Reservation made | Email | Member | My tools | No, it is the receipt |
+| Pick-up day moved by the desk | Email | Member | My tools | No, it is the new receipt |
+| Reservation released at closing time | Email | Member | The tool, other days | No |
 | Due tomorrow | Email | Member | My tools, extend | No, it is part of the loan |
 | Tool still out on your pick-up day | Email | Next member | The tool, other days | No |
 
@@ -144,7 +149,7 @@ which give KPI-01. KPI-02 stays a note by staff.
 
 ## 16. Release
 
-Must@R1: FEAT-01 to FEAT-05. Opening needs: every tool has a photo or a placeholder, lending rules in both
+Must@R1: FEAT-01 to FEAT-06. Opening needs: every tool has a photo or a placeholder, lending rules in both
 languages, two trained staff.
 
 ## 17. Left out

@@ -39,3 +39,22 @@ Question of the reviewer: "active membership" is now defined (opened by staff fo
 | B41-R3-05 the client file promises a next free day in every case | minor | Fixed |
 
 This was the last of the three Codex rounds. The removal is checked by a fresh Claude reviewer (below). The six standards themselves have no open finding since round 2; the open points were in the filled sample.
+
+## Round 4: fresh Claude reviewer (`independent-reviewer`), commit `2163e49`
+
+This was the reserve after three Codex rounds, with the whole worktree as input. Result: FAIL, 1 major, 9 minor, no blocker. "The six standards teach no wrong rule. The removal of paper loans is clean." All findings are in the filled samples; all accepted.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| R4-01 "next pick-up day" gives another answer than ACC-03; after closing time today was still a pick-up day | major | Fixed: both uses are defined, closing time is in the definition; ACC-19 |
+| R4-02 no case for a good repeat; row 2 forgets a caller without membership; same key with other content | minor | Fixed: row 2, ERR-REQUEST-KEY, ACC-18, ACC-20, ACC-21 |
+| R4-03 dropped IDs without the status `retired` | minor | Fixed: FR-010, ACC-12, API-05, API-06 |
+| R4-04 the mobile network of the tablet has no owner and no cost | minor | Fixed: duty and cost note in the client file, IR-03 with the behaviour at closing time |
+| R4-05 two emails are missing in the PRD | minor | Fixed |
+| R4-06 the call list can hold a tool that came back | minor | Fixed; ACC-26 |
+| R4-07 cases with more than one "When" | minor | Fixed: ACC-09, 15 and 16 are split (ACC-22 to ACC-25) |
+| R4-08 fields that a requirement names are not in the data section | minor | Fixed: days late, extended; the section names what is cut |
+| R4-09 a kernel module without a requirement | minor | Fixed: CP-05, FEAT-06, FR-012 |
+| R4-10 the lock on the member's row can break ARCH-01 | minor | Fixed: MOD-02 owns the memberships |
+
+Not checked by the reviewer: outside sources, the SQL of the ADR sample (its status is `NOT RUN`), legal wording.

@@ -9,8 +9,8 @@ Version 1.0 · 8 February 2027 · Owner: project owner · Status: reviewed · Fo
 
 ## 0. Decision brief
 
-- In this sample: 10 functional, 3 quality, 3 security rows. Written out: 7 functional; the other 3 follow the pattern.
-  FR-010 (loans on paper) was removed in the review, because it made BR-01 impossible to keep. The numbers FR-010 and ACC-12 are not used again.
+- In this sample: 11 functional, 3 quality, 3 security rows. Written out: 7 functional; the other 4 follow the pattern.
+  FR-010 is retired and not counted.
 - From the kernel packs without change: sign-in, sessions, roles, audit, jobs, email.
 - Hardest: FR-003 (two members in the same second), FR-007 (a tool that is still out).
 - Answered since the BRS: OQ-01, on 1 February 2027. Loans keep the member for 24 months (DR-01).
@@ -22,7 +22,10 @@ Subjects: the API, the web app, the admin app, the worker.
 Workshop time: the time zone set for the workshop. "Today" and all days are days in workshop time.
 Item: a reservation or a loan. Open item: state reserved or on_loan (BR-02).
 Pick-up day: a day from which a tool can be reserved. The desk is open on it, it lies between today and today plus
-60, and the tool is free on it and on the seven days after it. A free day alone is not yet a pick-up day.
+60, and the tool is free on it and on the seven days after it. From closing time on, today is no pick-up day.
+A free day alone is not yet a pick-up day.
+Next pick-up day: in the free days (FR-001) the first pick-up day, counted from today. In a refusal (FR-003) the
+first pick-up day after the day that was asked for.
 Active membership: staff opened it for this person after the fee was paid, and it has not ended. A person has one.
 Closing time: 18:00.
 
@@ -41,7 +44,7 @@ FR-001 Free days
 - Twice, at once, trace left: not needed, nothing changes.
 - Time: workshop time.
 - When it fails: ERR-TOOL-UNKNOWN.
-- Verification: test, ACC-01
+- Verification: test, ACC-01, ACC-19
 
 FR-002 Make a reservation
 - Statement: When a member asks to reserve a tool from a day and row 9 of the decision table applies,
@@ -53,18 +56,19 @@ FR-002 Make a reservation
 - Twice: when the same caller sends the same request key for the same tool, day and member again within 24 hours, the API
   checks rows 1 and 2 with the rights of now, then returns the reservation that was made and creates nothing. Rows 3 to 8 are
   not looked at. Only a success is remembered. A refused request is checked again from the start, because its answer may have changed.
+  The same key with another tool, day or member is refused with ERR-REQUEST-KEY and creates nothing.
 - At once: see FR-003.
 - Time: workshop time.
 - When it fails: the error of the row that applies. No item and no request key is kept.
 - Trace left: audit entry; receipt by email (FEAT-02); event reservation_made.
-- Verification: test, ACC-02
+- Verification: test, ACC-02, ACC-04, ACC-16, ACC-18, ACC-20, ACC-21, ACC-24, ACC-25
 
 Decision table for FR-002, checked from top to bottom, the first match decides:
 
 | Row | Condition | Result |
 |---|---|---|
 | 1 | The caller is not signed in | ERR-SIGN-IN |
-| 2 | The caller is a member and asks for someone else; or the membership is not active (SEC-03) | ERR-RSV-NOT-ALLOWED |
+| 2 | The caller is neither desk staff nor manager and asks for someone else; or the member for whom the tool is asked has no active membership (SEC-03) | ERR-RSV-NOT-ALLOWED |
 | 3 | The tool does not exist or is off the shelf | ERR-TOOL-UNKNOWN |
 | 4 | The day is before today, or today after closing, or after day 60 | ERR-RSV-DAY |
 | 5 | The desk is closed on that day | ERR-RSV-CLOSED |
@@ -76,7 +80,7 @@ Decision table for FR-002, checked from top to bottom, the first match decides:
 FR-003 Never two members
 - Statement: If two requests for two different members ask for the same free tool on overlapping days at the same
   time, and each alone would reach row 9 of FR-002, then the API shall accept one and refuse the other with
-  ERR-RSV-TAKEN and the next pick-up day or "none until <day 60>".
+  ERR-RSV-TAKEN and the next pick-up day or "no later one until <day 60>".
 - Rationale: Double promises are the problem the client wants to end.
 - Trace: BR-01, CP-02 through FEAT-02 · Priority: Must@R1 · Owner: STK-02 · Status: reviewed
 - Who: as FR-002.
@@ -96,11 +100,15 @@ FR-005 Not collected
 - At the edge: collected at 17:59 stays; from 18:00 on staff can no longer hand it out on this reservation.
 - Twice: a second run changes nothing. At once: a hand-out that was recorded before 18:00 wins.
 - Time: closing time of that day, workshop time.
-- When it fails: the run is repeated; an alert after 15 minutes. Until it has run, the tool stays held.
+- When it fails: the run is repeated; an alert after 15 minutes. Until it has run, the tool stays held. A desk without
+  a network does not stop the release: a tool that could not be handed out is reserved again (IR-03).
 - Trace left: audit entry; email to the member.
 - Verification: test, ACC-05
 
-(FR-004 cancel, FR-006 extend and FR-009 move the pick-up day follow the same pattern and are cut.)
+(FR-004 cancel, FR-006 extend, FR-009 move the pick-up day and FR-012 put the web app on the home screen (CP-05,
+FEAT-06) follow the same pattern and are cut.)
+
+FR-010 Loans on paper · Status: retired. It made BR-01 impossible to keep. ACC-12 is retired with it.
 
 FR-007 Still out
 - Statement: While a loan is late, the API shall treat today as not free for that tool.
@@ -120,11 +128,11 @@ FR-008 Reminder
 - Who: the worker. At the edge: a loan returned or extended at 8:59 gets no reminder for the old due day.
 - Twice: one reminder for one due day; an extended loan gets a new one. At once: not needed, one worker run at a time.
 - Time: workshop time.
-- When it fails: the email service refuses: tried again until 18:00 that day. At 18:00 every loan whose reminder has no
-  report "delivered" (refused, bounced or still waiting) stands on the desk list "Please call"; a member without an address
-  stands there at once.
+- When it fails: the email service refuses: tried again until 18:00 that day. At 18:00 every loan that is still out with
+  the same due day and whose reminder has no report "delivered" (refused, bounced or still waiting) stands on the desk
+  list "Please call"; a member without an address stands there at once. A tool that came back is never on the list.
 - Trace left: time of hand-over and the last report of the email service.
-- Verification: test, ACC-10, ACC-11, ACC-17
+- Verification: test, ACC-10, ACC-11, ACC-17, ACC-26
 
 FR-011 Take back
 - Statement: When staff take back a tool, the API shall record the time of return, set the item to returned and
@@ -136,7 +144,7 @@ FR-011 Take back
   day: late, 1 day. An early return frees the days after the return day; the due day itself stays recorded.
 - Twice: the second time answers with the first return; its time, "late" and the event stay as they were. At once: the
   first one counts.
-- Time: workshop time. When it fails: ERR-ITEM-STATE.
+- Time: workshop time. The time of the record counts, also when the network was down before (IR-03). When it fails: ERR-ITEM-STATE.
 - Trace left: audit entry; event loan_returned with late yes or no and days late.
 - Verification: test, ACC-13, ACC-14
 
@@ -154,7 +162,9 @@ State table of an item:
 
 A repeated event whose requirement says so under "Twice" (take back) gets the first answer and changes nothing. Every other pair is refused with ERR-ITEM-STATE.
 
-## 4. Data
+## 4. Data (part)
+
+Cut: DR-02 reminders with the time of hand-over and the last report (FR-008). The reason of an exception is in the audit entry of the kernel (SEC-02).
 
 DR-01 Item
 
@@ -165,6 +175,8 @@ DR-01 Item
 | pick-up day, due day | Day; due day is 7 or 14 days after pick-up | Internal | As long as the item | FR-006, FR-009 |
 | last held day | Day; the due day, or the return day if that is earlier | Internal | As long as the item | FR-006, FR-009, FR-011 |
 | handed out, returned | Date and time | Internal | As long as the item | FR-011, hand-out |
+| days late | Whole number from 0, or empty when the return was not late | Internal | As long as the item | FR-011 |
+| extended | Yes or no | Internal | As long as the item | FR-006 |
 | state | reserved, on_loan, returned, cancelled or released | Internal | As long as the item | API, worker |
 
 Deleting an account: possible when the member has no open item. Name, email and phone are deleted at once and the member
@@ -176,6 +188,7 @@ is removed from all items.
 |---|---|---|
 | IR-01 | Web app page "Tool" (page map: the tool page) shows FR-001 and starts FR-002 | — |
 | IR-02 | Email service sends receipts and reminders | The reservation stays valid; a receipt is tried again for 24 hours, a reminder until 18:00 of the same day; then the loan stands on the list "Please call" |
+| IR-03 | Admin app on the tablet at the desk, over the network of the workshop or the mobile network | Hand-out and take-back wait; the page says so. The release at closing time runs all the same. A return that waited counts from its record, so it can be late in KPI-01 by the length of the failure |
 
 ## 6. Quality
 
@@ -224,36 +237,46 @@ Member B has two open items. Member C has three and leads a course. Member D has
 | ACC-05 | FR-005 | A reservation for 3 May, not collected | it is 18:05 on 3 May | its state is released and 4 May is free |
 | ACC-07 | FR-007 | A has not returned the drill, it is 9:00 on 11 May | a member asks for the free days | 11 May is taken |
 | ACC-08 | SEC-01 | Data set May | B asks for the item of A | the same answer as for an unknown item |
-| ACC-09 | SEC-02, FR-002 row 7 | Data set May | staff reserve a fourth and a fifth item for C, then a sixth, each with the reason "course" | the fourth and fifth exist, each with staff, time, member and reason in the audit entry; the sixth gives ERR-RSV-LIMIT |
+| ACC-09 | SEC-02 | Data set May | staff reserve a fourth item for C with the reason "course" | it exists; the audit entry holds staff, time, member and reason |
 | ACC-10 | FR-008 | A has an email address and the drill is due on 10 May | it is 9:00 on 9 May | one reminder is handed to the email service |
 | ACC-11 | FR-008 | As ACC-10, A has no email address | it is 9:00 on 9 May | no email; the loan stands on the list "Please call" |
+| ACC-12 | FR-010 | retired | | |
 | ACC-13 | FR-011 | A returns the drill | it is 6 May, 12:00 | 7 to 10 May are free, the due day is still 10 May, not late |
 | ACC-14 | FR-011 | A returns the drill | it is 10 May, 18:05 | late, 0 days; it counts as late in KPI-01 |
-| ACC-15 | SEC-03, FR-002 row 2 | D's membership has ended | D reserves the saw; then a second account is opened for A's membership | ERR-RSV-NOT-ALLOWED; the second account is refused |
-| ACC-16 | FR-002 rows 1 and 2 | Data set May | a visitor reserves the saw; then B reserves it for D; then the manager reserves it for D | ERR-SIGN-IN; ERR-RSV-NOT-ALLOWED; the reservation is made |
+| ACC-15 | SEC-03, FR-002 row 2 | D's membership has ended | D reserves the saw | ERR-RSV-NOT-ALLOWED |
+| ACC-16 | FR-002 row 1 | Data set May | a visitor reserves the saw | ERR-SIGN-IN |
 | ACC-17 | FR-008 | As ACC-10; the email service took the reminder at 9:00 and reported nothing since | it is 18:00 on 9 May | the loan stands on the list "Please call" |
-| ACC-18 | FR-002, "Twice" | Staff member S reserved the saw for D with key 1 and is no longer staff | S sends the same request with key 1 again | ERR-RSV-NOT-ALLOWED; the reservation stays |
+| ACC-18 | FR-002 row 2, "Twice" | Staff member S reserved the saw for D with key 1. S is no longer staff and has no membership | S sends the same request with key 1 again | ERR-RSV-NOT-ALLOWED; the reservation stays |
+| ACC-19 | FR-001, closing time | Data set May, but it is 18:05; the saw is free | a visitor asks for the free days of the saw | 1 May is no pick-up day; the next pick-up day is 2 May |
+| ACC-20 | FR-002, "Twice" | B reserved the drill from 11 May with key 2, one hour ago | B sends the same request with key 2 again | the same reservation with the same ID; still three open items; no second receipt |
+| ACC-21 | FR-002, "Twice" | As ACC-20 | B sends key 2 for the saw | ERR-REQUEST-KEY; nothing new exists |
+| ACC-22 | SEC-02, FR-002 row 7 | C has five open items | staff reserve a sixth item for C with the reason "course" | ERR-RSV-LIMIT |
+| ACC-23 | SEC-03 | A's membership has an account | a second account is opened for the same membership | it is refused |
+| ACC-24 | FR-002 row 2 | Data set May | B reserves the saw for D | ERR-RSV-NOT-ALLOWED |
+| ACC-25 | FR-002 rows 2 and 9 | Data set May | the manager reserves the saw for D | the reservation is made for D |
+| ACC-26 | FR-008 | As ACC-10; the reminder bounced and A returned the drill at 14:00 on 9 May | it is 18:00 on 9 May | the loan is not on the list "Please call" |
 
 Errors (part). Every text exists in Arabic and English:
 
 | Error | User reads | What the user can do |
 |---|---|---|
-| ERR-RSV-TAKEN | "Someone was faster. You can pick this tool up from 19 May." Without such a day: "There is no free pick-up day until 30 June." | Take that day, or see similar tools |
+| ERR-RSV-TAKEN | "Someone was faster. You can pick this tool up from 19 May." Without such a day: "Someone was faster. There is no later pick-up day until 30 June." | Take that day, or see similar tools |
 | ERR-RSV-LIMIT | "You have reached the number of tools you can have at once. Bring one back or cancel a reservation first." | Open "My tools" |
 | ERR-RSV-LATE | "A tool is late. Bring it back to reserve again." | Open "My tools" |
 | ERR-RSV-NOT-ALLOWED | "You can reserve with an active membership, for yourself." | See the membership, or ask the desk |
+| ERR-REQUEST-KEY | "This did not work. Nothing was reserved." | Try again; the app then sends a new key |
 | ERR-ITEM-UNKNOWN | "We cannot find this reservation." Same answer for an item of another member (SEC-01) | Open "My tools" |
 
 ## 13. Trace (part)
 
 | Parent | Requirement | Case |
 |---|---|---|
-| BR-01 | FR-001, FR-003, FR-007 | ACC-01, ACC-03, ACC-07 |
-| BR-02 | FR-002, SEC-02, SEC-03 | ACC-02, ACC-04, ACC-09, ACC-15 |
+| BR-01 | FR-001, FR-003, FR-007 | ACC-01, ACC-03, ACC-07, ACC-19 |
+| BR-02 | FR-002, SEC-02, SEC-03 | ACC-02, ACC-04, ACC-09, ACC-15, ACC-22, ACC-23 |
 | BR-04 | FR-005 | ACC-05 |
 | BR-05, KPI-01 | FR-011 | ACC-13, ACC-14 |
-| CP-03, FEAT-04 | FR-008 | ACC-10, ACC-11, ACC-17 |
-| FEAT-02 | FR-002, FR-003, NFR-01 | ACC-02, ACC-03, ACC-16, ACC-18, load test |
+| CP-03, FEAT-04 | FR-008 | ACC-10, ACC-11, ACC-17, ACC-26 |
+| FEAT-02 | FR-002, FR-003, NFR-01 | ACC-02, ACC-03, ACC-16, ACC-18, ACC-20, ACC-21, ACC-24, ACC-25, load test |
 
 Approval: ____________ (owner only)   Date: ______
 ```

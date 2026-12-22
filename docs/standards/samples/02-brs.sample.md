@@ -25,7 +25,7 @@ workshop must hire a second person for the desk.
 | ID | Goal | From |
 |---|---|---|
 | BG-01 | Late returns fall to 10% of loans by 3 November 2027 | Client file, goals; CP-03 |
-| BG-02 | Staff spend 4 hours a week or less on reservations by 3 August 2027 | Client file, goals; CP-01, CP-02, CP-04 |
+| BG-02 | Staff spend 4 hours a week or less on reservations by 3 August 2027 | Client file, goals; CP-01, CP-02, CP-04, CP-05 |
 
 | ID | Goal | Measure | Baseline | Target | How it is measured | Owner |
 |---|---|---|---|---|---|---|
@@ -48,6 +48,7 @@ workshop must hire a second person for the desk.
 | CP-02 | Yes | BR-01 |
 | CP-03 | Yes | BG-01 |
 | CP-04 | Yes | BG-02 |
+| CP-05 | Yes | BG-02 |
 
 Out: online payment, fines, delivery. Later by separate agreement: store apps, a second workshop.
 
