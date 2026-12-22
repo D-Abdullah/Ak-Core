@@ -5,7 +5,7 @@ Date: 2026-12-22. Reviewed commit: `dca0a54`. Reviewers: a fresh `independent-re
 (`codex-review-20261221T223803Z-2166433.json`), platform kits and records (`codex-review-20261221T224301Z-2495687.json`), build, gates and tools
 (`codex-review-20261221T224806Z-2749269.json`). Triage and fixes: Claude, the writer. Status of every fix: IMPLEMENTED.
 
-37 findings: 12 from the reviewer (5 minor, 7 nit), 25 from Codex (12 major, 10 minor, 3 nit). Fixed in the product, a tool or a text: 25. Closes with the final gate: 1 (F3). Closed as a documented
+37 findings: 12 from the reviewer (5 minor, 7 nit), 25 from Codex (12 major, 10 minor, 3 nit). Fixed in the product, a tool or a text: 26. Closes with the final gate: 0 (F3). Closed as a documented
 limit: 4. In the problem register: 3, one of them known already. Rejected with a reason: 4.
 
 Update of the same day: Codex reviewed the fixes in commit `28f804f` and gave 6 findings (section "Review of the fixes"). The counts above and the rows R3-02, R3-04, R3-05 and F3 are corrected there.
@@ -13,6 +13,8 @@ A second review of those fixes, commit `9c32680`, gave 10 more (section "Second 
 
 **The final gate on `dca0a54` was stopped by the session before its QA step ended**, because these findings change the design system. It gives no result. The gate runs
 again on the corrected candidate.
+
+**The final gate passed on 2026-12-22 on commit `703b9ff`**, the candidate after the fourth review, with a clean tree on Node 24.23.0: `ai/prep/evidence/ds-1.0.1/final-gate/SUMMARY.txt`. The sections below were written before it.
 
 ## Codex, CSS and cards
 
@@ -64,7 +66,7 @@ gate; PRB-DS-253 is fixed in 1.0.1. The release bar of 1.0.1 is PD-096. One exce
 |---|---|---|---|
 | F1 | minor | Fixed | The migration row names the four parts without a disabled look and limits the advice |
 | F2 | minor | Fixed | The unproved sentence is removed. The final reviews read all kit sources, which is now the evidence |
-| F3 | minor | Pending, closes with the final gate | `qa/results/latest.json` is replaced by the result of the final gate, after that gate has passed. Not done before |
+| F3 | minor | Fixed (record), by the final gate | `qa/results/latest.json` is the result of the final gate, which passed on `703b9ff` (`ai/prep/evidence/ds-1.0.1/final-gate/SUMMARY.txt`) |
 | F4 | minor | Fixed | As DS101-P2-07 |
 | F5 | minor | Fixed | The Slider guideline quotes the texts of the card |
 | F6 | nit | Fixed | Three texts say why the kit still sets `aria-disabled` |

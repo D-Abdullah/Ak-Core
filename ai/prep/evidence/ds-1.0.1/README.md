@@ -1,7 +1,7 @@
 # Evidence: AK Default 1.0.1 (release candidate)
 
-Plan phase A3, tasks A3.1 to A3.5. Date: 2026-12-20. Status: IMPLEMENTED. The candidate is not approved and not released. Open steps:
-the final gate on the final commit (until it has run, `final-gate/` is missing or not complete), the owner's approval (A3.8), then the commit that writes the approval, its gate and the signed tag. The owner's decisions of 2026-12-22 (PD-037, PD-039 to PD-041) are in the texts. The stored 1.0.0 evidence
+Plan phase A3, tasks A3.1 to A3.5. Date: 2026-12-20. Status: IMPLEMENTED. The candidate is not approved and not released. The final
+gate passed on commit `703b9ff` on 2026-12-22 (`final-gate/SUMMARY.txt`). Open steps: the owner's approval (A3.8), then the commit that writes the approval, its gate and the signed tag. The owner's decisions of 2026-12-22 (PD-037, PD-039 to PD-041) are in the texts. The stored 1.0.0 evidence
 (`../ds-1.0.0/`) is unchanged.
 
 | Path | What it proves |
