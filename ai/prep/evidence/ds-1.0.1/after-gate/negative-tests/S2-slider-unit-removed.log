@@ -1,0 +1,5 @@
+patching file source/previews/Slider.html.tpl
+OK 1.0.1: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine), CVD ok, tiers ok, lint ok, 108 component previews, 75 icons
+FAIL ar | 0 days sliders, expected 1
+FAIL en | 0 days sliders, expected 1
+SLIDER PLURALS FAILED: ar, en

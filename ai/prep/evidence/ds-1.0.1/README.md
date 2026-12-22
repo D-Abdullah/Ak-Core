@@ -18,12 +18,13 @@ gate passed on commit `703b9ff` on 2026-12-22 (`final-gate/SUMMARY.txt`). Open s
 | `round-3-fixes/` | Full gate and negative tests on the corrected candidate `0d45f0c` |
 | `final-review/` | Browser proof of the fixes of the final review (`css-proof.mjs`), with logs from before and after, and the logs of the kit proofs; `records-check.mjs` compares the records with the decision of the owner; `rc101/` has the logs for the 6 findings on those fixes and for PRB-DS-253; `rc101-r2/` those for the 10 findings of the second review, with its own `README.md`; `rc101-r3/` those for the third review and the comparison of the surfaces with `66339d7` and 1.0.0, also with its own; `rc101-r4/` those for the fourth review |
 | `final-gate/` | Full gate on Node 24.23.0, the version in `.nvmrc`; `SUMMARY.txt` has the commit and the result |
+| `after-gate/` | After the final gate: `records.log` (records check, its tests, a new build without a difference, the three design system files that changed), and `negative-tests/`, the full negative tests on commit `4f4f7d1`: `SUMMARY.txt` says overall=PASS |
 | `focused-qa/` | QA runner on the 58 changed cards: four modes, three densities, both directions, 320 to 1280 px; Slider plural forms in the browser |
 | `build-twice.txt` | Two builds give the same files; the checksum list matches |
 | `typecheck.txt` | Strict typecheck of the build and the QA runner |
 | `codex-json-copies.txt` | Each local Codex review file that is not empty has an identical tracked copy |
 
-Run the negative tests again (`npm ci` in `qa/` of the tree first; about 20 minutes):
+Run the negative tests again (`npm ci` in `qa/` of the tree first; one hour with the three old versions, on 2026-12-22):
 
 `bash ai/prep/evidence/ds-1.0.1/negative-tests/run-negative-tests.sh <design/ak-default> <output folder> ak-default-v1.0.0`
 
@@ -37,5 +38,5 @@ printed the Node and ICU version; since audit round 1 it prints the ICU version 
 24.23.0, with a new `SHA256SUMS`: the ICU data of that version may differ. Installing it is a decision of the owner. Until then the gate
 marks its result `DRAFT-`.
 
-**Order of the runs.** The negative tests ran on commit 6d201ad. The commit after it adds one type annotation in `source/model.ts`
+**Order of the runs.** History; the last full run is in `after-gate/`. The negative tests in `negative-tests/results/` ran on commit 6d201ad. The commit after it adds one type annotation in `source/model.ts`
 (the typecheck failed without it); no generated file changed.
