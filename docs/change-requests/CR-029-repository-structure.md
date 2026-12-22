@@ -6,7 +6,7 @@
 | Title | Structure moves of plan task A1.8: 52 files move, and `AK-CORE.md` is split into an index, `docs/spec/AK-CORE.md`, and 37 files in `docs/spec/core/` |
 | Date | 2026-12-20; changed on 2026-12-22 (section 7) |
 | Author (agent) | Claude (Phase A, task A1.6) |
-| Status | Approved by the owner on 2026-12-22 with the change of the index place; not yet applied |
+| Status | Approved by the owner on 2026-12-22 with the change of the index place; not yet applied. **One line was added after the approval and is not approved yet:** in Part 20, `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md` (2.6). It waits for the owner's confirmation in the pull request |
 | Class | spec-text (layout) + process |
 | Decision | Owner, 2026-12-22 (PD-046 to PD-049): 1a; all assumptions of question 2, with one change: the index is not in the root; question 3 yes. See section 5 |
 | Sources | Plan 12.1 (A1.6 to A1.8, "Inputs for CR-029"), DD-10, MP-C-01; PD-018, PD-029; R2-23 (D-RD-364 to D-RD-377, `PROPOSED`); RD-R27 (RD-STR-056, -061, -063, -070, -081) |
@@ -23,6 +23,7 @@ Files that belong to this change request, all in this folder:
 | `CR-029-base.tsv` | Blob IDs of the 52 moved files and of the two scripts that the tool runs (`build-prompts.sh`, `check-references.mjs`): 54 rows. A changed source stops the tool |
 | `CR-029-changes.tsv` | Every file whose text changes, with the number of replacements |
 | `CR-029-missing-paths.tsv` | Every rewritten path that leads nowhere because its target is planned or an example: 70 rows (2.7) |
+| `CR-029-kept-paths.tsv` | Every path that exists beside its text: `kept`, or `rewritten` when it exists in the root too (2.7). No row on this base |
 | `CR-029-tool.mjs` | `check` (read-only), `apply <clone>`, `join <root>`, `diff`, `refresh` |
 
 The tests of the tool and their log: `ai/prep/evidence/a1/`.
@@ -290,11 +291,12 @@ The text edits of the other files are in `CR-029-text.patch`: `readme.md` (docum
 
 Rule for text: a folder name at the start of a path gets the new prefix (`prompts/`, `schemas/`, `catalogs/`, `skills/`, `markets/`, `templates/` → `agent-kit/…`; `docs/rd/` → `docs/research/`; `readme.md` → `README.md`). The tool applies it to live files only: 236 replacements in 45 files, and text edits in 11 files. `CR-029-changes.tsv` lists each file with its count; a run with another result fails. In the R&D files it updates only the full paths of other R&D files. In `AK-CORE.md` the rule also changes cells of three appendices: Appendix C (D5: `catalogs/`; T8: `skills/`), Appendix F (rows 3 and 23: `skills/`, `catalogs/`, `templates/`) and Appendix G (rows "Skill" and "Market profile"). Reason: these tables say where something is, and a reader must find a valid path there. Only the folder prefix changes, never the decision. The old text stays readable in the git history: `git show 78b3cf6:AK-CORE.md`, lines 3238, 3252, 3395, 3415, 3469 and 3474. The rule does not touch records (`ai/prep/`, `docs/handoffs/`, change requests, `CHANGELOG.md`), `design/ak-default/`, installed files in `tooling/claude/global/` and protected files.
 
-Three limits of the rule, and what the tool does about each:
+Four limits of the rule, and what the tool does about each:
 
-- **A path to a file beside the text stays.** `tooling/agents/README.md` of the new agent tools names `templates/task-brief.md`, which is in `tooling/agents/templates/`. If a path exists in the folder of the file and not in the root, the rule leaves it.
+- **A path to a file beside the text stays.** `tooling/agents/README.md` of the new agent tools names `templates/task-brief.md`, which is in `tooling/agents/templates/`. If a path exists in the folder of the file and not in the root, the rule leaves it (`kept`). If it exists in both places, the rule changes it (`rewritten`), and a person must read whether that is right. Both cases must be in `CR-029-kept-paths.tsv`; a new one stops the run. Here the list is empty; with the new agent tools it has one row.
 - **A rewritten path must exist.** If the old path existed and the new one does not, the run stops, with `--record` too. If the old path did not exist either, it must be in `CR-029-missing-paths.tsv`; a new one stops the run. The list has 70 rows with 38 different paths. Of these, 36 are planned files and folders of the specification (`catalogs/`, `skills/`, `markets/`, `templates/`, and schemas that are not written yet). The other two are the example `prompts/t1.md` in `test-unattended.sh` and the short form `…-DECISIONS-1..3.md`, which stands for three files that exist.
-- **The rule does not reach a path behind a slash**, because most of these lead somewhere else (`.claude/skills/`). A search in the whole result found one wrong path of this kind: `ak-core/markets/<code>.md` in the first paragraph of Part 20. It is now in the diff of 2.6, and the tool stops if a live file still has one of the six folders behind `ak-core/`.
+- **The check must be able to read the whole path.** It reads letters, digits and `_ . / -`. After them it accepts only the endings that a text uses: the end of the line, a space, a quote, a backtick, a closing bracket, `,`, `;`, `|`, `>`, `#anchor`, `:` with a number or a space, `\n` in a script, and a placeholder or a glob (`<`, `{`, `*`, `$`), where only the folder is checked. With any other character, for example `README.md+notes`, the run stops.
+- **The rule does not reach a path behind a slash**, because most of these lead somewhere else (`.claude/skills/`). A search in the whole result found one wrong path of this kind: `ak-core/markets/<code>.md` in the first paragraph of Part 20. It is now in the diff of 2.6 (added after the approval, see section 5), and the tool stops if a live file still has one of the six folders behind `ak-core/`.
 
 | File with a hardcoded path | Change | By |
 |---|---|---|
@@ -401,7 +403,7 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
 
 `test-agent-setup.sh` takes 23 to 35 minutes (measured: 23 in our runs, about 35 in the second review) and runs twice, in step 4 and in step 7. The other checks take a few minutes together.
 
-**What the owner reviews.** The tool has about 430 lines. The owner is not expected to review it line by line. These results prove the moves, whatever the tool does inside:
+**What the owner reviews.** The tool has about 460 lines. The owner is not expected to review it line by line. These results prove the moves, whatever the tool does inside:
 
 | Result | How to see it |
 |---|---|
@@ -419,9 +421,34 @@ Two limits of the tool, on purpose:
 
 ### 2.10 Refresh on a new `main`
 
-The two pull requests before the moves change the catalog, the plan, `AK-CORE.md`, the SRS, the TRD and `STATUS.md`. So `check` will refuse. Run this on the work branch of 2.9 step 1, in the root of the repository, in Bash, line by line. `W` is a new folder.
+**Order.** This branch (`agent/claude/move-preparation`), the owner decisions (`agent/claude/owner-decisions`) and the new agent tools (`agent/claude/team-tools`) come to `main` together, in one pull request, before the moves. AK Default 1.0.1 has its own pull request, also before the moves (PD-046). Then `main` has a new catalog, plan, `AK-CORE.md`, SRS, TRD and `STATUS.md`, so `check` will refuse, and this refresh is needed.
 
-**Known edits, before part 1.** Both are needed when the new agent tools (branch `agent/claude/team-tools`) are on `main`: `tooling/agents/selftest/test-offline.sh` exists then. They belong on the new `main` and not here, because each is wrong for the agent tools of `ffea077`.
+When the three branches are merged into one, Git reports these conflicts. The decisions hold an older copy of the agent tools (`b8f9668`), so:
+
+| File | Take |
+|---|---|
+| `tooling/agents/README.md`, `heavy-job.sh`, `metrics.mjs`, `run-codex-review.sh`, `run-codex-task.sh`, `split-diff.mjs`, `selftest/test-offline.sh` (all in `tooling/agents/`), `tooling/tests/test-split-diff.mjs`, `tooling/patches/2026-12-22/README.md` | The version of `agent/claude/team-tools` |
+| `ai/prep/reviews/split-diff-proof-20261222.md` | The version of `agent/claude/owner-decisions`: it is newer and has the paragraph "Evidence" |
+| `docs/change-requests/INDEX.md` | The row CR-029 of this branch, every other row of the decisions |
+
+Another conflict is new: read it, and do not choose by this table.
+
+Run the refresh on the work branch of 2.9 step 1, in the root of the repository, in Bash, line by line. Stop at a line that fails. `W` is a new folder.
+
+**Known edits, before part 1.** Both belong on the new `main` and not here, because each is wrong for the agent tools of `ffea077`. First look at the files that are really there:
+
+```bash
+ls tooling/agents/selftest/test-offline.sh
+grep -c "../../schemas/" tooling/agents/README.md
+grep -n "echo .DATA-.NONCE>>>" tooling/agents/run-codex-review.sh
+```
+
+| Output | Meaning |
+|---|---|
+| The file exists, and the count is 0 | The first edit is needed |
+| The line of the adapter has an `echo;` of its own before the closing marker: `…; echo; echo "DATA-$NONCE>>>"` | The second edit is needed |
+| The line has no such `echo;`: `cat "$DATA"; echo "DATA-$NONCE>>>"` | The old form: no second edit |
+| Anything else | The files changed again. Make the edit that fits the text that is there, and correct this section |
 
 First edit: `CR-029-tool.mjs`, `EXACT`, group `agent-kit`. The README has no such path any more, and the new test has paths behind variables. Without it, `check` and `refresh` stop with `tooling/agents/README.md: not found: ../../schemas/`.
 
@@ -449,27 +476,53 @@ W="$(mktemp -d /var/tmp/ak-moves.XXXXXX)"
 node docs/change-requests/CR-029-tool.mjs check
 ```
 
-For each patch that `check` names, run its block. After `apply --reject`, make each rejected edit by hand in the clone and remove its `.rej` file. If the command prints an error although every hunk applied, there is nothing to do by hand. `add -N` is needed because `git diff` leaves out new files. The guard hook can refuse an edit of `AGENTS.md` or `CLAUDE.md` in the clone too: then correct the lines in `CR-029-owner.patch` itself. The owner applies that patch in any case.
+For each patch that `check` names, run its block. After `apply --reject`, make each rejected edit by hand in the clone and remove its `.rej` file. If the command prints an error although every hunk applied, there is nothing to do by hand. `add -N` is needed because `git diff` leaves out new files. A `.rej` file that is left means that its edit is lost, so the last line of each block refuses then. Only the owner edits protected files, in a clone too; so the owner patch has its own two ways below.
 
 ```bash
 # CR-029-text.patch
 git clone -q . "$W/text"
 git -C "$W/text" apply --reject "$PWD/docs/change-requests/CR-029-text.patch"
+# now repair each rejected edit and remove its .rej file
 git -C "$W/text" add -N agent-kit/README.md docs/spec/README.md
-git -C "$W/text" diff > docs/change-requests/CR-029-text.patch
-# CR-029-owner.patch
-git clone -q . "$W/owner"
-git -C "$W/owner" apply --reject "$PWD/docs/change-requests/CR-029-owner.patch"
-git -C "$W/owner" diff > docs/change-requests/CR-029-owner.patch
+test -z "$(git -C "$W/text" ls-files -o -- "*.rej")" && git -C "$W/text" diff > docs/change-requests/CR-029-text.patch
+```
+
+```bash
 # the diff of section 2.6
 node docs/change-requests/CR-029-tool.mjs diff > "$W/spec.patch"
 git clone -q . "$W/spec"
 git -C "$W/spec" apply --reject "$W/spec.patch"
-git -C "$W/spec" diff > "$W/spec-new.patch"
+# now repair each rejected edit and remove its .rej file
+test -z "$(git -C "$W/spec" ls-files -o -- "*.rej")" && git -C "$W/spec" diff > "$W/spec-new.patch"
 node docs/change-requests/CR-029-tool.mjs diff "$W/spec-new.patch"
 ```
 
-**2. Write the maps again, record the counts, check.** `refresh` writes `CR-029-base.tsv`, `CR-029-split-map.tsv` and the line ranges in the table of 2.4. `--record` writes `CR-029-changes.tsv` and `CR-029-missing-paths.tsv`.
+`diff <file>` takes only a patch of `AK-CORE.md` alone that applies to this repository. Otherwise the change request stays as it is.
+
+`CR-029-owner.patch`: use **one** of these two ways, never both.
+
+**(a) The owner repairs the files in the clone, all of them, and then makes the patch again.** An agent does not do this, because it would edit protected files.
+
+```bash
+git clone -q . "$W/owner"
+git -C "$W/owner" apply --reject "$PWD/docs/change-requests/CR-029-owner.patch"
+# the owner repairs each rejected edit and removes its .rej file
+test -z "$(git -C "$W/owner" ls-files -o -- "*.rej")" && git -C "$W/owner" diff > docs/change-requests/CR-029-owner.patch
+```
+
+**(b) The agent or the owner corrects the text of `CR-029-owner.patch` by hand, and then tests it on a new clone.** Do not run the last command of (a) after this: it writes the patch again from a clone that does not have the correction, and the correction is lost.
+
+```bash
+git clone -q . "$W/owner-check"
+git -C "$W/owner-check" apply "$PWD/docs/change-requests/CR-029-owner.patch"
+git -C "$W/owner-check" diff --stat
+cmp "$W/owner-check/.claude/agents/codex-dispatcher.md" "$W/owner-check/tooling/claude/project/agents/codex-dispatcher.md"
+grep -n "docs/spec/" "$W/owner-check/AGENTS.md" "$W/owner-check/CLAUDE.md" "$W/owner-check/.claude/skills/ak/SKILL.md"
+```
+
+`diff --stat` must show five files, and the last command the new paths in all three files. After both ways, compare the new patch with the old one (`git diff -- docs/change-requests/CR-029-owner.patch`): every edit of the old one must still be there. The owner applies the patch in 2.9, step 7, in any case.
+
+**2. Write the maps again, record the counts, check.** `refresh` writes `CR-029-base.tsv`, `CR-029-split-map.tsv` and the line ranges in the table of 2.4. `--record` writes `CR-029-changes.tsv`, `CR-029-missing-paths.tsv` and `CR-029-kept-paths.tsv`. Each command replaces all its files or none, and it says so when it fails.
 
 ```bash
 node docs/change-requests/CR-029-tool.mjs refresh
@@ -492,7 +545,7 @@ Tested on 2026-12-22 in clones, following this section:
 
 AK Default 1.0.1 was not tested.
 
-Review the diff of `CR-029-changes.tsv`: each new line must be a wanted change. Review the diff of `CR-029-missing-paths.tsv` too: a new line is right only for a planned file or an example. In the list of `AK-CORE.md`, each line must be a comment, a message or a citation with a section. A new line that **opens** the file, or passes its path to a command, needs an exact replacement in the tool (`EXACT`, group `spec`). Then correct the numbers in 2.7 and 2.9 if they changed, and commit.
+Review the diff of `CR-029-changes.tsv`: each new line must be a wanted change. Review the diff of `CR-029-missing-paths.tsv` too: a new line is right only for a planned file or an example. In the diff of `CR-029-kept-paths.tsv`, read the text of each new line: `kept` is right if it means the file beside it, `rewritten` if it means the file in the root. In the list of `AK-CORE.md`, each line must be a comment, a message or a citation with a section. A new line that **opens** the file, or passes its path to a command, needs an exact replacement in the tool (`EXACT`, group `spec`). Then correct the numbers in 2.7 and 2.9 if they changed, and commit.
 
 `check` also refuses these cases, and then a decision is needed, not only a command:
 
@@ -504,6 +557,7 @@ Review the diff of `CR-029-changes.tsv`: each new line must be a wanted change. 
 | "over 500 lines or 40 KB" | Ask the owner: a Part needs a second cut |
 | "not found:" | A file changed: correct its row in `EXACT`, or remove the row if the text is gone (see the first known edit) |
 | "rewritten to a path that does not exist" (from `apply`) | The rule changed a path that was right, or the target did not move with it: correct the rule or the move map. Do not add the path to the list of missing paths |
+| "goes on with a character that the check cannot read" (from `apply`) | Read the path. If the character ends it, write the text in another way or add the character to `END` in the tool. If it belongs to the name, the rule must not touch it: correct the rule |
 | "old path behind a slash" (from `apply`) | Correct the text: in `AK-CORE.md` with the diff of 2.6, in another file with `CR-029-text.patch` |
 
 **3. Run the tests again.** Commit first. Each command wants a new, empty folder. The runbook runs the commands of 2.9 and of section 6 exactly as they are written; without `--skip-long` it also runs `test-agent-setup.sh` twice (23 to 35 minutes each).
@@ -513,7 +567,13 @@ node ai/prep/evidence/a1/cr-029-negative-tests.mjs "$(mktemp -d /var/tmp/ak-neg.
 node ai/prep/evidence/a1/cr-029-runbook.mjs "$(mktemp -d /var/tmp/ak-run.XXXXXX)"
 ```
 
-Store both outputs in `ai/prep/evidence/a1/` with the date in the file name. Then go on with 2.9, step 3.
+With the new agent tools, run their offline tests too, on a clone after the moves. `"$W/record"` is one:
+
+```bash
+test ! -e tooling/agents/selftest/test-offline.sh || (cd "$W/record" && HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/agents/selftest/test-offline.sh)
+```
+
+Store the outputs in `ai/prep/evidence/a1/` with the date in the file name. Then go on with 2.9, step 3.
 
 ## 3. Impact
 
@@ -548,7 +608,7 @@ Store both outputs in `ai/prep/evidence/a1/` with the date in the file name. The
 | A reader opens only the index | The index says in its first lines where the Parts are |
 | The check reports more missing paths in inline code | Records keep old paths on purpose; the number is in section 6 |
 
-**Recovery before the merge.** The tool writes only in the disposable clone. A refusal writes nothing, and the tool gives no advice to delete anything: the folder may hold other work. Only after the tool has created its branch in an accepted clone does it name that clone for deletion (failure before the first commit, between two groups, or in the split). Then start again from a new clone. The repository that was cloned is unchanged. If step 5 is done but the pull request is not merged: close it and make a new branch from `main`.
+**Recovery before the merge.** The moves are written only in the disposable clone. A refusal writes nothing, and the tool gives no advice to delete anything: the folder may hold other work. Only after the tool has created its branch in an accepted clone does it name that clone for deletion (failure before the first commit, between two groups, or in the split). Then start again from a new clone. `apply` without `--record` changes nothing in the repository of the change request. `apply --record`, `refresh` and `diff <file>` replace files there, all or none; the message of a failure says what is true. If step 5 is done but the pull request is not merged: close it and make a new branch from `main`.
 
 **Recovery after the merge.** The owner decides. `git revert -m 1 <merge>` on a branch gives the original tree (tested: equal tree IDs), as long as no later change edits a moved file; a later change needs a revert or a conflict resolution first. The moves change no data and no installed file.
 
@@ -563,6 +623,8 @@ Store both outputs in `ai/prep/evidence/a1/` with the date in the file name. The
 | 3. May the agent remove the tool after A1.9? | Yes: `CR-029-tool.mjs`, `cr-029-negative-tests.mjs` and `cr-029-runbook.mjs`, in a pull request of their own, after the result record is stored and checked |
 
 The answer to question 1 also approves these proposals of R2-23: D-RD-365 (split of `AK-CORE.md`, the specification in `docs/spec/`; it proposed an index in the root, the owner changed that), D-RD-367 (`README.md` everywhere), D-RD-368 (at most nine root folders) and D-RD-369 (`docs/research/`; without the generated item register, which stays with CR-RD-13 part 2). It replaces the time in D-RD-366, and PD-007, the earlier decision to keep the specification in the root with a lower-case `readme.md`.
+
+**Added after the approval, not approved yet.** The diff of 2.6 also changes one path in the first paragraph of Part 20: `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md`. The first review found it (F-4). It follows from assumption 1, but the owner did not see this line when he approved. It waits for his confirmation in the pull request. If he does not confirm it: remove these lines from the diff of 2.6, and correct the stop "old path behind a slash" in the tool, which this path would cause.
 
 **Options that were not taken:** (b) all moves now, the split at AK0: a second pull request with a second owner patch, and phase B edits one file of 3,477 lines. (c) No moves before AK0 (D-RD-366 as recorded): more references to change later. The full comparison is in the git history: `git show ffea077:docs/change-requests/CR-029-repository-structure.md`, section 5.
 
@@ -655,3 +717,4 @@ Not tested: a real Codex review with the new prompt and schema paths (needs the 
 | 2026-12-22 | Tool: refuses relative links in `AK-CORE.md`; runs the reference checker on the result; `join` refuses a second `AK-CORE.md` in the root; `diff` (new) and `refresh` also handle the change request itself | A leftover file or a broken link must fail; easy refresh |
 | 2026-12-22 | Section 2.10 (refresh, with one known edit of the tool for the new agent tools). Base `ffea077`. `test-agent-setup.sh` must now pass completely | Other pull requests come before the moves; R-83 was corrected on `main` |
 | 2026-12-22 | Corrections after the first independent review (F-1 to F-7). Tool: a path to a file beside the text stays; a rewritten path must exist or be in the new list `CR-029-missing-paths.tsv`; `ak-core/markets/` in Part 20 is corrected (2.6). Tests for these checks and for five older ones. 2.9: broken links in the first five commits; merge commit, never squash. 2.10: two known edits, and both come first | Review findings |
+| 2026-12-22 | Corrections after the second independent review (CR029-01 to -08, N-1 to N-4). Tool: it stops at a path that it cannot read to its end; new list `CR-029-kept-paths.tsv`; it replaces its files in this folder all together or not at all; `diff <file>` accepts only a patch of `AK-CORE.md` that applies; the summary comes after the comparison. Runbook: only exit status 0 is a pass. 2.10: order of the pull requests, known conflicts, two ways for the owner patch, `test-offline.sh`. Section 6: the numbers name their commit. Status and section 5: the line in Part 20 waits for the owner | Review findings |
