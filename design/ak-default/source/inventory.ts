@@ -114,7 +114,7 @@ export const INVENTORY: Inv[] = [
   // 1.0.0 content pass (CONFLICT-PREP-023, owner 2026-12-13): domain-free requirements document page; new in 1.0.0, approved with it (PD-016)
   I('TemplateDocument', 9, 'Web', 'main + region per table (caption, row/column headers)', 'route + standalone components', '—'),
 ];
-// The components of the last approved release, 1.0.0 (PD-016), copied from this file at tag ak-default-v1.0.0. A frozen record: only the owner's approval of a
+// The components of the last approved release, 1.0.1 (PD-131): the same list as in 1.0.0 (PD-016, tag ak-default-v1.0.0). A frozen record: only the owner's approval of a
 // release changes it, together with LAST_RELEASE in model.ts. A new or renamed component is not in it, so it is never shown as approved (1.0.1).
 export const APPROVED_COMPONENTS: readonly string[] = [
   'Button', 'IconButton', 'Link', 'Icons', 'FormField', 'TextField', 'Textarea', 'Select', 'Combobox', 'Checkbox', 'Radio', 'Switch', 'Dialog',
