@@ -1,6 +1,6 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-22 (hand-written). **Source commit:** `main` at `ffea077` (pull requests 9 to 15 merged).
+> **Last updated:** 2026-12-22 (hand-written). **Source commit:** `main` at `a89d40d` (pull requests 9 to 18 merged).
 > This file is the one place to read after an absence. It is a view of the state records listed in section 8; it is
 > not a second source of truth. If it disagrees with a record, the record wins and this file is corrected.
 > Rules for this file: `docs/rd/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
@@ -19,26 +19,17 @@
 
 ### Waiting for the owner
 
-The owner approved the decision table (rows 1 to 35; rows 7 and 11 stay deferred) and the seven questions on 2026-12-22: PD-043 to PD-105. Two things are left: the actions in the first table, and five choices
-of the agent in the second one. The agent made them under PD-114; they can be undone and wait for the owner's word.
+The owner's earlier answers are PD-043 to PD-106, his answers of the last message PD-122 and PD-123.
 
 | # | Item | Where |
 |---|---|---|
 | 1 | **Register the SSH signing key on GitHub** (task A2.5, second half; BLK-002). It waits for nothing, and every release tag needs it | `ai/prep/evidence/a2/decision-sheet.md`, entry 13 |
-| 2 | Review and merge the pull request that holds this file | Section 5 |
-| 3 | Review the pull request of AK Default 1.0.1 when it is open, then approve the release or not (A3.8). Look first at the known limits: PD-113 accepts one of them, choice A below names more | Section 5 |
-| 4 | Apply the patches of protected files: **not yet.** The patches for settings and paths wait with the team tools (PD-117); the agent says when a patch is ready | `docs/change-requests/CR-034-sandbox-off-accepted-risk.md` |
-| 5 | Changes of `~/.claude` and `~/.codex`: once, with a backup, when the other project on the machine is not running (PD-075) | `ai/prep/HANDOFF.md` |
-| 6 | Delete the unencrypted copy of the old setup, after the three checks (PD-050): **not yet.** The script for the checks is not ready (PD-118). Keep the copy | `ai/prep/HANDOFF.md` |
+| 2 | Approve CR-037 and CR-038, or change them. Both recommend option a | `docs/change-requests/` |
+| 3 | Approve the release of AK Default 1.0.1 or not (A3.8); it is merged, not released. After the approval the agent prepares the release commit and runs the full gate again | `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` |
+| 4 | Say whether the script for the old backup gets one more try (PD-118, PD-122). Until then the unencrypted copy stays (PD-050) | `ai/prep/reviews/triage-decisions-pr-20261222.md` |
+| 5 | Apply the patches of protected files: **not yet.** The agent says when a patch is ready | `docs/change-requests/CR-034-sandbox-off-accepted-risk.md` |
+| 6 | Changes of `~/.claude` and `~/.codex`: once, with a backup, when the other project is not running (PD-075) | `ai/prep/HANDOFF.md` |
 | 7 | Ask OpenAI about unattended runs (PD-076) | `ai/prep/HANDOFF.md` |
-
-| Choice of the agent, not confirmed | What it changes | Where |
-|---|---|---|
-| A. The known issue of AK Default 1.0.1 (PRB-DS-266) names more than the owner accepted | PD-113 accepts that the end of a long menu is out of reach at 400% zoom. The agent added: calendars, filter panels and sheets on a screen of 320 x 256 px; at 200% text the result list of the command palette, its last key hint in Arabic, and the last line of a dialog, side panel or drawer text. All of it is in 1.0.0 too. If the owner says no, these are fixed before the release | PD-115 |
-| B. The early starter batch CR-035 is parked | It was planned between 1.0.1 and AK Default 2.0 (PD-105) | PD-116, CONFLICT-PREP-027 |
-| C. The team tools are parked | They were the middle one of three commits (PD-097) | PD-117 |
-| D. The script that checks the old backup is parked | The old copy stays until a corrected script is reviewed (PD-050) | PD-118 |
-| E. The preparation of the moves of CR-029 is parked | It was the third commit (PD-097). The moves and the removal of the three tool files wait for it | PD-119 |
 
 ### Waiting for a client
 
@@ -46,30 +37,19 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 
 ### Start here (next session)
 
-**Now: plan tasks B4.1 and B4.2, brought forward by the owner on 2026-12-22 (PD-120).** Nothing else in the plan moves.
-
-| Part | Branch | State |
-|---|---|---|
-| CR-037, the change of the plan | `agent/claude/cr-037`, on top of pull request #18 | `PROPOSED`; the owner approves the text |
-| B4.1, standards for client file, BRS, PRD, SRS, TRD and ADR | `agent/claude/doc-standards`, from `main`, new files only | In work |
-| B4.2, Page Map standard | `agent/claude/page-map-standard`, from `main`, new files only | In work |
-
-**AS.1 (guards of CR-036) is parked:** local branch `agent/claude/as1-guards`, safe point `59f05b9`, not pushed, not reviewed after its fixes.
-What is done, left and not run is in `STATUS.md` and `ai/prep/as1/WIP.md` on that branch. Its patches are not to be applied.
-
-Phase A is being executed. Read in this order: this file, then `ai/prep/HANDOFF.md` ("Current state").
-
-**The agent works on without a stop at each question (PD-114).** State on 2026-12-22. All branches are local worktrees under `.claude/worktrees/`; what is pushed is in section 5.
+**The order of the owner of 2026-12-22 (PD-120, PD-122).** Pull requests #16, #17 and #18 are merged. What is pushed is in section 5.
 
 | # | Item | Branch | State | Next action |
 |---|---|---|---|---|
-| 1 | Team tools | `agent/claude/team-tools` @ `bd10001` (local) | **Parked (PD-117):** round 4 failed again, 5 majors by Codex and 1 by Claude (`ai/prep/reviews/triage-team-tools-round4-20261222.md`) | Nothing until the owner agrees to one more attempt |
-| 2 | Move preparation | `agent/claude/move-preparation` @ `ec6982c` (local) | **Parked (PD-119):** round 4 left 2 majors by Codex (`ai/prep/reviews/triage-move-preparation-round4-20261222.md`) | Nothing until the owner agrees to one more attempt |
-| 3 | Pull request with the decisions | `agent/claude/owner-decisions` | Reviewed three times; the parts that failed are out | The owner reviews and merges it |
-| 4 | AK Default 1.0.1 | `agent/claude/ak-default-1.0.1` @ `45ab16c` | Review round 4: no major open. The full gate passed on `703b9ff` (12 of 12 steps, 112 cards), and all negative tests passed on `4f4f7d1`; both are stored on that branch. Not approved and not released | The owner reviews its pull request, merges it after 3, and approves the release or not (A3.8) |
-| 5 | Moves of CR-029 | New local branch on top of 3 | Not started | Wait for 2; merge commit, never squash |
-| 6 | CR-035 | `agent/claude/early-starter-batch` @ `1258a52` (local) | **Parked (PD-116):** the review failed again with 7 majors, six of them in the test runner. Open fixes: `ai/prep/evidence/starter-batch/review-round1.md` there, last section | Nothing until the owner agrees to one more attempt |
-| 7 | CR-036 build and test | `agent/claude/as1-guards` @ `59f05b9` (local) | AS.1 parked in the fixes of review round 1 | After B4.1 and B4.2, inside AK-Core only. What needs the moves or CR-035 waits |
+| 1 | B4.1, standards for client file, BRS, PRD, SRS, TRD and ADR | `agent/claude/doc-standards` | In work | Codex review, pull request |
+| 2 | B4.2, Page Map standard | `agent/claude/page-map-standard` | In work | Codex review, pull request |
+| 3 | CR-037 (order of the plan) and CR-038 (first client project: design first) | `agent/claude/cr-037` | `PROPOSED` | The owner approves the texts |
+| 4 | File moves of CR-029, own pull request | `agent/claude/move-preparation` @ `ec6982c` (local) | One more try (PD-122). Open fixes: `ai/prep/reviews/triage-move-preparation-round4-20261222.md` | After 1 and 2 |
+| 5 | First skills, CR-035 | `agent/claude/early-starter-batch` @ `1258a52` (local) | One more try. Open fixes: `ai/prep/evidence/starter-batch/review-round1.md` there | After 4 |
+| 6 | AI setup, CR-036 | `agent/claude/as1-guards` @ `59f05b9` (local) | AS.1 parked in the fixes of review round 1; its patches are not to be applied. State: `ai/prep/as1/WIP.md` there | After 5, inside AK-Core only |
+| 7 | Team tools | `agent/claude/team-tools` @ `51967e6` (local) | One more try. Open fixes: `ai/prep/reviews/triage-team-tools-round4-20261222.md` | After 4 |
+| 8 | AK Default 1.0.1 | Merged with #17 | Not released | The owner approves the release or not (A3.8) |
+| 9 | Script for the old backup | `agent/claude/old-backup-checks` @ `ea61550` (local) | Not touched (PD-122) | The owner says whether it gets one more try |
 
 ### Next steps, in the owner's order (PD-105)
 
@@ -143,13 +123,11 @@ Both are `PLANNED`; the order of work above does not change. For the AI setup on
 
 | Pull request | Content | State |
 |---|---|---|
-| The one that holds this file (`agent/claude/owner-decisions`) | Decisions and state (PD-097 without its second and third commit: PD-117, PD-119) | Waits for the owner's review and merge |
-| Branch `agent/claude/ak-default-1.0.1` | Release candidate 1.0.1 | Review, full gate and negative tests are done. It follows the first one and is merged after it |
-| Branch `agent/claude/cr-036` | The approved change request CR-036 (text only, PD-107 to PD-112). Nothing is built | It contains the first one, so it is merged after it |
-| Branch `agent/claude/cr-037` | Change request CR-037 and this status. Text only | In work. It contains #18, so it is merged after it |
-| Branches `agent/claude/doc-standards` and `agent/claude/page-map-standard` | B4.1 and B4.2, new files under `docs/standards/` | In work. They depend on no open pull request |
+| Branch `agent/claude/cr-037` (holds this file) | CR-037, CR-038 and this status. Text only | In work |
+| Branch `agent/claude/doc-standards` | B4.1, new files under `docs/standards/` | In work |
+| Branch `agent/claude/page-map-standard` | B4.2, new files under `docs/standards/page-map/` | In work |
 
-Pull requests 3 to 15 are merged. The live list is on GitHub; a waiting pull request is also
+Pull requests 3 to 18 are merged. The live list is on GitHub; a waiting pull request is also
 announced to the owner at once (D-RD-528).
 
 ## 6. Known risks carried now

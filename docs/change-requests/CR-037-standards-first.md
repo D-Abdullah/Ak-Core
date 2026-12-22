@@ -55,7 +55,7 @@ index d243755..be75d27 100644
  | B5 | Decide the ADR that isolates unattended runs (from A2.7) | OW | Accepted ADR, or the recorded decision to keep runs attended | Entry criterion of AK0 is settled |
 ```
 
-The diff is taken on the tree of pull request #18, which contains #16. The diff in section 13 of CR-036 changes rule 1 too. Whichever is applied second is written again on top of the first; the two do not disagree in content.
+The diff is taken on `main` at `a89d40d`. The diff in section 13 of CR-036 changes rule 1 too. Whichever is applied second is written again on top of the first; the two do not disagree in content.
 
 ## 4. Impact
 
@@ -63,7 +63,7 @@ The diff is taken on the tree of pull request #18, which contains #16. The diff 
 |---|---|
 | Requirements, gates, prompts, schemas | None |
 | Files | New files under `docs/standards/` only, in pull requests of their own from `main` |
-| AK Default 1.0.1 (#17) and `design/ak-default/` | Not touched |
+| `design/ak-default/` | Not touched |
 | Phase B | Batch 4 gets smaller. CR-RD-14 checks the standards against its final decisions |
 | AS.1 and the parked items | Stay as they are |
 
@@ -73,7 +73,7 @@ The diff is taken on the tree of pull request #18, which contains #16. The diff 
 |---|---|
 | A later decision in phase B changes a rule that a standard uses | Each standard names the decision IDs it uses, so the affected lines can be found |
 | A `PROPOSED` standard is used as if it were approved | The status is in the header of every file |
-| The work delays the approved order | One heavy job at a time; AK Default 1.0.1 waits for the owner anyway |
+| The work delays the approved order | One heavy job at a time. The order after it is in PD-122 |
 
 Rollback: revert the plan diff. The standards stay as input for batch 4.
 
