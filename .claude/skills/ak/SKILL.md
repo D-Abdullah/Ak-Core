@@ -10,7 +10,7 @@ Until then:
 1. Start with `MP-ORCH` (`AK-Core-Master-Prompt.md` Part B). It hands over to the state of the active stage:
    - If `ai/prep/HANDOFF.md` exists and does not say "AK-PREP closed", the stage is **AK-PREP**: read `STATUS.md`, then
      the block "Current state" at the top of `ai/prep/HANDOFF.md`, and take the next task from it. The order of work is in
-     `AK-Core-Master-Implementation-Plan.md`, sections 0 and 12 to 14: a task that is not in the plan or in an owner decision
+     `AK-Core-Master-Implementation-Plan.md`, sections 0, 12 to 14 and 16: a task that is not in the plan or in an owner decision
      (`ai/prep/DECISIONS.md`), or whose predecessors in that order are not finished with evidence, is not started, whatever
      the state files say. Commands in older blocks are history.
    - Else: first session → AK0; later → `ai/PROGRESS.json` + `ai/HANDOFF.md`.
