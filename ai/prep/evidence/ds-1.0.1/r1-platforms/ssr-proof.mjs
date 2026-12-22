@@ -29,6 +29,10 @@ const T = {
   off: '<button akButton id="q" [disabled]="server">q</button><button akButton id="s" [disabled]="true">s</button><button akButton id="t" aria-disabled="true" [disabled]="server">t</button><button akIconButton label="i" id="i" [disabled]="server">i</button>',
   // RC101-02: a busy link before hydration, as it was documented (disabled) and as it is now (no href, aria-disabled)
   links: '<a akButton id="x" [busy]="true" [attr.disabled]="server ? \'\' : null" href="#x" (click)="hit(\'xc\')">x</a><a akButton id="y" [busy]="server" [attr.href]="server ? null : \'#y\'" [attr.aria-disabled]="server ? \'true\' : null" (click)="hit(\'yc\')" (pressed)="hit(\'yp\')">y</a>',
+  // RC101-R2-05: only the recommended unavailable link; the same with pointer-events: none until it may be used; and the smallest case, plain Angular without the kit
+  only: '<a akButton id="y" [attr.href]="server ? null : \'#y\'" [attr.aria-disabled]="server ? \'true\' : null" (click)="hit(\'yc\')" (pressed)="hit(\'yp\')">y</a>',
+  onlyNoPointer: '<a akButton id="y" [style.pointer-events]="server ? \'none\' : null" [attr.href]="server ? null : \'#y\'" [attr.aria-disabled]="server ? \'true\' : null" (click)="hit(\'yc\')" (pressed)="hit(\'yp\')">y</a>',
+  plain: '<a id="y" [attr.href]="server ? null : \'#y\'" (click)="hit(\'yc\')">y</a><a id="v" href="#v" (click)="hit(\'vc\')">v</a>',
   anchorsBlock: '@defer (hydrate on interaction) { <div>' + ANCHORS + '</div> }',
   block: '@defer (hydrate on interaction) { <div>' + BUTTONS + '</div> }',
 };
@@ -52,6 +56,7 @@ const map = `<script type="importmap">${JSON.stringify({ imports })}</script>`; 
 const pages = new Map([['/app.js', ['text/javascript', app]], ['/server', ['text/html', `<!doctype html><html><head><script>globalThis.ngServerMode = true</script>${map}</head><body>${mod}</body></html>`]]]);
 const { server, origin } = await serve(files, pages);
 const browser = await chromium.launch(); let bad = 0;
+let limits = 0; const limit = (id, name) => { limits++; console.log(`LIMIT ${id} ${name}`); }; // not a pass: what the platform itself does, shown without the kit in the same run
 const check = (id, name, ok, got) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${name}${ok ? '' : ` (got ${JSON.stringify(got)})`}`); };
 async function hydrated(name) {
   const s = await browser.newPage(); const log = []; s.on('pageerror', (e) => log.push(e.message)); await s.goto(origin + '/server');
@@ -95,9 +100,23 @@ try {
     // the advice itself: a link written as the README says must open nothing. It says either "bind disabled too" (x) or "without href" (y)
     const advice = readme.includes('A link ignores `disabled`: render it without `href`') ? 'y' : readme.includes('so bind `disabled` too where that matters') ? 'x' : 'none';
     const got = { x, y }[advice]; check('RC101-02', `before hydration: a busy link written as the README says (${{ x: 'href and disabled', y: 'no href, aria-disabled' }[advice] ?? 'no advice found'}) opens nothing`, got === '|', got ?? advice);
-    // a page of its own: after an early click on a link with (click), Angular 22.3.2 itself stops the default action of the later clicks, also without the kit
-    const z = await hydrated('links'); await z.evaluate(() => window.hydrate('links')); await z.waitForTimeout(500); const t = await z.evaluate(() => { const e = document.getElementById('y'); return [e.getAttribute('role'), e.getAttribute('tabindex'), e.getAttribute('aria-disabled'), e.getAttribute('href')].join(); });
-    check('RC101-02', 'after hydration: the link is a link again', t === ',,,#y', t); await z.locator('#y').click(); const n = await z.evaluate(() => [h.hits.yc, h.hits.yp, location.hash].join()); check('RC101-02', 'after hydration: one click counts once and opens the link', n === '1,1,#y' && z.errors.length === 0, { n, e: z.errors }); await z.close();
+    // RC101-R2-05: the page that got the early activations is the one that hydrates. Each case: early activation, hydration, then one click, Enter and one more click
+    const state = (p) => p.evaluate(() => { const e = document.getElementById('y'); return [e.getAttribute('role'), e.getAttribute('tabindex'), e.getAttribute('aria-disabled'), e.getAttribute('href')].join(); });
+    const later = async (p, name, id = 'y') => { await p.evaluate((n) => window.hydrate(n), name); await p.waitForTimeout(500); const replayed = await p.evaluate(() => JSON.stringify(h.hits)), opened = [];
+      for (const how of ['click', 'Enter', 'click']) { await p.evaluate(() => history.replaceState(null, '', location.pathname)); if (how === 'click') await p.locator('#' + id).click(); else { await p.locator('#' + id).focus(); await p.keyboard.press('Enter'); } opened.push(await p.evaluate(() => location.hash) === '#' + id); } return { replayed, opened: opened.join(), hits: await p.evaluate(() => JSON.stringify(h.hits)), errors: p.errors }; };
+    const early = async (name, how, id = 'y') => { const p = await hydrated(name), e = p.locator('#' + id); if (how === 'pointer') { const b = await e.boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); } else if (how === 'key') { await e.evaluate((x) => x.focus()); await p.keyboard.press('Enter'); } const r = { before: await p.evaluate(() => location.hash), ...await later(p, name, id), state: id === 'y' ? await state(p) : '' }; await p.close(); return r; };
+    const OPENS = 'true,true,true', STOPPED = 'false,false,false', twice = (n, ...k) => JSON.stringify(Object.fromEntries(k.map((x) => [x, n])));
+    // plain Angular: a link with a (click) binding that got a click before hydration never navigates again; Dispatcher.dispatch in @angular/core/fesm2022/primitives-event-dispatch.mjs calls preventDefault for it
+    const plainOff = await early('plain', 'pointer'), plainOn = await early('plain', 'pointer', 'v'), plainNone = await early('plain', 'none'); const angular = plainOff.opened === STOPPED && plainOn.opened === STOPPED && plainNone.opened === OPENS;
+    check('RC101-R2-05', 'Angular 22.3.2 without the kit: after a click from before hydration a link with (click) does not navigate any more, without one it does (if this fails, Angular has changed: correct the texts)', angular, { plainOff, plainOn, plainNone });
+    const same = await later(q, 'links'); check('RC101-R2-05', 'the original page, after hydration: the link is a link again', await state(q) === ',,,#y', await state(q));
+    check('RC101-R2-05', 'the original page: the early click is replayed once and each later activation counts once', same.replayed === twice(1, 'yp', 'yc') && same.hits === twice(4, 'yp', 'yc'), same);
+    const opensOrLimit = (name, r) => { if (r.opened !== OPENS && angular && r.opened === plainOff.opened) limit('RC101-R2-05', `${name}: the link does NOT open after hydration, as in plain Angular`); else check('RC101-R2-05', `${name}: the link opens after hydration`, r.opened === OPENS, r); };
+    opensOrLimit('the original page, both links activated early by pointer and key', same);
+    for (const how of ['pointer', 'key', 'none']) { const r = await early('only', how), n = how === 'pointer' ? 1 : 0; const name = `only the recommended unavailable link, early activation: ${how}`;
+      check('RC101-R2-05', `${name}: nothing opens before hydration, then a link again, each callback once per activation`, r.before === '' && r.state === ',,,#y' && r.replayed === (n ? twice(1, 'yp', 'yc') : '{}') && r.hits === twice(3 + n, 'yp', 'yc') && !r.errors.length, r); opensOrLimit(name, r); }
+    const calm = await early('onlyNoPointer', 'pointer'); check('RC101-R2-05', 'the way out in the README, the recommended link with pointer-events: none until it may be used: an early click is not replayed, and after hydration the link opens and counts once', calm.before === '' && calm.replayed === '{}' && calm.opened === OPENS && calm.hits === twice(3, 'yp', 'yc') && !calm.errors.length, calm);
+    const said = ['../README.md', 'src/lib/ak-button.ts', '../../governance/migration.md'].filter((f) => !/`pointer-events: none`/.test(f === '../README.md' ? readme : readFileSync(resolve(process.argv[3], f), 'utf8'))); check('RC101-R2-05', 'README, class comment and migration guide name the limit and the way out', !said.length, said);
     check('RC101-02', 'no console or hydration error', q.errors.length === 0, q.errors); await q.close();
   }
   for (const name of ['anchors', 'anchorsBlock']) {
@@ -121,4 +140,4 @@ try {
     check('R2-P3-02', `${how}: no console or hydration error`, q.errors.length === 0, q.errors); await q.close();
   }
 } catch (e) { bad++; console.log('FAIL ' + String(e.message).slice(0, 600)); }
-console.log(`chromium ${browser.version()}; failed: ${bad}`); await browser.close(); server.close(); process.exit(bad ? 1 : 0);
+console.log(`chromium ${browser.version()}; failed: ${bad}; limits of the platform: ${limits}`); await browser.close(); server.close(); process.exit(bad ? 1 : 0);

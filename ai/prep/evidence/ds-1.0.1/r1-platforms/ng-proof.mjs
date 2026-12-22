@@ -289,5 +289,13 @@ await run('FR-P2-01', async () => {
   await page.evaluate(() => { location.hash = ''; return T.anchor('aria-disabled="true"'); }); await page.evaluate(() => h.href.set('#off')); await settle(); await page.locator('#x').click({ force: true }); await page.locator('#x').focus(); await page.keyboard.press('Enter'); await settle();
   const st = [await anchorState(), await page.evaluate(() => location.hash)].join(); check('FR-P2-01', 'a link with href that is switched off: no navigation, no (click), no (pressed), by pointer or key', st === ',,0,0,', st);
 });
+// RC101-R2-02: a dialog body that scrolls needs a named tab stop. Does the body of the confirm dialog scroll, with a usual text at 400% zoom of 1280 x 1024 and with a long one on a phone on its side?
+for (const [width, height, times] of [[320, 256, 1], [568, 320, 40]]) await run('RC101-R2-02', async () => {
+  const view = page.viewportSize(), css = await page.addStyleTag({ url: '/ds.css' }); await page.setViewportSize({ width, height }); await page.evaluate(() => T.dialog()); await settle();
+  await page.evaluate((n) => { window.res = h.dialogs.confirm({ title: 'Cancel request REQ-2026-004812?', consequence: "The reviewer, Omar Nabil, will be notified, and the request's 2 attachments move to the archive. This can't be undone. ".repeat(n), confirmLabel: 'Cancel request', cancelLabel: 'Keep request' }); }, times); await settle();
+  const r = await page.evaluate(() => { const b = document.querySelector('.ak-dialog__body'), d = document.querySelector('ak-confirm-dialog'); return { bodyScrolls: b.scrollHeight > b.clientHeight + 1, stop: b.getAttribute('tabindex') === '0' && b.getAttribute('role') === 'region' && b.hasAttribute('aria-labelledby'), dialogHeight: Math.round(d.getBoundingClientRect().height), screen: innerHeight }; });
+  await page.keyboard.press('Escape'); await settle(); await css.evaluate((e) => e.remove()); await page.setViewportSize(view); console.log(`     RC101-R2-02 ${width} x ${height}, text x ${times}: ${JSON.stringify(r)}`);
+  check('RC101-R2-02', `confirm dialog at ${width} x ${height}: a body that scrolls has a named tab stop`, !r.bodyScrolls || r.stop, r);
+});
 console.log(`chromium ${browser.version()}; failed: ${bad}`);
 await browser.close(); server.close(); process.exit(bad ? 1 : 0);
