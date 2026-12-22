@@ -97,7 +97,7 @@ ADRs are created in AK2 (stage gate `AK-ARCH`); entries marked *decided* record 
 | ADR-0016 | Supply chain | Syft SBOM, cosign keyless, GitHub artifact attestations, verification at deploy | decided |
 | ADR-0017 | Test stack | Vitest, Testcontainers, Supertest, Playwright, Storybook, StrykerJS, k6, axe, Lighthouse CI, Maestro | decided |
 | ADR-0018 | Cache/queue store | Valkey (BSD-3) default, Redis 8 by ADR; BullMQ | decided |
-| ADR-0019 | Canonical sources for agents | `skills/` canonical → `.claude/skills` + `.agents/skills`; `AGENTS.md` canonical, imported by `CLAUDE.md`; registries in `catalogs/` | decided |
+| ADR-0019 | Canonical sources for agents | `agent-kit/skills/` canonical → `.claude/skills` + `.agents/skills`; `AGENTS.md` canonical, imported by `CLAUDE.md`; registries in `agent-kit/catalogs/` | decided |
 | ADR-0020 | Reverse proxy | Caddy default; Nginx/CloudPanel adapter generated from the same definition | decided |
 | ADR-0021 | Kernel library layout | Platform-first: `libs/kernel/{backend,web,mobile}/…` with module slug folders; Nx tags `kernel:<slug>` + `platform:<…>`; layout fitness function in CI | proposed (CR-024; the ADR is written and decided at T2.1, gate `AK-ARCH`) |
 
@@ -117,8 +117,8 @@ flowchart TB
     CLI[ak-cli] --- NX[nx-ak] --- VAL[validators<br/>schemas · traceability · catalog · page catalog · drift] --- PMB[page-map-builder] --- DB[doc-builder] --- DQA[design-qa] --- AGT[agents adapters] --- CTX[context tools] --- MET[metrics]
   end
   subgraph control[AI control plane]
-    SK[skills/ canonical] --> PROJ[.claude/skills · .agents/skills]
-    CAT[catalogs/] --- AGM[AGENTS.md · CLAUDE.md · .claude/settings.json · hooks]
+    SK[agent-kit/skills/ canonical] --> PROJ[.claude/skills · .agents/skills]
+    CAT[agent-kit/catalogs/] --- AGM[AGENTS.md · CLAUDE.md · .claude/settings.json · hooks]
   end
   apps --> libs
   CLI --> NX & VAL & PMB & DB & DQA & AGT & MET
@@ -135,7 +135,7 @@ Module map:
 
 ## 6. Repository layout
 
-Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog human view, plan, master prompt) from a project copy, joins the index `docs/spec/AK-CORE.md` (header and table of contents, its links changed back to links to the headings) and the files of `docs/spec/core/` in the order of the index into one whole document `docs/00-ak-core/AK-CORE.md`, removes `docs/research/` and `docs/handoffs/`, keeps `skills/`, `catalogs/` and generated host projections, renames `sandbox-*` apps to `api, worker, web, admin, mobile`, and clears sandbox domain code.
+Normative layout: `AK-CORE.md` Part 3.1 (AK-Core repository) and Part 3.2 (generated projects). `ak init` removes the AK-Core product documents (BRS/PRD/SRS/TRD, catalog human view, plan, master prompt) from a project copy, joins the index `docs/spec/AK-CORE.md` (header and table of contents, its links changed back to links to the headings) and the files of `docs/spec/core/` in the order of the index into one whole document `docs/00-ak-core/AK-CORE.md`, removes `docs/research/` and `docs/handoffs/`, keeps `agent-kit/skills/`, `agent-kit/catalogs/` and generated host projections, renames `sandbox-*` apps to `api, worker, web, admin, mobile`, and clears sandbox domain code.
 
 ## 7. Runtime views
 
@@ -163,16 +163,16 @@ ak gate X → load governance/gates/X.yaml (checks: commands, validators, thresh
 
 ```text
 Orchestrator → run-codex-review.sh base scope → git diff → prompt P21 + diff via stdin
-  → codex exec --output-schema schemas/review-findings.schema.json -o ai/runs/<ts>.json -
+  → codex exec --output-schema agent-kit/schemas/review-findings.schema.json -o ai/runs/<ts>.json -
   → Orchestrator parses findings → blockers? fix + re-run : record review in gate
 ```
 
 ### 7.4 Skills sync
 
 ```text
-ak skills:sync → read skills/** + catalogs/skills/host-compatibility.yaml
+ak skills:sync → read agent-kit/skills/** + agent-kit/catalogs/skills/host-compatibility.yaml
   → for each enabled host: render (frontmatter subset the host supports) → write target dir
-  → write skills/.sync-manifest.json (sha256 per file) → --check compares and exits non-zero on drift
+  → write agent-kit/skills/.sync-manifest.json (sha256 per file) → --check compares and exits non-zero on drift
 ```
 
 ### 7.5 Design ingest and QA
@@ -212,7 +212,7 @@ AK-Core persists no runtime data of its own; its data are files with schemas (`A
 | Gate / evidence / approval / change / conflict / release records | respective schemas | ak CLI, Orchestrator |
 | `PAGE-CATALOG.yaml` | `page-catalog.schema.json` | P32 / `ak design:ingest` |
 | Review findings | `review-findings.schema.json` | Codex adapter |
-| `catalogs/**` | skill-, tool-, agent-registry schemas | owner / Orchestrator via P44 |
+| `agent-kit/catalogs/**` | skill-, tool-, agent-registry schemas | owner / Orchestrator via P44 |
 
 Kernel data model conventions follow `AK-CORE.md` Part 12; each module's ERD lives in its README and is aggregated into `docs/ERD.md` of the sandbox.
 
@@ -274,8 +274,8 @@ Pino → stdout (JSON) → log store; OpenTelemetry SDK (traces + metrics, `@nes
 | Performance | k6, Lighthouse CI | Baseline | Release |
 | Security | Semgrep, gitleaks, audit, Trivy, ZAP baseline | All | PR + release |
 | Tooling | Snapshot/golden-file tests | CLI, generators, page-map and doc builders, validators | PR |
-| Registries | Catalog validator, registry pin check | `catalogs/**`, `.mcp.json` | PR |
-| Agent setup | Hook unit tests, skill trigger/task evals, skills sync check | `.claude/*`, `skills/` | PR (hooks, sync), on change (evals) |
+| Registries | Catalog validator, registry pin check | `agent-kit/catalogs/**`, `.mcp.json` | PR |
+| Agent setup | Hook unit tests, skill trigger/task evals, skills sync check | `.claude/*`, `agent-kit/skills/` | PR (hooks, sync), on change (evals) |
 | Recovery | Killed-session demonstration | `ak state --recover` | AK4 + release |
 
 ## 18. Infrastructure and delivery
@@ -290,14 +290,14 @@ Pino → stdout (JSON) → log store; OpenTelemetry SDK (traces + metrics, `@nes
 
 - Engineering AI: Claude Code (owner's Claude plan) as sole orchestrator; Codex via the owner's ChatGPT plan; optional hosts disabled until verified. No API keys required.
 - Instructions: `AGENTS.md` canonical; `CLAUDE.md` imports it and adds Claude-only items; path-scoped rules in `.claude/rules/`.
-- Skills: canonical `skills/` projected per host (runtime view 7.4); registry in `catalogs/skills/`.
+- Skills: canonical `agent-kit/skills/` projected per host (runtime view 7.4); registry in `agent-kit/catalogs/skills/`.
 - Subagents and roles: `AK-CORE-CATALOG.md` Part 11.
 - Context toolkit (ADR-0015): stage 1 at AK3 (TS LSP, Context7, Serena; Context7 earlier if ES.1 of CR-035 passes), stage 2 at AK7 (RTK, Graphify, measured), Caveman restricted, AutoJev deferred. Install commands re-verified at setup and recorded in `tooling/context/README.md`.
 - In-product AI (kernel K29): provider-agnostic gateway; sandbox uses fakes unless keys are provided by a project.
 
 ## 20. Compatibility matrix
 
-This section is the single canonical version matrix of AK-Core (the TRD owns technology versions, `AK-CORE.md` Part 0.2); other documents reference it and never copy it. Rows state version *policies*. Exact pins live in exactly two places: `docs/COMPATIBILITY.md` for runtimes, frameworks and libraries (with POC results, source links and dates), and the `version` field of `catalogs/tooling/*.yaml` for tools, CLIs, MCP servers and plugins (`AK-CORE.md` 24.13). Remote MCP servers are pinned by URL plus the SHA-256 of their tool snapshot `catalogs/tooling/mcp-servers/<id>.tools.json`. Research of 3 December 2026, updated 7 December 2026 (AK-PREP); rows without a dated `VERIFIED` source stay `PARTIALLY_VERIFIED` until confirmed with links at T1.3.
+This section is the single canonical version matrix of AK-Core (the TRD owns technology versions, `AK-CORE.md` Part 0.2); other documents reference it and never copy it. Rows state version *policies*. Exact pins live in exactly two places: `docs/COMPATIBILITY.md` for runtimes, frameworks and libraries (with POC results, source links and dates), and the `version` field of `agent-kit/catalogs/tooling/*.yaml` for tools, CLIs, MCP servers and plugins (`AK-CORE.md` 24.13). Remote MCP servers are pinned by URL plus the SHA-256 of their tool snapshot `agent-kit/catalogs/tooling/mcp-servers/<id>.tools.json`. Research of 3 December 2026, updated 7 December 2026 (AK-PREP); rows without a dated `VERIFIED` source stay `PARTIALLY_VERIFIED` until confirmed with links at T1.3.
 
 | Component | Version policy | Evidence / status |
 |---|---|---|
@@ -315,9 +315,9 @@ This section is the single canonical version matrix of AK-Core (the TRD owns tec
 | BullMQ | 5.x (Redis-protocol ≥ 6.2) | At AK1 |
 | Expo SDK | 58 (React Native 0.88, React 19.3) | PARTIALLY_VERIFIED: Released 15 Oct 2026; min Node 22.13 (22.x) / 24.3 (24.x) |
 | Playwright, Storybook, Vitest, StrykerJS, k6 | Pinned at AK1 | At AK1 |
-| Claude Code | 2.1.x line; exact version recorded in `catalogs/tooling/cli-tools.yaml` at AK1 | VERIFIED 2026-12-06 on the owner machine (`claude --version`, `claude doctor`; `ai/prep/evidence/prep-00/preflight.txt`, `ai/prep/evidence/prep-01/claude-doctor.txt`): 2.1.319 installed. PARTIALLY_VERIFIED: Skills, plugins (auto-load from `.claude/skills`), hooks, agent teams (experimental) |
-| Codex CLI | Exact version recorded in `catalogs/tooling/cli-tools.yaml`; used only through the `tooling/agents/` adapters | VERIFIED 2026-12-06 on the owner machine (`codex --version` after `codex update`; `ai/prep/evidence/prep-01/codex-upgrade-0.174.0.txt`): 0.174.0 installed; `codex exec` flags per Part 23.3 VERIFIED 2026-12-06 against the official Codex docs and `codex exec --help` (`ai/prep/research/codex-docs-2026-12-06.md`) |
-| Playwright MCP (`@playwright/mcp`) | Exact version in `.mcp.json`, rendered from `catalogs/tooling/mcp-servers.yaml` | VERIFIED 2026-12-06 (`claude mcp list` shows `npx -y @playwright/mcp@0.0.86` connected; `ai/prep/evidence/prep-01/claude-mcp-list.txt`): pinned 0.0.86 |
+| Claude Code | 2.1.x line; exact version recorded in `agent-kit/catalogs/tooling/cli-tools.yaml` at AK1 | VERIFIED 2026-12-06 on the owner machine (`claude --version`, `claude doctor`; `ai/prep/evidence/prep-00/preflight.txt`, `ai/prep/evidence/prep-01/claude-doctor.txt`): 2.1.319 installed. PARTIALLY_VERIFIED: Skills, plugins (auto-load from `.claude/skills`), hooks, agent teams (experimental) |
+| Codex CLI | Exact version recorded in `agent-kit/catalogs/tooling/cli-tools.yaml`; used only through the `tooling/agents/` adapters | VERIFIED 2026-12-06 on the owner machine (`codex --version` after `codex update`; `ai/prep/evidence/prep-01/codex-upgrade-0.174.0.txt`): 0.174.0 installed; `codex exec` flags per Part 23.3 VERIFIED 2026-12-06 against the official Codex docs and `codex exec --help` (`ai/prep/research/codex-docs-2026-12-06.md`) |
+| Playwright MCP (`@playwright/mcp`) | Exact version in `.mcp.json`, rendered from `agent-kit/catalogs/tooling/mcp-servers.yaml` | VERIFIED 2026-12-06 (`claude mcp list` shows `npx -y @playwright/mcp@0.0.86` connected; `ai/prep/evidence/prep-01/claude-mcp-list.txt`): pinned 0.0.86 |
 | Design tokens (DTCG) | Format 2025.10. The resolver field `version` is the string `"2025.10"`: the DTCG format version, not a date and not the design-system version; release builds never renumber it | PARTIALLY_VERIFIED: `$schema` `https://www.designtokens.org/schemas/2025.10/resolver.json` in `design/ak-default/exports/dtcg/ak-default.resolver.json`; confirm with a source link in `docs/COMPATIBILITY.md` at T1.3 (row content from CR-006) |
 
 ## 21. Risks and technical debt

@@ -131,7 +131,7 @@ Session or tool fails mid-task → on resume the Orchestrator inspects git, work
 |---|---|---|
 | Claude Code session (`/ak`, plain language) | PER-01, PER-02 | Main interface: phase summaries, approvals, questions |
 | `ak` CLI | PER-01, PER-02, CI | `init, enable, disable, doctor, gate, state, approve, sync, skills:sync, catalog:*, design:*, compliance, g` |
-| Documents and registries | PER-01, PER-05 | Nine canonical files; generated docs; `catalogs/` |
+| Documents and registries | PER-01, PER-05 | Nine canonical files; generated docs; `agent-kit/catalogs/` |
 | PAGE-MAP.html | PER-01 | Self-contained prompt map for Claude Design |
 | Client documents | PER-04 | Proposal PDF + DOCX |
 | Sandbox apps | PER-02 (testing) | API, worker, web, admin, mobile exercising every kernel module |
@@ -166,7 +166,7 @@ Releases: **R1** = end of AK4 (usable core, ~week 9); **R2** = end of AK5 (compl
 | CAP-12 | Market profiles | FEAT-42 eg, sa, ae, eu, uk profiles + compliance checklist generator | Fewer legal surprises | Compliance clarity | 1.0 |
 | CAP-13 | Knowledge loop | FEAT-43 lessons pipeline; FEAT-44 metrics across projects; FEAT-50 pack harvest workflow | Compounding quality | Better each time | 1.0 |
 | CAP-14 | Governed registries | FEAT-45 machine-readable catalogs (skills, tools, MCP, plugins, agents, hosts) with validator and report; FEAT-46 tool adoption & measurement workflow | Lean, safe tooling | Lower risk | R1 (45), 1.0 (46) |
-| CAP-15 | Portability & resilience | FEAT-47 canonical `skills/` + `AGENTS.md` projected to hosts (`ak skills:sync`); FEAT-48 recovery & conflict protocols (`ak state --recover`, conflict reports) | No host lock-in; no lost work | Continuity | R1 |
+| CAP-15 | Portability & resilience | FEAT-47 canonical `agent-kit/skills/` + `AGENTS.md` projected to hosts (`ak skills:sync`); FEAT-48 recovery & conflict protocols (`ak state --recover`, conflict reports) | No host lock-in; no lost work | Continuity | R1 |
 
 ### 7.1 Business rule trace (BR → CAP/FEAT → SRS)
 
@@ -196,14 +196,14 @@ Every business rule in `AK-CORE-BRS.md` §7 is enforced by at least one capabili
 |---|---|---|---|
 | FEAT-11 `ak init` | Asks name, slug, tier, archetype, platforms, markets, gated modules, packs; writes `ak.modules.yaml`; renames workspace; prunes disabled modules; installs hooks; prints the next prompt | Re-run on an initialized repo (idempotent; `--dry-run` default; `--force` to overwrite); missing toolchain → points to `ak doctor` | — |
 | FEAT-12 `ak enable/disable` | Toggles a gated module or pack; regenerates routes, nav, permissions, migrations stubs; opens a change record | Disabling a core module → refused without an ADR ID; disabling a module with data → refused until a data decision is recorded; dependency missing → explains chain | `ak.modules.yaml` |
-| FEAT-13 `ak doctor` | Verifies binaries and versions against `docs/COMPATIBILITY.md` and `catalogs/tooling/*.yaml`; checks MCP pins; `--write-mcp` renders pinned `.mcp.json` | Offline machine; partial installs; `rtk` name clash; `@latest` found | Compatibility matrix, tool registry |
+| FEAT-13 `ak doctor` | Verifies binaries and versions against `docs/COMPATIBILITY.md` and `agent-kit/catalogs/tooling/*.yaml`; checks MCP pins; `--write-mcp` renders pinned `.mcp.json` | Offline machine; partial installs; `rtk` name clash; `@latest` found | Compatibility matrix, tool registry |
 | FEAT-14 `ak gate <id>` | Runs a gate's checks, writes gate record and evidence; enforces track rules (no `FRONTEND_PLAN` without `BACKEND_REVIEWED` and `DESIGN_APPROVED`) | Flaky tests → quarantine policy; partial pass → `failed` with list | Gate definitions |
 | FEAT-15 `ak sync` | Merges upstream changes into `ak-sync/<version>` with changelog; runs `SYNC` gate | Conflicts; breaking kernel changes requiring codemods; locally modified generated skills | AK-Core version |
 | FEAT-23 PAGE-MAP builder | Generates the prompt map from the catalog | 0 pages for a platform; very long prompts; localStorage unavailable | `PAGE-CATALOG.yaml` |
 | FEAT-31 adapters | Codex review/task in worktrees with logs; optional host adapters disabled until verified | CLI missing or flags changed; timeouts; agent edits outside scope → rejected | `tooling/agents/README.md`, host registry |
 | FEAT-32 context toolkit | Stage 1 LSP/Context7/Serena; stage 2 RTK/Graphify measured; Caveman restricted; AutoJev deferred | Compressed output hides failure → full output enforced; tool sends data externally → rejected | Tool registry |
-| FEAT-45 catalogs | YAML registries seeded from `AK-CORE-CATALOG.md`; validator; report; render back to Markdown | Missing baseline skill ID; duplicate ID; unresolved reference; `APPROVED` without evidence | `catalogs/**`, schemas |
-| FEAT-47 skills sync | Projects `skills/` into `.claude/skills` and `.agents/skills` with checksums | Local edit to a generated copy; host lacking a feature | Host compatibility registry |
+| FEAT-45 catalogs | YAML registries seeded from `AK-CORE-CATALOG.md`; validator; report; render back to Markdown | Missing baseline skill ID; duplicate ID; unresolved reference; `APPROVED` without evidence | `agent-kit/catalogs/**`, schemas |
+| FEAT-47 skills sync | Projects `agent-kit/skills/` into `.claude/skills` and `.agents/skills` with checksums | Local edit to a generated copy; host lacking a feature | Host compatibility registry |
 | FEAT-48 recovery | Recovery report after interruption; conflict report on spec-vs-reality | Dirty tree with unknown changes; failed migration | `AK-CORE.md` Part 25 |
 | FEAT-49 proxy adapter | Caddy or Nginx config from one definition | WebSocket upgrade; CloudPanel-managed vhosts | `ak.modules.yaml` `infra.proxy` |
 

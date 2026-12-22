@@ -6,7 +6,7 @@
 | Version | `2.0.0` |
 | Date | 3 December 2026 |
 | Owner | Eng. Abdullah Khaled |
-| Status | `SPECIFICATION` — prompts are `PLANNED` until generated into `prompts/` and evaluated |
+| Status | `SPECIFICATION` — prompts are `PLANNED` until generated into `agent-kit/prompts/` and evaluated |
 | Owns | Operational prompts: `MP-*` (building AK-Core) and `P00`–`P44` (projects built on AK-Core) |
 | Rules | `AK-CORE.md` Part 27 — prompts reference canonical rules and never restate them in conflicting form |
 | Use with | Claude Code (Linux, VS Code) in the folder that holds the nine AK-Core files |
@@ -28,7 +28,7 @@
 2. Clone the repository. The nine canonical documents are at the places that `AK-CORE.md` 3.1 names: `README.md` in the root, and in `docs/spec/`: the index `AK-CORE.md` (its Parts are in `docs/spec/core/`), `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`.
 3. Open the folder in VS Code, start Claude Code, and paste **everything inside the MP-ORCH box** (Part B) as your first message.
 4. The same prompt resumes work in any later session (or type `/ak` once that skill exists). Claude Code reads its state files and continues from where it stopped.
-5. Project prompts (Part E) are generated into `prompts/<ID>-<NAME>.md`: P21 in AK3 (T3.6, needed by the review adapter), the rest in AK4 (T5.6); they are copied into every project; in a project, `/ak` selects them by workflow state.
+5. Project prompts (Part E) are generated into `agent-kit/prompts/<ID>-<NAME>.md`: P21 in AK3 (T3.6, needed by the review adapter), the rest in AK4 (T5.6); they are copied into every project; in a project, `/ak` selects them by workflow state.
 
 ---
 
@@ -55,7 +55,7 @@ SOURCE OF TRUTH (read through subagents, never load everything into one context;
 - AK-CORE-CATALOG.md .................. skills (36 workflow, 266 specialist), tools, plugins, MCP, agents, hosts
 - AK-Core-Master-Implementation-Plan.md pre-stage AK-PREP, stages AK0–AK9, weeks 0–24, tasks T<week>.<n>, gates, milestones
 Precedence and ownership: AK-CORE.md Part 0.2. Report any conflict as a CONFLICT record in
-ai/conflicts/ (schemas/conflict-report.schema.json), listed in ai/OPEN-QUESTIONS.md; never resolve a
+ai/conflicts/ (agent-kit/schemas/conflict-report.schema.json), listed in ai/OPEN-QUESTIONS.md; never resolve a
 conflict silently.
 
 FIRST: DECIDE WHERE WE ARE
@@ -294,7 +294,7 @@ previews, fix issues, and report.
 - **Stop / approval boundary:** Lists remaining questions; no UI/tech content
 
 ```text
-Author docs/02-business/BRS.md from templates/business/BRS.template.md (AK-CORE.md 5.4).
+Author docs/02-business/BRS.md from agent-kit/templates/business/BRS.template.md (AK-CORE.md 5.4).
 Inputs: ai/INTAKE.md, approved client proposal.
 - Business goals BG-* with KPIs (baseline, target, date, owner).
 - Stakeholders with RACI. As-is/to-be processes. Business rules BR-* with example and exception each.
@@ -313,7 +313,7 @@ Self-check against the 5.4 quality bar and list remaining questions at the end.
 - **Stop / approval boundary:** Every capability traced to BG
 
 ```text
-Author docs/03-product/PRD.md from templates/product/PRD.template.md (AK-CORE.md 5.5).
+Author docs/03-product/PRD.md from agent-kit/templates/product/PRD.template.md (AK-CORE.md 5.5).
 Inputs: BRS (approved), client proposal, ai/INTAKE.md.
 - Personas, JTBD, journeys JRN-* with failure paths, capability catalog CAP-* → FEAT-* with value to
   user and business, edge cases and controlling feature flag for each feature.
@@ -333,7 +333,7 @@ Trace every capability to BG-*. Self-check against 5.5.
 - **Stop / approval boundary:** Rejects own untestable statements
 
 ```text
-Author docs/04-requirements/SRS.md from templates/requirements/SRS.template.md (AK-CORE.md 5.6),
+Author docs/04-requirements/SRS.md from agent-kit/templates/requirements/SRS.template.md (AK-CORE.md 5.6),
 following ISO/IEC/IEEE 29148 characteristics and EARS syntax.
 Inputs: BRS, PRD.
 - FR-* per feature with EARS statement, rationale, trace up, priority, Given/When/Then acceptance,
@@ -354,7 +354,7 @@ Reject your own untestable statements and rewrite them. Report counts and covera
 - **Stop / approval boundary:** Versions researched today; no `latest`
 
 ```text
-Author docs/05-technical/TRD.md from templates/technical/TRD.template.md (AK-CORE.md 5.7),
+Author docs/05-technical/TRD.md from agent-kit/templates/technical/TRD.template.md (AK-CORE.md 5.7),
 arc42 structure with C4 diagrams in Mermaid.
 Inputs: BRS, PRD, SRS, AK-CORE.md Parts 8–13 and 16–22.
 - Decide enabled kernel modules and capability packs with justifying IDs (write ak.modules.yaml draft).
@@ -737,7 +737,7 @@ Review the diff/documents for: correctness, security (authz, injection, secrets,
 (transactions, idempotency, concurrency, migrations), API contract compliance, performance (N+1,
 unbounded queries), accessibility (UI), test adequacy (missing edge cases), and adherence to the
 project's AGENTS.md rules.
-Return JSON matching the provided schema (schemas/review-findings.schema.json): summary, and
+Return JSON matching the provided schema (agent-kit/schemas/review-findings.schema.json): summary, and
 findings[] with id, severity (blocker|major|minor|nit), file, line, title, evidence, recommendation,
 testToProve (a test that would fail today) and confidence (confirmed|likely|uncertain). Use null for
 file, line or testToProve when they do not apply. Put open questions into summary, not into findings.
@@ -893,7 +893,7 @@ Review docs/07-data/* and the migrations for: normalization and ownership, const
 tenant_id on tenant-scoped tables and index order, translations tables, soft-delete justification and partial unique indexes,
 the "what will change" checklist (AK-CORE.md 12.4), access patterns each served by an index (EXPLAIN on ×100 data),
 migration safety (down migrations, dangerous operations, locking), PII classification and encryption.
-Return JSON per schemas/review-findings.schema.json with testToProve for each blocker.
+Return JSON per agent-kit/schemas/review-findings.schema.json with testToProve for each blocker.
 ```
 
 ## P30 — Integration / Webhook
@@ -1056,7 +1056,7 @@ Performance review of <SCOPE>.
 - **When:** Before delegating a task or ending a session mid-task
 - **Role:** Orchestrator
 - **Inputs / sources:** Task context
-- **Outputs:** Handoff record (`schemas/handoff.schema.json`)
+- **Outputs:** Handoff record (`agent-kit/schemas/handoff.schema.json`)
 - **Gate:** —
 - **Stop / approval boundary:** Delegation is not done until results and evidence are checked
 
@@ -1080,7 +1080,7 @@ Analyze the request "<REQUEST>" against the approved scope.
 1. Classify: in scope (cite IDs) / clarification / new scope.
 2. For new scope: impact on time, cost, architecture, security, data, design, tests; dependencies; risks.
 3. Options: defer, swap with an existing item, add with new date, reject.
-4. Record as CR (schemas/change-request.schema.json) with status proposed; label backlog item scope:proposed. Present to owner.
+4. Record as CR (agent-kit/schemas/change-request.schema.json) with status proposed; label backlog item scope:proposed. Present to owner.
 ```
 
 ## P41 — Release Readiness

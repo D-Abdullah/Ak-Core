@@ -8,7 +8,7 @@
 | Owner | Eng. Abdullah Khaled |
 | Status | `SPECIFICATION` — every entry is `PLANNED` (skills) or `PROPOSED`/`TRIAL`/`REJECTED`/`DEFERRED` (tools) until evidence exists |
 | Authority | Owns the **content** of every registry (skill IDs, tool entries, agent roles, host adapters). `AK-CORE.md` owns the **rules** that govern them (Part 24, Part 26). |
-| Machine form | Seeded in AK3 into `catalogs/**/*.yaml` by `tooling/validators/catalog-import`; from then on the YAML is the editable source and this file is regenerated from it (`pnpm ak catalog:render`). Until AK3 passes, this file is authoritative. |
+| Machine form | Seeded in AK3 into `agent-kit/catalogs/**/*.yaml` by `tooling/validators/catalog-import`; from then on the YAML is the editable source and this file is regenerated from it (`pnpm ak catalog:render`). Until AK3 passes, this file is authoritative. |
 | Source preserved | `AK-CORE-MASTER-BLUEPRINT-AR-FINAL-DEFINITIVE.md` Part 11 (skill taxonomy A–T), Part 10 (agent roles, handoff), Part 11 tool registry, Part 8 design tools, Part 22 tooling library |
 | Related | `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`, `README.md` |
 
@@ -38,16 +38,16 @@
 
 | Kind | What it is | Grants permission by itself? | Registry |
 |---|---|---|---|
-| Workflow skill | AK-Core lifecycle skill (`ak-*`) that decides *what happens next, under which gate, producing which output* | No | `catalogs/skills/workflow-skills.yaml` |
-| Specialist skill | Domain expertise (Angular, PostgreSQL, security…) loaded on demand | No (Claude Code `allowed-tools` frontmatter can pre-approve tools — forbidden in AK-Core skills unless the registry entry says so) | `catalogs/skills/specialist-skills.yaml` |
-| External skill | A third-party `SKILL.md` evaluated for adoption | No | `catalogs/skills/external-skill-sources.yaml` |
-| Plugin | A Claude Code distribution package that may bundle skills, agents, hooks, MCP servers, LSP servers, commands | Through its parts | `catalogs/tooling/plugins.yaml` |
-| MCP server | A process/endpoint exposing tools/resources over Model Context Protocol | Only what its credentials allow | `catalogs/tooling/mcp-servers.yaml` |
-| CLI / engineering tool | A program run from a shell | User/OS permissions | `catalogs/tooling/cli-tools.yaml` |
-| Design tool | A design/creative product or library | n/a | `catalogs/tooling/design-tools.yaml` |
-| Agent role | A responsibility in the operating model | No | `catalogs/agents/role-catalog.yaml` |
-| Subagent | A concrete host definition (`.claude/agents/*.md`) implementing one or more roles | Its declared tools | `catalogs/agents/subagents.yaml` |
-| Host adapter | How a canonical artifact is projected into one AI host | n/a | `catalogs/skills/host-compatibility.yaml` |
+| Workflow skill | AK-Core lifecycle skill (`ak-*`) that decides *what happens next, under which gate, producing which output* | No | `agent-kit/catalogs/skills/workflow-skills.yaml` |
+| Specialist skill | Domain expertise (Angular, PostgreSQL, security…) loaded on demand | No (Claude Code `allowed-tools` frontmatter can pre-approve tools — forbidden in AK-Core skills unless the registry entry says so) | `agent-kit/catalogs/skills/specialist-skills.yaml` |
+| External skill | A third-party `SKILL.md` evaluated for adoption | No | `agent-kit/catalogs/skills/external-skill-sources.yaml` |
+| Plugin | A Claude Code distribution package that may bundle skills, agents, hooks, MCP servers, LSP servers, commands | Through its parts | `agent-kit/catalogs/tooling/plugins.yaml` |
+| MCP server | A process/endpoint exposing tools/resources over Model Context Protocol | Only what its credentials allow | `agent-kit/catalogs/tooling/mcp-servers.yaml` |
+| CLI / engineering tool | A program run from a shell | User/OS permissions | `agent-kit/catalogs/tooling/cli-tools.yaml` |
+| Design tool | A design/creative product or library | n/a | `agent-kit/catalogs/tooling/design-tools.yaml` |
+| Agent role | A responsibility in the operating model | No | `agent-kit/catalogs/agents/role-catalog.yaml` |
+| Subagent | A concrete host definition (`.claude/agents/*.md`) implementing one or more roles | Its declared tools | `agent-kit/catalogs/agents/subagents.yaml` |
+| Host adapter | How a canonical artifact is projected into one AI host | n/a | `agent-kit/catalogs/skills/host-compatibility.yaml` |
 
 A product with several parts (Graphify, Caveman, AutoJev/Jev, 21st.dev) gets **one record per part** (CLI, skill, plugin, MCP), linked by `family`.
 
@@ -72,7 +72,7 @@ Priority is **not** status: a P0 skill can be `PLANNED`; a P3 skill can be fully
 | P2 — Capability | 3D, WebRTC, GraphQL, AI/RAG, payments, commerce… | On demand: enabled with the capability or pack |
 | P3 — Experimental | Unproven technology | Isolated; never a production dependency without evaluation |
 
-## 1.4 Canonical skill record (schema `schemas/skill-registry.schema.json`)
+## 1.4 Canonical skill record (schema `agent-kit/schemas/skill-registry.schema.json`)
 
 ```yaml
 skill:
@@ -108,7 +108,7 @@ Rules: `dependsOn` must form a DAG (CI rejects cycles); every `conflictsWith` pa
 ## 1.5 Canonical source and host projection
 
 ```text
-skills/                                   # canonical, host-independent (Agent Skills format)
+agent-kit/skills/                                   # canonical, host-independent (Agent Skills format)
 ├── workflow/<ak-*>/SKILL.md (+ references/ templates/ scripts/ evals/ CHANGELOG.md)
 ├── specialist/<A-…>/<skill-id>/SKILL.md
 └── shared/{references,templates,scripts,evals}/
@@ -214,7 +214,7 @@ Invocation rule: side-effect skills (deploy, release, sync) carry `disable-model
 | 35 | `ak-sync` | project maintenance | **owner only** | P43 | SYNC | ak-sync branch, changelog review | dependency-management, change-control | release-manager | PROPOSED |
 | 36 | `ak-incident` | INCIDENT (side) | model | P22, P42 | — | incident record, postmortem | incident-command-and-response, rollback-and-recovery | test-engineer | PROPOSED |
 
-Every workflow skill file contains: invocation, trigger description (when / when not), inputs and source documents, preconditions (current state + passed gates), steps, required tools and subagents, outputs, acceptance criteria, verification and evidence, gate relationship, approvals, failure and recovery behavior, permissions and prohibited actions, positive/negative trigger evals. Template: `skills/shared/templates/WORKFLOW-SKILL.template.md` (AK2).
+Every workflow skill file contains: invocation, trigger description (when / when not), inputs and source documents, preconditions (current state + passed gates), steps, required tools and subagents, outputs, acceptance criteria, verification and evidence, gate relationship, approvals, failure and recovery behavior, permissions and prohibited actions, positive/negative trigger evals. Template: `agent-kit/skills/shared/templates/WORKFLOW-SKILL.template.md` (AK2).
 
 ---
 
@@ -681,7 +681,7 @@ Ownership rule: AK-Core owns its critical workflow and governance skills. Extern
 | ext-anthropic-skills | Anthropic Agent Skills | <https://github.com/anthropics/skills> | Skill repo | PARTIALLY_VERIFIED | ADAPT (per skill) | Known: `frontend-design`, `brand-guidelines`, `theme-factory`, `canvas-design`; full inventory at AK3. |
 | ext-vercel-agent-skills | Vercel Agent Skills | <https://github.com/vercel-labs/agent-skills> | Skill repo | UNVERIFIED (contents) | REFERENCE_ONLY | Mostly React/Next.js; rules are not transferred to Angular without validation. |
 | ext-vercel-skills-cli | Vercel `skills` CLI | <https://github.com/vercel-labs/skills> | CLI | VERIFIED (npm `skills` README lists Claude Code, Codex, Cursor, OpenCode and 50+ agents) | TRIAL (installer only, pinned) | Useful for installing reviewed skills into `.claude/skills` / `.agents/skills`; never installs unreviewed sources. |
-| ext-agentskills-spec | Agent Skills specification | <https://agentskills.io/> | Standard | VERIFIED (open standard; donated to the Agentic AI Foundation; `name` + `description` required) | ADOPT (format) | Canonical skill format for `skills/`. |
+| ext-agentskills-spec | Agent Skills specification | <https://agentskills.io/> | Standard | VERIFIED (open standard; donated to the Agentic AI Foundation; `name` + `description` required) | ADOPT (format) | Canonical skill format for `agent-kit/skills/`. |
 | ext-juliusbrussee-skills | JuliusBrussee skills | <https://github.com/JuliusBrussee/skills> | Skill repo | UNVERIFIED (individual files) | TRIAL (per skill) | See 6.2. |
 | ext-caveman | Caveman | <https://github.com/JuliusBrussee/caveman> | Plugin + skills + optional MCP proxy | PARTIALLY_VERIFIED (install via plugin marketplace; project states zero telemetry) | TRIAL (restricted use) | Internal agent chatter only; never client text, phase summaries, security findings or evidence. The previously documented `caveman telemetry off` / `caveman off routing` commands are UNVERIFIED — remove from setup unless confirmed. |
 | ext-ponytail | Ponytail | <https://github.com/DietrichGebert/ponytail> | Plugin + skills | VERIFIED (commands `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`, `/ponytail-help`; MIT) | TRIAL | Over-engineering review only; never a reason to remove validation, tests, security, accessibility or data-integrity code. Its review covers complexity; correctness/security stay with `ak-review`. |
@@ -765,7 +765,7 @@ Retire an entry in the repository: delete the source, its line in `tooling/agent
 
 # Part 8 — MCP Server Registry
 
-Defaults: least privilege, read-only, repository-scoped tokens, known egress, pinned versions (never `@latest`), no secret values in `.mcp.json` (environment references only), local/staging only for data, explicit human approval for any write, deploy or destructive tool. Tool schemas are read from the live server at AK3 and stored in `catalogs/tooling/mcp-servers/<id>.tools.json`; this table records the intended scope.
+Defaults: least privilege, read-only, repository-scoped tokens, known egress, pinned versions (never `@latest`), no secret values in `.mcp.json` (environment references only), local/staging only for data, explicit human approval for any write, deploy or destructive tool. Tool schemas are read from the live server at AK3 and stored in `agent-kit/catalogs/tooling/mcp-servers/<id>.tools.json`; this table records the intended scope.
 
 | ID | Server | Publisher / source | Transport | Intended tools / scope | Auth & secrets | Data egress | Write capability allowed | Initial status | Removal |
 |---|---|---|---|---|---|---|---|---|---|
@@ -791,7 +791,7 @@ Product MCP server (a capability pack for products built on AK-Core) is a separa
 
 # Part 9 — CLI and Engineering Tool Registry
 
-Every tool: exact version pinned in its `catalogs/tooling/*.yaml` entry (`version` field) at AK1; `ak doctor` runs the verification command; removal is the inverse of install. Telemetry is disabled where the tool allows it.
+Every tool: exact version pinned in its `agent-kit/catalogs/tooling/*.yaml` entry (`version` field) at AK1; `ak doctor` runs the verification command; removal is the inverse of install. Telemetry is disabled where the tool allows it.
 
 | ID | Role | Install | Verify | Vendor dependency | Data exposure | Credentials / permissions | Initial status |
 |---|---|---|---|---|---|---|---|
@@ -915,7 +915,7 @@ Not every role becomes a subagent: several are skills run by the Orchestrator; o
 | R19 | Release Manager | Release records, go/no-go, rollback plan | Subagent `release-manager` | Release metadata; CI trigger | No deploy without owner approval |
 | R20 | Owner (human) | Decisions, approvals, taste, credentials | Eng. Abdullah Khaled | All via approval records | Sole approver of human gates |
 
-## 11.2 Subagents (`.claude/agents/*.md`, generated from `catalogs/agents/subagents.yaml`)
+## 11.2 Subagents (`.claude/agents/*.md`, generated from `agent-kit/catalogs/agents/subagents.yaml`)
 
 | Subagent | Roles | Tools allowed | Tools forbidden | Model guidance | Isolation | Trigger | Output / handoff | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -936,7 +936,7 @@ Not every role becomes a subagent: several are skills run by the Orchestrator; o
 | `ds-tech-auditor` | none (technical audit of a design system) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | inherit | none; builds and QA run in a scratch copy | "use proactively" when a design system, its tokens, cards, platform kits or QA runner change, or before its release | findings in the `independent-reviewer` format and the commands that ran | IMPLEMENTED (project scope; source `tooling/claude/project/agents/ds-tech-auditor.md`, `e73400d`) |
 | `ds-design-auditor` | none (visual and UX audit of a design system) | Read, Grep, Glob, Bash | Edit, Write, NotebookEdit | inherit | none; screenshots in a scratch copy | "use proactively" with `ds-tech-auditor` before a design-system release or after component changes | findings in the `independent-reviewer` format | IMPLEMENTED (project scope; source `tooling/claude/project/agents/ds-design-auditor.md`, `e73400d`) |
 
-The last five rows come from the agent setup of AK-PREP and are in use. Their source is the file named in each row until plan task T4.4 creates `catalogs/agents/subagents.yaml`; from then on that file is the only source (`AK-CORE.md` 24.6); "user scope" means `~/.claude/agents/`, not `.claude/agents/`.
+The last five rows come from the agent setup of AK-PREP and are in use. Their source is the file named in each row until plan task T4.4 creates `agent-kit/catalogs/agents/subagents.yaml`; from then on that file is the only source (`AK-CORE.md` 24.6); "user scope" means `~/.claude/agents/`, not `.claude/agents/`.
 
 Combined subagent descriptions stay under 3,000 tokens (NFR context budget).
 
@@ -951,7 +951,7 @@ Combined subagent descriptions stay under 3,000 tokens (NFR context budget).
 | Release manager | yes | release metadata | yes | migration pipeline only | triggers CI after approval | CI-scoped tokens only, never visible |
 | Owner | yes | yes | yes | per runbook | approves (Claude Code + GitHub Environment) | via secret manager |
 
-## 11.4 Handoff contract (schema `schemas/handoff.schema.json`)
+## 11.4 Handoff contract (schema `agent-kit/schemas/handoff.schema.json`)
 
 ```yaml
 task_id: T6.3
@@ -990,21 +990,21 @@ Do not assume identical support across hosts. Each adapter is verified at AK3 an
 | Claude (claude.ai) | Project instructions | n/a (Claude skills) | n/a | n/a | n/a | connectors | n/a | Discovery, documents, Claude Design |
 | ChatGPT app | n/a | n/a | n/a | n/a | n/a | n/a | n/a | Owner's ad-hoc second opinion only; not programmatic |
 
-Sync rule: canonical `skills/` and `AGENTS.md` are the only hand-edited sources; `ak skills:sync` projects them; CI checks checksums; `ak sync` reports conflicts instead of overwriting local edits.
+Sync rule: canonical `agent-kit/skills/` and `AGENTS.md` are the only hand-edited sources; `ak skills:sync` projects them; CI checks checksums; `ak sync` reports conflicts instead of overwriting local edits.
 
 ---
 
 # Part 13 — Machine-Readable Registry Layout and Validation
 
 ```text
-catalogs/
+agent-kit/catalogs/
 ├── skills/{workflow-skills.yaml, specialist-skills.yaml, external-skill-sources.yaml, host-compatibility.yaml}
 ├── agents/{role-catalog.yaml, subagents.yaml, handoff-contracts.yaml}
 └── tooling/{plugins.yaml, mcp-servers.yaml, mcp-servers/<id>.tools.json, cli-tools.yaml, design-tools.yaml, integration-dependencies.yaml}
-schemas/{skill-registry, tool-registry, agent-registry, handoff}.schema.json
+agent-kit/schemas/{skill-registry, tool-registry, agent-registry, handoff}.schema.json
 ```
 
-`tooling/validators/catalog-validate` (CI, every PR) fails when: an ID is duplicated across any registry; a status value is outside its vocabulary; a reference (skill → tool, workflow → specialist, subagent → role) does not resolve; `dependsOn` has a cycle; a tool lacks version/provenance/removal; an entry is `APPROVED` without `verification_evidence`; a specialist ID from the 266-ID baseline (`catalogs/skills/baseline-266.txt`, checksum-locked) is missing without an alias or `REMOVED_WITH_APPROVAL` record; an MCP entry contains a literal secret or `@latest`.
+`tooling/validators/catalog-validate` (CI, every PR) fails when: an ID is duplicated across any registry; a status value is outside its vocabulary; a reference (skill → tool, workflow → specialist, subagent → role) does not resolve; `dependsOn` has a cycle; a tool lacks version/provenance/removal; an entry is `APPROVED` without `verification_evidence`; a specialist ID from the 266-ID baseline (`agent-kit/catalogs/skills/baseline-266.txt`, checksum-locked) is missing without an alias or `REMOVED_WITH_APPROVAL` record; an MCP entry contains a literal secret or `@latest`.
 
 Completeness report produced by `pnpm ak catalog:report`: counts per registry, per status, per priority, per domain; orphaned references; entries due for re-verification (`last_verified_at` older than 90 days).
 

@@ -12,7 +12,7 @@ VERSION="$(field VERSION)"; STATUS="$(field RELEASE_STATUS)"
 PENDING='IMPLEMENTED, release candidate, pending owner approval (D-07)'
 [[ "$STATUS" == "$PENDING" || "$STATUS" =~ ^APPROVED\ by\ the\ owner\ [0-9]{4}-[0-9]{2}-[0-9]{2}\ \(PD-[0-9]{3}\)$ ]] || { echo "RELEASE_STATUS in $D/source/model.ts is missing, doubled or not a known status" >&2; exit 2; }
 OUT="$(realpath -m -- "${1:?round dir}")" && mkdir -p "$OUT/codex" || exit 2
-export AK_REVIEW_PROMPT=prompts/ds-audit-ak-default.md AK_REVIEWS_DIR="$OUT/codex" AK_CODEX_TIMEOUT="${AK_CODEX_TIMEOUT:-2400}"
+export AK_REVIEW_PROMPT=agent-kit/prompts/ds-audit-ak-default.md AK_REVIEWS_DIR="$OUT/codex" AK_CODEX_TIMEOUT="${AK_CODEX_TIMEOUT:-2400}"
 part() { local name="$1"; shift
   tooling/agents/run-codex-review.sh path "AK Default $VERSION ($STATUS), commit $(git rev-parse --short HEAD), audit part $name" "$@" > "$OUT/codex/$name.out" 2> "$OUT/codex/$name.err"
   echo "$name exit=$? $(tail -1 "$OUT/codex/$name.err")" | tee -a "$OUT/codex/SUMMARY.txt"; }

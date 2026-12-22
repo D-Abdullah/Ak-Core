@@ -263,7 +263,7 @@ Since version 3.0.0 the remaining AK-PREP work is organised as phases (A0–A3 i
 | T2.1 | ADR-0001…0021 from TRD §4 with weighted matrices where > 2 options | CC/architect | `docs/adr/` | Codex review no blockers |
 | T2.2 | C4 diagrams (Mermaid) and arc42 skeleton for AK-Core | CC/architect | `docs/architecture/` | Diagrams render |
 | T2.3 | Threat models: engineering agents & MCP (`AK-CORE.md` 19.9; includes the threat note on Context7 from ES.1, if there is one), supply chain, design-export intake | CC/security-reviewer | `docs/security/` | Codex review |
-| T2.4 | JSON Schemas (Appendix A list, 16) + fixtures | CC/subagent, or CX through `tooling/agents/run-codex-task.sh` (built in AK-PREP PREP-06; worktree, never merges) | `schemas/` | Valid/invalid fixtures behave (DR-01…09); independent review through `tooling/agents/run-codex-review.sh` |
+| T2.4 | JSON Schemas (Appendix A list, 16) + fixtures | CC/subagent, or CX through `tooling/agents/run-codex-task.sh` (built in AK-PREP PREP-06; worktree, never merges) | `agent-kit/schemas/` | Valid/invalid fixtures behave (DR-01…09); independent review through `tooling/agents/run-codex-review.sh` |
 | T2.5 | Gate definitions incl. two-track rules | CC drafts, OW applies (`governance/` is a protected path) | `governance/gates/` | Parse; FR-028 cases listed |
 
 ### AK3 — Repository, Tooling, AI and CI Bootstrap (weeks 3–4)
@@ -288,14 +288,14 @@ Since version 3.0.0 the remaining AK-PREP work is organised as phases (A0–A3 i
 | T3.3 | Verify and harden the hooks installed in AK-PREP (`guard-bash`, `guard-paths`, `session-start`, `stop-progress`, `checkpoint`, `format-and-check`) and their tests; add what is missing | CC drafts, OW applies (`.claude/hooks/` is a protected path) | `.claude/hooks/` | FR-161…165; ACC-07 |
 | T3.4 | CI `pr.yml`: install, lint, typecheck, unit, Semgrep, gitleaks, audit, Trivy, catalog/registry checks; Actions pinned by SHA; Renovate | CC drafts, OW applies (`.github/workflows/` is a protected path) | Workflows | FR-027, FR-180, FR-182 |
 | T3.5 | Supply chain on a sample image: Syft SBOM, cosign keyless signature, provenance attestation (deploy-time verification follows in T22.2) | CC drafts, OW applies (protected path) | Workflow jobs | FR-181 |
-| T3.6 | Generate `prompts/21-INDEPENDENT-REVIEW.md` from the Master Prompt; verify and harden the Codex adapters built in AK-PREP (`run-codex-review.sh` diff and path modes, mktemp, delimited data, read-only sandbox; `run-codex-task.sh`; findings schema; profiles in `tooling/codex/`); second-reviewer rule for high-risk diffs | CC | `tooling/agents/`, `prompts/` | ACC-08; FR-166 |
+| T3.6 | Generate `agent-kit/prompts/21-INDEPENDENT-REVIEW.md` from the Master Prompt; verify and harden the Codex adapters built in AK-PREP (`run-codex-review.sh` diff and path modes, mktemp, delimited data, read-only sandbox; `run-codex-task.sh`; findings schema; profiles in `tooling/codex/`); second-reviewer rule for high-risk diffs | CC | `tooling/agents/`, `agent-kit/prompts/` | ACC-08; FR-166 |
 | T3.7 | Grok Build enablement ADR (owner decision D-12; decision D6): verify CLI name, flags, plan and data policy from official sources (the rename date and the CLI `grok` are ASSUMPTIONS until then, CR-014); the ADR enables the adapter or keeps it disabled; `run-grok-task.sh` stays disabled until the ADR is accepted | CC/architect + OW | ADR in `docs/adr/`; `tooling/agents/README.md` | Owner decision recorded; Codex review without blockers |
 | T4.1 | CLI core: `doctor` (+ `--write-mcp`), `state` (+ `--recover`), `gate`, `approve` | CC/backend-builder | `tooling/ak-cli` | FR-007, 008, 009, 012, 015, 016; ACC-18 |
 | T4.2 | Gate engine + `ak evidence add` (sole evidence writer; imports `ai/evidence-staging/` from AK0–AK3 and `ai/prep/evidence/` with `ai/prep/EVIDENCE.md` from AK-PREP, keeping original timestamps and checksums) + PROGRESS updater with two-track rules | CC/backend-builder | Gate engine, CLI | FR-012, FR-028, FR-029; ACC-16 |
 | T4.3 | Validators: schemas, traceability, forbidden words, drift framework | CX | `tooling/validators` | FR-021; seeded orphans fail |
-| T4.4 | Catalog import from `AK-CORE-CATALOG.md` → `catalogs/**`; `baseline-266.txt`; `catalog:validate/report/render`; registry pin check | CX | `catalogs/`, validator | FR-014, 170, 171; ACC-14, ACC-15 |
-| T4.5 | `skills/` scaffolding; `ak skills:sync` (Claude + Codex projections, manifest, `--check`) | CC | Sync tool | FR-013; ACC-13 |
-| T4.6 | P0 workflow skills `ak`, `ak-review`, `ak-decision`, `ak-backlog` with trigger evals: full edition, from the early edition of ES.2 where one was accepted, moved to the canonical folder and projected by T4.5 | CC | `skills/workflow/` | Evals behave |
+| T4.4 | Catalog import from `AK-CORE-CATALOG.md` → `agent-kit/catalogs/**`; `baseline-266.txt`; `catalog:validate/report/render`; registry pin check | CX | `agent-kit/catalogs/`, validator | FR-014, 170, 171; ACC-14, ACC-15 |
+| T4.5 | `agent-kit/skills/` scaffolding; `ak skills:sync` (Claude + Codex projections, manifest, `--check`) | CC | Sync tool | FR-013; ACC-13 |
+| T4.6 | P0 workflow skills `ak`, `ak-review`, `ak-decision`, `ak-backlog` with trigger evals: full edition, from the early edition of ES.2 where one was accepted, moved to the canonical folder and projected by T4.5 | CC | `agent-kit/skills/workflow/` | Evals behave |
 | T4.7 | Owner-only `ak approve` (TTY, dedicated approval key separate from commit signing, `governance/approvers.allowed_signers`) + CI check of record signatures; `CODEOWNERS` + branch protection for guardrail paths; guardrail self-protection tests (settings, hooks, approvals, evidence paths) | CC + OW | CLI, CI job | FR-012, FR-162; ACC-07 |
 | T4.8 | MCP stage 1 (GitHub read-only, Playwright pinned, Serena) + context stage 1 (TS LSP plugin; Context7: taken over only if ES.1 passed and the running version is the one that ES.1 checked; in every other case, also when it is still installed, all ten adoption checks run here. Its dependencies are locked at the latest here and the running server is shown to use the lock, or it is switched off); registry entries `TRIAL` | OW + CC | `.mcp.json` rendered, registry | `claude mcp list` connected; FR-171, FR-172 |
 | T4.9 | AK-Core `ai/` state files and GitHub Project board; backlog for weeks 5–9 | CC | Board, `ai/TODO.md` | FR-024; items Ready |
@@ -323,7 +323,7 @@ Since version 3.0.0 the remaining AK-PREP work is organised as phases (A0–A3 i
 | T5.3 | OpenAPI pipeline: generation, Spectral ruleset, oasdiff, Swagger UI, Postman + Newman | CC | `docs/08-api/` | FR-102…104; ACC-05 |
 | T5.4 | Idempotency + ETag support | CX | platform lib | FR-107 |
 | T5.5 | Local Compose: postgres 18, valkey, mailpit, minio | CC | `infra/docker/compose.local.yml` | Healthy |
-| T5.6 | Templates (Part 5, Appendix D, skill templates) and the remaining prompt files (all except P21) generated from the Master Prompt | CC/doc-keeper | `templates/`, `prompts/` | FR-020; lint; prompt-refs validator |
+| T5.6 | Templates (Part 5, Appendix D, skill templates) and the remaining prompt files (all except P21) generated from the Master Prompt | CC/doc-keeper | `agent-kit/templates/`, `agent-kit/prompts/` | FR-020; lint; prompt-refs validator |
 | T5.7 | Doc builder (HTML → Playwright PDF; `docx` → DOCX; checks) | CC/backend-builder | `tooling/doc-builder` | FR-022/023 golden files |
 | T6.1 | Data model + freeze record for the cross-cutting core K07, K13, K14, K18 (ERD, dictionary, access patterns) | CC/db-architect → CX | READMEs, migrations | Two reviews, zero blockers |
 | T6.2 | K13 Audit with hash chain | CX | module | FR-060 |
@@ -341,7 +341,7 @@ Since version 3.0.0 the remaining AK-PREP work is organised as phases (A0–A3 i
 | T9.1 | Data model + freeze record K19, K20, K25; build K19 Console API, K20 Health, K25 Preferences (channel preferences stored without K11; K17 consent link only when enabled) | CC/db-architect → CC/backend-builder | modules | FR-063…065 |
 | T9.2 | `nx-ak` generators (module, entity, page, skill, adr, rfc, prune, rename) | CC | `tooling/nx-ak` | FR-011 |
 | T9.3 | `ak init`, `ak enable`, `ak disable` (core protection, data decision) | CC | CLI | FR-002…006, 017, 018; ACC-01, ACC-02, ACC-17 |
-| T9.4 | Workflow skills `ak-bootstrap`, `ak-data-model`, `ak-backend-module`, `ak-api-contract`, `ak-verify-backend`; subagents `architect`, `db-architect`, `backend-builder`, `test-engineer`, `security-reviewer` | CC | `skills/`, `.claude/agents/` | Trigger evals |
+| T9.4 | Workflow skills `ak-bootstrap`, `ak-data-model`, `ak-backend-module`, `ak-api-contract`, `ak-verify-backend`; subagents `architect`, `db-architect`, `backend-builder`, `test-engineer`, `security-reviewer` | CC | `agent-kit/skills/`, `.claude/agents/` | Trigger evals |
 | T9.5 | R1 verification on sandbox core backend (tests, coverage, OpenAPI lint, Newman, scans, authz matrix, k6 smoke) + Codex review of R1 diff + release `v0.1.0` | CC/test-engineer, CX, release-manager | Evidence, release | FR-184; `AK-KERNEL-CORE` |
 
 ### AK5 — Backend, Data and API Verification (weeks 10–14) → R2
@@ -433,7 +433,7 @@ Lane-B early start allowed from week 14 for T15.1–T15.3, after the last data f
 | T19.3 | Web auth flows wired to K01 via generated client | CX | sandbox web/admin | E2E |
 | T20.1 | Admin pages for every kernel module | CC/frontend-builder ×2 + CX | `libs/kernel/web/admin-*` | FR-144 |
 | T20.2 | Mobile kit (primitives, tabs shell, auth, push, secure storage, inbox) | CC/frontend-builder | `libs/kernel/mobile/*` | FR-141; Maestro smoke |
-| T20.3 | Market profiles eg, sa, ae, eu, uk (sourced, dated, machine part) + `ak compliance` | CC (web research) → CX | `markets/` | FR-220/221 |
+| T20.3 | Market profiles eg, sa, ae, eu, uk (sourced, dated, machine part) + `ak compliance` | CC (web research) → CX | `agent-kit/markets/` | FR-220/221 |
 | T21.1 | Visual regression, Lighthouse CI, bundle budgets; wiring checklist on sandbox | CC/test-engineer | Evidence | FR-145; NFR-04 |
 | T21.2 | Context toolkit stage 2: install RTK, Graphify (after provenance check); measurement runs; registry decisions | OW + CC | `tooling/context/`, registry | FR-169 |
 | T21.3 | Remaining workflow skills + `doc-reviewer`/`perf-reviewer` subagents + skill evals in CI | CC | skills, evals | FR-168 |

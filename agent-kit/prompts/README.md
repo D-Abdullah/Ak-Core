@@ -1,4 +1,4 @@
-# `prompts/` — prompt files used by the tools
+# `agent-kit/prompts/` — prompt files used by the tools
 
 | | |
 |---|---|

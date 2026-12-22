@@ -7,9 +7,9 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
 |---|---|
 | `run-codex-review.sh` | Read-only review. `diff <base-ref> <scope>` or `path <scope> <file>...`. Output JSON in `ai/runs/`, copy in `ai/reviews/`. |
 | `run-codex-task.sh` | Scoped implementation in a new worktree on `agent/codex/<task-id>`; never commits, merges or pushes. |
-| `build-prompts.sh` | Generates `prompts/<nn>-<NAME>.md` from `AK-Core-Master-Prompt.md` (default P21). Generated files are not edited. |
+| `build-prompts.sh` | Generates `agent-kit/prompts/<nn>-<NAME>.md` from `AK-Core-Master-Prompt.md` (default P21). Generated files are not edited. |
 | `selftest/run-selftest.sh` | Self-test (a)–(d) with fixtures in `selftest/fixtures/`; evidence in `ai/prep/evidence/codex-selftest/`. |
-| `../../schemas/review-findings.schema.json` | The only findings schema (Appendix A.2). |
+| `../../agent-kit/schemas/review-findings.schema.json` | The only findings schema (Appendix A.2). |
 
 ## Verified environment (2026-12-06/07; version and model rows updated 2026-12-20)
 

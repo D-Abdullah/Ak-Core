@@ -1,4 +1,4 @@
-# `schemas/` — JSON Schemas
+# `agent-kit/schemas/` — JSON Schemas
 
 | | |
 |---|---|

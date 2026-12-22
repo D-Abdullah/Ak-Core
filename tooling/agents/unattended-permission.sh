@@ -35,6 +35,6 @@ same() { # same <path>... : the working-tree file is a regular file with the lau
 }
 read -r -a w <<< "$cmd"
 [[ "${w[0]:-}" == tooling/agents/run-codex-review.sh && ( "${w[1]:-}" == diff || "${w[1]:-}" == path ) ]] || exit 0
-same tooling/agents/run-codex-review.sh prompts/21-INDEPENDENT-REVIEW.md schemas/review-findings.schema.json || exit 0
+same tooling/agents/run-codex-review.sh agent-kit/prompts/21-INDEPENDENT-REVIEW.md agent-kit/schemas/review-findings.schema.json || exit 0
 ( cd "$HOME" && sha256sum -c --quiet --strict "$CX" >/dev/null 2>&1 ) || exit 0
 printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}\n'

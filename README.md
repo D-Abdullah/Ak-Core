@@ -65,7 +65,7 @@ Run as `pnpm ak <command>` once the CLI exists (stage AK3, weeks 3–4, and stag
 | `ak gate <GATE-ID>` | Run a gate's checks and write evidence | T4.2 |
 | `ak approve <GATE-ID>` | Record an owner approval (owner-only: terminal + dedicated approval key; agents cannot run it) | T4.7 |
 | `ak evidence add` | The only way to record evidence: runs or attaches, captures metadata, checksums | T4.2 |
-| `ak skills:sync [--check]` | Project `skills/` into Claude and Codex locations; detect drift | T4.5 |
+| `ak skills:sync [--check]` | Project `agent-kit/skills/` into Claude and Codex locations; detect drift | T4.5 |
 | `ak catalog:validate / :report / :render` | Validate registries (266 baseline skill IDs, pins, references) and render reports | T4.4 |
 | `ak init` | Create a new project from AK-Core | T9.3 |
 | `ak enable <id>` / `ak disable <id>` | Enable or disable gated modules and packs (core modules need an ADR) | T9.3 |

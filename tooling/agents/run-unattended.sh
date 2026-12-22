@@ -149,7 +149,7 @@ fi
 GUARD="$TMPV/unattended-guard.sh"; HOOK="$TMPV/unattended-permission.sh"; BLOBS="$TMPV/launch"
 git show "$LC:tooling/agents/unattended-guard.sh" > "$GUARD" && git show "$LC:tooling/agents/unattended-permission.sh" > "$HOOK" \
   && chmod 500 "$GUARD" "$HOOK" || refuse "cannot stage the run hooks"
-for p in tooling/agents/run-codex-review.sh prompts/21-INDEPENDENT-REVIEW.md schemas/review-findings.schema.json; do
+for p in tooling/agents/run-codex-review.sh agent-kit/prompts/21-INDEPENDENT-REVIEW.md agent-kit/schemas/review-findings.schema.json; do
   mkdir -p "$BLOBS/$(dirname "$p")" && git show "$LC:$p" > "$BLOBS/$p" || refuse "cannot extract $p from the launch commit"
 done
 CX="$TMPV/codex.sha256"

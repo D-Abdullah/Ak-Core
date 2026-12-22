@@ -47,7 +47,7 @@ In scope: everything in PRD releases R1, R2 and 1.0. Out of scope: capability pa
 - **Sandbox:** internal apps inside the AK-Core repository used only to test the kernel end to end; never delivered.
 - **Gate:** a named set of checks producing a gate record (`AK-CORE.md` Part 26). **Evidence record:** stored, reproducible result.
 - **Core module / gated module / pack:** `AK-CORE.md` Part 4.3, 8.2, 10.
-- **Registry:** a machine-readable catalog under `catalogs/` (`AK-CORE-CATALOG.md` Part 13).
+- **Registry:** a machine-readable catalog under `agent-kit/catalogs/` (`AK-CORE-CATALOG.md` Part 13).
 
 ### 1.4 Conventions
 
@@ -87,14 +87,14 @@ BRS CON-01…CON-10 and AS-01…AS-07 apply. No API keys are required for AK-Cor
 | FR-004 | If `ak init` is run on an initialized project, then the CLI shall refuse to overwrite files unless `--force` is given and shall list what would change (`--dry-run` is the default for re-runs). | FEAT-11 | Must@R1 | T |
 | FR-005 | When the owner runs `ak enable <id>` or `ak disable <id>`, the CLI shall update `ak.modules.yaml`, verify dependencies, run the module generator, and create a change record. | FEAT-12 | Must@R1 | T |
 | FR-006 | If a module to be disabled owns tables containing data, then the CLI shall refuse until a data decision (keep tables / migrate / drop with backup) is recorded. | FEAT-12 | Must@R1 | T |
-| FR-007 | When the owner runs `ak doctor`, the CLI shall check every required binary and version (Node, pnpm, Docker, Compose, gh, Claude Code, Codex CLI, typescript-language-server, uv, and every tool whose registry status is `TRIAL` or `APPROVED`) against `docs/COMPATIBILITY.md` (runtimes) and `catalogs/tooling/*.yaml` (tools) and print pass/fail with the exact fix for each failure. | FEAT-13 | Must@R1 | T |
+| FR-007 | When the owner runs `ak doctor`, the CLI shall check every required binary and version (Node, pnpm, Docker, Compose, gh, Claude Code, Codex CLI, typescript-language-server, uv, and every tool whose registry status is `TRIAL` or `APPROVED`) against `docs/COMPATIBILITY.md` (runtimes) and `agent-kit/catalogs/tooling/*.yaml` (tools) and print pass/fail with the exact fix for each failure. | FEAT-13 | Must@R1 | T |
 | FR-008 | When `ak doctor` finds a binary named `rtk` that is not the RTK token-reduction tool, it shall report the name clash (verified by `rtk gain`). | FEAT-13 | Should@1.0 | T |
-| FR-009 | When the owner runs `ak gate <GATE-ID>`, the CLI shall run the gate's configured checks, write the gate record (`schemas/gate-record.schema.json`) and evidence files, and exit non-zero on failure. | FEAT-14 | Must@R1 | T |
+| FR-009 | When the owner runs `ak gate <GATE-ID>`, the CLI shall run the gate's configured checks, write the gate record (`agent-kit/schemas/gate-record.schema.json`) and evidence files, and exit non-zero on failure. | FEAT-14 | Must@R1 | T |
 | FR-010 | When the owner runs `ak sync`, the CLI shall fetch the AK-Core upstream remote, show the changelog between the pinned version and the target, merge on branch `ak-sync/<version>`, report conflicts (including locally modified generated skills), and run `ak gate SYNC`. | FEAT-15, JRN-04 | Must@1.0 | T |
 | FR-011 | The CLI shall provide generators `ak g module`, `ak g entity`, `ak g page`, `ak g skill`, `ak g adr`, `ak g rfc`, each producing files that pass lint and tests immediately. | FEAT-16 | Must@R1 | T |
 | FR-012 | The CLI shall expose `ak state` (workflow state of both tracks, next task, pending approvals) and `ak approve <GATE-ID>` (record an approval record, refusing if the gate is not `passed`, if no interactive terminal is attached, or if the record is not signed with the dedicated approval key listed in `governance/approvers.allowed_signers`, which is separate from commit signing; CI verifies the record signature itself). `ak evidence add` shall be the only writer of evidence records (runs or attaches, captures metadata, checksums). | FEAT-14 | Must@R1 | T |
-| FR-013 | When `ak skills:sync` runs, the CLI shall project `skills/` into `.claude/skills/` and `.agents/skills/` for enabled hosts, write a checksum manifest, and with `--check` exit non-zero on any drift. | FEAT-47 | Must@R1 | T |
-| FR-014 | The CLI shall provide `ak catalog:validate`, `ak catalog:report` and `ak catalog:render` operating on `catalogs/**` (validation rules in `AK-CORE-CATALOG.md` Part 13). | FEAT-45 | Must@R1 | T |
+| FR-013 | When `ak skills:sync` runs, the CLI shall project `agent-kit/skills/` into `.claude/skills/` and `.agents/skills/` for enabled hosts, write a checksum manifest, and with `--check` exit non-zero on any drift. | FEAT-47 | Must@R1 | T |
+| FR-014 | The CLI shall provide `ak catalog:validate`, `ak catalog:report` and `ak catalog:render` operating on `agent-kit/catalogs/**` (validation rules in `AK-CORE-CATALOG.md` Part 13). | FEAT-45 | Must@R1 | T |
 | FR-015 | When `ak doctor --write-mcp` runs, the CLI shall render `.mcp.json` from the tool registry with pinned versions and environment-variable references only. | FEAT-13, FEAT-30 | Must@R1 | T |
 | FR-016 | When `ak state --recover` runs, the CLI shall inspect git status, diffs, worktrees, partially written files, migration state and latest evidence, and write `ai/recovery/<timestamp>.md` without modifying any other file. | FEAT-48, JRN-07 | Must@R1 | T |
 | FR-017 | Where an archetype is selected in `ak init`, the CLI shall pre-select its suggested gated modules and packs but enable each only after a justifying requirement ID is entered. | FEAT-11 | Should@1.0 | T |
@@ -218,7 +218,7 @@ Module-specific requirements (class: C = core, G = gated):
 | FR-167 | If an optional host adapter (Grok Build, formerly Cursor; OpenCode; Kilo) is not verified and approved by ADR, then the adapter shall stay disabled and its tasks shall be routed to Codex. | FEAT-31, decision D6 | Must@R1 | T |
 | FR-168 | Every skill shall have positive and negative trigger evals and task cases; CI shall run skill evals on any skill change (headless Claude Code when no API key is configured). | FEAT-33 | Should@1.0 | T |
 | FR-169 | The context-engineering toolkit shall be introduced in stages: stage 1 (AK3; Context7 earlier if CR-035 task ES.1 passes) `typescript-lsp`, Context7, Serena; stage 2 (AK7) RTK and Graphify with the measurement script comparing tokens, time, success and evidence completeness with and without each tool; Caveman restricted to internal output; AutoJev deferred. | FEAT-32, D7 | Must@1.0 | T |
-| FR-170 | The catalog validator shall fail CI when any of the 266 baseline specialist skill IDs (`catalogs/skills/baseline-266.txt`) is missing without an alias or `REMOVED_WITH_APPROVAL` record, when an ID is duplicated, when a reference does not resolve, or when `dependsOn` contains a cycle. | FEAT-45 | Must@R1 | T |
+| FR-170 | The catalog validator shall fail CI when any of the 266 baseline specialist skill IDs (`agent-kit/catalogs/skills/baseline-266.txt`) is missing without an alias or `REMOVED_WITH_APPROVAL` record, when an ID is duplicated, when a reference does not resolve, or when `dependsOn` contains a cycle. | FEAT-45 | Must@R1 | T |
 | FR-171 | The tool-registry check shall fail CI when any configuration contains `@latest`, an unpinned local MCP package, a remote MCP server whose current tool-schema hash differs from its reviewed snapshot, a literal secret value, or a tool marked `APPROVED` without verification evidence. | FEAT-45, BR-13 | Must@R1 | T |
 | FR-172 | The tool adoption workflow (P44) shall produce a registry entry with purpose, source, version, hosts, permissions, data access, egress, secrets handling, risk, cost, evaluation method, acceptance threshold, removal and fallback before status `TRIAL`. | FEAT-46, JRN-06 | Must@1.0 | I/T |
 
@@ -259,14 +259,14 @@ Module-specific requirements (class: C = core, G = gated):
 
 | ID | Data | Requirement |
 |---|---|---|
-| DR-01 | Gate records | JSON per `schemas/gate-record.schema.json`; append-only per run |
-| DR-02 | Progress | `ai/PROGRESS.json` per `schemas/progress.schema.json` (main + design track); validated by hooks |
-| DR-03 | Module registry | `ak.modules.yaml` per `schemas/ak-modules.schema.json` |
-| DR-04 | Page catalog | `PAGE-CATALOG.yaml` per `schemas/page-catalog.schema.json` (canonical `*Refs` fields, shared status enum) |
-| DR-05 | Tool and plugin registries | `catalogs/tooling/*.yaml` per `schemas/tool-registry.schema.json` |
+| DR-01 | Gate records | JSON per `agent-kit/schemas/gate-record.schema.json`; append-only per run |
+| DR-02 | Progress | `ai/PROGRESS.json` per `agent-kit/schemas/progress.schema.json` (main + design track); validated by hooks |
+| DR-03 | Module registry | `ak.modules.yaml` per `agent-kit/schemas/ak-modules.schema.json` |
+| DR-04 | Page catalog | `PAGE-CATALOG.yaml` per `agent-kit/schemas/page-catalog.schema.json` (canonical `*Refs` fields, shared status enum) |
+| DR-05 | Tool and plugin registries | `agent-kit/catalogs/tooling/*.yaml` per `agent-kit/schemas/tool-registry.schema.json` |
 | DR-06 | Kernel data | Conventions of `AK-CORE.md` Part 12.2 (UUIDv7, `tenant_id`, money minor units, `timestamptz`, translations tables) |
-| DR-07 | Skill registries | `catalogs/skills/*.yaml` per `schemas/skill-registry.schema.json`; `baseline-266.txt` checksum-locked |
-| DR-08 | Agent registries | `catalogs/agents/*.yaml` per `schemas/agent-registry.schema.json`; handoffs per `handoff.schema.json` |
+| DR-07 | Skill registries | `agent-kit/catalogs/skills/*.yaml` per `agent-kit/schemas/skill-registry.schema.json`; `baseline-266.txt` checksum-locked |
+| DR-08 | Agent registries | `agent-kit/catalogs/agents/*.yaml` per `agent-kit/schemas/agent-registry.schema.json`; handoffs per `handoff.schema.json` |
 | DR-09 | Evidence, approval, change, conflict, release records | Per their schemas (`AK-CORE.md` Appendix A); immutable once written (corrections are new records) |
 
 ## 5. External interface requirements
