@@ -24,7 +24,7 @@ Modal navigation panel for phones and tablets, from the inline start.
 | enter | Slide from inline start (left in LTR, right in RTL); reduced motion: no slide. |
 | nested section | Disclosure buttons with aria-expanded. |
 
-**Accessibility** — Role: dialog (modal) Keyboard: Focus to close button on open; Escape closes; focus returns to the menu button. A body with only links and buttons needs no tab stop of its own, because Tab reaches each of them; any other body that can scroll follows Dialog. Screen reader: "Menu, dialog".
+**Accessibility** — Role: dialog (modal) Keyboard: Focus to close button on open; Escape closes; focus returns to the menu button. A body in which Tab reaches all of the content, such as one with only enabled links and buttons, needs no tab stop of its own. Any other body that can scroll needs tabindex="0", for example one with text, with disabled buttons or with links that have tabindex="-1"; a nav element keeps its own role and name, any other body follows Dialog. Screen reader: "Menu, dialog".
 
 **Forced colours** — The current item is drawn in SelectedItem / SelectedItemText with its start bar.
 
