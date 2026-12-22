@@ -1,0 +1,159 @@
+# 2026-12-22T07:12:11Z node=v24.23.0 low-screen.mjs: the numbers of PRB-DS-266, here, at 66339d7 and in 1.0.0
+chromium 153.0.8010.12; 320 x 256 px. "box" is top to bottom and left to right; "last" is the last control
+.ak-menu as a popover, ltr, 100% text, this tree: {"box":"0 to 243, 0 to 330","scrolls":false,"last":"182 to 238"}
+.ak-menu as a popover, ltr, 100% text, 66339d7: {"box":"0 to 243, 0 to 330","scrolls":false,"last":"182 to 238"}
+.ak-menu as a popover, ltr, 100% text, 1.0.0: {"box":"0 to 243, 0 to 330","scrolls":false,"last":"182 to 238"}
+.ak-menu as a popover, ltr, 200% text, this tree: {"box":"0 to 300, 0 to 330","scrolls":false,"last":"239 to 295"}
+.ak-menu as a popover, ltr, 200% text, 66339d7: {"box":"0 to 300, 0 to 330","scrolls":false,"last":"239 to 295"}
+.ak-menu as a popover, ltr, 200% text, 1.0.0: {"box":"0 to 300, 0 to 330","scrolls":false,"last":"239 to 295"}
+.ak-menu as a popover, rtl, 100% text, this tree: {"box":"0 to 243, -10 to 320","scrolls":false,"last":"182 to 238"}
+.ak-menu as a popover, rtl, 100% text, 66339d7: {"box":"0 to 243, -10 to 320","scrolls":false,"last":"182 to 238"}
+.ak-menu as a popover, rtl, 100% text, 1.0.0: {"box":"0 to 243, -10 to 320","scrolls":false,"last":"182 to 238"}
+.ak-menu as a popover, rtl, 200% text, this tree: {"box":"0 to 327, -10 to 320","scrolls":false,"last":"266 to 322"}
+.ak-menu as a popover, rtl, 200% text, 66339d7: {"box":"0 to 327, -10 to 320","scrolls":false,"last":"266 to 322"}
+.ak-menu as a popover, rtl, 200% text, 1.0.0: {"box":"0 to 327, -10 to 320","scrolls":false,"last":"266 to 322"}
+.ak-listbox as a popover, ltr, 100% text, this tree: {"box":"0 to 178, 0 to 330","scrolls":false,"last":"117 to 173"}
+.ak-listbox as a popover, ltr, 100% text, 66339d7: {"box":"0 to 178, 0 to 330","scrolls":false,"last":"117 to 173"}
+.ak-listbox as a popover, ltr, 100% text, 1.0.0: {"box":"0 to 178, 0 to 330","scrolls":false,"last":"117 to 173"}
+.ak-listbox as a popover, ltr, 200% text, this tree: {"box":"0 to 346, 0 to 330","scrolls":true,"last":"215 to 341"}
+.ak-listbox as a popover, ltr, 200% text, 66339d7: {"box":"0 to 346, 0 to 330","scrolls":true,"last":"215 to 341"}
+.ak-listbox as a popover, ltr, 200% text, 1.0.0: {"box":"0 to 346, 0 to 330","scrolls":true,"last":"215 to 341"}
+.ak-listbox as a popover, rtl, 100% text, this tree: {"box":"0 to 178, -10 to 320","scrolls":false,"last":"117 to 173"}
+.ak-listbox as a popover, rtl, 100% text, 66339d7: {"box":"0 to 178, -10 to 320","scrolls":false,"last":"117 to 173"}
+.ak-listbox as a popover, rtl, 100% text, 1.0.0: {"box":"0 to 178, -10 to 320","scrolls":false,"last":"117 to 173"}
+.ak-listbox as a popover, rtl, 200% text, this tree: {"box":"0 to 325, -10 to 320","scrolls":false,"last":"215 to 320"}
+.ak-listbox as a popover, rtl, 200% text, 66339d7: {"box":"0 to 325, -10 to 320","scrolls":false,"last":"215 to 320"}
+.ak-listbox as a popover, rtl, 200% text, 1.0.0: {"box":"0 to 325, -10 to 320","scrolls":false,"last":"215 to 320"}
+.ak-popover as a popover, ltr, 100% text, this tree: {"box":"28 to 256, 8 to 288","scrolls":false,"last":"195 to 239"}
+.ak-popover as a popover, ltr, 100% text, 66339d7: {"box":"28 to 256, 8 to 288","scrolls":false,"last":"195 to 239"}
+.ak-popover as a popover, ltr, 100% text, 1.0.0: {"box":"28 to 256, 8 to 288","scrolls":false,"last":"195 to 239"}
+.ak-popover as a popover, ltr, 200% text, this tree: {"box":"8 to 340, 8 to 288","scrolls":false,"last":"279 to 323"}
+.ak-popover as a popover, ltr, 200% text, 66339d7: {"box":"8 to 340, 8 to 288","scrolls":false,"last":"279 to 323"}
+.ak-popover as a popover, ltr, 200% text, 1.0.0: {"box":"8 to 340, 8 to 288","scrolls":false,"last":"279 to 323"}
+.ak-popover as a popover, rtl, 100% text, this tree: {"box":"20 to 256, 32 to 312","scrolls":false,"last":"195 to 239"}
+.ak-popover as a popover, rtl, 100% text, 66339d7: {"box":"20 to 256, 32 to 312","scrolls":false,"last":"195 to 239"}
+.ak-popover as a popover, rtl, 100% text, 1.0.0: {"box":"20 to 256, 32 to 312","scrolls":false,"last":"195 to 239"}
+.ak-popover as a popover, rtl, 200% text, this tree: {"box":"8 to 440, 32 to 312","scrolls":false,"last":"379 to 423"}
+.ak-popover as a popover, rtl, 200% text, 66339d7: {"box":"8 to 440, 32 to 312","scrolls":false,"last":"379 to 423"}
+.ak-popover as a popover, rtl, 200% text, 1.0.0: {"box":"8 to 440, 32 to 312","scrolls":false,"last":"379 to 423"}
+.ak-filterpanel as a popover, ltr, 100% text, this tree: {"box":"8 to 335, 8 to 288","scrolls":false,"last":"274 to 318"}
+.ak-filterpanel as a popover, ltr, 100% text, 66339d7: {"box":"8 to 335, 8 to 288","scrolls":false,"last":"274 to 318"}
+.ak-filterpanel as a popover, ltr, 100% text, 1.0.0: {"box":"8 to 335, 8 to 288","scrolls":false,"last":"274 to 318"}
+.ak-filterpanel as a popover, ltr, 200% text, this tree: {"box":"8 to 415, 8 to 288","scrolls":false,"last":"354 to 398"}
+.ak-filterpanel as a popover, ltr, 200% text, 66339d7: {"box":"8 to 415, 8 to 288","scrolls":false,"last":"354 to 398"}
+.ak-filterpanel as a popover, ltr, 200% text, 1.0.0: {"box":"8 to 415, 8 to 288","scrolls":false,"last":"354 to 398"}
+.ak-filterpanel as a popover, rtl, 100% text, this tree: {"box":"8 to 344, 32 to 312","scrolls":false,"last":"283 to 327"}
+.ak-filterpanel as a popover, rtl, 100% text, 66339d7: {"box":"8 to 344, 32 to 312","scrolls":false,"last":"283 to 327"}
+.ak-filterpanel as a popover, rtl, 100% text, 1.0.0: {"box":"8 to 344, 32 to 312","scrolls":false,"last":"283 to 327"}
+.ak-filterpanel as a popover, rtl, 200% text, this tree: {"box":"8 to 419, 32 to 312","scrolls":false,"last":"358 to 402"}
+.ak-filterpanel as a popover, rtl, 200% text, 66339d7: {"box":"8 to 419, 32 to 312","scrolls":false,"last":"358 to 402"}
+.ak-filterpanel as a popover, rtl, 200% text, 1.0.0: {"box":"8 to 419, 32 to 312","scrolls":false,"last":"358 to 402"}
+.ak-calpop as a popover, ltr, 100% text, this tree: {"box":"-53 to 309, 0 to 320","scrolls":false,"last":"228 to 273"}
+.ak-calpop as a popover, ltr, 100% text, 66339d7: {"box":"-53 to 309, 0 to 320","scrolls":false,"last":"228 to 273"}
+.ak-calpop as a popover, ltr, 100% text, 1.0.0: {"box":"-53 to 309, 0 to 320","scrolls":false,"last":"228 to 273"}
+.ak-calpop as a popover, ltr, 200% text, this tree: {"box":"-68 to 324, 0 to 320","scrolls":false,"last":"226 to 271"}
+.ak-calpop as a popover, ltr, 200% text, 66339d7: {"box":"-68 to 324, 0 to 320","scrolls":false,"last":"226 to 271"}
+.ak-calpop as a popover, ltr, 200% text, 1.0.0: {"box":"-68 to 324, 0 to 320","scrolls":false,"last":"226 to 271"}
+.ak-calpop as a popover, rtl, 100% text, this tree: {"box":"-56 to 312, 0 to 320","scrolls":false,"last":"225 to 270"}
+.ak-calpop as a popover, rtl, 100% text, 66339d7: {"box":"-56 to 312, 0 to 320","scrolls":false,"last":"225 to 270"}
+.ak-calpop as a popover, rtl, 100% text, 1.0.0: {"box":"-56 to 312, 0 to 320","scrolls":false,"last":"225 to 270"}
+.ak-calpop as a popover, rtl, 200% text, this tree: {"box":"-85 to 341, 0 to 320","scrolls":false,"last":"231 to 276"}
+.ak-calpop as a popover, rtl, 200% text, 66339d7: {"box":"-85 to 341, 0 to 320","scrolls":false,"last":"231 to 276"}
+.ak-calpop as a popover, rtl, 200% text, 1.0.0: {"box":"-85 to 341, 0 to 320","scrolls":false,"last":"231 to 277"}
+.ak-calpop as a popover, margin: 0, ltr, 100% text, this tree: {"box":"0 to 362, 0 to 320","scrolls":false,"last":"281 to 326"}
+.ak-calpop as a popover, margin: 0, ltr, 100% text, 66339d7: {"box":"0 to 362, 0 to 320","scrolls":false,"last":"281 to 326"}
+.ak-calpop as a popover, margin: 0, ltr, 100% text, 1.0.0: {"box":"0 to 362, 0 to 320","scrolls":false,"last":"281 to 326"}
+.ak-calpop as a popover, margin: 0, ltr, 200% text, this tree: {"box":"0 to 392, 0 to 320","scrolls":false,"last":"294 to 339"}
+.ak-calpop as a popover, margin: 0, ltr, 200% text, 66339d7: {"box":"0 to 392, 0 to 320","scrolls":false,"last":"294 to 339"}
+.ak-calpop as a popover, margin: 0, ltr, 200% text, 1.0.0: {"box":"0 to 392, 0 to 320","scrolls":false,"last":"294 to 339"}
+.ak-calpop as a popover, margin: 0, rtl, 100% text, this tree: {"box":"0 to 368, 0 to 320","scrolls":false,"last":"281 to 326"}
+.ak-calpop as a popover, margin: 0, rtl, 100% text, 66339d7: {"box":"0 to 368, 0 to 320","scrolls":false,"last":"281 to 326"}
+.ak-calpop as a popover, margin: 0, rtl, 100% text, 1.0.0: {"box":"0 to 368, 0 to 320","scrolls":false,"last":"281 to 326"}
+.ak-calpop as a popover, margin: 0, rtl, 200% text, this tree: {"box":"0 to 426, 0 to 320","scrolls":false,"last":"316 to 362"}
+.ak-calpop as a popover, margin: 0, rtl, 200% text, 66339d7: {"box":"0 to 426, 0 to 320","scrolls":false,"last":"316 to 362"}
+.ak-calpop as a popover, margin: 0, rtl, 200% text, 1.0.0: {"box":"0 to 426, 0 to 320","scrolls":false,"last":"316 to 362"}
+.ak-calpop as a popover, anchored, ltr, 100% text, this tree: {"box":"0 to 356, 8 to 320","scrolls":false,"last":"276 to 321"}
+.ak-calpop as a popover, anchored, ltr, 100% text, 66339d7: {"box":"0 to 356, 8 to 320","scrolls":false,"last":"276 to 321"}
+.ak-calpop as a popover, anchored, ltr, 100% text, 1.0.0: {"box":"0 to 356, 8 to 320","scrolls":false,"last":"276 to 321"}
+.ak-calpop as a popover, anchored, ltr, 200% text, this tree: {"box":"0 to 420, 8 to 320","scrolls":false,"last":"289 to 334"}
+.ak-calpop as a popover, anchored, ltr, 200% text, 66339d7: {"box":"0 to 420, 8 to 320","scrolls":false,"last":"289 to 334"}
+.ak-calpop as a popover, anchored, ltr, 200% text, 1.0.0: {"box":"0 to 420, 8 to 320","scrolls":false,"last":"289 to 334"}
+.ak-calpop as a popover, anchored, rtl, 100% text, this tree: {"box":"0 to 362, 0 to 312","scrolls":false,"last":"276 to 321"}
+.ak-calpop as a popover, anchored, rtl, 100% text, 66339d7: {"box":"0 to 362, 0 to 312","scrolls":false,"last":"276 to 321"}
+.ak-calpop as a popover, anchored, rtl, 100% text, 1.0.0: {"box":"0 to 362, 0 to 312","scrolls":false,"last":"276 to 321"}
+.ak-calpop as a popover, anchored, rtl, 200% text, this tree: {"box":"0 to 426, 0 to 312","scrolls":false,"last":"316 to 360"}
+.ak-calpop as a popover, anchored, rtl, 200% text, 66339d7: {"box":"0 to 426, 0 to 312","scrolls":false,"last":"316 to 360"}
+.ak-calpop as a popover, anchored, rtl, 200% text, 1.0.0: {"box":"0 to 426, 0 to 312","scrolls":false,"last":"316 to 362"}
+.ak-sheet as a popover, ltr, 100% text, this tree: {"box":"17 to 239, 0 to 320","scrolls":false,"last":"175 to 223"}
+.ak-sheet as a popover, ltr, 100% text, 66339d7: {"box":"17 to 239, 0 to 320","scrolls":false,"last":"175 to 223"}
+.ak-sheet as a popover, ltr, 100% text, 1.0.0: {"box":"17 to 239, 0 to 320","scrolls":false,"last":"175 to 223"}
+.ak-sheet as a popover, ltr, 200% text, this tree: {"box":"-21 to 277, 0 to 320","scrolls":false,"last":"213 to 261"}
+.ak-sheet as a popover, ltr, 200% text, 66339d7: {"box":"-21 to 277, 0 to 320","scrolls":false,"last":"213 to 261"}
+.ak-sheet as a popover, ltr, 200% text, 1.0.0: {"box":"-21 to 277, 0 to 320","scrolls":false,"last":"213 to 261"}
+.ak-sheet as a popover, rtl, 100% text, this tree: {"box":"15 to 241, 0 to 320","scrolls":false,"last":"177 to 225"}
+.ak-sheet as a popover, rtl, 100% text, 66339d7: {"box":"15 to 241, 0 to 320","scrolls":false,"last":"177 to 225"}
+.ak-sheet as a popover, rtl, 100% text, 1.0.0: {"box":"15 to 241, 0 to 320","scrolls":false,"last":"177 to 225"}
+.ak-sheet as a popover, rtl, 200% text, this tree: {"box":"-40 to 296, 0 to 320","scrolls":false,"last":"232 to 280"}
+.ak-sheet as a popover, rtl, 200% text, 66339d7: {"box":"-40 to 296, 0 to 320","scrolls":false,"last":"232 to 280"}
+.ak-sheet as a popover, rtl, 200% text, 1.0.0: {"box":"-40 to 296, 0 to 320","scrolls":false,"last":"232 to 280"}
+.ak-actionsheet as a popover, ltr, 100% text, this tree: {"box":"3 to 253, 18 to 302","scrolls":false,"last":"194 to 242"}
+.ak-actionsheet as a popover, ltr, 100% text, 66339d7: {"box":"3 to 253, 18 to 302","scrolls":false,"last":"194 to 242"}
+.ak-actionsheet as a popover, ltr, 100% text, 1.0.0: {"box":"3 to 253, 18 to 302","scrolls":false,"last":"194 to 242"}
+.ak-actionsheet as a popover, ltr, 200% text, this tree: {"box":"-116 to 372, 0 to 320","scrolls":false,"last":"285 to 361"}
+.ak-actionsheet as a popover, ltr, 200% text, 66339d7: {"box":"-116 to 372, 0 to 320","scrolls":false,"last":"285 to 361"}
+.ak-actionsheet as a popover, ltr, 200% text, 1.0.0: {"box":"-116 to 372, 0 to 320","scrolls":false,"last":"285 to 361"}
+.ak-actionsheet as a popover, rtl, 100% text, this tree: {"box":"0 to 256, 18 to 302","scrolls":false,"last":"197 to 245"}
+.ak-actionsheet as a popover, rtl, 100% text, 66339d7: {"box":"0 to 256, 18 to 302","scrolls":false,"last":"197 to 245"}
+.ak-actionsheet as a popover, rtl, 100% text, 1.0.0: {"box":"0 to 256, 18 to 302","scrolls":false,"last":"197 to 245"}
+.ak-actionsheet as a popover, rtl, 200% text, this tree: {"box":"-94 to 350, 0 to 320","scrolls":false,"last":"276 to 339"}
+.ak-actionsheet as a popover, rtl, 200% text, 66339d7: {"box":"-94 to 350, 0 to 320","scrolls":false,"last":"276 to 339"}
+.ak-actionsheet as a popover, rtl, 200% text, 1.0.0: {"box":"-94 to 350, 0 to 320","scrolls":false,"last":"276 to 339"}
+.ak-palette as a dialog, ltr, 100% text, this tree: {"box":"31 to 225, 18 to 302","scrolls":false,"last":"340 to 396","resultList":"62 px high","lastKeyHint":"194 to 216"}
+.ak-palette as a dialog, ltr, 100% text, 66339d7: {"box":"31 to 225, 18 to 302","scrolls":false,"last":"340 to 396","resultList":"62 px high","lastKeyHint":"194 to 216"}
+.ak-palette as a dialog, ltr, 100% text, 1.0.0: {"box":"31 to 225, 18 to 302","scrolls":false,"last":"340 to 396","resultList":"62 px high","lastKeyHint":"194 to 216"}
+.ak-palette as a dialog, ltr, 200% text, this tree: {"box":"31 to 225, 34 to 286","scrolls":false,"last":"439 to 607","resultList":"8 px high","lastKeyHint":"197 to 231"}
+.ak-palette as a dialog, ltr, 200% text, 66339d7: {"box":"31 to 225, 34 to 286","scrolls":false,"last":"439 to 607","resultList":"8 px high","lastKeyHint":"197 to 231"}
+.ak-palette as a dialog, ltr, 200% text, 1.0.0: {"box":"31 to 225, 34 to 286","scrolls":false,"last":"439 to 607","resultList":"8 px high","lastKeyHint":"197 to 231"}
+.ak-palette as a dialog, rtl, 100% text, this tree: {"box":"31 to 225, 18 to 302","scrolls":false,"last":"356 to 412","resultList":"61 px high","lastKeyHint":"193 to 216"}
+.ak-palette as a dialog, rtl, 100% text, 66339d7: {"box":"31 to 225, 18 to 302","scrolls":false,"last":"356 to 412","resultList":"61 px high","lastKeyHint":"193 to 216"}
+.ak-palette as a dialog, rtl, 100% text, 1.0.0: {"box":"31 to 225, 18 to 302","scrolls":false,"last":"356 to 412","resultList":"61 px high","lastKeyHint":"193 to 216"}
+.ak-palette as a dialog, rtl, 200% text, this tree: {"box":"31 to 225, 34 to 286","scrolls":false,"last":"512 to 722","resultList":"8 px high","lastKeyHint":"221 to 267"}
+.ak-palette as a dialog, rtl, 200% text, 66339d7: {"box":"31 to 225, 34 to 286","scrolls":false,"last":"512 to 722","resultList":"8 px high","lastKeyHint":"221 to 267"}
+.ak-palette as a dialog, rtl, 200% text, 1.0.0: {"box":"31 to 225, 34 to 286","scrolls":false,"last":"512 to 722","resultList":"8 px high","lastKeyHint":"221 to 267"}
+.ak-dialog as a dialog, ltr, 100% text, this tree: {"box":"15 to 241, 18 to 302","scrolls":true,"last":"152 to 200","lastLine":"24 of 34 px show, line height normal, body 48 px"}
+.ak-dialog as a dialog, ltr, 100% text, 66339d7: {"box":"15 to 241, 18 to 302","scrolls":true,"last":"152 to 200","lastLine":"24 of 34 px show, line height normal, body 48 px"}
+.ak-dialog as a dialog, ltr, 100% text, 1.0.0: {"box":"15 to 241, 18 to 302","scrolls":false,"last":"128 to 176","lastLine":"0 of 34 px show, line height normal, body 24 px"}
+.ak-dialog as a dialog, ltr, 200% text, this tree: {"box":"15 to 241, 34 to 286","scrolls":true,"last":"152 to 200","lastLine":"24 of 68 px show, line height normal, body 48 px"}
+.ak-dialog as a dialog, ltr, 200% text, 66339d7: {"box":"15 to 241, 34 to 286","scrolls":true,"last":"152 to 200","lastLine":"24 of 68 px show, line height normal, body 48 px"}
+.ak-dialog as a dialog, ltr, 200% text, 1.0.0: {"box":"15 to 241, 34 to 286","scrolls":false,"last":"128 to 176","lastLine":"0 of 68 px show, line height normal, body 24 px"}
+.ak-dialog as a dialog, rtl, 100% text, this tree: {"box":"15 to 241, 18 to 302","scrolls":true,"last":"164 to 212","lastLine":"27 of 34 px show, line height 28px, body 48 px"}
+.ak-dialog as a dialog, rtl, 100% text, 66339d7: {"box":"15 to 241, 18 to 302","scrolls":true,"last":"164 to 212","lastLine":"27 of 34 px show, line height 28px, body 48 px"}
+.ak-dialog as a dialog, rtl, 100% text, 1.0.0: {"box":"15 to 241, 18 to 302","scrolls":false,"last":"140 to 188","lastLine":"3 of 34 px show, line height 28px, body 24 px"}
+.ak-dialog as a dialog, rtl, 200% text, this tree: {"box":"15 to 241, 34 to 286","scrolls":true,"last":"164 to 212","lastLine":"30 of 68 px show, line height 56px, body 48 px"}
+.ak-dialog as a dialog, rtl, 200% text, 66339d7: {"box":"15 to 241, 34 to 286","scrolls":true,"last":"164 to 212","lastLine":"30 of 68 px show, line height 56px, body 48 px"}
+.ak-dialog as a dialog, rtl, 200% text, 1.0.0: {"box":"15 to 241, 34 to 286","scrolls":false,"last":"140 to 188","lastLine":"6 of 68 px show, line height 56px, body 24 px"}
+.ak-sidepanel as a dialog, ltr, 100% text, this tree: {"box":"0 to 256, 33 to 320","scrolls":true,"last":"187 to 235","lastLine":"22 of 29 px show, line height 21px, body 48 px"}
+.ak-sidepanel as a dialog, ltr, 100% text, 66339d7: {"box":"0 to 256, 33 to 320","scrolls":true,"last":"187 to 235","lastLine":"22 of 29 px show, line height 21px, body 48 px"}
+.ak-sidepanel as a dialog, ltr, 100% text, 1.0.0: {"box":"0 to 256, 33 to 320","scrolls":true,"last":"171 to 219","lastLine":"6 of 29 px show, line height 21px, body 32 px"}
+.ak-sidepanel as a dialog, ltr, 200% text, this tree: {"box":"0 to 256, 61 to 320","scrolls":true,"last":"419 to 467","lastLine":"12 of 59 px show, line height 42px, body 48 px"}
+.ak-sidepanel as a dialog, ltr, 200% text, 66339d7: {"box":"0 to 256, 61 to 320","scrolls":true,"last":"419 to 467","lastLine":"12 of 59 px show, line height 42px, body 48 px"}
+.ak-sidepanel as a dialog, ltr, 200% text, 1.0.0: {"box":"0 to 256, 61 to 320","scrolls":true,"last":"403 to 451","lastLine":"-4 of 59 px show, line height 42px, body 32 px"}
+.ak-sidepanel as a dialog, rtl, 100% text, this tree: {"box":"0 to 256, 0 to 285","scrolls":true,"last":"177 to 225","lastLine":"19 of 32 px show, line height 26.25px, body 48 px"}
+.ak-sidepanel as a dialog, rtl, 100% text, 66339d7: {"box":"0 to 256, 0 to 285","scrolls":true,"last":"177 to 225","lastLine":"19 of 32 px show, line height 26.25px, body 48 px"}
+.ak-sidepanel as a dialog, rtl, 100% text, 1.0.0: {"box":"0 to 256, 0 to 285","scrolls":true,"last":"161 to 209","lastLine":"3 of 32 px show, line height 26.25px, body 32 px"}
+.ak-sidepanel as a dialog, rtl, 200% text, this tree: {"box":"0 to 256, 0 to 255","scrolls":true,"last":"493 to 541","lastLine":"7 of 63 px show, line height 52.5px, body 48 px"}
+.ak-sidepanel as a dialog, rtl, 200% text, 66339d7: {"box":"0 to 256, 0 to 255","scrolls":true,"last":"493 to 541","lastLine":"7 of 63 px show, line height 52.5px, body 48 px"}
+.ak-sidepanel as a dialog, rtl, 200% text, 1.0.0: {"box":"0 to 256, 0 to 255","scrolls":true,"last":"477 to 525","lastLine":"-9 of 63 px show, line height 52.5px, body 32 px"}
+.ak-drawer as a dialog, ltr, 100% text, this tree: {"box":"0 to 256, 0 to 273","scrolls":false,"last":"131 to 187","lastLine":"34 of 34 px show, line height 24.8px, body 54 px"}
+.ak-drawer as a dialog, ltr, 100% text, 66339d7: {"box":"0 to 256, 0 to 273","scrolls":false,"last":"131 to 187","lastLine":"34 of 34 px show, line height 24.8px, body 54 px"}
+.ak-drawer as a dialog, ltr, 100% text, 1.0.0: {"box":"0 to 256, 0 to 273","scrolls":false,"last":"131 to 187","lastLine":"34 of 34 px show, line height 24.8px, body 54 px"}
+.ak-drawer as a dialog, ltr, 200% text, this tree: {"box":"0 to 256, 0 to 251","scrolls":false,"last":"136 to 192","lastLine":"17 of 68 px show, line height 49.6px, body 49 px"}
+.ak-drawer as a dialog, ltr, 200% text, 66339d7: {"box":"0 to 256, 0 to 251","scrolls":false,"last":"136 to 192","lastLine":"17 of 68 px show, line height 49.6px, body 49 px"}
+.ak-drawer as a dialog, ltr, 200% text, 1.0.0: {"box":"0 to 256, 0 to 251","scrolls":false,"last":"136 to 192","lastLine":"17 of 68 px show, line height 49.6px, body 49 px"}
+.ak-drawer as a dialog, rtl, 100% text, this tree: {"box":"0 to 256, 47 to 320","scrolls":false,"last":"131 to 187","lastLine":"31 of 36 px show, line height 29.75px, body 54 px"}
+.ak-drawer as a dialog, rtl, 100% text, 66339d7: {"box":"0 to 256, 47 to 320","scrolls":false,"last":"131 to 187","lastLine":"31 of 36 px show, line height 29.75px, body 54 px"}
+.ak-drawer as a dialog, rtl, 100% text, 1.0.0: {"box":"0 to 256, 47 to 320","scrolls":false,"last":"131 to 187","lastLine":"31 of 36 px show, line height 29.75px, body 54 px"}
+.ak-drawer as a dialog, rtl, 200% text, this tree: {"box":"0 to 256, 73 to 320","scrolls":true,"last":"146 to 208","lastLine":"11 of 72 px show, line height 59.5px, body 48 px"}
+.ak-drawer as a dialog, rtl, 200% text, 66339d7: {"box":"0 to 256, 73 to 320","scrolls":true,"last":"146 to 208","lastLine":"11 of 72 px show, line height 59.5px, body 48 px"}
+.ak-drawer as a dialog, rtl, 200% text, 1.0.0: {"box":"0 to 256, 73 to 320","scrolls":false,"last":"146 to 208","lastLine":"6 of 72 px show, line height 59.5px, body 43 px"}
+exit=0

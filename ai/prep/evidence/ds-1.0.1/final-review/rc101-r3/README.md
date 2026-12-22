@@ -10,7 +10,7 @@ have not run on this state; the final gate is pending.
 | 5 | RC101-R3-05: tab stop of a drawer body; RC101-R3-06: where `hidden` goes | `behaviour-red-0f5f0b1.log` | `behaviour-green.log` |
 | 5 | RC101-R3-07: hydration proof; RC101-R3-09: Expo proof, both on a broken kit | `proofs-red.log` | `proofs-green.log` |
 | 5 | RC101-R3-08: gate summary | `records-gate-red.log` | `records-gate-green.log` |
-| 5 | LR-04: focus ring in right-to-left, scrollbar on the start side | `behaviour-red-66339d7.log`, lines LR-04; `behaviour-red-inset-ring.log`: with a ring that the scrollbar covers, the left side has 0% or 1% of its ring in right-to-left | `behaviour-green.log`, lines LR-04 |
+| 5 | LR-04: focus ring in right-to-left, scrollbar on the left, which is inline-end there | `behaviour-red-66339d7.log`, lines LR-04; `behaviour-red-inset-ring.log`: with a ring that the scrollbar covers, the left side has 0% or 1% of its ring in right-to-left | `behaviour-green.log`, lines LR-04 |
 | 4, 5 | PRB-DS-265 and 266, RC101-R3-10, LR-05: records | `records-red.log` | `records.log` |
 
 ## The comparison of item 2

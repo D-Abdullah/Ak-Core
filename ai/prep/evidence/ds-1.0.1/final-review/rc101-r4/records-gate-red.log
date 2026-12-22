@@ -1,0 +1,330 @@
+# 2026-12-22T07:11:56Z node=v24.23.0 items 1 to 4, 7, 8: records-gate.test.mjs with records-check.mjs of b34341d
+✔ F3 fixed after a passing gate on the expected commit with a clean tree: accepted, and the totals agree (134.465873ms)
+✔ F3 pending without a gate, or with one that does not count: accepted (218.643947ms)
+✔ F3 fixed without a gate: refused (96.222471ms)
+✔ F3 fixed after a gate on another commit: refused (105.224651ms)
+✔ F3 fixed, and nobody says which commit is expected: refused (105.136295ms)
+✔ F3 fixed after a gate on a changed tree: refused, also when it says PASS (151.130408ms)
+✔ F3 fixed after a gate with another Node version: refused (69.328253ms)
+✔ RC101-R3-08: F3 fixed after a gate whose header names another Node version than its end: refused (99.496294ms)
+✔ RC101-R3-08: F3 fixed after a gate that names a wrong version everywhere, also as its pin: refused (88.391389ms)
+✔ RC101-R3-08: F3 fixed after a gate with a step of another name, or in another order: refused (155.833603ms)
+✔ F3 fixed after a mixed summary: refused (703.969127ms)
+✔ F3 fixed with another latest.json than the one of the gate: refused (109.18398ms)
+✖ RC101-R4-02: F3 fixed after a gate whose end is not in the complete format: refused (110.26111ms)
+✖ RC101-R4-02: F3 fixed after a gate with its commit and its Node version in two headers: refused (89.363673ms)
+✔ RC101-R4-03: the decisions are merged, with PD-113 as the owner wrote it and PD-115: accepted (70.32865ms)
+✖ RC101-R4-03: PD-113 declines the exception, is about something else, or has no date: refused (77.666366ms)
+✖ RC101-R4-03: PD-115 or PD-113 is missing, or PD-115 is about something else: refused (61.958997ms)
+✖ RC101-R4-06: the change log, the migration guide and the register name every part of the known limit: accepted (73.807827ms)
+✖ RC101-R4-06: one of the three texts does not name the start: refused (72.692234ms)
+✖ RC101-R4-06: one of the three texts does not name ordinary calendars: refused (71.68794ms)
+✖ RC101-R4-06: one of the three texts does not name ordinary filter panels: refused (74.799599ms)
+✖ RC101-R4-06: one of the three texts does not name the width: refused (66.990246ms)
+✖ RC101-R4-06: one of the three texts does not name the palette at 200% text: refused (70.074493ms)
+✖ RC101-R4-06: one of the three texts does not name the key hint at 200% text: refused (73.750119ms)
+✖ RC101-R4-06: one of the three texts does not name the last line at 200% text: refused (61.408664ms)
+✖ RC101-R4-06: the migration guide has no advice for a calendar without a place of its own: refused (69.282237ms)
+✖ RC101-R4-07: the limit of Angular is written for every link, for every early click, or without its version: refused (62.694647ms)
+✖ R4-03: the register gives PD-115 as confirmed, or not at all: refused (64.946541ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 13
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3324.439235
+
+✖ failing tests:
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:41:1
+✖ RC101-R4-02: F3 fixed after a gate whose end is not in the complete format: refused (110.26111ms)
+  AssertionError [ERR_ASSERTION]: accepted: PASS RC101-06 F3 is fixed or pending: the gate passed on the expected commit and its result is in place
+      at refused (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:24:142)
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:42:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:44:1
+✖ RC101-R4-02: F3 fixed after a gate with its commit and its Node version in two headers: refused (89.363673ms)
+  AssertionError [ERR_ASSERTION]: accepted: PASS RC101-06 F3 is fixed or pending: the gate passed on the expected commit and its result is in place
+      at refused (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:24:142)
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:45:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:58:1
+✖ RC101-R4-03: PD-113 declines the exception, is about something else, or has no date: refused (77.666366ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^FAIL/. Input:
+  
+  'PASS LR-05 PD-113 is in DECISIONS.md as soon as PD-104 is'
+  
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:59:289)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS LR-05 PD-113 is in DECISIONS.md as soon as PD-104 is',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:60:1
+✖ RC101-R4-03: PD-115 or PD-113 is missing, or PD-115 is about something else: refused (61.958997ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^FAIL/. Input:
+  
+  'PASS LR-05 PD-113 is in DECISIONS.md as soon as PD-104 is'
+  
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:60:242)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS LR-05 PD-113 is in DECISIONS.md as soon as PD-104 is',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:63:1
+✖ RC101-R4-06: the change log, the migration guide and the register name every part of the known limit: accepted (73.807827ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^PASS/. Input:
+  
+  'no such line: '
+  
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:63:134)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'no such line: ',
+    expected: /^PASS/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:3
+✖ RC101-R4-06: one of the three texts does not name the start: refused (72.692234ms)
+  AssertionError [ERR_ASSERTION]: design/ak-default/governance/governance.md
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:127)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'no such line: ',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:3
+✖ RC101-R4-06: one of the three texts does not name ordinary calendars: refused (71.68794ms)
+  AssertionError [ERR_ASSERTION]: design/ak-default/governance/governance.md
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:127)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'no such line: ',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:3
+✖ RC101-R4-06: one of the three texts does not name ordinary filter panels: refused (74.799599ms)
+  AssertionError [ERR_ASSERTION]: design/ak-default/governance/governance.md
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:127)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'no such line: ',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:3
+✖ RC101-R4-06: one of the three texts does not name the width: refused (66.990246ms)
+  AssertionError [ERR_ASSERTION]: design/ak-default/governance/governance.md
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:127)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'no such line: ',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:3
+✖ RC101-R4-06: one of the three texts does not name the palette at 200% text: refused (70.074493ms)
+  AssertionError [ERR_ASSERTION]: design/ak-default/governance/governance.md
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:127)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'no such line: ',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:3
+✖ RC101-R4-06: one of the three texts does not name the key hint at 200% text: refused (73.750119ms)
+  AssertionError [ERR_ASSERTION]: design/ak-default/governance/governance.md
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:127)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'no such line: ',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:3
+✖ RC101-R4-06: one of the three texts does not name the last line at 200% text: refused (61.408664ms)
+  AssertionError [ERR_ASSERTION]: design/ak-default/governance/governance.md
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:65:127)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'no such line: ',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:66:1
+✖ RC101-R4-06: the migration guide has no advice for a calendar without a place of its own: refused (69.282237ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^FAIL/. Input:
+  
+  'no such line: '
+  
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:66:121)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'no such line: ',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:67:1
+✖ RC101-R4-07: the limit of Angular is written for every link, for every early click, or without its version: refused (62.694647ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^PASS/. Input:
+  
+  'FAIL PRB-DS-265 the change log has the known limit of Angular for links clicked before hydration (got undefined)'
+  
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:67:141)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'FAIL PRB-DS-265 the change log has the known limit of Angular for links clicked before hydration (got undefined)',
+    expected: /^PASS/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:69:1
+✖ R4-03: the register gives PD-115 as confirmed, or not at all: refused (64.946541ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^FAIL/. Input:
+  
+  'PASS PRB-DS-266 the known issue is one open major row with the exception PD-113 and the gate of 2.0'
+  
+      at TestContext.<anonymous> (file://<repo>/ai/prep/evidence/ds-1.0.1/final-review/rc101-r2/records-gate.test.mjs:69:202)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS PRB-DS-266 the known issue is one open major row with the exception PD-113 and the gate of 2.0',
+    expected: /^FAIL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+exit=1

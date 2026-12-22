@@ -55,7 +55,7 @@ again on the corrected candidate.
 | R3-06 | nit | Rejected | As DS101-10 | |
 
 The owner decided on 2026-12-22 (PD-104): PD-037 (39 findings, PRB-DS-214 to PRB-DS-252) also covers PRB-DS-254 and PRB-DS-255, so 41 findings are deferred to before the 2.0
-gate; PRB-DS-253 is fixed in 1.0.1. The release bar of 1.0.1 is PD-096. One exception, PD-113: PRB-DS-266 stays open until the gate of 2.0. PD-096, PD-104 and PD-113 come with the pull request of branch `agent/claude/owner-decisions` (`ai/prep/DECISIONS.md`; PD-096 and PD-104: commit
+gate; PRB-DS-253 is fixed in 1.0.1. The release bar of 1.0.1 is PD-096. One exception: PRB-DS-266 stays open until the gate of 2.0. The owner decided it for menus and small popovers (PD-113); for its other surfaces it is a choice of the agent, not confirmed by the owner yet (PD-115). PD-096, PD-104, PD-113 and PD-115 come with the pull request of branch `agent/claude/owner-decisions` (`ai/prep/DECISIONS.md`; PD-096 and PD-104: commit
 `5fda503`), on condition that it is merged first.
 
 ## Reviewer
@@ -114,8 +114,8 @@ zoom), and nothing scrolled. The search for the same cause found every surface w
 ## Third review of the fixes
 
 A fresh Claude reviewer (`ak-default-1.0.1-rc101-round3-20261222.md`, LR-01 to LR-05) and Codex (`codex-review-20261222T044909Z-229334.json`, RC101-R3-01 to 10) on commit `0f5f0b1`: five majors, all from the wide part of
-PRB-DS-265. The owner decided on 2026-12-22: the fix stays for the confirm dialog of the kit only, the other surfaces go back, and their case is a known issue (PRB-DS-266, PD-113). Status: IMPLEMENTED; the fourth review, of
-this change only, and the final gate are still to come.
+PRB-DS-265. The owner decided on 2026-12-22: the fix stays for the confirm dialog of the kit only, the other surfaces go back, and their case is a known issue (PRB-DS-266, PD-113). Status: IMPLEMENTED; the fourth review
+follows below, the final gate is still to come.
 
 | ID | Severity | Answer | What changed | Proof |
 |---|---|---|---|---|
@@ -127,8 +127,26 @@ this change only, and the final gate are still to come.
 | RC101-R3-08 | minor | Fixed (check) | The gate summary needs the Node version of `.nvmrc` in its header and at its end, and the exact names of the steps in order | `records-gate.test.mjs` |
 | RC101-R3-09 | minor | Fixed (proof) | The Expo proof looks at every part, also after the first long text | `proofs.test.mjs` |
 | RC101-R3-10 | minor | Fixed (record) | The row of the final gate says that it is pending | `records-check.mjs` |
-| LR-04 | minor | Fixed (test) | The focus ring test runs in right-to-left too, with the scrollbar on the start side | `qa/behaviour.test.ts`, lines LR-04 |
+| LR-04 | minor | Fixed (test) | The focus ring test runs in right-to-left too, with the scrollbar on the left, which is inline-end there | `qa/behaviour.test.ts`, lines LR-04 |
 | LR-05 | nit | Fixed (records) | The decisions are cited with the condition that their pull request is merged first | `records-check.mjs` |
+
+## Fourth review of the fixes
+
+Codex (`codex-review-20261222T062816Z-1920528.json`, RC101-R4-01 to 08) and a fresh Claude reviewer (R4-01 to R4-03, with own measures against 1.0.0 and `66339d7`) on commit `b34341d`: no blocker and no major. The answers change no
+CSS and no kit code. Status: IMPLEMENTED; the final gate is still to come. Red and green logs: `ai/prep/evidence/ds-1.0.1/final-review/rc101-r4/`.
+
+| ID | Severity | Answer | What changed | Proof |
+|---|---|---|---|---|
+| RC101-R4-01 | minor | Fixed (test) | The command palette at 200% text size is tested again: its width and every control and text outside its result list. The restored case found one more fault that 1.0.0 has too: in Arabic the last key hint below the list is cut off. It is added to PRB-DS-266. Only the list and, in Arabic, this hint are left out | `qa/behaviour.test.ts` |
+| RC101-R4-02 | minor | Fixed (check) | One gate header with the commit and the Node version in the same line, and the three lines of the end in their complete format | `records-gate.test.mjs` |
+| RC101-R4-03 | minor | Fixed (check) | As soon as PD-104 is in the tree, the text of PD-113 is checked, and PD-115 must be there for PRB-DS-266 | `records-gate.test.mjs` |
+| RC101-R4-04 | minor | Fixed (proof) | Every text counts, not only the unchanged test text | `rn-proof.mjs`; `rc101-r4/proofs.test.mjs` |
+| RC101-R4-05 | minor | Fixed (proof) | The files are compared as they are; only the browser copy is without `@import` | `compare-surfaces.mjs`, part A |
+| RC101-R4-06, R4-01 | minor | Fixed (texts) | The known limit in full: start or end, ordinary calendars and filter panels, 10 px of width; the advice for a calendar is back | `low-screen.mjs`, `records-check.mjs` |
+| R4-02 | nit | Fixed (texts) | The two faults at 200% text size are in the change log, the migration guide and the register, with the values of 1.0.0 | `low-screen.mjs`, `records-check.mjs` |
+| R4-03 | nit | Fixed (record) | The register cites PD-113 for menus and small popovers and PD-115 for the rest, as not confirmed by the owner yet | `records-check.mjs` |
+| RC101-R4-07 | minor | Fixed (texts) | The limit of Angular 22.3.2 is about a link with a click handler that is clicked with a pointer before hydration | `records-check.mjs`, `ssr-proof.mjs` |
+| RC101-R4-08 | nit | Fixed (texts) | In right-to-left the scrollbar is on the left, which is inline-end | `qa/behaviour.test.ts`, lines LR-04 |
 
 ## Proofs
 
@@ -141,4 +159,4 @@ this change only, and the final gate are still to come.
 | `ai/prep/evidence/ds-1.0.1/r1-platforms/ssr-proof.mjs` with the link advice of `platforms/README.md` (before: `28f804f`) | 1 failed: the link opened | 0 failed |
 | `ai/prep/evidence/ds-1.0.1/final-review/records-check.mjs` (before: `28f804f`) | 13 of 16 failed | 0 of 16 failed |
 
-Logs: `ai/prep/evidence/ds-1.0.1/final-review/`, those of RC101 in `rc101/`, those of RC101-R2 in `rc101-r2/` and those of RC101-R3 in `rc101-r3/` (their `README.md` have the red and the green log of each item). Not run: Firefox, Safari, devices, screen readers.
+Logs: `ai/prep/evidence/ds-1.0.1/final-review/`, those of RC101 in `rc101/`, those of RC101-R2 in `rc101-r2/`, those of RC101-R3 in `rc101-r3/` and those of RC101-R4 in `rc101-r4/` (their `README.md` have the red and the green log of each item). Not run: Firefox, Safari, devices, screen readers.
