@@ -226,16 +226,17 @@ const words = (name, file, words, change = () => {}) => { // Every word must be 
   result(r.status === 1 && err.includes('that the check cannot read') && err.includes('delete this clone') && !not.length, `apply: words that are not read to their end: ${name}`, not.length ? `not refused: ${not.join('  ').slice(0, 250)}` : `${words.length} words refused`);
 };
 words('after a file', 'docs/new.md', AFTER.map((e) => `prompts/README.md${e}`));
-words('after a folder', 'docs/new.md', ['prompts/+x', 'prompts/~x', 'prompts/\u00e9.md', 'prompts/21-*.md', 'prompts/a<x>']);
+words('after a folder', 'docs/new.md', ['prompts/+x', 'prompts/~x', 'prompts/\u00e9.md', 'prompts/21-*.md', 'prompts/a<x>', 'prompts/21-*', 'prompts/README.*', 'prompts/README*', '`prompts/README.*`', '**see prompts/README.*']);
 for (const [group, p] of [['entry', 'readme.md'], ['agent-kit', 'prompts/README.md'], ['templates', 'tooling/codex/AGENTS.md'], ['research', 'docs/rd/AK-CORE-RD.md']]) words(`group ${group}`, 'docs/new.md', [...FRONT.map((e) => e + p), `${p}:12+notes`, `${p}+x`]);
 words('a folder in front of a template', 'docs/new.md', ['x/tooling/codex/AGENTS.md', '../tooling/claude/global/CLAUDE.md']);
 const RD = 'docs/rd/research/RD-R9-backend-build-and-verification.md';
 { const p = 'docs/rd/AK-CORE-RD.md'; words('the text of an R&D file', RD, ['x+' + p, 'a/' + p, p + '+x', p + ':12+notes'], (x) => pin(x, RD)); }
 late('an exact replacement goes on with "+x"', 'cannot read: tooling/agents/run-codex-review.sh: PROMPT=agent-kit/prompts/21-INDEPENDENT-REVIEW.md+x}"', (x) => conf(x, 'tooling/agents/run-codex-review.sh', (s) => s.replace('prompts/21-INDEPENDENT-REVIEW.md}', 'prompts/21-INDEPENDENT-REVIEW.md+x}')), { flags: ['--record'] });
 late('an exact replacement has a folder in front of it', 'cannot read: tooling/agents/README.md: `child/../../agent-kit/schemas/x.json`', (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`child/../../schemas/x.json\`.\n`), { flags: ['--record'] });
+late('an exact replacement stands behind a variable and leads up', 'cannot read: tooling/agents/README.md: `$ROOT/../../agent-kit/schemas/README.md`', (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`$ROOT/../../schemas/README.md\`.\n`), { flags: ['--record'] });
 { // R4-05: names that only begin like readme.md are other files.
-  const x = setup(); fs.writeFileSync(path.join(x.clone, 'docs/new.md'), './readme.mdx\n./readme.md.backup\n./readme.md-example\n'); save(x.clone); const r = tool(x.cr, 'apply', x.clone, '--record');
-  result(r.status === 0, 'apply: control: ./readme.mdx, ./readme.md.backup and ./readme.md-example are other files', r.stderr.toString().slice(0, 200) || 'accepted');
+  const x = setup(); fs.writeFileSync(path.join(x.clone, 'docs/new.md'), './readme.mdx\n./readme.md.backup\n./readme.md-example\n./readme.md..bak\n./readme.md.-backup\n${X:-./readme.md.bak}\n./promptsx/a.md\n'); save(x.clone); const r = tool(x.cr, 'apply', x.clone, '--record');
+  result(r.status === 0, 'apply: control: ./readme.mdx, ./readme.md.backup, ./readme.md-example and four more are other files', r.stderr.toString().slice(0, 200) || 'accepted');
 }
 late('an old path ./readme.md at the end of a sentence', 'old path that the rule does not reach: docs/new.md: ./readme.md.', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), 'See ./readme.md.\n'); save(x.clone); });
 for (const m of ['**', '*']) late(`a path between ${m} that leads nowhere is not in the list`, '+ docs/new.md\tagent-kit/prompts/none.md', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), `See ${m}prompts/none.md${m}.\n`); save(x.clone); });
@@ -243,6 +244,9 @@ for (const p of ['./', '${X:-', '\\n', '\\t']) late(`an old path behind ${p}`, `
 for (const p of ['./readme.md', './docs/rd/AK-CORE-RD.md']) late(`an old path: ${p}`, `old path that the rule does not reach: docs/new.md: ${p}`, (x) => cite(x, p));
 // MP3-04: a recorded row that the run no longer gives.
 for (const [f, row] of [['changes', 'entry\tdocs/gone.md\t1'], ['missing-paths', 'docs/gone.md\tagent-kit/prompts/gone.md'], ['kept-paths', 'docs/gone.md\ttemplates\tkept']]) late(`a row of CR-029-${f}.tsv no longer occurs`, `- ${row}`, (x) => fs.appendFileSync(path.join(x.cr, `CR-029-${f}.tsv`), `${row}\n`));
+// R5-02 and F-6: several beginnings in a row, and punctuation at the end of the name.
+for (const p of [':-./readme.md', ':-./prompts/README.md', '././readme.md', ':-././docs/rd/AK-CORE-RD.md', './ak-core/schemas/x.json', '\\n./readme.md']) late(`beginnings in a row: ${p}`, `old path that the rule does not reach: docs/new.md: ${p}`, (x) => cite(x, p.startsWith(':-') ? `\${X${p}}` : p));
+for (const p of ['./readme.md-', './readme.md_']) late(`an old path with a mark at its end: ${p}`, `old path that the rule does not reach: docs/new.md: ${p}`, (x) => cite(x, p));
 late('an old path behind ak-core/', 'old path that the rule does not reach: docs/new.md: ak-core/markets/eg.md', (x) => cite(x, 'ak-core/markets/eg.md'));
 console.log('# IDX the index is docs/spec/AK-CORE.md; no AK-CORE.md in the root (owner decision 2026-12-22)');
 const ROOT_DOC = 'AK-CORE.md'; const INDEX = 'docs/spec/AK-CORE.md';

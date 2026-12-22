@@ -295,8 +295,8 @@ Four limits of the rule, and what the tool does about each:
 
 - **A path to a file beside the text stays.** `tooling/agents/README.md` of the new agent tools names `templates/task-brief.md`, which is in `tooling/agents/templates/`. If a path exists in the folder of the file and not in the root, the rule leaves it (`kept`). If it exists in both places, the rule changes it (`rewritten`), and a person must read whether that is right. Both cases must be in `CR-029-kept-paths.tsv`; a new one stops the run. Here the list is empty; with the new agent tools it has one row.
 - **A rewritten path must exist.** If the old path existed and the new one does not, the run stops, with `--record` too. If the old path did not exist either, it must be in `CR-029-missing-paths.tsv`; a new one stops the run. The list has 70 rows with 38 different paths. Of these, 36 are planned files and folders of the specification (`catalogs/`, `skills/`, `markets/`, `templates/`, and schemas that are not written yet). The other two are the example `prompts/t1.md` in `test-unattended.sh` and the short form `…-DECISIONS-1..3.md`, which stands for three files that exist.
-- **The check must be able to read the whole word.** A path holds letters, digits and `_ . / -`. Before it, its word may only have an opening mark (quote, backtick, `(`, `[`, `*`), `KEY=`, `node[`, or a variable such as `$R/`. After it, a line number (`:12`) or an `#anchor`, and then only closing marks and punctuation up to a space or the end of the line. After a slash, a placeholder or a glob (`<`, `{`, `*`, `$`) can follow; then the folder is checked. These are the forms in the tree of today. With anything else, for example `x+prompts/README.md` or `README.md:12+notes`, the run stops. Bold text is no glob: `**prompts/none.md**` is checked as a file. Two limits. A glob in a file name, such as `21-*.md` behind a folder, is read as a word that goes on, so the run stops and the text needs another form. A space always ends a path, and `KEY=` and `node[` always begin one, so a name that holds them is not recognised.
-- **The rule does not reach a path behind a slash, a hyphen or a letter**, because most of these lead somewhere else (`.claude/skills/`). A search in the whole result found one wrong path of this kind: `ak-core/markets/<code>.md` in the first paragraph of Part 20. It is now in the diff of 2.6 (added after the approval, see section 5), and the tool stops if a live file still has one of the six folders, `docs/rd/` or `readme.md` behind `ak-core/`, `./`, `:-` (the default of a shell variable), or `\n` and `\t` in a script.
+- **The check must be able to read the whole word.** A path holds letters, digits and `_ . / -`. Before it, its word may only have an opening mark (quote, backtick, `(`, `[`, `*`), `KEY=`, `node[`, or a variable such as `$R/`. After it, a line number (`:12`) or an `#anchor`, and then only closing marks and punctuation up to a space or the end of the line. After a slash, a placeholder or a glob (`<`, `{`, `*`, `$`) can follow; then the folder is checked. These are the forms in the tree of today. With anything else, for example `x+prompts/README.md` or `README.md:12+notes`, the run stops. Bold text is no glob: `**prompts/none.md**` is checked as a file. A glob in a file name, such as `21-*.md` or `README.*` behind a folder, stops the run too, and so does a variable directly before `../`: the text needs another form. One limit: a space always ends a path, and `KEY=` and `node[` always begin one, so a name that holds them is not recognised.
+- **The rule does not reach a path behind a slash, a hyphen or a letter**, because most of these lead somewhere else (`.claude/skills/`). A search in the whole result found one wrong path of this kind: `ak-core/markets/<code>.md` in the first paragraph of Part 20. It is now in the diff of 2.6 (added after the approval, see section 5), and the tool stops if a live file still has one of the six folders, `docs/rd/` or `readme.md` behind `ak-core/`, `./`, `:-` (the default of a shell variable), or `\n` and `\t` in a script, also several of these in a row (`${X:-./`). It compares the complete name, so `./readme.md.backup` is another file. One limit: `./readme.md-based` is read as another file too.
 
 | File with a hardcoded path | Change | By |
 |---|---|---|
@@ -408,7 +408,7 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
 | Result | How to see it |
 |---|---|
 | The final tree holds exactly the expected files: 52 moved, 39 new, none lost | `apply` stops otherwise. Without the tool: `git diff --name-status -M main...agent/claude/a1-8-moves` before step 6 shows 50 `R`, 41 `A` and 2 `D`. The two other moves are the pairs `docs/rd/README.md` → `docs/research/README.md` and `AK-CORE.md` → `docs/spec/AK-CORE.md`: their text changes too much for Git to call the whole step a rename. So 50 + 2 moved, and 39 new |
-| The protected files did not change before the owner patch: 21 equal object IDs | Line "protected paths unchanged: 21". It says 22 when the owner patches of the new agent tools (`tooling/patches/2026-12-22/`) are on `main`: then `.mcp.json` is protected too. Without the tool, before step 7: `git diff main...agent/claude/a1-8-moves -- .claude .github .mcp.json AGENTS.md CLAUDE.md` prints nothing |
+| The protected files did not change before the owner patch: 21 equal object IDs | Line "protected paths unchanged: 21". It says 22 when the owner patches of the new agent tools (`tooling/patches/2026-12-22/`) are on `main`: then `.mcp.json` is protected too. Without the tool, before step 7: `git diff --exit-code main...agent/claude/a1-8-moves -- .claude .github .mcp.json AGENTS.md CLAUDE.md ai/approvals ai/evidence governance` prints nothing and ends with status 0 |
 | No `AK-CORE.md` is left in the root, and no link is broken | The same line of the tool. Without the tool: `test ! -e AK-CORE.md` and `node tooling/validators/check-references.mjs` |
 | No text of `AK-CORE.md` is lost in the split | Line "join equals AK-CORE.md of the commit before the split", and the `join` line of section 6 |
 
@@ -421,15 +421,16 @@ Two limits of the tool, on purpose:
 
 ### 2.10 Refresh on a new `main`
 
-**Order.** The owner decisions (`agent/claude/owner-decisions`, without the files of the new agent tools) and this branch (`agent/claude/move-preparation`) come to `main` first. AK Default 1.0.1 has its own pull request, also before the moves (PD-046). The moves run on that `main`. It has a new catalog, plan, `AK-CORE.md`, SRS, TRD and audit prompt, so `check` will refuse, and this refresh is needed. The new agent tools (`agent/claude/team-tools`) are a later pull request (PD-114); the end of this section says what changes with them.
-
-When the decisions and this branch are merged, Git reports one conflict, `docs/change-requests/INDEX.md`: take the row CR-029 of this branch and every other row of the decisions. AK Default 1.0.1 gives no conflict. Another conflict is new: read it before you choose. No file of the tool or of its tests needs an edit by hand.
+**Order.** The owner decisions and AK Default 1.0.1 are on `main` (`a89d40d`), and this version stands on it: `check` passes there, and no refresh is needed. This section is for a later `main`. If another pull request is merged before the moves and changes a file that the maps name, `check` refuses, or `apply` finds another count; then do this refresh. A conflict while merging is read before you choose. The new agent tools (`agent/claude/team-tools`) are a later pull request (PD-114); the end of this section says what changes with them.
 
 Run the refresh on the work branch of 2.9 step 1, in the root of the repository, in Bash, line by line. Each line names its expected exit status at its end (`echo $?` shows it). **Stop at a line with another status.** `W` is a new folder.
+
+**Commit first, always.** The repairs below take files back to the last commit. So `docs/change-requests` must be clean before you start, and every correction by hand (tool, maps, patches) is committed before you run `diff <file>`, `refresh` or `--record` again. The lines with `git status` check that.
 
 **1. Find the patches that do not apply.** `check` names them: "the diff of section 2.6", `CR-029-text.patch` or `CR-029-owner.patch`. Other messages ("changed since the maps were made") need only part 2. Part 2 always runs, because a new citation shows only there.
 
 ```bash
+test -z "$(git status --porcelain -- docs/change-requests)"     # exit 0: nothing of yours can be lost
 W="$(mktemp -d /var/tmp/ak-moves.XXXXXX)"                       # exit 0
 node docs/change-requests/CR-029-tool.mjs check                 # exit 1: read the messages; exit 0: go to part 2
 ```
@@ -453,6 +454,7 @@ git clone -q . "$W/spec"                                        # exit 0
 git -C "$W/spec" apply --reject "$W/spec.patch"                 # exit 0 or 1
 # now repair each rejected edit and remove its .rej file
 rej="$(git -C "$W/spec" ls-files -o -- "*.rej")" && test -z "$rej" && git -C "$W/spec" diff > "$W/spec-new.patch"   # exit 0
+git diff --exit-code HEAD -- docs/change-requests/CR-029-repository-structure.md   # exit 0: the next line writes this file
 node docs/change-requests/CR-029-tool.mjs diff "$W/spec-new.patch"   # exit 0
 ```
 
@@ -480,9 +482,10 @@ grep -n "^+.*docs/spec/" docs/change-requests/CR-029-owner.patch   # exit 0: new
 
 After both ways, compare the new patch with the old one (`git diff -- docs/change-requests/CR-029-owner.patch`): every edit of the old one must still be there, and the two copies of the dispatcher must have the same edit. The owner applies the patch and compares the copies in 2.9, step 7, in any case.
 
-**2. Write the maps again, record the counts, check.** First commit the new patches, if part 1 made any: this commit is the way back if part 2 stops. `refresh` writes `CR-029-base.tsv`, `CR-029-split-map.tsv` and the line ranges in the table of 2.4. `--record` writes `CR-029-changes.tsv`, `CR-029-missing-paths.tsv` and `CR-029-kept-paths.tsv`.
+**2. Write the maps again, record the counts, check.** First commit the new patches, if part 1 made any. `refresh` writes this file and `CR-029-base.tsv` and `CR-029-split-map.tsv`; in this file only the line ranges in the table of 2.4. `--record` writes `CR-029-changes.tsv`, `CR-029-missing-paths.tsv` and `CR-029-kept-paths.tsv`.
 
 ```bash
+test -z "$(git status --porcelain -- docs/change-requests)"     # exit 0: every correction is committed
 node docs/change-requests/CR-029-tool.mjs refresh               # exit 0
 git clone -q . "$W/record"                                      # exit 0
 node docs/change-requests/CR-029-tool.mjs apply "$W/record" --record   # exit 0
@@ -492,7 +495,15 @@ git grep -n "AK-CORE\.md" -- tooling .claude .codex .github     # exit 0
 git -C "$W/record" grep -n -e "prompts/" -e "schemas/" -- tooling .claude .codex .github ":!tooling/patches" | sed -e "s#agent-kit/prompts/##g" -e "s#agent-kit/schemas/##g" | grep -e "prompts/" -e "schemas/"   # exit 0, one line
 ```
 
-`refresh`, `--record` and `diff <file>` prepare all new files first and then replace the old ones, one after the other. When one step fails, they put the old files back and print what is true. This is not a guarantee. The files can be a mixture of old and new after the message "CHANGED in the change request and not put back", and after a killed process, which prints nothing. A folder `docs/change-requests/.CR-029-*` is a sign of both, and of a cleanup that failed. If the message says "replaced and complete", the files are right: remove only the folder and go on. In every other case the repair is, because the patches of part 1 are committed: `git restore -- docs/change-requests`, remove that folder, `git status` must show nothing, and begin part 2 again with a new `$W/record`.
+`refresh`, `--record` and `diff <file>` prepare all new files first and then replace the old ones, one after the other. When one step fails, they put the old files back and print what is true. This is not a guarantee. The files can be a mixture of old and new after the message "CHANGED in the change request and not put back", and after a killed process, which prints nothing. A folder `docs/change-requests/.CR-029-*` is a sign of both, and of a cleanup that failed. What to do:
+
+| Message | Repair |
+|---|---|
+| "replaced and complete" | The files are right. Remove only the folder `.CR-029-*` and go on. After `--record` the last line of the message still says "delete this clone"; in this one case the clone is complete and stays, because the last command needs it |
+| "unchanged", or the run stopped before it wrote | Restore nothing. Remove a left folder `.CR-029-*`. Correct the cause, commit the correction, and begin part 2 again with a new `$W/record` |
+| "not put back", or no message | Restore only the files that this command writes: for `refresh` `CR-029-base.tsv`, `CR-029-split-map.tsv` and this file, for `--record` `CR-029-changes.tsv`, `CR-029-missing-paths.tsv` and `CR-029-kept-paths.tsv`, each with `git restore -- docs/change-requests/<name>`. Look at `git diff -- docs/change-requests` first: nothing in it may be yours. Then remove the folder `.CR-029-*` and begin part 2 again |
+
+A second start of part 2 finds the output of the first `refresh` in the folder. Read it and commit it, or restore the three files of `refresh`; then the first line passes.
 
 The last command lists old paths that the tool did not change. `apply` does not see them, because a path after a variable (`"$TOP/prompts/`) needs its own row in `EXACT`. One line is right and stays: the example in `tooling/claude/global/agents/independent-reviewer.md`.
 
@@ -578,7 +589,7 @@ Tested with the commits `c87f8d3` + `9890aa6` and `b67dbe8` + `bd10001` (decisio
 
 - **Requirements.** No requirement, ID, gate or section number changes. FR, DR and ADR rows change only in the folder prefix.
 - **Findings handed over.** The triage of A0.4 hands no finding to CR-029 (no row names it). The one open offer, moving `ai/prep/briefs/` here (removal list, question 3), was answered by PD-029: the briefs stay.
-- **R2-23 decisions.** Carried here: D-RD-365, -367, -368, and -369 without the generated item register. D-RD-366 is replaced by the owner's answer to this change request. Left for CR-RD-13 part 2: D-RD-370 to D-RD-377. Still over the size limit: the plan (880 lines), the Master Prompt (1,180), the catalog (976), the SRS (46,632 bytes) and most research files.
+- **R2-23 decisions.** Carried here: D-RD-365, -367, -368, and -369 without the generated item register. D-RD-366 is replaced by the owner's answer to this change request. Left for CR-RD-13 part 2: D-RD-370 to D-RD-377. Still over the size limit: the plan (893 lines), the Master Prompt (1,180), the catalog (1,011), the SRS (46,677 bytes) and most research files.
 - **Phase B.** The clusters are written against small files.
 - **Other open branches.** A branch that edits a moved file must be rebased after the merge. A branch that still edits `AK-CORE.md` can bring the file back to the root: `test ! -e AK-CORE.md` in section 6 finds it, and `join` refuses such a tree.
 - **New files since the first draft.** `docs/adr/ADR-0022` to `ADR-0025` are live text by the rule of 2.7, so the tool reads them; they name no moved path today, and nothing changes in them. CR-031 to CR-035 (change requests and patches) and the new files in `ai/prep/` are records: they stay as they are. `STATUS.md`, the plan and `docs/README.md` are live and change.

@@ -33,7 +33,7 @@ const run = (cwd, line) => {
   if (skip && line.includes(LONG)) { console.log(`$ ${line}\n  SKIPPED (--skip-long)`); return true; }
   const r = spawnSync('bash', ['-c', line], { cwd, env: { ...process.env, NEW }, maxBuffer: 1 << 28 }); const out = `${r.stdout}${r.stderr}`.trim().split('\n');
   const keep = [...out.filter((l) => /^(FAIL|not ok)|R-84/.test(l)), ...out.filter(Boolean).slice(-2)];
-  console.log(`$ ${line}\n  ${why(r)}${[...new Set(keep)].map((l) => `\n  | ${l.slice(0, 200)}`).join('')}`); return r.status === 0;
+  console.log(`$ ${line}\n  ${why(r)}${[...new Set(keep)].map((l) => `\n  | ${l.slice(0, 400)}`).join('')}`); return r.status === 0;
 };
 const must = (title, cwd, lines) => { console.log(`# ${title}`); for (const l of lines) if (!run(cwd, l)) { console.log(`SUMMARY stopped in: ${title}`); process.exit(1); } };
 const check = (title, cwd, lines) => { console.log(`# ${title}`); for (const l of lines) if (!run(cwd, l)) bad++; };

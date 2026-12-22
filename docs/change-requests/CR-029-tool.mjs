@@ -327,7 +327,9 @@ const apply = (dir, record) => {
   const pathOf = (s) => path.posix.normalize(token(s).replace(/\.+$/, '')).replace(/\/$/, '');
   const readable = (f, before, s) => {
     const t = token(s); const rest = s.slice(t.length);
-    if (!BEFORE.test(before) || !(AFTER.test(rest) || /\/[<{*$]/.test(t.slice(-1) + rest[0]))) unread.add(`${f}: ${/[^ \t\n]*$/.exec(before)[0].slice(-40)}${/^[^ \t\n]{1,80}/.exec(s)[0]}`);
+    // One `*` after a name is a glob (`README.*`), if no single `*` opens the word. `$X/../` can lead anywhere.
+    const glob = !t.endsWith('/') && /^\*(?!\*)/.test(rest) && !/(^|[^*])\*$/.test(before); const up = s.startsWith('../') && /\$\w+\/$/.test(before);
+    if (glob || up || !BEFORE.test(before) || !(AFTER.test(rest) || /\/[<{*$]/.test(t.slice(-1) + rest[0]))) unread.add(`${f}: ${/[^ \t\n]*$/.exec(before)[0].slice(-40)}${/^[^ \t\n]{1,80}/.exec(s)[0]}`);
   };
   const beside = (f, p) => path.posix.join(path.posix.dirname(f), p);
   const near = (f, p) => { const b = beside(from.get(f) ?? f, p); return b !== p && was.has(b); };
@@ -406,8 +408,11 @@ const apply = (dir, record) => {
   if (loose().length) throw new Error(`unexpected change by the reference checker: ${loose().join(', ')}`);
   for (const m of moves.filter((x) => x.group === 'spec' && x.to !== INDEX)) if (show(base, m.from).split('\n').length !== show('HEAD', m.to).split('\n').length) throw new Error(`line numbers shifted: ${m.to}`);
   // The rules skip a path behind a slash, a hyphen or a letter, because most of these lead somewhere else (.claude/skills/).
-  // The forms that can mean the root are refused: ak-core/, ./, the default of a shell variable (:-) and \n or \t in a script.
-  const hidden = tracked().filter((f) => !FROZEN.test(f)).flatMap((f) => (decode(fs.readFileSync(at(f))) ?? '').match(/(?:(?<![\w.-])ak-core\/|(?<![\w./-])\.\/|:-|\\[nt])((prompts|schemas|catalogs|markets|skills|templates|docs\/rd)\/|readme\.md(?![\w-]|\.\w)).*/g)?.map((l) => `${f}: ${l.slice(0, 80)}`) ?? []);
+  // The forms that can mean the root are refused: ak-core/, ./, the default of a shell variable (:-) and \n or \t in a script, also
+  // several of them in a row (`${X:-./`). The complete name is compared, without punctuation at its end: readme.md.backup is another file.
+  const isOld = (p) => /^(prompts|schemas|catalogs|markets|skills|templates|docs\/rd)\//.test(p) || p.replace(/[._-]+$/, '') === 'readme.md';
+  const HIDDEN = /(?:(?<![\w.-])ak-core\/|(?<![\w./-])\.\/|:-|\\[nt])(?:\.\/|ak-core\/)*([\w./-]+)/g;
+  const hidden = tracked().filter((f) => !FROZEN.test(f)).flatMap((f) => [...(decode(fs.readFileSync(at(f))) ?? '').matchAll(HIDDEN)].filter((m) => isOld(m[1])).map((m) => `${f}: ${m[0].slice(0, 80)}`));
   if (hidden.length) throw new Error(`old path that the rule does not reach: ${hidden.join('; ')}`);
   const summary = `moved ${moves.length}; protected paths unchanged: ${guardedBefore.split('\n').length}; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged`;
   for (const f of notText) console.log(`not valid UTF-8, left as it is: ${f}`);
