@@ -412,7 +412,7 @@ The tool uses both together, with all of `.github/`, for moves, patches and rewr
 | No `AK-CORE.md` is left in the root, and no link is broken | The same line of the tool. Without the tool: `test ! -e AK-CORE.md` and `node tooling/validators/check-references.mjs` |
 | No text of `AK-CORE.md` is lost in the split | Line "join equals AK-CORE.md of the commit before the split", and the `join` line of section 6 |
 
-**Removal of the tool.** `CR-029-tool.mjs` is for one use. After A1.9 (the result record is stored and checked), the agent opens a small pull request that removes it with the two scripts that only run it (`cr-029-negative-tests.mjs`, `cr-029-runbook.mjs`). The owner approved this on 2026-12-22 (section 5). The maps, the patches, the list of changes and the logs stay as the record; the tool stays readable in the git history.
+**Removal of the tool.** `CR-029-tool.mjs` is for one use. After A1.9 (the result record is stored and checked), the agent opens a small pull request that removes it with the two scripts that only run it (`cr-029-negative-tests.mjs`, `cr-029-runbook.mjs`). The owner approved this on 2026-12-22 (section 5). A third script, `cr-029-suites.sh`, came later; whether it goes too, the owner says with that pull request. The maps, the patches, the list of changes and the logs stay as the record; the tool stays readable in the git history.
 
 Two limits of the tool, on purpose:
 
@@ -677,36 +677,46 @@ HOME="$(mktemp -d /var/tmp/ak-home.XXXXXX)" bash tooling/tests/test-agent-setup.
 
 ### Simulation
 
-Run on 2026-12-22 with Node.js 24.23.0, in throwaway clones, on commit `5a43007` of the branch `agent/claude/move-preparation`, which stands on `main` at `a89d40d`. "Before" is that commit itself. "After" is the result of `CR-029-tool.mjs apply` on it, with the owner patch. The next commit changes only text and numbers of this file, and the logs.
+Run on 2026-12-22 with Node.js 24.23.0, in throwaway clones, on commit `85386be` of the branch `agent/claude/move-preparation`, which stands on `main` at `a89d40d`. The commits after it change only text and numbers of this file, the logs and the review records. There are three states:
+
+- **Base:** the commit itself.
+- **Six commits:** the result of `CR-029-tool.mjs apply`, before the owner patch.
+- **With owner patch:** the same after 2.9, step 7. A script applied the patch in a throwaway clone.
+
+"Not run" means that this state has no run on this commit.
 
 | Log in `ai/prep/evidence/a1/` | Content |
 |---|---|
-| `cr-029-negative-tests-20261222-r4.log` | Negative tests of the tool on `5a43007` |
-| `cr-029-runbook-20261222-r4.log` | The commands of 2.9 and of this section exactly as they are written, against a local stand-in for GitHub; without `test-agent-setup.sh` and `gh pr create` |
-| `cr-029-suites-20261222-r4.log` | The other numbers of the next table |
+| `cr-029-negative-tests-20261222-r5.log` | Negative tests of the tool |
+| `cr-029-suites-20261222-r5.log` | `cr-029-suites.sh`: every suite on the base and on the six commits |
+| `cr-029-runbook-20261222-r5.log` | The commands of 2.9 and of this section exactly as they are written, against a local stand-in for GitHub; without `test-agent-setup.sh` and `gh pr create`. The only source for the column "with owner patch" |
+| `cr-029-negative-tests-20261222-r4.log`, `cr-029-runbook-20261222-r4.log`, `cr-029-suites-20261222-r4.log` | The runs on `ee0cd7d` and `5a43007`, before the fixes of the fifth review. History |
 | `cr-029-simulation-20261222.log`, `cr-029-negative-tests-20261222.log`, `cr-029-runbook-20261222.log` | The runs on `3788ea3`, before the fixes of the fourth review. They also hold the merge with the new agent tools, the removal of each check of the tool, and the order test of CR-032 to CR-034. History |
 | `cr-029-simulation.log`, `cr-029-runbook.log`, `cr-029-runbook-2.log`, `cr-029-negative-tests.log` | The runs of 2026-12-20, with the index in the root. History |
 
-| Check | Before | After |
-|---|---|---|
-| `git apply --check` of the owner patch | applies | applies |
-| `join` of the result = `docs/spec/AK-CORE.md` of the commit before the split | — | equal (282,217 bytes) |
-| `AK-CORE.md` in the root | yes | no |
-| Protected files (both lists): object IDs | 21 files | the same |
-| Negative tests of the tool | — | 246 of 246. A first run on `ee0cd7d` had 245: one test still expected the old text of a message; `5a43007` corrects that text and nothing in the tool |
-| `check-references.mjs`: links / broken links | 271 / 0 | 283 / 0 |
-| Unresolved ID references | 156 | 156 |
-| Missing paths in inline code (information only) | 1,854 | 1,783 |
-| Hook tests | 207 of 207 | 207 of 207 |
-| Validator unit tests (`node --test`) | 0 fail | 0 fail |
-| `test-unattended.sh` | not run on this base | 121 of 121 |
-| `test-update-agent-setup.sh` | not run on this base | 35 of 35 |
-| `test-review6.sh`, `test-setup-review5.sh` | not run on this base | 2 and 9 pass, 0 fail |
-| `test-validator-hardening.sh` | 33 of 33 | 33 of 33 |
-| `test-agent-setup.sh` | **not run** | **not run** |
-| `SHA256SUMS` of AK Default | OK | OK |
-| Tracked files | 2,307 | 2,346 (37 + 2 new files) |
-| `git diff --name-status -M` of the six commits | — | 50 `R`, 41 `A`, 2 `D`, 17 `M` |
+| Check | Base | Six commits | With owner patch |
+|---|---|---|---|
+| Negative tests of the tool | 259 of 259 | — | — |
+| Owner patch | `git apply --check` passes | applies | — |
+| Protected files (both lists): object IDs | 21 files | the same 21 | not compared; the patch changes five files |
+| `join` of the result = `docs/spec/AK-CORE.md` of the commit before the split | — | equal (282,217 bytes) | not run; the patch changes no Part |
+| `AK-CORE.md` in the root | yes | no | no |
+| `check-references.mjs`: links / broken links | 271 / 0 | 283 / 0 | 283 / 0 |
+| Unresolved ID references | 156 | 156 | 156 |
+| Missing paths in inline code (information only) | 1,849 | 1,827 | 1,825 |
+| Hook tests | 207 pass, 0 fail | 207 pass, 0 fail | 207 pass, 0 fail |
+| Validator unit tests (`node --test`) | 59 pass, 0 fail | 59 pass, 0 fail | not run |
+| `test-unattended.sh` | 121 pass, 0 fail | 121 pass, 0 fail | 121 pass, 0 fail |
+| `test-update-agent-setup.sh` | 35 pass, 0 fail | 35 pass, 0 fail | 35 pass, 0 fail |
+| `test-review6.sh` | 2 pass, 0 fail | 2 pass, 0 fail | not run |
+| `test-setup-review5.sh` | 9 pass, 0 fail | 9 pass, 0 fail | not run |
+| `test-validator-hardening.sh` | 33 pass, 0 fail | 33 pass, 0 fail | not run |
+| `test-agent-setup.sh` | **not run** | **not run** | **not run** |
+| `SHA256SUMS` of AK Default | OK | OK | not run |
+| Tracked files | 2,311 | 2,350 (37 + 2 new files) | not run; the patch adds no file |
+| `git diff --name-status -M` | — | 50 `R`, 41 `A`, 2 `D`, 17 `M` | not run |
+
+Older numbers of missing paths after the moves (1,783 in the runs before) were too low by 45. `git mv` left three old folders empty in the clone, and the checker counted them as existing. The tool now removes them.
 
 `test-agent-setup.sh` was last run on `ffea077` with the tool of `950aead`: 165 of 165 before the moves, and 165 of 165 after them in the second run (in the first, one test reached its limit of 60 seconds on a busy machine). Not repeated since the tool was corrected. It is part of the command block above, so it runs on the real branch before the pull request of the moves is opened. It makes its own test keys with `age-keygen`; the agent does not start it, the owner does.
 
@@ -734,3 +744,4 @@ Not tested: a real Codex review with the new prompt and schema paths (needs the 
 | 2026-12-22 | Corrections after the second independent review (CR029-01 to -08, N-1 to N-4). Tool: it stops at a path that it cannot read to its end; new list `CR-029-kept-paths.tsv`; it replaces its files in this folder all together or not at all; `diff <file>` accepts only a patch of `AK-CORE.md` that applies; the summary comes after the comparison. Runbook: only exit status 0 is a pass. 2.10: order of the pull requests, known conflicts, two ways for the owner patch, `test-offline.sh`. Section 6: the numbers name their commit. Status and section 5: the line in Part 20 waits for the owner | Review findings |
 | 2026-12-22 | Corrections after the third independent review (R3-01 to R3-06, MP3-01 to MP3-06). Tool: it reads the whole word around a path, before and after it, and stops at a form that the tree does not use; bold text is no glob; a failed cleanup is reported as it is. 2.10: an expected exit status for each line, an agent only reads the owner patch, safe search for `.rej` files, repair after a stop, the agent tools are a later pull request, so the normal case has no known edit | Review findings |
 | 2026-12-22 | Corrections after the fourth independent review (R4-01 to R4-06, N-2, N-3, N-5), on `main` at `a89d40d`. Tool: it checks the complete word at the place of each exact replacement; the search for hidden paths asks for the end of the name. 2.9: the check by hand also compares `.mcp.json`. 2.10: one repair step for each part. Maps refreshed (237 replacements). Section 6: new runs; `test-agent-setup.sh` is not run and says so | Review findings; pull requests 16 to 18 |
+| 2026-12-22 | Corrections after the fifth independent review (R5-01 to R5-06, F-1 to F-9). Tool: several beginnings of a path in a row, the complete file name, a glob behind a name, and a variable before `../` stop the run; empty old folders are removed, so a link to one of them is found. 2.9: the check by hand compares all protected folders. 2.10: commit first, a repair restores only named files, order of work for `a89d40d`. Section 6: one column for each state, new runs on `85386be`, new script `cr-029-suites.sh` | Review findings; one found by the agent |
