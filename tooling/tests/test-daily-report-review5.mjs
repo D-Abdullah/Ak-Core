@@ -22,7 +22,8 @@ const REPO = resolve(dirname(SELF), "../..");
 
 /* ------------------------------------------------------------------ helpers */
 
-const gitEnv = (extra = {}) => ({ ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", ...extra });
+const childEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+const gitEnv = (extra = {}) => ({ ...childEnv(), GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", ...extra });
 function sh(cwd, args, extra = {}) {
   return execFileSync("git", args, { cwd, env: gitEnv(extra), encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }).trim();
 }
@@ -36,7 +37,7 @@ function repo(dir, subject = "feat(x): base", extra = {}) {
 function hook(ctx, payload, env = {}) {
   return spawnSync("node", [join(ctx.skill, "scripts/hooks/on-commit.mjs")], {
     input: JSON.stringify(payload), encoding: "utf8", cwd: payload.cwd ?? ctx.root,
-    env: { ...process.env, HOME: ctx.home, ...env }, timeout: 20_000,
+    env: { ...childEnv(), HOME: ctx.home, ...env }, timeout: 20_000,
   });
 }
 const ok = (cwd, command) => ({ tool_input: { command }, cwd, session_id: "s1", tool_response: { exitCode: 0 } });
@@ -102,7 +103,7 @@ const CASES = {
     writeFileSync(join(md, ".worklog/events.jsonl"), `${JSON.stringify({ kind: "session", projectPath: project, day: today() })}\n`);
     const all = [L(d1, 1), L(d1, 2), L(d2, 1), L(d2, 2), L(d3, 1), L(d3, 2)];
     for (const target of ["worklog-archive.md", "worklog.md"]) {
-      const res = spawnSync("node", [SELF, "--fault", ctx.skill, project, d2, target], { env: { ...process.env, HOME: ctx.home }, encoding: "utf8" });
+      const res = spawnSync("node", [SELF, "--fault", ctx.skill, project, d2, target], { env: { ...childEnv(), HOME: ctx.home }, encoding: "utf8" });
       assert(res.status === 0, `fault child failed: ${res.stderr.slice(-300)}`);
       const lines = ["worklog.md", "worklog-archive.md"].flatMap((f) => (existsSync(join(md, f)) ? readFileSync(join(md, f), "utf8").split("\n") : []));
       for (const l of all) {
@@ -189,7 +190,7 @@ const CASES = {
     const old = new Date(Date.now() - 120_000); utimesSync(lock, old, old);
     writeFileSync(join(md, "worklog.md"), "# Worklog\n");
     const res = spawnSync("node", ["-e", `import(${JSON.stringify(pathToFileURL(join(ctx.skill, "scripts/worklog.mjs")).href)}).then((m) => { try { m.appendEntry({ text: "contended", area: "x", project: ${JSON.stringify(project)} }); } catch (e) { process.stdout.write("refused"); } })`],
-      { env: { ...process.env, HOME: ctx.home, DAILY_REPORT_LOCK_WAIT_MS: "500" }, encoding: "utf8", timeout: 20_000 });
+      { env: { ...childEnv(), HOME: ctx.home, DAILY_REPORT_LOCK_WAIT_MS: "500" }, encoding: "utf8", timeout: 20_000 });
     assert(readFileSync(join(md, "worklog.md"), "utf8") === "# Worklog\n", `the worklog was rewritten without the lock (${res.stdout})`);
     assert(existsSync(lock) && readFileSync(lock, "utf8").trim() === String(process.pid), "a live holder's lock was reclaimed");
   },
@@ -222,7 +223,7 @@ const CASES = {
     if (!existsSync(ledger)) { mkdirSync(dirname(ledger), { recursive: true }); writeFileSync(ledger, `${JSON.stringify({ kind: "session", projectPath: r, day: today() })}\n`); }
     const text = readFileSync(wl, "utf8").replace(/\s*$/, "");
     writeFileSync(wl, `${text.includes(`## ${today()}`) ? text : `${text}\n\n## ${today()}\n`}\n- 11:00 · x — key ${CANARY} · status:done · sha:deadbee0\n`);
-    const rep = spawnSync("node", [join(ctx.skill, "scripts/report.mjs"), "--draft"], { env: { ...process.env, HOME: ctx.home }, encoding: "utf8", cwd: r });
+    const rep = spawnSync("node", [join(ctx.skill, "scripts/report.mjs"), "--draft"], { env: { ...childEnv(), HOME: ctx.home }, encoding: "utf8", cwd: r });
     const out = `${rep.stdout}\n${rep.stderr}`;
     assert(/V1/.test(out) && /V5/.test(out), `the report did not fire V1 and V5: ${out.slice(0, 300)}`);
     assert(!out.includes(CANARY), "the report diagnostics printed the credential");
@@ -244,7 +245,7 @@ fi
 echo write >> "${ct.log}"; cp "$1" "${ct.table}"
 `);
   chmodSync(join(bin, "crontab"), 0o755);
-  ct.env = { ...process.env, HOME: ctx.home, PATH: `${bin}:${process.env.PATH}` };
+  ct.env = { ...childEnv(), HOME: ctx.home, PATH: `${bin}:${process.env.PATH}` };
   mkdirSync(join(ctx.home, ".claude"), { recursive: true });
   return ct;
 }
@@ -292,7 +293,7 @@ if (process.argv[2] === "--fault") {
     const skill = join(root, "skill");
     cpSync(src, skill, { recursive: true });
     const home = join(root, "home"); mkdirSync(home);
-    const r = spawnSync("node", [SELF, "--case", name, skill, root, home], { encoding: "utf8", timeout: 60_000, env: { ...process.env, HOME: home } });
+    const r = spawnSync("node", [SELF, "--case", name, skill, root, home], { encoding: "utf8", timeout: 60_000, env: { ...childEnv(), HOME: home } });
     if (r.status === 0) { pass++; console.log(`PASS ${name}`); }
     else { fail++; console.log(`FAIL ${name}\n      ${(r.stderr.match(/Error: .*/)?.[0] ?? r.stderr.trim().split("\n").pop() ?? `exit ${r.status}`).slice(0, 300)}`); }
     rmSync(root, { recursive: true, force: true });

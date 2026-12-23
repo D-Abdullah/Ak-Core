@@ -83,7 +83,7 @@ const GATE_NAMES = ["turbo", "pnpm-gate", "pnpm-audit", "node-gate", "npx-tool",
  * Anything this small lexer cannot read safely (an unterminated quote) yields no invocations at all.
  */
 export function invocations(cmd) {
-  return (segments(cmd) ?? []).map((s) => s.argv);
+  return (segments(cmd) ?? []).map((s) => s.argv).filter((argv) => argv.length);
 }
 
 /**
@@ -98,9 +98,8 @@ export function segments(cmd) {
   const endCmd = (next) => {
     endTok();
     const a = stripPrefix(argv);
-    argv = [];
-    if (a.length) { out.push({ argv: a, before: op, after: next }); op = next; return; }
-    // An empty segment (a line break after `&&`, a bare assignment) keeps a pending binary operator.
+    if (argv.length) { out.push({ argv: a, before: op, after: next }); argv = []; op = next; return; }
+    // A line break after a binary operator can be a continuation.
     if (next && !(next === ";" && ["&&", "||", "|"].includes(op))) op = next;
   };
   for (let i = 0; i < s.length; i++) {
@@ -156,7 +155,8 @@ export function gateExitAttributable(cmd) {
   for (let i = 0; i < k; i++) {
     const name = segs[i].argv[0];
     if (["exit", "exec", "return", "trap", "set", "eval", "source", "."].includes(name)) return false;
-    if (segs[i].after !== "&&" && name !== "cd") return false;
+    // An assignment alone (no name) before the gate cannot change the status of the gate.
+    if (segs[i].after !== "&&" && name !== undefined && name !== "cd") return false;
   }
   for (let i = k; i < segs.length; i++) {
     const after = segs[i].after;

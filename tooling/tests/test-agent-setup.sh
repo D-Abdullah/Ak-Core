@@ -9,13 +9,17 @@
 # only age wrapper (a mutating one, through the marked --test-age-dir seam) still calls real age.
 # The log redacts scratch paths, the repository path, the home and the user name.
 set -uo pipefail
+for git_var in "${!GIT_@}"; do unset "$git_var"; done
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 E="${1:-$REPO/ai/prep/evidence/setup-redesign/run-$(date -u +%Y%m%dT%H%M%SZ)}"
 [[ "$E" == /* ]] || E="$PWD/$E"
-mkdir -p "$(dirname "$E")"; mkdir "$E" || { echo "evidence dir exists (never overwritten): $E" >&2; exit 64; }
-S="$(mktemp -d "${TMPDIR:-/tmp}/ak-setup-test.XXXXXX")"
-IDD="$(mktemp -d /var/tmp/ak-setup-test.XXXXXX)"; trap 'rm -rf "$IDD"; chmod -R u+w "$S" 2>/dev/null; rm -rf "$S"' EXIT
+S="$(mktemp -d "${TMPDIR:-/tmp}/ak-setup-test.XXXXXX")" || { echo "cannot allocate test directory" >&2; exit 1; }
+IDD=
+trap 'if [[ -n "$IDD" ]]; then rm -rf -- "$IDD"; fi
+      if [[ -n "$S" ]]; then chmod -R u+w -- "$S" 2>/dev/null; rm -rf -- "$S"; fi' EXIT
+IDD="$(mktemp -d /var/tmp/ak-setup-test.XXXXXX)" || { echo "cannot allocate identity directory" >&2; exit 1; }
 ID="$IDD/offline/ak-setup-age-identity.txt"
+mkdir -p "$(dirname "$E")"; mkdir "$E" || { echo "evidence dir exists (never overwritten): $E" >&2; exit 64; }
 LOG="$E/test-run.log"; : > "$LOG"
 n=0; okc=0; bad=0
 UN="$(id -un)"

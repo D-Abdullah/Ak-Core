@@ -7,37 +7,42 @@
 #   /var/tmp (deleted on exit). Real age from /usr/bin is used. Never touches the real home.
 # Prints PASS/FAIL per finding and a summary; exit 1 when any check fails.
 set -uo pipefail
+for git_var in "${!GIT_@}"; do unset "$git_var"; done
 export LC_ALL=C
 ROOT="$(cd "${1:-$(dirname "$0")/../..}" && pwd)"
 I="$ROOT/tooling/install-agent-setup.sh"; B="$ROOT/tooling/backup-agent-setup.sh"; V="$ROOT/tooling/validators/check-agent-setup.sh"
 for f in "$I" "$B" "$V"; do [[ -x "$f" ]] || { echo "missing $f" >&2; exit 64; }; done
-S="$(mktemp -d "${TMPDIR:-/tmp}/ak-review5.XXXXXX")"
-IDD="$(mktemp -d /var/tmp/ak-review5.XXXXXX)"; ID="$IDD/offline/ak-setup-age-identity.txt"
-trap 'rm -rf "$IDD"; chmod -R u+w "$S" 2>/dev/null; rm -rf "$S"' EXIT
+S="$(mktemp -d "${TMPDIR:-/tmp}/ak-review5.XXXXXX")" || { echo "cannot allocate test directory" >&2; exit 1; }
+IDD=
+trap 'if [[ -n "$IDD" ]]; then rm -rf -- "$IDD"; fi
+      if [[ -n "$S" ]]; then chmod -R u+w -- "$S" 2>/dev/null; rm -rf -- "$S"; fi' EXIT
+IDD="$(mktemp -d /var/tmp/ak-review5.XXXXXX)" || { echo "cannot allocate identity directory" >&2; exit 1; }
+ID="$IDD/offline/ak-setup-age-identity.txt"
+
 pass=0; fail=0
 res() { if [[ "$2" == 0 ]]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1"; fi; }
 snap() { (cd "$1" && find . -printf '%y %m %p %l\n' | LC_ALL=C sort; find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum); }
-newhome() { local h; h="$(mktemp -d "$S/home.XXXXXX")"; chmod 755 "$h"; : > "$h/.ak-setup-test-home"; printf '%s' "$h"; }
+newhome() { local h; h="$(mktemp -d "$S/home.XXXXXX")" || { echo "cannot allocate test home" >&2; return 1; }; chmod 755 "$h"; : > "$h/.ak-setup-test-home"; printf '%s' "$h"; }
 bkdir() { find "$1/backups/ak-setup" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1; }
 
 # R-86: a pre-existing group/other-writable managed directory or backup parent is refused before anything is written.
-h="$(newhome)"; mkdir "$h/.claude"; chmod 777 "$h/.claude"; snap "$h" > "$S/r86.before"
+h="$(newhome)" || exit 1; mkdir "$h/.claude"; chmod 777 "$h/.claude"; snap "$h" > "$S/r86.before"
 "$I" --home "$h" > "$S/r86.out" 2>&1; rc=$?
 ok=1; [[ $rc != 0 ]] && diff -q <(snap "$h") "$S/r86.before" >/dev/null && ok=0
-h2="$(newhome)"; echo 'export X=1' > "$h2/.bashrc"; mkdir -p "$h2/backups/ak-setup"; chmod 777 "$h2/backups/ak-setup"
+h2="$(newhome)" || exit 1; echo 'export X=1' > "$h2/.bashrc"; mkdir -p "$h2/backups/ak-setup"; chmod 777 "$h2/backups/ak-setup"
 "$B" --home "$h2" --age-identity "$ID" > "$S/r86b.out" 2>&1; rc2=$?
 [[ $rc2 != 0 && -z "$(find "$h2/backups/ak-setup" -mindepth 1 -print -quit)" ]] || ok=1
 res "R-86: install refuses a mode-0777 ~/.claude and backup refuses a mode-0777 backups/ak-setup, writing nothing (rc=$rc,$rc2)" "$ok"
 
 # R-90: an empty DIRECTORY at the file destination .claude.json is refused by dry run and install, home unchanged.
-h="$(newhome)"; mkdir "$h/.claude.json"; snap "$h" > "$S/r90.before"
+h="$(newhome)" || exit 1; mkdir "$h/.claude.json"; snap "$h" > "$S/r90.before"
 "$I" --dry-run --home "$h" > "$S/r90a.out" 2>&1; rca=$?
 "$I" --home "$h" > "$S/r90b.out" 2>&1; rcb=$?
 ok=1; [[ $rca != 0 && $rcb != 0 ]] && diff -q <(snap "$h") "$S/r90.before" >/dev/null && ok=0
 res "R-90: empty .claude.json directory refused by --dry-run and install, home unchanged (rc=$rca,$rcb)" "$ok"
 
 # R-91: UNDO stops (nonzero) when the first moved original is missing, and relocates nothing.
-h="$(newhome)"; mkdir -p "$h/.claude" "$h/.codex"; echo a > "$h/.claude/a"; echo c > "$h/.codex/c"
+h="$(newhome)" || exit 1; mkdir -p "$h/.claude" "$h/.codex"; echo a > "$h/.claude/a"; echo c > "$h/.codex/c"
 "$B" --home "$h" --age-identity "$ID" > "$S/r91.out" 2>&1; BK="$(bkdir "$h")"
 ok=1
 if [[ -n "$BK" && -f "$BK/MOVE-ASIDE.txt" ]] && bash "$BK/MOVE-ASIDE.txt" > /dev/null 2>&1; then
@@ -48,7 +53,7 @@ fi
 res "R-91: UNDO exits nonzero when a moved original is missing and restores nothing (rc=${rc:-none})" "$ok"
 
 # R-92: a managed root that appears after scope discovery is never named in the printed move-aside commands.
-h="$(newhome)"; echo 'export X=1' > "$h/.bashrc"
+h="$(newhome)" || exit 1; echo 'export X=1' > "$h/.bashrc"
 mkdir -p "$S/r92age"
 printf '#!/usr/bin/env bash\nfor a in "$@"; do [[ "$a" == */backup.tar.zst.age ]] && { mkdir -p %q/.claude; echo late > %q/.claude/late; }; done\nexec /usr/bin/age "$@"\n' "$h" "$h" > "$S/r92age/age"
 printf '#!/usr/bin/env bash\nexec /usr/bin/age-keygen "$@"\n' > "$S/r92age/age-keygen"; chmod 755 "$S/r92age/age" "$S/r92age/age-keygen"
@@ -58,13 +63,13 @@ ok=0; while IFS= read -r -d '' m; do grep -q '\.claude' "$m" && ok=1; done < <(f
 res "R-92: a managed root created during the backup is not in MOVE-ASIDE (backup rc=$rc)" "$ok"
 
 # R-93: a read-only directory in the backed-up tree leaves no decrypted work dir behind; the original mode is kept.
-h="$(newhome)"; mkdir -p "$h/.claude/ro/sub"; echo secret-marker > "$h/.claude/ro/sub/f"; chmod 555 "$h/.claude/ro/sub" "$h/.claude/ro"
+h="$(newhome)" || exit 1; mkdir -p "$h/.claude/ro/sub"; echo secret-marker > "$h/.claude/ro/sub/f"; chmod 555 "$h/.claude/ro/sub" "$h/.claude/ro"
 "$B" --home "$h" --age-identity "$ID" > "$S/r93.out" 2>&1; rc=$?
 ok=1; [[ $rc == 0 && -z "$(find "$h" -maxdepth 1 -name '.ak-setup-work.*' -print -quit)" && "$(stat -c %a "$h/.claude/ro")" == 555 ]] && ok=0
 res "R-93: backup with a mode-0555 directory exits 0, leaves no .ak-setup-work.* and keeps the mode (rc=$rc)" "$ok"
 
 # Fresh installed home for the validator checks (R-94..R-96, R-104).
-HV="$(newhome)"; "$I" --home "$HV" > "$S/hv.out" 2>&1 || { echo "setup: fresh install failed"; tail -3 "$S/hv.out"; }
+HV="$(newhome)" || exit 1; "$I" --home "$HV" > "$S/hv.out" 2>&1 || { echo "setup: fresh install failed"; tail -3 "$S/hv.out"; }
 P="$S/proj"; mkdir -p "$P/.claude"
 # R-94a: a non-PINNED plugin enabled in project settings.json, no settings.local.json -> AC-03 FAIL naming it.
 printf '{"enabledPlugins":{"typescript-lsp@claude-plugins-official":true}}\n' > "$P/.claude/settings.json"
