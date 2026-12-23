@@ -1,25 +1,29 @@
 Copyright (c) 2026 Abdullah Khaled. All rights reserved.
 
 This repository ("AK-Core") is public so that it can be read. It is not open
-source. No licence is granted by its publication, by this file or by any other
-file in it, except as stated below.
+source. Publishing it grants no licence. Sections 3 to 6 come before sections
+1 and 2.
 
-1. Without prior written permission of the copyright holder you may not use,
-   copy, modify, merge, publish, distribute, sublicense or sell AK-Core or any
-   part of it, or make works based on it.
+1. Every act that needs the permission of the copyright holder under the
+   applicable law, such as copying, changing, publishing, distributing,
+   sublicensing or selling AK-Core or a part of it, needs that permission in
+   writing and in advance.
 
-2. A client receives rights to AK-Core only through a separate written
-   agreement with the copyright holder. That agreement alone defines them.
+2. The copyright holder gives a client further rights only in a separate
+   written agreement. That agreement defines those further rights.
 
-3. The rights that the GitHub Terms of Service give to other GitHub users for
-   public repositories, to view the content and to fork it within GitHub, are
-   not affected.
+3. Uses that the applicable law allows without permission stay allowed.
 
-4. Earlier revisions of this repository were published under the MIT License.
-   This file does not withdraw rights that somebody already received with a
-   copy under that licence. It applies to this revision and to later ones.
+4. The rights that the GitHub Terms of Service give to other GitHub users for
+   public repositories, such as viewing and forking within GitHub, are not
+   affected.
 
-5. Third-party material stays under its own licence, as named where it is used.
+5. Earlier revisions of this repository were released under the MIT License.
+   Material released under that licence stays available under its terms to
+   everybody who has or receives a copy of it, whenever they receive it. This
+   file applies to what is added or changed from this revision on.
+
+6. Third-party material stays under its own licence, as named where it is used.
 
 AK-CORE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
 TO THE EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY
