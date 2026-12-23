@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `AK-Core-Master-Implementation-Plan.md` |
-| Version | `3.0.3` (supersedes `3.0.2` of 22 December 2026; change requests CR-037, B4.1 and B4.2 first, and CR-038, the early project, and the release bar of 1.0.1 that the owner decided in PD-096. Version 3.0.2 came with CR-035, version 3.0.1 with CR-030 and version 3.0.0 with CR-028; the number 3.1 stays reserved for the baseline of task B6) |
+| Version | `3.0.4` (supersedes `3.0.3` of 23 December 2026; change request CR-039, AK Default 2.0 beside phase B. Version 3.0.3 came with CR-037, B4.1 and B4.2 first, and CR-038, the early project, and the release bar of 1.0.1 that the owner decided in PD-096. Version 3.0.2 came with CR-035, version 3.0.1 with CR-030 and version 3.0.0 with CR-028; the number 3.1 stays reserved for the baseline of task B6) |
 | Date | 23 December 2026 |
 | Owner | Eng. Abdullah Khaled |
-| Status | `PLANNED` — every task below is `PLANNED` until evidence exists. Version 3.0.0 is in force since 19 December 2026 (CR-028). Version 3.0.1 is in force since the owner merged the pull request that carries CR-030. Version 3.0.2 is in force on `main` once the owner merges the pull request that carries the text of CR-035. Version 3.0.3 is in force on `main` once the owner merges the pull request that carries the text of CR-037 and CR-038 |
+| Status | `PLANNED` — every task below is `PLANNED` until evidence exists. Version 3.0.0 is in force since 19 December 2026 (CR-028). Version 3.0.1 is in force since the owner merged the pull request that carries CR-030. Version 3.0.2 is in force on `main` once the owner merges the pull request that carries the text of CR-035. Version 3.0.3 is in force on `main` once the owner merges the pull request that carries the text of CR-037 and CR-038. Version 3.0.4 is in force on `main` once the owner merges the pull request that carries the text of CR-039 |
 | Inputs | `AK-CORE.md`, `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`. Non-normative inputs: the R&D files `docs/research/AK-CORE-RD.md` and `docs/research/AK-CORE-RD-ROUND2.md` with their decision registers (decisions D-RD-001…D-RD-530 are `PROPOSED` until their change requests are approved, section 13), and the owner's direction of 19 December 2026 (section 0) |
 | Driver | `AK-Core-Master-Prompt.md` → prompt `MP-ORCH` |
 | Capacity | Owner full time (40+ h/week) + Claude Code (orchestrator) + Codex (independent review, delegated tasks); optional adapters only after verification. Agents run unattended between owner gates only after the isolation ADR is accepted (section 13, B5); until then runs are attended |
@@ -40,7 +40,7 @@
 
 ## 0. Program overview: the order of work until AK-Core is ready
 
-Version 3.0.0 turns the plan into a program plan. It follows the owner's direction of 19 December 2026 (03:21Z): tidy the repository first, then confirm the global agent settings, then close and publish AK Default, then set up and build AK-Core until it is ready to produce projects. Version 3.0.1 follows the owner's decisions of 20 December 2026: AK Default 2.0 is finished inside phase A, as phase A4 (PD-022), and phase B starts after it (PD-032). Every recommendation in this plan is judged against the main goal: AK-Core is a machine that finishes and closes many projects at very high speed while keeping quality and cleanliness (owner rule D-RD-417).
+Version 3.0.0 turns the plan into a program plan. It follows the owner's direction of 19 December 2026 (03:21Z): tidy the repository first, then confirm the global agent settings, then close and publish AK Default, then set up and build AK-Core until it is ready to produce projects. Version 3.0.1 follows the owner's decisions of 20 December 2026: AK Default 2.0 is finished inside phase A, as phase A4 (PD-022), and phase B starts after it (PD-032). CR-039 replaces that order: 2.0 runs beside phase B (MP-D-06). Every recommendation in this plan is judged against the main goal: AK-Core is a machine that finishes and closes many projects at very high speed while keeping quality and cleanliness (owner rule D-RD-417).
 
 Phase letters (A, B, C, D) are not the lane letters of section 4; a lane is always written "lane A", "lane B" or "lane C".
 
@@ -52,35 +52,37 @@ This section is the map. Sections 12–19 hold the detail of the phases before t
 | A1 | Repository tidy: remove what is not needed, move what is misplaced, correct stale text, add the missing entry files | AK-PREP | Tidy acceptance list passes (12.1) | 12.1 |
 | A2 | Global and project agent settings confirmed again on the tidy tree; the items left open when roadmap step 1 closed are settled | AK-PREP | Verification on the tidy tree passes and every leftover has a record (12.2) | 12.2 |
 | A3 | AK Default 1.0.1 released and published | AK-PREP | Signed tag `ak-default-v1.0.1`, GitHub Release, design-system artifact synced (12.3) | 12.3 |
-| A4 | AK Default 2.0 released and published; roadmap step 2 closed. This was the parallel track T-DS in version 3.0.0 | AK-PREP | Signed tag `ak-default-v2.0.0`, GitHub Release, design-system artifact synced, and the owner's sign-off on the closure report of phase A (16) | 16 |
+| A4 | AK Default 2.0 released and published; roadmap step 2 closed. Runs beside phase B and is not part of phase A (CR-039) | AK-PREP or later, before AK6 | Signed tag `ak-default-v2.0.0`, GitHub Release, design-system artifact synced (16) | 16 |
 | S1b | Merge pipeline for the AK-Core repository: required checks, cross-model review check, bot merge | AK-PREP or later, before AK3 | The trial pull requests behave as specified for the mode that S1b.0 selects (14) | 14 |
 | B | Specification 3.0: the 16 R&D change-request clusters, the document standards, the page-map prompt standards, the plan baseline | AK-PREP | Owner checkpoint CP-5; AK-PREP closed by PREP-10 (13) | 13 |
 | C | Build: AK0 to AK9 | AK0–AK9 | Gates `AK-SPEC` … `AK-1.0` | 3–6, 15 |
 | D | Proof that AK-Core is ready for real projects | From R1 to after `AK-1.0` | Readiness list RP-01…RP-16 with evidence and the owner's closing record (17) | 7, 17 |
 
 ```text
-A0 quiet tree → A1 tidy → A2 settings → A3 AK Default 1.0.1 → A4 AK Default 2.0 → B specification 3.0 → CP-5 → AK0 … AK9 → AK-1.0 → D → first projects
+A0 quiet tree → A1 tidy → A2 settings → A3 AK Default 1.0.1 → B specification 3.0 → CP-5 → AK0 … AK5 → AK6 … AK9 → AK-1.0 → D → first projects
+                                                                 A4 AK Default 2.0 (beside B and the build) ↗ before AK6
                                           S1b merge pipeline (starts when A2 is closed and batch 1 of B is approved)
 ```
 
 Rules that hold in every phase:
 
-1. **Order.** A0 → A1 → A2 → A3 → A4 → B is sequential (owner direction, PD-022 and PD-032). Four tasks and one small batch are exceptions. B4.1 and B4.2 (the document standards and the Page Map standard) come first, beside phase A (CR-037); the order, the entry conditions and the gates of all other tasks stay as they are. The early starter batch (12.4, CR-035) runs beside A4 after the release of AK Default 1.0.1. A2.5 (leaked token, signing key) waits for nothing and is the first owner step of phase A. A4.0 (the decision on CR-030 and the merge of the option that the owner chooses) comes right after pull request 1 of the tidy, before A1.6: it changes the rules of tasks in A1, A2 and A3. The tasks done before it (A0.4, A1.3 to A1.5b) rest on the owner decisions PD-024, PD-026 and PD-029; A1.4 closes only after it. S1b and B may overlap each other. C starts only after CP-5 and PREP-10. S1b is not an entry criterion of AK0; it must be live before AK3, and until it is live the owner merges.
+1. **Order.** A0 → A1 → A2 → A3 → B is sequential (owner direction, PD-136). Track A4 (AK Default 2.0) runs beside B and the build and must be released before AK6; when both need the same people or agents, B goes first (CR-039). Phase A keeps open work that does not hold B back: the early starter batch, the AI setup, the team tools and the check of the old backup; its closure report (A4.7) is signed off before CP-5. Four tasks and one small batch are exceptions. B4.1 and B4.2 (the document standards and the Page Map standard) come first, beside phase A (CR-037); the order, the entry conditions and the gates of all other tasks stay as they are. The early starter batch (12.4, CR-035) runs after the release of AK Default 1.0.1. A2.5 (leaked token, signing key) waits for nothing and is the first owner step of phase A. A4.0 (the decision on CR-030 and the merge of the option that the owner chooses) comes right after pull request 1 of the tidy, before A1.6: it changes the rules of tasks in A1, A2 and A3. The tasks done before it (A0.4, A1.3 to A1.5b) rest on the owner decisions PD-024, PD-026 and PD-029; A1.4 closes only after it. S1b and B may overlap each other. C starts only after CP-5 and PREP-10. S1b is not an entry criterion of AK0; it must be live before AK3, and until it is live the owner merges.
 2. **Named owner stops.** The owner decides at the stops named in each phase (rows with executor `OW`) and nowhere else. Every stop comes with a review brief of one screen in the format of D-RD-471: what changed in three lines, what was verified with evidence, three to seven points that need the owner's eye, the risks, and the options with the recommendation first (D-RD-421).
 3. **Pull requests.** Each phase delivers through small pull requests. The owner is told at once when a pull request waits for review (D-RD-528). Until S1b is live, the owner merges; agents never merge, approve a gate or push to `main`.
 4. **Status.** `STATUS.md` is updated in the same pull request at the end of every session (D-RD-524).
 5. **R&D decisions are inputs, not rules.** The decisions D-RD-001…D-RD-530 stay `PROPOSED` until the change request that carries them is approved (phase B). Where this plan cites one, the citation shows where the work comes from; it does not make the decision normative. One change request comes before phase B: CR-031 (A4.1) adopts the decisions it lists, for the design system only.
 6. **Estimates.** Every number of days or weeks in sections 12–18 is an estimate labelled `INFERENCE` unless a measurement is cited. The committed duration is set at CP-5 (section 18).
 
-Owner decisions already taken for this plan (19 to 23 December 2026; recorded in `ai/prep/DECISIONS.md` as PD-018 to PD-020, PD-022, PD-031, PD-032, PD-096, PD-113, PD-126, PD-127 and PD-136):
+Owner decisions already taken for this plan (19 to 23 December 2026; recorded in `ai/prep/DECISIONS.md` as PD-018 to PD-020, PD-022, PD-031, PD-032, PD-096, PD-113, PD-126, PD-127, PD-136, PD-138 and PD-139):
 
 | ID | Decision | Answer | Effect |
 |---|---|---|---|
 | MP-D-01 | When AK Default 2.0 is done relative to the build (card answered 03:34Z) | 1.0.1 now; 2.0 as a parallel track, released before the design and frontend stages | **Replaced on 20 December 2026 by MP-D-03** |
 | MP-D-02 | When the 16 R&D change-request clusters are approved (card answered 03:35Z) | All of them before the build starts. The card named four batches with an exact review brief each; the content of the batches (13.2) is this plan's proposal | Section 13; DD-08 closed |
-| MP-D-03 | When AK Default 2.0 is done (PD-022, replaces MP-D-01 and PD-019) | Inside phase A, after 1.0.1, up to the signed tag `ak-default-v2.0.0`, with K-08 and the fonts. The design pipeline and the pages of AK6 stay outside phase A | Section 16; DD-07 closed again |
+| MP-D-03 | When AK Default 2.0 is done (PD-022, replaces MP-D-01 and PD-019) | Inside phase A, after 1.0.1, up to the signed tag `ak-default-v2.0.0`, with K-08 and the fonts. The design pipeline and the pages of AK6 stay outside phase A | **Replaced by MP-D-06** |
 | MP-D-04 | Release bar of AK Default 1.0.1 (PD-096, replaces PD-031) | No blocker or major finding open; accessibility and right-to-left findings are fixed now. One exception: PRB-DS-265 (PD-113). Review rounds follow PD-136 | Section 12.3; DD-12 closed |
-| MP-D-05 | When phase B starts, and when a client project may start (PD-032) | Phase B after A4 closes. No client project before all 30 modules, release 1.0 and phase D are finished. One exception, for one project, the early project of CR-038: it is planned now and built in parallel with AK-Core, in a private copy made at build time after its TRD | Sections 13 and 17 |
+| MP-D-05 | When phase B starts, and when a client project may start (PD-032; the start of phase B is **replaced by MP-D-06**) | Phase B after A4 closes. No client project before all 30 modules, release 1.0 and phase D are finished. One exception, for one project, the early project of CR-038: it is planned now and built in parallel with AK-Core, in a private copy made at build time after its TRD. A general feature that it needs and AK-Core lacks is built and released in AK-Core first (PD-139; CR-038, limit 9) | Sections 13 and 17 |
+| MP-D-06 | When AK Default 2.0 is done and when phase B starts (PD-136, point 6; CR-039; approved in PD-138; replaces MP-D-03 and the start of phase B in MP-D-05) | 2.0 leaves phase A and runs beside phase B. Phase B starts after 1.0.1. AK6 still needs 2.0 | Sections 0, 13 and 16; DD-07 |
 
 ## 1. How this plan works
 
@@ -383,7 +385,7 @@ Since version 3.0.0 the remaining AK-PREP work is organised as phases (A0–A3 i
 
 ### AK6 — Design System and Page Production (weeks 15–17)
 
-Entry adds in version 3.0.1: AK Default 2.0 released (section 16, owner decision MP-D-03). Phase A4 meets this entry before AK0.
+Entry adds in version 3.0.1: AK Default 2.0 released (section 16, owner decision MP-D-06). Track A4 runs beside phase B and the build, so this entry can hold AK6 back (risk PR-17).
 
 Lane-B early start allowed from week 14 for T15.1–T15.3, after the last data freeze (T13.2, K27–K30), if the AK5 forecast holds (design track rule: starts after `DATA_FROZEN`).
 
@@ -527,8 +529,8 @@ The 24-week target is aggressive: the upper effort ranges (≈ 133 working days)
 | PR-14 | Subscription limits stop unattended streams | Runs pause on usage limits more than once a week | Fewer streams; wait rule of D-RD-112; forecast recomputed (MP-A-03) |
 | PR-15 | Payment vendor behaviour differs from the documentation read so far (F-21, F-22 are `PARTIALLY_VERIFIED`) | Conformance tests fail in a vendor sandbox | B0.1 reads the full vendor documentation; sandbox accounts before T13.3; adapters behind one payment interface |
 | PR-16 | The merge pipeline on a public repository is abused or weakens itself (forged review, edited check, fork pull request) | A negative trial of S1b.6 merges, or a check changes without the owner | Review check posted by the reviewer's own identity; checks and guardrails on the hold list; no secrets for forks; kill switch (section 14) |
-| PR-17 | Phase A4 delays phase B, CP-5 and AK0, because it is no longer parallel | The estimate of A4.1 is larger than the owner accepts, or a batch of A4.3 takes longer than its estimate | The owner sees the estimate before the build of 2.0 starts and may reduce the scope at A4.1; a batch that runs over is reported at once with options |
-| PR-18 | A phase B decision contradicts AK Default 2.0, which is released first | A cluster (CR-RD-06 mobile, CR-RD-11 motion, CR-RD-14 page map) is decided differently from the assumption in CR-031 | CR-031 lists each assumption with its trigger; a contradiction becomes a 2.x change request, not a silent edit |
+| PR-17 | Track A4 is not released when AK6 is due, so AK6 waits | At the entry of AK4 fewer than two of the three batches of A4.3 are approved, or a batch takes longer than its estimate | The owner sees the estimate before the build of 2.0 starts and may reduce the scope at A4.1; a batch that runs over is reported at once with options |
+| PR-18 | A phase B decision contradicts AK Default 2.0, which is built at the same time | A cluster (CR-RD-06 mobile, CR-RD-11 motion, CR-RD-14 page map) is decided differently from the assumption in CR-031 | CR-031 lists each assumption with its trigger; before the release of 2.0 the affected batch is corrected, also when the owner has approved it already; then its reviews, its approval and the checks of the candidate are repeated. After the release a 2.x change request follows, never a silent edit |
 
 ## 9. Deferred decisions
 
@@ -540,7 +542,7 @@ The 24-week target is aggressive: the upper effort ranges (≈ 133 working days)
 | DD-04 | Node 26 adoption (ADR-0003 review) | AK8 | Orchestrator (ADR) |
 | DD-05 | Enabling any optional host adapter | Grok Build: AK3 (T3.7); others: when needed | Owner (ADR) |
 | DD-06 | Which P2/P3 specialist skills to author after 1.0 | Post-1.0 | Owner |
-| DD-07 | When AK Default 2.0 is done relative to the build | Closed 20 December 2026 (MP-D-03): 1.0.1, then 2.0, both inside phase A. Replaces the answer of 19 December 2026 (MP-D-01: 2.0 in parallel) | Owner |
+| DD-07 | When AK Default 2.0 is done relative to the build | Closed again (MP-D-06, CR-039): 1.0.1 inside phase A, 2.0 beside phase B and before AK6. Replaces MP-D-03 (2.0 inside phase A) | Owner |
 | DD-08 | When the 16 R&D change-request clusters are approved | Closed 19 December 2026 (MP-D-02): all before the build starts | Owner |
 | DD-09 | Committed duration and scope of 1.0 from the sized forecast | CP-5 (B7) | Owner |
 | DD-10 | Structure option of CR-029: all moves now with the split of `AK-CORE.md` (recommended), moves now and the split at AK0, or no moves before AK0 | A1.7 | Owner |
@@ -571,7 +573,7 @@ Implementation truth on 19 December 2026 (rows without a newer date are unchange
 |---|---|
 | Specification (nine documents) | IMPLEMENTED (committed in `7dfe25a`, 4 December 2026; the approved change requests of CP-2 applied on 8 December 2026, `docs/change-requests/INDEX.md`; APPROVED at `AK-SPEC`) |
 | R&D (master file, round-2 supplement, three decision registers, 30 research files) | IMPLEMENTED as documents; every decision is `PROPOSED` until its change request is approved (section 13) |
-| Master plan | IMPLEMENTED as a document: version 3.0.3, carried by CR-028, CR-030, CR-035, CR-037 and CR-038 |
+| Master plan | IMPLEMENTED as a document: version 3.0.4, carried by CR-028, CR-030, CR-035, CR-037, CR-038 and CR-039 |
 | Agent setup (global and project, Claude Code and Codex) | IMPLEMENTED; roadmap step 1 closed by pull request 7 on 19 December 2026 after Codex rounds 3 to 6; real unattended runs locked (CR-SD-09 4.2b); confirmation on the tidy tree PLANNED (section 12.2) |
 | AK Default design system | IMPLEMENTED: 1.0.0 released on 14 December 2026 (tag `ak-default-v1.0.0`). PLANNED: 1.0.1 and 2.0 (sections 12.3 and 16) |
 | Repository | IMPLEMENTED (git with remote; `main` protected on 7 December 2026, evidence `ai/prep/evidence/branch-protection.txt`; public; tidy PLANNED, section 12.1) |
@@ -591,7 +593,7 @@ Implementation truth on 19 December 2026 (rows without a newer date are unchange
 
 ## 12. Phase A — Close-out before the build
 
-Phase A is the remainder of the owner roadmap steps 1 and 2 (`ai/prep/HANDOFF.md`), in the order the owner set on 19 December 2026 (PD-018). Its last part, A4 (AK Default 2.0), is described in section 16, which keeps its number. All of it runs inside the pre-stage AK-PREP. Task IDs are `A<step>.<n>`; they are additional to the `PREP-nn` series (MP-C-09). Executors use the codes of section 2.
+Phase A is the remainder of the owner roadmap steps 1 and 2 (`ai/prep/HANDOFF.md`), in the order the owner set on 19 December 2026 (PD-018). AK Default 2.0 (A4, section 16) is no longer part of it (CR-039). All of it runs inside the pre-stage AK-PREP. Task IDs are `A<step>.<n>`; they are additional to the `PREP-nn` series (MP-C-09). Executors use the codes of section 2.
 
 ### 12.0 A0 — Quiet tree
 
@@ -656,7 +658,7 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
 
 ### 12.3 A3 — AK Default 1.0.1 released and published
 
-**Goal.** The known issues of 1.0.0 are closed by a clean 1.0.1 release. Roadmap step 2 closes with phase A4 (MP-D-03). AK Default 1.0.0 was released on 14 December 2026 (signed tag `ak-default-v1.0.0`). The work list is `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` and `ai/prep/PROBLEM-REGISTER.md` (design-system rows). Release bar: MP-D-04, with its rule on accessibility and right-to-left findings and its one exception. A finding closes by a fix, or by evidence that it is wrong; another minor may stay open when it is recorded with a place. K-05 (accepted, PD-016) and K-08 (moved to A4) are owner decisions, not open findings.
+**Goal.** The known issues of 1.0.0 are closed by a clean 1.0.1 release. Roadmap step 2 closes with track A4 (MP-D-06). AK Default 1.0.0 was released on 14 December 2026 (signed tag `ak-default-v1.0.0`). The work list is `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` and `ai/prep/PROBLEM-REGISTER.md` (design-system rows). Release bar: MP-D-04, with its rule on accessibility and right-to-left findings and its one exception. A finding closes by a fix, or by evidence that it is wrong; another minor may stay open when it is recorded with a place. K-05 (accepted, PD-016) and K-08 (moved to A4) are owner decisions, not open findings.
 
 | ID | Task | Exec | Output | Acceptance |
 |---|---|---|---|---|
@@ -671,11 +673,11 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
 | A3.9 | Publish: sync the Claude design-system artifact from the signed tag with sha256 proof; the owner uploads the documents skill (`tooling/claude/claudeai/ak-default-documents/SKILL.md`) | CC + OW | Sync record | File count and hashes of the artifact equal the tag |
 | A3.10 | Closure record: K-08 (product-type templates, APCA, device and screen-reader tests) and the fonts question (PRB-DS-017) move to phase A4 (MP-D-03); the `00_Guide` generator stays `PLANNED` for T16.2 | CC | Closure record, `STATUS.md` | No AK Default item is open without a named home |
 
-**Exit of A3.** A3.8 and A3.9 done; A3.10 stored. Phase A4 (section 16) starts. It is the last part of phase A; phase B starts after it.
+**Exit of A3.** A3.8 and A3.9 done; A3.10 stored. Track A4 (section 16) can start. Phase B starts when every entry condition of section 13 is met.
 
 ### 12.4 Early starter batch (CR-035)
 
-**Goal.** Four workflow skills and the documentation server Context7 are in use before phase B, so that its change requests are written, reviewed and recorded the same way each time. **Entry:** CR-035 approved and the signed tag `ak-default-v1.0.1` published. It runs beside A4 and does not hold it back. **Not in it:** Serena, the TypeScript LSP plugin and the GitHub MCP server; they stay in AK3.
+**Goal.** Four workflow skills and the documentation server Context7 are in use early in phase B, so that its change requests are written, reviewed and recorded the same way each time. **Entry:** CR-035 approved and the signed tag `ak-default-v1.0.1` published. It holds back neither phase B nor A4. **Not in it:** Serena, the TypeScript LSP plugin and the GitHub MCP server; they stay in AK3.
 
 | ID | Task | Exec | Output | Acceptance |
 |---|---|---|---|---|
@@ -684,13 +686,13 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
 | ES.3 | Trigger evals: at least five positive and five negative prompts per skill in fresh sessions of the existing subscription, and one real task per skill with its expected result written down first | CC | Eval record with every miss | At least nine of ten prompts right per skill, no wrong start of `ak-backlog`, and every real task gives the expected result without an approval, a write outside the repository or a skipped review. Running the evals in CI (FR-168) starts in AK3. After two failed rounds the skill is removed |
 | ES.4 | Independent review, removal test on a throwaway clone (one skill, and all four skills; the live Context7 setting is not touched), owner decision | CX, `independent-reviewer`, OW | Review, removal log, `PD` entry | No blocker or major finding open; the setup check passes with and without the batch |
 
-**Exit.** ES.1 to ES.4 done before phase B starts. A part that failed or was removed goes back to its original task: the threat note to T2.3, a skill to T4.6, Context7 to T4.8. If the batch is not finished when phase B could start, the owner decides whether phase B waits.
+**Exit.** Before CP-5 each of ES.1 to ES.4 is done, or its part is recorded as removed or deferred with the task that takes it; that record is enough for A4.7. A part that failed or was removed goes back to its original task: the threat note to T2.3, a skill to T4.6, Context7 to T4.8. Phase B does not wait for the batch.
 
 ## 13. Phase B — Specification 3.0
 
 **Goal.** The specification says what the R&D decided, in one approved baseline, before the build starts (owner decision MP-D-02). Today the nine documents describe version 2 of AK-Core, and 440 answered decision cards with 22 owner rules sit beside them as `PROPOSED` text (`docs/research/AK-CORE-RD.md`, `docs/research/AK-CORE-RD-ROUND2.md` and its three decision registers). Phase B closes that gap through change requests, and then sets the real duration of the build.
 
-**Entry.** Phase A4 is closed: AK Default 2.0 is released and the owner has signed off the closure report (A4.7, MP-D-05). B4.1 and B4.2 do not wait for it (CR-037).
+**Entry.** Phase A3 is closed: AK Default 1.0.1 is published. The file moves of CR-029 are merged, or the owner has postponed them, because the clusters are written against the new files. AK Default 2.0 is not needed (MP-D-06). B4.1 and B4.2 wait for none of these conditions (CR-037).
 
 ### 13.1 Method for every cluster
 
@@ -730,7 +732,7 @@ The batches group the clusters by the specification Parts they edit and keep the
 | B7 | **Owner checkpoint CP-5:** approve specification 3.0 as the input of AK0, and decide the committed duration and scope from the B6 forecast (keep everything inside 1.0, or use the descoping order of 7.1, or stage the release) | OW | `PD` entry | Decision recorded; the Codex review of every batch is recorded, or the owner accepts each pending one by name |
 | B8 | PREP-10: write `ai/PROGRESS.json` (`akBuild.stage = "AK0"`) and `ai/HANDOFF.md`, re-baseline the truth table of section 11, freeze `ai/prep/` as decided in CR-029 (the owner applies the edits to the protected files that name `ai/prep/`) | CC + OW | State files | MP-ORCH starts AK0 from `ai/HANDOFF.md` on a clean session |
 
-**Exit of phase B.** CP-5 recorded and PREP-10 done. AK-PREP is closed; the build starts at AK0 with the audit of specification 3.0.
+**Exit of phase B.** The closure report of phase A is signed off (A4.7), CP-5 recorded and PREP-10 done. AK-PREP is closed; the build starts at AK0 with the audit of specification 3.0.
 
 Estimated size of phase B (INFERENCE, not measured): four to eight weeks. The limiting resource is the owner's review time: about 16 change requests at 30 to 90 minutes each with a review brief, 8 to 24 hours in total.
 
@@ -790,7 +792,7 @@ Rules for the build that this version adds to section 1:
 
 ## 16. Phase A4 — AK Default 2.0
 
-Owner decision MP-D-03: AK Default 2.0 is finished inside phase A, after 1.0.1 and before phase B. The design pipeline and the frontend kernel are then built once, on 2.0. Version 3.0.0 planned this work as the parallel track T-DS with the task IDs DS2.1 to DS2.6; A4.1 to A4.6 are the same tasks in the same order; A4.0 and A4.7 are new. The design pipeline and the pages of AK6 (T15.1 to T17.2, gate `AK-DESIGN`) are not part of phase A. Maintaining the design system is not design-track work (`AGENTS.md` rule 1), so it does not wait for `DATA_FROZEN`. The content is decided in the R&D rounds R2-34 and R2-37 (D-RD-437, D-RD-490…D-RD-502, D-RD-505, D-RD-506) and stays `PROPOSED` until the design system's own change requests are approved (CONFLICT-RD-49). CR-031 is that change request: it lists each of these decisions that 2.0 adopts, and its approval makes them binding for `design/ak-default/` only. For the rest of AK-Core they stay `PROPOSED` until phase B (rule 5 of section 0). A4.2 to A4.6 start only after that approval.
+Owner decision MP-D-06: AK Default 2.0 runs beside phase B, after 1.0.1, and is released before AK6. The design pipeline and the frontend kernel are then built once, on 2.0. Version 3.0.0 planned this work as the parallel track T-DS with the task IDs DS2.1 to DS2.6; A4.1 to A4.6 are the same tasks in the same order; A4.0 and A4.7 are new. The design pipeline and the pages of AK6 (T15.1 to T17.2, gate `AK-DESIGN`) are not part of this track. Maintaining the design system is not design-track work (`AGENTS.md` rule 1), so it does not wait for `DATA_FROZEN`. The content is decided in the R&D rounds R2-34 and R2-37 (D-RD-437, D-RD-490…D-RD-502, D-RD-505, D-RD-506) and stays `PROPOSED` until the design system's own change requests are approved (CONFLICT-RD-49). CR-031 is that change request: it lists each of these decisions that 2.0 adopts, and its approval makes them binding for `design/ak-default/` only. For the rest of AK-Core they stay `PROPOSED` until phase B (rule 5 of section 0). A4.2 to A4.6 start only after that approval.
 
 | ID | Task | Exec | Output | Acceptance |
 |---|---|---|---|---|
@@ -801,11 +803,11 @@ Owner decision MP-D-03: AK Default 2.0 is finished inside phase A, after 1.0.1 a
 | A4.4 | Quality rule: key patterns score at least 92, the others at least 90, and no pattern loses the blind comparison against the reference products (D-RD-496, D-RD-505). The scoring rubric is fixed in A4.1 and applied by the auditors that exist today; the automated scorer of WP-14 re-scores the patterns in AK6 | `ds-design-auditor`, CX | Score record | Every key pattern scores at least 92, every other pattern at least 90, and no blind comparison is lost, on the release candidate. Scores stored with the rubric and the method |
 | A4.5 | Migration guide and transforms from 1.x, and the support statement for 1.x: fixes for six months from the day of the 2.0.0 release (D-RD-501), with the branch and the executor named. The support itself runs after the release and holds back neither A4.6 nor phase B | CC | Guide, support statement | A 1.0.1 sample document migrates with the transforms; the statement names the start, the end, the branch and the executor |
 | A4.6 | Release 2.0.0: full QA gate, independent reviews, owner approval, signed tag `ak-default-v2.0.0`, GitHub Release, artifact sync with proof | OW + CC | Tag and release | The checks of A3.6 to A3.9 on every card of 2.0, with the release bar that the owner sets in A4.1. No approval, tag or publication before A4.4 has passed on the same candidate and A4.5 is done |
-| A4.7 | Closure report of phase A: every exit criterion of A0 to A4 with its evidence, the owner approvals, and what phase B takes over | CC, independent reviewer, OW signs off | Report under `ai/prep/evidence/`, `PD` entry | The reviewer finds evidence for every criterion; the owner's sign-off is recorded |
+| A4.7 | Closure report of phase A, without AK Default 2.0; it does not wait for A4.1 to A4.6: every exit criterion of A0 to A3 and of the open work of phase A (rule 1 of section 0) with its evidence, the owner approvals, and what phase B takes over | CC, independent reviewer, OW signs off | Report under `ai/prep/evidence/`, `PD` entry | The reviewer finds evidence for every criterion; the owner's sign-off is recorded |
 
-**Exit of A4 and of phase A.** A4.6 and A4.7 done; roadmap step 2 closed. Phase B starts then.
+**Exit of A4.** A4.6 done; roadmap step 2 closed. **Exit of phase A.** A4.7 done, before CP-5.
 
-**Effect on the order.** The phase is not sized yet: A4.1 gives its estimate. Until then no date of phase B, CP-5 or AK0 is stated. Each of them moves by the full length of A4, because A4 is no longer parallel (risk PR-17). The entry rule of AK6 does not change: AK6 never starts on 1.0.1.
+**Effect on the order.** The phase is not sized yet: A4.1 gives its estimate. It moves phase B, CP-5 and AK0 only as far as it takes capacity from them. It can hold AK6 back (risk PR-17). The entry rule of AK6 does not change: AK6 never starts on 1.0.1.
 
 ## 17. Phase D — Ready for real projects
 
@@ -829,7 +831,7 @@ How a proof is closed: the Orchestrator runs it at the gate named in the last co
 | RP-12 | The five delivery numbers and the portfolio page with the capacity indicator exist and are filled by the reference project | D-RD-434, D-RD-487, D-RD-488 | `AK-1.0` |
 | RP-13 | The four core developer documents are in the release | D-RD-383 | `AK-1.0` |
 | RP-14 | Client-facing files never say that AI produces the work and never contain development cost; the word-list check blocks a violation | D-RD-418, D-RD-467 | `AK-READY` |
-| RP-15 | Step 1: AK Default 2.0 is released and the design pipeline uses it. Step 2: the frontend kernel is built on it | MP-D-03 | Step 1 `AK-DESIGN`, step 2 `AK-FRONTEND` |
+| RP-15 | Step 1: AK Default 2.0 is released and the design pipeline uses it. Step 2: the frontend kernel is built on it | MP-D-06 | Step 1 `AK-DESIGN`, step 2 `AK-FRONTEND` |
 | RP-16 | Start rehearsal: the owner starts a new empty project from release 1.0 and takes it through intake, the foundational documents and the first deployment, using only the released tools and guides; every gap becomes a 1.0.x issue | Plan 7, item 1; D-RD-320 | After `AK-1.0`, before the first new client project. The early project of CR-038 (MP-D-05) does not wait for it |
 
 After phase D the first new client project starts from the release (D-RD-320). It is the golden reference; the early project of CR-038 (MP-D-05) is not. A module is called field-proven only after a project reached production with it (D-RD-328); that label is earned in client projects and is not a condition of phase D.
@@ -846,7 +848,7 @@ No date is promised in this version. The numbers below show the order of magnitu
 | Total on the build lanes | 240–331 | Sum |
 | Internal reference project | 5–10 | Section 15 rule 2, INFERENCE; lane C |
 | S1b merge pipeline | 3–5 | INFERENCE; before AK3, off the critical lane |
-| Phase A4, AK Default 2.0 | Not sized | A4.1 gives the estimate. It runs before phase B, so it is not part of the build duration below, but it moves the start of AK0 |
+| Phase A4, AK Default 2.0 | Not sized | A4.1 gives the estimate. It runs beside phase B and the build, so it is not part of the build duration below; it must end before AK6 |
 
 The R&D used this rule of thumb (`docs/research/AK-CORE-RD.md` section 15, INFERENCE): weeks beyond 24 ≈ (8 + added days) ÷ 5. The rule starts from the upper end of the 2.0.0 baseline (133 days, 8 more than the capacity). The added days are 133–198 (WP-01…WP-16). Dividing the whole range 240–331 by five gives week 48 to week 66, which agrees with the serial row below.
 
