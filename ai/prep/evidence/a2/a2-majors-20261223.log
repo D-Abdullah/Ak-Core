@@ -1,5 +1,6 @@
-Proof of the A2 fixes, 2026-12-23, Node 24.23.0. BASE is commit 4c606b7, FIX is the working tree of agent/codex/a2-majors after the review of 47d2be6.
+Proof of the A2 fixes, 2026-12-23, Node 24.23.0. BASE is commit 4c606b7, FIX is the working tree of agent/codex/a2-majors.
 Replaces the first log of the same day (in 47d2be6): there the row "late reclaimer" failed on BASE for a wrong reason (the test never reached its fault).
+The first part was run after the re-check of 428c1b1, the second part (PRB-SD-207 and -210, from "=== PRB-SD-207" on) on the files of 428c1b1.
 
 === BASE CODE, NEW TESTS (review6: the PRB rows must fail)
 PASS R-106: an append keeps an owner preamble and an undated entry above the first date heading
@@ -8,7 +9,7 @@ FAIL PRB-SD-201: a crashed reclaimer and an aged legacy marker both permit recov
       Error: recovery exits: crashed marker=3, aged legacy marker=3 (3 means still locked)
 PASS PRB-SD-201: a reclaimer paused just before unlink keeps its claim
 FAIL PRB-SD-201: a reclaimer that comes too late takes nothing and leaves no marker
-      Error: markers left behind: worklog.lock.reclaim.47-11783842-1797993509329938157
+      Error: markers left behind: worklog.lock.reclaim.47-11928860-1797994000631447064
 FAIL PRB-SD-203: a following assignment must be joined to the gate by &&
       Error: wrong attribution: ["pnpm test; rc=$?","pnpm test; X=1 Y=2","pnpm test; rc=$?;","pnpm test\nrc=$?","pnpm test && rc=$?; echo done","command trap \"exit 0\" EXIT && pnpm test","builtin trap \"exit 0\" EXIT && pnpm test"]
 PASS PRB-SD-207: fixture git leaves the inherited repository HEAD alone

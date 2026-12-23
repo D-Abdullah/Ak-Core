@@ -162,7 +162,7 @@ const CASES = {
     const rejected = ["pnpm test; rc=$?", "pnpm test; X=1 Y=2", "pnpm test; rc=$?;", "pnpm test\nrc=$?",
       "pnpm test && rc=$?; echo done", 'command trap "exit 0" EXIT && pnpm test', 'builtin trap "exit 0" EXIT && pnpm test'];
     const accepted = ["pnpm test", "pnpm test;", "pnpm lint && pnpm test", "pnpm test && rc=$?",
-      "NODE_ENV=test; pnpm test", "NODE_ENV=test\npnpm test"];
+      "NODE_ENV=test; pnpm test", "NODE_ENV=test\npnpm test", "command -v pnpm && pnpm test", "command -v pnpm >/dev/null && pnpm test"];
     const wrong = rejected.filter(gateExitAttributable).concat(accepted.filter((line) => !gateExitAttributable(line)));
     assert(wrong.length === 0, `wrong attribution: ${JSON.stringify(wrong)}`);
   },

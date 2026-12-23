@@ -17,6 +17,10 @@
 | F5 | minor | "Owner decision needed?" changed without a decision named | Accepted | The rows name PD-146 (Q6, option a; recorded in pull request 28). The line in `HANDOFF.md` is corrected there |
 | F6 | nit | The proof for PRB-SD-207 could not be repeated | Accepted | The one changed line of the copy is in the log |
 
+## Re-check (the last one, PD-136)
+
+The same reviewer, on `428c1b1`: every point passes, except one minor point. The new rule for `command` also refused `command -v pnpm && pnpm test`, a usual check that was rightly accepted before. Fixed: `command -v` and `command -V`, joined with `&&`, are accepted again; two lines in the test. `command cd app && pnpm test` stays refused: a real pass is then not recorded, never the other way round. This last change was tested and not reviewed again.
+
 **Conditions that stay (from the review).** An outside tool that changes the inode change time of a dead lock in the instant between check and removal; a pause of more than ten seconds in a process that still runs the *old* version; holder and reclaimer in different process namespaces; no `/proc`; a file system without hard links (`withLock` then throws). The dangling link is PRB-SD-205.
 
 **Not checked:** file systems without hard links, macOS, containers, a comparison of the ledger with a real shell by random input.
