@@ -9,5 +9,5 @@ diff --git a/AGENTS.md b/AGENTS.md
 @@ -44,3 +44,3 @@
  9. **Git.** Never push to `main` or force-push. Use branches `agent/<agent>/<task-id>`, Conventional Commits and PRs with what/why/how-verified.
 -10. **Language.** All repository content is English.
-+10. **Language.** All repository content is English. Arabic sentences are allowed in test data and samples only (PD-130).
++10. **Language.** All repository content is English. Arabic sentences are allowed in test data and samples only.
  

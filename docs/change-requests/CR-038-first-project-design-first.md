@@ -6,7 +6,7 @@
 | Title | For the first client project only, the client picks a home page style and reviews the full UI/UX with mock data before the backend is built; the project runs in parallel with AK-Core |
 | Date | 2026-12-22 |
 | Author (agent) | Claude Code (Phase A) |
-| Status | Approved by the owner on 2026-12-22: option a, with the limit on client demos in all other projects and with one addition of his own, the parallel start (limit 8) (PD-123, PD-127). The diffs are applied on the paths after CR-029 (plan version 3.0.3), in force once the owner merges them. The patch for `AGENTS.md` waits for the owner |
+| Status | Approved by the owner on 2026-12-22: option a, with the limit on client demos in all other projects and with one addition of his own, the parallel start (limit 8) (PD-123, PD-127). The diffs are applied on the paths after CR-029 (plan version 3.0.3), in force once the owner merges them. The review of that text added one line that belongs to them: RP-16 of the plan, the start rehearsal, does not hold up the early project. The patch for `AGENTS.md` waits for the owner |
 | Class | process + spec-text |
 | Sources | Owner messages of 2026-12-22 (PD-123, PD-127); D-RD-320, MP-D-05 and PD-032 (start of client projects); D-RD-163, D-RD-164, D-RD-403 (CONFLICT-RD-30), CONFLICT-RD-12; `AK-CORE.md` 2.2; `AGENTS.md` rule 1 |
 | Impacted IDs | BR-02 (its exception column points to 2.2); `AK-CORE.md` 2.2; `AGENTS.md` rule 1 (owner patch); plan, MP-D-05 and section 17. Not changed: P1, FR-028, the transition map of 26.1 and prompt P11, because the design track still starts at `DATA_FROZEN`. D-RD-163 and D-RD-320 stay as they are |
@@ -96,7 +96,7 @@ The register rows of D-RD-163 and D-RD-320 get no edit; CR-RD-07 cites this requ
 | D-RD-163, `PROPOSED` | No UI for the client before the whole backend is verified | Does not apply to steps 2 to 5 | Stays |
 | BR-02 and `AK-CORE.md` 2.2, "prototypes for client demos are allowed at any time" | Demos at any time | The preview is such a prototype, with a fixed order and a second look | A demo shows the generic AK Default showcase and no page of the project (D-RD-403, CONFLICT-RD-30). The end of the new rule says so, because the sentence on demos would otherwise be a way around D-RD-163 |
 
-`AGENTS.md` is a protected file, so no agent edits it. The agent prepares a patch that the owner applies. Proposed sentence at the end of rule 1:
+`AGENTS.md` is a protected file, so no agent edits it. The agent prepares a patch that the owner applies. Sentence at the end of rule 1:
 
 > A client preview before `DATA_FROZEN` is allowed for one project only, under `AK-CORE.md` 2.2, "Exception for one project": it needs an open entry of the owner (CR-038).
 

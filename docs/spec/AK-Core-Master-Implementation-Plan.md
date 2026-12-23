@@ -545,7 +545,7 @@ The 24-week target is aggressive: the upper effort ranges (≈ 133 working days)
 | DD-09 | Committed duration and scope of 1.0 from the sized forecast | CP-5 (B7) | Owner |
 | DD-10 | Structure option of CR-029: all moves now with the split of `AK-CORE.md` (recommended), moves now and the split at AK0, or no moves before AK0 | A1.7 | Owner |
 | DD-11 | Isolation of unattended runs (CR-SD-09 4.2b) | B5, before AK0 | Owner (ADR) |
-| DD-12 | Release bar of AK Default 1.0.1 | Closed again 22 December 2026 (MP-D-04): no blocker or major open | Owner |
+| DD-12 | Release bar of AK Default 1.0.1 | Closed again 22 December 2026: the bar of MP-D-04 | Owner |
 
 ## 10. Definition of "AK-Core 1.0 is ready"
 
@@ -656,7 +656,7 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
 
 ### 12.3 A3 — AK Default 1.0.1 released and published
 
-**Goal.** The known issues of 1.0.0 are closed by a clean 1.0.1 release. Roadmap step 2 closes with phase A4 (MP-D-03). AK Default 1.0.0 was released on 14 December 2026 (signed tag `ak-default-v1.0.0`). The work list is `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` and `ai/prep/PROBLEM-REGISTER.md` (design-system rows). Release bar (MP-D-04): no blocker or major open. A finding closes by a fix, or by evidence that it is wrong; an open minor is recorded with a place. K-05 (accepted, PD-016) and K-08 (moved to A4) are owner decisions, not open findings.
+**Goal.** The known issues of 1.0.0 are closed by a clean 1.0.1 release. Roadmap step 2 closes with phase A4 (MP-D-03). AK Default 1.0.0 was released on 14 December 2026 (signed tag `ak-default-v1.0.0`). The work list is `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` and `ai/prep/PROBLEM-REGISTER.md` (design-system rows). Release bar: MP-D-04, with its rule on accessibility and right-to-left findings and its one exception. A finding closes by a fix, or by evidence that it is wrong; another minor may stay open when it is recorded with a place. K-05 (accepted, PD-016) and K-08 (moved to A4) are owner decisions, not open findings.
 
 | ID | Task | Exec | Output | Acceptance |
 |---|---|---|---|---|
@@ -830,7 +830,7 @@ How a proof is closed: the Orchestrator runs it at the gate named in the last co
 | RP-13 | The four core developer documents are in the release | D-RD-383 | `AK-1.0` |
 | RP-14 | Client-facing files never say that AI produces the work and never contain development cost; the word-list check blocks a violation | D-RD-418, D-RD-467 | `AK-READY` |
 | RP-15 | Step 1: AK Default 2.0 is released and the design pipeline uses it. Step 2: the frontend kernel is built on it | MP-D-03 | Step 1 `AK-DESIGN`, step 2 `AK-FRONTEND` |
-| RP-16 | Start rehearsal: the owner starts a new empty project from release 1.0 and takes it through intake, the foundational documents and the first deployment, using only the released tools and guides; every gap becomes a 1.0.x issue | Plan 7, item 1; D-RD-320 | After `AK-1.0`, before the first client project |
+| RP-16 | Start rehearsal: the owner starts a new empty project from release 1.0 and takes it through intake, the foundational documents and the first deployment, using only the released tools and guides; every gap becomes a 1.0.x issue | Plan 7, item 1; D-RD-320 | After `AK-1.0`, before the first new client project. The early project of CR-038 (MP-D-05) does not wait for it |
 
 After phase D the first new client project starts from the release (D-RD-320). It is the golden reference; the early project of CR-038 (MP-D-05) is not. A module is called field-proven only after a project reached production with it (D-RD-328); that label is earned in client projects and is not a condition of phase D.
 
