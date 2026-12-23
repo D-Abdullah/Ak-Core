@@ -6,7 +6,7 @@
 | Title | Structure moves of plan task A1.8: 52 files move, and `AK-CORE.md` is split into an index, `docs/spec/AK-CORE.md`, and 37 files in `docs/spec/core/` |
 | Date | 2026-12-20; changed on 2026-12-22 and 2026-12-23 (section 7) |
 | Author (agent) | Claude (Phase A, task A1.6) |
-| Status | Approved by the owner on 2026-12-22 with the change of the index place; not yet applied. **One line was added after the approval and is not approved yet:** in Part 20, `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md` (2.6). It waits for the owner's confirmation in the pull request |
+| Status | Approved by the owner on 2026-12-22 with the change of the index place; applied on the branch `agent/claude/a1-8-moves` on 2026-12-23, in force once the owner merges it. The text below is as it was before the moves. **One line was added after the approval and is not approved yet:** in Part 20, `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md` (2.6). It waits for the owner's confirmation in the pull request |
 | Class | spec-text (layout) + process |
 | Decision | Owner, 2026-12-22 (PD-046 to PD-049): 1a; all assumptions of question 2, with one change: the index is not in the root; question 3 yes. See section 5 |
 | Sources | Plan 12.1 (A1.6 to A1.8, "Inputs for CR-029"), DD-10, MP-C-01; PD-018, PD-029; R2-23 (D-RD-364 to D-RD-377, `PROPOSED`); RD-R27 (RD-STR-056, -061, -063, -070, -081) |
@@ -29,7 +29,7 @@ Files that belong to this change request, all in this folder:
 
 The tests of the tool and their log: `ai/prep/evidence/a1/`.
 
-Nothing has moved. The base of this version is `main` at `a89d40d` together with the four pull requests that were open on 2026-12-23: 19 (document standards), 20 (CR-037 and CR-038), 21 (page map standard) and 22 (AK Default 1.0.1). They change none of the eight documents that move to `docs/spec/`. `AK-CORE.md` has the same line numbers there as in `78b3cf6`, the base of the version of 2026-12-20; the text of two lines differs. The catalog and the plan have new lines.
+The base of this version is `main` at `a89d40d` together with the four pull requests that were open on 2026-12-23: 19 (document standards), 20 (CR-037 and CR-038), 21 (page map standard) and 22 (AK Default 1.0.1). They change none of the eight documents that move to `docs/spec/`. `AK-CORE.md` has the same line numbers there as in `78b3cf6`, the base of the version of 2026-12-20; the text of two lines differs. The catalog and the plan have new lines.
 
 ## 1. Reason
 
