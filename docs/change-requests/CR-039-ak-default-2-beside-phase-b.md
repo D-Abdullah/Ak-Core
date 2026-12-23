@@ -31,7 +31,7 @@ Proposals of the agent: the last two rows, the condition on the file moves, and 
 
 One file, the plan. The diff is written on top of the diffs of CR-037 and CR-038. If the file moves come first, the path is written again.
 
-**As applied on 2026-12-23:** the plan is now `docs/spec/AK-Core-Master-Implementation-Plan.md`. The rows of MP-D-04 and RP-16 and the release bar in 12.3 keep the text that came with CR-037 and CR-038; from this diff they take nothing, or only the new ID MP-D-06. The header, the list of owner decisions and the row "Master plan" in section 11 name version 3.0.4, PD-138, PD-139 and CR-039, and MP-D-05 points to limit 9 of CR-038.
+**As applied on 2026-12-23:** the plan is now `docs/spec/AK-Core-Master-Implementation-Plan.md`. The rows of MP-D-04 and RP-16 and the release bar in 12.3 keep the text that came with CR-037 and CR-038; from this diff they take nothing, or only the new ID MP-D-06. The header, the list of owner decisions and the row "Master plan" in section 11 name version 3.0.4, PD-138, PD-139 and CR-039, and MP-D-05 points to limit 9 of CR-038. Three more texts of the plan are corrected with it: 12.4 names three skills (PD-138), MP-D-04 names the open known issue PRB-DS-266 as its exception instead of the fixed PRB-DS-265 (PD-113, PD-122), and A3.10 points to MP-D-06 for the time.
 
 ```diff
 diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementation-Plan.md

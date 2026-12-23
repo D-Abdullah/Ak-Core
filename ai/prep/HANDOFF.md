@@ -6,11 +6,11 @@ Read this block first. Everything below it is history, kept as it was written.
 
 **Where the files are now (CR-029):** the specification, the plan and the Master Prompt are in `docs/spec/`, and `AK-CORE.md` is an index with its Parts in `docs/spec/core/`. Prompts and schemas are in `agent-kit/`, the research in `docs/research/`. Old names and their new places: `docs/change-requests/CR-029-move-map.tsv`; how to read an old citation: CR-029, 2.5. The moves are merged (pull request 25) without the owner patch `docs/change-requests/CR-029-owner.patch`: until the owner applies it with pull request 26, `AGENTS.md`, `CLAUDE.md`, the `/ak` skill and `codex-dispatcher.md` on `main` name old places.
 
-**Now.** `main` is `8252b00`; pull requests #3 to #25 are merged. Open: #26 (CR-037 and CR-038, with the command block for the two owner patches) and, on top of it, the pull request of CR-039. State, branches and next action of each item: `STATUS.md`, "Start here".
+**Now.** `main` is `8252b00`; pull requests #3 to #25 are merged. Open: #26 (CR-037 and CR-038, with the command block for the two owner patches). On top of it stands the branch `agent/claude/cr-039-text` with its pull request (CR-039). State, branches and next action of each item: `STATUS.md`, "Start here".
 
 - **Decided on 2026-12-23 (PD-138, PD-139):** AK Default 2.0 runs beside phase B, and phase B starts after the release of 1.0.1 (CR-039). `ak-backlog` leaves CR-035 and returns to T4.6. The Part 20 line of CR-029 and pull requests on top of each other are approved. A general feature that the first client project needs is built and released in AK-Core first; the private copy is made after the TRD, and design comes before the TRD (CR-038, limit 9).
 - **Next for the owner:** #26, the pull request of CR-039, then the tag and the release of 1.0.1 (`ai/prep/evidence/ds-1.0.1/release/owner-steps.md`).
-- **Next for the agent, after the release:** A3.9, A3.10, the pull request of CR-035 (three skills, PD-129), the browser step in parallel parts (PD-136), then phase B, batch 1.
+- **Next for the agent, after the release:** A3.9 and A3.10, then phase B, batch 1. Beside it, holding nothing back: the pull request of CR-035 (three skills, PD-129), the browser step in parallel parts (PD-136), AK Default 2.0.
 - **End of phase A:** AS.1 of CR-036, the team tools, the check of the old backup (PD-135).
 - **Limits for every agent (PD-122, PD-136):** no merge, no push to `main`, no tag, no release, no deletion, no approval; `~/.claude`, `~/.codex` and the owner patches are not touched. The review and test rules of PD-136 win over older ones.
 - **Arabic** is allowed in test data and samples only (PD-130).
