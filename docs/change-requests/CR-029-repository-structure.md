@@ -6,7 +6,7 @@
 | Title | Structure moves of plan task A1.8: 52 files move, and `AK-CORE.md` is split into an index, `docs/spec/AK-CORE.md`, and 37 files in `docs/spec/core/` |
 | Date | 2026-12-20; changed on 2026-12-22 and 2026-12-23 (section 7) |
 | Author (agent) | Claude (Phase A, task A1.6) |
-| Status | Approved by the owner on 2026-12-22 with the change of the index place; applied on the branch `agent/claude/a1-8-moves` on 2026-12-23, in force once the owner merges it. The text below is as it was before the moves. **One line was added after the approval and is not approved yet:** in Part 20, `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md` (2.6). It waits for the owner's confirmation in the pull request |
+| Status | Approved by the owner on 2026-12-22 with the change of the index place; applied and merged on 2026-12-23 (pull request 25). The owner patch was not in that merge; pull request 26 was merged without it too, and it follows with the pull request of CR-039. The text below is as it was before the moves. **One line was added after the approval:** in Part 20, `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md` (2.6). The owner approved it on 2026-12-23 (PD-138) |
 | Class | spec-text (layout) + process |
 | Decision | Owner, 2026-12-22 (PD-046 to PD-049): 1a; all assumptions of question 2, with one change: the index is not in the root; question 3 yes. See section 5 |
 | Sources | Plan 12.1 (A1.6 to A1.8, "Inputs for CR-029"), DD-10, MP-C-01; PD-018, PD-029; R2-23 (D-RD-364 to D-RD-377, `PROPOSED`); RD-R27 (RD-STR-056, -061, -063, -070, -081) |
@@ -658,7 +658,7 @@ Tested with the commits `c87f8d3` + `9890aa6` and `b67dbe8` + `bd10001` (decisio
 
 The answer to question 1 also approves these proposals of R2-23: D-RD-365 (split of `AK-CORE.md`, the specification in `docs/spec/`; it proposed an index in the root, the owner changed that), D-RD-367 (`README.md` everywhere), D-RD-368 (at most nine root folders) and D-RD-369 (`docs/research/`; without the generated item register, which stays with CR-RD-13 part 2). It replaces the time in D-RD-366, and PD-007, the earlier decision to keep the specification in the root with a lower-case `readme.md`.
 
-**Added after the approval, not approved yet.** The diff of 2.6 also changes one path in the first paragraph of Part 20: `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md`. The first review found it (F-4). It follows from assumption 1, but the owner did not see this line when he approved. It waits for his confirmation in the pull request. If he does not confirm it: remove these lines from the diff of 2.6. The old path is then a new row of `CR-029-names.tsv` and needs a reason.
+**Added after the approval, approved on 2026-12-23 (PD-138).** The diff of 2.6 also changes one path in the first paragraph of Part 20: `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md`. The first review found it (F-4). It follows from assumption 1, but the owner did not see this line when he approved. He approved it on 2026-12-23.
 
 **Options that were not taken:** (b) all moves now, the split at AK0: a second pull request with a second owner patch, and phase B edits one file of 3,477 lines. (c) No moves before AK0 (D-RD-366 as recorded): more references to change later. The full comparison is in the git history: `git show ffea077:docs/change-requests/CR-029-repository-structure.md`, section 5.
 

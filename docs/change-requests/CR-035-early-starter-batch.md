@@ -6,7 +6,7 @@
 | Title | Early starter batch: the workflow skills `ak`, `ak-review`, `ak-decision` and `ak-backlog`, plus Context7 at no cost, after AK Default 1.0.1 and before phase B |
 | Date | 2026-12-22 |
 | Author (agent) | Claude Code (Phase A) |
-| Status | Approved by the owner on 2026-12-22: 1a, 2a, 3a (PD-098 to PD-100). The text changes of section 9 are applied, and the plan has its next version number, 3.0.2; the batch itself starts only after AK Default 1.0.1 is released |
+| Status | Approved by the owner on 2026-12-22: 1a, 2a, 3a (PD-098 to PD-100). The text changes of section 9 are applied, and the plan has its next version number, 3.0.2; the batch itself starts only after AK Default 1.0.1 is released. **Smaller batch:** the owner took `ak-backlog` out on 2026-12-23; it returns to plan task T4.6 (PD-138). Plan 12.4 says so from version 3.0.4; the text below is as it was approved |
 | Class | process + spec-text |
 | Sources | Owner message of 2026-12-22, row 34 (PD-044); plan tasks T2.3, T4.5, T4.6, T4.8; `AK-CORE-CATALOG.md` 1.6 |
 | Impacted IDs | FR-168, FR-169, FR-171, FR-172, ADR-0015, FEAT-32, FEAT-33 |

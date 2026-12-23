@@ -51,12 +51,19 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 - **Proposed:** a narrow exception for sample and test data in a second language, as an owner patch of rule 10.
 - **State:** RESOLVED 2026-12-22 by the owner: Arabic sentences are allowed in test data and samples only, the rest of the repository stays English (PD-130). The text of rule 10 follows as an owner patch (PD-132).
 
+## CONFLICT-PREP-032 — Where the first client project gets a missing general feature (2026-12-23)
+
+- **Places:** `AK-CORE.md` 10.1 (a pack is built in the client project and harvested after delivery), Part 28 ("Client deadlines are never blocked on AK-Core changes") and the plan, section 7, item 3, against the owner's decision of 2026-12-23 (PD-139): a general feature that the first client project needs and AK-Core lacks is built and released in AK-Core first.
+- **In force:** PD-139, for this one project. The rules of 10.1 and Part 28 are written for projects after 1.0 and stay for them.
+- **Effect:** the project can have to wait for a release of AK-Core.
+- **State:** RESOLVED 2026-12-23 by the owner (PD-139); written into CR-038 as limit 9 and into MP-D-05 of the plan. No text of the specification changes.
+
 ## CONFLICT-PREP-031 — Release bar of 1.0.1 in the plan (2026-12-22)
 
 - **Places:** plan, MP-D-04 ("Zero open findings, minor included", from PD-031) against PD-096 (no blocker or major open; accessibility and right-to-left findings are fixed now), which replaced PD-031, and PD-113, PD-115 and PD-122 (PRB-DS-266 closes before 2.0).
 - **In force:** PD-096 with its named exceptions; the owner approved the release on that ground (PD-131).
 - **Proposed:** the text of MP-D-04 follows in the pull request that applies CR-037 and CR-038 to the plan.
-- **State:** open, the owner sees the line in that pull request.
+- **State:** RESOLVED: the bar is on `main` with pull request 26 (plan 3.0.3). That text names PRB-DS-265 as the exception, which is fixed; the open known issue is PRB-DS-266. Corrected in plan 3.0.4.
 
 ## CONFLICT-PREP-030 — Who removes the three tool files of CR-029 (2026-12-22)
 
@@ -82,7 +89,7 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 
 State today: CR-035 is parked (PD-116, a choice of the agent). Working rule until the owner decides: AK Default 2.0 starts after the release of 1.0.1 and does not wait for a parked batch; PD-114 (2) says that the next independent item is taken. If the owner allows one more attempt, the batch runs beside A4.
 
-Proposed resolution: the owner confirms "beside A4"; the next change request that touches plan 12.4 replaces its last sentence by PD-100. **Open**; the plan text is not changed here.
+Proposed resolution: the owner confirms "beside A4"; the next change request that touches plan 12.4 replaces its last sentence by PD-100. **RESOLVED** 2026-12-23 with CR-039 (PD-138): the batch holds back neither phase B nor A4, and 12.4 says so.
 
 ## CONFLICT-PREP-024 — Document-rule inconsistencies in the specification (2026-12-13)
 Found while extracting rules for AK Default "Document standards" (brief ai/prep/briefs/G13-document-rules.md). Not resolved here; spec edits need a change request.

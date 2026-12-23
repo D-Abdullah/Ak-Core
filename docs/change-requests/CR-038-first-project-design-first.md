@@ -6,7 +6,7 @@
 | Title | For the first client project only, the client picks a home page style and reviews the full UI/UX with mock data before the backend is built; the project runs in parallel with AK-Core |
 | Date | 2026-12-22 |
 | Author (agent) | Claude Code (Phase A) |
-| Status | Approved by the owner on 2026-12-22: option a, with the limit on client demos in all other projects and with one addition of his own, the parallel start (limit 8) (PD-123, PD-127). The diffs are applied on the paths after CR-029 (plan version 3.0.3), in force once the owner merges them. The review of that text added one line that belongs to them: RP-16 of the plan, the start rehearsal, does not hold up the early project. The patch for `AGENTS.md` waits for the owner |
+| Status | Approved by the owner on 2026-12-22: option a, with the limit on client demos in all other projects and with one addition of his own, the parallel start (limit 8) (PD-123, PD-127). The diffs are applied on the paths after CR-029 (plan version 3.0.3), merged on 2026-12-23 (pull request 26). The review of that text added one line that belongs to them: RP-16 of the plan, the start rehearsal, does not hold up the early project. The patch for `AGENTS.md` waits for the owner. Limit 9 was added on 2026-12-23 from a decision of the owner (PD-139). The exception is assigned since 2026-12-23 (PD-140) |
 | Class | process + spec-text |
 | Sources | Owner messages of 2026-12-22 (PD-123, PD-127); D-RD-320, MP-D-05 and PD-032 (start of client projects); D-RD-163, D-RD-164, D-RD-403 (CONFLICT-RD-30), CONFLICT-RD-12; `AK-CORE.md` 2.2; `AGENTS.md` rule 1 |
 | Impacted IDs | BR-02 (its exception column points to 2.2); `AK-CORE.md` 2.2; `AGENTS.md` rule 1 (owner patch); plan, MP-D-05 and section 17. Not changed: P1, FR-028, the transition map of 26.1 and prompt P11, because the design track still starts at `DATA_FROZEN`. D-RD-163 and D-RD-320 stay as they are |
@@ -45,6 +45,12 @@ D-RD-163 allows no UI for the client before the whole backend is finished and ve
    - AK-Core stays public: no name, data or rule of the client comes into it. Until the private copy exists, the documents, the preview and the approval record of the project are kept in a private place outside AK-Core; then they move into the copy.
    - The rule on the golden reference does not change: it is the first new client project after 1.0 (`AK-CORE.md` D1, BRS CON-07 and AS-04), so not this one.
    - Planning may go on now. The preview (steps 2 to 5) also needs the two records of limit 1.
+9. **General work is done in AK-Core first (owner, 2026-12-23, PD-139).**
+   - A general feature that the project needs and AK-Core lacks is built and released in AK-Core first, by the normal rules of AK-Core.
+   - The private copy has AK-Core as its upstream remote. It merges that release on a branch of its own; the tests run, then the owner merges. This is plain Git until `ak sync` exists.
+   - What is only for the client stays in the private copy, in a folder of its own. Files of AK-Core are never edited there.
+   - Design comes first: the TRD is not written now, and the copy is made after it.
+   - For this project this replaces the order of `AK-CORE.md` 10.1 and Part 28, where a pack is built in the project and harvested later (CONFLICT-PREP-032). For every other project that order stays.
 
 ## 4. Changes
 
@@ -118,8 +124,8 @@ The patch is `docs/change-requests/CR-038-owner.patch`. It has one more sentence
 | The design shows data that the backend cannot give | Limits 4 and 6 |
 | The client takes the mock-up for the finished product | Limit 3, and the PDF "How the work runs" says it |
 | The review never ends | Two rounds; a third is a scope decision of the owner |
-| The private copy is made before AK-Core is finished, so modules and the gate engine can be missing in it | Open, not part of the approval. Proposal of the agent: the project builds what is missing, the owner checks a gate by hand while no engine checks it, and he decides on this before the copy is made |
-| Client data comes back into the public repository | Limit 8 and BR-01. Generic work comes back only by the harvest rule of `AK-CORE.md`, without client data |
+| The private copy is made before AK-Core is finished, so modules and the gate engine can be missing in it | Missing general parts: limit 9, they are built and released in AK-Core first, so the project can have to wait for a release. Still open, a proposal of the agent: the owner checks a gate by hand while no engine checks it; he decides on this before the copy is made |
+| Client data comes back into the public repository | Limits 8 and 9 and BR-01. General work is written in AK-Core from the start, without client data; nothing is copied back from the private copy |
 | The exception becomes a habit, or two projects call themselves the first | Limit 1: without the entry of the owner there is no preview. The early start (limit 8) is for this one project only |
 
 **What the approval also puts into force:** D-RD-163 and D-RD-403 are `PROPOSED` in the register, and the end of the new rule makes both valid before CR-RD-07. For D-RD-163 that follows the owner's words "the rule stays for every other project". The limit on demos (D-RD-403) was a proposal of the agent; the owner approved it (PD-127). It ends for a project at `BACKEND_REVIEWED`, the owner's gate. CR-RD-07 can still write both out in full.

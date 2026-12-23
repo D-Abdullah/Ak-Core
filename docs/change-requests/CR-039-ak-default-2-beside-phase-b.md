@@ -6,7 +6,7 @@
 | Title | AK Default 2.0 runs beside phase B; phase B starts after AK Default 1.0.1; AK6 still needs 2.0 |
 | Date | 2026-12-23 |
 | Author (agent) | Claude Code (Phase A) |
-| Status | `PROPOSED`. Asked for by the owner (PD-136, point 6); waits for his approval. The diff is not applied |
+| Status | Approved by the owner on 2026-12-23: option a, with the proposals of the agent in section 2 (PD-136, PD-138). The diff is applied to the plan (version 3.0.4) on the paths after CR-029, in force once the owner merges it |
 | Class | process |
 | Sources | PD-136; replaces MP-D-03 (PD-022) and the start of phase B in MP-D-05 (PD-032) |
 | Impacted IDs | Plan: sections 0, 6 (AK6 entry), 8 (PR-17, PR-18), 9 (DD-07), 12, 13, 16, 18. New: MP-D-06. No requirement ID |
@@ -30,6 +30,8 @@ Proposals of the agent: the last two rows, the condition on the file moves, and 
 ## 3. Changes
 
 One file, the plan. The diff is written on top of the diffs of CR-037 and CR-038. If the file moves come first, the path is written again.
+
+**As applied on 2026-12-23:** the plan is now `docs/spec/AK-Core-Master-Implementation-Plan.md`. The rows of MP-D-04 and RP-16 and the release bar in 12.3 keep the text that came with CR-037 and CR-038; from this diff they take nothing, or only the new ID MP-D-06. The header, the list of owner decisions and the row "Master plan" in section 11 name version 3.0.4, PD-138, PD-139 and CR-039, and MP-D-05 points to limit 9 of CR-038. Three more texts of the plan are corrected with it: 12.4 names three skills (PD-138), MP-D-04 names the open known issue PRB-DS-266 as its exception instead of the fixed PRB-DS-265 (PD-113, PD-122), and A3.10 points to MP-D-06 for the time.
 
 ```diff
 diff --git a/AK-Core-Master-Implementation-Plan.md b/AK-Core-Master-Implementation-Plan.md
@@ -175,4 +177,4 @@ Rollback: revert the diff. The old order comes back, and work on 2.0 that is don
 
 ## 7. Verification
 
-After the diff is applied: `node tooling/validators/check-references.mjs` reports no broken link, `grep -n MP-D-06 AK-Core-Master-Implementation-Plan.md` shows section 0, the AK6 entry, DD-07 and sections 13 and 16, and the plan has 106 rows that begin with `| T` and a digit, as before.
+After the diff is applied: `node tooling/validators/check-references.mjs` reports no broken link, `grep -n MP-D-06 docs/spec/AK-Core-Master-Implementation-Plan.md` shows section 0, the AK6 entry, DD-07 and sections 13 and 16, and the plan has 106 rows that begin with `| T` and a digit, as before.
