@@ -18,10 +18,11 @@ one path removed and one path added.
 
 A direct comparison of the first and the last commit shows 80 removed and 1030 added paths: three files were added by pull
 request 9 and moved by pull request 25, so they are in neither tree under their old name. The equation holds for each of
-the 17 merges.
+the 17 merges: `result-per-merge.log`, which counts from the file lists of the two commits, without rename detection.
 
-The tidy itself did not make the repository smaller. The growth comes from the work between the two steps, most of it from
-pull request 17 (713 files, AK Default 1.0.1 with its evidence).
+The tidy did not make the repository smaller. Of the 950 files that came on top, 44 come from the tidy and the moves (most of
+them from the split of `AK-CORE.md`) and 906 from the work between them, 713 of these from pull request 17 (AK Default
+1.0.1 with its evidence).
 
 ## What was removed
 
@@ -50,6 +51,6 @@ The edits are paths and the texts that CR-029 lists; the check that the joined p
 
 ## Open
 
-- The owner patch `docs/change-requests/CR-029-owner.patch` was not in the merge of pull request 25. Until it is applied with
-  pull request 26, protected files name old paths.
+- The owner patch `docs/change-requests/CR-029-owner.patch` was not in the merge of pull request 25. Pull request 26 was
+  merged without it too. Until it is applied, protected files name old paths.
 - Whether an agent may remove the tool files of CR-029: CONFLICT-PREP-030.

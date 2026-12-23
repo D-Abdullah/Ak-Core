@@ -6,7 +6,7 @@
 | Title | Structure moves of plan task A1.8: 52 files move, and `AK-CORE.md` is split into an index, `docs/spec/AK-CORE.md`, and 37 files in `docs/spec/core/` |
 | Date | 2026-12-20; changed on 2026-12-22 and 2026-12-23 (section 7) |
 | Author (agent) | Claude (Phase A, task A1.6) |
-| Status | Approved by the owner on 2026-12-22 with the change of the index place; applied and merged on 2026-12-23 (pull request 25). The owner patch was not in that merge; it follows with pull request 26. The text below is as it was before the moves. **One line was added after the approval:** in Part 20, `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md` (2.6). The owner approved it on 2026-12-23 (PD-138) |
+| Status | Approved by the owner on 2026-12-22 with the change of the index place; applied and merged on 2026-12-23 (pull request 25). The owner patch was not in that merge; pull request 26 was merged without it too, and it follows with the pull request of CR-039. The text below is as it was before the moves. **One line was added after the approval:** in Part 20, `ak-core/markets/<code>.md` becomes `agent-kit/markets/<code>.md` (2.6). The owner approved it on 2026-12-23 (PD-138) |
 | Class | spec-text (layout) + process |
 | Decision | Owner, 2026-12-22 (PD-046 to PD-049): 1a; all assumptions of question 2, with one change: the index is not in the root; question 3 yes. See section 5 |
 | Sources | Plan 12.1 (A1.6 to A1.8, "Inputs for CR-029"), DD-10, MP-C-01; PD-018, PD-029; R2-23 (D-RD-364 to D-RD-377, `PROPOSED`); RD-R27 (RD-STR-056, -061, -063, -070, -081) |

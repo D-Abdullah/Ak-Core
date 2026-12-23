@@ -63,7 +63,7 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 - **Places:** plan, MP-D-04 ("Zero open findings, minor included", from PD-031) against PD-096 (no blocker or major open; accessibility and right-to-left findings are fixed now), which replaced PD-031, and PD-113, PD-115 and PD-122 (PRB-DS-266 closes before 2.0).
 - **In force:** PD-096 with its named exceptions; the owner approved the release on that ground (PD-131).
 - **Proposed:** the text of MP-D-04 follows in the pull request that applies CR-037 and CR-038 to the plan.
-- **State:** RESOLVED: the bar is in pull request 26 (plan 3.0.3). That text names PRB-DS-265 as the exception, which is fixed; the open known issue is PRB-DS-266. Corrected in plan 3.0.4.
+- **State:** RESOLVED: the bar is on `main` with pull request 26 (plan 3.0.3). That text names PRB-DS-265 as the exception, which is fixed; the open known issue is PRB-DS-266. Corrected in plan 3.0.4.
 
 ## CONFLICT-PREP-030 — Who removes the three tool files of CR-029 (2026-12-22)
 
