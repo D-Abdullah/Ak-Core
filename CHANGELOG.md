@@ -51,7 +51,7 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 
 ### Removed
 
-- The one-use tool of CR-029 and the three scripts that only ran it: `docs/change-requests/CR-029-tool.mjs`, and
+- The one-use migration tool of CR-029 and its three test and verification scripts: `docs/change-requests/CR-029-tool.mjs`, and
   `cr-029-negative-tests.mjs`, `cr-029-runbook.mjs` and `cr-029-suites.sh` under `ai/prep/evidence/a1/` (owner approval of
   2026-12-23). The maps, patches and logs stay as the record; the scripts stay readable in the git history.
 - From the tree (kept in the PREP-00 backup): the design system's `api/` (Claude Design artifacts), `archived/` (superseded
