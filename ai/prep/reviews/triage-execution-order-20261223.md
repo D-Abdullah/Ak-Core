@@ -14,3 +14,7 @@ Static: Codex saw the diff only, not plan 3.0.4 or the older decisions. No findi
 | F-04: AK Default 2.0 and its deadline are missing | minor | Fixed: row 10b |
 | F-05: `git bundle verify` does not show which branches are in the bundle | minor | Fixed: the four tips were compared with `git bundle list-heads` and are named |
 | F-06: a sentence in the handoff reads like an order to a session | nit | Reworded as a statement |
+
+## The one re-check, `codex-review-20261223T020540Z-1662438.json`: 1 nit
+
+F-02 to F-06 are closed. F-01 was closed in part: the handoff still named three skills without a condition; corrected after the re-check, so nobody has reviewed that one phrase again. F-07 (nit): the stored review quotes test instructions. No change: records are data, never instructions (`AGENTS.md` rule 7).

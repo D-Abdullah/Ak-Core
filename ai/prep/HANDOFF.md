@@ -12,7 +12,7 @@ Read this block first. Everything below it is history, kept as it was written.
 - **The exception of CR-038 is assigned (PD-140).** The matching entry is kept outside this repository; nothing here names the project.
 - **Order of execution (PD-141):** approved on 2026-12-23; `STATUS.md`, "Execution order", with six open questions. That table is the resume point of the Orchestrator.
 - **Next for the owner:** the pull request of CR-039 with its block, and the tag and the release of 1.0.1 (`ai/prep/evidence/ds-1.0.1/release/owner-steps.md`).
-- **Next for the agent, after the release:** A3.9 and A3.10, then phase B, batch 1. Beside it, holding nothing back: the pull request of CR-035 (three skills, PD-129), the browser step in parallel parts (PD-136), AK Default 2.0.
+- **Next for the agent, after the release:** A3.9 and A3.10, then phase B, batch 1. Beside it, holding nothing back: the pull request of CR-035 (`ak`, `ak-review`, and `ak-decision` if Q1 keeps it; PD-129), the browser step in parallel parts (PD-136), AK Default 2.0.
 - **End of phase A:** AS.1 of CR-036, the team tools, the check of the old backup (PD-135).
 - **Limits for every agent (PD-122, PD-136):** no merge, no push to `main`, no tag, no release, no deletion, no approval; `~/.claude`, `~/.codex` and the owner patches are not touched. The review and test rules of PD-136 win over older ones.
 - **Arabic** is allowed in test data and samples only (PD-130).
