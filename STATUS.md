@@ -153,7 +153,8 @@ Always with a merge commit, never with squash.
 
 | Pull request | Content | State |
 |---|---|---|
-| [#27](https://github.com/D-Abdullah/Ak-Core/pull/27), `agent/claude/cr-039-text` (holds this file) | The approved diff of CR-039, plan 3.0.4, the decisions PD-138 to PD-140, and the result record of the tidy (A1.9). The owner patches of CR-029 and CR-038 go in on this branch | The owner runs the block in its text, then merges |
+| [#27](https://github.com/D-Abdullah/Ak-Core/pull/27), `agent/claude/cr-039-text` | The approved diff of CR-039, plan 3.0.4, the decisions PD-138 to PD-140, and the result record of the tidy (A1.9). The owner patches of CR-029 and CR-038 go in on this branch | The owner runs the block in its text, then merges |
+| [#28](https://github.com/D-Abdullah/Ak-Core/pull/28), `agent/claude/execution-order` (holds this file) | The approved execution order (PD-141), the questions Q1 to Q6, CONFLICT-PREP-033 to -035 | Draft until #27 is merged; then the owner merges it. Nothing to run |
 
 Pull requests 3 to 26 are merged. The live list is on GitHub; a waiting pull request is also
 announced to the owner at once (D-RD-528).
