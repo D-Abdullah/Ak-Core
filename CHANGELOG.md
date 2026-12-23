@@ -30,7 +30,7 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 - AK Default 1.0.0 (release approved by the owner on 2026-12-14, PD-016): first stable public version; 0.15.0 plus the AK-PREP changes
   and the D-10 fixes of rounds 0–5 (component CSS, tokens, QA runner, build gates, platform kits, some cards). Changelog in
   `design/ak-default/governance/governance.md`; consumer changes in `design/ak-default/governance/migration.md`.
-- AK Default 1.0.1 (release candidate, waits for the owner's approval): closes the known issues K-01, K-02, K-04 and
+- AK Default 1.0.1 (release approved by the owner on 2026-12-22, PD-131): closes the known issues K-01, K-02, K-04 and
   K-06 of 1.0.0; K-07 (a full QA run) closes with the final gate of 1.0.1 (PD-041), K-08 stays deferred. The QA runner measures
   the interactive ARIA roles, the copy gate uses reviewed exceptions, 78 findings of two card audits are fixed, and the release
   records are corrected. No API is removed or renamed; some behaviours change
