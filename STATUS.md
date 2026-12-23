@@ -19,7 +19,7 @@
 
 ### Waiting for the owner
 
-The owner's answers are in PD-043 to PD-140. Eleven entries are choices of the agent: PD-115 was confirmed by PD-122 and PD-121 (1) by PD-126; PD-116 to PD-119 (parking) stand as they were written, and PD-122 and PD-128 grant the retries; PD-125 is replaced by PD-130; PD-133 (parking) is answered by PD-134 and PD-135; point 1 of PD-137 is approved (PD-138); PD-124 and PD-132 are not confirmed yet.
+The owner's answers are in PD-043 to PD-141. Eleven entries are choices of the agent: PD-115 was confirmed by PD-122 and PD-121 (1) by PD-126; PD-116 to PD-119 (parking) stand as they were written, and PD-122 and PD-128 grant the retries; PD-125 is replaced by PD-130; PD-133 (parking) is answered by PD-134 and PD-135; point 1 of PD-137 is approved (PD-138); PD-124 and PD-132 are not confirmed yet.
 
 | # | Item | Where |
 |---|---|---|
@@ -30,7 +30,8 @@ The owner's answers are in PD-043 to PD-140. Eleven entries are choices of the a
 | 5 | Apply the other patches of protected files (CR-034): **not yet.** The agent says when they are ready | `docs/change-requests/CR-034-sandbox-off-accepted-risk.md` |
 | 6 | Changes of `~/.claude` and `~/.codex`: once, with a backup, when the other project is not running (PD-075) | `ai/prep/HANDOFF.md` |
 | 7 | Ask OpenAI about unattended runs (PD-076) | `ai/prep/HANDOFF.md` |
-| 8 | Decide whether `ak-decision` stays in the batch of CR-035. No hurry: its pull request waits for the release of 1.0.1 | "Start here", row 4 |
+| 8 | Read the list of old cards in the Claude artifact and say whether they go, before A3.9 (PD-066) | `ai/prep/evidence/a2/old-cards-20261222.md` |
+| 9 | Six questions, Q1 to Q6 | "Questions of the execution order", below |
 
 ### Waiting for a client
 
@@ -52,14 +53,39 @@ The order and the working rules of the owner of 2026-12-23 (PD-136) win over old
 | 8 | Team tools | `agent/claude/team-tools` @ `51967e6` (local) | One more try. Open fixes: `ai/prep/reviews/triage-team-tools-round4-20261222.md` | At the end of phase A (PD-136) |
 | 9 | Check of the old backup | `agent/claude/old-backup-script` (local) | Postponed to the end of phase A (PD-135). The script was refused twice by Codex and passed by a fresh Claude reviewer (PD-133). Not run on a real backup | Nothing until the end of phase A |
 
-### Next steps, in order
+### Execution order (approved by the owner on 2026-12-23, PD-141)
 
-1. The owner: the pull request of CR-039 with the two owner patches, and the tag and the release of AK Default 1.0.1. Neither waits for the other.
-2. The agent, right after the release: sync of the design-system artifact (A3.9) and the closure record (A3.10). They close A3, and phase B can start.
-3. Phase B, batch 1 of the clusters. It goes first when agents or the owner are short.
-4. Beside phase B, holding nothing back: the pull request of CR-035, the browser step of the gate in parallel parts (PD-136), AK Default 2.0 (before AK6), and the open rest of phase A: AS.1 of CR-036, the team tools, the check of the old backup, then the closure report (A4.7), which the owner signs off before CP-5.
+It orders the work on top of plan 3.0.4 and changes no task ID, gate or rule. Preparation on local branches may start before the release of 1.0.1; no change request of phase B goes to the owner before it.
 
-The moves leave three tool files over (CR-029, 2.9). PD-049 gives their removal a pull request of its own, and PD-122 forbids agents to delete. Until the owner decides, they stay (CONFLICT-PREP-030).
+| # | Task | Output | Needs | Writer / reviewer |
+|---|---|---|---|---|
+| 1 | Now: record of this order | This text, CONFLICT-PREP-033 to -035 | The approval | Claude / Codex |
+| 2 | Now: B0.1, the part for batch 1 | One note of verified inputs per cluster | Nothing | Claude / Codex |
+| 3 | Now: B0.3 | R&D records aligned (MP-C-04; RD-006, RD-007 and RD-09 of the A0.4 triage) | Nothing | Claude / Codex |
+| 4 | Now: local drafts of batch 1 | Three streams: safety, lifecycle, delivery | Row 2, cluster by cluster | Claude; reviewed in row 9 |
+| 5 | `ak-decision`: one sentence, one retest (ES.2, ES.3) | Pass, or back to T4.6 | Q1 | Claude / Codex |
+| 6 | PRB-SD-201, -203, -204, -207 (major, A2) | A fix and a test that fails first, for each | Q6 | Codex / Claude |
+| 7 | A3.9, then A3.10 | Artifact equal to the tag; closure record of A3 | The release of 1.0.1; the owner's word on the old cards | Claude and owner / Codex |
+| 8 | CR-035 (ES.4) | Pull request with the skills that passed | The release | Claude / Codex |
+| 9 | B1, change requests of batch 1, one pull request each, in this order: CR-033 revision 2; CR-RD-01; CR-RD-02 with CR-RD-07; CR-RD-15, beside the change request on the no-merge rules; the small texts (MP-C-08, MP-C-09, PD-102, CONFLICT-PREP-026 and -035) | Owner decision and merge for each | Row 7 | Claude / Codex; a second Claude reviewer where access is touched |
+| 10 | Beside row 9: the browser step of the gate in about six parts (PD-136), and A4.2 | Parts equal to one serial run; reference set | The release | Codex / Claude; Claude / Codex |
+| 11 | Batch 2 with B0.4 (PD-103), then batches 3 and 4; S1b once CR-RD-15 is approved and A2 is confirmed | Plan sections 13 and 14 | Row 9 | Claude / Codex |
+| 12 | End of phase A: A2.1, A2.3, A2.8 with PRB-SD-200, -202, -205, -206 and -208; AS.1; team tools; check of the old backup; A4.7 | Closure report | Before CP-5 | As in the plan |
+
+The branch of pull request 27 is not touched until the owner has run its block. The four branches that exist only on the owner's machine are saved in one Git bundle outside the repository (checked with `git bundle verify`, 2026-12-23).
+
+### Questions of the execution order
+
+None of them holds rows 1 to 4. The approval of the order is no answer to them.
+
+| # | Question | Recommended |
+|---|---|---|
+| Q1 | `ak-decision` failed twice, the last time on a reserved ADR number: stay in CR-035 or return to T4.6? | Stay, with one sentence (a subject with a reserved number and no file yet takes that number, everything else the next free one) and one retest; a miss sends it back to T4.6 for good |
+| Q2 | `LICENSE` is MIT, BR-07 says that AK-Core is the owner's property (CONFLICT-PREP-033) | BR-07 holds: the repository stays public with a licence that reserves all rights. Settled before the private copy is made |
+| Q3 | The leftover tool files of CR-029 (CONFLICT-PREP-030) | One pull request of the agent removes the four named files; the owner merges |
+| Q4 | Gates of the first client project while no engine checks them (CR-038) | By hand until `AK-BOOTSTRAP`, each with a checklist and a signed record in the private copy; no backend code of the project before R1 |
+| Q5 | The way to R1 | One change request: CP-5 in two steps, and the order inside AK5. The owner decides when he has read it; until then MP-D-02 holds |
+| Q6 | When are the open findings of the setup review fixed (PRB-SD-200 to -208)? | The four major ones now, the five minor ones with row 12 |
 
 In phase B the R&D decisions become change requests in four batches, and the merge pipeline is built as
 roadmap step 1b once change request CR-RD-15 is approved (CONFLICT-RD-47; the owner's answer of 2026-12-19 ~02:25Z in
@@ -126,7 +152,7 @@ Always with a merge commit, never with squash.
 
 | Pull request | Content | State |
 |---|---|---|
-| [#27](https://github.com/D-Abdullah/Ak-Core/pull/27), `agent/claude/cr-039-text` (holds this file) | The approved diff of CR-039, plan 3.0.4, the decisions PD-138 and PD-139, and the result record of the tidy (A1.9). The owner patches of CR-029 and CR-038 go in on this branch | The owner runs the block in its text, then merges |
+| [#27](https://github.com/D-Abdullah/Ak-Core/pull/27), `agent/claude/cr-039-text` (holds this file) | The approved diff of CR-039, plan 3.0.4, the decisions PD-138 to PD-140, and the result record of the tidy (A1.9). The owner patches of CR-029 and CR-038 go in on this branch | The owner runs the block in its text, then merges |
 
 Pull requests 3 to 26 are merged. The live list is on GitHub; a waiting pull request is also
 announced to the owner at once (D-RD-528).

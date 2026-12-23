@@ -10,6 +10,7 @@ Read this block first. Everything below it is history, kept as it was written.
 
 - **Decided on 2026-12-23 (PD-138, PD-139):** AK Default 2.0 runs beside phase B, and phase B starts after the release of 1.0.1 (CR-039). `ak-backlog` leaves CR-035 and returns to T4.6. The Part 20 line of CR-029 and pull requests on top of each other are approved. A general feature that the first client project needs is built and released in AK-Core first; the private copy is made after the TRD, and design comes before the TRD (CR-038, limit 9).
 - **The exception of CR-038 is assigned (PD-140).** The matching entry is kept outside this repository; nothing here names the project.
+- **Order of execution (PD-141):** approved on 2026-12-23; `STATUS.md`, "Execution order", with six open questions. A new session continues from that table.
 - **Next for the owner:** the pull request of CR-039 with its block, and the tag and the release of 1.0.1 (`ai/prep/evidence/ds-1.0.1/release/owner-steps.md`).
 - **Next for the agent, after the release:** A3.9 and A3.10, then phase B, batch 1. Beside it, holding nothing back: the pull request of CR-035 (three skills, PD-129), the browser step in parallel parts (PD-136), AK Default 2.0.
 - **End of phase A:** AS.1 of CR-036, the team tools, the check of the old backup (PD-135).

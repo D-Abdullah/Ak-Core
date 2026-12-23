@@ -51,6 +51,28 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 - **Proposed:** a narrow exception for sample and test data in a second language, as an owner patch of rule 10.
 - **State:** RESOLVED 2026-12-22 by the owner: Arabic sentences are allowed in test data and samples only, the rest of the repository stays English (PD-130). The text of rule 10 follows as an owner patch (PD-132).
 
+## CONFLICT-PREP-035 — Gaps and older rules in the text of plan 3.0.4 (2026-12-23)
+
+- **Places:** (1) PD-103 names task B0.4 (catalog checks before batch 2); the task table of plan 13.3 has no such row. (2) Plan 13.1, step 3, allows at most three review rounds (D-RD-110); PD-136 allows one full round and one re-check. (3) The critical path in plan section 4 puts flags, audit, jobs and abuse protection after identity; plan section 6 (T6.1 to T6.5 before T7.1) and `docs/spec/AK-CORE-TRD.md`, "Build order inside AK4/AK5", put them before it.
+- **In force:** PD-103 and PD-136, as decisions of the owner; for the build order section 6 and the TRD, because they follow the dependencies.
+- **Proposed:** the change request on the small texts of batch 1 corrects the three places.
+- **State:** open.
+
+## CONFLICT-PREP-034 — R&D decisions of batch 1 against the exception of CR-038 (2026-12-23)
+
+- **Places:** the reading of D-RD-432 in `docs/research/AK-CORE-RD-ROUND2.md` 9.1 ("before that, the only project is AK-Core itself") and lifecycle v4 (CR-RD-07: design starts after the backend gate) against CR-038, limits 2 and 8, and `docs/spec/core/part-02-lifecycle.md` 2.2, whose exception counts on a design track that starts at `DATA_FROZEN`.
+- **In force:** CR-038 (PD-127, PD-139, PD-140), for one project. The R&D decisions are `PROPOSED`.
+- **Proposed:** CR-RD-07 and CR-RD-15 carry the exception over in their own text, with the same limits.
+- **State:** open, closes with these change requests.
+
+## CONFLICT-PREP-033 — MIT licence against BR-07 (2026-12-23)
+
+- **Places:** `LICENSE` (MIT; PD-007 of 2026-12-07) against `docs/spec/AK-CORE-BRS.md`, BR-07 ("AK-Core remains the owner's property; clients receive a permanent license to use it inside their product") and section 12 ("proprietary to the owner"), and against D-RD-477 of 2026-12-19 ("a licence file reserves all rights"; `PROPOSED`, for CR-RD-15).
+- **Evidence:** MIT lets anybody use, change and sell the code. The repository is public (PD-067) and has no forks (GitHub API, 2026-12-23).
+- **In force:** `LICENSE` as it stands, until the owner decides. Not legal advice: rights already given with a copy under MIT are a question for a lawyer.
+- **Proposed:** BR-07 holds. The repository stays public, and `LICENSE` becomes a text that reserves all rights, in a pull request of its own.
+- **State:** open, the owner decides before the private copy of the first client project is made (`STATUS.md`, Q2).
+
 ## CONFLICT-PREP-032 — Where the first client project gets a missing general feature (2026-12-23)
 
 - **Places:** `AK-CORE.md` 10.1 (a pack is built in the client project and harvested after delivery), Part 28 ("Client deadlines are never blocked on AK-Core changes") and the plan, section 7, item 3, against the owner's decision of 2026-12-23 (PD-139): a general feature that the first client project needs and AK-Core lacks is built and released in AK-Core first.
@@ -69,7 +91,8 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 
 - **Places:** PD-049 and CR-029 2.9 (after the moves the agent opens a pull request of its own that removes them) against the later limit of the owner in PD-122 (agents do not delete).
 - **Proposed:** the later limit counts. The agent prepares nothing; the files stay until the owner removes them or asks for that pull request. They do no harm.
-- **State:** open, the owner decides after the moves.
+- **Added on 2026-12-23:** a fourth file belongs to the question, `ai/prep/evidence/a1/cr-029-suites.sh` (CR-029, 2.9). The moves are merged.
+- **State:** open, the owner decides (`STATUS.md`, Q3).
 
 ## CONFLICT-PREP-028 — Start of CR-035 before the release of 1.0.1 (2026-12-22)
 
