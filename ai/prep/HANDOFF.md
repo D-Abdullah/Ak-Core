@@ -1,17 +1,17 @@
 # AK-PREP Handoff
 
-## Current state (2026-12-23, after the merge of pull requests 19 to 26)
+## Current state (2026-12-23, after the merge of pull requests 19 to 27)
 
 Read this block first. Everything below it is history, kept as it was written.
 
-**Where the files are now (CR-029):** the specification, the plan and the Master Prompt are in `docs/spec/`, and `AK-CORE.md` is an index with its Parts in `docs/spec/core/`. Prompts and schemas are in `agent-kit/`, the research in `docs/research/`. Old names and their new places: `docs/change-requests/CR-029-move-map.tsv`; how to read an old citation: CR-029, 2.5. The moves are merged (pull request 25) without the owner patch `docs/change-requests/CR-029-owner.patch`: until the owner applies it on the branch of CR-039, `AGENTS.md`, `CLAUDE.md`, the `/ak` skill and `codex-dispatcher.md` on `main` name old places.
+**Where the files are now (CR-029):** the specification, the plan and the Master Prompt are in `docs/spec/`, and `AK-CORE.md` is an index with its Parts in `docs/spec/core/`. Prompts and schemas are in `agent-kit/`, the research in `docs/research/`. Old names and their new places: `docs/change-requests/CR-029-move-map.tsv`; how to read an old citation: CR-029, 2.5. The moves are merged (pull request 25) without the owner patch `docs/change-requests/CR-029-owner.patch`: until the owner applies it (block in pull request #28), `AGENTS.md`, `CLAUDE.md`, the `/ak` skill and `codex-dispatcher.md` on `main` name old places.
 
-**Now.** `main` is `4c606b7`; pull requests #3 to #26 are merged. #26 (CR-037 and CR-038) went in without the two owner patches, `CR-029-owner.patch` and `CR-038-owner.patch`. The branch `agent/claude/cr-039-text` holds CR-039; the text of its pull request has the command block for both patches, and the owner runs it before the merge. State, branches and next action of each item: `STATUS.md`, "Start here".
+**Now.** `main` is `c917e6d`; pull requests #3 to #27 are merged. The two owner patches, `CR-029-owner.patch` and `CR-038-owner.patch`, are still not in: #27 was merged without its command block. The text of pull request #28 has a new, short block that puts them on a branch of their own and opens the pull request. State, branches and next action of each item: `STATUS.md`, "Start here".
 
 - **Decided on 2026-12-23 (PD-138, PD-139):** AK Default 2.0 runs beside phase B, and phase B starts after the release of 1.0.1 (CR-039). `ak-backlog` leaves CR-035 and returns to T4.6. The Part 20 line of CR-029 and pull requests on top of each other are approved. A general feature that the first client project needs is built and released in AK-Core first; the private copy is made after the TRD, and design comes before the TRD (CR-038, limit 9).
 - **The exception of CR-038 is assigned (PD-140).** The matching entry is kept outside this repository; nothing here names the project.
 - **Order of execution (PD-141):** approved on 2026-12-23; `STATUS.md`, "Execution order". Its six questions are answered (PD-142 to PD-147). That table is the resume point of the Orchestrator.
-- **Next for the owner:** the pull request of CR-039 with its block, and the tag and the release of 1.0.1 (`ai/prep/evidence/ds-1.0.1/release/owner-steps.md`).
+- **Next for the owner:** the block in #28 and the pull request that it opens; #28, #29 and #30; and the tag and the release of 1.0.1 (`ai/prep/evidence/ds-1.0.1/release/owner-steps.md`).
 - **Next for the agent, after the release:** A3.9 and A3.10, then phase B, batch 1. Beside it, holding nothing back: the pull request of CR-035 (`ak`, `ak-review`, and `ak-decision` if its one retest passes; PD-129, PD-142), the browser step in parallel parts (PD-136), AK Default 2.0.
 - **End of phase A:** AS.1 of CR-036, the team tools, the check of the old backup (PD-135).
 - **Limits for every agent (PD-122, PD-136):** no merge, no push to `main`, no tag, no release, no deletion, no approval; `~/.claude`, `~/.codex` and the owner patches are not touched. The review and test rules of PD-136 win over older ones.
@@ -69,7 +69,7 @@ that commit; then the owner signs the tag.
 
 **AI setup (PD-106 to PD-111).** The three files of the owner stay in a private folder outside this public repository. **Never commit them.** Change request CR-036 is approved (PD-110) with local engines from any source (PD-111). Nothing is built. AS.1 needs the moves of CR-029, whose preparation is parked (PD-119); until then it is prepared on a local branch only. AS.6, the global install, is not approved.
 
-**Late review of the setup range (PD-053):** done, 12 findings. None proves a leaked secret or a bypassed guard; SD6-10 (a refused answer is shown in part) and SD6-09 (results of the policy probe) name a risk there. Triage: `ai/prep/reviews/triage-setup-range-20261222.md`. The owner decides when PRB-SD-200 to PRB-SD-208 are fixed.
+**Late review of the setup range (PD-053):** done, 12 findings. None proves a leaked secret or a bypassed guard; SD6-10 (a refused answer is shown in part) and SD6-09 (results of the policy probe) name a risk there. Triage: `ai/prep/reviews/triage-setup-range-20261222.md`. Decided (PD-146): PRB-SD-201, -203, -204 and -207 now, the five minor ones at the end of phase A.
 
 **Follow-up tasks, not started:** `tooling/agents/run-codex-review.sh` on `main` goes on when the base branch is missing (line 74; the fix waits with the team tools, PD-117); a gap in `tooling/tests/test-agent-setup.sh` (line 138, STR-33); `AK-CORE.md` 24.3 still shows an `ask` list (PD-035).
 
