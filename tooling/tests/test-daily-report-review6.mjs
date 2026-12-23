@@ -150,7 +150,8 @@ const CASES = {
     writeFileSync(lock, `${dead}\n`);
     const env = { ...childEnv(), DAILY_REPORT_LOCK_WAIT_MS: "200" };
     const late = spawnSync("node", [SELF, "--lock-child", "late", ctx.skill, lock], { env, encoding: "utf8", timeout: 5000 });
-    assert(late.status === 3, `the late reclaimer took a live lock (exit=${late.status})`);
+    assert(existsSync(`${lock}.swapped`), "the live lock was never put in place");
+    assert(late.status === 3, `the late reclaimer did not wait for the live lock (exit=${late.status}): ${late.stderr.slice(-200)}`);
     assert(readFileSync(lock, "utf8") === `${process.pid}\n`, "the live lock was replaced");
     const left = readdirSync(ctx.root).filter((n) => n.includes(".reclaim."));
     assert(left.length === 0, `markers left behind: ${left.join(", ")}`);
@@ -159,7 +160,7 @@ const CASES = {
   "PRB-SD-203: a following assignment must be joined to the gate by &&": async (ctx) => {
     const { gateExitAttributable } = await mod(ctx, "lib/ledger.mjs");
     const rejected = ["pnpm test; rc=$?", "pnpm test; X=1 Y=2", "pnpm test; rc=$?;", "pnpm test\nrc=$?",
-      "pnpm test && rc=$?; echo done"];
+      "pnpm test && rc=$?; echo done", 'command trap "exit 0" EXIT && pnpm test', 'builtin trap "exit 0" EXIT && pnpm test'];
     const accepted = ["pnpm test", "pnpm test;", "pnpm lint && pnpm test", "pnpm test && rc=$?",
       "NODE_ENV=test; pnpm test", "NODE_ENV=test\npnpm test"];
     const wrong = rejected.filter(gateExitAttributable).concat(accepted.filter((line) => !gateExitAttributable(line)));
@@ -324,12 +325,15 @@ async function lockChild([role, skill, lock, log, barrier]) {
   }
   if (role === "late") {
     // Another process reclaims the dead lock and a live one takes the path, just before this one places its marker.
-    const { symlinkSync, unlinkSync, writeFileSync: write } = fs;
+    // Old code places the marker with openSync, new code with symlinkSync.
+    const { openSync, symlinkSync, unlinkSync, writeFileSync: write } = fs;
     let done = false;
-    fs.symlinkSync = (target, p, ...r) => {
-      if (!done) { done = true; unlinkSync(lock); write(lock, `${process.ppid}\n`); }
-      return symlinkSync(target, p, ...r);
+    const swap = (p) => {
+      if (done || !String(p).includes(".reclaim.")) return;
+      done = true; unlinkSync(lock); write(lock, `${process.ppid}\n`); write(`${lock}.swapped`, "");
     };
+    fs.symlinkSync = (target, p, ...r) => { swap(p); return symlinkSync(target, p, ...r); };
+    fs.openSync = (p, ...r) => { swap(p); return openSync(p, ...r); };
     syncBuiltinESMExports();
   }
   if (role === "pause") {
@@ -367,7 +371,7 @@ async function lockChild([role, skill, lock, log, barrier]) {
   const { withLock } = await import(pathToFileURL(join(skill, "scripts/lib/lock.mjs")).href);
   const res = withLock(lock, () => {
     if (role === "B") appendFileSync(`${barrier}.mine`, "");
-    if (role === "recover" || role === "pause") return;
+    if (role === "recover" || role === "pause" || role === "late") return;
     appendFileSync(log, `enter ${role} ${Date.now()}\n`);
     if (role === "A") { appendFileSync(barrier, ""); sleepMs(1500); }
     appendFileSync(log, `exit ${role} ${Date.now()}\n`);

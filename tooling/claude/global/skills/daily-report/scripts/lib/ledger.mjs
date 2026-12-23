@@ -151,10 +151,11 @@ export function gateExitAttributable(cmd) {
   if (k < 0) return false;
   if (["||", "|", "&"].includes(segs[k].before)) return false;
   // SEC-13: every earlier command must be joined by `&&`, or be an allowlisted `cd`; a command that can end the
-  // shell or change how its status is reported (exit, exec, return, trap, set, eval, source, .) disqualifies the line.
+  // shell or change how its status is reported (exit, exec, return, trap, set, eval, source, .) disqualifies the line;
+  // `command` and `builtin` can run any of these.
   for (let i = 0; i < k; i++) {
     const name = segs[i].argv[0];
-    if (["exit", "exec", "return", "trap", "set", "eval", "source", "."].includes(name)) return false;
+    if (["exit", "exec", "return", "trap", "set", "eval", "source", ".", "command", "builtin"].includes(name)) return false;
     // An assignment alone (no name) before the gate cannot change the status of the gate.
     if (segs[i].after !== "&&" && name !== undefined && name !== "cd") return false;
   }

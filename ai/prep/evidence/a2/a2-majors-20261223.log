@@ -1,4 +1,5 @@
-Proof of the A2 fixes, 2026-12-23, Node 24.23.0. BASE is commit 4c606b7, FIX is the working tree of agent/codex/a2-majors.
+Proof of the A2 fixes, 2026-12-23, Node 24.23.0. BASE is commit 4c606b7, FIX is the working tree of agent/codex/a2-majors after the review of 47d2be6.
+Replaces the first log of the same day (in 47d2be6): there the row "late reclaimer" failed on BASE for a wrong reason (the test never reached its fault).
 
 === BASE CODE, NEW TESTS (review6: the PRB rows must fail)
 PASS R-106: an append keeps an owner preamble and an undated entry above the first date heading
@@ -7,9 +8,9 @@ FAIL PRB-SD-201: a crashed reclaimer and an aged legacy marker both permit recov
       Error: recovery exits: crashed marker=3, aged legacy marker=3 (3 means still locked)
 PASS PRB-SD-201: a reclaimer paused just before unlink keeps its claim
 FAIL PRB-SD-201: a reclaimer that comes too late takes nothing and leaves no marker
-      Error: the late reclaimer took a live lock (exit=1)
+      Error: markers left behind: worklog.lock.reclaim.47-11783842-1797993509329938157
 FAIL PRB-SD-203: a following assignment must be joined to the gate by &&
-      Error: wrong attribution: ["pnpm test; rc=$?","pnpm test; X=1 Y=2","pnpm test; rc=$?;","pnpm test\nrc=$?","pnpm test && rc=$?; echo done"]
+      Error: wrong attribution: ["pnpm test; rc=$?","pnpm test; X=1 Y=2","pnpm test; rc=$?;","pnpm test\nrc=$?","pnpm test && rc=$?; echo done","command trap \"exit 0\" EXIT && pnpm test","builtin trap \"exit 0\" EXIT && pnpm test"]
 PASS PRB-SD-207: fixture git leaves the inherited repository HEAD alone
 PASS R-108: marker strings inside ordinary comments never remove an unrelated job
 PASS R-109: a report draft never writes through a symlink or hard link, nor over an owner-edited report
@@ -93,6 +94,18 @@ true "NODE_ENV=test\npnpm test"
 true "X=1 && pnpm test"
 false "X=1 || pnpm test"
 true "cd a; X=1; pnpm test"
-=== PRB-SD-207, a copy of the test whose children inherit every variable, as before the fix
+=== PRB-SD-207 in the .mjs test: a copy with the old helper. The one changed line:
+- const childEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
++ const childEnv = () => ({ ...process.env });
 FAIL PRB-SD-207: fixture git leaves the inherited repository HEAD alone
       Error: the throwaway inherited repository HEAD moved
+=== PRB-SD-210: test-hooks.sh with GIT_DIR naming another throwaway clone, before and after the owner patch
+hook tests: 207 passed, 0 failed
+before: HEAD of the other clone MOVED
+owner patch applies
+hook tests: 207 passed, 0 failed
+after: HEAD of the other clone did not move
+=== test-unattended.sh of the fix, with GIT_DIR naming the other clone
+exit 0
+SUMMARY steps=121 pass=121 fail=0
+HEAD of the other clone did not move

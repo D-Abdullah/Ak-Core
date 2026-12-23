@@ -1,0 +1,38 @@
+--- a/.claude/hooks/tests/test-hooks.sh
++++ b/.claude/hooks/tests/test-hooks.sh
+@@ -2,6 +2,8 @@
+ # Tests for AK-Core hook scripts. Usage: .claude/hooks/tests/test-hooks.sh  (exit 0 = all pass)
+ # Cases include every bypass and false positive reported in ai/prep/reviews/PREP-01-independent-review.md.
+ set -uo pipefail
++# The throwaway repository must never be one that is named in the environment (PRB-SD-210).
++for git_var in "${!GIT_@}"; do unset "$git_var"; done
+ H="$(cd "$(dirname "$0")/.." && pwd)"; ROOT="$(cd "$H/../.." && pwd)"
+ pass=0; fail=0
+ ok() { pass=$((pass+1)); }
+@@ -211,7 +213,7 @@
+   "$ROOT/README.md" "$ROOT/ai/evidence-staging/x.md"; do path_case 0 "$p"; done
+ 
+ # --- guards fail closed without jq (review R-04) ---
+-nojq="$(mktemp -d)"; for b in bash cat dirname git sed tr grep realpath printf; do
++nojq="$(mktemp -d)" || exit 1; for b in bash cat dirname git sed tr grep realpath printf; do
+   src="$(command -v "$b" 2>/dev/null)" && ln -s "$src" "$nojq/$b"; done
+ got=$(printf '{"tool_input":{"command":"cat .env"}}' | PATH="$nojq" CLAUDE_PROJECT_DIR="$ROOT" "$H/guard-bash.sh" >/dev/null 2>&1; echo $?)
+ [[ "$got" == 2 ]] && ok || ko "guard-bash without jq expected 2 got $got"
+@@ -220,7 +222,7 @@
+ rm -rf "$nojq"
+ 
+ # --- format-and-check ---
+-tmp="$(mktemp -d)"; echo '{"a":1,}' > "$tmp/bad.json"; echo '{"a":1}' > "$tmp/good.json"
++tmp="$(mktemp -d)" || exit 1; echo '{"a":1,}' > "$tmp/bad.json"; echo '{"a":1}' > "$tmp/good.json"
+ for f in bad good; do
+   jq -n --arg p "$tmp/$f.json" '{tool_input:{file_path:$p}}' | "$H/format-and-check.sh" >/dev/null 2>&1; got=$?
+   exp=$([[ $f == bad ]] && echo 2 || echo 0)
+@@ -228,7 +230,7 @@
+ done; rm -rf "$tmp"
+ 
+ # --- stop-progress (review R-05): quoted paths, mtime logic, loop guard ---
+-repo="$(mktemp -d)"; ( cd "$repo" && git init -q && mkdir -p ai/prep && echo h > ai/prep/HANDOFF.md && echo z > "ai/AK Default.zip" \
++repo="$(mktemp -d)" || exit 1; ( cd "$repo" && git init -q && mkdir -p ai/prep && echo h > ai/prep/HANDOFF.md && echo z > "ai/AK Default.zip" \
+   && git add . && git -c user.email=t@t -c user.name=t commit -qm init )
+ touch -d '2 minutes ago' "$repo/ai/prep/HANDOFF.md"
+ echo '{}' | CLAUDE_PROJECT_DIR="$repo" "$H/stop-progress.sh" >/dev/null 2>&1 && ok || ko "stop-progress clean repo"
