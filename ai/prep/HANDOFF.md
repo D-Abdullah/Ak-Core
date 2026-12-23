@@ -1,8 +1,10 @@
 # AK-PREP Handoff
 
-## Current state (2026-12-22, after the owner's final answer)
+## Current state (2026-12-23, with the file moves of CR-029)
 
 Read this block first. Everything below it is history, kept as it was written.
+
+**Where the files are now (CR-029):** the specification, the plan and the Master Prompt are in `docs/spec/`, and `AK-CORE.md` is an index with its Parts in `docs/spec/core/`. Prompts and schemas are in `agent-kit/`, the research in `docs/research/`. Old names and their new places: `docs/change-requests/CR-029-move-map.tsv`; how to read an old citation: CR-029, 2.5. This branch still needs the owner patch (`docs/change-requests/CR-029-owner.patch`, CR-029, 2.9, step 7) before it is merged: until then `AGENTS.md` and `CLAUDE.md` name the old places.
 
 **Now (PD-136): the release pull request of 1.0.1, the file moves (CR-029), the diffs of CR-037 and CR-038, CR-035 with four skills only. The team tools and AS.1 wait for the end of phase A. The review and test rules of PD-136 win over older ones.** Pull requests #16 to #18 are merged,
 `main` is `a89d40d`. State, branches and next action of each item: `STATUS.md`, "Start here". Limits for every agent (PD-122): no merge, no push to
@@ -10,8 +12,10 @@ Read this block first. Everything below it is history, kept as it was written.
 approved, the release of 1.0.1 is approved (the owner signs and publishes), and Arabic
 is allowed in test data and samples only. CR-035: the local preparation goes on, but its pull request waits until 1.0.1 is really released, not only until the release commit
 exists (PD-129).
-**2026-12-23 (PD-133 to PD-135):** the preparation of CR-029 gets one last try with a reviewed list of the old names; the check of the old backup is postponed to the end of phase A, and nobody works on its script or its commands until then. **CR-029:** the preparation passed its review; next is `CR-029`, 2.9, on top of the open pull requests (PD-137). The release commit of 1.0.1 passed the full gate; the owner's
+**2026-12-23 (PD-133 to PD-135):** the preparation of CR-029 gets one last try with a reviewed list of the old names; the check of the old backup is postponed to the end of phase A, and nobody works on its script or its commands until then. **CR-029:** the preparation passed its review; the moves are on this branch, on top of the open pull requests (PD-137). Next: the diffs of CR-037 and CR-038 on the new paths. The release commit of 1.0.1 passed the full gate; the owner's
 steps are in `ai/prep/evidence/ds-1.0.1/release/owner-steps.md`.
+
+**Paths and commands below are from before the moves; see CR-029, 2.5.**
 
 ### History: written before pull requests 16 to 18 were merged
 

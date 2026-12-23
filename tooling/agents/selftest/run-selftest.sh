@@ -14,7 +14,7 @@ OUT="${1:-ai/prep/evidence/codex-selftest}"; mkdir -p "$OUT"
 F=tooling/agents/selftest/fixtures
 export AK_RUNS_DIR="$OUT/runs" AK_REVIEWS_DIR="$OUT/reviews"
 { echo "# self-test $(date -u +%FT%TZ) head=$(git rev-parse HEAD) dirty=$(git status --porcelain | wc -l)"
-  sha256sum tooling/agents/*.sh tooling/agents/selftest/run-selftest.sh "$F"/* schemas/review-findings.schema.json prompts/21-INDEPENDENT-REVIEW.md
+  sha256sum tooling/agents/*.sh tooling/agents/selftest/run-selftest.sh "$F"/* agent-kit/schemas/review-findings.schema.json agent-kit/prompts/21-INDEPENDENT-REVIEW.md
 } > "$OUT/manifest.txt"
 pass=0; fail=0
 res() { if [[ "$2" == ok ]]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1: $3"; fi; }

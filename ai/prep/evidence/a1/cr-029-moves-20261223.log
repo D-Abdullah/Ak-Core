@@ -1,0 +1,44 @@
+# The moves of CR-029 and the checks of its section 6, in the clone in which the branch was made. The lists that the tool prints are left out; they equal the committed ones.
+base a1f791f, main a89d40d, node v24.23.0
+moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged
+the result equals CR-029-changes.tsv, CR-029-missing-paths.tsv, CR-029-kept-paths.tsv, CR-029-names.tsv
+apply exit 0
+13d21e4 docs(structure): split AK-CORE.md by Part (CR-029)
+6b16c63 docs(structure): move group spec (CR-029)
+49192e8 docs(structure): move group research (CR-029)
+3640166 docs(structure): move group templates (CR-029)
+b09f606 docs(structure): move group agent-kit (CR-029)
+177015d docs(structure): move group entry (CR-029)
+$ test ! -e AK-CORE.md
+exit 0
+$ node tooling/validators/check-references.mjs
+{"files":371,"links":357,"brokenLinks":0,"idsDefined":652,"idReferences":5421,"unresolvedIdReferences":153,"exampleReferencesExempted":381,"unresolvedIds":40,"backtickPaths":3861,"backtickPathsMissing":1852}
+exit 0
+$ bash -c node --test 'tooling/validators/tests/*.test.mjs'
+ℹ duration_ms 4339.38182
+exit 0
+$ .claude/hooks/tests/test-hooks.sh
+hook tests: 207 passed, 0 failed
+exit 0
+$ env HOME=/var/tmp/ak-home.bfSe1s bash tooling/tests/test-update-agent-setup.sh
+SUMMARY steps=35 pass=35 fail=0
+exit 0
+$ env HOME=/var/tmp/ak-home.E4os8x bash tooling/tests/test-unattended.sh
+SUMMARY steps=121 pass=121 fail=0
+exit 0
+$ bash -c cd design/ak-default && sha256sum -c --quiet SHA256SUMS
+exit 0
+$ bash -c git log --follow --oneline -- docs/spec/AK-CORE-SRS.md | tail -n 1
+7dfe25a document
+exit 0
+$ bash -c git log --follow --oneline -- docs/spec/AK-CORE.md | tail -n 1
+7dfe25a document
+exit 0
+$ bash -c node docs/change-requests/CR-029-tool.mjs join . | cmp - <(git show HEAD~1:docs/spec/AK-CORE.md)
+exit 0
+NOT RUN: tooling/tests/test-agent-setup.sh (the owner starts it)
+$ git diff --name-status -M base...moves, counted
+     41 A       2 D      18 M      50 R 
+$ protected paths (prints nothing, exit 0)
+exit 0
+END

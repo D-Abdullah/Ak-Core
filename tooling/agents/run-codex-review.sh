@@ -3,7 +3,7 @@
 #   run-codex-review.sh diff <base-ref> <scope-description>     review the changes on this branch since <base-ref>
 #   run-codex-review.sh path <scope-description> <file>...      review documents or files as they are
 # Environment: AK_CODEX_TIMEOUT (seconds, default 1800), AK_CODEX_PROFILE (default ak-review),
-#              AK_REVIEW_PROMPT (default prompts/21-INDEPENDENT-REVIEW.md), AK_RUNS_DIR (default ai/runs),
+#              AK_REVIEW_PROMPT (default agent-kit/prompts/21-INDEPENDENT-REVIEW.md), AK_RUNS_DIR (default ai/runs),
 #              AK_REVIEWS_DIR (default ai/reviews), CODEX_BIN (default codex).
 # Output: the path of the findings JSON on stdout. Exit codes: 0 review stored and valid; 2 usage or refused input;
 #         3 Codex failed; 4 output missing or not valid against the schema; 5 missing prerequisite; 124 timeout.
@@ -26,8 +26,8 @@ cd "$ROOT"
 CODEX_BIN="${CODEX_BIN:-codex}"
 command -v "$CODEX_BIN" >/dev/null 2>&1 || { echo "missing prerequisite: $CODEX_BIN" >&2; exit 5; }
 PROFILE="${AK_CODEX_PROFILE:-ak-review}"
-PROMPT="${AK_REVIEW_PROMPT:-prompts/21-INDEPENDENT-REVIEW.md}"
-SCHEMA="$ROOT/schemas/review-findings.schema.json"
+PROMPT="${AK_REVIEW_PROMPT:-agent-kit/prompts/21-INDEPENDENT-REVIEW.md}"
+SCHEMA="$ROOT/agent-kit/schemas/review-findings.schema.json"
 RUNS="$(realpath -m -- "${AK_RUNS_DIR:-ai/runs}")"; REVIEWS="$(realpath -m -- "${AK_REVIEWS_DIR:-ai/reviews}")"
 TIMEOUT="${AK_CODEX_TIMEOUT:-1800}"
 [[ -f "$PROMPT" ]] || { echo "missing review prompt: $PROMPT (run tooling/agents/build-prompts.sh P21)" >&2; exit 2; }

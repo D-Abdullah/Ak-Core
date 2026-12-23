@@ -3,7 +3,7 @@
 > **Last updated:** 2026-12-23 (hand-written). **Source commit:** `main` at `a89d40d` (pull requests 9 to 18 merged).
 > This file is the one place to read after an absence. It is a view of the state records listed in section 8; it is
 > not a second source of truth. If it disagrees with a record, the record wins and this file is corrected.
-> Rules for this file: `docs/rd/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
+> Rules for this file: `docs/research/AK-CORE-RD-ROUND2.md` section 6.8 (D-RD-510, D-RD-523 to D-RD-527, D-RD-530).
 
 ## 1. One screen
 
@@ -45,7 +45,7 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 | 1 | B4.1, standards for client file, BRS, PRD, SRS, TRD and ADR | `agent/claude/doc-standards` | Pull request #19 open; `PROPOSED`. Three Codex rounds and two fresh Claude reviews, the last one passed; its nine small fixes had no further review | The owner reviews and merges |
 | 2 | B4.2, Page Map standard | `agent/claude/page-map-standard` | Pull request [#21](https://github.com/D-Abdullah/Ak-Core/pull/21) open; `PROPOSED`. Three Codex rounds, then fresh Claude reviews until the last one passed; its three small fixes had no further review. No prompt has been run in a tool yet | The owner reviews and merges |
 | 3 | CR-037 (order of the plan) and CR-038 (first client project: design first) | `agent/claude/cr-037` | Pull request [#20](https://github.com/D-Abdullah/Ak-Core/pull/20) open; both approved (PD-126, PD-127), diffs not applied | The owner merges. The diffs follow in their own pull request: after the moves, or before them on the current paths if CR-029 takes too long (PD-136) |
-| 4 | File moves of CR-029, own pull request | `agent/claude/move-preparation` | The last try (PD-134) with the simpler design passed: the tool lists every old name that is left, compares the list with a reviewed list and stops at any difference. Review: `ai/prep/reviews/triage-move-preparation-round7-20261223.md`. No file has moved | The owner merges the preparation after #19 to #22. The moves are a pull request of their own on top of it; they also need the owner patch |
+| 4 | File moves of CR-029, own pull request | `agent/claude/a1-8-moves` | The last try (PD-134) with the simpler design passed: the tool lists every old name that is left, compares the list with a reviewed list and stops at any difference. Review: `ai/prep/reviews/triage-move-preparation-round7-20261223.md`. The moves are made and stand on top of it | The owner merges #24, then applies the owner patch on the branch of the moves, runs `test-agent-setup.sh` there and merges (CR-029, 2.9, steps 7 to 9) |
 | 5 | First skills, CR-035 | `agent/claude/early-starter-batch` (local) | Four skills only; the test runner goes to the backlog (PD-136). The open fixes are written at `4507f86` and the self-test passes; the next review is open | Local preparation is allowed (PD-114, point 3). The batch itself starts, and its pull request opens, after 4 and after the release of 1.0.1 (PD-129) |
 | 6 | AI setup, CR-036 | `agent/claude/as1-guards` (local) | AS.1 parked in the fixes of review round 1; its patches are not to be applied. State: `ai/prep/as1/WIP.md` there | At the end of phase A (PD-136), inside AK-Core only |
 | 7 | Team tools | `agent/claude/team-tools` @ `51967e6` (local) | One more try. Open fixes: `ai/prep/reviews/triage-team-tools-round4-20261222.md` | At the end of phase A (PD-136) |
@@ -106,7 +106,7 @@ Both are `PLANNED`; the order of work above does not change. For the AI setup on
 
 | Item | State |
 |---|---|
-| Files | `docs/rd/AK-CORE-RD.md` (master) and `docs/rd/AK-CORE-RD-ROUND2.md` (supplement), three decision registers, 30 research files under `docs/rd/research/` |
+| Files | `docs/research/AK-CORE-RD.md` (master) and `docs/research/AK-CORE-RD-ROUND2.md` (supplement), three decision registers, 30 research files under `docs/research/` |
 | Status | `PROPOSED`, not normative. Version 0.3.0. |
 | Decisions | Round 1: D-RD-001 to D-RD-068. Round 2: 440 decision cards answered in 40 rounds (D-RD-069 to D-RD-530), 22 owner rules, 34 own choices against the recommendation. No card is open. |
 | Conflicts with the specification | 42 recorded in round 2 (CONFLICT-RD-12 to CONFLICT-RD-53). None is resolved silently. Three are marked resolved by later owner decisions (CONFLICT-RD-16, 19, 45); the others wait for their change requests. |
@@ -125,7 +125,7 @@ Both are `PLANNED`; the order of work above does not change. For the AI setup on
 
 ## 5. Open pull requests
 
-Order: #19, #20, #21, #22, then the preparation of the file moves. #23 can be merged at any time after #22. Always with a merge commit, never with squash.
+Order: #19, #20, #21, #22, #24, then the file moves. #23 can be merged at any time after #22. Always with a merge commit, never with squash.
 
 | Pull request | Content | State |
 |---|---|---|
@@ -134,7 +134,8 @@ Order: #19, #20, #21, #22, then the preparation of the file moves. #23 can be me
 | [#21](https://github.com/D-Abdullah/Ak-Core/pull/21), `agent/claude/page-map-standard` | B4.2, new files under `docs/standards/page-map/` | Ready for the owner |
 | [#22](https://github.com/D-Abdullah/Ak-Core/pull/22), `agent/claude/ak-default-1.0.1-release` | Release commit of AK Default 1.0.1 and the steps of the owner. Contains #20 | Ready for the owner |
 | [#23](https://github.com/D-Abdullah/Ak-Core/pull/23), `agent/claude/cr-039` | CR-039, a proposal: AK Default 2.0 beside phase B. Contains #22 | Waits for the decision of the owner |
-| `agent/claude/move-preparation` (holds this file) | Preparation of the file moves (CR-029). Contains #19 to #22 | Ready for the owner |
+| [#24](https://github.com/D-Abdullah/Ak-Core/pull/24), `agent/claude/move-preparation` | Preparation of the file moves (CR-029). Contains #19 to #22 | Ready for the owner |
+| `agent/claude/a1-8-moves` (holds this file) | The file moves (CR-029). Contains #24 | Needs the owner patch and `test-agent-setup.sh` on this branch, then the merge |
 
 Pull requests 3 to 18 are merged. The live list is on GitHub; a waiting pull request is also
 announced to the owner at once (D-RD-528).
@@ -168,6 +169,6 @@ announced to the owner at once (D-RD-528).
 | `ai/prep/BLOCKERS.md`, `ai/prep/DECISIONS.md`, `ai/prep/CONFLICTS.md` | Blockers, owner decisions (PD), conflicts of AK-PREP |
 | `ai/prep/KNOWN-ISSUES-ak-default-1.0.1.md` | Open AK Default issues |
 | `ai/prep/PROBLEM-REGISTER.md` | Every failed item and review finding of the setup work |
-| `docs/rd/` | R&D decisions, conflicts, proposed change requests |
-| `AK-Core-Master-Implementation-Plan.md` | The order of work, phases, stages AK0 to AK9 and their gates, tasks, forecast and readiness list |
+| `docs/research/` | R&D decisions, conflicts, proposed change requests |
+| `docs/spec/AK-Core-Master-Implementation-Plan.md` | The order of work, phases, stages AK0 to AK9 and their gates, tasks, forecast and readiness list |
 | `CHANGELOG.md` | What changed in the repository |

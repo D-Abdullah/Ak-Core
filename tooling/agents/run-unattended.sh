@@ -149,7 +149,7 @@ fi
 GUARD="$TMPV/unattended-guard.sh"; HOOK="$TMPV/unattended-permission.sh"; BLOBS="$TMPV/launch"
 git show "$LC:tooling/agents/unattended-guard.sh" > "$GUARD" && git show "$LC:tooling/agents/unattended-permission.sh" > "$HOOK" \
   && chmod 500 "$GUARD" "$HOOK" || refuse "cannot stage the run hooks"
-for p in tooling/agents/run-codex-review.sh prompts/21-INDEPENDENT-REVIEW.md schemas/review-findings.schema.json; do
+for p in tooling/agents/run-codex-review.sh agent-kit/prompts/21-INDEPENDENT-REVIEW.md agent-kit/schemas/review-findings.schema.json; do
   mkdir -p "$BLOBS/$(dirname "$p")" && git show "$LC:$p" > "$BLOBS/$p" || refuse "cannot extract $p from the launch commit"
 done
 CX="$TMPV/codex.sha256"
@@ -162,7 +162,7 @@ OVL="$(jq -cn --arg g "${gc% }" --arg c "${hc% }" '{
           PermissionRequest: [{matcher: "Bash", hooks: [{type: "command", command: $c}]}]},
   sandbox: {filesystem: {allowWrite: ["~/.codex"]}, network: {allowedDomains: ["api.openai.com", "chatgpt.com", "auth.openai.com"]}}}')"
 STATUS_RULE="The last line of your final message must be exactly one of: 'AK-RUN-STATUS: GATE' (an owner gate is reached; phase summary and pending gate request written), 'AK-RUN-STATUS: BLOCKER', 'AK-RUN-STATUS: CHECKPOINT' (context checkpoint; handoff written; more work remains) or 'AK-RUN-STATUS: DONE'."
-PROMPT="Unattended AK-Core run on branch $BR. Resume per MP-ORCH (AK-Core-Master-Prompt.md Part B) from ai/PROGRESS.json and ai/HANDOFF.md. Nobody answers questions or permission prompts during this run: record each question in ai/OPEN-QUESTIONS.md with numbered options and a recommended option, and continue with work that does not depend on it. Owner gates stop the run: write the AK-CORE.md 2.4 phase summary and the pending gate request, then stop. Automated gates pass only with green evidence and every required review stored; for Codex reviews use tooling/agents/run-codex-review.sh only. Stop after three consecutive failures of the same check. Always update ai/HANDOFF.md before stopping. This run is local only: commit to $BR, never push, never open pull requests, never use GitHub or network tools. Never approve a gate, merge, release, deploy or delete data. $STATUS_RULE"
+PROMPT="Unattended AK-Core run on branch $BR. Resume per MP-ORCH (docs/spec/AK-Core-Master-Prompt.md Part B) from ai/PROGRESS.json and ai/HANDOFF.md. Nobody answers questions or permission prompts during this run: record each question in ai/OPEN-QUESTIONS.md with numbered options and a recommended option, and continue with work that does not depend on it. Owner gates stop the run: write the AK-CORE.md 2.4 phase summary and the pending gate request, then stop. Automated gates pass only with green evidence and every required review stored; for Codex reviews use tooling/agents/run-codex-review.sh only. Stop after three consecutive failures of the same check. Always update ai/HANDOFF.md before stopping. This run is local only: commit to $BR, never push, never open pull requests, never use GitHub or network tools. Never approve a gate, merge, release, deploy or delete data. $STATUS_RULE"
 
 mkdir -p ai/runs; TS="$(date -u +%Y%m%dT%H%M%SZ)"
 if (( DRY )); then

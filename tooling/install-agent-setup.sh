@@ -86,7 +86,7 @@ stage_file() { # stage_file <src> <rel> <mode> <manifest 1|0>
 say "== prepare and validate"
 [[ -f "$INV" && ! -L "$INV" ]] || die "inventory missing: tooling/agent-setup.inventory"
 G=tooling/claude/global
-REQ_CLAUDE=("copy 644 .claude/CLAUDE.md $G/CLAUDE.md" "copy 644 .claude/output-styles/ak-report.md $G/output-styles/ak-report.md"
+REQ_CLAUDE=("copy 644 .claude/CLAUDE.md $G/CLAUDE.global.md" "copy 644 .claude/output-styles/ak-report.md $G/output-styles/ak-report.md"
   "copy 755 .claude/hooks/guard-bash.sh $G/hooks/guard-bash.sh" "copy 755 .claude/hooks/tests/test-guard.sh $G/hooks/tests/test-guard.sh"
   "copy 755 .claude/hooks/statusline.sh $G/hooks/statusline.sh"
   "gen 755 .config/ak-setup/bin/keyring-exec.sh $G/bin/keyring-exec.sh" "gen 600 .config/ak-setup/keyring-exec.allow.json $G/keyring-exec.allow.json"
@@ -96,7 +96,7 @@ while IFS= read -r -d '' f; do
   r="${f#"$REPO/$G/skills/daily-report/"}"; [[ "$r" == config.json ]] && continue
   REQ_CLAUDE+=("copy 644 .claude/skills/daily-report/$r $G/skills/daily-report/$r")
 done < <(find "$REPO/$G/skills/daily-report" -type f -print0)
-REQ_CODEX=("codex 600 .codex/AGENTS.md tooling/codex/AGENTS.md" "codex 600 .codex/ak-review.config.toml tooling/codex/ak-review.config.toml"
+REQ_CODEX=("codex 600 .codex/AGENTS.md tooling/codex/AGENTS.global.md" "codex 600 .codex/ak-review.config.toml tooling/codex/ak-review.config.toml"
   "codex 600 .codex/ak-task.config.toml tooling/codex/ak-task.config.toml" "codex 600 .codex/research.config.toml tooling/codex/research.config.toml"
   "codex 644 .codex/rules/ak-protected.rules tooling/codex/rules/ak-protected.rules"
   "codex 755 .codex/rules/tests/test-rules.sh tooling/codex/rules/tests/test-rules.sh" "codex-nm 600 .codex/config.toml tooling/codex/config.toml")

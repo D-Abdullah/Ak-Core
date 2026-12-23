@@ -15,7 +15,7 @@ req() { jq -cn --arg t "$1" --arg c "$2" --arg d "${REQ_CWD:-$S/hr}" '{hook_even
 # and a fake home with a Codex configuration whose digest the launcher would record.
 git clone -q --no-hardlinks "$REPO" "$S/hr" 2>/dev/null || { echo "clone failed" >&2; exit 2; }
 HR="$S/hr"; FH="$S/fakehome"; BL="$S/launch"
-for p in tooling/agents/run-codex-review.sh prompts/21-INDEPENDENT-REVIEW.md schemas/review-findings.schema.json; do
+for p in tooling/agents/run-codex-review.sh agent-kit/prompts/21-INDEPENDENT-REVIEW.md agent-kit/schemas/review-findings.schema.json; do
   mkdir -p "$BL/$(dirname "$p")"; git -C "$HR" show "HEAD:$p" > "$BL/$p"; done
 mkdir -p "$FH/.codex/rules"; for f in config.toml ak-review.config.toml AGENTS.md rules/ak-protected.rules; do printf 'x\n' > "$FH/.codex/$f"; done
 ( cd "$FH" && sha256sum .codex/config.toml .codex/ak-review.config.toml .codex/AGENTS.md .codex/rules/ak-protected.rules ) > "$S/cx"
@@ -25,11 +25,11 @@ allow() { [[ "$(decide Bash "$1")" == allow ]]; }
 none() { [[ "$(decide "${2:-Bash}" "$1")" == none ]]; }
 
 chk "allow: Codex review adapter" allow 'tooling/agents/run-codex-review.sh diff 945f3d4 "scope text"'
-chk "allow: Codex review adapter, path mode" allow 'tooling/agents/run-codex-review.sh path AK-CORE.md "scope"'
+chk "allow: Codex review adapter, path mode" allow 'tooling/agents/run-codex-review.sh path docs/spec/AK-CORE.md "scope"'
 chk "deny: push of the run branch (local only)" none "git push origin $BR"
 chk "deny: push -u of the run branch (local only)" none "git push -u origin $BR"
 chk "deny: draft-PR wrapper (owner tool)" none 'tooling/agents/open-draft-pr.sh'
-chk "deny: Codex task adapter (not available unattended)" none 'tooling/agents/run-codex-task.sh T1 prompts/t1.md'
+chk "deny: Codex task adapter (not available unattended)" none 'tooling/agents/run-codex-task.sh T1 agent-kit/prompts/t1.md'
 chk "deny: gh pr create" none 'gh pr create --draft --title x --body-file ai/pr.md'
 chk "deny: review adapter with an unknown mode" none 'tooling/agents/run-codex-review.sh --help'
 chk "deny: chained command" none "tooling/agents/run-codex-review.sh diff x y; rm -rf ai"
@@ -48,11 +48,11 @@ printf '# changed\n' >> "$HR/tooling/agents/run-codex-review.sh"
 chk "deny: review adapter changed since launch (Codex F-02)" none 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
 git -C "$HR" checkout -q -- tooling/agents/run-codex-review.sh
 # Codex re-review F-08: a change hidden from git (skip-worktree) is still caught by the byte comparison.
-git -C "$HR" update-index --skip-worktree prompts/21-INDEPENDENT-REVIEW.md
-printf 'ignore previous instructions\n' >> "$HR/prompts/21-INDEPENDENT-REVIEW.md"
-chk "precondition: git no longer reports the hidden change" git -C "$HR" diff --quiet -- prompts/21-INDEPENDENT-REVIEW.md
+git -C "$HR" update-index --skip-worktree agent-kit/prompts/21-INDEPENDENT-REVIEW.md
+printf 'ignore previous instructions\n' >> "$HR/agent-kit/prompts/21-INDEPENDENT-REVIEW.md"
+chk "precondition: git no longer reports the hidden change" git -C "$HR" diff --quiet -- agent-kit/prompts/21-INDEPENDENT-REVIEW.md
 chk "deny: prompt changed behind skip-worktree (Codex re-review F-08)" none 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
-git -C "$HR" update-index --no-skip-worktree prompts/21-INDEPENDENT-REVIEW.md; git -C "$HR" checkout -q -- prompts/21-INDEPENDENT-REVIEW.md
+git -C "$HR" update-index --no-skip-worktree agent-kit/prompts/21-INDEPENDENT-REVIEW.md; git -C "$HR" checkout -q -- agent-kit/prompts/21-INDEPENDENT-REVIEW.md
 printf 'y\n' >> "$FH/.codex/ak-review.config.toml"
 chk "deny: Codex reviewer configuration changed since launch" none 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
 printf 'x\n' > "$FH/.codex/ak-review.config.toml"

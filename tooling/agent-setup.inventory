@@ -5,7 +5,7 @@
 # (generated, not in the manifest: owner- or tool-edited, checked by key), gen-opt (generated when the source exists),
 # codex-nm (codex base config: generated, not in the manifest). The installer stages exactly these files and refuses a
 # missing source; the validator checks exact manifest membership. Regenerate when a shipped file is added or removed.
-copy	644	.claude/CLAUDE.md	tooling/claude/global/CLAUDE.md
+copy	644	.claude/CLAUDE.md	tooling/claude/global/CLAUDE.global.md
 copy	644	.claude/agents/independent-reviewer.md	tooling/claude/global/agents/independent-reviewer.md
 copy	644	.claude/agents/spec-reader.md	tooling/claude/global/agents/spec-reader.md
 copy	644	.claude/skills/ak-default-design-system/SKILL.md	tooling/claude/global/skills/ak-default-design-system/SKILL.md
@@ -43,7 +43,7 @@ gen-opt	644	.config/ak-default/path	design/ak-default/README.md
 codex	600	.codex/ak-review.config.toml	tooling/codex/ak-review.config.toml
 codex	600	.codex/ak-task.config.toml	tooling/codex/ak-task.config.toml
 codex	600	.codex/research.config.toml	tooling/codex/research.config.toml
-codex	600	.codex/AGENTS.md	tooling/codex/AGENTS.md
+codex	600	.codex/AGENTS.md	tooling/codex/AGENTS.global.md
 codex	644	.codex/rules/ak-protected.rules	tooling/codex/rules/ak-protected.rules
 codex	755	.codex/rules/tests/test-rules.sh	tooling/codex/rules/tests/test-rules.sh
 codex-nm	600	.codex/config.toml	tooling/codex/config.toml

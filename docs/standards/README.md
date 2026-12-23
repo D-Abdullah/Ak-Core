@@ -28,7 +28,7 @@ Three sources already exist. They are cited here, not copied:
 |---|---|
 | `AK-CORE.md` Part 5, 7.3, D.1 | The section skeletons and the writing rules. It wins where this folder differs, until CR-RD-14 is approved |
 | `design/ak-default/foundations/11-document-standards.md` | Statuses, claim labels, writing patterns, page layout, sign-off block |
-| The R&D decision registers under `docs/rd/` | The decisions `D-RD-nnn` that change the skeletons. They are `PROPOSED` too |
+| The R&D decision registers under `docs/research/` | The decisions `D-RD-nnn` that change the skeletons. They are `PROPOSED` too |
 
 New here: what each section must contain, when it is finished, which IDs a document must hold, a checklist a reviewer can answer with yes or no, and a filled sample.
 
