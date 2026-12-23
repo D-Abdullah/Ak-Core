@@ -23,6 +23,8 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 
 ### Changed
 
+- `LICENSE`: all rights reserved, in place of the MIT License (owner decision of 2026-12-23; BR-07). The repository stays
+  public. Copies already taken under MIT may keep that licence. The text has had no lawyer's review yet.
 - AK Default design system moved to `design/ak-default/` (source of truth, D-02); the 12 files missing from the 1.4.0
   checksum list were restored from byte-identical copies; the 1.4.0 list is kept in `design/ak-default/governance/history/`.
   Version mapping (D-08, 2026-12-08): the internal numbers 1.0.0-rc.1…1.4.0 were renumbered 0.1.0…0.15.0, so "1.4.0" above
