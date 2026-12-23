@@ -46,7 +46,7 @@ Nothing. AK-Core has no client; client projects start after AK-Core 1.0 and Phas
 | 2 | B4.2, Page Map standard | `agent/claude/page-map-standard` | Pull request [#21](https://github.com/D-Abdullah/Ak-Core/pull/21) open; `PROPOSED`. Three Codex rounds, then fresh Claude reviews until the last one passed; its three small fixes had no further review. No prompt has been run in a tool yet | The owner reviews and merges |
 | 3 | CR-037 (order of the plan) and CR-038 (first client project: design first) | `agent/claude/cr-037` | Pull request [#20](https://github.com/D-Abdullah/Ak-Core/pull/20) open; both approved (PD-126, PD-127). The diffs are applied on `agent/claude/cr-037-038-text`, on top of the moves | The owner merges #20, and the diffs after the moves; the patch `CR-038-owner.patch` for `AGENTS.md` is the owner's |
 | 4 | File moves of CR-029, own pull request | `agent/claude/a1-8-moves` | The last try (PD-134) with the simpler design passed: the tool lists every old name that is left, compares the list with a reviewed list and stops at any difference. Review: `ai/prep/reviews/triage-move-preparation-round7-20261223.md`. The moves are made and stand on top of it | The owner merges #24, then applies the owner patch on the branch of the moves, runs `test-agent-setup.sh` there and merges (CR-029, 2.9, steps 7 to 9) |
-| 5 | First skills, CR-035 | `agent/claude/early-starter-batch` (local) | Four skills only; the test runner goes to the backlog (PD-136). The open fixes are written at `4507f86` and the self-test passes; the next review is open | Local preparation is allowed (PD-114, point 3). The batch itself starts, and its pull request opens, after 4 and after the release of 1.0.1 (PD-129) |
+| 5 | First skills, CR-035 | `agent/claude/cr-035-skills` (local) | The skills only; the test runner goes to the backlog (PD-136). `ak`, `ak-review` and `ak-decision` pass. `ak-backlog` failed its second round, and the rule of ES.3 then removes it; the owner decides whether that stands | Local preparation is allowed (PD-114, point 3). The batch itself starts, and its pull request opens, after 4 and after the release of 1.0.1 (PD-129) |
 | 6 | AI setup, CR-036 | `agent/claude/as1-guards` (local) | AS.1 parked in the fixes of review round 1; its patches are not to be applied. State: `ai/prep/as1/WIP.md` there | At the end of phase A (PD-136), inside AK-Core only |
 | 7 | Team tools | `agent/claude/team-tools` @ `51967e6` (local) | One more try. Open fixes: `ai/prep/reviews/triage-team-tools-round4-20261222.md` | At the end of phase A (PD-136) |
 | 8 | AK Default 1.0.1 | `agent/claude/ak-default-1.0.1-release` | Release approved (PD-131), not released. The release commit passed the full gate and two Codex looks; the steps for the owner had a Codex round, a Claude round and one re-check | The owner merges its pull request after #20, then signs the tag and publishes |
@@ -125,7 +125,7 @@ Both are `PLANNED`; the order of work above does not change. For the AI setup on
 
 ## 5. Open pull requests
 
-Order: #19, #20, #21, #22, #24, the file moves, then the diffs of CR-037 and CR-038. #23 can be merged at any time after #22. Always with a merge commit, never with squash.
+Order: #19, #20, #21, #22, #24, #25 (the file moves, with the owner steps written there), then the diffs of CR-037 and CR-038. #23 can be merged at any time after #22. Always with a merge commit, never with squash.
 
 | Pull request | Content | State |
 |---|---|---|
@@ -135,7 +135,7 @@ Order: #19, #20, #21, #22, #24, the file moves, then the diffs of CR-037 and CR-
 | [#22](https://github.com/D-Abdullah/Ak-Core/pull/22), `agent/claude/ak-default-1.0.1-release` | Release commit of AK Default 1.0.1 and the steps of the owner. Contains #20 | Ready for the owner |
 | [#23](https://github.com/D-Abdullah/Ak-Core/pull/23), `agent/claude/cr-039` | CR-039, a proposal: AK Default 2.0 beside phase B. Contains #22 | Waits for the decision of the owner |
 | [#24](https://github.com/D-Abdullah/Ak-Core/pull/24), `agent/claude/move-preparation` | Preparation of the file moves (CR-029). Contains #19 to #22 | Ready for the owner |
-| `agent/claude/a1-8-moves` | The file moves (CR-029). Contains #24 | Needs the owner patch and `test-agent-setup.sh` on that branch, then the merge |
+| [#25](https://github.com/D-Abdullah/Ak-Core/pull/25), `agent/claude/a1-8-moves` | The file moves (CR-029). Contains #24 | Needs the owner patch and `test-agent-setup.sh` on that branch, then the merge |
 | `agent/claude/cr-037-038-text` (holds this file) | The approved diffs of CR-037 and CR-038, plan 3.0.3, and the patch for `AGENTS.md`. Contains the moves | Ready for the owner, after the moves |
 
 Pull requests 3 to 18 are merged. The live list is on GitHub; a waiting pull request is also
