@@ -9,4 +9,4 @@ Codex, one full round: `codex-review-20261223T021640Z-1863002.json`. No blocker,
 
 **What Codex could not see, checked here:** a search on `origin/main` finds the four names outside logs and reviews only in the four files themselves and in `docs/change-requests/CR-029-repository-structure.md`. Nothing under `tooling/`, `.claude/` or `agent-kit/` names them. In CR-029 they stand in the steps of the finished moves and in its section 6 (`join`, a check that was run before and after the moves). Whoever wants to repeat that check takes the tool from the git history: `git show 4c606b7:docs/change-requests/CR-029-tool.mjs`.
 
-The negative tests also ran the review adapter against planted orders. The adapter keeps its own test for that: `tooling/agents/selftest/run-selftest.sh`, case (b).
+The negative tests also ran the review adapter against planted orders. The adapter keeps its own test for that: `tooling/agents/selftest/run-selftest.sh`, case (d).
