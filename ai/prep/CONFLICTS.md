@@ -71,7 +71,7 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 - **Evidence:** MIT lets anybody use, change and sell the code. The repository is public (PD-067) and has no forks (GitHub API, 2026-12-23).
 - **In force:** `LICENSE` as it stands, until the owner decides. Not legal advice: rights already given with a copy under MIT are a question for a lawyer.
 - **Proposed:** BR-07 holds. The repository stays public, and `LICENSE` becomes a text that reserves all rights, in a pull request of its own.
-- **State:** open, the owner decides before the private copy of the first client project is made (`STATUS.md`, Q2).
+- **State:** decided 2026-12-23 (PD-147): BR-07 holds, all rights reserved, the repository stays public. Closes when the pull request that changes `LICENSE` is merged, before the private copy of the first client project is made.
 
 ## CONFLICT-PREP-032 — Where the first client project gets a missing general feature (2026-12-23)
 
@@ -92,7 +92,7 @@ Proposed resolution: `independent-reviewer` stands in until `security-reviewer` 
 - **Places:** PD-049 and CR-029 2.9 (after the moves the agent opens a pull request of its own that removes them) against the later limit of the owner in PD-122 (agents do not delete).
 - **Proposed:** the later limit counts. The agent prepares nothing; the files stay until the owner removes them or asks for that pull request. They do no harm.
 - **Added on 2026-12-23:** a fourth file belongs to the question, `ai/prep/evidence/a1/cr-029-suites.sh` (CR-029, 2.9). The moves are merged.
-- **State:** open, the owner decides (`STATUS.md`, Q3).
+- **State:** decided 2026-12-23 (PD-143): one pull request of the agent removes these four files only, and the owner merges it. Closes with that merge.
 
 ## CONFLICT-PREP-028 — Start of CR-035 before the release of 1.0.1 (2026-12-22)
 

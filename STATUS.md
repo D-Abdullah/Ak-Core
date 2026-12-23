@@ -31,7 +31,7 @@ The owner's answers are in PD-043 to PD-141. Eleven entries are choices of the a
 | 6 | Changes of `~/.claude` and `~/.codex`: once, with a backup, when the other project is not running (PD-075) | `ai/prep/HANDOFF.md` |
 | 7 | Ask OpenAI about unattended runs (PD-076) | `ai/prep/HANDOFF.md` |
 | 8 | Read the list of old cards in the Claude artifact and say whether they go, before A3.9 (PD-066) | `ai/prep/evidence/a2/old-cards-20261222.md` |
-| 9 | Six questions, Q1 to Q6 | "Questions of the execution order", below |
+| 9 | Nothing: the six questions Q1 to Q6 are answered | "Questions of the execution order", below |
 
 ### Waiting for a client
 
@@ -63,30 +63,30 @@ It orders the work on top of plan 3.0.4 and changes no task ID, gate or rule. Pr
 | 2 | Now: B0.1, the part for batch 1 | One note of verified inputs per cluster | Nothing | Claude / Codex |
 | 3 | Now: B0.3 | R&D records aligned (MP-C-04; RD-006, RD-007 and RD-09 of the A0.4 triage) | Nothing | Claude / Codex |
 | 4 | Now: local drafts of batch 1 | Three streams: safety, lifecycle, delivery | Row 2, cluster by cluster | Claude; reviewed in row 9 |
-| 5 | `ak-decision`: one sentence, one retest (ES.2, ES.3) | Pass, or back to T4.6 | Q1 | Claude / Codex |
-| 6 | PRB-SD-201, -203, -204, -207 (major, A2) | A fix and a test that fails first, for each | Q6 | Codex / Claude |
+| 5 | `ak-decision`: one sentence, one retest (ES.2, ES.3) | Pass, or back to T4.6 | Nothing more (Q1 answered, PD-142) | Claude / Codex |
+| 6 | PRB-SD-201, -203, -204, -207 (major, A2) | A fix and a test that fails first, for each | Nothing more (Q6 answered, PD-146) | Codex / Claude |
 | 7 | A3.9, then A3.10 | Artifact equal to the tag; closure record of A3 | The release of 1.0.1; the owner's word on the old cards | Claude and owner / Codex |
-| 8 | CR-035 (ES.4) | Pull request with `ak` and `ak-review`; `ak-decision` too if Q1 keeps it and its retest passes | The release, and the owner's answer to Q1; row 5 when the answer is to keep the skill | Claude / Codex |
+| 8 | CR-035 (ES.4) | Pull request with `ak` and `ak-review`; `ak-decision` too if its retest passes | The release, and row 5 | Claude / Codex |
 | 9 | B1, change requests of batch 1, one pull request each, in this order: CR-033 revision 2; CR-RD-01; CR-RD-02 with CR-RD-07; CR-RD-15, beside the change request on the no-merge rules; the small texts (MP-C-08, MP-C-09, PD-102, CONFLICT-PREP-026 and -035) | Owner decision and merge for each | Row 7 | Claude / Codex; a second Claude reviewer where access is touched |
 | 10 | Beside row 9: the browser step of the gate in about six parts (PD-136) | Parts equal to one serial run | The release | Codex / Claude |
 | 10b | Beside phase B and the build: AK Default 2.0, A4.2 to A4.6 (PD-138). Phase B goes first when both need the same agents or the owner | Signed tag `ak-default-v2.0.0` | The release of 1.0.1; must be released before AK6 | As in plan section 16 |
 | 11 | Batch 2 with B0.4 (PD-103), then batches 3 and 4; S1b once CR-RD-15 is approved and A2 is confirmed | Plan sections 13 and 14 | Row 9 | Claude / Codex |
-| 12 | End of phase A: A2.1, A2.3, A2.8; AS.1; team tools; check of the old backup; then A4.7. When PRB-SD-200 to -208 are fixed is Q6 | Closure report of phase A, **signed off by the owner** | The sign-off comes before CP-5; without it CP-5 does not start | As in the plan |
+| 12 | End of phase A: A2.1, A2.3, A2.8; AS.1; team tools; check of the old backup; then A4.7. The five minor findings of PRB-SD-200 to -208 are fixed here (PD-146) | Closure report of phase A, **signed off by the owner** | The sign-off comes before CP-5; without it CP-5 does not start | As in the plan |
 
 The branch of pull request 27 is not touched until the owner has run its block. The four branches that exist only on the owner's machine are saved in one Git bundle outside the repository (2026-12-23: `git bundle verify` passes, and the four branch tips in it are `cbc38fa`, `859c346`, `51967e6` and `e5c422d`, the same as the local branches).
 
 ### Questions of the execution order
 
-None of them holds rows 1 to 4. The approval of the order is no answer to them.
+The approval of the order was no answer to them. The owner answered all six on 2026-12-23 (PD-142 to PD-147).
 
-| # | Question | Recommended |
-|---|---|---|
-| Q1 | `ak-decision` failed twice, the last time on a reserved ADR number: stay in CR-035 or return to T4.6? | Stay, with one sentence (a subject with a reserved number and no file yet takes that number, everything else the next free one) and one retest; a miss sends it back to T4.6 for good |
-| Q2 | `LICENSE` is MIT, BR-07 says that AK-Core is the owner's property (CONFLICT-PREP-033) | BR-07 holds: the repository stays public with a licence that reserves all rights. Settled before the private copy is made |
-| Q3 | The leftover tool files of CR-029 (CONFLICT-PREP-030) | One pull request of the agent removes the four named files; the owner merges |
-| Q4 | Gates of the first client project while no engine checks them (CR-038) | By hand until `AK-BOOTSTRAP`, each with a checklist and a signed record in the private copy; no backend code of the project before R1 |
-| Q5 | The way to R1 | One change request: CP-5 in two steps, and the order inside AK5. The owner decides when he has read it; until then MP-D-02 holds |
-| Q6 | When are the open findings of the setup review fixed (PRB-SD-200 to -208)? | The four major ones now, the five minor ones with row 12 |
+| # | Question | Recommended | State on 2026-12-23 |
+|---|---|---|---|
+| Q1 | `ak-decision` failed twice, the last time on a reserved ADR number: stay in CR-035 or return to T4.6? | Stay, with one sentence (a subject with a reserved number and no file yet takes that number, everything else the next free one) and one retest; a miss sends it back to T4.6 for good | **Answered: as recommended** (PD-142) |
+| Q2 | `LICENSE` is MIT, BR-07 says that AK-Core is the owner's property (CONFLICT-PREP-033) | BR-07 holds: the repository stays public with a licence that reserves all rights. Settled before the private copy is made | **Answered: as recommended** (PD-147) |
+| Q3 | The leftover tool files of CR-029 (CONFLICT-PREP-030) | One pull request of the agent removes the four named files; the owner merges | **Answered: as recommended** (PD-143) |
+| Q4 | Gates of the first client project while no engine checks them (CR-038) | By hand until `AK-BOOTSTRAP`, each with a checklist and a signed record in the private copy; no backend code of the project before R1 | **Answered: as recommended** (PD-144) |
+| Q5 | The way to R1 | One change request: CP-5 in two steps, and the order inside AK5. The owner decides after reading it; until then MP-D-02 holds | **Answered: the agent writes the change request** (PD-145). Its content is not decided |
+| Q6 | When are the open findings of the setup review fixed (PRB-SD-200 to -208)? | The four major ones now, the five minor ones with row 12 | **Answered: as recommended** (PD-146) |
 
 In phase B the R&D decisions become change requests in four batches, and the merge pipeline is built as
 roadmap step 1b once change request CR-RD-15 is approved (CONFLICT-RD-47; the owner's answer of 2026-12-19 ~02:25Z in
