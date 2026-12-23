@@ -24,12 +24,13 @@ The owner's answers are in PD-043 to PD-140. Eleven entries are choices of the a
 | # | Item | Where |
 |---|---|---|
 | 1 | **Register the SSH signing key on GitHub** (task A2.5, second half; BLK-002). It waits for nothing, and every release tag needs it | `ai/prep/evidence/a2/decision-sheet.md`, entry 13 |
-| 2 | The pull request of CR-039: run the command block in its text (the two owner patches, one commit each, the checks of CR-029 2.9 step 7, push), then merge it | Section 5 |
+| 2 | Pull request [#27](https://github.com/D-Abdullah/Ak-Core/pull/27), CR-039: run the command block in its text (the two owner patches, one commit each, the checks of CR-029 2.9 step 7, push), then merge it | Section 5 |
 | 3 | Sign the tag of AK Default 1.0.1 and publish it, after step 1. Its pull request #22 is merged. The full gate passed on the release commit; the release is approved (PD-131), not done | `ai/prep/evidence/ds-1.0.1/release/owner-steps.md` |
 | 4 | Check of the old backup: postponed to the end of phase A (PD-135). The unencrypted copy stays where it is; nobody works on the script or on the commands until then | `ai/prep/reviews/triage-old-backup-script-20261222.md` on `agent/claude/old-backup-script` |
 | 5 | Apply the other patches of protected files (CR-034): **not yet.** The agent says when they are ready | `docs/change-requests/CR-034-sandbox-off-accepted-risk.md` |
 | 6 | Changes of `~/.claude` and `~/.codex`: once, with a backup, when the other project is not running (PD-075) | `ai/prep/HANDOFF.md` |
 | 7 | Ask OpenAI about unattended runs (PD-076) | `ai/prep/HANDOFF.md` |
+| 8 | Decide whether `ak-decision` stays in the batch of CR-035. No hurry: its pull request waits for the release of 1.0.1 | "Start here", row 4 |
 
 ### Waiting for a client
 
@@ -44,7 +45,7 @@ The order and the working rules of the owner of 2026-12-23 (PD-136) win over old
 | 1 | Owner patches of CR-029 and CR-038 | `agent/claude/cr-039-text` | They go in on this branch, before its merge. `main` at `4c606b7` does not have them, because #25 and #26 were merged without them: `AGENTS.md`, `CLAUDE.md`, the `/ak` skill and `codex-dispatcher.md` name old places there, and `AGENTS.md` does not name the exception of CR-038. Both pass `git apply --check` | The owner runs the block in the text of the pull request of CR-039 before the merge |
 | 2 | CR-039: AK Default 2.0 beside phase B; the decisions PD-138 to PD-140 | `agent/claude/cr-039-text` | Approved (PD-138). Diff applied, plan 3.0.4 | The owner merges it, after row 1 |
 | 3 | AK Default 1.0.1 | `main` | Release approved (PD-131), commit merged with #22, **not released** | The owner signs the tag and publishes: `ai/prep/evidence/ds-1.0.1/release/owner-steps.md`. Then the agent does A3.9 and A3.10 |
-| 4 | First skills, CR-035: `ak`, `ak-review`, `ak-decision` | `agent/claude/cr-035-skills` (local) | The three skills pass. `ak-backlog` failed its second round; the owner took it out of the batch (PD-138), and it returns to T4.6 | The pull request opens after the release of 1.0.1 (PD-129) |
+| 4 | First skills, CR-035: `ak`, `ak-review`, `ak-decision` | `agent/claude/cr-035-skills` (local) | `ak` and `ak-review` pass. `ak-decision` failed its second round in one point, the number of a draft; by the rule of ES.3 it leaves the batch, unless the owner decides something else. `ak-backlog` is out and returns to T4.6 (PD-138) | The owner decides on `ak-decision`. The pull request opens after the release of 1.0.1 (PD-129) |
 | 5 | Phase B, specification 3.0 | — | Starts after the release of 1.0.1 (CR-039); the file moves are merged | Batch 1 of the clusters (plan section 13) |
 | 6 | AK Default 2.0, CR-031 | — | Beside phase B, after the release of 1.0.1; phase B goes first when both need the same agents or the owner | A4.2, once 1.0.1 is out |
 | 7 | AI setup, CR-036 | `agent/claude/as1-guards` (local) | AS.1 parked in the fixes of review round 1; its patches are not to be applied. State: `ai/prep/as1/WIP.md` there | At the end of phase A (PD-136), inside AK-Core only |
@@ -125,7 +126,7 @@ Always with a merge commit, never with squash.
 
 | Pull request | Content | State |
 |---|---|---|
-| The one of `agent/claude/cr-039-text` (holds this file) | The approved diff of CR-039, plan 3.0.4, the decisions PD-138 and PD-139, and the result record of the tidy (A1.9). The owner patches of CR-029 and CR-038 go in on this branch | The owner runs the block in its text, then merges |
+| [#27](https://github.com/D-Abdullah/Ak-Core/pull/27), `agent/claude/cr-039-text` (holds this file) | The approved diff of CR-039, plan 3.0.4, the decisions PD-138 and PD-139, and the result record of the tidy (A1.9). The owner patches of CR-029 and CR-038 go in on this branch | The owner runs the block in its text, then merges |
 
 Pull requests 3 to 26 are merged. The live list is on GitHub; a waiting pull request is also
 announced to the owner at once (D-RD-528).
