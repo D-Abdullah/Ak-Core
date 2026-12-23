@@ -4,6 +4,15 @@
 
 Read this block first. Everything below it is history, kept as it was written.
 
+**Now (PD-120, PD-122): B4.1 and B4.2 first, then the file moves, CR-035, CR-036, then the rest of phase A.** Pull requests #16 to #18 are merged,
+`main` is `a89d40d`. State, branches and next action of each item: `STATUS.md`, "Start here". Limits for every agent (PD-122): no merge, no push to
+`main`, no tag, no release, no deletion, no approval; `~/.claude`, `~/.codex` and the owner patches are not touched. **New on 2026-12-22 (PD-126 to PD-131):** CR-037 and CR-038 are
+approved, the release of 1.0.1 is approved (the owner signs and publishes), the script for the old backup may be fixed and reviewed but not run by an agent, and Arabic
+is allowed in test data and samples only. CR-035: the local preparation goes on, but its pull request waits until 1.0.1 is really released, not only until the release commit
+exists (PD-129). The owner said: finish the preparation of CR-029 first. The order after it is a choice of the agent (PD-132): the release commit of 1.0.1, the backup script, CR-035.
+
+### History: written before pull requests 16 to 18 were merged
+
 Pull requests 9 to 15 are merged; `main` is `ffea077`. The owner approved the decision table, rows 1 to 35, and the seven questions. The entries are PD-043 to PD-105
 in `ai/prep/DECISIONS.md`. **Deferred, not approved:** row 7 (CR-033, phase B batch 1) and row 11 (ADR-0025, task B5).
 
