@@ -140,7 +140,7 @@ refused('row of the BRS deleted', 'no row for: AK-CORE-BRS.md', (x) => map(x, (t
 refused('both template rows deleted', 'no row for: tooling/codex/AGENTS.md', (x) => map(x, (t) => t.replace(/^tooling.*\n/gm, '')));
 refused('misspelled group', 'unknown group "specs"', (x) => map(x, (t) => t.replace('\tspec\t', '\tspecs\t')));
 refused('one file has two rows', 'two rows: readme.md', (x) => map(x, (t) => t.replace(/^(readme\.md.*\n)/m, '$1$1')));
-refused('a source is missing in the tree', '6 files in the tree, 7 approved', (x) => { git(x.clone, 'rm', '-q', 'AK-CORE-BRS.md'); save(x.clone); });
+refused('a source is missing in the tree', '7 files in the tree, 8 approved', (x) => { git(x.clone, 'rm', '-q', 'AK-CORE-BRS.md'); save(x.clone); });
 
 console.log('# STR-09 effective rules');
 refused('CODEOWNERS rule for Markdown files of the root only', 'CODEOWNERS differs: AK-CORE.md', (x) => conf(x, '.github/CODEOWNERS', (t) => `${t}/*.md @spec-team\n`));
@@ -159,10 +159,13 @@ refused('the branch exists', `the branch ${BRANCH} exists`, (x) => { git(x.clone
   const before = state(x.clone); const r = tool(path.join(x.clone, 'docs/change-requests'), 'apply', x.clone);
   result(r.status === 1 && r.stderr.toString().includes('repository of the script') && !/\bdelete\b/i.test(r.stderr.toString()) && state(x.clone) === before, 'apply: repository of the script', r.stderr.toString().split('\n')[0]);
 }
-const late = (name, want, change, { commits = false } = {}) => { // Fails after the first commit: the branch that was checked out keeps its commit.
-  const x = setup(); change(x); const ref = git(x.clone, 'rev-parse', '--abbrev-ref', 'HEAD').trim(); const head = git(x.clone, 'rev-parse', 'HEAD');
-  const r = tool(x.cr, 'apply', x.clone); const err = r.stderr.toString();
-  result(r.status === 1 && err.includes(want) && err.includes('delete this clone') && git(x.clone, 'rev-parse', ref) === head && state(repo) === repoState && fs.readFileSync(sentinel, 'utf8') === SECRET_TEXT && git(x.clone, 'cat-file', '-t', 'HEAD:STATUS.md').trim() === 'blob' && (commits || !git(x.clone, 'log', '--format=', '--name-only', `${head.trim()}..HEAD`).match(/^(stray\.txt|SECURITY\.md)$/m)), `apply: ${name}`, err.split('\n').find((l) => l.includes(want))?.slice(0, 170) ?? err.slice(0, 300));
+// Names and content of all files of the change request; a folder that a run left behind shows too.
+const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).map((e) => `${e.name}\n${e.isFile() ? fs.readFileSync(path.join(dir, e.name), 'latin1') : 'folder'}`).join('\n');
+const UNCHANGED = 'The files of the change request are unchanged.';
+const late = (name, want, change, { commits = false, flags = [] } = {}) => { // Fails after the first commit: the branch that was checked out keeps its commit.
+  const x = setup(); change(x); const ref = git(x.clone, 'rev-parse', '--abbrev-ref', 'HEAD').trim(); const head = git(x.clone, 'rev-parse', 'HEAD'); const cr = files(x.cr);
+  const r = tool(x.cr, 'apply', x.clone, ...flags); const err = r.stderr.toString();
+  result(r.status === 1 && err.includes(want) && err.includes('delete this clone') && err.includes('Its clone is not usable') && err.includes(UNCHANGED) && files(x.cr) === cr && !/^moved \d/m.test(r.stdout.toString()) && git(x.clone, 'rev-parse', ref) === head && state(repo) === repoState && fs.readFileSync(sentinel, 'utf8') === SECRET_TEXT && git(x.clone, 'cat-file', '-t', 'HEAD:STATUS.md').trim() === 'blob' && (commits || !git(x.clone, 'log', '--format=', '--name-only', `${head.trim()}..HEAD`).match(/^(stray\.txt|SECURITY\.md)$/m)), `apply: ${name}`, err.split('\n').find((l) => l.includes(want))?.slice(0, 170) ?? err.slice(0, 300));
 };
 const repoState = state(repo);
 const pin = (x, f) => { const h = git(x.clone, 'hash-object', f).trim(); edit(path.join(x.cr, 'CR-029-base.tsv'), (t) => t.split('\n').map((l) => (l.startsWith(`${f}\t`) ? `${f}\t${h}` : l)).join('\n')); };
@@ -193,6 +196,163 @@ late('STATUS.md becomes a symlink, staged', INDEXED, (x) => inject(x, second(`ln
 late('a moved document is removed', INDEXED, (x) => inject(x, second('git rm -q -f docs/spec/AK-CORE-BRS.md')));
 late('an earlier target is removed', INDEXED, (x) => inject(x, second('git rm -q -f README.md')));
 late('a new file names an old path', '+ research\tdocs/new.md\t1', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), 'See docs/rd/AK-CORE-RD.md\n'); save(x.clone); });
+console.log('# F-1 and F-4 a rewritten path must exist, and no old path stays behind a slash');
+const cite = (x, s) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), `See \`${s}\`.\n`); save(x.clone); };
+const NOWHERE = 'docs/new.md: agent-kit/templates/brief.md, before: templates/brief.md';
+const stays = (x) => { fs.writeFileSync(at(x.clone, 'templates/brief.md'), 'x\n'); cite(x, 'templates/brief.md'); };
+late('a rewritten path existed before and does not now', NOWHERE, stays);
+late('the same with --record', NOWHERE, stays, { flags: ['--record'] });
+late('a rewritten path that never existed is not in the list', '+ docs/new.md\tagent-kit/prompts/none.md', (x) => cite(x, 'prompts/none.md'));
+// CR029-01: a character that can belong to the name. N-1: a path that exists beside its text.
+const beside = (x, f, s) => { fs.writeFileSync(at(x.clone, `docs/kit/${f}`), 'x\n'); fs.writeFileSync(path.join(x.clone, 'docs/kit/new.md'), `See ${s}.\n`); save(x.clone); };
+late('a kept path is not in the list', '+ docs/kit/new.md\ttemplates\tkept', (x) => beside(x, 'templates/brief.md', '`templates/`'));
+late('a rewritten path exists beside the text too, and is not in the list', '+ docs/kit/new.md\tprompts/README.md\trewritten', (x) => beside(x, 'prompts/README.md', '`prompts/README.md`'));
+{
+  const x = setup(); const P = 'prompts/README.md'; const ends = ['', ' x', '`', '"', "'", ')', ']', '}', '>', ',', ';', '|', ':12', ':12, x', ': x', '#anchor', '#anchor).', '.', '**', '\\n\''];
+  const starts = ['', 'x ', '`', '"', "'", '(', '[', '**', '- `', '\t', 'KEY=', 'KEY="', 'N[']; const folders = ['prompts/<x>.md', 'prompts/{a,b}', 'prompts/*.md', 'prompts/$x', '**prompts/**', 'prompts/']; const all = [...ends.map((e) => P + e), ...starts.map((s) => s + P), ...folders];
+  fs.writeFileSync(path.join(x.clone, 'docs/new.md'), all.join('\n')); save(x.clone); const r = tool(x.cr, 'apply', x.clone, '--record');
+  result(r.status === 0 && fs.readFileSync(path.join(x.clone, 'docs/new.md'), 'utf8') === all.join('\n').replaceAll('prompts/', 'agent-kit/prompts/'), 'apply: control: the normal forms of a path', `${ends.length} endings, ${starts.length} beginnings, ${folders.length} folders; ${r.stderr.toString().slice(0, 200)}`);
+}
+// Rounds 3 to 6 of the review: spellings that an earlier version did not see or could not read. None is refused by a rule now. Every line
+// must give a new row of the list of names, whatever stands around the name, and the run stops. The rows are compared with the text of the
+// result, not with the tool. In R&D texts only the names of the R&D folder count. A line that the rule changed to a new name without an old
+// one in it (README.md, docs/research/, the two templates) is not a leftover: it stops the run through the number in CR-029-changes.tsv.
+const RENAMED = [['readme.md', 'README.md'], ['docs/rd/', 'docs/research/'], ['tooling/codex/AGENTS.md', 'tooling/codex/AGENTS.global.md'], ['tooling/claude/global/CLAUDE.md', 'tooling/claude/global/CLAUDE.global.md']];
+const NEW = (f, w, k = 1) => `+ ${f}\t${w}\t${k}\tNOT REVIEWED`;
+const shown = (name, file, lines, change = () => {}) => {
+  const x = setup(); fs.appendFileSync(at(x.clone, file), lines.map((l) => `\n${l}`).join('') + '\n'); change(x); save(x.clone); const r = tool(x.cr, 'apply', x.clone); const err = r.stderr.toString().split('\n');
+  const now = file.replace(/^docs\/rd\/(research\/)?/, 'docs/research/').replace(/^prompts\//, 'agent-kit/prompts/'); const after = fs.readFileSync(path.join(x.clone, now), 'utf8').trimEnd().split('\n').slice(-lines.length);
+  const row = (w) => err.some((l) => l.startsWith(`+ ${now}\t${w}\t`) && l.endsWith('\tNOT REVIEWED')); const names = /prompts|schemas|catalogs|markets|skills|templates|rd|research|readme|CLAUDE|AGENTS|AK-C/;
+  const counted = err.some((l) => l.startsWith('+ ') && l.split('\t').length === 3 && l.split('\t')[1] === now); const renamed = (l, i) => counted && RENAMED.some(([a, b]) => lines[i].includes(a) && lines[i].replace(a, b) === l);
+  const not = after.filter((l, i) => !l.split(/\s+/).some((w) => names.test(w) && row(w)) && !renamed(l, i));
+  result(r.status === 1 && err.some((l) => /the result differs from CR-029-(names|changes)\.tsv/.test(l)) && after.length === lines.length && !not.length, `apply: every spelling is a new row: ${name}`, not.length ? `not shown: ${JSON.stringify(not).slice(0, 300)}` : `${lines.length} lines shown`);
+};
+const AFTER = [':12+notes', ':12:x', ':x', '#a+b', '#', ',v', ';1', ')x', ']x', '}x', '>x', '`x', "'x", '"x', '|x', '.+x', '*x', '**x', '<x>', '{a,b}', '$x', '$', '\\notes', '\\', '+', '+notes', '@2', '=x', '~', '%20', '%20x', '\\ x', '\u00a0x', '\u200bx', '\u2026', '\u00e9'];
+const FRONT = ['x+', 'x@', '\u00e9', '~', '%', 'x,', 'x;', 'x:', 'x(', 'x`', "x'", '"x"', '=', 'a=b=', '<', '>', '{', '}', '|', '$', '&', '!', '\u00a0', '\u200b', '\\', './', '././', '../', '../../', 'x/../', './docs/../', './/', '//', '/', '-', 'x-', 'X:-', '${X:-', '${X:-./', 'X:-/opt/ak-core/', 'ak-core/', './ak-core/', '\\n', '\\t', '\\n./', '$R/', '$R/../', '**', '*', 'x'];
+const OLDS = { entry: 'readme.md', prompts: 'prompts/README.md', schemas: 'schemas/x.json', research: 'docs/rd/AK-CORE-RD.md', codex: 'tooling/codex/AGENTS.md', claude: 'tooling/claude/global/CLAUDE.md', spec: 'AK-CORE.md', plan: 'AK-Core-Master-Implementation-Plan.md' };
+for (const [name, p] of Object.entries(OLDS)) shown(`${name}, ${AFTER.length} endings and ${FRONT.length} beginnings`, 'docs/new.md', [...AFTER.map((e) => p + e), ...FRONT.map((e) => e + p)]);
+shown('a folder without a slash, a glob, a part of a longer name', 'docs/new.md', ['cd prompts', 'cd ./prompts', 'cd ./docs/rd', 'for d in schemas; do', 'ls rd', '"$R/templates"', 'join(root, \'catalogs\')', 'prompts/+x', 'prompts/\u00e9.md', 'prompts/21-*.md', 'prompts/README.*', 'prompts/README.**', '**see prompts/README.*', '`prompts/README.*`', 'readme.md.backup', './readme.md-', './readme.md_', './readme.mdx', 'docs/rdx/a.md', 'myprompts/a.md', 'promptsx/a.md']);
+shown('in a script', 'tooling/new.sh', ['cd prompts', "printf 'a\\nprompts/README.md'", 'X="${X:-./schemas/x.json}"']);
+shown('in a protected file, which the tool does not change', 'AGENTS.md', ['See prompts/none.md.', 'See ./readme.md.', 'cd schemas']);
+shown('in the README of the reviews, which is live', 'ai/reviews/README.md', ['cd prompts', 'See ./schemas/x.json.', 'The plan is ../AK-Core-Master-Implementation-Plan.md']);
+refused('a tab in a file name', 'a control character in a file name: "docs/note.md\\told"', (x) => { for (const f of ['docs/note.md', 'docs/note.md\told']) fs.writeFileSync(path.join(x.clone, f), 'cd prompts\n'); save(x.clone); });
+shown('in an installed file, which the tool does not change', 'tooling/claude/global/output-styles/ak-report.md', ['See prompts/none.md.']);
+{ const RD = 'docs/rd/research/RD-R9-backend-build-and-verification.md'; const p = 'docs/rd/AK-CORE-RD.md'; shown('in an R&D text', RD, [`x+${p}`, `a/${p}`, `${p}+x`, `${p}:12+notes`, './docs/rd/none.md'], (x) => pin(x, RD)); }
+late('one more of a word that is in the list', '+ ai/README.md\t`AK-CORE.md`\t2\tNOT REVIEWED', (x) => conf(x, 'ai/README.md', (s) => `${s}\nSee \`AK-CORE.md\` too.\n`));
+late('an exact replacement goes on with "+x"', NEW('tooling/agents/run-codex-review.sh', 'PROMPT="${AK_REVIEW_PROMPT:-agent-kit/prompts/21-INDEPENDENT-REVIEW.md+x}"'), (x) => conf(x, 'tooling/agents/run-codex-review.sh', (s) => s.replace('prompts/21-INDEPENDENT-REVIEW.md}', 'prompts/21-INDEPENDENT-REVIEW.md+x}')));
+late('an exact replacement has a folder in front of it', NEW('tooling/agents/README.md', '`child/../../agent-kit/schemas/x.json`.'), (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`child/../../schemas/x.json\`.\n`));
+late('an exact replacement stands behind a variable and leads up', NEW('tooling/agents/README.md', '`$ROOT/../../agent-kit/schemas/README.md`.'), (x) => conf(x, 'tooling/agents/README.md', (s) => `${s}\nSee \`$ROOT/../../schemas/README.md\`.\n`));
+late('a file that is no text', NEW('docs/new.bin', '(not text)'), (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.bin'), Buffer.from([0, 1, 2])); save(x.clone); });
+{ // Records keep their old names, and they are not in the list.
+  const x = setup(); for (const f of ['ai/prep/new.md', 'docs/handoffs/new.md', 'docs/change-requests/new.md', 'ai/reviews/codex-new.json']) fs.writeFileSync(at(x.clone, f), 'cd prompts; See ./readme.md\n'); save(x.clone); const r = tool(x.cr, 'apply', x.clone);
+  result(r.status === 0, 'apply: control: old names in records', r.stderr.toString().slice(0, 200) || 'accepted');
+}
+{ // --record writes a new row without a reason, and keeps the reasons of the others. Such a row does not pass, a false reason neither.
+  const x = setup(); const LIST = path.join(x.cr, 'CR-029-names.tsv'); const old = fs.readFileSync(LIST, 'utf8'); fs.writeFileSync(path.join(x.clone, 'docs/new.md'), 'See .claude/skills/x/SKILL.md\n'); save(x.clone);
+  const again = () => { const c = path.join(x.d, `c${++n}`); execFileSync('git', ['clone', '-q', x.clone, c]); return c; }; const branch = git(x.clone, 'branch', '--show-current').trim();
+  const rec = tool(x.cr, 'apply', x.clone, '--record'); const got = fs.readFileSync(LIST, 'utf8'); git(x.clone, 'switch', '-q', branch); const row = 'docs/new.md\t.claude/skills/x/SKILL.md\t1\t';
+  result(rec.status === 0 && rec.stdout.toString().includes('1 rows of CR-029-names.tsv wait for a reader') && got.replace(`${row}NOT REVIEWED\n`, '') === old && got !== old, 'apply --record: one new row without a reason, all other rows as before', rec.stderr.toString().slice(0, 200) || 'recorded');
+  const open = tool(x.cr, 'apply', again()); result(open.status === 1 && open.stderr.toString().includes('CR-029-names.tsv: 1 rows without a reason') && !/^moved \d/m.test(open.stdout.toString()), 'apply: a row without a reason', open.stderr.toString().split('\n')[0]);
+  for (const bad of ['', 'fine', 'other+fine', 'Other', 'other+']) { fs.writeFileSync(LIST, got.replace(`${row}NOT REVIEWED`, row + bad)); const r = tool(x.cr, 'apply', again()); result(r.status === 1 && r.stderr.toString().includes(`+ ${row}NOT REVIEWED`), `apply: the reason ${JSON.stringify(bad)} is not one of the list`, r.stderr.toString().split('\n')[0].slice(0, 170)); }
+  for (const good of ['other', 'other+cited']) { fs.writeFileSync(LIST, got.replace(`${row}NOT REVIEWED`, row + good)); const r = tool(x.cr, 'apply', again()); result(r.status === 0, `apply: control: the reason ${good}`, r.stderr.toString().slice(0, 170) || 'accepted'); }
+}
+for (const m of ['**', '*']) late(`a path between ${m} that leads nowhere is not in the list`, '+ docs/new.md\tagent-kit/prompts/none.md', (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), `See ${m}prompts/none.md${m}.\n`); save(x.clone); });
+// MP3-04: a recorded row that the run no longer gives.
+for (const [f, row] of [['changes', 'entry\tdocs/gone.md\t1'], ['missing-paths', 'docs/gone.md\tagent-kit/prompts/gone.md'], ['kept-paths', 'docs/gone.md\ttemplates\tkept'], ['names', 'docs/gone.md\t`templates/`\t1\tterm']]) late(`a row of CR-029-${f}.tsv no longer occurs`, `- ${row}`, (x) => fs.appendFileSync(path.join(x.cr, `CR-029-${f}.tsv`), `${row}\n`));
+console.log('# IDX the index is docs/spec/AK-CORE.md; no AK-CORE.md in the root (owner decision 2026-12-22)');
+const ROOT_DOC = 'AK-CORE.md'; const INDEX = 'docs/spec/AK-CORE.md';
+refused('the move map leaves the document in the root', `no row for: ${ROOT_DOC}`, (x) => map(x, (t) => t.replace(/^AK-CORE\.md\t.*\n/m, '')));
+refused('the split map puts the index in the root', `row 1 of the split map is not ${INDEX}`, (x) => split(x, (t) => t.replace(`\t${INDEX}\t`, `\t${ROOT_DOC}\t`)));
+refused('a file is at the place of the index', `target exists: ${INDEX}`, (x) => { fs.writeFileSync(at(x.clone, INDEX), 'x\n'); save(x.clone); });
+refused('relative link in a Part', 'relative link inside Part 1 ', (x) => conf(x, ROOT_DOC, (t) => t.replace('\n## 1.1', '\nSee [design](design/README.md).\n\n## 1.1')));
+refused('relative link in the header', 'relative link inside Header', (x) => conf(x, ROOT_DOC, (t) => t.replace('\n## Table of Contents\n', '\nSee [design](design/README.md).\n\n## Table of Contents\n')));
+late('a copy of the document stays in the root', `unexpected change by the generator: ${ROOT_DOC}`, (x) => inject(x, second(`cp ${INDEX} ${ROOT_DOC}`)));
+late('a copy of the document stays in the root, staged', INDEXED, (x) => inject(x, second(`cp ${INDEX} ${ROOT_DOC}; git add ${ROOT_DOC}`)));
+for (const d of ['prompts', 'schemas', 'docs/rd/research']) late(`a live file links to the old folder ${d}/, which git mv leaves empty`, `BROKEN-LINK docs/new.md:1 -> ../${d}/ (missing file)`, (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), `See [the folder](../${d}/).\n`); save(x.clone); });
+late('a live file links to the document in the root', `BROKEN-LINK docs/new.md:1 -> ../${ROOT_DOC} (missing file)`, (x) => { fs.writeFileSync(path.join(x.clone, 'docs/new.md'), `See [the rules](../${ROOT_DOC}).\n`); save(x.clone); });
+late('the reference checker is killed', 'the reference checker failed: SIGKILL', (x) => { const f = 'tooling/validators/check-references.mjs'; conf(x, f, (t) => `${t}process.kill(process.pid, 'SIGKILL');\n`.replace('process.exit(brokenLinks', '// process.exit(brokenLinks')); pin(x, f); });
+console.log('# IDX refresh and diff');
+{
+  const x = setup(); const CR = path.join(x.cr, 'CR-029-repository-structure.md'); const cr = () => fs.readFileSync(CR, 'utf8'); const before = cr();
+  fs.copyFileSync(path.join(x.clone, ROOT_DOC), path.join(x.d, 'tool', ROOT_DOC)); // `diff <file>` tries the patch on the repository of the script.
+  const f = path.join(x.d, 'spec.patch'); const d = tool(x.cr, 'diff'); fs.writeFileSync(f, d.stdout); const back = tool(x.cr, 'diff', f);
+  result(d.status === 0 && d.stdout.toString().startsWith(`diff --git a/${ROOT_DOC} b/${ROOT_DOC}\n`) && back.status === 0 && cr() === before, 'diff: printed and put back gives the same change request', `${d.stdout.length} bytes`);
+  fs.writeFileSync(f, d.stdout.toString().trimEnd()); const cut = tool(x.cr, 'diff', f);
+  result(cut.status === 1 && cut.stderr.toString().includes('not usable as the diff') && cr() === before, 'diff: a cut file is refused, nothing written', cut.stderr.toString().split('\n')[0].replace(work, '<work>'));
+  // CR029-07: only a patch of AK-CORE.md that applies replaces the diff of 2.6.
+  const good = d.stdout.toString(); const other = good.replaceAll(ROOT_DOC, 'SECURITY.md'); const all = files(x.cr);
+  for (const [name, s, want] of [
+    ['a text that is no patch', 'not a patch\n', 'No valid patches in input'],
+    ['an empty file', '', 'not usable as the diff of 2.6'],
+    ['a patch that ends inside a hunk, with a line end', `${good.trimEnd().split('\n').slice(0, -3).join('\n')}\n`, 'corrupt patch'],
+    ['a patch of another file', other, 'it changes SECURITY.md, not AK-CORE.md alone'],
+    ['a patch of AK-CORE.md and another file', good + other, 'it changes AK-CORE.md,SECURITY.md, not AK-CORE.md alone'],
+    ['a patch that does not apply', good.replace(/^-(?!--)(.*)$/m, '-$1 x'), 'patch failed: AK-CORE.md'],
+    ['a patch with a code fence after it', `${good}${/^(`{3,})diff$/m.exec(before)[1]}\n`, 'or a code fence in it'],
+    ['a patch that changes the mode', good.replace(/^index .*$/m, 'old mode 100644\nnew mode 100755\n$&'), 'not a plain edit: old mode 100644'],
+  ]) { fs.writeFileSync(f, s); const r = tool(x.cr, 'diff', f); const err = r.stderr.toString(); result(r.status === 1 && err.includes(want) && err.includes(UNCHANGED) && files(x.cr) === all, `diff: refuses ${name}`, err.split('\n')[0].replace(work, '<work>').slice(0, 200)); }
+  conf(x, ROOT_DOC, (t) => t.replace('\n## 1.1', '\nOne more line.\n\n## 1.1')); const stale = tool(x.cr, 'check', x.clone); const r = tool(x.cr, 'refresh', x.clone); const ok = tool(x.cr, 'check', x.clone);
+  const rows = (s) => s.split('\n').filter((l) => /^\| \d+–\d+ \| `docs\/spec\//.test(l)).map((l) => /^\| (\d+)–(\d+) \| `([^`]+)`/.exec(l).slice(1).join('\t'));
+  const table = fs.readFileSync(path.join(x.cr, 'CR-029-split-map.tsv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split('\t').slice(0, 3).join('\t'));
+  result(stale.status === 1 && r.status === 0 && ok.status === 0 && rows(cr()).join() === table.join() && table.length === 38 && rows(before)[2] !== table[2], 'refresh: two more lines in Part 1; the split map and the table of 2.4 are equal again', `Part 2: ${rows(before)[2]?.split('\t').slice(0, 2).join('-')} -> ${table[2].split('\t').slice(0, 2).join('-')}`);
+  edit(CR, (t) => t.replace(/^\| \d+–\d+ \| `docs\/spec\/core\/part-05[^\n]*\n/m, '')); const kept = fs.readFileSync(path.join(x.cr, 'CR-029-base.tsv'), 'utf8'); conf(x, 'AK-CORE-SRS.md', (t) => `${t}x\n`); const no = tool(x.cr, 'refresh', x.clone);
+  result(no.status === 1 && no.stderr.toString().includes('no row, or two, in the table of 2.4') && fs.readFileSync(path.join(x.cr, 'CR-029-base.tsv'), 'utf8') === kept, 'refresh: a row is missing in 2.4, refused, nothing written', no.stderr.toString().split('\n')[0]);
+}
+console.log('# CR029-04 several files of the change request are replaced together, or none');
+{
+  // A module that is loaded before the tool and lets the calls from..to of renameSync fail.
+  const faulty = (x, from, to, ...a) => { const m = path.join(x.d, 'fault.cjs'); fs.writeFileSync(m, `const fs = require('node:fs'); const real = fs.renameSync; let k = 0; fs.renameSync = (...a) => { k++; if (k >= ${from} && k <= ${to}) throw new Error('rename ' + k + ' refused'); return real(...a); };\n`); return spawnSync('node', ['-r', m, path.join(x.cr, 'CR-029-tool.mjs'), ...a], { maxBuffer: 1 << 28 }); };
+  const LIST = 'CR-029-missing-paths.tsv'; const line = (x) => conf(x, ROOT_DOC, (t) => t.replace('\n## 1.1', '\nOne more line.\n\n## 1.1'));
+  for (const [name, cmd, want, prepare, run] of [
+    ['the last list cannot be replaced', 'apply', 'rename 4 refused', (x) => cite(x, 'prompts/none.md'), (x) => faulty(x, 4, 4, 'apply', x.clone, '--record')],
+    ['a list is read-only', 'apply', 'EACCES', (x) => { cite(x, 'prompts/none.md'); fs.chmodSync(path.join(x.cr, LIST), 0o444); }, (x) => tool(x.cr, 'apply', x.clone, '--record')],
+    ['a folder is at the place of a list', 'apply', 'not a regular file', (x) => { cite(x, 'prompts/none.md'); fs.rmSync(path.join(x.cr, LIST)); fs.mkdirSync(path.join(x.cr, LIST)); }, (x) => tool(x.cr, 'apply', x.clone, '--record')],
+    ['the change request, the last file, cannot be replaced', 'refresh', 'rename 3 refused', line, (x) => faulty(x, 3, 3, 'refresh', x.clone)],
+  ]) {
+    const x = setup(); prepare(x); const before = files(x.cr); const r = run(x); const err = r.stderr.toString();
+    result(r.status === 1 && err.includes(want) && err.includes(UNCHANGED) && files(x.cr) === before, `${cmd}: ${name}`, err.split('\n')[0].replaceAll(work, '<work>').slice(0, 170));
+  }
+  // What a run without a fault gives, for the same fixture: the complete new set.
+  const read = (d, f) => fs.readFileSync(path.join(d, f), 'utf8'); const SET = ['CR-029-split-map.tsv', 'CR-029-base.tsv', 'CR-029-repository-structure.md']; const LISTS = ['CR-029-changes.tsv', 'CR-029-missing-paths.tsv', 'CR-029-kept-paths.tsv', 'CR-029-names.tsv'];
+  const left = (d) => fs.readdirSync(d).filter((f) => f.startsWith('.CR-029-'));
+  const x = setup(); line(x); const was = SET.map((f) => read(x.cr, f)); const clean = path.join(x.d, 'clean/docs/change-requests'); fs.cpSync(x.cr, clean, { recursive: true }); git(x.d, 'init', '-q', 'clean'); const good = tool(clean, 'refresh', x.clone); const goal = SET.map((f) => read(clean, f));
+  const r = faulty(x, 3, 9, 'refresh', x.clone); const err = r.stderr.toString(); const tmp = left(x.cr)[0] ?? '';
+  result(good.status === 0 && r.status === 1 && err.includes('CHANGED in the change request and not put back: CR-029-split-map.tsv, CR-029-base.tsv.') && !err.includes(UNCHANGED) && read(x.cr, SET[0]) === goal[0] && read(x.cr, SET[1]) === goal[1] && read(x.cr, SET[2]) === was[2] && SET.slice(0, 2).every((f, i) => read(path.join(x.cr, tmp), `${f}.old`) === was[i]), 'refresh: the old files cannot be put back; the message, the mixture and the old text in the folder are as it says', err.split('\n')[1]?.replaceAll(work, '<work>').slice(0, 200));
+  // R3-02: only the removal of the temporary folder fails.
+  const noRemove = (x, from, ...a) => { const m = path.join(x.d, 'fault.cjs'); fs.writeFileSync(m, `const fs = require('node:fs'); const rm = fs.rmSync; fs.rmSync = (p, ...a) => { if (String(p).includes('.CR-029-')) throw new Error('removal refused'); return rm(p, ...a); }; const mv = fs.renameSync; let k = 0; fs.renameSync = (...a) => { if (++k === ${from}) throw new Error('rename ' + k + ' refused'); return mv(...a); };\n`); return spawnSync('node', ['-r', m, path.join(x.cr, 'CR-029-tool.mjs'), ...a], { maxBuffer: 1 << 28 }); };
+  const SAID = (set) => `These files of the change request are replaced and complete: ${set.join(', ')}.`; const LEFT = 'This folder is left, remove it by hand: ';
+  { const y = setup(); line(y); const r = noRemove(y, 0, 'refresh', y.clone); const err = r.stderr.toString();
+    result(r.status === 1 && err.includes(SAID(SET)) && err.includes(LEFT) && !err.includes(UNCHANGED) && left(y.cr).length === 1 && SET.every((f, i) => read(y.cr, f) === goal[i]), 'refresh: all files are replaced, only the temporary folder cannot be removed', err.split('\n')[1]?.replaceAll(work, '<work>').slice(0, 260)); }
+  { const y = setup(); cite(y, 'prompts/none.md'); const r = noRemove(y, 0, 'apply', y.clone, '--record'); const err = r.stderr.toString();
+    result(r.status === 1 && err.includes(SAID(LISTS)) && err.includes(LEFT) && !err.includes(UNCHANGED) && read(y.cr, LISTS[1]).includes('docs/new.md\tagent-kit/prompts/none.md\n'), 'apply: the lists are recorded, only the temporary folder cannot be removed', err.split('\n')[1]?.replaceAll(work, '<work>').slice(-260)); }
+  { const y = setup(); line(y); const set = SET.map((f) => read(y.cr, f)); const r = noRemove(y, 3, 'refresh', y.clone); const err = r.stderr.toString();
+    result(r.status === 1 && err.includes('rename 3 refused') && err.includes(UNCHANGED) && err.includes(LEFT) && SET.every((f, i) => read(y.cr, f) === set[i]), 'refresh: put back, and the temporary folder cannot be removed', err.split('\n')[1]?.replaceAll(work, '<work>').slice(0, 260)); }
+}
+console.log('# R3-04 and R3-05 the commands of 2.10');
+{
+  const x = setup(); const real = execFileSync('sh', ['-c', 'command -v git']).toString().trim(); const bin = path.join(x.d, 'bin'); fs.mkdirSync(bin); const doc = 'docs/change-requests/'; const cr = fs.readFileSync(path.join(x.cr, 'CR-029-repository-structure.md'), 'utf8');
+  fs.cpSync(x.cr, path.join(x.clone, doc), { recursive: true }); if (git(x.clone, 'status', '--porcelain')) save(x.clone); // The present patches.
+  const part = cr.slice(cr.indexOf('### 2.10 '), cr.indexOf('**2. Write the maps again')); const lines = part.split('\n').filter((l) => l.includes('ls-files -o -- "*.rej"'));
+  fs.writeFileSync(path.join(bin, 'git'), `#!/usr/bin/env bash\ncase " $* " in *' ls-files -o '*) [ -z "\${NO_LIST:-}" ] || exit 1;; esac\nexec '${real}' "$@"\n`, { mode: 0o755 });
+  const W = path.join(x.d, 'W'); fs.mkdirSync(W); for (const n of ['text', 'spec', 'owner']) { git(x.d, 'clone', '-q', x.clone, path.join(W, n)); fs.appendFileSync(path.join(W, n, 'STATUS.md'), 'x\n'); fs.writeFileSync(path.join(W, n, 'STATUS.md.rej'), 'x\n'); }
+  const run = (l, env = {}) => spawnSync('bash', ['-c', l], { cwd: x.clone, env: { ...process.env, W, PATH: `${bin}:${process.env.PATH}`, ...env } }).status; const before = state(x.clone); const none = () => fs.readdirSync(W).every((f) => !f.endsWith('-new.patch') || fs.statSync(path.join(W, f)).size === 0) && state(x.clone) === before;
+  result(lines.length === 3 && lines.every((l) => run(l) !== 0) && none(), '2.10: a .rej file is left: no new patch', `${lines.length} lines`);
+  result(lines.length === 3 && lines.every((l) => run(l, { NO_LIST: '1' }) !== 0) && none(), '2.10: git cannot list the .rej files: no new patch', `${lines.length} lines`);
+  for (const n of ['text', 'spec', 'owner']) fs.rmSync(path.join(W, n, 'STATUS.md.rej'));
+  result(lines.length === 3 && lines.every((l) => run(l) === 0) && fs.readdirSync(W).filter((f) => f.endsWith('-new.patch') && fs.statSync(path.join(W, f)).size > 0).length === 3, '2.10: control: no .rej file is left', 'three new patches');
+  const b = /^```bash\n([\s\S]*?)^```$/m.exec(part.slice(part.indexOf('**(b) ')))[1].trim().split('\n'); const ids = () => execFileSync('bash', ['-c', 'find "$0" -path "$0/.git" -prune -o -type f -print0 | sort -z | xargs -0 sha256sum', x.clone]).toString(); const all = ids(); const clones = fs.readdirSync(W).length;
+  result(b.length > 1 && b.every((l) => run(l) === 0) && ids() === all && fs.readdirSync(W).length === clones, '2.10: way (b) of the owner patch only reads: no file changes, no clone is made', `${b.length} commands`);
+}
+console.log('# CR029-02 a command that is killed is a failure in the runbook');
+for (const [name, first, want] of [['a check', ':', 'SUMMARY failures=1;'], ['a step', 'kill -TERM $$', 'SUMMARY stopped in: 2.9 step 1']]) {
+  // The runbook of a clone, with its own `apply`; the other commands of its change request are replaced by `:`.
+  const x = setup(); const f = 'docs/change-requests/CR-029-repository-structure.md'; let k = 0; const run = path.join(x.d, 'run'); fs.mkdirSync(run);
+  const swapped = (s, block) => s.replace(/^( *)```bash\n[\s\S]*?^ *```$/gm, (m, pad) => block(m, pad, ++k));
+  conf(x, f, (t) => { const a = t.indexOf('### 2.9 '); const b = t.indexOf('\n### 2.10 '); const c = t.indexOf('In the clone, after `apply`'); const only = (pad, s) => `${pad}\`\`\`bash\n${pad}${s}\n${pad}\`\`\``;
+    return t.slice(0, a) + swapped(t.slice(a, b), (m, pad, i) => (i === 1 && first !== ':' ? only(pad, first) : i === 5 ? only(pad, ':') : m)) + t.slice(b, c) + swapped(t.slice(c), (m, pad) => only(pad, 'kill -TERM $$')); });
+  const r = spawnSync('node', [path.join(x.clone, 'ai/prep/evidence/a1/cr-029-runbook.mjs'), run, '--skip-long'], { maxBuffer: 1 << 28 }); const out = r.stdout.toString();
+  result(r.status === 1 && out.includes('exit=null signal=SIGTERM') && out.includes(want), `runbook: ${name} is killed`, out.trim().split('\n').at(-1));
+}
 console.log('# Y-8 the check of each commit, in a group without the generator (entry, the first commit)');
 { // A git in front of the real one: at the first `add` of the run it also does something else, as a faulty tool or filter would.
   const real = execFileSync('sh', ['-c', 'command -v git']).toString().trim();
@@ -209,6 +369,24 @@ console.log('# Y-8 the check of each commit, in a group without the generator (e
     result(fs.existsSync(mark) && (want ? r.status === 1 && err.includes(want) && same : r.status === 0 && !same), `apply: ${name}`, want ? `${err.split('\n')[0].slice(0, 170)}; no commit was made` : `exit ${r.status}, six commits`);
   }
 }
+console.log('# F-5 the last checks: a git in front of the real one does something else just before one of its calls');
+{
+  const real = execFileSync('sh', ['-c', 'command -v git']).toString().trim(); const CONF = '.claude/hooks/protected-paths.conf'; const SRS = 'docs/spec/AK-CORE-SRS.md';
+  for (const [name, want, ...steps] of [
+    // The rule is there only while `apply` reads the list, after the checks: the exact replacement in STATUS.md then meets a protected file.
+    ['the switch to the new branch fails halfway', 'FAIL Command failed: git', ['switch -q', `"$G" branch ${BRANCH}; exit 9`]],
+    ['a protected file would be written', 'FAIL protected path: STATUS.md', ['rev-parse HEAD', `cp ${CONF} ../conf; echo '^STATUS\\.md$' >> ${CONF}`], ['switch -q', `cp ../conf ${CONF}`]],
+    ['the final tree holds one file more', 'FAIL the final tree does not hold exactly the expected files', ['commit -qm', 'echo x > other.txt; "$G" add other.txt']],
+    ['a commit changes a protected file', 'FAIL a protected path changed', ['commit -qm', 'echo x >> AGENTS.md; "$G" add AGENTS.md']],
+    ['a Part gets other text in the split', 'FAIL join differs from AK-CORE.md before the split', ['commit -qm docs(structure): split', `echo x >> ${PART0}; "$G" add ${PART0}`]],
+    ['a moved document gets one more line', `FAIL line numbers shifted: ${SRS}`, ['commit -qm docs(structure): move group spec', `echo x >> ${SRS}; "$G" add ${SRS}`]],
+  ]) {
+    const x = setup(); const bin = path.join(x.d, 'bin'); fs.mkdirSync(bin); const ref = git(x.clone, 'branch', '--show-current').trim(); const head = git(x.clone, 'rev-parse', 'HEAD'); const marks = steps.map((_, i) => path.join(x.d, `mark${i}`));
+    fs.writeFileSync(path.join(bin, 'git'), `#!/usr/bin/env bash\nG='${real}'\n${steps.map(([call, code], i) => `case " $* " in *' ${call}'*) if [ ! -e '${marks[i]}' ]; then : > '${marks[i]}'; ( cd '${x.clone}' && { ${code}; } ) || exit 9; fi;; esac\n`).join('')}exec "$G" "$@"\n`, { mode: 0o755 });
+    const r = spawnSync('node', [path.join(x.cr, 'CR-029-tool.mjs'), 'apply', x.clone], { maxBuffer: 1 << 28, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } }); const err = r.stderr.toString();
+    result(marks.every((m) => fs.existsSync(m)) && r.status === 1 && err.includes(want) && err.includes('delete this clone') && git(x.clone, 'rev-parse', ref) === head, `apply: ${name}`, r.status ? err.split('\n')[0].slice(0, 170) : 'accepted');
+  }
+}
 console.log('# STR-26 the documented refresh of the text patch');
 refused('text patch without the new files', 'does not hold exactly its approved files: -agent-kit/README.md -docs/spec/README.md', (x) => edit(path.join(x.cr, 'CR-029-text.patch'), (p) => p.split(/^(?=diff --git )/m).filter((s) => !s.includes('new file mode')).join('')));
 {
@@ -216,7 +394,7 @@ refused('text patch without the new files', 'does not hold exactly its approved 
   const P = path.join(x.cr, 'CR-029-text.patch'); const first = tool(x.cr, 'check', x.clone).stderr.toString();
   const w = path.join(x.d, 'work'); execFileSync('git', ['clone', '-q', x.clone, w]);
   spawnSync('git', ['-C', w, 'apply', '--reject', P]); const rejected = fs.existsSync(path.join(w, 'docs/README.md.rej'));
-  edit(path.join(w, 'docs/README.md'), (t) => t.replace('| [change-requests/]', '| [spec/](spec/README.md) | The specification. The Parts of `AK-CORE.md` are in `spec/core/` | Yes |\n| [change-requests/]').replace('| [rd/](rd/README.md) |', '| [research/](research/README.md) |'));
+  edit(path.join(w, 'docs/README.md'), (t) => t.replace('| [change-requests/]', '| [spec/](spec/README.md) | The specification, with the index `AK-CORE.md`. Its Parts are in `spec/core/` | Yes |\n| [change-requests/]').replace('| [rd/](rd/README.md) |', '| [research/](research/README.md) |'));
   fs.rmSync(path.join(w, 'docs/README.md.rej')); git(w, 'add', '-N', 'agent-kit/README.md', 'docs/spec/README.md'); fs.writeFileSync(P, git(w, 'diff'));
   const rec = path.join(x.d, 'rec'); execFileSync('git', ['clone', '-q', x.clone, rec]); const a = tool(x.cr, 'apply', rec, '--record'); const b = tool(x.cr, 'apply', x.clone);
   const has = (f) => spawnSync('git', ['-C', x.clone, 'cat-file', '-e', `HEAD:${f}`]).status === 0;
@@ -231,11 +409,15 @@ refused('text patch without the new files', 'does not hold exactly its approved 
 console.log('# STR-07 and STR-08: a complete run');
 {
   const x = setup(); const bad = Buffer.concat([Buffer.from('docs/rd/AK-CORE-RD.md '), Buffer.from([0xff, 0xfe, 0x0a])]);
-  fs.writeFileSync(path.join(x.clone, 'docs/latin.txt'), bad);
+  fs.writeFileSync(path.join(x.clone, 'docs/latin.txt'), bad); const KIT = 'See `templates/brief.md`.\n';
+  fs.writeFileSync(at(x.clone, 'docs/kit/templates/brief.md'), 'x\n'); fs.writeFileSync(path.join(x.clone, 'docs/kit/README.md'), KIT);
+  fs.appendFileSync(path.join(x.cr, 'CR-029-kept-paths.tsv'), 'docs/kit/README.md\ttemplates/brief.md\tkept\n');
+  fs.appendFileSync(path.join(x.cr, 'CR-029-names.tsv'), 'docs/kit/README.md\t`templates/brief.md`.\t1\tother\ndocs/latin.txt\t(not text)\t1\tother\n');
   save(x.clone); const base = git(x.clone, 'rev-parse', 'HEAD').trim();
   const r = tool(x.cr, 'apply', x.clone);
   const out = r.stdout?.toString() ?? ''; result(r.status === 0, 'apply: complete run', out.split('\n').find((l) => l.startsWith('moved')) ?? r.stderr?.toString().slice(0, 300) ?? String(r.error));
   result(fs.readFileSync(path.join(x.clone, 'docs/latin.txt')).equals(bad) && out.includes('not valid UTF-8, left as it is: docs/latin.txt'), 'apply: file with invalid UTF-8 keeps its bytes', 'named in the output');
+  result(fs.readFileSync(path.join(x.clone, 'docs/kit/README.md'), 'utf8') === KIT, 'apply: a path to a file beside the text keeps its name', 'docs/kit/README.md names templates/brief.md, which is in docs/kit/');
   const branch = git(x.clone, 'branch', '--show-current').trim();
   result(/^agent\/[a-z]+\/[a-z0-9.-]+$/.test(branch), 'apply: the branch name follows AGENTS.md rule 9', branch);
   const tree = (rev) => git(x.clone, 'ls-tree', '-r', rev, '--', 'AGENTS.md', 'CLAUDE.md', '.claude', '.github', 'ai/approvals', 'ai/evidence', 'governance');
@@ -244,13 +426,23 @@ console.log('# STR-07 and STR-08: a complete run');
   result(claude(base) === claude('HEAD'), 'apply: the tree object of .claude/ is equal before and after', claude(base));
   const changed = fs.readFileSync(path.join(x.cr, 'CR-029-changes.tsv'), 'utf8').split('\n').filter((l) => l.split('\t')[1]?.startsWith('.claude/'));
   const own = path.join(x.d, 'own'); execFileSync('git', ['clone', '-q', x.clone, own]); git(own, 'apply', path.join(x.cr, 'CR-029-owner.patch')); const now = (f) => fs.readFileSync(path.join(own, f), 'utf8');
-  result(changed.length === 0 && now('.claude/agents/codex-dispatcher.md').includes('tooling/codex/AGENTS.global.md') && now('.claude/skills/ak/SKILL.md').includes('docs/spec/AK-Core-Master-Prompt.md') && now('.claude/agents/codex-dispatcher.md') === now('tooling/claude/project/agents/codex-dispatcher.md'), 'owner patch: holds both .claude/ edits, the two dispatcher copies stay equal', git(own, 'diff', '--shortstat').trim());
+  result(changed.length === 0 && now('AGENTS.md').includes('| `docs/spec/AK-CORE.md` (index;') && now('.claude/agents/codex-dispatcher.md').includes('tooling/codex/AGENTS.global.md') && now('.claude/skills/ak/SKILL.md').includes('docs/spec/AK-Core-Master-Prompt.md') && now('.claude/agents/codex-dispatcher.md') === now('tooling/claude/project/agents/codex-dispatcher.md'), 'owner patch: holds the table of AGENTS.md and both .claude/ edits, the two dispatcher copies stay equal', git(own, 'diff', '--shortstat').trim());
   const fresh = path.join(x.d, 'fresh'); execFileSync('git', ['clone', '-q', x.clone, fresh]);
-  const doc = tool(x.cr, 'join', fresh).stdout.toString(); const want = git(x.clone, 'show', 'HEAD~1:AK-CORE.md');
+  const doc = tool(x.cr, 'join', fresh).stdout.toString(); const want = git(x.clone, 'show', `HEAD~1:${INDEX}`);
   result(doc === want, 'join: new clone gives AK-CORE.md of the commit before the split', `${Buffer.byteLength(doc)} bytes, equal`);
   const slug = (h) => h.trim().toLowerCase().replace(/[`*_~]/g, '').replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');
   const heads = new Set(doc.split('\n').filter((l) => /^#+ /.test(l)).map((l) => slug(l.replace(/^#+ /, '')))); const links = [...doc.matchAll(/\]\(#([^)]+)\)/g)].map((m) => m[1]);
-  result(links.length === 37 && links.every((l) => heads.has(l)) && !doc.includes('](docs/spec/core/'), 'join: every link of the table of contents has its heading', `${links.length} links`);
+  result(links.length === 37 && links.every((l) => heads.has(l)) && !doc.includes('](core/'), 'join: every link of the table of contents has its heading', `${links.length} links`);
+  // The index: only in docs/spec/, its links lead to the Parts, and a second copy or a link to the old place is found later too.
+  const index = fs.readFileSync(path.join(fresh, INDEX), 'utf8'); const toParts = [...index.matchAll(/\]\((core\/[^)]+)\)/g)].map((m) => m[1]);
+  result(!git(fresh, 'ls-tree', '--name-only', 'HEAD').split('\n').includes(ROOT_DOC) && toParts.length === 37 && toParts.every((l) => fs.existsSync(path.join(fresh, 'docs/spec', l))), 'index: not in the root; every link of docs/spec/AK-CORE.md leads to a file', `${toParts.length} links`);
+  const follow = git(fresh, 'log', '--follow', '--format=%H', '--', INDEX).trim().split('\n').length; const old = git(x.clone, 'log', '--format=%H', base, '--', ROOT_DOC).trim().split('\n').length;
+  result(follow > old, 'index: git log --follow shows the commits before the move', `${follow} commits, ${old} of them before the move`);
+  const refs = () => spawnSync('node', ['tooling/validators/check-references.mjs'], { cwd: fresh, maxBuffer: 1 << 28 }); const clean = refs().status === 0;
+  fs.writeFileSync(path.join(fresh, 'docs/new.md'), `See [the rules](../${ROOT_DOC}).\n`); const broken = refs();
+  result(clean && broken.status === 1 && broken.stdout.toString().includes(`BROKEN-LINK docs/new.md:1 -> ../${ROOT_DOC}`), 'result: a later link to the root path fails in the reference checker', broken.stdout.toString().split('\n')[1]);
+  fs.copyFileSync(path.join(fresh, INDEX), path.join(fresh, ROOT_DOC)); const both = tool(x.cr, 'join', fresh);
+  result(both.status === 1 && both.stdout.length === 0 && both.stderr.toString().includes(`${ROOT_DOC} is in the root`), 'join: a leftover AK-CORE.md in the root is refused', both.stderr.toString().split('\n')[0]);
   // STR-28: the migrated adapter, with the patches of this change request as reviewed material (no real Codex call).
   const ad = path.join(x.d, 'adapter'); execFileSync('git', ['clone', '-q', own, ad]); git(ad, 'apply', path.join(x.cr, 'CR-029-owner.patch')); git(ad, 'fetch', '-q', repo, 'refs/remotes/origin/main:refs/heads/main');
   fs.cpSync(x.cr, path.join(ad, 'docs/change-requests'), { recursive: true }); git(ad, 'add', 'docs/change-requests');
@@ -270,7 +462,7 @@ console.log('# STR-07 and STR-08: a complete run');
   };
   const review = (k) => {
     const rec = path.join(x.d, `rec${k}`); const a = spawnSync('tooling/agents/run-codex-review.sh', ['path', 'boundary test', ...material], { cwd: ad, env: { ...process.env, CODEX_BIN: fake, REC_FILE: rec, AK_RUNS_DIR: path.join(x.d, 'runs'), AK_REVIEWS_DIR: path.join(x.d, 'reviews') } });
-    if (a.status) return { error: `exit ${a.status}: ${a.stderr.toString().slice(0, 200)}` };
+    if (a.status !== 0) return { error: `exit ${a.status} ${a.signal ?? ''}: ${String(a.error ?? a.stderr).slice(0, 200)}` };
     return { s: fs.readFileSync(rec, 'utf8') };
   };
   const one = review(1); const two = review(2); const nonce = (s) => /^<<<DATA-(\w+)$/m.exec(s ?? '')?.[1]; const d = one.error ?? two.error ?? (defect(one.s) || defect(two.s));

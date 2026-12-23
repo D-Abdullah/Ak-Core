@@ -1,5 +1,5 @@
 first line	last line	file	title
-1	64	AK-CORE.md	Header and table of contents
+1	64	docs/spec/AK-CORE.md	Header and table of contents
 65	136	docs/spec/core/part-00-truth-and-status.md	Part 0 — Truth, Status Labels and Reading Rules
 137	196	docs/spec/core/part-01-vision-and-principles.md	Part 1 — Vision and Non-Negotiable Principles
 197	320	docs/spec/core/part-02-lifecycle.md	Part 2 — The AK-Core Lifecycle: From Client Idea to Production

@@ -1,0 +1,37 @@
+# The result of the moves on cf3e04a (suites and runbook ran there) and on 1c81dab. node v24.23.0
+moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged
+the result equals CR-029-changes.tsv, CR-029-missing-paths.tsv, CR-029-kept-paths.tsv, CR-029-names.tsv
+apply on cf3e04a exit 0
+moved 52; protected paths unchanged: 21; join equals AK-CORE.md of the commit before the split; no AK-CORE.md in the root; 0 broken links; line counts of the seven other documents unchanged
+the result equals CR-029-changes.tsv, CR-029-missing-paths.tsv, CR-029-kept-paths.tsv, CR-029-names.tsv
+apply on 1c81dab exit 0
+# Every file that differs between the two results
+M	STATUS.md
+M	ai/prep/DECISIONS.md
+M	ai/prep/HANDOFF.md
+A	ai/prep/evidence/a1/cr-029-negative-tests-20261223-r7.log
+M	ai/prep/evidence/a1/cr-029-negative-tests.mjs
+A	ai/prep/evidence/a1/cr-029-runbook-20261223-r7.log
+A	ai/prep/evidence/a1/cr-029-suites-20261223-r7.log
+A	ai/prep/reviews/codex-review-20261222T233226Z-722458.json
+A	ai/prep/reviews/codex-review-20261222T234522Z-2176857.json
+A	ai/prep/reviews/triage-move-preparation-round7-20261223.md
+M	docs/change-requests/CR-029-names.tsv
+M	docs/change-requests/CR-029-repository-structure.md
+M	docs/change-requests/CR-029-tool.mjs
+# The same for the two commits before the moves
+M	STATUS.md
+M	ai/prep/DECISIONS.md
+M	ai/prep/HANDOFF.md
+A	ai/prep/evidence/a1/cr-029-negative-tests-20261223-r7.log
+M	ai/prep/evidence/a1/cr-029-negative-tests.mjs
+A	ai/prep/evidence/a1/cr-029-runbook-20261223-r7.log
+A	ai/prep/evidence/a1/cr-029-suites-20261223-r7.log
+A	ai/prep/reviews/codex-review-20261222T233226Z-722458.json
+A	ai/prep/reviews/codex-review-20261222T234522Z-2176857.json
+A	ai/prep/reviews/triage-move-preparation-round7-20261223.md
+M	docs/change-requests/CR-029-names.tsv
+M	docs/change-requests/CR-029-repository-structure.md
+M	docs/change-requests/CR-029-tool.mjs
+# Scripts, tests, prompts, schemas and settings among them, without the change request and the evidence folder (must be empty)
+# end

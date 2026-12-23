@@ -1,0 +1,31 @@
+CR-029: other runs of 2026-12-22 on commit 5a43007 of agent/claude/move-preparation (on main a89d40d), Node.js 24.23.0,
+throwaway clones in /var/tmp. Summary lines of each command, collected by hand; "after" is the result of
+`CR-029-tool.mjs apply` with the owner patch, except where the line says something else.
+
+# Moves
+commits: entry fcaf0b5, agent-kit 3a55c9e, templates 4374b20, research 72db99f, spec ca45d8a, split 275a673 (exist only in the clone)
+git diff --name-status -M: 50 R, 41 A, 2 D, 17 M
+tracked files: 2307 before, 2346 after
+join: equal to docs/spec/AK-CORE.md of the commit before the split, 282217 bytes
+SHA256SUMS of design/ak-default: ok
+
+# check-references.mjs
+before: links 271, broken 0, unresolved ID references 156, missing paths 1854
+after:  {"files":342,"links":283,"brokenLinks":0,"idsDefined":644,"idReferences":4885,"unresolvedIdReferences":156,"exampleReferencesExempted":11,"unresolvedIds":40,"backtickPaths":3806,"backtickPathsMissing":1783}
+
+# Suites after the moves
+test-review6.sh: review6: pass=2 fail=0
+test-setup-review5.sh: review5: pass=9 fail=0
+(test-hooks.sh, test-update-agent-setup.sh, test-unattended.sh and node --test: see cr-029-runbook-20261222-r4.log)
+
+# test-validator-hardening.sh, before and after the moves (after: without the owner patch)
+apply exit=0
+old: exit=0, SUMMARY steps=33 pass=33 fail=0
+new: exit=0, SUMMARY steps=33 pass=33 fail=0
+
+# test-agent-setup.sh
+NOT RUN on this base.
+
+# Negative tests, two runs
+ee0cd7d: SUMMARY pass=245 fail=1 (a test expected the old text of one message; the tool refused as it must)
+5a43007: SUMMARY pass=246 fail=0 (cr-029-negative-tests-20261222-r4.log)

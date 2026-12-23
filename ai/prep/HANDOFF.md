@@ -10,7 +10,7 @@ Read this block first. Everything below it is history, kept as it was written.
 approved, the release of 1.0.1 is approved (the owner signs and publishes), and Arabic
 is allowed in test data and samples only. CR-035: the local preparation goes on, but its pull request waits until 1.0.1 is really released, not only until the release commit
 exists (PD-129).
-**2026-12-23 (PD-133 to PD-135):** the preparation of CR-029 gets one last try with a reviewed list of the old names; the check of the old backup is postponed to the end of phase A, and nobody works on its script or its commands until then. The release commit of 1.0.1 passed the full gate; the owner's
+**2026-12-23 (PD-133 to PD-135):** the preparation of CR-029 gets one last try with a reviewed list of the old names; the check of the old backup is postponed to the end of phase A, and nobody works on its script or its commands until then. **CR-029:** the preparation passed its review; next is `CR-029`, 2.9, on top of the open pull requests (PD-137). The release commit of 1.0.1 passed the full gate; the owner's
 steps are in `ai/prep/evidence/ds-1.0.1/release/owner-steps.md`.
 
 ### History: written before pull requests 16 to 18 were merged

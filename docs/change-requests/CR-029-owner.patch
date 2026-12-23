@@ -29,7 +29,7 @@ index 13169a5..7ce50f3 100644
       the state files say. Commands in older blocks are history.
     - Else: first session → AK0; later → `ai/PROGRESS.json` + `ai/HANDOFF.md`.
 diff --git a/AGENTS.md b/AGENTS.md
-index 10fa4ed..6553da7 100644
+index 10fa4ed..ceb84a3 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
 @@ -6,18 +6,18 @@
@@ -50,7 +50,7 @@ index 10fa4ed..6553da7 100644
 -| `AK-Core-Master-Implementation-Plan.md` | Stages AK0–AK9, weekly tasks `T<week>.<n>`, gates `AK-SPEC` … `AK-1.0` |
 -| `AK-Core-Master-Prompt.md` | `MP-ORCH` (build orchestrator) and prompts P00–P44 |
 +| `README.md` | Map and getting started |
-+| `AK-CORE.md` (index; one file per Part in `docs/spec/core/`) | Normative rules: lifecycle, gates, approval matrix, kernel, architecture, security, testing, agent/tool governance, schemas |
++| `docs/spec/AK-CORE.md` (index; one file per Part in `docs/spec/core/`) | Normative rules: lifecycle, gates, approval matrix, kernel, architecture, security, testing, agent/tool governance, schemas |
 +| `docs/spec/AK-CORE-BRS.md` / `-PRD.md` / `-SRS.md` / `-TRD.md` | AK-Core as a product: BG/BR, CAP/FEAT, FR/NFR/ACC, ADRs |
 +| `docs/spec/AK-CORE-CATALOG.md` | Skills (36 workflow, 266 specialist), tools, MCP servers, agents, hosts |
 +| `docs/spec/AK-Core-Master-Implementation-Plan.md` | Stages AK0–AK9, weekly tasks `T<week>.<n>`, gates `AK-SPEC` … `AK-1.0` |
