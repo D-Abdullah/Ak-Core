@@ -66,13 +66,14 @@ It orders the work on top of plan 3.0.4 and changes no task ID, gate or rule. Pr
 | 5 | `ak-decision`: one sentence, one retest (ES.2, ES.3) | Pass, or back to T4.6 | Q1 | Claude / Codex |
 | 6 | PRB-SD-201, -203, -204, -207 (major, A2) | A fix and a test that fails first, for each | Q6 | Codex / Claude |
 | 7 | A3.9, then A3.10 | Artifact equal to the tag; closure record of A3 | The release of 1.0.1; the owner's word on the old cards | Claude and owner / Codex |
-| 8 | CR-035 (ES.4) | Pull request with the skills that passed | The release | Claude / Codex |
+| 8 | CR-035 (ES.4) | Pull request with `ak` and `ak-review`; `ak-decision` too if Q1 keeps it and its retest passes | The release, and the owner's answer to Q1; row 5 when the answer is to keep the skill | Claude / Codex |
 | 9 | B1, change requests of batch 1, one pull request each, in this order: CR-033 revision 2; CR-RD-01; CR-RD-02 with CR-RD-07; CR-RD-15, beside the change request on the no-merge rules; the small texts (MP-C-08, MP-C-09, PD-102, CONFLICT-PREP-026 and -035) | Owner decision and merge for each | Row 7 | Claude / Codex; a second Claude reviewer where access is touched |
-| 10 | Beside row 9: the browser step of the gate in about six parts (PD-136), and A4.2 | Parts equal to one serial run; reference set | The release | Codex / Claude; Claude / Codex |
+| 10 | Beside row 9: the browser step of the gate in about six parts (PD-136) | Parts equal to one serial run | The release | Codex / Claude |
+| 10b | Beside phase B and the build: AK Default 2.0, A4.2 to A4.6 (PD-138). Phase B goes first when both need the same agents or the owner | Signed tag `ak-default-v2.0.0` | The release of 1.0.1; must be released before AK6 | As in plan section 16 |
 | 11 | Batch 2 with B0.4 (PD-103), then batches 3 and 4; S1b once CR-RD-15 is approved and A2 is confirmed | Plan sections 13 and 14 | Row 9 | Claude / Codex |
-| 12 | End of phase A: A2.1, A2.3, A2.8 with PRB-SD-200, -202, -205, -206 and -208; AS.1; team tools; check of the old backup; A4.7 | Closure report | Before CP-5 | As in the plan |
+| 12 | End of phase A: A2.1, A2.3, A2.8; AS.1; team tools; check of the old backup; then A4.7. When PRB-SD-200 to -208 are fixed is Q6 | Closure report of phase A, **signed off by the owner** | The sign-off comes before CP-5; without it CP-5 does not start | As in the plan |
 
-The branch of pull request 27 is not touched until the owner has run its block. The four branches that exist only on the owner's machine are saved in one Git bundle outside the repository (checked with `git bundle verify`, 2026-12-23).
+The branch of pull request 27 is not touched until the owner has run its block. The four branches that exist only on the owner's machine are saved in one Git bundle outside the repository (2026-12-23: `git bundle verify` passes, and the four branch tips in it are `cbc38fa`, `859c346`, `51967e6` and `e5c422d`, the same as the local branches).
 
 ### Questions of the execution order
 
