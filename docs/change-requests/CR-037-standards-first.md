@@ -6,7 +6,7 @@
 | Title | The document standards (B4.1) and the Page Map standard (B4.2) are written now, before the rest of phase B |
 | Date | 2026-12-22 |
 | Author (agent) | Claude Code (Phase A) |
-| Status | Approved by the owner on 2026-12-22: option a (PD-120, PD-126). The diff is not applied yet. The standards are in their own pull requests |
+| Status | Approved by the owner on 2026-12-22: option a (PD-120, PD-126). The diff is applied to the plan (version 3.0.3) on the paths after CR-029, in force once the owner merges it. The standards are in their own pull requests |
 | Class | process |
 | Sources | Owner message of 2026-12-22 (PD-120); plan tasks B4.1 and B4.2; STATUS roadmap steps 3 and 4 |
 | Impacted IDs | Plan: rule 1 of section 0, section 13 (entry, B4.1, B4.2). No requirement ID |
@@ -55,7 +55,7 @@ index d243755..b3d591a 100644
  | B5 | Decide the ADR that isolates unattended runs (from A2.7) | OW | Accepted ADR, or the recorded decision to keep runs attended | Entry criterion of AK0 is settled |
 ```
 
-The diff is taken on `main` at `a89d40d`. The diff in section 13 of CR-036 changes rule 1 too. Whichever is applied second is written again on top of the first; the two do not disagree in content.
+The diff is taken on `main` at `a89d40d`, with the paths from before CR-029; it was applied to `docs/spec/AK-Core-Master-Implementation-Plan.md`. The diff in section 13 of CR-036 changes rule 1 too. Whichever is applied second is written again on top of the first; the two do not disagree in content.
 
 ## 4. Impact
 
@@ -87,7 +87,7 @@ Rollback: revert the plan diff. The standards stay as input for batch 4.
 
 ## 7. Verification
 
-After the diff is applied: `node tooling/validators/check-references.mjs` reports no broken link, and `grep -n CR-037 AK-Core-Master-Implementation-Plan.md` shows rule 1, the entry of section 13 and the two task rows.
+After the diff is applied: `node tooling/validators/check-references.mjs` reports no broken link, and `grep -n CR-037 docs/spec/AK-Core-Master-Implementation-Plan.md` shows the header, rule 1, the entry of section 13 and the two task rows.
 
 ## 8. Decision of the owner
 
