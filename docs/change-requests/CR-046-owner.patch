@@ -285,7 +285,7 @@ index 10fa4ed..a4942fe 100644
 -- the task's acceptance check.
 +The `ak` CLI, the workspace and CI arrive in AK3–AK4.
 diff --git a/CLAUDE.md b/CLAUDE.md
-index b589e59..bda482e 100644
+index b589e59..305fef0 100644
 --- a/CLAUDE.md
 +++ b/CLAUDE.md
 @@ -2,12 +2,13 @@
@@ -301,7 +301,7 @@ index b589e59..bda482e 100644
 -- Read the specification through subagents (one per document group, e.g. `spec-reader`) and keep the main context for decisions. Never load all nine files at once.
 +  - Reviews follow working rule 5: one per batch, by the model that did not write. Codex reviews through `tooling/agents/run-codex-review.sh` (see `tooling/agents/README.md`); direct `codex exec` is denied. If Codex is unavailable (not logged in, quota), use the `independent-reviewer` subagent and name the pending Codex review in `ai/HANDOFF.md`. Review output goes to `ai/reviews/`.
 +  - Evidence for a gate or a release goes to `ai/evidence-staging/` until `ak evidence add` exists. Small work needs no file: name the command and its result in the pull request.
-+  - Effort is passed on each call, after working rule 6. The project default is medium; the orchestrator runs at high. Fast mode, dynamic workflows and agent teams stay off.
++  - Effort is passed on each call, after working rule 6. The project default is medium; start the orchestrator session with `/effort high`. Fast mode, dynamic workflows and agent teams stay off.
 +- Read the specification through subagents (one per document group, e.g. `spec-reader`) and keep the main context for decisions. Never load all nine documents at once.
  - Phase summaries and questions follow `AK-CORE.md` 2.4: numbered, multiple choice, recommendation first.
  

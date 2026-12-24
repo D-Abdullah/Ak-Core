@@ -34,7 +34,7 @@
       "effort": "H",
       "check": "Applied on `f37f0e4` in a test clone; `test-hooks.sh`; the block itself against a stand-in for GitHub",
       "done": "All hook tests pass; two reviewers; the block stops at the first error, deletes and merges nothing",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T0.3",
