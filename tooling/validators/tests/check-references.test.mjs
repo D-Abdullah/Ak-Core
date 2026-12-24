@@ -47,3 +47,46 @@ test('the example flag ends with its fence', () => {
   assert.equal(r.summary.exampleReferencesExempted, 1);
   assert.match(r.out, /UNRESOLVED-ID a\.md:\d+ FR-032/);
 });
+
+// Links: a folder with files, as a Git repository or not. GIT_* variables of a hook must not reach these calls.
+const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+const links = (t, files, { git = true, tracked = [] } = {}) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-refs-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const [name, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), text);
+  }
+  for (const args of git ? [['init', '-q'], ['config', 'user.name', 'Test'], ['config', 'user.email', 'test@example.invalid'], ...tracked.map((f) => ['add', '-f', f])] : []) {
+    assert.equal(spawnSync('git', args, { cwd: dir, env }).status, 0, args.join(' '));
+  }
+  const r = spawnSync(process.execPath, [checker, '--root', dir], { env, encoding: 'utf8' });
+  return { status: r.status, out: r.stdout + r.stderr };
+};
+const broken = '[gone](gone.md)\n';
+
+test('a broken link in an ignored folder or file does not count', (t) => {
+  const r = links(t, { '.gitignore': 'tmp/\nnotes.md\n', 'a.md': 'text\n', 'tmp/deep/b.md': broken, 'notes.md': broken });
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /"files":1,/);
+});
+
+test('a broken link in an untracked file that is not ignored counts', (t) => {
+  const r = links(t, { '.gitignore': 'tmp/\n', 'new folder/طلب.md': broken, 'tmp/b.md': broken });
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /BROKEN-LINK new folder\/طلب\.md:1/);
+  assert.doesNotMatch(r.out, /BROKEN-LINK tmp/);
+});
+
+test('a tracked file inside an ignored folder still counts', (t) => {
+  const r = links(t, { '.gitignore': 'tmp/\n', 'tmp/kept.md': broken, 'tmp/b.md': broken }, { tracked: ['tmp/kept.md'] });
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /BROKEN-LINK tmp\/kept\.md:1/);
+  assert.doesNotMatch(r.out, /BROKEN-LINK tmp\/b\.md/);
+});
+
+test('outside a Git repository every folder is read', (t) => {
+  const r = links(t, { '.gitignore': 'tmp/\n', 'tmp/b.md': broken }, { git: false });
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /BROKEN-LINK tmp\/b\.md:1/);
+});
