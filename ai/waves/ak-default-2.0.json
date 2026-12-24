@@ -771,7 +771,7 @@
       "risk": "N",
       "effort": "H",
       "check": "`ds-qa-round.sh`, `negative.test.ts`",
-      "done": "No blocker open",
+      "done": "No blocker open; for the release PD-080 holds",
       "status": "planned"
     },
     {

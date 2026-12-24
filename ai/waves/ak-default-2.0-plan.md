@@ -220,7 +220,7 @@ They take a writer slot only when one is free. Under 100 lines each, one runnabl
 | T5.1 | Version 2.0.0, changelog, phone-test script | wave 4 | version strings, `CHANGELOG.md` | I | S/L | Build | Text says "not released yet" |
 | T5.2 | Full gate on the final tree | T5.1 | – | I | N/M | `ds-qa-round.sh`, `negative.test.ts` | All pass on Node 24.23.0 |
 | T5.3 | One Codex round in four parallel parts: components, pages, skills and docs, changes to wave 1 files since T1.9. One independent design audit | T5.2 | – | X, auditor | N/H | Reproduced findings | What T1.9 reviewed and nobody changed is not reviewed again |
-| T5.4 | One fix pass; re-check blockers; rerun the gate if product files changed | T5.3 | the affected files | I | N/H | Same gate | No blocker open |
+| T5.4 | One fix pass; re-check blockers; rerun the gate if product files changed | T5.3 | the affected files | I | N/H | Same gate | No blocker open. For the release PD-080 holds until the owner changes it: no major or high finding open either, and each open minor has a task and a target release |
 | T5.5 | Pull request B and your phone test | T5.4 | – | I, you | N/M | Your record: iOS and Android, one form, one dialog, one grid | You decide |
 
 ---

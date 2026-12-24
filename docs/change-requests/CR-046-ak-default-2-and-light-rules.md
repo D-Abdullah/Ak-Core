@@ -32,7 +32,7 @@ The first project needs a finished design system, a short process and a reposito
 
 | Older text | Replaced part | Still valid |
 |---|---|---|
-| CR-031 | Blind comparison and scores (D-RD-496, D-RD-505), migration guide and transforms (D-RD-501), three separate owner batches (D-RD-502) | Scope of sections 3.3 to 3.9, ADR-0022 to ADR-0024, no blocker or major finding open, the device pass |
+| CR-031 | Blind comparison and scores (D-RD-496, D-RD-505), migration guide and transforms (D-RD-501), three separate owner batches (D-RD-502) | Scope of sections 3.3 to 3.9, ADR-0022 to ADR-0024, the release bar of 2.0 (PD-080: no blocker, major or high finding open), the device pass |
 | CR-039 (MP-D-06) | "Runs beside phase B; phase B goes first" | 2.0 is released before AK6 |
 | CR-038, limit 9 and PD-139 | A general feature is built in AK-Core first; the copy merges releases from upstream; AK-Core files are never edited there; the copy is made after the TRD | Design comes before the TRD; nothing about the client enters this repository |
 | PD-144 | Checklists and signed records for every gate of the first project; no backend code before R1 | The project sets its own gates in the copy, before code |
