@@ -6,7 +6,7 @@
 | Title | Plan version 3.0.1: the parallel track T-DS becomes phase A4, phase B starts after it; nine corrections from the Codex review of plan 3.0.0 |
 | Date | 2026-12-20 |
 | Author (agent) | Claude (Phase A session S2) |
-| Status | Option (a) approved by the owner on 2026-12-22 (PD-038, the owner's words are recorded there), with the exception of task A1.4. In force when the owner merges the pull request |
+| Status | Option (a) approved by the owner on 2026-12-22 (PD-038, the owner's words are recorded there), with the exception of task A1.4. Merged with pull request 10. Its order is replaced by CR-039 and CR-046 |
 | Class | process |
 | Sources | PD-022, PD-024, PD-026, PD-027, PD-029, PD-030, PD-031, PD-032 (owner decisions of 2026-12-20 in `ai/prep/DECISIONS.md`); findings MP-001 to MP-009 of `ai/prep/reviews/codex-review-20261220T045357Z-207366.json`, triaged in `ai/prep/reviews/triage-A0.4-plan-and-rd-20261220.md` |
 | Impacted IDs | Plan header, sections 0, 2, 6 (T2.5, T3.2 to T3.5, T22.2, AK6 and AK7 entry), 8, 9, 11 to 19. Replaced: MP-D-01, track T-DS, DS2.1 to DS2.6, B0.2. New: phase A4 with A4.0 to A4.7, tasks A0.4, A1.5b, A2.9, decisions MP-D-03 to MP-D-05, risks PR-17 and PR-18. Closed: DD-07, DD-12 |

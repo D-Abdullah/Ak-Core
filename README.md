@@ -35,9 +35,9 @@ Precedence when documents disagree: `AK-CORE.md` Part 0.2. Conflicts are recorde
 1. Do the owner prerequisites in the plan, section 5: Claude and Codex signed in, the GitHub repository (public by the owner's decision) and sandbox accounts. The archive of Claude Design exports was due before 14 December 2026; plan task A2.6 confirms it.
 2. Clone the repository.
 3. Open the folder in VS Code and start Claude Code.
-4. The pre-stage **AK-PREP** is running. Read `STATUS.md`, then the block "Current state" at the top of `ai/prep/HANDOFF.md`, and continue there. The order of the remaining work is in the plan, sections 0 and 12 to 14. AK-PREP ends by writing `ai/PROGRESS.json` and `ai/HANDOFF.md`.
-5. After AK-PREP, paste the **MP-ORCH** prompt from `AK-Core-Master-Prompt.md`, Part B. Claude Code validates the package, has Codex review it, and asks for your `AK-SPEC` approval. It then builds AK-Core stage by stage and stops at every gate for your decision.
-6. To resume in a later session, type `/ak` or paste MP-ORCH again. Work continues from `ai/PROGRESS.json` and `ai/HANDOFF.md`; while AK-PREP runs, from `ai/prep/HANDOFF.md`.
+4. Read `STATUS.md`, then `ai/HANDOFF.md`, and continue there. The work now is AK Default 2.0 (`ai/waves/ak-default-2.0-plan.md`); the build of AK-Core waits for the owner.
+5. When the owner starts the build, paste the **MP-ORCH** prompt from `AK-Core-Master-Prompt.md`, Part B. Claude Code validates the package, has Codex review it, and asks for your `AK-SPEC` approval. It then builds AK-Core stage by stage and stops at every gate for your decision.
+6. To resume in a later session, type `/ak`. Work continues from `ai/HANDOFF.md`.
 
 ## 3. Baseline decisions (approved 2026-12-03)
 

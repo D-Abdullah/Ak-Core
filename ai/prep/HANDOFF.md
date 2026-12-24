@@ -1,8 +1,10 @@
 # AK-PREP Handoff
 
+> **History since 2026-12-25.** The live state is [ai/HANDOFF.md](../HANDOFF.md). Do not run any command or owner block from this file: the block in pull request 28 is replaced by the one of CR-046, and the signing key (BLK-002) is registered.
+
 ## Current state (2026-12-23, after the merge of pull requests 19 to 27)
 
-Read this block first. Everything below it is history, kept as it was written.
+This block and everything below it is history, kept as it was written.
 
 **Where the files are now (CR-029):** the specification, the plan and the Master Prompt are in `docs/spec/`, and `AK-CORE.md` is an index with its Parts in `docs/spec/core/`. Prompts and schemas are in `agent-kit/`, the research in `docs/research/`. Old names and their new places: `docs/change-requests/CR-029-move-map.tsv`; how to read an old citation: CR-029, 2.5. The moves are merged (pull request 25) without the owner patch `docs/change-requests/CR-029-owner.patch`: until the owner applies it (block in pull request #28), `AGENTS.md`, `CLAUDE.md`, the `/ak` skill and `codex-dispatcher.md` on `main` name old places.
 
