@@ -12,6 +12,7 @@
 | `test-unattended.sh` | Guards and refusals of the unattended launcher |
 | `test-validator-hardening.sh` | Time limits and probes of the setup validator |
 | `test-setup-review5.sh`, `test-review6.sh` | Findings of Codex setup reviews 5 and 6 |
+| `test-setup-temp-failure.sh` | Setup test allocation failures (PRB-SD-204), using only the startup paths |
 | `test-daily-report-review5.mjs`, `test-daily-report-review6.mjs` | Findings on the daily-report skill |
 
 They use temporary homes. Store the output of a run that proves a claim in `ai/prep/evidence/`.

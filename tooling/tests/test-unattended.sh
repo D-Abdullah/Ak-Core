@@ -4,6 +4,8 @@
 # launcher's refusals (tooling/agents/run-unattended.sh --dry-run).
 # Usage: bash tooling/tests/test-unattended.sh   (from the repository root; needs bash, jq, git)
 set -uo pipefail
+# The throwaway clones must never use a repository named in the environment (PRB-SD-207).
+for git_var in "${!GIT_@}"; do unset "$git_var"; done
 REPO="$(git rev-parse --show-toplevel)" || exit 2
 H="$REPO/tooling/agents/unattended-permission.sh"; L="$REPO/tooling/agents/run-unattended.sh"
 S="$(mktemp -d "${TMPDIR:-/tmp}/ua-test.XXXXXX")" || exit 2

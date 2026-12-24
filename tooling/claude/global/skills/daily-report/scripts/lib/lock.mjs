@@ -5,7 +5,7 @@
  * read-modify-write would interleave or lose a line. Append-only JSONL needs no lock (a single `O_APPEND` write is
  * atomic), but the human worklog is grouped under date headings, so writing it means reading it first.
  *
- * `wx` (exclusive create) is the primitive. The lockfile records the holder's pid and process start time. A lock is
+ * The lockfile is published with an exclusive hard link and records the holder's pid and process start time. A lock is
  * reclaimed only when its holder is provably gone, never because of its age: a suspended holder keeps its lock
  * (Codex review 5, R-101). Reclamation is single-winner per observed lockfile (R-107, see reclaim()). A caller that cannot get the lock within MAX_WAIT_MS gets `{ ok: false }` and its
  * callback is NOT run: a mutating callback never runs without exclusive ownership.
@@ -13,13 +13,13 @@
  * writeAtomic() replaces a file by writing a temporary file in the same directory, flushing it, and renaming it
  * over the target, so a crash or ENOSPC can never leave a truncated worklog or archive (R-88, R-100).
  */
-import { closeSync, existsSync, fstatSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, fsyncSync, mkdirSync, linkSync, lstatSync, openSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync, unlinkSync, writeSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { randomBytes } from "node:crypto";
 
 const MAX_WAIT_MS = Number(process.env.DAILY_REPORT_LOCK_WAIT_MS) > 0 ? Number(process.env.DAILY_REPORT_LOCK_WAIT_MS) : 3_000;
 const RETRY_MS = 40;
-// A lockfile without a readable pid (the holder died between create and write) is reclaimed after this long.
+// Older versions could leave a lockfile without a readable pid.
 const NO_PID_TTL_MS = 10_000;
 
 const sleep = (ms) => {
@@ -53,35 +53,48 @@ function ownerGone(text, mtimeMs) {
 
 const ident = (st) => `${st.dev}-${st.ino}-${st.ctimeNs}`;
 
-/**
- * Remove an abandoned lockfile without ever removing a live one (Codex review 6, R-107).
- *
- * Two reclaimers can observe the same dead owner. Only one may act on that observation: each must first create a
- * marker named after the exact lockfile it observed (device, inode and change time) with O_EXCL. The single winner
- * re-checks that the path still names that same file and unlinks it. A late reclaimer finds the marker and does
- * nothing, so it can never remove a newer lock that a live process created after the first reclamation. Markers
- * are small and are pruned after a day.
- */
+// Never replace a claim: two contenders that see it dead must compete for the same successor.
+function claimReclamation(base) {
+  for (let n = 0; ; n++) {
+    const marker = n === 0 ? base : `${base}.${n}`;
+    try {
+      symlinkSync(OWNER(), marker);
+      return n;
+    } catch (e) {
+      if (e?.code !== "EEXIST") return null;
+    }
+    try {
+      const st = lstatSync(marker);
+      if (st.isSymbolicLink()) {
+        if (!ownerGone(readlinkSync(marker), st.mtimeMs)) return null;
+      } else if (!(n === 0 && st.isFile() && st.size === 0 && Date.now() - st.mtimeMs > NO_PID_TTL_MS)) {
+        return null;
+      }
+    } catch { return null; }
+  }
+}
+
 function reclaim(lockPath) {
   let fd;
   try { fd = openSync(lockPath, "r"); } catch { return; }
-  let st, text;
-  try { st = fstatSync(fd, { bigint: true }); text = readFileSync(fd, "utf8"); } finally { closeSync(fd); }
-  if (!ownerGone(text, Number(st.mtimeMs))) return;
-  const marker = `${lockPath}.reclaim.${ident(st)}`;
-  let m;
-  try { m = openSync(marker, "wx", 0o600); } catch { return; } // another reclaimer owns this observation
-  closeSync(m);
+  // Pin the inode while checking and unlinking so a stale observation cannot match a reused inode.
   try {
-    const now = statSync(lockPath, { bigint: true });
-    if (ident(now) === ident(st)) unlinkSync(lockPath);
-  } catch { /* already gone */ }
-  try {
-    const dir = dirname(lockPath), base = `${basename(lockPath)}.reclaim.`;
-    for (const n of readdirSync(dir)) {
-      if (n.startsWith(base) && Date.now() - statSync(join(dir, n)).mtimeMs > 86_400_000) rmSync(join(dir, n), { force: true });
+    const st = fstatSync(fd, { bigint: true });
+    if (!ownerGone(readFileSync(fd, "utf8"), Number(st.mtimeMs))) return;
+    const identity = ident(st);
+    const base = `${lockPath}.reclaim.${identity}`;
+    const claim = claimReclamation(base);
+    if (claim === null) return;
+    let present;
+    try { present = ident(statSync(lockPath, { bigint: true })) === identity; }
+    catch (e) { if (e?.code !== "ENOENT") return; present = false; }
+    if (present) unlinkSync(lockPath);
+    // Claims become disposable only after the inode is unreachable via the lock path.
+    for (let n = claim; n >= 0; n--) {
+      try { unlinkSync(n === 0 ? base : `${base}.${n}`); } catch { /* best effort */ }
     }
-  } catch { /* pruning is best effort */ }
+  } catch { /* path unavailable */ }
+  finally { closeSync(fd); }
 }
 
 /** True when a lockfile exists and its owner is not provably gone. */
@@ -97,21 +110,28 @@ function abandoned(lockPath) {
 export function withLock(lockPath, fn) {
   mkdirSync(dirname(lockPath), { recursive: true });
   const deadline = Date.now() + MAX_WAIT_MS;
-  let fd = null;
-  while (fd === null) {
-    try {
-      fd = openSync(lockPath, "wx", 0o600);
-      writeSync(fd, OWNER());
-      fsyncSync(fd);
-    } catch (e) {
-      if (fd !== null) { try { closeSync(fd); } catch { /* ignore */ } fd = null; throw e; }
-      if (e?.code !== "EEXIST") throw e;
-      reclaim(lockPath);
-      if (existsSync(lockPath)) {
-        if (Date.now() >= deadline) return { ok: false };
-        sleep(RETRY_MS);
+  const pending = `${lockPath}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
+  const fd = openSync(pending, "wx", 0o600);
+  let acquired = false;
+  try {
+    writeSync(fd, OWNER());
+    fsyncSync(fd);
+    while (!acquired) {
+      try {
+        linkSync(pending, lockPath);
+        acquired = true;
+      } catch (e) {
+        if (e?.code !== "EEXIST") throw e;
+        reclaim(lockPath);
+        if (existsSync(lockPath)) {
+          if (Date.now() >= deadline) return { ok: false };
+          sleep(RETRY_MS);
+        }
       }
     }
+  } finally {
+    try { unlinkSync(pending); } catch { /* best effort */ }
+    if (!acquired) closeSync(fd);
   }
   const mine = fstatSync(fd, { bigint: true });
   try {

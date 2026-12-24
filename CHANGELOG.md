@@ -48,6 +48,8 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 - `AK-Core-Master-Implementation-Plan.md` 3.0.1 (change request CR-030, in force when the owner merges it): AK Default 2.0
   moves from a parallel track into phase A as phase A4, phase B starts after it, AK Default 1.0.1 ships with zero open
   findings, and nine findings of the Codex review of 3.0.0 are corrected.
+- `daily-report` skill: a crashed clean-up no longer locks the worklog for ever, and `pnpm test; rc=$?` no longer counts as a passed
+  gate. The setup tests stop when no temporary folder can be made and never touch an inherited repository (PRB-SD-201, -203, -204, -207).
 - Change request CR-029 drafted (`PROPOSED`, waits for the owner): specification under `docs/spec/`, `AK-CORE.md` split by
   Part, at most nine root folders. No file has moved.
 

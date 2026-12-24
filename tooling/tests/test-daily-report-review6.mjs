@@ -22,7 +22,8 @@ const REPO = resolve(dirname(SELF), "../..");
 
 /* ------------------------------------------------------------------ helpers */
 
-const gitEnv = (extra = {}) => ({ ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", ...extra });
+const childEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+const gitEnv = (extra = {}) => ({ ...childEnv(), GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", ...extra });
 function sh(cwd, args, extra = {}) {
   return execFileSync("git", args, { cwd, env: gitEnv(extra), encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }).trim();
 }
@@ -36,7 +37,7 @@ function repo(dir, subject = "feat(x): base", extra = {}) {
 function hook(ctx, payload, env = {}) {
   return spawnSync("node", [join(ctx.skill, "scripts/hooks/on-commit.mjs")], {
     input: JSON.stringify(payload), encoding: "utf8", cwd: payload.cwd ?? ctx.root,
-    env: { ...process.env, HOME: ctx.home, ...env }, timeout: 20_000,
+    env: { ...childEnv(), HOME: ctx.home, ...env }, timeout: 20_000,
   });
 }
 const ok = (cwd, command) => ({ tool_input: { command }, cwd, session_id: "s1", tool_response: { exitCode: 0 } });
@@ -82,10 +83,10 @@ const CASES = {
   "R-107: two reclaimers of the same dead lock never run callbacks concurrently": (ctx) => {
     const lockDir = join(ctx.root, "lk"); mkdirSync(lockDir);
     const lock = join(lockDir, "worklog.lock"), log = join(ctx.root, "lock.log"), barrier = join(ctx.root, "barrier");
-    const dead = spawnSync("true").pid;
+    const dead = spawnSync("true", [], { env: childEnv() }).pid;
     writeFileSync(lock, `${dead}\n`);
     const old = new Date(Date.now() - 120_000); utimesSync(lock, old, old);
-    const env = { ...process.env, DAILY_REPORT_LOCK_WAIT_MS: "8000" };
+    const env = { ...childEnv(), DAILY_REPORT_LOCK_WAIT_MS: "8000" };
     const b = spawn("node", [SELF, "--lock-child", "B", ctx.skill, lock, log, barrier], { env, stdio: "ignore" });
     const t0 = Date.now();
     while (!existsSync(`${barrier}.paused`) && Date.now() - t0 < 10_000) sleepMs(20);
@@ -98,6 +99,84 @@ const CASES = {
     assert(seq.length === 4, `expected two complete callbacks, got: ${seq.join(" | ")}`);
     assert(seq[0].startsWith("enter") && seq[1].startsWith("exit") && seq[0].split(" ")[1] === seq[1].split(" ")[1],
       `callbacks overlapped: ${seq.join(" | ")}`);
+  },
+
+  "PRB-SD-201: a crashed reclaimer and an aged legacy marker both permit recovery": (ctx) => {
+    const lock = join(ctx.root, "worklog.lock");
+    const dead = spawnSync("true", [], { env: childEnv() }).pid;
+    const env = { ...childEnv(), DAILY_REPORT_LOCK_WAIT_MS: "200" };
+    const args = [SELF, "--lock-child", "crash", ctx.skill, lock];
+    writeFileSync(lock, `${dead}\n`);
+    const crashed = spawnSync("node", args, { env, encoding: "utf8", timeout: 5000 });
+    assert(crashed.status === 42, `reclaimer did not crash at unlink (exit=${crashed.status})`);
+    assert(existsSync(lock), "the crash fixture removed the lock");
+    const recovery = spawnSync("node", [SELF, "--lock-child", "recover", ctx.skill, lock], { env, encoding: "utf8", timeout: 5000 });
+
+    writeFileSync(lock, `${dead}\n`);
+    const st = statSync(lock, { bigint: true });
+    const legacy = `${lock}.reclaim.${st.dev}-${st.ino}-${st.ctimeNs}`;
+    writeFileSync(legacy, "");
+    const old = new Date(Date.now() - 3 * 86_400_000);
+    utimesSync(legacy, old, old);
+    const migration = spawnSync("node", [SELF, "--lock-child", "recover", ctx.skill, lock], { env, encoding: "utf8", timeout: 5000 });
+    assert(recovery.status === 0 && migration.status === 0,
+      `recovery exits: crashed marker=${recovery.status}, aged legacy marker=${migration.status} (3 means still locked)`);
+    const left = readdirSync(ctx.root).filter((n) => n.includes(".reclaim."));
+    assert(!existsSync(lock) && left.length === 0, `lock or markers left behind: ${left.join(", ")}`);
+  },
+
+  "PRB-SD-201: a reclaimer paused just before unlink keeps its claim": async (ctx) => {
+    const lock = join(ctx.root, "worklog.lock"), ready = join(ctx.root, "ready"), resume = join(ctx.root, "resume");
+    const dead = spawnSync("true", [], { env: childEnv() }).pid;
+    writeFileSync(lock, `${dead}\n`);
+    const env = { ...childEnv(), DAILY_REPORT_LOCK_WAIT_MS: "200" };
+    const child = spawn("node", [SELF, "--lock-child", "pause", ctx.skill, lock, ready, resume], { env, stdio: "ignore" });
+    const exited = new Promise((resolve) => child.once("exit", resolve));
+    try {
+      const deadline = Date.now() + 5000;
+      while (!existsSync(ready) && Date.now() < deadline) sleepMs(20);
+      assert(existsSync(ready), "the reclaimer never paused before unlink");
+      const contender = spawnSync("node", [SELF, "--lock-child", "recover", ctx.skill, lock], { env, timeout: 5000 });
+      assert(contender.status === 3 && existsSync(lock), "a second reclaimer took the paused reclaimer's claim");
+    } finally {
+      writeFileSync(resume, "");
+      assert(await exited === 0, "the paused reclaimer failed after resuming");
+    }
+  },
+
+  "PRB-SD-201: a reclaimer that comes too late takes nothing and leaves no marker": (ctx) => {
+    const lock = join(ctx.root, "worklog.lock");
+    const dead = spawnSync("true", [], { env: childEnv() }).pid;
+    writeFileSync(lock, `${dead}\n`);
+    const env = { ...childEnv(), DAILY_REPORT_LOCK_WAIT_MS: "200" };
+    const late = spawnSync("node", [SELF, "--lock-child", "late", ctx.skill, lock], { env, encoding: "utf8", timeout: 5000 });
+    assert(existsSync(`${lock}.swapped`), "the live lock was never put in place");
+    assert(late.status === 3, `the late reclaimer did not wait for the live lock (exit=${late.status}): ${late.stderr.slice(-200)}`);
+    assert(readFileSync(lock, "utf8") === `${process.pid}\n`, "the live lock was replaced");
+    const left = readdirSync(ctx.root).filter((n) => n.includes(".reclaim."));
+    assert(left.length === 0, `markers left behind: ${left.join(", ")}`);
+  },
+
+  "PRB-SD-203: a following assignment must be joined to the gate by &&": async (ctx) => {
+    const { gateExitAttributable } = await mod(ctx, "lib/ledger.mjs");
+    const rejected = ["pnpm test; rc=$?", "pnpm test; X=1 Y=2", "pnpm test; rc=$?;", "pnpm test\nrc=$?",
+      "pnpm test && rc=$?; echo done", 'command trap "exit 0" EXIT && pnpm test', 'builtin trap "exit 0" EXIT && pnpm test'];
+    const accepted = ["pnpm test", "pnpm test;", "pnpm lint && pnpm test", "pnpm test && rc=$?",
+      "NODE_ENV=test; pnpm test", "NODE_ENV=test\npnpm test", "command -v pnpm && pnpm test", "command -v pnpm >/dev/null && pnpm test"];
+    const wrong = rejected.filter(gateExitAttributable).concat(accepted.filter((line) => !gateExitAttributable(line)));
+    assert(wrong.length === 0, `wrong attribution: ${JSON.stringify(wrong)}`);
+  },
+
+  "PRB-SD-207: fixture git leaves the inherited repository HEAD alone": (ctx) => {
+    const other = repo(join(ctx.root, "other"));
+    const fixture = repo(join(ctx.root, "fixture"));
+    const clean = gitEnv();
+    const head = (dir) => execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, env: clean, encoding: "utf8" }).trim();
+    const before = head(other), fixtureBefore = head(fixture);
+    Object.assign(process.env, { GIT_DIR: join(other, ".git"), GIT_WORK_TREE: other, GIT_INDEX_FILE: join(other, ".git/index") });
+    sh(fixture, ["commit", "-qm", "feat(x): fixture only", "--allow-empty"]);
+    assert(head(other) === before, "the throwaway inherited repository HEAD moved");
+    assert(head(fixture) !== fixtureBefore, "the fixture repository HEAD did not move");
   },
 
   "R-108: marker strings inside ordinary comments never remove an unrelated job": (ctx) => {
@@ -125,7 +204,7 @@ const CASES = {
       if (kind === "symlink") symlinkSync(sentinel, target);
       else if (kind === "hardlink") linkSync(sentinel, target);
       else writeFileSync(target, "OWNER EDITED REPORT\n");
-      spawnSync("node", [join(ctx.skill, "scripts/report.mjs"), "--draft"], { env: { ...process.env, HOME: ctx.home }, encoding: "utf8", cwd: r });
+      spawnSync("node", [join(ctx.skill, "scripts/report.mjs"), "--draft"], { env: { ...childEnv(), HOME: ctx.home }, encoding: "utf8", cwd: r });
       assert(readFileSync(sentinel, "utf8") === `SENTINEL ${kind}\n`, `the draft wrote through a ${kind}`);
       if (kind === "edited") assert(readFileSync(target, "utf8") === "OWNER EDITED REPORT\n", "the draft overwrote an owner-edited report");
     }
@@ -148,7 +227,7 @@ const CASES = {
     const r = repo(join(ctx.root, "m"));
     const canary = `password=${"Zq".repeat(10)}`;
     const res = spawnSync("node", [join(ctx.skill, "scripts/worklog.mjs"), "append", `rotated ${canary}`, `--project=${r}`],
-      { env: { ...process.env, HOME: ctx.home }, encoding: "utf8", cwd: r });
+      { env: { ...childEnv(), HOME: ctx.home }, encoding: "utf8", cwd: r });
     assert(res.status !== 0, "the entry was accepted");
     assert(!`${res.stdout}${res.stderr}`.includes("ZqZq"), "the secret was printed");
     assert(grepTree(join(ctx.home, ".claude"), /ZqZq/).length === 0, "the secret was written");
@@ -177,7 +256,7 @@ const CASES = {
     const r = repo(join(ctx.root, "j"));
     const md = memDir(ctx, r); mkdirSync(md, { recursive: true });
     writeFileSync(join(md, "worklog.md"), `# Worklog\n\n## ${today()}\n\n- 10:00 · x — set TOKEN="qzJ1qz qzJ2qz" for the run · status:done\n`);
-    const res = spawnSync("node", [join(ctx.skill, "scripts/worklog.mjs"), "list", "--json", `--project=${r}`], { env: { ...process.env, HOME: ctx.home }, encoding: "utf8", cwd: r });
+    const res = spawnSync("node", [join(ctx.skill, "scripts/worklog.mjs"), "list", "--json", `--project=${r}`], { env: { ...childEnv(), HOME: ctx.home }, encoding: "utf8", cwd: r });
     assert(res.status === 0 && res.stdout.includes("for the run"), `list --json did not run (control): ${res.stderr.slice(-200)}`);
     assert(!/qzJ[12]/.test(`${res.stdout}${res.stderr}`), "list --json printed the secret");
   },
@@ -227,7 +306,7 @@ fi
 echo write >> "${ct.log}"; cp "$1" "${ct.table}"
 `);
   chmodSync(join(bin, "crontab"), 0o755);
-  ct.env = { ...process.env, HOME: ctx.home, PATH: `${bin}:${process.env.PATH}` };
+  ct.env = { ...childEnv(), HOME: ctx.home, PATH: `${bin}:${process.env.PATH}` };
   mkdirSync(join(ctx.home, ".claude"), { recursive: true });
   return ct;
 }
@@ -239,6 +318,38 @@ const sleepMs = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0
 async function lockChild([role, skill, lock, log, barrier]) {
   const require = createRequire(import.meta.url);
   const fs = require("node:fs");
+  if (role === "crash") {
+    const { unlinkSync } = fs;
+    fs.unlinkSync = (p, ...r) => { if (String(p) === lock) process.exit(42); return unlinkSync(p, ...r); };
+    syncBuiltinESMExports();
+  }
+  if (role === "late") {
+    // Another process reclaims the dead lock and a live one takes the path, just before this one places its marker.
+    // Old code places the marker with openSync, new code with symlinkSync.
+    const { openSync, symlinkSync, unlinkSync, writeFileSync: write } = fs;
+    let done = false;
+    const swap = (p) => {
+      if (done || !String(p).includes(".reclaim.")) return;
+      done = true; unlinkSync(lock); write(lock, `${process.ppid}\n`); write(`${lock}.swapped`, "");
+    };
+    fs.symlinkSync = (target, p, ...r) => { swap(p); return symlinkSync(target, p, ...r); };
+    fs.openSync = (p, ...r) => { swap(p); return openSync(p, ...r); };
+    syncBuiltinESMExports();
+  }
+  if (role === "pause") {
+    const { unlinkSync } = fs;
+    let paused = false;
+    fs.unlinkSync = (p, ...r) => {
+      if (String(p) === lock && !paused) {
+        paused = true;
+        writeFileSync(log, "");
+        const deadline = Date.now() + 10_000;
+        while (!existsSync(barrier) && Date.now() < deadline) sleepMs(20);
+      }
+      return unlinkSync(p, ...r);
+    };
+    syncBuiltinESMExports();
+  }
   if (role === "B") {
     // Pause once, at the first reclamation step, until A holds the lock: B acts on an observation made before A
     // reclaimed. Old code reclaims with renameSync(lock); new code first creates a ".reclaim." marker.
@@ -249,9 +360,10 @@ async function lockChild([role, skill, lock, log, barrier]) {
       const t = Date.now();
       while (!fs.existsSync(barrier) && Date.now() - t < 10_000) sleepMs(20);
     };
-    const { renameSync, openSync, unlinkSync, rmSync } = fs;
+    const { renameSync, openSync, symlinkSync, unlinkSync, rmSync } = fs;
     fs.renameSync = (a, ...r) => { if (String(a) === lock) pause(); return renameSync(a, ...r); };
     fs.openSync = (p, ...r) => { if (String(p).includes(".reclaim.")) pause(); return openSync(p, ...r); };
+    fs.symlinkSync = (target, p, ...r) => { if (String(p).includes(".reclaim.")) pause(); return symlinkSync(target, p, ...r); };
     fs.unlinkSync = (p, ...r) => { if (String(p) === lock && !fs.existsSync(`${barrier}.mine`)) pause(); return unlinkSync(p, ...r); };
     fs.rmSync = (p, ...r) => { if (String(p) === lock && !fs.existsSync(`${barrier}.mine`)) pause(); return rmSync(p, ...r); };
     syncBuiltinESMExports();
@@ -259,6 +371,7 @@ async function lockChild([role, skill, lock, log, barrier]) {
   const { withLock } = await import(pathToFileURL(join(skill, "scripts/lib/lock.mjs")).href);
   const res = withLock(lock, () => {
     if (role === "B") appendFileSync(`${barrier}.mine`, "");
+    if (role === "recover" || role === "pause" || role === "late") return;
     appendFileSync(log, `enter ${role} ${Date.now()}\n`);
     if (role === "A") { appendFileSync(barrier, ""); sleepMs(1500); }
     appendFileSync(log, `exit ${role} ${Date.now()}\n`);
@@ -283,7 +396,7 @@ if (process.argv[2] === "--lock-child") {
     const skill = join(root, "skill");
     cpSync(src, skill, { recursive: true });
     const home = join(root, "home"); mkdirSync(home);
-    const r = spawnSync("node", [SELF, "--case", name, skill, root, home], { encoding: "utf8", timeout: 60_000, env: { ...process.env, HOME: home } });
+    const r = spawnSync("node", [SELF, "--case", name, skill, root, home], { encoding: "utf8", timeout: 60_000, env: { ...childEnv(), HOME: home } });
     if (r.status === 0) { pass++; console.log(`PASS ${name}`); }
     else { fail++; console.log(`FAIL ${name}\n      ${(r.stderr.match(/Error: .*/)?.[0] ?? r.stderr.trim().split("\n").pop() ?? `exit ${r.status}`).slice(0, 300)}`); }
     rmSync(root, { recursive: true, force: true });

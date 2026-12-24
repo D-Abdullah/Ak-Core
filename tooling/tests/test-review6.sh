@@ -6,14 +6,19 @@
 #   check fails there. Test homes live under a mktemp dir (${TMPDIR:-/tmp}); the age identity lives under /var/tmp.
 #   Never touches the real home.
 set -uo pipefail
+for git_var in "${!GIT_@}"; do unset "$git_var"; done
 export LC_ALL=C
 ROOT="$(cd "${1:-$(dirname "$0")/../..}" && pwd)"
-S="$(mktemp -d "${TMPDIR:-/tmp}/ak-review6.XXXXXX")"
-IDD="$(mktemp -d /var/tmp/ak-review6.XXXXXX)"; ID="$IDD/offline/ak-setup-age-identity.txt"
-trap 'rm -rf "$IDD"; chmod -R u+w "$S" 2>/dev/null; rm -rf "$S"' EXIT
+S="$(mktemp -d "${TMPDIR:-/tmp}/ak-review6.XXXXXX")" || { echo "cannot allocate test directory" >&2; exit 1; }
+IDD=
+trap 'if [[ -n "$IDD" ]]; then rm -rf -- "$IDD"; fi
+      if [[ -n "$S" ]]; then chmod -R u+w -- "$S" 2>/dev/null; rm -rf -- "$S"; fi' EXIT
+IDD="$(mktemp -d /var/tmp/ak-review6.XXXXXX)" || { echo "cannot allocate identity directory" >&2; exit 1; }
+ID="$IDD/offline/ak-setup-age-identity.txt"
+
 pass=0; fail=0
 res() { if [[ "$2" == 0 ]]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1"; fi; }
-newhome() { local h; h="$(mktemp -d "$S/home.XXXXXX")"; chmod 755 "$h"; : > "$h/.ak-setup-test-home"; printf '%s' "$h"; }
+newhome() { local h; h="$(mktemp -d "$S/home.XXXXXX")" || { echo "cannot allocate test home" >&2; return 1; }; chmod 755 "$h"; : > "$h/.ak-setup-test-home"; printf '%s' "$h"; }
 
 # R-105: when the work dir cannot be created, neither script asks to remove any path, and both release the lock.
 # A private copy of the tree gets a recording double for aks_rmtree; a PATH stub makes only the work-dir mktemp fail.
@@ -21,8 +26,8 @@ T="$S/tree"; mkdir -p "$T"; cp -a "$ROOT/tooling" "$T/"
 printf '\naks_rmtree() { printf "%%s\\n" "$1" >> "%s/rmtree.log"; return 0; }\n' "$S" >> "$T/tooling/lib/ak-setup-lib.sh"
 mkdir -p "$S/bin"; REAL_MKTEMP="$(command -v mktemp)"
 printf '#!/bin/sh\ncase "$*" in *.ak-setup-work.*) exit 1;; esac\nexec "%s" "$@"\n' "$REAL_MKTEMP" > "$S/bin/mktemp"; chmod 755 "$S/bin/mktemp"
-h="$(newhome)"; PATH="$S/bin:$PATH" "$T/tooling/install-agent-setup.sh" --home "$h" > "$S/r105i.out" 2>&1; rci=$?
-h2="$(newhome)"; echo 'export X=1' > "$h2/.bashrc"
+h="$(newhome)" || exit 1; PATH="$S/bin:$PATH" "$T/tooling/install-agent-setup.sh" --home "$h" > "$S/r105i.out" 2>&1; rci=$?
+h2="$(newhome)" || exit 1; echo 'export X=1' > "$h2/.bashrc"
 PATH="$S/bin:$PATH" "$T/tooling/backup-agent-setup.sh" --home "$h2" --age-identity "$ID" > "$S/r105b.out" 2>&1; rcb=$?
 r=0; [[ -s "$S/rmtree.log" ]] && r=1; [[ $rci -ne 0 && $rcb -ne 0 ]] || r=1
 grep -q 'work dir' "$S/r105i.out" && grep -q 'work dir' "$S/r105b.out" || r=1 # failed at the work-dir step

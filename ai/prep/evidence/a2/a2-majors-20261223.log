@@ -1,0 +1,112 @@
+Proof of the A2 fixes, 2026-12-23, Node 24.23.0. BASE is commit 4c606b7, FIX is the working tree of agent/codex/a2-majors.
+Replaces the first log of the same day (in 47d2be6): there the row "late reclaimer" failed on BASE for a wrong reason (the test never reached its fault).
+The first part was run after the re-check of 428c1b1, the second part (PRB-SD-207 and -210, from "=== PRB-SD-207" on) on the files of 428c1b1.
+
+=== BASE CODE, NEW TESTS (review6: the PRB rows must fail)
+PASS R-106: an append keeps an owner preamble and an undated entry above the first date heading
+PASS R-107: two reclaimers of the same dead lock never run callbacks concurrently
+FAIL PRB-SD-201: a crashed reclaimer and an aged legacy marker both permit recovery
+      Error: recovery exits: crashed marker=3, aged legacy marker=3 (3 means still locked)
+PASS PRB-SD-201: a reclaimer paused just before unlink keeps its claim
+FAIL PRB-SD-201: a reclaimer that comes too late takes nothing and leaves no marker
+      Error: markers left behind: worklog.lock.reclaim.47-11928860-1797994000631447064
+FAIL PRB-SD-203: a following assignment must be joined to the gate by &&
+      Error: wrong attribution: ["pnpm test; rc=$?","pnpm test; X=1 Y=2","pnpm test; rc=$?;","pnpm test\nrc=$?","pnpm test && rc=$?; echo done","command trap \"exit 0\" EXIT && pnpm test","builtin trap \"exit 0\" EXIT && pnpm test"]
+PASS PRB-SD-207: fixture git leaves the inherited repository HEAD alone
+PASS R-108: marker strings inside ordinary comments never remove an unrelated job
+PASS R-109: a report draft never writes through a symlink or hard link, nor over an owner-edited report
+PASS R-111: prefixed key variables and fine-grained GitHub tokens are redacted and fail V5
+PASS R-112: a manual worklog entry with a secret is refused before any write or print
+PASS SEC-08: a token cut by the 120-character subject limit is still fully masked
+PASS SEC-10: inline credentials with an unterminated quote, an embedded quote or $'...' are masked and fail V5
+PASS SEC-11: worklog list --json masks a quoted secret that JSON escaping would hide
+PASS SEC-12: a backgrounded or unknown Bash result shape is never success evidence
+PASS SEC-13: a gate after a status-changing or ;-joined command is not evidence
+PASS SEC-09/R-113: only an attributable exit status becomes gate evidence
+daily-report review-6 tests: pass=14 fail=3
+exit 1
+=== BASE SHELL SCRIPTS, NEW ALLOCATION TEST (must fail)
+FAIL test-review6.sh test (exit=0, continued=yes, evidence=no)
+FAIL test-review6.sh identity (exit=0, continued=yes, evidence=no)
+FAIL test-review6.sh home (exit=0, continued=yes, evidence=no)
+FAIL test-setup-review5.sh test (exit=0, continued=yes, evidence=no)
+FAIL test-setup-review5.sh identity (exit=0, continued=yes, evidence=no)
+FAIL test-setup-review5.sh home (exit=0, continued=yes, evidence=no)
+FAIL test-agent-setup.sh test (exit=0, continued=yes, evidence=yes)
+FAIL test-agent-setup.sh identity (exit=0, continued=yes, evidence=yes)
+exit 1
+=== FIX, review6
+PASS R-106: an append keeps an owner preamble and an undated entry above the first date heading
+PASS R-107: two reclaimers of the same dead lock never run callbacks concurrently
+PASS PRB-SD-201: a crashed reclaimer and an aged legacy marker both permit recovery
+PASS PRB-SD-201: a reclaimer paused just before unlink keeps its claim
+PASS PRB-SD-201: a reclaimer that comes too late takes nothing and leaves no marker
+PASS PRB-SD-203: a following assignment must be joined to the gate by &&
+PASS PRB-SD-207: fixture git leaves the inherited repository HEAD alone
+PASS R-108: marker strings inside ordinary comments never remove an unrelated job
+PASS R-109: a report draft never writes through a symlink or hard link, nor over an owner-edited report
+PASS R-111: prefixed key variables and fine-grained GitHub tokens are redacted and fail V5
+PASS R-112: a manual worklog entry with a secret is refused before any write or print
+PASS SEC-08: a token cut by the 120-character subject limit is still fully masked
+PASS SEC-10: inline credentials with an unterminated quote, an embedded quote or $'...' are masked and fail V5
+PASS SEC-11: worklog list --json masks a quoted secret that JSON escaping would hide
+PASS SEC-12: a backgrounded or unknown Bash result shape is never success evidence
+PASS SEC-13: a gate after a status-changing or ;-joined command is not evidence
+PASS SEC-09/R-113: only an attributable exit status becomes gate evidence
+daily-report review-6 tests: pass=17 fail=0
+exit 0
+=== FIX, review5
+PASS R-85: signed HEAD with log.showSignature and hostile gpg programs runs no program
+PASS R-87: a failed crontab read aborts install and removal with zero writes
+PASS R-88: partial write plus ENOSPC during archive and worklog rewrites loses nothing; retry is exact
+PASS R-89: quoted secrets in a gate command never reach anything the hooks write
+PASS R-97: --dry-run and --remove --dry-run perform zero writes
+PASS R-98: only real invocations with a payload exit status, and only new commits, become evidence
+PASS R-99: V2 evidence is scoped to the entry's own project and day
+PASS R-100: a failed worklog write is repaired when the hook payload is redelivered
+PASS R-101: under contention with a live holder no mutating callback runs unlocked
+PASS R-102: archiving after a report moves only the reported entries
+PASS R-103: diagnostics and persisted hook data never print a credential
+daily-report review-5 tests: pass=11 fail=0
+exit 0
+=== FIX, allocation test
+PASS test-review6.sh test (exit=1, no writes after failure)
+PASS test-review6.sh identity (exit=1, no writes after failure)
+PASS test-review6.sh home (exit=1, no writes after failure)
+PASS test-setup-review5.sh test (exit=1, no writes after failure)
+PASS test-setup-review5.sh identity (exit=1, no writes after failure)
+PASS test-setup-review5.sh home (exit=1, no writes after failure)
+PASS test-agent-setup.sh test (exit=1, no writes after failure)
+PASS test-agent-setup.sh identity (exit=1, no writes after failure)
+exit 0
+syntax ok test-review6
+syntax ok test-setup-review5
+syntax ok test-agent-setup
+syntax ok test-setup-temp-failure
+=== assignment before the gate, base then fix
+true "NODE_ENV=test; pnpm test"
+true "NODE_ENV=test\npnpm test"
+true "X=1 && pnpm test"
+false "X=1 || pnpm test"
+true "cd a; X=1; pnpm test"
+--
+true "NODE_ENV=test; pnpm test"
+true "NODE_ENV=test\npnpm test"
+true "X=1 && pnpm test"
+false "X=1 || pnpm test"
+true "cd a; X=1; pnpm test"
+=== PRB-SD-207 in the .mjs test: a copy with the old helper. The one changed line:
+- const childEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
++ const childEnv = () => ({ ...process.env });
+FAIL PRB-SD-207: fixture git leaves the inherited repository HEAD alone
+      Error: the throwaway inherited repository HEAD moved
+=== PRB-SD-210: test-hooks.sh with GIT_DIR naming another throwaway clone, before and after the owner patch
+hook tests: 207 passed, 0 failed
+before: HEAD of the other clone MOVED
+owner patch applies
+hook tests: 207 passed, 0 failed
+after: HEAD of the other clone did not move
+=== test-unattended.sh of the fix, with GIT_DIR naming the other clone
+exit 0
+SUMMARY steps=121 pass=121 fail=0
+HEAD of the other clone did not move
