@@ -20,7 +20,7 @@
       "effort": "M",
       "check": "Links, secrets, `git check-ignore .scratch/notes`",
       "done": "No line in unprotected files disagrees with the new rules",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T0.2",
@@ -34,7 +34,7 @@
       "effort": "H",
       "check": "Applied on `f37f0e4` in a test clone; `test-hooks.sh`; the block itself against a stand-in for GitHub",
       "done": "All hook tests pass; two reviewers; the block stops at the first error, deletes and merges nothing",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T0.3",
@@ -67,7 +67,7 @@
       "effort": "M",
       "check": "`node --test` on both",
       "done": "One must-fail test per script",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T0.5",
@@ -90,7 +90,7 @@
       "effort": "M",
       "check": "SHA-256 of every generated product file before and after",
       "done": "Hashes identical",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T0.6",
@@ -124,7 +124,7 @@
       "effort": "M",
       "check": "Runs on 2 cards; an unknown card fails",
       "done": "A sheet of the 11 templates and 20 page components; I look at it and add what the code reading missed",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T0.8",
@@ -148,7 +148,7 @@
       "effort": "M",
       "check": "Links; search for \"pull request 28\", \"#28\", \"BLK-002\" as open",
       "done": "No active text sends you to an old block",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T0.9",
