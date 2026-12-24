@@ -72,6 +72,8 @@ Priority is **not** status: a P0 skill can be `PLANNED`; a P3 skill can be fully
 | P2 — Capability | 3D, WebRTC, GraphQL, AI/RAG, payments, commerce… | On demand: enabled with the capability or pack |
 | P3 — Experimental | Unproven technology | Isolated; never a production dependency without evaluation |
 
+**Load limit (CR-046).** At most 12 skills are visible to a host at the same time. One task loads one to three of them. Every other skill is called by its name. The limit is about loading; it removes no entry from this catalog.
+
 ## 1.4 Canonical skill record (schema `agent-kit/schemas/skill-registry.schema.json`)
 
 ```yaml
@@ -637,6 +639,18 @@ Relevance: **Conditional** · 11 skills
 | `claude-design-artifact-workflow` | E | Claude Design artifacts in Claude, export ZIP, manifest and archival | P0 | Standalone Claude Design closes 14 Dec 2026; workflow changed |
 | `angular-aria-headless-components` | F | `@angular/aria` headless directives for accessible custom components | P1 | Angular Aria became stable in Angular 22 |
 | `market-profile-research` | K | Dated, sourced legal/tax/payment research per market with UNVERIFIED markers | P1 | Market profiles eg/sa/ae/eu/uk are in 1.0 (D11) |
+| `test-impact-selection` | L | Which checks a change needs, from the files that it touches | P1 | Rule 4 of CR-046: related tests, not all tests |
+| `review-findings-triage` | L | Reproduce a finding, then fix it, send it to the backlog or close it | P1 | Rule 5 of CR-046: one fix pass, blockers only |
+| `ak-core-skill-harvest` | A | Turn a method that worked twice into a skill or a rule | P2 | Work in projects should improve the next one (CR-046) |
+| `ak-core-speed-audit` | A | Measure where the time of a batch went and remove the largest cost | P2 | The process had become slower than the work (CR-046) |
+
+Proposed workflow skills (not part of the 36 of Part 3; `PROPOSED`, CR-046):
+
+| ID | State | Responsibility | Reason |
+|---|---|---|---|
+| `ak-run-waves` | any | Runs a task graph in waves: ready tasks in parallel, one owner per file, one integrator | Rule 7 of CR-046 |
+| `ak-slice` | BACKEND_BUILD, FRONTEND_BUILD | Builds one thin working slice, then one hardening pass, then stops | Rule 3 of CR-046 |
+| `ak-prototype` | design track, demos | Shows a clickable page with mock data from existing components, before production code | The owner and the client decide from what they see |
 
 ---
 
