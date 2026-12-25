@@ -1,6 +1,6 @@
 /* ── Filters ── */
 .ak-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
-.ak-filterbar__chips { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); align-items: center; min-inline-size: 0; } /* round 1 (D-10, DD-03) */
+.ak-filterbar__chips { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); align-items: center; min-inline-size: 0; }
 .ak-filterpanel { inline-size: min(var(--size-popover), 100%); }
 .ak-filterpanel .ak-fieldset { gap: var(--space-2); }
 

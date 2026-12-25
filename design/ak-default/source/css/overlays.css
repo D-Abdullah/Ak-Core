@@ -13,7 +13,7 @@
 /* 1.0.1: the ring of a scrolling body that is a tab stop is inside, because .ak-dialog, .ak-sidepanel and .ak-drawer clip it outside. An outline and not an inset shadow: scrollbar and content cover the shadow. Forced colours keep the offset */
 :is(.ak-dialog__body, .ak-sidepanel__body, .ak-drawer__body):focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
 .ak-dialog__footer { display: flex; justify-content: flex-end; gap: var(--space-inline-md); padding: var(--space-inset-md) var(--space-inset-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); background: var(--color-bg-surface); }
-@media (prefers-reduced-motion: no-preference) { .ak-dialog[open] { animation: ak-dialog-in var(--motion-duration-overlay) var(--motion-easing-enter); } } /* round 1 (D-10, P2-04): no entrance movement under reduced motion */
+@media (prefers-reduced-motion: no-preference) { .ak-dialog[open] { animation: ak-dialog-in var(--motion-duration-overlay) var(--motion-easing-enter); } } /* no entrance movement under reduced motion */
 @keyframes ak-dialog-in { from { opacity: var(--opacity-0); transform: translateY(var(--space-8)); } }
 @media (max-width: {bp-md-down}) { .ak-dialog { inline-size: calc(100% - var(--space-16)); } .ak-dialog__header { padding: var(--space-inset-md) var(--space-inset-md) var(--space-stack-sm); } .ak-dialog__body { padding-inline: var(--space-inset-md); } .ak-dialog__footer { flex-direction: column-reverse; } .ak-dialog__footer > .ak-btn { inline-size: 100%; } }
 
@@ -23,13 +23,13 @@
   padding-block: var(--space-inset-sm); padding-inline: var(--space-inset-md) var(--space-inset-sm); background: var(--color-bg-overlay); color: var(--color-text-primary);
   border: var(--border-width-default) solid var(--color-border-overlay); border-inline-start: var(--border-width-strong) solid var(--toast-accent);
   border-radius: var(--radius-card); box-shadow: var(--elevation-overlay); }
-@media (prefers-reduced-motion: no-preference) { .ak-toast { animation: ak-toast-in var(--motion-duration-enter) var(--motion-easing-enter); } } /* round 1 (D-10, P2-04) */
+@media (prefers-reduced-motion: no-preference) { .ak-toast { animation: ak-toast-in var(--motion-duration-enter) var(--motion-easing-enter); } }
 .ak-toast > .ak-icon { color: var(--toast-accent); margin-block-start: var(--space-8); }
 .ak-toast__body { display: grid; gap: var(--space-2); padding-block: var(--space-4); min-inline-size: 0; overflow-wrap: anywhere; }
 .ak-toast__body p { margin: 0; }
 .ak-toast__body p + p { color: var(--color-text-secondary); }
 .ak-toast__actions { display: flex; gap: var(--space-inline-xs); align-items: center; }
-@media (max-width: {bp-sm-down}) { .ak-toast__actions:has(> .ak-btn) { grid-column: 2 / -1; flex-wrap: wrap; } } /* round 1 (D-10, DD-02): on phones a text action moves under the message instead of squeezing it */
+@media (max-width: {bp-sm-down}) { .ak-toast__actions:has(> .ak-btn) { grid-column: 2 / -1; flex-wrap: wrap; } } /* on phones a text action moves under the message instead of squeezing it */
 .ak-toast[data-tone="success"] { --toast-accent: var(--color-feedback-success-icon); }
 .ak-toast[data-tone="warning"] { --toast-accent: var(--color-feedback-warning-icon); }
 .ak-toast[data-tone="danger"] { --toast-accent: var(--color-feedback-danger-icon); }

@@ -139,13 +139,20 @@ const varNames = (v: string): string[] | null => { const m = /^var\(\s*--([\w-]+
 // a selector that can only match a disabled control or something inside of one: true for every entry of the list and of every :is() and :where()
 // (a :has() says something about another element, so what is inside of it does not count; the label or frame around a native control is the exception, by name)
 const AROUND_CONTROL = /(?:^|\s)(?:\.ak-control|\.ak-check|\.ak-segmented > label)$/, SEAM = '\u0001'; // SEAM: where an entry of :is() was put in; a space there would read as a descendant
+// The frame is quiet only for the field that it frames: the argument names input, select or textarea, not any child (a stepper has buttons beside its
+// field, and one is disabled at the maximum). .ak-control can hold several fields, so it also needs the guard that none of them is enabled
+const NAMES = String.raw`\(\s*(?:input|select|textarea)(?:\s*,\s*(?:input|select|textarea))*\s*\)`;
+const FIELD_CHILD = new RegExp(String.raw`^\s*>\s*(?:(?:input|select|textarea)(?![\w-])[^\s>+~]*|:disabled[^\s>+~]*:(?:where|is)${NAMES}[^\s>+~]*)\s*$`);
+const NO_ENABLED_FIELD = new RegExp(String.raw`:not\(\s*:has\(\s*:enabled(?:\s*\)|:(?:where|is)${NAMES}\s*\))`);
 export function onlyDisabled(selector: string): boolean {
+  let guarded = false; // whether the list entry that is being opened has the guard
+  const framed = (start: string, arg: string) => AROUND_CONTROL.test(start) && FIELD_CHILD.test(arg) && (guarded || !/\.ak-control$/.test(start));
   const end = (s: string, i: number) => { let d = 0; for (; i < s.length; i++) { if (s[i] === '(') d++; if (s[i] === ')' && --d === 0) break; } return i; };
   const open = (s: string): string[] => { const m = /:(not|is|where|has)\(/.exec(s); if (!m) return [s]; const from = m.index + m[0].length, to = end(s, from - 1), rest = s.slice(to + 1), start = s.slice(0, m.index);
     const subject = (r: string): boolean => /\([^()]*\)/.test(r) ? subject(r.replace(/\([^()]*\)/g, '')) : !/[\s>+~]/.test(r); // nothing follows: the rule paints the element that has the :has()
-    if (m[1] === 'has' && !(AROUND_CONTROL.test(start.replaceAll(SEAM, '')) && /^\s*>/.test(s.slice(from, to)) && subject(rest))) return open(start + rest);
+    if (m[1] === 'has' && !(framed(start.replaceAll(SEAM, ''), s.slice(from, to)) && subject(rest))) return open(start + rest);
     return m[1] === 'not' ? open(start + rest) : splitComma(s.slice(from, to)).flatMap((x) => open(`${start}${SEAM}${x.trim()}${SEAM}${rest}`)); };
-  return splitComma(selector).flatMap(open).every((x) => /:disabled(?![\w-])|\[disabled\]|\[data-disabled\]|\[aria-disabled=["']?true["']?\]/.test(x.split(/\s*[+~](?!=)\s*/).at(-1)!));
+  return splitComma(selector).flatMap((entry) => { guarded = NO_ENABLED_FIELD.test(entry); return open(entry); }).every((x) => /:disabled(?![\w-])|\[disabled\]|\[data-disabled\]|\[aria-disabled=["']?true["']?\]/.test(x.split(/\s*[+~](?!=)\s*/).at(-1)!));
 }
 export function cssPairProblems(css: string, prims: Prims = PRIMS, tag = '', comp: Record<string, readonly unknown[]> = COMP): string[] {
   type Alt = { name: string; rule: number }; // rule = the rule that gives a local variable this value, -1 = named in the declaration itself

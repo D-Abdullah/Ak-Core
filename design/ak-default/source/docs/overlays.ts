@@ -1,7 +1,7 @@
 // AK Default — card guidelines, family "overlays". Merged by ../docs.ts. FC: forced-colours text of a card that differs from FC_DEFAULT.
 import type { Doc } from '../docs.ts';
 export const FC: Record<string, string> = {
-  CommandPalette: 'The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).',
+  CommandPalette: 'The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped.',
   ActionSheet: 'The focus outline is drawn inside each item because the sheet groups clip their overflow.',
   Toast: 'The tone stripe becomes a system border; the tone is also given by the icon and the words.',
 };
@@ -54,7 +54,7 @@ export const DOCS: Record<string, Doc> = {
     dos: ['Put the record id above the title.'], donts: ['Drawer from a drawer.'], cls: ['.ak-sidepanel'],
   },
   ConsentBanner: {
-    what: 'Cookie and tracking consent. Baseline: the privacy law of each market the product serves, chosen per product (DS-37); GDPR wording when EU visitors are targeted. Copy is a template — legal review per product.', use: 'Public Web before any non-essential cookie runs.', avoid: 'Admin/APP internal tools without tracking.',
+    what: 'Cookie and tracking consent. Baseline: the privacy law of each market the product serves, chosen per product; GDPR wording when EU visitors are targeted. Copy is a template — legal review per product.', use: 'Public Web before any non-essential cookie runs.', avoid: 'Admin/APP internal tools without tracking.',
     variants: [['first visit', 'Reject and Accept equally prominent + Manage.'], ['settings', 'Per-purpose switches, all off by default; Necessary always on.']],
     props: [['role="region"', 'banner', 'Not modal; the page stays usable.'], ['consent record', 'version, time, choices', 'Stored server-side for audits.']],
     states: [['changed later', 'Footer link "Privacy settings" reopens settings.'], ['saved', 'Banner closes; nothing loads before consent.']],

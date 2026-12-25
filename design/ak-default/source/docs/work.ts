@@ -3,7 +3,7 @@ import type { Doc } from '../docs.ts';
 export const FC: Record<string, string> = {};
 export const DOCS: Record<string, Doc> = {
   AssistantChat: {
-    what: 'Conversation with an AI assistant (DS-38): labelled as AI, sources on factual answers, copy and feedback, stop generating, suggestions, and a clear statement that it never submits or pays without confirmation.', use: 'Help, search across records, drafting.', avoid: 'Replacing forms for critical transactions.',
+    what: 'Conversation with an AI assistant: labelled as AI, sources on factual answers, copy and feedback, stop generating, suggestions, and a clear statement that it never submits or pays without confirmation.', use: 'Help, search across records, drafting.', avoid: 'Replacing forms for critical transactions.',
     variants: [['conversation', 'User bubbles inline-end, assistant inline-start.'], ['writing', 'Typing dots (static under reduced motion) + Stop.']],
     props: [['role="log" aria-live="polite"', 'message list', 'New messages announced once complete.'], ['sources list', 'links', 'Every factual answer.'], ['aria-pressed', 'feedback buttons', '']],
     states: [['writing', 'aria-busy on the message.'], ['error', 'Inline message with Retry; draft kept.'], ['action proposal', 'Needs explicit confirm button.']],
