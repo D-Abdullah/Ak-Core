@@ -155,6 +155,19 @@ export function loadPlan(root) {
   return plan;
 }
 
+/** The roles the project uses, from the `roles:` line of MASTER-PLAN.md; empty when it names none. */
+export const rolesOf = (plan) => listOf(plan.master?.match(/^roles:[ \t]*(.*)$/m)?.[1]);
+
+/** The part pages of a feature. */
+export const partsOf = (plan, f) => plan.files.filter((x) => x.startsWith(`${path.posix.dirname(f.file)}/parts/`));
+
+/** Whether a task says how to check it: a command in backticks, or a code block that is not empty. */
+export function hasCommand(task) {
+  const lines = section(task.text, 'Check') ?? [];
+  const plain = withoutFences(lines);
+  return plain.some((l) => /`[^`]+`/.test(l)) || lines.some((l, i) => !plain[i] && !/^\s*(`{3}|~{3})/.test(l));
+}
+
 /** The rows of a feature's "What must be finished" table as `[part, cell]`. */
 export function featureRows(feature) {
   return (section(feature.text, 'What must be finished') ?? []).filter((l) => l.startsWith('|'))
@@ -227,28 +240,4 @@ export function orderFindings(plan) {
     }
   }
   return out;
-}
-
-/** What stops a phase from being started, in plain words; empty means READY. */
-export function phaseGaps(plan, phase) {
-  const tasks = plan.tasks.filter((t) => t.phase === phase.id);
-  const gaps = [];
-  if (!plan.approved) gaps.push('the owner has not approved the master plan');
-  if (!tasks.length) gaps.push('the phase has no task yet');
-  for (const t of tasks) {
-    const empty = TASK_SECTIONS.filter((s) => s !== 'Result' && !section(t.text, s)?.length);
-    for (const k of ['role', 'owner']) if (!t.head[k]) empty.push(k);
-    if (empty.length) gaps.push(`${t.id} is not complete: ${empty.join(', ')}`);
-    for (const n of t.needs) {
-      const other = plan.tasks.find((o) => o.id === n);
-      if (other && other.phase !== phase.id && other.status !== 'done') gaps.push(`${t.id} waits for ${n}, which is not done`);
-    }
-  }
-  for (const f of plan.features.filter((f) => tasks.some((t) => t.head.feature === f.id))) {
-    if (featureRows(f).some((r) => !r[1])) gaps.push(`${f.id} is not planned completely`);
-  }
-  const mine = new Set(tasks.map((t) => t.id));
-  for (const o of orderFindings(plan)) if (o.tasks.some((id) => mine.has(id))) gaps.push(`${o.tasks.find((id) => mine.has(id))}: ${o.message}`);
-  for (const q of plan.decisions.open) if (q.at === phase.id || q.at === 'all') gaps.push(`open question: ${q.question}`);
-  return gaps;
 }
