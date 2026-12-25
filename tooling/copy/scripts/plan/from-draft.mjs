@@ -12,12 +12,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Usage, listFiles, parseArgs, run, slugOf } from '../docs/lib.mjs';
+import { Usage, listFiles, parseArgs, run, slugOf, withoutFences } from '../docs/lib.mjs';
 import { PLAN, decisionsOf, exists, hash, read } from './model.mjs';
 import { findings } from './check.mjs';
 
 const NEW = fileURLToPath(new URL('../docs/new.mjs', import.meta.url));
-const ITEM = /^(#{2,4}) (Round|Phase|Task|Feature) ([A-Z]+\d+) (.+?)\s*$/;
+const ITEM = /^(#{2,4}) (Round|Phase|Task|Feature) ([A-Z]+[-_.]?\d+) (.+?)\s*$/;
+// A heading that names an item. One that is not exactly an item would be swallowed into the item above it.
+const NAMES_ITEM = /^\s{0,3}#{1,6}\s*(round|phase|task|feature)(?![a-z])/i;
 const LEVEL = { round: 2, phase: 3, task: 4, feature: 2 };
 
 /** Splits a draft into its items; the text above the first one belongs to the master plan. */
@@ -27,19 +29,27 @@ function parse(draft) {
   let round = null;
   let phase = null;
   let current = null;
-  for (const line of draft.split('\n')) {
-    const m = line.match(ITEM);
-    if (m && m[1].length === LEVEL[m[2].toLowerCase()]) {
+  const lines = draft.split('\n');
+  // Lines of code blocks are examples, not headings.
+  const plain = withoutFences(lines);
+  const bad = [];
+  let orphan = null;
+  for (const [i, line] of lines.entries()) {
+    const m = plain[i].match(ITEM);
+    const sound = m && m[1].length === LEVEL[m[2].toLowerCase()];
+    if (!sound && NAMES_ITEM.test(plain[i])) bad.push(`line ${i + 1}: not an item heading: ${line.trim()}`);
+    if (sound) {
       const [, , word, id, title] = m;
       const kind = word.toLowerCase();
       current = { kind, id, title, body: [], parent: kind === 'phase' ? round : phase };
       if (kind === 'round') { round = id; phase = null; }
       if (kind === 'phase') phase = id;
-      if ((kind === 'phase' || kind === 'task') && !current.parent) throw new Usage(`${id} stands before its ${kind === 'phase' ? 'round' : 'phase'}`);
+      if ((kind === 'phase' || kind === 'task') && !current.parent) orphan ??= `${id} stands before its ${kind === 'phase' ? 'round' : 'phase'}`;
       items.push(current);
     } else (current ? current.body : intro).push(line);
   }
-  return { items, intro };
+  if (orphan && !bad.length) throw new Usage(orphan);
+  return { items, intro, bad };
 }
 
 /** Draft headings inside an item become the `##` headings of its own file. */
@@ -99,7 +109,12 @@ run((argv) => {
     console.error(`missing approval: the owner adds this line to ${decisions}, with the date:\n- approved: ${what} · by: owner · date: YYYY-MM-DD\nNothing was written.`);
     return 1;
   }
-  const { items, intro } = parse(draft);
+  const { items, intro, bad: wrong } = parse(draft);
+  if (wrong.length) {
+    for (const w of wrong) console.error(w);
+    console.error('Write items as "## Round R1 title", "### Phase P01 title", "#### Task T001 title" or "## Feature F001 title". Nothing was written.');
+    return 1;
+  }
   if (!items.length) throw new Usage('the draft holds no round, phase, task or feature');
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-'));
   try {

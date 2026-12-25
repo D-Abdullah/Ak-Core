@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checks the master plan: IDs, missing parts, tasks that wait in a circle, features without a task, built
-// pages changed by hand and approvals. It reads only. It cannot prove who typed an approval line; on a
+// Checks the master plan: IDs, missing parts, tasks that wait in a circle, features without a task,
+// requirements without a feature, pages on mock data, second plans, built pages and approvals. It reads only. It cannot prove who typed an approval line; on a
 // working branch, --base refuses any new one.
 // Usage (from the project root): node scripts/plan/check.mjs [--root <dir>] [--base <git ref>] [--current]
 //   --base     also refuses built pages and approvals that differ from that ref
@@ -9,9 +9,10 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Usage, parseArgs, run } from '../docs/lib.mjs';
-import { FEATURE_PARTS, PLAN, ROLES, STATUSES, TASK_SECTIONS, decisionsOf, exists, featureRows, hash, listOf, loadPlan, read, section } from './model.mjs';
-import { BLOCK, builtPages, isWholePage, rendered } from './pages.mjs';
+import { Usage, localLinks, parseArgs, run } from '../docs/lib.mjs';
+import { FEATURE_PARTS, PLAN, ROLES, STATUSES, TASK_SECTIONS, decisionsOf, exists, featureRows, hash, listOf, loadPlan, orderFindings, read, section, taskIdsIn } from './model.mjs';
+import { BLOCK, builtPages, isWholePage, partsOf, rendered } from './pages.mjs';
+import { bareFeatures, calledDone, mockPages, quietRoles, secondPlans, uncovered } from './gaps.mjs';
 
 const ROUND_SECTIONS = ['Features', 'Phases'];
 const PHASE_SECTIONS = ['Goal', 'What can be seen when it ends', 'Waves', 'Done when'];
@@ -26,7 +27,7 @@ function checkIds(plan, report) {
 
 function checkParts(plan, report) {
   for (const file of plan.missing) report(file, 'missing part: the folder has no README.md');
-  for (const file of plan.strays) report(file, 'a task file belongs in a phase folder of a round');
+  for (const file of plan.unknown) report(file, 'not recognised as a part of the plan: a task is a file or folder of a phase folder, named by its ID');
   for (const [list, names] of [[plan.rounds, ROUND_SECTIONS], [plan.phases, PHASE_SECTIONS]]) {
     for (const x of list) if (x.text) for (const n of names) if (section(x.text, n) === null) report(x.file, `missing part: ## ${n}`);
   }
@@ -34,7 +35,12 @@ function checkParts(plan, report) {
   for (const r of roles) if (!ROLES.includes(r)) report(`${PLAN}/MASTER-PLAN.md`, `unknown role ${r}`);
   for (const t of plan.tasks) {
     for (const k of ['status', 'wave', 'role']) if (!t.head[k]) report(t.file, `missing part: ${k} in the head`);
-    for (const n of TASK_SECTIONS) if (section(t.text, n) === null) report(t.file, `missing part: ## ${n}`);
+    for (const n of TASK_SECTIONS) {
+      const lines = section(t.text, n);
+      if (lines === null) report(t.file, `missing part: ## ${n}`);
+      // Result is written at the end of the work, so it may wait.
+      else if (!lines.length && n !== 'Result') report(t.file, `empty part: ## ${n}`);
+    }
     if (t.status && !STATUSES.includes(t.status)) report(t.file, `status is one of ${STATUSES.join(', ')}`);
     if (t.head.wave && !/^W\d{2}$/.test(t.head.wave)) report(t.file, 'wave is W and two digits');
     if (t.head.role && !(roles.length ? roles : ROLES).includes(t.head.role)) report(t.file, `${t.head.role} is not a role of this project`);
@@ -43,62 +49,48 @@ function checkParts(plan, report) {
   }
 }
 
-/** Roles that a project uses and that a round with tasks has not planned. A note, not a finding. */
-export function quietRoles(plan) {
-  const roles = listOf(plan.master?.match(/^roles:\s*(.*)$/m)?.[1]);
-  return plan.rounds.flatMap((r) => {
-    const tasks = plan.tasks.filter((t) => t.round === r.id);
-    return tasks.length ? roles.filter((role) => !tasks.some((t) => t.head.role === role)).map((role) => `${r.id} has no task for the role ${role}`) : [];
-  });
+function checkOrder(plan, report) {
+  for (const o of orderFindings(plan)) report(o.file, o.message);
 }
 
-function checkOrder(plan, report) {
-  const tasks = new Map(plan.tasks.map((t) => [t.id, t]));
-  const state = new Map();
-  const stack = [];
-  const visit = (t) => {
-    if (state.get(t.id) === 'seen') return;
-    if (state.get(t.id) === 'open') {
-      report(t.file, `circle: ${[...stack.slice(stack.indexOf(t.id)), t.id].join(' waits for ')}`);
-      return;
-    }
-    state.set(t.id, 'open');
-    stack.push(t.id);
-    for (const n of t.needs) if (tasks.has(n)) visit(tasks.get(n));
-    stack.pop();
-    state.set(t.id, 'seen');
-  };
+/** The rules of the work itself: who has a task, on which branch, what came out of it. */
+function checkWork(plan, report) {
+  const roles = listOf(plan.master?.match(/^roles:\s*(.*)$/m)?.[1]);
   for (const t of plan.tasks) {
-    for (const n of t.needs) {
-      const other = tasks.get(n);
-      if (!other) report(t.file, `needs ${n}, which does not exist`);
-      else if (other.phase === t.phase && other.head.wave >= t.head.wave) report(t.file, `needs ${n}, which is not in an earlier wave`);
+    for (const r of listOf(t.head.helpers)) if (!(roles.length ? roles : ROLES).includes(r)) report(t.file, `${r} is not a role of this project`);
+    if (t.status === 'running' && !t.head.branch) report(t.file, 'missing part: a running task names its branch in the head');
+    if (t.status === 'done' && !section(t.text, 'Result')?.length) report(t.file, `${t.id} is done but ## Result is empty`);
+    const phase = plan.phases.find((p) => p.id === t.phase);
+    if (t.head.wave && phase?.text && !(section(phase.text, 'Waves') ?? []).some((l) => l.includes(t.head.wave))) {
+      report(t.file, `wave ${t.head.wave} is not named under Waves in ${phase.file}`);
     }
-    visit(t);
   }
-  const files = new Map();
-  for (const t of plan.tasks) {
-    for (const line of section(t.text, 'Files') ?? []) {
-      for (const [, f] of line.matchAll(/`([^`]+)`/g)) {
-        const key = `${t.phase} ${t.head.wave} ${f}`;
-        if (files.has(key) && files.get(key) !== t.id) report(t.file, `${f} is also a file of ${files.get(key)} in the same wave`);
-        files.set(key, t.id);
-      }
+}
+
+function checkGaps(plan, report) {
+  for (const [id, file] of uncovered(plan)) report(file, `${id}: no feature covers this requirement`);
+  for (const file of mockPages(plan)) if (calledDone(plan, file)) report(file, 'still on mock data, but its work is done');
+  for (const file of secondPlans(plan)) report(file, `a second plan: the only plan is ${PLAN}/, so move it there or to .scratch/`);
+  for (const f of plan.features) {
+    for (const file of partsOf(plan, f)) {
+      const role = path.posix.basename(file, '.md');
+      const mine = plan.tasks.filter((t) => t.head.feature === f.id && t.head.role === role);
+      if (!mine.length) report(file, `no test command: the feature has no task for ${role}`);
+      for (const t of mine) if (!(section(t.text, 'Check') ?? []).some((l) => /`[^`]+`/.test(l))) report(file, `${t.id} has no test command: write it in backticks under its ## Check`);
     }
   }
 }
 
 function checkFeatures(plan, report) {
+  const bare = bareFeatures(plan);
   for (const f of plan.features) {
     const mine = plan.tasks.filter((t) => t.head.feature === f.id);
-    // A feature of a later round may wait while that round has no task file at all.
-    const later = f.head.round && plan.rounds.some((r) => r.id === f.head.round) && !plan.tasks.some((t) => t.round === f.head.round);
-    if (!mine.length && !later) report(f.file, `feature without a task: ${f.id}`);
+    if (bare.includes(f)) report(f.file, `feature without a task: ${f.id}`);
     const rows = featureRows(f);
     for (const part of FEATURE_PARTS) if (!rows.some((r) => r[0] === part)) report(f.file, `missing part: the row "${part}"`);
     if (!mine.length) continue;
     for (const [part, cell] of rows) {
-      const ids = cell.match(/\bT\d+\b/g) ?? [];
+      const ids = taskIdsIn(plan, cell);
       if (/^not needed/i.test(cell)) {
         if (!/^not needed\W+\w/i.test(cell)) report(f.file, `${part}: say why it is not needed`);
       } else if (!ids.length) report(f.file, `missing part: "${part}" names no task and does not say "not needed"`);
@@ -122,6 +114,21 @@ function checkApprovals(plan, report) {
   for (const t of plan.tasks) if (['running', 'done'].includes(t.status)) report(t.file, `missing approval: ${t.id} is ${t.status} but the owner has not approved MASTER-PLAN`);
 }
 
+/** The pages that the built blocks link to. A page that was built once must keep its block. */
+function linkedPages(plan) {
+  const out = new Set();
+  let any = false;
+  for (const file of plan.files.filter((f) => f.endsWith('.md'))) {
+    for (const [, , body] of read(plan.root, file).matchAll(BLOCK)) {
+      any = true;
+      for (const l of localLinks(file, body.split('\n'))) out.add(l.file);
+    }
+  }
+  // Nothing links to the three index pages, so one built block anywhere shows that they were built.
+  if (any) for (const f of ['README.md', 'features/README.md', 'roles/README.md']) out.add(`${PLAN}/${f}`);
+  return out;
+}
+
 function checkBuilt(plan, report, current) {
   for (const file of plan.files.filter((f) => f.endsWith('.md'))) {
     const text = read(plan.root, file);
@@ -131,8 +138,13 @@ function checkBuilt(plan, report, current) {
     if (marks !== blocks.length * 2) report(file, 'built page changed by hand: a marker is damaged');
     if (isWholePage(file) && text.replace(BLOCK, '').trim()) report(file, 'built page changed by hand: it holds only what the script writes');
   }
+  const pages = builtPages(plan);
+  const linked = linkedPages(plan);
+  for (const file of pages.keys()) {
+    if (linked.has(file) && !(exists(plan.root, file) && read(plan.root, file).match(BLOCK))) report(file, 'built page changed by hand: its built block is gone');
+  }
   if (!current) return;
-  for (const [file, page] of builtPages(plan)) {
+  for (const [file, page] of pages) {
     if (!exists(plan.root, file) || read(plan.root, file) !== rendered(plan.root, file, page)) report(file, 'out of date: run scripts/plan/build.mjs');
   }
 }
@@ -145,6 +157,14 @@ function checkBase(plan, base, report) {
   if (git('rev-parse', '--verify', '--quiet', `${base}^{commit}`).status !== 0) throw new Usage(`no such ref: ${base}`);
   const before = git('ls-tree', '-r', '-z', '--name-only', base, '--', PLAN).stdout.split('\0').filter((f) => f.endsWith('.md'));
   const blocks = (text) => (text.match(BLOCK) ?? []).join('');
+  const ids = new Set([...plan.rounds, ...plan.phases, ...plan.tasks, ...plan.features].map((x) => x.id));
+  // Only the places of items are read: a task may keep files of its own with numbers in their names.
+  const places = (parts) => (parts[0] === 'features' ? parts.slice(1, 2) : parts[0] === 'roles' ? [] : parts.slice(0, 3));
+  const had = before.flatMap((f) => places(f.slice(PLAN.length + 1).split('/'))).map((n) => n.match(/^[A-Za-z]+(?:[-_.]?\d+)+(?=[-_.])/)?.[0]).filter(Boolean);
+  for (const id of new Set(had)) {
+    // A custom ID may end before what looks like a number of the name, so a longer match still counts.
+    if (![...ids].some((x) => x === id || id.startsWith(`${x}-`))) report(PLAN, `the ID ${id} of ${base} is gone: an ID never changes and is never used again`);
+  }
   for (const file of new Set([...before, ...plan.files.filter((f) => f.endsWith('.md'))])) {
     const was = before.includes(file) ? git('show', `${base}:./${file}`).stdout : '';
     const is = exists(plan.root, file) ? read(plan.root, file) : '';
@@ -161,7 +181,7 @@ export function findings(root, { base, current } = {}) {
   const plan = loadPlan(root);
   const out = [];
   const report = (file, message) => out.push(`${file}: ${message}`);
-  for (const check of [checkIds, checkParts, checkOrder, checkFeatures, checkApprovals]) check(plan, report);
+  for (const check of [checkIds, checkParts, checkOrder, checkWork, checkFeatures, checkGaps, checkApprovals]) check(plan, report);
   checkBuilt(plan, report, current);
   if (base) checkBase(plan, base, report);
   return out;
@@ -174,7 +194,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!exists(opts.root, `${PLAN}/README.md`)) throw new Usage(`${PLAN}/README.md is missing: is ${opts.root} the project root?`);
     const out = findings(opts.root, opts);
     for (const f of out) console.error(f);
-    for (const note of quietRoles(loadPlan(opts.root))) console.log(`note: ${note}`);
+    const plan = loadPlan(opts.root);
+    for (const q of quietRoles(plan)) console.log(`note: ${q.round} has no task for the role ${q.role}`);
+    for (const file of mockPages(plan)) console.log(`note: ${file} is on mock data`);
     console.log(JSON.stringify({ findings: out.length }));
     return out.length ? 1 : 0;
   }, 'node scripts/plan/check.mjs [--root <dir>] [--base <ref>] [--current]');
