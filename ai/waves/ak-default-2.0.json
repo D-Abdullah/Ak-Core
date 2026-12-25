@@ -1006,7 +1006,7 @@
       "effort": "M",
       "check": "Must-fail tests: page on mock data, requirement without a feature, second plan file, part page without its test command",
       "done": "Nothing of point 27 is left; the names of open gaps stand in the built pages",
-      "status": "done"
+      "status": "joined"
     },
     {
       "id": "S5",
