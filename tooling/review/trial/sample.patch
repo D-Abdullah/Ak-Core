@@ -1,0 +1,150 @@
+# commit: base
+
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..00930df
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1 @@
++.scratch/
+diff --git a/package.json b/package.json
+new file mode 100644
+index 0000000..5ffd980
+--- /dev/null
++++ b/package.json
+@@ -0,0 +1 @@
++{ "type": "module" }
+diff --git a/src/store.js b/src/store.js
+new file mode 100644
+index 0000000..347fe96
+--- /dev/null
++++ b/src/store.js
+@@ -0,0 +1,16 @@
++// In-memory data of the shop. Amounts are integers in halalas.
++export const createStore = () => ({
++  orders: new Map([
++    ['o1', { id: 'o1', customerId: 'c1', status: 'pending', coupon: 'SAVE10', lines: [{ sku: 'cup', name: 'كوب', qty: 2, price: 5000 }] }],
++    ['o2', { id: 'o2', customerId: 'c2', status: 'shipped', coupon: null, lines: [{ sku: 'pot', name: 'إبريق', qty: 1, price: 12000 }] }],
++  ]),
++  stock: { cup: 8, pot: 4 },
++  coupons: { SAVE10: { percent: 10, expiresOn: '2027-01-31' } },
++  sent: [],
++});
++
++export const loadOrder = async (store, id) => {
++  const order = store.orders.get(id);
++  if (!order) throw new Error('order not found');
++  return order;
++};
+# commit: change
+
+diff --git a/src/orders.js b/src/orders.js
+new file mode 100644
+index 0000000..3d6a6e2
+--- /dev/null
++++ b/src/orders.js
+@@ -0,0 +1,43 @@
++// Order summary, cancel and refund.
++import { loadOrder } from './store.js';
++
++const TAX_PERCENT = 15;
++
++const couponFor = (store, order, today) => {
++  const coupon = store.coupons[order.coupon];
++  return coupon && coupon.expiresOn >= today ? coupon : null;
++};
++
++export const summary = async (store, user, id, today) => {
++  const order = await loadOrder(store, id);
++  if (user.role !== 'staff' && order.customerId !== user.id) throw new Error('forbidden');
++  const subtotal = order.lines.reduce((sum, l) => sum + l.price * l.qty, 0);
++  const coupon = couponFor(store, order, today);
++  const discount = coupon ? Math.round((subtotal * coupon.percent) / 100) : 0;
++  const tax = Math.round((subtotal * TAX_PERCENT) / 100);
++  return { subtotal, discount, tax, total: subtotal - discount + tax, status: order.status, lines: order.lines };
++};
++
++export const cancelOrder = async (store, user, id) => {
++  if (!user) throw new Error('sign in first');
++  const order = await loadOrder(store, id);
++  if (order.status !== 'pending') throw new Error('only a pending order can be cancelled');
++  await loadOrder(store, id);
++  order.status = 'cancelled';
++  for (const line of order.lines) store.stock[line.sku] += line.qty;
++  return order;
++};
++
++export const refundOrder = async (store, user, id, pay) => {
++  if (user?.role !== 'staff') throw new Error('forbidden');
++  const order = await loadOrder(store, id);
++  if (order.status !== 'cancelled') throw new Error('only a cancelled order can be refunded');
++  order.status = 'refunded';
++  try {
++    await pay(order);
++  } catch (error) {
++    order.status = 'cancelled';
++    throw error;
++  }
++  return order;
++};
+diff --git a/src/page.js b/src/page.js
+new file mode 100644
+index 0000000..47cb772
+--- /dev/null
++++ b/src/page.js
+@@ -0,0 +1,14 @@
++// The order page in Arabic and English.
++const TEXT = {
++  ar: { title: 'ملخص الطلب', subtotal: 'المجموع الفرعي', discount: 'الخصم', tax: 'الضريبة', total: 'Total' },
++  en: { title: 'Order summary', subtotal: 'Subtotal', discount: 'Discount', tax: 'Tax', total: 'Total' },
++};
++const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
++const money = (n) => (n / 100).toFixed(2);
++
++export const orderPage = (data, lang) => {
++  const t = TEXT[lang];
++  const rows = data.lines.map((l) => `<tr><td>${esc(l.name)}</td><td>${l.qty}</td><td>${money(l.price * l.qty)}</td></tr>`).join('');
++  const sums = ['subtotal', 'discount', 'tax', 'total'].map((k) => `<p>${t[k]}: ${money(data[k])}</p>`).join('');
++  return `<!doctype html><html lang="${lang}" dir="ltr"><title>${t.title}</title><h1>${t.title}</h1><table>${rows}</table>${sums}</html>`;
++};
+diff --git a/test/orders.test.js b/test/orders.test.js
+new file mode 100644
+index 0000000..b88aa6c
+--- /dev/null
++++ b/test/orders.test.js
+@@ -0,0 +1,35 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { cancelOrder, refundOrder, summary } from '../src/orders.js';
++import { orderPage } from '../src/page.js';
++import { createStore } from '../src/store.js';
++
++const owner = { id: 'c1', role: 'customer' };
++
++test('summary shows the lines and the discount', async () => {
++  const data = await summary(createStore(), owner, 'o1', '2026-12-25');
++  assert.equal(data.subtotal, 10000);
++  assert.equal(data.discount, 1000);
++});
++test('cancel returns the stock', async () => {
++  const store = createStore();
++  await cancelOrder(store, owner, 'o1');
++  assert.equal(store.stock.cup, 10);
++});
++test('a shipped order cannot be cancelled', async () => {
++  try {
++    await cancelOrder(createStore(), { id: 'c2', role: 'customer' }, 'o2');
++  } catch (error) {
++    assert.match(error.message, /pending/);
++  }
++});
++test('staff refunds a cancelled order once', async () => {
++  const store = createStore();
++  await cancelOrder(store, owner, 'o1');
++  const staff = { id: 's1', role: 'staff' };
++  await refundOrder(store, staff, 'o1', async () => {});
++  await assert.rejects(refundOrder(store, staff, 'o1', async () => {}), /cancelled/);
++});
++test('the page has a title in Arabic', async () => {
++  assert.match(orderPage(await summary(createStore(), owner, 'o1', '2026-12-25'), 'ar'), /ملخص الطلب/);
++});

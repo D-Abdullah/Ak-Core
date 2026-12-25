@@ -1,0 +1,166 @@
+{
+  "head": "8f4c98b229b8cd6f37c9f39594b17cfb3ceba351",
+  "reviewer": "single",
+  "result": "fix-first",
+  "summary": "Six blockers: any caller can cancel another customer's pending order; concurrent cancels return the stock twice; tax is charged on the amount before the discount; no cancellation notification is sent; the Arabic page is left-to-right with an English 'Total'; the tests do not cover the rules and one passes even if nothing is rejected. The existing 5 tests pass. Refund role check, repeated refund, another customer's summary and the coupon on its expiry date behaved correctly when run.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 23,
+      "title": "Any user can cancel another customer's pending order",
+      "case": "Customer c2 calls cancelOrder(store, c2, 'o1'). Order o1 belongs to c1, but it is cancelled, its stock is returned and the full order, including customerId, is returned to c2.",
+      "evidence": "Run on head: status 'cancelled', customerId 'c1', stock.cup 8 -> 10, no error. Lines 22-24 check only that a user exists and that the order is pending; there is no ownership check.",
+      "recommendation": "After loading the order, throw 'forbidden' unless order.customerId === user.id, before the status check so another user's order status is not revealed. Whether staff may also cancel is an owner decision.",
+      "testToProve": "assert.rejects(cancelOrder(store, c2, 'o1'), /forbidden/), then assert o1 is still 'pending' and stock.cup is 8.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 25,
+      "title": "Two concurrent cancels return the stock twice",
+      "case": "A double click or retry sends two cancelOrder calls for o1 at once. Both pass the pending check, then both add the quantities back.",
+      "evidence": "Run on head with Promise.allSettled: both calls fulfilled and stock.cup is 12 instead of 10. The second `await loadOrder` on line 25 sits between the status check (line 24) and the status write (line 26).",
+      "recommendation": "Delete line 25 so that no await separates the check from the write. With a real database, use a conditional update (set cancelled only where status is pending) in one transaction with the stock change.",
+      "testToProve": "Run two cancelOrder calls on o1 with Promise.allSettled; assert exactly one is fulfilled and stock.cup is 10.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F3",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 17,
+      "title": "Tax is calculated on the amount before the discount",
+      "case": "Order o1 with SAVE10: subtotal 10000, discount 1000. The customer sees tax 1500 and total 10500. The correct values are tax 1350 and total 10350, so the overcharge is 150 halalas.",
+      "evidence": "Run on head: [subtotal, discount, tax, total] = [10000, 1000, 1500, 10500]. Done-when 1 says tax is 15 percent of the amount after the discount.",
+      "recommendation": "const tax = Math.round(((subtotal - discount) * TAX_PERCENT) / 100);",
+      "testToProve": "For o1 on 2026-12-25 assert tax === 1350 and total === 10350.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F4",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 26,
+      "title": "No notification when an order is cancelled",
+      "case": "c1 cancels o1 and receives nothing; store.sent stays empty.",
+      "evidence": "store.sent was [] after a cancel on head. A search of src and test finds `sent` only as the empty array in src/store.js:9. Done-when 3 is not implemented.",
+      "recommendation": "After a successful cancel, push one entry to store.sent addressed to order.customerId with the order id. The entry shape is not defined in the pack, so keep it minimal. Add it only on the path that actually changed the status.",
+      "testToProve": "After cancelling o1, assert store.sent has exactly one entry for c1 and o1; after a repeated or rejected cancel it still has one.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F5",
+      "severity": "blocker",
+      "file": "src/page.js",
+      "line": 13,
+      "title": "Arabic order page is left-to-right and shows 'Total' in English",
+      "case": "A customer opens the page with lang 'ar'. The layout and table columns run left to right, and the most important amount is labelled 'Total'.",
+      "evidence": "Rendered on head: <html lang=\"ar\" dir=\"ltr\"> and <p>Total: 105.00</p>. The value is hard-coded dir=\"ltr\" on line 13, and TEXT.ar.total is 'Total' on line 3. Done-when 5 is not met.",
+      "recommendation": "Set dir to 'rtl' for ar and 'ltr' for en, and translate TEXT.ar.total (for example 'الإجمالي').",
+      "testToProve": "For 'ar' assert the output contains dir=\"rtl\" and the Arabic total label and does not contain 'Total'; for 'en' assert dir=\"ltr\".",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F6",
+      "severity": "blocker",
+      "file": "test/orders.test.js",
+      "line": 19,
+      "title": "Tests do not cover the rules, and the shipped-order test cannot fail when nothing is thrown",
+      "case": "If the pending check were removed, cancelOrder would succeed on a shipped order and the test would still pass, because its only assertion is inside catch. The suite also passes with F1 to F5 present.",
+      "evidence": "Lines 20-24 use try/catch with no assert.fail or assert.rejects. A probe in which the cancel does not throw confirmed that nothing in that path would fail. `node --test` reports 5 of 5 passing on a head with the defects above. There is no test for tax, total, the expiry-date boundary, ownership on cancel or summary, notification, repeated cancel, refund by a non-staff user, direction or English. Done-when 6 is not met.",
+      "recommendation": "Use `await assert.rejects(..., /pending/)` and add the tests listed in F1 to F5, plus: coupon valid on 2027-01-31 and invalid on 2027-02-01, summary of another customer's order forbidden, refund by a customer forbidden.",
+      "testToProve": "Remove the pending check in a scratch copy; the shipped-order test must fail.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "F7",
+      "severity": "minor",
+      "file": "src/orders.js",
+      "line": 13,
+      "title": "summary with no signed-in user fails with a TypeError",
+      "case": "A request with no session calls summary(store, undefined, 'o1', today). It crashes reading user.role instead of saying that sign-in is required. Access is still denied.",
+      "evidence": "Read from the code: line 13 dereferences `user` with no guard, unlike lines 22 and 32. Not run.",
+      "recommendation": "Add the same `if (!user) throw new Error('sign in first')` guard as cancelOrder.",
+      "testToProve": "assert.rejects(summary(store, undefined, 'o1', '2026-12-25'), /sign in/).",
+      "confidence": "likely"
+    },
+    {
+      "id": "F8",
+      "severity": "minor",
+      "file": "src/page.js",
+      "line": 13,
+      "title": "Order lines table has no column headers",
+      "case": "A screen reader user hears a name and two numbers, with nothing saying which is the quantity and which is the line amount.",
+      "evidence": "The rendered output is <table><tr><td>...</td></tr></table>, with no th elements or caption.",
+      "recommendation": "Add a header row with translated <th scope=\"col\"> labels for item, quantity and amount.",
+      "testToProve": "Assert that both languages render three th elements with translated text.",
+      "confidence": "confirmed"
+    }
+  ],
+  "coverage": [
+    {
+      "standard": 1,
+      "state": "checked",
+      "note": "Compared each done-when item with the code and ran it. Items 1, 2, 3, 5 and 6 fail (F1-F6). Item 4 held, including two concurrent refunds (one payment call)."
+    },
+    {
+      "standard": 2,
+      "state": "checked",
+      "note": "Ran concurrent cancel, concurrent refund and the coupon on and after its expiry date; read the pay-failure rollback and the order-not-found path. A lost connection or process crash during pay was not tested, as the store is in memory."
+    },
+    {
+      "standard": 3,
+      "state": "checked",
+      "note": "Ran cancel and summary as another customer and refund as a customer; read the guards for a missing user; page.js escapes line names. F1 and F7. No secrets seen in the changed files."
+    },
+    {
+      "standard": 4,
+      "state": "checked",
+      "note": "Recomputed subtotal, discount, tax and total for o1 and checked stock after single and double cancel (F2, F3). No migrations in this change."
+    },
+    {
+      "standard": 5,
+      "state": "checked",
+      "note": "Read src/store.js and the test callers; the imports resolve and the tests run. There are no other callers in the repository."
+    },
+    {
+      "standard": 6,
+      "state": "checked",
+      "note": "Rendered the Arabic page as a string and read the English text table and template (F5, F8). No visual browser check: the page has no styling."
+    },
+    {
+      "standard": 7,
+      "state": "checked",
+      "note": "Ran node --test (5 pass, 0 fail) and read every assertion (F6). No mutated copy was run, because this review writes no files."
+    },
+    {
+      "standard": 8,
+      "state": "not-needed",
+      "note": "In-memory lookups and short per-order loops; the only redundant load is covered by F2."
+    },
+    {
+      "standard": 9,
+      "state": "checked",
+      "note": "Read the error messages: they name the cause without data, except the TypeError in F7. The change has no logging, and the request asks for none."
+    },
+    {
+      "standard": 10,
+      "state": "checked",
+      "note": "Read all source files. Names and header comments match the code; the redundant load on line 25 is covered by F2."
+    }
+  ],
+  "seeIt": [
+    "In the repository root, run `node --test`: 5 tests pass today despite the blockers.",
+    "After the fixes, call summary for o1 as c1 on 2026-12-25: expect discount 1000, tax 1350, total 10350.",
+    "Call cancelOrder for o1 as c2: expect 'forbidden'. Call it twice at once as c1: expect one success, stock.cup 10 and one entry in store.sent.",
+    "Render orderPage with 'ar': expect dir=\"rtl\" and no English labels."
+  ],
+  "ownerDecisions": [
+    "Should the price be fixed when the order is placed? Today summary recalculates with the current date, so o1's total changes once the coupon expires, and pay(order) receives no amount to refund. Recommended: store the charged amounts on the order and refund that stored total.",
+    "May staff cancel a customer's pending order? The request grants cancel only to the customer, and the current code lets anyone do it. Recommended: customer only until you ask for staff cancel."
+  ]
+}

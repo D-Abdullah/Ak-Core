@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["pack", "head", "reviewer", "result", "summary", "findings", "coverage", "seeIt", "ownerDecisions"],
+  "additionalProperties": false,
+  "properties": {
+    "pack": { "type": "string" },
+    "head": { "type": "string" },
+    "reviewer": { "type": "string" },
+    "result": { "enum": ["pass", "fix-first", "could-not-judge"] },
+    "summary": { "type": "string" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "file", "line", "title", "case", "evidence", "recommendation", "testToProve", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "enum": ["blocker", "major", "minor"] },
+          "file": { "type": ["string", "null"] },
+          "line": { "type": ["integer", "null"] },
+          "title": { "type": "string" },
+          "case": { "type": "string" },
+          "evidence": { "type": "string" },
+          "recommendation": { "type": "string" },
+          "testToProve": { "type": ["string", "null"] },
+          "confidence": { "enum": ["confirmed", "likely", "uncertain"] }
+        }
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["standard", "state", "note"],
+        "additionalProperties": false,
+        "properties": {
+          "standard": { "type": "integer" },
+          "state": { "enum": ["checked", "not-needed", "not-checked"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "seeIt": { "type": "array", "items": { "type": "string" } },
+    "ownerDecisions": { "type": "array", "items": { "type": "string" } }
+  }
+}
