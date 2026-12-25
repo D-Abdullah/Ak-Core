@@ -1084,13 +1084,13 @@
       "title": "Debug kit: log format, error catalogue, trace and errors commands, local stack, device simulator (point 14)",
       "needs": ["T4.16"],
       "after": [],
-      "owns": ["tooling/copy/debug-kit/", "docs/standards/11-logs-and-traces.md"],
+      "owns": ["tooling/copy/debug-kit/", "docs/standards/11-logs-and-traces.md", "tooling/copy/skeleton/"],
       "by": ["C"],
       "risk": "N",
       "effort": "H",
       "check": "Four planted faults, one only in the browser; a fresh agent finds each from the traces",
       "done": "Standard of two pages at most, pinned stack, runbook template",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.18",
