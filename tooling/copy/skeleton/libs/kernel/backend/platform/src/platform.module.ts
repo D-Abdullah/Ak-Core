@@ -8,23 +8,29 @@ import { DataSource } from 'typeorm';
 import { HealthChecks, HealthController } from './health.js';
 import { SingleTenantResolver, TenantResolver } from './http.js';
 import { JobRegistry, JobRunner, JobSettings } from './jobs.js';
+import { buildRegistry, RuntimeSettings } from './runtime-settings.js';
+import type { SettingDefinition } from './runtime-settings.js';
 
 @Module({})
 export class PlatformModule implements OnApplicationShutdown {
   constructor(private readonly dataSource: DataSource) {}
 
-  /** Takes an open connection and closes it when the application stops. */
-  static forRoot(dataSource: DataSource): DynamicModule {
+  /**
+   * Takes an open connection and closes it when the application stops. `registry` holds the switches and
+   * numbers of the modules in use.
+   */
+  static forRoot(dataSource: DataSource, registry: ReadonlyMap<string, SettingDefinition> = buildRegistry()): DynamicModule {
     return {
       module: PlatformModule,
       global: true,
       controllers: [HealthController],
       providers: [
         { provide: DataSource, useValue: dataSource },
+        { provide: RuntimeSettings, useValue: new RuntimeSettings(dataSource, registry) },
         { provide: TenantResolver, useClass: SingleTenantResolver },
         { provide: HealthChecks, useValue: new HealthChecks({ database: () => dataSource.query('SELECT 1') }) },
       ],
-      exports: [DataSource, TenantResolver],
+      exports: [DataSource, TenantResolver, RuntimeSettings],
     };
   }
 

@@ -3,6 +3,7 @@
  * everything it calls reads it from here. It does not decide who the tenant is.
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { newTraceId, SINGLE_TENANT_ID } from '@app/contracts-platform';
 import type { TenantId } from '@app/contracts-platform';
 
 export interface WorkContext {
@@ -27,4 +28,9 @@ export function currentContext(): WorkContext {
   const context = storage.getStore();
   if (!context) throw new Error('No work context: open one with runInContext before touching tenant data.');
   return context;
+}
+
+/** For a command that an operator runs on a single-tenant install: the work is for that tenant. */
+export function inSingleTenant<Result>(work: () => Result): Result {
+  return runInContext({ tenantId: SINGLE_TENANT_ID, traceId: newTraceId() }, work);
 }

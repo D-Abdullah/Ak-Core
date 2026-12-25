@@ -17,6 +17,11 @@ export async function emptyTestDatabase(url: string, ...modules: DatabaseParts[]
 
   const dataSource = await createDataSource(url, ...modules).initialize();
   await dataSource.dropDatabase();
+  // TypeORM removes tables, views and types only; a function of a migration would still be there.
+  const functions: { signature: string }[] = await dataSource.query(
+    "SELECT oid::regprocedure::text AS signature FROM pg_proc WHERE pronamespace = 'public'::regnamespace",
+  );
+  for (const { signature } of functions) await dataSource.query(`DROP FUNCTION ${signature} CASCADE`);
   await dataSource.runMigrations();
   return dataSource;
 }

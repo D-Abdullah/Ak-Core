@@ -20,6 +20,7 @@ import type { ErrorCode, Problem, TenantId } from '@app/contracts-platform';
 import { clientLogs } from './client-logs.js';
 import { peekContext, runInContext } from './context.js';
 import { log } from './log.js';
+import { Refused } from './refused.js';
 
 /** Largest request body that is read. */
 const BODY_LIMIT = '16kb';
@@ -87,7 +88,7 @@ export class ProblemFilter implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<Response>();
     const status = statusOf(error);
-    const code = codeOf(status);
+    const code = error instanceof Refused ? error.code : codeOf(status);
     const traceId = peekContext()?.traceId ?? newTraceId();
 
     const level = status >= 500 ? 'error' : 'warn';

@@ -2,7 +2,7 @@
  * The database connection and the one way to touch a table that belongs to tenants. It owns no table and
  * no business rule. Row-level security for many tenants is not set up; it would be added here.
  */
-import { DataSource } from 'typeorm';
+import { DataSource, QueryFailedError, Raw } from 'typeorm';
 import type { EntityManager, FindOptionsOrder, FindOptionsWhere, MigrationInterface, ObjectLiteral } from 'typeorm';
 import type { TenantId } from '@app/contracts-platform';
 import { currentContext } from './context.js';
@@ -29,6 +29,25 @@ export function createDataSource(url: string, ...modules: DatabaseParts[]): Data
   });
 }
 
+// Times are compared by the clock of the database: the clocks of two servers differ.
+/** A time that has passed. */
+export const ended = () => Raw((column) => `${column} <= now()`);
+/** A time that has not come yet. */
+export const stillRunning = () => Raw((column) => `${column} > now()`);
+/** The value of a time column this many seconds from now. */
+export const secondsFromNow = (seconds: number) => {
+  if (!Number.isSafeInteger(seconds)) throw new Error('A whole number of seconds');
+  return (() => `now() + make_interval(secs => ${seconds})`) as unknown as Date;
+};
+
+/** The name of the database rule that refused a statement, or nothing for any other error. */
+export function violatedConstraint(error: unknown): string | undefined {
+  if (!(error instanceof QueryFailedError)) return undefined;
+  const { code, constraint } = error.driverError as { code?: string; constraint?: string };
+  // 23: a rule of the schema (unique, check, foreign key).
+  return code?.startsWith('23') ? constraint : undefined;
+}
+
 /** A row that belongs to one tenant. */
 export interface TenantOwned {
   tenantId: TenantId;
@@ -47,7 +66,13 @@ export function tenantRows<Row extends TenantOwned & ObjectLiteral>(manager: Ent
   const repository = manager.getRepository(entity);
 
   return {
-    find: (order: FindOptionsOrder<Row>, take: number) => repository.find({ where: own(), order, take }),
+    find: (order: FindOptionsOrder<Row>, take: number, where?: FindOptionsWhere<Row>) => repository.find({ where: own(where), order, take }),
+    /**
+     * The one row that matches, or nothing. `lock` holds it until the transaction ends, so that two
+     * requests cannot both decide from the same state.
+     */
+    one: (where: FindOptionsWhere<Row>, lock = false): Promise<Row | null> =>
+      repository.findOne({ where: own(where), ...(lock && { lock: { mode: 'pessimistic_write' } }) }),
     insert: async (row: Omit<Row, 'tenantId'>): Promise<void> => {
       await repository.insert({ ...row, tenantId } as Row);
     },

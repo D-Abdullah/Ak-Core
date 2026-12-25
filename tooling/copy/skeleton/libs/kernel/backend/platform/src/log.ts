@@ -28,6 +28,8 @@ export const LOG_FIELDS = [
   'deviceId', 'messageId', 'seq', 'deviceTime', 'skewMs',
   // The browser and other clients
   'occurredAt', 'release', 'page', 'device', 'browser', 'language', 'online', 'steps', 'measure', 'value', 'component',
+  // Settings (the name only, never the value)
+  'setting',
   // Framework messages and refusals
   'source', 'detail', 'count',
 ] as const;
