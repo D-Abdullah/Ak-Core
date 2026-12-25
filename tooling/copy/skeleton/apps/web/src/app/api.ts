@@ -9,6 +9,13 @@ import type { Ping, PingList } from '@app/contracts-ping';
 /** Longest wait for an answer. */
 const TIMEOUT_MS = 10_000;
 
+/** Told about every call: the recorder of the page listens here. */
+export type CallListener = (method: 'GET' | 'POST', path: string, status: number, ms: number, traceId: string, usable: boolean) => void;
+let listener: CallListener = () => undefined;
+export function onCall(next: CallListener): void {
+  listener = next;
+}
+
 /** A failed call. `code` is a code of the API, or UNREACHABLE when no answer came. */
 export class ApiError extends Error {
   constructor(
@@ -21,6 +28,9 @@ export class ApiError extends Error {
 
 async function call<Answer>(schema: { parse(body: unknown): Answer }, path: string, init: RequestInit = {}): Promise<Answer> {
   const traceId = newTraceId();
+  const method = init.method === 'POST' ? 'POST' : 'GET';
+  const started = performance.now();
+  const told = (status: number, usable: boolean) => listener(method, path, status, performance.now() - started, traceId, usable);
   let response: Response;
   try {
     response = await fetch(`/api/v1/${path}`, {
@@ -29,20 +39,27 @@ async function call<Answer>(schema: { parse(body: unknown): Answer }, path: stri
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
+    told(0, false);
     throw new ApiError('UNREACHABLE', traceId);
   }
 
   const body: unknown = await response.json().catch(() => undefined);
   if (!response.ok) {
+    told(response.status, false);
     // A proxy can answer for a stopped API, without a problem body.
     const problem = problemSchema.safeParse(body);
     throw new ApiError(problem.success ? problem.data.code : 'SERVICE_UNAVAILABLE', problem.data?.traceId ?? traceId);
   }
+  let answer: Answer;
   try {
-    return schema.parse(body);
+    answer = schema.parse(body);
   } catch {
+    // The server said yes, but not in the shape of the contract.
+    told(response.status, false);
     throw new ApiError('INTERNAL_ERROR', traceId);
   }
+  told(response.status, true);
+  return answer;
 }
 
 export function listPings(): Promise<PingList> {

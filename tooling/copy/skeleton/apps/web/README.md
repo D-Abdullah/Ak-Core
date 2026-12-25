@@ -11,10 +11,13 @@ One page: send a check and watch the worker finish it. Arabic with right-to-left
 | `src/app/app.ts`, `app.html` | The page and its states: loading, empty, list, error |
 | `src/app/api.ts` | The only calls to the API, with the trace ID and the contract check |
 | `src/app/texts.ts` | Every text in both languages |
+| `src/app/recorder.ts` | Records errors and failed calls and sends them to our log address; never typed text |
 | `angular.json` | Which style sheets of `design/ak-default/exports/` are loaded |
 
 Use the classes and tokens of the design system; `src/styles.css` holds layout only.
 
 **Run and check alone:** `docker compose up --build --wait web` starts it with the API. Type check: `docker compose run --rm --build tools pnpm --filter @app/web typecheck`. Its tests run in a real browser against the running stack, as part of `bash scripts/app/flow-test.sh` (`scripts/app/page.test.mjs`). They do not judge the look: see it yourself in both languages, on a narrow and a wide screen.
+
+A new route goes into `ROUTES` of the recorder; an unlisted address is recorded as `/other`. A call whose path holds a name must pass a fixed pattern instead.
 
 **Common faults:** the build stops on a missing style sheet, font or icon file: `design/ak-default/exports/` is not in the project. An error with a trace ID: search the API log for it.

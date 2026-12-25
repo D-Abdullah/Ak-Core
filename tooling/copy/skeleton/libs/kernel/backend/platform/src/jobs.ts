@@ -10,7 +10,7 @@ import { DataSource } from 'typeorm';
 import { z } from 'zod';
 import { tenantIdSchema, traceIdSchema } from '@app/contracts-platform';
 import { runInContext } from './context.js';
-import { describeError, log } from './log.js';
+import { log } from './log.js';
 import { relayOutbox } from './outbox.js';
 import type { OutboxEvent } from './outbox.js';
 
@@ -119,7 +119,7 @@ export class JobRunner implements OnApplicationBootstrap, OnApplicationShutdown 
       concurrency: this.settings.concurrency,
       connection: { ...connection, maxRetriesPerRequest: null },
     });
-    const report = (error: Error) => log.error({ error: describeError(error) }, 'queue.error');
+    const report = (error: Error) => log.error({ code: 'QUEUE_UNAVAILABLE', error }, 'queue.error');
     this.queue.on('error', report);
     this.worker.on('error', report);
     // Comes after every failed attempt, also for a job that the queue fails without running it.
@@ -153,7 +153,7 @@ export class JobRunner implements OnApplicationBootstrap, OnApplicationShutdown 
     this.timer = setTimeout(() => {
       this.pass = relayOutbox(this.dataSource, (event) => this.publish(event))
         .then(() => undefined)
-        .catch((error: unknown) => log.error({ error: describeError(error) }, 'outbox.failed'))
+        .catch((error: unknown) => log.error({ code: 'OUTBOX_PUBLISH_FAILED', error }, 'outbox.failed'))
         .finally(() => this.schedule(this.settings.outboxPollMs));
     }, delay);
   }
@@ -166,7 +166,7 @@ export class JobRunner implements OnApplicationBootstrap, OnApplicationShutdown 
     if (this.stopping) return;
     this.sweepTimer = setTimeout(() => {
       this.sweeping = this.sweep()
-        .catch((error: unknown) => log.error({ error: describeError(error) }, 'sweep.failed'))
+        .catch((error: unknown) => log.error({ code: 'SWEEP_FAILED', error }, 'sweep.failed'))
         .finally(() => this.scheduleSweep(this.settings.sweepMs ?? SWEEP_MS));
     }, delay);
   }
@@ -185,13 +185,13 @@ export class JobRunner implements OnApplicationBootstrap, OnApplicationShutdown 
       if (job.data.givenUp || !(await job.isFailed())) return;
       const { tenantId, traceId, payload } = jobDataSchema.parse(job.data);
       await runInContext({ tenantId, traceId }, async () => {
-        log.error({ topic: job.name, jobId: job.id, attempts: job.attemptsMade }, 'job.abandoned');
+        log.error({ code: 'JOB_ABANDONED', topic: job.name, jobId: job.id, attempts: job.attemptsMade }, 'job.abandoned');
         const handler = this.registry.get(job.name);
         await handler.giveUp(handler.schema.parse(payload));
       });
       await job.updateData({ ...job.data, givenUp: true });
     } catch (error) {
-      log.error({ jobId: job.id, error: describeError(error) }, 'job.giveup_failed');
+      log.error({ code: 'JOB_GIVEUP_FAILED', jobId: job.id, error }, 'job.giveup_failed');
     }
   }
 
@@ -221,7 +221,7 @@ export class JobRunner implements OnApplicationBootstrap, OnApplicationShutdown 
         await handler.run(handler.schema.parse(payload));
         log.info(about, 'job.done');
       } catch (error) {
-        log.error({ ...about, error: describeError(error) }, 'job.failed');
+        log.error({ ...about, code: 'JOB_FAILED', error }, 'job.failed');
         throw error;
       }
     });

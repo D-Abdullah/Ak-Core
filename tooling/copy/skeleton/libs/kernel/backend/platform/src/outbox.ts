@@ -70,7 +70,10 @@ export const outboxDatabase: DatabaseParts = { entities: [OutboxEvent], migratio
 /** Writes an event for the current tenant and trace. Call it with the manager of the running transaction. */
 export async function addToOutbox(manager: EntityManager, topic: string, payload: object): Promise<void> {
   const { tenantId, traceId } = currentContext();
-  await manager.insert(OutboxEvent, { id: randomUUIDv7(), tenantId, traceId, topic, payload });
+  const id = randomUUIDv7();
+  await manager.insert(OutboxEvent, { id, tenantId, traceId, topic, payload });
+  // Written before the commit on purpose: `trace` then shows an event that was added and never published.
+  log.info({ topic, eventId: id }, 'outbox.added');
 }
 
 /** Where the relay puts an event. */

@@ -22,6 +22,8 @@
     { "path": "tooling/waves/waves.test.mjs", "reason": "Test data: a file name with Arabic letters" },
     { "path": "tooling/review/trial/**", "reason": "Test data: the sample of the review trial and the reviewers' answers about it" },
     { "path": "tooling/copy/skeleton/apps/web/src/app/texts.ts", "reason": "Product content: the Arabic and English texts of the skeleton page" },
-    { "path": "tooling/copy/skeleton/libs/domain/ping/src/ping.sample.ts", "reason": "Sample data: one Arabic label" }
+    { "path": "tooling/copy/skeleton/libs/domain/ping/src/ping.sample.ts", "reason": "Sample data: one Arabic label" },
+    { "path": "tooling/copy/skeleton/libs/contracts/platform/src/redact.ts", "reason": "Word list: the Arabic names of a password or a code, which the cleaner of the logs must find" },
+    { "path": "tooling/copy/skeleton/libs/kernel/backend/platform/src/redact.test.ts", "reason": "Test data: Arabic log texts for the cleaner" }
   ]
 }

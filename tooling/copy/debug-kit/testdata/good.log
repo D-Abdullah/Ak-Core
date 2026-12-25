@@ -1,0 +1,6 @@
+api-1     | {"level":"info","time":"2026-12-25T10:00:00.010Z","service":"api","traceId":"11111111111111111111111111111111","event":"outbox.added","topic":"ping.requested","eventId":"e1"}
+api-1     | {"level":"info","time":"2026-12-25T10:00:00.012Z","service":"api","traceId":"11111111111111111111111111111111","event":"ping.created","businessId":"b1"}
+api-1     | {"level":"info","time":"2026-12-25T10:00:00.014Z","service":"api","traceId":"11111111111111111111111111111111","event":"request.done","method":"POST","path":"/api/v1/pings","status":201,"ms":9}
+worker-1  | {"level":"info","time":"2026-12-25T10:00:00.200Z","service":"worker","traceId":"11111111111111111111111111111111","event":"outbox.published","topic":"ping.requested","eventId":"e1"}
+worker-1  | {"level":"info","time":"2026-12-25T10:00:00.210Z","service":"worker","traceId":"11111111111111111111111111111111","event":"job.started","topic":"ping.requested","jobId":"e1","attempt":1}
+worker-1  | {"level":"info","time":"2026-12-25T10:00:00.220Z","service":"worker","traceId":"11111111111111111111111111111111","event":"job.done","topic":"ping.requested","jobId":"e1","attempt":1}
