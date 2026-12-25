@@ -9,6 +9,14 @@ export const DOCS: Record<string, Doc> = {
     states: [['n/a', 'Takes the color of its parent state.']], role: 'presentational: aria-hidden="true" focusable="false".', keyboard: 'Never focusable.', sr: 'Hidden; meaning comes from the label next to it.',
     dos: ['Use the sprite (exports/icons/sprite.svg) or the inline SVG.'], donts: ['Mixing other icon families on one screen.', 'Filled and line icons together.'], cls: ['.ak-icon'],
   },
+  Illustrations: {
+    what: 'Line-and-plane drawings of one place, a post room: flat planes, thin lines, light from the top on the start side. Hand-written SVG, coloured only by tokens, so they follow the mode and the brand.', use: 'Empty states, onboarding steps, the top of a landing page: one drawing per screen.', avoid: 'Decoration beside dense data; replacing the words that say what to do.',
+    variants: [['small', '240 × 180: empty and error states, steps.'], ['large', '640 × 480: landing pages.']],
+    props: [['.ak-illustration', 'on the <svg>', 'Never wider than its place; keeps its proportions.'], ['data-ak-mirror', '', 'Mirrors the whole drawing under dir="rtl", its light too.'], ['aria-hidden', '"true"', 'In every file. A drawing that tells something the text does not say gets role="img" and an aria-label instead.']],
+    states: [['modes', 'High contrast keeps the lines and drops most tints.'], ['small screen', 'Shrinks with its place; the lines stay 1.5 px.']],
+    role: 'presentational: aria-hidden="true" focusable="false".', keyboard: 'Never focusable.', sr: 'Hidden; the heading and the text beside it say everything.', fc: 'The drawing is kept in system colours: lines in CanvasText, the main object in Highlight, no shade.',
+    dos: ['Copy the SVG code into the page; the rules for a new drawing are in exports/illustrations/README.md.'], donts: ['An <img> element: it cannot read the tokens.', 'Text, a face, a logo or a raw colour in a drawing.', 'Other illustration styles on the same product.'], cls: ['.ak-illustration'],
+  },
   ReskinDemo: {
     what: 'Proof that the system is brand-neutral: the same components with a different brand layer (demo-aubergine) applied by attribute.', use: 'Checking a client brand before it ships.', avoid: 'Shipping demo-aubergine in a product — it is a fictional test brand.',
     variants: [['default', 'AK Default brand.'], ['demo-aubergine', 'Primitives (accent, signature, neutral) + radius swapped.']],

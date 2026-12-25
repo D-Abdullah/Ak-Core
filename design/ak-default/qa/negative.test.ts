@@ -260,6 +260,12 @@ const buttons = (...labels: string[]) => copy(labels.map((l) => `<button type="b
 const banned = (term: string, label = term) => new RegExp(`Divider/preview\\.html:\\d+: banned copy "${term}" in "${label.replace(/[+]/g, '\\$&')}"`);
 const chip = (rule: string) => src('css/forms-pickers.css', '.ak-chip > button:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); }', rule);
 const NO_CUE = /\.ak-chip > button is reset with all: unset but has no :focus-visible rule of its own/;
+// a line put into a drawing, a change to the licence record, and what the build must say about them
+const DRAWN = join('exports', 'illustrations');
+const drawing = (html: string, file = 'empty-requests.svg'): Setup => (d) => edit(join(d, DRAWN, file), '</svg>', `${html}\n</svg>`);
+const record = (from: string | RegExp, to: string): Setup => (d) => edit(join(d, DRAWN, 'LICENSES.md'), from, to);
+const third = (row: boolean, shown: boolean): Setup => all((d) => copyFileSync(join(d, DRAWN, 'empty-requests.svg'), join(d, DRAWN, 'empty-trays.svg')), ...(row ? [record(/$/, '| `empty-trays.svg` | A person | 2026-12-25 | SVG code | Own work |\n')] : []),
+  ...(shown ? [src('previews/Illustrations.html.tpl', '<!--MODES-->', '<!--MODES-->\n{{illustration:empty-trays}}')] : []));
 const BUILDS: Build[] = [
   { id: 'F5-0', what: 'the source as it is builds', change: () => {}, expect: 'clean' },
   { id: 'F5-1', what: 'DTCG: a wrong blur in a dark shadow', change: inSets("modeSets.dark.elevation['1'].$value[1].blur.value = 99;"), expect: [/exports\/dtcg \(dark, default\): elevation\.1 is not the shadow of --elevation-1/] },
@@ -305,6 +311,18 @@ const BUILDS: Build[] = [
   { id: 'B-237b', what: 'the same with a second rule behind an ancestor', change: chip('.ak-chip > button:focus-visible { outline: none !important; box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); }\n.ak-card .ak-chip > button:focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); box-shadow: none; }'), expect: [NO_CUE] },
   { id: 'B-237c', what: 'a plain rule that removes the outline of the forced-colours rule', change: chip('.ak-chip > button:focus-visible { outline: none !important; box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); }'), expect: [/\.ak-chip > button is reset with all: unset but has no forced-colours :focus-visible outline/] },
   { id: 'B-237d', what: 'two focus rules, the later one with the cue', change: chip('.ak-chip > button:focus-visible { outline: none; box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); }\n.ak-card .ak-chip > button:focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); box-shadow: none; }'), expect: 'clean' },
+  { id: 'IL-1', what: 'drawings with a raw colour, a named colour, a token that is not for drawings, and an opacity', change: all(drawing('<path fill="#00646f" d="M0 0h8v8z"/><path stroke="teal" d="M0 0h8"/>'), drawing('<path fill="var(--color-feedback-danger-bg)" d="M0 0h8v8z"/><rect fill="var(--color-accent-subtle)" fill-opacity="0.5" x="0" y="0" width="8" height="8"/>', 'landing-hero.svg')),
+    expect: [/empty-requests\.svg: <path> fill="#00646f" is not one of the colour tokens/, /<path> stroke="teal" is not one/, /landing-hero\.svg: <path> fill="var\(--color-feedback-danger-bg\)" is not one/, /<rect>: a shade is .* nothing else has an opacity/] },
+  { id: 'IL-2', what: 'drawings with a script, an event attribute, a script behind a comment that ends early, a style, text and HTML', change: all(drawing('<script>alert(1)</script><path onclick="alert(1)" d="M0 0h8"/><path onload=alert(1) d="M0 0h8"/>'), drawing('<!--><script>alert(2)</script>--><style>path { fill: red; }</style><text x="0" y="8">OK</text><foreignObject></foreignObject>', 'landing-hero.svg')),
+    expect: [/empty-requests\.svg: <script> is not allowed/, /the attribute onclick is not allowed on <path>/, /text or code that is no shape: "<path onload=alert/, /landing-hero\.svg: text or code that is no shape: "<!-->/, /landing-hero\.svg: <script> is not allowed/, /<style> is not allowed/, /<text> is not allowed/, /<foreignObject> is not allowed/] },
+  { id: 'IL-3', what: 'drawings with an outside reference in a link, a picture, a colour and a transform', change: drawing('<use href="https://example.com/a.svg#b"/><image href="//example.com/a.png"/><path fill="url(https://example.com/a.svg#b)" d="M0 0h8v8z"/><g transform="url(#b)"></g><a href="https://example.com"></a>'),
+    expect: [/<use> is not allowed/, /<image> is not allowed/, /<path> fill="url\(https:\/\/example\.com/, /<g> transform="url\(#b\)" is not a plain value/, /<a> is not allowed/] },
+  { id: 'IL-4', what: 'a licence record without one row, with an empty cell, and with a row for no file', change: all(record(/\| `landing-hero\.svg`.*\n/, '| `gone.svg` | A person | 2026-12-25 | SVG code | Own work |\n'), record(/(?<=`empty-requests\.svg` \| )[^|]+/, ' ')),
+    expect: [/LICENSES\.md: landing-hero\.svg has no row/, /LICENSES\.md: gone\.svg has a row but no file/, /the row of empty-requests\.svg needs file, author, date/] },
+  { id: 'IL-5', what: 'a new drawing without a licence row and without a place on the card, a picture that is no SVG, and an unknown name', change: all(third(false, false), (d) => writeFileSync(join(d, DRAWN, 'photo.png'), 'x'), copy('{{illustration:nothing}}')),
+    expect: [/LICENSES\.md: empty-trays\.svg has no row/, /empty-trays\.svg: is not shown on the Illustrations card/, /photo\.png: only hand-written SVG drawings/, /unknown illustration: nothing/] },
+  { id: 'IL-6', what: 'a drawing that is not hidden from screen readers and has another shape', change: (d) => { const f = join(d, DRAWN, 'empty-requests.svg'); edit(f, ' aria-hidden="true"', ''); edit(f, 'height="180"', 'height="240"'); }, expect: [/<svg> needs aria-hidden="true"/, /<svg> needs a viewBox/] },
+  { id: 'IL-7', what: 'a new drawing with its row and its place on the card', change: third(true, true), expect: 'clean' },
   { id: 'B-255', what: 'a shadow colour with a percentage alpha', change: src('tokens/space.ts', 'rgba(0, 0, 0, ${o})', 'rgba(0, 0, 0, 40%)'), expect: [/colour cannot be read: rgba\(0, 0, 0, 40%\)/] },
 ];
 const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS];

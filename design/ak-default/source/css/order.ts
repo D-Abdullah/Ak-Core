@@ -44,6 +44,7 @@ export const CSS_ORDER: readonly (readonly [file: string, family: Family])[] = [
   ['shell-app-patterns.css', 'shell'],
   ['layout.css', 'layout'],
   ['data-grid-frozen.css', 'data'],
+  ['illustration.css', 'content'],
   ['base-fixes.css', 'base'],
   ['overlays-stacking.css', 'overlays'],
   ['motion.css', 'motion'],

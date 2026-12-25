@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ak-illustration" viewBox="0 0 640 480" width="640" height="480" fill="none" stroke-width="var(--size-stroke-icon)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-ak-mirror="">
+  <!-- Wall, and daylight from a window -->
+  <rect fill="var(--color-bg-surface-sunken)" x="56" y="16" width="528" height="420" rx="8"/>
+  <path fill="var(--color-bg-surface-raised)" d="M168 32l96 48v128l-96 -48z"/>
+  <path fill="var(--color-bg-surface-raised)" d="M272 84l96 48v128l-96 -48z"/>
+  <path fill="var(--color-bg-surface-raised)" d="M168 172l96 48v128l-96 -48z"/>
+  <path fill="var(--color-bg-surface-raised)" d="M272 224l96 48v128l-96 -48z"/>
+  <path fill="var(--color-bg-surface-raised)" d="M376 136l96 48v128l-96 -48z"/>
+  <path fill="var(--color-bg-surface-raised)" d="M376 276l96 48v128l-96 -48z"/>
+  <!-- Shade on the wall -->
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M120 362V126a48 48 0 0 1 48-48h358a48 48 0 0 1 48 48v172l8 16h-44l8-16V126a20 20 0 0 0-20-20H168a20 20 0 0 0-20 20v236z"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M208 200h264l16 16v220h-16z"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M624 372l14 14v50h-14zM160 348l14 14v74h-14z"/>
+  <!-- Shelf -->
+  <rect fill="var(--color-accent-subtle)" stroke="var(--color-text-primary)" x="224" y="420" width="232" height="16"/>
+  <rect fill="var(--color-scrim)" fill-opacity="0.16" x="224" y="424" width="232" height="12"/>
+  <rect fill="var(--color-accent-subtle)" stroke="var(--color-text-primary)" x="208" y="200" width="264" height="224" rx="2"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="216" y="208" width="56" height="64"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M216 208h56v12h-44v52h-12z"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="280" y="208" width="56" height="64"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M280 208h56v12h-44v52h-12z"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="344" y="208" width="56" height="64"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M344 208h56v12h-44v52h-12z"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="408" y="208" width="56" height="64"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M408 208h56v12h-44v52h-12z"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="216" y="280" width="56" height="64"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M216 280h56v12h-44v52h-12z"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="280" y="280" width="56" height="64" rx="1"/>
+  <rect stroke="var(--color-border-strong)" x="298" y="296" width="20" height="10" rx="1"/>
+  <path stroke="var(--color-text-primary)" d="M302 320h12"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="344" y="280" width="56" height="64"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M344 280h56v12h-44v52h-12z"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="408" y="280" width="56" height="64"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M408 280h56v12h-44v52h-12z"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="216" y="352" width="56" height="64" rx="1"/>
+  <rect stroke="var(--color-border-strong)" x="234" y="368" width="20" height="10" rx="1"/>
+  <path stroke="var(--color-text-primary)" d="M238 392h12"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="280" y="352" width="56" height="64"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M280 352h56v12h-44v52h-12z"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="344" y="352" width="56" height="64"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M344 352h56v12h-44v52h-12z"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="408" y="352" width="56" height="64" rx="1"/>
+  <rect stroke="var(--color-border-strong)" x="426" y="368" width="20" height="10" rx="1"/>
+  <path stroke="var(--color-text-primary)" d="M430 392h12"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="230" y="230" width="8" height="42" rx="1"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="238" y="226" width="6" height="46" rx="1"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="244" y="234" width="10" height="38" rx="1"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="294" y="257" width="36" height="15" rx="1"/>
+  <path stroke="var(--color-border-strong)" d="M297 267h33M294 262h33"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="420" y="224" width="18" height="48" rx="1"/>
+  <rect fill="var(--color-signature-fill)" stroke="var(--color-border-strong)" x="425" y="231" width="8" height="12"/>
+  <circle fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" cx="429" cy="260" r="3.5"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="438" y="224" width="18" height="48" rx="1"/>
+  <rect stroke="var(--color-border-strong)" x="443" y="231" width="8" height="12"/>
+  <circle fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" cx="447" cy="260" r="3.5"/>
+  <circle fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" cx="240" cy="336" r="8"/>
+  <circle fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" cx="240" cy="336" r="3"/>
+  <circle fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" cx="256" cy="336" r="8"/>
+  <circle fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" cx="256" cy="336" r="3"/>
+  <circle fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" cx="248" cy="322.1" r="8"/>
+  <circle fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" cx="248" cy="322.1" r="3"/>
+  <path fill="var(--color-action-primary-bg)" d="M360 344v-48h20l10 10v38z"/>
+  <path stroke="var(--color-text-on-accent)" d="M366 314h17M366 322h17M366 330h9"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="294" y="386" width="36" height="30" rx="1"/>
+  <path stroke="var(--color-border-strong)" d="M297 411h33M294 406h33M297 401h33M294 396h33M297 391h33"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="358" y="370" width="10" height="46" rx="1"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="368" y="376" width="6" height="40" rx="1"/>
+  <path fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" d="M378 416l7 -42l7 1.2l-7 40.8z"/>
+  <!-- Tube -->
+  <path fill="var(--color-bg-surface-raised)" stroke="var(--color-text-primary)" d="M106 348V112a48 48 0 0 1 48-48h358a48 48 0 0 1 48 48v172h-28V112a20 20 0 0 0-20-20H154a20 20 0 0 0-20 20v236z"/>
+  <!-- Capsule on its way -->
+  <rect fill="var(--color-action-primary-bg)" x="304" y="68" width="72" height="20" rx="10"/>
+  <path stroke="var(--color-text-on-accent)" d="M318 68v20M362 68v20"/>
+  <!-- Shade side of the tube, up to the 45 degree line -->
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M126 348V112a28 28 0 0 1 28-28H512a28 28 0 0 1 19.8 8.2l-5.7 5.7A20 20 0 0 0 512 92H154a20 20 0 0 0-20 20v236zM545.9 78.1A48 48 0 0 1 560 112v172h-8V112a40 40 0 0 0-11.7-28.3z"/>
+  <!-- Couplings -->
+  <rect fill="var(--color-signature-fill)" stroke="var(--color-text-primary)" x="192" y="60" width="12" height="36" rx="2"/>
+  <rect fill="var(--color-signature-fill)" stroke="var(--color-text-primary)" x="436" y="60" width="12" height="36" rx="2"/>
+  <rect fill="var(--color-signature-fill)" stroke="var(--color-text-primary)" x="102" y="196" width="36" height="12" rx="2"/>
+  <rect fill="var(--color-signature-fill)" stroke="var(--color-text-primary)" x="528" y="196" width="36" height="12" rx="2"/>
+  <!-- Outlet, and a sheet that has just arrived -->
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M542 334l38-9c1 12 6 24 14 35l-38 9c-8-11-13-23-14-35z"/>
+  <path fill="var(--color-bg-surface-raised)" stroke="var(--color-text-primary)" d="M530 322l38-9c1 12 6 24 14 35l-38 9c-8-11-13-23-14-35z"/>
+  <path stroke="var(--color-border-strong)" d="M541 328l20-4.7M544 337l20-4.7M549 346l12-2.8"/>
+  <path fill="var(--color-bg-surface-raised)" stroke="var(--color-text-primary)" d="M532 284h28l8 20h-44z"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M552 284h8l8 20h-8z"/>
+  <!-- Sending station -->
+  <path fill="var(--color-accent-subtle)" stroke="var(--color-text-primary)" d="M80 436V356a8 8 0 0 1 8-8h64a8 8 0 0 1 8 8v80z"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-text-primary)" x="104" y="364" width="40" height="8" rx="4"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M108 364h32a4 4 0 0 1 4 4h-40a4 4 0 0 1 4-4z"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M150 348h2a8 8 0 0 1 8 8v80h-10z"/>
+  <!-- The request -->
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M104 436l-8 0v-60l8 8z"/>
+  <path fill="var(--color-bg-surface-raised)" stroke="var(--color-text-primary)" d="M32 436V340h48l16 16v80z"/>
+  <path stroke="var(--color-text-primary)" d="M80 340v16h16"/>
+  <path stroke="var(--color-border-strong)" d="M44 372h40M44 384h40M44 396h24"/>
+  <rect fill="var(--color-action-primary-bg)" x="44" y="412" width="16" height="12" rx="2"/>
+  <!-- Tray -->
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-text-primary)" x="504" y="372" width="120" height="64" rx="2"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="510" y="378" width="108" height="19"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M510 378h108v6h-100v13h-8z"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="524" y="387" width="80" height="10" rx="1"/>
+  <path stroke="var(--color-border-strong)" d="M527 392h77"/>
+  <path stroke="var(--color-text-primary)" d="M554 402h20"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="510" y="407" width="108" height="19"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M510 407h108v6h-100v13h-8z"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-border-strong)" x="524" y="411" width="80" height="15" rx="1"/>
+  <path stroke="var(--color-border-strong)" d="M527 421h77M524 416h77"/>
+  <path stroke="var(--color-text-primary)" d="M554 431h20"/>
+  <!-- Table -->
+  <rect fill="var(--color-accent-subtle)" x="0" y="436" width="640" height="28"/>
+  <rect fill="var(--color-scrim)" fill-opacity="0.16" x="0" y="436" width="640" height="6"/>
+  <path stroke="var(--color-text-primary)" d="M0 436h640"/>
+</svg>
