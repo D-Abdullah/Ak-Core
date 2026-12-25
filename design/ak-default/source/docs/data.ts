@@ -61,9 +61,9 @@ export const DOCS: Record<string, Doc> = {
     dos: ['Abbreviate large numbers with full value on focus.'], donts: ['Color-only deltas.'], cls: ['.ak-kpi', '.ak-spark'],
   },
   ChartKit: {
-    what: 'Library-neutral chart rules and SVG references (DS-33): data-viz tokens, hairline grid, direct labels, accessible name + summary + table view. The plot area stays LTR in both directions; titles, legends and labels follow the page.', use: 'Bar, line, donut, sparkline in Web/Admin/APP.', avoid: 'Charts for 1–3 numbers (KpiStat) or exact lookups (Table).',
+    what: 'Library-neutral chart rules and SVG references (DS-33): data-viz tokens, hairline grid, direct labels, accessible name + summary + table view. The plot area stays LTR in both directions; titles, legends and labels follow the page. The drawing follows its container; never scale it with a viewBox.', use: 'Bar, line, donut, sparkline in Web/Admin/APP.', avoid: 'Charts for 1–3 numbers (KpiStat) or exact lookups (Table).',
     variants: [['bar', 'Values on bars; highlight the point that matters.'], ['line', 'Direct end labels; target dashed.'], ['adapter', 'Library theme reads the same tokens (e.g. ECharts, Victory Native) — chosen at AK1.']],
-    props: [['<figure> + <figcaption>', '', 'Title.'], ['svg role="img" aria-labelledby/-describedby', '', 'Name + one-sentence finding.'], ['"Show as table"', 'button', 'Same data as a table.']],
+    props: [['<figure> + <figcaption>', '', 'Title.'], ['svg role="img" aria-labelledby/-describedby', '', 'Name + one-sentence finding.'], ['<details class="ak-chart__data">', '', 'The same data as a table; opens without a script.'], ['data-ticks="none"', 'on .ak-chart__plot', 'No value axis, when every mark has its value beside it.'], ['data-emphasis', 'on .line', 'The series that matters; one per chart.']],
     states: [['loading', 'Skeleton in chart shape.'], ['empty', 'Axis + sentence.'], ['error', 'Message + reload, filters kept.']],
     role: 'img (+ table alternative)', keyboard: 'Table view reachable; interactive tooltips must also work on focus.', sr: 'Title + summary; table for values.',
     dos: ['≤ 8 categorical series; order colors.'], donts: ['Red/green as series.', 'Legend-only identification.'], cls: ['.ak-chart', '.ak-legend'],
