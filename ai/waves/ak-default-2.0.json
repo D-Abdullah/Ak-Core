@@ -838,7 +838,7 @@
       "effort": "L",
       "check": "Must-fail test",
       "done": "A BRS in the root fails",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.3",
