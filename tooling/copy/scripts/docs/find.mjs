@@ -12,9 +12,9 @@ const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
 const plain = (s) => s.replace(/<!--.*?-->|[*`_]/g, '').trim();
 
 /** The end of a heading's section: the next heading of the same or a higher level. */
-function sectionEnd(lines, start, level) {
+function sectionEnd(text, lines, start, level) {
   let i = start + 1;
-  while (i < lines.length && !(HEADING.test(lines[i]) && lines[i].match(HEADING)[1].length <= level)) i++;
+  while (i < text.length && !(HEADING.test(text[i]) && text[i].match(HEADING)[1].length <= level)) i++;
   while (i > start + 1 && !lines[i - 1].trim()) i--;
   return i;
 }
@@ -28,8 +28,8 @@ function partsIn(text, lines, query) {
     const h = line.match(HEADING);
     if (h) {
       const title = plain(h[2]);
-      if (startsWith.test(title) || (/\d/.test(query) && idRe(query).test(title))) found.push({ from: i, to: sectionEnd(text, i, h[1].length), rank: 1 });
-      else if (title.toLowerCase().includes(q)) found.push({ from: i, to: sectionEnd(text, i, h[1].length), rank: 2 });
+      if (startsWith.test(title) || (/\d/.test(query) && idRe(query).test(title))) found.push({ from: i, to: sectionEnd(text, lines, i, h[1].length), rank: 1 });
+      else if (title.toLowerCase().includes(q)) found.push({ from: i, to: sectionEnd(text, lines, i, h[1].length), rank: 2 });
       return;
     }
     if (line.startsWith('|') && plain(line.split('|')[1] ?? '').toLowerCase() === q) {

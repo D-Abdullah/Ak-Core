@@ -180,7 +180,7 @@ describe('the commands', () => {
   it('answers a wrong call with exit code 2', () => {
     const root = project();
     for (const args of [[], ['nothing', 'x'], ['document', 'adr', 'x'], ['adr'], ['task', 'x', '--what']]) assert.equal(inCopy(root, 'new.mjs', ...args).status, 2, args.join(' '));
-    assert.equal(inCopy(root, 'new.mjs', 'adr', 'عنوان').status, 2);
+    assert.equal(inCopy(root, 'new.mjs', 'adr', '\u0639\u0646\u0648\u0627\u0646').status, 2);
   });
 });
 
@@ -317,6 +317,8 @@ describe('trace and find', () => {
     assert.doesNotMatch(section, /FR-001/);
     assert.match(ok(root, 'find.mjs', 'functional', 'requirements'), /## 3\. Functional[\s\S]*GOAL-7/);
     assert.match(ok(root, 'find.mjs', '3', '--max', '2'), /\(cut: read/);
+    write(root, 'docs/05-technical/TRD.md', '# T\n\n## 7. Data\n\nColumns:\n\n```sql\nselect 1;\n```\n\n## 8. API\n');
+    assert.match(ok(root, 'find.mjs', '7.'), /Columns:\n\n```sql\nselect 1;\n```\n$/);
     const none = inCopy(root, 'find.mjs', 'FR-00');
     assert.equal(none.status, 1);
     assert.match(none.stderr, /mentioned at docs\/04-requirements\/SRS\.md:7/);
