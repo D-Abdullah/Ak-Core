@@ -1,0 +1,236 @@
+// Tests of the session tools. Run: node --test tooling/session/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { contextWindow, readTranscript } from './context.mjs';
+
+const here = import.meta.dirname;
+const hook = path.join(here, 'context-hook.mjs');
+
+const temp = (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'session-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+};
+// A home of its own, so that the settings of whoever runs the tests play no part.
+const sandbox = (dir) => ({ PATH: process.env.PATH, HOME: path.join(dir, 'home'), CLAUDE_PROJECT_DIR: dir });
+const reply = (tokens) => JSON.stringify({
+  type: 'assistant', isSidechain: false, timestamp: new Date().toISOString(),
+  message: { model: 'claude-sample-1', content: [], usage: { input_tokens: 2, cache_creation_input_tokens: 0, cache_read_input_tokens: tokens - 2 } },
+});
+const boundary = (at = Date.now()) => JSON.stringify({ type: 'system', subtype: 'compact_boundary', timestamp: new Date(at).toISOString() });
+const session = (t) => {
+  const dir = temp(t);
+  const file = path.join(dir, 'transcript.jsonl');
+  fs.writeFileSync(file, '');
+  const send = (event = 'PostToolUse', more = {}, raw) => {
+    const input = raw ?? JSON.stringify({ hook_event_name: event, session_id: 's1', transcript_path: file, cwd: dir, ...more });
+    const r = spawnSync(process.execPath, [hook], { input, env: sandbox(dir), encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stderr, '');
+    return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
+  };
+  const add = (...lines) => fs.appendFileSync(file, `${lines.join('\n')}\n`);
+  return { dir, file, send, add };
+};
+const HANDOVER = /gives the handover/;
+const NOTICE = /no new large task/;
+
+test('the sample transcript counts the last reply of the main conversation', () => {
+  assert.equal(readTranscript(path.join(here, 'sample-transcript.jsonl')).tokens, 50_000);
+});
+
+test('below the limit it says nothing', (t) => {
+  const s = session(t);
+  s.add(reply(139_000));
+  assert.equal(s.send(), null);
+});
+
+test('from 70% it asks for no new large task, once', (t) => {
+  const s = session(t);
+  s.add(reply(145_000));
+  assert.match(s.send().additionalContext, NOTICE);
+  assert.equal(s.send(), null);
+});
+
+test('past 80% it gives the handover once and blocks nothing', (t) => {
+  const s = session(t);
+  s.add(reply(170_000));
+  const out = s.send();
+  assert.deepEqual(Object.keys(out), ['hookEventName', 'additionalContext']);
+  assert.match(out.additionalContext, HANDOVER);
+  assert.match(out.additionalContext, /85%/);
+  s.add(reply(180_000));
+  assert.equal(s.send(), null);
+  assert.equal(s.send('UserPromptSubmit'), null);
+});
+
+test('after an earlier compaction the handover is due at once, and again only after the next one', (t) => {
+  const s = session(t);
+  s.add(reply(190_000), boundary(Date.now() - 1000), reply(30_000));
+  assert.match(s.send().additionalContext, /compacted earlier/);
+  assert.equal(s.send(), null);
+  s.add(boundary(Date.now() + 1000));
+  assert.match(s.send().additionalContext, HANDOVER);
+});
+
+test('the reply from before a compaction does not count', (t) => {
+  const s = session(t);
+  const summary = JSON.stringify({ type: 'user', isCompactSummary: true, timestamp: new Date().toISOString() });
+  s.add(reply(190_000), boundary(1000), summary);
+  assert.deepEqual(readTranscript(s.file), { tokens: null, model: null, compactedAt: 1000 });
+});
+
+test('the start after a compaction gives the handover, and the next tool call does not repeat it', (t) => {
+  const s = session(t);
+  s.add(reply(170_000));
+  assert.match(s.send().additionalContext, HANDOVER);
+  s.add(boundary());
+  const out = s.send('SessionStart', { source: 'compact' });
+  assert.equal(out.hookEventName, 'SessionStart');
+  assert.match(out.additionalContext, /just compacted/);
+  assert.equal(s.send(), null);
+  assert.equal(s.send('SessionStart', { source: 'startup' }), null);
+});
+
+test('subagents are not told', (t) => {
+  const s = session(t);
+  s.add(reply(190_000));
+  assert.equal(s.send('PostToolUse', { agent_id: 'x' }), null);
+});
+
+test('a missing, broken or half-written transcript and broken input stay silent', (t) => {
+  const s = session(t);
+  assert.equal(s.send('PostToolUse', { transcript_path: path.join(s.dir, 'none') }), null);
+  assert.equal(s.send('PostToolUse', {}, 'not json'), null);
+  s.add('{"usage"', 'null', '["usage"]');
+  assert.equal(s.send(), null);
+  fs.appendFileSync(s.file, `${reply(170_000)}\n{"type":"assistant","message":{"usage":`);
+  assert.match(s.send().additionalContext, HANDOVER);
+});
+
+test('only the end of a large transcript is read', (t) => {
+  const s = session(t);
+  s.add(reply(190_000), 'x'.repeat(5000));
+  assert.equal(readTranscript(s.file, 1000).tokens, null);
+  s.add(reply(1234));
+  assert.equal(readTranscript(s.file, 1000).tokens, 1234);
+});
+
+test('when the state cannot be kept it stays silent', (t) => {
+  const s = session(t);
+  s.add(reply(190_000));
+  fs.writeFileSync(path.join(s.dir, '.scratch'), 'a file where the folder should be');
+  assert.equal(s.send(), null);
+});
+
+test('parallel tool calls give one handover', async (t) => {
+  const s = session(t);
+  s.add(reply(190_000));
+  const input = JSON.stringify({ hook_event_name: 'PostToolUse', session_id: 's1', transcript_path: s.file });
+  const outputs = await Promise.all(Array.from({ length: 6 }, () => new Promise((done) => {
+    const child = spawn(process.execPath, [hook], { env: sandbox(s.dir) });
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.on('close', () => done(out));
+    child.stdin.end(input);
+  })));
+  assert.equal(outputs.filter(Boolean).length, 1);
+});
+
+test('the window comes from the flag, the environment, the settings, then the default', (t) => {
+  const dir = temp(t);
+  const put = (name, value) => {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), JSON.stringify(value));
+  };
+  const ask = (more = {}) => contextWindow({ project: dir, model: 'claude-sample-1-20260101', environment: sandbox(dir), ...more });
+  assert.equal(ask(), 200_000);
+  put('home/.claude/settings.json', { autoCompactWindow: 300_000 });
+  assert.equal(ask(), 300_000);
+  put('.claude/settings.json', { autoCompactWindow: 500_000, modelSettings: { 'claude-sample-1': { autoCompactWindow: 250_000 } } });
+  assert.equal(ask(), 250_000);
+  assert.equal(ask({ environment: { ...sandbox(dir), CLAUDE_CODE_AUTO_COMPACT_WINDOW: '400k' } }), 400_000);
+  assert.equal(ask({ given: '150000' }), 150_000);
+});
+
+const repo = (t) => {
+  const dir = temp(t);
+  const clean = Object.fromEntries(Object.entries(process.env)
+    .filter(([key]) => !key.startsWith('GIT_') && key !== 'NODE_TEST_CONTEXT'));
+  spawnSync('git', ['init', '-q'], { cwd: dir, env: clean });
+  const check = (more = {}, script = path.join(here, 'quick-check.mjs')) => spawnSync(process.execPath, [script], {
+    input: JSON.stringify({ hook_event_name: 'Stop', cwd: dir, ...more }), env: { ...clean, CLAUDE_PROJECT_DIR: dir }, encoding: 'utf8',
+  });
+  const write = (name, text) => fs.writeFileSync(path.join(dir, name), text);
+  return { dir, check, write };
+};
+
+test('the stop check sends a broken changed file back once', (t) => {
+  const r = repo(t);
+  assert.equal(r.check().status, 0);
+  r.write('a.mjs', 'const = ;\n');
+  const first = r.check();
+  assert.equal(first.status, 2, first.stderr);
+  assert.match(first.stderr, /a\.mjs/);
+  assert.equal(r.check().status, 0, 'no change since the last run');
+  r.write('b.json', '{');
+  assert.equal(r.check({ stop_hook_active: true }).status, 0, 'never twice in a row');
+  assert.match(r.check().stderr, /b\.json/);
+});
+
+test('the stop check passes good files and survives bad input', (t) => {
+  const r = repo(t);
+  r.write('a.mjs', 'export const a = 1;\n');
+  r.write('b.sh', 'echo ok\n');
+  assert.equal(r.check().status, 0);
+  assert.equal(spawnSync(process.execPath, [path.join(here, 'quick-check.mjs')], { input: 'no' }).status, 0);
+});
+
+test('the stop check runs the commands of the project and skips a tool that is not there', (t) => {
+  const r = repo(t);
+  const tools = temp(t);
+  const script = path.join(tools, 'quick-check.mjs');
+  fs.copyFileSync(path.join(here, 'quick-check.mjs'), script);
+  const checks = (command) => fs.writeFileSync(path.join(tools, 'quick-check.json'),
+    JSON.stringify({ checks: [{ match: '\\.ts$', command }] }));
+  checks(['no-such-tool']);
+  r.write('a.ts', 'x\n');
+  assert.equal(r.check({}, script).status, 0);
+  checks([process.execPath, '-e', 'console.log("type error in", process.argv[1]); process.exit(1)']);
+  r.write('a.ts', 'xx\n');
+  const out = r.check({}, script);
+  assert.equal(out.status, 2);
+  assert.match(out.stderr, /type error in a\.ts/);
+});
+
+test('the run log keeps one line per slice and shows the failed and repeated ones', (t) => {
+  const dir = temp(t);
+  const run = (...args) => spawnSync(process.execPath, [path.join(here, 'run-log.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
+  const file = path.join(dir, '.scratch/notes/run-log.md');
+  assert.match(run('show').stdout, /no runs logged/);
+  assert.equal(run('start', '--task', 'T1', '--model', 'sample').status, 0);
+  assert.equal(run('mistake', '--what', 'a', '--kind', 'guard', '--cause', 'x | y').status, 0);
+  assert.equal(run('start', '--task', 'T2', '--model', 'sample').status, 0);
+  assert.equal(run('end', '--task', 'T1', '--result', 'failed').status, 1, 'a failure needs its reason');
+  assert.equal(run('end', '--task', 'T1', '--result', 'failed', '--reason', 'timeout').status, 0);
+  assert.equal(run('end', '--task', 'T1', '--result', 'joined').status, 1, 'already ended');
+  run('mistake', '--what', 'b', '--kind', 'Guard', '--cause', 'z');
+  const text = fs.readFileSync(file, 'utf8');
+  assert.equal(text.match(/^\| T\d /gm).length, 2);
+  assert.ok(text.indexOf('| T2 ') < text.indexOf('## Mistakes'), 'a slice stays in its table');
+  const shown = run('show').stdout;
+  assert.match(shown, /failed: T1 \(sample\): timeout/);
+  assert.match(shown, /repeated mistake: guard, 2 times/);
+  assert.match(text, /^\| When \| What \| Kind \| Real cause \| Guard \|$/m, 'the columns the log already uses');
+});
+
+test('the hook lines name scripts that exist', () => {
+  const { hooks } = JSON.parse(fs.readFileSync(path.join(here, 'settings-hooks.json'), 'utf8'));
+  for (const { command } of Object.values(hooks).flat().flatMap((e) => e.hooks)) {
+    assert.ok(fs.existsSync(path.join(here, command.split('/').at(-1))), command);
+  }
+});
