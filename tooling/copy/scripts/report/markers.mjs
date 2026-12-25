@@ -7,6 +7,9 @@ import { refuse } from './lib.mjs';
 const OPEN = /^<!-- built:report ([a-z0-9-]+) ([0-9a-f]{12}) -->\r?$/;
 const CLOSE = /^<!-- \/built:report ([a-z0-9-]+) -->\r?$/;
 
+/** Text of a person or a client on its way into a page: it cannot open a comment, so it cannot be a marker. */
+export const inert = (text) => String(text).replace(/<(?=!--)/g, '&lt;');
+
 /** The file as a list of free text and built parts; refuses a missing, doubled or damaged marker. */
 export function segmentsOf(text, file) {
   const broken = (why) => refuse(`${file}: ${why}. Nothing was written; repair the marker lines first`);
@@ -58,14 +61,17 @@ export function merge(text, wanted, held, file, mine = () => true) {
   for (const s of segmentsOf(text, file)) {
     if (s.name === undefined || !mine(s.name)) out.push(s);
     else if (bodies.has(s.name)) {
+      // The page holds the part, so nothing needs to be kept for it.
+      delete held[s.name];
       if (s.edited) changed.push(s.name);
       out.push(s.edited ? s : { name: s.name, text: partText(s.name, bodies.get(s.name), eol) });
     } else if (s.edited) held[s.name] = s.text;
+    else delete held[s.name];
   }
   wanted.forEach((w, i) => {
     if (out.some((s) => s.name === w.name)) return;
+    // The kept text stays until a later run finds it on the page: a stop on the way must not lose it.
     const back = held[w.name];
-    delete held[w.name];
     if (back) changed.push(w.name);
     const fresh = { name: w.name, text: back ?? partText(w.name, w.body, eol) };
     const before = wanted.slice(0, i).map((x) => x.name);

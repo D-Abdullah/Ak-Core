@@ -159,7 +159,9 @@ describe('after a review', () => {
   it('a review that did not pass leaves "in work" and takes an earlier pass back', () => {
     const { root, start } = built();
     const bad = review(root, start, { result: 'fix-first', severity: 'major' });
-    unchanged(root, () => no(root, /did not pass/, 'reviewed.mjs', 'F001', ...bad));
+    no(root, /did not pass/, 'reviewed.mjs', 'F001', ...bad);
+    assert.equal(state(root, 'F001'), 'in work');
+    commit(root, 'docs: failed');
     ok(root, 'reviewed.mjs', 'F001', ...review(root, start));
     commit(root, 'docs: reviewed');
     no(root, /did not pass/, 'reviewed.mjs', 'F001', ...review(root, start, { result: 'could-not-judge' }));
@@ -418,5 +420,359 @@ describe('every command', () => {
       change.put(file, 'x');
       assert.throws(() => change.apply(false), /leave the project folder|source document/);
     }
+  });
+});
+
+const AR = 'docs/01-client/REPORT-ar.md';
+const EN = 'docs/01-client/REPORT-en.md';
+const WEB = 'apps/web/shelf.ts';
+function reported() {
+  const { root, start } = built();
+  const files = review(root, start);
+  ok(root, 'reviewed.mjs', 'F001', ...files);
+  return { root, start, files };
+}
+const NOTES = `${F1}/CLIENT-NOTES.md`;
+const fault = (root, ...args) => ok(root, 'notes.mjs', 'add', 'F001', '--date', '2027-03-02', '--kind', 'fault', '--against', 'FR-001', '--words', 'It breaks.', ...args);
+const CONFIRM = ['confirm', 'F001', '1', '--title', 'Fix reserving', '--phase', 'P01'];
+const tasksIn = (root) => fs.readdirSync(path.join(root, 'docs/15-plan/R1-first-release/P01-shelf')).filter((f) => /^T\d/.test(f)).length;
+
+describe('the report on disk', () => {
+  it('is outdated after a code change: check fails, sent refuses, state sent refuses', () => {
+    const { root } = reported();
+    ok(root, 'client.mjs', 'check');
+    write(root, WEB, 'changed\n');
+    unchanged(root, () => no(root, /out of date/, 'client.mjs', 'check'));
+    unchanged(root, () => no(root, /out of date/, 'client.mjs', 'sent', '2027-03-01'));
+  });
+
+  it('follows a confirmed fault', () => {
+    const { root } = reported();
+    fault(root);
+    ok(root, 'notes.mjs', ...CONFIRM);
+    assert.doesNotMatch(read(root, EN), /A member can now reserve/);
+    ok(root, 'client.mjs', 'check');
+  });
+
+  it('refuses a part whose marker lines were deleted while its text stayed', () => {
+    const { root } = reported();
+    write(root, EN, read(root, EN).replace(/<!-- \/?built:report f-[0-9a-f]+[^\n]*\n/g, ''));
+    unchanged(root, () => no(root, /marker/, 'client.mjs'));
+    unchanged(root, () => no(root, /marker/, 'client.mjs', 'take-out', 'F001'));
+  });
+
+  it('keeps every picture that a hand-changed report names', () => {
+    const { root } = reported();
+    edit(root, EN, 'A member can now reserve a tool from the shelf.', 'My own sentence.');
+    fs.writeFileSync(path.join(root, F1, 'shelf.png'), Buffer.concat([PNG, Buffer.from('x')]));
+    ok(root, 'client.mjs');
+    ok(root, 'client.mjs', 'sent', '2027-03-01');
+    const dir = 'docs/14-releases/reports/2027-03-01';
+    for (const lang of ['en', 'ar']) for (const [, name] of read(root, `${dir}/REPORT-${lang}.md`).matchAll(/\((report-pictures\/[^)]+)\)/g)) assert.ok(fs.existsSync(path.join(root, dir, name)), name);
+  });
+
+  it('keeps a sentence changed by hand through a plain update', () => {
+    const { root } = reported();
+    edit(root, EN, 'A member can now reserve a tool from the shelf.', 'My own sentence.');
+    assert.match(ok(root, 'client.mjs'), /left as it is/);
+    assert.match(read(root, EN), /My own sentence/);
+  });
+});
+
+describe('a stop in the middle of writing', () => {
+  const hook = path.join(temp(), 'stop.mjs');
+  fs.writeFileSync(hook, `import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+const counter = process.env.STOP_COUNTER;
+const write = fs.writeFileSync;
+for (const name of ['writeFileSync', 'renameSync', 'rmSync']) {
+  const real = fs[name];
+  fs[name] = (...args) => {
+    let n = 0;
+    try { n = Number(fs.readFileSync(counter, 'utf8')); } catch {}
+    if (n >= Number(process.env.STOP_AFTER)) process.kill(process.pid, 'SIGKILL');
+    write(counter, String(n + 1));
+    return real(...args);
+  };
+}
+syncBuiltinESMExports();
+`);
+  /** Runs a command with a stop after `steps` single writes, in the command or in one that it starts. */
+  function stopped(root, steps, script, args) {
+    const counter = path.join(temp(), 'count');
+    const r = spawnSync(process.execPath, [path.join(HERE, script), ...args, '--root', root], {
+      cwd: root, encoding: 'utf8', env: { ...env, NODE_OPTIONS: `--import=${hook}`, STOP_AFTER: String(steps), STOP_COUNTER: counter },
+    });
+    const count = fs.existsSync(counter) ? Number(fs.readFileSync(counter, 'utf8')) : 0;
+    return { r, whole: r.signal === null && count <= steps && !/SIGKILL/.test(r.stderr) };
+  }
+  const copyOf = (root) => { const to = temp(); fs.cpSync(root, to, { recursive: true }); return to; };
+  /** Stops after every single step in turn; a second run must then give what one whole run gives. */
+  function everyStop(from, script, args, status = 0) {
+    const clean = copyOf(from);
+    assert.equal(run(clean, script, ...args).status, status);
+    const expected = hashes(clean);
+    let steps = 0;
+    for (;; steps++) {
+      const root = copyOf(from);
+      const { r, whole } = stopped(root, steps, script, args);
+      if (whole) break;
+      const again = run(root, script, ...args);
+      assert.equal(again.status, status, `stop after ${steps}: ${r.stderr}\n${again.stdout}${again.stderr}`);
+      const got = hashes(root);
+      assert.deepEqual(got.filter((x) => !expected.includes(x)), expected.filter((x) => !got.includes(x)), `stop after ${steps}`);
+    }
+    assert.ok(steps > 1, `${script} was never stopped`);
+  }
+
+  it('reviewed: a pass and a failed review', () => {
+    const { root, start } = built();
+    everyStop(root, 'reviewed.mjs', ['F001', ...review(root, start)]);
+    everyStop(root, 'reviewed.mjs', ['F001', ...review(root, start, { result: 'fix-first', severity: 'major' })], 1);
+  });
+
+  it('client sent, take-out and put-back', () => {
+    const { root } = reported();
+    everyStop(root, 'client.mjs', ['sent', '2027-03-01']);
+    everyStop(root, 'client.mjs', ['take-out', 'F001']);
+    ok(root, 'client.mjs', 'take-out', 'F001');
+    everyStop(root, 'client.mjs', ['put-back', 'F001']);
+    ok(root, 'client.mjs', 'put-back', 'F001');
+    everyStop(root, 'state.mjs', ['sent', 'F001', '--date', '2027-03-01']);
+  });
+
+  it('notes add and confirm, which never makes a second task', () => {
+    const { root } = reported();
+    everyStop(root, 'notes.mjs', ['add', 'F001', '--date', '2027-03-02', '--kind', 'wish', '--against', 'none', '--words', 'A map.', '--effect', 'one task']);
+    fault(root);
+    everyStop(root, 'notes.mjs', CONFIRM);
+  });
+
+  it('confirm with damaged markers makes no task, and Windows line ends are read', () => {
+    const { root } = reported();
+    ok(root, 'notes.mjs', 'add', 'F001', '--kind', 'wish', '--against', 'none', '--words', 'A map.', '--effect', 'one task');
+    fault(root);
+    edit(root, 'docs/01-client/NEW-WISHES.md', '<!-- /built:report wishes -->', '');
+    unchanged(root, () => assert.equal(run(root, 'notes.mjs', 'confirm', 'F001', '2', '--title', 'Fix', '--phase', 'P01').status, 1));
+    fs.rmSync(path.join(root, 'docs/01-client/NEW-WISHES.md'));
+    write(root, NOTES, read(root, NOTES).replace(/\n/g, '\r\n'));
+    const before = tasksIn(root);
+    for (let i = 0; i < 2; i++) ok(root, 'notes.mjs', 'confirm', 'F001', '2', '--title', 'Fix', '--phase', 'P01');
+    assert.equal(tasksIn(root), before + 1);
+    assert.match(read(root, NOTES), /status: confirmed/);
+  });
+});
+
+describe('stored review results', () => {
+  it('needs every covered file in the pack or unchanged since a passed review', () => {
+    const root = project();
+    write(root, 'apps/web/login.ts', 'old\n');
+    edit(root, TASKS[2], `\`${WEB}\``, '`apps/web/`');
+    commit(root, 'feat: before the feature');
+    const start = git(root, 'rev-parse', 'HEAD');
+    for (const file of ['libs/data/reservations.ts', 'apps/api/reserve.ts', WEB]) write(root, file, 'x\n');
+    for (const task of TASKS.slice(0, 3)) { edit(root, task, '- status: planned', '- status: done'); edit(root, task, '## Result', '## Result\n\nBuilt.'); }
+    commit(root, 'feat: reserve');
+    const files = review(root, start);
+    unchanged(root, () => no(root, /did not see.*apps\/web\/login\.ts/, 'reviewed.mjs', 'F001', ...files));
+  });
+
+  it('lets a later failed review win: the old pass cannot be run again', () => {
+    const { root, start, files } = reported();
+    commit(root, 'docs: reviewed');
+    const bad = review(root, start, { result: 'fix-first', severity: 'major' });
+    no(root, /did not pass/, 'reviewed.mjs', 'F001', ...bad);
+    unchanged(root, () => no(root, /older/, 'reviewed.mjs', 'F001', ...files));
+    assert.equal(state(root, 'F001'), 'in work');
+    // A fresh pass of the same code, written after the failed one, counts again.
+    commit(root, 'docs: failed');
+    ok(root, 'reviewed.mjs', 'F001', ...review(root, start));
+    assert.equal(state(root, 'F001'), 'reviewed');
+  });
+
+  it('says which dates a new review drops, and names the feature as new again', () => {
+    const { root, start } = reported();
+    ok(root, 'client.mjs', 'sent', '2027-03-01');
+    ok(root, 'state.mjs', 'approved', 'F001', '--date', '2027-03-02');
+    write(root, WEB, 'changed\n');
+    commit(root, 'feat: change');
+    assert.match(ok(root, 'reviewed.mjs', 'F001', ...review(root, start)), /sent 2027-03-01.*approved 2027-03-02/);
+    assert.doesNotMatch(read(root, `${F1}/README.md`), /^(sent|approved):/m);
+    assert.match(read(root, EN), /New since the last report\n\n- Reserve a tool/);
+  });
+});
+
+describe('text on its way to the client', () => {
+  const left = (from, to, why) => {
+    const { root } = reported();
+    edit(root, `${F1}/README.md`, from, to);
+    assert.match(ok(root, 'client.mjs'), why);
+    assert.doesNotMatch(read(root, EN), /### Reserve a tool/);
+    return root;
+  };
+
+  it('takes only the known fields of a language block, and names any other line', () => {
+    const root = left('2. Press "Reserve".', '2. Press "Reserve".\n\n### Notes for us\n1. Test sign-in is sami / tool-2026\nneed: more budget', /line "### Notes for us"/);
+    assert.doesNotMatch(read(root, EN), /sami|budget/);
+  });
+
+  it('refuses tool names, file paths, secret links and unknown languages', () => {
+    left('sentence: A member can now reserve a tool from the shelf.', 'sentence: Cursor made it.', /Cursor/);
+    left('sentence: A member can now reserve a tool from the shelf.', 'sentence: See apps/web/shelf.ts for it.', /apps\/web/);
+    left('sentence: A member can now reserve a tool from the shelf.', 'sentence: Jira and Supabase hold it.', /Jira/);
+    left('https://test.example.org/shelf', 'https://test.example.org/shelf?access_token=abc', /secret/);
+    left('https://test.example.org/shelf', 'https://test.example.org/shelf#key=abc', /secret/);
+    left('### en', '### eng', /line "### eng"/);
+  });
+
+  it('lets ordinary product words pass', () => {
+    const { root } = reported();
+    edit(root, `${F1}/README.md`, 'Open the shelf page.', 'Choose your branch and merge your two lists.');
+    ok(root, 'client.mjs');
+    assert.match(read(root, EN), /Choose your branch/);
+  });
+
+  it('refuses a language entry that is not two letters', () => {
+    const { root } = reported();
+    edit(root, 'docs/15-plan/MASTER-PLAN.md', 'languages: ar, en', 'languages: ar, eng');
+    unchanged(root, () => no(root, /eng/, 'client.mjs'));
+  });
+
+  it('cannot carry a built marker into a page', () => {
+    const { root } = reported();
+    const words = 'x <!-- built:report head -->';
+    ok(root, 'notes.mjs', 'add', 'F001', '--kind', 'wish', '--against', 'none', '--words', words, '--effect', words);
+    ok(root, 'notes.mjs', 'add', 'F001', '--kind', 'wish', '--against', 'none', '--words', 'second', '--effect', 'small');
+    assert.doesNotMatch(read(root, 'docs/01-client/NEW-WISHES.md') + read(root, NOTES), /x <!--/);
+  });
+});
+
+describe('smaller faults', () => {
+  it('links only the copies that exist after a language is added', () => {
+    const { root } = reported();
+    edit(root, 'docs/15-plan/MASTER-PLAN.md', 'languages: ar, en', 'languages: en');
+    edit(root, `${F1}/README.md`, /### ar[\s\S]*?(?=### en)/.exec(read(root, `${F1}/README.md`))[0], '');
+    ok(root, 'client.mjs');
+    ok(root, 'client.mjs', 'sent', '2027-03-01');
+    edit(root, 'docs/15-plan/MASTER-PLAN.md', 'languages: en', 'languages: en, ar');
+    edit(root, `${F1}/README.md`, '### en', '### ar\nname: حجز\nsentence: حجز.\nneed: قائمة.\n1. افتح.\n\n### en');
+    ok(root, 'client.mjs');
+    ok(root, 'client.mjs', 'sent', '2027-03-02');
+    const docs = node(root, 'scripts/docs/check.mjs');
+    assert.equal(docs.status, 0, docs.stderr);
+  });
+
+  it('refuses dates before the review or before the last sent report', () => {
+    const { root } = reported();
+    unchanged(root, () => no(root, /before/, 'client.mjs', 'sent', '1999-01-01'));
+    unchanged(root, () => no(root, /before/, 'state.mjs', 'sent', 'F001', '--date', '1999-01-01'));
+    unchanged(root, () => no(root, /before/, 'state.mjs', 'looked', 'F001', '--date', '1999-01-01'));
+    ok(root, 'client.mjs', 'sent', '2027-03-05');
+    unchanged(root, () => no(root, /before/, 'client.mjs', 'sent', '2027-03-01'));
+    unchanged(root, () => no(root, /before/, 'client.mjs', 'update', '--date', '2027-03-01'));
+  });
+
+  it('names taken-out features', () => {
+    const { root } = reported();
+    ok(root, 'client.mjs', 'take-out', 'F001');
+    assert.match(ok(root, 'client.mjs', 'check'), /Taken out: F001/);
+  });
+
+  it('loses no first CSV row and reads a file with old Mac line ends', () => {
+    const root = temp();
+    write(root, 'a.csv', 'Lend a tool,x\nUC02,y\n');
+    write(root, 'b.csv', 'id,title\rUC03,z\r');
+    write(root, 'c.md', '- FR-8: one\rno id here\r');
+    const out = ok(root, 'earlier.mjs', 'a.csv', 'b.csv', 'c.md');
+    for (const line of [/a\.csv:1:.*head.*Lend a tool/, /^UC03\tz$/m, /^FR-8\tone$/m, /c\.md:2:/]) assert.match(out, line);
+  });
+});
+
+describe('the edge of the project folder', () => {
+  it('writes nothing through a linked folder or a path that climbs out', async () => {
+    const { Change } = await import('./lib.mjs');
+    const root = temp();
+    const outside = temp();
+    fs.symlinkSync(outside, path.join(root, 'docs'));
+    for (const file of ['docs/new.md', 'docs/a/b.md', '../climb.md']) {
+      const change = new Change(root);
+      change.put(file, 'x');
+      assert.throws(() => change.apply(false), /would leave the project/);
+    }
+    assert.deepEqual(fs.readdirSync(outside), []);
+  });
+});
+
+describe('more bad input for each cause', () => {
+  it('page on disk: a deleted page, a deleted picture and a reopened task all count as out of date', () => {
+    for (const damage of [
+      (root) => fs.rmSync(path.join(root, EN)),
+      (root) => fs.rmSync(path.join(root, 'docs/01-client/report-pictures'), { recursive: true }),
+      (root) => edit(root, TASKS[2], '- status: done', '- status: running'),
+    ]) {
+      const { root } = reported();
+      damage(root);
+      unchanged(root, () => no(root, /out of date/, 'client.mjs', 'check'));
+      unchanged(root, () => no(root, /out of date|picture/, 'client.mjs', 'sent', '2027-03-01'));
+    }
+  });
+
+  it('order of writing: an unfinished copy with other text, a left-over file and a folder in the way', () => {
+    const { root } = reported();
+    write(root, 'docs/14-releases/reports/2027-03-01/REPORT-en.md', 'other text\n');
+    unchanged(root, () => no(root, /unfinished run.*delete the folder/, 'client.mjs', 'sent', '2027-03-01'));
+    write(root, 'docs/15-plan/R1-first-release/P01-shelf/.writing-T009-left.md', 'half');
+    fault(root);
+    assert.match(ok(root, 'notes.mjs', ...CONFIRM), /^ID T005$/m);
+    fs.rmSync(path.join(root, EN));
+    fs.mkdirSync(path.join(root, EN));
+    assert.notEqual(run(root, 'client.mjs').status, 0);
+    assert.ok(fs.statSync(path.join(root, EN)).isDirectory());
+  });
+
+  it('review results: a result changed by hand, an empty pack list and a failed review of older code', () => {
+    const { root, start, files } = reported();
+    const stored = `${F1}/review.json`;
+    const good = read(root, stored);
+    for (const bad of [good.replace('"result": "pass"', '"result": "yes"'), '{ not json', good.replace('"covered"', '"seen_files"')]) {
+      write(root, stored, bad);
+      assert.equal(state(root, 'F001'), 'in work');
+    }
+    write(root, stored, good);
+    commit(root, 'docs: reviewed');
+    const again = review(root, start);
+    const info = path.join(path.dirname(again[0]), 'pack.json');
+    fs.writeFileSync(info, fs.readFileSync(info, 'utf8').replace(/"changed":\[[^\]]*\]/, '"changed":[]'));
+    unchanged(root, () => no(root, /another feature|no such|not be read|cannot be read/, 'reviewed.mjs', 'F001', ...again));
+    const bad = review(root, start, { result: 'fix-first', severity: 'blocker' });
+    write(root, WEB, 'changed\n');
+    unchanged(root, () => no(root, /older code/, 'reviewed.mjs', 'F001', ...bad));
+    assert.ok(files.length);
+  });
+
+  it('unknown input: settings, repeated fields, deeper headings, session links and file names', () => {
+    for (const [from, to] of [['languages: ar, en', 'languages: ar en'], ['languages: ar, en', 'client: no\nlanguages: ar, en'], ['languages: ar, en', 'languages: ar, EN-gb']]) {
+      const { root } = reported();
+      edit(root, 'docs/15-plan/MASTER-PLAN.md', from, to);
+      unchanged(root, () => no(root, /two letters|not understood/, 'client.mjs'));
+    }
+    for (const [from, to, why] of [
+      ['name: Reserve a tool', 'name: Reserve a tool\nname: Second name', /line "name: Second name"/],
+      ['2. Press "Reserve".', '#### Internal\n2. Over budget.', /line "#### Internal"/],
+      ['2. Press "Reserve".', 'Ask Sam for the password.', /line "Ask Sam/],
+      ['link: https://test.example.org/shelf', 'link: https://test.example.org/shelf?sessionid=9', /secret/],
+      ['Open the shelf page.', 'Read README.md first.', /README\.md/],
+      ['Open the shelf page.', 'Run it with docker on agent/x.', /docker/],
+    ]) {
+      const { root } = reported();
+      edit(root, `${F1}/README.md`, from, to);
+      assert.match(ok(root, 'client.mjs'), why);
+      assert.doesNotMatch(read(root, EN), /### Reserve a tool|budget|password/);
+    }
+    const { root } = reported();
+    edit(root, `${F1}/README.md`, 'Open the shelf page.', 'Open <!-- built:report head --> now.');
+    ok(root, 'client.mjs');
+    assert.doesNotMatch(read(root, EN), /Open <!--/);
+    ok(root, 'client.mjs', 'check');
   });
 });

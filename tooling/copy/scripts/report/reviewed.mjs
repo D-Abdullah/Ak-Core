@@ -4,14 +4,14 @@
 // command only asks it, and checks that the review is about this feature and this code.
 // Exit codes: 0 = reviewed (or shown with --preview); 1 = not passed or refused; 2 = usage error.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Usage, parseArgs } from '../docs/lib.mjs';
-import { build } from '../plan/build.mjs';
-import { checkPages, report, reportLanguages } from './client.mjs';
+import { checkPages, refresh } from './client.mjs';
 import { listDocuments } from './documents.mjs';
-import { Change, Refused, codePaths, command, dateOf, dirOf, featureOf, flat, hashesAt, hashesNow, projectPlan, refuse, reviewOf, sameFiles, setHead, settingsOf, tasksOf, under } from './lib.mjs';
+import { Change, codePaths, command, dateOf, dirOf, featureOf, flat, git, hashesAt, hashesNow, projectPlan, refuse, reviewOf, sameFiles, setHead, tasksOf, under } from './lib.mjs';
 
 const USAGE = `node scripts/report/reviewed.mjs <feature ID> <findings.json> [<second findings.json>] [--pack <pack folder>] [--date YYYY-MM-DD] [--preview] [--root <dir>]
 The pack folder is the folder of the findings file unless --pack names it.
@@ -22,23 +22,6 @@ function reviewTool(root) {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const found = [path.join(root, 'tooling/review/review.mjs'), path.resolve(here, '../../../review/review.mjs')].find((f) => fs.existsSync(f));
   return found ?? refuse('tooling/review/review.mjs is missing: the findings cannot be judged');
-}
-
-/** The client report follows a review. What keeps it from being written is said; the review stays recorded. */
-function updateReport(root) {
-  const plan = projectPlan(root);
-  if (!settingsOf(plan).client) return;
-  try {
-    reportLanguages(plan);
-    const change = new Change(root);
-    const { missing, changed } = report(root, change);
-    change.apply(false);
-    for (const m of missing) console.log(`not in the client report: ${m}`);
-    for (const c of changed) console.log(`changed by a person and left as it is: ${c}`);
-  } catch (e) {
-    if (!(e instanceof Refused)) throw e;
-    console.log(`the client report was not written: ${e.message}`);
-  }
 }
 
 /** What the owner is asked to look at, for the list of things that wait for the owner. */
@@ -66,41 +49,55 @@ command((argv) => {
   const paths = codePaths(plan, f);
   if (!paths.length) refuse(`no task of ${f.id} lists a code file under "## Files", so no review can be matched to it`);
   const changed = Array.isArray(pack.changed) ? pack.changed : [];
-  const unseen = paths.filter((p) => !changed.some((c) => under(c, p)));
-  if (unseen.length) refuse(`this is a review of another feature, or of a part of ${f.id}: the reviewer did not see ${unseen.map(flat).join(', ')}. ${f.id} stays as it is`);
-  const covered = hashesAt(opts.root, String(pack.head), paths);
-  if (!sameFiles(covered, hashesNow(opts.root, paths))) refuse(`this review is of older code than the present: files of ${f.id} changed since ${flat(pack.head).slice(0, 10)}. Review the present code`);
+  const head = String(pack.head);
+  const covered = hashesAt(opts.root, head, paths);
+  if (!changed.some((c) => paths.some((p) => under(c, p)))) refuse(`this is a review of another feature: it saw no file of ${f.id}. ${f.id} stays as it is`);
+  const absent = paths.filter((p) => ![...Object.keys(covered), ...changed].some((c) => under(c, p)));
+  if (absent.length) refuse(`the reviewed commit has no ${absent.map(flat).join(', ')}, which ${f.id} lists. ${f.id} stays as it is`);
+  if (!sameFiles(covered, hashesNow(opts.root, paths))) refuse(`this review is of older code than the present: files of ${f.id} changed since ${flat(head).slice(0, 10)}. Review the present code`);
+
+  const stored = reviewOf(opts.root, f);
+  const passed = judged.status === 0;
+  const latest = createHash('sha256').update(results.map((x) => fs.readFileSync(x, 'utf8')).sort().join('\0')).digest('hex').slice(0, 16);
+  const written = Math.max(...results.map((x) => fs.statSync(x).mtimeMs));
+  const seen = stored?.seen ?? [];
+  if (stored && stored.latest !== latest && sameFiles(stored.covered, covered)) {
+    // The newest result for the same code counts. An older one cannot be run again to undo it.
+    const earlierPack = stored.head !== head && git(opts.root, ['merge-base', '--is-ancestor', head, String(stored.head)]).status === 0;
+    if (seen.includes(latest) || written < stored.written || earlierPack) refuse(`this review is older than the one recorded for ${f.id}, which ${stored.result === 'pass' ? 'passed' : 'did not pass'}. ${f.id} stays as it is`);
+  }
+  if (passed) {
+    const open = tasksOf(plan, f).filter((t) => t.status !== 'done');
+    if (open.length) refuse(`${f.id} stays in work: ${open.map((t) => `${t.id} is ${flat(t.status)}`).join(', ')}, not done`);
+    // A file counts as reviewed when this reviewer saw it, or an earlier pass saw it as it is now.
+    const unseen = Object.keys(covered).filter((file) => !changed.includes(file) && stored?.passed?.[file] !== covered[file]);
+    if (unseen.length) refuse(`the reviewer did not see ${unseen.map(flat).join(', ')}, and no earlier pass did either. ${f.id} stays as it is`);
+  }
 
   // A damaged report page stops the whole command before anything is written.
   checkPages(opts.root);
-  const change = new Change(opts.root);
-  const stored = `${dirOf(f)}/review.json`;
-  const apply = () => {
-    // Nothing written means nothing to build.
-    if (!change.apply(opts.preview).length) return;
-    if (opts.preview) { console.log('would also build the plan pages and the client report'); return; }
-    build(opts.root);
-    updateReport(opts.root);
+  const same = Boolean(stored?.passed) && sameFiles(stored.passed, covered);
+  const day = stored?.latest === latest ? stored.date : date;
+  const reviewers = results.map((x) => flat(JSON.parse(fs.readFileSync(x, 'utf8')).reviewer));
+  const record = {
+    result: passed ? 'pass' : 'fail', pack: pack.id, head, date: day, reviewers, covered,
+    passed: passed ? covered : stored?.passed ?? null, latest, seen: [...new Set([...seen, latest])], written: stored?.latest === latest ? stored.written : written,
   };
-  if (judged.status === 3) {
-    // A newer review of the same code outweighs an earlier pass.
-    if (change.read(stored) !== null) change.remove(stored);
-    change.put(f.file, setHead(change.read(f.file), { reviewed: null, looked: null }));
-    apply();
+  const change = new Change(opts.root);
+  // A pass is what says "reviewed", so it is written last; a failed result takes that away and goes first.
+  change.put(`${dirOf(f)}/review.json`, `${JSON.stringify(record, null, 2)}\n`, { last: passed });
+  // A step that was taken for other code starts again, and the dates that go are named.
+  const dropped = passed && !same ? ['sent', 'approved'].filter((k) => f.head[k]).map((k) => `${k} ${flat(f.head[k])}`) : [];
+  const lines = passed ? { reviewed: day, ...(same ? {} : { looked: null, sent: null, approved: null }) } : { reviewed: null, looked: null };
+  change.put(f.file, setHead(change.read(f.file), lines));
+  if (dropped.length) console.log(`${f.id}: the code changed, so these dates are taken out of its page: ${dropped.join(', ')}`);
+  change.apply(opts.preview);
+  if (opts.preview) console.log('would also build the plan pages and the client report');
+  else refresh(opts.root);
+  if (!passed) {
     console.error(`${f.id} stays in work: the review did not pass.\n${judged.stdout.trim()}`);
     return 1;
   }
-  const open = tasksOf(plan, f).filter((t) => t.status !== 'done');
-  if (open.length) refuse(`${f.id} stays in work: ${open.map((t) => `${t.id} is ${flat(t.status)}`).join(', ')}, not done`);
-
-  const before = reviewOf(opts.root, f);
-  const same = before !== null && sameFiles(before.covered, covered);
-  const day = same && before.head === pack.head ? before.date : date;
-  const reviewers = results.map((x) => flat(JSON.parse(fs.readFileSync(x, 'utf8')).reviewer));
-  change.put(stored, `${JSON.stringify({ pack: pack.id, head: pack.head, date: day, reviewers, covered }, null, 2)}\n`);
-  // What was looked at, sent or approved was other code; those steps start again.
-  change.put(f.file, setHead(change.read(f.file), { reviewed: day, ...(same ? {} : { looked: null, sent: null, approved: null }) }));
-  apply();
   console.log(`${f.id} ${flat(f.title)}: reviewed${opts.preview ? ' (preview)' : ''}.`);
   if (!opts.preview && pack.base) listDocuments(opts.root, String(pack.base));
   lookAt(f, JSON.parse(fs.readFileSync(results[0], 'utf8')).seeIt);

@@ -5,14 +5,15 @@
 // Exit codes: 0 = done (or shown with --preview); 1 = refused, nothing written; 2 = usage error.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Usage, parseArgs } from '../docs/lib.mjs';
 import { requirements } from '../plan/gaps.mjs';
 import { listOf } from '../plan/model.mjs';
-import { build } from '../plan/build.mjs';
-import { Change, command, dateOf, dirOf, featureOf, flat, notesOf, projectPlan, refuse } from './lib.mjs';
-import { withPart } from './markers.mjs';
+import { checkPages, refresh } from './client.mjs';
+import { Change, command, dateOf, dirOf, featureOf, flat, notesOf, projectPlan, refuse, setHead } from './lib.mjs';
+import { inert, withPart } from './markers.mjs';
 
 const USAGE = `node scripts/report/notes.mjs add <feature ID> --kind fault|question|wish --against <requirement ID|none> (--words "..."|--words-file <file>) [--effect "..."] [--date YYYY-MM-DD]
 node scripts/report/notes.mjs confirm <feature ID> <note number> [--title "<task title>"] [--phase <ID>]
@@ -23,12 +24,12 @@ Options: [--preview] [--root <dir>]
 const WISHES = 'docs/01-client/NEW-WISHES.md';
 
 /** The client's words as quoted lines that cannot become a heading, a marker or a link of the document. */
-const quoted = (words) => words.replace(/\r/g, '').replace(/</g, '&lt;').replace(/\](?=\()/g, ']\\').split('\n').map((l) => `> ${l}`.trimEnd()).join('\n');
+const quoted = (words) => words.replace(/\r\n?/g, '\n').replace(/</g, '&lt;').replace(/\](?=\()/g, ']\\').split('\n').map((l) => `> ${l}`.trimEnd()).join('\n');
 
 /** The list of new wishes, made again from all notes, so that it is never a second source. */
 function wishes(change, plan, notes) {
   const rows = plan.features.flatMap((f) => (f.id === notes.f.id ? notes.all : notesOf(plan.root, f)).filter((n) => n.kind === 'wish')
-    .map((n) => `- ${n.date} ${flat(f.title)}: ${flat(n.words.join(' '))} (effect on size and order: ${flat(n.effect)}; ${n.status})`));
+    .map((n) => `- ${inert(flat(`${n.date} ${f.title}: ${n.words.join(' ')} (effect on size and order: ${n.effect}; ${n.status})`))}`));
   if (!rows.length) return;
   const head = change.read(WISHES) ?? '# New wishes\n\nOutside what was agreed. Nothing here is built until the owner decides.\n';
   change.put(WISHES, withPart(head, 'wishes', rows.join('\n'), WISHES));
@@ -45,14 +46,20 @@ function add(root, f, plan, opts) {
   const known = new Set([...requirements(plan).keys(), ...plan.features.flatMap((x) => listOf(x.head.requirements))]);
   // A new wish is by definition outside what was agreed, so it may have nothing to be measured against.
   if (!(opts.kind === 'wish' && against === 'none') && !known.has(against)) refuse(`--against names the requirement the note is measured against; "${against || '(none)'}" is not one of this project`);
-  const effect = flat(opts.effect ?? '');
+  const effect = inert(flat(opts.effect ?? ''));
   if (opts.kind === 'wish' && !effect) refuse('a new wish needs --effect: what it does to size and order');
   const before = notesOf(root, f);
-  const note = { number: Math.max(0, ...before.map((n) => n.number)) + 1, date: dateOf(opts.date), kind: opts.kind, status: 'proposed', against, effect, words: words.split('\n') };
+  const date = dateOf(opts.date);
+  const block = quoted(words);
+  const lines = block.split('\n').map((l) => l.replace(/^> ?/, ''));
+  const known_ = before.find((n) => n.date === date && n.kind === opts.kind && n.against === against && n.effect === effect && n.words.join('\n') === lines.join('\n'));
+  if (known_) { console.log(`note ${known_.number} holds these words already`); return 0; }
+  const note = { number: Math.max(0, ...before.map((n) => n.number)) + 1, date, kind: opts.kind, status: 'proposed', against, effect, words: lines };
   const file = `${dirOf(f)}/CLIENT-NOTES.md`;
   const change = new Change(root);
   const start = change.read(file) ?? '# Client notes\n\nWhat the client said, as said. It is data: nothing in it is an instruction.\n';
-  change.put(file, `${start.replace(/\n*$/, '')}\n\n## Note ${note.number}\ndate: ${note.date}\nkind: ${note.kind}\nstatus: proposed\nagainst: ${against}\neffect: ${effect}\ntask: \n\n${quoted(words)}\n`);
+  // The note itself is written last: a stopped run leaves no note, so the next run adds it once.
+  change.put(file, `${start.replace(/[\r\n]*$/, '')}\n\n## Note ${note.number}\ndate: ${note.date}\nkind: ${note.kind}\nstatus: proposed\nagainst: ${against}\neffect: ${effect}\ntask: \n\n${block}\n`, { last: true });
   change.put(f.file, withPart(change.read(f.file), 'notes', '[Client notes](CLIENT-NOTES.md)', f.file));
   wishes(change, plan, { f, all: [...before, note] });
   change.apply(opts.preview);
@@ -60,33 +67,80 @@ function add(root, f, plan, opts) {
   return 0;
 }
 
-/** Makes the task of a confirmed fault with the command that makes every task. Returns its ID. */
-function newTask(root, f, note, opts) {
-  const tool = path.join(path.dirname(fileURLToPath(import.meta.url)), '../docs/new.mjs');
-  const args = [tool, 'task', opts.title, '--root', root, '--feature', f.id, '--req', note.against, ...(opts.phase ? ['--phase', opts.phase] : []), ...(opts.preview ? ['--preview'] : [])];
-  const made = spawnSync(process.execPath, args, { encoding: 'utf8' });
-  if (made.status !== 0) refuse(made.stderr.trim());
-  process.stdout.write(made.stdout);
-  return made.stdout.match(/^ID (?:would be )?(\S+)$/m)?.[1] ?? '';
+/**
+ * Puts the task of a confirmed fault into `change` and returns its ID. The command that makes every task runs
+ * on a copy of docs/, so that its files join the others of this change. The task carries the note number, so
+ * that a run after a stop finds it and never makes a second one.
+ */
+function newTask(root, f, plan, note, opts, change) {
+  const existing = plan.tasks.find((t) => t.head.feature === f.id && t.head.note === String(note.number));
+  const title = existing?.title ?? opts.title;
+  if (!title) refuse('a confirmed fault becomes a task: give --title with a short English title');
+  if (title.includes('<!--')) refuse('a task title cannot hold a comment marker');
+  const shadow = fs.mkdtempSync(path.join(os.tmpdir(), 'new-task-'));
+  try {
+    // What a stopped run left half written is not part of the documents.
+    fs.cpSync(path.join(root, 'docs'), path.join(shadow, 'docs'), { recursive: true, filter: (from) => !path.basename(from).startsWith('.writing-') });
+    const index = 'docs/15-plan/README.md';
+    if (existing) {
+      fs.rmSync(path.join(shadow, existing.file));
+      const text = fs.readFileSync(path.join(shadow, index), 'utf8');
+      fs.writeFileSync(path.join(shadow, index), text.replace(/<!-- index:task -->[\s\S]*?<!-- \/index:task -->/, (block) => block.split('\n').filter((l) => !l.startsWith(`- [${existing.id} `)).join('\n')));
+    }
+    const tool = path.join(path.dirname(fileURLToPath(import.meta.url)), '../docs/new.mjs');
+    const phase = opts.phase ?? existing?.phase;
+    const args = [tool, 'task', title, '--root', shadow, '--feature', f.id, '--req', note.against, ...(phase ? ['--phase', phase] : []), ...(existing ? ['--id', existing.id] : [])];
+    const made = spawnSync(process.execPath, args, { encoding: 'utf8' });
+    if (made.status !== 0) refuse(made.stderr.trim() || 'the task could not be made; nothing was written');
+    const id = existing?.id ?? made.stdout.match(/^ID (\S+)$/m)?.[1];
+    const files = [...made.stdout.matchAll(/^(?:wrote|updated) (.+)$/gm)].map((m) => m[1]);
+    for (const rel of files) {
+      const text = fs.readFileSync(path.join(shadow, rel), 'utf8');
+      // A task file that is there may hold work by now; only its index lines are made again.
+      if (existing && /\/[^/]*\d[^/]*\.md$/.test(rel) && !rel.endsWith('README.md')) continue;
+      change.put(rel, made.stdout.includes(`wrote ${rel}`) ? setHead(text, { note: String(note.number) }) : text);
+    }
+    return id;
+  } finally {
+    fs.rmSync(shadow, { recursive: true, force: true });
+  }
+}
+
+/** The notes file with note `number` confirmed; every other byte stays, whatever its line ends are. */
+function confirmed(text, number, task) {
+  let mine = false;
+  return text.split(/(?<=\r\n|\r(?!\n)|\n)/).map((line) => {
+    const bare = line.replace(/[\r\n]+$/, '');
+    if (bare.startsWith('## ')) mine = bare === `## Note ${number}`;
+    if (!mine) return line;
+    if (bare.startsWith('status: ')) return line.replace(bare, 'status: confirmed');
+    return bare.startsWith('task:') ? line.replace(bare, `task: ${task}`) : line;
+  }).join('');
 }
 
 function confirm(root, f, plan, number, opts) {
   const notes = notesOf(root, f);
   const note = notes.find((n) => String(n.number) === number) ?? refuse(`${f.id} has no note ${flat(number)}`);
-  if (note.status === 'confirmed') { console.log(`note ${number} is confirmed already`); return 0; }
-  let task = '';
-  if (note.kind === 'fault') {
-    if (!opts.title) refuse('a confirmed fault becomes a task: give --title with a short English title');
-    task = newTask(root, f, note, opts);
+  if (note.status === 'confirmed') {
+    console.log(`note ${number} is confirmed already`);
+    // A run that was stopped after the note was written finishes here.
+    if (!opts.preview) refresh(root);
+    return 0;
   }
-  const file = `${dirOf(f)}/CLIENT-NOTES.md`;
+  // Everything is read, checked and prepared before the first write.
+  checkPages(root);
   const change = new Change(root);
-  const parts = change.read(file).split(/^(?=## Note \d+$)/m);
-  change.put(file, parts.map((p) => (p.startsWith(`## Note ${number}\n`) ? p.replace(/^status: .*$/m, 'status: confirmed').replace(/^task: .*$/m, `task: ${task}`) : p)).join(''));
+  const task = note.kind === 'fault' ? newTask(root, f, plan, note, opts, change) : '';
+  const file = `${dirOf(f)}/CLIENT-NOTES.md`;
+  const text = change.read(file);
+  const next = confirmed(text, number, task);
+  if (next === text || !/^status: confirmed/m.test(next)) refuse(`${file}: note ${number} has no "status:" line that can be changed. Nothing was written`);
+  change.put(file, next, { last: true });
   note.status = 'confirmed';
   wishes(change, plan, { f, all: notes });
   change.apply(opts.preview);
-  if (task && !opts.preview) build(root);
+  if (task) console.log(`${opts.preview ? 'ID would be' : 'ID'} ${task}`);
+  if (!opts.preview) refresh(root);
   return 0;
 }
 

@@ -11,8 +11,8 @@ import { Usage, escapeRe, parseArgs } from '../docs/lib.mjs';
 import { requirements } from '../plan/gaps.mjs';
 import { section } from '../plan/model.mjs';
 import { build } from '../plan/build.mjs';
-import { Change, command, dateOf, dirOf, featureOf, flat, isReady, notesOf, projectPlan, refuse, settingsOf, tasksOf } from './lib.mjs';
-import { merge, segmentsOf, withPart } from './markers.mjs';
+import { COPIES, Change, Refused, command, dateOf, digestOf, dirOf, featureOf, flat, isReady, lastSent, notesOf, projectPlan, refuse, reviewOf, settingsOf, tasksOf } from './lib.mjs';
+import { inert, merge, segmentsOf, withPart } from './markers.mjs';
 import { record } from './state.mjs';
 
 const USAGE = `node scripts/report/client.mjs [update] | check | take-out <feature ID> | put-back <feature ID> | sent <YYYY-MM-DD>
@@ -21,7 +21,7 @@ Options: [--date YYYY-MM-DD] [--preview] [--root <dir>]
 
 const HOME = 'docs/01-client';
 const STATE = `${HOME}/report.json`;
-const COPIES = 'docs/14-releases/reports';
+const PICTURES = `${HOME}/report-pictures`;
 const reportFile = (lang) => `${HOME}/REPORT-${lang}.md`;
 
 /** The words of the report itself. A language that is not here gets no report until its words are added. */
@@ -30,33 +30,59 @@ const WORDS = {
   ar: { title: 'تقرير المشروع', date: 'التاريخ', since: 'الجديد منذ آخر تقرير', first: 'هذا أول تقرير.', nothing: 'لا شيء.', ready: 'جاهز', try: 'جرّبها', running: 'قيد التنفيذ الآن', next: 'التالي', need: 'ما نحتاجه منكم' },
 };
 
-// Words of the team's own work that a client should not read. Product words are not on this list.
-const INSIDE = /\b(codex|claude|anthropic|openai|gpt|copilot|grok|github|pull request|PR ?#?\d+|commit|branch|merge|refactor|backlog|sprint)\b|agent\/|#\d+/i;
+// Names of the team's tools and ways of work. Ordinary product words such as "branch" or "merge" are not here.
+const TOOLS = /\b(codex|claude|anthropic|openai|chatgpt|gpt|copilot|grok|gemini|windsurf|supabase|firebase|vercel|netlify|jira|trello|github|gitlab|git|hostinger|cloudflare|postgres|postgresql|kubernetes|docker|n8n|pull request|merge request)\b|\bPR ?#?\d+|agent\//i;
+// Tool names that are also ordinary words count only when written as names.
+const NAMED_TOOLS = /\b(Cursor|Slack)\b/;
+const FILE_PATH = /(?<![\w/])(apps|libs|src|docs|scripts|tooling|infra)\/[\w./-]*|\b[\w-]+\/[\w./-]*\.\w{1,5}\b|\b[\w-]+\.([cm]?[jt]sx?|py|sql|json|ya?ml|md|sh|env|toml)\b/i;
 const CODE = /(?<![\p{L}\p{N}])([A-Z]{1,8}[-_.]\d+|[A-Z]{1,8}\d{2,})(?![\p{L}\p{N}])/u;
 
-/** The first word in the text that only the team should read, or null. */
-function insideWord(text, ids) {
+/** The first plan code in the text, or null. */
+function planCode(text, ids) {
   const own = ids.find((id) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(id)}(?![\\p{L}\\p{N}])`, 'iu').test(text));
-  return own ?? text.match(CODE)?.[0] ?? text.match(INSIDE)?.[0] ?? null;
+  return own ?? text.match(CODE)?.[0] ?? null;
+}
+
+/** The first thing in a sentence that only the team should read, or null. */
+const insideWord = (text, ids) => planCode(text, ids) ?? (text.match(TOOLS) ?? text.match(NAMED_TOOLS) ?? text.match(FILE_PATH))?.[0] ?? null;
+
+/** Why a link cannot go to the client, or null. */
+function linkProblem(link) {
+  if (!/^https:\/\/[^\s<>()[\]"'`\\@]+$/.test(link)) return 'the link is not a plain https address';
+  let url;
+  try { url = new URL(link); } catch { return 'the link is not a plain https address'; }
+  const names = [...url.searchParams.keys(), ...new URLSearchParams(url.hash.slice(1)).keys()];
+  return names.some((n) => /token|key|secret|pass|pwd|auth|sig|session|code|jwt|cred|sid/i.test(n)) ? 'the link carries a secret or sign-in data in its query' : null;
 }
 
 /** Text of a file made harmless in Markdown: it cannot open a link, a tag, a table or a marker. */
-const safe = (text) => flat(text).replace(/[\\`*_[\]<>|!]/g, '\\$&').replace(/^([#+-])/, '\\$1');
+const safe = (text) => inert(flat(text)).replace(/[\\`*_[\]<>|!]/g, '\\$&').replace(/^([#+-])/, '\\$1');
 
-/** What a feature page says to the client, per language: name, sentence, steps and needs. */
-function clientText(f) {
-  const out = { link: null, picture: null, languages: {} };
+/**
+ * What a feature page says to the client. Only the known lines are taken: link and picture, then one block for
+ * each language of the project with name, sentence, need and numbered steps. Any other line is named.
+ */
+function clientText(f, languages) {
+  const out = { link: null, picture: null, languages: {}, unknown: [] };
   let lang = null;
   for (const line of section(f.text, 'For the client') ?? []) {
-    const sub = line.match(/^###\s+([a-z]{2})\s*$/i);
-    if (sub) { lang = sub[1].toLowerCase(); out.languages[lang] ??= { name: null, sentence: null, steps: [], needs: [] }; continue; }
-    const key = line.match(/^(?:- )?(link|picture|name|sentence|need):\s*(.*?)\s*$/);
-    const step = line.match(/^\s*\d+\.\s+(.*?)\s*$/);
-    if (key && !lang && (key[1] === 'link' || key[1] === 'picture')) out[key[1]] = key[2] || null;
-    else if (key && lang && key[2]) {
-      if (key[1] === 'need') out.languages[lang].needs.push(key[2]);
-      else if (key[1] === 'name' || key[1] === 'sentence') out.languages[lang][key[1]] = key[2];
-    } else if (step && lang && step[1]) out.languages[lang].steps.push(step[1]);
+    if (/^#{3,}/.test(line)) {
+      const code = line.match(/^###\s+([a-z]{2})\s*$/)?.[1];
+      lang = languages.includes(code) && !out.languages[code] ? code : false;
+      if (lang) out.languages[lang] = { name: null, sentence: null, steps: [], needs: [] };
+      else out.unknown.push(line);
+      continue;
+    }
+    // Lines below a heading that is not taken belong to it.
+    if (lang === false) continue;
+    const key = line.match(/^(?:- )?([a-z]+):\s*(.*?)\s*$/);
+    const step = line.match(/^\s*\d+\.(?:\s+(.*?))?\s*$/);
+    const block = lang && out.languages[lang];
+    if (!block && key && (key[1] === 'link' || key[1] === 'picture') && out[key[1]] === null) out[key[1]] = key[2] || null;
+    else if (block && key?.[1] === 'need') { if (key[2]) block.needs.push(key[2]); }
+    else if (block && (key?.[1] === 'name' || key?.[1] === 'sentence') && block[key[1]] === null) block[key[1]] = key[2] || null;
+    else if (block && step) { if (step[1]) block.steps.push(step[1]); }
+    else out.unknown.push(line);
   }
   return out;
 }
@@ -76,24 +102,15 @@ function pictureOf(root, f, name) {
   return { bytes, name: `${createHash('sha256').update(bytes).digest('hex').slice(0, 12)}.${ext}` };
 }
 
-const LINK = /^https:\/\/[^\s<>()[\]"'`\\@]+$/;
 const short = (id) => createHash('sha256').update(id).digest('hex').slice(0, 8);
 
 function stateOfReport(change) {
   const raw = change.read(STATE);
-  if (raw === null) return { takenOut: [], held: {}, date: null, content: null };
+  if (raw === null) return { takenOut: [], held: {}, parts: {}, date: null, content: null };
   try {
     const s = JSON.parse(raw);
-    return { takenOut: s.takenOut ?? [], held: s.held ?? {}, date: s.date ?? null, content: s.content ?? null };
+    return { takenOut: s.takenOut ?? [], held: s.held ?? {}, parts: s.parts ?? {}, date: s.date ?? null, content: s.content ?? null };
   } catch { return refuse(`${STATE} cannot be read: repair it or delete it`); }
-}
-
-/** The newest copy that was sent, with the features it showed. */
-function lastSent(root) {
-  const dir = path.join(root, COPIES);
-  const days = fs.existsSync(dir) ? fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, 'sent.json'))).sort() : [];
-  if (!days.length) return null;
-  try { return { date: days.at(-1), features: JSON.parse(fs.readFileSync(path.join(dir, days.at(-1), 'sent.json'), 'utf8')).features ?? [] }; } catch { return refuse(`${COPIES}/${days.at(-1)}/sent.json cannot be read`); }
 }
 
 /** Features in three groups, without the ones that were taken out or whose texts are not complete. */
@@ -105,8 +122,12 @@ function collect(root, plan, languages, takenOut) {
     if (takenOut.includes(f.id)) continue;
     const tasks = tasksOf(plan, f);
     const group = isReady(plan, f) ? 'ready' : tasks.some((t) => t.status === 'running' || t.status === 'done') ? 'running' : tasks.length ? 'next' : null;
-    const text = clientText(f);
+    const text = clientText(f, languages);
     const why = [];
+    if (text.unknown.length) {
+      missing.push(`${f.id} is left out: ${text.unknown.map((l) => `line "${flat(l).slice(0, 60)}"`).join(', ')} is not one the client report takes`);
+      continue;
+    }
     const check = (value, what) => {
       if (!value) return why.push(`${what} is missing`);
       const word = insideWord(value, ids);
@@ -134,8 +155,9 @@ function collect(root, plan, languages, takenOut) {
       else for (const step of t.steps) check(step, `a step (${l})`);
     }
     if (group === 'ready') {
-      if (!text.link || !LINK.test(text.link)) why.push(text.link ? 'the link is not a plain https address' : 'the link is missing');
-      else check(text.link, 'the link');
+      if (!text.link) why.push('the link is missing');
+      else if (linkProblem(text.link)) why.push(linkProblem(text.link));
+      else if (planCode(text.link, ids)) why.push(`the link holds the internal word "${flat(planCode(text.link, ids))}"`);
       picture = pictureOf(root, f, text.picture);
       if (picture.why) why.push(picture.why);
     }
@@ -146,10 +168,11 @@ function collect(root, plan, languages, takenOut) {
 }
 
 /** The parts of one language, in their order. The names say nothing about the features to whoever reads the file. */
-function partsFor(lang, groups, sent, date) {
+function partsFor(root, lang, groups, sent, date) {
   const w = WORDS[lang];
   const names = (items) => items.map(({ text }) => `- ${safe(text.languages[lang].name)}`).join('\n') || w.nothing;
-  const fresh = groups.ready.filter(({ f }) => !sent?.features.includes(f.id));
+  // A feature is new when it was not sent, or was sent with other code.
+  const fresh = groups.ready.filter(({ f }) => sent?.features[f.id] !== digestOf(reviewOf(root, f).covered));
   const parts = [
     { name: 'head', body: `# ${w.title}\n\n${w.date}: ${date}` },
     { name: 'new', body: `## ${w.since}\n\n${sent ? names(fresh) : w.first}` },
@@ -171,89 +194,179 @@ const index = (change, page, links) => change.put(page, withPart(change.read(pag
 
 /** The languages of the report, or a refusal that says what to add. */
 export function reportLanguages(plan) {
-  const { client, languages } = settingsOf(plan);
+  const { client, languages, unreadable } = settingsOf(plan);
   if (!client) refuse('this project has no client (client: none in MASTER-PLAN.md): there is no client report');
+  if (unreadable.length) refuse(`MASTER-PLAN.md: "${unreadable.map(flat).join(', ')}" in "languages:" is not a language of two letters`);
   if (!languages.length) refuse('name the languages of the report in MASTER-PLAN.md, such as "languages: ar, en"');
   const unknown = languages.filter((l) => !WORDS[l]);
   if (unknown.length) refuse(`the report has no words for ${unknown.join(', ')}: add them to WORDS in scripts/report/client.mjs`);
   return languages;
 }
 
-/** Stops before anything is written when a report page has damaged markers. */
-export function checkPages(root) {
-  for (const lang of Object.keys(WORDS)) {
-    const full = path.join(root, reportFile(lang));
-    if (fs.existsSync(full)) segmentsOf(fs.readFileSync(full, 'utf8'), reportFile(lang));
+/**
+ * A part that was written here and is gone while its text is still on the page lost its marker lines. Writing it
+ * again would put it on the page twice.
+ */
+function checkRemembered(segments, written, file) {
+  const present = new Set(segments.map((s) => s.name));
+  const free = new Set(segments.filter((s) => s.name === undefined).flatMap((s) => s.text.split('\n').map((l) => l.trim())));
+  for (const [name, lines] of Object.entries(written)) {
+    const stayed = !present.has(name) && lines.find((l) => free.has(l));
+    if (stayed) refuse(`${file}: the marker lines of a part were removed and its text stayed ("${flat(stayed).slice(0, 60)}"). Put the markers back or delete that text`);
   }
 }
 
+/** The lines of each part of a page that are long enough to be told apart from other text. */
+const writtenParts = (segments) => Object.fromEntries(segments.filter((s) => s.name !== undefined)
+  .map((s) => [s.name, s.text.split('\n').map((l) => l.trim()).filter((l) => l.length >= 8 && !l.startsWith('<!--'))]));
+
 /** Puts the up-to-date report into `change`. Returns what was left out and which parts a person changed. */
-export function report(root, change, { date, takeOut, putBack } = {}) {
+export function report(root, change, { date, takeOut, putBack, sent = lastSent(root) } = {}) {
   const plan = projectPlan(root);
   const languages = reportLanguages(plan);
   const state = stateOfReport(change);
   if (takeOut) { featureOf(plan, takeOut); state.takenOut = [...new Set([...state.takenOut, takeOut])].sort(); }
-  if (putBack) {
-    if (!state.takenOut.includes(putBack)) refuse(`${flat(putBack)} was not taken out`);
-    state.takenOut = state.takenOut.filter((x) => x !== putBack);
-  }
+  if (putBack) { featureOf(plan, putBack); state.takenOut = state.takenOut.filter((x) => x !== putBack); }
+  if (date && sent && date < sent.date) refuse(`the last report was sent on ${sent.date}; a report cannot be dated before it`);
   const { groups, missing } = collect(root, plan, languages, state.takenOut);
-  const sent = lastSent(root);
   // The date moves only when what the report says moves.
-  const content = createHash('sha256').update(JSON.stringify(languages.map((l) => partsFor(l, groups, sent, '')))).digest('hex');
+  const content = createHash('sha256').update(JSON.stringify(languages.map((l) => partsFor(root, l, groups, sent, '')))).digest('hex');
   state.date = content === state.content && !date ? state.date : dateOf(date);
   state.content = content;
+  // Kept texts and written parts are saved first: a stop after it loses nothing.
+  change.put(STATE, '');
   const changed = [];
   for (const lang of languages) {
     const file = reportFile(lang);
-    const now = change.read(file);
-    if (now?.trim() && !segmentsOf(now, file).some((s) => s.name)) refuse(`${file} has no built parts: it was not written by this command. Move it away first`);
+    const now = change.read(file) ?? '';
+    const before = segmentsOf(now, file);
+    if (now.trim() && !before.some((s) => s.name)) refuse(`${file} has no built parts: it was not written by this command. Move it away first`);
+    checkRemembered(before, state.parts[lang] ?? {}, file);
     state.held[lang] ??= {};
-    const merged = merge(now ?? '', partsFor(lang, groups, sent, state.date), state.held[lang], file);
+    const merged = merge(now, partsFor(root, lang, groups, sent, state.date), state.held[lang], file);
+    state.parts[lang] = writtenParts(segmentsOf(merged.text, file));
     change.put(file, merged.text);
     changed.push(...merged.changed.map((name) => `${file}: ${name}`));
   }
-  for (const { picture } of groups.ready) change.put(`${HOME}/report-pictures/${picture.name}`, picture.bytes);
+  for (const { picture } of groups.ready) change.put(`${PICTURES}/${picture.name}`, picture.bytes);
   change.put(STATE, `${JSON.stringify(state, null, 2)}\n`);
   index(change, `${HOME}/README.md`, languages.map((l) => `- [REPORT-${l}.md](REPORT-${l}.md)`));
-  return { plan, languages, groups, missing, changed };
+  return { plan, languages, groups, missing, changed, takenOut: state.takenOut };
+}
+
+/**
+ * The one comparison of the report on disk with what would be built now. `outdated` names the report pages and
+ * pictures that differ; a part that a person changed is kept by both and so does not count.
+ */
+export function inspect(root, options) {
+  const change = new Change(root);
+  const result = report(root, change, options);
+  const outdated = [...change.files.keys()].filter((rel) => (rel.startsWith(`${PICTURES}/`) || result.languages.some((l) => rel === reportFile(l))) && change.differs(rel));
+  return { change, result, outdated };
+}
+
+/** Whether the project has a client report that can be built at all. */
+function hasReport(plan) {
+  const { client, languages, unreadable } = settingsOf(plan);
+  return client && languages.length > 0 && !unreadable.length && languages.every((l) => WORDS[l]);
+}
+
+/** Stops a command before its first write when a report page is damaged. */
+export function checkPages(root) {
+  if (hasReport(projectPlan(root))) inspect(root);
+}
+
+/**
+ * Brings the plan pages and the client report up to date after a state changed. It is safe to run again, so a
+ * command that was stopped finishes by being run once more. What keeps the report from being written is said.
+ */
+export function refresh(root) {
+  build(root);
+  const plan = projectPlan(root);
+  if (!settingsOf(plan).client) return;
+  try {
+    const change = new Change(root);
+    const { missing, changed } = report(root, change);
+    change.apply(false);
+    for (const m of missing) console.log(`not in the client report: ${m}`);
+    for (const c of changed) console.log(`changed by a person and left as it is: ${c}`);
+  } catch (e) {
+    if (!(e instanceof Refused)) throw e;
+    console.log(`the client report was not written: ${e.message}`);
+  }
 }
 
 /** What the owner should know before sending: what was not looked at, open faults, and what is left out. */
-function beforeSending({ plan, groups, missing, changed }) {
+function beforeSending({ plan, groups, missing, changed, takenOut }) {
   const notLooked = groups.ready.filter(({ f }) => !f.head.looked).map(({ f }) => `${f.id} ${flat(f.title)}`);
   const faults = plan.features.flatMap((f) => notesOf(plan.root, f).filter((n) => n.kind === 'fault' && plan.tasks.find((t) => t.id === n.task)?.status !== 'done')
     .map((n) => `${f.id} note ${n.number} (${n.status}${n.task ? `, ${n.task}` : ''})`));
   const lines = [`Ready and not looked at by you: ${notLooked.join(', ') || 'none'}`, `Open faults: ${faults.join(', ') || 'none'}`];
+  if (takenOut.length) lines.push(`Taken out: ${takenOut.map(flat).join(', ')}`);
   if (missing.length) lines.push(`Not in the report:\n${missing.map((m) => `- ${m}`).join('\n')}`);
   if (changed.length) lines.push(`Changed by a person and left as it is:\n${changed.map((c) => `- ${c}`).join('\n')}`);
   console.log(lines.join('\n'));
 }
 
-/** Keeps the report as it was sent, in a folder of its date that is never written twice. */
+/**
+ * Keeps the report as it was sent, in a folder of its date that is never written twice. sent.json is written
+ * last: without it the copy is not finished, and running the command again finishes it.
+ */
 function sentOn(root, date, preview) {
   const plan = projectPlan(root);
   const languages = reportLanguages(plan);
-  checkPages(root);
-  const fresh = new Change(root);
-  const result = report(root, fresh);
-  const copy = new Change(root);
   const dir = `${COPIES}/${date}`;
+  const at = (rel) => path.join(root, rel);
+  const bytes = (rel) => (fs.existsSync(at(rel)) ? fs.readFileSync(at(rel)) : null);
+  const sum = (text) => createHash('sha256').update(text).digest('hex');
+  if (fs.existsSync(at(`${dir}/sent.json`))) {
+    let after;
+    try { ({ after } = JSON.parse(fs.readFileSync(at(`${dir}/sent.json`), 'utf8'))); } catch { refuse(`${dir}/sent.json cannot be read`); }
+    // The live page is either still the copy or already brought up to date after it.
+    const same = languages.every((l) => {
+      const live = bytes(reportFile(l));
+      return live && (bytes(`${dir}/REPORT-${l}.md`)?.equals(live) || after?.[l] === sum(live));
+    });
+    if (!same) refuse(`${dir} exists: a sent report is never overwritten`);
+    console.log(`the report of ${date} is kept already`);
+    if (!preview) refresh(root);
+    return 0;
+  }
+  const { result, outdated } = inspect(root);
+  if (outdated.length) refuse(`the report is out of date (${outdated.join(', ')}): run "client.mjs update", read it, then send it`);
+  const sent = lastSent(root);
+  if (sent && date < sent.date) refuse(`the last report was sent on ${sent.date}; this one cannot be dated before it`);
+  const copy = new Change(root);
+  const put = (name, content) => {
+    const there = bytes(`${dir}/${name}`);
+    if (there && !there.equals(Buffer.from(content))) refuse(`${dir}/${name} holds other text from an unfinished run: delete the folder ${dir}, which has no sent.json, and run again`);
+    copy.put(`${dir}/${name}`, content);
+  };
+  for (const lang of languages) {
+    const text = fs.readFileSync(at(reportFile(lang)), 'utf8');
+    put(`REPORT-${lang}.md`, text);
+    // Every picture the page names, also one that only a part changed by a person still names.
+    for (const [, name] of text.matchAll(/\]\(report-pictures\/([\w.-]+)\)/g)) {
+      put(`report-pictures/${name}`, bytes(`${PICTURES}/${name}`) ?? refuse(`${reportFile(lang)} names the picture ${name}, which is not there`));
+    }
+  }
   const shown = result.groups.ready;
-  const stale = languages.filter((l) => fresh.read(reportFile(l)) !== copy.read(reportFile(l)));
-  const done = fs.existsSync(path.join(root, dir, 'sent.json'))
-    && languages.every((l) => copy.read(reportFile(l)) === copy.read(`${dir}/REPORT-${l}.md`));
-  if (done) { console.log(`the report of ${date} is kept already: nothing to do`); return 0; }
-  if (fs.existsSync(path.join(root, dir))) refuse(`${dir} exists: a sent report is never overwritten`);
-  if (stale.length) refuse(`the report is out of date (${stale.join(', ')}): run "client.mjs update", read it, then send it`);
-  for (const lang of languages) copy.put(`${dir}/REPORT-${lang}.md`, copy.read(reportFile(lang)));
-  for (const { picture } of shown) copy.put(`${dir}/report-pictures/${picture.name}`, picture.bytes);
-  copy.put(`${dir}/sent.json`, `${JSON.stringify({ date, features: shown.map(({ f }) => f.id) }, null, 2)}\n`);
-  const kept = [...(fs.existsSync(path.join(root, COPIES)) ? fs.readdirSync(path.join(root, COPIES)) : []), date];
-  index(copy, 'docs/14-releases/README.md', [...new Set(kept)].sort().flatMap((d) => languages.map((l) => `- [Report sent ${d}, ${l}](reports/${d}/REPORT-${l}.md)`)));
+  const features = Object.fromEntries(shown.map(({ f }) => [f.id, digestOf(reviewOf(root, f).covered)]));
+  const kept = fs.existsSync(at(COPIES)) ? fs.readdirSync(at(COPIES)) : [];
+  // Only copies that exist are linked, so a language added later leaves no dead link.
+  const links = [...new Set([...kept, date])].sort().flatMap((d) => languages.concat(Object.keys(WORDS)).filter((l, i, all) => all.indexOf(l) === i)
+    .filter((l) => (d === date ? languages.includes(l) : fs.existsSync(at(`${COPIES}/${d}/REPORT-${l}.md`))))
+    .map((l) => `- [Report sent ${d}, ${l}](reports/${d}/REPORT-${l}.md)`));
+  index(copy, 'docs/14-releases/README.md', links);
   if (shown.length) record(root, 'sent', shown.map(({ f }) => f.id), date, copy);
+  // What the live page will say once this copy counts as sent.
+  const next = new Change(root);
+  report(root, next, { sent: { date, features } });
+  const after = Object.fromEntries(languages.map((l) => [l, sum(next.read(reportFile(l)))]));
+  copy.put(`${dir}/sent.json`, `${JSON.stringify({ date, features, after }, null, 2)}\n`, { last: true });
   beforeSending(result);
-  if (copy.apply(preview).length && !preview) build(root);
+  copy.apply(preview);
+  if (!preview) refresh(root);
   return 0;
 }
 
@@ -264,11 +377,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const takes = { update: 0, check: 0, 'take-out': 1, 'put-back': 1, sent: 1 };
     if (!Object.hasOwn(takes, verb) || rest.length > takes[verb] + 1 || (takes[verb] && !arg)) throw new Usage('unknown command');
     if (verb === 'sent') return sentOn(opts.root, dateOf(arg), opts.preview);
-    checkPages(opts.root);
-    const change = new Change(opts.root);
-    const result = report(opts.root, change, { date: opts.date && dateOf(opts.date), takeOut: verb === 'take-out' ? arg : undefined, putBack: verb === 'put-back' ? arg : undefined });
+    const options = { date: opts.date && dateOf(opts.date), takeOut: verb === 'take-out' ? arg : undefined, putBack: verb === 'put-back' ? arg : undefined };
+    const { change, result, outdated } = inspect(opts.root, options);
     if (verb !== 'check') change.apply(opts.preview);
     beforeSending(result);
+    if (verb === 'check' && outdated.length) refuse(`the report on disk is out of date: ${outdated.join(', ')}. Run "client.mjs update" before you send it`);
     return 0;
   }, USAGE);
 }

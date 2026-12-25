@@ -15,7 +15,7 @@ const idPattern = () => loadTable().trace.pattern;
 /** Items and unreadable lines of a Markdown file. Headings and the head of a table are not reported. */
 function markdown(text) {
   const item = new RegExp(`^\\s*(?:\\|\\s*|#{1,6}\\s+|[-*+]\\s+|\\d+[.)]\\s+)[*\`_]*(${idPattern()})[*\`_]*\\s*(?:[|:.)-]\\s*|\\s+|$)(.*)$`);
-  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
   const open = withoutFences(lines);
   const items = [];
   const bad = [];
@@ -57,16 +57,16 @@ function records(text) {
   return out;
 }
 
-/** The first column is the ID, the second the title. A first row without an ID is the head of the table. */
+/** The first column is the ID, the second the title. A row without an ID is named, also the first one. */
 function csv(text) {
   const whole = new RegExp(`^(?:${idPattern()})$`);
   const items = [];
   const bad = [];
-  records(text.replace(/^\uFEFF/, '')).forEach(({ line, cells, open }, i) => {
+  records(text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')).forEach(({ line, cells, open }, i) => {
     const id = cells[0].trim();
     if (open) bad.push({ line, why: 'a quote is not closed; the rest of the file was not read', text: cells.join(',') });
     else if (whole.test(id)) items.push({ line, id, title: cells[1]?.trim() ?? '' });
-    else if (i > 0 && cells.some((c) => c.trim())) bad.push({ line, why: 'no ID in the first column', text: cells.join(',') });
+    else if (cells.some((c) => c.trim())) bad.push({ line, why: i ? 'no ID in the first column' : 'no ID in the first column; taken as the head row', text: cells.join(',') });
   });
   return { items, bad };
 }

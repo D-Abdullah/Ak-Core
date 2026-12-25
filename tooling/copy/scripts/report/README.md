@@ -30,4 +30,8 @@ need: Send us the list of tools.
 1. Open the shelf page.
 ```
 
-Give one `###` block for each language. The picture lies in the feature folder and holds no real personal data. A feature with a missing part is left out and named to you. Text outside the marked parts of a report is yours; a part you changed is left as it is.
+Give one `###` block for each language. The picture lies in the feature folder and holds no real personal data. A feature with a missing part is left out and named to you. Text outside the marked parts of a report is yours; a part you changed is left as it is and gets no later updates.
+
+Only these lines are taken: `link`, `picture`, and one `###` block for each language of the project. Any other line or heading leaves the feature out and is named.
+
+`client.mjs check` exits 1 when the report on disk is out of date. If a command is stopped on the way, run it again. A passed review counts only for files its reviewer saw, or that an earlier pass saw unchanged, and a later failed review of the same code wins.

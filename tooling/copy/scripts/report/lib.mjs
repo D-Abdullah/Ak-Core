@@ -41,13 +41,16 @@ export function projectPlan(root) {
   return loadPlan(root);
 }
 
-/** `client: none` and `languages: ar, en` in MASTER-PLAN.md. A project has a client unless it says it has none. */
+/**
+ * `client: none` and `languages: ar, en` in MASTER-PLAN.md. A project has a client unless it says it has none.
+ * A value that is not understood is refused or named, never read as something else.
+ */
 export function settingsOf(plan) {
-  const value = (key) => plan.master?.match(new RegExp(`^${key}:[ \\t]*(.*)$`, 'm'))?.[1].trim();
-  return {
-    client: value('client')?.toLowerCase() !== 'none',
-    languages: [...new Set((value('languages') ?? '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => /^[a-z]{2}$/.test(s)))],
-  };
+  const value = (key) => plan.master?.match(new RegExp(`^${key}:(.*)$`, 'm'))?.[1].trim().toLowerCase() ?? '';
+  const client = value('client');
+  if (!['', 'yes', 'none'].includes(client)) refuse(`MASTER-PLAN.md: "client: ${flat(client)}" is not understood; write "client: none" or leave the line out`);
+  const listed = [...new Set(value('languages').split(',').map((s) => s.trim()).filter(Boolean))];
+  return { client: client !== 'none', languages: listed.filter((s) => /^[a-z]{2}$/.test(s)), unreadable: listed.filter((s) => !/^[a-z]{2}$/.test(s)) };
 }
 
 export const featureOf = (plan, id) => plan.features.find((f) => f.id === id) ?? refuse(`there is no feature ${flat(id)} with a README.md`);
@@ -86,7 +89,7 @@ export function hashesAt(root, commit, paths) {
 
 export const sameFiles = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v);
 
-/** The stored pass of the last review, or null when there is none that can be read. */
+/** The stored result of the last review, passed or not, or null when there is none that can be read. */
 export function reviewOf(root, f) {
   try {
     const data = JSON.parse(fs.readFileSync(path.join(root, dirOf(f), 'review.json'), 'utf8'));
@@ -94,11 +97,24 @@ export function reviewOf(root, f) {
   } catch { return null; }
 }
 
-/** Whether every task is done and the last passed review saw exactly the code that is there now. */
+/** One short name for the content of a set of files. */
+export const digestOf = (covered) => digest(JSON.stringify(Object.entries(covered).sort())).slice(0, 16);
+
+/** Whether every task is done and the last review passed and saw exactly the code that is there now. */
 export function isReady(plan, f) {
   const tasks = tasksOf(plan, f);
   const stored = reviewOf(plan.root, f);
-  return tasks.length > 0 && tasks.every((t) => t.status === 'done') && stored !== null && sameFiles(stored.covered, hashesNow(plan.root, codePaths(plan, f)));
+  return tasks.length > 0 && tasks.every((t) => t.status === 'done') && stored?.result === 'pass' && sameFiles(stored.covered, hashesNow(plan.root, codePaths(plan, f)));
+}
+
+export const COPIES = 'docs/14-releases/reports';
+
+/** The newest report that was sent. A folder without sent.json was never finished and does not count. */
+export function lastSent(root) {
+  const dir = path.join(root, COPIES);
+  const days = fs.existsSync(dir) ? fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, 'sent.json'))).sort() : [];
+  if (!days.length) return null;
+  try { return { date: days.at(-1), features: {}, ...JSON.parse(fs.readFileSync(path.join(dir, days.at(-1), 'sent.json'), 'utf8')) }; } catch { return refuse(`${COPIES}/${days.at(-1)}/sent.json cannot be read`); }
 }
 
 /** The notes of the client in the folder of a feature, as CLIENT-NOTES.md holds them. */
@@ -106,7 +122,7 @@ export function notesOf(root, f) {
   const file = path.join(root, dirOf(f), 'CLIENT-NOTES.md');
   if (!fs.existsSync(file)) return [];
   const notes = [];
-  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r\n|\r|\n/)) {
     const head = line.match(/^## Note (\d+)$/);
     const key = line.match(/^(date|kind|status|against|effect|task): (.*)$/);
     if (head) notes.push({ number: Number(head[1]), words: [] });
@@ -148,11 +164,15 @@ export function setHead(text, changes) {
 /** Papers that only a person changes. */
 const SOURCE_DOCUMENT = /(^|\/)(brs|prd|srs|trd)\.[a-z]+$/i;
 
-/** Writes and removals that happen together: all are prepared first, then put in place. */
+/**
+ * Writes and removals that happen together: all are prepared first, then put in place one by one. A file that
+ * says the work is finished is put with `last`, so that a stop on the way never leaves it without the rest.
+ */
 export class Change {
   constructor(root) {
     this.root = root;
     this.files = new Map();
+    this.last = new Set();
   }
 
   /** What the file holds once this change is applied, or null. */
@@ -162,15 +182,28 @@ export class Change {
     return fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null;
   }
 
-  put(rel, content) { this.files.set(rel, content); }
+  put(rel, content, { last = false } = {}) {
+    this.files.set(rel, content);
+    if (last) this.last.add(rel);
+  }
 
   remove(rel) { this.files.set(rel, null); }
+
+  /** Whether the file on disk is not what this change would make of it. */
+  differs(rel) {
+    const content = this.files.get(rel);
+    const full = path.join(this.root, rel);
+    if (content === undefined) return false;
+    if (content === null) return fs.existsSync(full);
+    return !fs.existsSync(full) || !fs.readFileSync(full).equals(Buffer.from(content));
+  }
 
   /** The paths that really differ; with `preview` they are only named. */
   apply(preview) {
     const root = fs.realpathSync(this.root);
     const work = [];
-    for (const [rel, content] of this.files) {
+    const ordered = [...this.files].sort(([a], [b]) => Number(this.last.has(a)) - Number(this.last.has(b)));
+    for (const [rel, content] of ordered) {
       const full = path.join(root, rel);
       if (SOURCE_DOCUMENT.test(rel)) refuse(`${rel} is a source document: only a person changes it`);
       let there = path.dirname(full);
@@ -187,7 +220,10 @@ export class Change {
       try {
         for (const w of work.filter((x) => x.content !== null)) {
           fs.mkdirSync(path.dirname(w.full), { recursive: true });
-          w.temp = `${w.full}.writing-${process.pid}`;
+          // One name for each file, so that a run after a stop takes over what the stopped one left. It starts
+          // with a dot, so that it is never read as a task or a page.
+          w.temp = path.join(path.dirname(w.full), `.writing-${path.basename(w.full)}`);
+          fs.rmSync(w.temp, { force: true });
           temps.push(w.temp);
           fs.writeFileSync(w.temp, w.content, { flag: 'wx' });
         }
