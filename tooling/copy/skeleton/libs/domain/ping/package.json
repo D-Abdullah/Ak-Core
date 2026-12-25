@@ -1,0 +1,19 @@
+{
+  "name": "@app/ping",
+  "private": true,
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "dependencies": {
+    "@app/contracts-ping": "workspace:*",
+    "@app/contracts-platform": "workspace:*",
+    "@app/platform": "workspace:*",
+    "@nestjs/common": "12.7.6",
+    "typeorm": "1.1.4"
+  },
+  "devDependencies": {
+    "@nestjs/core": "12.7.6",
+    "@nestjs/platform-express": "12.7.6",
+    "@nestjs/testing": "12.7.6"
+  },
+  "nx": { "tags": ["type:domain", "platform:backend"] }
+}

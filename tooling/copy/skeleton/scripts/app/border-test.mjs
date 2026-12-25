@@ -1,0 +1,85 @@
+// Proves that the border rule works: plants a wrong import, expects lint to refuse it with the way to fix it,
+// and removes the file again. A rule that silently does nothing fails here.
+import { spawnSync } from 'node:child_process';
+import { rmSync, writeFileSync } from 'node:fs';
+import process from 'node:process';
+
+const planted = [
+  // A module may not go around tenantRows, whatever it calls its connection.
+  [
+    'libs/domain/ping/src/planted.ts',
+    "import type { DataSource } from 'typeorm';\nexport const all = (db: DataSource) => db.getRepository('pings').find();\n",
+    'tenantRows',
+  ],
+  // A contracts library may not use the kernel.
+  ['libs/contracts/ping/src/planted.ts', "export * from '@app/platform';\n", 'can only depend on libs tagged with'],
+  // No library is reached by a relative path.
+  ['libs/domain/ping/src/planted.ts', "export * from '../../../kernel/backend/platform/src/log.js';\n", 'cannot be imported by a relative or absolute path'],
+  // The browser may not use server code.
+  ['apps/web/src/planted.ts', "export * from '@app/platform';\n", 'can only depend on libs tagged with'],
+];
+
+let failed = 0;
+for (const [file, source, expected] of planted) {
+  writeFileSync(file, source, { flag: 'wx' });
+  try {
+    const lint = spawnSync('node_modules/.bin/eslint', [file], { encoding: 'utf8' });
+    const output = `${lint.stdout}${lint.stderr}`;
+    const passed = lint.status === 1 && output.includes(expected) && output.includes('How to fix:');
+    if (!passed) failed += 1;
+    process.stdout.write(`${passed ? 'refused' : 'NOT REFUSED'}: ${source.trim()} in ${file}\n${output}\n`);
+  } finally {
+    rmSync(file);
+  }
+}
+process.stdout.write(`${planted.length - failed} of ${planted.length} planted imports were refused\n`);
+
+// Ways around tenantRows. Lint must refuse every line of the first list and no line of the second.
+const around = [
+  "import { Repository } from 'typeorm';",
+  "import type { BaseEntity as Base } from 'typeorm';",
+  "import * as orm from 'typeorm';",
+  "import type { TreeRepository } from 'typeorm/repository/TreeRepository.js';",
+  "import { InjectRepository } from '@nestjs/typeorm';",
+  "import { seedPings } from './ping.sample.js';",
+  "export { Repository as Rows } from 'typeorm';",
+  "export type Hidden = import('typeorm').Repository<PingRow>;",
+  "export const lazy = () => import('typeorm');",
+  "export const union = (db: DataSource | EntityManager) => db.query('SELECT 1');",
+  "export const maybe = (m?: EntityManager) => m?.find(PingRow);",
+  "export const generic = <T extends EntityManager>(m: T) => m.find(PingRow);",
+  "export const both = (m: EntityManager & { extra: string }) => m.find(PingRow);",
+  "export class Mine extends DataSource { all() { return this.query('SELECT 1'); } }",
+  "export const mine = (db: Mine) => db.query('SELECT 1');",
+  "export const renamed = ({ manager: m }: DataSource) => m.query('SELECT 1');",
+  "export const taken = (m: EntityManager) => { const { find } = m; return find; };",
+  "export const given = ({ query }: DataSource) => query;",
+  "export const rest = ({ ...all }: DataSource) => all;",
+  "export const byName = (db: DataSource, name: 'query') => db[name]('SELECT 1');",
+  "export const builder = (db: DataSource) => db.createQueryBuilder();",
+];
+const allowed = [
+  "import { DataSource, EntityManager, In } from 'typeorm';",
+  "import { tenantRows } from '@app/platform';",
+  "import { PingRow } from './ping.entity.js';",
+  "export const good = (db: DataSource) => db.transaction((m) => tenantRows(m, PingRow).find({ id: 'ASC' }, 1));",
+  "export const plain = ({ manager }: DataSource) => tenantRows(manager, PingRow);",
+  "export const some = In(['a']);",
+];
+const file = 'libs/domain/ping/src/planted.ts';
+writeFileSync(file, `${[...allowed, ...around].join('\n')}\n`, { flag: 'wx' });
+let refused;
+try {
+  const lint = spawnSync('node_modules/.bin/eslint', ['--format', 'json', file], { encoding: 'utf8' });
+  const messages = JSON.parse(lint.stdout)[0].messages.filter((m) => m.ruleId === 'tenant/rows-only');
+  refused = new Set(messages.map((m) => m.line));
+} finally {
+  rmSync(file);
+}
+const wrong = [
+  ...allowed.filter((_, i) => refused.has(i + 1)).map((line) => `REFUSED BUT ALLOWED: ${line}`),
+  ...around.filter((_, i) => !refused.has(allowed.length + i + 1)).map((line) => `NOT REFUSED: ${line}`),
+];
+for (const line of wrong) process.stdout.write(`${line}\n`);
+process.stdout.write(`${around.length} ways around tenantRows planted, ${wrong.length} wrong answers\n`);
+process.exit(failed === 0 && wrong.length === 0 ? 0 : 1);

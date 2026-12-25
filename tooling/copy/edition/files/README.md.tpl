@@ -16,7 +16,11 @@ This repository is private. It started as a copy of AK-Core and is now a project
 
 ## Start
 
-[[FILL: the commands that install and start the project, when there is code to run]]
+```bash
+docker compose up --build --wait
+```
+
+This builds and starts the database, the queue, the API, the worker and the web app. Addresses, settings and the other commands: [apps/README.md](apps/README.md).
 
 ## First day
 

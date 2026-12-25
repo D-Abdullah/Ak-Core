@@ -1,0 +1,9 @@
+/**
+ * The tables of this installation: what each module in use brings. A new module adds its entry here.
+ */
+import { pingDatabase } from '@app/ping';
+import { createDataSource, outboxDatabase } from '@app/platform';
+
+export function appDataSource(url: string) {
+  return createDataSource(url, outboxDatabase, pingDatabase);
+}

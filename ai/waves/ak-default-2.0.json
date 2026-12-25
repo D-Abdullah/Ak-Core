@@ -1076,7 +1076,7 @@
       "effort": "H",
       "check": "One command on a clean folder; one test of the flow page, database, queue job",
       "done": "Runs with `tenant_id`, one trace and the module borders; no business feature",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.17",

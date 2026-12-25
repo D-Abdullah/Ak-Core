@@ -18,6 +18,8 @@
     { "path": "design/ak-default/qa/*.test.ts", "reason": "Test data: Arabic labels in the fixtures" },
     { "path": "tooling/validators/tests/check-language.test.mjs", "reason": "Test data of this check" },
     { "path": "tooling/validators/tests/check-references.test.mjs", "reason": "Test data: a file name with Arabic letters" },
-    { "path": "tooling/waves/waves.test.mjs", "reason": "Test data: a file name with Arabic letters" }
+    { "path": "tooling/waves/waves.test.mjs", "reason": "Test data: a file name with Arabic letters" },
+    { "path": "tooling/copy/skeleton/apps/web/src/app/texts.ts", "reason": "Product content: the Arabic and English texts of the skeleton page" },
+    { "path": "tooling/copy/skeleton/libs/domain/ping/src/ping.sample.ts", "reason": "Sample data: one Arabic label" }
   ]
 }
