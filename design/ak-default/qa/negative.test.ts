@@ -1,21 +1,28 @@
 // AK Default — negative tests of the QA runner (1.0.1 audit: round 1 findings P2-05, P2-06, P2-11 to P2-27, DS101A-05 and DS101A-06; round 2 findings R2-P2-QA-01 to 10, cases R2-*, and DS102B-04 to 13, cases B2-*). Each case breaks one thing in a temporary copy of the design system and
 // names the finding (or the refusal, exit 2) that run.ts must give; a "clean" case must stay without findings. The tree itself is never changed.
 // The copy holds the files that git tracks and nothing else, so an ignored file (a local .env, a key) is never opened (DS102B-03); the tree must be in a git repository and hold no symbolic link.
-// Usage: node negative.test.ts [--case P2-14,P2-17] [--old <qa folder>]
+// Usage: node negative.test.ts [--case P2-14,P2-17] [--old <qa folder>] [--jobs n]
+//   The cases run beside each other, each in its own folder (--jobs, default: the number of processors less 4, at most 12), and are printed in the order of this file. A case without a result is a failure.
 //   --old runs the same cases with the run.ts and accepted.json of an older version, to show that it missed them: a case passes when the old runner
-//   gives no finding and no refusal. Where the fixture cannot avoid a finding of another kind, the case names the only rule(s) that the old runner may report (old: a pattern), and none may match the fault. Give the version that each round reviewed: --case P2,A- with ce60af7, --case R2,B2 with 2439862. A crash, a run without a result file or any finding of the old runner is a failure. Exit code 1 when any case fails.
+//   gives no finding and no refusal. Where the fixture cannot avoid a finding of another kind, the case names the only rule(s) that the old runner may report (old: a pattern), and none may match the fault. Give the version that each round reviewed: --case P2,A- with ce60af7, --case R2,B2 with 2439862, --case F1,F2,F4,F9 with 01d057b (the K cases test a list that older runners do not have). A crash, a run without a result file or any finding of the old runner is a failure. Exit code 1 when any case fails.
 // The release harness (ai/prep/evidence/ds-1.0.1/negative-tests/run-negative-tests.sh) runs this file with the other negative tests.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { merge, split, type Part } from './gate-parts.ts';
+import { releaseProblem } from './gate-release.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const opt = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? undefined : process.argv[i + 1]; };
-const OLD = opt('old'), WANTED = opt('case')?.split(',');
+const OLD = opt('old'), WANTED = opt('case')?.split(','), JOBS = Number(opt('jobs') ?? Math.max(1, Math.min(12, availableParallelism() - 4)));
+if (!Number.isInteger(JOBS) || JOBS < 1) { console.error('negative.test.ts: --jobs needs a whole number above 0'); process.exit(2); }
 type Found = { rule: string; page: string; mode: string; detail: string; density?: string; dir?: string; width?: number };
-type Case = { id: string; what: string; args: string; setup: (d: string) => void; env?: (d: string) => Record<string, string>; old?: 'reports' | RegExp; after?: (d: string) => string; expect: 'clean' | { stop: RegExp } | { finding: (f: Found) => boolean } | { each: ((f: Found) => boolean)[] } };
+type Setup = (d: string) => void | Promise<void>;
+// check: a case without a browser; it returns what is wrong, or nothing
+type Check = { id: string; what: string; check: () => string };
+type Case = { id: string; what: string; args: string; setup: Setup; env?: (d: string) => Record<string, string>; old?: 'reports' | RegExp; after?: (d: string, stdout: string) => string; expect: 'clean' | { stop: RegExp } | { finding: (f: Found) => boolean } | { each: ((f: Found) => boolean)[] } };
 
 const ROOT = realpathSync(join(HERE, '..'));
 const FILES = (() => { const g = spawnSync('git', ['ls-files', '-z', '--', '.'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }); const all = g.status === 0 ? g.stdout.split('\0').filter((f) => f && !/^(platforms|qa\/results|qa\/visual)\//.test(f)) : [];
@@ -32,8 +39,12 @@ const card = (html: string, head = '') => (d: string) => writeFileSync(join(d, '
 const tail = (page: string, html: string) => (d: string) => edit(join(d, 'components', page, 'preview.html'), '</body>', `${html}</body>`);
 const tokens = (from: string | RegExp, to: string) => (d: string) => edit(join(d, 'tokens.css'), from, to);
 const bundle = (css: string) => (d: string) => { const f = join(d, 'components', 'bundle.css'); writeFileSync(f, `${readFileSync(f, 'utf8')}\n${css}\n`); };
-const all = (...f: ((d: string) => void)[]) => (d: string) => f.forEach((x) => x(d));
-const shots = (d: string) => { const r = spawnSync('node', ['run.ts', '--only', 'Divider', '--modes', 'light', '--densities', 'default', '--visual'], { cwd: join(d, 'qa'), encoding: 'utf8' }); if (r.status !== 0) throw new Error(`fixture: the baseline run failed\n${r.stdout}${r.stderr}`); cpSync(join(d, 'qa', 'visual'), join(d, 'base'), { recursive: true }); };
+const all = (...f: Setup[]) => async (d: string) => { for (const x of f) await x(d); };
+const node = (args: string[], cwd: string, env: Record<string, string> = {}) => new Promise<{ status: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+  const p = spawn(process.execPath, args, { cwd, env: { ...process.env, ...env }, timeout: 600_000 }), out = { stdout: '', stderr: '' };
+  for (const k of ['stdout', 'stderr'] as const) p[k].setEncoding('utf8').on('data', (t) => { out[k] += t; });
+  p.on('error', reject); p.on('close', (status) => resolve({ status, ...out })); });
+const shots = async (d: string) => { const r = await node(['run.ts', '--only', 'Divider', '--modes', 'light', '--densities', 'default', '--visual'], join(d, 'qa')); if (r.status !== 0) throw new Error(`fixture: the baseline run failed\n${r.stdout}${r.stderr}`); cpSync(join(d, 'qa', 'visual'), join(d, 'base'), { recursive: true }); };
 const D = '--only Divider --modes light --densities default', DT = `${D},touch`;
 const range = (style: string, over = '') => `<style>${style}</style><div style="block-size: 1400px"></div><fieldset class="ak-slider ak-fieldset" style="position: relative"><legend class="label">Budget</legend><div class="ak-slider__track"><span class="ak-slider__rail"></span><input type="range" min="0" max="100" value="20" aria-label="Minimum"><input type="range" min="0" max="100" value="80" aria-label="Maximum"></div>${over}</fieldset>`;
 const label = 'A long customer label that cannot fit in one hundred pixels';
@@ -68,7 +79,7 @@ const CASES: Case[] = [
   { id: 'P2-16a', what: 'a 10 px slider thumb below the fold', args: DT, setup: card(range('.ak-slider { --ak-slider-thumb-box: 10px !important; --ak-slider-thumb-pad: 0px !important; }')), expect: rule('touch-target-size', /thumb 1[01]x1[01]/) },
   { id: 'P2-16b', what: 'a slider whose thumbs are covered', args: DT, setup: card(range('', '<div style="position: absolute; inset: 0"></div>')), expect: rule('range-thumb-not-hit', /input/) },
   { id: 'P2-17', what: 'two 44 px buttons that overlap inside one parent', args: DT, setup: card('<div style="padding: 16px"><button type="button" class="ak-btn" data-variant="secondary" style="inline-size: 120px">First</button><button type="button" class="ak-btn" data-variant="secondary" style="inline-size: 120px; margin-inline-start: -24px">Second</button></div>'), expect: rule('target-overlap', /First.*Second/) },
-  { id: 'P2-17b', what: 'a button group whose neighbours share their border line', args: DT, setup: card('<div class="ak-btngroup" role="group" aria-label="View"><button type="button" class="ak-btn" data-variant="secondary" style="inline-size: 120px">First</button><button type="button" class="ak-btn" data-variant="secondary" style="inline-size: 120px">Second</button></div>'), expect: 'clean' },
+  { id: 'P2-17b', what: 'a button group whose neighbours share their border line', args: DT, setup: card('<div class="ak-btngroup" style="overflow: visible" role="group" aria-label="View"><button type="button" class="ak-btn" data-variant="secondary" style="inline-size: 120px">First</button><button type="button" class="ak-btn" data-variant="secondary" style="inline-size: 120px">Second</button></div>'), expect: 'clean' },
   { id: 'P2-17c', what: 'a button group whose neighbours overlap by 8 px', args: DT, setup: card('<div class="ak-btngroup" role="group" aria-label="View"><button type="button" class="ak-btn" data-variant="secondary" style="inline-size: 120px">First</button><button type="button" class="ak-btn" data-variant="secondary" style="inline-size: 120px; margin-inline-start: -8px">Second</button></div>'), expect: rule('target-overlap', /First.*Second/) },
   { id: 'P2-18', what: 'a hover colour at 4.497:1', args: D, setup: card('<div class="fx-row"><button type="button" class="fx">Rounded</button></div>', '<style>.fx { all: revert; min-inline-size: 96px; min-block-size: 48px; background: #fff !important; color: #000; } .fx:hover { color: #777773; }</style>'), expect: rule('hover-contrast', /Rounded 4\.49\d:1/) },
   { id: 'P2-19a', what: 'SVG text on an 80 % black layer', args: D, setup: card('<div style="background: #fff"><div style="background: rgba(0, 0, 0, 0.8); padding: 16px"><svg width="120" height="24" role="img" aria-label="Chart"><text x="0" y="16" font-size="14" fill="#595959">Total</text></svg></div></div>'), expect: rule('svg-text-contrast', /Total/) },
@@ -77,7 +88,7 @@ const CASES: Case[] = [
   { id: 'P2-21a', what: 'Tab cycles between two buttons, the last one is never reached', args: D, setup: card('<div class="fx-row"><button type="button" class="ak-btn" data-variant="secondary">One</button><button type="button" class="ak-btn" data-variant="secondary" id="a">Two</button><button type="button" class="ak-btn" data-variant="secondary" id="b">Three</button></div><button type="button" class="ak-btn" data-variant="secondary">Four</button><script>document.getElementById("b").addEventListener("keydown", (e) => { if (e.key === "Tab") { e.preventDefault(); document.getElementById("a").focus(); } });</script>'), expect: rule('focus-trap', /Two/) },
   { id: 'P2-21b', what: 'focus wraps to the first stop before the last control', args: D, setup: card('<div class="fx-row"><button type="button" class="ak-btn" data-variant="secondary" id="a">One</button><button type="button" class="ak-btn" data-variant="secondary" id="b">Two</button></div><button type="button" class="ak-btn" data-variant="secondary">Three</button><script>document.getElementById("b").addEventListener("keydown", (e) => { if (e.key === "Tab") { e.preventDefault(); document.getElementById("a").focus(); } });</script>'), expect: rule('focus-stop-unreached', /Three/) },
   { id: 'P2-22', what: 'a pressed and disabled button that shows only "pressed" in forced colours', args: D, setup: card('<div class="fx-row"><button type="button" class="fx" aria-pressed="true" aria-disabled="true">Bold</button></div>', '<style>.fx { all: revert; min-inline-size: 96px; min-block-size: 48px; border: 0; background: #fff; -webkit-text-fill-color: #000; forced-color-adjust: none !important; } .fx[aria-pressed="true"]::before { content: "\u2713 "; font-size: 24px; } .fx:focus-visible { outline: 4px solid #000; outline-offset: 4px; }</style>'), expect: rule('state-not-visible', /^disabled: Bold/) },
-  { id: 'P2-23', what: 'a script error 1.2 s after load', args: D, setup: card('<div class="fx-row"><button type="button" class="ak-btn" data-variant="secondary">One</button><button type="button" class="ak-btn" data-variant="secondary">Two</button></div><script>setTimeout(() => { throw new Error("late failure"); }, 1200);</script>'), expect: rule('page-error', /late failure/) },
+  { id: 'P2-23', what: 'a script error 1.2 s after load', args: D, setup: card('<div class="fx-row"><button type="button" class="ak-btn" data-variant="secondary">One</button><button type="button" class="ak-btn" data-variant="secondary">Two</button></div><script>setTimeout(() => { throw new Error("late failure"); }, 1200);</script>'), after: (d) => { const n = JSON.parse(readFileSync(join(d, 'qa', 'results', 'partial.json'), 'utf8')).findings.length; return n === 1 ? '' : `${n} findings for one error`; }, expect: rule('page-error', /late failure/) },
   { id: 'P2-24a', what: '--compare with a folder that does not exist', args: `${D} --visual --compare ../no-such-folder`, setup: card(''), expect: { stop: /no folder/ } },
   { id: 'P2-24b', what: '--compare with one baseline image missing', args: `${D} --visual --compare ../base`, setup: all(card(''), shots, (d) => rmSync(join(d, 'base', 'Divider-dark-1280.png'))), expect: { stop: /Divider-dark-1280\.png \(missing/ } },
   { id: 'P2-24c', what: '--compare with the output folder', args: `${D} --visual --compare visual`, setup: all(card(''), shots), expect: { stop: /must not be the output folder/ } },
@@ -99,7 +110,7 @@ const CASES: Case[] = [
   { id: 'R2-02b', what: 'a 12 px button whose ::after is covered by its neighbour', args: D, setup: card('<div class="fx-row" style="gap: 0"><button type="button" class="fx-c" aria-label="Covered"></button><p class="fx-o">Text beside it</p></div>', '<style>.fx-c { all: revert; position: relative; box-sizing: border-box; inline-size: 12px; block-size: 12px; padding: 0; } .fx-c::after { content: ""; position: absolute; inset: -8px; } .fx-o { position: relative; z-index: 1; margin: -8px 0 0; block-size: 48px; background: #fff; color: #000; }</style>'), expect: rule('target-size', /"Covered" 12x12/) },
   { id: 'R2-02c', what: 'a 12 px button whose ::after really takes the pointer over 52 px', args: DT, setup: card('<div class="fx-row" style="padding: 40px"><button type="button" class="fx-c" aria-label="Grown"></button></div>', '<style>.fx-c { all: revert; position: relative; box-sizing: border-box; inline-size: 12px; block-size: 12px; padding: 0; } .fx-c::after { content: ""; position: absolute; inset: -20px; }</style>'), expect: 'clean' },
   { id: 'R2-03', what: 'a 16 px button that exists only on wide pages with a fine pointer', args: DT, setup: card('<div class="fx-row"><button type="button" class="fx-w" aria-label="Wide">x</button></div>', '<style>.fx-w { all: revert; display: none; box-sizing: border-box; inline-size: 16px; block-size: 16px; padding: 0; } @media (min-width: 1024px) { .fx-w { display: block; } } @media (pointer: coarse) { .fx-w { inline-size: 44px; block-size: 44px; } } [data-ak-density="touch"] .fx-w { inline-size: 44px; block-size: 44px; }</style>'), expect: rule('target-size', /"Wide" 16x16/, (f) => f.mode === '1280px' && (f.density ?? 'default') === 'default') },
-  { id: 'R2-04', what: 'a demo focus state that changes white to #f8f8f8 only', args: D, setup: card('<div class="fx-row"><button type="button" class="fx-d" data-ak-state="focus">Demo</button></div>', '<style>.fx-d { all: revert; min-inline-size: 96px; min-block-size: 48px; border: 0; background: #fff; color: #000; outline: none !important; box-shadow: none !important; } .fx-d:focus { background: #f8f8f8; } @media (forced-colors: active) { .fx-d:focus-visible { outline: 4px solid Highlight !important; } }</style>'), expect: rule('focus-low-contrast', /^Demo /) },
+  { id: 'R2-04', what: 'a demo focus state that changes white to #f8f8f8 only', args: D, setup: card('<div class="fx-row"><button type="button" class="fx-d" data-ak-state="focus">Demo</button></div>', '<style>.fx-d { all: revert; min-inline-size: 96px; min-block-size: 48px; border: 0; background: #fff; color: #000; outline: none !important; box-shadow: none !important; } .fx-d:focus { background: #f8f8f8; } @media (forced-colors: active) { .fx-d:focus-visible { outline: 4px solid Highlight !important; } }</style>'), expect: rule('focus-low-contrast', /^Demo\n/) },
   { id: 'R2-05a', what: 'a white icon on white whose SVG title is black', args: D, setup: card('<div class="fx-row"><button type="button" class="fx"><svg width="24" height="24" viewBox="0 0 24 24" role="img"><title>Save</title><path d="M4 4h16v16H4z" fill="#fff"/></svg></button></div>', PLAIN), expect: rule('hover-contrast', /^Save \(icon\) 1\./) },
   { id: 'R2-05b', what: 'the second shape of an icon is white on white', args: D, setup: card('<div class="fx-row"><button type="button" class="fx" aria-label="Open"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h4v4H2z" fill="#000"/><path d="M4 10h16v10H4z" fill="#fff"/></svg></button></div>', PLAIN), expect: rule('hover-contrast', /^Open \(icon\) 1\./) },
   { id: 'R2-05c', what: 'a symbol of one letter at 1.2:1, which axe leaves undecided', args: D, setup: card('<p style="background: #fff; padding: 8px"><span style="color: #e8e8e8">x</span></p>'), expect: rule('undecided-contrast', /"x" 1\.2/) },
@@ -140,32 +151,139 @@ const CASES: Case[] = [
   { id: 'P2-27b', what: 'the installed axe.min.js was changed', args: D, setup: (d) => { const m = join(d, 'qa', 'node_modules'); rmSync(m); mkdirSync(m); for (const x of readdirSync(join(HERE, 'node_modules'))) if (x !== 'axe-core') symlinkSync(join(HERE, 'node_modules', x), join(m, x)); cpSync(join(HERE, 'node_modules', 'axe-core'), join(m, 'axe-core'), { recursive: true }); writeFileSync(join(m, 'axe-core', 'axe.min.js'), `${readFileSync(join(m, 'axe-core', 'axe.min.js'), 'utf8')}\n// changed`); }, expect: { stop: /axe-core is 4\.10\.3 \(sha256/ } },
 ];
 
-const unknown = (WANTED ?? []).filter((w) => !CASES.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
-let failed = 0;
-for (const c of CASES.filter((x) => !WANTED || WANTED.some((w) => x.id.startsWith(w)))) {
-  const d = mkdtempSync(join(tmpdir(), 'ak-qa-neg-')); let ok = false, got = '';
+// ── The parts of the gate (2.0, T0.6; F3). Two good parts of a run of two units, and what the merge says after one thing in them is broken
+const UNITS = ['One', 'Two'], RUN = { tree: 'a'.repeat(64), options: { modes: ['light'] }, units: UNITS };
+const parts = (): Part[] => UNITS.map((page, i) => ({ part: i + 1, of: 2, tree: RUN.tree, tools: { axe: '1' }, options: RUN.options, units: [page], done: [{ page, seconds: 1, counts: { pages: 1 }, findings: [], used: [i] }] }));
+const joined = (id: string, what: string, change: (p: Part[]) => Part[] | void, expect: RegExp | null, plan = [['One'], ['Two']]): Check => ({ id, what, check: () => {
+  const p = parts(), { problems, counts, used } = merge(RUN, plan, change(p) ?? p);
+  return expect ? (problems.some((x) => expect.test(x)) ? '' : `the merge gave no such refusal: ${JSON.stringify(problems)}`) : problems.length || counts.pages !== 2 || used.size !== 2 ? `not joined: ${JSON.stringify({ problems, counts, used: [...used] })}` : ''; } });
+// A whole gate over two cards: Divider, and Cover with its three accepted entries
+const small = (d: string) => { const keep = ['Cover', 'Divider']; for (const c of readdirSync(join(d, 'components'), { withFileTypes: true })) if (c.isDirectory() && !keep.includes(c.name)) rmSync(join(d, 'components', c.name), { recursive: true });
+  for (const f of readdirSync(join(d, 'qa', 'aria'))) if (!keep.includes(f.replace('.yml', ''))) rmSync(join(d, 'qa', 'aria', f)); writeFileSync(join(d, 'qa', 'cards.json'), JSON.stringify(keep));
+  const known = join(d, 'qa', 'known-findings.json'); if (existsSync(known)) writeFileSync(known, JSON.stringify(JSON.parse(readFileSync(known, 'utf8')).filter((k: { card: string }) => keep.includes(k.card)))); };
+const stale = (d: string) => { const f = join(d, 'qa', 'accepted.json'); writeFileSync(f, JSON.stringify([...JSON.parse(readFileSync(f, 'utf8')), { rule: 'image-alt', page: 'Divider', mode: 'light', reason: 'negative test' }])); };
+const wrote = (file: string, says: RegExp) => (d: string, stdout: string) => { const there = ['latest.json', 'partial.json'].filter((f) => existsSync(join(d, 'qa', 'results', f))).join(', ');
+  return there !== file ? `the run wrote ${there || 'nothing'}, expected ${file}` : says.test(stdout) ? '' : `the output does not say ${says}`; };
+const PARTS: (Case | Check)[] = [
+  joined('F3-ok', 'two good parts are joined', () => {}, null),
+  joined('F3-1', 'a part is missing', (p) => [p[0]], /^part 2 of 2 is missing/),
+  joined('F3-2', 'a part is there twice', (p) => [p[0], p[0], p[1]], /^part 1 of 2 is there 2 times/),
+  joined('F3-3', 'a part is empty', (p) => { p[1].units = []; p[1].done = []; }, /^part 2 of 2 is empty/),
+  joined('F3-4', 'a part stopped before its last card', (p) => { p[0].units = p[1].units = ['One']; p[1].done[0].page = 'Two'; }, /did not finish One/),
+  joined('F3-5', 'a card without a single check', (p) => { p[1].done[0].counts = { pages: 0 }; }, /checked nothing on Two/),
+  joined('F3-6', 'a part tested another tree', (p) => { p[1].tree = 'b'.repeat(64); }, /tested another tree/),
+  joined('F3-7', 'a part had another tool version', (p) => { p[1].tools = { axe: '2' }; }, /other tool versions/),
+  joined('F3-8', 'a part ran with other modes', (p) => { p[1].options = { modes: ['dark'] }; }, /other options/),
+  joined('F3-9', 'the plan gives one card to both parts and leaves one out', (p) => { p[1].units = ['One']; p[1].done[0].page = 'One'; }, /^never checked: Two/, [['One'], ['One']]),
+  joined('F3-10', 'the same, seen as a card that was checked twice', (p) => { p[1].units = ['One']; p[1].done[0].page = 'One'; }, /^checked more than once: One/, [['One'], ['One']]),
+  joined('F3-11', 'a part of a run with another number of parts', (p) => { p[1].of = 3; }, /belongs to a run of 3 parts/),
+  { id: 'F3-12', what: 'the split gives each unit to one part, the matrix to the first, and no part is empty', check: () => { const u = ['m', ...Array.from({ length: 20 }, (_, i) => `c${i}`)], s = split(u, (x) => (x === 'm' ? 0 : 1 + Number(x.slice(1))), 6, 'm');
+    return s.length === 6 && s.every((p) => p.length) && s[0][0] === 'm' && JSON.stringify(s.flat().sort()) === JSON.stringify([...u].sort()) ? '' : JSON.stringify(s); } },
+  { id: 'F3-a', what: 'a whole gate over two cards in two parts, each accepted entry used by one part only', args: '--aria --jobs 2', setup: small, after: wrote('latest.json', /\nQA OK: /), expect: 'clean' },
+  { id: 'F3-b', what: 'the same with a stale exception: the joined run reports it', args: '--aria --jobs 2', setup: all(small, stale), old: 'reports', expect: rule('accepted-unused', /entry for image-alt matched nothing/) },
+  { id: 'F3-c', what: 'one part alone cannot know that an exception is stale, and says that it is partial', args: '--aria --part 2/2', setup: all(small, stale), old: 'reports', after: wrote('partial.json', /PARTIAL RUN, not the gate: part 2 of 2/), expect: 'clean' },
+  { id: 'F3-d', what: 'a run of one card says that it is partial and writes no latest.json', args: D, setup: card(''), after: wrote('partial.json', /PARTIAL RUN, not the gate: cards Divider; modes light; densities default/), expect: 'clean' },
+  { id: 'F3-e', what: 'a part that crashes: the run is refused and has no result', args: '--aria --jobs 2', setup: all(small, (d) => edit(join(d, 'components', 'Divider', 'preview.html'), '<head>', '<head >')), expect: { stop: /part \d of 2: ended with exit code 1/ } },
+];
+// ── The stricter checks of 2.0 (T0.6): fonts, files, Arabic, page edges, hit areas, focus, and the list of known findings
+// A made-up font of 312 bytes: every Latin and Arabic letter is the same box, and the name inside the file is "AK Test Sans". It is no released font, so it needs no licence
+const FONT = Buffer.from('d09GMgABAAAAAAE4AAoAAAAABWAAAADwAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAhXgKOEIBNgIkAwwLCAAEIAV0ByAbswQAnge2e6SG+cPKer21STzUj7W3f/+JJo2Ih4yHenRSuSF1StNEIgWdbqYnC1J5KFLShCaYYmyQvJAPeYqE8/Q4iqBFmYTSEggtPsrn3+Hw47eI73i309NDxP7XZJzHGqrWSwEOulhq/uUSKL17KgcFiZEUGKnlHk1VKM6af///WGqSJDTd/jnFL0OCJgra6AIqCEStvcagJjkouzcLdl8WL1xsMjzeabuv7cxneJq3PN8lLgqkAoJc+o94sWsXCwIAkNv4ImQgVaKAxqQdKWpHmDFzMTSrbFqz4YiAE24dmDNlKRdeMnNpdGaMdmIA', 'base64');
+const face = (family: string, file: string) => `@font-face { font-family: "${family}"; src: url("/assets/fonts/${file}") format("woff2"); font-weight: 400; font-style: normal; font-display: optional; unicode-range: U+0020-007E, U+0600-06FE; }\n`;
+const ship = (families: string[], sheet: string, files: Record<string, Buffer>) => (d: string) => { writeFileSync(join(d, 'qa', 'shipped-fonts.json'), JSON.stringify(families)); writeFileSync(join(d, 'exports', 'fonts', 'font-face.css'), sheet);
+  for (const [f, b] of Object.entries(files)) writeFileSync(join(d, 'exports', 'fonts', f), b); };
+const typed = (family: string) => card(`<p style="font-family: '${family}', sans-serif; font-weight: 400; padding: 8px">Shipped text</p>`);
+const REAL = ship(['AK Test Sans'], face('AK Test Sans', 'test.woff2'), { 'test.woff2': FONT });
+const learn = (args: string): Setup => async (d) => { const r = await node(['run.ts', ...args.split(' ')], join(d, 'qa')); if (r.status !== 1) throw new Error(`fixture: the first run gave exit ${r.status}\n${r.stderr}`);
+  const by = new Map<string, { card: string; check: string; rule: string; finding: string; places: string[]; task: string }>();
+  for (const f of JSON.parse(readFileSync(join(d, 'qa', 'results', 'partial.json'), 'utf8')).findings) { const k = [f.page, f.check, f.rule, f.detail].join('|'), e = by.get(k) ?? { card: f.page, check: f.check, rule: f.rule, finding: f.detail.split('\n')[0], places: [] as string[], task: 'T2.1' }; const p = `${f.mode}@${f.density ?? 'default'}@${f.dir ?? 'ltr'}`; if (!e.places.includes(p)) e.places.push(p); by.set(k, e); }
+  writeFileSync(join(d, 'qa', 'known-findings.json'), JSON.stringify([...by.values()])); };
+const SMALL = '<div class="fx-row"><button type="button" aria-label="Small" style="all: revert; box-sizing: border-box; inline-size: 20px; block-size: 20px; padding: 0"></button></div>';
+const FINE = '<div class="fx-row"><button type="button" class="ak-btn" data-variant="primary">Save</button></div>';
+const pair = (after: string, more = '') => card('<div class="fx-pair"><button type="button" class="fx-a"><span>First</span></button><button type="button" class="fx-b"><span>Second</span></button></div>', `<style>.fx-pair { display: flex; padding: 32px; } .fx-a, .fx-b { all: revert; box-sizing: border-box; position: relative; margin: 0; inline-size: 96px; block-size: 48px; border: 0; background: #fff; color: #000; } .fx-a:focus-visible, .fx-b:focus-visible { outline: 4px solid #000; outline-offset: -4px; } .fx-a { z-index: 1; } .fx-a::after { content: ""; position: absolute; ${after} } ${more}</style>`);
+const arabic = (html: string) => (d: string) => { card('<button type="button" class="ak-btn" data-variant="secondary" data-ak-component="Button">Cancel order</button>')(d); edit(join(d, 'components', 'Divider', 'preview.html'), 'نص عربي</p>', `نص عربي</p>${html}`); };
+const AR_BUTTON = (attrs: string, text: string) => `<button type="button" class="ak-btn" data-variant="secondary" data-ak-component="Button"${attrs}>${text}</button>`;
+const ring = (css: string) => `<style>.fx-f { all: revert; box-sizing: border-box; position: relative; inline-size: 100px; block-size: 48px; border: 0; background: #fff; color: #000; outline: none !important; box-shadow: none !important; } @media (forced-colors: active) { .fx-f:focus-visible { outline: 4px solid Highlight !important; } } ${css}</style>`;
+const CHECKS: (Case | Check)[] = [
+  { id: 'F1-a', what: 'no font ships yet: the run says so', args: D, setup: card(FINE), after: wrote('partial.json', /\nFONTS: no shipped fonts yet/), expect: 'clean' },
+  { id: 'F1-b', what: 'a shipped font draws the text of its family', args: D, setup: all(typed('AK Test Sans'), REAL), after: (d, out) => (/\nFONTS: AK Test Sans\n/.test(out) && /shipped face AK Test Sans 400 \(test\.woff2\): 1/.test(out) ? '' : 'the run does not say that the face was loaded'), expect: 'clean' },
+  { id: 'F1-c', what: 'the file of a shipped family is gone', args: D, setup: all(typed('AK Test Sans'), REAL, (d) => rmSync(join(d, 'exports', 'fonts', 'test.woff2'))), expect: { each: [rule('font-file-missing', /exports\/fonts\/test\.woff2 does not exist/).finding, rule('failed-request', /^\/assets\/fonts\/test\.woff2 status 404/).finding, rule('shipped-font-not-used', /"Shippedtext" \(AK Test Sans\) is drawn with .* of this computer/).finding] } },
+  { id: 'F1-d', what: 'a font file that no shipped family uses', args: D, setup: all(typed('AK Test Sans'), REAL, (d) => writeFileSync(join(d, 'exports', 'fonts', 'old.woff2'), FONT)), expect: rule('font-file-unused', /old\.woff2/) },
+  { id: 'F1-e', what: 'fonts in the folder, but the list of shipped families is empty', args: D, setup: all(card(FINE), (d) => writeFileSync(join(d, 'exports', 'fonts', 'test.woff2'), FONT)), expect: rule('font-file-unused', /test\.woff2/) },
+  { id: 'F1-f', what: 'the file under the name of a family holds another font', args: D, setup: all(typed('Brand Sans'), ship(['Brand Sans'], face('Brand Sans', 'brand.woff2'), { 'brand.woff2': FONT })), expect: rule('shipped-font-not-used', /\(Brand Sans\) is drawn with AK Test Sans/) },
+  { id: 'F1-g', what: 'a font file that the browser cannot read', args: D, setup: all(typed('AK Test Sans'), ship(['AK Test Sans'], face('AK Test Sans', 'test.woff2'), { 'test.woff2': Buffer.from('no font') })), expect: rule('shipped-font-not-used', /of this computer/) },
+  { id: 'F1-h', what: 'a whole gate in which no card uses a shipped face', args: '--aria --jobs 2', setup: all(small, REAL), expect: rule('font-face-unused', /^AK Test Sans 400 \(exports\/fonts\/test\.woff2\)/) },
+  { id: 'F1-i', what: 'a shipped family without an @font-face', args: D, setup: all(card(FINE), ship(['AK Test Sans'], '', {})), expect: rule('font-face-missing', /AK Test Sans/) },
+
+  { id: 'F2-a', what: 'a picture with a wrong path', args: D, setup: card('<img src="missing.png" alt="Office" width="64" height="64">'), expect: rule('failed-request', /^\/components\/Divider\/missing\.png status 404/) },
+  { id: 'F2-b', what: 'the same picture below several screens, loaded lazily', args: D, setup: card('<div style="block-size: 9000px"></div><img src="missing.png" loading="lazy" alt="Office" width="64" height="64">'), expect: rule('failed-request', /missing\.png status 404/) },
+  { id: 'F2-c', what: 'a style sheet with a wrong path', args: D, setup: card('', '<link rel="stylesheet" href="gone.css">'), expect: rule('failed-request', /gone\.css status 404/) },
+  { id: 'F2-d', what: 'a font with a wrong path', args: D, setup: card('<p style="font-family: FxGone, sans-serif">Text</p>', '<style>@font-face { font-family: FxGone; src: url("gone.woff2") format("woff2"); }</style>'), expect: rule('failed-request', /gone\.woff2 status 404/) },
+  { id: 'F2-e', what: 'a wrong background picture that only the dark mode asks for', args: '--only Divider --modes light,dark --densities default', setup: card('<p class="fx-bg">Text</p>', '<style>[data-theme="dark"] .fx-bg { background: url("night.png"); }</style>'), expect: rule('failed-request', /night\.png status 404/, (f) => f.mode === 'dark 1280px') },
+  { id: 'F2-f', what: 'a request to another server', args: D, setup: card('<img src="https://example.invalid/a.png" alt="Office" width="64" height="64">'), expect: rule('outside-request', /^https:\/\/example\.invalid\/a\.png$/) },
+  { id: 'F2-g', what: 'a picture that exists', args: D, setup: all(card('<img src="fx.svg" alt="Office" width="64" height="64">'), (d) => writeFileSync(join(d, 'components', 'Divider', 'fx.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#777"/></svg>')), expect: 'clean' },
+
+  { id: 'F4-a1', what: 'two buttons with their Arabic text (the good card)', args: D, setup: arabic(AR_BUTTON('', 'إلغاء الطلب')), expect: 'clean' },
+  { id: 'F4-a2', what: 'the second component of the Arabic panel is still English (PRB-DS-230)', args: D, setup: arabic(AR_BUTTON('', 'Cancel order')), expect: rule('rtl-panel-missing', /Button .*"Cancel order"/) },
+  { id: 'F4-a3', what: 'one Arabic letter in an English label', args: D, setup: arabic(AR_BUTTON('', 'Cancel order ع')), expect: rule('rtl-panel-missing', /Button .*1 of 12 letters/) },
+  { id: 'F4-a4', what: 'the English label marked as left to right in the Arabic panel (PRB-DS-230)', args: D, setup: arabic(AR_BUTTON(' dir="ltr"', 'Cancel order')), expect: rule('rtl-panel-missing', /Button /) },
+  { id: 'F4-a5', what: 'an Arabic panel that is fully transparent (PRB-DS-250)', args: D, setup: all(card(''), (d) => edit(join(d, 'components', 'Divider', 'preview.html'), '<section class="pv-panel" dir="rtl"', '<section class="pv-panel" style="opacity: 0" dir="rtl"')), expect: rule('rtl-panel-missing', /no visible \.pv-panel in Arabic/) },
+  { id: 'F4-b1', what: 'a fixed action 80 px past the start edge, in both directions (PRB-DS-229)', args: D, setup: card('<button type="button" class="fx" style="position: fixed; inset-block-end: 16px; inset-inline-start: -80px; inline-size: 120px">Help</button>', PLAIN), expect: { each: ['ltr', 'rtl'].map((r) => (f: Found) => f.rule === 'content-off-page' && (f.dir ?? 'ltr') === r && f.mode === '320px') } },
+  { id: 'F4-b2', what: 'a heading pulled 60 px past the start edge of the page', args: D, setup: card('<p style="position: absolute; inset-inline-start: 0; inset-block-start: 600px; transform: translateX(-60px)">Heading</p>', '<style>.pv-panel { position: static !important; }</style>'), old: /^horizontal-scroll$/, expect: rule('content-off-page', /^P at -\d+ to/) },
+  { id: 'F4-b3', what: 'a row of pictures that is scrolled inside its own box', args: D, setup: card('<div class="fx-s" id="fx-s" tabindex="0" role="region" aria-label="Photos"><div style="inline-size: 900px; block-size: 48px"><button type="button" class="fx">First</button></div></div><script>document.getElementById("fx-s").scrollLeft = 60</script>', `${PLAIN}<style>.fx-s { overflow-x: auto; padding: 8px; } .fx-s:focus-visible { outline: 4px solid #000; outline-offset: -4px; }</style>`), expect: 'clean' },
+  { id: 'F4-c1', what: 'a full-size button whose ::after lies over the next one by 20 px (PRB-DS-226)', args: DT, setup: pair('inset: 0 -20px 0 0;'), expect: rule('target-overlap', /"First" takes clicks of .*"Second"/) },
+  { id: 'F4-c2', what: 'the same by 8 px (PRB-DS-244)', args: DT, setup: pair('inset: 0 -8px 0 0;'), expect: rule('target-overlap', /"First" takes clicks of .*"Second"/) },
+  { id: 'F4-c3', what: 'the same ::after under the next button, which keeps its clicks', args: DT, setup: pair('inset: 0 -20px 0 0;', '.fx-b { z-index: 2; }'), expect: 'clean' },
+  { id: 'F9-245', what: 'a 48 px button in APP inside a box 32 px wide that scrolls only downwards', args: DT, setup: card('<div data-ak-platform="app" style="padding: 8px"><div style="inline-size: 32px; block-size: 60px; overflow-x: hidden; overflow-y: auto"><button type="button" aria-label="Close" style="all: revert; box-sizing: border-box; inline-size: 48px; block-size: 48px; margin: 0"></button></div></div>'), old: /^(clipped-content|text-spacing-clipped)$/, expect: rule('app-control-size', /"Close" 32x48/) },
+  { id: 'F9-231', what: 'a visible shortcut, hidden from screen readers, that disappears on hover', args: D, setup: card('<div class="fx-row"><button type="button" class="fx">Save <span class="fx-k" aria-hidden="true">Ctrl+S</span></button></div>', `${PLAIN}<style>.fx-k { color: #000; } .fx:hover .fx-k { color: #fff; }</style>`), expect: { each: [rule('hover-contrast', /Save.* 1\.000:1/).finding, rule('pressed-contrast', /Save.* 1\.000:1/).finding] } },
+  { id: 'F9-227a', what: 'a button whose only focus cue is a square of 6 x 6 px', args: D, setup: card('<div class="fx-row"><button type="button" class="fx-f">Pay</button></div>', ring('.fx-f::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 6px; block-size: 6px; background: #fff; } .fx-f:focus::before { background: #000; }')), expect: rule('focus-low-contrast', /^Pay\n36 px at >= 3:1, needs \d+$/) },
+  { id: 'F9-227b', what: 'two buttons that show one and the same ring around both', args: D, setup: card('<div class="fx-g"><button type="button" class="fx-f">One</button><button type="button" class="fx-f">Two</button></div>', ring('.fx-g { display: inline-flex; margin: 16px; } .fx-g:focus-within { outline: 4px solid #000; }')), expect: rule('focus-shared-cue', /^One /) },
+  { id: 'F9-227c', what: 'the same with a ring on each button too', args: D, setup: card('<div class="fx-g"><button type="button" class="fx-f">One</button><button type="button" class="fx-f">Two</button></div>', ring('.fx-g { display: inline-flex; margin: 16px; } .fx-g:focus-within { outline: 4px solid #000; } .fx-f:focus-visible { outline: 4px solid #000 !important; outline-offset: -6px; }')), expect: 'clean' },
+
+  { id: 'K-1', what: 'a known fault: the run passes and prints it as open', args: '--only Divider --modes light --densities default', setup: all(card(SMALL), learn(D)), after: wrote('partial.json', /\nOPEN LIST .*: \d+ known finding\(s\) in \d+ entries[\s\S]*T2\.1 Divider: target-size\/target-size/), expect: 'clean' },
+  { id: 'K-2', what: 'a new fault beside a known one', args: D, setup: all(card(SMALL), learn(D), card(SMALL + SMALL.replace('Small', 'Other'))), expect: rule('target-size', /"Other" 20x20/) },
+  { id: 'K-3', what: 'a known fault that was repaired: its entry must go', args: '--only Divider', setup: all(card(SMALL), learn('--only Divider'), card(FINE)), expect: rule('known-finding-gone', /target-size .* no longer matches/) },
+  { id: 'K-4', what: 'an entry without the task that repairs it', args: D, setup: all(card(FINE), (d) => writeFileSync(join(d, 'qa', 'known-findings.json'), JSON.stringify([{ card: 'Divider', check: 'axe', rule: 'x', finding: 'y', places: ['z'] }]))), expect: { stop: /known-findings\.json: an entry needs/ } },
+  { id: 'K-5', what: 'a release version with a known finding is stopped; a version in the making and an empty list are not', check: () => { const got = [releaseProblem('2.0.0', 1), releaseProblem('2.0.0', 0), releaseProblem('2.0.0-dev', 3)]; return got[0] && !got[1] && !got[2] ? '' : JSON.stringify(got); } },
+];
+const LIST: (Case | Check)[] = [...CASES, ...PARTS, ...CHECKS];
+const unknown = (WANTED ?? []).filter((w) => !LIST.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
+const run = async (c: Case): Promise<{ ok: boolean; got: string }> => {
+  const d = mkdtempSync(join(tmpdir(), 'ak-qa-neg-'));
   try {
     for (const f of FILES) { mkdirSync(dirname(join(d, f)), { recursive: true }); copyFileSync(join(ROOT, f), join(d, f)); }
     symlinkSync(join(HERE, 'node_modules'), join(d, 'qa', 'node_modules'));
     if (OLD) for (const f of ['run.ts', 'accepted.json']) cpSync(join(OLD, f), join(d, 'qa', f));
-    c.setup(d);
+    await c.setup(d);
     // the result must come from this run: whatever the setup left is deleted first, and a result counts only with a page count and a list of findings (DS102B-10)
-    const results = join(d, 'qa', 'results'), file = join(results, 'latest.json'); rmSync(results, { recursive: true, force: true });
-    const r = spawnSync('node', ['run.ts', ...c.args.split(' ')], { cwd: join(d, 'qa'), encoding: 'utf8', env: { ...process.env, ...(c.env?.(d) ?? {}) } });
-    const result = (() => { try { const j = JSON.parse(readFileSync(file, 'utf8')); return j.pages > 0 && Array.isArray(j.findings) ? j : null; } catch { return null; } })();
+    const results = join(d, 'qa', 'results'); rmSync(results, { recursive: true, force: true });
+    const r = await node(['run.ts', ...c.args.split(' ')], join(d, 'qa'), c.env?.(d));
+    // a run of some cards writes partial.json (and an old runner latest.json); only the whole gate writes latest.json
+    const read = (f: string) => { try { const j = JSON.parse(readFileSync(join(results, f), 'utf8')); return j.pages > 0 && Array.isArray(j.findings) ? j : null; } catch { return null; } };
+    const result = read('partial.json') ?? read('latest.json');
     const found: Found[] = r.status !== 2 && result ? result.findings : [];
     const e = c.expect, wanted = e === 'clean' || 'stop' in e ? [] : 'each' in e ? e.each : [e.finding], hit = wanted.flatMap((w) => found.find(w) ?? []);
     const ran = !!result && ((r.status === 0 && !found.length) || (r.status === 1 && found.length > 0)); // a crash exits 1 as well, but leaves no result
     const reported = e === 'clean' ? r.status === 1 && found.length > 0 : 'stop' in e ? r.status === 2 && !result && e.stop.test(r.stderr) : r.status === 1 && hit.length === wanted.length;
-    const after = OLD ? '' : c.after?.(d) ?? '';
+    const after = OLD ? '' : c.after?.(d, r.stdout) ?? '';
     // an old runner that reports anything at all did not miss the case
-    ok = !after && (!OLD ? (e === 'clean' ? ran && !reported : reported) : ran && (c.old instanceof RegExp ? found.length > 0 && !hit.length && found.every((f) => (c.old as RegExp).test(f.rule)) : (found.length > 0) === (c.old === 'reports')));
+    const ok = !after && (!OLD ? (e === 'clean' ? ran && !reported : reported) : ran && (c.old instanceof RegExp ? found.length > 0 && !hit.length && found.every((f) => (c.old as RegExp).test(f.rule)) : (found.length > 0) === (c.old === 'reports')));
     const say = (f?: Found) => (f ? `${f.rule} @${f.mode}${f.density ? `@${f.density}` : ''}${f.dir === 'rtl' ? '@rtl' : ''}: ${f.detail}` : ''); const first = hit[0] ?? found[0];
-    got = `exit ${r.status}, ${found.length} finding(s)${OLD && found.length ? ` of ${[...new Set(found.map((f) => f.rule))].join(', ')}` : ''}${r.status === 2 ? `, ${r.stderr.trim().split('\n')[0]}` : first ? `, ${say(first)}` : ''}`;
+    let got = `exit ${r.status}, ${found.length} finding(s)${OLD && found.length ? ` of ${[...new Set(found.map((f) => f.rule))].join(', ')}` : ''}${r.status === 2 ? `, ${r.stderr.trim().split('\n').slice(0, 2).join(' ')}` : first ? `, ${say(first)}` : ''}`;
     if (after) got += `; ${after}`; if (r.status !== 2 && !result) got += `, no usable result ${r.stderr.slice(0, 400)}`;
-  } catch (e) { got = String(e).slice(0, 600); } finally { rmSync(d, { recursive: true, force: true }); }
-  if (!ok) failed++;
-  console.log(`${ok ? 'PASS' : 'FAIL'} ${c.id.padEnd(7)} ${c.what}${!OLD || !ok ? '' : c.old === 'reports' ? ' (the old runner gives other findings here, see its line)' : c.expect !== 'clean' ? ' (the old runner missed it)' : ''}\n         ${got.slice(0, 300)}`);
-}
-console.log(failed ? `FAILED ${failed}` : `NEGATIVE TESTS OK${OLD ? ' (old runner)' : ''}`);
-process.exit(failed ? 1 : 0);
+    return { ok, got };
+  } finally { rmSync(d, { recursive: true, force: true }); }
+};
+const chosen = LIST.filter((x) => (!WANTED || WANTED.some((w) => x.id.startsWith(w))) && !(OLD && 'check' in x)); // an old runner has no parts to join
+const results: ({ ok: boolean; got: string } | undefined)[] = chosen.map(() => undefined);
+// the long cases start first, so none of them is left alone at the end: those in all modes, then those in several densities or with a second run in the fixture
+const long = (c: Case | Check) => ('check' in c ? 0 : !c.args.includes('--modes light') ? 3 : c.args.includes('compact') || c.args.includes('--visual') || c.id.startsWith('K-') ? 2 : 1), queue = chosen.map((_, i) => i).sort((a, b) => long(chosen[b]) - long(chosen[a]) || a - b);
+let failed = 0, printed = 0;
+const print = (c: Case | Check, r?: { ok: boolean; got: string }) => { const ok = !!r?.ok; printed++; if (!ok) failed++;
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${c.id.padEnd(7)} ${c.what}${!OLD || !ok || 'check' in c ? '' : c.old === 'reports' ? ' (the old runner gives other findings here, see its line)' : c.expect !== 'clean' ? ' (the old runner missed it)' : ''}\n         ${(r?.got ?? 'the case did not run').slice(0, 300)}`); };
+await Promise.all(Array.from({ length: Math.min(JOBS, chosen.length) }, async () => {
+  for (let i = queue.shift(); i !== undefined; i = queue.shift()) { const c = chosen[i];
+    try { if ('check' in c) { const wrong = c.check(); results[i] = { ok: !wrong, got: wrong || 'as expected' }; } else results[i] = await run(c); } catch (e) { results[i] = { ok: false, got: String(e).slice(0, 600) }; }
+    while (printed < chosen.length && results[printed]) print(chosen[printed], results[printed]); } }));
+while (printed < chosen.length) print(chosen[printed], results[printed]); // a case without a result is a failure
+console.log(failed || !chosen.length ? `FAILED ${failed}` : `NEGATIVE TESTS OK${OLD ? ' (old runner)' : ''}`);
+process.exit(failed || !chosen.length ? 1 : 0);

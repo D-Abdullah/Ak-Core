@@ -1,5 +1,8 @@
 // AK Default — reproducible QA runner (Node >= 22.18 runs .ts without flags; Playwright + axe-core, versions pinned in qa/package.json).
-// Usage:  cd qa && npm ci && npx playwright install chromium && node run.ts [--modes light,dark,hc,hc-dark] [--densities default,compact,touch] [--only Button,Dialog] [--aria] [--visual [--compare dir]]
+// Usage:  cd qa && npm ci && npx playwright install chromium && node run.ts [--modes light,dark,hc,hc-dark] [--densities default,compact,touch] [--only Button,Dialog] [--aria] [--visual [--compare dir]] [--jobs n] [--part i/n]
+// Parts (2.0, T0.6): the work is split by cost into --jobs parts (default: half of the processors, at most 6; --jobs 1 is a serial run). Each part is a process with its own Chromium and
+// writes only results/part-<i>-of-<n>.json; gate-parts.ts joins them, and refuses (exit 2) when a part is missing, empty, doubled or not of this run. --part i/n runs one part alone.
+// Only a run of every card, mode and density with --aria is the gate and writes qa/results/latest.json. Any other run says PARTIAL and writes qa/results/partial.json.
 // Densities (round 2, D-10, Codex P2-QA-01): reflow, clipping, containment and the 24 px target check run once per density the release claims
 // (at least 24 px, no spacing exception; default = the card as authored; compact and touch set data-ak-density on <html>; parts that declare their own platform or density keep it).
 // Targets (one check for every pass; round 2 of 1.0.1, R2-P2-QA-01 to 03): each target has the minimum of its own context, 48 px inside data-ak-platform="app", 44 px in a touch
@@ -22,20 +25,24 @@
 // Not covered: rings that appear only after a transition-delay (transitions are disabled to compare end states). Hover and pressed contrast is checked (first 40 interactive elements per page plus one per further variant; see states()), not for a control without text or icon (a switch, a field). A contrast node that axe leaves undecided is measured by the runner. Needs people or devices: screen-reader speech, real devices, 200 % browser zoom beyond the 640 px reflow approximation.
 // --visual writes qa/visual/*.png (4 mode/width pairs); add --compare <baseline dir> to report pixel changes for review.
 // --aria compares each card's Playwright ARIA snapshot (names, roles, states) with qa/aria/<Card>.yml and fails on any difference; --aria --update rewrites them after review.
-// Optional: FONT_CSS=/path/to/font-face.css to render with the real faces (checks do not depend on it).
-// Exit code 1 when any finding is not listed in qa/accepted.json. Results: qa/results/latest.json.
+// Fonts: the gate loads the files of the families in qa/shipped-fonts.json and asks the browser which font it drew with (gate-fonts.ts). While none ships it says so.
+// Exit code 1 when any finding is not listed in qa/accepted.json; exit code 2 when the run is refused and has no result.
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync, mkdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { MEDIA_QUERY_SOURCE } from '../source/media-grammar.ts';
+import { serve } from './card-page.ts';
+import { faceId, fontsUsed, readFonts } from './gate-fonts.ts';
+import { merge, split, startParts, treeHash, type Finding, type Part, type Unit } from './gate-parts.ts';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
-const usage = (msg: string): never => { console.error(`qa/run.ts: ${msg}`); process.exit(2); };
+function usage(msg: string): never { console.error(`qa/run.ts: ${msg}`); process.exit(2); }
 // axe-core is the pinned dependency and nothing else (1.0.1 audit, P2-27): no path override; its version must equal the exact pin in qa/package.json and its
 // bytes the reviewed SHA-256 below (change both in the same commit). The identity is written to qa/results/latest.json
 const AXE_SHA256 = '880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb'; // axe-core 4.10.3, axe.min.js
@@ -65,10 +72,17 @@ const badAccepted = ACCEPTED.filter((a) => !a.page || !a.mode || !a.reason || (/
   // round 2, R2-P2-QA-10: a contrast entry states the reviewed colours of every node it accepts (no pattern in their place) and that the node is no enabled control
   || (a.rule === 'color-contrast' && ((a.detail ?? '').match(/ \\\[(?:not a control|inactive control)\\\] #[0-9a-f]{6} on #[0-9a-f]{6}/g) ?? []).length !== a.maxNodes));
 if (badAccepted.length) { console.error(`qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes and a detail pattern (^…$ for the first two); horizontal-scroll needs maxWidth; color-contrast needs the state and the exact colours of each node:\n${JSON.stringify(badAccepted, null, 1)}`); process.exit(2); }
+// Known findings (2.0, T0.6): faults of cards that a stricter check found and a later task repairs. They do not fail the gate, they are printed as an open list; a finding that is not
+// listed fails, and so does an entry (each of its places) that no longer matches. The list is no exception: it must be empty for a release (tooling/validators/ds-qa-round.sh)
+type Known = { card: string; check: string; rule: string; finding: string; places: string[]; task: string };
+const KNOWN: Known[] = JSON.parse(readFileSync(join(HERE, 'known-findings.json'), 'utf8'));
+const placeOf = (f: Finding) => `${f.mode}@${f.density ?? 'default'}@${f.dir ?? 'ltr'}`, firstLine = (f: Finding) => f.detail.split('\n')[0];
+const badKnown = KNOWN.filter((k) => !k.card || !k.check || !k.rule || !k.finding || !/^T\d+\.\d+$/.test(k.task ?? '') || !Array.isArray(k.places) || !k.places.length || new Set(k.places).size !== k.places.length);
+if (badKnown.length) usage(`qa/known-findings.json: an entry needs card, check, rule, finding, places (each once) and the task that repairs it (T2.1):\n${JSON.stringify(badKnown, null, 1)}`);
 const HARNESS_NOISE = new Set(['landmark-one-main', 'page-has-heading-one', 'region', 'landmark-unique', 'landmark-main-is-top-level', 'landmark-no-duplicate-main', 'landmark-complementary-is-top-level']);
 
-const css = readFileSync(join(ROOT, 'tokens.css'), 'utf8') + readFileSync(join(ROOT, 'components', 'bundle.css'), 'utf8').replace(/@import url\([^)]*\);/g, '');
-const fonts = process.env.FONT_CSS ? readFileSync(process.env.FONT_CSS, 'utf8') : '';
+const SHIPPED: string[] = JSON.parse(readFileSync(join(HERE, 'shipped-fonts.json'), 'utf8')), FONTS = readFonts(ROOT, SHIPPED);
+const NO_FONTS = !SHIPPED.length && !FONTS.problems.length ? 'no shipped fonts yet (qa/shipped-fonts.json is empty): drawn with the fonts of this computer' : '';
 const CARDS = readdirSync(join(ROOT, 'components')).filter((c) => existsSync(join(ROOT, 'components', c, 'preview.html')));
 const unknownOnly = ONLY.filter((c) => !CARDS.includes(c)); if (unknownOnly.length) usage(`unknown --only card(s): ${unknownOnly.join(', ')}`);
 const pages = CARDS.filter((c) => !ONLY.length || ONLY.includes(c)).sort();
@@ -93,19 +107,66 @@ if (cmp) { const out = join(HERE, 'visual'); if (!existsSync(cmp)) usage(`--comp
     const same = existsSync(p) ? outputs.get(id(p)) : undefined; if (same) { bad.push(`${f} (is the output file qa/visual/${same})`); continue; }
     try { const b = readFileSync(p); if (b.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || b.subarray(-8, -4).toString('latin1') !== 'IEND') bad.push(`${f} (not a complete PNG)`); else baseline.set(f, b); } catch { bad.push(`${f} (missing or unreadable)`); } }
   if (bad.length) usage(`--compare: ${bad.length} baseline image(s) cannot be used: ${bad.slice(0, 8).join(', ')}${bad.length > 8 ? ', …' : ''}`); }
+// The parts of this run (2.0, T0.6). The density matrix is a unit of its own, so it runs once in the whole gate and not once per part
+const MATRIX = '(density matrix)', UNITS = [MATRIX, ...pages];
+const numberOf = (k: string, d: number) => { const v = arg(k, String(d)); if (!/^[1-9]\d?$/.test(v)) usage(`--${k} needs a number from 1 to 99`); return Number(v); };
+const PART = (() => { if (!process.argv.includes('--part')) return null; const m = /^([1-9]\d?)\/([1-9]\d?)$/.exec(arg('part', '')); if (!m || Number(m[1]) > Number(m[2])) return usage('--part needs i/n, such as 2/6'); return { part: Number(m[1]), of: Number(m[2]) }; })();
+if (PART && process.argv.includes('--jobs')) usage('--part and --jobs exclude each other');
+const CHILD = !!PART && !!process.send; if (CHILD) process.on('disconnect', () => process.exit(3)); // started by another run.ts: it ends with that run
+const JOBS = PART ? PART.of : Math.min(numberOf('jobs', Math.max(1, Math.min(6, Math.floor(availableParallelism() / 2)))), pages.length);
+if (JOBS > pages.length) usage(`${pages.length} card(s) cannot fill ${JOBS} parts`);
+const ARIA = process.argv.includes('--aria'), UPDATE = process.argv.includes('--update');
+const RESULTS = join(HERE, 'results'), partFile = (p: number, of: number) => join(RESULTS, `part-${p}-of-${of}.json`), SECONDS = join(RESULTS, 'part-seconds.json');
+// What a card costs: the seconds of the last whole gate on this machine (not in git), or an estimate from its markup, since each control is focused, hovered and pressed in several modes and a grid
+// is swept over 49 widths. It decides the balance of the parts only, never what is checked
+const last: Record<string, number> = (() => { try { return JSON.parse(readFileSync(SECONDS, 'utf8')); } catch { return {}; } })();
+const cost = (c: string) => { if (c === MATRIX) return 0; if (last[c] > 0) return last[c]; const html = readFileSync(join(ROOT, 'components', c, 'preview.html'), 'utf8');
+  return 20 + (html.match(/<(button|a|input|select|textarea|summary)\b/g) ?? []).length + (/\bak-grid\b/.test(html) ? 100 : 0); };
+const PLAN = split(UNITS, cost, JOBS, MATRIX);
+const WANT = { tree: treeHash(ROOT, UPDATE ? ['qa/aria'] : []), options: { modes: MODES, densities: DENSITIES, only: ONLY, aria: ARIA, update: UPDATE, visual: VISUAL, compare: !!cmp }, units: UNITS };
+const EVERYTHING = !ONLY.length && MODES.length === 4 && DENSITIES.length === 3 && !PART; // only then can an accepted entry be called stale
+const partial = [PART && `part ${PART.part} of ${PART.of}`, ONLY.length > 0 && `cards ${ONLY.join(', ')}`, MODES.length < 4 && `modes ${MODES.join(', ')}`, DENSITIES.length < 3 && `densities ${DENSITIES.join(', ')}`, (!ARIA || UPDATE) && 'ARIA snapshots not compared'].filter(Boolean) as string[];
+
+// Joins the parts, writes the result and ends the process. A run that cannot be joined has no result: it neither writes one nor leaves the exit code of a good run
+function finish(parts: Part[], also: string[] = []): never {
+  const plan = PART ? [PLAN[PART.part - 1]] : PLAN, units = PART ? plan[0] : UNITS;
+  const { problems, counts, findings, used, tools } = merge({ ...WANT, units }, plan, PART ? parts.map((p) => ({ ...p, part: 1, of: 1 })) : parts); problems.unshift(...also);
+  if (treeHash(ROOT, UPDATE ? ['qa/aria'] : []) !== WANT.tree) problems.push('the files of the design system changed during the run');
+  if (problems.length) usage(`no result, the parts are not one complete run:\n  ${problems.join('\n  ')}`);
+  // an accepted entry that matched nothing in a full run is stale: it must be removed, not kept as a blanket exception (round 1, P2-01). Only the joined run can know it
+  if (EVERYTHING) ACCEPTED.forEach((a, i) => { if (!used.has(i)) findings.push({ check: 'accepted', rule: 'accepted-unused', page: a.page, mode: a.mode, detail: `qa/accepted.json entry for ${a.rule} matched nothing; remove it` }); });
+  if (EVERYTHING) for (const f of FONTS.faces) if (!counts[faceId(f)]) findings.push({ check: 'fonts', rule: 'font-face-unused', page: '(fonts)', mode: 'all', detail: `${f.family} ${f.weight} (exports/fonts/${f.file}): no card is drawn with it` });
+  const open: Finding[] = [], met = new Set<string>(), place = (k: Known, p: string) => [k.card, k.check, k.rule, k.finding, p].join('\0'), listed = new Set(KNOWN.flatMap((k) => k.places.map((p) => place(k, p))));
+  for (const f of findings.splice(0)) { const key = [f.page, f.check, f.rule, firstLine(f), placeOf(f)].join('\0'); if (listed.has(key)) { met.add(key); open.push(f); } else findings.push(f); }
+  // a run that checked a card in every mode and density knows whether its entries still match
+  if (MODES.length === 4 && DENSITIES.length === 3) for (const k of KNOWN.filter((x) => EVERYTHING || units.includes(x.card))) { const gone = k.places.filter((p) => !met.has(place(k, p)));
+    if (gone.length) findings.push({ check: 'known', rule: 'known-finding-gone', page: k.card, mode: gone[0], detail: `qa/known-findings.json: ${k.rule} "${k.finding.slice(0, 80)}" no longer matches at ${gone.join(', ')}; remove what is repaired`, nodes: gone.length }); }
+  const done = units.filter((u) => u !== MATRIX).length;
+  mkdirSync(RESULTS, { recursive: true });
+  if (!partial.length) put(SECONDS, JSON.stringify(Object.fromEntries(parts.flatMap((p) => p.done.map((u) => [u.page, u.seconds])))));
+  put(join(RESULTS, partial.length ? 'partial.json' : 'latest.json'), JSON.stringify({ ...(partial.length ? { partial } : {}), tools, fonts: NO_FONTS || SHIPPED, pages: done, modes: MODES, densities: DENSITIES, counts, findings, open }, null, 1));
+  console.log(`\n${done} pages · ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' · ')}`);
+  console.log(`FONTS: ${NO_FONTS || SHIPPED.join(', ')}`);
+  if (partial.length) console.log(`PARTIAL RUN, not the gate: ${partial.join('; ')}`);
+  const by: Record<string, number> = {}; for (const f of findings) by[`${f.check}/${f.rule}`] = (by[`${f.check}/${f.rule}`] ?? 0) + 1;
+  if (open.length) { const mine = KNOWN.filter((k) => k.places.some((p) => met.has(place(k, p)))); console.log(`OPEN LIST (qa/known-findings.json): ${open.length} known finding(s) in ${mine.length} entries, to be repaired before the release`);
+    for (const k of mine) console.log(`  ${k.task} ${k.card}: ${k.check}/${k.rule} at ${k.places[0]}${k.places.length > 1 ? ` and ${k.places.length - 1} more` : ''}: ${k.finding.slice(0, 140)}`); }
+  console.log(findings.length ? `FINDINGS ${findings.length}: ${JSON.stringify(by)}` : `QA OK${partial.length ? ' (partial)' : ''}: 0 findings outside qa/accepted.json${open.length ? ` and ${open.length} on the open list` : ''}`);
+  process.exit(findings.length ? 1 : 0);
+}
+// Every page is loaded over HTTP from the folder of the design system (F2): a wrong path of an image, a font or a style sheet is a failed request, and so a finding. The shipped faces come first
+const HEAD = `<style>${FONTS.css}</style><link rel="icon" href="data:,"><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/components/bundle.css">`;
 // dir "rtl" makes the whole document Arabic RTL (D-10 round-4 review fixes, P2-CSSQA-01); panels that declare their own dir and lang keep them
 const page = (c: string, mode: string, density = 'default', dir = 'ltr', first = '') => { const html = readFileSync(join(ROOT, 'components', c, 'preview.html'), 'utf8');
   if (!html.includes('<html lang="en">')) throw new Error(`${c}: preview.html must start with <html lang="en"> (the runner sets mode, density and direction there)`);
   if (!html.includes('<head>')) throw new Error(`${c}: preview.html must hold a plain <head> (the runner adds the CSS there)`);
-  return html.replace('<head>', `<head>${first}<style>${fonts}</style><style>${css}</style>`).replace('<html lang="en">', `<html lang="${dir === 'rtl' ? 'ar' : 'en'}"${dir === 'rtl' ? ' dir="rtl"' : ''} data-theme="${mode}"${density === 'default' ? '' : ` data-ak-density="${density}"`}>`); };
+  return html.replace('<head>', () => `<head>${first}${HEAD}`).replace('<html lang="en">', `<html lang="${dir === 'rtl' ? 'ar' : 'en'}"${dir === 'rtl' ? ' dir="rtl"' : ''} data-theme="${mode}"${density === 'default' ? '' : ` data-ak-density="${density}"`}>`); };
 
-type Finding = { check: string; rule: string; page: string; mode: string; detail: string; nodes?: number; width?: number; density?: string; dir?: string };
-const findings: Finding[] = [];
-const counts: Record<string, number> = {};
-const used = new Set<Accepted>();
-const add = (f: Finding) => { const hit = ACCEPTED.find((a) => a.rule === f.rule && a.page === f.page && a.mode === f.mode && (a.density === undefined || a.density === (f.density ?? 'default')) && (a.dir === undefined || a.dir === (f.dir ?? 'ltr')) && (a.maxNodes === undefined || (f.nodes ?? 1) <= a.maxNodes) && (a.maxWidth === undefined || (f.width ?? Infinity) <= a.maxWidth) && (a.detail === undefined || new RegExp(a.detail).test(f.detail)));
-  if (hit) used.add(hit); else findings.push(f); };
-const bump = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
+let now: Unit; const done: Unit[] = []; // the unit that is being checked, and those that are finished
+const begin = (page: string) => { const t = performance.now(); now = { page, seconds: 0, counts: {}, findings: [], used: [] }; return () => { now.seconds = Math.round((performance.now() - t) / 100) / 10; done.push(now); if (CHILD) process.send!(page); }; };
+const add = (f: Finding) => { const hit = ACCEPTED.findIndex((a) => a.rule === f.rule && a.page === f.page && a.mode === f.mode && (a.density === undefined || a.density === (f.density ?? 'default')) && (a.dir === undefined || a.dir === (f.dir ?? 'ltr')) && (a.maxNodes === undefined || (f.nodes ?? 1) <= a.maxNodes) && (a.maxWidth === undefined || (f.width ?? Infinity) <= a.maxWidth) && (a.detail === undefined || new RegExp(a.detail).test(f.detail)));
+  if (hit < 0) now.findings.push(f); else if (!now.used.includes(hit)) now.used.push(hit); };
+const bump = (k: string, n = 1) => { now.counts[k] = (now.counts[k] ?? 0) + n; };
 
 // In-page helpers (run in the browser)
 const ID_REFS = `(() => { const bad = []; const ids = new Map();
@@ -117,13 +178,22 @@ const ID_REFS = `(() => { const bad = []; const ids = new Map();
   document.querySelectorAll('a[href^="#"]').forEach((a) => { const id = a.getAttribute('href').slice(1); if (id && !document.getElementById(id)) bad.push('href -> #' + id); });
   return { checked: document.querySelectorAll('[aria-labelledby],[aria-describedby],[aria-controls],[aria-activedescendant],label[for]').length, bad }; })()`;
 // demo: the element's own demo focus state, or its field wrapper's (.ak-control / composer within 2 levels), never a generic ancestor (round 6, T-22)
+// floor (2.0, PRB-DS-227): the pixels that a cue needs. WCAG 2.2, 2.4.13 measures a cue against a line of 2 px around the control, 4 x (width + height) px. Half of it is asked: a line of 1 px
+// around the whole control, or 2 px along half of it. 2.4.13 is level AAA; a line on one or two sides only stays a finding. A wrapped link counts its longest line, a hidden checkbox or radio a box of 24 px, a field its .ak-control, each as far as the screen shows it.
+// ring: the outermost of the three ancestors whose look changes with the focus; if another stop lies in it, walk() compares the two
 const FOCUS_STEP = `(() => { const e = document.activeElement; if (!e || e === document.body) return null;
   if (e.dataset.qaSeen) return { again: true, first: e.dataset.qaSeen === 'first', name: (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 40) }; e.dataset.qaSeen = document.querySelector('[data-qa-seen]') ? '1' : 'first';
   const chain = [e]; let a = e.parentElement; for (let i = 0; i < 3 && a; i++) { chain.push(a); a = a.parentElement; }
   const vis = (s) => [s.boxShadow, s.outlineStyle === 'none' || /rgba\\(0, 0, 0, 0\\)|transparent/.test(s.outlineColor) || parseFloat(s.outlineWidth) === 0 ? 'no-outline' : s.outlineColor + s.outlineWidth, s.borderColor, s.backgroundColor].join('|');
   const f = chain.map((x) => vis(getComputedStyle(x))); e.blur(); const u = chain.map((x) => vis(getComputedStyle(x))); e.focus({ preventScroll: true });
-  const r = e.getBoundingClientRect();
-  return { name: (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 40), styleChanged: f.some((x, i) => x !== u[i]), demo: e.getAttribute('data-ak-state') === 'focus' || [e.parentElement, e.parentElement && e.parentElement.parentElement].some((w) => w && w.matches('.ak-control[data-ak-state="focus"], .ak-chat__composer[data-ak-state="focus"]')), box: { x: Math.max(0, r.left - 8), y: Math.max(0, r.top - 8), width: r.width + 16, height: r.height + 16 }, visible: r.width > 0 && r.height > 0 }; })()`;
+  const r = e.getBoundingClientRect(); window.__qaRing = chain.filter((x, i) => i > 0 && f[i] !== u[i]).pop() || null;
+  const own = [...((e.matches('input, select, textarea') && !e.matches('[type=checkbox], [type=radio], [type=range]') && e.closest('.ak-control')) || e).getClientRects()].sort((a, b) => b.width - a.width)[0] || r;
+  const nominal = e.matches('[type=checkbox], [type=radio], [type=range]') && (r.width < 12 || r.height < 12 || getComputedStyle(e).opacity === '0' || e.type === 'range'), W = nominal ? 24 : Math.min(own.width, innerWidth), H = nominal ? 24 : Math.min(own.height, innerHeight);
+  return { floor: Math.max(20, Math.round(2 * (W + H))), name: (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 40), styleChanged: f.some((x, i) => x !== u[i]), demo: e.getAttribute('data-ak-state') === 'focus' || [e.parentElement, e.parentElement && e.parentElement.parentElement].some((w) => w && w.matches('.ak-control[data-ak-state="focus"], .ak-chat__composer[data-ak-state="focus"]')), box: { x: Math.max(0, r.left - 8), y: Math.max(0, r.top - 8), width: r.width + 16, height: r.height + 16 }, visible: r.width > 0 && r.height > 0 }; })()`;
+// Moves the focus to another stop inside the ring of the current one (not another radio button of its group); null: there is none
+const FOCUS_TWIN = `(() => { const e = document.activeElement, g = window.__qaRing; if (!g) return null; const radio = (x) => x.matches('input[type=radio]') && e.matches('input[type=radio]') && x.name === e.name;
+  const o = [...g.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]')].find((x) => x !== e && x.tabIndex >= 0 && !x.matches(':disabled') && !radio(x) && x.checkVisibility({ visibilityProperty: true }) && !x.closest('[inert]') && x.getClientRects().length);
+  if (!o) return null; window.__qaEl = e; o.focus({ preventScroll: true }); if (document.activeElement !== o) { e.focus({ preventScroll: true }); return null; } return (o.getAttribute('aria-label') || o.textContent || o.tagName).trim().replace(/\\s+/g, ' ').slice(0, 40); })()`;
 // Tab stops the walk did not reach (1.0.1 audit, P2-21): every rendered, enabled element in the Tab order, one per radio group (the browser stops once per
 // group), nothing under [inert], and only the content of an open modal <dialog> (the rest of the page is inert while it is open)
 const FOCUS_MISSED = `(() => { const modal = [...document.querySelectorAll('dialog:modal')].pop(), group = (e) => e.matches('input[type=radio]') && e.name ? [...document.querySelectorAll('input[type=radio]')].filter((r) => r.name === e.name && r.form === e.form) : [e];
@@ -185,6 +255,16 @@ const OVERFLOWERS = `(() => { const W = document.documentElement.clientWidth; co
     return R > L && (R > q.right + 1 || L < q.left - 1); };
   const all = [...document.body.querySelectorAll('*')].filter((e) => { if (e.closest('.ak-sr-only') || !out(e)) return false; const a = up(e); return !a || escapes(e, a); });
   return all.map((e) => (e.className && e.className.baseVal === undefined ? e.className : e.tagName).toString().slice(0, 40)); })()`;
+// 2.0, T0.6 (F4, PRB-DS-229): the scroll width of a page grows only at its end edge. What leaves it at the start edge (left in a left-to-right page) can never be reached and does not
+// change that width, and neither does a fixed part at any edge. Reported: a visible text, picture or control of which more than 1 px lies there after every ancestor that clips has cut it
+const OFF_PAGE = `(() => { const W = document.documentElement.clientWidth, rtl = getComputedStyle(document.documentElement).direction === 'rtl', out = [];
+  for (const e of document.body.querySelectorAll('*')) { if (e.closest('.ak-sr-only') || (e.closest('svg') && e.tagName !== 'svg') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && !e.matches('a[href], button, input, select, textarea, summary, img, svg, video, canvas, [role], [tabindex]')) continue;
+    const r = e.getBoundingClientRect(); let L = r.left, R = r.right, fixed = false; if (!r.width || !r.height) continue;
+    for (let x = e; x && x !== document.body; x = x.parentElement) { const s = getComputedStyle(x); if (/inset\\(50%\\)/.test(s.clipPath)) { R = L; break; }
+      if (x !== e && s.overflowX !== 'visible') { const b = x.getBoundingClientRect(); L = Math.max(L, b.left); R = Math.min(R, b.right); } if (s.position === 'fixed') { fixed = true; break; } }
+    if (R > L && (rtl ? R > W + 1 || (fixed && L < -1) : L < -1 || (fixed && R > W + 1))) out.push((e.className && e.className.baseVal === undefined ? e.className : e.tagName).toString().slice(0, 40) + ' at ' + Math.round(L) + ' to ' + Math.round(R) + ' px'); }
+  return out; })()`;
 // Round 1 (D-10, DD-02): containment. (a) text cut by overflow clip/hidden without a real single-line ellipsis; (b) children that escape a flex or grid
 // container in the inline axis (long strings pushing past neighbours: grid/flex items keep min-size:auto); (c) text that overflows a visible box.
 const CONTAIN = `(() => { const bad = []; const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
@@ -233,10 +313,11 @@ const NEED = `const need = (e) => { const p = e.closest('[data-ak-platform]'), k
 // Hit area of an element: its box, plus the part of an absolutely positioned ::before/::after that really takes the pointer. The pseudo-element only proposes
 // an area; it counts after hit-testing (round 2, R2-P2-QA-02): the element is brought into view, the reachable area is followed from its centre, and a square of the
 // minimum size in it must belong to the element at every point. Clipping (by the element or an ancestor), a covering element and pointer-events: none all fail that test.
-// The box itself is cut by each ancestor that clips without scrolling, up to the first one that scrolls (there the element can be brought into view).
+// The box itself is cut by each ancestor that clips without scrolling, in each axis up to the first one that scrolls in it (there the element can be brought into view).
 const HIT = `const hit = (e) => { const r = e.getBoundingClientRect(); let L = r.left, T = r.top, R = r.right, B = r.bottom;
-    for (let a = e.parentElement; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a), q = a.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' || /auto|scroll/.test(s.overflowX + s.overflowY)) break;
-      if (/hidden|clip/.test(s.overflowX)) { L = Math.max(L, q.left); R = Math.min(R, q.right); } if (/hidden|clip/.test(s.overflowY)) { T = Math.max(T, q.top); B = Math.min(B, q.bottom); } }
+    let X = true, Y = true; // an axis is done at the first ancestor that scrolls in it; the other axis goes on (PRB-DS-245)
+    for (let a = e.parentElement; a && a !== document.documentElement && getComputedStyle(e).position !== 'fixed'; a = a.parentElement) { const s = getComputedStyle(a), q = a.getBoundingClientRect(); if (/auto|scroll/.test(s.overflowX)) X = false; if (/auto|scroll/.test(s.overflowY)) Y = false;
+      if (X && /hidden|clip/.test(s.overflowX)) { L = Math.max(L, q.left); R = Math.min(R, q.right); } if (Y && /hidden|clip/.test(s.overflowY)) { T = Math.max(T, q.top); B = Math.min(B, q.bottom); } }
     const box = { L, T, R: Math.max(L, R), B: Math.max(T, B) };
     const grows = ['::before', '::after'].some((p) => { const s = getComputedStyle(e, p); return s.content !== 'none' && s.position === 'absolute' && s.pointerEvents !== 'none' && s.display !== 'none'; });
     const min = need(e); if (!grows || (box.R - box.L >= min && box.B - box.T >= min)) return box;
@@ -288,6 +369,17 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
       if (min > ${TARGET_MIN} && cal && t >= min - tol && w >= ${TARGET_MIN} && w >= col.getBoundingClientRect().width - 0.5 && cal.getBoundingClientRect().width < 7 * min) days++; else fail(min, e, w, t); }
     for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o)) continue; // every pair of unrelated targets, two plain boxes included (1.0.1 audit, P2-17)
       const x = Math.min(h.R, g.R) - Math.max(h.L, g.L); if (x > 0.5 && (h.grown || g.grown || !joined(e, o, x)) && Math.min(h.B, g.B) - Math.max(h.T, g.T) > 0.5) overlap.push(name(e) + ' / ' + name(o)); } });
+  // 2.0, T0.6 (F4, PRB-DS-226 and 244): two targets that both take clicks must not cover each other, whatever their size and whatever draws the area (a ::before, a ::after, a layer).
+  // Thirteen points of each box are asked who takes the click there: nine at 25, 50 and 75 % of each axis, and four 3 px inside the middle of each side (a border line that neighbours share
+  // is up to 2 px). WCAG 2.5.8 allows a target under 24 px that has enough room around it; this system does not (see TARGET_MIN), so its spacing rule needs no check of its own
+  const known = new Set(els), owner = (t) => { for (; t; t = t.parentElement) if (known.has(t)) return t; return null; };
+  els.forEach((o, i) => { const was = []; for (let a = o.parentElement; a; a = a.parentElement) was.push([a, a.scrollLeft, a.scrollTop]);
+    const p = o.getBoundingClientRect(); o.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const q = o.getBoundingClientRect(), dx = q.left - p.left, dy = q.top - p.top, h = H[i].grown ? { L: p.left, R: p.right, T: p.top, B: p.bottom } : H[i];
+    const at = (f, a, b) => a + f * (b - a), xs = [0.25, 0.5, 0.75].map((f) => at(f, h.L, h.R) + dx), ys = [0.25, 0.5, 0.75].map((f) => at(f, h.T, h.B) + dy);
+    const points = [...xs.flatMap((x) => ys.map((y) => [x, y])), [h.L + dx + 3, ys[1]], [h.R + dx - 3, ys[1]], [xs[1], h.T + dy + 3], [xs[1], h.B + dy - 3]], takers = new Set();
+    for (const [x, y] of points) { const t = owner(document.elementFromPoint(x, y)); if (t && t !== o && !t.contains(o) && !o.contains(t)) takers.add(t); }
+    for (const t of takers) overlap.push(name(t) + ' takes clicks of ' + name(o));
+    for (const [a, x, y] of was) { a.scrollLeft = x; a.scrollTop = y; } });
   return { checked, days, small, overlap, lost: lost.map(name) }; })()`;
 // Chromium keeps an invalid query's text (it just never matches), so each width query is parsed and its matchMedia() result compared with the
 // viewport; any other query must be a single (feature: keyword) test
@@ -339,8 +431,9 @@ const STATE_RATIO = `((i) => { const e = document.querySelector('[data-qa-s="' +
   const name = (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 40) || e.tagName;
   let worst = null;
   // every visible text node (not only the first), with the opacity chain composited (round 8, T-28)
+  // 2.0 (PRB-DS-231): aria-hidden text is painted all the same, so it counts, unless it holds no letter and no digit (an arrow, a dot: decoration).
   // Round 2 (R2-P2-QA-05): only text that is painted counts: not the title, desc or defs of an SVG, not hidden or visually hidden text, and it needs a box of its own
-  const painted = (n) => { const p = n.parentElement; if (!n.textContent.trim() || p.closest('.ak-sr-only, [aria-hidden="true"], title, desc, metadata, defs, style, script, template') || !p.checkVisibility({ visibilityProperty: true })) return false;
+  const painted = (n) => { const p = n.parentElement; if (!n.textContent.trim() || (p.closest('[aria-hidden="true"]') && !/[\\p{L}\\p{N}]/u.test(n.textContent)) || p.closest('.ak-sr-only, title, desc, metadata, defs, style, script, template') || !p.checkVisibility({ visibilityProperty: true })) return false;
     for (let x = p; x && x !== e.parentElement; x = x.parentElement) if (/inset\\(50%\\)/.test(getComputedStyle(x).clipPath)) return false;
     const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); return q.width > 0 && q.height > 0; };
   const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
@@ -485,12 +578,25 @@ const targets = async (pg: any, c: string, d: string, width: number, dir = 'ltr'
   const t: { checked: number; days: number; small: { min: number; text: string }[]; overlap: string[]; lost: string[] } = await pg.evaluate(TARGETS); bump(`targets @${tag}`, t.checked); if (t.days) bump(`calendar days at full column width (narrow calendar) @${tag}`, t.days);
   const tell = (rule: string, all: string[]) => { if (all.length) add({ check: 'target-size', rule, page: c, mode, density: d, dir, detail: [...new Set(all)].slice(0, 12).join(' | '), nodes: all.length }); };
   tell('range-thumb-not-hit', t.lost); tell('target-overlap', t.overlap); for (const min of [TARGET_MIN, TOUCH_MIN, APP_MIN]) tell(SIZE_RULE[min], t.small.filter((x) => x.min === min).map((x) => x.text)); };
+if (!PART && JOBS > 1) { // this process only starts the parts and joins them
+  const args = process.argv.slice(2), at = args.indexOf('--jobs'); if (at >= 0) args.splice(at, 2);
+  const { parts, problems } = await startParts(join(HERE, 'run.ts'), args, PLAN.map((_, i) => partFile(i + 1, JOBS)), () => process.stdout.write('.'));
+  finish(parts, problems);
+}
 const browser = await chromium.launch();
+const { port } = await serve('127.0.0.1', 0), ORIGIN = `http://127.0.0.1:${port}`, outsideUrl = (u: URL) => /^(https?|wss?):$/.test(u.protocol) && u.origin !== ORIGIN;
 const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}, density = 'default', raw = false, dir = 'ltr', first = '') => {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...opts });
-  const pg = await ctx.newPage(); 
-  pg.on('pageerror', (e: Error) => add({ check: 'page', rule: 'page-error', page: c, mode: opts.forcedColors ? 'forced-colors' : `${mode} ${width}px`, density, dir, detail: String(e) })); // for the whole life of the page, not only the first 600 ms (1.0.1 audit, P2-23)
-  await pg.setContent(page(c, mode, density, dir, first), { waitUntil: 'load' }); if (!raw) await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600);
+  const pg = await ctx.newPage(), where = { page: c, mode: opts.forcedColors ? 'forced-colors' : `${mode} ${width}px`, density, dir }, url = `${ORIGIN}/components/${c}/preview.html`;
+  // One fault is one finding: the same error on a later page of the card depends on how long that page stays open (2.0, T0.6: "late failure" gave 1 or 2 findings)
+  const once = (rule: string, text: string) => { const detail = text.replaceAll(ORIGIN, ''); if (!now.findings.some((f) => f.rule === rule && f.detail === detail)) add({ check: 'page', rule, ...where, detail }); };
+  const local = (u: string) => u.startsWith(`${ORIGIN}/`), outside = (u: string) => !/^(data|blob|about):/.test(u) && !local(u);
+  pg.on('pageerror', (e: Error) => once('page-error', String(e))); // for the whole life of the page, not only the first 600 ms (1.0.1 audit, P2-23)
+  pg.on('request', (r: any) => { if (outside(r.url())) once('outside-request', r.url()); });
+  pg.on('requestfailed', (r: any) => { const why = r.failure()?.errorText ?? ''; if (!outside(r.url()) && why !== 'net::ERR_ABORTED') once('failed-request', `${r.url()} ${why}`); });
+  pg.on('response', (r: any) => { if (r.status() >= 400) once('failed-request', `${r.url()} status ${r.status()}`); });
+  await ctx.route(outsideUrl, (r: any) => r.abort()); await ctx.route(url, (r: any) => (r.request().isNavigationRequest() ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: page(c, mode, density, dir, first) }) : r.continue()));
+  await pg.goto(url, { waitUntil: 'load' }); if (!raw) await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600);
   return { pg, ctx };
 };
 // Stable paint (D-10 round-4 review fixes, DT4-07): a screenshot counts only when two consecutive captures are equal (each capture renders a
@@ -519,17 +625,20 @@ const walk = async (pg: any, c: string, mode: string, dir = 'ltr') => {
     await pg.evaluate('window.__qaEl = document.activeElement; document.activeElement.blur()');
     const blurred = await shot(pg, box, c, mode, dir);
     await pg.evaluate('window.__qaEl.focus({ preventScroll: true })');
-    // WCAG 1.4.11 / 2.4.13 floor (round 6, T-20): enough changed pixels must differ from what was there by >= 3:1. One threshold for every stop (round 2, R2-P2-QA-04): a demo
+    // WCAG 1.4.11 / 2.4.13 floor (round 6, T-20): enough changed pixels (r.floor) must differ from what was there by >= 3:1. One threshold for every stop (round 2, R2-P2-QA-04): a demo
     // that does not reach it on focus must paint a ring of the same strength in its demo state (compared with the attribute removed: round 7, T-23)
     const same = focused.equals(blurred), strong: number = same ? 0 : await pg.evaluate(RING_CONTRAST, [focused.toString('base64'), blurred.toString('base64')]);
-    if (strong >= 20) continue;
+    if (strong >= r.floor) { const twin: string | null = r.demo ? null : await pg.evaluate(FOCUS_TWIN); if (twin === null) continue; // the ring stands around several stops: it must look different for each of them
+      const other = await shot(pg, box, c, mode, dir); await pg.evaluate('window.__qaEl.focus({ preventScroll: true })'); bump(`focus cues around several stops (${k})`);
+      const differs: number = other.equals(focused) ? 0 : await pg.evaluate(RING_CONTRAST, [focused.toString('base64'), other.toString('base64')]);
+      if (differs < 20) add({ check: 'keyboard', rule: 'focus-shared-cue', page: c, mode, dir, detail: `${r.name} looks the same as ${twin} (${differs} px at >= 3:1 between the two)` }); continue; }
     if (r.demo) {
       await pg.evaluate(`(() => { const h = document.activeElement.closest('[data-ak-state="focus"]'); window.__qaDemo = h; h.removeAttribute('data-ak-state'); document.activeElement.blur(); })()`);
       const plain = await shot(pg, box, c, mode, dir);
       await pg.evaluate(`(() => { window.__qaDemo.setAttribute('data-ak-state', 'focus'); window.__qaEl.focus({ preventScroll: true }); })()`);
       const shown: number = await pg.evaluate(RING_CONTRAST, [blurred.toString('base64'), plain.toString('base64')]);
-      if (shown >= 20) { bump(`demo focus states (${k})`); continue; } }
-    add({ check: 'keyboard', rule: same ? 'focus-not-visible' : 'focus-low-contrast', page: c, mode, dir, detail: `${r.name} (${r.demo ? 'demo state paints no ring; ' : ''}${strong} px at >= 3:1)` });
+      if (shown >= r.floor) { bump(`demo focus states (${k})`); continue; } }
+    add({ check: 'keyboard', rule: same ? 'focus-not-visible' : 'focus-low-contrast', page: c, mode, dir, detail: `${r.name}\n${r.demo ? 'demo state paints no ring; ' : ''}${strong} px at >= 3:1, needs ${r.floor}` }); // the measure is on a line of its own: a known finding is matched by the first line
   }
   if (!done) add({ check: 'keyboard', rule: 'focus-walk-incomplete', page: c, mode, dir, detail: `the Tab walk reached ${WALK_CAP} stops without wrapping; later stops were not checked` });
   const missed: string[] = await pg.evaluate(FOCUS_MISSED); if (missed.length) add({ check: 'keyboard', rule: 'focus-stop-unreached', page: c, mode, dir, detail: missed.slice(0, 5).join(' | '), nodes: missed.length });
@@ -539,22 +648,33 @@ const walk = async (pg: any, c: string, mode: string, dir = 'ltr') => {
 // A card in NO_INSTANCE shows no component; its panels must hold the same number of drawn symbols.
 const ARABIC_PART: Record<string, string> = { ColorRoles: '[data-ak-component="ColorRoles"][data-ak-variant="light-rtl"]', Cover: '.cover > .tag-ar', DataViz: '[data-ak-component="DataVizPalette"] h3 > [lang="ar"]', TypeSpecimen: '.col[data-ak-component="TypeSpecimen"][dir="rtl"]' };
 const NO_INSTANCE = ['Icons'];
-const RTL_PANEL = (c: string) => `(() => { const AR = /\\p{Script=Arabic}/u, part = ${JSON.stringify(ARABIC_PART[c] ?? null)}, bare = ${NO_INSTANCE.includes(c)};
-  const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.checkVisibility({ visibilityProperty: true }); };
+// 2.0, T0.6 (F4, PRB-DS-230 and 250): the instances are compared in pairs, by component and variant. Where the English one holds a word (three Latin letters in a row), at least half of the letters of the
+// Arabic one are Arabic and it runs right to left. Text that the card marks as another language or direction (lang, dir="ltr", bdi, code, kbd, pre) inside an instance is left out on both
+// sides: names of files, addresses and code belong in such a mark. LTR_PARTS are left to right as a whole and hold code: one Arabic word is enough there. A panel or text with opacity 0 is not shown.
+const LTR_PARTS = ['CodeBlock'];
+const RTL_PANEL = (c: string) => `(() => { const AR = /\\p{Script=Arabic}/u, part = ${JSON.stringify(ARABIC_PART[c] ?? null)}, bare = ${NO_INSTANCE.includes(c)}, LTR = ${JSON.stringify(LTR_PARTS)};
+  const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }); };
   const arabic = (e) => shown(e) && getComputedStyle(e).direction === 'rtl' && (e.closest('[lang]') || e).lang.startsWith('ar') && AR.test(e.innerText || '');
   if (part) { const n = [...document.querySelectorAll(part)].filter(arabic).length; return { n, why: n ? '' : 'no visible Arabic RTL text in ' + part }; }
   const all = (l) => [...document.querySelectorAll('.pv-panel')].filter((p) => (p.closest('[lang]') || p).lang.startsWith(l)), ar = all('ar').filter(arabic), en = all('en');
   if (!ar.length) return { n: 0, why: 'no visible .pv-panel in Arabic, right to left, with Arabic text' };
-  const inst = (ps) => ps.flatMap((p) => [...p.querySelectorAll(bare ? 'svg' : '[data-ak-component]')].filter(shown)), a = inst(ar), e = inst(en), list = (x) => x.map((y) => y.dataset.akComponent || 'symbol').sort().join(' ');
+  const inst = (ps) => ps.flatMap((p) => [...p.querySelectorAll(bare ? 'svg' : '[data-ak-component]')].filter(shown)), a = inst(ar), e = inst(en), key = (y) => (bare ? 'symbol' : (y.dataset.akComponent + ' ' + (y.dataset.akVariant || '')).trim()), list = (x) => x.map(key).sort().join(' | ');
   if (!a.length || list(a) !== list(e)) return { n: 0, why: 'the Arabic panel renders ' + a.length + ' component instance(s), the English panel ' + e.length + ', or not the same ones' };
-  const words = (x) => x.flatMap((y) => [y, ...y.querySelectorAll('*')]).map((y) => [y.matches('input, textarea') ? y.value : '', y.getAttribute('aria-label'), y.getAttribute('placeholder')].join(' ')).join(' ') + x.map((y) => y.innerText || '').join(' ');
-  if (!bare && /\\p{Script=Latin}{3}/u.test(words(e)) && !AR.test(words(a))) return { n: 0, why: 'the Arabic component instances hold no Arabic' };
+  const MARK = '[dir="ltr"], [lang]:not([lang^="ar"]), bdi, code, kbd, pre, .ak-sr-only', marked = (x, y) => { const m = x.closest(MARK); return !!m && m !== y && y.contains(m); };
+  const words = (y, en) => { const out = [], w = document.createTreeWalker(y, NodeFilter.SHOW_TEXT), skip = (x) => { if (!en) return marked(x, y); const m = x.closest('bdi, code, kbd, pre, .ak-sr-only'); return !!m && m !== y && y.contains(m); };
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && shown(n.parentElement) && !skip(n.parentElement)) out.push(n.textContent);
+    for (const x of [y, ...y.querySelectorAll('*')]) { if (skip(x) || !shown(x)) continue; if (x.matches('input:not([type=password], [type=email], [type=url], [type=tel]), textarea')) out.push(x.value, x.placeholder); out.push(x.getAttribute('aria-label') || ''); } return out.join(' ').replace(/\\s+/g, ' ').trim(); };
+  const count = (t, r) => (t.match(r) || []).length, pool = new Map(), bad = []; for (const y of e) pool.set(key(y), [...(pool.get(key(y)) || []), y]);
+  if (!bare) for (const y of a) { const t = words(y, false), A = count(t, /\\p{Script=Arabic}/gu), L = count(t, /\\p{Script=Latin}/gu), other = pool.get(key(y)).shift(), ltr = LTR.includes(y.dataset.akComponent);
+    if (!ltr && getComputedStyle(y).direction !== 'rtl') bad.push(key(y) + ' runs left to right'); else if (/\\p{Script=Latin}{3}/u.test(words(other, true)) && (ltr ? A === 0 : A * 2 < A + L)) bad.push(key(y) + ' "' + t.slice(0, 40) + '" (Arabic: ' + A + ' of ' + (A + L) + ' letters)'); }
+  if (bad.length) return { n: 0, why: 'the Arabic component instances hold no Arabic, or less than half: ' + bad.slice(0, 5).join('; ') + (bad.length > 5 ? '; and ' + (bad.length - 5) + ' more' : '') };
   return { n: ar.length, why: '' }; })()`;
 // Reflow, clipping, containment and the 24 px target at one width (each density; the RTL pass at the authored density)
 const reflow = async (pg: any, c: string, width: number, d: string, dir = 'ltr') => { const tag = `${width}@${d}${dir === 'rtl' ? '@rtl' : ''}`, mode = `${width}px`;
   const sw = await pg.evaluate('document.documentElement.scrollWidth'); bump(`reflow pages @${tag}`);
   if (sw > width + 1) { const o: string[] = await pg.evaluate(OVERFLOWERS); add({ check: 'reflow', rule: 'horizontal-scroll', page: c, mode, density: d, dir, detail: `scrollWidth ${sw}; ${[...new Set(o)].join(', ')}`, nodes: Math.max(1, o.length), width: sw }); } // every distinct overflowing node name, so an accepted detail pattern pins all of them (content round 2, Codex R-02)
   { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'reflow', rule: 'clipped-content', page: c, mode, density: d, dir, detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); } // one finding per page and width, counted (round 1, P2-01)
+  { const o: string[] = await pg.evaluate(OFF_PAGE); if (o.length) add({ check: 'reflow', rule: 'content-off-page', page: c, mode, density: d, dir, detail: `${[...new Set(o)].slice(0, 5).join(' | ')} of a page of ${width} px`, nodes: o.length }); }
   { const k = await pg.evaluate(CONTAIN); bump(`ellipsis truncations @${tag}`, k.ellipsis); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'content-escapes' : 'text-clipped', page: c, mode, density: d, dir, detail: b }); }
   await targets(pg, c, d, width, dir); };
 // Desktop widths with a fine pointer (round 2, R2-P2-QA-03): the 640 px page is made wider, so no page is loaded again
@@ -604,11 +724,15 @@ const frozen = async (c: string, d: string, dir: string) => { const tag = `@320-
   if (why) add({ check: 'reflow', rule: 'frozen-column-not-measured', page: c, mode: '320-800px', density: d, dir, detail: why });
   await ctx.close(); };
 
-for (const width of [1280, 390]) { const ctx = await browser.newContext({ viewport: { width, height: 900 } }); const pg = await ctx.newPage();
-  await pg.setContent(`<!doctype html><html lang="en"><head><style>${css}</style></head><body></body></html>`); const r = await pg.evaluate(DENSITY_CASES); bump('density cases', r.n);
-  for (const b of r.bad) add({ check: 'density', rule: 'density-platform', page: '(density matrix)', mode: `${width}px`, detail: b }); await ctx.close(); }
-for (const c of pages) { let grids = 0;
+const MINE = PLAN[PART ? PART.part - 1 : 0];
+if (MINE.includes(MATRIX)) { const end = begin(MATRIX); for (const width of [1280, 390]) { const ctx = await browser.newContext({ viewport: { width, height: 900 } }); const pg = await ctx.newPage();
+  await pg.route(`${ORIGIN}/`, (r: any) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head>${HEAD}</head><body></body></html>` })); await pg.goto(`${ORIGIN}/`, { waitUntil: 'load' }); const r = await pg.evaluate(DENSITY_CASES); bump('density cases', r.n);
+  for (const b of r.bad) add({ check: 'density', rule: 'density-platform', page: MATRIX, mode: `${width}px`, detail: b }); await ctx.close(); }
+  for (const p of FONTS.problems) add({ check: 'fonts', rule: p.rule, page: '(fonts)', mode: 'files', detail: p.detail }); bump('shipped font faces', FONTS.faces.length); end(); }
+for (const c of MINE.filter((u) => u !== MATRIX)) { const end = begin(c); let grids = 0;
   { const { pg, ctx } = await open(c, 'light', 1280, {}, 'default', true, 'ltr', WATCH); const m: string[] = await pg.evaluate(MOTION); bump('reduced-motion pages'); // no test overrides (transitions stay on)
+    // This first page stays open until 2 s after its load, so an error up to then is always seen here; pictures that wait for a scroll are asked for now
+    await pg.evaluate(`Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().catch(() => 0); }))`); await pg.waitForTimeout(Math.max(0, 2000 - await pg.evaluate(`performance.now() - performance.getEntriesByType('navigation')[0].loadEventEnd`)));
     if (m.length) add({ check: 'motion', rule: 'reduced-motion', page: c, mode: 'light', detail: m.slice(0, 5).join(' | '), nodes: m.length });
     const ar: { n: number; why: string } = await pg.evaluate(RTL_PANEL(c)); bump('Arabic RTL panels', ar.n); if (ar.why) add({ check: 'rtl', rule: 'rtl-panel-missing', page: c, mode: 'light', detail: `${ar.why}: the card must show its Arabic RTL rendering` });
     grids = await pg.evaluate(`document.querySelectorAll('.ak-grid').length`); await ctx.close(); }
@@ -619,6 +743,8 @@ for (const c of pages) { let grids = 0;
     if (mode !== 'light') await targets(pg, c, 'default', 1280, 'ltr', `${mode} 1280px`); // borders are wider in high contrast
     const ids = await pg.evaluate(ID_REFS); bump('id references', ids.checked);
     for (const b of ids.bad) add({ check: 'ids', rule: 'id-reference', page: c, mode, detail: b });
+    if (mode === MODES[0] && FONTS.faces.length) { const f = await fontsUsed(pg, FONTS.faces); bump('texts checked for the font that drew them', f.checked); for (const k of f.loaded) bump(faceId(FONTS.faces[k]));
+      if (f.wrong.length) add({ check: 'fonts', rule: 'shipped-font-not-used', page: c, mode, detail: f.wrong.slice(0, 5).join(' | '), nodes: f.wrong.length }); }
     if (mode === MODES[0]) { for (const q of await pg.evaluate(MEDIA)) add({ check: 'css', rule: 'invalid-media-query', page: c, mode, detail: q }); bump('media-query checks'); } // once per page (D-10 round-3 review fixes, DT3-07)
     await walk(pg, c, mode);
     await active(pg, c, mode);
@@ -631,10 +757,10 @@ for (const c of pages) { let grids = 0;
     await axe(pg, c, 'light', 'rtl');
     const ids = await pg.evaluate(ID_REFS); bump('id references @rtl', ids.checked); for (const b of ids.bad) add({ check: 'ids', rule: 'id-reference', page: c, mode: 'light', dir: 'rtl', detail: b });
     await walk(pg, c, 'light', 'rtl'); await active(pg, c, 'light', 'rtl'); await ctx.close(); }
-  if (process.argv.includes('--aria')) { // accessibility-tree baseline per card: what a screen reader is given (names, roles, states); diff it in review
+  if (ARIA) { // accessibility-tree baseline per card: what a screen reader is given (names, roles, states); diff it in review
     const { pg, ctx } = await open(c, 'light', 1280); mkdirSync(join(HERE, 'aria'), { recursive: true });
     const snap = await pg.locator('body').ariaSnapshot(); const file = join(HERE, 'aria', `${c}.yml`); bump('aria snapshots');
-    if (process.argv.includes('--update')) put(file, snap);
+    if (UPDATE) put(file, snap);
     else if (!existsSync(file)) add({ check: 'aria', rule: 'aria-snapshot-missing', page: c, mode: 'light', detail: 'new card: review the tree, then run --aria --update and commit qa/aria' }); // round 7, T-24
     else if (readFileSync(file, 'utf8') !== snap) add({ check: 'aria', rule: 'aria-snapshot-changed', page: c, mode: 'light', detail: 'review the change, then re-run with --aria --update and commit qa/aria' });
     await ctx.close(); }
@@ -656,15 +782,11 @@ for (const c of pages) { let grids = 0;
     { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'text-spacing', rule: 'text-spacing-clipped', page: c, mode: '1280px', detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); }
     { const k = await pg.evaluate(CONTAIN); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'text-spacing-escapes' : 'text-spacing-text-clipped', page: c, mode: '1280px', detail: b }); }
     await ctx.close(); }
-  process.stdout.write('.');
+  end(); if (!CHILD) process.stdout.write('.');
 }
+const tools = { axe: axeId, chromium: browser.version(), playwright: require('playwright/package.json').version };
 await browser.close();
-mkdirSync(join(HERE, 'results'), { recursive: true });
-// an accepted entry that matched nothing in a full run is stale: it must be removed, not kept as a blanket exception (round 1, P2-01)
-if (!ONLY.length && MODES.length === 4 && DENSITIES.length === 3) for (const a of ACCEPTED) if (!used.has(a)) findings.push({ check: 'accepted', rule: 'accepted-unused', page: a.page, mode: a.mode, detail: `qa/accepted.json entry for ${a.rule} matched nothing; remove it` });
-const summary = { tools: { axe: axeId, chromium: browser.version(), playwright: require('playwright/package.json').version, fontCss: !!process.env.FONT_CSS }, pages: pages.length, modes: MODES, densities: DENSITIES, counts, findings };
-put(join(HERE, 'results', 'latest.json'), JSON.stringify(summary, null, 1));
-console.log(`\n${pages.length} pages · ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' · ')}`);
-const by: Record<string, number> = {}; for (const f of findings) by[`${f.check}/${f.rule}`] = (by[`${f.check}/${f.rule}`] ?? 0) + 1;
-console.log(findings.length ? `FINDINGS ${findings.length}: ${JSON.stringify(by)}` : 'QA OK: 0 findings outside qa/accepted.json');
-process.exit(findings.length ? 1 : 0);
+const own: Part = { part: PART?.part ?? 1, of: JOBS, tree: WANT.tree, tools, options: WANT.options, units: MINE, done };
+if (PART) { mkdirSync(RESULTS, { recursive: true }); put(partFile(PART.part, PART.of), JSON.stringify(own)); }
+if (CHILD) process.exit(0); // the run that started this part joins it
+finish([own]);
