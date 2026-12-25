@@ -126,7 +126,8 @@ export function notesOf(root, f) {
     const head = line.match(/^## Note (\d+)$/);
     const key = line.match(/^(date|kind|status|against|effect|task): (.*)$/);
     if (head) notes.push({ number: Number(head[1]), words: [] });
-    else if (notes.length && key) notes.at(-1)[key[1]] = key[2];
+    // Only the lines above the quoted words are the note's own; the same word below was typed by a person.
+    else if (notes.length && key && !notes.at(-1).words.length) notes.at(-1)[key[1]] ??= key[2];
     else if (notes.length && line.startsWith('>')) notes.at(-1).words.push(line.replace(/^> ?/, ''));
   }
   return notes;

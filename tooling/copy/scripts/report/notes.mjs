@@ -106,16 +106,22 @@ function newTask(root, f, plan, note, opts, change) {
   }
 }
 
-/** The notes file with note `number` confirmed; every other byte stays, whatever its line ends are. */
+/**
+ * The notes file with note `number` confirmed, or null when its own two lines are not both there. Only the first
+ * "status:" and "task:" line above the quoted words are changed: everything else may be typed by a person.
+ */
 function confirmed(text, number, task) {
-  let mine = false;
-  return text.split(/(?<=\r\n|\r(?!\n)|\n)/).map((line) => {
-    const bare = line.replace(/[\r\n]+$/, '');
-    if (bare.startsWith('## ')) mine = bare === `## Note ${number}`;
-    if (!mine) return line;
-    if (bare.startsWith('status: ')) return line.replace(bare, 'status: confirmed');
-    return bare.startsWith('task:') ? line.replace(bare, `task: ${task}`) : line;
-  }).join('');
+  const lines = text.split(/(?<=\r\n|\r(?!\n)|\n)/);
+  const bare = lines.map((line) => line.replace(/[\r\n]+$/, ''));
+  const start = bare.indexOf(`## Note ${number}`);
+  const length = bare.slice(start + 1).findIndex((line) => line.startsWith('>') || line.startsWith('## '));
+  const head = bare.slice(0, length < 0 ? bare.length : start + 1 + length);
+  const status = head.findIndex((line, i) => i > start && line.startsWith('status: '));
+  const own = head.findIndex((line, i) => i > start && line.startsWith('task:'));
+  if (start < 0 || status < 0 || own < 0) return null;
+  lines[status] = lines[status].replace(bare[status], 'status: confirmed');
+  lines[own] = lines[own].replace(bare[own], () => `task: ${task}`);
+  return lines.join('');
 }
 
 function confirm(root, f, plan, number, opts) {
@@ -134,7 +140,7 @@ function confirm(root, f, plan, number, opts) {
   const file = `${dirOf(f)}/CLIENT-NOTES.md`;
   const text = change.read(file);
   const next = confirmed(text, number, task);
-  if (next === text || !/^status: confirmed/m.test(next)) refuse(`${file}: note ${number} has no "status:" line that can be changed. Nothing was written`);
+  if (next === null) refuse(`${file}: note ${number} has no "status: " and "task:" line above the quoted words. Nothing was written`);
   change.put(file, next, { last: true });
   note.status = 'confirmed';
   wishes(change, plan, { f, all: notes });

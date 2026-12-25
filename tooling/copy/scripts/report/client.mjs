@@ -33,8 +33,8 @@ const WORDS = {
 // Names of the team's tools and ways of work. Ordinary product words such as "branch" or "merge" are not here.
 const TOOLS = /\b(codex|claude|anthropic|openai|chatgpt|gpt|copilot|grok|gemini|windsurf|supabase|firebase|vercel|netlify|jira|trello|github|gitlab|git|hostinger|cloudflare|postgres|postgresql|kubernetes|docker|n8n|pull request|merge request)\b|\bPR ?#?\d+|agent\//i;
 // Tool names that are also ordinary words count only when written as names.
-const NAMED_TOOLS = /\b(Cursor|Slack)\b/;
-const FILE_PATH = /(?<![\w/])(apps|libs|src|docs|scripts|tooling|infra)\/[\w./-]*|\b[\w-]+\/[\w./-]*\.\w{1,5}\b|\b[\w-]+\.([cm]?[jt]sx?|py|sql|json|ya?ml|md|sh|env|toml)\b/i;
+const NAMED_TOOLS = /\b(Cursor|Slack|Notion|Figma|Railway|Stripe|AWS)\b/;
+const FILE_PATH = /(?<![\w/])(apps|libs|packages|src|docs|scripts|tooling|infra)\/[\w./-]*|(?<![\p{L}\p{N}/:.])\/(home|Users|var|etc|opt|tmp|srv|mnt)\/[\w./-]*|\b[\w-]+\/[\w./-]*\.\w{1,5}\b|\b[\w-]+\.([cm]?[jt]sx?|py|sql|json|ya?ml|md|sh|env|toml)\b/iu;
 const CODE = /(?<![\p{L}\p{N}])([A-Z]{1,8}[-_.]\d+|[A-Z]{1,8}\d{2,})(?![\p{L}\p{N}])/u;
 
 /** The first plan code in the text, or null. */
@@ -52,7 +52,7 @@ function linkProblem(link) {
   let url;
   try { url = new URL(link); } catch { return 'the link is not a plain https address'; }
   const names = [...url.searchParams.keys(), ...new URLSearchParams(url.hash.slice(1)).keys()];
-  return names.some((n) => /token|key|secret|pass|pwd|auth|sig|session|code|jwt|cred|sid/i.test(n)) ? 'the link carries a secret or sign-in data in its query' : null;
+  return names.some((n) => /token|key|secret|pass|pwd|auth|sig|session|code|jwt|cred|sid|otp|^access$/i.test(n)) ? 'the link carries a secret or sign-in data in its query' : null;
 }
 
 /** Text of a file made harmless in Markdown: it cannot open a link, a tag, a table or a marker. */

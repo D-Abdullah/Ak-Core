@@ -34,4 +34,6 @@ Give one `###` block for each language. The picture lies in the feature folder a
 
 Only these lines are taken: `link`, `picture`, and one `###` block for each language of the project. Any other line or heading leaves the feature out and is named.
 
+The check for internal words knows common tool names, plan codes and file paths. It does not recognise every tool, cost or internal remark: read the report before you send it.
+
 `client.mjs check` exits 1 when the report on disk is out of date. If a command is stopped on the way, run it again. A passed review counts only for files its reviewer saw, or that an earlier pass saw unchanged, and a later failed review of the same code wins.

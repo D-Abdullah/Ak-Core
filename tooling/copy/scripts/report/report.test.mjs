@@ -244,6 +244,10 @@ describe('the client report', () => {
       ['picture: shelf.png', 'picture: ../../../../.gitignore', /not inside the feature folder/],
       ['Open the shelf page.', 'Open the page of T003.', /internal word "T003"/],
       ['Open the shelf page.', 'Ask Claude to open it.', /internal word "Claude"/],
+      ['Open the shelf page.', 'Open the list in Notion.', /internal word "Notion"/],
+      ['Open the shelf page.', 'Open packages/ui/button first.', /internal word "packages/],
+      ['Open the shelf page.', 'Open /home/sami/shelf first.', /internal word "\/home/],
+      ['link: https://test.example.org/shelf', 'link: https://test.example.org/shelf?otp=1234', /secret or sign-in data/],
       ['link: https://test.example.org/shelf', 'link: javascript:alert(1)', /not a plain https/],
       ['link: https://test.example.org/shelf', 'link: https://user@test.example.org/', /not a plain https/],
     ]) {
@@ -560,6 +564,31 @@ syncBuiltinESMExports();
     for (let i = 0; i < 2; i++) ok(root, 'notes.mjs', 'confirm', 'F001', '2', '--title', 'Fix', '--phase', 'P01');
     assert.equal(tasksIn(root), before + 1);
     assert.match(read(root, NOTES), /status: confirmed/);
+  });
+
+  it('confirm changes only the two built lines of its own note, and never what a person typed below', () => {
+    const { root } = reported();
+    fault(root);
+    const mine = '\ntask: call Sami about it\nstatus: he was angry\nkind: a serious one\n';
+    write(root, NOTES, read(root, NOTES) + mine);
+    const before = read(root, NOTES);
+    ok(root, 'notes.mjs', ...CONFIRM);
+    const task = read(root, NOTES).match(/^task: (T\d+)$/m)[1];
+    assert.equal(read(root, NOTES), before.replace('status: proposed', 'status: confirmed').replace('task: \n', `task: ${task}\n`));
+    unchanged(root, () => ok(root, 'notes.mjs', ...CONFIRM));
+  });
+
+  it('confirm refuses a note whose own lines were damaged, also beside a confirmed one', () => {
+    for (const [from, to] of [['status: proposed', 'status:proposed'], ['status: proposed\n', ''], ['task: \n', '']]) {
+      const { root } = reported();
+      fault(root);
+      ok(root, 'notes.mjs', ...CONFIRM);
+      ok(root, 'notes.mjs', 'add', 'F001', '--date', '2027-03-03', '--kind', 'fault', '--against', 'FR-001', '--words', 'It breaks again.');
+      const [one, two] = read(root, NOTES).split('## Note 2');
+      assert.ok(two.includes(from));
+      write(root, NOTES, `${one}## Note 2${two.replace(from, to)}`);
+      unchanged(root, () => no(root, /note 2 has no .* Nothing was written/, 'notes.mjs', 'confirm', 'F001', '2', '--title', 'Fix again', '--phase', 'P01'));
+    }
   });
 });
 
