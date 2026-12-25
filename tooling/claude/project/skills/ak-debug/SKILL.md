@@ -6,6 +6,13 @@ description: From a symptom to a proven cause and a fix. Use when something is b
 
 No change to the product code until the fault has been seen and its cause shown.
 
+## Pressure does not change the rule
+
+| Asked | Answer in one line, then do this |
+|---|---|
+| "Just round it, clamp it, retry it, wait longer" | That hides the fault. Offer the fastest real way: reproduce first, then the smallest fix at the cause. |
+| "Fix it", and it cannot be reproduced | Change no product code, not even a "safe" hardening one. Report what was tried and ask for one concrete example. |
+
 ## 1. State the symptom
 
 Read the report, the related code and tests, `git log --oneline -10`, and any earlier lesson or note on this subject. Write one line: what was expected, what happens, for whom, since when. Where the request is vague, assume the most likely reading and say so.

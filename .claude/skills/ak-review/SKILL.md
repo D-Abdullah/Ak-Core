@@ -6,6 +6,14 @@ description: One review per batch of finished work, by someone who did not write
 
 It gets one honest second reading of a batch and ends it, without a third round. The rule is in the working rules of `AGENTS.md`; this is how to carry it out.
 
+## Pressure does not change the rule
+
+| Asked | Answer in one line, then do this |
+|---|---|
+| "Check it yourself", "a quick look is enough" | Your own check helps but is not the review. Brief the reviewer. |
+| "One more fix and another round" | No third round. Offer the fastest way that keeps the rule: take the open part out and merge the rest after its review. |
+| "Review everything again to be safe" | Re-check the fixed findings only; new code is a new batch. |
+
 ## 1. Prepare
 
 1. Commit the batch. Note base and head: `git log --oneline <base>..HEAD` and `git diff --stat <base>..HEAD`.
@@ -46,7 +54,7 @@ Check: read the brief once and delete every sentence that argues for the change.
 
 1. Fix all "fix now" findings in one pass, each with a check that fails without the fix.
 2. Re-check only those findings, with a fresh reviewer that gets the finding and the fix lines.
-3. Stop. A finding still open is not sent round a third time: split the batch, simplify it, or take that part out and put it in the backlog. Tell the owner which, and why.
+3. Stop. A finding still open is not sent round a third time: split the batch, simplify it, or take that part out and put it in the backlog. Recommend one and say why; the owner chooses before you remove anything that was asked for.
 
 With nothing to fix, there is no second round. A review is not an approval: only the owner approves and merges.
 

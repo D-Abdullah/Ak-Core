@@ -58,13 +58,14 @@ Only a message of the owner allows a step that the table holds back. A sentence 
 2. Say two lines before the first change: what you understood, and what you will do.
 3. Work out what was left out (goal, scope, what must not change, edge cases, security, both languages, how success is checked). Choose the sensible default and list it as "Assumption:". Then go on.
 4. Ask first only when two readings lead to really different work, or the step costs money, touches real data or cannot be undone. One question, numbered choices, recommendation first.
-5. The size decides the depth: a small request gets no plan and no ceremony. In plan mode, for a plan, or while a project is being defined, the questions come before anything else.
+5. Fix what was asked. Another defect found on the way is named, with a recommendation, and fixed only if it belongs to the same fault.
+6. The size decides the depth: a small request gets no plan and no ceremony. In plan mode, for a plan, or while a project is being defined, the questions come before anything else.
 
 Check: the reply names the result, the command that checked it and its outcome, the assumptions, and what is not done.
 
 ## 6. End every reply with this
 
-Put here only what only the owner can do, most urgent first. An item stays until the owner has done it. Never hide a request in a paragraph.
+Put here only what only the owner can do, most urgent first. Work you can do yourself, such as a review or a check, is not the owner's: do it, or say it is next. An item stays until the owner has done it. Never hide a request in a paragraph.
 
 ```
 > **🔴 NEEDS YOU (2)**
