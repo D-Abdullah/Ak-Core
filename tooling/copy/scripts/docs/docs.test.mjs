@@ -183,3 +183,143 @@ describe('the commands', () => {
     assert.equal(inCopy(root, 'new.mjs', 'adr', 'عنوان').status, 2);
   });
 });
+
+/** Runs the checks in a project; returns the exit code and the findings. */
+const check = (root, ...args) => {
+  const r = inCopy(root, 'check.mjs', ...args);
+  return { status: r.status, found: r.stderr.trim().split('\n').filter(Boolean), out: r.stdout };
+};
+const git = (root, ...args) => assert.equal(spawnSync('git', ['-C', root, ...args], { env: { ...process.env, GIT_DIR: path.join(root, '.git'), GIT_WORK_TREE: root } }).status, 0);
+
+describe('the checks', () => {
+  it('pass on a new project, and on one with one of each kind, without a manual edit', () => {
+    const root = project();
+    const first = check(root);
+    assert.equal(first.status, 0, first.found.join('\n'));
+    oneOfEach(root);
+    const after = check(root);
+    assert.equal(after.status, 0, after.found.join('\n'));
+    assert.match(after.out, /"checks":6,"findings":0/);
+  });
+
+  it('must fail on a document in the wrong place', () => {
+    const root = project();
+    for (const f of ['BRS.md', 'docs/notes.md', 'docs/99-mine/a.md', 'apps/api/design.md', 'libs/plan.docx', 'docs/13-operations/ADR-0002-x.md', 'docs/03-product/BRS.md']) write(root, f, 'x\n');
+    const { status, found } = check(root, '--only', 'place');
+    assert.equal(status, 1);
+    for (const f of ['BRS.md', 'docs/notes.md', 'docs/99-mine/a.md', 'apps/api/design.md', 'libs/plan.docx', 'docs/13-operations/ADR-0002-x.md', 'docs/03-product/BRS.md']) {
+      assert.ok(found.some((l) => l.startsWith(`place: ${f}:`)), `${f}\n${found.join('\n')}`);
+    }
+  });
+
+  it('must fail on a document that the index does not lead to', () => {
+    const root = project();
+    ok(root, 'new.mjs', 'adr', 'Listed');
+    assert.equal(check(root).status, 0);
+    write(root, 'docs/06-architecture/adr/ADR-0002-copied-by-hand.md', '# x\n');
+    write(root, 'libs/domain/by-hand/README.md', '# x\n');
+    // A link from another document does not put a file into the index.
+    fs.appendFileSync(path.join(root, 'docs/06-architecture/adr/ADR-0001-listed.md'), '\n[see](ADR-0002-copied-by-hand.md)\n');
+    const { status, found } = check(root, '--only', 'index');
+    assert.equal(status, 1);
+    assert.equal(found.length, 2, found.join('\n'));
+    assert.match(found[0], /index: docs\/06-architecture\/adr\/ADR-0002/);
+    assert.match(found[1], /index: libs\/domain\/by-hand\/README\.md/);
+  });
+
+  it('accepts the agent files of docs/ without an index entry, and only those two', () => {
+    const root = project();
+    write(root, 'docs/AGENTS.md', '# x\n');
+    write(root, 'docs/CLAUDE.md', '# x\n');
+    assert.deepEqual(check(root, '--only', 'place,index').found, []);
+    write(root, 'docs/02-business/AGENTS.md', '# x\n');
+    assert.equal(check(root, '--only', 'place,index').found.length, 1);
+  });
+
+  it('must fail on a dead link and a dead anchor, and leaves web links and code alone', () => {
+    const root = project();
+    write(root, 'docs/02-business/README.md', '[a](gone.md) [b](../README.md#no-such) [c](../../../x.md) [d](../../private/x.md)\n[e](https://example.org) `[f](y.md)` [g](../README.md#reading-paths)\n```\n[h](z.md)\n```\n');
+    write(root, 'private/x.md', 'x');
+    const { status, found } = check(root, '--only', 'links');
+    assert.equal(status, 1);
+    assert.equal(found.length, 4, found.join('\n'));
+  });
+
+  it('must fail on documents in a served folder or a container image, and on private papers in Git', () => {
+    const root = project();
+    write(root, 'apps/web/public/contract.pdf', 'x');
+    write(root, 'apps/web/public/logo.svg', 'x');
+    fs.symlinkSync(path.join(root, 'docs'), path.join(root, 'apps/web/public/help'));
+    write(root, 'infra/docker/api.Dockerfile', 'FROM node:24.0.0\nCOPY . .\nCOPY docs/ /srv/docs\nCOPY --from=build /app /app\n');
+    write(root, '.dockerignore', 'docs\n');
+    git(root, 'init', '-q');
+    write(root, 'private/notes.md', 'x');
+    git(root, 'add', '-f', 'private/notes.md');
+    const { status, found } = check(root, '--only', 'served,private');
+    assert.equal(status, 1);
+    const text = found.join('\n');
+    assert.match(text, /contract\.pdf: a document lies in a served folder/);
+    assert.match(text, /public\/help: a served link/);
+    assert.match(text, /copies the whole project, .* leave out: private/);
+    assert.match(text, /copies documents into the image: docs\//);
+    assert.match(text, /private\/notes\.md: a private paper is kept by Git/);
+    assert.equal(found.length, 5, text);
+    write(root, '.dockerignore', 'docs\nprivate/\n');
+    write(root, 'infra/docker/api.Dockerfile', 'COPY . .\n');
+    assert.doesNotMatch(check(root, '--only', 'served').found.join('\n'), /Dockerfile/);
+  });
+
+  it('must fail on a reference to the history of the template', () => {
+    const root = project();
+    write(root, 'scripts/hook.sh', '# see ai/waves/plan.md\n');
+    write(root, 'docs/00-ak-core/README.md', 'Decided in D-RD-001.\n');
+    const { status, found } = check(root, '--only', 'history');
+    assert.equal(status, 1);
+    assert.equal(found.length, 2, found.join('\n'));
+  });
+
+  it('answers a folder that is not a project with exit code 2', () => {
+    const root = project();
+    assert.equal(check(root, '--only', 'nothing').status, 2);
+    assert.equal(script('check.mjs', ['--root', temp()], root).status, 2);
+  });
+});
+
+describe('trace and find', () => {
+  const srs = '# SRS\n\n## 3. Functional requirements\n\n| ID | Requirement |\n|---|---|\n| FR-001 | reserve |\n| FR-002 | refuse |\n| GOAL-7 | an ID the project already had |\n| ACC-01 | proves FR-001 |\n\n## 4. Data\n\n```markdown example\n| FR-900 | a sample |\n```\n';
+
+  it('follows a requirement to its page, task and test, and lists those without', () => {
+    const root = project();
+    oneOfEach(root);
+    write(root, 'docs/04-requirements/SRS.md', srs);
+    write(root, 'libs/domain/lending/tests/reserve.test.ts', "test('ACC-01 reserves', () => {});\ntest.todo('FR-002');\ntest('FR-0020', () => {});\n");
+    const r = inCopy(root, 'trace.mjs', '--json');
+    assert.equal(r.status, 0, r.stderr);
+    const { requirements, without } = JSON.parse(r.stdout);
+    assert.deepEqual(requirements.map((q) => q.id), ['FR-001', 'FR-002', 'GOAL-7']);
+    const [first] = requirements;
+    assert.deepEqual(first.page, ['docs/09-design/pages/WEB-01-01-tool-shelf.md']);
+    assert.deepEqual(first.task, ['docs/15-plan/R1-first-release/P01-shelf/T001-reserve-a-tool-api.md']);
+    assert.deepEqual(first.test, ['libs/domain/lending/tests/reserve.test.ts']);
+    assert.deepEqual(without, { page: ['FR-002', 'GOAL-7'], task: ['FR-002', 'GOAL-7'], test: ['FR-002', 'GOAL-7'] });
+    assert.equal(inCopy(root, 'trace.mjs', 'FR-001', '--strict').status, 0);
+    assert.equal(inCopy(root, 'trace.mjs', 'FR-002', '--strict').status, 1);
+    assert.equal(inCopy(root, 'trace.mjs', 'FR-777').status, 1);
+  });
+
+  it('prints only the part that was asked for', () => {
+    const root = project();
+    write(root, 'docs/04-requirements/SRS.md', srs);
+    const row = ok(root, 'find.mjs', 'FR-002');
+    assert.equal(row, '== docs/04-requirements/SRS.md:8-8\n| ID | Requirement |\n|---|---|\n| FR-002 | refuse |\n');
+    const section = ok(root, 'find.mjs', '4.');
+    assert.match(section, /## 4\. Data/);
+    assert.doesNotMatch(section, /FR-001/);
+    assert.match(ok(root, 'find.mjs', 'functional', 'requirements'), /## 3\. Functional[\s\S]*GOAL-7/);
+    assert.match(ok(root, 'find.mjs', '3', '--max', '2'), /\(cut: read/);
+    const none = inCopy(root, 'find.mjs', 'FR-00');
+    assert.equal(none.status, 1);
+    assert.match(none.stderr, /mentioned at docs\/04-requirements\/SRS\.md:7/);
+    assert.equal(inCopy(root, 'find.mjs').status, 2);
+  });
+});
