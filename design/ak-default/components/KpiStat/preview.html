@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=349 subtitle="Key figure: label, value, delta with direction in words, comparison period, sparkline; signature numeral for hero figures only" -->
+<!-- @dsCard group="Data" height=560 subtitle="Key figure: label, value, delta with direction in words, comparison period, sparkline; signature numeral for hero figures only" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -28,6 +28,23 @@
     <p class="ak-kpi__delta caption"><span>حتى 4 مارس 2027</span></p>
   </div>
 </div>
+<div class="pv-grid">
+  <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="loading" aria-busy="true">
+    <p class="ak-kpi__label label">إيرادات مارس</p>
+    <p class="ak-kpi__value"><span class="ak-skeleton"></span><span class="ak-sr-only">جارٍ التحميل</span></p>
+    <p class="ak-kpi__delta caption"><span class="ak-skeleton"></span></p>
+  </div>
+  <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="no-data">
+    <p class="ak-kpi__label label">طلبات أبريل</p>
+    <p class="ak-kpi__value heading-sm">—</p>
+    <p class="ak-kpi__delta caption"><span>لا توجد طلبات في أبريل بعد</span></p>
+  </div>
+  <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="error">
+    <p class="ak-kpi__label label">متوسط وقت الرد</p>
+    <p class="ak-kpi__delta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>تعذّر تحميل الرقم</span></p>
+    <button class="ak-btn" data-size="sm" data-variant="secondary">إعادة المحاولة</button>
+  </div>
+</div>
 </section>
 <section class="pv-panel" dir="ltr" lang="en" aria-label="English">
 <p class="pv-title overline">KPI stat</p>
@@ -47,6 +64,23 @@
     <p class="ak-kpi__label label">Requests this year</p>
     <p class="ak-kpi__value display-lg" data-signature>1,248</p>
     <p class="ak-kpi__delta caption"><span>Through 4 Mar 2027</span></p>
+  </div>
+</div>
+<div class="pv-grid">
+  <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="loading" aria-busy="true">
+    <p class="ak-kpi__label label">March revenue</p>
+    <p class="ak-kpi__value"><span class="ak-skeleton"></span><span class="ak-sr-only">Loading</span></p>
+    <p class="ak-kpi__delta caption"><span class="ak-skeleton"></span></p>
+  </div>
+  <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="no-data">
+    <p class="ak-kpi__label label">April requests</p>
+    <p class="ak-kpi__value heading-sm">—</p>
+    <p class="ak-kpi__delta caption"><span>No requests in April yet</span></p>
+  </div>
+  <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="error">
+    <p class="ak-kpi__label label">Average reply time</p>
+    <p class="ak-kpi__delta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>The figure could not load</span></p>
+    <button class="ak-btn" data-size="sm" data-variant="secondary">Try again</button>
   </div>
 </div>
 </section>

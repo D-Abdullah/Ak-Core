@@ -1,0 +1,116 @@
+<!-- @dsCard group="Data" height=1900 subtitle="The lines that make up a total: items that expand, discount, tax, fee, pay now and later; a changed price with its reason; not final yet; loading; fits a column, a sheet and a narrow message" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriceBreakdown — AK Default 2.0.0-dev</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">تفصيل السعر</p>
+<div class="pv-narrow">
+<section class="ak-breakdown body-sm" aria-labelledby="pricebreakdown-ar-a" data-ak-component="PriceBreakdown" data-ak-variant="default">
+  <h3 class="heading-sm" id="pricebreakdown-ar-a">ملخص المبلغ</h3>
+  <ul class="ak-breakdown__lines">
+    <li><details class="ak-breakdown__group" open><summary class="ak-breakdown__line"><span><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>3 عناصر</span><span class="ak-breakdown__amount"><bdi>‏900 ¤</bdi></span></summary>
+      <ul class="ak-breakdown__lines">
+    <li class="ak-breakdown__line"><span>مراجعة التقرير السنوي</span><span class="ak-breakdown__amount"><bdi>‏450 ¤</bdi></span></li>
+    <li class="ak-breakdown__line"><span>مراجعة ثانية</span><span class="ak-breakdown__amount"><bdi>‏300 ¤</bdi></span></li>
+    <li class="ak-breakdown__line"><span>تصدير البيانات</span><span class="ak-breakdown__amount"><bdi>‏150 ¤</bdi></span></li>
+      </ul></details></li>
+    <li class="ak-breakdown__line" data-kind="discount"><span>خصم العضوية</span><span class="ak-breakdown__amount"><bdi>−‏90 ¤</bdi></span></li>
+    <li class="ak-breakdown__line"><span>الضريبة</span><span class="ak-breakdown__amount"><bdi>‏121.5 ¤</bdi></span></li>
+    <li class="ak-breakdown__line"><span>رسوم المعالجة<span class="ak-breakdown__note caption">تُدفع مرة واحدة لكل طلب</span></span><span class="ak-breakdown__amount"><bdi>‏18 ¤</bdi></span></li>
+  </ul>
+  <p class="ak-breakdown__total heading-sm" role="status" aria-atomic="true"><span>الإجمالي</span><span class="ak-breakdown__amount"><bdi>‏949.5 ¤</bdi></span></p>
+  <ul class="ak-breakdown__lines ak-breakdown__split">
+    <li class="ak-breakdown__line"><span>تدفع الآن</span><span class="ak-breakdown__amount"><bdi>‏300 ¤</bdi></span></li>
+    <li class="ak-breakdown__line"><span>تدفع لاحقًا<span class="ak-breakdown__note caption">عند تسليم المراجعة</span></span><span class="ak-breakdown__amount"><bdi>‏649.5 ¤</bdi></span></li>
+  </ul>
+</section>
+</div>
+<div class="pv-compare">
+<section class="ak-breakdown body-sm" aria-labelledby="pricebreakdown-ar-b" data-ak-component="PriceBreakdown" data-ak-variant="changed">
+  <h3 class="heading-sm" id="pricebreakdown-ar-b">ملخص المبلغ</h3>
+  <ul class="ak-breakdown__lines">
+    <li class="ak-breakdown__line" data-kind="changed"><span>خطة Standard<span class="ak-breakdown__note caption">تغيّر السعر في 3 مارس 2027: أُضيف ملف إلى الطلب.</span></span><span class="ak-breakdown__amount"><del><span class="ak-sr-only">كان </span><bdi>‏450 ¤</bdi></del> <span class="ak-sr-only">أصبح </span><bdi>‏480 ¤</bdi></span></li>
+  </ul>
+  <p class="ak-breakdown__total heading-sm" role="status" aria-atomic="true"><span>الإجمالي</span><span class="ak-breakdown__amount"><bdi>‏480 ¤</bdi></span></p>
+</section>
+<section class="ak-breakdown body-sm" aria-labelledby="pricebreakdown-ar-c" data-ak-component="PriceBreakdown" data-ak-variant="not-final">
+  <h3 class="heading-sm" id="pricebreakdown-ar-c">ملخص المبلغ</h3>
+  <ul class="ak-breakdown__lines">
+    <li class="ak-breakdown__line"><span>3 عناصر</span><span class="ak-breakdown__amount"><bdi>‏900 ¤</bdi></span></li>
+    <li class="ak-breakdown__line"><span>الضريبة</span><span class="ak-breakdown__amount">تُحسب لاحقًا</span></li>
+  </ul>
+  <p class="ak-breakdown__total heading-sm" role="status" aria-atomic="true"><span>التقدير</span><span class="ak-breakdown__amount"><bdi>‏900 ¤</bdi></span></p>
+  <p class="ak-breakdown__pending"><span class="ak-status caption" data-tone="warning">السعر ليس نهائيًا بعد</span><span class="ak-breakdown__note caption">يؤكده المراجع قبل أن تدفع أي شيء.</span></p>
+</section>
+<section class="ak-breakdown body-sm" aria-labelledby="pricebreakdown-ar-d" data-ak-component="PriceBreakdown" data-ak-variant="loading" aria-busy="true">
+  <h3 class="heading-sm" id="pricebreakdown-ar-d">ملخص المبلغ</h3>
+  <ul class="ak-breakdown__lines" aria-hidden="true">
+    <li class="ak-breakdown__line"><span class="ak-skeleton"></span><span class="ak-skeleton"></span></li>
+    <li class="ak-breakdown__line"><span class="ak-skeleton"></span><span class="ak-skeleton"></span></li>
+    <li class="ak-breakdown__line"><span class="ak-skeleton"></span><span class="ak-skeleton"></span></li>
+  </ul>
+  <p class="ak-breakdown__total" role="status">جارٍ حساب الإجمالي…</p>
+</section>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Price breakdown</p>
+<div class="pv-narrow">
+<section class="ak-breakdown body-sm" aria-labelledby="pricebreakdown-en-a" data-ak-component="PriceBreakdown" data-ak-variant="default">
+  <h3 class="heading-sm" id="pricebreakdown-en-a">Price summary</h3>
+  <ul class="ak-breakdown__lines">
+    <li><details class="ak-breakdown__group" open><summary class="ak-breakdown__line"><span><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>3 items</span><span class="ak-breakdown__amount"><bdi>¤900</bdi></span></summary>
+      <ul class="ak-breakdown__lines">
+    <li class="ak-breakdown__line"><span>Annual report review</span><span class="ak-breakdown__amount"><bdi>¤450</bdi></span></li>
+    <li class="ak-breakdown__line"><span>Second review</span><span class="ak-breakdown__amount"><bdi>¤300</bdi></span></li>
+    <li class="ak-breakdown__line"><span>Data export</span><span class="ak-breakdown__amount"><bdi>¤150</bdi></span></li>
+      </ul></details></li>
+    <li class="ak-breakdown__line" data-kind="discount"><span>Member discount</span><span class="ak-breakdown__amount"><bdi>−¤90</bdi></span></li>
+    <li class="ak-breakdown__line"><span>Tax</span><span class="ak-breakdown__amount"><bdi>¤121.5</bdi></span></li>
+    <li class="ak-breakdown__line"><span>Processing fee<span class="ak-breakdown__note caption">Charged once per request</span></span><span class="ak-breakdown__amount"><bdi>¤18</bdi></span></li>
+  </ul>
+  <p class="ak-breakdown__total heading-sm" role="status" aria-atomic="true"><span>Total</span><span class="ak-breakdown__amount"><bdi>¤949.5</bdi></span></p>
+  <ul class="ak-breakdown__lines ak-breakdown__split">
+    <li class="ak-breakdown__line"><span>You pay now</span><span class="ak-breakdown__amount"><bdi>¤300</bdi></span></li>
+    <li class="ak-breakdown__line"><span>You pay later<span class="ak-breakdown__note caption">When the review is delivered</span></span><span class="ak-breakdown__amount"><bdi>¤649.5</bdi></span></li>
+  </ul>
+</section>
+</div>
+<div class="pv-compare">
+<section class="ak-breakdown body-sm" aria-labelledby="pricebreakdown-en-b" data-ak-component="PriceBreakdown" data-ak-variant="changed">
+  <h3 class="heading-sm" id="pricebreakdown-en-b">Price summary</h3>
+  <ul class="ak-breakdown__lines">
+    <li class="ak-breakdown__line" data-kind="changed"><span>Standard plan<span class="ak-breakdown__note caption">Price changed on 3 March 2027: one file was added to the request.</span></span><span class="ak-breakdown__amount"><del><span class="ak-sr-only">was </span><bdi>¤450</bdi></del> <span class="ak-sr-only">now </span><bdi>¤480</bdi></span></li>
+  </ul>
+  <p class="ak-breakdown__total heading-sm" role="status" aria-atomic="true"><span>Total</span><span class="ak-breakdown__amount"><bdi>¤480</bdi></span></p>
+</section>
+<section class="ak-breakdown body-sm" aria-labelledby="pricebreakdown-en-c" data-ak-component="PriceBreakdown" data-ak-variant="not-final">
+  <h3 class="heading-sm" id="pricebreakdown-en-c">Price summary</h3>
+  <ul class="ak-breakdown__lines">
+    <li class="ak-breakdown__line"><span>3 items</span><span class="ak-breakdown__amount"><bdi>¤900</bdi></span></li>
+    <li class="ak-breakdown__line"><span>Tax</span><span class="ak-breakdown__amount">Calculated later</span></li>
+  </ul>
+  <p class="ak-breakdown__total heading-sm" role="status" aria-atomic="true"><span>Estimate</span><span class="ak-breakdown__amount"><bdi>¤900</bdi></span></p>
+  <p class="ak-breakdown__pending"><span class="ak-status caption" data-tone="warning">Price not final yet</span><span class="ak-breakdown__note caption">The reviewer confirms it before you pay anything.</span></p>
+</section>
+<section class="ak-breakdown body-sm" aria-labelledby="pricebreakdown-en-d" data-ak-component="PriceBreakdown" data-ak-variant="loading" aria-busy="true">
+  <h3 class="heading-sm" id="pricebreakdown-en-d">Price summary</h3>
+  <ul class="ak-breakdown__lines" aria-hidden="true">
+    <li class="ak-breakdown__line"><span class="ak-skeleton"></span><span class="ak-skeleton"></span></li>
+    <li class="ak-breakdown__line"><span class="ak-skeleton"></span><span class="ak-skeleton"></span></li>
+    <li class="ak-breakdown__line"><span class="ak-skeleton"></span><span class="ak-skeleton"></span></li>
+  </ul>
+  <p class="ak-breakdown__total" role="status">Calculating the total…</p>
+</section>
+</div>
+</section>
+</div>
+
+</body>
+</html>
