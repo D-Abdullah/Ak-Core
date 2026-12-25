@@ -53,8 +53,8 @@ The jump between a headline and its text is clear at every width: a page title i
 
 - Text and small headings are up to 2px larger in Arabic, because the letters read smaller at the same size. Large headings have the same size. Display sizes are smaller than in Latin: a semibold sans is heavier than Fraunces at the same size.
 - Arabic lines are taller (body 1.70–1.80, headings 1.45–1.60, display 1.40), so dots and marks have room. In a box that cuts what leaves it (`overflow: hidden`, an ellipsis), the line height is at least 1.65: the dots of a final yeh reach 0.45em below the line. The QA gate fails when a box cuts them.
-- Never letter-space Arabic, never uppercase logic. No false bold or italic: the base layer sets `font-synthesis: none`, so a weight without a file is not faked. No kashida stretching for justification; set Arabic ragged (`text-align: start`).
-- Emphasis in Arabic = weight (600) or color role, not italics.
+- Never letter-space Arabic, never uppercase logic. No false bold or italic: the base layer sets `font-synthesis: none`, so a weight without a file is not faked. The one exception: no italic file ships, so the browser slants `em`, `i`, `cite` and `dfn` in a text that is not Arabic. No kashida stretching for justification; set Arabic ragged (`text-align: start`).
+- Emphasis in Arabic = weight (600) or color role, not italics. The base layer gives these four elements the weight under `:lang(ar)`.
 
 ## Mixed direction and numerals
 

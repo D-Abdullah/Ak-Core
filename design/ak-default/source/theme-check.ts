@@ -31,33 +31,39 @@ export function themeShapeProblems(name: string, theme: Theme): string[] {
 const SELECTOR = /\[data-(theme|ak-platform|ak-pref-contrast)(="[a-z0-9-]+")?\]|\[data-ak-brand\]|:root|:where\(|:is\(|:not\(|[\s,)*]/g;
 const MEDIA = /^@media \((prefers-color-scheme: dark|prefers-contrast: more|forced-colors: active)\)$/;
 
-type Rule = { selector: string; body: string };
+type Rule = { condition: string; selector: string; body: string };
 // The rules of a style sheet, with the conditions around them checked. A theme needs no other kind of rule
 function rulesOf(css: string, bad: (m: string) => void): Rule[] {
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, ''), rules: Rule[] = [];
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, ''), rules: Rule[] = [], conditions: string[] = [];
   let at = 0, selector: string | undefined;
   for (const m of text.matchAll(/[{}]/g)) {
     const before = text.slice(at, m.index).trim();
     at = m.index + 1;
     if (m[0] === '{') {
-      if (before.startsWith('@')) { if (!MEDIA.test(before)) bad(`${before.slice(0, 60)} is not allowed in a theme`); } else selector = before;
-    } else if (selector !== undefined) { rules.push({ selector, body: before }); selector = undefined; }
-    else if (before) bad(`"${before.slice(0, 40)}" stands outside a rule`);
+      if (before.startsWith('@')) { if (!MEDIA.test(before)) bad(`${before.slice(0, 60)} is not allowed in a theme`); conditions.push(before); } else selector = before;
+    } else if (selector !== undefined) { rules.push({ condition: conditions.join(' '), selector, body: before }); selector = undefined; }
+    else { if (before) bad(`"${before.slice(0, 40)}" stands outside a rule`); conditions.pop(); }
   }
   if (text.slice(at).trim()) bad(`"${text.slice(at).trim().slice(0, 40)}" stands outside a rule`);
   return rules;
 }
+// The selectors of a list. A comma inside parentheses does not separate
+const selectorsOf = (selector: string) => selector.replace(/\([^()]*\)/g, (g) => g.replaceAll(',', ' ')).split(',');
+// What stands outside every pair of parentheses. The element of the theme must be there: inside :not() it means every other element, inside :is() it is only one choice
+const outsideParentheses = (s: string): string => { const rest = s.replace(/\([^()]*\)/g, ''); return rest === s ? s : outsideParentheses(rest); };
+// Where the build states a value: the condition around the rule and the selector, whatever the name of the theme
+const placeOf = (condition: string, selector: string) => `${condition} ${selector.replace(/\[data-ak-brand="[a-z-]+"\]/g, '[data-ak-brand]').replace(/\s+/g, ' ').trim()}`;
 const declarations = (body: string) => body.split(';').map((d) => d.trim()).filter(Boolean).map((d): [string, string] => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()]);
 
-/** One style sheet of exports/brands/. bound = what the build itself writes for each colour name, so that a theme cannot point a text at a weak step. */
-export function themeCssProblems(file: string, css: string, bound: Map<string, Set<string>>): string[] {
+/** One style sheet of exports/brands/. bound = what the build itself writes for each colour name in each place, so that a theme cannot point a text at a weak step. */
+export function themeCssProblems(file: string, css: string, bound: Bound): string[] {
   if (!file.endsWith('.css')) return [`exports/brands/${file}: only style sheets of themes belong here`];
   const fails: string[] = [], name = file.slice(0, -4), bad = (m: string) => fails.push(`exports/brands/${file}: ${m}`);
   const own = `[data-ak-brand="${name}"]`, slots = new Set<string>([...RADIUS_SLOTS, ...TYPE_SLOTS]), palette: Record<string, { hex: string }> = {};
-  for (const { selector, body } of rulesOf(css, bad)) {
-    const list = selector.replace(/\([^()]*\)/g, (g) => g.replaceAll(',', ' ')).split(',');
+  for (const { condition, selector, body } of rulesOf(css, bad)) {
+    const list = selectorsOf(selector);
     const decl = declarations(body), switchesOnly = decl.every(([k]) => k.startsWith('--ak-in-'));
-    for (const s of list) if (s.replaceAll(own, '').replace(SELECTOR, '') || (!s.includes(own) && !switchesOnly)) bad(`component CSS: "${s.trim().slice(0, 60)}" is not the element of the theme`);
+    for (const s of list) if (s.replaceAll(own, '').replace(SELECTOR, '') || (!outsideParentheses(s).includes(own) && !switchesOnly)) bad(`component CSS: "${s.trim().slice(0, 60)}" is not the element of the theme`);
     for (const [property, value] of decl) {
       if (property === 'color-scheme') continue;
       if (!property.startsWith('--')) { bad(`component CSS: the property ${property} is not a token`); continue; }
@@ -70,7 +76,7 @@ export function themeCssProblems(file: string, css: string, bound: Map<string, S
       } else if (slots.has(token) || /^(space-(stack|section)|elevation)-[a-z0-9]+$/.test(token)) {
         if (!PLAIN.test(value) || /url/i.test(value)) bad(`${property} is not a plain value`);
       } else if (!(token in SEM) && !(token in COMP) && !token.startsWith('ak-in-')) bad(`unknown property "${property}"`);
-      else if (!bound.get(property)?.has(value)) bad(`${property}: a theme changes the colour steps, not what a colour name points at`);
+      else if (!list.every((s) => bound.get(placeOf(condition, s))?.get(property)?.has(value))) bad(`${property}: a theme changes the colour steps, not what a colour name points at`);
     }
   }
   // contrast of the colour steps that this sheet states, in all four modes
@@ -78,9 +84,16 @@ export function themeCssProblems(file: string, css: string, bound: Map<string, S
   return [...fails, ...runContrast(prims, tag).fails, ...runViz(prims, tag).fails, ...componentContrast(prims, tag)];
 }
 
+// place → name → the values that the build writes there
+type Bound = Map<string, Map<string, Set<string>>>;
+
 /** All themes: the list in the source, then every file of the folder. written = the style sheets that the build made from the list. */
 export function themeProblems(themes: Record<string, Theme>, folder: Record<string, string>, written: string[]): string[] {
-  const bound = new Map<string, Set<string>>();
-  for (const css of written) for (const { body } of rulesOf(css, () => {})) for (const [k, v] of declarations(body)) bound.set(k, (bound.get(k) ?? new Set<string>()).add(v));
+  const bound: Bound = new Map();
+  for (const css of written) for (const { condition, selector, body } of rulesOf(css, () => {})) for (const s of selectorsOf(selector)) {
+    const place = placeOf(condition, s), names = bound.get(place) ?? new Map<string, Set<string>>();
+    bound.set(place, names);
+    for (const [k, v] of declarations(body)) names.set(k, (names.get(k) ?? new Set<string>()).add(v));
+  }
   return [...Object.entries(themes).flatMap(([name, t]) => themeShapeProblems(name, t)), ...Object.entries(folder).flatMap(([file, css]) => themeCssProblems(file, css, bound))];
 }

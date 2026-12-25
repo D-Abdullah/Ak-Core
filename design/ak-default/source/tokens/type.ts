@@ -52,9 +52,14 @@ export const FONT_SETS: Record<string, string[]> = {
 // The letters of Amiri are smaller at the same size (its dal is 0.41 em high, that of IBM Plex Sans Arabic 0.53), so one set of sizes serves both display stacks
 export const SIZE_ADJUST: Record<string, string> = { Amiri: '112%' };
 // Until the text face has arrived, Arial (or a font with its widths) stands in at the average width of IBM Plex Sans, so lines break at the same words and nothing moves.
-// Latin only: no Arabic font is on every system, so Arabic falls to the fonts of the system. ascent and descent are those of IBM Plex Sans divided by the size.
+// For Arabic, Noto Sans Arabic, where the system has it, stands in the same way for IBM Plex Sans Arabic; a system without it uses the next font of the stack, unadjusted.
+// The Arabic sizes are the width of IBM Plex Sans Arabic over that of Noto, measured on the Arabic texts of the cards at weights 400 and 600.
+// ascent and descent are those of the IBM face divided by the size.
 const LATIN = 'U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026';
+const ARABIC = 'U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF'; // the range of the IBM Plex Sans Arabic files
 export const FALLBACKS: readonly Fallback[] = [
   { family: 'AK Text Fallback', local: ['Arial', 'ArialMT', 'Liberation Sans'], weight: '100 500', size: '101%', ascent: '101.5%', descent: '27.2%', range: LATIN },
   { family: 'AK Text Fallback', local: ['Arial Bold', 'Arial-BoldMT', 'Liberation Sans Bold'], weight: '600 700', size: '98%', ascent: '104.6%', descent: '28.1%', range: LATIN },
+  { family: 'AK Text Fallback', local: ['Noto Sans Arabic', 'Noto Sans Arabic Regular', 'NotoSansArabic-Regular'], weight: '100 500', size: '93%', ascent: '116.7%', descent: '44.6%', range: ARABIC },
+  { family: 'AK Text Fallback', local: ['Noto Sans Arabic Bold', 'NotoSansArabic-Bold'], weight: '600 700', size: '90%', ascent: '120.6%', descent: '46.1%', range: ARABIC },
 ];
