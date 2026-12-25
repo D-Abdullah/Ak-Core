@@ -1,0 +1,15 @@
+- region "العربية":
+  - paragraph: الرسوم التوضيحية
+  - 'figure "رسم كبير لصفحة البداية: الطلب يُرسل، ثم يُحفظ في مكانه، ثم يصل الرد."'
+  - heading "لا توجد طلبات بعد" [level=3]
+  - paragraph: يظهر أول طلب هنا فور وصوله، مع حالته وموعد الرد عليه.
+  - button "إضافة طلب"
+  - figure "الرسم نفسه بألوان علامة أخرى."
+- region "English":
+  - paragraph: Illustrations
+  - 'figure "Large, for a landing page: a request is sent, kept in its place, and answered."'
+  - heading "No requests yet" [level=3]
+  - paragraph: The first request shows here as soon as it arrives, with its status and reply date.
+  - button "Add a request"
+  - figure "The same drawing in another brand."
+- text: light dark hc hc-dark
