@@ -1,0 +1,25 @@
+/* ── Choice chips (radios or checkboxes as pills) ──
+   Takes its pill from .ak-chip and adds selection. It does not style the removable chips of Filters and MultiSelect. */
+.ak-chips { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); min-inline-size: 0; }
+/* In one row the chips scroll; the padding keeps the focus ring inside the scrolling box, which would cut it off. */
+.ak-chips[data-scroll] { flex-wrap: nowrap; overflow-x: auto; padding: var(--space-8); margin: calc(var(--space-8) * -1); }
+.ak-chip.ak-choicechip { position: relative; flex: none; max-inline-size: 100%; min-block-size: max(var(--size-target-touch), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-touch), var(--ak-hit, 0px)); box-sizing: border-box; justify-content: center; padding-inline: var(--space-inset-md); cursor: pointer;
+  background: var(--color-bg-surface); box-shadow: inset 0 0 0 var(--border-width-control) var(--color-border-strong); color: var(--color-text-primary); }
+.ak-chip.ak-choicechip > input { position: absolute; inset: 0; margin: 0; opacity: var(--opacity-0); cursor: pointer; }
+.ak-choicechip > .ak-icon { display: none; --density-icon-size: var(--size-icon-sm); }
+.ak-chip.ak-choicechip:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
+/* A chosen chip gets a check mark and a thicker edge, so the state does not rest on colour. */
+.ak-chip.ak-choicechip:has(> input:checked) { background: var(--color-accent-subtle); box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-border-selected); font-weight: var(--font-weight-semibold); }
+.ak-choicechip:has(> input:checked) > .ak-icon { display: inline-block; }
+.ak-chip.ak-choicechip:has(> input[aria-invalid="true"]) { box-shadow: inset 0 0 0 var(--border-width-control) var(--input-border-invalid); }
+.ak-chip.ak-choicechip:has(> input:is(:focus-visible, [data-ak-state="focus"])) { outline: var(--border-width-focus) solid transparent; outline-offset: var(--focus-ring-offset);
+  box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
+.ak-chip.ak-choicechip[aria-disabled="true"]:has(> input:disabled) { background: var(--color-action-disabled-bg); color: var(--color-text-disabled); box-shadow: inset 0 0 0 var(--border-width-control) var(--color-action-disabled-border); cursor: not-allowed; }
+.ak-choicechip > input:disabled { cursor: not-allowed; }
+@media (forced-colors: active) {
+  .ak-chip.ak-choicechip { outline: var(--border-width-hairline) solid CanvasText; outline-offset: calc(var(--border-width-hairline) * -1); }
+  .ak-chip.ak-choicechip:has(> input:checked) { outline: var(--border-width-strong) solid SelectedItem; outline-offset: calc(var(--border-width-strong) * -1); }
+  .ak-chip.ak-choicechip:has(> input:focus-visible) { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
+  .ak-chip.ak-choicechip[aria-disabled="true"]:has(> input:disabled) { outline-color: GrayText; color: GrayText; }
+}
+@media print { .ak-chips[data-scroll] { flex-wrap: wrap; overflow: visible; } }

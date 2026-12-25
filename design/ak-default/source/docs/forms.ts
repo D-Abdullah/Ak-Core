@@ -21,6 +21,14 @@ export const DOCS: Record<string, Doc> = {
     role: 'radiogroup + radio, or checkboxes', keyboard: 'Tab into the group; arrows move between radios; Space toggles a checkbox.', sr: 'Legend, then title and price, state, explanation.',
     dos: ['Keep the explanation to one sentence.', 'Say why an option is disabled.'], donts: ['A link or button inside the card.', 'More than one extra field.'], cls: ['.ak-choice'],
   },
+  ChoiceChips: {
+    what: 'A row of short choices, one or several, that wraps or scrolls.', use: 'Quick answers and quick filters that apply where they stand.', avoid: 'Switching a view or a period with 2–5 options (SegmentedControl); many filters with a panel and removable values (Filters).',
+    variants: [['single', 'Radios.'], ['multiple', 'Checkboxes.'], ['scroll', 'data-scroll keeps one row and scrolls sideways.']],
+    props: [['input type', 'radio | checkbox', ''], ['data-scroll', 'on .ak-chips', 'One row that scrolls.']],
+    states: [['chosen', 'Check mark and thicker edge.'], ['focus', 'Ring around the chip.'], ['disabled', 'aria-disabled on the label, disabled on the input; the label says why.'], ['invalid', 'One message for the group.']],
+    role: 'radiogroup + radio, or checkboxes', keyboard: 'Tab into the group; arrows move between radios; Space toggles a checkbox. A focused chip scrolls into view.', sr: 'Legend, label, checked or not.',
+    dos: ['Labels of one to three words.'], donts: ['Chips that run an action.'], cls: ['.ak-chip', '.ak-choicechip', '.ak-chips'],
+  },
   FormField: {
     what: 'Wrapper that connects label, hint, error, counter and control.', use: 'Every input.', avoid: 'Placeholder as label.',
     variants: [['required (default)', 'No marker — required is the norm.'], ['optional', '"(optional)" after the label.'], ['with counter', 'Live count for length limits.']],

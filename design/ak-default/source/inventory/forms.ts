@@ -24,4 +24,5 @@ export const ROWS: Inv[] = [
   I('Rating', 5, 'all', 'radiogroup (input) / img (display)', 'native radios', 'Pressable'),
   I('Kbd', 2, 'Web · Admin', 'kbd', 'native', '—'),
   I('ChoiceCard', 4, 'all', 'radiogroup / group of checkboxes', 'native radios or checkboxes in <fieldset>', 'Pressable role=radio or checkbox'),
+  I('ChoiceChips', 4, 'all', 'radiogroup / group of checkboxes', 'native radios or checkboxes in <fieldset>', 'Pressable role=radio or checkbox'),
 ];
