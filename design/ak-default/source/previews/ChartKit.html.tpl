@@ -19,12 +19,12 @@
   <details class="ak-chart__data">
     <summary class="ak-btn" data-size="sm" data-variant="secondary">{{icon:list}}<span>{{t:عرض كجدول|Show as table}}</span></summary>
     <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="{{id:b}}"><thead><tr><th scope="col">{{t:الشهر|Month}}</th><th scope="col" data-numeric>{{t:الطلبات|Requests}}</th></tr></thead><tbody>
-      <tr><th scope="row">{{t:يوليو|July}}</th><td data-numeric>60</td></tr>
-      <tr><th scope="row">{{t:أغسطس|August}}</th><td data-numeric>80</td></tr>
-      <tr><th scope="row">{{t:سبتمبر|September}}</th><td data-numeric>120</td></tr>
-      <tr><th scope="row">{{t:أكتوبر|October}}</th><td data-numeric>100</td></tr>
-      <tr><th scope="row">{{t:نوفمبر|November}}</th><td data-numeric>50</td></tr>
-      <tr><th scope="row">{{t:ديسمبر|December}}</th><td data-numeric>140</td></tr>
+      <tr><th scope="row" data-short="{{t:يوليو|Jul}}">{{t:يوليو|July}}</th><td data-numeric>60</td></tr>
+      <tr><th scope="row" data-short="{{t:أغسطس|Aug}}">{{t:أغسطس|August}}</th><td data-numeric>80</td></tr>
+      <tr><th scope="row" data-short="{{t:سبتمبر|Sep}}">{{t:سبتمبر|September}}</th><td data-numeric>120</td></tr>
+      <tr><th scope="row" data-short="{{t:أكتوبر|Oct}}">{{t:أكتوبر|October}}</th><td data-numeric>100</td></tr>
+      <tr><th scope="row" data-short="{{t:نوفمبر|Nov}}">{{t:نوفمبر|November}}</th><td data-numeric>50</td></tr>
+      <tr><th scope="row" data-short="{{t:ديسمبر|Dec}}">{{t:ديسمبر|December}}</th><td data-numeric>140</td></tr>
     </tbody></table></div>
   </details>
 </figure>
@@ -49,12 +49,12 @@
   <details class="ak-chart__data">
     <summary class="ak-btn" data-size="sm" data-variant="secondary">{{icon:list}}<span>{{t:عرض كجدول|Show as table}}</span></summary>
     <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="{{id:l}}"><thead><tr><th scope="col">{{t:الشهر|Month}}</th><th scope="col" data-numeric data-emphasis>{{t:الإيراد|Revenue}}</th><th scope="col" data-numeric>{{t:الهدف|Target}}</th></tr></thead><tbody>
-      <tr><th scope="row">{{t:يوليو|July}}</th><td data-numeric>0.48</td><td data-numeric>0.85</td></tr>
-      <tr><th scope="row">{{t:أغسطس|August}}</th><td data-numeric>0.68</td><td data-numeric>0.90</td></tr>
-      <tr><th scope="row">{{t:سبتمبر|September}}</th><td data-numeric>0.77</td><td data-numeric>0.95</td></tr>
-      <tr><th scope="row">{{t:أكتوبر|October}}</th><td data-numeric>0.98</td><td data-numeric>1.00</td></tr>
-      <tr><th scope="row">{{t:نوفمبر|November}}</th><td data-numeric>0.94</td><td data-numeric>1.05</td></tr>
-      <tr><th scope="row">{{t:ديسمبر|December}}</th><td data-numeric>1.24</td><td data-numeric>1.10</td></tr>
+      <tr><th scope="row" data-short="{{t:يوليو|Jul}}">{{t:يوليو|July}}</th><td data-numeric>0.48</td><td data-numeric>0.85</td></tr>
+      <tr><th scope="row" data-short="{{t:أغسطس|Aug}}">{{t:أغسطس|August}}</th><td data-numeric>0.68</td><td data-numeric>0.90</td></tr>
+      <tr><th scope="row" data-short="{{t:سبتمبر|Sep}}">{{t:سبتمبر|September}}</th><td data-numeric>0.77</td><td data-numeric>0.95</td></tr>
+      <tr><th scope="row" data-short="{{t:أكتوبر|Oct}}">{{t:أكتوبر|October}}</th><td data-numeric>0.98</td><td data-numeric>1.00</td></tr>
+      <tr><th scope="row" data-short="{{t:نوفمبر|Nov}}">{{t:نوفمبر|November}}</th><td data-numeric>0.94</td><td data-numeric>1.05</td></tr>
+      <tr><th scope="row" data-short="{{t:ديسمبر|Dec}}">{{t:ديسمبر|December}}</th><td data-numeric>1.24</td><td data-numeric>1.10</td></tr>
     </tbody></table></div>
   </details>
 </figure>
@@ -75,12 +75,12 @@
   <details class="ak-chart__data">
     <summary class="ak-btn" data-size="sm" data-variant="secondary">{{icon:list}}<span>{{t:عرض كجدول|Show as table}}</span></summary>
     <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="{{id:a}}"><thead><tr><th scope="col">{{t:الشهر|Month}}</th><th scope="col" data-numeric>{{t:الإيراد|Revenue}}</th></tr></thead><tbody>
-      <tr><th scope="row">{{t:يوليو|July}}</th><td data-numeric>0.48</td></tr>
-      <tr><th scope="row">{{t:أغسطس|August}}</th><td data-numeric>0.68</td></tr>
-      <tr><th scope="row">{{t:سبتمبر|September}}</th><td data-numeric>0.77</td></tr>
-      <tr><th scope="row">{{t:أكتوبر|October}}</th><td data-numeric>0.98</td></tr>
-      <tr><th scope="row">{{t:نوفمبر|November}}</th><td data-numeric>0.94</td></tr>
-      <tr><th scope="row">{{t:ديسمبر|December}}</th><td data-numeric>1.24</td></tr>
+      <tr><th scope="row" data-short="{{t:يوليو|Jul}}">{{t:يوليو|July}}</th><td data-numeric>0.48</td></tr>
+      <tr><th scope="row" data-short="{{t:أغسطس|Aug}}">{{t:أغسطس|August}}</th><td data-numeric>0.68</td></tr>
+      <tr><th scope="row" data-short="{{t:سبتمبر|Sep}}">{{t:سبتمبر|September}}</th><td data-numeric>0.77</td></tr>
+      <tr><th scope="row" data-short="{{t:أكتوبر|Oct}}">{{t:أكتوبر|October}}</th><td data-numeric>0.98</td></tr>
+      <tr><th scope="row" data-short="{{t:نوفمبر|Nov}}">{{t:نوفمبر|November}}</th><td data-numeric>0.94</td></tr>
+      <tr><th scope="row" data-short="{{t:ديسمبر|Dec}}">{{t:ديسمبر|December}}</th><td data-numeric>1.24</td></tr>
     </tbody></table></div>
   </details>
 </figure>
@@ -109,12 +109,12 @@
   <details class="ak-chart__data">
     <summary class="ak-btn" data-size="sm" data-variant="secondary">{{icon:list}}<span>{{t:عرض كجدول|Show as table}}</span></summary>
     <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="{{id:s}}"><thead><tr><th scope="col">{{t:الشهر|Month}}</th><th scope="col" data-numeric>{{t:الطلبات|Requests}}</th></tr></thead><tbody>
-      <tr><th scope="row">{{t:يوليو|July}}</th><td data-numeric>60</td></tr>
-      <tr><th scope="row">{{t:أغسطس|August}}</th><td data-numeric>80</td></tr>
-      <tr><th scope="row">{{t:سبتمبر|September}}</th><td data-numeric>120</td></tr>
-      <tr><th scope="row">{{t:أكتوبر|October}}</th><td data-numeric>100</td></tr>
-      <tr><th scope="row">{{t:نوفمبر|November}}</th><td data-numeric>50</td></tr>
-      <tr><th scope="row">{{t:ديسمبر|December}}</th><td data-numeric>140</td></tr>
+      <tr><th scope="row" data-short="{{t:يوليو|Jul}}">{{t:يوليو|July}}</th><td data-numeric>60</td></tr>
+      <tr><th scope="row" data-short="{{t:أغسطس|Aug}}">{{t:أغسطس|August}}</th><td data-numeric>80</td></tr>
+      <tr><th scope="row" data-short="{{t:سبتمبر|Sep}}">{{t:سبتمبر|September}}</th><td data-numeric>120</td></tr>
+      <tr><th scope="row" data-short="{{t:أكتوبر|Oct}}">{{t:أكتوبر|October}}</th><td data-numeric>100</td></tr>
+      <tr><th scope="row" data-short="{{t:نوفمبر|Nov}}">{{t:نوفمبر|November}}</th><td data-numeric>50</td></tr>
+      <tr><th scope="row" data-short="{{t:ديسمبر|Dec}}">{{t:ديسمبر|December}}</th><td data-numeric>140</td></tr>
     </tbody></table></div>
   </details>
 </figure>

@@ -23,7 +23,7 @@ export function checkSpec(spec) {
 }
 
 /** A number as the chart writes it: the description's own format, or Western digits with grouping. */
-export const formatValue = (spec, n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : spec.format ? spec.format(n) : n.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+export const formatValue = (spec, n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : spec.format ? spec.format(n) : n.toLocaleString('en-US', { minimumFractionDigits: spec.decimals ?? 0, maximumFractionDigits: Math.max(2, spec.decimals ?? 0) }));
 
 /**
  * The ECharts option of one chart.
@@ -72,11 +72,13 @@ export function buildOption(spec, theme, view = {}) {
     grid: spark ? { left: 4, right: 4, top: 4, bottom: 4 } : { left: 8, right: 8, top: 24, bottom: 4, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
     xAxis: {
       type: 'category', data: spec.categories, inverse: rtl, show: !spark, boundaryGap: bar,
-      axisLine: { lineStyle: line }, axisTick: { show: false }, axisLabel: { ...text, hideOverlap: true },
+      axisLine: { lineStyle: line }, axisTick: { show: false },
+      // Short names keep more of the axis named on a phone; the tooltip, the status and the table use the full ones.
+      axisLabel: { ...text, hideOverlap: true, formatter: (value, i) => spec.shortCategories?.[i] || value },
     },
     yAxis: {
       type: 'value', show: !spark && !labelled, position: rtl ? 'right' : 'left', scale: spark,
-      axisLabel: { ...text, formatter: (v) => formatValue(spec, v) },
+      axisLabel: { ...text, formatter: (v) => formatValue({ ...spec, decimals: 0 }, v) },
       splitLine: { lineStyle: { color: theme.grid, width: theme.gridWidth } },
     },
     series: spec.series.map((s, i) => (bar

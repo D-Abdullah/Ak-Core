@@ -13,6 +13,7 @@
 .ak-kpi .ak-skeleton { inline-size: var(--space-128); }
 .ak-kpi__value .ak-skeleton { block-size: var(--space-24); }
 .ak-kpi > .ak-btn { justify-self: start; }
+.ak-kpi__delta[data-state="error"] { flex-wrap: nowrap; align-items: flex-start; }
 @media print { .ak-kpi { break-inside: avoid; } }
 .ak-spark { inline-size: 100%; block-size: var(--space-32); overflow: visible; }
 .ak-spark path { fill: none; stroke: var(--color-dataviz-cat-1); stroke-width: var(--border-width-strong); stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }

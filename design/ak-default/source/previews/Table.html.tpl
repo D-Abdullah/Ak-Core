@@ -2,6 +2,7 @@
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:جدول بيانات|Table}}</p>
+<p class="ak-scrollhint caption">{{t:مرّر أفقيًا لرؤية بقية الأعمدة.|Scroll sideways to see the other columns.}}</p>
 <div class="ak-table-wrap" tabindex="0" role="region" aria-label="{{t:الطلبات|Requests}}" data-ak-component="Table" data-ak-variant="ready">
 <table class="ak-table">
   <caption class="heading-sm">{{t:الطلبات القادمة (3)|Upcoming requests (3)}}</caption>

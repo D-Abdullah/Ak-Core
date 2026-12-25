@@ -37,12 +37,16 @@ export function readSpec(figure) {
   const word = (e) => (e?.textContent ?? '').trim();
   const number = (cell) => { const raw = cell.dataset.value ?? word(cell).replace(/[^\d.-]/g, ''); return raw === '' ? null : Number(raw); };
   const rows = [...(table?.tBodies[0]?.rows ?? [])];
+  // The chart writes its numbers with as many decimals as the table does.
+  const decimals = Math.max(0, ...rows.flatMap((r) => [...r.cells].slice(1).map((c) => word(c).split('.')[1]?.replace(/\D/g, '').length ?? 0)));
   return {
     type: figure.dataset.akChart,
     title: word(figure.querySelector('figcaption')),
     summary: word(figure.querySelector('.ak-chart__summary')),
     categoryLabel: word(table?.tHead?.rows[0]?.cells[0]),
     categories: rows.map((r) => word(r.cells[0])),
+    shortCategories: rows.map((r) => r.cells[0].dataset.short ?? ''),
+    decimals,
     series: [...(table?.tHead?.rows[0]?.cells ?? [])].slice(1).map((head, i) => ({
       name: word(head), emphasis: head.hasAttribute('data-emphasis'), values: rows.map((r) => number(r.cells[i + 1])),
     })),
@@ -179,7 +183,8 @@ export function mountChart(figure, options = {}) {
   const size = new view.ResizeObserver(() => { if (canvas.clientWidth && canvas.clientWidth !== chart.getWidth()) refresh(); });
   size.observe(canvas);
   for (const query of [forced, reduced, more, dark]) query.addEventListener('change', refresh);
-  doc.fonts?.ready.then(() => { if (!chart.isDisposed()) refresh(); });
+  // Labels are measured again with the real font; when it was already there, drawing again would only cut the first animation short.
+  if (doc.fonts?.status === 'loading') doc.fonts.ready.then(() => { if (!chart.isDisposed()) refresh(); });
 
   drawLegend(figure, spec);
   draw();

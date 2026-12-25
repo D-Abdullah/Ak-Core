@@ -23,7 +23,6 @@ export function readTheme(el) {
   const read = (property, value) => { probe.style[property] = value; return view.getComputedStyle(probe)[property]; };
   const color = (name) => read('color', `var(--color-${name})`);
   const px = (value) => parseFloat(read('width', value)) || 0;
-  const seconds = read('transitionDuration', 'var(--motion-duration-enter)');
   const arabic = el.closest('[lang]')?.getAttribute('lang')?.startsWith('ar');
   const theme = {
     series: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => color(`dataviz-cat-${i}`)),
@@ -34,8 +33,11 @@ export function readTheme(el) {
     lineWidth: px('var(--chart-line-width-default)'), lineEmphasis: px('var(--chart-line-width-emphasis)'), pointSize: px('var(--chart-point-size)'),
     barRadius: px('var(--chart-bar-radius)'), gridWidth: px('var(--chart-grid-width)'),
     areaOpacity: Number(view.getComputedStyle(el).getPropertyValue('--chart-area-opacity')) || 0.16,
-    duration: (parseFloat(seconds) || 0) * (seconds.endsWith('ms') ? 1 : 1000),
+    duration: 0,
   };
+  // Read last: once the probe has a transition duration, a value read after it would still be on its way from the old one.
+  const seconds = read('transitionDuration', 'var(--motion-duration-enter)');
+  theme.duration = (parseFloat(seconds) || 0) * (seconds.endsWith('ms') ? 1 : 1000);
   probe.remove();
   return theme;
 }

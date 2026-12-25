@@ -7,6 +7,7 @@
 .ak-chart__summary { color: var(--color-text-secondary); }
 .ak-chart > svg { inline-size: 100%; block-size: var(--chart-height); overflow: visible; direction: ltr; }
 .ak-chart > .ak-chart__plot { box-sizing: border-box; padding-block: var(--space-24); padding-inline: var(--space-32) 0; }
+.ak-chart:dir(rtl) > .ak-chart__plot { padding-inline: 0 var(--space-32); } /* the plot places its text left to right, so its end is the right side, where the Arabic axis stands */
 .ak-chart > .ak-chart__plot[data-ticks="none"] { padding-inline: 0; } /* every mark has its value beside it, so there is no value axis */
 .ak-chart__scale { overflow: visible; }
 .ak-chart .grid { stroke: var(--color-dataviz-grid); stroke-width: var(--chart-grid-width); vector-effect: non-scaling-stroke; }
@@ -47,8 +48,8 @@
 @media (forced-colors: active) { .ak-legend li > i { color: CanvasText; } }
 
 /* ── The ring of a donut: thick strokes on one circle, one per part. It holds no text, so it mirrors as a whole. ── */
-.ak-chart .arc { fill: none; stroke-width: var(--space-32); }
-.ak-chart > .ak-chart__ring { padding: 0; }
+.ak-chart .arc { fill: none; stroke-width: var(--space-32); r: calc(var(--chart-height) / 2 - var(--space-24)); } /* a percentage would grow with the width and leave the plot */
+.ak-chart > .ak-chart__ring, .ak-chart:dir(rtl) > .ak-chart__ring { padding: 0; }
 .ak-chart:dir(rtl) > .ak-chart__ring { transform: scaleX(-1); }
 @media (forced-colors: active) { /* the gaps between the dashes keep the parts apart; the legend and the table carry the values */
   .ak-chart .arc:is(.s1, .s2, .s3) { fill: none; stroke: CanvasText; }

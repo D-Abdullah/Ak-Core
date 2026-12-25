@@ -2,7 +2,7 @@
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:تفصيل السعر|Price breakdown}}</p>
-<div class="pv-narrow">
+<div class="pv-compare">
 <section class="ak-breakdown body-sm" aria-labelledby="{{id:a}}" data-ak-component="PriceBreakdown" data-ak-variant="default">
   <h3 class="heading-sm" id="{{id:a}}">{{t:ملخص المبلغ|Price summary}}</h3>
   <ul class="ak-breakdown__lines">
@@ -12,18 +12,16 @@
     <li class="ak-breakdown__line"><span>{{t:مراجعة ثانية|Second review}}</span><span class="ak-breakdown__amount"><bdi>{{money:300}}</bdi></span></li>
     <li class="ak-breakdown__line"><span>{{t:تصدير البيانات|Data export}}</span><span class="ak-breakdown__amount"><bdi>{{money:150}}</bdi></span></li>
       </ul></details></li>
-    <li class="ak-breakdown__line" data-kind="discount"><span>{{t:خصم العضوية|Member discount}}</span><span class="ak-breakdown__amount"><bdi>−{{money:90}}</bdi></span></li>
-    <li class="ak-breakdown__line"><span>{{t:الضريبة|Tax}}</span><span class="ak-breakdown__amount"><bdi>{{money:121.5}}</bdi></span></li>
+    <li class="ak-breakdown__line" data-kind="discount"><span>{{t:خصم العضوية|Member discount}}</span><span class="ak-breakdown__amount"><bdi>{{money:-90}}</bdi></span></li>
+    <li class="ak-breakdown__line"><span>{{t:الضريبة|Tax}}</span><span class="ak-breakdown__amount"><bdi>{{money:121.50}}</bdi></span></li>
     <li class="ak-breakdown__line"><span>{{t:رسوم المعالجة|Processing fee}}<span class="ak-breakdown__note caption">{{t:تُدفع مرة واحدة لكل طلب|Charged once per request}}</span></span><span class="ak-breakdown__amount"><bdi>{{money:18}}</bdi></span></li>
   </ul>
-  <p class="ak-breakdown__total heading-sm" role="status" aria-atomic="true"><span>{{t:الإجمالي|Total}}</span><span class="ak-breakdown__amount"><bdi>{{money:949.5}}</bdi></span></p>
+  <p class="ak-breakdown__total heading-sm" role="status" aria-atomic="true"><span>{{t:الإجمالي|Total}}</span><span class="ak-breakdown__amount"><bdi>{{money:949.50}}</bdi></span></p>
   <ul class="ak-breakdown__lines ak-breakdown__split">
     <li class="ak-breakdown__line"><span>{{t:تدفع الآن|You pay now}}</span><span class="ak-breakdown__amount"><bdi>{{money:300}}</bdi></span></li>
-    <li class="ak-breakdown__line"><span>{{t:تدفع لاحقًا|You pay later}}<span class="ak-breakdown__note caption">{{t:عند تسليم المراجعة|When the review is delivered}}</span></span><span class="ak-breakdown__amount"><bdi>{{money:649.5}}</bdi></span></li>
+    <li class="ak-breakdown__line"><span>{{t:تدفع لاحقًا|You pay later}}<span class="ak-breakdown__note caption">{{t:عند تسليم المراجعة|When the review is delivered}}</span></span><span class="ak-breakdown__amount"><bdi>{{money:649.50}}</bdi></span></li>
   </ul>
 </section>
-</div>
-<div class="pv-compare">
 <section class="ak-breakdown body-sm" aria-labelledby="{{id:b}}" data-ak-component="PriceBreakdown" data-ak-variant="changed">
   <h3 class="heading-sm" id="{{id:b}}">{{t:ملخص المبلغ|Price summary}}</h3>
   <ul class="ak-breakdown__lines">

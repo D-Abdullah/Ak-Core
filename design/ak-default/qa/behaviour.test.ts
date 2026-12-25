@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chartCases } from './charts-cases.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const at = process.argv.indexOf('--tree');
@@ -308,5 +309,8 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
         const width = () => p.evaluate(() => document.documentElement.scrollWidth); const before = await width(); await p.evaluate(() => document.documentElement.setAttribute('data-ak-pref-text', 'larger')); const after = await width();
         if (after > Math.max(320, before)) wide.push(`${name} ${dir} ${before} → ${after}`); } }
     check('T1.6', `320 px, largest text: none of the ${cards.length} cards gets wider, Arabic and English`, cards.length > 100 && !wide.length, wide); await p.close(); } }
+
+// ── T2.3: the chart adapter
+await chartCases(browser, check, DS);
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

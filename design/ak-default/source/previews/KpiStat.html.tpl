@@ -32,7 +32,7 @@
   </div>
   <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="error">
     <p class="ak-kpi__label label">{{t:متوسط وقت الرد|Average reply time}}</p>
-    <p class="ak-kpi__delta caption">{{icon:alert-octagon}}<span>{{t:تعذّر تحميل الرقم|The figure could not load}}</span></p>
+    <p class="ak-kpi__delta caption" data-state="error">{{icon:alert-octagon}}<span>{{t:تعذّر تحميل الرقم|The figure could not load}}</span></p>
     <button class="ak-btn" data-size="sm" data-variant="secondary">{{t:إعادة المحاولة|Try again}}</button>
   </div>
 </div>
