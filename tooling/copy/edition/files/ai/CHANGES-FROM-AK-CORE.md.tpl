@@ -4,3 +4,4 @@ Parts of this repository were copied from AK-Core (commit [[FILL: commit hash]],
 
 | Date | File or part | Change and why |
 |---|---|---|
+| [[FILL: date]] | `docs/15-plan/` | The one plan of the project, with its status, open questions and risks. The separate plan and state lists of AK-Core were not copied |
