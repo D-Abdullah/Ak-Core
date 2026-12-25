@@ -1,0 +1,58 @@
+<!-- @dsCard group="Foundations" height=720 subtitle="Text size, less motion and more contrast, kept in this browser; skip link" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preferences — AK Default 2.0.0-dev</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<a class="ak-skip-link ak-sr-only label" href="#preferences-ar-main">انتقل إلى المحتوى</a>
+<p class="pv-title overline">تفضيلات العرض</p>
+<div id="preferences-ar-main" tabindex="-1">
+<form class="ak-preferences" data-ak-preferences data-ak-component="Preferences" data-ak-msg-unsaved="لن يُحفظ هذا الاختيار لأن المتصفح يمنع التخزين." onsubmit="return false">
+  <fieldset class="ak-fieldset" role="radiogroup" disabled>
+    <legend class="label">حجم الخط</legend>
+    <label class="ak-check body-md"><input type="radio" name="preferences-ar-text" value="default" data-ak-pref="text" data-ak-msg-on="عاد الخط إلى حجمه المعتاد." checked><span>عادي</span></label>
+    <label class="ak-check body-md"><input type="radio" name="preferences-ar-text" value="large" data-ak-pref="text" data-ak-msg-on="صار الخط كبيرًا."><span>كبير</span></label>
+    <label class="ak-check body-md"><input type="radio" name="preferences-ar-text" value="larger" data-ak-pref="text" data-ak-msg-on="صار الخط بأكبر حجم."><span>أكبر</span></label>
+  </fieldset>
+  <fieldset class="ak-fieldset" disabled>
+    <legend class="label">الحركة والتباين</legend>
+    <label class="ak-check body-md"><input type="checkbox" value="reduce" data-ak-pref="motion" data-ak-msg-on="قلّلنا الحركة." data-ak-msg-off="عادت الحركة إلى المعتاد." data-ak-msg-device="ستبقى الحركة قليلة لأن جهازك يطلب ذلك."><span class="ak-check__text"><span>حركة أقل</span><span class="ak-check__hint caption">يظهر المحتوى دون انزلاق أو دوران</span></span></label>
+    <label class="ak-check body-md"><input type="checkbox" value="more" data-ak-pref="contrast" data-ak-msg-on="صار التباين أعلى." data-ak-msg-off="عاد التباين إلى المعتاد." data-ak-msg-device="سيبقى التباين عاليًا لأن جهازك يطلب ذلك."><span class="ak-check__text"><span>تباين أعلى</span><span class="ak-check__hint caption">ألوان أوضح وحدود أسمك</span></span></label>
+  </fieldset>
+  <p class="ak-preferences__note body-sm" role="status" data-ak-pref-status></p>
+  <noscript><p class="ak-preferences__note body-sm">تحتاج هذه الإعدادات إلى JavaScript. وتبقى إعدادات جهازك سارية.</p></noscript>
+  <p class="ak-preferences__note caption">يبقى اختيارك في هذا المتصفح فقط.</p>
+</form>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<a class="ak-skip-link ak-sr-only label" href="#preferences-en-main">Skip to content</a>
+<p class="pv-title overline">Display preferences</p>
+<div id="preferences-en-main" tabindex="-1">
+<form class="ak-preferences" data-ak-preferences data-ak-component="Preferences" data-ak-msg-unsaved="This browser blocks storage, so the choice is not saved." onsubmit="return false">
+  <fieldset class="ak-fieldset" role="radiogroup" disabled>
+    <legend class="label">Text size</legend>
+    <label class="ak-check body-md"><input type="radio" name="preferences-en-text" value="default" data-ak-pref="text" data-ak-msg-on="Text is back to the default size." checked><span>Default</span></label>
+    <label class="ak-check body-md"><input type="radio" name="preferences-en-text" value="large" data-ak-pref="text" data-ak-msg-on="Text is now large."><span>Large</span></label>
+    <label class="ak-check body-md"><input type="radio" name="preferences-en-text" value="larger" data-ak-pref="text" data-ak-msg-on="Text is now at the largest size."><span>Larger</span></label>
+  </fieldset>
+  <fieldset class="ak-fieldset" disabled>
+    <legend class="label">Motion and contrast</legend>
+    <label class="ak-check body-md"><input type="checkbox" value="reduce" data-ak-pref="motion" data-ak-msg-on="Motion is reduced." data-ak-msg-off="Motion is back to normal." data-ak-msg-device="Motion stays reduced because your device asks for it."><span class="ak-check__text"><span>Less motion</span><span class="ak-check__hint caption">Content appears without sliding or spinning</span></span></label>
+    <label class="ak-check body-md"><input type="checkbox" value="more" data-ak-pref="contrast" data-ak-msg-on="Contrast is higher." data-ak-msg-off="Contrast is back to normal." data-ak-msg-device="Contrast stays high because your device asks for it."><span class="ak-check__text"><span>More contrast</span><span class="ak-check__hint caption">Stronger colours and thicker borders</span></span></label>
+  </fieldset>
+  <p class="ak-preferences__note body-sm" role="status" data-ak-pref-status></p>
+  <noscript><p class="ak-preferences__note body-sm">These settings need JavaScript. Your device settings still apply.</p></noscript>
+  <p class="ak-preferences__note caption">Your choice stays in this browser only.</p>
+</form>
+</div>
+</section>
+</div>
+<script src="../../exports/web/ak-preferences.js"></script>
+</body>
+</html>
