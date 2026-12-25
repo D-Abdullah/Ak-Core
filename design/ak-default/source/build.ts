@@ -5,13 +5,14 @@ import { MEDIA_QUERY } from './media-grammar.ts';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as M from './model.ts';
-import { cssProblems, mapProblems, listProblems, fontProblems, fontFaces, familiesOf, type Truth } from './check-exports.ts';
+import { cssProblems, mapProblems, listProblems, fontProblems, familiesOf, type Truth } from './check-exports.ts';
+import { fontFaceCss, fontFileProblems, outsideRequests, type FontList } from './fonts.ts';
 import * as THEME_FILE from './tokens/theme.ts'; // read whole: model.ts names its exports one by one, so a new theme could be left out there
 import { RAMPS, isHC, isDark, readRgba, resolve, runContrast, runViz, runTiers, componentContrast, cssPairProblems, cardCss, focusRulesDraw, releaseStatusProblems, resolverProblems, mapValueProblem, themeCoverage, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT, bannedCopy, copyGate, drawsOutline, drawsShadow, shadowLayers, dtcgProblems, mapRowProblem, tsMember, tsKeyProblem, cardSources, inventoryProblems, versionProblems } from './checks.ts';
 import * as I from './icons.ts';
 import { INVENTORY, APPROVED_COMPONENTS } from './inventory.ts';
 import { DOCS, FC, FC_DEFAULT } from './docs.ts';
-import { CSS_ORDER } from './css/order.ts';
+import { BASE_FILES, CSS_ORDER } from './css/order.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = dirname(HERE);
@@ -24,7 +25,7 @@ const modeName = (m: string) => { const s = m.replace(/^hc\b/, 'high contrast').
 
 // ───────────────────────── component CSS: the files of source/css/, joined in the order of css/order.ts. The folder and the list must name the same files; checked before anything is written
 const CSS_PARTS = (() => {
-  const listed = CSS_ORDER.map(([f]) => f), there = readdirSync(join(HERE, 'css')).filter((f) => f !== 'order.ts');
+  const listed = CSS_ORDER.map(([f]) => f), there = readdirSync(join(HERE, 'css')).filter((f) => f !== 'order.ts' && !BASE_FILES.includes(f));
   const bad = [...listed.filter((f, i) => listed.indexOf(f) !== i).map((f) => `${f} is listed twice in css/order.ts`), ...listed.filter((f) => !there.includes(f)).map((f) => `${f} is listed in css/order.ts but does not exist`),
     ...there.filter((f) => !listed.includes(f)).map((f) => `${f} is not listed in css/order.ts`)];
   if (bad.length) { console.error(`BUILD FAILED (${bad.length})\n` + bad.map((b) => `source/css/${b}`).join('\n')); process.exit(1); }
@@ -182,20 +183,14 @@ ${IN_HC} { --border-width-control: ${M.BORDER.find((r) => r[0] === 'border-width
 @media (prefers-contrast: more) { :root:not([data-theme]) ${LIGHT_DARK} { --border-width-control: ${M.BORDER.find((r) => r[0] === 'border-width-control')![1]}; } }
 [data-theme="hc"], [data-theme="hc-dark"] { --border-width-control: var(--border-width-strong); }
 /* ── base ── */
-html { font-family: var(--font-text); color: var(--color-text-primary); background: var(--color-bg-canvas);
-  font-variant-numeric: lining-nums; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-:lang(ar) { line-height: var(--line-height-arabic); }
-:where(h1, h2, h3, h4, .display-2xl, .display-xl, .display-lg, [class^="heading-"]) { text-wrap: balance; }
-:where(p, li, dd, blockquote) { text-wrap: pretty; }
-/* two-tone focus: inner gap + outer ring; the transparent outline becomes visible in forced-colors */
+html { color: var(--color-text-primary); background: var(--color-bg-canvas); }
+${readFileSync(join(HERE, 'css', 'type.css'), 'utf8')}/* two-tone focus: inner gap + outer ring; the transparent outline becomes visible in forced-colors */
 :focus-visible, [data-ak-state="focus"] { outline: var(--border-width-focus) solid transparent; outline-offset: var(--focus-ring-offset);
   box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
 ::selection { background: var(--color-selection); color: var(--color-text-primary); }
 mark { background: var(--color-highlight); color: var(--color-text-primary); padding-inline: var(--space-2); border-radius: var(--radius-xs); }
 a { color: var(--color-text-link); text-decoration-line: underline; text-decoration-thickness: var(--border-width-hairline); text-underline-offset: var(--size-underline-offset); }
 a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--border-width-strong); }
-.overline { text-transform: uppercase; }
-.ak-num { font-variant-numeric: tabular-nums lining-nums; }
 .ak-ltr { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
 .ak-ltr-wrap { direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
 .ak-rule { border: 0; border-block-start: var(--border-width-hairline) solid var(--color-border-default); margin: 0; }
@@ -219,7 +214,11 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 ${arRules.join('\n')}
 ${fluidRules.join('\n')}
 `;
-const FONT_URL = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap';
+// The @font-face rules come from exports/fonts/fonts.json (source/fonts.ts): products find the folder at /assets/fonts/, the cards beside them
+const FONT_DIR = join(OUT, 'exports', 'fonts'), FONT_LIST: FontList = JSON.parse(out('exports/fonts/fonts.json'));
+const STACKS = { ...M.FAMILIES_CSS, ...Object.fromEntries(Object.entries(M.DISPLAY_STACKS).map(([k, v]) => [`display (${k})`, v])) }, TEXT_FACES = [...familiesOf(M.FAMILIES_CSS.text), ...familiesOf(M.FAMILIES_CSS.mono)];
+const fontRules = (base: string) => fontFaceCss(FONT_LIST, base, FONT_LIST.families.map((f) => f.family).filter((f) => !TEXT_FACES.includes(f)), M.SIZE_ADJUST, M.FALLBACKS);
+lintFails.push(...fontFileProblems(FONT_DIR, FONT_LIST), ...fontProblems(STACKS, M.FONT_SETS, FONT_LIST));
 // ───────────────────────── Batch 1: component CSS, demo brand, previews, READMEs, icons
 // Breakpoints in @media come from the bp-* tokens (custom properties cannot be used in media queries): {bp-md} = 768px, {bp-md-down} = 767px
 const BP: Record<string, number> = Object.fromEntries(M.LAYOUT.filter((r) => r[0].startsWith('bp-')).map(([k, v]) => [k, parseFloat(v)]));
@@ -325,8 +324,8 @@ export function formatDate(d: Date, lang: Lang, timeZone = 'UTC'): string {
 export const formatDateTime = (d: Date, lang: Lang, timeZone?: string) => \`\${formatDate(d, lang, timeZone)}\${lang === 'ar' ? '، ' : ', '}\${formatTime(d, lang, timeZone)}\`;
 `);
 w('exports/ak-components.css', `/* AK Default ${M.VERSION} — reference component CSS (tokens only). Load after exports/ak-default.css. Generated from source/components.css. */\n@layer ak.components {\n${COMP_CSS}}\n`);
-w('components/bundle.css', `/* AK Default ${M.VERSION} — design-system previews only. Google-hosted fonts are allowed HERE (DS previews);
-   products self-host (exports/fonts/). Generated by source/build.ts. */\n@import url("${FONT_URL}");\n@layer ak.tokens, ak.base, ak.components, ak.preview;\n@layer ak.base {\n${BASE}}\n@layer ak.components {\n${COMP_CSS}}\n@layer ak.preview {\n${PV_CSS}}\n${DEMO_CSS}`);
+w('components/bundle.css', `/* AK Default ${M.VERSION} — design-system previews only, with the shipped fonts of exports/fonts/. Generated by source/build.ts. */
+@layer ak.tokens, ak.base, ak.components, ak.preview;\n${fontRules('../exports/fonts/')}\n@layer ak.base {\n${BASE}}\n@layer ak.components {\n${COMP_CSS}}\n@layer ak.preview {\n${PV_CSS}}\n${DEMO_CSS}`);
 
 // previews: source/previews/<Name>.html.tpl → components/<Name>/preview.html
 const ICON_FAILS: string[] = [];
@@ -592,18 +591,8 @@ ${typeClasses.map((c) => `@layer ak.base { ${c} }`).join('\n')}
 `);
 
 // ───────────────────────── fonts (self-host contract)
-const AR = 'U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F';
-const LA = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F, U+20AC, U+2122, U+2212';
-const face = (fam: string, file: string, wt: string, range: string, disp = 'swap') => `@font-face { font-family: "${fam}"; src: url("/assets/fonts/${file}.woff2") format("woff2"); font-weight: ${wt}; font-style: normal; font-display: ${disp}; unicode-range: ${range}; }`;
-const faces: string[] = [];
-// The faces of FONT_SETS.web, stack by stack (display last), each stack by weight (2.0, T0.9; F7). The first family of a stack is the Latin face, any other the Arabic one
-{ const web = fontFaces(M.FONT_SETS.web), done = new Set<string>(), stacks = Object.entries(M.FAMILIES_CSS).sort(([a], [b]) => +(a === 'display') - +(b === 'display'));
-  for (const [stack, css] of stacks) { const fams = familiesOf(css), own = web.filter((f) => fams.includes(f.family) && !done.has(f.family)); own.forEach((f) => done.add(f.family));
-    for (const { f, wt } of own.flatMap((f) => f.weights.map((wt) => ({ f, wt }))).sort((a, b) => parseInt(a.wt) - parseInt(b.wt))) { const latin = f.family === fams[0];
-      faces.push(face(f.family, `${f.family.toLowerCase().replaceAll(' ', '-')}-${latin ? 'latin' : 'arabic'}-${f.axes.length ? f.axes.join('-') : wt}`, wt, latin ? LA : AR, stack === 'display' ? 'optional' : 'swap')); } } }
-w('exports/fonts/font-face.css', `/* AK Default ${M.VERSION} — self-hosted @font-face template (products). Files: subset WOFF2 under /assets/fonts/.
-   Web loads all faces; Admin/APP drop Fraunces and Amiri (exports/fonts/README.md). Text faces: swap; display faces: optional. */\n${faces.join('\n')}\n`);
-lintFails.push(...fontProblems(M.FAMILIES_CSS, M.FONT_SETS, out('exports/fonts/font-face.css'), FONT_URL));
+w('exports/fonts/font-face.css', `/* AK Default ${M.VERSION} — @font-face rules for products. Copy the folder exports/fonts/ to /assets/fonts/ and load this file before exports/ak-default.css.
+   Web uses every face; Admin and APP use neither Fraunces nor Amiri (exports/fonts/README.md). Generated from fonts.json by source/build.ts; never edit by hand. */\n${fontRules('/assets/fonts/')}\n`);
 
 // ───────────────────────── DTCG 2025.10
 const NESTED: string[] = []; // DTCG tokens that sit under another token: always a build failure (1.0.0: size.sidebar renamed to size.sidebar.expanded, allowlist removed)
@@ -871,13 +860,18 @@ const unusedTokens: { name: string; reason: string }[] = []; const unusedFails: 
 // Allowed only in history: governance/ (changelog, migration notes, history) and source/templates/gov.md.tpl. No allowlist of hits.
 const domainFails: string[] = [];
 { const walk = (d: string, base = OUT): string[] => readdirSync(join(base, d), { withFileTypes: true }).filter((e) => e.name !== 'node_modules').flatMap((e) => e.isDirectory() ? walk(join(d, e.name), base) : [join(d, e.name)]);
-  const files = [...walk('components').filter((f) => /(preview\.html|README\.md)$/.test(f)), ...walk('foundations'), ...walk('exports').filter((f) => /\.(txt|ts|json|css|csv|md)$/.test(f)),
+  const files = [...walk('components').filter((f) => /(preview\.html|README\.md)$/.test(f)), ...walk('foundations'), ...walk('exports').filter((f) => /\.(txt|ts|json|css|csv|md)$/.test(f) && !f.startsWith(join('exports', 'fonts', 'licenses'))), // a licence text is not ours to word
+   
     ...readdirSync(join(HERE, 'previews')).map((f) => join('source', 'previews', f)), ...readdirSync(join(HERE, 'templates')).filter((f) => f !== 'gov.md.tpl').map((f) => join('source', 'templates', f)), 'README.md',
     'design-system.json', ...walk(join('qa', 'aria')), ...walk('platforms').filter((f) => !/package-lock\.json$/.test(f))];
   const strip = (s: string) => s.replace(/<style>[\s\S]*?<\/style>/g, (m) => m.replace(/[^\n]/g, ' '));
   for (const f of files) domainFails.push(...domainTermHits(f, strip(readFileSync(join(OUT, f), 'utf8'))));
   const CLAUDEAI = join(OUT, '..', '..', 'tooling', 'claude', 'claudeai'); // outside this folder: scanned when the repository is present (not in a bare copy)
   if (existsSync(CLAUDEAI)) for (const f of walk('.', CLAUDEAI)) domainFails.push(...domainTermHits(join('tooling', 'claude', 'claudeai', f), readFileSync(join(CLAUDEAI, f), 'utf8'))); }
+
+// ───────────────────────── no page and no style sheet asks another server for anything (2.0, T1.1; ADR-0022), not even in a comment
+{ const files = [...readdirSync(OUT, { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/')).filter((f) => /^(components|exports|foundations|source|platforms)\/.*\.(css|html|tpl|md|json|ts|tsx|txt)$/.test(f) && !/(^|\/)node_modules\/|package-lock\.json$|^source\/templates\/gov/.test(f)), 'tokens.css', 'README.md'];
+  if (files.length < 100) lintFails.push(`only ${files.length} files were read for requests to another server`); for (const f of files) lintFails.push(...outsideRequests(f, out(f))); }
 
 // ───────────────────────── report + gate
 // A DTCG token never has children (DTCG 2025.10): no allowlist (round 2, D-10, Codex P1-01).

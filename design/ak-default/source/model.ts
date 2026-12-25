@@ -6,5 +6,5 @@ export { BRAND, type Brand, DEMO_BRAND, DEMO_RADIUS } from './tokens/theme.ts';
 export { type Prim, buildRamps, PRIMS, ALPHA, inkOf, SHADOW_INK_LIGHT, scrimLight, type Sem, SEM, COMP } from './tokens/color.ts';
 export { VIZ } from './tokens/chart.ts';
 export { SPACE_SCALE, SPACE_SEM, type Row, RADIUS, type ShadowRow, buildShadows, SHADOW, SIZE, BORDER, OPACITY, BLUR, ZINDEX, LAYOUT, SECTION_SPACE, DENSITY } from './tokens/space.ts';
-export { TEXT, FAMILIES_CSS, type TypeRow, TYPE, clamp, FONT_SETS } from './tokens/type.ts';
+export { TEXT, FAMILIES_CSS, DISPLAY_STACKS, type TypeRow, TYPE, clamp, FONT_SETS, SIZE_ADJUST, FALLBACKS } from './tokens/type.ts';
 export { DURATION, EASING, SPRINGS } from './tokens/motion.ts';

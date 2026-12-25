@@ -27,6 +27,9 @@
   td.n { text-align: end; white-space: nowrap; } /* a price is one unit: the currency sign stays with its number */
   td + td, th + th { padding-inline-start: var(--space-inline-md); }
 .ts-end { text-align: end; }
+  /* the brand slot brand.typeface.display: the other display stack, given to one area as a product gives it to the whole page */
+  .ts-classical { --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif; }
+  .ts-light { font-weight: var(--font-weight-regular); }
 </style>
 </head>
 <body>
@@ -62,6 +65,19 @@
     </section>
   </div>
 
+  <div class="pair">
+    <section class="col" dir="rtl" lang="ar" data-ak-component="TypeSpecimen" data-ak-variant="display-faces">
+      <p class="overline"><span class="ak-marker">03</span> — خط العناوين العربية</p>
+      <div class="row"><h2 class="display-lg">تابع طلبك من البداية إلى التسليم</h2><p class="body-sm sec">الخط الافتراضي لصفحات المنتجات: <bdi lang="en">IBM Plex Sans Arabic</bdi>.</p></div>
+      <div class="row ts-classical"><h2 class="display-lg">تابع طلبك من البداية إلى التسليم</h2><p class="display-lg ts-light">لكل صفحة إيقاعها، ولكل كلمة وزنها</p><p class="body-sm sec">البديل لصفحات القراءة والمقالات: <bdi lang="en">Amiri</bdi>، بوزنيه العريض والعادي.</p></div>
+    </section>
+    <section class="col" dir="ltr" lang="en" data-ak-component="TypeSpecimen" data-ak-variant="display-faces">
+      <p class="overline"><span class="ak-marker">03</span> — Headline faces</p>
+      <div class="row"><h2 class="display-lg">Follow your request from start to delivery</h2><p class="body-sm sec">Latin headlines use Fraunces with either Arabic face.</p></div>
+      <div class="row"><p class="body-md">Arabic headlines use IBM Plex Sans Arabic. A brand that publishes long reads can switch to Amiri with one value, <code class="mono-md">--font-display</code>. Sizes, weights and line heights stay the same.</p></div>
+    </section>
+  </div>
+
   <div class="modes">
     <section class="mode" data-theme="light" lang="ar" dir="rtl"><p class="overline">فاتح · Light</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
     <section class="mode" data-theme="dark" lang="ar" dir="rtl"><p class="overline">داكن · Dark</p><h3 class="heading-md">نظرة عامة على الطلبات</h3><p class="body-sm sec">نص ثانوي على السطح.</p><p class="caption muted">آخر تحديث منذ دقيقتين</p><a href="#" class="ak-link body-sm" data-standalone>عرض التفاصيل</a></section>
@@ -77,19 +93,19 @@
 </div>
 <script>
   const styles = [
-    ['display-2xl', 'ثقة هادئة', 'Quiet confidence', 'Fraunces / Amiri'],
-    ['display-xl', 'دقة في كل تفصيلة', 'Precision in every detail', 'Fraunces / Amiri'],
-    ['display-lg', 'مساحة تتنفس', 'Space that breathes', 'Fraunces / Amiri'],
-    ['heading-xl', 'لوحة الطلبات', 'Requests dashboard', 'Plex Sans / Plex Sans Arabic 600'],
-    ['heading-lg', 'المهام القادمة', 'Upcoming tasks', '600'],
-    ['heading-md', 'تفاصيل الدفع', 'Payment details', '600'],
-    ['heading-sm', 'سجل النشاط', 'Activity log', '600'],
-    ['body-lg', 'نصمم كل حالة: الافتراضية والتمرير والتركيز والتحميل والفراغ والخطأ، حتى لا يواجه المستخدم شاشة لم يفكر فيها أحد.', 'We design every state — default, hover, focus, loading, empty, error — so nobody meets a screen no one thought about.', '400'],
-    ['body-md', 'أدخل رقم هاتفك وسنرسل رمز تحقق مكوّنًا من ستة أرقام خلال دقيقة.', 'Enter your phone number and we will send a six-digit code within a minute.', '400'],
-    ['body-sm', 'تم حفظ التغييرات تلقائيًا. يمكنك التراجع خلال 30 ثانية.', 'Changes saved automatically. You can undo for 30 seconds.', '400'],
-    ['caption', 'آخر تحديث 4 ديسمبر 2026', 'Updated 4 Dec 2026, 2:05 PM', '400'],
-    ['label', 'البريد الإلكتروني', 'Email address', '500'],
-    ['overline', '01 — المبادئ', '01 — Principles', '600'],
+    ['display-2xl', 'ثقة هادئة', 'Quiet confidence', 'Fraunces / Plex Sans Arabic'],
+    ['display-xl', 'دقة في كل تفصيلة', 'Precision in every detail', 'Fraunces / Plex Sans Arabic'],
+    ['display-lg', 'مساحة تتنفس', 'Space that breathes', 'Fraunces / Plex Sans Arabic'],
+    ['heading-xl', 'لوحة الطلبات', 'Requests dashboard', 'Plex Sans / Plex Sans Arabic'],
+    ['heading-lg', 'المهام القادمة', 'Upcoming tasks', ''],
+    ['heading-md', 'تفاصيل الدفع', 'Payment details', ''],
+    ['heading-sm', 'سجل النشاط', 'Activity log', ''],
+    ['body-lg', 'نصمم كل حالة: الافتراضية والتمرير والتركيز والتحميل والفراغ والخطأ، حتى لا يواجه المستخدم شاشة لم يفكر فيها أحد.', 'We design every state — default, hover, focus, loading, empty, error — so nobody meets a screen no one thought about.', ''],
+    ['body-md', 'أدخل رقم هاتفك وسنرسل رمز تحقق مكوّنًا من ستة أرقام خلال دقيقة.', 'Enter your phone number and we will send a six-digit code within a minute.', ''],
+    ['body-sm', 'تم حفظ التغييرات تلقائيًا. يمكنك التراجع خلال 30 ثانية.', 'Changes saved automatically. You can undo for 30 seconds.', ''],
+    ['caption', 'آخر تحديث 4 ديسمبر 2026', 'Updated 4 Dec 2026, 2:05 PM', ''],
+    ['label', 'البريد الإلكتروني', 'Email address', ''],
+    ['overline', '01 — المبادئ', '01 — Principles', ''],
     ['mono-md', 'INV-2026-000481', 'INV-2026-000481', 'Plex Mono'],
   ];
   const tag = n => n.startsWith('display') ? 'h2' : n.startsWith('heading') ? 'h3' : 'p';
@@ -108,7 +124,7 @@
       r.appendChild(el); r.appendChild(m); s.appendChild(r);
       requestAnimationFrame(() => {
         const cs = getComputedStyle(el);
-        m.textContent = st[0] + (lang === 'ar' ? ' (:lang(ar))' : '') + ' · ' + cs.fontSize + ' / ' + (parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)).toFixed(2) + ' · ' + cs.fontWeight + ' · ' + st[3];
+        m.textContent = st[0] + (lang === 'ar' ? ' (:lang(ar))' : '') + ' · ' + cs.fontSize + ' / ' + (parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)).toFixed(2) + ' · ' + cs.fontWeight + (st[3] && ' · ' + st[3]);
       });
     });
     return s;

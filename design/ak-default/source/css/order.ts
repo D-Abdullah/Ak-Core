@@ -3,6 +3,8 @@
 // To add a file: create <name>.css here and add one line at its place in the cascade. A new file that only adds classes of its own goes before the first base-fixes line,
 // so that the shared layers (forced colours, touch targets, print) still win. Families without a file yet: account, system, preferences.
 export type Family = 'base' | 'layout' | 'motion' | 'buttons' | 'forms' | 'navigation' | 'overlays' | 'shell' | 'data' | 'content' | 'page-home' | 'public' | 'account' | 'work' | 'system' | 'preferences';
+/** Files of the base layer (ak.base), not of the component layer: build.ts puts each one at its place in BASE, where a component rule still wins over it. */
+export const BASE_FILES: readonly string[] = ['type.css'];
 export const CSS_ORDER: readonly (readonly [file: string, family: Family])[] = [
   ['base.css', 'base'],
   ['buttons.css', 'buttons'],
