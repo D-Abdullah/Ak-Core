@@ -111,8 +111,8 @@ export function summary(line) {
   if (line.detail) fields.push(`detail=${line.detail}`);
   if (line.steps?.length) fields.push(`steps=${line.steps.join(' > ')}`);
   // A device and a page say their own name, so their lines are marked as their word only.
-  const claimed = line.service === 'web' || String(line.service).startsWith('device') ? '*' : ' ';
-  return clean(`${String(line.service).padEnd(10)}${claimed} ${line.level.padEnd(5)} ${line.event.padEnd(20)} ${fields.join(' ')}`).slice(0, 600);
+  const claimed = line.service === 'web' || line.service === 'device-sim' ? '*' : ' ';
+  return clean(`${String(line.service).padEnd(14)}${claimed} ${line.level.padEnd(5)} ${line.event.padEnd(20)} ${fields.join(' ')}`).slice(0, 600);
 }
 
 /** Where an error was thrown: the first frames of its stack. */

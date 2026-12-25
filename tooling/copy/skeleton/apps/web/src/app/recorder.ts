@@ -94,6 +94,8 @@ export class Recorder implements ErrorHandler {
 
   /** Called for every call of the API, whatever its outcome. `status` is 0 when no answer came. */
   call(method: 'GET' | 'POST', path: string, status: number, ms: number, traceId: string, usable: boolean): void {
+    // A query holds search words; a path with a query would also be refused as a whole.
+    path = path.split('?')[0]!;
     this.lastCall = { traceId, at: Date.now() };
     this.step(`api ${method} /${path} ${status}`);
     // A refused form is not a failed call: the form reports it itself.
