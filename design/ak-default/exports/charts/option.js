@@ -8,36 +8,6 @@ export const CHART_TYPES = ['bar', 'line', 'area', 'donut', 'sparkline'];
 const SYMBOLS = ['circle', 'rect', 'triangle', 'diamond'];
 const DASHES = ['solid', [6, 4], [2, 3], [10, 4, 2, 4]];
 
-// What a cell may hold. A chart must never show another amount than the table, so this is a closed list and everything else is refused:
-//   cell      = [sign] [unit] [sign] number [unit], with at most one sign and one unit; a dash alone or nothing is "no value"
-//   sign      = "+", "-" or the minus sign U+2212
-//   unit      = a percent sign, a currency sign, an ISO 4217 code, or a common Arabic currency name or short form
-//   number    = digits, or groups: 1 to 3 digits (not starting with 0) and then groups of exactly 3, all split by "," or "٬" or a space;
-//               then optionally "." or "٫" and more digits. So "12,50", "0,500", "1.2.3" and "1e3" are refused.
-// Digits may be 0-9, Arabic-Indic or Persian. Direction marks carry no value and are dropped, except between two digits.
-// More than 15 significant digits are refused too, because a JavaScript number would change them.
-const UNIT = String.raw`(?:(?:US|CA|AU|NZ|HK|SG|MX|NT|A|R)\$|\p{Sc}|[%٪]|[A-Z]{3}|[دجلر]\.[ء-ي]\.?|ريال|درهم|دينار)`;
-const CELL = new RegExp(String.raw`^([-+−]?)\s*(${UNIT})?\s*([-+−]?)\s*(\d[\d\s,.٫٬]*?)\s*(${UNIT})?$`, 'u');
-const NUMBER = /^(\d+|[1-9]\d{0,2}([,٬]|\s)\d{3}(?:\2\d{3})*)(?:[.٫](\d+))?$/;
-const MARKS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g;
-let codes;
-
-/** The number that a table cell says, as { value, decimals }. value is null for "no value"; the result is null when the text cannot be read for certain. */
-export function readNumber(text) {
-  const clean = String(text).replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15)
-    .replace(MARKS, (marks, at, all) => (/\d/.test(all[at - 1] ?? '') && /\d/.test(all[at + marks.length] ?? '') ? marks : '')).trim();
-  if (/^[-−‐-―]?$/.test(clean)) return { value: null, decimals: 0 };
-  const [, sign, unit, sign2, number, unit2] = CELL.exec(clean) ?? [];
-  const [, whole, group, fraction = ''] = NUMBER.exec(number ?? '') ?? [];
-  if (whole === undefined || (sign && sign2) || (unit && unit2)) return null;
-  const code = [unit, unit2].find((u) => /^[A-Z]{3}$/.test(u));
-  codes ??= new Set([...Intl.supportedValuesOf('currency'), 'XXX']);
-  const digits = group ? whole.split(group).join('') : whole;
-  if ((code && !codes.has(code)) || (digits + fraction).replace(/^0+|0+$/g, '').length > 15) return null;
-  const size = Number(`${digits}.${fraction}`);
-  return { value: /[-−]/.test(sign + sign2) && size ? -size : size, decimals: Math.min(fraction.length, 20) };
-}
-
 const missing = (n) => n === null || n === undefined || Number.isNaN(n);
 // A name from the data as one line of text.
 const oneLine = (name) => String(name ?? '').replace(/\s+/g, ' ').trim();
