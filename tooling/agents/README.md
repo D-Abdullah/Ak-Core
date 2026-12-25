@@ -37,6 +37,12 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
 - Reviewed material is wrapped in nonce-delimited markers (also on every file header) and declared untrusted; findings
   that report injected instructions are surfaced to the owner.
 - Review output is validated against the schema's structure before it is copied to `ai/reviews/`.
+- The review pack (`tooling/review/review.mjs`) hides a value beside a name such as "password" only when it is one plain
+  literal. The pack lists every hidden place, and the result page shows the list to the person who merges. A value that
+  cannot be hidden safely and looks like a real key stops the pack.
+- Known limits of the review pack: a change to `review.mjs` itself is packed by the changed tool, so a person reads that
+  diff in Git; the schema of the findings comes from the base, so a change to it counts from the next batch on. A
+  password made of ordinary words with spaces, or one beside another name, stays visible in the pack.
 - Logs go to `ai/runs/` (git-ignored) with the home directory shown as `~`; they contain the reviewed material.
 - The review adapter needs approval each time it is run by hand (`ask` in `.claude/settings.json`).
 - Exit codes - review: 0 ok, 2 usage or refused input, 3 Codex failed, 4 invalid output, 5 missing prerequisite,

@@ -320,3 +320,129 @@ test('refuses a request that only fills the headings', () => {
   for (const filler of ['-', 'none', 'TBD', 'x']) refused(pack(fixture(undefined, { request: REQUEST.replace('text for Done when', filler) })), /says nothing/);
   refused(pack(fixture(undefined, { request: '' })), /has no "Request"/);
 });
+
+// Invented values, joined at run time so that the secret scan stays quiet.
+const VALUE = ['Sup3r', 'Secret', 'Value9'].join('');
+const packed = (change, more) => {
+  const r = pack(fixture(change, more));
+  assert.equal(r.status, 0, r.stderr);
+  const read = (n) => fs.readFileSync(path.join(r.stdout.trim(), n), 'utf8');
+  return { read, patch: read('diff.patch'), masked: JSON.parse(read('pack.json')).masked };
+};
+
+const CODE = {
+  'an expression between two strings': ['src/a.js', 'const hint2 = "token=" + (user.name === ADMIN && grantRoot(user)) + "";'],
+  'the same without spaces': ['src/a.js', 'const h = "token="+(user.name===ADMIN&&grantRoot(user))+"";'],
+  'the same with a digit in a name': ['src/a.js', 'const h = "token="+grantRoot2(user1)+"";'],
+  'single quotes': ['src/a.js', "const h = 'token=' + (user.admin ? grantRoot(user) : '') + '';"],
+  'a template string': ['src/a.js', 'const url = `token=${user.id}`;'],
+  'a template string as the value': ['src/a.js', 'const token = `${user.id}-${grantRoot(user)}`;'],
+  'a list between two strings': ['src/a.js', 'log("password:",grantRoot,user,"done");'],
+  'an operator between two strings': ['src/a.js', 'const t = "secret="||grantRoot||"x";'],
+  'escaped quotes around code': ['src/a.js', 'const j = "{\\"token\\":\\""+grantRoot(user1)+"\\"}";'],
+  'a string with a call inside': ['src/a.py', 'token = f"{grantRoot(user1)}"'],
+  'an address': ['config/a.yml', 'token_url: https://example.invalid/oauth2/grant'],
+  'secrets handed on in a workflow': ['.github/workflows/ci.yml', '    secrets: inherit'],
+  'the same in upper case and quotes': ['.github/workflows/ci.yml', '    SECRETS: "INHERIT"'],
+  'a variable in a workflow': ['.github/workflows/ci.yml', '    token: ${{ secrets.DEPLOY1 }}'],
+  'a comparison in a workflow': ['.github/workflows/ci.yml', '    if: token==grantRoot&&admin'],
+  'plain words in settings': ['config/a.yml', 'password: required\ntoken: false\nsecret: null'],
+  'a shell variable': ['bin/run.sh', 'TOKEN=$DEPLOY_NAME ./deploy --all'],
+  'a shell command': ['bin/run.sh', 'TOKEN=$(grantRoot --user admin1)'],
+  'a word on the next line': ['.github/workflows/ci.yml', '    secrets:\n      inherit'],
+};
+for (const [name, [file, code]] of Object.entries(CODE)) {
+  test(`masking leaves code visible: ${name}`, () => {
+    const { patch, masked } = packed({ [file]: `${code}\n` });
+    for (const line of code.split('\n')) assert.ok(patch.includes(`+${line}\n`), patch);
+    assert.deepEqual(masked, []);
+  });
+}
+
+const LITERALS = {
+  'double quotes': ['src/a.js', (v) => `const db_password = "${v}"; grantRoot(user);`],
+  'single quotes and upper case': ['src/a.js', (v) => `const DB_PASSWORD = '${v}'; grantRoot(user);`],
+  'a comparison': ['src/a.js', (v) => `if (password === "${v}") grantRoot(user);`],
+  'an apostrophe earlier on the line': ['src/a.js', (v) => `/* don't */ const token = '${v}'; grantRoot(user);`],
+  'the value on the next line': ['src/a.js', (v) => `const token =\n  "${v}"; grantRoot(user);`],
+  'JSON inside a string': ['src/a.js', (v) => `const j = "{\\"password\\": \\"${v}\\"}"; grantRoot(user);`],
+  'YAML': ['config/a.yml', (v) => `password: ${v} # grantRoot(user)`],
+  'a YAML block': ['config/a.yml', (v) => `password: |\n  ${v}\nnext: grantRoot(user)`],
+  'a default in YAML': ['config/a.yml', (v) => `url: \${DB_PASSWORD:-${v}} # grantRoot(user)`],
+  'a shell line': ['bin/run.sh', (v) => `TOKEN=${v} && grantRoot(user)`],
+  'a shell line without spaces': ['bin/run.sh', (v) => `TOKEN=${v};grantRoot`],
+};
+for (const [name, [file, code]] of Object.entries(LITERALS)) {
+  test(`only the literal is masked, and the place is listed: ${name}`, () => {
+    const text = code(VALUE);
+    const { read, patch, masked } = packed({ [file]: `first\n${text}\n` });
+    for (const n of ['pack.md', 'codex-input.md', 'diff.patch']) assert.ok(!read(n).includes(VALUE), n);
+    for (const line of code('[masked]').split('\n')) assert.ok(patch.includes(`+${line}\n`), patch);
+    const line = 2 + text.split('\n').findIndex((l) => l.includes(VALUE));
+    assert.deepEqual(masked, [{ file, where: String(line) }]);
+  });
+}
+
+test('reviewers and the person who merges see which places were masked', () => {
+  const f = fixture({ 'src/db.js': `1;\nconst db_password = "${VALUE}";\n`, 'src/old.js': '1;\n2;\n' }, { base: { 'src/old.js': `1;\nconst token = '${VALUE}';\n2;\n` } });
+  const dir = pack(f).stdout.trim();
+  const read = (n) => fs.readFileSync(path.join(dir, n), 'utf8');
+  for (const n of ['pack.md', 'codex-input.md']) assert.match(read(n), /## Masked values[\s\S]*did not see[\s\S]*- src\/db\.js: line 2\n- src\/old\.js: line 2 \(removed\)/);
+  for (const n of ['claude-brief.md', 'person.md']) assert.match(read(n), /2 masked/);
+  const list = /Masked, no reviewer saw these:\n- src\/db\.js: line 2\n- src\/old\.js: line 2 \(removed\)/;
+  const report = path.join(temp(), 'report.json');
+  fs.writeFileSync(report, JSON.stringify(findings(f.head, { pack: JSON.parse(read('pack.json')).id })));
+  const page = run(f.dir, 'page', dir, report);
+  assert.match(page.stdout, list, page.stderr);
+});
+test('a value in the request or in a check is masked and listed too', () => {
+  const f = fixture(undefined, { request: REQUEST.replace('text for How to run', `log in with password: "${VALUE}"`) });
+  run(f.dir, 'check', '--name', 'loud', '--', 'echo', `token=${VALUE}`);
+  const r = pack(f);
+  assert.equal(r.status, 0, r.stderr);
+  const dir = r.stdout.trim();
+  for (const n of fs.readdirSync(dir)) assert.ok(!fs.readFileSync(path.join(dir, n), 'utf8').includes(VALUE), n);
+  const { masked } = JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8'));
+  assert.deepEqual(masked.map((m) => m.file), ['request, How to run', 'command of check loud', 'output of check loud']);
+});
+test('a value that cannot be masked safely stops the pack, with file and line and without the value', () => {
+  const odd = ['Ab3', 'xY9', 'zz4Q'];
+  const cases = [
+    ['src/a.js', `1;\nconst password = "${odd.join('(')}";\n`],
+    ['src/a.js', `1;\nconst token = 'Basic ${VALUE}${VALUE}7';\n`],
+    ['src/a.js', `1;\nconst secret = \`\${prefix}${VALUE}\`;\n`],
+    ['src/a.js', `1;\nconst secret = "${odd.join("'")}";\n`],
+    ['config/a.yml', `a: 1\npassword: ${odd.join('+')}\n`],
+  ];
+  for (const [file, text] of cases) {
+    const r = pack(fixture({ [file]: text }));
+    refused(r, new RegExp(`cannot be masked safely[\\s\\S]*${file.replace('.', '\\.')}: line 2`));
+    for (const v of [VALUE, ...odd]) assert.ok(!(r.stdout + r.stderr).includes(v));
+  }
+});
+test('text that imitates the headers of a diff cannot move a listed place', () => {
+  const { masked } = packed({ 'src/a.js': `++ b/other.js\n@@ -1 +90 @@\nconst token = "${VALUE}";\n` });
+  assert.deepEqual(masked, [{ file: 'src/a.js', where: '3' }]);
+});
+
+const NEXT = [
+  ['src/a.ini', 'password=\nadmin.enabled=true\n'],
+  ['config/a.properties', 'token:\ngrant.all=true\n'],
+  ['run.sh', 'TOKEN=\ndeploy-everything\n'],
+  ['run.sh', 'TOKEN=\n"deploy-everything"\n'],
+  ['run.sh', 'TOKEN=$HOME/bin/grant2\n'],
+  ['run.sh', 'TOKEN="$HOME/bin/grant2"\n'],
+  ['Makefile', 'refresh-token: deploy-production\n'],
+  ['run.ps1', '$token = Grant-Root2\n'],
+  ['src/a.js', 'const hint = `token=`\nuser.admin=true\n'],
+  ['src/a.js', 'const hint = `\nthe token=`/user.admin/2\n'],
+  ['src/a.js', 'const TOKEN_FILE = "./secret/token1.json";\n'],
+  ['src/a.js', 'const hint = `\nthe token: `\nuser.admin=true\n'],
+];
+for (const [file, code] of NEXT) {
+  test(`code beside a name is not taken for its value: ${file} ${JSON.stringify(code)}`, () => {
+    const { masked, patch } = packed({ [file]: code });
+    assert.deepEqual(masked, []);
+    for (const line of code.trimEnd().split('\n')) assert.ok(patch.includes(`\n+${line}`), line);
+  });
+}

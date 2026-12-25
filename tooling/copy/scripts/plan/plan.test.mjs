@@ -743,3 +743,186 @@ describe('the start prompt of a draft', () => {
     assert.equal(r.status, 2, r.stdout);
   });
 });
+
+const SKILL = path.resolve(HERE, '../../../claude/project/skills/ak-plan/plan.mjs');
+const hook = (plan) => spawnSync(process.execPath, [SKILL, 'hook'], { encoding: 'utf8', input: JSON.stringify({ tool_input: { plan } }) });
+/** The sample draft with a text above its first round. */
+const above = (text) => SAMPLE.replace('## Round R1', () => `${text}\n\n## Round R1`);
+const TABLE = '| ID | Question | Answer | Decided |\n|---|---|---|---|';
+const OPEN = {
+  'the row that passed before': `${TABLE}\n| Q1 | Who pays for a lost tool? | open | TBC |`,
+  'the same without a header': '| Q1 | Who pays for a lost tool? | open | later |',
+  'another word order': '| ID | Status | Question |\n|---|---|---|\n| Q1 | open | Who pays for a lost tool? |',
+  'another word order without a header': '| Q1 | open | Who pays for a lost tool? |',
+  'a second table': `## Questions\n${TABLE}\n| Q1 | Who pays? | the member | a fee |\n\nMore:\n\n${TABLE}\n| Q2 | Who repairs? | | |`,
+  'a table without IDs': '| Question | Answer |\n|---|---|\n| Who pays? | pending |',
+  'a table without an answer column': '| Question | Asked by |\n|---|---|\n| Who pays? | developer A |',
+  'a table with IDs and no answer column': '| ID | Question | Asked by |\n|---|---|---|\n| Q1 | Who pays? | developer A |',
+  'upper case': `${TABLE}\n| Q1 | WHO PAYS? | OPEN | OPEN |`,
+  'bold': `${TABLE}\n| **Q1** | Who pays? | **open** | a fee |`,
+  'backticks': `${TABLE}\n| Q1 | Who pays? | \`TBD\` | a fee |`,
+  'open with a remark': `${TABLE}\n| Q1 | Who pays? | open (ask the client) | a fee |`,
+  'a question as the answer': `${TABLE}\n| Q1 | Who pays? | the member? | a fee |`,
+  'a row without outer pipes': 'Q1 | Who pays? | open | open',
+  'a row in a code block': `\`\`\`\n${TABLE}\n| Q1 | Who pays? | open | x |\n\`\`\``,
+  'TBD in a sentence': 'Who pays? TBD',
+  'lower case': 'The fee is tbd.',
+  'dots': 'The fee is T.B.D.',
+  'underlined': 'The fee: _TBD_',
+  'a line break': 'The fee is still to be\ndecided.',
+  'a marker': 'TODO: the fee',
+  'an open line': '- open: who pays?',
+  'an open line with a star and a capital': '* **Open:** who pays?',
+  'an open line in a list of tasks': '- [ ] open: who pays?',
+  'an open questions section': '## Open questions\n- Who pays?',
+  'a deeper open questions section': '### 3. Open Questions\nNone\n#### Who pays?',
+  'an underlined heading': 'Open questions\n--------------\nWho pays?',
+  'a bold heading': '**Open questions**\n\nWho pays?',
+  'a question outside the table': '- Q1: Who pays for a lost tool?',
+  'a questions section without a row': '## Questions\nWe talked about it.',
+  'a code block that never ends': '```\nThe fee is TBD.',
+  'a symbol as the answer': `${TABLE}\n| Q1 | Who pays? | \u2753 | x |`,
+  'an empty entity as the answer': `${TABLE}\n| Q1 | Who pays? | &nbsp; | x |`,
+  'an answer that is still needed': `${TABLE}\n| Q1 | Who pays? | needs an answer | x |`,
+  'an open point': 'Open point: who pays?',
+  'a dash after the words': '- Open question - who pays?',
+  'no space after the colon': 'Open question:who pays?',
+  'another title': '## Still open\nWho pays?',
+  'a title of one word': '## Undecided\nThe fee',
+  'an undecided sentence': 'The fee is still undecided.',
+  'Windows line ends': '## Open questions\r\n- Who pays?\r\n',
+};
+const CLOSED = {
+  'an answered table': `## Questions\n${TABLE}\n| Q1 | Who pays? | The member | A fee of 5 |`,
+  'another word order': '| ID | Status | Question | Answer |\n|---|---|---|---|\n| Q1 | done | Who pays? | the member |',
+  'an answered row without a header': '| Q1 | Who pays? | The member | A fee of 5 |',
+  'no questions': '## Questions\nNo questions: the client brief settles all.',
+  'an empty open questions section': '## Open questions\nNone.',
+  'a tick as the answer': `${TABLE}\n| Q1 | Is there a fee? | \u2713 | a fee of 5 |`,
+  'a state called open': '| Status | Meaning |\n|---|---|\n| open | the loan runs |',
+  'ordinary words': 'The todo list of staff uses open source parts. The shop stays open until nine. Orders of Q3 2027 count.',
+  'answers that sound short': `${TABLE}\n| Q1 | Is there a fee? | no | none |\n| Q2 | Which map? | open source tiles | OpenStreetMap |`,
+  'numbers of a quarter': '| Quarter | Orders | Returns |\n|---|---|---|\n| Q1 | 20 | - |',
+  'a code block and a name': 'The label `TBD` is shown.\n```\n// TODO\n```',
+};
+
+describe('an open question in a draft', () => {
+  for (const [name, text] of Object.entries(OPEN)) {
+    it(`is refused everywhere: ${name}`, () => {
+      const root = project();
+      const draft = above(text);
+      write(root, '.scratch/draft.md', draft);
+      approve(root, `draft draft ${hash(draft.replace(/\r\n/g, '\n'))}`);
+      const before = snapshot(root);
+      for (const extra of [[], ['--prompt']]) {
+        const r = run(root, 'plan/from-draft.mjs', '.scratch/draft.md', ...extra);
+        assert.equal(r.status, 1, r.stdout + r.stderr);
+        assert.match(r.stderr, /(open|## Questions)[\s\S]*Nothing was written/i);
+        assert.equal(r.stdout, '');
+      }
+      assert.deepEqual(snapshot(root), before);
+      assert.equal(hook(draft).status, 2);
+    });
+  }
+  for (const [name, text] of Object.entries(CLOSED)) {
+    it(`is not seen where nothing is open: ${name}`, () => {
+      const root = project();
+      write(root, '.scratch/draft.md', above(text));
+      ok(root, 'plan/from-draft.mjs', '.scratch/draft.md', '--prompt');
+      const h = hook(above(text));
+      assert.equal(h.status, 0, h.stderr);
+    });
+  }
+  it('is found inside an item too', () => {
+    const root = project();
+    const text = SAMPLE.replace('Store reservations for the tool shelf.', 'Store reservations. Fee: TBD');
+    write(root, '.scratch/draft.md', text);
+    assert.equal(run(root, 'plan/from-draft.mjs', '.scratch/draft.md', '--prompt').status, 1);
+    assert.equal(hook(text).status, 2);
+  });
+  it('is judged by the same rules in the skill and in the project', async () => {
+    const ours = await import('./open-points.mjs');
+    const theirs = await import(SKILL);
+    for (const text of [...Object.values(OPEN), ...Object.values(CLOSED)]) assert.deepEqual(ours.openPoints(text), theirs.openPoints(text), text);
+    // The block is one text in two places, so a change of one alone fails here.
+    const block = (file) => fs.readFileSync(file, 'utf8').match(/\/\/ Shared rules: start\n[\s\S]*\/\/ Shared rules: end\n/)?.[0];
+    assert.ok(block(SKILL));
+    assert.equal(block(path.join(HERE, 'open-points.mjs')), block(SKILL));
+  });
+});
+
+describe('a text that only looks like a draft', () => {
+  const texts = {
+    'one feature and one heading': '# Plan: x\n\n## Feature F1 money\n\n### Notes\nPay.\n',
+    'the same with a question': '# Plan: x\n\n## Feature F1 money\n\n### Notes\nWho pays? TBD\n',
+    'items in the wrong order': '# Plan: x\n\n#### Task T001 a\n\n### Phase P01 b\n\n## Round R1 c\n',
+    'a second round whose task has no phase': '# Plan: x\n\n## Round R1 a\n\n### Phase P01 b\n\n#### Task T001 c\n\n## Round R2 d\n\n#### Task T002 e\n',
+    'a mistyped item beside a tree': '# Plan: x\n\n## Round R1 a\n\n### Phase P01 b\n\n#### Task T001 c\n\n### Task T002 d\n',
+    'items in a code block': '# Plan: x\n\n```\n## Round R1 a\n### Phase P01 b\n#### Task T001 c\n```\n',
+  };
+  for (const [name, text] of Object.entries(texts)) it(`is refused by the hook: ${name}`, () => assert.equal(hook(text).status, 2));
+});
+
+describe('the start prompt leads to the work', () => {
+  const promptOf = (root) => ok(root, 'plan/from-draft.mjs', '.scratch/draft.md', '--prompt');
+  /** Does what the prompt says, as a new session would: the approval lines, then every printed command. */
+  const follow = (root, text) => {
+    const lines = text.split('\n').filter((l) => l.startsWith('- approved: ')).join('\n').replaceAll('YYYY-MM-DD', '2027-02-10');
+    edit(root, 'docs/15-plan/DECISIONS.md', '## Approvals\n', `## Approvals\n\n${lines}\n`);
+    const commands = [...text.matchAll(/node scripts\/(\S+\.mjs)((?: (?:--\w+|"[^"]*"))*)/g)];
+    for (const [, script, args] of commands) ok(root, script, ...args.trim().split(' ').filter(Boolean).map((a) => a.replaceAll('"', '')));
+    return commands.map((c) => c[1]);
+  };
+
+  it('from one paste to a first phase that is READY', () => {
+    const root = project();
+    const text = promptOf(root);
+    assert.deepEqual(follow(root, text), ['plan/from-draft.mjs', 'plan/from-draft.mjs', 'plan/build.mjs', 'plan/check.mjs']);
+    assert.ok(text.includes(`${P01}/PROMPT.md`), text);
+    assert.match(read(root, `${P01}/PROMPT.md`), /status: READY/);
+    // The approval came from the owner on the branch of the plan; a comparison with a base would refuse it.
+    assert.doesNotMatch(text, /check\.mjs[^\n]*--base/);
+  });
+  it('names the plan and its version, the branch, and what it does not approve', () => {
+    const text = promptOf(project());
+    assert.match(text, /approval of this draft and of the MASTER-PLAN[^\n]*"Tool shelf", version 0\.1/);
+    assert.match(text, /no approval of a gate, a release, a merge or money/);
+    assert.match(text, /^- approved: MASTER-PLAN · by: owner · date: YYYY-MM-DD$/m);
+    assert.match(text, /new branch[\s\S]*commit[\s\S]*Do not push/i);
+  });
+  it('does not ask again for a master plan that is approved, and names the next open phase', () => {
+    const root = planned();
+    approve(root, 'MASTER-PLAN');
+    for (const t of loadPlan(root).tasks.filter((x) => x.phase === 'P01')) {
+      edit(root, t.file, 'status: planned', 'status: done');
+      edit(root, t.file, '## Result', '## Result\n\nBuilt and checked.');
+    }
+    const text = promptOf(root);
+    assert.doesNotMatch(text, /- approved: MASTER-PLAN/);
+    assert.match(text, /P02-reminders\/PROMPT\.md/);
+  });
+  it('tells the session that planned what would still stop the first phase', () => {
+    const root = project();
+    write(root, '.scratch/draft.md', SAMPLE.replace('- owner: developer A\n', '- owner:\n'));
+    const r = run(root, 'plan/from-draft.mjs', '.scratch/draft.md', '--prompt');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /T001 is not complete: owner/);
+  });
+});
+
+describe('a draft of features alone', () => {
+  const feature = '# Plan: Tool shelf\n\n## Feature F009 Late fees\n\nrequirements: FR-001\n\n### In plain words\nA member pays for a late tool.\n';
+  const table = SAMPLE.slice(SAMPLE.indexOf('### What must be finished'));
+  const drafts = { 'with its table': `${feature}\n${table}`, 'without its table': feature, 'without its words': `# Plan: x\n\n## Feature F009 Late fees\n\n${table}` };
+  for (const [name, text] of Object.entries(drafts)) {
+    it(`is refused by the hook only when the command refuses it too: ${name}`, () => {
+      const root = planned();
+      write(root, '.scratch/more.md', text);
+      const r = run(root, 'plan/from-draft.mjs', '.scratch/more.md', '--prompt');
+      assert.equal(r.status, 1);
+      // Only the project knows whether a task covers the feature, so the hook lets that one pass.
+      if (name === 'with its table') { assert.match(r.stderr, /^[^\n]*feature without a task: F009\nThe draft/); assert.equal(hook(text).status, 0); }
+      else assert.equal(hook(text).status, 2);
+    });
+  }
+});
