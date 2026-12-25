@@ -222,7 +222,7 @@
       "effort": "H",
       "check": "Related checks after the fixes",
       "done": "Pull request A is open; on hold only if the 1.0.1 tag does not exist yet",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.1",

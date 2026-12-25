@@ -1,6 +1,6 @@
 {
   "name": "@ak-core/ak-default-angular",
-  "version": "1.0.1",
+  "version": "2.0.0-dev",
   "private": true,
   "description": "Reference Angular components for AK Default: wrappers that apply the system's classes, ARIA and keyboard models. Styling comes only from exports/ak-default.css + exports/ak-components.css.",
   "type": "module",

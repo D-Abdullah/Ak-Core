@@ -1,4 +1,4 @@
-# Reference implementations (1.0.1)
+# Reference implementations
 
 Status: IMPLEMENTED as typechecked reference code. `node_modules` is not shipped: run `npm ci` in each folder. Not run in a product app, not tested on devices or with screen readers (see `governance/qa-report.md` §12). AK-Core owns production components; these show the contract each one must keep.
 

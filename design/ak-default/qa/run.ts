@@ -36,6 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { MEDIA_QUERY_SOURCE } from '../source/media-grammar.ts';
 import { serve } from './card-page.ts';
 import { faceId, fontsUsed, readFonts } from './gate-fonts.ts';
+import { amountOf, byPlace, fewer, keyOf, valid, worse, type Known } from './gate-known.ts';
 import { merge, split, startParts, treeHash, type Finding, type Part, type Unit } from './gate-parts.ts';
 
 const require = createRequire(import.meta.url);
@@ -73,12 +74,10 @@ const badAccepted = ACCEPTED.filter((a) => !a.page || !a.mode || !a.reason || (/
   || (a.rule === 'color-contrast' && ((a.detail ?? '').match(/ \\\[(?:not a control|inactive control)\\\] #[0-9a-f]{6} on #[0-9a-f]{6}/g) ?? []).length !== a.maxNodes));
 if (badAccepted.length) { console.error(`qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes and a detail pattern (^…$ for the first two); horizontal-scroll needs maxWidth; color-contrast needs the state and the exact colours of each node:\n${JSON.stringify(badAccepted, null, 1)}`); process.exit(2); }
 // Known findings (2.0, T0.6): faults of cards that a stricter check found and a later task repairs. They do not fail the gate, they are printed as an open list; a finding that is not
-// listed fails, and so does an entry (each of its places) that no longer matches. The list is no exception: it must be empty for a release (tooling/validators/ds-qa-round.sh)
-type Known = { card: string; check: string; rule: string; finding: string; places: string[]; task: string };
+// listed fails, and so does a place with more faults or a weaker measure than its entry says (gate-known.ts), and an entry (each of its places) that no longer matches or matches less often. The list is no exception: it must be empty for a release (tooling/validators/ds-qa-round.sh)
 const KNOWN: Known[] = JSON.parse(readFileSync(join(HERE, 'known-findings.json'), 'utf8'));
-const placeOf = (f: Finding) => `${f.mode}@${f.density ?? 'default'}@${f.dir ?? 'ltr'}`, firstLine = (f: Finding) => f.detail.split('\n')[0];
-const badKnown = KNOWN.filter((k) => !k.card || !k.check || !k.rule || !k.finding || !/^T\d+\.\d+$/.test(k.task ?? '') || !Array.isArray(k.places) || !k.places.length || new Set(k.places).size !== k.places.length);
-if (badKnown.length) usage(`qa/known-findings.json: an entry needs card, check, rule, finding, places (each once) and the task that repairs it (T2.1):\n${JSON.stringify(badKnown, null, 1)}`);
+const badKnown = KNOWN.filter((k) => !valid(k));
+if (badKnown.length) usage(`qa/known-findings.json: an entry needs card, check, rule, finding, places (each with its number of faults, or their measures from the weakest) and the task that repairs it (T2.1):\n${JSON.stringify(badKnown, null, 1)}`);
 const HARNESS_NOISE = new Set(['landmark-one-main', 'page-has-heading-one', 'region', 'landmark-unique', 'landmark-main-is-top-level', 'landmark-no-duplicate-main', 'landmark-complementary-is-top-level']);
 
 const SHIPPED: string[] = JSON.parse(readFileSync(join(HERE, 'shipped-fonts.json'), 'utf8')), FONTS = readFonts(ROOT, SHIPPED);
@@ -136,11 +135,12 @@ function finish(parts: Part[], also: string[] = []): never {
   // an accepted entry that matched nothing in a full run is stale: it must be removed, not kept as a blanket exception (round 1, P2-01). Only the joined run can know it
   if (EVERYTHING) ACCEPTED.forEach((a, i) => { if (!used.has(i)) findings.push({ check: 'accepted', rule: 'accepted-unused', page: a.page, mode: a.mode, detail: `qa/accepted.json entry for ${a.rule} matched nothing; remove it` }); });
   if (EVERYTHING) for (const f of FONTS.faces) if (!counts[faceId(f)]) findings.push({ check: 'fonts', rule: 'font-face-unused', page: '(fonts)', mode: 'all', detail: `${f.family} ${f.weight} (exports/fonts/${f.file}): no card is drawn with it` });
-  const open: Finding[] = [], met = new Set<string>(), place = (k: Known, p: string) => [k.card, k.check, k.rule, k.finding, p].join('\0'), listed = new Set(KNOWN.flatMap((k) => k.places.map((p) => place(k, p))));
-  for (const f of findings.splice(0)) { const key = [f.page, f.check, f.rule, firstLine(f), placeOf(f)].join('\0'); if (listed.has(key)) { met.add(key); open.push(f); } else findings.push(f); }
+  const open: Finding[] = [], met = byPlace(findings), place = (k: Known, p: string) => keyOf(k.card, k.check, k.rule, k.finding, p), listed = new Map(KNOWN.flatMap((k) => Object.entries(k.places).map(([p, amount]) => [place(k, p), { k, p, amount }] as const)));
+  const isKnown = new Set([...met].filter(([key]) => listed.has(key)).flatMap(([, fs]) => fs)); for (const f of findings.splice(0)) (isKnown.has(f) ? open : findings).push(f);
+  for (const [key, { k, p, amount }] of listed) { const why = met.has(key) && worse(amountOf(met.get(key)!), amount); if (why) findings.push({ check: 'known', rule: 'known-finding-worse', page: k.card, mode: p, detail: `qa/known-findings.json: ${k.rule} "${k.finding.slice(0, 80)}" is worse than its entry: ${why}; repair what is new` }); }
   // a run that checked a card in every mode and density knows whether its entries still match
-  if (MODES.length === 4 && DENSITIES.length === 3) for (const k of KNOWN.filter((x) => EVERYTHING || units.includes(x.card))) { const gone = k.places.filter((p) => !met.has(place(k, p)));
-    if (gone.length) findings.push({ check: 'known', rule: 'known-finding-gone', page: k.card, mode: gone[0], detail: `qa/known-findings.json: ${k.rule} "${k.finding.slice(0, 80)}" no longer matches at ${gone.join(', ')}; remove what is repaired`, nodes: gone.length }); }
+  if (MODES.length === 4 && DENSITIES.length === 3) for (const k of KNOWN.filter((x) => EVERYTHING || units.includes(x.card))) { const gone = Object.entries(k.places).filter(([p, amount]) => { const fs = met.get(place(k, p)); return fewer(fs && amountOf(fs), amount); }).map(([p]) => p);
+    if (gone.length) findings.push({ check: 'known', rule: 'known-finding-gone', page: k.card, mode: gone[0], detail: `qa/known-findings.json: ${k.rule} "${k.finding.slice(0, 80)}" no longer matches, or matches less often, at ${gone.join(', ')}; remove what is repaired`, nodes: gone.length }); }
   const done = units.filter((u) => u !== MATRIX).length;
   mkdirSync(RESULTS, { recursive: true });
   if (!partial.length) put(SECONDS, JSON.stringify(Object.fromEntries(parts.flatMap((p) => p.done.map((u) => [u.page, u.seconds])))));
@@ -149,8 +149,8 @@ function finish(parts: Part[], also: string[] = []): never {
   console.log(`FONTS: ${NO_FONTS || SHIPPED.join(', ')}`);
   if (partial.length) console.log(`PARTIAL RUN, not the gate: ${partial.join('; ')}`);
   const by: Record<string, number> = {}; for (const f of findings) by[`${f.check}/${f.rule}`] = (by[`${f.check}/${f.rule}`] ?? 0) + 1;
-  if (open.length) { const mine = KNOWN.filter((k) => k.places.some((p) => met.has(place(k, p)))); console.log(`OPEN LIST (qa/known-findings.json): ${open.length} known finding(s) in ${mine.length} entries, to be repaired before the release`);
-    for (const k of mine) console.log(`  ${k.task} ${k.card}: ${k.check}/${k.rule} at ${k.places[0]}${k.places.length > 1 ? ` and ${k.places.length - 1} more` : ''}: ${k.finding.slice(0, 140)}`); }
+  if (open.length) { const mine = KNOWN.filter((k) => Object.keys(k.places).some((p) => met.has(place(k, p)))); console.log(`OPEN LIST (qa/known-findings.json): ${open.length} known finding(s) in ${mine.length} entries, to be repaired before the release`);
+    for (const k of mine) console.log(`  ${k.task} ${k.card}: ${k.check}/${k.rule} at ${Object.keys(k.places)[0]}${Object.keys(k.places).length > 1 ? ` and ${Object.keys(k.places).length - 1} more` : ''}: ${k.finding.slice(0, 140)}`); }
   console.log(findings.length ? `FINDINGS ${findings.length}: ${JSON.stringify(by)}` : `QA OK${partial.length ? ' (partial)' : ''}: 0 findings outside qa/accepted.json${open.length ? ` and ${open.length} on the open list` : ''}`);
   process.exit(findings.length ? 1 : 0);
 }
@@ -633,13 +633,13 @@ const walk = async (pg: any, c: string, mode: string, dir = 'ltr') => {
       const other = await shot(pg, box, c, mode, dir); await pg.evaluate('window.__qaEl.focus({ preventScroll: true })'); bump(`focus cues around several stops (${k})`);
       const differs: number = other.equals(focused) ? 0 : await pg.evaluate(RING_CONTRAST, [focused.toString('base64'), other.toString('base64')]);
       if (differs < 20) add({ check: 'keyboard', rule: 'focus-shared-cue', page: c, mode, dir, detail: `${r.name} looks the same as ${twin} (${differs} px at >= 3:1 between the two)` }); continue; }
-    if (r.demo) {
+    let cue = strong; if (r.demo) {
       await pg.evaluate(`(() => { const h = document.activeElement.closest('[data-ak-state="focus"]'); window.__qaDemo = h; h.removeAttribute('data-ak-state'); document.activeElement.blur(); })()`);
       const plain = await shot(pg, box, c, mode, dir);
       await pg.evaluate(`(() => { window.__qaDemo.setAttribute('data-ak-state', 'focus'); window.__qaEl.focus({ preventScroll: true }); })()`);
       const shown: number = await pg.evaluate(RING_CONTRAST, [blurred.toString('base64'), plain.toString('base64')]);
-      if (shown >= r.floor) { bump(`demo focus states (${k})`); continue; } }
-    add({ check: 'keyboard', rule: same ? 'focus-not-visible' : 'focus-low-contrast', page: c, mode, dir, detail: `${r.name}\n${r.demo ? 'demo state paints no ring; ' : ''}${strong} px at >= 3:1, needs ${r.floor}` }); // the measure is on a line of its own: a known finding is matched by the first line
+      cue = shown; if (shown >= r.floor) { bump(`demo focus states (${k})`); continue; } }
+    add({ check: 'keyboard', rule: same ? 'focus-not-visible' : 'focus-low-contrast', page: c, mode, dir, detail: `${r.name}\n${r.demo ? 'demo state paints no ring; ' : ''}${cue} px at >= 3:1, needs ${r.floor}`, measure: Math.round(cue / r.floor * 100) }); // the measure is on a line of its own: a known finding is matched by the first line
   }
   if (!done) add({ check: 'keyboard', rule: 'focus-walk-incomplete', page: c, mode, dir, detail: `the Tab walk reached ${WALK_CAP} stops without wrapping; later stops were not checked` });
   const missed: string[] = await pg.evaluate(FOCUS_MISSED); if (missed.length) add({ check: 'keyboard', rule: 'focus-stop-unreached', page: c, mode, dir, detail: missed.slice(0, 5).join(' | '), nodes: missed.length });
@@ -733,7 +733,9 @@ if (MINE.includes(MATRIX)) { const end = begin(MATRIX); for (const width of [128
 for (const c of MINE.filter((u) => u !== MATRIX)) { const end = begin(c); let grids = 0;
   { const { pg, ctx } = await open(c, 'light', 1280, {}, 'default', true, 'ltr', WATCH); const m: string[] = await pg.evaluate(MOTION); bump('reduced-motion pages'); // no test overrides (transitions stay on)
     // This first page stays open until 2 s after its load, so an error up to then is always seen here; pictures that wait for a scroll are asked for now
-    await pg.evaluate(`Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().catch(() => 0); }))`); await pg.waitForTimeout(Math.max(0, 2000 - await pg.evaluate(`performance.now() - performance.getEntriesByType('navigation')[0].loadEventEnd`)));
+    const unread: string[] = await pg.evaluate(`Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().then(() => '', () => i.currentSrc || i.src || 'an image without a source'); }))`);
+    for (const src of new Set(unread.filter(Boolean))) add({ check: 'page', rule: 'image-unreadable', page: c, mode: 'light', detail: src.replaceAll(ORIGIN, '').slice(0, 200) });
+    await pg.waitForTimeout(Math.max(0, 2000 - await pg.evaluate(`performance.now() - performance.getEntriesByType('navigation')[0].loadEventEnd`)));
     if (m.length) add({ check: 'motion', rule: 'reduced-motion', page: c, mode: 'light', detail: m.slice(0, 5).join(' | '), nodes: m.length });
     const ar: { n: number; why: string } = await pg.evaluate(RTL_PANEL(c)); bump('Arabic RTL panels', ar.n); if (ar.why) add({ check: 'rtl', rule: 'rtl-panel-missing', page: c, mode: 'light', detail: `${ar.why}: the card must show its Arabic RTL rendering` });
     grids = await pg.evaluate(`document.querySelectorAll('.ak-grid').length`); await ctx.close(); }
