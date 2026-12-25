@@ -325,7 +325,7 @@
       "effort": "H",
       "check": "`negative.test.ts`; exports equal apart from comments",
       "done": "Values written for every template",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.6",
@@ -527,7 +527,7 @@
       "effort": "H",
       "check": "Related checks; 320 × 256 px",
       "done": "Every menu is reachable at 400% zoom",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T2.3",
@@ -564,7 +564,7 @@
       "effort": "H",
       "check": "At most 200 KB compressed; title, summary and table for each chart",
       "done": "Colours come from tokens in four modes",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T2.4",
