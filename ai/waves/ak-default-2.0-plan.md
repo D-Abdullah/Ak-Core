@@ -1,6 +1,8 @@
 # Plan: AK Default 2.0, first skills, light rules, final file order, copy guide (revision 2, approved)
 
 > Approved by the owner on 2026-12-25 with five edits, which are already in the text below: protected files (F18, T0.3), copy rehearsal (T4.7), project words (F6, T4.6), two home pages (T1.8, section 3), order until the usage reset (section 4). Decisions: `docs/change-requests/CR-046-ak-default-2-and-light-rules.md`. Live state: `ai/HANDOFF.md`.
+>
+> **Changed by the owner on 2026-12-25 (PD-158 to PD-163).** These win over the text below: no pause and no 80% rule; reviews by a fresh `independent-reviewer` whenever Codex does not answer (T0.10, T1.9, T5.3), and the bar of every review is "no blocker, major or high finding open"; new task T0.11; ten more components in wave 2; T1.5 also takes the open major rows of the problem register; T5.6, the owner blocks for the release and the copy.
 
 ## Context
 
@@ -144,7 +146,8 @@ After T0.4 it lives in `ai/waves/ak-default-2.0.json`, where a script checks it.
 | T0.7 | Viewer (all cards, also from a phone on the same Wi-Fi) and look sheets (Arabic/English, phone/desktop, light/dark). Hands its script lines to T0.6 | – | `DS/qa/show.ts`, `DS/qa/look.ts` | X | N/M | Runs on 2 cards; an unknown card fails | A sheet of the 11 templates and 20 page components; I look at it and add what the code reading missed |
 | T0.8 | True state: `STATUS.md` as one page, live state in `ai/HANDOFF.md`, a pointer at the top of the old handoff, F12 and F13, BLK-002 closed, your decisions recorded | T0.1 | `STATUS.md`, `ai/HANDOFF.md`, `ai/prep/*.md`, `docs/README.md`, change-request index and status lines, `CHANGELOG.md`, `README.md:35` | I | S/M | Links; search for "pull request 28", "#28", "BLK-002" as open | No active text sends you to an old block |
 | T0.9 | Truth of the build checks: F5 to F8, the rest of F9 | T0.5, T0.6 | `SRC/build.ts`, `SRC/checks.ts`, `SRC/media-grammar.ts`, `content.md.tpl`, `negative.test.ts` | C | N/H | `negative.test.ts`, related checks | Each finding fixed with a failing case, or in the backlog with its reason |
-| T0.10 | Codex review of wave 0, one fix pass, pull request A | T0.1–T0.8; T0.9 if done | – | X, I | N/H | Related checks after the fixes | Pull request A is open; on hold only if the 1.0.1 tag does not exist yet |
+| T0.11 | Language check: Arabic letters in changed lines outside an allow list, in file names and in commit messages fail; also for the text of a pull request | – | `tooling/validators/check-language.mjs`, its allow list and test | C | N/M | `node --test` | A sentence in a document, a comment and a commit message each fail |
+| T0.10 | Independent review of wave 0, one fix pass, pull request A | T0.1–T0.9, T0.11 | – | X, I | N/H | Related checks after the fixes | Pull request A is open; on hold only if the 1.0.1 tag does not exist yet |
 
 **Order until Saturday 26 December 2026, 05:00 Cairo:** T0.1, T0.2, T0.8, T0.5, T0.6. Codex works on T0.4 and T0.7 beside them. T0.3, T0.9 and T0.10 follow only if usage allows, otherwise first thing after the reset. T0.9 is finished before wave 1. If the review of wave 0 did not cover T0.3 and T0.9, T1.9 does.
 
@@ -158,7 +161,7 @@ All tasks also need T0.9.
 | T1.2 | Motion: tokens, three levels, reduced motion | T0.10 | `SRC/tokens/motion.ts`, `SRC/css/motion*`, `motion.md.tpl` | C | N/M | Build, reduced-motion check | Each level is used by at least one card |
 | T1.3 | Chart tokens; `ChartKit` moved to them | T0.10 | `SRC/tokens/chart.ts`, `SRC/css/chart*`, `data.md.tpl`, ChartKit preview | C | N/M | Contrast and colour-blindness gates, four modes | No new exception |
 | T1.4 | Themes: spacing and motion slots, second demo theme, theme check | T1.1, T1.2 | `SRC/tokens/theme.ts`, `SRC/theme-check.ts`, `brand.md.tpl`, ReskinDemo preview | C | N/M | Both themes pass in four modes | An unknown property fails |
-| T1.5 | Engine: contrast report (APCA), page speed (LCP, CLS), alias check, no review codes in exports | T0.10 | the engine files | C | N/H | `negative.test.ts`; exports equal apart from comments | Values written for every template |
+| T1.5 | Engine: contrast report (APCA), page speed (LCP, CLS), alias check, no review codes in exports; the open major rows of the problem register (PD-163) | T0.10 | the engine files | C | N/H | `negative.test.ts`; exports equal apart from comments | Values written for every template |
 | T1.6 | Visitor preferences (text size, motion, contrast), skip link, container-query base | T1.1, T1.2 | `SRC/css/preferences*`, `SRC/css/layout*`, `DS/exports/web/`, Preferences card | C | N/M | A choice survives reload and never lowers the system setting | Works by keyboard in both languages |
 | T1.7 | Illustration rules, two samples | T0.10 | `DS/exports/illustrations/`, `SRC/illustrations.ts` | C | N/H | Four modes, both directions, licence record | They look like one family |
 | T1.8 | Two home pages, calm and bold, different in layout and composition (section 3). Five lines on each of five current product sites first. Bold: live product scene as the hero, one scroll sequence, depth in dark mode. Each writer has its own branch; **only the one you pick is ever joined** | T1.1, T1.2, T1.4, T1.7 | TemplateWebHome and Hero previews, `SRC/css/page-home.css`, `SRC/docs/page-home.ts` | C, C | N/H | Related checks, page speed and the look sheet, for both, beside today's page | **Look check:** you pick |
@@ -170,10 +173,10 @@ Every family gets new tokens, all states, container queries where needed, and mo
 
 | id | Task | Needs | Owns | By | Risk/Effort | Check | Done when |
 |---|---|---|---|---|---|---|---|
-| T2.1 | Forms: fields, pickers, upload, buttons | T1.1, T1.2, T1.6 | forms | C | N/M | Related checks | No open finding |
-| T2.2 | Overlays first (F10), then navigation and footer after your pick; phone components on the web | T1.2, T1.6; its second half also T1.8 | navigation, overlays, app shell | C | N/H | Related checks; 320 × 256 px | Every menu is reachable at 400% zoom |
-| T2.3 | Tables, numbers, ECharts adapter for five chart types | T1.3, T1.5 | data, `DS/exports/charts/` | C | N/H | At most 200 KB compressed; title, summary and table for each chart | Colours come from tokens in four modes |
-| T2.4 | Long text, byline, table of contents, post card, media scenes, avatar photo, map, video; six illustrations | T1.7, T1.8 | content, illustrations | C | N/H | Related checks; licence record | No grey placeholder left |
+| T2.1 | Forms: fields, pickers, upload, buttons. New: `ChoiceCard`, `ChoiceChips`, `MoneyField` | T1.1, T1.2, T1.6 | forms | C | N/M | Related checks | No open finding |
+| T2.2 | Overlays first (F10), then navigation and footer after your pick; phone components on the web. New: `StickyActionBar`, `NotificationCentre` | T1.2, T1.6; its second half also T1.8 | navigation, overlays, app shell | C | N/H | Related checks; 320 × 256 px | Every menu is reachable at 400% zoom |
+| T2.3 | Tables, numbers, ECharts adapter for five chart types. New: `PriceBreakdown`, `MonthCalendar` | T1.3, T1.5 | data, `DS/exports/charts/` | C | N/H | At most 200 KB compressed; title, summary and table for each chart | Colours come from tokens in four modes |
+| T2.4 | Long text, byline, table of contents, post card, media scenes, avatar photo, map, video; six illustrations. New: `CardRail`, `MediaViewer`, `ChatThread` | T1.7, T1.8 | content, illustrations | C | N/H | Related checks; licence record | No grey placeholder left |
 
 ### Wave 3: pages
 
@@ -222,6 +225,7 @@ They take a writer slot only when one is free. Under 100 lines each, one runnabl
 | T5.3 | One Codex round in four parallel parts: components, pages, skills and docs, changes to wave 1 files since T1.9. One independent design audit | T5.2 | – | X, auditor | N/H | Reproduced findings | What T1.9 reviewed and nobody changed is not reviewed again |
 | T5.4 | One fix pass; re-check blockers; rerun the gate if product files changed | T5.3 | the affected files | I | N/H | Same gate | No blocker open. For the release the stricter bar holds (PD-080, PD-156): no major or high finding open either, and each open minor has a task and a target release |
 | T5.5 | Pull request B and your phone test | T5.4 | – | I, you | N/M | Your record: iOS and Android, one form, one dialog, one grid | You decide |
+| T5.6 | Owner block that signs and publishes 2.0.0, built like the one of 1.0.1; owner block or exact steps for the private copy with its own Git history; one closing page | T4.7, T5.4 | `ai/waves/release-2.0/` | I | H/H | Both blocks run against a stand-in for GitHub, with fault cases | Two reviewers; the owner has both and the closing page |
 
 ---
 

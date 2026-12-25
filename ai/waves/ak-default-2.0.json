@@ -171,12 +171,30 @@
       "status": "planned"
     },
     {
+      "id": "T0.11",
+      "wave": 0,
+      "title": "Language check",
+      "needs": [],
+      "after": [],
+      "owns": [
+        "tooling/validators/check-language.mjs",
+        "tooling/validators/check-language.allow.json",
+        "tooling/validators/tests/check-language.test.mjs",
+        "tooling/validators/README.md"
+      ],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node --test`",
+      "done": "A sentence in a document, a comment and a commit message each fail",
+      "status": "joined"
+    },
+    {
       "id": "T0.10",
       "wave": 0,
       "title": "Codex review of wave 0, one fix pass, pull request A",
-      "needs": ["T0.1", "T0.2", "T0.3", "T0.4", "T0.5", "T0.6", "T0.7", "T0.8"],
+      "needs": ["T0.1", "T0.2", "T0.3", "T0.4", "T0.5", "T0.6", "T0.7", "T0.8", "T0.9", "T0.11"],
       "after": [],
-      "needsNote": "also T0.9 if it is done",
       "owns": [],
       "ownsNote": "none in the plan; the integrator names the files of the fix pass",
       "by": ["X", "I"],
@@ -353,7 +371,7 @@
     {
       "id": "T2.1",
       "wave": 2,
-      "title": "Forms: fields, pickers, upload, buttons",
+      "title": "Forms: fields, pickers, upload, buttons; ChoiceCard, ChoiceChips, MoneyField",
       "needs": ["T1.1", "T1.2", "T1.6"],
       "after": [],
       "owns": [],
@@ -368,7 +386,7 @@
     {
       "id": "T2.2",
       "wave": 2,
-      "title": "Overlays first (F10), then navigation and footer; phone components on the web",
+      "title": "Overlays first (F10), then navigation and footer; phone components on the web; StickyActionBar, NotificationCentre",
       "needs": ["T1.2", "T1.6"],
       "after": [],
       "needsNote": "its second half (navigation and footer) also needs T1.8",
@@ -384,7 +402,7 @@
     {
       "id": "T2.3",
       "wave": 2,
-      "title": "Tables, numbers, ECharts adapter for five chart types",
+      "title": "Tables, numbers, ECharts adapter for five chart types; PriceBreakdown, MonthCalendar",
       "needs": ["T1.3", "T1.5"],
       "after": [],
       "owns": ["design/ak-default/exports/charts/"],
@@ -399,7 +417,7 @@
     {
       "id": "T2.4",
       "wave": 2,
-      "title": "Long text, media scenes, avatar photo, map, video; six illustrations",
+      "title": "Long text, media scenes, avatar photo, map, video; six illustrations; CardRail, MediaViewer, ChatThread",
       "needs": ["T1.7", "T1.8"],
       "after": [],
       "owns": [],
@@ -787,6 +805,20 @@
       "effort": "M",
       "check": "Your record: iOS and Android, one form, one dialog, one grid",
       "done": "You decide",
+      "status": "planned"
+    },
+    {
+      "id": "T5.6",
+      "wave": 5,
+      "title": "Owner blocks for the release and the private copy, closing page",
+      "needs": ["T4.7", "T5.4"],
+      "after": [],
+      "owns": ["ai/waves/release-2.0/"],
+      "by": ["I"],
+      "risk": "H",
+      "effort": "H",
+      "check": "Both blocks run against a stand-in for GitHub, with fault cases",
+      "done": "Two reviewers; the owner has both and the closing page",
       "status": "planned"
     }
   ]
