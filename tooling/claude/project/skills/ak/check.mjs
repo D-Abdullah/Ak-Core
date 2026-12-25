@@ -1,0 +1,100 @@
+// Checks one skill: its size, front matter, the two copies, and that what it names really exists.
+// Usage: node tooling/claude/project/skills/<name>/check.mjs
+// It does not judge whether the advice in the skill is good; the trial runs do that.
+// The other skills import checkSkill from here, so there is one set of rules.
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const MAX_LINES = 100;
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../..');
+
+/** Paths a skill may name although they are not in Git: local files, or parts that a later task builds. */
+export const MAY_BE_MISSING = new Set([
+  '.scratch/notes/run-log.md',
+  '.claude/skills/ak-plan/SKILL.md',
+  '.claude/skills/ak-run-waves/SKILL.md',
+  'tooling/copy/scripts/report/',
+  'tooling/copy/scripts/plan/',
+  'tooling/session/',
+  'scripts/report/',
+  'scripts/plan/',
+]);
+
+const copies = (name) => [`.claude/skills/${name}/SKILL.md`, `tooling/claude/project/skills/${name}/SKILL.md`];
+
+/** Every problem found in one skill of the tree at `root`; an empty list means it passed. */
+export function checkSkill(name, root = REPO) {
+  const [live, source] = copies(name);
+  const problems = [];
+  for (const file of [live, source]) if (!existsSync(join(root, file))) problems.push(`missing: ${file}`);
+  if (problems.length) return problems;
+
+  const text = readFileSync(join(root, live), 'utf8');
+  if (text !== readFileSync(join(root, source), 'utf8')) problems.push('the two copies differ');
+  const lines = text.trimEnd().split('\n').length;
+  if (lines >= MAX_LINES) problems.push(`${lines} lines, the limit is under ${MAX_LINES}`);
+
+  const front = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? '';
+  if (!front) problems.push('no front matter');
+  if (/^name: (.*)$/m.exec(front)?.[1] !== name) problems.push(`front matter name is not "${name}"`);
+  const description = /^description: (.*)$/m.exec(front)?.[1] ?? '';
+  if (!/\bUse\b/.test(description)) problems.push('the description does not say when to use it');
+  if (!/\bNot for\b/.test(description)) problems.push('the description does not say when not to use it');
+  if (!/Arabic/.test(description)) problems.push('the description does not say that Arabic requests count');
+  if (/^allowed-tools:/m.test(front)) problems.push('allowed-tools is not allowed');
+
+  if (/@latest\b|\bnpx (?!--no-install)/.test(text)) problems.push('an unpinned tool is called');
+
+  // A path is a backticked word with a slash; "<...>" marks a part that the reader fills in.
+  for (const [, code] of text.matchAll(/`([^`\n]+)`/g)) {
+    const words = code.split(/\s+/);
+    for (const word of words) {
+      if (!word.includes('/') || /[<>*]/.test(word) || word.startsWith('/') || word.includes('..')) continue;
+      if (!MAY_BE_MISSING.has(word) && !existsSync(join(root, word))) problems.push(`names a missing path: ${word}`);
+    }
+    if (words.length > 1 && ['node', 'git', 'gh'].includes(words[0])) {
+      try { execFileSync(words[0], ['--version'], { stdio: 'ignore' }); } catch { problems.push(`command not found: ${words[0]}`); }
+    }
+  }
+  return problems;
+}
+
+/** Breaks a throwaway copy of the skill in several ways; each break must be reported. */
+function brokenCopiesFail(name) {
+  const breaks = {
+    'copies differ': (live) => writeFileSync(live, `${readFileSync(live, 'utf8')}\nmore\n`),
+    'too long': (live, source) => [live, source].forEach((f) => writeFileSync(f, readFileSync(f, 'utf8') + 'x\n'.repeat(MAX_LINES))),
+    'missing path': (live, source) => [live, source].forEach((f) => writeFileSync(f, `${readFileSync(f, 'utf8')}\nSee \`tooling/nothing/here.sh\`.\n`)),
+    'wrong name': (live, source) => [live, source].forEach((f) => writeFileSync(f, readFileSync(f, 'utf8').replace(`name: ${name}`, 'name: other'))),
+    'unpinned tool': (live, source) => [live, source].forEach((f) => writeFileSync(f, `${readFileSync(f, 'utf8')}\nnpx some-tool\n`)),
+  };
+  const missed = [];
+  for (const [label, damage] of Object.entries(breaks)) {
+    const root = mkdtempSync(join(tmpdir(), 'skill-check-'));
+    for (const file of copies(name)) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      cpSync(join(REPO, file), join(root, file));
+    }
+    const before = checkSkill(name, root).length;
+    damage(...copies(name).map((f) => join(root, f)));
+    if (checkSkill(name, root).length <= before) missed.push(label);
+    rmSync(root, { recursive: true, force: true });
+  }
+  return { tried: Object.keys(breaks).length, missed };
+}
+
+/** The whole check of one skill: the real files pass, and damaged copies do not. */
+export function run(name) {
+  const problems = checkSkill(name);
+  const { tried, missed } = brokenCopiesFail(name);
+  for (const p of problems) console.log(`FAIL ${name}: ${p}`);
+  for (const m of missed) console.log(`FAIL ${name}: a broken copy passed (${m})`);
+  const ok = !problems.length && !missed.length;
+  console.log(`${ok ? 'OK' : 'FAILED'} ${name}: ${problems.length} problem(s), ${tried - missed.length}/${tried} broken copies refused`);
+  process.exitCode = ok ? 0 : 1;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) run('ak');
