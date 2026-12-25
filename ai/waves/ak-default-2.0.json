@@ -48,7 +48,7 @@
       "effort": "H",
       "check": "`test-guard.sh` (272 cases today) and `test-hooks.sh`, with new allow and refuse cases",
       "done": "Every old refusal still refuses; two reviewers",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T0.4",
@@ -168,7 +168,7 @@
       "effort": "H",
       "check": "`negative.test.ts`, related checks",
       "done": "Each finding fixed with a failing case, or in the backlog with its reason",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T0.11",
@@ -202,7 +202,7 @@
       "effort": "H",
       "check": "Related checks after the fixes",
       "done": "Pull request A is open; on hold only if the 1.0.1 tag does not exist yet",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.1",
@@ -221,7 +221,7 @@
       "effort": "H",
       "check": "File hashes; the browser reports the shipped face; no outside request",
       "done": "A run without the Arabic font fails",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.2",
@@ -239,7 +239,7 @@
       "effort": "M",
       "check": "Build, reduced-motion check",
       "done": "Each level is used by at least one card",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.3",
@@ -258,7 +258,7 @@
       "effort": "M",
       "check": "Contrast and colour-blindness gates, four modes",
       "done": "No new exception",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.4",
@@ -331,7 +331,7 @@
       "effort": "H",
       "check": "Four modes, both directions, licence record",
       "done": "They look like one family",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.8",
