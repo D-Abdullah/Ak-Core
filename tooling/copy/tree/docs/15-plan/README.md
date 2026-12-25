@@ -25,3 +25,5 @@ Not started.
 <!-- index:task -->
 Not started.
 <!-- /index:task -->
+
+**Approvals and decisions:** [DECISIONS.md](DECISIONS.md). Only the owner writes an approval there.

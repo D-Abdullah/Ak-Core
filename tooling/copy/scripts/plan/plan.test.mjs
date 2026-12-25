@@ -34,10 +34,8 @@ const F1 = 'docs/15-plan/features/F001-reserve-a-tool/README.md';
 /** A project on its first day: the tree, the plan files of this task and both sets of scripts. */
 function project() {
   const root = temp();
-  for (const tree of ['tree', 'plan/tree'].filter((t) => fs.existsSync(path.join(COPY, t)))) {
-    const r = spawnSync(process.execPath, [path.join(COPY, 'scripts/docs/place-tree.mjs'), '--from', path.join(COPY, tree), '--root', root], { encoding: 'utf8' });
-    assert.equal(r.status, 0, r.stderr);
-  }
+  const placed = spawnSync(process.execPath, [path.join(COPY, 'scripts/docs/place-tree.mjs'), '--from', path.join(COPY, 'tree'), '--root', root], { encoding: 'utf8' });
+  assert.equal(placed.status, 0, placed.stderr);
   for (const dir of ['docs', 'plan']) fs.cpSync(path.join(COPY, 'scripts', dir), path.join(root, 'scripts', dir), { recursive: true, filter: (f) => !f.endsWith('.test.mjs') });
   write(root, '.scratch/draft.md', SAMPLE);
   return root;

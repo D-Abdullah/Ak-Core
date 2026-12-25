@@ -11,3 +11,5 @@
 <!-- index:feature -->
 Not started.
 <!-- /index:feature -->
+
+**Planning prompt:** [PLAN-PROMPT.md](PLAN-PROMPT.md).
