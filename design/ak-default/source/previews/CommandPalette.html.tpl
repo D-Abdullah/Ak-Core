@@ -21,7 +21,7 @@
 <div class="pv-stage"><div class="pv-scrim"></div>
 <dialog open class="ak-palette" aria-label="{{t:لوحة الأوامر|Command palette}}" data-ak-component="CommandPalette" data-ak-variant="empty">
   <div class="ak-palette__input">{{icon:search}}<input role="combobox" aria-expanded="true" aria-controls="{{id:n}}" aria-autocomplete="list" aria-label="{{t:ابحث عن صفحة أو إجراء أو طلب|Search pages, actions or requests}}" value="{{t:عقد التوريد|supply contract}}"><button type="button" class="ak-iconbtn" data-size="sm" data-variant="ghost" aria-label="{{t:إغلاق|Close}}">{{icon:close}}</button></div>
-  <p class="ak-palette__group caption" role="status">{{t:لا توجد صفحة أو إجراء بهذا الاسم.|No page or action has this name.}}</p>
+  <p class="ak-palette__note body-sm" role="status">{{t:لا توجد صفحة أو إجراء بهذا الاسم.|No page or action has this name.}}</p>
   <div class="ak-palette__list body-sm" role="listbox" id="{{id:n}}" aria-label="{{t:النتائج|Results}}">
     <div class="ak-option" role="option" aria-selected="false">{{icon:search}}<span>{{t:ابحث في كل الطلبات عن «عقد التوريد»|Search all requests for “supply contract”}}</span></div>
   </div>
