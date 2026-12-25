@@ -1188,7 +1188,8 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-floor__measure { fill: none; stroke: var(--color-signature-text); stroke-width: var(--border-width-strong); }
 .ak-floor__label { position: absolute; color: var(--color-text-secondary); }
 .ak-floor__label--shelves { inset-block-start: 48%; inset-inline-start: 11%; }
-.ak-floor__label--room { inset-block-start: 53%; inset-inline-start: 59%; }
+/* The label of the room lies between two walls. On a small sheet it moves towards the inner wall, so it does not cross the outer one */
+.ak-floor__label--room { inset-block-start: 53%; inset-inline-start: clamp(54%, 84% - var(--space-96), 59%); }
 .ak-floor__pin { z-index: var(--z-raised); position: absolute; inset-block-start: 70%; inset-inline-start: 84%; display: grid; place-items: center; inline-size: var(--space-24); block-size: var(--space-24); margin: calc(var(--space-12) * -1); border-radius: var(--radius-full); background: var(--color-signature-fill); color: var(--color-signature-on-fill); font-weight: var(--font-weight-semibold); }
 .ak-floor__flag { position: absolute; inset-block-start: 79%; inset-inline-end: 15%; }
 .ak-floor__size { position: absolute; inset-block-start: 78%; inset-inline-end: 15.5%; padding-inline: var(--space-4); background: var(--color-bg-overlay); color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
@@ -1228,7 +1229,7 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-follow__steps > li > * { margin: 0; }
 .ak-follow__steps time, .ak-follow__steps p { color: var(--color-text-secondary); }
 .ak-follow__owner { display: flex; align-items: center; gap: var(--space-inline-sm); }
-.ak-follow__states { display: grid; justify-items: end; }
+.ak-follow__states { display: grid; justify-items: end; margin-inline-start: auto; } /* the margin keeps the states at the end when large text gives them their own row */
 .ak-follow__states > * { grid-area: 1 / 1; }
 .ak-follow__states > [aria-hidden] { display: var(--ak-seq-chip, none); }
 .ak-follow__question { display: var(--ak-seq-mark, none); }
@@ -1241,30 +1242,41 @@ dialog.ak-consent:not([open]) { display: none; }
   .ak-follow__steps > li, .ak-follow__steps > li:nth-child(5) { grid-area: auto; }
 }
 @keyframes ak-follow-show { 0%, 100% { opacity: var(--opacity-0); } 20%, 80% { opacity: var(--opacity-100); } }
+/* the states follow each other: the ranges of two neighbours overlap by one fade, so one of them can always be read */
+@keyframes ak-follow-state { 0%, 100% { opacity: var(--opacity-0); } 12%, 88% { opacity: var(--opacity-100); } }
 @keyframes ak-follow-leave { to { opacity: var(--opacity-0); } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     [data-ak-motion="expressive"] .ak-follow:not([data-ak-motion="expressive"] :is([data-ak-motion="quiet"], [data-ak-motion="standard"]) *, [data-ak-platform="app"] *, [data-ak-platform="admin"] *, :root[data-ak-pref-motion="reduce"] *) {
       --ak-seq-area: 1 / 2 / 6 / 3; --ak-seq-last: 5 / 1; --ak-seq-position: sticky; --ak-seq-step: calc(var(--space-160) * 2.5); --ak-seq-step-phone: calc(var(--space-160) * 1.25); --ak-seq-pad: var(--space-16);
-      --ak-seq-chip: inline-flex; --ak-seq-mark: grid; --ak-seq-rise: ak-rise; --ak-seq-show: ak-follow-show; --ak-seq-leave: ak-follow-leave; }
+      --ak-seq-chip: inline-flex; --ak-seq-mark: grid; --ak-seq-rise: ak-rise; --ak-seq-show: ak-follow-show; --ak-seq-state: ak-follow-state; --ak-seq-leave: ak-follow-leave; }
     .ak-follow__body { view-timeline: --ak-follow block; --ak-rise: var(--motion-distance-reveal); }
     :is(.ak-follow__owner, .ak-follow__states > *, .ak-follow__question, .ak-follow .ak-floor__measure, .ak-follow .ak-floor__size) { animation: var(--ak-seq-rise, none) linear both; animation-timeline: --ak-follow; }
     .ak-follow .ak-follow__owner { animation-range: contain 3% contain 9%; }
     .ak-follow .ak-follow__question { animation-name: var(--ak-seq-show, none); animation-range: contain 33% contain 64%; }
     .ak-follow :is(.ak-floor__measure, .ak-floor__size) { --ak-rise: 0; animation-range: contain 64% contain 70%; }
-    .ak-follow .ak-follow__states > :nth-child(1) { animation-name: var(--ak-seq-leave, none); animation-range: contain 2% contain 5%; }
-    .ak-follow .ak-follow__states > :nth-child(2) { animation-name: var(--ak-seq-show, none); animation-range: contain 4% contain 34%; }
-    .ak-follow .ak-follow__states > :nth-child(3) { animation-name: var(--ak-seq-show, none); animation-range: contain 33% contain 65%; }
-    .ak-follow .ak-follow__states > :nth-child(4) { animation-name: var(--ak-seq-show, none); animation-range: contain 64% contain 92%; }
-    .ak-follow .ak-follow__states > :nth-child(5) { animation-range: contain 91% contain 97%; }
+    .ak-follow .ak-follow__states > :nth-child(1) { animation-name: var(--ak-seq-leave, none); animation-range: contain 2% contain 6%; }
+    .ak-follow .ak-follow__states > :nth-child(2) { animation-name: var(--ak-seq-state, none); animation-range: contain 2% contain 36%; }
+    .ak-follow .ak-follow__states > :nth-child(3) { animation-name: var(--ak-seq-state, none); animation-range: contain 31% contain 67%; }
+    .ak-follow .ak-follow__states > :nth-child(4) { animation-name: var(--ak-seq-state, none); animation-range: contain 62% contain 94%; }
+    .ak-follow .ak-follow__states > :nth-child(5) { animation-range: contain 90% contain 94%; }
   }
   @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
     .ak-follow .ak-follow__body { --ak-seq-step: var(--ak-seq-step-phone); }
+    /* the steps pass under the sheet, so a state changes when its step comes up to the sheet. That place depends on how far the section has left the window, not on the height of the window */
+    .ak-follow .ak-follow__owner { animation-range: exit-crossing 9% exit-crossing 12%; }
+    .ak-follow .ak-follow__question { animation-range: exit-crossing 26% exit-crossing 43%; }
+    .ak-follow :is(.ak-floor__measure, .ak-floor__size) { animation-range: exit-crossing 43% exit-crossing 46%; }
+    .ak-follow .ak-follow__states > :nth-child(1) { animation-range: exit-crossing 9% exit-crossing 12%; }
+    .ak-follow .ak-follow__states > :nth-child(2) { animation-range: exit-crossing 9% exit-crossing 28%; }
+    .ak-follow .ak-follow__states > :nth-child(3) { animation-range: exit-crossing 25% exit-crossing 44%; }
+    .ak-follow .ak-follow__states > :nth-child(4) { animation-range: exit-crossing 41% exit-crossing 60%; }
+    .ak-follow .ak-follow__states > :nth-child(5) { animation-range: exit-crossing 57% exit-crossing 60%; }
   }
 }
 /* on paper, and in a low window where the sheet would not fit: the still version */
 @media print, (max-height: 479px) {
-  .ak-follow .ak-follow__body { --ak-seq-area: initial; --ak-seq-last: initial; --ak-seq-position: initial; --ak-seq-step: initial; --ak-seq-pad: initial; --ak-seq-chip: initial; --ak-seq-mark: initial; --ak-seq-rise: initial; --ak-seq-show: initial; --ak-seq-leave: initial; }
+  .ak-follow .ak-follow__body { --ak-seq-area: initial; --ak-seq-last: initial; --ak-seq-position: initial; --ak-seq-step: initial; --ak-seq-pad: initial; --ak-seq-chip: initial; --ak-seq-mark: initial; --ak-seq-rise: initial; --ak-seq-show: initial; --ak-seq-state: initial; --ak-seq-leave: initial; }
 }
 /* A page break inside a grid does not make its rows longer: the steps would lie over each other and under the next section.
    So on paper the sections, the sheet and the steps follow one another as plain blocks */

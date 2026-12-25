@@ -1,5 +1,7 @@
 - region "العربية":
   - paragraph: قالب الصفحة الرئيسية
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatewebhome-ar-main"
   - link "اسم العلامة":
     - /url: "#"
   - navigation "التنقل الرئيسي":
@@ -26,7 +28,7 @@
       - link "ابدأ طلبًا":
         - /url: "#"
       - link "تابع طلبًا كاملًا":
-        - /url: "#"
+        - /url: "#templatewebhome-ar-f"
       - article "تأكيد مخطط غرفة القراءة":
         - paragraph: الطلب 1042 · مشروع أطلس
         - heading "تأكيد مخطط غرفة القراءة" [level=2]
@@ -65,7 +67,7 @@
       - paragraph: لدى عمر نبيل
       - text: مؤكَّد
       - img "المخطط المؤكَّد، وعرض مخرج الطوارئ 1.20 م"
-      - text: الرفوف غرفة القراءة 1.20 م
+      - text: الرفوف غرفة القراءة
       - list:
         - listitem:
           - time: 1 مارس، 9:12 ص
@@ -121,6 +123,8 @@
     - /url: "#"
 - region "English":
   - paragraph: Web home template
+  - link "Skip to content":
+    - /url: "#templatewebhome-en-main"
   - link "Brand name":
     - /url: "#"
   - navigation "Main":
@@ -147,7 +151,7 @@
       - link "Start a request":
         - /url: "#"
       - link "Follow one request":
-        - /url: "#"
+        - /url: "#templatewebhome-en-f"
       - article "Confirm the reading room floor plan":
         - paragraph: Request 1042 · Project Atlas
         - heading "Confirm the reading room floor plan" [level=2]
@@ -186,7 +190,7 @@
       - paragraph: With Omar Nabil
       - text: Confirmed
       - img "The confirmed plan; the emergency exit is 1.20 m wide"
-      - text: Shelves Reading room 1.20 m
+      - text: Shelves Reading room
       - list:
         - listitem:
           - time: 1 Mar, 9:12 AM
