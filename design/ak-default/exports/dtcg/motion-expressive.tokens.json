@@ -1,0 +1,57 @@
+{
+ "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+ "$description": "AK Default 1.0.1 — motion level \"expressive\".",
+ "motion": {
+  "duration": {
+   "enter": {
+    "$type": "duration",
+    "$value": "{duration.base}",
+    "$description": "Semantic: default enter. By level: quiet duration-fast, standard duration-base, expressive duration-base."
+   },
+   "overlay": {
+    "$type": "duration",
+    "$value": "{duration.slow}",
+    "$description": "Semantic: overlay enter. By level: quiet duration-base, standard duration-slow, expressive duration-slow."
+   },
+   "route": {
+    "$type": "duration",
+    "$value": "{duration.page}",
+    "$description": "Semantic: route change (View Transitions). By level: quiet duration-fast, standard duration-slow, expressive duration-page."
+   },
+   "reveal": {
+    "$type": "duration",
+    "$value": "{duration.deliberate}",
+    "$description": "Semantic: section reveal that plays by time. A reveal that follows the scroll has no duration. By level: quiet duration-instant, standard duration-slow, expressive duration-deliberate."
+   },
+   "signature": {
+    "$type": "duration",
+    "$value": "{duration.page}",
+    "$description": "Semantic: the signature moments only. By level: quiet duration-instant, standard duration-deliberate, expressive duration-page."
+   }
+  },
+  "distance": {
+   "enter": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Semantic: movement of small enters and list items. By level: quiet space-0, standard space-8, expressive space-8."
+   },
+   "overlay": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Semantic: movement of overlays. By level: quiet space-8, standard space-8, expressive space-8."
+   },
+   "reveal": {
+    "$type": "dimension",
+    "$value": "{space.24}",
+    "$description": "Semantic: movement of section reveals. By level: quiet space-0, standard space-8, expressive space-24."
+   }
+  },
+  "easing": {
+   "signature": {
+    "$type": "cubicBezier",
+    "$value": "{easing.emphasized}",
+    "$description": "Semantic: the signature moments only. By level: quiet easing-standard, standard easing-emphasized, expressive easing-emphasized."
+   }
+  }
+ }
+}

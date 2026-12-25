@@ -3923,7 +3923,7 @@
     "value": 320,
     "unit": "ms"
    },
-   "$description": "Overlay enters (dialog, drawer, sheet)."
+   "$description": "Overlay enters (dialog, drawer, sheet); section reveals and route changes at the level standard."
   },
   "deliberate": {
    "$type": "duration",
@@ -3931,7 +3931,7 @@
     "value": 480,
     "unit": "ms"
    },
-   "$description": "Large layout changes; Web hero reveal."
+   "$description": "Large layout changes; section reveals at the level expressive."
   },
   "page": {
    "$type": "duration",
@@ -3939,7 +3939,7 @@
     "value": 600,
     "unit": "ms"
    },
-   "$description": "Route transitions (View Transitions)."
+   "$description": "Route changes and signature moments at the level expressive."
   },
   "loop": {
    "$type": "duration",
@@ -3952,11 +3952,6 @@
  },
  "motion": {
   "duration": {
-   "enter": {
-    "$type": "duration",
-    "$value": "{duration.base}",
-    "$description": "Semantic: default enter."
-   },
    "exit": {
     "$type": "duration",
     "$value": "{duration.fast}",
@@ -3967,10 +3962,30 @@
     "$value": "{duration.fast}",
     "$description": "Semantic: hover/press/toggle feedback."
    },
+   "enter": {
+    "$type": "duration",
+    "$value": "{duration.base}",
+    "$description": "Semantic: default enter. By level: quiet duration-fast, standard duration-base, expressive duration-base."
+   },
    "overlay": {
     "$type": "duration",
     "$value": "{duration.slow}",
-    "$description": "Semantic: overlay enter."
+    "$description": "Semantic: overlay enter. By level: quiet duration-base, standard duration-slow, expressive duration-slow."
+   },
+   "route": {
+    "$type": "duration",
+    "$value": "{duration.slow}",
+    "$description": "Semantic: route change (View Transitions). By level: quiet duration-fast, standard duration-slow, expressive duration-page."
+   },
+   "reveal": {
+    "$type": "duration",
+    "$value": "{duration.slow}",
+    "$description": "Semantic: section reveal that plays by time. A reveal that follows the scroll has no duration. By level: quiet duration-instant, standard duration-slow, expressive duration-deliberate."
+   },
+   "signature": {
+    "$type": "duration",
+    "$value": "{duration.deliberate}",
+    "$description": "Semantic: the signature moments only. By level: quiet duration-instant, standard duration-deliberate, expressive duration-page."
    }
   },
   "stagger": {
@@ -3980,6 +3995,23 @@
     "unit": "ms"
    },
    "$description": "Per-item stagger, max 6 items."
+  },
+  "distance": {
+   "enter": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Semantic: movement of small enters and list items. By level: quiet space-0, standard space-8, expressive space-8."
+   },
+   "overlay": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Semantic: movement of overlays. By level: quiet space-8, standard space-8, expressive space-8."
+   },
+   "reveal": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Semantic: movement of section reveals. By level: quiet space-0, standard space-8, expressive space-24."
+   }
   },
   "easing": {
    "enter": {
@@ -3991,6 +4023,11 @@
     "$type": "cubicBezier",
     "$value": "{easing.accelerate}",
     "$description": "Semantic: exits."
+   },
+   "signature": {
+    "$type": "cubicBezier",
+    "$value": "{easing.emphasized}",
+    "$description": "Semantic: the signature moments only. By level: quiet easing-standard, standard easing-emphasized, expressive easing-emphasized."
    }
   },
   "spring": {
@@ -4125,7 +4162,7 @@
     0,
     1
    ],
-   "$description": "Hero reveals and route transitions only."
+   "$description": "Signature moments and route transitions only."
   }
  },
  "typography": {

@@ -11,7 +11,7 @@ export function composite(c: string, under: string): string {
   return toHex(r * a + u[0] * (1 - a), g * a + u[1] * (1 - a), b * a + u[2] * (1 - a));
 }
 import { specificity } from './check-css.ts';
-import { PRIMS, ALPHA, SEM, COMP, MODES, DENSITIES, SHADOW, RADIUS, DURATION, EASING, SPACE_SCALE, SPACE_SEM, SIZE, BORDER, BLUR, DENSITY, BRAND, buildRamps, type Mode } from './model.ts';
+import { PRIMS, ALPHA, SEM, COMP, MODES, DENSITIES, SHADOW, RADIUS, DURATION, EASING, SPACE_SCALE, SPACE_SEM, SIZE, BORDER, BLUR, DENSITY, BRAND, MOTION_LEVELS, buildRamps, type Mode } from './model.ts';
 
 export function resolve(name: string, mode: Mode, depth = 0, prims: Record<string, { hex: string }> = PRIMS, comp: Record<string, readonly unknown[]> = COMP): string {
   if (depth > 16) throw new Error(`alias chain too deep: ${name}`);
@@ -661,11 +661,11 @@ export function resolverProblems(r: Tree): string[] {
   const fails: string[] = [], f = 'exports/dtcg/ak-default.resolver.json', only = (x: any) => Array.isArray(x) && x.length === 1 ? x[0]?.$ref : undefined;
   if (r.version !== '2025.10' || r.$schema !== 'https://www.designtokens.org/schemas/2025.10/resolver.json') fails.push(`${f}: version and $schema must be those of DTCG 2025.10`); // 2.0, T0.9; PRB-DS-219
   if (only(r.sets?.base?.sources) !== './base.tokens.json') fails.push(`${f}: the base set must be ./base.tokens.json`);
-  for (const [k, want, def] of [['mode', MODES, 'light'], ['density', DENSITIES, 'default']] as const) { const c = r.modifiers?.[k]?.contexts ?? {};
+  for (const [k, want, def] of [['mode', MODES, 'light'], ['density', DENSITIES, 'default'], ['motion', MOTION_LEVELS, 'standard']] as const) { const c = r.modifiers?.[k]?.contexts ?? {};
     for (const x of sameKeys(c, want)) fails.push(`${f}: ${k} context ${x}`);
     for (const x of Object.keys(c)) if (only(c[x]) !== `./${k}-${x}.tokens.json`) fails.push(`${f}: ${k} context ${x} must be ./${k}-${x}.tokens.json`);
     if (r.modifiers?.[k]?.default !== def) fails.push(`${f}: the default ${k} must be ${def}`); }
-  if (JSON.stringify((r.resolutionOrder ?? []).map((x: any) => x?.$ref)) !== JSON.stringify(['#/sets/base', '#/modifiers/mode', '#/modifiers/density'])) fails.push(`${f}: resolutionOrder must be base, mode, density`);
+  if (JSON.stringify((r.resolutionOrder ?? []).map((x: any) => x?.$ref)) !== JSON.stringify(['#/sets/base', '#/modifiers/mode', '#/modifiers/density', '#/modifiers/motion'])) fails.push(`${f}: resolutionOrder must be base, mode, density, motion`);
   return fails;
 }
 // token-map.csv rows against the written sets: the path must be a token in the base set or in every mode (or density) set, and an extension field must exist there

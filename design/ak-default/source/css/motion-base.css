@@ -1,0 +1,12 @@
+/* ── motion: levels and reduced motion. Part of the base layer (BASE_CSS in css/order.ts), so a page without the component CSS has it too ──
+   The values come from tokens/motion.ts: {motion-quiet}, {motion-standard} and {motion-expressive} are the tokens of a level, {motion-reduced} the ones that become 0.
+   --ak-motion-in is the name of the entrance animation, or none where a level has no reveals: the content is then simply there. */
+:where(:root) { --ak-motion-in: ak-rise; }
+:where([data-ak-motion="standard"]) { {motion-standard} --ak-motion-in: ak-rise; }
+:where([data-ak-motion="expressive"]) { {motion-expressive} --ak-motion-in: ak-rise; }
+:where([data-ak-platform="app"][data-ak-motion="expressive"], [data-ak-platform="app"] [data-ak-motion="expressive"]) { {motion-standard} }
+:where([data-ak-motion="quiet"], [data-ak-platform="admin"], [data-ak-platform="admin"] [data-ak-motion]) { {motion-quiet} --ak-motion-in: none; }
+/* !important: also over a brand and over a value that a product sets on one of these elements */
+@media (prefers-reduced-motion: reduce) {
+  :root, [data-ak-motion], [data-ak-platform], [data-ak-brand] { {motion-reduced} --ak-motion-in: none !important; }
+}

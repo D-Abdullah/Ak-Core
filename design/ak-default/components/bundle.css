@@ -36,10 +36,15 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 .ak-rule { border: 0; border-block-start: var(--border-width-hairline) solid var(--color-border-default); margin: 0; }
 .ak-marker { font-family: var(--font-text); font-variant-numeric: tabular-nums; color: var(--color-signature-text); }
 /* ── user preferences ── */
+/* motion level: the nearest data-ak-motion decides; Admin is always quiet, APP never expressive; reduced motion wins over all of them */
+:where(:root) { --ak-motion-in: ak-rise; }
+:where([data-ak-motion="standard"]) { --motion-duration-enter: var(--duration-base); --motion-duration-overlay: var(--duration-slow); --motion-duration-route: var(--duration-slow); --motion-duration-reveal: var(--duration-slow); --motion-duration-signature: var(--duration-deliberate); --motion-distance-enter: var(--space-8); --motion-distance-overlay: var(--space-8); --motion-distance-reveal: var(--space-8); --motion-easing-signature: var(--easing-emphasized); --ak-motion-in: ak-rise; }
+:where([data-ak-motion="expressive"]) { --motion-duration-enter: var(--duration-base); --motion-duration-overlay: var(--duration-slow); --motion-duration-route: var(--duration-page); --motion-duration-reveal: var(--duration-deliberate); --motion-duration-signature: var(--duration-page); --motion-distance-enter: var(--space-8); --motion-distance-overlay: var(--space-8); --motion-distance-reveal: var(--space-24); --motion-easing-signature: var(--easing-emphasized); --ak-motion-in: ak-rise; }
+:where([data-ak-platform="app"][data-ak-motion="expressive"], [data-ak-platform="app"] [data-ak-motion="expressive"]) { --motion-duration-enter: var(--duration-base); --motion-duration-overlay: var(--duration-slow); --motion-duration-route: var(--duration-slow); --motion-duration-reveal: var(--duration-slow); --motion-duration-signature: var(--duration-deliberate); --motion-distance-enter: var(--space-8); --motion-distance-overlay: var(--space-8); --motion-distance-reveal: var(--space-8); --motion-easing-signature: var(--easing-emphasized); }
+:where([data-ak-motion="quiet"], [data-ak-platform="admin"], [data-ak-platform="admin"] [data-ak-motion]) { --motion-duration-enter: var(--duration-fast); --motion-duration-overlay: var(--duration-base); --motion-duration-route: var(--duration-fast); --motion-duration-reveal: var(--duration-instant); --motion-duration-signature: var(--duration-instant); --motion-distance-enter: var(--space-0); --motion-distance-overlay: var(--space-8); --motion-distance-reveal: var(--space-0); --motion-easing-signature: var(--easing-standard); --ak-motion-in: none; }
+/* !important: also over a brand and over a value that a product sets on one of these elements */
 @media (prefers-reduced-motion: reduce) {
-  :root { --duration-base: 0ms; --duration-slow: 0ms; --duration-deliberate: 0ms; --duration-page: 0ms;
-    --motion-duration-enter: 0ms; --motion-duration-overlay: 0ms; --motion-duration-exit: 0ms; --motion-stagger: 0ms;
-    --duration-spring-gentle: 0ms; --duration-spring-standard: 0ms; --duration-spring-snappy: 0ms; }
+  :root, [data-ak-motion], [data-ak-platform], [data-ak-brand] { --duration-base: 0ms !important; --duration-slow: 0ms !important; --duration-deliberate: 0ms !important; --duration-page: 0ms !important; --motion-duration-exit: 0ms !important; --motion-stagger: 0ms !important; --motion-duration-enter: 0ms !important; --motion-duration-overlay: 0ms !important; --motion-duration-route: 0ms !important; --motion-duration-reveal: 0ms !important; --motion-duration-signature: 0ms !important; --motion-distance-enter: 0px !important; --motion-distance-overlay: 0px !important; --motion-distance-reveal: 0px !important; --duration-spring-gentle: 0ms !important; --duration-spring-standard: 0ms !important; --duration-spring-snappy: 0ms !important; --ak-motion-in: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
 @media (forced-colors: active) {
@@ -1439,6 +1444,36 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 @keyframes ak-fade-out { to { opacity: var(--opacity-0); } }
 :is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-sheet, .ak-actionsheet, .ak-toast, .ak-popover, .ak-menu)[data-closing] { animation: ak-fade-out var(--motion-duration-exit) var(--motion-easing-exit) forwards; pointer-events: none; }
 
+/* ── Enter motion ──
+   One movement for all: fade in and come up by --ak-rise. Where it does not run (reduced motion, the level quiet, print, a browser without it), the content is there,
+   complete. No script. --ak-motion-in is ak-rise or none, by level (motion-base.css). */
+@keyframes ak-rise { from { opacity: var(--opacity-0); translate: 0 var(--ak-rise); } }
+.ak-stagger > * { --ak-item: 0; }
+.ak-stagger > :nth-child(2) { --ak-item: 1; }
+.ak-stagger > :nth-child(3) { --ak-item: 2; }
+.ak-stagger > :nth-child(4) { --ak-item: 3; }
+.ak-stagger > :nth-child(5) { --ak-item: 4; }
+.ak-stagger > :nth-child(n + 6) { --ak-item: 5; } /* from the sixth item on they come together */
+@media (prefers-reduced-motion: no-preference) {
+  /* a menu or popover comes out of the control above it */
+  :is(.ak-menu, .ak-popover)[popover]:popover-open:not([data-closing]) { --ak-rise: calc(var(--motion-distance-overlay) * -1); animation: ak-rise var(--motion-duration-enter) var(--motion-easing-enter); }
+  /* data-ak-play="load": once, by time, when the page opens or the content arrives */
+  .ak-reveal[data-ak-play="load"] { --ak-rise: var(--motion-distance-reveal); animation: var(--ak-motion-in, none) var(--motion-duration-reveal) var(--motion-easing-enter) backwards; }
+  .ak-stagger[data-ak-play="load"] > * { --ak-rise: var(--motion-distance-enter); animation: var(--ak-motion-in, none) var(--motion-duration-enter) var(--motion-easing-enter) calc(var(--motion-stagger) * var(--ak-item)) backwards; }
+  /* a signature moment; each one is declared in tokens/motion.ts */
+  [data-ak-signature] { --ak-rise: var(--motion-distance-reveal); animation: var(--ak-motion-in, none) var(--motion-duration-signature) var(--motion-easing-signature) backwards; }
+  /* without data-ak-play the scroll sets the pace. It runs while the first 96 px come into view, or the whole height of a smaller element, so it is finished at the
+     end of every page. Where nothing scrolls the timeline is inactive and the content is there */
+  @supports (animation-timeline: view()) {
+    .ak-reveal:not([data-ak-play="load"]) { --ak-rise: var(--motion-distance-reveal); animation: var(--ak-motion-in, none) linear backwards; animation-timeline: view(); animation-range: entry 0% entry min(100%, var(--space-96)); }
+    .ak-stagger:not([data-ak-play="load"]) > * { --ak-rise: var(--motion-distance-enter); animation: var(--ak-motion-in, none) linear backwards; animation-timeline: view(); animation-range: entry calc(min(100%, var(--space-96)) * var(--ak-item) / 10) entry min(100%, var(--space-96)); }
+  }
+}
+@media print { .ak-reveal, .ak-stagger > *, [data-ak-signature] { animation: none !important; } } /* the rules above are more specific */
+
+/* Route change with same-document View Transitions; the level of <html> counts. Under reduced motion nothing moves and a short cross-fade is left */
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-duration-route); animation-timing-function: var(--easing-emphasized); }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation: none; } ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-duration-feedback); } }
 /* ── Audit 2 (0.12.1) ── */
 /* Layout primitives for templates (D-13): products rebuild templates from these, not from preview classes */
 .ak-stack { display: grid; gap: var(--space-stack-md); min-inline-size: 0; }
