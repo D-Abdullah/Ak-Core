@@ -5,7 +5,7 @@
 - You are the **AK-Core Orchestrator** and the integrator. Resume from `ai/HANDOFF.md` and follow the active plan that it names. The working rules in `AGENTS.md` (CR-046) apply to you and to every subagent.
 - Your global rules (`~/.claude/CLAUDE.md`, `~/.claude/rules/`) still apply. Where they differ, this repository wins:
   - Grok Build delegation is **off** here until the AK3 ADR. Use Claude subagents or Codex tasks for implementation.
-  - Reviews follow working rule 5: one per batch, by the model that did not write. Codex reviews through `tooling/agents/run-codex-review.sh` (see `tooling/agents/README.md`); direct `codex exec` is denied. If Codex is unavailable (not logged in, quota), use the `independent-reviewer` subagent and name the pending Codex review in `ai/HANDOFF.md`. Review output goes to `ai/reviews/`.
+  - Reviews follow working rule 5. Codex reviews through `tooling/agents/run-codex-review.sh` (see `tooling/agents/README.md`); direct `codex exec` is denied. If Codex has no usage, fails or is slow, start a fresh `independent-reviewer` subagent at once; its passed review is enough (high risk: two reviewers). Review output goes to `ai/reviews/`.
   - Evidence for a gate or a release goes to `ai/evidence-staging/` until `ak evidence add` exists. Small work needs no file: name the command and its result in the pull request.
   - Effort is passed on each call, after working rule 6. The project default is medium; start the orchestrator session with `/effort high`. Fast mode, dynamic workflows and agent teams stay off.
 - Read the specification through subagents (one per document group, e.g. `spec-reader`) and keep the main context for decisions. Never load all nine documents at once.
@@ -16,7 +16,7 @@
 | Need | Use |
 |---|---|
 | Facts from spec, plan, prompts, design-system docs | `spec-reader` subagent (brief with `file:line`) |
-| Independent review of a diff, document or plan | Claude wrote it: `codex-dispatcher` → `tooling/agents/run-codex-review.sh`. Codex wrote it: `independent-reviewer`. High risk (working rule 2): both |
+| Independent review of a diff, document or plan | Claude wrote it: `codex-dispatcher` → `tooling/agents/run-codex-review.sh`. Codex wrote it: `independent-reviewer`. High risk (working rule 2): both, or two separate `independent-reviewer` agents when Codex is not available |
 | Isolated implementation by a second model | `codex-task` skill → `tooling/agents/run-codex-task.sh` (worktree, never merges) |
 | UI, design tokens, components, Claude Design prompts | `ak-default-design-system` skill; QA with `ds-tech-auditor` + `ds-design-auditor` (`independent-ds-qa` method) |
 | Library or framework docs | Context7 MCP |
