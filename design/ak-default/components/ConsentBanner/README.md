@@ -16,7 +16,6 @@ Cookie and tracking consent. Baseline: the privacy law of each market the produc
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | role="region" | banner | Not modal; the page stays usable. |
-| data-placement | bottom | Fixed at the lower edge, never higher than the screen. Without it the banner stands where the page puts it. |
 | consent record | version, time, choices | Stored server-side for audits. |
 
 **States**
@@ -33,4 +32,4 @@ Cookie and tracking consent. Baseline: the privacy law of each market the produc
 **Do:** Same style for Accept and Reject.  
 **Don't:** Pre-ticked switches. Cookie wall that blocks the site.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-bg-overlay`, `--color-border-overlay`, `--color-border-subtle`, `--color-text-primary`, `--color-text-secondary`, `--elevation-overlay`, `--radius-card`, `--size-dialog-lg`, `--space-16`, `--space-2`, `--space-32`, `--space-8`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-sm`, `--z-overlay`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-bg-overlay`, `--color-border-overlay`, `--color-border-subtle`, `--color-text-primary`, `--color-text-secondary`, `--elevation-overlay`, `--radius-card`, `--size-dialog-lg`, `--space-16`, `--space-2`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-sm`

@@ -23,7 +23,7 @@ Non-modal panel anchored to its trigger, for short content and a few controls.
 | State | Behaviour |
 | --- | --- |
 | open | Overlay surface; focus moves in. |
-| flip | Flips when it does not fit, and scrolls when neither side has room. |
+| flip | Flips when it does not fit. |
 | low screen | Below 480 px of height it takes the middle of the screen. The same holds for a .ak-menu opened as a popover. |
 
 **Accessibility** — Role: dialog (non-modal) Keyboard: Escape closes and returns focus; Tab leaves and closes. Screen reader: Title announced on open.

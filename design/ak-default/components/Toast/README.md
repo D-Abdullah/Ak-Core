@@ -19,7 +19,6 @@ Brief, non-blocking result of a user action, at the edge of the screen.
 | --- | --- | --- |
 | data-tone | success \| info \| warning \| danger | Accent bar + icon. |
 | role | status \| alert |  |
-| data-placement | bottom (on .ak-toast-region) | Fixed at the lower inline end. Leave it out when the product places the region. |
 
 **States**
 
@@ -36,4 +35,4 @@ Brief, non-blocking result of a user action, at the edge of the screen.
 **Do:** Name the object and the result.  
 **Don't:** "Success!" without content. Covering the primary action at 375 px.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-strong`, `--color-bg-overlay`, `--color-border-overlay`, `--color-feedback-danger-icon`, `--color-feedback-info-icon`, `--color-feedback-success-icon`, `--color-feedback-warning-icon`, `--color-text-primary`, `--color-text-secondary`, `--elevation-overlay`, `--motion-duration-enter`, `--motion-duration-exit`, `--motion-easing-enter`, `--motion-easing-exit`, `--radius-card`, `--size-toast`, `--space-16`, `--space-2`, `--space-32`, `--space-4`, `--space-8`, `--space-inline-md`, `--space-inline-sm`, `--space-inline-xs`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-sm`, `--z-toast`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-strong`, `--color-bg-overlay`, `--color-border-overlay`, `--color-feedback-danger-icon`, `--color-feedback-info-icon`, `--color-feedback-success-icon`, `--color-feedback-warning-icon`, `--color-text-primary`, `--color-text-secondary`, `--elevation-overlay`, `--motion-duration-enter`, `--motion-duration-exit`, `--motion-easing-enter`, `--motion-easing-exit`, `--radius-card`, `--size-toast`, `--space-2`, `--space-32`, `--space-4`, `--space-8`, `--space-inline-md`, `--space-inline-sm`, `--space-inline-xs`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-sm`, `--z-toast`

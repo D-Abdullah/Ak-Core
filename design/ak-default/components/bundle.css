@@ -335,8 +335,6 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-toast[data-tone="danger"] { --toast-accent: var(--color-feedback-danger-icon); }
 .ak-toast[data-tone="info"] { --toast-accent: var(--color-feedback-info-icon); }
 @keyframes ak-toast-in { from { opacity: var(--opacity-0); transform: translateY(var(--motion-distance-enter)); } } /* a quiet product has no distance here: the toast fades in without moving */
-/* data-placement="bottom": the region stays at the lower inline end of the screen. A product that places the region itself leaves the attribute out */
-.ak-toast-region[data-placement="bottom"] { position: fixed; inset-block-end: var(--space-16); inset-inline-end: var(--space-16); box-sizing: border-box; inline-size: min(var(--size-toast), 100% - var(--space-32)); max-block-size: calc(100% - var(--space-32)); overflow: auto; overscroll-behavior: contain; }
 
 /* ── A low screen: a phone on its side, or a page zoomed to 400% (320 × 256 px) ── */
 /* Header, body and footer no longer fit one above the other, so the dialog scrolls as one and no part stays pinned. The buttons share a row where they can */
@@ -453,10 +451,10 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-menuitem:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-disabled); cursor: not-allowed; }
 .ak-menuitem__meta { margin-inline-start: auto; color: var(--color-text-muted); }
 .ak-menu__sep { block-size: 0; margin: var(--space-4) var(--space-inset-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
-/* A menu in the top layer never grows past the screen: it scrolls. The min() keeps the usual width from pushing it out of a screen of 320 px */
-.ak-menu[popover] { box-sizing: border-box; min-inline-size: min(var(--size-popover), 100% - var(--space-16)); max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
-/* on a low screen there is no room above or below the control, so the menu takes the middle of the screen */
-@media (max-height: 479px) { .ak-menu[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; } }
+/* the usual width of a menu does not push it out of a screen of 320 px */
+.ak-menu[popover] { box-sizing: border-box; min-inline-size: min(var(--size-popover), 100% - var(--space-16)); }
+/* on a low screen (also 400% zoom) there is no room above or below the control: the menu takes the middle of the screen and scrolls inside */
+@media (max-height: 479px) { .ak-menu[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; } }
 /* ── Inline field action (reveal, clear) ── */
 .ak-control__action { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; inline-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); block-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); flex: none;
   margin-inline-end: calc(var(--space-4) * -1); border-radius: var(--radius-xs); color: var(--color-text-secondary); cursor: pointer; }
@@ -799,10 +797,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-popover__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-popover__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }
-/* A popover never grows past the room it has: it scrolls, so its last button stays in reach */
-.ak-popover[popover] { max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
-/* on a low screen there is no room above or below the control, so the popover takes the middle of the screen */
-@media (max-height: 479px) { .ak-popover[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; } }
+/* On a low screen (also 400% zoom) there is no room above or below the control: the popover takes the middle of the screen and scrolls inside. With more room it keeps its own height, so it can flip */
+@media (max-height: 479px) { .ak-popover[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; } }
 /* ── Filters ── */
 .ak-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
 .ak-filterbar__chips { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); align-items: center; min-inline-size: 0; }
@@ -1073,8 +1069,6 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-consent__pref > div { display: grid; gap: var(--space-2); }
 .ak-consent__pref > div > * { margin: 0; }
 .ak-consent__pref > div > :last-child { color: var(--color-text-secondary); }
-/* data-placement="bottom": the banner stays at the lower edge of the screen. It is not modal, so it takes no more than the screen and scrolls inside */
-.ak-consent[data-placement="bottom"] { position: fixed; inset-block-end: var(--space-16); inset-inline: var(--space-16); z-index: var(--z-overlay); margin-block: 0; margin-inline: auto; box-sizing: border-box; max-block-size: calc(100% - var(--space-32)); overflow: auto; overscroll-behavior: contain; }
 /* the settings may be a native dialog; a closed one must stay hidden although .ak-consent sets its own display */
 dialog.ak-consent:not([open]) { display: none; }
 
@@ -1086,7 +1080,6 @@ dialog.ak-consent:not([open]) { display: none; }
   .ak-sidepanel__footer { flex-flow: row wrap; }
   .ak-sidepanel__footer > .ak-btn { flex: 1 1 auto; inline-size: auto; }
   .ak-consent { box-sizing: border-box; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
-  .ak-consent[data-placement="bottom"] { inset-block-end: var(--space-8); inset-inline: var(--space-8); }
 }
 /* ── Assistant chat ── */
 .ak-chat { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-stack-sm); max-inline-size: var(--size-chat); background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: hidden; }
