@@ -1,7 +1,9 @@
 // AK Default — how fast a page template shows on a phone, measured in the browser of the gate: the largest contentful paint and the layout shift of the card,
-// one language at a time, over a slow connection with a slow processor. It is a laboratory figure for the template, not for a product built from it, and it
+// one language at a time, over a slow connection with a slow processor, with text sent compressed as a product's server sends it. It is a laboratory figure for the template, not for a product built from it, and it
 // does not judge how the page reacts to input.
 
+import { createServer, request } from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { loadSteady } from './gate-load.ts';
 
 /** The limits that fail the gate (the "good" marks of Core Web Vitals). */
@@ -18,6 +20,21 @@ const WATCH = `(() => { const s = window.__speed = { lcp: 0, cls: 0 }; let sum =
   new PerformanceObserver((l) => { for (const e of l.getEntries()) s.lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true });
   new PerformanceObserver((l) => { for (const e of l.getEntries()) { if (e.startTime - last > 1000 || e.startTime - first > 5000) { sum = 0; first = e.startTime; }
     last = e.startTime; sum += e.value; s.cls = Math.max(s.cls, sum); } }).observe({ type: 'layout-shift', buffered: true }); })()`;
+
+// The card server sends every file as it is. A visitor of a product gets text compressed, several times smaller, so the pages are measured through this
+async function compressing(origin: URL): Promise<{ origin: string; close: () => void }> {
+  const server = createServer((req, res) => {
+    request({ host: origin.hostname, port: origin.port, path: req.url }, (up) => {
+      const parts: Buffer[] = [];
+      up.on('data', (d: Buffer) => parts.push(d)).on('end', () => {
+        const raw = Buffer.concat(parts), text = /^(text\/|application\/json|image\/svg)/.test(String(up.headers['content-type'])), body = text ? gzipSync(raw) : raw;
+        res.writeHead(up.statusCode ?? 502, { ...up.headers, 'content-length': body.length, ...(text ? { 'content-encoding': 'gzip' } : {}) }); res.end(body);
+      });
+    }).on('error', () => res.destroy()).end();
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  return { origin: `http://127.0.0.1:${(server.address() as { port: number }).port}`, close: () => { server.closeAllConnections(); server.close(); } };
+}
 
 /** One load of one page, with an empty cache. */
 export async function measure(browser: any, url: string): Promise<Speed> {
@@ -49,11 +66,15 @@ export const tooSlow = (s: Speed): boolean => !s.lcp || s.lcp > LIMITS.lcp || s.
  */
 export async function pageSpeed(browser: any, urls: string[]): Promise<Speed> {
   const worst: Speed = { lcp: 0, cls: 0 }; let painted = true;
-  for (const url of urls) {
-    let s = await measure(browser, url);
-    if (tooSlow(s)) { const again = await measure(browser, url); s = { lcp: again.lcp && s.lcp ? Math.min(s.lcp, again.lcp) : s.lcp || again.lcp, cls: Math.min(s.cls, again.cls) }; }
+  const near = await compressing(new URL(urls[0]));
+  try {
+  for (const address of urls) {
+    const url = new URL(address), there = `${near.origin}${url.pathname}${url.search}`;
+    let s = await measure(browser, there);
+    if (tooSlow(s)) { const again = await measure(browser, there); s = { lcp: again.lcp && s.lcp ? Math.min(s.lcp, again.lcp) : s.lcp || again.lcp, cls: Math.min(s.cls, again.cls) }; }
     painted &&= !!s.lcp; worst.lcp = Math.max(worst.lcp, s.lcp); worst.cls = Math.max(worst.cls, s.cls);
   }
+  } finally { near.close(); }
   return painted ? worst : { ...worst, lcp: 0 };
 }
 
@@ -61,7 +82,7 @@ export async function pageSpeed(browser: any, urls: string[]): Promise<Speed> {
 export const speedReport = (rows: [card: string, speed: Speed][]): string => `# Page speed of the templates
 
 Written by the browser gate (qa/run.ts, qa/gate-speed.ts); never edit by hand. Laboratory figures: a phone of ${PROFILE.width} x ${PROFILE.height}, ${PROFILE.latency} ms latency,
-${PROFILE.down * 8 / 1e6} Mbit/s down, the processor ${PROFILE.cpu} times slower, an empty cache, files sent uncompressed; the worse of Arabic and English. They differ from run to run and from
+${PROFILE.down * 8 / 1e6} Mbit/s down, the processor ${PROFILE.cpu} times slower, an empty cache, text sent gzipped; the worse of Arabic and English. They differ from run to run and from
 machine to machine.
 
 | Card | LCP (ms, limit ${LIMITS.lcp}) | CLS (limit ${LIMITS.cls}) |

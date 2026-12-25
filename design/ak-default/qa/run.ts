@@ -101,6 +101,8 @@ if (!pages.length) usage('no cards selected');
 // (a hard link has its own path: round 2, DS102B-11); and no output is written in place: put() writes a new file and renames it, so a linked file keeps its bytes
 const SHOTS = [['light', 1280], ['light', 390], ['dark', 1280], ['hc-dark', 390]] as const;
 const shotFile = (c: string, mode: string, width: number) => `${c}-${mode}-${width}.png`;
+// declared here: a run in parts joins them (finish) before the pages of a single run are defined
+const AGAIN = 'pages loaded again after a network change';
 const put = (file: string, data: string | Buffer) => { const t = `${file}.${process.pid}.tmp`; rmSync(t, { force: true }); writeFileSync(t, data, { flag: 'wx' }); renameSync(t, file); };
 const VISUAL = process.argv.includes('--visual'), cmp = arg('compare', ''), baseline = new Map<string, Buffer>();
 if (cmp && !VISUAL) usage('--compare needs --visual');
@@ -599,7 +601,6 @@ if (!PART && JOBS > 1) { // this process only starts the parts and joins them
 }
 const browser = await chromium.launch();
 const { port } = await serve('127.0.0.1', 0), ORIGIN = `http://127.0.0.1:${port}`, outsideUrl = (u: URL) => /^(https?|wss?):$/.test(u.protocol) && u.origin !== ORIGIN;
-const AGAIN = 'pages loaded again after a network change';
 const again = (reloads: number) => { if (reloads) bump(AGAIN, reloads); };
 const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}, density = 'default', raw = false, dir = 'ltr', first = '') => {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...opts });
@@ -804,8 +805,8 @@ for (const c of MINE.filter((u) => u !== MATRIX)) { const end = begin(c); let gr
     { const k = await pg.evaluate(CONTAIN); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'text-spacing-escapes' : 'text-spacing-text-clipped', page: c, mode: '1280px', detail: b }); }
     await ctx.close(); }
   if (isTemplate(c)) { const speed = await pageSpeed(browser, ['ar', 'en'].map((lang) => `${ORIGIN}${cardPath(c, lang, 'light')}`)); now!.speed = speed; bump('templates measured for page speed');
-    if (!speed.lcp || speed.lcp > LIMITS.lcp) add({ check: 'speed', rule: 'page-slow-paint', page: c, mode: `${PROFILE.width}px`, detail: speed.lcp ? `LCP ${speed.lcp} ms on a slow phone (limit ${LIMITS.lcp})` : 'no largest contentful paint was seen' });
-    if (speed.cls > LIMITS.cls) add({ check: 'speed', rule: 'page-layout-shift', page: c, mode: `${PROFILE.width}px`, detail: `CLS ${speed.cls} on a slow phone (limit ${LIMITS.cls})` }); }
+    if (!speed.lcp || speed.lcp > LIMITS.lcp) add({ check: 'speed', rule: 'page-slow-paint', page: c, mode: `${PROFILE.width}px`, ...(speed.lcp ? { detail: `the largest paint comes later than ${LIMITS.lcp} ms on a slow phone\nLCP ${speed.lcp} ms`, measure: Math.floor(100 * LIMITS.lcp / speed.lcp) } : { detail: 'no largest contentful paint was seen' }) });
+    if (speed.cls > LIMITS.cls) add({ check: 'speed', rule: 'page-layout-shift', page: c, mode: `${PROFILE.width}px`, detail: `the content moves by more than ${LIMITS.cls} on a slow phone\nCLS ${speed.cls}`, measure: Math.floor(100 * LIMITS.cls / speed.cls) }); }
   end(); if (!CHILD) process.stdout.write('.');
 }
 const tools = { axe: axeId, chromium: browser.version(), playwright: require('playwright/package.json').version };
