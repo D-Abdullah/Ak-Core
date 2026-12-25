@@ -110,7 +110,7 @@
       "effort": "H",
       "check": "One serial run against six parts on the same tree, before the new checks are added",
       "done": "Same counts and findings; each new check has a must-fail case",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T0.7",
