@@ -241,6 +241,8 @@ Approved on 2026-12-25. Each task starts as soon as its needs are done, beside w
 
 - Points 1, 3, 4, 5, 6 and 8 are ways of working. They are in force now; the brief of every agent holds what concerns it. The time rule of point 6 enters `AGENTS.md` with the owner patch of T4.3.
 - Points 9 and 21 are part of S1. `ak-review` gets point 25 from T4.13, `ak-debug` gets the trace part from T4.17, and `ak-slice` gets the steps of T4.20; the integrator joins these edits.
+- The owner patch of T4.3 also carries the lines of S5: in `.claude/settings.json` a `PreToolUse` hook, matcher `ExitPlanMode`, command `node .claude/skills/ak-plan/plan.mjs hook` (from then on every plan of plan mode needs the format of standard 10); in `CLAUDE.md` the row "A plan, a change of a plan, the start prompt: `ak-plan` skill"; in `AGENTS.md`: "Before any plan, read what exists, then ask the owner everything only the owner can answer. No plan is written while an important question is open. Subagents return their questions; the lead asks once. Running approved plans go on."
+- With S2 to S4 the project has 13 skills, one over the limit of 12. `codex-review` is then hidden from the list, because `ak-review` covers it.
 - Point 10 is part of the rehearsal of T4.7. T4.8 follows in the same rehearsal copy.
 - Point 28 is T4.5. It is the last task of the wave, about 250 lines, and the reader of T4.8 proves it with the README alone.
 

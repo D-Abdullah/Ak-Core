@@ -1020,7 +1020,7 @@
       "effort": "M",
       "check": "Six runs; the check refuses an open question; a fresh reader names the first step from the prompt alone",
       "done": "Better with than without; the way to end plan mode without a start is tested and written in one line",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.13",
