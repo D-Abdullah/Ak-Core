@@ -6,10 +6,12 @@ The one state file of the agents. Newest batch first, ten lines at most per batc
 
 ## Now (2026-12-25, evening)
 
-- **Done:** wave 0 (T0.1 to T0.11); of wave 1: T1.1, T1.2, T1.3, T1.7; of wave 4: T4.2, T4.11, T4.15. T4.11 is not reviewed yet (review with the batch of wave 4).
+- **Done:** wave 0 (T0.1 to T0.11); of wave 1: T1.1, T1.2, T1.3, T1.7; S1; of wave 4: T4.2, T4.11, T4.15. S1 and T4.11 are not reviewed yet (review with the batch of wave 4).
 - **Pull request A** is [34](https://github.com/D-Abdullah/Ak-Core/pull/34), full gate passed on `1359661`; the owner merges it.
-- **Running:** T1.4, T1.5, S1 and the one fix pass of T4.10 (both reviews found it not ready; then only the blocker and major findings are checked again). One worktree `.claude/worktrees/wt-ds2-<task>` and one branch `agent/claude/ds2-<task>` per task.
-- **Next, as writers get free (at most 4):** T1.6, T4.12, then T4.9 and T4.16 after T4.10, S5, T4.13; T1.8 after T1.4, then the look check of the owner; T1.9 reviews wave 1.
+- **Running:** T1.4, T1.5, T1.6, T4.12. T4.10 had its one fix pass (`df7bd8a`, not joined); its two reviewers check only their blocker and major findings again. One worktree `.claude/worktrees/wt-ds2-<task>` and one branch `agent/claude/ds2-<task>` per task.
+- **Next, as writers get free (at most 4):** T4.9, T4.16 after T4.10, S5 and T4.13 after T4.12; T1.8 after T1.4, then the look check of the owner; T1.9 reviews wave 1.
+- **Handed on by S1:** the tool table of `CLAUDE.md` gets a line for `ak`, `ak-review` and `ak-debug`, and `AGENTS.md` the rule for short requests (both in the owner patch of T4.3); no gate runs the three `check.mjs` files of the skills yet; Arabic requests and the trigger by description are untested.
+- **Handed on by T4.10:** at its join, `kinds.json` of the document commands lists the four agent files of `apps/api` and `apps/web` under `unlisted`; T4.7 ships `.claude/hooks/lib.sh`, the guards, `tooling/validators/` with `redact.mjs`, `tooling/agents/` and `design/ak-default/`, and leaves `docs.test.mjs` out.
 - **Handed on by T4.11:** T4.7 cleans the history codes in `docs/standards/` 01 to 06 for the copy and places the tree with `place-tree.mjs`; T4.12 creates `docs/15-plan/DECISIONS.md` and the command that makes a plan tree from an approved draft; T4.16 fills the stubs `new module` and `new page`; a change request for the new folders of Part 3.2 is still to be written.
 - **The 28 points of the owner** are tasks now (second part of wave 4 in the plan, PD-164). All are finished before the private copy.
 - Agents are Sonnet (PD-165). Briefs: `.scratch/notes/brief-*.md`; the text of each point: `.scratch/notes/points/<nn>.md` (never in Git). Run log: `.scratch/notes/run-log.md`.

@@ -345,7 +345,7 @@
       "effort": "M",
       "check": "A choice survives reload and never lowers the system setting",
       "done": "Works by keyboard in both languages",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.7",
@@ -747,7 +747,7 @@
       "effort": "M",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "S2",
@@ -992,7 +992,7 @@
       "effort": "M",
       "check": "Must-fail tests: circle, missing part, double ID, feature without task, built page changed by hand",
       "done": "A sample plan with two rounds builds its pages from the task heads only",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "S5",
