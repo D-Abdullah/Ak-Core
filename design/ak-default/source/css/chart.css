@@ -64,6 +64,11 @@
 .ak-chart__canvas:focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
 @media (forced-colors: active) { .ak-chart__canvas:focus-visible { outline-color: Highlight; } }
 
+/* ── The tooltip of the chart library: a title, then a line per series with the name at the start and the value at the end ── */
+.ak-chart__tip-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-md); }
+.ak-chart__tip-row > span { display: inline-flex; align-items: center; gap: var(--space-4); }
+.ak-chart__tip i { inline-size: var(--space-8); border-block-start: var(--space-8) solid currentColor; }
+
 /* ── Loading, empty and error keep the height of the chart, so nothing below jumps when the figures arrive ── */
 .ak-chart__skeleton { display: flex; align-items: flex-end; gap: var(--space-inline-md); block-size: var(--chart-height); border-block-end: var(--chart-grid-width) solid var(--color-dataviz-axis); }
 .ak-chart__skeleton > .ak-skeleton { flex: 1; max-inline-size: var(--space-40); block-size: 50%; }

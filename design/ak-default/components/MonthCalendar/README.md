@@ -21,7 +21,8 @@ A month that says what each day holds and lets a person choose a day. It is the 
 | aria-label on a day | full date + what it holds | The only name of the day; never the number alone. |
 | aria-disabled="true" | full, closed, past, loading | The day can be focused and read, not chosen. |
 | ak-month | CustomEvent: step or date | The product loads and renders that month or week. |
-| ak-day | CustomEvent: name | A day was chosen. |
+| data-date on a day | YYYY-MM-DD | The day as a calendar date. It has no time zone: do not turn it into an instant without the time zone of the place. |
+| ak-day | CustomEvent: date, label | A day was chosen. date is the data-date of the day, label its name in the language of the page. |
 | disabled | previous / next button | At the limit of the allowed range, with the limit in words under the grid. |
 
 **States**

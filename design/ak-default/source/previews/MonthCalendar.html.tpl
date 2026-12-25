@@ -36,7 +36,8 @@
 <script>
 /* Month calendar behaviour: one tab stop in the grid; arrows move by day and week (mirrored right to left), Home and End go to the ends of the week,
    Page Up and Page Down ask for another month or week. A press on an available day chooses it and says so. The product loads and renders the days:
-   the calendar only sends "ak-month" (detail: step, or date for the next free day) and "ak-day" (detail: the name of the day). */
+   the calendar only sends "ak-month" (detail: step, or date for the next free day) and "ak-day" (detail: date, as YYYY-MM-DD with no time zone,
+   and label, the name of the day). */
 document.querySelectorAll('[data-ak-component="MonthCalendar"]:not([data-ready])').forEach(function (root) {
   root.setAttribute('data-ready', '');
   var grid = root.querySelector('[role="grid"]'), days = [].slice.call(grid.querySelectorAll('.ak-cal__day'));
@@ -52,7 +53,7 @@ document.querySelectorAll('[data-ak-component="MonthCalendar"]:not([data-ready])
     grid.querySelectorAll('td[aria-selected]').forEach(function (cell) { cell.removeAttribute('aria-selected'); });
     day.closest('td').setAttribute('aria-selected', 'true');
     var chosen = root.querySelector('[data-ak-month-chosen]'); if (chosen) chosen.textContent = day.getAttribute('aria-label');
-    send('ak-day', { name: day.getAttribute('aria-label') });
+    send('ak-day', { date: day.dataset.date, label: day.getAttribute('aria-label') });
   });
   grid.addEventListener('keydown', function (e) {
     var at = days.indexOf(e.target), rtl = getComputedStyle(grid).direction === 'rtl';

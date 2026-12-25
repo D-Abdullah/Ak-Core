@@ -13,7 +13,16 @@ const { mountChart } = await import('./ak-charts.js');
 const chart = mountChart(document.querySelector('figure[data-ak-chart="line"]'));
 ```
 
-The table of the figure is the data. A `data-short` on a row heading is the name on the axis; the number of decimals comes from the cells. To pass data instead, give `mountChart(figure, { spec })`: `{ type, title, summary, categoryLabel, categories, shortCategories, series: [{ name, values, emphasis }], decimals, format }`. New data goes through `chart.update(spec)`; `chart.destroy()` gives the still drawing back.
+The table of the figure is the data. A `data-short` on a row heading is the name on the axis; the number of decimals comes from the cells.
+
+A cell is read by a fixed grammar, so that the chart never shows another amount than the table:
+
+- digits 0-9, Arabic-Indic or Persian; `.` or `٫` before the decimals;
+- optional groups of exactly three digits, split by `,`, `٬` or a space;
+- at most one sign (`+`, `-` or `−`) and one unit before or after: a percent sign, a currency sign, an ISO 4217 code or a common Arabic currency name or short form;
+- an empty cell or a dash alone is a missing value.
+
+Anything else (`12,50`, `1.2.3`, `1e3`, `about ten`, `(40)`, more than 15 digits, a merged or missing cell) is not guessed: the chart is not drawn, the table is opened, one sentence says so and the console names row and column. To write a cell in your own way, put the plain number in `data-value` (`data-value="1200000"` beside `1.2M`); it wins over the text. A donut also refuses a negative value. To pass data instead, give `mountChart(figure, { spec })`: `{ type, title, summary, categoryLabel, categories, shortCategories, series: [{ name, values, emphasis }], decimals, format }`. New data goes through `chart.update(spec)`; `chart.destroy()` gives the still drawing back.
 
 `renderChartSVG(spec, { width, height, rtl })` returns the drawing as an SVG string for a server. It names the colour tokens, so it follows the mode of the page without script.
 
@@ -23,7 +32,7 @@ The table of the figure is the data. A `data-short` on a row heading is the name
 - Patterns are on in high contrast and forced colours. There is no motion under reduced motion.
 - On a right-to-left page the categories run from right to left and the value axis stands on the right. `plotDirection: 'ltr'` keeps the plot left to right.
 - The plot takes keyboard focus: Left and Right move along the values, Up and Down change the series, Home and End jump, Escape closes the tooltip. Each value is announced.
-- The tooltip is drawn inside the SVG, so a strict content security policy needs no `unsafe-inline`.
+- The tooltip runs the way of the page, with the name at the start and the value at the end. It is built from elements and text, without HTML strings or style attributes, so a strict content security policy needs no `unsafe-inline`. Its layout is in the component style sheet of AK Default.
 - It does not load data: loading and error states are the markup of the ChartKit card.
 
 ## Size

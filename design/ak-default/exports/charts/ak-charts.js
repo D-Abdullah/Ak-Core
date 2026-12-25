@@ -2,12 +2,12 @@
 // The product installs `echarts` (the version pinned in README.md of this folder) and bundles this file with it. Load it on demand.
 // It gives: token colours and type that follow mode, brand, language and size; a title, one sentence and a table for every chart;
 // a keyboard path to the values; right-to-left axes on right-to-left pages; no motion under reduced motion.
-// It does not fetch data, and it loads nothing from outside.
+// It does not fetch data, and it loads nothing from outside. It does not guess: a table it cannot read for certain is not drawn.
 import * as echarts from 'echarts/core';
 import { BarChart, LineChart, PieChart } from 'echarts/charts';
 import { AriaComponent, GridComponent, TooltipComponent } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
-import { buildOption, checkSpec, formatValue } from './option.js';
+import { buildOption, checkSpec, drawingProblems, formatValue, readNumber } from './option.js';
 import { TOKEN_THEME, forcedTheme, readTheme } from './theme.js';
 
 echarts.use([BarChart, LineChart, PieChart, AriaComponent, GridComponent, TooltipComponent, SVGRenderer]);
@@ -16,8 +16,8 @@ export { CHART_TYPES, buildOption } from './option.js';
 export { TOKEN_THEME, readTheme } from './theme.js';
 
 const WORDS = {
-  en: { keys: 'Use the arrow keys to read the values. Up and down change the series.', table: 'Show as table', empty: 'No data yet.' },
-  ar: { keys: 'استخدم مفاتيح الأسهم لقراءة القيم، والسهمين للأعلى وللأسفل لتبديل السلسلة.', table: 'عرض كجدول', empty: 'لا توجد بيانات بعد.' },
+  en: { keys: 'Use the arrow keys to read the values. Up and down change the series.', table: 'Show as table', empty: 'No data yet.', refused: 'The chart is not shown because a value in the table cannot be drawn; the table has every figure.' },
+  ar: { keys: 'استخدم مفاتيح الأسهم لقراءة القيم، والسهمين للأعلى وللأسفل لتبديل السلسلة.', table: 'عرض كجدول', empty: 'لا توجد بيانات بعد.', refused: 'لا يظهر الرسم البياني لأن في الجدول قيمة يتعذّر رسمها، والأرقام كلها في الجدول.' },
 };
 const WATCHED = ['data-theme', 'data-ak-brand', 'data-ak-motion', 'data-ak-pref-contrast', 'data-ak-pref-motion', 'data-ak-pref-text', 'data-ak-platform', 'dir', 'lang', 'class', 'style'];
 let ids = 0;
@@ -31,25 +31,46 @@ export function renderChartSVG(spec, { width = 600, height = 240, rtl = false, t
   return svg;
 }
 
-/** The chart description that the markup of a figure holds: its title, its sentence and its table. */
+// data-value is written by the product for the chart and wins over the text of the cell; it holds a plain machine number or nothing.
+function readCell(cell) {
+  const seen = readNumber(cell.textContent), raw = cell.dataset.value?.trim();
+  if (raw === undefined) return seen;
+  if (raw === '') return { value: null, decimals: 0 };
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(raw) || !Number.isFinite(Number(raw))) return null;
+  return { value: Number(raw), decimals: seen ? seen.decimals : Math.min(raw.split('.')[1]?.length ?? 0, 20) };
+}
+
+/**
+ * The chart description that the markup of a figure holds: its title, its sentence and its table.
+ * A cell that cannot be read for certain has the value null and an entry in problems (see drawingProblems), so the chart is not drawn.
+ */
 export function readSpec(figure) {
   const table = figure.querySelector('.ak-chart__data table');
   const word = (e) => (e?.textContent ?? '').trim();
-  const number = (cell) => { const raw = cell.dataset.value ?? word(cell).replace(/[^\d.-]/g, ''); return raw === '' ? null : Number(raw); };
-  const rows = [...(table?.tBodies[0]?.rows ?? [])];
-  // The chart writes its numbers with as many decimals as the table does.
-  const decimals = Math.max(0, ...rows.flatMap((r) => [...r.cells].slice(1).map((c) => word(c).split('.')[1]?.replace(/\D/g, '').length ?? 0)));
+  const rows = [...(table?.tBodies ?? [])].flatMap((body) => [...body.rows]);
+  const heads = [...(table?.tHead?.rows[0]?.cells ?? [])], problems = [];
+  let decimals = 0; // the chart writes its numbers with as many decimals as the table does
+  if (rows.length && heads.length < 2) problems.push({ row: 1, column: 1, category: word(rows[0].cells[0]), series: '', text: 'no column headings' });
+  const series = heads.slice(1).map((head, i) => ({
+    name: word(head), emphasis: head.hasAttribute('data-emphasis'), values: rows.map((r, at) => {
+      const cell = r.cells[i + 1];
+      // A missing or merged cell would move the values that follow into the wrong column.
+      const read = r.cells.length === heads.length && cell.colSpan === 1 && head.colSpan === 1 ? readCell(cell) : null;
+      if (!read) problems.push({ row: at + 1, column: i + 2, category: word(r.cells[0]), series: word(head), text: word(cell) });
+      else decimals = Math.max(decimals, read.decimals);
+      return read?.value ?? null;
+    }),
+  }));
   return {
     type: figure.dataset.akChart,
     title: word(figure.querySelector('figcaption')),
     summary: word(figure.querySelector('.ak-chart__summary')),
-    categoryLabel: word(table?.tHead?.rows[0]?.cells[0]),
+    categoryLabel: word(heads[0]),
     categories: rows.map((r) => word(r.cells[0])),
-    shortCategories: rows.map((r) => r.cells[0].dataset.short ?? ''),
+    shortCategories: rows.map((r) => r.cells[0]?.dataset.short ?? ''),
     decimals,
-    series: [...(table?.tHead?.rows[0]?.cells ?? [])].slice(1).map((head, i) => ({
-      name: word(head), emphasis: head.hasAttribute('data-emphasis'), values: rows.map((r) => number(r.cells[i + 1])),
-    })),
+    series,
+    problems,
   };
 }
 
@@ -79,7 +100,10 @@ function completeFigure(figure, spec, words) {
     spec.categories.forEach((category, i) => {
       const row = body.insertRow();
       row.append(make(doc, 'th', { scope: 'row' }, category));
-      for (const s of spec.series) row.append(make(doc, 'td', { 'data-numeric': '', 'data-value': s.values[i] ?? '' }, formatValue(spec, s.values[i])));
+      spec.series.forEach((s, x) => {
+        const unread = spec.problems?.find((p) => p.row === i + 1 && p.column === x + 2); // shown as it came, not as "no value"
+        row.append(make(doc, 'td', unread ? { 'data-numeric': '' } : { 'data-numeric': '', 'data-value': Number.isFinite(s.values[i]) ? s.values[i] : '' }, unread ? unread.text : formatValue(spec, s.values[i])));
+      });
     });
     wrap.append(table);
     details.append(make(doc, 'summary', { class: 'ak-btn', 'data-size': 'sm', 'data-variant': 'secondary' }, words.table), wrap);
@@ -94,7 +118,7 @@ function drawLegend(figure, spec) {
   const doc = figure.ownerDocument, donut = spec.type === 'donut', fill = donut || spec.type === 'bar';
   const names = donut ? spec.categories.map((c, i) => `${c}: ${formatValue(spec, spec.series[0]?.values[i] ?? null)}`) : spec.series.map((s) => s.name);
   figure.querySelector('.ak-legend')?.remove();
-  if (spec.type === 'sparkline' || names.length < 2) return;
+  if (spec.type === 'sparkline' || names.length < 2 || drawingProblems(spec).length) return;
   const list = make(doc, 'ul', { class: 'ak-legend caption', ...(fill ? { 'data-kind': 'fill' } : {}) });
   names.forEach((name, i) => {
     const item = make(doc, 'li', { class: `s${i + 1}${!fill && i % 4 ? ' dash' : ''}` });
@@ -136,10 +160,20 @@ export function mountChart(figure, options = {}) {
     return forced.matches || figure.closest('[data-ak-pref-contrast="more"]') !== null || (theme ? theme.startsWith('hc') : more.matches);
   };
 
+  // A chart that cannot be drawn truly leaves the table open and says in the console which values stand in the way.
+  function report() {
+    const problems = drawingProblems(spec);
+    if (!problems.length) return;
+    figure.querySelector('.ak-chart__data').open = true;
+    for (const p of problems) view.console.error(`chart "${spec.title}": row ${p.row} (${p.category}), column ${p.column} (${p.series}): cannot draw "${p.text}"`);
+  }
+
   function draw() {
     const theme = readTheme(figure);
     rtl = (options.plotDirection ?? view.getComputedStyle(figure).direction) === 'rtl';
-    const none = !spec.categories.length || !spec.series.length || spec.series.every((s) => s.values.every((v) => v === null));
+    const refused = drawingProblems(spec).length > 0;
+    const none = refused || !spec.categories.length || !spec.series.length || spec.series.every((s) => s.values.every((v) => v === null));
+    empty.textContent = refused ? words.refused : words.empty;
     empty.style.display = none ? '' : 'none';
     canvas.style.display = none ? 'none' : '';
     if (none) return;
@@ -187,6 +221,7 @@ export function mountChart(figure, options = {}) {
   if (doc.fonts?.status === 'loading') doc.fonts.ready.then(() => { if (!chart.isDisposed()) refresh(); });
 
   drawLegend(figure, spec);
+  report();
   draw();
 
   return {
@@ -202,6 +237,7 @@ export function mountChart(figure, options = {}) {
       completeFigure(figure, spec, words);
       canvas.dataset.type = spec.type;
       drawLegend(figure, spec);
+      report();
       hide();
       draw();
     },

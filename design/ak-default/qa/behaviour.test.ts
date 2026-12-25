@@ -451,6 +451,7 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
 for (const [lang, forward] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']]) {
   const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'MonthCalendar', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
   const month = p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="states"]`);
+  await month.evaluate((m: Element) => { (window as any).days = []; m.addEventListener('ak-day', (e: any) => (window as any).days.push(e.detail)); });
   await month.evaluate((m: Element) => { (window as any).asked = []; m.addEventListener('ak-month', (e: any) => (window as any).asked.push(e.detail.step)); });
   const at = () => p.evaluate(() => Number(document.activeElement?.querySelector('.ak-month__num')?.textContent));
   const chosen = () => month.evaluate((m: Element) => [...m.querySelectorAll('td[aria-selected="true"] .ak-month__num')].map((n) => Number(n.textContent)).join());
@@ -463,6 +464,11 @@ for (const [lang, forward] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']]) {
   check('T2.3', `month calendar ${lang}: one tab stop, arrows move a day and a week, Home and End the week, Enter chooses and says the day`, start === 16 && next === 17 && below === 24 && picked === '17' && !!words?.includes('17') && last - first === 6 && first <= 17 && last >= 17 && stops === 1, { start, next, below, picked, words, first, last, stops });
   await month.locator('.ak-cal__day[aria-label*="Full"], .ak-cal__day[data-day-info="full"]').first().click({ force: true }); const after = await chosen();
   await month.locator('.ak-cal__day[tabindex="0"]').focus(); await p.keyboard.press('PageDown'); await p.keyboard.press('PageUp'); const asked = await p.evaluate(() => (window as any).asked.join());
+  const sent = await p.evaluate(() => (window as any).days);
+  // Every day of the card belongs to March 2027, except the loading month.
+  const dated = await p.evaluate(() => [...document.querySelectorAll('.ak-cal')].flatMap((g) => [...g.querySelectorAll<HTMLElement>('.ak-cal__day')]
+    .filter((d) => d.dataset.date !== `2027-03-${(d.querySelector('.ak-month__num') ?? d).textContent!.padStart(2, '0')}` && !d.dataset.date?.startsWith('2027-04-')).map((d) => d.outerHTML)));
+  check('T2.3', `month calendar ${lang}: every day button has its date as YYYY-MM-DD, and "ak-day" sends it with the label`, !dated.length && sent.length === 1 && sent[0].date === '2027-03-17' && sent[0].label === words, { sent, dated: dated.slice(0, 2) });
   check('T2.3', `month calendar ${lang}: a full day is not chosen; Page Down asks for the next month and Page Up stops at the limit`, after === '17' && asked === '1', { after, asked }); await p.close(); }
 
 // ── T2.3: the chart adapter
