@@ -23,8 +23,9 @@ One key figure with label, value, change and period.
 
 | State | Behaviour |
 | --- | --- |
-| loading | Skeleton of value and delta. |
-| no data | "No requests yet in March". |
+| loading | Skeleton of value and delta, aria-busy. |
+| no data | A dash and a sentence: "No requests in April yet". |
+| error | What failed and Try again; never a zero. |
 
 **Accessibility** — Role: group Keyboard: n/a Screen reader: Delta read as "+12% vs February".
 

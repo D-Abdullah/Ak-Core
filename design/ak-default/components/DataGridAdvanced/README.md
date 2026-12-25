@@ -28,7 +28,7 @@ Admin grid with frozen columns, collapsible groups with totals and arrow-key cel
 
 **Accessibility** — Role: grid Keyboard: Arrows move cells (mirrored in RTL), Home/End row ends, Ctrl+Home/End grid ends, Enter edits, Escape cancels, Tab leaves the grid. Screen reader: Row and column position announced.
 
-**Forced colours** — The active cell (data-active) is a dashed and the focused cell a solid Highlight outline inside the cell, so a frozen column never covers them.
+**Forced colours** — The active cell (data-active) is a dashed Highlight outline; focused, it is solid and twice as thick. Both stand inside the cell, so a frozen column never covers them.
 
 **Do:** Virtualise rows beyond ~200, keep aria-rowcount real. Move the active cell with cell.focus({ preventScroll: true }) followed by cell.scrollIntoView({ block: 'nearest', inline: 'nearest' }): the scroll container's scroll-padding (frozen column widths, header row and ring) then keeps the cell in the visible area. A plain focus() may leave it under a frozen column.  
 **Don't:** Grid role without full keyboard support. Content-sized frozen columns: the scroll-padding only matches fixed widths.
