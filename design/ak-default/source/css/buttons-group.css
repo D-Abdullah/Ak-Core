@@ -1,0 +1,17 @@
+/* ═════════════ Batch 2 — inputs and navigation ═════════════ */
+
+/* ── Button group (joined) ── */
+.ak-btngroup { display: inline-flex; isolation: isolate; max-inline-size: 100%; overflow-x: auto; }
+.ak-btngroup > .ak-btn { border-radius: 0; }
+.ak-btngroup > .ak-btn + .ak-btn { margin-inline-start: calc(var(--border-width-control) * -1); }
+.ak-btngroup > .ak-btn:first-child { border-start-start-radius: var(--radius-control); border-end-start-radius: var(--radius-control); }
+.ak-btngroup > .ak-btn:last-child { border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control); }
+.ak-btngroup > .ak-btn:is(:hover, :focus-visible, [data-ak-state]) { z-index: var(--z-raised); }
+.ak-btngroup > .ak-btn[aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { background: var(--color-bg-selected); color: var(--color-text-primary); border-color: var(--color-border-selected); z-index: var(--z-raised); }
+.ak-btngroup > .ak-btn[aria-pressed="true"]:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { border-color: var(--color-border-selected); z-index: var(--z-raised); } /* 1.0.1: disabled colours, and the selected edge keeps the pressed state visible */
+
+/* ── Split button + menu ── */
+.ak-splitbtn { position: relative; display: inline-flex; }
+.ak-splitbtn > .ak-btn:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+.ak-splitbtn > .ak-btn:last-of-type { border-start-start-radius: 0; border-end-start-radius: 0; padding-inline: var(--space-inset-sm); border-inline-start: var(--border-width-hairline) solid var(--color-text-on-accent); }
+.ak-splitbtn > .ak-btn[data-variant="secondary"]:last-of-type { border-inline-start-color: var(--color-action-secondary-border); border-inline-start-width: var(--border-width-control); margin-inline-start: calc(var(--border-width-control) * -1); }

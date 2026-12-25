@@ -1,0 +1,14 @@
+/* ── Rating ── */
+.ak-rating { display: inline-flex; align-items: center; gap: var(--space-inline-xs); color: var(--color-text-secondary); }
+.ak-rating__stars { display: inline-flex; gap: var(--space-2); color: var(--color-signature-text); }
+.ak-rating__stars > .ak-icon { --density-icon-size: var(--size-icon-sm); }
+.ak-rating__stars > .ak-icon { fill: currentColor; }
+.ak-rating__stars > .ak-icon[data-empty] { fill: none; }
+.ak-rating strong { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.ak-rate { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: var(--space-2); border: 0; margin: 0; padding: 0; }
+.ak-rate > input { position: absolute; opacity: var(--opacity-0); inline-size: var(--size-visually-hidden); block-size: var(--size-visually-hidden); }
+.ak-rate > label { display: inline-grid; place-items: center; inline-size: var(--size-target-pointer); block-size: var(--size-target-pointer); color: var(--color-border-strong); cursor: pointer; }
+.ak-rate > input:checked ~ label, .ak-rate > label:is(:hover, [data-ak-state="hover"]), .ak-rate > label:hover ~ label { color: var(--color-signature-text); }
+.ak-rate > input:checked ~ label .ak-icon { fill: currentColor; }
+.ak-rate > input:focus-visible + label { box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); border-radius: var(--radius-xs); }
+

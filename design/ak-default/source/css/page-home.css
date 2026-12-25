@@ -1,0 +1,21 @@
+/* ═════════════ Batch 5 — Web marketing blocks ═════════════ */
+
+/* ── Section header ── */
+.ak-sechead { display: grid; gap: var(--space-stack-sm); max-inline-size: var(--container-prose); }
+.ak-sechead > * { margin: 0; }
+.ak-sechead__overline { color: var(--color-signature-text); }
+.ak-sechead__lead { color: var(--color-text-secondary); }
+.ak-sechead[data-align="center"] { justify-items: center; text-align: center; margin-inline: auto; }
+
+/* ── Hero (editorial, start-aligned, one primary action) ── */
+.ak-hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-inline-xl); align-items: center; padding-block: var(--space-section-md); }
+.ak-hero__copy { display: grid; gap: var(--space-stack-md); align-content: center; }
+.ak-hero__copy > * { margin: 0; }
+.ak-hero__lead { color: var(--color-text-secondary); max-inline-size: var(--container-prose); }
+.ak-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); align-items: center; }
+.ak-hero__proof { display: flex; flex-wrap: wrap; gap: var(--space-inline-md); color: var(--color-text-secondary); }
+.ak-hero__proof > span { display: inline-flex; gap: var(--space-4); align-items: center; }
+.ak-hero__media { aspect-ratio: 4 / 5; border-radius: var(--radius-dialog); background: var(--color-bg-surface-sunken); display: grid; place-items: center; color: var(--color-text-muted); overflow: hidden; box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle); }
+.ak-hero__media > .ak-icon { --density-icon-size: var(--size-icon-xl); }
+@media (max-width: {bp-md-down}) { .ak-hero { grid-template-columns: minmax(0, 1fr); } .ak-hero__media { aspect-ratio: 16 / 10; order: -1; } }
+

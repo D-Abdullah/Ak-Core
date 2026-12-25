@@ -1,0 +1,40 @@
+/* ── Filters ── */
+.ak-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
+.ak-filterbar__chips { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); align-items: center; min-inline-size: 0; } /* round 1 (D-10, DD-03) */
+.ak-filterpanel { inline-size: min(var(--size-popover), 100%); }
+.ak-filterpanel .ak-fieldset { gap: var(--space-2); }
+
+/* ── Bulk actions bar ── */
+.ak-bulkbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm) var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-radius: var(--radius-card);
+  background: var(--color-bg-inverse); color: var(--color-text-inverse); box-shadow: var(--elevation-overlay); }
+.ak-bulkbar__count { font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.ak-bulkbar__scope:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-inverse); }
+/* 1.0.1: text and background change together in every state, also when the keyboard or touch presses without hover; disabled actions keep the disabled colours */
+.ak-bulkbar :is(.ak-btn, .ak-iconbtn)[data-variant="ghost"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-inverse); }
+.ak-bulkbar :is(.ak-btn, .ak-iconbtn)[data-variant="ghost"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))):is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); color: var(--color-text-primary); }
+.ak-bulkbar :is(.ak-btn, .ak-iconbtn)[data-variant="ghost"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))):is(:active, [data-ak-state="active"]) { background: var(--color-action-ghost-bg-active); color: var(--color-text-primary); }
+/* 1.0.1: a pressed toggle keeps its selected fill here, so it takes the text colour of that fill, not the inverse one */
+.ak-bulkbar :is(.ak-btn, .ak-iconbtn)[data-variant="ghost"][aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { background: var(--color-bg-selected); color: var(--color-text-primary); }
+.ak-bulkbar .ak-iconbtn:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { background: var(--color-action-disabled-bg); }
+.ak-bulkbar :is(.ak-btn, .ak-iconbtn)[data-variant="ghost"]:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-border-inverse); }
+.ak-bulkbar :is(.ak-link, .ak-btn[data-variant="link"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"])))) { color: var(--color-text-inverse); }
+.ak-bulkbar > :last-child { margin-inline-start: auto; }
+
+/* ── Data grid (Admin) ── */
+.ak-grid-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
+.ak-grid-toolbar > .ak-search { flex: 1; min-inline-size: var(--space-160); max-inline-size: var(--size-field); }
+.ak-grid-toolbar > :last-child { margin-inline-start: auto; }
+.ak-grid :is(th, td):first-child { position: sticky; inset-inline-start: 0; z-index: var(--z-raised); background: var(--color-bg-surface); }
+.ak-grid thead :is(th, td):first-child { background: var(--color-bg-surface-sunken); z-index: calc(var(--z-raised) + 1); }
+.ak-grid tbody tr:is([aria-selected="true"], [data-selected]) > :first-child { background: var(--color-bg-selected); }
+.ak-grid td[data-editing] { padding: var(--space-2); }
+.ak-grid td[data-editing] > .ak-control { min-block-size: calc(var(--density-row-height) - var(--space-8)); }
+.ak-grid td[data-invalid] { box-shadow: inset 0 0 0 var(--border-width-control) var(--input-border-invalid); }
+.ak-grid__cell-error { display: flex; align-items: center; gap: var(--space-4); color: var(--color-feedback-danger-text); }
+.ak-grid__cell-error .ak-icon { --density-icon-size: var(--size-icon-sm); }
+.ak-grid__name { display: flex; align-items: center; gap: var(--space-inline-sm); white-space: nowrap; }
+.ak-grid__name a { color: var(--color-text-primary); font-weight: var(--font-weight-medium); text-decoration: none; }
+.ak-grid__name a:is(:hover, [data-ak-state="hover"]) { text-decoration: underline; text-underline-offset: var(--size-underline-offset); }
+@media (max-width: {bp-lg-down}) { .ak-grid [data-priority="3"] { display: none; } }
+@media (max-width: {bp-md-down}) { .ak-grid [data-priority="2"] { display: none; } }
+

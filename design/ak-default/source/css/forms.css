@@ -1,0 +1,92 @@
+/* ── Form field wrapper ── */
+.ak-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); max-inline-size: var(--size-field); min-inline-size: 0; }
+.ak-field__label { display: flex; align-items: baseline; gap: var(--space-inline-xs); color: var(--color-text-primary); font-family: var(--font-text); }
+.ak-field__optional { color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
+.ak-field__hint { color: var(--color-text-muted); margin: 0; }
+.ak-field__error { display: flex; gap: var(--space-inline-xs); align-items: flex-start; color: var(--color-feedback-danger-text); margin: 0; }
+.ak-field__error .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-feedback-danger-icon); margin-block-start: var(--space-2); }
+.ak-field__meta { display: flex; justify-content: space-between; gap: var(--space-inline-sm); }
+.ak-field__counter { color: var(--color-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; }
+
+/* ── Text input, textarea, select (shared control box) ── */
+.ak-control { display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height); box-sizing: border-box; /* D-10 round-3 review fixes (DD3-09): the border is inside the control height, so fields, buttons and chips in one row line up */
+  padding-inline: var(--density-control-padding-inline); background: var(--input-bg); color: var(--input-text);
+  border: var(--border-width-control) solid var(--input-border); border-radius: var(--radius-control);
+  transition: border-color var(--motion-duration-feedback) var(--easing-standard); }
+.ak-control:is(:hover, [data-ak-state="hover"]) { border-color: var(--input-border-hover); }
+.ak-control:is(:focus-within, [data-ak-state="focus"]) { border-color: var(--input-border-focus); box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
+.ak-control > input, .ak-control > textarea, .ak-control > select { all: unset; flex: 1 1 var(--space-160); inline-size: 0; min-inline-size: 0; align-self: stretch; font-family: var(--font-text); font-size: var(--density-text-body); color: inherit; }
+.ak-control > select { align-items: center; } /* D-10 round-3 review fixes (DD3-03): the select's inner box centres the value when the control grows (touch layer) */
+.ak-control > input:focus-visible, .ak-control > textarea:focus-visible, .ak-control > select:focus-visible { box-shadow: none; outline: none; }
+.ak-control ::placeholder { color: var(--input-placeholder); opacity: var(--opacity-100); }
+.ak-control > .ak-icon { color: var(--color-text-muted); }
+.ak-control__affix { color: var(--color-text-muted); font-size: var(--density-text-body); white-space: nowrap; }
+.ak-control[data-invalid] { border-color: var(--input-border-invalid); }
+.ak-control[data-readonly] { background: var(--color-bg-surface-sunken); border-color: var(--color-border-strong); }
+/* 1.0.1 (R3-N2): the native state, own or from <fieldset disabled>, looks like the marked one, here and in every rule with aria-disabled. A busy control keeps its busy look: only
+   aria-disabled="true" overrides that. A control with several fields looks disabled when none of them is enabled. :where() keeps the specificity */
+.ak-control:is([data-disabled], :has(> :disabled:where(:not([aria-busy="true"])):where(input, select, textarea)):where(:not(:has(:enabled:where(input, select, textarea))))) { background: var(--color-action-disabled-bg); border-color: var(--color-action-disabled-border); color: var(--color-action-disabled-text); cursor: not-allowed; }
+.ak-control[data-multiline] { align-items: flex-start; padding-block: var(--space-inset-sm); }
+.ak-control[data-multiline] > textarea { min-block-size: calc(var(--density-control-height) * 2); resize: vertical; line-height: var(--line-height-normal); }
+@supports (field-sizing: content) { .ak-control[data-multiline] > textarea { field-sizing: content; max-block-size: calc(var(--density-control-height) * 6); } }
+.ak-control[data-select] { position: relative; cursor: pointer; }
+.ak-control[data-select] > select { cursor: pointer; padding-inline-end: var(--space-24); }
+.ak-control[data-select] > .ak-icon { position: absolute; inset-inline-end: var(--density-control-padding-inline); pointer-events: none; }
+
+/* ── Combobox ── */
+.ak-combobox { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); max-inline-size: var(--size-field); } /* round 1 (D-10, DD-03): long chips cannot widen the field */
+.ak-listbox { margin: 0; padding: var(--space-4); list-style: none; background: var(--color-bg-overlay); border: var(--border-width-default) solid var(--color-border-overlay);
+  border-radius: var(--radius-card); box-shadow: var(--elevation-overlay); min-inline-size: var(--size-popover); max-block-size: calc(var(--density-row-height) * 6); overflow: auto; }
+.ak-option { display: flex; align-items: center; gap: var(--space-inline-sm); min-block-size: var(--density-row-height); padding-inline: var(--space-inset-sm); border-radius: var(--radius-xs); cursor: pointer; color: var(--color-text-primary); }
+.ak-option__meta { margin-inline-start: auto; color: var(--color-text-muted); }
+.ak-option[data-active] { background: var(--color-bg-hover); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-selected); }
+.ak-option[aria-selected="true"] { font-weight: var(--font-weight-semibold); }
+.ak-option[aria-selected="true"] .ak-option__check { visibility: visible; }
+.ak-option__check { visibility: hidden; color: var(--color-action-primary-bg); }
+.ak-option mark { background: none; color: inherit; font-weight: var(--font-weight-bold); padding: 0; }
+.ak-listbox__list { margin: 0; padding: 0; list-style: none; }
+.ak-listbox__status { padding: var(--space-inset-sm); color: var(--color-text-muted); }
+
+/* ── Checkbox & radio ── */
+.ak-check { display: inline-flex; align-items: flex-start; gap: var(--space-inline-sm); min-block-size: var(--size-target-pointer); cursor: pointer; color: var(--color-text-primary); }
+[data-ak-density="touch"] .ak-check, [data-ak-platform="app"] .ak-check { min-block-size: max(var(--size-target-touch), var(--ak-hit, 0px)); align-items: center; }
+.ak-check > :is(input, .ak-check__box) { appearance: none; margin: 0; margin-block-start: var(--space-2); flex: none; inline-size: var(--size-mark); block-size: var(--size-mark);
+  border: var(--border-width-control) solid var(--input-border); border-radius: var(--radius-xs); background: var(--input-bg); display: grid; place-items: center; cursor: pointer;
+  transition: background-color var(--motion-duration-feedback) var(--easing-standard), border-color var(--motion-duration-feedback) var(--easing-standard); }
+.ak-check > input[type="radio"] { border-radius: var(--radius-full); }
+.ak-check > input:is(:hover, [data-ak-state="hover"]) { border-color: var(--input-border-hover); }
+/* 1.0.1: a radio matches :indeterminate too, while nothing in its group is chosen; only a checkbox has a mixed state (:where() keeps the specificity) */
+.ak-check > input:checked, .ak-check > input:where([type="checkbox"]):indeterminate, [aria-selected="true"] .ak-check__box { background: var(--color-action-primary-bg); border-color: var(--color-action-primary-bg); }
+.ak-check > input[type="checkbox"]:checked::after, [aria-selected="true"] .ak-check__box::after { content: ""; inline-size: var(--space-8); block-size: var(--space-4); border: 0 solid var(--color-text-on-accent); border-width: 0 0 var(--border-width-strong) var(--border-width-strong); /* ak-lint: physical a check mark never mirrors */ transform: translateY(calc(var(--space-2) * -0.5)) rotate(-45deg); }
+.ak-check > input[type="checkbox"]:indeterminate::after { content: ""; inline-size: var(--space-8); border-block-start: var(--border-width-strong) solid var(--color-text-on-accent); }
+.ak-check > input[type="radio"]:checked::after { content: ""; inline-size: var(--space-8); block-size: var(--space-8); border-radius: var(--radius-full); background: var(--color-text-on-accent); }
+.ak-check > input[aria-invalid="true"] { border-color: var(--input-border-invalid); }
+.ak-check > input:disabled { background: var(--color-action-disabled-bg); border-color: var(--color-action-disabled-border); cursor: not-allowed; }
+/* 1.0.1: the mark of a disabled checked or mixed control has the disabled text colour; the colour on accent equals the disabled fill in the high-contrast modes */
+.ak-check > input[type="checkbox"]:disabled:is(:checked, :indeterminate)::after { border-color: var(--color-action-disabled-text); }
+.ak-check > input[type="radio"]:disabled:checked::after { background: var(--color-action-disabled-text); }
+.ak-check:has(> input:disabled) { color: var(--color-text-disabled); cursor: not-allowed; }
+.ak-check__text { display: grid; gap: var(--space-2); }
+.ak-check__hint { color: var(--color-text-muted); }
+.ak-fieldset { min-inline-size: 0; border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); }
+.ak-fieldset > legend { padding: 0; margin-block-end: var(--space-stack-xs); color: var(--color-text-primary); }
+
+/* ── Switch ── */
+.ak-switch { display: inline-flex; align-items: center; gap: var(--space-inline-sm); min-block-size: var(--size-target-pointer); cursor: pointer; color: var(--color-text-primary); background: none; border: 0; padding: 0; font: inherit; text-align: start; }
+[data-ak-density="touch"] .ak-switch, [data-ak-platform="app"] .ak-switch { min-block-size: max(var(--size-target-touch), var(--ak-hit, 0px)); }
+.ak-switch__track { flex: none; inline-size: var(--space-40); block-size: var(--space-24); border-radius: var(--radius-pill); background: var(--color-bg-surface-sunken);
+  border: var(--border-width-control) solid var(--color-border-strong); position: relative; }
+.ak-switch__thumb { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); inline-size: var(--space-16); block-size: var(--space-16); border-radius: var(--radius-full);
+  background: var(--color-text-secondary); box-shadow: var(--elevation-1); }
+/* D-10 round-3 review fixes (Codex P2-04): the thumb travel and the spring are motion, so they run only without a reduced-motion preference (the spring
+   duration tokens are also 0 under reduce; this keeps the component correct where a product overrides them) */
+@media (prefers-reduced-motion: no-preference) {
+  .ak-switch__track { transition: background-color var(--duration-spring-snappy) var(--easing-spring-snappy); }
+  .ak-switch__thumb { transition: inset-inline-start var(--duration-spring-snappy) var(--easing-spring-snappy), background-color var(--duration-spring-snappy) var(--easing-spring-snappy); }
+}
+.ak-switch[aria-checked="true"] .ak-switch__track { background: var(--color-action-primary-bg); border-color: var(--color-action-primary-bg); }
+.ak-switch[aria-checked="true"] .ak-switch__thumb { inset-inline-start: calc(100% - var(--space-16) - var(--space-2)); background: var(--color-text-on-accent); }
+.ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-disabled); cursor: not-allowed; }
+.ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) .ak-switch__track { background: var(--color-action-disabled-bg); border-color: var(--color-action-disabled-border); }
+.ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) .ak-switch__thumb { background: var(--color-action-disabled-text); box-shadow: none; }
+

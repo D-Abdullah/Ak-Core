@@ -1,0 +1,28 @@
+/* AK Default — component layer (framework-neutral reference implementation).
+   Tokens only: the build lints this file and fails on any raw color, length or duration.
+   Angular maps each block to a standalone component on Angular CDK / @angular/aria; Expo mirrors it
+   with the same token names (foundations/06-component-inventory.md).
+   Breakpoints: source/components.css is a build source, not a stylesheet to load. Its media queries name breakpoint tokens as placeholders,
+   {bp-NAME} (the bp-NAME value) or {bp-NAME-down} (that value minus 1px), because custom properties cannot be used in @media. source/build.ts
+   writes the px values into exports/ak-components.css and components/bundle.css and fails on an unknown or unresolved placeholder or a media
+   query outside its checked grammar (round 2, D-10, Codex P2-CSS-01). */
+
+/* D-10 round-4 review fixes (DD4-01 class): the hidden attribute always hides, even on components that set their own display (a hidden
+   .ak-field__error was shown because display: flex beat the UA rule) */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+/* 1.0.1: a closed native dialog or popover stays hidden although its component sets display (the author rule beats the UA rule). The same classes on
+   other elements (Angular CDK overlays) are shown as long as they are in the page. */
+/* An element can be a dialog and a popover: it is closed only when it is neither open nor shown as a popover (final review). */
+dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-actionsheet):not([open], :popover-open) { display: none; }
+:is(.ak-menu, .ak-popover, .ak-calpop, .ak-listbox, .ak-tooltip, .ak-filterpanel, .ak-sheet, .ak-actionsheet)[popover]:not(:popover-open, dialog[open]) { display: none; }
+/* 1.0.1: the edge that replaces a tint in the high-contrast modes. It is inherited, and an area with its own theme states it again, so a light or dark area
+   inside high contrast does not get it (final review) */
+[data-theme="light"], [data-theme="dark"] { --ak-hc-edge: initial; }
+[data-theme="hc"], [data-theme="hc-dark"] { --ak-hc-edge: var(--border-width-hairline); }
+@media (prefers-contrast: more) { :root:not([data-theme]) { --ak-hc-edge: var(--border-width-hairline); } }
+
+/* ── Icon ── */
+.ak-icon { inline-size: var(--density-icon-size); block-size: var(--density-icon-size); flex: none; stroke-width: var(--size-stroke-icon); vertical-align: middle; }
+/* 1.0.1: RTL rules read the effective direction, :dir(rtl), so LTR content inside an RTL page is not mirrored (an SVG has no direction of its own: its parent's counts) */
+:dir(rtl) > .ak-icon[data-ak-mirror] { transform: scaleX(-1); }
+

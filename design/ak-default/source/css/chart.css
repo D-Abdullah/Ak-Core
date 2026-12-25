@@ -1,0 +1,19 @@
+/* ── Chart kit (library-neutral reference) ── */
+.ak-chart { display: grid; gap: var(--space-stack-sm); min-inline-size: 0; }
+.ak-chart > * { margin: 0; }
+.ak-chart__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-inline-sm); }
+.ak-chart > svg { inline-size: 100%; block-size: var(--size-chart); overflow: visible; direction: ltr; }
+.ak-chart .grid { stroke: var(--color-dataviz-grid); stroke-width: var(--border-width-hairline); vector-effect: non-scaling-stroke; }
+.ak-chart .axis { stroke: var(--color-dataviz-axis); stroke-width: var(--border-width-hairline); vector-effect: non-scaling-stroke; }
+.ak-chart text { fill: var(--color-dataviz-label); font-family: var(--font-text); font-size: var(--font-size-caption); font-variant-numeric: tabular-nums; }
+.ak-chart .s1 { fill: var(--color-dataviz-cat-1); stroke: var(--color-dataviz-cat-1); }
+.ak-chart .s2 { fill: var(--color-dataviz-cat-2); stroke: var(--color-dataviz-cat-2); }
+.ak-chart .s3 { fill: var(--color-dataviz-cat-3); stroke: var(--color-dataviz-cat-3); }
+.ak-chart .line { fill: none; stroke-width: var(--border-width-strong); stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ak-chart .dash { stroke-dasharray: var(--size-dash-length) var(--size-dash-gap); }
+.ak-chart text.s1, .ak-chart text.s2, .ak-chart text.s3 { stroke: none; fill: var(--color-text-primary); font-weight: var(--font-weight-semibold); } /* direct labels: text colour for contrast; the series is identified by position and the legend swatch */
+.ak-legend { display: flex; flex-wrap: wrap; gap: var(--space-inline-md); margin: 0; padding: 0; list-style: none; color: var(--color-text-secondary); }
+.ak-legend > li { display: inline-flex; align-items: center; gap: var(--space-4); }
+.ak-legend i { inline-size: var(--space-12); block-size: var(--space-4); border-radius: var(--radius-pill); background: currentColor; }
+.ak-legend .s1 > i { color: var(--color-dataviz-cat-1); } .ak-legend .s2 > i { color: var(--color-dataviz-cat-2); } .ak-legend .s3 > i { color: var(--color-dataviz-cat-3); }
+

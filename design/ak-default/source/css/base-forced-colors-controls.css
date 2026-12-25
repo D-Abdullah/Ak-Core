@@ -1,0 +1,53 @@
+/* ── D-10 round-3 review fixes — forced colours for every control reset with `all: unset` (Codex P2-01/P2-02) ──
+   The shared ring is a box-shadow, which forced colours drop, so each reset control states its system-colour outline here (the build fails if
+   a reset control has no :focus-visible rule or is missing from this block). Controls inside a clipping or tightly packed parent draw it inside
+   their box. Badges and slider parts keep their shape in system colours. */
+@media (forced-colors: active) {
+  :is(.ak-table__sort, .ak-control__action, .ak-chip > button, .ak-cal__day, .ak-presets button, .ak-chat__suggest > button, .ak-gallery button, .ak-video__play, .ak-grid__group button):focus-visible { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
+  :is(.ak-numstep > button, .ak-phone__country, .ak-swipe__action, .ak-tabbar__item, .ak-actionsheet__item):focus-visible { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); }
+  .ak-badge { outline: var(--border-width-hairline) solid CanvasText; outline-offset: calc(var(--border-width-hairline) * -1); }
+  .ak-slider__track { forced-color-adjust: none; }
+  .ak-slider__rail { background: GrayText; }
+  .ak-slider__fill { background: Highlight; }
+  .ak-slider input[type="range"]::-webkit-slider-thumb { background: Canvas padding-box; box-shadow: inset 0 0 0 var(--border-width-strong) CanvasText; }
+  .ak-slider input[type="range"]::-moz-range-thumb { background: Canvas padding-box; box-shadow: inset 0 0 0 var(--border-width-strong) CanvasText; }
+  .ak-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline-color: Highlight; }
+  .ak-slider input[type="range"]:focus-visible::-moz-range-thumb { outline-color: Highlight; }
+}
+/* ── D-10 round-5 review fixes (DD5-06, DD5-07 and the sweep behind them) — forced colours: checked, pressed and disabled states. Backgrounds
+   and shadows are dropped there, so each state is drawn with system colours; the QA runner checks that every checked, pressed, selected and
+   disabled element paints differently from its resting state (state-not-visible) ── */
+@media (forced-colors: active) {
+  /* Switch (DD5-06): thumb CanvasText on a Canvas track; on = Highlight track with a HighlightText thumb; disabled = GrayText */
+  .ak-switch__track { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
+  .ak-switch__thumb { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+  .ak-switch[aria-checked="true"] .ak-switch__track { background: Highlight; border-color: Highlight; }
+  .ak-switch[aria-checked="true"] .ak-switch__thumb { background: HighlightText; }
+  .ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) .ak-switch__track { background: Canvas; border-color: GrayText; }
+  .ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) .ak-switch__thumb { background: GrayText; }
+  .ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"])))[aria-checked="true"] .ak-switch__track { background: GrayText; border-color: GrayText; }
+  .ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"])))[aria-checked="true"] .ak-switch__thumb { background: Canvas; }
+  /* Pressed toggles (DD5-07: IconButton, ButtonGroup; also the password reveal and range presets): the selected-item system pair */
+  /* 1.0.1: AK controls only (a host page's own toggles are left alone), and !important because a component's own pressed rule (.ak-btngroup > .ak-btn) is more
+     specific while forced-color-adjust: none keeps its author colours */
+  :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { forced-color-adjust: none; background: SelectedItem !important; color: SelectedItemText !important; border-color: SelectedItemText !important; }
+  :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) * { color: inherit; }
+  /* Checked radio (the dot is a background) and checkbox: Highlight box with a HighlightText mark */
+  .ak-check > input:checked, .ak-check > input:where([type="checkbox"]):indeterminate { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  .ak-check > input[type="radio"]:checked::after { forced-color-adjust: none; background: HighlightText; }
+  .ak-check > input[type="checkbox"]:is(:checked, :indeterminate)::after { forced-color-adjust: none; border-color: HighlightText; }
+  /* Disabled (DD5-07 and the sweep: buttons, icon buttons, tabs, pagination, menu items, options, calendar days, time slots, fields, checks,
+     radios, segmented options): GrayText text, icons and edges. !important because each component's own disabled rule (a token colour, which
+     forced colours replace with CanvasText) is more specific than this generic one */
+  :is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))), :is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) *:where(:not([aria-busy="true"]:disabled:not([aria-disabled="true"]), [aria-busy="true"]:disabled:not([aria-disabled="true"]) *)),
+  :is(.ak-check, .ak-segmented > label):has(> input:disabled), :is(.ak-check, .ak-segmented > label):has(> input:disabled) * { color: GrayText !important; border-color: GrayText !important; }
+  button:where([aria-busy="true"]:disabled:not([aria-disabled="true"])) { color: ButtonText !important; border-color: ButtonText !important; } /* 1.0.1: the browser greys every disabled button here; a busy one keeps its look */
+  /* 1.0.1: a disabled toggle that is pressed is filled with GrayText; the rule above gives every disabled control the same edge and text */
+  :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { forced-color-adjust: none; background: GrayText !important; color: Canvas !important; }
+  :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) * { color: inherit !important; }
+  .ak-check > input:disabled { forced-color-adjust: none; background: Canvas; border-color: GrayText; }
+  .ak-check > input:disabled:checked, .ak-check > input:where([type="checkbox"]):disabled:indeterminate { background: GrayText; }
+  .ak-check > input[type="checkbox"]:disabled:is(:checked, :indeterminate)::after { border-color: Canvas; background: none; }
+  .ak-check > input[type="radio"]:disabled:checked::after { background: Canvas; }
+  .ak-control:has(> :is(input, select, textarea):disabled):where(:not(:has(:enabled:where(input, select, textarea)))) { border-color: GrayText !important; }
+}

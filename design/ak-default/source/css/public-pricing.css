@@ -1,0 +1,30 @@
+/* ── Price display ── */
+.ak-price { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-inline-xs); color: var(--color-text-primary); }
+.ak-price__amount { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.ak-price__was { color: var(--color-text-muted); text-decoration: line-through; white-space: nowrap; }
+.ak-price__unit, .ak-price__note { color: var(--color-text-secondary); }
+.ak-price__save { color: var(--color-feedback-success-text); font-weight: var(--font-weight-semibold); }
+
+/* ── Pricing table (comparison, one recommended column) ── */
+.ak-pricing { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); } /* 1.0.1: the column does not grow with a wide switch in the head; the switch scrolls (final review) */
+.ak-pricing__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-inline-md); }
+.ak-pricing table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-family: var(--font-text); color: var(--color-text-primary); }
+.ak-pricing :is(th, td) { padding: var(--space-inset-sm) var(--space-inset-md); text-align: start; border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); vertical-align: top; }
+.ak-pricing thead th { vertical-align: bottom; }
+.ak-pricing thead th > div { display: grid; gap: var(--space-4); }
+.ak-pricing tbody th { font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+.ak-pricing [data-recommended] { background: var(--color-accent-subtle); }
+.ak-pricing thead [data-recommended] { border-start-start-radius: var(--radius-card); border-start-end-radius: var(--radius-card); box-shadow: inset 0 var(--border-width-strong) 0 var(--color-border-selected); }
+.ak-pricing tfoot td { border-block-end: 0; }
+.ak-pricing tfoot [data-recommended] { border-end-start-radius: var(--radius-card); border-end-end-radius: var(--radius-card); }
+.ak-pricing td > .ak-icon { color: var(--color-feedback-success-icon); }
+.ak-pricing td[data-no] { color: var(--color-text-muted); }
+.ak-pricing__wrap { overflow-x: auto; }
+@media (max-width: {bp-md-down}) { .ak-pricing table { min-inline-size: calc(var(--space-160) * 3); } .ak-pricing tbody th, .ak-pricing thead tr > :first-child { position: sticky; inset-inline-start: 0; z-index: var(--z-raised); background: var(--color-bg-surface); } }
+
+/* ── FAQ section ── */
+.ak-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-inline-xl); }
+.ak-faq__aside { display: grid; gap: var(--space-stack-sm); align-content: start; }
+.ak-faq__aside > * { margin: 0; }
+@media (max-width: {bp-lg-down}) { .ak-faq { grid-template-columns: minmax(0, 1fr); } }
+

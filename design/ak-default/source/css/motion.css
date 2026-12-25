@@ -1,0 +1,4 @@
+/* Exit motion: set data-closing, wait for animationend, then close/remove. Exit duration is 0 under reduced motion (colour and opacity feedback keep duration-fast, see 05-motion). */
+@keyframes ak-fade-out { to { opacity: var(--opacity-0); } }
+:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-sheet, .ak-actionsheet, .ak-toast, .ak-popover, .ak-menu)[data-closing] { animation: ak-fade-out var(--motion-duration-exit) var(--motion-easing-exit) forwards; pointer-events: none; }
+
