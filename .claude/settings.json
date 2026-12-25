@@ -112,7 +112,8 @@
       }
     ]
   },
-  "effortLevel": "high",
+  "effortLevel": "medium",
+  "worktree": { "baseRef": "head" },
   "outputStyle": "ak-report",
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": false,
