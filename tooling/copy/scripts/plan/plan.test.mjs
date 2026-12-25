@@ -583,7 +583,7 @@ describe('--base compares with the common commit', () => {
 describe('a file is a second plan only where a plan would lie', () => {
   it('passes ordinary files and a list of security risks', () => {
     const root = planned();
-    for (const rel of ['.vscode/tasks.json', 'apps/web/public/i18n/en/tasks.json', 'libs/shared/progress.json', 'docs/08-security/risks.md', 'docs/11-security/risks.md']) write(root, rel, '{}\n');
+    for (const rel of ['.vscode/tasks.json', 'apps/web/public/i18n/en/tasks.json', 'libs/shared/progress.json', 'docs/11-security/risks.md']) write(root, rel, '{}\n');
     ok(root, 'plan/check.mjs');
   });
 });

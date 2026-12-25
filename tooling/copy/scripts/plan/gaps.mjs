@@ -163,7 +163,7 @@ const PLAN_NAMES = /(^|\/)(plan|master-plan|todo|progress|open-questions|risks|r
 const PLAN_PLACES = /^([^/]+$|ai\/|docs\/)/;
 // The plan itself, standards, papers of the client and the list of security risks are not a second plan.
 const NOT_OURS = [`${PLAN}/`, 'docs/standards/', 'docs/00-ak-core/', 'docs/01-client/received/'];
-const SECURITY_RISKS = /^docs\/(08|11)-security\/(.+\/)?risks\.md$/i;
+const SECURITY_RISKS = /^docs\/11-security\/(.+\/)?risks\.md$/i;
 
 /** Files outside the plan folder that would be a second plan. */
 export const secondPlans = (plan) => listFiles(plan.root).filter((rel) => PLAN_NAMES.test(rel) && PLAN_PLACES.test(rel)
