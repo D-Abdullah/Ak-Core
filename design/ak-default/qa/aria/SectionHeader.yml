@@ -5,6 +5,28 @@
   - paragraph: الطلبات والملفات والقرارات تبقى معًا، فلا يبحث أحد في البريد.
   - link "عرض كل المشاريع":
     - /url: "#"
+  - separator
+  - heading "ثلاثة مستويات للحركة" [level=3]
+  - paragraph: يدخل القسم ثم تتبعه عناصره. وإذا كان جهازك يطلب تقليل الحركة، يظهر كل شيء في مكانه فورًا.
+  - button "إعادة العرض"
+  - paragraph: "هادئ: للوحات الإدارة"
+  - heading "هذا الأسبوع في مشروع أطلس" [level=4]
+  - list:
+    - listitem: اعتُمدت الرسومات النهائية اليوم
+    - listitem: أُضيف تعليقان على العقد أمس
+    - listitem: أُرسلت الفاتورة الأولى الاثنين
+  - paragraph: "قياسي: للمنتج والتطبيق"
+  - heading "هذا الأسبوع في مشروع أطلس" [level=4]
+  - list:
+    - listitem: اعتُمدت الرسومات النهائية اليوم
+    - listitem: أُضيف تعليقان على العقد أمس
+    - listitem: أُرسلت الفاتورة الأولى الاثنين
+  - paragraph: "تعبيري: لصفحات التسويق"
+  - heading "هذا الأسبوع في مشروع أطلس" [level=4]
+  - list:
+    - listitem: اعتُمدت الرسومات النهائية اليوم
+    - listitem: أُضيف تعليقان على العقد أمس
+    - listitem: أُرسلت الفاتورة الأولى الاثنين
 - region "English":
   - paragraph: Section header
   - paragraph: Projects
@@ -12,3 +34,25 @@
   - paragraph: Requests, files and decisions stay together, so nobody has to search their email.
   - link "See all projects":
     - /url: "#"
+  - separator
+  - heading "Three motion levels" [level=3]
+  - paragraph: The section comes in, then its items follow. If your device asks for less motion, everything is in place at once.
+  - button "Play again"
+  - paragraph: "Quiet: admin tools"
+  - heading "This week in Project Atlas" [level=4]
+  - list:
+    - listitem: Final drawings approved Today
+    - listitem: Two comments on the contract Yesterday
+    - listitem: First invoice sent Monday
+  - paragraph: "Standard: product pages and app"
+  - heading "This week in Project Atlas" [level=4]
+  - list:
+    - listitem: Final drawings approved Today
+    - listitem: Two comments on the contract Yesterday
+    - listitem: First invoice sent Monday
+  - paragraph: "Expressive: marketing pages"
+  - heading "This week in Project Atlas" [level=4]
+  - list:
+    - listitem: Final drawings approved Today
+    - listitem: Two comments on the contract Yesterday
+    - listitem: First invoice sent Monday

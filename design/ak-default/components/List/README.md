@@ -23,7 +23,7 @@ Vertical rows for people, messages or records with one primary line and one seco
 | State | Behaviour |
 | --- | --- |
 | hover | bg-hover on linked rows. |
-| long text | Wraps onto more lines (names, emails and ids break anywhere); nothing is cut off (decision D-10 round 1: wrap, not ellipsis). |
+| long text | Wraps onto more lines (names, emails and ids break anywhere); nothing is cut off (they wrap; no ellipsis). |
 
 **Accessibility** — Role: list Keyboard: Tab to each link and action. Screen reader: List with item count.
 

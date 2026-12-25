@@ -5,10 +5,10 @@ export const FC: Record<string, string> = {
   DateRangePicker: 'Start and end days are drawn in SelectedItem / SelectedItemText; days in the range get a dashed CanvasText outline; today keeps its dot.',
   FormField: 'The field wrapper (.ak-control) shows focus as a Highlight outline; the input inside draws no second outline.',
   SegmentedControl: 'The control keeps its edge as a CanvasText outline; the checked segment is outlined and the focused segment has a Highlight outline inside it.',
-  Combobox: 'The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).',
-  MultiSelect: 'The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).',
-  TimePicker: 'The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).',
-  PhoneInput: 'The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).',
+  Combobox: 'The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped.',
+  MultiSelect: 'The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped.',
+  TimePicker: 'The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped.',
+  PhoneInput: 'The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped.',
   Rating: 'The focused star is outlined in Highlight; the value is also given as text.',
   FileUpload: 'The drop zone shows the focus of its hidden file input as a Highlight outline.',
 };
@@ -144,7 +144,7 @@ export const DOCS: Record<string, Doc> = {
     dos: ['Keep the typed min/max fields next to range sliders (exact numbers, keyboard and voice input).'], donts: ['Slider as the only way to enter money.'], cls: ['.ak-slider'],
   },
   DatePicker: {
-    what: 'Typed date field with a calendar helper. Week start, month and day names come from the locale (ar-EG starts Saturday, ar-SA Sunday, ar-AE and en-GB Monday, en-US Sunday). Western digits (DS-13); optional Hijri line (DS-14).', use: 'Dates near today: due dates, deadlines.', avoid: 'Known dates like birth dates (plain typed field, no calendar); periods (DateRangePicker).',
+    what: 'Typed date field with a calendar helper. Week start, month and day names come from the locale (ar-EG starts Saturday, ar-SA Sunday, ar-AE and en-GB Monday, en-US Sunday). Western digits; optional Hijri line.', use: 'Dates near today: due dates, deadlines.', avoid: 'Known dates like birth dates (plain typed field, no calendar); periods (DateRangePicker).',
     variants: [['open', 'Calendar popup with month heading (live), today dot, selected fill.'], ['blocked days', 'Closed days struck through and disabled, reason under the grid.']],
     props: [['inputmode="numeric"', '', 'Typed path always complete.'], ['format hint', 'aria-describedby', 'Shown, never only placeholder; readable date + Hijri echo.'], ['role="grid"', 'calendar', 'Days are buttons with full-date names. Seven days of 48 px do not fit on a narrow phone: a day keeps its full height (48 px in APP, 44 px on mobile Web) and is as wide as its column, for example 40.8 px at 320 px with page margins of 16 px. The typed field is the full-size way to enter a date.']],
     states: [['today', 'Dot + aria-current="date".'], ['selected', 'Accent fill.'], ['disabled', 'Disabled text + line-through + reason.'], ['invalid', '"31/02 does not exist. Did you mean 28/02?"']],

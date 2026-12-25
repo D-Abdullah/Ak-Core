@@ -10,7 +10,7 @@ One key figure with label, value, change and period.
 | --- | --- |
 | default | Value + delta + sparkline. |
 | bad trend | Danger color + words. |
-| signature | Hero numeral in the signature color, display sizes only (F-25). |
+| signature | Hero numeral in the signature color, display sizes only. |
 
 **Attributes**
 

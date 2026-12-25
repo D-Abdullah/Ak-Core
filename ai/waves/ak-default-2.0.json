@@ -325,7 +325,7 @@
       "effort": "H",
       "check": "`negative.test.ts`; exports equal apart from comments",
       "done": "Values written for every template",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.6",
@@ -397,7 +397,7 @@
       "effort": "H",
       "check": "Reproduced findings; related checks",
       "done": "No blocker open before wave 3 starts",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T2.1",
@@ -460,7 +460,7 @@
       "effort": "M",
       "check": "Related checks",
       "done": "No open finding",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T2.2",
@@ -527,7 +527,7 @@
       "effort": "H",
       "check": "Related checks; 320 × 256 px",
       "done": "Every menu is reachable at 400% zoom",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T2.3",
@@ -564,7 +564,7 @@
       "effort": "H",
       "check": "At most 200 KB compressed; title, summary and table for each chart",
       "done": "Colours come from tokens in four modes",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T2.4",
@@ -1006,7 +1006,7 @@
       "effort": "M",
       "check": "Must-fail tests: page on mock data, requirement without a feature, second plan file, part page without its test command",
       "done": "Nothing of point 27 is left; the names of open gaps stand in the built pages",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "S5",
@@ -1020,7 +1020,7 @@
       "effort": "M",
       "check": "Six runs; the check refuses an open question; a fresh reader names the first step from the prompt alone",
       "done": "Better with than without; the way to end plan mode without a start is tested and written in one line",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.13",
@@ -1034,7 +1034,7 @@
       "effort": "M",
       "check": "The pack command refuses results of another commit; six planted faults and one false alarm",
       "done": "The three kinds of reviewer (Codex, Claude, person) use one core list",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.14",

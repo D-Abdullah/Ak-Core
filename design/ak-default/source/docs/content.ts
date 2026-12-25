@@ -3,7 +3,7 @@ import type { Doc } from '../docs.ts';
 export const FC: Record<string, string> = {
   Card: 'Focus is a Highlight outline around the whole card, the same place as the ring in the other modes (the stretched link draws no outline of its own).',
   Skeleton: 'Placeholders keep their shape in GrayText (forced-color-adjust: none); system colours would otherwise drop their background and hide them.',
-  TreeView: 'The active tree item (data-active) is a dashed Highlight outline inside its row (solid when it has focus) (D-10 round-4 review fixes, DD4-06); the selected item is also given by aria-selected.',
+  TreeView: 'The active tree item (data-active) is a dashed Highlight outline inside its row (solid when it has focus); the selected item is also given by aria-selected.',
 };
 export const DOCS: Record<string, Doc> = {
   Card: {
@@ -18,7 +18,7 @@ export const DOCS: Record<string, Doc> = {
     what: 'Vertical rows for people, messages or records with one primary line and one secondary line.', use: 'Members, notifications, recent items.', avoid: 'Many columns (Table).',
     variants: [['default', 'Avatar, two lines, meta or one action.'], ['empty', 'Says what will appear + one action.']],
     props: [['<ul aria-label>', '', ''], ['a.ak-list__text', 'row link', 'Name in the link; actions outside it.']],
-    states: [['hover', 'bg-hover on linked rows.'], ['long text', 'Wraps onto more lines (names, emails and ids break anywhere); nothing is cut off (decision D-10 round 1: wrap, not ellipsis).']],
+    states: [['hover', 'bg-hover on linked rows.'], ['long text', 'Wraps onto more lines (names, emails and ids break anywhere); nothing is cut off (they wrap; no ellipsis).']],
     role: 'list', keyboard: 'Tab to each link and action.', sr: 'List with item count.',
     dos: ['Relative times with exact time on hover/focus.'], donts: ['More than one inline action per row.'], cls: ['.ak-list'],
   },

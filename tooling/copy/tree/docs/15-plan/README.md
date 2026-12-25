@@ -26,4 +26,4 @@ Not started.
 Not started.
 <!-- /index:task -->
 
-**Approvals and decisions:** [DECISIONS.md](DECISIONS.md). Only the owner writes an approval there.
+**Approvals and decisions:** [DECISIONS.md](DECISIONS.md). Only the owner approves; how, stands there.

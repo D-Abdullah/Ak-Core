@@ -44,7 +44,7 @@
 </section>
 </div>
 <script>
-/* Component behaviour (D-10 round-3 review fixes, DD3-02; round-4 review fixes, DD4-01/DD4-03/DT4-02; round-5 review fixes, DD5-02…DD5-05): the
+/* Component behaviour: the
    filled part follows the thumbs; the typed fields and the thumbs stay in step (thumb values are snapped to the step).
    Typed fields: Arabic-Indic (٠–٩) and Persian (۰–۹) digits are read as 0–9, the Arabic decimal separator (٫) and a point as decimals,
    thousands separators (, ٬) are ignored; anything else, a value outside the range, a value off the step (never rounded) or a minimum above
@@ -81,11 +81,11 @@ document.querySelectorAll('.ak-slider__track').forEach(function (t) {
   var error = function (f, why) { var e = document.getElementById(f.dataset.akErr); f.closest('.ak-control').toggleAttribute('data-invalid', !!why);
     if (why) { f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', e.id); [].forEach.call(e.querySelectorAll('[data-ak-msg]'), function (m) { m.hidden = m.dataset.akMsg !== why; }); e.hidden = false; }
     else { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); e.hidden = true; } };
-  // a typed value is checked as a whole; after any valid change the other field is checked again, so its error clears (and its value applies) or stays (DT5-02)
+  // a typed value is checked as a whole; after any valid change the other field is checked again, so its error clears (and its value applies) or stays
   var check = function (k) { var f = typed[k], v = akNum(f.value), i = ins[k];
     if (isNaN(v)) return ['number'];
     if (v < Number(i.min) || v > Number(i.max)) return ['range'];
-    var st = Number(i.step) || 1, q = (v - Number(i.min)) / st; if (Math.abs(q - Math.round(q)) > 1e-9) return ['step']; // off the step: an error, never rounded (DD5-04)
+    var st = Number(i.step) || 1, q = (v - Number(i.min)) / st; if (Math.abs(q - Math.round(q)) > 1e-9) return ['step']; // off the step: an error, never rounded
     var w = snap(i, v); if (ins.length > 1 && (k === 0 ? w > Number(ins[1].value) : w < Number(ins[0].value))) return ['order'];
     return ['', w]; };
   var apply = function (k) { var r = check(k); error(typed[k], r[0]); if (r[0]) return false; put(ins[k], r[1]); return true; };
@@ -100,7 +100,7 @@ document.querySelectorAll('.ak-slider__track').forEach(function (t) {
     t.addEventListener('pointerdown', function (e) { sync(); if (e.target.tagName === 'INPUT' && !s.hasAttribute('data-ak-thumbs-met')) return; // a thumb drags itself
       e.preventDefault(); t.setPointerCapture(e.pointerId); x0 = e.clientX; var v = at(e), lo = Number(ins[0].value), hi = Number(ins[1].value);
       if (s.hasAttribute('data-ak-thumbs-met')) { var st = Number(ins[0].step) || 1;
-        if (v < lo - st / 2) { drag = ins[0]; put(drag, v); drag.focus(); return; } // beside the overlapping thumbs: the thumb on that side (DD5-03)
+        if (v < lo - st / 2) { drag = ins[0]; put(drag, v); drag.focus(); return; } // beside the overlapping thumbs: the thumb on that side
         if (v > hi + st / 2) { drag = ins[1]; put(drag, v); drag.focus(); return; }
         drag = 'pending'; side = v <= (lo + hi) / 2 ? ins[0] : ins[1]; return; }
       drag = Math.abs(v - ins[0].value) <= Math.abs(v - ins[1].value) ? ins[0] : ins[1]; put(drag, v); drag.focus(); });

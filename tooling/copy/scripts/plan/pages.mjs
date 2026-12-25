@@ -1,8 +1,9 @@
 // Turns a loaded plan into the built parts of its pages, as text. The same plan gives the same bytes.
 // It reads only; build.mjs writes what this returns. Every state comes from the head of a task file.
 import path from 'node:path';
-import { PLAN, byId, exists, featureRows, hash, listOf, phaseGaps, read, section, taskIdsIn } from './model.mjs';
-import { bareFeatures, mockPages, quietRoles, requirements, uncovered } from './gaps.mjs';
+import { PLAN, byId, exists, featureRows, hash, listOf, partsOf, read, rolesOf, section, taskIdsIn } from './model.mjs';
+import { NO_ROLES, bareFeatures, mockPages, quietRoles, requirements, uncovered, unreachedMocks } from './gaps.mjs';
+import { phaseGaps } from './rules.mjs';
 import { idRe, listFiles, loadTable, under } from '../docs/lib.mjs';
 
 /** A marked block that carries the checksum of its own text, so that a change by hand shows. */
@@ -25,12 +26,13 @@ const listed = (from, tasks) => (tasks.length ? tasks.map((t) => taskLine(from, 
 
 /** Every gap that is still open, by name, so that none hides behind a progress number. */
 function openGaps(plan) {
-  const line = (label, names) => `- ${label}: ${names.join(', ') || 'none'}`;
+  const line = (label, names, empty = 'none') => `- ${label}: ${names.join(', ') || empty}`;
   return [
     line('Requirements without a feature', uncovered(plan).map(([id]) => id)),
     line('Features without a task', bareFeatures(plan).map((f) => `${f.id} ${f.title}`)),
     line('Pages on mock data', mockPages(plan)),
-    line('Roles without a task', quietRoles(plan).map((q) => `${q.role} in ${q.round}`)),
+    line('Mock data that no feature reaches', unreachedMocks(plan)),
+    line('Roles without a task', quietRoles(plan).map((q) => `${q.role} in ${q.round}`), rolesOf(plan).length ? 'none' : NO_ROLES),
   ].join('\n');
 }
 
@@ -78,7 +80,7 @@ function promptPage(plan, phase) {
     `Start phase ${phase.id} ${phase.title} of round ${phase.round}.`,
     '',
     `1. Read ${phase.file}, then the task files in ${phase.dir}/.`,
-    `2. Read ${PLAN}/DECISIONS.md. Only the owner writes an approval there.`,
+    `2. Read ${PLAN}/DECISIONS.md. Only the owner approves; a task branch never adds an approval there.`,
     '3. Run the tasks wave by wave. Set the status in the head of each task file.',
     '4. At the end, report the result and name the next step.',
   ];
@@ -109,8 +111,6 @@ function rolePage(plan, role) {
 
 const featureTasks = (plan, f) => plan.tasks.filter((t) => t.head.feature === f.id).sort(order);
 const roundsOf = (plan, f) => [...new Set(featureTasks(plan, f).map((t) => t.round))].join(', ') || f.head.round || '-';
-
-export const partsOf = (plan, f) => plan.files.filter((x) => x.startsWith(`${path.posix.dirname(f.file)}/parts/`));
 
 /** What the feature covers and touches: its requirements, the pages that name them and the files of its tasks. */
 function featureFacts(plan, f) {
@@ -145,6 +145,13 @@ function featureList(plan, file) {
     ...plan.features.map((f) => `| ${link(file, f.file, `${f.id} ${f.title}`)} | ${listOf(f.head.requirements).join(', ') || '-'} | ${roundsOf(plan, f)} | ${state(featureTasks(plan, f))} | ${done(featureTasks(plan, f))} |`)].join('\n');
 }
 
+/** How one task is checked: one line, or the lines as written when they hold a code block. */
+function howToCheck(t) {
+  const lines = section(t.text, 'Check') ?? [];
+  if (lines.some((l) => /^\s*(`{3}|~{3})/.test(l))) return [`- ${t.id}:`, ...lines.map((l) => `  ${l}`)].join('\n');
+  return `- ${t.id}: ${lines.map((l) => l.replace(/^\s*[-*]\s+/, '')).join(' ')}`;
+}
+
 function partPage(plan, f, file) {
   const role = path.posix.basename(file, '.md');
   const mine = featureTasks(plan, f).filter((t) => t.head.role === role);
@@ -154,7 +161,7 @@ function partPage(plan, f, file) {
     `Read: ${link(file, f.file, 'the feature')}, ${link(file, `${dir}/CONTRACT.md`, 'the contract')}.`, '',
     '## Tasks in order', '', listed(file, mine), '',
     '## Run and test this part alone', '',
-    ...(mine.length ? mine.map((t) => `- ${t.id}: ${(section(t.text, 'Check') ?? []).map((l) => l.replace(/^\s*[-*]\s+/, '')).join(' ')}`) : ['Nothing.']),
+    ...(mine.length ? mine.map(howToCheck) : ['Nothing.']),
     '', '## Done when', '', 'Every task above passes its own check.',
     '', '## Waits for', '', listed(file, plan.tasks.filter((o) => !ids.has(o.id) && mine.some((t) => t.needs.includes(o.id)))),
     '', '## Hands to', '', listed(file, plan.tasks.filter((o) => !ids.has(o.id) && o.needs.some((n) => ids.has(n))))].join('\n');
