@@ -2,7 +2,7 @@
 # Reproduce the AK Default build and QA from a clean scratch copy (AK-PREP PREP-07 step 3).
 # Usage: tooling/validators/ds-qa-round.sh <round-dir>   e.g. ai/prep/evidence/ds-1.0.0/round-0
 # First checks design/ak-default/SHA256SUMS against the files. Copies design/ak-default to a temp dir, then: build twice (determinism), npm ci (qa, platforms/angular, platforms/expo),
-# pinned Playwright chromium, typecheck, platform typechecks, QA runner. Full logs per step into <round-dir>.
+# pinned Playwright chromium, typecheck, platform typechecks, QA runner (in parallel parts, see qa/run.ts), then the QA result itself: it must be a whole gate with tests above zero. Full logs per step into <round-dir>.
 # Never modifies design/ak-default. Exit 0 only if every step passes.
 # The overall result starts with DRAFT- when the tree is dirty or Node is not the version in .nvmrc: such a run is no release evidence.
 set -uo pipefail
@@ -39,7 +39,13 @@ step 07-typecheck          "$D/qa" npm run typecheck
 step 08-npm-ci-angular     "$D/platforms/angular" npm ci --no-audit --no-fund
 step 09-npm-ci-expo        "$D/platforms/expo" npm ci --no-audit --no-fund
 step 10-platforms          "$D/qa" npm run platforms
+rm -f "$D/qa/results/latest.json" # the result must come from this run; without one the next step fails
 step 11-qa                 "$D/qa" npm run qa
+step 12-qa-result          "$D/qa" node -e '
+  const r = JSON.parse(require("fs").readFileSync("results/latest.json", "utf8")), cards = JSON.parse(require("fs").readFileSync("cards.json", "utf8")).length;
+  const checks = Object.values(r.counts).reduce((a, b) => a + b, 0), log = require("fs").readFileSync(process.argv[1], "utf8"), more = Number(/^chromium \S+; (\d+) checks, failed: 0$/m.exec(log)?.[1] ?? 0);
+  console.log(`${r.pages} of ${cards} cards, ${checks} checks, ${r.findings.length} findings; behaviour checks: ${more}`);
+  if (r.partial || !cards || r.pages !== cards || !checks || r.findings.length || !more) process.exit(1);' "$OUT/11-qa.log"
 [[ -d "$D/qa/results" ]] && cp -a "$D/qa/results" "$OUT/qa-results"
 rm -rf "$T"
 DIRTY=$DIRTY_START; [[ -n "$(git status --porcelain -- design/ak-default)" ]] && DIRTY=1

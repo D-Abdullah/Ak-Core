@@ -1,5 +1,8 @@
 // AK Default — reproducible QA runner (Node >= 22.18 runs .ts without flags; Playwright + axe-core, versions pinned in qa/package.json).
-// Usage:  cd qa && npm ci && npx playwright install chromium && node run.ts [--modes light,dark,hc,hc-dark] [--densities default,compact,touch] [--only Button,Dialog] [--aria] [--visual [--compare dir]]
+// Usage:  cd qa && npm ci && npx playwright install chromium && node run.ts [--modes light,dark,hc,hc-dark] [--densities default,compact,touch] [--only Button,Dialog] [--aria] [--visual [--compare dir]] [--jobs n] [--part i/n]
+// Parts (2.0, T0.6): the work is split by cost into --jobs parts (default: half of the processors, at most 6; --jobs 1 is a serial run). Each part is a process with its own Chromium and
+// writes only results/part-<i>-of-<n>.json; gate-parts.ts joins them, and refuses (exit 2) when a part is missing, empty, doubled or not of this run. --part i/n runs one part alone.
+// Only a run of every card, mode and density with --aria is the gate and writes qa/results/latest.json. Any other run says PARTIAL and writes qa/results/partial.json.
 // Densities (round 2, D-10, Codex P2-QA-01): reflow, clipping, containment and the 24 px target check run once per density the release claims
 // (at least 24 px, no spacing exception; default = the card as authored; compact and touch set data-ak-density on <html>; parts that declare their own platform or density keep it).
 // Targets (one check for every pass; round 2 of 1.0.1, R2-P2-QA-01 to 03): each target has the minimum of its own context, 48 px inside data-ak-platform="app", 44 px in a touch
@@ -23,19 +26,21 @@
 // --visual writes qa/visual/*.png (4 mode/width pairs); add --compare <baseline dir> to report pixel changes for review.
 // --aria compares each card's Playwright ARIA snapshot (names, roles, states) with qa/aria/<Card>.yml and fails on any difference; --aria --update rewrites them after review.
 // Optional: FONT_CSS=/path/to/font-face.css to render with the real faces (checks do not depend on it).
-// Exit code 1 when any finding is not listed in qa/accepted.json. Results: qa/results/latest.json.
+// Exit code 1 when any finding is not listed in qa/accepted.json; exit code 2 when the run is refused and has no result.
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync, mkdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { MEDIA_QUERY_SOURCE } from '../source/media-grammar.ts';
+import { merge, split, startParts, treeHash, type Finding, type Part, type Unit } from './gate-parts.ts';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
-const usage = (msg: string): never => { console.error(`qa/run.ts: ${msg}`); process.exit(2); };
+function usage(msg: string): never { console.error(`qa/run.ts: ${msg}`); process.exit(2); }
 // axe-core is the pinned dependency and nothing else (1.0.1 audit, P2-27): no path override; its version must equal the exact pin in qa/package.json and its
 // bytes the reviewed SHA-256 below (change both in the same commit). The identity is written to qa/results/latest.json
 const AXE_SHA256 = '880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb'; // axe-core 4.10.3, axe.min.js
@@ -93,19 +98,55 @@ if (cmp) { const out = join(HERE, 'visual'); if (!existsSync(cmp)) usage(`--comp
     const same = existsSync(p) ? outputs.get(id(p)) : undefined; if (same) { bad.push(`${f} (is the output file qa/visual/${same})`); continue; }
     try { const b = readFileSync(p); if (b.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || b.subarray(-8, -4).toString('latin1') !== 'IEND') bad.push(`${f} (not a complete PNG)`); else baseline.set(f, b); } catch { bad.push(`${f} (missing or unreadable)`); } }
   if (bad.length) usage(`--compare: ${bad.length} baseline image(s) cannot be used: ${bad.slice(0, 8).join(', ')}${bad.length > 8 ? ', …' : ''}`); }
+// The parts of this run (2.0, T0.6). The density matrix is a unit of its own, so it runs once in the whole gate and not once per part
+const MATRIX = '(density matrix)', UNITS = [MATRIX, ...pages];
+const numberOf = (k: string, d: number) => { const v = arg(k, String(d)); if (!/^[1-9]\d?$/.test(v)) usage(`--${k} needs a number from 1 to 99`); return Number(v); };
+const PART = (() => { if (!process.argv.includes('--part')) return null; const m = /^([1-9]\d?)\/([1-9]\d?)$/.exec(arg('part', '')); if (!m || Number(m[1]) > Number(m[2])) return usage('--part needs i/n, such as 2/6'); return { part: Number(m[1]), of: Number(m[2]) }; })();
+if (PART && process.argv.includes('--jobs')) usage('--part and --jobs exclude each other');
+const CHILD = !!PART && !!process.send; if (CHILD) process.on('disconnect', () => process.exit(3)); // started by another run.ts: it ends with that run
+const JOBS = PART ? PART.of : Math.min(numberOf('jobs', Math.max(1, Math.min(6, Math.floor(availableParallelism() / 2)))), pages.length);
+if (JOBS > pages.length) usage(`${pages.length} card(s) cannot fill ${JOBS} parts`);
+const ARIA = process.argv.includes('--aria'), UPDATE = process.argv.includes('--update');
+const RESULTS = join(HERE, 'results'), partFile = (p: number, of: number) => join(RESULTS, `part-${p}-of-${of}.json`), SECONDS = join(RESULTS, 'part-seconds.json');
+// What a card costs: the seconds of the last whole gate on this machine (not in git), or an estimate from its markup, since each control is focused, hovered and pressed in several modes and a grid
+// is swept over 49 widths. It decides the balance of the parts only, never what is checked
+const last: Record<string, number> = (() => { try { return JSON.parse(readFileSync(SECONDS, 'utf8')); } catch { return {}; } })();
+const cost = (c: string) => { if (c === MATRIX) return 0; if (last[c] > 0) return last[c]; const html = readFileSync(join(ROOT, 'components', c, 'preview.html'), 'utf8');
+  return 20 + (html.match(/<(button|a|input|select|textarea|summary)\b/g) ?? []).length + (/\bak-grid\b/.test(html) ? 100 : 0); };
+const PLAN = split(UNITS, cost, JOBS, MATRIX);
+const WANT = { tree: treeHash(ROOT, UPDATE ? ['qa/aria'] : []), options: { modes: MODES, densities: DENSITIES, only: ONLY, aria: ARIA, update: UPDATE, visual: VISUAL, compare: !!cmp }, units: UNITS };
+const EVERYTHING = !ONLY.length && MODES.length === 4 && DENSITIES.length === 3 && !PART; // only then can an accepted entry be called stale
+const partial = [PART && `part ${PART.part} of ${PART.of}`, ONLY.length > 0 && `cards ${ONLY.join(', ')}`, MODES.length < 4 && `modes ${MODES.join(', ')}`, DENSITIES.length < 3 && `densities ${DENSITIES.join(', ')}`, (!ARIA || UPDATE) && 'ARIA snapshots not compared'].filter(Boolean) as string[];
+
+// Joins the parts, writes the result and ends the process. A run that cannot be joined has no result: it neither writes one nor leaves the exit code of a good run
+function finish(parts: Part[], also: string[] = []): never {
+  const plan = PART ? [PLAN[PART.part - 1]] : PLAN, units = PART ? plan[0] : UNITS;
+  const { problems, counts, findings, used, tools } = merge({ ...WANT, units }, plan, PART ? parts.map((p) => ({ ...p, part: 1, of: 1 })) : parts); problems.unshift(...also);
+  if (treeHash(ROOT, UPDATE ? ['qa/aria'] : []) !== WANT.tree) problems.push('the files of the design system changed during the run');
+  if (problems.length) usage(`no result, the parts are not one complete run:\n  ${problems.join('\n  ')}`);
+  // an accepted entry that matched nothing in a full run is stale: it must be removed, not kept as a blanket exception (round 1, P2-01). Only the joined run can know it
+  if (EVERYTHING) ACCEPTED.forEach((a, i) => { if (!used.has(i)) findings.push({ check: 'accepted', rule: 'accepted-unused', page: a.page, mode: a.mode, detail: `qa/accepted.json entry for ${a.rule} matched nothing; remove it` }); });
+  const done = units.filter((u) => u !== MATRIX).length;
+  mkdirSync(RESULTS, { recursive: true });
+  if (!partial.length) put(SECONDS, JSON.stringify(Object.fromEntries(parts.flatMap((p) => p.done.map((u) => [u.page, u.seconds])))));
+  put(join(RESULTS, partial.length ? 'partial.json' : 'latest.json'), JSON.stringify({ ...(partial.length ? { partial } : {}), tools, pages: done, modes: MODES, densities: DENSITIES, counts, findings }, null, 1));
+  console.log(`\n${done} pages · ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' · ')}`);
+  if (partial.length) console.log(`PARTIAL RUN, not the gate: ${partial.join('; ')}`);
+  const by: Record<string, number> = {}; for (const f of findings) by[`${f.check}/${f.rule}`] = (by[`${f.check}/${f.rule}`] ?? 0) + 1;
+  console.log(findings.length ? `FINDINGS ${findings.length}: ${JSON.stringify(by)}` : `QA OK${partial.length ? ' (partial)' : ''}: 0 findings outside qa/accepted.json`);
+  process.exit(findings.length ? 1 : 0);
+}
 // dir "rtl" makes the whole document Arabic RTL (D-10 round-4 review fixes, P2-CSSQA-01); panels that declare their own dir and lang keep them
 const page = (c: string, mode: string, density = 'default', dir = 'ltr', first = '') => { const html = readFileSync(join(ROOT, 'components', c, 'preview.html'), 'utf8');
   if (!html.includes('<html lang="en">')) throw new Error(`${c}: preview.html must start with <html lang="en"> (the runner sets mode, density and direction there)`);
   if (!html.includes('<head>')) throw new Error(`${c}: preview.html must hold a plain <head> (the runner adds the CSS there)`);
   return html.replace('<head>', `<head>${first}<style>${fonts}</style><style>${css}</style>`).replace('<html lang="en">', `<html lang="${dir === 'rtl' ? 'ar' : 'en'}"${dir === 'rtl' ? ' dir="rtl"' : ''} data-theme="${mode}"${density === 'default' ? '' : ` data-ak-density="${density}"`}>`); };
 
-type Finding = { check: string; rule: string; page: string; mode: string; detail: string; nodes?: number; width?: number; density?: string; dir?: string };
-const findings: Finding[] = [];
-const counts: Record<string, number> = {};
-const used = new Set<Accepted>();
-const add = (f: Finding) => { const hit = ACCEPTED.find((a) => a.rule === f.rule && a.page === f.page && a.mode === f.mode && (a.density === undefined || a.density === (f.density ?? 'default')) && (a.dir === undefined || a.dir === (f.dir ?? 'ltr')) && (a.maxNodes === undefined || (f.nodes ?? 1) <= a.maxNodes) && (a.maxWidth === undefined || (f.width ?? Infinity) <= a.maxWidth) && (a.detail === undefined || new RegExp(a.detail).test(f.detail)));
-  if (hit) used.add(hit); else findings.push(f); };
-const bump = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
+let now: Unit; const done: Unit[] = []; // the unit that is being checked, and those that are finished
+const begin = (page: string) => { const t = performance.now(); now = { page, seconds: 0, counts: {}, findings: [], used: [] }; return () => { now.seconds = Math.round((performance.now() - t) / 100) / 10; done.push(now); if (CHILD) process.send!(page); }; };
+const add = (f: Finding) => { const hit = ACCEPTED.findIndex((a) => a.rule === f.rule && a.page === f.page && a.mode === f.mode && (a.density === undefined || a.density === (f.density ?? 'default')) && (a.dir === undefined || a.dir === (f.dir ?? 'ltr')) && (a.maxNodes === undefined || (f.nodes ?? 1) <= a.maxNodes) && (a.maxWidth === undefined || (f.width ?? Infinity) <= a.maxWidth) && (a.detail === undefined || new RegExp(a.detail).test(f.detail)));
+  if (hit < 0) now.findings.push(f); else if (!now.used.includes(hit)) now.used.push(hit); };
+const bump = (k: string, n = 1) => { now.counts[k] = (now.counts[k] ?? 0) + n; };
 
 // In-page helpers (run in the browser)
 const ID_REFS = `(() => { const bad = []; const ids = new Map();
@@ -485,6 +526,11 @@ const targets = async (pg: any, c: string, d: string, width: number, dir = 'ltr'
   const t: { checked: number; days: number; small: { min: number; text: string }[]; overlap: string[]; lost: string[] } = await pg.evaluate(TARGETS); bump(`targets @${tag}`, t.checked); if (t.days) bump(`calendar days at full column width (narrow calendar) @${tag}`, t.days);
   const tell = (rule: string, all: string[]) => { if (all.length) add({ check: 'target-size', rule, page: c, mode, density: d, dir, detail: [...new Set(all)].slice(0, 12).join(' | '), nodes: all.length }); };
   tell('range-thumb-not-hit', t.lost); tell('target-overlap', t.overlap); for (const min of [TARGET_MIN, TOUCH_MIN, APP_MIN]) tell(SIZE_RULE[min], t.small.filter((x) => x.min === min).map((x) => x.text)); };
+if (!PART && JOBS > 1) { // this process only starts the parts and joins them
+  const args = process.argv.slice(2), at = args.indexOf('--jobs'); if (at >= 0) args.splice(at, 2);
+  const { parts, problems } = await startParts(join(HERE, 'run.ts'), args, PLAN.map((_, i) => partFile(i + 1, JOBS)), () => process.stdout.write('.'));
+  finish(parts, problems);
+}
 const browser = await chromium.launch();
 const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}, density = 'default', raw = false, dir = 'ltr', first = '') => {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...opts });
@@ -604,10 +650,11 @@ const frozen = async (c: string, d: string, dir: string) => { const tag = `@320-
   if (why) add({ check: 'reflow', rule: 'frozen-column-not-measured', page: c, mode: '320-800px', density: d, dir, detail: why });
   await ctx.close(); };
 
-for (const width of [1280, 390]) { const ctx = await browser.newContext({ viewport: { width, height: 900 } }); const pg = await ctx.newPage();
+const MINE = PLAN[PART ? PART.part - 1 : 0];
+if (MINE.includes(MATRIX)) { const end = begin(MATRIX); for (const width of [1280, 390]) { const ctx = await browser.newContext({ viewport: { width, height: 900 } }); const pg = await ctx.newPage();
   await pg.setContent(`<!doctype html><html lang="en"><head><style>${css}</style></head><body></body></html>`); const r = await pg.evaluate(DENSITY_CASES); bump('density cases', r.n);
-  for (const b of r.bad) add({ check: 'density', rule: 'density-platform', page: '(density matrix)', mode: `${width}px`, detail: b }); await ctx.close(); }
-for (const c of pages) { let grids = 0;
+  for (const b of r.bad) add({ check: 'density', rule: 'density-platform', page: MATRIX, mode: `${width}px`, detail: b }); await ctx.close(); } end(); }
+for (const c of MINE.filter((u) => u !== MATRIX)) { const end = begin(c); let grids = 0;
   { const { pg, ctx } = await open(c, 'light', 1280, {}, 'default', true, 'ltr', WATCH); const m: string[] = await pg.evaluate(MOTION); bump('reduced-motion pages'); // no test overrides (transitions stay on)
     if (m.length) add({ check: 'motion', rule: 'reduced-motion', page: c, mode: 'light', detail: m.slice(0, 5).join(' | '), nodes: m.length });
     const ar: { n: number; why: string } = await pg.evaluate(RTL_PANEL(c)); bump('Arabic RTL panels', ar.n); if (ar.why) add({ check: 'rtl', rule: 'rtl-panel-missing', page: c, mode: 'light', detail: `${ar.why}: the card must show its Arabic RTL rendering` });
@@ -631,10 +678,10 @@ for (const c of pages) { let grids = 0;
     await axe(pg, c, 'light', 'rtl');
     const ids = await pg.evaluate(ID_REFS); bump('id references @rtl', ids.checked); for (const b of ids.bad) add({ check: 'ids', rule: 'id-reference', page: c, mode: 'light', dir: 'rtl', detail: b });
     await walk(pg, c, 'light', 'rtl'); await active(pg, c, 'light', 'rtl'); await ctx.close(); }
-  if (process.argv.includes('--aria')) { // accessibility-tree baseline per card: what a screen reader is given (names, roles, states); diff it in review
+  if (ARIA) { // accessibility-tree baseline per card: what a screen reader is given (names, roles, states); diff it in review
     const { pg, ctx } = await open(c, 'light', 1280); mkdirSync(join(HERE, 'aria'), { recursive: true });
     const snap = await pg.locator('body').ariaSnapshot(); const file = join(HERE, 'aria', `${c}.yml`); bump('aria snapshots');
-    if (process.argv.includes('--update')) put(file, snap);
+    if (UPDATE) put(file, snap);
     else if (!existsSync(file)) add({ check: 'aria', rule: 'aria-snapshot-missing', page: c, mode: 'light', detail: 'new card: review the tree, then run --aria --update and commit qa/aria' }); // round 7, T-24
     else if (readFileSync(file, 'utf8') !== snap) add({ check: 'aria', rule: 'aria-snapshot-changed', page: c, mode: 'light', detail: 'review the change, then re-run with --aria --update and commit qa/aria' });
     await ctx.close(); }
@@ -656,15 +703,11 @@ for (const c of pages) { let grids = 0;
     { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'text-spacing', rule: 'text-spacing-clipped', page: c, mode: '1280px', detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); }
     { const k = await pg.evaluate(CONTAIN); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'text-spacing-escapes' : 'text-spacing-text-clipped', page: c, mode: '1280px', detail: b }); }
     await ctx.close(); }
-  process.stdout.write('.');
+  end(); if (!CHILD) process.stdout.write('.');
 }
+const tools = { axe: axeId, chromium: browser.version(), playwright: require('playwright/package.json').version, fontCss: !!process.env.FONT_CSS };
 await browser.close();
-mkdirSync(join(HERE, 'results'), { recursive: true });
-// an accepted entry that matched nothing in a full run is stale: it must be removed, not kept as a blanket exception (round 1, P2-01)
-if (!ONLY.length && MODES.length === 4 && DENSITIES.length === 3) for (const a of ACCEPTED) if (!used.has(a)) findings.push({ check: 'accepted', rule: 'accepted-unused', page: a.page, mode: a.mode, detail: `qa/accepted.json entry for ${a.rule} matched nothing; remove it` });
-const summary = { tools: { axe: axeId, chromium: browser.version(), playwright: require('playwright/package.json').version, fontCss: !!process.env.FONT_CSS }, pages: pages.length, modes: MODES, densities: DENSITIES, counts, findings };
-put(join(HERE, 'results', 'latest.json'), JSON.stringify(summary, null, 1));
-console.log(`\n${pages.length} pages · ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' · ')}`);
-const by: Record<string, number> = {}; for (const f of findings) by[`${f.check}/${f.rule}`] = (by[`${f.check}/${f.rule}`] ?? 0) + 1;
-console.log(findings.length ? `FINDINGS ${findings.length}: ${JSON.stringify(by)}` : 'QA OK: 0 findings outside qa/accepted.json');
-process.exit(findings.length ? 1 : 0);
+const own: Part = { part: PART?.part ?? 1, of: JOBS, tree: WANT.tree, tools, options: WANT.options, units: MINE, done };
+if (PART) { mkdirSync(RESULTS, { recursive: true }); put(partFile(PART.part, PART.of), JSON.stringify(own)); }
+if (CHILD) process.exit(0); // the run that started this part joins it
+finish([own]);

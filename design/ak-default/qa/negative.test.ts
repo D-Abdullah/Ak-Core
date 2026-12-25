@@ -1,21 +1,27 @@
 // AK Default — negative tests of the QA runner (1.0.1 audit: round 1 findings P2-05, P2-06, P2-11 to P2-27, DS101A-05 and DS101A-06; round 2 findings R2-P2-QA-01 to 10, cases R2-*, and DS102B-04 to 13, cases B2-*). Each case breaks one thing in a temporary copy of the design system and
 // names the finding (or the refusal, exit 2) that run.ts must give; a "clean" case must stay without findings. The tree itself is never changed.
 // The copy holds the files that git tracks and nothing else, so an ignored file (a local .env, a key) is never opened (DS102B-03); the tree must be in a git repository and hold no symbolic link.
-// Usage: node negative.test.ts [--case P2-14,P2-17] [--old <qa folder>]
+// Usage: node negative.test.ts [--case P2-14,P2-17] [--old <qa folder>] [--jobs n]
+//   The cases run beside each other, each in its own folder (--jobs, default: the number of processors less 4, at most 12), and are printed in the order of this file. A case without a result is a failure.
 //   --old runs the same cases with the run.ts and accepted.json of an older version, to show that it missed them: a case passes when the old runner
 //   gives no finding and no refusal. Where the fixture cannot avoid a finding of another kind, the case names the only rule(s) that the old runner may report (old: a pattern), and none may match the fault. Give the version that each round reviewed: --case P2,A- with ce60af7, --case R2,B2 with 2439862. A crash, a run without a result file or any finding of the old runner is a failure. Exit code 1 when any case fails.
 // The release harness (ai/prep/evidence/ds-1.0.1/negative-tests/run-negative-tests.sh) runs this file with the other negative tests.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { merge, split, type Part } from './gate-parts.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const opt = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? undefined : process.argv[i + 1]; };
-const OLD = opt('old'), WANTED = opt('case')?.split(',');
+const OLD = opt('old'), WANTED = opt('case')?.split(','), JOBS = Number(opt('jobs') ?? Math.max(1, Math.min(12, availableParallelism() - 4)));
+if (!Number.isInteger(JOBS) || JOBS < 1) { console.error('negative.test.ts: --jobs needs a whole number above 0'); process.exit(2); }
 type Found = { rule: string; page: string; mode: string; detail: string; density?: string; dir?: string; width?: number };
-type Case = { id: string; what: string; args: string; setup: (d: string) => void; env?: (d: string) => Record<string, string>; old?: 'reports' | RegExp; after?: (d: string) => string; expect: 'clean' | { stop: RegExp } | { finding: (f: Found) => boolean } | { each: ((f: Found) => boolean)[] } };
+type Setup = (d: string) => void | Promise<void>;
+// check: a case without a browser; it returns what is wrong, or nothing
+type Check = { id: string; what: string; check: () => string };
+type Case = { id: string; what: string; args: string; setup: Setup; env?: (d: string) => Record<string, string>; old?: 'reports' | RegExp; after?: (d: string, stdout: string) => string; expect: 'clean' | { stop: RegExp } | { finding: (f: Found) => boolean } | { each: ((f: Found) => boolean)[] } };
 
 const ROOT = realpathSync(join(HERE, '..'));
 const FILES = (() => { const g = spawnSync('git', ['ls-files', '-z', '--', '.'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }); const all = g.status === 0 ? g.stdout.split('\0').filter((f) => f && !/^(platforms|qa\/results|qa\/visual)\//.test(f)) : [];
@@ -32,8 +38,12 @@ const card = (html: string, head = '') => (d: string) => writeFileSync(join(d, '
 const tail = (page: string, html: string) => (d: string) => edit(join(d, 'components', page, 'preview.html'), '</body>', `${html}</body>`);
 const tokens = (from: string | RegExp, to: string) => (d: string) => edit(join(d, 'tokens.css'), from, to);
 const bundle = (css: string) => (d: string) => { const f = join(d, 'components', 'bundle.css'); writeFileSync(f, `${readFileSync(f, 'utf8')}\n${css}\n`); };
-const all = (...f: ((d: string) => void)[]) => (d: string) => f.forEach((x) => x(d));
-const shots = (d: string) => { const r = spawnSync('node', ['run.ts', '--only', 'Divider', '--modes', 'light', '--densities', 'default', '--visual'], { cwd: join(d, 'qa'), encoding: 'utf8' }); if (r.status !== 0) throw new Error(`fixture: the baseline run failed\n${r.stdout}${r.stderr}`); cpSync(join(d, 'qa', 'visual'), join(d, 'base'), { recursive: true }); };
+const all = (...f: Setup[]) => async (d: string) => { for (const x of f) await x(d); };
+const node = (args: string[], cwd: string, env: Record<string, string> = {}) => new Promise<{ status: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+  const p = spawn(process.execPath, args, { cwd, env: { ...process.env, ...env }, timeout: 600_000 }), out = { stdout: '', stderr: '' };
+  for (const k of ['stdout', 'stderr'] as const) p[k].setEncoding('utf8').on('data', (t) => { out[k] += t; });
+  p.on('error', reject); p.on('close', (status) => resolve({ status, ...out })); });
+const shots = async (d: string) => { const r = await node(['run.ts', '--only', 'Divider', '--modes', 'light', '--densities', 'default', '--visual'], join(d, 'qa')); if (r.status !== 0) throw new Error(`fixture: the baseline run failed\n${r.stdout}${r.stderr}`); cpSync(join(d, 'qa', 'visual'), join(d, 'base'), { recursive: true }); };
 const D = '--only Divider --modes light --densities default', DT = `${D},touch`;
 const range = (style: string, over = '') => `<style>${style}</style><div style="block-size: 1400px"></div><fieldset class="ak-slider ak-fieldset" style="position: relative"><legend class="label">Budget</legend><div class="ak-slider__track"><span class="ak-slider__rail"></span><input type="range" min="0" max="100" value="20" aria-label="Minimum"><input type="range" min="0" max="100" value="80" aria-label="Maximum"></div>${over}</fieldset>`;
 const label = 'A long customer label that cannot fit in one hundred pixels';
@@ -140,32 +150,76 @@ const CASES: Case[] = [
   { id: 'P2-27b', what: 'the installed axe.min.js was changed', args: D, setup: (d) => { const m = join(d, 'qa', 'node_modules'); rmSync(m); mkdirSync(m); for (const x of readdirSync(join(HERE, 'node_modules'))) if (x !== 'axe-core') symlinkSync(join(HERE, 'node_modules', x), join(m, x)); cpSync(join(HERE, 'node_modules', 'axe-core'), join(m, 'axe-core'), { recursive: true }); writeFileSync(join(m, 'axe-core', 'axe.min.js'), `${readFileSync(join(m, 'axe-core', 'axe.min.js'), 'utf8')}\n// changed`); }, expect: { stop: /axe-core is 4\.10\.3 \(sha256/ } },
 ];
 
-const unknown = (WANTED ?? []).filter((w) => !CASES.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
-let failed = 0;
-for (const c of CASES.filter((x) => !WANTED || WANTED.some((w) => x.id.startsWith(w)))) {
-  const d = mkdtempSync(join(tmpdir(), 'ak-qa-neg-')); let ok = false, got = '';
+// ── The parts of the gate (2.0, T0.6; F3). Two good parts of a run of two units, and what the merge says after one thing in them is broken
+const UNITS = ['One', 'Two'], RUN = { tree: 'a'.repeat(64), options: { modes: ['light'] }, units: UNITS };
+const parts = (): Part[] => UNITS.map((page, i) => ({ part: i + 1, of: 2, tree: RUN.tree, tools: { axe: '1' }, options: RUN.options, units: [page], done: [{ page, seconds: 1, counts: { pages: 1 }, findings: [], used: [i] }] }));
+const joined = (id: string, what: string, change: (p: Part[]) => Part[] | void, expect: RegExp | null, plan = [['One'], ['Two']]): Check => ({ id, what, check: () => {
+  const p = parts(), { problems, counts, used } = merge(RUN, plan, change(p) ?? p);
+  return expect ? (problems.some((x) => expect.test(x)) ? '' : `the merge gave no such refusal: ${JSON.stringify(problems)}`) : problems.length || counts.pages !== 2 || used.size !== 2 ? `not joined: ${JSON.stringify({ problems, counts, used: [...used] })}` : ''; } });
+// A whole gate over two cards: Divider, and Cover with its three accepted entries
+const small = (d: string) => { const keep = ['Cover', 'Divider']; for (const c of readdirSync(join(d, 'components'), { withFileTypes: true })) if (c.isDirectory() && !keep.includes(c.name)) rmSync(join(d, 'components', c.name), { recursive: true });
+  for (const f of readdirSync(join(d, 'qa', 'aria'))) if (!keep.includes(f.replace('.yml', ''))) rmSync(join(d, 'qa', 'aria', f)); writeFileSync(join(d, 'qa', 'cards.json'), JSON.stringify(keep)); };
+const stale = (d: string) => { const f = join(d, 'qa', 'accepted.json'); writeFileSync(f, JSON.stringify([...JSON.parse(readFileSync(f, 'utf8')), { rule: 'image-alt', page: 'Divider', mode: 'light', reason: 'negative test' }])); };
+const wrote = (file: string, says: RegExp) => (d: string, stdout: string) => { const there = ['latest.json', 'partial.json'].filter((f) => existsSync(join(d, 'qa', 'results', f))).join(', ');
+  return there !== file ? `the run wrote ${there || 'nothing'}, expected ${file}` : says.test(stdout) ? '' : `the output does not say ${says}`; };
+const PARTS: (Case | Check)[] = [
+  joined('F3-ok', 'two good parts are joined', () => {}, null),
+  joined('F3-1', 'a part is missing', (p) => [p[0]], /^part 2 of 2 is missing/),
+  joined('F3-2', 'a part is there twice', (p) => [p[0], p[0], p[1]], /^part 1 of 2 is there 2 times/),
+  joined('F3-3', 'a part is empty', (p) => { p[1].units = []; p[1].done = []; }, /^part 2 of 2 is empty/),
+  joined('F3-4', 'a part stopped before its last card', (p) => { p[0].units = p[1].units = ['One']; p[1].done[0].page = 'Two'; }, /did not finish One/),
+  joined('F3-5', 'a card without a single check', (p) => { p[1].done[0].counts = { pages: 0 }; }, /checked nothing on Two/),
+  joined('F3-6', 'a part tested another tree', (p) => { p[1].tree = 'b'.repeat(64); }, /tested another tree/),
+  joined('F3-7', 'a part had another tool version', (p) => { p[1].tools = { axe: '2' }; }, /other tool versions/),
+  joined('F3-8', 'a part ran with other modes', (p) => { p[1].options = { modes: ['dark'] }; }, /other options/),
+  joined('F3-9', 'the plan gives one card to both parts and leaves one out', (p) => { p[1].units = ['One']; p[1].done[0].page = 'One'; }, /^never checked: Two/, [['One'], ['One']]),
+  joined('F3-10', 'the same, seen as a card that was checked twice', (p) => { p[1].units = ['One']; p[1].done[0].page = 'One'; }, /^checked more than once: One/, [['One'], ['One']]),
+  joined('F3-11', 'a part of a run with another number of parts', (p) => { p[1].of = 3; }, /belongs to a run of 3 parts/),
+  { id: 'F3-12', what: 'the split gives each unit to one part, the matrix to the first, and no part is empty', check: () => { const u = ['m', ...Array.from({ length: 20 }, (_, i) => `c${i}`)], s = split(u, (x) => (x === 'm' ? 0 : 1 + Number(x.slice(1))), 6, 'm');
+    return s.length === 6 && s.every((p) => p.length) && s[0][0] === 'm' && JSON.stringify(s.flat().sort()) === JSON.stringify([...u].sort()) ? '' : JSON.stringify(s); } },
+  { id: 'F3-a', what: 'a whole gate over two cards in two parts, each accepted entry used by one part only', args: '--aria --jobs 2', setup: small, after: wrote('latest.json', /\nQA OK: /), expect: 'clean' },
+  { id: 'F3-b', what: 'the same with a stale exception: the joined run reports it', args: '--aria --jobs 2', setup: all(small, stale), old: 'reports', expect: rule('accepted-unused', /entry for image-alt matched nothing/) },
+  { id: 'F3-c', what: 'one part alone cannot know that an exception is stale, and says that it is partial', args: '--aria --part 2/2', setup: all(small, stale), old: 'reports', after: wrote('partial.json', /PARTIAL RUN, not the gate: part 2 of 2/), expect: 'clean' },
+  { id: 'F3-d', what: 'a run of one card says that it is partial and writes no latest.json', args: D, setup: card(''), after: wrote('partial.json', /PARTIAL RUN, not the gate: cards Divider; modes light; densities default/), expect: 'clean' },
+  { id: 'F3-e', what: 'a part that crashes: the run is refused and has no result', args: '--aria --jobs 2', setup: all(small, (d) => edit(join(d, 'components', 'Divider', 'preview.html'), '<head>', '<head >')), expect: { stop: /part \d of 2: ended with exit code 1/ } },
+];
+const LIST: (Case | Check)[] = [...CASES, ...PARTS];
+const unknown = (WANTED ?? []).filter((w) => !LIST.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
+const run = async (c: Case): Promise<{ ok: boolean; got: string }> => {
+  const d = mkdtempSync(join(tmpdir(), 'ak-qa-neg-'));
   try {
     for (const f of FILES) { mkdirSync(dirname(join(d, f)), { recursive: true }); copyFileSync(join(ROOT, f), join(d, f)); }
     symlinkSync(join(HERE, 'node_modules'), join(d, 'qa', 'node_modules'));
     if (OLD) for (const f of ['run.ts', 'accepted.json']) cpSync(join(OLD, f), join(d, 'qa', f));
-    c.setup(d);
+    await c.setup(d);
     // the result must come from this run: whatever the setup left is deleted first, and a result counts only with a page count and a list of findings (DS102B-10)
-    const results = join(d, 'qa', 'results'), file = join(results, 'latest.json'); rmSync(results, { recursive: true, force: true });
-    const r = spawnSync('node', ['run.ts', ...c.args.split(' ')], { cwd: join(d, 'qa'), encoding: 'utf8', env: { ...process.env, ...(c.env?.(d) ?? {}) } });
-    const result = (() => { try { const j = JSON.parse(readFileSync(file, 'utf8')); return j.pages > 0 && Array.isArray(j.findings) ? j : null; } catch { return null; } })();
+    const results = join(d, 'qa', 'results'); rmSync(results, { recursive: true, force: true });
+    const r = await node(['run.ts', ...c.args.split(' ')], join(d, 'qa'), c.env?.(d));
+    // a run of some cards writes partial.json (and an old runner latest.json); only the whole gate writes latest.json
+    const read = (f: string) => { try { const j = JSON.parse(readFileSync(join(results, f), 'utf8')); return j.pages > 0 && Array.isArray(j.findings) ? j : null; } catch { return null; } };
+    const result = read('partial.json') ?? read('latest.json');
     const found: Found[] = r.status !== 2 && result ? result.findings : [];
     const e = c.expect, wanted = e === 'clean' || 'stop' in e ? [] : 'each' in e ? e.each : [e.finding], hit = wanted.flatMap((w) => found.find(w) ?? []);
     const ran = !!result && ((r.status === 0 && !found.length) || (r.status === 1 && found.length > 0)); // a crash exits 1 as well, but leaves no result
     const reported = e === 'clean' ? r.status === 1 && found.length > 0 : 'stop' in e ? r.status === 2 && !result && e.stop.test(r.stderr) : r.status === 1 && hit.length === wanted.length;
-    const after = OLD ? '' : c.after?.(d) ?? '';
+    const after = OLD ? '' : c.after?.(d, r.stdout) ?? '';
     // an old runner that reports anything at all did not miss the case
-    ok = !after && (!OLD ? (e === 'clean' ? ran && !reported : reported) : ran && (c.old instanceof RegExp ? found.length > 0 && !hit.length && found.every((f) => (c.old as RegExp).test(f.rule)) : (found.length > 0) === (c.old === 'reports')));
+    const ok = !after && (!OLD ? (e === 'clean' ? ran && !reported : reported) : ran && (c.old instanceof RegExp ? found.length > 0 && !hit.length && found.every((f) => (c.old as RegExp).test(f.rule)) : (found.length > 0) === (c.old === 'reports')));
     const say = (f?: Found) => (f ? `${f.rule} @${f.mode}${f.density ? `@${f.density}` : ''}${f.dir === 'rtl' ? '@rtl' : ''}: ${f.detail}` : ''); const first = hit[0] ?? found[0];
-    got = `exit ${r.status}, ${found.length} finding(s)${OLD && found.length ? ` of ${[...new Set(found.map((f) => f.rule))].join(', ')}` : ''}${r.status === 2 ? `, ${r.stderr.trim().split('\n')[0]}` : first ? `, ${say(first)}` : ''}`;
+    let got = `exit ${r.status}, ${found.length} finding(s)${OLD && found.length ? ` of ${[...new Set(found.map((f) => f.rule))].join(', ')}` : ''}${r.status === 2 ? `, ${r.stderr.trim().split('\n').slice(0, 2).join(' ')}` : first ? `, ${say(first)}` : ''}`;
     if (after) got += `; ${after}`; if (r.status !== 2 && !result) got += `, no usable result ${r.stderr.slice(0, 400)}`;
-  } catch (e) { got = String(e).slice(0, 600); } finally { rmSync(d, { recursive: true, force: true }); }
-  if (!ok) failed++;
-  console.log(`${ok ? 'PASS' : 'FAIL'} ${c.id.padEnd(7)} ${c.what}${!OLD || !ok ? '' : c.old === 'reports' ? ' (the old runner gives other findings here, see its line)' : c.expect !== 'clean' ? ' (the old runner missed it)' : ''}\n         ${got.slice(0, 300)}`);
-}
-console.log(failed ? `FAILED ${failed}` : `NEGATIVE TESTS OK${OLD ? ' (old runner)' : ''}`);
-process.exit(failed ? 1 : 0);
+    return { ok, got };
+  } finally { rmSync(d, { recursive: true, force: true }); }
+};
+const chosen = LIST.filter((x) => (!WANTED || WANTED.some((w) => x.id.startsWith(w))) && !(OLD && 'check' in x)); // an old runner has no parts to join
+const results: ({ ok: boolean; got: string } | undefined)[] = chosen.map(() => undefined);
+let failed = 0, next = 0, printed = 0;
+const print = (c: Case | Check, r?: { ok: boolean; got: string }) => { const ok = !!r?.ok; printed++; if (!ok) failed++;
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${c.id.padEnd(7)} ${c.what}${!OLD || !ok || 'check' in c ? '' : c.old === 'reports' ? ' (the old runner gives other findings here, see its line)' : c.expect !== 'clean' ? ' (the old runner missed it)' : ''}\n         ${(r?.got ?? 'the case did not run').slice(0, 300)}`); };
+await Promise.all(Array.from({ length: Math.min(JOBS, chosen.length) }, async () => {
+  while (next < chosen.length) { const i = next++, c = chosen[i];
+    try { if ('check' in c) { const wrong = c.check(); results[i] = { ok: !wrong, got: wrong || 'as expected' }; } else results[i] = await run(c); } catch (e) { results[i] = { ok: false, got: String(e).slice(0, 600) }; }
+    while (printed < chosen.length && results[printed]) print(chosen[printed], results[printed]); } }));
+while (printed < chosen.length) print(chosen[printed], results[printed]); // a case without a result is a failure
+console.log(failed || !chosen.length ? `FAILED ${failed}` : `NEGATIVE TESTS OK${OLD ? ' (old runner)' : ''}`);
+process.exit(failed || !chosen.length ? 1 : 0);
