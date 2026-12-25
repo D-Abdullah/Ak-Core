@@ -3543,6 +3543,69 @@
    "$description": "Tooltips (always top)."
   }
  },
+ "chart": {
+  "line": {
+   "width": {
+    "default": {
+     "$type": "dimension",
+     "$value": {
+      "value": 2,
+      "unit": "px"
+     },
+     "$description": "Data line."
+    },
+    "emphasis": {
+     "$type": "dimension",
+     "$value": {
+      "value": 3,
+      "unit": "px"
+     },
+     "$description": "Line of the series that matters; one per chart."
+    }
+   }
+  },
+  "point": {
+   "size": {
+    "$type": "dimension",
+    "$value": {
+     "value": 8,
+     "unit": "px"
+    },
+    "$description": "Diameter of a point on a line."
+   }
+  },
+  "bar": {
+   "radius": {
+    "$type": "dimension",
+    "$value": "{radius.xs}",
+    "$description": "Outer corners of a bar; the corners on the axis stay square."
+   },
+   "gap": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Smallest gap between two bars."
+   }
+  },
+  "area": {
+   "opacity": {
+    "$type": "number",
+    "$value": 0.16,
+    "$description": "Fill under a line, in the colour of the series."
+   }
+  },
+  "grid": {
+   "width": {
+    "$type": "dimension",
+    "$value": "{border.width.hairline}",
+    "$description": "Grid lines and the axis."
+   }
+  },
+  "height": {
+   "$type": "dimension",
+   "$value": "{size.chart}",
+   "$description": "Default height of a chart, axis labels included."
+  }
+ },
  "font": {
   "weight": {
    "display": {

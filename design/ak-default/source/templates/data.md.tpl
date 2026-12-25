@@ -51,10 +51,28 @@ Totals: the three dated requests amount to **¤139,050.00** (TemplateAdminList K
 | Project Cedar / مشروع الأرز | Sara Ali | 5 | 2 Mar 2027 |
 | Project Delta / مشروع دلتا | Omar Nabil | 3 | 25 Feb 2027 |
 
+## Chart figures
+
+The two charts of ChartKit, July to December 2026, for the whole workspace. Revenue and target are in millions (¤ M).
+
+| | Jul | Aug | Sep | Oct | Nov | Dec |
+| --- | --- | --- | --- | --- | --- | --- |
+| Requests | 60 | 80 | 120 | 100 | 50 | 140 |
+| Revenue | 0.48 | 0.68 | 0.77 | 0.98 | 0.94 | 1.24 |
+| Target | 0.85 | 0.90 | 0.95 | 1.00 | 1.05 | 1.10 |
+
+## How to draw a chart
+
+- **Two words, two jobs.** `color-dataviz-*` holds the colours of charts, `chart-*` holds their shapes: line widths, points, bars, the fill under a line, grid lines and height (ADR-0023). A chart uses both and no value of its own.
+- **Every chart has three texts:** a title, one sentence that says what the reader should see, and the same numbers as a table (`<details class="ak-chart__data">`, which works without a script).
+- **The drawing follows its container.** Positions are percentages of the plot. Never scale a finished drawing with a `viewBox`: its text shrinks with it. Chart text keeps its size, 12 px in English and 13 px in Arabic, also on a phone; the floor is 11 px.
+- **When labels do not fit,** name every second step. A bar with its value above it needs no value axis (`data-ticks="none"`).
+- **Never colour alone.** Every series has its name in the legend and beside the line, and a second series is dashed. One series per chart takes the emphasis width.
+
 ## Other fixtures
 
 - Plans (PricingTable, Card, PriceDisplay) are priced per request: Basic ¤280, Standard ¤450, Advanced ¤720; prices include tax and no rate is shown (no market tax rate in samples).
-- Invoices use `INV-2026-0004xx` and belong to the invoices story in DataGrid, not to the requests above. KPI figures (KpiStat, ChartKit: yearly requests, monthly totals) are illustrative aggregates for the whole workspace, not sums of the three requests above.
+- Invoices use `INV-2026-0004xx` and belong to the invoices story in DataGrid, not to the requests above. KPI figures (KpiStat, ChartKit, DataViz: yearly requests, monthly totals, requests by project) are illustrative aggregates for the whole workspace, not sums of the three requests above.
 - Documents use the AK-Core ID scheme (`BR-01`, `FR-001`, `NFR-01`, `ADR-0001`; foundation `11-document-standards.md`); IDs in samples are fictional.
 - Support references use `ERR-xxxx-xx`. Times shown "now" use 10:42 AM (phone status bars: 10:42); "today" is 4 March 2027 in APP and Admin samples.
 

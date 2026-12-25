@@ -117,6 +117,7 @@ const tokens = {
   size: { tokens: tl(M.SIZE) },
   border: { tokens: tl(M.BORDER) },
   opacity: { tokens: tl(M.OPACITY) },
+  chart: { note: 'Shapes of every chart. The colours are color-dataviz-*.', tokens: tl(M.CHART) },
   text: { note: 'Font weights and line heights used by component CSS (audit 2, T-07). Type styles keep their own composite values.', tokens: tl(M.TEXT) },
   blur: { tokens: tl(M.BLUR) },
   zIndex: { tokens: tl(M.ZINDEX) },
@@ -139,8 +140,8 @@ function themeBlock(m: M.Mode, withPrims: boolean) {
   return L.join('\n');
 }
 const rootOther: string[] = [];
-const ALIAS: Record<string, string> = Object.fromEntries([...M.DURATION, ...M.EASING].filter((r) => r[3]).map((r) => [r[0], r[3] as string]));
-for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType', 'density'] as const)
+const ALIAS: Record<string, string> = Object.fromEntries([...M.DURATION, ...M.EASING, ...M.CHART].filter((r) => r[3]).map((r) => [r[0], r[3] as string]));
+for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType', 'density', 'chart'] as const)
   for (const t of (tokens as any)[fam].tokens) rootOther.push(`  --${t.name}: ${ALIAS[t.name] ? `var(--${ALIAS[t.name]})` : t.value};`); // semantic motion tokens alias their primitives (audit 2, T-06)
 for (const [k, v] of Object.entries(M.FAMILIES_CSS)) rootOther.push(`  --font-${k}: ${v};`);
 // Type-style tokens (round 3, T-08): every type class reads --type-<style>-* tokens; weights alias the --font-weight-* scale
@@ -621,6 +622,7 @@ for (const v of M.SPACE_SCALE) set(base, ['space', String(v)], { $type: 'dimensi
 for (const [n, [v, u]] of Object.entries(M.SPACE_SEM)) set(base, dpath(n), { $type: 'dimension', $value: `{space.${v}}`, $description: u });
 for (const [n, v, u, al] of [...M.RADIUS, ...M.SIZE, ...M.BORDER, ...M.BLUR]) { const rel = v.match(/^([\d.]+)(em|ch)$/); set(base, dpath(n), rel ? { $type: 'number', $value: +rel[1], $description: u, $extensions: { 'com.ak-core': { css: v, unit: rel[2] } } } : { $type: 'dimension', $value: al ? ref(al) : dim(v), $description: u }); } // em/ch are font-relative: number + unit extension
 for (const [n, v, u] of [...M.OPACITY, ...M.ZINDEX]) set(base, dpath(n), { $type: 'number', $value: +v, $description: u });
+for (const [n, v, u, al] of M.CHART) set(base, dpath(n), /px$/.test(v) ? { $type: 'dimension', $value: al ? ref(al) : dim(v), $description: u } : { $type: 'number', $value: +v, $description: u });
 for (const [n, v, u] of M.TEXT) set(base, dpath(n), n.startsWith('font-weight') ? { $type: 'fontWeight', $value: +v, $description: u } : { $type: 'number', $value: +v, $description: u });
 for (const [n, v, u] of M.LAYOUT) {
   if (/px$|rem$/.test(v)) set(base, dpath(n), { $type: 'dimension', $value: dim(v), $description: u });
@@ -692,6 +694,7 @@ const X = {
   density: Object.fromEntries(M.DENSITIES.map((d) => [d, Object.fromEntries(Object.entries(M.DENSITY).map(([k, v]) => tsRec('density[density]', k, camel(k.replace('density-', '')), px(v[d]))))])),
   duration: Object.fromEntries(M.DURATION.map(([k, v]) => tsRec('duration', k, camel(k.replace(/^(motion-)?duration-|^motion-/, '')), px(v)))),
   borderWidth: Object.fromEntries(M.BORDER.filter(([k]) => k.startsWith('border-width-')).map(([k, v]) => tsRec('borderWidth', k, camel(k.replace('border-width-', '')), px(v)))),
+  chart: Object.fromEntries(M.CHART.map(([k, v]) => tsRec('chart', k, camel(k.replace('chart-', '')), px(v)))),
   // the control border per mode (1.0.1): the same rule as border.width.control in the DTCG mode sets and [data-theme="hc"] in the base layer
   borderWidthControl: Object.fromEntries(MODES.map((m) => [m, px(M.BORDER.find(([k]) => k === (isHC(m) ? 'border-width-strong' : 'border-width-control'))![1])])),
   breakpoints: Object.fromEntries(M.LAYOUT.filter((r) => r[0].startsWith('bp-')).map(([k, v]) => tsRec('breakpoints', k, camel(k.replace('bp-', '')), px(v)))),
@@ -730,6 +733,8 @@ export const fontFamilies = ${J(THEME.fontFamilies)} as const;
 /** Arabic faces (first Arabic family in each web stack); React Native has no font fallback lists. */
 export const fontFamiliesAr = ${J(THEME.fontFamiliesAr)} as const;
 export const borderWidth = ${J(X.borderWidth)} as const;
+/** Shapes of every chart: line widths, points, bars, area, grid and height. The colours are colors[mode].dataviz. */
+export const chart = ${J(X.chart)} as const;
 /** Width of a control's border per mode: the high-contrast modes use 2 px. Use borderWidthControl[mode]; borderWidth.control is the light and dark value. */
 export const borderWidthControl = ${J(X.borderWidthControl)} as const;
 export const type = ${J(rnType)} as const;
@@ -762,7 +767,7 @@ const ROLE_TOKENS = new Set(['border-width-control', 'motion-stagger', ...Object
 Object.keys(M.PRIMS).forEach((n) => addMap(n, 'primitive')); Object.keys(M.ALPHA).forEach((n) => addMap(n, 'primitive'));
 Object.keys(M.SEM).forEach((n) => addMap(n, 'semantic')); Object.keys(M.COMP).forEach((n) => addMap(n, 'component'));
 for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType'] as const) for (const t of (tokens as any)[fam].tokens) addMap(t.name, ROLE_TOKENS.has(t.name) ? 'semantic' : 'primitive');
-Object.keys(M.DENSITY).forEach((n) => addMap(n, 'semantic (density)')); Object.keys(M.SHADOW).forEach((n) => addMap(n, M.SHADOW[n].aliasOf ? 'semantic' : 'primitive'));
+M.CHART.forEach(([n]) => addMap(n, 'component')); Object.keys(M.DENSITY).forEach((n) => addMap(n, 'semantic (density)')); Object.keys(M.SHADOW).forEach((n) => addMap(n, M.SHADOW[n].aliasOf ? 'semantic' : 'primitive'));
 Object.keys(M.FAMILIES_CSS).forEach((n) => addMap(`font-${n}`, 'primitive'));
 for (const n of TS_KEY.keys()) if (/^(typography-|spring-)/.test(n)) addMap(n, n.startsWith('spring-') ? 'primitive' : 'semantic', true);
 w('exports/token-map.csv', mapRows.join('\n') + '\n');

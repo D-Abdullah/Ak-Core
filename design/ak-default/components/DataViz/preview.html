@@ -10,12 +10,15 @@
           border-radius: var(--radius-dialog); padding: var(--space-inset-lg); display: grid; gap: var(--space-stack-lg); align-content: start; }
   p, h3 { margin: 0; }
   .muted { color: var(--color-text-muted); }
-  .bars { display: grid; gap: var(--space-stack-xs); }
-  .bar { display: grid; grid-template-columns: minmax(0, 2fr) 3fr; align-items: center; gap: var(--space-inline-sm); }
-  .bar span:last-child { block-size: var(--space-12); border-start-end-radius: var(--radius-xs); border-end-end-radius: var(--radius-xs); }
-  .ramp { display: grid; grid-template-columns: repeat(7, 1fr); block-size: var(--space-24); border-radius: var(--radius-xs); overflow: hidden; }
+  .bars { inline-size: 100%; border-collapse: collapse; }
+  .bars th, .bars td { padding: var(--space-4) 0; text-align: start; font-weight: var(--font-weight-regular); }
+  .bars thead th { color: var(--color-dataviz-label); }
+  .bars th:first-child { inline-size: 38%; padding-inline-end: var(--space-inline-sm); }
+  .bars .num { inline-size: var(--space-64); padding-inline-end: var(--space-inline-sm); text-align: end; }
+  .track { display: block; border-inline-start: var(--chart-grid-width) solid var(--color-dataviz-axis); }
+  .track > span { display: block; block-size: var(--space-12); border-start-end-radius: var(--chart-bar-radius); border-end-end-radius: var(--chart-bar-radius); }
+  .ramp { margin-block: var(--space-4); display: grid; grid-template-columns: repeat(7, 1fr); block-size: var(--space-24); border-radius: var(--radius-xs); overflow: hidden; }
   .ends { display: flex; justify-content: space-between; color: var(--color-dataviz-label); }
-  .axis { border-block-start: var(--border-width-default) solid var(--color-dataviz-axis); padding-block-start: var(--space-4); color: var(--color-dataviz-label); }
 </style>
 </head>
 <body>
@@ -25,10 +28,12 @@
     <p class="overline muted"></p>
     <div>
       <h3 class="heading-sm">Requests by project · <span lang="ar" dir="rtl">الطلبات حسب المشروع</span></h3>
-      <p class="caption muted">Categorical — assign in order, label every series directly</p>
+      <p class="body-sm muted">Project Atlas has the most requests (920), the pilot project the fewest (120).</p>
     </div>
-    <div class="bars body-sm ak-num"></div>
-    <p class="axis caption ak-num">0 · 250 · 500 · 750 · 1,000</p>
+    <div>
+      <p class="label">Categorical · in order, every series named</p>
+      <table class="bars body-sm ak-num"><thead class="caption"><tr><th scope="col">Project</th><th scope="col" class="num">Requests</th><td></td></tr></thead><tbody></tbody></table>
+    </div>
     <div>
       <p class="label">Sequential · completion 0 → 100%</p>
       <div class="ramp seq" data-ak-forced-color-keep></div>
@@ -44,21 +49,23 @@
 <script>
   // round 1 (D-10, DT-08): Arabic text carries lang/dir; the fifth card is the Arabic RTL rendering (bars grow from the inline start, i.e. the right)
   const modes = [['light', 'Light'], ['dark', 'Dark'], ['hc', 'High contrast'], ['hc-dark', 'High contrast dark'], ['light', 'فاتح · عربي من اليمين إلى اليسار', 'rtl']];
-  const series = [['Project Atlas', 920], ['مشروع الأرز', 780], ['Project Delta', 640], ['مشروع النجم', 510], ['Project Orbit', 430], ['مشروع الواحة', 360], ['Project B', 240], ['Pilot project · تجريبي', 120]];
+  const series = [['Project Atlas', 'مشروع أطلس', 920], ['Project Cedar', 'مشروع الأرز', 780], ['Project Delta', 'مشروع دلتا', 640], ['Project Star', 'مشروع النجم', 510], ['Project Orbit', 'مشروع المدار', 430], ['Project Oasis', 'مشروع الواحة', 360], ['Project B', 'مشروع ب', 240], ['Pilot project', 'مشروع تجريبي', 120]];
   const g = document.getElementById('g'), t = document.getElementById('t');
   modes.forEach(([id, label, dir]) => {
     const n = t.content.firstElementChild.cloneNode(true);
     n.setAttribute('data-theme', id); n.setAttribute('data-ak-variant', dir ? id + '-' + dir : id);
     n.querySelector('.overline').textContent = label;
-    if (dir) { n.dir = 'rtl'; n.lang = 'ar'; n.querySelector('h3').textContent = 'الطلبات حسب المشروع'; n.querySelector('h3 + .caption').textContent = 'فئوي — بالترتيب، مع تسمية كل سلسلة مباشرة';
-      const lb = n.querySelectorAll('.label'); lb[0].textContent = 'متدرج · نسبة الإنجاز من 0 إلى 100%'; lb[1].textContent = 'متباعد · مقارنة بالعام الماضي (الأزرق أقل، البرتقالي أعلى)'; }
-    const bars = n.querySelector('.bars');
-    series.forEach(([name, v], i) => {
-      const row = document.createElement('div'); row.className = 'bar';
-      const l = document.createElement('span'); const nm = document.createElement('bdi'); nm.textContent = name; if (/[\u0600-\u06FF]/.test(name)) nm.lang = 'ar'; l.append(nm, ' · ' + v.toLocaleString('en'));
-      const b = document.createElement('span'); b.style.inlineSize = (v / 10) + '%'; b.style.background = 'var(--color-dataviz-cat-' + (i + 1) + ')';
+    n.dir = dir || 'ltr'; n.lang = dir ? 'ar' : 'en';
+    if (dir) { n.querySelector('h3').textContent = 'الطلبات حسب المشروع'; n.querySelector('h3 + p').textContent = 'مشروع أطلس هو الأعلى بعدد 920 طلبًا، والمشروع التجريبي هو الأقل بعدد 120 طلبًا.';
+      const th = n.querySelectorAll('thead th'); th[0].textContent = 'المشروع'; th[1].textContent = 'الطلبات';
+      const lb = n.querySelectorAll('.label'); lb[0].textContent = 'فئات · بالترتيب، ولكل سلسلة اسمها'; lb[1].textContent = 'متدرج · نسبة الإنجاز من 0 إلى 100%'; lb[2].textContent = 'متباعد · مقارنة بالعام الماضي (الأزرق أقل، البرتقالي أعلى)'; }
+    const bars = n.querySelector('.bars > tbody');
+    series.forEach(([en, ar, v], i) => {
+      const row = bars.insertRow(), nm = document.createElement('th'); nm.scope = 'row'; nm.textContent = dir ? ar : en;
+      const num = document.createElement('td'); num.className = 'num'; num.textContent = v.toLocaleString('en');
+      const cell = document.createElement('td'), track = document.createElement('span'), b = document.createElement('span'); track.className = 'track'; track.append(b); cell.append(track); b.style.inlineSize = (v / 10) + '%'; b.style.background = 'var(--color-dataviz-cat-' + (i + 1) + ')';
       b.setAttribute('data-ak-forced-color-keep', '');
-      row.append(l, b); bars.appendChild(row);
+      row.append(nm, num, cell);
     });
     for (let i = 1; i <= 7; i++) {
       const s = document.createElement('span'); s.style.background = 'var(--color-dataviz-seq-' + i + ')'; n.querySelector('.seq').appendChild(s);
