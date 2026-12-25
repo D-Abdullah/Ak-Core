@@ -66,6 +66,11 @@ export function buildOption(spec, theme, view = {}) {
   const spark = spec.type === 'sparkline', bar = spec.type === 'bar';
   const labelled = bar && spec.series.length === 1; // every bar carries its value, so there is no value axis
   const line = { color: theme.axis, width: theme.gridWidth };
+  // With several lines each is also named beside its last point, so that the legend is not the only way to tell them apart.
+  const last = spec.categories.length - 1;
+  const named = (s, i) => (spec.series.length < 2 || spark ? s.values : s.values.map((value, at) => (at !== last ? value : {
+    value, label: { ...strong, show: true, formatter: s.name, align: rtl ? 'left' : 'right', position: spec.series.every((o, j) => j === i || (o.values[last] ?? 0) <= (value ?? 0)) ? 'top' : 'bottom' },
+  })));
   return {
     ...base,
     tooltip: { ...base.tooltip, trigger: 'axis', axisPointer: { type: bar ? 'shadow' : 'line', lineStyle: line, shadowStyle: { color: theme.grid, opacity: 0.35 } } },
@@ -88,7 +93,7 @@ export function buildOption(spec, theme, view = {}) {
         label: { ...strong, show: labelled, position: 'top', formatter: (p) => formatValue(spec, Number(p.value)) },
       }
       : {
-        type: 'line', name: s.name, data: s.values,
+        type: 'line', name: s.name, data: named(s, i),
         symbol: SYMBOLS[i % SYMBOLS.length], symbolSize: theme.pointSize, showSymbol: !spark,
         lineStyle: { width: s.emphasis ? theme.lineEmphasis : theme.lineWidth, type: DASHES[i % DASHES.length] },
         areaStyle: spec.type === 'area' && i === 0 ? { opacity: theme.areaOpacity } : undefined,

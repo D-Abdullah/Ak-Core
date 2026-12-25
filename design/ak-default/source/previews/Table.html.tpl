@@ -28,12 +28,12 @@
 <table class="ak-table" role="table">
   <caption class="heading-sm">{{t:الطلبات القادمة (3)|Upcoming requests (3)}}</caption>
   <thead role="rowgroup"><tr role="row">
-    <th data-select scope="col" role="columnheader"><label class="ak-check"><input type="checkbox" class="pv-indeterminate" aria-label="{{t:تحديد كل الطلبات|Select all requests}}"></label></th>
+    <th data-select scope="col" role="columnheader"><span class="ak-sr-only">{{t:تحديد|Selection}}</span></th>
     <th role="columnheader" scope="col">{{t:رقم الطلب|Request}}</th>
     <th role="columnheader" scope="col">{{t:مقدّم الطلب|Requester}}</th>
-    <th role="columnheader" scope="col" aria-sort="ascending"><button class="ak-table__sort">{{t:تاريخ الاستحقاق|Due date}}{{icon:arrow-up}}</button></th>
+    <th role="columnheader" scope="col">{{t:تاريخ الاستحقاق|Due date}}</th>
     <th role="columnheader" scope="col">{{t:الحالة|Status}}</th>
-    <th role="columnheader" scope="col" data-numeric><button class="ak-table__sort">{{t:الإجمالي (¤)|Total (¤)}}{{icon:sort}}</button></th>
+    <th role="columnheader" scope="col" data-numeric>{{t:الإجمالي (¤)|Total (¤)}}</th>
     <th role="columnheader" scope="col"><span class="ak-sr-only">{{t:إجراءات|Actions}}</span></th>
   </tr></thead>
   <tbody role="rowgroup">

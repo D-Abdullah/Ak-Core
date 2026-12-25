@@ -11,7 +11,7 @@
 .ak-breakdown__amount del { color: var(--color-text-muted); }
 .ak-breakdown__line[data-kind="discount"] > .ak-breakdown__amount { color: var(--color-feedback-success-text); }
 .ak-breakdown__line[data-kind="changed"] { padding: var(--space-inset-sm); border: var(--border-width-hairline) solid var(--color-feedback-info-border); border-radius: var(--radius-xs); background: var(--color-feedback-info-bg); }
-.ak-breakdown__group > summary { list-style: none; cursor: pointer; align-items: center; min-block-size: var(--size-target-pointer); border-radius: var(--radius-xs); }
+.ak-breakdown__group > summary { list-style: none; cursor: pointer; align-items: center; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); border-radius: var(--radius-xs); }
 .ak-breakdown__group > summary::-webkit-details-marker { display: none; }
 .ak-breakdown__group > summary > span:first-child { display: inline-flex; align-items: center; gap: var(--space-inline-xs); }
 .ak-breakdown__group > summary .ak-icon { --density-icon-size: var(--size-icon-sm); transform: rotate(-90deg); }
