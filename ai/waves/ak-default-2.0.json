@@ -964,7 +964,7 @@
       "effort": "M",
       "check": "A script finds no AK-Core-only rule, no link out of the copy and no reliance on protected branches",
       "done": "`AGENTS.md` of the copy has about 100 lines, one short file per area, a marked place for the licence text",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.11",

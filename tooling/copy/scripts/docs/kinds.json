@@ -4,7 +4,7 @@
   "reference": ["docs/00-ak-core/", "docs/standards/"],
   "asReceived": ["docs/01-client/received/"],
   "private": "private/",
-  "unlisted": ["docs/AGENTS.md", "docs/CLAUDE.md"],
+  "unlisted": ["docs/AGENTS.md", "docs/CLAUDE.md", "apps/api/AGENTS.md", "apps/api/CLAUDE.md", "apps/web/AGENTS.md", "apps/web/CLAUDE.md"],
   "rootDocuments": ["README.md", "STATUS.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "LICENSE", "LICENSE.md", "LICENSE.txt", "NOTICE", "NOTICE.md", "robots.txt", "requirements.txt", "CMakeLists.txt"],
   "documentFolders": ["docs/", "design/", "ai/", "private/", ".claude/", ".agents/", ".codex/", ".github/", ".scratch/"],
   "served": ["apps/*/public/", "apps/*/static/", "apps/*/assets/", "apps/*/src/assets/", "infra/caddy/site/"],
