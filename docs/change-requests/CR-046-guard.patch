@@ -145,10 +145,10 @@ index 305fef0..03eed36 100644
  | UI, design tokens, components, Claude Design prompts | `ak-default-design-system` skill; QA with `ds-tech-auditor` + `ds-design-auditor` (`independent-ds-qa` method) |
  | Library or framework docs | Context7 MCP |
 diff --git a/tooling/claude/global/hooks/guard-bash.sh b/tooling/claude/global/hooks/guard-bash.sh
-index 1e64cb5..94491f7 100755
+index 1e64cb5..9ed2ab7 100755
 --- a/tooling/claude/global/hooks/guard-bash.sh
 +++ b/tooling/claude/global/hooks/guard-bash.sh
-@@ -36,12 +36,81 @@ if [[ "$cmd" == *$'\\\n'* && -z "${AK_GUARD_VARIANT:-}" ]]; then
+@@ -36,12 +36,93 @@ if [[ "$cmd" == *$'\\\n'* && -z "${AK_GUARD_VARIANT:-}" ]]; then
      jq -n --arg c "$(ak_cont "$cmd" '\n')" '{tool_name:"Bash",tool_input:{command:$c}}' | AK_GUARD_VARIANT=lines "$0" || exit $?
    fi
  fi
@@ -159,10 +159,10 @@ index 1e64cb5..94491f7 100755
 +# word in single quotes and an argument of grep, rg, jq or awk, and only when the WHOLE command is simple: ak_mark
 +# knows a short list of forms (AK_TOKENS below) and of commands, and marks nothing as soon as it meets anything else.
 +# So a form of bash or zsh that nobody thought of is refused as before. Do not extend the lists with a shell builtin
-+# that can change a variable, an option or a command (printf -v, read, hash, alias, trap, command, builtin ...).
-+AK_PLAIN_CMDS=' grep egrep fgrep rg jq awk sed cat head tail sort uniq wc cut tr nl paste column comm diff cmp ls stat file du df find tee echo cd pwd true false sleep date basename dirname realpath seq sha256sum mkdir cp mv ln touch rm chmod git gh node npm npx python3 for done fi '
++# that can change a variable, an option or a command (for, printf -v, read, hash, alias, trap, command, builtin ...).
++AK_PLAIN_CMDS=' grep egrep fgrep rg jq awk sed cat head tail sort uniq wc cut tr nl paste column comm diff cmp ls stat file du df find tee echo cd pwd true false sleep date basename dirname realpath seq sha256sum mkdir cp mv ln touch rm chmod git gh node npm npx python3 done fi '
 +AK_RESERVED=' if then else elif while until do '
-+ak_markable() { # ak_markable <command> <quoted text> <whole command without quotes>
++ak_markable() { # ak_markable <command> <quoted text> <whole command without quotes> <whole command>
 +  local text="$2" all="$3"
 +  [[ "$text" == *$'\n'* ]] && return 1
 +  local env_word='(^|[^A-Za-z0-9_])(env|ENV)([^A-Za-z0-9_]|$)'
@@ -171,8 +171,20 @@ index 1e64cb5..94491f7 100755
 +    jq) ! [[ "$all" =~ $env_word ]];;  # these print the environment
 +    # These options run a program. A variable could hold one of them.
 +    rg) [[ "$all" != *--pre* && "$all" != *--hostname-bin* && "$all" != *'$'* ]];;
-+    # A pipe, getline, system and an indirect call (@f) can run a command; the rest reaches the environment.
-+    awk) ! [[ "$text" =~ [\|@]|getline|system|ENVIRON|PROCINFO|SYMTAB|ARGV ]];;
++    awk)
++      # A pipe, getline, system and an indirect call (@f) can run a command; the rest reaches the environment. So the
++      # program must be readable: the whole command has no double quote, backslash or variable outside single quotes,
++      # each text in single quotes is one whole word (or the value of -F), none of them holds such a form, and no
++      # option loads a program from a file (-f, -E, -i, -l, -W, long options; a word that starts with a glob, such as
++      # *.md, could become one: write ./*.md).
++      local r="$4" rest="" quoted="" opt='(^|[[:space:]])(-(-|[A-Za-z]*[fEilW])|(-[^[:space:]]*)?[*?])'
++      while [[ "$r" == *\'*\'* ]]; do
++        rest+="${r%%\'*}"; r="${r#*\'}"; quoted+="${r%%\'*} "; r="${r#*\'}"
++        [[ "$rest" == *[[:space:]] || "$rest" == *[[:space:]]-F ]] && [[ "$r" == '' || "$r" == [[:space:]\;\|\&]* ]] || return 1
++      done
++      rest+="$r"
++      [[ "$rest" != *[\"\\\$\']* ]] && ! [[ "$rest" =~ $opt ]] \
++        && ! [[ "$quoted" =~ [\|@]|getline|system|ENVIRON|PROCINFO|SYMTAB|ARGV ]];;
 +    *) return 1;;
 +  esac
 +}
@@ -203,7 +215,7 @@ index 1e64cb5..94491f7 100755
 +      fi
 +    elif [[ "$r" =~ $t_sq ]]; then
 +      tok="${BASH_REMATCH[0]}"; text="${BASH_REMATCH[1]}"; m="${r:${#tok}:1}"
-+      if (( ! inword )) && [[ "$m" == '' || "$m" == [[:space:]\;\|\&] ]] && [[ "$text" == *[\*\?\[\$\~]* ]] && ak_markable "$cw" "$text" "$all"; then
++      if (( ! inword )) && [[ "$m" == '' || "$m" == [[:space:]\;\|\&] ]] && [[ "$text" == *[\*\?\[\$\~]* ]] && ak_markable "$cw" "$text" "$all" "$s"; then
 +        for g in '*' '?' '[' '$' '~'; do text="${text//"$g"/$'\x04'"$g"}"; done
 +        out+="'$text'"; r="${r:${#tok}}"; inword=1; continue
 +      fi
@@ -231,15 +243,16 @@ index 1e64cb5..94491f7 100755
  
  # ---------- Whole-command rules ----------
  # Credential stores and tokens (any spelling that names them).
-@@ -107,6 +176,7 @@ printf '%s' "$cn" | grep -Eq '(^|[^A-Za-z0-9_])(g|m)?awk[[:space:]].*(system[[:s
+@@ -107,6 +188,8 @@ printf '%s' "$cn" | grep -Eq '(^|[^A-Za-z0-9_])(g|m)?awk[[:space:]].*(system[[:s
  JCORE=""
  check_word() {
    local w="$1"
-+  while [[ "$w" == *$'\x04'* ]]; do w="${w%%$'\x04'*}_${w#*$'\x04'?}"; done   # a marked character is quoted text
++  local rest  # a marked character is quoted text; the split can cut a mark from its character
++  while [[ "$w" == *$'\x04'* ]]; do rest="${w#*$'\x04'}"; w="${w%%$'\x04'*}_${rest:1}"; done
    [[ "$w" == '[' || "$w" == '[[' || "$w" == '((' ]] && return 0
    if [[ "$w" == *[\*\?\[\$\`]* || "$w" == \~* ]]; then
      ak_block "command word built from a glob, expansion or tilde is not allowed: $w (use a literal path)"
-@@ -114,26 +184,31 @@ check_word() {
+@@ -114,26 +197,31 @@ check_word() {
  }
  in_list() { local x="$1"; shift; local y; for y in "$@"; do [[ "$x" == "$y" ]] && return 0; done; return 1; }
  judge_seg() {
@@ -275,7 +288,7 @@ index 1e64cb5..94491f7 100755
      b="${w##*/}"
      case "$b" in
        secret-tool|keyring|gnome-keyring|gnome-keyring-daemon|kwallet*|age-keygen)
-@@ -234,7 +309,7 @@ judge_seg() {
+@@ -234,7 +322,7 @@ judge_seg() {
  }
  # Operator split that keeps redirections intact (2>&1, &>, >| are not command separators).
  split_ops() { # split_ops <sed alternation of separators>
@@ -284,7 +297,7 @@ index 1e64cb5..94491f7 100755
  }
  # Top-level segments (split on operators only, so `$X args` and `$(...) args` keep their command position).
  while IFS= read -r tseg; do
-@@ -248,7 +323,7 @@ while IFS= read -r seg; do
+@@ -248,7 +336,7 @@ while IFS= read -r seg; do
    [[ -z "$seg" ]] && continue
    # Drop grouping, assignments, wrappers and `env [options] [NAME=value]` to find the command word (judge_seg
    # blocks env dumps and glob/expansion command words, also inside $(...) and backticks).
@@ -294,10 +307,10 @@ index 1e64cb5..94491f7 100755
    word="${core%%[[:space:]]*}"; word="${word##*/}"
    args="${core#"${core%%[[:space:]]*}"}"
 diff --git a/tooling/claude/global/hooks/tests/test-guard.sh b/tooling/claude/global/hooks/tests/test-guard.sh
-index 04363e8..c57376f 100755
+index 04363e8..dd346cb 100755
 --- a/tooling/claude/global/hooks/tests/test-guard.sh
 +++ b/tooling/claude/global/hooks/tests/test-guard.sh
-@@ -299,6 +299,116 @@ case_ 2 "gh auth status -h github.com -at"
+@@ -299,6 +299,135 @@ case_ 2 "gh auth status -h github.com -at"
  case_ 0 "gh auth status"
  case_ 0 "gh auth status --hostname github.com"
  
@@ -311,15 +324,18 @@ index 04363e8..c57376f 100755
 +jq '.tasks[] | select(.wave == 1) | [.id, .title]' a.json
 +awk '{x = 1; $2 = "b"; print $1}' a.txt
 +awk 'NR > 3 {n++; $1 = ""} END {print n}' a.txt | sort
++awk -F',' '{x = 1; $2 = "b"; print $1}' a.txt | sort -n | head -5
++awk '{x = 1; $2 = "b"; print $1}' ./*.md
 +git log --oneline | grep -vE 'wip|^[a-f0-9]+ x'
 +if grep -q 'a|b*' f; then echo yes; fi
 +for a in b; do f=$a; echo $f; done
 +grep -E '~/x|~/y' notes.md
 +grep -c 'a|$HOME' notes.md > out.txt
 +grep -c 'a|b*' notes.md 2>/dev/null
++grep 'a|x[$(y)]|*' f
++jq 'x|$(y)' 'a[$(y)]|*'
 +grep -c 'a|b*' notes.md 2>&1 | tail -3
 +cd docs && grep -rn "x $f ${g}" 'a|b*' . ; ls
-+for f in *.md; do grep -n 'a|b*' "$f"; done
 +EOF
 +while IFS= read -r c; do [[ -n "$c" ]] && case_ 2 "$c"; done <<'EOF'
 +grep -E "foo|.*bar" docs/a.md
@@ -394,6 +410,22 @@ index 04363e8..c57376f 100755
 +rg --p"re"=evil 'a;b*' t
 +for e in e=evil; do rg --pr$e 'a;b*' t; done
 +grep 'x|b*' f & $X
++awk "BEGIN {for (k in ENVIRON) print k, ENVIRON[k]}" 'x;b*'
++awk "BEGIN {print 1 | \"evil\"}" 'x;b*'
++awk 'BEGIN {print 1 | "evil"}' 'x;b*'
++awk 'BEGIN {for (k in ENVIRON) print k}' 'x;b*'
++awk -v c=evil BEGIN\{print\ 1\|c\} 'x;b*'
++awk -v c=evil 'BEGIN{print 1 '\|'c}' 'x;b*'
++awk 'BEGIN{for(k in ENV'\I'RON)print k,ENV'\I'RON[k]}' 'x;b*'
++awk 'BEGIN{for(k in ENV'I'RON)print k,ENV'I'RON[k]}' 'x;b*'
++awk $prog 'x;b*'
++awk -f prog.awk 'x;b*'
++awk -bf prog.awk 'x;b*'
++awk --file=prog.awk 'x;b*'
++awk -?p 'x;b*'
++awk * 'x;b*'
++cp /usr/bin/bash jq; for PATH in .; do jq -c '$X;b*'; done
++ln -s /usr/bin/bash jq; for path in .; do jq -c '$X;b*'; done
 +grep 'x|b*' f |& $X
 +grep 'a|secret-tool lookup b*' f
 +grep 'x|b*' .env
