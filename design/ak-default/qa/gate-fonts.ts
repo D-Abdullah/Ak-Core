@@ -24,7 +24,7 @@ export const readFonts = (root: string, shipped: string[]) => {
 // Marks every visible text whose font stack holds a shipped family. The browser names the fonts of an element together with those of the elements inside it (a code in a sentence), so
 // all and families are those of both. all: the shipped files hold each character, so nothing else may draw the text; some: at least one character
 // The text inside a textarea, progress or meter element is never drawn as such, so it has no font.
-// fake: no file has the weight or the slant, and the browser may draw a false one. cut: an ancestor hides what leaves its box, and the ink of the Arabic text leaves it by more than half a pixel
+// fake: no file has the weight or the slant, and the browser may draw a false one. A slant is wanted in one case only: an emphasis element whose text is not Arabic (css/type.css). cut: an ancestor hides what leaves its box, and the ink of the Arabic text leaves it by more than half a pixel
 const TEXTS = (faces: Face[]) => `(() => { const F = ${JSON.stringify(faces.map(({ family, range, weight }) => ({ family, range, weight })))}.map((f) => ({ family: f.family, top: Math.max(...f.weight.split(' ').map(Number)), has: f.range.split(',').map((r) => r.trim().replace(/^U\\+/i, '').split('-').map((x) => parseInt(x, 16))).map(([a, b]) => [a, b ?? a]) }));
   const pen = document.createElement('canvas').getContext('2d');
   const cut = (e, s) => { let box = null, a = e; for (; a; a = a.parentElement) { const v = getComputedStyle(a); if (/^(hidden|clip)$/.test(v.overflowY) && v.display !== 'inline') { box = a; break; } if (/^(auto|scroll)$/.test(v.overflowY)) return 0; } if (!box) return 0;
@@ -39,9 +39,10 @@ const TEXTS = (faces: Face[]) => `(() => { const F = ${JSON.stringify(faces.map(
   const out = []; for (const e of document.querySelectorAll('body *')) { const t = textOf(e), r = e.getBoundingClientRect();
     if (!t || !r.width || !r.height || e.closest('.ak-sr-only, svg, textarea, progress, meter') || !e.checkVisibility({ visibilityProperty: true })) continue;
     const s = getComputedStyle(e), mine = facesOf(e); if (!mine.length || !heldBy(t, mine)) continue;
+    const emphasis = e.closest('em, i, cite, dfn') && !e.matches(':lang(ar)') && !/[\\u0600-\\u06ff]/.test(t);
     const parts = [e, ...e.querySelectorAll('*')].filter(textOf).map((x) => ({ t: textOf(x), fs: facesOf(x) }));
     e.setAttribute('data-qa-font', String(out.length)); out.push({ text: t.slice(0, 40), all: parts.every((p) => heldBy(p.t, p.fs) === [...p.t].length), families: [...new Set(parts.flatMap((p) => p.fs.map((f) => f.family)))], cut: cut(e, s),
-      fake: [s.fontStyle !== 'normal' && !/style/.test(s.fontSynthesis) ? '' : s.fontStyle !== 'normal' && s.fontStyle, /weight/.test(s.fontSynthesis) && +s.fontWeight >= 600 && Math.max(...mine.map((f) => f.top)) < 600 && 'weight ' + s.fontWeight].filter(Boolean).join(', ') }); }
+      fake: [s.fontStyle !== 'normal' && !emphasis && /style/.test(s.fontSynthesis) && s.fontStyle, /weight/.test(s.fontSynthesis) && +s.fontWeight >= 600 && Math.max(...mine.map((f) => f.top)) < 600 && 'weight ' + s.fontWeight].filter(Boolean).join(', ') }); }
   return out; })()`;
 const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 

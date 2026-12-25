@@ -1517,9 +1517,12 @@
 /* ── base ── */
 html { color: var(--color-text-primary); background: var(--color-bg-canvas); }
 /* ── type (2.0, T1.1): part of the base layer, so a component rule wins over it. The rules per style (.heading-lg and so on) are written by the build from tokens/type.ts ── */
-/* font-synthesis: a weight or a slant that no file has is not faked; a false bold or a slanted Arabic text looks broken */
+/* font-synthesis: a weight or a slant that no file has is not faked; a false bold or a slanted Arabic text looks broken.
+   The one exception: no italic file ships, so the browser slants an emphasised text that is not Arabic. Arabic emphasis is the weight, never a slant */
 html { font-family: var(--font-text); font-variant-numeric: lining-nums; font-synthesis: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-:lang(ar) { line-height: var(--line-height-arabic); }
+:lang(ar) { line-height: var(--line-height-arabic); font-synthesis: none; }
+:where(em, i, cite, dfn):not(:lang(ar)) { font-synthesis: style; }
+:where(em, i, cite, dfn):lang(ar) { font-style: normal; font-weight: var(--font-weight-semibold); }
 :where(h1, h2, h3, h4, .display-2xl, .display-xl, .display-lg, [class^="heading-"]) { text-wrap: balance; }
 :where(p, li, dd, blockquote) { text-wrap: pretty; }
 .overline { text-transform: uppercase; }

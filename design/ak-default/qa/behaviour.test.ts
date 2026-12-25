@@ -309,4 +309,39 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
         if (after > Math.max(320, before)) wide.push(`${name} ${dir} ${before} → ${after}`); } }
     check('T1.6', `320 px, largest text: none of the ${cards.length} cards gets wider, Arabic and English`, cards.length > 100 && !wide.length, wide); await p.close(); } }
 
+// ── more contrast and themed areas: a dark or light area keeps its theme and stays readable, with and without a brand, on both base style sheets.
+//    The choice on the page (data-ak-pref-contrast on <html>) and the system setting must both do this
+{ const probe = '<div class="p" style="background: var(--color-bg-canvas); color: var(--color-text-primary)">Text</div>';
+  const area = (m: string, inner: string) => `<div data-theme="${m}">${inner}</div>`;
+  const read2 = (p: any): Promise<{ ratio: number; light: number }[]> => p.evaluate(() => { const lum = (c: string) => { const [r, g, b] = c.match(/[\d.]+/g)!.map(Number).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    return [...document.querySelectorAll('.p')].map((e) => { const s = getComputedStyle(e), a = lum(s.color), b = lum(s.backgroundColor); return { ratio: +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2), light: +b.toFixed(3) }; }); });
+  for (const base of ['ak-default.css', 'ak-default-fallback.css']) for (const brand of ['', 'demo-aubergine', 'demo-forest']) {
+    const mark = brand ? ` data-ak-brand="${brand}"` : '', own = (h: string) => (brand ? `<div${mark}>${h}</div>` : h);
+    // [what, markup, the theme of the area that holds the text]
+    const cases: [string, string, 'light' | 'dark'][] = [['dark area', area('dark', own(probe)), 'dark'], ['light area in a dark area', area('dark', own(area('light', probe))), 'light'], ['dark area in a light area', area('light', own(area('dark', probe))), 'dark']];
+    if (brand) cases.push(['dark area inside a brand', own(area('dark', probe)), 'dark'], ['dark area on the brand element', `<div${mark} data-theme="dark">${probe}</div>`, 'dark']);
+    for (const [pref, media] of [['', {}], ['data-ak-pref-contrast="more"', {}], ['', { contrast: 'more' }]] as [string, Record<string, string>][]) for (const root of ['', 'data-theme="light"', 'data-theme="dark"', ...(brand ? [mark.trim(), `${mark.trim()} data-theme="dark"`] : [])]) {
+      const p = await page(base, cases.map(([, h]) => h).join(''), `${root} ${pref}`, media), got = await read2(p); await p.close();
+      const wrong = cases.map(([what, , theme], i) => ({ what, ...got[i], theme })).filter((r) => r.ratio < 7 || (r.theme === 'dark' ? r.light > 0.2 : r.light < 0.6));
+      check(base === 'ak-default.css' ? 'W1-02' : 'W1-01', `${base}${brand ? `, ${brand}` : ''}, ${pref ? 'more contrast chosen' : 'contrast' in media ? 'system contrast' : 'no preference'}, <html ${root || 'without a theme'}>: each area keeps its theme and its text 7:1`, got.length === cases.length && !wrong.length, wrong); } } }
+
+// ── emphasis. No italic file ships: the browser slants an emphasised text that is not Arabic. Arabic is never slanted; its emphasis is the weight.
+//    Judged by what is drawn, with the fonts that a product gets
+{ const faces = read('exports/fonts/font-face.css').replaceAll('/assets/fonts/', 'http://ak.test/fonts/').replace(/font-display: (optional|swap)/g, 'font-display: block');
+  const EN = 'Handling of requests', AR = 'معالجة الطلبات', TAGS = ['em', 'i', 'cite', 'dfn'];
+  const lines: [string, string][] = [['en plain', `<span>${EN}</span>`], ...TAGS.map((t): [string, string] => [`en ${t}`, `<${t}>${EN}</${t}>`]),
+    ['ar plain', `<span lang="ar">${AR}</span>`], ['ar heavy', `<span lang="ar" style="font-weight: 600">${AR}</span>`], ...TAGS.map((t): [string, string] => [`ar ${t}`, `<${t} lang="ar">${AR}</${t}>`]), ['ar in an English em', `<em><span lang="ar">${AR}</span></em>`]];
+  const html = `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><style>${faces}\n${read('exports/ak-default.css')}\np { inline-size: 400px; margin: 0; padding: 8px; font-size: 32px; line-height: 2; }</style></head><body>${lines.map(([id, h]) => `<p data-id="${id}">${h}</p>`).join('')}</body></html>`;
+  const c = await browser.newContext({ viewport: { width: 600, height: 1600 } });
+  await c.route('http://ak.test/**', (route: any) => { const path = new URL(route.request().url()).pathname; return path === '/' ? route.fulfill({ contentType: 'text/html', body: html }) : route.fulfill({ contentType: 'font/woff2', body: readFileSync(join(DS, 'exports', path.slice(1))) }); });
+  const p = await c.newPage(); await p.goto('http://ak.test/'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
+  const drawn: Record<string, string> = {}; for (const [id] of lines) drawn[id] = (await p.locator(`p[data-id="${id}"]`).screenshot()).toString('base64');
+  const loaded: string[] = await p.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '')));
+  check('W1-05', 'the text faces of the product are loaded for both scripts', loaded.includes('IBM Plex Sans') && loaded.includes('IBM Plex Sans Arabic'), loaded);
+  for (const t of TAGS) {
+    check('W1-05', `an English <${t}> is drawn slanted, not like plain text`, drawn[`en ${t}`] !== drawn['en plain']);
+    check('W1-05', `an Arabic <${t}> is upright and heavier: drawn like weight 600`, drawn[`ar ${t}`] === drawn['ar heavy'] && drawn['ar heavy'] !== drawn['ar plain']); }
+  check('W1-05', 'Arabic inside an English emphasis is not slanted', drawn['ar in an English em'] === drawn['ar plain']);
+  await c.close(); }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

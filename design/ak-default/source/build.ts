@@ -164,7 +164,8 @@ for (const [nm, , , mx, wt, lh, tr, ar] of M.TYPE) {
 const typeVar = (nm: string) => { const base = nm.replace(/-ar$/, ''); const sfx = nm.endsWith('-ar') ? '-ar' : '';
   return `font-size: var(--type-${base}-size${sfx}); line-height: var(--type-${base}-line-height${sfx}); font-weight: var(--type-${base}-weight${sfx});${sfx ? '' : ` letter-spacing: var(--type-${base}-tracking);`}`; };
 const typeClasses = typeGroups.flatMap((g) => g.styles.map((s: any) => `.${s.name} { font-family: var(--font-${s.family}); ${typeVar(s.name)} }`));
-const PREF_TOKENS = `${M.textSizeCss(M.TYPE, M.clamp, M.DENSITY['density-text-body'])}\n${M.contrastCss(M.SEM, M.SHADOW)}`; // the visitor's choices that change token values
+const prefTokens = (lightDark: boolean) => `${M.textSizeCss(M.TYPE, M.clamp, M.DENSITY['density-text-body'])}\n${M.contrastCss(M.SEM, M.SHADOW, lightDark)}`; // the visitor's choices that change token values
+const PREF_TOKENS = prefTokens(false);
 const TOKENS_CSS = `:root, [data-theme="light"] {\n${themeBlock('light', true)}\n}\n` +
   MODES.slice(1).map((m) => `[data-theme="${m}"] {\n${themeBlock(m, false)}\n}\n`).join('') +
   `:root {\n${rootOther.join('\n')}\n}\n${PREF_TOKENS}\n${typeClasses.join('\n')}\n`;
@@ -582,7 +583,10 @@ ${compBind.join('\n')}
 ${shadowsFor('light').join('\n')}
 ${rootOther.join('\n')}
 }
-${PREF_TOKENS}
+${prefTokens(true)}
+/* more contrast chosen: a light or dark area keeps its theme, as under the system setting below */
+:root[data-ak-pref-contrast="more"] ${LIGHT_DARK} {\n${semLD.join('\n')}\n${compBind.join('\n')}\n}
+:root[data-ak-pref-contrast="more"] [data-theme="light"] {\n${shadowsFor('light').join('\n')}\n}
 [data-ak-platform="web"]:not([data-theme]) { color-scheme: light; }
 ${IN_HC} {\n${semLD.join('\n')}\n${compBind.join('\n')}\n}
 :is([data-theme="dark"], [data-theme="hc"], [data-theme="hc-dark"]) [data-theme="light"] {\n${shadowsFor('light').join('\n')}\n}
@@ -917,7 +921,7 @@ const unusedTokens: { name: string; reason: string }[] = []; const unusedFails: 
 // Allowed only in history: governance/ (changelog, migration notes, history) and source/templates/gov.md.tpl. No allowlist of hits.
 const domainFails: string[] = [];
 { const walk = (d: string, base = OUT): string[] => readdirSync(join(base, d), { withFileTypes: true }).filter((e) => e.name !== 'node_modules').flatMap((e) => e.isDirectory() ? walk(join(d, e.name), base) : [join(d, e.name)]);
-  const files = [...walk('components').filter((f) => /(preview\.html|README\.md)$/.test(f)), ...walk('foundations'), ...walk('exports').filter((f) => /\.(txt|ts|json|css|csv|md)$/.test(f) && !f.startsWith(join('exports', 'fonts', 'licenses'))), // a licence text is not ours to word
+  const files = [...walk('components').filter((f) => /(preview\.html|README\.md)$/.test(f)), ...walk('foundations'), ...walk('exports').filter((f) => /\.(txt|ts|js|mjs|json|css|csv|md)$/.test(f) && !f.startsWith(join('exports', 'fonts', 'licenses'))), // a licence text is not ours to word
    
     ...readdirSync(join(HERE, 'previews')).map((f) => join('source', 'previews', f)), ...readdirSync(join(HERE, 'templates')).filter((f) => f !== 'gov.md.tpl').map((f) => join('source', 'templates', f)), 'README.md',
     'design-system.json', ...walk(join('qa', 'aria')), ...walk('platforms').filter((f) => !/package-lock\.json$/.test(f))];
@@ -927,14 +931,14 @@ const domainFails: string[] = [];
   if (existsSync(CLAUDEAI)) for (const f of walk('.', CLAUDEAI)) domainFails.push(...domainTermHits(join('tooling', 'claude', 'claudeai', f), readFileSync(join(CLAUDEAI, f), 'utf8'))); }
 
 // ───────────────────────── what is shipped carries no review notes and says "in development" while the version does; no released token name is gone without a row
-{ const shipped = ['exports', 'components'].flatMap((d) => readdirSync(join(OUT, d), { recursive: true, encoding: 'utf8' }).map((f) => `${d}/${f.replaceAll('\\', '/')}`)).filter((f) => /\.(css|html|md|json|txt|ts|svg)$/.test(f)).sort();
+{ const shipped = ['exports', 'components'].flatMap((d) => readdirSync(join(OUT, d), { recursive: true, encoding: 'utf8' }).map((f) => `${d}/${f.replaceAll('\\', '/')}`)).filter((f) => /\.(css|html|md|json|txt|ts|js|mjs|csv|svg)$/.test(f)).sort();
   if (shipped.length < 100) lintFails.push(`only ${shipped.length} shipped files were read for review notes`); lintFails.push(...shipped.flatMap((f) => reviewNoteProblems(f, out(f))));
   lintFails.push(...devWordingProblems(M.VERSION, ['tokens.json', 'foundations/06-component-inventory.md', 'governance/governance.md', ...shipped].map((f): [string, string] => [f, out(f)])));
   const names = new Set([...out('tokens.css').matchAll(/^\s*--([a-z0-9-]+)\s*:/gm)].map((m) => `--${m[1]}`));
   lintFails.push(...renamedTokenProblems(JSON.parse(readFileSync(join(HERE, 'check-released.json'), 'utf8')), names, readFileSync(join(HERE, 'templates', 'gov.md.tpl'), 'utf8'), M.LAST_RELEASE.version)); }
 
 // ───────────────────────── no page and no style sheet asks another server for anything (2.0, T1.1; ADR-0022), not even in a comment
-{ const files = [...readdirSync(OUT, { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/')).filter((f) => /^(components|exports|foundations|source|platforms)\/.*\.(css|html|tpl|md|json|ts|tsx|txt)$/.test(f) && !/(^|\/)node_modules\/|package-lock\.json$|^source\/templates\/gov/.test(f)), 'tokens.css', 'README.md'];
+{ const files = [...readdirSync(OUT, { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/')).filter((f) => /^(components|exports|foundations|source|platforms)\/.*\.(css|html|tpl|md|json|ts|tsx|js|mjs|csv|txt)$/.test(f) && !/(^|\/)node_modules\/|package-lock\.json$|^source\/templates\/gov/.test(f)), 'tokens.css', 'README.md'];
   if (files.length < 100) lintFails.push(`only ${files.length} files were read for requests to another server`); for (const f of files) lintFails.push(...outsideRequests(f, out(f))); }
 
 // ───────────────────────── report + gate

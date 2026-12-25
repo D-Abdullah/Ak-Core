@@ -42,9 +42,9 @@ export function fontFaceCss(list: FontList, base: string, optional: string[], ad
   return [...faces, ...own].join('\n');
 }
 
-/** Addresses on another server that a page or a style sheet would ask for, also inside a comment that a reader could copy. Links that a person follows are allowed. */
+/** Addresses on another server that a page, a style sheet or a script would ask for, also inside a comment that a reader could copy. Links that a person follows are allowed. */
 export function outsideRequests(file: string, text: string): string[] {
-  const REQUEST = /(?:url\(\s*["']?|@import\s+["']|<(?:link|script|img|source|video|audio|iframe|use|image)\b[^>]*?\b(?:href|src|srcset|poster)\s*=\s*["']?)\s*((?:https?:)?\/\/[^"')\s>]+)/gi;
+  const REQUEST = /(?:url\(\s*["']?|@import\s+["']|<(?:link|script|img|source|video|audio|iframe|use|image)\b[^>]*?\b(?:href|src|srcset|poster)\s*=\s*["']?|\bfetch\(\s*["'`]|\.src\s*=\s*["'`]|\bimport\s*\(?\s*["'`]|\b(?:import|export)\b[^;"'`]*?\bfrom\s*["'])\s*((?:https?:)?\/\/[^"'`)\s>]+)/gi;
   const FONT_HOST = /\b(?:fonts\.(?:googleapis|gstatic|bunny)\.\w+|use\.typekit\.net)\b[^\s"')]*/gi;
   const asked = [...text.matchAll(REQUEST)].map((m) => m[1]), named = [...text.matchAll(FONT_HOST)].map((m) => m[0]).filter((h) => !asked.some((a) => a.includes(h)));
   return [...new Set([...asked, ...named])].map((u) => `${file}: asks another server: ${u}`);
