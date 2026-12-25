@@ -2,9 +2,11 @@
 
 **Purpose:** show how a module is built, with one flow and no business meaning.
 
-**Owns:** the table `pings`. No other code reads or writes it.
+**Owns:** the table `pings` and the four tables `stock_*`. No other code reads or writes them.
 
 **Public entry:** `src/index.ts`: `PingApiModule` (`POST` and `GET /api/v1/pings`), `PingWorkerModule` (job handler), `pingDatabase`, `seedPings`.
+
+**Stock sample (`src/stock/`):** `StockApiModule` (`POST /api/v1/stock/items`, `GET .../items/:id`, `POST .../holds`, `POST .../holds/:id/payment`). The database refuses one item too many. Payments go through `PaymentProvider`; only `stock.module.ts` imports the fake in `adapters/`. It has no sign-in, no address for provider messages and no scheduled job: expired holds are freed when the item is used again, and `reconcile.ts` is run by whoever has both lists.
 
 **Events:** publishes `ping.requested` with `{ pingId }`, and handles it itself. Its shape is in `libs/contracts/ping`.
 
@@ -12,4 +14,4 @@
 
 **Run and test alone:** `docker compose run --rm --build tools pnpm exec vitest run libs/domain/ping`. The tests use real PostgreSQL and Valkey, and empty the database `app_test`. They check the whole flow, that one tenant never reaches another, and that migrations can be undone.
 
-**Common faults:** a ping stays `pending`: the worker or the queue is down. A ping is `failed`: every attempt failed, or its worker died with it twice; search the worker log for its trace ID. Lint refuses a repository: use `tenantRows`. `No work context`: code touched tenant data outside a request or job.
+**Common faults:** a ping stays `pending`: the worker or the queue is down. A ping is `failed`: every attempt failed, or its worker died with it twice; search the worker log for its trace ID. Lint refuses a repository: use `tenantRows`. A payment stays `unknown`: the provider did not answer; its message or the matching settles it, never a second charge. `No work context`: code touched tenant data outside a request or job.
