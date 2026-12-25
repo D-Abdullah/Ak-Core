@@ -4,7 +4,7 @@
 // so that the shared layers (forced colours, touch targets, print) still win. Families without a file yet: account, system, preferences.
 export type Family = 'base' | 'layout' | 'motion' | 'buttons' | 'forms' | 'navigation' | 'overlays' | 'shell' | 'data' | 'content' | 'page-home' | 'public' | 'account' | 'work' | 'system' | 'preferences';
 /** Files of this folder that belong to the base layer (ak-default.css), not to the component CSS. build.ts puts each at its place in BASE. */
-export const BASE_CSS: readonly string[] = ['motion-base.css'];
+export const BASE_CSS: readonly string[] = ['type.css', 'motion-base.css'];
 export const CSS_ORDER: readonly (readonly [file: string, family: Family])[] = [
   ['base.css', 'base'],
   ['buttons.css', 'buttons'],
