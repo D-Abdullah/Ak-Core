@@ -17,7 +17,7 @@ export const DOCS: Record<string, Doc> = {
   Toast: {
     what: 'Brief, non-blocking result of a user action, at the edge of the screen.', use: 'Success with undo, background completion, offline.', avoid: 'Field errors (FormField) or anything that needs a decision (Dialog).',
     variants: [['success', 'Polite; auto-dismiss ≥ 10 s, pauses on hover/focus.'], ['info', 'Polite.'], ['warning', 'Polite, with action.'], ['danger', 'role=alert, never auto-dismisses.']],
-    props: [['data-tone', 'success | info | warning | danger', 'Accent bar + icon.'], ['role', 'status | alert', ''], ['data-placement', 'bottom (on .ak-toast-region)', 'Fixed at the lower inline end. Leave it out when the product places the region.']],
+    props: [['data-tone', 'success | info | warning | danger', 'Accent bar + icon.'], ['role', 'status | alert', '']],
     states: [['enter', 'Fade, with a short rise at the motion levels standard and expressive; at quiet and under reduced motion it does not move.'], ['paused', 'Timer pauses on hover/focus.'], ['many', 'On a low screen the region scrolls inside.']],
     role: 'status in a pre-existing live region; alert for errors', keyboard: 'Toast never steals focus; F6/landmark to reach actions; Escape dismisses focused toast.', sr: 'Message announced once.',
     dos: ['Name the object and the result.'], donts: ['"Success!" without content.', 'Covering the primary action at 375 px.'], cls: ['.ak-toast'],
@@ -41,7 +41,7 @@ export const DOCS: Record<string, Doc> = {
     what: 'Non-modal panel anchored to its trigger, for short content and a few controls.', use: 'Share link, quick settings, filter panel.', avoid: 'Long forms (Dialog/page); plain hints (Tooltip).',
     variants: [['default', 'Title, content, actions.']],
     props: [['popover + anchor', '', 'Native where supported; CDK overlay fallback.'], ['role="dialog" aria-labelledby', '', ''], ['aria-expanded / aria-controls', 'trigger', '']],
-    states: [['open', 'Overlay surface; focus moves in.'], ['flip', 'Flips when it does not fit, and scrolls when neither side has room.'], ['low screen', 'Below 480 px of height it takes the middle of the screen. The same holds for a .ak-menu opened as a popover.']],
+    states: [['open', 'Overlay surface; focus moves in.'], ['flip', 'Flips when it does not fit.'], ['low screen', 'Below 480 px of height it takes the middle of the screen. The same holds for a .ak-menu opened as a popover.']],
     role: 'dialog (non-modal)', keyboard: 'Escape closes and returns focus; Tab leaves and closes.', sr: 'Title announced on open.',
     dos: ['Keep it under ~5 controls.'], donts: ['Popover inside popover.'], cls: ['.ak-popover'],
   },
@@ -56,7 +56,7 @@ export const DOCS: Record<string, Doc> = {
   ConsentBanner: {
     what: 'Cookie and tracking consent. Baseline: the privacy law of each market the product serves, chosen per product; GDPR wording when EU visitors are targeted. Copy is a template — legal review per product.', use: 'Public Web before any non-essential cookie runs.', avoid: 'Admin/APP internal tools without tracking.',
     variants: [['first visit', 'Reject and Accept equally prominent + Manage.'], ['settings', 'Per-purpose switches, all off by default; Necessary always on.']],
-    props: [['role="region"', 'banner', 'Not modal; the page stays usable.'], ['data-placement', 'bottom', 'Fixed at the lower edge, never higher than the screen. Without it the banner stands where the page puts it.'], ['consent record', 'version, time, choices', 'Stored server-side for audits.']],
+    props: [['role="region"', 'banner', 'Not modal; the page stays usable.'], ['consent record', 'version, time, choices', 'Stored server-side for audits.']],
     states: [['changed later', 'Footer link "Privacy settings" reopens settings.'], ['saved', 'Banner closes; nothing loads before consent.']],
     role: 'region + dialog (settings)', keyboard: 'Reachable early in tab order; does not trap.', sr: 'Heading "Your privacy".',
     dos: ['Same style for Accept and Reject.'], donts: ['Pre-ticked switches.', 'Cookie wall that blocks the site.'], cls: ['.ak-consent'],

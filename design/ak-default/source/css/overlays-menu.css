@@ -9,7 +9,7 @@
 .ak-menuitem:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-disabled); cursor: not-allowed; }
 .ak-menuitem__meta { margin-inline-start: auto; color: var(--color-text-muted); }
 .ak-menu__sep { block-size: 0; margin: var(--space-4) var(--space-inset-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
-/* A menu in the top layer never grows past the screen: it scrolls. The min() keeps the usual width from pushing it out of a screen of 320 px */
-.ak-menu[popover] { box-sizing: border-box; min-inline-size: min(var(--size-popover), 100% - var(--space-16)); max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
-/* on a low screen there is no room above or below the control, so the menu takes the middle of the screen */
-@media (max-height: {bp-sm-down}) { .ak-menu[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; } }
+/* the usual width of a menu does not push it out of a screen of 320 px */
+.ak-menu[popover] { box-sizing: border-box; min-inline-size: min(var(--size-popover), 100% - var(--space-16)); }
+/* on a low screen (also 400% zoom) there is no room above or below the control: the menu takes the middle of the screen and scrolls inside */
+@media (max-height: {bp-sm-down}) { .ak-menu[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; } }
