@@ -34,4 +34,6 @@ test('secrets, addresses and numbers are removed from errors and free text; IDs 
   const text = JSON.stringify(line);
   for (const secret of ['jane@', '1234567', 'hunter2', 'abc.def', 's3cret', 'x@y.de']) assert.ok(!text.includes(secret), secret);
   assert.ok(text.includes(id));
+  const [kept] = capture(() => log.info({ detail: 'at /repo/node_modules/.pnpm/rxjs@7.8.2/dist/index.js:1:2' }, 'a.b'));
+  assert.ok(String(kept?.detail).includes('rxjs@7.8.2/dist/index.js'));
 });

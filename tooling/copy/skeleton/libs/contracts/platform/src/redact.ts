@@ -9,7 +9,8 @@ const IDS = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\b[0-
 const RULES: [RegExp, string][] = [
   // The user and password inside an address.
   [/:\/\/[^/\s:@"']+:[^/\s@"']+@/g, '://…@'],
-  [/[^\s@"'<>(),;:=]+@[^\s@"'<>(),;]+\.[a-z]{2,}/gi, '[email]'],
+  // No slash on either side: the folder of a package, `name@1.2.3/dist/x.js`, is not an address.
+  [/[^\s@"'<>(),;:=/]+@[^\s@"'<>(),;/]+\.[a-z]{2,}/gi, '[email]'],
   [/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[token]'],
   [/\b(bearer|basic)\s+[\w.~+/=-]+/gi, '$1 [token]'],
   [/\b(pass(?:word|wd)?|secret|token|api[-_]?key|authorization|cookie)(["']?\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s,;&]+)/gi, '$1$2[secret]'],

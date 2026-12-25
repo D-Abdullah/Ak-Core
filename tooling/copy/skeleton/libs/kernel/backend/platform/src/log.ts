@@ -43,7 +43,8 @@ function shape(line: Record<string, unknown>): Record<string, unknown> {
     if (!ALLOWED.has(name)) dropped.push(name);
     else if (name === 'error') result.error = describeError(value);
     else if (name === 'steps' && Array.isArray(value)) result.steps = value.slice(-20).map((step) => redact(String(step), 80));
-    else if (typeof value === 'string') result[name] = FREE_TEXT.has(name) ? redact(value) : value.slice(0, 2000);
+    // A path is chosen by the caller and logged for every request, so cleaning it must stay cheap.
+    else if (typeof value === 'string') result[name] = FREE_TEXT.has(name) ? redact(value, name === 'path' ? 300 : 2000) : value.slice(0, 2000);
     else if (value === null || typeof value === 'number' || typeof value === 'boolean') result[name] = value;
     else dropped.push(name);
   }

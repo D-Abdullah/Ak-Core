@@ -1,14 +1,15 @@
 // The catalogue is complete, and the sample application names no code that is not in it. Lint does the same
 // for the code it reads; this also covers the files that lint does not, and needs no installed package.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadCatalogue } from './catalogue.mjs';
 
 const catalogue = await loadCatalogue();
-const ROOT = fileURLToPath(new URL('../skeleton/', import.meta.url));
+// The application: beside the kit in the template, two folders up in a project made from it.
+const ROOT = ['../skeleton/', '../../'].map((path) => fileURLToPath(new URL(path, import.meta.url))).find((path) => existsSync(join(path, 'libs')));
 const SKIP = new Set(['node_modules', 'dist', '.angular']);
 
 function sources(folder) {

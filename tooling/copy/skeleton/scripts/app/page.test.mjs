@@ -202,3 +202,80 @@ test('a missing asset is not answered with the page', async (t) => {
   assert.equal((await page.request.get(`${BASE}/assets/icons/sprite.svg`)).status(), 200);
   assert.equal((await page.request.get(`${BASE}/assets/icons/missing.svg`)).status(), 404);
 });
+
+const CLIENT_LOGS = '**/api/v1/client-logs';
+
+// Catches what the page sends to the log address; while `fail` says so, the send does not arrive.
+function logs(fail = () => false) {
+  const bodies = [];
+  const prepare = (page) =>
+    page.route(CLIENT_LOGS, (route) => {
+      if (fail()) return route.abort();
+      bodies.push(route.request().postData());
+      return route.fulfill({ status: 204 });
+    });
+  return { bodies, prepare };
+}
+const until = async (done) => {
+  for (let i = 0; i < 100 && !done(); i += 1) await sleep(100);
+  assert.ok(done(), 'nothing arrived in ten seconds');
+};
+
+test('a failed call is recorded with its trace and without what was typed', async (t) => {
+  const sent = logs();
+  const stub = api({ reads: () => answer({ items: [] }), send: () => OUTAGE });
+  const { page } = await visit(t, async (p) => {
+    await sent.prepare(p);
+    await stub.prepare(p);
+  });
+  await page.fill('#label', 'Jane Roe 0170 1234567');
+  await submit(page);
+  const shown = await page.locator('[role=alert] bdi').textContent();
+  await until(() => sent.bodies.length);
+  const all = sent.bodies.join('');
+  assert.match(all, /"CLIENT_API_FAILED"/);
+  assert.ok(all.includes(shown), 'the line carries the ID that the user sees');
+  assert.doesNotMatch(all, /Jane|Roe|1234567/);
+});
+
+test('an uncaught error shows an error ID, is sent without its message and keeps the console quiet', async (t) => {
+  const sent = logs();
+  const written = [];
+  const { page } = await visit(t, async (p) => {
+    p.on('console', (line) => written.push(line.text()));
+    await sent.prepare(p);
+  });
+  await page.locator('h1').waitFor();
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new TypeError('typed password hunter2');
+    });
+    void Promise.reject(new Error('token abc123secret'));
+  });
+  const shown = await page.locator('[data-crash] bdi').textContent();
+  assert.match(shown, /^[0-9a-f]{32}$/);
+  await until(() => /CLIENT_UNCAUGHT/.test(sent.bodies.join('')) && /CLIENT_REJECTION/.test(sent.bodies.join('')));
+  const all = sent.bodies.join('');
+  assert.ok(all.includes(shown));
+  assert.doesNotMatch(all, /hunter2|abc123secret/);
+  assert.doesNotMatch(written.join('\n'), /hunter2|abc123secret/);
+});
+
+test('lines wait without a connection and are sent when it is back', async (t) => {
+  let away = true;
+  const sent = logs(() => away);
+  const { page } = await visit(t, sent.prepare);
+  await page.locator('h1').waitFor();
+  await page.context().setOffline(true);
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new TypeError('x');
+    });
+  });
+  await sleep(3000);
+  assert.equal(sent.bodies.length, 0);
+  assert.match(await page.evaluate(() => localStorage.getItem('client-log-queue')), /CLIENT_UNCAUGHT/);
+  away = false;
+  await page.context().setOffline(false);
+  await until(() => sent.bodies.join('').includes('CLIENT_UNCAUGHT'));
+});

@@ -53,7 +53,8 @@ export const when = (line) => Date.parse(line.occurredAt ?? line.time) || 0;
 
 export function isFailure(line) {
   if (NOT_A_FAILURE.has(line.code)) return false;
-  return ['warn', 'error', 'fatal'].includes(line.level) || line.status >= 500;
+  // The line that ends a request only repeats the status; the failure itself has its own line and code.
+  return ['warn', 'error', 'fatal'].includes(line.level) || (line.event !== 'request.done' && line.status >= 500);
 }
 
 const IDS = ['traceId', 'businessId', 'messageId', 'eventId', 'jobId', 'deviceId'];

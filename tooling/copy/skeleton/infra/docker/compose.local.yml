@@ -1,6 +1,13 @@
 # The stack of one developer machine. Start it from the root of the project (see compose.yaml).
 # Only the web port is published, on this machine alone. Every setting has a safe local default.
 
+# Logs stay on this machine, in a bounded size: the oldest file goes first.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-server: &server
   build:
     context: ../..
@@ -16,13 +23,6 @@ x-server: &server
     LOG_LEVEL: ${LOG_LEVEL:-info}
     # Stack traces name the TypeScript file and line.
     NODE_OPTIONS: --enable-source-maps
-
-# Logs stay on this machine, in a bounded size: the oldest file goes first.
-x-logging: &logging
-  driver: json-file
-  options:
-    max-size: "10m"
-    max-file: "3"
 
 x-health: &health
   interval: 3s
