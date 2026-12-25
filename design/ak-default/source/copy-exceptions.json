@@ -3,14 +3,6 @@
  "reviewed": "Each entry checked against foundations/10-content-glossary.md by the 1.0.1 implementation agent on 2026-12-20; independent review is part of the release candidate review.",
  "exceptions": [
   {
-   "file": "components/CommandPalette/preview.html",
-   "term": "Create",
-   "text": "Create invoice C I",
-   "in": "ak-option",
-   "count": 1,
-   "reason": "The command \"Create invoice\" with its shortcut C I, in the Actions group; the glossary bans Create only as the label of the new-request action."
-  },
-  {
    "file": "components/ErrorState/preview.html",
    "term": "Reload",
    "text": "Reload",

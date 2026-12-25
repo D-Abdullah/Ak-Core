@@ -1,14 +1,17 @@
 // AK Default — verification: contrast (WCAG 2.x gate + APCA advisory), CVD separation, tier discipline.
-import { wcag, apca, deltaE, simLum, SIMS } from './color.ts';
-const rgbaParts = (c: string) => c.match(/[\d.]+/g)!.map(Number);
+import { wcag, apca, deltaE, simLum, SIMS, hexRgb, oklchHex } from './color.ts';
+// "rgba(r, g, b, a)" as numbers; null = another form (2.0: a percentage alpha was read as 40 and exported so, PRB-DS-255)
+const rgbaParts = (c: string): number[] | null => { const p = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(c)?.slice(1).filter((x) => x !== undefined).map(Number); return p && p.every((x, i) => x <= (i < 3 ? 255 : 1)) ? p : null; };
+export const readRgba = (c: string): number[] => { const p = rgbaParts(c); if (!p) throw new Error(`colour cannot be read: ${c} (write rgba(r, g, b, a) with numbers, alpha from 0 to 1)`); return p; };
 const toHex = (r: number, g: number, b: number) => '#' + [r, g, b].map((x) => Math.round(x).toString(16).padStart(2, '0')).join('');
 // round 1 (D-10, Codex P1-02): translucent colours are composited, never skipped. fg over bg; a translucent bg over color-bg-canvas of the same mode.
 export function composite(c: string, under: string): string {
-  if (!c.startsWith('rgba')) return c;
-  const [r, g, b, a = 1] = rgbaParts(c); const u = under.startsWith('#') ? [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16)) : rgbaParts(under);
+  const own = rgbaParts(c); if (!own) return c; // a hex colour, or a form that the gates report
+  const [r, g, b, a = 1] = own; const u = under.startsWith('#') ? [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16)) : readRgba(under);
   return toHex(r * a + u[0] * (1 - a), g * a + u[1] * (1 - a), b * a + u[2] * (1 - a));
 }
-import { PRIMS, ALPHA, SEM, COMP, MODES, DENSITIES, SHADOW, RADIUS, DURATION, EASING, type Mode } from './model.ts';
+import { specificity } from './check-css.ts';
+import { PRIMS, ALPHA, SEM, COMP, MODES, DENSITIES, SHADOW, RADIUS, DURATION, EASING, SPACE_SCALE, SPACE_SEM, SIZE, BORDER, BLUR, DENSITY, BRAND, buildRamps, type Mode } from './model.ts';
 
 export function resolve(name: string, mode: Mode, depth = 0, prims: Record<string, { hex: string }> = PRIMS, comp: Record<string, readonly unknown[]> = COMP): string {
   if (depth > 16) throw new Error(`alias chain too deep: ${name}`);
@@ -18,6 +21,13 @@ export function resolve(name: string, mode: Mode, depth = 0, prims: Record<strin
   if (ALPHA[name]) return ALPHA[name];
   throw new Error(`unknown token: ${name}`);
 }
+
+// Lists that follow the tokens (2.0, T0.9; F7), so a new mode, ramp, feedback colour or chart colour is checked without an edit here
+export const isHC = (m: string) => /^hc\b/.test(m), isDark = (m: string) => /\bdark$/.test(m);
+export const RAMPS = [...new Set(Object.keys(buildRamps(BRAND)).map((k) => k.replace(/^palette-|-(dark-)?\d+$/g, '')))];
+export const FEEDBACK = Object.keys(SEM).flatMap((k) => /^color-feedback-(.+)-text$/.exec(k)?.[1] ?? []);
+const numbered = (prefix: string) => Object.keys(SEM).filter((k) => k.startsWith(prefix) && /^\d+$/.test(k.slice(prefix.length))).sort((a, b) => +a.slice(prefix.length) - +b.slice(prefix.length));
+export const CATS = numbered('color-dataviz-cat-'), SEQS = numbered('color-dataviz-seq-'), DIVS = numbered('color-dataviz-div-');
 
 type Kind = 'text' | 'large' | 'ui' | 'deco' | 'exempt';
 const BG = ['color-bg-canvas', 'color-bg-surface', 'color-bg-surface-raised', 'color-bg-surface-sunken', 'color-bg-overlay'];
@@ -31,7 +41,7 @@ for (const s of ['', '-hover', '-active']) {
 }
 PAIRS.push(['color-action-ghost-text', 'color-action-ghost-bg', 'text'], ['color-action-ghost-text', 'color-action-ghost-bg-hover', 'text'], ['color-action-ghost-text', 'color-action-ghost-bg-active', 'text']);
 PAIRS.push(['color-action-secondary-border', 'color-bg-surface', 'ui']);
-for (const f of ['success', 'warning', 'danger', 'info']) {
+for (const f of FEEDBACK) {
   PAIRS.push([`color-feedback-${f}-text`, `color-feedback-${f}-bg`, 'text'], [`color-feedback-${f}-text`, 'color-bg-surface', 'text']);
   PAIRS.push([`color-feedback-${f}-icon`, `color-feedback-${f}-bg`, 'ui'], [`color-feedback-${f}-icon`, 'color-bg-surface', 'ui']);
 }
@@ -43,15 +53,14 @@ PAIRS.push(['color-focus-ring', 'color-focus-ring-inner', 'ui']);
 PAIRS.push(['color-signature-text', 'color-bg-surface', 'large'], ['color-signature-text', 'color-bg-canvas', 'large'], ['color-signature-on-fill', 'color-signature-fill', 'text']);
 PAIRS.push(['color-text-primary', 'color-highlight', 'text'], ['color-text-primary', 'color-selection', 'text']);
 PAIRS.push(['color-dataviz-label', 'color-bg-surface', 'text'], ['color-dataviz-axis', 'color-bg-surface', 'ui']);
-for (let i = 1; i <= 8; i++) PAIRS.push([`color-dataviz-cat-${i}`, 'color-bg-surface', 'ui']);
-for (const i of [1, 7]) PAIRS.push([`color-dataviz-div-${i}`, 'color-bg-surface', 'ui']);
+for (const c of [...CATS, DIVS[0], DIVS.at(-1)!]) PAIRS.push([c, 'color-bg-surface', 'ui']);
 PAIRS.push(['color-text-disabled', 'color-bg-surface', 'exempt'], ['color-action-disabled-text', 'color-action-disabled-bg', 'exempt'], ['color-action-disabled-border', 'color-bg-surface', 'exempt']);
 // content round 2 (Codex P1-01): every contrast-bearing colour role is checked or exempt with a reason (contrastCoverage below).
 for (const s of ['', '-hover', '-active']) PAIRS.push(['color-action-primary-text', `color-action-primary-bg${s}`, 'text']);
 // 'deco': borders and lines that separate areas but do not identify a control or carry meaning on their own (WCAG 1.4.11 does not
 // require 3:1 for them; text, icons or a control border carry the meaning). Floor 1.2:1 so a role can never vanish into its background:
 // an AK Default convention (ASSUMPTION, not a WCAG threshold).
-for (const f of ['success', 'warning', 'danger', 'info']) PAIRS.push([`color-feedback-${f}-border`, `color-feedback-${f}-bg`, 'deco'], [`color-feedback-${f}-border`, 'color-bg-surface', 'deco']);
+for (const f of FEEDBACK) PAIRS.push([`color-feedback-${f}-border`, `color-feedback-${f}-bg`, 'deco'], [`color-feedback-${f}-border`, 'color-bg-surface', 'deco']);
 PAIRS.push(['color-accent-subtle-border', 'color-accent-subtle', 'deco'], ['color-accent-subtle-border', 'color-bg-surface', 'deco']);
 for (const b of ['color-bg-canvas', 'color-bg-surface']) PAIRS.push(['color-border-default', b, 'deco'], ['color-border-subtle', b, 'deco']);
 PAIRS.push(['color-border-overlay', 'color-bg-overlay', 'deco'], ['color-dataviz-grid', 'color-bg-surface', 'deco']);
@@ -60,8 +69,8 @@ export const DECO_MIN = 1.2;
 export const CONTRAST_EXEMPT: Record<string, string> = {
   'color-scrim': 'dims the page behind a modal; never a foreground and never the only cue (the dialog has its own surface and border)',
   'color-skeleton': 'decorative loading placeholder: aria-hidden, the loading state is announced as text (role=status)',
-  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => [`color-dataviz-seq-${i}`, 'sequential ramp step: charts label values in text (color-dataviz-label); runViz gates the order and the distance of neighbouring steps (normal and 3 CVD simulations)'])),
-  ...Object.fromEntries([2, 3, 4, 5, 6].map((i) => [`color-dataviz-div-${i}`, 'diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI'])),
+  ...Object.fromEntries(SEQS.map((c) => [c, 'sequential ramp step: charts label values in text (color-dataviz-label); runViz gates the order and the distance of neighbouring steps (normal and 3 CVD simulations)'])),
+  ...Object.fromEntries(DIVS.slice(1, -1).map((c) => [c, 'diverging ramp middle step: values are labelled in text; the ramp ends (div-1, div-7) are checked as UI'])),
   // roles of the "exempt" pairs (1.0.1): their ratios are shown in the table but not enforced
   'color-text-disabled': 'label of a disabled control (WCAG 1.4.3 exempts inactive components); never used for information',
   'color-action-disabled-text': 'label of a disabled control (WCAG 1.4.3 exempts inactive components); the reason is given in other text',
@@ -81,8 +90,7 @@ export function contrastCoverage(colorRoles: string[], pairs: [string, string, K
   return fails;
 }
 
-const isHC = (m: Mode) => m === 'hc' || m === 'hc-dark';
-function need(k: Kind, m: Mode) { return k === 'text' ? (isHC(m) ? 7 : 4.5) : k === 'large' ? (isHC(m) ? 4.5 : 3) : k === 'ui' ? 3 : k === 'deco' ? DECO_MIN : 0; }
+function need(k: Kind, m: Mode) { return k === 'text' ? (isHC(m) ? 7 : 4.5) : k === 'large' ? (isHC(m) ? 7 : 3) : k === 'ui' ? 3 : k === 'deco' ? DECO_MIN : 0; }
 
 export type PairResult = { fg: string; bg: string; kind: Kind; res: Partial<Record<Mode, { ratio: number; lc: number; ok: boolean }>> };
 export function runContrast(prims: Record<string, { hex: string }> = PRIMS, tag = '') {
@@ -122,16 +130,34 @@ export function componentContrast(prims: Prims = PRIMS, tag = '', comp: Record<s
   for (const [f, b, kind] of COMP_PAIRS) for (const m of MODES) { const r = pairRatio(f, b, m, prims, comp); if (r < need(kind, m) - 1e-9) fails.push(`${tag}${m}: ${f} on ${b} = ${r.toFixed(2)} (needs ${need(kind, m)})`); }
   return fails;
 }
-// Every rule of the component CSS that sets a text colour and a background together (1.0.1). An -icon colour needs 3:1; the colours of disabled controls are
-// exempt (CONTRAST_EXEMPT). Local variables that stand for a checked pair are listed; any other name that is not a colour token fails.
-const LOCAL_PAIR_VARS = /^(status|tone)-(text|bg)$/; // set per tone to color-feedback-* and the other roles of PAIRS
+// Every rule of the component CSS that sets a text colour and a background together (1.0.1). An -icon colour needs 3:1. Since 2.0 (T0.9; PRB-DS-216, 238) each fallback of a
+// var() is checked like the first name, a local variable (--tone-bg) stands for every value that the CSS gives it, and the text colours of disabled controls are
+// exempt only where the whole selector is limited to disabled controls; anywhere else they fail, with or without a background.
+const isToken = (n: string, comp: Record<string, readonly unknown[]>) => !!(SEM[n] || comp[n] || PRIMS[n] || ALPHA[n]), isDisabledText = (n: string) => /-disabled(-|$)/.test(n) && n in CONTRAST_EXEMPT;
+// 'var(--a, var(--b))' → ['a', 'b']; null = no var(); a last fallback that is no var() comes back as written
+const varNames = (v: string): string[] | null => { const m = /^var\(\s*--([\w-]+)\s*(?:,([\s\S]*))?\)$/.exec(v.trim()); return m ? [m[1], ...(m[2] === undefined ? [] : varNames(m[2]) ?? [`"${m[2].trim()}"`])] : null; };
+// a selector that can only match a disabled control or something inside of one: true for every entry of the list and of every :is(), :where() and :has()
+export function onlyDisabled(selector: string): boolean {
+  const end = (s: string, i: number) => { let d = 0; for (; i < s.length; i++) { if (s[i] === '(') d++; if (s[i] === ')' && --d === 0) break; } return i; };
+  const open = (s: string): string[] => { const m = /:(not|is|where|has)\(/.exec(s); if (!m) return [s]; const from = m.index + m[0].length, to = end(s, from - 1), rest = s.slice(to + 1), start = s.slice(0, m.index);
+    return m[1] === 'not' ? open(start + rest) : splitComma(s.slice(from, to)).flatMap((x) => open(`${start} ${x} ${rest}`)); };
+  return splitComma(selector).flatMap(open).every((x) => /:disabled(?![\w-])|\[disabled\]|\[data-disabled\]|\[aria-disabled=["']?true["']?\]/.test(x.split(/\s*[+~](?!=)\s*/).at(-1)!));
+}
 export function cssPairProblems(css: string, prims: Prims = PRIMS, tag = '', comp: Record<string, readonly unknown[]> = COMP): string[] {
-  const fails: string[] = [], last = (ds: string[][], p: string[]) => /^var\(\s*--([\w-]+)\s*\)/.exec(ds.filter(([k]) => p.includes(k)).at(-1)?.[1] ?? '')?.[1];
-  for (const r of css.replace(/\/\*[\s\S]*?\*\//g, ' ').matchAll(/([^{}]+)\{([^{}]*)\}/g)) { const ds = declsOf(r[2]), f = last(ds, ['color']), b = last(ds, ['background', 'background-color']);
-    if (!f || !b || /-disabled(-|$)/.test(f) || (LOCAL_PAIR_VARS.test(f) || LOCAL_PAIR_VARS.test(b))) continue;
-    for (const m of MODES) { let ratio = 0; try { ratio = pairRatio(f, b, m, prims, comp); } catch { fails.push(`${tag}${r[1].trim()}: --${f} on --${b} cannot be checked`); break; }
-      const n = need(/-icon$/.test(f) ? 'ui' : 'text', m); if (ratio < n - 1e-9) fails.push(`${tag}${m}: ${r[1].replace(/\s+/g, ' ').trim()}: --${f} on --${b} = ${ratio.toFixed(2)} (needs ${n})`); } }
-  return fails;
+  type Alt = { name: string; rule: number }; // rule = the rule that gives a local variable this value, -1 = named in the declaration itself
+  const fails = new Set<string>(), rules = [...css.replace(/\/\*[\s\S]*?\*\//g, ' ').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((r) => ({ sel: r[1].replace(/\s+/g, ' ').trim(), ds: declsOf(r[2]) }));
+  const last = (ds: string[][], p: string[]) => varNames(splitTop(ds.filter(([k]) => p.includes(k)).at(-1)?.[1] ?? '')[0] ?? '');
+  const given = new Map<string, Alt[]>(); rules.forEach((r, rule) => { for (const [k, v] of r.ds) if (k.startsWith('--') && !isToken(k.slice(2), comp)) given.set(k.slice(2), [...(given.get(k.slice(2)) ?? []), ...(varNames(v) ?? []).map((name) => ({ name, rule }))]); });
+  const sets = (rule: number, n: string) => rules[rule].ds.some(([k]) => k === `--${n}`);
+  for (const { sel, ds } of rules) {
+    const alts = (names: string[] | null) => (names ?? []).flatMap((n): (Alt & { via: string })[] => isToken(n, comp) || !given.get(n)?.length ? [{ name: n, rule: -1, via: '' }] : given.get(n)!.map((a) => ({ ...a, via: n })));
+    const fs = alts(last(ds, ['color'])), bs = alts(last(ds, ['background', 'background-color'])), quiet = fs.some((f) => isDisabledText(f.name)) && onlyDisabled(sel);
+    for (const f of fs) if (isDisabledText(f.name) && !quiet) fails.add(`${tag}${sel}: --${f.name} is the text of a disabled control, but the selector also matches an active one (limit it to :disabled or [aria-disabled="true"], or use another colour)`);
+    for (const f of fs) for (const b of bs) {
+      if (isDisabledText(f.name) || (f.via && b.via && f.rule !== b.rule && sets(f.rule, b.via) && sets(b.rule, f.via))) continue; // two tones that are never on one element
+      const bad = [f, b].find((x) => !isToken(x.name, comp)); if (bad) { fails.add(`${tag}${sel}: --${f.name} on --${b.name} cannot be checked (${bad.name} is no colour token)`); continue; }
+      for (const m of MODES) { const ratio = pairRatio(f.name, b.name, m, prims, comp), n = need(/-icon$/.test(f.name) ? 'ui' : 'text', m); if (!(ratio >= n - 1e-9)) fails.add(`${tag}${m}: ${sel}: --${f.name} on --${b.name} = ${ratio.toFixed(2)} (needs ${n})`); } } }
+  return [...fails];
 }
 
 // CVD: categorical series must stay ≥ 6 ΔE (OKLab×100) apart for every pair, every mode, normal + 3 simulations.
@@ -143,24 +169,26 @@ export function seqRampProblems(ramp: string[], tag: string): string[] {
   const fails: string[] = [], lums = SIMS.map((sim) => ramp.map((h) => simLum(h, sim))), dir = Math.sign(lums[0][ramp.length - 1] - lums[0][0]);
   for (let i = 1; i < ramp.length; i++) {
     for (const [s, sim] of SIMS.entries()) if (!dir || Math.sign(lums[s][i] - lums[s][i - 1]) !== dir) fails.push(`${tag} ${sim ?? 'normal'}: sequential step ${i + 1} breaks the light-to-dark order`); // the order as each simulated viewer sees it
-    for (const sim of SIMS) { const d = deltaE(ramp[i - 1], ramp[i], sim); if (d < SEQ_MIN) fails.push(`${tag} ${sim ?? 'normal'}: sequential steps ${i}↔${i + 1} ΔE ${d.toFixed(1)} < ${SEQ_MIN}`); }
+    for (const sim of SIMS) { const d = deltaE(ramp[i - 1], ramp[i], sim); if (!(d >= SEQ_MIN)) fails.push(`${tag} ${sim ?? 'normal'}: sequential steps ${i}↔${i + 1} ΔE ${d.toFixed(1)} < ${SEQ_MIN}`); }
   }
   return fails;
 }
 export function runViz(prims: Prims = PRIMS, tag = '') {
   const out: Record<string, { sim: string; min: number; pair: string }[]> = {}, fails: string[] = [];
   for (const m of MODES) {
-    const hx = Array.from({ length: 8 }, (_, i) => resolve(`color-dataviz-cat-${i + 1}`, m, 0, prims));
+    // as they are seen: a translucent colour lies on the surface of the chart. A distance that is no number fails (2.0, T0.9; PRB-DS-215)
+    const surface = composite(resolve('color-bg-surface', m, 0, prims), resolve('color-bg-canvas', m, 0, prims)), seen = (names: string[]) => names.map((n) => composite(resolve(n, m, 0, prims), surface));
+    for (const n of [...CATS, ...SEQS, ...DIVS]) if (!/^#[0-9a-f]{6}$/i.test(seen([n])[0])) fails.push(`${tag}${m}: ${n} is ${seen([n])[0]}, which the colour-vision check cannot read`);
+    const hx = seen(CATS), ends = seen([DIVS[0], DIVS.at(-1)!]);
     out[m] = SIMS.map((sim) => {
       let min = 1e9, pair = '';
-      for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const d = deltaE(hx[i], hx[j], sim); if (d < min) { min = d; pair = `${i + 1}↔${j + 1}`; } }
-      if (min < VIZ_MIN) fails.push(`${tag}${m} ${sim ?? 'normal'}: min ΔE ${min.toFixed(1)} (${pair})`);
+      for (let i = 0; i < hx.length; i++) for (let j = i + 1; j < hx.length; j++) { const d = deltaE(hx[i], hx[j], sim); if (!(d >= min)) { min = d; pair = `${i + 1}↔${j + 1}`; } }
+      if (!(min >= VIZ_MIN)) fails.push(`${tag}${m} ${sim ?? 'normal'}: min ΔE ${min.toFixed(1)} (${pair})`);
       return { sim: sim ?? 'normal', min, pair };
     });
-    fails.push(...seqRampProblems(Array.from({ length: 7 }, (_, i) => resolve(`color-dataviz-seq-${i + 1}`, m, 0, prims)), `${tag}${m}`));
+    fails.push(...seqRampProblems(seen(SEQS), `${tag}${m}`));
     // diverging ends must separate under every simulation
-    const e1 = resolve('color-dataviz-div-1', m, 0, prims), e7 = resolve('color-dataviz-div-7', m, 0, prims);
-    for (const sim of SIMS) { const d = deltaE(e1, e7, sim); if (d < 15) fails.push(`${tag}${m} ${sim ?? 'normal'}: diverging ends ΔE ${d.toFixed(1)} < 15`); }
+    for (const sim of SIMS) { const d = deltaE(ends[0], ends[1], sim); if (!(d >= 15)) fails.push(`${tag}${m} ${sim ?? 'normal'}: diverging ends ΔE ${d.toFixed(1)} < 15`); }
   }
   return { out, fails };
 }
@@ -180,7 +208,7 @@ export function runTiers() {
     if (!tgt) fails.push(`${r[0]} aliases missing ${r[3]}`); else if (tgt[1] !== r[1]) fails.push(`${r[0]} value ${r[1]} differs from its alias ${r[3]} (${tgt[1]})`);
   }
   // ramps monotonic (warning 9–10 is the documented exception)
-  for (const fam of ['neutral', 'accent', 'signature', 'success', 'warning', 'danger', 'info']) for (const dk of ['', 'dark-']) {
+  for (const fam of RAMPS) for (const dk of ['', 'dark-']) {
     const L = Array.from({ length: 12 }, (_, i) => PRIMS[`palette-${fam}-${dk}${i + 1}`].lch[0]);
     for (let i = 1; i < 12; i++) {
       const bad = dk ? L[i] < L[i - 1] : L[i] > L[i - 1];
@@ -225,6 +253,17 @@ const horizontalOf = (t: string[]) => { if (!t.length) return ''; if (t.length =
 const COLOR_TOKEN = /^(#[0-9a-f]{3,8}|(rgba?|hsla?|hwb|oklch|oklab|lab|lch|color|color-mix|light-dark)\(.*\)|currentcolor|transparent|canvastext|canvas|graytext|highlight|var\(--(color|shadow-color)[\w-]*.*\))$/i;
 const LEN_VAR = /^var\(--(space|size|border-width|radius|blur|density|ak-hit)[\w-]*/i; // length tokens (content round 2, DTC-05)
 const LENGTHISH = (x: string) => /^-?(\d|\.\d)/.test(x) || /^calc\(/i.test(x) || LEN_VAR.test(x);
+// The size of a length as a number (2.0, T0.9; PRB-DS-220): tokens by their value, calc() with + - * /; the unit is dropped, because only "more than zero" is asked.
+// undefined = it cannot be shown to be a size (an unknown variable, max(), clamp()).
+const LENGTHS = new Map<string, string>([...SPACE_SCALE.map((v): [string, string] => [`space-${v}`, String(v)]), ...Object.entries(SPACE_SEM).map(([k, [v]]): [string, string] => [k, String(v)]),
+  ...[...RADIUS, ...SIZE, ...BORDER, ...BLUR].map(([k, v]): [string, string] => [k, v]), ...Object.entries(DENSITY).map(([k, v]): [string, string] => [k, v.compact])]);
+function lengthOf(expr: string): number | undefined {
+  let s = expr.replace(/var\(\s*--([\w-]+)\s*\)/g, (m, n) => LENGTHS.get(n) ?? m).replace(/(\d)(%|[a-z]+)/gi, '$1').replace(/calc\(/gi, '(');
+  const flat = (x: string) => { const t = x.replace(/([*/])/g, ' $1 ').trim().split(/\s+/); if (t.length % 2 === 0 || t.some((y, i) => (i % 2 ? !/^[-+*/]$/.test(y) : !Number.isFinite(Number(y))))) return NaN;
+    const sum = [Number(t[0])]; for (let i = 1; i < t.length; i += 2) { const n = Number(t[i + 1]); if (t[i] === '*') sum.push(sum.pop()! * n); else if (t[i] === '/') sum.push(sum.pop()! / n); else sum.push(t[i] === '-' ? -n : n); } return sum.reduce((a, b) => a + b, 0); };
+  while (/\([^()]*\)/.test(s)) s = s.replace(/\(([^()]*)\)/g, (_, x) => String(flat(x)));
+  const n = flat(s); return Number.isFinite(n) ? n : undefined;
+}
 const isZero = (a: string) => /^-?0(\.0+)?([a-z%]*)$/i.test(a.trim());
 // A focus rule must draw something (1.0.1): the last outline wins, with its longhands; !important, zero widths, a missing or "none" style and a
 // transparent colour are read. A box-shadow draws when one layer has a non-zero length.
@@ -233,23 +272,31 @@ const declsOf = (body: string) => { const all = body.split(';').map((d) => { con
   return [...all.filter((d) => !d[2]), ...all.filter((d) => d[2])]; };
 export function drawsOutline(body: string): boolean {
   let style = 'none', width = 'medium', color = 'auto';
-  const STYLE = /^(none|hidden|auto|dotted|dashed|solid|double|groove|ridge|inset|outset)$/i, isWidth = (t: string) => LENGTHISH(t) || /^(thin|medium|thick)$/i.test(t);
+  const STYLE = /^(none|hidden|auto|dotted|dashed|solid|double|groove|ridge|inset|outset)$/i, WORD = /^(thin|medium|thick)$/i, isWidth = (t: string) => LENGTHISH(t) || WORD.test(t) || (/^var\(/.test(t) && !COLOR_TOKEN.test(t));
   for (const [p, v] of declsOf(body)) {
     if (p === 'outline') { const t = splitTop(v); style = t.find((x) => STYLE.test(x)) ?? 'none'; width = t.find(isWidth) ?? 'medium'; color = t.find((x) => !STYLE.test(x) && !isWidth(x)) ?? 'auto'; }
     else if (p === 'outline-style') style = v; else if (p === 'outline-width') width = v; else if (p === 'outline-color') color = v;
   }
-  return !/^(none|hidden)$/i.test(style) && !isZero(width) && !/^transparent$/i.test(color);
+  return !/^(none|hidden)$/i.test(style) && (WORD.test(width) || (lengthOf(width) ?? 0) > 0) && !/^transparent$/i.test(color);
 }
 export function drawsShadow(body: string): boolean {
   const v = declsOf(body).filter(([p]) => p === 'box-shadow').at(-1)?.[1];
-  return !!v && !/^none$/i.test(v) && splitComma(v).some((layer) => splitTop(layer).some((t) => LENGTHISH(t) && !isZero(t)) && !/(^|\s)transparent(\s|$)/i.test(layer));
+  return !!v && !/^none$/i.test(v) && splitComma(v).some((layer) => splitTop(layer).some((t) => LENGTHISH(t) && !!lengthOf(t)) && !/(^|\s)transparent(\s|$)/i.test(layer));
 }
 // The focus rules of one control (1.0.1): at least one rule must draw, and no rule for the same focus state, also one behind an ancestor selector, may state an
-// outline or a shadow that draws nothing: whichever wins the cascade, the cue is there.
-export function focusRulesDraw(rules: { sels: string[]; body: string }[], one: string, ok: (body: string) => boolean): boolean {
+// outline or a shadow that draws nothing: whichever wins the cascade, the cue is there. Since 2.0 (T0.9; PRB-DS-237) the rules must also draw together: two rules can each
+// draw one cue and remove the other's. around = every rule that applies in the same state (in forced colours the plain rules too), in the order of the CSS.
+type FocusRule = { sels: string[]; body: string };
+export function focusRulesDraw(rules: FocusRule[], one: string, ok: (body: string) => boolean, around: FocusRule[] = rules): boolean {
   const re = new RegExp(`(^|[\\s>+~])${one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:focus-visible(::[\\w-]+)?$`), exact = new RegExp(`^${re.source.slice('(^|[\\s>+~])'.length)}`);
   const states = (b: string) => declsOf(b).some(([p]) => /^(outline(-style|-width|-color)?|box-shadow)$/.test(p));
-  return rules.some((r) => ok(r.body) && r.sels.some((x) => exact.test(x))) && !rules.some((r) => states(r.body) && !drawsOutline(r.body) && !drawsShadow(r.body) && r.sels.some((x) => re.test(x)));
+  if (!rules.some((r) => ok(r.body) && r.sels.some((x) => exact.test(x))) || rules.some((r) => states(r.body) && !drawsOutline(r.body) && !drawsShadow(r.body) && r.sels.some((x) => re.test(x)))) return false;
+  // the winning declarations of the rules without an ancestor, of these with each rule behind an ancestor, and of all of them; a pseudo-element is an element of its own
+  const near = around.filter((r) => r.sels.some((x) => re.test(x))), at = (r: FocusRule, test: RegExp, part: string) => r.sels.filter((x) => test.test(x) && (test.exec(x)!.at(-1) ?? '') === part);
+  const parts = [...new Set(rules.flatMap((r) => r.sels.flatMap((x) => (re.test(x) ? [re.exec(x)![2] ?? ''] : []))))];
+  const drawn = (part: string, extra: (r: FocusRule) => boolean) => { const won = near.map((r) => ({ r, sels: at(r, extra(r) ? re : exact, part) })).filter((x) => x.sels.length).map((x) => ({ body: x.r.body, sp: Math.max(...x.sels.map(specificity)) })).sort((a, b) => a.sp - b.sp);
+    return ok(won.map((x) => x.body).join(';')); };
+  return [() => false, () => true, ...near.map((r) => (x: FocusRule) => x === r)].every((extra) => parts.some((p) => drawn(p, extra)));
 }
 // Fixed artboards that may use ak-lint: fixed-canvas, each a hand-written foundation card; the marker anywhere else fails (1.0.1)
 export const FIXED_CANVAS_FILES = ['components/Cover/preview.html'];
@@ -425,6 +472,7 @@ export const DOMAIN_VERBS_AR = ['حجز']; // يحجز، نحجز، سأحجز،
 export const DOMAIN_PHRASES_AR: [string, RegExp][] = [
   ['للوحدة', /(?<!\p{L})[وف]?للوحدة(?!\p{L})/gu], ['لكل وحدة', /(?<!\p{L})[وف]?(?:ب|ل)?كل\s+وحدة(?!\p{L})/gu], ['تتسع لـ', /(?<!\p{L})[وف]?[يت]تسع(?!\p{L})/gu],
   ['خصّص لي مكانًا', /(?<!\p{L})[وف]?خصص\s+لي\s+مكان/gu], ['سياسة الإلغاء', /سياسة\s+الالغاء/gu], ['إلغاء مجاني', /(?<!\p{L})[وف]?(?:ب|ل|ال)?الغاء\s+مجاني/gu],
+  ['اختر موعدًا', /(?<!\p{L})[وف]?(?:اختر|اختاري|حدد|حددي)\s+(?:موعد|وقت)(?:ا|ك)(?!\p{L})/gu],
   ['مصر', /(?<!\p{L})[وفبلك]?(?:ال)?مصر(?:ي|ية|يين|يون)?(?!\p{L})/gu], ['ج.م', /(?<!\p{L})(?:ج\s?\.\s?م(?:\s?\.)?|ج\s+م\s?\.)(?!\p{L})/gu],
 ];
 export const normAr = (s: string) => s.replace(/\p{M}/gu, '').replace(/\u0640/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ه(?!\p{L})/gu, 'ة');
@@ -436,14 +484,17 @@ const IS_RESERVED = '(?:(?:is|are|was|were|has\\s+been|have\\s+been)\\s+)?(?:now
 const WHEN_OR_WHO = '(?:(?:you|me|us|him|them|tonight|today|tomorrow|now|noon|midnight|(?:this|next|the)\\s+(?:morning|afternoon|evening|night|weekend|week|month)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|\\d{1,2}(?::\\d{2})?\\s*[ap]\\.?m|\\d{1,2}:\\d{2}|\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+\\d{1,4}|(?:\\d+|one|two|three|four|five|six)\\s+(?:people|persons|adults|nights?|hours?))(?![\\p{L}\\p{N}_]))'; // whole words and all twelve months (1.0.1)
 const RESERVE_RE = new RegExp([
   `(?<![\\p{L}\\p{N}_-])(?!reserv(?:e|es|ed|ing)\\s+(?:an?|the)\\s+spaces?\\s+for\\s+(?!${WHEN_OR_WHO}))(?:pre-?)?reserv(?:e|es|ed|ing)\\s+(?:an?|the|your|my|our|their|his|her|this|that|another|\\d+|one|two|three|four|five|six)\\s+(?:[\\p{L}\\p{N}-]+\\s+){0,2}?${BOOKABLE}(?![\\p{L}\\p{N}_-])`, // reserve a (quiet corner) table; not "reserve the space for the image"
-  `(?<![\\p{L}\\p{N}_-])reserv(?:e|es|ed|ing)\\s+(?:tables|rooms|seats|spots|places|slots|desks|tickets|appointments)(?![\\p{L}\\p{N}_-])`, // reserve tables
+  `(?<![\\p{L}\\p{N}_-])reserv(?:e|es|ed|ing)\\s+(?:tables?|rooms?|seats?|spots?|places?|slots?|desks?|tickets?|appointments?)(?![\\p{L}\\p{N}_-])`, // reserve tables; since 2.0 (T0.9; PRB-DS-224) also "Reserve table"
   `(?<![\\p{L}\\p{N}_-])${BOOKABLE}\\s+${IS_RESERVED}(?:(?!\\s+for\\b)|(?=\\s+for\\s+${WHEN_OR_WHO}))(?![\\p{L}\\p{N}_-])`, // the table is reserved; table reserved for 8 PM, for tonight, for you
   `(?<![\\p{L}\\p{N}_-])(?:your|my|our|their|his|her)\\s+(?:[\\p{L}\\p{N}-]+\\s+){0,2}?${BOOKABLE}\\s+${IS_RESERVED}(?![\\p{L}\\p{N}_-])`, // your room is reserved for (anything)
   '(?<![\\p{L}\\p{N}_-])reserve\\s+(?:now|online|today)(?![\\p{L}\\p{N}_-])', // reserve now
   '(?<=>\\s*)reserved?(?=\\s*<)', // a label or status that is only "Reserve" or "Reserved"
   `(?<=\\s(?:${COPY_ATTRS})\\s*=\\s*(?:"\\s*|'\\s*|))reserved?(?=\\s*(?:["'>]|\\s))(?!\\s+[\\p{L}])`, // the same as an accessible name or a button value
 ].join('|'), 'giu');
+// "Choose a time", "Pick your slot", "Select an available time slot" (2.0, T0.9; PRB-DS-224); not a time zone, range, format or limit, and not a date, which any form may ask for
+const PICK_TIME_RE = /(?<![\p{L}\p{N}_-])(?:choose|pick|select)\s+(?:an?|your|another)\s+(?:(?:available|free|new|different|suitable|preferred)\s+)?(?:time\s*slots?|slots?|seats?|tables?|rooms?|appointments?|times?(?!\s+(?:zones?|ranges?|formats?|limits?|periods?|units?|frames?|spans?|stamps?)))(?![\p{L}\p{N}_-])/giu;
 const DOMAIN_RE: [string, RegExp, 'en' | 'ar'][] = [
+  ['choose a time', PICK_TIME_RE, 'en'],
   ['reserve (booking sense)', RESERVE_RE, 'en'],
   ...DOMAIN_TERMS_EN.map((t) => [t, new RegExp(`(?<![\\p{L}\\p{N}_$])${esc(t)}(?![\\p{L}\\p{N}_])`, 'giu'), 'en'] as [string, RegExp, 'en']),
   // a term written with its article (القاهرة) is matched as article + stem, so للقاهرة and بالقاهرة are hits too
@@ -471,17 +522,19 @@ export function domainTermHits(file: string, text: string): string[] {
 
 // ───────────────────────── copy gate (audit 2, D-09/D-22; 1.0.1, K-02)
 // Banned copy = the "Do not use" terms of the glossary (foundations/10-content-glossary.md) plus fixed patterns for brands and phrasing. A term that another
-// glossary row allows ("Refresh", "New request") or that is wrong only in context ("Create") is still a hit: it passes only where
+// glossary row allows ("Refresh", "New request") is still a hit: it passes only where
 // source/copy-exceptions.json lists that card, term and exact text with a reason. There is no term-wide allow-list.
-export type CopyTerm = [term: string, re: RegExp];
+// alone (2.0, T0.9; F6): the term is wrong only as the whole label, so "Create account" and "Reset password" pass; a glyph or a shortcut beside it ("+ Create", "Create C") changes nothing.
+// The glossary marks it "Create (alone …)". Its wrong use inside a longer label ("Create a request", "Reset filters") is a fixed pattern below.
+export type CopyTerm = [term: string, re: RegExp, alone?: true];
 // in = a class of an element around the place ("ak-pagehead__actions"), so the same words in another region of the card are still a hit
 export type CopyException = { file: string; term: string; text: string; in: string; count: number; reason: string };
 export function bannedCopy(glossary: string): CopyTerm[] {
   const rows = glossary.split('\n').filter((l) => /^\| /.test(l) && !/Concept|---/.test(l));
   // capitalised terms, Arabic terms and lowercase phrases; single lowercase words (order, user, job) are review-only because they occur inside allowed names
-  const terms = rows.flatMap((l) => (l.split('|')[4] ?? '').split(/[,/]/)).map((t) => t.replace(/\(.*?\)/g, '').trim()).filter((t) => /^[A-Z][A-Za-z ]+$/.test(t) || /[\u0600-\u06FF]/.test(t) || /^[a-z]+ [a-z ]+$/.test(t));
-  return [...[...new Set(terms)].map((t): CopyTerm => [t, new RegExp(`(?<![A-Za-z])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)]),
-    ['Deposit', /\bDeposit\b/], ['العربون', /العربون/], ['Are you sure', /Are you sure/i], ['OK', /^OK$/], ['Visa', /\bVisa\b/], ['Mastercard', /Mastercard/], ['WhatsApp', /WhatsApp/], ['واتساب', /واتساب/], ['ادفع', /ادفع(?!\p{L})/u], ['Create request', /Create request/]];
+  const bare = (t: string) => t.replace(/\(.*?\)/g, '').trim(), cells = rows.flatMap((l) => (l.split('|')[4] ?? '').split(/[,/]/)), alone = new Set(cells.filter((t) => /\(alone\b/.test(t)).map(bare)), terms = cells.map(bare).filter((t) => /^[A-Z][A-Za-z ]+$/.test(t) || /[\u0600-\u06FF]/.test(t) || /^[a-z]+ [a-z ]+$/.test(t));
+  return [...[...new Set(terms)].map((t): CopyTerm => alone.has(t) ? [t, new RegExp(`^\\P{L}*${t}(?:\\P{L}+\\p{L})*\\P{L}*$`, 'u'), true] : [t, new RegExp(`(?<![A-Za-z])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)]),
+    ['Deposit', /\bDeposit\b/], ['العربون', /العربون/], ['Are you sure', /Are you sure/i], ['OK', /^OK$/], ['Visa', /\bVisa\b/], ['Mastercard', /Mastercard/], ['WhatsApp', /WhatsApp/], ['واتساب', /واتساب/], ['ادفع', /ادفع(?!\p{L})/u], ['Create request', /Create (?:an? )?(?:new )?request/], ['Reset filters', /Reset (?:all |the )*filters?(?![A-Za-z])/]];
 }
 const ENTITIES: Record<string, string> = { tab: ' ', newline: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ensp: ' ', emsp: ' ', thinsp: ' ', shy: '', zwj: '', zwnj: '', lrm: '', rlm: '', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘' };
 export const decodeEntities = (s: string) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));?/gi, (m, hex, dec, name) => { const c = hex ? parseInt(hex, 16) : dec ? +dec : -1;
@@ -511,17 +564,19 @@ export function copySegments(html: string): CopySegment[] {
   const spaced = (e: El) => t.slice(e.start, e.end).split(/<[^>]*>/).map(norm).filter(Boolean);
   // the outermost control around a place, or the nearest text element; els is in document order, so an outer element comes before an inner one
   const labelAt = (at: number) => { const inside = els.filter((e) => e.start <= at && at < e.end), e = inside.find(control) ?? inside.filter(joins).at(-1); return e ? read(e) : ''; };
+  const place = new Map<CopySegment, [from: number, to: number]>(); // of the joined labels
   const push = (raw: string, at: number, label = '', runs: string[] = []) => { const text = norm(raw); if (text) out.push({ line: lineOf(at), text, label: label || text, classes: around(at), runs }); };
   for (const m of t.matchAll(/(?<=^|>)[^<>]+(?=<|$)/g)) if (norm(m[0])) push(m[0], m.index! + m[0].search(/\S|$/), labelAt(m.index!));
   for (const m of t.matchAll(new RegExp(`\\s(?:${COPY_ATTRS})\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\`]+))`, 'gi'))) push(m[1] ?? m[2] ?? m[3] ?? '', m.index! + 1);
   for (const e of els.filter(joins)) { const runs = spaced(e); if (runs.length < 2) continue; const one = read(e);
-    push(runs.join(' '), e.start, one, runs); if (one !== runs.join(' ')) push(one, e.start, one, runs); }
-  const seen = new Set<string>(); return out.filter((x) => { if (!x.runs.length) return true; const k = `${x.line}|${x.text}`; return !seen.has(k) && !!seen.add(k); }); // a label inside a label is one text
+    for (const text of new Set([runs.join(' '), one])) { const n = out.length; push(text, e.start, one, runs); if (out.length > n) place.set(out[n], [e.start, e.end]); } }
+  // a label inside a label is one text; the same words in two controls are two, also on one line (2.0, T0.9; PRB-DS-222, 236)
+  const kept: CopySegment[] = []; return out.filter((x) => { const [from, to] = place.get(x) ?? []; if (from === undefined) return true; if (kept.some((k) => k.text === x.text && place.get(k)![0] <= from && to! <= place.get(k)![1])) return false; kept.push(x); return true; });
 }
 export function copyTermHits(file: string, html: string, terms: CopyTerm[]): { file: string; line: number; term: string; text: string; classes: string[] }[] {
   // a joined label is a hit only for a term that none of its runs shows alone (those are hits already). The hit names the complete label (1.0.1), so an exception
   // for "Create invoice" does not cover "Create a request", although the marked letters are the same run
-  return copySegments(html).flatMap((s) => terms.filter(([, re]) => re.test(s.text) && !s.runs.some((r) => re.test(r))).map(([term]) => ({ file, line: s.line, term, text: s.label, classes: s.classes })));
+  return copySegments(html).flatMap((s) => terms.filter(([, re, alone]) => re.test(s.text) && (!alone || re.test(s.label)) && !s.runs.some((r) => re.test(r))).map(([term]) => ({ file, line: s.line, term, text: s.label, classes: s.classes })));
 }
 export function copyGate(cards: [file: string, html: string][], terms: CopyTerm[], exceptions: CopyException[]): string[] {
   const fails: string[] = [], key = (x: { file: string; term: string; text: string }, region: string) => JSON.stringify([x.file, x.term, x.text, region]);
@@ -568,9 +623,12 @@ const COMPOSITE: Record<string, Record<string, string>> = {
   typography: { fontFamily: 'fontFamily', fontSize: 'dimension', fontWeight: 'fontWeight', lineHeight: 'number', letterSpacing: 'dimension' },
   shadow: { color: 'color', offsetX: 'dimension', offsetY: 'dimension', blur: 'dimension', spread: 'dimension' } };
 const isNum = (x: unknown) => typeof x === 'number' && Number.isFinite(x), hasUnit = (v: any, units: string[]) => isNum(v?.value) && units.includes(v?.unit);
-const LITERAL: Record<string, (v: any) => boolean> = { number: isNum, fontWeight: isNum, dimension: (v) => hasUnit(v, ['px', 'rem']), duration: (v) => hasUnit(v, ['ms', 's']),
-  color: (v) => typeof v?.colorSpace === 'string' && Array.isArray(v.components) && v.components.length === 3 && v.components.every(isNum) && (v.alpha === undefined || isNum(v.alpha)),
-  cubicBezier: (v) => Array.isArray(v) && v.length === 4 && v.every(isNum), fontFamily: (v) => (Array.isArray(v) ? v : [v]).length > 0 && (Array.isArray(v) ? v : [v]).every((x) => typeof x === 'string' && !!x && !/^\{/.test(x)) };
+const sameHex = (rgb: number[], hex: string) => hexRgb(hex).every((x, i) => Math.abs(x * 255 - rgb[i]) <= 1.01); // one step: the components are rounded to 4 digits
+const LITERAL: Record<string, (v: any) => boolean> = { number: isNum, fontWeight: (v) => isNum(v) && v >= 1 && v <= 1000, dimension: (v) => hasUnit(v, ['px', 'rem']), duration: (v) => hasUnit(v, ['ms', 's']),
+  // the two colour spaces that the build writes, alpha from 0 to 1, no other member, and a hex value that is the same colour (2.0, T0.9; PRB-DS-218, 235, 255)
+  color: (v) => !!v && Object.keys(v).every((k) => ['colorSpace', 'components', 'alpha', 'hex'].includes(k)) && Array.isArray(v.components) && v.components.length === 3 && v.components.every(isNum) && (v.alpha === undefined || (isNum(v.alpha) && v.alpha >= 0 && v.alpha <= 1))
+    && /^#[0-9a-f]{6}$/.test(v.hex) && (v.colorSpace === 'srgb' ? sameHex(v.components.map((x: number) => x * 255), v.hex) : v.colorSpace === 'oklch' && sameHex(hexRgb(oklchHex(...(v.components as [number, number, number])).hex).map((x) => x * 255), v.hex)),
+  cubicBezier: (v) => Array.isArray(v) && v.length === 4 && v.every(isNum) && [v[0], v[2]].every((x) => x >= 0 && x <= 1), fontFamily: (v) => (Array.isArray(v) ? v : [v]).length > 0 && (Array.isArray(v) ? v : [v]).every((x) => typeof x === 'string' && !!x && !/^\{/.test(x)) };
 const sameKeys = (got: Tree, want: readonly string[]) => [...want.filter((k) => !(k in got)).map((k) => `${k} is missing`), ...Object.keys(got).filter((k) => !want.includes(k)).map((k) => `${k} is unknown`)];
 export function dtcgProblems(base: Tree, modes: Record<string, Tree>, densities: Record<string, Tree>): string[] {
   const fails = new Set<string>();
@@ -601,6 +659,7 @@ export function dtcgProblems(base: Tree, modes: Record<string, Tree>, densities:
 // The resolver file names exactly the sets that the build writes (1.0.1)
 export function resolverProblems(r: Tree): string[] {
   const fails: string[] = [], f = 'exports/dtcg/ak-default.resolver.json', only = (x: any) => Array.isArray(x) && x.length === 1 ? x[0]?.$ref : undefined;
+  if (r.version !== '2025.10' || r.$schema !== 'https://www.designtokens.org/schemas/2025.10/resolver.json') fails.push(`${f}: version and $schema must be those of DTCG 2025.10`); // 2.0, T0.9; PRB-DS-219
   if (only(r.sets?.base?.sources) !== './base.tokens.json') fails.push(`${f}: the base set must be ./base.tokens.json`);
   for (const [k, want, def] of [['mode', MODES, 'light'], ['density', DENSITIES, 'default']] as const) { const c = r.modifiers?.[k]?.contexts ?? {};
     for (const x of sameKeys(c, want)) fails.push(`${f}: ${k} context ${x}`);
@@ -618,8 +677,9 @@ export function mapRowProblem(path: string, field: string, base: Tree, modes: Re
 }
 // The value that a row of token-map.csv leads to must be the value of the custom property (1.0.1): path and extension are followed through the sets (base, light,
 // default density), written as CSS and compared with tokens.css. A unit or a fluid expression that the row loses therefore fails.
+const joinedSets = new WeakMap<Tree[], Map<string, Tree>>(); // one map per list of sets, because the check runs for each row in each mode and density (2.0)
 export function mapValueProblem(cssVar: string, path: string, field: string, sets: Tree[], css: Map<string, string>): string | null {
-  const all = new Map(sets.flatMap((s) => [...dtcgTokens(s)]));
+  const all = joinedSets.get(sets) ?? new Map(sets.flatMap((s) => [...dtcgTokens(s)])); joinedSets.set(sets, all);
   const cssOf = (v: string, depth = 0): string => depth > 16 ? v : v.replace(/var\((--[\w-]+)\)/g, (m, n) => css.has(n) ? cssOf(css.get(n)!, depth + 1) : m);
   let t = all.get(path); for (let i = 0; t && !field && typeof t.$value === 'string' && i < 16; i++) t = all.get(t.$value.slice(1, -1));
   if (!t || !css.has(cssVar)) return `${!t ? path : cssVar} has no value to compare`;
