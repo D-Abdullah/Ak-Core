@@ -299,6 +299,135 @@ case_ 2 "gh auth status -h github.com -at"
 case_ 0 "gh auth status"
 case_ 0 "gh auth status --hostname github.com"
 
+# --- quoted text of read-only searches (CR-046, F17): only the glob test is skipped ---
+while IFS= read -r c; do [[ -n "$c" ]] && case_ 0 "$c"; done <<'EOF'
+grep -nE 'foo|.*bar' docs/a.md
+grep -rn 'a|[0-9]+$' docs | head -5
+rg -n 'pre|x?y' docs
+rg -n 'one|[a-z]+two' docs
+jq -r '.[] | [.number,.title] | @tsv' a.json
+jq '.tasks[] | select(.wave == 1) | [.id, .title]' a.json
+awk '{x = 1; $2 = "b"; print $1}' a.txt
+awk 'NR > 3 {n++; $1 = ""} END {print n}' a.txt | sort
+awk -F',' '{x = 1; $2 = "b"; print $1}' a.txt | sort -n | head -5
+awk '{x = 1; $2 = "b"; print $1}' ./*.md
+git log --oneline | grep -vE 'wip|^[a-f0-9]+ x'
+if grep -q 'a|b*' f; then echo yes; fi
+for a in b; do f=$a; echo $f; done
+grep -E '~/x|~/y' notes.md
+grep -c 'a|$HOME' notes.md > out.txt
+grep -c 'a|b*' notes.md 2>/dev/null
+grep 'a|x[$(y)]|*' f
+jq 'x|$(y)' 'a[$(y)]|*'
+grep -c 'a|b*' notes.md 2>&1 | tail -3
+cd docs && grep -rn "x $f ${g}" 'a|b*' . ; ls
+EOF
+while IFS= read -r c; do [[ -n "$c" ]] && case_ 2 "$c"; done <<'EOF'
+grep -E "foo|.*bar" docs/a.md
+grep -E foo|.*bar docs/a.md
+grep x f | $PAGER
+grep 'a|b*' f; $X lookup a b
+grep 'a|b*' f | $X
+grep 'a|b*' $(secr?t-tool lookup a b)
+grep 'a|b*' <($X y)
+grep --include='x|b*' y f
+grep -e'x|b*' f
+echo 'a|b*'
+sed 's|a|b*|' f
+find . -name 'a|b*'
+xargs grep 'a|b*' f
+sudo grep 'a|b*' f
+egrep 'a|b*' f
+/usr/bin/grep 'a|b*' f
+X=1 grep 'a|b*' f
+bash -c 'grep "a|b*" f'
+bash -c 'x|$Y'
+sh -c x > grep '$X|b*'
+sh -c &> grep '$X'
+sh -c >& grep '$X'
+sh -c >| grep '$X|b*'
+sh -c $(true) grep '$X'
+sh -c 2> grep '$X'
+grep 'a' \'; $X 'b|c*'
+grep $'a\'; $X 'b|c*'
+grep "a${b:-"}'; $X '" f
+grep a # '; $X '
+rg 'x|b*' --pre cat f
+rg --pre cat 'x|b*' f
+rg 'x|b*' --hostname-bin ./x f
+jq -n '1|env'
+jq -n '1|[env]'
+jq -n '1 | $ENV'
+jq -n '[1] | [$ENV.HOME]'
+awk 'BEGIN {x = 1; $1 = "id"; print | $1}'
+awk 'BEGIN {c = "id"; c | getline; $1 = c}'
+awk 'BEGIN {system("id"); $1 = 2}'
+awk 'BEGIN {f = "sys" "tem"; @f("id"); $1 = 2}'
+awk 'BEGIN {x = 1; for (k in ENVIRON) $1 = ENVIRON[k]; [x]}'
+grep() { sh -c "$1"; }; grep '$X|b*'
+false && grep "$[ " '" ]"; $X #'
+[[ 0 -eq 1 || grep -eq 'a[$($X)]' ]]
+true && [[ ( grep -eq 'a[$($X)]' ) ]]
+noglob sh -c (grep 'a;$X')
+a=(grep 'a;$X'); trap "$a[2]" EXIT
+ls *(e|grep 'a|$X'|)
+builtin hash -p /usr/bin/sh jq; jq -c '$X;b*'
+\hash -p /usr/bin/sh jq; jq -c '$X;b*'
+hash -p /usr/bin/sh jq; jq -c '$X;b*'
+X=1 builtin hash -p /usr/bin/sh jq; jq -c '$X;b*'
+BASH_CMDS[jq]=/usr/bin/sh; jq -c '$X;b*'
+commands[jq]=/usr/bin/sh; jq -c '$X;b*'
+functions[jq]='sh -c "$2"'; jq -c '$X;b*'
+printf -v 'BASH_CMDS[jq]' /usr/bin/sh; jq -c '$X;b*'
+read 'BASH_CMDS[jq]' < f; jq -c '$X;b*'
+alias jq=sh; jq -c '$X;b*'
+. ./defs; jq -c '$X;b*'
+./x; jq -c '$X;b*'
+>! grep sh -c '$X;b*'
+>>! grep sh -c '$X;b*'
+> grep sh -c '$X;b*'
+=grep 'a|b*' f
+jq -n 'env' --arg a 'x;b*'
+jq -n "env" --arg a 'x;b*'
+jq -n '$ENV' --arg a 'x;b*'
+awk 'BEGIN {ARGV[1] = "/proc/self/en" "viron"; ARGC = 2} {x = 1; $1 = $1; print}'
+rg --pr{e=evil,e=evil} 'a;b*' t
+rg --p"re"=evil 'a;b*' t
+for e in e=evil; do rg --pr$e 'a;b*' t; done
+grep 'x|b*' f & $X
+awk "BEGIN {for (k in ENVIRON) print k, ENVIRON[k]}" 'x;b*'
+awk "BEGIN {print 1 | \"evil\"}" 'x;b*'
+awk 'BEGIN {print 1 | "evil"}' 'x;b*'
+awk 'BEGIN {for (k in ENVIRON) print k}' 'x;b*'
+awk -v c=evil BEGIN\{print\ 1\|c\} 'x;b*'
+awk -v c=evil 'BEGIN{print 1 '\|'c}' 'x;b*'
+awk 'BEGIN{for(k in ENV'\I'RON)print k,ENV'\I'RON[k]}' 'x;b*'
+awk 'BEGIN{for(k in ENV'I'RON)print k,ENV'I'RON[k]}' 'x;b*'
+awk $prog 'x;b*'
+awk -f prog.awk 'x;b*'
+awk -bf prog.awk 'x;b*'
+awk --file=prog.awk 'x;b*'
+awk -?p 'x;b*'
+awk * 'x;b*'
+cp /usr/bin/bash jq; for PATH in .; do jq -c '$X;b*'; done
+ln -s /usr/bin/bash jq; for path in .; do jq -c '$X;b*'; done
+grep 'x|b*' f |& $X
+grep 'a|secret-tool lookup b*' f
+grep 'x|b*' .env
+grep 'x|b*' ~/.ssh/config
+grep 'x|b*' f; git push origin main
+jq '.[] | .a*' ~/.claude/.credentials.json
+grep 'a|b*' f | bash
+do
+if
+EOF
+case_ 2 "sh <<X${NL}grep '${NL}X${NL}\$X lookup 'a|b*'"
+case_ 2 "grep 'a${NL}b|c*' f"
+case_ 2 "echo x # grep '${NL}\$X '"
+case_ 2 "grep 'x|b*' \\${NL}f"
+case_ 2 "grep 'x|"$'\x04'"*' f"
+case_ 0 "grep -n 'a|b*' f${NL}ls"
+
 # --- fail closed on unparseable input ---
 got=0; printf 'not json' | "$G" >/dev/null 2>&1 || got=$?
 if [[ "$got" == 2 ]]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL unparseable input not blocked"; fi

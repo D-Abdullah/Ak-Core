@@ -211,6 +211,19 @@ for p in "$ROOT/.env" "$ROOT/apps/api/.env.local" "$ROOT/apps/api/.env.productio
   "$HOME/.ssh/config" "$HOME/.claude/.credentials.json" "$HOME/.netrc"; do path_case 2 "$p"; done
 for p in "$ROOT/.env.example" "$ROOT/apps/api/.env.local.example" "$ROOT/ai/prep/EVIDENCE.md" "$ROOT/docs/spec/AK-CORE.md" \
   "$ROOT/README.md" "$ROOT/ai/evidence-staging/x.md"; do path_case 0 "$p"; done
+# Protected files at the root of every checkout and worktree, and nowhere below it (CR-046, F18).
+wt="$(mktemp -d)" || exit 1; mkdir -p "$wt/w/.claude/hooks" "$wt/w/design/ak-default/governance" "$wt/w/.claude/.x"
+echo 'gitdir: /nowhere' > "$wt/w/.git"
+for b in "$ROOT" "$ROOT/.claude/worktrees/not-there-yet" "$wt/w"; do
+  for p in AGENTS.md CLAUDE.md .claude/settings.json .claude/settings.local.json .claude/hooks/guard-paths.sh \
+    .claude/hooks/tests/new.sh governance/x.md .github/CODEOWNERS .github/workflows/ci.yml docs/../AGENTS.md; do path_case 2 "$b/$p"; done
+  for p in design/ak-default/governance/qa-report.md tooling/claude/project/settings.delta.json \
+    tooling/claude/project/agents/codex-dispatcher.md tooling/claude/global/hooks/guard-bash.sh docs/AGENTS.md \
+    .claude/skills/ak/SKILL.md; do path_case 0 "$b/$p"; done
+done
+# A `.git` in a folder below does not hide the real root.
+touch "$wt/w/.claude/.git"; path_case 2 "$wt/w/.claude/hooks/lib.sh"
+rm -rf "$wt"
 
 # --- guards fail closed without jq (review R-04) ---
 nojq="$(mktemp -d)" || exit 1; for b in bash cat dirname git sed tr grep realpath printf; do

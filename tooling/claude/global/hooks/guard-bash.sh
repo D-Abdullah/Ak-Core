@@ -36,12 +36,93 @@ if [[ "$cmd" == *$'\\\n'* && -z "${AK_GUARD_VARIANT:-}" ]]; then
     jq -n --arg c "$(ak_cont "$cmd" '\n')" '{tool_name:"Bash",tool_input:{command:$c}}' | AK_GUARD_VARIANT=lines "$0" || exit $?
   fi
 fi
+# ---------- Read-only searches with quoted text (CR-046, F17) ----------
+# `grep -E 'a|b.*'` runs nothing from its quotes, but the operator split below reads the text after `|` as a command.
+# ak_mark puts \x04 before each glob character of such a text, and check_word (only check_word) skips marked
+# characters. Every other rule reads the text without marks, as before. A text is marked only when it is one whole
+# word in single quotes and an argument of grep, rg, jq or awk, and only when the WHOLE command is simple: ak_mark
+# knows a short list of forms (AK_TOKENS below) and of commands, and marks nothing as soon as it meets anything else.
+# So a form of bash or zsh that nobody thought of is refused as before. Do not extend the lists with a shell builtin
+# that can change a variable, an option or a command (for, printf -v, read, hash, alias, trap, command, builtin ...).
+AK_PLAIN_CMDS=' grep egrep fgrep rg jq awk sed cat head tail sort uniq wc cut tr nl paste column comm diff cmp ls stat file du df find tee echo cd pwd true false sleep date basename dirname realpath seq sha256sum mkdir cp mv ln touch rm chmod git gh node npm npx python3 done fi '
+AK_RESERVED=' if then else elif while until do '
+ak_markable() { # ak_markable <command> <quoted text> <whole command without quotes> <whole command>
+  local text="$2" all="$3"
+  [[ "$text" == *$'\n'* ]] && return 1
+  local env_word='(^|[^A-Za-z0-9_])(env|ENV)([^A-Za-z0-9_]|$)'
+  case "$1" in
+    grep) return 0;;
+    jq) ! [[ "$all" =~ $env_word ]];;  # these print the environment
+    # These options run a program. A variable could hold one of them.
+    rg) [[ "$all" != *--pre* && "$all" != *--hostname-bin* && "$all" != *'$'* ]];;
+    awk)
+      # A pipe, getline, system and an indirect call (@f) can run a command; the rest reaches the environment. So the
+      # program must be readable: the whole command has no double quote, backslash or variable outside single quotes,
+      # each text in single quotes is one whole word (or the value of -F), none of them holds such a form, and no
+      # option loads a program from a file (-f, -E, -i, -l, -W, long options; a word that starts with a glob, such as
+      # *.md, could become one: write ./*.md).
+      local r="$4" rest="" quoted="" opt='(^|[[:space:]])(-(-|[A-Za-z]*[fEilW])|(-[^[:space:]]*)?[*?])'
+      while [[ "$r" == *\'*\'* ]]; do
+        rest+="${r%%\'*}"; r="${r#*\'}"; quoted+="${r%%\'*} "; r="${r#*\'}"
+        [[ "$rest" == *[[:space:]] || "$rest" == *[[:space:]]-F ]] && [[ "$r" == '' || "$r" == [[:space:]\;\|\&]* ]] || return 1
+      done
+      rest+="$r"
+      [[ "$rest" != *[\"\\\$\']* ]] && ! [[ "$rest" =~ $opt ]] \
+        && ! [[ "$quoted" =~ [\|@]|getline|system|ENVIRON|PROCINFO|SYMTAB|ARGV ]];;
+    *) return 1;;
+  esac
+}
+ak_mark() { # prints the text, with marks where they are allowed
+  local s="$1" LC_ALL=C
+  local r="$1" all out="" tok text g cw="" want=1 inword=0 m
+  local nm='[A-Za-z_][A-Za-z0-9_]*' pl='[A-Za-z0-9_./:,@%+*?~=-]' end='([[:space:];|&]|$)'
+  # AK_TOKENS: blanks; separators; redirection to a plain path; '..'; ".." with plain variables; variable; escape; plain
+  local t_blank='^[ '$'\t'']+' t_sep='^(&&|\|\||;|\||'$'\n'')' t_red="^(2>&1|[12]?(>>?|<)[ ]*[A-Za-z0-9_./-]+)$end"
+  local t_sq="^'([^']*)'" t_dq='^"([^"\\$`!]|\\[^'$'\n'']|\$'"$nm"'|\$\{'"$nm"'\})*"' t_var="^(\\\$$nm|\\\$\\{$nm\\})" t_esc='^\\[^'$'\n'']' t_pl="^$pl+"
+  if (( ${#s} > 2000 )) || [[ "$s" != *[\*\?\[\$\~]* || "$s" != *\'* || "$cmd" == *$'\\\n'* || "$s" == *$'\r'* ]]; then printf '%s' "$s"; return; fi
+  all="${s//[\"\'\\]/}"
+  while [[ -n "$r" ]]; do
+    if [[ "$r" =~ $t_blank ]]; then tok="${BASH_REMATCH[0]}"; inword=0
+    elif [[ "$r" =~ $t_sep ]]; then
+      tok="${BASH_REMATCH[0]}"; m="${r:${#tok}:1}"
+      [[ "$tok" != $'\n' && "$m" == [\;\|\&] ]] && break
+      inword=0; want=1; cw=""
+    elif (( ! inword )) && [[ "$r" =~ $t_red ]]; then tok="${BASH_REMATCH[1]}"; inword=1
+      (( want )) && break  # a redirection before the command word
+    elif (( want )); then
+      # The command word: plain characters only, a known command, no assignment.
+      [[ "$r" =~ ^([a-z0-9]+)$end ]] || break
+      tok="${BASH_REMATCH[1]}"; inword=1
+      if [[ "$AK_RESERVED" != *" $tok "* ]]; then
+        [[ "$AK_PLAIN_CMDS" == *" $tok "* ]] || break
+        cw="$tok"; want=0
+      fi
+    elif [[ "$r" =~ $t_sq ]]; then
+      tok="${BASH_REMATCH[0]}"; text="${BASH_REMATCH[1]}"; m="${r:${#tok}:1}"
+      if (( ! inword )) && [[ "$m" == '' || "$m" == [[:space:]\;\|\&] ]] && [[ "$text" == *[\*\?\[\$\~]* ]] && ak_markable "$cw" "$text" "$all" "$s"; then
+        for g in '*' '?' '[' '$' '~'; do text="${text//"$g"/$'\x04'"$g"}"; done
+        out+="'$text'"; r="${r:${#tok}}"; inword=1; continue
+      fi
+      inword=1
+    elif [[ "$r" =~ $t_dq ]]; then tok="${BASH_REMATCH[0]}"; inword=1
+    elif [[ "$r" =~ $t_var ]]; then tok="${BASH_REMATCH[0]}"; inword=1; [[ "${r:${#tok}:1}" == [\[\(] ]] && break
+    elif [[ "$r" =~ $t_esc ]]; then tok="${BASH_REMATCH[0]}"; inword=1
+    elif [[ "$r" =~ $t_pl ]]; then tok="${BASH_REMATCH[0]}"; (( ! inword )) && [[ "$tok" == =* ]] && break; inword=1
+    else break; fi
+    out+="$tok"; r="${r:${#tok}}"
+  done
+  if [[ -n "$r" ]]; then printf '%s' "$s"; else printf '%s' "$out"; fi
+}
+[[ "$cmd" == *$'\x04'* ]] && ak_block "control character in a command"
+
 # Newlines are command separators in bash (R-14): every remaining newline (also inside quotes or heredoc bodies)
 # becomes a separator, so each line is judged as its own command. Conservative: a quoted or heredoc line that looks
 # like a blocked command is blocked too.
-c="$(ak_cont "$cmd" '')"; c="${c//$'\r'/}"; c="${c//$'\n'/ ; }"
+cm="$(ak_mark "$(ak_cont "$cmd" '')")"; cm="${cm//$'\r'/}"; cm="${cm//$'\n'/ ; }"
+c="${cm//$'\x04'/}"
 dequote() { tr -d "\"'\\\\"; }
 cn="$(printf '%s' "$c" | dequote)"
+cnm="$(printf '%s' "$cm" | dequote)"   # the same text with the marks, for the split into command words only
 
 # ---------- Whole-command rules ----------
 # Credential stores and tokens (any spelling that names them).
@@ -107,6 +188,8 @@ printf '%s' "$cn" | grep -Eq '(^|[^A-Za-z0-9_])(g|m)?awk[[:space:]].*(system[[:s
 JCORE=""
 check_word() {
   local w="$1"
+  local rest  # a marked character is quoted text; the split can cut a mark from its character
+  while [[ "$w" == *$'\x04'* ]]; do rest="${w#*$'\x04'}"; w="${w%%$'\x04'*}_${rest:1}"; done
   [[ "$w" == '[' || "$w" == '[[' || "$w" == '((' ]] && return 0
   if [[ "$w" == *[\*\?\[\$\`]* || "$w" == \~* ]]; then
     ak_block "command word built from a glob, expansion or tilde is not allowed: $w (use a literal path)"
@@ -114,26 +197,31 @@ check_word() {
 }
 in_list() { local x="$1"; shift; local y; for y in "$@"; do [[ "$x" == "$y" ]] && return 0; done; return 1; }
 judge_seg() {
-  local -a t; read -r -a t <<< "$1"
+  local -a t=() g=() raw; local x y; read -r -a raw <<< "$1"
+  # t: the words without marks, for every rule; g: the same words with marks, for check_word.
+  for x in "${raw[@]}"; do y="${x//$'\x04'/}"; [[ -n "$y" ]] && { t+=("$y"); g+=("$x"); }; done
   local n=${#t[@]} i=0 w a b rw=0 so np j k ch cl
   local -a lo
   JCORE=""
   while (( i < n )); do
     w="${t[i]}"
-    if [[ "$w" != '((' && "$w" =~ ^[\(\{]+(.+)$ ]]; then w="${BASH_REMATCH[1]}"; t[i]="$w"; fi
+    if [[ "$w" != '((' && "$w" =~ ^[\(\{]+(.+)$ ]]; then
+      w="${BASH_REMATCH[1]}"; t[i]="$w"
+      [[ "${g[i]}" =~ ^[\(\{]+(.+)$ ]] && g[i]="${BASH_REMATCH[1]}"
+    fi
     # Redirections: 2>&1, >out, > out, <<EOF, &>>log, >|f ... (the target is skipped when the operator stands alone).
     if [[ "$w" =~ ^[0-9]*(\<\<\<|\<\<-|\<\<|\>\>|\<\&|\>\&|\&\>\>|\&\>|\<\>|\>\||\<|\>)(.*)$ ]]; then
       [[ -z "${BASH_REMATCH[2]}" ]] && i=$((i+1))
       i=$((i+1)); continue
     fi
-    if [[ "$w" =~ ^[A-Za-z_][A-Za-z0-9_]*(\[[^]]*\])?\+?= ]]; then i=$((i+1)); continue; fi
+    if [[ "$w" =~ ^[A-Za-z_][A-Za-z0-9_]*(\[[^]]*\])?\+?= ]]; then rw=0; i=$((i+1)); continue; fi   # `do f=$a` is complete
     case "$w" in
       if|then|else|elif|do|while|until|'!'|'{'|'('|coproc) rw=1; i=$((i+1)); continue;;
       time) rw=1; i=$((i+1)); [[ "${t[i]:-}" == -p ]] && i=$((i+1)); continue;;
       fi|done|'esac'|'}'|')'|'))') rw=0; i=$((i+1)); continue;;
       eval) ak_block "eval is not allowed; run the command directly";;
     esac
-    check_word "$w"
+    check_word "${g[i]}"
     b="${w##*/}"
     case "$b" in
       secret-tool|keyring|gnome-keyring|gnome-keyring-daemon|kwallet*|age-keygen)
@@ -234,7 +322,7 @@ judge_seg() {
 }
 # Operator split that keeps redirections intact (2>&1, &>, >| are not command separators).
 split_ops() { # split_ops <sed alternation of separators>
-  printf '%s' "$cn" | sed -E 's/>&/>\x02/g; s/<&/<\x02/g; s/&>/\x02>/g; s/>\|/>\x03/g' | sed -E "s/$1/\n/g" | tr '\002\003' '&|'
+  printf '%s' "$cnm" | sed -E 's/>&/>\x02/g; s/<&/<\x02/g; s/&>/\x02>/g; s/>\|/>\x03/g' | sed -E "s/$1/\n/g" | tr '\002\003' '&|'
 }
 # Top-level segments (split on operators only, so `$X args` and `$(...) args` keep their command position).
 while IFS= read -r tseg; do
@@ -248,7 +336,7 @@ while IFS= read -r seg; do
   [[ -z "$seg" ]] && continue
   # Drop grouping, assignments, wrappers and `env [options] [NAME=value]` to find the command word (judge_seg
   # blocks env dumps and glob/expansion command words, also inside $(...) and backticks).
-  judge_seg "$seg"; core="$JCORE"
+  judge_seg "$seg"; core="$JCORE"; seg="${seg//$'\x04'/}"
   [[ -z "$core" ]] && continue
   word="${core%%[[:space:]]*}"; word="${word##*/}"
   args="${core#"${core%%[[:space:]]*}"}"
