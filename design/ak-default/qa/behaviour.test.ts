@@ -326,4 +326,16 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
   const before = await extra.isVisible(); await group.locator('.ak-choice__title', { hasText: 'Printed copy' }).click(); const after = await extra.isVisible();
   check('T2.1', 'choice card: a press on the card chooses it and only then shows its extra field', !before && after, { before, after }); await p.close(); }
 
+// ── Popups of the form cards at 400% zoom: every option, day and item can be scrolled into the 320 x 256 viewport
+{ const styles = read('tokens.css') + read('components/bundle.css');
+  for (const [card, sel] of [['Combobox', '.ak-listbox'], ['MultiSelect', '.ak-listbox'], ['DatePicker', '.ak-calpop'], ['DateRangePicker', '.ak-calpop'], ['TimePicker', '.ak-listbox'], ['PhoneInput', '.ak-listbox'], ['SplitButton', '.ak-menu']]) for (const lang of ['ar', 'en']) {
+    const p = await browser.newPage({ viewport: { width: 320, height: 256 } }); await p.emulateMedia({ reducedMotion: "reduce" }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`);
+    const html: string = await p.evaluate(([s, l, c]) => { const panel = document.querySelector(`.pv-panel[lang="${l}"]`)!, pop = panel.querySelector(s)!.outerHTML; return c === 'SplitButton' ? panel.querySelector('.ak-splitbtn')!.outerHTML + pop : pop; }, [sel, lang, card]);
+    await p.setContent(`<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><style>${styles}</style></head><body>${html}</body></html>`);
+    const lost: string[] = await p.evaluate((s) => { const pop = document.querySelector<HTMLElement>(s)!; pop.setAttribute('popover', 'manual'); pop.showPopover();
+      const targets = [...pop.querySelectorAll<HTMLElement>('button, [role=option], [role=menuitem], a[href], td')].filter((e) => e.getClientRects().length);
+      const out = targets.filter((e) => { e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const q = e.getBoundingClientRect(); return q.top < -0.5 || q.left < -0.5 || q.bottom > innerHeight + 0.5 || q.right > innerWidth + 0.5; });
+      return targets.length ? out.map((e) => (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 20)) : ['no target found']; }, sel);
+    check('T2.1', `${card} ${lang}: the popup is fully reachable at 320 x 256`, !lost.length, lost.slice(0, 4)); await p.close(); } }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
