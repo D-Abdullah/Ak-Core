@@ -2,6 +2,8 @@
 # Tests for AK-Core hook scripts. Usage: .claude/hooks/tests/test-hooks.sh  (exit 0 = all pass)
 # Cases include every bypass and false positive reported in ai/prep/reviews/PREP-01-independent-review.md.
 set -uo pipefail
+# The throwaway repository must never be one that is named in the environment (PRB-SD-210).
+for git_var in "${!GIT_@}"; do unset "$git_var"; done
 H="$(cd "$(dirname "$0")/.." && pwd)"; ROOT="$(cd "$H/../.." && pwd)"
 pass=0; fail=0
 ok() { pass=$((pass+1)); }
@@ -211,7 +213,7 @@ for p in "$ROOT/.env.example" "$ROOT/apps/api/.env.local.example" "$ROOT/ai/prep
   "$ROOT/README.md" "$ROOT/ai/evidence-staging/x.md"; do path_case 0 "$p"; done
 
 # --- guards fail closed without jq (review R-04) ---
-nojq="$(mktemp -d)"; for b in bash cat dirname git sed tr grep realpath printf; do
+nojq="$(mktemp -d)" || exit 1; for b in bash cat dirname git sed tr grep realpath printf; do
   src="$(command -v "$b" 2>/dev/null)" && ln -s "$src" "$nojq/$b"; done
 got=$(printf '{"tool_input":{"command":"cat .env"}}' | PATH="$nojq" CLAUDE_PROJECT_DIR="$ROOT" "$H/guard-bash.sh" >/dev/null 2>&1; echo $?)
 [[ "$got" == 2 ]] && ok || ko "guard-bash without jq expected 2 got $got"
@@ -220,7 +222,7 @@ got=$(printf '{"tool_input":{"file_path":"%s/.env"}}' "$ROOT" | PATH="$nojq" CLA
 rm -rf "$nojq"
 
 # --- format-and-check ---
-tmp="$(mktemp -d)"; echo '{"a":1,}' > "$tmp/bad.json"; echo '{"a":1}' > "$tmp/good.json"
+tmp="$(mktemp -d)" || exit 1; echo '{"a":1,}' > "$tmp/bad.json"; echo '{"a":1}' > "$tmp/good.json"
 for f in bad good; do
   jq -n --arg p "$tmp/$f.json" '{tool_input:{file_path:$p}}' | "$H/format-and-check.sh" >/dev/null 2>&1; got=$?
   exp=$([[ $f == bad ]] && echo 2 || echo 0)
@@ -228,7 +230,7 @@ for f in bad good; do
 done; rm -rf "$tmp"
 
 # --- stop-progress (review R-05): quoted paths, mtime logic, loop guard ---
-repo="$(mktemp -d)"; ( cd "$repo" && git init -q && mkdir -p ai/prep && echo h > ai/prep/HANDOFF.md && echo z > "ai/AK Default.zip" \
+repo="$(mktemp -d)" || exit 1; ( cd "$repo" && git init -q && mkdir -p ai/prep && echo h > ai/prep/HANDOFF.md && echo z > "ai/AK Default.zip" \
   && git add . && git -c user.email=t@t -c user.name=t commit -qm init )
 touch -d '2 minutes ago' "$repo/ai/prep/HANDOFF.md"
 echo '{}' | CLAUDE_PROJECT_DIR="$repo" "$H/stop-progress.sh" >/dev/null 2>&1 && ok || ko "stop-progress clean repo"
@@ -239,8 +241,21 @@ echo '{}' | CLAUDE_PROJECT_DIR="$repo" "$H/stop-progress.sh" >/dev/null 2>&1; [[
 touch "$repo/ai/prep/HANDOFF.md"
 echo '{}' | CLAUDE_PROJECT_DIR="$repo" "$H/stop-progress.sh" >/dev/null 2>&1 && ok || ko "stop-progress after handoff update"
 echo '{"stop_hook_active":true}' | CLAUDE_PROJECT_DIR="$repo" "$H/stop-progress.sh" >/dev/null 2>&1 && ok || ko "stop-progress loop guard"
+# CR-046: once per batch, a state update starts the next batch, temporary folders are not work
+stop_case() { echo '{}' | CLAUDE_PROJECT_DIR="$repo" "$H/stop-progress.sh" >/dev/null 2>&1; [[ $? == "$1" ]] && ok || ko "stop-progress $2"; }
+rm -f "$repo/work file.md"; touch -d '1 minute ago' "$repo/ai/prep/HANDOFF.md"
+mkdir -p "$repo/.scratch/output" "$repo/.remember" "$repo/.playwright-mcp"
+for d in .scratch/output .remember .playwright-mcp; do echo t > "$repo/$d/note.md"; done
+stop_case 0 "temporary folders only"
+echo a > "$repo/first.md"; stop_case 2 "new work asks"; stop_case 0 "asks only once per batch"
+echo b > "$repo/second.md"; stop_case 0 "more work in the same batch does not ask again"
+echo s > "$repo/ai/HANDOFF.md"; touch -d '30 seconds ago' "$repo/ai/HANDOFF.md"; stop_case 2 "a state update starts a new batch"
 rm -rf "$repo"
 
 # --- session-start runs ---
 echo '{}' | CLAUDE_PROJECT_DIR="$ROOT" "$H/session-start.sh" >/dev/null 2>&1 && ok || ko "session-start"
+live="$(mktemp -d)" || exit 1; mkdir -p "$live/ai/prep"; echo LIVE-STATE > "$live/ai/HANDOFF.md"; echo OLD-STATE > "$live/ai/prep/HANDOFF.md"
+out="$(echo '{}' | CLAUDE_PROJECT_DIR="$live" "$H/session-start.sh" 2>/dev/null)"
+[[ "$out" == *LIVE-STATE* && "$out" != *OLD-STATE* ]] && ok || ko "session-start shows the live state file"
+rm -rf "$live"
 echo "hook tests: $pass passed, $fail failed"; [[ $fail -eq 0 ]]

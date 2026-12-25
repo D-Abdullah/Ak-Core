@@ -1,6 +1,7 @@
 {
   "comment": "PROPOSED delta for the AK-Core project .claude/settings.json (CR-SD-05). Not applied: .claude/settings*.json is a protected path; the owner applies it through the approved CR. Keys below are added or replaced; every existing key stays. Plugin shas: tooling/claude/global/plugins.lock.json.",
-  "effortLevel": "high",
+  "effortLevel": "medium",
+  "worktree": { "baseRef": "head" },
   "outputStyle": "ak-report",
   "permissions": {
     "defaultMode": "default",
