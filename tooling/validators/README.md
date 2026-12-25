@@ -10,6 +10,7 @@
 | `check-references.mjs` | Links, requirement IDs and paths in Markdown files | Before every pull request |
 | `scan-secrets.mjs` | Known secret formats in files, and in commits with `--commits refs/remotes/origin/main`. Known fakes: `scan-secrets.allow.json` | Before every pull request |
 | `check-language.mjs` | No Arabic letters in added lines, new file names, commit messages or the branch name since `origin/main` (`--base <ref>`). Product content and test data: `check-language.allow.json`. `--text <file>...` checks whole files with no allow list | Before every pull request; `--text` on its title and body, and on release notes |
+| `check-root.mjs` | No document, picture, data sheet or archive in the repository root, tracked or new. The allowed entry files are listed in the script | Before every pull request |
 | `check-agent-setup.sh` | The installed agent setup, AC-01 to AC-10 | On the owner's machine after a setup change |
 | `ds-qa-round.sh` | Build and QA of AK Default from a clean copy | Before a design-system release |
 | `ds-checksums.sh` | Writes `design/ak-default/SHA256SUMS` from the staged content; with `--check` it only compares, with the list in the folder and with the staged list. Refuses a folder with other bytes than git has staged | After every change under `design/ak-default/` |
