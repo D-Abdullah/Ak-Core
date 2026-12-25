@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-export type Finding = { check: string; rule: string; page: string; mode: string; detail: string; nodes?: number; width?: number; density?: string; dir?: string };
+// measure: how strong the thing is that is too weak, in % of what is asked; more is better
+export type Finding = { check: string; rule: string; page: string; mode: string; detail: string; nodes?: number; measure?: number; width?: number; density?: string; dir?: string };
 // used: the entries of accepted.json that matched something, by their place in the list
 export type Unit = { page: string; seconds: number; counts: Record<string, number>; findings: Finding[]; used: number[] };
 // options: everything that decides what a unit checks; units: what the part was given; done: what it finished
