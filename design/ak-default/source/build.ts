@@ -9,12 +9,24 @@ import { resolve, runContrast, runViz, runTiers, componentContrast, cssPairProbl
 import * as I from './icons.ts';
 import { INVENTORY, APPROVED_COMPONENTS } from './inventory.ts';
 import { DOCS, FC, FC_DEFAULT } from './docs.ts';
+import { CSS_ORDER } from './css/order.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = dirname(HERE);
 const MODES = M.MODES;
 const w = (p: string, s: string) => { mkdirSync(dirname(join(OUT, p)), { recursive: true }); writeFileSync(join(OUT, p), s); };
 const J = (o: unknown) => JSON.stringify(o, null, 1);
+
+// ───────────────────────── component CSS: the files of source/css/, joined in the order of css/order.ts. The folder and the list must name the same files; checked before anything is written
+const CSS_PARTS = (() => {
+  const listed = CSS_ORDER.map(([f]) => f), there = readdirSync(join(HERE, 'css')).filter((f) => f !== 'order.ts');
+  const bad = [...listed.filter((f, i) => listed.indexOf(f) !== i).map((f) => `${f} is listed twice in css/order.ts`), ...listed.filter((f) => !there.includes(f)).map((f) => `${f} is listed in css/order.ts but does not exist`),
+    ...there.filter((f) => !listed.includes(f)).map((f) => `${f} is not listed in css/order.ts`)];
+  if (bad.length) { console.error(`BUILD FAILED (${bad.length})\n` + bad.map((b) => `source/css/${b}`).join('\n')); process.exit(1); }
+  return listed.map((f) => ({ f, css: readFileSync(join(HERE, 'css', f), 'utf8') }));
+})();
+// a line of the joined text ("source/css:955") → its file and line
+const cssPlace = (msg: string) => msg.replace(/^source\/css:(\d+)/, (all, n) => { let line = +n; for (const p of CSS_PARTS) { const len = p.css.split('\n').length - 1; if (line <= len) return `source/css/${p.f}:${line}`; line -= len; } return all; });
 
 // ───────────────────────── checks first (fail fast)
 const contrast = runContrast(), viz = runViz(), tiers = runTiers(), compFails = componentContrast();
@@ -24,6 +36,8 @@ const lintFails: string[] = [];
 const TEMPLATES = readdirSync(join(HERE, 'previews')).filter((f) => f.endsWith('.html.tpl')).map((f) => f.replace('.html.tpl', '')).sort();
 const CARD_SOURCES = cardSources(TEMPLATES, readdirSync(join(OUT, 'components')).filter((c) => existsSync(join(OUT, 'components', c, 'preview.html'))));
 lintFails.push(...CARD_SOURCES.fails, ...inventoryProblems(INVENTORY.map((r) => r.name), TEMPLATES, Object.keys(DOCS)));
+// a card twice in one guideline file: the object would silently keep the last one (docs.ts refuses a card in two files)
+for (const f of readdirSync(join(HERE, 'docs'))) { const cards = [...readFileSync(join(HERE, 'docs', f), 'utf8').matchAll(/^  (\w+): \{/gm)].map((m) => m[1]); for (const c of cards.filter((x, i) => cards.indexOf(x) !== i)) lintFails.push(`source/docs/${f}: ${c} is defined twice`); }
 for (const name of CARD_SOURCES.lint) {
   // round 4 (T-11c/d): lint the template source when there is one (not last build's output), including inline style attributes
   const f = join(OUT, 'components', name, 'preview.html'), tpl = join(HERE, 'previews', `${name}.html.tpl`);
@@ -206,7 +220,7 @@ const FONT_URL = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&fa
 // Breakpoints in @media come from the bp-* tokens (custom properties cannot be used in media queries): {bp-md} = 768px, {bp-md-down} = 767px
 const BP: Record<string, number> = Object.fromEntries(M.LAYOUT.filter((r) => r[0].startsWith('bp-')).map(([k, v]) => [k, parseFloat(v)]));
 const bpSub = (css: string) => css.replace(/\{(bp-[a-z0-9]+)(-down)?\}/g, (_m, k, d) => { if (!(k in BP)) throw new Error(`unknown breakpoint ${k}`); return `${BP[k] - (d ? 1 : 0)}px`; });
-const COMP_CSS_SRC = readFileSync(join(HERE, 'components.css'), 'utf8');
+const COMP_CSS_SRC = CSS_PARTS.map((p) => p.css).join('');
 const COMP_CSS = bpSub(COMP_CSS_SRC);
 const PV_CSS_SRC = readFileSync(join(HERE, 'preview.css'), 'utf8');
 const PV_CSS = bpSub(PV_CSS_SRC);
@@ -245,12 +259,12 @@ for (const [f, out] of [['exports/ak-components.css', COMP_CSS.replace(/\/\*[\s\
   const draws = (body: string) => drawsOutline(body) || drawsShadow(body), outlines = drawsOutline; // the declarations are read in checks.ts (1.0.1)
   const has = focusRulesDraw; // also fails when another rule for the same focus state removes the cue (1.0.1)
   for (const r of resetRules.filter((x) => /(^|;)\s*all:\s*unset/.test(x.body))) for (const one of r.sels.filter((x) => !WRAPPED.has(x))) {
-    if (!has(plainRules, one, draws)) lintFails.push(`source/components.css: ${one} is reset with all: unset but has no :focus-visible rule of its own (exactly "${one}:focus-visible", drawing an outline or box-shadow)`);
-    if (!has(forcedRules, one, outlines)) lintFails.push(`source/components.css: ${one} is reset with all: unset but has no forced-colours :focus-visible outline (exactly "${one}:focus-visible" with an outline)`); } }
-lintFails.push(...lintCss('source/components.css', COMP_CSS_SRC), ...lintCss('source/preview.css', PV_CSS_SRC));
+    if (!has(plainRules, one, draws)) lintFails.push(`source/css: ${one} is reset with all: unset but has no :focus-visible rule of its own (exactly "${one}:focus-visible", drawing an outline or box-shadow)`);
+    if (!has(forcedRules, one, outlines)) lintFails.push(`source/css: ${one} is reset with all: unset but has no forced-colours :focus-visible outline (exactly "${one}:focus-visible" with an outline)`); } }
+lintFails.push(...lintCss('source/css', COMP_CSS_SRC).map(cssPlace), ...lintCss('source/preview.css', PV_CSS_SRC));
 // every var(--x) used by component/preview CSS must exist (tokens, base, or a local custom property)
 { const defined = new Set([...`${readFileSync(join(OUT, 'tokens.css'), 'utf8')}\n${BASE}\n${COMP_CSS}\n${PV_CSS}`.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
-  for (const [f, css] of [['source/components.css', COMP_CSS], ['source/preview.css', PV_CSS]] as const)
+  for (const [f, css] of [['source/css', COMP_CSS], ['source/preview.css', PV_CSS]] as const)
     for (const m of new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((x) => x[1]))) if (!defined.has(m)) lintFails.push(`${f}: undefined token ${m}`); }
 // demo brand: same semantic map, swapped primitives (+ radius). Proves brand neutrality; gated by contrast.
 const DEMO = 'demo-aubergine';

@@ -1,0 +1,6 @@
+/* Scrim behind non-native dialogs (Angular CDK backdrop, sheets in web views); native <dialog> uses ::backdrop (round 8, D-45) */
+.ak-scrim { background: var(--color-scrim); }
+/* 1.0.1: only the confirm dialog of the Angular kit (AkDialogs.confirm). The container of the Angular CDK has no height of its own, so the limits of .ak-dialog in % have no effect there: this dialog is placed as the
+   browser places a native modal dialog, where 100% is the viewport, and its text keeps one line at 200% text size. A product dialog in the CDK keeps the place and the size of its pane */
+.ak-dialog--confirm { position: fixed; inset: 0; margin: auto; block-size: fit-content; }
+.ak-dialog--confirm > .ak-dialog__body { min-block-size: calc(var(--font-size-body-md) * 1.5); }

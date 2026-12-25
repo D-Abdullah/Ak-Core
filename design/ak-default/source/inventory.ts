@@ -1,119 +1,21 @@
 // Component inventory — the contract for Batches 1–9 (all in release 1.0.0, approved by the owner 2026-12-14, PD-016). A new batch is IMPLEMENTED until the owner approves it.
 // Angular column: primitive to build on (Angular CDK, @angular/aria headless directives — names to re-verify at AK1).
 // RN column: Expo / React Native base. ARIA: WAI-ARIA Authoring Practices pattern.
-export type Inv = { name: string; batch: number; platforms: string; aria: string; angular: string; rn: string };
-const I = (name: string, batch: number, platforms: string, aria: string, angular: string, rn: string): Inv => ({ name, batch, platforms, aria, angular, rn });
-export const INVENTORY: Inv[] = [
-  I('Button', 1, 'Web · APP · Admin', 'button', 'native <button> + CDK a11y', 'Pressable'),
-  I('IconButton', 1, 'Web · APP · Admin', 'button (aria-label), toggle (aria-pressed)', 'native <button>', 'Pressable + accessibilityLabel'),
-  I('Link', 1, 'Web · Admin', 'link', 'RouterLink', 'Link (expo-router)'),
-  I('Icons', 1, 'all', 'presentational (aria-hidden)', 'standalone component, inline SVG', 'react-native-svg'),
-  I('FormField', 1, 'all', 'label + aria-describedby', 'ControlValueAccessor host', 'View + Text'),
-  I('TextField', 1, 'all', 'textbox', 'native <input> + CDK text-field', 'TextInput'),
-  I('Textarea', 1, 'all', 'textbox (multiline)', 'native <textarea> + cdkTextareaAutosize', 'TextInput multiline'),
-  I('Select', 1, 'all', 'combobox (native select)', 'native <select>; base-select when Baseline', 'platform picker'),
-  I('Combobox', 1, 'Web · Admin · APP', 'combobox + listbox', '@angular/aria combobox + listbox, CDK overlay', 'TextInput + FlatList sheet'),
-  I('Checkbox', 1, 'all', 'checkbox (tri-state)', 'native <input type=checkbox>', 'Pressable role=checkbox'),
-  I('Radio', 1, 'all', 'radiogroup + radio', 'native radios in <fieldset>', 'Pressable role=radio'),
-  I('Switch', 1, 'all', 'switch', 'native <button role=switch>', 'Switch'),
-  I('Dialog', 1, 'Web · Admin · APP', 'dialog / alertdialog', 'CDK Dialog (focus trap, return)', 'Modal'),
-  I('Toast', 1, 'all', 'status (polite) / alert', 'CDK LiveAnnouncer + overlay', 'Animated view + AccessibilityInfo.announce'),
-  I('Tooltip', 1, 'Web · Admin', 'tooltip', 'popover + anchor positioning; CDK overlay fallback', 'n/a (long-press hint)'),
-  I('Tabs', 1, 'all', 'tablist / tab / tabpanel', '@angular/aria tabs', 'top tabs (material-top-tabs) or segmented'),
-  I('Badge', 1, 'all', 'none (text)', 'standalone component', 'View + Text'),
-  I('StatusTag', 1, 'all', 'none (text + icon)', 'standalone component', 'View + Text'),
-  I('Table', 1, 'Web · Admin', 'table (selected rows: data-selected + a labelled checkbox)', 'CDK table', 'FlatList rows'),
-  I('ButtonGroup', 2, 'Web · Admin', 'group / toolbar', '@angular/aria toolbar', 'View'),
-  I('SplitButton', 2, 'Web · Admin', 'button + menu', '@angular/aria menu', 'ActionSheet'),
-  I('FAB', 6, 'APP', 'button', '—', 'Pressable'),
-  I('Password', 2, 'all', 'textbox + toggle button', 'native input', 'TextInput secureTextEntry'),
-  I('NumberStepper', 2, 'all', 'spinbutton', 'native input type=number', 'TextInput + buttons'),
-  I('PhoneInput', 2, 'all', 'button (listbox popup) + textbox (LTR digits)', '@angular/aria listbox, CDK overlay', 'TextInput'),
-  I('OtpInput', 2, 'all', 'textbox (one input, autocomplete=one-time-code)', 'one native <input>, digits spaced by CSS', 'one TextInput (textContentType oneTimeCode)'),
-  I('MultiSelect', 3, 'Web · Admin', 'combobox + listbox (multi)', '@angular/aria combobox + listbox', 'sheet with checkboxes'),
-  I('Slider', 3, 'all', 'slider', 'native range', '@react-native-community/slider'),
-  I('DatePicker', 3, 'all', 'textbox + dialog with grid', '@angular/aria grid + CDK overlay', 'platform date picker'),
-  I('DateRangePicker', 3, 'Web · Admin', 'group + dialog with grid', '@angular/aria grid + CDK overlay', 'platform picker ×2'),
-  I('TimePicker', 3, 'all', 'combobox + listbox', '@angular/aria combobox + listbox, CDK overlay', 'platform picker'),
-  I('FileUpload', 4, 'all', 'input type=file + list + progressbar', 'native input type=file, CDK drag-drop', 'expo-document-picker'),
-  I('SearchField', 2, 'all', 'searchbox', 'native input type=search', 'TextInput'),
-  I('TopNav', 2, 'Web', 'navigation + disclosure (mega-menu)', 'disclosure buttons + CDK a11y (no menu roles, DS-30)', '—'),
-  I('MobileDrawer', 2, 'Web', 'dialog (modal navigation)', 'CDK Dialog', '—'),
-  I('Sidebar', 2, 'Admin', 'navigation + disclosure (sections)', 'disclosure buttons + RouterLink (no tree or menu roles)', 'drawer navigator'),
-  I('Breadcrumbs', 2, 'Web · Admin', 'navigation + aria-current', 'RouterLink', '—'),
-  I('SegmentedControl', 2, 'all', 'radiogroup', 'native radios', 'SegmentedControl'),
-  I('Pagination', 2, 'Web · Admin', 'navigation', 'RouterLink', '—'),
-  I('Stepper', 2, 'all', 'list + aria-current=step', 'native <ol>', 'View'),
-  I('TabBar', 6, 'APP', 'navigation + aria-current="page" (web, DS-45)', '—', 'expo-router Tabs'),
-  I('CommandPalette', 2, 'Admin', 'dialog + combobox + listbox', '@angular/aria combobox, CDK Dialog', '—'),
-  I('Footer', 2, 'Web', 'contentinfo', 'native', '—'),
-  I('Card', 3, 'all', 'article / group', 'native', 'View'),
-  I('List', 3, 'all', 'list', 'native <ul>', 'FlatList'),
-  I('DataGrid', 3, 'Admin', 'table (Tab moves between controls; cell navigation with role=grid is DataGridAdvanced)', 'CDK table, virtual scroll', '—'),
-  I('BulkActionsBar', 3, 'Admin', 'region + status', 'native buttons', '—'),
-  I('Filters', 3, 'Web · Admin', 'group + dialog (panel)', 'forms + CDK overlay', 'sheet'),
-  I('DescriptionList', 3, 'all', 'dl', 'native', 'View'),
-  I('Avatar', 3, 'all', 'img (alt) / none', 'native', 'Image'),
-  I('Popover', 3, 'Web · Admin', 'dialog (non-modal)', 'popover + anchor positioning; CDK overlay', 'sheet'),
-  I('Timeline', 3, 'all', 'list', 'native', 'FlatList'),
-  I('Accordion', 3, 'all', 'disclosure (native <details>)', 'native <details>', 'Pressable + Collapsible'),
-  I('TreeView', 3, 'Admin', 'tree', '@angular/aria tree', '—'),
-  I('KpiStat', 3, 'Web · Admin', 'group (text)', 'native', 'View'),
-  I('ChartKit', 3, 'Web · Admin', 'img + table alternative', 'SVG + data table', 'react-native-svg'),
-  I('PriceDisplay', 5, 'all', 'text (Intl)', 'pipe', 'Text'),
-  I('Rating', 5, 'all', 'radiogroup (input) / img (display)', 'native radios', 'Pressable'),
-  I('CodeBlock', 3, 'Web · Admin', 'code region', 'native <pre>', 'Text mono'),
-  I('Kbd', 2, 'Web · Admin', 'kbd', 'native', '—'),
-  I('Divider', 8, 'all', 'separator', 'native <hr>', 'View'),
-  I('Alert', 4, 'all', 'status / alert', 'native + LiveAnnouncer', 'View'),
-  I('InlineMessage', 4, 'all', 'status', 'native', 'View'),
-  I('Drawer', 4, 'Web · Admin', 'dialog', 'CDK Dialog (side)', '—'),
-  I('BottomSheet', 6, 'APP', 'dialog', '—', '@gorhom/bottom-sheet or Modal'),
-  I('ActionSheet', 6, 'APP', 'menu', '—', 'ActionSheetIOS / sheet'),
-  I('Progress', 4, 'all', 'progressbar', 'native <progress>', 'View'),
-  I('Skeleton', 4, 'all', 'aria-busy on region', 'native', 'View'),
-  I('Spinner', 8, 'all', 'aria-busy on owner', 'native', 'ActivityIndicator'),
-  I('ReskinDemo', 1, 'all', '— (demonstration)', '—', '—'),
-  I('EmptyState', 4, 'all', 'section; region when it has a name', 'native', 'View'),
-  I('ErrorState', 4, 'all', 'alert', 'native', 'View'),
-  I('OfflineBanner', 4, 'all', 'status', 'native + navigator.onLine', 'NetInfo'),
-  I('PermissionDenied', 4, 'all', 'section; region when it has a name', 'route', 'screen'),
-  I('ConsentBanner', 4, 'Web', 'region + dialog (settings)', 'CDK Dialog', '—'),
-  I('AssistantChat', 4, 'Web · APP · Admin', 'log + form', 'CDK a11y LiveAnnouncer', 'FlatList (inverted)'),
-  I('Hero', 5, 'Web', 'region', 'native', '—'),
-  I('SectionHeader', 5, 'Web', 'heading', 'native', '—'),
-  I('FeatureGrid', 5, 'Web', 'list', 'native', '—'),
-  I('LogoStrip', 5, 'Web', 'list of img', 'native', '—'),
-  I('Testimonial', 5, 'Web', 'figure + blockquote', 'native', '—'),
-  I('PricingTable', 5, 'Web', 'table / list', 'native', '—'),
-  I('Faq', 5, 'Web', 'region + disclosure (native <details>)', 'native <details>', '—'),
-  I('CtaBand', 5, 'Web', 'region', 'native', '—'),
-  I('NewsletterSignup', 5, 'Web', 'form', 'forms', '—'),
-  I('ContactForm', 5, 'Web', 'form', 'forms', '—'),
-  I('Gallery', 5, 'Web', 'list of buttons + dialog (viewer)', 'native + CDK Dialog', '—'),
-  I('VideoShell', 5, 'Web', 'figure + button, then native controls', 'native <video>', 'expo-video'),
-  I('MapCard', 5, 'Web · APP', 'region + link', 'native', 'react-native-maps'),
-  I('SafeAreaScaffold', 6, 'APP', '—', '—', 'SafeAreaView'),
-  I('LargeTitleHeader', 6, 'APP', 'heading', '—', 'Stack header (large title)'),
-  I('PullToRefresh', 6, 'APP', 'status', '—', 'RefreshControl'),
-  I('SwipeActions', 6, 'APP', 'buttons revealed (+ visible alternative)', '—', 'react-native-gesture-handler Swipeable'),
-  I('PermissionPriming', 6, 'APP', 'dialog / screen', '—', 'screen + expo permissions'),
-  I('InAppNotification', 6, 'APP', 'status', '—', 'Animated view'),
-  I('DataGridAdvanced', 7, 'Admin', 'grid (arrow keys) + rowgroup', 'CDK table + roving cell focus', '—'),
-  I('LocaleReference', 7, 'all', 'table', 'Intl pipes (DatePipe, CurrencyPipe with locale)', 'Intl (Hermes)'),
-  I('TemplateWebHome', 7, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
-  I('TemplateDetail', 7, 'Web', 'main + complementary', 'route + standalone components', '—'),
-  I('TemplateFlow', 7, 'Web · APP', 'form + list (steps)', 'route + reactive forms', 'stack screens'),
-  I('TemplateAdminList', 7, 'Admin', 'navigation + main', 'route + CDK table', '—'),
-  I('TemplateAdminDetail', 7, 'Admin', 'navigation + main + complementary', 'route', '—'),
-  I('TemplateAppHome', 7, 'APP', 'screen', '—', 'expo-router screen'),
-  I('TemplateAdminDetailStates', 8, 'Admin', 'region per state; status/alert live regions', 'state templates', '—'),
-  I('TemplateAdminStates', 8, 'Admin', 'region per state; status/alert live regions', 'state templates', '—'),
-  I('TemplateFlowStates', 8, 'Web', 'alert / status; error summary links to fields', 'state templates', '—'),
-  I('TemplateAppStates', 8, 'APP', 'status live region', '—', 'expo-router screen states'),
-  // 1.0.0 content pass (CONFLICT-PREP-023, owner 2026-12-13): domain-free requirements document page; new in 1.0.0, approved with it (PD-016)
-  I('TemplateDocument', 9, 'Web', 'main + region per table (caption, row/column headers)', 'route + standalone components', '—'),
-];
+// This file is the index: the rows are in inventory/<family>.ts. A card with two rows fails the build (inventoryProblems in checks.ts).
+import type { Inv } from './inventory/row.ts';
+import { ROWS as base } from './inventory/base.ts';
+import { ROWS as buttons } from './inventory/buttons.ts';
+import { ROWS as forms } from './inventory/forms.ts';
+import { ROWS as navigation } from './inventory/navigation.ts';
+import { ROWS as overlays } from './inventory/overlays.ts';
+import { ROWS as shell } from './inventory/shell.ts';
+import { ROWS as data } from './inventory/data.ts';
+import { ROWS as content } from './inventory/content.ts';
+import { ROWS as pageHome } from './inventory/page-home.ts';
+import { ROWS as publicPages } from './inventory/public.ts';
+import { ROWS as work } from './inventory/work.ts';
+export type { Inv } from './inventory/row.ts';
+
 // The components of the last approved release, 1.0.1 (PD-131): the same list as in 1.0.0 (PD-016, tag ak-default-v1.0.0). A frozen record: only the owner's approval of a
 // release changes it, together with LAST_RELEASE in model.ts. A new or renamed component is not in it, so it is never shown as approved (1.0.1).
 export const APPROVED_COMPONENTS: readonly string[] = [
@@ -129,3 +31,6 @@ export const APPROVED_COMPONENTS: readonly string[] = [
   'LocaleReference', 'TemplateWebHome', 'TemplateDetail', 'TemplateFlow', 'TemplateAdminList', 'TemplateAdminDetail', 'TemplateAppHome',
   'TemplateAdminDetailStates', 'TemplateAdminStates', 'TemplateFlowStates', 'TemplateAppStates', 'TemplateDocument',
 ];
+// The order of the output: the approved components in the order of the list above, then every other card in the order of the families here.
+const place = (r: Inv) => { const i = APPROVED_COMPONENTS.indexOf(r.name); return i < 0 ? APPROVED_COMPONENTS.length : i; };
+export const INVENTORY: Inv[] = [...base, ...buttons, ...forms, ...navigation, ...overlays, ...shell, ...data, ...content, ...pageHome, ...publicPages, ...work].sort((a, b) => place(a) - place(b));

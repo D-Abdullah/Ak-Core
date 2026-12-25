@@ -1,0 +1,14 @@
+/* ── Audit 2 (0.12.1) ── */
+/* Layout primitives for templates (D-13): products rebuild templates from these, not from preview classes */
+.ak-stack { display: grid; gap: var(--space-stack-md); min-inline-size: 0; }
+.ak-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); }
+:is(ul, ol).ak-cluster { margin: 0; padding-inline-start: 0; list-style: none; } /* content round 2 (DDC-02): a list cluster shows no bullets */
+.ak-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-160) + var(--space-80))), 1fr)); gap: var(--space-inline-lg); }
+/* Phones: KPI strip stays one row (D-14); order summary comes before the form so the total is seen before paying (D-15) */
+@media (max-width: {bp-md-down}) {
+  .ak-kpis { grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-80) + var(--space-24)), 1fr)); gap: var(--space-inline-sm); }
+  .ak-kpis .ak-kpi__value { overflow-wrap: normal; }
+  .ak-kpis .ak-kpi { padding: var(--space-inset-sm); }
+  .ak-kpis .ak-kpi__value { font-size: var(--font-size-body-lg); }
+  .ak-split > aside { order: -1; }
+}
