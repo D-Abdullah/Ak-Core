@@ -344,9 +344,16 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-menuitem__meta { margin-inline-start: auto; color: var(--color-text-muted); }
 .ak-menu__sep { block-size: 0; margin: var(--space-4) var(--space-inset-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
 /* the usual width of a menu does not push it out of a screen of 320 px */
-.ak-menu[popover] { box-sizing: border-box; min-inline-size: min(var(--size-popover), 100% - var(--space-16)); }
-/* on a low screen (also 400% zoom) there is no room above or below the control: the menu takes the middle of the screen and scrolls inside */
-@media (max-height: 479px) { .ak-menu[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; } }
+.ak-menu[popover] { box-sizing: border-box; min-inline-size: min(var(--size-popover), 100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
+/* A menu placed beside its control flips to the side that has room. When no side has room for all of it, it takes the middle of the screen
+   and scrolls inside, also on a low screen and at 400% zoom. A height limit on the menu itself would stop the flip: a menu cut to the space
+   below never "does not fit". */
+@position-try --ak-screen { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); }
+.ak-menu[popover] { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
+/* the split button's own limit (buttons-group.css) is such a limit */
+:is(.ak-splitbtn ~ .ak-menu, .ak-splitbtn .ak-menu)[popover] { max-block-size: none; }
+/* without these fallbacks nothing can flip, so the limit applies always */
+@supports not (position-try-fallbacks: flip-block) { .ak-menu.ak-menu[popover] { max-block-size: calc(100% - var(--space-16)); } }
 /* ── Inline field action (reveal, clear) ── */
 .ak-control__action { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; inline-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); block-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); flex: none;
   margin-inline-end: calc(var(--space-4) * -1); border-radius: var(--radius-xs); color: var(--color-text-secondary); cursor: pointer; }
@@ -690,9 +697,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-popover__head > :first-child { min-inline-size: 0; overflow-wrap: anywhere; } /* a long title wraps instead of pushing the close button out */
 .ak-popover__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-popover__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); }
-@supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }
-/* On a low screen (also 400% zoom) there is no room above or below the control: the popover takes the middle of the screen and scrolls inside. With more room it keeps its own height, so it can flip */
-@media (max-height: 479px) { .ak-popover[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; } }
+/* --ak-screen (overlays-menu.css): when no side of the control has room, the middle of the screen, scrolling inside */
+.ak-popover[popover] { overflow: auto; overscroll-behavior: contain; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
+@supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); } }
+@supports not (position-try-fallbacks: flip-block) { .ak-popover[popover] { max-block-size: calc(100% - var(--space-16)); } }
 /* ── Table as cards: with data-stack, a narrow container shows one card per row and each cell names its column (data-label).
    The markup states the table roles, because a changed display can drop them. ── */
 .ak-table-wrap[data-stack] { container: ak-table / inline-size; }

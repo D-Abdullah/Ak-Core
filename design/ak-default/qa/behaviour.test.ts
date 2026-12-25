@@ -323,6 +323,49 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
   await input.fill('5'); await input.blur(); const low = await state(); await input.fill('6000'); await input.blur(); const high = await state(); await input.fill('100'); await input.blur(); const fine = await state();
   check('T2.1', 'money field: below the minimum and above the maximum show the message, a value between them clears it', low.invalid === 'true' && low.message && high.invalid === 'true' && high.message && fine.invalid === null && !fine.message, { low, high, fine });
   await p.close(); }
+// An amount is never changed in silence: what cannot be read stays as typed, is marked invalid and says how to write it
+{ const p = await browser.newPage(); const errors: string[] = []; p.on('pageerror', (e: Error) => errors.push(e.message));
+  await p.goto(`file://${join(DS, 'components', 'MoneyField', 'preview.html')}`);
+  const field = p.locator('.pv-panel[lang="en"] [data-ak-variant="default"]'), input = field.locator('input'), hint = await field.locator('.ak-field__hint').getAttribute('id');
+  const after = async (typed: string, attrs: Record<string, string> = {}) => { await input.evaluate((e: Element, a: Record<string, string>) => { for (const n of ['data-decimals', 'data-min', 'data-max']) e.removeAttribute(n); for (const [n, v] of Object.entries(a)) e.setAttribute(n, v); }, { 'data-min': '10', 'data-max': '5000', ...attrs });
+    await input.fill(typed); await input.blur();
+    return field.evaluate((f: Element) => { const i = f.querySelector('input')!, m = f.querySelector<HTMLElement>('[data-ak-money-error]')!; return { value: i.value, invalid: i.getAttribute('aria-invalid') === 'true' && i.closest('.ak-control')!.hasAttribute('data-invalid'), said: m.hidden ? '' : m.textContent!.trim(), described: i.getAttribute('aria-describedby') ?? '', error: m.id, spoken: f.querySelector('[data-ak-money-full]')!.textContent }; }); };
+  const LIMIT = 'Enter an amount between 10 and 5,000', big = { 'data-max': '99999999999999999999' };
+  const unreadable = ['12,50', '12،5', '-50', '−50', '1e3', '1.2.3', '1,25', 'SAR 50', '1.250,00', '1.005', '1.234', '5000.004', '1.500', '0,250', '1,250 000', '12 50', '1,0000', '.', '-', '12\u200B50'];
+  const wrong: unknown[] = []; let format = '';
+  for (const t of unreadable) { const r = await after(t); format ||= r.said; if (r.value !== t || !r.invalid || !r.said || r.said === LIMIT || r.said !== format || r.spoken !== '') wrong.push({ t, ...r }); }
+  check('MONEY-1', 'money field: what it cannot read stays as typed, is invalid and says how to write it', !wrong.length, wrong.slice(0, 3));
+  const good: [string, string, Record<string, string>, boolean][] = [['1250', '1,250.00', {}, false], ['1 250', '1,250.00', {}, false], ['١٬٢٥٠٫٥', '1,250.50', {}, false], ['۱۲۵۰', '1,250.00', {}, false], ['\u200F1250\u200E', '1,250.00', {}, false], ['  42.5  ', '42.50', {}, false], ['.5', '0.50', { 'data-min': '0' }, false],
+    ['007', '7.00', {}, true], ['9.99', '9.99', {}, true], ['10', '10.00', {}, false], ['5000.00', '5,000.00', {}, false], ['5000.01', '5,000.01', {}, true],
+    ['12345678901234567.89', '12,345,678,901,234,567.89', big, false], ['12345678901234567.89', '12,345,678,901,234,567.89', { 'data-max': '12345678901234567.88' }, true], ['12345678901234567.89', '12,345,678,901,234,567.89', { ...big, 'data-min': '12345678901234567.90' }, true],
+    ['1.234', '1.234', { 'data-decimals': '3', 'data-min': '0' }, false], ['12.5', '12.500', { 'data-decimals': '3' }, false], ['1250', '1,250', { 'data-decimals': '0' }, false]];
+  const off: unknown[] = [];
+  for (const [t, value, attrs, out] of good) { const r = await after(t, attrs); if (r.value !== value || r.invalid !== out || (out ? !r.said || r.said === format : !!r.said)) off.push({ t, attrs, ...r }); }
+  check('MONEY-3', 'money field: a readable amount is grouped and filled to the places of the currency, digit for digit, and compared with its limits', !off.length, off.slice(0, 3));
+  const places: unknown[] = [];
+  for (const [t, d] of [['12.5', '0'], ['1.2345', '3']]) { const r = await after(t, { 'data-decimals': d }); if (r.value !== t || !r.invalid || !r.said) places.push({ t, d, ...r }); }
+  check('MONEY-3', 'money field: more places than data-decimals is an error, not a rounding', !places.length, places);
+  const bad = await after('12,50'), fine = await after('100');
+  check('MONEY-1', 'money field: the error is in aria-describedby beside the hint, and is removed again', bad.described.split(' ').includes(hint!) && !!bad.error && bad.described.split(' ').includes(bad.error) && !fine.described.split(' ').includes(bad.error) && fine.described.split(' ').includes(hint!), { bad, fine });
+  await input.fill('12,50'); await input.blur(); await input.focus(); const kept = await input.inputValue(); await input.blur();
+  check('MONEY-1', 'money field: coming back to an unreadable amount leaves it as it is', kept === '12,50', kept);
+  // the caret stays where it was while digits are turned into 0-9
+  const set = async (value: string, from: number, to = from) => { await input.focus(); await input.evaluate((e: HTMLInputElement, [v, a, b]: [string, number, number]) => { e.value = v; e.setSelectionRange(a, b); }, [value, from, to]); };
+  const at = () => input.evaluate((e: HTMLInputElement) => [e.value, e.selectionStart, e.selectionEnd]);
+  await set('1250.00', 1); await p.keyboard.insertText('٣'); await p.keyboard.insertText('٤'); const middle = await at();
+  await set('1250.00', 1, 3); await p.keyboard.insertText('٧'); const selected = await at();
+  await set('1250.00', 2); await p.keyboard.insertText('٨٨\u200F٨'); const paste = await at();
+  await set('1250', 4); await p.keyboard.press('Home'); await p.keyboard.insertText('۹'); const persian = await at();
+  check('MONEY-2', 'money field: the caret stays in place when digits become 0-9, in the middle, over a selection and after a paste', `${middle}|${selected}|${paste}|${persian}` === '134250.00,3,3|170.00,2,2|1288850.00,5,5|91250,1,1', { middle, selected, paste, persian });
+  await set('12', 2); const cdp = await p.context().newCDPSession(p); await cdp.send('Input.imeSetComposition', { text: '٣', selectionStart: 1, selectionEnd: 1 }); const composing = await input.inputValue(); await cdp.send('Input.insertText', { text: '٣' }); const composed = await at();
+  check('MONEY-2', 'money field: an input method that is composing is left alone, and the digit becomes 0-9 when it is done', composing === '12٣' && `${composed}` === '123,3,3', { composing, composed });
+  await input.blur();
+  const messages: string[][] = await p.evaluate(() => [...document.querySelectorAll('input[data-ak-money]')].map((i) => { const e = i.closest('.ak-field')!.querySelector('[data-ak-money-error]'); return [i.closest('[lang]')!.getAttribute('lang')!, e?.getAttribute('data-ak-money-limit') ?? '', e?.getAttribute('data-ak-money-format') ?? '']; }));
+  check('MONEY-1', 'money field: every field with data-ak-money has its own limit message and unreadable message, in its language', messages.length === 4 && messages.every(([l, a, b]) => !!a && !!b && a !== b && (l === 'ar') === /[\u0600-\u06FF]/.test(a) && (l === 'ar') === /[\u0600-\u06FF]/.test(b)), messages);
+  await field.evaluate((f: Element) => f.querySelector('[data-ak-money-error]')!.remove()); await input.fill('12,50'); await input.blur();
+  const bare = await field.evaluate((f: Element) => { const i = f.querySelector('input')!; return { value: i.value, invalid: i.getAttribute('aria-invalid'), box: i.closest('.ak-control')!.hasAttribute('data-invalid') }; });
+  check('MONEY-1', 'money field: without an error element the field is still marked invalid', bare.value === '12,50' && bare.invalid === 'true' && bare.box && !errors.length, { bare, errors });
+  await p.close(); }
 { const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'ChoiceCard', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
   const group = p.locator('.pv-panel[lang="en"] [data-ak-variant="single"]'), extra = group.locator('.ak-choice__extra');
   const before = await extra.isVisible(); await group.locator('.ak-choice__title', { hasText: 'Printed copy' }).click(); const after = await extra.isVisible();
@@ -406,6 +449,45 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
   }
   check('PRB-DS-266', `must fail: each of the ${CASES.length} overlays loses something by touch when it cannot scroll by itself`, !missed.length, { missed });
   check('PRB-DS-266', 'must fail: without the rules for a low screen, both dialogs and the side drawer lose something by touch', ['form dialog', 'long dialog', 'side drawer'].every((n) => caught.includes(n)), { caught });
+  // at every height the whole of a menu and of a popover beside its control can be reached; measured when the entrance has ended
+  const rows = (n: number) => Array.from({ length: n }, (_, i) => `<button type="button" role="menuitem" class="ak-menuitem"${i === n - 1 ? ' data-t="main"' : ''}>Action number ${i + 1}</button>`).join('');
+  const PLACE = { top: 'inset-block-start: 4px', middle: 'inset-block-start: 45%', bottom: 'inset-block-end: 4px' }, POINT = { top: '20px', middle: '50%', bottom: 'calc(100% - 30px)' };
+  type Where = keyof typeof PLACE;
+  const trigger = (w: Where, label: string) => `<button type="button" id="t" popovertarget="o" style="position: fixed; inset-inline-start: 8px; ${PLACE[w]}">${label}</button>`;
+  const list = (n: number, style = '') => `<div class="ak-menu body-sm" popover id="o" role="menu" aria-label="Actions" style="${style}">${rows(n)}</div>`, BESIDE = 'position-area: block-end span-inline-end';
+  const SURFACES: Record<string, (n: number, w: Where) => string> = {
+    'menu beside its control': (n, w) => trigger(w, 'Actions') + list(n, BESIDE),
+    'split button menu': (n, w) => `<div class="ak-splitbtn" style="position: fixed; inset-inline-start: 8px; ${PLACE[w]}"><button type="button" class="ak-btn">Save</button><button type="button" class="ak-btn" id="t" popovertarget="o">More</button></div>` + list(n, BESIDE),
+    'menu with no place of its own': (n, w) => trigger(w, 'Actions') + list(n),
+    'context menu at a point': (n, w) => trigger(w, 'Actions') + list(n, `inset: auto; inset-inline-start: 40px; inset-block-start: ${POINT[w]}`),
+    popover: (n, w) => trigger(w, 'Share') + `<div class="ak-popover body-sm" popover id="o" role="dialog" aria-label="Share link">${rows(n)}</div>`,
+  };
+  // one window for each screen size and direction; setContent starts each case afresh
+  const windowFor = async (view: { width: number; height: number }) => { const c = await browser.newContext({ viewport: view, hasTouch: true, reducedMotion: 'no-preference' }), p = await c.newPage(); return { c, p, cdp: await c.newCDPSession(p) }; };
+  const shown = async (p: any, body: string, dir: string) => { await p.mouse.move(0, 0); await p.setContent(`<!doctype html><html lang="en" dir="${dir}" data-theme="light"><head><style>${full}</style></head><body>${body}</body></html>`); await p.click('#t'); await p.evaluate(() => Promise.all(document.getElementById('o')!.getAnimations().map((a) => a.finished)).then(() => null)); };
+  const inside = (p: any) => p.evaluate(() => { const b = document.getElementById('o')!.getBoundingClientRect(); return b.left >= -0.5 && b.top >= -0.5 && b.right <= innerWidth + 0.5 && b.bottom <= innerHeight + 0.5; });
+  for (const [name, build] of Object.entries(SURFACES)) for (const view of [{ width: 1280, height: 500 }, { width: 1280, height: 800 }, { width: 390, height: 844 }, { width: 320, height: 256 }]) for (const dir of ['ltr', 'rtl']) {
+    const lost: string[] = [], { c, p, cdp } = await windowFor(view);
+    for (const n of [14, 30]) for (const w of Object.keys(PLACE) as Where[]) { const id = `${n} items, control ${w}`;
+      await shown(p, build(n, w), dir); if (!(await inside(p))) lost.push(`${id}: not on the screen`);
+      // keyboard: every item shows when it has the focus
+      const hidden: number = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('#o [role=menuitem]')].filter((e) => { e.focus(); const r = e.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(r.top >= -1 && r.bottom <= innerHeight + 1 && hit && (e === hit || e.contains(hit))); }).length); if (hidden) lost.push(`${id}: ${hidden} items by keyboard`);
+      // wheel and touch start from the top again; a touch gesture moves only what a person can scroll
+      for (const by of ['wheel', 'touch']) { const at: { x: number; y: number; far: number; tall: number } = await p.evaluate(() => { const o = document.getElementById('o')!; o.scrollTop = 0; const r = o.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(Math.max(1, Math.min(innerHeight - 2, (r.top + Math.min(r.bottom, innerHeight)) / 2))), far: o.scrollHeight, tall: Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) }; });
+        if (by === 'wheel') { await p.mouse.move(at.x, at.y); for (let i = 0; i < 4 && !(await seen(p, 'main')); i++) { await p.mouse.wheel(0, at.far); await settle(p); } }
+        else for (let i = 0; i < 12 && !(await seen(p, 'main')); i++) { // long swipes; the finger rests before it lifts, so nothing flings on
+          const touch = (type: string, y: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: at.x, y }] }), up = Math.round(at.tall * 0.4);
+          await touch('touchStart', at.y + up); for (const part of [0.25, 0.5, 0.75, 1, 1]) await touch('touchMove', Math.round(at.y + up - 2 * up * part)); await p.waitForTimeout(60); await touch('touchEnd', 0); await settle(p); }
+        if (!(await seen(p, 'main'))) lost.push(`${id}: the last item by ${by}`); } }
+    await c.close();
+    check('MENU-5', `${view.width} x ${view.height}, ${dir}, ${name}: all of 14 and 30 items by keyboard, wheel and touch`, !lost.length, { lost: lost.length, first: lost.slice(0, 4) }); }
+  // with room it stays beside its control, and flips
+  { const { c, p } = await windowFor({ width: 1280, height: 800 });
+    for (const name of ['menu beside its control', 'split button menu', 'popover']) for (const dir of ['ltr', 'rtl']) for (const [w, above] of [['top', false], ['middle', false], ['bottom', true]] as const) { await shown(p, SURFACES[name](4, w), dir);
+      const r = await p.evaluate(() => { const s = document.getElementById('o')!, a = s.getBoundingClientRect(), t = document.getElementById('t')!.getBoundingClientRect(); return { above: Math.round(t.top - a.bottom), below: Math.round(a.top - t.bottom), scrolls: s.scrollHeight > s.clientHeight + 1 }; });
+      const gap = name === 'popover' ? 8 : 0;
+      check('MENU-5', `1280 x 800, ${dir}, ${name}, control at the ${w}: ${above ? 'flipped above' : 'below'} it, whole`, Math.abs((above ? r.above : r.below) - gap) <= 1 && !r.scrolls, r); }
+    await c.close(); }
   // the entrance of a dialog and of a toast moves by the distance of the motion level; a quiet toast does not move
   for (const [level, dialogMoves, toastMoves] of [['quiet', 8, 0], ['standard', 8, 8]] as const) { const p = await browser.newPage(); await p.emulateMedia({ reducedMotion: 'no-preference' });
     await p.setContent(`<!doctype html><html lang="en" data-ak-motion="${level}"><head><style>${full}</style></head><body><dialog class="ak-dialog" open>Dialog</dialog><div class="ak-toast">Toast</div></body></html>`);

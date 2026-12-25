@@ -10,6 +10,13 @@
 .ak-menuitem__meta { margin-inline-start: auto; color: var(--color-text-muted); }
 .ak-menu__sep { block-size: 0; margin: var(--space-4) var(--space-inset-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
 /* the usual width of a menu does not push it out of a screen of 320 px */
-.ak-menu[popover] { box-sizing: border-box; min-inline-size: min(var(--size-popover), 100% - var(--space-16)); }
-/* on a low screen (also 400% zoom) there is no room above or below the control: the menu takes the middle of the screen and scrolls inside */
-@media (max-height: {bp-sm-down}) { .ak-menu[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; } }
+.ak-menu[popover] { box-sizing: border-box; min-inline-size: min(var(--size-popover), 100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
+/* A menu placed beside its control flips to the side that has room. When no side has room for all of it, it takes the middle of the screen
+   and scrolls inside, also on a low screen and at 400% zoom. A height limit on the menu itself would stop the flip: a menu cut to the space
+   below never "does not fit". */
+@position-try --ak-screen { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); }
+.ak-menu[popover] { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
+/* the split button's own limit (buttons-group.css) is such a limit */
+:is(.ak-splitbtn ~ .ak-menu, .ak-splitbtn .ak-menu)[popover] { max-block-size: none; }
+/* without these fallbacks nothing can flip, so the limit applies always */
+@supports not (position-try-fallbacks: flip-block) { .ak-menu.ak-menu[popover] { max-block-size: calc(100% - var(--space-16)); } }
