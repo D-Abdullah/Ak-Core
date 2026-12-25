@@ -6,9 +6,9 @@ The one state file of the agents. Newest batch first, ten lines at most per batc
 
 ## Now (2026-12-25, evening)
 
-- **Done:** wave 0 (T0.1 to T0.11); of wave 1: T1.2, T1.3, T1.7. The guard patch (pull request 33) is merged into this branch: hooks 262, guard self-test 395, no failure.
-- **Running:** the graph has the status `running`; one worktree `.claude/worktrees/wt-ds2-<task>` and one branch `agent/claude/ds2-<task>` per task. T1.1 is written and in its last check. T1.5, S1 and T4.11 have writers.
-- **Next:** pull request A (branch `agent/claude/ak-default-2.0-wave-0`, opened when its full gate passes; the owner merges); T1.4 and T1.6 after T1.1; then T4.10, T4.9, T4.15; then T1.8 and the look check of the owner.
+- **Done:** wave 0 (T0.1 to T0.11); of wave 1: T1.2, T1.3, T1.7; of wave 4: T4.2, T4.15. The guard patch (pull request 33) is merged into this branch: hooks 262, guard self-test 395, no failure.
+- **Running:** the graph has the status `running`; one worktree `.claude/worktrees/wt-ds2-<task>` and one branch `agent/claude/ds2-<task>` per task. T1.1 is written and in its last check. T1.5, S1, T4.10 and T4.11 have Sonnet writers since 20:30.
+- **Next:** pull request A (branch `agent/claude/ak-default-2.0-wave-0`, opened when its full gate passes; the owner merges); T1.4 and T1.6 after T1.1; then T4.9 and T4.12; then T1.8 and the look check of the owner.
 - **The 28 points of the owner** are tasks now (second part of wave 4 in the plan, PD-164). All are finished before the private copy.
 - Agents are Sonnet (PD-165). Briefs: `.scratch/notes/brief-*.md`; the text of each point: `.scratch/notes/points/<nn>.md` (never in Git). Run log: `.scratch/notes/run-log.md`.
 
