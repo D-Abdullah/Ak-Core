@@ -7,12 +7,22 @@ x-server: &server
     dockerfile: infra/docker/Dockerfile
     target: server
   init: true
+  logging: *logging
   environment: &server-settings
     # The driver takes the user and the password from PGUSER and PGPASSWORD, so no address holds them.
     DATABASE_URL: postgres://postgres:5432/${POSTGRES_DB:-app}
     PGUSER: ${POSTGRES_USER:-app}
     PGPASSWORD: ${POSTGRES_PASSWORD:-local-only}
     LOG_LEVEL: ${LOG_LEVEL:-info}
+    # Stack traces name the TypeScript file and line.
+    NODE_OPTIONS: --enable-source-maps
+
+# Logs stay on this machine, in a bounded size: the oldest file goes first.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 x-health: &health
   interval: 3s
@@ -22,6 +32,20 @@ x-health: &health
 services:
   postgres:
     image: postgres:18.7-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    logging: *logging
+    # Slow statements and lock waits are logged, never the values of a statement or the detail of an error.
+    command:
+      - postgres
+      - -c
+      - log_min_duration_statement=500
+      - -c
+      - log_lock_waits=on
+      - -c
+      - log_parameter_max_length=0
+      - -c
+      - log_parameter_max_length_on_error=0
+      - -c
+      - log_error_verbosity=terse
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-app}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
@@ -35,6 +59,7 @@ services:
 
   valkey:
     image: valkey/valkey:9.2.2-alpine3.25@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    logging: *logging
     # The queue is written to disk, and nothing is thrown away when memory is full.
     command: ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
     volumes:
@@ -84,6 +109,7 @@ services:
       context: ../..
       dockerfile: infra/docker/Dockerfile
       target: web
+    logging: *logging
     ports:
       - "127.0.0.1:${WEB_PORT:-47810}:8080"
     depends_on:

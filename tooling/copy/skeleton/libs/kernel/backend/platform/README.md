@@ -11,10 +11,11 @@
 | Read or write rows of a tenant | `tenantRows(manager, Entity)`, never the repository itself |
 | Tell others that something happened | `addToOutbox(manager, topic, ids)` in the same transaction as the change |
 | Handle such an event | register a handler in `JobRegistry`; `run` must cope with running twice, and `giveUp` records a failure for good |
-| Log | `log.info({ ids }, 'module.event')`: no `console`, no personal data |
+| Log | `log.info({ ids }, 'module.event')`: only the fields of `LOG_FIELDS`, a `code` of the catalogue on warnings and errors, no `console`, no personal data |
+| Take the log lines of pages | `clientLogs` (mounted by `configureHttp`): public, so limited in size and rate |
 | Trace and tenant of the current work | `currentContext()`; open one with `runInContext` |
 
-**Where later work goes:** the log catalogue and OpenTelemetry in `src/log.ts` and `src/context.ts`; error codes in `libs/contracts/platform`; sign-in replaces `TenantResolver` in `src/http.ts`.
+**Where later work goes:** OpenTelemetry spans in `src/log.ts` and `src/context.ts`; new error codes in `libs/contracts/platform/src/catalogue.ts`; sign-in replaces `TenantResolver` in `src/http.ts`.
 
 **Run and test alone:** it has no process of its own. `docker compose run --rm --build tools pnpm exec vitest run platform` checks the promises of the job runner; the tests of the modules exercise the rest.
 

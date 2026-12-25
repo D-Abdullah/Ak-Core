@@ -24,7 +24,8 @@ You need Docker with Compose v2. Run everything from the root of the project.
 | Check that no job is lost in outages (about five minutes) | `bash scripts/app/outage-test.sh` |
 | Lint, type check, tests, border check | `docker compose run --rm --build tools` |
 | Run one test file | `docker compose run --rm --build tools pnpm exec vitest run ping.tenant` |
-| Follow one request | `docker compose logs api worker`, then search for its trace ID |
+| Follow one request, or the error ID a user saw | `node tooling/debug-kit/trace.mjs <id>` (in the template: `node ../debug-kit/trace.mjs <id>`) |
+| See the new warnings and errors | `node tooling/debug-kit/errors.mjs` |
 | See what is healthy | `docker compose ps` |
 | Stop and keep the data | `docker compose down` |
 | Stop and delete the data | `docker compose down --volumes` |
@@ -53,9 +54,9 @@ Compose fills the rest for the containers; it matters only when a part runs outs
 | `apps/api`, `apps/worker`, `apps/web` | The three programs; they only wire modules together |
 | `libs/domain/ping` | The sample module: table, rules, endpoints, job |
 | `libs/contracts/` | Shapes that both sides check: see [libs/contracts](../libs/contracts/README.md) |
-| `libs/kernel/backend/platform` | Trace, tenant, log, errors, outbox, jobs, health |
+| `libs/kernel/backend/platform` | Trace, tenant, log, the client log address, errors, outbox, jobs, health |
 | `infra/docker`, `infra/caddy` | Images, the local stack and its web server |
-| `tooling/eslint`, `scripts/app` | The border rule and the two checks of the stack |
+| `tooling/eslint`, `scripts/app` | The border and log rules and the two checks of the stack |
 
 The page takes its look from `design/ak-default/exports/`: style sheets, fonts and icons, by path from `apps/web/angular.json` and `infra/docker/Dockerfile`. Nothing of it is copied into the code.
 
@@ -73,4 +74,4 @@ The page takes its look from `design/ak-default/exports/`: style sheets, fonts a
 
 ## Not set up yet
 
-Sign-in and permissions (every request is served, for the one tenant), a database role of its own for the API and the worker (they connect as the owner, a superuser, which row-level security does not bind: add the role before any policy), TLS and a production setup, OpenAPI, row-level security for many tenants, OpenTelemetry, the error catalogue and CI. Do not put this stack on a network that others can reach.
+Sign-in and permissions (every request is served, for the one tenant), a database role of its own for the API and the worker (they connect as the owner, a superuser, which row-level security does not bind: add the role before any policy), TLS and a production setup, OpenAPI, row-level security for many tenants, OpenTelemetry spans and metrics, an error tool with source maps, alerts and CI. Do not put this stack on a network that others can reach.

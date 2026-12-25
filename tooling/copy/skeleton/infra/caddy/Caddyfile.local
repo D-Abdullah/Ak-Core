@@ -7,6 +7,24 @@
 }
 
 :8080 {
+	# Each request, without headers, client address or query: those can hold tokens and personal data.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				resp_headers delete
+				request>remote_ip delete
+				request>client_ip delete
+				request>remote_port delete
+				user_id delete
+				request>uri regexp \?.* ?…
+			}
+		}
+	}
+	log_skip /health/live
+
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
