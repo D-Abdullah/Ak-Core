@@ -216,6 +216,33 @@ They take a writer slot only when one is free. Under 100 lines each, one runnabl
 | T4.7 | Copy guide, manifest, copy check, first-day checklist | T4.4, T4.6 | `docs/copy-guide/`, `tooling/copy/` | C | N/H | Rehearsal in a new temporary folder **outside** the repository, with its own `git init` and first commit: `ds-qa-round.sh` and `ds-checksums.sh` ask Git for the root, so inside `.scratch/` they would check AK-Core. Copy, build, checks, and a page with "Pending", "Approved" and one refused domain word | The copy builds, its links work, its own words pass. A fault placed only in the copy fails the rehearsal |
 | T4.8 | Fresh-reader test: ten questions, three files at most each | T4.5, T4.7 | – | new C | S/M | Ten answers | Each miss fixed once and asked again |
 
+### Wave 4, second part: the 28 points of the owner (PD-164)
+
+Approved on 2026-12-25. Each task starts as soon as its needs are done, beside waves 1 to 3, on its own files. All of them are finished before the private copy is made. Where this table and the one above differ, this one and the graph win. Writers are Sonnet.
+
+| id | Task | Points | Needs | Owns | Risk/Effort | Check | Done when |
+|---|---|---|---|---|---|---|---|
+| T4.9 | Context meter with handover, run log, quick stop check | 2, 8, 15 | T0.10 | `tooling/session/` | N/M | Unit tests with a real transcript sample; a small session filled past the limit | A session past 80% gets the handover text without stopping; the hook lines are ready for the owner patch of T4.3 |
+| T4.10 | Project edition of the agent files and the first-day list | 11, 12 | T0.10 | `tooling/copy/edition/` | H/M | A script finds no AK-Core-only rule, no link out of the copy and no reliance on protected branches | `AGENTS.md` of the copy has about 100 lines, one short file per area, a marked place for the licence text |
+| T4.11 | Document tree of the copy: folders with README, templates, index, new-item commands, document checks | 13 | T0.10 | `tooling/copy/tree/`, `tooling/copy/scripts/docs/`, `docs/standards/07-system-design.md`, `docs/standards/08-architecture.md`, `docs/standards/09-implementation-plan.md` | N/M | One of each kind made by command passes all checks; must-fail tests for a wrong place, a missing index entry, a dead link, a clash with an existing file | Any answer is three files away; own IDs of a project are accepted |
+| T4.12 | Master plan: layout, templates, built pages, checks | 27 | T4.11 | `tooling/copy/plan/`, `tooling/copy/scripts/plan/` | N/M | Must-fail tests: circle, missing part, double ID, feature without task, built page changed by hand | A sample plan with two rounds builds its pages from the task heads only |
+| S5 | Skill ak-plan with the plan standard, its check and the start prompt | 22, 24 | T4.12, S1 | `.claude/skills/ak-plan/`, `tooling/claude/project/skills/ak-plan/`, `docs/standards/10-plan.md` | N/M | Six runs; the check refuses an open question; a fresh reader names the first step from the prompt alone | Better with than without; the way to end plan mode without a start is tested and written in one line |
+| T4.13 | One review done properly: review pack, findings schema with coverage, prompt P21 | 25 | S1, T4.12 | `tooling/review/` | N/M | The pack command refuses results of another commit; six planted faults and one false alarm | The three kinds of reviewer (Codex, Claude, person) use one core list |
+| T4.14 | Progress page, feature states, client report, client notes | 24, 26 | T4.12, T4.13 | `tooling/copy/scripts/report/` | N/M | Preview writes nothing; text written by a person survives; only reviewed work is ready | One script runs after a passed review; sending stays with the owner |
+| T4.15 | Reply style ak-report in the new shape | 20 | T0.10 | `.claude/output-styles/ak-report.md`, `tooling/claude/project/output-styles/ak-report.md`, `tooling/claude/global/output-styles/ak-report.md` | S/M | Copies equal; three sample replies | English only, result first, NEEDS YOU block last |
+| T4.16 | Walking skeleton: api, worker, web, PostgreSQL, queue | 17 | T4.10 | `tooling/copy/skeleton/` | N/H | One command on a clean folder; one test of the flow page, database, queue job | Runs with `tenant_id`, one trace and the module borders; no business feature |
+| T4.17 | Debug kit: log format, error catalogue, trace and errors commands, local stack, device simulator | 14 | T4.16 | `tooling/copy/debug-kit/`, `docs/standards/11-logs-and-traces.md` | N/H | Four planted faults, one only in the browser; a fresh agent finds each from the traces | Standard of two pages at most, pinned stack, runbook template |
+| T4.18 | Patterns of a large and sensitive system: one standard, the marked ones shown in the skeleton | 23 | T4.17 | `docs/standards/12-system-patterns.md`, `tooling/copy/skeleton-patterns/` | H/H | A switch, a refused migration, the race test, the load limits | Only what the specification does not say yet is written |
+| T4.19 | How we write code here: one page, lint borders, file size and duplicate check, comments | 16 | T4.18 | `docs/standards/13-code.md`, `tooling/copy/code-rules/` | N/M | Must-fail tests for a crossed border and a file that is too long | The skeleton passes its own rules |
+| T4.20 | One finished page of 2.0 in the web app of the skeleton, both languages; list of missing Angular and Expo components | 18 | T4.19, T3.1, S4 | `tooling/copy/page-example/` | N/M | Look at the page in both languages on phone and desktop | Steps and time are in ak-slice; mock data in one typed place |
+| T4.21 | Owner block for the global settings, prepared only | 19 | S1, S2, S3, S4, S5, T4.9, T4.13, T4.15 | `ai/waves/global-settings/` | H/H | Run against a stand-in home folder, with undo | One table: what, why, what it changes, undo; two reviewers; the owner runs it |
+| T4.22 | Evaluation set of 14 real tasks | 7 | S1, S2, S3, S4, S5, T4.10, T4.13 | `tooling/evals/` | N/M | Fresh sessions with a clean copy; pass or fail by script where possible | Failed cases fixed once and run again; time, commands and tokens recorded |
+
+- Points 1, 3, 4, 5, 6 and 8 are ways of working. They are in force now; the brief of every agent holds what concerns it. The time rule of point 6 enters `AGENTS.md` with the owner patch of T4.3.
+- Points 9 and 21 are part of S1. `ak-review` gets point 25 from T4.13, `ak-debug` gets the trace part from T4.17, and `ak-slice` gets the steps of T4.20; the integrator joins these edits.
+- Point 10 is part of the rehearsal of T4.7. T4.8 follows in the same rehearsal copy.
+- Point 28 is T4.5. It is the last task of the wave, about 250 lines, and the reader of T4.8 proves it with the README alone.
+
 ### Wave 5: final gate
 
 | id | Task | Needs | Owns | By | Risk/Effort | Check | Done when |

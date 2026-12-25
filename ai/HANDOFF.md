@@ -1,13 +1,21 @@
 # Live state
 
-The one state file of the agents. Newest batch first, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md). Decisions: CR-046, PD-148 to PD-163. Everything in `prep/` is history.
+The one state file of the agents. Newest batch first, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md), graph: [waves/ak-default-2.0.json](waves/ak-default-2.0.json). Decisions: CR-046, PD-148 to PD-165. Everything in `prep/` is history.
 
-## Wave 0 (started 2026-12-25)
+**Leader:** the session `577076e9` (since 2026-12-25, 20:15 Cairo). A new session writes its own name here first; a session that no longer stands here stops writing.
 
-- Branch `agent/claude/ak-default-2.0`; `origin/main` `ae01052` is merged into it (1.0.1 is released, pull request 32 is merged). Task branches: `agent/claude/ds2-t<n>`, worktrees `.claude/worktrees/wt-ds2-t<n>`.
-- Joined: T0.1 to T0.11: wave 0 is complete. T0.3: the owner runs its block; the patch is `docs/change-requests/CR-046-guard.patch`. Pull request A comes from the branch `agent/claude/ak-default-2.0-wave-0`, which is merged here. PRB-DS-221 stays open for T1.5.
-- T0.6: the full gate takes 12:12 in six parts, 75:32 in one, with equal results. After the join: 142 negative and 416 behaviour checks pass. The stricter gate lists 117 known findings in 23 entries (`design/ak-default/qa/known-findings.json`), each with the task that repairs it; the list must be empty for the release. `SHA256SUMS` is current.
-- Joined of wave 1: T1.2, T1.3, T1.7. Running: T1.1, T1.5. Next: T1.4, T1.6, then T1.8 and the look check, T1.9. Briefs: `.scratch/notes/brief-wave1.md`, `brief-wave2.md`, `brief-skills.md`.
+## Now (2026-12-25, evening)
+
+- **Done:** wave 0 (T0.1 to T0.11); of wave 1: T1.2, T1.3, T1.7. The guard patch (pull request 33) is merged into this branch: hooks 262, guard self-test 395, no failure.
+- **Running:** the graph has the status `running`; one worktree `.claude/worktrees/wt-ds2-<task>` and one branch `agent/claude/ds2-<task>` per task. T1.1 is written and in its last check. T1.5, S1 and T4.11 have writers.
+- **Next:** pull request A (branch `agent/claude/ak-default-2.0-wave-0`, opened when its full gate passes; the owner merges); T1.4 and T1.6 after T1.1; then T4.10, T4.9, T4.15; then T1.8 and the look check of the owner.
+- **The 28 points of the owner** are tasks now (second part of wave 4 in the plan, PD-164). All are finished before the private copy.
+- Agents are Sonnet (PD-165). Briefs: `.scratch/notes/brief-*.md`; the text of each point: `.scratch/notes/points/<nn>.md` (never in Git). Run log: `.scratch/notes/run-log.md`.
+
+## Wave 0 (joined 2026-12-25)
+
+- The full gate takes 12:12 in six parts, 75:32 in one, with equal results. The stricter gate lists 117 known findings in 23 entries (`design/ak-default/qa/known-findings.json`), each with the task that repairs it; the list must be empty for the release.
+- PRB-DS-221 stays open for T1.5.
 - Reviews: Codex when it answers, otherwise a fresh `independent-reviewer` at once (PD-159). Codex says it has no usage until 2026-12-27 00:16.
 - Release bar of 2.0: no blocker, major or high finding open (PD-156).
 - Backups of all local branches: `~/ak-core-backups/`, two verified bundles of 2026-12-25.
