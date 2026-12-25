@@ -1034,7 +1034,7 @@
       "effort": "M",
       "check": "The pack command refuses results of another commit; six planted faults and one false alarm",
       "done": "The three kinds of reviewer (Codex, Claude, person) use one core list",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.14",
@@ -1048,7 +1048,7 @@
       "effort": "M",
       "check": "Preview writes nothing; text written by a person survives; only reviewed work is ready",
       "done": "One script runs after a passed review; sending stays with the owner",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.15",
