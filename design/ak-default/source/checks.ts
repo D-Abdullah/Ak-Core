@@ -136,11 +136,15 @@ export function componentContrast(prims: Prims = PRIMS, tag = '', comp: Record<s
 const isToken = (n: string, comp: Record<string, readonly unknown[]>) => !!(SEM[n] || comp[n] || PRIMS[n] || ALPHA[n]), isDisabledText = (n: string) => /-disabled(-|$)/.test(n) && n in CONTRAST_EXEMPT;
 // 'var(--a, var(--b))' → ['a', 'b']; null = no var(); a last fallback that is no var() comes back as written
 const varNames = (v: string): string[] | null => { const m = /^var\(\s*--([\w-]+)\s*(?:,([\s\S]*))?\)$/.exec(v.trim()); return m ? [m[1], ...(m[2] === undefined ? [] : varNames(m[2]) ?? [`"${m[2].trim()}"`])] : null; };
-// a selector that can only match a disabled control or something inside of one: true for every entry of the list and of every :is(), :where() and :has()
+// a selector that can only match a disabled control or something inside of one: true for every entry of the list and of every :is() and :where()
+// (a :has() says something about another element, so what is inside of it does not count; the label or frame around a native control is the exception, by name)
+const AROUND_CONTROL = /(?:^|\s)(?:\.ak-control|\.ak-check|\.ak-segmented > label)$/, SEAM = '\u0001'; // SEAM: where an entry of :is() was put in; a space there would read as a descendant
 export function onlyDisabled(selector: string): boolean {
   const end = (s: string, i: number) => { let d = 0; for (; i < s.length; i++) { if (s[i] === '(') d++; if (s[i] === ')' && --d === 0) break; } return i; };
   const open = (s: string): string[] => { const m = /:(not|is|where|has)\(/.exec(s); if (!m) return [s]; const from = m.index + m[0].length, to = end(s, from - 1), rest = s.slice(to + 1), start = s.slice(0, m.index);
-    return m[1] === 'not' ? open(start + rest) : splitComma(s.slice(from, to)).flatMap((x) => open(`${start} ${x} ${rest}`)); };
+    const subject = (r: string): boolean => /\([^()]*\)/.test(r) ? subject(r.replace(/\([^()]*\)/g, '')) : !/[\s>+~]/.test(r); // nothing follows: the rule paints the element that has the :has()
+    if (m[1] === 'has' && !(AROUND_CONTROL.test(start.replaceAll(SEAM, '')) && /^\s*>/.test(s.slice(from, to)) && subject(rest))) return open(start + rest);
+    return m[1] === 'not' ? open(start + rest) : splitComma(s.slice(from, to)).flatMap((x) => open(`${start}${SEAM}${x.trim()}${SEAM}${rest}`)); };
   return splitComma(selector).flatMap(open).every((x) => /:disabled(?![\w-])|\[disabled\]|\[data-disabled\]|\[aria-disabled=["']?true["']?\]/.test(x.split(/\s*[+~](?!=)\s*/).at(-1)!));
 }
 export function cssPairProblems(css: string, prims: Prims = PRIMS, tag = '', comp: Record<string, readonly unknown[]> = COMP): string[] {
@@ -529,12 +533,13 @@ export function domainTermHits(file: string, text: string): string[] {
 export type CopyTerm = [term: string, re: RegExp, alone?: true];
 // in = a class of an element around the place ("ak-pagehead__actions"), so the same words in another region of the card are still a hit
 export type CopyException = { file: string; term: string; text: string; in: string; count: number; reason: string };
+const NO_OBJECT = 'an|the|this|it|your|my|new|another|one|first|all|everything|now'; // words that name nothing: "Reset all" and "Create new" are still alone
 export function bannedCopy(glossary: string): CopyTerm[] {
   const rows = glossary.split('\n').filter((l) => /^\| /.test(l) && !/Concept|---/.test(l));
   // capitalised terms, Arabic terms and lowercase phrases; single lowercase words (order, user, job) are review-only because they occur inside allowed names
   const bare = (t: string) => t.replace(/\(.*?\)/g, '').trim(), cells = rows.flatMap((l) => (l.split('|')[4] ?? '').split(/[,/]/)), alone = new Set(cells.filter((t) => /\(alone\b/.test(t)).map(bare)), terms = cells.map(bare).filter((t) => /^[A-Z][A-Za-z ]+$/.test(t) || /[\u0600-\u06FF]/.test(t) || /^[a-z]+ [a-z ]+$/.test(t));
-  return [...[...new Set(terms)].map((t): CopyTerm => alone.has(t) ? [t, new RegExp(`^\\P{L}*${t}(?:\\P{L}+\\p{L})*\\P{L}*$`, 'u'), true] : [t, new RegExp(`(?<![A-Za-z])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)]),
-    ['Deposit', /\bDeposit\b/], ['العربون', /العربون/], ['Are you sure', /Are you sure/i], ['OK', /^OK$/], ['Visa', /\bVisa\b/], ['Mastercard', /Mastercard/], ['WhatsApp', /WhatsApp/], ['واتساب', /واتساب/], ['ادفع', /ادفع(?!\p{L})/u], ['Create request', /Create (?:an? )?(?:new )?request/], ['Reset filters', /Reset (?:all |the )*filters?(?![A-Za-z])/]];
+  return [...[...new Set(terms)].map((t): CopyTerm => alone.has(t) ? [t, new RegExp(`^\\P{L}*${t}(?:\\P{L}+(?:\\p{L}|${NO_OBJECT}))*\\P{L}*$`, 'u'), true] : [t, new RegExp(`(?<![A-Za-z])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)]),
+    ['Deposit', /\bDeposit\b/], ['العربون', /العربون/], ['Are you sure', /Are you sure/i], ['OK', /^OK$/], ['Visa', /\bVisa\b/], ['Mastercard', /Mastercard/], ['WhatsApp', /WhatsApp/], ['واتساب', /واتساب/], ['ادفع', /ادفع(?!\p{L})/u], ['Create request', /Create (?:[\p{L}\p{N}'’-]+ ){0,3}[Rr]equest(?!\p{L})/u], ['Reset filters', /Reset (?:[\p{L}\p{N}'’-]+ ){0,3}[Ff]ilters?(?!\p{L})/u]];
 }
 const ENTITIES: Record<string, string> = { tab: ' ', newline: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ensp: ' ', emsp: ' ', thinsp: ' ', shy: '', zwj: '', zwnj: '', lrm: '', rlm: '', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘' };
 export const decodeEntities = (s: string) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));?/gi, (m, hex, dec, name) => { const c = hex ? parseInt(hex, 16) : dec ? +dec : -1;
@@ -599,7 +604,7 @@ export const PENDING_TEXT = 'IMPLEMENTED, release candidate, pending owner appro
 // Two states, each with its exact text (1.0.1): the approved release, or a candidate that waits for the owner. Nothing else is a status.
 export function releaseStatusProblems(version: string, status: string, last: { version: string; date: string; decision: string }): string[] {
   const want = version === last.version ? approvalText(last) : PENDING_TEXT;
-  return status === want ? [] : [`source/model.ts: RELEASE_STATUS must be "${want}" for VERSION ${version} (LAST_RELEASE is ${last.version})`];
+  return status === want ? [] : [`source/tokens/release.ts: RELEASE_STATUS must be "${want}" for VERSION ${version} (LAST_RELEASE is ${last.version})`];
 }
 
 // ───────────────────────── export gates (1.0.1)
@@ -739,5 +744,5 @@ export function inventoryProblems(inventory: string[], previews: string[], docs:
 // Version fields of the platform packages (package.json, and package-lock.json at the top and for the root package) equal VERSION
 export function versionProblems(files: [file: string, json: Tree][], version: string): string[] {
   // a missing manifest (null) and a lockfile without its root package fail too (1.0.1)
-  return files.flatMap(([f, j]) => !j ? [`${f}: the file is missing`] : [j.version, ...(/package-lock\.json$/.test(f) || j.packages ? [j.packages?.['']?.version] : [])].filter((v) => v !== version).map((v) => `${f}: version ${v} is not ${version} (source/model.ts)`));
+  return files.flatMap(([f, j]) => !j ? [`${f}: the file is missing`] : [j.version, ...(/package-lock\.json$/.test(f) || j.packages ? [j.packages?.['']?.version] : [])].filter((v) => v !== version).map((v) => `${f}: version ${v} is not ${version} (source/tokens/release.ts)`));
 }
