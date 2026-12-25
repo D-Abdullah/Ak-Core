@@ -708,7 +708,7 @@
       "effort": "M",
       "check": "`npm run platforms`",
       "done": "Both kits pass",
-      "status": "running"
+      "status": "planned"
     },
     {
       "id": "T3.7",
