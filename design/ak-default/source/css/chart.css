@@ -1,19 +1,44 @@
-/* ── Chart kit (library-neutral reference) ── */
-.ak-chart { display: grid; gap: var(--space-stack-sm); min-inline-size: 0; }
+/* ── Chart kit (library-neutral reference) ──
+   The drawing follows its container: positions in the SVG are percentages of the plot, text and lines keep their size. So a chart has no viewBox; only a
+   line sits in an inner svg of 100 × 100 that stretches. The padding of .ak-chart__plot is the room for the axis labels, and 0 to 100% is the plot itself. */
+.ak-chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); align-content: start; min-inline-size: 0; margin: 0; }
 .ak-chart > * { margin: 0; }
 .ak-chart__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-inline-sm); }
-.ak-chart > svg { inline-size: 100%; block-size: var(--size-chart); overflow: visible; direction: ltr; }
-.ak-chart .grid { stroke: var(--color-dataviz-grid); stroke-width: var(--border-width-hairline); vector-effect: non-scaling-stroke; }
-.ak-chart .axis { stroke: var(--color-dataviz-axis); stroke-width: var(--border-width-hairline); vector-effect: non-scaling-stroke; }
-.ak-chart text { fill: var(--color-dataviz-label); font-family: var(--font-text); font-size: var(--font-size-caption); font-variant-numeric: tabular-nums; }
+.ak-chart__summary { color: var(--color-text-secondary); }
+.ak-chart > svg { inline-size: 100%; block-size: var(--chart-height); overflow: visible; direction: ltr; }
+.ak-chart > .ak-chart__plot { box-sizing: border-box; padding-block: var(--space-24); padding-inline: var(--space-32) 0; }
+.ak-chart > .ak-chart__plot[data-ticks="none"] { padding-inline: 0; } /* every mark has its value beside it, so there is no value axis */
+.ak-chart__scale { overflow: visible; }
+.ak-chart .grid { stroke: var(--color-dataviz-grid); stroke-width: var(--chart-grid-width); vector-effect: non-scaling-stroke; }
+.ak-chart .axis { stroke: var(--color-dataviz-axis); stroke-width: var(--chart-grid-width); vector-effect: non-scaling-stroke; }
+.ak-chart text { fill: var(--color-dataviz-label); font-family: var(--font-text); font-size: var(--font-size-caption); font-variant-numeric: tabular-nums;
+  stroke: var(--color-bg-surface); stroke-width: var(--space-4); stroke-linejoin: round; paint-order: stroke; } /* the edge in the colour of the surface keeps a label readable where a line passes behind it */
+.ak-chart text:lang(ar) { font-size: var(--font-size-caption-ar); }
 .ak-chart .s1 { fill: var(--color-dataviz-cat-1); stroke: var(--color-dataviz-cat-1); }
 .ak-chart .s2 { fill: var(--color-dataviz-cat-2); stroke: var(--color-dataviz-cat-2); }
 .ak-chart .s3 { fill: var(--color-dataviz-cat-3); stroke: var(--color-dataviz-cat-3); }
-.ak-chart .line { fill: none; stroke-width: var(--border-width-strong); stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.ak-chart .dash { stroke-dasharray: var(--size-dash-length) var(--size-dash-gap); }
-.ak-chart text.s1, .ak-chart text.s2, .ak-chart text.s3 { stroke: none; fill: var(--color-text-primary); font-weight: var(--font-weight-semibold); } /* direct labels: text colour for contrast; the series is identified by position and the legend swatch */
+/* a bar stands in an inner svg as wide as its place; it runs on below the axis, where that svg cuts it, so only the outer corners are round */
+.ak-chart .bar { --ak-bar: min(calc(100% - var(--chart-bar-gap)), var(--space-40)); x: calc(50% - var(--ak-bar) / 2); width: var(--ak-bar); rx: var(--chart-bar-radius); stroke: none; }
+.ak-chart .line { fill: none; stroke-width: var(--chart-line-width-default); stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ak-chart .line[data-emphasis] { stroke-width: var(--chart-line-width-emphasis); }
+.ak-chart .area { stroke: none; fill-opacity: var(--chart-area-opacity); }
+.ak-chart .point { stroke-width: var(--chart-point-size); stroke-linecap: round; } /* a line without length: its round ends are the point */
+.ak-chart .dash { stroke-dasharray: var(--size-dash-length) var(--size-dash-gap); stroke-linecap: butt; }
+.ak-chart text.s1, .ak-chart text.s2, .ak-chart text.s3 { stroke: var(--color-bg-surface); fill: var(--color-text-primary); font-weight: var(--font-weight-semibold); } /* direct labels: text colour for contrast; the series is identified by position and the legend swatch */
+.ak-chart__data > summary { inline-size: fit-content; list-style: none; }
+.ak-chart__data > summary::-webkit-details-marker { display: none; }
+.ak-chart__data[open] > summary { margin-block-end: var(--space-stack-sm); }
+@media (forced-colors: active) { /* fill and stroke keep their token colours by themselves, which vanish on a system background: the dash, the label and the place tell the series apart */
+  .ak-chart :is(.s1, .s2, .s3) { fill: CanvasText; stroke: CanvasText; }
+  .ak-chart .line { fill: none; }
+  .ak-chart :is(.bar, .area) { stroke: none; }
+  .ak-chart .axis { stroke: CanvasText; }
+  .ak-chart .grid { stroke: GrayText; }
+  .ak-chart text, .ak-chart text:is(.s1, .s2, .s3) { fill: CanvasText; stroke: Canvas; }
+}
 .ak-legend { display: flex; flex-wrap: wrap; gap: var(--space-inline-md); margin: 0; padding: 0; list-style: none; color: var(--color-text-secondary); }
 .ak-legend > li { display: inline-flex; align-items: center; gap: var(--space-4); }
-.ak-legend i { inline-size: var(--space-12); block-size: var(--space-4); border-radius: var(--radius-pill); background: currentColor; }
+.ak-legend i { inline-size: var(--space-16); border-block-start: var(--chart-line-width-emphasis) solid currentColor; } /* a border, because forced colours remove a background */
+.ak-legend .dash > i { border-block-start-style: dashed; }
 .ak-legend .s1 > i { color: var(--color-dataviz-cat-1); } .ak-legend .s2 > i { color: var(--color-dataviz-cat-2); } .ak-legend .s3 > i { color: var(--color-dataviz-cat-3); }
 

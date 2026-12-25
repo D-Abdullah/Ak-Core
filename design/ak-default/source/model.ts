@@ -4,7 +4,7 @@
 export { VERSION, LAST_RELEASE, RELEASE_STATUS, MODES, type Mode, DENSITIES, type Density } from './tokens/release.ts';
 export { BRAND, type Brand, DEMO_BRAND, DEMO_RADIUS } from './tokens/theme.ts';
 export { type Prim, buildRamps, PRIMS, ALPHA, inkOf, SHADOW_INK_LIGHT, scrimLight, type Sem, SEM, COMP } from './tokens/color.ts';
-export { VIZ } from './tokens/chart.ts';
+export { CHART, VIZ } from './tokens/chart.ts';
 export { SPACE_SCALE, SPACE_SEM, type Row, RADIUS, type ShadowRow, buildShadows, SHADOW, SIZE, BORDER, OPACITY, BLUR, ZINDEX, LAYOUT, SECTION_SPACE, DENSITY } from './tokens/space.ts';
 export { TEXT, FAMILIES_CSS, type TypeRow, TYPE, clamp, FONT_SETS } from './tokens/type.ts';
 export { DURATION, EASING, SPRINGS } from './tokens/motion.ts';
