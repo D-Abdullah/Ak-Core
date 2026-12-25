@@ -1,0 +1,20 @@
+/* ── skip link and visitor preferences (component layer) ── */
+/* The first stop of a page: <a class="ak-skip-link ak-sr-only">. It is visually hidden until it has the focus, then it lies over the start corner.
+   The target is <main id="…" tabindex="-1">. */
+.ak-skip-link:focus { position: fixed; z-index: var(--z-toast); inset-block-start: var(--space-8); inset-inline-start: var(--space-8); display: inline-flex; align-items: center; box-sizing: border-box;
+  inline-size: auto; block-size: auto; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); max-inline-size: calc(100% - var(--space-16)); margin: 0; overflow: visible; clip-path: none; white-space: normal;
+  padding: var(--space-inset-sm) var(--space-inset-md); background: var(--color-bg-surface-raised); border: var(--border-width-control) solid var(--color-border-strong); border-radius: var(--radius-control); }
+
+.ak-preferences { display: grid; gap: var(--space-stack-md); min-inline-size: 0; }
+.ak-preferences fieldset { display: grid; gap: var(--space-stack-xs); justify-items: start; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.ak-preferences p { margin: 0; }
+.ak-preferences__note { color: var(--color-text-secondary); }
+
+:root[data-ak-pref-contrast="more"] { --ak-hc-edge: var(--border-width-hairline); }
+
+/* Less motion: what runs only under prefers-reduced-motion: no-preference needs its own rule here. Loading indicators stand still as they do there. */
+:root[data-ak-pref-motion="reduce"] .ak-spinner { animation: none; border-inline-end-color: currentColor; border-block-start-color: transparent; }
+:root[data-ak-pref-motion="reduce"] :is(.ak-progress progress:not([value]), .ak-skeleton, .ak-typing > i) { animation: none; }
+:root[data-ak-pref-motion="reduce"] :is(.ak-accordion summary > .ak-icon, .ak-topnav__link[aria-expanded] > .ak-icon, .ak-card, .ak-swipe__row) { transition: none; }
+:root[data-ak-pref-motion="reduce"]::view-transition-group(*) { animation: none; }
+:root[data-ak-pref-motion="reduce"]::view-transition-old(*), :root[data-ak-pref-motion="reduce"]::view-transition-new(*) { animation-duration: var(--motion-duration-feedback); }
