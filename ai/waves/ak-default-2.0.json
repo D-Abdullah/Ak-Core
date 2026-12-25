@@ -262,7 +262,7 @@
       "effort": "M",
       "check": "Build, reduced-motion check",
       "done": "Each level is used by at least one card",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.3",
@@ -282,7 +282,7 @@
       "effort": "M",
       "check": "Contrast and colour-blindness gates, four modes",
       "done": "No new exception",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.4",
@@ -362,7 +362,7 @@
       "effort": "H",
       "check": "Four modes, both directions, licence record",
       "done": "They look like one family",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.8",

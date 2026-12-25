@@ -15,6 +15,9 @@ Sources: [ADR-0022](../../../../docs/adr/ADR-0022-ak-default-typefaces.md), [ADR
 | `motion-easing-signature` | token | Easing of a signature moment | T1.2 | `tokens/motion.ts` | ADR-0023 |
 | `data-ak-motion="quiet\|standard\|expressive"` | attribute | Motion level of a page or an area. The level changes the values of the `motion-*` tokens; it adds no names per level | T1.2 | `tokens/motion.ts` | ADR-0023 |
 | `motion` | DTCG modifier | The same three levels in the resolver | T1.2 | `tokens/motion.ts` | ADR-0023 |
+| `.ak-reveal`, `.ak-stagger` | class | A section, or the items of a list, come in with the scroll | T1.2 | `css/motion*.css` | chosen in T1.2 |
+| `data-ak-play="load"` | attribute | A reveal or stagger plays once, by time | T1.2 | `css/motion*.css` | chosen in T1.2 |
+| `data-ak-signature="<id>"` | attribute | Marks one of the three signature moments | T1.2 | `tokens/motion.ts` | chosen in T1.2 |
 | `chart-line-width-default` | token | Data line | T1.3 | `tokens/chart.ts` | ADR-0023 |
 | `chart-line-width-emphasis` | token | Line of the series that matters | T1.3 | `tokens/chart.ts` | ADR-0023 |
 | `chart-point-size` | token | Point on a line | T1.3 | `tokens/chart.ts` | ADR-0023 |
