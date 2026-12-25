@@ -17,7 +17,7 @@ function lastChange(plan) {
   const log = git(plan.root, ['log', '-1', '--format=%cs', '--name-only', '--', ...files]);
   if (log.status !== 0 || !log.stdout.trim()) return 'unknown: no commit holds a task file';
   const [day, ...changed] = log.stdout.split('\n').filter(Boolean);
-  const open = git(plan.root, ['diff', '--name-only', 'HEAD', '--', ...files]).stdout.split('\n').filter(Boolean);
+  const open = git(plan.root, ['status', '--porcelain', '--untracked-files=all', '--', ...files]).stdout.split('\n').filter(Boolean).map((l) => l.slice(3));
   return `${day} (${named(changed)})${open.length ? `, not yet committed: ${named(open)}` : ''}`;
 }
 

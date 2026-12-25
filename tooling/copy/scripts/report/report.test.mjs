@@ -128,6 +128,8 @@ describe('progress and feature states', () => {
     assert.match(out, /3 of 4 done \(75%\)/);
     assert.match(out, /Running:\n- T004 /);
     assert.match(out, /Last change: \d{4}-\d{2}-\d{2}/);
+    write(root, TASKS[3].replace('T004-send-reminders', 'T009-new'), '# T009 New\n\n- status: planned\n');
+    assert.match(ok(root, 'progress.mjs'), /not yet committed: T004, T009/);
     assert.equal(state(root, 'F001'), 'in work');
   });
 
