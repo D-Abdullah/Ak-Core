@@ -106,4 +106,23 @@ const wrong = [
 ];
 for (const line of wrong) process.stdout.write(`${line}\n`);
 process.stdout.write(`${around.length} ways around tenantRows planted, ${wrong.length} wrong answers\n`);
-process.exit(failed === 0 && unrefused === 0 && wrong.length === 0 ? 0 : 1);
+// A database that only grows: the guard reads every migration, and then must refuse a planted one. It is
+// named here without a fallback, so that a missing guard fails the run.
+const guard = () => spawnSync(process.execPath, ['tooling/patterns/migration-guard.mjs'], { encoding: 'utf8' });
+const clean = guard();
+process.stdout.write(`${clean.stdout}${clean.stderr}`);
+const drop = 'libs/domain/ping/src/planted-migration.ts';
+writeFileSync(
+  drop,
+  "export class Planted9999999999999 {\n  async up(runner: { query(sql: string): Promise<void> }) {\n    await runner.query('alter table pings drop column label');\n  }\n}\n",
+  { flag: 'wx' },
+);
+let stopped;
+try {
+  stopped = guard();
+} finally {
+  rmSync(drop);
+}
+const guarded = clean.status === 0 && stopped.status === 1 && stopped.stdout.includes('drops a column');
+process.stdout.write(`${guarded ? 'refused' : 'NOT REFUSED'}: a planted migration that drops a column\n`);
+process.exit(failed === 0 && unrefused === 0 && wrong.length === 0 && guarded ? 0 : 1);

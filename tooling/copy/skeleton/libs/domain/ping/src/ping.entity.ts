@@ -3,7 +3,6 @@
  */
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 import type { MigrationInterface, QueryRunner } from 'typeorm';
-import { SINGLE_TENANT_ID } from '@app/contracts-platform';
 import type { TenantId } from '@app/contracts-platform';
 import type { Ping, PingId } from '@app/contracts-ping';
 import type { DatabaseParts } from '@app/platform';
@@ -37,10 +36,11 @@ export class PingRow {
 
 class CreatePings1798156800001 implements MigrationInterface {
   async up(runner: QueryRunner): Promise<void> {
+    // The tenant of a single-tenant install, written out: a migration must not change with the code.
     await runner.query(`
       CREATE TABLE pings (
         id uuid PRIMARY KEY,
-        tenant_id uuid NOT NULL DEFAULT '${SINGLE_TENANT_ID}',
+        tenant_id uuid NOT NULL DEFAULT '01900000-0000-7000-8000-000000000001',
         label text NOT NULL CHECK (char_length(label) BETWEEN 1 AND 80),
         status text NOT NULL CHECK (status IN ('pending', 'done', 'failed')),
         trace_id char(32) NOT NULL,
