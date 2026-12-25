@@ -3,9 +3,10 @@
 // its own. Nothing in the logs or the names says what was planted. It needs Docker, and Playwright with a
 // browser for the cases that use the page (DEBUG_KIT_PLAYWRIGHT can name the folder of the package).
 //   node faults.mjs <good|1|2|3|4|all> [--out <logs>] [--work <copy>] [--project <compose name>] [--port <n>]
-// The stack of the given Compose project is removed with its data after each case.
+// The stack of the given Compose project is removed with its data after each case. A folder is emptied only
+// when this script made it; it leaves a marker file there to know.
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -54,10 +55,26 @@ const docker = (args, cwd = work) =>
   execFileSync('docker', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 256 * 1024 * 1024 });
 const compose = (...args) => docker(['compose', '-p', values.project, '-f', 'compose.yaml', ...args]);
 
+const MARKER = '.made-by-faults';
+/** An empty folder at this place. What somebody else put there is never deleted. */
+function freshFolder(path) {
+  if (existsSync(path) && readdirSync(path).length && !existsSync(join(path, MARKER))) {
+    throw new Error(`${path} was not made by this script, so it is not emptied. Name another folder, or delete it yourself.`);
+  }
+  rmSync(path, { recursive: true, force: true });
+  mkdirSync(path, { recursive: true });
+  writeFileSync(join(path, MARKER), '');
+}
+
 function copyProject() {
-  rmSync(work, { recursive: true, force: true });
-  const skip = /(^|\/)(node_modules|dist|\.angular|\.env[^/]*|\.scratch)$/;
-  cpSync(app, work, { recursive: true, filter: (path) => !skip.test(path) });
+  freshFolder(work);
+  const skip = /(^|\/)(node_modules|dist|\.angular|\.env[^/]*|\.scratch|\.git)$/;
+  // One by one, because a folder cannot be copied into itself and the copy normally lies inside the project.
+  for (const name of readdirSync(app)) {
+    const from = join(app, name);
+    if (skip.test(from) || `${work}/`.startsWith(`${from}/`)) continue;
+    cpSync(from, join(work, name), { recursive: true, filter: (path) => !skip.test(path) });
+  }
   cpSync(design, join(work, 'design/ak-default/exports'), { recursive: true });
 }
 
@@ -121,8 +138,7 @@ async function useThePage() {
 
 async function runStack(name) {
   const folder = join(out, name === 'good' ? 'good' : `case-${name}`);
-  rmSync(folder, { recursive: true, force: true });
-  mkdirSync(folder, { recursive: true });
+  freshFolder(folder);
   images(PLANTS[name]);
   const files = ['-f', 'planted.yaml'];
   try {
@@ -135,7 +151,7 @@ async function runStack(name) {
   }
   // The source that ran, for whoever looks for the cause.
   const source = join(resolve(values.work, '..'), 'case-sources', name);
-  rmSync(source, { recursive: true, force: true });
+  freshFolder(source);
   for (const part of ['apps', 'libs']) cpSync(join(work, part), join(source, part), { recursive: true });
   return folder;
 }
@@ -143,9 +159,8 @@ async function runStack(name) {
 async function runDevice(name) {
   const folder = join(out, `case-${name}`);
   const source = join(resolve(values.work, '..'), 'case-sources', name);
-  for (const path of [folder, source]) rmSync(path, { recursive: true, force: true });
-  mkdirSync(folder, { recursive: true });
-  mkdirSync(source, { recursive: true });
+  freshFolder(folder);
+  freshFolder(source);
   for (const file of ['device-sim.mjs', 'logs.mjs']) cpSync(join(KIT, file), join(source, file));
   plant(source, PLANTS[name]);
   execFileSync(process.execPath, [join(source, 'device-sim.mjs'), '--out', folder, '--messages', '12'], { stdio: 'ignore' });

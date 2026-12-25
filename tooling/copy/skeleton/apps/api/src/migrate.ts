@@ -14,7 +14,7 @@ const dataSource = await appDataSource(settings.DATABASE_URL).initialize();
 try {
   const applied = await dataSource.runMigrations();
   await seedPings(dataSource);
-  log.info({ migrations: applied.map((migration) => migration.name) }, 'database.ready');
+  log.info({ count: applied.length }, 'database.ready');
 } finally {
   await dataSource.destroy();
 }

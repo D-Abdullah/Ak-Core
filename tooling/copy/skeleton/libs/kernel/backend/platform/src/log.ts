@@ -1,6 +1,8 @@
 /**
  * The one logger: one JSON object per line on standard output, each with the service, the trace ID and the
- * tenant ID, and only the fields of the list below. It does not ship, store or search logs.
+ * tenant ID, and only the fields of the list below. Every text in a line is cleaned. The library behind it is
+ * not handed out, because it has ways to write a line that go around both. It does not ship, store or search
+ * logs, and it cannot know that a word in a listed field is a name.
  */
 import { pino } from 'pino';
 import { newTraceId, redact } from '@app/contracts-platform';
@@ -31,10 +33,12 @@ export const LOG_FIELDS = [
 ] as const;
 
 const ALLOWED = new Set<string>(LOG_FIELDS);
-/** Fields that can hold text written by somebody else, so they are cleaned. */
-const FREE_TEXT = new Set(['detail', 'path', 'source']);
+/** Fields made of digits by nature. Only here a long number is not taken for a phone or card number. */
+const NUMERIC = new Set([
+  'traceId', 'tenantId', 'topic', 'jobId', 'eventId', 'businessId', 'deviceId', 'messageId', 'deviceTime', 'occurredAt', 'release',
+]);
 
-/** Keeps the listed fields with plain values and cleans free text. */
+/** Keeps the listed fields with plain values and cleans every text. */
 function shape(line: Record<string, unknown>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   const dropped: string[] = [];
@@ -43,21 +47,17 @@ function shape(line: Record<string, unknown>): Record<string, unknown> {
     if (!ALLOWED.has(name)) dropped.push(name);
     else if (name === 'error') result.error = describeError(value);
     else if (name === 'steps' && Array.isArray(value)) result.steps = value.slice(-20).map((step) => redact(String(step), 80));
-    // A path is chosen by the caller and logged for every request, so cleaning it must stay cheap.
-    else if (typeof value === 'string') result[name] = FREE_TEXT.has(name) ? redact(value, name === 'path' ? 300 : 2000) : value.slice(0, 2000);
+    // Only `detail` is meant for long text. The others stay short, so that cleaning each request stays cheap.
+    else if (typeof value === 'string') result[name] = redact(value, name === 'detail' ? 2000 : 300, { numbers: !NUMERIC.has(name) });
     else if (value === null || typeof value === 'number' || typeof value === 'boolean') result[name] = value;
     else dropped.push(name);
   }
-  // A field name can itself be data (a map keyed by an e-mail address), so it is cleaned too.
-  if (dropped.length) result.dropped = dropped.slice(0, 10).map((name) => redact(name, 40));
+  // A field name can itself be data (a map keyed by an e-mail address), so only a plain name is written.
+  if (dropped.length) result.dropped = dropped.slice(0, 10).map((name) => (/^[A-Za-z_$][\w$]{0,39}$/.test(name) ? redact(name) : '…'));
   return result;
 }
 
-/**
- * Write with `log.info({ fields }, 'module.event')`. Never pass secrets, personal data or whole objects from
- * outside; pass IDs. A warning or an error also names a `code` of the catalogue (lint checks it).
- */
-export const log = pino(
+const lines = pino(
   {
     base: undefined,
     messageKey: 'event',
@@ -76,10 +76,39 @@ export const log = pino(
   { write: (line: string) => void process.stdout.write(line) },
 );
 
+type Write = (fields: Record<string, unknown>, event: string) => void;
+/** The name of an event, such as `job.giveup_failed`: small letters only, so that no sentence or number fits. */
+const EVENT = /^(?=.{1,60}$)[a-z_]+(\.[a-z_]+)+$/;
+
+/**
+ * Whatever the caller hands over, only checked fields and a real event name go on: plain JavaScript or a cast
+ * can pass an error or a sentence, and further arguments would be put into the line as they are.
+ */
+const writer =
+  (level: 'debug' | 'info' | 'warn' | 'error' | 'fatal'): Write =>
+  (first: unknown, second: unknown) => {
+    const fields = first instanceof Error ? { error: first } : typeof first === 'object' && first ? (first as Record<string, unknown>) : {};
+    const event = typeof first === 'string' ? first : second;
+    if (typeof event === 'string' && EVENT.test(event)) lines[level]({ ...fields }, event);
+    else lines[level]({ ...fields, detail: fields.detail ?? String(event) }, 'log.event_refused');
+  };
+
+/**
+ * Write with `log.info({ fields }, 'module.event')`. Never pass secrets, personal data or whole objects from
+ * outside; pass IDs. A warning or an error also names a `code` of the catalogue (lint checks it).
+ */
+export const log = {
+  debug: writer('debug'),
+  info: writer('info'),
+  warn: writer('warn'),
+  error: writer('error'),
+  fatal: writer('fatal'),
+};
+
 /** Sets the name and level of this process. Call it first thing in `main`. */
 export function configureLog(service: string, level: string): void {
   serviceName = service;
-  log.level = level;
+  lines.level = level;
 }
 
 /**

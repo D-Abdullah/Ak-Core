@@ -59,3 +59,35 @@ test('errors lists what is new since the last run', () => {
   assert.match(first.text, /1 x CLIENT_API_FAILED web/);
   assert.equal(report(data('failed.log'), first.newest, catalogue).text, 'Nothing new.');
 });
+
+const at = (second, line) =>
+  JSON.stringify({ level: 'info', time: `2026-12-25T10:00:${String(second).padStart(2, '0')}.000Z`, service: 'api', traceId: ONE, event: 'a.b', ...line });
+
+test('no part of the answer passes control characters on', () => {
+  const text = [
+    at(1, { level: 'error', service: 'a\u001b[2Jpi', event: 'x\u001b[31m.y', code: 'C\u0007' }),
+    at(2, { event: 'outbox.added', eventId: 'e\u001b[2J', topic: 't\u001b[2J' }),
+  ].join('\n');
+  const out = timeline(text, ONE, catalogue);
+  assert.match(out, /Missing: Event/);
+  assert.doesNotMatch(out.replaceAll('\n', ''), /[\u0000-\u001f]/);
+  assert.doesNotMatch(report(text, 0, catalogue).text.replaceAll('\n', ''), /[\u0000-\u001f]/);
+});
+
+test('a line with fields of the wrong kind does not stop the command', () => {
+  assert.match(timeline(at(1, { steps: 'abc', error: 'text', service: 5 }), ONE, catalogue), /1 line/);
+});
+
+test('the first failure is one of the server, or marked as the word of a client', () => {
+  const client = at(5, { level: 'error', service: 'web', event: 'client.report', code: 'CLIENT_UNCAUGHT', occurredAt: '2026-12-20T10:00:00.000Z' });
+  const server = at(3, { level: 'error', event: 'request.failed', code: 'INTERNAL_ERROR' });
+  assert.match(timeline(`${client}\n${server}`, ONE, catalogue), /First failure \(>>\): api request.failed INTERNAL_ERROR/);
+  assert.match(timeline(client, ONE, catalogue), /First failure \(>>\): web\* client.report/);
+});
+
+test('a request that did not end is named, and lines outside a request are not', () => {
+  const created = at(1, { event: 'ping.created', businessId: 'b1' });
+  assert.match(timeline(created, ONE, catalogue), /Missing: .*request.* did not end/);
+  assert.doesNotMatch(timeline(`${created}\n${at(2, { event: 'request.done', status: 201 })}`, ONE, catalogue), /Missing/);
+  assert.doesNotMatch(timeline(`${at(1, { event: 'api.started' })}\n${at(2, { event: 'queue.error', level: 'error' })}`, ONE, catalogue), /Missing/);
+});

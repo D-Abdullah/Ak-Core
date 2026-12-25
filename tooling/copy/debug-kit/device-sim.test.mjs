@@ -64,3 +64,26 @@ test('a repeat, a wrong clock, a bad message and silence are each reported', asy
   receiver.checkSilence();
   assert.deepEqual(codes(read()), ['DEVICE_CLOCK_SKEW', 'DEVICE_DUPLICATE', 'DEVICE_REJECTED', 'DEVICE_REJECTED', 'DEVICE_SILENT']);
 });
+
+test('a gap names the missing numbers, and a long one only the first of them', () => {
+  const { receiver, read } = rig();
+  let id = 0;
+  const message = (seq) => ({
+    v: 1, deviceId: 'sim-1', messageId: `00000000-0000-4000-8000-${String((id += 1)).padStart(12, '0')}`, seq, type: 'reading',
+    deviceTime: '2026-12-25T10:00:00.000Z', sentAt: new Date(1_000_000).toISOString(), traceId: 'a'.repeat(32), value: 1,
+  });
+  for (const seq of [1, 4, 5, 2_000_000]) receiver.receive(message(seq));
+  const gaps = read().filter((l) => l.code === 'DEVICE_GAP');
+  assert.deepEqual(gaps.map((l) => l.count), [2, 1_999_994]);
+  assert.equal(gaps[0].detail, 'missing: 2, 3');
+  assert.match(gaps[1].detail, /^missing: 6, 7, .*, 25 and 1999974 more$/);
+});
+
+test('the device says when its link goes down and up, and how many messages wait then', async () => {
+  const { write, receiver, read } = rig();
+  await simulate({ receive: (m) => receiver.receive(m), write, now: () => 1_000_000 });
+  assert.deepEqual(read().filter((l) => l.event.startsWith('link.')).map((l) => [l.event, l.count, l.deviceId]), [
+    ['link.down', 1, 'sim-1'],
+    ['link.up', 4, 'sim-1'],
+  ]);
+});

@@ -89,7 +89,7 @@ export class App {
       await this.refresh();
     } catch (error) {
       this.sendError.set(apiError(error));
-      this.recorder.report({ code: 'CLIENT_FORM_FAILED', component: 'TextField', traceId: this.sendError()?.traceId });
+      this.recorder.report({ code: 'CLIENT_FORM_FAILED', component: 'TextField', traceId: this.sendError()?.traceId }, true);
       // Back to the field, once it carries its message, so that both are read out together.
       if (this.refusedName()) afterNextRender(() => this.labelField().nativeElement.focus(), { injector: this.injector });
     } finally {
@@ -117,6 +117,7 @@ export class App {
     } else if (this.readError()?.code !== failure?.code) {
       // The same failure again says nothing new, and a new trace ID would make a screen reader repeat it.
       this.readError.set(failure);
+      this.recorder.report({ code: 'CLIENT_API_FAILED', traceId: failure?.traceId, method: 'GET', path: 'pings' }, true);
     }
     const waiting = this.pings()?.some((ping) => ping.status === 'pending');
     if (failure || waiting) this.timer = setTimeout(() => void this.refresh(), failure ? RETRY_MS : POLL_MS);

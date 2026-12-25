@@ -18,6 +18,7 @@ import {
 import type { ClientBatch, ClientInfo, Report } from '@app/contracts-platform';
 import { clientLogs } from './client-logs.js';
 import type { ClientLogLimits } from './client-logs.js';
+import { log } from './log.js';
 
 const TRACE = 'a'.repeat(32);
 const info: ClientInfo = { release: '1.2.0', device: 'phone', browser: 'Chrome 130', language: 'ar' };
@@ -27,8 +28,13 @@ type LogLine = Record<string, unknown> & { error?: { stack: string } };
 const batch = (events: unknown[], extra: object = {}) => JSON.stringify({ ...info, sentAt: 3000, events, ...extra });
 
 /** Runs the address alone, posts to it and returns the statuses and the log lines. */
-async function post(requests: { body: string; headers?: Record<string, string> }[], limits?: ClientLogLimits) {
-  const app = express().use('/logs', clientLogs(() => SINGLE_TENANT_ID, limits));
+async function post(
+  requests: { body: string; headers?: Record<string, string>; at?: number }[],
+  limits?: ClientLogLimits,
+  tenantOf = () => SINGLE_TENANT_ID,
+) {
+  let clock = 0;
+  const app = express().use('/logs', clientLogs(tenantOf, limits, () => clock));
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/logs`;
@@ -37,7 +43,8 @@ async function post(requests: { body: string; headers?: Record<string, string> }
   process.stdout.write = ((chunk: string) => (lines.push(String(chunk)), true)) as typeof process.stdout.write;
   const statuses: number[] = [];
   try {
-    for (const { body, headers } of requests) {
+    for (const { body, headers, at } of requests) {
+      clock = at ?? Date.now();
       const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body });
       statuses.push(response.status);
     }
@@ -171,4 +178,67 @@ test('a batch that the server calls wrong is thrown away, one that it cannot tak
     await queue.flush();
     assert.equal(queue.waiting, left, String(status));
   }
+});
+
+test('a flood from many addresses stays a small part of the log, and later there is room again', async () => {
+  const frame = `${'f'.repeat(50)} ${'m'.repeat(50)}.js:1234567:1234567`;
+  const full = { ...event, name: 'TypeError', frames: Array(8).fill(frame), steps: Array(10).fill('click SegmentedControl') };
+  const body = batch(Array(10).fill(full));
+  assert.ok(body.length < CLIENT_BODY_LIMIT);
+  const flood = Array.from({ length: 700 }, (_, i) => ({
+    body,
+    at: Math.floor((i * 60_000) / 700),
+    headers: { 'x-forwarded-for': `2001:db8:${i.toString(16)}::1` },
+  }));
+  const minute = await post(flood);
+  // The API keeps 30 MB of log. All clients together may write 100 kB of it in one minute.
+  assert.ok(Buffer.byteLength(minute.text) <= 100_000, `${Buffer.byteLength(minute.text)} bytes in one minute`);
+  assert.ok(minute.statuses.includes(204) && minute.statuses.includes(429));
+  const later = await post([...flood.map((request) => ({ ...request, at: 0 })), { body, at: 60_000, headers: { 'x-forwarded-for': '10.0.0.1' } }]);
+  assert.equal(later.statuses.at(-1), 204);
+});
+
+test('addresses of one network of version 6 share one limit', async () => {
+  const limits = { source: { burst: 1, perMinute: 1 }, all: { burst: 100, perMinute: 1 } };
+  const from = (address: string) => ({ body: batch([event]), at: 0, headers: { 'x-forwarded-for': address } });
+  const same = ['2001:db8:1:2::1', '2001:DB8:1:2:ffff::9', '[2001:0db8:0001:0002::7]', '2001:db8:1:2:3:4:5.6.7.8'];
+  const other = ['2001:db8:1:3::1', '10.0.0.1', '10.0.0.2', '::ffff:10.0.0.3', '::ffff:10.0.0.1'];
+  const { statuses } = await post([...same, ...other].map(from), limits);
+  assert.deepEqual(statuses, [204, 429, 429, 429, 204, 204, 204, 204, 429]);
+});
+
+test('a tenant that cannot be told stops neither the process nor the line', async () => {
+  const nobody = () => {
+    throw new Error('not signed in');
+  };
+  const { statuses, lines } = await post([{ body: batch([event]) }, { body: batch([event]) }], undefined, nobody);
+  assert.deepEqual(statuses, [204, 204]);
+  assert.deepEqual(lines.map((line) => [line.event, line.tenantId, line.traceId]), Array(2).fill(['client.report', null, TRACE]));
+});
+
+test('a failure while a batch is written is answered, and the next batch still works', async () => {
+  const write = log.error;
+  let calls = 0;
+  log.error = ((...args: Parameters<typeof write>) => {
+    if (++calls === 1) throw new Error('the disk is full');
+    write(...args);
+  }) as typeof write;
+  try {
+    const { statuses } = await post([{ body: batch([event]) }, { body: batch([event]) }]);
+    assert.deepEqual(statuses, [500, 204]);
+  } finally {
+    log.error = write;
+  }
+});
+
+test('an ID that a user sees is always recorded, once', () => {
+  const queue = new ClientQueue({ info, load: () => null, save: () => undefined, send: async () => 0, now: () => 1000 });
+  const failed: Report = { ...report, code: 'CLIENT_API_FAILED', path: 'pings', status: 0 };
+  const [b, c] = ['b'.repeat(32), 'c'.repeat(32)];
+  assert.ok(queue.add(failed));
+  assert.equal(queue.add({ ...failed, traceId: b }), undefined, 'the same failure again');
+  assert.equal(queue.add({ ...failed, traceId: b }, true)?.traceId, b, 'and now its ID is shown');
+  assert.equal(queue.add({ ...failed, traceId: b }, true), undefined, 'it is recorded already');
+  assert.equal(queue.add({ ...failed, traceId: c }, true)?.traceId, c);
+  assert.equal(queue.add(failed, true), undefined, 'recorded before it was shown');
 });

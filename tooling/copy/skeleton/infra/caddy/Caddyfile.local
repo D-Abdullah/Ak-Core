@@ -4,11 +4,11 @@
 	admin off
 	persist_config off
 	auto_https off
-}
 
-:8080 {
-	# Each request, without headers, client address or query: those can hold tokens and personal data.
-	log {
+	# The one log: requests, and the errors that the server itself writes when the API is away. Both hold the
+	# whole request, so the filter is here and not at the site. Without headers, client address or query:
+	# those can hold tokens and personal data.
+	log default {
 		output stdout
 		format filter {
 			wrap json
@@ -23,6 +23,11 @@
 			}
 		}
 	}
+}
+
+:8080 {
+	# Requests go to the log above, with its filter.
+	log
 	log_skip /health/live
 
 	header {

@@ -1,21 +1,32 @@
 // `errors`: the warnings and errors that are new since the last run, grouped by code, each with an ID to
-// give to `trace`. It remembers the time of the newest line that it has shown, in a small file.
+// give to `trace`. For each log file (or Compose project) it remembers the time of the newest line that it has
+// shown, in one small file. It ends with 1 when it could read no line at all: silence is then no good news.
 //   node errors.mjs [--all] [--state <file>] [file or folder of logs ...]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { loadCatalogue } from './catalogue.mjs';
-import { clean, isFailure, parse, read } from './logs.mjs';
+import { catalogueOrNone } from './catalogue.mjs';
+import { clean, inputs, isFailure, parse } from './logs.mjs';
 
 const STATE = '.scratch/debug-kit/errors.state';
 
-/** The report on the failures written after `since` (milliseconds), and the time to remember. */
-export function report(text, since, catalogue) {
-  const { lines, broken } = parse(text);
+/** The lines written after `since` (milliseconds), and the time to remember. */
+function newLines(lines, since) {
   // By the time of writing, not of the event: a line sent late by a page or a device is still new.
-  const fresh = lines.filter((line) => Date.parse(line.time) > since);
+  const newest = lines.reduce((latest, line) => Math.max(latest, Date.parse(line.time) || 0), 0);
+  // Everything is older than what was shown: another log now has this name.
+  const from = newest < since ? 0 : since;
+  return {
+    // A line without a usable time is always shown, rather than never.
+    fresh: lines.filter((line) => !(Date.parse(line.time) <= from)),
+    // One line with a time in the future must not hide what comes until then.
+    newest: Math.min(newest, Date.now()),
+  };
+}
+
+function describe(fresh, first, catalogue) {
   const groups = new Map();
   for (const line of fresh.filter(isFailure)) {
     const key = `${line.code ?? 'no code'} ${line.service} ${line.event}`;
@@ -27,14 +38,55 @@ export function report(text, since, catalogue) {
   const out = [];
   for (const [key, { line, count }] of groups) {
     const entry = catalogue[line.code];
-    out.push(clean(`${count} x ${key}   newest: ${line.time}  trace ${line.traceId}`));
+    out.push(`${count} x ${key}   newest: ${line.time}  trace ${line.traceId}`);
     if (entry) out.push(`      ${entry.meaning}. First step: ${entry.firstStep}`);
-    else if (line.error) out.push(clean(`      ${line.error.name}: ${line.error.message}`).slice(0, 200));
+    else if (line.error) out.push(`      ${line.error.name}: ${line.error.message}`.slice(0, 200));
   }
-  if (!out.length) out.push(since ? 'Nothing new.' : 'No warning and no error.');
-  if (broken) out.push(`${broken} broken line(s) could not be read.`);
-  const newest = fresh.reduce((latest, line) => Math.max(latest, Date.parse(line.time) || 0), since);
-  return { text: out.join('\n'), newest };
+  return out.length ? out : [first ? 'No warning and no error.' : 'Nothing new.'];
+}
+
+/** The report on the failures of one text written after `since`, and the time to remember. */
+export function report(text, since, catalogue) {
+  const { fresh, newest } = newLines(parse(text).lines, since);
+  return { text: describe(fresh, !since, catalogue).map(clean).join('\n'), newest };
+}
+
+/** The report on several logs. `state` holds the remembered time of each by its name; the new one is returned. */
+export function reportAll(logs, state, catalogue) {
+  const next = { ...state };
+  const fresh = [];
+  const count = { read: 0, broken: 0, other: 0 };
+  const unreadable = [];
+  for (const { name, text } of logs) {
+    const { lines, broken, other } = parse(text);
+    count.read += lines.length;
+    count.broken += broken;
+    count.other += other;
+    if (!lines.length) {
+      unreadable.push(name);
+      continue;
+    }
+    const found = newLines(lines, state[name] ?? 0);
+    // One by one: a long log has more lines than a call may have arguments.
+    for (const line of found.fresh) fresh.push(line);
+    next[name] = found.newest;
+  }
+  const first = logs.every(({ name }) => state[name] === undefined);
+  const out = count.read ? describe(fresh, first, catalogue) : ['No line could be read: the input is empty or in another format. This does not mean that all is well.'];
+  out.push(`Read ${count.read} line(s); skipped ${count.broken} broken and ${count.other} in another format.`);
+  for (const name of unreadable) out.push(`Nothing readable in ${name}`);
+  return { text: out.map(clean).join('\n'), state: next, readable: count.read > 0 };
+}
+
+/** What was remembered. A file of another form counts as nothing remembered, so more is shown, never less. */
+function remembered(file) {
+  try {
+    const state = JSON.parse(readFileSync(file, 'utf8'));
+    if (state === null || typeof state !== 'object') return {};
+    return Object.fromEntries(Object.entries(state).filter(([, time]) => Number.isFinite(time)));
+  } catch {
+    return {};
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -42,9 +94,14 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     allowPositionals: true,
     options: { all: { type: 'boolean' }, state: { type: 'string', default: STATE } },
   });
-  const since = !values.all && existsSync(values.state) ? Number(readFileSync(values.state, 'utf8')) || 0 : 0;
-  const { text, newest } = report(read(positionals), since, await loadCatalogue());
-  process.stdout.write(`${text}\n`);
+  const before = existsSync(values.state) ? remembered(values.state) : {};
+  const logs = inputs(positionals);
+  // `--all` forgets the logs that it shows now, not the others.
+  const known = values.all ? Object.fromEntries(Object.entries(before).filter(([name]) => !logs.some((log) => log.name === name))) : before;
+  const { catalogue, notes } = await catalogueOrNone();
+  const { text, state, readable } = reportAll(logs, known, catalogue);
+  process.stdout.write(`${[text, ...notes].join('\n')}\n`);
+  if (!readable) process.exitCode = 1;
   mkdirSync(dirname(values.state), { recursive: true });
-  writeFileSync(values.state, String(newest));
+  writeFileSync(values.state, JSON.stringify(state));
 }

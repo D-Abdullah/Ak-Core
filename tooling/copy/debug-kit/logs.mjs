@@ -3,7 +3,8 @@
 // counted, never guessed at.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import process from 'node:process';
 
 /** Compose writes `api-1  | ` before a line unless it is told not to. */
 const PREFIX = /^[\w.-]+\s+\|\s?/;
@@ -42,11 +43,15 @@ function filesOf(path) {
     .map((name) => join(path, name));
 }
 
-/** The text of the given files and folders, or of the Compose project of the current folder. */
-export function read(paths) {
-  if (paths.length) return paths.flatMap(filesOf).map((file) => readFileSync(file, 'utf8')).join('\n');
-  return execFileSync('docker', ['compose', 'logs', '--no-color', '--no-log-prefix'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+/** Each given file, and each log file of a given folder, or the Compose project of the current folder. */
+export function inputs(paths) {
+  if (paths.length) return [...new Set(paths.flatMap(filesOf).map((file) => resolve(file)))].map((name) => ({ name, text: readFileSync(name, 'utf8') }));
+  const text = execFileSync('docker', ['compose', 'logs', '--no-color', '--no-log-prefix'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  return [{ name: `docker compose logs in ${process.cwd()}`, text }];
 }
+
+/** The text of all of them together. */
+export const read = (paths) => inputs(paths).map(({ text }) => text).join('\n');
 
 /** When the thing happened. Lines from a page or a device say so themselves, corrected to the server's clock. */
 export const when = (line) => Date.parse(line.occurredAt ?? line.time) || 0;
@@ -56,6 +61,9 @@ export function isFailure(line) {
   // The line that ends a request only repeats the status; the failure itself has its own line and code.
   return ['warn', 'error', 'fatal'].includes(line.level) || (line.event !== 'request.done' && line.status >= 500);
 }
+
+/** A page and a device say their own name and time, so their lines are their word only. */
+export const claimed = (line) => line.service === 'web' || line.service === 'device-sim';
 
 const IDS = ['traceId', 'businessId', 'messageId', 'eventId', 'jobId', 'deviceId'];
 
@@ -73,6 +81,9 @@ export function story(lines, id) {
   return whole.toSorted((a, b) => when(a) - when(b));
 }
 
+/** Lines of the API that belong to its process or to a loop, and not to a request. */
+const OUTSIDE_REQUEST = /^(api|database|framework|queue|sweep|client)\.|^outbox\.(failed|published)$/;
+
 /** What should be in a story and is not. These are the places where a chain stops without any error. */
 export function missingParts(lines) {
   const has = (test) => lines.some(test);
@@ -80,6 +91,12 @@ export function missingParts(lines) {
   const fromServer = (line) => line.service === 'api' || line.service === 'worker';
   if (has((l) => l.code === 'CLIENT_API_FAILED') && !has(fromServer)) {
     found.push('The page reports a failed call, but there is no server line: the request did not arrive, or the server log is not in the input.');
+  }
+  const inRequest = lines.filter((l) => l.service === 'api' && l.event !== 'request.done' && !OUTSIDE_REQUEST.test(l.event));
+  for (const traceId of new Set(inRequest.map((l) => l.traceId))) {
+    if (!has((l) => l.event === 'request.done' && l.traceId === traceId)) {
+      found.push(`The request of trace ${traceId} did not end: the API stopped or hangs, the caller went away before the answer, or the log ends here.`);
+    }
   }
   for (const added of lines.filter((l) => l.event === 'outbox.added')) {
     if (!has((l) => l.event === 'outbox.published' && l.eventId === added.eventId)) {
@@ -110,10 +127,8 @@ export function summary(line) {
   const fields = SHOWN.filter((name) => line[name] !== undefined && line[name] !== null).map((name) => `${name}=${line[name]}`);
   if (line.error) fields.push(`error=${line.error.name}: ${line.error.message}`);
   if (line.detail) fields.push(`detail=${line.detail}`);
-  if (line.steps?.length) fields.push(`steps=${line.steps.join(' > ')}`);
-  // A device and a page say their own name, so their lines are marked as their word only.
-  const claimed = line.service === 'web' || line.service === 'device-sim' ? '*' : ' ';
-  return clean(`${String(line.service).padEnd(14)}${claimed} ${line.level.padEnd(5)} ${line.event.padEnd(20)} ${fields.join(' ')}`).slice(0, 600);
+  if (Array.isArray(line.steps) && line.steps.length) fields.push(`steps=${line.steps.join(' > ')}`);
+  return clean(`${String(line.service).padEnd(14)}${claimed(line) ? '*' : ' '} ${line.level.padEnd(5)} ${line.event.padEnd(20)} ${fields.join(' ')}`).slice(0, 600);
 }
 
 /** Where an error was thrown: the first frames of its stack. */

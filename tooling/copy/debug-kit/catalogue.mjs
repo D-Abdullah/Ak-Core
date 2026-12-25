@@ -16,3 +16,12 @@ export async function loadCatalogue() {
   }
   throw new Error(`The error catalogue (${PLACE}) was not found.`);
 }
+
+/** For the commands: a log must be readable without the application beside it, only without the explanations. */
+export async function catalogueOrNone() {
+  try {
+    return { catalogue: await loadCatalogue(), notes: [] };
+  } catch {
+    return { catalogue: {}, notes: [`The texts of the error catalogue (${PLACE}) are missing here: codes are shown without their meaning.`] };
+  }
+}

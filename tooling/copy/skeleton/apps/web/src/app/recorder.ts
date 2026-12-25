@@ -67,8 +67,11 @@ export class Recorder implements ErrorHandler {
     this.sendLater(SEND_AFTER_MS);
   }
 
-  /** Records one thing with the page, the connection and the last steps. */
-  report(report: Detail & { code: Report['code'] }): string | undefined {
+  /**
+   * Records one thing with the page, the connection and the last steps. `shown` says that the user sees its
+   * trace ID, so that it is recorded even when the same thing went wrong a moment ago.
+   */
+  report(report: Detail & { code: Report['code'] }, shown = false): string | undefined {
     if (!this.queue) return undefined;
     const call = this.lastCall && Date.now() - this.lastCall.at < AFTER_CALL_MS ? this.lastCall.traceId : undefined;
     const line = this.queue.add({
@@ -77,7 +80,7 @@ export class Recorder implements ErrorHandler {
       page: ROUTES.includes(location.pathname) ? location.pathname : '/other',
       online: navigator.onLine,
       steps: [...this.steps],
-    });
+    }, shown);
     if (!line) return undefined;
     // In production the console stays quiet.
     if (isDevMode()) console.warn('[recorded]', line.code, line.traceId, report.error ?? '');
@@ -101,7 +104,8 @@ export class Recorder implements ErrorHandler {
     // A refused form is not a failed call: the form reports it itself.
     if (method === 'POST' && status === 400) return;
     const failed = !usable || status === 0 || status >= 400;
-    if (failed) this.report({ code: 'CLIENT_API_FAILED', traceId, method, path, status, ms });
+    // The page shows the ID of every failed change. Of failed reads it shows some and reports those itself.
+    if (failed) this.report({ code: 'CLIENT_API_FAILED', traceId, method, path, status, ms }, method === 'POST');
     else if (ms > SLOW_MS) this.report({ code: 'CLIENT_API_SLOW', traceId, method, path, status, ms });
   }
 
@@ -124,7 +128,11 @@ export class Recorder implements ErrorHandler {
         const target = event.target;
         // A file that did not load sends the same event, without an error, from its element.
         if (target instanceof Element) return void this.report({ code: 'CLIENT_ASSET_FAILED', component: target.tagName });
+        // A notice of the browser that nothing is wrong with: it measures the rest in the next frame.
+        if (event.message.startsWith('ResizeObserver loop')) return event.preventDefault();
         if (!isDevMode()) event.preventDefault();
+        // Without an error object there is nothing that broke in our code, so the user is not told.
+        if (event.error == null) return void this.report({ code: 'CLIENT_UNCAUGHT' });
         this.crash('CLIENT_UNCAUGHT', event.error);
       },
       true,

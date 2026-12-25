@@ -199,18 +199,24 @@ export class ClientQueue {
     return this.events.length;
   }
 
-  /** Records one thing. It returns the line, or nothing when it was refused or is a repeat. */
-  add(report: Report): ClientEvent | undefined {
+  /**
+   * Records one thing. It returns the line, or nothing when it was refused or is a repeat. `shown` says that
+   * the user sees the trace ID: such a line is refused only when that ID is recorded already, because an ID
+   * that somebody reads out must be found.
+   */
+  add(report: Report, shown = false): ClientEvent | undefined {
     const at = this.parts.now();
     const line = toClientEvent(report, at);
     if (!line) return undefined;
     const key = [line.code, line.message, line.frames?.[0], line.method, line.path, line.status, line.component, line.measure].join('|');
-    if (at - (this.seen.get(key) ?? -REPEAT_MS) < REPEAT_MS) return undefined;
+    const id = `${line.code}|${line.traceId}`;
+    if (shown ? this.seen.has(id) : at - (this.seen.get(key) ?? -REPEAT_MS) < REPEAT_MS) return undefined;
     this.seen.set(key, at);
-    if (++this.recorded > VISIT_MAX) {
+    if (++this.recorded > VISIT_MAX && !shown) {
       this.dropped += 1;
       return undefined;
     }
+    this.seen.set(id, at);
     this.events.push(line);
     while (this.events.length > CLIENT_QUEUE_MAX) {
       this.events.shift();

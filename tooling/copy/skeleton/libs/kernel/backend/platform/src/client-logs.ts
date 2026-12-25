@@ -1,16 +1,17 @@
 /**
  * The log address of pages and other clients. It is public: anybody can post to it, so it limits how often and
  * how much, takes only the exact format, and writes each line as the word of a client, never as a fact. It
- * stores nothing and answers without content. Its limits are counted in the memory of one API process.
+ * stores nothing and answers without content. Its limits are counted in the memory of one API process, and
+ * they hold for the lines of clients, not for the line that the API writes about every other request.
  */
+import { isIPv6 } from 'node:net';
 import express from 'express';
 import type { Request, RequestHandler, Response } from 'express';
 import { CLIENT_BODY_LIMIT, CLIENT_CODES, ERROR_TITLES, clientBatchSchema, newTraceId } from '@app/contracts-platform';
 import type { ClientBatch, ErrorCode, Problem, TenantId } from '@app/contracts-platform';
-import { runInContext } from './context.js';
 import { log } from './log.js';
 
-/** How many requests may come: `burst` at once, then `perMinute`. */
+/** How much may come: `burst` at once, then `perMinute`. */
 export interface Rate {
   burst: number;
   perMinute: number;
@@ -20,37 +21,69 @@ export interface ClientLogLimits {
   source: Rate;
   /** For everybody together, which holds even when the address is made up. */
   all: Rate;
+  /** Bytes of log that the lines of everybody together may take. */
+  bytes?: Rate;
 }
-export const CLIENT_LOG_LIMITS: ClientLogLimits = { source: { burst: 10, perMinute: 30 }, all: { burst: 100, perMinute: 600 } };
+
+/**
+ * The API keeps 30 MB of log (three files of 10 MB, compose.yaml), and the lines of the server must stay in
+ * it. 50 kB a minute is 3 MB an hour, a tenth of that: a flood that never stops needs ten hours to push the
+ * server lines out, time enough to see `client.refused`. It is still about 50 full lines of 1 kB, or 100 short
+ * ones, every minute. With the burst, no minute writes more than 100 kB.
+ */
+const LOG_BYTES: Rate = { burst: 50_000, perMinute: 50_000 };
+export const CLIENT_LOG_LIMITS: ClientLogLimits = {
+  source: { burst: 10, perMinute: 30 },
+  all: { burst: 100, perMinute: 600 },
+  bytes: LOG_BYTES,
+};
+/** What a line has besides the text of its event: names of fields, time, service, tenant and level. */
+const LINE_OVERHEAD = 450;
 
 /** Addresses that are remembered. Beyond it the oldest is forgotten, so memory cannot be filled. */
 const SOURCES_MAX = 1000;
 /** Refused requests are reported together, at most this often: a flood must not fill the log. */
 const REFUSED_EVERY_MS = 60_000;
 
-/** A bucket of tokens for each key: a request takes one, and they come back with time. */
+/** A bucket of tokens for each key: a request takes one, or its bytes, and they come back with time. */
 function limiter({ burst, perMinute }: Rate, now: () => number) {
   const buckets = new Map<string, { tokens: number; at: number }>();
-  return (key: string): boolean => {
+  return (key: string, amount = 1): boolean => {
     const at = now();
     const bucket = buckets.get(key) ?? { tokens: burst, at };
     bucket.tokens = Math.min(burst, bucket.tokens + ((at - bucket.at) * perMinute) / 60_000);
     bucket.at = at;
     if (!buckets.has(key) && buckets.size >= SOURCES_MAX) buckets.delete(buckets.keys().next().value!);
     buckets.set(key, bucket);
-    if (bucket.tokens < 1) return false;
-    bucket.tokens -= 1;
+    if (bucket.tokens < amount) return false;
+    bucket.tokens -= amount;
     return true;
   };
 }
 
 /**
  * Who is asking, for the limit only; it is never logged. The last entry of X-Forwarded-For is the one that our
- * own proxy added. Without a proxy a caller can make it up, which the limit for everybody covers.
+ * own proxy added. Without a proxy a caller can make it up, which the limits for everybody cover.
  */
 function sourceOf(request: Request): string {
   const forwarded = String(request.headers['x-forwarded-for'] ?? '').split(',').at(-1)?.trim();
-  return (forwarded || request.socket.remoteAddress || '').slice(0, 64);
+  return networkOf((forwarded || request.socket.remoteAddress || '').slice(0, 64));
+}
+
+/** One subscriber of version 6 has a whole /64 network, so its addresses count as one. */
+function networkOf(address: string): string {
+  const plain = address.replace(/^\[|\](?::\d+)?$|%.*$/g, '').toLowerCase();
+  if (!isIPv6(plain)) return plain;
+  const old = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(plain);
+  if (old) return old[1]!;
+  // An address of version 4 at the end takes the place of two groups; its value is outside the first four.
+  const [head = '', tail] = plain.replace(/\d+\.\d+\.\d+\.\d+$/, '0:0').split('::');
+  const groups = (part = '') => part.split(':').filter(Boolean);
+  const zeros = tail === undefined ? 0 : 8 - groups(head).length - groups(tail).length;
+  return [...groups(head), ...Array<string>(zeros).fill('0'), ...groups(tail)]
+    .slice(0, 4)
+    .map((group) => parseInt(group, 16).toString(16))
+    .join(':');
 }
 
 export function clientLogs(
@@ -60,6 +93,7 @@ export function clientLogs(
 ): RequestHandler {
   const source = limiter(limits.source, now);
   const all = limiter(limits.all, now);
+  const bytes = limiter(limits.bytes ?? LOG_BYTES, now);
   // Compressed bodies are refused: a small one can unpack to a very large one.
   const readBody = express.json({ limit: CLIENT_BODY_LIMIT, inflate: false, type: 'application/json' });
   let refused = 0;
@@ -76,6 +110,15 @@ export function clientLogs(
     response.status(status).type('application/problem+json').send(JSON.stringify(problem));
   };
 
+  // Errors happen before sign-in too: a line without a tenant is worth more than no line.
+  const tenantOrNone = (request: Request): TenantId | null => {
+    try {
+      return tenantOf(request);
+    } catch {
+      return null;
+    }
+  };
+
   return (request, response) => {
     if (request.method !== 'POST') return refuse(response, 404, 'NOT_FOUND');
     // Before the body is read: a flood costs as little as possible. The address of one source is asked
@@ -87,15 +130,25 @@ export function clientLogs(
         const tooLarge = (error as { status?: number }).status === 413;
         return refuse(response, tooLarge ? 413 : 400, tooLarge ? 'REQUEST_TOO_LARGE' : 'REQUEST_INVALID');
       }
-      const batch = clientBatchSchema.safeParse(request.body);
-      if (!batch.success) return refuse(response, 400, 'REQUEST_INVALID');
-      write(batch.data, tenantOf(request), now());
-      response.status(204).end();
+      // This runs after the reader of the body, where a thrown error would end the process.
+      try {
+        const batch = clientBatchSchema.safeParse(request.body);
+        if (!batch.success) return refuse(response, 400, 'REQUEST_INVALID');
+        // All or nothing: the client keeps a batch that is refused here and sends it later.
+        if (!bytes('all', sizeOf(batch.data))) return refuse(response, 429, 'RATE_LIMITED');
+        write(batch.data, tenantOrNone(request), now());
+        response.status(204).end();
+      } catch {
+        refuse(response, 500, 'INTERNAL_ERROR');
+      }
     });
   };
 }
 
-function write({ events, sentAt, release, device, browser, language }: ClientBatch, tenantId: TenantId, received: number) {
+/** The bytes that the lines of a batch take in the log, rather too many than too few. */
+const sizeOf = ({ events }: ClientBatch) => events.reduce((sum, event) => sum + Buffer.byteLength(JSON.stringify(event)) + LINE_OVERHEAD, 0);
+
+function write({ events, sentAt, release, device, browser, language }: ClientBatch, tenantId: TenantId | null, received: number) {
   for (const event of events) {
     const { code, traceId, at, name, message, frames, ...fields } = event;
     // How long ago it happened by the clock of the client, taken from the clock of the server, so that a
@@ -106,12 +159,10 @@ function write({ events, sentAt, release, device, browser, language }: ClientBat
       message: message ?? '(message not recorded)',
       ...(frames && { stack: frames.map((frame) => `    at ${frame.replace(/^(\S+) (.*)$/, '$1 ($2)')}`).join('\n') }),
     };
-    runInContext({ traceId, tenantId }, () =>
-      log[CLIENT_CODES[code]](
-        // The service is set here: a client cannot claim to be the server.
-        { ...fields, service: 'web', code, error, release, device, browser, language, occurredAt: new Date(received - age).toISOString() },
-        'client.report',
-      ),
+    log[CLIENT_CODES[code]](
+      // The service is set here: a client cannot claim to be the server.
+      { ...fields, service: 'web', traceId, tenantId, code, error, release, device, browser, language, occurredAt: new Date(received - age).toISOString() },
+      'client.report',
     );
   }
 }

@@ -17,11 +17,15 @@ const SKEW_MS = 60_000;
 /** A device that said nothing for this long is silent. */
 export const SILENT_MS = 90_000;
 
+/** Missing numbers that a gap names. */
+const GAP_NAMED = 20;
+
 const line = (level, service, traceId, event, fields, now) =>
   JSON.stringify({ level, time: new Date(now).toISOString(), service, traceId, ...fields, event });
 
 export class Device {
   #seq = 0;
+  #linked = true;
 
   /** `link` delivers one message and answers whether it was taken. `clockOffsetMs` makes the clock wrong. */
   constructor({ id, link, write, now = Date.now, clockOffsetMs = 0 }) {
@@ -56,7 +60,14 @@ export class Device {
   async flush() {
     while (this.queue.length) {
       const message = this.queue[0];
-      if (!(await this.link({ ...message, sentAt: this.#clock() }))) return;
+      const taken = await this.link({ ...message, sentAt: this.#clock() });
+      if (taken !== this.#linked) {
+        this.#linked = taken;
+        // The number of messages that wait at this moment, the current one among them.
+        const about = { deviceId: message.deviceId, count: this.queue.length };
+        this.write(line('info', 'device-sim', message.traceId, taken ? 'link.up' : 'link.down', about, this.now()));
+      }
+      if (!taken) return;
       this.queue.shift();
       const { traceId, deviceId, messageId, seq, deviceTime } = message;
       this.write(line('info', 'device-sim', traceId, 'message.sent', { deviceId, messageId, seq, deviceTime }, this.now()));
@@ -114,7 +125,10 @@ export class Receiver {
       return true;
     }
     if (device.last && seq > device.last + 1) {
-      this.#log('error', traceId, 'device.gap', { ...about, code: 'DEVICE_GAP', count: seq - device.last - 1 });
+      const count = seq - device.last - 1;
+      const named = Array.from({ length: Math.min(count, GAP_NAMED) }, (_, i) => device.last + 1 + i).join(', ');
+      const detail = `missing: ${named}${count > GAP_NAMED ? ` and ${count - GAP_NAMED} more` : ''}`;
+      this.#log('error', traceId, 'device.gap', { ...about, code: 'DEVICE_GAP', count, detail });
     }
     if (Math.abs(skewMs) > SKEW_MS) this.#log('warn', traceId, 'device.clock', { ...about, code: 'DEVICE_CLOCK_SKEW', skewMs });
     device.seen.add(messageId);
