@@ -251,3 +251,4 @@ Motion: `--motion-duration-exit` var(--duration-fast) · `--motion-duration-feed
 - ChoiceChips — IMPLEMENTED — all
 - MoneyField — IMPLEMENTED — all
 - PriceBreakdown — IMPLEMENTED — all
+- MonthCalendar — IMPLEMENTED — all

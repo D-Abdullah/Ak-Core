@@ -1563,6 +1563,27 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-breakdown__line > .ak-skeleton:first-child { inline-size: var(--space-160); max-inline-size: 60%; }
 @media (forced-colors: active) { .ak-breakdown__group > summary:focus-visible { outline-color: Highlight; } }
 @media print { .ak-breakdown { break-inside: avoid; border-color: currentColor; } }
+/* ── Month calendar ──
+   The DatePicker grid (.ak-cal, .ak-cal__day, .ak-calpop__head in forms-pickers.css) with a second line in every day: what the day holds, always as a word
+   or a number, so no state depends on colour. A day that cannot be chosen strikes its number through; the word stays readable. */
+.ak-month { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-sm); min-inline-size: 0; max-inline-size: calc(var(--size-target-touch) * 9); }
+.ak-month > * { margin: 0; }
+.ak-month .ak-cal { inline-size: 100%; border-spacing: 0 var(--space-2); }
+.ak-month .ak-cal__day { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; aspect-ratio: auto; max-inline-size: none; min-block-size: max(var(--size-target-touch), var(--ak-hit, 0px)); padding-block: var(--space-4); text-decoration: none; }
+.ak-month__info { display: block; max-inline-size: 100%; min-block-size: var(--space-16); overflow-wrap: anywhere; font-size: var(--font-size-caption); font-weight: var(--font-weight-regular); line-height: var(--line-height-tight); }
+.ak-month__info:lang(ar) { font-size: var(--font-size-caption-ar); }
+.ak-month__info > .ak-skeleton { display: block; inline-size: var(--space-24); block-size: var(--space-8); margin-block: var(--space-4) 0; }
+.ak-month .ak-cal__day[data-day-info="left"] > .ak-month__info { font-weight: var(--font-weight-semibold); }
+.ak-month .ak-cal__day[aria-disabled="true"] > .ak-month__num { text-decoration: line-through; }
+.ak-month[aria-busy="true"] .ak-cal__day[aria-disabled="true"] > .ak-month__num { text-decoration: none; }
+/* the dot of today stands above the number: the second line is below it */
+.ak-month .ak-cal__day[data-today]::after { inset-block: var(--space-2) auto; }
+.ak-month__note { color: var(--color-text-secondary); font-size: var(--font-size-body-sm); }
+.ak-month__note:lang(ar) { font-size: var(--font-size-body-sm-ar); }
+.ak-month__empty { display: grid; justify-items: start; gap: var(--space-stack-xs); }
+.ak-month__empty > p { margin: 0; }
+/* forced colours drop the muted text, and a loading day has no strike: it takes the system colour of what cannot be used */
+@media (forced-colors: active) { .ak-month[aria-busy="true"] .ak-cal__day[aria-disabled="true"] { color: GrayText; outline: var(--border-width-hairline) dashed GrayText; outline-offset: calc(var(--border-width-hairline) * -1); } }
 /* ── Illustrations (exports/illustrations/): never wider than their place; a line stays as thin as an icon line at every size ── */
 .ak-illustration { display: block; max-inline-size: 100%; block-size: auto; }
 .ak-illustration * { vector-effect: non-scaling-stroke; }

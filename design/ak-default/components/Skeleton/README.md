@@ -30,4 +30,4 @@ Neutral placeholders in the final shape while content loads.
 **Do:** Match the real layout to avoid shift.  
 **Don't:** Spinner over the page. Showing empty state before data arrives.
 
-**Tokens used** (from `exports/ak-components.css`): `--color-skeleton`, `--duration-loop`, `--easing-standard`, `--radius-card`, `--radius-full`, `--radius-xs`, `--size-avatar-md`, `--space-12`, `--space-128`, `--space-160`, `--space-20`, `--space-24`, `--space-40`, `--space-64`, `--space-inline-md`, `--space-stack-sm`
+**Tokens used** (from `exports/ak-components.css`): `--color-skeleton`, `--duration-loop`, `--easing-standard`, `--radius-card`, `--radius-full`, `--radius-xs`, `--size-avatar-md`, `--space-12`, `--space-128`, `--space-160`, `--space-20`, `--space-24`, `--space-4`, `--space-40`, `--space-64`, `--space-8`, `--space-inline-md`, `--space-stack-sm`
