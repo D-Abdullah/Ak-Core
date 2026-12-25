@@ -86,6 +86,7 @@ describe('the sample plan with two rounds', () => {
     edit(root, T1, '## Purpose', '## Purpose\n\nMore words.');
     assert.deepEqual(ok(root, 'plan/build.mjs').match(/^wrote .*\/PROMPT\.md$/gm)?.length, 1, 'only the version of the prompt follows the text of a task');
     edit(root, T1, 'status: planned', 'status: done');
+    edit(root, T1, '## Result', '## Result\n\nBuilt and checked.');
     approve(root, 'MASTER-PLAN');
     ok(root, 'plan/build.mjs');
     assert.match(read(root, 'docs/15-plan/README.md'), /Progress: 1 of 4 done\./);
@@ -320,5 +321,142 @@ describe('the check also refuses', () => {
     const root = planned();
     emptied(root, T1, 'Steps');
     refused(root, /empty part: ## Steps/);
+  });
+});
+
+const T3 = `${P01}/T003-shelf-page.md`;
+const START = 'docs/15-plan/README.md';
+const result = (root, rel) => edit(root, rel, '## Result', '## Result\n\nBuilt and checked.');
+const finish = (root) => {
+  for (const f of [T1, T2, T3]) { edit(root, f, 'status: planned', 'status: done'); result(root, f); }
+};
+const gitIn = (root) => (...args) => assert.equal(spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args]).status, 0, args.join(' '));
+
+describe('open gaps', () => {
+  it('a requirement without a feature is refused and named on the start page', () => {
+    const root = planned();
+    write(root, 'docs/04-requirements/SRS.md', '# Requirements\n\n| ID | Requirement |\n|---|---|\n| FR-001 | Reserve |\n| FR-002 | Return |\n');
+    refused(root, /FR-002: no feature covers this requirement/);
+    ok(root, 'plan/build.mjs');
+    assert.match(read(root, START), /Requirements without a feature: FR-002\n/);
+    assert.match(read(root, F1), /Requirements: \[FR-001\]\(\.\.\/\.\.\/\.\.\/04-requirements\/SRS\.md\)/);
+  });
+
+  it('a page on mock data is named while the feature is open, and refused once it is called done', () => {
+    const root = planned();
+    write(root, 'apps/web/shelf.ts', "import { tools } from './mocks/tools';\nexport const shelf = tools;\n");
+    write(root, 'apps/web/shelf.test.ts', "import { one } from './mocks/one';\n");
+    ok(root, 'plan/check.mjs');
+    ok(root, 'plan/build.mjs');
+    assert.match(read(root, START), /Pages on mock data: apps\/web\/shelf\.ts\n/);
+    approve(root, 'MASTER-PLAN');
+    finish(root);
+    refused(root, /apps\/web\/shelf\.ts: still on mock data, but its work is done/);
+  });
+
+  it('a feature without a task and a role without a task stand on the start page', () => {
+    const root = planned();
+    edit(root, 'docs/15-plan/MASTER-PLAN.md', '## 1.', 'roles: data, backend, web, testing\n\n## 1.');
+    for (const f of [T2, T1, T3]) edit(root, f, 'feature: F001', 'feature:');
+    ok(root, 'plan/build.mjs');
+    assert.match(read(root, START), /Features without a task: F001 Reserve a tool\n/);
+    assert.match(read(root, START), /Roles without a task: testing in R1, /);
+  });
+});
+
+describe('one plan only', () => {
+  it('refuses a second plan file, not a plan of the front end', () => {
+    for (const rel of ['ai/PLAN.md', 'TODO.md', 'docs/10-frontend/roadmap.md', 'ai/PROGRESS.json']) {
+      const root = planned();
+      write(root, 'docs/10-frontend/FRONTEND-PLAN.md', '# Front end\n');
+      write(root, '.scratch/ana/plans/PLAN.md', '# Mine\n');
+      ok(root, 'plan/check.mjs');
+      write(root, rel, '- next\n');
+      refused(root, /a second plan/);
+    }
+  });
+});
+
+describe('a part page', () => {
+  it('shows how to test the part alone', () => {
+    const root = planned();
+    ok(root, 'plan/feature.mjs', 'parts', 'F001', 'backend', 'web');
+    ok(root, 'plan/build.mjs');
+    assert.match(read(root, 'docs/15-plan/features/F001-reserve-a-tool/parts/backend.md'), /## Run and test this part alone\n\n- T002: `npm test` passes\./);
+    ok(root, 'docs/check.mjs');
+  });
+
+  it('is refused without its test command', () => {
+    const root = planned();
+    ok(root, 'plan/feature.mjs', 'parts', 'F001', 'backend');
+    edit(root, T2, '`npm test` passes.', 'Try it by hand.');
+    refused(root, /parts\/backend\.md: T002 has no test command/);
+    const none = planned();
+    ok(none, 'plan/feature.mjs', 'parts', 'F001', 'mobile');
+    refused(none, /parts\/mobile\.md: no test command: the feature has no task for mobile/);
+  });
+});
+
+describe('the plan of each person', () => {
+  const settings = '.claude/settings.local.json';
+
+  it('has its own folder, rules and plan mode path, and keeps what was there', () => {
+    const root = project();
+    write(root, settings, '{ "model": "x" }\n');
+    ok(root, 'plan/person.mjs', 'ana', '--plan', 'Reserve a tool', '--date', '2027-02-10');
+    assert.ok(fs.existsSync(path.join(root, '.scratch/ana/plans/2027-02-10-reserve-a-tool.md')));
+    assert.ok(fs.statSync(path.join(root, '.scratch/ana/notes')).isDirectory());
+    assert.match(read(root, '.scratch/README.md'), /only in your own folder/);
+    assert.deepEqual(JSON.parse(read(root, settings)), { model: 'x', plansDirectory: '.scratch/ana/plans' });
+    const before = read(root, '.scratch/ana/plans/2027-02-10-reserve-a-tool.md');
+    write(root, '.scratch/ana/plans/2027-02-10-reserve-a-tool.md', `${before}Mine.\n`);
+    assert.equal(run(root, 'plan/person.mjs', 'ana', '--plan', 'Reserve a tool', '--date', '2027-02-10').status, 1);
+    assert.match(read(root, '.scratch/ana/plans/2027-02-10-reserve-a-tool.md'), /Mine\./);
+  });
+
+  it('writes nothing for a bad name or settings that cannot be read', () => {
+    const root = project();
+    for (const name of ['_tmp', '../x', 'Ana Smith']) assert.equal(run(root, 'plan/person.mjs', name).status, 2, name);
+    write(root, settings, '{ broken');
+    assert.equal(run(root, 'plan/person.mjs', 'ben').status, 1);
+    assert.ok(!fs.existsSync(path.join(root, '.scratch/ben')));
+    assert.equal(read(root, settings), '{ broken');
+  });
+});
+
+describe('the rules of a task', () => {
+  for (const [what, change, why] of [
+    ['is done without a result', (root) => { approve(root, 'MASTER-PLAN'); edit(root, T1, 'status: planned', 'status: done'); }, /T001 is done but ## Result is empty/],
+    ['runs without a branch', (root) => { approve(root, 'MASTER-PLAN'); edit(root, T1, 'status: planned', 'status: running'); }, /a running task names its branch/],
+    ['has a wave its phase does not describe', (root) => edit(root, T2, 'wave: W02', 'wave: W07'), /wave W07 is not named under Waves/],
+    ['has a helper that is no role', (root) => edit(root, T1, '- needs:', '- helpers: wizard\n- needs:'), /wizard is not a role/],
+  ]) {
+    it(`is refused when it ${what}`, () => {
+      const root = planned();
+      change(root);
+      refused(root, why);
+    });
+  }
+
+  it('keeps its ID on a working branch', () => {
+    const root = planned();
+    const git = gitIn(root);
+    write(root, `${P01}/T005-pictures/README.md`, read(root, T3).replace('T003', 'T005').replace('shelf.ts', 'pictures.ts'));
+    write(root, `${P01}/T005-pictures/img-2.md`, '# A note of the task\n');
+    git('init', '-q');
+    git('add', '-A');
+    git('commit', '-qm', 'base');
+    ok(root, 'plan/check.mjs', '--base', 'HEAD');
+    fs.renameSync(path.join(root, T3), path.join(root, `${P01}/T009-shelf-page.md`));
+    refused(root, /the ID T003 of HEAD is gone/, '--base', 'HEAD');
+  });
+
+  it('shows progress by wave, and a helper on the page of its role', () => {
+    const root = planned();
+    edit(root, T1, '- needs:', '- helpers: testing\n- needs:');
+    ok(root, 'plan/build.mjs');
+    assert.match(read(root, `${P01}/README.md`), /### W01: 0 of 1 done[\s\S]*### W02: 0 of 2 done/);
+    assert.match(read(root, 'docs/15-plan/roles/testing.md'), /Helps with:\n\n- \[T001 /);
+    ok(root, 'plan/check.mjs', '--current');
   });
 });
