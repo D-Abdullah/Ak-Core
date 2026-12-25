@@ -1251,10 +1251,15 @@ dialog.ak-consent:not([open]) { display: none; }
 /* ── Night: a full-width dark band ──
    Use it with data-theme="dark" on the same element: every token inside takes its dark value, so any component works in it. In a dark page the band is the darkest step. */
 .ak-night { background: var(--color-bg-canvas); color: var(--color-text-primary); border-block: var(--ak-hc-edge, 0px) solid var(--color-border-strong); }
+/* A page with more contrast: the band keeps its own theme, so it takes the plain dark values. Here its quiet text, lines and surfaces go up to the strongest ones. */
+:is([data-theme="hc"], [data-theme="hc-dark"], :root[data-ak-pref-contrast="more"]) .ak-night { --ak-hc-edge: var(--border-width-hairline); --color-bg-overlay: var(--color-bg-canvas); --color-bg-active: var(--color-bg-canvas); --color-text-secondary: var(--color-text-primary); --color-border-subtle: var(--color-text-primary); --color-border-default: var(--color-text-primary); --color-border-strong: var(--color-text-primary); --color-border-overlay: var(--color-text-primary); }
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) .ak-night { --ak-hc-edge: var(--border-width-hairline); --color-bg-overlay: var(--color-bg-canvas); --color-bg-active: var(--color-bg-canvas); --color-text-secondary: var(--color-text-primary); --color-border-subtle: var(--color-text-primary); --color-border-default: var(--color-text-primary); --color-border-strong: var(--color-text-primary); --color-border-overlay: var(--color-text-primary); }
+}
 
 /* ── Hero (bold): the headline in two weights, one primary action, and a request that lies across the lower edge of the band ── */
-.ak-hero { --ak-gutter: var(--space-inset-lg); --ak-column: calc((var(--container-wide) - var(--space-64)) / 12); display: grid;
-  grid-template-columns: minmax(var(--ak-gutter), 1fr) minmax(0, calc(var(--ak-column) * 4)) minmax(0, calc(var(--ak-column) * 8)) minmax(var(--ak-gutter), 1fr); grid-template-rows: auto auto var(--space-96); background: var(--color-bg-surface); }
+.ak-hero { --ak-gutter: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); display: grid;
+  grid-template-columns: var(--ak-gutter) minmax(0, 4fr) minmax(0, 8fr) var(--ak-gutter); grid-template-rows: auto auto var(--space-96); background: var(--color-bg-surface-raised); }
 .ak-hero > * { min-inline-size: 0; }
 .ak-hero__night { display: grid; grid-area: 1 / 1 / 3 / -1; grid-template-columns: subgrid; grid-template-rows: subgrid; }
 .ak-hero__title { grid-column: 2 / 4; margin: 0; padding-block: var(--space-48) var(--space-stack-xl); }
@@ -1268,13 +1273,14 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-stack-md) var(--space-inline-lg); align-items: center; }
 .ak-hero__scene { grid-area: 2 / 3 / 4 / 4; align-self: start; }
 @media (max-width: 1023px) {
-  .ak-hero { --ak-gutter: var(--space-inset-md); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .ak-hero { --ak-gutter: var(--space-inset-lg); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   .ak-hero__night { grid-area: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding-inline: var(--ak-gutter); padding-block-end: var(--space-96); }
   .ak-hero__title { padding-block: var(--space-stack-xl) var(--space-stack-md); }
   .ak-hero__title, .ak-hero__copy { grid-column: 1; }
   .ak-hero__copy { padding: 0; }
   .ak-hero__scene { grid-area: auto; margin-inline: var(--ak-gutter); margin-block-start: calc(var(--space-64) * -1); }
 }
+@media (max-width: 767px) { .ak-hero { --ak-gutter: var(--space-inset-md); } }
 
 /* ── Request: the sheet of one request, as the product shows it ── */
 .ak-request { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--color-bg-overlay); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-overlay); border-radius: var(--radius-dialog); box-shadow: var(--elevation-dialog); }
@@ -1314,73 +1320,72 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-home > .ak-shell__main { gap: 0; padding: 0; }
 .ak-topnav.ak-night { background: var(--color-bg-canvas); border-color: transparent; }
 .ak-footer.ak-night { background: var(--color-bg-canvas); }
-.ak-answer, .ak-follow, .ak-ledger, .ak-close { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
+.ak-home > :is(.ak-topnav, .ak-footer), .ak-answer, .ak-follow, .ak-ledger, .ak-close { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
 
-/* Arabic headlines with a number: the digits come from the sans too, not from the Latin display face */
-:is(.ak-answer__claim > strong, .ak-follow__title):lang(ar) { font-family: var(--font-text); }
+/* Arabic headlines are set in the sans from end to end. The Latin display face would only draw their digits, full stops and spaces, and a phone would load it for that */
+:is(.ak-home, .ak-hero):lang(ar) { --font-display: var(--font-text); }
 
 /* Answer times: a large claim and the chart that proves it */
-.ak-answer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-section-sm) var(--space-64); align-items: end; padding-block: var(--space-section-md); background: var(--color-bg-surface); }
+.ak-answer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-section-sm) var(--space-64); align-items: end; padding-block: var(--space-section-md); background: var(--color-bg-surface-raised); }
 .ak-answer__claim { margin: 0; }
 .ak-answer__claim > * { display: block; }
 .ak-answer__claim > strong { font-weight: var(--font-weight-bold); }
 .ak-answer__claim > span { font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
 
-/* Follow one request. Without motion: the finished sheet beside the five steps. With motion: the sheet stays in view and changes with the step that is being read */
+/* Follow one request. Still: the finished sheet beside the first three steps, the last two below. In motion: the sheet stays in view and changes with the step that is being read.
+   Every difference between the two is one of the --ak-seq-* values. They are set only at the level expressive, and an area with a lower level or a visitor who asks for less motion gets the still version. */
 .ak-follow { padding-block: var(--space-section-md); }
 .ak-follow__title { margin: 0 0 var(--space-section-sm); font-weight: var(--font-weight-regular); }
 .ak-follow__title > strong { display: block; font-weight: var(--font-weight-bold); }
-.ak-follow__body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-stack-xl) var(--space-64); align-items: start; }
-.ak-follow__stage { grid-area: 1 / 2; position: sticky; inset-block-start: var(--space-64); z-index: var(--z-raised); }
-.ak-follow__steps { grid-area: 1 / 1; display: grid; margin: 0; padding: 0; list-style: none; }
-.ak-follow__steps > li { display: grid; gap: var(--space-stack-sm); align-content: start; padding-block: var(--space-stack-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-follow__body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: repeat(5, auto); column-gap: var(--space-64); }
+.ak-follow__stage { grid-area: var(--ak-seq-area, 1 / 2 / 4 / 3); align-self: start; position: var(--ak-seq-position, static); inset-block-start: var(--space-64); z-index: var(--z-raised); padding-block-end: var(--space-stack-xl); }
+.ak-follow__steps { grid-area: 1 / 1 / 6 / 3; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; margin: 0; padding: 0; list-style: none; }
+.ak-follow__steps > li { grid-column: 1; min-block-size: var(--ak-seq-step, 0px); display: grid; gap: var(--space-stack-sm); align-content: start; padding-block: var(--space-stack-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-follow__steps > li:nth-child(5) { grid-area: var(--ak-seq-last, 4 / 2); }
 .ak-follow__steps > li > * { margin: 0; }
 .ak-follow__steps time, .ak-follow__steps p { color: var(--color-text-secondary); }
 .ak-follow__owner { display: flex; align-items: center; gap: var(--space-inline-sm); }
 .ak-follow__states { display: grid; justify-items: end; }
 .ak-follow__states > * { grid-area: 1 / 1; }
-.ak-follow__states > [aria-hidden], .ak-follow__question { display: none; }
+.ak-follow__states > [aria-hidden] { display: var(--ak-seq-chip, none); }
+.ak-follow__question { display: var(--ak-seq-mark, none); }
 @media (max-width: 767px) {
-  .ak-answer, .ak-follow, .ak-ledger, .ak-close { padding-inline: var(--space-inset-md); }
-  .ak-answer, .ak-follow__body { grid-template-columns: minmax(0, 1fr); }
-  .ak-follow__stage, .ak-follow__steps { grid-area: auto; }
-  .ak-follow__stage { position: static; }
+  .ak-home > :is(.ak-topnav, .ak-footer), .ak-answer, .ak-follow, .ak-ledger, .ak-close { padding-inline: var(--space-inset-md); }
+  .ak-answer { grid-template-columns: minmax(0, 1fr); }
+  .ak-follow__body { display: block; }
+  .ak-follow__stage { inset-block-start: 0; padding-block: var(--ak-seq-pad, 0px) var(--space-16); background: var(--color-bg-canvas); }
+  .ak-follow__steps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .ak-follow__steps > li, .ak-follow__steps > li:nth-child(5) { grid-area: auto; }
 }
 @keyframes ak-follow-show { 0%, 100% { opacity: var(--opacity-0); } 20%, 80% { opacity: var(--opacity-100); } }
 @keyframes ak-follow-leave { to { opacity: var(--opacity-0); } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    [data-ak-motion="expressive"] .ak-follow__body { view-timeline: --ak-follow block; --ak-rise: var(--motion-distance-reveal); }
-    [data-ak-motion="expressive"] .ak-follow__steps > li { min-block-size: calc(var(--space-160) * 3); }
-    [data-ak-motion="expressive"] .ak-follow__states > [aria-hidden] { display: inline-flex; }
-    [data-ak-motion="expressive"] .ak-follow__question { display: grid; }
-    [data-ak-motion="expressive"] :is(.ak-follow__owner, .ak-follow__states > *, .ak-follow__question, .ak-follow .ak-floor__measure, .ak-follow .ak-floor__size) { animation: ak-rise linear both; animation-timeline: --ak-follow; }
-    [data-ak-motion="expressive"] .ak-follow .ak-follow__owner { animation-range: contain 3% contain 9%; }
-    [data-ak-motion="expressive"] .ak-follow .ak-follow__question { animation-name: ak-follow-show; animation-range: contain 33% contain 64%; }
-    [data-ak-motion="expressive"] .ak-follow :is(.ak-floor__measure, .ak-floor__size) { --ak-rise: 0; animation-range: contain 64% contain 70%; }
-    [data-ak-motion="expressive"] .ak-follow__states > :nth-child(1) { animation-name: ak-follow-leave; animation-range: contain 2% contain 5%; }
-    [data-ak-motion="expressive"] .ak-follow__states > :nth-child(2) { animation-name: ak-follow-show; animation-range: contain 4% contain 34%; }
-    [data-ak-motion="expressive"] .ak-follow__states > :nth-child(3) { animation-name: ak-follow-show; animation-range: contain 33% contain 65%; }
-    [data-ak-motion="expressive"] .ak-follow__states > :nth-child(4) { animation-name: ak-follow-show; animation-range: contain 64% contain 92%; }
-    [data-ak-motion="expressive"] .ak-follow__states > :nth-child(5) { animation-range: contain 91% contain 97%; }
+    [data-ak-motion="expressive"] .ak-follow:not([data-ak-motion="expressive"] :is([data-ak-motion="quiet"], [data-ak-motion="standard"]) *, [data-ak-platform="app"] *, [data-ak-platform="admin"] *, :root[data-ak-pref-motion="reduce"] *) {
+      --ak-seq-area: 1 / 2 / 6 / 3; --ak-seq-last: 5 / 1; --ak-seq-position: sticky; --ak-seq-step: calc(var(--space-160) * 2.5); --ak-seq-step-phone: calc(var(--space-160) * 1.25); --ak-seq-pad: var(--space-16);
+      --ak-seq-chip: inline-flex; --ak-seq-mark: grid; --ak-seq-rise: ak-rise; --ak-seq-show: ak-follow-show; --ak-seq-leave: ak-follow-leave; }
+    .ak-follow__body { view-timeline: --ak-follow block; --ak-rise: var(--motion-distance-reveal); }
+    :is(.ak-follow__owner, .ak-follow__states > *, .ak-follow__question, .ak-follow .ak-floor__measure, .ak-follow .ak-floor__size) { animation: var(--ak-seq-rise, none) linear both; animation-timeline: --ak-follow; }
+    .ak-follow .ak-follow__owner { animation-range: contain 3% contain 9%; }
+    .ak-follow .ak-follow__question { animation-name: var(--ak-seq-show, none); animation-range: contain 33% contain 64%; }
+    .ak-follow :is(.ak-floor__measure, .ak-floor__size) { --ak-rise: 0; animation-range: contain 64% contain 70%; }
+    .ak-follow .ak-follow__states > :nth-child(1) { animation-name: var(--ak-seq-leave, none); animation-range: contain 2% contain 5%; }
+    .ak-follow .ak-follow__states > :nth-child(2) { animation-name: var(--ak-seq-show, none); animation-range: contain 4% contain 34%; }
+    .ak-follow .ak-follow__states > :nth-child(3) { animation-name: var(--ak-seq-show, none); animation-range: contain 33% contain 65%; }
+    .ak-follow .ak-follow__states > :nth-child(4) { animation-name: var(--ak-seq-show, none); animation-range: contain 64% contain 92%; }
+    .ak-follow .ak-follow__states > :nth-child(5) { animation-range: contain 91% contain 97%; }
   }
   @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
-    [data-ak-motion="expressive"] .ak-follow__stage { position: sticky; inset-block-start: 0; padding-block: var(--space-16); background: var(--color-bg-canvas); }
-    [data-ak-motion="expressive"] .ak-follow__steps > li { min-block-size: calc(var(--space-160) * 2); }
-  }
-  /* on paper, and in a low window where the sheet would not fit, the finished sheet stays beside the steps */
-  @media print, (max-height: 479px) {
-    [data-ak-motion="expressive"] .ak-follow__stage { position: static; }
-    [data-ak-motion="expressive"] .ak-follow__steps > li { min-block-size: 0; }
-    [data-ak-motion="expressive"] :is(.ak-follow__states > [aria-hidden], .ak-follow__question) { display: none; }
-    [data-ak-motion="expressive"] :is(.ak-follow__owner, .ak-follow__states > *, .ak-follow .ak-floor__measure, .ak-follow .ak-floor__size) { animation: none; }
+    .ak-follow .ak-follow__body { --ak-seq-step: var(--ak-seq-step-phone); }
   }
 }
-
-@media print, (max-height: 479px) { .ak-follow__stage { position: static; } }
+/* on paper, and in a low window where the sheet would not fit: the still version */
+@media print, (max-height: 479px) {
+  .ak-follow .ak-follow__body { --ak-seq-area: initial; --ak-seq-last: initial; --ak-seq-position: initial; --ak-seq-step: initial; --ak-seq-pad: initial; --ak-seq-chip: initial; --ak-seq-mark: initial; --ak-seq-rise: initial; --ak-seq-show: initial; --ak-seq-leave: initial; }
+}
 
 /* Documents as a ledger: large names, one line each */
-.ak-ledger { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-stack-xl) var(--space-64); align-items: start; padding-block: var(--space-section-md); background: var(--color-bg-surface); }
+.ak-ledger { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-stack-xl) var(--space-64); align-items: start; padding-block: var(--space-section-md); background: var(--color-bg-surface-raised); }
 .ak-ledger > h2 { margin: 0; }
 .ak-ledger > ul { display: grid; margin: 0; padding: 0; list-style: none; border-block-end: var(--border-width-default) solid var(--color-border-strong); }
 .ak-ledger li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-stack-xs) var(--space-inline-lg); align-items: baseline; padding-block: var(--space-stack-lg); border-block-start: var(--border-width-default) solid var(--color-border-strong); }

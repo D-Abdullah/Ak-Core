@@ -2,7 +2,8 @@
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:قالب الصفحة الرئيسية|Web home template}}</p>
-<div class="ak-shell ak-home" data-ak-platform="web" data-ak-motion="expressive" data-ak-component="TemplateWebHome" data-ak-variant="default">
+<div data-ak-motion="expressive">
+<div class="ak-shell ak-home" data-ak-platform="web" data-ak-component="TemplateWebHome" data-ak-variant="default">
   <header class="ak-topnav ak-night body-md" data-theme="dark"><a class="ak-topnav__brand" href="#" title="{{t:اسم العلامة|Brand name}}">{{t:اسم العلامة|Brand name}}</a><nav aria-label="{{t:التنقل الرئيسي|Main}}"><ul class="ak-topnav__list"><li><a class="ak-topnav__link" href="#" aria-current="page">{{t:الرئيسية|Home}}</a></li><li><a class="ak-topnav__link" href="#">{{t:المشاريع|Projects}}</a></li><li><a class="ak-topnav__link" href="#">{{t:المساعدة|Help}}</a></li></ul></nav><div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" hreflang="{{t:en|ar}}" lang="{{t:en|ar}}">{{icon:globe}}<span>{{t:English|العربية}}</span></a><a class="ak-btn ak-topnav__keep" data-variant="secondary" href="#">{{t:تواصل معنا|Contact us}}</a><button class="ak-iconbtn ak-topnav__menu ak-topnav__keep" data-variant="ghost" aria-label="{{t:القائمة|Menu}}" aria-expanded="false" aria-haspopup="dialog">{{icon:menu}}</button></div></header>
   <main class="ak-shell__main">
     <section class="ak-hero" aria-labelledby="{{id:h}}">
@@ -59,5 +60,6 @@
     </section>
   </main>
   <footer class="ak-footer ak-night body-sm" data-theme="dark"><div class="ak-footer__legal caption"><span>{{t:© 2027 اسم العلامة|© 2027 Brand name}}</span><span class="ak-cluster"><a href="#">{{t:الخصوصية|Privacy}}</a><a href="#">{{t:إعدادات الخصوصية|Privacy settings}}</a></span></div></footer>
+</div>
 </div>
 <!--/PANEL-->

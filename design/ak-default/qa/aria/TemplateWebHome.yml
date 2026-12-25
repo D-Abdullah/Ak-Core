@@ -18,38 +18,102 @@
   - link "تواصل معنا":
     - /url: "#"
   - main:
-    - region "أرسل طلبك واعرف أين وصل في كل خطوة":
-      - paragraph: الطلبات والمستندات في مكان واحد
-      - heading "أرسل طلبك واعرف أين وصل في كل خطوة" [level=1]
-      - paragraph: يعرض كل طلب من يعمل عليه، وما الذي ما زال ناقصًا، ومتى تتوقع الرد، وتبقى مستنداته وتعليقاته معه.
+    - region "أرسل طلبك مرة واحدة، وتابعه خطوة بخطوة.":
+      - heading "أرسل طلبك مرة واحدة، وتابعه خطوة بخطوة." [level=1]:
+        - text: أرسل طلبك مرة واحدة،
+        - strong: وتابعه خطوة بخطوة.
+      - paragraph: لكل طلب مسؤول معروف وموعد للرد، ومستنداته وتعليقاته معه في مكان واحد.
       - link "ابدأ طلبًا":
         - /url: "#"
-      - paragraph: صلاحيات حسب الدور رد خلال يومَي عمل كل خطوة مسجّلة
-      - img "مكان الصورة"
-    - paragraph: المستندات
-    - heading "حُدّثت في مارس" [level=2]
-    - article:
-      - heading "التقرير السنوي 2026" [level=3]:
-        - link "التقرير السنوي 2026":
-          - /url: "#"
-      - paragraph: مشروع أطلس · حُدّث في 4 مارس 2027
-      - text: 3 طلبات مفتوحة
-    - article:
-      - heading "قائمة فحص الجودة" [level=3]:
-        - link "قائمة فحص الجودة":
-          - /url: "#"
-      - paragraph: مشروع الأرز · حُدّث في 1 مارس 2027
-      - text: طلب واحد مفتوح
-    - article:
-      - heading "سياسة السجلات" [level=3]:
-        - link "سياسة السجلات":
-          - /url: "#"
-      - paragraph: مشروع الأرز · حُدّث في 2 مارس 2027
-      - text: لا طلبات مفتوحة
-    - region "هل أنت مستعد لإرسال طلبك الأول؟":
-      - heading "هل أنت مستعد لإرسال طلبك الأول؟" [level=2]
+      - link "تابع طلبًا كاملًا":
+        - /url: "#"
+      - article "تأكيد مخطط غرفة القراءة":
+        - paragraph: الطلب 1042 · مشروع أطلس
+        - heading "تأكيد مخطط غرفة القراءة" [level=2]
+        - text: ينتظر معلومة
+        - img "مخطط غرفة القراءة، وعلامة على مخرج الطوارئ"
+        - text: الرفوف غرفة القراءة العرض غير مكتوب
+        - paragraph:
+          - strong: عمر نبيل
+        - paragraph: كم عرض مخرج الطوارئ؟ لا أجده في المخطط.
+        - time: 2 مارس، 11:05 ص
+        - term: الطلب من
+        - definition: ليلى حسن
+        - term: الرد قبل
+        - definition: 3 مارس 2027
+    - region "9 من 10 طلبات تحصل على ردّها خلال يومَي عمل.":
+      - heading "9 من 10 طلبات تحصل على ردّها خلال يومَي عمل." [level=2]:
+        - strong: 9 من 10
+        - text: طلبات تحصل على ردّها خلال يومَي عمل.
+      - figure "متى وصل الرد؟ آخر 100 طلب":
+        - text: متى وصل الرد؟ آخر 100 طلب
+        - paragraph: وصل الرد في اليوم نفسه على 46 طلبًا، وتأخر الرد على 9 طلبات أكثر من يومين. بيانات للعرض.
+        - img "متى وصل الرد؟ آخر 100 طلب":
+          - img
+          - text: 46 اليوم نفسه
+          - img
+          - text: 31 بعد يوم
+          - img
+          - text: 14 بعد يومين
+          - img
+          - text: 9 أكثر
+        - group: عرض كجدول
+    - region "الطلب 1042، من الإرسال إلى التأكيد":
+      - heading "الطلب 1042، من الإرسال إلى التأكيد" [level=2]:
+        - text: الطلب 1042،
+        - strong: من الإرسال إلى التأكيد
+      - paragraph: لدى عمر نبيل
+      - text: مؤكَّد
+      - img "المخطط المؤكَّد، وعرض مخرج الطوارئ 1.20 م"
+      - text: الرفوف غرفة القراءة 1.20 م
+      - list:
+        - listitem:
+          - time: 1 مارس، 9:12 ص
+          - heading "ليلى ترسل المخطط" [level=3]
+          - paragraph: أرفقت مخطط الطابق وطلبت تأكيده قبل الطباعة.
+        - listitem:
+          - time: 1 مارس، 9:40 ص
+          - heading "عمر يستلم الطلب" [level=3]
+          - paragraph: بعد 28 دقيقة صار للطلب مسؤول معروف، وليلى ترى اسمه.
+        - listitem:
+          - time: 2 مارس، 11:05 ص
+          - heading "معلومة واحدة ناقصة" [level=3]
+          - paragraph: "وضع عمر علامة على مخرج الطوارئ: عرضه غير مكتوب."
+        - listitem:
+          - time: 2 مارس، 2:20 م
+          - heading "الإجابة في مكان السؤال" [level=3]
+          - paragraph: كتبت ليلى العرض، 1.20 م، وبقي التعليق مع النسخة الجديدة.
+        - listitem:
+          - time: 3 مارس، 10:30 ص
+          - heading "تأكّد المخطط" [level=3]
+          - paragraph: بعد يومَي عمل من الإرسال، وكل خطوة مسجّلة بتاريخها.
+    - region "مستندات حُدّثت في مارس":
+      - heading "مستندات حُدّثت في مارس" [level=2]
+      - list:
+        - listitem:
+          - heading "التقرير السنوي 2026" [level=3]:
+            - link "التقرير السنوي 2026":
+              - /url: "#"
+          - paragraph: مشروع أطلس · حُدّث في 4 مارس 2027
+          - paragraph: 3 طلبات مفتوحة
+        - listitem:
+          - heading "سياسة السجلات" [level=3]:
+            - link "سياسة السجلات":
+              - /url: "#"
+          - paragraph: مشروع الأرز · حُدّث في 2 مارس 2027
+          - paragraph: لا طلبات مفتوحة
+        - listitem:
+          - heading "قائمة فحص الجودة" [level=3]:
+            - link "قائمة فحص الجودة":
+              - /url: "#"
+          - paragraph: مشروع الأرز · حُدّث في 1 مارس 2027
+          - paragraph: طلب واحد مفتوح
+    - region "لكل طلب جواب،":
+      - heading "لكل طلب جواب،" [level=2]
+      - paragraph: ولكل جواب تاريخ.
       - link "ابدأ طلبًا":
         - /url: "#"
+      - text: يستغرق بضع دقائق، ويمكنك حفظ مسودة.
   - text: © 2027 اسم العلامة
   - link "الخصوصية":
     - /url: "#"
@@ -75,38 +139,102 @@
   - link "Contact us":
     - /url: "#"
   - main:
-    - region "Send a request and see where it stands at every step":
-      - paragraph: Requests and documents in one place
-      - heading "Send a request and see where it stands at every step" [level=1]
-      - paragraph: Each request shows who is working on it, what is still missing and when to expect a reply; its documents and comments stay with it.
+    - region "Send a request once. See every step.":
+      - heading "Send a request once. See every step." [level=1]:
+        - text: Send a request once.
+        - strong: See every step.
+      - paragraph: Each request has a person, a reply date, and its documents and comments in one place.
       - link "Start a request":
         - /url: "#"
-      - paragraph: Access by role Reply within 2 working days Every step recorded
-      - img "Image slot"
-    - paragraph: Documents
-    - heading "Updated in March" [level=2]
-    - article:
-      - heading "Annual report 2026" [level=3]:
-        - link "Annual report 2026":
-          - /url: "#"
-      - paragraph: Project Atlas · Updated 4 Mar 2027
-      - text: 3 open requests
-    - article:
-      - heading "Quality checklist" [level=3]:
-        - link "Quality checklist":
-          - /url: "#"
-      - paragraph: Project Cedar · Updated 1 Mar 2027
-      - text: 1 open request
-    - article:
-      - heading "Records policy" [level=3]:
-        - link "Records policy":
-          - /url: "#"
-      - paragraph: Project Cedar · Updated 2 Mar 2027
-      - text: No open requests
-    - region "Ready to send your first request?":
-      - heading "Ready to send your first request?" [level=2]
+      - link "Follow one request":
+        - /url: "#"
+      - article "Confirm the reading room floor plan":
+        - paragraph: Request 1042 · Project Atlas
+        - heading "Confirm the reading room floor plan" [level=2]
+        - text: Waiting for a detail
+        - img "Floor plan of the reading room with a mark at the emergency exit"
+        - text: Shelves Reading room Width missing
+        - paragraph:
+          - strong: Omar Nabil
+        - paragraph: How wide is the emergency exit? I cannot find it on the plan.
+        - time: 2 Mar, 11:05 AM
+        - term: Sent by
+        - definition: Layla Hassan
+        - term: Reply by
+        - definition: 3 Mar 2027
+    - region "9 of 10 requests get their answer within two working days.":
+      - heading "9 of 10 requests get their answer within two working days." [level=2]:
+        - strong: 9 of 10
+        - text: requests get their answer within two working days.
+      - figure "When the answer came, last 100 requests":
+        - text: When the answer came, last 100 requests
+        - paragraph: 46 were answered the same day; 9 took longer than two days. Sample data.
+        - img "When the answer came, last 100 requests":
+          - img
+          - text: 46 Same day
+          - img
+          - text: 31 1 day
+          - img
+          - text: 14 2 days
+          - img
+          - text: 9 Longer
+        - group: Show as table
+    - region "Request 1042, from sent to confirmed":
+      - heading "Request 1042, from sent to confirmed" [level=2]:
+        - text: Request 1042,
+        - strong: from sent to confirmed
+      - paragraph: With Omar Nabil
+      - text: Confirmed
+      - img "The confirmed plan; the emergency exit is 1.20 m wide"
+      - text: Shelves Reading room 1.20 m
+      - list:
+        - listitem:
+          - time: 1 Mar, 9:12 AM
+          - heading "Layla sends the plan" [level=3]
+          - paragraph: She attaches the floor plan and asks Omar’s team to confirm it before it is printed.
+        - listitem:
+          - time: 1 Mar, 9:40 AM
+          - heading "Omar takes it" [level=3]
+          - paragraph: After 28 minutes the request has a person, and Layla sees his name.
+        - listitem:
+          - time: 2 Mar, 11:05 AM
+          - heading "One detail is missing" [level=3]
+          - paragraph: "Omar marks the emergency exit: its width is not on the plan."
+        - listitem:
+          - time: 2 Mar, 2:20 PM
+          - heading "The answer sits next to the question" [level=3]
+          - paragraph: Layla adds 1.20 m. The comment stays with the new version.
+        - listitem:
+          - time: 3 Mar, 10:30 AM
+          - heading "The plan is confirmed" [level=3]
+          - paragraph: Two working days after it was sent, with every step on record.
+    - region "Documents updated in March":
+      - heading "Documents updated in March" [level=2]
+      - list:
+        - listitem:
+          - heading "Annual report 2026" [level=3]:
+            - link "Annual report 2026":
+              - /url: "#"
+          - paragraph: Project Atlas · Updated 4 Mar 2027
+          - paragraph: 3 open requests
+        - listitem:
+          - heading "Records policy" [level=3]:
+            - link "Records policy":
+              - /url: "#"
+          - paragraph: Project Cedar · Updated 2 Mar 2027
+          - paragraph: No open requests
+        - listitem:
+          - heading "Quality checklist" [level=3]:
+            - link "Quality checklist":
+              - /url: "#"
+          - paragraph: Project Cedar · Updated 1 Mar 2027
+          - paragraph: 1 open request
+    - region "Every request gets an answer.":
+      - heading "Every request gets an answer." [level=2]
+      - paragraph: لكل طلب جواب، ولكل جواب تاريخ.
       - link "Start a request":
         - /url: "#"
+      - text: It takes a few minutes, and you can save a draft.
   - text: © 2027 Brand name
   - link "Privacy":
     - /url: "#"
