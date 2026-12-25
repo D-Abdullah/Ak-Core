@@ -34,6 +34,7 @@ const REQUIRED_TARGETS = ['AGENTS.md', 'CLAUDE.md', 'README.md', 'STATUS.md', 'L
   ...AREAS.flatMap((a) => [`${a}/AGENTS.md`, `${a}/CLAUDE.md`])];
 // What the copy gets from other tasks, by the task that delivers it. A name ending in "/" stands for all below it.
 const DELIVERED = {
+  'scripts/report/': 'T4.14',
   'docs/README.md': 'T4.11', 'docs/15-plan/': 'T4.11', 'scripts/docs/': 'T4.11', 'apps/': 'T4.11', 'libs/': 'T4.11',
   'design/ak-default/': 'T4.7', 'tooling/agents/': 'T4.7', 'tooling/validators/': 'T4.7', '.claude/hooks/tests/test-hooks.sh': 'T4.7',
 };

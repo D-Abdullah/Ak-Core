@@ -926,3 +926,17 @@ describe('a draft of features alone', () => {
     });
   }
 });
+
+describe('what the feature pages say', () => {
+  it('speaks about tasks and never calls a feature done', () => {
+    const root = planned();
+    approve(root, 'MASTER-PLAN');
+    for (const f of [T1, T2, `${P01}/T003-shelf-page.md`]) { edit(root, f, 'status: planned', 'status: done'); edit(root, f, '##  Result'.replace('  ', ' '), '## Result\n\nBuilt.'); }
+    ok(root, 'plan/build.mjs');
+    const list = read(root, 'docs/15-plan/features/README.md');
+    assert.match(list, /\| all 3 tasks done \|/);
+    assert.doesNotMatch(list, /\| done \|/);
+    assert.match(read(root, F1), /## Progress\n\nall 3 tasks done\./);
+    assert.doesNotMatch(read(root, F1), /: done \(/);
+  });
+});

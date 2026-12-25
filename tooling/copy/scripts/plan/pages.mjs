@@ -14,6 +14,15 @@ export const isWholePage = (rel) => /^docs\/15-plan\/(roles\/(?!README\.md)[^/]+
 
 const link = (from, to, label) => `[${label}](${path.posix.relative(path.posix.dirname(from), to)})`;
 const done = (tasks) => `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length} done`;
+/** For a feature, only what its tasks say: whether it is reviewed or ready is not a matter of the plan pages. */
+const tasksDone = (tasks) => {
+  if (!tasks.length) return 'no task yet';
+  const count = tasks.filter((t) => t.status === 'done').length;
+  const noun = tasks.length === 1 ? 'task' : 'tasks';
+  if (count === tasks.length) return `all ${count} ${noun} done`;
+  const note = ['blocked', 'running'].find((s) => tasks.some((t) => t.status === s));
+  return `${count} of ${tasks.length} ${noun} done${note ? `, ${note}` : ''}`;
+};
 const state = (tasks) => {
   if (!tasks.length) return 'planned';
   if (tasks.every((t) => t.status === 'done')) return 'done';
@@ -49,7 +58,7 @@ function startPage(plan, file) {
     const round = plan.rounds.find((r) => r.id === p.round);
     return `| ${link(file, round.file, p.round)} | ${link(file, p.file, `${p.id} ${p.title}`)} | ${state(tasks)} | ${done(tasks)} |`;
   });
-  return ['## Where we are', '', links, '', `Progress: ${done(plan.tasks)}.`, '', '| Round | Phase | State | Tasks |', '|---|---|---|---|', ...rows,
+  return ['## Where we are', '', links, '', `Progress: ${done(plan.tasks)}. ${Math.floor((100 * plan.tasks.filter((t) => t.status === 'done').length) / (plan.tasks.length || 1))}%.`, '', '| Round | Phase | State | Tasks |', '|---|---|---|---|', ...rows,
     '', '### Running now', '', listed(file, plan.tasks.filter((t) => t.status === 'running').sort(order)),
     '', '### Blocked', '', listed(file, plan.tasks.filter((t) => t.status === 'blocked').sort(order)),
     '', '### Next', '', listed(file, next),
@@ -130,19 +139,19 @@ function featureFacts(plan, f) {
 function featurePage(plan, f) {
   const lines = featureRows(f).map(([part, cell]) => {
     const tasks = plan.tasks.filter((t) => taskIdsIn(plan, cell).includes(t.id));
-    const what = tasks.length ? `${state(tasks)} (${tasks.map((t) => link(f.file, t.file, t.id)).join(', ')})` : (cell || 'not planned');
+    const what = tasks.length ? `${state(tasks) === 'done' ? tasksDone(tasks) : state(tasks)} (${tasks.map((t) => link(f.file, t.file, t.id)).join(', ')})` : (cell || 'not planned');
     return `- ${part}: ${what}`;
   });
   const parts = partsOf(plan, f).map((x) => link(f.file, x, path.posix.basename(x, '.md')));
-  return ['## Progress', '', `${state(featureTasks(plan, f))}, ${done(featureTasks(plan, f))}.`, ...featureFacts(plan, f).flatMap((x) => ['', x]), '', ...lines,
+  return ['## Progress', '', `${tasksDone(featureTasks(plan, f))}.`, ...featureFacts(plan, f).flatMap((x) => ['', x]), '', ...lines,
     ...(parts.length ? ['', `Part pages: ${parts.join(', ')}`] : [])].join('\n');
 }
 
 function featureList(plan, file) {
   const prompt = `${PLAN}/features/PLAN-PROMPT.md`;
   return ['## All features', '', ...(exists(plan.root, prompt) ? [link(file, prompt, 'Master prompt that plans one feature'), ''] : []),
-    '| Feature | Requirements | Round | State | Tasks |', '|---|---|---|---|---|',
-    ...plan.features.map((f) => `| ${link(file, f.file, `${f.id} ${f.title}`)} | ${listOf(f.head.requirements).join(', ') || '-'} | ${roundsOf(plan, f)} | ${state(featureTasks(plan, f))} | ${done(featureTasks(plan, f))} |`)].join('\n');
+    '| Feature | Requirements | Round | Tasks |', '|---|---|---|---|',
+    ...plan.features.map((f) => `| ${link(file, f.file, `${f.id} ${f.title}`)} | ${listOf(f.head.requirements).join(', ') || '-'} | ${roundsOf(plan, f)} | ${tasksDone(featureTasks(plan, f))} |`)].join('\n');
 }
 
 /** How one task is checked: one line, or the lines as written when they hold a code block. */
