@@ -285,7 +285,7 @@ function functionBody(read, statement, found, known) {
         const target = reader(tokens.slice(i + 1)).name();
         if (known.created.get(target) !== known.now) found.push(refuse(`the function changes rows of ${target}, which this migration did not create`, statement));
       }
-      if (/^DBLINK|^PG_|^LO_|^SET_CONFIG$|^QUERY_TO_XML/.test(token.up)) found.push(refuse(`a function of a migration may not use ${token.text}`, statement));
+      if (/^DBLINK|^PG_(?!TRIGGER_DEPTH$)|^LO_|^SET_CONFIG$|^QUERY_TO_XML/.test(token.up)) found.push(refuse(`a function of a migration may not use ${token.text}`, statement));
     });
   }
 }
