@@ -309,7 +309,18 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
         if (after > Math.max(320, before)) wide.push(`${name} ${dir} ${before} → ${after}`); } }
     check('T1.6', `320 px, largest text: none of the ${cards.length} cards gets wider, Arabic and English`, cards.length > 100 && !wide.length, wide); await p.close(); } }
 
-// ── Choice card: what its card does
+// ── Money field and choice card: what their cards do
+{ const p = await browser.newPage(); const errors: string[] = []; p.on('pageerror', (e: Error) => errors.push(e.message));
+  await p.goto(`file://${join(DS, 'components', 'MoneyField', 'preview.html')}`);
+  const field = p.locator('[lang="ar"] [data-ak-variant="default"]'), input = field.locator('input');
+  await input.focus(); const typing = await input.inputValue();
+  await input.selectText(); await p.keyboard.insertText('٢٬٥٠٠٫٥'); const pasted = await input.inputValue();
+  await input.blur(); const shown = await input.inputValue(), spoken = await field.locator('[data-ak-money-full]').textContent();
+  check('T2.1', 'money field: plain digits while typing, Arabic digits become 0-9, grouped on leaving, the spoken amount follows', typing === '1250.00' && pasted === '2500.5' && shown === '2,500.50' && !!spoken?.startsWith('2,500.50 ') && !errors.length, { typing, pasted, shown, spoken, errors });
+  const state = () => field.evaluate((f: Element) => ({ invalid: f.querySelector('input')!.getAttribute('aria-invalid'), message: !f.querySelector<HTMLElement>('[data-ak-money-error]')!.hidden }));
+  await input.fill('5'); await input.blur(); const low = await state(); await input.fill('6000'); await input.blur(); const high = await state(); await input.fill('100'); await input.blur(); const fine = await state();
+  check('T2.1', 'money field: below the minimum and above the maximum show the message, a value between them clears it', low.invalid === 'true' && low.message && high.invalid === 'true' && high.message && fine.invalid === null && !fine.message, { low, high, fine });
+  await p.close(); }
 { const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'ChoiceCard', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
   const group = p.locator('.pv-panel[lang="en"] [data-ak-variant="single"]'), extra = group.locator('.ak-choice__extra');
   const before = await extra.isVisible(); await group.locator('.ak-choice__title', { hasText: 'Printed copy' }).click(); const after = await extra.isVisible();

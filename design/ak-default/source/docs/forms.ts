@@ -29,6 +29,14 @@ export const DOCS: Record<string, Doc> = {
     role: 'radiogroup + radio, or checkboxes', keyboard: 'Tab into the group; arrows move between radios; Space toggles a checkbox. A focused chip scrolls into view.', sr: 'Legend, label, checked or not.',
     dos: ['Labels of one to three words.'], donts: ['Chips that run an action.'], cls: ['.ak-chip', '.ak-choicechip', '.ak-chips'],
   },
+  MoneyField: {
+    what: 'A field for an amount with its currency.', use: 'Payments, budgets, prices.', avoid: 'Counts (NumberStepper); a price that is only shown (PriceDisplay).',
+    variants: [['default', 'Fixed currency.'], ['currency choice', 'A native select inside the field.'], ['read-only / calculated', 'The hint says where the value comes from.']],
+    props: [['inputmode', 'decimal', 'Decimal keyboard.'], ['data-ak-money', 'on the input', 'Turns on the behaviour of the card script.'], ['data-min / data-max', 'number', 'Limits; outside them the message shows.'], ['data-currency-name', 'text', 'Currency in words for the spoken amount.']],
+    states: [['typing', 'Plain digits.'], ['reading', 'Grouped, two decimals.'], ['invalid', 'Message with the limit.'], ['read-only', 'Sunken, reason shown.']],
+    role: 'textbox', keyboard: 'Standard text editing.', sr: 'Label, value, then the amount with its currency in words.',
+    dos: ['Store minor units and an ISO 4217 code.', 'Accept pasted Arabic digits.'], donts: ['type="number": it drops group marks and changes on scroll.'], cls: ['.ak-money'],
+  },
   FormField: {
     what: 'Wrapper that connects label, hint, error, counter and control.', use: 'Every input.', avoid: 'Placeholder as label.',
     variants: [['required (default)', 'No marker — required is the norm.'], ['optional', '"(optional)" after the label.'], ['with counter', 'Live count for length limits.']],
