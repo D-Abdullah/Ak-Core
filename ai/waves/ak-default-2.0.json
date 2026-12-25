@@ -301,7 +301,7 @@
       "effort": "M",
       "check": "Both themes pass in four modes",
       "done": "An unknown property fails",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.5",
