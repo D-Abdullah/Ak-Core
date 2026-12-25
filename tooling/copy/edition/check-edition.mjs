@@ -47,8 +47,8 @@ const PLAIN = new Set([
   'npx --no-install playwright install chromium', 'pre-push: refused', 'HEAD:main', 'git grep -n "\\[\\[FILL[:]"',
   'git config core.hooksPath .githooks', 'git push --dry-run origin HEAD:master', 'git push --no-verify', 'design/', 'docs/',
 ]);
-// Files of the document tree that the edition may link to.
-const OUTSIDE_EDITION = ['docs/README.md', 'docs/15-plan/README.md'];
+// Files of the document tree and the skeleton that the edition may link to.
+const OUTSIDE_EDITION = ['apps/README.md', 'docs/README.md', 'docs/15-plan/README.md'];
 const ALLOWED_HOSTS = ['docs.github.com'];
 
 const AK_CORE_ONLY = [

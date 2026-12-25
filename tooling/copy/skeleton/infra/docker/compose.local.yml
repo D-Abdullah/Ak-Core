@@ -1,0 +1,144 @@
+# The stack of one developer machine. Start it from the root of the project (see compose.yaml).
+# Only the web port is published, on this machine alone. Every setting has a safe local default.
+
+x-server: &server
+  build:
+    context: ../..
+    dockerfile: infra/docker/Dockerfile
+    target: server
+  init: true
+  environment: &server-settings
+    # The driver takes the user and the password from PGUSER and PGPASSWORD, so no address holds them.
+    DATABASE_URL: postgres://postgres:5432/${POSTGRES_DB:-app}
+    PGUSER: ${POSTGRES_USER:-app}
+    PGPASSWORD: ${POSTGRES_PASSWORD:-local-only}
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+
+x-health: &health
+  interval: 3s
+  timeout: 3s
+  retries: 30
+
+services:
+  postgres:
+    image: postgres:18.7-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      <<: *health
+      # Over TCP: while the database is first set up, it listens on its socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "${POSTGRES_USER:-app}", "-d", "${POSTGRES_DB:-app}"]
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine3.25@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    # The queue is written to disk, and nothing is thrown away when memory is full.
+    command: ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      <<: *health
+      test: ["CMD", "valkey-cli", "ping"]
+
+  # Brings the schema up to date, adds the sample rows and ends.
+  migrate:
+    <<: *server
+    command: ["node", "apps/api/dist/migrate.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *server
+    command: ["node", "apps/api/dist/main.js"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
+  worker:
+    <<: *server
+    command: ["node", "apps/worker/dist/main.js"]
+    environment:
+      <<: *server-settings
+      VALKEY_URL: redis://valkey:6379
+      QUEUE_PREFIX: ${QUEUE_PREFIX:-app}
+      JOB_CONCURRENCY: ${JOB_CONCURRENCY:-5}
+      OUTBOX_POLL_MS: ${OUTBOX_POLL_MS:-250}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      target: web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-47810}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/live"]
+
+  # Lint, type check and tests, on a database of their own. Run: docker compose run --rm --build tools
+  tools:
+    profiles: ["tools"]
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      target: tools
+    init: true
+    environment:
+      TEST_DATABASE_URL: postgres://postgres:5432/app_test
+      PGUSER: ${POSTGRES_USER:-app}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      VALKEY_URL: redis://valkey:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  # The page in a real browser, against the running stack. scripts/app/flow-test.sh runs it.
+  page-test:
+    profiles: ["tools"]
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      target: page-test
+    init: true
+    environment:
+      PAGE_URL: http://web:8080
+    depends_on:
+      web:
+        condition: service_healthy
+
+  # Writes pnpm-lock.yaml again after a package.json changed, without Node on the host:
+  # docker compose run --rm --user "$(id -u):$(id -g)" lock
+  lock:
+    profiles: ["tools"]
+    image: node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
+    working_dir: /repo
+    volumes:
+      - ../..:/repo
+    environment:
+      HOME: /tmp
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    command: ["corepack", "pnpm", "install", "--lockfile-only", "--store-dir", "/tmp/pnpm-store"]
+
+volumes:
+  postgres-data:
+  valkey-data:

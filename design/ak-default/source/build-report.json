@@ -99,7 +99,7 @@
    }
   ]
  },
- "unusedProductScaleTokens": 131,
+ "unusedProductScaleTokens": 126,
  "unusedTokens": [
   {
    "name": "blur-md",
@@ -136,26 +136,6 @@
   {
    "name": "bp-xs",
    "reason": "breakpoint; consumed as {bp-*} placeholders at build time and as TS constants"
-  },
-  {
-   "name": "color-dataviz-cat-4",
-   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
-  },
-  {
-   "name": "color-dataviz-cat-5",
-   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
-  },
-  {
-   "name": "color-dataviz-cat-6",
-   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
-  },
-  {
-   "name": "color-dataviz-cat-7",
-   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
-  },
-  {
-   "name": "color-dataviz-cat-8",
-   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
   },
   {
    "name": "color-dataviz-div-1",

@@ -1,0 +1,76 @@
+# Apps
+
+**Belongs here:** The programs that run: [api/](api/README.md), [worker/](worker/README.md), [web/](web/README.md). `admin/` and `mobile/` come when they are needed.
+
+**Does not belong here:** Shared code (it goes to `libs/`) and documents (they go to `docs/`).
+
+## The starting application
+
+A small application that runs from the first day and shows the patterns to follow. It has one flow and no business feature:
+
+page -> API -> database row and outbox event (one transaction) -> queue -> worker -> result on the page.
+
+One trace ID goes all the way. Every table and every job carries `tenant_id`. The sample is called `ping`; delete it once real modules exist.
+
+## Start, test, stop
+
+You need Docker with Compose v2. Run everything from the root of the project.
+
+| To | Run |
+|---|---|
+| Install and start everything | `docker compose up --build --wait` |
+| Open the page | `http://127.0.0.1:47810` |
+| Check the running stack from the outside, page in a browser included | `bash scripts/app/flow-test.sh` |
+| Check that no job is lost in outages (about five minutes) | `bash scripts/app/outage-test.sh` |
+| Lint, type check, tests, border check | `docker compose run --rm --build tools` |
+| Run one test file | `docker compose run --rm --build tools pnpm exec vitest run ping.tenant` |
+| Follow one request | `docker compose logs api worker`, then search for its trace ID |
+| See what is healthy | `docker compose ps` |
+| Stop and keep the data | `docker compose down` |
+| Stop and delete the data | `docker compose down --volumes` |
+
+No settings file is needed: every setting has a default for one developer machine.
+
+## Settings
+
+Set one in the shell, or in a file `.env` beside `compose.yaml` that Git ignores. The flow test reads `WEB_PORT` from the shell only.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `WEB_PORT` | `47810` | Port of the page, opened on 127.0.0.1 only |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `app`, `local-only`, `app` | Database of the local stack. They take effect when its volume is first made; the database name is letters, digits, `-` and `_` |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+| `QUEUE_PREFIX` | `app` | Prefix of the queue keys |
+| `JOB_CONCURRENCY` | `5` | Jobs one worker runs at a time |
+| `OUTBOX_POLL_MS` | `250` | Wait between two looks at the outbox |
+
+Compose fills the rest for the containers; it matters only when a part runs outside Docker: `DATABASE_URL`, `PGUSER`, `PGPASSWORD`, `VALKEY_URL` (`redis://host:port`), `PORT` (API, 3000), `HEALTH_PORT` (worker, 3001), `TEST_DATABASE_URL` (a database ending in `_test`, which the tests empty).
+
+## Layout
+
+| Folder | Holds |
+|---|---|
+| `apps/api`, `apps/worker`, `apps/web` | The three programs; they only wire modules together |
+| `libs/domain/ping` | The sample module: table, rules, endpoints, job |
+| `libs/contracts/` | Shapes that both sides check: see [libs/contracts](../libs/contracts/README.md) |
+| `libs/kernel/backend/platform` | Trace, tenant, log, errors, outbox, jobs, health |
+| `infra/docker`, `infra/caddy` | Images, the local stack and its web server |
+| `tooling/eslint`, `scripts/app` | The border rule and the two checks of the stack |
+
+The page takes its look from `design/ak-default/exports/`: style sheets, fonts and icons, by path from `apps/web/angular.json` and `infra/docker/Dockerfile`. Nothing of it is copied into the code.
+
+## Common faults
+
+| You see | Cause and first step |
+|---|---|
+| `port is already allocated` | Another program has the port: set `WEB_PORT` |
+| The database refuses the password | The volume keeps the first password: `docker compose down --volumes` (deletes the data) |
+| `ERR_PNPM_OUTDATED_LOCKFILE` in a build | A `package.json` changed without the lockfile: `docker compose run --rm --user "$(id -u):$(id -g)" lock`, commit `pnpm-lock.yaml` |
+| `ERR_PNPM_IGNORED_BUILDS` | A new package wants to run a script while it installs: read it, then decide in `pnpm-workspace.yaml` |
+| A lint error with "How to fix" | A module border was crossed: the message says what to do |
+| A check stays "Waiting" | `docker compose logs worker`. An event waits in the outbox until the worker and the queue are back. A job is tried for more than six minutes; then, or when its worker died with it twice, the check becomes "Failed" |
+| A change does not show | Add `--build` |
+
+## Not set up yet
+
+Sign-in and permissions (every request is served, for the one tenant), a database role of its own for the API and the worker (they connect as the owner, a superuser, which row-level security does not bind: add the role before any policy), TLS and a production setup, OpenAPI, row-level security for many tenants, OpenTelemetry, the error catalogue and CI. Do not put this stack on a network that others can reach.

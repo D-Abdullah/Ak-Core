@@ -1,0 +1,59 @@
+---
+name: ak-plan
+description: Makes a plan that someone else can carry out, after asking the owner what is open, and ends it with the start prompt for a new conversation. Use for "plan this", "make a plan", "how would we build", "change the plan", "give me the prompt", in plan mode or outside it, and for "/ak plan". The same requests in Arabic count. Not for a small fix that needs no plan, not for carrying a plan out, and not for the plan of one feature when a feature prompt was printed for it.
+---
+# ak-plan: questions first, then a plan that stands alone
+
+The result is one file that a person or agent who knows nothing of this conversation can carry out. Form: `docs/standards/10-plan.md`.
+
+## 1. Read before asking
+
+Read the code, documents and earlier decisions that the request touches. Check: every file you will name exists, and you can say in one line what each holds. Never ask what is written there.
+
+## 2. Size
+
+| Work | Do |
+|---|---|
+| Small: a local fix, no new behaviour | No plan. Say so and offer to do it. In plan mode: a `Size: small` plan |
+| Normal: one feature or change | `Size: normal`, about one page plus the tasks |
+| Large or high risk: money, permissions, data, migration, release, several rounds | `Size: large`, every part |
+
+## 3. Ask until nothing important is open
+
+Ask only what the owner alone can answer. Go through: goal, who uses it, scope and what stays out, behaviour, edge cases, data, money, permissions, design, both languages, limits, priority, how the result is judged.
+
+- Use `AskUserQuestion`, grouped by subject, in as many rounds as needed. An answer that opens a new point gets a new round.
+- Each question: what it is about, why it matters, a small example, in plain words. Each option: what happens if picked. Your recommendation first, marked "(recommended)", with its reason.
+- "Explain more" is answered, then asked again. A window closed without an answer is not a yes.
+- A subagent does not ask. It returns its questions in this form; you ask once, without repeats. No question window (another agent, a headless run): send the same questions as numbered choices and wait.
+
+Stop here while a question is open. No plan "with assumptions" for anything the owner would care about. Only small technical choices that are easy to undo become assumptions, each marked "Assumption:".
+
+Before writing, say in three to five lines what you understood.
+
+## 4. Write
+
+- Where: a working plan in the plans folder of its author under `.scratch` (see the standard). In plan mode: the plan file that plan mode gives you, then copy it there after approval or in the new conversation.
+- Copy the shape of `tooling/claude/project/skills/ak-plan/sample-plan.md`. No empty sections, no filler.
+- A master plan or a change of it is a draft for `from-draft.mjs` in `scripts/plan/` (here: `tooling/copy/scripts/plan/README.md`), with the Questions table above its first round. Do not invent a second format.
+
+Check: `node .claude/skills/ak-plan/plan.mjs check <plan.md>` exits 0. Fix the plan, never the check.
+
+## 5. Hand over
+
+In the chat show only: the first page (down to "Phases"), the task table from `node .claude/skills/ak-plan/plan.mjs table <plan.md>`, the link to the file, then the output of `node .claude/skills/ak-plan/plan.mjs prompt <plan.md>` as it is, with the line under the block. A phase of a master plan has its own `PROMPT.md`: show that one.
+
+- In plan mode, run the check before `ExitPlanMode` and give the prompt in the same turn as the plan, because after Esc you get no turn unless the owner writes.
+- Do not start the work here unless the owner says so in this conversation. Pasting the prompt is the approval.
+- Test the prompt: a `general-purpose` subagent gets only the block and the repository, and says what to do first. It names another step: fix the plan.
+
+## 6. A change
+
+Edit the plan, raise `Version:` by one, run the check and print the new prompt. The old one is refused by `verify`. While work runs, only `status` lines, `## Log` and `## Result` change without a new version.
+
+## Common mistakes
+
+- Writing the plan first and listing the questions at its end.
+- A question that needs knowledge the owner does not have, or options without consequences.
+- A task whose check is "works" instead of a command and its result.
+- Showing the whole plan in the chat.

@@ -1,6 +1,6 @@
 # Component inventory
 
-Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batch 9 = TemplateDocument). Every row has reference CSS in `exports/ak-components.css`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. **APPROVED (1.0.1)** = in the release the owner approved on 2026-12-22 (PD-131). Version 2.0.0-dev is a release candidate: its changes wait for the owner (D-07). There are no PLANNED rows: anything not listed here is not part of the system. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
+Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batch 9 = TemplateDocument). Every row has reference CSS in `exports/ak-components.css`, a preview card (Arabic RTL + English LTR, four modes where colour varies) and a guideline. **APPROVED (1.0.1)** = in the release the owner approved on 2026-12-22 (PD-131). Version 2.0.0-dev is in development: its changes wait for the owner (D-07). There are no PLANNED rows: anything not listed here is not part of the system. Angular names are the primitives to build on and are re-verified when AK1 starts; RN = Expo / React Native base. Nothing here is VERIFIED in a product yet.
 
 | Component | Status | Platforms | ARIA pattern | Angular | React Native |
 | --- | --- | --- | --- | --- | --- |
@@ -37,14 +37,14 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | TimePicker | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | all | combobox + listbox | @angular/aria combobox + listbox, CDK overlay | platform picker |
 | FileUpload | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | all | input type=file + list + progressbar | native input type=file, CDK drag-drop | expo-document-picker |
 | SearchField | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | all | searchbox | native input type=search | TextInput |
-| TopNav | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | Web | navigation + disclosure (mega-menu) | disclosure buttons + CDK a11y (no menu roles, DS-30) | — |
+| TopNav | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | Web | navigation + disclosure (mega-menu) | disclosure buttons + CDK a11y (no menu roles) | — |
 | MobileDrawer | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | Web | dialog (modal navigation) | CDK Dialog | — |
 | Sidebar | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | Admin | navigation + disclosure (sections) | disclosure buttons + RouterLink (no tree or menu roles) | drawer navigator |
 | Breadcrumbs | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | Web · Admin | navigation + aria-current | RouterLink | — |
 | SegmentedControl | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | all | radiogroup | native radios | SegmentedControl |
 | Pagination | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | Web · Admin | navigation | RouterLink | — |
 | Stepper | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | all | list + aria-current=step | native `<ol>` | View |
-| TabBar | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | APP | navigation + aria-current="page" (web, DS-45) | — | expo-router Tabs |
+| TabBar | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | APP | navigation + aria-current="page" (web) | — | expo-router Tabs |
 | CommandPalette | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | Admin | dialog + combobox + listbox | @angular/aria combobox, CDK Dialog | — |
 | Footer | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | Web | contentinfo | native | — |
 | Card | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | all | article / group | native | View |
@@ -113,6 +113,12 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | TemplateAppStates | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | APP | status live region | — | expo-router screen states |
 | TemplateDocument | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | Web | main + region per table (caption, row/column headers) | route + standalone components | — |
 | Illustrations | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | presentational (aria-hidden); img when it tells something | inline SVG in the template | react-native-svg |
+| Preferences | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | web | form with a radio group, checkboxes and a status | reactive form; load ak-preferences.js in index.html | — (device settings) |
+| ChoiceCard | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | radiogroup / group of checkboxes | native radios or checkboxes in `<fieldset>` | Pressable role=radio or checkbox |
+| ChoiceChips | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | radiogroup / group of checkboxes | native radios or checkboxes in `<fieldset>` | Pressable role=radio or checkbox |
+| MoneyField | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | textbox + currency | native `<input inputmode=decimal>` | TextInput keyboardType=decimal-pad |
+| PriceBreakdown | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | region + list + status (total) | native list and `<details>` | View + Text |
+| MonthCalendar | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | grid (arrow keys) + status (chosen day) | @angular/aria grid | platform calendar list |
 
 ## State attributes (DS-26, DS-27)
 

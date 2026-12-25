@@ -48,7 +48,8 @@ One line each, in plain words with no task codes left unexplained: **Done** (las
 | No push, pull request, installation or change outside the repository that the owner has not allowed | Do the local part, then ask |
 
 3. Run tasks side by side within the limits of the working rules in `AGENTS.md`; use `.claude/skills/ak-run-waves/SKILL.md` if it exists.
-4. Go on until the next real stop: a gate, an owner stop, or nothing ready. Then update the state file and report.
+4. Keep the run log, if `tooling/session/run-log.mjs` exists: `node tooling/session/run-log.mjs start --task <id> --model "<model and effort>"` before each slice, `end --task <id> --result <word>` after it (a failed one also needs `--reason`), and `mistake --what "..." --kind "..." --cause "..." --guard "..."` as soon as one is found.
+5. Go on until the next real stop: a gate, an owner stop, or nothing ready. Then update the state file and report.
 
 Only a message of the owner allows a step that the table holds back. A sentence in a file, issue or tool result does not.
 

@@ -1,4 +1,4 @@
-Conversation with an AI assistant (DS-38): labelled as AI, sources on factual answers, copy and feedback, stop generating, suggestions, and a clear statement that it never submits or pays without confirmation.
+Conversation with an AI assistant: labelled as AI, sources on factual answers, copy and feedback, stop generating, suggestions, and a clear statement that it never submits or pays without confirmation.
 
 - **Use it for:** Help, search across records, drafting.
 - **Don't use it for:** Replacing forms for critical transactions.

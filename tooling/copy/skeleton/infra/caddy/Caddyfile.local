@@ -1,0 +1,36 @@
+# The local web server: it serves the built page and passes /api to the API, so that the browser talks to one
+# address. It has no TLS; a deployed setup needs its own file.
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+:8080 {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	handle /health/live {
+		respond "ok"
+	}
+
+	# A font or icon that is not there is an error, never the page.
+	handle /assets/* {
+		root * /srv
+		file_server
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

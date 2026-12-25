@@ -38,4 +38,4 @@ Load the six files of `app/` with `expo-font` and give the theme provider a func
 - **Latin text covers Western Europe.** A product in a language with other letters (Polish, Turkish, Vietnamese) needs more files of the same package; ask for them, do not add them by hand.
 - **Digits.** All digits of IBM Plex Sans have the same width, so numbers line up in tables. The digits of Fraunces and the Arabic-Indic digits of IBM Plex Sans Arabic do not: use neither in a column of numbers.
 
-Text faces use `font-display: swap`. Until they arrive, `AK Text Fallback` (Arial, scaled to the width of IBM Plex Sans) stands in, so Latin lines break at almost the same words. Fraunces and Amiri use `optional`: a headline never moves after the first paint.
+Text faces use `font-display: swap`. Until they arrive, `AK Text Fallback` (Arial, scaled to the width of IBM Plex Sans) stands in, so Latin lines break at almost the same words. Arabic text stands in with Noto Sans Arabic, scaled to IBM Plex Sans Arabic, where the system has it. Fraunces and Amiri use `optional`: a headline never moves after the first paint.

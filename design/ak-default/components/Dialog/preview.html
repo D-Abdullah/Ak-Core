@@ -28,6 +28,13 @@
     <div class="ak-dialog__footer"><button class="ak-btn" data-variant="ghost">إلغاء</button><button class="ak-btn" data-variant="primary">إضافة العضو</button></div>
   </dialog>
 </div>
+<div class="pv-stage"><div class="pv-scrim"></div>
+  <dialog open class="ak-dialog" data-size="sm" role="alertdialog" aria-modal="true" aria-labelledby="dialog-ar-t3" aria-describedby="dialog-ar-d3" data-ak-component="Dialog" data-ak-variant="error">
+    <div class="ak-dialog__header"><h2 class="heading-md" id="dialog-ar-t3">حذف المسودة؟</h2></div>
+    <div class="ak-dialog__body"><p class="body-md" id="dialog-ar-d3">ستُحذف المسودة وملفاتها الثلاثة نهائيًا.</p><p class="ak-inline body-sm" data-tone="danger" role="alert"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>لم تُحذف المسودة لأن الاتصال انقطع. حاول مرة أخرى.</span></p></div>
+    <div class="ak-dialog__footer"><button type="button" class="ak-btn" data-variant="destructive">إعادة المحاولة</button><button type="button" class="ak-btn" data-variant="secondary">الاحتفاظ بالمسودة</button></div>
+  </dialog>
+</div>
 </section>
 <section class="pv-panel" dir="ltr" lang="en" aria-label="English">
 <p class="pv-title overline">Dialog</p>
@@ -47,6 +54,13 @@
       <div class="ak-field"><label class="ak-field__label label" for="dialog-en-m">Note <span class="ak-field__optional">(optional)</span></label><div class="ak-control" data-multiline><textarea id="dialog-en-m" rows="2"></textarea></div></div>
     </div>
     <div class="ak-dialog__footer"><button class="ak-btn" data-variant="ghost">Cancel</button><button class="ak-btn" data-variant="primary">Add member</button></div>
+  </dialog>
+</div>
+<div class="pv-stage"><div class="pv-scrim"></div>
+  <dialog open class="ak-dialog" data-size="sm" role="alertdialog" aria-modal="true" aria-labelledby="dialog-en-t3" aria-describedby="dialog-en-d3" data-ak-component="Dialog" data-ak-variant="error">
+    <div class="ak-dialog__header"><h2 class="heading-md" id="dialog-en-t3">Delete the draft?</h2></div>
+    <div class="ak-dialog__body"><p class="body-md" id="dialog-en-d3">The draft and its 3 files are deleted for good.</p><p class="ak-inline body-sm" data-tone="danger" role="alert"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>The draft was not deleted because the connection dropped. Try again.</span></p></div>
+    <div class="ak-dialog__footer"><button type="button" class="ak-btn" data-variant="destructive">Try again</button><button type="button" class="ak-btn" data-variant="secondary">Keep draft</button></div>
   </dialog>
 </div>
 </section>

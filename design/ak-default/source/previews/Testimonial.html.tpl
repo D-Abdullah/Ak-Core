@@ -1,4 +1,4 @@
-<!-- @dsCard group="Marketing" height=406 subtitle="Verified reviews only: source, date and rating shown; card text is a labelled sample (DS-39)" -->
+<!-- @dsCard group="Marketing" height=406 subtitle="Verified reviews only: source, date and rating shown; card text is a labelled sample" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:رأي العملاء|Testimonial}}</p>
 <figure class="ak-quote" data-ak-component="Testimonial" data-ak-variant="verified">

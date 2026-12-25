@@ -1,4 +1,4 @@
-Cookie and tracking consent. Baseline: the privacy law of each market the product serves, chosen per product (DS-37); GDPR wording when EU visitors are targeted. Copy is a template — legal review per product.
+Cookie and tracking consent. Baseline: the privacy law of each market the product serves, chosen per product; GDPR wording when EU visitors are targeted. Copy is a template — legal review per product.
 
 - **Use it for:** Public Web before any non-essential cookie runs.
 - **Don't use it for:** Admin/APP internal tools without tracking.
@@ -32,4 +32,4 @@ Cookie and tracking consent. Baseline: the privacy law of each market the produc
 **Do:** Same style for Accept and Reject.  
 **Don't:** Pre-ticked switches. Cookie wall that blocks the site.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-bg-overlay`, `--color-border-overlay`, `--color-border-subtle`, `--color-text-primary`, `--color-text-secondary`, `--elevation-overlay`, `--radius-card`, `--size-dialog-lg`, `--space-2`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-bg-overlay`, `--color-border-overlay`, `--color-border-subtle`, `--color-text-primary`, `--color-text-secondary`, `--elevation-overlay`, `--radius-card`, `--size-dialog-lg`, `--space-16`, `--space-2`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-sm`

@@ -1,0 +1,101 @@
+/**
+ * Outbox: an event is written in the same transaction as the change that caused it, and published to the
+ * queue later. So no event is lost and none is published for a change that was rolled back.
+ * Publishing can repeat; whoever consumes an event must cope with that.
+ */
+import { randomUUIDv7 } from 'node:crypto';
+import { Column, Entity, IsNull, PrimaryColumn } from 'typeorm';
+import type { DataSource, EntityManager, MigrationInterface, QueryRunner } from 'typeorm';
+import { SINGLE_TENANT_ID } from '@app/contracts-platform';
+import type { TenantId } from '@app/contracts-platform';
+import { currentContext, runInContext } from './context.js';
+import type { DatabaseParts } from './database.js';
+import { log } from './log.js';
+
+/** Events published in one pass. */
+const BATCH = 50;
+
+@Entity('outbox_events')
+export class OutboxEvent {
+  /** Also the ID of the job, so that a repeated publish does not add a second job. */
+  @PrimaryColumn('uuid')
+  id!: string;
+
+  @Column('uuid', { name: 'tenant_id' })
+  tenantId!: TenantId;
+
+  /** Trace of the work that wrote the event. */
+  @Column('char', { name: 'trace_id', length: 32 })
+  traceId!: string;
+
+  /** Name of the event, such as `ping.requested`. */
+  @Column('text')
+  topic!: string;
+
+  /** Data of the event: IDs, not copies of records. */
+  @Column('jsonb')
+  payload!: object;
+
+  @Column('timestamptz', { name: 'created_at', default: () => 'now()' })
+  createdAt!: Date;
+
+  /** Null until the event is on the queue. */
+  @Column('timestamptz', { name: 'published_at', nullable: true })
+  publishedAt!: Date | null;
+}
+
+class CreateOutbox1798156800000 implements MigrationInterface {
+  async up(runner: QueryRunner): Promise<void> {
+    await runner.query(`
+      CREATE TABLE outbox_events (
+        id uuid PRIMARY KEY,
+        tenant_id uuid NOT NULL DEFAULT '${SINGLE_TENANT_ID}',
+        trace_id char(32) NOT NULL,
+        topic text NOT NULL,
+        payload jsonb NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        published_at timestamptz
+      )`);
+    await runner.query('CREATE INDEX outbox_events_unpublished ON outbox_events (created_at) WHERE published_at IS NULL');
+  }
+
+  // Undoing drops events that are not published yet: publish them first where they matter.
+  async down(runner: QueryRunner): Promise<void> {
+    await runner.query('DROP TABLE outbox_events');
+  }
+}
+
+export const outboxDatabase: DatabaseParts = { entities: [OutboxEvent], migrations: [CreateOutbox1798156800000] };
+
+/** Writes an event for the current tenant and trace. Call it with the manager of the running transaction. */
+export async function addToOutbox(manager: EntityManager, topic: string, payload: object): Promise<void> {
+  const { tenantId, traceId } = currentContext();
+  await manager.insert(OutboxEvent, { id: randomUUIDv7(), tenantId, traceId, topic, payload });
+}
+
+/** Where the relay puts an event. */
+export type Publish = (event: OutboxEvent) => Promise<void>;
+
+/**
+ * Publishes waiting events, oldest first, and returns how many. This is the one read across all tenants:
+ * each event is then handled in the context of its own tenant.
+ */
+export async function relayOutbox(dataSource: DataSource, publish: Publish): Promise<number> {
+  return dataSource.transaction(async (manager) => {
+    // SKIP LOCKED lets several workers relay at once without publishing the same rows.
+    const events = await manager.find(OutboxEvent, {
+      where: { publishedAt: IsNull() },
+      order: { createdAt: 'ASC' },
+      take: BATCH,
+      lock: { mode: 'pessimistic_write', onLocked: 'skip_locked' },
+    });
+    for (const event of events) {
+      await runInContext(event, async () => {
+        await publish(event);
+        await manager.update(OutboxEvent, { id: event.id }, { publishedAt: new Date() });
+        log.info({ topic: event.topic, eventId: event.id }, 'outbox.published');
+      });
+    }
+    return events.length;
+  });
+}

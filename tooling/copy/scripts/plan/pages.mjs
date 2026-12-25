@@ -1,13 +1,16 @@
 // Turns a loaded plan into the built parts of its pages, as text. The same plan gives the same bytes.
 // It reads only; build.mjs writes what this returns. Every state comes from the head of a task file.
 import path from 'node:path';
-import { PLAN, byId, exists, featureRows, hash, phaseGaps, read } from './model.mjs';
+import { PLAN, byId, exists, featureRows, hash, listOf, partsOf, read, rolesOf, section, taskIdsIn } from './model.mjs';
+import { NO_ROLES, bareFeatures, mockPages, quietRoles, requirements, uncovered, unreachedMocks } from './gaps.mjs';
+import { phaseGaps } from './rules.mjs';
+import { idRe, listFiles, loadTable, under } from '../docs/lib.mjs';
 
 /** A marked block that carries the checksum of its own text, so that a change by hand shows. */
 export const block = (body) => `<!-- built:plan ${hash(body)} -->\n${body}\n<!-- /built:plan -->\n`;
 export const BLOCK = /<!-- built:plan ([0-9a-f]*) -->\n([\s\S]*?)\n<!-- \/built:plan -->\n?/g;
 /** Pages that are built as a whole; anything typed into them would be lost, so the check refuses it. */
-export const isWholePage = (rel) => /^docs\/15-plan\/(roles\/(?!README\.md)[^/]+|R[^/]+\/P[^/]+\/PROMPT|features\/[^/]+\/parts\/[^/]+)\.md$/.test(rel);
+export const isWholePage = (rel) => /^docs\/15-plan\/(roles\/(?!README\.md)[^/]+|(?!features\/|roles\/)[^/]+\/[^/]+\/PROMPT|features\/[^/]+\/parts\/[^/]+)\.md$/.test(rel);
 
 const link = (from, to, label) => `[${label}](${path.posix.relative(path.posix.dirname(from), to)})`;
 const done = (tasks) => `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length} done`;
@@ -18,8 +21,20 @@ const state = (tasks) => {
   return tasks.some((t) => t.status === 'running' || t.status === 'done') ? 'running' : 'planned';
 };
 const order = (a, b) => (a.phase ?? '').localeCompare(b.phase ?? '', 'en', { numeric: true }) || (a.head.wave ?? '').localeCompare(b.head.wave ?? '') || byId(a, b);
-const taskLine = (from, t) => `- ${link(from, t.file, `${t.id} ${t.title}`)}: ${t.status}, ${t.head.wave ?? '?'}, ${t.head.role || 'no role'}, ${t.head.owner || 'no owner'}`;
+const taskLine = (from, t) => `- ${link(from, t.file, `${t.id} ${t.title}`)}: ${t.status}, ${t.head.wave ?? '?'}, ${t.head.role || 'no role'}, ${t.head.owner || 'no owner'}${t.head.branch ? `, branch ${t.head.branch}` : ''}${t.head.pr ? `, PR ${t.head.pr}` : ''}`;
 const listed = (from, tasks) => (tasks.length ? tasks.map((t) => taskLine(from, t)).join('\n') : 'Nothing.');
+
+/** Every gap that is still open, by name, so that none hides behind a progress number. */
+function openGaps(plan) {
+  const line = (label, names, empty = 'none') => `- ${label}: ${names.join(', ') || empty}`;
+  return [
+    line('Requirements without a feature', uncovered(plan).map(([id]) => id)),
+    line('Features without a task', bareFeatures(plan).map((f) => `${f.id} ${f.title}`)),
+    line('Pages on mock data', mockPages(plan)),
+    line('Mock data that no feature reaches', unreachedMocks(plan)),
+    line('Roles without a task', quietRoles(plan).map((q) => `${q.role} in ${q.round}`), rolesOf(plan).length ? 'none' : NO_ROLES),
+  ].join('\n');
+}
 
 function startPage(plan, file) {
   const next = plan.tasks.filter((t) => t.status === 'planned' && t.needs.every((n) => plan.tasks.find((o) => o.id === n)?.status === 'done')).sort(order);
@@ -31,17 +46,23 @@ function startPage(plan, file) {
   ].filter(Boolean).join(' · ');
   const rows = plan.phases.map((p) => {
     const tasks = plan.tasks.filter((t) => t.phase === p.id);
-    return `| ${p.round} | ${link(file, p.file, `${p.id} ${p.title}`)} | ${state(tasks)} | ${done(tasks)} |`;
+    const round = plan.rounds.find((r) => r.id === p.round);
+    return `| ${link(file, round.file, p.round)} | ${link(file, p.file, `${p.id} ${p.title}`)} | ${state(tasks)} | ${done(tasks)} |`;
   });
   return ['## Where we are', '', links, '', `Progress: ${done(plan.tasks)}.`, '', '| Round | Phase | State | Tasks |', '|---|---|---|---|', ...rows,
     '', '### Running now', '', listed(file, plan.tasks.filter((t) => t.status === 'running').sort(order)),
     '', '### Blocked', '', listed(file, plan.tasks.filter((t) => t.status === 'blocked').sort(order)),
-    '', '### Next', '', listed(file, next)].join('\n');
+    '', '### Next', '', listed(file, next),
+    '', '### Open gaps', '', openGaps(plan)].join('\n');
 }
 
 function phasePage(plan, phase) {
   const tasks = plan.tasks.filter((t) => t.phase === phase.id).sort(order);
-  return ['## Tasks by wave', '', `${link(phase.file, `${phase.dir}/PROMPT.md`, 'Start prompt of this phase')} · ${done(tasks)}`, '', listed(phase.file, tasks)].join('\n');
+  const waves = [...new Set(tasks.map((t) => t.head.wave ?? '?'))].flatMap((w) => {
+    const mine = tasks.filter((t) => (t.head.wave ?? '?') === w);
+    return ['', `### ${w}: ${done(mine)}`, '', listed(phase.file, mine)];
+  });
+  return ['## Tasks by wave', '', `${link(phase.file, `${phase.dir}/PROMPT.md`, 'Start prompt of this phase')} · ${done(tasks)}`, ...(tasks.length ? waves : ['', 'Nothing.'])].join('\n');
 }
 
 function roundPage(plan, round) {
@@ -59,7 +80,7 @@ function promptPage(plan, phase) {
     `Start phase ${phase.id} ${phase.title} of round ${phase.round}.`,
     '',
     `1. Read ${phase.file}, then the task files in ${phase.dir}/.`,
-    `2. Read ${PLAN}/DECISIONS.md. Only the owner writes an approval there.`,
+    `2. Read ${PLAN}/DECISIONS.md. Only the owner approves; a task branch never adds an approval there.`,
     '3. Run the tasks wave by wave. Set the status in the head of each task file.',
     '4. At the end, report the result and name the next step.',
   ];
@@ -83,26 +104,52 @@ function rolePage(plan, role) {
     const hands = plan.tasks.filter((o) => o.head.role !== role && o.needs.some((n) => ids.has(n)));
     out.push('', `## ${p.round} ${p.id} ${p.title}`, '', listed(file, tasks), '', 'Waits for:', '', listed(file, waits), '', 'Hands to:', '', listed(file, hands));
   }
+  const helps = plan.tasks.filter((t) => listOf(t.head.helpers).includes(role)).sort(order);
+  if (helps.length) out.push('', 'Helps with:', '', listed(file, helps));
   return out.join('\n');
 }
 
 const featureTasks = (plan, f) => plan.tasks.filter((t) => t.head.feature === f.id).sort(order);
 const roundsOf = (plan, f) => [...new Set(featureTasks(plan, f).map((t) => t.round))].join(', ') || f.head.round || '-';
 
+/** What the feature covers and touches: its requirements, the pages that name them and the files of its tasks. */
+function featureFacts(plan, f) {
+  const ids = listOf(f.head.requirements);
+  const defined = requirements(plan);
+  const rules = loadTable().trace;
+  const pages = listFiles(plan.root).filter((rel) => under(rel, rules.pages) && /\.md$/i.test(rel) && !rel.endsWith('README.md')
+    && ids.some((id) => idRe(id).test(read(plan.root, rel))));
+  const files = [...new Set(featureTasks(plan, f).flatMap((t) => (section(t.text, 'Files') ?? []).flatMap((l) => l.match(/`[^`]+`/g) ?? [])))];
+  return [
+    ids.length ? `Requirements: ${ids.map((id) => (defined.has(id) ? link(f.file, defined.get(id), id) : id)).join(', ')}` : null,
+    pages.length ? `Pages: ${pages.map((p) => link(f.file, p, path.posix.basename(p, '.md'))).join(', ')}` : null,
+    files.length ? `Files of its tasks (tables, API, pages): ${files.join(', ')}` : null,
+  ].filter(Boolean);
+}
+
 function featurePage(plan, f) {
   const lines = featureRows(f).map(([part, cell]) => {
-    const tasks = plan.tasks.filter((t) => (cell.match(/\bT\d+\b/g) ?? []).includes(t.id));
+    const tasks = plan.tasks.filter((t) => taskIdsIn(plan, cell).includes(t.id));
     const what = tasks.length ? `${state(tasks)} (${tasks.map((t) => link(f.file, t.file, t.id)).join(', ')})` : (cell || 'not planned');
     return `- ${part}: ${what}`;
   });
-  return ['## Progress', '', `${state(featureTasks(plan, f))}, ${done(featureTasks(plan, f))}.`, '', ...lines].join('\n');
+  const parts = partsOf(plan, f).map((x) => link(f.file, x, path.posix.basename(x, '.md')));
+  return ['## Progress', '', `${state(featureTasks(plan, f))}, ${done(featureTasks(plan, f))}.`, ...featureFacts(plan, f).flatMap((x) => ['', x]), '', ...lines,
+    ...(parts.length ? ['', `Part pages: ${parts.join(', ')}`] : [])].join('\n');
 }
 
 function featureList(plan, file) {
   const prompt = `${PLAN}/features/PLAN-PROMPT.md`;
   return ['## All features', '', ...(exists(plan.root, prompt) ? [link(file, prompt, 'Master prompt that plans one feature'), ''] : []),
-    '| Feature | Round | State | Tasks |', '|---|---|---|---|',
-    ...plan.features.map((f) => `| ${link(file, f.file, `${f.id} ${f.title}`)} | ${roundsOf(plan, f)} | ${state(featureTasks(plan, f))} | ${done(featureTasks(plan, f))} |`)].join('\n');
+    '| Feature | Requirements | Round | State | Tasks |', '|---|---|---|---|---|',
+    ...plan.features.map((f) => `| ${link(file, f.file, `${f.id} ${f.title}`)} | ${listOf(f.head.requirements).join(', ') || '-'} | ${roundsOf(plan, f)} | ${state(featureTasks(plan, f))} | ${done(featureTasks(plan, f))} |`)].join('\n');
+}
+
+/** How one task is checked: one line, or the lines as written when they hold a code block. */
+function howToCheck(t) {
+  const lines = section(t.text, 'Check') ?? [];
+  if (lines.some((l) => /^\s*(`{3}|~{3})/.test(l))) return [`- ${t.id}:`, ...lines.map((l) => `  ${l}`)].join('\n');
+  return `- ${t.id}: ${lines.map((l) => l.replace(/^\s*[-*]\s+/, '')).join(' ')}`;
 }
 
 function partPage(plan, f, file) {
@@ -112,7 +159,10 @@ function partPage(plan, f, file) {
   const dir = path.posix.dirname(f.file);
   return [`# ${f.id} ${f.title}: ${role}`, '', `Who has it: ${[...new Set(mine.map((t) => t.head.owner).filter(Boolean))].join(', ') || 'nobody yet'}`, '',
     `Read: ${link(file, f.file, 'the feature')}, ${link(file, `${dir}/CONTRACT.md`, 'the contract')}.`, '',
-    '## Tasks in order', '', listed(file, mine), '', 'Done when every task above passes its own check.',
+    '## Tasks in order', '', listed(file, mine), '',
+    '## Run and test this part alone', '',
+    ...(mine.length ? mine.map(howToCheck) : ['Nothing.']),
+    '', '## Done when', '', 'Every task above passes its own check.',
     '', '## Waits for', '', listed(file, plan.tasks.filter((o) => !ids.has(o.id) && mine.some((t) => t.needs.includes(o.id)))),
     '', '## Hands to', '', listed(file, plan.tasks.filter((o) => !ids.has(o.id) && o.needs.some((n) => ids.has(n))))].join('\n');
 }
@@ -122,7 +172,7 @@ export function builtPages(plan) {
   const out = new Map();
   const add = (file, body, whole = false) => out.set(file, { body, whole });
   add(`${PLAN}/README.md`, startPage(plan, `${PLAN}/README.md`));
-  const roles = [...new Set(plan.tasks.map((t) => t.head.role))].filter((r) => /^[a-z]+$/.test(r ?? '')).sort();
+  const roles = [...new Set(plan.tasks.flatMap((t) => [t.head.role, ...listOf(t.head.helpers)]))].filter((r) => /^[a-z]+$/.test(r ?? '')).sort();
   const index = `${PLAN}/roles/README.md`;
   add(index, ['## Roles with tasks', '', ...roles.map((r) => `- ${link(index, `${PLAN}/roles/${r}.md`, r)}: ${done(plan.tasks.filter((t) => t.head.role === r))}`)].join('\n'));
   for (const r of roles) add(`${PLAN}/roles/${r}.md`, rolePage(plan, r), true);
@@ -135,7 +185,7 @@ export function builtPages(plan) {
   add(`${PLAN}/features/README.md`, featureList(plan, `${PLAN}/features/README.md`));
   for (const f of plan.features) {
     add(f.file, featurePage(plan, f));
-    for (const file of plan.files.filter((x) => x.startsWith(`${path.posix.dirname(f.file)}/parts/`))) add(file, partPage(plan, f, file), true);
+    for (const file of partsOf(plan, f)) add(file, partPage(plan, f, file), true);
   }
   return out;
 }

@@ -301,7 +301,7 @@
       "effort": "M",
       "check": "Both themes pass in four modes",
       "done": "An unknown property fails",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.5",
@@ -325,7 +325,7 @@
       "effort": "H",
       "check": "`negative.test.ts`; exports equal apart from comments",
       "done": "Values written for every template",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.6",
@@ -345,7 +345,7 @@
       "effort": "M",
       "check": "A choice survives reload and never lowers the system setting",
       "done": "Works by keyboard in both languages",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.7",
@@ -382,7 +382,7 @@
       "effort": "H",
       "check": "Related checks, page speed and the look sheet, for both, beside today's page",
       "done": "Look check: you pick",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.9",
@@ -397,7 +397,7 @@
       "effort": "H",
       "check": "Reproduced findings; related checks",
       "done": "No blocker open before wave 3 starts",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T2.1",
@@ -460,7 +460,7 @@
       "effort": "M",
       "check": "Related checks",
       "done": "No open finding",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T2.2",
@@ -527,7 +527,7 @@
       "effort": "H",
       "check": "Related checks; 320 × 256 px",
       "done": "Every menu is reachable at 400% zoom",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T2.3",
@@ -564,7 +564,7 @@
       "effort": "H",
       "check": "At most 200 KB compressed; title, summary and table for each chart",
       "done": "Colours come from tokens in four modes",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T2.4",
@@ -698,7 +698,7 @@
       "id": "T3.6",
       "wave": 3,
       "title": "Angular and Expo kits follow the new tokens",
-      "needs": ["T1.9", "T2.1", "T2.2"],
+      "needs": ["T1.9", "T2.1"],
       "after": ["T3.1", "T3.2", "T3.3", "T3.4"],
       "owns": [
         "design/ak-default/platforms/"
@@ -708,7 +708,7 @@
       "effort": "M",
       "check": "`npm run platforms`",
       "done": "Both kits pass",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T3.7",
@@ -950,7 +950,7 @@
       "effort": "M",
       "check": "Unit tests with a real transcript sample; a small session filled past the limit",
       "done": "A session past 80% gets the handover text without stopping; the hook lines are ready for the owner patch of T4.3",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.10",
@@ -1006,7 +1006,7 @@
       "effort": "M",
       "check": "Must-fail tests: page on mock data, requirement without a feature, second plan file, part page without its test command",
       "done": "Nothing of point 27 is left; the names of open gaps stand in the built pages",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "S5",
@@ -1020,7 +1020,7 @@
       "effort": "M",
       "check": "Six runs; the check refuses an open question; a fresh reader names the first step from the prompt alone",
       "done": "Better with than without; the way to end plan mode without a start is tested and written in one line",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.13",
@@ -1034,7 +1034,7 @@
       "effort": "M",
       "check": "The pack command refuses results of another commit; six planted faults and one false alarm",
       "done": "The three kinds of reviewer (Codex, Claude, person) use one core list",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.14",
@@ -1076,7 +1076,7 @@
       "effort": "H",
       "check": "One command on a clean folder; one test of the flow page, database, queue job",
       "done": "Runs with `tenant_id`, one trace and the module borders; no business feature",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.17",
@@ -1084,13 +1084,13 @@
       "title": "Debug kit: log format, error catalogue, trace and errors commands, local stack, device simulator (point 14)",
       "needs": ["T4.16"],
       "after": [],
-      "owns": ["tooling/copy/debug-kit/", "docs/standards/11-logs-and-traces.md"],
+      "owns": ["tooling/copy/debug-kit/", "docs/standards/11-logs-and-traces.md", "tooling/copy/skeleton/"],
       "by": ["C"],
       "risk": "N",
       "effort": "H",
       "check": "Four planted faults, one only in the browser; a fresh agent finds each from the traces",
       "done": "Standard of two pages at most, pinned stack, runbook template",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.18",

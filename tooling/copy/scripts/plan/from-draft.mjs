@@ -12,13 +12,27 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Usage, listFiles, parseArgs, run, slugOf } from '../docs/lib.mjs';
-import { PLAN, decisionsOf, exists, hash, read } from './model.mjs';
+import { Usage, listFiles, parseArgs, run, slugOf, withoutFences } from '../docs/lib.mjs';
+import { PLAN, ROLES, decisionsOf, exists, hash, read } from './model.mjs';
 import { findings } from './check.mjs';
 
 const NEW = fileURLToPath(new URL('../docs/new.mjs', import.meta.url));
-const ITEM = /^(#{2,4}) (Round|Phase|Task|Feature) ([A-Z]+\d+) (.+?)\s*$/;
+const ITEM = /^(#{2,4}) (Round|Phase|Task|Feature) ([A-Z]+[-_.]?\d+) (.+?)\s*$/;
+// A heading that names an item. One that is not exactly an item would be swallowed into the item above it.
+const NAMES_ITEM = /^\s{0,3}#{1,6}\s*(round|phase|task|feature)(?![a-z])/i;
 const LEVEL = { round: 2, phase: 3, task: 4, feature: 2 };
+const BOLD_ITEM = /^\s*(\*\*|__)\s*(?:\d+[.)]\s+)?(?:round|phase|task|feature)s?\s+[A-Z]+[-_.]?\d+\b.*\1\s*:?\s*$/i;
+const WORD_AND_ID = /^(?:round|phase|task|feature)s?[*_`\]]*\s*[:#-]?\s*[*_`[]*[A-Z]+[-_.]?\d+/i;
+
+/**
+ * Whether a line looks as if it was meant to start an item: a heading that names one, however it is
+ * decorated or numbered, or a bold line that does. `ids` matches an ID with a prefix that the draft uses.
+ */
+function looksLikeItem(line, ids) {
+  if (NAMES_ITEM.test(line) || BOLD_ITEM.test(line)) return true;
+  const heading = line.match(/^\s{0,3}#{2,6}\s*(.*)$/)?.[1].replace(/^(?:[\s*_`[(]|\d+[.)]\s+)+/, '');
+  return heading !== undefined && (WORD_AND_ID.test(heading) || ids.test(heading));
+}
 
 /** Splits a draft into its items; the text above the first one belongs to the master plan. */
 function parse(draft) {
@@ -27,19 +41,29 @@ function parse(draft) {
   let round = null;
   let phase = null;
   let current = null;
-  for (const line of draft.split('\n')) {
-    const m = line.match(ITEM);
-    if (m && m[1].length === LEVEL[m[2].toLowerCase()]) {
+  const lines = draft.split('\n');
+  // Lines of code blocks are examples, not headings.
+  const plain = withoutFences(lines);
+  const bad = [];
+  let orphan = null;
+  const prefixes = new Set(['R', 'P', 'T', 'F', ...plain.map((l) => l.match(ITEM)?.[3].match(/^[A-Z]+/)[0]).filter(Boolean)]);
+  const ids = new RegExp(`^(?:${[...prefixes].join('|')})[-_.]?\\d+(?![A-Za-z0-9])`);
+  for (const [i, line] of lines.entries()) {
+    const m = plain[i].match(ITEM);
+    const sound = m && m[1].length === LEVEL[m[2].toLowerCase()];
+    if (!sound && looksLikeItem(plain[i], ids)) bad.push(`line ${i + 1}: not an item heading: ${line.trim()}`);
+    if (sound) {
       const [, , word, id, title] = m;
       const kind = word.toLowerCase();
-      current = { kind, id, title, body: [], parent: kind === 'phase' ? round : phase };
+      current = { kind, id, title, line: i + 1, body: [], parent: kind === 'phase' ? round : phase };
       if (kind === 'round') { round = id; phase = null; }
       if (kind === 'phase') phase = id;
-      if ((kind === 'phase' || kind === 'task') && !current.parent) throw new Usage(`${id} stands before its ${kind === 'phase' ? 'round' : 'phase'}`);
+      if ((kind === 'phase' || kind === 'task') && !current.parent) orphan ??= `${id} stands before its ${kind === 'phase' ? 'round' : 'phase'}`;
       items.push(current);
     } else (current ? current.body : intro).push(line);
   }
-  return { items, intro };
+  if (orphan && !bad.length) throw new Usage(orphan);
+  return { items, intro, bad };
 }
 
 /** Draft headings inside an item become the `##` headings of its own file. */
@@ -63,8 +87,9 @@ function make(work, items, intro, date) {
   const kept = [];
   for (const item of items) {
     if (where(work, item.kind, item.id)) { kept.push(item.id); continue; }
-    const args = [NEW, item.kind, item.title, '--root', work, '--id', item.id, '--date', date];
-    if (slugOf(item.title)) args.push('--slug', slugOf(item.title));
+    // The file name is made from the title, so it needs English letters or digits.
+    if (!slugOf(item.title)) throw new Error(`line ${item.line}: item titles are in English: ${item.id} ${item.title}`);
+    const args = [NEW, item.kind, item.title, '--root', work, '--id', item.id, '--date', date, '--slug', slugOf(item.title)];
     if (item.kind === 'phase') args.push('--round', item.parent);
     if (item.kind === 'task') args.push('--phase', item.parent);
     const r = spawnSync(process.execPath, args, { encoding: 'utf8' });
@@ -80,8 +105,11 @@ function make(work, items, intro, date) {
   const master = `${PLAN}/MASTER-PLAN.md`;
   if (!exists(work, master)) {
     const heading = intro.find((l) => l.startsWith('# ')) ?? '# Master plan';
-    const rest = intro.filter((l) => l !== heading).join('\n').trim();
-    fs.writeFileSync(path.join(work, master), `# Master plan: ${heading.replace(/^# (Plan: )?/, '')}\n\nstatus: draft · version: 0.1 · date: ${date} · owner: project owner\n\n${rest}\n`);
+    // A plan that names no roles cannot say which of them has no task, so the standard list is written.
+    const named = intro.some((l) => /^roles:[ \t]*\S/.test(l));
+    const rest = intro.filter((l) => l !== heading && !/^roles:[ \t]*$/.test(l)).join('\n').trim();
+    const roles = named ? '' : `roles: ${ROLES.join(', ')}\n`;
+    fs.writeFileSync(path.join(work, master), `# Master plan: ${heading.replace(/^# (Plan: )?/, '')}\n\nstatus: draft · version: 0.1 · date: ${date} · owner: project owner\n${roles}\n${rest}\n`);
   }
   return kept;
 }
@@ -96,10 +124,15 @@ run((argv) => {
   const decisions = `${PLAN}/DECISIONS.md`;
   const approval = exists(opts.root, decisions) && decisionsOf(read(opts.root, decisions)).approvals.find((a) => a.what === what);
   if (!approval) {
-    console.error(`missing approval: the owner adds this line to ${decisions}, with the date:\n- approved: ${what} · by: owner · date: YYYY-MM-DD\nNothing was written.`);
+    console.error(`missing approval: the owner approves this draft by pasting its start prompt. Then the session that got the start prompt from the owner writes this line in ${decisions}, with the date; the session that planned, or a subagent, never does. The line goes on the branch of the plan, not on a task branch:\n- approved: ${what} · by: owner · date: YYYY-MM-DD\nNothing was written.`);
     return 1;
   }
-  const { items, intro } = parse(draft);
+  const { items, intro, bad: wrong } = parse(draft);
+  if (wrong.length) {
+    for (const w of wrong) console.error(w);
+    console.error('Write items as "## Round R1 title", "### Phase P01 title", "#### Task T001 title" or "## Feature F001 title". Nothing was written.');
+    return 1;
+  }
   if (!items.length) throw new Usage('the draft holds no round, phase, task or feature');
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-'));
   try {

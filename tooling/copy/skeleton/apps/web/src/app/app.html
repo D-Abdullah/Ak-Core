@@ -1,0 +1,99 @@
+<header class="ak-topnav body-md" data-ak-component="TopNav">
+  <span class="ak-topnav__brand">{{ texts().appName }}</span>
+  <div class="ak-topnav__actions">
+    <fieldset class="ak-segmented ak-topnav__keep" data-ak-component="SegmentedControl">
+      <legend class="ak-sr-only">{{ texts().language }}</legend>
+      <label lang="ar">
+        <input type="radio" name="language" [checked]="language() === 'ar'" (change)="use('ar')" />{{ languageNames.ar }}
+      </label>
+      <label lang="en">
+        <input type="radio" name="language" [checked]="language() === 'en'" (change)="use('en')" />{{ languageNames.en }}
+      </label>
+    </fieldset>
+  </div>
+</header>
+
+<main class="page ak-stack">
+  <div class="ak-pagehead">
+    <div>
+      <h1 class="heading-lg">{{ texts().title }}</h1>
+      <p class="body-md">{{ texts().intro }}</p>
+    </div>
+  </div>
+
+  <form class="ak-stack" novalidate (submit)="send($event)">
+    <div class="ak-field">
+      <label class="ak-field__label label" for="label">{{ texts().label }}</label>
+      <div class="ak-control" data-ak-component="TextField" [attr.data-invalid]="refusedName() ? '' : null">
+        <input
+          #labelField
+          id="label"
+          autocomplete="off"
+          dir="auto"
+          [maxLength]="maxLength"
+          [value]="draft()"
+          (input)="draft.set($any($event.target).value)"
+          [attr.aria-invalid]="refusedName() ? 'true' : null"
+          [attr.aria-describedby]="refusedName() ? 'label-error' : null"
+        />
+      </div>
+      @if (refusedName(); as refused) {
+        <p class="ak-field__error caption" id="label-error">
+          <svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-alert-octagon" /></svg>
+          <span>{{ texts().REQUEST_INVALID }} {{ texts().traceId }} <bdi class="ak-ltr-wrap">{{ refused.traceId }}</bdi></span>
+        </p>
+      }
+    </div>
+    <!-- Busy rather than disabled: a disabled button would drop the keyboard focus. -->
+    <button class="ak-btn" data-variant="primary" data-ak-component="Button" type="submit" [attr.aria-busy]="sending() ? 'true' : null">
+      @if (sending()) {
+        <span class="ak-spinner" aria-hidden="true"></span><span class="ak-btn__label">{{ texts().running }}</span>
+      } @else {
+        <span class="ak-btn__label">{{ texts().run }}</span>
+      }
+    </button>
+  </form>
+
+  @if (failure(); as failed) {
+    <div class="ak-alert body-sm" data-tone="danger" role="alert" data-ak-component="Alert">
+      <svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-alert-octagon" /></svg>
+      <div class="ak-alert__body">
+        <strong>{{ texts().errorTitle }}</strong>
+        <p>{{ message() }}</p>
+        <p class="caption">{{ texts().traceId }} <bdi class="ak-ltr-wrap">{{ failed.traceId }}</bdi></p>
+      </div>
+    </div>
+  }
+
+  <section class="ak-stack" aria-labelledby="latest">
+    <h2 id="latest" class="heading-sm">{{ texts().latest }}</h2>
+    <div aria-live="polite">
+      @if (pings(); as items) {
+        @if (items.length) {
+          <ul class="ak-list" data-ak-component="List">
+            @for (ping of items; track ping.id) {
+              <li class="ak-list__item">
+                <span class="ak-list__text">
+                  <span class="body-md"><bdi>{{ ping.label }}</bdi></span>
+                  <span class="caption">{{ texts().traceId }} <bdi class="ak-ltr-wrap">{{ ping.traceId }}</bdi></span>
+                </span>
+                <span class="ak-list__meta">
+                  <span
+                    class="ak-status caption"
+                    data-ak-component="StatusTag"
+                    [attr.data-tone]="ping.status === 'done' ? 'success' : ping.status === 'failed' ? 'danger' : 'warning'"
+                    >{{ texts()[ping.status] }}</span
+                  >
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="ak-empty body-sm"><p>{{ texts().empty }}</p></div>
+        }
+      } @else if (!failure()) {
+        <p class="body-sm">{{ texts().loading }}</p>
+      }
+    </div>
+  </section>
+</main>

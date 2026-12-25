@@ -189,7 +189,7 @@ All tasks need T1.9. Each page ships in both languages, with loading, empty and 
 | T3.3 | Work: dashboard, admin list, admin detail, detail, form flow, assistant; refresh document, app home and the four old state cards | T2.1–T2.4 | work pages | C | N/H | Same, usable at 390 px | All on the wave page |
 | T3.4 | Checkout; choose a time, review, confirmation; 404, 500, maintenance, session expired; states page | T2.1, T2.2, T2.4 | transaction and system pages | C | N/H | Same | All on the wave page |
 | T3.5 | Four neutral recipes; both themes on every pattern | T3.1–T3.4 | `SRC/templates/recipes.md.tpl` | C | S/M | Contrast, both themes, four modes | No component CSS inside a theme |
-| T3.6 | Angular and Expo kits follow the new tokens | T2.1, T2.2 | `DS/platforms/` | C | N/M | `npm run platforms` | Both kits pass |
+| T3.6 | Angular and Expo kits follow the new tokens (navigation and phone parts of T2.2 come with T3.7) | T1.9, T2.1 | `DS/platforms/` | C | N/M | `npm run platforms` | Both kits pass |
 | T3.7 | *Preferred, only if it delays nothing:* product, cart, email, invoice, more kit components | T3.4, T3.6 | commerce pages; `DS/platforms/` after T3.6 | C | N/M | Related checks | Shipped, or on your list |
 
 ### Skills: beside waves 1 to 3
@@ -241,6 +241,8 @@ Approved on 2026-12-25. Each task starts as soon as its needs are done, beside w
 
 - Points 1, 3, 4, 5, 6 and 8 are ways of working. They are in force now; the brief of every agent holds what concerns it. The time rule of point 6 enters `AGENTS.md` with the owner patch of T4.3.
 - Points 9 and 21 are part of S1. `ak-review` gets point 25 from T4.13, `ak-debug` gets the trace part from T4.17, and `ak-slice` gets the steps of T4.20; the integrator joins these edits.
+- The owner patch of T4.3 also carries the lines of S5: in `.claude/settings.json` a `PreToolUse` hook, matcher `ExitPlanMode`, command `node .claude/skills/ak-plan/plan.mjs hook` (from then on every plan of plan mode needs the format of standard 10); in `CLAUDE.md` the row "A plan, a change of a plan, the start prompt: `ak-plan` skill"; in `AGENTS.md`: "Before any plan, read what exists, then ask the owner everything only the owner can answer. No plan is written while an important question is open. Subagents return their questions; the lead asks once. Running approved plans go on."
+- With S2 to S4 the project has 13 skills, one over the limit of 12. `codex-review` is then hidden from the list, because `ak-review` covers it.
 - Point 10 is part of the rehearsal of T4.7. T4.8 follows in the same rehearsal copy.
 - Point 28 is T4.5. It is the last task of the wave, about 250 lines, and the reader of T4.8 proves it with the README alone.
 

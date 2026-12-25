@@ -31,9 +31,9 @@ Text input with a filtered listbox (autocomplete).
 
 **Accessibility** — Role: combobox + listbox (APG) Keyboard: Down opens/moves, Up moves, Enter selects, Escape closes then clears, Home/End in input. Screen reader: Count of results announced politely ("3 results").
 
-**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).
+**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped.
 
 **Do:** Debounce server search ~250 ms. Keep typed text on no results.  
 **Don't:** Auto-select the first match on blur.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-focus`, `--border-width-hairline`, `--color-action-primary-bg`, `--color-bg-hover`, `--color-bg-overlay`, `--color-border-overlay`, `--color-border-selected`, `--color-border-subtle`, `--color-text-disabled`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--density-row-height`, `--elevation-overlay`, `--font-weight-bold`, `--font-weight-semibold`, `--radius-card`, `--radius-xs`, `--size-field`, `--size-popover`, `--space-2`, `--space-4`, `--space-inline-sm`, `--space-inset-sm`, `--space-stack-xs`, `--z-popover`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-focus`, `--border-width-hairline`, `--color-action-primary-bg`, `--color-bg-hover`, `--color-bg-overlay`, `--color-border-overlay`, `--color-border-selected`, `--color-border-subtle`, `--color-text-disabled`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--density-row-height`, `--elevation-overlay`, `--font-weight-bold`, `--font-weight-semibold`, `--radius-card`, `--radius-xs`, `--size-field`, `--size-popover`, `--space-16`, `--space-2`, `--space-4`, `--space-inline-sm`, `--space-inset-sm`, `--space-stack-xs`, `--z-popover`

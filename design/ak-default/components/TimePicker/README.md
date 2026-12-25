@@ -28,7 +28,7 @@ Typed time with a list of suggested slots; taken slots disabled with a reason.
 
 **Accessibility** — Role: combobox + listbox Keyboard: As Combobox; typing "8" jumps to 8:00. Screen reader: Slot names include the period.
 
-**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).
+**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped.
 
 **Do:** Accept "8", "8:00", "20:00", "8 م".  
 **Don't:** Zone shown when it equals the user's.

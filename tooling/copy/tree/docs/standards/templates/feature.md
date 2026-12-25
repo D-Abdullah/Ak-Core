@@ -6,6 +6,10 @@ requirements: {{REQ}}
 
 What it is, for whom and why, one example from start to finish, what is not part of it, and its round.
 
+## Agreement on API and data
+
+What the page sends and gets back, with one example, and the tables behind it. Written before the work starts, also when one person does the whole feature.
+
 ## What must be finished
 
 | Part | Task |

@@ -1,26 +1,126 @@
 - region "العربية":
   - paragraph: الرسوم البيانية
-  - figure:
+  - figure "الطلبات حسب الشهر، 2026":
     - text: الطلبات حسب الشهر، 2026
-    - button "عرض كجدول"
-    - img "الطلبات حسب الشهر، 2026": 150 100 50 0 60 80 120 100 50 140 يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر
-    - paragraph: "أعلى شهر: ديسمبر (140 طلبًا). أقل شهر: نوفمبر (50)."
-  - figure:
+    - paragraph: ديسمبر هو الأعلى بعدد 140 طلبًا، ونوفمبر هو الأقل بعدد 50 طلبًا.
+    - img "الطلبات حسب الشهر، 2026":
+      - img
+      - text: "60"
+      - img
+      - text: "80"
+      - img
+      - text: "120"
+      - img
+      - text: "100"
+      - img
+      - text: "50"
+      - img
+      - text: 140 يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر
+    - group: عرض كجدول
+  - figure "الإيراد مقابل الهدف (بالمليون، ¤)":
     - text: الإيراد مقابل الهدف (بالمليون، ¤)
+    - paragraph: "تجاوز الإيراد الهدف لأول مرة في ديسمبر: 1.24 مقابل 1.10."
     - list:
       - listitem: الإيراد
       - listitem: الهدف
-    - img "الإيراد مقابل الهدف (بالمليون، ¤)": 1.5 0.75 0 1.24 الهدف يوليو سبتمبر نوفمبر
+    - img "الإيراد مقابل الهدف (بالمليون، ¤)":
+      - text: 1.5 1.0 0.5 0
+      - img
+      - text: الإيراد 1.24 الهدف أغسطس أكتوبر ديسمبر
+    - group: عرض كجدول
+  - figure "الإيراد الشهري (بالمليون، ¤)":
+    - text: الإيراد الشهري (بالمليون، ¤)
+    - paragraph: ارتفع الإيراد من 0.48 في يوليو إلى 1.24 في ديسمبر.
+    - img "الإيراد الشهري (بالمليون، ¤)":
+      - text: 1.5 1.0 0.5 0
+      - img
+      - text: أغسطس أكتوبر ديسمبر
+    - group: عرض كجدول
+  - figure "الطلبات المفتوحة حسب المشروع":
+    - text: الطلبات المفتوحة حسب المشروع
+    - paragraph: في مشروع أطلس وحده 12 من 20 طلبًا مفتوحًا.
+    - img "الطلبات المفتوحة حسب المشروع"
+    - list:
+      - listitem: "مشروع أطلس: 12"
+      - listitem: "مشروع الأرز: 5"
+      - listitem: "مشروع دلتا: 3"
+    - group: عرض كجدول
+  - figure "الطلبات، آخر 6 أشهر":
+    - text: الطلبات، آخر 6 أشهر
+    - paragraph: صعدت الطلبات من 60 إلى 140 مع تراجع في نوفمبر.
+    - img "الطلبات، آخر 6 أشهر"
+    - group: عرض كجدول
+  - figure "الطلبات حسب الشهر":
+    - text: الطلبات حسب الشهر
+    - paragraph: جارٍ تحميل الأرقام…
+  - figure "الطلبات حسب الشهر":
+    - text: الطلبات حسب الشهر
+    - paragraph: لا توجد طلبات في هذه الفترة بعد.
+    - button "عرض آخر 12 شهرًا"
+  - figure "الطلبات حسب الشهر":
+    - text: الطلبات حسب الشهر
+    - paragraph: تعذّر تحميل الأرقام، وبقيت عوامل التصفية كما هي.
+    - button "إعادة المحاولة"
 - region "English":
   - paragraph: Chart kit
-  - figure:
+  - figure "Requests by month, 2026":
     - text: Requests by month, 2026
-    - button "Show as table"
-    - img "Requests by month, 2026": 150 100 50 0 60 80 120 100 50 140 Jul Aug Sep Oct Nov Dec
-    - paragraph: "Highest: December (140 requests). Lowest: November (50)."
-  - figure:
+    - paragraph: December was the busiest month (140 requests), November the quietest (50).
+    - img "Requests by month, 2026":
+      - img
+      - text: "60"
+      - img
+      - text: "80"
+      - img
+      - text: "120"
+      - img
+      - text: "100"
+      - img
+      - text: "50"
+      - img
+      - text: 140 Jul Aug Sep Oct Nov Dec
+    - group: Show as table
+  - figure "Revenue vs target (¤ M)":
     - text: Revenue vs target (¤ M)
+    - paragraph: "Revenue passed the target for the first time in December: 1.24 against 1.10."
     - list:
       - listitem: Revenue
       - listitem: Target
-    - img "Revenue vs target (¤ M)": 1.5 0.75 0 1.24 Target Jul Sep Nov
+    - img "Revenue vs target (¤ M)":
+      - text: 1.5 1.0 0.5 0
+      - img
+      - text: Revenue 1.24 Target Aug Oct Dec
+    - group: Show as table
+  - figure "Monthly revenue (¤ M)":
+    - text: Monthly revenue (¤ M)
+    - paragraph: Revenue rose from 0.48 in July to 1.24 in December.
+    - img "Monthly revenue (¤ M)":
+      - text: 1.5 1.0 0.5 0
+      - img
+      - text: Aug Oct Dec
+    - group: Show as table
+  - figure "Open requests by project":
+    - text: Open requests by project
+    - paragraph: Project Atlas alone holds 12 of the 20 open requests.
+    - img "Open requests by project"
+    - list:
+      - listitem: "Project Atlas: 12"
+      - listitem: "Project Cedar: 5"
+      - listitem: "Project Delta: 3"
+    - group: Show as table
+  - figure "Requests, last 6 months":
+    - text: Requests, last 6 months
+    - paragraph: Requests rose from 60 to 140, with a dip in November.
+    - img "Requests, last 6 months"
+    - group: Show as table
+  - figure "Requests by month":
+    - text: Requests by month
+    - paragraph: Loading the figures…
+  - figure "Requests by month":
+    - text: Requests by month
+    - paragraph: No requests in this period yet.
+    - button "Show the last 12 months"
+  - figure "Requests by month":
+    - text: Requests by month
+    - paragraph: The figures could not be loaded. Your filters are kept.
+    - button "Try again"

@@ -3710,6 +3710,13 @@
    }
   }
  },
+ "text": {
+  "scale": {
+   "$type": "number",
+   "$value": 1,
+   "$description": "Factor on every type size. The visitor's text size raises it (data-ak-pref-text on <html>)."
+  }
+ },
  "bp": {
   "xs": {
    "$type": "dimension",
@@ -4971,7 +4978,7 @@
    "text": {
     "$type": "color",
     "$value": "{color.signature.text}",
-    "$description": "Key numeral in signature color — display sizes only (enforces F-25)."
+    "$description": "Key numeral in signature color — display sizes only."
    }
   }
  },

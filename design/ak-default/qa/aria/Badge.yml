@@ -3,8 +3,18 @@
   - button "الإشعارات 3"
   - button "قيد المراجعة 12"
   - text: 99+ 99+
+  - paragraph: الحالات
+  - button "المسودات 0" [disabled]
+  - button "المهام 4"
+  - button "المهام 4"
+  - button "الطلبات المؤرشفة منذ بداية العام 1,248"
 - region "English":
   - paragraph: Badge
   - button "Notifications 3"
   - button "In review 12"
   - text: 99+ 99+
+  - paragraph: States
+  - button "Drafts 0" [disabled]
+  - button "Tasks 4"
+  - button "Tasks 4"
+  - button "Requests archived since the start of the year 1,248"

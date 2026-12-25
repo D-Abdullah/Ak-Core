@@ -6,12 +6,12 @@
 /* ── Chip (filter / selection token) ── */
 .ak-chip { display: inline-flex; align-items: center; gap: var(--space-4); min-block-size: var(--space-24); padding-inline: var(--space-8) var(--space-4); border-radius: var(--radius-pill);
   background: var(--color-bg-active); color: var(--color-text-primary); font-family: var(--font-text); white-space: nowrap; max-inline-size: 100%; }
-.ak-chip { min-inline-size: 0; } /* round 1 (D-10, DD-01/DD-03): a flex item that may shrink below its text, so long values truncate and the remove button stays on screen */
+.ak-chip { min-inline-size: 0; } /* a flex item that may shrink below its text, so long values truncate and the remove button stays on screen */
 .ak-chip > span { min-inline-size: 0; overflow-x: clip; overflow-y: visible; white-space: nowrap; text-overflow: ellipsis; }
-.ak-chip > button { all: unset; position: relative; flex: none; display: inline-grid; place-items: center; inline-size: var(--size-target-pointer); block-size: var(--size-target-pointer); border-radius: var(--radius-full); color: var(--color-text-secondary); cursor: pointer; } /* round 1 (D-10, P2-05): 24 px pointer target */
-/* touch density (round 2, D-10, DD2-02): the chip is as tall as the touch target and the remove button fills its end, so the 44 px hit area stays
+.ak-chip > button { all: unset; position: relative; flex: none; display: inline-grid; place-items: center; inline-size: var(--size-target-pointer); block-size: var(--size-target-pointer); border-radius: var(--radius-full); color: var(--color-text-secondary); cursor: pointer; } /* 24 px pointer target */
+/* touch density: the chip is as tall as the touch target and the remove button fills its end, so the 44 px hit area stays
    inside the chip and cannot overlap a neighbour (0.15.0 grew it with an ::after that overlapped wrapped rows and the next button) */
-/* D-10 round-3 review fixes (DD3-04): one rule for every touch context (touch density, APP, coarse pointer, mobile Web) through --ak-hit (touch-target layer) */
+/* one rule for every touch context (touch density, APP, coarse pointer, mobile Web) through --ak-hit (touch-target layer) */
 .ak-chip { min-block-size: max(var(--space-24), var(--ak-hit, 0px)); }
 .ak-chip > button { inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
 .ak-chip > button .ak-icon { --density-icon-size: var(--size-icon-sm); }
@@ -26,7 +26,7 @@
 .ak-listbox__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-inline-sm); padding: var(--space-4) var(--space-inset-sm) var(--space-2); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); margin-block-start: var(--space-4); color: var(--color-text-secondary); }
 
 /* ── Slider ── */
-/* D-10 round-3 review fixes (DD3-02): the thumb's box is its hit area, at least --ak-hit (44 or 48 px) in touch contexts and 24 px with a fine pointer (1.0.1); the 20 px disc is drawn inside a
+/* the thumb's box is its hit area, at least --ak-hit (44 or 48 px) in touch contexts and 24 px with a fine pointer; the 20 px disc is drawn inside a
    transparent border, so the visible size does not change. A single slider takes pointer events on the whole track (a tap jumps there and
    drags); a range slider's inputs overlap, so only their thumbs take pointer events and a track tap moves the nearer thumb (component script). */
 .ak-slider { --ak-slider-from: 0%; --ak-slider-to: 50%; --ak-slider-thumb-box: max(var(--size-slider-thumb), var(--size-target-pointer), var(--ak-hit, 0px)); --ak-slider-thumb-pad: calc((var(--ak-slider-thumb-box) - var(--size-slider-thumb)) / 2); display: grid; gap: var(--space-stack-xs); max-inline-size: var(--size-field); }
@@ -37,7 +37,7 @@
 .ak-slider input[type="range"]::-webkit-slider-runnable-track { block-size: var(--size-slider-track); border-radius: var(--radius-pill); background: transparent; }
 .ak-slider input[type="range"]::-moz-range-track { block-size: var(--size-slider-track); background: transparent; }
 .ak-slider__track > input[type="range"]:only-of-type { pointer-events: auto; cursor: pointer; }
-/* D-10 round-4 review fixes (DD4-03): a range track takes horizontal drags itself (vertical panning stays with the page); when the two thumbs
+/* a range track takes horizontal drags itself (vertical panning stays with the page); when the two thumbs
    meet, neither thumb takes pointer events and the track chooses the thumb from the first movement (component script) */
 .ak-slider__track:has(> input[type="range"] + input[type="range"]) { touch-action: pan-y; }
 .ak-slider[data-ak-thumbs-met] input[type="range"]::-webkit-slider-thumb { pointer-events: none; }
@@ -83,7 +83,7 @@
 .ak-presets button:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-presets button[aria-pressed="true"] { background: var(--color-bg-selected); font-weight: var(--font-weight-semibold); }
 .ak-rangepop { display: flex; gap: var(--space-inline-md); }
-.ak-rangepop > .pv-stack, .ak-rangepop > :last-child { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); } /* round 1 (D-10, DD-02): the calendar fits its column with text spacing */
+.ak-rangepop > .pv-stack, .ak-rangepop > :last-child { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); } /* the calendar fits its column with text spacing */
 .ak-rangepop > .ak-presets { padding-inline-end: var(--space-inline-md); border-inline-end: var(--border-width-hairline) solid var(--color-border-subtle); }
 .ak-rangefields { display: flex; align-items: center; gap: var(--space-inline-sm); }
 .ak-rangefields > .ak-control { flex: 1; min-inline-size: 0; }
@@ -92,3 +92,5 @@
 /* ── Time picker list ── */
 .ak-timelist { max-block-size: calc(var(--density-row-height) * 5); min-inline-size: calc(var(--space-160) - var(--space-16)); }
 
+/* A popup opened over the page stays inside the viewport and scrolls, so that all of it can be reached at 400% zoom (320 x 256). */
+.ak-listbox[popover], .ak-calpop[popover] { box-sizing: border-box; min-inline-size: 0; max-inline-size: calc(100% - var(--space-16)); max-block-size: calc(100% - var(--space-16)); overflow: auto; }

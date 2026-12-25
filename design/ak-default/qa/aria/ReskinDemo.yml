@@ -1,28 +1,85 @@
 - region "العربية":
-  - paragraph: تبديل الهوية
-  - text: AK Default
-  - button "تأكيد الطلب"
+  - paragraph: هوية مختلفة، والمكوّنات نفسها
+  - text: AK Default · regular · standard · motif on
+  - paragraph: 01 — طلبات الخدمة
+  - paragraph: لا يضيع أي طلب
+  - paragraph: أرسل طلبك، وتابع حالته، واعرف موعد الرد قبل أن تسأل.
+  - separator
+  - figure
+  - textbox "البحث في الطلبات": مشروع أطلس
+  - text: جديد مكتمل خطة متقدمة
+  - switch "إشعار عند كل تحديث" [checked]
+  - button "إرسال الطلب"
   - button "حفظ كمسودة"
-  - textbox "بحث": مشروع أطلس
-  - text: جديد خطة متقدمة
-  - switch "إظهار في البحث" [checked]
-  - text: demo-aubergine
-  - button "تأكيد الطلب"
+  - text: demo-aubergine · generous · expressive · motif on
+  - paragraph: 01 — طلبات الخدمة
+  - paragraph: لا يضيع أي طلب
+  - paragraph: أرسل طلبك، وتابع حالته، واعرف موعد الرد قبل أن تسأل.
+  - separator
+  - figure
+  - textbox "البحث في الطلبات": مشروع أطلس
+  - text: جديد مكتمل خطة متقدمة
+  - switch "إشعار عند كل تحديث" [checked]
+  - button "إرسال الطلب"
   - button "حفظ كمسودة"
-  - textbox "بحث": مشروع أطلس
-  - text: جديد خطة متقدمة
-  - switch "إظهار في البحث" [checked]
+  - text: demo-forest · compact · quiet · motif off
+  - paragraph: طلبات الخدمة
+  - paragraph: لا يضيع أي طلب
+  - paragraph: أرسل طلبك، وتابع حالته، واعرف موعد الرد قبل أن تسأل.
+  - figure
+  - textbox "البحث في الطلبات": مشروع أطلس
+  - text: جديد مكتمل خطة متقدمة
+  - switch "إشعار عند كل تحديث" [checked]
+  - button "إرسال الطلب"
+  - button "حفظ كمسودة"
 - region "English":
-  - paragraph: Re-skin demo
-  - text: AK Default
-  - button "Confirm request"
+  - paragraph: One set of components, three brands
+  - text: AK Default · regular · standard · motif on
+  - paragraph: 01 — Service requests
+  - paragraph: No request gets lost
+  - paragraph: Send a request, follow it, and know when the answer comes.
+  - separator
+  - figure
+  - textbox "Search requests": Project Atlas
+  - text: New Completed Advanced
+  - switch "Notify me of updates" [checked]
+  - button "Send request"
   - button "Save draft"
-  - textbox "Search": Project Atlas
-  - text: New Advanced
-  - switch "Show in search" [checked]
-  - text: demo-aubergine
-  - button "Confirm request"
+  - text: demo-aubergine · generous · expressive · motif on
+  - paragraph: 01 — Service requests
+  - paragraph: No request gets lost
+  - paragraph: Send a request, follow it, and know when the answer comes.
+  - separator
+  - figure
+  - textbox "Search requests": Project Atlas
+  - text: New Completed Advanced
+  - switch "Notify me of updates" [checked]
+  - button "Send request"
   - button "Save draft"
-  - textbox "Search": Project Atlas
-  - text: New Advanced
-  - switch "Show in search" [checked]
+  - text: demo-forest · compact · quiet · motif off
+  - paragraph: Service requests
+  - paragraph: No request gets lost
+  - paragraph: Send a request, follow it, and know when the answer comes.
+  - figure
+  - textbox "Search requests": Project Atlas
+  - text: New Completed Advanced
+  - switch "Notify me of updates" [checked]
+  - button "Send request"
+  - button "Save draft"
+- text: light demo-aubergine No request gets lost
+- button "Send request"
+- text: New demo-forest No request gets lost
+- button "Send request"
+- text: New dark demo-aubergine No request gets lost
+- button "Send request"
+- text: New demo-forest No request gets lost
+- button "Send request"
+- text: New hc demo-aubergine No request gets lost
+- button "Send request"
+- text: New demo-forest No request gets lost
+- button "Send request"
+- text: New hc-dark demo-aubergine No request gets lost
+- button "Send request"
+- text: New demo-forest No request gets lost
+- button "Send request"
+- text: New

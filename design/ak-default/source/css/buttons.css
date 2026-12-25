@@ -3,8 +3,8 @@
   min-block-size: var(--density-control-height); padding-inline: var(--density-control-padding-inline);
   border: var(--border-width-control) solid transparent; border-radius: var(--radius-control);
   font-family: var(--font-text); font-size: var(--density-text-body); font-weight: var(--font-weight-medium); line-height: var(--line-height-tight); text-decoration: none;
-  cursor: pointer; white-space: normal; text-wrap: balance; max-inline-size: 100%; user-select: none; position: relative; /* round 1 (D-10, DD-02): a label wraps instead of overflowing when the button cannot fit (WCAG 1.4.10, 1.4.12) */
-  box-sizing: border-box; /* D-10 round-4 review fixes (DD4-08): the border is inside the height, so a.ak-btn and button.ak-btn are equally tall */
+  cursor: pointer; white-space: normal; text-wrap: balance; max-inline-size: 100%; user-select: none; position: relative; /* a label wraps instead of overflowing when the button cannot fit (WCAG 1.4.10, 1.4.12) */
+  box-sizing: border-box; /* the border is inside the height, so a.ak-btn and button.ak-btn are equally tall */
   transition: background-color var(--motion-duration-feedback) var(--easing-standard), border-color var(--motion-duration-feedback) var(--easing-standard), color var(--motion-duration-feedback) var(--easing-standard); }
 .ak-btn[data-variant="primary"] { background: var(--button-primary-bg); color: var(--button-primary-text); }
 .ak-btn[data-variant="primary"]:is(:hover, [data-ak-state="hover"]) { background: var(--button-primary-bg-hover); }
@@ -23,7 +23,7 @@
 .ak-btn[data-variant="link"]:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-link-hover); text-decoration-thickness: var(--border-width-strong); }
 .ak-btn[data-size="sm"] { --density-control-height: var(--density-control-height-compact); --density-control-padding-inline: var(--density-control-padding-inline-compact); --density-text-body: var(--density-text-body-compact); --density-icon-size: var(--density-icon-size-compact); }
 .ak-btn[data-size="lg"] { --density-control-height: var(--density-control-height-touch); --density-control-padding-inline: var(--density-control-padding-inline-touch); }
-.ak-btn[data-full] { display: flex; inline-size: 100%; box-sizing: border-box; } /* round 1 (D-10): padding and border stay inside the full width */
+.ak-btn[data-full] { display: flex; inline-size: 100%; box-sizing: border-box; } /* padding and border stay inside the full width */
 .ak-btn.ak-btn:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-text); border-color: var(--color-action-disabled-border); cursor: not-allowed; }
 .ak-btn[aria-busy="true"] { cursor: progress; }
 /* 1.0.1: the doubled class above lets the disabled colours win over every variant's hover and pressed rule */
@@ -47,7 +47,7 @@
 .ak-iconbtn[data-variant="secondary"] { border-color: var(--color-action-secondary-border); background: var(--color-action-secondary-bg); color: var(--color-text-primary); }
 .ak-iconbtn[aria-pressed="true"] { background: var(--color-bg-selected); color: var(--color-text-primary); border-color: var(--color-border-selected); }
 .ak-iconbtn:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-action-disabled-text); cursor: not-allowed; background: none; }
-/* D-10 round-4 review fixes (DD4-07): sizes as Button. sm = compact height and icon, lg = touch height; in a touch context the touch-target
+/* sizes as Button. sm = compact height and icon, lg = touch height; in a touch context the touch-target
    layer still grows every size to --ak-hit (44 px), and APP controls to 48 px */
 .ak-iconbtn[data-size="sm"] { --density-control-height: var(--density-control-height-compact); --density-icon-size: var(--density-icon-size-compact); }
 .ak-iconbtn[data-size="lg"] { --density-control-height: var(--density-control-height-touch); }
@@ -55,7 +55,7 @@
 /* ── Link ── */
 .ak-link { color: var(--color-text-link); text-decoration-line: underline; text-decoration-thickness: var(--border-width-hairline); text-underline-offset: var(--size-underline-offset); }
 .ak-link:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-link-hover); text-decoration-thickness: var(--border-width-strong); }
-.ak-link[data-standalone] { display: inline-flex; align-items: center; gap: var(--space-inline-xs); font-weight: var(--font-weight-medium); } /* D-10 round-3 review fixes (DD3-01): a hairline underline at rest, the strong one on hover (from .ak-link): colour is never the only cue */
+.ak-link[data-standalone] { display: inline-flex; align-items: center; gap: var(--space-inline-xs); font-weight: var(--font-weight-medium); } /* a hairline underline at rest, the strong one on hover (from .ak-link): colour is never the only cue */
 .ak-link[data-standalone] .ak-icon { --density-icon-size: var(--size-icon-sm); }
-.ak-link__hint { font-weight: var(--font-weight-regular); } /* D-10 round-4 review fixes (DD4-09): the visible "(opens in a new tab)" hint is part of the link name */
+.ak-link__hint { font-weight: var(--font-weight-regular); } /* the visible "(opens in a new tab)" hint is part of the link name */
 

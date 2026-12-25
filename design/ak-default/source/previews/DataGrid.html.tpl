@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=939 subtitle="Admin grid: toolbar (search, filter, columns, density, one primary), sticky first column, sort, selection, inline edit with error, column priorities" -->
+<!-- @dsCard group="Data" height=1500 subtitle="Admin grid: toolbar (search, filter, columns, density, one primary), sticky first column, sort, selection, inline edit with error, column priorities" -->
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:شبكة بيانات|Data grid}}</p>
@@ -9,6 +9,7 @@
   <fieldset class="ak-segmented caption"><legend class="ak-sr-only">{{t:كثافة الصفوف|Row density}}</legend><label><input type="radio" name="{{id:d}}" checked>{{t:مضغوط|Compact}}</label><label><input type="radio" name="{{id:d}}">{{t:عادي|Default}}</label></fieldset>
   <button class="ak-btn" data-variant="primary">{{icon:plus}}<span>{{t:فاتورة جديدة|New invoice}}</span></button>
 </div>
+<p class="ak-scrollhint caption">{{t:مرّر أفقيًا لرؤية بقية الأعمدة.|Scroll sideways to see the other columns.}}</p>
 <div class="ak-table-wrap" tabindex="0" role="region" aria-label="{{t:جدول الفواتير|Invoices table}}" data-ak-density="compact" data-ak-component="DataGrid" data-ak-variant="editing">
 <table class="ak-table ak-grid body-sm">
   <caption class="heading-sm">{{t:الفواتير (248)|Invoices (248)}}</caption>
@@ -28,5 +29,13 @@
 </table>
 </div>
 <nav class="ak-pagination caption" aria-label="{{t:صفحات الفواتير|Invoice pages}}"><span>{{t:عرض 1–20 من 248|Showing 1–20 of 248}}</span><ol><li><a class="ak-page" role="link" aria-disabled="true" aria-label="{{t:الصفحة السابقة|Previous page}}">{{icon:chevron-left}}</a></li><li><a class="ak-page" href="#" aria-current="page">1</a></li><li><a class="ak-page" href="#">2</a></li><li><a class="ak-page" href="#" aria-label="{{t:الصفحة التالية|Next page}}">{{icon:chevron-right}}</a></li></ol></nav>
+<div class="ak-table-wrap" tabindex="0" role="region" aria-label="{{t:تعذّر تحميل الفواتير|Invoices could not load}}" data-ak-component="DataGrid" data-ak-variant="load-error">
+<table class="ak-table body-sm"><caption class="heading-sm">{{t:تعذّر تحميل الفواتير|Invoices could not load}}</caption>
+  <thead><tr><th scope="col">{{t:الفاتورة|Invoice}}</th><th scope="col" data-numeric>{{t:المبلغ (¤)|Amount (¤)}}</th></tr></thead>
+  <tbody><tr class="ak-table__empty"><td colspan="2"><div class="ak-empty">{{icon:alert-octagon}}<p class="body-md">{{t:لم تصل الفواتير. بقيت عوامل التصفية كما هي.|The invoices did not arrive. Your filters are kept.}}</p><button class="ak-btn" data-size="sm" data-variant="secondary">{{t:إعادة المحاولة|Try again}}</button></div></td></tr></tbody></table></div>
+<div class="ak-table-wrap" tabindex="0" role="region" aria-label="{{t:فواتير أبريل|April invoices}}" data-ak-component="DataGrid" data-ak-variant="empty">
+<table class="ak-table body-sm"><caption class="heading-sm">{{t:فواتير أبريل|April invoices}}</caption>
+  <thead><tr><th scope="col">{{t:الفاتورة|Invoice}}</th><th scope="col" data-numeric>{{t:المبلغ (¤)|Amount (¤)}}</th></tr></thead>
+  <tbody><tr class="ak-table__empty"><td colspan="2"><div class="ak-empty">{{icon:plus}}<p class="body-md">{{t:لا توجد فواتير في أبريل بعد.|No invoices in April yet.}}</p><button class="ak-btn" data-size="sm" data-variant="secondary">{{t:فاتورة جديدة|New invoice}}</button></div></td></tr></tbody></table></div>
 <!--/PANEL-->
 <script>document.querySelectorAll('.pv-indeterminate').forEach(function (el) { el.indeterminate = true; });</script>

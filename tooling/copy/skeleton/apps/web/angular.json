@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "web": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "server": "src/main.server.ts",
+            "outputMode": "static",
+            "outputPath": "dist/web",
+            "tsConfig": "tsconfig.app.json",
+            "index": "src/index.html",
+            "styles": [
+              "../../design/ak-default/exports/fonts/font-face.css",
+              "../../design/ak-default/exports/ak-default.css",
+              "../../design/ak-default/exports/ak-components.css",
+              "src/styles.css"
+            ],
+            "outputHashing": "all",
+            "optimization": { "scripts": true, "fonts": false, "styles": { "minify": true, "inlineCritical": false } }
+          }
+        }
+      }
+    }
+  }
+}

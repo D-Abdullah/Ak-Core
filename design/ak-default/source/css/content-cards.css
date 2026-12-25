@@ -9,7 +9,7 @@
 .ak-card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .ak-card:has(.ak-card__link):is(:hover, [data-ak-state="hover"]) { border-color: var(--color-border-strong); box-shadow: var(--elevation-raised); }
 .ak-card:has(.ak-card__link:is(:focus-visible, [data-ak-state="focus"])) { box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
-.ak-card__link:is(:focus-visible, [data-ak-state="focus"]) { outline: none; box-shadow: none; } /* round 2 (D-10, DD2-03): the ring is drawn on the card in every case (demo, real focus, forced colours) */
+.ak-card__link:is(:focus-visible, [data-ak-state="focus"]) { outline: none; box-shadow: none; } /* the ring is drawn on the card in every case (demo, real focus, forced colours) */
 .ak-card[aria-selected="true"], .ak-card:has(> .ak-card__select input:checked) { border-color: var(--color-border-selected); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-selected); background: var(--color-bg-selected); }
 .ak-card:has(> .ak-card__select) { padding-inline-end: calc(var(--space-inset-md) + var(--size-mark) + var(--space-8)); }
 .ak-card__select { position: absolute; inset-block-start: var(--space-inset-sm); inset-inline-end: var(--space-inset-sm); }
@@ -20,7 +20,7 @@
 .ak-list__item { display: flex; align-items: center; gap: var(--space-inline-md); min-block-size: var(--density-row-height); padding: var(--space-inset-sm) var(--density-inset); }
 .ak-list__item + .ak-list__item { border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
 .ak-list__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); flex: 1; min-inline-size: 0; }
-.ak-list__text > * { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; } /* round 1 (D-10, DD-01/DD-11): list text wraps; nothing is cut off */
+.ak-list__text > * { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; } /* list text wraps; nothing is cut off */
 .ak-list__text > :last-child:not(:first-child) { color: var(--color-text-secondary); }
 .ak-list__meta { color: var(--color-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ak-list__item:has(> a.ak-list__text):is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }

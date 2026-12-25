@@ -17,6 +17,12 @@
     - textbox "ملاحظة (اختياري)"
     - button "إلغاء"
     - button "إضافة العضو"
+  - alertdialog "حذف المسودة؟":
+    - heading "حذف المسودة؟" [level=2]
+    - paragraph: ستُحذف المسودة وملفاتها الثلاثة نهائيًا.
+    - alert: لم تُحذف المسودة لأن الاتصال انقطع. حاول مرة أخرى.
+    - button "إعادة المحاولة"
+    - button "الاحتفاظ بالمسودة"
 - region "English":
   - paragraph: Dialog
   - alertdialog "Cancel request REQ-2026-004812?":
@@ -36,3 +42,9 @@
     - textbox "Note (optional)"
     - button "Cancel"
     - button "Add member"
+  - alertdialog "Delete the draft?":
+    - heading "Delete the draft?" [level=2]
+    - paragraph: The draft and its 3 files are deleted for good.
+    - alert: The draft was not deleted because the connection dropped. Try again.
+    - button "Try again"
+    - button "Keep draft"

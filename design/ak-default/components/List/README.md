@@ -23,7 +23,7 @@ Vertical rows for people, messages or records with one primary line and one seco
 | State | Behaviour |
 | --- | --- |
 | hover | bg-hover on linked rows. |
-| long text | Wraps onto more lines (names, emails and ids break anywhere); nothing is cut off (decision D-10 round 1: wrap, not ellipsis). |
+| long text | Wraps onto more lines (names, emails and ids break anywhere); nothing is cut off (they wrap; no ellipsis). |
 
 **Accessibility** — Role: list Keyboard: Tab to each link and action. Screen reader: List with item count.
 
@@ -32,4 +32,4 @@ Vertical rows for people, messages or records with one primary line and one seco
 **Do:** Relative times with exact time on hover/focus.  
 **Don't:** More than one inline action per row.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-action-primary-bg`, `--color-bg-hover`, `--color-bg-overlay`, `--color-bg-surface`, `--color-border-default`, `--color-border-overlay`, `--color-border-subtle`, `--color-text-muted`, `--color-text-secondary`, `--density-inset`, `--density-row-height`, `--elevation-overlay`, `--radius-card`, `--size-popover`, `--space-2`, `--space-4`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-sm`, `--z-popover`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-action-primary-bg`, `--color-bg-hover`, `--color-bg-overlay`, `--color-bg-surface`, `--color-border-default`, `--color-border-overlay`, `--color-border-subtle`, `--color-text-muted`, `--color-text-secondary`, `--density-inset`, `--density-row-height`, `--elevation-overlay`, `--radius-card`, `--size-popover`, `--space-16`, `--space-2`, `--space-4`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-sm`, `--z-popover`
