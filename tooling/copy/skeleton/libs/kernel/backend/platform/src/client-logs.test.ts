@@ -221,10 +221,16 @@ test('one address that uses its full share for ten minutes takes nothing from an
 });
 
 test('the largest batch that a client may send is accepted, however it writes its numbers', async () => {
-  const short = fullBatch().replaceAll('"at":1000', '"at":8e12,"ms":3e6,"value":1e-6');
-  const padded = short.slice(0, -1) + ' '.repeat(CLIENT_BODY_LIMIT - short.length) + '}';
-  assert.equal(padded.length, CLIENT_BODY_LIMIT);
-  assert.deepEqual((await post([{ body: padded, at: 0 }, { body: padded, at: 60_000 }])).statuses, [204, 204]);
+  const short = fullBatch().replaceAll('"at":1000', '"at":8e12,"ms":3e6,"value":1e-6,"count":1e5');
+  // The 100 steps share the room that is left, so that every character of the body counts.
+  let room = CLIENT_BODY_LIMIT - short.length - 100 * ' x'.length;
+  const body = short.replaceAll('click SegmentedControl', () => {
+    const more = Math.min(room, 39);
+    room -= more;
+    return `click SegmentedControl x${'x'.repeat(more)}`;
+  });
+  assert.equal(body.length, CLIENT_BODY_LIMIT);
+  assert.deepEqual((await post([{ body, at: 0 }, { body, at: 60_000 }])).statuses, [204, 204]);
 });
 
 test('a batch refused for everybody costs its address nothing', async () => {
