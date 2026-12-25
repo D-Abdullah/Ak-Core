@@ -34,9 +34,12 @@ import { join, dirname } from 'node:path';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { MEDIA_QUERY_SOURCE } from '../source/media-grammar.ts';
-import { serve } from './card-page.ts';
+import { cardPath, serve } from './card-page.ts';
 import { faceId, fontsUsed, readFonts } from './gate-fonts.ts';
 import { amountOf, byPlace, fewer, keyOf, valid, worse, type Known } from './gate-known.ts';
+import { contrastReport } from './gate-contrast.ts';
+import { isTemplate, LIMITS, pageSpeed, PROFILE, speedReport } from './gate-speed.ts';
+import { loadSteady } from './gate-load.ts';
 import { merge, split, startParts, treeHash, type Finding, type Part, type Unit } from './gate-parts.ts';
 
 const require = createRequire(import.meta.url);
@@ -131,7 +134,7 @@ const partial = [PART && `part ${PART.part} of ${PART.of}`, ONLY.length > 0 && `
 // Joins the parts, writes the result and ends the process. A run that cannot be joined has no result: it neither writes one nor leaves the exit code of a good run
 function finish(parts: Part[], also: string[] = []): never {
   const plan = PART ? [PLAN[PART.part - 1]] : PLAN, units = PART ? plan[0] : UNITS;
-  const { problems, counts, findings, used, tools } = merge({ ...WANT, units }, plan, PART ? parts.map((p) => ({ ...p, part: 1, of: 1 })) : parts); problems.unshift(...also);
+  const { problems, counts, findings, used, speed, tools } = merge({ ...WANT, units }, plan, PART ? parts.map((p) => ({ ...p, part: 1, of: 1 })) : parts); problems.unshift(...also);
   if (treeHash(ROOT, UPDATE ? ['qa/aria'] : []) !== WANT.tree) problems.push('the files of the design system changed during the run');
   if (problems.length) usage(`no result, the parts are not one complete run:\n  ${problems.join('\n  ')}`);
   // an accepted entry that matched nothing in a full run is stale: it must be removed, not kept as a blanket exception (round 1, P2-01). Only the joined run can know it
@@ -146,9 +149,14 @@ function finish(parts: Part[], also: string[] = []): never {
   const done = units.filter((u) => u !== MATRIX).length;
   mkdirSync(RESULTS, { recursive: true });
   if (!partial.length) put(SECONDS, JSON.stringify(Object.fromEntries(parts.flatMap((p) => p.done.map((u) => [u.page, u.seconds])))));
-  put(join(RESULTS, partial.length ? 'partial.json' : 'latest.json'), JSON.stringify({ ...(partial.length ? { partial } : {}), tools, fonts: NO_FONTS || SHIPPED, pages: done, modes: MODES, densities: DENSITIES, counts, findings, open }, null, 1));
+  put(join(RESULTS, partial.length ? 'partial.json' : 'latest.json'), JSON.stringify({ ...(partial.length ? { partial } : {}), tools, fonts: NO_FONTS || SHIPPED, pages: done, modes: MODES, densities: DENSITIES, counts, ...(Object.keys(speed).length ? { speed } : {}), findings, open }, null, 1));
+  if (!partial.length) put(join(RESULTS, 'contrast-apca.md'), contrastReport()); // APCA values of the colour pairs: information, never a finding
+  // the report is written only when the run measured every template, so it never holds a part of them
+  const templates = CARDS.filter(isTemplate).sort(); if (templates.length && templates.every((c) => speed[c])) put(join(RESULTS, 'page-speed.md'), speedReport(templates.map((c) => [c, speed[c]])));
   console.log(`\n${done} pages · ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' · ')}`);
   console.log(`FONTS: ${NO_FONTS || SHIPPED.join(', ')}`);
+  console.log(`RELOADS after a network change: ${counts[AGAIN] ?? 0}`);
+  for (const [c, s] of Object.entries(speed)) console.log(`PAGE SPEED ${c}: LCP ${s.lcp} ms, CLS ${s.cls}`);
   if (partial.length) console.log(`PARTIAL RUN, not the gate: ${partial.join('; ')}`);
   const by: Record<string, number> = {}; for (const f of findings) by[`${f.check}/${f.rule}`] = (by[`${f.check}/${f.rule}`] ?? 0) + 1;
   if (open.length) { const mine = KNOWN.filter((k) => Object.keys(k.places).some((p) => met.has(place(k, p)))); console.log(`OPEN LIST (qa/known-findings.json): ${open.length} known finding(s) in ${mine.length} entries, to be repaired before the release`);
@@ -591,6 +599,8 @@ if (!PART && JOBS > 1) { // this process only starts the parts and joins them
 }
 const browser = await chromium.launch();
 const { port } = await serve('127.0.0.1', 0), ORIGIN = `http://127.0.0.1:${port}`, outsideUrl = (u: URL) => /^(https?|wss?):$/.test(u.protocol) && u.origin !== ORIGIN;
+const AGAIN = 'pages loaded again after a network change';
+const again = (reloads: number) => { if (reloads) bump(AGAIN, reloads); };
 const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}, density = 'default', raw = false, dir = 'ltr', first = '') => {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...opts });
   const pg = await ctx.newPage(), where = { page: c, mode: opts.forcedColors ? 'forced-colors' : `${mode} ${width}px`, density, dir }, url = `${ORIGIN}/components/${c}/preview.html`;
@@ -602,7 +612,9 @@ const open = async (c: string, mode: string, width: number, opts: Record<string,
   pg.on('requestfailed', (r: any) => { const why = r.failure()?.errorText ?? ''; if (!outside(r.url()) && why !== 'net::ERR_ABORTED') once('failed-request', `${r.url()} ${why}`); });
   pg.on('response', (r: any) => { if (r.status() >= 400) once('failed-request', `${r.url()} status ${r.status()}`); });
   await ctx.route(outsideUrl, (r: any) => r.abort()); await ctx.route(url, (r: any) => (r.request().isNavigationRequest() ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: page(c, mode, density, dir, first) }) : r.continue()));
-  await pg.goto(url, { waitUntil: 'load' }); if (!raw) await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600);
+  // a load dropped by a network change is repeated, and what it reported is taken back
+  const mark = now.findings.length;
+  again(await loadSteady(pg, async () => { await pg.goto(url, { waitUntil: 'load' }); if (!raw) await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600); }, () => { now.findings.length = mark; }));
   return { pg, ctx };
 };
 // Stable paint (D-10 round-4 review fixes, DT4-07): a screenshot counts only when two consecutive captures are equal (each capture renders a
@@ -732,7 +744,7 @@ const frozen = async (c: string, d: string, dir: string) => { const tag = `@320-
 
 const MINE = PLAN[PART ? PART.part - 1 : 0];
 if (MINE.includes(MATRIX)) { const end = begin(MATRIX); for (const width of [1280, 390]) { const ctx = await browser.newContext({ viewport: { width, height: 900 } }); const pg = await ctx.newPage();
-  await pg.route(`${ORIGIN}/`, (r: any) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head>${HEAD}</head><body></body></html>` })); await pg.goto(`${ORIGIN}/`, { waitUntil: 'load' }); const r = await pg.evaluate(DENSITY_CASES); bump('density cases', r.n);
+  await pg.route(`${ORIGIN}/`, (r: any) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head>${HEAD}</head><body></body></html>` })); again(await loadSteady(pg, async () => { await pg.goto(`${ORIGIN}/`, { waitUntil: 'load' }); })); const r = await pg.evaluate(DENSITY_CASES); bump('density cases', r.n);
   for (const b of r.bad) add({ check: 'density', rule: 'density-platform', page: MATRIX, mode: `${width}px`, detail: b }); await ctx.close(); }
   for (const p of FONTS.problems) add({ check: 'fonts', rule: p.rule, page: '(fonts)', mode: 'files', detail: p.detail }); bump('shipped font faces', FONTS.faces.length); end(); }
 for (const c of MINE.filter((u) => u !== MATRIX)) { const end = begin(c); let grids = 0;
@@ -790,6 +802,9 @@ for (const c of MINE.filter((u) => u !== MATRIX)) { const end = begin(c); let gr
     { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'text-spacing', rule: 'text-spacing-clipped', page: c, mode: '1280px', detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); }
     { const k = await pg.evaluate(CONTAIN); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'text-spacing-escapes' : 'text-spacing-text-clipped', page: c, mode: '1280px', detail: b }); }
     await ctx.close(); }
+  if (isTemplate(c)) { const speed = await pageSpeed(browser, ['ar', 'en'].map((lang) => `${ORIGIN}${cardPath(c, lang, 'light')}`)); now!.speed = speed; bump('templates measured for page speed');
+    if (!speed.lcp || speed.lcp > LIMITS.lcp) add({ check: 'speed', rule: 'page-slow-paint', page: c, mode: `${PROFILE.width}px`, detail: speed.lcp ? `LCP ${speed.lcp} ms on a slow phone (limit ${LIMITS.lcp})` : 'no largest contentful paint was seen' });
+    if (speed.cls > LIMITS.cls) add({ check: 'speed', rule: 'page-layout-shift', page: c, mode: `${PROFILE.width}px`, detail: `CLS ${speed.cls} on a slow phone (limit ${LIMITS.cls})` }); }
   end(); if (!CHILD) process.stdout.write('.');
 }
 const tools = { axe: axeId, chromium: browser.version(), playwright: require('playwright/package.json').version };

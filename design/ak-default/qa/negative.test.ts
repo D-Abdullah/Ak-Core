@@ -15,6 +15,8 @@ import { merge, split, type Part } from './gate-parts.ts';
 import { entriesOf } from './gate-known.ts';
 import { releaseProblem } from './gate-release.ts';
 import { approvalRecordProblems } from '../source/check-approval.ts';
+import { contrastReport, contrastRows, lcOf } from './gate-contrast.ts';
+import { loadSteady, NETWORK_CHANGED } from './gate-load.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const opt = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? undefined : process.argv[i + 1]; };
@@ -23,7 +25,7 @@ if (!Number.isInteger(JOBS) || JOBS < 1) { console.error('negative.test.ts: --jo
 type Found = { rule: string; page: string; mode: string; detail: string; density?: string; dir?: string; width?: number };
 type Setup = (d: string) => void | Promise<void>;
 // check: a case without a browser; it returns what is wrong, or nothing
-type Check = { id: string; what: string; check: () => string };
+type Check = { id: string; what: string; check: () => string | Promise<string> };
 // change: a case that builds a changed source and reads what the build says
 type Build = { id: string; what: string; change: Setup; old?: 'reports'; expect: 'clean' | RegExp[] };
 type Case = { id: string; what: string; args: string; setup: Setup; env?: (d: string) => Record<string, string>; old?: 'reports' | RegExp; after?: (d: string, stdout: string) => string; expect: 'clean' | { stop: RegExp } | { finding: (f: Found) => boolean } | { each: ((f: Found) => boolean)[] } };
@@ -161,6 +163,9 @@ const CASES: Case[] = [
   { id: 'DS-248', what: 'an accepted contrast entry with a wildcard beside the reviewed text', args: '--only ColorRoles --modes light --densities default', setup: (d) => { const f = join(d, 'qa', 'accepted.json'); writeFileSync(f, JSON.stringify([...JSON.parse(readFileSync(f, 'utf8')), { rule: 'color-contrast', page: 'ColorRoles', mode: 'light', maxNodes: 1, detail: '^(?:1 node\\(s\\): \\.t3 "x" \\[not a control\\] #5f5a55 on #fefcfb|.*)$', reason: 'negative test' }])); }, expect: { stop: /every special sign escaped/ } },
   { id: 'DS-249', what: 'frozen cells that say sticky but have no inset, so they scroll away', args: '--only DataGrid --modes light --densities default', setup: bundle('.ak-grid :is(th, td) { inset-inline: auto !important; }'), expect: rule('frozen-column-not-measured', /no cell beside a frozen column|scrolls, but no cell/) },
   { id: 'DS-251', what: 'a white icon on white with a black stroke of no width', args: D, setup: card('<div class="fx-row"><button type="button" class="fx" aria-label="Open"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z" fill="#fff" stroke="#000" stroke-width="0"/></svg></button></div>', PLAIN), expect: rule('hover-contrast', /^Open \(icon\) 1\./) },
+  // page speed: the faults run only on the pages that the measurement opens (their address names a language), so the other checks of the card are not slowed
+  { id: 'SPD-1', what: 'a page template that paints late on a slow phone', args: '--only TemplateDocument --modes light --densities default', setup: (d) => edit(join(d, 'components', 'TemplateDocument', 'preview.html'), '</head>', "<script>if (location.search.includes('lang=')) { const t = Date.now(); while (Date.now() - t < 3000); }</script></head>"), expect: rule('page-slow-paint', /^LCP \d+ ms/) },
+  { id: 'SPD-2', what: 'a page template whose content moves after it is shown', args: '--only TemplateDocument --modes light --densities default', setup: tail('TemplateDocument', "<script>if (location.search.includes('lang=')) addEventListener('load', () => setTimeout(() => { const d = document.createElement('div'); d.style.blockSize = '300px'; document.body.prepend(d); }, 300));</script>"), expect: rule('page-layout-shift', /^CLS (0\.[1-9]|[1-9])/) },
 ];
 
 // ── The parts of the gate (2.0, T0.6; F3). Two good parts of a run of two units, and what the merge says after one thing in them is broken
@@ -269,6 +274,18 @@ const CHECKS: (Case | Check)[] = [
     return got.join(' | '); } finally { rmSync(d, { recursive: true, force: true }); } } },
   { id: 'IMG-1', what: 'a local image that cannot be read (wave 0 review, D2)', args: D, setup: all(card('<img src="/broken.png" alt="Plan" width="200" height="100">'), (d) => writeFileSync(join(d, 'broken.png'), 'no picture')), expect: rule('image-unreadable', /^\/broken\.png$/) },
   { id: 'IMG-2', what: 'an image that can be read, below the first screen and loaded late', args: D, setup: card('<div style="block-size: 4000px"></div><img loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="Plan" width="40" height="40">'), expect: 'clean' },
+  { id: 'NET-2', what: 'a request for a missing file is a finding as before and no reload is made for it', args: D, setup: card('<img src="missing.png" alt="Office" width="64" height="64">'), after: wrote('partial.json', /\nRELOADS after a network change: 0\n/), expect: rule('failed-request', /missing\.png status 404/) },
+  { id: 'NET-1', what: 'a load is repeated, at most twice, for a network change and for nothing else', check: async () => {
+    // a page that fails each load with the next error of the list
+    const run = async (errors: string[]) => { let seen: (r: unknown) => void = () => {}, loads = 0, resets = 0;
+      const pg = { on: (_: string, f: typeof seen) => { seen = f; }, off: () => {} };
+      const reloads = await loadSteady(pg, async () => { const error = errors[loads++]; if (error) seen({ failure: () => ({ errorText: error }) }); }, () => { resets++; });
+      return `${reloads}/${loads}/${resets}`; };
+    const got = [await run([]), await run([NETWORK_CHANGED]), await run([NETWORK_CHANGED, NETWORK_CHANGED, NETWORK_CHANGED, NETWORK_CHANGED]), await run(['net::ERR_FAILED'])].join(' ');
+    return got === '0/1/0 1/2/1 2/3/2 0/1/0' ? '' : `reloads/loads/resets: ${got}, expected 0/1/0 1/2/1 2/3/2 0/1/0`; } },
+  { id: 'APCA-1', what: 'the contrast report holds the APCA values of every pair in every mode', check: () => { const rows = contrastRows(), text = contrastReport(rows);
+    const known = [lcOf('#000000', '#ffffff'), lcOf('#ffffff', '#000000')].join(), whole = rows.length >= 100 && rows.every((r) => Object.values(r.lc).filter(Number.isFinite).length === 4 && text.includes(`| ${r.fg} | ${r.bg} |`));
+    return known === '106,-107.9' && whole ? '' : `black on white and white on black give ${known} (expected 106,-107.9); ${rows.length} rows, ${whole ? 'all' : 'not all'} whole`; } },
   { id: 'K-13', what: 'an approval that the record of the owner does not hold', check: () => { const record = readFileSync(join(ROOT, '..', '..', 'ai', 'prep', 'DECISIONS.md'), 'utf8'), real = { version: '1.0.1', date: '2026-12-22', decision: 'PD-131' };
     const got = [approvalRecordProblems(real, record), approvalRecordProblems(real, null), approvalRecordProblems({ ...real, date: '2099-01-01', decision: 'PD-000' }, record), approvalRecordProblems({ ...real, version: '2.0.0' }, record)].map((x) => x.length);
     return got.join() === '0,0,1,1' ? '' : `problems per record: ${got.join()}, expected 0,0,1,1`; } },
@@ -438,7 +455,7 @@ const print = (c: Case | Check | Build, r?: { ok: boolean; got: string }) => { c
   console.log(`${ok ? 'PASS' : 'FAIL'} ${c.id.padEnd(7)} ${c.what}${!OLD || !ok || 'check' in c ? '' : c.old === 'reports' ? ` (the old ${'change' in c ? 'build fails here too' : 'runner gives other findings here'}, see its line)` : c.expect !== 'clean' ? ` (the old ${'change' in c ? 'build' : 'runner'} missed it)` : ''}\n         ${(r?.got ?? 'the case did not run').slice(0, 300)}`); };
 await Promise.all(Array.from({ length: Math.min(JOBS, chosen.length) }, async () => {
   for (let i = queue.shift(); i !== undefined; i = queue.shift()) { const c = chosen[i];
-    try { if ('check' in c) { const wrong = c.check(); results[i] = { ok: !wrong, got: wrong || 'as expected' }; } else results[i] = await ('change' in c ? build(c) : run(c)); } catch (e) { results[i] = { ok: false, got: String(e).slice(0, 600) }; }
+    try { if ('check' in c) { const wrong = await c.check(); results[i] = { ok: !wrong, got: wrong || 'as expected' }; } else results[i] = await ('change' in c ? build(c) : run(c)); } catch (e) { results[i] = { ok: false, got: String(e).slice(0, 600) }; }
     while (printed < chosen.length && results[printed]) print(chosen[printed], results[printed]); } }));
 while (printed < chosen.length) print(chosen[printed], results[printed]); // a case without a result is a failure
 console.log(failed || !chosen.length ? `FAILED ${failed}` : `NEGATIVE TESTS OK${OLD ? ' (old runner)' : ''}`);
