@@ -1090,7 +1090,7 @@
       "effort": "H",
       "check": "Four planted faults, one only in the browser; a fresh agent finds each from the traces",
       "done": "Standard of two pages at most, pinned stack, runbook template",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.18",
@@ -1104,7 +1104,7 @@
       "effort": "H",
       "check": "A switch, a refused migration, the race test, the load limits",
       "done": "Only what the specification does not say yet is written",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.19",
