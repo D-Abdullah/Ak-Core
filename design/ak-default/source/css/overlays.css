@@ -36,7 +36,7 @@
 .ak-toast[data-tone="info"] { --toast-accent: var(--color-feedback-info-icon); }
 @keyframes ak-toast-in { from { opacity: var(--opacity-0); transform: translateY(var(--motion-distance-enter)); } } /* a quiet product has no distance here: the toast fades in without moving */
 /* data-placement="bottom": the region stays at the lower inline end of the screen. A product that places the region itself leaves the attribute out */
-.ak-toast-region[data-placement="bottom"] { position: fixed; inset-block-end: var(--space-16); inset-inline-end: var(--space-16); box-sizing: border-box; max-block-size: calc(100% - var(--space-32)); overflow: auto; overscroll-behavior: contain; }
+.ak-toast-region[data-placement="bottom"] { position: fixed; inset-block-end: var(--space-16); inset-inline-end: var(--space-16); box-sizing: border-box; inline-size: min(var(--size-toast), 100% - var(--space-32)); max-block-size: calc(100% - var(--space-32)); overflow: auto; overscroll-behavior: contain; }
 
 /* ── A low screen: a phone on its side, or a page zoomed to 400% (320 × 256 px) ── */
 /* Header, body and footer no longer fit one above the other, so the dialog scrolls as one and no part stays pinned. The buttons share a row where they can */
