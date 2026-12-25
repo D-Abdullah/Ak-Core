@@ -30,4 +30,4 @@ One step of a multi-step request flow (details, documents, review, confirmation)
 **Do:** Name the result on the submit button.  
 **Don't:** Pre-ticked consent.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-hairline`, `--color-action-secondary-border`, `--color-text-on-accent`, `--size-dialog-md`, `--space-inline-md`, `--space-inline-sm`, `--space-inline-xl`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-hairline`, `--color-action-secondary-border`, `--color-text-on-accent`, `--size-dialog-md`, `--space-16`, `--space-inline-md`, `--space-inline-sm`, `--space-inline-xl`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`

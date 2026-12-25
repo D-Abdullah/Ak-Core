@@ -114,6 +114,9 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | TemplateDocument | APPROVED (1.0.1); 2.0.0-dev changes pending owner approval (D-07) | Web | main + region per table (caption, row/column headers) | route + standalone components | — |
 | Illustrations | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | presentational (aria-hidden); img when it tells something | inline SVG in the template | react-native-svg |
 | Preferences | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | web | form with a radio group, checkboxes and a status | reactive form; load ak-preferences.js in index.html | — (device settings) |
+| ChoiceCard | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | radiogroup / group of checkboxes | native radios or checkboxes in `<fieldset>` | Pressable role=radio or checkbox |
+| ChoiceChips | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | radiogroup / group of checkboxes | native radios or checkboxes in `<fieldset>` | Pressable role=radio or checkbox |
+| MoneyField | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | textbox + currency | native `<input inputmode=decimal>` | TextInput keyboardType=decimal-pad |
 
 ## State attributes (DS-26, DS-27)
 

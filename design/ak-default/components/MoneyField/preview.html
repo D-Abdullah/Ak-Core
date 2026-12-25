@@ -1,0 +1,114 @@
+<!-- @dsCard group="Forms" height=680 subtitle="An amount with its currency: grouped while reading, plain digits while typing, limits with a message, currency choice, read-only and calculated" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoneyField — AK Default 2.0.0-dev</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">حقل المبلغ</p>
+<div class="ak-field" data-ak-component="MoneyField" data-ak-variant="default">
+  <label class="ak-field__label label" for="moneyfield-ar-a">قيمة الدفعة</label>
+  <div class="ak-control ak-money"><input id="moneyfield-ar-a" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="1,250.00" data-ak-money data-min="10" data-max="5000" data-currency-name="وحدة من العملة النموذجية" aria-describedby="moneyfield-ar-af moneyfield-ar-ah"><span class="ak-money__currency ak-control__affix" aria-hidden="true">¤</span></div>
+  <span class="ak-sr-only" id="moneyfield-ar-af" data-ak-money-full>1,250.00 وحدة من العملة النموذجية</span>
+  <p class="ak-field__hint caption" id="moneyfield-ar-ah">بين 10 و5,000</p>
+  <p class="ak-field__error caption" hidden data-ak-money-error><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>أدخل مبلغًا بين 10 و5,000</span></p>
+</div>
+<div class="ak-field" data-ak-component="MoneyField" data-ak-variant="invalid">
+  <label class="ak-field__label label" for="moneyfield-ar-b">الدفعة الأولى</label>
+  <div class="ak-control ak-money" data-invalid><input id="moneyfield-ar-b" type="text" inputmode="decimal" dir="ltr" value="5.00" aria-invalid="true" aria-describedby="moneyfield-ar-be"><span class="ak-money__currency ak-control__affix" aria-hidden="true">¤</span></div>
+  <p class="ak-field__error caption" id="moneyfield-ar-be"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>أقل دفعة أولى 10. أدخل مبلغًا أكبر.</span></p>
+</div>
+<div class="ak-field" data-ak-component="MoneyField" data-ak-variant="currency-choice">
+  <label class="ak-field__label label" for="moneyfield-ar-c">الميزانية</label>
+  <div class="ak-control ak-money"><input id="moneyfield-ar-c" type="text" inputmode="decimal" dir="ltr" value="12,000.00" data-ak-money data-currency-name="وحدة من العملة المختارة" aria-describedby="moneyfield-ar-cf"><select class="ak-money__currency ak-money__select" aria-label="العملة"><option>XXX</option><option>XTS</option></select></div>
+  <span class="ak-sr-only" id="moneyfield-ar-cf" data-ak-money-full>12,000.00 وحدة من العملة المختارة</span>
+</div>
+<div class="ak-field" data-ak-component="MoneyField" data-ak-variant="calculated">
+  <label class="ak-field__label label" for="moneyfield-ar-d">الإجمالي المحسوب</label>
+  <div class="ak-control ak-money" data-readonly><input id="moneyfield-ar-d" type="text" dir="ltr" readonly value="1,450.00" aria-describedby="moneyfield-ar-dh"><span class="ak-money__currency ak-control__affix" aria-hidden="true">¤</span></div>
+  <p class="ak-field__hint caption" id="moneyfield-ar-dh">يُحسب من الدفعة والخدمات الإضافية</p>
+</div>
+<script>
+/* Money field behaviour. While the field has focus it holds plain digits; on leaving it the amount is grouped with two decimals.
+   Arabic-Indic (٠–٩) and Persian (۰–۹) digits, typed or pasted, become 0–9, ٫ becomes the decimal point and group marks are dropped.
+   An amount outside data-min or data-max marks the field and shows its message. It does not round, convert currencies or store anything. */
+document.querySelectorAll('input[data-ak-money]:not([data-ready])').forEach(function (input) {
+  input.setAttribute('data-ready', '');
+  var field = input.closest('.ak-field'), full = field.querySelector('[data-ak-money-full]'), error = field.querySelector('[data-ak-money-error]'), box = input.closest('.ak-control');
+  var plain = function (s) { return String(s).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+    .replace(/٫/g, '.').replace(/[^0-9.]/g, ''); };
+  var amount = function () { var t = plain(input.value); return /^\d+(\.\d*)?$|^\.\d+$/.test(t) ? Number(t) : NaN; };
+  // Without the grouping the caret would jump to the end; the whole amount is selected instead, so typing replaces it.
+  input.addEventListener('focus', function () { var v = plain(input.value); if (v !== input.value) { input.value = v; input.select(); } });
+  input.addEventListener('input', function () { var clean = plain(input.value); if (clean !== input.value) input.value = clean; });
+  input.addEventListener('blur', function () {
+    var empty = !plain(input.value), n = amount();
+    var bad = !empty && (isNaN(n) || (input.dataset.min !== undefined && n < Number(input.dataset.min)) || (input.dataset.max !== undefined && n > Number(input.dataset.max)));
+    if (!isNaN(n)) input.value = n.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (full) full.textContent = empty || isNaN(n) ? '' : input.value + ' ' + input.dataset.currencyName;
+    if (!error) return;
+    error.hidden = !bad; box.toggleAttribute('data-invalid', bad);
+    if (bad) { input.setAttribute('aria-invalid', 'true'); error.id = input.id + '-error'; input.setAttribute('aria-errormessage', error.id); }
+    else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-errormessage'); }
+  });
+});
+</script>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Money field</p>
+<div class="ak-field" data-ak-component="MoneyField" data-ak-variant="default">
+  <label class="ak-field__label label" for="moneyfield-en-a">Payment amount</label>
+  <div class="ak-control ak-money"><input id="moneyfield-en-a" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="1,250.00" data-ak-money data-min="10" data-max="5000" data-currency-name="sample currency units" aria-describedby="moneyfield-en-af moneyfield-en-ah"><span class="ak-money__currency ak-control__affix" aria-hidden="true">¤</span></div>
+  <span class="ak-sr-only" id="moneyfield-en-af" data-ak-money-full>1,250.00 sample currency units</span>
+  <p class="ak-field__hint caption" id="moneyfield-en-ah">Between 10 and 5,000</p>
+  <p class="ak-field__error caption" hidden data-ak-money-error><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>Enter an amount between 10 and 5,000</span></p>
+</div>
+<div class="ak-field" data-ak-component="MoneyField" data-ak-variant="invalid">
+  <label class="ak-field__label label" for="moneyfield-en-b">First payment</label>
+  <div class="ak-control ak-money" data-invalid><input id="moneyfield-en-b" type="text" inputmode="decimal" dir="ltr" value="5.00" aria-invalid="true" aria-describedby="moneyfield-en-be"><span class="ak-money__currency ak-control__affix" aria-hidden="true">¤</span></div>
+  <p class="ak-field__error caption" id="moneyfield-en-be"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>The smallest first payment is 10. Enter a larger amount.</span></p>
+</div>
+<div class="ak-field" data-ak-component="MoneyField" data-ak-variant="currency-choice">
+  <label class="ak-field__label label" for="moneyfield-en-c">Budget</label>
+  <div class="ak-control ak-money"><input id="moneyfield-en-c" type="text" inputmode="decimal" dir="ltr" value="12,000.00" data-ak-money data-currency-name="units of the chosen currency" aria-describedby="moneyfield-en-cf"><select class="ak-money__currency ak-money__select" aria-label="Currency"><option>XXX</option><option>XTS</option></select></div>
+  <span class="ak-sr-only" id="moneyfield-en-cf" data-ak-money-full>12,000.00 units of the chosen currency</span>
+</div>
+<div class="ak-field" data-ak-component="MoneyField" data-ak-variant="calculated">
+  <label class="ak-field__label label" for="moneyfield-en-d">Calculated total</label>
+  <div class="ak-control ak-money" data-readonly><input id="moneyfield-en-d" type="text" dir="ltr" readonly value="1,450.00" aria-describedby="moneyfield-en-dh"><span class="ak-money__currency ak-control__affix" aria-hidden="true">¤</span></div>
+  <p class="ak-field__hint caption" id="moneyfield-en-dh">Calculated from the payment and the extra services</p>
+</div>
+<script>
+/* Money field behaviour. While the field has focus it holds plain digits; on leaving it the amount is grouped with two decimals.
+   Arabic-Indic (٠–٩) and Persian (۰–۹) digits, typed or pasted, become 0–9, ٫ becomes the decimal point and group marks are dropped.
+   An amount outside data-min or data-max marks the field and shows its message. It does not round, convert currencies or store anything. */
+document.querySelectorAll('input[data-ak-money]:not([data-ready])').forEach(function (input) {
+  input.setAttribute('data-ready', '');
+  var field = input.closest('.ak-field'), full = field.querySelector('[data-ak-money-full]'), error = field.querySelector('[data-ak-money-error]'), box = input.closest('.ak-control');
+  var plain = function (s) { return String(s).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+    .replace(/٫/g, '.').replace(/[^0-9.]/g, ''); };
+  var amount = function () { var t = plain(input.value); return /^\d+(\.\d*)?$|^\.\d+$/.test(t) ? Number(t) : NaN; };
+  // Without the grouping the caret would jump to the end; the whole amount is selected instead, so typing replaces it.
+  input.addEventListener('focus', function () { var v = plain(input.value); if (v !== input.value) { input.value = v; input.select(); } });
+  input.addEventListener('input', function () { var clean = plain(input.value); if (clean !== input.value) input.value = clean; });
+  input.addEventListener('blur', function () {
+    var empty = !plain(input.value), n = amount();
+    var bad = !empty && (isNaN(n) || (input.dataset.min !== undefined && n < Number(input.dataset.min)) || (input.dataset.max !== undefined && n > Number(input.dataset.max)));
+    if (!isNaN(n)) input.value = n.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (full) full.textContent = empty || isNaN(n) ? '' : input.value + ' ' + input.dataset.currencyName;
+    if (!error) return;
+    error.hidden = !bad; box.toggleAttribute('data-invalid', bad);
+    if (bad) { input.setAttribute('aria-invalid', 'true'); error.id = input.id + '-error'; input.setAttribute('aria-errormessage', error.id); }
+    else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-errormessage'); }
+  });
+});
+</script>
+</section>
+</div>
+
+</body>
+</html>

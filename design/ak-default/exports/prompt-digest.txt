@@ -247,3 +247,6 @@ Motion: `--motion-duration-exit` var(--duration-fast) · `--motion-duration-feed
 - TemplateDocument — APPROVED (1.0.1; 2.0.0-dev pending owner approval) — Web
 - Illustrations — IMPLEMENTED — all
 - Preferences — IMPLEMENTED — web
+- ChoiceCard — IMPLEMENTED — all
+- ChoiceChips — IMPLEMENTED — all
+- MoneyField — IMPLEMENTED — all
