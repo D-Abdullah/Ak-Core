@@ -99,7 +99,7 @@
    }
   ]
  },
- "unusedProductScaleTokens": 139,
+ "unusedProductScaleTokens": 134,
  "unusedTokens": [
   {
    "name": "blur-md",
@@ -228,22 +228,6 @@
   {
    "name": "container-wide",
    "reason": "page grid for product layouts"
-  },
-  {
-   "name": "duration-deliberate",
-   "reason": "motion primitives; semantic motion tokens alias them"
-  },
-  {
-   "name": "duration-instant",
-   "reason": "motion primitives; semantic motion tokens alias them"
-  },
-  {
-   "name": "duration-page",
-   "reason": "motion primitives; semantic motion tokens alias them"
-  },
-  {
-   "name": "easing-emphasized",
-   "reason": "motion primitives; semantic motion tokens alias them"
   },
   {
    "name": "elevation-0",
@@ -624,10 +608,6 @@
   {
    "name": "size-control-default",
    "reason": "product-facing value (media dimming, control heights per density)"
-  },
-  {
-   "name": "space-0",
-   "reason": "scale step offered to product code"
   },
   {
    "name": "space-section-lg",

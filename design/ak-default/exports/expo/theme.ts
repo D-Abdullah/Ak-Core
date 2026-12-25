@@ -2,7 +2,7 @@
 // Same token names as the web (camelCased paths). Resolved values per mode; springs for Reanimated withSpring().
 // Display sizes are scaled ×0.6 for phone screens (APP never uses Web fluid sizes). Font family keys map to loaded font names in the app.
 // exports/token-map.csv names the key of every token exported here (ts_key; [mode] / [density] = the active one); tokens without a ts_key are web-only.
-// A key such as type.bodyMd names the whole style. Values without a row of their own: fontFamiliesAr.* = the first Arabic face of the stack font.<name> (mono keeps its Latin face); springs.*.overshootClamping = always true: the springs do not overshoot; borderWidth.control = the light and dark value of borderWidthControl[mode].
+// A key such as type.bodyMd names the whole style. Values without a row of their own: fontFamiliesAr.* = the first Arabic face of the stack font.<name> (mono keeps its Latin face); springs.*.overshootClamping = always true: the springs do not overshoot; motion.*.* = the motion-* tokens at that motion level; duration and distance hold the values of standard; borderWidth.control = the light and dark value of borderWidthControl[mode].
 export const modes = ["light","dark","hc","hc-dark"] as const;
 export type Mode = (typeof modes)[number];
 export const colors = {
@@ -732,12 +732,57 @@ export const duration = {
  "slow": 320,
  "deliberate": 480,
  "page": 600,
- "enter": 200,
  "exit": 120,
  "feedback": 120,
- "overlay": 320,
  "stagger": 40,
- "loop": 900
+ "loop": 900,
+ "enter": 200,
+ "overlay": 320,
+ "route": 320,
+ "reveal": 320,
+ "signature": 480
+} as const;
+/** How far something moves when it enters, at the motion level standard. */
+export const distance = {
+ "enter": 8,
+ "overlay": 8,
+ "reveal": 8
+} as const;
+/** The tokens that depend on the motion level: motion.standard is the default of APP, motion.quiet is for calm products. The level expressive is for marketing pages on the Web only.
+ * An easing holds the four numbers for Easing.bezier(). When the system asks for reduced motion, use 0 for every distance and duration here and keep duration.feedback for short fades. */
+export const motion = {
+ "quiet": {
+  "durationEnter": 120,
+  "durationOverlay": 200,
+  "durationRoute": 120,
+  "durationReveal": 0,
+  "durationSignature": 0,
+  "distanceEnter": 0,
+  "distanceOverlay": 8,
+  "distanceReveal": 0,
+  "easingSignature": [
+   0.2,
+   0,
+   0,
+   1
+  ]
+ },
+ "standard": {
+  "durationEnter": 200,
+  "durationOverlay": 320,
+  "durationRoute": 320,
+  "durationReveal": 320,
+  "durationSignature": 480,
+  "distanceEnter": 8,
+  "distanceOverlay": 8,
+  "distanceReveal": 8,
+  "easingSignature": [
+   0.3,
+   0,
+   0,
+   1
+  ]
+ }
 } as const;
 export const springs = {
  "gentle": {

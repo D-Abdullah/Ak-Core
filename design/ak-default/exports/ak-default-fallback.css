@@ -894,21 +894,28 @@
   --duration-slow: 320ms;
   --duration-deliberate: 480ms;
   --duration-page: 600ms;
-  --motion-duration-enter: var(--duration-base);
   --motion-duration-exit: var(--duration-fast);
   --motion-duration-feedback: var(--duration-fast);
-  --motion-duration-overlay: var(--duration-slow);
   --motion-stagger: 40ms;
   --duration-loop: 900ms;
+  --motion-duration-enter: var(--duration-base);
+  --motion-duration-overlay: var(--duration-slow);
+  --motion-duration-route: var(--duration-slow);
+  --motion-duration-reveal: var(--duration-slow);
+  --motion-duration-signature: var(--duration-deliberate);
   --duration-spring-gentle: 709ms;
   --duration-spring-standard: 474ms;
   --duration-spring-snappy: 349ms;
+  --motion-distance-enter: var(--space-8);
+  --motion-distance-overlay: var(--space-8);
+  --motion-distance-reveal: var(--space-8);
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-decelerate: cubic-bezier(0.22, 1, 0.36, 1);
   --easing-accelerate: cubic-bezier(0.4, 0, 1, 1);
   --easing-emphasized: cubic-bezier(0.3, 0, 0, 1);
   --motion-easing-enter: var(--easing-decelerate);
   --motion-easing-exit: var(--easing-accelerate);
+  --motion-easing-signature: var(--easing-emphasized);
   --easing-spring-gentle: linear(0, 0.107 6%, 0.304 12%, 0.552 20%, 0.764 30%, 0.899 42%, 0.965 56%, 0.990 72%, 1);
   --easing-spring-standard: linear(0, 0.107 6%, 0.304 12%, 0.551 20%, 0.764 30%, 0.899 42%, 0.965 56%, 0.990 72%, 1);
   --easing-spring-snappy: linear(0, 0.107 6%, 0.304 12%, 0.551 20%, 0.764 30%, 0.899 42%, 0.965 56%, 0.990 72%, 1);
@@ -1509,10 +1516,15 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 .ak-rule { border: 0; border-block-start: var(--border-width-hairline) solid var(--color-border-default); margin: 0; }
 .ak-marker { font-family: var(--font-text); font-variant-numeric: tabular-nums; color: var(--color-signature-text); }
 /* ── user preferences ── */
+/* motion level: the nearest data-ak-motion decides; Admin is always quiet, APP never expressive; reduced motion wins over all of them */
+:where(:root) { --ak-motion-in: ak-rise; }
+:where([data-ak-motion="standard"]) { --motion-duration-enter: var(--duration-base); --motion-duration-overlay: var(--duration-slow); --motion-duration-route: var(--duration-slow); --motion-duration-reveal: var(--duration-slow); --motion-duration-signature: var(--duration-deliberate); --motion-distance-enter: var(--space-8); --motion-distance-overlay: var(--space-8); --motion-distance-reveal: var(--space-8); --motion-easing-signature: var(--easing-emphasized); --ak-motion-in: ak-rise; }
+:where([data-ak-motion="expressive"]) { --motion-duration-enter: var(--duration-base); --motion-duration-overlay: var(--duration-slow); --motion-duration-route: var(--duration-page); --motion-duration-reveal: var(--duration-deliberate); --motion-duration-signature: var(--duration-page); --motion-distance-enter: var(--space-8); --motion-distance-overlay: var(--space-8); --motion-distance-reveal: var(--space-24); --motion-easing-signature: var(--easing-emphasized); --ak-motion-in: ak-rise; }
+:where([data-ak-platform="app"][data-ak-motion="expressive"], [data-ak-platform="app"] [data-ak-motion="expressive"]) { --motion-duration-enter: var(--duration-base); --motion-duration-overlay: var(--duration-slow); --motion-duration-route: var(--duration-slow); --motion-duration-reveal: var(--duration-slow); --motion-duration-signature: var(--duration-deliberate); --motion-distance-enter: var(--space-8); --motion-distance-overlay: var(--space-8); --motion-distance-reveal: var(--space-8); --motion-easing-signature: var(--easing-emphasized); }
+:where([data-ak-motion="quiet"], [data-ak-platform="admin"], [data-ak-platform="admin"] [data-ak-motion]) { --motion-duration-enter: var(--duration-fast); --motion-duration-overlay: var(--duration-base); --motion-duration-route: var(--duration-fast); --motion-duration-reveal: var(--duration-instant); --motion-duration-signature: var(--duration-instant); --motion-distance-enter: var(--space-0); --motion-distance-overlay: var(--space-8); --motion-distance-reveal: var(--space-0); --motion-easing-signature: var(--easing-standard); --ak-motion-in: none; }
+/* !important: also over a brand and over a value that a product sets on one of these elements */
 @media (prefers-reduced-motion: reduce) {
-  :root { --duration-base: 0ms; --duration-slow: 0ms; --duration-deliberate: 0ms; --duration-page: 0ms;
-    --motion-duration-enter: 0ms; --motion-duration-overlay: 0ms; --motion-duration-exit: 0ms; --motion-stagger: 0ms;
-    --duration-spring-gentle: 0ms; --duration-spring-standard: 0ms; --duration-spring-snappy: 0ms; }
+  :root, [data-ak-motion], [data-ak-platform], [data-ak-brand] { --duration-base: 0ms !important; --duration-slow: 0ms !important; --duration-deliberate: 0ms !important; --duration-page: 0ms !important; --motion-duration-exit: 0ms !important; --motion-stagger: 0ms !important; --motion-duration-enter: 0ms !important; --motion-duration-overlay: 0ms !important; --motion-duration-route: 0ms !important; --motion-duration-reveal: 0ms !important; --motion-duration-signature: 0ms !important; --motion-distance-enter: 0px !important; --motion-distance-overlay: 0px !important; --motion-distance-reveal: 0px !important; --duration-spring-gentle: 0ms !important; --duration-spring-standard: 0ms !important; --duration-spring-snappy: 0ms !important; --ak-motion-in: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
 @media (forced-colors: active) {

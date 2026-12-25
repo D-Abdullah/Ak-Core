@@ -1,4 +1,4 @@
-<!-- @dsCard group="Marketing" height=351 subtitle="Overline in signature color, heading, one-sentence lead, optional link; start-aligned by default" -->
+<!-- @dsCard group="Marketing" height=1650 subtitle="Overline in signature color, heading, one-sentence lead, optional link; start-aligned by default; the three motion levels side by side, with a replay button" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,7 +7,7 @@
 <title>SectionHeader — AK Default 1.0.1</title>
 </head>
 <body class="pv">
-<div class="pv-dirs">
+<div class="pv-dirs pv-dirs--stack">
 <section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
 <p class="pv-title overline">رأس القسم</p>
 <header class="ak-sechead" data-ak-component="SectionHeader" data-ak-variant="start">
@@ -16,6 +16,49 @@
   <p class="ak-sechead__lead body-lg">الطلبات والملفات والقرارات تبقى معًا، فلا يبحث أحد في البريد.</p>
   <a class="ak-link body-md" data-standalone href="#">عرض كل المشاريع</a>
 </header>
+<hr class="ak-divider">
+<div class="ak-stack" data-ak-component="SectionHeader" data-ak-variant="motion">
+  <div class="ak-sechead">
+    <h3 class="heading-md">ثلاثة مستويات للحركة</h3>
+    <p class="ak-sechead__lead body-md">يدخل القسم ثم تتبعه عناصره. وإذا كان جهازك يطلب تقليل الحركة، يظهر كل شيء في مكانه فورًا.</p>
+  </div>
+  <div><button type="button" class="ak-btn" data-variant="secondary" data-replay>إعادة العرض</button></div>
+  <div class="ak-card-grid" data-stage>
+  <div class="pv-stack" data-ak-motion="quiet">
+    <p class="label">هادئ: للوحات الإدارة</p>
+    <div class="ak-sechead ak-reveal" data-ak-play="load">
+      <h4 class="heading-md">هذا الأسبوع في مشروع أطلس</h4>
+      <ul class="ak-list ak-stagger" data-ak-play="load">
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">اعتُمدت الرسومات النهائية</span></span><span class="ak-list__meta caption">اليوم</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">أُضيف تعليقان على العقد</span></span><span class="ak-list__meta caption">أمس</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">أُرسلت الفاتورة الأولى</span></span><span class="ak-list__meta caption">الاثنين</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="pv-stack" data-ak-motion="standard">
+    <p class="label">قياسي: للمنتج والتطبيق</p>
+    <div class="ak-sechead ak-reveal" data-ak-play="load">
+      <h4 class="heading-md">هذا الأسبوع في مشروع أطلس</h4>
+      <ul class="ak-list ak-stagger" data-ak-play="load">
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">اعتُمدت الرسومات النهائية</span></span><span class="ak-list__meta caption">اليوم</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">أُضيف تعليقان على العقد</span></span><span class="ak-list__meta caption">أمس</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">أُرسلت الفاتورة الأولى</span></span><span class="ak-list__meta caption">الاثنين</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="pv-stack" data-ak-motion="expressive">
+    <p class="label">تعبيري: لصفحات التسويق</p>
+    <div class="ak-sechead ak-reveal" data-ak-play="load">
+      <h4 class="heading-md">هذا الأسبوع في مشروع أطلس</h4>
+      <ul class="ak-list ak-stagger" data-ak-play="load">
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">اعتُمدت الرسومات النهائية</span></span><span class="ak-list__meta caption">اليوم</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">أُضيف تعليقان على العقد</span></span><span class="ak-list__meta caption">أمس</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">أُرسلت الفاتورة الأولى</span></span><span class="ak-list__meta caption">الاثنين</span></li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</div>
 </section>
 <section class="pv-panel" dir="ltr" lang="en" aria-label="English">
 <p class="pv-title overline">Section header</p>
@@ -25,8 +68,51 @@
   <p class="ak-sechead__lead body-lg">Requests, files and decisions stay together, so nobody has to search their email.</p>
   <a class="ak-link body-md" data-standalone href="#">See all projects</a>
 </header>
+<hr class="ak-divider">
+<div class="ak-stack" data-ak-component="SectionHeader" data-ak-variant="motion">
+  <div class="ak-sechead">
+    <h3 class="heading-md">Three motion levels</h3>
+    <p class="ak-sechead__lead body-md">The section comes in, then its items follow. If your device asks for less motion, everything is in place at once.</p>
+  </div>
+  <div><button type="button" class="ak-btn" data-variant="secondary" data-replay>Play again</button></div>
+  <div class="ak-card-grid" data-stage>
+  <div class="pv-stack" data-ak-motion="quiet">
+    <p class="label">Quiet: admin tools</p>
+    <div class="ak-sechead ak-reveal" data-ak-play="load">
+      <h4 class="heading-md">This week in Project Atlas</h4>
+      <ul class="ak-list ak-stagger" data-ak-play="load">
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">Final drawings approved</span></span><span class="ak-list__meta caption">Today</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">Two comments on the contract</span></span><span class="ak-list__meta caption">Yesterday</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">First invoice sent</span></span><span class="ak-list__meta caption">Monday</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="pv-stack" data-ak-motion="standard">
+    <p class="label">Standard: product pages and app</p>
+    <div class="ak-sechead ak-reveal" data-ak-play="load">
+      <h4 class="heading-md">This week in Project Atlas</h4>
+      <ul class="ak-list ak-stagger" data-ak-play="load">
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">Final drawings approved</span></span><span class="ak-list__meta caption">Today</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">Two comments on the contract</span></span><span class="ak-list__meta caption">Yesterday</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">First invoice sent</span></span><span class="ak-list__meta caption">Monday</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="pv-stack" data-ak-motion="expressive">
+    <p class="label">Expressive: marketing pages</p>
+    <div class="ak-sechead ak-reveal" data-ak-play="load">
+      <h4 class="heading-md">This week in Project Atlas</h4>
+      <ul class="ak-list ak-stagger" data-ak-play="load">
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">Final drawings approved</span></span><span class="ak-list__meta caption">Today</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">Two comments on the contract</span></span><span class="ak-list__meta caption">Yesterday</span></li>
+        <li class="ak-list__item"><span class="ak-list__text"><span class="body-md">First invoice sent</span></span><span class="ak-list__meta caption">Monday</span></li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</div>
 </section>
 </div>
-
+<script>document.querySelectorAll('[data-replay]').forEach(function (b) { b.addEventListener('click', function () { var stage = b.parentElement.parentElement.querySelector('[data-stage]'); stage.replaceWith(stage.cloneNode(true)); }); });</script>
 </body>
 </html>
