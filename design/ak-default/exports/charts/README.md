@@ -13,13 +13,14 @@ const { mountChart } = await import('./ak-charts.js');
 const chart = mountChart(document.querySelector('figure[data-ak-chart="line"]'));
 ```
 
-The table of the figure is the data. A `data-short` on a row heading is the name on the axis; the number of decimals comes from the cells.
+The table of the figure is the data. A `data-short` on a row heading is the name on the axis; the least number of decimals comes from the cells. A number with more decimals is written in full, up to 15 significant digits; to round it, give a `format`, which writes the value axis too.
 
 A cell is read by a fixed grammar, so that the chart never shows another amount than the table:
 
 - digits 0-9, Arabic-Indic or Persian; `.` or `٫` before the decimals;
 - optional groups of exactly three digits, split by `,`, `٬` or a space;
 - at most one sign (`+`, `-` or `−`) and one unit before or after: a percent sign, a currency sign, an ISO 4217 code or a common Arabic currency name or short form;
+- all digits in one text node: `<b>40</b>` and `40 <span>¤</span>` are read, but `40<sup>1</sup>`, `12<br>500` and digits split by a comment are refused;
 - an empty cell or a dash alone is a missing value.
 
 Anything else (`12,50`, `1.2.3`, `1e3`, `about ten`, `(40)`, more than 15 digits, a merged or missing cell) is not guessed: the chart is not drawn, the table is opened, one sentence says so and the console names row and column. To write a cell in your own way, put the plain number in `data-value` (`data-value="1200000"` beside `1.2M`); it wins over the text. A donut also refuses a negative value. To pass data instead, give `mountChart(figure, { spec })`: `{ type, title, summary, categoryLabel, categories, shortCategories, series: [{ name, values, emphasis }], decimals, format }`. New data goes through `chart.update(spec)`; `chart.destroy()` gives the still drawing back.

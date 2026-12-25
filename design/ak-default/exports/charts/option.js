@@ -37,14 +37,19 @@ export function checkSpec(spec) {
   if (spec.type === 'donut' && spec.categories.length > 8) throw new Error('chart: a donut has at most 8 parts; group the rest');
 }
 
-/** A number as the chart writes it: the description's own format, or Western digits with grouping. */
+/**
+ * A number as the chart writes it: the description's own format, or Western digits with grouping.
+ * spec.decimals is the least number of decimals. More are written when the number has them, so that no value is shown rounded.
+ * Only 15 significant digits count: beyond them a sum such as 0.1 + 0.2 holds nothing but the error of the machine.
+ */
 export function formatValue(spec, n) {
   if (missing(n)) return '—';
   if (spec.format) return spec.format(n);
-  const written = n.toLocaleString('en-US', { minimumFractionDigits: spec.decimals ?? 0, maximumFractionDigits: Math.max(2, spec.decimals ?? 0) });
-  // A small value that would be rounded away keeps its first two digits: it is not zero.
-  if (n && !/[1-9]/.test(written)) return n.toLocaleString('en-US', { maximumSignificantDigits: 2 });
-  return written === '-0' ? '0' : written;
+  const least = spec.decimals ?? 0;
+  const most = n ? 14 - Number(n.toExponential(14).split('e')[1]) : 0;
+  // Older browsers refuse more than 20 decimals, but they count significant digits at any size.
+  if (most > 20 && Number(n.toFixed(20)) !== Number(n.toPrecision(15))) return n.toLocaleString('en-US', { maximumSignificantDigits: 15 });
+  return (n || 0).toLocaleString('en-US', { minimumFractionDigits: least, maximumFractionDigits: Math.max(least, Math.min(most, 20)) }); // || 0: never "-0"
 }
 
 // The tooltip is a piece of the page, not of the drawing, so it runs the way of the page and Arabic and numbers keep their own order.
@@ -126,6 +131,7 @@ export function buildOption(spec, theme, view = {}) {
     },
     yAxis: {
       type: 'value', show: !spark && !labelled, position: rtl ? 'right' : 'left', scale: spark,
+      // The library rounds every tick to the decimals of the step, so a tick written in full has those decimals and no more.
       axisLabel: { ...text, formatter: (v) => formatValue({ ...spec, decimals: 0 }, v) },
       splitLine: { lineStyle: { color: theme.grid, width: theme.gridWidth } },
     },

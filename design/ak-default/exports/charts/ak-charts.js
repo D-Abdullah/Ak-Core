@@ -61,9 +61,18 @@ function readNumber(text) {
   return { value: /[-−]/.test(sign + sign2) && size ? -size : size, decimals: Math.min(fraction.length, 20) };
 }
 
+// The texts of a cell, one for each text node, when digits stand in more than one of them; otherwise null.
+// Markup between digits makes them separate numbers for a reader (a footnote mark, a line break, an old price, a hidden text), and textContent would join them.
+// A comment splits a text too, and is refused like the rest: nothing here can tell whether the digits belong together.
+function tornTexts(cell) {
+  const walker = cell.ownerDocument.createTreeWalker(cell, 4 | 8), texts = []; // text nodes and CDATA sections
+  while (walker.nextNode()) if (walker.currentNode.data.trim()) texts.push(walker.currentNode.data.trim());
+  return texts.filter((t) => /\p{N}/u.test(t)).length > 1 ? texts : null;
+}
+
 // data-value is written by the product for the chart and wins over the text of the cell; it holds a plain machine number or nothing.
 function readCell(cell) {
-  const seen = readNumber(cell.textContent), raw = cell.dataset.value?.trim();
+  const seen = tornTexts(cell) ? null : readNumber(cell.textContent), raw = cell.dataset.value?.trim();
   if (raw === undefined) return seen;
   if (raw === '') return { value: null, decimals: 0 };
   if (!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(raw) || !Number.isFinite(Number(raw))) return null;
@@ -86,7 +95,7 @@ export function readSpec(figure) {
       const cell = r.cells[i + 1];
       // A missing or merged cell would move the values that follow into the wrong column.
       const read = r.cells.length === heads.length && cell.colSpan === 1 && head.colSpan === 1 ? readCell(cell) : null;
-      if (!read) problems.push({ row: at + 1, column: i + 2, category: word(r.cells[0]), series: word(head), text: word(cell) });
+      if (!read) problems.push({ row: at + 1, column: i + 2, category: word(r.cells[0]), series: word(head), text: (cell && tornTexts(cell)?.join(' | ')) ?? word(cell) });
       else decimals = Math.max(decimals, read.decimals);
       return read?.value ?? null;
     }),
