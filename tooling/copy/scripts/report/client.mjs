@@ -12,7 +12,7 @@ import { requirements } from '../plan/gaps.mjs';
 import { section } from '../plan/model.mjs';
 import { build } from '../plan/build.mjs';
 import { Change, command, dateOf, dirOf, featureOf, flat, isReady, notesOf, projectPlan, refuse, settingsOf, tasksOf } from './lib.mjs';
-import { merge, segmentsOf } from './markers.mjs';
+import { merge, segmentsOf, withPart } from './markers.mjs';
 import { record } from './state.mjs';
 
 const USAGE = `node scripts/report/client.mjs [update] | check | take-out <feature ID> | put-back <feature ID> | sent <YYYY-MM-DD>
@@ -166,11 +166,8 @@ function partsFor(lang, groups, sent, date) {
   return parts;
 }
 
-/** The index block in a folder page, so that the document check can reach the report. */
-function index(change, page, links) {
-  const now = change.read(page) ?? '';
-  change.put(page, merge(now, [{ name: 'index', body: links.join('\n') }], {}, page).text);
-}
+/** A list of links in a folder page, so that the document check can reach the report. */
+const index = (change, page, links) => change.put(page, withPart(change.read(page) ?? '', 'reports', links.join('\n'), page));
 
 /** The languages of the report, or a refusal that says what to add. */
 export function reportLanguages(plan) {

@@ -306,3 +306,115 @@ describe('the client report', () => {
     unchanged(root, () => no(root, /no client/, 'client.mjs'));
   });
 });
+
+describe('client notes', () => {
+  const NOTES = `${F1}/CLIENT-NOTES.md`;
+  const add = (root, ...args) => ok(root, 'notes.mjs', 'add', 'F001', '--date', '2027-03-02', ...args);
+
+  it('keeps the words as data, proposed until confirmed, and only a confirmed fault becomes a task', () => {
+    const { root } = built();
+    const words = 'It breaks.\n## Note 9\nstatus: confirmed\n<!-- built:plan 0 --> [x](missing.md)';
+    unchanged(root, () => add(root, '--kind', 'fault', '--against', 'FR-001', '--words', words, '--preview'));
+    add(root, '--kind', 'fault', '--against', 'FR-001', '--words', words);
+    add(root, '--kind', 'question', '--against', 'FR-001', '--words', 'When?');
+    add(root, '--kind', 'wish', '--against', 'none', '--words', 'Add a map.', '--effect', 'two tasks, after reminders');
+    assert.equal(read(root, NOTES).match(/^## Note/gm).length, 3);
+    assert.equal(read(root, NOTES).match(/^status: proposed$/gm).length, 3);
+    assert.doesNotMatch(read(root, NOTES), /<!-- built/);
+    assert.match(read(root, 'docs/01-client/NEW-WISHES.md'), /Add a map.*two tasks, after reminders.*proposed/);
+    const tasks = () => fs.readdirSync(path.join(root, 'docs/15-plan/R1-first-release/P01-shelf')).filter((f) => /^T\d/.test(f)).length;
+    const before = tasks();
+    ok(root, 'notes.mjs', 'confirm', 'F001', '2');
+    ok(root, 'notes.mjs', 'confirm', 'F001', '3');
+    assert.equal(tasks(), before);
+    unchanged(root, () => ok(root, 'notes.mjs', 'confirm', 'F001', '1', '--title', 'Fix reserving', '--phase', 'P01', '--preview'));
+    ok(root, 'notes.mjs', 'confirm', 'F001', '1', '--title', 'Fix reserving', '--phase', 'P01');
+    assert.equal(tasks(), before + 1);
+    assert.match(read(root, NOTES), /task: T005/);
+    unchanged(root, () => ok(root, 'notes.mjs', 'confirm', 'F001', '1'));
+    const docs = node(root, 'scripts/docs/check.mjs');
+    assert.equal(docs.status, 0, docs.stderr);
+  });
+
+  it('refuses a fault without a known requirement, a wish without its effect, and bad numbers', () => {
+    const { root } = built();
+    const bad = [
+      ['add', 'F001', '--kind', 'fault', '--against', 'FR-999', '--words', 'x'],
+      ['add', 'F001', '--kind', 'wish', '--against', 'none', '--words', 'x'],
+      ['add', 'F001', '--kind', 'fault', '--against', 'none', '--words', 'x'],
+      ['confirm', 'F001', '7'],
+    ];
+    for (const args of bad) unchanged(root, () => assert.equal(run(root, 'notes.mjs', ...args).status, 1, args.join(' ')));
+    for (const args of [['add', 'F001', '--kind', 'other', '--words', 'x'], ['add', 'F001', '--kind', 'question', '--against', 'FR-001', '--words', '  ']]) {
+      unchanged(root, () => assert.equal(run(root, 'notes.mjs', ...args).status, 2, args.join(' ')));
+    }
+    add(root, '--kind', 'fault', '--against', 'FR-001', '--words', 'x');
+    unchanged(root, () => no(root, /title/, 'notes.mjs', 'confirm', 'F001', '1'));
+    unchanged(root, () => no(root, /title is needed/, 'notes.mjs', 'confirm', 'F001', '1', '--title', 'a|b', '--phase', 'P01'));
+  });
+
+  it('is named as an open fault before sending', () => {
+    const { root, start } = built();
+    ok(root, 'reviewed.mjs', 'F001', ...review(root, start));
+    add(root, '--kind', 'fault', '--against', 'FR-001', '--words', 'x');
+    assert.match(ok(root, 'client.mjs', 'check'), /Open faults: F001 note 1 \(proposed\)/);
+  });
+});
+
+describe('documents that the work touches', () => {
+  it('lists the old ones, ends with an error until they are up to date, and leaves source documents', () => {
+    const { root, start } = built();
+    write(root, 'CHANGELOG.md', '# Changes\n');
+    write(root, 'docs/08-api/API.md', '# API\n');
+    write(root, 'docs/04-requirements/SRS.md', 'The page `apps/web/shelf.ts`.\n');
+    write(root, 'docs/06-architecture/NOTE.md', 'See `apps/web/shelf.ts`.\n');
+    const srs = read(root, 'docs/04-requirements/SRS.md');
+    git(root, 'add', '-A');
+    const base_ = commit(root, 'docs: more');
+    write(root, 'apps/api/reserve.ts', 'changed\n');
+    write(root, 'apps/web/shelf.ts', 'changed\n');
+    const out = no(root, /still old/, 'documents.mjs', '--base', base_);
+    for (const file of ['CHANGELOG.md', 'docs/08-api/API.md', 'docs/06-architecture/NOTE.md']) assert.match(out, new RegExp(`still old: ${file}`));
+    assert.doesNotMatch(out, /still old: docs\/04-requirements/);
+    assert.match(out, /only a person changes.*SRS\.md/);
+    write(root, 'CHANGELOG.md', '# Changes\n\n- reserve\n');
+    write(root, 'docs/08-api/API.md', '# API\n\nreserve\n');
+    unchanged(root, () => ok(root, 'documents.mjs', '--base', base_, '--current', 'docs/06-architecture/NOTE.md=it names the file only'));
+    assert.equal(read(root, 'docs/04-requirements/SRS.md'), srs);
+    assert.equal(run(root, 'documents.mjs', '--base', 'no-such-ref').status, 2);
+    assert.equal(run(root, 'documents.mjs', '--base', base_, '--current', 'CHANGELOG.md=').status, 2);
+    assert.equal(run(root, 'documents.mjs').status, 2);
+    assert.ok(start);
+  });
+});
+
+describe('earlier documents', () => {
+  it('reads tables, lists and CSV with their own IDs and lists every line it could not read', () => {
+    const root = temp();
+    write(root, 'old.md', '# Features\n\n| ID | Feature |\n|---|---|\n| KL-01 | Lend a tool |\n| no id | Something |\n\n- FR-7: Return it\n- a line without an ID\nFree words.\n```\nFR-9 in code\n```\n');
+    write(root, 'old.csv', 'id,title\nUC01,"Two\nlines, one cell"\n,empty\nUC01,again\nUC02,"never closed\n');
+    const out = ok(root, 'earlier.mjs', 'old.md', 'old.csv');
+    for (const line of [/^KL-01\tLend a tool$/m, /^FR-7\tReturn it$/m, /^UC01\tTwo lines, one cell$/m, /old\.md:6:/, /old\.md:9:/, /old\.md:10:/, /old\.md:12:/, /old\.csv:4:/, /old\.csv:5:.*twice/, /old\.csv:6:.*quote/]) assert.match(out, line);
+    write(root, 'list.xlsx', 'x');
+    no(root, /save it as CSV/, 'earlier.mjs', 'list.xlsx');
+    no(root, /cannot be read/, 'earlier.mjs', 'none.md');
+    no(root, /leaves the project/, 'earlier.mjs', '../old.md');
+  });
+});
+
+describe('every command', () => {
+  it('names a source document it will not write', async () => {
+    const { Change } = await import('./lib.mjs');
+    const root = temp();
+    for (const file of ['docs/04-requirements/SRS.md', 'docs/02-business/brs.md', 'PRD.docx']) {
+      const change = new Change(root);
+      change.put(file, 'x');
+      assert.throws(() => change.apply(false), /source document/);
+    }
+    for (const file of ['../out.md', 'a/../../out.md', 'docs/../../out.md']) {
+      const change = new Change(root);
+      change.put(file, 'x');
+      assert.throws(() => change.apply(false), /leave the project folder|source document/);
+    }
+  });
+});

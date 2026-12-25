@@ -47,15 +47,16 @@ const partText = (name, body, eol) => [`<!-- built:report ${name} ${hash(body)} 
 /**
  * Brings the parts of a page to `wanted`, a list of `{ name, body }` in their order. `held` keeps the text of
  * a part that a person changed while it has no place on the page, so that it comes back with the part.
+ * With `mine`, only those parts are touched; the others belong to another command and stay.
  * Returns the new text and the names that a person changed.
  */
-export function merge(text, wanted, held, file) {
+export function merge(text, wanted, held, file, mine = () => true) {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const bodies = new Map(wanted.map((w) => [w.name, w.body]));
   const changed = [];
   const out = [];
   for (const s of segmentsOf(text, file)) {
-    if (s.name === undefined) out.push(s);
+    if (s.name === undefined || !mine(s.name)) out.push(s);
     else if (bodies.has(s.name)) {
       if (s.edited) changed.push(s.name);
       out.push(s.edited ? s : { name: s.name, text: partText(s.name, bodies.get(s.name), eol) });
@@ -77,3 +78,6 @@ export function merge(text, wanted, held, file) {
   });
   return { text: out.map((s) => s.text).join(''), changed };
 }
+
+/** One part of a page, added or brought up to date; everything else on the page stays. */
+export const withPart = (text, name, body, file) => merge(text, [{ name, body }], {}, file, (n) => n === name).text;

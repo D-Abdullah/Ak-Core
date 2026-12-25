@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { Usage, parseArgs } from '../docs/lib.mjs';
 import { build } from '../plan/build.mjs';
 import { checkPages, report, reportLanguages } from './client.mjs';
+import { listDocuments } from './documents.mjs';
 import { Change, Refused, codePaths, command, dateOf, dirOf, featureOf, flat, hashesAt, hashesNow, projectPlan, refuse, reviewOf, sameFiles, setHead, settingsOf, tasksOf, under } from './lib.mjs';
 
 const USAGE = `node scripts/report/reviewed.mjs <feature ID> <findings.json> [<second findings.json>] [--pack <pack folder>] [--date YYYY-MM-DD] [--preview] [--root <dir>]
@@ -101,6 +102,7 @@ command((argv) => {
   change.put(f.file, setHead(change.read(f.file), { reviewed: day, ...(same ? {} : { looked: null, sent: null, approved: null }) }));
   apply();
   console.log(`${f.id} ${flat(f.title)}: reviewed${opts.preview ? ' (preview)' : ''}.`);
+  if (!opts.preview && pack.base) listDocuments(opts.root, String(pack.base));
   lookAt(f, JSON.parse(fs.readFileSync(results[0], 'utf8')).seeIt);
   return 0;
 }, USAGE);
