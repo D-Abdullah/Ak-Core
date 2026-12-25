@@ -1,13 +1,13 @@
 // Turns a loaded plan into the built parts of its pages, as text. The same plan gives the same bytes.
 // It reads only; build.mjs writes what this returns. Every state comes from the head of a task file.
 import path from 'node:path';
-import { PLAN, byId, exists, featureRows, hash, phaseGaps, read } from './model.mjs';
+import { PLAN, byId, exists, featureRows, hash, phaseGaps, read, taskIdsIn } from './model.mjs';
 
 /** A marked block that carries the checksum of its own text, so that a change by hand shows. */
 export const block = (body) => `<!-- built:plan ${hash(body)} -->\n${body}\n<!-- /built:plan -->\n`;
 export const BLOCK = /<!-- built:plan ([0-9a-f]*) -->\n([\s\S]*?)\n<!-- \/built:plan -->\n?/g;
 /** Pages that are built as a whole; anything typed into them would be lost, so the check refuses it. */
-export const isWholePage = (rel) => /^docs\/15-plan\/(roles\/(?!README\.md)[^/]+|R[^/]+\/P[^/]+\/PROMPT|features\/[^/]+\/parts\/[^/]+)\.md$/.test(rel);
+export const isWholePage = (rel) => /^docs\/15-plan\/(roles\/(?!README\.md)[^/]+|(?!features\/|roles\/)[^/]+\/[^/]+\/PROMPT|features\/[^/]+\/parts\/[^/]+)\.md$/.test(rel);
 
 const link = (from, to, label) => `[${label}](${path.posix.relative(path.posix.dirname(from), to)})`;
 const done = (tasks) => `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length} done`;
@@ -31,7 +31,8 @@ function startPage(plan, file) {
   ].filter(Boolean).join(' · ');
   const rows = plan.phases.map((p) => {
     const tasks = plan.tasks.filter((t) => t.phase === p.id);
-    return `| ${p.round} | ${link(file, p.file, `${p.id} ${p.title}`)} | ${state(tasks)} | ${done(tasks)} |`;
+    const round = plan.rounds.find((r) => r.id === p.round);
+    return `| ${link(file, round.file, p.round)} | ${link(file, p.file, `${p.id} ${p.title}`)} | ${state(tasks)} | ${done(tasks)} |`;
   });
   return ['## Where we are', '', links, '', `Progress: ${done(plan.tasks)}.`, '', '| Round | Phase | State | Tasks |', '|---|---|---|---|', ...rows,
     '', '### Running now', '', listed(file, plan.tasks.filter((t) => t.status === 'running').sort(order)),
@@ -89,13 +90,17 @@ function rolePage(plan, role) {
 const featureTasks = (plan, f) => plan.tasks.filter((t) => t.head.feature === f.id).sort(order);
 const roundsOf = (plan, f) => [...new Set(featureTasks(plan, f).map((t) => t.round))].join(', ') || f.head.round || '-';
 
+const partsOf = (plan, f) => plan.files.filter((x) => x.startsWith(`${path.posix.dirname(f.file)}/parts/`));
+
 function featurePage(plan, f) {
   const lines = featureRows(f).map(([part, cell]) => {
-    const tasks = plan.tasks.filter((t) => (cell.match(/\bT\d+\b/g) ?? []).includes(t.id));
+    const tasks = plan.tasks.filter((t) => taskIdsIn(plan, cell).includes(t.id));
     const what = tasks.length ? `${state(tasks)} (${tasks.map((t) => link(f.file, t.file, t.id)).join(', ')})` : (cell || 'not planned');
     return `- ${part}: ${what}`;
   });
-  return ['## Progress', '', `${state(featureTasks(plan, f))}, ${done(featureTasks(plan, f))}.`, '', ...lines].join('\n');
+  const parts = partsOf(plan, f).map((x) => link(f.file, x, path.posix.basename(x, '.md')));
+  return ['## Progress', '', `${state(featureTasks(plan, f))}, ${done(featureTasks(plan, f))}.`, '', ...lines,
+    ...(parts.length ? ['', `Part pages: ${parts.join(', ')}`] : [])].join('\n');
 }
 
 function featureList(plan, file) {
@@ -135,7 +140,7 @@ export function builtPages(plan) {
   add(`${PLAN}/features/README.md`, featureList(plan, `${PLAN}/features/README.md`));
   for (const f of plan.features) {
     add(f.file, featurePage(plan, f));
-    for (const file of plan.files.filter((x) => x.startsWith(`${path.posix.dirname(f.file)}/parts/`))) add(file, partPage(plan, f, file), true);
+    for (const file of partsOf(plan, f)) add(file, partPage(plan, f, file), true);
   }
   return out;
 }

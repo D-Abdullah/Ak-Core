@@ -9,8 +9,8 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Usage, parseArgs, run } from '../docs/lib.mjs';
-import { FEATURE_PARTS, PLAN, ROLES, STATUSES, TASK_SECTIONS, decisionsOf, exists, featureRows, hash, listOf, loadPlan, read, section } from './model.mjs';
+import { Usage, localLinks, parseArgs, run } from '../docs/lib.mjs';
+import { FEATURE_PARTS, PLAN, ROLES, STATUSES, TASK_SECTIONS, decisionsOf, exists, featureRows, hash, listOf, loadPlan, orderFindings, read, section, taskIdsIn } from './model.mjs';
 import { BLOCK, builtPages, isWholePage, rendered } from './pages.mjs';
 
 const ROUND_SECTIONS = ['Features', 'Phases'];
@@ -26,7 +26,7 @@ function checkIds(plan, report) {
 
 function checkParts(plan, report) {
   for (const file of plan.missing) report(file, 'missing part: the folder has no README.md');
-  for (const file of plan.strays) report(file, 'a task file belongs in a phase folder of a round');
+  for (const file of plan.unknown) report(file, 'not recognised as a part of the plan: a task is a file or folder of a phase folder, named by its ID');
   for (const [list, names] of [[plan.rounds, ROUND_SECTIONS], [plan.phases, PHASE_SECTIONS]]) {
     for (const x of list) if (x.text) for (const n of names) if (section(x.text, n) === null) report(x.file, `missing part: ## ${n}`);
   }
@@ -34,7 +34,12 @@ function checkParts(plan, report) {
   for (const r of roles) if (!ROLES.includes(r)) report(`${PLAN}/MASTER-PLAN.md`, `unknown role ${r}`);
   for (const t of plan.tasks) {
     for (const k of ['status', 'wave', 'role']) if (!t.head[k]) report(t.file, `missing part: ${k} in the head`);
-    for (const n of TASK_SECTIONS) if (section(t.text, n) === null) report(t.file, `missing part: ## ${n}`);
+    for (const n of TASK_SECTIONS) {
+      const lines = section(t.text, n);
+      if (lines === null) report(t.file, `missing part: ## ${n}`);
+      // Result is written at the end of the work, so it may wait.
+      else if (!lines.length && n !== 'Result') report(t.file, `empty part: ## ${n}`);
+    }
     if (t.status && !STATUSES.includes(t.status)) report(t.file, `status is one of ${STATUSES.join(', ')}`);
     if (t.head.wave && !/^W\d{2}$/.test(t.head.wave)) report(t.file, 'wave is W and two digits');
     if (t.head.role && !(roles.length ? roles : ROLES).includes(t.head.role)) report(t.file, `${t.head.role} is not a role of this project`);
@@ -53,39 +58,7 @@ export function quietRoles(plan) {
 }
 
 function checkOrder(plan, report) {
-  const tasks = new Map(plan.tasks.map((t) => [t.id, t]));
-  const state = new Map();
-  const stack = [];
-  const visit = (t) => {
-    if (state.get(t.id) === 'seen') return;
-    if (state.get(t.id) === 'open') {
-      report(t.file, `circle: ${[...stack.slice(stack.indexOf(t.id)), t.id].join(' waits for ')}`);
-      return;
-    }
-    state.set(t.id, 'open');
-    stack.push(t.id);
-    for (const n of t.needs) if (tasks.has(n)) visit(tasks.get(n));
-    stack.pop();
-    state.set(t.id, 'seen');
-  };
-  for (const t of plan.tasks) {
-    for (const n of t.needs) {
-      const other = tasks.get(n);
-      if (!other) report(t.file, `needs ${n}, which does not exist`);
-      else if (other.phase === t.phase && other.head.wave >= t.head.wave) report(t.file, `needs ${n}, which is not in an earlier wave`);
-    }
-    visit(t);
-  }
-  const files = new Map();
-  for (const t of plan.tasks) {
-    for (const line of section(t.text, 'Files') ?? []) {
-      for (const [, f] of line.matchAll(/`([^`]+)`/g)) {
-        const key = `${t.phase} ${t.head.wave} ${f}`;
-        if (files.has(key) && files.get(key) !== t.id) report(t.file, `${f} is also a file of ${files.get(key)} in the same wave`);
-        files.set(key, t.id);
-      }
-    }
-  }
+  for (const o of orderFindings(plan)) report(o.file, o.message);
 }
 
 function checkFeatures(plan, report) {
@@ -98,7 +71,7 @@ function checkFeatures(plan, report) {
     for (const part of FEATURE_PARTS) if (!rows.some((r) => r[0] === part)) report(f.file, `missing part: the row "${part}"`);
     if (!mine.length) continue;
     for (const [part, cell] of rows) {
-      const ids = cell.match(/\bT\d+\b/g) ?? [];
+      const ids = taskIdsIn(plan, cell);
       if (/^not needed/i.test(cell)) {
         if (!/^not needed\W+\w/i.test(cell)) report(f.file, `${part}: say why it is not needed`);
       } else if (!ids.length) report(f.file, `missing part: "${part}" names no task and does not say "not needed"`);
@@ -122,6 +95,21 @@ function checkApprovals(plan, report) {
   for (const t of plan.tasks) if (['running', 'done'].includes(t.status)) report(t.file, `missing approval: ${t.id} is ${t.status} but the owner has not approved MASTER-PLAN`);
 }
 
+/** The pages that the built blocks link to. A page that was built once must keep its block. */
+function linkedPages(plan) {
+  const out = new Set();
+  let any = false;
+  for (const file of plan.files.filter((f) => f.endsWith('.md'))) {
+    for (const [, , body] of read(plan.root, file).matchAll(BLOCK)) {
+      any = true;
+      for (const l of localLinks(file, body.split('\n'))) out.add(l.file);
+    }
+  }
+  // Nothing links to the three index pages, so one built block anywhere shows that they were built.
+  if (any) for (const f of ['README.md', 'features/README.md', 'roles/README.md']) out.add(`${PLAN}/${f}`);
+  return out;
+}
+
 function checkBuilt(plan, report, current) {
   for (const file of plan.files.filter((f) => f.endsWith('.md'))) {
     const text = read(plan.root, file);
@@ -131,8 +119,13 @@ function checkBuilt(plan, report, current) {
     if (marks !== blocks.length * 2) report(file, 'built page changed by hand: a marker is damaged');
     if (isWholePage(file) && text.replace(BLOCK, '').trim()) report(file, 'built page changed by hand: it holds only what the script writes');
   }
+  const pages = builtPages(plan);
+  const linked = linkedPages(plan);
+  for (const file of pages.keys()) {
+    if (linked.has(file) && !(exists(plan.root, file) && read(plan.root, file).match(BLOCK))) report(file, 'built page changed by hand: its built block is gone');
+  }
   if (!current) return;
-  for (const [file, page] of builtPages(plan)) {
+  for (const [file, page] of pages) {
     if (!exists(plan.root, file) || read(plan.root, file) !== rendered(plan.root, file, page)) report(file, 'out of date: run scripts/plan/build.mjs');
   }
 }

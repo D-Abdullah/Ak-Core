@@ -236,3 +236,89 @@ describe('the draft command writes nothing', () => {
     assert.deepEqual(snapshot(root), before);
   });
 });
+
+const P01_DIR = path.posix.dirname(T1);
+const emptied = (root, rel, name) => write(root, rel, read(root, rel).replace(new RegExp(`(## ${name}\\n)[\\s\\S]*?(?=\\n## )`), '$1'));
+
+describe('a draft with a heading that is not an item', () => {
+  for (const [from, to] of [
+    ['#### Task T002 Reservation API', '#### Task T002: Reservation API'],
+    ['#### Task T003 Shelf page', '### Task T003 Shelf page'],
+    ['### Phase P02 Reminders', '###### phase P02'],
+  ]) {
+    it(`is refused with its line: ${to}`, () => {
+      const root = project();
+      const bad = SAMPLE.replace(from, to);
+      assert.notEqual(bad, SAMPLE);
+      write(root, '.scratch/draft.md', bad);
+      approve(root, `draft draft ${hash(bad)}`);
+      const before = snapshot(root);
+      const r = run(root, 'plan/from-draft.mjs', '.scratch/draft.md');
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.ok(r.stderr.includes(`line ${bad.split('\n').indexOf(to) + 1}:`), r.stderr);
+      assert.deepEqual(snapshot(root), before);
+    });
+  }
+});
+
+describe('items with IDs of the project', () => {
+  it('stand in the built pages, and a feature without a task is reported', () => {
+    const root = planned();
+    ok(root, 'docs/new.mjs', 'task', 'Extra work', '--phase', 'P01', '--id', 'TSK-9');
+    ok(root, 'docs/new.mjs', 'feature', 'Extra thing', '--id', 'FEAT-12');
+    refused(root, /feature without a task: FEAT-12/);
+    ok(root, 'plan/build.mjs');
+    assert.match(read(root, 'docs/15-plan/README.md'), /Progress: 0 of 5 done\.[\s\S]*TSK-9 Extra work/);
+    assert.match(read(root, 'docs/15-plan/features/README.md'), /FEAT-12 Extra thing/);
+  });
+
+  it('a file or a folder that is not a part of the plan is reported', () => {
+    for (const rel of [`${P01_DIR}/notes.md`, 'docs/15-plan/R1-first-release/later.md', 'docs/15-plan/ideas/one.md', 'docs/15-plan/features/loose.md']) {
+      const root = planned();
+      write(root, rel, '# Notes\n');
+      refused(root, /not recognised as a part of the plan/);
+    }
+  });
+});
+
+describe('a phase with a task that cannot start', () => {
+  for (const [what, needs, why] of [['a missing task', 'T999', /T999, which does not exist/], ['itself', 'T001', /circle: T001 waits for T001/], ['a later wave', 'T002', /not in an earlier wave/]]) {
+    it(`is NOT READY when a task needs ${what}`, () => {
+      const root = planned();
+      approve(root, 'MASTER-PLAN');
+      edit(root, T1, '- needs:', `- needs: ${needs}`);
+      ok(root, 'plan/build.mjs');
+      const prompt = read(root, `${P01}/PROMPT.md`);
+      assert.match(prompt, /^status: NOT READY/m);
+      assert.match(prompt, why);
+    });
+  }
+});
+
+describe('the check also refuses', () => {
+  it('an emptied start prompt', () => {
+    const root = planned();
+    write(root, `${P01}/PROMPT.md`, '');
+    refused(root, /PROMPT\.md: built page changed by hand/);
+  });
+
+  it('a removed built block', () => {
+    for (const rel of [`${P01}/README.md`, 'docs/15-plan/README.md', F1, 'docs/15-plan/R1-first-release/README.md', 'docs/15-plan/roles/web.md']) {
+      const root = planned();
+      write(root, rel, read(root, rel).replace(/<!-- built:plan[\s\S]*?<!-- \/built:plan -->\n?/, ''));
+      refused(root, /built page changed by hand/);
+    }
+  });
+
+  it('two phases that wait for each other through different tasks', () => {
+    const root = planned();
+    edit(root, `${P01}/T003-shelf-page.md`, '- needs: T001', '- needs: T004');
+    refused(root, /phases wait for each other: P01 waits for P02 waits for P01/);
+  });
+
+  it('a task whose required sections are empty headings', () => {
+    const root = planned();
+    emptied(root, T1, 'Steps');
+    refused(root, /empty part: ## Steps/);
+  });
+});
