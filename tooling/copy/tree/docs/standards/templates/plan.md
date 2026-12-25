@@ -1,6 +1,7 @@
 # Master plan: {{TITLE}}
 
 status: draft · version: 0.1 · date: {{DATE}} · owner: project owner
+roles:
 Standard: `docs/standards/09-implementation-plan.md`. Remove each guidance line once the part is written; a part that does not apply says "not needed" with the reason.
 
 ## 0. Decision brief

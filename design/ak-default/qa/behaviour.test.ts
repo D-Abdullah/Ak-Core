@@ -13,7 +13,7 @@ const at = process.argv.indexOf('--tree');
 if (process.argv.length > 2 && (at !== 2 || process.argv.length !== 4)) { console.error('usage: node behaviour.test.ts [--tree <design/ak-default folder>]'); process.exit(2); }
 const DS = at < 0 ? join(dirname(fileURLToPath(import.meta.url)), '..') : resolve(process.argv[at + 1]);
 const read = (f: string) => readFileSync(join(DS, f), 'utf8');
-const css = (base: string) => ['exports/' + base, 'exports/ak-components.css', 'exports/brands/demo-aubergine.css'].map(read).join('\n');
+const css = (base: string) => ['exports/' + base, 'exports/ak-components.css', 'exports/brands/demo-aubergine.css', 'exports/brands/demo-forest.css'].map(read).join('\n');
 let ran = 0, failed = 0;
 const check = (id: string, what: string, ok: boolean, got?: unknown) => { ran++; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${what}${ok ? '' : `\n     got ${JSON.stringify(got ?? null).slice(0, 500)}`}`); };
 const browser = await chromium.launch();
@@ -275,10 +275,10 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
     check('T1.6', `${lang}: no script error`, !errors.length, errors); await c.close(); }
 
   for (const [theme, mode] of [['', 'hc'], ['light', 'hc'], ['dark', 'hc-dark']] as const) {
-    const { c, p } = await visit(); const ink = (attrs: Record<string, string>, brand: boolean) => p.evaluate(([a, b]: [Record<string, string>, boolean]) => { const r = document.documentElement; for (const n of ['data-theme', 'data-ak-pref-contrast', 'data-ak-brand']) r.removeAttribute(n); for (const [k, v] of Object.entries(a)) if (v) r.setAttribute(k, v); if (b) r.setAttribute('data-ak-brand', 'demo-aubergine'); const s = getComputedStyle(r); return ['--color-text-primary', '--color-border-default', '--color-action-primary-bg'].map((n) => s.getPropertyValue(n).trim()).join(' '); }, [attrs, brand] as const);
-    const probe = (brand: boolean) => p.evaluate((b: boolean) => { const i = document.createElement('i'); document.body.append(i); const out = ['--color-text-primary', '--color-border-default', '--color-action-primary-bg'].map((n) => { i.style.color = `var(${n})`; return getComputedStyle(i).color; }).join(' '); i.remove(); return out; }, brand);
-    for (const brand of [false, true]) { await ink({ 'data-theme': mode }, brand); const want = await probe(brand); await ink({ 'data-theme': theme, 'data-ak-pref-contrast': 'more' }, brand); const got = await probe(brand);
-      check('T1.6', `${theme || 'no theme'}${brand ? ', brand' : ''}: more contrast gives the colours of ${mode}`, got === want, { got, want }); }
+    const { c, p } = await visit(); const ink = (attrs: Record<string, string>, brand: string) => p.evaluate(([a, b]: [Record<string, string>, string]) => { const r = document.documentElement; for (const n of ['data-theme', 'data-ak-pref-contrast', 'data-ak-brand']) r.removeAttribute(n); for (const [k, v] of Object.entries(a)) if (v) r.setAttribute(k, v); if (b) r.setAttribute('data-ak-brand', b); const s = getComputedStyle(r); return ['--color-text-primary', '--color-border-default', '--color-action-primary-bg'].map((n) => s.getPropertyValue(n).trim()).join(' '); }, [attrs, brand] as const);
+    const probe = () => p.evaluate(() => { const i = document.createElement('i'); document.body.append(i); const out = ['--color-text-primary', '--color-border-default', '--color-action-primary-bg'].map((n) => { i.style.color = `var(${n})`; return getComputedStyle(i).color; }).join(' '); i.remove(); return out; });
+    for (const brand of ['', 'demo-aubergine', 'demo-forest']) { await ink({ 'data-theme': mode }, brand); const want = await probe(); await ink({ 'data-theme': theme, 'data-ak-pref-contrast': 'more' }, brand); const got = await probe();
+      check('T1.6', `${theme || 'no theme'}${brand ? `, ${brand}` : ''}: more contrast gives the colours of ${mode}`, got === want, { got, want }); }
     await c.close(); }
 
   { const { c, p } = await visit({ reducedMotion: 'reduce', contrast: 'more' }); const panel = p.locator('section[lang="en"]'), box = (n: string) => panel.locator(`[data-ak-pref="${n}"]`);

@@ -24,6 +24,11 @@
 .pv-icon .pv-label { overflow-wrap: anywhere; }
 .pv-icon[data-mirror] { background: var(--color-accent-subtle); }
 .pv-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-inline-lg); }
+/* ReskinDemo: one column for each theme; the block padding shows the spacing of the theme */
+.pv-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-160) + var(--space-96)), 1fr)); gap: var(--space-inline-md); }
+.pv-themes { align-items: start; }
+.pv-themes > .pv-mode { padding-block: var(--space-section-sm); }
+.pv-themes p { margin: 0; text-wrap: balance; }
 @media (max-width: {bp-md-down}) { .pv-dirs, .pv-modes, .pv-compare { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: {bp-md-down}) { .pv { padding: var(--space-inset-sm); } .pv-panel { padding: var(--space-inset-md); } .pv-stage { padding: var(--space-inset-sm); } }
 .pv-dirs--stack { grid-template-columns: minmax(0, 1fr); }

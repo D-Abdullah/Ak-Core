@@ -345,7 +345,7 @@
       "effort": "M",
       "check": "A choice survives reload and never lowers the system setting",
       "done": "Works by keyboard in both languages",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.7",
@@ -747,7 +747,7 @@
       "effort": "M",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "S2",
@@ -910,7 +910,7 @@
       "id": "T4.7",
       "wave": 4,
       "title": "Copy guide, manifest, copy check, rehearsal with a page and two documents by fresh agents (point 10)",
-      "needs": ["T4.4", "T4.6", "T4.9", "T4.10", "T4.11", "T4.12", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20"],
+      "needs": ["T4.4", "T4.6", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20"],
       "after": ["T4.22"],
       "owns": [
         "docs/copy-guide/",
@@ -964,7 +964,7 @@
       "effort": "M",
       "check": "A script finds no AK-Core-only rule, no link out of the copy and no reliance on protected branches",
       "done": "`AGENTS.md` of the copy has about 100 lines, one short file per area, a marked place for the licence text",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.11",
@@ -992,6 +992,20 @@
       "effort": "M",
       "check": "Must-fail tests: circle, missing part, double ID, feature without task, built page changed by hand",
       "done": "A sample plan with two rounds builds its pages from the task heads only",
+      "status": "joined"
+    },
+    {
+      "id": "T4.23",
+      "wave": 4,
+      "title": "Master plan, second part: per-person working plans, one plan only, gaps named (point 27)",
+      "needs": ["T4.12"],
+      "after": [],
+      "owns": ["tooling/copy/plan/", "tooling/copy/scripts/plan/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Must-fail tests: page on mock data, requirement without a feature, second plan file, part page without its test command",
+      "done": "Nothing of point 27 is left; the names of open gaps stand in the built pages",
       "status": "planned"
     },
     {
@@ -1062,7 +1076,7 @@
       "effort": "H",
       "check": "One command on a clean folder; one test of the flow page, database, queue job",
       "done": "Runs with `tenant_id`, one trace and the module borders; no business feature",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.17",
@@ -1152,7 +1166,7 @@
       "id": "T5.1",
       "wave": 5,
       "title": "Version 2.0.0, changelog, phone-test script",
-      "needs": ["T4.1", "T4.2", "T4.3", "T4.4", "T4.5", "T4.6", "T4.7", "T4.8", "T4.9", "T4.10", "T4.11", "T4.12", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20", "T4.21", "T4.22"],
+      "needs": ["T4.1", "T4.2", "T4.3", "T4.4", "T4.5", "T4.6", "T4.7", "T4.8", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20", "T4.21", "T4.22"],
       "after": [],
       "owns": [
         "CHANGELOG.md"

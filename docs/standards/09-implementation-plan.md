@@ -37,7 +37,7 @@ A project that arrives with its own IDs keeps them.
 4. **Detail grows with the phase.** Task files are written for the next phase only.
 5. **As few files as possible.** A file is made when somebody needs it.
 
-The layout of the plan, its built pages and its checks are a separate piece of work; this page fixes what the parts must hold.
+The layout, built pages and checks are in `scripts/plan/` of the copy; see its README.
 
 ## 5. Quality checklist
 
