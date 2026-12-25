@@ -92,3 +92,5 @@
 /* ── Time picker list ── */
 .ak-timelist { max-block-size: calc(var(--density-row-height) * 5); min-inline-size: calc(var(--space-160) - var(--space-16)); }
 
+/* A popup opened over the page stays inside the viewport and scrolls, so that all of it can be reached at 400% zoom (320 x 256). */
+.ak-listbox[popover], .ak-calpop[popover] { box-sizing: border-box; min-inline-size: 0; max-inline-size: calc(100% - var(--space-16)); max-block-size: calc(100% - var(--space-16)); overflow: auto; }

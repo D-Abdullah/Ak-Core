@@ -1,0 +1,70 @@
+<!-- @dsCard group="Forms" height=560 subtitle="Short choices in a row, one or several, wrapping or scrolling; native radios and checkboxes; for quick answers and quick filters" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChoiceChips — AK Default 2.0.0-dev</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">شرائح الاختيار</p>
+<fieldset class="ak-fieldset" data-ak-component="ChoiceChips" data-ak-variant="single">
+  <legend class="label">متى يناسبك الاتصال؟</legend>
+  <div class="ak-chips">
+    <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="choicechips-ar-w" checked><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>اليوم</span></label>
+    <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="choicechips-ar-w"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>غدًا</span></label>
+    <label class="ak-chip ak-choicechip body-sm" data-ak-state="hover"><input type="radio" name="choicechips-ar-w"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>هذا الأسبوع</span></label>
+    <label class="ak-chip ak-choicechip body-sm" aria-disabled="true"><input type="radio" name="choicechips-ar-w" disabled><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>عطلة نهاية الأسبوع (مغلق)</span></label>
+  </div>
+</fieldset>
+<fieldset class="ak-fieldset" data-ak-component="ChoiceChips" data-ak-variant="multiple-scroll">
+  <legend class="label">أنواع المستندات</legend>
+  <div class="ak-chips" data-scroll>
+    <label class="ak-chip ak-choicechip body-sm"><input type="checkbox" checked data-ak-state="focus"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>عقود (12)</span></label>
+    <label class="ak-chip ak-choicechip body-sm"><input type="checkbox" checked><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>فواتير (8)</span></label>
+    <label class="ak-chip ak-choicechip body-sm"><input type="checkbox"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>محاضر (3)</span></label>
+  </div>
+</fieldset>
+<fieldset class="ak-fieldset" aria-invalid="true" aria-describedby="choicechips-ar-e" data-ak-component="ChoiceChips" data-ak-variant="invalid">
+  <legend class="label">هل وصلك الملف؟</legend>
+  <div class="ak-chips">
+    <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="choicechips-ar-y" aria-invalid="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>نعم</span></label>
+    <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="choicechips-ar-y" aria-invalid="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>لا، لم يصل بعد</span></label>
+  </div>
+  <p class="ak-field__error caption" id="choicechips-ar-e"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>اختر إجابة للمتابعة</span></p>
+</fieldset>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Choice chips</p>
+<fieldset class="ak-fieldset" data-ak-component="ChoiceChips" data-ak-variant="single">
+  <legend class="label">When should we call?</legend>
+  <div class="ak-chips">
+    <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="choicechips-en-w" checked><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Today</span></label>
+    <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="choicechips-en-w"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Tomorrow</span></label>
+    <label class="ak-chip ak-choicechip body-sm" data-ak-state="hover"><input type="radio" name="choicechips-en-w"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>This week</span></label>
+    <label class="ak-chip ak-choicechip body-sm" aria-disabled="true"><input type="radio" name="choicechips-en-w" disabled><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Weekend (closed)</span></label>
+  </div>
+</fieldset>
+<fieldset class="ak-fieldset" data-ak-component="ChoiceChips" data-ak-variant="multiple-scroll">
+  <legend class="label">Document types</legend>
+  <div class="ak-chips" data-scroll>
+    <label class="ak-chip ak-choicechip body-sm"><input type="checkbox" checked data-ak-state="focus"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Contracts (12)</span></label>
+    <label class="ak-chip ak-choicechip body-sm"><input type="checkbox" checked><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Invoices (8)</span></label>
+    <label class="ak-chip ak-choicechip body-sm"><input type="checkbox"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Minutes (3)</span></label>
+  </div>
+</fieldset>
+<fieldset class="ak-fieldset" aria-invalid="true" aria-describedby="choicechips-en-e" data-ak-component="ChoiceChips" data-ak-variant="invalid">
+  <legend class="label">Did the file arrive?</legend>
+  <div class="ak-chips">
+    <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="choicechips-en-y" aria-invalid="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Yes</span></label>
+    <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="choicechips-en-y" aria-invalid="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>No, not yet</span></label>
+  </div>
+  <p class="ak-field__error caption" id="choicechips-en-e"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>Choose an answer to continue</span></p>
+</fieldset>
+</section>
+</div>
+
+</body>
+</html>
