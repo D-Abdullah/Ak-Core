@@ -1,0 +1,26 @@
+{
+  "note": "Stored name below files/ to path in the copy. Markdown and LICENSE are stored with .tpl so that agents and checks in AK-Core do not take them for files of AK-Core. A copy tool writes each source to its target and sets the executable bit where named.",
+  "files": [
+    { "source": "AGENTS.md.tpl", "target": "AGENTS.md" },
+    { "source": "CLAUDE.md.tpl", "target": "CLAUDE.md" },
+    { "source": "README.md.tpl", "target": "README.md" },
+    { "source": "STATUS.md.tpl", "target": "STATUS.md" },
+    { "source": "LICENSE.tpl", "target": "LICENSE" },
+    { "source": "ai/HANDOFF.md.tpl", "target": "ai/HANDOFF.md" },
+    { "source": "ai/CHANGES-FROM-AK-CORE.md.tpl", "target": "ai/CHANGES-FROM-AK-CORE.md" },
+    { "source": "apps/api/AGENTS.md.tpl", "target": "apps/api/AGENTS.md" },
+    { "source": "apps/api/CLAUDE.md.tpl", "target": "apps/api/CLAUDE.md" },
+    { "source": "apps/web/AGENTS.md.tpl", "target": "apps/web/AGENTS.md" },
+    { "source": "apps/web/CLAUDE.md.tpl", "target": "apps/web/CLAUDE.md" },
+    { "source": "design/AGENTS.md.tpl", "target": "design/AGENTS.md" },
+    { "source": "design/CLAUDE.md.tpl", "target": "design/CLAUDE.md" },
+    { "source": "docs/AGENTS.md.tpl", "target": "docs/AGENTS.md" },
+    { "source": "docs/CLAUDE.md.tpl", "target": "docs/CLAUDE.md" },
+    { "source": ".claude/hooks/protected-paths.conf", "target": ".claude/hooks/protected-paths.conf" },
+    { "source": ".claude/hooks/session-start.sh", "target": ".claude/hooks/session-start.sh", "executable": true },
+    { "source": ".claude/hooks/stop-progress.sh", "target": ".claude/hooks/stop-progress.sh", "executable": true },
+    { "source": ".claude/hooks/checkpoint.sh", "target": ".claude/hooks/checkpoint.sh", "executable": true },
+    { "source": "gitignore.tpl", "target": ".gitignore" },
+    { "source": ".githooks/pre-push", "target": ".githooks/pre-push", "executable": true }
+  ]
+}
