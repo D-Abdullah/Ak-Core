@@ -1,11 +1,11 @@
-import { DestroyRef, Directive, ElementRef, PLATFORM_ID, afterNextRender, booleanAttribute, inject, input, isDevMode, output, type AfterViewChecked } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, PLATFORM_ID, afterNextRender, afterRenderEffect, booleanAttribute, inject, input, isDevMode, output, type AfterViewChecked } from '@angular/core';
 
 export type AkButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive' | 'link';
 export type AkButtonSize = 'sm' | 'md' | 'lg';
 
 /**
  * `<button akButton variant="primary">Save changes</button>`
- * Label = verb + noun (glossary rule 1). Busy keeps the label and full contrast; it sets aria-busy and ignores repeat clicks:
+ * Label = verb + noun (glossary rule 1). Busy shows the spinner before the label and keeps the label and full contrast; it sets aria-busy and ignores repeat clicks:
  * a capture listener on the host stops the click before every Angular (click) binding, host listener and other bubble-phase listener
  * on the same element or above it. It cannot stop a capture-phase listener on an ancestor, or one added to the host before this
  * directive was created: do not submit from such a listener, and keep the request itself idempotent (1.0.1, P3-13).
@@ -60,6 +60,12 @@ export class AkButton implements AfterViewChecked {
     };
     host.addEventListener('click', guard, { capture: true });
     destroyRef.onDestroy(() => host.removeEventListener('click', guard, { capture: true }));
+    // The spinner of the web Button. It is added in the browser only, after rendering, so a server render and hydration see the author's own content.
+    afterRenderEffect((onCleanup) => {
+      if (!this.busy() || host.querySelector('.ak-spinner')) return;
+      const spinner = host.ownerDocument.createElement('span'); spinner.className = 'ak-spinner'; spinner.setAttribute('aria-hidden', 'true');
+      host.prepend(spinner); onCleanup(() => spinner.remove());
+    });
     const anchor = this.anchor; if (anchor) afterNextRender(() => destroyRef.onDestroy(anchor.connect()));
   }
 
