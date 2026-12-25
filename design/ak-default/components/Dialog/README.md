@@ -11,6 +11,7 @@ Modal surface for a short task or a decision that must be made now.
 | confirm (alertdialog) | Title = question with the object; body = consequence with numbers; safe action focused. |
 | form | First field focused; primary = verb + noun. |
 | sizes | sm 400 / md 560 / lg 720; full width at &lt; 768 px with stacked buttons. |
+| low screen | Below 480 px of height (a phone on its side, 400% zoom) the dialog scrolls as one and the buttons share a row. |
 
 **Attributes**
 

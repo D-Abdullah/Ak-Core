@@ -99,7 +99,7 @@
    }
   ]
  },
- "unusedProductScaleTokens": 133,
+ "unusedProductScaleTokens": 132,
  "unusedTokens": [
   {
    "name": "blur-md",
@@ -627,10 +627,6 @@
   },
   {
    "name": "z-dropdown",
-   "reason": "scale step offered to product code"
-  },
-  {
-   "name": "z-overlay",
    "reason": "scale step offered to product code"
   }
  ],
