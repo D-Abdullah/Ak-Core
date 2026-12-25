@@ -1,0 +1,8 @@
+postgres-1  | 2026-12-25 10:00:00.000 UTC [1] LOG:  database system is ready
+{"level":30,"msg":"a line of another program"}
+{"level":"info","time":"2026-12-25T10:00:05.000Z","service":"api","traceId":"22222222222222222222222222222222","event":"outbox.added","topic":"ping.requested","eventId":"e2"}
+{"level":"info","time":"2026-12-25T10:00:05.100Z","service":
+{"level":"info","time":"2026-12-25T10:00:06.000Z","service":"web","traceId":"33333333333333333333333333333333","event":"client.report","occurredAt":"2026-12-25T10:00:04.000Z","code":"CLIENT_API_FAILED"}
+{"level":"info","time":"2026-12-25T10:00:07.000Z","service":"worker","traceId":"44444444444444444444444444444444","event":"outbox.added","topic":"ping.requested","eventId":"e4"}
+{"level":"info","time":"2026-12-25T10:00:07.100Z","service":"worker","traceId":"44444444444444444444444444444444","event":"outbox.published","topic":"ping.requested","eventId":"e4"}
+{"level":"info","time":"2026-12-25T10:00:07.200Z","service":"worker","traceId":"44444444444444444444444444444444","event":"job.started","topic":"ping.requested","jobId":"e4","attempt":1}
