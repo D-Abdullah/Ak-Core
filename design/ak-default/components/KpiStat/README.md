@@ -23,8 +23,9 @@ One key figure with label, value, change and period.
 
 | State | Behaviour |
 | --- | --- |
-| loading | Skeleton of value and delta. |
-| no data | "No requests yet in March". |
+| loading | Skeleton of value and delta, aria-busy. |
+| no data | A dash and a sentence: "No requests in April yet". |
+| error | What failed and Try again; never a zero. |
 
 **Accessibility** — Role: group Keyboard: n/a Screen reader: Delta read as "+12% vs February".
 
@@ -33,4 +34,4 @@ One key figure with label, value, change and period.
 **Do:** Abbreviate large numbers with full value on focus.  
 **Don't:** Color-only deltas.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-strong`, `--color-bg-surface-raised`, `--color-border-default`, `--color-dataviz-cat-1`, `--color-feedback-danger-text`, `--color-feedback-success-text`, `--color-text-primary`, `--color-text-secondary`, `--font-size-body-lg`, `--radius-card`, `--signature-numeral-text`, `--size-icon-sm`, `--space-160`, `--space-24`, `--space-32`, `--space-4`, `--space-80`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-xs`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-strong`, `--color-bg-surface-raised`, `--color-border-default`, `--color-dataviz-cat-1`, `--color-feedback-danger-text`, `--color-feedback-success-text`, `--color-text-primary`, `--color-text-secondary`, `--font-size-body-lg`, `--radius-card`, `--signature-numeral-text`, `--size-icon-sm`, `--space-128`, `--space-160`, `--space-24`, `--space-32`, `--space-4`, `--space-48`, `--space-80`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-xs`

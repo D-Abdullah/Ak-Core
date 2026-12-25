@@ -11,6 +11,7 @@
     { "path": "design/ak-default/foundations/**", "reason": "Generated foundations with samples and the bilingual glossary" },
     { "path": "design/ak-default/governance/*.md", "reason": "Governance pages that quote changed Arabic copy, old and new" },
     { "path": "design/ak-default/exports/locale/**", "reason": "Generated locale formats" },
+    { "path": "design/ak-default/exports/charts/ak-charts.js", "reason": "Product content: the Arabic words of the chart adapter" },
     { "path": "design/ak-default/tokens.json", "reason": "Generated tokens with Arabic type samples" },
     { "path": "design/ak-default/platforms/*/src/**", "reason": "Kit samples: default Arabic labels of the components" },
     { "path": "design/ak-default/qa/aria/**", "reason": "ARIA snapshots of the cards" },

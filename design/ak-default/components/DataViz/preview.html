@@ -27,7 +27,7 @@
   <section class="mode" data-ak-component="DataVizPalette">
     <p class="overline muted"></p>
     <div>
-      <h3 class="heading-sm">Requests by project · <span lang="ar" dir="rtl">الطلبات حسب المشروع</span></h3>
+      <h3 class="heading-sm">Requests by project</h3>
       <p class="body-sm muted">Project Atlas has the most requests (920), the pilot project the fewest (120).</p>
     </div>
     <div>
@@ -56,7 +56,7 @@
     n.setAttribute('data-theme', id); n.setAttribute('data-ak-variant', dir ? id + '-' + dir : id);
     n.querySelector('.overline').textContent = label;
     n.dir = dir || 'ltr'; n.lang = dir ? 'ar' : 'en';
-    if (dir) { n.querySelector('h3').textContent = 'الطلبات حسب المشروع'; n.querySelector('h3 + p').textContent = 'مشروع أطلس هو الأعلى بعدد 920 طلبًا، والمشروع التجريبي هو الأقل بعدد 120 طلبًا.';
+    if (dir) { const title = document.createElement('span'); title.lang = 'ar'; title.dir = 'rtl'; title.textContent = 'الطلبات حسب المشروع'; n.querySelector('h3').replaceChildren(title); n.querySelector('h3 + p').textContent = 'مشروع أطلس هو الأعلى بعدد 920 طلبًا، والمشروع التجريبي هو الأقل بعدد 120 طلبًا.';
       const th = n.querySelectorAll('thead th'); th[0].textContent = 'المشروع'; th[1].textContent = 'الطلبات';
       const lb = n.querySelectorAll('.label'); lb[0].textContent = 'فئات · بالترتيب، ولكل سلسلة اسمها'; lb[1].textContent = 'متدرج · نسبة الإنجاز من 0 إلى 100%'; lb[2].textContent = 'متباعد · مقارنة بالعام الماضي (الأزرق أقل، البرتقالي أعلى)'; }
     const bars = n.querySelector('.bars > tbody');

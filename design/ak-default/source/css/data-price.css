@@ -1,0 +1,28 @@
+/* ── Price breakdown ──
+   The lines that make up a total. It fills its column: a long name wraps and the amount stays at the end of the first line,
+   and where even that does not fit, the amount goes under the name. No query is needed. */
+.ak-breakdown { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-sm); min-inline-size: 0; padding: var(--space-inset-md); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); background: var(--color-bg-surface); color: var(--color-text-primary); }
+.ak-breakdown > * { margin: 0; }
+.ak-breakdown__lines { display: grid; gap: var(--space-stack-xs); margin: 0; padding: 0; list-style: none; }
+.ak-breakdown__line, .ak-breakdown__total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2) var(--space-inline-md); }
+.ak-breakdown__line > span:first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-breakdown__amount { margin-inline-start: auto; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end; }
+.ak-breakdown__note { display: block; color: var(--color-text-secondary); }
+.ak-breakdown__amount del { color: var(--color-text-muted); }
+.ak-breakdown__line[data-kind="discount"] > .ak-breakdown__amount { color: var(--color-feedback-success-text); }
+.ak-breakdown__line[data-kind="changed"] { padding: var(--space-inset-sm); border: var(--border-width-hairline) solid var(--color-feedback-info-border); border-radius: var(--radius-xs); background: var(--color-feedback-info-bg); }
+.ak-breakdown__group > summary { list-style: none; cursor: pointer; align-items: center; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); border-radius: var(--radius-xs); }
+.ak-breakdown__group > summary::-webkit-details-marker { display: none; }
+.ak-breakdown__group > summary > span:first-child { display: inline-flex; align-items: center; gap: var(--space-inline-xs); }
+.ak-breakdown__group > summary .ak-icon { --density-icon-size: var(--size-icon-sm); transform: rotate(-90deg); }
+.ak-breakdown__group > summary:dir(rtl) .ak-icon { transform: rotate(90deg); }
+.ak-breakdown__group[open] > summary .ak-icon { transform: none; }
+.ak-breakdown__group > summary:focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.ak-breakdown__group > .ak-breakdown__lines { padding-block-start: var(--space-stack-xs); padding-inline-start: var(--space-24); color: var(--color-text-secondary); }
+.ak-breakdown__total { padding-block-start: var(--space-stack-sm); border-block-start: var(--border-width-strong) solid var(--color-border-default); }
+.ak-breakdown__split { color: var(--color-text-secondary); }
+.ak-breakdown__pending { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
+.ak-breakdown__line > .ak-skeleton { inline-size: var(--space-64); }
+.ak-breakdown__line > .ak-skeleton:first-child { inline-size: var(--space-160); max-inline-size: 60%; }
+@media (forced-colors: active) { .ak-breakdown__group > summary:focus-visible { outline-color: Highlight; } }
+@media print { .ak-breakdown { break-inside: avoid; border-color: currentColor; } }

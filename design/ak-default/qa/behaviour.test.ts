@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chartCases } from './charts-cases.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const at = process.argv.indexOf('--tree');
@@ -209,14 +210,15 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
 { const card = read('components/ChartKit/preview.html');
   for (const lang of ['ar', 'en'] as const) { const part = new RegExp(`<section class="pv-panel" dir="\\w+" lang="${lang}"[^>]*>([\\s\\S]*?)</section>`).exec(card)![1];
     for (const width of [320, 390, 768, 1280]) { const p = await page('ak-default.css', `<main dir="${lang === 'ar' ? 'rtl' : 'ltr'}" lang="${lang}">${part}</main>`, 'data-theme="light"', {}, width);
-      const r = await p.evaluate(() => [...document.querySelectorAll('.ak-chart')].map((f) => { const svg = f.querySelector(':scope > svg')!, texts = [...svg.querySelectorAll('text')], name = (e: Element) => e.textContent!.trim();
+      const r = await p.evaluate(() => [...document.querySelectorAll('.ak-chart:is([data-ak-chart="bar"], [data-ak-chart="line"], [data-ak-chart="area"])')].map((f) => { const svg = f.querySelector(':scope > svg')!, texts = [...svg.querySelectorAll('text')], name = (e: Element) => e.textContent!.trim();
         const box = texts.map((t) => ({ t: name(t), b: t.getBoundingClientRect(), px: parseFloat(getComputedStyle(t).fontSize) * Math.hypot((t as SVGTextElement).getScreenCTM()!.a, (t as SVGTextElement).getScreenCTM()!.b) }));
         const cells = [...f.querySelectorAll('table td')].map((c) => parseFloat(c.textContent!)), said = document.getElementById(svg.getAttribute('aria-describedby') ?? '');
         return { texts: box.length, small: box.filter((x) => x.px < 11).map((x) => `${x.t} ${x.px.toFixed(1)} px`), out: box.filter((x) => x.b.left < 0 || x.b.right > innerWidth).map((x) => x.t),
           touch: box.flatMap((x, i) => box.slice(i + 1).filter((y) => x.b.left < y.b.right && y.b.left < x.b.right && x.b.top < y.b.bottom && y.b.top < x.b.bottom).map((y) => `${x.t} / ${y.t}`)),
-          title: !!f.querySelector('figcaption')?.textContent!.trim(), sentence: !!said && f.contains(said) && /\.$/.test(name(said)), marks: [...svg.querySelectorAll('text.s1')].map((t) => parseFloat(/[\d.]+/.exec(t.textContent!)?.[0] ?? 'NaN')).every((n) => cells.includes(n)) && cells.length > 0 }; })); await p.close();
-      check('T1.3', `${lang}, ${width} px: chart text of at least 11 px that touches nothing and stays on the screen`, r.length === 2 && r.every((x: any) => x.texts > 5 && !x.small.length && !x.touch.length && !x.out.length), r);
-      check('T1.3', `${lang}, ${width} px: each chart has a title, a sentence and its numbers as a table`, r.length === 2 && r.every((x: any) => x.title && x.sentence && x.marks), r); } }
+          title: !!f.querySelector('figcaption')?.textContent!.trim(), sentence: !!said && f.contains(said) && /\.$/.test(name(said)), marks: [...svg.querySelectorAll('text.s1')].map((t) => parseFloat(/[\d.]+/.exec(t.textContent!)?.[0] ?? 'NaN')).every((n) => cells.includes(n)) && cells.length > 0 }; }));
+      const whole = await p.evaluate(() => [...document.querySelectorAll('.ak-chart[data-ak-chart]')].map((f) => !!f.querySelector('figcaption')?.textContent!.trim() && !!f.querySelector('.ak-chart__summary')?.textContent!.trim() && f.querySelectorAll('.ak-chart__data tbody td').length >= 3 && !!f.querySelector(':scope > svg'))); await p.close();
+      check('T1.3', `${lang}, ${width} px: chart text of at least 11 px that touches nothing and stays on the screen`, r.length === 3 && r.every((x: any) => x.texts > 5 && !x.small.length && !x.touch.length && !x.out.length), r);
+      check('T1.3', `${lang}, ${width} px: each chart has a title, a sentence and its numbers as a table`, r.length === 3 && r.every((x: any) => x.title && x.sentence && x.marks) && whole.length === 5 && whole.every(Boolean), { r, whole }); } }
   // every chart token changes the drawing
   const p = await page('ak-default.css', `<main>${card}</main>`, 'data-theme="light"', {}, 390);
   const drawn = () => p.evaluate(() => { const at = (s: string) => getComputedStyle(document.querySelector(`.ak-chart ${s}`)!); return { 'chart-line-width-default': at('.line:not([data-emphasis])').strokeWidth, 'chart-line-width-emphasis': at('.line[data-emphasis]')?.strokeWidth, 'chart-point-size': at('.point').strokeWidth, 'chart-bar-radius': at('.bar').rx, 'chart-bar-gap': document.querySelector('.ak-chart .bar')!.getBoundingClientRect().width, 'chart-area-opacity': at('.area').fillOpacity, 'chart-grid-width': at('.grid').strokeWidth, 'chart-height': document.querySelector('.ak-chart > svg')!.getBoundingClientRect().height } as Record<string, unknown>; }).catch((e: Error) => ({ error: e.message }) as Record<string, unknown>);
@@ -444,5 +446,26 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
     check('W1-05', `an Arabic <${t}> is upright and heavier: drawn like weight 600`, drawn[`ar ${t}`] === drawn['ar heavy'] && drawn['ar heavy'] !== drawn['ar plain']); }
   check('W1-05', 'Arabic inside an English emphasis is not slanted', drawn['ar in an English em'] === drawn['ar plain']);
   await c.close(); }
+
+// ── T2.3: month calendar — keys of the grid, the choice and the request for another month (without the script none of them happens)
+for (const [lang, forward] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']]) {
+  const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'MonthCalendar', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const month = p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="states"]`);
+  await month.evaluate((m: Element) => { (window as any).asked = []; m.addEventListener('ak-month', (e: any) => (window as any).asked.push(e.detail.step)); });
+  const at = () => p.evaluate(() => Number(document.activeElement?.querySelector('.ak-month__num')?.textContent));
+  const chosen = () => month.evaluate((m: Element) => [...m.querySelectorAll('td[aria-selected="true"] .ak-month__num')].map((n) => Number(n.textContent)).join());
+  const said = () => month.locator('[data-ak-month-chosen]').textContent();
+  await month.locator('.ak-cal__day[tabindex="0"]').focus(); const start = await at();
+  await p.keyboard.press(forward); const next = await at(); await p.keyboard.press('ArrowDown'); const below = await at();
+  await p.keyboard.press('ArrowUp'); await p.keyboard.press('Enter'); const picked = await chosen(), words = await said();
+  await p.keyboard.press('Home'); const first = await at(); await p.keyboard.press('End'); const last = await at();
+  const stops = await month.locator('.ak-cal__day[tabindex="0"]').count();
+  check('T2.3', `month calendar ${lang}: one tab stop, arrows move a day and a week, Home and End the week, Enter chooses and says the day`, start === 16 && next === 17 && below === 24 && picked === '17' && !!words?.includes('17') && last - first === 6 && first <= 17 && last >= 17 && stops === 1, { start, next, below, picked, words, first, last, stops });
+  await month.locator('.ak-cal__day[aria-label*="Full"], .ak-cal__day[data-day-info="full"]').first().click({ force: true }); const after = await chosen();
+  await month.locator('.ak-cal__day[tabindex="0"]').focus(); await p.keyboard.press('PageDown'); await p.keyboard.press('PageUp'); const asked = await p.evaluate(() => (window as any).asked.join());
+  check('T2.3', `month calendar ${lang}: a full day is not chosen; Page Down asks for the next month and Page Up stops at the limit`, after === '17' && asked === '1', { after, asked }); await p.close(); }
+
+// ── T2.3: the chart adapter
+await chartCases(browser, check, DS);
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=939 subtitle="Admin grid: toolbar (search, filter, columns, density, one primary), sticky first column, sort, selection, inline edit with error, column priorities" -->
+<!-- @dsCard group="Data" height=1500 subtitle="Admin grid: toolbar (search, filter, columns, density, one primary), sticky first column, sort, selection, inline edit with error, column priorities" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -17,6 +17,7 @@
   <fieldset class="ak-segmented caption"><legend class="ak-sr-only">كثافة الصفوف</legend><label><input type="radio" name="datagrid-ar-d" checked>مضغوط</label><label><input type="radio" name="datagrid-ar-d">عادي</label></fieldset>
   <button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>فاتورة جديدة</span></button>
 </div>
+<p class="ak-scrollhint caption">مرّر أفقيًا لرؤية بقية الأعمدة.</p>
 <div class="ak-table-wrap" tabindex="0" role="region" aria-label="جدول الفواتير" data-ak-density="compact" data-ak-component="DataGrid" data-ak-variant="editing">
 <table class="ak-table ak-grid body-sm">
   <caption class="heading-sm">الفواتير (248)</caption>
@@ -36,6 +37,14 @@
 </table>
 </div>
 <nav class="ak-pagination caption" aria-label="صفحات الفواتير"><span>عرض 1–20 من 248</span><ol><li><a class="ak-page" role="link" aria-disabled="true" aria-label="الصفحة السابقة"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-left" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></a></li><li><a class="ak-page" href="#" aria-current="page">1</a></li><li><a class="ak-page" href="#">2</a></li><li><a class="ak-page" href="#" aria-label="الصفحة التالية"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-right" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></a></li></ol></nav>
+<div class="ak-table-wrap" tabindex="0" role="region" aria-label="تعذّر تحميل الفواتير" data-ak-component="DataGrid" data-ak-variant="load-error">
+<table class="ak-table body-sm"><caption class="heading-sm">تعذّر تحميل الفواتير</caption>
+  <thead><tr><th scope="col">الفاتورة</th><th scope="col" data-numeric>المبلغ (¤)</th></tr></thead>
+  <tbody><tr class="ak-table__empty"><td colspan="2"><div class="ak-empty"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><p class="body-md">لم تصل الفواتير. بقيت عوامل التصفية كما هي.</p><button class="ak-btn" data-size="sm" data-variant="secondary">إعادة المحاولة</button></div></td></tr></tbody></table></div>
+<div class="ak-table-wrap" tabindex="0" role="region" aria-label="فواتير أبريل" data-ak-component="DataGrid" data-ak-variant="empty">
+<table class="ak-table body-sm"><caption class="heading-sm">فواتير أبريل</caption>
+  <thead><tr><th scope="col">الفاتورة</th><th scope="col" data-numeric>المبلغ (¤)</th></tr></thead>
+  <tbody><tr class="ak-table__empty"><td colspan="2"><div class="ak-empty"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><p class="body-md">لا توجد فواتير في أبريل بعد.</p><button class="ak-btn" data-size="sm" data-variant="secondary">فاتورة جديدة</button></div></td></tr></tbody></table></div>
 </section>
 <section class="pv-panel" dir="ltr" lang="en" aria-label="English">
 <p class="pv-title overline">Data grid</p>
@@ -46,6 +55,7 @@
   <fieldset class="ak-segmented caption"><legend class="ak-sr-only">Row density</legend><label><input type="radio" name="datagrid-en-d" checked>Compact</label><label><input type="radio" name="datagrid-en-d">Default</label></fieldset>
   <button class="ak-btn" data-variant="primary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>New invoice</span></button>
 </div>
+<p class="ak-scrollhint caption">Scroll sideways to see the other columns.</p>
 <div class="ak-table-wrap" tabindex="0" role="region" aria-label="Invoices table" data-ak-density="compact" data-ak-component="DataGrid" data-ak-variant="editing">
 <table class="ak-table ak-grid body-sm">
   <caption class="heading-sm">Invoices (248)</caption>
@@ -65,6 +75,14 @@
 </table>
 </div>
 <nav class="ak-pagination caption" aria-label="Invoice pages"><span>Showing 1–20 of 248</span><ol><li><a class="ak-page" role="link" aria-disabled="true" aria-label="Previous page"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-left" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></a></li><li><a class="ak-page" href="#" aria-current="page">1</a></li><li><a class="ak-page" href="#">2</a></li><li><a class="ak-page" href="#" aria-label="Next page"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-right" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></a></li></ol></nav>
+<div class="ak-table-wrap" tabindex="0" role="region" aria-label="Invoices could not load" data-ak-component="DataGrid" data-ak-variant="load-error">
+<table class="ak-table body-sm"><caption class="heading-sm">Invoices could not load</caption>
+  <thead><tr><th scope="col">Invoice</th><th scope="col" data-numeric>Amount (¤)</th></tr></thead>
+  <tbody><tr class="ak-table__empty"><td colspan="2"><div class="ak-empty"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><p class="body-md">The invoices did not arrive. Your filters are kept.</p><button class="ak-btn" data-size="sm" data-variant="secondary">Try again</button></div></td></tr></tbody></table></div>
+<div class="ak-table-wrap" tabindex="0" role="region" aria-label="April invoices" data-ak-component="DataGrid" data-ak-variant="empty">
+<table class="ak-table body-sm"><caption class="heading-sm">April invoices</caption>
+  <thead><tr><th scope="col">Invoice</th><th scope="col" data-numeric>Amount (¤)</th></tr></thead>
+  <tbody><tr class="ak-table__empty"><td colspan="2"><div class="ak-empty"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><p class="body-md">No invoices in April yet.</p><button class="ak-btn" data-size="sm" data-variant="secondary">New invoice</button></div></td></tr></tbody></table></div>
 </section>
 </div>
 <script>document.querySelectorAll('.pv-indeterminate').forEach(function (el) { el.indeterminate = true; });</script>

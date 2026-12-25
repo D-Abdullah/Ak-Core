@@ -1,4 +1,4 @@
-<!-- @dsCard group="Feedback" height=195 subtitle="Count badge (neutral, accent) attached to a labelled control; numbers use tabular figures" -->
+<!-- @dsCard group="Feedback" height=340 subtitle="Count badge (neutral, accent) attached to a labelled control; numbers use tabular figures" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -15,6 +15,13 @@
   <button class="ak-btn" data-variant="secondary">قيد المراجعة<span class="ak-badge caption" data-ak-component="Badge" data-ak-variant="neutral">12</span></button>
   <span class="pv-cell"><span class="pv-label">99+</span><span class="ak-badge caption" data-tone="accent" aria-label="أكثر من 99 رسالة غير مقروءة">99+</span></span>
 </div>
+<p class="label">الحالات</p>
+<div class="pv-row">
+  <button class="ak-btn" data-variant="secondary" aria-disabled="true">المسودات<span class="ak-badge caption">0</span></button>
+  <button class="ak-btn" data-variant="secondary" data-ak-state="hover">المهام<span class="ak-badge caption">4</span></button>
+  <button class="ak-btn" data-variant="secondary" data-ak-state="focus">المهام<span class="ak-badge caption">4</span></button>
+  <button class="ak-btn" data-variant="secondary">الطلبات المؤرشفة منذ بداية العام<span class="ak-badge caption">1,248</span></button>
+</div>
 </section>
 <section class="pv-panel" dir="ltr" lang="en" aria-label="English">
 <p class="pv-title overline">Badge</p>
@@ -22,6 +29,13 @@
   <button class="ak-btn" data-variant="ghost"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="bell" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5l1.5-1.5z"/><path d="M10 20.5h4"/></svg><span>Notifications</span><span class="ak-badge caption" data-tone="accent" data-ak-component="Badge" data-ak-variant="accent">3</span></button>
   <button class="ak-btn" data-variant="secondary">In review<span class="ak-badge caption" data-ak-component="Badge" data-ak-variant="neutral">12</span></button>
   <span class="pv-cell"><span class="pv-label">99+</span><span class="ak-badge caption" data-tone="accent" aria-label="More than 99 unread messages">99+</span></span>
+</div>
+<p class="label">States</p>
+<div class="pv-row">
+  <button class="ak-btn" data-variant="secondary" aria-disabled="true">Drafts<span class="ak-badge caption">0</span></button>
+  <button class="ak-btn" data-variant="secondary" data-ak-state="hover">Tasks<span class="ak-badge caption">4</span></button>
+  <button class="ak-btn" data-variant="secondary" data-ak-state="focus">Tasks<span class="ak-badge caption">4</span></button>
+  <button class="ak-btn" data-variant="secondary">Requests archived since the start of the year<span class="ak-badge caption">1,248</span></button>
 </div>
 </section>
 </div>

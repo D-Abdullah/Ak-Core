@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=966 subtitle="Library-neutral reference: bar and line that follow their container, direct labels, hairline grid; title, one-sentence summary and table view for each chart; the plot stays LTR, text follows the page" -->
+<!-- @dsCard group="Data" height=2400 subtitle="Bar, line, area, donut and sparkline with title, one-sentence summary and table; static SVG without script, the ECharts adapter where script runs; axes run right to left in Arabic; loading, empty and error" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -11,118 +11,274 @@
 <section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
 <p class="pv-title overline">الرسوم البيانية</p>
 <div class="pv-compare">
-<figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="bar">
+<figure class="ak-chart" data-ak-chart="bar" data-ak-component="ChartKit" data-ak-variant="bar">
   <figcaption class="heading-sm" id="chartkit-ar-b">الطلبات حسب الشهر، 2026</figcaption>
   <p class="ak-chart__summary body-sm" id="chartkit-ar-bd">ديسمبر هو الأعلى بعدد 140 طلبًا، ونوفمبر هو الأقل بعدد 50 طلبًا.</p>
   <svg class="ak-chart__plot" role="img" data-ticks="none" aria-labelledby="chartkit-ar-b" aria-describedby="chartkit-ar-bd">
     <line class="axis" x1="0" x2="100%" y1="100%" y2="100%"/>
-    <svg x="0%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="60%" width="100%" height="110%"/></svg><text x="8.33%" y="60%" dy="-6" text-anchor="middle">60</text>
-    <svg x="16.67%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="46.67%" width="100%" height="110%"/></svg><text x="25%" y="46.67%" dy="-6" text-anchor="middle">80</text>
-    <svg x="33.33%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="20%" width="100%" height="110%"/></svg><text x="41.67%" y="20%" dy="-6" text-anchor="middle">120</text>
-    <svg x="50%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="33.33%" width="100%" height="110%"/></svg><text x="58.33%" y="33.33%" dy="-6" text-anchor="middle">100</text>
-    <svg x="66.67%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="66.67%" width="100%" height="110%"/></svg><text x="75%" y="66.67%" dy="-6" text-anchor="middle">50</text>
-    <svg x="83.33%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="6.67%" width="100%" height="110%"/></svg><text x="91.67%" y="6.67%" dy="-6" text-anchor="middle" class="s1">140</text>
-    <text x="8.33%" y="100%" dy="18" text-anchor="middle">يوليو</text><text x="25%" y="100%" dy="18" text-anchor="middle">أغسطس</text><text x="41.67%" y="100%" dy="18" text-anchor="middle">سبتمبر</text><text x="58.33%" y="100%" dy="18" text-anchor="middle">أكتوبر</text><text x="75%" y="100%" dy="18" text-anchor="middle">نوفمبر</text><text x="91.67%" y="100%" dy="18" text-anchor="middle">ديسمبر</text>
+    <svg x="83.35%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="60%" width="100%" height="110%"/></svg><text x="91.67%" y="60%" dy="-6" text-anchor="middle">60</text>
+    <svg x="66.68%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="46.67%" width="100%" height="110%"/></svg><text x="75%" y="46.67%" dy="-6" text-anchor="middle">80</text>
+    <svg x="50.01%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="20%" width="100%" height="110%"/></svg><text x="58.33%" y="20%" dy="-6" text-anchor="middle">120</text>
+    <svg x="33.34%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="33.33%" width="100%" height="110%"/></svg><text x="41.67%" y="33.33%" dy="-6" text-anchor="middle">100</text>
+    <svg x="16.67%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="66.67%" width="100%" height="110%"/></svg><text x="25%" y="66.67%" dy="-6" text-anchor="middle">50</text>
+    <svg x="0%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="6.67%" width="100%" height="110%"/></svg><text x="8.33%" y="6.67%" dy="-6" text-anchor="middle">140</text>
+    <text x="91.67%" y="100%" dy="18" text-anchor="middle">يوليو</text><text x="75%" y="100%" dy="18" text-anchor="middle">أغسطس</text><text x="58.33%" y="100%" dy="18" text-anchor="middle">سبتمبر</text><text x="41.67%" y="100%" dy="18" text-anchor="middle">أكتوبر</text><text x="25%" y="100%" dy="18" text-anchor="middle">نوفمبر</text><text x="8.33%" y="100%" dy="18" text-anchor="middle">ديسمبر</text>
   </svg>
   <details class="ak-chart__data">
     <summary class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>عرض كجدول</span></summary>
     <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-ar-b"><thead><tr><th scope="col">الشهر</th><th scope="col" data-numeric>الطلبات</th></tr></thead><tbody>
-      <tr><th scope="row">يوليو</th><td data-numeric>60</td></tr>
-      <tr><th scope="row">أغسطس</th><td data-numeric>80</td></tr>
-      <tr><th scope="row">سبتمبر</th><td data-numeric>120</td></tr>
-      <tr><th scope="row">أكتوبر</th><td data-numeric>100</td></tr>
-      <tr><th scope="row">نوفمبر</th><td data-numeric>50</td></tr>
-      <tr><th scope="row">ديسمبر</th><td data-numeric>140</td></tr>
+      <tr><th scope="row" data-short="يوليو">يوليو</th><td data-numeric>60</td></tr>
+      <tr><th scope="row" data-short="أغسطس">أغسطس</th><td data-numeric>80</td></tr>
+      <tr><th scope="row" data-short="سبتمبر">سبتمبر</th><td data-numeric>120</td></tr>
+      <tr><th scope="row" data-short="أكتوبر">أكتوبر</th><td data-numeric>100</td></tr>
+      <tr><th scope="row" data-short="نوفمبر">نوفمبر</th><td data-numeric>50</td></tr>
+      <tr><th scope="row" data-short="ديسمبر">ديسمبر</th><td data-numeric>140</td></tr>
     </tbody></table></div>
   </details>
 </figure>
-<figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="line">
-  <div class="ak-chart__head"><figcaption class="heading-sm" id="chartkit-ar-l">الإيراد مقابل الهدف (بالمليون، ¤)</figcaption><ul class="ak-legend caption"><li class="s1"><i></i><span>الإيراد</span></li><li class="s2 dash"><i></i><span>الهدف</span></li></ul></div>
+<figure class="ak-chart" data-ak-chart="line" data-ak-component="ChartKit" data-ak-variant="line">
+  <figcaption class="heading-sm" id="chartkit-ar-l">الإيراد مقابل الهدف (بالمليون، ¤)</figcaption>
   <p class="ak-chart__summary body-sm" id="chartkit-ar-ld">تجاوز الإيراد الهدف لأول مرة في ديسمبر: 1.24 مقابل 1.10.</p>
+  <ul class="ak-legend caption"><li class="s1"><i></i><span>الإيراد</span></li><li class="s2 dash"><i></i><span>الهدف</span></li></ul>
   <svg class="ak-chart__plot" role="img" aria-labelledby="chartkit-ar-l" aria-describedby="chartkit-ar-ld">
-    <line class="grid" x1="0" x2="100%" y1="0%" y2="0%"/><text x="-8" y="0%" dy="4" text-anchor="end">1.5</text>
-    <line class="grid" x1="0" x2="100%" y1="33.33%" y2="33.33%"/><text x="-8" y="33.33%" dy="4" text-anchor="end">1.0</text>
-    <line class="grid" x1="0" x2="100%" y1="66.67%" y2="66.67%"/><text x="-8" y="66.67%" dy="4" text-anchor="end">0.5</text>
-    <line class="axis" x1="0" x2="100%" y1="100%" y2="100%"/><text x="-8" y="100%" dy="4" text-anchor="end">0</text>
+    <line class="grid" x1="0" x2="100%" y1="0%" y2="0%"/><text x="100%" dx="8" y="0%" dy="4" text-anchor="start">1.5</text>
+    <line class="grid" x1="0" x2="100%" y1="33.33%" y2="33.33%"/><text x="100%" dx="8" y="33.33%" dy="4" text-anchor="start">1.0</text>
+    <line class="grid" x1="0" x2="100%" y1="66.67%" y2="66.67%"/><text x="100%" dx="8" y="66.67%" dy="4" text-anchor="start">0.5</text>
+    <line class="axis" x1="0" x2="100%" y1="100%" y2="100%"/><text x="100%" dx="8" y="100%" dy="4" text-anchor="start">0</text>
     <svg class="ak-chart__scale" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
-      <polygon class="s1 area" points="8.33,100 8.33,68 25,54.67 41.67,48.67 58.33,34.67 75,37.33 91.67,17.33 91.67,100"/>
-      <polyline class="s2 line dash" points="8.33,43.33 25,40 41.67,36.67 58.33,33.33 75,30 91.67,26.67"/>
-      <polyline class="s1 line" data-emphasis points="8.33,68 25,54.67 41.67,48.67 58.33,34.67 75,37.33 91.67,17.33"/>
+      <polyline class="s2 line dash" points="91.67,43.33 75,40 58.33,36.67 41.67,33.33 25,30 8.33,26.67"/>
+      <polyline class="s1 line" data-emphasis points="91.67,68 75,54.67 58.33,48.67 41.67,34.67 25,37.33 8.33,17.33"/>
     </svg>
-    <line class="s1 point" x1="91.67%" x2="91.67%" y1="17.33%" y2="17.33%"/>
-    <text x="100%" y="17.33%" dy="-10" text-anchor="end" class="s1">الإيراد 1.24</text><text x="8.33%" y="43.33%" dy="-12" class="s2">الهدف</text>
-    <text x="25%" y="100%" dy="18" text-anchor="middle">أغسطس</text><text x="58.33%" y="100%" dy="18" text-anchor="middle">أكتوبر</text><text x="91.67%" y="100%" dy="18" text-anchor="middle">ديسمبر</text>
+    <line class="s1 point" x1="8.33%" x2="8.33%" y1="17.33%" y2="17.33%"/>
+    <text x="0%" y="17.33%" dy="-10" text-anchor="start" class="s1">الإيراد 1.24</text>
+    <text x="91.67%" y="43.33%" dy="-12" text-anchor="end" class="s2">الهدف</text>
+    <text x="75%" y="100%" dy="18" text-anchor="middle">أغسطس</text><text x="41.67%" y="100%" dy="18" text-anchor="middle">أكتوبر</text><text x="8.33%" y="100%" dy="18" text-anchor="middle">ديسمبر</text>
   </svg>
   <details class="ak-chart__data">
     <summary class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>عرض كجدول</span></summary>
-    <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-ar-l"><thead><tr><th scope="col">الشهر</th><th scope="col" data-numeric>الإيراد</th><th scope="col" data-numeric>الهدف</th></tr></thead><tbody>
-      <tr><th scope="row">يوليو</th><td data-numeric>0.48</td><td data-numeric>0.85</td></tr>
-      <tr><th scope="row">أغسطس</th><td data-numeric>0.68</td><td data-numeric>0.90</td></tr>
-      <tr><th scope="row">سبتمبر</th><td data-numeric>0.77</td><td data-numeric>0.95</td></tr>
-      <tr><th scope="row">أكتوبر</th><td data-numeric>0.98</td><td data-numeric>1.00</td></tr>
-      <tr><th scope="row">نوفمبر</th><td data-numeric>0.94</td><td data-numeric>1.05</td></tr>
-      <tr><th scope="row">ديسمبر</th><td data-numeric>1.24</td><td data-numeric>1.10</td></tr>
+    <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-ar-l"><thead><tr><th scope="col">الشهر</th><th scope="col" data-numeric data-emphasis>الإيراد</th><th scope="col" data-numeric>الهدف</th></tr></thead><tbody>
+      <tr><th scope="row" data-short="يوليو">يوليو</th><td data-numeric>0.48</td><td data-numeric>0.85</td></tr>
+      <tr><th scope="row" data-short="أغسطس">أغسطس</th><td data-numeric>0.68</td><td data-numeric>0.90</td></tr>
+      <tr><th scope="row" data-short="سبتمبر">سبتمبر</th><td data-numeric>0.77</td><td data-numeric>0.95</td></tr>
+      <tr><th scope="row" data-short="أكتوبر">أكتوبر</th><td data-numeric>0.98</td><td data-numeric>1.00</td></tr>
+      <tr><th scope="row" data-short="نوفمبر">نوفمبر</th><td data-numeric>0.94</td><td data-numeric>1.05</td></tr>
+      <tr><th scope="row" data-short="ديسمبر">ديسمبر</th><td data-numeric>1.24</td><td data-numeric>1.10</td></tr>
     </tbody></table></div>
   </details>
+</figure>
+<figure class="ak-chart" data-ak-chart="area" data-ak-component="ChartKit" data-ak-variant="area">
+  <figcaption class="heading-sm" id="chartkit-ar-a">الإيراد الشهري (بالمليون، ¤)</figcaption>
+  <p class="ak-chart__summary body-sm" id="chartkit-ar-ad">ارتفع الإيراد من 0.48 في يوليو إلى 1.24 في ديسمبر.</p>
+  <svg class="ak-chart__plot" role="img" aria-labelledby="chartkit-ar-a" aria-describedby="chartkit-ar-ad">
+    <line class="grid" x1="0" x2="100%" y1="0%" y2="0%"/><text x="100%" dx="8" y="0%" dy="4" text-anchor="start">1.5</text>
+    <line class="grid" x1="0" x2="100%" y1="33.33%" y2="33.33%"/><text x="100%" dx="8" y="33.33%" dy="4" text-anchor="start">1.0</text>
+    <line class="grid" x1="0" x2="100%" y1="66.67%" y2="66.67%"/><text x="100%" dx="8" y="66.67%" dy="4" text-anchor="start">0.5</text>
+    <line class="axis" x1="0" x2="100%" y1="100%" y2="100%"/><text x="100%" dx="8" y="100%" dy="4" text-anchor="start">0</text>
+    <svg class="ak-chart__scale" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
+      <polygon class="s1 area" points="91.67,100 91.67,68 75,54.67 58.33,48.67 41.67,34.67 25,37.33 8.33,17.33 8.33,100"/>
+      <polyline class="s1 line" data-emphasis points="91.67,68 75,54.67 58.33,48.67 41.67,34.67 25,37.33 8.33,17.33"/>
+    </svg>
+    <text x="75%" y="100%" dy="18" text-anchor="middle">أغسطس</text><text x="41.67%" y="100%" dy="18" text-anchor="middle">أكتوبر</text><text x="8.33%" y="100%" dy="18" text-anchor="middle">ديسمبر</text>
+  </svg>
+  <details class="ak-chart__data">
+    <summary class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>عرض كجدول</span></summary>
+    <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-ar-a"><thead><tr><th scope="col">الشهر</th><th scope="col" data-numeric>الإيراد</th></tr></thead><tbody>
+      <tr><th scope="row" data-short="يوليو">يوليو</th><td data-numeric>0.48</td></tr>
+      <tr><th scope="row" data-short="أغسطس">أغسطس</th><td data-numeric>0.68</td></tr>
+      <tr><th scope="row" data-short="سبتمبر">سبتمبر</th><td data-numeric>0.77</td></tr>
+      <tr><th scope="row" data-short="أكتوبر">أكتوبر</th><td data-numeric>0.98</td></tr>
+      <tr><th scope="row" data-short="نوفمبر">نوفمبر</th><td data-numeric>0.94</td></tr>
+      <tr><th scope="row" data-short="ديسمبر">ديسمبر</th><td data-numeric>1.24</td></tr>
+    </tbody></table></div>
+  </details>
+</figure>
+<figure class="ak-chart" data-ak-chart="donut" data-ak-component="ChartKit" data-ak-variant="donut">
+  <figcaption class="heading-sm" id="chartkit-ar-o">الطلبات المفتوحة حسب المشروع</figcaption>
+  <p class="ak-chart__summary body-sm" id="chartkit-ar-od">في مشروع أطلس وحده 12 من 20 طلبًا مفتوحًا.</p>
+  <svg class="ak-chart__plot ak-chart__ring" role="img" data-ticks="none" aria-labelledby="chartkit-ar-o" aria-describedby="chartkit-ar-od">
+    <circle class="s1 arc" cx="50%" cy="50%" r="34%" pathLength="100" stroke-dasharray="59.2 40.8" stroke-dashoffset="25"/>
+    <circle class="s2 arc" cx="50%" cy="50%" r="34%" pathLength="100" stroke-dasharray="24.2 75.8" stroke-dashoffset="-35"/>
+    <circle class="s3 arc" cx="50%" cy="50%" r="34%" pathLength="100" stroke-dasharray="14.2 85.8" stroke-dashoffset="-60"/>
+  </svg>
+  <ul class="ak-legend caption" data-kind="fill"><li class="s1"><i></i><span>مشروع أطلس: 12</span></li><li class="s2"><i></i><span>مشروع الأرز: 5</span></li><li class="s3"><i></i><span>مشروع دلتا: 3</span></li></ul>
+  <details class="ak-chart__data">
+    <summary class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>عرض كجدول</span></summary>
+    <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-ar-o"><thead><tr><th scope="col">المشروع</th><th scope="col" data-numeric>الطلبات المفتوحة</th></tr></thead><tbody>
+      <tr><th scope="row">مشروع أطلس</th><td data-numeric>12</td></tr>
+      <tr><th scope="row">مشروع الأرز</th><td data-numeric>5</td></tr>
+      <tr><th scope="row">مشروع دلتا</th><td data-numeric>3</td></tr>
+    </tbody></table></div>
+  </details>
+</figure>
+<figure class="ak-chart" data-ak-chart="sparkline" data-ak-component="ChartKit" data-ak-variant="sparkline">
+  <figcaption class="heading-sm" id="chartkit-ar-s">الطلبات، آخر 6 أشهر</figcaption>
+  <p class="ak-chart__summary body-sm" id="chartkit-ar-sd">صعدت الطلبات من 60 إلى 140 مع تراجع في نوفمبر.</p>
+  <svg class="ak-spark" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-labelledby="chartkit-ar-s" aria-describedby="chartkit-ar-sd"><polyline points="100,16.86 80,13.14 60,5.71 40,9.43 20,18.71 0,2"/></svg>
+  <details class="ak-chart__data">
+    <summary class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>عرض كجدول</span></summary>
+    <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-ar-s"><thead><tr><th scope="col">الشهر</th><th scope="col" data-numeric>الطلبات</th></tr></thead><tbody>
+      <tr><th scope="row" data-short="يوليو">يوليو</th><td data-numeric>60</td></tr>
+      <tr><th scope="row" data-short="أغسطس">أغسطس</th><td data-numeric>80</td></tr>
+      <tr><th scope="row" data-short="سبتمبر">سبتمبر</th><td data-numeric>120</td></tr>
+      <tr><th scope="row" data-short="أكتوبر">أكتوبر</th><td data-numeric>100</td></tr>
+      <tr><th scope="row" data-short="نوفمبر">نوفمبر</th><td data-numeric>50</td></tr>
+      <tr><th scope="row" data-short="ديسمبر">ديسمبر</th><td data-numeric>140</td></tr>
+    </tbody></table></div>
+  </details>
+</figure>
+</div>
+<div class="pv-compare">
+<figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="loading" aria-busy="true">
+  <figcaption class="heading-sm">الطلبات حسب الشهر</figcaption>
+  <p class="ak-chart__summary body-sm">جارٍ تحميل الأرقام…</p>
+  <div class="ak-chart__skeleton" aria-hidden="true"><span class="ak-skeleton"></span><span class="ak-skeleton"></span><span class="ak-skeleton"></span><span class="ak-skeleton"></span><span class="ak-skeleton"></span><span class="ak-skeleton"></span></div>
+</figure>
+<figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="empty">
+  <figcaption class="heading-sm">الطلبات حسب الشهر</figcaption>
+  <p class="ak-chart__summary body-sm">لا توجد طلبات في هذه الفترة بعد.</p>
+  <div class="ak-chart__empty body-sm"><button class="ak-btn" data-size="sm" data-variant="secondary">عرض آخر 12 شهرًا</button></div>
+</figure>
+<figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="error">
+  <figcaption class="heading-sm">الطلبات حسب الشهر</figcaption>
+  <p class="ak-chart__summary body-sm">تعذّر تحميل الأرقام، وبقيت عوامل التصفية كما هي.</p>
+  <div class="ak-chart__empty body-sm"><button class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>إعادة المحاولة</span></button></div>
 </figure>
 </div>
 </section>
 <section class="pv-panel" dir="ltr" lang="en" aria-label="English">
 <p class="pv-title overline">Chart kit</p>
 <div class="pv-compare">
-<figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="bar">
+<figure class="ak-chart" data-ak-chart="bar" data-ak-component="ChartKit" data-ak-variant="bar">
   <figcaption class="heading-sm" id="chartkit-en-b">Requests by month, 2026</figcaption>
   <p class="ak-chart__summary body-sm" id="chartkit-en-bd">December was the busiest month (140 requests), November the quietest (50).</p>
   <svg class="ak-chart__plot" role="img" data-ticks="none" aria-labelledby="chartkit-en-b" aria-describedby="chartkit-en-bd">
     <line class="axis" x1="0" x2="100%" y1="100%" y2="100%"/>
     <svg x="0%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="60%" width="100%" height="110%"/></svg><text x="8.33%" y="60%" dy="-6" text-anchor="middle">60</text>
     <svg x="16.67%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="46.67%" width="100%" height="110%"/></svg><text x="25%" y="46.67%" dy="-6" text-anchor="middle">80</text>
-    <svg x="33.33%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="20%" width="100%" height="110%"/></svg><text x="41.67%" y="20%" dy="-6" text-anchor="middle">120</text>
-    <svg x="50%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="33.33%" width="100%" height="110%"/></svg><text x="58.33%" y="33.33%" dy="-6" text-anchor="middle">100</text>
-    <svg x="66.67%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="66.67%" width="100%" height="110%"/></svg><text x="75%" y="66.67%" dy="-6" text-anchor="middle">50</text>
-    <svg x="83.33%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="6.67%" width="100%" height="110%"/></svg><text x="91.67%" y="6.67%" dy="-6" text-anchor="middle" class="s1">140</text>
+    <svg x="33.34%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="20%" width="100%" height="110%"/></svg><text x="41.67%" y="20%" dy="-6" text-anchor="middle">120</text>
+    <svg x="50.01%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="33.33%" width="100%" height="110%"/></svg><text x="58.33%" y="33.33%" dy="-6" text-anchor="middle">100</text>
+    <svg x="66.68%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="66.67%" width="100%" height="110%"/></svg><text x="75%" y="66.67%" dy="-6" text-anchor="middle">50</text>
+    <svg x="83.35%" y="0" width="16.67%" height="100%"><rect class="s1 bar" y="6.67%" width="100%" height="110%"/></svg><text x="91.67%" y="6.67%" dy="-6" text-anchor="middle">140</text>
     <text x="8.33%" y="100%" dy="18" text-anchor="middle">Jul</text><text x="25%" y="100%" dy="18" text-anchor="middle">Aug</text><text x="41.67%" y="100%" dy="18" text-anchor="middle">Sep</text><text x="58.33%" y="100%" dy="18" text-anchor="middle">Oct</text><text x="75%" y="100%" dy="18" text-anchor="middle">Nov</text><text x="91.67%" y="100%" dy="18" text-anchor="middle">Dec</text>
   </svg>
   <details class="ak-chart__data">
     <summary class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>Show as table</span></summary>
     <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-en-b"><thead><tr><th scope="col">Month</th><th scope="col" data-numeric>Requests</th></tr></thead><tbody>
-      <tr><th scope="row">July</th><td data-numeric>60</td></tr>
-      <tr><th scope="row">August</th><td data-numeric>80</td></tr>
-      <tr><th scope="row">September</th><td data-numeric>120</td></tr>
-      <tr><th scope="row">October</th><td data-numeric>100</td></tr>
-      <tr><th scope="row">November</th><td data-numeric>50</td></tr>
-      <tr><th scope="row">December</th><td data-numeric>140</td></tr>
+      <tr><th scope="row" data-short="Jul">July</th><td data-numeric>60</td></tr>
+      <tr><th scope="row" data-short="Aug">August</th><td data-numeric>80</td></tr>
+      <tr><th scope="row" data-short="Sep">September</th><td data-numeric>120</td></tr>
+      <tr><th scope="row" data-short="Oct">October</th><td data-numeric>100</td></tr>
+      <tr><th scope="row" data-short="Nov">November</th><td data-numeric>50</td></tr>
+      <tr><th scope="row" data-short="Dec">December</th><td data-numeric>140</td></tr>
     </tbody></table></div>
   </details>
 </figure>
-<figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="line">
-  <div class="ak-chart__head"><figcaption class="heading-sm" id="chartkit-en-l">Revenue vs target (¤ M)</figcaption><ul class="ak-legend caption"><li class="s1"><i></i><span>Revenue</span></li><li class="s2 dash"><i></i><span>Target</span></li></ul></div>
+<figure class="ak-chart" data-ak-chart="line" data-ak-component="ChartKit" data-ak-variant="line">
+  <figcaption class="heading-sm" id="chartkit-en-l">Revenue vs target (¤ M)</figcaption>
   <p class="ak-chart__summary body-sm" id="chartkit-en-ld">Revenue passed the target for the first time in December: 1.24 against 1.10.</p>
+  <ul class="ak-legend caption"><li class="s1"><i></i><span>Revenue</span></li><li class="s2 dash"><i></i><span>Target</span></li></ul>
   <svg class="ak-chart__plot" role="img" aria-labelledby="chartkit-en-l" aria-describedby="chartkit-en-ld">
-    <line class="grid" x1="0" x2="100%" y1="0%" y2="0%"/><text x="-8" y="0%" dy="4" text-anchor="end">1.5</text>
-    <line class="grid" x1="0" x2="100%" y1="33.33%" y2="33.33%"/><text x="-8" y="33.33%" dy="4" text-anchor="end">1.0</text>
-    <line class="grid" x1="0" x2="100%" y1="66.67%" y2="66.67%"/><text x="-8" y="66.67%" dy="4" text-anchor="end">0.5</text>
-    <line class="axis" x1="0" x2="100%" y1="100%" y2="100%"/><text x="-8" y="100%" dy="4" text-anchor="end">0</text>
+    <line class="grid" x1="0" x2="100%" y1="0%" y2="0%"/><text x="0" dx="-8" y="0%" dy="4" text-anchor="end">1.5</text>
+    <line class="grid" x1="0" x2="100%" y1="33.33%" y2="33.33%"/><text x="0" dx="-8" y="33.33%" dy="4" text-anchor="end">1.0</text>
+    <line class="grid" x1="0" x2="100%" y1="66.67%" y2="66.67%"/><text x="0" dx="-8" y="66.67%" dy="4" text-anchor="end">0.5</text>
+    <line class="axis" x1="0" x2="100%" y1="100%" y2="100%"/><text x="0" dx="-8" y="100%" dy="4" text-anchor="end">0</text>
     <svg class="ak-chart__scale" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
-      <polygon class="s1 area" points="8.33,100 8.33,68 25,54.67 41.67,48.67 58.33,34.67 75,37.33 91.67,17.33 91.67,100"/>
       <polyline class="s2 line dash" points="8.33,43.33 25,40 41.67,36.67 58.33,33.33 75,30 91.67,26.67"/>
       <polyline class="s1 line" data-emphasis points="8.33,68 25,54.67 41.67,48.67 58.33,34.67 75,37.33 91.67,17.33"/>
     </svg>
     <line class="s1 point" x1="91.67%" x2="91.67%" y1="17.33%" y2="17.33%"/>
-    <text x="100%" y="17.33%" dy="-10" text-anchor="end" class="s1">Revenue 1.24</text><text x="8.33%" y="43.33%" dy="-12" class="s2">Target</text>
+    <text x="100%" y="17.33%" dy="-10" text-anchor="end" class="s1">Revenue 1.24</text>
+    <text x="8.33%" y="43.33%" dy="-12" text-anchor="start" class="s2">Target</text>
     <text x="25%" y="100%" dy="18" text-anchor="middle">Aug</text><text x="58.33%" y="100%" dy="18" text-anchor="middle">Oct</text><text x="91.67%" y="100%" dy="18" text-anchor="middle">Dec</text>
   </svg>
   <details class="ak-chart__data">
     <summary class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>Show as table</span></summary>
-    <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-en-l"><thead><tr><th scope="col">Month</th><th scope="col" data-numeric>Revenue</th><th scope="col" data-numeric>Target</th></tr></thead><tbody>
-      <tr><th scope="row">July</th><td data-numeric>0.48</td><td data-numeric>0.85</td></tr>
-      <tr><th scope="row">August</th><td data-numeric>0.68</td><td data-numeric>0.90</td></tr>
-      <tr><th scope="row">September</th><td data-numeric>0.77</td><td data-numeric>0.95</td></tr>
-      <tr><th scope="row">October</th><td data-numeric>0.98</td><td data-numeric>1.00</td></tr>
-      <tr><th scope="row">November</th><td data-numeric>0.94</td><td data-numeric>1.05</td></tr>
-      <tr><th scope="row">December</th><td data-numeric>1.24</td><td data-numeric>1.10</td></tr>
+    <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-en-l"><thead><tr><th scope="col">Month</th><th scope="col" data-numeric data-emphasis>Revenue</th><th scope="col" data-numeric>Target</th></tr></thead><tbody>
+      <tr><th scope="row" data-short="Jul">July</th><td data-numeric>0.48</td><td data-numeric>0.85</td></tr>
+      <tr><th scope="row" data-short="Aug">August</th><td data-numeric>0.68</td><td data-numeric>0.90</td></tr>
+      <tr><th scope="row" data-short="Sep">September</th><td data-numeric>0.77</td><td data-numeric>0.95</td></tr>
+      <tr><th scope="row" data-short="Oct">October</th><td data-numeric>0.98</td><td data-numeric>1.00</td></tr>
+      <tr><th scope="row" data-short="Nov">November</th><td data-numeric>0.94</td><td data-numeric>1.05</td></tr>
+      <tr><th scope="row" data-short="Dec">December</th><td data-numeric>1.24</td><td data-numeric>1.10</td></tr>
     </tbody></table></div>
   </details>
+</figure>
+<figure class="ak-chart" data-ak-chart="area" data-ak-component="ChartKit" data-ak-variant="area">
+  <figcaption class="heading-sm" id="chartkit-en-a">Monthly revenue (¤ M)</figcaption>
+  <p class="ak-chart__summary body-sm" id="chartkit-en-ad">Revenue rose from 0.48 in July to 1.24 in December.</p>
+  <svg class="ak-chart__plot" role="img" aria-labelledby="chartkit-en-a" aria-describedby="chartkit-en-ad">
+    <line class="grid" x1="0" x2="100%" y1="0%" y2="0%"/><text x="0" dx="-8" y="0%" dy="4" text-anchor="end">1.5</text>
+    <line class="grid" x1="0" x2="100%" y1="33.33%" y2="33.33%"/><text x="0" dx="-8" y="33.33%" dy="4" text-anchor="end">1.0</text>
+    <line class="grid" x1="0" x2="100%" y1="66.67%" y2="66.67%"/><text x="0" dx="-8" y="66.67%" dy="4" text-anchor="end">0.5</text>
+    <line class="axis" x1="0" x2="100%" y1="100%" y2="100%"/><text x="0" dx="-8" y="100%" dy="4" text-anchor="end">0</text>
+    <svg class="ak-chart__scale" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
+      <polygon class="s1 area" points="8.33,100 8.33,68 25,54.67 41.67,48.67 58.33,34.67 75,37.33 91.67,17.33 91.67,100"/>
+      <polyline class="s1 line" data-emphasis points="8.33,68 25,54.67 41.67,48.67 58.33,34.67 75,37.33 91.67,17.33"/>
+    </svg>
+    <text x="25%" y="100%" dy="18" text-anchor="middle">Aug</text><text x="58.33%" y="100%" dy="18" text-anchor="middle">Oct</text><text x="91.67%" y="100%" dy="18" text-anchor="middle">Dec</text>
+  </svg>
+  <details class="ak-chart__data">
+    <summary class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>Show as table</span></summary>
+    <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-en-a"><thead><tr><th scope="col">Month</th><th scope="col" data-numeric>Revenue</th></tr></thead><tbody>
+      <tr><th scope="row" data-short="Jul">July</th><td data-numeric>0.48</td></tr>
+      <tr><th scope="row" data-short="Aug">August</th><td data-numeric>0.68</td></tr>
+      <tr><th scope="row" data-short="Sep">September</th><td data-numeric>0.77</td></tr>
+      <tr><th scope="row" data-short="Oct">October</th><td data-numeric>0.98</td></tr>
+      <tr><th scope="row" data-short="Nov">November</th><td data-numeric>0.94</td></tr>
+      <tr><th scope="row" data-short="Dec">December</th><td data-numeric>1.24</td></tr>
+    </tbody></table></div>
+  </details>
+</figure>
+<figure class="ak-chart" data-ak-chart="donut" data-ak-component="ChartKit" data-ak-variant="donut">
+  <figcaption class="heading-sm" id="chartkit-en-o">Open requests by project</figcaption>
+  <p class="ak-chart__summary body-sm" id="chartkit-en-od">Project Atlas alone holds 12 of the 20 open requests.</p>
+  <svg class="ak-chart__plot ak-chart__ring" role="img" data-ticks="none" aria-labelledby="chartkit-en-o" aria-describedby="chartkit-en-od">
+    <circle class="s1 arc" cx="50%" cy="50%" r="34%" pathLength="100" stroke-dasharray="59.2 40.8" stroke-dashoffset="25"/>
+    <circle class="s2 arc" cx="50%" cy="50%" r="34%" pathLength="100" stroke-dasharray="24.2 75.8" stroke-dashoffset="-35"/>
+    <circle class="s3 arc" cx="50%" cy="50%" r="34%" pathLength="100" stroke-dasharray="14.2 85.8" stroke-dashoffset="-60"/>
+  </svg>
+  <ul class="ak-legend caption" data-kind="fill"><li class="s1"><i></i><span>Project Atlas: 12</span></li><li class="s2"><i></i><span>Project Cedar: 5</span></li><li class="s3"><i></i><span>Project Delta: 3</span></li></ul>
+  <details class="ak-chart__data">
+    <summary class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>Show as table</span></summary>
+    <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-en-o"><thead><tr><th scope="col">Project</th><th scope="col" data-numeric>Open requests</th></tr></thead><tbody>
+      <tr><th scope="row">Project Atlas</th><td data-numeric>12</td></tr>
+      <tr><th scope="row">Project Cedar</th><td data-numeric>5</td></tr>
+      <tr><th scope="row">Project Delta</th><td data-numeric>3</td></tr>
+    </tbody></table></div>
+  </details>
+</figure>
+<figure class="ak-chart" data-ak-chart="sparkline" data-ak-component="ChartKit" data-ak-variant="sparkline">
+  <figcaption class="heading-sm" id="chartkit-en-s">Requests, last 6 months</figcaption>
+  <p class="ak-chart__summary body-sm" id="chartkit-en-sd">Requests rose from 60 to 140, with a dip in November.</p>
+  <svg class="ak-spark" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-labelledby="chartkit-en-s" aria-describedby="chartkit-en-sd"><polyline points="0,16.86 20,13.14 40,5.71 60,9.43 80,18.71 100,2"/></svg>
+  <details class="ak-chart__data">
+    <summary class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>Show as table</span></summary>
+    <div class="ak-table-wrap"><table class="ak-table" aria-labelledby="chartkit-en-s"><thead><tr><th scope="col">Month</th><th scope="col" data-numeric>Requests</th></tr></thead><tbody>
+      <tr><th scope="row" data-short="Jul">July</th><td data-numeric>60</td></tr>
+      <tr><th scope="row" data-short="Aug">August</th><td data-numeric>80</td></tr>
+      <tr><th scope="row" data-short="Sep">September</th><td data-numeric>120</td></tr>
+      <tr><th scope="row" data-short="Oct">October</th><td data-numeric>100</td></tr>
+      <tr><th scope="row" data-short="Nov">November</th><td data-numeric>50</td></tr>
+      <tr><th scope="row" data-short="Dec">December</th><td data-numeric>140</td></tr>
+    </tbody></table></div>
+  </details>
+</figure>
+</div>
+<div class="pv-compare">
+<figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="loading" aria-busy="true">
+  <figcaption class="heading-sm">Requests by month</figcaption>
+  <p class="ak-chart__summary body-sm">Loading the figures…</p>
+  <div class="ak-chart__skeleton" aria-hidden="true"><span class="ak-skeleton"></span><span class="ak-skeleton"></span><span class="ak-skeleton"></span><span class="ak-skeleton"></span><span class="ak-skeleton"></span><span class="ak-skeleton"></span></div>
+</figure>
+<figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="empty">
+  <figcaption class="heading-sm">Requests by month</figcaption>
+  <p class="ak-chart__summary body-sm">No requests in this period yet.</p>
+  <div class="ak-chart__empty body-sm"><button class="ak-btn" data-size="sm" data-variant="secondary">Show the last 12 months</button></div>
+</figure>
+<figure class="ak-chart" data-ak-component="ChartKit" data-ak-variant="error">
+  <figcaption class="heading-sm">Requests by month</figcaption>
+  <p class="ak-chart__summary body-sm">The figures could not be loaded. Your filters are kept.</p>
+  <div class="ak-chart__empty body-sm"><button class="ak-btn" data-size="sm" data-variant="secondary"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>Try again</span></button></div>
 </figure>
 </div>
 </section>

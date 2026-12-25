@@ -1,4 +1,4 @@
-<!-- @dsCard group="Feedback" height=440 subtitle="Status tag: text always, color only in addition; dot or icon; six tones in four modes" -->
+<!-- @dsCard group="Feedback" height=620 subtitle="Status tag: text always, color only in addition; dot or icon; six tones in four modes" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:وسم الحالة|Status tag}}</p>
 <div class="pv-row">
@@ -14,6 +14,12 @@
   <span class="ak-status caption" data-tone="success">{{icon:check}}{{t:مدفوع بالكامل|Paid in full}}</span>
   <span class="ak-status caption" data-tone="danger">{{icon:alert-octagon}}{{t:فشل الدفع|Payment failed}}</span>
   <span class="ak-status caption" data-tone="warning">{{icon:offline}}{{t:غير متزامن|Not synced}}</span>
+</div>
+<p class="label">{{t:نص طويل، وجارٍ التحميل، وغير معروف|Long text, loading, unknown}}</p>
+<div class="pv-row">
+  <span class="ak-status caption" data-wrap data-tone="warning" data-ak-component="StatusTag" data-ak-variant="long">{{t:بانتظار رد مقدّم الطلب على سؤال المراجع قبل 7 مارس 2027|Waiting for the requester to answer the reviewer’s question before 7 March 2027}}</span>
+  <span class="ak-status caption" aria-busy="true" data-ak-component="StatusTag" data-ak-variant="loading"><span class="ak-sr-only">{{t:جارٍ تحميل الحالة|Loading the status}}</span><span class="ak-skeleton" aria-hidden="true"></span></span>
+  <span class="ak-status caption">{{t:الحالة غير معروفة|Status unknown}}</span>
 </div>
 <!--/PANEL-->
 <!--MODES-->
