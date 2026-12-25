@@ -31,4 +31,4 @@ Poster with a labelled play button; third-party player loads only after the pres
 **Do:** Captions in Arabic and English.  
 **Don't:** Video as the only source of key info.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--border-width-hairline`, `--color-bg-inverse`, `--color-bg-surface-sunken`, `--color-border-subtle`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-inverse`, `--color-text-secondary`, `--focus-ring-offset`, `--font-text`, `--radius-card`, `--radius-pill`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-xs`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-focus`, `--border-width-hairline`, `--color-bg-inverse`, `--color-bg-surface-sunken`, `--color-border-subtle`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-inverse`, `--color-text-secondary`, `--focus-ring-offset`, `--font-text`, `--radius-card`, `--radius-pill`, `--size-target-pointer`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-xs`

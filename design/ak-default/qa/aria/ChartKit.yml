@@ -1,26 +1,60 @@
 - region "العربية":
   - paragraph: الرسوم البيانية
-  - figure:
+  - figure "الطلبات حسب الشهر، 2026":
     - text: الطلبات حسب الشهر، 2026
-    - button "عرض كجدول"
-    - img "الطلبات حسب الشهر، 2026": 150 100 50 0 60 80 120 100 50 140 يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر
-    - paragraph: "أعلى شهر: ديسمبر (140 طلبًا). أقل شهر: نوفمبر (50)."
+    - paragraph: ديسمبر هو الأعلى بعدد 140 طلبًا، ونوفمبر هو الأقل بعدد 50 طلبًا.
+    - img "الطلبات حسب الشهر، 2026":
+      - img
+      - text: "60"
+      - img
+      - text: "80"
+      - img
+      - text: "120"
+      - img
+      - text: "100"
+      - img
+      - text: "50"
+      - img
+      - text: 140 يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر
+    - group: عرض كجدول
   - figure:
     - text: الإيراد مقابل الهدف (بالمليون، ¤)
     - list:
       - listitem: الإيراد
       - listitem: الهدف
-    - img "الإيراد مقابل الهدف (بالمليون، ¤)": 1.5 0.75 0 1.24 الهدف يوليو سبتمبر نوفمبر
+    - paragraph: "تجاوز الإيراد الهدف لأول مرة في ديسمبر: 1.24 مقابل 1.10."
+    - img "الإيراد مقابل الهدف (بالمليون، ¤)":
+      - text: 1.5 1.0 0.5 0
+      - img
+      - text: الإيراد 1.24 الهدف أغسطس أكتوبر ديسمبر
+    - group: عرض كجدول
 - region "English":
   - paragraph: Chart kit
-  - figure:
+  - figure "Requests by month, 2026":
     - text: Requests by month, 2026
-    - button "Show as table"
-    - img "Requests by month, 2026": 150 100 50 0 60 80 120 100 50 140 Jul Aug Sep Oct Nov Dec
-    - paragraph: "Highest: December (140 requests). Lowest: November (50)."
+    - paragraph: December was the busiest month (140 requests), November the quietest (50).
+    - img "Requests by month, 2026":
+      - img
+      - text: "60"
+      - img
+      - text: "80"
+      - img
+      - text: "120"
+      - img
+      - text: "100"
+      - img
+      - text: "50"
+      - img
+      - text: 140 Jul Aug Sep Oct Nov Dec
+    - group: Show as table
   - figure:
     - text: Revenue vs target (¤ M)
     - list:
       - listitem: Revenue
       - listitem: Target
-    - img "Revenue vs target (¤ M)": 1.5 0.75 0 1.24 Target Jul Sep Nov
+    - paragraph: "Revenue passed the target for the first time in December: 1.24 against 1.10."
+    - img "Revenue vs target (¤ M)":
+      - text: 1.5 1.0 0.5 0
+      - img
+      - text: Revenue 1.24 Target Aug Oct Dec
+    - group: Show as table

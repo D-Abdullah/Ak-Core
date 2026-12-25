@@ -1,60 +1,60 @@
 - text: 01 — السلم الطباعي · عربي
 - separator
 - heading "ثقة هادئة" [level=2]
-- text: display-2xl (:lang(ar)) · 92px / 1.35 · 400 · Fraunces / Amiri
+- text: display-2xl (:lang(ar)) · 80px / 1.40 · 600 · Fraunces / Plex Sans Arabic
 - heading "دقة في كل تفصيلة" [level=2]
-- text: display-xl (:lang(ar)) · 76px / 1.35 · 400 · Fraunces / Amiri
+- text: display-xl (:lang(ar)) · 64px / 1.40 · 600 · Fraunces / Plex Sans Arabic
 - heading "مساحة تتنفس" [level=2]
-- text: display-lg (:lang(ar)) · 58px / 1.40 · 400 · Fraunces / Amiri
+- text: display-lg (:lang(ar)) · 52px / 1.40 · 600 · Fraunces / Plex Sans Arabic
 - heading "لوحة الطلبات" [level=3]
-- text: heading-xl (:lang(ar)) · 40px / 1.45 · 600 · Plex Sans / Plex Sans Arabic 600
+- text: heading-xl (:lang(ar)) · 40px / 1.45 · 600 · Plex Sans / Plex Sans Arabic
 - heading "المهام القادمة" [level=3]
-- text: heading-lg (:lang(ar)) · 32px / 1.50 · 600 · 600
+- text: heading-lg (:lang(ar)) · 32px / 1.50 · 600
 - heading "تفاصيل الدفع" [level=3]
-- text: heading-md (:lang(ar)) · 25px / 1.55 · 600 · 600
+- text: heading-md (:lang(ar)) · 25px / 1.55 · 600
 - heading "سجل النشاط" [level=3]
-- text: heading-sm (:lang(ar)) · 19px / 1.60 · 600 · 600
+- text: heading-sm (:lang(ar)) · 19px / 1.60 · 600
 - paragraph: "نصمم كل حالة: الافتراضية والتمرير والتركيز والتحميل والفراغ والخطأ، حتى لا يواجه المستخدم شاشة لم يفكر فيها أحد."
-- text: body-lg (:lang(ar)) · 21px / 1.80 · 400 · 400
+- text: body-lg (:lang(ar)) · 21px / 1.80 · 400
 - paragraph: أدخل رقم هاتفك وسنرسل رمز تحقق مكوّنًا من ستة أرقام خلال دقيقة.
-- text: body-md (:lang(ar)) · 17px / 1.75 · 400 · 400
+- text: body-md (:lang(ar)) · 17px / 1.75 · 400
 - paragraph: تم حفظ التغييرات تلقائيًا. يمكنك التراجع خلال 30 ثانية.
-- text: body-sm (:lang(ar)) · 15px / 1.70 · 400 · 400
+- text: body-sm (:lang(ar)) · 15px / 1.70 · 400
 - paragraph: آخر تحديث 4 ديسمبر 2026
-- text: caption (:lang(ar)) · 13px / 1.60 · 400 · 400
+- text: caption (:lang(ar)) · 13px / 1.60 · 400
 - paragraph: البريد الإلكتروني
-- text: label (:lang(ar)) · 14px / 1.50 · 500 · 500
+- text: label (:lang(ar)) · 14px / 1.50 · 500
 - paragraph: 01 — المبادئ
-- text: overline (:lang(ar)) · 13px / 1.50 · 600 · 600
+- text: overline (:lang(ar)) · 13px / 1.50 · 600
 - paragraph: INV-2026-000481
 - text: mono-md (:lang(ar)) · 14px / 1.70 · 400 · Plex Mono 01 — Type scale · English
 - separator
 - heading "Quiet confidence" [level=2]
-- text: display-2xl · 88px / 1.02 · 380 · Fraunces / Amiri
+- text: display-2xl · 96px / 1.02 · 380 · Fraunces / Plex Sans Arabic
 - heading "Precision in every detail" [level=2]
-- text: display-xl · 72px / 1.05 · 380 · Fraunces / Amiri
+- text: display-xl · 76px / 1.05 · 380 · Fraunces / Plex Sans Arabic
 - heading "Space that breathes" [level=2]
-- text: display-lg · 56px / 1.08 · 400 · Fraunces / Amiri
+- text: display-lg · 60px / 1.08 · 400 · Fraunces / Plex Sans Arabic
 - heading "Requests dashboard" [level=3]
-- text: heading-xl · 40px / 1.15 · 600 · Plex Sans / Plex Sans Arabic 600
+- text: heading-xl · 40px / 1.15 · 600 · Plex Sans / Plex Sans Arabic
 - heading "Upcoming tasks" [level=3]
-- text: heading-lg · 32px / 1.20 · 600 · 600
+- text: heading-lg · 32px / 1.20 · 600
 - heading "Payment details" [level=3]
-- text: heading-md · 24px / 1.30 · 600 · 600
+- text: heading-md · 24px / 1.30 · 600
 - heading "Activity log" [level=3]
-- text: heading-sm · 18px / 1.40 · 600 · 600
+- text: heading-sm · 18px / 1.40 · 600
 - paragraph: We design every state — default, hover, focus, loading, empty, error — so nobody meets a screen no one thought about.
-- text: body-lg · 20px / 1.60 · 400 · 400
+- text: body-lg · 20px / 1.60 · 400
 - paragraph: Enter your phone number and we will send a six-digit code within a minute.
-- text: body-md · 16px / 1.55 · 400 · 400
+- text: body-md · 16px / 1.55 · 400
 - paragraph: Changes saved automatically. You can undo for 30 seconds.
-- text: body-sm · 14px / 1.50 · 400 · 400
+- text: body-sm · 14px / 1.50 · 400
 - paragraph: Updated 4 Dec 2026, 2:05 PM
-- text: caption · 12px / 1.40 · 400 · 400
+- text: caption · 12px / 1.40 · 400
 - paragraph: Email address
-- text: label · 13px / 1.30 · 500 · 500
+- text: label · 13px / 1.30 · 500
 - paragraph: 01 — Principles
-- text: overline · 12px / 1.30 · 600 · 600
+- text: overline · 12px / 1.30 · 600
 - paragraph: INV-2026-000481
 - text: mono-md · 14px / 1.55 · 400 · Plex Mono
 - paragraph: 02 — نص ثنائي الاتجاه
@@ -101,6 +101,19 @@
       - cell "Data export"
       - cell "1"
       - cell "¤6,250.00"
+- paragraph: 03 — خط العناوين العربية
+- heading "تابع طلبك من البداية إلى التسليم" [level=2]
+- paragraph: "الخط الافتراضي لصفحات المنتجات: IBM Plex Sans Arabic."
+- heading "تابع طلبك من البداية إلى التسليم" [level=2]
+- paragraph: لكل صفحة إيقاعها، ولكل كلمة وزنها
+- paragraph: "البديل لصفحات القراءة والمقالات: Amiri، بوزنيه العريض والعادي."
+- paragraph: 03 — Headline faces
+- heading "Follow your request from start to delivery" [level=2]
+- paragraph: Latin headlines use Fraunces with either Arabic face.
+- paragraph:
+  - text: Arabic headlines use IBM Plex Sans Arabic. A brand that publishes long reads can switch to Amiri with one value,
+  - code: "--font-display"
+  - text: . Sizes, weights and line heights stay the same.
 - paragraph: فاتح · Light
 - heading "نظرة عامة على الطلبات" [level=3]
 - paragraph: نص ثانوي على السطح.
