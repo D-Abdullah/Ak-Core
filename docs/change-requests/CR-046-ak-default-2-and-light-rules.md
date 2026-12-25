@@ -6,7 +6,7 @@
 | Title | AK Default 2.0 starts now; ten light working rules; nine first skills; final file order; one private copy for the first project, then AK-Core is parked |
 | Date | 2026-12-25 |
 | Author (agent) | Claude Code (Orchestrator) |
-| Status | Decided by the owner on 2026-12-25 (PD-148 to PD-155). The unprotected files are changed on `agent/claude/ak-default-2.0`; `AGENTS.md`, `CLAUDE.md`, the settings and the hooks wait for the owner patch `CR-046-owner.patch` |
+| Status | Decided by the owner on 2026-12-25 (PD-148 to PD-155). The unprotected files are changed on `agent/claude/ak-default-2.0`; `AGENTS.md`, `CLAUDE.md`, the settings and the hooks are changed on `main` since the owner merged pull request 32 (`CR-046-owner.patch`). Changed later on the same day: PD-158 to PD-163 |
 | Class | process + scope + design |
 | Sources | Owner messages of 2026-12-25; the approved plan [ak-default-2.0-plan.md](../../ai/waves/ak-default-2.0-plan.md) |
 | Replaces | The matching parts of CR-031, CR-038, CR-039, PD-084, PD-139 and PD-144 (section 3) |
@@ -41,7 +41,7 @@ The first project needs a finished design system, a short process and a reposito
 
 ## 4. The rules
 
-They go word for word into `AGENTS.md` through the owner patch.
+They went word for word into `AGENTS.md` through the owner patch. Rules 2 and 5 were changed later by PD-159; the words in force are those of `AGENTS.md` after `CR-046-guard.patch`.
 
 1. Work only on the current product goal. Prepare nothing for a later stage unless the owner asks.
 2. Pick a lane. Small: no behaviour change, or a local fix. Normal: a feature inside approved scope. High risk: sign-in, permissions, money, secrets, migrations, deletion, releases, agent guards.
@@ -67,7 +67,7 @@ What never changes: agents do not merge, push to `main`, force-push, tag, releas
 | `docs/STRUCTURE.md`, `.gitignore`, `.mcp.json` | `.scratch/`; browser output goes there |
 | `ai/waves/ak-default-2.0-plan.md` | The plan, with the edits of the owner |
 | `CR-046-owner.patch` | `AGENTS.md`, `CLAUDE.md`, settings and hooks, together with the open patches of CR-029 and CR-038 |
-| `CR-046-guard.patch` | The guard, on its own, so that it can be refused alone |
+| `CR-046-guard.patch` | The two guards, and in `AGENTS.md` and `CLAUDE.md` the review rule (PD-159) and the language rule (PD-160). One block: refusing it refuses all of them; then the two rules need a patch of their own |
 
 ## 6. Risk and way back
 

@@ -44,6 +44,8 @@ const walk = (dir, out = []) => {
   return out;
 };
 const files = walk(root).sort();
+// A link to something that Git ignores works on this computer only.
+const isIgnored = (rel) => ignored.has(rel) || rel.split('/').some((_, i, parts) => ignored.has(`${parts.slice(0, i + 1).join('/')}/`));
 
 // GitHub-style heading slug.
 const slug = (h) => h.trim().toLowerCase()
@@ -104,6 +106,7 @@ for (const rel of files) {
       const exists = fs.existsSync(path.join(root, file));
       let ok = exists; let reason = exists ? '' : 'missing file';
       if (ok && anchor && file.endsWith('.md') && !anchorsOf(file).has(anchor)) { ok = false; reason = 'missing anchor'; }
+      if (ok && isIgnored(file)) { ok = false; reason = 'Git ignores the target: broken in every other copy'; }
       links.push({ loc, target, file, anchor: anchor ?? null, ok, reason });
     }
     for (const m of line.matchAll(/`((?:\.?[A-Za-z0-9_-]+\/)+[A-Za-z0-9_.*<>{}-]*)`/g)) {

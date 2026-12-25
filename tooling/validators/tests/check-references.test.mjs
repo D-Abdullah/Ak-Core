@@ -85,6 +85,13 @@ test('a tracked file inside an ignored folder still counts', (t) => {
   assert.doesNotMatch(r.out, /BROKEN-LINK tmp\/b\.md/);
 });
 
+test('a link to an existing file that Git ignores is broken', (t) => {
+  const r = links(t, { '.gitignore': 'tmp/\nnotes.md\n', 'a.md': '[x](tmp/deep/b.md)\n[y](notes.md)\n[z](kept.md)\n', 'tmp/deep/b.md': 'x\n', 'notes.md': 'x\n', 'kept.md': 'x\n' });
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /"brokenLinks":2,/);
+  assert.match(r.out, /BROKEN-LINK a\.md:1 .*Git ignores the target/);
+});
+
 test('outside a Git repository every folder is read', (t) => {
   const r = links(t, { '.gitignore': 'tmp/\n', 'tmp/b.md': broken }, { git: false });
   assert.equal(r.status, 1, r.out);

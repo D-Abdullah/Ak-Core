@@ -10,6 +10,7 @@
 //   2. in an allowed code file, every added comment: it fails when it has more Arabic than Latin letters on its line;
 //   3. the name of every new or renamed file, every commit message in <base>..HEAD, and the branch name. No allow list.
 // Limits: UTF-8 only. Binary files are checked by name only, and so are files whose name says that they hold a secret.
+// Not found: Arabic as HTML entities, and Arabic that one commit adds and a later commit of the same branch removes.
 // Exit codes: 0 = clean; 1 = findings; 2 = usage error, unknown base, or nothing to check.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

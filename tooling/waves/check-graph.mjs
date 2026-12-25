@@ -4,7 +4,8 @@
 //   graph.json   default: ai/waves/ak-default-2.0.json
 //   --ready      also print the planned tasks whose "needs" and "after" are all joined
 // Fails on: a duplicate id, an unknown need, a cycle, a missing or invalid field, and two tasks that own
-// overlapping files while neither comes after the other ("needs", or "after" for order only).
+// overlapping files while neither comes after the other ("needs", or "after" for order only); and a task that is
+// joined or running although a task in its "needs" is not joined.
 // Exit codes: 0 = pass; 1 = check failed or could not run; 2 = usage error.
 import { parseArgs } from 'node:util';
 import { GRAPH, fieldProblems, help, overlap, readGraph, stop } from './lib.mjs';
@@ -44,6 +45,11 @@ tasks.forEach((a, i) => tasks.slice(i + 1).forEach((b) => {
   if (ancestors.get(a.id).has(b.id) || ancestors.get(b.id).has(a.id)) return;
   for (const x of a.owns) for (const y of b.owns) if (overlap(x, y)) problems.push(`${a.id} and ${b.id} have no order but own overlapping files: ${x} | ${y}`);
 }));
+report(problems);
+
+for (const t of tasks.filter((x) => ['joined', 'running'].includes(x.status))) for (const id of t.needs) {
+  if (byId.get(id).status !== 'joined') problems.push(`${t.id}: is ${t.status}, but ${id} is not joined`);
+}
 report(problems);
 
 console.log(`GRAPH OK: ${tasks.length} tasks`);

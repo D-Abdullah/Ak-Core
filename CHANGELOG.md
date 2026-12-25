@@ -7,6 +7,10 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 
 ### Added
 
+- Wave scripts in `tooling/waves/`: they check the task graph, the files that a task may change, and that tests really ran.
+- `tooling/validators/check-language.mjs`: English in the repository, Arabic only as product content.
+- Design system QA: `npm run show` (all cards, also on a phone in the same network), `npm run look` (picture sheets), and the
+  browser gate in parallel parts with a strict merge and stricter checks.
 - Guarded agent setup: project hooks (`.claude/hooks/`, with tests), project settings, `/ak` entry stub, pinned Playwright MCP
   (`.mcp.json`), canonical global Claude Code and Codex configuration under `tooling/claude/` and `tooling/codex/` with an
   idempotent, backup-first installer (`tooling/install-agent-setup.sh`).

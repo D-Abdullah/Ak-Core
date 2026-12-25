@@ -54,8 +54,15 @@ test('globs: overlap, and a report when unsure', () => {
 
 const graph = (t, tasks, ...args) => run('check-graph.mjs', [write(temp(t), 'g.json', JSON.stringify({ tasks })), ...args]);
 
-test('graph: the plan of AK Default 2.0 passes with 47 tasks', () => {
-  expect(run('check-graph.mjs', [path.join(here, '../..', GRAPH)]), 0, /^GRAPH OK: 47 tasks$/m);
+test('graph: the plan of AK Default 2.0 passes', () => {
+  expect(run('check-graph.mjs', [path.join(here, '../..', GRAPH)]), 0, /^GRAPH OK: [1-9]\d* tasks$/m);
+});
+test('graph: a joined or running task before the tasks that it needs fails', (t) => {
+  const two = (a, b) => [task('T1.1', { status: a }), task('T1.2', { needs: ['T1.1'], status: b })];
+  for (const [a, b] of [['planned', 'joined'], ['running', 'joined'], ['running', 'running'], ['planned', 'running']]) {
+    expect(graph(t, two(a, b)), 1, /T1\.2: is (joined|running), but T1\.1 is not joined/);
+  }
+  expect(graph(t, two('joined', 'running')), 0, /GRAPH OK/);
 });
 test('graph: a cycle fails, also through "after"', (t) => {
   expect(graph(t, [task('A', { needs: ['B'] }), task('B', { after: ['A'] })]), 1, /A: part of a cycle/);

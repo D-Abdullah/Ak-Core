@@ -73,7 +73,9 @@ const run = async () => {
             watch(page, `${name} (${label})`, origin);
             await page.goto(origin + cardPath(name, lang, mode), { waitUntil: 'load' });
             // Pictures below the first screen may wait for a scroll that never comes
-            await page.evaluate(async () => { const images = [...document.images]; for (const i of images) i.loading = 'eager'; await Promise.all(images.map((i) => i.decode().catch(() => undefined))); await document.fonts.ready; });
+            await page.evaluate(async () => { const images = [...document.images]; for (const i of images) i.loading = 'eager'; const broken = await Promise.all(images.map((i) => i.decode().then(() => '', () => i.currentSrc || i.src || 'an image without a source'))); await document.fonts.ready; return broken.filter(Boolean); }).then((broken) => { for (const src of broken) problems.add(`${name}: a picture that cannot be read: ${src.replace(origin, '').slice(0, 120)}`); });
+            // A card with language panels must have one for this language, or the picture has a false label
+            if (await page.evaluate((l) => document.querySelector('.pv-dirs') !== null && document.querySelector(`.pv-dirs > .pv-panel[lang="${l}"]`) === null, lang)) problems.add(`${name}: no panel in ${lang === 'ar' ? 'Arabic' : 'English'}`);
             const full = await page.evaluate(() => document.documentElement.scrollHeight), height = Math.min(full, LIMIT);
             await page.screenshot({ path: join(folder, 'pictures', file), fullPage: true, animations: 'disabled', clip: { x: 0, y: 0, width: size.width, height } });
             pictures.push({ file, label: full > LIMIT ? `${label} (cut: ${LIMIT} of ${full} px)` : label, shown: size.shown }); count++;
