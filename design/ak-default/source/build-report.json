@@ -99,7 +99,7 @@
    }
   ]
  },
- "unusedProductScaleTokens": 134,
+ "unusedProductScaleTokens": 133,
  "unusedTokens": [
   {
    "name": "blur-md",
@@ -611,10 +611,6 @@
   },
   {
    "name": "space-section-lg",
-   "reason": "scale step offered to product code"
-  },
-  {
-   "name": "space-section-sm",
    "reason": "scale step offered to product code"
   },
   {

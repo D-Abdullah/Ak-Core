@@ -1526,6 +1526,8 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 .ak-ltr-wrap { direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
 .ak-rule { border: 0; border-block-start: var(--border-width-hairline) solid var(--color-border-default); margin: 0; }
 .ak-marker { font-family: var(--font-text); font-variant-numeric: tabular-nums; color: var(--color-signature-text); }
+/* a theme with the motif off */
+[data-ak-motif="off"] :is(.ak-rule, .ak-marker) { display: none; }
 /* ── user preferences ── */
 /* motion level: the nearest data-ak-motion decides; Admin is always quiet, APP never expressive; reduced motion wins over all of them */
 :where(:root) { --ak-motion-in: ak-rise; }
