@@ -15,7 +15,7 @@ Formats money per locale with Intl.NumberFormat: Arabic puts the currency after 
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| Intl.NumberFormat | locale, currency | Western digits (DS-13). |
+| Intl.NumberFormat | locale, currency | Western digits. |
 
 **States**
 

@@ -4968,7 +4968,7 @@
    "text": {
     "$type": "color",
     "$value": "{color.signature.text}",
-    "$description": "Key numeral in signature color — display sizes only (enforces F-25)."
+    "$description": "Key numeral in signature color — display sizes only."
    }
   }
  },

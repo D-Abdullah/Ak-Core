@@ -1,4 +1,4 @@
-APP screen skeleton: safe areas for status bar and home indicator, header, scrolling body, optional tab bar. One AK identity on iOS and Android with platform conventions kept (DS-41).
+APP screen skeleton: safe areas for status bar and home indicator, header, scrolling body, optional tab bar. One AK identity on iOS and Android with platform conventions kept.
 
 - **Use it for:** Every APP screen.
 - **Don't use it for:** Web pages.

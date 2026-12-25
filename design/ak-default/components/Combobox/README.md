@@ -31,7 +31,7 @@ Text input with a filtered listbox (autocomplete).
 
 **Accessibility** — Role: combobox + listbox (APG) Keyboard: Down opens/moves, Up moves, Enter selects, Escape closes then clears, Home/End in input. Screen reader: Count of results announced politely ("3 results").
 
-**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).
+**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped.
 
 **Do:** Debounce server search ~250 ms. Keep typed text on no results.  
 **Don't:** Auto-select the first match on blur.

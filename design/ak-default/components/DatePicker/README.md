@@ -1,4 +1,4 @@
-Typed date field with a calendar helper. Week start, month and day names come from the locale (ar-EG starts Saturday, ar-SA Sunday, ar-AE and en-GB Monday, en-US Sunday). Western digits (DS-13); optional Hijri line (DS-14).
+Typed date field with a calendar helper. Week start, month and day names come from the locale (ar-EG starts Saturday, ar-SA Sunday, ar-AE and en-GB Monday, en-US Sunday). Western digits; optional Hijri line.
 
 - **Use it for:** Dates near today: due dates, deadlines.
 - **Don't use it for:** Known dates like birth dates (plain typed field, no calendar); periods (DateRangePicker).

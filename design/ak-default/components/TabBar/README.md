@@ -2,7 +2,7 @@ Bottom navigation between 3–5 top-level destinations; icon and label always.
 
 - **Use it for:** APP top level.
 - **Don't use it for:** More than 5 destinations (use a More screen); actions (FAB).
-- **Platforms:** APP · **ARIA pattern:** navigation + aria-current="page" (web, DS-45) · **Angular:** — · **React Native:** expo-router Tabs
+- **Platforms:** APP · **ARIA pattern:** navigation + aria-current="page" (web) · **Angular:** — · **React Native:** expo-router Tabs
 
 **Variants**
 

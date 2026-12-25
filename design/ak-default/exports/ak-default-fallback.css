@@ -1491,7 +1491,7 @@
 } } }
 }
 @layer ak.base {
-/* ── density: APP is always touch; on Web and Admin data-ak-density wins, else the platform default (DS-11, D-10 round-3 review fixes, DT3-02) ── */
+/* ── density: APP is always touch; on Web and Admin data-ak-density wins, else the platform default ── */
 :root { --density-control-height: var(--density-control-height-default); --density-control-padding-inline: var(--density-control-padding-inline-default); --density-control-gap: var(--density-control-gap-default); --density-icon-size: var(--density-icon-size-default); --density-row-height: var(--density-row-height-default); --density-stack: var(--density-stack-default); --density-inset: var(--density-inset-default); --density-text-body: var(--density-text-body-default); }
 [data-ak-platform="admin"], [data-ak-density="compact"] { --density-control-height: var(--density-control-height-compact); --density-control-padding-inline: var(--density-control-padding-inline-compact); --density-control-gap: var(--density-control-gap-compact); --density-icon-size: var(--density-icon-size-compact); --density-row-height: var(--density-row-height-compact); --density-stack: var(--density-stack-compact); --density-inset: var(--density-inset-compact); --density-text-body: var(--density-text-body-compact); }
 [data-ak-density="touch"] { --density-control-height: var(--density-control-height-touch); --density-control-padding-inline: var(--density-control-padding-inline-touch); --density-control-gap: var(--density-control-gap-touch); --density-icon-size: var(--density-icon-size-touch); --density-row-height: var(--density-row-height-touch); --density-stack: var(--density-stack-touch); --density-inset: var(--density-inset-touch); --density-text-body: var(--density-text-body-touch); }
@@ -1537,7 +1537,7 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 @media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
 @media (forced-colors: active) {
   :root, [data-theme] { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; } /* 1.0.1: a nested mode states its own colours, the ring included */
-  /* a child whose wrapper draws the ring (inputs in .ak-control and the palette, the card's stretched link) gets no second outline (round 2, D-10, DD2-03) */
+  /* a child whose wrapper draws the ring (inputs in .ak-control and the palette, the card's stretched link) gets no second outline */
   :is(:focus-visible, [data-ak-state="focus"]):not(.ak-control > :is(input, textarea, select), .ak-palette__input > input, .ak-card__link) { outline: var(--border-width-focus) solid Highlight !important; outline-offset: var(--focus-ring-offset); box-shadow: none; }
   :is(.ak-control > :is(input, textarea, select), .ak-palette__input > input, .ak-card__link):focus-visible { outline: none; box-shadow: none; }
   .ak-control:is(:focus-within, [data-ak-state="focus"]) { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
