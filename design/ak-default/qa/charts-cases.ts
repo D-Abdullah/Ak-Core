@@ -103,7 +103,8 @@ export async function chartCases(browser: any, check: Check, ds: string) {
     check('T2.3', `${lang}: the arrow keys read the values, with a visible focus`, ring !== 'none' && one!.startsWith(rows[0][0]) && two!.startsWith(rows[1][0]) && down !== two && down!.startsWith(rows[1][0]) && end!.startsWith(rows.at(-1)![0]) && end!.includes('1.10') && gone === '', { ring, one, two, down, end, gone });
 
     const beside = await p.evaluate(() => [...(window as any).charts[1].instance.getDom().querySelectorAll('text')].map((t: any) => t.textContent));
-    check('T2.3', `${lang}: every line is named beside it, not by the legend alone`, (lang === 'ar' ? ['الإيراد', 'الهدف'] : ['Revenue', 'Target']).every((n) => beside.includes(n)), beside);
+    const names = await p.locator('figure[data-ak-chart="line"] .ak-chart__data thead th').evaluateAll((h: HTMLElement[]) => h.slice(1).map((e) => e.textContent!.trim()));
+    check('T2.3', `${lang}: every line is named beside it, not by the legend alone`, names.length === 2 && names.every((n: string) => beside.includes(n)), { names, beside });
 
     const calm = await p.evaluate(() => (window as any).charts.map((c: any) => c.instance.getOption().animation));
     check('T2.3', `${lang}: no animation under reduced motion`, calm.every((x: boolean) => x === false), calm);
