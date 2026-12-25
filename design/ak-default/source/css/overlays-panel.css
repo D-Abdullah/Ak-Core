@@ -25,4 +25,18 @@
 .ak-consent__pref > div { display: grid; gap: var(--space-2); }
 .ak-consent__pref > div > * { margin: 0; }
 .ak-consent__pref > div > :last-child { color: var(--color-text-secondary); }
+/* data-placement="bottom": the banner stays at the lower edge of the screen. It is not modal, so it takes no more than the screen and scrolls inside */
+.ak-consent[data-placement="bottom"] { position: fixed; inset-block-end: var(--space-16); inset-inline: var(--space-16); z-index: var(--z-overlay); margin-block: 0; margin-inline: auto; box-sizing: border-box; max-block-size: calc(100% - var(--space-32)); overflow: auto; overscroll-behavior: contain; }
+/* the settings may be a native dialog; a closed one must stay hidden although .ak-consent sets its own display */
+dialog.ak-consent:not([open]) { display: none; }
 
+/* ── A low screen (also a page zoomed to 400%): the side panel scrolls as one, and a banner never grows past the screen ── */
+@media (max-height: {bp-sm-down}) {
+  .ak-sidepanel { overscroll-behavior: contain; }
+  .ak-sidepanel > * { flex: none; }
+  .ak-sidepanel__body { overflow: visible; }
+  .ak-sidepanel__footer { flex-flow: row wrap; }
+  .ak-sidepanel__footer > .ak-btn { flex: 1 1 auto; inline-size: auto; }
+  .ak-consent { box-sizing: border-box; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
+  .ak-consent[data-placement="bottom"] { inset-block-end: var(--space-8); inset-inline: var(--space-8); }
+}

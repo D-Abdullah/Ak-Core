@@ -7,4 +7,7 @@
 .ak-popover__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-popover__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }
-
+/* A popover never grows past the room it has: it scrolls, so its last button stays in reach */
+.ak-popover[popover] { max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
+/* on a low screen there is no room above or below the control, so the popover takes the middle of the screen */
+@media (max-height: {bp-sm-down}) { .ak-popover[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; } }

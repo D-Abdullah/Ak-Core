@@ -16,3 +16,18 @@
 .ak-actionsheet__item[data-destructive] { color: var(--color-feedback-danger-text); }
 .ak-actionsheet__item[data-cancel] { font-weight: var(--font-weight-semibold); border: 0; }
 
+/* A sheet never grows past the screen: it scrolls inside. The title row and the separate Close stay in view while the rest moves */
+.ak-sheet, .ak-actionsheet { max-block-size: 100%; overflow: auto; overscroll-behavior: contain; grid-auto-rows: max-content; }
+.ak-sheet { scroll-padding-block-start: var(--space-64); }
+.ak-sheet__head { position: sticky; inset-block-start: calc(var(--space-8) * -1); z-index: var(--z-sticky); background: var(--color-bg-overlay); }
+.ak-actionsheet { scroll-padding-block-end: var(--space-80); }
+.ak-actionsheet > .ak-actionsheet__group:last-child:not(:first-child) { position: sticky; inset-block-end: 0; z-index: var(--z-sticky); }
+/* a sheet that is a native dialog or a popover sits at the lower edge; a little of the page stays visible above it */
+:is(dialog, [popover]):is(.ak-sheet, .ak-actionsheet) { position: fixed; inset-block: auto 0; inset-inline: 0; box-sizing: border-box; inline-size: 100%; max-inline-size: min(var(--size-dialog-md), 100%); margin-block: 0; margin-inline: auto; max-block-size: calc(100% - var(--space-16)); }
+:is(dialog, [popover]).ak-actionsheet { background: transparent; border: 0; color: var(--color-text-primary); }
+:is(dialog, [popover]):is(.ak-sheet, .ak-actionsheet)::backdrop { background: var(--color-scrim); }
+/* on a low screen (also 400% zoom) nothing is pinned: the pinned rows would leave no room for what is between them */
+@media (max-height: {bp-sm-down}) {
+  .ak-sheet__head, .ak-actionsheet > .ak-actionsheet__group:last-child:not(:first-child) { position: static; }
+  .ak-sheet, .ak-actionsheet { scroll-padding-block: 0; }
+}

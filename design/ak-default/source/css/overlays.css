@@ -14,7 +14,7 @@
 :is(.ak-dialog__body, .ak-sidepanel__body, .ak-drawer__body):focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
 .ak-dialog__footer { display: flex; justify-content: flex-end; gap: var(--space-inline-md); padding: var(--space-inset-md) var(--space-inset-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); background: var(--color-bg-surface); }
 @media (prefers-reduced-motion: no-preference) { .ak-dialog[open] { animation: ak-dialog-in var(--motion-duration-overlay) var(--motion-easing-enter); } } /* no entrance movement under reduced motion */
-@keyframes ak-dialog-in { from { opacity: var(--opacity-0); transform: translateY(var(--space-8)); } }
+@keyframes ak-dialog-in { from { opacity: var(--opacity-0); transform: translateY(var(--motion-distance-overlay)); } }
 @media (max-width: {bp-md-down}) { .ak-dialog { inline-size: calc(100% - var(--space-16)); } .ak-dialog__header { padding: var(--space-inset-md) var(--space-inset-md) var(--space-stack-sm); } .ak-dialog__body { padding-inline: var(--space-inset-md); } .ak-dialog__footer { flex-direction: column-reverse; } .ak-dialog__footer > .ak-btn { inline-size: 100%; } }
 
 /* ── Toast ── */
@@ -34,7 +34,21 @@
 .ak-toast[data-tone="warning"] { --toast-accent: var(--color-feedback-warning-icon); }
 .ak-toast[data-tone="danger"] { --toast-accent: var(--color-feedback-danger-icon); }
 .ak-toast[data-tone="info"] { --toast-accent: var(--color-feedback-info-icon); }
-@keyframes ak-toast-in { from { opacity: var(--opacity-0); transform: translateY(var(--space-8)); } }
+@keyframes ak-toast-in { from { opacity: var(--opacity-0); transform: translateY(var(--motion-distance-enter)); } } /* a quiet product has no distance here: the toast fades in without moving */
+/* data-placement="bottom": the region stays at the lower inline end of the screen. A product that places the region itself leaves the attribute out */
+.ak-toast-region[data-placement="bottom"] { position: fixed; inset-block-end: var(--space-16); inset-inline-end: var(--space-16); box-sizing: border-box; max-block-size: calc(100% - var(--space-32)); overflow: auto; overscroll-behavior: contain; }
+
+/* ── A low screen: a phone on its side, or a page zoomed to 400% (320 × 256 px) ── */
+/* Header, body and footer no longer fit one above the other, so the dialog scrolls as one and no part stays pinned. The buttons share a row where they can */
+@media (max-height: {bp-sm-down}) {
+  .ak-dialog { max-block-size: calc(100% - var(--space-16)); overscroll-behavior: contain; }
+  .ak-dialog > * { flex: none; }
+  .ak-dialog__body { overflow: visible; }
+  .ak-dialog__footer { flex-flow: row wrap; }
+  .ak-dialog__footer > .ak-btn { flex: 1 1 auto; inline-size: auto; }
+  /* toasts that stack higher than the screen are scrolled inside their region: a page cannot scroll to what is fixed on it */
+  .ak-toast-region { max-block-size: calc(100% - var(--space-32)); overflow: auto; overscroll-behavior: contain; }
+}
 
 /* ── Tooltip ── */
 .ak-tooltip { max-inline-size: var(--size-tooltip); padding: var(--space-4) var(--space-inset-sm); background: var(--color-tooltip-bg); color: var(--color-tooltip-text);

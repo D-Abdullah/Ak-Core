@@ -19,4 +19,11 @@
     <div class="ak-dialog__footer"><button class="ak-btn" data-variant="ghost">{{t:إلغاء|Cancel}}</button><button class="ak-btn" data-variant="primary">{{t:إضافة العضو|Add member}}</button></div>
   </dialog>
 </div>
+<div class="pv-stage"><div class="pv-scrim"></div>
+  <dialog open class="ak-dialog" data-size="sm" role="alertdialog" aria-modal="true" aria-labelledby="{{id:t3}}" aria-describedby="{{id:d3}}" data-ak-component="Dialog" data-ak-variant="error">
+    <div class="ak-dialog__header"><h2 class="heading-md" id="{{id:t3}}">{{t:حذف المسودة؟|Delete the draft?}}</h2></div>
+    <div class="ak-dialog__body"><p class="body-md" id="{{id:d3}}">{{t:ستُحذف المسودة وملفاتها الثلاثة نهائيًا.|The draft and its 3 files are deleted for good.}}</p><p class="ak-inline caption" data-tone="danger" role="alert">{{icon:alert-octagon}}<span>{{t:لم تُحذف المسودة لأن الاتصال انقطع. حاول مرة أخرى.|The draft was not deleted because the connection dropped. Try again.}}</span></p></div>
+    <div class="ak-dialog__footer"><button type="button" class="ak-btn" data-variant="destructive">{{t:إعادة المحاولة|Try again}}</button><button type="button" class="ak-btn" data-variant="secondary">{{t:الاحتفاظ بالمسودة|Keep draft}}</button></div>
+  </dialog>
+</div>
 <!--/PANEL-->
