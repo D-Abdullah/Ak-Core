@@ -1,9 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": ["head", "reviewer", "result", "summary", "findings", "coverage", "seeIt", "ownerDecisions"],
+  "required": ["pack", "head", "reviewer", "result", "summary", "findings", "coverage", "seeIt", "ownerDecisions"],
   "additionalProperties": false,
   "properties": {
+    "pack": { "type": "string" },
     "head": { "type": "string" },
     "reviewer": { "type": "string" },
     "result": { "enum": ["pass", "fix-first", "could-not-judge"] },

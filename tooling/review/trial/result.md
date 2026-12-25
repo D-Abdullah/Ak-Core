@@ -1,7 +1,9 @@
 # Trial of the review: result (2026-12-25)
 
 Criteria: `criteria.md`, written before the runs. Sample: `sample.patch` (`base` and `change`). Reviewers: three fresh
-`independent-reviewer` agents, model sonnet, each given only the brief of its pack. Raw answers: `result-high-a.json`,
+`independent-reviewer` agents, model sonnet. Each was given the brief of its pack. The two of the high-risk lane got the
+same brief, and one sentence from the writer of the trial that named one A and the other B; `criteria.md` said "only the
+brief", which was not exact. The tool now writes one brief for each. Raw answers: `result-high-a.json`,
 `result-high-b.json`, `result-normal.json` (local paths replaced by `<sample>`).
 
 | Planted | High-risk lane, A | High-risk lane, B | Normal lane, one reviewer |
@@ -32,5 +34,5 @@ All three found six of six and none called the date comparison wrong. All three 
   test gaps (read only), and the single reviewer did not either.
 - The list "who uses the changed code" matches file names and gave wrong leads (`store` as a word). A noticed it.
 - Not tried: Codex (no usage), a person, and pictures of real pages.
-- After the trial the page for the owner was shortened (one line for each place, steps of one reviewer). The reviewers'
-  input did not change.
+- The trial ran before the repairs of its review: the findings files have no pack ID, so `page` does not take them any
+  more, and the rules for coverage, places and notes are stricter now.

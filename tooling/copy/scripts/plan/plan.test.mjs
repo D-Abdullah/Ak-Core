@@ -708,3 +708,38 @@ describe('the texts about approval', () => {
     assert.doesNotMatch(read(root, 'docs/15-plan/README.md') + read(root, 'docs/15-plan/DECISIONS.md'), /Only the owner writes an approval/);
   });
 });
+
+describe('the start prompt of a draft', () => {
+  const at = '.scratch/draft.md';
+  const unapproved = () => project();
+  const tree = (root) => fs.readdirSync(path.join(root, 'docs'), { recursive: true }).sort().join();
+
+  it('judges like the normal run, and writes nothing', () => {
+    const root = unapproved();
+    const before = tree(root);
+    const normal = run(root, 'plan/from-draft.mjs', at);
+    assert.equal(normal.status, 1);
+    const r = run(root, 'plan/from-draft.mjs', at, '--prompt');
+    assert.equal(tree(root), before);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /If the owner pasted this prompt, write this approval first/);
+    assert.match(r.stdout, /a subagent, or the session that made the plan, never writes it/);
+    assert.ok(r.stdout.includes(`- approved: draft draft ${hash(SAMPLE)} · by: owner · date: YYYY-MM-DD`));
+    // What the prompt names is what the normal run asks for.
+    approve(root, `draft draft ${hash(SAMPLE)}`);
+    ok(root, 'plan/from-draft.mjs', at);
+  });
+  it('refuses an empty draft, a draft that is not sound and a name with a space', () => {
+    const root = unapproved();
+    for (const text of ['', 'just do it\n', '## Round R1 x\n#### Task T001 no phase\n']) {
+      fs.writeFileSync(path.join(root, at), text);
+      assert.notEqual(run(root, 'plan/from-draft.mjs', at, '--prompt').status, 0, JSON.stringify(text));
+    }
+    fs.writeFileSync(path.join(root, '.scratch/my draft.md'), '## Round R9 first\n');
+    assert.match(run(root, 'plan/from-draft.mjs', '.scratch/my draft.md', '--prompt').stderr, /holds a space/);
+    // The printed command is pasted into a shell, so a name that the shell would run is refused.
+    fs.writeFileSync(path.join(root, '.scratch/a$(id).md'), SAMPLE);
+    const r = run(root, 'plan/from-draft.mjs', '.scratch/a$(id).md', '--prompt');
+    assert.equal(r.status, 2, r.stdout);
+  });
+});

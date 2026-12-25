@@ -7,6 +7,7 @@ Run them from the project root. They work on `docs/15-plan/`.
 | `node scripts/plan/check.mjs` | IDs, missing and empty parts, circles, features without a task, requirements without a feature, finished pages still on mock data, second plan files, part pages without a test command, built pages, approvals |
 | `node scripts/plan/check.mjs --base main` | On a task branch: also refuses a changed built page, a new approval or an ID that is gone |
 | `node scripts/plan/build.mjs` | On the joined branch only: writes the built pages from the task files |
+| `node scripts/plan/from-draft.mjs <draft.md> --prompt` | Judges a draft without writing and prints its start prompt; the owner approves it by pasting that |
 | `node scripts/plan/from-draft.mjs <draft.md>` | Makes the tree from a draft the owner approved |
 | `node scripts/plan/person.mjs ana --plan "<topic>"` | Your folder in `.scratch/`, plan mode pointed at it, and a dated plan file |
 | `node scripts/plan/feature.mjs prompt F001` | Prints the planning prompt for one feature |

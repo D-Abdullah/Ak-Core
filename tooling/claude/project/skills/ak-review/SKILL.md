@@ -17,7 +17,7 @@ It gets one honest second reading of a batch and ends it, without a third round.
 ## 1. Prepare
 
 1. Commit the batch. Note base and head: `git log --oneline <base>..HEAD` and `git diff --stat <base>..HEAD`.
-2. Write down four things: the task in the owner's terms, the range, the checks that ran with their results, and the lane (small, normal or high risk).
+2. Record each check: `node tooling/review/review.mjs check --name <name> -- <command>`. Write the request file (its sections stand at the top of `review.mjs`), then build the pack: `node tooling/review/review.mjs pack --base <base> --request <file>`. A refused pack means the review does not start.
 
 Check: the range holds the whole batch and nothing else.
 
@@ -25,7 +25,7 @@ Check: the range holds the whole batch and nothing else.
 
 | Case | Reviewer |
 |---|---|
-| Claude wrote it | Codex: `tooling/agents/run-codex-review.sh diff <base> "<task>"` (skill `codex-review`) |
+| Claude wrote it | Codex: `tooling/agents/run-codex-review.sh pack <pack folder>` (skill `codex-review`) |
 | Codex wrote it | A fresh `independent-reviewer` agent |
 | No adapter, no Codex usage (read the state file), it fails or is slow | A fresh `independent-reviewer` at once. Do not wait; its pass is enough |
 | No `independent-reviewer` agent | A `general-purpose` agent with a new context, told to change nothing |
@@ -35,7 +35,7 @@ The writer never reviews its own work. If no reviewer can be started, the review
 
 ## 3. Brief the reviewer
 
-Send only: the task, the range or diff, the checks and their results, and the paragraphs of `AGENTS.md` that define blocker, major and high. Ask for findings with severity, file, line, how to reproduce, and what was not checked.
+Give the reviewer the pack and nothing else: `claude-brief.md` for an agent, `codex-input.md` through the adapter, `person.md` for a person. High risk: two reviewers at the same time, with `claude-brief-a.md` and `claude-brief-b.md`.
 
 Never send the writer's reasoning, notes, chat, commit explanations of why it is correct, or your opinion of the work.
 
@@ -59,6 +59,8 @@ Check: read the brief once and delete every sentence that argues for the change.
 With nothing to fix, there is no second round. A review is not an approval: only the owner approves and merges.
 
 ## Hand over
+
+Show the page from `node tooling/review/review.mjs page <pack folder> <findings.json> [<second>]`, then these lines:
 
 ```
 Result: <passed | passed after fixes | not passed>

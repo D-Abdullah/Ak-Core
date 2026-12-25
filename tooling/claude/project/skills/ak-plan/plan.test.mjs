@@ -66,3 +66,51 @@ test('the command line refuses an old prompt and an open plan, and the hook bloc
   assert.equal(hook('Create hello.txt'), 2);
   rmSync(dir, { recursive: true });
 });
+
+test('refuses a question that is not really answered', () => {
+  const answer = (a, d) => problems(sample.replace('| The day after the due date | ', `| ${a} | `).replace(/(\| Q1 \|[^|]*\|[^|]*\|)[^|]*\|/, `$1 ${d} |`)).join('\n');
+  for (const [a, d] of [['TBC', 'not decided yet'], ['later', 'x y'], ['??', 'x y'], ['n/a', 'x y'], ['yes', 'not yet decided']]) assert.match(answer(a, d), /open (question|point)/, `${a} / ${d}`);
+  const row = (line) => problems(sample.replace(/(\| Q1 \|.*\n)/, `$1${line}\n`)).join('\n');
+  for (const line of ['| 2 |  |  |  |', '| | | | |', 'Q2 | who pays? | | ', '| Q2 | who pays? |', '- Q2: who pays?']) assert.match(row(line), /## Questions|open question/, line);
+});
+test('a second section of the same name does not hide the first', () => {
+  const twice = `${sample}\n## Questions\n\n| ID | Question | Answer | Decided |\n|---|---|---|---|\n| Q1 | a | b | c |\n`;
+  assert.match(problems(twice).join('\n'), /## Questions stands twice/);
+});
+test('ordinary words are not open points', () => {
+  assert.deepEqual(problems(sample.replace('Out: SMS', 'Out: the todo list of staff, SMS')), []);
+  assert.match(problems(sample.replace('Out: SMS', 'Out: TODO')).join('\n'), /open point/);
+});
+test('a "- status:" line outside the tasks changes the id', () => {
+  assert.notEqual(planId(sample.replace('Out: SMS', 'Out: SMS\n- status: refunds are now in scope')), planId(sample.replace('Out: SMS', 'Out: SMS\n- status: no refunds')));
+});
+test('the approval line in the log keeps the id, and the prompt says who writes it', () => {
+  const approved = `${sample.trimEnd()}\n\n## Log\n\napproved: version 1, ${planId(sample)}, 2026-12-25, by the prompt of the owner\n`;
+  assert.equal(planId(approved), planId(sample));
+  assert.deepEqual(problems(approved), []);
+  const prompt = startPrompt(sample, "/p/my plans/it's.md");
+  assert.match(prompt, /If the owner pasted this prompt, write this approval first/);
+  assert.match(prompt, /a subagent, or the session that made the plan, never writes it/);
+  assert.match(prompt, new RegExp(`approved: version 1, ${planId(sample)}, `));
+  assert.ok(prompt.includes(`verify '/p/my plans/it'\\''s.md' --version 1`));
+});
+test('a blocked task is not offered as the first one', () => {
+  assert.doesNotMatch(startPrompt(sample.replace('- status: planned', '- status: blocked'), '/p.md'), /Start with: T1/);
+  assert.match(startPrompt(sample.replaceAll('- status: planned', '- status: blocked'), '/p.md'), /Start with: no task is ready/);
+});
+test('the hook blocks what it cannot read, and points a master plan draft to its own check', () => {
+  const hook = (input) => spawnSync(process.execPath, [SCRIPT, 'hook'], { encoding: 'utf8', input });
+  for (const input of ['not json', '', '{}', 'null', '{"tool_input":{"plan":7}}']) assert.equal(hook(input).status, 2, input);
+  const draft = '# Plan: shop\n\n## Round R1 first\n\n### Phase P01 base\n\n#### Task T001 start\n';
+  assert.equal(hook(JSON.stringify({ tool_input: { plan: draft } })).status, 0);
+  assert.equal(hook(JSON.stringify({ tool_input: { plan: '# Plan: x\n\n## Round R1 only a heading\n' } })).status, 2);
+  const dir = mkdtempSync(join(tmpdir(), 'ak-plan-'));
+  writeFileSync(join(dir, 'd.md'), draft);
+  for (const command of ['check', 'prompt']) {
+    const r = spawnSync(process.execPath, [SCRIPT, command, join(dir, 'd.md')], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /draft of the master plan[\s\S]*from-draft\.mjs.*--prompt/);
+    assert.doesNotMatch(r.stderr, /Version|Size/);
+  }
+  rmSync(dir, { recursive: true });
+});

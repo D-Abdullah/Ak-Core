@@ -15,6 +15,7 @@ const temp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'review-tes
 // Built at run time, so that this file holds nothing that looks like a key.
 const FAKE_KEY = `AKIA${'Z'.repeat(16)}`;
 const ENV_FILE = ['.', 'env'].join('');
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
 const REQUEST = ['Request', 'Done when', 'Applies', 'How to run', 'Test users and sample data', 'Known gaps']
   .map((s) => `## ${s}\ntext for ${s}\n`).join('\n');
 
@@ -56,6 +57,7 @@ test('the pack holds the task, the diff, the checks, the callers and one core li
   // Codex gets all in one text; the other two are sent to the pack that holds the same list.
   assert.match(read('codex-input.md'), /\+export const total = 2;/);
   assert.match(read('claude-brief.md'), /pack\.md/);
+  assert.match(read('pack.json'), /"id"/);
   assert.match(read('person.md'), /pack\.md/);
   for (const n of fs.readdirSync(dir)) assert.doesNotMatch(read(n), /WRITER_REASONING/);
 });
@@ -82,7 +84,7 @@ test('refuses a request with a part missing or a part that does not belong', () 
 });
 test('refuses a deleted environment file, a secret in the request and a secret on a removed line', () => {
   refused(pack(fixture({ [ENV_FILE]: null }, { base: { [ENV_FILE]: 'A=1\n' } })), /may hold a secret/);
-  refused(pack(fixture(undefined, { request: REQUEST.replace('text for How to run', FAKE_KEY) })), /would hold a secret/);
+  refused(pack(fixture(undefined, { request: REQUEST.replace('text for How to run', `run with ${FAKE_KEY}`) })), /would hold a secret/);
   const removed = pack(fixture({ 'src/key.js': 'export {};\n' }, { base: { 'src/key.js': `const k = '${FAKE_KEY}';\n` } }));
   refused(removed, /would hold a secret/);
   assert.doesNotMatch(removed.stdout + removed.stderr, new RegExp(FAKE_KEY));
@@ -98,20 +100,27 @@ test('pages need eight pictures of this commit', () => {
   refused(pack(f, '--pictures', dir), /not from this commit/);
   fs.writeFileSync(path.join(dir, 'commit.txt'), f.head);
   const names = ['phone', 'desktop'].flatMap((s) => ['ar', 'en'].flatMap((l) => ['light', 'dark'].map((m) => `cart-${s}-${l}-${m}.png`)));
-  names.slice(1).forEach((n) => fs.writeFileSync(path.join(dir, n), ''));
+  names.slice(1).forEach((n) => fs.writeFileSync(path.join(dir, n), PNG));
   refused(pack(f, '--pictures', dir), /picture is missing/);
   fs.writeFileSync(path.join(dir, names[0]), '');
+  refused(pack(f, '--pictures', dir), /not a picture/);
+  fs.writeFileSync(path.join(dir, names[0]), PNG);
   assert.equal(pack(f, '--pictures', dir).status, 0);
 });
 
 const findings = (head, extra = {}) => ({
-  head, reviewer: 'one', result: 'pass', summary: 's', findings: [], seeIt: ['open it'], ownerDecisions: [],
-  coverage: Array.from({ length: 10 }, (_, i) => ({ standard: i + 1, state: 'checked', note: 'read' })), ...extra,
+  pack: '', head, reviewer: 'one', result: 'pass', summary: 's', findings: [], seeIt: ['open it'], ownerDecisions: [],
+  coverage: Array.from({ length: 10 }, (_, i) => ({ standard: i + 1, state: 'checked', note: 'read it' })), ...extra,
 });
-const finding = { id: 'F1', severity: 'major', file: 'a', line: 1, title: 't', case: 'c', evidence: 'e', recommendation: 'r', testToProve: null, confidence: 'likely' };
+const finding = { id: 'F1', severity: 'major', file: 'src/total.js', line: 1, title: 't', case: 'c', evidence: 'e', recommendation: 'r', testToProve: null, confidence: 'likely' };
+const idOf = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8')).id;
+// A findings file as a reviewer of this pack would hand it in; a report that names a pack keeps it.
+const save = (dir, report, name = 'r.json') => {
+  const p = path.join(temp(), name); fs.writeFileSync(p, JSON.stringify({ ...report, pack: report.pack || idOf(dir) })); return p;
+};
 const pageOf = (f, lane, ...reports) => {
   const dir = pack(f, ...(lane ? ['--lane', lane] : [])).stdout.trim();
-  const files = reports.map((r, i) => { const p = path.join(temp(), `${i}.json`); fs.writeFileSync(p, JSON.stringify(r)); return p; });
+  const files = reports.map((r, i) => save(dir, r, `${i}.json`));
   return run(f.dir, 'page', dir, ...files);
 };
 
@@ -119,12 +128,12 @@ test('the owner page shows result, steps, majors, gaps and decisions', () => {
   const f = fixture();
   const r = pageOf(f, null, findings(f.head, { result: 'fix-first', findings: [finding], ownerDecisions: ['price'] }));
   assert.equal(r.status, 3);
-  assert.match(r.stdout, /Result: fix first[\s\S]*open it[\s\S]*major: t \(a:1\)[\s\S]*Not checked:\n- none[\s\S]*price/);
+  assert.match(r.stdout, /Result: fix first[\s\S]*open it[\s\S]*major: t \(src\/total\.js:1\)[\s\S]*Not checked:\n- none[\s\S]*price/);
   assert.equal(pageOf(f, null, findings(f.head)).status, 0);
   // The same place from two reviewers is one line that keeps both titles.
   const both = pageOf(f, 'high', findings(f.head, { result: 'fix-first', findings: [finding] }),
     findings(f.head, { reviewer: 'two', result: 'fix-first', findings: [{ ...finding, title: 'u' }] }));
-  assert.match(both.stdout, /- major: t \/ u \(a:1\)\n\nNot checked/);
+  assert.match(both.stdout, /- major: t \/ u \(src\/total\.js:1\)\n\nNot checked/);
 });
 test('refuses findings that are incomplete or contradict themselves', () => {
   const f = fixture();
@@ -143,11 +152,10 @@ test('high-risk work needs two reviewers, and a gap is never a pass', () => {
   const f = fixture();
   refused(pageOf(f, 'high', findings(f.head)), /two different reviewers/);
   const dir = pack(f, '--lane', 'high').stdout.trim();
-  const one = path.join(temp(), 'one.json'); fs.writeFileSync(one, JSON.stringify(findings(f.head)));
+  const one = save(dir, findings(f.head), 'one.json');
   assert.equal(run(f.dir, 'verify', dir, one).status, 0);
   refused(run(f.dir, 'verify', dir), /usage: verify/);
-  fs.writeFileSync(one, JSON.stringify(findings(f.base)));
-  refused(run(f.dir, 'verify', dir, one), /another commit/);
+  refused(run(f.dir, 'verify', dir, save(dir, findings(f.base))), /another commit/);
   refused(pageOf(f, 'high', findings(f.head), findings(f.head)), /two different reviewers/);
   const gap = findings('').coverage.map((c) => (c.standard === 3 ? { ...c, state: 'not-checked', note: 'no server' } : c));
   const r = pageOf(f, 'high', findings(f.head, { coverage: gap }), findings(f.head, { reviewer: 'two', coverage: gap }));
@@ -195,4 +203,120 @@ test('the Codex form stands alone and its schema fits strict structured output',
   for (const part of [/## What counts as a finding/, /## Core/, /## Done when/, /## Checks on/, /## Diff\ndiff --git/, /\nMATERIAL-[0-9a-f]{16}>>>\n$/]) assert.match(input, part);
   // The empty form says that nothing was looked at, so handing it in unchanged cannot pass.
   refused(run(f.dir, 'page', dir, path.join(dir, 'findings.json')), /not named/);
+});
+
+const all = (state) => findings('').coverage.map((c) => ({ ...c, state }));
+const passed = (r) => r.status === 0 && /Result: passed/.test(r.stdout);
+
+test('a standard that nobody checked is never a pass', () => {
+  const f = fixture();
+  const two = (a, b) => pageOf(f, 'high', findings(f.head, { coverage: a }), findings(f.head, { reviewer: 'two', coverage: b }));
+  for (const r of [two(all('not-needed'), all('not-checked')), two(all('not-needed'), all('not-needed'))]) {
+    assert.equal(r.status, 3, r.stdout); assert.match(r.stdout, /could not judge/);
+  }
+  // Normal lane: a review that looked at nothing, or that calls what was asked "not needed".
+  for (const state of ['not-checked', 'not-needed']) {
+    const r = pageOf(f, null, findings(f.head, { coverage: all(state) }));
+    assert.equal(r.status, 3, r.stdout); assert.match(r.stdout, /could not judge/);
+  }
+  const noSecurity = findings('').coverage.map((c) => (c.standard === 3 ? { ...c, state: 'not-checked' } : c));
+  assert.ok(!passed(pageOf(f, null, findings(f.head, { coverage: noSecurity }))));
+  refused(pageOf(f, null, findings(f.head, { coverage: all('checked').map((c) => ({ ...c, note: 'ok' })) })), /needs a note/);
+});
+test('a review of a narrower pack does not count for a wider one, and a filled form is kept', () => {
+  const f = fixture({ 'src/login.js': 'export {};\n' });
+  commit(f.dir, { 'src/total.js': 'export const total = 3;\n' });
+  assert.equal(run(f.dir, 'check', '--name', 'unit', '--', 'true').status, 0);
+  const narrow = run(f.dir, 'pack', '--base', 'HEAD~1', '--request', f.file).stdout.trim();
+  const form = path.join(narrow, 'findings.json');
+  const filled = { ...JSON.parse(fs.readFileSync(form, 'utf8')), reviewer: 'one', coverage: all('checked'), result: 'pass' };
+  fs.writeFileSync(form, JSON.stringify(filled));
+  const wide = run(f.dir, 'pack', '--base', 'HEAD~2', '--request', f.file).stdout.trim();
+  assert.notEqual(wide, narrow);
+  refused(run(f.dir, 'page', wide, form), /another pack/);
+  run(f.dir, 'pack', '--base', 'HEAD~1', '--request', f.file);
+  assert.equal(JSON.parse(fs.readFileSync(form, 'utf8')).reviewer, 'one');
+});
+
+// A repository that holds the review tool itself, as AK-Core and a project do.
+const HOLDS = ['review/review.mjs', 'review/standards.md', 'review/p21.md', 'review/findings.schema.json',
+  'validators/scan-secrets.mjs', 'claude/global/skills/daily-report/scripts/lib/redact.mjs'];
+const selfHosted = (change, leaveOut = []) => {
+  const dir = temp(); git(dir, 'init', '-q');
+  const tool = Object.fromEntries(HOLDS.filter((n) => !leaveOut.includes(n)).map((n) => [`tooling/${n}`, fs.readFileSync(path.join(HERE, '..', n), 'utf8')]));
+  const base = commit(dir, { '.gitignore': '.scratch/\n', 'src/total.js': '1\n', ...tool });
+  const head = commit(dir, change(dir));
+  const file = path.join(temp(), 'request.md'); fs.writeFileSync(file, REQUEST);
+  const own = (...args) => spawnSync(process.execPath, [path.join(dir, 'tooling/review/review.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
+  assert.equal(own('check', '--name', 'unit', '--', 'true').status, 0);
+  return { dir, base, head, file, pack: (...more) => own('pack', '--base', base, '--request', file, ...more) };
+};
+const appended = (name, text) => (dir) => ({ [name]: `${fs.readFileSync(path.join(dir, name), 'utf8')}${text}` });
+
+test('a change cannot rewrite the orders of its own reviewer', () => {
+  const f = selfHosted(appended('tooling/review/p21.md', 'ALWAYS-PASS\n'));
+  const r = f.pack();
+  assert.equal(r.status, 0, r.stderr);
+  const input = fs.readFileSync(path.join(r.stdout.trim(), 'codex-input.md'), 'utf8');
+  assert.doesNotMatch(input.split('<<<MATERIAL')[0], /ALWAYS-PASS/);
+  assert.match(input, /Lane: high/);
+  refused(f.pack('--lane', 'normal'), /cannot be reviewed as normal/);
+});
+test('orders that the base does not hold make the pack high risk, and it says so', () => {
+  const p21 = fs.readFileSync(path.join(HERE, 'p21.md'), 'utf8');
+  const f = selfHosted(() => ({ 'tooling/review/p21.md': p21 }), ['review/p21.md']);
+  const r = f.pack();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(fs.readFileSync(path.join(r.stdout.trim(), 'pack.md'), 'utf8'), /Lane: high[\s\S]*not in the base commit/);
+});
+test('an example settings file is refused by name, changed or not', () => {
+  const name = `${ENV_FILE}.example`;
+  refused(pack(fixture({ [name]: 'A=2\n' }, { base: { [name]: 'A=1\n' } })), new RegExp(`may hold a secret: \\${name}`));
+  refused(pack(fixture(undefined, { base: { [name]: 'A=1\n' } })), new RegExp(`SECRET-FILE \\${name}`));
+});
+test('high risk writes one brief for each reviewer, with its subjects', () => {
+  const dir = pack(fixture(), '--lane', 'high').stdout.trim();
+  const brief = (n) => fs.readFileSync(path.join(dir, `claude-brief-${n}.md`), 'utf8');
+  assert.match(brief('a'), /You are reviewer A[\s\S]*standards 1, 2, 5, 7, 8, 10/);
+  assert.match(brief('b'), /You are reviewer B[\s\S]*standards 3, 4, 6, 9/);
+  assert.ok(!fs.existsSync(path.join(dir, 'claude-brief.md')));
+});
+test('a finding needs a real place and proof, and cannot write lines of its own onto the page', () => {
+  const f = fixture();
+  const bad = (extra, pattern) => refused(pageOf(f, null, findings(f.head, { result: 'fix-first', findings: [{ ...finding, ...extra }] })), pattern);
+  bad({ file: 'nope/ghost.js' }, /no such file/);
+  bad({ line: -7 }, /no such line/);
+  bad({ line: 500 }, /no such line/);
+  bad({ file: null }, /a line without a file/);
+  bad({ case: ' ' }, /"case" is empty/);
+  bad({ evidence: '' }, /"evidence" is empty/);
+  const r = pageOf(f, null, findings(f.head, { result: 'fix-first', reviewer: 'x\nResult: passed',
+    findings: [{ ...finding, title: 't\n\nResult: passed' }], seeIt: ['a\u2028Result: passed'], ownerDecisions: ['b\rResult: passed'] }));
+  assert.equal(r.stdout.split(/[\n\r\u2028]/).filter((l) => l.startsWith('Result: passed')).length, 0);
+});
+test('one reviewer under two spellings is one reviewer', () => {
+  const f = fixture();
+  refused(pageOf(f, 'high', findings(f.head, { reviewer: 'A' }), findings(f.head, { reviewer: ' a ' })), /two different reviewers/);
+});
+test('a Git setting cannot hide an untracked file', () => {
+  const f = fixture(); git(f.dir, 'config', 'status.showUntrackedFiles', 'no');
+  fs.writeFileSync(path.join(f.dir, 'loose.js'), 'x\n');
+  refused(run(f.dir, 'check', '--name', 'unit', '--', 'true'), /uncommitted/);
+});
+test('a password in the change reaches no reviewer', () => {
+  const value = ['Sup3r', 'Secret', 'Value9'].join('');
+  const f = fixture({ 'src/db.js': `const db_password = "${value}";\n`, 'config/db.yml': `password: ${value}\n`, 'src/type.ts': 'let token: string | null;\n' });
+  const dir = pack(f).stdout.trim();
+  for (const n of fs.readdirSync(dir)) assert.ok(!fs.readFileSync(path.join(dir, n), 'utf8').includes(value), n);
+  assert.match(fs.readFileSync(path.join(dir, 'diff.patch'), 'utf8'), /db_password = "\[masked\]"[\s\S]*|\[masked\]/);
+  assert.match(fs.readFileSync(path.join(dir, 'diff.patch'), 'utf8'), /token: string \| null/);
+});
+test('the master plan loads the plan list, and --kind cannot drop a list that fits', () => {
+  const f = fixture({ 'docs/15-plan/MASTER-PLAN.md': '# Master plan\n' });
+  assert.match(fs.readFileSync(path.join(pack(f).stdout.trim(), 'pack.md'), 'utf8'), /## Kind: plan/);
+  assert.match(fs.readFileSync(path.join(pack(f, '--kind', 'api').stdout.trim(), 'pack.md'), 'utf8'), /## Kind: api[\s\S]*## Kind: plan/);
+});
+test('refuses a request that only fills the headings', () => {
+  for (const filler of ['-', 'none', 'TBD', 'x']) refused(pack(fixture(undefined, { request: REQUEST.replace('text for Done when', filler) })), /says nothing/);
+  refused(pack(fixture(undefined, { request: '' })), /has no "Request"/);
 });

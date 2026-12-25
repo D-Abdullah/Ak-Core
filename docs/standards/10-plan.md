@@ -43,11 +43,13 @@ Progress is the `status` lines of the tasks; `plan.mjs table` builds the table a
 
 ## 4. Check
 
-`node .claude/skills/ak-plan/plan.mjs check <plan.md>` refuses a missing or empty part, a question without an answer, "TBD" and the like, a task with a missing line, a check without a command and a result, tasks that wait in a circle, and a last phase without documents. It cannot tell whether the plan is right.
+`node .claude/skills/ak-plan/plan.mjs check <plan.md>` refuses a missing or empty part, a section that stands twice, a question outside the table, a question without an answer, "TBD" and the like, a task with a missing line, a check without a command and a result, tasks that wait in a circle, and a last phase without documents. It cannot tell whether the plan is right.
 
 ## 5. Start prompt and version
 
-`plan.mjs prompt <plan.md>` prints the block to paste into a new conversation. It carries the version and an id of the text. `plan.mjs verify` refuses the prompt after any change other than progress. A changed plan gets the next version and a new prompt. Pasting the prompt is the owner's approval of that version.
+`plan.mjs prompt <plan.md>` prints the block to paste into a new conversation. It carries the version and an id of the text. `plan.mjs verify` refuses the prompt after any change other than progress. A changed plan gets the next version and a new prompt. Pasting the prompt is the owner's approval of that version. The session that got the prompt from the owner writes it down first, as a line under `## Log` of the plan: `approved: version <n>, <id>, <date>, by the prompt of the owner`. The line does not change the id. The session that made the plan, or a subagent, never writes it.
+
+A master plan draft has its own command: `from-draft.mjs <draft.md> --prompt` judges it without writing and prints a prompt whose approval line goes into `docs/15-plan/DECISIONS.md` on the branch of the plan.
 
 ## 6. Plan mode
 
@@ -55,11 +57,11 @@ Progress is the `status` lines of the tasks; `plan.mjs table` builds the table a
 
 | Fact | Status |
 |---|---|
-| Esc rejects the plan and stays in plan mode; one Shift+Tab then showed auto mode and no file was made; `/clear` kept auto mode | VERIFIED 2026-12-25, Claude Code 2.1.354, interactive terminal driven through `tmux` |
+| Esc rejects the plan and stays in plan mode; one Shift+Tab then showed auto mode and no file was made; `/clear` kept auto mode | PARTIALLY_VERIFIED: seen 2026-12-25, Claude Code 2.1.354, in an interactive terminal driven through `tmux`; no output was stored |
 | At the approval window Shift+Tab approves the plan | From the documentation, not tried: <https://code.claude.com/docs/en/permission-modes>, 2026-12-25 |
 | Which mode Shift+Tab reaches depends on the modes of the session, so read the bottom line | From the same page |
 | The VS Code extension and the desktop app | Not tested |
-| A `PreToolUse` hook on `ExitPlanMode` receives `tool_input.plan` and `tool_input.planFilePath`; exit code 2 refuses the plan and the agent reads the message | VERIFIED 2026-12-25, same version |
+| A `PreToolUse` hook on `ExitPlanMode` receives `tool_input.plan` and `tool_input.planFilePath`; exit code 2 refuses the plan and the agent reads the message | PARTIALLY_VERIFIED, same version: the two fields were captured (local notes, not in the repository); the refusal by exit code 2 was seen and not stored |
 
 The hook command is `node .claude/skills/ak-plan/plan.mjs hook`. Until the project settings carry it, the skill runs the check itself.
 

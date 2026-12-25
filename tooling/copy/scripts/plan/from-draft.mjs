@@ -2,8 +2,9 @@
 // Makes the plan tree from a draft that the owner approved. It works in a temporary copy first and writes to
 // the project only when the whole result passes the check. It keeps every item that already exists. The
 // approval is a line in DECISIONS.md that names the draft and its checksum, so a changed draft needs a new one.
-// It writes no built page: build.mjs does that after the join.
-// Usage (from the project root): node scripts/plan/from-draft.mjs <draft.md> [--root <dir>] [--preview]
+// It writes no built page: build.mjs does that after the join. --prompt needs no approval and writes nothing:
+// it judges the draft in the same way and prints the start prompt that the owner approves it with.
+// Usage (from the project root): node scripts/plan/from-draft.mjs <draft.md> [--root <dir>] [--preview | --prompt]
 // Draft headings: "# Plan: title", "## Round R1 title", "### Phase P01 title", "#### Task T001 title" with its
 // head lines and "##### Section" parts, and "## Feature F001 title" with its parts as "### Section".
 // Exit codes: 0 = made (or shown); 1 = refused, nothing written; 2 = usage error.
@@ -114,16 +115,38 @@ function make(work, items, intro, date) {
   return kept;
 }
 
+/** The block that the owner pastes into a new conversation; pasting it approves exactly this text of the draft. */
+function startPrompt(shown, name, what) {
+  return [
+    '```text',
+    `Make the master plan from the draft ${shown} (name ${name}, checksum ${what.split(' ').at(-1)}).`,
+    `First run: node scripts/plan/from-draft.mjs "${shown}" --prompt`,
+    'If it refuses or prints another checksum, change nothing and tell me why.',
+    'Pasting this prompt is my approval of this draft.',
+    `If the owner pasted this prompt, write this approval first: the line below in ${PLAN}/DECISIONS.md, with today's date,`,
+    'on the branch of the plan, not on a task branch; a subagent, or the session that made the plan, never writes it.',
+    `- approved: ${what} · by: owner · date: YYYY-MM-DD`,
+    `Then run: node scripts/plan/from-draft.mjs "${shown}"`,
+    '```',
+  ].join('\n');
+}
+
 run((argv) => {
-  const { opts, rest } = parseArgs(argv, { options: ['root'], flags: ['preview'] });
+  const { opts, rest } = parseArgs(argv, { options: ['root'], flags: ['preview', 'prompt'] });
   if (rest.length !== 1) throw new Usage('give one draft file');
+  if (opts.preview && opts.prompt) throw new Usage('give --preview or --prompt, not both');
   const file = path.resolve(opts.root, rest[0]);
   if (!fs.existsSync(file)) throw new Usage(`no such file: ${file}`);
   const draft = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-  const what = `draft ${path.basename(file, '.md')} ${hash(draft)}`;
+  const name = path.basename(file, '.md');
+  // The approval line holds the name as one word.
+  if (/\s/.test(name)) throw new Usage(`the name of the draft file holds a space: rename it: ${name}`);
+  // The printed commands are pasted into a shell, inside double quotes.
+  if (opts.prompt && /["`$\\\n]/.test(path.relative(path.resolve(opts.root), file))) throw new Usage(`the path of the draft holds a character that a shell reads: rename it: ${name}`);
+  const what = `draft ${name} ${hash(draft)}`;
   const decisions = `${PLAN}/DECISIONS.md`;
   const approval = exists(opts.root, decisions) && decisionsOf(read(opts.root, decisions)).approvals.find((a) => a.what === what);
-  if (!approval) {
+  if (!approval && !opts.prompt) {
     console.error(`missing approval: the owner approves this draft by pasting its start prompt. Then the session that got the start prompt from the owner writes this line in ${decisions}, with the date; the session that planned, or a subagent, never does. The line goes on the branch of the plan, not on a task branch:\n- approved: ${what} · by: owner · date: YYYY-MM-DD\nNothing was written.`);
     return 1;
   }
@@ -139,7 +162,7 @@ run((argv) => {
     fs.cpSync(path.join(opts.root, 'docs'), path.join(work, 'docs'), { recursive: true });
     let kept;
     try {
-      kept = make(work, items, intro, approval.date);
+      kept = make(work, items, intro, approval?.date ?? new Date().toISOString().slice(0, 10));
     } catch (e) {
       console.error(`${e.message}\nNothing was written.`);
       return 1;
@@ -149,6 +172,10 @@ run((argv) => {
       for (const f of bad) console.error(f);
       console.error('The draft does not give a sound plan. Nothing was written.');
       return 1;
+    }
+    if (opts.prompt) {
+      console.log(startPrompt(path.relative(path.resolve(opts.root), file), name, what));
+      return 0;
     }
     let count = 0;
     for (const rel of listFiles(path.join(work, 'docs'), { gitIgnore: false })) {
@@ -167,4 +194,4 @@ run((argv) => {
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
-}, 'node scripts/plan/from-draft.mjs <draft.md> [--root <dir>] [--preview]');
+}, 'node scripts/plan/from-draft.mjs <draft.md> [--root <dir>] [--preview | --prompt]');

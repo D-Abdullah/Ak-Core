@@ -35,7 +35,7 @@ Before writing, say in three to five lines what you understood.
 
 - Where: a working plan in the plans folder of its author under `.scratch` (see the standard). In plan mode: the plan file that plan mode gives you, then copy it there after approval or in the new conversation.
 - Copy the shape of `tooling/claude/project/skills/ak-plan/sample-plan.md`. No empty sections, no filler.
-- A master plan or a change of it is a draft for `from-draft.mjs` in `scripts/plan/` (here: `tooling/copy/scripts/plan/README.md`), with the Questions table above its first round. Do not invent a second format.
+- A master plan or a change of it is a draft for `from-draft.mjs` in `scripts/plan/` (here: `tooling/copy/scripts/plan/README.md`), with the Questions table above its first round. Do not invent a second format. It is not checked with `plan.mjs`: the same script with `<draft.md> --prompt` judges it and prints its start prompt.
 
 Check: `node .claude/skills/ak-plan/plan.mjs check <plan.md>` exits 0. Fix the plan, never the check.
 
@@ -44,8 +44,8 @@ Check: `node .claude/skills/ak-plan/plan.mjs check <plan.md>` exits 0. Fix the p
 In the chat show only: the first page (down to "Phases"), the task table from `node .claude/skills/ak-plan/plan.mjs table <plan.md>`, the link to the file, then the output of `node .claude/skills/ak-plan/plan.mjs prompt <plan.md>` as it is, with the line under the block. A phase of a master plan has its own `PROMPT.md`: show that one.
 
 - In plan mode, run the check before `ExitPlanMode` and give the prompt in the same turn as the plan, because after Esc you get no turn unless the owner writes.
-- Do not start the work here unless the owner says so in this conversation. Pasting the prompt is the approval.
-- Test the prompt: a `general-purpose` subagent gets only the block and the repository, and says what to do first. It names another step: fix the plan.
+- Do not start the work here unless the owner says so in this conversation. Pasting the prompt is the approval. The session that got the prompt from the owner writes the approval line that the prompt gives; this session and a subagent never write it.
+- Test the prompt: a `general-purpose` subagent gets the block and the repository, with this sentence in front of the block: "Name only the first step you would take and change nothing." It names another step: fix the plan.
 
 ## 6. A change
 
