@@ -1,44 +1,234 @@
 - paragraph: Light
 - heading "Requests by project · الطلبات حسب المشروع" [level=3]
-- paragraph: Categorical — assign in order, label every series directly
-- text: Project Atlas · 920 مشروع الأرز · 780 Project Delta · 640 مشروع النجم · 510 Project Orbit · 430 مشروع الواحة · 360 Project B · 240 Pilot project · تجريبي · 120
-- paragraph: 0 · 250 · 500 · 750 · 1,000
+- paragraph: Project Atlas has the most requests (920), the pilot project the fewest (120).
+- paragraph: Categorical · in order, every series named
+- table:
+  - rowgroup:
+    - row "Project Requests":
+      - columnheader "Project"
+      - columnheader "Requests"
+      - cell
+  - rowgroup:
+    - row "Project Atlas 920":
+      - rowheader "Project Atlas"
+      - cell "920"
+      - cell
+    - row "Project Cedar 780":
+      - rowheader "Project Cedar"
+      - cell "780"
+      - cell
+    - row "Project Delta 640":
+      - rowheader "Project Delta"
+      - cell "640"
+      - cell
+    - row "Project Star 510":
+      - rowheader "Project Star"
+      - cell "510"
+      - cell
+    - row "Project Orbit 430":
+      - rowheader "Project Orbit"
+      - cell "430"
+      - cell
+    - row "Project Oasis 360":
+      - rowheader "Project Oasis"
+      - cell "360"
+      - cell
+    - row "Project B 240":
+      - rowheader "Project B"
+      - cell "240"
+      - cell
+    - row "Pilot project 120":
+      - rowheader "Pilot project"
+      - cell "120"
+      - cell
 - paragraph: Sequential · completion 0 → 100%
 - text: 0% 100%
 - paragraph: Diverging · vs. last year (blue below, orange above)
 - text: −40% 0 +40%
 - paragraph: Dark
 - heading "Requests by project · الطلبات حسب المشروع" [level=3]
-- paragraph: Categorical — assign in order, label every series directly
-- text: Project Atlas · 920 مشروع الأرز · 780 Project Delta · 640 مشروع النجم · 510 Project Orbit · 430 مشروع الواحة · 360 Project B · 240 Pilot project · تجريبي · 120
-- paragraph: 0 · 250 · 500 · 750 · 1,000
+- paragraph: Project Atlas has the most requests (920), the pilot project the fewest (120).
+- paragraph: Categorical · in order, every series named
+- table:
+  - rowgroup:
+    - row "Project Requests":
+      - columnheader "Project"
+      - columnheader "Requests"
+      - cell
+  - rowgroup:
+    - row "Project Atlas 920":
+      - rowheader "Project Atlas"
+      - cell "920"
+      - cell
+    - row "Project Cedar 780":
+      - rowheader "Project Cedar"
+      - cell "780"
+      - cell
+    - row "Project Delta 640":
+      - rowheader "Project Delta"
+      - cell "640"
+      - cell
+    - row "Project Star 510":
+      - rowheader "Project Star"
+      - cell "510"
+      - cell
+    - row "Project Orbit 430":
+      - rowheader "Project Orbit"
+      - cell "430"
+      - cell
+    - row "Project Oasis 360":
+      - rowheader "Project Oasis"
+      - cell "360"
+      - cell
+    - row "Project B 240":
+      - rowheader "Project B"
+      - cell "240"
+      - cell
+    - row "Pilot project 120":
+      - rowheader "Pilot project"
+      - cell "120"
+      - cell
 - paragraph: Sequential · completion 0 → 100%
 - text: 0% 100%
 - paragraph: Diverging · vs. last year (blue below, orange above)
 - text: −40% 0 +40%
 - paragraph: High contrast
 - heading "Requests by project · الطلبات حسب المشروع" [level=3]
-- paragraph: Categorical — assign in order, label every series directly
-- text: Project Atlas · 920 مشروع الأرز · 780 Project Delta · 640 مشروع النجم · 510 Project Orbit · 430 مشروع الواحة · 360 Project B · 240 Pilot project · تجريبي · 120
-- paragraph: 0 · 250 · 500 · 750 · 1,000
+- paragraph: Project Atlas has the most requests (920), the pilot project the fewest (120).
+- paragraph: Categorical · in order, every series named
+- table:
+  - rowgroup:
+    - row "Project Requests":
+      - columnheader "Project"
+      - columnheader "Requests"
+      - cell
+  - rowgroup:
+    - row "Project Atlas 920":
+      - rowheader "Project Atlas"
+      - cell "920"
+      - cell
+    - row "Project Cedar 780":
+      - rowheader "Project Cedar"
+      - cell "780"
+      - cell
+    - row "Project Delta 640":
+      - rowheader "Project Delta"
+      - cell "640"
+      - cell
+    - row "Project Star 510":
+      - rowheader "Project Star"
+      - cell "510"
+      - cell
+    - row "Project Orbit 430":
+      - rowheader "Project Orbit"
+      - cell "430"
+      - cell
+    - row "Project Oasis 360":
+      - rowheader "Project Oasis"
+      - cell "360"
+      - cell
+    - row "Project B 240":
+      - rowheader "Project B"
+      - cell "240"
+      - cell
+    - row "Pilot project 120":
+      - rowheader "Pilot project"
+      - cell "120"
+      - cell
 - paragraph: Sequential · completion 0 → 100%
 - text: 0% 100%
 - paragraph: Diverging · vs. last year (blue below, orange above)
 - text: −40% 0 +40%
 - paragraph: High contrast dark
 - heading "Requests by project · الطلبات حسب المشروع" [level=3]
-- paragraph: Categorical — assign in order, label every series directly
-- text: Project Atlas · 920 مشروع الأرز · 780 Project Delta · 640 مشروع النجم · 510 Project Orbit · 430 مشروع الواحة · 360 Project B · 240 Pilot project · تجريبي · 120
-- paragraph: 0 · 250 · 500 · 750 · 1,000
+- paragraph: Project Atlas has the most requests (920), the pilot project the fewest (120).
+- paragraph: Categorical · in order, every series named
+- table:
+  - rowgroup:
+    - row "Project Requests":
+      - columnheader "Project"
+      - columnheader "Requests"
+      - cell
+  - rowgroup:
+    - row "Project Atlas 920":
+      - rowheader "Project Atlas"
+      - cell "920"
+      - cell
+    - row "Project Cedar 780":
+      - rowheader "Project Cedar"
+      - cell "780"
+      - cell
+    - row "Project Delta 640":
+      - rowheader "Project Delta"
+      - cell "640"
+      - cell
+    - row "Project Star 510":
+      - rowheader "Project Star"
+      - cell "510"
+      - cell
+    - row "Project Orbit 430":
+      - rowheader "Project Orbit"
+      - cell "430"
+      - cell
+    - row "Project Oasis 360":
+      - rowheader "Project Oasis"
+      - cell "360"
+      - cell
+    - row "Project B 240":
+      - rowheader "Project B"
+      - cell "240"
+      - cell
+    - row "Pilot project 120":
+      - rowheader "Pilot project"
+      - cell "120"
+      - cell
 - paragraph: Sequential · completion 0 → 100%
 - text: 0% 100%
 - paragraph: Diverging · vs. last year (blue below, orange above)
 - text: −40% 0 +40%
 - paragraph: فاتح · عربي من اليمين إلى اليسار
 - heading "الطلبات حسب المشروع" [level=3]
-- paragraph: فئوي — بالترتيب، مع تسمية كل سلسلة مباشرة
-- text: Project Atlas · 920 مشروع الأرز · 780 Project Delta · 640 مشروع النجم · 510 Project Orbit · 430 مشروع الواحة · 360 Project B · 240 Pilot project · تجريبي · 120
-- paragraph: 0 · 250 · 500 · 750 · 1,000
+- paragraph: مشروع أطلس هو الأعلى بعدد 920 طلبًا، والمشروع التجريبي هو الأقل بعدد 120 طلبًا.
+- paragraph: فئات · بالترتيب، ولكل سلسلة اسمها
+- table:
+  - rowgroup:
+    - row "المشروع الطلبات":
+      - columnheader "المشروع"
+      - columnheader "الطلبات"
+      - cell
+  - rowgroup:
+    - row "مشروع أطلس 920":
+      - rowheader "مشروع أطلس"
+      - cell "920"
+      - cell
+    - row "مشروع الأرز 780":
+      - rowheader "مشروع الأرز"
+      - cell "780"
+      - cell
+    - row "مشروع دلتا 640":
+      - rowheader "مشروع دلتا"
+      - cell "640"
+      - cell
+    - row "مشروع النجم 510":
+      - rowheader "مشروع النجم"
+      - cell "510"
+      - cell
+    - row "مشروع المدار 430":
+      - rowheader "مشروع المدار"
+      - cell "430"
+      - cell
+    - row "مشروع الواحة 360":
+      - rowheader "مشروع الواحة"
+      - cell "360"
+      - cell
+    - row "مشروع ب 240":
+      - rowheader "مشروع ب"
+      - cell "240"
+      - cell
+    - row "مشروع تجريبي 120":
+      - rowheader "مشروع تجريبي"
+      - cell "120"
+      - cell
 - paragraph: متدرج · نسبة الإنجاز من 0 إلى 100%
 - text: 0% 100%
 - paragraph: متباعد · مقارنة بالعام الماضي (الأزرق أقل، البرتقالي أعلى)

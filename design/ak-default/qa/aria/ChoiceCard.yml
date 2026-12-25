@@ -1,0 +1,50 @@
+- region "العربية":
+  - paragraph: بطاقة اختيار
+  - group "طريقة استلام المستندات":
+    - text: طريقة استلام المستندات
+    - radio "نسخة رقمية ‏0 ¤" [checked]
+    - text: نسخة رقمية رابط آمن على بريدك خلال دقائق الأكثر اختيارًا ‏0 ¤
+    - radio "نسخة مطبوعة بالبريد ‏45.00 ¤"
+    - text: نسخة مطبوعة بالبريد تصل خلال 3 إلى 5 أيام عمل ‏45.00 ¤
+    - radio "استلام من المكتب جارٍ حساب السعر"
+    - text: استلام من المكتب خلال ساعات العمل، مع إثبات هوية جارٍ حساب السعر
+    - radio "التسليم في اليوم نفسه" [disabled]
+    - text: التسليم في اليوم نفسه غير متاح للطلبات بعد الساعة 12 ظهرًا
+  - group "خدمات إضافية":
+    - text: خدمات إضافية
+    - checkbox "مراجعة قانونية ‏120.00 ¤" [checked]
+    - text: مراجعة قانونية يقرأ محامٍ المستند قبل إرساله ويشرح لك أي بند غير واضح ‏120.00 ¤
+    - checkbox "ترجمة معتمدة ‏80.00 ¤"
+    - text: ترجمة معتمدة إلى الإنجليزية أو العربية ‏80.00 ¤
+  - group "وقت المراجعة":
+    - text: وقت المراجعة
+    - radio "صباحًا"
+    - text: صباحًا
+    - radio "بعد الظهر"
+    - text: بعد الظهر
+    - paragraph: حدد وقت المراجعة للمتابعة
+- region "English":
+  - paragraph: Choice card
+  - group "How to receive the documents":
+    - text: How to receive the documents
+    - radio "Digital copy ¤0" [checked]
+    - text: Digital copy A secure link in your inbox within minutes Most chosen ¤0
+    - radio "Printed copy by post ¤45.00"
+    - text: Printed copy by post Arrives in 3 to 5 working days ¤45.00
+    - radio "Pick up at the office Calculating the price"
+    - text: Pick up at the office During working hours, with proof of identity Calculating the price
+    - radio "Same-day delivery" [disabled]
+    - text: Same-day delivery Not available for requests after 12:00
+  - group "Extra services":
+    - text: Extra services
+    - checkbox "Legal review ¤120.00" [checked]
+    - text: Legal review A lawyer reads the document before it is sent and explains any unclear clause ¤120.00
+    - checkbox "Certified translation ¤80.00"
+    - text: Certified translation Into English or Arabic ¤80.00
+  - group "Review time":
+    - text: Review time
+    - radio "Morning"
+    - text: Morning
+    - radio "Afternoon"
+    - text: Afternoon
+    - paragraph: Choose a review time to continue
