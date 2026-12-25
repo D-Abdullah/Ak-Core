@@ -116,6 +116,8 @@ function review(root, start, { result = 'pass', severity } = {}) {
     return path.join(dir, `${who}.json`);
   });
 }
+/** Commits the edits of a test, because a review pack needs a clean tree. */
+const commitAll = (root) => commit(root, 'test: edit');
 const state = (root, id) => ok(root, 'progress.mjs').match(new RegExp(`^${id} .*?: (in work|reviewed|sent to the client|approved by the client)`, 'm'))?.[1];
 
 describe('progress and feature states', () => {
@@ -206,5 +208,101 @@ describe('after a review', () => {
     ok(root, 'reviewed.mjs', 'F001', ...review(root, start));
     ok(root, 'state.mjs', 'looked', 'F001', '--date', '2027-03-01');
     unchanged(root, () => no(root, /no client/, 'state.mjs', 'sent', 'F001', '--date', '2027-03-01'));
+  });
+});
+
+describe('the client report', () => {
+  const AR = 'docs/01-client/REPORT-ar.md';
+  const EN = 'docs/01-client/REPORT-en.md';
+  /** The first feature is reviewed, so the report exists. */
+  function reported() {
+    const { root, start } = built();
+    ok(root, 'reviewed.mjs', 'F001', ...review(root, start));
+    return { root, start };
+  }
+
+  it('is written by a passed review, in both languages, with no internal code', () => {
+    const { root } = reported();
+    assert.match(read(root, EN), /A member can now reserve a tool/);
+    assert.match(read(root, AR), /يمكن للعضو الآن حجز أداة/);
+    for (const file of [AR, EN]) assert.doesNotMatch(read(root, file), /F00\d|T00\d|FR-\d|\bR[12]\b|P0\d|claude|codex/i);
+    assert.match(read(root, EN), /This is the first report/);
+    assert.match(read(root, EN), /Send us the list of tools/);
+    const docs = node(root, 'scripts/docs/check.mjs');
+    assert.equal(docs.status, 0, docs.stderr);
+    unchanged(root, () => ok(root, 'client.mjs'));
+  });
+
+  it('leaves out and names what is missing or holds a code, and invents nothing', () => {
+    for (const [from, to, why] of [
+      ['sentence: A member can now reserve a tool from the shelf.', 'sentence:', /sentence \(en\) is missing/],
+      ['name: حجز أداة', '', /name \(ar\) is missing/],
+      ['picture: shelf.png', 'picture: ../../../../.gitignore', /not inside the feature folder/],
+      ['Open the shelf page.', 'Open the page of T003.', /internal word "T003"/],
+      ['Open the shelf page.', 'Ask Claude to open it.', /internal word "Claude"/],
+      ['link: https://test.example.org/shelf', 'link: javascript:alert(1)', /not a plain https/],
+      ['link: https://test.example.org/shelf', 'link: https://user@test.example.org/', /not a plain https/],
+    ]) {
+      const { root, start } = built();
+      edit(root, `${F1}/README.md`, from, to);
+      commitAll(root);
+      assert.match(ok(root, 'reviewed.mjs', 'F001', ...review(root, start)), why);
+      assert.doesNotMatch(read(root, EN), /### Reserve a tool/);
+    }
+  });
+
+  it('keeps what a person wrote, in and outside the parts, and the preview writes nothing', () => {
+    const { root } = reported();
+    write(root, EN, `Dear client,\r\n\n${read(root, EN)}\nKind regards  \n`);
+    edit(root, EN, 'A member can now reserve a tool from the shelf.', 'Members reserve tools now.');
+    unchanged(root, () => ok(root, 'client.mjs', 'take-out', 'F001', '--preview'));
+    ok(root, 'client.mjs', 'take-out', 'F001');
+    assert.doesNotMatch(read(root, EN), /Members reserve|Reserve a tool/);
+    ok(root, 'client.mjs', 'put-back', 'F001');
+    assert.match(read(root, EN), /Members reserve tools now\./);
+    assert.ok(read(root, EN).startsWith('Dear client,\r\n\n'));
+    assert.ok(read(root, EN).endsWith('\nKind regards  \n'));
+    assert.match(ok(root, 'client.mjs'), /left as it is/);
+    unchanged(root, () => ok(root, 'client.mjs'));
+  });
+
+  it('stops on broken, doubled or missing markers and writes nothing', () => {
+    const { root } = reported();
+    const whole = read(root, EN);
+    for (const damage of [
+      (t) => t.replace('<!-- /built:report head -->', ''),
+      (t) => `${t}\n${t.slice(t.indexOf('<!-- built:report new'), t.indexOf('<!-- built:report ready'))}`,
+      (t) => t.replace(/<!-- built:report head [0-9a-f]+ -->/, '<!-- built:report head -->'),
+      (t) => `<!-- /built:report ghost -->\n${t}`,
+      () => 'A report that somebody typed.\n',
+    ]) {
+      write(root, EN, damage(whole));
+      unchanged(root, () => no(root, /marker|built parts|no end|twice|no beginning/, 'client.mjs', 'take-out', 'F001'));
+    }
+  });
+
+  it('keeps a sent copy unchanged, records the features as sent, and says what was not looked at', () => {
+    const { root } = reported();
+    assert.match(ok(root, 'client.mjs', 'check'), /not looked at by you: F001/);
+    unchanged(root, () => ok(root, 'client.mjs', 'sent', '2027-03-01', '--preview'));
+    ok(root, 'client.mjs', 'sent', '2027-03-01');
+    const copy = 'docs/14-releases/reports/2027-03-01/REPORT-en.md';
+    const kept = read(root, copy);
+    assert.equal(state(root, 'F001'), 'sent to the client');
+    const docs = node(root, 'scripts/docs/check.mjs');
+    assert.equal(docs.status, 0, docs.stderr);
+    unchanged(root, () => ok(root, 'client.mjs', 'sent', '2027-03-01'));
+    edit(root, `${F1}/README.md`, 'from the shelf.', 'from our shelf.');
+    ok(root, 'client.mjs');
+    assert.equal(read(root, copy), kept);
+    assert.match(read(root, EN), /New since the last report\n\nNothing\./);
+    unchanged(root, () => no(root, /never overwritten/, 'client.mjs', 'sent', '2027-03-01'));
+  });
+
+  it('is not made for a project without a client', () => {
+    const { root, start } = built({ client: false });
+    ok(root, 'reviewed.mjs', 'F001', ...review(root, start));
+    assert.ok(!fs.existsSync(path.join(root, EN)));
+    unchanged(root, () => no(root, /no client/, 'client.mjs'));
   });
 });

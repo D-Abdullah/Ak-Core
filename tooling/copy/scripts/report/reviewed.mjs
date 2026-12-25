@@ -9,7 +9,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Usage, parseArgs } from '../docs/lib.mjs';
 import { build } from '../plan/build.mjs';
-import { Change, codePaths, command, dateOf, dirOf, featureOf, flat, hashesAt, hashesNow, projectPlan, refuse, reviewOf, sameFiles, setHead, tasksOf, under } from './lib.mjs';
+import { checkPages, report, reportLanguages } from './client.mjs';
+import { Change, Refused, codePaths, command, dateOf, dirOf, featureOf, flat, hashesAt, hashesNow, projectPlan, refuse, reviewOf, sameFiles, setHead, settingsOf, tasksOf, under } from './lib.mjs';
 
 const USAGE = `node scripts/report/reviewed.mjs <feature ID> <findings.json> [<second findings.json>] [--pack <pack folder>] [--date YYYY-MM-DD] [--preview] [--root <dir>]
 The pack folder is the folder of the findings file unless --pack names it.
@@ -20,6 +21,30 @@ function reviewTool(root) {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const found = [path.join(root, 'tooling/review/review.mjs'), path.resolve(here, '../../../review/review.mjs')].find((f) => fs.existsSync(f));
   return found ?? refuse('tooling/review/review.mjs is missing: the findings cannot be judged');
+}
+
+/** The client report follows a review. What keeps it from being written is said; the review stays recorded. */
+function updateReport(root) {
+  const plan = projectPlan(root);
+  if (!settingsOf(plan).client) return;
+  try {
+    reportLanguages(plan);
+    const change = new Change(root);
+    const { missing, changed } = report(root, change);
+    change.apply(false);
+    for (const m of missing) console.log(`not in the client report: ${m}`);
+    for (const c of changed) console.log(`changed by a person and left as it is: ${c}`);
+  } catch (e) {
+    if (!(e instanceof Refused)) throw e;
+    console.log(`the client report was not written: ${e.message}`);
+  }
+}
+
+/** What the owner is asked to look at, for the list of things that wait for the owner. */
+function lookAt(f, seeIt) {
+  const link = f.text.match(/^link:\s*(https:\/\/\S+)/m)?.[1];
+  console.log([`For the owner to look at: ${f.id} ${flat(f.title)}${link ? `, ${flat(link)}` : ''}`, ...seeIt.map((s, i) => `  ${i + 1}. ${flat(s)}`),
+    `  Then: node scripts/report/state.mjs looked ${f.id}`].join('\n'));
 }
 
 command((argv) => {
@@ -45,11 +70,16 @@ command((argv) => {
   const covered = hashesAt(opts.root, String(pack.head), paths);
   if (!sameFiles(covered, hashesNow(opts.root, paths))) refuse(`this review is of older code than the present: files of ${f.id} changed since ${flat(pack.head).slice(0, 10)}. Review the present code`);
 
+  // A damaged report page stops the whole command before anything is written.
+  checkPages(opts.root);
   const change = new Change(opts.root);
   const stored = `${dirOf(f)}/review.json`;
   const apply = () => {
     // Nothing written means nothing to build.
-    if (change.apply(opts.preview).length && !opts.preview) build(opts.root);
+    if (!change.apply(opts.preview).length) return;
+    if (opts.preview) { console.log('would also build the plan pages and the client report'); return; }
+    build(opts.root);
+    updateReport(opts.root);
   };
   if (judged.status === 3) {
     // A newer review of the same code outweighs an earlier pass.
@@ -71,5 +101,6 @@ command((argv) => {
   change.put(f.file, setHead(change.read(f.file), { reviewed: day, ...(same ? {} : { looked: null, sent: null, approved: null }) }));
   apply();
   console.log(`${f.id} ${flat(f.title)}: reviewed${opts.preview ? ' (preview)' : ''}.`);
+  lookAt(f, JSON.parse(fs.readFileSync(results[0], 'utf8')).seeIt);
   return 0;
 }, USAGE);

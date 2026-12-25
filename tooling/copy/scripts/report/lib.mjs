@@ -101,6 +101,21 @@ export function isReady(plan, f) {
   return tasks.length > 0 && tasks.every((t) => t.status === 'done') && stored !== null && sameFiles(stored.covered, hashesNow(plan.root, codePaths(plan, f)));
 }
 
+/** The notes of the client in the folder of a feature, as CLIENT-NOTES.md holds them. */
+export function notesOf(root, f) {
+  const file = path.join(root, dirOf(f), 'CLIENT-NOTES.md');
+  if (!fs.existsSync(file)) return [];
+  const notes = [];
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const head = line.match(/^## Note (\d+)$/);
+    const key = line.match(/^(date|kind|status|against|effect|task): (.*)$/);
+    if (head) notes.push({ number: Number(head[1]), words: [] });
+    else if (notes.length && key) notes.at(-1)[key[1]] = key[2];
+    else if (notes.length && line.startsWith('>')) notes.at(-1).words.push(line.replace(/^> ?/, ''));
+  }
+  return notes;
+}
+
 export const STATES = ['in work', 'reviewed', 'sent to the client', 'approved by the client'];
 
 /** The one state of a feature. Sent and approved count only while the reviewed code is still the present one. */
