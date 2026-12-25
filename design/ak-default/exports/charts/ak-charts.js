@@ -88,13 +88,15 @@ export function readSpec(figure) {
   const word = (e) => (e?.textContent ?? '').trim();
   const rows = [...(table?.tBodies ?? [])].flatMap((body) => [...body.rows]);
   const heads = [...(table?.tHead?.rows[0]?.cells ?? [])], problems = [];
+  const single = (cells) => cells.every((c) => c.colSpan === 1 && c.rowSpan === 1), plain = single(heads);
+  const whole = rows.map((r) => plain && r.cells.length === heads.length && single([...r.cells]));
   let decimals = 0; // the chart writes its numbers with as many decimals as the table does
   if (rows.length && heads.length < 2) problems.push({ row: 1, column: 1, category: word(rows[0].cells[0]), series: '', text: 'no column headings' });
   const series = heads.slice(1).map((head, i) => ({
     name: word(head), emphasis: head.hasAttribute('data-emphasis'), values: rows.map((r, at) => {
       const cell = r.cells[i + 1];
-      // A missing or merged cell would move the values that follow into the wrong column.
-      const read = r.cells.length === heads.length && cell.colSpan === 1 && head.colSpan === 1 ? readCell(cell) : null;
+      // A missing or merged cell, in either direction, would move the values that follow into the wrong column.
+      const read = whole[at] ? readCell(cell) : null;
       if (!read) problems.push({ row: at + 1, column: i + 2, category: word(r.cells[0]), series: word(head), text: (cell && tornTexts(cell)?.join(' | ')) ?? word(cell) });
       else decimals = Math.max(decimals, read.decimals);
       return read?.value ?? null;

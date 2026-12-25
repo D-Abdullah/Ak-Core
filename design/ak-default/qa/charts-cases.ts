@@ -175,9 +175,13 @@ async function tableCases(open: any, check: Check, settle: (p: any) => Promise<u
     figure('line', 'short', head, [['July', '1', '2'], ['August', '3']]),
     figure('donut', 'below', ['Part', 'Total'], [['Alpha', '5'], ['Beta', '\u22123']]),
     figure('bar', 'footnote', ['Month', 'Total'], [['July', '40<sup>1</sup>'], ['August', '3']]),
-    // Both have as many cells in a row as headings, so only the width of the merged cell or heading gives them away.
+    // All of these have as many cells in a row as headings, so only the size of the merged cell or heading gives them away.
     figure('line', 'merged', head, [['July', '1', '2'], ['August', '3', '4']]).replace('<td>3</td>', '<td colspan="2">3</td>'),
     figure('line', 'merged-heading', head, [['July', '1', '2'], ['August', '3', '4']]).replace('<th scope="col">Revenue', '<th scope="col" colspan="2">Revenue'),
+    figure('line', 'merged-row-heading', head, [['July', '1', '2'], ['August', '3', '4']]).replace('<th scope="row">August', '<th scope="row" colspan="2">August'),
+    figure('line', 'merged-first-heading', head, [['July', '1', '2'], ['August', '3', '4']]).replace('<th scope="col">Month', '<th scope="col" colspan="2">Month'),
+    figure('line', 'merged-down', head, [['July', '1', '2'], ['August', '3', '4']]).replace('<td>1</td>', '<td rowspan="2">1</td>'),
+    figure('line', 'merged-to-the-end', head, [['July', '1', '2'], ['August', '3', '4']]).replace('<th scope="row">July', '<th scope="row" rowspan="0">July'),
   ];
   for (const lang of ['en', 'ar'] as const) {
     const { p, errors, logged } = await open(lang, {}, [...bad, figure('bar', 'good', ['Month', 'Total'], [['July', '\u0661\u066b\u0662\u0665'], ['August', '\u0663']])]);
