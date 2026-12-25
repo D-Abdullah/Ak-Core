@@ -17,8 +17,8 @@ part() { local name="$1"; shift
   tooling/agents/run-codex-review.sh path "AK Default $VERSION ($STATUS), commit $(git rev-parse --short HEAD), audit part $name" "$@" > "$OUT/codex/$name.out" 2> "$OUT/codex/$name.err"
   echo "$name exit=$? $(tail -1 "$OUT/codex/$name.err")" | tee -a "$OUT/codex/SUMMARY.txt"; }
 : > "$OUT/codex/SUMMARY.txt"
-part 1-claims-tokens $D/README.md $D/governance/*.md $D/source/model.ts $D/source/build.ts $D/source/checks.ts \
-  $D/source/color.ts $D/source/docs.ts $D/source/inventory.ts $D/exports/dtcg/ak-default.resolver.json $D/exports/expo/theme.ts
-part 2-css-qa-locale $D/source/components.css $D/qa/run.ts $D/qa/accepted.json $D/exports/locale/format.ts \
+part 1-claims-tokens $D/README.md $D/governance/*.md $D/source/model.ts $D/source/tokens/* $D/source/build.ts $D/source/checks.ts \
+  $D/source/color.ts $D/source/docs.ts $D/source/docs/* $D/source/inventory.ts $D/source/inventory/* $D/exports/dtcg/ak-default.resolver.json $D/exports/expo/theme.ts
+part 2-css-qa-locale $D/source/css/* $D/qa/run.ts $D/qa/accepted.json $D/exports/locale/format.ts \
   $D/foundations/08-locale.md $D/qa/package.json $D/exports/prompt-digest.txt
 part 3-platforms $(git ls-files "$D/platforms" | grep -E '\.(ts|tsx|json|md)$' | grep -v package-lock)
