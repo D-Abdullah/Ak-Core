@@ -31,6 +31,7 @@ export const CSS_ORDER: readonly (readonly [file: string, family: Family])[] = [
   ['forms-option.css', 'forms'],
   ['content-feedback.css', 'content'],
   ['forms-upload.css', 'forms'],
+  ['forms-choice-card.css', 'forms'],
   ['overlays-panel.css', 'overlays'],
   ['work-chat.css', 'work'],
   ['page-home.css', 'page-home'],

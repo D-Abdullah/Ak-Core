@@ -309,4 +309,10 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
         if (after > Math.max(320, before)) wide.push(`${name} ${dir} ${before} → ${after}`); } }
     check('T1.6', `320 px, largest text: none of the ${cards.length} cards gets wider, Arabic and English`, cards.length > 100 && !wide.length, wide); await p.close(); } }
 
+// ── Choice card: what its card does
+{ const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'ChoiceCard', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const group = p.locator('.pv-panel[lang="en"] [data-ak-variant="single"]'), extra = group.locator('.ak-choice__extra');
+  const before = await extra.isVisible(); await group.locator('.ak-choice__title', { hasText: 'Printed copy' }).click(); const after = await extra.isVisible();
+  check('T2.1', 'choice card: a press on the card chooses it and only then shows its extra field', !before && after, { before, after }); await p.close(); }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
