@@ -1,0 +1,35 @@
+# [[FILL: project name]]
+
+[[FILL: two or three sentences in plain words: what the product does, for whom, and why]]
+
+| Field | Value |
+|---|---|
+| Owner (approves scope, design, money, releases) | [[FILL: name]] |
+| Languages of the product | [[FILL: languages]] |
+| State | [STATUS.md](STATUS.md) |
+| Rules for agents and the team | [AGENTS.md](AGENTS.md) |
+| Documents | [docs/README.md](docs/README.md) |
+| Plan | [docs/15-plan/README.md](docs/15-plan/README.md) |
+| Licence | [LICENSE](LICENSE) |
+
+This repository is private. It started as a copy of AK-Core and is now a project of its own: the team may edit every file. Changes to copied parts are listed in [ai/CHANGES-FROM-AK-CORE.md](ai/CHANGES-FROM-AK-CORE.md).
+
+## Start
+
+[[FILL: the commands that install and start the project, when there is code to run]]
+
+## First day
+
+Do these once, in this order.
+
+- [ ] Fill every marked place (`[[FILL: ...]]`) in this file and in [STATUS.md](STATUS.md). Find them with `git grep -n "\[\[FILL"`.
+- [ ] Create the GitHub repository as **private**, with the people who need it and no one else.
+- [ ] Check the GitHub plan: private repositories on the free plan have no protected branches ([GitHub plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), checked 2026-12-25). Nothing here relies on them. A paid plan may add them as an extra layer.
+- [ ] Push the first commit of `main` yourself, before the next step.
+- [ ] Turn on the push hook: `git config core.hooksPath .githooks`. Each person does this in each clone. To test it, run `git push --dry-run origin HEAD:master`: it must be refused. (With `HEAD:main` there may be nothing to send, and then the hook has nothing to refuse.)
+- [ ] Know what the hook is: it is **no lock**. `git push --no-verify`, another clone and the GitHub web page all get past it. It only stops mistakes.
+- [ ] Sign in to Claude Code and Codex, and run `.claude/hooks/tests/test-hooks.sh`. All tests must pass.
+- [ ] Put secrets in the keyring of each machine or in the secret store of the service, never in files. Agents get no production access.
+- [ ] Decide the licence with a lawyer and put the text into [LICENSE](LICENSE).
+- [ ] Write the name of the leading session into [ai/HANDOFF.md](ai/HANDOFF.md).
+- [ ] Start the first round of questions: goal, users, scope, money, legal matters, design. Answers go into the decision log with their date.
