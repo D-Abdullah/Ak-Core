@@ -676,7 +676,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   .ak-table-wrap[data-stack] thead :is(a, button, input) { visibility: hidden; } /* no focus on a control that cannot be seen: sorting moves to the toolbar on a phone */
   .ak-table-wrap[data-stack] tbody tr { padding-block: var(--space-inset-sm); border-block-end: var(--border-width-hairline) solid var(--color-border-default); }
   .ak-table-wrap[data-stack] tbody tr:last-child { border-block-end: 0; }
-  .ak-table-wrap[data-stack] td { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4) var(--space-inline-md); block-size: auto; min-block-size: var(--space-32); border: 0; text-align: end; }
+  .ak-table-wrap[data-stack] td { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4) var(--space-inline-md); block-size: auto; inline-size: auto; min-block-size: var(--space-32); border: 0; text-align: end; }
   .ak-table-wrap[data-stack] td[data-label]::before { content: attr(data-label); color: var(--color-text-secondary); text-align: start; }
   .ak-table-wrap[data-stack] td:not([data-label]) { justify-content: flex-start; }
   .ak-table-wrap[data-stack] tbody tr > :first-child { box-shadow: none; }
@@ -783,6 +783,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-kpi .ak-skeleton { inline-size: var(--space-128); }
 .ak-kpi__value .ak-skeleton { block-size: var(--space-24); }
 .ak-kpi > .ak-btn { justify-self: start; }
+.ak-kpi__delta[data-state="error"] { flex-wrap: nowrap; align-items: flex-start; }
 @media print { .ak-kpi { break-inside: avoid; } }
 .ak-spark { inline-size: 100%; block-size: var(--space-32); overflow: visible; }
 .ak-spark path { fill: none; stroke: var(--color-dataviz-cat-1); stroke-width: var(--border-width-strong); stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
@@ -797,6 +798,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-chart__summary { color: var(--color-text-secondary); }
 .ak-chart > svg { inline-size: 100%; block-size: var(--chart-height); overflow: visible; direction: ltr; }
 .ak-chart > .ak-chart__plot { box-sizing: border-box; padding-block: var(--space-24); padding-inline: var(--space-32) 0; }
+.ak-chart:dir(rtl) > .ak-chart__plot { padding-inline: 0 var(--space-32); } /* the plot places its text left to right, so its end is the right side, where the Arabic axis stands */
 .ak-chart > .ak-chart__plot[data-ticks="none"] { padding-inline: 0; } /* every mark has its value beside it, so there is no value axis */
 .ak-chart__scale { overflow: visible; }
 .ak-chart .grid { stroke: var(--color-dataviz-grid); stroke-width: var(--chart-grid-width); vector-effect: non-scaling-stroke; }
@@ -837,8 +839,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 @media (forced-colors: active) { .ak-legend li > i { color: CanvasText; } }
 
 /* ── The ring of a donut: thick strokes on one circle, one per part. It holds no text, so it mirrors as a whole. ── */
-.ak-chart .arc { fill: none; stroke-width: var(--space-32); }
-.ak-chart > .ak-chart__ring { padding: 0; }
+.ak-chart .arc { fill: none; stroke-width: var(--space-32); r: calc(var(--chart-height) / 2 - var(--space-24)); } /* a percentage would grow with the width and leave the plot */
+.ak-chart > .ak-chart__ring, .ak-chart:dir(rtl) > .ak-chart__ring { padding: 0; }
 .ak-chart:dir(rtl) > .ak-chart__ring { transform: scaleX(-1); }
 @media (forced-colors: active) { /* the gaps between the dashes keep the parts apart; the legend and the table carry the values */
   .ak-chart .arc:is(.s1, .s2, .s3) { fill: none; stroke: CanvasText; }
@@ -1356,7 +1358,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* ── Price breakdown ──
    The lines that make up a total. It fills its column: a long name wraps and the amount stays at the end of the first line,
    and where even that does not fit, the amount goes under the name. No query is needed. */
-.ak-breakdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); min-inline-size: 0; padding: var(--space-inset-md); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); background: var(--color-bg-surface); color: var(--color-text-primary); }
+.ak-breakdown { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-sm); min-inline-size: 0; padding: var(--space-inset-md); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); background: var(--color-bg-surface); color: var(--color-text-primary); }
 .ak-breakdown > * { margin: 0; }
 .ak-breakdown__lines { display: grid; gap: var(--space-stack-xs); margin: 0; padding: 0; list-style: none; }
 .ak-breakdown__line, .ak-breakdown__total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2) var(--space-inline-md); }
