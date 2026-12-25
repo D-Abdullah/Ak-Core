@@ -2,7 +2,7 @@
 import type { Doc } from '../docs.ts';
 export const FC: Record<string, string> = {
   DataGrid: 'Current page in SelectedItem / SelectedItemText; the active cell keeps an outline; selected rows also carry the checked checkbox.',
-  DataGridAdvanced: 'The active cell (data-active) is a dashed and the focused cell a solid Highlight outline inside the cell, so a frozen column never covers them.',
+  DataGridAdvanced: 'The active cell (data-active) is a dashed Highlight outline; focused, it is solid and twice as thick. Both stand inside the cell, so a frozen column never covers them.',
   ChartKit: 'Series lose their token colours: every series keeps a name in the legend and a direct label or a pattern (dash), so it is never identified by colour alone. Brand marks and data swatches that must keep their colour use data-ak-forced-color-keep.',
   StatusTag: 'The tone tint becomes a system background; the status is always a word plus an icon.',
 };
@@ -40,7 +40,7 @@ export const DOCS: Record<string, Doc> = {
     what: 'Appears when rows are selected: count, scope, 2–3 actions, clear.', use: 'DataGrid, List with selection.', avoid: 'Single-row actions.',
     variants: [['page scope', '"20 selected on this page" + "Select all 248".'], ['all scope', '"All 248 selected" + "Select only this page".']],
     props: [['role="region" aria-label', '', ''], ['role="status"', 'count', 'Announced on change.']],
-    states: [['enter', 'Slides up (reduced motion: appears).'], ['destructive', 'Last, then confirmation naming the count.']],
+    states: [['working', 'The running action is aria-busy and says what it does; the others stay usable.'], ['partial failure', 'The bar says how many succeeded and failed, what is unchanged, and offers to try the failed ones again.'], ['enter', 'Slides up (reduced motion: appears).'], ['destructive', 'Last, then confirmation naming the count.']],
     role: 'region', keyboard: 'Reachable right after the grid; Escape clears selection.', sr: 'Count announced.',
     dos: ['Say the scope in words.'], donts: ['Delete without count in the confirmation.'], cls: ['.ak-bulkbar'],
   },
@@ -56,7 +56,7 @@ export const DOCS: Record<string, Doc> = {
     what: 'One key figure with label, value, change and period.', use: 'Dashboards, report headers.', avoid: 'Numbers without a comparison or period.',
     variants: [['default', 'Value + delta + sparkline.'], ['bad trend', 'Danger color + words.'], ['signature', 'Hero numeral in the signature color, display sizes only.']],
     props: [['data-trend', 'good | bad', 'Direction meaning is set by the metric, not by up/down.'], ['sparkline role="img"', 'aria-label', 'Trend in words.']],
-    states: [['loading', 'Skeleton of value and delta.'], ['no data', '"No requests yet in March".']],
+    states: [['loading', 'Skeleton of value and delta, aria-busy.'], ['no data', 'A dash and a sentence: "No requests in April yet".'], ['error', 'What failed and Try again; never a zero.']],
     role: 'group', keyboard: 'n/a', sr: 'Delta read as "+12% vs February".',
     dos: ['Abbreviate large numbers with full value on focus.'], donts: ['Color-only deltas.'], cls: ['.ak-kpi', '.ak-spark'],
   },
