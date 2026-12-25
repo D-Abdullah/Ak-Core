@@ -7,6 +7,7 @@
 //   node run-log.mjs show                                       the slowest and the failed slices, repeated mistakes
 //
 // Option: --file <path>; default .scratch/notes/run-log.md below the current folder.
+// Several sessions may write at the same time: each waits for the others through <file>.lock.
 // Times are local HH:MM, so a slice that runs a whole day or longer is counted too short.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,8 +44,28 @@ const table = (all, [title, head]) => {
   }
   return { rows, end: last + 1 };
 };
-const save = (all) => {
+// Read, change and write must be one step, or two writers would each keep only their own row. A lock left behind by a
+// crash is never removed on a guess: that could break a live writer, so the message names the file instead.
+const lock = `${file}.lock`;
+const locked = (work) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  for (let tries = 0; ; tries++) {
+    try {
+      fs.closeSync(fs.openSync(lock, 'wx'));
+      break;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      if (tries >= 250) throw new Error(`nothing written, ${lock} is still there; delete it if no other session writes`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+  }
+  try {
+    work();
+  } finally {
+    fs.rmSync(lock, { force: true });
+  }
+};
+const save = (all) => {
   fs.writeFileSync(`${file}.new`, `${all.join('\n')}\n`);
   fs.renameSync(`${file}.new`, file);
 };
@@ -54,7 +75,7 @@ const minutes = (from, to) => {
   return (read(to) - read(from) + 1440) % 1440;
 };
 
-try {
+const run = () => {
   const all = lines();
   if (command === 'start') {
     all.splice(table(all, SLICES).end, 0, row([option('task'), option('model'), time(), '', 'running', '']));
@@ -83,6 +104,11 @@ try {
   } else {
     throw new Error('use start, end, mistake or show');
   }
+};
+
+try {
+  if (['start', 'end', 'mistake'].includes(command)) locked(run);
+  else run();
 } catch (e) {
   console.error(`run log: ${e.message}`);
   process.exitCode = 1;

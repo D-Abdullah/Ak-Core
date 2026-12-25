@@ -228,6 +228,34 @@ test('the run log keeps one line per slice and shows the failed and repeated one
   assert.match(text, /^\| When \| What \| Kind \| Real cause \| Guard \|$/m, 'the columns the log already uses');
 });
 
+test('writers at the same time keep every row of the run log', async (t) => {
+  const dir = temp(t);
+  const start = (i) => new Promise((done) => {
+    spawn(process.execPath, [path.join(here, 'run-log.mjs'), 'start', '--task', `T${i}`, '--model', 'sample'], { cwd: dir }).on('close', done);
+  });
+  const codes = await Promise.all(Array.from({ length: 12 }, (_, i) => start(i)));
+  assert.deepEqual(codes, Array(12).fill(0));
+  const folder = path.join(dir, '.scratch/notes');
+  assert.equal(fs.readFileSync(path.join(folder, 'run-log.md'), 'utf8').match(/^\| T\d+ /gm).length, 12);
+  assert.deepEqual(fs.readdirSync(folder), ['run-log.md'], 'no lock or half-written file stays');
+});
+
+test('a run log that stays locked is an error that names the lock, not a silent loss', (t) => {
+  const dir = temp(t);
+  fs.mkdirSync(path.join(dir, '.scratch/notes'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.scratch/notes/run-log.md.lock'), '');
+  const out = spawnSync(process.execPath, [path.join(here, 'run-log.mjs'), 'start', '--task', 'T1', '--model', 'sample'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(out.status, 1);
+  assert.match(out.stderr, /nothing written, .*run-log\.md\.lock/);
+});
+
+test('both copies of the ak skill tell the agent to write the run log', () => {
+  for (const file of ['.claude/skills/ak/SKILL.md', 'tooling/claude/project/skills/ak/SKILL.md']) {
+    const text = fs.readFileSync(path.join(here, '../..', file), 'utf8');
+    for (const word of ['run-log.mjs start --task', 'end --task', 'mistake --what']) assert.ok(text.includes(word), `${file}: ${word}`);
+  }
+});
+
 test('the hook lines name scripts that exist', () => {
   const { hooks } = JSON.parse(fs.readFileSync(path.join(here, 'settings-hooks.json'), 'utf8'));
   for (const { command } of Object.values(hooks).flat().flatMap((e) => e.hooks)) {

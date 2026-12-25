@@ -6,11 +6,12 @@ The one state file of the agents. Newest batch first, ten lines at most per batc
 
 ## Now (2026-12-25, evening)
 
-- **Done:** wave 0 (T0.1 to T0.11); of wave 1: T1.1, T1.2, T1.3, T1.4, T1.6, T1.7; S1; of wave 4: T4.2, T4.9, T4.10, T4.11, T4.12, T4.15. S1, T4.9, T4.11 and T4.12 have no independent review yet (review with the batch of wave 4).
+- **Done:** wave 0 (T0.1 to T0.11); of wave 1: T1.1, T1.2, T1.3, T1.4, T1.6, T1.7; S1; of wave 4: T4.2, T4.9, T4.10, T4.11, T4.12, T4.15. S1, T4.9, T4.11 and T4.12 were reviewed on 2026-12-25 by a fresh `independent-reviewer`: 3 blockers and 2 major findings. The run log (lost rows of parallel writers) and the `ak` skill (never wrote the log) are fixed, the re-check is open; the three in `tooling/copy/scripts/plan/` are the first slice of T4.23.
 - **Pull request A** is [34](https://github.com/D-Abdullah/Ak-Core/pull/34), full gate passed on `1359661`; the owner merges it.
 - **Running:** T1.5, T4.16, T1.8 calm (`wt-ds2-t1.8-calm`) and T1.8 bold (`wt-ds2-t1.8-bold`). One worktree `.claude/worktrees/wt-ds2-<task>` and one branch `agent/claude/ds2-<task>` per task.
 - **Next, as writers get free (at most 4):** T4.23 (rest of the master plan), S5, T4.13. When both home pages are ready, the owner sees them beside the page of today and picks one; only that one is joined. T1.9 reviews wave 1 after T1.5.
 - **Handed on by T1.4 and T1.6:** the motion level of a theme is declared, not enforced; themes exist only as CSS (no DTCG, no Expo); the themes are not tried on the page patterns (T3.5); no screen reader, Firefox or Safari was used on the preferences; their fallback sheet and the sync between two tabs have no browser test.
+- **Before T4.3 puts the hook lines into the owner patch:** `tooling/session/quick-check.mjs` calls valid files broken (JSX in `.js`, JSON with a BOM or comments, a tool that is not installed).
 - **Handed on by T4.9:** `tooling/session/settings-hooks.json` holds the hook lines for the owner patch of T4.3 (append, never replace); the meter was not tried in a live session or in VS Code.
 - **Browser runs and Docker:** a Docker network that starts or stops makes Chromium drop requests (`ERR_NETWORK_CHANGED`), which shows as false findings. Read the first finding before you search for a fault.
 - **For T3.6:** GitHub names two moderate notices for `minimatch` in `design/ak-default/platforms/expo/package-lock.json` (one is fixed in 11.0.1, one in 11.0.8). Update it with the Expo kit.
