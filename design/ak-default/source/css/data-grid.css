@@ -1,3 +1,24 @@
+/* ── Table as cards: with data-stack, a narrow container shows one card per row and each cell names its column (data-label).
+   The markup states the table roles, because a changed display can drop them. ── */
+.ak-table-wrap[data-stack] { container: ak-table / inline-size; }
+@container ak-table (max-width: {bp-sm-down}) {
+  .ak-table-wrap[data-stack] .ak-table, .ak-table-wrap[data-stack] :is(tbody, tr, td, caption) { display: block; }
+  .ak-table-wrap[data-stack] thead { position: absolute; inline-size: var(--size-visually-hidden); block-size: var(--size-visually-hidden); overflow: hidden; clip-path: inset(50%); }
+  .ak-table-wrap[data-stack] thead :is(a, button, input) { visibility: hidden; } /* no focus on a control that cannot be seen: sorting moves to the toolbar on a phone */
+  .ak-table-wrap[data-stack] tbody tr { padding-block: var(--space-inset-sm); border-block-end: var(--border-width-hairline) solid var(--color-border-default); }
+  .ak-table-wrap[data-stack] tbody tr:last-child { border-block-end: 0; }
+  .ak-table-wrap[data-stack] td { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4) var(--space-inline-md); block-size: auto; min-block-size: var(--space-32); border: 0; text-align: end; }
+  .ak-table-wrap[data-stack] td[data-label]::before { content: attr(data-label); color: var(--color-text-secondary); text-align: start; }
+  .ak-table-wrap[data-stack] td:not([data-label]) { justify-content: flex-start; }
+  .ak-table-wrap[data-stack] tbody tr > :first-child { box-shadow: none; }
+  .ak-table-wrap[data-stack] tbody tr[data-selected] { background: var(--color-bg-selected); box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-border-selected); }
+}
+@media print { .ak-table-wrap { overflow: visible; } .ak-table thead th { position: static; } .ak-table tr { break-inside: avoid; } }
+
+/* ── A table that scrolls sideways says so, where it is narrow ── */
+.ak-scrollhint { display: none; margin: 0; color: var(--color-text-muted); }
+@media (max-width: {bp-md-down}) { .ak-scrollhint { display: block; } }
+
 /* ── Filters ── */
 .ak-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
 .ak-filterbar__chips { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); align-items: center; min-inline-size: 0; }

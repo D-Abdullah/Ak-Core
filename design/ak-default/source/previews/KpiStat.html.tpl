@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=349 subtitle="Key figure: label, value, delta with direction in words, comparison period, sparkline; signature numeral for hero figures only" -->
+<!-- @dsCard group="Data" height=560 subtitle="Key figure: label, value, delta with direction in words, comparison period, sparkline; signature numeral for hero figures only" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:مؤشر أداء|KPI stat}}</p>
 <div class="pv-grid">
@@ -17,6 +17,23 @@
     <p class="ak-kpi__label label">{{t:طلبات هذا العام|Requests this year}}</p>
     <p class="ak-kpi__value display-lg" data-signature>1,248</p>
     <p class="ak-kpi__delta caption"><span>{{t:حتى 4 مارس 2027|Through 4 Mar 2027}}</span></p>
+  </div>
+</div>
+<div class="pv-grid">
+  <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="loading" aria-busy="true">
+    <p class="ak-kpi__label label">{{t:إيرادات مارس|March revenue}}</p>
+    <p class="ak-kpi__value"><span class="ak-skeleton"></span><span class="ak-sr-only">{{t:جارٍ التحميل|Loading}}</span></p>
+    <p class="ak-kpi__delta caption"><span class="ak-skeleton"></span></p>
+  </div>
+  <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="no-data">
+    <p class="ak-kpi__label label">{{t:طلبات أبريل|April requests}}</p>
+    <p class="ak-kpi__value heading-sm">—</p>
+    <p class="ak-kpi__delta caption"><span>{{t:لا توجد طلبات في أبريل بعد|No requests in April yet}}</span></p>
+  </div>
+  <div class="ak-kpi" data-ak-component="KpiStat" data-ak-variant="error">
+    <p class="ak-kpi__label label">{{t:متوسط وقت الرد|Average reply time}}</p>
+    <p class="ak-kpi__delta caption">{{icon:alert-octagon}}<span>{{t:تعذّر تحميل الرقم|The figure could not load}}</span></p>
+    <button class="ak-btn" data-size="sm" data-variant="secondary">{{t:إعادة المحاولة|Try again}}</button>
   </div>
 </div>
 <!--/PANEL-->

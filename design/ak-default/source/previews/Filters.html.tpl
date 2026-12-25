@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=434 subtitle="Filter button with a neutral count, active filters as removable chips (a long value ends in an ellipsis; the remove button stays visible), Clear filters, result count announced, filter panel; state in the URL" -->
+<!-- @dsCard group="Data" height=600 subtitle="Filter button with a neutral count, active filters as removable chips (a long value ends in an ellipsis; the remove button stays visible), Clear filters, result count announced, filter panel; state in the URL" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:عوامل التصفية|Filters}}</p>
 <div class="ak-filterbar" data-ak-component="Filters" data-ak-variant="active">
@@ -19,5 +19,17 @@
     <label class="ak-check"><input type="checkbox"><span>{{t:ملغى (1)|Canceled (1)}}</span></label>
   </fieldset>
   <div class="ak-popover__actions"><button class="ak-btn" data-size="sm" data-variant="ghost">{{t:مسح عوامل التصفية|Clear filters}}</button><button class="ak-btn" data-size="sm" data-variant="primary">{{t:عرض 12 طلبًا|Show 12 requests}}</button></div>
+</div>
+<p class="label">{{t:من دون عوامل، وأثناء التحميل|Nothing active, and while loading}}</p>
+<div class="ak-filterbar" data-ak-component="Filters" data-ak-variant="none">
+  <button class="ak-btn" data-variant="secondary" aria-expanded="false">{{icon:filter}}<span>{{t:تصفية|Filter}}</span></button>
+  <p class="caption ak-field__hint" role="status">{{t:248 طلبًا|248 requests}}</p>
+</div>
+<div class="ak-filterbar" data-ak-component="Filters" data-ak-variant="loading" aria-busy="true">
+  <button class="ak-btn" data-variant="secondary" aria-expanded="false">{{icon:filter}}<span>{{t:تصفية|Filter}}<span class="ak-sr-only">{{t:، عامل واحد مفعّل|, 1 active}}</span></span><span class="ak-badge caption" aria-hidden="true">1</span></button>
+  <div class="ak-filterbar__chips" role="group" aria-label="{{t:عوامل التصفية النشطة|Active filters}}">
+    <span class="ak-chip caption" data-tone="accent"><span>{{t:الحالة: قيد المراجعة|Status: In review}}</span><button type="button" aria-label="{{t:إزالة الحالة: قيد المراجعة|Remove Status: In review}}">{{icon:close}}</button></span>
+  </div>
+  <p class="caption ak-field__hint" role="status">{{t:جارٍ تحديث النتائج…|Updating the results…}}</p>
 </div>
 <!--/PANEL-->

@@ -9,5 +9,6 @@ export const ROWS: Inv[] = [
   I('Filters', 3, 'Web · Admin', 'group + dialog (panel)', 'forms + CDK overlay', 'sheet'),
   I('KpiStat', 3, 'Web · Admin', 'group (text)', 'native', 'View'),
   I('ChartKit', 3, 'Web · Admin', 'img + table alternative', 'SVG + data table', 'react-native-svg'),
+  I('PriceBreakdown', 9, 'all', 'region + list + status (total)', 'native list and <details>', 'View + Text'),
   I('DataGridAdvanced', 7, 'Admin', 'grid (arrow keys) + rowgroup', 'CDK table + roving cell focus', '—'),
 ];
