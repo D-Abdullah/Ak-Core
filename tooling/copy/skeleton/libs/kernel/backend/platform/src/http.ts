@@ -1,12 +1,14 @@
 /**
  * What every HTTP request goes through: trace ID and tenant in, validation, errors out as Problem Details,
- * and one log line. It does not sign users in and it checks no permission.
+ * and one log line. It also mounts the public log address of clients (client-logs.ts). It does not sign users
+ * in and it checks no permission.
  */
 import { Catch, HttpException, StandardSchemaValidationPipe, Injectable } from '@nestjs/common';
 import type { ArgumentsHost, ExceptionFilter, INestApplication, LoggerService } from '@nestjs/common';
 import express from 'express';
 import type { Request, RequestHandler, Response } from 'express';
 import {
+  CLIENT_LOG_PATH,
   ERROR_TITLES,
   SINGLE_TENANT_ID,
   TRACE_HEADER,
@@ -15,6 +17,7 @@ import {
   toTraceparent,
 } from '@app/contracts-platform';
 import type { ErrorCode, Problem, TenantId } from '@app/contracts-platform';
+import { clientLogs } from './client-logs.js';
 import { peekContext, runInContext } from './context.js';
 import { log } from './log.js';
 
@@ -39,7 +42,10 @@ export class SingleTenantResolver extends TenantResolver {
 
 /** Sets up an app that was created with `bodyParser: false`. The apps and the tests use the same setup. */
 export function configureHttp(app: INestApplication): void {
-  app.use(requestContext(app.get(TenantResolver)));
+  const tenants = app.get(TenantResolver);
+  // Before the rest: it reads and limits its own body, and a request of it writes no line of its own.
+  app.use(CLIENT_LOG_PATH, clientLogs((request) => tenants.resolve(request)));
+  app.use(requestContext(tenants));
   app.useGlobalPipes(new StandardSchemaValidationPipe({ transform: true }));
   app.useGlobalFilters(new ProblemFilter());
   app.setGlobalPrefix('api/v1', { exclude: ['health/live', 'health/ready'] });

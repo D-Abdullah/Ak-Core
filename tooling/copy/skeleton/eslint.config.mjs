@@ -38,6 +38,11 @@ export default defineConfig(
     },
   },
   {
+    // The one place that may write to the browser console, and only in development.
+    files: ['apps/web/src/app/recorder.ts'],
+    rules: { 'no-console': 'off' },
+  },
+  {
     // Module code reaches tenant data through tenantRows only. The rule reads types, so it needs the program.
     // Tests and sample rows write for several tenants on purpose.
     files: ['libs/domain/**/*.ts'],

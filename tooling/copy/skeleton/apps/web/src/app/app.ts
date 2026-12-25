@@ -6,7 +6,8 @@ import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import type { Ping } from '@app/contracts-ping';
 import { PING_LABEL_MAX } from '@app/contracts-ping';
-import { ApiError, createPing, listPings } from './api';
+import { ApiError, createPing, listPings, onCall } from './api';
+import { Recorder } from './recorder';
 import { errorMessage, LANGUAGE_NAMES, TEXTS } from './texts';
 import type { Language } from './texts';
 
@@ -24,12 +25,15 @@ const LANGUAGE_KEY = 'language';
 export class App {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly recorder = inject(Recorder);
   private readonly labelField = viewChild.required<ElementRef<HTMLInputElement>>('labelField');
   private timer?: ReturnType<typeof setTimeout>;
   /** Number of the newest read of the list. An answer to an older one is thrown away. */
   private reads = 0;
 
   readonly maxLength = PING_LABEL_MAX;
+  /** The ID of an error that broke something in the page. */
+  readonly crashId = this.recorder.crashId;
   readonly languageNames = LANGUAGE_NAMES;
   readonly language = signal<Language>('ar');
   readonly texts = computed(() => TEXTS[this.language()]);
@@ -59,7 +63,9 @@ export class App {
     });
     // Browser only: the build renders the page without data and without storage.
     afterNextRender(() => {
-      if (remembered() === 'en') this.language.set('en');
+      this.recorder.start();
+      onCall((...call) => this.recorder.call(...call));
+      if (remembered(this.recorder) === 'en') this.language.set('en');
       void this.refresh();
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
@@ -67,7 +73,7 @@ export class App {
 
   use(language: Language): void {
     this.language.set(language);
-    remember(language);
+    remember(language, this.recorder);
   }
 
   async send(event: Event): Promise<void> {
@@ -83,6 +89,7 @@ export class App {
       await this.refresh();
     } catch (error) {
       this.sendError.set(apiError(error));
+      this.recorder.report({ code: 'CLIENT_FORM_FAILED', component: 'TextField', traceId: this.sendError()?.traceId });
       // Back to the field, once it carries its message, so that both are read out together.
       if (this.refusedName()) afterNextRender(() => this.labelField().nativeElement.focus(), { injector: this.injector });
     } finally {
@@ -123,18 +130,20 @@ function apiError(error: unknown): ApiError {
 }
 
 /** The stored language. A browser may refuse storage; then the page starts as for a first visit. */
-function remembered(): string | null {
+function remembered(recorder: Recorder): string | null {
   try {
     return localStorage.getItem(LANGUAGE_KEY);
-  } catch {
+  } catch (error) {
+    recorder.report({ code: 'CLIENT_STORAGE', error });
     return null;
   }
 }
 
-function remember(language: Language): void {
+function remember(language: Language, recorder: Recorder): void {
   try {
     localStorage.setItem(LANGUAGE_KEY, language);
-  } catch {
+  } catch (error) {
+    recorder.report({ code: 'CLIENT_STORAGE', error });
     // Storage is refused or full: the choice holds for this visit only.
   }
 }

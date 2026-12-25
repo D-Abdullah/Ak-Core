@@ -1,0 +1,174 @@
+/**
+ * The path of a browser error into the log: nothing typed or secret gets through, too large and too many are
+ * refused, and what could not be sent waits and is sent later.
+ */
+import assert from 'node:assert/strict';
+import type { AddressInfo } from 'node:net';
+import express from 'express';
+import { test } from 'vitest';
+import {
+  CLIENT_BODY_LIMIT,
+  CLIENT_QUEUE_MAX,
+  ClientQueue,
+  SINGLE_TENANT_ID,
+  safeFrames,
+  safeMessage,
+  toClientEvent,
+} from '@app/contracts-platform';
+import type { ClientBatch, ClientInfo, Report } from '@app/contracts-platform';
+import { clientLogs } from './client-logs.js';
+import type { ClientLogLimits } from './client-logs.js';
+
+const TRACE = 'a'.repeat(32);
+const info: ClientInfo = { release: '1.2.0', device: 'phone', browser: 'Chrome 130', language: 'ar' };
+const report: Report = { code: 'CLIENT_UNCAUGHT', traceId: TRACE, page: '/', online: true };
+const event = toClientEvent(report, 1000)!;
+type LogLine = Record<string, unknown> & { error?: { stack: string } };
+const batch = (events: unknown[], extra: object = {}) => JSON.stringify({ ...info, sentAt: 3000, events, ...extra });
+
+/** Runs the address alone, posts to it and returns the statuses and the log lines. */
+async function post(requests: { body: string; headers?: Record<string, string> }[], limits?: ClientLogLimits) {
+  const app = express().use('/logs', clientLogs(() => SINGLE_TENANT_ID, limits));
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once('listening', resolve));
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/logs`;
+  const lines: string[] = [];
+  const write = process.stdout.write.bind(process.stdout);
+  process.stdout.write = ((chunk: string) => (lines.push(String(chunk)), true)) as typeof process.stdout.write;
+  const statuses: number[] = [];
+  try {
+    for (const { body, headers } of requests) {
+      const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body });
+      statuses.push(response.status);
+    }
+  } finally {
+    process.stdout.write = write;
+    server.close();
+  }
+  return { statuses, text: lines.join(''), lines: lines.map((line) => JSON.parse(line) as LogLine) };
+}
+
+test('a message is kept only when the browser wrote it, and without what was looked up', () => {
+  assert.equal(safeMessage("Cannot read properties of undefined (reading 'Jane Roe')"), 'Cannot read properties of undefined');
+  assert.equal(safeMessage('this.items.map is not a function'), 'this.items.map is not a function');
+  for (const typed of ['no user Jane Roe', 'Unexpected token, "0170 1234567" is not valid JSON', 'card 4111111111111111 is not a function']) {
+    assert.equal(safeMessage(typed), undefined, typed);
+  }
+});
+
+test('a stack keeps names and positions, never the message, the address or a query', () => {
+  const stack = 'Error: secret line\n    at Jane (x.js:1:1)\n    at App.send (https://shop.example/main-AB.js?token=s3cret:10:200)\n    at https://shop.example/chunk.js:2:3';
+  assert.deepEqual(safeFrames(stack, 'secret line\n    at Jane (x.js:1:1)'), ['App.send main-AB.js:10:200', 'chunk.js:2:3']);
+});
+
+test('a secret or typed text of an error never reaches the log', async () => {
+  const error = Object.assign(new TypeError('user jane@example.com typed hunter2'), {
+    stack: 'TypeError: user jane@example.com typed hunter2\n    at send (http://x/main.js:1:2)',
+    customerName: 'Jane Roe',
+  });
+  const line = toClientEvent({ ...report, error, component: 'Jane Roe', steps: ['click Button', 'click Jane Roe typed this'] }, 1000);
+  const { statuses, text, lines } = await post([{ body: batch([line]) }]);
+  assert.deepEqual(statuses, [204]);
+  for (const secret of ['jane', 'Jane', 'hunter2']) assert.ok(!text.includes(secret), secret);
+  assert.equal(lines[0]?.service, 'web');
+  assert.equal(lines[0]?.code, 'CLIENT_UNCAUGHT');
+  assert.equal(lines[0]?.level, 'error');
+  assert.equal(lines[0]?.traceId, TRACE);
+  assert.match(lines[0]?.error?.stack ?? '',/send \(main\.js:1:2\)/);
+});
+
+test('the address trusts no field: an unknown one, a free message or a wrong value is refused', async () => {
+  const wrong = [
+    batch([{ ...event, service: 'api' }]),
+    batch([{ ...event, name: 'Error', message: 'whatever a caller likes' }]),
+    batch([{ ...event, code: 'INTERNAL_ERROR' }]),
+    batch([{ ...event, page: '/?q=secret' }]),
+    batch([{ ...event, traceId: 'x\nforged' }]),
+    batch([event], { level: 'error' }),
+    batch([]),
+    'not json',
+  ];
+  const { statuses, lines } = await post(wrong.map((body) => ({ body })));
+  assert.deepEqual(statuses, wrong.map(() => 400));
+  assert.deepEqual(lines.map((l) => l.event), ['client.refused']);
+});
+
+test('too large, compressed and another content type are refused', async () => {
+  const { statuses } = await post([
+    { body: 'x'.repeat(CLIENT_BODY_LIMIT + 1) },
+    { body: batch([event]), headers: { 'content-encoding': 'gzip' } },
+    { body: batch([event]), headers: { 'content-type': 'text/plain' } },
+    { body: batch(Array.from({ length: 11 }, () => event)) },
+  ]);
+  assert.deepEqual(statuses, [413, 400, 400, 400]);
+});
+
+test('too many requests are refused, for one address and for all together', async () => {
+  const limits = { source: { burst: 2, perMinute: 1 }, all: { burst: 3, perMinute: 1 } };
+  const from = (address: string) => ({ body: batch([event]), headers: { 'x-forwarded-for': `10.9.9.9, ${address}` } });
+  const { statuses, text, lines } = await post(['a', 'a', 'a', 'b', 'c'].map(from), limits);
+  assert.deepEqual(statuses, [204, 204, 429, 204, 429]);
+  assert.equal(lines.filter((l) => l.event === 'client.refused').length, 1);
+  assert.ok(!text.includes('10.9.9.9'));
+});
+
+test('lines wait without a connection, survive a reload and are sent later in groups', async () => {
+  let stored: string | null = null;
+  let online = false;
+  let clock = 1000;
+  const sent: ClientBatch[] = [];
+  const queue = () =>
+    new ClientQueue({
+      info,
+      load: () => stored,
+      save: (text) => (stored = text),
+      send: async (body) => {
+        if (!online) return 0;
+        sent.push(JSON.parse(body) as ClientBatch);
+        return 204;
+      },
+      now: () => (clock += 1),
+    });
+
+  const first = queue();
+  for (let i = 0; i < CLIENT_QUEUE_MAX + 5; i += 1) first.add({ ...report, code: 'CLIENT_API_FAILED', status: 500, path: `p${i}` });
+  assert.equal(first.add({ ...report, code: 'CLIENT_API_FAILED', status: 500, path: 'p54' }), undefined, 'a repeat');
+  assert.equal(await first.flush(), false);
+  assert.equal(first.waiting, CLIENT_QUEUE_MAX);
+
+  const later = queue();
+  assert.equal(later.waiting, CLIENT_QUEUE_MAX);
+  online = true;
+  while (await later.flush());
+  assert.equal(sent.flatMap((b) => b.events).length, CLIENT_QUEUE_MAX);
+  assert.ok(sent.every((b) => b.events.length <= 10));
+  assert.equal(sent[0]?.events[0]?.path, 'p5', 'the oldest were dropped');
+});
+
+test('lines dropped in one visit are reported once a send works', async () => {
+  const sent: ClientBatch[] = [];
+  let status = 0;
+  const queue = new ClientQueue({
+    info,
+    load: () => '{broken',
+    save: () => {
+      throw new Error('storage is full');
+    },
+    send: async (body) => (status && sent.push(JSON.parse(body) as ClientBatch), status),
+    now: () => 1000,
+  });
+  for (let i = 0; i < CLIENT_QUEUE_MAX + 2; i += 1) queue.add({ ...report, path: `p${i}`, code: 'CLIENT_API_FAILED', status: i });
+  status = 204;
+  while (await queue.flush());
+  const note = sent.flatMap((b) => b.events).find((e) => e.code === 'CLIENT_LINES_DROPPED');
+  assert.equal(note?.count, 2);
+});
+
+test('a batch that the server calls wrong is thrown away, one that it cannot take now is kept', async () => {
+  for (const [status, left] of [[400, 0], [429, 1], [500, 1]] as const) {
+    const queue = new ClientQueue({ info, load: () => null, save: () => undefined, send: async () => status, now: () => 1 });
+    queue.add(report);
+    await queue.flush();
+    assert.equal(queue.waiting, left, String(status));
+  }
+});

@@ -7,6 +7,7 @@ import { CATALOGUE } from './catalogue.js';
 
 export { CATALOGUE, type CatalogueEntry, type LogCode } from './catalogue.js';
 export { redact } from './redact.js';
+export * from './client-log.js';
 
 /** HTTP header of W3C Trace Context. The page sends it; the API reads it and sends it back. */
 export const TRACE_HEADER = 'traceparent';

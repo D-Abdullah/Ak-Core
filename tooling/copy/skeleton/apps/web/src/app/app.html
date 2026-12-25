@@ -54,6 +54,17 @@
     </button>
   </form>
 
+  @if (crashId(); as crashed) {
+    <div class="ak-alert body-sm" data-tone="danger" role="alert" data-ak-component="Alert" data-crash>
+      <svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-alert-octagon" /></svg>
+      <div class="ak-alert__body">
+        <strong>{{ texts().crashTitle }}</strong>
+        <p>{{ texts().crashMessage }}</p>
+        <p class="caption">{{ texts().errorId }} <bdi class="ak-ltr-wrap">{{ crashed }}</bdi></p>
+      </div>
+    </div>
+  }
+
   @if (failure(); as failed) {
     <div class="ak-alert body-sm" data-tone="danger" role="alert" data-ak-component="Alert">
       <svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-alert-octagon" /></svg>
