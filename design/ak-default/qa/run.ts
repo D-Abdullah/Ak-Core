@@ -764,7 +764,8 @@ for (const c of MINE.filter((u) => u !== MATRIX)) { const end = begin(c); let gr
     const ids = await pg.evaluate(ID_REFS); bump('id references', ids.checked);
     for (const b of ids.bad) add({ check: 'ids', rule: 'id-reference', page: c, mode, detail: b });
     if (mode === MODES[0] && FONTS.faces.length) { const f = await fontsUsed(pg, FONTS.faces); bump('texts checked for the font that drew them', f.checked); for (const k of f.loaded) bump(faceId(FONTS.faces[k]));
-      if (f.wrong.length) add({ check: 'fonts', rule: 'shipped-font-not-used', page: c, mode, detail: f.wrong.slice(0, 5).join(' | '), nodes: f.wrong.length }); }
+      if (f.wrong.length) add({ check: 'fonts', rule: 'shipped-font-not-used', page: c, mode, detail: f.wrong.slice(0, 5).join(' | '), nodes: f.wrong.length });
+      if (f.cut.length) add({ check: 'fonts', rule: 'arabic-ink-cut', page: c, mode, detail: f.cut.slice(0, 5).join(' | '), nodes: f.cut.length }); }
     if (mode === MODES[0]) { for (const q of await pg.evaluate(MEDIA)) add({ check: 'css', rule: 'invalid-media-query', page: c, mode, detail: q }); bump('media-query checks'); } // once per page (D-10 round-3 review fixes, DT3-07)
     await walk(pg, c, mode);
     await active(pg, c, mode);

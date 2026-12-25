@@ -1,6 +1,6 @@
 # Token contract for AK Default 2.0
 
-Status: `PLANNED`. Nothing in this table exists yet. The names are fixed now, so that the tasks of wave 1 can work at the same time. A task adds a name together with its first use, because the build fails on a token that nothing uses.
+Status: `IMPLEMENTED`. Every name in this table exists in the source and has a first use (T1.2, T1.3, T1.4, T1.6). A task adds a new name together with its first use, because the build fails on a token that nothing uses.
 
 Sources: [ADR-0022](../../../../docs/adr/ADR-0022-ak-default-typefaces.md), [ADR-0023](../../../../docs/adr/ADR-0023-ak-default-motion-and-chart-tokens.md) (also the start values), [CR-031](../../../../docs/change-requests/CR-031-ak-default-2.0-scope.md) 3.4 to 3.8, [plan](../../../../ai/waves/ak-default-2.0-plan.md) T1.1 to T1.7. **chosen here** = the sources leave the name open.
 

@@ -1,5 +1,6 @@
 // AK Default — tokens: type. Import tokens from ../model.ts, not from here.
 import type { Row } from './space.ts';
+import type { Fallback } from '../fonts.ts';
 
 export const TEXT: Row[] = [
   ['font-weight-display', '380', 'Display face (Fraunces) at large sizes: optical weight between light and regular.'], ['font-weight-regular', '400', 'Body text, muted meta.'], ['font-weight-medium', '500', 'Labels, table headers, nav items.'],
@@ -8,21 +9,27 @@ export const TEXT: Row[] = [
   ['line-height-normal', '1.5', 'Body text in components.'], ['line-height-relaxed', '1.6', 'Code and long help text.'], ['line-height-arabic', '1.75', 'Default for Arabic running text (taller ascenders and dots).'], ['line-height-snug', '1.4', 'Specimen meta and dense captions.'],
 ];
 // ───────────────────────────────────────────── TYPE
+// brand.typeface.display: the two stacks that a product may use. The first family draws Latin and digits, the second Arabic. modern is the default: its Arabic headline is a
+// sans that reads like a product page; classical has a Naskh that reads like a book, for editorial pages. A product switches by giving --font-display the other stack; nothing else changes.
+export const DISPLAY_STACKS = {
+  modern: '"Fraunces", "IBM Plex Sans Arabic", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Georgia, "Times New Roman", serif',
+  classical: '"Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif',
+};
 export const FAMILIES_CSS: Record<string, string> = {
-  display: '"Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif',
-  text: '"IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif',
+  display: DISPLAY_STACKS.modern,
+  text: '"IBM Plex Sans", "IBM Plex Sans Arabic", "AK Text Fallback", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif',
   mono: '"IBM Plex Mono", "IBM Plex Sans Arabic", ui-monospace, Menlo, Consolas, monospace',
 };
 // name, family, min@360, max@1440, weight, lh, tracking(em), ar [min, max, weight, lh], usage
 export type TypeRow = [string, string, number, number, number, number, number, [number, number, number, number], string];
 export const TYPE: TypeRow[] = [
-  ['display-2xl', 'display', 44, 88, 380, 1.02, -0.02, [46, 92, 400, 1.35], 'Web hero headline only. One per page.'],
-  ['display-xl', 'display', 38, 72, 380, 1.05, -0.018, [40, 76, 400, 1.35], 'Web section openers on editorial pages.'],
-  ['display-lg', 'display', 32, 56, 400, 1.08, -0.015, [34, 58, 400, 1.4], 'Web numbered section titles; pricing headline.'],
-  ['heading-xl', 'text', 28, 40, 600, 1.15, -0.012, [28, 40, 600, 1.45], 'Page title (Admin, APP large title, Web content pages).'],
-  ['heading-lg', 'text', 24, 32, 600, 1.2, -0.008, [24, 32, 600, 1.5], 'Section heading (h2).'],
-  ['heading-md', 'text', 20, 24, 600, 1.3, -0.004, [20, 25, 600, 1.55], 'Sub-section, dialog title, card title (Web).'],
-  ['heading-sm', 'text', 17, 18, 600, 1.4, 0, [18, 19, 600, 1.6], 'Card title (Admin), group label.'],
+  ['display-2xl', 'display', 44, 96, 380, 1.02, -0.022, [40, 80, 600, 1.4], 'Web hero headline only. One per page.'],
+  ['display-xl', 'display', 40, 76, 380, 1.05, -0.018, [36, 64, 600, 1.4], 'Web section openers on editorial pages.'],
+  ['display-lg', 'display', 34, 60, 400, 1.08, -0.015, [32, 52, 600, 1.4], 'Web numbered section titles; pricing headline.'],
+  ['heading-xl', 'text', 32, 40, 600, 1.15, -0.012, [32, 40, 600, 1.45], 'Page title (Admin, APP large title, Web content pages).'],
+  ['heading-lg', 'text', 26, 32, 600, 1.2, -0.008, [26, 32, 600, 1.5], 'Section heading (h2).'],
+  ['heading-md', 'text', 21, 24, 600, 1.3, -0.004, [22, 25, 600, 1.55], 'Sub-section, dialog title, card title (Web).'],
+  ['heading-sm', 'text', 18, 18, 600, 1.4, 0, [19, 19, 600, 1.6], 'Card title (Admin), group label.'],
   ['body-lg', 'text', 18, 20, 400, 1.6, 0, [19, 21, 400, 1.8], 'Editorial lead paragraphs, article body (Web).'],
   ['body-md', 'text', 16, 16, 400, 1.55, 0, [17, 17, 400, 1.75], 'Default body and UI text (Web, APP).'],
   ['body-sm', 'text', 14, 14, 400, 1.5, 0, [15, 15, 400, 1.7], 'Admin default body, table cells, secondary text.'],
@@ -36,9 +43,18 @@ export function clamp(mn: number, mx: number, lo = 360, hi = 1440) {
   const slope = (mx - mn) / (hi - lo), inter = mn - slope * lo;
   return `clamp(${+(mn / 16).toFixed(4)}rem, ${+(inter / 16).toFixed(4)}rem + ${+(slope * 100).toFixed(4)}vw, ${+(mx / 16).toFixed(4)}rem)`;
 }
-// Per-platform font sets (F-16, C-07). Products self-host subset WOFF2; DS previews load Google Fonts.
+// Per-platform font sets (F-16, C-07; ADR-0022). The files are in exports/fonts/; the build fails when a face named here has no file there, or a file is in no set.
 export const FONT_SETS: Record<string, string[]> = {
-  web: ['IBM Plex Sans 400/500/600/700', 'IBM Plex Sans Arabic 400/500/600/700', 'Fraunces (variable opsz 9–144, wght 300–700)', 'Amiri 400/700', 'IBM Plex Mono 400'],
-  admin: ['IBM Plex Sans 400/500/600', 'IBM Plex Sans Arabic 400/500/600', 'IBM Plex Mono 400'],
+  web: ['IBM Plex Sans (variable wght 100–700)', 'IBM Plex Sans Arabic 400/500/600/700', 'Fraunces (variable opsz 9–144, wght 300–700)', 'Amiri 400/700', 'IBM Plex Mono 400'],
+  admin: ['IBM Plex Sans (variable wght 100–700)', 'IBM Plex Sans Arabic 400/500/600', 'IBM Plex Mono 400'],
   app: ['IBM Plex Sans 400/500/600', 'IBM Plex Sans Arabic 400/500/600'],
 };
+// The letters of Amiri are smaller at the same size (its dal is 0.41 em high, that of IBM Plex Sans Arabic 0.53), so one set of sizes serves both display stacks
+export const SIZE_ADJUST: Record<string, string> = { Amiri: '112%' };
+// Until the text face has arrived, Arial (or a font with its widths) stands in at the average width of IBM Plex Sans, so lines break at the same words and nothing moves.
+// Latin only: no Arabic font is on every system, so Arabic falls to the fonts of the system. ascent and descent are those of IBM Plex Sans divided by the size.
+const LATIN = 'U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026';
+export const FALLBACKS: readonly Fallback[] = [
+  { family: 'AK Text Fallback', local: ['Arial', 'ArialMT', 'Liberation Sans'], weight: '100 500', size: '101%', ascent: '101.5%', descent: '27.2%', range: LATIN },
+  { family: 'AK Text Fallback', local: ['Arial Bold', 'Arial-BoldMT', 'Liberation Sans Bold'], weight: '600 700', size: '98%', ascent: '104.6%', descent: '28.1%', range: LATIN },
+];

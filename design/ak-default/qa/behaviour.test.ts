@@ -13,7 +13,7 @@ const at = process.argv.indexOf('--tree');
 if (process.argv.length > 2 && (at !== 2 || process.argv.length !== 4)) { console.error('usage: node behaviour.test.ts [--tree <design/ak-default folder>]'); process.exit(2); }
 const DS = at < 0 ? join(dirname(fileURLToPath(import.meta.url)), '..') : resolve(process.argv[at + 1]);
 const read = (f: string) => readFileSync(join(DS, f), 'utf8');
-const css = (base: string) => ['exports/' + base, 'exports/ak-components.css', 'exports/brands/demo-aubergine.css'].map(read).join('\n');
+const css = (base: string) => ['exports/' + base, 'exports/ak-components.css', 'exports/brands/demo-aubergine.css', 'exports/brands/demo-forest.css'].map(read).join('\n');
 let ran = 0, failed = 0;
 const check = (id: string, what: string, ok: boolean, got?: unknown) => { ran++; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${what}${ok ? '' : `\n     got ${JSON.stringify(got ?? null).slice(0, 500)}`}`); };
 const browser = await chromium.launch();
@@ -244,5 +244,69 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
   for (const media of [KEPT, { reducedMotion: 'reduce' }]) { const p = await page('ak-default.css', '<div class="ak-popover" id="p" popover>Text</div>', '', media);
     const names: string[] = await p.evaluate(() => { const e = document.getElementById('p')!, now = () => e.getAnimations().map((a) => (a as CSSAnimation).animationName).join(' '); e.showPopover(); const open = now(); e.setAttribute('data-closing', ''); return [open, now()]; }); await p.close();
     check('T1.2', `${media.reducedMotion}: a popover ${media === KEPT ? 'comes in, and its exit replaces the entrance' : 'opens without a movement'}`, media === KEPT ? names.join() === 'ak-rise,ak-fade-out' : names[0] === '', names); } }
+
+// ── Visitor preferences (2.0, T1.6): applied before the first paint, kept across a reload, never less than the system asks, and the page works without the script
+{ const card = read('components/Preferences/preview.html').split('<body class="pv">')[1].split('</body>')[0].replace(/<script[\s\S]*?<\/script>/g, '');
+  const spinner = '<span class="ak-spinner" id="spin"></span><p class="body-md" id="text">Text</p>';
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/exports/web/ak-preferences.js"></script><style>${css('ak-default.css')}</style></head><body><script>window.atBody = document.documentElement.getAttribute('data-ak-pref-text') + ' ' + (document.body && getComputedStyle(document.body).fontSize)</script>${card}${spinner}</body></html>`;
+  const visit = async (media: Record<string, string> = {}, options: Record<string, unknown> = {}, init = '') => { const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options }); if (init) await c.addInitScript(init);
+    await c.route('http://ak.test/**', (route: any) => { const path = new URL(route.request().url()).pathname; return path === '/' ? route.fulfill({ contentType: 'text/html', body: html }) : route.fulfill({ contentType: 'text/javascript', body: read(path.slice(1)) }); });
+    const p = await c.newPage(); const errors: string[] = []; p.on('pageerror', (e: Error) => errors.push(e.message)); await p.emulateMedia({ reducedMotion: 'no-preference', ...media }); await p.goto('http://ak.test/'); return { c, p, errors }; };
+  const look = (p: any) => p.evaluate(() => { const root = getComputedStyle(document.documentElement), of = (n: string) => root.getPropertyValue(n).trim();
+    return { attrs: ['text', 'motion', 'contrast'].map((n) => document.documentElement.getAttribute(`data-ak-pref-${n}`) ?? '-').join(' '), size: getComputedStyle(document.getElementById('text')!).fontSize,
+      motion: `${of('--motion-distance-reveal')} ${of('--ak-motion-in')}`, spin: getComputedStyle(document.getElementById('spin')!).animationName, ink: of('--color-text-primary'), edge: of('--border-width-control'),
+      status: [...document.querySelectorAll('[data-ak-pref-status]')].map((e) => e.textContent).join('|'), checked: [...document.querySelectorAll<HTMLInputElement>('[data-ak-pref]')].map((i) => (i.checked ? 1 : 0)).join('') }; });
+  const focused = (p: any) => p.evaluate(() => { const e = document.activeElement as HTMLInputElement, r = e.getBoundingClientRect(); return { what: e.getAttribute('data-ak-pref') ?? e.className ?? e.tagName, value: e.value ?? '', width: r.width, x: r.x, right: r.right, height: r.height, lang: e.closest('[lang]')?.getAttribute('lang') }; });
+
+  for (const [lang, said] of [['ar', ['صار الخط كبيرًا.', 'قلّلنا الحركة.', 'صار التباين أعلى.']], ['en', ['Text is now large.', 'Motion is reduced.', 'Contrast is higher.']]] as const) {
+    const { c, p, errors } = await visit(); const panel = p.locator(`section[lang="${lang}"]`), status = () => panel.locator('[role="status"]').textContent();
+    const hidden = await panel.locator('.ak-skip-link').evaluate((e: Element) => e.getBoundingClientRect().width);
+    await panel.locator('.ak-skip-link').focus(); const link = await focused(p);
+    check('T1.6', `${lang}: the skip link is off screen until it has the focus, then it stands at the start corner`, hidden <= 1 && link.width > 40 && link.height >= 24 && (lang === 'ar' ? link.right > 1200 : link.x < 80), { hidden, link });
+    await p.keyboard.press('Enter'); const landed = await p.evaluate(() => document.activeElement?.getAttribute('tabindex'));
+    check('T1.6', `${lang}: Enter on the skip link moves the focus to the main content`, landed === '-1', landed);
+    await p.keyboard.press('Tab'); await p.keyboard.press('ArrowDown'); const large = await status(), radio = await focused(p);
+    await p.keyboard.press('Tab'); await p.keyboard.press('Space'); const motion = await status(); await p.keyboard.press('Tab'); await p.keyboard.press('Space'); const contrast = await status();
+    check('T1.6', `${lang}: by keyboard, with a status text for each change`, radio.value === 'large' && large === said[0] && motion === said[1] && contrast === said[2], { radio, large, motion, contrast });
+    const chosen = await look(p); await p.reload(); const again = await look(p), atBody = await p.evaluate(() => (window as any).atBody);
+    check('T1.6', `${lang}: the three choices take effect`, chosen.attrs === 'large reduce more' && chosen.size === '18px' && chosen.motion === '0px none' && chosen.spin === 'none' && chosen.edge === '2px', chosen);
+    check('T1.6', `${lang}: they survive a reload, in the controls of both languages too`, again.attrs === chosen.attrs && again.size === chosen.size && again.checked === '0101101011', again);
+    check('T1.6', `${lang}: they are there before the body is painted`, atBody === 'large 18px', atBody);
+    check('T1.6', `${lang}: no script error`, !errors.length, errors); await c.close(); }
+
+  for (const [theme, mode] of [['', 'hc'], ['light', 'hc'], ['dark', 'hc-dark']] as const) {
+    const { c, p } = await visit(); const ink = (attrs: Record<string, string>, brand: string) => p.evaluate(([a, b]: [Record<string, string>, string]) => { const r = document.documentElement; for (const n of ['data-theme', 'data-ak-pref-contrast', 'data-ak-brand']) r.removeAttribute(n); for (const [k, v] of Object.entries(a)) if (v) r.setAttribute(k, v); if (b) r.setAttribute('data-ak-brand', b); const s = getComputedStyle(r); return ['--color-text-primary', '--color-border-default', '--color-action-primary-bg'].map((n) => s.getPropertyValue(n).trim()).join(' '); }, [attrs, brand] as const);
+    const probe = () => p.evaluate(() => { const i = document.createElement('i'); document.body.append(i); const out = ['--color-text-primary', '--color-border-default', '--color-action-primary-bg'].map((n) => { i.style.color = `var(${n})`; return getComputedStyle(i).color; }).join(' '); i.remove(); return out; });
+    for (const brand of ['', 'demo-aubergine', 'demo-forest']) { await ink({ 'data-theme': mode }, brand); const want = await probe(); await ink({ 'data-theme': theme, 'data-ak-pref-contrast': 'more' }, brand); const got = await probe();
+      check('T1.6', `${theme || 'no theme'}${brand ? `, ${brand}` : ''}: more contrast gives the colours of ${mode}`, got === want, { got, want }); }
+    await c.close(); }
+
+  { const { c, p } = await visit({ reducedMotion: 'reduce', contrast: 'more' }); const panel = p.locator('section[lang="en"]'), box = (n: string) => panel.locator(`[data-ak-pref="${n}"]`);
+    const before = await look(p); await box('motion').check(); await box('motion').uncheck(); const m = await panel.locator('[role="status"]').textContent(), still = await look(p);
+    await box('contrast').check(); await box('contrast').uncheck(); const k = await panel.locator('[role="status"]').textContent(), after = await look(p);
+    check('T1.6', 'switching a choice off does not lower what the system asks, and the status says so', still.motion === '0px none' && after.motion === '0px none' && after.ink === before.ink && after.edge === '2px' && m === 'Motion stays reduced because your device asks for it.' && k === 'Contrast stays high because your device asks for it.', { before, after, m, k }); await c.close(); }
+
+  for (const bad of ['{', 'null', '"large"', '[1]', '{"text":"huge","motion":"no","contrast":true}']) { const { c, p, errors } = await visit({}, {}, `localStorage.setItem('ak-preferences', ${JSON.stringify(bad)})`); const r = await look(p);
+    check('T1.6', `a stored ${bad} is ignored`, r.attrs === '- - -' && r.checked === '1000010000' && !errors.length, { r, errors }); await c.close(); }
+
+  { const { c, p, errors } = await visit({}, {}, `Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } })`);
+    await p.locator('section[lang="en"] [value="larger"]').check(); const r = await look(p);
+    check('T1.6', 'storage blocked: the choice works on the page and the status says it is not saved', r.attrs === 'larger - -' && r.size === '20px' && r.status.includes('the choice is not saved') && !errors.length, { r, errors }); await c.close(); }
+
+  { const { c, p } = await visit({}, { javaScriptEnabled: false }); const r = await p.locator('fieldset:disabled').count(), note = await p.locator('section[lang="en"] noscript p, section[lang="en"] p:has-text("need JavaScript")').first().isVisible(), size = await p.locator('#text').evaluate((e: Element) => getComputedStyle(e).fontSize);
+    check('T1.6', 'without the script: the controls are disabled, a note says why, the page has its default look', r === 4 && note && size === '16px', { r, note, size }); await c.close(); }
+
+  { const p = await page('ak-default.css', '<div class="ak-container" style="inline-size: 600px"><div class="ak-split"><div>Main</div><aside>Side</aside></div></div><div class="ak-container"><div class="ak-split"><div>Main</div><aside>Side</aside></div></div>');
+    const columns: number[] = await p.evaluate(() => [...document.querySelectorAll('.ak-split')].map((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length));
+    check('T1.6', 'a split in a narrow container has one column, in a wide one two', columns.join() === '1,2', columns); await p.close(); }
+
+  { // 320 px with the largest text: no card may get a sideways scroll that it did not have
+    const styles = read('tokens.css') + read('components/bundle.css').replaceAll("url('../exports/fonts/", "url('http://ak.test/exports/fonts/"), cards: string[] = JSON.parse(read('qa/cards.json'));
+    const p = await browser.newPage({ viewport: { width: 320, height: 800 } }); const wide: string[] = [];
+    for (const name of cards) { const source = read(`components/${name}/preview.html`).replace('<head>', () => `<head><style>${styles}</style>`);
+      for (const dir of ['rtl', 'ltr']) { await p.setContent(source.replace('<html lang="en">', `<html lang="${dir === 'rtl' ? 'ar' : 'en'}" dir="${dir}">`));
+        const width = () => p.evaluate(() => document.documentElement.scrollWidth); const before = await width(); await p.evaluate(() => document.documentElement.setAttribute('data-ak-pref-text', 'larger')); const after = await width();
+        if (after > Math.max(320, before)) wide.push(`${name} ${dir} ${before} → ${after}`); } }
+    check('T1.6', `320 px, largest text: none of the ${cards.length} cards gets wider, Arabic and English`, cards.length > 100 && !wide.length, wide); await p.close(); } }
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

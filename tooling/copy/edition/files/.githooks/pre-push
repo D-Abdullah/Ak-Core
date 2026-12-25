@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Refuses a push that would create, move or delete main or master on the remote.
+# It is no lock: `git push --no-verify`, a clone without `core.hooksPath` and the web page of the host get past it.
+# It only stops mistakes. Turn it on in each clone with: git config core.hooksPath .githooks
+set -u
+# Git sends one line per ref: local ref, local object, remote ref, remote object. A local ref can hold spaces
+# (`HEAD@{1 day ago}`) and a remote ref cannot, so the remote ref is read from the end of the line.
+while IFS= read -r line || [ -n "$line" ]; do
+  remote_ref="${line% *}"
+  remote_ref="${remote_ref##* }"
+  case "$remote_ref" in
+    refs/heads/main | refs/heads/master)
+      echo "pre-push: refused. ${remote_ref#refs/heads/} changes through a pull request, not a direct push." >&2
+      echo "pre-push: this hook is not a lock; it only stops mistakes. Push a branch and open a pull request." >&2
+      exit 1
+      ;;
+  esac
+done
+exit 0
