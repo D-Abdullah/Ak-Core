@@ -5,26 +5,7 @@
 // Exit codes: 0 = placed (or, with --preview, it would be); 1 = clashes, nothing written; 2 = usage error.
 import fs from 'node:fs';
 import path from 'node:path';
-import { Usage, listFiles, parseArgs, run } from './lib.mjs';
-
-/** Why `rel` cannot be created in `root`, or null. Names that differ only in case count as the same file. */
-export function clashOf(root, rel) {
-  let dir = root;
-  const parts = rel.split('/');
-  for (let i = 0; i < parts.length; i++) {
-    const last = i === parts.length - 1;
-    const names = fs.readdirSync(dir);
-    const found = names.includes(parts[i]) ? parts[i] : names.find((n) => n.toLowerCase() === parts[i].toLowerCase());
-    if (found === undefined) return null;
-    const at = parts.slice(0, i).concat(found).join('/');
-    const stat = fs.lstatSync(path.join(dir, found));
-    if (stat.isSymbolicLink()) return `${at} is a link`;
-    if (last || !stat.isDirectory()) return `${at} already exists`;
-    if (found !== parts[i]) return `${at}/ differs only in case from ${parts[i]}/`;
-    dir = path.join(dir, found);
-  }
-  return null;
-}
+import { Usage, clashOf, listFiles, parseArgs, run } from './lib.mjs';
 
 run((argv) => {
   const { opts, rest } = parseArgs(argv, { options: ['root', 'from'], flags: ['preview'] });

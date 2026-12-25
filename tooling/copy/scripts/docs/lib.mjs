@@ -141,3 +141,22 @@ export const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Matches an ID as a whole word: FR-001 is not found inside FR-0012 or FR-001.2. */
 export const idRe = (id) => new RegExp(`(?<![A-Za-z0-9_-])${escapeRe(id)}(?![A-Za-z0-9_]|[-.]\\d)`);
+
+/** Why `rel` cannot be created in `root`, or null. Names that differ only in case count as the same file. */
+export function clashOf(root, rel) {
+  let dir = root;
+  const parts = rel.split('/');
+  for (let i = 0; i < parts.length; i++) {
+    const last = i === parts.length - 1;
+    const names = fs.readdirSync(dir);
+    const found = names.includes(parts[i]) ? parts[i] : names.find((n) => n.toLowerCase() === parts[i].toLowerCase());
+    if (found === undefined) return null;
+    const at = parts.slice(0, i).concat(found).join('/');
+    const stat = fs.lstatSync(path.join(dir, found));
+    if (stat.isSymbolicLink()) return `${at} is a link`;
+    if (last || !stat.isDirectory()) return `${at} already exists`;
+    if (found !== parts[i]) return `${at}/ differs only in case from ${parts[i]}/`;
+    dir = path.join(dir, found);
+  }
+  return null;
+}
