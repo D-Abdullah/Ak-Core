@@ -387,6 +387,19 @@ const monthTitle = (ym: string, lang: 'ar' | 'en') => { const [y, m] = ym.split(
 const sampleDate = (iso: string, lang: 'ar' | 'en') => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { calendar: 'gregory', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00Z'));
 // no-break spaces: a Hijri date is one unit, and a line never ends after the day number (1.0.1)
 const hijri = (iso: string, lang: 'ar' | 'en') => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-GB-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00Z')).replace(/ /g, '\u00a0');
+// MonthCalendar (T2.3): `info` gives every day a second line, "info=free,8:full,14:left2,5:closed,4:past,3:p450,6:c3" (the first item is the default) or "info=loading";
+// full, closed and past days cannot be chosen. `week=N` keeps only the week of day N. Without the two options the grid is the DatePicker's.
+function dayInfo(code: string, lang: 'ar' | 'en'): [string, string] {
+  const t = (a: string, e: string) => (lang === 'ar' ? a : e); const n = code.replace(/^(left|p|c)/, '');
+  if (code === 'loading') return ['<span class="ak-skeleton" aria-hidden="true"></span>', t('قيد التحميل', 'loading')];
+  if (code === 'free') return [t('متاح', 'Free'), t('متاح', 'free')];
+  if (code === 'full') return [t('كامل', 'Full'), t('كامل العدد', 'full')];
+  if (code === 'closed') return [t('مغلق', 'Closed'), t('مغلق', 'closed')];
+  if (code === 'past') return ['', t('يوم مضى', 'in the past')];
+  if (code.startsWith('left')) return [t(`باقي ${n}`, `${n} left`), t(`الأماكن الباقية: ${n}`, `places left: ${n}`)];
+  if (code.startsWith('p')) return [`<bdi>${n}</bdi>`, money(n, lang)];
+  return [n, t(`الأماكن المتاحة: ${n}`, `free places: ${n}`)];
+}
 function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
   const [ym, ...opts] = spec.split('|'); const o: Record<string, string> = Object.fromEntries(opts.map((x) => x.split('=')));
   const [y, m] = ym.split('-').map(Number); const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -396,19 +409,25 @@ function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
   const wd = (i: number, style: 'short' | 'long' | 'narrow') => new Intl.DateTimeFormat(LOC[lang], { weekday: style, timeZone: 'UTC' }).format(dUTC(2027, 3, 7 + ((ws + i) % 7))); // 7 Mar 2027 = Sunday
   const full = (d: number) => new Intl.DateTimeFormat(LOC[lang], { calendar: 'gregory', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dUTC(y, m, d));
   // one tab stop per grid (roving tabindex, 1.0.1): the focused day, else the first selected day, else today, else the first available day, else the first day
+  const codes = (o.info ?? '').split(',').filter(Boolean); const byDay = new Map(codes.filter((c) => c.includes(':')).map((c) => [Number(c.split(':')[0]), c.split(':')[1]]));
+  const code = (d: number) => byDay.get(d) ?? codes.find((c) => !c.includes(':'));
+  for (let d = 1; d <= days; d++) if (['full', 'closed', 'past', 'loading'].includes(code(d) ?? '')) off.add(d);
   const free = (d: number) => d >= 1 && d <= days && !off.has(d);
   const stop = +o.focus >= 1 && +o.focus <= days ? +o.focus : [...sel].sort((a, b) => a - b).find(free) ?? (free(+o.today) ? +o.today : Array.from({ length: days }, (_, i) => i + 1).find(free) ?? 1);
   const cells: string[] = [];
   for (let i = 0; i < first; i++) cells.push('<td></td>');
   for (let d = 1; d <= days; d++) {
-    const a = [`class="ak-cal__day"`, `aria-label="${full(d)}"`];
+    const c = code(d); const info = c ? dayInfo(c, lang) : null;
+    const a = [`class="ak-cal__day"`, `aria-label="${full(d)}${info ? `${lang === 'ar' ? '، ' : ', '}${info[1]}` : ''}"`];
+    if (c) a.push(`data-day-info="${c.replace(/[0-9.]+$/, '')}"`);
     if (+o.today === d) a.push('data-today aria-current="date"');
     if (off.has(d)) a.push('aria-disabled="true"'); if (r0 && d > r0 && d < r1) a.push('data-in-range');
     a.push(d === stop ? 'tabindex="0"' : 'tabindex="-1"'); if (+o.focus === d) a.push('data-ak-state="focus"');
-    cells.push(`<td${sel.has(d) ? ' aria-selected="true"' : ''}><button type="button" ${a.join(' ')}>${d}</button></td>`);
+    cells.push(`<td${sel.has(d) ? ' aria-selected="true"' : ''}><button type="button" ${a.join(' ')}>${info ? `<span class="ak-month__num">${d}</span><span class="ak-month__info">${info[0]}</span>` : d}</button></td>`);
   }
   while (cells.length % 7) cells.push('<td></td>');
   const rows: string[] = []; for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).join('')}</tr>`);
+  if (o.week) rows.splice(0, rows.length, rows[Math.floor((first + Number(o.week) - 1) / 7)]);
   return `<table class="ak-cal caption" role="grid" aria-labelledby="${idp}"><thead><tr>${Array.from({ length: 7 }, (_, i) => `<th scope="col" abbr="${wd(i, 'long')}">${wd(i, lang === 'ar' ? 'narrow' : 'short')}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 

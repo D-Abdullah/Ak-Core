@@ -340,6 +340,24 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
       return targets.length ? out.map((e) => (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 20)) : ['no target found']; }, sel);
     check('T2.1', `${card} ${lang}: the popup is fully reachable at 320 x 256`, !lost.length, lost.slice(0, 4)); await p.close(); } }
 
+// ── T2.3: month calendar — keys of the grid, the choice and the request for another month (without the script none of them happens)
+for (const [lang, forward] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']]) {
+  const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'MonthCalendar', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const month = p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="states"]`);
+  await month.evaluate((m: Element) => { (window as any).asked = []; m.addEventListener('ak-month', (e: any) => (window as any).asked.push(e.detail.step)); });
+  const at = () => p.evaluate(() => Number(document.activeElement?.querySelector('.ak-month__num')?.textContent));
+  const chosen = () => month.evaluate((m: Element) => [...m.querySelectorAll('td[aria-selected="true"] .ak-month__num')].map((n) => Number(n.textContent)).join());
+  const said = () => month.locator('[data-ak-month-chosen]').textContent();
+  await month.locator('.ak-cal__day[tabindex="0"]').focus(); const start = await at();
+  await p.keyboard.press(forward); const next = await at(); await p.keyboard.press('ArrowDown'); const below = await at();
+  await p.keyboard.press('ArrowUp'); await p.keyboard.press('Enter'); const picked = await chosen(), words = await said();
+  await p.keyboard.press('Home'); const first = await at(); await p.keyboard.press('End'); const last = await at();
+  const stops = await month.locator('.ak-cal__day[tabindex="0"]').count();
+  check('T2.3', `month calendar ${lang}: one tab stop, arrows move a day and a week, Home and End the week, Enter chooses and says the day`, start === 16 && next === 17 && below === 24 && picked === '17' && !!words?.includes('17') && last - first === 6 && first <= 17 && last >= 17 && stops === 1, { start, next, below, picked, words, first, last, stops });
+  await month.locator('.ak-cal__day[aria-label*="Full"], .ak-cal__day[data-day-info="full"]').first().click({ force: true }); const after = await chosen();
+  await month.locator('.ak-cal__day[tabindex="0"]').focus(); await p.keyboard.press('PageDown'); await p.keyboard.press('PageUp'); const asked = await p.evaluate(() => (window as any).asked.join());
+  check('T2.3', `month calendar ${lang}: a full day is not chosen; Page Down asks for the next month and Page Up stops at the limit`, after === '17' && asked === '1', { after, asked }); await p.close(); }
+
 // ── T2.3: the chart adapter
 await chartCases(browser, check, DS);
 

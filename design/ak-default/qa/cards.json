@@ -58,6 +58,7 @@
  "MapCard",
  "MobileDrawer",
  "MoneyField",
+ "MonthCalendar",
  "MultiSelect",
  "NewsletterSignup",
  "NumberStepper",
