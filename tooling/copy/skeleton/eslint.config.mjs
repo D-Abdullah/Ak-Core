@@ -5,6 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import codes from './tooling/eslint/log-codes.mjs';
 import borders from './tooling/eslint/module-borders.mjs';
+import providers from './tooling/eslint/providers.mjs';
 import tenant from './tooling/eslint/tenant-rows.mjs';
 
 // The border rule reads the project graph of Nx and skips itself without a word of failure when there is
@@ -50,5 +51,13 @@ export default defineConfig(
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     plugins: { tenant },
     rules: { 'tenant/rows-only': 'error' },
+  },
+  {
+    // Outside services stay behind their adapters. No comment in these files can switch a rule off.
+    files: ['libs/domain/**/*.ts', 'apps/api/src/**/*.ts', 'apps/worker/src/**/*.ts'],
+    ignores: ['**/*.test.ts', '**/*.testkit.ts'],
+    linterOptions: { noInlineConfig: true },
+    plugins: { providers },
+    rules: { 'providers/inside-adapters': 'error' },
   },
 );

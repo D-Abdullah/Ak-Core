@@ -106,6 +106,56 @@ const wrong = [
 ];
 for (const line of wrong) process.stdout.write(`${line}\n`);
 process.stdout.write(`${around.length} ways around tenantRows planted, ${wrong.length} wrong answers\n`);
+// Outside services stay behind their adapters: each planted line outside `adapters/` must be refused, and the
+// same kind of line inside one must pass.
+const outside = [
+  "import Stripe from 'stripe';",
+  "import type { SES } from '@aws-sdk/client-ses';",
+  "import { request } from 'node:https';",
+  "import { createRequire } from 'node:module';",
+  "export * from 'openai';",
+  "export const lazy = () => import('nodemailer');",
+  "export const hidden = (name: string) => import(name);",
+  "export type Client = import('twilio').Twilio;",
+  "export const call = () => fetch('https://provider.example');",
+  "export const taken = fetch;",
+  "export const around = () => globalThis['fetch']('https://provider.example');",
+  "export const loaded = () => process.getBuiltinModule('node:http');",
+  "export const old = () => require('stripe');",
+  "export const text = () => eval('1');",
+  "export const made = () => new Function('return 1');",
+  "const p = process; export const got = p.getBuiltinModule('node:https');",
+  "import Stripe from '../../../../../node_modules/stripe';",
+  "// eslint-disable-next-line\nimport again from 'stripe';",
+  "import { FakePaymentProvider } from './adapters/fake-payment-provider.js';",
+  "import { thing } from '@app/ping/dist/stock/adapters/fake-payment-provider.js';",
+];
+let inside = 0;
+for (const [i, line] of outside.entries()) {
+  const path = 'libs/domain/ping/src/stock/planted.ts';
+  writeFileSync(path, `${line}\n`, { flag: 'wx' });
+  try {
+    const lint = spawnSync('node_modules/.bin/eslint', ['--format', 'json', path], { encoding: 'utf8' });
+    const hit = JSON.parse(lint.stdout)[0].messages.some((m) => m.ruleId === 'providers/inside-adapters');
+    if (!hit) inside += 1;
+    process.stdout.write(`${hit ? 'refused' : 'NOT REFUSED'} (${i + 1}): ${line}\n`);
+  } finally {
+    rmSync(path);
+  }
+}
+const adapter = 'libs/domain/ping/src/stock/adapters/planted.ts';
+writeFileSync(adapter, "export const call = () => fetch('https://provider.example');\n", { flag: 'wx' });
+try {
+  const lint = spawnSync('node_modules/.bin/eslint', ['--format', 'json', adapter], { encoding: 'utf8' });
+  if (JSON.parse(lint.stdout)[0].messages.some((m) => m.ruleId === 'providers/inside-adapters')) {
+    inside += 1;
+    process.stdout.write('REFUSED BUT ALLOWED: a call inside an adapter\n');
+  }
+} finally {
+  rmSync(adapter);
+}
+process.stdout.write(`${outside.length} ways to a provider planted, ${inside} wrong answers\n`);
+
 // A database that only grows: the guard reads every migration, and then must refuse a planted one. It is
 // named here without a fallback, so that a missing guard fails the run.
 const guard = () => spawnSync(process.execPath, ['tooling/patterns/migration-guard.mjs'], { encoding: 'utf8' });
@@ -125,4 +175,4 @@ try {
 }
 const guarded = clean.status === 0 && stopped.status === 1 && stopped.stdout.includes('drops a column');
 process.stdout.write(`${guarded ? 'refused' : 'NOT REFUSED'}: a planted migration that drops a column\n`);
-process.exit(failed === 0 && unrefused === 0 && wrong.length === 0 && guarded ? 0 : 1);
+process.exit(failed === 0 && unrefused === 0 && wrong.length === 0 && guarded && inside === 0 ? 0 : 1);

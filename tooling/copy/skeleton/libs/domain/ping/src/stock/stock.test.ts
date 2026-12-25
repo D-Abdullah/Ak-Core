@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { DataSource } from 'typeorm';
 import { Refused, RuntimeSettings } from '@app/platform';
 import { StockService } from './stock.service.js';
+import { holdSeconds, showRemaining } from './stock.settings.js';
 import { asTenant, newKey, startStockSystem } from './stock.testkit.js';
 import type { StockSystem } from './stock.testkit.js';
 
@@ -106,6 +107,25 @@ describe('a hold', () => {
     const key = newKey();
     await asTenant(() => system.stock.hold(one.id, key));
     await expect(asTenant(() => system.stock.hold(two.id, key))).rejects.toMatchObject({ code: 'KEY_REUSED' });
+  });
+
+  it('still works with the count switched off, and the count is then not shown', async () => {
+    const { id } = await newItem(2);
+    await asTenant(() => system.settings.set(showRemaining.key, false, { who: 'test', reason: 'off' }));
+    await asTenant(() => system.stock.hold(id, newKey()));
+    expect((await asTenant(() => system.stock.item(id))).remaining).toBeNull();
+    await asTenant(() => system.settings.set(showRemaining.key, true, { who: 'test', reason: 'on' }));
+    expect((await asTenant(() => system.stock.item(id))).remaining).toBe(1);
+  });
+
+  it('runs as long as the owner sets, within the limits', async () => {
+    const { id } = await newItem(1);
+    await asTenant(() => system.settings.set(holdSeconds.key, 30, { who: 'test', reason: 'short' }));
+    const hold = await asTenant(() => system.stock.hold(id, newKey()));
+    await asTenant(() => system.settings.set(holdSeconds.key, holdSeconds.default, { who: 'test', reason: 'back' }));
+    const rows = (await system.dataSource.query('SELECT extract(epoch FROM expires_at - now()) AS s FROM stock_holds WHERE id = $1', [hold.id])) as { s: string }[];
+    expect(Number(rows[0]?.s)).toBeGreaterThan(20);
+    expect(Number(rows[0]?.s)).toBeLessThanOrEqual(30);
   });
 
   it('ends, and the item is free again', async () => {

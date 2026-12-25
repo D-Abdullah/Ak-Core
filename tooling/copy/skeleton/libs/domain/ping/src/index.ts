@@ -9,3 +9,6 @@ export { seedPings } from './ping.sample.js';
 export { StockApiModule } from './stock/stock.module.js';
 export { stockDatabase } from './stock/stock.entity.js';
 export { stockSettings } from './stock/stock.settings.js';
+// For the webhook of a real provider, and for the test that switches everything off.
+export { PaymentService } from './stock/payment.service.js';
+export { PaymentProvider } from './stock/payment-provider.js';
