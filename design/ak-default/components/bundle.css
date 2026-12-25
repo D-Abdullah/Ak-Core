@@ -1227,7 +1227,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-video { display: grid; gap: var(--space-stack-xs); }
 .ak-video > * { margin: 0; }
 .ak-video__frame { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-card); background: var(--color-bg-surface-sunken); overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle); }
-.ak-video__play { all: unset; display: inline-flex; align-items: center; gap: var(--space-inline-sm); padding: var(--space-inset-sm) var(--space-inset-md); border-radius: var(--radius-pill); background: var(--color-bg-inverse); color: var(--color-text-inverse); cursor: pointer; font-family: var(--font-text); }
+.ak-video__play { all: unset; display: inline-flex; align-items: center; box-sizing: border-box; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); gap: var(--space-inline-sm); padding: var(--space-inset-sm) var(--space-inset-md); border-radius: var(--radius-pill); background: var(--color-bg-inverse); color: var(--color-text-inverse); cursor: pointer; font-family: var(--font-text); }
 .ak-video__play:focus-visible { box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
 .ak-video__play > .ak-icon { fill: currentColor; }
 .ak-video__meta { display: flex; flex-wrap: wrap; gap: var(--space-inline-md); color: var(--color-text-secondary); }
@@ -1719,6 +1719,9 @@ a.ak-list__text { color: inherit; text-decoration: none; }
      specific while forced-color-adjust: none keeps its author colours */
   :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { forced-color-adjust: none; background: SelectedItem !important; color: SelectedItemText !important; border-color: SelectedItemText !important; }
   :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) * { color: inherit; }
+  /* Tabs: a transparent edge is painted in the text colour here, which put the same line under every tab */
+  .ak-tab:not([aria-selected="true"]) { border-block-end-color: Canvas !important; }
+  .ak-tab[aria-selected="true"]:not([aria-disabled="true"], :disabled) { border-block-end-color: Highlight; }
   /* Checked radio (the dot is a background) and checkbox: Highlight box with a HighlightText mark */
   .ak-check > input:checked, .ak-check > input:where([type="checkbox"]):indeterminate { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
   .ak-check > input[type="radio"]:checked::after { forced-color-adjust: none; background: HighlightText; }

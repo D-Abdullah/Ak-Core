@@ -32,6 +32,9 @@
      specific while forced-color-adjust: none keeps its author colours */
   :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { forced-color-adjust: none; background: SelectedItem !important; color: SelectedItemText !important; border-color: SelectedItemText !important; }
   :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) * { color: inherit; }
+  /* Tabs: a transparent edge is painted in the text colour here, which put the same line under every tab */
+  .ak-tab:not([aria-selected="true"]) { border-block-end-color: Canvas !important; }
+  .ak-tab[aria-selected="true"]:not([aria-disabled="true"], :disabled) { border-block-end-color: Highlight; }
   /* Checked radio (the dot is a background) and checkbox: Highlight box with a HighlightText mark */
   .ak-check > input:checked, .ak-check > input:where([type="checkbox"]):indeterminate { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
   .ak-check > input[type="radio"]:checked::after { forced-color-adjust: none; background: HighlightText; }
