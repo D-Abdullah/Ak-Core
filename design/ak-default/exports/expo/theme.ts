@@ -2,7 +2,7 @@
 // Same token names as the web (camelCased paths). Resolved values per mode; springs for Reanimated withSpring().
 // Display sizes are scaled ×0.6 for phone screens (APP never uses Web fluid sizes). Font family keys map to loaded font names in the app.
 // exports/token-map.csv names the key of every token exported here (ts_key; [mode] / [density] = the active one); tokens without a ts_key are web-only.
-// A key such as type.bodyMd names the whole style. Values without a row of their own: fontFamiliesAr.* = the first Arabic face of the stack font.<name> (mono keeps its Latin face); springs.*.overshootClamping = always true: the springs do not overshoot; motion.*.* = the motion-* tokens at that motion level; duration and distance hold the values of standard; borderWidth.control = the light and dark value of borderWidthControl[mode].
+// A key such as type.bodyMd names the whole style. Values without a row of their own: fontFamiliesAr.* = the first Arabic face of the stack font.<name> (mono keeps its Latin face); springs.*.overshootClamping = always true: the springs do not overshoot; motion.*.* = the motion-* tokens at that motion level; duration and distance hold the values of standard; borderWidth.control = the light and dark value of borderWidthControl[mode]; textScales.* = the factor of each text size of the visitor, on every type size.
 export const modes = ["light","dark","hc","hc-dark"] as const;
 export type Mode = (typeof modes)[number];
 export const colors = {
@@ -1046,4 +1046,9 @@ export const breakpoints = {
  "xl": 1280,
  "2xl": 1440,
  "3xl": 1920
+} as const;
+/** The factor on fontSize and lineHeight for the text size that a person chooses in the app, on top of the text size of the system. */
+export const textScales = {
+ "large": 1.125,
+ "larger": 1.25
 } as const;
