@@ -520,6 +520,14 @@ font-size-overline,typography.overline,--font-size-overline,,primitive,fluid
 font-size-overline-ar,typography.overline-ar,--font-size-overline-ar,,primitive,fluid
 font-size-mono-md,typography.mono-md,--font-size-mono-md,,primitive,fluid
 font-size-mono-md-ar,typography.mono-md-ar,--font-size-mono-md-ar,,primitive,fluid
+chart-line-width-default,chart.line.width.default,--chart-line-width-default,chart.lineWidthDefault,component,
+chart-line-width-emphasis,chart.line.width.emphasis,--chart-line-width-emphasis,chart.lineWidthEmphasis,component,
+chart-point-size,chart.point.size,--chart-point-size,chart.pointSize,component,
+chart-bar-radius,chart.bar.radius,--chart-bar-radius,chart.barRadius,component,
+chart-bar-gap,chart.bar.gap,--chart-bar-gap,chart.barGap,component,
+chart-area-opacity,chart.area.opacity,--chart-area-opacity,chart.areaOpacity,component,
+chart-grid-width,chart.grid.width,--chart-grid-width,chart.gridWidth,component,
+chart-height,chart.height,--chart-height,chart.height,component,
 density-control-height,density.control.height,--density-control-height,density[density].controlHeight,semantic (density),
 density-control-padding-inline,density.control.padding-inline,--density-control-padding-inline,density[density].controlPaddingInline,semantic (density),
 density-control-gap,density.control.gap,--density-control-gap,density[density].controlGap,semantic (density),

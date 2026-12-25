@@ -964,6 +964,14 @@
   --density-text-body-compact: 14px;
   --density-text-body-default: 16px;
   --density-text-body-touch: 16px;
+  --chart-line-width-default: 2px;
+  --chart-line-width-emphasis: 3px;
+  --chart-point-size: 8px;
+  --chart-bar-radius: var(--radius-xs);
+  --chart-bar-gap: var(--space-8);
+  --chart-area-opacity: 0.16;
+  --chart-grid-width: var(--border-width-hairline);
+  --chart-height: var(--size-chart);
   --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
   --font-text: "IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", "IBM Plex Sans Arabic", ui-monospace, Menlo, Consolas, monospace;

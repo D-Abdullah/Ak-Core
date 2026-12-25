@@ -777,6 +777,17 @@ export const borderWidth = {
  "strong": 2,
  "focus": 2
 } as const;
+/** Shapes of every chart: line widths, points, bars, area, grid and height. The colours are colors[mode].dataviz. */
+export const chart = {
+ "lineWidthDefault": 2,
+ "lineWidthEmphasis": 3,
+ "pointSize": 8,
+ "barRadius": 2,
+ "barGap": 8,
+ "areaOpacity": 0.16,
+ "gridWidth": 1,
+ "height": 240
+} as const;
 /** Width of a control's border per mode: the high-contrast modes use 2 px. Use borderWidthControl[mode]; borderWidth.control is the light and dark value. */
 export const borderWidthControl = {
  "light": 1,
