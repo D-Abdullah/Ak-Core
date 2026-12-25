@@ -1,4 +1,4 @@
-/* PricingTable on phones (audit 2, D-11): stacked plan cards, recommended first; the comparison table stays for wider screens */
+/* PricingTable on phones: stacked plan cards, recommended first; the comparison table stays for wider screens */
 .ak-plans { display: none; margin: 0; padding: 0; list-style: none; gap: var(--space-stack-md); }
 .ak-plan { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-md); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); }
 .ak-plan[data-recommended] { background: var(--color-accent-subtle); border-color: var(--color-border-selected); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-selected); }

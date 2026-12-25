@@ -7,7 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { hash } from './model.mjs';
+import { mockPages, unreachedMocks } from './gaps.mjs';
+import { hash, loadPlan } from './model.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const COPY = path.resolve(HERE, '../..');
@@ -356,7 +357,7 @@ describe('open gaps', () => {
 
   it('a feature without a task and a role without a task stand on the start page', () => {
     const root = planned();
-    edit(root, 'docs/15-plan/MASTER-PLAN.md', '## 1.', 'roles: data, backend, web, testing\n\n## 1.');
+    write(root, 'docs/15-plan/MASTER-PLAN.md', read(root, 'docs/15-plan/MASTER-PLAN.md').replace(/^roles:.*$/m, 'roles: data, backend, web, testing'));
     for (const f of [T2, T1, T3]) edit(root, f, 'feature: F001', 'feature:');
     ok(root, 'plan/build.mjs');
     assert.match(read(root, START), /Features without a task: F001 Reserve a tool\n/);
@@ -458,5 +459,252 @@ describe('the rules of a task', () => {
     assert.match(read(root, `${P01}/README.md`), /### W01: 0 of 1 done[\s\S]*### W02: 0 of 2 done/);
     assert.match(read(root, 'docs/15-plan/roles/testing.md'), /Helps with:\n\n- \[T001 /);
     ok(root, 'plan/check.mjs', '--current');
+  });
+});
+
+const PROMPT = `${P01}/PROMPT.md`;
+const gitProject = (root) => {
+  const git = gitIn(root);
+  git('init', '-q', '-b', 'main');
+  git('config', 'core.autocrlf', 'false');
+  git('add', '-A');
+  git('commit', '-qm', 'base');
+  return git;
+};
+
+describe('a start prompt says READY only for a complete phase', () => {
+  const ready = () => { const root = planned(); approve(root, 'MASTER-PLAN'); return root; };
+
+  it('is READY for the sample once the plan is approved', () => {
+    const root = ready();
+    ok(root, 'plan/build.mjs');
+    assert.match(read(root, PROMPT), /^status: READY/m);
+  });
+
+  for (const [what, change] of [
+    ['a task without a wave line', (root) => edit(root, T1, '- wave: W01\n', '')],
+    ['a feature without its table', (root) => emptied(root, F1, 'What must be finished')],
+    ['a task that names a missing feature', (root) => edit(root, T1, 'feature: F001', 'feature: F009')],
+    ['a phase page without wave lines', (root) => edit(root, `${P01}/README.md`, '- W01: the parts\n- W02: the join\n', '')],
+    ['a task with a role that does not exist', (root) => edit(root, T1, '- role: data', '- role: wizard')],
+    ['an open question on a task', (root) => edit(root, 'docs/15-plan/DECISIONS.md', '## Open questions\n', '## Open questions\n\n- open: T001 How long is a reservation?\n')],
+    ['an open question on a feature', (root) => edit(root, 'docs/15-plan/DECISIONS.md', '## Open questions\n', '## Open questions\n\n- open: F001 Who may reserve?\n')],
+    ['a task file that is not recognised', (root) => write(root, `${P01}/notes.md`, '# Notes\n')],
+  ]) {
+    it(`is NOT READY with ${what}`, () => {
+      const root = ready();
+      change(root);
+      ok(root, 'plan/build.mjs');
+      assert.match(read(root, PROMPT), /^status: NOT READY/m);
+    });
+  }
+
+  it('reports an open question whose target matches nothing', () => {
+    const root = ready();
+    edit(root, 'docs/15-plan/DECISIONS.md', '## Open questions\n', '## Open questions\n\n- open: T099 Which one?\n');
+    refused(root, /open question for T099, which does not exist/);
+  });
+});
+
+describe('mock data behind an import', () => {
+  const finished = (root) => { approve(root, 'MASTER-PLAN'); finish(root); };
+
+  it('is refused when a file of a finished feature reaches it through another file', () => {
+    const root = planned();
+    write(root, 'apps/web/shelf.ts', "import { tools } from './shelf-data.service';\nexport const shelf = tools;\n");
+    write(root, 'apps/web/shelf-data.service.ts', "import { tools } from './mocks/tools';\nexport { tools };\n");
+    ok(root, 'plan/check.mjs');
+    finished(root);
+    refused(root, /apps\/web\/shelf-data\.service\.ts: still on mock data, but its work is done/);
+  });
+
+  it('is followed through an alias of the TypeScript config', () => {
+    const root = planned();
+    write(root, 'tsconfig.base.json', '{\n  // paths of the libraries\n  "compilerOptions": { "baseUrl": ".", "paths": { "@acme/data": ["libs/data/src/index.ts"], "@acme/x/*": ["libs/x/*"], } }\n}\n');
+    write(root, 'apps/web/shelf.ts', "import { tools } from '@acme/data';\n");
+    write(root, 'libs/data/src/index.ts', "export { tools } from './mocks/tools';\n");
+    finished(root);
+    refused(root, /libs\/data\/src\/index\.ts: still on mock data, but its work is done/);
+  });
+
+  it('in a file that belongs to no feature is named, and refused once a feature is finished', () => {
+    const root = planned();
+    write(root, 'libs/web/shelf/src/page.ts', "import { tools } from './mocks/tools';\n");
+    assert.match(ok(root, 'plan/check.mjs'), /note: libs\/web\/shelf\/src\/page\.ts is on mock data and no feature reaches it/);
+    ok(root, 'plan/build.mjs');
+    assert.match(read(root, START), /Mock data that no feature reaches: libs\/web\/shelf\/src\/page\.ts\n/);
+    finished(root);
+    refused(root, /libs\/web\/shelf\/src\/page\.ts: on mock data and no task lists it/);
+  });
+
+  it('is found in every form of import, and only there', () => {
+    for (const [name, text, mock] of [
+      ['upper', "import { a } from './MockData';\n", true],
+      ['split', "const a = await import(\n  './mocks/a'\n);\n", true],
+      ['alias', "import { a } from '@/mocks/a';\n", true],
+      ['pack', "import mock from 'mock-fs';\n", false],
+      ['text', "export const help = \"copy from 'mocks' folder\";\n", false],
+      ['word', "import { a } from './mockingbird';\n", false],
+    ]) {
+      const root = planned();
+      write(root, `apps/web/${name}.ts`, text);
+      const out = ok(root, 'plan/check.mjs');
+      assert.equal(out.includes(`apps/web/${name}.ts is on mock data`), mock, `${name}: ${out}`);
+    }
+  });
+});
+
+describe('--base compares with the common commit', () => {
+  it('passes a correct branch after main has moved on', () => {
+    const root = planned();
+    const git = gitProject(root);
+    git('checkout', '-qb', 'feat');
+    edit(root, T1, '- needs:', '- helpers: testing\n- needs:');
+    git('commit', '-qam', 'work');
+    git('checkout', '-q', 'main');
+    ok(root, 'docs/new.mjs', 'task', 'Later work', '--phase', 'P01', '--id', 'T005');
+    approve(root, 'MASTER-PLAN');
+    ok(root, 'plan/build.mjs');
+    git('add', '-A');
+    git('commit', '-qm', 'main moves on');
+    git('checkout', '-q', 'feat');
+    ok(root, 'plan/check.mjs', '--base', 'main');
+  });
+
+  it('gives no finding for files committed with CRLF', () => {
+    const root = planned();
+    approve(root, 'MASTER-PLAN');
+    ok(root, 'plan/build.mjs');
+    for (const f of all(root, 'docs/15-plan/')) write(root, f, read(root, f).replace(/\n/g, '\r\n'));
+    gitProject(root);
+    ok(root, 'plan/check.mjs', '--base', 'HEAD');
+  });
+});
+
+describe('a file is a second plan only where a plan would lie', () => {
+  it('passes ordinary files and a list of security risks', () => {
+    const root = planned();
+    for (const rel of ['.vscode/tasks.json', 'apps/web/public/i18n/en/tasks.json', 'libs/shared/progress.json', 'docs/11-security/risks.md']) write(root, rel, '{}\n');
+    ok(root, 'plan/check.mjs');
+  });
+});
+
+describe('roles that the master plan does not name', () => {
+  it('are reported as not checked, never as none', () => {
+    const root = planned();
+    write(root, 'docs/15-plan/MASTER-PLAN.md', `${read(root, 'docs/15-plan/MASTER-PLAN.md').replace(/^roles:.*\n/m, '')}\nroles:\nStandard: none\n`);
+    refused(root, /MASTER-PLAN\.md: not checked: MASTER-PLAN\.md names no roles/);
+    ok(root, 'plan/build.mjs');
+    assert.match(read(root, START), /Roles without a task: not checked: MASTER-PLAN\.md names no roles\n/);
+  });
+
+  it('are written by the draft command when the draft names none', () => {
+    const root = planned();
+    assert.match(read(root, 'docs/15-plan/MASTER-PLAN.md'), /^roles: product, project, .*, outside$/m);
+  });
+});
+
+/** Runs the draft command on a draft that the owner approved. */
+const drafted = (text) => {
+  const root = project();
+  write(root, '.scratch/draft.md', text);
+  approve(root, `draft draft ${hash(text)}`);
+  const before = snapshot(root);
+  const r = run(root, 'plan/from-draft.mjs', '.scratch/draft.md');
+  return { root, r, unchanged: () => assert.deepEqual(snapshot(root), before) };
+};
+
+describe('a draft with a mistyped item heading', () => {
+  for (const heading of ['#### Tasks T005 Export', '#### T005 Export', '#### **Task T005** Export', '#### 5. Task T005: Export', '**Task T005 Export**', '### `F003` Export']) {
+    it(`is refused with its line: ${heading}`, () => {
+      const text = SAMPLE.replace('## Round R2', `${heading}\n\n## Round R2`);
+      const { r, unchanged } = drafted(text);
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.ok(r.stderr.includes(`line ${text.split('\n').indexOf(heading) + 1}:`), r.stderr);
+      unchanged();
+    });
+  }
+});
+
+describe('the messages of the draft command', () => {
+  it('asks for English item titles by their line', () => {
+    const heading = '#### Task T002 \u062D\u062C\u0632';
+    const text = SAMPLE.replace('#### Task T002 Reservation API', heading);
+    const { r, unchanged } = drafted(text);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(`line ${text.split('\n').indexOf(heading) + 1}: item titles are in English`));
+    assert.doesNotMatch(r.stderr, /--slug/);
+    unchanged();
+  });
+
+  it('says who writes the approval line', () => {
+    const r = run(project(), 'plan/from-draft.mjs', '.scratch/draft.md');
+    assert.match(r.stderr, /the session that got the start prompt from the owner writes this line/);
+    assert.match(r.stderr, /the session that planned, or a subagent, never does/);
+  });
+});
+
+describe('a test command in a code block', () => {
+  it('counts and stands on the part page as it was written', () => {
+    const root = planned();
+    ok(root, 'plan/feature.mjs', 'parts', 'F001', 'backend');
+    edit(root, T2, '`npm test` passes.', '```bash\nnpm test\nnpm run e2e\n```');
+    ok(root, 'plan/check.mjs');
+    ok(root, 'plan/build.mjs');
+    assert.match(read(root, 'docs/15-plan/features/F001-reserve-a-tool/parts/backend.md'), /- T002:\n  ```bash\n  npm test\n  npm run e2e\n  ```\n/);
+    ok(root, 'docs/check.mjs');
+  });
+});
+
+describe('the README', () => {
+  it('holds a draft that makes a sound plan, and the steps of one task', () => {
+    const readme = fs.readFileSync(path.join(HERE, 'README.md'), 'utf8');
+    const example = readme.match(/````markdown\n([\s\S]*?)\n````/)?.[1];
+    assert.ok(example, 'no draft example');
+    const { root, r } = drafted(`${example}\n`);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    ok(root, 'plan/build.mjs');
+    ok(root, 'plan/check.mjs', '--current');
+    for (const word of ['## First plan', '## Work one task', 'requirements:', '--base', 'new.mjs feature']) assert.ok(readme.includes(word), word);
+  });
+});
+
+describe('mock data behind the name of a package of the project', () => {
+  const withPackage = (spec) => {
+    const root = planned();
+    write(root, 'libs/shelf/data-mocks/package.json', '{ "name": "@acme/data-mocks" }\n');
+    write(root, 'libs/shelf/data-mocks/src/index.ts', 'export const rows = [];\n');
+    write(root, 'libs/shelf/api/package.json', '{ "name": "@acme/shelf-api" }\n');
+    write(root, 'libs/shelf/api/src/index.ts', "import { rows } from '../../data-mocks/src';\nexport const load = () => rows;\n");
+    write(root, 'apps/web/shelf.ts', `import { x } from '${spec}';\nexport default x;\n`);
+    return mockPages(loadPlan(root));
+  };
+
+  it('is seen when the page imports it, also below the package', () => {
+    assert.ok(withPackage('@acme/data-mocks').includes('apps/web/shelf.ts'));
+    assert.ok(withPackage('@acme/data-mocks/rows').includes('apps/web/shelf.ts'));
+  });
+
+  it('is not seen in a package from outside', () => {
+    assert.ok(!withPackage('@other/data-mocks').includes('apps/web/shelf.ts'));
+  });
+
+  it('is followed through a package that imports it', () => {
+    const root = planned();
+    write(root, 'libs/shelf/api/package.json', '{ "name": "@acme/shelf-api" }\n');
+    write(root, 'libs/shelf/api/src/index.ts', "import { rows } from './mock-data';\nexport const load = () => rows;\n");
+    const task = loadPlan(root).tasks[0];
+    edit(root, task.file, '## Files\n', '## Files\n\n- `apps/web/shelf-page.ts`\n');
+    write(root, 'apps/web/shelf-page.ts', "import { load } from '@acme/shelf-api';\nexport default load;\n");
+    assert.deepEqual(unreachedMocks(loadPlan(root)), []);
+  });
+});
+
+describe('the texts about approval', () => {
+  it('name the same rule in the message, the decisions file and the start page', () => {
+    const root = project();
+    assert.match(run(root, 'plan/from-draft.mjs', '.scratch/draft.md').stderr, /pasting its start prompt[\s\S]*not on a task branch/);
+    assert.match(read(root, 'docs/15-plan/DECISIONS.md'), /Only the owner approves\*\*, by pasting the start prompt/);
+    assert.doesNotMatch(read(root, 'docs/15-plan/README.md') + read(root, 'docs/15-plan/DECISIONS.md'), /Only the owner writes an approval/);
   });
 });

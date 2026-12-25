@@ -139,13 +139,20 @@ const varNames = (v: string): string[] | null => { const m = /^var\(\s*--([\w-]+
 // a selector that can only match a disabled control or something inside of one: true for every entry of the list and of every :is() and :where()
 // (a :has() says something about another element, so what is inside of it does not count; the label or frame around a native control is the exception, by name)
 const AROUND_CONTROL = /(?:^|\s)(?:\.ak-control|\.ak-check|\.ak-segmented > label)$/, SEAM = '\u0001'; // SEAM: where an entry of :is() was put in; a space there would read as a descendant
+// The frame is quiet only for the field that it frames: the argument names input, select or textarea, not any child (a stepper has buttons beside its
+// field, and one is disabled at the maximum). .ak-control can hold several fields, so it also needs the guard that none of them is enabled
+const NAMES = String.raw`\(\s*(?:input|select|textarea)(?:\s*,\s*(?:input|select|textarea))*\s*\)`;
+const FIELD_CHILD = new RegExp(String.raw`^\s*>\s*(?:(?:input|select|textarea)(?![\w-])[^\s>+~]*|:disabled[^\s>+~]*:(?:where|is)${NAMES}[^\s>+~]*)\s*$`);
+const NO_ENABLED_FIELD = new RegExp(String.raw`:not\(\s*:has\(\s*:enabled(?:\s*\)|:(?:where|is)${NAMES}\s*\))`);
 export function onlyDisabled(selector: string): boolean {
+  let guarded = false; // whether the list entry that is being opened has the guard
+  const framed = (start: string, arg: string) => AROUND_CONTROL.test(start) && FIELD_CHILD.test(arg) && (guarded || !/\.ak-control$/.test(start));
   const end = (s: string, i: number) => { let d = 0; for (; i < s.length; i++) { if (s[i] === '(') d++; if (s[i] === ')' && --d === 0) break; } return i; };
   const open = (s: string): string[] => { const m = /:(not|is|where|has)\(/.exec(s); if (!m) return [s]; const from = m.index + m[0].length, to = end(s, from - 1), rest = s.slice(to + 1), start = s.slice(0, m.index);
     const subject = (r: string): boolean => /\([^()]*\)/.test(r) ? subject(r.replace(/\([^()]*\)/g, '')) : !/[\s>+~]/.test(r); // nothing follows: the rule paints the element that has the :has()
-    if (m[1] === 'has' && !(AROUND_CONTROL.test(start.replaceAll(SEAM, '')) && /^\s*>/.test(s.slice(from, to)) && subject(rest))) return open(start + rest);
+    if (m[1] === 'has' && !(framed(start.replaceAll(SEAM, ''), s.slice(from, to)) && subject(rest))) return open(start + rest);
     return m[1] === 'not' ? open(start + rest) : splitComma(s.slice(from, to)).flatMap((x) => open(`${start}${SEAM}${x.trim()}${SEAM}${rest}`)); };
-  return splitComma(selector).flatMap(open).every((x) => /:disabled(?![\w-])|\[disabled\]|\[data-disabled\]|\[aria-disabled=["']?true["']?\]/.test(x.split(/\s*[+~](?!=)\s*/).at(-1)!));
+  return splitComma(selector).flatMap((entry) => { guarded = NO_ENABLED_FIELD.test(entry); return open(entry); }).every((x) => /:disabled(?![\w-])|\[disabled\]|\[data-disabled\]|\[aria-disabled=["']?true["']?\]/.test(x.split(/\s*[+~](?!=)\s*/).at(-1)!));
 }
 export function cssPairProblems(css: string, prims: Prims = PRIMS, tag = '', comp: Record<string, readonly unknown[]> = COMP): string[] {
   type Alt = { name: string; rule: number }; // rule = the rule that gives a local variable this value, -1 = named in the declaration itself
@@ -304,6 +311,9 @@ export function focusRulesDraw(rules: FocusRule[], one: string, ok: (body: strin
 }
 // Fixed artboards that may use ak-lint: fixed-canvas, each a hand-written foundation card; the marker anywhere else fails (1.0.1)
 export const FIXED_CANVAS_FILES = ['components/Cover/preview.html'];
+// :dir() with no element of its own, followed by a space (":dir(rtl) .x"), matches every ancestor, so also the page around an island of the other
+// direction. On a component (".ak-grid:dir(rtl) td") or on the parent alone (":dir(rtl) > .x") it asks what it means
+const BARE_DIR = /(?:^|[\s(,>+~])(?:\*|html|:root)?(?::(?:is|where)\()?:dir\((?:rtl|ltr)\)\)*\s+(?![\s>+~])\S/;
 const RTL_SEL = /\[dir=["']?rtl["']?\]|:dir\(rtl\)/;
 const noDir = (sel: string) => sel.replace(/(?:html|:root)?\[dir=["']?(?:rtl|ltr)["']?\]\s+(?=[.:#[a-z*])/g, '').replace(/\[dir=["']?(?:rtl|ltr)["']?\]|:dir\((?:rtl|ltr)\)/g, '').replace(/\s+/g, ' ').trim();
 // A twin's offset must be provably the negation (1.0.1): the same product with the opposite sign ("12%" and "-12%", "var(--x)" and "calc(var(--x) * -1)",
@@ -443,10 +453,10 @@ export function lintCss(file: string, css: string) {
     for (const u of users) for (const sel of u.sels) if (!rtlAnimations.some((v) => plays(v.value, `${name}-rtl`) && v.ctx.every((c) => u.ctx.includes(c)) && v.sels.some((q) => noDir(q) === noDir(sel) || (v.noted && bare(noDir(q)) === noDir(sel)))))
       fails.push(`${file}:${k.line} @keyframes ${name}-rtl is not used by an RTL rule for ${sel} (the same selector with :dir(rtl); a twin with an extra :not() needs an ak-lint: rtl-keyframes comment with the reason)`);
   }
-  // 1.0.1 (TA2-2): a [dir] attribute on an ancestor also matches an island of the other direction inside it; the system's own CSS uses :dir() on the element.
+  // A direction on an ancestor, as [dir] or as :dir(), also matches an island of the other direction inside it; the system's own CSS asks the element itself.
   // A rule that needs the ancestor carries a comment ak-lint: dir-ancestor with the reason, inside its braces.
   if (/^(source\/|components\/bundle|tokens)/.test(file)) { const noted = css.replace(/\/\*[\s\S]*?\*\//g, (c) => /ak-lint:\s*dir-ancestor\s+[^*]*[A-Za-z]{3,}/.test(c) ? '\u0001' + blank(c.slice(1)) : blank(c));
-    for (const m of noted.matchAll(/([^{};]+)\{(?=([^{}]*))/g)) { const sel = splitComma(m[1]).map((x) => x.trim()).find((x) => /\[dir\b[^\]]*\][^\s>+~]*[\s>+~]+\S/.test(x)); if (sel && !m[2].includes('\u0001')) fails.push(`${file}:${noted.slice(0, m.index! + m[1].length).split('\n').length} [dir] on an ancestor in "${sel}" (use :dir(rtl) on the element, or an ak-lint: dir-ancestor comment with the reason)`); } }
+    for (const m of noted.matchAll(/([^{};]+)\{(?=([^{}]*))/g)) { const sel = splitComma(m[1]).map((x) => x.trim()).find((x) => /\[dir\b[^\]]*\][^\s>+~]*[\s>+~]+\S/.test(x) || BARE_DIR.test(x)); if (sel && !m[2].includes('\u0001')) fails.push(`${file}:${noted.slice(0, m.index! + m[1].length).split('\n').length} a direction asked of an ancestor in "${sel}" (use :dir(rtl) on the element, or an ak-lint: dir-ancestor comment with the reason)`); } }
   for (const m of css.matchAll(PHYS_COMMENT)) if (!boundPhys.has(m.index!)) fails.push(`${file}:${css.slice(0, m.index).split('\n').length} ak-lint: physical comment does not directly follow a declaration on the same line`);
   return fails;
 }

@@ -3,7 +3,7 @@
   border: var(--border-width-default) solid var(--color-border-overlay); border-radius: var(--radius-card); box-shadow: var(--elevation-overlay); }
 .ak-popover > * { margin: 0; }
 .ak-popover__head > * { margin: 0; }
-.ak-popover__head > :first-child { min-inline-size: 0; overflow-wrap: anywhere; } /* round 1 (D-10, DD-02): a long title wraps instead of pushing the close button out */
+.ak-popover__head > :first-child { min-inline-size: 0; overflow-wrap: anywhere; } /* a long title wraps instead of pushing the close button out */
 .ak-popover__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-popover__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }

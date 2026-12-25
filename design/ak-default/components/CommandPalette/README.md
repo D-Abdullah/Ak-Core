@@ -28,7 +28,7 @@ Keyboard-first launcher for pages, actions and records (Admin).
 
 **Accessibility** — Role: dialog + combobox + listbox Keyboard: Ctrl/⌘ K opens; Up/Down move; Enter runs; Escape closes and returns focus. Screen reader: Result count announced; group names read with options.
 
-**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).
+**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped.
 
 **Do:** Respect permissions: never list actions the user cannot run.  
 **Don't:** Overriding browser shortcuts other than Ctrl/⌘ K.

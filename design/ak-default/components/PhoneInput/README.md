@@ -29,7 +29,7 @@ Country picker + national number. Default country from the product locale; store
 
 **Accessibility** — Role: button (listbox popup) + textbox Keyboard: Country list: as Combobox. Screen reader: Country and code announced on the button.
 
-**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped (D-10 round-4 review fixes, DD4-06).
+**Forced colours** — The active option (the aria-activedescendant target, marked data-active) is a dashed Highlight outline inside the option, so it stays visible when background and shadow are dropped.
 
 **Do:** Accept spaces, dashes, leading 0 and pasted +codes; normalise before validating.  
 **Don't:** Flag images as the only country cue.

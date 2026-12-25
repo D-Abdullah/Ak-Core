@@ -17,7 +17,7 @@
 .ak-accordion summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-md); min-block-size: var(--density-row-height); padding-block: var(--space-inset-sm); cursor: pointer; list-style: none; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 .ak-accordion summary::-webkit-details-marker { display: none; }
 .ak-accordion summary > .ak-icon { flex: none; color: var(--color-text-secondary); }
-@media (prefers-reduced-motion: no-preference) { .ak-accordion summary > .ak-icon { transition: transform var(--motion-duration-feedback) var(--easing-standard); } } /* D-10 round-3 review fixes: rotation is motion */
+@media (prefers-reduced-motion: no-preference) { .ak-accordion summary > .ak-icon { transition: transform var(--motion-duration-feedback) var(--easing-standard); } } /* rotation is motion */
 .ak-accordion details[open] > summary > .ak-icon { transform: rotate(180deg); }
 .ak-accordion summary:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-link); }
 .ak-accordion summary:focus-visible { border-radius: var(--radius-xs); }

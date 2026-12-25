@@ -51,4 +51,4 @@
 .pv-row--top:has(> .pv-railtip) { flex-wrap: wrap; } /* the rail keeps its 64 px (touch-target layer) and moves under the expanded sidebar on narrow screens */
 :is(.pv-row--top:has(> .pv-railtip), .pv-railtip) > .ak-sidebar { min-block-size: auto; } /* in a wrapping row a percentage height would size the row to its first line only */
 .pv-railtip > .ak-tooltip { flex: 0 1 auto; min-inline-size: 0; margin-block-start: calc(var(--space-64) + var(--space-4) + (max(var(--density-row-height), var(--ak-hit, 0px)) + var(--space-2)) * 2 + (max(var(--density-row-height), var(--ak-hit, 0px)) - var(--space-24)) / 2); }
-.pv-phones > * { inline-size: var(--size-phone); max-inline-size: 100%; } /* each phone keeps its width when phones sit side by side (round 2, D-10, DD2-12) */
+.pv-phones > * { inline-size: var(--size-phone); max-inline-size: 100%; } /* each phone keeps its width when phones sit side by side */

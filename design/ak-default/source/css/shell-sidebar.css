@@ -7,8 +7,8 @@
 .ak-sidebar[data-collapsed] .ak-navitem { justify-content: center; padding-inline: 0; }
 .ak-sidebar[data-collapsed] :is(.ak-navitem > span:not(.ak-badge), .ak-navgroup, .ak-sidebar__brand) { position: absolute; inline-size: var(--size-visually-hidden); block-size: var(--size-visually-hidden); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ak-sidebar[data-collapsed] .ak-sidebar__head { justify-content: center; padding-inline: 0; }
-/* rail (round 2, D-10, DD2-08): counts stay visible as a small badge on the icon's block-start / inline-end corner; the name shows in a Tooltip
+/* rail: counts stay visible as a small badge on the icon's block-start / inline-end corner; the name shows in a Tooltip
    placed at the rail's inline end (data-placement="inline-end") on hover and keyboard focus */
 .ak-sidebar[data-collapsed] .ak-navitem > .ak-badge { position: absolute; inset-block-start: 0; inset-inline-end: 0; margin: 0; min-inline-size: var(--space-16); block-size: var(--space-16); padding-inline: var(--space-2); box-sizing: border-box; font-size: var(--type-overline-size); line-height: var(--line-height-none); box-shadow: 0 0 0 var(--border-width-strong) var(--color-bg-surface-sunken); }
-.ak-sidebar[data-collapsed] .ak-navitem > .ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle), 0 0 0 var(--border-width-strong) var(--color-bg-surface-sunken); } /* D-10 round-4 review fixes (DD4-02): the cut-out ring keeps the badge edge (the strong border in HC), as on the tab bar */
+.ak-sidebar[data-collapsed] .ak-navitem > .ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle), 0 0 0 var(--border-width-strong) var(--color-bg-surface-sunken); } /* the cut-out ring keeps the badge edge (the strong border in HC), as on the tab bar */
 

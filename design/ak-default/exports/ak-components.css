@@ -7,9 +7,9 @@
    Breakpoints: source/components.css is a build source, not a stylesheet to load. Its media queries name breakpoint tokens as placeholders,
    {bp-NAME} (the bp-NAME value) or {bp-NAME-down} (that value minus 1px), because custom properties cannot be used in @media. source/build.ts
    writes the px values into exports/ak-components.css and components/bundle.css and fails on an unknown or unresolved placeholder or a media
-   query outside its checked grammar (round 2, D-10, Codex P2-CSS-01). */
+   query outside its checked grammar. */
 
-/* D-10 round-4 review fixes (DD4-01 class): the hidden attribute always hides, even on components that set their own display (a hidden
+/* the hidden attribute always hides, even on components that set their own display (a hidden
    .ak-field__error was shown because display: flex beat the UA rule) */
 [hidden]:not([hidden="until-found"]) { display: none !important; }
 /* 1.0.1: a closed native dialog or popover stays hidden although its component sets display (the author rule beats the UA rule). The same classes on
@@ -33,8 +33,8 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
   min-block-size: var(--density-control-height); padding-inline: var(--density-control-padding-inline);
   border: var(--border-width-control) solid transparent; border-radius: var(--radius-control);
   font-family: var(--font-text); font-size: var(--density-text-body); font-weight: var(--font-weight-medium); line-height: var(--line-height-tight); text-decoration: none;
-  cursor: pointer; white-space: normal; text-wrap: balance; max-inline-size: 100%; user-select: none; position: relative; /* round 1 (D-10, DD-02): a label wraps instead of overflowing when the button cannot fit (WCAG 1.4.10, 1.4.12) */
-  box-sizing: border-box; /* D-10 round-4 review fixes (DD4-08): the border is inside the height, so a.ak-btn and button.ak-btn are equally tall */
+  cursor: pointer; white-space: normal; text-wrap: balance; max-inline-size: 100%; user-select: none; position: relative; /* a label wraps instead of overflowing when the button cannot fit (WCAG 1.4.10, 1.4.12) */
+  box-sizing: border-box; /* the border is inside the height, so a.ak-btn and button.ak-btn are equally tall */
   transition: background-color var(--motion-duration-feedback) var(--easing-standard), border-color var(--motion-duration-feedback) var(--easing-standard), color var(--motion-duration-feedback) var(--easing-standard); }
 .ak-btn[data-variant="primary"] { background: var(--button-primary-bg); color: var(--button-primary-text); }
 .ak-btn[data-variant="primary"]:is(:hover, [data-ak-state="hover"]) { background: var(--button-primary-bg-hover); }
@@ -53,7 +53,7 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-btn[data-variant="link"]:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-link-hover); text-decoration-thickness: var(--border-width-strong); }
 .ak-btn[data-size="sm"] { --density-control-height: var(--density-control-height-compact); --density-control-padding-inline: var(--density-control-padding-inline-compact); --density-text-body: var(--density-text-body-compact); --density-icon-size: var(--density-icon-size-compact); }
 .ak-btn[data-size="lg"] { --density-control-height: var(--density-control-height-touch); --density-control-padding-inline: var(--density-control-padding-inline-touch); }
-.ak-btn[data-full] { display: flex; inline-size: 100%; box-sizing: border-box; } /* round 1 (D-10): padding and border stay inside the full width */
+.ak-btn[data-full] { display: flex; inline-size: 100%; box-sizing: border-box; } /* padding and border stay inside the full width */
 .ak-btn.ak-btn:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-text); border-color: var(--color-action-disabled-border); cursor: not-allowed; }
 .ak-btn[aria-busy="true"] { cursor: progress; }
 /* 1.0.1: the doubled class above lets the disabled colours win over every variant's hover and pressed rule */
@@ -77,7 +77,7 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-iconbtn[data-variant="secondary"] { border-color: var(--color-action-secondary-border); background: var(--color-action-secondary-bg); color: var(--color-text-primary); }
 .ak-iconbtn[aria-pressed="true"] { background: var(--color-bg-selected); color: var(--color-text-primary); border-color: var(--color-border-selected); }
 .ak-iconbtn:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-action-disabled-text); cursor: not-allowed; background: none; }
-/* D-10 round-4 review fixes (DD4-07): sizes as Button. sm = compact height and icon, lg = touch height; in a touch context the touch-target
+/* sizes as Button. sm = compact height and icon, lg = touch height; in a touch context the touch-target
    layer still grows every size to --ak-hit (44 px), and APP controls to 48 px */
 .ak-iconbtn[data-size="sm"] { --density-control-height: var(--density-control-height-compact); --density-icon-size: var(--density-icon-size-compact); }
 .ak-iconbtn[data-size="lg"] { --density-control-height: var(--density-control-height-touch); }
@@ -85,9 +85,9 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 /* ── Link ── */
 .ak-link { color: var(--color-text-link); text-decoration-line: underline; text-decoration-thickness: var(--border-width-hairline); text-underline-offset: var(--size-underline-offset); }
 .ak-link:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-link-hover); text-decoration-thickness: var(--border-width-strong); }
-.ak-link[data-standalone] { display: inline-flex; align-items: center; gap: var(--space-inline-xs); font-weight: var(--font-weight-medium); } /* D-10 round-3 review fixes (DD3-01): a hairline underline at rest, the strong one on hover (from .ak-link): colour is never the only cue */
+.ak-link[data-standalone] { display: inline-flex; align-items: center; gap: var(--space-inline-xs); font-weight: var(--font-weight-medium); } /* a hairline underline at rest, the strong one on hover (from .ak-link): colour is never the only cue */
 .ak-link[data-standalone] .ak-icon { --density-icon-size: var(--size-icon-sm); }
-.ak-link__hint { font-weight: var(--font-weight-regular); } /* D-10 round-4 review fixes (DD4-09): the visible "(opens in a new tab)" hint is part of the link name */
+.ak-link__hint { font-weight: var(--font-weight-regular); } /* the visible "(opens in a new tab)" hint is part of the link name */
 
 /* ── Form field wrapper ── */
 .ak-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); max-inline-size: var(--size-field); min-inline-size: 0; }
@@ -100,21 +100,21 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-field__counter { color: var(--color-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; }
 
 /* ── Text input, textarea, select (shared control box) ── */
-.ak-control { display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height); box-sizing: border-box; /* D-10 round-3 review fixes (DD3-09): the border is inside the control height, so fields, buttons and chips in one row line up */
+.ak-control { display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height); box-sizing: border-box; /* the border is inside the control height, so fields, buttons and chips in one row line up */
   padding-inline: var(--density-control-padding-inline); background: var(--input-bg); color: var(--input-text);
   border: var(--border-width-control) solid var(--input-border); border-radius: var(--radius-control);
   transition: border-color var(--motion-duration-feedback) var(--easing-standard); }
 .ak-control:is(:hover, [data-ak-state="hover"]) { border-color: var(--input-border-hover); }
 .ak-control:is(:focus-within, [data-ak-state="focus"]) { border-color: var(--input-border-focus); box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
 .ak-control > input, .ak-control > textarea, .ak-control > select { all: unset; flex: 1 1 var(--space-160); inline-size: 0; min-inline-size: 0; align-self: stretch; font-family: var(--font-text); font-size: var(--density-text-body); color: inherit; }
-.ak-control > select { align-items: center; } /* D-10 round-3 review fixes (DD3-03): the select's inner box centres the value when the control grows (touch layer) */
+.ak-control > select { align-items: center; } /* the select's inner box centres the value when the control grows (touch layer) */
 .ak-control > input:focus-visible, .ak-control > textarea:focus-visible, .ak-control > select:focus-visible { box-shadow: none; outline: none; }
 .ak-control ::placeholder { color: var(--input-placeholder); opacity: var(--opacity-100); }
 .ak-control > .ak-icon { color: var(--color-text-muted); }
 .ak-control__affix { color: var(--color-text-muted); font-size: var(--density-text-body); white-space: nowrap; }
 .ak-control[data-invalid] { border-color: var(--input-border-invalid); }
 .ak-control[data-readonly] { background: var(--color-bg-surface-sunken); border-color: var(--color-border-strong); }
-/* 1.0.1 (R3-N2): the native state, own or from <fieldset disabled>, looks like the marked one, here and in every rule with aria-disabled. A busy control keeps its busy look: only
+/* The native state, own or from <fieldset disabled>, looks like the marked one, here and in every rule with aria-disabled. A busy control keeps its busy look: only
    aria-disabled="true" overrides that. A control with several fields looks disabled when none of them is enabled. :where() keeps the specificity */
 .ak-control:is([data-disabled], :has(> :disabled:where(:not([aria-busy="true"])):where(input, select, textarea)):where(:not(:has(:enabled:where(input, select, textarea))))) { background: var(--color-action-disabled-bg); border-color: var(--color-action-disabled-border); color: var(--color-action-disabled-text); cursor: not-allowed; }
 .ak-control[data-multiline] { align-items: flex-start; padding-block: var(--space-inset-sm); }
@@ -125,7 +125,7 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-control[data-select] > .ak-icon { position: absolute; inset-inline-end: var(--density-control-padding-inline); pointer-events: none; }
 
 /* ── Combobox ── */
-.ak-combobox { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); max-inline-size: var(--size-field); } /* round 1 (D-10, DD-03): long chips cannot widen the field */
+.ak-combobox { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); max-inline-size: var(--size-field); } /* long chips cannot widen the field */
 .ak-listbox { margin: 0; padding: var(--space-4); list-style: none; background: var(--color-bg-overlay); border: var(--border-width-default) solid var(--color-border-overlay);
   border-radius: var(--radius-card); box-shadow: var(--elevation-overlay); min-inline-size: var(--size-popover); max-block-size: calc(var(--density-row-height) * 6); overflow: auto; }
 .ak-option { display: flex; align-items: center; gap: var(--space-inline-sm); min-block-size: var(--density-row-height); padding-inline: var(--space-inset-sm); border-radius: var(--radius-xs); cursor: pointer; color: var(--color-text-primary); }
@@ -169,7 +169,7 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
   border: var(--border-width-control) solid var(--color-border-strong); position: relative; }
 .ak-switch__thumb { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); inline-size: var(--space-16); block-size: var(--space-16); border-radius: var(--radius-full);
   background: var(--color-text-secondary); box-shadow: var(--elevation-1); }
-/* D-10 round-3 review fixes (Codex P2-04): the thumb travel and the spring are motion, so they run only without a reduced-motion preference (the spring
+/* The thumb travel and the spring are motion, so they run only without a reduced-motion preference (the spring
    duration tokens are also 0 under reduce; this keeps the component correct where a product overrides them) */
 @media (prefers-reduced-motion: no-preference) {
   .ak-switch__track { transition: background-color var(--duration-spring-snappy) var(--easing-spring-snappy); }
@@ -196,7 +196,7 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 /* 1.0.1: the ring of a scrolling body that is a tab stop is inside, because .ak-dialog, .ak-sidepanel and .ak-drawer clip it outside. An outline and not an inset shadow: scrollbar and content cover the shadow. Forced colours keep the offset */
 :is(.ak-dialog__body, .ak-sidepanel__body, .ak-drawer__body):focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
 .ak-dialog__footer { display: flex; justify-content: flex-end; gap: var(--space-inline-md); padding: var(--space-inset-md) var(--space-inset-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); background: var(--color-bg-surface); }
-@media (prefers-reduced-motion: no-preference) { .ak-dialog[open] { animation: ak-dialog-in var(--motion-duration-overlay) var(--motion-easing-enter); } } /* round 1 (D-10, P2-04): no entrance movement under reduced motion */
+@media (prefers-reduced-motion: no-preference) { .ak-dialog[open] { animation: ak-dialog-in var(--motion-duration-overlay) var(--motion-easing-enter); } } /* no entrance movement under reduced motion */
 @keyframes ak-dialog-in { from { opacity: var(--opacity-0); transform: translateY(var(--space-8)); } }
 @media (max-width: 767px) { .ak-dialog { inline-size: calc(100% - var(--space-16)); } .ak-dialog__header { padding: var(--space-inset-md) var(--space-inset-md) var(--space-stack-sm); } .ak-dialog__body { padding-inline: var(--space-inset-md); } .ak-dialog__footer { flex-direction: column-reverse; } .ak-dialog__footer > .ak-btn { inline-size: 100%; } }
 
@@ -206,13 +206,13 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
   padding-block: var(--space-inset-sm); padding-inline: var(--space-inset-md) var(--space-inset-sm); background: var(--color-bg-overlay); color: var(--color-text-primary);
   border: var(--border-width-default) solid var(--color-border-overlay); border-inline-start: var(--border-width-strong) solid var(--toast-accent);
   border-radius: var(--radius-card); box-shadow: var(--elevation-overlay); }
-@media (prefers-reduced-motion: no-preference) { .ak-toast { animation: ak-toast-in var(--motion-duration-enter) var(--motion-easing-enter); } } /* round 1 (D-10, P2-04) */
+@media (prefers-reduced-motion: no-preference) { .ak-toast { animation: ak-toast-in var(--motion-duration-enter) var(--motion-easing-enter); } }
 .ak-toast > .ak-icon { color: var(--toast-accent); margin-block-start: var(--space-8); }
 .ak-toast__body { display: grid; gap: var(--space-2); padding-block: var(--space-4); min-inline-size: 0; overflow-wrap: anywhere; }
 .ak-toast__body p { margin: 0; }
 .ak-toast__body p + p { color: var(--color-text-secondary); }
 .ak-toast__actions { display: flex; gap: var(--space-inline-xs); align-items: center; }
-@media (max-width: 479px) { .ak-toast__actions:has(> .ak-btn) { grid-column: 2 / -1; flex-wrap: wrap; } } /* round 1 (D-10, DD-02): on phones a text action moves under the message instead of squeezing it */
+@media (max-width: 479px) { .ak-toast__actions:has(> .ak-btn) { grid-column: 2 / -1; flex-wrap: wrap; } } /* on phones a text action moves under the message instead of squeezing it */
 .ak-toast[data-tone="success"] { --toast-accent: var(--color-feedback-success-icon); }
 .ak-toast[data-tone="warning"] { --toast-accent: var(--color-feedback-warning-icon); }
 .ak-toast[data-tone="danger"] { --toast-accent: var(--color-feedback-danger-icon); }
@@ -245,10 +245,10 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-badge { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--space-20); block-size: var(--space-20); padding-inline: var(--space-4);
   border-radius: var(--radius-pill); background: var(--color-bg-active); color: var(--color-text-primary); font-family: var(--font-text); font-variant-numeric: tabular-nums; }
 .ak-badge[data-tone="accent"] { background: var(--color-action-primary-bg); color: var(--color-text-on-accent); }
-.ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle); } /* D-10 round-3 review fixes (DD3-07): border-subtle equals the fill in light and dark and is the strong border in HC, where the fill equals the surface */
+.ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle); } /* border-subtle equals the fill in light and dark and is the strong border in HC, where the fill equals the surface */
 .ak-status { display: inline-flex; align-items: center; gap: var(--space-inline-xs); padding: var(--space-2) var(--space-inset-sm); border-radius: var(--radius-pill);
   border: var(--border-width-hairline) solid var(--status-border); background: var(--status-bg); color: var(--status-text); white-space: nowrap;
-  --status-bg: var(--color-bg-surface-sunken); --status-border: var(--color-border-default); --status-text: var(--color-text-secondary); --status-icon: var(--color-text-muted); } /* round 2 (D-10, DD2-04): no tone (or data-tone="neutral") = the neutral pill, never plain text */
+  --status-bg: var(--color-bg-surface-sunken); --status-border: var(--color-border-default); --status-text: var(--color-text-secondary); --status-icon: var(--color-text-muted); } /* no tone (or data-tone="neutral") = the neutral pill, never plain text */
 .ak-status::before { content: ""; inline-size: var(--space-8); block-size: var(--space-8); border-radius: var(--radius-full); background: var(--status-icon); flex: none; }
 .ak-status > .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--status-icon); }
 .ak-status:has(> .ak-icon)::before { display: none; }
@@ -280,7 +280,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-skeleton { display: block; block-size: var(--space-12); border-radius: var(--radius-xs); background: var(--color-skeleton); }
 @media (prefers-reduced-motion: no-preference) { .ak-skeleton { animation: ak-pulse calc(var(--duration-loop) * 2) var(--easing-standard) infinite alternate; } }
 @keyframes ak-pulse { to { opacity: var(--opacity-skeleton); } }
-@media (forced-colors: active) { .ak-skeleton { forced-color-adjust: none; background: GrayText; } } /* round 2 (D-10, DD2-07): system backgrounds are dropped, so the placeholder keeps its shape in GrayText */
+@media (forced-colors: active) { .ak-skeleton { forced-color-adjust: none; background: GrayText; } } /* system backgrounds are dropped, so the placeholder keeps its shape in GrayText */
 
 /* ── Empty state (used inside tables, lists, pages) ── */
 .ak-empty { display: grid; justify-items: center; gap: var(--space-stack-sm); max-inline-size: var(--size-field); margin-inline: auto; text-align: center; }
@@ -337,7 +337,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-reqs > li[data-met] > .ak-icon { color: var(--color-feedback-success-icon); }
 
 /* ── Number stepper ── */
-.ak-numstep { display: inline-flex; align-items: stretch; padding: 0; overflow: clip; overflow-clip-margin: border-box; inline-size: auto; max-inline-size: 100%; } /* D-10 round-3 review fixes: clipped at the border edge, so the buttons' hit area spans the full control height */
+.ak-numstep { display: inline-flex; align-items: stretch; padding: 0; overflow: clip; overflow-clip-margin: border-box; inline-size: auto; max-inline-size: 100%; } /* clipped at the border edge, so the buttons' hit area spans the full control height */
 .ak-numstep > input { text-align: center; font-variant-numeric: tabular-nums; inline-size: calc(var(--space-40) + var(--space-16)); flex: 0 1 auto; } /* 1.0.1: in a narrow place the number gives way, not the buttons */
 .ak-numstep > button { all: unset; display: grid; place-items: center; flex: none; inline-size: var(--density-control-height); color: var(--color-text-primary); cursor: pointer; }
 .ak-numstep > button:first-child { border-inline-end: var(--border-width-hairline) solid var(--color-border-default); }
@@ -355,7 +355,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-phone__country .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-text-muted); }
 .ak-phone__code { font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
 .ak-phone > input { direction: ltr; text-align: start; }
-/* D-10 round-4 review fixes (DD4-10): a value that is always LTR (number, amount, email, phone, code) keeps its LTR order, but in an RTL form it
+/* a value that is always LTR (number, amount, email, phone, code) keeps its LTR order, but in an RTL form it
    sits on the same edge as every other field value and its label (the inline end of the LTR value is the right edge) */
 .ak-control:dir(rtl) > :is(input, textarea)[dir="ltr"], .ak-phone:dir(rtl) > input { text-align: end; }
 
@@ -374,7 +374,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
   background: var(--color-bg-surface); color: var(--color-text-secondary); font-family: var(--font-mono); font-size: var(--font-size-caption); line-height: var(--line-height-none); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
 
 /* ── Segmented control (radiogroup) ── */
-/* D-10 round-4 review fixes (DD4-05): the control is exactly as tall as the controls beside it (max(control height, --ak-hit)). Its edge is an
+/* the control is exactly as tall as the controls beside it (max(control height, --ak-hit)). Its edge is an
    inset shadow (no layout), and its padding is 2 px without a touch context and 0 in one, so a segment is the full control height minus the
    padding and still at least --ak-hit (44 px) where touch targets apply. Rings and the selected outline are drawn inside the segment. */
 .ak-segmented { --ak-seg-pad: max(0px, calc(var(--space-2) - var(--ak-hit, 0px))); justify-self: start; display: inline-flex; box-sizing: border-box; max-inline-size: 100%; overflow-x: auto; padding: var(--ak-seg-pad); gap: var(--space-2); border-radius: var(--radius-control); background: var(--color-bg-surface-sunken); border: 0; box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle); margin: 0; min-inline-size: 0; }
@@ -421,19 +421,19 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-step[data-state="error"] { border-block-start-color: var(--color-feedback-danger-icon); }
 .ak-step[data-state="error"] .ak-step__label > .ak-icon { color: var(--color-feedback-danger-icon); }
 .ak-step[data-state="upcoming"] .ak-step__label { color: var(--color-text-secondary); font-weight: var(--font-weight-regular); }
-@media (max-width: 767px) { .ak-steps .ak-step:not([aria-current="step"]) .ak-step__label > span, .ak-steps .ak-step:not([aria-current="step"]) .ak-step__meta { display: none; } .ak-steps .ak-step[aria-current="step"] { flex: 4 1 0; } } /* round 1 (D-10, DD-02): on phones the current step takes the room its label needs */
+@media (max-width: 767px) { .ak-steps .ak-step:not([aria-current="step"]) .ak-step__label > span, .ak-steps .ak-step:not([aria-current="step"]) .ak-step__meta { display: none; } .ak-steps .ak-step[aria-current="step"] { flex: 4 1 0; } } /* on phones the current step takes the room its label needs */
 
 /* ── Top navigation (Web) ── */
 .ak-topnav { display: flex; align-items: center; gap: var(--space-inline-xl); min-block-size: var(--space-64); padding-inline: var(--space-inset-lg); background: var(--color-bg-surface);
   border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); color: var(--color-text-primary); position: relative; }
 .ak-topnav__brand { font-family: var(--font-display); font-size: var(--font-size-heading-sm); font-weight: var(--font-weight-semibold); color: inherit; text-decoration: none; white-space: nowrap; }
 .ak-topnav__list { display: flex; align-items: center; gap: var(--space-inline-md); margin: 0; padding: 0; list-style: none; }
-.ak-topnav__link { display: inline-flex; align-items: center; box-sizing: border-box; /* D-10 round-4 review fixes (DD4-04/DD4-08 class): a link and a button are equally tall */ gap: var(--space-4); min-block-size: var(--density-control-height); padding-inline: var(--space-4); background: none; border: 0;
+.ak-topnav__link { display: inline-flex; align-items: center; box-sizing: border-box; /* a link and a button are equally tall */ gap: var(--space-4); min-block-size: var(--density-control-height); padding-inline: var(--space-4); background: none; border: 0;
   border-block-end: var(--border-width-strong) solid transparent; color: var(--color-text-secondary); font: inherit; font-weight: var(--font-weight-medium); text-decoration: none; cursor: pointer; }
 .ak-topnav__link:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-primary); }
 .ak-topnav__link[aria-current="page"] { color: var(--color-text-primary); border-block-end-color: var(--color-border-selected); }
 .ak-topnav__link[aria-expanded] > .ak-icon { --density-icon-size: var(--size-icon-sm); }
-@media (prefers-reduced-motion: no-preference) { .ak-topnav__link[aria-expanded] > .ak-icon { transition: transform var(--motion-duration-feedback) var(--easing-standard); } } /* round 1 (D-10, DD-06) */
+@media (prefers-reduced-motion: no-preference) { .ak-topnav__link[aria-expanded] > .ak-icon { transition: transform var(--motion-duration-feedback) var(--easing-standard); } }
 .ak-topnav__link[aria-expanded="true"] { color: var(--color-text-primary); }
 .ak-topnav__link[aria-expanded="true"] > .ak-icon { transform: rotate(180deg); }
 .ak-topnav__actions { display: flex; align-items: center; gap: var(--space-inline-sm); margin-inline-start: auto; }
@@ -481,10 +481,10 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-sidebar[data-collapsed] .ak-navitem { justify-content: center; padding-inline: 0; }
 .ak-sidebar[data-collapsed] :is(.ak-navitem > span:not(.ak-badge), .ak-navgroup, .ak-sidebar__brand) { position: absolute; inline-size: var(--size-visually-hidden); block-size: var(--size-visually-hidden); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ak-sidebar[data-collapsed] .ak-sidebar__head { justify-content: center; padding-inline: 0; }
-/* rail (round 2, D-10, DD2-08): counts stay visible as a small badge on the icon's block-start / inline-end corner; the name shows in a Tooltip
+/* rail: counts stay visible as a small badge on the icon's block-start / inline-end corner; the name shows in a Tooltip
    placed at the rail's inline end (data-placement="inline-end") on hover and keyboard focus */
 .ak-sidebar[data-collapsed] .ak-navitem > .ak-badge { position: absolute; inset-block-start: 0; inset-inline-end: 0; margin: 0; min-inline-size: var(--space-16); block-size: var(--space-16); padding-inline: var(--space-2); box-sizing: border-box; font-size: var(--type-overline-size); line-height: var(--line-height-none); box-shadow: 0 0 0 var(--border-width-strong) var(--color-bg-surface-sunken); }
-.ak-sidebar[data-collapsed] .ak-navitem > .ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle), 0 0 0 var(--border-width-strong) var(--color-bg-surface-sunken); } /* D-10 round-4 review fixes (DD4-02): the cut-out ring keeps the badge edge (the strong border in HC), as on the tab bar */
+.ak-sidebar[data-collapsed] .ak-navitem > .ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle), 0 0 0 var(--border-width-strong) var(--color-bg-surface-sunken); } /* the cut-out ring keeps the badge edge (the strong border in HC), as on the tab bar */
 
 /* ── Command palette ── */
 .ak-palette { inline-size: min(100% - var(--space-32), var(--size-palette)); padding: 0; display: flex; flex-direction: column; max-block-size: min(100% - var(--space-64), calc(var(--size-dialog-lg) - var(--space-80)));
@@ -516,12 +516,12 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 /* ── Chip (filter / selection token) ── */
 .ak-chip { display: inline-flex; align-items: center; gap: var(--space-4); min-block-size: var(--space-24); padding-inline: var(--space-8) var(--space-4); border-radius: var(--radius-pill);
   background: var(--color-bg-active); color: var(--color-text-primary); font-family: var(--font-text); white-space: nowrap; max-inline-size: 100%; }
-.ak-chip { min-inline-size: 0; } /* round 1 (D-10, DD-01/DD-03): a flex item that may shrink below its text, so long values truncate and the remove button stays on screen */
+.ak-chip { min-inline-size: 0; } /* a flex item that may shrink below its text, so long values truncate and the remove button stays on screen */
 .ak-chip > span { min-inline-size: 0; overflow-x: clip; overflow-y: visible; white-space: nowrap; text-overflow: ellipsis; }
-.ak-chip > button { all: unset; position: relative; flex: none; display: inline-grid; place-items: center; inline-size: var(--size-target-pointer); block-size: var(--size-target-pointer); border-radius: var(--radius-full); color: var(--color-text-secondary); cursor: pointer; } /* round 1 (D-10, P2-05): 24 px pointer target */
-/* touch density (round 2, D-10, DD2-02): the chip is as tall as the touch target and the remove button fills its end, so the 44 px hit area stays
+.ak-chip > button { all: unset; position: relative; flex: none; display: inline-grid; place-items: center; inline-size: var(--size-target-pointer); block-size: var(--size-target-pointer); border-radius: var(--radius-full); color: var(--color-text-secondary); cursor: pointer; } /* 24 px pointer target */
+/* touch density: the chip is as tall as the touch target and the remove button fills its end, so the 44 px hit area stays
    inside the chip and cannot overlap a neighbour (0.15.0 grew it with an ::after that overlapped wrapped rows and the next button) */
-/* D-10 round-3 review fixes (DD3-04): one rule for every touch context (touch density, APP, coarse pointer, mobile Web) through --ak-hit (touch-target layer) */
+/* one rule for every touch context (touch density, APP, coarse pointer, mobile Web) through --ak-hit (touch-target layer) */
 .ak-chip { min-block-size: max(var(--space-24), var(--ak-hit, 0px)); }
 .ak-chip > button { inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
 .ak-chip > button .ak-icon { --density-icon-size: var(--size-icon-sm); }
@@ -536,7 +536,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-listbox__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-inline-sm); padding: var(--space-4) var(--space-inset-sm) var(--space-2); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); margin-block-start: var(--space-4); color: var(--color-text-secondary); }
 
 /* ── Slider ── */
-/* D-10 round-3 review fixes (DD3-02): the thumb's box is its hit area, at least --ak-hit (44 or 48 px) in touch contexts and 24 px with a fine pointer (1.0.1); the 20 px disc is drawn inside a
+/* the thumb's box is its hit area, at least --ak-hit (44 or 48 px) in touch contexts and 24 px with a fine pointer; the 20 px disc is drawn inside a
    transparent border, so the visible size does not change. A single slider takes pointer events on the whole track (a tap jumps there and
    drags); a range slider's inputs overlap, so only their thumbs take pointer events and a track tap moves the nearer thumb (component script). */
 .ak-slider { --ak-slider-from: 0%; --ak-slider-to: 50%; --ak-slider-thumb-box: max(var(--size-slider-thumb), var(--size-target-pointer), var(--ak-hit, 0px)); --ak-slider-thumb-pad: calc((var(--ak-slider-thumb-box) - var(--size-slider-thumb)) / 2); display: grid; gap: var(--space-stack-xs); max-inline-size: var(--size-field); }
@@ -547,7 +547,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-slider input[type="range"]::-webkit-slider-runnable-track { block-size: var(--size-slider-track); border-radius: var(--radius-pill); background: transparent; }
 .ak-slider input[type="range"]::-moz-range-track { block-size: var(--size-slider-track); background: transparent; }
 .ak-slider__track > input[type="range"]:only-of-type { pointer-events: auto; cursor: pointer; }
-/* D-10 round-4 review fixes (DD4-03): a range track takes horizontal drags itself (vertical panning stays with the page); when the two thumbs
+/* a range track takes horizontal drags itself (vertical panning stays with the page); when the two thumbs
    meet, neither thumb takes pointer events and the track chooses the thumb from the first movement (component script) */
 .ak-slider__track:has(> input[type="range"] + input[type="range"]) { touch-action: pan-y; }
 .ak-slider[data-ak-thumbs-met] input[type="range"]::-webkit-slider-thumb { pointer-events: none; }
@@ -593,7 +593,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-presets button:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-presets button[aria-pressed="true"] { background: var(--color-bg-selected); font-weight: var(--font-weight-semibold); }
 .ak-rangepop { display: flex; gap: var(--space-inline-md); }
-.ak-rangepop > .pv-stack, .ak-rangepop > :last-child { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); } /* round 1 (D-10, DD-02): the calendar fits its column with text spacing */
+.ak-rangepop > .pv-stack, .ak-rangepop > :last-child { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); } /* the calendar fits its column with text spacing */
 .ak-rangepop > .ak-presets { padding-inline-end: var(--space-inline-md); border-inline-end: var(--border-width-hairline) solid var(--color-border-subtle); }
 .ak-rangefields { display: flex; align-items: center; gap: var(--space-inline-sm); }
 .ak-rangefields > .ak-control { flex: 1; min-inline-size: 0; }
@@ -613,7 +613,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .ak-card:has(.ak-card__link):is(:hover, [data-ak-state="hover"]) { border-color: var(--color-border-strong); box-shadow: var(--elevation-raised); }
 .ak-card:has(.ak-card__link:is(:focus-visible, [data-ak-state="focus"])) { box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
-.ak-card__link:is(:focus-visible, [data-ak-state="focus"]) { outline: none; box-shadow: none; } /* round 2 (D-10, DD2-03): the ring is drawn on the card in every case (demo, real focus, forced colours) */
+.ak-card__link:is(:focus-visible, [data-ak-state="focus"]) { outline: none; box-shadow: none; } /* the ring is drawn on the card in every case (demo, real focus, forced colours) */
 .ak-card[aria-selected="true"], .ak-card:has(> .ak-card__select input:checked) { border-color: var(--color-border-selected); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-selected); background: var(--color-bg-selected); }
 .ak-card:has(> .ak-card__select) { padding-inline-end: calc(var(--space-inset-md) + var(--size-mark) + var(--space-8)); }
 .ak-card__select { position: absolute; inset-block-start: var(--space-inset-sm); inset-inline-end: var(--space-inset-sm); }
@@ -624,7 +624,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-list__item { display: flex; align-items: center; gap: var(--space-inline-md); min-block-size: var(--density-row-height); padding: var(--space-inset-sm) var(--density-inset); }
 .ak-list__item + .ak-list__item { border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
 .ak-list__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); flex: 1; min-inline-size: 0; }
-.ak-list__text > * { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; } /* round 1 (D-10, DD-01/DD-11): list text wraps; nothing is cut off */
+.ak-list__text > * { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; } /* list text wraps; nothing is cut off */
 .ak-list__text > :last-child:not(:first-child) { color: var(--color-text-secondary); }
 .ak-list__meta { color: var(--color-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ak-list__item:has(> a.ak-list__text):is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
@@ -657,14 +657,14 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   border: var(--border-width-default) solid var(--color-border-overlay); border-radius: var(--radius-card); box-shadow: var(--elevation-overlay); }
 .ak-popover > * { margin: 0; }
 .ak-popover__head > * { margin: 0; }
-.ak-popover__head > :first-child { min-inline-size: 0; overflow-wrap: anywhere; } /* round 1 (D-10, DD-02): a long title wraps instead of pushing the close button out */
+.ak-popover__head > :first-child { min-inline-size: 0; overflow-wrap: anywhere; } /* a long title wraps instead of pushing the close button out */
 .ak-popover__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-popover__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }
 
 /* ── Filters ── */
 .ak-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
-.ak-filterbar__chips { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); align-items: center; min-inline-size: 0; } /* round 1 (D-10, DD-03) */
+.ak-filterbar__chips { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); align-items: center; min-inline-size: 0; }
 .ak-filterpanel { inline-size: min(var(--size-popover), 100%); }
 .ak-filterpanel .ak-fieldset { gap: var(--space-2); }
 
@@ -721,7 +721,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-accordion summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-md); min-block-size: var(--density-row-height); padding-block: var(--space-inset-sm); cursor: pointer; list-style: none; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 .ak-accordion summary::-webkit-details-marker { display: none; }
 .ak-accordion summary > .ak-icon { flex: none; color: var(--color-text-secondary); }
-@media (prefers-reduced-motion: no-preference) { .ak-accordion summary > .ak-icon { transition: transform var(--motion-duration-feedback) var(--easing-standard); } } /* D-10 round-3 review fixes: rotation is motion */
+@media (prefers-reduced-motion: no-preference) { .ak-accordion summary > .ak-icon { transition: transform var(--motion-duration-feedback) var(--easing-standard); } } /* rotation is motion */
 .ak-accordion details[open] > summary > .ak-icon { transform: rotate(180deg); }
 .ak-accordion summary:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-link); }
 .ak-accordion summary:focus-visible { border-radius: var(--radius-xs); }
@@ -746,9 +746,9 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-kpi { display: grid; gap: var(--space-stack-xs); align-content: start; padding: var(--space-inset-md); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); min-inline-size: 0; }
 .ak-kpi > * { margin: 0; }
 .ak-kpi__label { color: var(--color-text-secondary); }
-.ak-kpi { grid-template-columns: minmax(0, 1fr); } .ak-kpi > * { min-inline-size: 0; } /* round 1 (D-10, DD-02) */
+.ak-kpi { grid-template-columns: minmax(0, 1fr); } .ak-kpi > * { min-inline-size: 0; }
 @media (max-width: 479px) { .ak-kpi:has(> .ak-kpi__value[data-signature]) { grid-column: 1 / -1; } } /* a hero figure takes the full row on phones instead of overflowing a half-width card */
-.ak-kpi__value { font-variant-numeric: tabular-nums lining-nums; color: var(--color-text-primary); text-wrap: balance; overflow-wrap: anywhere; } /* round 1 (D-10, DD-02): a figure that cannot fit (user text spacing, narrow card) breaks instead of overflowing; the phone KPI strip keeps whole numbers (below) */
+.ak-kpi__value { font-variant-numeric: tabular-nums lining-nums; color: var(--color-text-primary); text-wrap: balance; overflow-wrap: anywhere; } /* a figure that cannot fit (user text spacing, narrow card) breaks instead of overflowing; the phone KPI strip keeps whole numbers (below) */
 .ak-kpi__value[data-signature] { color: var(--signature-numeral-text); }
 .ak-kpi__delta { display: inline-flex; flex-wrap: wrap; /* 1.0.1 (K06-A-18): a narrow tile breaks between change and comparison, not inside both */ align-items: center; gap: var(--space-4); color: var(--color-text-secondary); }
 .ak-kpi__delta > .ak-icon { --density-icon-size: var(--size-icon-sm); }
@@ -817,7 +817,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-inline-sm) var(--space-inline-md); align-items: start; padding: var(--space-inset-sm) var(--space-inset-md);
   background: var(--tone-bg); color: var(--color-text-primary); border: var(--border-width-hairline) solid var(--tone-border); border-inline-start: var(--border-width-strong) solid var(--tone-icon); border-radius: var(--radius-card); }
 .ak-alert > .ak-icon { color: var(--tone-icon); margin-block-start: var(--space-2); }
-.ak-alert__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-inline-size: 0; overflow-wrap: anywhere; } /* round 1 (D-10, DD-02) */
+.ak-alert__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-inline-size: 0; overflow-wrap: anywhere; }
 .ak-alert__body > * { margin: 0; }
 .ak-alert__body > p { color: var(--color-text-secondary); }
 .ak-alert__actions { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); margin-block-start: var(--space-4); }
@@ -857,7 +857,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-progress progress:not([value])::-webkit-progress-bar { background: transparent; }
 @media (prefers-reduced-motion: no-preference) { .ak-progress progress:not([value]) { animation: ak-indeterminate calc(var(--duration-loop) * 2) linear infinite; } }
 @keyframes ak-indeterminate { from { background-position: 100% 0; /* ak-lint: physical the sweep is mirrored by the :dir(rtl) animation-direction rule below */ } to { background-position: -100% 0; /* ak-lint: physical mirrored by the :dir(rtl) rule below */ } }
-.ak-progress progress:not([value]):dir(rtl) { animation-direction: reverse; } /* round 1 (D-10, DT-05): the sweep follows the reading direction */
+.ak-progress progress:not([value]):dir(rtl) { animation-direction: reverse; } /* the sweep follows the reading direction */
 .ak-progress[data-tone="danger"] progress::-webkit-progress-value { background: var(--color-feedback-danger-icon); }
 .ak-progress[data-tone="danger"] progress::-moz-progress-bar { background: var(--color-feedback-danger-icon); }
 .ak-ring { --ak-ring-value: 0; inline-size: var(--size-avatar-md); block-size: var(--size-avatar-md); border-radius: var(--radius-full); display: inline-grid; place-items: center;
@@ -882,7 +882,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-state__art > .ak-icon { --density-icon-size: var(--size-icon-xl); }
 .ak-state[data-tone="danger"] .ak-state__art { background: var(--color-feedback-danger-bg); color: var(--color-feedback-danger-icon); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-feedback-danger-border); }
 .ak-state[data-tone="warning"] .ak-state__art { background: var(--color-feedback-warning-bg); color: var(--color-feedback-warning-icon); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-feedback-warning-border); }
-.ak-state[data-tone="success"] .ak-state__art { background: var(--color-feedback-success-bg); color: var(--color-feedback-success-icon); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-feedback-success-border); } /* content round 2 (DDC-06): submitted / confirmation state */
+.ak-state[data-tone="success"] .ak-state__art { background: var(--color-feedback-success-bg); color: var(--color-feedback-success-icon); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-feedback-success-border); } /* submitted / confirmation state */
 .ak-state > p { color: var(--color-text-secondary); max-inline-size: var(--container-prose); }
 .ak-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-inline-sm); margin-block-start: var(--space-stack-xs); }
 .ak-state__ref { color: var(--color-text-muted); }
@@ -898,7 +898,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-file { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-4) var(--space-inline-sm); align-items: center; padding: var(--space-inset-sm); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-control); background: var(--color-bg-surface); }
 .ak-file > .ak-icon { color: var(--color-text-secondary); }
 .ak-file__name { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-inline-size: 0; }
-.ak-file__name > * { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; } /* round 1 (D-10, DD-01): file names wrap at every width, so the whole name (and its extension) stays visible */
+.ak-file__name > * { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; } /* file names wrap at every width, so the whole name (and its extension) stays visible */
 .ak-file__name > :last-child { color: var(--color-text-muted); }
 .ak-file > .ak-progress, .ak-file > .ak-inline { grid-column: 2 / -1; }
 .ak-file[data-state="error"] { border-color: var(--color-feedback-danger-border); }
@@ -955,7 +955,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: no-preference) { .ak-typing > i { animation: ak-pulse var(--duration-loop) var(--easing-standard) infinite alternate; } .ak-typing > i:nth-child(2) { animation-delay: var(--motion-stagger); } .ak-typing > i:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 2); } }
 .ak-chat__composer { display: grid; gap: var(--space-stack-xs); padding: 0 var(--space-inset-md) var(--space-inset-md); }
 .ak-chat__composer > .ak-control { align-items: flex-end; padding-block: var(--space-4); padding-inline-end: var(--space-4); }
-.ak-chat__composer > .ak-control > textarea { box-sizing: border-box; min-block-size: max(calc(var(--space-24) + var(--space-16)), var(--ak-hit, 0px)); padding-block: var(--space-8); resize: none; } /* D-10 round-3 review fixes: the message box is a 44 px target in touch contexts */
+.ak-chat__composer > .ak-control > textarea { box-sizing: border-box; min-block-size: max(calc(var(--space-24) + var(--space-16)), var(--ak-hit, 0px)); padding-block: var(--space-8); resize: none; } /* the message box is a 44 px target in touch contexts */
 .ak-chat__note { color: var(--color-text-muted); margin: 0; }
 .ak-chat__suggest { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); }
 .ak-chat__suggest > button { all: unset; padding: var(--space-4) var(--space-inset-sm); border-radius: var(--radius-pill); border: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); cursor: pointer; }
@@ -1132,8 +1132,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* ── Scaffold with safe areas ── */
 .ak-scaffold { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-block-size: 100%; background: var(--color-bg-canvas); color: var(--color-text-primary);
   padding-block-start: env(safe-area-inset-top); position: relative; overflow: hidden;
-  padding-left: env(safe-area-inset-left); /* ak-lint: physical safe-area insets are physical screen edges; inline-start is the right edge in RTL (D-10 round-3 review fixes, DT3-01) */
-  padding-right: env(safe-area-inset-right); /* ak-lint: physical safe-area insets are physical screen edges (D-10 round-3 review fixes, DT3-01) */ }
+  padding-left: env(safe-area-inset-left); /* ak-lint: physical safe-area insets are physical screen edges; inline-start is the right edge in RTL */
+  padding-right: env(safe-area-inset-right); /* ak-lint: physical safe-area insets are physical screen edges */ }
 .ak-scaffold__body { overflow: auto; padding: var(--space-inset-md); display: grid; gap: var(--space-stack-md); align-content: start; }
 .ak-scaffold__status { display: flex; justify-content: space-between; padding: var(--space-8) var(--space-inset-md) 0; color: var(--color-text-primary); font-family: var(--font-text); font-variant-numeric: tabular-nums; }
 
@@ -1155,7 +1155,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-tabbar__item[aria-current="page"] > .ak-icon { stroke-width: var(--border-width-control); }
 .ak-tabbar__item:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); border-radius: var(--radius-control); }
 .ak-tabbar__item > .ak-badge { position: absolute; inset-block-start: var(--space-4); inset-inline-start: calc(50% + var(--space-4)); box-shadow: 0 0 0 var(--border-width-strong) var(--color-bg-surface); }
-.ak-tabbar__item > .ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle), 0 0 0 var(--border-width-strong) var(--color-bg-surface); } /* D-10 round-3 review fixes (DD3-07): the badge is cut out of the icon it overlaps */
+.ak-tabbar__item > .ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle), 0 0 0 var(--border-width-strong) var(--color-bg-surface); } /* the badge is cut out of the icon it overlaps */
 
 /* ── FAB ── */
 .ak-fab { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-inline-sm); min-inline-size: var(--size-fab); block-size: var(--size-fab); padding-inline: var(--space-inset-md);
@@ -1192,7 +1192,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-swipe__row { box-sizing: border-box; /* 1.0.1 (DA-14): with its padding the row was wider than the list, so the menu button was cut */ flex: none; inline-size: 100%; display: flex; align-items: center; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); background: var(--color-bg-surface); min-block-size: var(--size-control-touch); }
 .ak-swipe { --ak-swipe-action: calc(var(--size-target-touch) * 1.7); --ak-swipe-count: 2; } /* one action = 1.7 touch targets */
 /* 1.0.1: the row opens by the number of its actions, one to three; with one action it left an empty strip, with three the end of the row was covered (final review).
-   Only the actions that show count (RC101-04): the same condition as the [hidden] rule at the top of this file. A row whose action group is hidden or missing does not move (RC101-R2-04); hidden goes on the group or on its actions, it does not count on an element around them. Not :nth-child(n of S): inside :has(), Chromium 153 keeps the old count when hidden changes */
+   Only the actions that show count: the same condition as the [hidden] rule at the top of this file. A row whose action group is hidden or missing does not move; hidden goes on the group or on its actions, it does not count on an element around them. Not :nth-child(n of S): inside :has(), Chromium 153 keeps the old count when hidden changes */
 .ak-swipe:not(:has(.ak-swipe__actions:not([hidden]) > :is(:not([hidden]), [hidden="until-found"]))) { --ak-swipe-count: 0; }
 .ak-swipe:has(.ak-swipe__actions:not([hidden]) > :is(:not([hidden]), [hidden="until-found"])):not(:has(.ak-swipe__actions:not([hidden]) > :is(:not([hidden]), [hidden="until-found"]) ~ :is(:not([hidden]), [hidden="until-found"]))) { --ak-swipe-count: 1; }
 .ak-swipe:has(.ak-swipe__actions:not([hidden]) > :is(:not([hidden]), [hidden="until-found"]) ~ :is(:not([hidden]), [hidden="until-found"]) ~ :is(:not([hidden]), [hidden="until-found"])) { --ak-swipe-count: 3; }
@@ -1243,27 +1243,27 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-160) + var(--space-24)), 1fr)); gap: var(--space-inline-md); }
 .ak-summary { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-md); border-radius: var(--radius-card); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); }
 .ak-summary > * { margin: 0; }
-.ak-summary__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-inline-md); color: var(--color-text-secondary); } /* content round 2: a long value wraps under its label at 320 px instead of escaping */
+.ak-summary__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-inline-md); color: var(--color-text-secondary); } /* a long value wraps under its label at 320 px instead of escaping */
 .ak-summary__row > :last-child { color: var(--color-text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ak-summary__total { display: flex; justify-content: space-between; gap: var(--space-inline-md); padding-block-start: var(--space-stack-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); font-weight: var(--font-weight-semibold); }
 @media (max-width: 1023px) { .ak-split { grid-template-columns: minmax(0, 1fr); } .ak-split > aside { position: static; } .ak-shell--admin { grid-template-columns: minmax(0, 1fr); } .ak-shell--admin > .ak-sidebar { display: none; } }
 @media (max-width: 767px) { .ak-shell__main { padding: var(--space-inset-md); } }
 
-/* ── Grid frozen first column (D-10 round-3 review fixes, DD3-05 class): every .ak-grid freezes its first column, so that column has an exact width and the
+/* ── Grid frozen first column: every .ak-grid freezes its first column, so that column has an exact width and the
    wrapper's scroll padding is that width plus the ring; a cell moved into view (focus without scrolling + scrollIntoView nearest) from either
    end of the scroll range is never under it. The runner checks every grid at every 10 px from 320 to 800 px, per density and in both
-   directions (frozen-column-overlap; D-10 round-4 review fixes, DT4-01). ── */
+   directions (frozen-column-overlap). ── */
 .ak-grid, .ak-table-wrap:has(> .ak-grid) { --ak-grid-col1: calc(var(--space-160) + var(--space-40)); --ak-grid-ring: calc(var(--focus-ring-offset) + var(--border-width-focus)); }
 .ak-table-wrap:has(> .ak-grid) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-ring)); }
 .ak-grid :is(th, td):first-child:not([colspan]) { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); box-sizing: border-box; }
 .ak-grid tbody :is(th, td):first-child:not([colspan]) { white-space: normal; }
-/* below 480 px a single 200 px frozen column leaves too little room for one cell (D-10 round-4 review fixes, DT4-01: at 400–410 px a status
+/* below 480 px a single 200 px frozen column leaves too little room for one cell (at 400–410 px a status
    cell was partly under it; the 400 px threshold was set from checks at 320 and 390 px only): the plain grid scrolls as a whole
    (DataGridAdvanced keeps its 128 px frozen column, see below) */
 @media (max-width: 479px) { .ak-grid:not([data-frozen="2"]) :is(th, td):first-child { inline-size: auto; min-inline-size: 0; max-inline-size: none; } .ak-grid:not([data-frozen="2"]) tbody :is(th, td):first-child { position: static; } .ak-grid:not([data-frozen="2"]) thead :is(th, td):first-child { inset-inline-start: auto; } .ak-table-wrap:has(> .ak-grid:not([data-frozen="2"])) { scroll-padding-inline-start: 0; } }
 /* ── Advanced grid: frozen columns, groups, cell focus (role=grid) ── */
 .ak-grid[data-frozen="2"], .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { --ak-grid-col1: var(--space-160); --ak-grid-col2: calc(var(--space-160) + var(--space-40)); --ak-grid-ring: calc(var(--focus-ring-offset) + var(--border-width-focus)); }
-/* round 1 (D-10, DD-04) + round 2 (DD2-01): the frozen columns and the header row have exact sizes (content wraps inside them), and the scroll
+/* the frozen columns and the header row have exact sizes (content wraps inside them), and the scroll
    container's scroll-padding is those sizes plus the focus-ring extent, so a cell revealed with focus({ preventScroll: true }) followed by
    scrollIntoView({ block: 'nearest', inline: 'nearest' }) is never under the frozen columns or the sticky header */
 .ak-table-wrap:has(> .ak-grid) { scroll-padding-block-start: calc(var(--density-row-height) + var(--focus-ring-offset) + var(--border-width-focus)); }
@@ -1282,7 +1282,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-grid[data-frozen="2"] tbody :is(th, td):is(:first-child, :nth-child(2)):not([colspan]) .ak-id { white-space: normal; overflow-wrap: anywhere; }
 /* 1.0.1: below these widths only the body cells leave the frozen column; their header cells stay sticky at the top (both rules: here and for the plain grid above).
    Phones: only the first column stays frozen, so the scrolling area keeps room for the focused cell; the second column wraps at the first
-   column's width, so a focused cell scrolled into view (scroll-padding) is never partly under the frozen column (D-10 round-3 review fixes, DD3-05) */
+   column's width, so a focused cell scrolled into view (scroll-padding) is never partly under the frozen column */
 @media (max-width: 767px) { .ak-grid[data-frozen="2"], .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { --ak-grid-col1: var(--space-128); } :where(.ak-grid[data-frozen="2"]) :is(th, td):nth-child(2) { box-shadow: none; } .ak-grid[data-frozen="2"] tbody :is(th, td):nth-child(2) { position: static; } .ak-grid[data-frozen="2"] thead :is(th, td):nth-child(2) { inset-inline-start: auto; z-index: calc(var(--z-raised) + 1); } .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); } .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-ring)); } .ak-grid[data-frozen="2"] :is(th, td):first-child { box-shadow: inset calc(var(--border-width-hairline) * -1) 0 0 var(--color-border-default); } .ak-grid:dir(rtl)[data-frozen="2"] :is(th, td):first-child { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-default); } }
 .ak-grid__group > th { background: var(--color-bg-surface-sunken); text-align: start; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 .ak-grid__group button { all: unset; display: inline-flex; align-items: center; gap: var(--space-inline-xs); cursor: pointer; }
@@ -1331,19 +1331,19 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-page[aria-current="page"]:focus-visible { box-shadow: inset 0 0 0 var(--border-width-control) var(--color-border-selected), 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
 .ak-menuitem:is(:focus-visible, [data-ak-state="focus"]) { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
 .ak-listbox { min-inline-size: min(var(--size-popover), 100%); }
-.ak-combobox > .ak-listbox { min-inline-size: 0; } /* round 1 (D-10, DD-02): inside a field the listbox takes the field width (padding and border included) at 320 px */
+.ak-combobox > .ak-listbox { min-inline-size: 0; } /* inside a field the listbox takes the field width (padding and border included) at 320 px */
 .ak-sidebar .ak-topnav__brand, [data-ak-platform="admin"] .ak-topnav__brand { font-family: var(--font-text); }
 .ak-shell__menu { display: none; }
 @media (max-width: 1023px) { .ak-shell__menu { display: inline-grid; } }
 .ak-grid td[data-invalid] { white-space: normal; vertical-align: top; padding-block-end: var(--space-4); }
 .ak-grid__cell-error { white-space: normal; overflow-wrap: anywhere; padding-inline: var(--space-4); padding-block-start: var(--space-2); }
 .ak-filterbar > .ak-control { flex: 1 1 calc(var(--space-160) + var(--space-80)); min-inline-size: 0; }
-/* D-10 round-3 review fixes (DD3-09): in a touch context (--ak-hit set) a chip in the filter row is as tall as the controls beside it; without one it keeps
+/* in a touch context (--ak-hit set) a chip in the filter row is as tall as the controls beside it; without one it keeps
    its 24 px pill (min(--ak-hit × 1000, control height) is 0 when --ak-hit is 0) */
 .ak-filterbar > .ak-chip { min-block-size: max(var(--space-24), var(--ak-hit, 0px), min(calc(var(--ak-hit, 0px) * 1000), var(--density-control-height))); }
 :is(.ak-popover, .ak-filterpanel) { box-sizing: border-box; max-inline-size: 100%; }
-:is(.ak-popover, .ak-filterpanel)[popover] { max-inline-size: calc(100% - var(--space-32)); } /* top layer: 100% is the viewport (no raw vw, round 1 DT-03) */
-@media (max-width: 479px) { .ak-calpop { inline-size: 100%; padding-inline: 0; } .ak-cal { inline-size: 100%; border-spacing: 0 var(--space-2); } } /* D-10 round-3 review fixes (DD3-04): on phones the seven days use the full popover width, so each stays a 44 px target at 360 px */
+:is(.ak-popover, .ak-filterpanel)[popover] { max-inline-size: calc(100% - var(--space-32)); } /* top layer: 100% is the viewport (no raw vw) */
+@media (max-width: 479px) { .ak-calpop { inline-size: 100%; padding-inline: 0; } .ak-cal { inline-size: 100%; border-spacing: 0 var(--space-2); } } /* on phones the seven days use the full popover width, so each stays a 44 px target at 360 px */
 .ak-control > select { flex: 1 1 auto; inline-size: auto; }
 .ak-shell:not(.ak-shell--admin) { grid-template-columns: minmax(0, 1fr); }
 .ak-topnav__brand { min-inline-size: 0; overflow-x: clip; overflow-y: visible; white-space: nowrap; text-overflow: ellipsis; }
@@ -1353,7 +1353,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 @media (max-width: 767px) { .ak-pricing__hint { display: block; } }
 .ak-grid [role="gridcell"][data-active]:focus-visible, .ak-grid [role="gridcell"][data-active][data-ak-state="focus"] { background: var(--color-bg-selected); box-shadow: inset 0 0 0 calc(var(--border-width-focus) * 2) var(--color-focus-ring), inset 0 0 0 calc(var(--border-width-focus) * 3) var(--color-focus-ring-inner); }
 
-/* ── Token wiring (0.12.0, audit T-16) ── */
+/* ── Token wiring ── */
 /* Stacking: overlays use the z scale (top-layer <dialog>/[popover] ignore it; it matters for non-top-layer fallbacks) */
 .ak-fabdock { z-index: var(--z-sticky); }
 :is(.ak-menu, .ak-popover, .ak-calpop)[popover], .ak-listbox[popover] { z-index: var(--z-popover); }
@@ -1394,13 +1394,13 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* Route change with same-document View Transitions; the level of <html> counts. Under reduced motion nothing moves and a short cross-fade is left */
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-duration-route); animation-timing-function: var(--easing-emphasized); }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation: none; } ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-duration-feedback); } }
-/* ── Audit 2 (0.12.1) ── */
-/* Layout primitives for templates (D-13): products rebuild templates from these, not from preview classes */
+/* ── Phone layouts of the templates ── */
+/* Layout primitives for templates: products rebuild templates from these, not from preview classes */
 .ak-stack { display: grid; gap: var(--space-stack-md); min-inline-size: 0; }
 .ak-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); }
-:is(ul, ol).ak-cluster { margin: 0; padding-inline-start: 0; list-style: none; } /* content round 2 (DDC-02): a list cluster shows no bullets */
+:is(ul, ol).ak-cluster { margin: 0; padding-inline-start: 0; list-style: none; } /* a list cluster shows no bullets */
 .ak-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-160) + var(--space-80))), 1fr)); gap: var(--space-inline-lg); }
-/* Phones: KPI strip stays one row (D-14); order summary comes before the form so the total is seen before paying (D-15) */
+/* Phones: KPI strip stays one row; order summary comes before the form so the total is seen before paying */
 @media (max-width: 767px) {
   .ak-kpis { grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-80) + var(--space-24)), 1fr)); gap: var(--space-inline-sm); }
   .ak-kpis .ak-kpi__value { overflow-wrap: normal; }
@@ -1422,10 +1422,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   .ak-pagehead__actions { flex-direction: column; align-items: stretch; inline-size: 100%; }
 }
 @media (forced-colors: active) {
-  .ak-segmented { outline: var(--border-width-hairline) solid CanvasText; outline-offset: calc(var(--border-width-hairline) * -1); } /* D-10 round-4 review fixes (DD4-05): the edge is a box-shadow elsewhere */
+  .ak-segmented { outline: var(--border-width-hairline) solid CanvasText; outline-offset: calc(var(--border-width-hairline) * -1); } /* the edge is a box-shadow elsewhere */
   .ak-segmented > label:has(> input:focus-visible), .ak-rate > input:focus-visible + label { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -2); }
 }
-/* PricingTable on phones (audit 2, D-11): stacked plan cards, recommended first; the comparison table stays for wider screens */
+/* PricingTable on phones: stacked plan cards, recommended first; the comparison table stays for wider screens */
 .ak-plans { display: none; margin: 0; padding: 0; list-style: none; gap: var(--space-stack-md); }
 .ak-plan { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-md); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); }
 .ak-plan[data-recommended] { background: var(--color-accent-subtle); border-color: var(--color-border-selected); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-selected); }
@@ -1435,10 +1435,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-plan__rows dt { color: var(--color-text-secondary); }
 .ak-plan__rows dd { margin: 0; text-align: end; color: var(--color-text-primary); }
 @media (max-width: 767px) { .ak-plans { display: grid; } .ak-pricing__wrap, .ak-pricing__hint { display: none; } }
-/* Admin list below 400 px (audit 2 leftover): tighter cells and caption-size ids so the status column starts visible */
+/* Admin list below 400 px: tighter cells and caption-size ids so the status column starts visible */
 @media (max-width: 399px) { .ak-shell--admin .ak-table :is(th, td) { padding-inline: var(--space-8); } .ak-shell--admin .ak-table .ak-id { font-size: var(--font-size-caption); } }
 /* Long ids may wrap at hyphens on narrow screens instead of overflowing (QA runner, reflow at 320 px with fallback fonts) */
-@media (max-width: 479px) { p .ak-id, li .ak-id, dd .ak-id, h1 .ak-id, h2 .ak-id, h3 .ak-id, .ak-dialog__body .ak-id, .ak-alert__body .ak-id { display: inline-block; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; } } /* round 5, D-33: the id moves to its own line first and breaks only if it is still too wide */
+@media (max-width: 479px) { p .ak-id, li .ak-id, dd .ak-id, h1 .ak-id, h2 .ak-id, h3 .ak-id, .ak-dialog__body .ak-id, .ak-alert__body .ak-id { display: inline-block; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; } } /* the id moves to its own line first and breaks only if it is still too wide */
 /* Divider (0.14.0): decorative by default (<hr> is a separator for AT; use aria-hidden on purely visual rules) */
 .ak-divider { border: 0; border-block-start: var(--border-width-hairline) solid var(--color-border-default); margin: var(--space-stack-md) 0; }
 .ak-divider[data-ak-variant="strong"] { border-block-start-color: var(--color-border-strong); }
@@ -1448,59 +1448,59 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-divider-label::before, .ak-divider-label::after { content: ""; flex: 1; border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
 .ak-spinner[data-size="lg"] { --density-icon-size: var(--size-icon-lg); }
 .ak-loading { display: inline-flex; align-items: center; gap: var(--space-inline-sm); color: var(--color-text-secondary); }
-/* Round 5 (runner, WCAG 2.5.8): links and group toggles inside tables reach the 24 px pointer target */
+/* links and group toggles inside tables reach the 24 px pointer target */
 .ak-table td > a, .ak-table td .ak-grid__name > a, .ak-table th > a { display: inline-flex; align-items: center; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); } /* 1.0.1: both ways, and the touch target where one applies */
 .ak-grid__group button { min-block-size: var(--size-target-pointer); }
-/* Round 5 (runner): the visually hidden file input shows its focus on the drop zone */
+/* the visually hidden file input shows its focus on the drop zone */
 .ak-dropzone:has(input:focus-visible) { box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
 @media (forced-colors: active) { .ak-dropzone:has(input:focus-visible) { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); } }
-/* Round 5 (runner): action sheet groups clip overflow, so in forced colors the ring is drawn inside the item */
+/* action sheet groups clip overflow, so in forced colors the ring is drawn inside the item */
 @media (forced-colors: active) { .ak-actionsheet__item:focus-visible { outline-offset: calc(var(--border-width-focus) * -2) !important; } }
-/* Round 6 */
+
 .ak-nowrap { white-space: nowrap; }
 @media (max-width: 399px) { .ak-dialog__header > h2 { font-size: var(--type-heading-sm-size); } .ak-nowrap { white-space: normal; } }
 .ak-tabbar__item::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 25%; block-size: var(--border-width-strong); border-radius: var(--radius-pill); background: transparent; }
 .ak-tabbar__item[aria-current="page"]::before { background: currentColor; } /* a shape cue for the current tab, not colour and weight alone (hc modes) */
 @media (forced-colors: active) { .ak-tabbar__item[aria-current="page"]::before { background: Highlight; } }
-/* Scrim behind non-native dialogs (Angular CDK backdrop, sheets in web views); native <dialog> uses ::backdrop (round 8, D-45) */
+/* Scrim behind non-native dialogs (Angular CDK backdrop, sheets in web views); native <dialog> uses ::backdrop */
 .ak-scrim { background: var(--color-scrim); }
 /* 1.0.1: only the confirm dialog of the Angular kit (AkDialogs.confirm). The container of the Angular CDK has no height of its own, so the limits of .ak-dialog in % have no effect there: this dialog is placed as the
    browser places a native modal dialog, where 100% is the viewport, and its text keeps one line at 200% text size. A product dialog in the CDK keeps the place and the size of its pane */
 .ak-dialog--confirm { position: fixed; inset: 0; margin: auto; block-size: fit-content; }
 .ak-dialog--confirm > .ak-dialog__body { min-block-size: calc(var(--font-size-body-md) * 1.5); }
-/* ── Round 1 (D-10) — forced colours: focus and current/selected cues that do not rely on box-shadow, background or weight ── */
+/* ── Forced colours: focus and current/selected cues that do not rely on box-shadow, background or weight ── */
 @media (forced-colors: active) {
-  .ak-menuitem:is(:focus-visible, [data-ak-state="focus"]) { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); } /* P2-03: the inset box-shadow ring is dropped in forced colours */
-  .ak-page[aria-current="page"], .ak-cal [aria-selected="true"] > .ak-cal__day, .ak-navitem[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; } /* DD-05 */
+  .ak-menuitem:is(:focus-visible, [data-ak-state="focus"]) { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); } /* the inset box-shadow ring is dropped in forced colours */
+  .ak-page[aria-current="page"], .ak-cal [aria-selected="true"] > .ak-cal__day, .ak-navitem[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
   .ak-navitem[aria-current="page"] > .ak-icon { color: SelectedItemText; }
   .ak-navitem[aria-current="page"]::before { background: SelectedItemText; }
   .ak-cal__day[data-in-range] { outline: var(--border-width-hairline) dashed CanvasText; outline-offset: calc(var(--border-width-hairline) * -2); }
   .ak-cal__day[data-today]::after { background: CanvasText; }
 }
-/* D-10 round-4 review fixes (DD4-06): the active descendant (aria-activedescendant option, tree item, grid cell) is drawn with background and
+/* the active descendant (aria-activedescendant option, tree item, grid cell) is drawn with background and
    box-shadow elsewhere, both dropped in forced colours: a Highlight outline inside its box shows it (the QA runner checks every one) */
 @media (forced-colors: active) {
   :is(.ak-option, .ak-grid [role="gridcell"], .ak-grid td)[data-active], .ak-treeitem[data-active] > .ak-treeitem__row { outline: var(--border-width-focus) dashed Highlight; outline-offset: calc(var(--border-width-focus) * -1); }
   /* a dashed outline marks the active descendant; real focus on it is the solid outline, so focus still changes what is painted */
   :is(.ak-grid [role="gridcell"], .ak-grid td)[data-active]:focus-visible, .ak-treeitem[data-active]:focus-visible > .ak-treeitem__row { outline-style: solid; }
 }
-/* APP controls (round 2, D-10, Codex P2-QA-02): buttons and icon buttons inside an APP surface are at least the APP control size (48 px), small
+/* APP controls: buttons and icon buttons inside an APP surface are at least the APP control size (48 px), small
    buttons included, matching the Expo kit (minHeight and minWidth = size.controlTouch); the QA runner checks it at touch density */
 [data-ak-platform="app"] :is(.ak-btn, .ak-iconbtn) { min-block-size: var(--size-control-touch); min-inline-size: var(--size-control-touch); box-sizing: border-box; }
-/* ── Round 2 (D-10) — forced colours ── */
+/* ── Forced colours: rings, cells and counts ── */
 @media (forced-colors: active) {
-  /* Codex P2-CSS-02: wrappers that draw the ring for a child whose own outline is removed (inputs in .ak-control, the palette input, the card's
+  /* Wrappers that draw the ring for a child whose own outline is removed (inputs in .ak-control, the palette input, the card's
      stretched link) get a system-colour outline; box-shadow is dropped in forced colours */
   .ak-control:is(:focus-within, [data-ak-state="focus"]), .ak-palette__input:focus-within,
   .ak-card:has(.ak-card__link:is(:focus-visible, [data-ak-state="focus"])) { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
   .ak-palette__input:focus-within { outline-offset: calc(var(--border-width-focus) * -1); }
-  /* DD2-01: the active grid cell's outline is drawn inside the cell, like its ring in the other modes, so a frozen column never covers it */
+  /* The active grid cell's outline is drawn inside the cell, like its ring in the other modes, so a frozen column never covers it */
   .ak-grid [role="gridcell"]:is(:focus-visible, [data-ak-state="focus"]) { outline-offset: calc(var(--border-width-focus) * -1); }
-  /* DD2-09: a count inside the current nav item is drawn in the inverse system pair, not in author colours */
+  /* A count inside the current nav item is drawn in the inverse system pair, not in author colours */
   .ak-navitem[aria-current="page"] > .ak-badge { background: SelectedItemText; color: SelectedItem; }
 }
 
-/* ── Touch-target layer (D-10 round-2 review fixes, owner item 1: orchestrator decision; AK-CORE.md: touch targets >= 44x44 px on APP and mobile Web) ──
+/* ── Touch-target layer (touch targets >= 44x44 px on APP and mobile Web) ──
    --ak-hit is 0 by default, the touch target (44 px) on a coarse pointer, at touch density and on Web and Admin below 768 px, and the APP control
    size (48 px) inside APP surfaces. Every standalone
    control below grows its own box to at least --ak-hit, so hit areas never reach into a neighbour; rows and lists grow instead.
@@ -1518,7 +1518,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-page { min-inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); block-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
 .ak-control { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
 .ak-control > :is(input, select) { min-block-size: var(--ak-hit, 0px); }
-/* D-10 round-3 review fixes (DD3-09): the control's border is inside its height (border-box), so parts that are targets span the border too: their hit
+/* the control's border is inside its height (border-box), so parts that are targets span the border too: their hit
    area is the full control height (>= --ak-hit) and fields, buttons and chips in one row are equally tall */
 .ak-control > :is(input, select, button, .ak-control__action, .ak-phone__country) { margin-block: calc(var(--border-width-control) * -1); }
 .ak-grid td[data-editing] > .ak-control { min-block-size: max(calc(var(--density-row-height) - var(--space-8)), var(--ak-hit, 0px)); }
@@ -1535,7 +1535,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-switch:not(:has(> :not(.ak-switch__track))) { justify-content: center; }
 .ak-card:has(> .ak-card__select) { padding-inline-end: max(calc(var(--space-inset-md) + var(--size-mark) + var(--space-8)), calc(var(--space-inset-sm) + var(--ak-hit, 0px) + var(--space-8))); }
 .ak-link[data-standalone] { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); } /* 1.0.1: at least 24 px on a fine pointer, 44 or 48 px in a touch context, both ways */
-.ak-breadcrumbs a, .ak-footer a { display: inline-flex; align-items: center; justify-content: flex-start; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); } /* D-10 round-3 review fixes (DD3-06): a short label keeps the text edge of its column */
+.ak-breadcrumbs a, .ak-footer a { display: inline-flex; align-items: center; justify-content: flex-start; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); } /* a short label keeps the text edge of its column */
 .ak-errsum a { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
 .ak-msg__sources a { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); box-sizing: border-box; }
 .ak-chat__suggest > button { display: inline-flex; align-items: center; justify-content: center; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); box-sizing: border-box; }
@@ -1549,11 +1549,11 @@ a.ak-list__text { color: inherit; text-decoration: none; }
    and takes the width of its column (documented exception of the target rule: DatePicker, DateRangePicker, foundations/04-space-layout.md) */
 .ak-cal__day { max-inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); min-block-size: var(--ak-hit, 0px); }
 .ak-numstep > button { inline-size: max(var(--density-control-height), var(--ak-hit, 0px)); }
-/* D-10 round-4 review fixes (DD4-04): wide touch screens (tablets, touch laptops: a coarse pointer at 1024 px and up) show the desktop TopNav
+/* wide touch screens (tablets, touch laptops: a coarse pointer at 1024 px and up) show the desktop TopNav
    links and the two-column range picker, so they take the touch target too; the range calendar keeps the width of seven targets and moves
    under the presets when the row cannot hold both, instead of shrinking its days */
 .ak-topnav__link { min-block-size: max(var(--density-control-height), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); justify-content: center; }
-/* D-10 round-5 review fixes (DD5-01): only where --ak-hit applies (touch density, APP, coarse pointer); with a fine pointer the presets stay beside the
+/* only where --ak-hit applies (touch density, APP, coarse pointer); with a fine pointer the presets stay beside the
    calendar as before. There the presets lose their divider (the calendar may wrap under them) and the calendar fills the row it lands on */
 @media (min-width: 768px) {
   :is([data-ak-density="touch"], [data-ak-platform="app"]) .ak-rangepop { flex-wrap: wrap; }
@@ -1568,7 +1568,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* a coarse pointer gets the touch-density shapes of the parts whose touch layout differs from a plain size change */
 @media (pointer: coarse) { .ak-check { align-items: center; } }
 @media (max-width: 767px) { :is([data-ak-platform="web"], [data-ak-platform="admin"]) .ak-check { align-items: center; } }
-/* ── D-10 round-3 review fixes — forced colours for every control reset with `all: unset` (Codex P2-01/P2-02) ──
+/* ── Forced colours for every control reset with `all: unset` ──
    The shared ring is a box-shadow, which forced colours drop, so each reset control states its system-colour outline here (the build fails if
    a reset control has no :focus-visible rule or is missing from this block). Controls inside a clipping or tightly packed parent draw it inside
    their box. Badges and slider parts keep their shape in system colours. */
@@ -1584,11 +1584,11 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   .ak-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline-color: Highlight; }
   .ak-slider input[type="range"]:focus-visible::-moz-range-thumb { outline-color: Highlight; }
 }
-/* ── D-10 round-5 review fixes (DD5-06, DD5-07 and the sweep behind them) — forced colours: checked, pressed and disabled states. Backgrounds
+/* ── Forced colours: checked, pressed and disabled states. Backgrounds
    and shadows are dropped there, so each state is drawn with system colours; the QA runner checks that every checked, pressed, selected and
    disabled element paints differently from its resting state (state-not-visible) ── */
 @media (forced-colors: active) {
-  /* Switch (DD5-06): thumb CanvasText on a Canvas track; on = Highlight track with a HighlightText thumb; disabled = GrayText */
+  /* Switch: thumb CanvasText on a Canvas track; on = Highlight track with a HighlightText thumb; disabled = GrayText */
   .ak-switch__track { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
   .ak-switch__thumb { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
   .ak-switch[aria-checked="true"] .ak-switch__track { background: Highlight; border-color: Highlight; }
@@ -1597,7 +1597,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   .ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) .ak-switch__thumb { background: GrayText; }
   .ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"])))[aria-checked="true"] .ak-switch__track { background: GrayText; border-color: GrayText; }
   .ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"])))[aria-checked="true"] .ak-switch__thumb { background: Canvas; }
-  /* Pressed toggles (DD5-07: IconButton, ButtonGroup; also the password reveal and range presets): the selected-item system pair */
+  /* Pressed toggles (IconButton, ButtonGroup; also the password reveal and range presets): the selected-item system pair */
   /* 1.0.1: AK controls only (a host page's own toggles are left alone), and !important because a component's own pressed rule (.ak-btngroup > .ak-btn) is more
      specific while forced-color-adjust: none keeps its author colours */
   :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { forced-color-adjust: none; background: SelectedItem !important; color: SelectedItemText !important; border-color: SelectedItemText !important; }
@@ -1606,7 +1606,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   .ak-check > input:checked, .ak-check > input:where([type="checkbox"]):indeterminate { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
   .ak-check > input[type="radio"]:checked::after { forced-color-adjust: none; background: HighlightText; }
   .ak-check > input[type="checkbox"]:is(:checked, :indeterminate)::after { forced-color-adjust: none; border-color: HighlightText; }
-  /* Disabled (DD5-07 and the sweep: buttons, icon buttons, tabs, pagination, menu items, options, calendar days, time slots, fields, checks,
+  /* Disabled (buttons, icon buttons, tabs, pagination, menu items, options, calendar days, time slots, fields, checks,
      radios, segmented options): GrayText text, icons and edges. !important because each component's own disabled rule (a token colour, which
      forced colours replace with CanvasText) is more specific than this generic one */
   :is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))), :is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) *:where(:not([aria-busy="true"]:disabled:not([aria-disabled="true"]), [aria-busy="true"]:disabled:not([aria-disabled="true"]) *)),
@@ -1623,5 +1623,5 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 }
 /* 1.0.0 content pass (TemplateDocument): generic print rules. Navigation, app chrome and page actions are not printed; tables, callouts and
    summaries do not split across pages; headings stay with what follows; scroll regions print in full. */
-@media print { .ak-sidebar, .ak-topnav, .ak-tabbar, .ak-fab, .ak-toast-region, .ak-pagehead__actions, .ak-shell__menu, .ak-breadcrumbs { display: none; } .ak-shell { border: 0; } .ak-table-wrap { overflow: visible; } .ak-table tr, .ak-alert, .ak-summary, .ak-dl { break-inside: avoid; } .ak-shell :is(h1, h2, h3) { break-after: avoid; } } /* content round 2: breadcrumbs hidden in print (DDC-11); headings scoped to the shell, not the host page (DTC-14) */
+@media print { .ak-sidebar, .ak-topnav, .ak-tabbar, .ak-fab, .ak-toast-region, .ak-pagehead__actions, .ak-shell__menu, .ak-breadcrumbs { display: none; } .ak-shell { border: 0; } .ak-table-wrap { overflow: visible; } .ak-table tr, .ak-alert, .ak-summary, .ak-dl { break-inside: avoid; } .ak-shell :is(h1, h2, h3) { break-after: avoid; } } /* breadcrumbs hidden in print; headings scoped to the shell, not the host page */
 }
