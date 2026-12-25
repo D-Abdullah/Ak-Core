@@ -6,10 +6,13 @@ The one state file of the agents. Newest batch first, ten lines at most per batc
 
 ## Now (2026-12-25, evening)
 
-- **Done:** wave 0 (T0.1 to T0.11); of wave 1: T1.1, T1.2, T1.3, T1.7; S1; of wave 4: T4.2, T4.10, T4.11, T4.12, T4.15. S1, T4.11 and T4.12 are not reviewed yet (review with the batch of wave 4).
+- **Done:** wave 0 (T0.1 to T0.11); of wave 1: T1.1, T1.2, T1.3, T1.4, T1.6, T1.7; S1; of wave 4: T4.2, T4.9, T4.10, T4.11, T4.12, T4.15. S1, T4.9, T4.11 and T4.12 have no independent review yet (review with the batch of wave 4).
 - **Pull request A** is [34](https://github.com/D-Abdullah/Ak-Core/pull/34), full gate passed on `1359661`; the owner merges it.
-- **Running:** T1.4, T1.5, T1.6, T4.16. One worktree `.claude/worktrees/wt-ds2-<task>` and one branch `agent/claude/ds2-<task>` per task.
-- **Next, as writers get free (at most 4):** T4.9 (worktree ready), T4.23 (rest of the master plan), S5, T4.13; T1.8 after T1.4, then the look check of the owner; T1.9 reviews wave 1.
+- **Running:** T1.5, T4.16, T1.8 calm (`wt-ds2-t1.8-calm`) and T1.8 bold (`wt-ds2-t1.8-bold`). One worktree `.claude/worktrees/wt-ds2-<task>` and one branch `agent/claude/ds2-<task>` per task.
+- **Next, as writers get free (at most 4):** T4.23 (rest of the master plan), S5, T4.13. When both home pages are ready, the owner sees them beside the page of today and picks one; only that one is joined. T1.9 reviews wave 1 after T1.5.
+- **Handed on by T1.4 and T1.6:** the motion level of a theme is declared, not enforced; themes exist only as CSS (no DTCG, no Expo); the themes are not tried on the page patterns (T3.5); no screen reader, Firefox or Safari was used on the preferences; their fallback sheet and the sync between two tabs have no browser test.
+- **Handed on by T4.9:** `tooling/session/settings-hooks.json` holds the hook lines for the owner patch of T4.3 (append, never replace); the meter was not tried in a live session or in VS Code.
+- **Browser runs and Docker:** a Docker network that starts or stops makes Chromium drop requests (`ERR_NETWORK_CHANGED`), which shows as false findings. Read the first finding before you search for a fault.
 - **Handed on by S1:** the tool table of `CLAUDE.md` gets a line for `ak`, `ak-review` and `ak-debug`, and `AGENTS.md` the rule for short requests (both in the owner patch of T4.3); no gate runs the three `check.mjs` files of the skills yet; Arabic requests and the trigger by description are untested.
 - **Handed on by T4.10** (reviewed twice, joined): T4.7 ships `.claude/hooks/lib.sh`, the guards, `tooling/validators/` with `redact.mjs`, `tooling/agents/` and `design/ak-default/`, leaves `docs.test.mjs` out, rewrites the texts "binding control" (`guard-bash.sh:7`) and "AK-Core guard" (`lib.sh:6`) for the copy, and checks the names in the agent files against the finished copy.
 - **Handed on by T4.11:** T4.7 cleans the history codes in `docs/standards/` 01 to 06 for the copy and places the tree with `place-tree.mjs`; T4.7 copies `scripts/plan/` beside `scripts/docs/`, both without their tests; T4.16 fills the stubs `new module` and `new page`; a change request for the new folders of Part 3.2 is still to be written.

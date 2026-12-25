@@ -301,7 +301,7 @@
       "effort": "M",
       "check": "Both themes pass in four modes",
       "done": "An unknown property fails",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.5",
@@ -345,7 +345,7 @@
       "effort": "M",
       "check": "A choice survives reload and never lowers the system setting",
       "done": "Works by keyboard in both languages",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.7",
@@ -382,7 +382,7 @@
       "effort": "H",
       "check": "Related checks, page speed and the look sheet, for both, beside today's page",
       "done": "Look check: you pick",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.9",
@@ -950,7 +950,7 @@
       "effort": "M",
       "check": "Unit tests with a real transcript sample; a small session filled past the limit",
       "done": "A session past 80% gets the handover text without stopping; the hook lines are ready for the owner patch of T4.3",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.10",
