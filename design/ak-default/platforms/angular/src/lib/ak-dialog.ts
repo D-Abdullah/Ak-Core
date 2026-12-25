@@ -22,7 +22,8 @@ export interface AkConfirmData {
   selector: 'ak-confirm-dialog',
   imports: [AkButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ak-dialog ak-dialog--confirm', 'data-size': 'sm' }, // role, aria-modal and the name live on the CDK container (one alertdialog, round 8 T-25)
+  // role, aria-modal and the name live on the CDK container (one alertdialog). `open` gives the entrance motion that .ak-dialog writes for a native dialog.
+  host: { class: 'ak-dialog ak-dialog--confirm', 'data-size': 'sm', open: '' },
   template: `
     <div class="ak-dialog__header"><h2 class="heading-md" [id]="titleId">{{ data.title }}</h2></div>
     <div class="ak-dialog__body body-md" tabindex="0" role="region" [attr.aria-labelledby]="titleId"><p [id]="bodyId">{{ data.consequence }}</p></div>

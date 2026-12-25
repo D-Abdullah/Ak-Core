@@ -13,7 +13,7 @@ import { akText } from './locale';
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AkTextField), multi: true }],
   template: `
     <div class="ak-field">
-      <label class="ak-field__label label" [attr.for]="inputId">{{ label() }}@if (optional()) {<span> {{ optionalText() }}</span>}</label>
+      <label class="ak-field__label label" [attr.for]="inputId">{{ label() }}@if (optional()) { <span class="ak-field__optional">{{ optionalText() }}</span>}</label>
       <div class="ak-control" [attr.data-invalid]="error() ? '' : null" [attr.data-disabled]="disabled() ? '' : null">
         <input #control [id]="inputId" [type]="type()" [attr.autocomplete]="autocomplete()" [attr.inputmode]="inputmode()"
                [attr.dir]="ltr() ? 'ltr' : null" [value]="value()" [disabled]="disabled()" [readOnly]="readonly()"
@@ -21,7 +21,7 @@ import { akText } from './locale';
                (input)="onInput($event)" (blur)="onTouched()" />
       </div>
       @if (hint()) { <p class="ak-field__hint caption" [id]="hintId">{{ hint() }}</p> }
-      @if (error()) { <p class="ak-field__error caption" [id]="errorId">{{ error() }}</p> }
+      @if (error()) { <p class="ak-field__error caption" [id]="errorId"><svg class="ak-icon" aria-hidden="true" focusable="false"><use href="#ak-icon-alert-octagon" /></svg>{{ error() }}</p> }
     </div>`,
 })
 export class AkTextField implements ControlValueAccessor {

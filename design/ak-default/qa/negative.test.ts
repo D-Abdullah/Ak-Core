@@ -332,6 +332,9 @@ const drawing = (html: string, file = 'empty-requests.svg'): Setup => (d) => edi
 const record = (from: string | RegExp, to: string): Setup => (d) => edit(join(d, DRAWN, 'LICENSES.md'), from, to);
 const third = (row: boolean, shown: boolean): Setup => all((d) => copyFileSync(join(d, DRAWN, 'empty-requests.svg'), join(d, DRAWN, 'empty-trays.svg')), ...(row ? [record(/$/, '| `empty-trays.svg` | A person | 2026-12-25 | SVG code | Own work |\n')] : []),
   ...(shown ? [src('previews/Illustrations.html.tpl', '<!--MODES-->', '<!--MODES-->\n{{illustration:empty-trays}}')] : []));
+// the Expo file of one demo brand is taken away, or the build leaves it as it was
+const forestGone: Setup = (d) => rmSync(join(d, 'exports', 'expo', 'brands', 'demo-forest.ts'));
+const forestSkipped = src('build.ts', 'of EXPO_BRANDS) w(', "of EXPO_BRANDS) if (name !== 'demo-forest') w(");
 const theme = (rules: string): Setup => (d) => writeFileSync(join(d, 'exports', 'brands', 'second.css'), `${rules}\n`);
 const shippedScript = (text: string): Setup => (d) => { const f = join(d, 'exports', 'web', 'ak-preferences.js'); writeFileSync(f, `${readFileSync(f, 'utf8')}${text}\n`); };
 const BUILDS: Build[] = [
@@ -437,6 +440,11 @@ const BUILDS: Build[] = [
   { id: 'AL-2', what: 'the same with its row', change: all(src('check-released.json', '"tokens":[', '"tokens":["--color-old-name",'), src('templates/gov.md.tpl', '| Card `TemplateBookingFlow` |', '| `--color-old-name` | `--color-bg-canvas` | Renamed | kept until 2.1 |\n| Card `TemplateBookingFlow` |')), expect: 'clean' },
   { id: 'AL-3', what: 'a row that names the gone token only as a replacement', change: all(src('check-released.json', '"tokens":[', '"tokens":["--color-old-name",'), src('templates/gov.md.tpl', '| Card `TemplateBookingFlow` |', '| `--color-older` | `--color-old-name` | Renamed | 2.0 |\n| Card `TemplateBookingFlow` |')), expect: [/--color-old-name of 1\.0\.1 is no token any more/] },
   { id: 'AL-4', what: 'released names that are those of an older release', change: src('check-released.json', '"version":"1.0.1"', '"version":"1.0.0"'), expect: [/holds the names of 1\.0\.0, but the last release is 1\.0\.1/] },
+  // the brand files of Expo follow the CSS of the same brand
+  { id: 'EB-1', what: 'Expo: the file of a brand is missing', change: all(forestGone, forestSkipped), expect: [/exports\/expo\/brands\/demo-forest\.ts: missing/] },
+  { id: 'EB-2', what: 'Expo: a brand file from before a change of its theme', change: all(forestSkipped, src('tokens/theme.ts', "'radius-card': '4px'", "'radius-card': '6px'")), expect: [/brands\/demo-forest\.ts \(light\): radius\.card is 4, but --radius-card is 6px/] },
+  { id: 'EB-3', what: 'Expo: the brand files get the default colours', change: src('build.ts', 'colorsFor(m, prims)', 'colorsFor(m)'), expect: [/brands\/demo-forest\.ts \(light\): colors/, /brands\/demo-aubergine\.ts \(hc-dark\): colors/] },
+  { id: 'EB-4', what: 'Expo: a brand file that no theme writes', change: (d) => writeFileSync(join(d, 'exports', 'expo', 'brands', 'second.ts'), "export const motionLevel = 'quiet';\n"), expect: [/brands\/second\.ts: no theme has this name/] },
   // what a theme may not do (theme-check.ts)
   { id: 'TH-5', what: 'a theme that states for a colour name the value that another block binds to it', change: theme('[data-ak-brand="second"] { --color-text-secondary: light-dark(var(--palette-neutral-12), var(--palette-neutral-dark-12)); }'), expect: [/brands\/second\.css: --color-text-secondary: a theme changes the colour steps/] },
   { id: 'TH-6', what: 'white text on a light page, stated as a theme', change: theme('[data-ak-brand="second"] { --color-text-primary: var(--palette-neutral-dark-12); }'), expect: [/brands\/second\.css: --color-text-primary: a theme changes the colour steps/] },
