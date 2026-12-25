@@ -471,8 +471,9 @@ const states = async (pg: any, c: string, mode: string) => {
 // Motion observer (round 2, R2-P2-QA-06): the first script of the page, so it sees every animation and transition from the first frame on, also one that ends before the
 // page has settled. It records CSS animations, transitions and element.animate(); MOTION reads the record and adds the settled snapshot
 const WATCH = `<script>(() => { const seen = window.__qaMotion = new Map();
-  const rec = (a) => { const f = a.effect, t = f && f.getComputedTiming(); if (!t || !(t.duration > 0) || !f.target) return; const what = a.transitionProperty || a.animationName || 'script animation', e = f.target;
-    seen.set((a.transitionProperty ? 'T ' : 'A ') + what + '|' + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/)[0] : e.tagName.toLowerCase()) + (f.pseudoElement || ''), Math.round(t.duration) + 'ms'); };
+  const long = window.__qaLong = (t) => t && typeof t.duration === 'object' && t.duration ? t.duration.value : t ? t.duration : 0; // an animation that follows the scroll has a percentage, an object
+  const rec = (a) => { const f = a.effect, t = f && f.getComputedTiming(); if (!t || !(long(t) > 0) || !f.target) return; const what = a.transitionProperty || a.animationName || 'script animation', e = f.target;
+    seen.set((a.transitionProperty ? 'T ' : 'A ') + what + '|' + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/)[0] : e.tagName.toLowerCase()) + (f.pseudoElement || ''), typeof t.duration === 'object' ? 'with the scroll' : Math.round(t.duration) + 'ms'); };
   const animate = Element.prototype.animate; Element.prototype.animate = function (...x) { const a = animate.apply(this, x); rec(a); return a; };
   for (const k of ['animationstart', 'transitionrun', 'transitionstart']) document.addEventListener(k, (v) => v.target.getAnimations({ subtree: true }).forEach(rec), true);
   const scan = () => { document.getAnimations().forEach(rec); requestAnimationFrame(scan); }; scan(); })()</script>`;
@@ -483,7 +484,7 @@ const MOTION = `(async () => { const bad = []; const OK = /^(color|background-co
   for (const e of document.querySelectorAll('body *')) for (const p of ['', '::before', '::after']) { const s = getComputedStyle(e, p || null); if (p && s.content === 'none') continue;
     const props = s.transitionProperty.split(',').map((x) => x.trim()), durs = s.transitionDuration.split(',').map((x) => parseFloat(x) * (x.trim().endsWith('ms') ? 1 : 1000));
     props.forEach((pr, i) => { const d = durs[i % durs.length]; if (d > 0 && pr !== 'none' && !OK.test(pr)) bad.push(name(e, p) + ' transition ' + pr + ' ' + d + 'ms'); }); }
-  for (const a of document.getAnimations()) { const t = a.effect && a.effect.getComputedTiming(); if (a.playState === 'running' && t && t.duration > 0) bad.push((a.animationName || a.transitionProperty || 'animation') + ' on ' + name(a.effect.target)); }
+  for (const a of document.getAnimations()) { const t = a.effect && a.effect.getComputedTiming(); if (a.playState === 'running' && t && window.__qaLong(t) > 0) bad.push((a.animationName || a.transitionProperty || 'animation') + ' on ' + name(a.effect.target)); }
   // closed dialogs, popovers and details are opened once, so their entrance is recorded too; SVG (SMIL) animation and smooth scrolling ignore the setting, so they may not exist
   const wait = () => new Promise((r) => setTimeout(r, 60));
   for (const d of document.querySelectorAll('dialog:not([open])')) { d.showModal(); await wait(); d.close(); } for (const p of document.querySelectorAll('[popover]:not(:popover-open)')) { p.showPopover(); await wait(); p.hidePopover(); }

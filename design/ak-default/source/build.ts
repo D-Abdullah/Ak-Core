@@ -11,7 +11,8 @@ import { RAMPS, isHC, isDark, readRgba, resolve, runContrast, runViz, runTiers, 
 import * as I from './icons.ts';
 import { INVENTORY, APPROVED_COMPONENTS } from './inventory.ts';
 import { DOCS, FC, FC_DEFAULT } from './docs.ts';
-import { CSS_ORDER } from './css/order.ts';
+import { CSS_ORDER, BASE_CSS } from './css/order.ts';
+import { levelVars, reducedVars, motionProblems, signatureProblems } from './check-motion.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = dirname(HERE);
@@ -24,11 +25,11 @@ const modeName = (m: string) => { const s = m.replace(/^hc\b/, 'high contrast').
 
 // ───────────────────────── component CSS: the files of source/css/, joined in the order of css/order.ts. The folder and the list must name the same files; checked before anything is written
 const CSS_PARTS = (() => {
-  const listed = CSS_ORDER.map(([f]) => f), there = readdirSync(join(HERE, 'css')).filter((f) => f !== 'order.ts');
+  const parts = CSS_ORDER.map(([f]) => f), listed = [...BASE_CSS, ...parts], there = readdirSync(join(HERE, 'css')).filter((f) => f !== 'order.ts');
   const bad = [...listed.filter((f, i) => listed.indexOf(f) !== i).map((f) => `${f} is listed twice in css/order.ts`), ...listed.filter((f) => !there.includes(f)).map((f) => `${f} is listed in css/order.ts but does not exist`),
     ...there.filter((f) => !listed.includes(f)).map((f) => `${f} is not listed in css/order.ts`)];
   if (bad.length) { console.error(`BUILD FAILED (${bad.length})\n` + bad.map((b) => `source/css/${b}`).join('\n')); process.exit(1); }
-  return listed.map((f) => ({ f, css: readFileSync(join(HERE, 'css', f), 'utf8') }));
+  return parts.map((f) => ({ f, css: readFileSync(join(HERE, 'css', f), 'utf8') }));
 })();
 // a line of the joined text ("source/css:955") → its file and line
 const cssPlace = (msg: string) => msg.replace(/^source\/css:(\d+)/, (all, n) => { let line = +n; for (const p of CSS_PARTS) { const len = p.css.split('\n').length - 1; if (line <= len) return `source/css/${p.f}:${line}`; line -= len; } return all; });
@@ -122,6 +123,7 @@ const tokens = {
   zIndex: { tokens: tl(M.ZINDEX) },
   layout: { note: 'Breakpoints (also exported as TS constants: custom properties cannot be used in @media), containers, grid, fluid section spacing.', tokens: [...tl(M.LAYOUT), ...M.SECTION_SPACE.map(([n, a, b, u]) => ({ name: n, value: M.clamp(a, b), usage: `${u} (${a}px @360 → ${b}px @1440).` }))] },
   duration: { note: 'Under prefers-reduced-motion, movement durations become 0ms; opacity fades keep duration-fast.', tokens: duration },
+  distance: { note: 'How far something moves when it enters. 0 under prefers-reduced-motion.', tokens: tl(M.DISTANCE) },
   easing: { note: 'Calm-precise: decelerating enters, quicker exits, springs critically damped (no overshoot).', tokens: easing },
   fluidType: { note: 'Fluid font sizes for Web (360 → 1440). APP and Admin use fixed style sizes.', tokens: fluid },
   density: { note: 'Three densities (DS-11). The page lists each value; code consumes one variable per row, switched by data-ak-density or data-ak-platform.', tokens: density },
@@ -139,8 +141,8 @@ function themeBlock(m: M.Mode, withPrims: boolean) {
   return L.join('\n');
 }
 const rootOther: string[] = [];
-const ALIAS: Record<string, string> = Object.fromEntries([...M.DURATION, ...M.EASING].filter((r) => r[3]).map((r) => [r[0], r[3] as string]));
-for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType', 'density'] as const)
+const ALIAS: Record<string, string> = Object.fromEntries([...M.DURATION, ...M.DISTANCE, ...M.EASING].filter((r) => r[3]).map((r) => [r[0], r[3] as string]));
+for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'distance', 'easing', 'fluidType', 'density'] as const)
   for (const t of (tokens as any)[fam].tokens) rootOther.push(`  --${t.name}: ${ALIAS[t.name] ? `var(--${ALIAS[t.name]})` : t.value};`); // semantic motion tokens alias their primitives (audit 2, T-06)
 for (const [k, v] of Object.entries(M.FAMILIES_CSS)) rootOther.push(`  --font-${k}: ${v};`);
 // Type-style tokens (round 3, T-08): every type class reads --type-<style>-* tokens; weights alias the --font-weight-* scale
@@ -168,6 +170,7 @@ const fluidRules = M.TYPE.flatMap(([nm]) => [`[data-ak-platform="web"] .${nm} { 
 // Web default) and both take touch density below 768 px (mobile Web). The QA runner asserts the computed density for every platform × density.
 // A light or dark area inside high contrast (1.0.1). Only there must it state its values again; everywhere else an override on :root reaches it
 const LIGHT_DARK = ':is([data-theme="light"], [data-theme="dark"])', IN_HC = `:is([data-theme="hc"], [data-theme="hc-dark"]) ${LIGHT_DARK}`;
+const MOTION_BASE = readFileSync(join(HERE, 'css', 'motion-base.css'), 'utf8').replace(/^\/\*[\s\S]*?\*\/\n/, '').replace(/\{motion-(\w+)\}/g, (_, l) => (l === 'reduced' ? reducedVars() : levelVars(l)));
 const BASE = `/* ── density: APP is always touch; on Web and Admin data-ak-density wins, else the platform default (DS-11, D-10 round-3 review fixes, DT3-02) ── */
 :root { ${densityVars('default')} }
 [data-ak-platform="admin"], [data-ak-density="compact"] { ${densityVars('compact')} }
@@ -201,12 +204,8 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 .ak-rule { border: 0; border-block-start: var(--border-width-hairline) solid var(--color-border-default); margin: 0; }
 .ak-marker { font-family: var(--font-text); font-variant-numeric: tabular-nums; color: var(--color-signature-text); }
 /* ── user preferences ── */
-@media (prefers-reduced-motion: reduce) {
-  :root { --duration-base: 0ms; --duration-slow: 0ms; --duration-deliberate: 0ms; --duration-page: 0ms;
-    --motion-duration-enter: 0ms; --motion-duration-overlay: 0ms; --motion-duration-exit: 0ms; --motion-stagger: 0ms;
-    ${SPR.map((s) => `--duration-${s.name}: 0ms;`).join(' ')} }
-}
-@media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
+/* motion level: the nearest data-ak-motion decides; Admin is always quiet, APP never expressive; reduced motion wins over all of them */
+${MOTION_BASE}@media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
 @media (forced-colors: active) {
   :root, [data-theme] { --color-focus-ring: Highlight; --color-focus-ring-inner: Canvas; } /* 1.0.1: a nested mode states its own colours, the ring included */
   /* a child whose wrapper draws the ring (inputs in .ak-control and the palette, the card's stretched link) gets no second outline (round 2, D-10, DD2-03) */
@@ -628,6 +627,7 @@ for (const [n, v, u] of M.LAYOUT) {
 }
 for (const [n, a, b, u] of M.SECTION_SPACE) set(base, dpath(n), { $type: 'dimension', $value: { value: b, unit: 'px' }, $description: `${u} Fluid ${a}→${b}px.`, $extensions: { 'com.ak-core': { css: M.clamp(a, b) } } });
 for (const [n, v, u, al] of M.DURATION) set(base, dpath(n), { $type: 'duration', $value: al ? ref(al) : { value: +v.replace('ms', ''), unit: 'ms' }, $description: u });
+for (const [n, , u, al] of M.DISTANCE) set(base, dpath(n), { $type: 'dimension', $value: ref(al!), $description: u });
 for (const [n, v, u, al] of M.EASING) set(base, dpath(n), { $type: 'cubicBezier', $value: al ? ref(al) : v.match(/[\d.]+/g)!.map(Number), $description: u });
 for (const s of SPR) {
   set(base, ['motion', 'spring', s.name.replace('spring-', ''), 'stiffness'], { $type: 'number', $value: s.k, $description: `${s.u} Spring stiffness (critically damped).` });
@@ -652,20 +652,28 @@ const densitySet = (d: M.Density) => {
   for (const [k, v] of Object.entries(M.DENSITY)) set(s, dpath(k), { $type: 'dimension', $value: dim(v[d]), $description: v.usage });
   return s;
 };
+// the motion level: the base set holds the values of standard, each motion set states all tokens of its level
+const tokenAt = (tree: any, n: string) => dpath(n).reduce((o, p) => o[p], tree);
+const motionSet = (l: M.MotionLevel) => { const s: any = { $schema: SCHEMA, $description: `AK Default ${M.VERSION} — motion level "${l}".` };
+  for (const [k, v] of Object.entries(M.MOTION)) set(s, dpath(k), { ...tokenAt(base, k), $value: ref(v[l]) }); return s; };
+const motionSets = Object.fromEntries(M.MOTION_LEVELS.map((l) => [l, motionSet(l)]));
 const modeSets = Object.fromEntries(MODES.map((m) => [m, modeSet(m)])), densitySets = Object.fromEntries(M.DENSITIES.map((d) => [d, densitySet(d)]));
 lintFails.push(...dtcgProblems(base, modeSets, densitySets)); // aliases, types, cycles and finite values in all 12 combinations (1.0.1)
+for (const l of M.MOTION_LEVELS) { const own = structuredClone(base); for (const k of Object.keys(M.MOTION)) Object.assign(tokenAt(own, k), tokenAt(motionSets[l], k)); // the same gate with the values of each level
+  lintFails.push(...dtcgProblems(own, modeSets, densitySets).filter((x) => x.includes('motion.')).map((x) => `motion level ${l}: ${x}`)); w(`exports/dtcg/motion-${l}.tokens.json`, J(motionSets[l])); }
 w('exports/dtcg/base.tokens.json', J(base));
 for (const m of MODES) w(`exports/dtcg/mode-${m}.tokens.json`, J(modeSets[m]));
 for (const d of M.DENSITIES) w(`exports/dtcg/density-${d}.tokens.json`, J(densitySets[d]));
 const RESOLVER = {
   $schema: 'https://www.designtokens.org/schemas/2025.10/resolver.json', name: 'AK Default', version: '2025.10',
-  description: `AK Default ${M.VERSION}. Inputs: {"mode": "${MODES.join('|')}", "density": "${M.DENSITIES.join('|')}"}. Brand (brand layer): replace the base set's primitives; then, in the mode-light set, set the RGB of every shadow colour in elevation.1 to elevation.5 to the RGB of the brand's palette.neutral.12 (offsets, blur and alpha unchanged), and in the base set set palette.scrim.light to that RGB at alpha 0.48. The dark, hc and hc-dark shadows and scrims do not depend on the brand. The DTCG sets do not derive these values themselves; source/build.ts (buildShadows, scrimLight) applies exactly this rule to brand layers. Direction is not a token input.`,
+  description: `AK Default ${M.VERSION}. Inputs: {"mode": "${MODES.join('|')}", "density": "${M.DENSITIES.join('|')}", "motion": "${M.MOTION_LEVELS.join('|')}"}. Brand (brand layer): replace the base set's primitives; then, in the mode-light set, set the RGB of every shadow colour in elevation.1 to elevation.5 to the RGB of the brand's palette.neutral.12 (offsets, blur and alpha unchanged), and in the base set set palette.scrim.light to that RGB at alpha 0.48. The dark, hc and hc-dark shadows and scrims do not depend on the brand. The DTCG sets do not derive these values themselves; source/build.ts (buildShadows, scrimLight) applies exactly this rule to brand layers. Direction is not a token input.`,
   sets: { base: { description: 'Primitives, non-color, typography, motion, component tokens.', sources: [{ $ref: './base.tokens.json' }] } },
   modifiers: {
     mode: { description: 'Color mode', default: 'light', contexts: Object.fromEntries(MODES.map((m) => [m, [{ $ref: `./mode-${m}.tokens.json` }]])) },
     density: { description: 'Density: compact = Admin, default = Web, touch = APP + mobile Web', default: 'default', contexts: Object.fromEntries(M.DENSITIES.map((d) => [d, [{ $ref: `./density-${d}.tokens.json` }]])) },
+    motion: { description: 'Motion level: quiet = Admin, standard = Web product pages and APP, expressive = marketing pages, by choice. Reduced motion is not a level: every distance and every duration of a movement is then 0', default: 'standard', contexts: Object.fromEntries(M.MOTION_LEVELS.map((l) => [l, [{ $ref: `./motion-${l}.tokens.json` }]])) },
   },
-  resolutionOrder: [{ $ref: '#/sets/base' }, { $ref: '#/modifiers/mode' }, { $ref: '#/modifiers/density' }],
+  resolutionOrder: [{ $ref: '#/sets/base' }, { $ref: '#/modifiers/mode' }, { $ref: '#/modifiers/density' }, { $ref: '#/modifiers/motion' }],
 };
 lintFails.push(...resolverProblems(RESOLVER));
 w('exports/dtcg/ak-default.resolver.json', J(RESOLVER));
@@ -691,6 +699,7 @@ const X = {
   sizeRelative: Object.fromEntries(M.SIZE.filter(([, v]) => REL.test(v)).map(([k, v]) => { const m = v.match(REL)!; return tsRec('sizeRelative', k, camel(k.replace('size-', '')), { value: +m[1], unit: m[2] }); })),
   density: Object.fromEntries(M.DENSITIES.map((d) => [d, Object.fromEntries(Object.entries(M.DENSITY).map(([k, v]) => tsRec('density[density]', k, camel(k.replace('density-', '')), px(v[d]))))])),
   duration: Object.fromEntries(M.DURATION.map(([k, v]) => tsRec('duration', k, camel(k.replace(/^(motion-)?duration-|^motion-/, '')), px(v)))),
+  distance: Object.fromEntries(M.DISTANCE.map(([k, v]) => tsRec('distance', k, camel(k.replace('motion-distance-', '')), px(v)))),
   borderWidth: Object.fromEntries(M.BORDER.filter(([k]) => k.startsWith('border-width-')).map(([k, v]) => tsRec('borderWidth', k, camel(k.replace('border-width-', '')), px(v)))),
   // the control border per mode (1.0.1): the same rule as border.width.control in the DTCG mode sets and [data-theme="hc"] in the base layer
   borderWidthControl: Object.fromEntries(MODES.map((m) => [m, px(M.BORDER.find(([k]) => k === (isHC(m) ? 'border-width-strong' : 'border-width-control'))![1])])),
@@ -700,6 +709,7 @@ TS_KEY.set('border-width-control', 'borderWidthControl[mode]');
 const FIRST_FACE = (v: string) => v.split(',')[0].replace(/"/g, '');
 // Every exported object in one place (1.0.1): theme.ts is written from it and token-map.csv is checked against it, in both directions
 const THEME = { colors: Object.fromEntries(MODES.map((m) => [m, colorsFor(m)])), ...X,
+  motion: Object.fromEntries((['quiet', 'standard'] as const).map((l) => [l, Object.fromEntries(Object.entries(M.MOTION).map(([k, v]) => { const x = M.motionValue(v[l]); return [camel(k.replace('motion-', '')), x.startsWith('cubic') ? x.match(/[\d.]+/g)!.map(Number) : px(x)]; }))])),
   springs: Object.fromEntries(SPR.map((s) => [camel(s.name.replace('spring-', '')), { stiffness: s.k, damping: s.damping, mass: s.m, overshootClamping: true }])),
   fontFamilies: Object.fromEntries(Object.entries(M.FAMILIES_CSS).map(([k, v]) => [k, FIRST_FACE(v)])),
   fontFamiliesAr: Object.fromEntries(Object.entries(M.FAMILIES_CSS).map(([k, v]) => [k, k === 'mono' ? FIRST_FACE(v) : familiesOf(v)[1]])),
@@ -709,7 +719,7 @@ for (const s of SPR) for (const f of ['stiffness', 'damping', 'mass']) TS_KEY.se
 for (const [nm] of M.TYPE) for (const suf of ['', '-ar']) TS_KEY.set(`typography-${nm}${suf}`, `type${tsMember(camel(nm) + (suf ? 'Ar' : ''))}`);
 // Values of theme.ts that no row of token-map.csv names, with the token they come from. The build fails on any other value without a row.
 const TS_DERIVED: [RegExp, string][] = [[/^fontFamiliesAr\./, 'the first Arabic face of the stack font.<name> (mono keeps its Latin face)'], [/^springs\.\w+\.overshootClamping$/, 'always true: the springs do not overshoot'],
-  [/^borderWidth\.control$/, 'the light and dark value of borderWidthControl[mode]']];
+  [/^motion\.\w+\.\w+/, 'the motion-* tokens at that motion level; duration and distance hold the values of standard'], [/^borderWidth\.control$/, 'the light and dark value of borderWidthControl[mode]']];
 w('exports/expo/theme.ts', `// AK Default ${M.VERSION} — Expo / React Native theme. Generated by source/build.ts; never edit by hand.
 // Same token names as the web (camelCased paths). Resolved values per mode; springs for Reanimated withSpring().
 // Display sizes are scaled ×0.6 for phone screens (APP never uses Web fluid sizes). Font family keys map to loaded font names in the app.
@@ -725,6 +735,11 @@ export const size = ${J(X.size)} as const;
 export const sizeRelative = ${J(X.sizeRelative)} as const;
 export const density = ${J(X.density)} as const;
 export const duration = ${J(X.duration)} as const;
+/** How far something moves when it enters, at the motion level standard. */
+export const distance = ${J(X.distance)} as const;
+/** The tokens that depend on the motion level: motion.standard is the default of APP, motion.quiet is for calm products. The level expressive is for marketing pages on the Web only.
+ * An easing holds the four numbers for Easing.bezier(). When the system asks for reduced motion, use 0 for every distance and duration here and keep duration.feedback for short fades. */
+export const motion = ${J(THEME.motion)} as const;
 export const springs = ${J(THEME.springs)} as const;
 export const fontFamilies = ${J(THEME.fontFamilies)} as const;
 /** Arabic faces (first Arabic family in each web stack); React Native has no font fallback lists. */
@@ -758,10 +773,10 @@ const addMap = (n: string, layer: string, noVar = false) => { const [p, ext] = n
   MAP.push({ name: n, path: p, field: ext, key: TS_KEY.get(n) ?? '', hasVar: !noVar }); mapRows.push([n, p, noVar ? '' : `--${n}`, TS_KEY.get(n) ?? '', layer, ext].join(',')); }; // ts_key: key in exports/expo/theme.ts, empty for web-only tokens; css_var is empty for a token that has no custom property of its own (springs, whole type styles)
 // The layer comes from the token's definition, not from words in its name (1.0.1): semantic = an alias of another token, a space role, a section space, or one of these roles with a
 // value of its own. Every other token of these families is a primitive, the control heights and dialog widths (size-*) too.
-const ROLE_TOKENS = new Set(['border-width-control', 'motion-stagger', ...Object.keys(M.SPACE_SEM), ...M.SECTION_SPACE.map((r) => r[0]), ...[...M.RADIUS, ...M.SIZE, ...M.BORDER, ...M.OPACITY, ...M.TEXT, ...M.BLUR, ...M.ZINDEX, ...M.LAYOUT, ...M.DURATION, ...M.EASING].filter((r) => r[3]).map((r) => r[0])]);
+const ROLE_TOKENS = new Set(['border-width-control', 'motion-stagger', ...Object.keys(M.SPACE_SEM), ...M.SECTION_SPACE.map((r) => r[0]), ...[...M.RADIUS, ...M.SIZE, ...M.BORDER, ...M.OPACITY, ...M.TEXT, ...M.BLUR, ...M.ZINDEX, ...M.LAYOUT, ...M.DURATION, ...M.DISTANCE, ...M.EASING].filter((r) => r[3]).map((r) => r[0])]);
 Object.keys(M.PRIMS).forEach((n) => addMap(n, 'primitive')); Object.keys(M.ALPHA).forEach((n) => addMap(n, 'primitive'));
 Object.keys(M.SEM).forEach((n) => addMap(n, 'semantic')); Object.keys(M.COMP).forEach((n) => addMap(n, 'component'));
-for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'easing', 'fluidType'] as const) for (const t of (tokens as any)[fam].tokens) addMap(t.name, ROLE_TOKENS.has(t.name) ? 'semantic' : 'primitive');
+for (const fam of ['spacing', 'radius', 'size', 'border', 'opacity', 'text', 'blur', 'zIndex', 'layout', 'duration', 'distance', 'easing', 'fluidType'] as const) for (const t of (tokens as any)[fam].tokens) addMap(t.name, ROLE_TOKENS.has(t.name) ? 'semantic' : 'primitive');
 Object.keys(M.DENSITY).forEach((n) => addMap(n, 'semantic (density)')); Object.keys(M.SHADOW).forEach((n) => addMap(n, M.SHADOW[n].aliasOf ? 'semantic' : 'primitive'));
 Object.keys(M.FAMILIES_CSS).forEach((n) => addMap(`font-${n}`, 'primitive'));
 for (const n of TS_KEY.keys()) if (/^(typography-|spring-)/.test(n)) addMap(n, n.startsWith('spring-') ? 'primitive' : 'semantic', true);
@@ -824,6 +839,9 @@ const truthOf = (prims: typeof M.PRIMS, shadow: typeof M.SHADOW, scrim: string, 
     ...mapProblems(MAP, css, { base: json('base'), modes: Object.fromEntries(MODES.map((m) => [m, json(`mode-${m}`)])), densities: Object.fromEntries(DENSITIES.map((d) => [d, json(`density-${d}`)])) }, await import(pathToFileURL(join(OUT, 'exports/expo/theme.ts')).href), MODES, DENSITIES),
     ...listProblems(JSON.parse(out('tokens.json')), out('exports/prompt-digest.txt'), own, MODES, DENSITIES, Object.keys(M.SEM))); }
 
+// motion: every level, with and without reduced motion, in the written CSS; and the signature moments of the cards
+lintFails.push(...['exports/ak-default.css', 'exports/ak-default-fallback.css'].flatMap((f) => motionProblems(f, out(f))), ...signatureProblems(M.SIGNATURE_MOMENTS, CARD_SOURCES.lint.map((c): [string, string] => [c, out(`components/${c}/preview.html`)])));
+
 // ───────────────────────── markdown fragments → foundations
 const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'} / Lc ${x.lc}`; };
 const kindL: Record<string, string> = { text: 'text ≥ 4.5 (HC ≥ 7)', large: 'large ≥ 3 (HC ≥ 7)', ui: 'UI ≥ 3', deco: 'separator ≥ 1.2 (AK Default floor, ASSUMPTION)', exempt: 'disabled (exempt)' };
@@ -835,6 +853,8 @@ const FR: Record<string, string> = {
   TYPE: ['| Style | Family | Latin size (360→1440) | Latin LH | Tracking | Arabic size | Arabic LH | Weight | Use |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |', ...M.TYPE.map(([nm, f, mn, mx, wt, lh, tr, ar, u]) => `| \`${nm}\` | ${f} | ${mn}→${mx}px | ${lh} | ${tr}em | ${ar[0]}→${ar[1]}px | ${ar[3]} | ${wt} / ar ${ar[2]} | ${u} |`)].join('\n'),
   DENSITY: ['| Variable | compact (Admin) | default (Web) | touch (APP, mobile Web) | Use |', '| --- | --- | --- | --- | --- |', ...Object.entries(M.DENSITY).map(([k, v]) => `| \`--${k}\` | ${v.compact} | ${v.default} | ${v.touch} | ${v.usage} |`)].join('\n'),
   SPRINGS: ['| Spring | Stiffness | Damping | Mass | Settle | CSS easing token | Use |', '| --- | --- | --- | --- | --- | --- | --- |', ...SPR.map((s) => `| \`${s.name}\` | ${s.k} | ${s.damping} | ${s.m} | ${s.ms}ms | \`--easing-${s.name}\` + \`--duration-${s.name}\` | ${s.u} |`)].join('\n'),
+  MOTION_LEVELS: ['| Token | `quiet` | `standard` | `expressive` | Use |', '| --- | --- | --- | --- | --- |', ...Object.entries(M.MOTION).map(([k, v]) => `| \`${k}\` | ${M.MOTION_LEVELS.map((l) => (k.includes('-easing-') ? `\`${v[l]}\`` : `${M.motionValue(v[l])}`)).join(' | ')} | ${v.usage.replace('Semantic: ', '').replace(/^./, (c) => c.toUpperCase())} |`)].join('\n'),
+  SIGNATURES: ['| Moment | Page | Purpose | Still alternative | Status |', '| --- | --- | --- | --- | --- |', ...M.SIGNATURE_MOMENTS.map((s) => `| \`${s.id}\` | ${s.card} | ${s.purpose} | ${s.still} | ${s.built ? 'IMPLEMENTED' : 'PLANNED'} |`)].join('\n'),
   VERSION: M.VERSION, RELEASE_STATUS: M.RELEASE_STATUS,
 };
 for (const [tpl, dest] of [['brand', 'foundations/01-brand-layer.md'], ['color', 'foundations/02-color.md'], ['type', 'foundations/03-typography.md'], ['layout', 'foundations/04-space-layout.md'], ['motion', 'foundations/05-motion.md'], ['gov', 'governance/governance.md'], ['data', 'foundations/09-sample-data.md'], ['content', 'foundations/10-content-glossary.md'], ['docs', 'foundations/11-document-standards.md']]) {

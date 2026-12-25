@@ -7,4 +7,4 @@ export { type Prim, buildRamps, PRIMS, ALPHA, inkOf, SHADOW_INK_LIGHT, scrimLigh
 export { VIZ } from './tokens/chart.ts';
 export { SPACE_SCALE, SPACE_SEM, type Row, RADIUS, type ShadowRow, buildShadows, SHADOW, SIZE, BORDER, OPACITY, BLUR, ZINDEX, LAYOUT, SECTION_SPACE, DENSITY } from './tokens/space.ts';
 export { TEXT, FAMILIES_CSS, type TypeRow, TYPE, clamp, FONT_SETS } from './tokens/type.ts';
-export { DURATION, EASING, SPRINGS } from './tokens/motion.ts';
+export { DURATION, DISTANCE, EASING, SPRINGS, MOTION_LEVELS, type MotionLevel, MOTION, motionValue, REDUCED, type SignatureMoment, SIGNATURE_MOMENTS } from './tokens/motion.ts';
