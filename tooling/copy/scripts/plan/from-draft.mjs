@@ -124,7 +124,7 @@ run((argv) => {
   const decisions = `${PLAN}/DECISIONS.md`;
   const approval = exists(opts.root, decisions) && decisionsOf(read(opts.root, decisions)).approvals.find((a) => a.what === what);
   if (!approval) {
-    console.error(`missing approval: the owner approves this draft by pasting its start prompt. Then the session that got the start prompt from the owner writes this line in ${decisions}, with the date; the session that planned, or a subagent, never does:\n- approved: ${what} · by: owner · date: YYYY-MM-DD\nNothing was written.`);
+    console.error(`missing approval: the owner approves this draft by pasting its start prompt. Then the session that got the start prompt from the owner writes this line in ${decisions}, with the date; the session that planned, or a subagent, never does. The line goes on the branch of the plan, not on a task branch:\n- approved: ${what} · by: owner · date: YYYY-MM-DD\nNothing was written.`);
     return 1;
   }
   const { items, intro, bad: wrong } = parse(draft);

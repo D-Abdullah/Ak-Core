@@ -1,6 +1,6 @@
 # Decisions and approvals
 
-Every question, the answer, and every change of the plan, with its date. This is the only place for approvals. **Only the owner writes an approval.** An agent may ask for one and name the line to add.
+Every question, the answer, and every change of the plan, with its date. This is the only place for approvals. **Only the owner approves**, by pasting the start prompt of that version or by adding the line. When the prompt was the message of the owner, the session that got it writes the line. The session that planned, a subagent and a task branch never do.
 
 An approval is one line in this form:
 

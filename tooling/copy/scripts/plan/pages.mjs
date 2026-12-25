@@ -80,7 +80,7 @@ function promptPage(plan, phase) {
     `Start phase ${phase.id} ${phase.title} of round ${phase.round}.`,
     '',
     `1. Read ${phase.file}, then the task files in ${phase.dir}/.`,
-    `2. Read ${PLAN}/DECISIONS.md. Only the owner writes an approval there.`,
+    `2. Read ${PLAN}/DECISIONS.md. Only the owner approves; a task branch never adds an approval there.`,
     '3. Run the tasks wave by wave. Set the status in the head of each task file.',
     '4. At the end, report the result and name the next step.',
   ];

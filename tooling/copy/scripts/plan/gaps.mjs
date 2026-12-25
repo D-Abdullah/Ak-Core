@@ -1,7 +1,7 @@
 // What the plan still leaves open: requirements without a feature, features and roles without a task, pages
 // on mock data, and second plan files. It reads only. The check refuses some of these and the start page
 // names them. It sees mock data only where a file under apps/ or libs/ imports it from a relative path or an
-// alias of a tsconfig file, not data typed into the page itself.
+// alias of a tsconfig file or by the name of a package of this project, not data typed into the page itself.
 import path from 'node:path';
 import { idRe, listFiles, loadTable, under, withoutFences } from '../docs/lib.mjs';
 import { PLAN, listOf, read, rolesOf, section } from './model.mjs';
@@ -59,9 +59,20 @@ const ENDINGS = ['', ...['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.vue', '
 /** Whether an imported path has `mock` or `mocks` as a word of one of its names, as in `./mockData`. */
 const isMock = (spec) => spec.split(/[/._-]+/).flatMap((n) => n.split(/(?<=[a-z0-9])(?=[A-Z])/)).some((w) => /^mocks?(data)?$/i.test(w));
 
-/** The path aliases of every tsconfig file, each with the folder it applies to. */
+/** The names of the packages under apps/ and libs/, each as an alias of its folder that applies everywhere. */
+function packagesOf(plan, files) {
+  return files.filter((f) => /^(apps|libs)\/(.+\/)?package\.json$/.test(f)).flatMap((rel) => {
+    let name;
+    try { ({ name } = JSON.parse(read(plan.root, rel))); } catch { return []; }
+    if (typeof name !== 'string' || !name) return [];
+    const at = path.posix.dirname(rel);
+    return [{ dir: '.', head: name, targets: [at, `${at}/src`] }, { dir: '.', head: `${name}/`, tail: '', targets: [`${at}/*`, `${at}/src/*`] }];
+  });
+}
+
+/** The path aliases of every tsconfig file, each with the folder it applies to, and the packages. */
 function aliasesOf(plan, files) {
-  const out = [];
+  const out = packagesOf(plan, files);
   // Comments and trailing commas are allowed in these files; the strings are matched first so they stay whole.
   const text = (rel) => read(plan.root, rel).replace(/("(?:\\.|[^"\\])*")|\/\/.*|\/\*[\s\S]*?\*\//g, '$1').replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, '$1');
   for (const rel of files.filter((f) => /(^|\/)tsconfig[^/]*\.json$/.test(f))) {

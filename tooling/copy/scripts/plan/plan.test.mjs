@@ -7,7 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { hash } from './model.mjs';
+import { mockPages, unreachedMocks } from './gaps.mjs';
+import { hash, loadPlan } from './model.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const COPY = path.resolve(HERE, '../..');
@@ -665,5 +666,45 @@ describe('the README', () => {
     ok(root, 'plan/build.mjs');
     ok(root, 'plan/check.mjs', '--current');
     for (const word of ['## First plan', '## Work one task', 'requirements:', '--base', 'new.mjs feature']) assert.ok(readme.includes(word), word);
+  });
+});
+
+describe('mock data behind the name of a package of the project', () => {
+  const withPackage = (spec) => {
+    const root = planned();
+    write(root, 'libs/shelf/data-mocks/package.json', '{ "name": "@acme/data-mocks" }\n');
+    write(root, 'libs/shelf/data-mocks/src/index.ts', 'export const rows = [];\n');
+    write(root, 'libs/shelf/api/package.json', '{ "name": "@acme/shelf-api" }\n');
+    write(root, 'libs/shelf/api/src/index.ts', "import { rows } from '../../data-mocks/src';\nexport const load = () => rows;\n");
+    write(root, 'apps/web/shelf.ts', `import { x } from '${spec}';\nexport default x;\n`);
+    return mockPages(loadPlan(root));
+  };
+
+  it('is seen when the page imports it, also below the package', () => {
+    assert.ok(withPackage('@acme/data-mocks').includes('apps/web/shelf.ts'));
+    assert.ok(withPackage('@acme/data-mocks/rows').includes('apps/web/shelf.ts'));
+  });
+
+  it('is not seen in a package from outside', () => {
+    assert.ok(!withPackage('@other/data-mocks').includes('apps/web/shelf.ts'));
+  });
+
+  it('is followed through a package that imports it', () => {
+    const root = planned();
+    write(root, 'libs/shelf/api/package.json', '{ "name": "@acme/shelf-api" }\n');
+    write(root, 'libs/shelf/api/src/index.ts', "import { rows } from './mock-data';\nexport const load = () => rows;\n");
+    const task = loadPlan(root).tasks[0];
+    edit(root, task.file, '## Files\n', '## Files\n\n- `apps/web/shelf-page.ts`\n');
+    write(root, 'apps/web/shelf-page.ts', "import { load } from '@acme/shelf-api';\nexport default load;\n");
+    assert.deepEqual(unreachedMocks(loadPlan(root)), []);
+  });
+});
+
+describe('the texts about approval', () => {
+  it('name the same rule in the message, the decisions file and the start page', () => {
+    const root = project();
+    assert.match(run(root, 'plan/from-draft.mjs', '.scratch/draft.md').stderr, /pasting its start prompt[\s\S]*not on a task branch/);
+    assert.match(read(root, 'docs/15-plan/DECISIONS.md'), /Only the owner approves\*\*, by pasting the start prompt/);
+    assert.doesNotMatch(read(root, 'docs/15-plan/README.md') + read(root, 'docs/15-plan/DECISIONS.md'), /Only the owner writes an approval/);
   });
 });

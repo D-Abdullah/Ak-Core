@@ -5,7 +5,7 @@ Run them from the project root. They work on `docs/15-plan/`.
 | Command | What it does |
 |---|---|
 | `node scripts/plan/check.mjs` | IDs, missing and empty parts, circles, features without a task, requirements without a feature, finished pages still on mock data, second plan files, part pages without a test command, built pages, approvals |
-| `node scripts/plan/check.mjs --base main` | On a working branch: also refuses a changed built page, a new approval or an ID that is gone |
+| `node scripts/plan/check.mjs --base main` | On a task branch: also refuses a changed built page, a new approval or an ID that is gone |
 | `node scripts/plan/build.mjs` | On the joined branch only: writes the built pages from the task files |
 | `node scripts/plan/from-draft.mjs <draft.md>` | Makes the tree from a draft the owner approved |
 | `node scripts/plan/person.mjs ana --plan "<topic>"` | Your folder in `.scratch/`, plan mode pointed at it, and a dated plan file |
@@ -103,7 +103,7 @@ A member can reserve a tool.
 | Tests, guide, switch and way back | T001 |
 ````
 
-2. Run `node scripts/plan/from-draft.mjs <draft.md>`. It refuses and prints the approval line. The owner approves the draft by pasting its start prompt; the session that got that prompt writes the line in `docs/15-plan/DECISIONS.md`. The session that planned, or a subagent, never does.
+2. Run `node scripts/plan/from-draft.mjs <draft.md>`. It refuses and prints the approval line. The owner approves the draft by pasting its start prompt; the session that got that prompt writes the line in `docs/15-plan/DECISIONS.md`. The session that planned, or a subagent, never does. The line and the new plan go on a branch of their own, checked with `check.mjs` without `--base`: with `--base` the check refuses every new approval, because a task branch never brings one.
 3. Run the command again, then `node scripts/plan/check.mjs`, and on the joined branch `node scripts/plan/build.mjs`.
 4. A phase starts when the first lines of its `PROMPT.md` say `READY`. That also needs the owner's approval of `MASTER-PLAN`, given and written the same way. Otherwise the page lists what is missing.
 

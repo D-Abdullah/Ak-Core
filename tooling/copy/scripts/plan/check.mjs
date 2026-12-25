@@ -5,7 +5,7 @@
 // branch, --base refuses any new one. --base compares with the last commit that the branch and the base share,
 // so that work which reached the base later does not count against the branch.
 // Usage (from the project root): node scripts/plan/check.mjs [--root <dir>] [--base <git ref>] [--current]
-//   --base     also refuses built pages and approvals that differ from that ref
+//   --base     for a task branch: also refuses built pages and approvals that differ from that ref
 //   --current  also refuses built pages that are out of date (for the joined branch)
 // Exit codes: 0 = clean; 1 = findings; 2 = usage error.
 import { spawnSync } from 'node:child_process';
@@ -52,7 +52,7 @@ function checkBuilt(plan, report, current) {
   }
 }
 
-/** On a working branch, built pages and approvals stay as they are on the base. */
+/** On a task branch, built pages and approvals stay as they are on the base. A plan is approved on a branch of its own. */
 function checkBase(plan, base, report) {
   // Git variables of a hook would point at another repository.
   const clean = Object.fromEntries(Object.entries(process['env']).filter(([k]) => !k.startsWith('GIT_')));
@@ -78,7 +78,7 @@ function checkBase(plan, base, report) {
     if (blocks(was) !== blocks(is)) report(file, `a working branch does not change a built page (compared with ${base})`);
     if (file === `${PLAN}/DECISIONS.md`) {
       const old = new Set(decisionsOf(was).approvals.map((a) => a.line));
-      for (const a of decisionsOf(is).approvals) if (!old.has(a.line)) report(file, `invented approval: this branch adds "${a.line}", which only the owner does`);
+      for (const a of decisionsOf(is).approvals) if (!old.has(a.line)) report(file, `invented approval: this branch adds "${a.line}", but an approval never comes with a task branch`);
     }
   }
 }
