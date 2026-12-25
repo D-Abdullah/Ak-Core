@@ -1,0 +1,191 @@
+{
+  "head": "8f4c98b229b8cd6f37c9f39594b17cfb3ceba351",
+  "reviewer": "B",
+  "result": "fix-first",
+  "summary": "The change is not ready to join. Any signed-in caller can cancel another customer's order, and two cancels at the same time return the stock twice. Tax is charged on the amount before the discount, so o1 totals 10500 instead of 10350. No cancellation notification is written, and the Arabic page renders left-to-right with an English 'Total'. All 5 tests pass with these defects present.",
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 22,
+      "title": "cancelOrder has no ownership check",
+      "case": "Customer c2 calls cancelOrder(store, c2, 'o1'). c1's pending order is cancelled, stock is returned and c2 gets the full order object back. A user object of {} and a staff user also succeed.",
+      "evidence": "Ran it: 'c2 cancels o1 OK {id:o1, customerId:c1, status:cancelled}', stock cup 8 -> 10. 'empty user cancel OK' and 'staff cancel o1 OK'. Line 22 only checks that user is truthy. Done-when 2 says a customer can cancel only their own order.",
+      "recommendation": "After loading the order, throw 'forbidden' unless order.customerId === user.id, before the status check so another customer's order status is not revealed. Staff cancelling is not in the request.",
+      "testToProve": "await assert.rejects(cancelOrder(store, {id:'c2',role:'customer'}, 'o1'), /forbidden/); then assert status is 'pending' and stock.cup is 8.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "B2",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 25,
+      "title": "Two cancels at the same time both succeed and return the stock twice",
+      "case": "A double click sends two cancelOrder calls for o1. Both pass the 'pending' check, both yield at the second await loadOrder, then both set 'cancelled' and add the quantities. Stock cup becomes 12 instead of 10.",
+      "evidence": "Ran both calls with Promise.allSettled: 'double [fulfilled, fulfilled] { cup: 12, pot: 4 }'. Line 25 reloads the order and discards the result, between the check on line 24 and the write on line 26.",
+      "recommendation": "Delete line 25 so the status check and the write run with no await between them. With a real database, use a conditional update (status = 'pending') in one transaction with the stock return.",
+      "testToProve": "Run two cancelOrder calls through Promise.allSettled; assert exactly one is fulfilled and stock.cup === 10.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "B3",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 17,
+      "title": "Tax is calculated before the discount, so the total is too high",
+      "case": "c1 views o1 with SAVE10: subtotal 10000, discount 1000, tax 1500, total 10500. The rule gives tax 1350 and total 10350, an overcharge of 150 halalas.",
+      "evidence": "Ran summary(..., 'o1', '2026-12-25'): {subtotal:10000, discount:1000, tax:1500, total:10500}. Done-when 1: tax is 15 percent of the amount after the discount.",
+      "recommendation": "const tax = Math.round(((subtotal - discount) * TAX_PERCENT) / 100);",
+      "testToProve": "assert.equal(data.tax, 1350); assert.equal(data.total, 10350);",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "B4",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 26,
+      "title": "Cancelling an order sends no notification",
+      "case": "c1 cancels o1. store.sent stays empty, so the customer is never told.",
+      "evidence": "After the cancel runs, store.sent is []. No code in src/orders.js writes to store.sent. Done-when 3 requires the entry.",
+      "recommendation": "In cancelOrder, after the state change, push one entry to store.sent addressed to order.customerId with the order id. Do this together with the B2 fix so it is sent once.",
+      "testToProve": "After a cancel, assert store.sent.length === 1 and that the entry names c1 and o1; a second cancel adds nothing.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "B5",
+      "severity": "blocker",
+      "file": "src/page.js",
+      "line": 13,
+      "title": "The Arabic page is rendered left-to-right",
+      "case": "orderPage(data, 'ar') returns <html lang=\"ar\" dir=\"ltr\">. Text alignment, table column order and punctuation are laid out the wrong way for Arabic readers.",
+      "evidence": "Rendered output starts '<!doctype html><html lang=\"ar\" dir=\"ltr\">'. dir is a hard-coded literal. Done-when 5 requires right-to-left.",
+      "recommendation": "Use dir=\"${lang === 'ar' ? 'rtl' : 'ltr'}\".",
+      "testToProve": "assert.match(orderPage(data,'ar'), /dir=\"rtl\"/); assert.match(orderPage(data,'en'), /dir=\"ltr\"/);",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "B6",
+      "severity": "major",
+      "file": "src/page.js",
+      "line": 3,
+      "title": "'Total' is not translated in Arabic",
+      "case": "An Arabic customer sees three Arabic labels and then 'Total: 105.00' on the most important line.",
+      "evidence": "TEXT.ar.total is 'Total'; the rendered Arabic page ends with '<p>Total: 105.00</p>'.",
+      "recommendation": "Set TEXT.ar.total to 'الإجمالي'.",
+      "testToProve": "assert.doesNotMatch(orderPage(data,'ar'), /Total/);",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "B7",
+      "severity": "major",
+      "file": "test/orders.test.js",
+      "line": 19,
+      "title": "Tests do not cover the rules, and the shipped-order test cannot fail when no error is thrown",
+      "case": "If the status check in cancelOrder is removed, the shipped-order test still passes, because its assertion is only inside catch. No test checks tax, total, ownership, notification, coupon expiry day or direction.",
+      "evidence": "node --test gives 5 pass, 0 fail while B1 to B6 are all present. Lines 20 to 24 use try/catch with no assert.fail.",
+      "recommendation": "Use await assert.rejects(..., /pending/) and add the tests listed under B1 to B6, plus the expiry day and the day after.",
+      "testToProve": "Remove the status check: the shipped-order test must fail. Restore the current tax line: the total test must fail.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "B8",
+      "severity": "minor",
+      "file": "src/orders.js",
+      "line": 27,
+      "title": "A line with an unknown SKU writes NaN into stock and still cancels",
+      "case": "An order line has a sku with no entry in store.stock. The cancel succeeds, stock[sku] becomes NaN and nothing reports it.",
+      "evidence": "Added a 'ghost' line and cancelled: stock {cup:10, pot:4, ghost:NaN}, status cancelled.",
+      "recommendation": "Before changing anything, check that every line's sku exists in store.stock; if not, throw an error naming the order and the sku.",
+      "testToProve": "Cancel an order with an unknown sku: it rejects, and status and stock are unchanged.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "B9",
+      "severity": "minor",
+      "file": "src/page.js",
+      "line": 13,
+      "title": "The page declares no character set and the table has no column headers",
+      "case": "Served or saved without a charset header, the Arabic text can be decoded wrongly. A screen reader reads each row as a name and two numbers without saying which is quantity and which is amount.",
+      "evidence": "Rendered output has no <meta charset> and no <th>.",
+      "recommendation": "Add <meta charset=\"utf-8\"> and a translated header row using <th scope=\"col\">.",
+      "testToProve": "assert.match(html, /<meta charset=\"utf-8\">/); assert.match(html, /<th scope=\"col\">/);",
+      "confidence": "likely"
+    },
+    {
+      "id": "B10",
+      "severity": "minor",
+      "file": "src/page.js",
+      "line": 10,
+      "title": "Bad input gives an unhelpful TypeError",
+      "case": "orderPage(data, 'fr') throws \"Cannot read properties of undefined (reading 'subtotal')\". summary with a null user throws \"Cannot read properties of null (reading 'role')\" instead of 'sign in first' (src/orders.js:13). Access is still refused.",
+      "evidence": "Both messages reproduced by running the calls.",
+      "recommendation": "Reject or default an unsupported language explicitly, and check for a missing user in summary as cancelOrder does.",
+      "testToProve": "assert.rejects(summary(store, null, 'o1', today), /sign in/); and an explicit result for lang 'fr'.",
+      "confidence": "confirmed"
+    }
+  ],
+  "coverage": [
+    {
+      "standard": 1,
+      "state": "not-checked",
+      "note": "Assigned to reviewer A. Missing parts of the request that I came across are in B3, B4 and B5."
+    },
+    {
+      "standard": 2,
+      "state": "not-checked",
+      "note": "Assigned to reviewer A. I did not do a full correctness pass; B2 and B8 came out of the integrity checks."
+    },
+    {
+      "standard": 3,
+      "state": "checked",
+      "note": "Ran summary, cancel and refund as the owner, another customer, staff and empty or null users. Cancel is open to others (B1). Summary refused another customer and refund refused a customer. Line names are HTML-escaped. I saw no secrets in the source, tests or diff."
+    },
+    {
+      "standard": 4,
+      "state": "checked",
+      "note": "Checked totals against done-when 1 and ran the expiry day, double cancel, two concurrent refunds (one succeeded, pay called once) and an unknown sku. Findings B2, B3 and B8. The store is in memory, so there are no migrations or database transactions. A failing or slow payment was judged by reading the code only."
+    },
+    {
+      "standard": 5,
+      "state": "not-checked",
+      "note": "Assigned to reviewer A."
+    },
+    {
+      "standard": 6,
+      "state": "checked",
+      "note": "Rendered the page in ar, en and an unsupported language and read the HTML: B5, B6, B9, B10. Not opened in a browser or screen reader. The page has no controls, styling or loading state to check."
+    },
+    {
+      "standard": 7,
+      "state": "not-checked",
+      "note": "Assigned to reviewer A. I ran node --test (5 pass) and report the gaps I saw in B7."
+    },
+    {
+      "standard": 8,
+      "state": "not-checked",
+      "note": "Assigned to reviewer A."
+    },
+    {
+      "standard": 9,
+      "state": "checked",
+      "note": "Read every throw and triggered the main ones. There is no logging. Messages leak no data; B8 is a silent fault and B10 gives unclear errors. A payment error is rethrown unchanged."
+    },
+    {
+      "standard": 10,
+      "state": "not-checked",
+      "note": "Assigned to reviewer A."
+    }
+  ],
+  "seeIt": [
+    "In the repository root, run: node --test (5 tests pass even with the defects).",
+    "Call summary(createStore(), {id:'c1',role:'customer'}, 'o1', '2026-12-25') and see total 10500; it should be 10350.",
+    "Call cancelOrder(store, {id:'c2',role:'customer'}, 'o1') and see c1's order cancelled and store.sent still empty.",
+    "Pass the summary to orderPage(data, 'ar') and see dir=\"ltr\" and the English word 'Total'."
+  ],
+  "ownerDecisions": [
+    "Should an order keep the discount it was given when placed? summary applies the coupon by today's date, so after the expiry date the same order shows no discount and a higher total.",
+    "What amount should a refund return? refundOrder gives pay only the order, which stores no paid total.",
+    "If the payment call times out after the money has moved, the order returns to 'cancelled' and staff can refund it again. Should the payment side be required to use the order id as an idempotency key?"
+  ]
+}
