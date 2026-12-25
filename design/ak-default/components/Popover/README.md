@@ -24,6 +24,7 @@ Non-modal panel anchored to its trigger, for short content and a few controls.
 | --- | --- |
 | open | Overlay surface; focus moves in. |
 | flip | Flips when it does not fit. |
+| low screen | Below 480 px of height it takes the middle of the screen. The same holds for a .ak-menu opened as a popover. |
 
 **Accessibility** — Role: dialog (non-modal) Keyboard: Escape closes and returns focus; Tab leaves and closes. Screen reader: Title announced on open.
 
@@ -32,4 +33,4 @@ Non-modal panel anchored to its trigger, for short content and a few controls.
 **Do:** Keep it under ~5 controls.  
 **Don't:** Popover inside popover.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--color-bg-overlay`, `--color-border-overlay`, `--color-text-primary`, `--elevation-overlay`, `--motion-distance-overlay`, `--motion-duration-enter`, `--motion-duration-exit`, `--motion-easing-enter`, `--motion-easing-exit`, `--radius-card`, `--size-popover`, `--space-32`, `--space-8`, `--space-inline-sm`, `--space-inset-md`, `--space-stack-sm`, `--z-popover`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--color-bg-overlay`, `--color-border-overlay`, `--color-text-primary`, `--elevation-overlay`, `--motion-distance-overlay`, `--motion-duration-enter`, `--motion-duration-exit`, `--motion-easing-enter`, `--motion-easing-exit`, `--radius-card`, `--size-popover`, `--space-16`, `--space-32`, `--space-8`, `--space-inline-sm`, `--space-inset-md`, `--space-stack-sm`, `--z-popover`

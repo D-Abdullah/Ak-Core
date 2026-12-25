@@ -314,7 +314,7 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 :is(.ak-dialog__body, .ak-sidepanel__body, .ak-drawer__body):focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
 .ak-dialog__footer { display: flex; justify-content: flex-end; gap: var(--space-inline-md); padding: var(--space-inset-md) var(--space-inset-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); background: var(--color-bg-surface); }
 @media (prefers-reduced-motion: no-preference) { .ak-dialog[open] { animation: ak-dialog-in var(--motion-duration-overlay) var(--motion-easing-enter); } } /* no entrance movement under reduced motion */
-@keyframes ak-dialog-in { from { opacity: var(--opacity-0); transform: translateY(var(--space-8)); } }
+@keyframes ak-dialog-in { from { opacity: var(--opacity-0); transform: translateY(var(--motion-distance-overlay)); } }
 @media (max-width: 767px) { .ak-dialog { inline-size: calc(100% - var(--space-16)); } .ak-dialog__header { padding: var(--space-inset-md) var(--space-inset-md) var(--space-stack-sm); } .ak-dialog__body { padding-inline: var(--space-inset-md); } .ak-dialog__footer { flex-direction: column-reverse; } .ak-dialog__footer > .ak-btn { inline-size: 100%; } }
 
 /* ── Toast ── */
@@ -334,7 +334,19 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-toast[data-tone="warning"] { --toast-accent: var(--color-feedback-warning-icon); }
 .ak-toast[data-tone="danger"] { --toast-accent: var(--color-feedback-danger-icon); }
 .ak-toast[data-tone="info"] { --toast-accent: var(--color-feedback-info-icon); }
-@keyframes ak-toast-in { from { opacity: var(--opacity-0); transform: translateY(var(--space-8)); } }
+@keyframes ak-toast-in { from { opacity: var(--opacity-0); transform: translateY(var(--motion-distance-enter)); } } /* a quiet product has no distance here: the toast fades in without moving */
+
+/* ── A low screen: a phone on its side, or a page zoomed to 400% (320 × 256 px) ── */
+/* Header, body and footer no longer fit one above the other, so the dialog scrolls as one and no part stays pinned. The buttons share a row where they can */
+@media (max-height: 479px) {
+  .ak-dialog { max-block-size: calc(100% - var(--space-16)); overscroll-behavior: contain; }
+  .ak-dialog > * { flex: none; }
+  .ak-dialog__body { overflow: visible; }
+  .ak-dialog__footer { flex-flow: row wrap; }
+  .ak-dialog__footer > .ak-btn { flex: 1 1 auto; inline-size: auto; }
+  /* toasts that stack higher than the screen are scrolled inside their region: a page cannot scroll to what is fixed on it */
+  .ak-toast-region { max-block-size: calc(100% - var(--space-32)); overflow: auto; overscroll-behavior: contain; }
+}
 
 /* ── Tooltip ── */
 .ak-tooltip { max-inline-size: var(--size-tooltip); padding: var(--space-4) var(--space-inset-sm); background: var(--color-tooltip-bg); color: var(--color-tooltip-text);
@@ -443,7 +455,10 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-menuitem:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-disabled); cursor: not-allowed; }
 .ak-menuitem__meta { margin-inline-start: auto; color: var(--color-text-muted); }
 .ak-menu__sep { block-size: 0; margin: var(--space-4) var(--space-inset-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
-
+/* the usual width of a menu does not push it out of a screen of 320 px */
+.ak-menu[popover] { box-sizing: border-box; min-inline-size: min(var(--size-popover), 100% - var(--space-16)); }
+/* on a low screen (also 400% zoom) there is no room above or below the control: the menu takes the middle of the screen and scrolls inside */
+@media (max-height: 479px) { .ak-menu[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; } }
 /* ── Inline field action (reveal, clear) ── */
 .ak-control__action { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; inline-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); block-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); flex: none;
   margin-inline-end: calc(var(--space-4) * -1); border-radius: var(--radius-xs); color: var(--color-text-secondary); cursor: pointer; }
@@ -619,7 +634,11 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-palette__group { display: block; padding: var(--space-8) var(--space-inset-sm) var(--space-4); color: var(--color-text-muted); }
 .ak-palette__foot { display: flex; flex-wrap: wrap; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); color: var(--color-text-muted); background: var(--color-bg-surface); }
 .ak-palette__foot > span { display: inline-flex; align-items: center; gap: var(--space-4); }
-
+.ak-palette__input > .ak-iconbtn { flex: none; }
+/* what the search has to say above the results, for example that nothing has this name */
+.ak-palette__note { margin: 0; padding: var(--space-inset-sm) var(--space-inset-md) 0; color: var(--color-text-secondary); }
+/* on a low screen the key hints make way for the results; Escape and the Close button still close */
+@media (max-height: 479px) { .ak-palette { max-block-size: calc(100% - var(--space-16)); } .ak-palette__foot { display: none; } }
 /* ── Footer (Web) ── */
 .ak-footer { display: grid; gap: var(--space-stack-xl); padding: var(--space-inset-xl) var(--space-inset-lg); background: var(--color-bg-surface-sunken); color: var(--color-text-secondary); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
 .ak-footer__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--space-160), 1fr)); gap: var(--space-stack-lg) var(--space-inline-lg); }
@@ -784,7 +803,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-popover__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-popover__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }
-
+/* On a low screen (also 400% zoom) there is no room above or below the control: the popover takes the middle of the screen and scrolls inside. With more room it keeps its own height, so it can flip */
+@media (max-height: 479px) { .ak-popover[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; } }
 /* ── Filters ── */
 .ak-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
 .ak-filterbar__chips { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); align-items: center; min-inline-size: 0; }
@@ -1112,7 +1132,18 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-consent__pref > div { display: grid; gap: var(--space-2); }
 .ak-consent__pref > div > * { margin: 0; }
 .ak-consent__pref > div > :last-child { color: var(--color-text-secondary); }
+/* the settings may be a native dialog; a closed one must stay hidden although .ak-consent sets its own display */
+dialog.ak-consent:not([open]) { display: none; }
 
+/* ── A low screen (also a page zoomed to 400%): the side panel scrolls as one, and a banner never grows past the screen ── */
+@media (max-height: 479px) {
+  .ak-sidepanel { overscroll-behavior: contain; }
+  .ak-sidepanel > * { flex: none; }
+  .ak-sidepanel__body { overflow: visible; }
+  .ak-sidepanel__footer { flex-flow: row wrap; }
+  .ak-sidepanel__footer > .ak-btn { flex: 1 1 auto; inline-size: auto; }
+  .ak-consent { box-sizing: border-box; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
+}
 /* ── Assistant chat ── */
 .ak-chat { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-stack-sm); max-inline-size: var(--size-chat); background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: hidden; }
 .ak-chat__log { display: grid; gap: var(--space-stack-md); padding: var(--space-inset-md); overflow: auto; align-content: start; }
@@ -1363,6 +1394,21 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-actionsheet__item[data-destructive] { color: var(--color-feedback-danger-text); }
 .ak-actionsheet__item[data-cancel] { font-weight: var(--font-weight-semibold); border: 0; }
 
+/* A sheet never grows past the screen: it scrolls inside. The title row and the separate Close stay in view while the rest moves */
+.ak-sheet, .ak-actionsheet { max-block-size: 100%; overflow: auto; overscroll-behavior: contain; grid-auto-rows: max-content; }
+.ak-sheet { scroll-padding-block-start: var(--space-64); }
+.ak-sheet__head { position: sticky; inset-block-start: calc(var(--space-8) * -1); z-index: var(--z-sticky); background: var(--color-bg-overlay); }
+.ak-actionsheet { scroll-padding-block-end: var(--space-80); }
+.ak-actionsheet > .ak-actionsheet__group:last-child:not(:first-child) { position: sticky; inset-block-end: 0; z-index: var(--z-sticky); }
+/* a sheet that is a native dialog or a popover sits at the lower edge; a little of the page stays visible above it */
+:is(dialog, [popover]):is(.ak-sheet, .ak-actionsheet) { position: fixed; inset-block: auto 0; inset-inline: 0; box-sizing: border-box; inline-size: 100%; max-inline-size: min(var(--size-dialog-md), 100%); margin-block: 0; margin-inline: auto; max-block-size: calc(100% - var(--space-16)); }
+:is(dialog, [popover]).ak-actionsheet { background: transparent; border: 0; color: var(--color-text-primary); }
+:is(dialog, [popover]):is(.ak-sheet, .ak-actionsheet)::backdrop { background: var(--color-scrim); }
+/* on a low screen (also 400% zoom) nothing is pinned: the pinned rows would leave no room for what is between them */
+@media (max-height: 479px) {
+  .ak-sheet__head, .ak-actionsheet > .ak-actionsheet__group:last-child:not(:first-child) { position: static; }
+  .ak-sheet, .ak-actionsheet { scroll-padding-block: 0; }
+}
 /* ── Pull to refresh ── */
 .ak-ptr { display: grid; justify-items: center; gap: var(--space-4); padding-block: var(--space-inset-sm); color: var(--color-text-secondary); }
 .ak-ptr > .ak-spinner { inline-size: var(--size-icon-lg); block-size: var(--size-icon-lg); border-color: var(--color-border-default); border-block-start-color: var(--color-action-primary-bg); }

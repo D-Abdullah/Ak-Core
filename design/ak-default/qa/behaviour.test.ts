@@ -172,7 +172,7 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
 
 // ── PRB-DS-265: the modal dialogs of the cards on a very low screen (320 x 256 is 1280 x 1024 at 400% zoom), with the text of the card and a long one, at 100% and 200% text size. Everything can be scrolled into view,
 //    a control that gets the focus shows, and nothing is wider than the screen. A line of text counts as seen from 70% of its height, a control when all of it shows, or 44 px (a touch target). The Angular confirm dialog: ai/prep/evidence/ds-1.0.1/r1-platforms/ng-proof.mjs
-//    Not here, because it is open: menu, popover, filter panel, listbox, calendar and sheets with the popover attribute, and at 200% text size the result list of the command palette and its last key hint in Arabic (PRB-DS-266, to be closed before the gate of 2.0)
+//    Not here: menu, popover and sheets with the popover attribute (see PRB-DS-266 below, at 100% text size). Open: filter panel, listbox, calendar, and at 200% text size the result list of the command palette and its last key hint in Arabic
 { const LONG = { ar: ' يبقى الطلب مفتوحًا حتى يراجعه عمر نبيل، ثم ينتقل مع مرفقاته إلى الأرشيف.', en: ' The request stays open until Omar Nabil has reviewed it, and then moves to the archive with its attachments.' };
   const AT = { top: 'inset-block-start: 4px', middle: 'inset-block-start: 110px', bottom: 'inset-block-end: 4px' }, OWN = 'box-sizing: border-box; max-block-size: 100%; overflow: auto';
   const LOW: [string, string, 'dialog' | 'popover' | 'anchored' | 'fixed', string?][] = [['Dialog', '.ak-dialog', 'dialog'], ['Drawer', '.ak-sidepanel', 'dialog'], ['MobileDrawer', '.ak-drawer', 'dialog'], ['CommandPalette', '.ak-palette', 'dialog'], ['BottomSheet', '.ak-sheet', 'dialog'], ['ActionSheet', '.ak-actionsheet', 'dialog'],
@@ -337,5 +337,77 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
       const out = targets.filter((e) => { e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const q = e.getBoundingClientRect(); return q.top < -0.5 || q.left < -0.5 || q.bottom > innerHeight + 0.5 || q.right > innerWidth + 0.5; });
       return targets.length ? out.map((e) => (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 20)) : ['no target found']; }, sel);
     check('T2.1', `${card} ${lang}: the popup is fully reachable at 320 x 256`, !lost.length, lost.slice(0, 4)); await p.close(); } }
+
+// ── PRB-DS-266: at 400% zoom (a viewport of 320 × 256 px) every overlay is reached by touch and by keyboard. A page cannot scroll what is fixed on top of it, so each surface
+//    has to fit the screen and scroll by itself. Touch is a real swipe (it does not move what only a script can scroll); the keyboard is Tab and Page Down
+{ const full = css('ak-default.css');
+  // the same style sheet without what it says for a low screen: the must-fail case, so that a check that passes for no reason shows
+  const withoutLow = (sheet: string) => { let out = sheet; for (let i = out.search(/@media \(max-height:[^{]*\{/); i >= 0; i = out.search(/@media \(max-height:[^{]*\{/)) { let depth = 0, j = out.indexOf('{', i); for (; j < out.length; j++) { if (out.charAt(j) === '{') depth++; else if (out.charAt(j) === '}' && --depth === 0) break; } out = out.slice(0, i) + out.slice(j + 1); } return out; };
+  const btn = (text: string, variant = 'secondary', extra = '') => `<button type="button" class="ak-btn" data-variant="${variant}" ${extra}>${text}</button>`;
+  const close = '<button type="button" class="ak-iconbtn" data-variant="ghost" aria-label="Close" data-t="close"><span aria-hidden="true">×</span></button>';
+  const lines = (n: number) => Array.from({ length: n }, (_, i) => `<p>Line ${i + 1}: the reviewer is told and the attachments move to the archive.</p>`).join('');
+  const end = '<p data-t="end">Last line of the text.</p>', field = (id: string, label: string) => `<div class="ak-field"><label class="ak-field__label label" for="${id}">${label}</label><div class="ak-control"><input id="${id}" value="Alexandra Montgomery-Whitfield"></div></div>`;
+  const actions = btn('Cancel', 'ghost', 'data-t="other"') + btn('Add member', 'primary', 'data-t="main"');
+  const switches = ['Analytics', 'Marketing'].map((t, i) => `<div class="ak-consent__pref"><div><strong>${t}</strong><span class="caption">Visit counts and most-used pages. You can change this at any time from the footer of every page.</span></div><button type="button" class="ak-switch" role="switch" aria-checked="false" aria-label="${t}" data-t="switch${i}"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span></button></div>`).join('');
+  const items = (n: number, cls: string) => Array.from({ length: n }, (_, i) => `<button type="button" role="menuitem" class="${cls}"${i === n - 1 ? ' data-t="main"' : i === 0 ? ' data-t="first"' : ''}>Action number ${i + 1}</button>`).join('');
+  // [name, markup, what touch and keyboard must reach (end = the last line of the text, head = its first line)]
+  const CASES: [string, string, string[]][] = [
+    ['form dialog', `<dialog class="ak-dialog" id="o" aria-label="Add member"><div class="ak-dialog__header"><h2 class="heading-md">Add a member to the annual report review</h2>${close}</div><div class="ak-dialog__body">${field('a', 'Full name')}${field('b', 'Mobile number')}${end}</div><div class="ak-dialog__footer">${actions}</div></dialog>`, ['close', 'end', 'other', 'main']],
+    ['long dialog', `<dialog class="ak-dialog" id="o" data-size="lg" aria-label="Terms"><div class="ak-dialog__header"><h2 class="heading-md">Terms of the request</h2>${close}</div><div class="ak-dialog__body" tabindex="0" role="region" aria-label="Terms text">${lines(14)}${end}</div><div class="ak-dialog__footer">${actions}</div></dialog>`, ['close', 'end', 'other', 'main']],
+    ['side drawer', `<dialog class="ak-sidepanel body-sm" id="o" aria-label="Request"><div class="ak-sidepanel__header"><div><p class="caption">REQ-2026-004812</p><h2 class="heading-md">Annual report review · Project Atlas</h2></div>${close}</div><div class="ak-sidepanel__body" tabindex="0" role="region" aria-label="Request details">${lines(8)}${end}</div><div class="ak-sidepanel__footer">${actions}</div></dialog>`, ['close', 'end', 'other', 'main']],
+    ['bottom sheet', `<dialog class="ak-sheet body-md" id="o" aria-label="Change item count"><span class="ak-sheet__grabber" aria-hidden="true"></span><div class="ak-sheet__head"><h2 class="heading-sm">Change item count</h2>${close}</div>${field('c', 'Items')}${field('d', 'Note')}${lines(3)}${end}<div class="ak-sheet__actions">${actions}</div></dialog>`, ['close', 'end', 'other', 'main']],
+    ['action sheet', `<dialog class="ak-actionsheet" id="o" aria-label="Request actions"><div class="ak-actionsheet__group" role="menu" aria-label="Request actions"><p class="ak-actionsheet__title caption">REQ-2026-004812 · Annual report review</p>${items(6, 'ak-actionsheet__item')}</div><div class="ak-actionsheet__group"><button type="button" class="ak-actionsheet__item" data-cancel data-t="close">Close</button></div></dialog>`, ['first', 'main', 'close']],
+    ['command palette', `<dialog class="ak-palette" id="o" aria-label="Command palette"><div class="ak-palette__input"><input aria-label="Search" data-t="other">${close}</div><div class="ak-palette__list body-sm" role="listbox" aria-label="Results">${Array.from({ length: 10 }, (_, i) => `<div class="ak-option" role="option" aria-selected="false"${i === 9 ? ' data-t="end"' : ''}>Result number ${i + 1}</div>`).join('')}</div><div class="ak-palette__foot caption"><span>Arrow keys to move</span><span>Enter to open</span><span>Escape to close</span></div></dialog>`, ['other', 'close', 'end']],
+    ['popover', `<button type="button" id="t" popovertarget="o" style="margin-block-start: 120px">Share</button><div class="ak-popover body-sm" popover id="o" role="dialog" aria-label="Share link"><div class="ak-popover__head"><h3 class="heading-sm">Share link</h3>${close}</div>${field('e', 'Link')}${lines(3)}${end}<div class="ak-popover__actions">${actions}</div></div>`, ['close', 'end', 'other', 'main']],
+    ['menu', `<button type="button" id="t" popovertarget="o" style="margin-block-start: 120px">Actions</button><div class="ak-menu body-sm" popover id="o" role="menu" aria-label="Actions">${items(12, 'ak-menuitem')}</div>`, ['main']],
+    ['consent banner', `<section class="ak-consent body-sm" style="position: fixed; inset-block-end: 0; inset-inline: 0; box-sizing: border-box; max-block-size: 100%; overflow: auto" id="o" aria-label="Your privacy"><h2 class="heading-sm" data-t="head">Your privacy</h2><p>We use necessary cookies to run the site. With your consent we also use cookies to measure visits and improve the site. You can change your choice at any time from the privacy settings at the bottom of the page.</p><div class="ak-consent__actions">${btn('Reject non-essential', 'secondary', 'data-t="other"')}${btn('Accept all', 'secondary', 'data-t="main"')}</div></section>`, ['head', 'other', 'main']],
+    ['privacy settings', `<section class="ak-consent body-sm" style="position: fixed; inset-block-end: 0; inset-inline: 0; box-sizing: border-box; max-block-size: 100%; overflow: auto" id="o" aria-label="Privacy settings"><h2 class="heading-sm">Privacy settings</h2><div class="ak-consent__prefs">${switches}</div><div class="ak-consent__actions">${btn('Reject non-essential', 'secondary', 'data-t="other"')}${btn('Save my choices', 'primary', 'data-t="main"')}</div></section>`, ['switch0', 'switch1', 'other', 'main']],
+    ['toasts', `<div class="ak-toast-region" style="position: fixed; inset-block-end: 0; inset-inline: 0; box-sizing: border-box; max-block-size: 100%; overflow: auto" id="o" role="region" aria-label="Notifications">${[1, 2, 3, 4].map((n) => `<div class="ak-toast" data-tone="danger" role="alert"><span></span><div class="ak-toast__body body-sm"><p>Could not upload contract number ${n}</p><p>Files can be up to 10 MB.</p></div><div class="ak-toast__actions">${btn('Choose another file', 'ghost', `data-size="sm"${n === 4 ? ' data-t="main"' : n === 1 ? ' data-t="other"' : ''}`)}</div></div>`).join('')}</div>`, ['other', 'main']],
+  ];
+  // on the screen and not behind anything
+  const seen = (p: any, t: string): Promise<boolean> => p.evaluate((t: string) => { const e = document.querySelector<HTMLElement>(`[data-t="${t}"]`)!, r = e.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return r.width > 0 && r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && !!hit && (e === hit || e.contains(hit)); }, t);
+  const settle = (p: any) => p.evaluate(async () => { const where = () => [...document.querySelectorAll('*')].map((e) => e.scrollTop).join(); for (let same = 0, last = ''; same < 3; ) { await new Promise((r) => setTimeout(r, 40)); const now = where(); same = now === last ? same + 1 : 0; last = now; } });
+  const open = async (sheet: string, body: string, dir: string) => { const c = await browser.newContext({ viewport: { width: 320, height: 256 }, hasTouch: true }), p = await c.newPage(); await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.setContent(`<!doctype html><html lang="en" dir="${dir}" data-theme="light"><head><style>${sheet}</style></head><body>${body}</body></html>`);
+    if (body.includes('popovertarget')) await p.click('#t'); else await p.evaluate(() => { const o = document.getElementById('o')!; if (o instanceof HTMLDialogElement) o.showModal(); });
+    return { c, p, cdp: await c.newCDPSession(p) }; };
+  // swipes inside the nearest area that the person can scroll, towards the target, until it shows
+  const swipeTo = async (p: any, cdp: any, t: string) => { for (let i = 0; i < 40 && !(await seen(p, t)); i++) {
+      const at = await p.evaluate((t: string) => { const e = document.querySelector<HTMLElement>(`[data-t="${t}"]`)!; let s: HTMLElement | null = e.parentElement;
+        while (s && !(/auto|scroll/.test(getComputedStyle(s).overflowY) && s.scrollHeight > s.clientHeight + 1)) s = s.parentElement;
+        if (!s) return null; const b = s.getBoundingClientRect(), top = Math.max(0, b.top), bottom = Math.min(innerHeight, b.bottom), r = e.getBoundingClientRect(), by = (r.top + r.bottom) / 2 - (top + bottom) / 2;
+        return { x: Math.max(1, Math.min(innerWidth - 1, b.left + b.width / 2)), y: (top + bottom) / 2, by: Math.sign(by) * Math.min(Math.abs(by), 60) }; }, t);
+      if (!at || Math.abs(at.by) < 1) break; const x = Math.round(at.x), from = at.y + at.by / 2; // a finger that moves and rests before it lifts, so that nothing flings on
+      const touchAt = (type: string, y: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      await touchAt('touchStart', from); for (const part of [0.25, 0.5, 0.75, 1, 1]) await touchAt('touchMove', from - at.by * part); await p.waitForTimeout(60); await touchAt('touchEnd', 0); await settle(p); }
+    return seen(p, t); };
+  const tabTo = async (p: any, t: string) => { for (let i = 0; i < 40; i++) { if (await p.evaluate((t: string) => document.activeElement === document.querySelector(`[data-t="${t}"]`), t)) { await settle(p); return seen(p, t); } await p.keyboard.press('Tab'); } return false; };
+  // the end of a text has no tab stop of its own: from each stop of the overlay, Page Down, as a person would to read on
+  const readTo = async (p: any, t: string) => { const key = t === 'head' ? 'PageUp' : 'PageDown'; for (let i = 0; i < 8; i++) { await p.keyboard.press('Tab'); for (let k = 0; k < 6; k++) { if (await seen(p, t)) return true; await p.keyboard.press(key); await settle(p); } } return seen(p, t); };
+  const lostBy = async (sheet: string, body: string, targets: string[], dir: string, how: 'touch' | 'keyboard') => { const lost: string[] = [];
+    for (const t of targets) { const o = await open(sheet, body, dir); if (!(await (how === 'touch' ? swipeTo(o.p, o.cdp, t) : t === 'end' || t === 'head' ? readTo(o.p, t) : tabTo(o.p, t)))) lost.push(`${t} by ${how}`); await o.c.close(); }
+    return lost; };
+  const without = withoutLow(full);
+  check('PRB-DS-266', 'the style sheet says something for a low screen', without.length < full.length);
+  const caught: string[] = [], missed: string[] = [];
+  // a surface that cannot scroll by itself, as some of these could not: the must-fail case of the swipe, so that a pass means something
+  const stiff = '\n#o { max-block-size: none !important; overflow: visible !important; }';
+  for (const [name, body, targets] of CASES) {
+    // the list of the palette is walked with the arrow keys by the script of the product, so its last option has no tab stop
+    const keys = name === 'command palette' ? targets.filter((t) => t !== 'end') : targets;
+    for (const dir of ['ltr', 'rtl']) { const lost = [...(await lostBy(full, body, targets, dir, 'touch')), ...(await lostBy(full, body, keys, dir, 'keyboard'))];
+      const o = await open(full, body, dir); const box = await o.p.evaluate(() => { const b = document.getElementById('o')!.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; }); await o.c.close();
+      check('PRB-DS-266', `${dir}, 320 × 256, ${name}: it fits the screen, and touch and keyboard reach ${targets.join(', ')}`, box.left >= -0.5 && box.right <= 320.5 && box.top >= -0.5 && box.bottom <= 256.5 && !lost.length, { box, lost }); }
+    if ((await lostBy(without, body, targets, 'ltr', 'touch')).length) caught.push(name);
+    if (!(await lostBy(full + stiff, body, targets, 'ltr', 'touch')).length) missed.push(name);
+  }
+  check('PRB-DS-266', `must fail: each of the ${CASES.length} overlays loses something by touch when it cannot scroll by itself`, !missed.length, { missed });
+  check('PRB-DS-266', 'must fail: without the rules for a low screen, both dialogs and the side drawer lose something by touch', ['form dialog', 'long dialog', 'side drawer'].every((n) => caught.includes(n)), { caught });
+  // the entrance of a dialog and of a toast moves by the distance of the motion level; a quiet toast does not move
+  for (const [level, dialogMoves, toastMoves] of [['quiet', 8, 0], ['standard', 8, 8]] as const) { const p = await browser.newPage(); await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await p.setContent(`<!doctype html><html lang="en" data-ak-motion="${level}"><head><style>${full}</style></head><body><dialog class="ak-dialog" open>Dialog</dialog><div class="ak-toast">Toast</div></body></html>`);
+    const moved: number[] = await p.evaluate(() => ['.ak-dialog', '.ak-toast'].map((s) => { const e = document.querySelector(s)!; const a = e.getAnimations()[0]; if (!a) return -1; a.pause(); a.currentTime = 0; return new DOMMatrix(getComputedStyle(e).transform).m42; })); await p.close();
+    check('PRB-DS-266', `motion level ${level}: a dialog comes in from ${dialogMoves} px, a toast from ${toastMoves} px`, moved[0] === dialogMoves && moved[1] === toastMoves, moved); } }
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
