@@ -698,7 +698,7 @@
       "id": "T3.6",
       "wave": 3,
       "title": "Angular and Expo kits follow the new tokens",
-      "needs": ["T1.9", "T2.1", "T2.2"],
+      "needs": ["T1.9", "T2.1"],
       "after": ["T3.1", "T3.2", "T3.3", "T3.4"],
       "owns": [
         "design/ak-default/platforms/"
@@ -708,7 +708,7 @@
       "effort": "M",
       "check": "`npm run platforms`",
       "done": "Both kits pass",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T3.7",
