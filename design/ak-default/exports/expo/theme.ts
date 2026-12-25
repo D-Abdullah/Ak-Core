@@ -766,7 +766,7 @@ export const fontFamilies = {
 } as const;
 /** Arabic faces (first Arabic family in each web stack); React Native has no font fallback lists. */
 export const fontFamiliesAr = {
- "display": "Amiri",
+ "display": "IBM Plex Sans Arabic",
  "text": "IBM Plex Sans Arabic",
  "mono": "IBM Plex Mono"
 } as const;
@@ -787,44 +787,44 @@ export const borderWidthControl = {
 export const type = {
  "display2xl": {
   "fontFamily": "display",
-  "fontSize": 53,
-  "lineHeight": 54,
+  "fontSize": 58,
+  "lineHeight": 59,
   "fontWeight": "380",
-  "letterSpacing": -1.06
+  "letterSpacing": -1.27
  },
  "display2xlAr": {
   "fontFamily": "display",
-  "fontSize": 55,
-  "lineHeight": 74,
-  "fontWeight": "400",
+  "fontSize": 48,
+  "lineHeight": 67,
+  "fontWeight": "600",
   "letterSpacing": 0
  },
  "displayXl": {
   "fontFamily": "display",
-  "fontSize": 43,
-  "lineHeight": 45,
+  "fontSize": 46,
+  "lineHeight": 48,
   "fontWeight": "380",
-  "letterSpacing": -0.78
+  "letterSpacing": -0.82
  },
  "displayXlAr": {
   "fontFamily": "display",
-  "fontSize": 46,
-  "lineHeight": 62,
-  "fontWeight": "400",
+  "fontSize": 38,
+  "lineHeight": 53,
+  "fontWeight": "600",
   "letterSpacing": 0
  },
  "displayLg": {
   "fontFamily": "display",
-  "fontSize": 34,
-  "lineHeight": 37,
+  "fontSize": 36,
+  "lineHeight": 39,
   "fontWeight": "400",
-  "letterSpacing": -0.5
+  "letterSpacing": -0.54
  },
  "displayLgAr": {
   "fontFamily": "display",
-  "fontSize": 35,
-  "lineHeight": 49,
-  "fontWeight": "400",
+  "fontSize": 31,
+  "lineHeight": 43,
+  "fontWeight": "600",
   "letterSpacing": 0
  },
  "headingXl": {
