@@ -1,32 +1,32 @@
-/* ── Round 1 (D-10) — forced colours: focus and current/selected cues that do not rely on box-shadow, background or weight ── */
+/* ── Forced colours: focus and current/selected cues that do not rely on box-shadow, background or weight ── */
 @media (forced-colors: active) {
-  .ak-menuitem:is(:focus-visible, [data-ak-state="focus"]) { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); } /* P2-03: the inset box-shadow ring is dropped in forced colours */
-  .ak-page[aria-current="page"], .ak-cal [aria-selected="true"] > .ak-cal__day, .ak-navitem[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; } /* DD-05 */
+  .ak-menuitem:is(:focus-visible, [data-ak-state="focus"]) { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); } /* the inset box-shadow ring is dropped in forced colours */
+  .ak-page[aria-current="page"], .ak-cal [aria-selected="true"] > .ak-cal__day, .ak-navitem[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
   .ak-navitem[aria-current="page"] > .ak-icon { color: SelectedItemText; }
   .ak-navitem[aria-current="page"]::before { background: SelectedItemText; }
   .ak-cal__day[data-in-range] { outline: var(--border-width-hairline) dashed CanvasText; outline-offset: calc(var(--border-width-hairline) * -2); }
   .ak-cal__day[data-today]::after { background: CanvasText; }
 }
-/* D-10 round-4 review fixes (DD4-06): the active descendant (aria-activedescendant option, tree item, grid cell) is drawn with background and
+/* the active descendant (aria-activedescendant option, tree item, grid cell) is drawn with background and
    box-shadow elsewhere, both dropped in forced colours: a Highlight outline inside its box shows it (the QA runner checks every one) */
 @media (forced-colors: active) {
   :is(.ak-option, .ak-grid [role="gridcell"], .ak-grid td)[data-active], .ak-treeitem[data-active] > .ak-treeitem__row { outline: var(--border-width-focus) dashed Highlight; outline-offset: calc(var(--border-width-focus) * -1); }
   /* a dashed outline marks the active descendant; real focus on it is the solid outline, so focus still changes what is painted */
   :is(.ak-grid [role="gridcell"], .ak-grid td)[data-active]:focus-visible, .ak-treeitem[data-active]:focus-visible > .ak-treeitem__row { outline-style: solid; }
 }
-/* APP controls (round 2, D-10, Codex P2-QA-02): buttons and icon buttons inside an APP surface are at least the APP control size (48 px), small
+/* APP controls: buttons and icon buttons inside an APP surface are at least the APP control size (48 px), small
    buttons included, matching the Expo kit (minHeight and minWidth = size.controlTouch); the QA runner checks it at touch density */
 [data-ak-platform="app"] :is(.ak-btn, .ak-iconbtn) { min-block-size: var(--size-control-touch); min-inline-size: var(--size-control-touch); box-sizing: border-box; }
-/* ── Round 2 (D-10) — forced colours ── */
+/* ── Forced colours: rings, cells and counts ── */
 @media (forced-colors: active) {
-  /* Codex P2-CSS-02: wrappers that draw the ring for a child whose own outline is removed (inputs in .ak-control, the palette input, the card's
+  /* Wrappers that draw the ring for a child whose own outline is removed (inputs in .ak-control, the palette input, the card's
      stretched link) get a system-colour outline; box-shadow is dropped in forced colours */
   .ak-control:is(:focus-within, [data-ak-state="focus"]), .ak-palette__input:focus-within,
   .ak-card:has(.ak-card__link:is(:focus-visible, [data-ak-state="focus"])) { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); }
   .ak-palette__input:focus-within { outline-offset: calc(var(--border-width-focus) * -1); }
-  /* DD2-01: the active grid cell's outline is drawn inside the cell, like its ring in the other modes, so a frozen column never covers it */
+  /* The active grid cell's outline is drawn inside the cell, like its ring in the other modes, so a frozen column never covers it */
   .ak-grid [role="gridcell"]:is(:focus-visible, [data-ak-state="focus"]) { outline-offset: calc(var(--border-width-focus) * -1); }
-  /* DD2-09: a count inside the current nav item is drawn in the inverse system pair, not in author colours */
+  /* A count inside the current nav item is drawn in the inverse system pair, not in author colours */
   .ak-navitem[aria-current="page"] > .ak-badge { background: SelectedItemText; color: SelectedItem; }
 }
 

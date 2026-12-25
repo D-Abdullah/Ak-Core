@@ -169,5 +169,5 @@ export const COMP: Record<string, [string, string]> = {
   'input-placeholder': ['color-text-muted', 'Placeholder (never the only label).'],
   'card-bg': ['color-bg-surface-raised', 'Card fill.'],
   'card-border': ['color-border-default', 'Card outline.'],
-  'signature-numeral-text': ['color-signature-text', 'Key numeral in signature color — display sizes only (enforces F-25).'],
+  'signature-numeral-text': ['color-signature-text', 'Key numeral in signature color — display sizes only.'],
 };

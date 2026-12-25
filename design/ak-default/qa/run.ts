@@ -34,9 +34,12 @@ import { join, dirname } from 'node:path';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { MEDIA_QUERY_SOURCE } from '../source/media-grammar.ts';
-import { serve } from './card-page.ts';
+import { cardPath, serve } from './card-page.ts';
 import { faceId, fontsUsed, readFonts } from './gate-fonts.ts';
 import { amountOf, byPlace, fewer, keyOf, valid, worse, type Known } from './gate-known.ts';
+import { contrastReport } from './gate-contrast.ts';
+import { isTemplate, LIMITS, pageSpeed, PROFILE, speedReport } from './gate-speed.ts';
+import { loadSteady } from './gate-load.ts';
 import { merge, split, startParts, treeHash, type Finding, type Part, type Unit } from './gate-parts.ts';
 
 const require = createRequire(import.meta.url);
@@ -68,11 +71,13 @@ const DENSITIES = list('densities', 'default,compact,touch', ['default', 'compac
 type Accepted = { rule: string; page: string; mode: string; density?: string; dir?: string; maxNodes?: number; maxWidth?: number; detail?: string; reason: string };
 const ACCEPTED: Accepted[] = JSON.parse(readFileSync(join(HERE, 'accepted.json'), 'utf8'));
 // 1.0.1 audit (P2-12, P2-13): contrast and overflow entries also pin what they accept with a whole-string detail pattern (^…$), and overflow entries bound the page width (maxWidth, px)
+// The pattern of a contrast or overflow entry is the text itself, escaped: an alternative or a wildcard beside the reviewed words would accept anything
+const LITERAL = /^\^(?:\\[^A-Za-z0-9]|[^\\^$.*+?()[\]{}|])*\$$/;
 const badAccepted = ACCEPTED.filter((a) => !a.page || !a.mode || !a.reason || (/horizontal-scroll|color-contrast|clipped/.test(a.rule) && a.maxNodes === undefined) || (/clipped|escapes/.test(a.rule) && !a.detail)
-  || (/horizontal-scroll|color-contrast/.test(a.rule) && !/^\^.*\$$/.test(a.detail ?? '')) || (a.rule === 'horizontal-scroll' && a.maxWidth === undefined)
+  || (/horizontal-scroll|color-contrast/.test(a.rule) && !LITERAL.test(a.detail ?? '')) || (a.rule === 'horizontal-scroll' && a.maxWidth === undefined)
   // round 2, R2-P2-QA-10: a contrast entry states the reviewed colours of every node it accepts (no pattern in their place) and that the node is no enabled control
   || (a.rule === 'color-contrast' && ((a.detail ?? '').match(/ \\\[(?:not a control|inactive control)\\\] #[0-9a-f]{6} on #[0-9a-f]{6}/g) ?? []).length !== a.maxNodes));
-if (badAccepted.length) { console.error(`qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes and a detail pattern (^…$ for the first two); horizontal-scroll needs maxWidth; color-contrast needs the state and the exact colours of each node:\n${JSON.stringify(badAccepted, null, 1)}`); process.exit(2); }
+if (badAccepted.length) { console.error(`qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes and a detail pattern (for the first two ^…$ around the literal text, every special sign escaped); horizontal-scroll needs maxWidth; color-contrast needs the state and the exact colours of each node:\n${JSON.stringify(badAccepted, null, 1)}`); process.exit(2); }
 // Known findings (2.0, T0.6): faults of cards that a stricter check found and a later task repairs. They do not fail the gate, they are printed as an open list; a finding that is not
 // listed fails, and so does a place with more faults or a weaker measure than its entry says (gate-known.ts), and an entry (each of its places) that no longer matches or matches less often. The list is no exception: it must be empty for a release (tooling/validators/ds-qa-round.sh)
 const KNOWN: Known[] = JSON.parse(readFileSync(join(HERE, 'known-findings.json'), 'utf8'));
@@ -96,6 +101,8 @@ if (!pages.length) usage('no cards selected');
 // (a hard link has its own path: round 2, DS102B-11); and no output is written in place: put() writes a new file and renames it, so a linked file keeps its bytes
 const SHOTS = [['light', 1280], ['light', 390], ['dark', 1280], ['hc-dark', 390]] as const;
 const shotFile = (c: string, mode: string, width: number) => `${c}-${mode}-${width}.png`;
+// declared here: a run in parts joins them (finish) before the pages of a single run are defined
+const AGAIN = 'pages loaded again after a network change';
 const put = (file: string, data: string | Buffer) => { const t = `${file}.${process.pid}.tmp`; rmSync(t, { force: true }); writeFileSync(t, data, { flag: 'wx' }); renameSync(t, file); };
 const VISUAL = process.argv.includes('--visual'), cmp = arg('compare', ''), baseline = new Map<string, Buffer>();
 if (cmp && !VISUAL) usage('--compare needs --visual');
@@ -129,7 +136,7 @@ const partial = [PART && `part ${PART.part} of ${PART.of}`, ONLY.length > 0 && `
 // Joins the parts, writes the result and ends the process. A run that cannot be joined has no result: it neither writes one nor leaves the exit code of a good run
 function finish(parts: Part[], also: string[] = []): never {
   const plan = PART ? [PLAN[PART.part - 1]] : PLAN, units = PART ? plan[0] : UNITS;
-  const { problems, counts, findings, used, tools } = merge({ ...WANT, units }, plan, PART ? parts.map((p) => ({ ...p, part: 1, of: 1 })) : parts); problems.unshift(...also);
+  const { problems, counts, findings, used, speed, tools } = merge({ ...WANT, units }, plan, PART ? parts.map((p) => ({ ...p, part: 1, of: 1 })) : parts); problems.unshift(...also);
   if (treeHash(ROOT, UPDATE ? ['qa/aria'] : []) !== WANT.tree) problems.push('the files of the design system changed during the run');
   if (problems.length) usage(`no result, the parts are not one complete run:\n  ${problems.join('\n  ')}`);
   // an accepted entry that matched nothing in a full run is stale: it must be removed, not kept as a blanket exception (round 1, P2-01). Only the joined run can know it
@@ -144,9 +151,14 @@ function finish(parts: Part[], also: string[] = []): never {
   const done = units.filter((u) => u !== MATRIX).length;
   mkdirSync(RESULTS, { recursive: true });
   if (!partial.length) put(SECONDS, JSON.stringify(Object.fromEntries(parts.flatMap((p) => p.done.map((u) => [u.page, u.seconds])))));
-  put(join(RESULTS, partial.length ? 'partial.json' : 'latest.json'), JSON.stringify({ ...(partial.length ? { partial } : {}), tools, fonts: NO_FONTS || SHIPPED, pages: done, modes: MODES, densities: DENSITIES, counts, findings, open }, null, 1));
+  put(join(RESULTS, partial.length ? 'partial.json' : 'latest.json'), JSON.stringify({ ...(partial.length ? { partial } : {}), tools, fonts: NO_FONTS || SHIPPED, pages: done, modes: MODES, densities: DENSITIES, counts, ...(Object.keys(speed).length ? { speed } : {}), findings, open }, null, 1));
+  if (!partial.length) put(join(RESULTS, 'contrast-apca.md'), contrastReport()); // APCA values of the colour pairs: information, never a finding
+  // the report is written only when the run measured every template, so it never holds a part of them
+  const templates = CARDS.filter(isTemplate).sort(); if (templates.length && templates.every((c) => speed[c])) put(join(RESULTS, 'page-speed.md'), speedReport(templates.map((c) => [c, speed[c]])));
   console.log(`\n${done} pages · ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' · ')}`);
   console.log(`FONTS: ${NO_FONTS || SHIPPED.join(', ')}`);
+  console.log(`RELOADS after a network change: ${counts[AGAIN] ?? 0}`);
+  for (const [c, s] of Object.entries(speed)) console.log(`PAGE SPEED ${c}: LCP ${s.lcp} ms, CLS ${s.cls}`);
   if (partial.length) console.log(`PARTIAL RUN, not the gate: ${partial.join('; ')}`);
   const by: Record<string, number> = {}; for (const f of findings) by[`${f.check}/${f.rule}`] = (by[`${f.check}/${f.rule}`] ?? 0) + 1;
   if (open.length) { const mine = KNOWN.filter((k) => Object.keys(k.places).some((p) => met.has(place(k, p)))); console.log(`OPEN LIST (qa/known-findings.json): ${open.length} known finding(s) in ${mine.length} entries, to be repaired before the release`);
@@ -364,7 +376,7 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
   const joined = (e, o, w) => { const g = e.parentElement; if (o.previousElementSibling !== e || !g.matches('.ak-btngroup, .ak-splitbtn') || !e.matches('.ak-btn') || !o.matches('.ak-btn')) return false;
     const rtl = getComputedStyle(g).direction === 'rtl'; return w <= Math.min(line(e, rtl ? 'Left' : 'Right'), line(o, rtl ? 'Right' : 'Left')) + 0.1; };
   const H = els.map(hit), M = els.map(need);
-  els.forEach((e, i) => { const h = H[i], min = M[i], tol = min === ${TARGET_MIN} ? 0.001 : 0.5, q = e.getBoundingClientRect(); const [w, t] = min === ${APP_MIN} ? [Math.min(q.width, h.R - h.L), Math.min(q.height, h.B - h.T)] : [h.R - h.L, h.B - h.T]; // an APP control is that big itself
+  els.forEach((e, i) => { const h = H[i], min = M[i], tol = min === ${TARGET_MIN} ? 0.001 : 0.02, q = e.getBoundingClientRect(); const [w, t] = min === ${APP_MIN} ? [Math.min(q.width, h.R - h.L), Math.min(q.height, h.B - h.T)] : [h.R - h.L, h.B - h.T]; // an APP control is that big itself
     if (w < min - tol || t < min - tol) { const col = e.matches('.ak-cal__day') ? e.closest('td') : e.matches('.ak-cal td') ? e : null, cal = col && col.closest('.ak-cal');
       if (min > ${TARGET_MIN} && cal && t >= min - tol && w >= ${TARGET_MIN} && w >= col.getBoundingClientRect().width - 0.5 && cal.getBoundingClientRect().width < 7 * min) days++; else fail(min, e, w, t); }
     for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o)) continue; // every pair of unrelated targets, two plain boxes included (1.0.1 audit, P2-17)
@@ -442,7 +454,7 @@ const STATE_RATIO = `((i) => { const e = document.querySelector('[data-qa-s="' +
     const min = big ? 3 : 4.5; if (!worst || r / min < worst.ratio / worst.min) worst = { ratio: r, shown: show(r), min, name }; }
   // icon-only controls: every drawn shape of every icon (stroke, else fill) against its background, WCAG 1.4.11 (round 8, T-30; round 9, T-32)
   if (!worst) for (const shape of e.querySelectorAll('svg :is(path, circle, ellipse, rect, line, polyline, polygon, use)')) { if (shape.closest('defs, clipPath, mask, symbol, pattern, marker') || !shape.checkVisibility({ visibilityProperty: true })) continue; const q = shape.getBoundingClientRect(); if (!q.width && !q.height) continue;
-    const s = getComputedStyle(shape), stroke = rgb(s.stroke), fill = rgb(s.fill), c0 = stroke ? fade(stroke, parseFloat(s.strokeOpacity || '1')) : fill ? fade(fill, parseFloat(s.fillOpacity || '1')) : null; if (!c0) continue;
+    const s = getComputedStyle(shape), o = (x) => parseFloat(x || '1'), stroke = parseFloat(s.strokeWidth) > 0 && o(s.strokeOpacity) > 0 ? rgb(s.stroke) : null, fill = o(s.fillOpacity) > 0 ? rgb(s.fill) : null, c0 = stroke && stroke.a !== 0 ? fade(stroke, o(s.strokeOpacity)) : fill && fill.a !== 0 ? fade(fill, o(s.fillOpacity)) : null; if (!c0) continue;
     const r = ratio(paint(shape, c0), under(shape)); if (!worst || r < worst.ratio) worst = { ratio: r, shown: show(r), min: 3, name: name + ' (icon)' }; }
   if (worst && gradient) worst.gradient = true; // a background image/gradient cannot be measured from styles: reported for review (round 8, T-29)
   return worst; })`;
@@ -499,10 +511,13 @@ const MOTION = `(async () => { const bad = []; const OK = /^(color|background-co
 const FROZEN = `(async () => { const bad = []; let n = 0, gaps = 0; const all = [...document.querySelectorAll('.ak-grid')], lang = (e) => (e.closest('[lang]') || document.documentElement).lang;
   const grids = all.map((g) => ({ lang: lang(g), scrolls: false, under: 0 })); // under: checks in a row that really has a frozen cell, counted per grid
   for (const [gi, g] of all.entries()) { let w = g.parentElement; while (w && !/auto|scroll/.test(getComputedStyle(w).overflowX)) w = w.parentElement; if (!w || w.scrollWidth <= w.clientWidth + 1) continue; grids[gi].scrolls = true;
-    const row = [...g.querySelectorAll('tbody tr')].find((r) => r.children.length > 2 && ![...r.children].some((x) => x.hasAttribute('colspan'))); if (!row) { gaps++; continue; }
-    const cells = [...row.children], sticky = cells.filter((x) => getComputedStyle(x).position === 'sticky');
+    const drawn = (x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0 && x.checkVisibility({ visibilityProperty: true, opacityProperty: true }); }; // a hidden row has nothing under anything
+    const row = [...g.querySelectorAll('tbody tr')].find((r) => r.children.length > 2 && ![...r.children].some((x) => x.hasAttribute('colspan')) && drawn(r)); if (!row) { gaps++; continue; }
+    const cells = [...row.children].filter(drawn), far = (getComputedStyle(w).direction === 'rtl' ? -1 : 1) * w.scrollWidth, at = (x) => { w.scrollLeft = x; return [w.scrollLeft, cells.map((c) => c.getBoundingClientRect().left)]; };
+    const [s0, p0] = at(0), [s1, p1] = at(far); at(0); // frozen = it says sticky and it moves far less than the grid scrolls (sticky without an inset scrolls away)
+    const sticky = cells.filter((x, i) => getComputedStyle(x).position === 'sticky' && Math.abs(p1[i] - p0[i]) <= Math.max(2, Math.abs(s1 - s0) / 4));
     for (const c of cells) for (const from of [0, 1]) { if (sticky.includes(c)) continue; n++; if (sticky.length) grids[gi].under++; const had = c.getAttribute('tabindex'); if (had === null) c.setAttribute('tabindex', '-1');
-      w.scrollLeft = from ? (getComputedStyle(w).direction === 'rtl' ? -1 : 1) * w.scrollWidth : 0; // reached from either end of the scroll range
+      w.scrollLeft = from ? far : 0; // reached from either end of the scroll range
       c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest', inline: 'nearest' }); await new Promise((r) => requestAnimationFrame(() => r(0)));
       const b = c.getBoundingClientRect(); for (const s of sticky) { const a = s.getBoundingClientRect(); const ov = Math.min(a.right, b.right) - Math.max(a.left, b.left); if (ov > 1) bad.push((c.textContent || '').trim().slice(0, 24) + ' under frozen column by ' + Math.round(ov) + 'px'); }
       if (had === null) c.removeAttribute('tabindex'); c.blur(); } }
@@ -586,6 +601,7 @@ if (!PART && JOBS > 1) { // this process only starts the parts and joins them
 }
 const browser = await chromium.launch();
 const { port } = await serve('127.0.0.1', 0), ORIGIN = `http://127.0.0.1:${port}`, outsideUrl = (u: URL) => /^(https?|wss?):$/.test(u.protocol) && u.origin !== ORIGIN;
+const again = (reloads: number) => { if (reloads) bump(AGAIN, reloads); };
 const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}, density = 'default', raw = false, dir = 'ltr', first = '') => {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...opts });
   const pg = await ctx.newPage(), where = { page: c, mode: opts.forcedColors ? 'forced-colors' : `${mode} ${width}px`, density, dir }, url = `${ORIGIN}/components/${c}/preview.html`;
@@ -597,7 +613,9 @@ const open = async (c: string, mode: string, width: number, opts: Record<string,
   pg.on('requestfailed', (r: any) => { const why = r.failure()?.errorText ?? ''; if (!outside(r.url()) && why !== 'net::ERR_ABORTED') once('failed-request', `${r.url()} ${why}`); });
   pg.on('response', (r: any) => { if (r.status() >= 400) once('failed-request', `${r.url()} status ${r.status()}`); });
   await ctx.route(outsideUrl, (r: any) => r.abort()); await ctx.route(url, (r: any) => (r.request().isNavigationRequest() ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: page(c, mode, density, dir, first) }) : r.continue()));
-  await pg.goto(url, { waitUntil: 'load' }); if (!raw) await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600);
+  // a load dropped by a network change is repeated, and what it reported is taken back
+  const mark = now.findings.length;
+  again(await loadSteady(pg, async () => { await pg.goto(url, { waitUntil: 'load' }); if (!raw) await pg.addStyleTag({ content: NO_CARET }); await pg.evaluate('document.fonts.ready'); await pg.waitForTimeout(600); }, () => { now.findings.length = mark; }));
   return { pg, ctx };
 };
 // Stable paint (D-10 round-4 review fixes, DT4-07): a screenshot counts only when two consecutive captures are equal (each capture renders a
@@ -727,7 +745,7 @@ const frozen = async (c: string, d: string, dir: string) => { const tag = `@320-
 
 const MINE = PLAN[PART ? PART.part - 1 : 0];
 if (MINE.includes(MATRIX)) { const end = begin(MATRIX); for (const width of [1280, 390]) { const ctx = await browser.newContext({ viewport: { width, height: 900 } }); const pg = await ctx.newPage();
-  await pg.route(`${ORIGIN}/`, (r: any) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head>${HEAD}</head><body></body></html>` })); await pg.goto(`${ORIGIN}/`, { waitUntil: 'load' }); const r = await pg.evaluate(DENSITY_CASES); bump('density cases', r.n);
+  await pg.route(`${ORIGIN}/`, (r: any) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head>${HEAD}</head><body></body></html>` })); again(await loadSteady(pg, async () => { await pg.goto(`${ORIGIN}/`, { waitUntil: 'load' }); })); const r = await pg.evaluate(DENSITY_CASES); bump('density cases', r.n);
   for (const b of r.bad) add({ check: 'density', rule: 'density-platform', page: MATRIX, mode: `${width}px`, detail: b }); await ctx.close(); }
   for (const p of FONTS.problems) add({ check: 'fonts', rule: p.rule, page: '(fonts)', mode: 'files', detail: p.detail }); bump('shipped font faces', FONTS.faces.length); end(); }
 for (const c of MINE.filter((u) => u !== MATRIX)) { const end = begin(c); let grids = 0;
@@ -786,6 +804,9 @@ for (const c of MINE.filter((u) => u !== MATRIX)) { const end = begin(c); let gr
     { const cl: string[] = await pg.evaluate(CLIPPED); if (cl.length) add({ check: 'text-spacing', rule: 'text-spacing-clipped', page: c, mode: '1280px', detail: cl.slice(0, 5).join(' | '), nodes: cl.length }); }
     { const k = await pg.evaluate(CONTAIN); for (const b of k.bad) add({ check: 'containment', rule: b.startsWith('escapes') ? 'text-spacing-escapes' : 'text-spacing-text-clipped', page: c, mode: '1280px', detail: b }); }
     await ctx.close(); }
+  if (isTemplate(c)) { const speed = await pageSpeed(browser, ['ar', 'en'].map((lang) => `${ORIGIN}${cardPath(c, lang, 'light')}`)); now!.speed = speed; bump('templates measured for page speed');
+    if (!speed.lcp || speed.lcp > LIMITS.lcp) add({ check: 'speed', rule: 'page-slow-paint', page: c, mode: `${PROFILE.width}px`, ...(speed.lcp ? { detail: `the largest paint comes later than ${LIMITS.lcp} ms on a slow phone\nLCP ${speed.lcp} ms`, measure: Math.floor(100 * LIMITS.lcp / speed.lcp) } : { detail: 'no largest contentful paint was seen' }) });
+    if (speed.cls > LIMITS.cls) add({ check: 'speed', rule: 'page-layout-shift', page: c, mode: `${PROFILE.width}px`, detail: `the content moves by more than ${LIMITS.cls} on a slow phone\nCLS ${speed.cls}`, measure: Math.floor(100 * LIMITS.cls / speed.cls) }); }
   end(); if (!CHILD) process.stdout.write('.');
 }
 const tools = { axe: axeId, chromium: browser.version(), playwright: require('playwright/package.json').version };

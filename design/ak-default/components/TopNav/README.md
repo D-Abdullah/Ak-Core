@@ -2,7 +2,7 @@ Web header: brand, main links, disclosure panels, language switch and one call t
 
 - **Use it for:** Public web pages.
 - **Don't use it for:** Admin (Sidebar).
-- **Platforms:** Web · **ARIA pattern:** navigation + disclosure (mega-menu) · **Angular:** disclosure buttons + CDK a11y (no menu roles, DS-30) · **React Native:** —
+- **Platforms:** Web · **ARIA pattern:** navigation + disclosure (mega-menu) · **Angular:** disclosure buttons + CDK a11y (no menu roles) · **React Native:** —
 
 **Variants**
 

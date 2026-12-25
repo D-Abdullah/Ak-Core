@@ -1,4 +1,4 @@
-Library-neutral chart rules and SVG references (DS-33): data-viz tokens, hairline grid, direct labels, accessible name + summary + table view. The plot area stays LTR in both directions; titles, legends and labels follow the page. The drawing follows its container; never scale it with a viewBox.
+Library-neutral chart rules and SVG references: data-viz tokens, hairline grid, direct labels, accessible name + summary + table view. The plot area stays LTR in both directions; titles, legends and labels follow the page. The drawing follows its container; never scale it with a viewBox.
 
 - **Use it for:** Bar, line, donut, sparkline in Web/Admin/APP.
 - **Don't use it for:** Charts for 1–3 numbers (KpiStat) or exact lookups (Table).

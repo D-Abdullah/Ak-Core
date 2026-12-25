@@ -1,4 +1,4 @@
-A real, verified review with source, date and rating (DS-39). Card text is a labelled sample.
+A real, verified review with source, date and rating. Card text is a labelled sample.
 
 - **Use it for:** Landing and detail pages.
 - **Don't use it for:** Invented quotes or names; edited wording.

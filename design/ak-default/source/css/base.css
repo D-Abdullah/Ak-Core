@@ -5,9 +5,9 @@
    Breakpoints: source/components.css is a build source, not a stylesheet to load. Its media queries name breakpoint tokens as placeholders,
    {bp-NAME} (the bp-NAME value) or {bp-NAME-down} (that value minus 1px), because custom properties cannot be used in @media. source/build.ts
    writes the px values into exports/ak-components.css and components/bundle.css and fails on an unknown or unresolved placeholder or a media
-   query outside its checked grammar (round 2, D-10, Codex P2-CSS-01). */
+   query outside its checked grammar. */
 
-/* D-10 round-4 review fixes (DD4-01 class): the hidden attribute always hides, even on components that set their own display (a hidden
+/* the hidden attribute always hides, even on components that set their own display (a hidden
    .ak-field__error was shown because display: flex beat the UA rule) */
 [hidden]:not([hidden="until-found"]) { display: none !important; }
 /* 1.0.1: a closed native dialog or popover stays hidden although its component sets display (the author rule beats the UA rule). The same classes on
