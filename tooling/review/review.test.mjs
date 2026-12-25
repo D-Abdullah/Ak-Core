@@ -142,6 +142,12 @@ test('refuses findings that are incomplete or contradict themselves', () => {
 test('high-risk work needs two reviewers, and a gap is never a pass', () => {
   const f = fixture();
   refused(pageOf(f, 'high', findings(f.head)), /two different reviewers/);
+  const dir = pack(f, '--lane', 'high').stdout.trim();
+  const one = path.join(temp(), 'one.json'); fs.writeFileSync(one, JSON.stringify(findings(f.head)));
+  assert.equal(run(f.dir, 'verify', dir, one).status, 0);
+  refused(run(f.dir, 'verify', dir), /usage: verify/);
+  fs.writeFileSync(one, JSON.stringify(findings(f.base)));
+  refused(run(f.dir, 'verify', dir, one), /another commit/);
   refused(pageOf(f, 'high', findings(f.head), findings(f.head)), /two different reviewers/);
   const gap = findings('').coverage.map((c) => (c.standard === 3 ? { ...c, state: 'not-checked', note: 'no server' } : c));
   const r = pageOf(f, 'high', findings(f.head, { coverage: gap }), findings(f.head, { reviewer: 'two', coverage: gap }));

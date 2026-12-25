@@ -6,6 +6,8 @@
 //       builds the review pack in .scratch/_tmp/review/<head>/
 //   review.mjs page <pack-dir> <findings.json> [<findings.json>]
 //       checks the findings and prints the short page for the owner
+//   review.mjs verify <pack-dir> <findings.json>
+//       checks one findings file on its own, for an adapter; in high-risk work it is one of two
 // The request file has these "## " sections and no others, so that the builder's reasoning cannot travel with it:
 // Request, Done when, Applies, How to run, Test users and sample data, Known gaps; and optionally Pictures
 // ("not needed: <why>"). Exit codes: 0 = done (page: passed); 1 = refused or a check failed; 2 = unknown command;
@@ -267,10 +269,18 @@ const readFindings = (file, info) => {
   return data;
 };
 
+const packOf = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8'));
+
+const verify = ([dir, file]) => {
+  if (!dir || !file) refuse('usage: verify <pack-dir> <findings.json>');
+  readFindings(file, packOf(dir));
+  return 0;
+};
+
 const page = (args) => {
   const [dir, ...files] = args;
   if (!dir || !files.length || files.length > 2) refuse('usage: page <pack-dir> <findings.json> [<findings.json>]');
-  const info = JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8'));
+  const info = packOf(dir);
   const all = files.map((f) => readFindings(f, info));
   if (info.lane === 'high' && (all.length !== 2 || all[0].reviewer === all[1].reviewer)) refuse('high-risk work needs two different reviewers');
   const findings = all.flatMap((r) => r.findings);
@@ -303,8 +313,8 @@ const page = (args) => {
 
 const [command, ...args] = process.argv.slice(2);
 try {
-  const run = { check, pack, page }[command];
-  if (!run) { console.error('usage: review.mjs check|pack|page ... (see the top of the file)'); process.exitCode = 2; }
+  const run = { check, pack, page, verify }[command];
+  if (!run) { console.error('usage: review.mjs check|pack|page|verify ... (see the top of the file)'); process.exitCode = 2; }
   else process.exitCode = run(args);
 } catch (e) {
   if (!(e instanceof Refusal)) throw e;
