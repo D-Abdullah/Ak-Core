@@ -1192,6 +1192,11 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-floor__pin { z-index: var(--z-raised); position: absolute; inset-block-start: 70%; inset-inline-start: 84%; display: grid; place-items: center; inline-size: var(--space-24); block-size: var(--space-24); margin: calc(var(--space-12) * -1); border-radius: var(--radius-full); background: var(--color-signature-fill); color: var(--color-signature-on-fill); font-weight: var(--font-weight-semibold); }
 .ak-floor__flag { position: absolute; inset-block-start: 79%; inset-inline-end: 15%; }
 .ak-floor__size { position: absolute; inset-block-start: 78%; inset-inline-end: 15.5%; padding-inline: var(--space-4); background: var(--color-bg-overlay); color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
+@media (forced-colors: active) { /* fill and stroke keep their token colours by themselves, which vanish on a system background. No ancestor in these selectors: it would not reach a plan that is repeated with <use> */
+  .ak-floor__wall, .ak-floor__line, .ak-floor__fill, .ak-floor__measure { stroke: CanvasText; }
+  .ak-floor__fill { fill: Canvas; }
+  .ak-floor__pin { outline: var(--border-width-default) solid CanvasText; }
+}
 
 /* ── Home: the sections run from edge to edge ── */
 .ak-shell.ak-home { overflow: clip; } /* hidden would make a scroll container, and nothing inside could stay in view */
@@ -1260,6 +1265,12 @@ dialog.ak-consent:not([open]) { display: none; }
 /* on paper, and in a low window where the sheet would not fit: the still version */
 @media print, (max-height: 479px) {
   .ak-follow .ak-follow__body { --ak-seq-area: initial; --ak-seq-last: initial; --ak-seq-position: initial; --ak-seq-step: initial; --ak-seq-pad: initial; --ak-seq-chip: initial; --ak-seq-mark: initial; --ak-seq-rise: initial; --ak-seq-show: initial; --ak-seq-leave: initial; }
+}
+/* A page break inside a grid does not make its rows longer: the steps would lie over each other and under the next section.
+   So on paper the sections, the sheet and the steps follow one another as plain blocks */
+@media print {
+  .ak-shell.ak-home, .ak-home > .ak-shell__main, .ak-follow__body, .ak-follow__steps { display: block; }
+  .ak-follow__stage, .ak-follow__steps > li { break-inside: avoid; }
 }
 
 /* Documents as a ledger: large names, one line each */
