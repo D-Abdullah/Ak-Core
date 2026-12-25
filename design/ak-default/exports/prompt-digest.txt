@@ -245,3 +245,4 @@ Motion: `--motion-duration-enter` var(--duration-base) · `--motion-duration-exi
 - TemplateFlowStates — APPROVED (1.0.1) — Web
 - TemplateAppStates — APPROVED (1.0.1) — APP
 - TemplateDocument — APPROVED (1.0.1) — Web
+- Illustrations — IMPLEMENTED — all
