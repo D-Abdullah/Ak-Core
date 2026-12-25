@@ -27,8 +27,8 @@ export function themeShapeProblems(name: string, theme: Theme): string[] {
   return fails;
 }
 
-// What a selector of a theme may hold beside its own element: a mode, the platform and the root. Never a class, an element or a part of a component
-const SELECTOR = /\[data-(theme|ak-platform)(="[a-z0-9-]+")?\]|\[data-ak-brand\]|:root|:where\(|:is\(|:not\(|[\s,)*]/g;
+// What a selector of a theme may hold beside its own element: a mode, the visitor's choice of more contrast, the platform and the root. Never a class, an element or a part of a component
+const SELECTOR = /\[data-(theme|ak-platform|ak-pref-contrast)(="[a-z0-9-]+")?\]|\[data-ak-brand\]|:root|:where\(|:is\(|:not\(|[\s,)*]/g;
 const MEDIA = /^@media \((prefers-color-scheme: dark|prefers-contrast: more|forced-colors: active)\)$/;
 
 type Rule = { selector: string; body: string };

@@ -3710,6 +3710,13 @@
    }
   }
  },
+ "text": {
+  "scale": {
+   "$type": "number",
+   "$value": 1,
+   "$description": "Factor on every type size. The visitor's text size raises it (data-ak-pref-text on <html>)."
+  }
+ },
  "bp": {
   "xs": {
    "$type": "dimension",
