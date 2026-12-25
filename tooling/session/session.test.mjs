@@ -225,6 +225,7 @@ test('the run log keeps one line per slice and shows the failed and repeated one
   const shown = run('show').stdout;
   assert.match(shown, /failed: T1 \(sample\): timeout/);
   assert.match(shown, /repeated mistake: guard, 2 times/);
+  assert.match(text, /^\| When \| What \| Kind \| Real cause \| Guard \|$/m, 'the columns the log already uses');
 });
 
 test('the hook lines name scripts that exist', () => {

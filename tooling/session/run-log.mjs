@@ -3,7 +3,7 @@
 //
 //   node run-log.mjs start --task T1 --model "Sonnet medium"
 //   node run-log.mjs end --task T1 --result joined              (or --result failed --reason "...")
-//   node run-log.mjs mistake --what "..." --kind "..." --cause "..."
+//   node run-log.mjs mistake --what "..." --kind "..." --cause "..." [--guard "..."]
 //   node run-log.mjs show                                       the slowest and the failed slices, repeated mistakes
 //
 // Option: --file <path>; default .scratch/notes/run-log.md below the current folder.
@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SLICES = ['## Slices', '| Task | Model | Start | End | Result | Reason if failed |'];
-const MISTAKES = ['## Mistakes', '| Date | What went wrong | Kind | Real cause |'];
+const MISTAKES = ['## Mistakes', '| When | What | Kind | Real cause | Guard |'];
 const rule = (head) => head.replace(/[^|]+/g, '---');
 const cell = (text) => String(text ?? '').replace(/\s*\n\s*/g, ' ').replaceAll('|', '/').trim();
 const row = (values) => `| ${values.map(cell).join(' | ')} |`;
@@ -70,7 +70,7 @@ try {
     save(all);
   } else if (command === 'mistake') {
     const date = new Date().toISOString().slice(0, 10);
-    all.splice(table(all, MISTAKES).end, 0, row([date, option('what'), option('kind'), option('cause')]));
+    all.splice(table(all, MISTAKES).end, 0, row([date, option('what'), option('kind'), option('cause'), option('guard', false)]));
     save(all);
   } else if (command === 'show') {
     const slices = table(all, SLICES).rows.map(([, c]) => c);
