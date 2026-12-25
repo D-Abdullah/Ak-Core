@@ -16,6 +16,7 @@ import { CSS_ORDER, BASE_CSS } from './css/order.ts';
 import { levelVars, reducedVars, motionProblems, signatureProblems } from './check-motion.ts';
 import { reviewNoteProblems, devWordingProblems } from './check-shipped.ts';
 import { renamedTokenProblems } from './check-aliases.ts';
+import { approvalRecordProblems, approvedListProblems } from './check-approval.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = dirname(HERE);
@@ -487,6 +488,8 @@ w('exports/icons/sprite.svg', `<svg xmlns="http://www.w3.org/2000/svg" style="di
 // until approved, and a later version says that its own changes still wait for the owner. The label comes from the frozen list of approved names (1.0.1), not from the batch.
 const released = M.VERSION === M.LAST_RELEASE.version;
 lintFails.push(...releaseStatusProblems(M.VERSION, M.RELEASE_STATUS, M.LAST_RELEASE)); // approved or pending, word for word
+{ const record = join(OUT, '..', '..', 'ai', 'prep', 'DECISIONS.md'); // the owner's record is outside this folder: compared where the repository is present
+  lintFails.push(...approvalRecordProblems(M.LAST_RELEASE, existsSync(record) ? readFileSync(record, 'utf8') : null), ...approvedListProblems(APPROVED_COMPONENTS, JSON.parse(readFileSync(join(HERE, 'check-released.json'), 'utf8')).components)); }
 const inRelease = (r: { name: string }) => APPROVED_COMPONENTS.includes(r.name);
 const invRows = INVENTORY.map((r) => [r.name, inRelease(r) ? `APPROVED (${M.LAST_RELEASE.version})${released ? '' : `; ${M.VERSION} changes pending owner approval (D-07)`}` : `IMPLEMENTED (${M.VERSION}), pending owner approval (D-07)`, r.platforms, r.aria, r.angular, r.rn]);
 w('foundations/06-component-inventory.md', `# Component inventory
@@ -917,7 +920,7 @@ const domainFails: string[] = [];
   if (shipped.length < 100) lintFails.push(`only ${shipped.length} shipped files were read for review notes`); lintFails.push(...shipped.flatMap((f) => reviewNoteProblems(f, out(f))));
   lintFails.push(...devWordingProblems(M.VERSION, ['tokens.json', 'foundations/06-component-inventory.md', 'governance/governance.md', ...shipped].map((f): [string, string] => [f, out(f)])));
   const names = new Set([...out('tokens.css').matchAll(/^\s*--([a-z0-9-]+)\s*:/gm)].map((m) => `--${m[1]}`));
-  lintFails.push(...renamedTokenProblems(JSON.parse(readFileSync(join(HERE, 'check-released-tokens.json'), 'utf8')), names, readFileSync(join(HERE, 'templates', 'gov.md.tpl'), 'utf8'), M.LAST_RELEASE.version)); }
+  lintFails.push(...renamedTokenProblems(JSON.parse(readFileSync(join(HERE, 'check-released.json'), 'utf8')), names, readFileSync(join(HERE, 'templates', 'gov.md.tpl'), 'utf8'), M.LAST_RELEASE.version)); }
 
 // ───────────────────────── report + gate
 // A DTCG token never has children (DTCG 2025.10): no allowlist (round 2, D-10, Codex P1-01).

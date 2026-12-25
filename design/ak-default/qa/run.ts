@@ -68,11 +68,13 @@ const DENSITIES = list('densities', 'default,compact,touch', ['default', 'compac
 type Accepted = { rule: string; page: string; mode: string; density?: string; dir?: string; maxNodes?: number; maxWidth?: number; detail?: string; reason: string };
 const ACCEPTED: Accepted[] = JSON.parse(readFileSync(join(HERE, 'accepted.json'), 'utf8'));
 // 1.0.1 audit (P2-12, P2-13): contrast and overflow entries also pin what they accept with a whole-string detail pattern (^…$), and overflow entries bound the page width (maxWidth, px)
+// The pattern of a contrast or overflow entry is the text itself, escaped: an alternative or a wildcard beside the reviewed words would accept anything
+const LITERAL = /^\^(?:\\[^A-Za-z0-9]|[^\\^$.*+?()[\]{}|])*\$$/;
 const badAccepted = ACCEPTED.filter((a) => !a.page || !a.mode || !a.reason || (/horizontal-scroll|color-contrast|clipped/.test(a.rule) && a.maxNodes === undefined) || (/clipped|escapes/.test(a.rule) && !a.detail)
-  || (/horizontal-scroll|color-contrast/.test(a.rule) && !/^\^.*\$$/.test(a.detail ?? '')) || (a.rule === 'horizontal-scroll' && a.maxWidth === undefined)
+  || (/horizontal-scroll|color-contrast/.test(a.rule) && !LITERAL.test(a.detail ?? '')) || (a.rule === 'horizontal-scroll' && a.maxWidth === undefined)
   // round 2, R2-P2-QA-10: a contrast entry states the reviewed colours of every node it accepts (no pattern in their place) and that the node is no enabled control
   || (a.rule === 'color-contrast' && ((a.detail ?? '').match(/ \\\[(?:not a control|inactive control)\\\] #[0-9a-f]{6} on #[0-9a-f]{6}/g) ?? []).length !== a.maxNodes));
-if (badAccepted.length) { console.error(`qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes and a detail pattern (^…$ for the first two); horizontal-scroll needs maxWidth; color-contrast needs the state and the exact colours of each node:\n${JSON.stringify(badAccepted, null, 1)}`); process.exit(2); }
+if (badAccepted.length) { console.error(`qa/accepted.json: entries must name page, mode and reason; horizontal-scroll/color-contrast/clipping need maxNodes and a detail pattern (for the first two ^…$ around the literal text, every special sign escaped); horizontal-scroll needs maxWidth; color-contrast needs the state and the exact colours of each node:\n${JSON.stringify(badAccepted, null, 1)}`); process.exit(2); }
 // Known findings (2.0, T0.6): faults of cards that a stricter check found and a later task repairs. They do not fail the gate, they are printed as an open list; a finding that is not
 // listed fails, and so does a place with more faults or a weaker measure than its entry says (gate-known.ts), and an entry (each of its places) that no longer matches or matches less often. The list is no exception: it must be empty for a release (tooling/validators/ds-qa-round.sh)
 const KNOWN: Known[] = JSON.parse(readFileSync(join(HERE, 'known-findings.json'), 'utf8'));
@@ -364,7 +366,7 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
   const joined = (e, o, w) => { const g = e.parentElement; if (o.previousElementSibling !== e || !g.matches('.ak-btngroup, .ak-splitbtn') || !e.matches('.ak-btn') || !o.matches('.ak-btn')) return false;
     const rtl = getComputedStyle(g).direction === 'rtl'; return w <= Math.min(line(e, rtl ? 'Left' : 'Right'), line(o, rtl ? 'Right' : 'Left')) + 0.1; };
   const H = els.map(hit), M = els.map(need);
-  els.forEach((e, i) => { const h = H[i], min = M[i], tol = min === ${TARGET_MIN} ? 0.001 : 0.5, q = e.getBoundingClientRect(); const [w, t] = min === ${APP_MIN} ? [Math.min(q.width, h.R - h.L), Math.min(q.height, h.B - h.T)] : [h.R - h.L, h.B - h.T]; // an APP control is that big itself
+  els.forEach((e, i) => { const h = H[i], min = M[i], tol = min === ${TARGET_MIN} ? 0.001 : 0.02, q = e.getBoundingClientRect(); const [w, t] = min === ${APP_MIN} ? [Math.min(q.width, h.R - h.L), Math.min(q.height, h.B - h.T)] : [h.R - h.L, h.B - h.T]; // an APP control is that big itself
     if (w < min - tol || t < min - tol) { const col = e.matches('.ak-cal__day') ? e.closest('td') : e.matches('.ak-cal td') ? e : null, cal = col && col.closest('.ak-cal');
       if (min > ${TARGET_MIN} && cal && t >= min - tol && w >= ${TARGET_MIN} && w >= col.getBoundingClientRect().width - 0.5 && cal.getBoundingClientRect().width < 7 * min) days++; else fail(min, e, w, t); }
     for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o)) continue; // every pair of unrelated targets, two plain boxes included (1.0.1 audit, P2-17)
@@ -442,7 +444,7 @@ const STATE_RATIO = `((i) => { const e = document.querySelector('[data-qa-s="' +
     const min = big ? 3 : 4.5; if (!worst || r / min < worst.ratio / worst.min) worst = { ratio: r, shown: show(r), min, name }; }
   // icon-only controls: every drawn shape of every icon (stroke, else fill) against its background, WCAG 1.4.11 (round 8, T-30; round 9, T-32)
   if (!worst) for (const shape of e.querySelectorAll('svg :is(path, circle, ellipse, rect, line, polyline, polygon, use)')) { if (shape.closest('defs, clipPath, mask, symbol, pattern, marker') || !shape.checkVisibility({ visibilityProperty: true })) continue; const q = shape.getBoundingClientRect(); if (!q.width && !q.height) continue;
-    const s = getComputedStyle(shape), stroke = rgb(s.stroke), fill = rgb(s.fill), c0 = stroke ? fade(stroke, parseFloat(s.strokeOpacity || '1')) : fill ? fade(fill, parseFloat(s.fillOpacity || '1')) : null; if (!c0) continue;
+    const s = getComputedStyle(shape), o = (x) => parseFloat(x || '1'), stroke = parseFloat(s.strokeWidth) > 0 && o(s.strokeOpacity) > 0 ? rgb(s.stroke) : null, fill = o(s.fillOpacity) > 0 ? rgb(s.fill) : null, c0 = stroke && stroke.a !== 0 ? fade(stroke, o(s.strokeOpacity)) : fill && fill.a !== 0 ? fade(fill, o(s.fillOpacity)) : null; if (!c0) continue;
     const r = ratio(paint(shape, c0), under(shape)); if (!worst || r < worst.ratio) worst = { ratio: r, shown: show(r), min: 3, name: name + ' (icon)' }; }
   if (worst && gradient) worst.gradient = true; // a background image/gradient cannot be measured from styles: reported for review (round 8, T-29)
   return worst; })`;
@@ -499,10 +501,13 @@ const MOTION = `(async () => { const bad = []; const OK = /^(color|background-co
 const FROZEN = `(async () => { const bad = []; let n = 0, gaps = 0; const all = [...document.querySelectorAll('.ak-grid')], lang = (e) => (e.closest('[lang]') || document.documentElement).lang;
   const grids = all.map((g) => ({ lang: lang(g), scrolls: false, under: 0 })); // under: checks in a row that really has a frozen cell, counted per grid
   for (const [gi, g] of all.entries()) { let w = g.parentElement; while (w && !/auto|scroll/.test(getComputedStyle(w).overflowX)) w = w.parentElement; if (!w || w.scrollWidth <= w.clientWidth + 1) continue; grids[gi].scrolls = true;
-    const row = [...g.querySelectorAll('tbody tr')].find((r) => r.children.length > 2 && ![...r.children].some((x) => x.hasAttribute('colspan'))); if (!row) { gaps++; continue; }
-    const cells = [...row.children], sticky = cells.filter((x) => getComputedStyle(x).position === 'sticky');
+    const drawn = (x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0 && x.checkVisibility({ visibilityProperty: true, opacityProperty: true }); }; // a hidden row has nothing under anything
+    const row = [...g.querySelectorAll('tbody tr')].find((r) => r.children.length > 2 && ![...r.children].some((x) => x.hasAttribute('colspan')) && drawn(r)); if (!row) { gaps++; continue; }
+    const cells = [...row.children].filter(drawn), far = (getComputedStyle(w).direction === 'rtl' ? -1 : 1) * w.scrollWidth, at = (x) => { w.scrollLeft = x; return [w.scrollLeft, cells.map((c) => c.getBoundingClientRect().left)]; };
+    const [s0, p0] = at(0), [s1, p1] = at(far); at(0); // frozen = it says sticky and it moves far less than the grid scrolls (sticky without an inset scrolls away)
+    const sticky = cells.filter((x, i) => getComputedStyle(x).position === 'sticky' && Math.abs(p1[i] - p0[i]) <= Math.max(2, Math.abs(s1 - s0) / 4));
     for (const c of cells) for (const from of [0, 1]) { if (sticky.includes(c)) continue; n++; if (sticky.length) grids[gi].under++; const had = c.getAttribute('tabindex'); if (had === null) c.setAttribute('tabindex', '-1');
-      w.scrollLeft = from ? (getComputedStyle(w).direction === 'rtl' ? -1 : 1) * w.scrollWidth : 0; // reached from either end of the scroll range
+      w.scrollLeft = from ? far : 0; // reached from either end of the scroll range
       c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest', inline: 'nearest' }); await new Promise((r) => requestAnimationFrame(() => r(0)));
       const b = c.getBoundingClientRect(); for (const s of sticky) { const a = s.getBoundingClientRect(); const ov = Math.min(a.right, b.right) - Math.max(a.left, b.left); if (ov > 1) bad.push((c.textContent || '').trim().slice(0, 24) + ' under frozen column by ' + Math.round(ov) + 'px'); }
       if (had === null) c.removeAttribute('tabindex'); c.blur(); } }
