@@ -1,5 +1,5 @@
 - paragraph: Light
-- heading "Requests by project · الطلبات حسب المشروع" [level=3]
+- heading "Requests by project" [level=3]
 - paragraph: Project Atlas has the most requests (920), the pilot project the fewest (120).
 - paragraph: Categorical · in order, every series named
 - table:
@@ -46,7 +46,7 @@
 - paragraph: Diverging · vs. last year (blue below, orange above)
 - text: −40% 0 +40%
 - paragraph: Dark
-- heading "Requests by project · الطلبات حسب المشروع" [level=3]
+- heading "Requests by project" [level=3]
 - paragraph: Project Atlas has the most requests (920), the pilot project the fewest (120).
 - paragraph: Categorical · in order, every series named
 - table:
@@ -93,7 +93,7 @@
 - paragraph: Diverging · vs. last year (blue below, orange above)
 - text: −40% 0 +40%
 - paragraph: High contrast
-- heading "Requests by project · الطلبات حسب المشروع" [level=3]
+- heading "Requests by project" [level=3]
 - paragraph: Project Atlas has the most requests (920), the pilot project the fewest (120).
 - paragraph: Categorical · in order, every series named
 - table:
@@ -140,7 +140,7 @@
 - paragraph: Diverging · vs. last year (blue below, orange above)
 - text: −40% 0 +40%
 - paragraph: High contrast dark
-- heading "Requests by project · الطلبات حسب المشروع" [level=3]
+- heading "Requests by project" [level=3]
 - paragraph: Project Atlas has the most requests (920), the pilot project the fewest (120).
 - paragraph: Categorical · in order, every series named
 - table:

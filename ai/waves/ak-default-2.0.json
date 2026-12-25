@@ -397,7 +397,7 @@
       "effort": "H",
       "check": "Reproduced findings; related checks",
       "done": "No blocker open before wave 3 starts",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T2.1",
@@ -564,7 +564,7 @@
       "effort": "H",
       "check": "At most 200 KB compressed; title, summary and table for each chart",
       "done": "Colours come from tokens in four modes",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T2.4",
@@ -708,7 +708,7 @@
       "effort": "M",
       "check": "`npm run platforms`",
       "done": "Both kits pass",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T3.7",
