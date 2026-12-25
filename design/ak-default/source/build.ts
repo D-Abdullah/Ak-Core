@@ -11,6 +11,7 @@ import * as THEME_FILE from './tokens/theme.ts'; // read whole: model.ts names i
 import { RAMPS, isHC, isDark, readRgba, resolve, runContrast, runViz, runTiers, componentContrast, cssPairProblems, cardCss, focusRulesDraw, releaseStatusProblems, resolverProblems, mapValueProblem, themeCoverage, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT, bannedCopy, copyGate, drawsOutline, drawsShadow, shadowLayers, dtcgProblems, mapRowProblem, tsMember, tsKeyProblem, cardSources, inventoryProblems, versionProblems } from './checks.ts';
 import * as I from './icons.ts';
 import { illustration, illustrationProblems } from './illustrations.ts';
+import { themeProblems } from './theme-check.ts';
 import { INVENTORY, APPROVED_COMPONENTS } from './inventory.ts';
 import { DOCS, FC, FC_DEFAULT } from './docs.ts';
 import { CSS_ORDER, BASE_CSS } from './css/order.ts';
@@ -200,6 +201,8 @@ a:hover { color: var(--color-text-link-hover); text-decoration-thickness: var(--
 .ak-ltr-wrap { direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
 .ak-rule { border: 0; border-block-start: var(--border-width-hairline) solid var(--color-border-default); margin: 0; }
 .ak-marker { font-family: var(--font-text); font-variant-numeric: tabular-nums; color: var(--color-signature-text); }
+/* a theme with the motif off */
+[data-ak-motif="off"] :is(.ak-rule, .ak-marker) { display: none; }
 /* ── user preferences ── */
 /* motion level: the nearest data-ak-motion decides; Admin is always quiet, APP never expressive; reduced motion wins over all of them */
 ${MOTION_BASE}@media (prefers-reduced-transparency: reduce) { :root { --blur-sm: 0px; --blur-md: 0px; } }
@@ -278,7 +281,8 @@ const demoDiff = Object.entries(demoPrims).filter(([k, p]) => M.PRIMS[k]?.hex !=
 // Every theme of tokens/theme.ts goes through the colour gates (2.0, T0.9; F7): an exported object with the slots of BRAND, also inside a list or a record. The chart
 // colours too: the sequential ramp follows the brand (1.0.1)
 const brandsIn = (v: unknown, name: string): [string, M.Brand][] => (!v || typeof v !== 'object' ? [] : 'accentHue' in v ? [[name, v as M.Brand]] : Object.entries(v).flatMap(([k, x]) => brandsIn(x, name ? `${name}.${k}` : k)));
-const THEMES = brandsIn(THEME_FILE, '').filter(([, b]) => b !== M.BRAND).map(([name, b]) => ({ tag: `[${b === M.DEMO_BRAND ? DEMO : name}] `, prims: { ...M.PRIMS, ...M.buildRamps(b) } }));
+const themeName = (b: M.Brand, name: string) => Object.entries(THEME_FILE.THEMES).find(([, t]) => t.colors === b)?.[0] ?? name;
+const THEMES = [...new Map(brandsIn(THEME_FILE, '').filter(([, b]) => b !== M.BRAND).map(([name, b]) => [b, name]))].map(([b, name]) => ({ tag: `[${themeName(b, name)}] `, prims: { ...M.PRIMS, ...M.buildRamps(b) } }));
 // component aliases, and the text and background pairs that one CSS rule sets together, for the default (1.0.1) and every other theme
 const pairFails = [...compFails, ...cssPairProblems(COMP_CSS_SRC), ...cssPairProblems(PV_CSS_SRC), ...THEMES.flatMap(({ tag, prims }) => [...runContrast(prims, tag).fails, ...runViz(prims, tag).fails, ...componentContrast(prims, tag), ...cssPairProblems(COMP_CSS_SRC, prims, tag)])];
 const ldRef = (s: Record<M.Mode, string>, a: M.Mode, b: M.Mode) => (s[a] === s[b] ? `var(--${s[a]})` : `light-dark(var(--${s[a]}), var(--${s[b]}))`);
@@ -290,15 +294,21 @@ const SWITCHES: Record<string, readonly M.Mode[]> = { plain: ['light', 'dark'], 
 const switched = (o: Record<string, string>) => (new Set(Object.values(o)).size === 1 ? Object.values(o)[0] : Object.entries(o).map(([k, v]) => `var(--ak-in-${k}, ${v})`).join(' '));
 const areaSwitches = MODES.map((m) => `[data-theme="${m}"] { --ak-in-scheme: ${isDark(m) ? 'dark' : 'light'}; ${Object.entries(SWITCHES).map(([k, on]) => `--ak-in-${k}: ${on.includes(m) ? 'initial' : ''};`).join(' ')} }`).join('\n');
 const inArea = `:is(${MODES.map((m) => `[data-theme="${m}"]`).join(', ')})`;
-const bFree = `[data-ak-brand="${DEMO}"]:not([data-theme], [data-theme] *)`;
 // Shadows and the light scrim are tinted from the brand's own neutral (round 1, D-10, Codex P1-03): the brand layer re-emits them.
+const brandCss = (DEMO: string, theme: THEME_FILE.Theme) => {
+const demoPrims = { ...M.PRIMS, ...M.buildRamps(theme.colors) };
+const demoDiff = Object.entries(demoPrims).filter(([k, p]) => M.PRIMS[k]?.hex !== p.hex);
+const bFree = `[data-ak-brand="${DEMO}"]:not([data-theme], [data-theme] *)`;
+// radius, type and spacing of the theme; a light area inside states them again, because tokens.css gives such an area all of AK Default
+const own = Object.entries(THEME_FILE.themeTokens(theme)).map(([k, v]) => `  --${k}: ${v};`).join('\n');
 const demoShadow = M.buildShadows(demoPrims), demoScrim = M.scrimLight(demoPrims);
 const demoSh = (m: M.Mode) => Object.entries(demoShadow).filter(([k, v]) => v[m] !== M.SHADOW[k][m]).map(([k, v]) => `  --${k}: ${v[m]};`).join('\n');
 // The contrast rules repeat :not([data-theme]) (1.0.1): system dark carries one more :not(), and when both preferences are on, high contrast (no shadows) must win.
-const DEMO_CSS = `/* Brand layer "${DEMO}" — fictional test brand (never ship). Swaps primitives + radius only (shadow tint and light scrim follow its neutral); semantic and component maps are re-bound on the scoped element. */
-[data-ak-brand="${DEMO}"] {\n${demoDiff.map(([k, p]) => `  --${k}: ${p.hex};`).join('\n')}\n  --palette-scrim-light: ${demoScrim};\n${Object.entries(M.DEMO_RADIUS).map(([k, v]) => `  --${k}: ${v};`).join('\n')}\n${brandLD('light', 'dark')}\n${Object.entries(M.COMP).map(([k, [r]]) => `  --${k}: var(--${r});`).join('\n')}\n${demoSh('light')}\n}
+return `/* Brand layer "${DEMO}" — fictional test brand (never ship). Use: data-ak-brand="${DEMO}" data-ak-motion="${theme.motion}"${theme.motif === 'off' ? ' data-ak-motif="off"' : ''}.
+   Swaps token values only (shadow tint and light scrim follow its neutral); semantic and component maps are re-bound on the scoped element. */
+[data-ak-brand="${DEMO}"] {\n${demoDiff.map(([k, p]) => `  --${k}: ${p.hex};`).join('\n')}\n  --palette-scrim-light: ${demoScrim};\n${own}\n${brandLD('light', 'dark')}\n${Object.entries(M.COMP).map(([k, [r]]) => `  --${k}: var(--${r});`).join('\n')}\n${demoSh('light')}\n}
 /* A light area inside the brand element gets the shadows of AK Default from exports/ak-default.css, and its primitives too from ak-default-fallback.css and tokens.css: here the brand states its own again (1.0.1) */
-[data-ak-brand="${DEMO}"] [data-theme="light"]:not([data-ak-brand]) {\n${demoDiff.map(([k, p]) => `  --${k}: ${p.hex};`).join('\n')}\n  --palette-scrim-light: ${demoScrim};\n${demoSh('light')}\n}
+[data-ak-brand="${DEMO}"] [data-theme="light"]:not([data-ak-brand]) {\n${demoDiff.map(([k, p]) => `  --${k}: ${p.hex};`).join('\n')}\n  --palette-scrim-light: ${demoScrim};\n${own}\n${demoSh('light')}\n}
 /* The nearest data-theme decides, at any depth (1.0.1): each area sets the --ak-in-* switches, initial = on, empty = off. Keep the space in an empty value. */
 ${areaSwitches}
 :where(${inArea}) [data-ak-brand="${DEMO}"], [data-ak-brand="${DEMO}"]:where(${inArea}) {\n  color-scheme: var(--ak-in-scheme);\n${Object.entries(M.SEM).map(([k, s]) => `  --${k}: ${switched({ plain: ldRef(s, 'light', 'dark'), hc: `var(--${s.hc})`, 'hc-dark': `var(--${s['hc-dark']})` })};`).join('\n')}\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${switched(Object.fromEntries(MODES.map((m) => [m, v[m]])))};`).join('\n')}\n}
@@ -307,7 +317,12 @@ ${areaSwitches}
 @media (prefers-contrast: more) { :root:not([data-theme]):not([data-theme]) ${bFree}, :root[data-ak-brand="${DEMO}"]:not([data-theme]):not([data-theme]) {\n${brandLD('hc', 'hc-dark')}\n${Object.entries(demoShadow).map(([k, v]) => `  --${k}: ${v.hc};`).join('\n')}\n} }
 @media (forced-colors: active) { [data-ak-brand="${DEMO}"] { --color-focus-ring: Highlight !important; --color-focus-ring-inner: Canvas !important; } }
 `;
-w(`exports/brands/${DEMO}.css`, `/* AK Default ${M.VERSION}. Generated by source/build.ts. */\n${DEMO_CSS}`);
+};
+const BRAND_CSS = Object.entries(THEME_FILE.THEMES).map(([name, t]): [string, string] => [name, brandCss(name, t)]);
+const DEMO_CSS = BRAND_CSS.map(([, css]) => css).join('');
+for (const [name, css] of BRAND_CSS) w(`exports/brands/${name}.css`, `/* AK Default ${M.VERSION}. Generated by source/build.ts. */\n${css}`);
+// every theme: its properties, and every style sheet of the folder, also one that THEMES does not list (theme-check.ts)
+const themeFails = themeProblems(THEME_FILE.THEMES, Object.fromEntries(readdirSync(join(OUT, 'exports', 'brands')).map((f) => [f, readFileSync(join(OUT, 'exports', 'brands', f), 'utf8')])), BRAND_CSS.map(([, css]) => css));
 w('exports/locale/format.ts', `/* AK Default — locale formatting per DS-50. Generated by source/build.ts; never edit by hand. */
 export type Lang = 'ar' | 'en';
 const TAG: Record<Lang, string> = { ar: 'ar-EG-u-nu-latn', en: 'en-GB' };
@@ -835,6 +850,8 @@ const truthOf = (prims: typeof M.PRIMS, shadow: typeof M.SHADOW, scrim: string, 
   lintFails.push(...cssProblems('exports/ak-default.css', css, own, MODES, DENSITIES), ...cssProblems('exports/ak-default-fallback.css', old, own, MODES, DENSITIES), ...cssProblems('tokens.css', page, own, MODES, DENSITIES, {}, false),
     ...cssProblems(`exports/brands/${DEMO}.css`, `${css}\n${brand}`, demo, MODES, DENSITIES, onBrand), ...cssProblems(`exports/brands/${DEMO}.css with ak-default-fallback.css`, `${old}\n${brand}`, demo, MODES, DENSITIES, onBrand),
     ...mapProblems(MAP, css, { base: json('base'), modes: Object.fromEntries(MODES.map((m) => [m, json(`mode-${m}`)])), densities: Object.fromEntries(DENSITIES.map((d) => [d, json(`density-${d}`)])) }, await import(pathToFileURL(join(OUT, 'exports/expo/theme.ts')).href), MODES, DENSITIES),
+    ...Object.entries(THEME_FILE.THEMES).filter(([n]) => n !== DEMO).flatMap(([n, t]) => { const prims = { ...M.PRIMS, ...M.buildRamps(t.colors) };
+      return cssProblems(`exports/brands/${n}.css`, `${css}\n${out(`exports/brands/${n}.css`)}`, truthOf(prims, M.buildShadows(prims), M.scrimLight(prims), t.radius as Record<string, string>), MODES, DENSITIES, { 'data-ak-brand': n }); }),
     ...listProblems(JSON.parse(out('tokens.json')), out('exports/prompt-digest.txt'), own, MODES, DENSITIES, Object.keys(M.SEM))); }
 
 // motion: every level, with and without reduced motion, in the written CSS; and the signature moments of the cards
@@ -906,7 +923,7 @@ const domainFails: string[] = [];
 // A DTCG token never has children (DTCG 2025.10): no allowlist (round 2, D-10, Codex P1-01).
 // the platform packages carry the version of the system (1.0.1)
 lintFails.push(...versionProblems(['angular', 'expo'].flatMap((k) => ['package.json', 'package-lock.json'].map((f) => `platforms/${k}/${f}`)).map((f): [string, any] => [f, existsSync(join(OUT, f)) ? JSON.parse(readFileSync(join(OUT, f), 'utf8')) : null]), M.VERSION));
-const fails = [...contrast.fails, ...coverageFails, ...pairFails, ...viz.fails, ...tiers, ...lintFails, ...unusedFails, ...domainFails, ...NESTED.map((n) => `DTCG token nested under a token: ${n}`)];
+const fails = [...themeFails, ...contrast.fails, ...coverageFails, ...pairFails, ...viz.fails, ...tiers, ...lintFails, ...unusedFails, ...domainFails, ...NESTED.map((n) => `DTCG token nested under a token: ${n}`)];
 w('source/build-report.json', J({ version: M.VERSION, generator: 'source/build.ts', pairsChecked: contrast.rows.length, modes: MODES, colorTokens: colors.length,
   viz: Object.fromEntries(MODES.map((m) => [m, viz.out[m].map((x) => ({ sim: x.sim, minDeltaE: +x.min.toFixed(1), pair: x.pair }))])), unusedProductScaleTokens: unusedTokens.length, unusedTokens, dtcgNested: NESTED, fails }));
 if (fails.length) { console.error(`BUILD FAILED (${fails.length})\n` + fails.join('\n')); process.exit(1); }
