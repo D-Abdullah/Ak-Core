@@ -325,7 +325,7 @@
       "effort": "H",
       "check": "`negative.test.ts`; exports equal apart from comments",
       "done": "Values written for every template",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T1.6",
@@ -747,7 +747,7 @@
       "effort": "M",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "S2",
