@@ -17,6 +17,8 @@
     { "path": "design/ak-default/qa/aria/**", "reason": "ARIA snapshots of the cards" },
     { "path": "design/ak-default/qa/known-findings.json", "reason": "QA results that quote the text of the cards" },
     { "path": "design/ak-default/qa/*.test.ts", "reason": "Test data: Arabic labels in the fixtures" },
+    { "path": "tooling/copy/scripts/report/client.mjs", "reason": "Product content: the Arabic headings of the client report" },
+    { "path": "tooling/copy/scripts/report/report.test.mjs", "reason": "Test data: Arabic client texts of an invented project" },
     { "path": "tooling/validators/tests/check-language.test.mjs", "reason": "Test data of this check" },
     { "path": "tooling/validators/tests/check-references.test.mjs", "reason": "Test data: a file name with Arabic letters" },
     { "path": "tooling/waves/waves.test.mjs", "reason": "Test data: a file name with Arabic letters" },

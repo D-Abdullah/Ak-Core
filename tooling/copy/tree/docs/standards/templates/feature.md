@@ -24,3 +24,14 @@ What the page sends and gets back, with one example, and the tables behind it. W
 | Security and personal data | |
 | Logs, alerts and reports | |
 | Tests, guide, switch and way back | |
+
+## For the client
+
+link:
+picture:
+
+### en
+name:
+sentence:
+need:
+1.

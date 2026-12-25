@@ -49,7 +49,7 @@ function startPage(plan, file) {
     const round = plan.rounds.find((r) => r.id === p.round);
     return `| ${link(file, round.file, p.round)} | ${link(file, p.file, `${p.id} ${p.title}`)} | ${state(tasks)} | ${done(tasks)} |`;
   });
-  return ['## Where we are', '', links, '', `Progress: ${done(plan.tasks)}.`, '', '| Round | Phase | State | Tasks |', '|---|---|---|---|', ...rows,
+  return ['## Where we are', '', links, '', `Progress: ${done(plan.tasks)}. ${Math.floor((100 * plan.tasks.filter((t) => t.status === 'done').length) / (plan.tasks.length || 1))}%.`, '', '| Round | Phase | State | Tasks |', '|---|---|---|---|', ...rows,
     '', '### Running now', '', listed(file, plan.tasks.filter((t) => t.status === 'running').sort(order)),
     '', '### Blocked', '', listed(file, plan.tasks.filter((t) => t.status === 'blocked').sort(order)),
     '', '### Next', '', listed(file, next),

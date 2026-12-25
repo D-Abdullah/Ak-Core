@@ -71,6 +71,8 @@ Open: <what, and split, simplify or backlog>
 Not checked: <what no reviewer looked at>
 ```
 
+When the batch closes a feature of a project with a plan: on the joined branch run `node tooling/copy/scripts/report/reviewed.mjs <feature ID> <findings.json> [<second>] --pack <pack folder>` (in a copied project: `scripts/report/`) and put what it prints for the owner into the NEEDS YOU block. It also takes a review that did not pass.
+
 The line "Reviewed by" also goes into the pull request text. Small work needs no stored file; otherwise keep the findings where the project keeps reviews.
 
 ## Common mistakes

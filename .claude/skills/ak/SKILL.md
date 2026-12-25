@@ -11,6 +11,7 @@ It reads where the work stands, then reports or does it, so that the owner never
 1. State file: `ai/HANDOFF.md`, or the one that `AGENTS.md` names. Newest block only; older blocks are history. Then the plan and task graph that it names.
 2. `git status --short --branch` and `gh pr list`. With a graph and `tooling/waves/check-graph.mjs`: `node tooling/waves/check-graph.mjs <graph> --ready`; otherwise take the ready tasks from the plan.
 3. Run log: `.scratch/notes/run-log.md`, or the one the state file names. Table: Task, Model, Start, End, Result, Reason.
+4. In a copied project with a plan: `node tooling/copy/scripts/report/progress.mjs` (there: `scripts/report/`) gives done, running, next, blocked, percent, last change and the state of each feature.
 
 Check: every item you report comes from one of these reads. What you could not read is "not checked". Where the state file and Git disagree, say both; do not pick one.
 
@@ -23,7 +24,7 @@ Check: every item you report comes from one of these reads. What you could not r
 | plan a feature; the prompt for a phase | Skill file `.claude/skills/ak-plan/SKILL.md` |
 | review | `.claude/skills/ak-review/SKILL.md` |
 | something is broken and the cause is unknown | Section 5, then `.claude/skills/ak-debug/SKILL.md` |
-| the client report | Scripts in `tooling/copy/scripts/report/` (in a copied project: `scripts/report/`) |
+| the client report, what the client said | `tooling/copy/scripts/report/client.mjs check`, then `client.mjs`; answers of the client: `notes.mjs` (in a copied project: `scripts/report/`) |
 | the tasks of a role | Scripts in `tooling/copy/scripts/plan/` (in a copy: `scripts/plan/`) |
 | handover | Scripts in `tooling/session/` |
 | anything else | A request for work (section 5) |
