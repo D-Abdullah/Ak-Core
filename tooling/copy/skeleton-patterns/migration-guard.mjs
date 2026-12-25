@@ -420,7 +420,13 @@ export function checkSources(ts, sources) {
       if (!isMigration) return;
       const name = node.name?.text ?? '';
       if (!name) return problem(node, 'a migration class needs a name');
-      classesHere.add(name);
+      // A decorator, or code beside the class, can put another `up` in the place of the one that is read.
+      if (ts.canHaveDecorators(node) && ts.getDecorators(node)?.length) return problem(node, 'a migration has no decorator');
+      if (members.some((m) => ts.canHaveDecorators(m) && ts.getDecorators(m)?.length)) return problem(node, 'a migration has no decorator');
+      const loose = file.statements.find((s) => ts.isExpressionStatement(s) || ts.isBlock(s) || ts.isIfStatement(s));
+      if (loose) problem(loose, 'a file with a migration only declares; code that runs on its own could change the migration');
+      // Only a class at the top of the file can be the one that the list names.
+      if (ts.isSourceFile(node.parent)) classesHere.add(name);
       // TypeORM orders migrations by this number, and so does the guard.
       if (!/\d{13}$/.test(name)) return problem(node, 'a migration name ends in its time stamp of 13 digits');
       if (migrations.includes(name)) return problem(node, 'two migrations have the same name');
@@ -532,6 +538,7 @@ export function checkSources(ts, sources) {
           ? node.argumentExpression.text
           : undefined;
       const gathered = ts.isArrowFunction(node.parent ?? file) && node.parent.body === node && node.parent.parent?.expression?.name?.text === 'flatMap';
+      if (member === 'prototype') problem(node, 'changing a prototype can replace what was read');
       if (member === 'migrations' && !gathered) problem(node, 'the list of migrations is written once, where the module declares it');
       const written = node.parent && (ts.isCallExpression(node.parent) ? node.parent.expression === node : ts.isBinaryExpression(node.parent) && node.parent.left === node);
       if ((member === 'synchronize' || member === 'dropSchema') && written) problem(node, 'the schema changes through migrations only');
@@ -598,9 +605,10 @@ function sourcesOf(root) {
       if (['node_modules', 'dist', '.angular'].includes(name)) continue;
       const path = join(folder, name);
       if (statSync(path).isDirectory()) walk(path);
-      else if (/\.(ts|mts|cts|js|mjs|cjs)$/.test(name) && !/\.(test|spec)\.\w+$|\.d\.ts$/.test(name)) {
+      // Tests too: a list of migrations can be brought from any file.
+      else if (/\.(ts|mts|cts|js|mjs|cjs)$/.test(name) && !/\.d\.ts$/.test(name)) {
         const text = readFileSync(path, 'utf8');
-        if (/MigrationInterface|QueryRunner|\bmigrations\b|synchronize|dropSchema|\bup\s*\(/.test(text)) found.push({ path: relative(root, path), text });
+        if (/MigrationInterface|QueryRunner|migrations|synchronize|dropSchema|prototype|\bup\b/.test(text)) found.push({ path: relative(root, path), text });
       }
     }
   };

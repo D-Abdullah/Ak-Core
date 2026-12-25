@@ -63,6 +63,48 @@ describe('a payment', () => {
     expect(await stored(answers[0]!.id)).toBe('captured');
   });
 
+  it('takes the money of one hold once, whatever keys arrive at the same moment', async () => {
+    for (let round = 0; round < 15; round += 1) {
+      const { hold } = await held();
+      const before = system.provider.ledger.size;
+      const answers = await Promise.allSettled(Array.from({ length: 8 }, () => pay(hold.id)));
+      for (const answer of answers) {
+        if (answer.status === 'rejected') expect(['PAYMENT_IN_PROGRESS', 'HOLD_ENDED']).toContain((answer.reason as { code?: string }).code);
+      }
+      expect(system.provider.ledger.size - before).toBe(1);
+    }
+  });
+
+  it('takes the money once when a second key was checked before the first payment ended', async () => {
+    const { hold } = await held();
+    const late = 'key-of-the-slow-second-try';
+    // Holds the second request between its checks and its insert, while the first one pays.
+    await system.dataSource.query(`CREATE FUNCTION wait_a_little() RETURNS trigger LANGUAGE plpgsql AS
+      'BEGIN IF NEW.idempotency_key = ''${late}'' THEN PERFORM pg_sleep(0.5); END IF; RETURN NEW; END'`);
+    await system.dataSource.query('CREATE TRIGGER slow_insert BEFORE INSERT ON stock_payments FOR EACH ROW EXECUTE FUNCTION wait_a_little()');
+    try {
+      const before = system.provider.ledger.size;
+      const second = pay(hold.id, late);
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      await Promise.allSettled([second, pay(hold.id)]);
+      expect(system.provider.ledger.size - before).toBe(1);
+    } finally {
+      await system.dataSource.query('DROP TRIGGER slow_insert ON stock_payments');
+      await system.dataSource.query('DROP FUNCTION wait_a_little');
+    }
+  });
+
+  it('asks the provider no more once the hold has ended', async () => {
+    const { hold } = await held();
+    const key = newKey();
+    system.provider.behaviour = 'down';
+    const open = await pay(hold.id, key);
+    system.provider.behaviour = 'succeed';
+    await system.expire(hold.id);
+    expect(await pay(hold.id, key)).toEqual(open);
+    expect(charges(key)).toBe(0);
+  });
+
   it('can be tried again with a new key after a refusal', async () => {
     const { hold } = await held();
     system.provider.behaviour = 'refuse';

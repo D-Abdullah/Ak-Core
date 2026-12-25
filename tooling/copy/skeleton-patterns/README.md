@@ -30,6 +30,8 @@ k6 run --no-usage-report -e BASE_URL=http://127.0.0.1:47810 tooling/patterns/loa
 
 **What the guard allows:** `CREATE TABLE`, indexes that are not unique, `ADD COLUMN` without a rule, `DROP NOT NULL`, `SET DEFAULT`, `NOT VALID` then `VALIDATE CONSTRAINT`, `CREATE UNIQUE INDEX CONCURRENTLY` then `USING INDEX`, backfills `WHERE column IS NULL`, `INSERT`, and functions and triggers on tables of the same migration. The SQL is written out in `up`, as `runner.query` calls or through a helper of the same file.
 
+Everything else is refused, row-level security and grants too: allowing a new form is a reviewed change of the guard.
+
 **What it cannot see:** SQL that runs outside a migration, a statement that is safe in form and slow on a large table (a plain `CREATE INDEX` locks writes), and whether the earlier release still needs what a record removes.
 
 **Run the tests** from the root of a project: `node --test "tooling/patterns/*.test.mjs"`.

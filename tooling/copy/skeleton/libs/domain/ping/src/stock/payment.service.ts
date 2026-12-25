@@ -34,21 +34,42 @@ export class PaymentService {
 
   /**
    * Pays a running hold at the price of its item. The same key returns the same payment, and asks the
-   * provider again (with that key) only when its answer never came.
+   * provider again (with that key) only while its answer is missing and the hold still runs: asking for a
+   * hold that has ended could take money that buys nothing.
    */
   async start(holdId: string, key: string): Promise<Payment> {
     const before = await this.byKey(key, holdId);
     const on = await this.settings.isOn(paymentsOn);
-    if (before) return on && UNSETTLED.includes(before.state) ? this.charge(before, key) : toPayment(before);
+    if (before) {
+      const again = on && UNSETTLED.includes(before.state) && (await this.running(this.dataSource.manager, holdId));
+      return again ? this.charge(before, key) : toPayment(before);
+    }
     if (!on) throw new Refused('FEATURE_OFF');
 
-    const { manager } = this.dataSource;
-    const hold = await tenantRows(manager, HoldRow).one({ id: holdId });
-    if (!hold) throw new NotFoundException();
-    const running = await tenantRows(manager, HoldRow).one({ id: holdId, state: 'held', expiresAt: stillRunning() });
-    if (!running) throw new Refused('HOLD_ENDED');
-    const item = (await tenantRows(manager, StockItemRow).one({ id: hold.itemId }))!;
+    let row: Omit<PaymentRow, 'tenantId'>;
+    try {
+      // Saved and committed before the provider is asked: whatever happens next, we know that we asked.
+      row = await this.dataSource.transaction((manager) => this.open(manager, holdId, key));
+    } catch (error) {
+      // A request with the same key may have been first; it is then the answer to this one too.
+      const twin = await this.byKey(key, holdId);
+      if (twin) return toPayment(twin);
+      if (violatedConstraint(error) === 'ux_stock_payments_open') throw new Refused('PAYMENT_IN_PROGRESS');
+      throw error;
+    }
+    log.info({ businessId: row.id }, 'payment.started');
+    return this.charge(row, key);
+  }
 
+  /**
+   * Writes a new payment while the hold is locked. Without the lock, a second request could see the hold as
+   * unpaid, wait, and charge after the first one has paid it.
+   */
+  private async open(manager: EntityManager, holdId: string, key: string): Promise<Omit<PaymentRow, 'tenantId'>> {
+    const hold = await tenantRows(manager, HoldRow).one({ id: holdId }, true);
+    if (!hold) throw new NotFoundException();
+    if (!(await this.running(manager, holdId))) throw new Refused('HOLD_ENDED');
+    const item = (await tenantRows(manager, StockItemRow).one({ id: hold.itemId }))!;
     const row: Omit<PaymentRow, 'tenantId'> = {
       id: randomUUIDv7(),
       holdId,
@@ -57,18 +78,12 @@ export class PaymentService {
       currency: item.currency,
       state: 'started',
     };
-    // Saved and committed before the provider is asked: whatever happens next, we know that we asked.
-    try {
-      await tenantRows(manager, PaymentRow).insert(row);
-    } catch (error) {
-      const rule = violatedConstraint(error);
-      const twin = rule ? await this.byKey(key, holdId) : undefined;
-      if (twin) return toPayment(twin);
-      if (rule === 'ux_stock_payments_open') throw new Refused('PAYMENT_IN_PROGRESS');
-      throw error;
-    }
-    log.info({ businessId: row.id }, 'payment.started');
-    return this.charge(row, key);
+    await tenantRows(manager, PaymentRow).insert(row);
+    return row;
+  }
+
+  private async running(manager: EntityManager, holdId: string): Promise<boolean> {
+    return (await tenantRows(manager, HoldRow).one({ id: holdId, state: 'held', expiresAt: stillRunning() })) !== null;
   }
 
   /** Handles one message of the provider. Safe to call again with the same message. */
@@ -118,8 +133,11 @@ export class PaymentService {
    */
   private async apply(manager: EntityManager, id: string, outcome: Outcome, money?: { amountMinor: number; currency: string }): Promise<void> {
     const payments = tenantRows(manager, PaymentRow);
-    const payment = await payments.one({ id }, true);
-    if (!payment) throw new UnknownPayment();
+    const known = await payments.one({ id });
+    if (!known) throw new UnknownPayment();
+    // The hold first and the payment second, the order in which `open` takes them: no deadlock.
+    await tenantRows(manager, HoldRow).one({ id: known.holdId }, true);
+    const payment = (await payments.one({ id }, true))!;
     if (payment.state === 'captured' || payment.state === 'refund_due') return;
 
     if (outcome === 'pending') {

@@ -106,6 +106,19 @@ test('refuses a migration that the list brings from elsewhere, and any other way
   }
 });
 
+test('refuses code that could replace the method that was read, and a list that names another class', () => {
+  const safe = migration(query('CREATE TABLE a (id int)'), 1);
+  for (const extra of [
+    'M1800000000001.prototype.up = async () => {};',
+    "Object.assign(M1800000000001.prototype, {});",
+    'const x = () => M1800000000001.prototype;',
+  ]) {
+    assert.notDeepEqual(check(`${safe}\n${extra}`), [], extra);
+  }
+  assert.notDeepEqual(check(safe.replace('export class', '@Swap()\nexport class')), []);
+  assert.notDeepEqual(check(`import { Old } from './old.js';\n${HEAD}function f() { ${safe.replace(HEAD, '').replace('export ', '').replace('M1800000000001', 'Old9999999999999')} }\nexport const parts = { migrations: [Old9999999999999] };`), []);
+});
+
 test('refuses a class that inherits, or a property in place of up', () => {
   assert.notDeepEqual(check(`${HEAD}class M1800000000001 extends Base implements MigrationInterface {}`), []);
   assert.notDeepEqual(check(`${HEAD}class M1800000000001 implements MigrationInterface { up = async () => {}; }`), []);

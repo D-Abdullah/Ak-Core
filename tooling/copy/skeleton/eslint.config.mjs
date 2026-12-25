@@ -54,7 +54,7 @@ export default defineConfig(
   },
   {
     // Outside services stay behind their adapters. No comment in these files can switch a rule off.
-    files: ['libs/domain/**/*.ts', 'apps/api/src/**/*.ts', 'apps/worker/src/**/*.ts'],
+    files: ['libs/domain/**/*.ts', 'libs/contracts/**/*.ts', 'apps/api/src/**/*.ts', 'apps/worker/src/**/*.ts'],
     ignores: ['**/*.test.ts', '**/*.testkit.ts'],
     linterOptions: { noInlineConfig: true },
     plugins: { providers },
