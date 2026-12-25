@@ -6,7 +6,7 @@ import 'reflect-metadata';
 
 export { commonSettings, readSettings } from './settings.js';
 export { currentContext, peekContext, runInContext, type WorkContext } from './context.js';
-export { configureLog, describeError, log } from './log.js';
+export { configureLog, describeError, log, LOG_FIELDS } from './log.js';
 export { configureHttp, FrameworkLog, TenantResolver } from './http.js';
 export { createDataSource, tenantRows, type DatabaseParts, type TenantOwned } from './database.js';
 export { addToOutbox, outboxDatabase, OutboxEvent, relayOutbox } from './outbox.js';

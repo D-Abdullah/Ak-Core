@@ -66,6 +66,30 @@ const allowed = [
   "export const plain = ({ manager }: DataSource) => tenantRows(manager, PingRow);",
   "export const some = In(['a']);",
 ];
+// One log format: no bare console, and no log or report with a code that the catalogue does not know.
+const inWorker = (line) => `import { log } from '@app/platform';\n${line}\n`;
+const loud = [
+  ['libs/domain/ping/src/planted.ts', "console.log('x');\n", 'no-console'],
+  ['apps/web/src/planted.ts', "console.error('x');\n", 'no-console'],
+  ['apps/worker/src/planted.ts', inWorker("log.error({ code: 'NO_SUCH_CODE' }, 'a.b');"), 'logs/known-code'],
+  ['apps/worker/src/planted.ts', inWorker("log.warn({ count: 1 }, 'a.b');"), 'logs/known-code'],
+  ['apps/worker/src/planted.ts', inWorker("log.error('something broke');"), 'logs/known-code'],
+  ['apps/web/src/planted.ts', "declare const recorder: { report(line: object): void };\nrecorder.report({ code: 'CLIENT_TYPO' });\n", 'logs/known-code'],
+];
+let unrefused = 0;
+for (const [path, source, ruleId] of loud) {
+  writeFileSync(path, source, { flag: 'wx' });
+  try {
+    const lint = spawnSync('node_modules/.bin/eslint', ['--format', 'json', path], { encoding: 'utf8' });
+    const hit = JSON.parse(lint.stdout)[0].messages.some((m) => m.ruleId === ruleId);
+    if (!hit) unrefused += 1;
+    process.stdout.write(`${hit ? 'refused' : 'NOT REFUSED'} (${ruleId}): ${source.trim()} in ${path}\n`);
+  } finally {
+    rmSync(path);
+  }
+}
+process.stdout.write(`${loud.length - unrefused} of ${loud.length} planted log lines were refused\n`);
+
 const file = 'libs/domain/ping/src/planted.ts';
 writeFileSync(file, `${[...allowed, ...around].join('\n')}\n`, { flag: 'wx' });
 let refused;
@@ -82,4 +106,4 @@ const wrong = [
 ];
 for (const line of wrong) process.stdout.write(`${line}\n`);
 process.stdout.write(`${around.length} ways around tenantRows planted, ${wrong.length} wrong answers\n`);
-process.exit(failed === 0 && wrong.length === 0 ? 0 : 1);
+process.exit(failed === 0 && unrefused === 0 && wrong.length === 0 ? 0 : 1);

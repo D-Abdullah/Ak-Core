@@ -3,6 +3,10 @@
  * It holds nothing of a single module and imports no framework, so the browser uses the same file.
  */
 import { z } from 'zod';
+import { CATALOGUE } from './catalogue.js';
+
+export { CATALOGUE, type CatalogueEntry, type LogCode } from './catalogue.js';
+export { redact } from './redact.js';
 
 /** HTTP header of W3C Trace Context. The page sends it; the API reads it and sends it back. */
 export const TRACE_HEADER = 'traceparent';
@@ -33,12 +37,17 @@ export type TenantId = z.infer<typeof tenantIdSchema>;
 /** The tenant of a single-tenant install. Every row of such an install carries it. */
 export const SINGLE_TENANT_ID: TenantId = tenantIdSchema.parse('01900000-0000-7000-8000-000000000001');
 
-/** The stable error codes. A caller may branch on a code; the title is only for people. */
+/**
+ * The codes that an error answer of the API can carry. A caller may branch on a code; the title is only for
+ * people. Each is in the catalogue.
+ */
 export const ERROR_TITLES = {
-  REQUEST_INVALID: 'The request is not valid',
-  NOT_FOUND: 'Not found',
-  SERVICE_UNAVAILABLE: 'A service is not available',
-  INTERNAL_ERROR: 'Something went wrong',
+  REQUEST_INVALID: CATALOGUE.REQUEST_INVALID.meaning,
+  NOT_FOUND: CATALOGUE.NOT_FOUND.meaning,
+  REQUEST_TOO_LARGE: CATALOGUE.REQUEST_TOO_LARGE.meaning,
+  RATE_LIMITED: CATALOGUE.RATE_LIMITED.meaning,
+  SERVICE_UNAVAILABLE: CATALOGUE.SERVICE_UNAVAILABLE.meaning,
+  INTERNAL_ERROR: CATALOGUE.INTERNAL_ERROR.meaning,
 } as const;
 export type ErrorCode = keyof typeof ERROR_TITLES;
 

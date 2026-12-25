@@ -16,7 +16,7 @@ import {
 } from '@app/contracts-platform';
 import type { ErrorCode, Problem, TenantId } from '@app/contracts-platform';
 import { peekContext, runInContext } from './context.js';
-import { describeError, log } from './log.js';
+import { log } from './log.js';
 
 /** Largest request body that is read. */
 const BODY_LIMIT = '16kb';
@@ -85,7 +85,7 @@ export class ProblemFilter implements ExceptionFilter {
     const traceId = peekContext()?.traceId ?? newTraceId();
 
     const level = status >= 500 ? 'error' : 'warn';
-    log[level]({ code, status, ...(status >= 500 && { error: describeError(error) }) }, 'request.failed');
+    log[level]({ code, status, ...(status >= 500 && { error }) }, 'request.failed');
 
     const problem: Problem = { type: 'about:blank', title: ERROR_TITLES[code], status, code, traceId };
     response.status(status).type('application/problem+json').send(JSON.stringify(problem));
@@ -102,6 +102,7 @@ function statusOf(error: unknown): number {
 
 function codeOf(status: number): ErrorCode {
   if (status === 404) return 'NOT_FOUND';
+  if (status === 413) return 'REQUEST_TOO_LARGE';
   if (status === 503) return 'SERVICE_UNAVAILABLE';
   return status < 500 ? 'REQUEST_INVALID' : 'INTERNAL_ERROR';
 }
@@ -118,9 +119,9 @@ export class FrameworkLog implements LoggerService {
     log.debug({ source, detail: String(message) }, 'framework.info');
   }
   warn(message: unknown, source?: string): void {
-    log.warn({ source, detail: String(message) }, 'framework.warn');
+    log.warn({ code: 'FRAMEWORK_WARNING', source, detail: String(message) }, 'framework.warn');
   }
   error(message: unknown, stack?: string, source?: string): void {
-    log.error({ source, detail: String(message), stack }, 'framework.error');
+    log.error({ code: 'FRAMEWORK_ERROR', source, detail: stack ? `${String(message)}\n${stack}` : String(message) }, 'framework.error');
   }
 }

@@ -1,7 +1,9 @@
-// Lint rules of the code. They check module borders and refuse console output; types are checked by tsc.
+// Lint rules of the code. They check module borders, refuse console output and log codes that the catalogue
+// does not know; types are checked by tsc.
 import { createProjectGraphAsync } from '@nx/devkit';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
+import codes from './tooling/eslint/log-codes.mjs';
 import borders from './tooling/eslint/module-borders.mjs';
 import tenant from './tooling/eslint/tenant-rows.mjs';
 
@@ -27,11 +29,12 @@ export default defineConfig(
   tseslint.configs.recommended,
   {
     files: ['**/*.ts'],
-    plugins: { app: borders },
+    plugins: { app: borders, logs: codes },
     rules: {
       'app/module-borders': ['error', { depConstraints }],
-      // One log format: use the logger of @app/platform.
+      // One log format: use the logger of @app/platform, and a code of the catalogue for what goes wrong.
       'no-console': 'error',
+      'logs/known-code': 'error',
     },
   },
   {

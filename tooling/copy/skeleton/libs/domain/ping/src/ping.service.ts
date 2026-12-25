@@ -31,7 +31,7 @@ export class PingService {
       await tenantRows(manager, PingRow).insert(row);
       await addToOutbox(manager, PING_REQUESTED, { pingId: row.id });
     });
-    log.info({ pingId: row.id }, 'ping.created');
+    log.info({ businessId: row.id }, 'ping.created');
     return toPing(row);
   }
 
@@ -57,7 +57,7 @@ export class PingService {
       { status, processedAt: new Date() },
     );
     // Nothing changes when the ping is finished already, or belongs to another tenant.
-    log.info({ pingId: id, status }, changed ? 'ping.finished' : 'ping.skipped');
+    log.info({ businessId: id, outcome: status }, changed ? 'ping.finished' : 'ping.skipped');
   }
 }
 
