@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Arabic and right-to-left is what a first visit gets; the language switch changes both. -->
+<html lang="ar" dir="rtl" data-ak-platform="web">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The build writes the title from the page texts when it renders the page. -->
+    <title></title>
+    <base href="/" />
+    <link rel="icon" href="data:," />
+    <!-- AK Default does not follow the system by itself on the web. This picks its theme before the first paint. -->
+    <script>
+      (() => {
+        const dark = matchMedia('(prefers-color-scheme: dark)');
+        const contrast = matchMedia('(prefers-contrast: more)');
+        const follow = () => {
+          const theme = contrast.matches ? (dark.matches ? 'hc-dark' : 'hc') : dark.matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+        };
+        dark.addEventListener('change', follow);
+        contrast.addEventListener('change', follow);
+        follow();
+      })();
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+# Web app
+
+**Belongs here:** The public website and the signed-in web app.
+
+**Does not belong here:** Admin screens.
+
+One page: send a check and watch the worker finish it. Arabic with right-to-left is the start; English is a switch away. The build renders the page once (no server runs for it), and the browser then talks to `/api` on the same address.
+
+| File | What it does |
+|---|---|
+| `src/app/app.ts`, `app.html` | The page and its states: loading, empty, list, error |
+| `src/app/api.ts` | The only calls to the API, with the trace ID and the contract check |
+| `src/app/texts.ts` | Every text in both languages |
+| `angular.json` | Which style sheets of `design/ak-default/exports/` are loaded |
+
+Use the classes and tokens of the design system; `src/styles.css` holds layout only.
+
+**Run and check alone:** `docker compose up --build --wait web` starts it with the API. Type check: `docker compose run --rm --build tools pnpm --filter @app/web typecheck`. Its tests run in a real browser against the running stack, as part of `bash scripts/app/flow-test.sh` (`scripts/app/page.test.mjs`). They do not judge the look: see it yourself in both languages, on a narrow and a wide screen.
+
+**Common faults:** the build stops on a missing style sheet, font or icon file: `design/ak-default/exports/` is not in the project. An error with a trace ID: search the API log for it.

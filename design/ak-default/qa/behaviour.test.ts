@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chartCases } from './charts-cases.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const at = process.argv.indexOf('--tree');
@@ -172,7 +173,7 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
 
 // ── PRB-DS-265: the modal dialogs of the cards on a very low screen (320 x 256 is 1280 x 1024 at 400% zoom), with the text of the card and a long one, at 100% and 200% text size. Everything can be scrolled into view,
 //    a control that gets the focus shows, and nothing is wider than the screen. A line of text counts as seen from 70% of its height, a control when all of it shows, or 44 px (a touch target). The Angular confirm dialog: ai/prep/evidence/ds-1.0.1/r1-platforms/ng-proof.mjs
-//    Not here, because it is open: menu, popover, filter panel, listbox, calendar and sheets with the popover attribute, and at 200% text size the result list of the command palette and its last key hint in Arabic (PRB-DS-266, to be closed before the gate of 2.0)
+//    Not here: menu, popover and sheets with the popover attribute (see PRB-DS-266 below, at 100% text size). Open: filter panel, listbox, calendar, and at 200% text size the result list of the command palette and its last key hint in Arabic
 { const LONG = { ar: ' يبقى الطلب مفتوحًا حتى يراجعه عمر نبيل، ثم ينتقل مع مرفقاته إلى الأرشيف.', en: ' The request stays open until Omar Nabil has reviewed it, and then moves to the archive with its attachments.' };
   const AT = { top: 'inset-block-start: 4px', middle: 'inset-block-start: 110px', bottom: 'inset-block-end: 4px' }, OWN = 'box-sizing: border-box; max-block-size: 100%; overflow: auto';
   const LOW: [string, string, 'dialog' | 'popover' | 'anchored' | 'fixed', string?][] = [['Dialog', '.ak-dialog', 'dialog'], ['Drawer', '.ak-sidepanel', 'dialog'], ['MobileDrawer', '.ak-drawer', 'dialog'], ['CommandPalette', '.ak-palette', 'dialog'], ['BottomSheet', '.ak-sheet', 'dialog'], ['ActionSheet', '.ak-actionsheet', 'dialog'],
@@ -209,14 +210,15 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
 { const card = read('components/ChartKit/preview.html');
   for (const lang of ['ar', 'en'] as const) { const part = new RegExp(`<section class="pv-panel" dir="\\w+" lang="${lang}"[^>]*>([\\s\\S]*?)</section>`).exec(card)![1];
     for (const width of [320, 390, 768, 1280]) { const p = await page('ak-default.css', `<main dir="${lang === 'ar' ? 'rtl' : 'ltr'}" lang="${lang}">${part}</main>`, 'data-theme="light"', {}, width);
-      const r = await p.evaluate(() => [...document.querySelectorAll('.ak-chart')].map((f) => { const svg = f.querySelector(':scope > svg')!, texts = [...svg.querySelectorAll('text')], name = (e: Element) => e.textContent!.trim();
+      const r = await p.evaluate(() => [...document.querySelectorAll('.ak-chart:is([data-ak-chart="bar"], [data-ak-chart="line"], [data-ak-chart="area"])')].map((f) => { const svg = f.querySelector(':scope > svg')!, texts = [...svg.querySelectorAll('text')], name = (e: Element) => e.textContent!.trim();
         const box = texts.map((t) => ({ t: name(t), b: t.getBoundingClientRect(), px: parseFloat(getComputedStyle(t).fontSize) * Math.hypot((t as SVGTextElement).getScreenCTM()!.a, (t as SVGTextElement).getScreenCTM()!.b) }));
         const cells = [...f.querySelectorAll('table td')].map((c) => parseFloat(c.textContent!)), said = document.getElementById(svg.getAttribute('aria-describedby') ?? '');
         return { texts: box.length, small: box.filter((x) => x.px < 11).map((x) => `${x.t} ${x.px.toFixed(1)} px`), out: box.filter((x) => x.b.left < 0 || x.b.right > innerWidth).map((x) => x.t),
           touch: box.flatMap((x, i) => box.slice(i + 1).filter((y) => x.b.left < y.b.right && y.b.left < x.b.right && x.b.top < y.b.bottom && y.b.top < x.b.bottom).map((y) => `${x.t} / ${y.t}`)),
-          title: !!f.querySelector('figcaption')?.textContent!.trim(), sentence: !!said && f.contains(said) && /\.$/.test(name(said)), marks: [...svg.querySelectorAll('text.s1')].map((t) => parseFloat(/[\d.]+/.exec(t.textContent!)?.[0] ?? 'NaN')).every((n) => cells.includes(n)) && cells.length > 0 }; })); await p.close();
-      check('T1.3', `${lang}, ${width} px: chart text of at least 11 px that touches nothing and stays on the screen`, r.length === 2 && r.every((x: any) => x.texts > 5 && !x.small.length && !x.touch.length && !x.out.length), r);
-      check('T1.3', `${lang}, ${width} px: each chart has a title, a sentence and its numbers as a table`, r.length === 2 && r.every((x: any) => x.title && x.sentence && x.marks), r); } }
+          title: !!f.querySelector('figcaption')?.textContent!.trim(), sentence: !!said && f.contains(said) && /\.$/.test(name(said)), marks: [...svg.querySelectorAll('text.s1')].map((t) => parseFloat(/[\d.]+/.exec(t.textContent!)?.[0] ?? 'NaN')).every((n) => cells.includes(n)) && cells.length > 0 }; }));
+      const whole = await p.evaluate(() => [...document.querySelectorAll('.ak-chart[data-ak-chart]')].map((f) => !!f.querySelector('figcaption')?.textContent!.trim() && !!f.querySelector('.ak-chart__summary')?.textContent!.trim() && f.querySelectorAll('.ak-chart__data tbody td').length >= 3 && !!f.querySelector(':scope > svg'))); await p.close();
+      check('T1.3', `${lang}, ${width} px: chart text of at least 11 px that touches nothing and stays on the screen`, r.length === 3 && r.every((x: any) => x.texts > 5 && !x.small.length && !x.touch.length && !x.out.length), r);
+      check('T1.3', `${lang}, ${width} px: each chart has a title, a sentence and its numbers as a table`, r.length === 3 && r.every((x: any) => x.title && x.sentence && x.marks) && whole.length === 5 && whole.every(Boolean), { r, whole }); } }
   // every chart token changes the drawing
   const p = await page('ak-default.css', `<main>${card}</main>`, 'data-theme="light"', {}, 390);
   const drawn = () => p.evaluate(() => { const at = (s: string) => getComputedStyle(document.querySelector(`.ak-chart ${s}`)!); return { 'chart-line-width-default': at('.line:not([data-emphasis])').strokeWidth, 'chart-line-width-emphasis': at('.line[data-emphasis]')?.strokeWidth, 'chart-point-size': at('.point').strokeWidth, 'chart-bar-radius': at('.bar').rx, 'chart-bar-gap': document.querySelector('.ak-chart .bar')!.getBoundingClientRect().width, 'chart-area-opacity': at('.area').fillOpacity, 'chart-grid-width': at('.grid').strokeWidth, 'chart-height': document.querySelector('.ak-chart > svg')!.getBoundingClientRect().height } as Record<string, unknown>; }).catch((e: Error) => ({ error: e.message }) as Record<string, unknown>);
@@ -308,5 +310,162 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
         const width = () => p.evaluate(() => document.documentElement.scrollWidth); const before = await width(); await p.evaluate(() => document.documentElement.setAttribute('data-ak-pref-text', 'larger')); const after = await width();
         if (after > Math.max(320, before)) wide.push(`${name} ${dir} ${before} → ${after}`); } }
     check('T1.6', `320 px, largest text: none of the ${cards.length} cards gets wider, Arabic and English`, cards.length > 100 && !wide.length, wide); await p.close(); } }
+
+// ── Money field and choice card: what their cards do
+{ const p = await browser.newPage(); const errors: string[] = []; p.on('pageerror', (e: Error) => errors.push(e.message));
+  await p.goto(`file://${join(DS, 'components', 'MoneyField', 'preview.html')}`);
+  const field = p.locator('[lang="ar"] [data-ak-variant="default"]'), input = field.locator('input');
+  await input.focus(); const typing = await input.inputValue();
+  await input.selectText(); await p.keyboard.insertText('٢٬٥٠٠٫٥'); const pasted = await input.inputValue();
+  await input.blur(); const shown = await input.inputValue(), spoken = await field.locator('[data-ak-money-full]').textContent();
+  check('T2.1', 'money field: plain digits while typing, Arabic digits become 0-9, grouped on leaving, the spoken amount follows', typing === '1250.00' && pasted === '2500.5' && shown === '2,500.50' && !!spoken?.startsWith('2,500.50 ') && !errors.length, { typing, pasted, shown, spoken, errors });
+  const state = () => field.evaluate((f: Element) => ({ invalid: f.querySelector('input')!.getAttribute('aria-invalid'), message: !f.querySelector<HTMLElement>('[data-ak-money-error]')!.hidden }));
+  await input.fill('5'); await input.blur(); const low = await state(); await input.fill('6000'); await input.blur(); const high = await state(); await input.fill('100'); await input.blur(); const fine = await state();
+  check('T2.1', 'money field: below the minimum and above the maximum show the message, a value between them clears it', low.invalid === 'true' && low.message && high.invalid === 'true' && high.message && fine.invalid === null && !fine.message, { low, high, fine });
+  await p.close(); }
+{ const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'ChoiceCard', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const group = p.locator('.pv-panel[lang="en"] [data-ak-variant="single"]'), extra = group.locator('.ak-choice__extra');
+  const before = await extra.isVisible(); await group.locator('.ak-choice__title', { hasText: 'Printed copy' }).click(); const after = await extra.isVisible();
+  check('T2.1', 'choice card: a press on the card chooses it and only then shows its extra field', !before && after, { before, after }); await p.close(); }
+
+// ── Popups of the form cards at 400% zoom: every option, day and item can be scrolled into the 320 x 256 viewport
+{ const styles = read('tokens.css') + read('components/bundle.css');
+  for (const [card, sel] of [['Combobox', '.ak-listbox'], ['MultiSelect', '.ak-listbox'], ['DatePicker', '.ak-calpop'], ['DateRangePicker', '.ak-calpop'], ['TimePicker', '.ak-listbox'], ['PhoneInput', '.ak-listbox'], ['SplitButton', '.ak-menu']]) for (const lang of ['ar', 'en']) {
+    const p = await browser.newPage({ viewport: { width: 320, height: 256 } }); await p.emulateMedia({ reducedMotion: "reduce" }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`);
+    const html: string = await p.evaluate(([s, l, c]: string[]) => { const panel = document.querySelector(`.pv-panel[lang="${l}"]`)!, pop = panel.querySelector(s)!.outerHTML; return c === 'SplitButton' ? panel.querySelector('.ak-splitbtn')!.outerHTML + pop : pop; }, [sel, lang, card]);
+    await p.setContent(`<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><style>${styles}</style></head><body>${html}</body></html>`);
+    const lost: string[] = await p.evaluate((s: string) => { const pop = document.querySelector<HTMLElement>(s)!; pop.setAttribute('popover', 'manual'); pop.showPopover();
+      const targets = [...pop.querySelectorAll<HTMLElement>('button, [role=option], [role=menuitem], a[href], td')].filter((e) => e.getClientRects().length);
+      const out = targets.filter((e) => { e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const q = e.getBoundingClientRect(); return q.top < -0.5 || q.left < -0.5 || q.bottom > innerHeight + 0.5 || q.right > innerWidth + 0.5; });
+      return targets.length ? out.map((e) => (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 20)) : ['no target found']; }, sel);
+    check('T2.1', `${card} ${lang}: the popup is fully reachable at 320 x 256`, !lost.length, lost.slice(0, 4)); await p.close(); } }
+
+// ── PRB-DS-266: at 400% zoom (a viewport of 320 × 256 px) every overlay is reached by touch and by keyboard. A page cannot scroll what is fixed on top of it, so each surface
+//    has to fit the screen and scroll by itself. Touch is a real swipe (it does not move what only a script can scroll); the keyboard is Tab and Page Down
+{ const full = css('ak-default.css');
+  // the same style sheet without what it says for a low screen: the must-fail case, so that a check that passes for no reason shows
+  const withoutLow = (sheet: string) => { let out = sheet; for (let i = out.search(/@media \(max-height:[^{]*\{/); i >= 0; i = out.search(/@media \(max-height:[^{]*\{/)) { let depth = 0, j = out.indexOf('{', i); for (; j < out.length; j++) { if (out.charAt(j) === '{') depth++; else if (out.charAt(j) === '}' && --depth === 0) break; } out = out.slice(0, i) + out.slice(j + 1); } return out; };
+  const btn = (text: string, variant = 'secondary', extra = '') => `<button type="button" class="ak-btn" data-variant="${variant}" ${extra}>${text}</button>`;
+  const close = '<button type="button" class="ak-iconbtn" data-variant="ghost" aria-label="Close" data-t="close"><span aria-hidden="true">×</span></button>';
+  const lines = (n: number) => Array.from({ length: n }, (_, i) => `<p>Line ${i + 1}: the reviewer is told and the attachments move to the archive.</p>`).join('');
+  const end = '<p data-t="end">Last line of the text.</p>', field = (id: string, label: string) => `<div class="ak-field"><label class="ak-field__label label" for="${id}">${label}</label><div class="ak-control"><input id="${id}" value="Alexandra Montgomery-Whitfield"></div></div>`;
+  const actions = btn('Cancel', 'ghost', 'data-t="other"') + btn('Add member', 'primary', 'data-t="main"');
+  const switches = ['Analytics', 'Marketing'].map((t, i) => `<div class="ak-consent__pref"><div><strong>${t}</strong><span class="caption">Visit counts and most-used pages. You can change this at any time from the footer of every page.</span></div><button type="button" class="ak-switch" role="switch" aria-checked="false" aria-label="${t}" data-t="switch${i}"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span></button></div>`).join('');
+  const items = (n: number, cls: string) => Array.from({ length: n }, (_, i) => `<button type="button" role="menuitem" class="${cls}"${i === n - 1 ? ' data-t="main"' : i === 0 ? ' data-t="first"' : ''}>Action number ${i + 1}</button>`).join('');
+  // [name, markup, what touch and keyboard must reach (end = the last line of the text, head = its first line)]
+  const CASES: [string, string, string[]][] = [
+    ['form dialog', `<dialog class="ak-dialog" id="o" aria-label="Add member"><div class="ak-dialog__header"><h2 class="heading-md">Add a member to the annual report review</h2>${close}</div><div class="ak-dialog__body">${field('a', 'Full name')}${field('b', 'Mobile number')}${end}</div><div class="ak-dialog__footer">${actions}</div></dialog>`, ['close', 'end', 'other', 'main']],
+    ['long dialog', `<dialog class="ak-dialog" id="o" data-size="lg" aria-label="Terms"><div class="ak-dialog__header"><h2 class="heading-md">Terms of the request</h2>${close}</div><div class="ak-dialog__body" tabindex="0" role="region" aria-label="Terms text">${lines(14)}${end}</div><div class="ak-dialog__footer">${actions}</div></dialog>`, ['close', 'end', 'other', 'main']],
+    ['side drawer', `<dialog class="ak-sidepanel body-sm" id="o" aria-label="Request"><div class="ak-sidepanel__header"><div><p class="caption">REQ-2026-004812</p><h2 class="heading-md">Annual report review · Project Atlas</h2></div>${close}</div><div class="ak-sidepanel__body" tabindex="0" role="region" aria-label="Request details">${lines(8)}${end}</div><div class="ak-sidepanel__footer">${actions}</div></dialog>`, ['close', 'end', 'other', 'main']],
+    ['bottom sheet', `<dialog class="ak-sheet body-md" id="o" aria-label="Change item count"><span class="ak-sheet__grabber" aria-hidden="true"></span><div class="ak-sheet__head"><h2 class="heading-sm">Change item count</h2>${close}</div>${field('c', 'Items')}${field('d', 'Note')}${lines(3)}${end}<div class="ak-sheet__actions">${actions}</div></dialog>`, ['close', 'end', 'other', 'main']],
+    ['action sheet', `<dialog class="ak-actionsheet" id="o" aria-label="Request actions"><div class="ak-actionsheet__group" role="menu" aria-label="Request actions"><p class="ak-actionsheet__title caption">REQ-2026-004812 · Annual report review</p>${items(6, 'ak-actionsheet__item')}</div><div class="ak-actionsheet__group"><button type="button" class="ak-actionsheet__item" data-cancel data-t="close">Close</button></div></dialog>`, ['first', 'main', 'close']],
+    ['command palette', `<dialog class="ak-palette" id="o" aria-label="Command palette"><div class="ak-palette__input"><input aria-label="Search" data-t="other">${close}</div><div class="ak-palette__list body-sm" role="listbox" aria-label="Results">${Array.from({ length: 10 }, (_, i) => `<div class="ak-option" role="option" aria-selected="false"${i === 9 ? ' data-t="end"' : ''}>Result number ${i + 1}</div>`).join('')}</div><div class="ak-palette__foot caption"><span>Arrow keys to move</span><span>Enter to open</span><span>Escape to close</span></div></dialog>`, ['other', 'close', 'end']],
+    ['popover', `<button type="button" id="t" popovertarget="o" style="margin-block-start: 120px">Share</button><div class="ak-popover body-sm" popover id="o" role="dialog" aria-label="Share link"><div class="ak-popover__head"><h3 class="heading-sm">Share link</h3>${close}</div>${field('e', 'Link')}${lines(3)}${end}<div class="ak-popover__actions">${actions}</div></div>`, ['close', 'end', 'other', 'main']],
+    ['menu', `<button type="button" id="t" popovertarget="o" style="margin-block-start: 120px">Actions</button><div class="ak-menu body-sm" popover id="o" role="menu" aria-label="Actions">${items(12, 'ak-menuitem')}</div>`, ['main']],
+    ['consent banner', `<section class="ak-consent body-sm" style="position: fixed; inset-block-end: 0; inset-inline: 0; box-sizing: border-box; max-block-size: 100%; overflow: auto" id="o" aria-label="Your privacy"><h2 class="heading-sm" data-t="head">Your privacy</h2><p>We use necessary cookies to run the site. With your consent we also use cookies to measure visits and improve the site. You can change your choice at any time from the privacy settings at the bottom of the page.</p><div class="ak-consent__actions">${btn('Reject non-essential', 'secondary', 'data-t="other"')}${btn('Accept all', 'secondary', 'data-t="main"')}</div></section>`, ['head', 'other', 'main']],
+    ['privacy settings', `<section class="ak-consent body-sm" style="position: fixed; inset-block-end: 0; inset-inline: 0; box-sizing: border-box; max-block-size: 100%; overflow: auto" id="o" aria-label="Privacy settings"><h2 class="heading-sm">Privacy settings</h2><div class="ak-consent__prefs">${switches}</div><div class="ak-consent__actions">${btn('Reject non-essential', 'secondary', 'data-t="other"')}${btn('Save my choices', 'primary', 'data-t="main"')}</div></section>`, ['switch0', 'switch1', 'other', 'main']],
+    ['toasts', `<div class="ak-toast-region" style="position: fixed; inset-block-end: 0; inset-inline: 0; box-sizing: border-box; max-block-size: 100%; overflow: auto" id="o" role="region" aria-label="Notifications">${[1, 2, 3, 4].map((n) => `<div class="ak-toast" data-tone="danger" role="alert"><span></span><div class="ak-toast__body body-sm"><p>Could not upload contract number ${n}</p><p>Files can be up to 10 MB.</p></div><div class="ak-toast__actions">${btn('Choose another file', 'ghost', `data-size="sm"${n === 4 ? ' data-t="main"' : n === 1 ? ' data-t="other"' : ''}`)}</div></div>`).join('')}</div>`, ['other', 'main']],
+  ];
+  // on the screen and not behind anything
+  const seen = (p: any, t: string): Promise<boolean> => p.evaluate((t: string) => { const e = document.querySelector<HTMLElement>(`[data-t="${t}"]`)!, r = e.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return r.width > 0 && r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && !!hit && (e === hit || e.contains(hit)); }, t);
+  const settle = (p: any) => p.evaluate(async () => { const where = () => [...document.querySelectorAll('*')].map((e) => e.scrollTop).join(); for (let same = 0, last = ''; same < 3; ) { await new Promise((r) => setTimeout(r, 40)); const now = where(); same = now === last ? same + 1 : 0; last = now; } });
+  const open = async (sheet: string, body: string, dir: string) => { const c = await browser.newContext({ viewport: { width: 320, height: 256 }, hasTouch: true }), p = await c.newPage(); await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.setContent(`<!doctype html><html lang="en" dir="${dir}" data-theme="light"><head><style>${sheet}</style></head><body>${body}</body></html>`);
+    if (body.includes('popovertarget')) await p.click('#t'); else await p.evaluate(() => { const o = document.getElementById('o')!; if (o instanceof HTMLDialogElement) o.showModal(); });
+    return { c, p, cdp: await c.newCDPSession(p) }; };
+  // swipes inside the nearest area that the person can scroll, towards the target, until it shows
+  const swipeTo = async (p: any, cdp: any, t: string) => { for (let i = 0; i < 40 && !(await seen(p, t)); i++) {
+      const at = await p.evaluate((t: string) => { const e = document.querySelector<HTMLElement>(`[data-t="${t}"]`)!; let s: HTMLElement | null = e.parentElement;
+        while (s && !(/auto|scroll/.test(getComputedStyle(s).overflowY) && s.scrollHeight > s.clientHeight + 1)) s = s.parentElement;
+        if (!s) return null; const b = s.getBoundingClientRect(), top = Math.max(0, b.top), bottom = Math.min(innerHeight, b.bottom), r = e.getBoundingClientRect(), by = (r.top + r.bottom) / 2 - (top + bottom) / 2;
+        return { x: Math.max(1, Math.min(innerWidth - 1, b.left + b.width / 2)), y: (top + bottom) / 2, by: Math.sign(by) * Math.min(Math.abs(by), 60) }; }, t);
+      if (!at || Math.abs(at.by) < 1) break; const x = Math.round(at.x), from = at.y + at.by / 2; // a finger that moves and rests before it lifts, so that nothing flings on
+      const touchAt = (type: string, y: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      await touchAt('touchStart', from); for (const part of [0.25, 0.5, 0.75, 1, 1]) await touchAt('touchMove', from - at.by * part); await p.waitForTimeout(60); await touchAt('touchEnd', 0); await settle(p); }
+    return seen(p, t); };
+  const tabTo = async (p: any, t: string) => { for (let i = 0; i < 40; i++) { if (await p.evaluate((t: string) => document.activeElement === document.querySelector(`[data-t="${t}"]`), t)) { await settle(p); return seen(p, t); } await p.keyboard.press('Tab'); } return false; };
+  // the end of a text has no tab stop of its own: from each stop of the overlay, Page Down, as a person would to read on
+  const readTo = async (p: any, t: string) => { const key = t === 'head' ? 'PageUp' : 'PageDown'; for (let i = 0; i < 8; i++) { await p.keyboard.press('Tab'); for (let k = 0; k < 6; k++) { if (await seen(p, t)) return true; await p.keyboard.press(key); await settle(p); } } return seen(p, t); };
+  const lostBy = async (sheet: string, body: string, targets: string[], dir: string, how: 'touch' | 'keyboard') => { const lost: string[] = [];
+    for (const t of targets) { const o = await open(sheet, body, dir); if (!(await (how === 'touch' ? swipeTo(o.p, o.cdp, t) : t === 'end' || t === 'head' ? readTo(o.p, t) : tabTo(o.p, t)))) lost.push(`${t} by ${how}`); await o.c.close(); }
+    return lost; };
+  const without = withoutLow(full);
+  check('PRB-DS-266', 'the style sheet says something for a low screen', without.length < full.length);
+  const caught: string[] = [], missed: string[] = [];
+  // a surface that cannot scroll by itself, as some of these could not: the must-fail case of the swipe, so that a pass means something
+  const stiff = '\n#o { max-block-size: none !important; overflow: visible !important; }';
+  for (const [name, body, targets] of CASES) {
+    // the list of the palette is walked with the arrow keys by the script of the product, so its last option has no tab stop
+    const keys = name === 'command palette' ? targets.filter((t) => t !== 'end') : targets;
+    for (const dir of ['ltr', 'rtl']) { const lost = [...(await lostBy(full, body, targets, dir, 'touch')), ...(await lostBy(full, body, keys, dir, 'keyboard'))];
+      const o = await open(full, body, dir); const box = await o.p.evaluate(() => { const b = document.getElementById('o')!.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; }); await o.c.close();
+      check('PRB-DS-266', `${dir}, 320 × 256, ${name}: it fits the screen, and touch and keyboard reach ${targets.join(', ')}`, box.left >= -0.5 && box.right <= 320.5 && box.top >= -0.5 && box.bottom <= 256.5 && !lost.length, { box, lost }); }
+    if ((await lostBy(without, body, targets, 'ltr', 'touch')).length) caught.push(name);
+    if (!(await lostBy(full + stiff, body, targets, 'ltr', 'touch')).length) missed.push(name);
+  }
+  check('PRB-DS-266', `must fail: each of the ${CASES.length} overlays loses something by touch when it cannot scroll by itself`, !missed.length, { missed });
+  check('PRB-DS-266', 'must fail: without the rules for a low screen, both dialogs and the side drawer lose something by touch', ['form dialog', 'long dialog', 'side drawer'].every((n) => caught.includes(n)), { caught });
+  // the entrance of a dialog and of a toast moves by the distance of the motion level; a quiet toast does not move
+  for (const [level, dialogMoves, toastMoves] of [['quiet', 8, 0], ['standard', 8, 8]] as const) { const p = await browser.newPage(); await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await p.setContent(`<!doctype html><html lang="en" data-ak-motion="${level}"><head><style>${full}</style></head><body><dialog class="ak-dialog" open>Dialog</dialog><div class="ak-toast">Toast</div></body></html>`);
+    const moved: number[] = await p.evaluate(() => ['.ak-dialog', '.ak-toast'].map((s) => { const e = document.querySelector(s)!; const a = e.getAnimations()[0]; if (!a) return -1; a.pause(); a.currentTime = 0; return new DOMMatrix(getComputedStyle(e).transform).m42; })); await p.close();
+    check('PRB-DS-266', `motion level ${level}: a dialog comes in from ${dialogMoves} px, a toast from ${toastMoves} px`, moved[0] === dialogMoves && moved[1] === toastMoves, moved); } }
+
+// ── more contrast and themed areas: a dark or light area keeps its theme and stays readable, with and without a brand, on both base style sheets.
+//    The choice on the page (data-ak-pref-contrast on <html>) and the system setting must both do this
+{ const probe = '<div class="p" style="background: var(--color-bg-canvas); color: var(--color-text-primary)">Text</div>';
+  const area = (m: string, inner: string) => `<div data-theme="${m}">${inner}</div>`;
+  const read2 = (p: any): Promise<{ ratio: number; light: number }[]> => p.evaluate(() => { const lum = (c: string) => { const [r, g, b] = c.match(/[\d.]+/g)!.map(Number).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    return [...document.querySelectorAll('.p')].map((e) => { const s = getComputedStyle(e), a = lum(s.color), b = lum(s.backgroundColor); return { ratio: +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2), light: +b.toFixed(3) }; }); });
+  for (const base of ['ak-default.css', 'ak-default-fallback.css']) for (const brand of ['', 'demo-aubergine', 'demo-forest']) {
+    const mark = brand ? ` data-ak-brand="${brand}"` : '', own = (h: string) => (brand ? `<div${mark}>${h}</div>` : h);
+    // [what, markup, the theme of the area that holds the text]
+    const cases: [string, string, 'light' | 'dark'][] = [['dark area', area('dark', own(probe)), 'dark'], ['light area in a dark area', area('dark', own(area('light', probe))), 'light'], ['dark area in a light area', area('light', own(area('dark', probe))), 'dark']];
+    if (brand) cases.push(['dark area inside a brand', own(area('dark', probe)), 'dark'], ['dark area on the brand element', `<div${mark} data-theme="dark">${probe}</div>`, 'dark']);
+    for (const [pref, media] of [['', {}], ['data-ak-pref-contrast="more"', {}], ['', { contrast: 'more' }]] as [string, Record<string, string>][]) for (const root of ['', 'data-theme="light"', 'data-theme="dark"', ...(brand ? [mark.trim(), `${mark.trim()} data-theme="dark"`] : [])]) {
+      const p = await page(base, cases.map(([, h]) => h).join(''), `${root} ${pref}`, media), got = await read2(p); await p.close();
+      const wrong = cases.map(([what, , theme], i) => ({ what, ...got[i], theme })).filter((r) => r.ratio < 7 || (r.theme === 'dark' ? r.light > 0.2 : r.light < 0.6));
+      check(base === 'ak-default.css' ? 'W1-02' : 'W1-01', `${base}${brand ? `, ${brand}` : ''}, ${pref ? 'more contrast chosen' : 'contrast' in media ? 'system contrast' : 'no preference'}, <html ${root || 'without a theme'}>: each area keeps its theme and its text 7:1`, got.length === cases.length && !wrong.length, wrong); } } }
+
+// ── emphasis. No italic file ships: the browser slants an emphasised text that is not Arabic. Arabic is never slanted; its emphasis is the weight.
+//    Judged by what is drawn, with the fonts that a product gets
+{ const faces = read('exports/fonts/font-face.css').replaceAll('/assets/fonts/', 'http://ak.test/fonts/').replace(/font-display: (optional|swap)/g, 'font-display: block');
+  const EN = 'Handling of requests', AR = 'معالجة الطلبات', TAGS = ['em', 'i', 'cite', 'dfn'];
+  const lines: [string, string][] = [['en plain', `<span>${EN}</span>`], ...TAGS.map((t): [string, string] => [`en ${t}`, `<${t}>${EN}</${t}>`]),
+    ['ar plain', `<span lang="ar">${AR}</span>`], ['ar heavy', `<span lang="ar" style="font-weight: 600">${AR}</span>`], ...TAGS.map((t): [string, string] => [`ar ${t}`, `<${t} lang="ar">${AR}</${t}>`]), ['ar in an English em', `<em><span lang="ar">${AR}</span></em>`]];
+  const html = `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><style>${faces}\n${read('exports/ak-default.css')}\np { inline-size: 400px; margin: 0; padding: 8px; font-size: 32px; line-height: 2; }</style></head><body>${lines.map(([id, h]) => `<p data-id="${id}">${h}</p>`).join('')}</body></html>`;
+  const c = await browser.newContext({ viewport: { width: 600, height: 1600 } });
+  await c.route('http://ak.test/**', (route: any) => { const path = new URL(route.request().url()).pathname; return path === '/' ? route.fulfill({ contentType: 'text/html', body: html }) : route.fulfill({ contentType: 'font/woff2', body: readFileSync(join(DS, 'exports', path.slice(1))) }); });
+  const p = await c.newPage(); await p.goto('http://ak.test/'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
+  const drawn: Record<string, string> = {}; for (const [id] of lines) drawn[id] = (await p.locator(`p[data-id="${id}"]`).screenshot()).toString('base64');
+  const loaded: string[] = await p.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '')));
+  check('W1-05', 'the text faces of the product are loaded for both scripts', loaded.includes('IBM Plex Sans') && loaded.includes('IBM Plex Sans Arabic'), loaded);
+  for (const t of TAGS) {
+    check('W1-05', `an English <${t}> is drawn slanted, not like plain text`, drawn[`en ${t}`] !== drawn['en plain']);
+    check('W1-05', `an Arabic <${t}> is upright and heavier: drawn like weight 600`, drawn[`ar ${t}`] === drawn['ar heavy'] && drawn['ar heavy'] !== drawn['ar plain']); }
+  check('W1-05', 'Arabic inside an English emphasis is not slanted', drawn['ar in an English em'] === drawn['ar plain']);
+  await c.close(); }
+
+// ── T2.3: month calendar — keys of the grid, the choice and the request for another month (without the script none of them happens)
+for (const [lang, forward] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']]) {
+  const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'MonthCalendar', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const month = p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="states"]`);
+  await month.evaluate((m: Element) => { (window as any).asked = []; m.addEventListener('ak-month', (e: any) => (window as any).asked.push(e.detail.step)); });
+  const at = () => p.evaluate(() => Number(document.activeElement?.querySelector('.ak-month__num')?.textContent));
+  const chosen = () => month.evaluate((m: Element) => [...m.querySelectorAll('td[aria-selected="true"] .ak-month__num')].map((n) => Number(n.textContent)).join());
+  const said = () => month.locator('[data-ak-month-chosen]').textContent();
+  await month.locator('.ak-cal__day[tabindex="0"]').focus(); const start = await at();
+  await p.keyboard.press(forward); const next = await at(); await p.keyboard.press('ArrowDown'); const below = await at();
+  await p.keyboard.press('ArrowUp'); await p.keyboard.press('Enter'); const picked = await chosen(), words = await said();
+  await p.keyboard.press('Home'); const first = await at(); await p.keyboard.press('End'); const last = await at();
+  const stops = await month.locator('.ak-cal__day[tabindex="0"]').count();
+  check('T2.3', `month calendar ${lang}: one tab stop, arrows move a day and a week, Home and End the week, Enter chooses and says the day`, start === 16 && next === 17 && below === 24 && picked === '17' && !!words?.includes('17') && last - first === 6 && first <= 17 && last >= 17 && stops === 1, { start, next, below, picked, words, first, last, stops });
+  await month.locator('.ak-cal__day[aria-label*="Full"], .ak-cal__day[data-day-info="full"]').first().click({ force: true }); const after = await chosen();
+  await month.locator('.ak-cal__day[tabindex="0"]').focus(); await p.keyboard.press('PageDown'); await p.keyboard.press('PageUp'); const asked = await p.evaluate(() => (window as any).asked.join());
+  check('T2.3', `month calendar ${lang}: a full day is not chosen; Page Down asks for the next month and Page Up stops at the limit`, after === '17' && asked === '1', { after, asked }); await p.close(); }
+
+// ── T2.3: the chart adapter
+await chartCases(browser, check, DS);
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

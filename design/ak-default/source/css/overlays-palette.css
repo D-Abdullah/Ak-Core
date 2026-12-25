@@ -10,4 +10,8 @@
 .ak-palette__group { display: block; padding: var(--space-8) var(--space-inset-sm) var(--space-4); color: var(--color-text-muted); }
 .ak-palette__foot { display: flex; flex-wrap: wrap; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); color: var(--color-text-muted); background: var(--color-bg-surface); }
 .ak-palette__foot > span { display: inline-flex; align-items: center; gap: var(--space-4); }
-
+.ak-palette__input > .ak-iconbtn { flex: none; }
+/* what the search has to say above the results, for example that nothing has this name */
+.ak-palette__note { margin: 0; padding: var(--space-inset-sm) var(--space-inset-md) 0; color: var(--color-text-secondary); }
+/* on a low screen the key hints make way for the results; Escape and the Close button still close */
+@media (max-height: {bp-sm-down}) { .ak-palette { max-block-size: calc(100% - var(--space-16)); } .ak-palette__foot { display: none; } }

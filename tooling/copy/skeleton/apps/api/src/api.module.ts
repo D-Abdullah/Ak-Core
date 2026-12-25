@@ -1,0 +1,15 @@
+/**
+ * Wires the modules that the API serves. No business rule lives in this app.
+ */
+import { Module } from '@nestjs/common';
+import type { DynamicModule } from '@nestjs/common';
+import type { DataSource } from 'typeorm';
+import { PingApiModule } from '@app/ping';
+import { PlatformModule } from '@app/platform';
+
+@Module({})
+export class ApiModule {
+  static forRoot(dataSource: DataSource): DynamicModule {
+    return { module: ApiModule, imports: [PlatformModule.forRoot(dataSource), PingApiModule] };
+  }
+}

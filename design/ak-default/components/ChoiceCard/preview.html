@@ -1,0 +1,86 @@
+<!-- @dsCard group="Forms" height=1100 subtitle="A choice shown as a card: title, explanation, price, badge or icon, an extra field for the chosen one; one or several; native radios and checkboxes" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChoiceCard — AK Default 2.0.0-dev</title>
+</head>
+<body class="pv">
+<div class="pv-dirs">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">بطاقة اختيار</p>
+<fieldset class="ak-fieldset" data-ak-component="ChoiceCard" data-ak-variant="single">
+  <legend class="label">طريقة استلام المستندات</legend>
+  <div class="ak-choices__list">
+    <div class="ak-choice">
+      <label class="ak-check ak-choice__card"><input type="radio" name="choicecard-ar-d" checked aria-labelledby="choicecard-ar-a choicecard-ar-ap" aria-describedby="choicecard-ar-ah"><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-ar-a">نسخة رقمية</span><span class="ak-check__hint caption" id="choicecard-ar-ah">رابط آمن على بريدك خلال دقائق</span></span><span class="ak-choice__side"><span class="ak-status caption" data-tone="accent">الأكثر اختيارًا</span><span class="ak-choice__price body-sm" id="choicecard-ar-ap">‏0 ¤</span></span></label>
+    </div>
+    <div class="ak-choice">
+      <label class="ak-check ak-choice__card"><input type="radio" name="choicecard-ar-d" aria-labelledby="choicecard-ar-b choicecard-ar-bp" aria-describedby="choicecard-ar-bh" data-ak-state="focus"><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-ar-b">نسخة مطبوعة بالبريد</span><span class="ak-check__hint caption" id="choicecard-ar-bh">تصل خلال 3 إلى 5 أيام عمل</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="choicecard-ar-bp">‏45.00 ¤</span></span></label>
+      <div class="ak-choice__extra"><div class="ak-field"><label class="ak-field__label label" for="choicecard-ar-ad">عنوان التسليم</label><div class="ak-control"><input id="choicecard-ar-ad" type="text" autocomplete="street-address"></div></div></div>
+    </div>
+    <div class="ak-choice">
+      <label class="ak-check ak-choice__card"><input type="radio" name="choicecard-ar-d" aria-labelledby="choicecard-ar-c choicecard-ar-cp" aria-describedby="choicecard-ar-ch"><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-ar-c">استلام من المكتب</span><span class="ak-check__hint caption" id="choicecard-ar-ch">خلال ساعات العمل، مع إثبات هوية</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="choicecard-ar-cp"><span class="ak-spinner" aria-hidden="true"></span><span class="ak-sr-only">جارٍ حساب السعر</span></span></span></label>
+    </div>
+    <div class="ak-choice">
+      <label class="ak-check ak-choice__card"><input type="radio" name="choicecard-ar-d" disabled aria-labelledby="choicecard-ar-e" aria-describedby="choicecard-ar-eh"><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-ar-e">التسليم في اليوم نفسه</span><span class="ak-check__hint caption" id="choicecard-ar-eh">غير متاح للطلبات بعد الساعة 12 ظهرًا</span></span></label>
+    </div>
+  </div>
+</fieldset>
+<fieldset class="ak-fieldset" data-ak-component="ChoiceCard" data-ak-variant="multiple">
+  <legend class="label">خدمات إضافية</legend>
+  <div class="ak-choices__list">
+    <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="checkbox" checked aria-labelledby="choicecard-ar-r choicecard-ar-rp" aria-describedby="choicecard-ar-rh"><span class="ak-choice__icon" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="shield" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-2.5z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-ar-r">مراجعة قانونية</span><span class="ak-check__hint caption" id="choicecard-ar-rh">يقرأ محامٍ المستند قبل إرساله ويشرح لك أي بند غير واضح</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="choicecard-ar-rp">‏120.00 ¤</span></span></label></div>
+    <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="checkbox" aria-labelledby="choicecard-ar-t choicecard-ar-tp" aria-describedby="choicecard-ar-th"><span class="ak-choice__icon" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg></span><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-ar-t">ترجمة معتمدة</span><span class="ak-check__hint caption" id="choicecard-ar-th">إلى الإنجليزية أو العربية</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="choicecard-ar-tp">‏80.00 ¤</span></span></label></div>
+  </div>
+</fieldset>
+<fieldset class="ak-fieldset" aria-invalid="true" aria-describedby="choicecard-ar-err" data-ak-component="ChoiceCard" data-ak-variant="invalid">
+  <legend class="label">وقت المراجعة</legend>
+  <div class="ak-choices__list">
+    <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="choicecard-ar-w" aria-invalid="true"><span class="ak-choice__body"><span class="ak-choice__title">صباحًا</span></span></label></div>
+    <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="choicecard-ar-w" aria-invalid="true"><span class="ak-choice__body"><span class="ak-choice__title">بعد الظهر</span></span></label></div>
+  </div>
+  <p class="ak-field__error caption" id="choicecard-ar-err"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>حدد وقت المراجعة للمتابعة</span></p>
+</fieldset>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Choice card</p>
+<fieldset class="ak-fieldset" data-ak-component="ChoiceCard" data-ak-variant="single">
+  <legend class="label">How to receive the documents</legend>
+  <div class="ak-choices__list">
+    <div class="ak-choice">
+      <label class="ak-check ak-choice__card"><input type="radio" name="choicecard-en-d" checked aria-labelledby="choicecard-en-a choicecard-en-ap" aria-describedby="choicecard-en-ah"><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-en-a">Digital copy</span><span class="ak-check__hint caption" id="choicecard-en-ah">A secure link in your inbox within minutes</span></span><span class="ak-choice__side"><span class="ak-status caption" data-tone="accent">Most chosen</span><span class="ak-choice__price body-sm" id="choicecard-en-ap">¤0</span></span></label>
+    </div>
+    <div class="ak-choice">
+      <label class="ak-check ak-choice__card"><input type="radio" name="choicecard-en-d" aria-labelledby="choicecard-en-b choicecard-en-bp" aria-describedby="choicecard-en-bh" data-ak-state="focus"><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-en-b">Printed copy by post</span><span class="ak-check__hint caption" id="choicecard-en-bh">Arrives in 3 to 5 working days</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="choicecard-en-bp">¤45.00</span></span></label>
+      <div class="ak-choice__extra"><div class="ak-field"><label class="ak-field__label label" for="choicecard-en-ad">Delivery address</label><div class="ak-control"><input id="choicecard-en-ad" type="text" autocomplete="street-address"></div></div></div>
+    </div>
+    <div class="ak-choice">
+      <label class="ak-check ak-choice__card"><input type="radio" name="choicecard-en-d" aria-labelledby="choicecard-en-c choicecard-en-cp" aria-describedby="choicecard-en-ch"><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-en-c">Pick up at the office</span><span class="ak-check__hint caption" id="choicecard-en-ch">During working hours, with proof of identity</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="choicecard-en-cp"><span class="ak-spinner" aria-hidden="true"></span><span class="ak-sr-only">Calculating the price</span></span></span></label>
+    </div>
+    <div class="ak-choice">
+      <label class="ak-check ak-choice__card"><input type="radio" name="choicecard-en-d" disabled aria-labelledby="choicecard-en-e" aria-describedby="choicecard-en-eh"><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-en-e">Same-day delivery</span><span class="ak-check__hint caption" id="choicecard-en-eh">Not available for requests after 12:00</span></span></label>
+    </div>
+  </div>
+</fieldset>
+<fieldset class="ak-fieldset" data-ak-component="ChoiceCard" data-ak-variant="multiple">
+  <legend class="label">Extra services</legend>
+  <div class="ak-choices__list">
+    <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="checkbox" checked aria-labelledby="choicecard-en-r choicecard-en-rp" aria-describedby="choicecard-en-rh"><span class="ak-choice__icon" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="shield" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-2.5z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-en-r">Legal review</span><span class="ak-check__hint caption" id="choicecard-en-rh">A lawyer reads the document before it is sent and explains any unclear clause</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="choicecard-en-rp">¤120.00</span></span></label></div>
+    <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="checkbox" aria-labelledby="choicecard-en-t choicecard-en-tp" aria-describedby="choicecard-en-th"><span class="ak-choice__icon" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg></span><span class="ak-choice__body"><span class="ak-choice__title" id="choicecard-en-t">Certified translation</span><span class="ak-check__hint caption" id="choicecard-en-th">Into English or Arabic</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="choicecard-en-tp">¤80.00</span></span></label></div>
+  </div>
+</fieldset>
+<fieldset class="ak-fieldset" aria-invalid="true" aria-describedby="choicecard-en-err" data-ak-component="ChoiceCard" data-ak-variant="invalid">
+  <legend class="label">Review time</legend>
+  <div class="ak-choices__list">
+    <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="choicecard-en-w" aria-invalid="true"><span class="ak-choice__body"><span class="ak-choice__title">Morning</span></span></label></div>
+    <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="choicecard-en-w" aria-invalid="true"><span class="ak-choice__body"><span class="ak-choice__title">Afternoon</span></span></label></div>
+  </div>
+  <p class="ak-field__error caption" id="choicecard-en-err"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg><span>Choose a review time to continue</span></p>
+</fieldset>
+</section>
+</div>
+
+</body>
+</html>

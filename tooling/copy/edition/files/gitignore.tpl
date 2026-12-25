@@ -17,6 +17,7 @@ ai/CHECKPOINT.md
 !.env.*.example
 # Dependencies and build output
 node_modules/
+.nx/
 # Adapter run logs (may contain reviewed material)
 ai/runs/
 # Release build archives of the design system: never committed

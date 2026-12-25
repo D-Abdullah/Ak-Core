@@ -22,6 +22,14 @@
       - text: ملغى (1)
     - button "مسح عوامل التصفية"
     - button "عرض 12 طلبًا"
+  - paragraph: من دون عوامل، وأثناء التحميل
+  - button "تصفية"
+  - status: 248 طلبًا
+  - button "تصفية ، عامل واحد مفعّل"
+  - group "عوامل التصفية النشطة":
+    - text: "الحالة: قيد المراجعة"
+    - 'button "إزالة الحالة: قيد المراجعة"'
+  - status: جارٍ تحديث النتائج…
 - region "English":
   - paragraph: Filters
   - button "Filter , 3 active" [expanded]
@@ -46,3 +54,11 @@
       - text: Canceled (1)
     - button "Clear filters"
     - button "Show 12 requests"
+  - paragraph: Nothing active, and while loading
+  - button "Filter"
+  - status: 248 requests
+  - button "Filter , 1 active"
+  - group "Active filters":
+    - text: "Status: In review"
+    - 'button "Remove Status: In review"'
+  - status: Updating the results…

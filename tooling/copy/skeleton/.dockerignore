@@ -1,0 +1,21 @@
+# Only what is listed here reaches an image: documents, private files and environment files stay out.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!nx.json
+!tsconfig.json
+!tsconfig.base.json
+!eslint.config.mjs
+!vitest.config.mjs
+!apps
+!libs
+!tooling/eslint
+!scripts/app
+!infra/caddy
+!design/ak-default/exports
+**/node_modules
+**/dist
+**/.angular
+**/.env
+**/.env.*

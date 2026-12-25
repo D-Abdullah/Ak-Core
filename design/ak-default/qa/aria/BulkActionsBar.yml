@@ -7,6 +7,15 @@
     - button "تصدير"
     - button "إلغاء الطلبات"
     - button "مسح التحديد"
+  - region "إجراءات على كل الطلبات":
+    - status: تم تحديد كل الطلبات (248)
+    - button "تحديد هذه الصفحة فقط"
+    - button "جارٍ إرسال التذكيرات…"
+    - button "مسح التحديد"
+  - region "نتيجة الإجراء":
+    - status: أُرسل 18 تذكيرًا، وتعذّر إرسال 2. لم يتغير شيء في الطلبين.
+    - button "إعادة المحاولة للطلبين"
+    - button "إغلاق الرسالة"
 - region "English":
   - paragraph: Bulk actions bar
   - region "Actions on selection":
@@ -16,3 +25,12 @@
     - button "Export"
     - button "Cancel requests"
     - button "Clear selection"
+  - region "Actions on all requests":
+    - status: All 248 requests selected
+    - button "Select only this page"
+    - button "Sending reminders…"
+    - button "Clear selection"
+  - region "Result of the action":
+    - status: 18 reminders sent, 2 failed. Those 2 requests are unchanged.
+    - button "Try the 2 again"
+    - button "Dismiss"

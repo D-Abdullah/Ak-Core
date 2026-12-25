@@ -13,6 +13,30 @@ export const FC: Record<string, string> = {
   FileUpload: 'The drop zone shows the focus of its hidden file input as a Highlight outline.',
 };
 export const DOCS: Record<string, Doc> = {
+  ChoiceCard: {
+    what: 'A choice shown as a card with a title, a short explanation and an optional price, badge or icon.', use: '2–6 options that need a sentence or a price to be told apart.', avoid: 'Short labels (Radio or ChoiceChips); long lists (Select).',
+    variants: [['single', 'Radios: one choice.'], ['multiple', 'Checkboxes: several.'], ['with extra field', 'The chosen card shows one more field.']],
+    props: [['input type', 'radio | checkbox', 'One or several.'], ['aria-labelledby', 'title and price ids', 'The name of the option.'], ['aria-describedby', 'explanation id', 'Read after the name.'], ['.ak-choice__extra', 'element', 'Shown while its input is checked, without script.']],
+    states: [['chosen', 'Marked input and a thicker edge.'], ['disabled', 'The explanation says why.'], ['invalid', 'Edge of every card and one message for the group.'], ['loading price', 'Spinner with a text for screen readers.']],
+    role: 'radiogroup + radio, or checkboxes', keyboard: 'Tab into the group; arrows move between radios; Space toggles a checkbox.', sr: 'Legend, then title and price, state, explanation.',
+    dos: ['Keep the explanation to one sentence.', 'Say why an option is disabled.'], donts: ['A link or button inside the card.', 'More than one extra field.'], cls: ['.ak-choice'],
+  },
+  ChoiceChips: {
+    what: 'A row of short choices, one or several, that wraps or scrolls.', use: 'Quick answers and quick filters that apply where they stand.', avoid: 'Switching a view or a period with 2–5 options (SegmentedControl); many filters with a panel and removable values (Filters).',
+    variants: [['single', 'Radios.'], ['multiple', 'Checkboxes.'], ['scroll', 'data-scroll keeps one row and scrolls sideways.']],
+    props: [['input type', 'radio | checkbox', ''], ['data-scroll', 'on .ak-chips', 'One row that scrolls.']],
+    states: [['chosen', 'Check mark and thicker edge.'], ['focus', 'Ring around the chip.'], ['disabled', 'aria-disabled on the label, disabled on the input; the label says why.'], ['invalid', 'One message for the group.']],
+    role: 'radiogroup + radio, or checkboxes', keyboard: 'Tab into the group; arrows move between radios; Space toggles a checkbox. A focused chip scrolls into view.', sr: 'Legend, label, checked or not.',
+    dos: ['Labels of one to three words.'], donts: ['Chips that run an action.'], cls: ['.ak-chip', '.ak-choicechip', '.ak-chips'],
+  },
+  MoneyField: {
+    what: 'A field for an amount with its currency.', use: 'Payments, budgets, prices.', avoid: 'Counts (NumberStepper); a price that is only shown (PriceDisplay).',
+    variants: [['default', 'Fixed currency.'], ['currency choice', 'A native select inside the field.'], ['read-only / calculated', 'The hint says where the value comes from.']],
+    props: [['inputmode', 'decimal', 'Decimal keyboard.'], ['data-ak-money', 'on the input', 'Turns on the behaviour of the card script.'], ['data-min / data-max', 'number', 'Limits; outside them the message shows.'], ['data-currency-name', 'text', 'Currency in words for the spoken amount.']],
+    states: [['typing', 'Plain digits.'], ['reading', 'Grouped, two decimals.'], ['invalid', 'Message with the limit.'], ['read-only', 'Sunken, reason shown.']],
+    role: 'textbox', keyboard: 'Standard text editing.', sr: 'Label, value, then the amount with its currency in words.',
+    dos: ['Store minor units and an ISO 4217 code.', 'Accept pasted Arabic digits.'], donts: ['type="number": it drops group marks and changes on scroll.'], cls: ['.ak-money'],
+  },
   FormField: {
     what: 'Wrapper that connects label, hint, error, counter and control.', use: 'Every input.', avoid: 'Placeholder as label.',
     variants: [['required (default)', 'No marker — required is the norm.'], ['optional', '"(optional)" after the label.'], ['with counter', 'Live count for length limits.']],

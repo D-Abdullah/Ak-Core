@@ -1,0 +1,24 @@
+/* ── Choice card (a radio or checkbox shown as a card) ──
+   Styles the card around the native input of .ak-check. It does not draw the mark itself (forms.css does) and it needs no script:
+   the extra field of an option shows with :has() while its input is checked. */
+.ak-choices__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-field)), 1fr)); gap: var(--space-stack-sm); align-items: start; }
+.ak-choice { min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: var(--radius-card); background: var(--color-bg-surface); box-shadow: inset 0 0 0 var(--border-width-control) var(--color-border-default); }
+/* The chosen card has a thicker edge as well as its marked input, so the state does not rest on colour. */
+.ak-choice:has(> .ak-choice__card > input:checked) { box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-border-selected); background: var(--color-bg-selected); }
+.ak-choice:has(> .ak-choice__card:hover > input:not(:disabled)) { background: var(--color-bg-hover); }
+.ak-choice:has(> .ak-choice__card > input:disabled) { background: var(--color-action-disabled-bg); }
+.ak-choice:has(input[aria-invalid="true"]) { box-shadow: inset 0 0 0 var(--border-width-control) var(--input-border-invalid); }
+/* The label is the whole card, so a press anywhere on it chooses the option. */
+.ak-check.ak-choice__card { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); box-sizing: border-box; min-block-size: max(var(--size-target-touch), var(--ak-hit, 0px)); padding: var(--space-inset-md); align-items: flex-start; border-radius: var(--radius-card); }
+.ak-choice__icon { display: inline-flex; color: var(--color-text-secondary); }
+.ak-choice__body { display: grid; gap: var(--space-2); flex: 1 1 var(--space-160); min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-choice__title { font-weight: var(--font-weight-semibold); }
+.ak-choice__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-4); margin-inline-start: auto; }
+.ak-choice__price { display: inline-flex; font-variant-numeric: tabular-nums; unicode-bidi: isolate; white-space: nowrap; }
+.ak-choice__extra { padding: 0 var(--space-inset-md) var(--space-inset-md); }
+.ak-choice:not(:has(> .ak-choice__card > input:checked)) > .ak-choice__extra { display: none; }
+@media (forced-colors: active) {
+  .ak-choice { outline: var(--border-width-hairline) solid CanvasText; outline-offset: calc(var(--border-width-hairline) * -1); }
+  .ak-choice:has(> .ak-choice__card > input:checked) { outline: var(--border-width-strong) solid SelectedItem; outline-offset: calc(var(--border-width-strong) * -1); }
+}
+@media print { .ak-choice { break-inside: avoid; } }

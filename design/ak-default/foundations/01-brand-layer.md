@@ -9,10 +9,10 @@ A product makes AK Default its own with a **theme**: token values for colour, ty
 | `brand.accent.hue` / `.chroma` | 208 / 0.085 (ink-teal) | `source/tokens/theme.ts` → `palette-accent-*` (light and dark ramps) | Hue and peak chroma. Keep the lightness ladder. |
 | `brand.signature` | hue 82 / chroma 0.085 (champagne) | `palette-signature-*` | Hue and chroma. Use ≤3% of any screen. |
 | `brand.neutral.temperature` | hue 70 / chroma ≤0.010 (warm graphite) | `palette-neutral-*` | Hue (warm 50–90, cool 230–260) and chroma (≤0.014). Never pure gray, never above 0.02. |
-| `brand.typeface.display` | Fraunces ↔ Amiri | `type.families.display` | A Latin + Arabic pair with matched contrast (high-contrast serif ↔ Naskh, or geometric sans ↔ Kufi-style sans). |
-| `brand.typeface.text` | IBM Plex Sans ↔ IBM Plex Sans Arabic | `type.families.text` | Prefer one superfamily covering both scripts. |
-| `brand.typeface.mono` | IBM Plex Mono | `type.families.mono` | Any mono with tabular digits. |
-| `brand.radius.personality` | refined (4 / 8 / 12 / full) | `radius-control`, `radius-card`, `radius-dialog` | One of: `sharp` (0/2/4), `refined` (4/8/12), `soft` (8/12/20), `round` (full / 16 / 24). |
+| `brand.typeface.display` | Fraunces ↔ Amiri | `type['font-display']` of the theme (`--font-display`) | A Latin + Arabic pair with matched contrast (high-contrast serif ↔ Naskh, or geometric sans ↔ Kufi-style sans). |
+| `brand.typeface.text` | IBM Plex Sans ↔ IBM Plex Sans Arabic | `type['font-text']` of the theme (`--font-text`) | Prefer one superfamily covering both scripts. |
+| `brand.typeface.mono` | IBM Plex Mono | `type['font-mono']` of the theme (`--font-mono`) | Any mono with tabular digits. |
+| `brand.radius.personality` | refined (4 / 8 / 12) | `radius-control`, `radius-card`, `radius-dialog` | Each a length in px (`radius` of the theme), for example `sharp` (0/2/4), `refined` (4/8/12), `soft` (8/12/20) or `round` (9999/16/24). Pills stay `radius-full`, which a theme does not change. |
 | `brand.spacing` | `regular` | `space-stack-*`, `space-section-*` | `compact`, `regular` or `generous`. Control heights and touch targets never change. |
 | `brand.motion.level` | `standard` | `data-ak-motion` on the element of the theme, or on `<html>` | The highest level the product may use: `quiet`, `standard` or `expressive`. The page type can only lower it: Admin is always `quiet`, product pages and APP go up to `standard`, marketing pages up to `expressive`. |
 | `brand.signature.motif` | `on` | `.ak-rule`, `.ak-marker` | `on` or `off` (`data-ak-motif="off"`). A different motif needs a change request. |

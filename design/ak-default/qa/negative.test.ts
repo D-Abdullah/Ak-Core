@@ -24,8 +24,8 @@ const OLD = opt('old'), WANTED = opt('case')?.split(','), JOBS = Number(opt('job
 if (!Number.isInteger(JOBS) || JOBS < 1) { console.error('negative.test.ts: --jobs needs a whole number above 0'); process.exit(2); }
 type Found = { rule: string; page: string; mode: string; detail: string; density?: string; dir?: string; width?: number };
 type Setup = (d: string) => void | Promise<void>;
-// check: a case without a browser; it returns what is wrong, or nothing
-type Check = { id: string; what: string; check: () => string | Promise<string> };
+// check: a case without a browser; it returns what is wrong, or nothing, or a note about what it could not check
+type Check = { id: string; what: string; check: () => string | { note: string } | Promise<string> };
 // change: a case that builds a changed source and reads what the build says
 type Build = { id: string; what: string; change: Setup; old?: 'reports'; expect: 'clean' | RegExp[] };
 type Case = { id: string; what: string; args: string; setup: Setup; env?: (d: string) => Record<string, string>; old?: 'reports' | RegExp; after?: (d: string, stdout: string) => string; expect: 'clean' | { stop: RegExp } | { finding: (f: Found) => boolean } | { each: ((f: Found) => boolean)[] } };
@@ -237,6 +237,10 @@ const CHECKS: (Case | Check)[] = [
   { id: 'F1-l', what: 'a font from another server', args: D, setup: card('<p style="font-family: FxFar, sans-serif">Text</p>', '<style>@font-face { font-family: FxFar; src: url("https://example.invalid/far.woff2") format("woff2"); }</style>'), expect: rule('outside-request', /^https:\/\/example\.invalid\/far\.woff2$/) },
   { id: 'F1-m', what: 'a bold text of a family that has only a regular file', args: D, setup: all(card('<p style="font-family: \'AK Test Sans\', sans-serif; font-weight: 700; font-synthesis: weight; padding: 8px">Shipped text</p>'), REAL), expect: rule('shipped-font-not-used', /is drawn with a false weight 700/) },
   { id: 'F1-n', what: 'an Arabic line in a box that cuts the dots of its last letter', args: D, setup: card('<p lang="ar" dir="rtl" style="overflow: hidden; line-height: 1.2; font-size: 24px">الدعم الفني</p>'), expect: rule('arabic-ink-cut', /"الدعمالفني" loses [\d.]+ px/) },
+  { id: 'F1-p', what: 'an Arabic emphasis that a style slants', args: D, setup: card('<p lang="ar" dir="rtl"><em style="font-synthesis: style; font-style: italic">نص مائل</em></p>'), expect: rule('shipped-font-not-used', /is drawn with a false italic/) },
+  { id: 'F1-q', what: 'emphasis in English is slanted by the browser, as no italic file ships: no finding', args: D, setup: card('<p><em>Emphasis</em>, <i>a voice</i>, <cite>a title</cite> and <dfn>a term</dfn></p>'), expect: 'clean' },
+  { id: 'F1-r', what: 'Arabic in an emphasis that is not marked as Arabic is slanted', args: D, setup: card('<p><em>نص مائل</em></p>'), expect: rule('shipped-font-not-used', /"نصمائل".* is drawn with a false italic/) },
+  { id: 'F1-s', what: 'a slanted text that is not an emphasis', args: D, setup: card('<p style="font-style: italic; font-synthesis: style">Slanted text</p>'), expect: rule('shipped-font-not-used', /"Slantedtext".* is drawn with a false italic/) },
   { id: 'F1-o', what: 'the same line with the line height for Arabic', args: D, setup: card('<p lang="ar" dir="rtl" style="overflow: hidden; line-height: 1.7; font-size: 24px">الدعم الفني</p>'), expect: 'clean' },
 
   { id: 'F2-a', what: 'a picture with a wrong path', args: D, setup: card('<img src="missing.png" alt="Office" width="64" height="64">'), expect: rule('failed-request', /^\/components\/Divider\/missing\.png status 404/) },
@@ -295,7 +299,9 @@ const CHECKS: (Case | Check)[] = [
   { id: 'APCA-1', what: 'the contrast report holds the APCA values of every pair in every mode', check: () => { const rows = contrastRows(), text = contrastReport(rows);
     const known = [lcOf('#000000', '#ffffff'), lcOf('#ffffff', '#000000')].join(), whole = rows.length >= 100 && rows.every((r) => Object.values(r.lc).filter(Number.isFinite).length === 4 && text.includes(`| ${r.fg} | ${r.bg} |`));
     return known === '106,-107.9' && whole ? '' : `black on white and white on black give ${known} (expected 106,-107.9); ${rows.length} rows, ${whole ? 'all' : 'not all'} whole`; } },
-  { id: 'K-13', what: 'an approval that the record of the owner does not hold', check: () => { const record = readFileSync(join(ROOT, '..', '..', 'ai', 'prep', 'DECISIONS.md'), 'utf8'), real = { version: '1.0.1', date: '2026-12-22', decision: 'PD-131' };
+  { id: 'K-13', what: 'an approval that the record of the owner does not hold', check: () => { const file = join(ROOT, '..', '..', 'ai', 'prep', 'DECISIONS.md'), real = { version: '1.0.1', date: '2026-12-22', decision: 'PD-131' };
+    if (!existsSync(file)) { const n = approvalRecordProblems(real, null).length; return n ? `problems without a record: ${n}, expected 0` : { note: 'as expected without a record; SKIPPED the part that reads it: ai/prep/DECISIONS.md is not here' }; }
+    const record = readFileSync(file, 'utf8');
     const got = [approvalRecordProblems(real, record), approvalRecordProblems(real, null), approvalRecordProblems({ ...real, date: '2099-01-01', decision: 'PD-000' }, record), approvalRecordProblems({ ...real, version: '2.0.0' }, record)].map((x) => x.length);
     return got.join() === '0,0,1,1' ? '' : `problems per record: ${got.join()}, expected 0,0,1,1`; } },
   { id: 'K-5', what: 'a release version with a known finding is stopped; a version in the making and an empty list are not', check: () => { const got = [releaseProblem('2.0.0', 1), releaseProblem('2.0.0', 0), releaseProblem('2.0.0-dev', 3)]; return got[0] && !got[1] && !got[2] ? '' : JSON.stringify(got); } },
@@ -326,6 +332,8 @@ const drawing = (html: string, file = 'empty-requests.svg'): Setup => (d) => edi
 const record = (from: string | RegExp, to: string): Setup => (d) => edit(join(d, DRAWN, 'LICENSES.md'), from, to);
 const third = (row: boolean, shown: boolean): Setup => all((d) => copyFileSync(join(d, DRAWN, 'empty-requests.svg'), join(d, DRAWN, 'empty-trays.svg')), ...(row ? [record(/$/, '| `empty-trays.svg` | A person | 2026-12-25 | SVG code | Own work |\n')] : []),
   ...(shown ? [src('previews/Illustrations.html.tpl', '<!--MODES-->', '<!--MODES-->\n{{illustration:empty-trays}}')] : []));
+const theme = (rules: string): Setup => (d) => writeFileSync(join(d, 'exports', 'brands', 'second.css'), `${rules}\n`);
+const shippedScript = (text: string): Setup => (d) => { const f = join(d, 'exports', 'web', 'ak-preferences.js'); writeFileSync(f, `${readFileSync(f, 'utf8')}${text}\n`); };
 const BUILDS: Build[] = [
   { id: 'F5-0', what: 'the source as it is builds', change: () => {}, expect: 'clean' },
   { id: 'F5-1', what: 'DTCG: a wrong blur in a dark shadow', change: inSets("modeSets.dark.elevation['1'].$value[1].blur.value = 99;"), expect: [/exports\/dtcg \(dark, default\): elevation\.1 is not the shadow of --elevation-1/] },
@@ -429,6 +437,18 @@ const BUILDS: Build[] = [
   { id: 'AL-2', what: 'the same with its row', change: all(src('check-released.json', '"tokens":[', '"tokens":["--color-old-name",'), src('templates/gov.md.tpl', '| Card `TemplateBookingFlow` |', '| `--color-old-name` | `--color-bg-canvas` | Renamed | kept until 2.1 |\n| Card `TemplateBookingFlow` |')), expect: 'clean' },
   { id: 'AL-3', what: 'a row that names the gone token only as a replacement', change: all(src('check-released.json', '"tokens":[', '"tokens":["--color-old-name",'), src('templates/gov.md.tpl', '| Card `TemplateBookingFlow` |', '| `--color-older` | `--color-old-name` | Renamed | 2.0 |\n| Card `TemplateBookingFlow` |')), expect: [/--color-old-name of 1\.0\.1 is no token any more/] },
   { id: 'AL-4', what: 'released names that are those of an older release', change: src('check-released.json', '"version":"1.0.1"', '"version":"1.0.0"'), expect: [/holds the names of 1\.0\.0, but the last release is 1\.0\.1/] },
+  // what a theme may not do (theme-check.ts)
+  { id: 'TH-5', what: 'a theme that states for a colour name the value that another block binds to it', change: theme('[data-ak-brand="second"] { --color-text-secondary: light-dark(var(--palette-neutral-12), var(--palette-neutral-dark-12)); }'), expect: [/brands\/second\.css: --color-text-secondary: a theme changes the colour steps/] },
+  { id: 'TH-6', what: 'white text on a light page, stated as a theme', change: theme('[data-ak-brand="second"] { --color-text-primary: var(--palette-neutral-dark-12); }'), expect: [/brands\/second\.css: --color-text-primary: a theme changes the colour steps/] },
+  { id: 'TH-7', what: 'a selector that styles every page without the theme', change: theme(':root:not([data-ak-brand="second"]) { --space-stack-md: 400px; }'), expect: [/brands\/second\.css: component CSS: ":root:not\(\[data-ak-brand="second"\]\)" is not the element of the theme/] },
+  { id: 'TH-8', what: 'a selector that names the theme only as one of its choices', change: theme(':is(:root, [data-ak-brand="second"]) { --space-stack-md: 400px; }'), expect: [/brands\/second\.css: component CSS: ":is\(:root/] },
+  { id: 'TH-9', what: 'a theme that states a value where the build states it, on its own element', change: theme('[data-ak-brand="second"] { --radius-card: 8px; --color-text-primary: light-dark(var(--palette-neutral-12), var(--palette-neutral-dark-12)); }'), expect: 'clean' },
+  // what a product takes, scripts and tables included
+  { id: 'NOTE-4', what: 'codes of reviews in the shipped script, a module and a table', change: all(shippedScript('// kept as before (PRB-DS-214)'), (d) => { writeFileSync(join(d, 'exports', 'web', 'extra.mjs'), '// DD2-01\n'); writeFileSync(join(d, 'exports', 'web', 'extra.csv'), 'name,D-10\n'); }),
+    expect: [/exports\/web\/ak-preferences\.js:\d+: "PRB-DS-214" is a code/, /exports\/web\/extra\.mjs:1: "DD2-01" is a code/, /exports\/web\/extra\.csv:1: "D-10" is a code/] },
+  { id: 'OUT-1', what: 'a shipped script that asks another server', change: shippedScript('fetch("https://one.example.invalid/x"); new Image().src = "//two.example.invalid/a.png"; import("https://three.example.invalid/m.js");\nimport { a } from "https://four.example.invalid/y.js";'),
+    expect: ['one', 'two', 'three', 'four'].map((n) => new RegExp(`exports/web/ak-preferences\\.js: asks another server: (https:)?//${n}\\.example\\.invalid/`)) },
+  { id: 'DOM-1', what: 'a term of one trade in the shipped script', change: shippedScript("var label = 'Reserve table';"), expect: [/exports\/web\/ak-preferences\.js:\d+: domain term "Reserve table"/] },
 ];
 const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS];
 const unknown = (WANTED ?? []).filter((w) => !LIST.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
@@ -478,7 +498,7 @@ const print = (c: Case | Check | Build, r?: { ok: boolean; got: string }) => { c
   console.log(`${ok ? 'PASS' : 'FAIL'} ${c.id.padEnd(7)} ${c.what}${!OLD || !ok || 'check' in c ? '' : c.old === 'reports' ? ` (the old ${'change' in c ? 'build fails here too' : 'runner gives other findings here'}, see its line)` : c.expect !== 'clean' ? ` (the old ${'change' in c ? 'build' : 'runner'} missed it)` : ''}\n         ${(r?.got ?? 'the case did not run').slice(0, 300)}`); };
 await Promise.all(Array.from({ length: Math.min(JOBS, chosen.length) }, async () => {
   for (let i = queue.shift(); i !== undefined; i = queue.shift()) { const c = chosen[i];
-    try { if ('check' in c) { const wrong = await c.check(); results[i] = { ok: !wrong, got: wrong || 'as expected' }; } else results[i] = await ('change' in c ? build(c) : run(c)); } catch (e) { results[i] = { ok: false, got: String(e).slice(0, 600) }; }
+    try { if ('check' in c) { const said = await c.check(), wrong = typeof said === 'string' ? said : ''; results[i] = { ok: !wrong, got: wrong || (typeof said === 'string' ? 'as expected' : said.note) }; } else results[i] = await ('change' in c ? build(c) : run(c)); } catch (e) { results[i] = { ok: false, got: String(e).slice(0, 600) }; }
     while (printed < chosen.length && results[printed]) print(chosen[printed], results[printed]); } }));
 while (printed < chosen.length) print(chosen[printed], results[printed]); // a case without a result is a failure
 console.log(failed || !chosen.length ? `FAILED ${failed}` : `NEGATIVE TESTS OK${OLD ? ' (old runner)' : ''}`);

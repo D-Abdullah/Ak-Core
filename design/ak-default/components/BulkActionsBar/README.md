@@ -22,6 +22,8 @@ Appears when rows are selected: count, scope, 2–3 actions, clear.
 
 | State | Behaviour |
 | --- | --- |
+| working | The running action is aria-busy and says what it does; the others stay usable. |
+| partial failure | The bar says how many succeeded and failed, what is unchanged, and offers to try the failed ones again. |
 | enter | Slides up (reduced motion: appears). |
 | destructive | Last, then confirmation naming the count. |
 

@@ -1,0 +1,8 @@
+{
+  "name": "@app/contracts-platform",
+  "private": true,
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "dependencies": { "zod": "4.6.7" },
+  "nx": { "tags": ["type:contracts", "platform:shared"] }
+}

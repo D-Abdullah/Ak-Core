@@ -46,6 +46,50 @@
           - cell "45,600.00"
           - cell "خيارات REQ-2026-004815":
             - button "خيارات REQ-2026-004815"
+  - paragraph: "على الهاتف أو في عمود ضيق: بطاقة لكل صف"
+  - region "الطلبات على شكل بطاقات":
+    - table "الطلبات القادمة (3)":
+      - caption: الطلبات القادمة (3)
+      - rowgroup:
+        - row "تحديد رقم الطلب مقدّم الطلب تاريخ الاستحقاق الحالة الإجمالي (¤) إجراءات":
+          - columnheader "تحديد"
+          - columnheader "رقم الطلب"
+          - columnheader "مقدّم الطلب"
+          - columnheader "تاريخ الاستحقاق"
+          - columnheader "الحالة"
+          - columnheader "الإجمالي (¤)"
+          - columnheader "إجراءات"
+      - rowgroup:
+        - row "تحديد REQ-2026-004821 رقم الطلب REQ-2026-004821 مقدّم الطلب ألكسندرا مونتغمري-ويتفيلد تاريخ الاستحقاق 14 مارس 2027 الحالة مؤكَّد الإجمالي (¤) 12,450.00 خيارات REQ-2026-004821":
+          - cell "تحديد REQ-2026-004821":
+            - checkbox "تحديد REQ-2026-004821" [checked]
+          - cell "رقم الطلب REQ-2026-004821"
+          - cell "مقدّم الطلب ألكسندرا مونتغمري-ويتفيلد"
+          - cell "تاريخ الاستحقاق 14 مارس 2027"
+          - cell "الحالة مؤكَّد"
+          - cell "الإجمالي (¤) 12,450.00"
+          - cell "خيارات REQ-2026-004821":
+            - button "خيارات REQ-2026-004821"
+        - row "تحديد REQ-2026-004812 رقم الطلب REQ-2026-004812 مقدّم الطلب ليلى حسن تاريخ الاستحقاق 14 مارس 2027 الحالة مؤكَّد الإجمالي (¤) 81,000.00 خيارات REQ-2026-004812":
+          - cell "تحديد REQ-2026-004812":
+            - checkbox "تحديد REQ-2026-004812"
+          - cell "رقم الطلب REQ-2026-004812"
+          - cell "مقدّم الطلب ليلى حسن"
+          - cell "تاريخ الاستحقاق 14 مارس 2027"
+          - cell "الحالة مؤكَّد"
+          - cell "الإجمالي (¤) 81,000.00"
+          - cell "خيارات REQ-2026-004812":
+            - button "خيارات REQ-2026-004812"
+        - row "تحديد REQ-2026-004815 رقم الطلب REQ-2026-004815 مقدّم الطلب شركة المثال المحدودة تاريخ الاستحقاق 19 مارس 2027 الحالة قيد المراجعة الإجمالي (¤) 45,600.00 خيارات REQ-2026-004815":
+          - cell "تحديد REQ-2026-004815":
+            - checkbox "تحديد REQ-2026-004815"
+          - cell "رقم الطلب REQ-2026-004815"
+          - cell "مقدّم الطلب شركة المثال المحدودة"
+          - cell "تاريخ الاستحقاق 19 مارس 2027"
+          - cell "الحالة قيد المراجعة"
+          - cell "الإجمالي (¤) 45,600.00"
+          - cell "خيارات REQ-2026-004815":
+            - button "خيارات REQ-2026-004815"
   - region "جارٍ تحميل الطلبات":
     - table "جارٍ تحميل الطلبات":
       - caption: جارٍ تحميل الطلبات
@@ -122,6 +166,50 @@
           - cell "19 Mar 2027"
           - cell "In review"
           - cell "45,600.00"
+          - cell "Options for REQ-2026-004815":
+            - button "Options for REQ-2026-004815"
+  - paragraph: "On a phone or in a narrow column: one card per row"
+  - region "Requests as cards":
+    - table "Upcoming requests (3)":
+      - caption: Upcoming requests (3)
+      - rowgroup:
+        - row "Selection Request Requester Due date Status Total (¤) Actions":
+          - columnheader "Selection"
+          - columnheader "Request"
+          - columnheader "Requester"
+          - columnheader "Due date"
+          - columnheader "Status"
+          - columnheader "Total (¤)"
+          - columnheader "Actions"
+      - rowgroup:
+        - row "Select REQ-2026-004821 Request REQ-2026-004821 Requester Alexandra Montgomery-Whitfield Due date 14 Mar 2027 Status Confirmed Total (¤) 12,450.00 Options for REQ-2026-004821":
+          - cell "Select REQ-2026-004821":
+            - checkbox "Select REQ-2026-004821" [checked]
+          - cell "Request REQ-2026-004821"
+          - cell "Requester Alexandra Montgomery-Whitfield"
+          - cell "Due date 14 Mar 2027"
+          - cell "Status Confirmed"
+          - cell "Total (¤) 12,450.00"
+          - cell "Options for REQ-2026-004821":
+            - button "Options for REQ-2026-004821"
+        - row "Select REQ-2026-004812 Request REQ-2026-004812 Requester Layla Hassan Due date 14 Mar 2027 Status Confirmed Total (¤) 81,000.00 Options for REQ-2026-004812":
+          - cell "Select REQ-2026-004812":
+            - checkbox "Select REQ-2026-004812"
+          - cell "Request REQ-2026-004812"
+          - cell "Requester Layla Hassan"
+          - cell "Due date 14 Mar 2027"
+          - cell "Status Confirmed"
+          - cell "Total (¤) 81,000.00"
+          - cell "Options for REQ-2026-004812":
+            - button "Options for REQ-2026-004812"
+        - row "Select REQ-2026-004815 Request REQ-2026-004815 Requester Example Organization Ltd. Due date 19 Mar 2027 Status In review Total (¤) 45,600.00 Options for REQ-2026-004815":
+          - cell "Select REQ-2026-004815":
+            - checkbox "Select REQ-2026-004815"
+          - cell "Request REQ-2026-004815"
+          - cell "Requester Example Organization Ltd."
+          - cell "Due date 19 Mar 2027"
+          - cell "Status In review"
+          - cell "Total (¤) 45,600.00"
           - cell "Options for REQ-2026-004815":
             - button "Options for REQ-2026-004815"
   - region "Loading requests":

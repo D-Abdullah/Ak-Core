@@ -7,4 +7,5 @@
 .ak-popover__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-popover__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }
-
+/* On a low screen (also 400% zoom) there is no room above or below the control: the popover takes the middle of the screen and scrolls inside. With more room it keeps its own height, so it can flip */
+@media (max-height: {bp-sm-down}) { .ak-popover[popover] { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; } }

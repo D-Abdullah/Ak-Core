@@ -1,0 +1,27 @@
+{
+  "name": "app",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.29.1+sha512.c13adfdbf6ba9addb9714ca4dc9538819d49c16ed3f142ff1d509c259df825378f6884aa6c673b0c67ded5d08e7ca5e052393a4d638f72ef3981472989836c73",
+  "engines": {
+    "node": ">=24.23.0 <25"
+  },
+  "scripts": {
+    "build": "tsc -b && pnpm --filter @app/web build",
+    "typecheck": "tsc -b && pnpm --filter @app/web typecheck",
+    "lint": "eslint --max-warnings 0 apps libs",
+    "test": "tsc -b && vitest run",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && node scripts/app/border-test.mjs"
+  },
+  "devDependencies": {
+    "@nx/devkit": "24.2.1",
+    "@nx/eslint-plugin": "24.2.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "nx": "24.2.1",
+    "playwright": "1.66.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

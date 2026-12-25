@@ -71,6 +71,30 @@
       - listitem:
         - link "الصفحة التالية":
           - /url: "#"
+  - region "تعذّر تحميل الفواتير":
+    - table "تعذّر تحميل الفواتير":
+      - caption: تعذّر تحميل الفواتير
+      - rowgroup:
+        - row "الفاتورة المبلغ (¤)":
+          - columnheader "الفاتورة"
+          - columnheader "المبلغ (¤)"
+      - rowgroup:
+        - row "لم تصل الفواتير. بقيت عوامل التصفية كما هي. إعادة المحاولة":
+          - cell "لم تصل الفواتير. بقيت عوامل التصفية كما هي. إعادة المحاولة":
+            - paragraph: لم تصل الفواتير. بقيت عوامل التصفية كما هي.
+            - button "إعادة المحاولة"
+  - region "فواتير أبريل":
+    - table "فواتير أبريل":
+      - caption: فواتير أبريل
+      - rowgroup:
+        - row "الفاتورة المبلغ (¤)":
+          - columnheader "الفاتورة"
+          - columnheader "المبلغ (¤)"
+      - rowgroup:
+        - row "لا توجد فواتير في أبريل بعد. فاتورة جديدة":
+          - cell "لا توجد فواتير في أبريل بعد. فاتورة جديدة":
+            - paragraph: لا توجد فواتير في أبريل بعد.
+            - button "فاتورة جديدة"
 - region "English":
   - paragraph: Data grid
   - searchbox "Search invoices"
@@ -144,3 +168,27 @@
       - listitem:
         - link "Next page":
           - /url: "#"
+  - region "Invoices could not load":
+    - table "Invoices could not load":
+      - caption: Invoices could not load
+      - rowgroup:
+        - row "Invoice Amount (¤)":
+          - columnheader "Invoice"
+          - columnheader "Amount (¤)"
+      - rowgroup:
+        - row "The invoices did not arrive. Your filters are kept. Try again":
+          - cell "The invoices did not arrive. Your filters are kept. Try again":
+            - paragraph: The invoices did not arrive. Your filters are kept.
+            - button "Try again"
+  - region "April invoices":
+    - table "April invoices":
+      - caption: April invoices
+      - rowgroup:
+        - row "Invoice Amount (¤)":
+          - columnheader "Invoice"
+          - columnheader "Amount (¤)"
+      - rowgroup:
+        - row "No invoices in April yet. New invoice":
+          - cell "No invoices in April yet. New invoice":
+            - paragraph: No invoices in April yet.
+            - button "New invoice"

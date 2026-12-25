@@ -50,7 +50,8 @@ The only layer a product replaces. Defaults for AK Default:
 | `brand.typeface.text` | IBM Plex Sans ↔ IBM Plex Sans Arabic | `--font-text` |
 | `brand.typeface.mono` | IBM Plex Mono | `--font-mono` |
 | `brand.radius.personality` | Refined: controls 4, cards 8, dialogs 12, pills full | `radius-control`, `radius-card`, `radius-dialog` |
-| `brand.motion.personality` | Calm-precise: decelerating enters, quicker exits, no bounce | `easing-*`, `motion-*` |
+| `brand.spacing` | `regular` (`compact`, `regular` or `generous`) | `space-stack-*`, `space-section-*` |
+| `brand.motion.level` | `standard`: calm-precise, decelerating enters, quicker exits, no bounce (`quiet`, `standard` or `expressive`) | `data-ak-motion`: the highest level of `easing-*`, `motion-*` |
 | `brand.signature.motif` | Hairline rules + numbered section markers (`01 —`) | `.ak-rule`, `.ak-marker`, `overline` |
 
 Swap procedure and the re-validation checklist: *Brand layer* section.

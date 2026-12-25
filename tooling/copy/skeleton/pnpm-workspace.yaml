@@ -1,0 +1,15 @@
+# Which folders are packages of the workspace, and which packages may run a script while they install.
+packages:
+  - apps/*
+  - libs/contracts/*
+  - libs/domain/*
+  - libs/kernel/backend/*
+
+# Nothing here needs an install script: each tool ships ready binaries. pnpm refuses a script that is not
+# listed, so a new dependency with one stops the install until somebody reads it and decides here.
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+  nx: false

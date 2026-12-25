@@ -27,24 +27,32 @@ export function textSizeCss(types: readonly TypeRow[], clamp: (min: number, max:
 
 const MORE = ':root[data-ak-pref-contrast="more"]';
 type Contrast = 'hc' | 'hc-dark';
-const colours = (sem: Record<string, Sem>, mode: Contrast) => Object.entries(sem).map(([k, s]) => `--${k}: var(--${s[mode]});`).join(' ');
+// lightDark: one value holds both high-contrast colours, so a part of the page with the other colour scheme resolves its own side and not that of the root
+const colours = (sem: Record<string, Sem>, mode: Contrast, lightDark: boolean) => Object.entries(sem)
+  .map(([k, s]) => `--${k}: ${lightDark && s.hc !== s['hc-dark'] ? `light-dark(var(--${s.hc}), var(--${s['hc-dark']}))` : `var(--${s[mode]})`};`).join(' ');
 const shadowsOf = (shadows: Record<string, ShadowRow>, mode: Contrast) => Object.entries(shadows).map(([k, s]) => `--${k}: ${s[mode]};`).join(' ');
 
 /**
  * More contrast: the values of the high-contrast modes. Light becomes hc and dark becomes hc-dark, also when the product set data-theme itself,
  * because the visitor asked for it. An area inside the page with its own data-theme keeps that theme.
+ * lightDark is for exports/ak-default.css, where an area inherits the colours of the page; the build also states them again on such an area.
+ * The sheets for browsers without light-dark() pass false: there every area declares all its colours itself.
  */
-export function contrastCss(sem: Record<string, Sem>, shadows: Record<string, ShadowRow>): string {
-  const block = (mode: Contrast) => `{ color-scheme: ${mode === 'hc' ? 'light' : 'dark'}; --border-width-control: var(--border-width-strong); ${colours(sem, mode)} ${shadowsOf(shadows, mode)} }`;
+export function contrastCss(sem: Record<string, Sem>, shadows: Record<string, ShadowRow>, lightDark: boolean): string {
+  const block = (mode: Contrast) => `{ color-scheme: ${mode === 'hc' ? 'light' : 'dark'}; --border-width-control: var(--border-width-strong); ${colours(sem, mode, lightDark)} ${shadowsOf(shadows, mode)} }`;
   return [`${MORE}:not([data-theme]), ${MORE}[data-theme="light"] ${block('hc')}`,
     `${MORE}[data-theme="dark"] ${block('hc-dark')}`,
     `@media (prefers-color-scheme: dark) { ${MORE}:not([data-theme]):not([data-ak-platform="web"]) ${block('hc-dark')} }`].join('\n');
 }
 
-/** The same for a brand layer. Brand files have no cascade layer, so the rules above cannot override them. */
+/**
+ * The same for a brand layer. Brand files have no cascade layer, so the rules above cannot override them.
+ * A brand element with a theme of its own, or inside an area with one, is left out: it keeps the colours of that area.
+ * A brand file needs light-dark() in any case, so these values use it.
+ */
 export function brandContrastCss(brand: string, sem: Record<string, Sem>, shadows: Record<string, ShadowRow>): string {
-  const at = (root: string) => `${MORE}${root}[data-ak-brand="${brand}"], ${MORE}${root} [data-ak-brand="${brand}"]:not([data-theme])`;
-  const block = (mode: Contrast) => `{ ${colours(sem, mode)} ${shadowsOf(shadows, mode)} }`;
+  const at = (root: string) => `${MORE}${root}[data-ak-brand="${brand}"], ${MORE}${root} [data-ak-brand="${brand}"]:not([data-theme], :root [data-theme] *)`;
+  const block = (mode: Contrast) => `{ ${colours(sem, mode, true)} ${shadowsOf(shadows, mode)} }`;
   return ['/* the visitor\'s choice of more contrast */',
     `${at(':not([data-theme])')}, ${at('[data-theme="light"]')} ${block('hc')}`,
     `${at('[data-theme="dark"]')} ${block('hc-dark')}`,
