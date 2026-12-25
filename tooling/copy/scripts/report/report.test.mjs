@@ -1,0 +1,210 @@
+// Tests of the report commands on an invented project in a temporary folder. The scripts run from this folder
+// with --root, and the review packs are built by the real review tool, so they stay in step with its format.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const COPY = path.resolve(HERE, '../..');
+const REVIEW = path.resolve(COPY, '../review/review.mjs');
+const made = [];
+after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
+
+const temp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'report-test-')); made.push(d); return d; };
+const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+const write = (root, rel, text) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), text); };
+const edit = (root, rel, from, to) => { const t = read(root, rel); assert.ok(t.includes(from), `${rel} lacks ${from}`); write(root, rel, t.replace(from, () => to)); };
+const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+const node = (root, script, ...args) => spawnSync(process.execPath, [script, ...args], { cwd: root, env, encoding: 'utf8' });
+const run = (root, script, ...args) => node(root, path.join(HERE, script), ...args, '--root', root);
+const ok = (root, script, ...args) => { const r = run(root, script, ...args); assert.equal(r.status, 0, `${script} ${args.join(' ')}: ${r.stderr}${r.stdout}`); return r.stdout; };
+const no = (root, why, script, ...args) => { const r = run(root, script, ...args); assert.equal(r.status, 1, `${script} ${args.join(' ')} gave ${r.status}: ${r.stderr}${r.stdout}`); assert.match(r.stderr + r.stdout, why); return r.stderr + r.stdout; };
+const git = (root, ...args) => { const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], { cwd: root, env, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+const commit = (root, message) => { git(root, 'add', '-A'); git(root, 'commit', '-q', '--allow-empty', '-m', message); return git(root, 'rev-parse', 'HEAD'); };
+
+/** A hash of every file, so that "nothing was written" can be shown. */
+function hashes(root) {
+  const walk = (rel) => fs.readdirSync(path.join(root, rel), { withFileTypes: true }).filter((e) => e.name !== '.git').flatMap((e) => (e.isDirectory()
+    ? walk(`${rel}${e.name}/`) : [`${rel}${e.name} ${createHash('sha256').update(fs.readFileSync(path.join(root, rel, e.name))).digest('hex')}`]));
+  return walk('').sort();
+}
+const unchanged = (root, work) => { const before = hashes(root); const out = work(); assert.deepEqual(hashes(root), before); return out; };
+
+const F1 = 'docs/15-plan/features/F001-reserve-a-tool';
+const F2 = 'docs/15-plan/features/F002-get-a-reminder';
+const TASKS = ['R1-first-release/P01-shelf/T001-store-reservations.md', 'R1-first-release/P01-shelf/T002-reservation-api.md', 'R1-first-release/P01-shelf/T003-shelf-page.md', 'R2-second-release/P02-reminders/T004-send-reminders.md'].map((t) => `docs/15-plan/${t}`);
+const CLIENT = `
+## For the client
+
+link: https://test.example.org/shelf
+picture: shelf.png
+
+### ar
+name: حجز أداة
+sentence: يمكن للعضو الآن حجز أداة من الرف.
+need: أرسلوا لنا قائمة الأدوات.
+1. افتح صفحة الرف.
+2. اضغط على "احجز".
+
+### en
+name: Reserve a tool
+sentence: A member can now reserve a tool from the shelf.
+need: Send us the list of tools.
+1. Open the shelf page.
+2. Press "Reserve".
+`;
+const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+
+let base;
+/** A planned, approved and built project with Git; no task is done. */
+function project({ client = true } = {}) {
+  if (!base) {
+    base = temp();
+    const placed = node(base, path.join(COPY, 'scripts/docs/place-tree.mjs'), '--from', path.join(COPY, 'tree'), '--root', base);
+    assert.equal(placed.status, 0, placed.stderr);
+    for (const dir of ['docs', 'plan']) fs.cpSync(path.join(COPY, 'scripts', dir), path.join(base, 'scripts', dir), { recursive: true, filter: (f) => !f.endsWith('.test.mjs') });
+    const draft = read(COPY, 'plan/samples/two-rounds.md').replace('libs/data/reservations.sql', 'libs/data/reservations.ts');
+    write(base, '.scratch/draft.md', draft);
+    write(base, '.gitignore', '.scratch/\n');
+    const sum = createHash('sha256').update(draft).digest('hex').slice(0, 12);
+    edit(base, 'docs/15-plan/DECISIONS.md', '## Approvals\n', `## Approvals\n\n- approved: draft draft ${sum} · by: owner · date: 2027-02-10\n`);
+    for (const script of [['scripts/plan/from-draft.mjs', '.scratch/draft.md'], ['scripts/plan/build.mjs']]) {
+      const r = node(base, ...script);
+      assert.equal(r.status, 0, r.stderr + r.stdout);
+    }
+    edit(base, 'docs/15-plan/MASTER-PLAN.md', 'roles:', 'languages: ar, en\nroles:');
+    fs.appendFileSync(path.join(base, `${F1}/README.md`), CLIENT);
+    fs.writeFileSync(path.join(base, `${F1}/shelf.png`), PNG);
+    git(base, 'init', '-q');
+    commit(base, 'docs: plan');
+  }
+  const root = temp();
+  fs.cpSync(base, root, { recursive: true });
+  if (!client) { edit(root, 'docs/15-plan/MASTER-PLAN.md', 'languages: ar, en\n', 'client: none\n'); commit(root, 'docs: no client'); }
+  return root;
+}
+
+/** The code of the first feature is written, its tasks are done and all of it is committed. */
+function built(options) {
+  const root = project(options);
+  const start = git(root, 'rev-parse', 'HEAD');
+  for (const file of ['libs/data/reservations.ts', 'apps/api/reserve.ts', 'apps/web/shelf.ts']) write(root, file, `export const done = '${file}';\n`);
+  for (const task of TASKS.slice(0, 3)) { edit(root, task, '- status: planned', '- status: done'); edit(root, task, '## Result', '## Result\n\nBuilt and checked.'); }
+  commit(root, 'feat: reserve a tool');
+  return { root, start };
+}
+
+/** A review of everything since `start`, built by the real review tool; `result` is what the reviewer says. */
+function review(root, start, { result = 'pass', severity } = {}) {
+  const sections = ['Request', 'Done when', 'Applies', 'How to run', 'Test users and sample data', 'Known gaps'].map((s) => `## ${s}\nnone for this invented test`);
+  write(root, '.scratch/request.md', `${sections.join('\n\n')}\n\n## Pictures\nnot needed: an invented test\n`);
+  const dir = temp();
+  for (const args of [['check', '--name', 'ok', '--', process.execPath, '-e', '0'], ['pack', '--base', start, '--request', '.scratch/request.md', '--out', dir]]) {
+    const r = node(root, REVIEW, ...args);
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+  }
+  const info = JSON.parse(read(dir, 'pack.json'));
+  const findings = severity ? [{ id: 'F1', severity, file: null, line: null, title: 'A fault', case: 'It fails', evidence: 'Seen', recommendation: 'Fix it', testToProve: null, confidence: 'confirmed' }] : [];
+  return (info.lane === 'high' ? ['A', 'B'] : ['one']).map((who) => {
+    write(dir, `${who}.json`, JSON.stringify({ pack: info.id, head: info.head, reviewer: who, result, summary: 'Read.', findings,
+      coverage: Array.from({ length: 10 }, (_, i) => ({ standard: i + 1, state: 'checked', note: 'read the code' })), seeIt: ['Open the page'], ownerDecisions: [] }));
+    return path.join(dir, `${who}.json`);
+  });
+}
+const state = (root, id) => ok(root, 'progress.mjs').match(new RegExp(`^${id} .*?: (in work|reviewed|sent to the client|approved by the client)`, 'm'))?.[1];
+
+describe('progress and feature states', () => {
+  it('says done, running, next, blocked, percent and last change, and writes nothing', () => {
+    const { root } = built();
+    edit(root, TASKS[3], '- status: planned', '- status: running');
+    const out = unchanged(root, () => ok(root, 'progress.mjs'));
+    assert.match(out, /3 of 4 done \(75%\)/);
+    assert.match(out, /Running:\n- T004 /);
+    assert.match(out, /Last change: \d{4}-\d{2}-\d{2}/);
+    assert.equal(state(root, 'F001'), 'in work');
+  });
+
+  it('works with no feature and with a feature without a README', () => {
+    const root = project();
+    fs.rmSync(path.join(root, F2, 'README.md'));
+    write(root, `${F2}/note.txt`, 'x');
+    assert.match(ok(root, 'progress.mjs'), /without a README: .*F002/);
+    fs.rmSync(path.join(root, F1), { recursive: true });
+    fs.rmSync(path.join(root, F2), { recursive: true });
+    assert.match(ok(root, 'progress.mjs'), /Features:\n- none/);
+  });
+});
+
+describe('after a review', () => {
+  it('a passed review makes the feature reviewed; the preview writes nothing and a second run changes nothing', () => {
+    const { root, start } = built();
+    const files = review(root, start);
+    assert.match(unchanged(root, () => ok(root, 'reviewed.mjs', 'F001', ...files, '--preview')), /would write/);
+    ok(root, 'reviewed.mjs', 'F001', ...files);
+    assert.equal(state(root, 'F001'), 'reviewed');
+    assert.match(read(root, `${F1}/README.md`), /^reviewed: \d{4}-\d{2}-\d{2}$/m);
+    assert.match(read(root, `${F1}/README.md`), /sentence: A member can now reserve/);
+    unchanged(root, () => ok(root, 'reviewed.mjs', 'F001', ...files));
+  });
+
+  it('a review that did not pass leaves "in work" and takes an earlier pass back', () => {
+    const { root, start } = built();
+    const bad = review(root, start, { result: 'fix-first', severity: 'major' });
+    unchanged(root, () => no(root, /did not pass/, 'reviewed.mjs', 'F001', ...bad));
+    ok(root, 'reviewed.mjs', 'F001', ...review(root, start));
+    commit(root, 'docs: reviewed');
+    no(root, /did not pass/, 'reviewed.mjs', 'F001', ...review(root, start, { result: 'could-not-judge' }));
+    assert.equal(state(root, 'F001'), 'in work');
+  });
+
+  it('a review of older code leaves "in work", and a later change does too', () => {
+    const { root, start } = built();
+    const files = review(root, start);
+    write(root, 'apps/web/shelf.ts', 'changed\n');
+    unchanged(root, () => no(root, /older code/, 'reviewed.mjs', 'F001', ...files));
+    write(root, 'apps/web/shelf.ts', "export const done = 'apps/web/shelf.ts';\n");
+    ok(root, 'reviewed.mjs', 'F001', ...files);
+    write(root, 'apps/web/shelf.ts', 'changed\n');
+    assert.equal(state(root, 'F001'), 'in work');
+  });
+
+  it('refuses a review of another feature, an unfinished feature and unreadable files', () => {
+    const { root, start } = built();
+    const files = review(root, start);
+    unchanged(root, () => no(root, /another feature/, 'reviewed.mjs', 'F002', ...files));
+    edit(root, TASKS[2], '- status: done', '- status: running');
+    unchanged(root, () => no(root, /not done/, 'reviewed.mjs', 'F001', ...files));
+    edit(root, TASKS[2], '- status: running', '- status: done');
+    const broken = path.join(temp(), 'broken.json');
+    fs.writeFileSync(broken, '{');
+    unchanged(root, () => no(root, /pack\.json/, 'reviewed.mjs', 'F001', broken));
+    unchanged(root, () => no(root, /cannot be read as a review/, 'reviewed.mjs', 'F001', broken, '--pack', path.dirname(files[0])));
+    unchanged(root, () => no(root, /no feature/, 'reviewed.mjs', '../F001', ...files));
+  });
+
+  it('states cannot be skipped, and a date must be a real date in order', () => {
+    const { root, start } = built();
+    unchanged(root, () => no(root, /in work/, 'state.mjs', 'sent', 'F001', '--date', '2027-03-01'));
+    ok(root, 'reviewed.mjs', 'F001', ...review(root, start));
+    unchanged(root, () => no(root, /not been sent/, 'state.mjs', 'approved', 'F001', '--date', '2027-03-02'));
+    for (const date of ['2027-02-30', 'tomorrow', '2027-03-01\nx: y']) assert.equal(run(root, 'state.mjs', 'sent', 'F001', '--date', date).status, 2);
+    unchanged(root, () => ok(root, 'state.mjs', 'sent', 'F001', '--date', '2027-03-01', '--preview'));
+    ok(root, 'state.mjs', 'sent', 'F001', '--date', '2027-03-01');
+    no(root, /before/, 'state.mjs', 'approved', 'F001', '--date', '2027-02-01');
+    ok(root, 'state.mjs', 'approved', 'F001', '--date', '2027-03-05');
+    assert.equal(state(root, 'F001'), 'approved by the client');
+    assert.match(node(root, path.join(HERE, 'state.mjs'), '--help').stdout, /cannot know who/);
+  });
+
+  it('a project without a client ends with the owner\'s look', () => {
+    const { root, start } = built({ client: false });
+    ok(root, 'reviewed.mjs', 'F001', ...review(root, start));
+    ok(root, 'state.mjs', 'looked', 'F001', '--date', '2027-03-01');
+    unchanged(root, () => no(root, /no client/, 'state.mjs', 'sent', 'F001', '--date', '2027-03-01'));
+  });
+});
