@@ -3,7 +3,9 @@
 //   review.mjs check --name <name> -- <command> [args...]
 //       runs a check on a clean tree and records its result for the current commit
 //   review.mjs pack --base <ref> --request <file> [--lane normal|high] [--kind a,b] [--pictures <dir>] [--out <dir>]
+//                   [--not-secret "<file>:<line>=<reason>"]...
 //       builds the review pack in .scratch/_tmp/review/<head>-<base>-<lane>/
+//       --not-secret shows one line that stopped the pack as a possible key; the refusal prints the exact option
 //   review.mjs page <pack-dir> <findings.json> [<findings.json>]
 //       checks the findings and prints the short page for the owner
 //   review.mjs verify <pack-dir> <findings.json>
@@ -46,7 +48,8 @@ const DOC = /\.(md|mdx|txt)$/i;
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 // Masking. The scanner leaves out passwords written into the code, because that rule also flags ordinary code. Here the
 // value alone is hidden, and only when it is one plain literal: hidden code would pass the review unseen. Every hidden
-// place is listed. A value that is no plain literal and still looks like a real key stops the pack.
+// place is listed. A value that is no plain literal and still looks like a real key stops the pack, until somebody has read
+// that line and named it as no secret.
 const NAMED = new RegExp(String.raw`(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|token)[\w-]*(?:\\?["'])?\]?[?!]?`
   // A type stands between name and value only where "=" and a quote follow it.
   + String.raw`(?:\s*:\s*[A-Za-z]+(?:\s*\|\s*[A-Za-z]+)*(?=\s*=\s*["'\x60]))?\s*(!==?|={2,3}|:=|=>|:-|=|:)\s*`, 'gi');
@@ -146,18 +149,23 @@ const maskLine = (line, mode, waiting) => {
   return { text: text + line.slice(at), masked, unsafe, next };
 };
 
-/** Collects what was hidden, and what could not be, over all parts of one pack. */
-const masker = () => {
-  const masked = []; const unsafe = [];
+/** Collects what was hidden, what could not be, and what an exception ("<file>:<line>=<reason>") shows, over all parts of one pack. */
+const masker = (exceptions = []) => {
+  const masked = []; const unsafe = []; const shown = [];
   const add = (list, file, where) => { if (!list.some((p) => p.file === file && p.where === where)) list.push({ file, where }); };
   const line = (text, mode, waiting, file, where) => {
     const r = maskLine(text, mode, waiting);
     if (r.masked) add(masked, file, where);
-    if (r.unsafe) add(unsafe, file, where);
-    return r;
+    if (!r.unsafe) return r;
+    const prefix = `${file}:${where}=`;
+    const exception = exceptions.find((e) => e.startsWith(prefix));
+    if (exception === undefined) { add(unsafe, file, where); return r; }
+    const reason = flat(exception.slice(prefix.length));
+    if (!shown.some((p) => p.exception === exception)) shown.push({ file, where, reason, exception });
+    return { ...r, note: `[shown on purpose, line ${where}: looks like a key; the reason given: ${reason}]` };
   };
   return {
-    masked, unsafe,
+    masked, unsafe, shown,
     /** Text that is no diff, such as the request or the output of a check. */
     text: (text, file) => {
       let waiting = null;
@@ -165,10 +173,13 @@ const masker = () => {
         const r = line(l, 'text', waiting, file, String(i + 1));
         waiting = r.next;
         if (l.includes('[redacted]')) add(masked, file, String(i + 1));
-        return r.text;
+        return r.note ? `${r.text} ${r.note}` : r.text;
       }).join('\n');
     },
-    /** A diff. The counts in its headers say which lines are content, so that content cannot pass for a header. */
+    /**
+     * A diff. The counts in its headers say which lines are content, so that content cannot pass for a header. A note
+     * starts with a backslash, which no line of content does.
+     */
     diff: (diff) => {
       let file = ''; let mode = 'code'; let before = 0; let after = 0; let oldLine = 0; let newLine = 0;
       let waiting = {};
@@ -180,7 +191,7 @@ const masker = () => {
           const r = line(l.slice(1), mode, (now && waiting.now) || (old && waiting.old) || null, file, now ? String(newLine) : `${oldLine} (removed)`);
           if (old) { before--; oldLine++; waiting.old = r.next; }
           if (now) { after--; newLine++; waiting.now = r.next; }
-          return l.slice(0, 1) + r.text;
+          return l.slice(0, 1) + r.text + (r.note ? `\n\\ ${r.note}` : '');
         }
         const name = l.match(/^(?:---|\+\+\+) "?[ab]\/(.*?)"?\t?$/)?.[1];
         if (name) { file = name; mode = SETTINGS.test(file) ? 'settings' : SHELL.test(file) ? 'shell' : 'code'; }
@@ -188,7 +199,8 @@ const masker = () => {
         if (!hunk) return l;
         [oldLine, before, newLine, after] = [Number(hunk[2]), Number(hunk[3] ?? 1), Number(hunk[4]), Number(hunk[5] ?? 1)];
         waiting = {};
-        return hunk[1] + line(hunk[6], mode, null, file, `${newLine} (the heading above it)`).text;
+        const heading = line(hunk[6], mode, null, file, `${newLine} (the heading above it)`);
+        return hunk[1] + heading.text + (heading.note ? `\n\\ ${heading.note}` : '');
       }).join('\n');
     },
   };
@@ -216,12 +228,13 @@ const scratch = (root) => {
   return path.join(root, '.scratch/_tmp/review');
 };
 
-const options = (args, known) => {
-  const found = {};
+// An option in "many" may be given more than once, and its values come as a list.
+const options = (args, known, many = []) => {
+  const found = Object.fromEntries(many.map((key) => [key, []]));
   for (let i = 0; i < args.length; i += 2) {
     const key = args[i]?.replace(/^--/, '');
-    if (!known.includes(key) || args[i + 1] === undefined) refuse(`unknown or incomplete option: ${args[i]}`);
-    found[key] = args[i + 1];
+    if (![...known, ...many].includes(key) || args[i + 1] === undefined) refuse(`unknown or incomplete option: ${args[i]}`);
+    if (many.includes(key)) found[key].push(args[i + 1]); else found[key] = args[i + 1];
   }
   return found;
 };
@@ -353,8 +366,26 @@ const scanPack = (root, texts) => {
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
 
+// Stops the pack at each place that looks like a key and has no exception, and at each exception that is not exactly one
+// stopped place with a reason. The message never holds a value, only the option to add.
+const judgeStops = ({ unsafe, shown }, exceptions) => {
+  const quoted = (text) => `'${text.replaceAll("'", String.raw`'\''`)}'`;
+  const problems = [];
+  const used = shown.map((p) => p.exception);
+  const unused = exceptions.filter((e, i) => !used.includes(e) || exceptions.indexOf(e) !== i);
+  if (unused.length) problems.push(`an exception matches no stopped place or repeats another one (it names one file and line exactly):\n- ${unused.map(flat).join('\n- ')}`);
+  // The text in angle brackets is the gap in the printed option.
+  const bare = shown.filter((p) => !/\p{L}{2,}\s+\S*\p{L}{2,}/u.test(p.reason) || /^<.*>$/.test(p.reason));
+  if (bare.length) problems.push(`an exception needs a short reason of a few words after "=":\n- ${bare.map((p) => `${p.file}:${p.where}`).join('\n- ')}`);
+  if (unsafe.length) problems.push(`a value that looks like a real key cannot be masked safely:\n- ${placesOf(unsafe).join('\n- ')}\n`
+    + 'A real key: take it out of the code or the text and change it at its provider, because removing the line does not make it secret again.\n'
+    + `No secret, and you have read the line: add the option for that place, with the reason:\n${unsafe.map((p) => `  --not-secret ${quoted(`${p.file}:${p.where}=<why it is no secret>`)}`).join('\n')}`);
+  if (problems.length) refuse(problems.join('\n'));
+};
+const shownOf = (list) => list.map((p) => `${p.file}: line ${p.where}: ${p.reason}`);
+
 const pack = (args) => {
-  const o = options(args, ['base', 'request', 'lane', 'kind', 'pictures', 'out']);
+  const o = options(args, ['base', 'request', 'lane', 'kind', 'pictures', 'out'], ['not-secret']);
   const root = repo(); mustBeClean(root);
   const head = headOf(root);
   if (!o.base) refuse('the base is missing (--base)');
@@ -384,13 +415,15 @@ const pack = (args) => {
   const needsPictures = names.some((f) => PAGE.test(f) && !TEST.test(f));
   const pictures = needsPictures && !/^\s*not needed: \S/.test(request.Pictures ?? '') ? readPictures(o.pictures, head) : [];
 
-  const hide = masker();
+  const hide = masker(o['not-secret']);
   const diff = hide.diff(git(['-c', 'core.quotePath=false', ...diffArgs, '--src-prefix=a/', '--dst-prefix=b/', base, head], root));
   const asked = Object.fromEntries(Object.entries(request).map(([s, body]) => [s, hide.text(body.trim(), `request, ${s}`)]));
   const ran = results.map((c) => ({ ...c, command: hide.text(c.command, `command of check ${c.name}`), output: hide.text(c.output, `output of check ${c.name}`) }));
-  if (hide.unsafe.length) refuse(`a value that looks like a real key cannot be masked safely; take it out of the code or the text:\n- ${placesOf(hide.unsafe).join('\n- ')}`);
+  judgeStops(hide, o['not-secret']);
   const hidden = hide.masked;
-  const pointer = hidden.length ? `${hidden.length} masked place(s): you do not see these values; "## Masked values" in pack.md lists them.\n` : '';
+  const shown = hide.shown.map(({ file, where, reason }) => ({ file, where, reason }));
+  const pointer = (hidden.length ? `${hidden.length} masked place(s): you do not see these values; "## Masked values" in pack.md lists them.\n` : '')
+    + (shown.length ? `${shown.length} place(s) that look like a key are shown on purpose; "## Shown on purpose" in pack.md lists them with the reasons. Judge each reason.\n` : '');
   const rank = (f) => (RISK.test(f) ? 0 : DOC.test(f) ? 3 : TEST.test(f) ? 2 : 1);
   // First changed line of each hunk, so that the reviewer can open the exact place.
   const places = (f) => [...git([...diffArgs, '-U0', base, head, '--', `:(literal)${f}`], root)
@@ -409,6 +442,7 @@ const pack = (args) => {
     `## Checks on ${head.slice(0, 10)}\n${ran.map((c) => `- ${c.name}: \`${c.command}\` exit ${c.exit}\n\n\`\`\`\n${c.output}\n\`\`\``).join('\n')}`,
     pictures.length ? `## Pictures\n${pictures.map((p) => `- ${p}`).join('\n')}` : `## Pictures\n${asked.Pictures ?? 'none: the change touches no page'}`,
     `## Masked values\n${hidden.length ? `These values were replaced by "[masked]" or "[redacted]". You did not see them: a finding that depends on one is not checked, and a place that should hold no secret is worth a finding.\n- ${placesOf(hidden).join('\n- ')}` : 'none: nothing was hidden'}`,
+    `## Shown on purpose\n${shown.length ? `These places look like a key. The person or agent that made this pack says that they are no secret and gives a reason. Judge each one: a real key here is a blocker.\n- ${shownOf(shown).join('\n- ')}` : 'none: no exception was made'}`,
   ].join('\n\n');
   const standards = `# Standards\n\n${standardsFor(rules.text, kinds)}`;
   const prompt = p21.text;
@@ -428,7 +462,7 @@ const pack = (args) => {
     'person.md': `${prompt}\nRead the pack (pack.md, diff.patch), then fill findings.json in this folder. Each standard needs a state and a note.\n${pointer}`,
     'findings.schema.json': schema,
     'findings.json': `${template}\n`,
-    'pack.json': `${JSON.stringify({ id, head, base, lane, kinds, root, changed: names, masked: hidden })}\n`,
+    'pack.json': `${JSON.stringify({ id, head, base, lane, kinds, root, changed: names, masked: hidden, shown })}\n`,
   };
   scanPack(root, files);
   fs.mkdirSync(out, { recursive: true });
@@ -529,6 +563,7 @@ const page = (args) => {
     `Blockers and majors:\n${list([...places].map(([at, p]) => `${p.severity}: ${[...new Set(p.titles)].join(' / ')} (${at})`))}`,
     `Not checked:\n${list(open.map((n) => `standard ${n}: ${notes(n)[0].note}`))}`,
     `Masked, no reviewer saw these:\n${info.masked ? list(placesOf(info.masked)) : '- not recorded: the pack was made by an older version'}`,
+    `Looks like a key, shown on purpose:\n${info.shown ? list(shownOf(info.shown)) : '- not recorded: the pack was made by an older version'}`,
     `Only you can decide:\n${list([...new Set(all.flatMap((r) => r.ownerDecisions))])}`,
     `Backlog: ${findings.length - serious.length} minor`,
   ].join('\n\n'));

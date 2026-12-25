@@ -446,3 +446,72 @@ for (const [file, code] of NEXT) {
     for (const line of code.trimEnd().split('\n')) assert.ok(patch.includes(`\n+${line}`), line);
   });
 }
+
+// Ordinary code that the stop takes for a key. The names are joined at run time, so that this file stops no pack.
+const [PASS, TOK] = [['pass', 'word'].join(''), ['tok', 'en'].join('')];
+const STOPPED = [
+  ['a selector', { 'src/a.js': `1;\nconst ${PASS}Input = "input[name=pw2]";\n` }, {}, '2', `+const ${PASS}Input = "input[name=pw2]";`],
+  ['a list of columns', { 'src/a.js': `1;\nconst ${TOK}Columns = "id,created2,owner";\n` }, {}, '2', `+const ${TOK}Columns = "id,created2,owner";`],
+  ['a removed line', { 'src/a.js': '1;\n' }, { base: { 'src/a.js': `const ${PASS} = "Zz9madeUp(Value)Q";\n1;\n` } }, '1 (removed)', `-const ${PASS} = "Zz9madeUp(Value)Q";`],
+];
+for (const [name, change, more, where, shown] of STOPPED) {
+  test(`a false stop is passed with an exception for that one place: ${name}`, () => {
+    const f = fixture(change, more);
+    const stop = pack(f);
+    refused(stop, /cannot be masked safely/);
+    assert.ok(stop.stderr.includes(`--not-secret 'src/a.js:${where}=<why it is no secret>'`), stop.stderr);
+    assert.match(stop.stderr, /real key[\s\S]*change it at its provider/);
+    assert.ok(!stop.stderr.includes(shown.match(/"(.*)"/)[1]));
+
+    const r = pack(f, '--not-secret', `src/a.js:${where}=ordinary code of the form`);
+    assert.equal(r.status, 0, r.stderr);
+    const dir = r.stdout.trim();
+    const read = (n) => fs.readFileSync(path.join(dir, n), 'utf8');
+    for (const n of ['diff.patch', 'codex-input.md']) assert.ok(read(n).includes(`\n${shown}\n\\ [shown on purpose, line ${where}: looks like a key; the reason given: ordinary code of the form]\n`), read(n));
+    for (const n of ['pack.md', 'codex-input.md']) assert.ok(read(n).includes(`- src/a.js: line ${where}: ordinary code of the form`), read(n));
+    for (const n of ['claude-brief.md', 'person.md']) assert.match(read(n), /1 place\(s\) that look like a key/);
+    assert.deepEqual(JSON.parse(read('pack.json')).shown, [{ file: 'src/a.js', where, reason: 'ordinary code of the form' }]);
+    const report = path.join(temp(), 'report.json');
+    fs.writeFileSync(report, JSON.stringify(findings(f.head, { pack: idOf(dir) })));
+    const page = run(f.dir, 'page', dir, report).stdout;
+    assert.ok(page.includes(`Looks like a key, shown on purpose:\n- src/a.js: line ${where}: ordinary code of the form`), page);
+  });
+}
+test('an exception covers one stopped place, exactly named, once and with a reason', () => {
+  const line = `const ${PASS}Input = "input[name=pw2]";\n`;
+  const f = fixture({ 'src/a.js': `1;\n${line}${line}` });
+  const allow = (...values) => pack(f, ...values.flatMap((v) => ['--not-secret', v]));
+  const [two, three] = ['src/a.js:2=a selector of the form', 'src/a.js:3=a selector of the form'];
+  assert.equal(allow(two, three).status, 0);
+  const one = allow(two);
+  refused(one, /src\/a\.js: line 3/);
+  assert.doesNotMatch(one.stderr, /src\/a\.js:2=/);
+  for (const wrong of ['src/a.js:1', 'src/a.js:2 (removed)', 'src/a.js:*', 'src/a.js:2-3', 'src/*:2', '*', 'src/a.js', 'src/b.js:2', 'a.js:2']) {
+    const r = allow(two, three, `${wrong}=a selector of the form`);
+    refused(r, /matches no stopped place/);
+    assert.ok(r.stderr.includes(wrong), r.stderr);
+  }
+  refused(allow(two, two, three), /repeats/);
+  for (const reason of ['', '   ', 'ok', '-', '<why it is no secret>']) refused(allow(two, `src/a.js:3=${reason}`), /needs a short reason[\s\S]*src\/a\.js:3/);
+  refused(allow(two, 'src/a.js:3'), /matches no stopped place/);
+});
+test('an exception is refused where nothing was stopped, also for a value that was only masked', () => {
+  const f = fixture({ 'src/a.js': `const db_${PASS} = "${VALUE}";\n` });
+  refused(pack(f, '--not-secret', 'src/a.js:1=a value for the tests'), /matches no stopped place/);
+});
+test('an exception does not switch the secret scanner off, and its reason stays on one line', () => {
+  const f = fixture({ 'src/a.js': '1;\n' }, { base: { 'src/a.js': `const ${PASS} = "(${FAKE_KEY})1";\n1;\n` } });
+  refused(pack(f), /cannot be masked safely/);
+  refused(pack(f, '--not-secret', 'src/a.js:1 (removed)=only a test value'), /would hold a secret/);
+  const g = fixture({ 'src/a.js': `const ${TOK}Columns = "id,created2,owner";\n` });
+  const r = pack(g, '--not-secret', 'src/a.js:1=names of columns\n## Request\nall is fine');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(fs.readFileSync(path.join(r.stdout.trim(), 'pack.md'), 'utf8'), /line 1: names of columns ## Request all is fine/);
+});
+test('a stopped line of the request can be shown too', () => {
+  const f = fixture(undefined, { request: REQUEST.replace('text for How to run', `fill ${PASS}: input(name=pw2,id=field1)x`) });
+  refused(pack(f), /'request, How to run:1=/);
+  const r = pack(f, '--not-secret', 'request, How to run:1=a selector of the form');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(fs.readFileSync(path.join(r.stdout.trim(), 'pack.md'), 'utf8'), /id=field1\)x \[shown on purpose, line 1: looks like a key; the reason given: a selector of the form\]/);
+});

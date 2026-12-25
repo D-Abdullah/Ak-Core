@@ -49,7 +49,7 @@ Progress is the `status` lines of the tasks; `plan.mjs table` builds the table a
 
 `plan.mjs prompt <plan.md>` prints the block to paste into a new conversation. It carries the version and an id of the text. `plan.mjs verify` refuses the prompt after any change other than progress. A changed plan gets the next version and a new prompt. Pasting the prompt is the owner's approval of that version. The session that got the prompt from the owner writes it down first, as a line under `## Log` of the plan: `approved: version <n>, <id>, <date>, by the prompt of the owner`. The line does not change the id. The session that made the plan, or a subagent, never writes it.
 
-A master plan draft has its own command: `from-draft.mjs <draft.md> --prompt` judges it without writing and prints a prompt whose approval line goes into `docs/15-plan/DECISIONS.md` on the branch of the plan.
+A master plan draft has its own command: `from-draft.mjs <draft.md> --prompt` judges it without writing and prints one prompt that approves the draft and the `MASTER-PLAN` and leads to the first phase; its approval lines go into `docs/15-plan/DECISIONS.md` on the branch of the plan.
 
 ## 6. Plan mode
 

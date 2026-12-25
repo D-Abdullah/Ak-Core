@@ -17,7 +17,7 @@ It gets one honest second reading of a batch and ends it, without a third round.
 ## 1. Prepare
 
 1. Commit the batch. Note base and head: `git log --oneline <base>..HEAD` and `git diff --stat <base>..HEAD`.
-2. Record each check: `node tooling/review/review.mjs check --name <name> -- <command>`. Write the request file (its sections stand at the top of `review.mjs`), then build the pack: `node tooling/review/review.mjs pack --base <base> --request <file>`. A refused pack means the review does not start.
+2. Record each check: `node tooling/review/review.mjs check --name <name> -- <command>`. Write the request file (its sections stand at the top of `review.mjs`), then build the pack: `node tooling/review/review.mjs pack --base <base> --request <file>`. A refused pack means the review does not start. When it stops at a value that looks like a key, read that line first: only if it is no secret, add the `--not-secret` option that the refusal prints, with the reason. A real key is removed and changed at its provider.
 
 Check: the range holds the whole batch and nothing else.
 

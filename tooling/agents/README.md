@@ -39,7 +39,9 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
 - Review output is validated against the schema's structure before it is copied to `ai/reviews/`.
 - The review pack (`tooling/review/review.mjs`) hides a value beside a name such as "password" only when it is one plain
   literal. The pack lists every hidden place, and the result page shows the list to the person who merges. A value that
-  cannot be hidden safely and looks like a real key stops the pack.
+  cannot be hidden safely and looks like a real key stops the pack. An agent passes that stop with `--not-secret` for one
+  file and line only after it has read the line and it is no secret; the place and the reason stand in the pack and on the
+  result page.
 - Known limits of the review pack: a change to `review.mjs` itself is packed by the changed tool, so a person reads that
   diff in Git; the schema of the findings comes from the base, so a change to it counts from the next batch on. A
   password made of ordinary words with spaces, or one beside another name, stays visible in the pack.
