@@ -17,6 +17,9 @@ One standard and one filled sample for each document that a project starts from.
 | 4 | SRS | What must the software do, so that a test can prove it? | [04-srs.md](04-srs.md) | [sample](samples/04-srs.sample.md) |
 | 5 | TRD | How is it built and run? | [05-trd.md](05-trd.md) | [sample](samples/05-trd.sample.md) |
 | 6 | ADR | Why was this option chosen? | [06-adr.md](06-adr.md) | [sample](samples/06-adr.sample.md) |
+| 7 | System design | Which parts are there, and how do they work together? | [07-system-design.md](07-system-design.md) | inside the standard |
+| 8 | Architecture | How is the code divided, and what may depend on what? | [08-architecture.md](08-architecture.md) | inside the standard |
+| 9 | Implementation plan | What is built in which order, and how is each step checked? | [09-implementation-plan.md](09-implementation-plan.md) | inside the standard |
 
 The Page Map standard (task B4.2) is a separate piece of work under `docs/standards/page-map/`.
 
@@ -87,7 +90,7 @@ A document is ready for the owner when every line is "yes".
 
 ## 5. The samples
 
-All six samples describe the same invented product, so the trace can be followed from the first promise to the last decision.
+The six samples of documents 1 to 6 describe the same invented product, so the trace can be followed from the first promise to the last decision.
 
 > **Toolshelf** lends workshop tools. **Example Workshop** is the invented client. Members reserve a tool online, collect it at the desk and bring it back within seven days.
 

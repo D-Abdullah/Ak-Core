@@ -244,7 +244,7 @@
       "effort": "H",
       "check": "File hashes; the browser reports the shipped face; no outside request",
       "done": "A run without the Arabic font fails",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.2",
@@ -978,7 +978,7 @@
       "effort": "M",
       "check": "One of each kind made by command passes all checks; must-fail tests for a wrong place, a missing index entry, a dead link, a clash with an existing file",
       "done": "Any answer is three files away; own IDs of a project are accepted",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.12",
