@@ -1387,6 +1387,14 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-grid [role="gridcell"][data-active], .ak-grid td[data-active] { box-shadow: inset 0 0 0 var(--border-width-control) var(--color-border-selected); }
 .ak-grid [aria-colindex] { white-space: nowrap; }
 
+/* ── Illustrations (exports/illustrations/): never wider than their place; a line stays as thin as an icon line at every size ── */
+.ak-illustration { display: block; max-inline-size: 100%; block-size: auto; }
+.ak-illustration * { vector-effect: non-scaling-stroke; }
+/* The whole picture is mirrored, its light too, so all pictures of a page agree */
+:dir(rtl) > .ak-illustration[data-ak-mirror] { transform: scaleX(-1); }
+/* Forced colours: the same drawing in system colours, without shade */
+@media (forced-colors: active) { .ak-illustration { --color-text-primary: CanvasText; --color-border-strong: CanvasText; --color-bg-surface-raised: Canvas; --color-bg-surface-sunken: Canvas; --color-accent-subtle: Canvas;
+  --color-action-primary-bg: Highlight; --color-text-on-accent: HighlightText; --color-signature-fill: CanvasText; --color-scrim: transparent; } }
 /* ── QA fixes (Batch 8): controls reset with `all: unset` re-state the shared two-tone focus ring ── */
 :is(.ak-table__sort, .ak-presets button, .ak-swipe__action, .ak-grid__group button):focus-visible { outline: var(--border-width-focus) solid transparent; outline-offset: var(--focus-ring-offset); border-radius: var(--radius-xs);
   box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
@@ -1657,6 +1665,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .pv-title { display: flex; align-items: baseline; gap: var(--space-inline-sm); color: var(--color-text-muted); margin: 0; }
 .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); }
 .pv-stack { display: grid; gap: var(--space-stack-md); }
+.pv-figure { display: grid; gap: var(--space-stack-sm); justify-items: center; margin: 0; }
+.pv-figure > figcaption { color: var(--color-text-secondary); text-align: center; }
 .pv-cell { display: grid; gap: var(--space-stack-xs); justify-items: start; }
 .pv-label { color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--font-size-caption); direction: ltr; unicode-bidi: isolate; }
 .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--space-160), 1fr)); gap: var(--space-stack-lg) var(--space-inline-lg); }

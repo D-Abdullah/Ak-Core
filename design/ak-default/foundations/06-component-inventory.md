@@ -112,6 +112,7 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | TemplateFlowStates | APPROVED (1.0.1) | Web | alert / status; error summary links to fields | state templates | — |
 | TemplateAppStates | APPROVED (1.0.1) | APP | status live region | — | expo-router screen states |
 | TemplateDocument | APPROVED (1.0.1) | Web | main + region per table (caption, row/column headers) | route + standalone components | — |
+| Illustrations | IMPLEMENTED (1.0.1), pending owner approval (D-07) | all | presentational (aria-hidden); img when it tells something | inline SVG in the template | react-native-svg |
 
 ## State attributes (DS-26, DS-27)
 

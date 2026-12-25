@@ -5,6 +5,8 @@
 .pv-title { display: flex; align-items: baseline; gap: var(--space-inline-sm); color: var(--color-text-muted); margin: 0; }
 .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); }
 .pv-stack { display: grid; gap: var(--space-stack-md); }
+.pv-figure { display: grid; gap: var(--space-stack-sm); justify-items: center; margin: 0; }
+.pv-figure > figcaption { color: var(--color-text-secondary); text-align: center; }
 .pv-cell { display: grid; gap: var(--space-stack-xs); justify-items: start; }
 .pv-label { color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--font-size-caption); direction: ltr; unicode-bidi: isolate; }
 .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--space-160), 1fr)); gap: var(--space-stack-lg) var(--space-inline-lg); }

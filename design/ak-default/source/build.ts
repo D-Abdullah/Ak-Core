@@ -9,6 +9,7 @@ import { cssProblems, mapProblems, listProblems, fontProblems, fontFaces, famili
 import * as THEME_FILE from './tokens/theme.ts'; // read whole: model.ts names its exports one by one, so a new theme could be left out there
 import { RAMPS, isHC, isDark, readRgba, resolve, runContrast, runViz, runTiers, componentContrast, cssPairProblems, cardCss, focusRulesDraw, releaseStatusProblems, resolverProblems, mapValueProblem, themeCoverage, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT, bannedCopy, copyGate, drawsOutline, drawsShadow, shadowLayers, dtcgProblems, mapRowProblem, tsMember, tsKeyProblem, cardSources, inventoryProblems, versionProblems } from './checks.ts';
 import * as I from './icons.ts';
+import { illustration, illustrationProblems } from './illustrations.ts';
 import { INVENTORY, APPROVED_COMPONENTS } from './inventory.ts';
 import { DOCS, FC, FC_DEFAULT } from './docs.ts';
 import { CSS_ORDER } from './css/order.ts';
@@ -332,6 +333,8 @@ w('components/bundle.css', `/* AK Default ${M.VERSION} — design-system preview
 // previews: source/previews/<Name>.html.tpl → components/<Name>/preview.html
 const ICON_FAILS: string[] = [];
 const ic = (n: string) => { if (!I.ICONS[n]) { ICON_FAILS.push(`unknown icon: ${n}`); return ''; } return I.svg(n); };
+const illus = (n: string, label?: string) => { const svg = illustration(n, label); if (!svg) ICON_FAILS.push(`unknown illustration: ${n}`); return svg ?? ''; };
+lintFails.push(...illustrationProblems(readFileSync(join(HERE, 'previews', 'Illustrations.html.tpl'), 'utf8')));
 const GROUP_ORDER = ['Navigation', 'Actions', 'Status', 'Objects'];
 const iconGrid = (lang: 'ar' | 'en') => GROUP_ORDER.map((g) => `<p class="pv-label">${g}</p>\n<div class="pv-icons">${I.ICON_NAMES.filter((n) => I.ICONS[n].group === g).map((n) => `<div class="pv-icon"${I.ICONS[n].mirror ? ' data-mirror' : ''}>${I.svg(n)}<span class="pv-label">${n}</span></div>`).join('')}</div>`).join('\n');
 const fill = (src: string, comp: string, key: string, lang: 'ar' | 'en') => src
@@ -342,6 +345,7 @@ const fill = (src: string, comp: string, key: string, lang: 'ar' | 'en') => src
   .replace(/\{\{money:(-?[0-9]+(?:\.[0-9]+)?)\}\}/g, (_, n) => money(n, lang))
   .replace(/\{\{t:([^|}]*)\|([^}]*)\}\}/g, (_, a, e) => (lang === 'ar' ? a : e))
   .replace(/\{\{icon:([a-z-]+)\}\}/g, (_, n) => ic(n))
+  .replace(/\{\{illustration:([a-z-]+)(?:\|([^{}|]+))?\}\}/g, (_, n, label) => illus(n, label))
   .replace(/\{\{id:([a-z0-9]+)\}\}/g, (_, x) => `${comp.toLowerCase()}-${key}-${x}`)
   .replace(/\{\{icongrid\}\}/g, () => iconGrid(lang))
   .replace(/\{\{localetable\}\}/g, () => localeTable())
