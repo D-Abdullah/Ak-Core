@@ -7,7 +7,7 @@
 import { isIPv6 } from 'node:net';
 import express from 'express';
 import type { Request, RequestHandler, Response } from 'express';
-import { CLIENT_BODY_LIMIT, CLIENT_CODES, ERROR_TITLES, clientBatchSchema, newTraceId } from '@app/contracts-platform';
+import { CLIENT_BATCH_MAX, CLIENT_BODY_LIMIT, CLIENT_CODES, ERROR_TITLES, clientBatchSchema, newTraceId } from '@app/contracts-platform';
 import type { ClientBatch, ErrorCode, Problem, TenantId } from '@app/contracts-platform';
 import { log } from './log.js';
 
@@ -21,9 +21,16 @@ export interface ClientLogLimits {
   source: Rate;
   /** For everybody together, which holds even when the address is made up. */
   all: Rate;
+  /** Bytes of log that the lines of one address may take. */
+  sourceBytes?: Rate;
   /** Bytes of log that the lines of everybody together may take. */
   bytes?: Rate;
 }
+
+/** What a line has besides the text of its event: names of fields, time, service, tenant and level. */
+const LINE_OVERHEAD = 450;
+/** The most that one permitted batch counts for. */
+const FULL_BATCH = CLIENT_BODY_LIMIT + CLIENT_BATCH_MAX * LINE_OVERHEAD;
 
 /**
  * The API keeps 30 MB of log (three files of 10 MB, compose.yaml), and the lines of the server must stay in
@@ -32,20 +39,28 @@ export interface ClientLogLimits {
  * ones, every minute. With the burst, no minute writes more than 100 kB.
  */
 const LOG_BYTES: Rate = { burst: 50_000, perMinute: 50_000 };
+/**
+ * One full batch every minute, 21 kB, is less than half of what everybody may write: beside an address that
+ * uses up its share there is room for the full batch of another. A smaller burst would refuse a full batch
+ * for ever. Three or more addresses that all use up their share can still fill the common budget.
+ */
+const SOURCE_LOG_BYTES: Rate = { burst: FULL_BATCH, perMinute: FULL_BATCH };
 export const CLIENT_LOG_LIMITS: ClientLogLimits = {
   source: { burst: 10, perMinute: 30 },
   all: { burst: 100, perMinute: 600 },
+  sourceBytes: SOURCE_LOG_BYTES,
   bytes: LOG_BYTES,
 };
-/** What a line has besides the text of its event: names of fields, time, service, tenant and level. */
-const LINE_OVERHEAD = 450;
 
 /** Addresses that are remembered. Beyond it the oldest is forgotten, so memory cannot be filled. */
 const SOURCES_MAX = 1000;
 /** Refused requests are reported together, at most this often: a flood must not fill the log. */
 const REFUSED_EVERY_MS = 60_000;
 
-/** A bucket of tokens for each key: a request takes one, or its bytes, and they come back with time. */
+/**
+ * A bucket of tokens for each key: a request takes one, or its bytes, and they come back with time. A refused
+ * request takes nothing, and a negative amount gives back what was taken.
+ */
 function limiter({ burst, perMinute }: Rate, now: () => number) {
   const buckets = new Map<string, { tokens: number; at: number }>();
   return (key: string, amount = 1): boolean => {
@@ -93,6 +108,7 @@ export function clientLogs(
 ): RequestHandler {
   const source = limiter(limits.source, now);
   const all = limiter(limits.all, now);
+  const sourceBytes = limiter(limits.sourceBytes ?? SOURCE_LOG_BYTES, now);
   const bytes = limiter(limits.bytes ?? LOG_BYTES, now);
   // Compressed bodies are refused: a small one can unpack to a very large one.
   const readBody = express.json({ limit: CLIENT_BODY_LIMIT, inflate: false, type: 'application/json' });
@@ -122,8 +138,9 @@ export function clientLogs(
   return (request, response) => {
     if (request.method !== 'POST') return refuse(response, 404, 'NOT_FOUND');
     // Before the body is read: a flood costs as little as possible. The address of one source is asked
-    // first, so that one sender cannot use up the share of everybody.
-    if (!source(sourceOf(request)) || !all('all')) return refuse(response, 429, 'RATE_LIMITED');
+    // first, here and for the bytes below, so that one sender cannot use up the share of everybody.
+    const from = sourceOf(request);
+    if (!source(from) || !all('all')) return refuse(response, 429, 'RATE_LIMITED');
 
     readBody(request, response, (error?: unknown) => {
       if (error) {
@@ -135,7 +152,13 @@ export function clientLogs(
         const batch = clientBatchSchema.safeParse(request.body);
         if (!batch.success) return refuse(response, 400, 'REQUEST_INVALID');
         // All or nothing: the client keeps a batch that is refused here and sends it later.
-        if (!bytes('all', sizeOf(batch.data))) return refuse(response, 429, 'RATE_LIMITED');
+        const size = sizeOf(batch.data);
+        if (!sourceBytes(from, size)) return refuse(response, 429, 'RATE_LIMITED');
+        if (!bytes('all', size)) {
+          // Nothing was written, so the address keeps its share for the next try.
+          sourceBytes(from, -size);
+          return refuse(response, 429, 'RATE_LIMITED');
+        }
         write(batch.data, tenantOrNone(request), now());
         response.status(204).end();
       } catch {
@@ -145,8 +168,12 @@ export function clientLogs(
   };
 }
 
-/** The bytes that the lines of a batch take in the log, rather too many than too few. */
-const sizeOf = ({ events }: ClientBatch) => events.reduce((sum, event) => sum + Buffer.byteLength(JSON.stringify(event)) + LINE_OVERHEAD, 0);
+/**
+ * The bytes that the lines of a batch take in the log, rather too many than too few. Numbers can be longer here
+ * than in the body (`3e6`), and a permitted batch must still fit in the share of its address.
+ */
+const sizeOf = ({ events }: ClientBatch) =>
+  Math.min(FULL_BATCH, events.reduce((sum, event) => sum + Buffer.byteLength(JSON.stringify(event)) + LINE_OVERHEAD, 0));
 
 function write({ events, sentAt, release, device, browser, language }: ClientBatch, tenantId: TenantId | null, received: number) {
   for (const event of events) {

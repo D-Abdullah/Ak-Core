@@ -69,6 +69,31 @@ const GONE: [kind: string, text: string, mark: string][] = [
   ['Arabic word', `الرمز السري: ${S}`, S],
   ['one-time code', 'verification code: 4567', '4567'],
   ['one-time code', is('otp', '4567'), '4567'],
+  ['secret of several words', 'password: my secret phrase', 'phrase'],
+  ['secret of several words', 'login failed, password: my, secret; phrase', 'phrase'],
+  ['secret of several words', is('password', 'my secret phrase'), 'phrase'],
+  ['secret of several words', 'passphrase: correct horse battery staple', 'staple'],
+  ['secret of several words', 'client_secret: my own phrase', 'phrase'],
+  ['secret of several words', 'dbPass: my own phrase', 'phrase'],
+  ['secret of several words', "{ password: my own phrase, user: 'x' }", 'phrase'],
+  ['secret of several words', 'recovery token: apple river stone', 'stone'],
+  ['secret of several words', 'password%3A%20my%20own%20phrase', 'phrase'],
+  ['secret of several words', 'كلمة المرور: قطة تحب البحر', 'البحر'],
+  ['secret of several words', 'باسورد: قطة تحب البحر', 'البحر'],
+  ['snippet of a JSON error', 'Unexpected token J, "Jane Roe 12" is not valid JSON', 'Jane'],
+  ['snippet of a JSON error', `Unexpected token 'J', "Jane Roe 12" is not valid JSON`, 'Roe'],
+  ['snippet of a JSON error', `Unexpected token 'J', ..."e": "x", Jane Roe }"... is not valid JSON`, 'Jane'],
+  ['snippet of a JSON error', `Unexpected token ',', "{"a":,\nJane Roe" is not valid JSON`, 'Jane'],
+  ['snippet of a JSON error', `Unexpected token 'س', "سارة علي" is not valid JSON`, 'سارة'],
+  ['snippet of a JSON error', '"Jane Roe" is not valid JSON', 'Jane'],
+  ['snippet of a JSON error, cut', `Unexpected token 'J', "Jane Ro`, 'Jane'],
+  ['session', is('session'), S],
+  ['session', is('user_session'), S],
+  ['session', is('session.sig'), S],
+  ['session', is('connect.sid'), S],
+  ['session', is('connect.sid', `s%3A${S}.c2ln`), S],
+  ['session', is('sid', S, ': '), S],
+  ['session', is('PHPSESSID'), S],
   ['e-mail', 'no user jane.roe+x@mail.example.com', 'jane'],
   ['e-mail', 'لا يوجد مستخدم user@مثال.مصر', 'مثال'],
   ['e-mail', 'سارة@مثال.مصر غير موجود', 'سارة'],
@@ -105,6 +130,14 @@ const STAYS = [
   'at file:///repo/node_modules/.pnpm/rxjs@7.8.2/dist/index.js:1:2',
   'at http://web:4000/node_modules/.pnpm/rxjs@7.8.2/dist/index.js:1:2',
   'at TokenStore.read (token-store.js:10:200)',
+  'at Session.read (session.js:10:200)',
+  'terminating connection due to idle-in-transaction session timeout',
+  'password authentication failed for user "app"',
+  'null value in column "password" of relation "users" violates not-null constraint',
+  "Expected property name or '}' in JSON at position 1 (line 1 column 2)",
+  'Unexpected end of JSON input',
+  '"undefined" is not valid JSON',
+  '"[object Object]" is not valid JSON',
   'error code: CLIENT_API_FAILED',
   'at 2026-12-25T10:00:00.000Z',
   'الطلب لم يكتمل: الخدمة غير متاحة',
@@ -131,6 +164,16 @@ test('what stands around a secret stays readable', () => {
   assert.ok(text.includes(UUID) && text.includes('failed') && text.includes('job 7'), text);
 });
 
+test('the lines after a secret of several words, and other settings beside it, stay readable', () => {
+  const frame = '    at App.send (/repo/dist/app.js:10:200)';
+  assert.equal(redact(`Error: password: my own phrase\n${frame}`), `Error: password: [secret]\n${frame}`);
+  assert.equal(redact(`Error: invalid password:\n${frame}`), `Error: invalid password:\n${frame}`);
+  assert.equal(redact(`SyntaxError: Unexpected token 'J', "Jane Roe" is not valid JSON\n${frame}`), `SyntaxError: Unexpected token 'J', "…" is not valid JSON\n${frame}`);
+  assert.equal(redact(`${is('password', 'my own phrase')} host=db port=5432`), `${is('password', '[secret]')} host=db port=5432`);
+  // The name of an error is not the name of a secret: no more than one word of its message is lost.
+  assert.ok(redact('JsonWebTokenError: invalid signature').endsWith(' signature'));
+});
+
 test('a text that is cut does not end in half of a secret', () => {
   // The cut falls on every place of the address and of the phone number once.
   for (let lead = 1170; lead <= 1200; lead += 1) {
@@ -149,6 +192,8 @@ test('no input makes it slow', () => {
     'a', '1', ' ', '@', 'a@', 'a.', '=(', '((', '?', '?a=', '://', '://a:', 'token', 'token-', 'password:', '"', ':"',
     '\\"', '\\', '%', '%4', '%25', '%FF', 'eyJ', 'eyJa.', 'AA11', 'AA11 ', '1 ', '1-', '٠', 'كلمة ', 'رمز ', '\n',
     ['-----BEGIN PRIVATE', 'KEY-----'].join(' '), '\\u0040', '[', "'",
+    'password: a', 'password=a ', 'password=a b=', 'password:\n at ', 'dbPass: a ', 'TokenError: a ', 'Unexpected token J, "', 'Unexpected token ',
+    '" is not valid JSON', 'session=', 'session', 'connect.sid=', 'sid: ', 'a ',
   ];
   const slow: string[] = [];
   for (const first of pieces) {

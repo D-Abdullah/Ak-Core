@@ -41,6 +41,58 @@ test('errors remembers each input on its own', (t) => {
   assert.match(errors('new.log').out, /QUEUE_UNAVAILABLE/);
 });
 
+const info = (time) => `${JSON.stringify({ level: 'info', time, service: 'api', event: 'request.done', status: 200 })}\n`;
+
+test('errors knows another log under the same name, and shows nothing of a growing one twice', (t) => {
+  const cwd = folder(t);
+  const errors = () => run(cwd, join(KIT, 'errors.mjs'), ['a.log']).out;
+  const seen = line('2026-12-25T12:00:00.000Z', 'JOB_FAILED');
+  writeFileSync(join(cwd, 'a.log'), seen);
+  assert.match(errors(), /JOB_FAILED/);
+  // Its newest line is newer than what was shown, its error is older.
+  const other = line('2026-12-25T11:00:00.000Z', 'INTERNAL_ERROR') + info('2026-12-25T13:00:00.000Z');
+  writeFileSync(join(cwd, 'a.log'), other);
+  assert.match(errors(), /1 x INTERNAL_ERROR/);
+  assert.match(errors(), /Nothing new/);
+  writeFileSync(join(cwd, 'a.log'), other + info('2026-12-25T13:30:00.000Z'));
+  assert.match(errors(), /Nothing new/);
+  writeFileSync(join(cwd, 'a.log'), other + info('2026-12-25T13:30:00.000Z') + line('2026-12-25T14:00:00.000Z', 'SWEEP_FAILED'));
+  const grown = errors();
+  assert.match(grown, /1 x SWEEP_FAILED/);
+  assert.doesNotMatch(grown, /INTERNAL_ERROR/);
+});
+
+test('errors reads what an older version remembered, and shows more rather than less', (t) => {
+  const cwd = folder(t);
+  const errors = () => run(cwd, join(KIT, 'errors.mjs'), ['--state', 'old.state', 'a.log']);
+  const log = join(cwd, 'a.log');
+  writeFileSync(log, line('2026-12-25T11:00:00.000Z', 'INTERNAL_ERROR') + info('2026-12-25T13:00:00.000Z'));
+  writeFileSync(join(cwd, 'old.state'), JSON.stringify({ [log]: Date.parse('2026-12-25T12:00:00.000Z') }));
+  const first = errors();
+  assert.equal(first.status, 0, first.all);
+  assert.match(first.out, /INTERNAL_ERROR/);
+  assert.match(errors().out, /Nothing new/);
+});
+
+test('errors knows a Compose project again, whose services come in any order', { skip: process.platform === 'win32' }, (t) => {
+  const cwd = folder(t);
+  mkdirSync(join(cwd, 'stub'));
+  writeFileSync(join(cwd, 'stub/docker'), '#!/bin/sh\ncat compose.out\n');
+  chmodSync(join(cwd, 'stub/docker'), 0o755);
+  const errors = (text) => {
+    writeFileSync(join(cwd, 'compose.out'), text);
+    const { status, out, all } = run(cwd, join(KIT, 'errors.mjs'), [], { PATH: `${join(cwd, 'stub')}${delimiter}${process.env.PATH}` });
+    assert.equal(status, 0, all);
+    return out;
+  };
+  const api = info('2026-12-25T10:00:00.000Z') + line('2026-12-25T12:00:00.000Z', 'JOB_FAILED');
+  const worker = info('2026-12-25T10:00:01.000Z') + line('2026-12-25T11:00:00.000Z', 'SWEEP_FAILED');
+  assert.match(errors(api + worker), /JOB_FAILED/);
+  assert.match(errors(worker + api), /Nothing new/);
+  // The project was removed and started again; its error is older than what was shown.
+  assert.match(errors(line('2026-12-25T11:30:00.000Z', 'INTERNAL_ERROR') + info('2026-12-25T13:00:00.000Z')), /INTERNAL_ERROR/);
+});
+
 test('errors says what it read, and does not call an unreadable log quiet', (t) => {
   const cwd = folder(t);
   const errors = (...args) => run(cwd, join(KIT, 'errors.mjs'), args);

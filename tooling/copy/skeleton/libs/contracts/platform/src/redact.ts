@@ -20,6 +20,14 @@ const QUOTED = `"(?:[^"\\\\]|\\\\[^])*"?|'(?:[^'\\\\]|\\\\[^])*'?|(?<slash>\\\\{
 const GROUP = '[\\[{](?:[^\\[\\]{}]|[\\[{][^\\[\\]{}]*[\\]}]?)*[\\]}]?';
 /** The rest of a value without quotes: up to a space, or a comma before a space. */
 const PLAIN = '(?:(?:bearer|basic|digest)\\s{1,5})?(?:[^\\s,;،]|[,;،](?=\\S))+';
+/**
+ * A value of several words without quotes. After a colon it is the rest of the line, because nothing says where
+ * a phrase ends. After `=` it ends at a comma, at the next `name=` or at an ID. The position of a stack on the
+ * next line is not a value.
+ */
+const WORDS =
+  `(?!\\s{0,20}at\\s[^\\n]{0,300}:\\d)(?:(?<=[:：]${SPACE})[^\\n]+|` +
+  `${PLAIN}(?:[ \\t]{1,20}(?![\\w.-]{1,40}=|${ID})(?:[^\\s,;،]|[,;،](?=\\S))+)*)`;
 /** What stands between a name and its value: `=`, `:`, `=>`, also after a closing quote, bracket or tag. */
 const BETWEEN = `\\\\{0,8}["']?\\]?${SPACE}(?:[=:：]{1,3}>?|>)${SPACE}`;
 
@@ -31,7 +39,9 @@ const CODE_NAMES = [
   'رقم\\s{1,5}(?:ال)?سري[ء-ي]{0,6}',
 ].join('|');
 const SECRET_NAMES = [
-  '(?:passw(?:or)?d|passphrase|passcode|pwd|secret|token|jwt|credential|(?:api|private|access|signing|encryption|auth|session)[-_ ]?key|session[-_ ]?id)[\\w-]{0,40}',
+  '(?:passw(?:or)?d|passphrase|passcode|pwd|secret|token|jwt|credential|(?:api|private|access|signing|encryption|auth|session)[-_ ]?key|sess(?:ion)?[-_ ]?id)[\\w-]{0,40}',
+  // `session=`, `user_session=`, `session.sig=` and `connect.sid=`, but not `sessions=5`.
+  'session(?:\\.sig)?(?![a-z])|(?<![a-z])sid(?![a-z])',
   '(?<![a-z])pass(?![a-z])',
   'كلم[ةه]\\s{1,5}(?:ال)?(?:مرور|سر)[ء-ي]{0,6}',
   'باسوو?رد|توكن|مفتاح',
@@ -50,16 +60,26 @@ const QUOTED_VALUE = new RegExp(`([:=]\\s{0,20})(${QUOTED})`, 'g');
 /** The word or the number at the very end. */
 const TAIL = /(?:\S{1,100}|[+\d٠-٩۰-۹][\d٠-٩۰-۹\s().-]{0,40})$/;
 
-/** In this order: what follows the name of a secret goes first, whatever it looks like. */
+/**
+ * In this order: the input that a JSON error quotes is whole only before the other rules change it, and then
+ * what follows the name of a secret goes, whatever it looks like.
+ */
 const RULES: Rule[] = [
   rule('-----BEGIN [^-\\n]{0,40}PRIVATE KEY-----[^]*?(?:-----END [^-\\n]{0,40}-----|$)', 'gu', '[private key]'),
+  // `Unexpected token 'J', "Jane Roe" is not valid JSON`. The input can hold quotes and lines of its own. When
+  // the end of the message is missing, the rest of the line goes.
+  rule('(Unexpected token [^\\n]{1,12}?, (?:\\.{3})?\\\\{0,8}")(?:[^]{0,300}?(?="(?:\\.{3})? is not valid JSON)|[^\\n]*)', 'gu', '$1…'),
+  // The same without a token. These two are fixed texts for a value that was never JSON.
+  rule('"(?!(?:undefined|\\[object Object\\])")[^"\\n]{0,300}"(?= is not valid JSON)', 'gu', '"…"'),
   // The user and password inside an address. A port, as in `http://web:4000/x@1`, is not a password.
   rule('://(?:[^\\s"\'/:@]{0,200}:(?!\\d{1,5}(?:/|$))[^\\s"\'<>]{0,300}|[^\\s"\'/:@]{1,200})@', 'gu', '://…@'),
   // These headers hold several values, so the whole line goes.
   rule(`((?:cookie|authorization)${BETWEEN})(?:${QUOTED}|${GROUP}|[^\\n]+)`, 'giu', '$1[secret]'),
-  rule(`((?:${SECRET_NAMES})${BETWEEN})(?:${QUOTED}|${GROUP}|${PLAIN})`, 'giu', '$1[secret]'),
+  // The name of an error, as in `JsonWebTokenError: invalid signature`, is no secret: one word goes, not all.
+  rule(`((?:${SECRET_NAMES})(?<!error|exception)${BETWEEN})(?:${QUOTED}|${GROUP}|${WORDS})`, 'giu', '$1[secret]'),
+  rule(`((?:${SECRET_NAMES})(?<=error|exception)${BETWEEN})(?:${QUOTED}|${GROUP}|${PLAIN})`, 'giu', '$1[secret]'),
   // `dbPass` and `userPin`, which only the capital letter tells from `compass` and `spin`.
-  rule(`((?<=[a-z\\d])(?:Pass|Pin|Otp)${BETWEEN})(?:${QUOTED}|${PLAIN})`, 'gu', '$1[secret]'),
+  rule(`((?<=[a-z\\d])(?:Pass|Pin|Otp)${BETWEEN})(?:${QUOTED}|${WORDS})`, 'gu', '$1[secret]'),
   rule(`((?:${CODE_NAMES})\\s{1,5}(?:(?:is|هو)\\s{1,5})?)${DIGIT}{3,8}`, 'giu', '$1[secret]'),
   rule('\\b(bearer|basic)\\s{1,20}[\\w.~+/=-]+', 'giu', '$1 [token]'),
   // Tokens that can be told by their shape: signed tokens (also cut ones) and the keys of known providers.

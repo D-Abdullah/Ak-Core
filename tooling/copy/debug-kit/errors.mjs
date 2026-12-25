@@ -1,7 +1,9 @@
 // `errors`: the warnings and errors that are new since the last run, grouped by code, each with an ID to
 // give to `trace`. For each log file (or Compose project) it remembers the time of the newest line that it has
-// shown, in one small file. It ends with 1 when it could read no line at all: silence is then no good news.
+// shown and a mark of the first line, in one small file. With another first line (the file was replaced, or its
+// oldest lines were rotated away) all of it counts as new. It ends with 1 when it could read no line at all: silence is then no good news.
 //   node errors.mjs [--all] [--state <file>] [file or folder of logs ...]
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import process from 'node:process';
@@ -11,6 +13,21 @@ import { catalogueOrNone } from './catalogue.mjs';
 import { clean, inputs, isFailure, parse } from './logs.mjs';
 
 const STATE = '.scratch/debug-kit/errors.state';
+
+/**
+ * Tells one log from another under the same name: a hash of its earliest line. The place in the text does not
+ * count, because Compose gives the lines of its services in any order.
+ */
+function markOf(lines) {
+  let first;
+  for (const line of lines) {
+    const entry = { time: Date.parse(line.time), text: JSON.stringify(line) };
+    // A line without a usable time comes after all others.
+    if (Number.isNaN(entry.time)) entry.time = Infinity;
+    if (!first || entry.time < first.time || (entry.time === first.time && entry.text < first.text)) first = entry;
+  }
+  return createHash('sha256').update(first.text).digest('hex').slice(0, 16);
+}
 
 /** The lines written after `since` (milliseconds), and the time to remember. */
 function newLines(lines, since) {
@@ -51,7 +68,7 @@ export function report(text, since, catalogue) {
   return { text: describe(fresh, !since, catalogue).map(clean).join('\n'), newest };
 }
 
-/** The report on several logs. `state` holds the remembered time of each by its name; the new one is returned. */
+/** The report on several logs. `state` holds `{ time, first }` of each by its name; the new one is returned. */
 export function reportAll(logs, state, catalogue) {
   const next = { ...state };
   const fresh = [];
@@ -66,10 +83,11 @@ export function reportAll(logs, state, catalogue) {
       unreadable.push(name);
       continue;
     }
-    const found = newLines(lines, state[name] ?? 0);
+    const first = markOf(lines);
+    const found = newLines(lines, state[name]?.first === first ? state[name].time : 0);
     // One by one: a long log has more lines than a call may have arguments.
     for (const line of found.fresh) fresh.push(line);
-    next[name] = found.newest;
+    next[name] = { time: found.newest, first };
   }
   const first = logs.every(({ name }) => state[name] === undefined);
   const out = count.read ? describe(fresh, first, catalogue) : ['No line could be read: the input is empty or in another format. This does not mean that all is well.'];
@@ -78,12 +96,15 @@ export function reportAll(logs, state, catalogue) {
   return { text: out.map(clean).join('\n'), state: next, readable: count.read > 0 };
 }
 
-/** What was remembered. A file of another form counts as nothing remembered, so more is shown, never less. */
+/**
+ * What was remembered. An entry of another form, such as the plain time of an older version, counts as nothing
+ * remembered, so more is shown, never less.
+ */
 function remembered(file) {
   try {
     const state = JSON.parse(readFileSync(file, 'utf8'));
     if (state === null || typeof state !== 'object') return {};
-    return Object.fromEntries(Object.entries(state).filter(([, time]) => Number.isFinite(time)));
+    return Object.fromEntries(Object.entries(state).filter(([, entry]) => Number.isFinite(entry?.time) && typeof entry.first === 'string'));
   } catch {
     return {};
   }

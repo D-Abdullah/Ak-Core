@@ -198,6 +198,49 @@ test('a flood from many addresses stays a small part of the log, and later there
   assert.equal(later.statuses.at(-1), 204);
 });
 
+/** Ten events of the longest kind that a client may send in one batch. */
+function fullBatch() {
+  const frame = `${'f'.repeat(50)} ${'m'.repeat(50)}.js:1234567:1234567`;
+  const body = batch(Array(10).fill({ ...event, name: 'TypeError', frames: Array(8).fill(frame), steps: Array(10).fill('click SegmentedControl') }));
+  assert.ok(body.length > 0.8 * CLIENT_BODY_LIMIT && body.length <= CLIENT_BODY_LIMIT, `${body.length}`);
+  return body;
+}
+
+test('one address that uses its full share for ten minutes takes nothing from another', async () => {
+  const body = fullBatch();
+  const from = (address: string, at: number) => ({ body, at, headers: { 'x-forwarded-for': address } });
+  const requests = Array.from({ length: 10 }, (_, minute) => [
+    ...Array.from({ length: 30 }, (__, i) => from('10.0.0.1', minute * 60_000 + i * 1900)),
+    from('10.0.0.2', minute * 60_000 + 58_000),
+  ]).flat();
+  const { statuses } = await post(requests);
+  const other = statuses.filter((_, i) => i % 31 === 30);
+  assert.deepEqual(other, Array(10).fill(204));
+  const greedy = statuses.filter((status, i) => i % 31 !== 30 && status === 204).length;
+  assert.ok(greedy >= 10 && greedy <= 13, `${greedy} batches of the first address`);
+});
+
+test('the largest batch that a client may send is accepted, however it writes its numbers', async () => {
+  const short = fullBatch().replaceAll('"at":1000', '"at":8e12,"ms":3e6,"value":1e-6');
+  const padded = short.slice(0, -1) + ' '.repeat(CLIENT_BODY_LIMIT - short.length) + '}';
+  assert.equal(padded.length, CLIENT_BODY_LIMIT);
+  assert.deepEqual((await post([{ body: padded, at: 0 }, { body: padded, at: 60_000 }])).statuses, [204, 204]);
+});
+
+test('a batch refused for everybody costs its address nothing', async () => {
+  const size = 3000;
+  const limits: ClientLogLimits = {
+    source: { burst: 100, perMinute: 1 },
+    all: { burst: 100, perMinute: 1 },
+    sourceBytes: { burst: size, perMinute: 1 },
+    bytes: { burst: size, perMinute: size },
+  };
+  const from = (address: string, count: number, at: number) => ({ body: batch(Array(count).fill(event)), at, headers: { 'x-forwarded-for': address } });
+  // The first takes most of the common budget; the second is refused by it, and accepted once it is full again.
+  const { statuses } = await post([from('a', 4, 0), from('b', 4, 0), from('b', 4, 1), from('b', 4, 60_000)], limits);
+  assert.deepEqual(statuses, [204, 429, 429, 204]);
+});
+
 test('addresses of one network of version 6 share one limit', async () => {
   const limits = { source: { burst: 1, perMinute: 1 }, all: { burst: 100, perMinute: 1 } };
   const from = (address: string) => ({ body: batch([event]), at: 0, headers: { 'x-forwarded-for': address } });
