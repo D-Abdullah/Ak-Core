@@ -17,6 +17,10 @@
     { "source": "docs/AGENTS.md.tpl", "target": "docs/AGENTS.md" },
     { "source": "docs/CLAUDE.md.tpl", "target": "docs/CLAUDE.md" },
     { "source": ".claude/hooks/protected-paths.conf", "target": ".claude/hooks/protected-paths.conf" },
+    { "source": ".claude/hooks/session-start.sh", "target": ".claude/hooks/session-start.sh", "executable": true },
+    { "source": ".claude/hooks/stop-progress.sh", "target": ".claude/hooks/stop-progress.sh", "executable": true },
+    { "source": ".claude/hooks/checkpoint.sh", "target": ".claude/hooks/checkpoint.sh", "executable": true },
+    { "source": "gitignore.tpl", "target": ".gitignore" },
     { "source": ".githooks/pre-push", "target": ".githooks/pre-push", "executable": true }
   ]
 }
