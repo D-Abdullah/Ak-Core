@@ -1,0 +1,13 @@
+/* ── CTA band ── */
+.ak-ctaband { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-stack-md) var(--space-inline-xl); padding: var(--space-inset-xl); border-radius: var(--radius-dialog);
+  background: var(--color-bg-inverse); color: var(--color-text-inverse); }
+.ak-ctaband > div { display: grid; gap: var(--space-stack-xs); max-inline-size: var(--container-prose); }
+.ak-ctaband > div > * { margin: 0; }
+.ak-ctaband p { color: var(--color-text-inverse); opacity: var(--opacity-skeleton); }
+.ak-ctaband__actions { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); align-items: center; }
+.ak-ctaband .ak-link { color: var(--color-text-inverse); }
+.ak-ctaband .ak-btn[data-variant="primary"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { background: var(--color-bg-surface); color: var(--color-text-primary); border-color: var(--color-bg-surface); }
+.ak-ctaband .ak-btn[data-variant="primary"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))):is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
+.ak-ctaband .ak-btn[data-variant="primary"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))):is(:active, [data-ak-state="active"]) { background: var(--color-bg-active); } /* 1.0.1: pressed is visible here too */
+.ak-ctaband .ak-btn:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-border-inverse); }
+

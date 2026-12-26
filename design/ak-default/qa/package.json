@@ -11,6 +11,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "qa": "node qa.ts",
     "behaviour": "node behaviour.test.ts",
+    "negative": "node negative.test.ts",
+    "show": "node show.ts",
+    "look": "node look.ts",
     "platforms": "npm --prefix ../platforms/angular run typecheck && npm --prefix ../platforms/expo run typecheck",
     "all": "npm run build && npm run typecheck && npm run platforms && npm run qa",
     "aria:update": "node run.ts --aria --update --modes light"

@@ -1,6 +1,9 @@
 # Machine-local and personal (AK-CORE.md 24.1)
 .claude/settings.local.json
 .claude/worktrees/
+# Temporary AI work: plans, notes, output (docs/STRUCTURE.md)
+.scratch/
+.playwright-mcp/
 # Plugin journal (state, not source)
 .remember/
 # Auto-checkpoint written by the PreCompact hook

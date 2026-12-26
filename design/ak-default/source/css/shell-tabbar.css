@@ -1,0 +1,3 @@
+.ak-tabbar__item::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 25%; block-size: var(--border-width-strong); border-radius: var(--radius-pill); background: transparent; }
+.ak-tabbar__item[aria-current="page"]::before { background: currentColor; } /* a shape cue for the current tab, not colour and weight alone (hc modes) */
+@media (forced-colors: active) { .ak-tabbar__item[aria-current="page"]::before { background: Highlight; } }

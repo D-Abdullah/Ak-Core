@@ -1,0 +1,23 @@
+{
+  "about": "Files that may hold Arabic for tooling/validators/check-language.mjs: product content, samples and test data only. `*` stays inside one folder, `**` crosses folders. Existing Arabic needs no entry, because only added lines count. Never add a whole tree such as docs/, ai/ or tooling/.",
+  "allowed": [
+    { "path": "design/ak-default/source/previews/**", "reason": "Product content: the Arabic side of the component cards" },
+    { "path": "design/ak-default/source/templates/**", "reason": "Product content: sources of the foundations and governance pages with bilingual samples" },
+    { "path": "design/ak-default/source/docs/**", "reason": "Product content: guideline texts that quote the Arabic copy" },
+    { "path": "design/ak-default/source/build.ts", "reason": "Product content: Arabic type samples, locale formats and panel labels that the build writes" },
+    { "path": "design/ak-default/source/checks.ts", "reason": "Copy lists of the checks: Arabic terms and word forms" },
+    { "path": "design/ak-default/source/copy-exceptions.json", "reason": "Copy lists of the checks: labels quoted from the cards" },
+    { "path": "design/ak-default/components/**", "reason": "Generated cards and guidelines" },
+    { "path": "design/ak-default/foundations/**", "reason": "Generated foundations with samples and the bilingual glossary" },
+    { "path": "design/ak-default/governance/*.md", "reason": "Governance pages that quote changed Arabic copy, old and new" },
+    { "path": "design/ak-default/exports/locale/**", "reason": "Generated locale formats" },
+    { "path": "design/ak-default/tokens.json", "reason": "Generated tokens with Arabic type samples" },
+    { "path": "design/ak-default/platforms/*/src/**", "reason": "Kit samples: default Arabic labels of the components" },
+    { "path": "design/ak-default/qa/aria/**", "reason": "ARIA snapshots of the cards" },
+    { "path": "design/ak-default/qa/known-findings.json", "reason": "QA results that quote the text of the cards" },
+    { "path": "design/ak-default/qa/*.test.ts", "reason": "Test data: Arabic labels in the fixtures" },
+    { "path": "tooling/validators/tests/check-language.test.mjs", "reason": "Test data of this check" },
+    { "path": "tooling/validators/tests/check-references.test.mjs", "reason": "Test data: a file name with Arabic letters" },
+    { "path": "tooling/waves/waves.test.mjs", "reason": "Test data: a file name with Arabic letters" }
+  ]
+}

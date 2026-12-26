@@ -1,0 +1,64 @@
+/* ── Inline field action (reveal, clear) ── */
+.ak-control__action { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; inline-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); block-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); flex: none;
+  margin-inline-end: calc(var(--space-4) * -1); border-radius: var(--radius-xs); color: var(--color-text-secondary); cursor: pointer; }
+.ak-control__action:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); color: var(--color-text-primary); }
+.ak-control__action:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
+
+/* ── Password requirements ── */
+.ak-reqs { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); color: var(--color-text-secondary); }
+.ak-reqs > li { display: flex; align-items: center; gap: var(--space-inline-xs); }
+.ak-reqs > li > .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-text-muted); }
+.ak-reqs > li[data-met] { color: var(--color-feedback-success-text); }
+.ak-reqs > li[data-met] > .ak-icon { color: var(--color-feedback-success-icon); }
+
+/* ── Number stepper ── */
+.ak-numstep { display: inline-flex; align-items: stretch; padding: 0; overflow: clip; overflow-clip-margin: border-box; inline-size: auto; max-inline-size: 100%; } /* D-10 round-3 review fixes: clipped at the border edge, so the buttons' hit area spans the full control height */
+.ak-numstep > input { text-align: center; font-variant-numeric: tabular-nums; inline-size: calc(var(--space-40) + var(--space-16)); flex: 0 1 auto; } /* 1.0.1: in a narrow place the number gives way, not the buttons */
+.ak-numstep > button { all: unset; display: grid; place-items: center; flex: none; inline-size: var(--density-control-height); color: var(--color-text-primary); cursor: pointer; }
+.ak-numstep > button:first-child { border-inline-end: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-numstep > button:last-child { border-inline-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-numstep > button:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
+.ak-numstep > button:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
+.ak-numstep > button:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-disabled); cursor: not-allowed; background: var(--color-action-disabled-bg); }
+
+/* ── Phone input ── */
+.ak-phone { padding-inline-start: 0; }
+.ak-phone__country { all: unset; display: inline-flex; align-items: center; gap: var(--space-4); align-self: stretch; padding-inline: var(--density-control-padding-inline) var(--space-inset-sm);
+  border-inline-end: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--density-text-body); cursor: pointer; white-space: nowrap; }
+.ak-phone__country:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
+.ak-phone__country:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
+.ak-phone__country .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-text-muted); }
+.ak-phone__code { font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.ak-phone > input { direction: ltr; text-align: start; }
+/* D-10 round-4 review fixes (DD4-10): a value that is always LTR (number, amount, email, phone, code) keeps its LTR order, but in an RTL form it
+   sits on the same edge as every other field value and its label (the inline end of the LTR value is the right edge) */
+.ak-control:dir(rtl) > :is(input, textarea)[dir="ltr"], .ak-phone:dir(rtl) > input { text-align: end; }
+
+/* ── One-time code (single input, segmented look) ── */
+.ak-otp { inline-size: fit-content; padding-inline: var(--space-inset-md); }
+.ak-otp > input { flex: none; inline-size: calc(var(--size-otp-digits) + 6 * var(--size-otp-tracking)); font-family: var(--font-mono); font-size: var(--font-size-heading-sm); letter-spacing: var(--size-otp-tracking); font-variant-numeric: tabular-nums; direction: ltr; text-align: start; }
+.ak-otp__resend { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); align-items: baseline; color: var(--color-text-secondary); }
+
+/* ── Search field ── */
+.ak-search > input::-webkit-search-cancel-button { display: none; }
+.ak-search .ak-kbd { margin-inline-start: auto; }
+
+/* ── Keyboard key ── */
+.ak-kbd { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--space-20); padding: 0 var(--space-4); block-size: var(--space-20);
+  border: var(--border-width-hairline) solid var(--color-border-default); border-block-end-width: var(--border-width-control); border-radius: var(--radius-xs);
+  background: var(--color-bg-surface); color: var(--color-text-secondary); font-family: var(--font-mono); font-size: var(--font-size-caption); line-height: var(--line-height-none); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+
+/* ── Segmented control (radiogroup) ── */
+/* D-10 round-4 review fixes (DD4-05): the control is exactly as tall as the controls beside it (max(control height, --ak-hit)). Its edge is an
+   inset shadow (no layout), and its padding is 2 px without a touch context and 0 in one, so a segment is the full control height minus the
+   padding and still at least --ak-hit (44 px) where touch targets apply. Rings and the selected outline are drawn inside the segment. */
+.ak-segmented { --ak-seg-pad: max(0px, calc(var(--space-2) - var(--ak-hit, 0px))); justify-self: start; display: inline-flex; box-sizing: border-box; max-inline-size: 100%; overflow-x: auto; padding: var(--ak-seg-pad); gap: var(--space-2); border-radius: var(--radius-control); background: var(--color-bg-surface-sunken); border: 0; box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle); margin: 0; min-inline-size: 0; }
+.ak-segmented > label { position: relative; display: inline-flex; align-items: center; gap: var(--space-inline-xs); min-block-size: calc(var(--density-control-height) - var(--ak-seg-pad) * 2); padding-inline: var(--space-inset-sm);
+  border-radius: calc(var(--radius-control) - var(--space-2)); color: var(--color-text-secondary); font-family: var(--font-text); font-size: var(--density-text-body); font-weight: var(--font-weight-medium); cursor: pointer; white-space: nowrap; }
+.ak-segmented > label > input { position: absolute; opacity: var(--opacity-0); inset: 0; margin: 0; cursor: pointer; }
+.ak-segmented > label:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-primary); }
+.ak-segmented > label:has(> input:checked) { background: var(--color-bg-surface-raised); color: var(--color-text-primary); box-shadow: var(--elevation-1); font-weight: var(--font-weight-semibold); outline: var(--border-width-hairline) solid var(--color-border-default); outline-offset: calc(var(--border-width-hairline) * -1); }
+.ak-segmented > label:has(> input:focus-visible) { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
+.ak-segmented > label:has(> input:disabled) { color: var(--color-text-disabled); cursor: not-allowed; }
+@media (prefers-reduced-motion: no-preference) { .ak-segmented > label { transition: background var(--motion-duration-feedback) var(--easing-standard), color var(--motion-duration-feedback) var(--easing-standard); } }
+

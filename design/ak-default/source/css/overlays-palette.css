@@ -1,0 +1,13 @@
+/* ── Command palette ── */
+.ak-palette { inline-size: min(100% - var(--space-32), var(--size-palette)); padding: 0; display: flex; flex-direction: column; max-block-size: min(100% - var(--space-64), calc(var(--size-dialog-lg) - var(--space-80)));
+  background: var(--color-bg-overlay); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-overlay); border-radius: var(--radius-dialog); box-shadow: var(--elevation-palette); overflow: hidden; }
+.ak-palette::backdrop { background: var(--color-scrim); }
+.ak-palette__input { display: flex; align-items: center; gap: var(--space-inline-sm); padding-inline: var(--space-inset-md); min-block-size: calc(var(--density-control-height) + var(--space-8)); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-palette__input > .ak-icon { color: var(--color-text-muted); }
+.ak-palette__input > input { all: unset; flex: 1; min-inline-size: 0; font-family: var(--font-text); font-size: var(--font-size-body-lg); }
+.ak-palette__list { flex: 1; overflow: auto; margin: 0; padding: var(--space-4); list-style: none; }
+.ak-palette__sub { margin: 0; padding: 0; list-style: none; }
+.ak-palette__group { display: block; padding: var(--space-8) var(--space-inset-sm) var(--space-4); color: var(--color-text-muted); }
+.ak-palette__foot { display: flex; flex-wrap: wrap; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); color: var(--color-text-muted); background: var(--color-bg-surface); }
+.ak-palette__foot > span { display: inline-flex; align-items: center; gap: var(--space-4); }
+

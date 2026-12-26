@@ -1,0 +1,26 @@
+// AK Default — component inventory, family "forms". Merged by ../inventory.ts.
+import { I, type Inv } from './row.ts';
+export const ROWS: Inv[] = [
+  I('FormField', 1, 'all', 'label + aria-describedby', 'ControlValueAccessor host', 'View + Text'),
+  I('TextField', 1, 'all', 'textbox', 'native <input> + CDK text-field', 'TextInput'),
+  I('Textarea', 1, 'all', 'textbox (multiline)', 'native <textarea> + cdkTextareaAutosize', 'TextInput multiline'),
+  I('Select', 1, 'all', 'combobox (native select)', 'native <select>; base-select when Baseline', 'platform picker'),
+  I('Combobox', 1, 'Web · Admin · APP', 'combobox + listbox', '@angular/aria combobox + listbox, CDK overlay', 'TextInput + FlatList sheet'),
+  I('Checkbox', 1, 'all', 'checkbox (tri-state)', 'native <input type=checkbox>', 'Pressable role=checkbox'),
+  I('Radio', 1, 'all', 'radiogroup + radio', 'native radios in <fieldset>', 'Pressable role=radio'),
+  I('Switch', 1, 'all', 'switch', 'native <button role=switch>', 'Switch'),
+  I('Password', 2, 'all', 'textbox + toggle button', 'native input', 'TextInput secureTextEntry'),
+  I('NumberStepper', 2, 'all', 'spinbutton', 'native input type=number', 'TextInput + buttons'),
+  I('PhoneInput', 2, 'all', 'button (listbox popup) + textbox (LTR digits)', '@angular/aria listbox, CDK overlay', 'TextInput'),
+  I('OtpInput', 2, 'all', 'textbox (one input, autocomplete=one-time-code)', 'one native <input>, digits spaced by CSS', 'one TextInput (textContentType oneTimeCode)'),
+  I('MultiSelect', 3, 'Web · Admin', 'combobox + listbox (multi)', '@angular/aria combobox + listbox', 'sheet with checkboxes'),
+  I('Slider', 3, 'all', 'slider', 'native range', '@react-native-community/slider'),
+  I('DatePicker', 3, 'all', 'textbox + dialog with grid', '@angular/aria grid + CDK overlay', 'platform date picker'),
+  I('DateRangePicker', 3, 'Web · Admin', 'group + dialog with grid', '@angular/aria grid + CDK overlay', 'platform picker ×2'),
+  I('TimePicker', 3, 'all', 'combobox + listbox', '@angular/aria combobox + listbox, CDK overlay', 'platform picker'),
+  I('FileUpload', 4, 'all', 'input type=file + list + progressbar', 'native input type=file, CDK drag-drop', 'expo-document-picker'),
+  I('SearchField', 2, 'all', 'searchbox', 'native input type=search', 'TextInput'),
+  I('SegmentedControl', 2, 'all', 'radiogroup', 'native radios', 'SegmentedControl'),
+  I('Rating', 5, 'all', 'radiogroup (input) / img (display)', 'native radios', 'Pressable'),
+  I('Kbd', 2, 'Web · Admin', 'kbd', 'native', '—'),
+];

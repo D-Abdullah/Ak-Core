@@ -1,6 +1,6 @@
 # Document standards
 
-Version 1.0.1. Rules for requirements, specification and project documents built with AK Default (pages, PDF exports, Claude artifacts). The page layout is the `TemplateDocument` card; this file is the content standard. The conventions come from `AK-CORE.md` (cited by section) and are summarised here for design-system users; where this file and `AK-CORE.md` differ, `AK-CORE.md` wins (Part 0.2). Known inconsistencies inside the specification are recorded in `ai/prep/CONFLICTS.md` CONFLICT-PREP-024; this file documents their union until a change request aligns the specification.
+Version 2.0.0-dev. Rules for requirements, specification and project documents built with AK Default (pages, PDF exports, Claude artifacts). The page layout is the `TemplateDocument` card; this file is the content standard. The conventions come from `AK-CORE.md` (cited by section) and are summarised here for design-system users; where this file and `AK-CORE.md` differ, `AK-CORE.md` wins (Part 0.2). Known inconsistencies inside the specification are recorded in `ai/prep/CONFLICTS.md` CONFLICT-PREP-024; this file documents their union until a change request aligns the specification.
 
 Everything here is domain-free: it applies to any product, and examples use fictional IDs.
 

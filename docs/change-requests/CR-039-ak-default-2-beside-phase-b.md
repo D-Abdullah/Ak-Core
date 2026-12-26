@@ -6,7 +6,7 @@
 | Title | AK Default 2.0 runs beside phase B; phase B starts after AK Default 1.0.1; AK6 still needs 2.0 |
 | Date | 2026-12-23 |
 | Author (agent) | Claude Code (Phase A) |
-| Status | Approved by the owner on 2026-12-23: option a, with the proposals of the agent in section 2 (PD-136, PD-138). The diff is applied to the plan (version 3.0.4) on the paths after CR-029, in force once the owner merges it |
+| Status | Approved by the owner on 2026-12-23: option a, with the proposals of the agent in section 2 (PD-136, PD-138). The diff is applied to the plan (version 3.0.4) and merged with pull request 27. CR-046 replaces its order: 2.0 comes first, phase B waits |
 | Class | process |
 | Sources | PD-136; replaces MP-D-03 (PD-022) and the start of phase B in MP-D-05 (PD-032) |
 | Impacted IDs | Plan: sections 0, 6 (AK6 entry), 8 (PR-17, PR-18), 9 (DD-07), 12, 13, 16, 18. New: MP-D-06. No requirement ID |

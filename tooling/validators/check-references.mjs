@@ -6,9 +6,11 @@
 //      and where it is referenced; references to IDs defined nowhere are "unresolved".
 //   3. Backticked repository paths (`docs/...`, `tooling/...`): reported as existing or missing
 //      (informational — many are PLANNED paths in the specification).
+// Files and folders that Git ignores are skipped; outside a Git repository every folder is read.
 // Usage: node tooling/validators/check-references.mjs [--root <dir>] [--json <out.json>] [--strict-ids]
 //        [--exclude <glob-prefix>]...
 // Exit codes: 0 = no broken links (and, with --strict-ids, no unresolved IDs); 1 = failures; 2 = usage error.
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -25,17 +27,25 @@ for (let i = 0; i < args.length; i++) {
   else { console.error(`unknown argument: ${a}`); process.exit(2); }
 }
 
+// What Git ignores, relative to the root; a folder ends with "/". When Git cannot answer, nothing is skipped.
+// GIT_* variables of a hook would point Git at another repository.
+const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+const asked = spawnSync('git', ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory'], { cwd: root, env, encoding: 'utf8', maxBuffer: 1 << 28 });
+const ignored = new Set(asked.status === 0 ? asked.stdout.split('\0') : []);
+
 const walk = (dir, out = []) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const abs = path.join(dir, e.name);
     const rel = path.relative(root, abs).split(path.sep).join('/') + (e.isDirectory() ? '/' : '');
-    if (excludes.some((x) => rel.startsWith(x))) continue;
+    if (ignored.has(rel) || excludes.some((x) => rel.startsWith(x))) continue;
     if (e.isDirectory()) walk(abs, out);
     else if (e.name.endsWith('.md')) out.push(rel);
   }
   return out;
 };
 const files = walk(root).sort();
+// A link to something that Git ignores works on this computer only.
+const isIgnored = (rel) => ignored.has(rel) || rel.split('/').some((_, i, parts) => ignored.has(`${parts.slice(0, i + 1).join('/')}/`));
 
 // GitHub-style heading slug.
 const slug = (h) => h.trim().toLowerCase()
@@ -96,6 +106,7 @@ for (const rel of files) {
       const exists = fs.existsSync(path.join(root, file));
       let ok = exists; let reason = exists ? '' : 'missing file';
       if (ok && anchor && file.endsWith('.md') && !anchorsOf(file).has(anchor)) { ok = false; reason = 'missing anchor'; }
+      if (ok && isIgnored(file)) { ok = false; reason = 'Git ignores the target: broken in every other copy'; }
       links.push({ loc, target, file, anchor: anchor ?? null, ok, reason });
     }
     for (const m of line.matchAll(/`((?:\.?[A-Za-z0-9_-]+\/)+[A-Za-z0-9_.*<>{}-]*)`/g)) {

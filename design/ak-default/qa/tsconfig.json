@@ -3,5 +3,5 @@
     "strict": true, "noEmit": true, "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true, "skipLibCheck": true, "types": ["node"]
   },
-  "files": ["../source/build.ts", "qa.ts", "run.ts", "negative.test.ts", "behaviour.test.ts", "../exports/expo/theme.ts", "../exports/locale/format.ts"]
+  "files": ["../source/build.ts", "qa.ts", "run.ts", "show.ts", "look.ts", "card-page.ts", "gate-parts.ts", "gate-fonts.ts", "gate-release.ts", "negative.test.ts", "behaviour.test.ts", "../exports/expo/theme.ts", "../exports/locale/format.ts"]
 }

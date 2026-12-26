@@ -8,7 +8,7 @@ Version {{VERSION}}. Words used in the interface, in both languages, so the same
 2. Destructive confirmations name the object and the consequence with numbers; the safe action has initial focus. Never "Are you sure?".
 3. Errors say what happened, whether data or money moved, and what to do next.
 4. Counts use `Intl.PluralRules`: Arabic has six plural forms (طلب واحد، طلبان، 3 طلبات، 11 طلبًا…); never "2 طلب".
-5. One term per concept; use the table below. A new term is added here before it ships.
+5. One term per concept; use the table below. A new term is added here before it ships. "Alone" in the last column: the word is wrong only as the whole label, so "Create account" and "Reset password" are right.
 6. Arabic product buttons use the verbal noun (إرسال، حفظ، دفع 24,300.00 ¤ الآن). The imperative is allowed only in Web marketing CTAs (اشترك) and in suggestions written in the user's own voice (قارن الخطتين).
 7. No real brands, apps or payment networks in samples: "Bank card", "Messaging app". `source/build.ts` fails the build on the banned terms in this file.
 
@@ -25,8 +25,8 @@ Version {{VERSION}}. Words used in the interface, in both languages, so the same
 | Retry an action that failed | Try again | إعادة المحاولة | Retry now, Retry |
 | Reload data that failed to load | Reload | إعادة التحميل | Refresh (for errors) |
 | Pull or button that fetches new data | Refresh | تحديث | Reload |
-| Remove every filter | Clear filters | مسح عوامل التصفية | Reset, Remove all |
-| Start a new request (Admin) | New request | طلب جديد | Add request, Create |
+| Remove every filter | Clear filters | مسح عوامل التصفية | Reset (alone or for filters), Remove all |
+| Start a new request (Admin) | New request | طلب جديد | Add request, Create (alone or for a request) |
 | First-use action on an empty list | Add a request | إضافة طلب | New request |
 | Cancel a request | Cancel request | إلغاء الطلب | Delete request |
 | Start a session | Sign in | تسجيل الدخول | Log in, Login |

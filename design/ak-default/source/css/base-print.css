@@ -1,0 +1,3 @@
+/* 1.0.0 content pass (TemplateDocument): generic print rules. Navigation, app chrome and page actions are not printed; tables, callouts and
+   summaries do not split across pages; headings stay with what follows; scroll regions print in full. */
+@media print { .ak-sidebar, .ak-topnav, .ak-tabbar, .ak-fab, .ak-toast-region, .ak-pagehead__actions, .ak-shell__menu, .ak-breadcrumbs { display: none; } .ak-shell { border: 0; } .ak-table-wrap { overflow: visible; } .ak-table tr, .ak-alert, .ak-summary, .ak-dl { break-inside: avoid; } .ak-shell :is(h1, h2, h3) { break-after: avoid; } } /* content round 2: breadcrumbs hidden in print (DDC-11); headings scoped to the shell, not the host page (DTC-14) */

@@ -150,8 +150,8 @@ WCAG 2.x ratio (✓ = meets the requirement for that mode) and APCA Lc (advisory
 | `color-border-focus` | `color-bg-overlay` | UI ≥ 3 | 6.73 ✓ / Lc 81.7 | 8.36 ✓ / Lc -64.1 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
 | `color-border-selected` | `color-bg-overlay` | UI ≥ 3 | 6.73 ✓ / Lc 81.7 | 7.05 ✓ / Lc -55.5 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
 | `color-focus-ring` | `color-focus-ring-inner` | UI ≥ 3 | 6.73 ✓ / Lc 81.7 | 9.54 ✓ / Lc -65.7 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-signature-text` | `color-bg-surface` | large ≥ 3 (HC ≥ 4.5) | 5.94 ✓ / Lc 78.6 | 11.77 ✓ / Lc -77.5 | 11.57 ✓ / Lc 95.5 | 15.96 ✓ / Lc -94.4 |
-| `color-signature-text` | `color-bg-canvas` | large ≥ 3 (HC ≥ 4.5) | 5.68 ✓ / Lc 75.6 | 12.40 ✓ / Lc -78 | 11.57 ✓ / Lc 95.5 | 15.96 ✓ / Lc -94.4 |
+| `color-signature-text` | `color-bg-surface` | large ≥ 3 (HC ≥ 7) | 5.94 ✓ / Lc 78.6 | 11.77 ✓ / Lc -77.5 | 11.57 ✓ / Lc 95.5 | 15.96 ✓ / Lc -94.4 |
+| `color-signature-text` | `color-bg-canvas` | large ≥ 3 (HC ≥ 7) | 5.68 ✓ / Lc 75.6 | 12.40 ✓ / Lc -78 | 11.57 ✓ / Lc 95.5 | 15.96 ✓ / Lc -94.4 |
 | `color-signature-on-fill` | `color-signature-fill` | text ≥ 4.5 (HC ≥ 7) | 8.36 ✓ / Lc 62.8 | 10.15 ✓ / Lc 67.9 | 8.36 ✓ / Lc 62.8 | 10.15 ✓ / Lc 67.9 |
 | `color-text-primary` | `color-highlight` | text ≥ 4.5 (HC ≥ 7) | 13.39 ✓ / Lc 88.8 | 10.34 ✓ / Lc -87.7 | 12.38 ✓ / Lc 84.1 | 10.34 ✓ / Lc -87.7 |
 | `color-text-primary` | `color-selection` | text ≥ 4.5 (HC ≥ 7) | 11.71 ✓ / Lc 80.8 | 8.67 ✓ / Lc -84.1 | 13.00 ✓ / Lc 87 | 11.50 ✓ / Lc -89.4 |

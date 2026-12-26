@@ -1,0 +1,38 @@
+/* ═════════════ Batch 6 — APP patterns (Expo / React Native reference) ═════════════ */
+
+/* ── Scaffold with safe areas ── */
+.ak-scaffold { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-block-size: 100%; background: var(--color-bg-canvas); color: var(--color-text-primary);
+  padding-block-start: env(safe-area-inset-top); position: relative; overflow: hidden;
+  padding-left: env(safe-area-inset-left); /* ak-lint: physical safe-area insets are physical screen edges; inline-start is the right edge in RTL (D-10 round-3 review fixes, DT3-01) */
+  padding-right: env(safe-area-inset-right); /* ak-lint: physical safe-area insets are physical screen edges (D-10 round-3 review fixes, DT3-01) */ }
+.ak-scaffold__body { overflow: auto; padding: var(--space-inset-md); display: grid; gap: var(--space-stack-md); align-content: start; }
+.ak-scaffold__status { display: flex; justify-content: space-between; padding: var(--space-8) var(--space-inset-md) 0; color: var(--color-text-primary); font-family: var(--font-text); font-variant-numeric: tabular-nums; }
+
+/* ── Large title header ── */
+.ak-apphead { display: grid; gap: var(--space-4); padding: var(--space-8) var(--space-inset-md) var(--space-inset-sm); background: var(--color-bg-canvas); }
+.ak-apphead__bar { display: flex; align-items: center; justify-content: space-between; min-block-size: var(--size-target-touch); }
+.ak-apphead__bar > :first-child { margin-inline-start: calc(var(--space-8) * -1); }
+.ak-apphead__title { margin: 0; }
+.ak-apphead[data-collapsed] { border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-apphead[data-collapsed] .ak-apphead__bar { justify-content: center; position: relative; }
+.ak-apphead[data-collapsed] .ak-apphead__bar > :first-child { position: absolute; inset-inline-start: 0; }
+
+/* ── Bottom tab bar ── */
+.ak-tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-block-size: var(--size-tabbar); padding-block-end: env(safe-area-inset-bottom);
+  background: var(--color-bg-surface); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-tabbar__item { all: unset; position: relative; display: grid; justify-items: center; align-content: center; gap: var(--space-2); min-block-size: max(var(--size-target-touch), var(--ak-hit, 0px)); color: var(--color-text-secondary); font-family: var(--font-text); font-size: var(--font-size-caption); cursor: pointer; }
+.ak-tabbar__item > .ak-icon { --density-icon-size: var(--size-icon-lg); }
+.ak-tabbar__item[aria-current="page"] { color: var(--color-action-primary-bg); font-weight: var(--font-weight-semibold); }
+.ak-tabbar__item[aria-current="page"] > .ak-icon { stroke-width: var(--border-width-control); }
+.ak-tabbar__item:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); border-radius: var(--radius-control); }
+.ak-tabbar__item > .ak-badge { position: absolute; inset-block-start: var(--space-4); inset-inline-start: calc(50% + var(--space-4)); box-shadow: 0 0 0 var(--border-width-strong) var(--color-bg-surface); }
+.ak-tabbar__item > .ak-badge:not([data-tone]) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle), 0 0 0 var(--border-width-strong) var(--color-bg-surface); } /* D-10 round-3 review fixes (DD3-07): the badge is cut out of the icon it overlaps */
+
+/* ── FAB ── */
+.ak-fab { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-inline-sm); min-inline-size: var(--size-fab); block-size: var(--size-fab); padding-inline: var(--space-inset-md);
+  border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-text-on-accent); box-shadow: var(--elevation-overlay); font-family: var(--font-text); font-size: var(--density-text-body); font-weight: var(--font-weight-semibold); cursor: pointer; }
+.ak-fab:is(:hover, [data-ak-state="hover"]) { background: var(--color-action-primary-bg-hover); }
+.ak-fab:is(:active, [data-ak-state="active"]) { background: var(--color-action-primary-bg-active); transform: scale(0.97); }
+.ak-fab[data-icon-only] { padding: 0; inline-size: var(--size-fab); }
+.ak-fabdock { position: absolute; inset-inline-end: var(--space-inset-md); inset-block-end: calc(var(--size-tabbar) + var(--space-inset-md)); }
+

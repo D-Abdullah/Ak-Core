@@ -1,0 +1,24 @@
+/* Admin list below 400 px (audit 2 leftover): tighter cells and caption-size ids so the status column starts visible */
+@media (max-width: {bp-xs-down}) { .ak-shell--admin .ak-table :is(th, td) { padding-inline: var(--space-8); } .ak-shell--admin .ak-table .ak-id { font-size: var(--font-size-caption); } }
+/* Long ids may wrap at hyphens on narrow screens instead of overflowing (QA runner, reflow at 320 px with fallback fonts) */
+@media (max-width: {bp-sm-down}) { p .ak-id, li .ak-id, dd .ak-id, h1 .ak-id, h2 .ak-id, h3 .ak-id, .ak-dialog__body .ak-id, .ak-alert__body .ak-id { display: inline-block; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; } } /* round 5, D-33: the id moves to its own line first and breaks only if it is still too wide */
+/* Divider (0.14.0): decorative by default (<hr> is a separator for AT; use aria-hidden on purely visual rules) */
+.ak-divider { border: 0; border-block-start: var(--border-width-hairline) solid var(--color-border-default); margin: var(--space-stack-md) 0; }
+.ak-divider[data-ak-variant="strong"] { border-block-start-color: var(--color-border-strong); }
+.ak-divider[data-ak-variant="inset"] { margin-inline-start: calc(var(--size-icon-md) + var(--space-inline-sm)); }
+.ak-divider--vertical { display: inline-block; align-self: stretch; inline-size: 0; min-block-size: var(--size-icon-md); margin: 0 var(--space-inline-sm); border-block-start: 0; border-inline-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-divider-label { display: flex; align-items: center; gap: var(--space-inline-sm); color: var(--color-text-muted); }
+.ak-divider-label::before, .ak-divider-label::after { content: ""; flex: 1; border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-spinner[data-size="lg"] { --density-icon-size: var(--size-icon-lg); }
+.ak-loading { display: inline-flex; align-items: center; gap: var(--space-inline-sm); color: var(--color-text-secondary); }
+/* Round 5 (runner, WCAG 2.5.8): links and group toggles inside tables reach the 24 px pointer target */
+.ak-table td > a, .ak-table td .ak-grid__name > a, .ak-table th > a { display: inline-flex; align-items: center; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); } /* 1.0.1: both ways, and the touch target where one applies */
+.ak-grid__group button { min-block-size: var(--size-target-pointer); }
+/* Round 5 (runner): the visually hidden file input shows its focus on the drop zone */
+.ak-dropzone:has(input:focus-visible) { box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
+@media (forced-colors: active) { .ak-dropzone:has(input:focus-visible) { outline: var(--border-width-focus) solid Highlight; outline-offset: var(--focus-ring-offset); } }
+/* Round 5 (runner): action sheet groups clip overflow, so in forced colors the ring is drawn inside the item */
+@media (forced-colors: active) { .ak-actionsheet__item:focus-visible { outline-offset: calc(var(--border-width-focus) * -2) !important; } }
+/* Round 6 */
+.ak-nowrap { white-space: nowrap; }
+@media (max-width: {bp-xs-down}) { .ak-dialog__header > h2 { font-size: var(--type-heading-sm-size); } .ak-nowrap { white-space: normal; } }

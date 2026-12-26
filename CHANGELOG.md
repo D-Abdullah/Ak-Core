@@ -7,6 +7,10 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 
 ### Added
 
+- Wave scripts in `tooling/waves/`: they check the task graph, the files that a task may change, and that tests really ran.
+- `tooling/validators/check-language.mjs`: English in the repository, Arabic only as product content.
+- Design system QA: `npm run show` (all cards, also on a phone in the same network), `npm run look` (picture sheets), and the
+  browser gate in parallel parts with a strict merge and stricter checks.
 - Guarded agent setup: project hooks (`.claude/hooks/`, with tests), project settings, `/ak` entry stub, pinned Playwright MCP
   (`.mcp.json`), canonical global Claude Code and Codex configuration under `tooling/claude/` and `tooling/codex/` with an
   idempotent, backup-first installer (`tooling/install-agent-setup.sh`).
@@ -45,13 +49,15 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
   labelled forecast. The plan reports that the forecast cannot meet the 22–26-week window; the window is amended, with the
   committed duration, by one change request at checkpoint CP-5.
   Sections 1 to 11 keep their numbers and every task table of 2.0.0.
-- `AK-Core-Master-Implementation-Plan.md` 3.0.1 (change request CR-030, in force when the owner merges it): AK Default 2.0
-  moves from a parallel track into phase A as phase A4, phase B starts after it, AK Default 1.0.1 ships with zero open
+- `AK-Core-Master-Implementation-Plan.md` 3.0.1 (change request CR-030, merged): AK Default 2.0
+  moves from a parallel track into phase A as phase A4, phase B starts after it (replaced by CR-039 and CR-046), AK Default 1.0.1 ships with zero open
   findings, and nine findings of the Codex review of 3.0.0 are corrected.
 - `daily-report` skill: a crashed clean-up no longer locks the worklog for ever, and `pnpm test; rc=$?` no longer counts as a passed
   gate. The setup tests stop when no temporary folder can be made and never touch an inherited repository (PRB-SD-201, -203, -204, -207).
-- Change request CR-029 drafted (`PROPOSED`, waits for the owner): specification under `docs/spec/`, `AK-CORE.md` split by
-  Part, at most nine root folders. No file has moved.
+- Change request CR-029 (merged with pull request 25): specification under `docs/spec/`, `AK-CORE.md` split by Part, at most
+  nine root folders. 52 files moved; old and new places: `docs/change-requests/CR-029-move-map.tsv`.
+- Change request CR-046 (plan 3.0.5): AK Default 2.0 now, ten light working rules, nine first skills, `docs/STRUCTURE.md`,
+  `.scratch/` for temporary work, one live state file `ai/HANDOFF.md`.
 
 ### Removed
 
