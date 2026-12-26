@@ -1481,4 +1481,125 @@ for (const lang of ['en', 'ar']) {
     await p.close(); }
 }
 
+// ── A changed price with large text on a narrow phone: the old and the new amount wrap, and no digit passes the box. The page cuts what does, so nobody could scroll to it
+for (const dir of ['ltr', 'rtl']) for (const [width, size] of [[320, 100], [320, 200], [390, 200]]) {
+  const amounts = [['SAR 450.00', 'SAR 480.00'], ['SAR 1,250,000.00', 'SAR 1,380,000.00']];
+  const html = amounts.map(([old, now]) => `<section class="ak-breakdown body-sm"><ul class="ak-breakdown__lines"><li class="ak-breakdown__line" data-kind="changed"><span>Standard plan</span><span class="ak-breakdown__amount"><del><bdi>${old}</bdi></del> <bdi>${now}</bdi></span></li></ul><p class="ak-breakdown__total heading-sm"><span>Total</span><span class="ak-breakdown__amount"><bdi>${now}</bdi></span></p></section>`).join('');
+  const p = await page('ak-default.css', `<div class="ak-shell ak-home" dir="${dir}">${html}</div>`, 'data-theme="light" data-ak-platform="web"', {}, width);
+  await p.addStyleTag({ content: `html { font-size: ${size}%; }` });
+  const got = await p.evaluate(() => [...document.querySelectorAll('.ak-breakdown bdi')].map((e) => {
+    const box = e.closest('.ak-breakdown')!.getBoundingClientRect(), words = document.createRange(); words.selectNodeContents(e);
+    const rects = [...words.getClientRects()];
+    return { text: e.textContent, inside: rects.every((r) => r.left >= box.left - 0.5 && r.right <= box.right + 0.5), lines: new Set(rects.map((r) => Math.round(r.top))).size };
+  }));
+  check('PRICE', `${dir}, ${width} px, ${size}% text: every amount of a price breakdown stays inside its box`, got.length === 6 && got.every((a: any) => a.inside), got.filter((a: any) => !a.inside));
+  if (size === 100) check('PRICE', `${dir}, ${width} px, usual text: no amount is broken`, got.every((a: any) => a.lines === 1), got.filter((a: any) => a.lines !== 1));
+  await p.close();
+}
+
+// the styles that a card gets, for the card files, which name none
+const cardPage = async (card: string, width: number, height: number) => {
+  const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+  await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`);
+  await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  return p;
+};
+
+// ── The notification panel beside a bell with little room below: it flips or takes the middle, and is never cut down to its header
+for (const lang of ['en', 'ar']) for (const [height, top] of [[900, 840], [900, 700], [900, 450], [560, 260]]) {
+  const p = await cardPage('NotificationCentre', 1280, height);
+  const got = await p.evaluate(([lang, top]: [string, number]) => {
+    const root = [...document.querySelectorAll('[data-ak-variant="bell"]')].find((e) => e.closest('[lang]')!.getAttribute('lang') === lang)!;
+    const bell = root.querySelector<HTMLButtonElement>('.ak-bell')!, panel = root.querySelector<HTMLElement>('.ak-notices')!;
+    Object.assign(bell.style, { position: 'fixed', insetInlineEnd: '40px', top: `${top}px` });
+    bell.click();
+    const r = panel.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, shows: panel.clientHeight, holds: panel.scrollHeight };
+  }, [lang, top] as [string, number]);
+  check('BELL', `${lang}, 1280 × ${height}, bell at ${top} px: the panel is on the screen, with all of its list or at least 300 px of it`, got.holds > 300 && got.shows >= Math.min(got.holds - 1, 300) && got.top >= 0 && got.bottom <= height, got);
+  await p.close();
+}
+
+// ── The 2× zoom of the viewer on a phone: twice the fitted width, and both edges can be scrolled to
+for (const lang of ['en', 'ar']) for (const width of [320, 390]) {
+  const p = await cardPage('MediaViewer', width, 800);
+  const got = await p.evaluate((lang: string) => {
+    const dialog = [...document.querySelectorAll<HTMLDialogElement>('dialog[data-ak-component="MediaViewer"]:not([open])')].find((d) => d.closest('[lang]')!.getAttribute('lang') === lang)!;
+    dialog.showModal();
+    const stage = dialog.querySelector('.ak-viewer__stage')!, media = dialog.querySelector('.ak-viewer__slide:not([hidden]) .ak-viewer__media')!;
+    const fitted = media.getBoundingClientRect().width;
+    dialog.setAttribute('data-zoom', '2');
+    const zoomed = media.getBoundingClientRect().width, area = stage.getBoundingClientRect();
+    stage.scrollLeft = -1e6; const left = media.getBoundingClientRect().left - area.left;
+    stage.scrollLeft = 1e6; const right = media.getBoundingClientRect().right - area.right;
+    return { fitted, zoomed, left, right };
+  }, lang);
+  check('VIEWER', `${lang}, ${width} px: zoomed, the picture is twice as wide`, got.fitted > 100 && Math.abs(got.zoomed - 2 * got.fitted) <= 2, got);
+  check('VIEWER', `${lang}, ${width} px: zoomed, both edges of the picture can be scrolled to`, got.left >= -0.5 && got.right <= 0.5, got);
+  await p.close();
+}
+
+// ── Contents: aria-current="false" and an empty value say "not this one"
+{
+  const p = await page('ak-default.css', ['false', '', 'location', 'true', null].map((v) => `<nav class="ak-toc"><ol><li><a href="#s"${v === null ? '' : ` aria-current="${v}"`}>Section</a></li></ol></nav>`).join(''));
+  const got = await p.evaluate(() => [...document.querySelectorAll('.ak-toc a')].map((a) => getComputedStyle(a).fontWeight));
+  check('TOC', 'only location and true are marked as current', got.join() === '400,400,600,600,400', got);
+  await p.close();
+}
+
+// ── Card rail on paper: the script's buttons are not printed, with and without the grid variant
+for (const variant of ['scroll', 'grid']) {
+  const p = await page('ak-default.css', `<section class="ak-rail" data-ready data-ak-variant="${variant}"><div class="ak-rail__controls"><button>Next</button></div><ul class="ak-rail__track"><li>Card</li></ul></section>`, '', { media: 'print' }, 600);
+  const got = await p.evaluate(() => [getComputedStyle(document.querySelector('.ak-rail__controls')!).display, document.querySelector('li')!.checkVisibility()]);
+  check('RAIL', `${variant}: in print the controls are gone and the cards stay`, got[0] === 'none' && got[1] === true, got);
+  await p.close();
+}
+
+// ── Floor plan: no label and no chip lies on a line of the drawing where the plan is small
+for (const card of ['Hero', 'TemplateWebHome']) for (const width of [320, 390, 768]) {
+  const p = await cardPage(card, width, 800);
+  await p.evaluate(() => document.fonts.ready);
+  const got = await p.evaluate(() => [...document.querySelectorAll('.ak-floor')].filter((f) => f.checkVisibility()).flatMap((floor) => {
+    const svg = floor.querySelector('svg')!, use = svg.querySelector('use');
+    const drawn = use ? document.querySelector(use.getAttribute('href')!)! : svg;
+    const points: [number, number][] = [];
+    for (const shape of drawn.querySelectorAll<SVGGeometryElement>('path, rect, circle')) {
+      if (shape.classList.contains('ak-floor__measure')) continue;
+      const to = (use ? svg : shape).getScreenCTM()!;
+      for (let at = 0; at <= shape.getTotalLength(); at++) { const q = shape.getPointAtLength(at).matrixTransform(to); points.push([q.x, q.y]); }
+    }
+    return [...floor.querySelectorAll('.ak-floor__label, .ak-floor__flag')].filter((l) => l.checkVisibility()).map((label) => {
+      // as wide as the words and as high as the line: the room's box runs from wall to wall, and a font's own height is more than its letters take
+      const text = label.querySelector('bdi'), words = document.createRange(); words.selectNodeContents(text ?? label);
+      const line = label.getBoundingClientRect(), across = (text ? words : label).getBoundingClientRect();
+      const r = { left: across.left, right: across.right, top: line.top, bottom: line.bottom };
+      return { lang: label.closest('[lang]')!.getAttribute('lang'), label: label.textContent!.trim(), points: points.length, on: points.filter(([x, y]) => x > r.left + 0.5 && x < r.right - 0.5 && y > r.top + 0.5 && y < r.bottom - 0.5).length };
+    });
+  }));
+  check('PLAN', `${card}, ${width} px, both languages: every label of the floor plan stands free`, got.length >= 6 && got.every((l: any) => l.points > 1000 && !l.on), got.filter((l: any) => l.on));
+  await p.close();
+}
+
+// ── Table as cards: the fill and the frame belong to the row, so no cell may paint over the sides of the frame
+for (const kind of ['ak-table', 'ak-table ak-grid']) for (const dir of ['ltr', 'rtl']) {
+  const row = (attrs: string) => `<tr role="row"${attrs}><th scope="row" role="rowheader">REQ-1</th><td role="cell" data-label="Total">12.00</td></tr>`;
+  const p = await page('ak-default.css', `<div dir="${dir}" class="ak-table-wrap" data-stack><table class="${kind}" role="table"><tbody role="rowgroup">${row(' data-selected')}${row(' aria-selected="true"')}${row('')}</tbody></table></div>`, 'data-theme="light"', {}, 390);
+  const read3 = () => p.evaluate(() => [...document.querySelectorAll('tbody tr')].map((tr) => ({ frame: getComputedStyle(tr).boxShadow, fill: getComputedStyle(tr).backgroundColor, cells: [...tr.children].map((c) => getComputedStyle(c).backgroundColor) })));
+  const got = await read3();
+  await p.hover('tbody tr:last-child td');
+  const hovered = (await read3())[2];
+  const clear = (c: string) => c === 'rgba(0, 0, 0, 0)';
+  check('CARDS', `${kind}, ${dir}, 390 px: a selected card has its frame and no cell covers it`, got.slice(0, 2).every((r: any) => r.frame.includes('inset') && !clear(r.fill) && r.cells.every(clear)), got);
+  check('CARDS', `${kind}, ${dir}, 390 px: a card under the pointer is filled as one surface`, !clear(hovered.fill) && hovered.cells.every(clear), hovered);
+  await p.close();
+}
+
+// ── Preview captions: a translated label reads with its language, at the start of its column; a code word stays left to right
+for (const card of ['NotificationCentre', 'StickyActionBar', 'TabBar', 'TopNav']) {
+  const p = await cardPage(card, 1280, 900);
+  const got = await p.evaluate(() => [...document.querySelectorAll('[lang="ar"] p.pv-label')].map((e) => ({ direction: getComputedStyle(e).direction, mono: /mono/i.test(getComputedStyle(e).fontFamily) })));
+  check('CAPTION', `${card}: the Arabic captions run from the right in the text face`, got.length > 0 && got.every((c: any) => c.direction === 'rtl' && !c.mono), got);
+  await p.close();
+}
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

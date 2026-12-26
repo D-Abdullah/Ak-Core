@@ -15,8 +15,9 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 .ak-viewer__slide > figcaption { color: var(--color-text-secondary); text-align: center; overflow-wrap: anywhere; }
 /* zoomed: the picture is twice as large and the stage scrolls; a finger moves the picture instead of changing it */
 .ak-viewer[data-zoom="2"] .ak-viewer__stage { touch-action: auto; cursor: grab; }
-.ak-viewer[data-zoom="2"] .ak-viewer__slide { justify-content: start; }
-.ak-viewer[data-zoom="2"] .ak-viewer__media { zoom: 2; }
+/* from the start edge: what is wider than the stage can then be scrolled to on both sides */
+.ak-viewer[data-zoom="2"] .ak-viewer__slide { justify-content: start; justify-items: start; }
+.ak-viewer[data-zoom="2"] .ak-viewer__media { inline-size: calc(min(100%, var(--size-dialog-md)) * 2); }
 .ak-viewer__state { display: none; justify-items: center; gap: var(--space-stack-sm); text-align: center; }
 .ak-viewer__state > p { margin: 0; }
 .ak-viewer__slide[data-state="loading"] > .ak-viewer__state[data-for="loading"], .ak-viewer__slide[data-state="error"] > .ak-viewer__state[data-for="error"] { display: grid; }

@@ -10,7 +10,7 @@
 .ak-notices > * { margin: 0; }
 /* as a part of a page it is a surface like any card, not a layer over the page */
 .ak-notices:not([popover]), .ak-notices:not([popover]) .ak-notices__head { background: var(--color-bg-surface); }
-.ak-notices[popover] { inline-size: min(var(--size-side-panel), 100% - var(--space-16)); max-block-size: calc(100% - var(--space-16)); box-shadow: var(--elevation-overlay); scroll-padding-block-start: var(--space-64); }
+.ak-notices[popover] { inline-size: min(var(--size-side-panel), 100% - var(--space-16)); max-block-size: min(calc(var(--size-screen) - var(--space-16)), max(var(--space-160) * 2, 100% - var(--space-16))); box-shadow: var(--elevation-overlay); scroll-padding-block-start: var(--space-64); }
 .ak-notices[popover]:not(:popover-open) { display: none; }
 .ak-notices__head { display: flex; align-items: center; gap: var(--space-inline-xs); padding: var(--space-inset-sm) var(--space-inset-md); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
   position: sticky; inset-block-start: 0; z-index: var(--z-sticky); background: var(--color-bg-overlay); }
@@ -35,8 +35,10 @@
 .ak-notices:has(input[value="unread"]:checked):not(:has([data-unread])) .ak-notices__none { display: block; }
 
 @supports (anchor-name: --a) {
-  @media (min-width: {bp-md}) { .ak-notices[popover] { inline-size: var(--size-side-panel); position-area: block-end span-inline-start; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }
+  @media (min-width: {bp-md}) { .ak-notices[popover] { inline-size: var(--size-side-panel); position-area: block-end span-inline-start; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; } }
 }
+/* Beside the bell the panel is as high as the room there and scrolls, but never lower than a floor that leaves rows below its header. With less
+   room than that it "does not fit", so it flips, or takes the middle of the screen (--ak-screen, overlays-menu.css). */
 /* on a phone, and on a low screen (also 400% zoom), the panel is the whole screen */
 @media (max-width: {bp-md-down}), (max-height: {bp-sm-down}) {
   .ak-notices[popover] { position-area: none; inset: 0; margin: 0; inline-size: 100%; max-inline-size: 100%; block-size: 100%; max-block-size: 100%; border: 0; border-radius: 0; padding-block-end: env(safe-area-inset-bottom); }

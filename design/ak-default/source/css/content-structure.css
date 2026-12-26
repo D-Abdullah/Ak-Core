@@ -50,7 +50,7 @@
 .ak-toc__title { margin: 0; }
 .ak-toc ol { margin: 0; padding: 0; list-style: none; }
 .ak-toc a { display: flex; align-items: center; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); padding-inline-start: var(--space-inset-sm); border-inline-start: var(--border-width-strong) solid transparent; }
-.ak-toc a[aria-current] { border-inline-start-color: var(--color-action-primary-bg); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+.ak-toc a[aria-current]:not([aria-current="false"], [aria-current=""]) { border-inline-start-color: var(--color-action-primary-bg); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 @container ak-article (min-width: {bp-md}) {
   .ak-article__grid { grid-template-columns: calc(var(--space-160) + var(--space-64)) minmax(0, 1fr); }
   .ak-toc { position: sticky; inset-block-start: var(--space-16); } /* follows the reader, without script */

@@ -61,19 +61,28 @@
 }
 
 /* ── Floor: a floor plan drawn with lines. It is a drawing, so it does not turn round in Arabic; only its labels are translated ── */
-.ak-floor { position: relative; padding: var(--space-inset-md); }
+/* The drawing fills the first row of the grid, and what lies on it is placed in that same row: a percentage is then a place on the drawing,
+   at every width and also when the chip stands below it */
+.ak-floor { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; align-self: start; margin: var(--space-inset-md); }
+.ak-floor > * { grid-area: 1 / 1 / 2 / 2; } /* both lines: with an open end, a placed part would take the whole box as its area */
 .ak-floor__drawing { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
 .ak-floor__wall { fill: none; stroke: var(--color-text-primary); stroke-width: var(--space-4); }
 .ak-floor__line { fill: none; stroke: var(--color-border-strong); stroke-width: var(--border-width-default); }
 .ak-floor__fill { fill: var(--color-bg-active); stroke: var(--color-border-strong); stroke-width: var(--border-width-default); }
 .ak-floor__measure { fill: none; stroke: var(--color-signature-text); stroke-width: var(--border-width-strong); }
-.ak-floor__label { position: absolute; color: var(--color-text-secondary); }
-.ak-floor__label--shelves { inset-block-start: 48%; inset-inline-start: 11%; }
-/* The label of the room lies between two walls. On a small sheet it moves towards the inner wall, so it does not cross the outer one */
-.ak-floor__label--room { inset-block-start: 53%; inset-inline-start: clamp(54%, 84% - var(--space-96), 59%); }
-.ak-floor__pin { z-index: var(--z-raised); position: absolute; inset-block-start: 70%; inset-inline-start: 84%; display: grid; place-items: center; inline-size: var(--space-24); block-size: var(--space-24); margin: calc(var(--space-12) * -1); border-radius: var(--radius-full); background: var(--color-signature-fill); color: var(--color-signature-on-fill); font-weight: var(--font-weight-semibold); }
-.ak-floor__flag { position: absolute; inset-block-start: 79%; inset-inline-end: 15%; }
-.ak-floor__size { position: absolute; inset-block-start: 78%; inset-inline-end: 15.5%; padding-inline: var(--space-4); background: var(--color-bg-overlay); color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
+/* each label stands on an empty strip of the plan: the shelves between the racks and the desk, the room between its two rows of chairs */
+.ak-floor .ak-floor__label { position: absolute; translate: 0 -50%; line-height: var(--line-height-tight); white-space: nowrap; color: var(--color-text-secondary); }
+.ak-floor__label > :lang(ar) { line-height: inherit; } /* else the Arabic line of running text makes the label higher than its strip */
+.ak-floor__label--shelves { inset-block-start: 50%; inset-inline-start: 11%; }
+/* a box wider than the room and centred on it, so that it holds the words at every size; the words are what has to stand free */
+.ak-floor__label--room { inset-block-start: 58%; inset-inline: 50% 11%; display: flex; justify-content: center; }
+.ak-floor__pin { z-index: var(--z-raised); position: absolute; inset-block-start: 72.5%; inset-inline-start: 86.5%; display: grid; place-items: center; inline-size: var(--space-24); block-size: var(--space-24); margin: calc(var(--space-12) * -1); border-radius: var(--radius-full); background: var(--color-signature-fill); color: var(--color-signature-on-fill); font-weight: var(--font-weight-semibold); }
+.ak-floor__flag { position: absolute; inset-block-start: 82.5%; inset-inline-end: 12.5%; }
+/* a small plan has no empty place for the chip, so it stands below the drawing */
+@media (max-width: {bp-lg-down}) { .ak-floor__flag { position: static; grid-area: 2 / 1; justify-self: end; } }
+/* on a phone the drawing takes the whole width of the sheet: the room's label needs the space between the walls */
+@media (max-width: {bp-md-down}) { .ak-floor { margin-inline: 0; } .ak-floor__flag { margin-inline-end: var(--space-inset-md); } }
+.ak-floor__size { position: absolute; inset-block-start: 81.5%; inset-inline-end: 13%; padding-inline: var(--space-4); background: var(--color-bg-overlay); color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
 @media (forced-colors: active) { /* fill and stroke keep their token colours by themselves, which vanish on a system background. No ancestor in these selectors: it would not reach a plan that is repeated with <use> */
   .ak-floor__wall, .ak-floor__line, .ak-floor__fill, .ak-floor__measure { stroke: CanvasText; }
   .ak-floor__fill { fill: Canvas; }
