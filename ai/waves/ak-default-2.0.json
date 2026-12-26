@@ -996,7 +996,7 @@
       "effort": "H",
       "check": "Rehearsal in a new temporary folder outside the repository, with its own `git init` and first commit: `ds-qa-round.sh` and `ds-checksums.sh` ask Git for the root, so inside `.scratch/` they would check AK-Core. Copy, build, checks, and a page with \"Pending\", \"Approved\" and one refused domain word",
       "done": "The copy builds, its links work, its own words pass. A fault placed only in the copy fails the rehearsal",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.8",
