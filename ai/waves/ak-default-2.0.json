@@ -911,7 +911,7 @@
       "effort": "M",
       "check": "Tests of the review pack, the adapter and the audit script; three real packs built on the tree, nothing sent; two reviewers",
       "done": "The audit gives the adapter one valid pack for each part, a part names what it leaves out, and one refused part fails the audit",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.4",
