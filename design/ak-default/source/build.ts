@@ -534,7 +534,7 @@ w('exports/icons/sprite.svg', `<svg xmlns="http://www.w3.org/2000/svg" style="di
 // until approved, and a later version says that its own changes still wait for the owner. The label comes from the frozen list of approved names (1.0.1), not from the batch.
 const released = M.VERSION === M.LAST_RELEASE.version;
 lintFails.push(...releaseStatusProblems(M.VERSION, M.RELEASE_STATUS, M.LAST_RELEASE)); // approved or pending, word for word
-{ const record = join(OUT, '..', '..', 'ai', 'prep', 'DECISIONS.md'); // the owner's record is outside this folder: compared where the repository is present
+{ const record = join(OUT, '..', '..', 'ai', 'DECISIONS.md'); // the owner's record is outside this folder: compared where the repository is present
   lintFails.push(...approvalRecordProblems(M.LAST_RELEASE, existsSync(record) ? readFileSync(record, 'utf8') : null), ...approvedListProblems(APPROVED_COMPONENTS, JSON.parse(readFileSync(join(HERE, 'check-released.json'), 'utf8')).components)); }
 const inRelease = (r: { name: string }) => APPROVED_COMPONENTS.includes(r.name);
 const invRows = INVENTORY.map((r) => [r.name, inRelease(r) ? `APPROVED (${M.LAST_RELEASE.version})${released ? '' : `; ${M.VERSION} changes pending owner approval (D-07)`}` : `IMPLEMENTED (${M.VERSION}), pending owner approval (D-07)`, r.platforms, r.aria, r.angular, r.rn]);

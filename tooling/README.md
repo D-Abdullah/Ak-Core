@@ -11,6 +11,7 @@
 | [claude/](claude/README.md) | Canonical Claude Code configuration |
 | [codex/](codex/README.md) | Canonical Codex configuration |
 | [evals/](evals/README.md) | Evaluation set for the way of working |
+| [global-settings/](global-settings/README.md) | Changes to the global settings of the owner, one part at a time, with undo |
 | [lib/](lib/README.md) | Code shared by the setup scripts |
 | [tests/](tests/README.md) | Tests of the setup scripts |
 | [validators/](validators/README.md) | Checks of the repository, the agent setup and the design system |

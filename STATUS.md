@@ -34,8 +34,9 @@ These steps stop no work of the agents. Done on 2026-12-25: 1.0.1 signed and pub
 | Record | Holds |
 |---|---|
 | [ai/HANDOFF.md](ai/HANDOFF.md) | Live state, ten lines per batch |
-| `ai/prep/DECISIONS.md` | Decisions of the owner (PD-nnn) |
-| `ai/prep/CONFLICTS.md`, `BLOCKERS.md`, `PROBLEM-REGISTER.md` | Conflicts, blockers, findings |
+| [ai/DECISIONS.md](ai/DECISIONS.md) | Decisions of the owner (PD-nnn) |
+| [ai/PROBLEM-REGISTER.md](ai/PROBLEM-REGISTER.md) | Findings and problems |
+| `ai/prep/CONFLICTS.md`, `BLOCKERS.md` | Conflicts and blockers of the pre-stage |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in the repository |
 | `docs/spec/AK-Core-Master-Implementation-Plan.md` | The long plan of AK-Core |
 | `docs/research/` | R&D decisions, `PROPOSED` until a change request adopts them |

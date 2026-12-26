@@ -53,7 +53,7 @@ export const PARTS = {
     changes: [{
       kind: 'file',
       to: '.claude/rules/working-rules.md',
-      from: 'ai/waves/global-settings/files/working-rules.md',
+      from: 'tooling/global-settings/files/working-rules.md',
       sha: 'c3827f38bcaf20d25b9b73c77e2210f97f787c78475c709e294385194f2fd94b',
       older: [],
     }],
@@ -63,7 +63,7 @@ export const PARTS = {
     changes: [{
       kind: 'file',
       to: '.claude/rules/agent-models.md',
-      from: 'ai/waves/global-settings/files/agent-models.md',
+      from: 'tooling/global-settings/files/agent-models.md',
       sha: '78fa546adb92f3df24f1081f7dc29d5303b45ab7efbba55467811a432aa24c5d',
       older: [],
     }],
@@ -104,7 +104,7 @@ export const PARTS = {
     }, {
       kind: 'file',
       to: `${HOOKS}/context-meter.mjs`,
-      from: 'ai/waves/global-settings/files/context-meter.mjs',
+      from: 'tooling/global-settings/files/context-meter.mjs',
       sha: '336612bdc3e8f382c3822337580e523ce830202f7072b599621e31dc2748adba',
       older: [],
     }, {
@@ -122,7 +122,7 @@ export const PARTS = {
     changes: [{
       kind: 'file',
       to: `${HOOKS}/owner-notice.mjs`,
-      from: 'ai/waves/global-settings/files/owner-notice.mjs',
+      from: 'tooling/global-settings/files/owner-notice.mjs',
       sha: '0e4ceba82fd5a26d5655e85fc7a3919edaa75bd4563d3fa83db2c70294f111b3',
       older: [],
     }, {

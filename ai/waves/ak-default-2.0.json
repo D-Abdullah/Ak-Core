@@ -181,7 +181,7 @@
         "design/ak-default/source/check-*",
         "design/ak-default/source/copy-exceptions.json",
         "design/ak-default/foundations/",
-        "ai/prep/PROBLEM-REGISTER.md"
+        "ai/PROBLEM-REGISTER.md"
       ],
       "by": ["C"],
       "risk": "N",
@@ -318,7 +318,7 @@
         "design/ak-default/qa/package.json",
         "design/ak-default/source/check-*",
         "design/ak-default/qa/gate-*",
-        "ai/prep/PROBLEM-REGISTER.md"
+        "ai/PROBLEM-REGISTER.md"
       ],
       "by": ["C"],
       "risk": "N",
@@ -853,7 +853,7 @@
       "effort": "M",
       "check": "Links; search for each old path; CSS hash",
       "done": "No old path in active files",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.4",
@@ -1140,7 +1140,7 @@
       "title": "Owner block for the global settings, prepared only (point 19)",
       "needs": ["S1", "S2", "S3", "S4", "S5", "T4.9", "T4.13", "T4.15"],
       "after": [],
-      "owns": ["ai/waves/global-settings/"],
+      "owns": ["tooling/global-settings/"],
       "by": ["C"],
       "risk": "H",
       "effort": "H",

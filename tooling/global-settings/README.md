@@ -4,7 +4,7 @@ Seven small changes to the settings that Claude Code and Codex use in every proj
 
 ## The parts
 
-"Undo" is the same for all: `node ai/waves/global-settings/undo.mjs --part <name> --yes`. The tests named in the last column are in [global-settings.test.mjs](global-settings.test.mjs); every part is also in the full run: apply all, apply again, undo all in three orders, compare every byte and file mode.
+"Undo" is the same for all: `node tooling/global-settings/undo.mjs --part <name> --yes`. The tests named in the last column are in [global-settings.test.mjs](global-settings.test.mjs); every part is also in the full run: apply all, apply again, undo all in three orders, compare every byte and file mode.
 
 | Part | What | Why | Changes exactly | Undo | Tested how |
 |---|---|---|---|---|---|
@@ -21,34 +21,34 @@ Seven small changes to the settings that Claude Code and Codex use in every proj
 They work only in a checkout that has this folder: on the 2.0 branch, or on `main` after pull request B is merged. Run them in a terminal, in the top folder of that checkout. Leave `--yes` out to see first what would change.
 
 ```sh
-node ai/waves/global-settings/apply.mjs --part reply-style --yes
+node tooling/global-settings/apply.mjs --part reply-style --yes
 ```
 
 ```sh
-node ai/waves/global-settings/apply.mjs --part language --yes
+node tooling/global-settings/apply.mjs --part language --yes
 ```
 
 ```sh
-node ai/waves/global-settings/apply.mjs --part working-rules --yes
+node tooling/global-settings/apply.mjs --part working-rules --yes
 ```
 
 ```sh
-node ai/waves/global-settings/apply.mjs --part agent-models --yes
+node tooling/global-settings/apply.mjs --part agent-models --yes
 ```
 
 ```sh
-node ai/waves/global-settings/apply.mjs --part updated-copies --yes
+node tooling/global-settings/apply.mjs --part updated-copies --yes
 ```
 
 ```sh
-node ai/waves/global-settings/apply.mjs --part context-meter --yes
+node tooling/global-settings/apply.mjs --part context-meter --yes
 ```
 
 ```sh
-node ai/waves/global-settings/apply.mjs --part owner-notice --yes
+node tooling/global-settings/apply.mjs --part owner-notice --yes
 ```
 
-To try a part on an empty folder instead of your home, add `--home <folder>`. The tests: `node --test ai/waves/global-settings/global-settings.test.mjs`.
+To try a part on an empty folder instead of your home, add `--home <folder>`. The tests: `node --test tooling/global-settings/global-settings.test.mjs`.
 
 ## What the scripts promise
 

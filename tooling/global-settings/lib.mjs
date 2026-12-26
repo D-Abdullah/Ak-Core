@@ -11,7 +11,7 @@ import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { PARTS } from './parts.mjs';
 
-export const REPO = path.resolve(import.meta.dirname, '../../..');
+export const REPO = path.resolve(import.meta.dirname, '../..');
 export const BACKUPS = '.config/ak-global-settings/backups';
 const STORE = path.dirname(BACKUPS);
 const STATE = `${STORE}/state.json`;

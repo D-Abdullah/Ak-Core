@@ -33,10 +33,10 @@ Nothing here is deleted without a yes. Nothing waits for it either.
 
 ## Old to new
 
-Filled by T4.3 in the commit of each move.
+Filled by T4.3 in the commit of each move. Records of the past keep the old path: `ai/prep/`, `docs/research/`, `docs/handoffs/` and decided change requests. The long plan in `docs/spec/` and the start hook are changed through a change request and the owner patch.
 
 | Old path | New path |
 |---|---|
-| `ai/prep/DECISIONS.md` | `ai/DECISIONS.md` (planned) |
-| `ai/prep/PROBLEM-REGISTER.md` | `ai/PROBLEM-REGISTER.md` (planned) |
-| `ai/waves/global-settings/` | `tooling/global-settings/` (planned) |
+| `ai/prep/DECISIONS.md` | `ai/DECISIONS.md` |
+| `ai/prep/PROBLEM-REGISTER.md` | `ai/PROBLEM-REGISTER.md` |
+| `ai/waves/global-settings/` | `tooling/global-settings/` |
