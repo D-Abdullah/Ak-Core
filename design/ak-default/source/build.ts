@@ -354,6 +354,7 @@ w('components/bundle.css', `/* AK Default ${M.VERSION} — design-system preview
 
 // previews: source/previews/<Name>.html.tpl → components/<Name>/preview.html
 const ICON_FAILS: string[] = [];
+const LEFT: string[] = []; // a placeholder that nothing filled would be shown to people as it stands
 const ic = (n: string) => { if (!I.ICONS[n]) { ICON_FAILS.push(`unknown icon: ${n}`); return ''; } return I.svg(n); };
 const illus = (n: string, label?: string) => { const svg = illustration(n, label); if (!svg) ICON_FAILS.push(`unknown illustration: ${n}`); return svg ?? ''; };
 lintFails.push(...illustrationProblems(readFileSync(join(HERE, 'previews', 'Illustrations.html.tpl'), 'utf8')));
@@ -370,7 +371,7 @@ const fill = (src: string, comp: string, key: string, lang: 'ar' | 'en') => src
   .replace(/\{\{illustration:([a-z-]+)(?:\|([^{}|]+))?\}\}/g, (_, n, label) => illus(n, label))
   .replace(/\{\{id:([a-z0-9]+)\}\}/g, (_, x) => `${comp.toLowerCase()}-${key}-${x}`)
   .replace(/\{\{icongrid\}\}/g, () => iconGrid(lang))
-  .replace(/\{\{localetable\}\}/g, () => localeTable())
+  .replace(/\{\{localetable\}\}/g, () => localeTable(lang))
 
   .replace(/\{\{mode\}\}/g, key);
 
@@ -437,10 +438,10 @@ function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
 // 1.0.0 content pass (CONFLICT-PREP-023): money shows the sample placeholder currency only (XXX), the time zone is UTC; no market's currency or zone
 const LOCALES: string[] = ['ar-EG', 'ar-SA', 'ar-AE', 'en-US', 'en-GB'];
 const SAMPLE = new Date(Date.UTC(2027, 2, 14, 20, 0));
-function localeRows() {
+function localeRows(ui: 'ar' | 'en' = 'en') {
   return LOCALES.map((l) => {
     const tag = l.startsWith('ar') ? `${l}-u-nu-latn` : l; const L: any = new Intl.Locale(l); const wi = L.getWeekInfo?.() ?? L.weekInfo;
-    const wd = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 2, 7 + (wi.firstDay % 7))));
+    const wd = new Intl.DateTimeFormat(ui, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 2, 7 + (wi.firstDay % 7))));
     const tz = 'UTC';
     return { l, tag, week: wd, date: new Intl.DateTimeFormat(tag, { dateStyle: 'medium', calendar: 'gregory', timeZone: tz }).format(SAMPLE), short: new Intl.DateTimeFormat(tag, { dateStyle: 'short', calendar: 'gregory', timeZone: tz }).format(SAMPLE),
       time: new Intl.DateTimeFormat(tag, { timeStyle: 'short', timeZone: tz }).format(SAMPLE), num: new Intl.NumberFormat(tag).format(1234567.89),
@@ -448,7 +449,7 @@ function localeRows() {
       hijri: new Intl.DateTimeFormat(`${l}-u-ca-islamic-umalqura${l.startsWith('ar') ? '-nu-latn' : ''}`, { dateStyle: 'medium', timeZone: tz }).format(SAMPLE) };
   });
 }
-const localeTable = () => `<div class="ak-table-wrap" tabindex="0" role="region" aria-label="Intl output per locale"><table class="ak-table caption"><caption class="heading-sm">Intl output for 14 March 2027, 8:00 PM UTC</caption><thead><tr><th scope="col">Locale</th><th scope="col">Week starts</th><th scope="col">Date (medium)</th><th scope="col">Date (short)</th><th scope="col">Time</th><th scope="col" data-numeric>Number</th><th scope="col" data-numeric>Money (sample currency XXX)</th><th scope="col">Hijri (Umm al-Qura)</th></tr></thead><tbody>${localeRows().map((r) => `<tr><th scope="row"><span class="ak-id">${r.l}</span></th><td>${r.week}</td><td><bdi lang="${r.l}">${r.date}</bdi></td><td><bdi lang="${r.l}">${r.short}</bdi></td><td><bdi lang="${r.l}">${r.time}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.num}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.money}</bdi></td><td><bdi lang="${r.l}">${r.hijri}</bdi></td></tr>`).join('')}</tbody></table></div>`;
+const localeTable = (lang: 'ar' | 'en') => { const t = (ar: string, en: string) => (lang === 'ar' ? ar : en); return `<div class="ak-table-wrap" tabindex="0" role="region" aria-label="${t('نتائج Intl لكل لغة ومنطقة', 'Intl output per locale')}"><table class="ak-table caption"><caption class="heading-sm">${t('كيف يظهر 14 مارس 2027، الساعة 8:00 م بالتوقيت العالمي', 'Intl output for 14 March 2027, 8:00 PM UTC')}</caption><thead><tr><th scope="col">${t('اللغة والمنطقة', 'Locale')}</th><th scope="col">${t('بداية الأسبوع', 'Week starts')}</th><th scope="col">${t('التاريخ (متوسط)', 'Date (medium)')}</th><th scope="col">${t('التاريخ (قصير)', 'Date (short)')}</th><th scope="col">${t('الوقت', 'Time')}</th><th scope="col" data-numeric>${t('الرقم', 'Number')}</th><th scope="col" data-numeric>${t('المبلغ (عملة تجريبية XXX)', 'Money (sample currency XXX)')}</th><th scope="col">${t('الهجري (أم القرى)', 'Hijri (Umm al-Qura)')}</th></tr></thead><tbody>${localeRows(lang).map((r) => `<tr><th scope="row"><span class="ak-id">${r.l}</span></th><td>${r.week}</td><td><bdi lang="${r.l}">${r.date}</bdi></td><td><bdi lang="${r.l}">${r.short}</bdi></td><td><bdi lang="${r.l}">${r.time}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.num}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.money}</bdi></td><td><bdi lang="${r.l}">${r.hijri}</bdi></td></tr>`).join('')}</tbody></table></div>` };
 const PREVIEWS: string[] = [];
 for (const comp of TEMPLATES) {
   const f = `${comp}.html.tpl`; PREVIEWS.push(comp);
@@ -466,9 +467,10 @@ ${fill(panel, comp, 'ar', 'ar').trim()}
 ${fill(panel, comp, 'en', 'en').trim()}
 </section>
 </div>${modes ? `\n<div class="pv-modes">\n${M.MODES.map((m) => `<div class="pv-mode" data-theme="${m}" dir="ltr" lang="en"><span class="pv-label">${m}</span>\n${fill(modes, comp, m, 'en').trim()}\n</div>`).join('\n')}\n</div>` : ''}`;
+  LEFT.push(...[...new Set(body.match(/\{\{.{0,60}|.{0,60}\}\}/g) ?? [])].map((x) => `${f}: placeholder not filled (a text in {{t:…}} may hold no brace): ${x}`));
   w(`components/${comp}/preview.html`, `${marker}\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${comp} — AK Default ${M.VERSION}</title>\n</head>\n<body class="pv">\n${body}\n${tail}\n</body>\n</html>\n`);
 }
-lintFails.push(...ICON_FAILS);
+lintFails.push(...ICON_FAILS, ...LEFT);
 // every class used in a preview must be defined somewhere (component, preview or type CSS)
 { const css = `${COMP_CSS}\n${PV_CSS}\n${BASE}\n${typeClasses.join('\n')}`;
   const defined = new Set([...css.matchAll(/\.([a-z][a-z0-9_-]*)/g)].map((m) => m[1]));

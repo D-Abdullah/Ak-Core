@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chartCases } from './charts-cases.ts';
+import { contentCases } from './content-cases.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const at = process.argv.indexOf('--tree');
@@ -626,6 +627,7 @@ for (const lang of ['en', 'ar']) for (const width of [360, 320]) {
 
 // ── T2.3: the chart adapter
 await chartCases(browser, check, DS);
+await contentCases(browser, check, DS);
 
 // ── T2.4: card rail — the buttons and the keys move one card in both directions and say the position; without the script the row still scrolls
 for (const [lang, forward, words] of [['en', 'ArrowRight', 'Card 2 of 8'], ['ar', 'ArrowLeft', 'البطاقة 2 من 8']]) {
@@ -906,5 +908,153 @@ for (const lang of ['en', 'ar'] as const) {
   await open.click(); const shown = await large.isVisible(); await p.keyboard.press('Escape');
   check('T3.3', `${lang}: a page of the plan opens larger and Escape closes it`, shown && !(await large.isVisible()), shown);
   await p.close(); }
+
+// ── T3.2: the account pages. Each card page is used as a person would use it, in both languages
+for (const lang of ['en', 'ar']) {
+  const open = async (card: string) => {
+    const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`);
+    await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    return { p, at: p.locator(`.pv-panel[lang="${lang}"]`) };
+  };
+  const focused = (p: any): Promise<string> => p.evaluate(() => { const e = document.activeElement as HTMLInputElement; return e.name || e.textContent!.trim(); });
+  // the message that a field points to, and whether a person sees it
+  const tied = (input: any): Promise<boolean> => input.evaluate((e: HTMLElement) => e.getAttribute('aria-invalid') === 'true'
+    && (e.getAttribute('aria-describedby') ?? '').split(' ').some((id) => { const m = document.getElementById(id); return !!m && m.classList.contains('ak-field__error') && m.checkVisibility(); }));
+
+  { const { p, at } = await open('TemplateSignIn');
+    const form = at.locator('[data-ak-signin]'), email = form.locator('input[name=email]'), password = form.locator('input[name=password]'), send = form.locator('button[type=submit]');
+    await send.click();
+    check('T3.2', `${lang}, sign-in: empty fields show messages tied to them and the first one has the focus`, (await tied(email)) && (await tied(password)) && (await focused(p)) === 'email', await focused(p));
+    await email.fill('nobody@example.com'); await password.fill('short'); await send.click();
+    const wrong = { alert: await at.locator('[data-ak-wrong]').isVisible(), email: await email.inputValue(), password: await password.inputValue() };
+    check('T3.2', `${lang}, sign-in: a failed sign-in shows one message, keeps the email and empties the password`, wrong.alert && wrong.email === 'nobody@example.com' && wrong.password === '', wrong);
+    await password.fill('long enough words'); await send.click();
+    const code = at.locator('input[autocomplete=one-time-code]'); await code.fill('000000'); await at.locator('[data-ak-code] button[type=submit]').click();
+    check('T3.2', `${lang}, sign-in: a wrong code is an error on the code field`, await tied(code));
+    await at.locator('[data-ak-step="code"] [data-ak-go="password"]').click();
+    await at.locator('[data-ak-step="password"] [data-ak-go="reset"]').click();
+    await at.locator('[data-ak-reset] input').fill('nobody@example.com'); await at.locator('[data-ak-reset] button[type=submit]').click();
+    check('T3.2', `${lang}, sign-in: asking for a new password ends on the neutral answer, with its heading focused`, await at.locator('[data-ak-step="sent"] h2').evaluate((h: Element) => h === document.activeElement));
+    await p.close(); }
+
+  { const { p, at } = await open('TemplateOnboarding');
+    const name = at.locator('input[name=fullname]'); await at.locator('[data-ak-step="1"] button[type=submit]').click();
+    check('T3.2', `${lang}, onboarding: saving an empty name is an error on the field`, await tied(name));
+    for (const step of ['1', '2', '3']) await at.locator(`[data-ak-step="${step}"] [data-ak-skip]`).click();
+    const end = { shown: await at.locator('[data-ak-step="4"]').isVisible(), set: await at.locator('[data-ak-out][data-ak-set]').count() };
+    check('T3.2', `${lang}, onboarding: every step can be left out and the end is reached with nothing set`, end.shown && end.set === 0, end);
+    const moment = () => at.locator('[data-ak-signature="onboarding-complete"]').evaluate((e: Element) => getComputedStyle(e).animationName);
+    const still = await moment(); await p.emulateMedia({ reducedMotion: 'no-preference' }); const moves = await moment();
+    check('T3.2', `${lang}, onboarding: the end is the signature moment, and it stands still under reduced motion`, moves === 'ak-rise' && still === 'none', { moves, still });
+    await p.close(); }
+
+  { const { p, at } = await open('Progress'); await p.emulateMedia({ forcedColors: 'active' });
+    // the pixels in the middle row of the bar: the done part and the rest must differ, and the track must have a line
+    const bar = at.locator('progress[value]').first(), box = (await bar.boundingBox())!, png = (await bar.screenshot()).toString('base64');
+    const seen = await p.evaluate(async (d: string) => { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d')!; x.drawImage(i, 0, 0);
+      const row = x.getImageData(0, Math.floor(i.height / 2), i.width, 1).data; const light = [...Array(i.width).keys()].map((n) => (row[n * 4] + row[n * 4 + 1] + row[n * 4 + 2]) / 3); return { min: Math.min(...light), max: Math.max(...light) }; }, png);
+    const line = await bar.evaluate((e: Element) => parseFloat(getComputedStyle(e).borderTopWidth));
+    check('T3.2', `${lang}, progress bar in forced colours: the done part differs from the rest and the track has a line`, box.width > 0 && seen.max - seen.min > 150 && line > 0, { ...seen, line }); await p.close(); }
+
+  { const { p, at } = await open('TemplateSettings');
+    const form = at.locator('form[data-ak-save]').first(), email = form.locator('input[name=email]'), line = form.locator('[data-ak-state-line]'), alert = form.locator('[data-ak-failed]');
+    await email.fill('fail@example.com'); const dirty = (await line.innerText()).trim();
+    await form.locator('button[type=submit]').click(); await alert.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+    check('T3.2', `${lang}, settings: a change is marked as not saved, and a failed save says so and keeps the value`, !!dirty && (await alert.isVisible()) && (await email.inputValue()) === 'fail@example.com', { dirty });
+    await email.fill('layla.h@example.com'); await form.locator('button[type=submit]').click(); await p.waitForTimeout(700);
+    const saved = { tone: await line.getAttribute('data-tone'), alert: await alert.isVisible() };
+    check('T3.2', `${lang}, settings: a saved group says so and the failure is gone`, saved.tone === 'success' && !saved.alert, saved);
+    const ask = at.locator('.ak-acc__leave [data-ak-ask]').last(), box = at.locator('dialog[role=alertdialog]').last(); await ask.click();
+    const safe = await box.locator('[data-ak-close="no"]').evaluate((b: Element) => b === document.activeElement);
+    await p.keyboard.press('Escape'); const kept = !(await box.isVisible()) && (await at.locator('[data-ak-left]').innerText()).trim() === '';
+    check('T3.2', `${lang}, settings: deleting the account asks first, the safe button has the focus, and Escape changes nothing`, safe && kept, { safe, kept }); await p.close(); }
+
+  { const { p, at } = await open('TemplateProfile');
+    const before = await at.locator('h1').innerText(), name = at.locator('input[name=fullname]');
+    await at.locator('[data-ak-edit]').click(); await name.fill('   '); await at.locator('[data-ak-form] button[type=submit]').click();
+    const wrong = await tied(name); await at.locator('[data-ak-cancel]').click(); await at.locator('[data-ak-edit]').click();
+    const back = await name.inputValue();
+    check('T3.2', `${lang}, profile: an empty name is refused, and Cancel puts the old values back`, wrong && back === before && (await at.locator('h1').innerText()) === before, { wrong, back }); await p.close(); }
+
+  { const { p, at } = await open('TemplateNotifications');
+    const unread = at.locator('.ak-notice[data-unread]'), before = await unread.count(); await at.locator('[data-ak-notices-read]').click();
+    check('T3.2', `${lang}, notifications: mark all as read leaves no unread row`, before > 0 && (await unread.count()) === 0, { before }); await p.close(); }
+}
+
+// ── T3.1: the public pages. The price follows the two questions, the search has its three states, the contact form keeps what was typed, the blog filters by topic
+for (const lang of ['en', 'ar']) {
+  const open = async (card: string) => { const p = await browser.newPage({ viewport: { width: 390, height: 844 } }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    return { p, root: p.locator(`.pv-panel[lang="${lang}"]`) }; };
+  { const { p, root } = await open('TemplatePricing'); const shown = () => root.locator('.ak-pub-answer').evaluateAll((all: HTMLElement[]) => all.filter((a) => a.offsetParent !== null).map((a) => a.dataset.answer));
+    const first = await shown(); await root.locator('input[value="l"]').check({ force: true }); await root.locator('input[value="year"]').check({ force: true }); const then = await shown();
+    check('T3.1', `${lang}: one plan is shown, and it follows the number of requests and the way of paying`, first.join() === 'm-month' && then.join() === 'l-year', { first, then }); await p.close(); }
+  { const { p, root } = await open('TemplateSearch'); const box = root.locator('input[type="search"]'), state = () => root.locator('[data-pub-search]').getAttribute('data-state');
+    await box.fill('zzzz'); const typing = await state(); await box.press('Enter'); const none = await state(), way = await root.locator('.ak-pub-search__none [data-clear]').isVisible();
+    await box.fill(lang === 'ar' ? 'مخطط' : 'plan'); await box.press('Enter'); const results = await state(), marks = await root.locator('.ak-pub-result:not([hidden]) mark').count();
+    await root.locator('input[value="project"]').check({ force: true }); const projects = await root.locator('.ak-pub-result:not([hidden])').count(), said = await root.locator('[data-count]').textContent();
+    check('T3.1', `${lang}: search shows typing, no result with a way out, then marked results that the kind filter narrows`, typing === 'typing' && none === 'none' && way && results === 'results' && marks > 0 && projects === 1 && said === (lang === 'ar' ? 'نتيجة واحدة' : '1 result'), { typing, none, way, results, marks, projects, said }); await p.close(); }
+  { const { p, root } = await open('TemplateContact'); const send = root.locator('.ak-pub-contact__form form button'), name = root.locator('input[name="name"]');
+    await name.fill('Layla'); await send.click(); const summary = root.locator('[data-summary]'), focused = await summary.evaluate((e: Element) => e === document.activeElement);
+    const links = await summary.locator('a:visible').count(), kept = await name.inputValue(), invalid = await root.locator('[aria-invalid="true"]').count();
+    check('T3.1', `${lang}: a form with two gaps says which, takes the focus to the summary and keeps what was typed`, focused && links === 2 && invalid === 2 && kept === 'Layla', { focused, links, invalid, kept });
+    await root.locator('input[name="email"]').fill('layla@example.com'); await root.locator('textarea').fill('Hello'); await send.click();
+    const sent = await root.locator('[data-sent]').isVisible(), gone = await send.isHidden(), address = await root.locator('[data-address]').textContent();
+    check('T3.1', `${lang}: a complete form shows the sent state with the address`, sent && gone && address === 'layla@example.com', { sent, gone, address }); await p.close(); }
+  { const { p, root } = await open('TemplateBlog'); const rows = root.locator('.ak-pub-posts__list > li:visible');
+    const all = await rows.count(); await root.locator('input[value="docs"]').check({ force: true }); const docs = await rows.count();
+    check('T3.1', `${lang}: the topic filter leaves only the stories of that topic`, all === 4 && docs === 1, { all, docs }); await p.close(); }
+}
+
+// ── T3.4: the checkout and system pages. One payment per press, typed data kept, errors tied to their fields, a day without a free time
+{ const openCard = async (card: string, lang: string) => { const p = await browser.newPage({ viewport: { width: 1280, height: 900 } }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') }); return { p, panel: p.locator(`.pv-panel[lang="${lang}"]`) }; };
+  for (const lang of ['en', 'ar']) {
+    { const { p, panel } = await openCard('TemplateCheckout', lang);
+      const pay = panel.locator('button[type="submit"]'), email = panel.locator('input[name="email"]'), result = (r: string) => panel.locator(`[data-txn-result="${r}"]`);
+      await email.fill('layla@'); await pay.click();
+      const bad = await email.evaluate((i: HTMLInputElement) => ({ invalid: i.getAttribute('aria-invalid'), said: document.getElementById(i.getAttribute('aria-describedby') ?? '')?.hidden, focused: i === document.activeElement, kept: i.value }));
+      check('T3.4', `${lang}: checkout names an unfinished address under its field and keeps it`, bad.invalid === 'true' && bad.said === false && bad.focused && bad.kept === 'layla@', bad);
+      await email.fill('layla@example.org'); await panel.locator('select[name="outcome"]').selectOption('declined'); await pay.click(); await result('declined').waitFor();
+      check('T3.4', `${lang}: after a declined card the typed data stays and the person can pay again`, (await email.inputValue()) === 'layla@example.org' && (await pay.getAttribute('aria-disabled')) === null);
+      await panel.locator('select[name="outcome"]').selectOption('unknown');
+      await panel.locator('form').evaluate((f: HTMLFormElement) => { (window as any).runs = 0; const real = window.setTimeout; (window as any).setTimeout = (fn: () => void, ms: number) => { (window as any).runs++; return real(fn, ms); }; f.requestSubmit(); f.requestSubmit(); });
+      await result('unknown').waitFor();
+      const after = await p.evaluate(() => (window as any).runs);
+      check('T3.4', `${lang}: two presses start one payment, and an unknown result keeps the button shut`, after === 1 && (await pay.getAttribute('aria-disabled')) === 'true', after); await p.close(); }
+    { const { p, panel } = await openCard('TemplateReview', lang);
+      const go = panel.locator('button[type="submit"]'), box = panel.locator('input[type="checkbox"]'), error = panel.locator('.ak-field__error');
+      await go.click(); const named = (await error.isVisible()) && (await box.getAttribute('aria-invalid')) === 'true';
+      await box.check(); await go.click();
+      check('T3.4', `${lang}: the check page asks for the confirmation before payment`, named && (await error.isHidden()) && (await panel.locator('[data-txn-ok]').isVisible()), named); await p.close(); }
+    { const { p, panel } = await openCard('TemplateChooseTime', lang);
+      const confirm = panel.locator('button[type="submit"]'), day = (v: string) => panel.locator(`input[name="day"][value="${v}"]`);
+      await confirm.click(); const asked = await panel.locator('.ak-field__error').isVisible();
+      await day('b').check(); const none = (await panel.locator('[data-txn-windows="b"]').isVisible()) && (await panel.locator('[data-txn-windows="a"]').isHidden());
+      await panel.locator('[data-txn-next]').click(); const moved = (await day('c').isChecked()) && (await panel.locator('[data-txn-windows="c"]').isVisible());
+      await panel.locator('[data-txn-windows="c"] input').first().check(); const words = await panel.locator('[data-txn-chosen]').innerText();
+      await confirm.click();
+      check('T3.4', `${lang}: a call needs a time, a day without one leads to the next day, and the choice is said with its zone`, asked && none && moved && words.includes('UTC+02:00') && (await panel.locator('[data-txn-ok]').isVisible()), { asked, none, moved, words }); await p.close(); }
+    { const { p, panel } = await openCard('TemplateSessionExpired', lang);
+      const password = panel.locator('input[name="password"]'), go = panel.locator('button[type="submit"]');
+      await go.click(); const tied = await password.evaluate((i: HTMLInputElement) => i.getAttribute('aria-invalid') === 'true' && document.getElementById(i.getAttribute('aria-describedby') ?? '')?.hidden === false && i === document.activeElement);
+      await password.fill('example-Pass-01'); await go.click();
+      check('T3.4', `${lang}: signing in again names the empty password and keeps the address`, tied && (await panel.locator('[data-txn-ok]').isVisible()) && (await panel.locator('input[name="email"]').inputValue()) === 'layla@example.com', tied); await p.close(); } } }
+
+// ── W3: what the pages of wave 3 share. The main action is on the first phone screen, the end of a payment is a signature moment, controls stand on one line
+for (const lang of ['en', 'ar']) {
+  const open = async (card: string, width: number, height: number) => { const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`);
+    await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') }); return { p, at: p.locator(`.pv-panel[lang="${lang}"]`) }; };
+  for (const card of ['TemplateCheckout', 'TemplateReview']) { const { p, at } = await open(card, 390, 844);
+    await at.locator('.ak-shell').evaluate((e: Element) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    const first = await at.locator('.ak-actionbar button').evaluate((e: Element) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); });
+    check('W3', `${lang}, ${card}: the main action is on the first phone screen`, first); await p.close(); }
+  { const { p, at } = await open('TemplateConfirmation', 1280, 900); const moment = () => at.locator('[data-ak-signature="checkout-success"]').evaluate((e: Element) => getComputedStyle(e).animationName);
+    const still = await moment(); await p.emulateMedia({ reducedMotion: 'no-preference' }); const moves = await moment();
+    check('W3', `${lang}, confirmation: the paid order is the signature moment, and it stands still under reduced motion`, moves === 'ak-rise' && still === 'none', { moves, still }); await p.close(); }
+  { const { p, at } = await open('TemplateNotFound', 1280, 900); const low = (s: string) => at.locator(s).evaluate((e: Element) => e.getBoundingClientRect().bottom);
+    const lows = [await low('.ak-txn-lost .ak-control'), await low('.ak-txn-lost form button')];
+    check('W3', `${lang}, not found: the search button stands on the line of its field`, Math.abs(lows[0] - lows[1]) <= 1, lows); await p.close(); }
+  { const { p, at } = await open('TemplateReview', 390, 844); const mark = await at.locator('.ak-drawer .ak-navitem[aria-current]').evaluateAll((all: Element[]) => all.map((e) => getComputedStyle(e, '::before').content));
+    check('W3', `${lang}, review: the menu marks the section that the page belongs to`, mark.length === 1 && mark[0] !== 'none', mark); await p.close(); }
+}
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

@@ -11,6 +11,7 @@
     <div class="ak-viewer__bar">
       <h2 class="heading-sm" id="{{id:vt}}">{{t:صور دليل البداية|Getting started pictures}}</h2>
       <p class="ak-viewer__count caption" role="status" data-ak-count="{{t:#n من #total|#n of #total}}">{{t:1 من 4|1 of 4}}</p>
+      <p class="ak-sr-only" role="status" data-ak-viewer-live></p>
       <div class="ak-viewer__tools">
         <button type="button" class="ak-iconbtn" data-variant="ghost" data-ak-viewer="zoom-out" aria-disabled="true" aria-label="{{t:تصغير|Zoom out}}">{{icon:minus}}</button>
         <button type="button" class="ak-iconbtn" data-variant="ghost" data-ak-viewer="zoom-in" aria-label="{{t:تكبير|Zoom in}}">{{icon:plus}}</button>
@@ -53,6 +54,7 @@
     <div class="ak-viewer__bar">
       <h2 class="heading-sm" id="{{id:at}}">{{t:صور دليل البداية|Getting started pictures}}</h2>
       <p class="ak-viewer__count caption" role="status" data-ak-count="{{t:#n من #total|#n of #total}}">{{t:2 من 4|2 of 4}}</p>
+      <p class="ak-sr-only" role="status" data-ak-viewer-live></p>
       <div class="ak-viewer__tools">
         <button type="button" class="ak-iconbtn" data-variant="ghost" data-ak-viewer="zoom-out" aria-disabled="true" aria-label="{{t:تصغير|Zoom out}}">{{icon:minus}}</button>
         <button type="button" class="ak-iconbtn" data-variant="ghost" data-ak-viewer="zoom-in" aria-label="{{t:تكبير|Zoom in}}">{{icon:plus}}</button>
@@ -96,6 +98,7 @@
     <div class="ak-viewer__bar">
       <h2 class="heading-sm" id="{{id:bt}}">{{t:صور دليل البداية|Getting started pictures}}</h2>
       <p class="ak-viewer__count caption" role="status" data-ak-count="{{t:#n من #total|#n of #total}}">{{t:3 من 4|3 of 4}}</p>
+      <p class="ak-sr-only" role="status" data-ak-viewer-live></p>
       <div class="ak-viewer__tools">
         <button type="button" class="ak-iconbtn" data-variant="ghost" data-ak-viewer="zoom-out" aria-disabled="true" aria-label="{{t:تصغير|Zoom out}}">{{icon:minus}}</button>
         <button type="button" class="ak-iconbtn" data-variant="ghost" data-ak-viewer="zoom-in" aria-label="{{t:تكبير|Zoom in}}">{{icon:plus}}</button>
@@ -139,6 +142,7 @@
     <div class="ak-viewer__bar">
       <h2 class="heading-sm" id="{{id:ct}}">{{t:صور دليل البداية|Getting started pictures}}</h2>
       <p class="ak-viewer__count caption" role="status" data-ak-count="{{t:#n من #total|#n of #total}}">{{t:4 من 4|4 of 4}}</p>
+      <p class="ak-sr-only" role="status" data-ak-viewer-live></p>
       <div class="ak-viewer__tools">
         <button type="button" class="ak-iconbtn" data-variant="ghost" data-ak-viewer="zoom-out" aria-disabled="true" aria-label="{{t:تصغير|Zoom out}}">{{icon:minus}}</button>
         <button type="button" class="ak-iconbtn" data-variant="ghost" data-ak-viewer="zoom-in" aria-label="{{t:تكبير|Zoom in}}">{{icon:plus}}</button>
@@ -181,10 +185,12 @@
 <script>
 /* Media viewer behaviour: it opens from any element with data-ak-view="<id of the dialog>" at item data-ak-view-at, and closing gives the focus back to that
    element. Previous, next, Home, End, the arrow keys and a swipe follow the reading direction; + and - zoom. A zoomed picture is moved, not changed.
-   An <img> sets its own loading and error state. The dialog itself keeps the focus inside and closes with Escape. */
+   An <img> sets its own loading and error state; for a video or any other content the product sets data-state="loading" or "error" on the item and takes it away.
+   The words of the state are announced. Try again sends "ak-retry" (detail: index); an <img> is loaded again by itself, the rest is loaded by the product.
+   The dialog itself keeps the focus inside and closes with Escape. */
 document.querySelectorAll('dialog[data-ak-component="MediaViewer"]:not([data-ready])').forEach(function (root) {
   root.setAttribute('data-ready', '');
-  var slides = [].slice.call(root.querySelectorAll('.ak-viewer__slide')), stage = root.querySelector('.ak-viewer__stage'), count = root.querySelector('[data-ak-count]');
+  var slides = [].slice.call(root.querySelectorAll('.ak-viewer__slide')), stage = root.querySelector('.ak-viewer__stage'), count = root.querySelector('[data-ak-count]'), live = root.querySelector('[data-ak-viewer-live]');
   var part = function (name) { return root.querySelector('[data-ak-viewer="' + name + '"]'); };
   var at = Math.max(0, slides.findIndex(function (s) { return !s.hidden; })), opener = null, from = null;
   var zoomed = function () { return root.getAttribute('data-zoom') === '2'; };
@@ -192,16 +198,24 @@ document.querySelectorAll('dialog[data-ak-component="MediaViewer"]:not([data-rea
     root.setAttribute('data-zoom', on ? '2' : '1');
     part('zoom-in').setAttribute('aria-disabled', String(on)); part('zoom-out').setAttribute('aria-disabled', String(!on));
   };
+  var tell = function () {
+    var state = slides[at].getAttribute('data-state'), words = state && slides[at].querySelector('.ak-viewer__state[data-for="' + state + '"] p');
+    live.textContent = root.open && words ? words.textContent : '';
+  };
   var show = function (to) {
+    /* the button that has the focus may leave with its picture; the keys go on from the picture area */
+    if (to !== at && stage.contains(document.activeElement)) stage.focus();
     at = Math.max(0, Math.min(slides.length - 1, to));
     slides.forEach(function (s, i) { s.hidden = i !== at; });
     root.querySelectorAll('video').forEach(function (v) { v.pause(); });
     zoom(false); stage.scrollTop = 0;
     count.textContent = count.getAttribute('data-ak-count').replace('#n', at + 1).replace('#total', slides.length);
     part('previous').setAttribute('aria-disabled', String(at === 0)); part('next').setAttribute('aria-disabled', String(at === slides.length - 1));
+    tell();
   };
   var forward = function () { return getComputedStyle(root).direction === 'rtl' ? -1 : 1; };
   slides.forEach(function (slide) {
+    new MutationObserver(tell).observe(slide, { attributes: true, attributeFilter: ['data-state'] });
     var img = slide.querySelector('img'); if (!img) return;
     var settle = function () { if (img.naturalWidth) slide.removeAttribute('data-state'); else slide.setAttribute('data-state', 'error'); };
     if (img.complete) settle(); else slide.setAttribute('data-state', 'loading');
@@ -217,6 +231,7 @@ document.querySelectorAll('dialog[data-ak-component="MediaViewer"]:not([data-rea
     if (what === 'close') root.close();
     if (what === 'retry') {
       var slide = button.closest('.ak-viewer__slide'), img = slide.querySelector('img');
+      stage.focus(); /* the button goes away with the error */
       if (img) { slide.setAttribute('data-state', 'loading'); img.src = img.src; }
       root.dispatchEvent(new CustomEvent('ak-retry', { bubbles: true, detail: { index: at } }));
     }
@@ -241,9 +256,9 @@ document.querySelectorAll('dialog[data-ak-component="MediaViewer"]:not([data-rea
     if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y)) show(at + (x < 0 ? 1 : -1) * forward());
   });
   stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
-  root.addEventListener('close', function () { root.querySelectorAll('video').forEach(function (v) { v.pause(); }); if (opener) opener.focus(); });
+  root.addEventListener('close', function () { root.querySelectorAll('video').forEach(function (v) { v.pause(); }); tell(); if (opener) opener.focus(); });
   if (root.id) document.querySelectorAll('[data-ak-view="' + root.id + '"]').forEach(function (button) {
-    button.addEventListener('click', function () { opener = button; show(Number(button.getAttribute('data-ak-view-at')) || 0); root.showModal(); stage.focus(); });
+    button.addEventListener('click', function () { opener = button; show(Number(button.getAttribute('data-ak-view-at')) || 0); root.showModal(); stage.focus(); tell(); });
   });
   show(at);
 });

@@ -9,7 +9,7 @@ A large view of pictures and video over the page, built on the dialog, with prev
 | Variant | Use when |
 | --- | --- |
 | pictures | Drawings, images or video, one at a time. |
-| loading / error | data-state on the item; an `<img>` sets it by itself. |
+| loading / error | data-state on the item; an `<img>` sets it by itself, for a video the product sets it. |
 
 **Attributes**
 
@@ -27,9 +27,9 @@ A large view of pictures and video over the page, built on the dialog, with prev
 | first / last | The button that cannot move is aria-disabled. |
 | zoomed | The stage scrolls; arrows and swipe move the picture, they do not change it. |
 | loading | Spinner and words. |
-| error | Reason and a retry button; the others still work. The viewer sends "ak-retry". |
+| error | Reason and a retry button; the others still work. The viewer sends "ak-retry" and the focus moves to the picture area. |
 
-**Accessibility** — Role: dialog (modal) Keyboard: Escape closes. Left and Right change the picture (swapped in right-to-left), Home and End go to the first and last, + and - zoom. Tab stays inside. Screen reader: The dialog is named; the counter is announced after a change; every picture has a text alternative.
+**Accessibility** — Role: dialog (modal) Keyboard: Escape closes. Left and Right change the picture (swapped in right-to-left), Home and End go to the first and last, + and - zoom. Tab stays inside. Screen reader: The dialog is named; the counter is announced after a change, and so are loading and error; every picture has a text alternative.
 
 **Forced colours** — The dialog keeps its border; buttons keep their borders and icons; a disabled button is GrayText.
 

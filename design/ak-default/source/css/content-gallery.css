@@ -20,6 +20,7 @@
 .ak-gallery[data-ak-variant="openers"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ak-gallery[data-ak-variant="openers"] > li:first-child { grid-column: auto; }
 .ak-gallery[data-ak-variant="openers"] > li button > .ak-media { aspect-ratio: 4 / 3; }
+.ak-gallery[data-ak-variant="openers"] > li button > .ak-media:has(> .ak-scene) { aspect-ratio: auto; } /* a drawn scene has its own height; a fixed ratio would cut its text */
 @media (max-width: {bp-md-down}) { .ak-gallery[data-ak-variant="openers"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ── Video shell ── */

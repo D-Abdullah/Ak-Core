@@ -69,7 +69,7 @@
       <div class="ak-hero__actions"><a class="ak-btn" data-size="lg" data-variant="primary" href="#">{{t:ابدأ طلبًا|Start a request}}</a><span class="body-md">{{t:يستغرق بضع دقائق، ويمكنك حفظ مسودة.|It takes a few minutes, and you can save a draft.}}</span></div>
     </section>
   </main>
-  <footer class="ak-footer ak-night body-sm" data-theme="dark"><div class="ak-footer__legal caption"><span>{{t:© 2027 اسم العلامة|© 2027 Brand name}}</span><span class="ak-cluster"><a href="#">{{t:الخصوصية|Privacy}}</a><a href="#">{{t:إعدادات الخصوصية|Privacy settings}}</a></span></div></footer>
+  <footer class="ak-footer ak-night body-sm" data-theme="dark"><div class="ak-footer__legal caption"><span>{{t:© 2027 اسم العلامة|© 2027 Brand name}}</span><span class="ak-cluster"><a href="#">{{t:الأسعار|Pricing}}</a><a href="#">{{t:من نحن|About}}</a><a href="#">{{t:المدونة|Blog}}</a><a href="#">{{t:الخصوصية|Privacy}}</a><a href="#">{{t:إعدادات الخصوصية|Privacy settings}}</a></span></div></footer>
 </div>
 </div>
 <!--/PANEL-->

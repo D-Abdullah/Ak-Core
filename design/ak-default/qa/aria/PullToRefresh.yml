@@ -4,9 +4,11 @@
   - list:
     - listitem: مراجعة التقرير السنوي · مشروع أطلس 14 مارس 2027
   - paragraph: آخر تحديث 10:42 ص
+  - button "تحديث القائمة"
 - region "English":
   - paragraph: Pull to refresh
   - status: Updating requests…
   - list:
     - listitem: Annual report review · Project Atlas 14 Mar 2027
   - paragraph: Last updated 10:42 AM
+  - button "Update the list"

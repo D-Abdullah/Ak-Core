@@ -88,7 +88,8 @@
 </section>
 <!--/PANEL-->
 <script>
-/* Card rail behaviour: the two buttons, the Left, Right, Home and End keys, and the position "Card n of total". The row scrolls and snaps without any of it. */
+/* Card rail behaviour: the two buttons, the Left, Right, Home and End keys, and the position "Card n of total". The row scrolls and snaps without any of it.
+   At the end the last cards cannot reach the start edge, so the position is then the last card. Where every card fits (the grid) the row is no tab stop and takes no keys. */
 document.querySelectorAll('[data-ak-component="CardRail"]:not([data-ready])').forEach(function (root) {
   root.setAttribute('data-ready', '');
   var track = root.querySelector('.ak-rail__track'), items = [].slice.call(track.children), count = root.querySelector('[data-ak-count]');
@@ -103,9 +104,10 @@ document.querySelectorAll('[data-ak-component="CardRail"]:not([data-ready])').fo
   var step = function (by) {
     go(by > 0 ? items.find(function (i) { return offset(i) > 2; }) : items.slice().reverse().find(function (i) { return offset(i) < -2; }));
   };
+  var fits = function () { return track.scrollWidth - track.clientWidth <= 2; };
   var update = function () {
+    if (!fits()) track.setAttribute('tabindex', '0'); else if (document.activeElement !== track) track.removeAttribute('tabindex');
     var start = Math.abs(track.scrollLeft) <= 2, end = Math.abs(track.scrollLeft) >= track.scrollWidth - track.clientWidth - 2;
-    /* at the end the last cards cannot reach the start edge, so the position is the last card */
     var n = end && !start ? items.length : items.findIndex(function (i) { return offset(i) > -i.offsetWidth / 2; }) + 1;
     var text = count.getAttribute('data-ak-count').replace('#n', n).replace('#total', items.length);
     if (count.textContent !== text) count.textContent = text;
@@ -114,7 +116,7 @@ document.querySelectorAll('[data-ak-component="CardRail"]:not([data-ready])').fo
   back.addEventListener('click', function () { step(-1); });
   on.addEventListener('click', function () { step(1); });
   track.addEventListener('keydown', function (e) {
-    if (e.target !== track || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (fits() || e.target !== track || e.altKey || e.ctrlKey || e.metaKey) return;
     var by = { ArrowLeft: rtl() ? 1 : -1, ArrowRight: rtl() ? -1 : 1 }[e.key];
     if (by) step(by); else if (e.key === 'Home') go(items[0]); else if (e.key === 'End') go(items[items.length - 1]); else return;
     e.preventDefault();

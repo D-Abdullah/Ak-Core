@@ -55,24 +55,35 @@
 <!--/PANEL-->
 <script>
 /* Chat thread behaviour. The product adds, changes and removes messages; this keeps the reader in place. At the end of the conversation a new message scrolls
-   into view; while older ones are being read nothing moves and a button counts the new ones. Reply and cancel, Enter to send (Shift+Enter is a new line).
+   into view; while older ones are being read nothing moves and a button counts the new ones. Earlier messages put above the others are history: they are not
+   counted, and the message being read stays where it is. Reply and cancel, Enter to send (Shift+Enter is a new line).
    It only announces what the person did: "ak-send" (detail: text, replyTo) and "ak-retry" (detail: id). It sends nothing itself. */
 document.querySelectorAll('[data-ak-component="ChatThread"]:not([data-ready])').forEach(function (root) {
   root.setAttribute('data-ready', '');
   var log = root.querySelector('.ak-chat__log'), more = root.querySelector('[data-ak-new]'), form = root.querySelector('form'), box = form.querySelector('textarea');
-  var replying = form.querySelector('[data-ak-replying]'), replyTo = null, unread = 0, atEnd = true;
+  var replying = form.querySelector('[data-ak-replying]'), replyTo = null, unread = 0, atEnd = true, held = null;
   var send = function (name, detail) { root.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); };
+  var top = function (message) { return message.getBoundingClientRect().top - log.getBoundingClientRect().top; };
+  /* the first message in view and its distance from the upper edge: the place of the reader */
+  var hold = function () {
+    var edge = log.getBoundingClientRect().top, message = [].find.call(log.querySelectorAll('.ak-msg'), function (m) { return m.getBoundingClientRect().bottom > edge; });
+    held = message ? { message: message, top: top(message) } : null;
+  };
   var end = function () { log.scrollTop = log.scrollHeight; atEnd = true; unread = 0; more.hidden = true; };
   log.addEventListener('scroll', function () {
     atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 8;
-    if (atEnd) { unread = 0; more.hidden = true; }
+    if (atEnd) { unread = 0; more.hidden = true; } else hold();
   }, { passive: true });
   new MutationObserver(function (changes) {
     var added = [];
     changes.forEach(function (c) { c.addedNodes.forEach(function (n) { if (n.nodeType === 1 && n.classList.contains('ak-msg') && !n.hasAttribute('aria-busy')) added.push(n); }); });
     if (!added.length) return;
-    if (atEnd || added.some(function (n) { return n.getAttribute('data-from') === 'me'; })) { end(); return; }
-    unread += added.length; more.textContent = more.getAttribute('data-ak-new').replace('#n', unread); more.hidden = false;
+    var known = [].filter.call(log.querySelectorAll('.ak-msg:not([aria-busy])'), function (m) { return !added.includes(m); }).pop();
+    var fresh = added.filter(function (n) { return !known || known.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING; });
+    if (atEnd || fresh.some(function (n) { return n.getAttribute('data-from') === 'me'; })) { end(); return; }
+    if (held && held.message.isConnected) log.scrollTo({ top: log.scrollTop + top(held.message) - held.top, behavior: 'instant' });
+    if (!fresh.length) return;
+    unread += fresh.length; more.textContent = more.getAttribute('data-ak-new').replace('#n', unread); more.hidden = false;
   }).observe(log, { childList: true });
   more.addEventListener('click', function () { end(); log.focus(); });
   var cancel = function () { replyTo = null; replying.hidden = true; };
