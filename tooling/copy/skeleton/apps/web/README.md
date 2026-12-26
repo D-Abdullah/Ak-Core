@@ -10,7 +10,7 @@ One page: send a check and watch the worker finish it. Arabic with right-to-left
 |---|---|
 | `src/app/app.ts`, `app.html` | The page and its states: loading, empty, list, error |
 | `src/app/api.ts` | The only calls to the API, with the trace ID and the contract check |
-| `src/app/texts.ts` | Every text in both languages |
+| `src/app/texts.ts` | The texts of this page and the error messages, in both languages. A new page keeps its texts in its own folder |
 | `src/app/recorder.ts` | Records errors and failed calls and sends them to our log address; never typed text |
 | `angular.json` | Which style sheets of `design/ak-default/exports/` are loaded |
 

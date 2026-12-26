@@ -9,11 +9,11 @@
 |---|---|
 | [agents/](agents/README.md) | The only way to reach Codex: review and task adapters, self-test, unattended launcher (locked) |
 | [claude/](claude/README.md), [codex/](codex/README.md) | Canonical configuration of the two agents |
-| `copy/` | What only the private project copy gets: application skeleton, document tree, scripts, rules, debug kit |
+| `copy/` | What only the private project copy gets: application skeleton, document tree, scripts, rules, debug kit. [How to make a copy](../docs/copy-guide/README.md) |
 | [evals/](evals/README.md) | Evaluation set for the way of working (a run costs model usage) |
 | [global-settings/](global-settings/README.md) | Changes to the owner's global settings, one part at a time, with undo |
-| `review/` | `review.mjs`: builds one review pack and checks the findings, with its prompt, standards and schema |
-| `session/` | Hooks for long sessions: context meter, quick stop check, run log |
+| [review/](review/README.md) | `review.mjs`: builds one review pack and checks the findings, with its prompt, standards and schema |
+| [session/](session/README.md) | Hooks for long sessions: context meter, quick stop check, run log, and the rule from a mistake to a guard |
 | [waves/](waves/README.md) | Checks of the task graph, of file ownership and of test runs |
 | [validators/](validators/README.md) | Checks of the repository, the agent setup and the design system |
 | [tests/](tests/README.md) | Tests of the setup scripts |

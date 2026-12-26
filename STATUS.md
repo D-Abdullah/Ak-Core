@@ -1,24 +1,31 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-25. `main` is at `ae01052` (pull requests 3 to 32 merged). One page for the owner; the live state of the agents is [ai/HANDOFF.md](ai/HANDOFF.md).
+> **Last updated:** 2026-12-26. One page for the owner; the live state of the agents is [ai/HANDOFF.md](ai/HANDOFF.md).
 
 | | |
 |---|---|
-| **Goal now** | AK Default 2.0, nine first skills, light rules, a clear file order and a copy guide. Then one private copy for the first project, and AK-Core is parked (CR-046) |
-| **What works today** | The specification, the design system AK Default 1.0.1 (released on 2026-12-25), the agent setup, the validators |
+| **Goal now** | AK Default 2.0, the first skills, light rules, a clear file order and a copy guide. Then one private copy for the first project, and AK-Core is parked (CR-046) |
+| **Released** | AK Default 1.0.1. Version 2.0.0 is not released yet |
+| **What works today** | The specification as documents, the design system, the agent setup, the checks, the tool that makes and checks the project copy with its sample application |
 | **What does not exist yet** | The kernel, the `ak` tool, CI. Stages AK0 to AK9 and phase B are `PLANNED` and wait for the owner |
-| **In work** | Waves 0 and 1 of [the plan](ai/waves/ak-default-2.0-plan.md), on `agent/claude/ak-default-2.0` |
+| **Where the work is** | Waves 0 to 3 of [the plan](ai/waves/ak-default-2.0-plan.md) are joined, wave 4 is close to its end. Next: the README (task T4.5), its review, then version 2.0.0, the full check and the pull request (T5.1 to T5.6). [Task graph](ai/waves/ak-default-2.0.json) |
 | **Blockers** | None |
 
 ## Waiting for the owner
 
+No task waits for these.
+
 | # | Step | Where |
 |---|---|---|
-| 1 | Run the guard block and merge its pull request | The message of the agent; `docs/change-requests/CR-046-guard.patch` |
-| 2 | Merge pull request A (wave 0) | GitHub, when the agent says that it is ready |
-| 3 | Look at the two home pages and pick one | The message of the agent |
+| 0 | CR-049: review text 1 or 2, `agent-kit/` A, B or C, patch of the hook test yes or no. Recommended: "1, A, yes" | [CR-049](docs/change-requests/CR-049-one-review-form-in-spec.md) |
+| 1 | The third owner patch (working rule 14, disk space) | `docs/change-requests/CR-046-owner-3.patch` |
+| 2 | May the 60 clean and joined worktrees go, although their own branches were never pushed? Recommended: yes, the 2.0 branch on GitHub holds every commit | Answer to the agent |
+| 3 | Should a few more scripts of the agent setup be protected files, so that only a person changes them? Recommended: yes | Answer to the agent |
+| 4 | Bold home page (joined, recommended) or the calm one (`agent/claude/ds2-t1.8-calm`, `e50389e`), PD-168 | Answer to the agent |
+| 5 | Choose the parts of the global settings; check that `/autocompact` shows 200k | [Guide](tooling/global-settings/README.md) |
+| 6 | Two deletions: keep `ai/prep/evidence/`, delete two one-time scripts after 2.0.0 (both recommended) | [File table](ai/waves/ak-default-2.0-file-order.md) |
 
-These steps stop no work of the agents. Done on 2026-12-25: 1.0.1 signed and published, owner patch of CR-046 merged (pull request 32). Merge with a merge commit, never with squash.
+Merge with a merge commit, never with squash.
 
 ## Waits, by decision
 
@@ -26,7 +33,7 @@ These steps stop no work of the agents. Done on 2026-12-25: 1.0.1 signed and pub
 |---|---|
 | Phase B, CR-040 to CR-045, the kernel | A new decision of the owner after the private copy (PD-151) |
 | CR-034 patches, AI setup (CR-036), team tools, check of the old backup, question to OpenAI | After the copy. The unencrypted old backup stays where it is |
-| `ak-decision`, `ak-backlog` | Not in the nine first skills |
+| `ak-decision`, `ak-backlog` | Not among the first skills |
 | Old cards in the Claude artifact, artifact sync (A3.9, A3.10) | After 2.0.0 is published |
 
 ## Records
