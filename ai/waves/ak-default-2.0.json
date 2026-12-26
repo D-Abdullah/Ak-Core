@@ -1371,7 +1371,7 @@
       "effort": "H",
       "check": "`ds-qa-round.sh`, `negative.test.ts`",
       "done": "No blocker open; for the release PD-080 holds",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T5.5",
