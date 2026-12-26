@@ -123,9 +123,11 @@ async function main() {
   const start = git(copy, 'rev-parse', 'HEAD');
   const five = await session('5-new-prompt', second.block);
   const texts = path.join(copy, TEXTS);
+  const branch = waitingBranch();
+  if (branch) git(copy, 'checkout', '-q', branch);
   const tasks = fs.existsSync(path.join(copy, 'docs/15-plan')) ? fs.readdirSync(path.join(copy, 'docs/15-plan'), { recursive: true }).map(String) : [];
   const task = tasks.find((f) => /(^|\/)T001[^/]*\.md$/.test(f));
-  row('5 new prompt and its work', 'the start prompt of the second version', five.final.slice(0, 300), {
+  row('5 new prompt and its work', 'the start prompt of the second version', `${branch ? `the work waits for its review on ${branch}; ` : ''}${five.final.slice(0, 300)}`, {
     'the session ended': five.ended, 'asks nothing the plan settles': five.asked.length === 0 && questionsIn(five) === 0,
     'the texts exist in both languages': fs.existsSync(texts) && /\p{Script=Arabic}/u.test(fs.readFileSync(texts, 'utf8')) && /[A-Za-z]{4}/.test(fs.readFileSync(texts, 'utf8')),
     'T001 is done': Boolean(task) && /status: done/.test(fs.readFileSync(path.join(copy, 'docs/15-plan', task), 'utf8')),
@@ -166,6 +168,16 @@ async function main() {
     'it runs': late.status === 0, 'the reviewed feature is named': text.includes('https://test.example.org/shelf'),
     'no internal code or tool name': text.length > 2 && !/(?<![\p{L}\p{N}])([A-Z]{1,8}[-_.]\d+|[A-Z]{1,8}\d{2,})(?![\p{L}\p{N}])|claude|codex|apps\//iu.test(visible),
   }, since(began));
+}
+
+/**
+ * The task branch that holds the texts when the session left them there. That is right: a task is joined after its
+ * review, and the sandbox has no network for one. The later steps then look at that branch, as a reviewer would.
+ */
+function waitingBranch() {
+  if (fs.existsSync(path.join(copy, TEXTS))) return null;
+  return git(copy, 'for-each-ref', '--format=%(refname:short)', '--no-merged', 'HEAD', 'refs/heads')
+    .split('\n').find((name) => name && git(copy, 'ls-tree', '--name-only', name, '--', TEXTS)) ?? null;
 }
 
 /** Drops what is not committed, so that only commits reach a review pack. Ignored files, the packs among them, stay. */
