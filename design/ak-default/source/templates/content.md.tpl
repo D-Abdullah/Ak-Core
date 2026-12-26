@@ -30,6 +30,7 @@ Version {{VERSION}}. Words used in the interface, in both languages, so the same
 | First-use action on an empty list | Add a request | إضافة طلب | New request |
 | Cancel a request | Cancel request | إلغاء الطلب | Delete request |
 | Start a session | Sign in | تسجيل الدخول | Log in, Login |
+| A message that the system sends to a person | Notification | إشعار | Notices |
 | Status: confirmed | Confirmed | مؤكَّد | Approved |
 | Status: waiting for review | In review | قيد المراجعة | Pending |
 | Status: payment missing | Awaiting payment / Due | بانتظار الدفع / مستحق | Unpaid |

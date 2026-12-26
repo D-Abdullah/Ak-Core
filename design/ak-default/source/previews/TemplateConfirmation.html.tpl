@@ -36,7 +36,7 @@
       <h2 class="heading-md" id="{{id:n}}">{{t:ما يحدث بعد ذلك|What happens next}}</h2>
       <ol class="ak-timeline body-md">
         <li><span class="ak-timeline__dot" data-tone="success" aria-hidden="true">{{icon:check}}</span><div class="ak-timeline__body"><p><strong>{{t:وصل الطلب والدفعة|Request and payment received}}</strong></p><p class="caption">{{t:اليوم|Today}}</p></div></li>
-        <li><span class="ak-timeline__dot" aria-hidden="true">{{icon:user}}</span><div class="ak-timeline__body"><p><strong>{{t:عمر نبيل يستلم المراجعة|Omar Nabil takes the review}}</strong></p><p class="caption">{{t:خلال يوم عمل، ويصلك إشعار باسم المسؤول|Within one working day; you get a notice with the name}}</p></div></li>
+        <li><span class="ak-timeline__dot" aria-hidden="true">{{icon:user}}</span><div class="ak-timeline__body"><p><strong>{{t:عمر نبيل يستلم المراجعة|Omar Nabil takes the review}}</strong></p><p class="caption">{{t:خلال يوم عمل، ويصلك إشعار باسم المسؤول|Within one working day; you get a notification with the name}}</p></div></li>
         <li><span class="ak-timeline__dot" aria-hidden="true">{{icon:send}}</span><div class="ak-timeline__body"><p><strong>{{t:الرد على الطلب|You get the reply}}</strong></p><p class="caption">{{t:قبل|By}} {{date:2027-04-14}}</p></div></li>
       </ol>
       <p class="body-sm ak-field__hint">{{t:هل تغيّر شيء؟|Something changed?}} <a class="ak-link" href="#">{{t:مراسلة المسؤول|Message the reviewer}}</a></p>

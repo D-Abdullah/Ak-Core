@@ -39,7 +39,7 @@
           </form>
         </section>
         <section class="ak-acc__group" aria-labelledby="{{id:g3}}">
-          <div class="ak-acc__about"><h2 class="heading-md" id="{{id:g3}}">{{t:الإشعارات|Notices}}</h2><p class="body-sm">{{t:ما يصل إلى البريد.|What reaches your inbox.}}</p></div>
+          <div class="ak-acc__about"><h2 class="heading-md" id="{{id:g3}}">{{t:الإشعارات|Notifications}}</h2><p class="body-sm">{{t:ما يصل إلى البريد.|What reaches your inbox.}}</p></div>
           <form class="ak-form" data-ak-save novalidate>
             <div class="ak-acc__switches"><button type="button" class="ak-switch body-md" role="switch" aria-checked="true"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span class="ak-check__text"><span>{{t:بريد مع كل رد|An email for each reply}}</span><span class="ak-check__hint caption">{{t:يصل فور وصول الرد|Sent as soon as a reply arrives}}</span></span></button><button type="button" class="ak-switch body-md" role="switch" aria-checked="false"><span class="ak-switch__track"><span class="ak-switch__thumb"></span></span><span class="ak-check__text"><span>{{t:ملخص يومي|A daily summary}}</span><span class="ak-check__hint caption">{{t:رسالة واحدة كل صباح|One message each morning}}</span></span></button></div>
             <div class="ak-alert body-sm" data-tone="danger" role="alert" data-ak-failed hidden>{{icon:alert-octagon}}<div class="ak-alert__body"><strong>{{t:تعذّر حفظ التغييرات|Changes not saved}}</strong><p>{{t:انقطع الاتصال. القيم المكتوبة ما زالت هنا، ويمكن الحفظ من جديد.|The connection dropped. Your values are still here; save again.}}</p></div><span></span></div>
@@ -65,7 +65,7 @@
   </dialog>
   <dialog class="ak-dialog" data-size="sm" role="alertdialog" id="{{id:del}}" aria-labelledby="{{id:delt}}" aria-describedby="{{id:deld}}" data-ak-done="{{t:حُذف الحساب. هذا عرض تجريبي ولم يُحذف شيء.|Account deleted. This is a sample, so nothing was removed.}}">
     <div class="ak-dialog__header"><h2 class="heading-md" id="{{id:delt}}">{{t:حذف الحساب؟|Delete your account?}}</h2></div>
-    <div class="ak-dialog__body"><p class="body-md" id="{{id:deld}}">{{t:يُحذف الملف الشخصي ومسودتان وإعدادات الإشعارات. تبقى الطلبات المرسلة لدى الفريق دون اسمك. لا يمكن التراجع.|Your profile, 2 drafts and your notice settings are deleted. Requests you sent stay with the team without your name. This cannot be undone.}}</p></div>
+    <div class="ak-dialog__body"><p class="body-md" id="{{id:deld}}">{{t:يُحذف الملف الشخصي ومسودتان وإعدادات الإشعارات. تبقى الطلبات المرسلة لدى الفريق دون اسمك. لا يمكن التراجع.|Your profile, 2 drafts and your notification settings are deleted. Requests you sent stay with the team without your name. This cannot be undone.}}</p></div>
     <div class="ak-dialog__footer"><button type="button" class="ak-btn" data-variant="destructive" data-ak-close="yes">{{t:حذف الحساب|Delete account}}</button><button type="button" class="ak-btn" data-variant="secondary" data-ak-close="no" autofocus>{{t:الاحتفاظ بالحساب|Keep account}}</button></div>
   </dialog>
 <span hidden data-ak-words="{'dirty':'{{t:تغييرات غير محفوظة|Not saved yet}}','saving':'{{t:جارٍ الحفظ…|Saving…}}','saved':'{{t:تم الحفظ|Saved}}'}"></span>

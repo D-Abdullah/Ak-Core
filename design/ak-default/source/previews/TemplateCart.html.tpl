@@ -17,9 +17,9 @@
   <main class="ak-shell__main ak-com-main" id="{{id:main}}" tabindex="-1">
     <header class="ak-com-head">
       <h1 class="heading-xl">{{t:سلتك|Your cart}}</h1>
-      <div class="ak-alert body-sm" data-tone="info" role="status">{{icon:info}}<div class="ak-alert__body"><strong>{{t:تغيّر شيئان منذ زيارتك|Two things changed since your last visit}}</strong><p>{{t:ارتفع سعر النسخة المطبوعة، ولم تعد ترجمة الملخص متاحة.|The printed copy costs more now, and the summary translation is no longer offered.}}</p></div><span></span></div>
+      <div class="ak-alert body-sm" data-tone="info" role="status">{{icon:info}}<div class="ak-alert__body"><strong>{{t:تغيّر شيئان منذ زيارتك|Two things changed since your last visit}}</strong><p>{{t:ارتفع سعر المراجعة الثانية، ولم تعد ترجمة الملخص متاحة.|The second review costs more now, and the summary translation is no longer offered.}}</p></div><span></span></div>
     </header>
-    <div class="ak-actionlayout" data-com-cart data-com-zero="{{money:0}}"><div class="ak-actionlayout__grid">
+    <div class="ak-actionlayout" data-com-cart data-com-zero="{{money:0}}" data-com-minus="{{money:-1}}"><div class="ak-actionlayout__grid">
       <div class="ak-actionlayout__main">
         <div class="ak-com-column">
           <ul class="ak-com-lines" aria-label="{{t:ما في السلة|Items in your cart}}">
@@ -31,6 +31,14 @@
             </div>
             <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>{{t:حُذف من السلة:|Removed from your cart:}} {{t:مراجعة التقرير السنوي|Annual report review}}</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>{{t:تراجع|Undo}}<span class="ak-sr-only"> {{t:مراجعة التقرير السنوي|Annual report review}}</span></button></p>
           </li>
+          <li class="ak-com-line" data-com-line data-unit="300" data-title="{{t:مراجعة ثانية|Second review}}">
+            <div class="ak-com-line__item">
+              <div class="ak-com-line__text"><h2 class="heading-sm">{{t:مراجعة ثانية|Second review}}</h2><p class="body-sm ak-field__hint">{{t:بعد الرد على المراجعة الأولى|After the reply to the first review}}</p><p class="ak-inline caption" data-tone="info">{{icon:info}}<span>{{t:تغيّر السعر منذ زيارتك: كان {{money:280}} للواحدة.|The price changed since your last visit: it was {{money:280}} each.}}</span></p></div>
+              <div class="ak-com-line__sum"><p class="ak-com-line__price heading-sm" data-com-amount><bdi>{{money:300}}</bdi></p><p class="caption ak-field__hint">{{t:سعر الواحدة|Each}} <bdi>{{money:300}}</bdi></p></div>
+              <div class="ak-com-line__tools"><div class="ak-field"><label class="ak-field__label label" for="{{id:c}}">{{t:العدد|Quantity}}<span class="ak-sr-only"> {{t:مراجعة ثانية|Second review}}</span></label><div class="ak-control ak-numstep"><button type="button" tabindex="-1" data-com-step="-1" aria-disabled="true" aria-label="{{t:تقليل العدد|Decrease quantity}}">{{icon:minus}}</button><input id="{{id:c}}" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" value="1" aria-describedby="{{id:ch}}" data-com-error="{{id:ce}}"><button type="button" tabindex="-1" data-com-step="1" aria-label="{{t:زيادة العدد|Increase quantity}}">{{icon:plus}}</button></div><span class="caption ak-field__hint" id="{{id:ch}}">{{t:من 1 إلى 10|1 to 10}}</span><p class="ak-field__error caption" id="{{id:ce}}" hidden>{{icon:alert-octagon}}<span>{{t:اكتب عددًا صحيحًا من 1 إلى 10.|Enter a whole number from 1 to 10.}}</span></p></div><button type="button" class="ak-btn" data-variant="ghost" data-com-remove>{{icon:close}}<span>{{t:حذف|Remove}}<span class="ak-sr-only"> {{t:مراجعة ثانية|Second review}}</span></span></button></div>
+            </div>
+            <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>{{t:حُذف من السلة:|Removed from your cart:}} {{t:مراجعة ثانية|Second review}}</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>{{t:تراجع|Undo}}<span class="ak-sr-only"> {{t:مراجعة ثانية|Second review}}</span></button></p>
+          </li>
           <li class="ak-com-line" data-com-line data-unit="150" data-title="{{t:تصدير البيانات|Data export}}">
             <div class="ak-com-line__item">
               <div class="ak-com-line__text"><h2 class="heading-sm">{{t:تصدير البيانات|Data export}}</h2><p class="body-sm ak-field__hint">{{t:الأرقام المراجَعة في جدول واحد|Checked figures in one spreadsheet}}</p></div>
@@ -38,14 +46,6 @@
               <div class="ak-com-line__tools"><div class="ak-field"><label class="ak-field__label label" for="{{id:b}}">{{t:العدد|Quantity}}<span class="ak-sr-only"> {{t:تصدير البيانات|Data export}}</span></label><div class="ak-control ak-numstep"><button type="button" tabindex="-1" data-com-step="-1" aria-disabled="true" aria-label="{{t:تقليل العدد|Decrease quantity}}">{{icon:minus}}</button><input id="{{id:b}}" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" value="1" aria-describedby="{{id:bh}}" data-com-error="{{id:be}}"><button type="button" tabindex="-1" data-com-step="1" aria-label="{{t:زيادة العدد|Increase quantity}}">{{icon:plus}}</button></div><span class="caption ak-field__hint" id="{{id:bh}}">{{t:من 1 إلى 10|1 to 10}}</span><p class="ak-field__error caption" id="{{id:be}}" hidden>{{icon:alert-octagon}}<span>{{t:اكتب عددًا صحيحًا من 1 إلى 10.|Enter a whole number from 1 to 10.}}</span></p></div><button type="button" class="ak-btn" data-variant="ghost" data-com-remove>{{icon:close}}<span>{{t:حذف|Remove}}<span class="ak-sr-only"> {{t:تصدير البيانات|Data export}}</span></span></button></div>
             </div>
             <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>{{t:حُذف من السلة:|Removed from your cart:}} {{t:تصدير البيانات|Data export}}</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>{{t:تراجع|Undo}}<span class="ak-sr-only"> {{t:تصدير البيانات|Data export}}</span></button></p>
-          </li>
-          <li class="ak-com-line" data-com-line data-unit="45" data-title="{{t:نسخة مطبوعة مجلّدة|Printed bound copy}}">
-            <div class="ak-com-line__item">
-              <div class="ak-com-line__text"><h2 class="heading-sm">{{t:نسخة مطبوعة مجلّدة|Printed bound copy}}</h2><p class="body-sm ak-field__hint">{{t:تصلك بالبريد بعد المراجعة|Sent by post after the review}}</p><p class="ak-inline caption" data-tone="info">{{icon:info}}<span>{{t:تغيّر السعر منذ زيارتك: كان {{money:40}} للواحدة.|The price changed since your last visit: it was {{money:40}} each.}}</span></p></div>
-              <div class="ak-com-line__sum"><p class="ak-com-line__price heading-sm" data-com-amount><bdi>{{money:90}}</bdi></p><p class="caption ak-field__hint">{{t:سعر الواحدة|Each}} <bdi>{{money:45}}</bdi></p></div>
-              <div class="ak-com-line__tools"><div class="ak-field"><label class="ak-field__label label" for="{{id:c}}">{{t:العدد|Quantity}}<span class="ak-sr-only"> {{t:نسخة مطبوعة مجلّدة|Printed bound copy}}</span></label><div class="ak-control ak-numstep"><button type="button" tabindex="-1" data-com-step="-1" aria-label="{{t:تقليل العدد|Decrease quantity}}">{{icon:minus}}</button><input id="{{id:c}}" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" aria-valuenow="2" value="2" aria-describedby="{{id:ch}}" data-com-error="{{id:ce}}"><button type="button" tabindex="-1" data-com-step="1" aria-label="{{t:زيادة العدد|Increase quantity}}">{{icon:plus}}</button></div><span class="caption ak-field__hint" id="{{id:ch}}">{{t:من 1 إلى 10|1 to 10}}</span><p class="ak-field__error caption" id="{{id:ce}}" hidden>{{icon:alert-octagon}}<span>{{t:اكتب عددًا صحيحًا من 1 إلى 10.|Enter a whole number from 1 to 10.}}</span></p></div><button type="button" class="ak-btn" data-variant="ghost" data-com-remove>{{icon:close}}<span>{{t:حذف|Remove}}<span class="ak-sr-only"> {{t:نسخة مطبوعة مجلّدة|Printed bound copy}}</span></span></button></div>
-            </div>
-            <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>{{t:حُذف من السلة:|Removed from your cart:}} {{t:نسخة مطبوعة مجلّدة|Printed bound copy}}</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>{{t:تراجع|Undo}}<span class="ak-sr-only"> {{t:نسخة مطبوعة مجلّدة|Printed bound copy}}</span></button></p>
           </li>
           <li class="ak-com-line" data-com-line data-com-gone data-unit="0" data-title="{{t:ترجمة الملخص|Summary translation}}">
             <div class="ak-com-line__item">
@@ -62,15 +62,17 @@
         <section class="ak-breakdown body-sm" aria-labelledby="{{id:sum}}" data-com-summary>
           <h2 class="heading-sm" id="{{id:sum}}">{{t:ملخص المبلغ|Order summary}}</h2>
           <ul class="ak-breakdown__lines">
-            <li class="ak-breakdown__line"><span>{{t:المجموع قبل الضريبة|Subtotal}}</span><span class="ak-breakdown__amount" data-com-sub><bdi>{{money:690}}</bdi></span></li>
-            <li class="ak-breakdown__line"><span>{{t:الضريبة (نسبة تجريبية 15%)|Tax (sample rate 15%)}}</span><span class="ak-breakdown__amount" data-com-tax><bdi>{{money:103.50}}</bdi></span></li>
+            <li class="ak-breakdown__line"><span>{{t:المجموع قبل الضريبة|Subtotal}}</span><span class="ak-breakdown__amount" data-com-sub><bdi>{{money:900}}</bdi></span></li>
+            <li class="ak-breakdown__line" data-kind="discount"><span>{{t:خصم العضوية|Member discount}}</span><span class="ak-breakdown__amount" data-com-discount><bdi>{{money:-90}}</bdi></span></li>
+            <li class="ak-breakdown__line"><span>{{t:الضريبة (نسبة تجريبية 15%)|Tax (sample rate 15%)}}</span><span class="ak-breakdown__amount" data-com-tax><bdi>{{money:121.50}}</bdi></span></li>
+            <li class="ak-breakdown__line"><span>{{t:رسوم المعالجة|Processing fee}}</span><span class="ak-breakdown__amount"><bdi>{{money:18}}</bdi></span></li>
           </ul>
-          <p class="ak-breakdown__total heading-sm"><span>{{t:الإجمالي|Total}}</span><span class="ak-breakdown__amount" data-com-total><bdi>{{money:793.50}}</bdi></span></p>
-          <p class="caption ak-field__hint">{{t:تُضاف عند الدفع رسوم معالجة قدرها {{money:18}}. أسعار للعرض.|A processing fee of {{money:18}} is added at checkout. Sample prices.}}</p>
+          <p class="ak-breakdown__total heading-sm"><span>{{t:الإجمالي|Total}}</span><span class="ak-breakdown__amount" data-com-total><bdi>{{money:949.50}}</bdi></span></p>
+          <p class="caption ak-field__hint">{{t:تشمل رسوم معالجة قدرها {{money:18}}، تُدفع مرة واحدة لكل طلب. أسعار للعرض.|Includes the processing fee of {{money:18}}, charged once per request. Sample prices.}}</p>
         </section>
       </div>
       <div class="ak-actionbar" role="group" aria-label="{{t:المبلغ والمتابعة|Amount and next step}}" data-com-bar>
-        <div class="ak-actionbar__info"><p class="ak-actionbar__label caption">{{t:الإجمالي مع الضريبة|Total with tax}}</p><p class="ak-actionbar__value heading-sm" data-com-total><bdi>{{money:793.50}}</bdi></p></div>
+        <div class="ak-actionbar__info"><p class="ak-actionbar__label caption">{{t:الإجمالي، شامل الضريبة والرسوم|Total with tax and fee}}</p><p class="ak-actionbar__value heading-sm" data-com-total><bdi>{{money:949.50}}</bdi></p></div>
         <div class="ak-actionbar__actions"><a class="ak-btn" data-variant="primary" href="#">{{t:متابعة للدفع|Go to checkout}}</a></div>
       </div>
     </div></div>
@@ -87,6 +89,8 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
   function money(value) {
     var digits = Number.isInteger(value) ? 0 : 2, lang = root.closest('[lang]').lang;
     var number = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+    // a discount takes its minus sign from the second sample, which the build wrote for minus one
+    if (value < 0) return cart.dataset.comMinus.replace('1', function () { return number.replace('-', ''); });
     return cart.dataset.comZero.replace('0', function () { return number; });
   }
   function show(selector, value) {
@@ -101,13 +105,14 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
       line.querySelector('[data-com-amount] bdi').textContent = money(amount);
       sum += amount; live++;
     });
-    var tax = Math.round(sum * 15) / 100;
-    show('[data-com-sub]', sum); show('[data-com-tax]', tax); show('[data-com-total]', sum + tax);
+    // members get a tenth off, tax is counted on what is left, and the processing fee of 18 is charged once per order
+    var discount = Math.round(sum * 10) / 100, tax = Math.round((sum - discount) * 15) / 100, total = sum - discount + tax + 18;
+    show('[data-com-sub]', sum); show('[data-com-discount]', -discount); show('[data-com-tax]', tax); show('[data-com-total]', total);
     // nothing left to pay for: the sum and the way to the checkout go, the empty state comes
     cart.querySelector('[data-com-empty]').hidden = live > 0;
     cart.querySelector('[data-com-summary]').hidden = live === 0;
     cart.querySelector('[data-com-bar]').hidden = live === 0;
-    return money(sum + tax);
+    return money(total);
   }
   function limit(input, end) { return Number(input.getAttribute('aria-value' + end)); }
   // what is typed, with Arabic and Persian digits read as 0 to 9

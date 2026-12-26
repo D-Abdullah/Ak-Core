@@ -20,7 +20,7 @@
         <h1 class="overline ak-field__hint" id="{{id:h}}">{{t:المدونة|Blog}}</h1>
         <h2 class="ak-pub-title display-lg"><a class="ak-link" data-standalone href="#">{{t:طلب يحصل على ردّه من أول مرة|A request that gets answered the first time}}</a></h2>
         <p class="ak-pub-lead body-lg">{{t:خمس عادات صغيرة تغني عن جولة كاملة من الأسئلة.|Five small habits that save a whole round of questions.}}</p>
-        <p class="body-sm ak-field__hint">{{t:ليلى حسن · <time datetime="2027-03-10">10 مارس 2027</time> · 4 دقائق|Layla Hassan · <time datetime="2027-03-10">10 Mar 2027</time> · 4 min}}</p>
+        <p class="body-sm ak-field__hint">{{t:سارة علي · <time datetime="2027-03-10">10 مارس 2027</time> · 4 دقائق|Sara Ali · <time datetime="2027-03-10">10 Mar 2027</time> · 4 min}}</p>
       </div>
       <figure class="ak-pub-scene" aria-label="{{t:مشهد: طلب ينتظر معلومة|Scene: a request waiting for a detail}}">
         <p class="caption ak-field__hint">{{t:الطلب 1042 · مشروع أطلس|Request 1042 · Project Atlas}}</p>

@@ -22,6 +22,7 @@ The fixtures are **domain-free** (1.0.0 content pass, CONFLICT-PREP-023): they d
 | Layla Hassan | ليلى حسن | Requester of `REQ-2026-004812` |
 | Omar Nabil | عمر نبيل | Reviewer, team lead |
 | Sara Ali | سارة علي | Team member, assignee |
+| Karim Adel | كريم عادل | Support, replies to messages (TemplateAbout) |
 | Example Organization Ltd. | شركة المثال المحدودة | Organization account |
 | Alexandra Montgomery-Whitfield | ألكسندرا مونتغمري-ويتفيلد | Long-name test |
 | Fatima-Alexandra Montgomery-Whitfield-Abdelrahman | فاطمة الزهراء عبد الرحمن محمود الحسيني الأنصاري | Very long name in both languages; only for wrapping tests (List). The two names test length and are not a translation of each other |

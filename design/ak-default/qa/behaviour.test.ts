@@ -1275,11 +1275,11 @@ for (const lang of ['en', 'ar']) {
     const start = await digits(total);
     await lines.nth(2).locator('[data-com-step="1"]').click(); const more = await digits(total), amount = await digits(lines.nth(2).locator('[data-com-amount]'));
     await lines.nth(2).locator('[role="spinbutton"]').press('ArrowDown'); const back = await digits(total);
-    check('T3.7', `${lang}: the number of a line changes its amount and the total`, start === '793.50' && amount === '135' && more === '845.25' && back === start, { start, amount, more, back });
+    check('T3.7', `${lang}: the number of a line changes its amount and the total`, start === '949.50' && amount === '300' && more === '1104.75' && back === start, { start, amount, more, back });
     await lines.nth(0).locator('[data-com-remove]').click();
     const gone = await digits(total), undoFocused = await lines.nth(0).locator('[data-com-undo]').evaluate((e: Element) => e === document.activeElement), said = await at.locator('[data-com-said]').innerText();
     await lines.nth(0).locator('[data-com-undo]').click();
-    check('T3.7', `${lang}: a removed line leaves the total, offers undo where it stood, and comes back`, gone === '276' && undoFocused && said.includes(lang === 'ar' ? 'مراجعة التقرير السنوي' : 'Annual report review') && (await digits(total)) === start, { gone, undoFocused, said });
+    check('T3.7', `${lang}: a removed line leaves the total, offers undo where it stood, and comes back`, gone === '483.75' && undoFocused && said.includes(lang === 'ar' ? 'مراجعة التقرير السنوي' : 'Annual report review') && (await digits(total)) === start, { gone, undoFocused, said });
     for (let i = 0; i < 3; i++) await lines.nth(i).locator('[data-com-remove]').click();
     check('T3.7', `${lang}: with nothing left to pay the cart says so and offers no checkout`, (await at.locator('[data-com-empty]').isVisible()) && (await at.locator('.ak-actionbar').isHidden()) && (await at.locator('[data-com-summary]').isHidden()) && (await at.locator('[data-com-undone]:visible').count()) === 3); 
     const heading = await at.locator('[data-com-empty] h2').innerText(), listed = await at.locator('[data-com-gone] h2').isVisible();
@@ -1293,7 +1293,7 @@ for (const lang of ['en', 'ar']) {
     const built = (await total.textContent())!;
     await line.locator('[data-com-step="1"]').click(); const up = await total.textContent();
     await line.locator('[data-com-step="-1"]').click(); const down = await total.textContent();
-    check('T3.7', `${lang}: a total of the cart written by the script has the currency sign of the build`, up === built.replace('793.50', '845.25') && down === built && up !== built, { built, up, down }); await p.close(); }
+    check('T3.7', `${lang}: a total of the cart written by the script has the currency sign of the build`, up === built.replace('949.50', '1,104.75') && down === built && up !== built, { built, up, down }); await p.close(); }
   { const { p, at } = await open('TemplateProduct'), total = at.locator('.ak-actionbar [data-com-total] bdi'), built = (await total.textContent())!;
     await at.locator('input[value="double"]').check(); const up = await total.textContent();
     await at.locator('input[value="single"]').check(); const down = await total.textContent();
@@ -1303,15 +1303,15 @@ for (const lang of ['en', 'ar']) {
     const field = line.locator('[role="spinbutton"]'), error = line.locator('.ak-field__error');
     const state = async () => ({ value: await field.inputValue(), now: await field.getAttribute('aria-valuenow'), bad: (await field.getAttribute('aria-invalid')) === 'true', error: await error.isVisible(), total: await digits(total) });
     await field.fill('5'); const typing = await state();
-    check('T3.7', `${lang}: a valid quantity changes the total while the field still has the focus`, typing.total === '948.75' && typing.now === '5' && !typing.bad, typing);
+    check('T3.7', `${lang}: a valid quantity changes the total while the field still has the focus`, typing.total === '1570.50' && typing.now === '5' && !typing.bad, typing);
     await field.fill('\u0663'); await field.press('Tab'); const arabic = await state();
-    check('T3.7', `${lang}: an Arabic digit three is three`, arabic.value === '3' && arabic.now === '3' && arabic.total === '845.25' && !arabic.bad && !arabic.error, arabic);
+    check('T3.7', `${lang}: an Arabic digit three is three`, arabic.value === '3' && arabic.now === '3' && arabic.total === '1260' && !arabic.bad && !arabic.error, arabic);
     const wrong: unknown[] = [], control = line.locator('.ak-numstep'), wide = async () => (await control.boundingBox())!.width, usual = await wide();
     for (const text of ['25', '', 'abc', '0', '-3', '1e1', '2.5']) {
       await field.fill('3'); await field.press('Tab'); await field.fill(text); await field.press('Tab');
       const got = await state(), message = got.error ? await error.innerText() : '', described = ((await field.getAttribute('aria-describedby')) ?? '').split(' ').length;
       // "25" is typed in one step here, so the last valid number stays 3
-      if (!(got.value === text && got.bad && message.includes('1') && message.includes('10') && described === 2 && got.now === '3' && got.total === '845.25')) wrong.push({ text, ...got, message, described });
+      if (!(got.value === text && got.bad && message.includes('1') && message.includes('10') && described === 2 && got.now === '3' && got.total === '1260')) wrong.push({ text, ...got, message, described });
     }
     check('T3.7', `${lang}: a quantity that is empty, no whole number or outside 1 to 10 stays, is marked with the range and is not counted`, !wrong.length, wrong.slice(0, 3));
     const marked = await wide();
@@ -1325,7 +1325,7 @@ for (const lang of ['en', 'ar']) {
     const { p, at } = await open('TemplateCart'), line = at.locator('[data-com-line]').nth(0), said = at.locator('[data-com-said]');
     await line.locator('[data-com-remove]').click(); const removed = await said.textContent();
     await line.locator('[data-com-undo]').click(); const restored = await said.textContent();
-    check('T3.7', `${lang}: removal and undo are each spoken with the new total`, removed!.includes(lang === 'ar' ? 'حُذف' : 'Removed') && removed!.includes('276') && restored!.includes(lang === 'ar' ? 'عاد إلى السلة' : 'Restored') && restored!.includes('793.50'), { removed, restored }); await p.close(); }
+    check('T3.7', `${lang}: removal and undo are each spoken with the new total`, removed!.includes(lang === 'ar' ? 'حُذف' : 'Removed') && removed!.includes('483.75') && restored!.includes(lang === 'ar' ? 'عاد إلى السلة' : 'Restored') && restored!.includes('949.50'), { removed, restored }); await p.close(); }
   { // the confirmation must not end up under the bar that sticks to the bottom of a phone
     const { p, at } = await open('TemplateProduct', 390, 844);
     await at.locator('.ak-actionbar button').click();
