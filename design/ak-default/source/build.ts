@@ -419,7 +419,8 @@ function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
   for (let i = 0; i < first; i++) cells.push('<td></td>');
   for (let d = 1; d <= days; d++) {
     const c = code(d); const info = c ? dayInfo(c, lang) : null;
-    const a = [`class="ak-cal__day"`, `aria-label="${full(d)}${info ? `${lang === 'ar' ? '، ' : ', '}${info[1]}` : ''}"`];
+    const iso = [y, m, d].map((n) => String(n).padStart(2, '0')).join('-'); // for the product: a date is never read out of the translated name
+    const a = [`class="ak-cal__day"`, `data-date="${iso}"`, `aria-label="${full(d)}${info ? `${lang === 'ar' ? '، ' : ', '}${info[1]}` : ''}"`];
     if (c) a.push(`data-day-info="${c.replace(/[0-9.]+$/, '')}"`);
     if (+o.today === d) a.push('data-today aria-current="date"');
     if (off.has(d)) a.push('aria-disabled="true"'); if (r0 && d > r0 && d < r1) a.push('data-in-range');

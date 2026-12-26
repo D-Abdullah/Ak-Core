@@ -8,6 +8,20 @@ export const CHART_TYPES = ['bar', 'line', 'area', 'donut', 'sparkline'];
 const SYMBOLS = ['circle', 'rect', 'triangle', 'diamond'];
 const DASHES = ['solid', [6, 4], [2, 3], [10, 4, 2, 4]];
 
+const missing = (n) => n === null || n === undefined || Number.isNaN(n);
+// A name from the data as one line of text.
+const oneLine = (name) => String(name ?? '').replace(/\s+/g, ' ').trim();
+
+/**
+ * Why this description cannot be drawn truly, one entry per value: { row, column, category, series, text }. Empty when it can.
+ * row and column count as in the table, from 1, with the headings in column 1.
+ */
+export function drawingProblems(spec) {
+  // A part of a ring cannot be less than nothing: the library leaves it out and the other parts look like the whole.
+  const below = spec.type !== 'donut' ? [] : (spec.series[0]?.values ?? []).flatMap((v, i) => (v < 0 ? [{ row: i + 1, column: 2, category: spec.categories[i], series: spec.series[0].name, text: String(v) }] : []));
+  return [...(spec.problems ?? []), ...below];
+}
+
 /**
  * Fails early on a description that would draw a misleading chart.
  * A chart with no category or no series is valid: it is the empty state.
@@ -18,12 +32,42 @@ export function checkSpec(spec) {
   if (!spec.summary) throw new Error('chart: a chart needs one sentence that says what to see');
   if (!Array.isArray(spec.categories) || !Array.isArray(spec.series)) throw new Error('chart: categories and series are lists');
   for (const s of spec.series) if (s.values.length !== spec.categories.length) throw new Error(`chart: series "${s.name}" has ${s.values.length} values for ${spec.categories.length} categories`);
+  for (const s of spec.series) if (!s.values.every((v) => missing(v) || Number.isFinite(v))) throw new Error(`chart: series "${s.name}" has a value that is not a number`);
   if (spec.series.length > 8) throw new Error('chart: at most 8 series; group the rest');
   if (spec.type === 'donut' && spec.categories.length > 8) throw new Error('chart: a donut has at most 8 parts; group the rest');
 }
 
-/** A number as the chart writes it: the description's own format, or Western digits with grouping. */
-export const formatValue = (spec, n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : spec.format ? spec.format(n) : n.toLocaleString('en-US', { minimumFractionDigits: spec.decimals ?? 0, maximumFractionDigits: Math.max(2, spec.decimals ?? 0) }));
+/**
+ * A number as the chart writes it: the description's own format, or Western digits with grouping.
+ * spec.decimals is the least number of decimals. More are written when the number has them, so that no value is shown rounded.
+ * Only 15 significant digits count: beyond them a sum such as 0.1 + 0.2 holds nothing but the error of the machine.
+ */
+export function formatValue(spec, n) {
+  if (missing(n)) return '—';
+  if (spec.format) return spec.format(n);
+  const least = spec.decimals ?? 0;
+  const most = n ? 14 - Number(n.toExponential(14).split('e')[1]) : 0;
+  // Older browsers refuse more than 20 decimals, but they count significant digits at any size.
+  if (most > 20 && Number(n.toFixed(20)) !== Number(n.toPrecision(15))) return n.toLocaleString('en-US', { maximumSignificantDigits: 15 });
+  return (n || 0).toLocaleString('en-US', { minimumFractionDigits: least, maximumFractionDigits: Math.max(least, Math.min(most, 20)) }); // || 0: never "-0"
+}
+
+// The tooltip is a piece of the page, not of the drawing, so it runs the way of the page and Arabic and numbers keep their own order.
+// It is built from elements and text only: no HTML string and no style attribute, which a strict content security policy refuses.
+function tooltip(spec, params, rtl) {
+  const doc = globalThis.document, list = [params].flat(), item = !Array.isArray(params);
+  const el = (tag, className, ...children) => { const e = doc.createElement(tag); if (className) e.className = className; e.append(...children); return e; };
+  const text = (value) => el('bdi', '', value);
+  const box = el('div', 'ak-chart__tip', el('div', '', text(oneLine(item ? list[0].seriesName : list[0].name))));
+  box.dir = rtl ? 'rtl' : 'ltr';
+  box.setAttribute('aria-hidden', 'true'); // the status of the chart says the value
+  for (const p of list) {
+    const key = el('i', '');
+    key.style.color = p.color;
+    box.append(el('div', 'ak-chart__tip-row', el('span', '', key, text(oneLine(item ? p.name : p.seriesName))), text(formatValue(spec, spec.series[p.seriesIndex]?.values[p.dataIndex]))));
+  }
+  return box;
+}
 
 /**
  * The ECharts option of one chart.
@@ -31,6 +75,8 @@ export const formatValue = (spec, n) => (n === null || n === undefined || Number
  */
 export function buildOption(spec, theme, view = {}) {
   checkSpec(spec);
+  const [wrong] = drawingProblems(spec);
+  if (wrong) throw new Error(`chart: cannot draw "${wrong.text}" in row ${wrong.row}, column ${wrong.column}`);
   const { rtl = false, still = true, decal = false } = view;
   const text = { fontFamily: theme.fontFamily, fontSize: theme.fontSize, color: theme.label };
   const strong = { ...text, color: theme.text, fontWeight: 600 };
@@ -40,11 +86,9 @@ export function buildOption(spec, theme, view = {}) {
     textStyle: { fontFamily: theme.fontFamily },
     // The accessible name is the title and the sentence in the page, so the library's generated English label stays off.
     aria: { enabled: true, label: { enabled: false }, decal: { show: decal } },
-    // Rich text keeps the tooltip inside the drawing: an HTML tooltip needs style attributes, which a strict content security policy refuses.
     tooltip: {
-      renderMode: 'richText', confine: true, transitionDuration: 0, backgroundColor: theme.raised, borderColor: theme.border, borderWidth: 1,
+      renderMode: 'html', formatter: (params) => tooltip(spec, params, rtl), confine: true, transitionDuration: 0, backgroundColor: theme.raised, borderColor: theme.border, borderWidth: 1,
       textStyle: { fontFamily: theme.fontFamily, fontSize: theme.fontSize, color: theme.text },
-      valueFormatter: (v) => formatValue(spec, v === undefined || v === '-' || v === null ? null : Number(v)),
     },
   };
 
@@ -66,11 +110,15 @@ export function buildOption(spec, theme, view = {}) {
   const spark = spec.type === 'sparkline', bar = spec.type === 'bar';
   const labelled = bar && spec.series.length === 1; // every bar carries its value, so there is no value axis
   const line = { color: theme.axis, width: theme.gridWidth };
-  // With several lines each is also named beside its last point, so that the legend is not the only way to tell them apart.
-  const last = spec.categories.length - 1;
-  const named = (s, i) => (spec.series.length < 2 || spark ? s.values : s.values.map((value, at) => (at !== last ? value : {
-    value, label: { ...strong, show: true, formatter: s.name, align: rtl ? 'left' : 'right', position: spec.series.every((o, j) => j === i || (o.values[last] ?? 0) <= (value ?? 0)) ? 'top' : 'bottom' },
-  })));
+  // With several lines each is also named beside its last value, so that the legend is not the only way to tell them apart.
+  // The formatter is a function: as a string, braces in a name would be read as a template.
+  const named = (s, i) => {
+    if (spec.series.length < 2 || spark) return s.values;
+    const last = s.values.findLastIndex((v) => !missing(v));
+    return s.values.map((value, at) => (at !== last ? value : {
+      value, label: { ...strong, show: true, formatter: () => oneLine(s.name), align: rtl ? 'left' : 'right', position: spec.series.every((o, j) => j === i || missing(o.values[at]) || o.values[at] <= value) ? 'top' : 'bottom' },
+    }));
+  };
   return {
     ...base,
     tooltip: { ...base.tooltip, trigger: 'axis', axisPointer: { type: bar ? 'shadow' : 'line', lineStyle: line, shadowStyle: { color: theme.grid, opacity: 0.35 } } },
@@ -83,6 +131,7 @@ export function buildOption(spec, theme, view = {}) {
     },
     yAxis: {
       type: 'value', show: !spark && !labelled, position: rtl ? 'right' : 'left', scale: spark,
+      // The library rounds every tick to the decimals of the step, so a tick written in full has those decimals and no more.
       axisLabel: { ...text, formatter: (v) => formatValue({ ...spec, decimals: 0 }, v) },
       splitLine: { lineStyle: { color: theme.grid, width: theme.gridWidth } },
     },
