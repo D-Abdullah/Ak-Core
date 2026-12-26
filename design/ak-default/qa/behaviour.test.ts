@@ -821,4 +821,38 @@ for (const lang of ['en', 'ar']) {
     const shown = await p.locator('.ak-step__label > span, .ak-step__meta').evaluateAll(seen);
     check('T2.2', 'on paper every step is named', shown.length === 6 && shown.every(Boolean), shown); await p.close(); } }
 
+// ── T3.4: the checkout and system pages. One payment per press, typed data kept, errors tied to their fields, a day without a free time
+{ const openCard = async (card: string, lang: string) => { const p = await browser.newPage({ viewport: { width: 1280, height: 900 } }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') }); return { p, panel: p.locator(`.pv-panel[lang="${lang}"]`) }; };
+  for (const lang of ['en', 'ar']) {
+    { const { p, panel } = await openCard('TemplateCheckout', lang);
+      const pay = panel.locator('button[type="submit"]'), email = panel.locator('input[name="email"]'), result = (r: string) => panel.locator(`[data-txn-result="${r}"]`);
+      await email.fill('layla@'); await pay.click();
+      const bad = await email.evaluate((i: HTMLInputElement) => ({ invalid: i.getAttribute('aria-invalid'), said: document.getElementById(i.getAttribute('aria-describedby') ?? '')?.hidden, focused: i === document.activeElement, kept: i.value }));
+      check('T3.4', `${lang}: checkout names an unfinished address under its field and keeps it`, bad.invalid === 'true' && bad.said === false && bad.focused && bad.kept === 'layla@', bad);
+      await email.fill('layla@example.org'); await panel.locator('select[name="outcome"]').selectOption('declined'); await pay.click(); await result('declined').waitFor();
+      check('T3.4', `${lang}: after a declined card the typed data stays and the person can pay again`, (await email.inputValue()) === 'layla@example.org' && (await pay.getAttribute('aria-disabled')) === null);
+      await panel.locator('select[name="outcome"]').selectOption('unknown');
+      await panel.locator('form').evaluate((f: HTMLFormElement) => { (window as any).runs = 0; const real = window.setTimeout; (window as any).setTimeout = (fn: () => void, ms: number) => { (window as any).runs++; return real(fn, ms); }; f.requestSubmit(); f.requestSubmit(); });
+      await result('unknown').waitFor();
+      const after = await p.evaluate(() => (window as any).runs);
+      check('T3.4', `${lang}: two presses start one payment, and an unknown result keeps the button shut`, after === 1 && (await pay.getAttribute('aria-disabled')) === 'true', after); await p.close(); }
+    { const { p, panel } = await openCard('TemplateReview', lang);
+      const go = panel.locator('button[type="submit"]'), box = panel.locator('input[type="checkbox"]'), error = panel.locator('.ak-field__error');
+      await go.click(); const named = (await error.isVisible()) && (await box.getAttribute('aria-invalid')) === 'true';
+      await box.check(); await go.click();
+      check('T3.4', `${lang}: the check page asks for the confirmation before payment`, named && (await error.isHidden()) && (await panel.locator('[data-txn-ok]').isVisible()), named); await p.close(); }
+    { const { p, panel } = await openCard('TemplateChooseTime', lang);
+      const confirm = panel.locator('button[type="submit"]'), day = (v: string) => panel.locator(`input[name="day"][value="${v}"]`);
+      await confirm.click(); const asked = await panel.locator('.ak-field__error').isVisible();
+      await day('b').check(); const none = (await panel.locator('[data-txn-windows="b"]').isVisible()) && (await panel.locator('[data-txn-windows="a"]').isHidden());
+      await panel.locator('[data-txn-next]').click(); const moved = (await day('c').isChecked()) && (await panel.locator('[data-txn-windows="c"]').isVisible());
+      await panel.locator('[data-txn-windows="c"] input').first().check(); const words = await panel.locator('[data-txn-chosen]').innerText();
+      await confirm.click();
+      check('T3.4', `${lang}: a call needs a time, a day without one leads to the next day, and the choice is said with its zone`, asked && none && moved && words.includes('UTC+02:00') && (await panel.locator('[data-txn-ok]').isVisible()), { asked, none, moved, words }); await p.close(); }
+    { const { p, panel } = await openCard('TemplateSessionExpired', lang);
+      const password = panel.locator('input[name="password"]'), go = panel.locator('button[type="submit"]');
+      await go.click(); const tied = await password.evaluate((i: HTMLInputElement) => i.getAttribute('aria-invalid') === 'true' && document.getElementById(i.getAttribute('aria-describedby') ?? '')?.hidden === false && i === document.activeElement);
+      await password.fill('example-Pass-01'); await go.click();
+      check('T3.4', `${lang}: signing in again names the empty password and keeps the address`, tied && (await panel.locator('[data-txn-ok]').isVisible()) && (await panel.locator('input[name="email"]').inputValue()) === 'layla@example.com', tied); await p.close(); } } }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
