@@ -2,7 +2,7 @@
 
 Status: proposed · Date: {{DATE}}
 Deciders: project owner (decides) · Related: {{REQ}}
-Trigger: which line of the list in `docs/standards/06-adr.md`
+Trigger: which line of the list in `docs/standards/06-adr.md`, or "asked for by the owner"
 
 ## Context and problem
 

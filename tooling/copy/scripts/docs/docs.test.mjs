@@ -73,6 +73,18 @@ describe('the tree', () => {
     for (const d of table.docsFolders.filter((d) => d !== 'standards')) assert.ok(fs.existsSync(path.join(TREE, 'docs', d, 'README.md')), d);
   });
 
+  it('gives every section of a standard a place in its template, once', () => {
+    const pairs = { 'client-file': '01-client-file', brs: '02-brs', prd: '03-prd', srs: '04-srs', trd: '05-trd' };
+    for (const [template, standard] of Object.entries(pairs)) {
+      const rows = fs.readFileSync(path.resolve(HERE, '../../../../docs/standards', `${standard}.md`), 'utf8').split(/^## /m).find((part) => part.startsWith('2. '));
+      const wanted = [...rows.matchAll(/^\| (\d+) \|/gm)].map((m) => Number(m[1]));
+      const text = read(TREE, `docs/standards/templates/${template}.md`);
+      const named = [...text.matchAll(/^From the standard: sections? ([\d, ]+)\.$|The header above is section (\d+) of the standard\./gm)].flatMap((m) => (m[1] ?? m[2]).split(', ').map(Number));
+      assert.ok(wanted.length > 10, standard);
+      assert.deepEqual(named.sort((x, y) => x - y), wanted, template);
+    }
+  });
+
   it('is placed beside the files a project already has', () => {
     const root = temp();
     write(root, 'docs/notes-of-the-project.md', 'kept');
