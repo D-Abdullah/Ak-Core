@@ -62,6 +62,7 @@
 </div>
 <!--/PANEL-->
 <script>
+// Account setup: three steps that can each be left out, with a summary of what was saved beside them.
 document.querySelectorAll('[data-ak-component="TemplateOnboarding"]:not([data-ready])').forEach(function (root) {
   root.setAttribute('data-ready', '');
   var one = function (selector) { return root.querySelector(selector); };
@@ -75,12 +76,12 @@ document.querySelectorAll('[data-ak-component="TemplateOnboarding"]:not([data-re
     return !bad;
   }
   function checkAll(form) {
-    var wrong = [].slice.call(form.querySelectorAll('input[required]')).filter(function (input) { return !mark(input, !input.validity.valid); });
+    var wrong = [].slice.call(form.querySelectorAll('input[required]')).filter(function (input) { input.value = input.value.trim(); return !mark(input, !input.validity.valid); });
     if (wrong.length) wrong[0].focus();
     return !wrong.length;
   }
   var at = 1;
-  function put(key, value) { if (value) one('[data-ak-out="' + key + '"]').textContent = value; }
+  var notSet = one('[data-ak-out]').textContent;
   function step(next) {
     at = next;
     root.querySelectorAll('[data-ak-step]').forEach(function (part) { part.hidden = +part.dataset.akStep !== next; });
@@ -92,7 +93,11 @@ document.querySelectorAll('[data-ak-component="TemplateOnboarding"]:not([data-re
     }
     one('[data-ak-step="' + next + '"] h2').focus();
   }
-  function keep(key, value) { if (!value) return; put(key, value); one('[data-ak-out="' + key + '"]').setAttribute('data-ak-set', ''); }
+  function keep(key, value) {
+    var cell = one('[data-ak-out="' + key + '"]');
+    cell.textContent = value || notSet;
+    cell.toggleAttribute('data-ak-set', !!value);
+  }
   function save(form) {
     if (at === 1) {
       if (!checkAll(form)) return;
