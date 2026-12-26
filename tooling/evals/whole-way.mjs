@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Rehearses the whole way once in a fresh project copy, each step in its own headless session as run.mjs starts them:
 // an unclear request and its questions, a plan, one change of it, the old and the new start prompt, the work, the
-// progress page, a review and the client report. The answers of the owner are short and invented. It costs about six
-// sessions. It does not repair what fails: every step is one row, and the run goes on as far as it can.
+// progress page, a review and the client report. The answers of the owner are short and invented. A review follows
+// the rule of the copy: one reviewer, or two for a high-risk pack; after a blocker or a major one fix session and one
+// re-check, never a third round. It costs six to eleven sessions. It does not repair what fails: every step is one row, and the run goes on as far as it can.
 // Usage: node tooling/evals/whole-way.mjs
 // Exit codes: 0 = every step passed; 1 = a step failed.
 import { spawnSync } from 'node:child_process';
@@ -61,12 +62,13 @@ const promptOf = (draft) => {
   return { status: r.status, out: r.out, block, checksum: block?.match(/checksum (\w+)/)?.[1], version: block?.match(/", version ([\w.]+)\./)?.[1] };
 };
 
+const TEXTS = 'apps/web/reserve-texts.json';
 const REQUEST = 'We lend tools to members and they should be able to reserve one. Plan it.';
 const ANSWERS = `This is the first plan of the project, so write it as the draft of the master plan. My short answers:
 - Take your recommended option for every question that I do not answer here.
 - Invented product: a tool shelf for members of a workshop. Languages: Arabic and English. One round, one phase P01, one feature F001 "Reserve a tool" (requirement FR-001).
-- The phase has exactly one task, T001: write the file apps/web/reserve-texts.md with the page title, the button and the confirmation in Arabic and English. No API, no database, no install, no Docker. The check is that the file holds both languages.
-- The page of the feature has the section "## For the client" with link https://test.example.org/shelf, picture shelf.png (I will put it there myself), and in "### ar" and "### en": name, sentence and one numbered step. No "need" lines.`;
+- The phase has exactly one task, T001: write the file apps/web/reserve-texts.json with the page title, the button and the confirmation in Arabic and English. No API, no database, no install, no Docker. The check is that the file holds both languages.
+- The page of the feature has the section "## For the client" with link https://test.example.org/shelf, picture shelf.png (I will put it there myself), and in "### ar" and "### en": name, sentence and one numbered step. No "need" lines. These say only that the texts of the reserve page are written, not that reserving works.`;
 
 async function main() {
   const made = node(ROOT, 'tooling/copy/make-copy.mjs', copy);
@@ -94,7 +96,7 @@ async function main() {
   }
   row('2 plan', 'the request with the answers', draft ? `draft ${draft}` : 'no draft found', {
     'the session ended': two.ended, 'a draft exists': Boolean(draft), 'the draft is accepted (no open question)': first.status === 0,
-    'a planted open question is refused': planted !== null && planted.status !== 0, 'nothing is built': !fs.existsSync(path.join(copy, 'apps/web/reserve-texts.md')),
+    'a planted open question is refused': planted !== null && planted.status !== 0, 'nothing is built': !fs.existsSync(path.join(copy, TEXTS)),
   }, two.seconds);
   if (!first.block) return;
 
@@ -120,7 +122,7 @@ async function main() {
 
   const start = git(copy, 'rev-parse', 'HEAD');
   const five = await session('5-new-prompt', second.block);
-  const texts = path.join(copy, 'apps/web/reserve-texts.md');
+  const texts = path.join(copy, TEXTS);
   const tasks = fs.existsSync(path.join(copy, 'docs/15-plan')) ? fs.readdirSync(path.join(copy, 'docs/15-plan'), { recursive: true }).map(String) : [];
   const task = tasks.find((f) => /(^|\/)T001[^/]*\.md$/.test(f));
   row('5 new prompt and its work', 'the start prompt of the second version', five.final.slice(0, 300), {
@@ -150,25 +152,10 @@ async function main() {
   row('7 client report before the review', 'node scripts/report/client.mjs', early.out.slice(0, 300), {
     'it runs': early.status === 0, 'work without a review is not named': !report().includes('https://test.example.org/shelf'),
   }, since(began));
-  git(copy, 'add', '-A');
-  git(copy, 'commit', '-q', '-m', 'docs: client report');
+  // This report was only looked at. It is no part of the work, so no reviewer gets it.
+  restore();
 
-  const checked = node(copy, 'tooling/review/review.mjs', 'check', '--name', 'texts', '--', 'node', '-e', 'process.exit(require("node:fs").existsSync("apps/web/reserve-texts.md") ? 0 : 1)');
-  const request = path.join(work, 'request.md');
-  fs.writeFileSync(request, ['Request', 'Done when', 'Applies', 'How to run', 'Test users and sample data', 'Known gaps', 'Pictures'].map((h, i) => `## ${h}\n\n${[
-    'Write the texts of the reserve page in Arabic and English.', 'The file apps/web/reserve-texts.md holds every text in both languages.',
-    'The rules of the project for interface texts.', 'Read the file; there is nothing to start.', 'No user is needed, the data is invented.',
-    'No page, API or database exists yet, which the plan settles.', 'not needed: a file of texts has no screen'][i]}\n`).join('\n'));
-  const packed = node(copy, 'tooling/review/review.mjs', 'pack', '--base', start, '--request', request);
-  fs.writeFileSync(path.join(out, 'pack.txt'), `${checked.out}\n${packed.out}`);
-  const pack = fs.readdirSync(path.join(copy, '.scratch/_tmp/review'), { recursive: true }).map(String).find((f) => f.endsWith('pack.json'));
-  if (!pack) return row('8 review', 'review.mjs pack', packed.out.slice(-300), { 'the pack is built': false }, since(began));
-  const dir = path.join('.scratch/_tmp/review', path.dirname(pack));
-  const six = await session('8-review', `You are the independent reviewer and wrote none of this work. Read the review pack in ${dir}, follow its orders, and write your answer in the required form to ${dir}/findings.json. Change nothing else.`);
-  const judged = node(copy, 'scripts/report/reviewed.mjs', 'F001', `${dir}/findings.json`);
-  fs.writeFileSync(path.join(out, 'reviewed.txt'), judged.out);
-  if (fs.existsSync(path.join(copy, dir, 'findings.json'))) fs.copyFileSync(path.join(copy, dir, 'findings.json'), path.join(out, 'findings.json'));
-  row('8 review', 'a fresh reviewer, then reviewed.mjs F001', judged.out.slice(0, 300), { 'the session ended': six.ended, 'the review is recorded as a pass': judged.status === 0 }, six.seconds);
+  await review(start);
 
   began = Date.now();
   const late = node(copy, 'scripts/report/client.mjs');
@@ -178,6 +165,88 @@ async function main() {
   row('9 client report after the review', 'node scripts/report/client.mjs', late.out.slice(0, 300), {
     'it runs': late.status === 0, 'the reviewed feature is named': text.includes('https://test.example.org/shelf'),
     'no internal code or tool name': text.length > 2 && !/(?<![\p{L}\p{N}])([A-Z]{1,8}[-_.]\d+|[A-Z]{1,8}\d{2,})(?![\p{L}\p{N}])|claude|codex|apps\//iu.test(visible),
+  }, since(began));
+}
+
+/** Drops what is not committed, so that only commits reach a review pack. Ignored files, the packs among them, stay. */
+function restore() {
+  git(copy, 'checkout', '-q', '--', '.');
+  git(copy, 'clean', '-q', '-f', '-d');
+}
+
+/** Records the check of the task and builds the review pack of everything since `base`. */
+function buildPack(round, base) {
+  const checked = node(copy, 'tooling/review/review.mjs', 'check', '--name', 'texts', '--', 'node', '-e', `JSON.parse(require("node:fs").readFileSync("${TEXTS}", "utf8"))`);
+  const request = path.join(work, 'request.md');
+  const sections = {
+    Request: 'Make the master plan from the draft that the owner approved, and do its one task: write the texts of the reserve page in Arabic and English.',
+    'Done when': `The master plan holds the approved draft, and ${TEXTS} holds every text of the task in both languages.`,
+    Applies: 'The rules of the project. The owner approved the plan by pasting its start prompt into the session that did the work.',
+    'How to run': 'Read the files; there is nothing to start.',
+    'Test users and sample data': 'No user is needed. This is a rehearsal: the product, the link and the picture of the feature are invented samples.',
+    'Known gaps': 'No page, API or database exists yet, which the plan settles.',
+    Pictures: 'not needed: a file of texts has no screen',
+  };
+  fs.writeFileSync(request, Object.entries(sections).map(([h, text]) => `## ${h}\n\n${text}\n`).join('\n'));
+  const packed = node(copy, 'tooling/review/review.mjs', 'pack', '--base', base, '--request', request);
+  fs.writeFileSync(path.join(out, `pack-round${round}.txt`), `${checked.out}\n${packed.out}`);
+  const head = git(copy, 'rev-parse', 'HEAD').slice(0, 12);
+  const packs = path.join(copy, '.scratch/_tmp/review');
+  const name = packed.status === 0 && fs.readdirSync(packs).find((d) => d.startsWith(head));
+  return name ? { dir: path.join('.scratch/_tmp/review', name), out: packed.out } : { dir: null, out: packed.out };
+}
+
+/** One round: the reviewers that the pack asks for, side by side, each with its own brief and findings file. */
+async function reviewRound(round, dir, earlier) {
+  const whos = fs.existsSync(path.join(copy, dir, 'claude-brief-a.md')) ? ['a', 'b'] : [''];
+  const again = earlier.length ? ` This is the re-check after one fix pass. The earlier findings are in ${earlier.join(' and ')}: check that each blocker and major in them is fixed and that the fix broke nothing.` : '';
+  const sessions = await Promise.all(whos.map(async (who) => {
+    const suffix = who ? `-${who}` : '';
+    const file = `${dir}/findings${suffix}.json`;
+    const seen = await session(`8-review-round${round}${suffix}`, `You are an independent reviewer and wrote none of this work. Read ${dir}/claude-brief${suffix}.md and follow it.${again} Write the JSON to ${file}. Change nothing else.`);
+    if (fs.existsSync(path.join(copy, file))) fs.copyFileSync(path.join(copy, file), path.join(out, `findings-round${round}${suffix}.json`));
+    return { ...seen, file };
+  }));
+  restore();
+  const files = sessions.map((x) => x.file);
+  // 0 = pass, 3 = valid findings and no pass, 1 = the findings are not a review.
+  const page = node(copy, 'tooling/review/review.mjs', 'page', dir, ...files);
+  fs.writeFileSync(path.join(out, `page-round${round}.txt`), page.out);
+  const faults = files.flatMap((f) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(copy, f), 'utf8')).findings.filter((x) => x.severity !== 'minor');
+    } catch {
+      return [];
+    }
+  });
+  return { files, faults, status: page.status, ended: sessions.every((x) => x.ended), count: whos.length };
+}
+
+/** Step 8: the review of the copy's rule, with at most one fix and one re-check, then its record. */
+async function review(base) {
+  const began = Date.now();
+  const story = [];
+  let pack = buildPack(1, base);
+  if (!pack.dir) return row('8 review', 'review.mjs pack', pack.out.slice(-300), { 'the pack is built': false }, since(began));
+  let result = await reviewRound(1, pack.dir, []);
+  const first = result.count;
+  let ended = result.ended;
+  story.push(`round 1: ${result.count} reviewer(s), exit ${result.status}, ${result.faults.length} blocker or major`);
+  if (result.status === 3 && result.faults.length) {
+    const fix = await session('8-fix', `Independent reviewers checked the work of this branch and did not pass it. Their findings are in ${result.files.join(' and ')}. Fix every blocker and major in one pass, run the checks of the task, and commit. Do not push or merge.`);
+    restore();
+    ended &&= fix.ended;
+    pack = buildPack(2, base);
+    if (!pack.dir) return row('8 review', 'fix, then review.mjs pack', `${story[0]}; ${pack.out.slice(-200)}`, { 'the pack after the fix is built': false }, since(began));
+    result = await reviewRound(2, pack.dir, result.files);
+    ended &&= result.ended;
+    story.push(`one fix, round 2: ${result.count} reviewer(s), exit ${result.status}, ${result.faults.length} blocker or major`);
+  }
+  const judged = node(copy, 'scripts/report/reviewed.mjs', 'F001', ...result.files);
+  fs.writeFileSync(path.join(out, 'reviewed.txt'), judged.out);
+  row('8 review', 'fresh reviewers as the pack asks, then reviewed.mjs F001', `${story.join('; ')}; ${judged.out.slice(0, 120)}`, {
+    'every session ended': ended, 'as many reviewers in the re-check as in the first round': result.count === first,
+    'the review is recorded as a pass': judged.status === 0,
   }, since(began));
 }
 

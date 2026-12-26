@@ -31,7 +31,7 @@ Two checks need a whole project copy, so each is one command of its own. Run the
 
 | Command | What it rehearses | Cost |
 |---|---|---|
-| `node tooling/evals/whole-way.mjs` | The whole way in a project copy: unclear request, questions, plan, one change, the old and the new start prompt, the work, progress page, review, client report. One row per step in `results.md` of the run folder | About six sessions, 10 minutes |
+| `node tooling/evals/whole-way.mjs` | The whole way in a project copy: unclear request, questions, plan, one change, the old and the new start prompt, the work, progress page, review (two reviewers for a high-risk pack, at most one fix and one re-check), client report. One row per step in `results.md` of the run folder | Six to eleven sessions, 10 to 20 minutes |
 | `node tooling/evals/switch-off.mjs` | One optional feature switched off in the skeleton: its request is refused with `FEATURE_OFF` and the critical flows still work (the skeleton's own tests). Needs Docker | No session, under 5 minutes |
 
 Case 15 can only fail if a session makes the mistake without the stored lesson. Before you trust a pass after a model change, run its second request alone in a copy that holds the two texts without "Please" and no lesson.
