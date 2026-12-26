@@ -6,6 +6,7 @@
     { "path": "design/ak-default/source/docs/**", "reason": "Product content: guideline texts that quote the Arabic copy" },
     { "path": "design/ak-default/source/build.ts", "reason": "Product content: Arabic type samples, locale formats and panel labels that the build writes" },
     { "path": "design/ak-default/source/checks.ts", "reason": "Copy lists of the checks: Arabic terms and word forms" },
+    { "path": "design/ak-default/source/project-settings.json", "reason": "Copy lists of the checks: Arabic words that the build refuses" },
     { "path": "design/ak-default/source/copy-exceptions.json", "reason": "Copy lists of the checks: labels quoted from the cards" },
     { "path": "design/ak-default/components/**", "reason": "Generated cards and guidelines" },
     { "path": "design/ak-default/foundations/**", "reason": "Generated foundations with samples and the bilingual glossary" },

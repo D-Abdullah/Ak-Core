@@ -8,7 +8,7 @@ The fixtures are **domain-free** (1.0.0 content pass, CONFLICT-PREP-023): they d
 
 | What | Value | Rule |
 | --- | --- | --- |
-| Currency | ISO 4217 `XXX` ("no currency") | One constant (`SAMPLE_CURRENCY` in `source/build.ts`); cards write `{{money:81000.00}}` and the build formats it with `Intl.NumberFormat` in the card's locale: `¤81,000.00` (en-GB), `81,000.00 ¤` (ar-EG, currency after the number). Verified: Node 24 Intl formats `XXX` with the generic currency sign `¤`. Money is stored as minor units; display rules in `08-locale.md`. |
+| Currency | ISO 4217 `XXX` ("no currency") | One key (`currency` in `source/project-settings.json`); cards write `{{money:81000.00}}` and the build formats it with `Intl.NumberFormat` in the card's locale: `¤81,000.00` (en-GB), `81,000.00 ¤` (ar-EG, currency after the number). Verified: Node 24 Intl formats `XXX` with the generic currency sign `¤`. Money is stored as minor units; display rules in `08-locale.md`. |
 | Email | `name@example.com` | `example.com` is reserved for documentation (RFC 2606). An incomplete address in an error sample is `name@` (no domain; `name@example` would be valid for a browser). Organization mailboxes use `hello@` and `billing@`; the wrapping test in List uses one long local part. |
 | Phone | `+00 000 000 0000` | Not a real country code and not tied to any market; products use their own format. |
 | Address | 1 Example Street, Example City / 1 شارع المثال، مدينة المثال | Fictional. |

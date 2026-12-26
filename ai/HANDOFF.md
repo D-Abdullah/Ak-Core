@@ -1,15 +1,15 @@
 # Live state
 
-The one state file of the agents: what is true now, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md), graph with the status of every task: [waves/ak-default-2.0.json](waves/ak-default-2.0.json). Finished batches with their proofs, limits and backlog: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-148 to PD-171. Everything in `prep/` is history.
+The one state file of the agents: what is true now, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md), graph with the status of every task: [waves/ak-default-2.0.json](waves/ak-default-2.0.json). Finished batches with their proofs, limits and backlog: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-148 to PD-172. Everything in `prep/` is history.
 
 **Leader:** the session `577076e9` (since 2026-12-25, 20:15 Cairo). A new session writes its own name here first; a session that no longer stands here stops writing.
 
 ## Now (2026-12-26, waves 0 to 3 are joined, wave 4 is close to its end)
 
-- **Joined today:** the repairs of wave 3 (`5ca2cb3`; whole tree: build, typecheck, 1039 behaviour checks, 286 negative tests, 0 failed), the repairs of T4.20 and T4.22 (same reviewer: all four findings closed), T4.4 (guides, decision index, finding codes), the stop check that reads the worktree of the session (`17e7112`).
-- **Running:** T4.6 on `agent/claude/ds2-t4.6` (last suite of its writer); the reviewer of wave 3 re-checks R1 to R9 at `756f99e`, no third round; a fresh reviewer reads T3.5 and T3.7 (`.scratch/notes/review-wave3c-brief.md`); the image of the test browser is downloading (about 20 KB/s, limit six hours).
+- **Joined today:** the repairs of wave 3 (`5ca2cb3`; whole tree: build, typecheck, 1039 behaviour checks, 286 negative tests, 0 failed), the repairs of T4.20 and T4.22 (same reviewer: all four findings closed), T4.4 (guides, decision index, finding codes), T4.6 (one settings file for the facts of a project), the stop check that reads the worktree of the session (`17e7112`).
+- **Running:** T4.7a on `agent/claude/ds2-t4.7a` (copy tool, manifest, check, guide; PD-172); the reviewer of wave 3 re-checks R1 to R9 at `756f99e`, no third round; a fresh reviewer reads T3.5 and T3.7 (`.scratch/notes/review-wave3c-brief.md`); the image of the test browser is downloading (about 20 KB/s, limit six hours).
 - **T4.24, second owner patch:** `docs/change-requests/CR-046-owner-2.patch`, sha256 `cf032944584ada627fbd64d335e8583bd52c9dbba265baf12f77ef19c08ee038`. Two reviewers pass it: 389 hook tests, all their findings closed. **The owner applies it**; then T4.24 is `joined`.
-- **Next:** join T4.6; T4.7 (copy guide and rehearsal, needs T4.6 and T4.24); T4.8; T4.5; T5.1 to T5.6. T4.4 and T4.6 are reviewed in the next batch.
+- **Next:** T4.7 (last rehearsal with fresh agents, needs T4.7a and T4.24); T4.8; T4.5; T5.1 to T5.6. T4.4 and T4.6 are reviewed in the next batch.
 
 ## Waits for the owner
 

@@ -918,13 +918,30 @@
       "effort": "H",
       "check": "AK-Core output identical; a missing, broken or emptied file fails",
       "done": "A page with \"Pending\", \"Approved\" and one refused domain word is refused here and builds with the settings and the glossary of the copy",
-      "status": "planned"
+      "status": "joined"
+    },
+    {
+      "id": "T4.7a",
+      "wave": 4,
+      "title": "Copy tool, manifest, copy check and guide, rehearsed in a clone that has the second owner patch",
+      "needs": ["T4.4", "T4.6", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20"],
+      "after": ["T4.22"],
+      "owns": [
+        "docs/copy-guide/",
+        "tooling/copy/"
+      ],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "H",
+      "check": "Tests of the tool; rehearsal in a new folder outside the repository; a fault placed only in the copy is refused",
+      "done": "The copy is made, built and checked with one command each",
+      "status": "running"
     },
     {
       "id": "T4.7",
       "wave": 4,
-      "title": "Copy guide, manifest, copy check, rehearsal with a page and two documents by fresh agents (point 10)",
-      "needs": ["T4.4", "T4.6", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20", "T4.24"],
+      "title": "Final rehearsal of the copy with a page and two documents by fresh agents (point 10)",
+      "needs": ["T4.7a", "T4.24"],
       "after": ["T4.22"],
       "owns": [
         "docs/copy-guide/",
