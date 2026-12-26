@@ -8,6 +8,7 @@
 //   node run-log.mjs mistake --what "..." --kind "..." --cause "..." [--guard "..."] [--lesson "..."]
 //   node run-log.mjs lessons                                    the kept lessons, for the brief of an agent
 //   node run-log.mjs show                                       the slowest and the failed slices, repeated mistakes
+//                                                               with the guard or lesson of each cause
 //
 // Options: --file <path>; default .scratch/notes/run-log.md below the current folder.
 //          --lessons <path>; default docs/13-operations/LESSONS.md below the current folder.
@@ -130,9 +131,11 @@ const run = () => {
   } else if (command === 'mistake') {
     const date = new Date().toISOString().slice(0, 10);
     const [what, kind, cause, guard] = [option('what'), option('kind'), option('cause'), option('guard', false)];
-    all.splice(table(all, MISTAKES).end, 0, row([date, what, kind, cause, guard]));
+    // Without a guard the lesson stands in its place, so that `show` can tell which cause it belongs to.
+    const lesson = args.includes('--lesson') ? option('lesson') : '';
+    all.splice(table(all, MISTAKES).end, 0, row([date, what, kind, cause, guard || (lesson && `lesson: ${lesson}`)]));
     // The lesson goes first: when it is refused, nothing is written and the whole command can be run again.
-    if (args.includes('--lesson')) keepLesson(date, option('lesson'), kind, guard);
+    if (lesson) keepLesson(date, lesson, kind, guard);
     save(all);
   } else if (command === 'lessons') {
     const kept = fs.existsSync(lessonsFile) ? lessonTable().rows : [];
@@ -144,8 +147,16 @@ const run = () => {
     const slow = slices.map((c) => [minutes(c[2], c[3]), c]).filter(([m]) => !Number.isNaN(m)).sort((a, b) => b[0] - a[0]);
     for (const [m, c] of slow.slice(0, 3)) console.log(`slow: ${c[0]} (${c[1]}) ${m} min, ${c[4]}`);
     for (const c of slices.filter((s) => /fail/i.test(s[4]))) console.log(`failed: ${c[0]} (${c[1]}): ${c[5] || 'no reason written'}`);
-    const kinds = Map.groupBy(table(all, MISTAKES).rows.map(([, c]) => c[2]), (k) => k.toLowerCase());
-    for (const [kind, found] of kinds) if (found.length > 1) console.log(`repeated mistake: ${kind}, ${found.length} times`);
+    const kinds = Map.groupBy(table(all, MISTAKES).rows.map(([, c]) => c), (c) => String(c[2]).toLowerCase());
+    for (const [kind, found] of kinds) {
+      if (found.length < 2) continue;
+      console.log(`repeated mistake: ${kind}, ${found.length} times`);
+      // One kind can have several causes, and each has its own guard or lesson.
+      for (const same of Map.groupBy(found, (c) => String(c[3]).toLowerCase()).values()) {
+        const guards = [...new Set(same.map((c) => c[4]).filter(Boolean))];
+        console.log(`  ${same[0][3]}: ${guards.join('; ') || 'no guard or lesson yet'}`);
+      }
+    }
   } else {
     throw new Error('use start, end, mistake, lessons or show');
   }

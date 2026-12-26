@@ -467,6 +467,27 @@ test('the hook lines name scripts that exist', () => {
 const runLog = (dir) => (...args) => spawnSync(process.execPath, [path.join(here, 'run-log.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
 const fault = ['mistake', '--what', 'sent the mail twice', '--kind', 'retry', '--cause', 'no key', '--guard', 'give each send a key'];
 
+test('show prints beside a repeated kind the guard or the lesson of each cause, and nothing of another kind', (t) => {
+  const dir = temp(t);
+  fs.mkdirSync(path.join(dir, 'docs/13-operations'), { recursive: true });
+  const run = runLog(dir);
+  const mistake = (kind, cause, ...more) => assert.equal(run('mistake', '--what', 'w', '--kind', kind, '--cause', cause, ...more).status, 0);
+  mistake('retry', 'no key', '--lesson', 'A send needs a key');
+  mistake('Retry', 'the clock of the device', '--guard', 'take the time of the server', '--lesson', 'Device clocks are wrong');
+  mistake('retry', 'No key');
+  mistake('retry', 'nobody looked');
+  mistake('layout', 'a fixed width', '--lesson', 'Widths are not fixed');
+  assert.deepEqual(run('show').stdout.trim().split('\n'), [
+    'no runs logged',
+    'repeated mistake: retry, 4 times',
+    '  no key: lesson: A send needs a key',
+    '  the clock of the device: take the time of the server',
+    '  nobody looked: no guard or lesson yet',
+  ]);
+  // The lessons file keeps its own columns: a lesson is not copied into "What we do now".
+  assert.match(fs.readFileSync(path.join(dir, 'docs/13-operations/LESSONS.md'), 'utf8'), /\| A send needs a key \| retry \|  \|/);
+});
+
 test('a lesson goes into the tracked file, once, and the rest of the run log does not', (t) => {
   const dir = temp(t);
   fs.mkdirSync(path.join(dir, 'docs/13-operations'), { recursive: true });
