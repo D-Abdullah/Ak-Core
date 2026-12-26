@@ -6,7 +6,7 @@
 | Title | P21 states what was checked; a review with a pack has its own findings schema |
 | Date | 2026-12-25 |
 | Author | Claude Code (agent) |
-| Status | PROPOSED |
+| Status | Approved by the owner on 2026-12-26 as written, option 2 (PD-173) |
 | Class | spec-text (+ schema A.2) |
 | Sources | Point 25 of the owner; plan task T4.13 |
 | Impacted IDs | P21, Appendix A.2 |

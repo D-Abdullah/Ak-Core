@@ -247,6 +247,9 @@ test('the hook tests pass with the hooks and protected paths of the edition', (t
   const dir = temp(t, 'hooks-');
   fs.cpSync(path.join(root, '.claude/hooks'), path.join(dir, '.claude/hooks'), { recursive: true });
   fs.cpSync(path.join(edition, 'files/.claude/hooks'), path.join(dir, '.claude/hooks'), { recursive: true });
+  // The hook tests also read the settings and look for every script that they start.
+  fs.cpSync(path.join(root, '.claude/settings.json'), path.join(dir, '.claude/settings.json'));
+  for (const p of ['tooling/session', '.claude/skills/ak-plan']) fs.cpSync(path.join(root, p), path.join(dir, p), { recursive: true });
   const r = run(path.join(dir, '.claude/hooks/tests/test-hooks.sh'), []);
   assert.equal(r.status, 0, r.stdout.slice(-2000));
   // The two paths that only the copy protects.

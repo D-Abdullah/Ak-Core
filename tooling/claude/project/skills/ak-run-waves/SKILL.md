@@ -34,7 +34,7 @@ Shared files (lists, lockfiles, generated files, the graph, the state file) belo
 
 ## 3. Start a task
 
-1. `git worktree add .claude/worktrees/<id> -b agent/<agent>/<id> <integration branch>`. One worktree per file set; two writers never share one.
+1. Look at the free disk space first; under 40 GB, tell the owner the number and what uses the most. `git worktree add .claude/worktrees/<id> -b agent/<agent>/<id> <integration branch>`. One worktree per file set; two writers never share one.
 2. Write the brief to `.scratch/_tmp/waves/<id>.md`. The writer knows nothing of this conversation:
 
 ```
@@ -78,7 +78,8 @@ Never weaken the check, and never a third try in the same way. A held task retur
 
 1. Review the batch once (skill `ak-review`); high risk gets two reviewers.
 2. Update the state file once, at most ten lines: joined, running, held with reason, next, what waits for the owner.
-3. Pick again (section 2).
+3. Clean up: `git worktree remove <path>`, without force, for each worktree whose work is pushed and joined. It deletes ignored files without a word, so look at `git status --short --ignored` there first. Remove your own test copies too. Keep and name everything that is not committed, not pushed, not joined or not yours.
+4. Pick again (section 2).
 
 Stop and report when: a gate or owner stop is reached, nothing is ready, or every remaining task waits for a decision. Ask that decision once, numbered, recommendation first. Pushing, merging into the main branch, tags and releases are not yours.
 

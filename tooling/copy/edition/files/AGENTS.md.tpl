@@ -48,6 +48,7 @@ No feature code before the owner has approved the database design. The skeleton 
 8. Update state once per batch, ten lines at most. No evidence file for small work.
 9. After two failed corrections of the same problem, start clean with a better prompt.
 10. Report in five lines: result, check, what is left.
+11. Watch the disk space. Check it at the start of every conversation and before heavy work (new worktree, install, build, browser tests, trial copy). Under 40 GB free, tell the person you work for: the number, and what uses the most. Clean up after yourself: remove a worktree when its work is pushed and joined, and your own test copies and temporary folders when their run is over. Never delete work that is not committed, not pushed or not joined, or anything that you did not create.
 
 Before writing code, read `docs/standards/13-code.md`; run `docker compose run --rm --build tools node tooling/code-rules/check.mjs` once per join.
 

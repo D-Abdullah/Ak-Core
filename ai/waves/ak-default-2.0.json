@@ -867,6 +867,26 @@
       "effort": "H",
       "check": "Hook tests in a clone with the patch; two reviewers",
       "done": "The owner has applied the patch and the hook tests pass on the 2.0 branch",
+      "status": "joined"
+    },
+    {
+      "id": "T4.25",
+      "wave": 4,
+      "title": "CR-047: the approved text of P21, and one form of Codex review, the pack",
+      "needs": ["T4.13", "T4.24"],
+      "after": [],
+      "owns": [
+        "tooling/agents/",
+        "tooling/review/",
+        "docs/spec/AK-Core-Master-Prompt.md",
+        "docs/spec/core/appendix-a-schemas.md",
+        "agent-kit/"
+      ],
+      "by": ["C"],
+      "risk": "H",
+      "effort": "H",
+      "check": "Tests of the adapter and of the review pack, hook tests, links; two reviewers",
+      "done": "The adapter knows only the pack, refuses the two old modes with a clear message, and no active file names them",
       "status": "running"
     },
     {
@@ -941,7 +961,7 @@
       "id": "T4.7",
       "wave": 4,
       "title": "Final rehearsal of the copy with a page and two documents by fresh agents (point 10)",
-      "needs": ["T4.7a", "T4.24"],
+      "needs": ["T4.7a", "T4.24", "T4.25"],
       "after": ["T4.22"],
       "owns": [
         "docs/copy-guide/",

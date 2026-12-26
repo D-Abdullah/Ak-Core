@@ -6,7 +6,7 @@
 | Title | Part 3.2 names the folders that a project copy really gets; the long plan names the present place of two state files |
 | Date | 2026-12-26 |
 | Author | Claude Code (agent) |
-| Status | PROPOSED |
+| Status | Approved by the owner on 2026-12-26 as written, option 1 (PD-173) |
 | Class | spec-text |
 | Sources | Plan task T4.7; PD-172 |
 | Impacted IDs | `AK-CORE.md` 3.2; Master Implementation Plan (text only, no task or gate) |

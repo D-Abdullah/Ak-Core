@@ -88,13 +88,14 @@ Capability packs (Part 10) are not pre-built in 1.0: the first project that need
 │   ├── scripts/                   # deploy, backup, restore, rotate
 │   └── cloudflare/                # DNS, WAF, cache rules as code
 ├── design/
+│   ├── ak-default/                # the design system: its source, build and checks, changed by the project
 │   ├── brand/                     # logo, colors, fonts, references (owner input)
 │   ├── claude-design/             # exported HTML from Claude Design (Part 14.6)
 │   │   ├── Web/  APP/  Admin/
 │   ├── reviews/                   # design QA reports and screenshots
 │   └── approved/                  # frozen snapshot of approved exports
 ├── docs/
-│   ├── 00-ak-core/                # pinned AK-Core version and local exceptions
+│   ├── 00-ak-core/                # pinned AK-Core version and local exceptions; adr/ (inherited decisions), page-example/ (one worked page)
 │   ├── 01-client/                 # proposal content, built PDF/DOCX, signed copy
 │   ├── 02-business/BRS.md
 │   ├── 03-product/PRD.md
@@ -108,7 +109,9 @@ Capability packs (Part 10) are not pre-built in 1.0: the first project that need
 │   ├── 11-security/               # threat model, authz matrix, data classification
 │   ├── 12-quality/                # test strategy, test reports, release checklists
 │   ├── 13-operations/             # runbooks, deploy, backup/restore, incident playbooks
-│   └── 14-releases/               # release notes, go/no-go records
+│   ├── 14-releases/               # release notes, go/no-go records
+│   ├── 15-plan/                   # the plan of the project and its task graph
+│   └── standards/                 # how to write documents, code and page maps
 ├── ai/
 │   ├── INTAKE.md  PROJECT-CONTEXT.md  CURRENT-STATE.md  PROGRESS.json
 │   ├── PLAN.md  TODO.md  OPEN-QUESTIONS.md  ASSUMPTIONS.md  RISKS.md
@@ -117,7 +120,12 @@ Capability packs (Part 10) are not pre-built in 1.0: the first project that need
 │   ├── reviews/                   # Codex and subagent review reports
 │   ├── approvals/  conflicts/  handoffs/  recovery/   # see Part 25.1
 │   └── runs/                      # logs of delegated Codex/Grok Build runs
-├── .claude/  CLAUDE.md  AGENTS.md
+├── tooling/                       # what the agents and checks run: agents/, claude/ (source of the skills), code-rules/,
+│                                  # debug-kit/, eslint/, patterns/, review/, session/, validators/, waves/
+├── scripts/                       # commands of the project: app/, docs/, plan/, report/
+├── agent-kit/                     # prompt and schema of the independent review
+├── private/                       # client material; Git ignores its content
+├── .claude/  .codex/  .githooks/  CLAUDE.md  AGENTS.md
 ├── ak.modules.yaml                # enabled kernel modules and packs (Part 9)
 ├── .github/workflows/
 └── README.md  SECURITY.md  CHANGELOG.md

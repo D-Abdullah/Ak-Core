@@ -1,6 +1,6 @@
 # Live state
 
-The one state file of the agents: what is true now, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md), graph with the status of every task: [waves/ak-default-2.0.json](waves/ak-default-2.0.json). Finished batches with their proofs, limits and backlog: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-148 to PD-172. Everything in `prep/` is history.
+The one state file of the agents: what is true now, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md), graph with the status of every task: [waves/ak-default-2.0.json](waves/ak-default-2.0.json). Finished batches with their proofs, limits and backlog: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-148 to PD-174. Everything in `prep/` is history.
 
 **Leader:** the session `577076e9` (since 2026-12-25, 20:15 Cairo). A new session writes its own name here first; a session that no longer stands here stops writing.
 
@@ -11,16 +11,17 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 - **Joined and pushed:** the repairs of the shop pages and emails (`78f6f6aa`; build, typecheck, 315 negative tests, 1077 behaviour checks, card gate of the five pages: 0 failed). W3C-1 to W3C-6 are closed. The re-check found one new major, W3C-15: only the text of the email button could be clicked. Its repair is on `agent/claude/ds2-t3.7-fix2`, not joined; no third review, but the new test must fail on the old pages and pass on the new ones.
 - **Merged:** T4.7a (copy tool, manifest, check, guide; PD-172). Both reviewers pass it after one fix pass (`2595a97d`); rehearsal 44 of 44 steps, 0 findings; `semver` is 7.8.6 in the skeleton (start, flow, outage and tool steps passed). **Open before its status is `joined`:** the Docker form of `check.mjs` and `migration-guard.mjs`, and the border test, in an installed copy. No Docker while a browser suite runs.
 - **Sample application, run on the joined tree (2026-12-26):** page in a real browser 17 of 17, trace through API, queue and worker, outage test (database killed, worker killed twice), lint, types, 123 tests and the border check: all pass. The first run failed: Chromium 161 turns `http://web` into `https://web`; the service now also answers to `web.test`. The copy needs `tooling/patterns/` and `tooling/code-rules/`, or its own check fails. Not run: the browser test of `page-example/`.
-- **T4.24, second owner patch:** `docs/change-requests/CR-046-owner-2.patch`, sha256 `cf032944584ada627fbd64d335e8583bd52c9dbba265baf12f77ef19c08ee038`. Two reviewers pass it: 389 hook tests, all their findings closed. **The owner applies it**; then T4.24 is `joined`.
-- **Next:** join the button repair with the whole suites; the Docker check of T4.7a; T4.7 with two fresh agents (`.scratch/notes/t47-prepare.sh`, `t47-agents.md`; it uses a clone with the owner patch, so it can start before the owner applied it); T4.8; T4.5; T5.1 to T5.6.
+- **T4.24 is joined:** the owner applied the second patch (`9dbec771`; 389 hook tests, 0 failed), and pull request 34 is merged. **CR-047 and CR-048 are approved (PD-173):** CR-048 is applied; CR-047 is the new task T4.25, which `ak-default-2.0.json` holds.
+- **Disk space (PD-174), a standing rule:** check `df -h /` at the start and before heavy work; under 40 GB free it goes into NEEDS YOU. Remove a worktree when its work is pushed and joined, and your own temporary folders. 24 old worktrees are gone (110 GB free now). 60 more are clean and joined, but their own branches were never pushed: the owner decides. Scripts: `.scratch/notes/worktree-audit.py`, `worktree-remove.py`. The line for `AGENTS.md` waits as `docs/change-requests/CR-046-owner-3.patch`.
+- **Next:** T4.25 with two reviewers; join the button repair with the whole suites; the Docker check of T4.7a; T4.7 with two fresh agents (`.scratch/notes/t47-prepare.sh`, `t47-agents.md`); T4.8; T4.5; T5.1 to T5.6.
 
-## Waits for the owner
+## Waits for the owner (no task waits for these)
 
-1. Apply the second owner patch (T4.24), and say whether `tooling/session/` and `ak-plan/plan.mjs`, which the hooks start, become protected files too.
-2. Bold home page (joined, recommended) or the calm one (`agent/claude/ds2-t1.8-calm`, `e50389e`), PD-168.
-3. CR-047 and CR-048 (folders of Part 3.2, moved state files): approve (recommended) or reject.
-4. Merge [pull request 34](https://github.com/D-Abdullah/Ak-Core/pull/34) (wave 0; full gate passed on `1359661`).
-5. Choose the parts of the global settings: [guide](../tooling/global-settings/README.md).
+1. The third owner patch, `docs/change-requests/CR-046-owner-3.patch` (working rule 14, disk space).
+2. May the 60 clean and joined worktrees go, although their own branches were never pushed? Recommended: yes, the 2.0 branch on GitHub holds every commit.
+3. Do `tooling/session/` and `ak-plan/plan.mjs`, which the hooks start, become protected files? Recommended: yes.
+4. Bold home page (joined, recommended) or the calm one (`agent/claude/ds2-t1.8-calm`, `e50389e`), PD-168.
+5. Choose the parts of the global settings: [guide](../tooling/global-settings/README.md). Check that `/autocompact` shows 200k.
 6. Two deletions in [the file table](waves/ak-default-2.0-file-order.md): keep `ai/prep/evidence/`, delete two one-time scripts after 2.0.0 (both recommended).
 
 ## Must pass before the project copy

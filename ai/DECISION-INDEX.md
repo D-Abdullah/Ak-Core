@@ -27,6 +27,7 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 ## How the work is done
 
 - Ten light working rules: lanes, thin slice first, checks, review, effort, parallel work, reports ([PD-152](DECISIONS.md), [CR-046](../docs/change-requests/CR-046-ak-default-2-and-light-rules.md), [AGENTS.md](../AGENTS.md)).
+- Disk space is checked at the start and before heavy work; under 40 GB free the owner is told; agents remove their own joined worktrees and test copies ([PD-174](DECISIONS.md)).
 - One review per batch by a reviewer that did not write it, without waiting for Codex; high risk gets two ([PD-159](DECISIONS.md)).
 - Agents are Sonnet (medium, high if hard); Opus orchestrates, takes high-risk and final reviews and a task that failed once ([PD-165](DECISIONS.md)).
 - Codex works at medium effort for tasks and high for reviews; fast mode, dynamic workflows and agent teams stay off ([PD-155](DECISIONS.md)).
@@ -76,5 +77,6 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 ## Documents and specification
 
 - Document standards and the Page Map standard live in `docs/standards/` as `PROPOSED` ([PD-126](DECISIONS.md), [CR-037](../docs/change-requests/CR-037-standards-first.md)).
+- One form of independent review by Codex: the review pack; P21 asks for its coverage list ([PD-173](DECISIONS.md), [CR-047](../docs/change-requests/CR-047-review-pack-p21.md)).
 - The sample application: a payment start can be switched off, ending or settling a hold never; five gaps to the specification wait for a change request ([PD-169](DECISIONS.md)).
 - Decided for later: the R&D change-request clusters are approved before the build starts ([PD-020](DECISIONS.md)); CR-033 is decided in phase B ([PD-052](DECISIONS.md)).
