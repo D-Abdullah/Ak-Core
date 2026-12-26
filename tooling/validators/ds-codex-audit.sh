@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Codex audit of AK Default in three parts (input size), through the review adapter with the DS audit prompt.
 # Usage: tooling/validators/ds-codex-audit.sh <round-dir>   (e.g. ai/prep/evidence/ds-<version>/round-1)
+# Exit 1 when a part was not reviewed. The review adapter now takes review packs only and refuses the call below, so
+# the audit cannot run until it builds packs; it then exits 1 and SUMMARY.txt holds the refusal.
 # The title of each review names the version and the release status of source/tokens/release.ts, so the reviewer judges the right release.
 set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)" && cd -- "$ROOT" || { echo "not inside the repository" >&2; exit 2; }
@@ -14,9 +16,11 @@ PENDING='IMPLEMENTED, release candidate, pending owner approval (D-07)'
 [[ "$STATUS" == "$PENDING" || "$STATUS" =~ ^APPROVED\ by\ the\ owner\ [0-9]{4}-[0-9]{2}-[0-9]{2}\ \(PD-[0-9]{3}\)$ ]] || { echo "RELEASE_STATUS in $R is missing, doubled or not a known status" >&2; exit 2; }
 OUT="$(realpath -m -- "${1:?round dir}")" && mkdir -p "$OUT/codex" || exit 2
 export AK_REVIEW_PROMPT=agent-kit/prompts/ds-audit-ak-default.md AK_REVIEWS_DIR="$OUT/codex" AK_CODEX_TIMEOUT="${AK_CODEX_TIMEOUT:-2400}"
-part() { local name="$1"; shift
+failed=0
+part() { local name="$1" rc; shift
   tooling/agents/run-codex-review.sh path "AK Default $VERSION ($STATUS), commit $(git rev-parse --short HEAD), audit part $name" "$@" > "$OUT/codex/$name.out" 2> "$OUT/codex/$name.err"
-  echo "$name exit=$? $(tail -1 "$OUT/codex/$name.err")" | tee -a "$OUT/codex/SUMMARY.txt"; }
+  rc=$?; (( rc == 0 )) || failed=1
+  echo "$name exit=$rc $(tail -1 "$OUT/codex/$name.err")" | tee -a "$OUT/codex/SUMMARY.txt"; }
 P1=("$D"/README.md "$D"/governance/*.md "$D"/source/model.ts "$D"/source/tokens/* "$D"/source/build.ts "$D"/source/checks.ts "$D"/source/check-css.ts "$D"/source/check-exports.ts "$D"/source/check-aliases.ts
   "$D"/source/check-approval.ts "$D"/source/check-motion.ts "$D"/source/check-shipped.ts "$D"/source/theme-check.ts "$D"/source/email.ts "$D"/source/fonts.ts
   "$D"/source/color.ts "$D"/source/viz-solve.ts "$D"/source/docs.ts "$D"/source/docs/* "$D"/source/inventory.ts "$D"/source/inventory/* "$D"/exports/dtcg/ak-default.resolver.json "$D"/exports/expo/theme.ts)
@@ -30,3 +34,4 @@ for f in "$D"/source/*.ts "$D"/qa/*.ts; do # a new file must be given to a part,
 part 1-claims-tokens "${P1[@]}"
 part 2-css-qa-locale "${P2[@]}"
 part 3-platforms $(git ls-files "$D/platforms" | grep -E '\.(ts|tsx|json|md)$' | grep -v package-lock)
+(( failed == 0 ))

@@ -33,7 +33,8 @@ none() { [[ "$(decide "${2:-Bash}" "$1")" == none ]]; }
 
 chk "allow: Codex review adapter" allow "tooling/agents/run-codex-review.sh pack $PK"
 chk "allow: Codex review adapter, absolute path of a high-risk pack" allow "tooling/agents/run-codex-review.sh pack $HR/$PKH"
-# The former modes, and every folder name but the one form.
+# The former modes, and every folder name but the one form. The folder outside the repository exists.
+mkdir -p "$S/$PK"
 for c in 'diff 945f3d4 scope' 'path scope docs/spec/AK-CORE.md' 'pack' "pack $PK extra" "pack $PK/" 'pack docs' \
          'pack /etc' 'pack .scratch' 'pack .scratch/_tmp/review/mine' "pack $PK/.." "pack $PK/../../../../docs" \
          "pack ./$PK" "pack $S/$PK" "pack ../hr/$PK" "pack .scratch/_tmp/review/0123456789AB-ba9876543210-normal" \
@@ -41,7 +42,7 @@ for c in 'diff 945f3d4 scope' 'path scope docs/spec/AK-CORE.md' 'pack' "pack $PK
          "pack \"$PK\""; do
   chk "deny: review adapter $c" none "tooling/agents/run-codex-review.sh $c"
 done
-mkdir -p "$S/$PK"; LK=.scratch/_tmp/review/cccccccccccc-cccccccccccc-normal
+LK=.scratch/_tmp/review/cccccccccccc-cccccccccccc-normal
 ln -s "$HR/docs" "$HR/$LK"
 chk "deny: a pack name that is a link to another folder of the repository" none "tooling/agents/run-codex-review.sh pack $LK"
 ln -sfn "$S/$PK" "$HR/$LK"

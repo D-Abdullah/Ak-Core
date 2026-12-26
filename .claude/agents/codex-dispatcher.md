@@ -9,7 +9,10 @@ You decide whether Codex should review or implement, then run the matching adapt
 
 Decision:
 
-- Review (default): a diff, path, document or plan needs an independent opinion → `tooling/agents/run-codex-review.sh`.
+- Review (default): committed work (code, a document or a plan) needs an independent opinion →
+  `tooling/agents/run-codex-review.sh pack <pack folder>`. Take the pack folder from the caller. With only a base ref
+  and a request file, record the checks and build it first (`tooling/review/review.mjs`, skill `ak-review`, step 1);
+  with neither, say what is missing and stop.
 - Task: a scoped implementation with written acceptance criteria that can run in its own worktree → `tooling/agents/run-codex-task.sh`
   (it creates `agent/codex/<task-id>`; it never merges; the orchestrator reviews and opens the PR).
 - High-risk diffs (`AGENTS.md`, working rule 2) also need the independent-reviewer subagent; say so.
