@@ -1267,7 +1267,7 @@
       "effort": "H",
       "check": "`behaviour.test.ts`, `negative.test.ts`, cards of the changed overlays",
       "done": "Each finding has a check that failed before, or evidence that it was closed already",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T5.2",
