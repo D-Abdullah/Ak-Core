@@ -1,13 +1,14 @@
 // Sends log lines to the local view (stack.compose.yaml) over HTTP with JSON, using nothing but Node: the
 // lines as OpenTelemetry logs, and the spans and metrics that it builds from the timed ones. It samples
 // nothing, so every error and slow request that is still in the log is kept. It sends only when you run it.
+// It ends with 1 and counts them when the view rejects some of the records.
 //   node export-otlp.mjs [--url http://127.0.0.1:47831] [--worktree <name>] [file or folder of logs ...]
 import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { parse, read } from './logs.mjs';
+import { clean, parse, read } from './logs.mjs';
 
 const BATCH = 200;
 const SEVERITY = { trace: 1, debug: 5, info: 9, warn: 13, error: 17, fatal: 21 };
@@ -79,12 +80,17 @@ const byService = (all, worktree, scope, items, body) =>
 /** The request body of OTLP traces. A step is the child of the shortest step around it, else of the request. */
 export function toTraces(lines, worktree) {
   const all = operations(lines);
+  // Looked up by trace, so that a long log does not cost the square of its length.
+  const near = Map.groupBy(all, (o) => `${o.line.traceId} ${o.line.service}`);
+  const requests = new Map();
+  for (const o of all.filter((o) => o.kind === 'request')) if (!requests.has(o.line.traceId)) requests.set(o.line.traceId, o);
   const parentOf = (own) => {
-    const around = all
-      .filter((o) => o !== own && o.line.traceId === own.line.traceId && o.line.service === own.line.service)
+    const around = near
+      .get(`${own.line.traceId} ${own.line.service}`)
+      .filter((o) => o !== own)
       .filter((o) => o.start <= own.start && o.end >= own.end && o.end - o.start > own.end - own.start)
       .toSorted((a, b) => a.end - a.start - (b.end - b.start))[0];
-    return around ?? (own.kind === 'request' ? undefined : all.find((o) => o.kind === 'request' && o.line.traceId === own.line.traceId));
+    return around ?? (own.kind === 'request' ? undefined : requests.get(own.line.traceId));
   };
   const spans = (own) =>
     own.map((o) => {
@@ -141,7 +147,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     },
   });
   const { lines } = parse(read(positionals));
-  const send = async (signal, body) => {
+  // What was sent and what the view refused, for each signal. It answers 200 also when it keeps only a part.
+  const tally = {
+    logs: { of: 'log line(s)', field: 'rejectedLogRecords', sent: 0, rejected: 0, why: '' },
+    traces: { of: 'span(s)', field: 'rejectedSpans', sent: 0, rejected: 0, why: '' },
+    metrics: { of: 'data point(s)', field: 'rejectedDataPoints', sent: 0, rejected: 0, why: '' },
+  };
+  const send = async (signal, body, records) => {
     const response = await fetch(`${values.url}/v1/${signal}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -151,13 +163,36 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       throw new Error(`No local view at ${values.url}: start it with stack.compose.yaml.`);
     });
     if (!response.ok) throw new Error(`The view answered ${response.status} for ${signal}.`);
+    let answer;
+    try {
+      answer = JSON.parse((await response.text()) || '{}');
+    } catch {
+      throw new Error(`The view did not answer as an OTLP receiver for ${signal}.`);
+    }
+    const total = tally[signal];
+    total.sent += records;
+    total.rejected += Number(answer?.partialSuccess?.[total.field] ?? 0);
+    total.why ||= clean(answer?.partialSuccess?.errorMessage ?? '').slice(0, 200);
   };
-  for (let start = 0; start < lines.length; start += BATCH) await send('logs', toOtlp(lines.slice(start, start + BATCH), values.worktree));
+  for (let start = 0; start < lines.length; start += BATCH) {
+    const batch = lines.slice(start, start + BATCH);
+    await send('logs', toOtlp(batch, values.worktree), batch.length);
+  }
   const spans = toTraces(lines, values.worktree);
   const count = spans.resourceSpans.reduce((sum, resource) => sum + resource.scopeSpans[0].spans.length, 0);
   if (count) {
-    await send('traces', spans);
-    await send('metrics', toMetrics(lines, values.worktree));
+    await send('traces', spans, count);
+    const metrics = toMetrics(lines, values.worktree);
+    const points = metrics.resourceMetrics.flatMap((r) => r.scopeMetrics[0].metrics).reduce((sum, m) => sum + (m.sum ?? m.histogram).dataPoints.length, 0);
+    await send('metrics', metrics, points);
   }
-  process.stdout.write(`${lines.length} line(s) and ${count} span(s) sent.\n`);
+  if (Object.values(tally).some((total) => total.rejected)) {
+    process.stdout.write('The view did not keep everything.\n');
+    for (const { of, sent, rejected, why } of Object.values(tally)) {
+      process.stdout.write(`${of}: ${sent - rejected} accepted, ${rejected} rejected${rejected && why ? ` (${why})` : ''}\n`);
+    }
+    process.exitCode = 1;
+  } else {
+    process.stdout.write(`${lines.length} line(s) and ${count} span(s) sent.\n`);
+  }
 }
