@@ -10,9 +10,9 @@
 //       checks the findings and prints the short page for the owner
 //   review.mjs verify <pack-dir> <findings.json>
 //       checks one findings file on its own, for an adapter; in high-risk work it is one of two
-//   review.mjs outgoing <pack-dir> <copy of codex-input.md> <copy of findings.schema.json>
-//       for an adapter that is about to send these copies: the orders and the schema must be the ones of this
-//       repository, and no key may be in the text. The material itself is not judged.
+//   review.mjs outgoing <pack-dir> <file to send> <findings.schema.json to send> [<context in front of the input>]
+//       for an adapter that is about to send these files: after the context stands the input of a pack, its orders and
+//       the schema are the ones of this repository, and no key is anywhere in the file. The material is not judged.
 // The prompt, the standards and the schema come from the base commit, so that a change cannot rewrite the orders of
 // its own reviewer. The request file has these "## " sections and no others, so that the builder's reasoning cannot travel with it:
 // Request, Done when, Applies, How to run, Test users and sample data, Known gaps; and optionally Pictures
@@ -534,10 +534,10 @@ const checkPlace = (f, info, where) => {
   if (f.line !== null && (f.line < 1 || (r.status === 0 && f.line > r.stdout.split('\n').length))) refuse(`${where}: no such line: ${flat(f.file)}:${f.line}`);
 };
 
-const readFindings = (dir, file, info, schema = path.join(dir, 'findings.schema.json')) => {
+const readFindings = (dir, file, info) => {
   let data;
   try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { refuse(`${file}: not readable JSON`); }
-  matchSchema(data, JSON.parse(fs.readFileSync(schema, 'utf8')), path.basename(file));
+  matchSchema(data, JSON.parse(fs.readFileSync(path.join(dir, 'findings.schema.json'), 'utf8')), path.basename(file));
   if (data.pack !== info.id || data.head !== info.head) refuse(`${file}: it reviews another pack or another commit`);
   if (!flat(data.reviewer)) refuse(`${file}: the reviewer is not named`);
   const covered = data.coverage.map((c) => c.standard).sort((a, b) => a - b);
@@ -554,27 +554,33 @@ const readFindings = (dir, file, info, schema = path.join(dir, 'findings.schema.
 const packOf = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8'));
 
 // A report on its own, which an adapter stores. A stored pass with a gap would read as a review of the whole change.
-const verify = ([dir, file, schema]) => {
-  if (!dir || !file) refuse('usage: verify <pack-dir> <findings.json> [<findings.schema.json>]');
+const verify = ([dir, file]) => {
+  if (!dir || !file) refuse('usage: verify <pack-dir> <findings.json>');
   const info = packOf(dir);
-  const data = readFindings(dir, file, info, schema);
+  const data = readFindings(dir, file, info);
   // In high-risk work A and B are told to mark the subjects of the other one as not checked, so each answers for its own
-  // subjects. Anybody else answers for what was asked, correctness and security.
-  const own = info.lane === 'high' ? SUBJECTS[flat(data.reviewer).toLowerCase()] : undefined;
-  const must = own ? own.split(', ').map(Number) : [1, 2, 3];
+  // subjects, and anybody else for all ten. Elsewhere a pass needs what was asked, correctness and security.
+  const high = info.lane === 'high';
+  const own = high ? { A: SUBJECTS.a, B: SUBJECTS.b }[data.reviewer] : undefined;
+  const must = own ? own.split(', ').map(Number) : high ? data.coverage.map((c) => c.standard) : [1, 2, 3];
   const gaps = data.coverage.filter((c) => must.includes(c.standard) && c.state === 'not-checked').map((c) => c.standard);
-  if (data.result === 'pass' && gaps.length) refuse(`${file}: a pass cannot leave standard ${gaps.join(', ')} not checked`);
+  const how = high && !own ? '. Only reviewer A or B may leave the other one\'s subjects open: "reviewer" is exactly A or B' : '';
+  if (data.result === 'pass' && gaps.length) refuse(`${file}: a pass cannot leave standard ${gaps.join(', ')} not checked${how}`);
   return 0;
 };
 
 // What an adapter is about to send can differ from what pack() wrote: the folder is writable, and anybody can write one
 // by hand. The private copies of the adapter are judged here: the orders word for word, the schema byte for byte, and no
 // key. The material between the two markers is not judged beyond the scan for keys.
-const outgoing = ([dir, input, schema]) => {
-  if (!schema) refuse('usage: outgoing <pack-dir> <copy of codex-input.md> <copy of findings.schema.json>');
+const outgoing = ([dir, input, schema, context]) => {
+  if (!schema) refuse('usage: outgoing <pack-dir> <file to send> <findings.schema.json> [<context>]');
   const own = (name) => fs.readFileSync(path.join(HERE, name));
   if (!fs.readFileSync(schema).equals(own('findings.schema.json'))) refuse('findings.schema.json of the pack is not the one of this repository');
-  const sent = fs.readFileSync(input, 'utf8');
+  const bytes = fs.readFileSync(input);
+  const before = context ? fs.readFileSync(context) : Buffer.alloc(0);
+  if (!bytes.subarray(0, before.length).equals(before)) refuse('the file to send does not start with its context');
+  // The input of the pack, without the context in front of it.
+  const sent = bytes.subarray(before.length).toString();
   const { kinds } = packOf(dir);
   const mark = sent.match(/^<<<(MATERIAL-[0-9a-f]{16})$/m)?.[1];
   const frame = mark && Array.isArray(kinds) && codexFrame(own('p21.md').toString(), standardsText(own('standards.md').toString(), kinds), mark);
@@ -582,7 +588,8 @@ const outgoing = ([dir, input, schema]) => {
   if (!frame || !sent.startsWith(frame.head) || !sent.endsWith(frame.tail) || sent.slice(frame.head.length, -frame.tail.length).includes(mark)) {
     refuse('codex-input.md is not the text that review.mjs writes from the prompt and standards of this repository; build the pack again. A change to those files cannot be sent with its own pack');
   }
-  scanPack(repo(), { 'codex-input.md': sent });
+  // The whole file, as it goes out.
+  scanPack(repo(), { 'codex-input.md': bytes });
   return 0;
 };
 

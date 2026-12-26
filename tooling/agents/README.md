@@ -32,6 +32,11 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
   shape of the answer. It takes a private copy of each and sends it only when `review.mjs outgoing` accepts it: the
   prompt and the standards of this repository word for word, one pair of the material markers with nothing after it, the
   schema of this repository byte for byte, and no key.
+- The trusted context in front of the input is AGENTS.md of the base that `pack.json` names. It is scanned with the
+  rest, as one file, and that file is sent. A folder written by hand can name any commit as its base: in a run by hand the
+  person who approves the call relies on that choice. The unattended approver allows a pack only when AGENTS.md at its
+  base is the one of the launch; it cannot stop the run from changing `pack.json` between its answer and the adapter's
+  read of it.
 - Not checked: the material between the markers. A folder written or changed by hand can put any text there, and the
   text is scanned for keys only. A pack whose base holds another prompt, standards or schema than the working tree is
   refused, so a change to those files goes to the other reviewer (`independent-reviewer`), not to Codex.
@@ -46,7 +51,8 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
 - The pack wraps the reviewed material in nonce-delimited markers and declares it untrusted; findings that report
   injected instructions are surfaced to the owner.
 - Review output is checked against the pack (`review.mjs verify`) before it is copied to `ai/reviews/`. A `pass` with
-  standard 1, 2 or 3 not checked is refused; reviewer A or B of high-risk work answers for its own subjects instead. A
+  standard 1, 2 or 3 not checked is refused. In high-risk work reviewer A or B (exactly that name) answers for its own
+  subjects instead, and any other reviewer may leave none of the ten unchecked. A
   stored review is no passed review: `review.mjs page` says the result.
 - The review pack (`tooling/review/review.mjs`) hides a value beside a name such as "password" only when it is one plain
   literal. The pack lists every hidden place, and the result page shows the list to the person who merges. A value that

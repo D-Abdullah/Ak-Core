@@ -15,7 +15,9 @@
 #     while the adapter and every file that it runs or compares the pack with are byte-identical to the copies the
 #     launcher extracted from the launch commit into <launch-blob-dir> (compared with cmp, independent of the git index;
 #     Codex re-review F-08), with no link on their way, and the Codex reviewer configuration still matches the launch
-#     digest. The content of the pack is not checked here; the adapter checks its orders and schema.
+#     digest, and AGENTS.md at the "base" of the pack's pack.json, which the adapter sends as trusted context, is the
+#     one of the launch. The rest of the pack is not checked here; the adapter checks its orders and schema. The run can
+#     still change pack.json between this answer and the adapter's read: that gap is not closed.
 # Anything else, any shell operator, substitution, redirection, newline or non-ASCII character: no output (the request
 # stays denied).
 set -uo pipefail
@@ -47,5 +49,12 @@ dir="${w[2]#"$ROOT"/}"
 same tooling/agents/run-codex-review.sh tooling/review/review.mjs tooling/validators/scan-secrets.mjs \
   tooling/validators/scan-secrets.allow.json tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs \
   tooling/review/p21.md tooling/review/standards.md tooling/review/findings.schema.json || exit 0
+# The run can write both the pack and commits, so the base is read as data: only a full commit hash, read without
+# replace refs. jq gives one line for each document of the file, and two lines are no hash.
+[[ -f "$ROOT/$dir/pack.json" && ! -L "$ROOT/$dir/pack.json" && -f "$BLOBS/AGENTS.md" ]] || exit 0
+base="$(jq -r '.base // empty' "$ROOT/$dir/pack.json" 2>/dev/null)" || exit 0
+[[ "$base" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] || exit 0
+[[ "$(git -C "$ROOT" --no-replace-objects cat-file -t "$base" 2>/dev/null)" == commit ]] || exit 0
+git -C "$ROOT" --no-replace-objects cat-file blob "$base:AGENTS.md" 2>/dev/null | cmp -s - "$BLOBS/AGENTS.md" || exit 0
 ( cd "$HOME" && sha256sum -c --quiet --strict "$CX" >/dev/null 2>&1 ) || exit 0
 printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}\n'

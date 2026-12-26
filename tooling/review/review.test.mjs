@@ -549,8 +549,10 @@ test('verify refuses a pass with a gap in what a reviewer answers for: its own s
   assert.equal(judge('high', 'B', gaps(1, 2, 5, 7, 8, 10)).status, 0);
   refused(judge('high', 'A', gaps(3, 7)), /cannot leave standard 7 not checked/);
   refused(judge('high', 'B', gaps(1, 9)), /cannot leave standard 9 not checked/);
-  // A reviewer that is neither of the two covers all ten.
-  refused(judge('high', 'codex', gaps(3)), /cannot leave standard 3 not checked/);
+  // A reviewer that is neither of the two covers all ten, and in high-risk work a pass of it may leave none open.
+  for (const n of [3, 9]) refused(judge('high', 'codex', gaps(n)), new RegExp(`cannot leave standard ${n} not checked`));
+  // The message says how one of the two is named; any other name is held to all ten.
+  refused(judge('high', 'Reviewer A', gaps(9)), /"reviewer" is exactly A or B/);
 });
 
 test('the names left out of the diff stand in pack.json and on the page, and a diff left out whole is refused', () => {
