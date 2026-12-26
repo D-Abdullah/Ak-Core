@@ -1,6 +1,9 @@
 // AK Default — the one measure of text contrast, shared by run.ts and theme-pages.ts. In-page code (strings that a page evaluates): the colour sums, and
 // judgeTexts(), which takes the answer of axe and measures the shown texts. measureOnPixels() then measures on screenshots what no sum can know.
 // It does not run axe or judge SVG text, control borders or ::before and ::after text; run.ts does the first three.
+// Limits: a text is measured where the page stands when it opens, or in the middle of the window. A pinned bar over the last line of a page, which no scrolling clears, is not seen, nor is the ground
+// that a pinned text meets further down. Under an opaque layer, or a veil that lets less than about 3% through, only the uncovered part of a text is judged; a text that is covered as a whole is reported.
+// A highlight drawn as a thick underline is hidden while measuring, so its colour is not judged.
 
 // Colour helpers, also used by the other in-page checks of run.ts: paint() composites a colour (or nothing) at element n over every background from
 // n to the root in paint order, and applies each element's opacity once, to everything painted inside that element (group opacity). Opaque white is the canvas.
@@ -59,7 +62,9 @@ export const JUDGE_TEXTS = `${PAINT}
       if (s.boxShadow !== 'none') for (const one of s.boxShadow.split(/,(?![^(]*\\))/)) { const [x, y, blur, spread] = (one.replace(/[a-z-]+\\([^)]*\\)/g, '').match(/-?[\\d.]+px/g) ?? []).map(parseFloat), colour = one.match(/[a-z-]+\\([^)]*\\)/)?.[0];
         if (x === undefined || !seen(colour)) continue; const reach = blur + spread; if (/inset/.test(one)) edge(reach + y, reach - x, reach - y, reach + x);
         else out.push({ left: q.left + x - reach, right: q.right + x + reach, top: q.top + y - reach, bottom: q.bottom + y + reach, around: true }); }
-      return out; };
+      const o = s.outlineStyle !== 'none' && seen(s.outlineColor) ? parseFloat(s.outlineWidth) : 0, grown = (d) => ({ left: q.left - d, top: q.top - d, right: q.right + d, bottom: q.bottom + d });
+      if (o > 0) out.push({ ...grown(parseFloat(s.outlineOffset) + o), hole: grown(parseFloat(s.outlineOffset)) });
+      return out.map((t) => ({ q: t, hole: t.hole ?? (t.around ? q : null) })); };
     const filled = (s) => seen(s.backgroundColor) || s.backgroundImage !== 'none';
     const painters = [];
     for (const e of document.querySelectorAll('html, body, body *')) { if (e.closest('script, style, template, noscript, defs, clipPath, mask, symbol')) continue;
@@ -67,7 +72,7 @@ export const JUDGE_TEXTS = `${PAINT}
       if (seenBox && inSvg) { if (e.matches('rect, circle, ellipse, path, line, polyline, polygon, image, use') && (seen(s.fill === 'none' ? 'rgba(0,0,0,0)' : s.fill) || s.stroke !== 'none')) { const q = box(e.getBoundingClientRect()), w = s.stroke === 'none' ? 0 : parseFloat(s.strokeWidth) / 2; painters.push({ e, q: { left: q.left - w, right: q.right + w, top: q.top - w, bottom: q.bottom + w } }); } continue; }
       if (seenBox && s.display !== 'contents') for (const one of e.getClientRects()) { const q = box(one); if (!q.right || q.right === q.left || q.bottom === q.top) continue;
         if (filled(s) || e.matches('img, video, canvas, iframe, object, embed, input, select, textarea, progress, meter')) painters.push({ e, q, ground: true });
-        for (const t of strips(s, q)) painters.push({ e, q: t, hole: t.around ? q : null }); }
+        for (const t of strips(s, q)) painters.push({ e, ...t }); }
       for (const which of ['::before', '::after']) { const p = getComputedStyle(e, which); if (p.content === 'none' || p.content === 'normal' || p.display === 'none' || p.visibility !== 'visible' || p.opacity === '0') continue;
         if (!filled(p) && !strips(p, { left: 0, top: 0, right: 0, bottom: 0 }).length && !/url\\(/.test(p.content)) continue;
         const host = boxed(e), hq = box(host.getBoundingClientRect()); let q = null;
@@ -76,14 +81,18 @@ export const JUDGE_TEXTS = `${PAINT}
             const left = cq.left + parseFloat(cs.borderLeftWidth) + parseFloat(p.left) + n('marginLeft'), top = cq.top + parseFloat(cs.borderTopWidth) + parseFloat(p.top) + n('marginTop'), more = p.boxSizing === 'border-box' ? [0, 0] : [n('paddingLeft') + n('paddingRight') + n('borderLeftWidth') + n('borderRightWidth'), n('paddingTop') + n('paddingBottom') + n('borderTopWidth') + n('borderBottomWidth')];
             q = { left, top, right: left + parseFloat(p.width) + more[0], bottom: top + parseFloat(p.height) + more[1] }; } }
         if (!q || Object.values(q).some((v) => !Number.isFinite(v))) { const w = parseFloat(p.width) || 0, h = parseFloat(p.height) || 0; q = p.position === 'static' ? hq : { left: hq.left - w, right: hq.right + w, top: hq.top - h, bottom: hq.bottom + h }; }
-        painters.push({ e, q }); for (const t of strips(p, q)) painters.push({ e, q: t, hole: t.around ? q : null }); } }
+        painters.push({ e, q }); for (const t of strips(p, q)) painters.push({ e, ...t }); } }
 
     // Why this text must be measured on pixels, or '' when the sum is right. The ancestors up to the first opaque one are its ground; the text has to stand inside each of them, and nothing else may be painted there
     const odd = (x) => css(x).filter !== 'none' || css(x).mixBlendMode !== 'normal';
-    const whyPixels = (e) => { const ground = new Set(); let lines = rects(e).map(box), out = null, solid = false;
+    // a line of text that reaches into a round corner of its box, where the box paints nothing
+    const cut = (s, q, t) => { const w = q.right - q.left, h = q.bottom - q.top; return [['TopLeft', 1, 1], ['TopRight', 0, 1], ['BottomLeft', 1, 0], ['BottomRight', 0, 0]].some(([k, l, u]) => {
+      let [x, y] = s['border' + k + 'Radius'].split(' ').map((v, i) => (/%/.test(v) ? parseFloat(v) / 100 * (i ? h : w) : parseFloat(v))); if (!x) return false; if (y === undefined) y = /%/.test(s['border' + k + 'Radius']) ? x / w * h : x;
+      const f = Math.min(1, w / 2 / x, h / 2 / y); x *= f; y *= f; const dx = l ? q.left + x - t.left : t.right - q.right + x, dy = u ? q.top + y - t.top : t.bottom - q.bottom + y; return dx > 0 && dy > 0 && (dx / x) ** 2 + (dy / y) ** 2 > 1; }); };
+    const whyPixels = (e) => { for (let x = e; x; x = x.parentElement) if (parseInt(css(x).zIndex) < 0) return 'on a layer behind the page'; const ground = new Set(); let lines = rects(e).map(box), out = null, solid = false;
       for (let x = e; x && !solid; x = x.parentElement) { const s = css(x); if (odd(x)) return 'inside a filter or a blend mode';
         if (s.display === 'contents' || x === document.documentElement || (x === document.body && !filled(css(document.documentElement)))) { ground.add(x); continue; } // the background of the page covers the whole canvas
-        if (filled(s)) { ground.add(x); const boxes = [...x.getClientRects()]; if (lines.some((t) => !boxes.some((q) => t.left >= q.left - 1 && t.right <= q.right + 1 && t.top >= q.top - 1 && t.bottom <= q.bottom + 1))) return 'outside of its own box';
+        if (filled(s)) { ground.add(x); const boxes = [...x.getClientRects()]; if (lines.some((t) => !boxes.some((q) => t.left >= q.left - 1 && t.right <= q.right + 1 && t.top >= q.top - 1 && t.bottom <= q.bottom + 1 && !cut(s, q, t)))) return 'outside of its own box';
           if (s.backgroundImage !== 'none') return 'over a background image'; const c = rgb(s.backgroundColor); solid = Boolean(c && c.a > 0.999 && parseFloat(s.opacity) > 0.999); }
         // what a box cuts off is not seen, so it cannot stand outside of a box further up. An absolute text can escape such a box
         const free = /absolute|fixed/.test(s.position); if (free) out = s.position;
@@ -116,28 +125,34 @@ export const steadyShot = async (pg: any, options: Record<string, unknown>): Pro
   return { png: prev as Buffer, steady: false }; };
 
 type Clip = { x: number; y: number; width: number; height: number };
-// The place of some texts, on the whole page or in the window, and those of them that can be in one picture: the lines of two texts in one picture never share a pixel
+// The place of some texts, on the whole page or in the window, and those of them that can be in one picture: the lines of two texts in one picture never share a pixel,
+// and when their groups are not equally faded, the wide stroke of one does not reach the other
+const STROKE = 4; // px, half of it on each side of the outline, and its copies reach one pixel further: more than an antialiased edge
 const PLACES = (whole: boolean) => `((ids) => { const { list, rects } = window.__qaPixels, W = ${whole} ? Math.max(innerWidth, document.documentElement.scrollWidth) : innerWidth, H = ${whole} ? Math.max(innerHeight, document.documentElement.scrollHeight) : innerHeight, sets = [];
   for (const id of ids) { const x = ${whole} ? scrollX : 0, y = ${whole} ? scrollY : 0; const at = rects(list[id].e).map((q) => [Math.max(0, Math.floor(q.left + x)), Math.max(0, Math.floor(q.top + y)), Math.min(W, Math.ceil(q.right + x)), Math.min(H, Math.ceil(q.bottom + y))]).filter((q) => q[2] > q[0] && q[3] > q[1]);
-    if (!at.length) continue; const clash = (s) => s.some((o) => o.at.some((a) => at.some((b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3])));
+    if (!at.length) continue; const clash = (s) => s.some((o) => { const m = list[o.id].group === list[id].group ? 0 : ${STROKE / 2 + 1}; return o.at.some((a) => at.some((b) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m)); });
     const free = sets.find((s) => !clash(s)); if (free) free.push({ id, at }); else sets.push([{ id, at }]); }
   return sets.map((s) => { const all = s.flatMap((o) => o.at), x = Math.min(...all.map((q) => q[0])), y = Math.min(...all.map((q) => q[1])); return { set: s, clip: { x, y, width: Math.max(...all.map((q) => q[2])) - x, height: Math.max(...all.map((q) => q[3])) - y } }; }); })`;
-const COLOUR = `(([ids, colour]) => { for (const id of ids) { const p = window.__qaPixels.list[id], e = p.e; if (p.was === undefined) p.was = e.getAttribute('style');
-  if (colour) { for (const k of ['-webkit-text-fill-color', 'fill']) e.style.setProperty(k, colour, 'important'); e.style.setProperty('text-shadow', 'none', 'important'); }
+const COLOUR = `(([ids, colour, stroke]) => { for (const id of ids) { const p = window.__qaPixels.list[id], e = p.e; if (p.was === undefined) p.was = e.getAttribute('style');
+  if (colour) { for (const k of ['-webkit-text-fill-color', 'fill']) e.style.setProperty(k, colour, 'important'); e.style.setProperty('-webkit-text-stroke', stroke + 'px ' + colour, 'important'); e.style.setProperty('text-shadow', stroke ? ['1px 0', '-1px 0', '0 1px', '0 -1px', '1px 1px', '-1px 1px', '1px -1px', '-1px -1px'].map((at) => at + ' ' + colour).join(', ') : 'none', 'important'); }
   else { if (p.was === null) e.removeAttribute('style'); else e.setAttribute('style', p.was); delete p.was; } } })`;
-// The lowest contrast of each text over the pixels that its glyphs paint: those that differ clearly between the text in white and in black (a repaint alone moves an
-// antialiased edge by a few levels). The third picture is the page without the text. An opaque text has its own colour there. The colour of a translucent one, or of one
-// in a faded group or under a veil, follows from the three pictures: a group or a veil adds the same light to a white, a black and a real glyph. null: the text paints nothing.
-const LOWEST = async ([a, b, bare, clip, set]: [string, string, string, Clip, { id: number; at: number[][] }[]]): Promise<{ id: number; low: number | null }[]> => { const g: any = globalThis;
+// The lowest contrast of each text over the pixels that its glyphs paint, from five pictures: the text in white, in black and not drawn, then in white and in black with a wide
+// stroke. The first two say which pixels belong to a glyph: they differ there by a quarter of what they can differ (a repaint alone moves an antialiased edge by a few levels).
+// The stroke, with copies of itself one pixel aside, covers such a pixel completely, so nobody has to guess how much of an edge is covered. Some fonts keep a pinhole at a dot or where lines meet, so the
+// best covered of the pixel and its neighbours on the same ground speaks for it: what differs between the two wide pictures is the share of the text
+// colour that arrives on the screen, for each pixel and channel, and the black one is what a veil or a faded group adds. null: the text paints nothing.
+const LOWEST = async ([pictures, clip, set]: [string[], Clip, { id: number; at: number[][] }[]]): Promise<{ id: number; low: number | null }[]> => { const g: any = globalThis;
   const load = async (d: string) => { const i = await g.createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()); const x = new g.OffscreenCanvas(i.width, i.height).getContext('2d'); x.drawImage(i, 0, 0); return { w: i.width as number, d: x.getImageData(0, 0, i.width, i.height).data as Uint8ClampedArray }; };
   const t = (v: number) => { v = Math.min(255, Math.max(0, v)) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, L = (c: number[]) => 0.2126 * t(c[0]) + 0.7152 * t(c[1]) + 0.0722 * t(c[2]);
-  const white = await load(a), black = await load(b), none = await load(bare), zoom = none.w / clip.width;
-  return set.map(({ id, at }) => { const { fg, alpha, group } = g.__qaPixels.list[id], glyphs: { K: number[]; N: number[]; gap: number }[] = []; let top = 0, worst = 21, painted = 0;
+  const [white, black, none, wideWhite, wideBlack] = await Promise.all(pictures.map(load)), zoom = none.w / clip.width;
+  return set.map(({ id, at }) => { const { fg, alpha } = g.__qaPixels.list[id]; let worst = 21, painted = 0;
     for (const [l, tp, r, bt] of at) for (let y = Math.round((tp - clip.y) * zoom); y < Math.round((bt - clip.y) * zoom); y++) for (let x = Math.round((l - clip.x) * zoom); x < Math.round((r - clip.x) * zoom); x++) { const k = (y * none.w + x) * 4;
-      const of = (p: { d: Uint8ClampedArray }) => [p.d[k], p.d[k + 1], p.d[k + 2]], W = of(white), K = of(black), gap = Math.max(W[0] - K[0], W[1] - K[1], W[2] - K[2]); if (gap < 8) continue; top = Math.max(top, gap / 255); glyphs.push({ K, N: of(none), gap }); }
-    const share = top < 0.7 * group ? top : group; // how much of the text colour arrives on the screen: less than the opacity says when a veil lies over the text
-    for (const { K, N, gap } of glyphs) { const cover = Math.min(1, gap / 255 / share); if (cover < (share > 0.999 ? 0.25 : 0.5)) continue; painted++;
-      const drawn = [0, 1, 2].map((c) => { const under = share > 0.999 ? 0 : (K[c] - (1 - cover) * N[c]) / cover; return alpha * (share * fg[c] + under) + (1 - alpha) * N[c]; });
+      const of = (p: { d: Uint8ClampedArray }, i = k) => [p.d[i], p.d[i + 1], p.d[i + 2]], W = of(white), K = of(black), N = of(none); let full = of(wideWhite), under = of(wideBlack);
+      if (![0, 1, 2].some((c) => full[c] - under[c] >= 8 && W[c] - K[c] >= Math.max(2, (full[c] - under[c]) / 4))) continue; painted++;
+      const gap = (i: number) => wideWhite.d[i] + wideWhite.d[i + 1] + wideWhite.d[i + 2] - wideBlack.d[i] - wideBlack.d[i + 1] - wideBlack.d[i + 2]; let best = k;
+      for (const dy of [-1, 0, 1]) for (const dx of [-1, 0, 1]) { const i = k + (dy * none.w + dx) * 4; if (x + dx >= 0 && x + dx < none.w && i >= 0 && i < none.d.length && gap(i) > gap(best) && of(none, i).every((v, c) => Math.abs(v - N[c]) <= 8)) best = i; }
+      full = of(wideWhite, best); under = of(wideBlack, best);
+      const drawn = [0, 1, 2].map((c) => alpha * ((full[c] - under[c]) / 255 * fg[c] + under[c]) + (1 - alpha) * N[c]);
       const p = L(drawn), q = L(N); worst = Math.min(worst, (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05)); }
     return { id, low: painted ? worst : null }; }); };
 
@@ -153,18 +168,20 @@ export const measureOnPixels = async (pg: any, shoot: (options: { clip: Clip; fu
   await pg.evaluate("document.head.append(Object.assign(document.createElement('style'), { id: 'qa-no-underline', textContent: '* { text-decoration-color: transparent !important; }' }))");
   const measure = async (ids: number[], whole: boolean) => { if (!ids.length) return;
     for (const { set, clip } of await pg.evaluate(`${PLACES(whole)}(${JSON.stringify(ids)})`)) { const now = set.map((x: { id: number }) => x.id), pictures: string[] = [];
-      for (const colour of ['#fff', '#000', 'transparent']) { await pg.evaluate(`${COLOUR}(${JSON.stringify([now, colour])})`); pictures.push((await shoot(whole ? { clip, fullPage: true } : { clip })).toString('base64')); }
+      for (const [colour, stroke] of [['#fff', 0], ['#000', 0], ['transparent', 0], ['#fff', STROKE], ['#000', STROKE]]) { await pg.evaluate(`${COLOUR}(${JSON.stringify([now, colour, stroke])})`); pictures.push((await shoot(whole ? { clip, fullPage: true } : { clip })).toString('base64')); }
       await pg.evaluate(`${COLOUR}(${JSON.stringify([now, null])})`);
-      for (const { id, low: v } of await pg.evaluate(LOWEST, [...pictures, clip, set]) as { id: number; low: number | null }[]) if (v !== null) low.set(id, Math.max(v, low.get(id) ?? 0)); } };
+      for (const { id, low: v } of await pg.evaluate(LOWEST, [pictures, clip, set]) as { id: number; low: number | null }[]) if (v !== null) low.set(id, Math.max(v, low.get(id) ?? 0)); } };
   const ids = list.map((x, i) => (/filter/.test(x.why) ? -1 : i)).filter((i) => i >= 0);
   await measure(ids, true);
   // which line stands under a pinned bar or in its shadow is an accident of the window height, so a text that is too low there gets a second look in the middle of the window
   const waiting = ids.filter((i) => (low.get(i) ?? 0) < list[i].min);
-  if (waiting.length) { await pg.evaluate("window.__qaScroll = [[document.scrollingElement, scrollX, scrollY], ...[...document.querySelectorAll('body *')].filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => [e, e.scrollLeft, e.scrollTop])]");
-    for (const i of waiting) { await pg.evaluate(`window.__qaPixels.list[${i}].e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })`);
+  if (waiting.length) { await pg.evaluate("window.__qaScroll = [[document.scrollingElement, scrollX, scrollY], ...[...document.querySelectorAll('body *')].filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => [e, e.scrollLeft, e.scrollTop])]; window.__qaBack = (which) => window.__qaScroll.filter(([e]) => which(e)).forEach(([e, x, y]) => e.scrollTo({ left: x, top: y, behavior: 'instant' }))");
+    for (const i of waiting) { // every look starts from the page as it was; and what scrolls behind a pinned text would only give it another ground, so that stays where it was
+      await pg.evaluate(`{ const e = window.__qaPixels.list[${i}].e; window.__qaBack(() => true); e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+        for (let a = e; a; a = a.parentElement) { const { position } = getComputedStyle(a); if (position === 'fixed' || (position === 'sticky' && ${low.has(i)})) window.__qaBack((x) => !a.contains(x)); } }`);
       // a part of a text must not speak for the whole
       if (!low.has(i) || await pg.evaluate(`window.__qaPixels.rects(window.__qaPixels.list[${i}].e).every((q) => q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight)`)) await measure([i], false); }
-    await pg.evaluate("window.__qaScroll.forEach(([e, x, y]) => e.scrollTo({ left: x, top: y, behavior: 'instant' }))"); }
+    await pg.evaluate('window.__qaBack(() => true)'); }
   await pg.evaluate("document.getElementById('qa-no-underline').remove()");
   for (const [i, { who, min, why, photo }] of list.entries()) { const v = low.get(i);
     if (/filter/.test(why)) unjudged.push(`${who}: ${why}, which changes its colours`); else if (v === undefined && photo) covered++; else if (v === undefined) unjudged.push(`${who}: paints nothing that can be measured`);

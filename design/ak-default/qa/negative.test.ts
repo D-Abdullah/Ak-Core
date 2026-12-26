@@ -572,7 +572,7 @@ const REVIEW: (Case | Check | Build)[] = [
     const wanted: [string, number][] = [['**The release of AK Default 1.0.1 is approved (A3.8).** The agent prepares the release commit.', 0], ['The release of AK Default 1.0.1 is approved.', 0],
       ['Approval of 1.0.1 is pending.', 1], ['**The release of AK Default 1.0.1 is not approved.**', 1], ['The owner did not approve 1.0.1.', 1], ['**The release of AK Default 1.0.1 is refused.** It was not approved.', 1],
       ['**The release of AK Default 1.0.10 is approved.**', 1], ['**The release of AK Default 1.0.1 is approved only after the gate.**', 1], ['**Choice of the agent.** The release of AK Default 1.0.1 is approved.', 1],
-      ['**The release of AK Default 1.0.1 is approved (not yet).**', 1], ['The release of AK Default 1.0.1 is approved (pending the review).', 1], ['The release of AK Default 1.0.1 is approved (PD-131).', 0]];
+      ['**The release of AK Default 1.0.1 is approved (not yet).**', 1], ['The release of AK Default 1.0.1 is approved (pending the review).', 1], ['The release of AK Default 1.0.1 is approved (PD-131).', 0], ['The release of AK Default 1.0.1 is approved (NOT-1).', 1]];
     const wrong = wanted.filter(([text, n]) => approvalRecordProblems(last, row(text)).length !== n).map(([text]) => text);
     if (!approvalRecordProblems(last, '').length) wrong.push('no row at all');
     return wrong.join(' | '); } },
