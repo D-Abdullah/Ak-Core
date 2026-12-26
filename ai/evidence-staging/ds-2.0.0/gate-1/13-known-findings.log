@@ -1,0 +1,4 @@
+# 2026-12-26T14:46:33Z step=13-known-findings dir=ds/qa
+$ node gate-release.ts
+RELEASE CHECK OK: version 2.0.0, 0 known finding(s)
+exit=0

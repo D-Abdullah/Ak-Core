@@ -1282,7 +1282,7 @@
       "effort": "M",
       "check": "`ds-qa-round.sh`, `negative.test.ts`",
       "done": "All pass on Node 24.23.0",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T5.3",

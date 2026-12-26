@@ -4,6 +4,12 @@
   - heading "لا توجد طلبات بعد" [level=3]
   - paragraph: يظهر أول طلب هنا فور وصوله، مع حالته وموعد الرد عليه.
   - button "إضافة طلب"
+  - figure "تعذّر تحميل الصفحة"
+  - figure "لا يوجد اتصال"
+  - figure "لا تملك الصلاحية"
+  - figure "أرسل طلبك"
+  - figure "تابِع مساره"
+  - figure "استلم الرد"
   - figure "الرسم نفسه بألوان علامة أخرى."
 - region "English":
   - paragraph: Illustrations
@@ -11,5 +17,11 @@
   - heading "No requests yet" [level=3]
   - paragraph: The first request shows here as soon as it arrives, with its status and reply date.
   - button "Add a request"
+  - figure "The page did not load"
+  - figure "No connection"
+  - figure "No access"
+  - figure "Send your request"
+  - figure "Follow its way"
+  - figure "Get the reply"
   - figure "The same drawing in another brand."
 - text: light dark hc hc-dark

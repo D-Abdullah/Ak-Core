@@ -1,0 +1,7 @@
+# 2026-12-26T14:23:39Z step=07-typecheck dir=ds/qa
+$ npm run typecheck
+
+> typecheck
+> tsc -p tsconfig.json
+
+exit=0

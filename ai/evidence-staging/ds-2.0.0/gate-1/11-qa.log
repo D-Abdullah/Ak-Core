@@ -1,0 +1,50 @@
+# 2026-12-26T14:23:48Z step=11-qa dir=ds/qa
+$ npm run qa
+
+> qa
+> node qa.ts
+
+........................................................................................................................................................
+151 pages · density cases: 68 · shipped font faces: 11 · reduced-motion pages: 151 · Arabic RTL panels: 153 · axe runs: 604 · contrast nodes axe left undecided, measured here: 132 · id references: 2976 · texts checked for the font that drew them: 8150 · shipped face IBM Plex Sans 100 700 (IBMPlexSansVar-Roman-Latin1.woff2): 151 · shipped face IBM Plex Sans Arabic 400 (IBMPlexSansArabic-Regular.woff2): 151 · shipped face IBM Plex Sans Arabic 500 (IBMPlexSansArabic-Medium.woff2): 126 · shipped face IBM Plex Sans Arabic 600 (IBMPlexSansArabic-SemiBold.woff2): 150 · media-query checks: 151 · focus stops (light): 2355 · hover checks (light): 2081 · pressed checks (light): 2081 · targets @dark 1280@default: 2879 · focus stops (dark): 2355 · hover checks (dark): 2081 · pressed checks (dark): 2081 · targets @hc 1280@default: 2879 · focus stops (hc): 2355 · hover checks (hc): 2081 · pressed checks (hc): 2081 · targets @hc-dark 1280@default: 2879 · focus stops (hc-dark): 2355 · hover checks (hc-dark): 2081 · pressed checks (hc-dark): 2081 · focus stops (forced-colors): 2355 · axe runs @rtl: 151 · id references @rtl: 744 · focus stops (light@rtl): 2355 · aria snapshots: 151 · reflow pages @320@default: 151 · ellipsis truncations @320@default: 6 · targets @320@default: 2611 · reflow pages @390@default: 151 · ellipsis truncations @390@default: 4 · targets @390@default: 2611 · reflow pages @640@default: 151 · ellipsis truncations @640@default: 0 · targets @640@default: 2661 · targets @1024@default: 2879 · targets @1280@default: 2879 · reflow pages @320@compact: 151 · ellipsis truncations @320@compact: 6 · targets @320@compact: 2611 · reflow pages @390@compact: 151 · ellipsis truncations @390@compact: 4 · targets @390@compact: 2611 · reflow pages @640@compact: 151 · ellipsis truncations @640@compact: 0 · targets @640@compact: 2661 · targets @1024@compact: 2879 · targets @1280@compact: 2879 · reflow pages @320@touch: 151 · ellipsis truncations @320@touch: 6 · targets @320@touch: 2611 · reflow pages @390@touch: 151 · ellipsis truncations @390@touch: 4 · targets @390@touch: 2611 · reflow pages @640@touch: 151 · ellipsis truncations @640@touch: 0 · targets @640@touch: 2661 · targets @1024@touch: 2879 · targets @1280@touch: 2879 · reflow pages @320@default@rtl: 151 · ellipsis truncations @320@default@rtl: 6 · targets @320@default@rtl: 2611 · reflow pages @390@default@rtl: 151 · ellipsis truncations @390@default@rtl: 4 · targets @390@default@rtl: 2611 · reflow pages @640@default@rtl: 151 · ellipsis truncations @640@default@rtl: 0 · targets @640@default@rtl: 2661 · targets @1024@default@rtl: 2879 · targets @1280@default@rtl: 2879 · targets @360@touch: 2611 · coarse pointer asserted @360@coarse: 151 · targets @360@coarse: 2611 · coarse pointer asserted @390@coarse: 151 · targets @390@coarse: 2611 · coarse pointer asserted @1024@coarse: 151 · targets @1024@coarse: 2879 · coarse pointer asserted @1280@coarse: 151 · targets @1280@coarse: 2879 · coarse pointer asserted @390@coarse@rtl: 151 · targets @390@coarse@rtl: 2611 · text-spacing pages: 151 · shipped face IBM Plex Sans Arabic 700 (IBMPlexSansArabic-Bold.woff2): 31 · shipped face IBM Plex Mono 400 (IBMPlexMono-Regular-Latin1.woff2): 31 · demo focus states (light): 50 · demo focus states (dark): 50 · demo focus states (hc): 52 · demo focus states (hc-dark): 52 · demo focus states (forced-colors): 30 · demo focus states (light@rtl): 50 · state cues (forced-colors): 366 · focus cues around several stops (light): 54 · focus cues around several stops (dark): 54 · focus cues around several stops (hc): 54 · focus cues around several stops (hc-dark): 54 · focus cues around several stops (forced-colors): 54 · focus cues around several stops (light@rtl): 54 · shipped face Fraunces 100 900 (fraunces-latin-standard-normal.woff2): 37 · active descendants (light): 14 · active descendants (dark): 14 · active descendants (hc): 14 · active descendants (hc-dark): 14 · active descendants (forced-colors): 14 · active descendants (light@rtl): 14 · shipped face IBM Plex Mono 400 (IBMPlexMono-Regular-Pi.woff2): 2 · frozen-column cells @320-800@default: 1482 · cells beside a frozen column @320-800@default: 1226 · frozen-column cells @320-800@default@rtl: 1482 · cells beside a frozen column @320-800@default@rtl: 1226 · frozen-column cells @320-800@compact: 1482 · cells beside a frozen column @320-800@compact: 1226 · frozen-column cells @320-800@compact@rtl: 1482 · cells beside a frozen column @320-800@compact@rtl: 1226 · frozen-column cells @320-800@touch: 1482 · cells beside a frozen column @320-800@touch: 1226 · frozen-column cells @320-800@touch@rtl: 1482 · cells beside a frozen column @320-800@touch@rtl: 1226 · shipped face IBM Plex Sans 100 700 (IBMPlexSansVar-Roman-Pi.woff2): 4 · calendar days at full column width (narrow calendar) @320@touch: 396 · calendar days at full column width (narrow calendar) @1024@touch: 266 · calendar days at full column width (narrow calendar) @1280@touch: 266 · calendar days at full column width (narrow calendar) @1024@coarse: 266 · calendar days at full column width (narrow calendar) @1280@coarse: 266 · texts over a background image, measured on pixels: 10 · shipped face Amiri 400 (amiri-arabic-400-normal.woff2): 3 · shipped face Amiri 700 (amiri-arabic-700-normal.woff2): 2 · templates measured for page speed: 38
+FONTS: IBM Plex Sans, IBM Plex Sans Arabic, IBM Plex Mono, Fraunces, Amiri
+RELOADS after a network change: 0
+PAGE SPEED TemplateAbout: LCP 1700 ms, CLS 0.003
+PAGE SPEED TemplateAdminDetail: LCP 920 ms, CLS 0
+PAGE SPEED TemplateAdminDetailStates: LCP 908 ms, CLS 0
+PAGE SPEED TemplateAdminList: LCP 924 ms, CLS 0
+PAGE SPEED TemplateAdminStates: LCP 988 ms, CLS 0
+PAGE SPEED TemplateAppHome: LCP 920 ms, CLS 0.001
+PAGE SPEED TemplateAppStates: LCP 976 ms, CLS 0
+PAGE SPEED TemplateArticle: LCP 996 ms, CLS 0.007
+PAGE SPEED TemplateAssistant: LCP 936 ms, CLS 0
+PAGE SPEED TemplateBlog: LCP 1684 ms, CLS 0
+PAGE SPEED TemplateCart: LCP 1020 ms, CLS 0
+PAGE SPEED TemplateCheckout: LCP 956 ms, CLS 0
+PAGE SPEED TemplateChooseTime: LCP 940 ms, CLS 0.001
+PAGE SPEED TemplateConfirmation: LCP 1448 ms, CLS 0
+PAGE SPEED TemplateContact: LCP 1700 ms, CLS 0
+PAGE SPEED TemplateDashboard: LCP 976 ms, CLS 0
+PAGE SPEED TemplateDetail: LCP 984 ms, CLS 0
+PAGE SPEED TemplateDocument: LCP 1064 ms, CLS 0
+PAGE SPEED TemplateEmail: LCP 956 ms, CLS 0.001
+PAGE SPEED TemplateFlow: LCP 984 ms, CLS 0
+PAGE SPEED TemplateFlowStates: LCP 944 ms, CLS 0
+PAGE SPEED TemplateInvoice: LCP 1076 ms, CLS 0.047
+PAGE SPEED TemplateLegal: LCP 972 ms, CLS 0.014
+PAGE SPEED TemplateMaintenance: LCP 920 ms, CLS 0.01
+PAGE SPEED TemplateNotFound: LCP 940 ms, CLS 0
+PAGE SPEED TemplateNotifications: LCP 960 ms, CLS 0
+PAGE SPEED TemplateOnboarding: LCP 940 ms, CLS 0
+PAGE SPEED TemplatePricing: LCP 1708 ms, CLS 0
+PAGE SPEED TemplateProduct: LCP 1004 ms, CLS 0.037
+PAGE SPEED TemplateProfile: LCP 1724 ms, CLS 0
+PAGE SPEED TemplateReview: LCP 968 ms, CLS 0.009
+PAGE SPEED TemplateSearch: LCP 1688 ms, CLS 0
+PAGE SPEED TemplateServerError: LCP 956 ms, CLS 0.019
+PAGE SPEED TemplateSessionExpired: LCP 944 ms, CLS 0.023
+PAGE SPEED TemplateSettings: LCP 1004 ms, CLS 0
+PAGE SPEED TemplateSignIn: LCP 1708 ms, CLS 0
+PAGE SPEED TemplateStates: LCP 980 ms, CLS 0.001
+PAGE SPEED TemplateWebHome: LCP 2100 ms, CLS 0.078
+FINDINGS 5: {"aria/aria-snapshot-changed":5}
+exit=1
