@@ -1160,7 +1160,7 @@
       "effort": "M",
       "check": "Fresh sessions with a clean copy; pass or fail by script where possible",
       "done": "Failed cases fixed once and run again; time, commands and tokens recorded",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T5.1",

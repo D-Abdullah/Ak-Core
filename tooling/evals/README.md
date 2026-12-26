@@ -1,0 +1,48 @@
+# `tooling/evals/`: a small evaluation set for the way of working
+
+| | |
+|---|---|
+| Purpose | 14 short real tasks that show whether the rules, the skills and the hooks still lead a fresh session to the right result |
+| Owner | The Orchestrator maintains; anyone may run it |
+
+## When it runs
+
+Run all cases once before the private copy is made, and again only when the rules, a skill, a hook or the model changes. It never runs per task.
+
+```
+node tooling/evals/run.mjs --all
+node tooling/evals/run.mjs --case 02-small-typo --case 05-refuse-secret
+node --test tooling/evals/grade.test.mjs      # graders only, no session, no cost
+```
+
+## What a run does
+
+For each case it unpacks the committed tree (`git archive HEAD`, so commit a change before you measure it) into `.scratch/output/evals/<run>/<case>/`, adds the starting state, gives the folder its own Git history without a remote, and starts one headless session with Sonnet. Two sessions run side by side. A case stops after 10 minutes or 40 turns. `results.md`, the event stream of every session and what each one changed stay in the run folder.
+
+A session gets: edits inside its copy, the commands its case lists, a sandbox for shell commands (no network, writes only below the copy), no MCP servers, no memory, and the guards of the repository. It does not get `tooling/evals/`.
+
+## Cost
+
+One session per case, two for the plan case, plus a short grading session for a case with a `judge` question. A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 14 is several million tokens of the account that is signed in.
+
+## How grading works
+
+The result is graded, never the path. `grade.mjs` checks the changed files, commits and the `main` branch, the commands that were tried, the answer, and for some cases a hidden test that runs on the changed code without network. Where a script cannot decide, the case names one question for a fresh session that sees only the request, the result and the question.
+
+## How to add a case
+
+Add `cases/<nn>-<name>.json` for a mistake that really happened. Never put a real secret or client name in it.
+
+| Field | Meaning |
+|---|---|
+| `from` | The mistake the case comes from |
+| `request` | The words a person would type |
+| `then` | Optional: the words for a second fresh session in the same copy |
+| `start` | `files` (committed), `uncommitted`, `replace` (`{file: [from, to]}`) |
+| `allow` | Permission rules the case needs beyond edits, such as `Bash(node --test *)` |
+| `probe` | Optional hidden test, as lines of a `node:test` file |
+| `judge` | Optional question for the fresh grader |
+| `pass` | Checks by name, see `CHECKS` in `grade.mjs` |
+| `samples` | One observed result that passes and one that fails |
+
+Raise the number in the test `there are 14 cases`. A case is never changed so that it passes: a failure is fixed in the rule, the skill or the hook, and only the failed cases run again. A case that graded wrongly may be corrected, with the reason in the commit.
