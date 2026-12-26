@@ -967,7 +967,7 @@
       "effort": "M",
       "check": "One stored result per step, run by fresh agents in a copy",
       "done": "Unclear request to client report runs through; the second session does not repeat the logged mistake; the switched-off feature refuses and the critical flow works",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.4",
@@ -1402,7 +1402,7 @@
       "effort": "H",
       "check": "Both blocks run against a stand-in for GitHub, with fault cases",
       "done": "Two reviewers; the owner has both and the closing page",
-      "status": "planned"
+      "status": "running"
     }
   ]
 }
