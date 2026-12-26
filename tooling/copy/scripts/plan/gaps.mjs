@@ -3,7 +3,7 @@
 // names them. It sees mock data only where a file under apps/ or libs/ imports it from a relative path or an
 // alias of a tsconfig file or by the name of a package of this project, not data typed into the page itself.
 import path from 'node:path';
-import { idRe, listFiles, loadTable, under, withoutFences } from '../docs/lib.mjs';
+import { definedIn, idRe, listFiles, loadTable, under, withoutFences } from '../docs/lib.mjs';
 import { PLAN, listOf, read, rolesOf, section } from './model.mjs';
 
 /** What is said instead of "none" when the project has not named its roles. */
@@ -12,13 +12,11 @@ export const NO_ROLES = 'not checked: MASTER-PLAN.md names no roles';
 /** The requirement IDs that the requirement documents define, as ID to the file that defines it. */
 export function requirements(plan) {
   const rules = loadTable().trace;
-  // The same shapes as the trace command reads: a table row, a heading or a list item that starts with the ID.
-  const defines = new RegExp(`^\\s*(?:\\|\\s*|#{1,6}\\s+|[-*+]\\s+|\\d+\\.\\s+)[*\`_]*(${rules.pattern})[*\`_]*(?=\\s*(\\||:|\\s|$|\\.\\s|\\)))`);
   const out = new Map();
   for (const rel of listFiles(plan.root)) {
     if (!under(rel, rules.requirements) || !/\.md$/i.test(rel)) continue;
     for (const line of withoutFences(read(plan.root, rel).split('\n'))) {
-      const id = line.match(defines)?.[1];
+      const id = definedIn(line, rules.pattern);
       if (!id) continue;
       const prefix = id.match(/^[A-Za-z]+/)[0];
       if (prefix !== rules.acceptance && !rules.notRequirements.includes(prefix) && !out.has(id)) out.set(id, rel);

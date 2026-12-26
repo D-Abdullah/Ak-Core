@@ -6,17 +6,11 @@
 // Exit codes: 0 = shown; 1 = an asked ID is not defined, or with --strict something has no page, task or test;
 //   2 = usage error.
 import path from 'node:path';
-import { Usage, idRe, listFiles, loadTable, parseArgs, readLines, run, under, withoutFences } from './lib.mjs';
+import { Usage, idRe, listFiles, loadTable, parseArgs, readLines, run, under, withoutFences, definedIn } from './lib.mjs';
 
 const PLAN_PAGES = /^(README|MASTER-PLAN|DECISIONS|PLAN-PROMPT)\.md$/;
 const TEST_FILE = /(\.(test|spec|e2e)\.[cm]?[jt]sx?|\.feature)$|(^|\/)(tests|e2e)\/.+\.([cm]?[jt]sx?|py|sh)$/;
 const NOT_RUN = /\.(todo|skip)\(/;
-
-/** The IDs that a line defines: a table row, a heading or a list item that starts with one. */
-function definedIn(line, id) {
-  const m = line.match(new RegExp(`^\\s*(?:\\|\\s*|#{1,6}\\s+|[-*+]\\s+|\\d+\\.\\s+)[*\`_]*(${id})[*\`_]*(?=\\s*(\\||:|\\s|$|\\.\\s|\\)))`));
-  return m?.[1];
-}
 
 run((argv) => {
   const { opts, rest } = parseArgs(argv, { options: ['root'], flags: ['strict', 'json', 'preview'] });

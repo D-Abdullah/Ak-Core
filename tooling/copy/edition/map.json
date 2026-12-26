@@ -16,6 +16,7 @@
     { "source": "design/CLAUDE.md.tpl", "target": "design/CLAUDE.md" },
     { "source": "docs/AGENTS.md.tpl", "target": "docs/AGENTS.md" },
     { "source": "docs/CLAUDE.md.tpl", "target": "docs/CLAUDE.md" },
+    { "source": ".claude/agents/independent-reviewer.md.tpl", "target": ".claude/agents/independent-reviewer.md" },
     { "source": ".claude/hooks/protected-paths.conf", "target": ".claude/hooks/protected-paths.conf" },
     { "source": ".claude/hooks/session-start.sh", "target": ".claude/hooks/session-start.sh", "executable": true },
     { "source": ".claude/hooks/stop-progress.sh", "target": ".claude/hooks/stop-progress.sh", "executable": true },

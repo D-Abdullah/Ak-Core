@@ -172,7 +172,7 @@ function checkHistory(ctx) {
   const { root, table, files, report } = ctx;
   const patterns = table.history.map((p) => new RegExp(p));
   for (const rel of files) {
-    if (!TEXT.test(rel) || table.historyExempt.includes(rel) || under(rel, table.asReceived) || fs.lstatSync(path.join(root, rel)).isSymbolicLink()) continue;
+    if (!TEXT.test(rel) || under(rel, table.historyExempt) || under(rel, table.asReceived) || fs.lstatSync(path.join(root, rel)).isSymbolicLink()) continue;
     readLines(root, rel).forEach((line, i) => {
       const hit = patterns.find((re) => re.test(line));
       if (hit) report('history', `${rel}:${i + 1}`, `refers to the history of the template: ${line.match(hit)[0]}`);
