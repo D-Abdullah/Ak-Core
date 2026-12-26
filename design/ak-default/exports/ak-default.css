@@ -398,6 +398,7 @@
   --size-mark: 18px;
   --size-tooltip: 280px;
   --size-popover: 320px;
+  --size-screen: 100dvh;
   --size-toast: 400px;
   --size-field: 480px;
   --size-dialog-sm: 400px;

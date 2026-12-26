@@ -678,11 +678,15 @@ export const size = {
  "palette": 640,
  "navPanel": 560
 } as const;
-/** Font-relative sizes (CSS em/ch). React Native has no relative units: multiply value by the fontSize of the text it applies to (em), or by the digit advance of the face (ch). */
+/** Sizes relative to the font or the screen (CSS em, ch, dvh). React Native has no relative units: multiply value by the fontSize of the text it applies to (em), by the digit advance of the face (ch), or by one hundredth of the window height (dvh). */
 export const sizeRelative = {
  "underlineOffset": {
   "value": 0.18,
   "unit": "em"
+ },
+ "screen": {
+  "value": 100,
+  "unit": "dvh"
  },
  "otpTracking": {
   "value": 0.6,

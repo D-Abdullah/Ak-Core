@@ -1,4 +1,4 @@
-# Migration notes: 0.11.0 → 0.15.0 → 1.0.0 → 1.0.1
+# Migration notes: 0.11.0 → 0.15.0 → 1.0.0 → 1.0.1 → 2.0.0
 
 > **Renumbered on 2026-12-08 (AK-PREP, D-08):** the internal history 1.0.0-rc.1…1.4.0 is now 0.1.0…0.15.0 (1.0.0 → 0.11.0, the old 1.0.1 → 0.11.1, 1.1.0 → 0.12.0, 1.1.1 → 0.12.1, 1.2.0 → 0.13.0, 1.2.1 → 0.13.1, 1.3.0 → 0.14.0, 1.4.0 → 0.15.0; full table in `governance/governance.md`). The rows below use the new numbers; "rc only" means a pre-release before 0.11.0 (old 1.0.0-rc.N = 0.N.0).
 
@@ -250,3 +250,12 @@ A patch release, approved by the owner on 2026-12-22 (PD-131). No token, class o
 | Expo, `AkButton` and `AkCheckbox` | A long busy label ran out of the button; the check mark was distorted in RTL | The label wraps; the mark keeps its shape | None |
 | Lint and gates of the build | See the changelog, "build gates" of rounds 1 and 2 | Stricter | If you build your own cards from this source, fix what they report |
 | Build copy gate (K-02) | One allowed glossary row allowed the term in every card | One reviewed exception per file, text and region (`text`: the complete label; `in`: a class of an element around the place) | If you build from this source with your own cards, add entries to `source/copy-exceptions.json` |
+
+## 1.0.1 → 2.0.0
+
+In development. Each task of 2.0 adds its rows here.
+
+| What | 1.0.1 | 2.0.0 | Action |
+| --- | --- | --- | --- |
+| `.ak-menu`, `.ak-popover` with the `popover` attribute, without room beside their control | The start or the end can be out of reach on a low screen (part of PRB-DS-266) | The surface flips to the other side; with no room there either it takes the middle of the screen and scrolls inside. It is never higher than the screen less 16 px | Remove your own height limit on these surfaces, if you set one. The other surfaces of PRB-DS-266 are not changed by this |
+| Token `--size-screen` | Not there | `100dvh`. In Expo it stands in `sizeRelative.screen` as `{ value: 100, unit: 'dvh' }` | None. If your code reads every entry of `sizeRelative`, handle the unit `dvh` |

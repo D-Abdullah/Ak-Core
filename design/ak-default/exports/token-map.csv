@@ -382,6 +382,7 @@ size-visually-hidden,size.visually.hidden,--size-visually-hidden,size.visuallyHi
 size-mark,size.mark,--size-mark,size.mark,primitive,
 size-tooltip,size.tooltip,--size-tooltip,size.tooltip,primitive,
 size-popover,size.popover,--size-popover,size.popover,primitive,
+size-screen,size.screen,--size-screen,sizeRelative.screen,primitive,css
 size-toast,size.toast,--size-toast,size.toast,primitive,
 size-field,size.field,--size-field,size.field,primitive,
 size-dialog-sm,size.dialog.sm,--size-dialog-sm,size.dialogSm,primitive,
