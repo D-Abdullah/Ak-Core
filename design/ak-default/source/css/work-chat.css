@@ -1,13 +1,13 @@
-/* ── Assistant chat ── */
+/* ── Chat: one message style for two cards. AssistantChat is a person and an AI (data-from "user" and "assistant"), ChatThread is people (data-from "me" and "them"). ── */
 .ak-chat { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-stack-sm); max-inline-size: var(--size-chat); background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: hidden; }
-.ak-chat__log { display: grid; gap: var(--space-stack-md); padding: var(--space-inset-md); overflow: auto; align-content: start; }
-.ak-msg { display: grid; gap: var(--space-4); max-inline-size: 85%; }
+.ak-chat__log { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); padding: var(--space-inset-md); overflow: auto; align-content: start; }
+.ak-msg { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); max-inline-size: 85%; min-inline-size: 0; overflow-wrap: anywhere; }
 .ak-msg > * { margin: 0; }
 .ak-msg__bubble { padding: var(--space-inset-sm) var(--space-inset-md); border-radius: var(--radius-card); background: var(--color-bg-surface-sunken); color: var(--color-text-primary); display: grid; gap: var(--space-stack-xs); }
 .ak-msg__bubble > * { margin: 0; }
-.ak-msg[data-from="user"] { justify-self: end; }
-.ak-msg[data-from="user"] .ak-msg__bubble { background: var(--color-accent-subtle); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-accent-subtle-border); border-end-end-radius: var(--radius-xs); }
-.ak-msg[data-from="assistant"] .ak-msg__bubble { border-end-start-radius: var(--radius-xs); }
+.ak-msg:is([data-from="user"], [data-from="me"]) { justify-self: end; }
+.ak-msg:is([data-from="user"], [data-from="me"]) .ak-msg__bubble { background: var(--color-accent-subtle); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-accent-subtle-border); border-end-end-radius: var(--radius-xs); }
+.ak-msg:is([data-from="assistant"], [data-from="them"]) .ak-msg__bubble { border-end-start-radius: var(--radius-xs); }
 .ak-msg__who { display: flex; align-items: center; gap: var(--space-inline-xs); color: var(--color-text-muted); }
 .ak-msg__who > .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-signature-text); }
 .ak-msg__sources { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); margin: 0; padding: 0; list-style: none; }
@@ -27,3 +27,30 @@
 .ak-chat__suggest > button:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-chat__suggest > button:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
 
+
+/* ── ChatThread: what a conversation between people adds ── */
+.ak-thread { grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
+.ak-thread__head { display: flex; align-items: center; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-thread__head > div { min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-thread__head :is(h3, p) { margin: 0; }
+.ak-thread__head p { color: var(--color-text-secondary); }
+.ak-thread .ak-chat__log { max-block-size: calc(var(--size-chart) * 2); overscroll-behavior: contain; }
+.ak-thread .ak-chat__log:focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
+.ak-thread__day { display: flex; align-items: center; gap: var(--space-inline-sm); margin: 0; color: var(--color-text-muted); text-align: center; }
+.ak-thread__day::before, .ak-thread__day::after { content: ""; flex: 1; border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-thread__system { justify-self: center; margin: 0; color: var(--color-text-secondary); text-align: center; overflow-wrap: anywhere; }
+.ak-msg__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-xs) var(--space-inline-sm); color: var(--color-text-muted); }
+.ak-msg[data-from="me"] .ak-msg__meta { justify-content: flex-end; }
+.ak-msg__failed { display: inline-flex; align-items: center; gap: var(--space-inline-xs); color: var(--color-feedback-danger-text); }
+.ak-msg__failed > .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-feedback-danger-icon); }
+.ak-msg[data-state="failed"] .ak-msg__bubble { box-shadow: inset 0 0 0 var(--border-width-control) var(--color-feedback-danger-border); }
+.ak-msg__quote { margin: 0; padding-inline-start: var(--space-inset-sm); border-inline-start: var(--border-width-strong) solid var(--color-border-strong); color: var(--color-text-secondary); }
+.ak-msg__file { display: flex; align-items: center; gap: var(--space-inline-sm); min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); padding: var(--space-4) var(--space-inset-sm); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-control); background: var(--color-bg-surface); color: var(--color-text-primary); }
+.ak-msg__file > .ak-icon { flex: none; }
+.ak-msg__file > span { min-inline-size: 0; }
+.ak-msg__text { white-space: pre-line; }
+.ak-thread__new { justify-self: center; }
+.ak-thread__new[hidden], .ak-thread__replying[hidden] { display: none; }
+.ak-thread__replying { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); color: var(--color-text-secondary); }
+.ak-thread__replying > p { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
+@media print { .ak-thread .ak-chat__log { max-block-size: none; overflow: visible; } .ak-thread .ak-chat__composer { display: none; } .ak-msg { break-inside: avoid; } }

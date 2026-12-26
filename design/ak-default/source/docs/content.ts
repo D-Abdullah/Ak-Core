@@ -140,4 +140,12 @@ export const DOCS: Record<string, Doc> = {
     dos: ['Give every picture an alternative and a caption.', 'Give video captions.'], donts: ['Autoplay with sound.', 'A swipe as the only way to the next picture.'], cls: ['.ak-viewer'],
     fc: 'The dialog keeps its border; buttons keep their borders and icons; a disabled button is GrayText.',
   },
+  ChatThread: {
+    what: 'A conversation between people, with the lines the system adds, and a box to write in.', use: 'Messages about one record: a request, an order, a visit, a document.', avoid: 'Talking to an AI (AssistantChat) or a one-way record of what happened (Timeline).',
+    variants: [['two people', 'Own messages at the end side, the other at the start side with the name.']],
+    props: [['data-from', 'me | them', 'Who wrote; the words say it too.'], ['data-state', 'failed', 'With a reason and a way to send again.'], ['data-ak-new', '"New messages: #n"', 'The words of the button for new messages.'], ['ak-send, ak-retry', 'CustomEvent', 'The product sends and adds the messages.']],
+    states: [['sent / delivered / read', 'A word beside the time, not a mark alone.'], ['failed', 'Danger edge, icon, words and a retry.'], ['writing', 'aria-busy entry with the name.'], ['new while reading older', 'Nothing moves; a button counts them.'], ['replying', 'The quoted text above the box, with a cancel button.']],
+    role: 'log (polite) and a form', keyboard: 'Enter sends, Shift+Enter is a new line, Escape ends a reply. The log is a tab stop and scrolls with the keys.', sr: 'New messages are announced politely; the writer is named for every message.',
+    dos: ['Keep the text of a failed message.', 'Show the day between days.'], donts: ['Moving the view while the person reads older messages.'], cls: ['.ak-thread', '.ak-msg', '.ak-chat'],
+  },
 };

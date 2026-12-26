@@ -572,4 +572,20 @@ for (const [lang, forward, back, way] of [['en', 'ArrowRight', 'ArrowLeft', 1], 
   for (const part of ['close', 'zoom-in', 'next']) { const b = dialog.locator(`[data-ak-viewer="${part}"]`); await b.scrollIntoViewIfNeeded(); const box = (await b.boundingBox())!; reach.push(box.y >= 0 && box.y + box.height <= 256 && box.x >= 0 && box.x + box.width <= 320); }
   check('T2.4', 'media viewer at 400% zoom (320 × 256): close, zoom and next can be scrolled into view', reach.every(Boolean), reach); await p.close(); }
 
+// ── T2.4: chat thread — the reader of older messages is not moved, new ones are counted, reply and send say what was done, the box sends nothing by itself
+for (const lang of ['en', 'ar']) {
+  const p = await browser.newPage({ viewport: { width: 800, height: 900 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'ChatThread', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const thread = p.locator(`.pv-panel[lang="${lang}"] [data-ak-component="ChatThread"]`), log = thread.locator('.ak-chat__log'), more = thread.locator('[data-ak-new]'), box = thread.locator('textarea');
+  await thread.evaluate((t) => { (window as any).said = []; for (const n of ['ak-send', 'ak-retry']) t.addEventListener(n, (e: any) => (window as any).said.push([n, e.detail])); });
+  const gap = () => log.evaluate((l) => Math.round(l.scrollHeight - l.scrollTop - l.clientHeight));
+  const add = () => log.evaluate((l) => { const m = document.createElement('div'); m.className = 'ak-msg'; m.setAttribute('data-from', 'them'); m.innerHTML = '<div class="ak-msg__bubble"><p class="ak-msg__text">x<br>x<br>x</p></div>'; l.append(m); });
+  await log.evaluate((l) => { l.style.maxBlockSize = '300px'; l.scrollTop = l.scrollHeight; }); await p.waitForTimeout(100); await add(); await p.waitForTimeout(100); const followed = { gap: await gap(), button: await more.isVisible() };
+  await log.evaluate((l) => { l.scrollTop = 0; }); await p.waitForTimeout(100); await add(); await add(); await p.waitForTimeout(100);
+  const kept = { top: await log.evaluate((l) => l.scrollTop), button: await more.isVisible(), words: await more.textContent() }; await more.click(); await p.waitForTimeout(100); const jumped = { gap: await gap(), button: await more.isVisible() };
+  check('T2.4', `chat thread ${lang}: at the end a new message scrolls into view; while older ones are read nothing moves and they are counted`, followed.gap < 8 && !followed.button && kept.top === 0 && kept.button && !!kept.words?.endsWith(': 2') && jumped.gap < 8 && !jumped.button, { followed, kept, jumped });
+  await thread.locator('[data-ak-reply]').last().click(); const quoted = await thread.locator('[data-ak-replying]').isVisible(), focused = await box.evaluate((b) => b === document.activeElement);
+  await box.press('Enter'); await box.pressSequentially('one'); await box.press('Shift+Enter'); await box.pressSequentially('two'); await box.press('Enter');
+  await thread.locator('[data-ak-retry]').click(); const said: any[] = await p.evaluate(() => (window as any).said), after = { text: await box.inputValue(), replying: await thread.locator('[data-ak-replying]').isVisible(), url: p.url().includes('?') };
+  check('T2.4', `chat thread ${lang}: reply quotes and focuses the box; Enter sends the text once, Shift+Enter is a new line; send again names its message`, quoted && focused && said.length === 2 && said[0][0] === 'ak-send' && said[0][1].text === 'one\ntwo' && !!said[0][1].replyTo?.endsWith('m3') && said[1][0] === 'ak-retry' && said[1][1].id.endsWith('m5') && !after.text && !after.replying && !after.url, { quoted, focused, said, after }); await p.close(); }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
