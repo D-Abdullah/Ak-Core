@@ -18,4 +18,20 @@
 .ak-wrk-todo__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); color: var(--color-text-secondary); }
 .ak-wrk-band { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-inline-xl); align-items: start; padding-block-start: var(--space-stack-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
 .ak-wrk-facts > a { justify-self: start; }
+
+/* List: search and filters share a line where there is room. An empty status line takes no room. */
+.ak-wrk-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-md); }
+.ak-wrk-tools > .ak-search { flex: 1 1 var(--size-field); max-inline-size: var(--size-field); }
+.ak-wrk-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-md); }
+.ak-wrk-count, .ak-wrk-done { margin: 0; color: var(--color-text-secondary); }
+.ak-wrk-done:empty { position: absolute; }
+/* Record: tabs with the conversation and the question box under it. */
+.ak-wrk-col, .ak-wrk-ask-one { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); align-content: start; min-inline-size: 0; }
+.ak-wrk-ask-one { margin-block-start: var(--space-stack-md); }
+.ak-wrk-send { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); }
+.ak-wrk-send > p { margin: 0; }
+
+/* Assistant: the conversation takes the wide column and its own width. */
+.ak-wrk-chat { max-inline-size: none; min-inline-size: 0; }
+
 @media (max-width: {bp-lg-down}) { .ak-wrk-today, .ak-wrk-band { grid-template-columns: minmax(0, 1fr); } }
