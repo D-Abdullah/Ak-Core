@@ -511,6 +511,23 @@ for (const colorScheme of ['light', 'dark'] as const) {
     let warm = 0, ink = 0; const paper = d[4 * (canvas.width * 3 + canvas.width - 3)]; for (let i = 0; i < d.length; i += 4) { if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 3) warm++; if (Math.abs(d[i] - paper) > 250) ink++; } return { warm, ink }; }, shot);
   check('T1.8', `forced colours, ${colorScheme} palette: walls, lines, shelves, measure and pin of the floor plan have the text colour of the palette`, got.ink !== got.paper && !got.missing.length && !got.wrong.length && picture.warm === 0 && picture.ink > 1000, { ...got, picture }); await c.close(); }
 
+// ── T1.8: 200% text on a narrow phone. The shell cuts what is wider than itself and nobody can scroll there, so the width of the document says nothing: every line of text is measured against the shell
+for (const lang of ['en', 'ar']) for (const width of [360, 320]) {
+  const p = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateWebHome', 'preview.html')}`);
+  for (const f of ['tokens.css', 'components/bundle.css']) await p.addStyleTag({ url: `file://${join(DS, f)}` });
+  await p.addStyleTag({ content: 'html { font-size: 200% !important; } body, .pv-panel { margin: 0 !important; padding: 0 !important; border: 0 !important; }' });
+  const got = await p.evaluate(async (l: string) => {
+    for (const other of document.querySelectorAll<HTMLElement>(`.pv-panel:not([lang="${l}"])`)) other.style.display = 'none';
+    await document.fonts.ready;
+    const shell = document.querySelector(`.pv-panel[lang="${l}"] .ak-shell.ak-home`)!, box = shell.getBoundingClientRect(), cut: string[] = []; let lines = 0;
+    // text for screen readers only is cut on purpose, and a part that scrolls by itself can be read
+    const skip = (e: Element | null): boolean => { for (; e && e !== shell; e = e.parentElement) { const s = getComputedStyle(e); if (e.clientWidth === 1 || s.clipPath !== 'none' || /auto|scroll/.test(s.overflowX) || s.visibility === 'hidden') return true; } return false; };
+    const walk = document.createTreeWalker(shell, NodeFilter.SHOW_TEXT), range = document.createRange();
+    while (walk.nextNode()) { const t = walk.currentNode; if (!t.textContent!.trim() || skip(t.parentElement)) continue;
+      range.selectNodeContents(t); for (const r of range.getClientRects()) { if (!r.width) continue; lines++; if (r.right > box.right + 1 || r.left < box.left - 1) cut.push(`${t.textContent!.trim().slice(0, 30)}: ${Math.round(r.left - box.left)} to ${Math.round(r.right - box.left)} of ${Math.round(box.width)}`); } }
+    return { lines, width: Math.round(box.width), cut: cut.slice(0, 6), count: cut.length }; }, lang);
+  check('T1.8', `bold home page, ${lang}, ${width} px with 200% text: no line of text is cut at the edge`, got.lines > 40 && !got.count, got); await p.close(); }
+
 // ── T2.3: the chart adapter
 await chartCases(browser, check, DS);
 

@@ -1323,7 +1323,8 @@ dialog.ak-consent:not([open]) { display: none; }
 
 /* ── Home: the sections run from edge to edge ── */
 .ak-shell.ak-home { overflow: clip; } /* hidden would make a scroll container, and nothing inside could stay in view */
-.ak-home > .ak-shell__main { gap: 0; padding: 0; }
+.ak-home > .ak-shell__main { gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); } /* one long word must not widen the page: what is wider than the shell is cut */
+.ak-home :is(h1, h2, h3) { overflow-wrap: break-word; }
 .ak-topnav.ak-night { background: var(--color-bg-canvas); border-color: transparent; }
 .ak-footer.ak-night { background: var(--color-bg-canvas); }
 .ak-home > :is(.ak-topnav, .ak-footer), .ak-answer, .ak-follow, .ak-ledger, .ak-close { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
