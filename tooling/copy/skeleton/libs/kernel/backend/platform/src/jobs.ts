@@ -217,12 +217,14 @@ export class JobRunner implements OnApplicationBootstrap, OnApplicationShutdown 
     await runInContext({ tenantId, traceId }, async () => {
       const about = { topic: job.name, jobId: job.id, attempt: job.attemptsMade + 1 };
       log.info(about, 'job.started');
+      const started = performance.now();
+      const ms = () => Math.round(performance.now() - started);
       try {
         const handler = this.registry.get(job.name);
         await handler.run(handler.schema.parse(payload));
-        log.info(about, 'job.done');
+        log.info({ ...about, ms: ms() }, 'job.done');
       } catch (error) {
-        log.error({ ...about, code: 'JOB_FAILED', error }, 'job.failed');
+        log.error({ ...about, ms: ms(), code: 'JOB_FAILED', error }, 'job.failed');
         throw error;
       }
     });

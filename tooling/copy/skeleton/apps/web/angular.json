@@ -24,6 +24,7 @@
               "src/styles.css"
             ],
             "outputHashing": "all",
+            "sourceMap": { "scripts": true, "styles": false, "hidden": true },
             "optimization": { "scripts": true, "fonts": false, "styles": { "minify": true, "inlineCritical": false } }
           }
         }

@@ -145,6 +145,8 @@ async function runStack(name) {
     compose(...files, 'up', '-d', '--wait', '--no-build', 'web', 'worker');
     const started = new Date().toISOString();
     writeFileSync(join(folder, 'what-was-done.txt'), `${await useThePage()}\n`);
+    // The maps of the build that ran, for the source line of a browser error.
+    compose(...files, 'cp', 'api:/repo/apps/web/dist/web/source-maps', join(folder, 'source-maps'));
     writeFileSync(join(folder, 'server.log'), compose(...files, 'logs', '--no-color', '--no-log-prefix', '--since', started, 'api', 'worker'));
   } finally {
     compose(...files, 'down', '--volumes');

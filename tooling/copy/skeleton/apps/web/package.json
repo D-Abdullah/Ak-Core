@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "ng build",
+    "build": "ng build && node ../../scripts/app/keep-source-maps.mjs",
     "typecheck": "ngc -p tsconfig.app.json --noEmit"
   },
   "dependencies": {
