@@ -31,7 +31,8 @@
             - rowheader "المدفوع"
             - cell "‏949.50 ¤"
       - link "عرض الفاتورة":
-        - /url: "#"
+        - /url: https://example.com/invoices/INV-2027-0042
+      - paragraph: "إن لم يعمل الزر، انسخ هذا العنوان: https://example.com/invoices/INV-2027-0042"
       - paragraph: وصلتك هذه الرسالة لأنك دفعت من حسابك. الأسعار للعرض.
       - paragraph: اسم العلامة، عنوان تجريبي، المدينة
     - region "رمز الدخول":
@@ -49,7 +50,7 @@
       - heading "الطلب 1045 مستحق يوم 5 مارس 2027" [level=3]
       - paragraph: «تحديث سياسة السجلات» ينتظر ردّك. الموعد آخر يوم 5 مارس 2027 بتوقيت UTC+02:00.
       - link "فتح الطلب":
-        - /url: "#"
+        - /url: https://example.com/requests/1045
       - paragraph: "إن لم يعمل الزر، انسخ هذا العنوان: https://example.com/requests/1045"
       - paragraph: تصلك التذكيرات لأنك مسؤول عن الطلب. يمكنك إيقافها من الإعدادات.
       - paragraph: اسم العلامة، عنوان تجريبي، المدينة
@@ -86,7 +87,8 @@
             - rowheader "Paid"
             - cell "¤949.50"
       - link "View the invoice":
-        - /url: "#"
+        - /url: https://example.com/invoices/INV-2027-0042
+      - paragraph: "If the button does not work, copy this address: https://example.com/invoices/INV-2027-0042"
       - paragraph: You get this message because you paid from your account. Sample prices.
       - paragraph: Brand name, sample address, City
     - region "Sign-in code":
@@ -104,7 +106,7 @@
       - heading "Request 1045 is due on 5 Mar 2027" [level=3]
       - paragraph: “Update the records policy” is waiting for your reply. It is due by the end of 5 Mar 2027, UTC+02:00.
       - link "Open the request":
-        - /url: "#"
+        - /url: https://example.com/requests/1045
       - paragraph: "If the button does not work, copy this address: https://example.com/requests/1045"
       - paragraph: You get reminders because the request is assigned to you. You can turn them off in settings.
       - paragraph: Brand name, sample address, City
