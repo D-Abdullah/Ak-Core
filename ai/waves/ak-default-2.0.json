@@ -887,6 +887,30 @@
       "effort": "H",
       "check": "Tests of the adapter and of the review pack, hook tests, links; two reviewers",
       "done": "The adapter knows only the pack, refuses the two old modes with a clear message, and no active file names them",
+      "status": "joined"
+    },
+    {
+      "id": "T4.26",
+      "wave": 4,
+      "title": "The audit of the design system builds review packs limited to its parts",
+      "needs": [
+        "T4.25"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/review/",
+        "tooling/validators/ds-codex-audit.sh",
+        "tooling/validators/tests/ds-codex-audit.test.mjs",
+        "tooling/validators/README.md",
+        "agent-kit/prompts/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "M",
+      "check": "Tests of the review pack, the adapter and the audit script; three real packs built on the tree, nothing sent; two reviewers",
+      "done": "The audit gives the adapter one valid pack for each part, a part names what it leaves out, and one refused part fails the audit",
       "status": "running"
     },
     {
@@ -1249,7 +1273,7 @@
       "id": "T5.3",
       "wave": 5,
       "title": "One Codex round in four parallel parts, one independent design audit",
-      "needs": ["T5.2"],
+      "needs": ["T5.2", "T4.26"],
       "after": [],
       "owns": [],
       "ownsNote": "none: the task changes no files",
