@@ -846,7 +846,6 @@ ${Object.entries(expoBrand(t)).map(([k, v]) => `export const ${k} = ${J(v)} as c
 for (const [name, text] of EXPO_BRANDS) w(`exports/expo/brands/${name}.ts`, text);
 // every ts_key must resolve in the exported objects, in every mode and density, and every exported value must have a key or a documented source (1.0.1)
 for (const [n, key] of TS_KEY) { const bad = tsKeyProblem(key, THEME); if (bad) lintFails.push(`exports/token-map.csv: ${n}: ${bad}`); }
-lintFails.push(...themeCoverage(THEME, [...TS_KEY.values()], TS_DERIVED));
 
 // ───────────────────────── token map + prompt digest
 const mapRows = [['token', 'dtcg_path', 'css_var', 'ts_key', 'layer', 'dtcg_extension'].join(',')];
@@ -875,6 +874,8 @@ M.CHART.forEach(([n]) => addMap(n, 'component')); Object.keys(M.DENSITY).forEach
 Object.keys(M.FAMILIES_CSS).forEach((n) => addMap(`font-${n}`, 'primitive'));
 for (const n of TS_KEY.keys()) if (/^(typography-|spring-)/.test(n)) addMap(n, n.startsWith('spring-') ? 'primitive' : 'semantic', true);
 w('exports/token-map.csv', mapRows.join('\n') + '\n');
+// against the rows that were written, not against TS_KEY: a key that is registered but gets no row is not in token-map.csv
+lintFails.push(...themeCoverage(THEME, MAP.flatMap((r) => r.key || []), TS_DERIVED));
 const digestRows = Object.keys(M.SEM).map((k) => `| \`--${k}\` | ${MODES.map((m) => resolve(k, m)).join(' | ')} |`);
 
 // ── prompt digest: rules, core values and the component list (audit D-17)

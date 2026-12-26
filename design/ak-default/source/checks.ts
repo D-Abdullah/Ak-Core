@@ -324,9 +324,10 @@ function signedProduct(expr: string): { sign: number; key: string } {
   let s = expr.replace(/\s+/g, ' ').trim();
   for (;;) { const open = /^(?:calc)?\(/.exec(s); if (!open) break; let d = 0, i = open[0].length - 1; for (; i < s.length; i++) { if (s[i] === '(') d++; if (s[i] === ')' && --d === 0) break; } if (i !== s.length - 1) break; s = s.slice(open[0].length, -1).trim(); }
   const t = splitTop(s); if (t.includes('+') || t.includes('-')) return { sign: 1, key: `(${s})` };
+  // a divisor that is a product keeps its parentheses, so that a / (2 * b) and a / 2 * b get different keys
   let sign = 1; const keys: string[] = [];
   t.forEach((x, i) => { if (x === '*' || x === '/') return; const n = /^(-?)(\d*\.?\d+)([a-z%]*)$/i.exec(x), div = t[i - 1] === '/' ? '/' : '';
-    if (n) { if (n[1]) sign = -sign; if (Number(n[2]) !== 1 || n[3]) keys.push(`${div}${Number(n[2])}${n[3].toLowerCase()}`); } else if (/^(?:calc)?\(/.test(x)) { const p = signedProduct(x); sign *= p.sign; keys.push(div + p.key); } else keys.push(div + x); });
+    if (n) { if (n[1]) sign = -sign; if (Number(n[2]) !== 1 || n[3]) keys.push(`${div}${Number(n[2])}${n[3].toLowerCase()}`); } else if (/^(?:calc)?\(/.test(x)) { const p = signedProduct(x); sign *= p.sign; keys.push(div && p.key.includes(' * ') ? `${div}(${p.key})` : div + p.key); } else keys.push(div + x); });
   return { sign, key: keys.sort().join(' * ') };
 }
 const mirrors = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => { if (isZero(x) && isZero(b[i])) return true; const p = signedProduct(x), q = signedProduct(b[i]); return p.key === q.key && p.sign === -q.sign; });
@@ -745,14 +746,15 @@ export function themeCoverage(theme: Tree, keys: string[], derived: [RegExp, str
 // CSS of a card (1.0.1): the content of every <style> element, whatever its attributes or case. What the lint cannot read fails: an inline style attribute in any
 // form, a linked stylesheet, a colour in an SVG attribute, a <style> that is not closed.
 export function cardCss(file: string, html: string): { css: string; fails: string[] } {
-  const body = html.replace(/<!--[\s\S]*?-->/g, blankOut).replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, blankOut), blocks = [...body.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)], fails: string[] = [];
+  // One pass, so that whatever opens first wins, as in a browser: inside a style element "<!--" opens no comment, the CSS around it applies
+  const body = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, (m) => (/^<style/i.test(m) ? m : blankOut(m))), blocks = [...body.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)], fails: string[] = [];
   const line = (i: number) => body.slice(0, i).split('\n').length, rest = body.replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, blankOut);
   for (const m of rest.matchAll(/<style\b/gi)) fails.push(`${file}:${line(m.index!)} <style> element without an end tag`);
   for (const m of rest.matchAll(/<link\b/gi)) fails.push(`${file}:${line(m.index!)} <link> in a card (the lint cannot read a linked stylesheet)`);
   for (const m of rest.matchAll(/<[a-z][^\s/>]*((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi)) { const names = m[1].replace(/"[^"]*"|'[^']*'/g, '""');
     if (/(^|[\s"/])style\s*(=|\s|$)/i.test(names)) fails.push(`${file}:${line(m.index!)} inline style attribute (use a class)`);
     const c = /[\s"'/](fill|stroke|color|bgcolor|stop-color|flood-color)\s*=\s*["']?\s*(?!none\b|currentcolor\b|url\(|transparent\b)([^\s"'>]+)/i.exec(m[1]); if (c) fails.push(`${file}:${line(m.index!)} colour ${c[2]} in the attribute ${c[1]} (use CSS with a token)`); }
-  return { css: blocks.map((m) => m[1]).join('\n'), fails };
+  return { css: blocks.map((m) => m[1].replace(/<!--|-->/g, (x) => ' '.repeat(x.length))).join('\n'), fails }; // CSS skips these two marks, the lint must not read them as part of a selector
 }
 // Preview cards: what the CSS lint must read (the template when there is one, also one that has never been built) and cards without a source
 export const HAND_WRITTEN_CARDS = ['ColorRoles', 'Cover', 'DataViz', 'TypeSpecimen'];
