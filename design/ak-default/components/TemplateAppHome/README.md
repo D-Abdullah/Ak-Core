@@ -1,4 +1,4 @@
-APP home: greeting, next request with its next action, quick actions, tab bar.
+APP home: greeting, the request that waits for you with its one action, the other requests with their status, a button that starts a request, tab bar.
 
 - **Use it for:** APP landing screen.
 - **Don't use it for:** Feeds without a next action.
