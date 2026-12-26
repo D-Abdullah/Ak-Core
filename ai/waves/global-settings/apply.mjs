@@ -7,7 +7,7 @@
 // Exit codes: 0 = done, shown, or nothing to do; 1 = refused or failed.
 import fs from 'node:fs';
 import path from 'node:path';
-import { addHooks, BACKUPS, change, locked, openRecord, read, readArguments, Refusal, REPO, sha256, swapLines } from './lib.mjs';
+import { addHooks, BACKUPS, change, locked, modeOf, openRecord, read, readArguments, Refusal, REPO, sha256, swapLines } from './lib.mjs';
 import { PARTS } from './parts.mjs';
 
 // One step: { say } alone when there is nothing to do, else also { to, old, bytes, mode, how }. `how` is what undo needs.
@@ -25,7 +25,7 @@ const plan = (home, entry) => {
     const { bytes, added } = addHooks(old, entry.add, to);
     if (!added.length) return { say: `~/${to}: has the entries already` };
     const keys = added.map((event) => `hooks.${event}`).join(', ');
-    return { to, old, bytes, mode: 0o600, how: { kind, add: entry.add }, say: `~/${to}: ${old ? 'add' : 'create, with'} one entry below each of ${keys}` };
+    return { to, old, bytes, mode: 0o600, how: { kind, add: Object.fromEntries(added.map((event) => [event, entry.add[event]])) }, say: `~/${to}: ${old ? 'add' : 'create, with'} one entry below each of ${keys}` };
   }
   const bytes = fs.readFileSync(path.join(REPO, entry.from));
   if (sha256(bytes) !== entry.sha) throw new Refusal(`${entry.from} is not the text that was tested with this block. Nothing is changed.`);
@@ -52,7 +52,10 @@ const run = (home, part, yes) => {
   if (!todo.length) return 'Nothing to do.';
   if (!yes) return 'Nothing was changed. Add --yes to do it.';
   record.folders(`${BACKUPS}/x`, 0o700);
-  record.parts[part] = { ...known, ...Object.fromEntries(todo.map(({ to, old, how }) => [to, { old: record.keep(old), ...how }])) };
+  record.parts[part] = known;
+  record.save(); // before the first backup, so that no backup is ever without a record
+  const kept = todo.map(({ to, old, how }) => [to, { old: record.keep(old), ...(old && { mode: modeOf(home, to) }), ...how }]);
+  record.parts[part] = { ...known, ...Object.fromEntries(kept) };
   record.save(); // before the first write, so that undo knows about a run that is cut off
   for (const { to } of todo) record.folders(to);
   record.save();

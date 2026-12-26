@@ -18,7 +18,7 @@ Seven small changes to the settings that Claude Code and Codex use in every proj
 
 ## The commands
 
-Run them in a terminal, in the folder of this repository. Leave `--yes` out to see first what would change.
+They work only in a checkout that has this folder: on the 2.0 branch, or on `main` after pull request B is merged. Run them in a terminal, in the top folder of that checkout. Leave `--yes` out to see first what would change.
 
 ```sh
 node ai/waves/global-settings/apply.mjs --part reply-style --yes
@@ -56,15 +56,19 @@ To try a part on an empty folder instead of your home, add `--home <folder>`. Th
 - They never print a value from your settings file, only the names of the entries they add.
 - The bytes from before are kept in `~/.config/ak-global-settings/`, readable only by you. This includes a copy of your settings file, with everything in it. The folder goes away when the last part is undone.
 - A second run changes nothing. Undo gives back the exact bytes. If you changed the settings file in the meantime, undo removes only its own entries and your changes stay.
-- `settings.json` can get another layout (spaces and line breaks) when an entry is added; its content stays the same.
+- A file of yours that is missing when you undo comes back with its old bytes.
+- `settings.json` can get another layout (spaces, line breaks, the way a letter is escaped) when an entry is added; its content stays the same. A file whose content could not be kept, with the same key twice or with a number such as 1.0 or a very large one, is refused.
 
 ## Good to know before you choose
 
-- **`language`** writes the same two lines that the sources `tooling/claude/global/CLAUDE.global.md` and `tooling/codex/AGENTS.global.md` have now, so the next `tooling/update-agent-setup.sh` knows them.
-- **The check of the installed setup will complain for a while.** After `reply-style`, `language` or `updated-copies`, `tooling/validators/check-agent-setup.sh` reports files that differ from its list, until you run `tooling/update-agent-setup.sh`. That script also brings the files of `reply-style` and `updated-copies` by itself; if you plan to run it anyway, skip these two parts.
+- **Run `tooling/update-agent-setup.sh` soon after `reply-style`, `language` or `updated-copies`.** The updater accepts a file only when it is the version it recorded last, or the version in the repository now. With any other version it refuses the whole update and names the file as "edited since install". There are two ways to get there:
+  - The file in the repository changes after you applied the part and before you ran the updater. Way out: undo the part, then run the updater.
+  - You undo the part after the updater ran. Way out: apply the part again before the next update. If the file in the repository has changed by then, `reply-style` and `updated-copies` refuse to apply; run the same command from a checkout of the older commit.
+- **The check of the installed setup will complain until then.** After these three parts, `tooling/validators/check-agent-setup.sh` reports files that differ from its list. The updater also brings the new texts of these parts by itself; if you plan to run it anyway, skip all three.
 - **`reply-style`** has an effect only when `ak-report` is the chosen output style, and after a restart.
 - **`working-rules` and `agent-models`** reach Claude Code only; Codex does not read that folder. They are text that the model follows, not a lock.
-- **`context-meter`** runs a short script after every tool call. It cannot see a window size given with `--autocompact` or by managed settings. It stays silent in a project that has its own meter, as this one does. Its small notes in `~/.local/state/ak-context-meter/` stay after undo and can be deleted.
+- **`context-meter`** runs a short script after every tool call. It cannot see a window size given with `--autocompact` or by managed settings, a conversation that was resumed above 400,000 tokens, or a window that was raised for a large prompt; there it can speak too early. It stays silent in a project that has its own meter, as this one does. Its small notes in `~/.local/state/ak-context-meter/` stay after undo and can be deleted.
+- **A run that is killed** (power cut, closed terminal) can leave two things. A lock: the next run names the file to delete. A half-written copy next to the target, named like the target with twelve letters and digits and `.tmp` at the end, such as `~/.claude/settings.json.0a1b2c3d4e5f.tmp`: nothing reads it, but it can hold your settings, so delete it. Then run undo for that part, or apply again.
 - **`owner-notice`** works on Linux with `notify-send`; without it, it does nothing. Some terminals already show a message of their own, so you may see two. A simpler choice without this part is a terminal bell: the setting `preferredNotifChannel` with the value `terminal_bell`.
 
 ## Which side is newer

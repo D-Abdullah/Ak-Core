@@ -41,11 +41,14 @@ const picture = (home) => Object.fromEntries(fs.readdirSync(home, { recursive: t
   return [name, stat.isDirectory() ? `folder ${mode}` : `file ${mode} ${sha256(fs.readFileSync(path.join(home, name)))}`];
 }));
 
-const run = (script, home, part, ...more) => {
-  const r = spawnSync(process.execPath, [path.join(here, script), '--part', part, '--home', home, ...more], { encoding: 'utf8' });
+const start = (before, script, home, part, ...more) => {
+  const r = spawnSync(process.execPath, [...before, path.join(here, script), '--part', part, '--home', home, ...more], { encoding: 'utf8' });
   assert.ok(!`${r.stdout}${r.stderr}`.includes(SECRET), 'a value of the settings file was printed');
   return r;
 };
+const run = (...args) => start([], ...args);
+// Runs a script with a few lines of code in front, which can replace functions of `fs`.
+const runWith = (code, ...args) => start(['--import', `data:text/javascript,${encodeURIComponent(`import fs from 'node:fs';\n${code}`)}`], ...args);
 const done = (script, home, part) => {
   const r = run(script, home, part, '--yes');
   assert.equal(r.status, 0, r.stderr);
@@ -197,11 +200,13 @@ test('a language file without the expected line is refused, also when only the s
 
 test('a broken or odd settings file is refused, and its text is not shown', (t) => {
   for (const bad of [`{"env": {"K": "${SECRET}"},}`, `"${SECRET}"`, '[]', 'null', '', '{"hooks": []}', '{"hooks": {"Stop": {}}}',
+    `{"a": 12345678901234567890, "b": "${SECRET}"}`, '{"a": 1.0}', `{"env": {"K": "${SECRET}", "\\u004b": "x"}}`,
     Buffer.from([0x7b, 0xff, 0x7d]), '\uFEFF{}']) {
     const home = temp(t);
     write(home, SETTINGS, bad, 0o600);
-    refused(home, 'owner-notice', /not valid JSON|expected form/);
-    refused(home, 'context-meter', /not valid JSON|expected form/);
+    const reason = /not valid JSON|expected form|not UTF-8|has a number|same key twice/;
+    refused(home, 'owner-notice', reason);
+    refused(home, 'context-meter', reason);
   }
 });
 
@@ -268,9 +273,135 @@ test('a lock of another run, a damaged record and a damaged backup are refused',
   const [kept] = fs.readdirSync(path.join(home, store, 'backups'));
   write(home, `${store}/backups/${kept}`, 'x', 0o600);
   refused(home, 'reply-style', /missing or damaged/, 'undo.mjs');
-  write(home, `${store}/state.json`, '{', 0o600);
-  refused(home, 'reply-style', /is damaged/, 'undo.mjs');
+  for (const bad of ['{', '{}', 'null', '[]', '{"folders": [], "parts": []}', '{"folders": [], "parts": {"reply-style": null}}']) {
+    write(home, `${store}/state.json`, bad, 0o600);
+    refused(home, 'reply-style', /is damaged/, 'undo.mjs');
+  }
+  fs.rmSync(path.join(home, store, 'state.json'));
+  refused(home, 'reply-style', /state\.json is missing, but old files are kept/, 'undo.mjs');
+  refused(home, 'owner-notice', /state\.json is missing, but old files are kept/);
 });
+
+test('undo brings back a file that is missing by now, with its bytes and mode', (t) => {
+  for (const [part, file] of [['owner-notice', SETTINGS], ['reply-style', '.claude/output-styles/ak-report.md'], ['language', '.codex/AGENTS.md']]) {
+    for (const gone of [file, path.dirname(file)]) {
+      const home = olderHome(t);
+      const before = picture(home);
+      done('apply.mjs', home, part);
+      if (gone !== file) for (const name of Object.keys(before)) if (name.startsWith(`${gone}/`) && name !== file) delete before[name];
+      fs.rmSync(path.join(home, gone), { recursive: true });
+      const missing = picture(home);
+      assert.match(run('undo.mjs', home, part).stdout, /is missing; bring back the exact old bytes/);
+      assert.deepEqual(picture(home), missing);
+      assert.match(done('undo.mjs', home, part), /is missing; bring back the exact old bytes/);
+      const after = picture(home);
+      assert.equal(after[file], before[file]);
+      assert.ok(!Object.keys(after).some((name) => name.includes('ak-global-settings')));
+    }
+  }
+});
+
+test('undo works when the backups folder is gone and nothing in it is needed', (t) => {
+  const home = temp(t);
+  done('apply.mjs', home, 'working-rules');
+  fs.rmdirSync(path.join(home, '.config/ak-global-settings/backups'));
+  done('undo.mjs', home, 'working-rules');
+  assert.deepEqual(picture(home), {});
+});
+
+test('entries that the owner already had, and an empty "hooks", survive undo', (t) => {
+  const home = temp(t);
+  const { SessionStart, PostToolUse } = PARTS['context-meter'].changes.at(-1).add;
+  write(home, SETTINGS, JSON.stringify({ hooks: { SessionStart: [SessionStart], PostToolUse: [PostToolUse] } }));
+  done('apply.mjs', home, 'context-meter');
+  write(home, SETTINGS, JSON.stringify({ ...json(home), theme: 'dark' }));
+  done('undo.mjs', home, 'context-meter');
+  assert.deepEqual(json(home), { hooks: { SessionStart: [SessionStart], PostToolUse: [PostToolUse] }, theme: 'dark' });
+  write(home, SETTINGS, '{"hooks":null, "a":1}');
+  const empty = picture(home);
+  for (const order of Object.values(orders)) {
+    for (const part of ALL) done('apply.mjs', home, part);
+    for (const part of order) done('undo.mjs', home, part);
+    assert.deepEqual(picture(home), empty);
+  }
+  done('apply.mjs', home, 'owner-notice');
+  write(home, SETTINGS, JSON.stringify({ ...json(home), a: 2 }));
+  done('undo.mjs', home, 'owner-notice');
+  assert.deepEqual(json(home), { hooks: null, a: 2 });
+});
+
+test('an edited entry in the kept settings of a later part is named before anything is changed', (t) => {
+  const home = olderHome(t);
+  done('apply.mjs', home, 'owner-notice');
+  const good = text(home, SETTINGS);
+  write(home, SETTINGS, good.replace('permission_prompt|', ''), 0o600);
+  done('apply.mjs', home, 'context-meter');
+  write(home, SETTINGS, text(home, SETTINGS).replace('"matcher": "idle_prompt', '"matcher": "permission_prompt|idle_prompt'), 0o600);
+  refused(home, 'owner-notice', /Undo "context-meter" first/, 'undo.mjs');
+  done('undo.mjs', home, 'context-meter');
+  done('undo.mjs', home, 'owner-notice');
+  assert.equal(text(home, SETTINGS), OWN_SETTINGS);
+});
+
+test('a target that changes between the check and the write is not overwritten', (t) => {
+  // The owner saves the file at the moment when the new text is ready beside it.
+  const save = `const open = fs.openSync;
+    fs.openSync = (file, ...more) => {
+      const target = /^(.*settings\\.json)\\.[0-9a-f]+\\.tmp$/.exec(file)?.[1];
+      if (target) fs.appendFileSync(target, '\\n');
+      return open(file, ...more);
+    };`;
+  const home = olderHome(t);
+  const first = runWith(save, 'apply.mjs', home, 'owner-notice', '--yes');
+  assert.equal(first.status, 1);
+  assert.match(first.stderr, /changed while this ran/);
+  assert.equal(text(home, SETTINGS), `${OWN_SETTINGS}\n`);
+  done('undo.mjs', home, 'owner-notice');
+  assert.equal(text(home, SETTINGS), `${OWN_SETTINGS}\n`);
+  done('apply.mjs', home, 'owner-notice');
+  const applied = text(home, SETTINGS);
+  const second = runWith(save, 'undo.mjs', home, 'owner-notice', '--yes');
+  assert.equal(second.status, 1);
+  assert.match(second.stderr, /changed while this ran/);
+  assert.equal(text(home, SETTINGS), `${applied}\n`);
+});
+
+// Kills the process right before its change number `n` on the disk.
+const killAt = (n) => `let left = ${n};
+  for (const name of ['openSync', 'writeFileSync', 'renameSync', 'mkdirSync', 'rmSync', 'rmdirSync']) {
+    const real = fs[name];
+    fs[name] = (...args) => {
+      if ((name !== 'openSync' || args[1] === 'wx') && --left === 0) process.kill(process.pid, 'SIGKILL');
+      return real(...args);
+    };
+  }`;
+for (const part of ['reply-style', 'context-meter']) {
+  for (const script of ['apply.mjs', 'undo.mjs']) {
+    test(`${script} of ${part}, killed before each of its changes: undo brings back every byte`, (t) => {
+      const model = olderHome(t);
+      const files = (home) => Object.fromEntries(Object.entries(picture(home)).filter(([name, what]) => what.startsWith('file') && !name.endsWith('.tmp')));
+      const before = files(model);
+      if (script === 'undo.mjs') done('apply.mjs', model, part);
+      let n = 0;
+      for (;;) {
+        n += 1;
+        const home = temp(t);
+        fs.cpSync(model, home, { recursive: true });
+        const r = runWith(killAt(n), script, home, part, '--yes');
+        if (r.status === 0) break;
+        assert.equal(r.signal, 'SIGKILL', r.stderr);
+        if (part === 'context-meter' && text(home, SETTINGS).includes('context-meter.mjs')) {
+          for (const name of ['context.mjs', 'context-meter.mjs']) assert.ok(fs.existsSync(path.join(home, '.claude/hooks/ak-session', name)), `the hook names ${name}, change ${n}`);
+        }
+        fs.rmSync(path.join(home, '.ak-global-settings.lock'), { force: true });
+        done('undo.mjs', home, part);
+        assert.deepEqual(files(home), before, `change ${n}`);
+        assert.deepEqual(Object.keys(picture(home)).filter((name) => name.includes('ak-global-settings/backups/')), [], `change ${n}`);
+      }
+      assert.ok(n > 10, `only ${n} changes were seen`);
+    });
+  }
+}
 
 test('wrong arguments change nothing, and moved settings folders are not guessed', (t) => {
   const home = temp(t);
@@ -330,6 +461,8 @@ test('the notice shows a fixed sentence and the project, for the messages that n
   fs.mkdirSync(empty);
   fs.symlinkSync(process.execPath, path.join(empty, 'node'));
   assert.equal(fire(home, 'Notification', sample, { PATH: empty }), '', 'silent when the tools are missing');
+  fs.rmSync(path.join(empty, 'node'));
+  assert.equal(fire(home, 'Notification', sample, { PATH: empty }), '', 'silent without node');
 });
 
 const reply = (tokens, model = 'claude-opus-5-6') => JSON.stringify({

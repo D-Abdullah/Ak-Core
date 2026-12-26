@@ -9,9 +9,10 @@
 
 const SETTINGS = '.claude/settings.json';
 const HOOKS = '.claude/hooks/ak-session';
+// Without node on the PATH of Claude Code, the hook ends in silence instead of failing after every tool call.
 const hook = (script, matcher) => ({
   ...(matcher ? { matcher } : {}),
-  hooks: [{ type: 'command', command: `node "$HOME/${HOOKS}/${script}"`, timeout: 10 }],
+  hooks: [{ type: 'command', command: `command -v node >/dev/null 2>&1 || exit 0; node "$HOME/${HOOKS}/${script}"`, timeout: 10 }],
 });
 
 // Messages of Claude Code that mean "a person is needed": https://code.claude.com/docs/en/hooks#notification

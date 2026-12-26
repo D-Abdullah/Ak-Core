@@ -67,11 +67,20 @@ export const read = (home, relative) => {
   return fs.existsSync(file) ? fs.readFileSync(file) : null;
 };
 
+export const modeOf = (home, relative) => fs.statSync(checked(home, relative)).mode & 0o777;
+
+// The names in a folder of the record; none when it is not there.
+const names = (home, folder) => {
+  const at = path.dirname(checked(home, `${folder}/x`));
+  return fs.existsSync(at) ? fs.readdirSync(at) : [];
+};
+
 const same = (a, b) => (a === null || b === null ? a === b : a.equals(b));
 
 // Replaces a file in one step, so that a crash leaves the old or the new text and never half of one.
 const put = (home, relative, bytes, mode, expected) => {
   const file = checked(home, relative);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   const temporary = `${file}.${randomBytes(6).toString('hex')}.tmp`;
   const fd = fs.openSync(temporary, 'wx', 0o600);
   try {
@@ -99,12 +108,20 @@ export const change = (home, relative, bytes, expected, mode) => {
   if (!same(read(home, relative), bytes)) refuse(`~/${relative} does not hold what was written.`);
 };
 
-/** Opens the record: `parts` maps a part to its files, and each file to { old, kind, sha | swap | add }. */
+/**
+ * Opens the record: `parts` maps a part to its files, and each file to { old, mode, kind, sha | swap | add }. A part
+ * without files is one whose files are as they were; only its backups may still have to go.
+ */
 export const openRecord = (home) => {
   const bytes = read(home, STATE);
   let state = { folders: [], parts: {} };
   if (bytes) {
-    try { state = JSON.parse(bytes); } catch { refuse(`~/${STATE} is damaged. Nothing is changed; the old files are in ~/${BACKUPS}.`); }
+    try { state = JSON.parse(bytes); } catch { state = null; }
+    if (!isObject(state) || !Array.isArray(state.folders) || !isObject(state.parts) || !Object.values(state.parts).every(isObject)) {
+      refuse(`~/${STATE} is damaged. Nothing is changed; the old files are in ~/${BACKUPS}.`);
+    }
+  } else if (names(home, BACKUPS).length) {
+    refuse(`~/${STATE} is missing, but old files are kept in ~/${BACKUPS}. Nothing is changed. Bring the record back, or, when no part is applied any more, move ~/${STORE} away.`);
   }
   const { parts } = state;
   const save = () => put(home, STATE, Buffer.from(`${JSON.stringify(state, null, 2)}\n`), 0o600);
@@ -135,21 +152,26 @@ export const openRecord = (home) => {
       if (!kept || sha256(kept) !== sha) refuse(`The backup ~/${BACKUPS}/${sha} is missing or damaged. Nothing is changed.`);
       return kept;
     },
-    /** Forgets a part that was undone. With the last one, the record and the folders made by this block go too. */
+    /**
+     * Forgets a part that was undone. With the last one, the record and the folders made by this block go too. The
+     * record goes after the backups: a run that is cut off never leaves a backup that the next run does not know.
+     */
     close(part) {
-      delete parts[part];
-      const last = Object.keys(parts).length === 0;
-      if (last) fs.rmSync(path.join(home, STATE)); else save();
+      parts[part] = {};
+      save();
       const used = new Set(Object.values(parts).flatMap((files) => Object.values(files).map(({ old }) => old)));
-      for (const name of fs.readdirSync(path.join(home, BACKUPS))) {
+      for (const name of names(home, BACKUPS)) {
         if (!used.has(name)) fs.rmSync(path.join(home, BACKUPS, name));
       }
+      for (const [name, files] of Object.entries(parts)) if (!Object.keys(files).length) delete parts[name];
       // The innermost first. A folder that holds something else by now stays.
-      state.folders = state.folders.toSorted((a, b) => a.length - b.length).reduceRight((left, folder) => {
-        if (!last && BACKUPS.startsWith(folder)) return [folder, ...left];
-        try { fs.rmdirSync(path.join(home, folder)); return left; } catch { return [folder, ...left]; }
-      }, []);
-      if (!last) save();
+      const stays = (folder) => { try { fs.rmdirSync(path.join(home, folder)); return false; } catch { return true; } };
+      const holdsRecord = (folder) => BACKUPS.startsWith(folder);
+      const folders = state.folders.toSorted((a, b) => b.length - a.length);
+      state.folders = folders.filter((folder) => holdsRecord(folder) || stays(folder));
+      if (Object.keys(parts).length) { save(); return; }
+      for (const name of names(home, STORE)) if (/^state\.json(\.[0-9a-f]{12}\.tmp)?$/.test(name)) fs.rmSync(path.join(home, STORE, name));
+      folders.filter(holdsRecord).forEach(stays);
     },
   };
 };
@@ -171,8 +193,21 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 
 // The message of JSON.parse quotes the text around the fault, so it is never passed on.
 const parseSettings = (bytes, relative) => {
+  const text = decode(bytes, relative);
   let settings;
-  try { settings = JSON.parse(decode(bytes, relative)); } catch { refuse(`~/${relative} is not valid JSON. Repair it first; nothing is changed.`); }
+  let keys = -1; // the reviver also sees the whole value, as if it had a key
+  let exact = true;
+  try {
+    settings = JSON.parse(text, function look(key, value, { source }) {
+      if (!Array.isArray(this)) keys++;
+      if (typeof value === 'number' && String(value) !== source) exact = false;
+      return value;
+    });
+  } catch { refuse(`~/${relative} is not valid JSON. Repair it first; nothing is changed.`); }
+  // Writing the file again would lose these without a word.
+  if (!exact) refuse(`~/${relative} has a number that would not be written back as it stands (very large, or like 1.0 or 1e3). Nothing is changed.`);
+  const written = [...text.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"(\s*:)?/g)].filter(([, colon]) => colon).length;
+  if (written !== keys) refuse(`~/${relative} has the same key twice in one place. Remove one of them first; nothing is changed.`);
   const hooks = isObject(settings) ? settings.hooks ?? {} : null;
   if (!isObject(hooks) || !Object.values(hooks).every(Array.isArray)) refuse(`~/${relative} does not have the expected form. Nothing is changed.`);
   return settings;
@@ -221,7 +256,9 @@ export const removeHooks = (bytes, add, old, relative) => {
     if (runs(settings, event, entry)) refuse(`~/${relative}: the entry of this part below hooks.${event} was edited. Remove it by hand, then run this again.`);
   }
   if (!removed) return bytes;
-  if (!Object.keys(settings.hooks).length && !before.hooks) delete settings.hooks;
+  if (!Object.keys(settings.hooks).length && !before.hooks) {
+    if (Object.hasOwn(before, 'hooks')) settings.hooks = before.hooks; else delete settings.hooks;
+  }
   if (JSON.stringify(settings) === JSON.stringify(before)) return old;
   return printSettings(settings, decode(bytes, relative));
 };
