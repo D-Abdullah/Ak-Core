@@ -25,7 +25,8 @@ fs.mkdirSync(out, { recursive: true });
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ak-way-'));
 const copy = path.join(work, 'copy');
 const rows = [];
-const SPEC = { allow: ['Bash(node *)', 'Bash(git *)', 'Bash(ls *)', 'Bash(mkdir *)'] };
+// Every shell command is allowed: the sandbox of the session still keeps writes inside the copy and has no network.
+const SPEC = { allow: ['Bash'] };
 
 function row(step, request, did, checks, seconds) {
   const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([name]) => name);
