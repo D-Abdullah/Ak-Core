@@ -23,7 +23,7 @@
     - heading "سلتك" [level=1]
     - status:
       - strong: تغيّر شيئان منذ زيارتك
-      - paragraph: ارتفع سعر النسخة المطبوعة، ولم تعد ترجمة الملخص متاحة.
+      - paragraph: ارتفع سعر المراجعة الثانية، ولم تعد ترجمة الملخص متاحة.
     - list "ما في السلة":
       - listitem:
         - heading "مراجعة التقرير السنوي" [level=2]
@@ -37,6 +37,18 @@
         - text: من 1 إلى 10
         - button "حذف مراجعة التقرير السنوي"
       - listitem:
+        - heading "مراجعة ثانية" [level=2]
+        - paragraph: بعد الرد على المراجعة الأولى
+        - paragraph: "تغيّر السعر منذ زيارتك: كان ‏280 ¤ للواحدة."
+        - paragraph: ‏300 ¤
+        - paragraph: سعر الواحدة ‏300 ¤
+        - text: العدد مراجعة ثانية
+        - button "تقليل العدد" [disabled]
+        - spinbutton "العدد مراجعة ثانية": "1"
+        - button "زيادة العدد"
+        - text: من 1 إلى 10
+        - button "حذف مراجعة ثانية"
+      - listitem:
         - heading "تصدير البيانات" [level=2]
         - paragraph: الأرقام المراجَعة في جدول واحد
         - paragraph: ‏150 ¤
@@ -48,18 +60,6 @@
         - text: من 1 إلى 10
         - button "حذف تصدير البيانات"
       - listitem:
-        - heading "نسخة مطبوعة مجلّدة" [level=2]
-        - paragraph: تصلك بالبريد بعد المراجعة
-        - paragraph: "تغيّر السعر منذ زيارتك: كان ‏40 ¤ للواحدة."
-        - paragraph: ‏90 ¤
-        - paragraph: سعر الواحدة ‏45 ¤
-        - text: العدد نسخة مطبوعة مجلّدة
-        - button "تقليل العدد"
-        - spinbutton "العدد نسخة مطبوعة مجلّدة": "2"
-        - button "زيادة العدد"
-        - text: من 1 إلى 10
-        - button "حذف نسخة مطبوعة مجلّدة"
-      - listitem:
         - heading "ترجمة الملخص" [level=2]
         - paragraph: توقفنا عن تقديمها، ولم تُحسب في الإجمالي.
         - text: لم تعد متاحة
@@ -68,13 +68,15 @@
     - region "ملخص المبلغ":
       - heading "ملخص المبلغ" [level=2]
       - list:
-        - listitem: المجموع قبل الضريبة ‏690 ¤
-        - listitem: الضريبة (نسبة تجريبية 15%) ‏103.50 ¤
-      - paragraph: الإجمالي ‏793.50 ¤
-      - paragraph: تُضاف عند الدفع رسوم معالجة قدرها ‏18 ¤. أسعار للعرض.
+        - listitem: المجموع قبل الضريبة ‏900 ¤
+        - listitem: خصم العضوية ‏‎-90 ¤
+        - listitem: الضريبة (نسبة تجريبية 15%) ‏121.50 ¤
+        - listitem: رسوم المعالجة ‏18 ¤
+      - paragraph: الإجمالي ‏949.50 ¤
+      - paragraph: تشمل رسوم معالجة قدرها ‏18 ¤، تُدفع مرة واحدة لكل طلب. أسعار للعرض.
     - group "المبلغ والمتابعة":
-      - paragraph: الإجمالي مع الضريبة
-      - paragraph: ‏793.50 ¤
+      - paragraph: الإجمالي، شامل الضريبة والرسوم
+      - paragraph: ‏949.50 ¤
       - link "متابعة للدفع":
         - /url: "#"
   - text: © 2027 اسم العلامة
@@ -107,7 +109,7 @@
     - heading "Your cart" [level=1]
     - status:
       - strong: Two things changed since your last visit
-      - paragraph: The printed copy costs more now, and the summary translation is no longer offered.
+      - paragraph: The second review costs more now, and the summary translation is no longer offered.
     - list "Items in your cart":
       - listitem:
         - heading "Annual report review" [level=2]
@@ -121,6 +123,18 @@
         - text: 1 to 10
         - button "Remove Annual report review"
       - listitem:
+        - heading "Second review" [level=2]
+        - paragraph: After the reply to the first review
+        - paragraph: "The price changed since your last visit: it was ¤280 each."
+        - paragraph: ¤300
+        - paragraph: Each ¤300
+        - text: Quantity Second review
+        - button "Decrease quantity" [disabled]
+        - spinbutton "Quantity Second review": "1"
+        - button "Increase quantity"
+        - text: 1 to 10
+        - button "Remove Second review"
+      - listitem:
         - heading "Data export" [level=2]
         - paragraph: Checked figures in one spreadsheet
         - paragraph: ¤150
@@ -132,18 +146,6 @@
         - text: 1 to 10
         - button "Remove Data export"
       - listitem:
-        - heading "Printed bound copy" [level=2]
-        - paragraph: Sent by post after the review
-        - paragraph: "The price changed since your last visit: it was ¤40 each."
-        - paragraph: ¤90
-        - paragraph: Each ¤45
-        - text: Quantity Printed bound copy
-        - button "Decrease quantity"
-        - spinbutton "Quantity Printed bound copy": "2"
-        - button "Increase quantity"
-        - text: 1 to 10
-        - button "Remove Printed bound copy"
-      - listitem:
         - heading "Summary translation" [level=2]
         - paragraph: We stopped offering it. It is not part of your total.
         - text: No longer offered
@@ -152,13 +154,15 @@
     - region "Order summary":
       - heading "Order summary" [level=2]
       - list:
-        - listitem: Subtotal ¤690
-        - listitem: Tax (sample rate 15%) ¤103.50
-      - paragraph: Total ¤793.50
-      - paragraph: A processing fee of ¤18 is added at checkout. Sample prices.
+        - listitem: Subtotal ¤900
+        - listitem: Member discount -¤90
+        - listitem: Tax (sample rate 15%) ¤121.50
+        - listitem: Processing fee ¤18
+      - paragraph: Total ¤949.50
+      - paragraph: Includes the processing fee of ¤18, charged once per request. Sample prices.
     - group "Amount and next step":
-      - paragraph: Total with tax
-      - paragraph: ¤793.50
+      - paragraph: Total with tax and fee
+      - paragraph: ¤949.50
       - link "Go to checkout":
         - /url: "#"
   - text: © 2027 Brand name

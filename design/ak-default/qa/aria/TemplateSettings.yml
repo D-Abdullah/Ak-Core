@@ -134,8 +134,8 @@
         - option "UTC+04:00"
       - button "Save changes"
       - status
-    - region "Notices":
-      - heading "Notices" [level=2]
+    - region "Notifications":
+      - heading "Notifications" [level=2]
       - paragraph: What reaches your inbox.
       - switch "An email for each reply Sent as soon as a reply arrives" [checked]
       - switch "A daily summary One message each morning"

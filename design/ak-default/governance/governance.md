@@ -101,9 +101,9 @@ Semantic versioning on the whole system. `MAJOR` = a semantic or component token
 | Card `TemplateBookingFlow` | `TemplateFlow` | Template names describe the layout; samples are domain-free (1.0.0 content pass, CONFLICT-PREP-023) | renamed in 1.0.0 without an alias |
 | Card `TemplateBookingStates` | `TemplateFlowStates` | as above | renamed in 1.0.0 without an alias |
 | Card `TemplateVenueDetail` | `TemplateDetail` | as above | renamed in 1.0.0 without an alias |
-| CSS `.ak-hero__lead`, `.ak-hero__proof`, `.ak-hero__media` | `.ak-hero__copy`, `.ak-hero__scene` | The Hero is new in 2.0 | removed in 2.0.0 without an alias (not released yet; the owner has not decided on this exception) |
+| CSS `.ak-hero__lead`, `.ak-hero__proof`, `.ak-hero__media` | `.ak-hero__copy`, `.ak-hero__scene` | The Hero is new in 2.0 | removed in 2.0.0 without an alias (not released yet): a one-time exception to the rule below for these three classes only, allowed by the owner (PD-177) |
 
-Exception to the one-minor-version rule (orchestrator decision; owner may revisit): 1.0.0 is a major release and the first stable public version, so the 1.0.0 rows above were removed or renamed without an alias. Each row names its replacement; `governance/migration.md` (0.15.0 → 1.0.0) gives the action. From 1.0.0 on, the rule applies without exception; the one case in 1.0.1 (QA rule `target-overlap`, a tool name and not a design API) is a one-time exception that the owner allowed on 2026-12-22 (PD-040).
+Exception to the one-minor-version rule (orchestrator decision; owner may revisit): 1.0.0 is a major release and the first stable public version, so the 1.0.0 rows above were removed or renamed without an alias. Each row names its replacement; `governance/migration.md` (0.15.0 → 1.0.0) gives the action. From 1.0.0 on, the rule applies, with two one-time exceptions that the owner allowed: in 1.0.1 the QA rule `target-overlap`, a tool name and not a design API (2026-12-22, PD-040), and in 2.0.0 the three Hero classes `.ak-hero__lead`, `.ak-hero__proof` and `.ak-hero__media` (2026-12-26, PD-177). No other name is covered.
 
 ## Changelog
 

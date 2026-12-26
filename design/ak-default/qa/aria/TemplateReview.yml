@@ -38,8 +38,8 @@
       - link "تعديل الملفات":
         - /url: "#"
       - list:
-        - listitem: annual-report-2026.pdf 2.4 MB
-        - listitem: figures-page-12.xlsx 86 KB
+        - listitem: annual-report-2026.pdf 2.4 ميجابايت
+        - listitem: figures-page-12.xlsx 86 كيلوبايت
     - region "طريقة الرد":
       - heading "طريقة الرد" [level=2]
       - link "تعديل طريقة الرد":

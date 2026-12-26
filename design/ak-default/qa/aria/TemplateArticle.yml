@@ -30,7 +30,7 @@
       - heading "طلب يحصل على ردّه من أول مرة" [level=1]
       - paragraph: خمس عادات صغيرة تغني عن جولة كاملة من الأسئلة.
       - paragraph:
-        - strong: ليلى حسن
+        - strong: سارة علي
         - time: 10 مارس 2027
         - text: · 4 دقائق قراءة
       - complementary:
@@ -102,7 +102,7 @@
           - heading "ملف واحد بدل خمس نسخ" [level=3]:
             - link "ملف واحد بدل خمس نسخ":
               - /url: "#"
-          - paragraph: ليلى حسن · 5 دقائق
+          - paragraph: سارة علي · 5 دقائق
   - text: © 2027 اسم العلامة
   - link "الأسعار":
     - /url: "#"
@@ -146,7 +146,7 @@
       - heading "A request that gets answered the first time" [level=1]
       - paragraph: Five small habits that save a whole round of questions.
       - paragraph:
-        - strong: Layla Hassan
+        - strong: Sara Ali
         - time: 10 Mar 2027
         - text: · 4 min read
       - complementary:
@@ -218,7 +218,7 @@
           - heading "One file instead of five copies" [level=3]:
             - link "One file instead of five copies":
               - /url: "#"
-          - paragraph: Layla Hassan · 5 min
+          - paragraph: Sara Ali · 5 min
   - text: © 2027 Brand name
   - link "Pricing":
     - /url: "#"

@@ -123,7 +123,6 @@ Capability packs (Part 10) are not pre-built in 1.0: the first project that need
 ├── tooling/                       # what the agents and checks run: agents/, claude/ (source of the skills), code-rules/,
 │                                  # debug-kit/, eslint/, patterns/, review/, session/, validators/, waves/
 ├── scripts/                       # commands of the project: app/, docs/, plan/, report/
-├── agent-kit/                     # prompt and schema of the independent review
 ├── private/                       # client material; Git ignores its content
 ├── .claude/  .codex/  .githooks/  CLAUDE.md  AGENTS.md
 ├── ak.modules.yaml                # enabled kernel modules and packs (Part 9)

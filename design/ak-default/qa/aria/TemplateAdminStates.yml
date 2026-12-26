@@ -77,7 +77,7 @@
       - text: بلا مسؤول
       - radio "تنتظر"
       - text: تنتظر
-    - status: "المعروض: 0 من 6"
+    - status: "المعروض: 0 من 12"
     - heading "لا طلبات تطابق بحثك" [level=3]
     - paragraph: جرّب اسمًا آخر، أو اعرض كل الطلبات.
     - button "اعرض كل الطلبات"
@@ -190,7 +190,7 @@
       - text: Unassigned
       - radio "Waiting"
       - text: Waiting
-    - status: Showing 0 of 6
+    - status: Showing 0 of 12
     - heading "No requests match" [level=3]
     - paragraph: Try another name, or show every request.
     - button "Show all requests"

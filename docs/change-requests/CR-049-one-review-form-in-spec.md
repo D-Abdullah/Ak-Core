@@ -6,7 +6,7 @@
 | Title | The specification names the review pack instead of the old modes, command and schema; Part 3.2 drops `agent-kit/` |
 | Date | 2026-12-26 |
 | Author | Claude Code (agent) |
-| Status | `PROPOSED` |
+| Status | Approved by the owner on 2026-12-26 (PD-178); diff applied; the hook test waits as an owner patch |
 | Class | spec-text |
 | Sources | CR-047 (applied by plan task T4.25); CR-048 |
 | Impacted IDs | `AK-CORE.md` 3.2, 12.5, 23.1, 23.3, 25.1, Appendix A; TRD 7.3 and schema table; Master Prompt (introduction, MP-ORCH, P06, the module build prompt, P27, P29); plan T0.2, T3.6 |
@@ -325,6 +325,10 @@ After applying: `git apply --check` before it, `node tooling/validators/check-re
 
 ## Owner decision
 
-- Review text (1 or 2):
-- `agent-kit/` (A, B or C):
-- Owner patch for the hook test (yes or no):
+Given on 2026-12-26 (PD-178).
+
+- Review text (1 or 2): 1
+- `agent-kit/` (A, B or C): A
+- Owner patch for the hook test (yes or no): yes. [CR-049-owner.patch](CR-049-owner.patch) holds the changed line and ten new
+  checks: every guard and state hook must be started by `.claude/settings.json`. Before, a guard that was only taken out of
+  the settings stayed unnoticed.

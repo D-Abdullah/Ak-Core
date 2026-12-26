@@ -127,6 +127,19 @@
             - cell "مؤكَّد"
             - cell "24 فبراير 2027":
               - time: 24 فبراير 2027
+    - navigation "صفحات الطلبات":
+      - list:
+        - listitem:
+          - link "الصفحة 1":
+            - /url: "#"
+            - text: "1"
+        - listitem:
+          - link "الصفحة 2":
+            - /url: "#"
+            - text: "2"
+        - listitem:
+          - link "الصفحة التالية":
+            - /url: "#"
 - region "English":
   - paragraph: Admin list template
   - link "Skip to content":
@@ -256,3 +269,16 @@
             - cell "Confirmed"
             - cell "24 Feb 2027":
               - time: 24 Feb 2027
+    - navigation "Requests pages":
+      - list:
+        - listitem:
+          - link "Page 1":
+            - /url: "#"
+            - text: "1"
+        - listitem:
+          - link "Page 2":
+            - /url: "#"
+            - text: "2"
+        - listitem:
+          - link "Next page":
+            - /url: "#"

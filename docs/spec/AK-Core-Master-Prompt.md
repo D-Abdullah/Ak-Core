@@ -28,7 +28,7 @@
 2. Clone the repository. The nine canonical documents are at the places that `AK-CORE.md` 3.1 names: `README.md` in the root, and in `docs/spec/`: the index `AK-CORE.md` (its Parts are in `docs/spec/core/`), `AK-CORE-BRS.md`, `AK-CORE-PRD.md`, `AK-CORE-SRS.md`, `AK-CORE-TRD.md`, `AK-CORE-CATALOG.md`, `AK-Core-Master-Implementation-Plan.md`, `AK-Core-Master-Prompt.md`.
 3. Open the folder in VS Code, start Claude Code, and paste **everything inside the MP-ORCH box** (Part B) as your first message.
 4. The same prompt resumes work in any later session (or type `/ak` once that skill exists). Claude Code reads its state files and continues from where it stopped.
-5. Project prompts (Part E) are generated into `agent-kit/prompts/<ID>-<NAME>.md`: P21 in AK3 (T3.6, needed by the review adapter), the rest in AK4 (T5.6); they are copied into every project; in a project, `/ak` selects them by workflow state.
+5. Project prompts (Part E) are generated into `agent-kit/prompts/<ID>-<NAME>.md`: P21 in AK3 (T3.6; the review adapter takes its prompt from `tooling/review/p21.md`), the rest in AK4 (T5.6); they are copied into every project; in a project, `/ak` selects them by workflow state.
 
 ---
 
@@ -110,8 +110,10 @@ EXECUTION LOOP (every session, every week)
    d. Delegate when it saves time without risk: independent modules to builder subagents in worktrees;
       well-scoped tasks to Codex via tooling/agents/run-codex-task.sh with a handoff record (P39).
       Optional host adapters only if enabled by ADR. Every delegated result lands as a branch + PR.
-   e. Independent review before merge: tooling/agents/run-codex-review.sh in diff mode, or in path
-      mode for documents and plans (or a Claude reviewer subagent when Codex authored it). The adapters
+   e. Independent review before merge: build a review pack (node tooling/review/review.mjs pack
+      --base <ref> --request <file>) and send it with tooling/agents/run-codex-review.sh pack <pack-dir>
+      (or use a Claude reviewer subagent when Codex authored the work). A document or plan is reviewed
+      as the change that holds it. The adapters
       exist since AK-PREP (PREP-06); Codex is never called directly. Store the findings JSON in
       ai/reviews/. Artifacts that were reviewed only by a Claude reviewer before the adapters existed
       get a Codex review once. Fix every blocker; justify or fix majors.
@@ -380,7 +382,8 @@ Inputs: BRS, PRD, SRS, AK-CORE.md Parts 8–13 and 16–22.
 Run the DOCS-REVIEW gate (AK-CORE.md 5.8).
 1. Spawn subagent doc-reviewer to review Client Proposal, BRS, PRD, SRS, TRD for consistency,
    coverage, gaps, risks.
-2. Independently run tooling/agents/run-codex-review.sh in document mode with the same checklist.
+2. Independently send the commits that hold the documents to Codex as a review pack, with the same
+   checklist in the request file (review.mjs pack, then tooling/agents/run-codex-review.sh pack <pack-dir>).
 3. Merge findings, de-duplicate, classify blocker/major/minor, propose exact fixes.
 4. Apply fixes that do not change agreed scope; list scope-changing fixes as decisions for me.
 5. Write ai/reviews/DOCS-REVIEW-<date>.md and the gate record. Present the phase summary.
@@ -486,7 +489,8 @@ For each module (parallelize independent modules with backend-builder subagents 
 4. Jobs/schedulers, provider adapters with sandbox credentials and recorded fixtures.
 5. Integration tests with Testcontainers incl. authz negative tests and N+1 query-count assertions.
 6. Update OpenAPI, TRACEABILITY (FR → endpoint → test), module README, state files.
-7. Run run-codex-review.sh on the module diff; fix blockers; merge via PR with green CI.
+7. Review the module diff as a review pack (review.mjs pack, then run-codex-review.sh pack <pack-dir>);
+   fix blockers; merge via PR with green CI.
 Never change the frozen schema without a Schema Change Request (AK-CORE.md 12.6).
 ```
 
@@ -882,7 +886,7 @@ Review the architecture of <PROJECT> against AK-CORE.md Parts 7, 9–13 and the 
 3. Review module boundaries: public facades only, no cross-module repositories or joins, outbox for async.
 4. Review consistency model per aggregate, transaction boundaries, idempotency, resilience patterns.
 5. Run the ten questions and a pre-mortem on the riskiest area.
-6. Codex reviews the report independently (P21, document mode).
+6. Codex reviews the report independently (P21): commit it, then send it as a review pack.
 Output: docs/06-architecture/REVIEW-<date>.md with findings (blocker|major|minor), proposed ADRs and fitness functions.
 ```
 
@@ -907,7 +911,7 @@ Enable/disable <MODULE-OR-PACK> in <PROJECT>.
 ## P29 — DB Freeze Review
 
 - **When:** Second independent review before DATA-FREEZE
-- **Role:** Codex (independent) after `db-architect`
+- **Role:** Codex (independent) after `db-architect`; this text goes into the request of a review pack
 - **Inputs / sources:** ERD, dictionary, access patterns, migrations, EXPLAIN results
 - **Outputs:** Findings JSON
 - **Gate:** DATA-FREEZE
@@ -919,7 +923,9 @@ Review docs/07-data/* and the migrations for: normalization and ownership, const
 tenant_id on tenant-scoped tables and index order, translations tables, soft-delete justification and partial unique indexes,
 the "what will change" checklist (AK-CORE.md 12.4), access patterns each served by an index (EXPLAIN on ×100 data),
 migration safety (down migrations, dangerous operations, locking), PII classification and encryption.
-Return JSON per agent-kit/schemas/review-findings.schema.json with testToProve for each blocker.
+Give testToProve for each blocker. Return JSON per the findings schema that came with this review
+(with a review pack: tooling/review/findings.schema.json; without one:
+agent-kit/schemas/review-findings.schema.json).
 ```
 
 ## P30 — Integration / Webhook

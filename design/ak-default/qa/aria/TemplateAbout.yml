@@ -45,13 +45,13 @@
       - paragraph: أسماء للعرض.
       - list:
         - listitem:
-          - heading "ليلى حسن" [level=3]
+          - heading "سارة علي" [level=3]
           - paragraph: "المنتج: ما الذي نبنيه، ولماذا"
         - listitem:
           - heading "عمر نبيل" [level=3]
           - paragraph: "المراجعة: من يستلم طلبك ويجيب عنه"
         - listitem:
-          - heading "سارة محمود" [level=3]
+          - heading "كريم عادل" [level=3]
           - paragraph: "المساعدة: من يرد على رسائلك"
   - text: © 2027 اسم العلامة
   - link "الأسعار":
@@ -111,13 +111,13 @@
       - paragraph: Sample names.
       - list:
         - listitem:
-          - heading "Layla Hassan" [level=3]
+          - heading "Sara Ali" [level=3]
           - paragraph: "Product: what we build, and why"
         - listitem:
           - heading "Omar Nabil" [level=3]
           - paragraph: "Review: who takes your request and answers it"
         - listitem:
-          - heading "Sara Mahmoud" [level=3]
+          - heading "Karim Adel" [level=3]
           - paragraph: "Support: who replies to your messages"
   - text: © 2027 Brand name
   - link "Pricing":
