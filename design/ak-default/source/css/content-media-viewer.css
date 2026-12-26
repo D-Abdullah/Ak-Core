@@ -21,5 +21,5 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 .ak-viewer__state > p { margin: 0; }
 .ak-viewer__slide[data-state="loading"] > .ak-viewer__state[data-for="loading"], .ak-viewer__slide[data-state="error"] > .ak-viewer__state[data-for="error"] { display: grid; }
 .ak-viewer__slide[data-state] > .ak-viewer__media { display: none; }
-.ak-viewer__nav { display: flex; justify-content: space-between; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-viewer__nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
 @media print { dialog.ak-viewer { display: none; } }

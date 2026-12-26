@@ -55,4 +55,4 @@
 .ak-mapcard__body address { font-style: normal; color: var(--color-text-secondary); }
 .ak-mapcard__note { color: var(--color-text-muted); }
 @media (max-width: {bp-md-down}) { .ak-mapcard { grid-template-columns: minmax(0, 1fr); } }
-
+.ak-gallery button > .ak-gallery__label { display: block; padding-block-start: var(--space-4); color: var(--color-text-muted); overflow-wrap: anywhere; }

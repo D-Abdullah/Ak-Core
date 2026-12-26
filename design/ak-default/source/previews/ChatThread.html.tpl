@@ -10,7 +10,6 @@
       <p class="ak-msg__who ak-sr-only">{{t:أنت|You}}</p>
       <div class="ak-msg__bubble">
         <p class="ak-msg__text">{{t:مرحبًا عمر، هذه النسخة الثالثة من سياسة المشتريات. التغيير في البند 4 فقط.|Hello Omar, this is the third version of the purchasing policy. Only section 4 changed.}}</p>
-        <a class="ak-msg__file" href="#">{{icon:file}}<span><bdi dir="ltr">policy-v3.pdf</bdi> · <bdi dir="ltr">240 KB</bdi></span></a>
       </div>
       <p class="ak-msg__meta caption"><time>9:02</time><span>{{t:قُرئت|Read}}</span></p>
     </div>
@@ -34,6 +33,7 @@
       <div class="ak-msg__bubble">
         <blockquote class="ak-msg__quote caption">{{t:هل ينطبق الحد الجديد على الطلبات المفتوحة أيضًا؟|Does the new limit also apply to open requests?}}</blockquote>
         <p class="ak-msg__text">{{t:لا، على الطلبات الجديدة فقط ابتداءً من 1 أبريل.|No, only to new requests from 1 April.}}</p>
+        <a class="ak-msg__file" href="#">{{icon:file}}<span><bdi dir="ltr">policy-v3.pdf</bdi> · <bdi dir="ltr">240 KB</bdi></span></a>
       </div>
       <p class="ak-msg__meta caption"><time>8:52</time><span>{{t:وصلت|Delivered}}</span></p>
     </div>

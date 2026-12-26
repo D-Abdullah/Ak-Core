@@ -74,3 +74,4 @@
   .ak-article__grid { grid-template-columns: minmax(0, 1fr); } .ak-toc { position: static; break-inside: avoid; }
   .ak-prose > :is(h2, h3, h4) { break-after: avoid; } .ak-prose > :is(figure, blockquote), .ak-prose__note, .ak-prose tr { break-inside: avoid; }
 }
+.ak-prose sup > a { display: inline-block; min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); text-align: center; }
