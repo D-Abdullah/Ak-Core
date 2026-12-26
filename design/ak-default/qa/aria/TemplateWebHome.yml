@@ -105,8 +105,8 @@
           - paragraph: مشروع الأرز · حُدّث في 2 مارس 2027
           - paragraph: لا طلبات مفتوحة
         - listitem:
-          - heading "قائمة فحص الجودة" [level=3]:
-            - link "قائمة فحص الجودة":
+          - heading "دليل الاستقبال" [level=3]:
+            - link "دليل الاستقبال":
               - /url: "#"
           - paragraph: مشروع الأرز · حُدّث في 1 مارس 2027
           - paragraph: طلب واحد مفتوح
@@ -234,8 +234,8 @@
           - paragraph: Project Cedar · Updated 2 Mar 2027
           - paragraph: No open requests
         - listitem:
-          - heading "Quality checklist" [level=3]:
-            - link "Quality checklist":
+          - heading "Reception guide" [level=3]:
+            - link "Reception guide":
               - /url: "#"
           - paragraph: Project Cedar · Updated 1 Mar 2027
           - paragraph: 1 open request

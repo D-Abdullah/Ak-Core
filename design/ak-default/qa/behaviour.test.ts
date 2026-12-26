@@ -868,7 +868,9 @@ for (const lang of ['en', 'ar'] as const) {
   const stopped = { busy: await busy.count(), stop: await stop.isVisible(), send: await send.isVisible(), said: await card.locator('[data-said]').textContent() };
   check('T3.3', `${lang}: Stop ends the answer, says so and brings the send button back`, stopped.busy === 0 && !stopped.stop && stopped.send && !!stopped.said, stopped);
   await card.locator('[data-retry]').click();
-  check('T3.3', `${lang}: Try again replaces the failed answer`, (await card.locator('[data-state="failed"]').count()) === 0 && (await card.locator('[data-failed] .ak-msg__sources').count()) === 1);
+  // the answer that comes back is this question's own: words of its own, and the sources of the records policy
+  const back = await card.locator('[data-failed]').evaluate((m: Element) => { const copy = m.cloneNode(true) as Element; copy.querySelectorAll('.ak-msg__sources, .ak-msg__who').forEach((e) => e.remove()); return { words: copy.textContent!.trim(), sources: m.querySelector('.ak-msg__sources')?.textContent ?? '' }; });
+  check('T3.3', `${lang}: Try again replaces the failed answer with its own words and sources`, (await card.locator('[data-state="failed"]').count()) === 0 && back.words.length > 20 && back.sources.includes('1045') && !back.sources.includes('1042') && !!(await card.locator('[data-said]').textContent()), back);
   const before = await card.locator('[data-log] .ak-msg').count(); await send.click();
   check('T3.3', `${lang}: an empty question is not sent`, (await card.locator('[data-log] .ak-msg').count()) === before && !!(await card.locator('[data-said]').textContent()), before);
   await card.locator('textarea').fill('Which requests are mine?'); await card.locator('textarea').press('Enter');
@@ -876,6 +878,13 @@ for (const lang of ['en', 'ar'] as const) {
   check('T3.3', `${lang}: Enter sends the question and an answer starts`, asked.count === before + 2 && asked.busy === 1, asked);
   await card.locator('textarea').press('Escape');
   check('T3.3', `${lang}: Escape stops the answer`, (await busy.count()) === 0, await busy.count());
+  const mark = await card.locator('[data-log] .ak-msg').last().locator('[data-mark-stopped]').isVisible().catch(() => false);
+  check('T3.3', `${lang}: a stopped answer is marked in the log`, mark);
+  const ask = async (words: string) => { await card.locator('textarea').fill(words); await card.locator('textarea').press('Enter'); await card.locator('[aria-busy="true"]').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {}); return card.locator('[data-log] .ak-msg').last().innerText(); };
+  const other = await ask(lang === 'ar' ? 'من في إجازة الأسبوع القادم؟' : 'Who is on leave next week?');
+  check('T3.3', `${lang}: a question that was not prepared gets an honest sample answer that ends by itself`, (await busy.count()) === 0 && other.includes(lang === 'ar' ? 'نموذج' : 'sample') && !other.includes('1042') && (await send.isVisible()), other);
+  const known = await ask(lang === 'ar' ? 'ما الذي يستحق الرد غدًا؟' : 'What is due tomorrow?');
+  check('T3.3', `${lang}: a prepared question gets its own answer`, known.includes('1042'), known);
   await p.close(); }
 
 // The step flow: Back keeps what was typed, an empty field and an unticked box are refused at their place, and a sent request shows its number
@@ -899,6 +908,38 @@ for (const lang of ['en', 'ar'] as const) {
   await card.locator('[data-step="1"] [type="submit"]').click(); await card.locator('[data-step="2"] [type="submit"]').click(); await box.check(); await send.click();
   const sent = { done: await card.locator('[data-sent]').isVisible(), form: await card.locator('form').isVisible(), number: await card.locator('[data-sent]').innerText() };
   check('T3.3', `${lang}: a ticked request is sent and shows its number in place of the form`, sent.done && !sent.form && sent.number.includes('1046'), sent);
+  await p.close(); }
+
+// The step flow: the marker stands on the step that shows, the review shows every answer and a change takes the tick back, and a refused file is named
+for (const lang of ['en', 'ar'] as const) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateFlow', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const card = p.locator(`.pv-panel[lang="${lang}"]`), box = card.locator('input[type="checkbox"]'), more = card.locator('textarea[name="more"]');
+  const marker = () => card.locator('.ak-step').evaluateAll((all: HTMLElement[]) => all.map((li) => li.getAttribute('aria-current') === 'step' ? 'now' : li.dataset.state).join(' '));
+  const count = async () => (await card.locator('[data-count]').innerText()).replace(/[^0-9]/g, '');
+  const next = (n: number) => card.locator(`[data-step="${n}"] [type="submit"]`).click();
+  const seen: string[] = [];
+  await card.locator('[data-step="3"] [data-go="1"]').first().click(); seen.push(`${await marker()}|${await count()}`);
+  await more.fill(''); await next(1); seen.push(`${await marker()}|${await count()}`);
+  await next(2); seen.push(`${await marker()}|${await count()}`);
+  check('T3.3', `${lang}: the step marker stands on the step that shows`, seen.join(';') === 'now upcoming upcoming upcoming|14;complete now upcoming upcoming|24;complete complete now upcoming|34', seen);
+  const none = await card.locator('[data-out="more"]').innerText().catch(() => '');
+  check('T3.3', `${lang}: the review says when the optional details are empty`, none === (lang === 'ar' ? 'لم تُضف تفاصيل' : 'No details added'), none);
+  await box.check(); await card.locator('[data-step="3"] [data-go="1"]').first().click(); await more.fill('By the second window'); await next(1); await next(2);
+  const after = { more: await card.locator('[data-out="more"]').innerText().catch(() => ''), ticked: await box.isChecked() };
+  check('T3.3', `${lang}: the review shows the typed details, and a change takes the tick back`, after.more === 'By the second window' && !after.ticked, after);
+  await box.check(); await card.locator('[data-step="3"] input[type="radio"]').nth(1).check(); const channel = await box.isChecked();
+  check('T3.3', `${lang}: another way of answering takes the tick back too`, !channel, channel);
+  await card.locator('[data-step="3"] [data-go="2"]').last().click();
+  const before = await card.locator('.ak-file').count();
+  await card.locator('input[type="file"]').setInputFiles([
+    { name: 'huge.exe', mimeType: 'application/x-msdownload', buffer: Buffer.alloc(10) },
+    { name: 'large.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(11 * 1024 * 1024) },
+    { name: 'fake.pdf', mimeType: 'text/html', buffer: Buffer.alloc(10) },
+    { name: 'ok.png', mimeType: 'image/png', buffer: Buffer.alloc(10) },
+  ]);
+  const refused = await card.locator('[data-refused]').innerText().catch(() => ''), names = await card.locator('.ak-file [data-file]').allInnerTexts();
+  check('T3.3', `${lang}: a file of another kind or over 10 MB is refused by name with the reason, and the file that fits stays`,
+    names.length === before + 1 && names.includes('ok.png') && ['huge.exe', 'large.pdf', 'fake.pdf'].every((n) => refused.includes(n)) && !refused.includes('ok.png') && refused.includes('10'), { refused, names });
   await p.close(); }
 
 // The detail page: a small page of the plan opens larger and Escape closes it
@@ -1127,7 +1168,7 @@ for (const lang of ['en', 'ar']) {
     { const { p, panel } = await openCard('TemplateChooseTime', lang);
       const confirm = panel.locator('button[type="submit"]'), day = (v: string) => panel.locator(`input[name="day"][value="${v}"]`);
       await confirm.click(); const asked = await panel.locator('.ak-field__error').isVisible();
-      await day('b').check(); const none = (await panel.locator('[data-txn-windows="b"]').isVisible()) && (await panel.locator('[data-txn-windows="a"]').isHidden());
+      await day('b').check(); const none = (await panel.locator('[data-txn-empty]').isVisible()) && (await panel.locator('[data-txn-windows="a"]').isHidden());
       await panel.locator('[data-txn-next]').click(); const moved = (await day('c').isChecked()) && (await panel.locator('[data-txn-windows="c"]').isVisible());
       await panel.locator('[data-txn-windows="c"] input').first().check(); const words = await panel.locator('[data-txn-chosen]').innerText();
       await confirm.click();
@@ -1231,6 +1272,74 @@ for (const lang of ['en', 'ar']) {
     check('T3.7', `${file}: a whole message without a variable or outside request, readable at 600 and 320 px, light and dark`, !bad.length && !asked.length && !left && source.startsWith('<!doctype html>'), { bad: bad.slice(0, 2), asked, left });
     await p.close();
   }
+}
+
+// ── W3, the call time and the printed pages. A zone change keeps the moment, a missing time is tied to its group, and paper gets no cut text and no button
+for (const lang of ['en', 'ar']) {
+  const open = async (card: string, width: number, height: number) => { const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`);
+    await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') }); return { p, at: p.locator(`.pv-panel[lang="${lang}"]`) }; };
+  const am = lang === 'ar' ? 'ص' : 'AM', pm = lang === 'ar' ? 'م' : 'PM';
+  { const { p, at } = await open('TemplateChooseTime', 1280, 900);
+    const zone = at.locator('select[name="zone"]'), words = async () => (await at.locator('[data-txn-chosen]').innerText()).replace(/\s+/g, ' ');
+    const marked = () => at.locator('input[name="slot"]:checked').evaluate((i: HTMLInputElement) => i.parentElement!.textContent!.trim()).catch(() => '');
+    const day = () => at.locator('input[name="day"]:checked').getAttribute('value');
+    await at.locator('[data-txn-windows="a"] input').first().check();
+    await zone.selectOption('UTC+00:00');
+    const west = { words: await words(), slot: await marked(), moved: await at.locator('[data-txn-moved]').innerText().catch(() => '') };
+    check('W3', `${lang}, call time: another zone shows the same moment in that zone and says so`, west.slot === `8:00 ${am}` && west.words.includes(`8:00 ${am}`) && west.words.includes('UTC+00:00') && west.moved.includes('UTC+00:00'), west);
+    await zone.selectOption('UTC+02:00'); await at.locator('[data-txn-windows="a"] input').last().check(); await zone.selectOption('UTC+12:00', { timeout: 3000 }).catch(() => {});
+    const next = { day: await day(), slot: await marked(), words: await words() };
+    check('W3', `${lang}, call time: a moment that falls on the next day takes the shown day with it`, next.day === 'b' && next.slot === `12:00 ${am}` && next.words.includes(lang === 'ar' ? '3 مارس' : '3 Mar'), next);
+    await zone.selectOption('UTC+02:00');
+    const home = { day: await day(), slot: await marked() };
+    check('W3', `${lang}, call time: back in the first zone the first moment stands`, home.day === 'a' && home.slot === `2:00 ${pm}`, home);
+    await p.close(); }
+  { const { p, at } = await open('TemplateChooseTime', 1280, 900);
+    const confirm = at.locator('button[type="submit"]'), error = at.locator('[data-txn-error]');
+    const tiedTo = (s: string) => at.locator(s).evaluate((g: Element, l: string) => { const e = g.closest('.pv-panel')!.querySelector('[data-txn-error]'); return !!e && e.checkVisibility() && (g.getAttribute('aria-describedby') ?? '').split(' ').includes(e.id) && g.getAttribute('aria-invalid') === 'true'; }, lang).catch(() => false);
+    await confirm.click(); const tied = await tiedTo('[data-txn-windows="a"]'), first = await error.innerText().catch(() => '');
+    check('W3', `${lang}, call time: a missing time is an error of the group of times`, tied && (await error.getAttribute('role')) === 'alert', { tied, first });
+    await at.locator('input[name="day"][value="b"]').check(); await confirm.click();
+    const second = await error.innerText().catch(() => ''), onDay = await tiedTo('[data-txn-days]');
+    check('W3', `${lang}, call time: a day without times has its own error, tied to the days`, onDay && second !== first && second.length > 5, { onDay, first, second });
+    await p.close(); }
+  { const { p, at } = await open('TemplateDocument', 320, 700);
+    await p.addStyleTag({ content: `html { font-size: 200%; } .pv-dirs { grid-template-columns: minmax(0, 1fr); } .pv-panel:not([lang="${lang}"]) { display: none; }` });
+    const sign = await at.locator('[data-ak-variant="srs"] section.ak-summary').evaluate((card: HTMLElement) => {
+      const box = card.getBoundingClientRect(), out: string[] = [], walk = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) { const t = walk.currentNode as Text; if (!t.textContent!.trim()) continue; const r = document.createRange(); r.selectNodeContents(t);
+        if ([...r.getClientRects()].some((c) => c.left < box.left - 1 || c.right > box.right + 1)) out.push(t.textContent!.trim().slice(0, 40)); }
+      return { out, past: Math.round(Math.max(box.right - innerWidth, -box.left)) };
+    });
+    check('W3', `${lang}, document: at 320px and 200% text the sign-off card keeps its words inside the screen`, sign.out.length === 0 && sign.past <= 0, sign); await p.close(); }
+  for (const card of ['TemplateDocument', 'TemplateConfirmation']) {
+    // 680px is the width that A4 leaves between margins of 15mm
+    const { p, at } = await open(card, 680, 900);
+    await p.addStyleTag({ content: `.pv-dirs { grid-template-columns: minmax(0, 1fr); } .pv-panel:not([lang="${lang}"]) { display: none; }` });
+    await p.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
+    const paper = await at.evaluate((panel: Element) => {
+      const out: string[] = [], walk = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        const t = walk.currentNode as Text; if (!t.textContent!.trim() || !t.parentElement!.checkVisibility() || t.parentElement!.closest('.ak-sr-only')) continue;
+        const r = document.createRange(); r.selectNodeContents(t);
+        // inside the page, and inside every box that would cut it
+        for (const c of r.getClientRects()) { let cut = c.left < -1 || c.right > innerWidth + 1;
+          for (let e = t.parentElement; e && !cut; e = e.parentElement) if (getComputedStyle(e).overflowX !== 'visible') { const b = e.getBoundingClientRect(); cut = c.left < b.left - 1 || c.right > b.right + 1; }
+          if (cut) { out.push(t.textContent!.trim().slice(0, 40)); break; } }
+      }
+      const buttons = [...panel.querySelectorAll('button, .ak-btn, .ak-footer')].filter((e) => e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })).map((e) => e.textContent!.trim().slice(0, 30));
+      // a column that is squeezed to a letter or two is as unreadable as a cut one
+      const crushed = [...panel.querySelectorAll('tbody :is(th, td)')].filter((c) => c.checkVisibility() && c.getBoundingClientRect().width < 40).length;
+      return { out: out.slice(0, 6), cut: out.length, crushed, buttons, words: (panel as HTMLElement).innerText.length };
+    });
+    check('W3', `${lang}, ${card} on A4: no text is cut, no column is crushed and no button or footer is printed`, paper.cut === 0 && paper.crushed === 0 && paper.buttons.length === 0 && paper.words > 300, paper);
+    if (card === 'TemplateConfirmation') {
+      await p.addStyleTag({ content: '.pv-title { display: none; } body { margin: 0; }' });
+      const pdf = (await p.pdf({ format: 'A4', margin: { top: '15mm', bottom: '15mm', left: '15mm', right: '15mm' } })).toString('latin1');
+      const pages = (pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+      check('W3', `${lang}, the printed receipt takes one A4 page`, pages === 1, pages);
+    }
+    await p.close(); }
 }
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

@@ -22,7 +22,7 @@
   - main:
     - paragraph: فاتورة نموذجية
     - heading "فاتورة INV-2027-0042" [level=1]
-    - paragraph: مدفوعة دُفعت يوم 15 أبريل 2027، ولا مبلغ مستحق.
+    - paragraph: مدفوعة دُفعت يوم 4 أبريل 2027، ولا مبلغ مستحق.
     - paragraph:
       - button "طباعة أو حفظ PDF"
     - term: من
@@ -36,7 +36,7 @@
     - term: الطلب
     - definition:
       - strong: "الطلب 1051: مراجعة التقرير السنوي"
-      - text: "تاريخ الإصدار: 15 أبريل 2027"
+      - text: "تاريخ الإصدار: 4 أبريل 2027"
     - table "بنود المراجعة":
       - caption: بنود المراجعة
       - rowgroup:
@@ -207,7 +207,7 @@
   - main:
     - paragraph: Sample invoice
     - heading "Invoice INV-2027-0042" [level=1]
-    - paragraph: Paid Paid on 15 Apr 2027. Nothing is due.
+    - paragraph: Paid Paid on 4 Apr 2027. Nothing is due.
     - paragraph:
       - button "Print or save as PDF"
     - term: From
@@ -221,7 +221,7 @@
     - term: Request
     - definition:
       - strong: "Request 1051: Annual report review"
-      - text: Issued on 15 Apr 2027
+      - text: Issued on 4 Apr 2027
     - table "Review lines":
       - caption: Review lines
       - rowgroup:

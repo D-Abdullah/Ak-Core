@@ -60,7 +60,7 @@
       <ul class="ak-stagger">
         <li><h3 class="heading-xl"><a class="ak-ledger__link" href="#">{{t:التقرير السنوي 2026|Annual report 2026}}</a></h3><p class="ak-ledger__meta body-sm">{{t:مشروع أطلس · حُدّث في 4 مارس 2027|Project Atlas · Updated 4 Mar 2027}}</p><p class="ak-ledger__open body-md">{{t:3 طلبات مفتوحة|3 open requests}}</p></li>
         <li><h3 class="heading-xl"><a class="ak-ledger__link" href="#">{{t:سياسة السجلات|Records policy}}</a></h3><p class="ak-ledger__meta body-sm">{{t:مشروع الأرز · حُدّث في 2 مارس 2027|Project Cedar · Updated 2 Mar 2027}}</p><p class="ak-ledger__open body-md">{{t:لا طلبات مفتوحة|No open requests}}</p></li>
-        <li><h3 class="heading-xl"><a class="ak-ledger__link" href="#">{{t:قائمة فحص الجودة|Quality checklist}}</a></h3><p class="ak-ledger__meta body-sm">{{t:مشروع الأرز · حُدّث في 1 مارس 2027|Project Cedar · Updated 1 Mar 2027}}</p><p class="ak-ledger__open body-md">{{t:طلب واحد مفتوح|1 open request}}</p></li>
+        <li><h3 class="heading-xl"><a class="ak-ledger__link" href="#">{{t:دليل الاستقبال|Reception guide}}</a></h3><p class="ak-ledger__meta body-sm">{{t:مشروع الأرز · حُدّث في 1 مارس 2027|Project Cedar · Updated 1 Mar 2027}}</p><p class="ak-ledger__open body-md">{{t:طلب واحد مفتوح|1 open request}}</p></li>
       </ul>
     </section>
     <section class="ak-close ak-night" data-theme="dark" aria-labelledby="{{id:c}}">

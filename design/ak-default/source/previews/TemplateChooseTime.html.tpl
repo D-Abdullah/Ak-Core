@@ -22,7 +22,7 @@
     </header>
     <div class="ak-txn-call">
       <form id="{{id:f}}" novalidate data-txn-call>
-        <fieldset class="ak-fieldset">
+        <fieldset class="ak-fieldset" role="radiogroup" data-txn-days>
           <legend class="label">{{t:يوم الاتصال|Day of the call}}</legend>
           <div class="ak-chips">
             <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="day" value="a" checked>{{icon:check}}<span data-txn-day>{{date:2027-03-02}}</span></label>
@@ -30,28 +30,33 @@
             <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="day" value="c">{{icon:check}}<span data-txn-day>{{date:2027-03-04}}</span></label>
           </div>
         </fieldset>
-        <fieldset class="ak-fieldset" data-txn-windows="a">
+        <fieldset class="ak-fieldset" role="radiogroup" data-txn-windows="a">
           <legend class="label">{{t:ساعة الاتصال|Time of the call}}</legend>
           <div class="ak-chips">
-            <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="slot" value="10">{{icon:check}}<span>{{t:10:00 ص|10:00 AM}}</span></label>
-            <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="slot" value="11">{{icon:check}}<span>{{t:11:30 ص|11:30 AM}}</span></label>
-            <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="slot" value="14">{{icon:check}}<span>{{t:2:00 م|2:00 PM}}</span></label>
+            <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="slot" value="10" data-day="a" data-min="600">{{icon:check}}<span>{{t:10:00 ص|10:00 AM}}</span></label>
+            <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="slot" value="11" data-day="a" data-min="690">{{icon:check}}<span>{{t:11:30 ص|11:30 AM}}</span></label>
+            <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="slot" value="14" data-day="a" data-min="840">{{icon:check}}<span>{{t:2:00 م|2:00 PM}}</span></label>
           </div>
         </fieldset>
-        <div class="ak-alert body-sm" data-tone="info" role="status" data-txn-windows="b" hidden>{{icon:info}}<div class="ak-alert__body"><strong>{{t:لا توجد ساعة شاغرة في هذا اليوم|No free time on this day}}</strong><p>{{t:أقرب يوم فيه ساعات شاغرة:|The next day with free times is}} {{date:2027-03-04}}</p><div class="ak-alert__actions"><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-txn-next>{{t:عرض ساعاته|Show that day}}</button></div></div><span></span></div>
-        <fieldset class="ak-fieldset" data-txn-windows="c" hidden disabled>
+        <div class="ak-alert body-sm" data-tone="info" role="status" data-txn-empty hidden>{{icon:info}}<div class="ak-alert__body"><strong>{{t:لا توجد ساعة شاغرة في هذا اليوم|No free time on this day}}</strong><p>{{t:أقرب يوم فيه ساعات شاغرة:|The next day with free times is}} <span data-txn-nextday>{{date:2027-03-04}}</span></p><div class="ak-alert__actions"><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-txn-next>{{t:عرض ساعاته|Show that day}}</button></div></div><span></span></div>
+        <fieldset class="ak-fieldset" role="radiogroup" data-txn-windows="b" hidden disabled>
           <legend class="label">{{t:ساعة الاتصال|Time of the call}}</legend>
           <div class="ak-chips">
-            <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="slot" value="9">{{icon:check}}<span>{{t:9:00 ص|9:00 AM}}</span></label>
-            <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="slot" value="13">{{icon:check}}<span>{{t:1:00 م|1:00 PM}}</span></label>
           </div>
         </fieldset>
-        <p class="ak-field__error caption" id="{{id:e}}" hidden>{{icon:alert-octagon}}<span>{{t:لم تُحدَّد ساعة الاتصال بعد.|No time is marked yet. Mark one of the times above.}}</span></p>
-        <div class="ak-field"><label class="ak-field__label label" for="{{id:z}}">{{t:المنطقة الزمنية|Time zone}}</label><div class="ak-control"><select id="{{id:z}}" name="zone" aria-describedby="{{id:zh}}"><option>UTC+02:00</option><option>UTC+00:00</option><option>UTC+04:00</option></select>{{icon:chevron-down}}</div><p class="ak-field__hint caption" id="{{id:zh}}">{{t:الساعات أعلاه بهذا التوقيت. أوقات للعرض.|The times above are in this zone. Sample times.}}</p></div>
+        <fieldset class="ak-fieldset" role="radiogroup" data-txn-windows="c" hidden disabled>
+          <legend class="label">{{t:ساعة الاتصال|Time of the call}}</legend>
+          <div class="ak-chips">
+            <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="slot" value="9" data-day="c" data-min="540">{{icon:check}}<span>{{t:9:00 ص|9:00 AM}}</span></label>
+            <label class="ak-chip ak-choicechip body-sm"><input type="radio" name="slot" value="13" data-day="c" data-min="780">{{icon:check}}<span>{{t:1:00 م|1:00 PM}}</span></label>
+          </div>
+        </fieldset>
+        <p class="ak-field__error caption" id="{{id:e}}" role="alert" data-txn-error hidden>{{icon:alert-octagon}}<span data-txn-notime="{{t:لم تُحدَّد ساعة الاتصال بعد. حدّد ساعة من الساعات أعلاه.|No time is marked yet. Mark one of the times above.}}" data-txn-noday="{{t:لا ساعة شاغرة في هذا اليوم. اختر يومًا آخر.|This day has no free time. Choose another day.}}"></span></p>
+        <div class="ak-field"><label class="ak-field__label label" for="{{id:z}}">{{t:المنطقة الزمنية|Time zone}}</label><div class="ak-control"><select id="{{id:z}}" name="zone" aria-describedby="{{id:zh}}"><option>UTC+02:00</option><option>UTC+00:00</option><option>UTC+04:00</option><option>UTC+12:00</option></select>{{icon:chevron-down}}</div><p class="ak-field__hint caption" id="{{id:zh}}">{{t:الساعات أعلاه بهذا التوقيت. أوقات للعرض.|The times above are in this zone. Sample times.}}</p></div>
       </form>
       <section class="ak-summary body-sm" aria-labelledby="{{id:s}}">
         <h2 class="heading-sm" id="{{id:s}}">{{t:المكالمة|Your call}}</h2>
-        <p class="body-lg" role="status" data-txn-when><span data-txn-none>{{t:تظهر هنا الساعة التي تحددها.|The time you mark shows here.}}</span><span data-txn-chosen hidden></span></p>
+        <p class="body-lg" role="status" data-txn-when><span data-txn-none>{{t:تظهر هنا الساعة التي تحددها.|The time you mark shows here.}}</span><span data-txn-chosen hidden></span> <span class="caption ak-field__hint" data-txn-moved data-marked="{{t:الأوقات الآن بتوقيت #، والموعد نفسه لم يتغير.|Times now show in #. It is still the same moment.}}" data-unmarked="{{t:الأوقات الآن بتوقيت #.|Times now show in #.}}" hidden></span></p>
         <p class="ak-field__hint">{{t:نتصل على رقمك المسجّل، ويصلك تذكير قبل المكالمة بساعة.|We ring the number on your account and remind you an hour before.}}</p>
         <button class="ak-btn" data-variant="primary" data-full type="submit" form="{{id:f}}">{{icon:phone}}<span>{{t:تأكيد وقت المكالمة|Confirm the call}}</span></button>
         <p class="ak-inline caption" data-tone="success" role="status" data-txn-ok hidden>{{icon:check-circle}}<span>{{t:تأكدت المكالمة.|The call is confirmed.}}</span></p>
@@ -62,33 +67,74 @@
 </div>
 <!--/PANEL-->
 <script>
-/* Shows the times of the marked day, says the marked time in words and asks for one before confirming. */
+/* Call time: shows the times of the marked day in the chosen zone, says the marked moment in words and asks for one before confirming. */
 document.querySelectorAll('[data-txn-call]').forEach(function (form) {
-  var page = form.closest('.ak-txn-call'), error = form.querySelector('.ak-field__error'), ok = page.querySelector('[data-txn-ok]');
-  var none = page.querySelector('[data-txn-none]'), chosen = page.querySelector('[data-txn-chosen]');
-  function update() {
-    var day = form.querySelector('input[name="day"]:checked');
-    form.querySelectorAll('[data-txn-windows]').forEach(function (set) {
-      var off = set.getAttribute('data-txn-windows') !== day.value;
-      set.hidden = off;
-      set.disabled = off; // a time of another day must not stay marked unseen
+  var page = form.closest('.ak-txn-call'), error = form.querySelector('[data-txn-error]'), ok = page.querySelector('[data-txn-ok]');
+  var none = page.querySelector('[data-txn-none]'), chosen = page.querySelector('[data-txn-chosen]'), moved = page.querySelector('[data-txn-moved]');
+  var days = ['a', 'b', 'c'], empty = form.querySelector('[data-txn-empty]');
+  var lang = form.closest('[lang]').getAttribute('lang');
+  var clock = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
+  var slots = Array.prototype.slice.call(form.querySelectorAll('input[name="slot"]'));
+  function group(day) { return form.querySelector('[data-txn-windows="' + day + '"]'); }
+  function dayInput(day) { return form.querySelector('input[name="day"][value="' + day + '"]'); }
+  function current() { return form.querySelector('input[name="day"]:checked').value; }
+  function marked() { return group(current()).querySelector('input[name="slot"]:checked'); }
+  function untie() {
+    error.hidden = true;
+    form.querySelectorAll('[aria-invalid]').forEach(function (g) { g.removeAttribute('aria-invalid'); g.removeAttribute('aria-describedby'); });
+  }
+  // The moments stay as they are; only the day and the clock time that show them follow the zone. The listed values are in UTC+02:00.
+  function place() {
+    var zone = form.elements.zone.value, parts = zone.slice(3).split(':');
+    var shift = Number(parts[0]) * 60 - 120;
+    slots.map(function (input) {
+      var local = Number(input.dataset.min) + shift, over = Math.floor(local / 1440);
+      return { input: input, day: days[days.indexOf(input.dataset.day) + over], at: local - over * 1440 };
+    }).sort(function (a, b) { return a.at - b.at; }).forEach(function (s) {
+      s.input.parentNode.querySelector('span').textContent = clock.format(Date.UTC(2027, 2, 2, 0, s.at)).replace(/\s/g, ' ');
+      group(s.day).querySelector('.ak-chips').appendChild(s.input.parentNode);
     });
-    var slot = form.querySelector('[data-txn-windows]:not([hidden]) input[name="slot"]:checked');
+  }
+  function update() {
+    var day = current(), has = !!group(day).querySelector('input');
+    days.forEach(function (d) {
+      var off = d !== day || !has;
+      group(d).hidden = off;
+      group(d).disabled = off; // a time of another day must not stay marked unseen
+    });
+    empty.hidden = has;
+    var slot = has ? marked() : null;
     none.hidden = !!slot; chosen.hidden = !slot; ok.hidden = true;
     if (!slot) return;
-    error.hidden = true;
-    chosen.textContent = day.parentNode.querySelector('[data-txn-day]').textContent + ' · ' + slot.parentNode.textContent.trim() + ' · ' + form.elements.zone.value;
+    untie();
+    chosen.textContent = dayInput(day).parentNode.querySelector('[data-txn-day]').textContent + ' · ' + slot.parentNode.textContent.trim() + ' · ' + form.elements.zone.value;
   }
-  form.addEventListener('change', update);
+  form.addEventListener('change', function (e) {
+    untie();
+    if (e.target.name === 'zone') {
+      var slot = marked();
+      place();
+      if (slot) dayInput(slot.closest('[data-txn-windows]').getAttribute('data-txn-windows')).checked = true;
+      moved.textContent = (slot ? moved.dataset.marked : moved.dataset.unmarked).replace('#', e.target.value);
+      moved.hidden = false;
+    } else moved.hidden = true;
+    update();
+  });
   form.querySelector('[data-txn-next]').addEventListener('click', function () {
-    var day = form.querySelector('input[name="day"][value="c"]');
-    day.checked = true; update(); day.focus();
+    var later = days.slice(days.indexOf(current()) + 1).filter(function (d) { return group(d).querySelector('input'); })[0];
+    dayInput(later).checked = true; update(); dayInput(later).focus();
   });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var slot = form.querySelector('[data-txn-windows]:not([hidden]) input[name="slot"]:checked');
-    error.hidden = !!slot; ok.hidden = !slot;
-    if (!slot) form.querySelector('input[name="day"]:checked').focus();
+    untie();
+    var day = current(), has = !!group(day).querySelector('input'), slot = has ? marked() : null;
+    ok.hidden = !slot;
+    if (slot) return;
+    var text = error.querySelector('span'), target = has ? group(day) : form.querySelector('[data-txn-days]');
+    text.textContent = has ? text.dataset.txnNotime : text.dataset.txnNoday;
+    error.hidden = false;
+    target.setAttribute('aria-invalid', 'true'); target.setAttribute('aria-describedby', error.id);
+    (has ? group(day).querySelector('input') : dayInput(day)).focus();
   });
 });
 </script>

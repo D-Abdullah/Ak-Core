@@ -18,13 +18,13 @@
     <header class="ak-com-head">
       <p class="caption ak-field__hint">{{t:فاتورة نموذجية|Sample invoice}}</p>
       <h1 class="heading-xl">{{t:فاتورة|Invoice}} <bdi class="ak-id">INV-2027-0042</bdi></h1>
-      <p class="ak-cluster"><span class="ak-status caption" data-tone="success">{{t:مدفوعة|Paid}}</span><span class="body-sm">{{t:دُفعت يوم {{date:2027-04-15}}، ولا مبلغ مستحق.|Paid on {{date:2027-04-15}}. Nothing is due.}}</span></p>
+      <p class="ak-cluster"><span class="ak-status caption" data-tone="success">{{t:مدفوعة|Paid}}</span><span class="body-sm">{{t:دُفعت يوم {{date:2027-04-04}}، ولا مبلغ مستحق.|Paid on {{date:2027-04-04}}. Nothing is due.}}</span></p>
       <p class="ak-cluster ak-com-noprint"><button type="button" class="ak-btn" data-variant="primary" data-com-print>{{icon:download}}<span>{{t:طباعة أو حفظ PDF|Print or save as PDF}}</span></button></p>
     </header>
     <dl class="ak-com-parties body-sm">
       <div><dt>{{t:من|From}}</dt><dd><strong>{{t:اسم العلامة|Brand name}}</strong><br>{{t:عنوان تجريبي، المدينة|Sample address, City}}<br>{{t:الرقم الضريبي (تجريبي):|Tax number (sample):}} <bdi class="ak-id">000-000-000</bdi></dd></div>
       <div><dt>{{t:إلى|To}}</dt><dd><strong>{{t:ليلى حسن|Layla Hassan}}</strong><br>{{t:مشروع أطلس|Project Atlas}}<br><bdi>layla@example.com</bdi></dd></div>
-      <div><dt>{{t:الطلب|Request}}</dt><dd><strong>{{t:الطلب 1051: مراجعة التقرير السنوي|Request 1051: Annual report review}}</strong><br>{{t:تاريخ الإصدار: {{date:2027-04-15}}|Issued on {{date:2027-04-15}}}}</dd></div>
+      <div><dt>{{t:الطلب|Request}}</dt><dd><strong>{{t:الطلب 1051: مراجعة التقرير السنوي|Request 1051: Annual report review}}</strong><br>{{t:تاريخ الإصدار: {{date:2027-04-04}}|Issued on {{date:2027-04-04}}}}</dd></div>
     </dl>
     <div class="ak-table-wrap ak-com-table" data-stack>
       <table class="ak-table body-sm" role="table">
