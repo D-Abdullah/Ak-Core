@@ -1,0 +1,112 @@
+<!-- @dsCard group="Overlays" height=1180 subtitle="The page's main action with its amount, kept in reach at the bottom of a phone screen; a side column on wide screens; never covers content or focus" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StickyActionBar — AK Default 2.0.0-dev</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">شريط الإجراء الرئيسي</p>
+<div class="pv-phones">
+<div class="pv-phone" data-ak-platform="app"><div class="ak-scaffold">
+  <header class="ak-apphead"><h3 class="ak-apphead__title heading-md">تأكيد الزيارة</h3></header>
+  <div class="ak-scaffold__body body-md">
+    <div class="ak-actionlayout" data-ak-component="StickyActionBar" data-ak-variant="bottom"><div class="ak-actionlayout__grid">
+      <div class="ak-actionlayout__main">
+        <dl class="ak-dl"><dt>الخدمة</dt><dd>زيارة ميدانية لغرفة القراءة</dd><dt>الموعد</dt><dd>الخميس 18 مارس 2027، 10:00 ص</dd><dt>المكان</dt><dd>المبنى الرئيسي، الطابق الثاني</dd><dt>المدة</dt><dd>ساعتان تقريبًا</dd></dl>
+        <p><a class="ak-link" data-standalone href="#">شروط الزيارات</a></p>
+        <p>يمكنك تغيير الموعد أو إلغاؤه مجانًا حتى 24 ساعة قبل الزيارة.</p>
+        <p>بعد ذلك تُحتسب رسوم الزيارة كاملة، ويصلك الإيصال بالبريد فور الدفع.</p>
+      </div>
+      <div class="ak-actionbar" role="group" aria-label="المبلغ والتأكيد">
+        <div class="ak-actionbar__info" aria-live="polite" aria-atomic="true"><p class="ak-actionbar__label caption">تدفع الآن</p><p class="ak-actionbar__value heading-sm"><bdi>‏450.00 ¤</bdi></p></div>
+        <div class="ak-actionbar__actions"><button type="button" class="ak-btn" data-variant="primary">تأكيد الزيارة</button></div>
+      </div>
+    </div></div>
+  </div>
+</div></div>
+<div class="pv-phone" data-ak-platform="app"><div class="ak-scaffold">
+  <header class="ak-apphead"><h3 class="ak-apphead__title heading-md">ملخص الطلب</h3></header>
+  <div class="ak-scaffold__body body-md">
+    <div class="ak-actionlayout"><div class="ak-actionlayout__grid">
+      <div class="ak-actionlayout__main"><p>ملفان مرفقان، وسيصل الرد خلال يومَي عمل.</p><p>اختر يوم الزيارة أولًا لتظهر الرسوم.</p></div>
+      <div class="ak-actionbar" role="group" aria-label="حالة الطلب والإرسال">
+        <div class="ak-actionbar__info"><p class="ak-actionbar__label caption">المسودة</p><p class="ak-actionbar__value heading-sm">حُفظت 10:42 ص</p></div>
+        <div class="ak-actionbar__actions"><button type="button" class="ak-btn" data-variant="primary" aria-disabled="true" aria-describedby="stickyactionbar-ar-why">إرسال الطلب</button></div>
+        <p class="ak-actionbar__note caption" id="stickyactionbar-ar-why">لإرسال الطلب اختر يوم الزيارة.</p>
+      </div>
+    </div></div>
+  </div>
+</div></div>
+</div>
+<p class="pv-label">في العمود العريض: لوحة جانبية</p>
+<div class="ak-actionlayout" data-ak-component="StickyActionBar" data-ak-variant="side"><div class="ak-actionlayout__grid">
+  <div class="ak-actionlayout__main body-md"><h3 class="heading-md">طباعة التقرير السنوي</h3><p>80 نسخة بتجليد حلزوني، تُسلَّم في مكتب المشروع.</p><p>نرسل نسخة تجريبية للمراجعة قبل الطباعة النهائية.</p></div>
+  <div class="ak-actionbar" role="group" aria-label="المبلغ وأمر الطباعة">
+    <div class="ak-actionbar__info"><p class="ak-actionbar__label caption">الإجمالي شاملًا الضريبة</p><p class="ak-actionbar__value heading-md"><bdi>‏1,280.00 ¤</bdi></p></div>
+    <div class="ak-actionbar__actions"><button type="button" class="ak-btn" data-variant="primary">إرسال أمر الطباعة</button><button type="button" class="ak-btn" data-variant="ghost">حفظ كمسودة</button></div>
+    <p class="ak-actionbar__note caption">لا يُخصم أي مبلغ قبل موافقتك على النسخة التجريبية.</p>
+  </div>
+</div></div>
+<p class="pv-label">أثناء حساب المبلغ</p>
+<div class="ak-actionbar" role="group" aria-label="حساب المبلغ" data-ak-component="StickyActionBar" data-ak-variant="loading">
+  <div class="ak-actionbar__info" aria-busy="true"><p class="ak-actionbar__label caption">جارٍ حساب المبلغ</p><p class="ak-actionbar__value heading-sm"><span class="ak-skeleton" aria-hidden="true"></span></p></div>
+  <div class="ak-actionbar__actions"><button type="button" class="ak-btn" data-variant="primary" aria-disabled="true">تأكيد الزيارة</button></div>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Sticky action bar</p>
+<div class="pv-phones">
+<div class="pv-phone" data-ak-platform="app"><div class="ak-scaffold">
+  <header class="ak-apphead"><h3 class="ak-apphead__title heading-md">Confirm visit</h3></header>
+  <div class="ak-scaffold__body body-md">
+    <div class="ak-actionlayout" data-ak-component="StickyActionBar" data-ak-variant="bottom"><div class="ak-actionlayout__grid">
+      <div class="ak-actionlayout__main">
+        <dl class="ak-dl"><dt>Service</dt><dd>Site visit to the reading room</dd><dt>When</dt><dd>Thu 18 Mar 2027, 10:00 AM</dd><dt>Where</dt><dd>Main building, second floor</dd><dt>Length</dt><dd>About two hours</dd></dl>
+        <p><a class="ak-link" data-standalone href="#">Visit terms</a></p>
+        <p>You can move or cancel the visit free of charge up to 24 hours before it.</p>
+        <p>After that the full visit fee applies. The receipt arrives by email as soon as you pay.</p>
+      </div>
+      <div class="ak-actionbar" role="group" aria-label="Amount and confirmation">
+        <div class="ak-actionbar__info" aria-live="polite" aria-atomic="true"><p class="ak-actionbar__label caption">To pay now</p><p class="ak-actionbar__value heading-sm"><bdi>¤450.00</bdi></p></div>
+        <div class="ak-actionbar__actions"><button type="button" class="ak-btn" data-variant="primary">Confirm visit</button></div>
+      </div>
+    </div></div>
+  </div>
+</div></div>
+<div class="pv-phone" data-ak-platform="app"><div class="ak-scaffold">
+  <header class="ak-apphead"><h3 class="ak-apphead__title heading-md">Request summary</h3></header>
+  <div class="ak-scaffold__body body-md">
+    <div class="ak-actionlayout"><div class="ak-actionlayout__grid">
+      <div class="ak-actionlayout__main"><p>Two files attached. The reply arrives within two working days.</p><p>Choose a visit day first to see the fee.</p></div>
+      <div class="ak-actionbar" role="group" aria-label="Request status and sending">
+        <div class="ak-actionbar__info"><p class="ak-actionbar__label caption">Draft</p><p class="ak-actionbar__value heading-sm">Saved 10:42 AM</p></div>
+        <div class="ak-actionbar__actions"><button type="button" class="ak-btn" data-variant="primary" aria-disabled="true" aria-describedby="stickyactionbar-en-why">Send request</button></div>
+        <p class="ak-actionbar__note caption" id="stickyactionbar-en-why">To send the request, choose a visit day.</p>
+      </div>
+    </div></div>
+  </div>
+</div></div>
+</div>
+<p class="pv-label">In a wide column: a side panel</p>
+<div class="ak-actionlayout" data-ak-component="StickyActionBar" data-ak-variant="side"><div class="ak-actionlayout__grid">
+  <div class="ak-actionlayout__main body-md"><h3 class="heading-md">Annual report printing</h3><p>80 copies, spiral bound, delivered to the project office.</p><p>We send a proof for review before the final print.</p></div>
+  <div class="ak-actionbar" role="group" aria-label="Amount and print order">
+    <div class="ak-actionbar__info"><p class="ak-actionbar__label caption">Total including tax</p><p class="ak-actionbar__value heading-md"><bdi>¤1,280.00</bdi></p></div>
+    <div class="ak-actionbar__actions"><button type="button" class="ak-btn" data-variant="primary">Send print order</button><button type="button" class="ak-btn" data-variant="ghost">Save draft</button></div>
+    <p class="ak-actionbar__note caption">Nothing is charged before you approve the proof.</p>
+  </div>
+</div></div>
+<p class="pv-label">While the total is calculated</p>
+<div class="ak-actionbar" role="group" aria-label="Calculating the total" data-ak-component="StickyActionBar" data-ak-variant="loading">
+  <div class="ak-actionbar__info" aria-busy="true"><p class="ak-actionbar__label caption">Calculating the total</p><p class="ak-actionbar__value heading-sm"><span class="ak-skeleton" aria-hidden="true"></span></p></div>
+  <div class="ak-actionbar__actions"><button type="button" class="ak-btn" data-variant="primary" aria-disabled="true">Confirm visit</button></div>
+</div>
+</section>
+</div>
+
+</body>
+</html>

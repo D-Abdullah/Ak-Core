@@ -14,7 +14,9 @@ Modal navigation panel for phones and tablets, from the inline start.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| `<dialog>` showModal() |  | Focus trap and inert page for free. |
+| `<dialog popover closedby="any">` |  | The markup of the TopNav card: show-modal gives focus trap and inert page; the popover attribute is the fallback. |
+| close button | commandfor + command="close", popovertarget + popovertargetaction="hide", autofocus |  |
+| nested section | `<details>``<summary class="ak-navitem">` | Opens without script. |
 | aria-label | "Menu" |  |
 
 **States**
@@ -22,7 +24,9 @@ Modal navigation panel for phones and tablets, from the inline start.
 | State | Behaviour |
 | --- | --- |
 | enter | Slide from inline start (left in LTR, right in RTL); reduced motion: no slide. |
-| nested section | Disclosure buttons with aria-expanded. |
+| nested section | A details element; the chevron turns when it is open. |
+| low screen (under 480 px high, also 400% zoom) | The whole drawer scrolls. |
+| browser without invoker commands | A popover: it closes with Escape, its close button or a tap outside, and the page behind it is not inert. |
 
 **Accessibility** — Role: dialog (modal) Keyboard: Focus to close button on open; Escape closes; focus returns to the menu button. A body in which Tab reaches all of the content, such as one with only enabled links and buttons, needs no tab stop of its own. Any other body that can scroll needs tabindex="0", for example one with text, with disabled buttons or with links that have tabindex="-1"; a nav element keeps its own role and name, any other body follows Dialog. Screen reader: "Menu, dialog".
 

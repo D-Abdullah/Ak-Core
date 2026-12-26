@@ -364,7 +364,7 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 
 /* ── Tabs ── */
 .ak-tabs__list { min-inline-size: 0; display: flex; gap: var(--space-inline-lg); border-block-end: var(--border-width-hairline) solid var(--color-border-default); overflow-x: auto; scrollbar-width: thin; }
-.ak-tab { display: inline-flex; align-items: center; gap: var(--space-inline-xs); min-block-size: var(--density-control-height); padding: 0 var(--space-2); background: none;
+.ak-tab { display: inline-flex; align-items: center; gap: var(--space-inline-xs); min-block-size: var(--density-control-height); padding: 0 var(--space-4); background: none;
   border: 0; border-block-end: var(--border-width-strong) solid transparent; margin-block-end: calc(var(--border-width-hairline) * -1); color: var(--color-text-secondary);
   font-family: var(--font-text); font-size: var(--density-text-body); font-weight: var(--font-weight-medium); cursor: pointer; white-space: nowrap;
   transition: color var(--motion-duration-feedback) var(--easing-standard), border-color var(--motion-duration-feedback) var(--easing-standard); }
@@ -372,6 +372,10 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-tab[aria-selected="true"] { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); border-block-end-color: var(--color-border-selected); }
 .ak-tab:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-disabled); cursor: not-allowed; border-block-end-color: transparent; }
 .ak-tab .ak-badge { font-weight: var(--font-weight-medium); }
+/* the list scrolls sideways, so it cuts off a ring drawn around a tab: the ring is drawn inside the tab */
+.ak-tab:is(:focus-visible, [data-ak-state="focus"]) { outline-offset: calc(var(--border-width-focus) * -1); box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
+/* without colours the underline of the selected tab hides the lower side of an inner ring, so the ring is one line thicker there */
+@media (forced-colors: active) { .ak-tab:focus-visible { outline: calc(var(--border-width-focus) + var(--border-width-hairline)) solid Highlight; outline-offset: calc((var(--border-width-focus) + var(--border-width-hairline)) * -1); } }
 .ak-tabs__panel { padding-block: var(--space-stack-lg); display: grid; gap: var(--space-stack-xs); }
 .ak-tabs__panel > p { margin: 0; }
 
@@ -560,7 +564,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 
 /* ── Stepper ── */
 .ak-steps { display: flex; gap: var(--space-inline-md); margin: 0; padding: 0; list-style: none; counter-reset: ak-step; }
-.ak-step { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding-block-start: var(--space-inset-sm); border-block-start: var(--border-width-strong) solid var(--color-border-default); color: var(--color-text-secondary); min-inline-size: 0; }
+.ak-step { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding-block-start: var(--space-inset-sm); border-block-start: var(--border-width-strong) solid var(--color-border-default); color: var(--color-text-secondary); min-inline-size: 0; position: relative; }
 .ak-step__label { display: flex; align-items: center; gap: var(--space-inline-xs); color: var(--color-text-primary); font-weight: var(--font-weight-medium); min-inline-size: 0; overflow-wrap: anywhere; }
 .ak-step__label > .ak-icon { --density-icon-size: var(--size-icon-sm); }
 .ak-step[data-state="complete"] { border-block-start-color: var(--color-action-primary-bg); }
@@ -571,13 +575,17 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-step[data-state="error"] { border-block-start-color: var(--color-feedback-danger-icon); }
 .ak-step[data-state="error"] .ak-step__label > .ak-icon { color: var(--color-feedback-danger-icon); }
 .ak-step[data-state="upcoming"] .ak-step__label { color: var(--color-text-secondary); font-weight: var(--font-weight-regular); }
-@media (max-width: 767px) { .ak-steps .ak-step:not([aria-current="step"]) .ak-step__label > span, .ak-steps .ak-step:not([aria-current="step"]) .ak-step__meta { display: none; } .ak-steps .ak-step[aria-current="step"] { flex: 4 1 0; } } /* on phones the current step takes the room its label needs */
+/* on phones the current step takes the room its label needs; the names of the other steps leave the screen but not the screen reader */
+@media (max-width: 767px) { .ak-steps .ak-step:not([aria-current="step"]) .ak-step__label > span, .ak-steps .ak-step:not([aria-current="step"]) .ak-step__meta { position: absolute; inline-size: var(--size-visually-hidden); block-size: var(--size-visually-hidden); overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ak-steps .ak-step[aria-current="step"] { flex: 4 1 0; } }
+/* a sheet of paper is often narrower than the phone limit, and it has room to name every step */
+@media print { .ak-steps .ak-step:not([aria-current="step"]) .ak-step__label > span, .ak-steps .ak-step:not([aria-current="step"]) .ak-step__meta { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; white-space: normal; } .ak-steps .ak-step[aria-current="step"] { flex: 1; } }
 
 /* ── Top navigation (Web) ── */
 .ak-topnav { display: flex; align-items: center; gap: var(--space-inline-xl); min-block-size: var(--space-64); padding-inline: var(--space-inset-lg); background: var(--color-bg-surface);
   border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); color: var(--color-text-primary); position: relative; }
 .ak-topnav__brand { font-family: var(--font-display); font-size: var(--font-size-heading-sm); font-weight: var(--font-weight-semibold); color: inherit; text-decoration: none; white-space: nowrap; }
-.ak-topnav__list { display: flex; align-items: center; gap: var(--space-inline-md); margin: 0; padding: 0; list-style: none; }
+.ak-topnav > nav { min-inline-size: 0; }
+.ak-topnav__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); margin: 0; padding: 0; list-style: none; }
 .ak-topnav__link { display: inline-flex; align-items: center; box-sizing: border-box; /* a link and a button are equally tall */ gap: var(--space-4); min-block-size: var(--density-control-height); padding-inline: var(--space-4); background: none; border: 0;
   border-block-end: var(--border-width-strong) solid transparent; color: var(--color-text-secondary); font: inherit; font-weight: var(--font-weight-medium); text-decoration: none; cursor: pointer; }
 .ak-topnav__link:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-primary); }
@@ -593,18 +601,28 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-navpanel a { display: grid; gap: var(--space-2); padding: var(--space-inset-sm); border-radius: var(--radius-control); color: var(--color-text-primary); text-decoration: none; }
 .ak-navpanel a:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-navpanel a > span:last-child { color: var(--color-text-secondary); }
-@media (max-width: 1023px) { .ak-topnav__list, .ak-topnav__actions > :not(.ak-topnav__keep) { display: none; } .ak-topnav__menu { display: inline-grid; } .ak-topnav { gap: var(--space-inline-md); padding-inline: var(--space-inset-md); } }
+/* A disclosure panel that is a popover opens and closes without script. It hangs below its button; where the browser cannot anchor it, it stays in the middle of the screen */
+.ak-navpanel[popover] { box-sizing: border-box; max-inline-size: min(var(--size-nav-panel), 100% - var(--space-16)); max-block-size: calc(100% - var(--space-16)); overflow: auto; }
+.ak-navpanel[popover]:not(:popover-open) { display: none; }
+@supports (anchor-name: --a) { .ak-navpanel[popover] { inset: auto; margin: var(--space-8) 0 0; inline-size: var(--size-nav-panel); position-area: block-end span-inline-end; position-try-fallbacks: flip-inline; } }
+.ak-topnav__list > li:has(> :popover-open) > .ak-topnav__link { color: var(--color-text-primary); }
+.ak-topnav__list > li:has(> :popover-open) > .ak-topnav__link > .ak-icon { transform: rotate(180deg); }
+/* below the desktop width the links move into the menu; the menu button stays, with or without ak-topnav__keep */
+@media (max-width: 1023px) { .ak-topnav__list, .ak-topnav__actions > :not(.ak-topnav__keep, .ak-topnav__menu) { display: none; } .ak-topnav__menu { display: inline-grid; } .ak-topnav { gap: var(--space-inline-md); padding-inline: var(--space-inset-md); } }
 
 /* ── Mobile drawer (modal navigation) ── */
 .ak-drawer { inline-size: min(var(--size-drawer), 100% - var(--space-48)); block-size: 100%; max-block-size: none; margin: 0; margin-inline-end: auto; padding: 0; display: flex; flex-direction: column;
   background: var(--color-bg-overlay); color: var(--color-text-primary); border: 0; border-inline-end: var(--border-width-default) solid var(--color-border-overlay); box-shadow: var(--elevation-dialog); overflow: auto; }
+.ak-drawer:popover-open { position: fixed; inset: 0; } /* a browser without invoker commands shows the drawer as a popover */
 .ak-drawer::backdrop { background: var(--color-scrim); }
 .ak-drawer__header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-inset-sm) var(--space-inset-md); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
 .ak-drawer__body { flex: 1; overflow: auto; padding: var(--space-inset-sm); min-block-size: var(--space-32); } /* 1.0.1: as in .ak-dialog__body */
 .ak-drawer__footer { padding: var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); display: grid; gap: var(--space-stack-sm); }
-@media (prefers-reduced-motion: no-preference) { .ak-drawer[open] { animation: ak-drawer-in var(--motion-duration-overlay) var(--motion-easing-enter); } }
+/* on a low screen (also 400% zoom) the whole drawer scrolls: a list squeezed between head and foot would show one entry at a time */
+@media (max-height: 479px) { .ak-drawer__body { flex: none; overflow: visible; } }
+@media (prefers-reduced-motion: no-preference) { .ak-drawer:is([open], :popover-open) { animation: ak-drawer-in var(--motion-duration-overlay) var(--motion-easing-enter); } }
 @keyframes ak-drawer-in { from { transform: translateX(-100%); } }
-.ak-drawer[open]:dir(rtl):not([data-closing]) { animation-name: ak-drawer-in-rtl; /* ak-lint: rtl-keyframes while closing, the exit animation plays instead (1.0.1) */ }
+.ak-drawer:is([open], :popover-open):dir(rtl):not([data-closing]) { animation-name: ak-drawer-in-rtl; /* ak-lint: rtl-keyframes while closing, the exit animation plays instead (1.0.1) */ }
 @keyframes ak-drawer-in-rtl { from { transform: translateX(100%); } }
 
 /* ── Nav list (drawer + sidebar) ── */
@@ -619,6 +637,11 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-navitem[aria-current="page"]::before { content: ""; position: absolute; inset-block: var(--space-8); inset-inline-start: 0; inline-size: var(--border-width-strong); border-radius: var(--radius-pill); background: var(--color-border-selected); }
 .ak-navitem[aria-expanded] > .ak-icon:last-child { margin-inline-start: auto; --density-icon-size: var(--size-icon-sm); }
 .ak-navitem[aria-expanded="true"] > .ak-icon:last-child { transform: rotate(180deg); }
+/* a section of the menu as a native details element: it opens without script */
+.ak-navlist summary.ak-navitem { list-style: none; }
+.ak-navlist summary.ak-navitem::-webkit-details-marker { display: none; }
+.ak-navlist summary.ak-navitem > .ak-icon:last-child { margin-inline-start: auto; --density-icon-size: var(--size-icon-sm); }
+.ak-navlist details[open] > summary.ak-navitem > .ak-icon:last-child { transform: rotate(180deg); }
 .ak-navlist .ak-navlist { padding-inline-start: calc(var(--density-icon-size) + var(--space-inline-sm)); }
 .ak-navgroup { margin: var(--space-stack-md) 0 var(--space-4); padding-inline: var(--space-inset-sm); color: var(--color-text-muted); }
 
@@ -655,7 +678,12 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 @media (max-height: 479px) { .ak-palette { max-block-size: calc(100% - var(--space-16)); } .ak-palette__foot { display: none; } }
 /* ── Footer (Web) ── */
 .ak-footer { display: grid; gap: var(--space-stack-xl); padding: var(--space-inset-xl) var(--space-inset-lg); background: var(--color-bg-surface-sunken); color: var(--color-text-secondary); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
-.ak-footer__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--space-160), 1fr)); gap: var(--space-stack-lg) var(--space-inline-lg); }
+.ak-footer__brand { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); max-inline-size: var(--container-prose); }
+.ak-footer__brand > * { margin: 0; overflow-wrap: anywhere; }
+.ak-footer__name { color: var(--color-text-primary); }
+.ak-footer__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--space-160)), 1fr)); gap: var(--space-stack-lg) var(--space-inline-lg); }
+.ak-footer li { min-inline-size: 0; overflow-wrap: anywhere; } /* an address or a long word wraps instead of leaving the page */
+@media print { .ak-footer { break-inside: avoid; } }
 .ak-footer h2 { margin: 0 0 var(--space-stack-sm); color: var(--color-text-primary); }
 .ak-footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-stack-xs); }
 .ak-footer a { color: var(--color-text-secondary); text-decoration: none; }
@@ -1735,7 +1763,9 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-fab:is(:hover, [data-ak-state="hover"]) { background: var(--color-action-primary-bg-hover); }
 .ak-fab:is(:active, [data-ak-state="active"]) { background: var(--color-action-primary-bg-active); transform: scale(0.97); }
 .ak-fab[data-icon-only] { padding: 0; inline-size: var(--size-fab); }
-.ak-fabdock { position: absolute; inset-inline-end: var(--space-inset-md); inset-block-end: calc(var(--size-tabbar) + var(--space-inset-md)); }
+.ak-fabdock { position: absolute; inset-inline-end: var(--space-inset-md); inset-block-end: calc(var(--size-tabbar) + var(--space-inset-md) + env(safe-area-inset-bottom)); } /* the tab bar grows by the inset */
+/* on a low screen (also 400% zoom) header and tab bar would leave the content only a slit, so the whole screen scrolls as one */
+@media (max-height: 479px) { .ak-scaffold { grid-template-rows: none; grid-auto-rows: max-content; align-content: start; overflow: auto; } .ak-scaffold__body { overflow: visible; } }
 
 /* ── Bottom sheet + action sheet ── */
 .ak-sheet { display: grid; gap: var(--space-stack-sm); padding-block: var(--space-8) calc(var(--space-inset-md) + env(safe-area-inset-bottom)); padding-inline: var(--space-inset-md); background: var(--color-bg-overlay); color: var(--color-text-primary);
@@ -2008,6 +2038,97 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 :root[data-ak-pref-motion="reduce"] :is(.ak-accordion summary > .ak-icon, .ak-topnav__link[aria-expanded] > .ak-icon, .ak-card, .ak-swipe__row) { transition: none; }
 :root[data-ak-pref-motion="reduce"]::view-transition-group(*) { animation: none; }
 :root[data-ak-pref-motion="reduce"]::view-transition-old(*), :root[data-ak-pref-motion="reduce"]::view-transition-new(*) { animation-duration: var(--motion-duration-feedback); }
+/* ── Sticky action bar ── the main action of a page, with its amount or status beside it.
+   In a narrow column it stays at the lower edge while the page scrolls; in a wide column it is a side panel that stays near the top.
+   It is not a toolbar, not a second navigation and nothing that lies over a dialog. It takes its own room in the page, so it never hides the end of the content. */
+.ak-actionlayout { container-type: inline-size; }
+.ak-actionlayout__grid { display: flex; flex-direction: column; gap: var(--space-stack-md); }
+.ak-actionlayout__main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-md); min-inline-size: 0; }
+.ak-actionlayout__main > * { margin: 0; }
+/* a field or link that takes the focus is scrolled clear of the bar, not only into the screen (WCAG 2.4.11) */
+.ak-actionlayout__main :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-block-end: var(--space-128); }
+/* in a phone screen the bar reaches both edges and the bottom, so the screen's own padding moves to the content */
+.ak-scaffold__body:has(> .ak-actionlayout) { display: flex; flex-direction: column; padding: 0; }
+.ak-scaffold__body > .ak-actionlayout { display: grid; flex: 1 0 auto; }
+.ak-scaffold__body .ak-actionlayout__grid > .ak-actionlayout__main { flex: 1 0 auto; }
+.ak-scaffold__body .ak-actionlayout__main { padding: var(--space-inset-md); }
+
+.ak-actionbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-stack-sm) var(--space-inline-md); box-sizing: border-box; margin: 0;
+  padding: var(--space-inset-sm) var(--space-inset-md) calc(var(--space-inset-sm) + env(safe-area-inset-bottom)); background: var(--color-bg-surface); color: var(--color-text-primary);
+  border-block-start: var(--border-width-default) solid var(--color-border-subtle); }
+.ak-actionbar > * { margin: 0; min-inline-size: 0; }
+.ak-actionbar__info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.ak-actionbar__info > * { margin: 0; overflow-wrap: anywhere; }
+.ak-actionbar__label { color: var(--color-text-secondary); }
+.ak-actionbar__value { font-variant-numeric: tabular-nums; }
+.ak-actionbar__value > .ak-skeleton { display: block; inline-size: var(--space-96); }
+.ak-actionbar__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); flex: 1 1 auto; }
+.ak-actionbar__actions > .ak-btn { flex: 1 1 auto; max-inline-size: min(100%, var(--size-popover)); }
+.ak-actionbar__note { flex-basis: 100%; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+/* only a bar inside its layout sticks; on its own it is a part of the page */
+.ak-actionlayout__grid > .ak-actionbar { position: sticky; inset-block-end: 0; z-index: var(--z-sticky); box-shadow: var(--elevation-overlay); }
+@container (min-width: 768px) {
+  .ak-actionlayout__grid { flex-direction: row; align-items: flex-start; gap: var(--space-inline-lg); }
+  .ak-actionlayout__main { flex: 1 1 0; }
+  .ak-actionlayout__grid > .ak-actionbar { flex: 0 0 var(--size-popover); flex-direction: column; align-items: stretch; inset-block: var(--space-16) auto; padding: var(--space-inset-md);
+    border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-card); box-shadow: none; }
+  .ak-actionbar__actions { flex: 0 0 auto; }
+}
+/* on a low screen (also 400% zoom) a pinned bar would leave no room for the page, so it stops sticking */
+@media (max-height: 479px) {
+  .ak-actionlayout__grid > .ak-actionbar { position: static; box-shadow: none; }
+  .ak-actionlayout__main :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-block-end: 0; }
+}
+/* while someone types on a touch screen the on-screen keyboard takes the lower part, so the bar goes back to its place in the page */
+@media (pointer: coarse) {
+  .ak-actionlayout:has(.ak-actionlayout__main :is(textarea, select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"])):focus) .ak-actionlayout__grid > .ak-actionbar { position: static; box-shadow: none; }
+}
+@media print { .ak-actionlayout__grid > .ak-actionbar { position: static; box-shadow: none; break-inside: avoid; } }
+/* ── Notification centre ── a bell with the number of unread notifications, and their list by day.
+   As a popover it is a panel beside the bell on a wide screen and the whole screen on a phone; without the popover attribute it is a part of a page.
+   It does not do: toasts, banners for a new message, or the settings themselves (it links to them). */
+.ak-bell { position: relative; }
+.ak-bell__count { position: absolute; inset-block-start: calc(var(--space-8) * -1); inset-inline-end: calc(var(--space-8) * -1); pointer-events: none; }
+.ak-bell__count[hidden] { display: none; }
+
+.ak-notices { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; box-sizing: border-box; margin: 0; padding: 0; background: var(--color-bg-overlay); color: var(--color-text-primary);
+  border: var(--border-width-default) solid var(--color-border-overlay); border-radius: var(--radius-card); overflow: auto; overscroll-behavior: contain; }
+.ak-notices > * { margin: 0; }
+/* as a part of a page it is a surface like any card, not a layer over the page */
+.ak-notices:not([popover]), .ak-notices:not([popover]) .ak-notices__head { background: var(--color-bg-surface); }
+.ak-notices[popover] { inline-size: min(var(--size-side-panel), 100% - var(--space-16)); max-block-size: calc(100% - var(--space-16)); box-shadow: var(--elevation-overlay); scroll-padding-block-start: var(--space-64); }
+.ak-notices[popover]:not(:popover-open) { display: none; }
+.ak-notices__head { display: flex; align-items: center; gap: var(--space-inline-xs); padding: var(--space-inset-sm) var(--space-inset-md); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  position: sticky; inset-block-start: 0; z-index: var(--z-sticky); background: var(--color-bg-overlay); }
+.ak-notices__head > :first-child { margin: 0; margin-inline-end: auto; min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-notices__body { min-inline-size: 0; }
+.ak-notices__tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-stack-xs) var(--space-inline-sm); padding: var(--space-inset-sm) var(--space-inset-md); }
+.ak-notices__day > :first-child { margin: 0; padding: var(--space-8) var(--space-inset-md); background: var(--color-bg-surface-sunken); color: var(--color-text-secondary); }
+.ak-notices__day ul { margin: 0; padding: 0; list-style: none; }
+.ak-notice { display: grid; grid-template-columns: var(--space-8) minmax(0, 1fr) auto; align-items: start; gap: var(--space-inline-sm); padding: var(--space-inset-sm) var(--space-inset-md);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+/* drawn with a border, so it is still there in forced colours */
+.ak-notice__dot { inline-size: 0; block-size: 0; border: var(--space-4) solid var(--color-action-primary-bg); border-radius: var(--radius-pill); margin-block-start: var(--space-8); }
+.ak-notice__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); justify-items: start; }
+.ak-notice__text > * { margin: 0; overflow-wrap: anywhere; }
+.ak-notice__title { font-weight: var(--font-weight-semibold); }
+.ak-notice__text > :not(.ak-notice__title) { color: var(--color-text-secondary); }
+.ak-notice:not([data-unread]) .ak-notice__title { font-weight: var(--font-weight-regular); }
+.ak-notice:not([data-unread]) :is(.ak-notice__dot, .ak-notice__state, [data-ak-notice-read]) { visibility: hidden; }
+.ak-notices__none { display: none; padding: var(--space-inset-lg) var(--space-inset-md); text-align: center; color: var(--color-text-secondary); }
+/* the filter works without script */
+.ak-notices:has(input[value="unread"]:checked) :is(.ak-notice:not([data-unread]), .ak-notices__day:not(:has([data-unread]))) { display: none; }
+.ak-notices:has(input[value="unread"]:checked):not(:has([data-unread])) .ak-notices__none { display: block; }
+
+@supports (anchor-name: --a) {
+  @media (min-width: 768px) { .ak-notices[popover] { inline-size: var(--size-side-panel); position-area: block-end span-inline-start; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }
+}
+/* on a phone, and on a low screen (also 400% zoom), the panel is the whole screen */
+@media (max-width: 767px), (max-height: 479px) {
+  .ak-notices[popover] { position-area: none; inset: 0; margin: 0; inline-size: 100%; max-inline-size: 100%; block-size: 100%; max-block-size: 100%; border: 0; border-radius: 0; padding-block-end: env(safe-area-inset-bottom); }
+}
+@media (max-height: 479px) { .ak-notices__head { position: static; } .ak-notices[popover] { scroll-padding-block-start: 0; } }
+@media print { .ak-bell { display: none; } .ak-notices { overflow: visible; } .ak-notice { break-inside: avoid; } }
 /* ── QA fixes (Batch 8): controls reset with `all: unset` re-state the shared two-tone focus ring ── */
 :is(.ak-table__sort, .ak-presets button, .ak-swipe__action, .ak-grid__group button):focus-visible { outline: var(--border-width-focus) solid transparent; outline-offset: var(--focus-ring-offset); border-radius: var(--radius-xs);
   box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }

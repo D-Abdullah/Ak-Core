@@ -1,4 +1,4 @@
-<!-- @dsCard group="Navigation" height=741 subtitle="Web header: disclosure panels (no ARIA menu), current page, language switch; below 1024px collapses to a menu button" -->
+<!-- @dsCard group="Navigation" height=741 subtitle="Web header with its skip link: disclosure panels and the phone menu work without script; current page, language switch; below 1024px a menu button" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,17 +10,37 @@
 <div class="pv-dirs pv-dirs--stack">
 <section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
 <p class="pv-title overline">شريط التنقل العلوي</p>
+<a class="ak-skip-link ak-sr-only label" href="#topnav-ar-main">انتقل إلى المحتوى</a>
 <header class="ak-topnav body-md" data-ak-component="TopNav" data-ak-variant="desktop">
   <a class="ak-topnav__brand" href="#" title="اسم العلامة">اسم العلامة</a>
   <nav aria-label="التنقل الرئيسي"><ul class="ak-topnav__list">
     <li><a class="ak-topnav__link" href="#" aria-current="page">الرئيسية</a></li>
-    <li><button class="ak-topnav__link" aria-expanded="true" aria-controls="topnav-ar-p">المشاريع<svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></li>
+    <li><button type="button" class="ak-topnav__link" popovertarget="topnav-ar-p">المشاريع<svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
+      <div class="ak-navpanel body-sm" popover id="topnav-ar-p">
+        <a href="#"><span class="label">المشاريع النشطة</span><span class="caption">الطلبات المفتوحة ومالكوها</span></a>
+        <a href="#"><span class="label">التقارير</span><span class="caption">أسبوعية ومخصصة</span></a>
+        <a href="#"><span class="label">الأرشيف</span><span class="caption">الطلبات المغلقة حسب السنة</span></a>
+        <a href="#"><span class="label">كل المشاريع</span><span class="caption">قارن الحالة ومواعيد الاستحقاق</span></a>
+      </div></li>
     <li><a class="ak-topnav__link" href="#" data-ak-state="hover">المساعدة</a></li>
     <li><a class="ak-topnav__link" href="#">تواصل معنا</a></li>
   </ul></nav>
-  <div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" lang="en" hreflang="en"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg><span>English</span></a><a class="ak-btn ak-topnav__keep" data-variant="primary" href="#">ابدأ طلبًا</a><button class="ak-iconbtn ak-topnav__menu" data-variant="ghost" aria-label="القائمة" aria-expanded="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="menu" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg></button></div>
+  <div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" lang="en" hreflang="en"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg><span>English</span></a><a class="ak-btn ak-topnav__keep" data-variant="primary" href="#">ابدأ طلبًا</a><button type="button" class="ak-iconbtn ak-topnav__menu" data-variant="ghost" aria-label="القائمة" popovertarget="topnav-ar-m" commandfor="topnav-ar-m" command="show-modal"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="menu" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg></button></div>
 </header>
-<div class="ak-navpanel body-sm" id="topnav-ar-p">
+<dialog class="ak-drawer body-md" popover id="topnav-ar-m" closedby="any" aria-label="القائمة">
+  <div class="ak-drawer__header"><span class="ak-topnav__brand" title="اسم العلامة">اسم العلامة</span><button type="button" class="ak-iconbtn" data-variant="ghost" aria-label="إغلاق القائمة" popovertarget="topnav-ar-m" popovertargetaction="hide" commandfor="topnav-ar-m" command="close" autofocus><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+  <nav class="ak-drawer__body" aria-label="قائمة الموقع"><ul class="ak-navlist">
+    <li><a class="ak-navitem" href="#" aria-current="page"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="home" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10.5h4.5V14h3v5.5H18V9"/></svg><span>الرئيسية</span></a></li>
+    <li><details><summary class="ak-navitem"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>المشاريع</span><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></summary>
+      <ul class="ak-navlist"><li><a class="ak-navitem" href="#"><span>المشاريع النشطة</span></a></li><li><a class="ak-navitem" href="#"><span>التقارير</span></a></li><li><a class="ak-navitem" href="#"><span>الأرشيف</span></a></li></ul></details></li>
+    <li><a class="ak-navitem" href="#"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="help" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.5h.01"/></svg><span>المساعدة</span></a></li>
+    <li><a class="ak-navitem" href="#"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="phone" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M11 17.5h2"/></svg><span>تواصل معنا</span></a></li>
+  </ul></nav>
+  <div class="ak-drawer__footer"><a class="ak-btn" data-variant="primary" data-full href="#">ابدأ طلبًا</a><a class="ak-btn" data-variant="ghost" data-full href="#" lang="en" hreflang="en"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg><span>English</span></a></div>
+</dialog>
+<div class="body-md" id="topnav-ar-main" tabindex="-1"><h2 class="heading-md">طلباتك المفتوحة</h2><p>ثلاثة طلبات تنتظر ردًّا، وأقربها موعده الأحد.</p></div>
+<p class="pv-label">لوحة الروابط مفتوحة</p>
+<div class="ak-navpanel body-sm">
   <a href="#"><span class="label">المشاريع النشطة</span><span class="caption">الطلبات المفتوحة ومالكوها</span></a>
   <a href="#" data-ak-state="hover"><span class="label">التقارير</span><span class="caption">أسبوعية ومخصصة</span></a>
   <a href="#"><span class="label">الأرشيف</span><span class="caption">الطلبات المغلقة حسب السنة</span></a>
@@ -29,17 +49,37 @@
 </section>
 <section class="pv-panel" dir="ltr" lang="en" aria-label="English">
 <p class="pv-title overline">Top navigation</p>
+<a class="ak-skip-link ak-sr-only label" href="#topnav-en-main">Skip to content</a>
 <header class="ak-topnav body-md" data-ak-component="TopNav" data-ak-variant="desktop">
   <a class="ak-topnav__brand" href="#" title="Brand name">Brand name</a>
   <nav aria-label="Main"><ul class="ak-topnav__list">
     <li><a class="ak-topnav__link" href="#" aria-current="page">Home</a></li>
-    <li><button class="ak-topnav__link" aria-expanded="true" aria-controls="topnav-en-p">Projects<svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></li>
+    <li><button type="button" class="ak-topnav__link" popovertarget="topnav-en-p">Projects<svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
+      <div class="ak-navpanel body-sm" popover id="topnav-en-p">
+        <a href="#"><span class="label">Active projects</span><span class="caption">Open requests and their owners</span></a>
+        <a href="#"><span class="label">Reports</span><span class="caption">Weekly and custom</span></a>
+        <a href="#"><span class="label">Archive</span><span class="caption">Closed requests by year</span></a>
+        <a href="#"><span class="label">All projects</span><span class="caption">Compare status and due dates</span></a>
+      </div></li>
     <li><a class="ak-topnav__link" href="#" data-ak-state="hover">Help</a></li>
     <li><a class="ak-topnav__link" href="#">Contact us</a></li>
   </ul></nav>
-  <div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" lang="ar" hreflang="ar"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg><span>العربية</span></a><a class="ak-btn ak-topnav__keep" data-variant="primary" href="#">Start a request</a><button class="ak-iconbtn ak-topnav__menu" data-variant="ghost" aria-label="Menu" aria-expanded="false"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="menu" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg></button></div>
+  <div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" lang="ar" hreflang="ar"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg><span>العربية</span></a><a class="ak-btn ak-topnav__keep" data-variant="primary" href="#">Start a request</a><button type="button" class="ak-iconbtn ak-topnav__menu" data-variant="ghost" aria-label="Menu" popovertarget="topnav-en-m" commandfor="topnav-en-m" command="show-modal"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="menu" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg></button></div>
 </header>
-<div class="ak-navpanel body-sm" id="topnav-en-p">
+<dialog class="ak-drawer body-md" popover id="topnav-en-m" closedby="any" aria-label="Menu">
+  <div class="ak-drawer__header"><span class="ak-topnav__brand" title="Brand name">Brand name</span><button type="button" class="ak-iconbtn" data-variant="ghost" aria-label="Close menu" popovertarget="topnav-en-m" popovertargetaction="hide" commandfor="topnav-en-m" command="close" autofocus><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+  <nav class="ak-drawer__body" aria-label="Site menu"><ul class="ak-navlist">
+    <li><a class="ak-navitem" href="#" aria-current="page"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="home" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10.5h4.5V14h3v5.5H18V9"/></svg><span>Home</span></a></li>
+    <li><details><summary class="ak-navitem"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>Projects</span><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-down" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></summary>
+      <ul class="ak-navlist"><li><a class="ak-navitem" href="#"><span>Active projects</span></a></li><li><a class="ak-navitem" href="#"><span>Reports</span></a></li><li><a class="ak-navitem" href="#"><span>Archive</span></a></li></ul></details></li>
+    <li><a class="ak-navitem" href="#"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="help" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.5h.01"/></svg><span>Help</span></a></li>
+    <li><a class="ak-navitem" href="#"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="phone" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M11 17.5h2"/></svg><span>Contact us</span></a></li>
+  </ul></nav>
+  <div class="ak-drawer__footer"><a class="ak-btn" data-variant="primary" data-full href="#">Start a request</a><a class="ak-btn" data-variant="ghost" data-full href="#" lang="ar" hreflang="ar"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg><span>العربية</span></a></div>
+</dialog>
+<div class="body-md" id="topnav-en-main" tabindex="-1"><h2 class="heading-md">Your open requests</h2><p>Three requests wait for a reply; the nearest is due on Sunday.</p></div>
+<p class="pv-label">The panel, open</p>
+<div class="ak-navpanel body-sm">
   <a href="#"><span class="label">Active projects</span><span class="caption">Open requests and their owners</span></a>
   <a href="#" data-ak-state="hover"><span class="label">Reports</span><span class="caption">Weekly and custom</span></a>
   <a href="#"><span class="label">Archive</span><span class="caption">Closed requests by year</span></a>

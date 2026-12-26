@@ -15,6 +15,7 @@ Bottom navigation between 3–5 top-level destinations; icon and label always.
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
+| a.ak-tabbar__item[href] | Web | Destinations on the web are links, the current one with aria-current="page". |
 | expo-router Tabs | RN |  |
 | tabBarAccessibilityLabel | "Requests, 2 new" |  |
 

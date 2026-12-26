@@ -1,7 +1,3 @@
 [
- {"card":"LocaleReference","check":"rtl","rule":"rtl-panel-missing","finding":"the Arabic component instances hold no Arabic, or less than half: LocaleReference table \"Intl output for 14 March 2027, 8:00 PM U\" (Arabic: 0 of 175 letters): the card must show its Arabic RTL rendering","places":{"light@default@ltr":1},"task":"T2.4"},
- {"card":"Tabs","check":"keyboard","rule":"focus-low-contrast","finding":"نظرة عامة","places":{"light@default@ltr":[35],"dark@default@ltr":[35],"hc@default@ltr":[35],"hc-dark@default@ltr":[35],"forced-colors@default@ltr":[35],"light@default@rtl":[35]},"task":"T2.2"},
- {"card":"Tabs","check":"keyboard","rule":"focus-low-contrast","finding":"Overview","places":{"light@default@ltr":[33],"dark@default@ltr":[33],"hc@default@ltr":[33],"hc-dark@default@ltr":[33],"forced-colors@default@ltr":[33],"light@default@rtl":[33]},"task":"T2.2"},
- {"card":"TemplateAdminDetail","check":"keyboard","rule":"focus-low-contrast","finding":"نظرة عامة","places":{"light@default@ltr":[32],"dark@default@ltr":[32],"hc@default@ltr":[32],"hc-dark@default@ltr":[32],"forced-colors@default@ltr":[32],"light@default@rtl":[32]},"task":"T3.3"},
- {"card":"TemplateAdminDetail","check":"keyboard","rule":"focus-low-contrast","finding":"Overview","places":{"light@default@ltr":[30],"dark@default@ltr":[30],"hc@default@ltr":[30],"hc-dark@default@ltr":[30],"forced-colors@default@ltr":[30],"light@default@rtl":[30]},"task":"T3.3"}
+ {"card":"LocaleReference","check":"rtl","rule":"rtl-panel-missing","finding":"the Arabic component instances hold no Arabic, or less than half: LocaleReference table \"Intl output for 14 March 2027, 8:00 PM U\" (Arabic: 0 of 175 letters): the card must show its Arabic RTL rendering","places":{"light@default@ltr":1},"task":"T2.4"}
 ]

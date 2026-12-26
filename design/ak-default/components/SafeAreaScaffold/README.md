@@ -10,6 +10,7 @@ APP screen skeleton: safe areas for status bar and home indicator, header, scrol
 | --- | --- |
 | with tab bar | Top-level screens. |
 | without | Pushed detail screens. |
+| low screen (web, under 480 px high) | The whole screen scrolls, header and tab bar with it. |
 
 **Attributes**
 

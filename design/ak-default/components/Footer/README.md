@@ -8,13 +8,16 @@ Web page footer: link groups, contact, language and legal line.
 
 | Variant | Use when |
 | --- | --- |
-| default | Auto-fit columns; one column on phones. |
+| default | Brand with one sentence, link groups in auto-fit columns (one column on phones), legal line. |
+| legal line only | A landing or task page: .ak-footer__legal alone. |
 
 **Attributes**
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | `<footer>` | contentinfo |  |
+| .ak-footer__brand |  | Name and one sentence about the product. |
+| nav.ak-footer__cols aria-label |  | Names the link groups. |
 | h2 per group |  | Headings for screen-reader navigation. |
 
 **States**
@@ -30,4 +33,4 @@ Web page footer: link groups, contact, language and legal line.
 **Do:** Phone numbers as tel: links, LTR.  
 **Don't:** Hiding legal links in a menu.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-hairline`, `--color-bg-canvas`, `--color-bg-surface-sunken`, `--color-border-subtle`, `--color-text-primary`, `--color-text-secondary`, `--container-wide`, `--size-target-pointer`, `--size-underline-offset`, `--space-160`, `--space-inline-lg`, `--space-inline-md`, `--space-inset-lg`, `--space-inset-md`, `--space-inset-xl`, `--space-stack-lg`, `--space-stack-md`, `--space-stack-sm`, `--space-stack-xl`, `--space-stack-xs`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-hairline`, `--color-bg-canvas`, `--color-bg-surface-sunken`, `--color-border-subtle`, `--color-text-primary`, `--color-text-secondary`, `--container-prose`, `--container-wide`, `--size-target-pointer`, `--size-underline-offset`, `--space-160`, `--space-inline-lg`, `--space-inline-md`, `--space-inset-lg`, `--space-inset-md`, `--space-inset-xl`, `--space-stack-lg`, `--space-stack-md`, `--space-stack-sm`, `--space-stack-xl`, `--space-stack-xs`

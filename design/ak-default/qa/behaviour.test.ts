@@ -708,4 +708,117 @@ for (const lang of ['en', 'ar']) {
   const article = p.locator('.pv-panel[lang="en"] .ak-article'), heading = article.locator('.ak-prose h4').nth(2); await article.locator('.ak-toc a').nth(2).click(); await p.waitForTimeout(150); const at = await heading.evaluate((h: Element) => Math.round(h.getBoundingClientRect().top));
   check('T2.4', 'contents without script: a link brings its section to the top of the screen', at >= 0 && at < 200, { at }); await c.close(); }
 
+// ── T2.2: the sticky action bar. It stays at the lower edge of a phone screen, never covers the field or link that has the focus, lets go on a low screen (400% zoom)
+//    and while someone types on touch, and is a side column where there is room
+for (const dir of ['ltr', 'rtl']) {
+  const links = Array.from({ length: 30 }, (_, i) => `<p><a class="ak-link" data-standalone href="#" data-n="${i}">Term ${i}</a></p>`).join('');
+  const body = `<div class="ak-actionlayout"><div class="ak-actionlayout__grid"><div class="ak-actionlayout__main"><textarea id="note" aria-label="Note"></textarea>${links}</div>`
+    + '<div class="ak-actionbar" id="bar" role="group" aria-label="Amount and confirmation"><div class="ak-actionbar__info"><p class="ak-actionbar__label caption">To pay now</p><p class="ak-actionbar__value heading-sm">450.00</p></div>'
+    + '<div class="ak-actionbar__actions"><button type="button" class="ak-btn" data-variant="primary" id="go">Confirm visit</button></div></div></div></div>';
+  const open = async (width: number, height: number, touch = false) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce' }), p = await c.newPage();
+    await p.setContent(`<!doctype html><html lang="en" dir="${dir}" data-theme="light" data-ak-platform="web"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css('ak-default.css')}\nbody { margin: 0; }</style></head><body>${body}</body></html>`); return { c, p }; };
+  const bar = (p: any) => p.evaluate(() => { const b = document.getElementById('bar')!, r = b.getBoundingClientRect(); return { position: getComputedStyle(b).position, left: Math.round(r.left), top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width) }; });
+  { const { c, p } = await open(390, 700); const first = await bar(p); const covered: string[] = [];
+    for (let i = 0; i < 31; i++) { await p.keyboard.press('Tab'); const hit = await p.evaluate(() => { const a = document.activeElement!.getBoundingClientRect(), b = document.getElementById('bar')!.getBoundingClientRect();
+        return a.bottom > b.top + 0.5 && a.top < b.bottom - 0.5 ? (document.activeElement!.textContent || document.activeElement!.id) : ''; }); if (hit) covered.push(hit); }
+    check('T2.2', `${dir}, 390 px: the action bar stays at the lower edge of the screen`, first.position === 'sticky' && first.bottom === 700, first);
+    check('T2.2', `${dir}, 390 px: the bar covers no field or link that takes the focus`, !covered.length, covered.slice(0, 4)); await c.close(); }
+  { const { c, p } = await open(320, 256); const got = await bar(p); let reached = false;
+    for (let i = 0; i < 40 && !reached; i++) { await p.keyboard.press('Tab'); reached = await p.evaluate(() => document.activeElement?.id === 'go'); }
+    const shown = await p.evaluate(() => { const r = document.getElementById('go')!.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.left >= 0 && r.right <= innerWidth + 0.5; });
+    check('T2.2', `${dir}, 320 × 256: the bar stops sticking and its action is reached with the keyboard`, got.position === 'static' && got.top > 256 && reached && shown, { got, reached, shown }); await c.close(); }
+  { const { c, p } = await open(390, 700, true); await p.tap('#note'); const typing = await bar(p); await p.evaluate(() => (document.activeElement as HTMLElement).blur()); const after = await bar(p);
+    check('T2.2', `${dir}, touch: the bar lets go while a text field has the focus, and comes back`, typing.position === 'static' && after.position === 'sticky', { typing, after }); await c.close(); }
+  { const { c, p } = await open(1280, 800); await p.mouse.wheel(0, 500); await p.waitForTimeout(200); const got = await bar(p); const main = await p.evaluate(() => { const r = document.querySelector('.ak-actionlayout__main')!.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right) }; });
+    check('T2.2', `${dir}, 1280 px: the bar is a side column after the content and stays in view while the page scrolls`, got.width === 320 && (dir === 'rtl' ? got.left < main.left : got.left >= main.right) && got.top >= 0 && got.top < 40, { got, main }); await c.close(); } }
+
+// ── T2.2: the notification centre. Reading lowers the number on the bell and keeps the focus, the Unread filter needs no script, a new row is announced once,
+//    and at 400% zoom the panel is the whole screen with everything in reach
+for (const lang of ['en', 'ar']) {
+  const open = async (width: number, height: number) => { const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'NotificationCentre', 'preview.html')}`);
+    await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') }); return { p, root: p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="bell"]`) }; };
+  { const { p, root } = await open(1280, 800); const bell = root.locator('.ak-bell'), name = () => bell.getAttribute('aria-label'), said = () => root.locator('[data-ak-notices-live]').textContent();
+    const rows = () => root.locator('.ak-notice').evaluateAll((all: HTMLElement[]) => all.filter((r) => r.checkVisibility()).map((r) => r.dataset.id).join());
+    await p.evaluate(() => { (window as any).readIds = []; document.addEventListener('ak-notices-read', (e: any) => (window as any).readIds.push(...e.detail.ids)); });
+    await bell.click(); const box = await root.locator('.ak-notices').boundingBox(), at = await bell.boundingBox();
+    check('T2.2', `${lang}, 1280 px: the bell opens a panel beside it, on the screen`, !!box && !!at && box.width === 480 && box.y >= at.y + at.height && box.x >= 0 && box.x + box.width <= 1280, { box, at });
+    const before = await name(); await root.locator('[data-ak-notice-read]').first().click(); const one = await name();
+    const next = await p.evaluate(() => (document.activeElement as HTMLElement)?.closest('.ak-notice')?.getAttribute('data-id'));
+    check('T2.2', `${lang}: one marked as read lowers the number on the bell, and the focus moves to the next unread row`, before !== one && /2/.test(before!) && /1/.test(one!) && next === 'n3', { before, one, next });
+    await root.locator('input[value="unread"]').check(); const filtered = await rows();
+    check('T2.2', `${lang}: the Unread filter shows only unread rows`, filtered === 'n3', filtered);
+    await root.locator('[data-ak-notices-read]').click(); const none = await root.locator('.ak-notices__none').isVisible(), bare = await name(), badge = await root.locator('.ak-bell__count').isHidden(), words = await said(), ids = await p.evaluate(() => (window as any).readIds.join());
+    check('T2.2', `${lang}: all marked as read empties the filtered list, takes the number off the bell, says so and tells the product`, none && !/[0-9]/.test(bare!) && badge && !!words && ids === 'n1,n3' && (await rows()) === '', { none, bare, badge, words, ids });
+    await root.locator('input[value="all"]').check();
+    const add = (id: string) => root.evaluate((el: HTMLElement, id: string) => { const list = el.querySelector('.ak-notices__day ul')!, row = list.querySelector(`[data-id="${id}"]`) ?? Object.assign(list.querySelector('.ak-notice')!.cloneNode(true) as HTMLElement, {}); (row as HTMLElement).dataset.id = id; row.setAttribute('data-unread', ''); list.prepend(row); }, id);
+    await add('n9'); const first = await said(), counted = await name(); await root.evaluate((el: HTMLElement) => { el.querySelector('[data-ak-notices-live]')!.textContent = ''; }); await add('n9'); const again = await said();
+    check('T2.2', `${lang}: a new notification is counted and announced once, not again when its row is drawn again`, !!first && first !== words && /1/.test(counted!) && again === '', { first, counted, again });
+    await p.close(); }
+  { const { p, root } = await open(320, 256); await root.locator('.ak-bell').focus(); await p.keyboard.press('Enter');
+    const box = await root.locator('.ak-notices').boundingBox(); const reached = new Set<string>(), hidden: string[] = [];
+    for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); const got = await p.evaluate(() => { const a = document.activeElement as HTMLElement, panel = a.closest('.ak-notices'); if (!panel) return null; const r = a.getBoundingClientRect();
+        return { key: a.getAttribute('aria-label') ?? a.getAttribute('value') ?? a.textContent!.trim(), seen: r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.left >= -0.5 && r.right <= innerWidth + 0.5 }; });
+      if (!got) break; reached.add(got.key); if (!got.seen) hidden.push(got.key); }
+    const left = await p.evaluate(() => !document.querySelector('.ak-notices:popover-open'));
+    check('T2.2', `${lang}, 320 × 256: tabbing past the last control closes the panel, so the focus is never behind it`, left);
+    await root.locator('.ak-bell').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Tab');
+    await p.keyboard.press('Escape'); const back = await p.evaluate(() => (document.activeElement as HTMLElement).classList.contains('ak-bell') && !document.querySelector('.ak-notices:popover-open'));
+    check('T2.2', `${lang}, 320 × 256: the panel is the whole screen, the keyboard reaches every control in view, and Escape returns to the bell`, !!box && box.width === 320 && box.height === 256 && reached.size >= 9 && !hidden.length && back, { box, reached: [...reached], hidden, back }); await p.close(); } }
+
+// ── T2.2: the web header as a page uses it. The menu button is there below the desktop width, the panel and the phone menu work from the markup alone
+//    (also in a browser without invoker commands), the skip link is the first stop, and at 400% zoom every entry of the menu is reached by keyboard and touch
+{ const open = async (card: string, width: number, height: number, touch = false, older = false) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: touch, reducedMotion: 'reduce' }), p = await c.newPage();
+    await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    if (older) await p.evaluate(() => { for (const b of document.querySelectorAll('[commandfor]')) { b.removeAttribute('commandfor'); b.removeAttribute('command'); } }); return { c, p }; };
+  const focused = (p: any) => p.evaluate(() => { const a = document.activeElement as HTMLElement, r = a.getBoundingClientRect(), inside = a.closest('dialog, [popover]');
+    return { name: a.getAttribute('aria-label') ?? a.textContent!.trim(), inside: inside?.matches('.ak-drawer') ? 'drawer' : inside?.matches('.ak-navpanel') ? 'panel' : '', seen: r.width > 1 && r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.left >= -0.5 && r.right <= innerWidth + 0.5 }; });
+  { const { c, p } = await open('TopNav', 1280, 800); await p.keyboard.press('Tab'); const skip = await focused(p); await p.keyboard.press('Enter');
+    const landed = await p.evaluate(() => document.activeElement?.id);
+    check('T2.2', 'the skip link is the first stop, shows when it has the focus and moves the focus to the content', skip.seen && landed === 'topnav-ar-main', { skip, landed }); await c.close(); }
+  for (const lang of ['en', 'ar']) {
+    const panel = `.pv-panel[lang="${lang}"]`;
+    for (const width of [320, 390, 1023]) { const { c, p } = await open('TopNav', width, 800); const shown = await p.locator(`${panel} .ak-topnav__menu`).isVisible(), links = await p.locator(`${panel} .ak-topnav__list`).isVisible();
+      check('T2.2', `${lang}, ${width} px: the header has its menu button and no row of links`, shown && !links, { shown, links }); await c.close(); }
+    { const { c, p } = await open('TopNav', 1280, 800); const button = p.locator(`${panel} .ak-topnav__link[popovertarget]`), box = p.locator(`${panel} .ak-navpanel[popover]`); const closed = await box.isHidden();
+      await button.focus(); await p.keyboard.press('Enter'); const at = await box.boundingBox(), from = await button.boundingBox(); await p.keyboard.press('Tab'); const first = await focused(p); await p.keyboard.press('Escape');
+      const back = await button.evaluate((b: Element) => b === document.activeElement), gone = await box.isHidden();
+      check('T2.2', `${lang}, 1280 px: a panel of links opens below its button with the keyboard, Escape closes it and returns to the button`, closed && !!at && at.y >= from!.y + from!.height && at.x >= 0 && at.x + at.width <= 1280 && first.inside === 'panel' && back && gone, { closed, at, from, first, back, gone }); await c.close(); }
+    for (const older of [false, true]) { const name = older ? 'without invoker commands' : 'with invoker commands';
+      const { c, p } = await open('TopNav', 320, 256, true, older); const menu = p.locator(`${panel} .ak-topnav__menu`), drawer = p.locator(`${panel} .ak-drawer`);
+      await menu.tap(); const up = await drawer.evaluate((d: HTMLElement) => ({ shown: d.checkVisibility(), modal: d.matches(':modal') }));
+      await p.locator(`${panel} .ak-drawer summary`).tap(); const reached: string[] = [], unseen: string[] = []; await drawer.locator('.ak-drawer__header button').focus();
+      for (let i = 0; i < 12; i++) { if (i) await p.keyboard.press('Tab'); const got = await focused(p); if (got.inside !== 'drawer' || reached.includes(got.name)) continue; reached.push(got.name); if (!got.seen) unseen.push(got.name); }
+      const cta = drawer.locator('.ak-drawer__footer .ak-btn').first(); await cta.scrollIntoViewIfNeeded(); const last = await cta.boundingBox();
+      check('T2.2', `${lang}, 320 × 256, ${name}: touch opens the menu${older ? '' : ' as a modal dialog'}, and keyboard and touch reach every entry`, up.shown && up.modal === !older && reached.length >= 10 && !unseen.length && !!last && last.y >= 0 && last.y + last.height <= 256, { up, reached, unseen, last });
+      const squeezed = await drawer.locator('.ak-drawer__body').evaluate((b: HTMLElement) => b.scrollHeight - b.clientHeight);
+      check('T2.2', `${lang}, 320 × 256, ${name}: the list of the menu is not squeezed into its own scroll area between the head and the foot`, squeezed <= 1, squeezed);
+      await drawer.locator('.ak-drawer__header button').tap(); const tapped = await drawer.isHidden(); await menu.focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Escape');
+      const back = await menu.evaluate((b: Element) => b === document.activeElement);
+      check('T2.2', `${lang}, 320 × 256, ${name}: the close button and Escape close the menu, and the focus returns to the menu button`, tapped && (await drawer.isHidden()) && back, { tapped, back }); await c.close(); } } }
+
+// ── T2.2: the phone parts on the web. The floating button stays above a tab bar that a home indicator made taller, a low screen scrolls as one, and tabs can be links
+{ const items = Array.from({ length: 12 }, (_, i) => `<p><a href="#" class="ak-link" data-standalone>Item ${i}</a></p>`).join('');
+  const screen = `<div id="frame" style="block-size: 100vh; display: grid; grid-template-rows: minmax(0, 1fr)"><div class="ak-scaffold" id="s"><header class="ak-apphead"><h1 class="ak-apphead__title heading-lg">Members</h1></header><main class="ak-scaffold__body" id="b">${items}</main>`
+    + '<div class="ak-fabdock"><button type="button" class="ak-fab" id="fab">Add member</button></div><nav class="ak-tabbar" id="bar" aria-label="Sections"><a class="ak-tabbar__item" href="#" aria-current="page">Home</a><a class="ak-tabbar__item" href="#">Account</a></nav></div></div>';
+  { const p = await page('ak-default.css', screen, 'data-theme="light"', {}, 390); const s = await p.context().newCDPSession(p); await s.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
+    const got = await p.evaluate(() => ({ bar: Math.round(document.getElementById('bar')!.getBoundingClientRect().height), top: Math.round(document.getElementById('bar')!.getBoundingClientRect().top), fab: Math.round(document.getElementById('fab')!.getBoundingClientRect().bottom) }));
+    check('T2.2', 'with a home indicator the floating button stays above the tab bar', got.bar >= 98 && got.fab <= got.top, got); await p.close(); }
+  { const p = await page('ak-default.css', screen, 'data-theme="light"', {}, 320); await p.setViewportSize({ width: 320, height: 256 });
+    const got = await p.evaluate(() => { const b = document.getElementById('b')!, s = document.getElementById('s')!; return { nested: b.scrollHeight - b.clientHeight, whole: s.scrollHeight > s.clientHeight }; });
+    check('T2.2', '320 × 256: the app screen scrolls as one, the content is not left a slit between header and tab bar', got.nested <= 1 && got.whole, got); await p.close(); }
+  for (const lang of ['en', 'ar']) { const p = await browser.newPage({ viewport: { width: 390, height: 800 } }); await p.goto(`file://${join(DS, 'components', 'TabBar', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    const got = await p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="links"] a`).evaluateAll((all: HTMLElement[]) => all.map((a) => ({ line: getComputedStyle(a).textDecorationLine, high: a.getBoundingClientRect().height, current: a.getAttribute('aria-current') })));
+    check('T2.2', `${lang}: tabs that are links look like tabs, are at least 44 px high and name the current page`, got.length === 3 && got.every((a: any) => a.line === 'none' && a.high >= 44) && got.filter((a: any) => a.current === 'page').length === 1, got); await p.close(); } }
+
+// ── T2.2: the stepper on a phone and on paper. Only the current step shows its name on a phone, but all names are still read out, and a printed page names every step
+{ const list = '<ol class="ak-steps" aria-label="Steps">' + [['complete', 'Details'], ['', 'Review'], ['upcoming', 'Confirmation']].map(([state, name]) =>
+    `<li class="ak-step"${state ? ` data-state="${state}"` : ' aria-current="step"'}><span class="ak-step__label"><span>${name}</span></span><span class="ak-step__meta">${name} state</span></li>`).join('') + '</ol>';
+  const seen = (all: HTMLElement[]) => all.map((e) => e.getBoundingClientRect().width > 4 && getComputedStyle(e).display !== 'none');
+  { const p = await page('ak-default.css', list, 'data-theme="light"', {}, 390);
+    const read = await p.locator('ol').ariaSnapshot(), shown = await p.locator('.ak-step__label > span').evaluateAll(seen);
+    check('T2.2', 'on a phone the stepper shows the current name only and reads out all of them', shown.join() === 'false,true,false' && ['Details', 'Review', 'Confirmation', 'Details state', 'Confirmation state'].every((t) => read.includes(t)), { shown, read }); await p.close(); }
+  { const p = await page('ak-default.css', list, 'data-theme="light"', {}, 700); await p.emulateMedia({ media: 'print' });
+    const shown = await p.locator('.ak-step__label > span, .ak-step__meta').evaluateAll(seen);
+    check('T2.2', 'on paper every step is named', shown.length === 6 && shown.every(Boolean), shown); await p.close(); } }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
