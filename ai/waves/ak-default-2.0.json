@@ -726,7 +726,7 @@
       "effort": "M",
       "check": "Related checks",
       "done": "Shipped, or on your list",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "S1",
@@ -805,7 +805,7 @@
       "effort": "M",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once; at most 12 project skills visible",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.1",
