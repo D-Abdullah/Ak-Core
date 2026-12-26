@@ -6,4 +6,5 @@ export const ROWS: Inv[] = [
   I('TemplateOnboarding', 7, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
   I('TemplateSettings', 7, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
   I('TemplateProfile', 7, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
+  I('TemplateNotifications', 7, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
 ];

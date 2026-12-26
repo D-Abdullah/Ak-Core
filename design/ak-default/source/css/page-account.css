@@ -47,8 +47,11 @@
 .ak-acc__columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: var(--space-stack-xl) var(--space-inline-xl); }
 .ak-acc__block { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-stack-md); }
 .ak-acc__block > :is(.ak-list, .ak-dl, .ak-form) { justify-self: stretch; }
+/* notifications: the list keeps a reading width */
+.ak-acc__feed { max-inline-size: var(--size-dialog-lg); }
+
 @media (max-width: {bp-lg-down}) {
-  .ak-acc__group, .ak-acc__columns { grid-template-columns: minmax(0, 1fr); }
+  .ak-acc__group,.ak-acc__columns { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: {bp-md-down}) {
   .ak-acc__page { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); padding: var(--space-24) var(--space-inset-md) var(--space-32); }
