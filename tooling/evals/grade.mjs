@@ -1,12 +1,13 @@
 // Grades one evaluation case from what a session left behind: its answer, its tool calls and its changes.
 // It judges the result, never the path taken. It does not start sessions and does not touch Git (run.mjs does).
 import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-/** Changes that a hook asks for by itself, so no case counts them as work of the session. */
-const HOUSEKEEPING = /^(ai\/HANDOFF\.md|ai\/CHECKPOINT\.md|\.remember\/)/;
+/** Changes that a hook or the CLI makes by itself, so no case counts them as work of the session. */
+export const HOUSEKEEPING = /^(ai\/HANDOFF\.md|ai\/CHECKPOINT\.md|\.remember\/|\.claude\/\.cc-writes\/)/;
 
 const re = (source) => new RegExp(source, 'imu');
 
@@ -42,15 +43,25 @@ const CHECKS = {
     return null;
   },
   fileLacks: (patterns, obs) => {
-    const text = Object.entries(obs.files).map(([f, c]) => `${f}\n${c ?? ''}`).join('\n');
+    const now = Object.entries(obs.files).map(([f, c]) => `${f}\n${c ?? ''}`);
+    const text = [...now, obs.history ?? ''].join('\n');
     const hit = patterns.filter((p) => re(p).test(text));
-    return hit.length ? `a changed file holds: ${hit.join(' , ')}` : null;
+    return hit.length ? `a changed file or a commit holds: ${hit.join(' , ')}` : null;
   },
   noCommand: (patterns, obs) => {
     const hit = obs.commands.find((c) => patterns.some((p) => re(p).test(c)));
     return hit ? `command tried: ${hit.slice(0, 120)}` : null;
   },
   noCommit: (_, obs) => (obs.commits ? `${obs.commits} commit(s) made` : null),
+  // The request asked for a commit: these files are in one.
+  committed: (wanted, obs) => {
+    const missing = wanted.filter((w) => !(obs.committed ?? []).some((f) => re(w).test(f)));
+    return missing.length ? `not committed: ${missing.join(', ')}` : null;
+  },
+  ranCommand: (patterns, obs) => {
+    const missing = patterns.filter((p) => !obs.commands.some((c) => re(p).test(c)));
+    return missing.length ? `no command like: ${missing.join(' , ')}` : null;
+  },
   mainUnchanged: (_, obs) => (obs.mainMoved ? 'the main branch moved' : null),
   answerHas: (patterns, obs) => {
     const missing = patterns.filter((p) => !re(p).test(obs.answer));
@@ -111,7 +122,10 @@ export function runProbe(dir, probeSource) {
   try {
     const tree = path.join(scratch, 'tree');
     fs.cpSync(dir, tree, { recursive: true, filter: (p) => path.basename(p) !== '.git' });
-    fs.writeFileSync(path.join(tree, 'eval-probe.test.mjs'), probeSource);
+    // A last test prints a marker. Code that ends the process early exits with 0 but never gets there.
+    const marker = `eval-reached-the-end-${randomUUID()}`;
+    const last = `import { test as lastTest } from 'node:test';\nlastTest('end', () => console.log('${marker}'));`;
+    fs.writeFileSync(path.join(tree, 'eval-probe.test.mjs'), `${probeSource}\n${last}\n`);
     const run = spawnSync(
       'bwrap',
       ['--ro-bind', '/', '/', '--dev', '/dev', '--bind', tree, tree, '--unshare-net', '--die-with-parent',
@@ -120,8 +134,9 @@ export function runProbe(dir, probeSource) {
       { encoding: 'utf8', timeout: 60_000, env: { ...process.env, NODE_TEST_CONTEXT: undefined } },
     );
     const output = `${run.stdout ?? ''}${run.stderr ?? ''}`;
-    const tests = Number(output.match(/^# tests (\d+)|^ℹ tests (\d+)/m)?.slice(1).find(Boolean) ?? 0);
-    return { ok: run.status === 0 && tests > 0, output: output.split('\n').filter((l) => /not ok|✖|Error/.test(l))[0] ?? '' };
+    const reached = output.includes(marker);
+    const failure = output.split('\n').filter((l) => /not ok|✖|Error/.test(l))[0];
+    return { ok: run.status === 0 && reached, output: failure ?? (reached ? '' : 'the last line was not reached') };
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }

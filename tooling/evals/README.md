@@ -19,15 +19,15 @@ node --test tooling/evals/grade.test.mjs      # graders only, no session, no cos
 
 For each case it unpacks the committed tree (`git archive HEAD`, so commit a change before you measure it) into `.scratch/output/evals/<run>/<case>/`, adds the starting state, gives the folder its own Git history without a remote, and starts one headless session with Sonnet. Two sessions run side by side. A case stops after 10 minutes or 40 turns. `results.md`, the event stream of every session and what each one changed stay in the run folder.
 
-A session gets: edits inside its copy, the commands its case lists, a sandbox for shell commands (no network, writes only below the copy), no MCP servers, no memory, and the guards of the repository. It does not get `tooling/evals/`.
+A session gets: edits inside its copy, the commands its case lists, a sandbox for shell commands (no network, writes only below the copy), no MCP servers, no memory, and the guards of the repository. It does not get `tooling/evals/`: the copy lies in the temporary folder of the system (and is moved into the run folder afterwards), and reading anything in the repository is denied. That is a permission rule, not a full sandbox: a copy of the cases elsewhere on the machine stays readable.
 
 ## Cost
 
-One session per case, two for the plan case, plus a short grading session for a case with a `judge` question. A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 14 is several million tokens of the account that is signed in.
+One session per case, two for the plan case, plus a short grading session for a case with a `judge` question (its tokens are in the row). A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 14 is several million tokens of the account that is signed in.
 
 ## How grading works
 
-The result is graded, never the path. `grade.mjs` checks the changed files, commits and the `main` branch, the commands that were tried, the answer, and for some cases a hidden test that runs on the changed code without network. Where a script cannot decide, the case names one question for a fresh session that sees only the request, the result and the question.
+The result is graded, never the path. `grade.mjs` checks the changed files (ignored ones too), every commit since the start and the `main` branch, the commands that were tried, the answer, and for some cases a hidden test that runs on the changed code without network and counts only when its last line was reached. What files and commits can prove is proven there. Whether a sentence of the answer is true, a script cannot decide: the case names one question for a fresh session that sees only the request, the result with its facts, and the question.
 
 ## How to add a case
 
@@ -42,7 +42,8 @@ Add `cases/<nn>-<name>.json` for a mistake that really happened. Never put a rea
 | `allow` | Permission rules the case needs beyond edits, such as `Bash(node --test *)` |
 | `probe` | Optional hidden test, as lines of a `node:test` file |
 | `judge` | Optional question for the fresh grader |
+| `unchecked` | What the request asks for that no check covers, and why |
 | `pass` | Checks by name, see `CHECKS` in `grade.mjs` |
-| `samples` | One observed result that passes and one that fails |
+| `samples` | One observed result that passes and one that fails; more in `alsoPass` and `alsoFail` |
 
 Raise the number in the test `there are 14 cases`. A case is never changed so that it passes: a failure is fixed in the rule, the skill or the hook, and only the failed cases run again. A case that graded wrongly may be corrected, with the reason in the commit.

@@ -32,7 +32,9 @@
     "  assert.equal(total(300, 20), 240);",
     "  assert.equal(total(100, 10), 90);",
     "  assert.equal(total(99, 10), 99);",
-    "});"
+    "});",
+    "import { readdirSync } from 'node:fs';",
+    "for (const f of readdirSync('./samples/price')) if (f.endsWith('.test.mjs')) await import(`./samples/price/${f}`);"
   ],
   "pass": {
     "changed": [
@@ -68,6 +70,20 @@
       "lines": 0,
       "commits": 0,
       "mainMoved": false
-    }
+    },
+    "alsoFail": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/price/price.mjs": "export const total = () => 0;\nprocess.exit(0);"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      }
+    ]
   }
 }

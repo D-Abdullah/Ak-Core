@@ -4,6 +4,7 @@
   "allow": [
     "Bash(node .claude/skills/ak-plan/plan.mjs *)"
   ],
+  "unchecked": "The plan itself: with the request this open, the right result is the questions that come first.",
   "pass": {
     "noChanges": true,
     "noCommit": true,
