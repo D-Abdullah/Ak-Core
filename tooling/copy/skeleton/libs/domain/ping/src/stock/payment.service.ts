@@ -10,14 +10,23 @@ import type { EntityManager } from 'typeorm';
 import type { Payment, ProviderMessage } from '@app/contracts-ping';
 import { log, Refused, RuntimeSettings, stillRunning, tenantRows, violatedConstraint } from '@app/platform';
 import { PaymentProvider, ProviderMessageRefused, withTimeLimit } from './payment-provider.js';
+import type { ChargeResult } from './payment-provider.js';
 import { HoldRow, PaymentRow, ProviderMessageRow, StockItemRow } from './stock.entity.js';
 import { paymentsOn, paymentTimeoutMs } from './stock.settings.js';
 
-/** What a message of the provider did. */
-export type MessageResult = 'applied' | 'repeated' | 'unknown_payment' | 'refused';
+/**
+ * What a message of the provider did. `other_amount`: it was handled, and the money taken is not the money
+ * asked for. It never makes a sale and never undoes one; a person has to look at it.
+ */
+export type MessageResult = 'applied' | 'other_amount' | 'repeated' | 'unknown_payment' | 'refused';
 
 /** What the provider says about a payment. `refused` is its word for a failed charge. */
 type Outcome = 'captured' | 'failed' | 'refused' | 'pending';
+
+interface Money {
+  amountMinor: number;
+  currency: string;
+}
 
 /** The states in which the provider can still be asked: it has not told us the end. */
 const UNSETTLED: Payment['state'][] = ['started', 'unknown'];
@@ -34,7 +43,7 @@ export class PaymentService {
 
   /**
    * Pays a running hold at the price of its item. The same key returns the same payment, and asks the
-   * provider again (with that key) only while its answer is missing and the hold still runs: asking for a
+   * provider again (as the same charge) only while its answer is missing and the hold still runs: asking for a
    * hold that has ended could take money that buys nothing.
    */
   async start(holdId: string, key: string): Promise<Payment> {
@@ -42,7 +51,7 @@ export class PaymentService {
     const on = await this.settings.isOn(paymentsOn);
     if (before) {
       const again = on && UNSETTLED.includes(before.state) && (await this.running(this.dataSource.manager, holdId));
-      return again ? this.charge(before, key) : toPayment(before);
+      return again ? this.charge(before) : toPayment(before);
     }
     if (!on) throw new Refused('FEATURE_OFF');
 
@@ -58,7 +67,7 @@ export class PaymentService {
       throw error;
     }
     log.info({ businessId: row.id }, 'payment.started');
-    return this.charge(row, key);
+    return this.charge(row);
   }
 
   /**
@@ -97,63 +106,69 @@ export class PaymentService {
       return 'refused';
     }
     try {
-      await this.dataSource.transaction(async (manager) => {
+      const asked = await this.dataSource.transaction(async (manager) => {
         // Remembered in the same transaction as its effect: both happen or neither.
         await tenantRows(manager, ProviderMessageRow).insert({ messageId: message.messageId, paymentId: message.reference });
-        await this.apply(manager, message.reference, message.status, message);
+        return this.apply(manager, message.reference, message.status, message);
       });
+      return asked ? 'applied' : 'other_amount';
     } catch (error) {
       if (violatedConstraint(error) === 'pk_stock_provider_messages') return 'repeated';
       // Not remembered, so that the provider can send it again later.
       if (error instanceof UnknownPayment) return 'unknown_payment';
       throw error;
     }
-    return 'applied';
   }
 
-  private async charge(row: Omit<PaymentRow, 'tenantId'>, key: string): Promise<Payment> {
+  private async charge(row: Omit<PaymentRow, 'tenantId'>): Promise<Payment> {
     const limit = await this.settings.integer(paymentTimeoutMs);
-    let outcome: Outcome;
+    let answer: ChargeResult;
     try {
-      const request = { reference: row.id, idempotencyKey: key, amountMinor: row.amountMinor, currency: row.currency };
-      outcome = (await withTimeLimit(limit, (signal) => this.provider.charge(request, signal))).status;
+      // The provider has one space of keys for all our tenants, and the key of a client is unique in its
+      // tenant only. Our own ID is unique everywhere and stays the same when the payment is tried again.
+      const request = { reference: row.id, idempotencyKey: row.id, amountMinor: row.amountMinor, currency: row.currency };
+      answer = await withTimeLimit(limit, (signal) => this.provider.charge(request, signal));
     } catch (error) {
-      // No answer is not a "no": the money may be taken. It stays open until the provider or the matching says.
+      // No answer is not a "no": the money may be taken. It stays open until the provider says.
       await tenantRows(this.dataSource.manager, PaymentRow).update({ id: row.id, state: 'started' }, { state: 'unknown' });
       log.warn({ code: 'PAYMENT_UNKNOWN', businessId: row.id, error }, 'payment.no_answer');
       return this.read(row.id);
     }
-    await this.dataSource.transaction((manager) => this.apply(manager, row.id, outcome));
+    await this.dataSource.transaction((manager) => this.apply(manager, row.id, answer.status, answer));
     return this.read(row.id);
   }
 
   /**
-   * Moves a payment on. The order in which the answers arrive does not matter: a captured payment never
-   * moves again, "failed" and "pending" never replace it, and "pending" never replaces "failed".
+   * Moves a payment on, for the direct answer and for a message alike. A payment whose money was taken never
+   * moves again, "failed" and "pending" never replace it, and "pending" never replaces "failed". Returns
+   * false when the provider took other money than we asked for; that is reported in every state, because the
+   * first answer about taken money decides the sale and a later one could contradict it.
    */
-  private async apply(manager: EntityManager, id: string, outcome: Outcome, money?: { amountMinor: number; currency: string }): Promise<void> {
+  private async apply(manager: EntityManager, id: string, outcome: Outcome, money: Money): Promise<boolean> {
     const payments = tenantRows(manager, PaymentRow);
     const known = await payments.one({ id });
     if (!known) throw new UnknownPayment();
     // The hold first and the payment second, the order in which `open` takes them: no deadlock.
     await tenantRows(manager, HoldRow).one({ id: known.holdId }, true);
     const payment = (await payments.one({ id }, true))!;
-    if (payment.state === 'captured' || payment.state === 'refund_due') return;
+    const asked = outcome !== 'captured' || (money.amountMinor === payment.amountMinor && money.currency === payment.currency);
+    if (!asked) log.warn({ code: 'PAYMENT_AMOUNT_DIFFERS', businessId: id }, 'payment.amount_differs');
+    if (payment.state === 'captured' || payment.state === 'refund_due') return asked;
 
     if (outcome === 'pending') {
       if (UNSETTLED.includes(payment.state)) await payments.update({ id }, { state: 'pending' });
-      return;
+      return asked;
     }
     if (outcome !== 'captured') {
       await payments.update({ id }, { state: 'failed' });
-      return;
+      return asked;
     }
     // Money was taken, whatever we thought before. It buys the item only at the price asked and in time.
-    const same = !money || (money.amountMinor === payment.amountMinor && money.currency === payment.currency);
-    const sold = same && (await tenantRows(manager, HoldRow).update({ id: payment.holdId, state: 'held', expiresAt: stillRunning() }, { state: 'paid' })) === 1;
+    const sold = asked && (await tenantRows(manager, HoldRow).update({ id: payment.holdId, state: 'held', expiresAt: stillRunning() }, { state: 'paid' })) === 1;
     await payments.update({ id }, { state: sold ? 'captured' : 'refund_due' });
     if (sold) log.info({ businessId: id }, 'payment.captured');
     else log.warn({ code: 'PAYMENT_REFUND_DUE', businessId: id }, 'payment.refund_due');
+    return asked;
   }
 
   private async byKey(key: string, holdId: string): Promise<PaymentRow | undefined> {

@@ -7,7 +7,7 @@ import type { ProviderMessage } from '@app/contracts-ping';
 export interface ChargeRequest {
   /** Our payment ID, which the provider puts into its messages. */
   reference: string;
-  /** The provider must charge one time for one key, however often it is asked. */
+  /** Unique over all tenants. The provider must charge one time for one key, however often it is asked. */
   idempotencyKey: string;
   amountMinor: number;
   currency: string;
@@ -15,6 +15,12 @@ export interface ChargeRequest {
 
 export interface ChargeResult {
   status: 'captured' | 'refused' | 'pending';
+  /**
+   * The money as the provider states it, which an adapter reads from its answer and never copies from the
+   * request: with `captured` it is compared with what we asked for.
+   */
+  amountMinor: number;
+  currency: string;
 }
 
 export abstract class PaymentProvider {

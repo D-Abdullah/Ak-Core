@@ -2,8 +2,11 @@
  * Payment steps with a provider that is slow, down, late, out of order or repeats itself. Nothing changes
  * twice, and money that comes too late is marked to go back.
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { randomUUIDv7 } from 'node:crypto';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Payment } from '@app/contracts-ping';
+import { newTraceId, tenantIdSchema } from '@app/contracts-platform';
+import { log, runInContext } from '@app/platform';
 import { paymentTimeoutMs, paymentsOn } from './stock.settings.js';
 import { asTenant, newKey, startStockSystem } from './stock.testkit.js';
 import type { StockSystem } from './stock.testkit.js';
@@ -37,7 +40,11 @@ const stored = async (id: string) =>
   ((await system.dataSource.query('SELECT state FROM stock_payments WHERE id = $1', [id])) as { state: string }[])[0]?.state;
 const holdState = async (id: string) =>
   ((await system.dataSource.query('SELECT state FROM stock_holds WHERE id = $1', [id])) as { state: string }[])[0]?.state;
-const charges = (key: string) => (system.provider.ledger.has(key) ? 1 : 0);
+/** How often the provider took money for one of our payments, whatever key it was asked with. */
+const charges = (id: string) => [...system.provider.ledger.values()].filter((entry) => entry.reference === id && entry.status === 'captured').length;
+
+/** The warning about a provider that took other money than it was asked for. */
+const differs = (id: string) => [{ code: 'PAYMENT_AMOUNT_DIFFERS', businessId: id }, 'payment.amount_differs'];
 
 describe('a payment', () => {
   it('takes the price of the item once, however often its key is sent', async () => {
@@ -94,6 +101,30 @@ describe('a payment', () => {
     }
   });
 
+  it('is charged for each tenant, also when two of them send the same key', async () => {
+    const key = newKey();
+    const paid: Payment[] = [];
+    for (let tenant = 0; tenant < 2; tenant += 1) {
+      const buy = async () => {
+        const item = await system.stock.createItem({ quantity: 1, priceMinor: 2500, currency: 'EGP' });
+        return system.payments.start((await system.stock.hold(item.id, key)).id, key);
+      };
+      paid.push(await runInContext({ tenantId: tenantIdSchema.parse(randomUUIDv7()), traceId: newTraceId() }, buy));
+    }
+    expect(paid.map((payment) => [payment.state, charges(payment.id)])).toEqual([
+      ['captured', 1],
+      ['captured', 1],
+    ]);
+  });
+
+  it('sells nothing when the provider answers at once that it took another amount', async () => {
+    const { hold } = await held();
+    system.provider.behaviour = 'other_amount';
+    const payment = await pay(hold.id);
+    expect(payment).toMatchObject({ state: 'refund_due', amountMinor: 2500 });
+    expect(await holdState(hold.id)).toBe('held');
+  });
+
   it('asks the provider no more once the hold has ended', async () => {
     const { hold } = await held();
     const key = newKey();
@@ -102,7 +133,7 @@ describe('a payment', () => {
     system.provider.behaviour = 'succeed';
     await system.expire(hold.id);
     expect(await pay(hold.id, key)).toEqual(open);
-    expect(charges(key)).toBe(0);
+    expect(charges(open.id)).toBe(0);
   });
 
   it('can be tried again with a new key after a refusal', async () => {
@@ -125,7 +156,7 @@ describe('a payment', () => {
     await expect(pay(hold.id)).rejects.toMatchObject({ code: 'PAYMENT_IN_PROGRESS' });
     system.provider.behaviour = 'succeed';
     expect(await pay(hold.id, key)).toMatchObject({ id: first.id, state: 'captured' });
-    expect(charges(key)).toBe(1);
+    expect(charges(first.id)).toBe(1);
   });
 
   it('starts nothing while payments are off, and still shows what was started', async () => {
@@ -207,8 +238,51 @@ describe('a provider message', () => {
 
   it('with another amount buys nothing', async () => {
     const { hold, payment } = await open();
-    await deliver(said(payment, 'captured', undefined, payment.amountMinor - 1));
+    expect(await deliver(said(payment, 'captured', undefined, payment.amountMinor - 1))).toBe('other_amount');
     expect([await stored(payment.id), await holdState(hold.id)]).toEqual(['refund_due', 'held']);
+  });
+
+  it.each([
+    { amountMinor: 2499, currency: 'EGP' },
+    { amountMinor: 2500, currency: 'USD' },
+  ])('that names $amountMinor $currency for an item paid with 2500 EGP is reported, and the sale stays', async (money) => {
+    const { hold } = await held();
+    const payment = await pay(hold.id);
+    expect(payment.state).toBe('captured');
+    const warned = vi.spyOn(log, 'warn');
+    try {
+      // The same money again is no news.
+      expect(await deliver(said(payment, 'captured'))).toBe('applied');
+      expect(warned).not.toHaveBeenCalled();
+      const message = system.provider.message(payment.id, 'captured', money);
+      expect(await deliver(message)).toBe('other_amount');
+      expect(warned.mock.calls).toEqual([differs(payment.id)]);
+      expect(await deliver(message)).toBe('repeated');
+      expect([await stored(payment.id), await holdState(hold.id)]).toEqual(['captured', 'paid']);
+    } finally {
+      warned.mockRestore();
+    }
+  });
+
+  it('that overtakes a direct answer with another amount does not hide it', async () => {
+    const { hold } = await held();
+    const warned = vi.spyOn(log, 'warn');
+    const answer = system.provider.charge.bind(system.provider);
+    // The message is handled while the call to the provider still waits.
+    const overtaken = vi.spyOn(system.provider, 'charge').mockImplementation(async (request, signal) => {
+      const result = await answer(request, signal);
+      await deliver(system.provider.message(request.reference, 'captured', { amountMinor: 2500, currency: 'EGP' }));
+      return result;
+    });
+    try {
+      system.provider.behaviour = 'other_amount';
+      const payment = await pay(hold.id);
+      expect(payment.state).toBe('captured');
+      expect(warned.mock.calls).toEqual([differs(payment.id)]);
+    } finally {
+      overtaken.mockRestore();
+      warned.mockRestore();
+    }
   });
 
   it('with a wrong signature or a changed body is refused', async () => {

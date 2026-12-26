@@ -136,6 +136,14 @@ describe('a hold', () => {
     expect((await asTenant(() => system.stock.item(id))).remaining).toBe(1);
   });
 
+  it('that has ended says so when its key is sent again', async () => {
+    const { id } = await newItem(1);
+    const key = newKey();
+    const hold = await asTenant(() => system.stock.hold(id, key));
+    await system.expire(hold.id);
+    expect(await asTenant(() => system.stock.hold(id, key))).toMatchObject({ id: hold.id, state: 'expired' });
+  });
+
   it('answers over HTTP with codes, and needs a key and whole numbers', async () => {
     const created = await system.post('stock/items', { quantity: 1, priceMinor: 100, currency: 'EGP' });
     const { id } = (await created.json()) as { id: string };

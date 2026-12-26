@@ -1,7 +1,7 @@
 /**
  * A payment provider that lives in this process, for local work and tests. It can succeed, refuse, be slow,
- * be down, or send its message twice. Its messages wait in `sent` until someone delivers them. It moves no
- * money, and its signing secret is made new at each start.
+ * be down, take another amount than it was asked for, or send its message twice. Its messages wait in
+ * `sent` until someone delivers them. It moves no money, and its signing secret is made new at each start.
  */
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { providerMessageSchema } from '@app/contracts-ping';
@@ -9,7 +9,7 @@ import type { ProviderMessage } from '@app/contracts-ping';
 import { PaymentProvider, ProviderMessageRefused } from '../payment-provider.js';
 import type { ChargeRequest, ChargeResult } from '../payment-provider.js';
 
-export type FakeBehaviour = 'succeed' | 'refuse' | 'slow' | 'down' | 'repeat';
+export type FakeBehaviour = 'succeed' | 'refuse' | 'slow' | 'down' | 'other_amount' | 'repeat';
 
 export class FakePaymentProvider extends PaymentProvider {
   behaviour: FakeBehaviour = 'succeed';
@@ -22,7 +22,8 @@ export class FakePaymentProvider extends PaymentProvider {
     if (this.behaviour === 'down') throw new Error('The payment provider is down');
     let entry = this.ledger.get(request.idempotencyKey);
     if (!entry) {
-      entry = { ...request, status: this.behaviour === 'refuse' ? 'refused' : 'captured' };
+      const amountMinor = this.behaviour === 'other_amount' ? request.amountMinor - 1 : request.amountMinor;
+      entry = { ...request, amountMinor, status: this.behaviour === 'refuse' ? 'refused' : 'captured' };
       this.ledger.set(request.idempotencyKey, entry);
       const message = this.message(entry.reference, entry.status === 'captured' ? 'captured' : 'failed', entry);
       this.sent.push(message);
@@ -30,7 +31,7 @@ export class FakePaymentProvider extends PaymentProvider {
     }
     // Slow: the money is taken, and the answer does not come in time.
     if (this.behaviour === 'slow') await new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))));
-    return { status: entry.status };
+    return { status: entry.status, amountMinor: entry.amountMinor, currency: entry.currency };
   }
 
   /** A signed message as this provider would send it. */

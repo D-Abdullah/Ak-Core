@@ -34,10 +34,11 @@ export class StockService {
   /** Takes one item for a while. The same key gives the same hold again, also after it has ended. */
   async hold(itemId: string, key: string): Promise<Hold> {
     const seconds = await this.settings.integer(holdSeconds);
+    // First, so that the answer to a key whose hold has ended says `expired` and not `held`.
+    await this.releaseEnded(itemId);
     const before = await this.byKey(key, itemId);
     if (before) return before;
     await this.existing(itemId);
-    await this.releaseEnded(itemId);
 
     const id = randomUUIDv7();
     try {

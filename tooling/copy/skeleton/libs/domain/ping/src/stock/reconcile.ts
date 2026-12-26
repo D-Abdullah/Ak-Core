@@ -6,7 +6,10 @@
 export interface MoneyRecord {
   /** Our payment ID, on both sides. */
   reference: string;
-  /** `captured`: money was taken. `refund_due`: taken and to be given back. Anything else: no money moved. */
+  /**
+   * `captured`: money was taken. `refund_due`: taken and to be given back. `refunded`, in the list of the
+   * provider: taken and given back in full. Anything else: no money moved.
+   */
   state: string;
   amountMinor: number;
   currency: string;
@@ -34,6 +37,8 @@ export function reconcile(ours: readonly MoneyRecord[], theirs: readonly MoneyRe
   const [mine, provider] = [index(ours), index(theirs)];
   for (const reference of new Set([...mine.keys(), ...provider.keys()])) {
     const [our, their] = [mine.get(reference), provider.get(reference)];
+    // Settled: we owed it, and it went back. Our own list has no state for that and says `refund_due` for good.
+    if (our?.state === 'refund_due' && their?.state === 'refunded') continue;
     if (tookMoney(their) && !tookMoney(our)) found.push({ reference, kind: 'only_theirs' });
     else if (tookMoney(our) && !tookMoney(their)) found.push({ reference, kind: 'only_ours' });
     else if (our && their && tookMoney(our) && (our.amountMinor !== their.amountMinor || our.currency !== their.currency)) {
