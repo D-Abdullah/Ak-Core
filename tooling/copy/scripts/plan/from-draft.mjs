@@ -113,7 +113,9 @@ function make(work, items, intro, date) {
     const named = intro.some((l) => /^roles:[ \t]*\S/.test(l));
     const rest = intro.filter((l) => l !== heading && !/^roles:[ \t]*$/.test(l)).join('\n').trim();
     const roles = named ? '' : `roles: ${ROLES.join(', ')}\n`;
-    fs.writeFileSync(path.join(work, master), `# Master plan: ${heading.replace(/^# (Plan: )?/, '')}\n\nstatus: draft · version: 0.1 · date: ${date} · owner: project owner\n${roles}\n${rest}\n`);
+    // A changed draft raises its own `Version:` line; the first one needs none.
+    const version = intro.map((l) => l.match(/^(?:draft )?version:[ \t]*(\d+(?:\.\d+)*)/i)?.[1]).find(Boolean) ?? '0.1';
+    fs.writeFileSync(path.join(work, master), `# Master plan: ${heading.replace(/^# (Plan: )?/, '')}\n\nstatus: draft · version: ${version} · date: ${date} · owner: project owner\n${roles}\n${rest}\n`);
   }
   return kept;
 }

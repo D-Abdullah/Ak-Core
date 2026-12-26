@@ -890,6 +890,17 @@ describe('the start prompt leads to the work', () => {
     assert.match(text, /^- approved: MASTER-PLAN · by: owner · date: YYYY-MM-DD$/m);
     assert.match(text, /new branch[\s\S]*commit[\s\S]*Do not push/i);
   });
+  it('takes the version that a changed draft names, for the prompt and for the plan', () => {
+    for (const line of ['Version: 0.2', 'Draft version: 0.2 (one text more)']) {
+      const root = project();
+      const draft = '.scratch/draft.md';
+      fs.writeFileSync(path.join(root, draft), read(root, draft).replace(/^(# .+)$/m, `$1\n\n${line}`));
+      const text = promptOf(root);
+      assert.match(text, /"Tool shelf", version 0\.2\./);
+      follow(root, text);
+      assert.match(read(root, 'docs/15-plan/MASTER-PLAN.md'), /^status: draft · version: 0\.2 · /m);
+    }
+  });
   it('does not ask again for a master plan that is approved, and names the next open phase', () => {
     const root = planned();
     approve(root, 'MASTER-PLAN');

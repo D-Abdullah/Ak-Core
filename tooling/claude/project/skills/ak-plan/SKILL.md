@@ -50,7 +50,7 @@ In the chat show only: the first page (down to "Phases"), the task table from `n
 
 ## 6. A change
 
-Edit the plan, raise `Version:` by one, run the check and print the new prompt. The old one is refused by `verify`. While work runs, only `status` lines, `## Log` and `## Result` change without a new version.
+Edit the plan, raise its line `Version:` (a draft of a master plan without one is 0.1), run the check and print the new prompt. The old one is refused by `verify`. While work runs, only `status` lines, `## Log` and `## Result` change without a new version.
 
 ## Common mistakes
 
