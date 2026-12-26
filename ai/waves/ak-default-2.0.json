@@ -1252,7 +1252,7 @@
       "effort": "L",
       "check": "Build",
       "done": "Text says \"not released yet\"",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T5.2",
