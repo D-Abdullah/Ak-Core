@@ -876,4 +876,35 @@ for (const lang of ['en', 'ar'] as const) {
   check('T3.3', `${lang}: Escape stops the answer`, (await busy.count()) === 0, await busy.count());
   await p.close(); }
 
+// The step flow: Back keeps what was typed, an empty field and an unticked box are refused at their place, and a sent request shows its number
+for (const lang of ['en', 'ar'] as const) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateFlow', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const card = p.locator(`.pv-panel[lang="${lang}"]`), send = card.locator('[data-step="3"] [type="submit"]'), summary = card.locator('.ak-errsum'), box = card.locator('input[type="checkbox"]');
+  await send.click();
+  const refused = { summary: await summary.isVisible(), invalid: await box.getAttribute('aria-invalid'), focus: await summary.evaluate((e: HTMLElement) => e === document.activeElement) };
+  check('T3.3', `${lang}: sending without the tick is refused, and the summary takes the focus`, refused.summary && refused.invalid === 'true' && refused.focus, refused);
+  await card.locator('[data-step="3"] [data-go="1"]').first().click();
+  await card.locator('input[name="what"]').fill(''); await card.locator('[data-step="1"] [type="submit"]').click();
+  const empty = { step: await card.locator('[data-step="1"]').isVisible(), error: await card.locator('[data-step="1"] .ak-field__error').isVisible() };
+  check('T3.3', `${lang}: an empty request line keeps the first step and shows its error`, empty.step && empty.error, empty);
+  await card.locator('input[name="what"]').fill('A second lamp'); await card.locator('[data-step="1"] [type="submit"]').click();
+  await card.locator('[data-remove]').first().click();
+  await card.locator('[data-step="2"] [type="submit"]').click();
+  const review = { what: await card.locator('[data-out="what"]').textContent(), files: (await card.locator('[data-out="files"]').textContent()) ?? '', current: await card.locator('.ak-step[aria-current="step"]').count() };
+  check('T3.3', `${lang}: the review shows the changed line and the one file that is left`, review.what === 'A second lamp' && review.files.includes('.pdf') && !review.files.includes('.jpg') && review.current === 1, review);
+  await card.locator('[data-step="3"] [data-go="2"]').last().click(); await card.locator('[data-step="2"] [data-go="1"]').click();
+  check('T3.3', `${lang}: Back keeps what was typed`, (await card.locator('input[name="what"]').inputValue()) === 'A second lamp', await card.locator('input[name="what"]').inputValue());
+  await card.locator('[data-step="1"] [type="submit"]').click(); await card.locator('[data-step="2"] [type="submit"]').click(); await box.check(); await send.click();
+  const sent = { done: await card.locator('[data-sent]').isVisible(), form: await card.locator('form').isVisible(), number: await card.locator('[data-sent]').innerText() };
+  check('T3.3', `${lang}: a ticked request is sent and shows its number in place of the form`, sent.done && !sent.form && sent.number.includes('1046'), sent);
+  await p.close(); }
+
+// The detail page: a small page of the plan opens larger and Escape closes it
+for (const lang of ['en', 'ar'] as const) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateDetail', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const card = p.locator(`.pv-panel[lang="${lang}"]`), open = card.locator('.ak-gallery button').first(), large = card.locator('dialog.ak-dialog').first();
+  await open.click(); const shown = await large.isVisible(); await p.keyboard.press('Escape');
+  check('T3.3', `${lang}: a page of the plan opens larger and Escape closes it`, shown && !(await large.isVisible()), shown);
+  await p.close(); }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

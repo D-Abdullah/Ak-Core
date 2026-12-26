@@ -35,6 +35,13 @@
 .ak-wrk-send { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); }
 .ak-wrk-send > p { margin: 0; }
 
+/* Step flow: one step shows at a time, and an answer in the review wraps before its Change button. */
+.ak-wrk-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); }
+.ak-wrk-step > * { margin: 0; min-inline-size: 0; }
+.ak-wrk-answer { flex-wrap: wrap; justify-content: space-between; }
+.ak-wrk-answer > span { flex: 1 1 var(--space-96); min-inline-size: 0; }
+.ak-wrk :is(.ak-wrk-step, .ak-split, .ak-state)[hidden] { display: none; }
+
 /* Assistant: the conversation takes the wide column and its own width. */
 .ak-wrk-chat { max-inline-size: none; min-inline-size: 0; }
 
