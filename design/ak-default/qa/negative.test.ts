@@ -462,6 +462,8 @@ const BUILDS: Build[] = [
     expect: ['one', 'two', 'three', 'four'].map((n) => new RegExp(`exports/web/ak-preferences\\.js: asks another server: (https:)?//${n}\\.example\\.invalid/`)) },
   { id: 'DOM-1', what: 'a term of one trade in the shipped script', change: shippedScript("var label = 'Reserve table';"), expect: [/exports\/web\/ak-preferences\.js:\d+: domain term "Reserve table"/] },
   { id: 'RC-1', what: 'a recipe that names a card which does not exist', change: src('templates/recipes.md.tpl', '`TemplateAppStates`', '`TemplateNoSuchPage`'), expect: [/templates\/recipes\.md\.tpl: TemplateNoSuchPage is no card/] },
+  { id: 'T37-mail1', what: 'a rule of the messages that no email program could get inline', change: src('css/page-commerce.css', '.ak-com-mail__brand { font-weight', '.ak-com-mail__brand { box-shadow: var(--elevation-1); font-weight'), expect: [/\.ak-com-mail__brand \{ box-shadow: var\(--elevation-1\) \} cannot be written inline/] },
+  { id: 'T37-mail2', what: 'a token of the messages with no plain value', change: src('css/page-commerce.css', '.ak-com-mail__brand { font-weight', '.ak-com-mail__brand { padding: var(--font-size-display-lg); font-weight'), expect: [/\.ak-com-mail__brand \{ padding: var\(--font-size-display-lg\) \} cannot be written inline/] },
 ];
 const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS];
 const unknown = (WANTED ?? []).filter((w) => !LIST.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }

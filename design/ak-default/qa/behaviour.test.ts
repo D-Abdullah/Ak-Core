@@ -1099,6 +1099,39 @@ for (const lang of ['en', 'ar']) {
     await p.setViewportSize({ width: 320, height: 700 }); const spill = await at.locator('.ak-com-mail').evaluateAll((all: Element[]) => Math.max(...all.map((m) => m.scrollWidth - m.parentElement!.clientWidth)));
     check('T3.7', `${lang}: three messages of 600 px at most without pictures or scripts, the receipt adds up to 949.50, the code and the zone are text, and 320 px holds them`,
       shape.widths.length === 3 && shape.widths.every((w: number) => w <= 600) && shape.banned === 0 && shape.layout && sum === total && total === 94950 && codeText.includes('482 917') && due.includes('1045') && due.includes('UTC+02:00') && spill <= 0, { ...shape, sum, total, spill }); await p.close(); }
+  // the files that are sent, as an email program gets them: each on its own, at a wide and a narrow window, light and dark
+  for (const mail of ['receipt', 'code', 'reminder']) {
+    const p = await browser.newPage({ viewport: { width: 600, height: 900 }, reducedMotion: 'reduce' }), asked: string[] = [], file = `exports/email/${mail}.${lang}.html`, url = `file://${join(DS, file)}`;
+    p.on('request', (r: any) => { if (r.url() !== url) asked.push(r.url()); });
+    const bad: unknown[] = [];
+    for (const scheme of ['light', 'dark'] as const) for (const width of [600, 320]) {
+      await p.emulateMedia({ colorScheme: scheme }); await p.setViewportSize({ width, height: 900 }); await p.goto(url);
+      const seen = await p.evaluate(() => {
+        const rgb = (s: string) => s.match(/[\d.]+/g)!.map(Number), lum = (c: number[]) => c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const low: string[] = []; let texts = 0;
+        for (const e of document.body.querySelectorAll<HTMLElement>('*')) {
+          if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
+          let under: Element | null = e, bg = [0, 0, 0, 0];
+          for (; under; under = under.parentElement) { bg = rgb(getComputedStyle(under).backgroundColor); if (bg[3] !== 0) break; }
+          const [a, b] = [lum(rgb(getComputedStyle(e).color)), lum(bg)].sort((x, y) => y - x), ratio = (a + 0.05) / (b + 0.05); texts++;
+          if (!under || ratio < 4.5) low.push(`${e.textContent!.trim().slice(0, 30)} ${ratio.toFixed(2)}`);
+        }
+        const link = document.querySelector('a'), box = document.querySelector<HTMLElement>('table table')!;
+        const sides = [...document.querySelectorAll('th[scope="row"]')].map((th) => { const a = th.getBoundingClientRect(), b = th.nextElementSibling!.getBoundingClientRect(); return a.left >= b.right - 1 ? 'label right' : a.right <= b.left + 1 ? 'label left' : 'overlap'; });
+        const amounts = [...document.querySelectorAll('th[scope="row"] + td')].map((td) => { const t = td.textContent!; return Math.round(Number(t.replace(/[^0-9.]/g, '')) * 100) * (t.includes('-') ? -1 : 1); });
+        return { texts, low, sides, amounts, over: document.documentElement.scrollWidth - innerWidth, wide: Math.round(box.getBoundingClientRect().width), tap: link ? link.getBoundingClientRect().height : null,
+          title: document.title === document.querySelector('h1')?.textContent, dir: document.documentElement.dir, ground: getComputedStyle(document.body).backgroundColor };
+      });
+      const total = seen.amounts.at(-1) ?? 0, sum = seen.amounts.slice(0, -1).reduce((n: number, v: number) => n + v, 0);
+      const ok = seen.texts >= 5 && !seen.low.length && seen.over <= 0 && seen.wide <= 600 && (mail === 'code' ? seen.tap === null : seen.tap! >= 44) && seen.title && seen.dir === (lang === 'ar' ? 'rtl' : 'ltr')
+        && (mail !== 'receipt' || (seen.amounts.length === 7 && sum === total && total === 94950 && seen.sides.every((s: string) => s === (lang === 'ar' ? 'label right' : 'label left'))))
+        && (scheme === 'light') === (seen.ground === 'rgb(249, 247, 244)');
+      if (!ok) bad.push({ scheme, width, ...seen });
+    }
+    const source = read(file), left = source.match(/var\(|calc\(|oklch|\d(rem|em)\b|-inline|-block:|display:\s*(flex|grid)|<script|<img|aria-labelledby| id=/g);
+    check('T3.7', `${file}: a whole message without a variable or outside request, readable at 600 and 320 px, light and dark`, !bad.length && !asked.length && !left && source.startsWith('<!doctype html>'), { bad: bad.slice(0, 2), asked, left });
+    await p.close();
+  }
 }
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
