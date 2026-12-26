@@ -23,6 +23,8 @@ Check: every item you report comes from one of these reads. What you could not r
 | continue, resume, go | Work (section 4) |
 | plan a feature; the prompt for a phase | Skill file `.claude/skills/ak-plan/SKILL.md` |
 | review | `.claude/skills/ak-review/SKILL.md` |
+| run the waves, run | `.claude/skills/ak-run-waves/SKILL.md` |
+| prototype | `.claude/skills/ak-prototype/SKILL.md` |
 | something is broken and the cause is unknown | Section 5, then `.claude/skills/ak-debug/SKILL.md` |
 | the client report, what the client said | `tooling/copy/scripts/report/client.mjs check`, then `client.mjs`; answers of the client: `notes.mjs` (in a copied project: `scripts/report/`) |
 | the tasks of a role | Scripts in `tooling/copy/scripts/plan/` (in a copy: `scripts/plan/`) |
