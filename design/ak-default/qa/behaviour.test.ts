@@ -1006,6 +1006,13 @@ for (const lang of ['en', 'ar']) {
     await p.emulateMedia({ media: 'print' }); await p.setViewportSize({ width: 688, height: 1000 });
     const print = await at.locator('.ak-com-table').evaluate((w: Element) => ({ head: getComputedStyle(w.querySelector('thead')!).display, row: getComputedStyle(w.querySelector('tbody tr')!).display, button: w.closest('main')!.querySelector('.ak-com-noprint')!.getBoundingClientRect().height, tall: w.getBoundingClientRect().height }));
     check('T3.7', `${lang}: in print the invoice keeps a real table with a repeating head, longer than one A4 page, without its button`, print.head === 'table-header-group' && print.row === 'table-row' && print.button === 0 && print.tall > 1017, print); await p.close(); }
+  { const { p, at } = await open('TemplateEmail', 1280, 900);
+    const shape = await at.locator('.ak-com-mail').evaluateAll((all: Element[]) => ({ widths: all.map((m) => Math.round(m.getBoundingClientRect().width)), banned: all.reduce((n, m) => n + m.querySelectorAll('img, svg, script, picture, iframe').length, 0), layout: all.every((m) => m.getAttribute('role') === 'presentation') }));
+    const cents = async (l: any) => Math.round(Number((await l.innerText()).replace(/[^0-9.-]/g, '')) * 100); let sum = 0; for (const c of await at.locator('[data-ak-mail="receipt"] [data-com-row]').all()) sum += await cents(c);
+    const total = await cents(at.locator('[data-ak-mail="receipt"] [data-com-total]')), codeText = await at.locator('[data-ak-mail="code"]').innerText(), due = await at.locator('[data-ak-mail="reminder"]').innerText();
+    await p.setViewportSize({ width: 320, height: 700 }); const spill = await at.locator('.ak-com-mail').evaluateAll((all: Element[]) => Math.max(...all.map((m) => m.scrollWidth - m.parentElement!.clientWidth)));
+    check('T3.7', `${lang}: three messages of 600 px at most without pictures or scripts, the receipt adds up to 949.50, the code and the zone are text, and 320 px holds them`,
+      shape.widths.length === 3 && shape.widths.every((w: number) => w <= 600) && shape.banned === 0 && shape.layout && sum === total && total === 94950 && codeText.includes('482 917') && due.includes('1045') && due.includes('UTC+02:00') && spill <= 0, { ...shape, sum, total, spill }); await p.close(); }
 }
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

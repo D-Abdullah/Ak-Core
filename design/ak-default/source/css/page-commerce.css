@@ -52,6 +52,28 @@
   .ak-com-totals { break-inside: avoid; }
 }
 
+/* ── Email: one column of tables. Email programs know no grid and no variables, so this is table layout; the values still come from tokens here ── */
+.ak-com-mails { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-section-sm); padding: var(--space-inset-md); }
+.ak-com-mailbox { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-stack-sm); min-inline-size: 0; }
+.ak-com-mailbox > h2 { margin: 0; color: var(--color-text-secondary); }
+/* 20 px times 30 is the 600 px that email programs show without a sideways scroll */
+.ak-com-mail { inline-size: 100%; max-inline-size: calc(var(--space-20) * 30); table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--color-bg-surface); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow-wrap: anywhere; text-align: start; }
+.ak-com-mail__cell { padding: var(--space-inset-sm) var(--space-inset-lg); }
+.ak-com-mail__cell > * { margin: 0; }
+.ak-com-mail__cell > * + * { margin-block-start: var(--space-stack-xs); }
+.ak-com-mail__brand { font-weight: var(--font-weight-semibold); }
+.ak-com-mail__top { padding-block: var(--space-inset-md); border-block-end: var(--border-width-strong) solid var(--color-signature-fill); }
+.ak-com-mail__foot { border-block-start: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-secondary); padding-block: var(--space-inset-md); }
+.ak-com-mail__lines { inline-size: 100%; border-collapse: collapse; }
+.ak-com-mail__lines th, .ak-com-mail__lines td { padding-block: var(--space-4); text-align: start; font-weight: var(--font-weight-regular); vertical-align: top; }
+.ak-com-mail__lines td { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ak-com-mail__sum > * { border-block-start: var(--border-width-strong) solid var(--color-border-default); }
+.ak-com-mail__lines .ak-com-mail__sum > * { font-weight: var(--font-weight-semibold); }
+.ak-com-mail__action { border-collapse: separate; }
+.ak-com-mail__action td { border: var(--border-width-hairline) solid transparent; background: var(--color-action-primary-bg); border-radius: var(--radius-control); }
+.ak-com-mail__action a { display: inline-flex; align-items: center; min-block-size: var(--size-target-touch); box-sizing: border-box; padding: var(--space-inset-sm) var(--space-inset-lg); color: var(--color-text-on-accent); text-decoration: none; }
+.ak-com-mail__code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: center; padding: var(--space-inset-md); background: var(--color-bg-surface-sunken); border-radius: var(--radius-card); }
+
 @media (max-width: {bp-lg-down}) {
   .ak-com-split { grid-template-columns: minmax(0, 1fr); }
 }
