@@ -54,7 +54,7 @@ Report, in this order: result in one line; check with exit code and counts; file
 
 Codex, in place of step 1: `tooling/agents/run-codex-task.sh <id> .scratch/_tmp/waves/<id>.md <integration branch>` (without the branch it starts from the main branch of the remote). It makes its own worktree on `agent/codex/<id>` and never commits: read its diff, run the check there, and commit it on that branch before the join.
 
-While writers run, do work that touches none of their files. Never write a result you have not received. Long checks run in the background with their output in a file; start no second long check without a related change.
+While writers run, do work that touches none of their files. Never write a result you have not received. Long checks run in the background with their output in a file; do not run the same long check again while nothing related changed and its first run passed or still runs. A rerun after a failure, and another required check, are fine.
 
 ## 4. Join, one task at a time
 A report is a claim. Read the diff, then:

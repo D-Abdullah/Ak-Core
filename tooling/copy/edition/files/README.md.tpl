@@ -12,7 +12,7 @@
 | Plan | [docs/15-plan/README.md](docs/15-plan/README.md) |
 | Licence | [LICENSE](LICENSE) |
 
-This repository is private. It started as a copy of AK-Core and is now a project of its own: the team may edit every file. Changes to copied parts are listed in [ai/CHANGES-FROM-AK-CORE.md](ai/CHANGES-FROM-AK-CORE.md).
+This repository is private. It started as a copy of AK-Core, the shared foundation that new projects start from, and is now a project of its own: the team may edit every file. Changes to copied parts are listed in [ai/CHANGES-FROM-AK-CORE.md](ai/CHANGES-FROM-AK-CORE.md).
 
 ## Reading paths
 
@@ -25,7 +25,7 @@ This repository is private. It started as a copy of AK-Core and is now a project
 
 ## Start
 
-You need Docker with Compose v2 to run it, and Node 24 for the checks and tools.
+You need Git, Docker with Compose v2, Node 24 and `jq`, and for pull requests the GitHub command line tool gh. The two checks of the running application also use bash and curl.
 
 ```bash
 docker compose up --build --wait
@@ -41,13 +41,15 @@ What works today and what waits: [STATUS.md](STATUS.md). The application is a st
 |---|---|
 | Know the state of the work, and what waits for the owner | [STATUS.md](STATUS.md) |
 | Build a new page | [apps/web/README.md](apps/web/README.md), "A new page" |
+| Know where a new feature goes | Page: `apps/web/src/app/`, in a folder of its own. API part: a module below `libs/domain/`, added in `apps/api/src/api.module.ts`. Document: `docs/15-plan/features/`, made with `node scripts/docs/new.mjs feature "<title>" --req FR-001` |
 | Write down something new that the client asks for | [docs/01-client/README.md](docs/01-client/README.md), "The client asks for something new" |
 | Add a table or a column to the database | [docs/07-data/README.md](docs/07-data/README.md), "Change the database" |
 | Store or show money, a date or a time | [docs/07-data/README.md](docs/07-data/README.md), "Money and time" |
-| Change a text of the interface | `apps/web/src/app/texts.ts`: every text in every language |
+| Change a text of the interface | `apps/web/src/app/texts.ts`: the first page and the error messages. A page with a folder of its own keeps its texts there |
 | Find out why something fails | [apps/README.md](apps/README.md), "Common faults" and "A test that fails sometimes" |
 | Write or comment code | docs/standards/13-code.md |
 | Know what an agent may never do | [AGENTS.md](AGENTS.md) |
+| Get a folder of your own for working plans and notes | `node scripts/plan/person.mjs <name>` |
 
 ## The folders
 
@@ -68,7 +70,7 @@ flowchart TD
     B --> C["Ask the owner what only the owner can answer"]
     C --> D["Plan, with a check for every task"]
     D --> E["Start prompt for a new conversation"]
-    E --> F["Thin slices: build, test, harden"]
+    E --> F["Thin slices: build, test, finish the edge cases"]
     F --> G["One review by someone who did not write it"]
     G --> H["One fix pass if a serious finding is open"]
     H --> I["Pull request"]
@@ -77,22 +79,23 @@ flowchart TD
 ```
 
 1. Type /ak in Claude Code. It says where the work stands and takes a short request.
-2. Pages are first shown with mock data and approved. The database design is approved before any feature code. The order is in [AGENTS.md](AGENTS.md), "Order of work".
+2. The owner first approves the pages, shown with sample data (called mock data), and then the database design. No feature code comes before that. The order is in [AGENTS.md](AGENTS.md), "Order of work".
 3. Questions come before the plan. The plan ends with a prompt for a new conversation.
 4. One feature at a time goes from the approved page to the tables, the API and the tests.
 5. One review per batch, then the report for the client. Commands: scripts/plan/README.md and scripts/report/README.md.
+6. A new wish of the client joins at any time: it is written down, the owner decides, then the requirement and the plan change, and only then it is built.
 
 ## Who does what
 
 | The owner | The agents |
 |---|---|
-| Answers questions; approves scope, design, money and releases | Read first, ask once, work until the next stop |
+| Answers questions; approves scope, design, money and releases | Read first, ask once, work until only the owner can decide the next step |
 | Merges, and runs what only a person may run | Work on branches, test, review, open pull requests |
 | Sends the client report | Build the report from reviewed features |
 
 ## Skills
 
-A skill loads by itself when the request fits it, or by its name. All are in the folder of skills of Claude Code.
+A skill loads by itself when the request fits it, or by its name. All are in the folder .claude/skills/.
 
 | Skill | Use it for |
 |---|---|
@@ -106,8 +109,10 @@ A skill loads by itself when the request fits it, or by its name. All are in the
 | **ak-copy-ar-en** | Interface text in Arabic and English |
 | **ak-debug** | A fault with an unknown cause |
 | **ak-review** | The review of a finished batch |
-| **codex-review**, **codex-task** | Codex reviews, or does one task; you start them by name |
+| **codex-review**, **codex-task** | A Codex review or one Codex task that you start yourself |
 | **independent-ds-qa** | An audit of the design system |
+
+**When Codex takes part:** it reviews a batch that Claude wrote, and the review step starts it without being asked. The skills codex-review and codex-task load only when you name them. A fresh Claude agent reviews instead when Codex wrote the change, has no usage left, fails or is slow. High-risk work gets two reviewers.
 
 ## The system
 
@@ -121,7 +126,7 @@ flowchart LR
     DS["Design system"] -.-> W
 ```
 
-Angular for the web, NestJS for the API and the worker, TypeORM with PostgreSQL, Valkey with BullMQ for jobs, Node 24. A change and its event are written in one transaction, and the worker does the slow part afterwards. Details: [apps/README.md](apps/README.md).
+Angular for the web, NestJS for the API and the worker, TypeORM with PostgreSQL, Valkey with BullMQ for jobs, Node 24. A change and a note of the work that follows from it (the outbox) are written in one transaction, and the worker does that work afterwards. Details: [apps/README.md](apps/README.md).
 
 ## Quality, faults and safety
 
@@ -138,18 +143,17 @@ One fact has one page. Change that page in the same pull request as the code. `n
 
 Do these once, in this order.
 
-- [ ] Fill every marked place in this file and in [STATUS.md](STATUS.md). Find them with `git grep -n "\[\[FILL[:]"`.
+- [ ] Fill every marked place. `git grep -n "\[\[FILL[:]"` lists them all: they are in this file, [STATUS.md](STATUS.md), [LICENSE](LICENSE) and [ai/HANDOFF.md](ai/HANDOFF.md).
 - [ ] Check that [ai/CHANGES-FROM-AK-CORE.md](ai/CHANGES-FROM-AK-CORE.md) names the AK-Core commit and the date of the copy. The copy tool writes them.
 - [ ] Create the GitHub repository as **private**, with the people who need it and no one else. The default branch is `main`.
 - [ ] Check the GitHub plan: private repositories on the free plan have no protected branches ([GitHub plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), checked 2026-12-25). Nothing here relies on them. A paid plan may add them as an extra layer.
 - [ ] Commit all the filled files and push `main` yourself, before the next step.
-- [ ] Turn on the push hook: `git config core.hooksPath .githooks`. Each person does this in each clone. To test it, run `git push --dry-run origin HEAD:master`: the output must hold the words `pre-push: refused`. (With `HEAD:main` there may be nothing to send, and then the hook has nothing to refuse.)
+- [ ] Turn on the push hook: `git config core.hooksPath .githooks`. Each person does this in each clone. To test it, run `git push --dry-run origin HEAD:master`: the output must hold the words `pre-push: refused`. The command names `master` although your branch is `main`, because `HEAD:main` may have nothing to send, and then the hook has nothing to refuse; the hook guards both names.
 - [ ] Know what the hook is: it is **no lock**. `git push --no-verify`, another clone and the GitHub web page all get past it. It only stops mistakes. It is also off, without a word, on a branch that has no `.githooks/` folder and when the file is not executable.
-- [ ] Install `jq`: without it the guards block every command.
+- [ ] Install `jq`: without it the guards (the scripts that block risky commands) block every command.
 - [ ] Sign in to Claude Code and Codex, and run `.claude/hooks/tests/test-hooks.sh`. All tests must pass.
 - [ ] Once on each machine, in `design/ak-default/qa`: `npm ci`, then `npx --no-install playwright install chromium`.
 - [ ] Put secrets in the keyring of each machine or in the secret store of the service, never in files. Agents get no production access.
 - [ ] Decide the licence with a lawyer and put the text into [LICENSE](LICENSE).
-- [ ] Write the name of the leading session into [ai/HANDOFF.md](ai/HANDOFF.md).
-- [ ] Once a plan is written, `node scripts/plan/person.mjs <name>` shows what a person has to do next.
+- [ ] Write the name of the leading session (the one session that plans and joins the work) into [ai/HANDOFF.md](ai/HANDOFF.md).
 - [ ] Start the first round of questions: goal, users, scope, money, legal matters, design. Answers and approvals go into `docs/15-plan/DECISIONS.md` with their date.

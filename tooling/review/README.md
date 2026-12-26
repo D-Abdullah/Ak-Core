@@ -21,7 +21,7 @@ The orders, the standards and the form are read from the base commit, so that a 
 | `node tooling/review/review.mjs verify <pack folder> <findings.json>` | Checks one findings file on its own, for an adapter |
 | `node tooling/review/review.mjs outgoing ...` | Used by an adapter before it sends a pack: the orders are the ones of this repository and no key is in the file |
 
-A pack is refused when it would hold a secret or a check failed. Then the review does not start.
+A pack is refused when the tree is not clean, when no check is recorded, when a check failed or belongs to another commit, or when the pack would hold a secret. Then the review does not start.
 
 ## The request file
 

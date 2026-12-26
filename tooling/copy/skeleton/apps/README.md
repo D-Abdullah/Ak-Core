@@ -83,11 +83,12 @@ The page takes its look from `design/ak-default/exports/`: style sheets, fonts a
 Do not change the product code before you have seen the fault. Run the one test until it fails:
 
 ```bash
-docker compose build tools
-for i in $(seq 30); do echo "run $i"; docker compose run --rm tools pnpm exec vitest run ping.tenant || break; done
+docker compose build tools && (
+  for i in $(seq 30); do echo "run $i"; docker compose run --rm tools pnpm exec vitest run ping.tenant || exit "$?"; done
+)
 ```
 
-Build the tools image again after every change of the code; the loop does not. When all 30 runs pass, run the whole suite in the loop (leave the name out): the fault may need another test beside it. The output of the failed run says what was expected and what came. Look at what differs between a good and a bad run: order, time, data left by another test. Then write down one possible cause, test it, and only then repair it. A retry or a longer wait only hides the fault. With an agent, ask for the skill `ak-debug`.
+The command ends with an error when the build or one run fails, and your shell stays open (`echo $?` shows the code). Run the whole command again after every change of the code, so that the image is built again. When all 30 runs pass, run the whole suite in the loop (leave the name out): the fault may need another test beside it. The output of the failed run says what was expected and what came. Look at what differs between a good and a bad run: order, time, data left by another test. Then write down one possible cause, test it, and only then repair it. A retry or a longer wait only hides the fault. With an agent, ask for the skill `ak-debug`.
 
 ## Not set up yet
 

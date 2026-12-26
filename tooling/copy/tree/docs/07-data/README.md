@@ -20,7 +20,18 @@ The guard refuses what loses data or breaks the release that still runs: removin
 
 | | Stored | Shown |
 |---|---|---|
-| Money | A whole number of the smallest unit (`bigint`, for example `price_minor`) with its currency code beside it. Never a fraction | `Intl.NumberFormat` with the language and the currency |
+| Money | A whole number of the smallest unit (`bigint`, for example `price_minor`) with its currency code beside it. Never a fraction | `Intl.NumberFormat` with the language and the currency, after the step below |
 | Point in time | `timestamptz` in the database, ISO 8601 in UTC in the API | `Intl.DateTimeFormat` with the language, in the time zone of the organization |
+
+**From stored to shown.** The stored number is not the amount: `12345` is 123.45 US dollars, 12345 yen or 12.345 Kuwaiti dinars. A currency has 0, 2 or 3 decimal places (a few special codes have 4). The sample only stores and sends the whole number (`libs/domain/ping/src/stock/`), and no page shows money yet. When yours does:
+
+```js
+// places: the decimals of the currency by ISO 4217, such as USD 2, JPY 0, KWD 3
+const money = (minor, currency, places, language) =>
+  new Intl.NumberFormat(language, { style: 'currency', currency, minimumFractionDigits: places, maximumFractionDigits: places })
+    .format(`${minor}E-${places}`); // exact also for very large amounts: nothing is divided as a fraction
+```
+
+`money(12345, 'USD', 2, 'en-GB')` gives `US$123.45`, `money(12345, 'JPY', 0, 'en-GB')` gives `JP¥12,345`, and `money(12345, 'KWD', 3, 'en-GB')` gives `KWD 12.345`. Keep the decimals of each currency of your product in one place, as your payment provider counts them. Do not ask `Intl` for them: for some currencies, such as `HUF` and `IQD`, it shows no decimals although ISO 4217 gives them some.
 
 Never type a date, a number or an amount by hand into a text. Formats for each language: `design/ak-default/foundations/08-locale.md`. Rules for payments: `docs/standards/12-system-patterns.md`, part 4.

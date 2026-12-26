@@ -43,7 +43,7 @@ No feature code before the owner has approved the database design. The skeleton 
 3. First a thin working slice that the owner can see, happy path tested. Then one hardening pass: errors, empty and loading states, permissions, right-to-left, accessibility, edge cases. Then stop. A small slice aims at 10 minutes, a normal one at 45. When the time is up, join what passes and make the rest its own slice. Never shortened: high-risk work, accessibility, right-to-left, the look at the rendered page.
 4. Run the related tests after the last edit. Rerun only after a related change or a failure. Full suite once per pull request. "Tests could not run" is a failure. A behaviour change without a check is not done.
 5. Reviews: see below.
-6. Effort: medium where an automatic check can catch a mistake; high where none exists, for high risk and hard bugs; low for mechanical edits. Models: a mid-size model at medium effort for writers and readers; the strongest one for the lead, for high-risk and final reviews, and for a task that has failed once.
+6. Effort: medium where an automatic check can catch a mistake; high where none exists, for high risk and hard bugs; low for mechanical edits. Models: a mid-size model at medium effort for writers and readers; the strongest one for the lead, for high-risk and final reviews, and for a task whose writer has failed twice.
 7. Run every task whose needs are done, at most 4 writers and 10 agents, Codex included. One writer per file set, each in its own worktree. One integrator. A shared file has one owner.
 8. Update state once per batch, ten lines at most. No evidence file for small work.
 9. After two failed corrections of the same problem, start clean with a better prompt.

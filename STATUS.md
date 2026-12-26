@@ -20,7 +20,7 @@ No task waits for these.
 | 0 | CR-049: review text 1 or 2, `agent-kit/` A, B or C, patch of the hook test yes or no. Recommended: "1, A, yes" | [CR-049](docs/change-requests/CR-049-one-review-form-in-spec.md) |
 | 1 | The third owner patch (working rule 14, disk space) | `docs/change-requests/CR-046-owner-3.patch` |
 | 2 | May the 60 clean and joined worktrees go, although their own branches were never pushed? Recommended: yes, the 2.0 branch on GitHub holds every commit | Answer to the agent |
-| 3 | Do `tooling/session/` and `ak-plan/plan.mjs`, which the hooks start, become protected files? Recommended: yes | Answer to the agent |
+| 3 | Should a few more scripts of the agent setup be protected files, so that only a person changes them? Recommended: yes | Answer to the agent |
 | 4 | Bold home page (joined, recommended) or the calm one (`agent/claude/ds2-t1.8-calm`, `e50389e`), PD-168 | Answer to the agent |
 | 5 | Choose the parts of the global settings; check that `/autocompact` shows 200k | [Guide](tooling/global-settings/README.md) |
 | 6 | Two deletions: keep `ai/prep/evidence/`, delete two one-time scripts after 2.0.0 (both recommended) | [File table](ai/waves/ak-default-2.0-file-order.md) |

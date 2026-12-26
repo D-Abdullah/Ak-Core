@@ -21,11 +21,11 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 |---|---|
 | The specification, as documents | [docs/spec/](docs/spec/README.md) |
 | The design system AK Default 1.0.1; version 2.0 is being made and is not released | [design/ak-default/](design/ak-default/README.md) |
-| Agent setup: skills, hooks, guards, review, long-session tools | `.claude/`, [tooling/](tooling/README.md) |
+| Agent setup: skills, hooks, guards (scripts that block risky commands), review, long-session tools | `.claude/`, [tooling/](tooling/README.md) |
 | A tool that makes a private project copy, with a check of the result | [copy guide](docs/copy-guide/README.md) |
 | A small sample application in that copy: web page, API, worker, database, queue | [starting application](tooling/copy/skeleton/apps/README.md) |
 
-**Not built yet (`PLANNED`):** the `ak` command-line tool, the 30 kernel modules, CI, and the stages of the long plan. The sample application has no sign-in, permissions or production setup yet; [its own list](tooling/copy/skeleton/apps/README.md#not-set-up-yet) says what else is missing. The documents of the specification say what AK-Core is meant to become, not what exists.
+**Not built yet (`PLANNED`):** the separate `ak` program for the terminal (`/ak`, typed in the chat, does work today), the 30 kernel modules (shared parts that every product needs, such as sign-in), CI, and the stages AK0 to AK9 of the roadmap. The sample application has no sign-in, permissions or production setup yet; [its own list](tooling/copy/skeleton/apps/README.md#not-set-up-yet) says what else is missing. The documents of the specification say what AK-Core is meant to become, not what exists.
 
 ## Start in five minutes
 
@@ -34,10 +34,11 @@ You need Git and Node 24. Docker with Compose v2 is needed to run the sample app
 ```bash
 git clone https://github.com/D-Abdullah/Ak-Core.git
 cd Ak-Core
+git switch agent/claude/ak-default-2.0   # temporary: drop this line once version 2.0 is merged into main
 node tooling/validators/check-references.mjs
 ```
 
-Then open the folder in VS Code, start Claude Code and type /ak. It reads where the work stands and says what comes next.
+The last line only checks that the links between the documents work; it builds and starts nothing. Then open the folder in VS Code, start Claude Code and type /ak. It reads where the work stands and says what comes next.
 
 To try the project that AK-Core produces, make a copy in an empty folder outside this one:
 
@@ -72,30 +73,32 @@ flowchart TD
     B --> C["Ask the owner what only the owner can answer"]
     C --> D["Plan, with a check for every task"]
     D --> E["Start prompt for a new conversation"]
-    E --> F["Thin slices: build, test, harden"]
+    E --> F["Thin slices: build, test, finish the edge cases"]
     F --> G["One review by someone who did not write it"]
-    G -->|"blocker, major or high finding"| H["One fix pass, then check those again"]
+    G -->|"a serious finding"| H["One fix pass, then check those again"]
     H --> I["Pull request and report"]
     G -->|"none"| I
     I --> J["The owner merges"]
 ```
+
+In a project the owner first approves the pages, clickable with sample data, and then the database design; no feature code comes before that. A new wish of the client joins at the top: it is written down, the owner decides, then the requirement and the plan change.
 
 | Step | What happens | The page |
 |---|---|---|
 | /ak | One command for state, next work and short requests | [ak](.claude/skills/ak/SKILL.md) |
 | Questions and plan | Nothing is planned while an important question is open | [ak-plan](.claude/skills/ak-plan/SKILL.md), [plan standard](docs/standards/10-plan.md) |
 | New conversation | The plan ends with a prompt that stands alone | [plan standard](docs/standards/10-plan.md) |
-| Slices and waves | Independent tasks run side by side, one writer for each set of files | [ak-slice](.claude/skills/ak-slice/SKILL.md), [ak-run-waves](.claude/skills/ak-run-waves/SKILL.md) |
+| Slices and waves | Independent tasks run side by side in groups called waves, one writer for each set of files | [ak-slice](.claude/skills/ak-slice/SKILL.md), [ak-run-waves](.claude/skills/ak-run-waves/SKILL.md) |
 | One review | By another model, or a fresh agent with its own context | [ak-review](.claude/skills/ak-review/SKILL.md), [review pack](tooling/review/README.md) |
 | Client report | In a project, built from the reviewed features | [report commands](tooling/copy/scripts/report/README.md) |
 
-The rules themselves, with the lanes, the time limits and the effort levels, are the working rules in [AGENTS.md](AGENTS.md).
+The rules themselves are the working rules in [AGENTS.md](AGENTS.md). They also sort each task by size and risk (its lane), limit its time and say how much thought the agent spends on it (the effort level).
 
 ## Who does what
 
 | The owner | The agents |
 |---|---|
-| Answer the questions, approve scope, design, money and releases | Read first, ask once, then work without stopping until the next stop |
+| Answer the questions, approve scope, design, money and releases | Read first, ask once, then work without stopping until only the owner can decide the next step |
 | Merge pull requests | Work on branches, test, review and open pull requests |
 | Run what only a person may run: signing, settings, protected files | Prepare the exact command or patch |
 | Pick between options, such as two looks of a page | Show the options with a recommendation |
@@ -118,10 +121,12 @@ In Claude Code a skill loads by itself when the request fits it, or by its name.
 | [ak-copy-ar-en](.claude/skills/ak-copy-ar-en/SKILL.md) | Interface text in Arabic and English |
 | [ak-debug](.claude/skills/ak-debug/SKILL.md) | A fault with an unknown cause |
 | [ak-review](.claude/skills/ak-review/SKILL.md) | The review of a finished batch |
-| [codex-review](.claude/skills/codex-review/SKILL.md), [codex-task](.claude/skills/codex-task/SKILL.md) | Codex reviews, or does one task; only when asked by name |
+| [codex-review](.claude/skills/codex-review/SKILL.md), [codex-task](.claude/skills/codex-task/SKILL.md) | A Codex review or one Codex task that you start yourself |
 | [independent-ds-qa](.claude/skills/independent-ds-qa/SKILL.md) | An audit of the design system |
 
-The scripts behind them are listed in [tooling/](tooling/README.md). The `ak` commands of the specification are [planned](docs/spec/README.md#the-ak-cli-all-planned), not built.
+**When Codex takes part:** it reviews a batch that Claude wrote, and the review step starts it without being asked. The skills codex-review and codex-task load only when you name them. A fresh Claude agent reviews instead when Codex wrote the change, has no usage left, fails or is slow. High-risk work gets two reviewers.
+
+The scripts behind the skills are listed in [tooling/](tooling/README.md); the commands planned for the `ak` program are [in the specification](docs/spec/README.md#the-ak-cli-all-planned).
 
 ## The design system
 
@@ -146,18 +151,18 @@ flowchart LR
     D --> C
     T --> C
     C --> project
-    S -.->|"planned"| M["Kernel modules and ak tool"]
+    S -.->|"planned"| M["Kernel modules and ak program"]
 ```
 
-The sample application runs today: Angular 22, NestJS 12, TypeORM, PostgreSQL 18, Valkey with BullMQ, Caddy, Nx and Node 24. A change and its event are written in one transaction, and the worker does the slow part afterwards. More: [starting application](tooling/copy/skeleton/apps/README.md) and [system patterns](docs/standards/12-system-patterns.md).
+The sample application runs today: Angular 22, NestJS 12, TypeORM, PostgreSQL 18, Valkey with BullMQ, Caddy, Nx and Node 24. A change and a note of the work that follows from it (the outbox) are written in one transaction, and the worker does that work afterwards. More: [starting application](tooling/copy/skeleton/apps/README.md) and [system patterns](docs/standards/12-system-patterns.md).
 
 The full target, with mobile (Expo) and the kernel, is in the [specification](docs/spec/README.md) and is `PLANNED`.
 
 ## The plan, features and roles
 
-- The work on AK-Core itself follows one plan and one task graph, named in [ai/HANDOFF.md](ai/HANDOFF.md).
+- The work on AK-Core itself follows one current work plan with its task graph, both named in [ai/HANDOFF.md](ai/HANDOFF.md).
 - A project has one master plan with rounds, phases, features and tasks, and each task names a role: [plan standard](docs/standards/09-implementation-plan.md) and [plan commands](tooling/copy/scripts/plan/README.md).
-- The long plan of AK-Core is in the [specification](docs/spec/README.md) and waits for the owner.
+- The roadmap of AK-Core, stages AK0 to AK9, is in the [specification](docs/spec/README.md) and waits for the owner.
 
 ## Code, tests and faults
 
@@ -186,6 +191,8 @@ A mistake is written down with its real cause. When the owner had to correct it,
 
 The copy is a private project that stands alone: nobody has to open AK-Core again, and the team may edit every file. Follow the [copy guide](docs/copy-guide/README.md), which also says how to set the project's own words and brand and how to prove that the copy works.
 
+In the copy, a new feature has its page in `apps/web/src/app/`, its API part in a module below `libs/domain/`, and its document in `docs/15-plan/features/`. The README of the copy says more.
+
 ## Update these documents
 
 - One fact has one page; other pages link to it. Change that page.
@@ -195,11 +202,11 @@ The copy is a private project that stands alone: nobody has to open AK-Core agai
 
 ## Questions people ask
 
-**Is AK-Core ready to use?** The copy, the design system and the agent setup work. The kernel and the `ak` tool do not exist yet.
+**Is AK-Core ready to use?** The copy, the design system and the agent setup work. The kernel does not exist yet.
 
 **May I use it?** No licence is granted: it is public to be read. See [LICENSE](LICENSE).
 
-**Do I need both Claude Code and Codex?** A review needs a reader that did not write the change. When Codex is not available, a fresh Claude agent does it.
+**Do I need both Claude Code and Codex?** A review needs a reader that did not write the change. When Codex is not available, a fresh Claude agent does it: see [when Codex takes part](#skills-and-commands).
 
 **Can an agent release or approve something?** No. Only the owner can.
 

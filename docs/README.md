@@ -21,6 +21,8 @@ One page per subject. "In a project" is the page of the private copy (its source
 
 | Subject | Here | In a project |
 |---|---|---|
+| Every skill, and what it is for | [skill table](../README.md#skills-and-commands) | `README.md`, "Skills" |
+| Every command: checks, tests and tools | [tooling](../tooling/README.md), which links the page of each folder; [document commands](../tooling/copy/scripts/docs/README.md) | `AGENTS.md`, "Checks"; `apps/README.md`; the `README.md` of a folder in `scripts/` or `tooling/` |
 | Language of replies and files | [report style](../.claude/output-styles/ak-report.md) | the same file; `AGENTS.md` |
 | Context meter and handover | [session](../tooling/session/README.md) | `tooling/session/README.md` |
 | Which model and effort an agent gets | [models](../tooling/global-settings/files/agent-models.md) | `AGENTS.md`, working rule 6 |
