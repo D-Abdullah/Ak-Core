@@ -11,7 +11,7 @@ Task T4.1 of the [2.0 plan](ak-default-2.0-plan.md), 2026-12-26. A row is here o
 | 3 | The package for the owner's global settings is in `ai/waves/`, beside the plan. It is a tool, not a plan | 1 folder, after T4.21 is joined | Move to `tooling/global-settings/` | T4.3 |
 | 4 | `docs/STRUCTURE.md` does not name `docs/research/`, `docs/handoffs/`, `tooling/copy/`, `.claude/` or the history in `ai/prep/` | 5 places | Added, with a rule for names | T4.1, done |
 | 5 | `tooling/README.md` does not list `copy/`, `review/`, `session/` and `waves/`; `docs/README.md` does not list `standards/` and `STRUCTURE.md` | 6 rows | Added with the folder guides | T4.4 |
-| 6 | `ai/HANDOFF.md` allows ten lines per batch and holds many long ones about work that is closed | 1 file | Closed batches are shortened to one line; Git keeps the long text | T4.4 |
+| 6 | `ai/HANDOFF.md` allows ten lines per batch and holds many long ones about work that is closed | 1 file | Closed batches moved word for word to `ai/waves/ak-default-2.0-log.md` | T4.4, done |
 
 ## Waits for the owner: deletions
 

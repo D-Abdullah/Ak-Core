@@ -60,7 +60,7 @@ Send the owner the address (`http://127.0.0.1:47810`, or `WEB_PORT`), what to do
 | Accessibility | The path by keyboard alone, focus visible, names on every control, errors announced |
 | Edge cases | Double press sends once, a very long name, the most rows the page gets, offline |
 
-Each row gets a check or a written reason. What does not fit goes to the backlog, listed. One pass: no second round of polishing. Review comes once per batch (`ak-review`).
+Each row gets a check or a written reason. A minor finding that does not fit goes to the backlog, listed; approved scope goes there only with the word of the owner. One pass: no second round of polishing. Review comes once per batch (`ak-review`).
 
 ## Steps and time
 
