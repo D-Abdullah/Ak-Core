@@ -22,7 +22,7 @@
 // are taken once the paint is stable (two equal frames), so load cannot change the counts (DT4-07).
 // Containment (round 1, D-10): text cut without an ellipsis, flex/grid children escaping their container and text overflowing a visible box, at 320/390/640 (each density) and with text spacing.
 // Media queries (round 2, Codex P2-CSS-01): every media query in the page's stylesheets is parsed and evaluated; an invalid one is a finding.
-// Not covered: rings that appear only after a transition-delay (transitions are disabled to compare end states). Hover and pressed contrast is checked (first 40 interactive elements per page plus one per further variant; see states()), not for a control without text or icon (a switch, a field). A contrast node that axe leaves undecided is measured by the runner. Needs people or devices: screen-reader speech, real devices, 200 % browser zoom beyond the 640 px reflow approximation.
+// Not covered: rings that appear only after a transition-delay (transitions are disabled to compare end states). Hover and pressed contrast is checked (first 40 interactive elements per page plus one per further variant; see states()), not for a control without text or icon (a switch, a field). A shown text that axe did not judge is measured by the runner (gate-text.ts). Needs people or devices: screen-reader speech, real devices, 200 % browser zoom beyond the 640 px reflow approximation.
 // --visual writes qa/visual/*.png (4 mode/width pairs); add --compare <baseline dir> to report pixel changes for review.
 // --aria compares each card's Playwright ARIA snapshot (names, roles, states) with qa/aria/<Card>.yml and fails on any difference; --aria --update rewrites them after review.
 // Fonts: the gate loads the files of the families in qa/shipped-fonts.json and asks the browser which font it drew with (gate-fonts.ts). While none ships it says so.
@@ -40,6 +40,7 @@ import { amountOf, byPlace, fewer, keyOf, valid, worse, type Known } from './gat
 import { contrastReport } from './gate-contrast.ts';
 import { isTemplate, LIMITS, pageSpeed, PROFILE, speedReport } from './gate-speed.ts';
 import { loadSteady } from './gate-load.ts';
+import { JUDGE_TEXTS, PAINT } from './gate-text.ts';
 import { merge, split, startParts, treeHash, type Finding, type Part, type Unit } from './gate-parts.ts';
 
 const require = createRequire(import.meta.url);
@@ -216,20 +217,6 @@ const FOCUS_BOX = `(() => { const e = document.activeElement; let r = e.getBound
   let a = e.parentElement; for (let i = 0; i < 3 && a; i++, a = a.parentElement) { const q = a.getBoundingClientRect(); if (q.width * q.height > 400000) break; L = Math.min(L, q.left); T = Math.min(T, q.top); R = Math.max(R, q.right); B = Math.max(B, q.bottom); }
   const x = Math.max(0, Math.floor(L - 8)), y = Math.max(0, Math.floor(T - 8));
   return { x, y, width: Math.max(1, Math.min(innerWidth - x, Math.ceil(R - L + 16))), height: Math.max(1, Math.min(innerHeight - y, Math.ceil(B - T + 16))) }; })()`;
-// Colour helpers shared by CONTRAST and STATE_RATIO (1.0.1 audit, P2-19): paint() composites a colour (or nothing) at element n over every background from
-// n to the root in paint order, and applies each element's opacity once, to everything painted inside that element (group opacity). Opaque white is the canvas.
-// onImage runs when a background image is visible behind the result. Ratios are never rounded before a comparison (P2-18); show() rounds down for messages.
-const PAINT = `const rgb = (c) => { const m = c.match(/^rgba?\\(([^)]+)\\)$/); if (!m) { if (!c || /^(none|url\\(|context-)/.test(c)) return null; // no plain colour
-      const x = new OffscreenCanvas(1, 1).getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 }; } const v = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v[3] ?? 1 }; };
-  const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
-  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  const over = (t, c) => { const k = c.a * (1 - t.a); return { r: t.r + c.r * k, g: t.g + c.g * k, b: t.b + c.b * k, a: t.a + k }; }; // t premultiplied, c not
-  const fade = (c, a) => ({ ...c, a: c.a * a });
-  const paint = (n, top, onImage) => { const none = { r: 0, g: 0, b: 0, a: 0 }; let p = over(none, top || none);
-    for (let x = n; x; x = x.parentElement) { const s = getComputedStyle(x); if (onImage && p.a < 0.999 && s.backgroundImage && s.backgroundImage !== 'none') onImage();
-      const c = rgb(s.backgroundColor); if (c) p = over(p, c); const o = parseFloat(s.opacity); p = { r: p.r * o, g: p.g * o, b: p.b * o, a: p.a * o }; }
-    return over(p, { r: 255, g: 255, b: 255, a: 1 }); };
-  const show = (r) => (Math.floor(r * 1000) / 1000).toFixed(3);`;
 const CONTRAST = `(() => { ${PAINT} // round 5, T-14: SVG text (axe skips it) and WCAG 1.4.11 control boundaries
   const bad = [];
   document.querySelectorAll('svg text').forEach((t) => { const s = getComputedStyle(t), c0 = rgb(s.fill); if (!c0 || !t.textContent.trim()) return; // computed fill-opacity is inherited: it already holds an ancestor's value
@@ -375,10 +362,12 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
   const line = (e, side) => { const s = getComputedStyle(e), c = rgb(s['border' + side + 'Color']); return s['border' + side + 'Style'] === 'none' || !c || c.a === 0 ? 0 : parseFloat(s['border' + side + 'Width']); };
   const joined = (e, o, w) => { const g = e.parentElement; if (o.previousElementSibling !== e || !g.matches('.ak-btngroup, .ak-splitbtn') || !e.matches('.ak-btn') || !o.matches('.ak-btn')) return false;
     const rtl = getComputedStyle(g).direction === 'rtl'; return w <= Math.min(line(e, rtl ? 'Left' : 'Right'), line(o, rtl ? 'Right' : 'Left')) + 0.1; };
-  // A sticky part lies over whatever scrolls below it, so its boxes prove nothing at one scroll position. The thirteen points below decide: they scroll the other target into
-  // view first and ask who takes the click there, so a bar that a target cannot be scrolled clear of is still a finding
+  // A sticky part lies over whatever scrolls below it, so its boxes prove nothing at one scroll position. Such a pair is judged below, at three scroll positions
   const pinned = (e) => { for (let a = e; a; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return a; return null; };
   const H = els.map(hit), M = els.map(need), P = els.map(pinned);
+  // how far each hit area reaches past the box, so that it can be placed again wherever the box is after a scroll
+  const D = els.map((e, i) => { const r = e.getBoundingClientRect(), h = H[i]; return { L: h.L - r.left, T: h.T - r.top, R: h.R - r.right, B: h.B - r.bottom }; });
+  const area = (i) => { const r = els[i].getBoundingClientRect(), d = D[i]; return { L: r.left + d.L, T: r.top + d.T, R: r.right + d.R, B: r.bottom + d.B }; };
   els.forEach((e, i) => { const h = H[i], min = M[i], tol = min === ${TARGET_MIN} ? 0.001 : 0.02, q = e.getBoundingClientRect(); const [w, t] = min === ${APP_MIN} ? [Math.min(q.width, h.R - h.L), Math.min(q.height, h.B - h.T)] : [h.R - h.L, h.B - h.T]; // an APP control is that big itself
     if (w < min - tol || t < min - tol) { const col = e.matches('.ak-cal__day') ? e.closest('td') : e.matches('.ak-cal td') ? e : null, cal = col && col.closest('.ak-cal');
       if (min > ${TARGET_MIN} && cal && t >= min - tol && w >= ${TARGET_MIN} && w >= col.getBoundingClientRect().width - 0.5 && cal.getBoundingClientRect().width < 7 * min) days++; else fail(min, e, w, t); }
@@ -388,17 +377,24 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
   // Thirteen points of each box are asked who takes the click there: nine at 25, 50 and 75 % of each axis, and four 3 px inside the middle of each side (a border line that neighbours share
   // is up to 2 px). WCAG 2.5.8 allows a target under 24 px that has enough room around it; this system does not (see TARGET_MIN), so its spacing rule needs no check of its own
   const known = new Set(els), owner = (t) => { for (; t; t = t.parentElement) if (known.has(t)) return t; return null; };
+  // Who takes a click at the thirteen points of a target where it is now
+  const takersOf = (i) => { const o = els[i], q = o.getBoundingClientRect(), { L: l, T: t, R: r, B: b } = H[i].grown ? { L: q.left, T: q.top, R: q.right, B: q.bottom } : area(i); // a grown area: the points stay on the box
+    const at = (f, a, z) => a + f * (z - a), xs = [0.25, 0.5, 0.75].map((f) => at(f, l, r)), ys = [0.25, 0.5, 0.75].map((f) => at(f, t, b));
+    const points = [...xs.flatMap((x) => ys.map((y) => [x, y])), [l + 3, ys[1]], [r - 3, ys[1]], [xs[1], t + 3], [xs[1], b - 3]], takers = new Set();
+    for (const [x, y] of points) { const k = owner(document.elementFromPoint(x, y)); if (k && k !== o && !k.contains(o) && !o.contains(k)) takers.add(k); }
+    return takers; };
+  const meet = (i, j) => { const a = area(i), b = area(j); return Math.min(a.R, b.R) - Math.max(a.L, b.L) > 0.5 && Math.min(a.B, b.B) - Math.max(a.T, b.T) > 0.5; };
   els.forEach((o, i) => { const was = []; for (let a = o.parentElement; a; a = a.parentElement) was.push([a, a.scrollLeft, a.scrollTop]);
-    const p = o.getBoundingClientRect(); o.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const q = o.getBoundingClientRect(), dx = q.left - p.left, dy = q.top - p.top, h = H[i].grown ? { L: p.left, R: p.right, T: p.top, B: p.bottom } : H[i];
-    const at = (f, a, b) => a + f * (b - a), xs = [0.25, 0.5, 0.75].map((f) => at(f, h.L, h.R) + dx), ys = [0.25, 0.5, 0.75].map((f) => at(f, h.T, h.B) + dy);
-    const points = [...xs.flatMap((x) => ys.map((y) => [x, y])), [h.L + dx + 3, ys[1]], [h.R + dx - 3, ys[1]], [xs[1], h.T + dy + 3], [xs[1], h.B + dy - 3]], takers = new Set();
-    for (const [x, y] of points) { const t = owner(document.elementFromPoint(x, y)); if (t && t !== o && !t.contains(o) && !o.contains(t)) takers.add(t); }
-    for (const t of takers) overlap.push(name(t) + ' takes clicks of ' + name(o));
-    // A bar pinned over a corner can miss all thirteen points. So the boxes are compared too, at the middle, the start and the end of the scroll: a target that the bar covers in all three cannot be scrolled clear of it
-    const under = (t) => { const a = o.getBoundingClientRect(), b = t.getBoundingClientRect(); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5; };
-    let covering = els.filter((t, j) => P[j] && P[j] !== P[i] && !takers.has(t) && !t.contains(o) && !o.contains(t) && under(t));
-    for (const block of ['start', 'end']) { if (!covering.length) break; o.scrollIntoView({ block, inline: 'center', behavior: 'instant' }); covering = covering.filter(under); }
-    for (const t of covering) overlap.push(name(t) + ' covers ' + name(o));
+    o.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const takers = takersOf(i);
+    // Two targets that stick together, or not at all, keep their places beside each other: what is true here is true at every scroll position. Every other pair with a
+    // sticky part may be clear somewhere, so it counts only when it is taken or covered at the middle, the start and the end of the scroll
+    for (const t of takers) if (P[els.indexOf(t)] === P[i]) overlap.push(name(t) + ' takes clicks of ' + name(o));
+    els.forEach((t, j) => { if (P[j] === P[i] || t.contains(o) || o.contains(t)) return;
+      // the one that is scrolled is the one that does not stick; for a sticky o and another t the boxes are compared when t is the target
+      const mover = P[i] && !P[j] ? t : o, taken = takers.has(t), crossed = () => mover === o && meet(i, j); if (!taken && !crossed()) return;
+      const always = ['center', 'start', 'end'].every((block) => { mover.scrollIntoView({ block, inline: 'center', behavior: 'instant' }); return takersOf(i).has(t) || crossed(); });
+      o.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      if (always) overlap.push(name(t) + (taken ? ' takes clicks of ' : ' covers ') + name(o)); });
     for (const [a, x, y] of was) { a.scrollLeft = x; a.scrollTop = y; } });
   return { checked, days, small, overlap, lost: lost.map(name) }; })()`;
 // Chromium keeps an invalid query's text (it just never matches), so each width query is parsed and its matchMedia() result compared with the
@@ -711,7 +707,7 @@ const desktop = async (pg: any, c: string, d: string, dir = 'ltr') => { for (con
 // node and a changed or replaced one fails even when the count stays the same (1.0.1 audit, P2-12)
 const axe = async (pg: any, c: string, mode: string, dir = 'ltr') => { await pg.addScriptTag({ content: AXE });
   // the state of a contrast node is read from the page, not from its class or text (R2-P2-QA-10): an enabled control, also around the text, never counts as a disabled sample
-  const { res, open: undecided, rest, onImage }: { res: { id: string; nodes: string[] }[]; open: number; rest: string[]; onImage: { who: string; fg: number[] | null; min: number }[] } = await pg.evaluate(`(async () => {
+  const { res, byAxe, here, shown, judged, rest, onImage }: { res: { id: string; nodes: string[] }[]; byAxe: number; here: number; shown: number; judged: number; rest: string[]; onImage: { who: string; fg: number[] | null; min: number }[] } = await pg.evaluate(`(async () => {
     // a bar that is pinned while the page scrolls stands at its own place during the scan: which row it half covers is an accident of the window height, and target-size would report that row.
     // Whether a target can be scrolled clear of the bar is decided by the overlap check (W3-1, W3-2)
     const bars = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'sticky').map((e) => [e, e.getAttribute('style')]);
@@ -719,16 +715,15 @@ const axe = async (pg: any, c: string, mode: string, dir = 'ltr') => { await pg.
     const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'] } });
     for (const [e, s] of bars) { if (s === null) e.removeAttribute('style'); else e.setAttribute('style', s); }
     const state = (e) => { const c = e && e.closest('${TARGET_SEL}, [tabindex], [onclick], [contenteditable], label'); return !c ? 'not a control' : c.matches(':disabled') || c.closest('[aria-disabled="true"]') ? 'inactive control' : 'enabled control'; };
-    // Round 2 (same class as R2-P2-QA-05 and 08): axe reports text that it cannot judge (short text, a symbol, an overlap, an SVG behind it) as incomplete, not as a violation. Those
-    // nodes are measured here from the computed colours, and a text over a background image on the pixels behind it (below)
-    ${PAINT} const onImage = [];
-    const rest = r.incomplete.filter((v) => v.id === 'color-contrast').flatMap((v) => v.nodes).flatMap((x) => { const t = x.target.join(' '), e = x.element || document.querySelector(t); if (!e) return [t + ': not found']; let image = false; const s = getComputedStyle(e), c = e.closest('svg') ? rgb(s.fill) : rgb(s.webkitTextFillColor);
-      if (!c) return [t + ': no text colour']; const q = ratio(paint(e, c), paint(e, null, () => { image = true; })), big = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && +s.fontWeight >= 700);
-      const who = t + ' "' + (e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40) + '"'; if (image) { let o = 1; for (let a = e; a; a = a.parentElement) o *= parseFloat(getComputedStyle(a).opacity); e.setAttribute('data-qa-u', String(onImage.length)); onImage.push({ who, fg: c.a * o < 0.999 ? null : [c.r, c.g, c.b], min: big ? 3 : 4.5 }); return []; }
-      return q < (big ? 3 : 4.5) ? [who + ' ' + show(q) + ':1'] : []; });
-    return { open: r.incomplete.filter((v) => v.id === 'color-contrast').flatMap((v) => v.nodes).length, rest, onImage, res: r.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((x) => { const t = x.target.join(' '), e = x.element || document.querySelector(t), d = x.any.map((y) => y.data).find((y) => y && y.fgColor);
+    // the undecided nodes and the texts that axe dropped are measured from the computed colours; a text over a background image on the pixels behind it (below)
+    ${JUDGE_TEXTS}
+    const m = judgeTexts(r);
+    const onImage = m.images.map(({ e, who, fg, min }, i) => { e.setAttribute('data-qa-u', String(i)); return { who, fg, min }; });
+    return { byAxe: m.byAxe, here: m.here, shown: m.texts.length, judged: m.judged.size, rest: m.bad, onImage, res: r.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((x) => { const t = x.target.join(' '), e = x.element || document.querySelector(t), d = x.any.map((y) => y.data).find((y) => y && y.fgColor);
     return t + ' "' + ((e && e.textContent) || '').trim().replace(/\\s+/g, ' ').slice(0, 60) + '"' + (d ? ' [' + state(e) + '] ' + d.fgColor + ' on ' + d.bgColor : ''); }) })) }; })()`);
-  bump(dir === 'rtl' ? 'axe runs @rtl' : 'axe runs'); bump('contrast nodes axe left undecided, measured here', undecided);
+  bump(dir === 'rtl' ? 'axe runs @rtl' : 'axe runs'); bump('texts judged by axe', byAxe); bump('texts axe did not judge, measured here', here + onImage.length);
+  // a card whose texts were all left out would pass with nothing checked
+  if (shown && !judged && !onImage.length) add({ check: 'contrast', rule: 'contrast-not-judged', page: c, mode, dir, detail: `${shown} shown text(s), the contrast of none was judged` });
   for (const [k, { who, fg, min }] of onImage.entries()) { const at = `document.querySelector('[data-qa-u="${k}"]')`; if (!fg) { rest.push(`${who}: translucent text over a background image, not measured`); continue; }
     const clip = await pg.evaluate(`(() => { const e = ${at}; e.scrollIntoView({ block: 'center', inline: 'nearest' }); const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(), x = Math.max(0, Math.floor(r.left)), y = Math.max(0, Math.floor(r.top)); return { x, y, width: Math.max(1, Math.ceil(r.right) - x), height: Math.max(1, Math.ceil(r.bottom) - y) }; })()`);
     const as = async (colour: string) => { await pg.evaluate(`(() => { const e = ${at}; window.__qaCss ??= { was: e.getAttribute('style') }; for (const p of ['-webkit-text-fill-color', 'fill']) e.style.setProperty(p, '${colour}', 'important'); e.style.setProperty('text-shadow', 'none', 'important'); })()`); return (await shot(pg, clip, c, mode, dir)).toString('base64'); };

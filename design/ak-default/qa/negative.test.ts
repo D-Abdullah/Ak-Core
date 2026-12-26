@@ -20,6 +20,7 @@ import { expoBrandProblems } from '../source/check-exports.ts';
 import { readSettings } from '../source/checks.ts';
 import { contrastReport, contrastRows, lcOf } from './gate-contrast.ts';
 import { loadSteady, NETWORK_CHANGED } from './gate-load.ts';
+import { gateCases } from './gate-cases.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const opt = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? undefined : process.argv[i + 1]; };
@@ -609,7 +610,8 @@ const REVIEW: (Case | Check | Build)[] = [
     const section = readFileSync(join(d, 'README.md'), 'utf8').split(/^## /m).find((s) => s.startsWith(`${name}\n`)) ?? '';
     return /prompt-digest\.txt/.test(section) && /delimited data/.test(section) ? '' : `section "${name}" ${section ? 'does not say it' : 'does not exist'}`; }) },
 ];
-const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS, ...REVIEW, OWN, CUT];
+const GATE = gateCases({ files: FILES, root: ROOT, here: HERE, node, card, rule });
+const LIST: (Case | Check | Build)[] = [...CASES, ...GATE.cases, ...PARTS, ...CHECKS, ...BUILDS, ...REVIEW, OWN, CUT, ...GATE.checks];
 const unknown = (WANTED ?? []).filter((w) => !LIST.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
 const run = async (c: Case): Promise<{ ok: boolean; got: string }> => {
   const d = mkdtempSync(join(tmpdir(), 'ak-qa-neg-'));

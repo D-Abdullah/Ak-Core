@@ -1,12 +1,14 @@
 // AK Default — every page card with every demo theme: the contrast rule of axe and sideways overflow, in four modes, Arabic and English, at 390 and 1280 px.
 // Usage: cd qa && node theme-pages.ts [--only TemplateWebHome,TemplatePricing] [--theme demo-forest]. Build first; it reads components/ and exports/brands/.
-// It does not check the rest of axe, hover or pressed colours, focus rings or clipped text: run.ts does that for AK Default itself. Text that axe cannot
-// judge and that stands over a picture or is faded is counted and printed, not measured. Exit 1 on a finding, 2 when the call is refused or no page was checked.
+// Every page must show the template, with the same number of texts in each mode. It does not check the rest of axe, hover or pressed colours, focus rings or
+// clipped text: run.ts does that for AK Default itself. Text that axe does not judge is measured by gate-text.ts; over a background image it is only counted and printed.
+// Exit 1 on a finding, 2 when the call is refused or no page was checked.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { cardPath, cards, LANGS, MODES, serve } from './card-page.ts';
 import { loadSteady } from './gate-load.ts';
+import { JUDGE_TEXTS } from './gate-text.ts';
 import { THEMES } from '../source/tokens/theme.ts';
 
 const require = createRequire(import.meta.url);
@@ -43,24 +45,17 @@ const CUT = `(() => { const cuts = (e) => getComputedStyle(e).overflowX !== 'vis
       return true; };
     return [...shell.querySelectorAll('*')].filter((e) => out(e) && !(e.parentElement !== shell && out(e.parentElement)))
       .map((e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/).join('.') : '')); }).slice(0, 5).join(', '); })()`;
-// axe leaves a text undecided when it is one character, is overlapped or has a picture behind it. Those are measured here from the computed colours, by the
-// same sum as in run.ts (which does not export it). Over a background image there is no one colour, so such a text, and a faded one, is only counted
-const CONTRAST = `(async () => { const r = await axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } });
-  const canvas = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
-  const rgb = (c) => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = c; canvas.fillRect(0, 0, 1, 1); const d = canvas.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
-  const mix = (top, under) => under.map((u, i) => (i < 3 ? top[i] * top[3] + u * (1 - top[3]) : 1));
-  const channel = (x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4);
-  const lum = (c) => 0.2126 * channel(c[0]) + 0.7152 * channel(c[1]) + 0.0722 * channel(c[2]);
-  let measured = 0, unmeasured = 0; const bad = [];
-  for (const node of r.incomplete.flatMap((v) => v.nodes)) { const e = document.querySelector(node.target.join(' ')); if (!e) { unmeasured++; continue; }
-    const layers = []; let image = false, faded = false;
-    for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); image ||= s.backgroundImage !== 'none'; faded ||= s.opacity !== '1'; const c = rgb(s.backgroundColor); layers.unshift(c); if (c[3] === 1) break; }
-    if (image || faded) { unmeasured++; continue; }
-    const under = layers.reduce((u, c) => mix(c, u), [255, 255, 255, 1]), s = getComputedStyle(e), text = mix(rgb(e.closest('svg') ? s.fill : s.webkitTextFillColor), under);
-    const pair = [lum(text), lum(under)].sort((a, b) => a - b), ratio = (pair[1] + 0.05) / (pair[0] + 0.05), big = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && +s.fontWeight >= 700);
-    measured++; if (ratio < (big ? 3 : 4.5)) bad.push(node.target.join(' ') + ' ' + (Math.floor(ratio * 100) / 100) + ':1 (measured)'); }
+// axe does not judge every text, so the rest is measured by the sum of gate-text.ts, the same as in run.ts. Over a background image there is no one colour,
+// so such a text is only counted here. For each instance of the template the answer says what is shown and what was judged
+const CONTRAST = (card: string, lang: string) => `(async () => { const r = await axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } });
+  ${JUDGE_TEXTS}
+  const m = judgeTexts(r);
+  const bad = m.bad.map((x) => x + ' (measured)');
   for (const x of r.violations.flatMap((v) => v.nodes)) { const d = x.any.map((y) => y.data).find((y) => y && y.fgColor); bad.push(x.target.join(' ') + (d ? ' ' + d.fgColor + ' on ' + d.bgColor + ' ' + d.contrastRatio + ':1' : '')); }
-  return { passed: r.passes.reduce((n, v) => n + v.nodes.length, 0), measured, unmeasured, bad }; })()`;
+  const shown = (e) => e.getClientRects().length > 0 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+  const instances = [...document.querySelectorAll('.pv-panel[lang="${lang}"] [data-ak-component="${card}"]')].map((root) => {
+    const inside = m.texts.filter((e) => root.contains(e)); return { shown: shown(root), texts: inside.length, judged: inside.filter((e) => m.judged.has(e)).length }; });
+  return { byAxe: m.byAxe, measured: m.here, unmeasured: m.images.length, bad, instances }; })()`;
 
 const { server, port } = await serve('127.0.0.1', 0);
 const browser = await chromium.launch();
@@ -89,6 +84,7 @@ const check = async (card: string, name: string, lang: string) => {
   await page.evaluate(() => document.fonts.ready);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
+    const counts: [string, number][] = []; // the shown texts of the template in each mode
     for (const mode of MODES) {
       await page.evaluate((m: string) => { document.documentElement.dataset.theme = m; return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); }, mode);
       const where = `${name} ${lang} ${mode} ${width}px`;
@@ -96,10 +92,18 @@ const check = async (card: string, name: string, lang: string) => {
       if (scroll > width + 1) found(`${card}: sideways overflow at ${width}px, ${await page.evaluate(OVERFLOWERS)}`, `${where} (${scroll}px)`);
       const cut: string = await page.evaluate(CUT);
       if (cut) found(`${card}: cut at the edge of the page shell, ${cut}`, where);
-      const contrast: { passed: number; measured: number; unmeasured: number; bad: string[] } = await page.evaluate(CONTRAST);
-      texts += contrast.passed; measured += contrast.measured; unmeasured += contrast.unmeasured;
+      const contrast: { byAxe: number; measured: number; unmeasured: number; bad: string[]; instances: { shown: boolean; texts: number; judged: number }[] } = await page.evaluate(CONTRAST(card, lang));
+      texts += contrast.byAxe; measured += contrast.measured; unmeasured += contrast.unmeasured;
       for (const node of contrast.bad) found(`${card}: contrast ${node}`, where);
+      // asked of each theme, language, mode and width on its own: the totals of the whole run say nothing about one empty page
+      const { instances } = contrast;
+      if (!instances.length || instances.some((i) => !i.shown || !i.texts)) found(`${card}: the template is not shown, or shows no text`, where);
+      else if (instances.some((i) => !i.judged)) found(`${card}: no text of the template could be judged for contrast`, where);
+      counts.push([mode, instances.reduce((n, i) => n + i.texts, 0)]);
     }
+    // a mode changes colours, never what is on the page
+    const most = Math.max(...counts.map(([, n]) => n));
+    for (const [mode, n] of counts) if (n < most) found(`${card}: shows ${n} texts, ${most} in another mode`, `${name} ${lang} ${mode} ${width}px`);
   }
   await context.close();
 };
@@ -115,7 +119,7 @@ try {
 } finally { await browser.close(); server.close(); }
 
 for (const [what, where] of [...findings].sort()) console.log(`FINDING ${what}\n  at ${where.slice(0, 4).join('; ')}${where.length > 4 ? ` and ${where.length - 4} more` : ''}`);
-console.log(`${done.size} page card(s), ${themes.join(' and ')}: ${checked} page loads, each in ${MODES.length} modes at ${WIDTHS.join(' and ')} px; contrast: ${texts} texts judged good by axe, ${measured} that axe left undecided measured here, ${unmeasured} over a picture or faded and not measured`);
+console.log(`${done.size} page card(s), ${themes.join(' and ')}: ${checked} page loads, each in ${MODES.length} modes at ${WIDTHS.join(' and ')} px; contrast: ${texts} texts judged by axe, ${measured} that axe did not judge measured here, ${unmeasured} over a picture and not measured`);
 if (!checked || !texts) refuse('no page was checked');
 console.log(findings.size ? `FINDINGS ${findings.size}` : 'THEMES ON PAGES OK: 0 findings');
 process.exit(findings.size ? 1 : 0);
