@@ -111,3 +111,18 @@
   .ak-pub-contact__form { grid-area: auto; padding: var(--space-inset-md); }
   .ak-pub-ways { grid-area: auto; }
 }
+
+/* ── Blog: one lead story with its scene, then a dated list ── */
+.ak-pub-lead-story { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-64); align-items: center; }
+.ak-pub-lead-story__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); }
+.ak-pub-scene { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-lg); background: var(--color-bg-canvas); border: var(--border-width-default) solid var(--color-border-default); border-block-start: var(--border-width-strong) solid var(--color-border-selected); border-radius: var(--radius-card); }
+.ak-pub-band .ak-pub-scene { margin: 0; }
+.ak-pub-posts__list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.ak-pub-posts__list > li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-4) var(--space-inline-lg); padding-block: var(--space-stack-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-pub-posts:has(input[value="work"]:checked) li:not([data-topic="work"]),
+.ak-pub-posts:has(input[value="product"]:checked) li:not([data-topic="product"]),
+.ak-pub-posts:has(input[value="docs"]:checked) li:not([data-topic="docs"]) { display: none; }
+@media (max-width: {bp-md-down}) {
+  .ak-pub-lead-story, .ak-pub-posts__list > li { grid-template-columns: minmax(0, 1fr); }
+  .ak-pub-lead-story { gap: var(--space-stack-lg); }
+}
