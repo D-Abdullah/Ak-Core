@@ -241,3 +241,20 @@ export function orderFindings(plan) {
   }
   return out;
 }
+
+/**
+ * What waits for the owner, as list lines, from the table in STATUS.md. The start page of the plan and the progress
+ * command both show it. A page that is missing or not filled in never reads as "nothing".
+ */
+export function ownerItems(root) {
+  const lines = exists(root, 'STATUS.md') ? section(read(root, 'STATUS.md').replaceAll('\r\n', '\n'), 'Waiting for the owner') : null;
+  if (!lines) return '- unknown: STATUS.md has no section "Waiting for the owner"';
+  // The first two table lines are the head and the rule. An escaped pipe belongs to its cell.
+  const rows = lines.filter((l) => l.startsWith('|')).slice(2).map((l) => l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim())).filter(([, step]) => step);
+  const open = rows.filter(([, step]) => !step.includes('[[FILL'));
+  // The line is shown on other pages: a link would point from the wrong folder, a comment mark could damage a built block.
+  const plain = (text) => text.replace(/\[([^\]]*)\]\(([^)]*)\)/g, '$1 ($2)').replaceAll('<!--', '&lt;!--').replace(/[\s\p{Cc}\p{Cf}]+/gu, ' ').trim();
+  const items = open.map(([, step, why]) => `- ${plain(step)}${why ? ` (${plain(why)})` : ''}`);
+  if (open.length < rows.length) items.push('- unknown: the table in STATUS.md is not filled in yet');
+  return items.join('\n') || '- nothing';
+}

@@ -940,3 +940,25 @@ describe('what the feature pages say', () => {
     assert.doesNotMatch(read(root, F1), /: done \(/);
   });
 });
+
+describe('what waits for the owner', () => {
+  const owner = (root) => read(root, START).match(/### Waiting for the owner\n\n([\s\S]*?)\n\n### Open gaps/)[1];
+  const table = (...rows) => `# Status\n\n## Waiting for the owner\n\n| # | Step | Why it waits |\n|---|---|---|\n${rows.join('\n')}\n\n## Progress\n`;
+
+  it('stands on the start page, and a changed table makes the page out of date', () => {
+    const root = planned();
+    assert.match(owner(root), /^- unknown: STATUS\.md has no section/);
+    write(root, 'STATUS.md', table('| 1 | [[FILL: first decision]] | |'));
+    refused(root, /README\.md: out of date/, '--current');
+    ok(root, 'plan/build.mjs');
+    assert.equal(owner(root), '- unknown: the table in STATUS.md is not filled in yet');
+    write(root, 'STATUS.md', table('| 1 | Read [the design](docs/07-data/DATA-MODEL.md) <!-- built:plan --> | The API \\| web wait |'));
+    ok(root, 'plan/build.mjs');
+    assert.equal(owner(root), '- Read the design (docs/07-data/DATA-MODEL.md) &lt;!-- built:plan --> (The API \\| web wait)');
+    ok(root, 'plan/check.mjs', '--current');
+    write(root, 'STATUS.md', table());
+    refused(root, /README\.md: out of date/, '--current');
+    ok(root, 'plan/build.mjs');
+    assert.equal(owner(root), '- nothing');
+  });
+});

@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Usage, parseArgs } from '../docs/lib.mjs';
-import { byId, section } from '../plan/model.mjs';
+import { byId, ownerItems } from '../plan/model.mjs';
 import { command, flat, git, projectPlan, stateOf } from './lib.mjs';
 
 const USAGE = 'node scripts/report/progress.mjs [--root <dir>]';
@@ -29,17 +29,6 @@ const SHOWN = 5;
 const textOf = (root, rel) => (fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8') : '');
 /** The rows of the table in some lines, without its head and rule. */
 const rowsOf = (lines) => lines.filter((l) => l.startsWith('|')).slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
-
-/** What waits for the owner. A page that is missing or not filled in never reads as "nothing". */
-function ownerItems(root) {
-  const lines = section(textOf(root, 'STATUS.md').replaceAll('\r\n', '\n'), 'Waiting for the owner');
-  if (!lines) return '- unknown: STATUS.md has no section "Waiting for the owner"';
-  const rows = rowsOf(lines).filter(([, step]) => step);
-  const open = rows.filter(([, step]) => !step.includes('[[FILL'));
-  const items = open.map(([, step, why]) => `- ${flat(step)}${why ? ` (${flat(why)})` : ''}`);
-  if (open.length < rows.length) items.push('- unknown: the table in STATUS.md is not filled in yet');
-  return items.join('\n') || '- nothing';
-}
 
 /** The newest lessons, so that a person sees them without opening the file. */
 function lessons(root) {

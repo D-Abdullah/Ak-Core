@@ -1,7 +1,7 @@
 // Turns a loaded plan into the built parts of its pages, as text. The same plan gives the same bytes.
 // It reads only; build.mjs writes what this returns. Every state comes from the head of a task file.
 import path from 'node:path';
-import { PLAN, byId, exists, featureRows, hash, listOf, partsOf, read, rolesOf, section, taskIdsIn } from './model.mjs';
+import { PLAN, byId, exists, featureRows, hash, listOf, ownerItems, partsOf, read, rolesOf, section, taskIdsIn } from './model.mjs';
 import { NO_ROLES, bareFeatures, mockPages, quietRoles, requirements, uncovered, unreachedMocks } from './gaps.mjs';
 import { phaseGaps } from './rules.mjs';
 import { idRe, listFiles, loadTable, under } from '../docs/lib.mjs';
@@ -62,6 +62,7 @@ function startPage(plan, file) {
     '', '### Running now', '', listed(file, plan.tasks.filter((t) => t.status === 'running').sort(order)),
     '', '### Blocked', '', listed(file, plan.tasks.filter((t) => t.status === 'blocked').sort(order)),
     '', '### Next', '', listed(file, next),
+    '', '### Waiting for the owner', '', ownerItems(plan.root),
     '', '### Open gaps', '', openGaps(plan)].join('\n');
 }
 
