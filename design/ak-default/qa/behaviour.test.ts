@@ -572,6 +572,18 @@ for (const [lang, forward, back, way] of [['en', 'ArrowRight', 'ArrowLeft', 1], 
   for (const part of ['close', 'zoom-in', 'next']) { const b = dialog.locator(`[data-ak-viewer="${part}"]`); await b.scrollIntoViewIfNeeded(); const box = (await b.boundingBox())!; reach.push(box.y >= 0 && box.y + box.height <= 256 && box.x >= 0 && box.x + box.width <= 320); }
   check('T2.4', 'media viewer at 400% zoom (320 × 256): close, zoom and next can be scrolled into view', reach.every(Boolean), reach); await p.close(); }
 
+// ── T2.4: media viewer — a picture that fails says so and offers a retry that is announced; a loaded one carries no state
+{ const p = await browser.newPage({ viewport: { width: 800, height: 700 }, reducedMotion: 'reduce' }); const open = '<div class="ak-viewer__media">', good = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+  let n = 0; await p.setContent(read('components/MediaViewer/preview.html').split(open).map((part, i) => i === 0 ? part : `${open}<img alt="x" src="${n++ % 4 === 1 ? good : 'data:image/png;base64,AAAA'}">${part}`).join(''));
+  await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const panel = p.locator('.pv-panel[lang="en"]'), dialog = panel.locator('dialog[id]');
+  await dialog.evaluate((d: HTMLDialogElement) => { (window as any).said = []; d.addEventListener('ak-retry', (e: any) => (window as any).said.push(e.detail.index)); });
+  await panel.locator('[data-ak-view]').first().click(); await p.waitForTimeout(200);
+  const failedOne: (string | null)[] = await dialog.evaluate((d: HTMLDialogElement) => [...d.querySelectorAll('.ak-viewer__slide')].map((s) => s.getAttribute('data-state')));
+  await dialog.locator('.ak-viewer__slide').first().locator('[data-ak-viewer="retry"]').click(); await p.waitForTimeout(200);
+  const said: number[] = await p.evaluate(() => (window as any).said);
+  check('T2.4', 'media viewer: a picture that fails shows the error with a retry that is announced; a loaded one has no state', failedOne[0] === 'error' && failedOne[1] === null && said.length === 1 && said[0] === 0, { failedOne, said }); await p.close(); }
+
 // ── T2.4: chat thread — the reader of older messages is not moved, new ones are counted, reply and send say what was done, the box sends nothing by itself
 for (const lang of ['en', 'ar']) {
   const p = await browser.newPage({ viewport: { width: 800, height: 900 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'ChatThread', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
