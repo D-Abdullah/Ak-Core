@@ -3,12 +3,16 @@
 // and compares every file: none missing, added, changed or with another executable bit. So it fits a copy that nobody
 // has edited yet. Then it checks the content: links, no text of AK-Core's own process, no private path or address,
 // every named path, no leftover folders, executable scripts, both copies of each skill, the checksum list and the
-// origin note. It reads only and runs no file of the copy. It does not build the design system or run tests
+// origin note. It changes nothing and runs no file of the copy. It does not build the design system or run tests
 // (rehearse.mjs does). A named path is found by its first folder name, so a path written without one is not seen.
-// Usage: node tooling/copy/check-copy.mjs <folder> [--source <tree>] [--manifest <file>]
+// With --own-files the copy stands beside files of the folder's owner: then only the files of the copy are checked,
+// and the others are neither reported as added nor checked. If the folder is a repository, a file of the copy that Git
+// ignores there gives a warning, which is not a finding: the copy is whole, but a commit would miss the file.
+// Usage: node tooling/copy/check-copy.mjs <folder> [--own-files] [--source <tree>] [--manifest <file>]
 // Exit codes: 0 = clean; 1 = findings; 2 = usage error.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRIVATE_TEXT, PROCESS_TEXT } from './edition/process-text.mjs';
@@ -24,6 +28,8 @@ const NAMED = new RegExp(String.raw`(?<![\w.@~-]|[\w.@~-]\/)(?:\./)?(${TOPS}/[\w
 const NOT_A_GUIDE = /(\.test\.(mjs|ts)$)|(\.testkit\.ts$)|(^|\/)(tests|testdata)\/|(^|\/)(package-lock\.json|pnpm-lock\.yaml)$/;
 const DESIGN = 'design/ak-default/';
 const ORIGIN = 'ai/CHANGES-FROM-AK-CORE.md';
+// make-copy.mjs leaves this file behind only when a run did not finish.
+const MARKER = 'COPY-NOT-FINISHED.txt';
 
 /** The files that the copy must hold, worked out from the source. Throws a CopyError when the two cannot be compared. */
 function planOf(source, manifest, changes) {
@@ -44,14 +50,59 @@ function listFiles(root) {
     .map((e) => path.relative(root, path.join(e.parentPath, e.name)).split(path.sep).join('/')).sort();
 }
 
+/** The paths of the copy that are there as files, in a folder that also holds other files. Never follows a link. */
+function filesOfCopy(root, paths, linked) {
+  return paths.filter((rel) => {
+    const parts = rel.split('/');
+    let at = root;
+    for (const [i, part] of parts.entries()) {
+      at = path.join(at, part);
+      let found;
+      try { found = fs.lstatSync(at); } catch { return false; }
+      if (i === parts.length - 1) return !found.isDirectory();
+      if (found.isSymbolicLink()) { linked(rel, parts.slice(0, i + 1).join('/')); return false; }
+      if (!found.isDirectory()) return false;
+    }
+    return false;
+  }).sort();
+}
+
+/** Warnings about files of the copy that Git ignores in the folder. A file that Git already tracks is not ignored. */
+function ignoredByGit(root, files) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+  const r = spawnSync('git', ['-C', root, 'check-ignore', '-z', '--stdin'], { input: files.join('\0'), env, encoding: 'utf8', maxBuffer: 1 << 28 });
+  // 0 = some are ignored, 1 = none; anything else is no answer.
+  if (r.status === 0) return r.stdout.split('\0').filter(Boolean).map((rel) => `${rel}: is ignored by Git here, so \`git add\` leaves it out`);
+  return r.status === 1 ? [] : [`Git did not say which files it ignores: ${(r.stderr || r.error?.message || '').trim()}`];
+}
+
+/** Runs the link checker on the folder or, beside own files, on a temporary folder with the files of the copy alone. */
+function checkLinks(root, files, own) {
+  const checker = path.join(here, '../validators/check-references.mjs');
+  if (!own) return spawnSync(process.execPath, [checker, '--root', root], { encoding: 'utf8' });
+  const alone = fs.mkdtempSync(path.join(os.tmpdir(), 'ak-links-'));
+  try {
+    for (const rel of files) {
+      if (!fs.lstatSync(path.join(root, rel)).isFile()) continue;
+      fs.mkdirSync(path.dirname(path.join(alone, rel)), { recursive: true });
+      fs.copyFileSync(path.join(root, rel), path.join(alone, rel));
+    }
+    return spawnSync(process.execPath, [checker, '--root', alone], { encoding: 'utf8' });
+  } finally {
+    fs.rmSync(alone, { recursive: true, force: true });
+  }
+}
+
 /** The parts of a Markdown file that name things exactly: code spans and fenced blocks. */
 const codeOf = (text) => [...text.matchAll(/^ *(```|~~~)[^\n]*\n[\s\S]*?^ *\1|`[^`\n]+`/gm)].map((m) => m[0]).join('\n');
 
 function main(argv) {
   const opts = { source: path.resolve(here, '../..') };
   const rest = [];
+  let own = false;
   for (let i = 0; i < argv.length; i++) {
-    if ((argv[i] === '--source' || argv[i] === '--manifest') && argv[i + 1]) opts[argv[i].slice(2)] = path.resolve(argv[++i]);
+    if (argv[i] === '--own-files') own = true;
+    else if ((argv[i] === '--source' || argv[i] === '--manifest') && argv[i + 1]) opts[argv[i].slice(2)] = path.resolve(argv[++i]);
     else if (argv[i].startsWith('--')) { console.error(`unknown argument: ${argv[i]}\nUsage: ${USAGE}`); return 2; }
     else rest.push(argv[i]);
   }
@@ -60,10 +111,21 @@ function main(argv) {
   const manifest = opts.manifest ?? path.join(opts.source, 'tooling/copy/manifest.json');
   const rules = JSON.parse(fs.readFileSync(manifest, 'utf8')).check;
 
-  const files = listFiles(root);
-  if (!files.length) { console.error(`check-copy: ${root} holds no file`); return 1; }
   const findings = [];
   const bad = (check, at, what) => findings.push(`${check}: ${at}: ${what}`);
+  const throughLink = (rel, link) => bad('files', rel, `is reached through the link ${link}`);
+  let plan;
+  try {
+    const note = path.join(root, ORIGIN);
+    const real = filesOfCopy(root, [ORIGIN], throughLink).length && fs.lstatSync(note).isFile();
+    plan = planOf(opts.source, manifest, real ? fs.readFileSync(note, 'utf8') : undefined);
+  } catch (e) {
+    if (!(e instanceof CopyError)) throw e;
+    findings.push(`origin: ${e.message}`);
+  }
+  const files = own ? filesOfCopy(root, [...(plan?.keys() ?? [])], throughLink) : listFiles(root);
+  if (!own && !files.length) { console.error(`check-copy: ${root} holds no file`); return 1; }
+  if (fs.existsSync(path.join(root, MARKER))) bad('unfinished', MARKER, 'a run of make-copy did not finish; this file says how to clear up');
   const have = new Set(files);
   const folders = new Set(files.flatMap((f) => f.split('/').slice(0, -1).map((_, i, p) => p.slice(0, i + 1).join('/'))));
   const exists = (p) => have.has(p) || folders.has(p);
@@ -76,22 +138,19 @@ function main(argv) {
     if (!data.includes(0)) texts.set(rel, data.toString('utf8'));
   }
 
-  try {
-    const plan = planOf(opts.source, manifest, texts.get(ORIGIN));
+  let added = 0;
+  if (plan) {
     for (const [rel, file] of plan) {
       if (!have.has(rel)) bad('files', rel, 'missing');
       else if (fs.lstatSync(path.join(root, rel)).isSymbolicLink()) continue;
       else if (!read(rel).equals(file.data)) bad('files', rel, 'is not as AK-Core has it');
       else if (Boolean(mode(rel) & 0o111) !== file.executable) bad('files', rel, file.executable ? 'must be executable' : 'must not be executable');
     }
-    for (const rel of files) if (!plan.has(rel)) bad('files', rel, 'is not part of a copy');
-  } catch (e) {
-    if (!(e instanceof CopyError)) throw e;
-    findings.push(`origin: ${e.message}`);
+    for (const rel of files) if (!plan.has(rel)) { bad('files', rel, 'is not part of a copy'); added++; }
   }
 
   // Links, with the checker of AK-Core, so that a changed checker in the copy cannot hide anything.
-  const linked = spawnSync(process.execPath, [path.join(here, '../validators/check-references.mjs'), '--root', root], { encoding: 'utf8' });
+  const linked = checkLinks(root, files, own);
   if (linked.status !== 0) {
     const broken = linked.stdout.split('\n').filter((l) => l.startsWith('BROKEN-LINK '));
     for (const line of broken) bad('links', line.slice('BROKEN-LINK '.length), 'broken link');
@@ -175,7 +234,9 @@ function main(argv) {
     if (sums !== read(list).toString('utf8')) bad('checksums', list, 'does not fit the files of the design system');
   }
 
+  if (own && fs.existsSync(path.join(root, '.git'))) for (const w of ignoredByGit(root, files)) console.error(`warning: ${w}`);
   for (const f of findings) console.error(f);
+  if (added) console.error('If the files that are not part of a copy are your own, run again with --own-files.');
   console.log(JSON.stringify({ check: 'copy', files: files.length, findings: findings.length }));
   return findings.length ? 1 : 0;
 }

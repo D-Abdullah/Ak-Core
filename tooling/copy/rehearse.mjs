@@ -4,8 +4,10 @@
 // AK-Core's rules become the project's own, and put two faults in to see that the check fails.
 // It installs only the packages of the design system (from the npm cache first), never the application skeleton, so
 // the application's type check, its tests, its image and the race test are not run here.
+// It commits everything in the folder and later discards changes there, so it refuses a folder that holds anything,
+// and it stops when a step fails that the later ones build on.
 // Usage: node tooling/copy/rehearse.mjs <new folder>
-// Exit codes: 0 = every step passed; 1 = a step failed; 2 = usage error.
+// Exit codes: 0 = every step passed; 1 = the folder was refused, or a step failed; 2 = usage error.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,6 +19,10 @@ const source = path.resolve(here, '../..');
 if (process.argv.length !== 3 || process.argv[2].startsWith('--')) { console.error('Usage: node tooling/copy/rehearse.mjs <new folder>'); process.exit(2); }
 const copy = path.resolve(process.argv[2]);
 const DS = path.join(copy, 'design/ak-default');
+if (fs.existsSync(copy) && !(fs.statSync(copy).isDirectory() && fs.readdirSync(copy).length === 0)) {
+  console.error(`rehearse: ${copy} is not empty; name a new or empty folder, because a rehearsal commits and discards files there`);
+  process.exit(1);
+}
 
 // A rehearsal must not see the repository or the project folder of the session that runs it.
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_') && k !== 'CLAUDE_PROJECT_DIR' && k !== 'NODE_TEST_CONTEXT'));
@@ -28,6 +34,7 @@ function step(name, cmd, args, { cwd = copy, expect = (r) => r.status === 0, env
   r.output = `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? r.error.message : ''}`;
   const passed = expect(r);
   results.push({ name, passed });
+  r.passed = passed;
   console.log(`${passed ? 'PASS' : 'FAIL'}  ${name} (exit ${r.status})`);
   if (!passed) console.log(r.output.trimEnd().split('\n').slice(-40).map((l) => `      ${l}`).join('\n'));
   return r;
@@ -45,21 +52,27 @@ function edit(root, rel, from, to) {
   fs.writeFileSync(file, text.replace(from, () => to));
 }
 
+/** Runs steps that build on each other, up to the first that fails; true when all passed. */
+const all = (...steps) => steps.every((run) => run().passed);
+
 /** A page with two status words and one domain word, all of which AK-Core refuses. */
 const PAGE = 'source/previews/Divider.html.tpl';
 const addPage = (design, ...words) => edit(design, PAGE, '<!--/PANEL-->', `${words.map((w) => `<p class="body-sm" lang="en" dir="ltr">${w}</p>`).join('\n')}\n<!--/PANEL-->`);
 const PAGE_WORDS = ['Approved', 'Pending', 'Your booking'];
 
 function main() {
-  if (node('make the copy', [path.join(here, 'make-copy.mjs'), copy], { cwd: source }).status !== 0) return;
-  check('check the new copy');
-  git('git init', 'init', '-q', '-b', 'main');
-  // Later steps discard changes: they must never reach a repository around the folder.
-  step('the copy is a repository of its own', 'git', ['rev-parse', '--show-toplevel'], { expect: (r) => r.status === 0 && r.stdout.trim() === fs.realpathSync(copy) });
-  if (!results.at(-1).passed) return;
-  git('root commit', 'commit', '-q', '--allow-empty', '-m', 'chore: start the repository');
-  git('add the copy', 'add', '-A');
-  git('first commit', 'commit', '-q', '-m', 'chore: copy the foundation from AK-Core');
+  const ready = all(
+    () => node('make the copy', [path.join(here, 'make-copy.mjs'), copy], { cwd: source }),
+    // It also fails on a file that somebody else put there in the meantime, which must not be committed.
+    () => check('check the new copy'),
+    () => git('git init', 'init', '-q', '-b', 'main'),
+    // Later steps discard changes: they must never reach a repository around the folder.
+    () => step('the copy is a repository of its own', 'git', ['rev-parse', '--show-toplevel'], { expect: (r) => r.status === 0 && r.stdout.trim() === fs.realpathSync(copy) }),
+    () => git('root commit', 'commit', '-q', '--allow-empty', '-m', 'chore: start the repository'),
+    () => git('add the copy', 'add', '-A'),
+    () => git('first commit', 'commit', '-q', '-m', 'chore: copy the foundation from AK-Core'),
+  );
+  if (!ready) return;
   step('no file of the copy is left out by .gitignore', 'git', ['ls-files', '--others', '--ignored', '--exclude-standard'], { expect: (r) => r.status === 0 && !r.stdout.trim() });
   check('check the committed copy');
 
@@ -120,9 +133,12 @@ function main() {
   step('the copy refuses its own domain word', 'npm', ['run', 'build'], { cwd: path.join(DS, 'qa'), expect: (r) => r.status !== 0 && r.output.includes('spaceship') });
 
   // One fault at a time, in a clean checkout of the first commit.
-  git('discard the settings change', 'checkout', '-q', '--', '.');
-  git('discard new files of the change', 'clean', '-q', '-f', '-d');
-  check('check the copy before the fault');
+  const clean = all(
+    () => git('discard the settings change', 'checkout', '-q', '--', '.'),
+    () => git('discard new files of the change', 'clean', '-q', '-f', '-d'),
+    () => check('check the copy before the fault'),
+  );
+  if (!clean) return;
   fs.appendFileSync(path.join(copy, 'docs/10-frontend/README.md'), '\nSee PD-012.\n');
   check('the check refuses the fault', { expect: (r) => r.status === 1 && r.output.includes('process text: docs/10-frontend/README.md') && r.output.includes('"findings":2') });
   git('take the fault out', 'checkout', '-q', '--', '.');
