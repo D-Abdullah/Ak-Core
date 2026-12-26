@@ -36,7 +36,7 @@ The first prints the handover text. The second prints tokens, window and percent
 
 ## The quick check
 
-It reads only the files that Git reports as changed, and only those that changed since its last run. It checks the syntax of JavaScript, shell and JSON files. Types and lint are the project's own tools: list them in `quick-check.json` in this folder (the form stands at the top of `quick-check.mjs`). A tool that is missing or too slow is skipped. It cannot loop. It is not the test suite.
+It reads only the files that Git reports as changed, and only those not yet checked in their present state. It checks the syntax of JavaScript, shell and JSON files. Types and lint are the project's own tools: list them in `quick-check.json` in this folder (the form stands at the top of `quick-check.mjs`). A file counts as checked only after its checks ran: when a tool is missing or too slow, the file is tried again with the next change. A batch of more than 100 files is announced once; its files are checked when the batch gets small enough. A `.js` file with JSX that no command of `quick-check.json` matches gets a message that it was not checked. It cannot loop. It is not the test suite.
 
 ## The run log
 

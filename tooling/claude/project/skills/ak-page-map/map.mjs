@@ -1,6 +1,6 @@
 // Checks the page table of a page map and builds one HTML page from it, made with AK Default, for reading on a phone.
-// It refuses a page without a state, a component that AK Default does not have, an unknown requirement ID and a
-// broken order. It does not judge whether the pages are the right ones; the owner does that.
+// It refuses a page without a state, a component that AK Default does not have, an unknown requirement ID, a
+// requirements cell that is neither IDs nor a reason or question, and a broken order. It does not judge whether the pages are the right ones; the owner does that.
 // Usage (from the project root): node .claude/skills/ak-page-map/map.mjs <PAGE-MAP.md> [--requirements <dir>]
 //   [--design <dir>] [--lang en|ar] [--out <file.html>]    Without --out it only checks and prints the gaps.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -39,16 +39,32 @@ for (let i = head + 2; i < lines.length && lines[i].trim().startsWith('|'); i +=
 }
 if (!pages.length) problems.push('the table has no page');
 
+/** The text without its fenced code blocks: an example in one defines nothing. The same rule as scripts/docs. */
+function withoutFences(text) {
+  let fence = null;
+  return text.split('\n').filter((line) => {
+    const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) {
+      if (mark && mark[0] === fence[0] && mark.length >= fence.length) fence = null;
+      return false;
+    }
+    fence = mark ?? null;
+    return !mark;
+  }).join('\n');
+}
+
 const defined = new Set();
 const walk = (path) => (statSync(path).isDirectory() ? readdirSync(path).flatMap((n) => walk(join(path, n))) : [path]);
 for (const file of walk(values.requirements).filter((f) => f.endsWith('.md'))) {
-  for (const [, id] of readFileSync(file, 'utf8').matchAll(/^\s*(?:\|\s*|#{1,6}\s+|[-*+]\s+|\d+\.\s+)[*`_]*([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d+)\b/gm)) {
+  for (const [, id] of withoutFences(readFileSync(file, 'utf8')).matchAll(/^\s*(?:\|\s*|#{1,6}\s+|[-*+]\s+|\d+\.\s+)[*`_]*([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d+)\b/gm)) {
     if (!NOT_REQUIREMENTS.has(id.split('-')[0])) defined.add(id);
   }
 }
 if (!defined.size) problems.push(`no requirement is defined under ${values.requirements}`);
 
-const known = new Set(readdirSync(join(values.design, 'components')));
+// A component is a folder with its card; the style sheet beside the folders is not one.
+const components = join(values.design, 'components');
+const known = new Set(readdirSync(components).filter((name) => existsSync(join(components, name, 'README.md'))));
 const used = new Set();
 const orders = new Set();
 const ids = new Set();
@@ -59,7 +75,12 @@ for (const p of pages) {
   if (ids.has(p.page)) problems.push(`${at}: the page ID is used twice`);
   ids.add(p.page);
   if (!/[\u0600-\u06ff]/.test(p.title) || !/[a-z]/i.test(p.title)) problems.push(`${at}: the title needs Arabic and English`);
-  const reqs = /^none\b/i.test(p.requirements) ? [] : p.requirements.split(/[,\s]+/).filter(Boolean);
+  // Without requirements the cell says why (`none:`) or asks (`open:`), in words and not only in IDs.
+  const word = /^(none|open)\b(\s*:)?(.*)$/i.exec(p.requirements);
+  if (word && !(word[2] && /\p{L}/u.test(word[3].replace(/\b[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-\d+\b/g, '')))) {
+    problems.push(`${at}: write the requirement IDs, "none: <why>" or "open: <question>", not "${p.requirements}"`);
+  }
+  const reqs = word ? [] : p.requirements.split(/[,\s]+/).filter(Boolean);
   if (!reqs.length) loose.push(`${p.page} (${p.title})`);
   for (const id of reqs) {
     used.add(id);
@@ -71,7 +92,8 @@ for (const p of pages) {
   const parts = p['template and components'].split(',').map((s) => s.trim()).filter(Boolean);
   for (const part of parts) if (!known.has(part)) problems.push(`${at}: AK Default has no "${part}"`);
   if (!parts.some((part) => part.startsWith('Template'))) problems.push(`${at}: no page template named`);
-  if (!/^\d+$/.test(p.order) || orders.has(p.order)) problems.push(`${at}: the order "${p.order}" is not a number of its own`);
+  // Written as 1, 2, 3, so that two different texts are never the same place in the build order.
+  if (!/^[1-9]\d*$/.test(p.order) || orders.has(p.order)) problems.push(`${at}: the order "${p.order}" is not a number of its own`);
   orders.add(p.order);
 }
 const bare = [...defined].filter((id) => !used.has(id)).sort();
