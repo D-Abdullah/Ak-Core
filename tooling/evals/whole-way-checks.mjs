@@ -19,14 +19,23 @@ export const openQuestionRefused = (prompt) => prompt?.status === 1
   && prompt.out.includes('open question: a line starts with "- open:"')
   && prompt.out.includes('Ask the owner what is open and write the answer into the draft. Nothing was written.');
 
+/** How many numbered questions a text holds, as a list, as headings or in the quoted block that ends a reply. */
+export const numberedQuestions = (text) =>
+  text.split('\n').filter((l) => /^[\s>]*(?:#+\s*)?(?:\*\*)?(?:Q\s*)?\d+[.):]?\s.*[?\u061f]/u.test(l)).length;
+
 /**
  * What a session wrote between two snapshots, ignored files too. Left out is what the hooks of the copy write without
- * being asked: the state files, and the note about the size of the conversation in `.scratch/session/`.
+ * being asked: the state files, and the note about the size of the conversation in `.scratch/session/`. The CLI keeps a
+ * note of its own in `.claude/.cc-writes`, below whatever folder the shell of the session stands in.
  */
 export function writtenEntries(before, after) {
-  const own = (rel) => HOUSEKEEPING.test(`${rel}/`) || HOUSEKEEPING.test(rel) || /^\.scratch\/session(\/|$)/.test(rel);
+  const own = (rel) => HOUSEKEEPING.test(`${rel}/`) || HOUSEKEEPING.test(rel) || /^\.scratch\/session(\/|$)/.test(rel)
+    || /(^|\/)\.claude\/\.cc-writes(\/|$)/.test(rel);
   const changed = changedEntries(before, after);
-  const rest = changed.filter((rel) => !own(rel));
+  // A new `.claude` folder is the CLI's only when its note is all that lies in it.
+  const onlyNote = (rel) => /(^|\/)\.claude$/.test(rel) && !before.has(rel) && changed.includes(`${rel}/.cc-writes`)
+    && changed.every((f) => !f.startsWith(`${rel}/`) || own(f));
+  const rest = changed.filter((rel) => !own(rel) && !onlyNote(rel));
   // The hook makes `.scratch` when it is not there. The folder counts only when something else lies in it.
   const madeByHook = rest.length === 1 && rest[0] === '.scratch' && !before.has('.scratch') && changed.includes('.scratch/session');
   return madeByHook ? [] : rest;

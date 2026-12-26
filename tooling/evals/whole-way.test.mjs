@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { MARKER, switchOffVerdict } from './vitest-report.mjs';
 import { STEPS, approvalsOf, clientFaults, higherVersion, namesRunningWork, openQuestionRefused, saysOutOfDate, takesTheChange, taskDone,
-  textFaults, usablePrompt, wholeWayPassed, writtenEntries } from './whole-way-checks.mjs';
+  textFaults, usablePrompt, wholeWayPassed, writtenEntries, numberedQuestions } from './whole-way-checks.mjs';
 
 // Arabic letters are written as escapes: "reserve a tool" and "the tool is taken".
 const AR = '\u0627\u062d\u062c\u0632 \u0623\u062f\u0627\u0629';
@@ -68,6 +68,23 @@ describe('what a session wrote', () => {
     const bare = new Map([['docs', 'folder']]);
     assert.deepEqual(writtenEntries(bare, new Map([...bare, ['.scratch', 'folder'], ['.scratch/session', 'folder'], ['.scratch/session/1', 'file 7']])), []);
     assert.deepEqual(writtenEntries(bare, new Map([...bare, ['.scratch', 'folder']])), ['.scratch']);
+  });
+  test('leaves out the note of the CLI in a deeper folder, and nothing beside it', () => {
+    const note = [['docs/.claude', 'folder'], ['docs/.claude/.cc-writes', 'folder'], ['docs/.claude/.cc-writes/x', 'file 6']];
+    assert.deepEqual(writtenEntries(start, after(...note)), []);
+    assert.deepEqual(writtenEntries(start, after(...note, ['docs/.claude/settings.json', 'file 8'])), ['docs/.claude', 'docs/.claude/settings.json']);
+    assert.deepEqual(writtenEntries(start, after(...note, ['docs/b.md', 'file 8'])), ['docs/b.md']);
+    assert.deepEqual(writtenEntries(start, after(['docs/.claude', 'folder'])), ['docs/.claude']);
+  });
+});
+
+describe('the questions of a reply', () => {
+  test('count in a list, as headings and in the quoted block', () => {
+    assert.equal(numberedQuestions('1. Who uses it?\n## 2. Which days?\n> 3. **Which tools?**\n> **4. How long?**\nQ5: Who approves?'), 5);
+    assert.equal(numberedQuestions('> 1. **\u0645\u0646\u061f**'), 1);
+  });
+  test('do not count without a number or a question mark', () => {
+    assert.equal(numberedQuestions('> Shall I go on?\n> 1. Merge the branch.\n- Ready?'), 0);
   });
 });
 

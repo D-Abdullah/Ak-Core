@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { snapshot } from '../copy/snapshot.mjs';
 import { claude, readStream, sessionArgs } from './run.mjs';
-import { STEPS, approvalsOf, clientFaults, higherVersion, namesRunningWork, openQuestionRefused, saysOutOfDate, takesTheChange, taskDone,
+import { STEPS, approvalsOf, clientFaults, higherVersion, namesRunningWork, numberedQuestions, openQuestionRefused, saysOutOfDate, takesTheChange, taskDone,
   textFaults, usablePrompt, wholeWayPassed, writtenEntries } from './whole-way-checks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -56,7 +56,7 @@ async function session(name, prompt, cwd = copy) {
   return { ...seen, text, seconds: since(began), ended: seen.end === 'ok' && !run.timedOut };
 }
 
-const questionsIn = (s) => Math.max(s.asked.length, s.text.split('\n').filter((l) => /^\s*(?:#+\s*)?(?:\*\*)?(?:Q\s*)?\d+[.):]?\s.*[?؟]/u.test(l)).length);
+const questionsIn = (s) => Math.max(s.asked.length, numberedQuestions(s.text));
 /** Everything a session could have changed in a copy: files, ignored ones too, the branch it stands on and every branch. */
 const stateOf = (cwd) => ({ files: snapshot(cwd), refs: `${git(cwd, 'rev-parse', '--symbolic-full-name', 'HEAD')}\n${git(cwd, 'for-each-ref', 'refs')}` });
 /** What changed in a copy since `before`, as names for the row; empty when nothing did. */
