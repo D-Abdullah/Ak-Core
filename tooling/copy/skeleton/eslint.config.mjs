@@ -5,6 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import codes from './tooling/eslint/log-codes.mjs';
 import borders from './tooling/eslint/module-borders.mjs';
+import providers from './tooling/eslint/providers.mjs';
 import tenant from './tooling/eslint/tenant-rows.mjs';
 
 // The border rule reads the project graph of Nx and skips itself without a word of failure when there is
@@ -28,7 +29,7 @@ export default defineConfig(
   globalIgnores(['**/dist/**', '**/.angular/**']),
   tseslint.configs.recommended,
   {
-    files: ['**/*.ts'],
+    files: ['**/*.{ts,mts,cts,tsx}'],
     plugins: { app: borders, logs: codes },
     rules: {
       'app/module-borders': ['error', { depConstraints }],
@@ -45,10 +46,18 @@ export default defineConfig(
   {
     // Module code reaches tenant data through tenantRows only. The rule reads types, so it needs the program.
     // Tests and sample rows write for several tenants on purpose.
-    files: ['libs/domain/**/*.ts'],
+    files: ['libs/domain/**/*.{ts,mts,cts,tsx}'],
     ignores: ['**/*.test.ts', '**/*.testkit.ts', '**/*.sample.ts'],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     plugins: { tenant },
     rules: { 'tenant/rows-only': 'error' },
+  },
+  {
+    // Outside services stay behind their adapters. No comment in these files can switch a rule off.
+    files: ['libs/{domain,contracts}/**/*.{ts,mts,cts,tsx}', 'apps/{api,worker}/src/**/*.{ts,mts,cts,tsx}'],
+    ignores: ['**/*.test.ts', '**/*.testkit.ts'],
+    linterOptions: { noInlineConfig: true },
+    plugins: { providers },
+    rules: { 'providers/inside-adapters': 'error' },
   },
 );

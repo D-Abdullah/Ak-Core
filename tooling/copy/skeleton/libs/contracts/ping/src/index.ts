@@ -40,3 +40,6 @@ export type PingList = z.infer<typeof pingListSchema>;
 /** Event that a new ping publishes. */
 export const PING_REQUESTED = 'ping.requested';
 export const pingRequestedSchema = z.strictObject({ pingId: pingIdSchema });
+
+// The sample of limited stock and payments.
+export * from './stock.js';

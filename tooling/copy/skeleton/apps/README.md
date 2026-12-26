@@ -6,11 +6,13 @@
 
 ## The starting application
 
-A small application that runs from the first day and shows the patterns to follow. It has one flow and no business feature:
+A small application that runs from the first day and shows the patterns to follow. Its first flow has no business meaning:
 
 page -> API -> database row and outbox event (one transaction) -> queue -> worker -> result on the page.
 
 One trace ID goes all the way. Every table and every job carries `tenant_id`. The sample is called `ping`; delete it once real modules exist.
+
+A second part of the same sample, `stock`, shows limited stock and money: holds that end, a fake payment provider behind an adapter, switches and settings. It has no page.
 
 ## Start, test, stop
 
@@ -26,6 +28,9 @@ You need Docker with Compose v2. Run everything from the root of the project.
 | Run one test file | `docker compose run --rm --build tools pnpm exec vitest run ping.tenant` |
 | Follow one request, or the error ID a user saw | `node tooling/debug-kit/trace.mjs <id>` (in the template: `node ../debug-kit/trace.mjs <id>`) |
 | See the new warnings and errors | `node tooling/debug-kit/errors.mjs` |
+| List the switches and settings, or change one | `docker compose run --rm --build api node apps/api/dist/set-setting.js [<key> <value> --who <name> --reason <text>]` |
+| Refuse a migration that loses data | `node tooling/patterns/migration-guard.mjs` |
+| Race and load the running stock | see `tooling/patterns/README.md` |
 | See what is healthy | `docker compose ps` |
 | Stop and keep the data | `docker compose down` |
 | Stop and delete the data | `docker compose down --volumes` |
@@ -52,11 +57,12 @@ Compose fills the rest for the containers; it matters only when a part runs outs
 | Folder | Holds |
 |---|---|
 | `apps/api`, `apps/worker`, `apps/web` | The three programs; they only wire modules together |
-| `libs/domain/ping` | The sample module: table, rules, endpoints, job |
+| `libs/domain/ping` | The sample module: tables, rules, endpoints, job, and the stock sample |
+| `tooling/patterns` | Migration guard, race test and load test |
 | `libs/contracts/` | Shapes that both sides check: see [libs/contracts](../libs/contracts/README.md) |
 | `libs/kernel/backend/platform` | Trace, tenant, log, the client log address, errors, outbox, jobs, health |
 | `infra/docker`, `infra/caddy` | Images, the local stack and its web server |
-| `tooling/eslint`, `scripts/app` | The border and log rules and the two checks of the stack |
+| `tooling/eslint`, `scripts/app` | The border, provider and log rules and the checks of the stack |
 
 The page takes its look from `design/ak-default/exports/`: style sheets, fonts and icons, by path from `apps/web/angular.json` and `infra/docker/Dockerfile`. Nothing of it is copied into the code.
 

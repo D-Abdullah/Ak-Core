@@ -6,7 +6,6 @@
 import { randomUUIDv7 } from 'node:crypto';
 import { Column, Entity, IsNull, PrimaryColumn } from 'typeorm';
 import type { DataSource, EntityManager, MigrationInterface, QueryRunner } from 'typeorm';
-import { SINGLE_TENANT_ID } from '@app/contracts-platform';
 import type { TenantId } from '@app/contracts-platform';
 import { currentContext, runInContext } from './context.js';
 import type { DatabaseParts } from './database.js';
@@ -46,10 +45,11 @@ export class OutboxEvent {
 
 class CreateOutbox1798156800000 implements MigrationInterface {
   async up(runner: QueryRunner): Promise<void> {
+    // The tenant of a single-tenant install, written out: a migration must not change with the code.
     await runner.query(`
       CREATE TABLE outbox_events (
         id uuid PRIMARY KEY,
-        tenant_id uuid NOT NULL DEFAULT '${SINGLE_TENANT_ID}',
+        tenant_id uuid NOT NULL DEFAULT '01900000-0000-7000-8000-000000000001',
         trace_id char(32) NOT NULL,
         topic text NOT NULL,
         payload jsonb NOT NULL,
