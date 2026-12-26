@@ -50,6 +50,6 @@ A unique rule follows in the next migration: `ALTER TABLE orders ADD CONSTRAINT 
 
 **When such a build fails** (a duplicate value, a lost connection, a wait of more than 5 seconds for a lock), nothing is rolled back. An invalid index stays: queries do not use it, but every write pays for it. The migration is not recorded, and running it again fails with "already exists". Look for it with `SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid`, remove the cause, run `DROP INDEX CONCURRENTLY orders_code` by hand, and run the migrations again.
 
-**What it cannot see:** SQL that runs outside a migration, a statement that is safe in form and slow on a large table, an index expression that fails for new values, code in a package or outside `libs/` and `apps/`, and whether the earlier release still needs what a record removes. It is made for mistakes; it does not replace the review against someone who hides a change on purpose.
+**What it cannot see:** a setting under a worked-out key in an object that comes from another file or out of a function call other than `Object.assign` and `Object.freeze`, SQL that runs outside a migration, a statement that is safe in form and slow on a large table, an index expression that fails for new values, code in a package or outside `libs/` and `apps/`, and whether the earlier release still needs what a record removes. It is made for mistakes; it does not replace the review against someone who hides a change on purpose.
 
 **Run the tests** from the root of a project: `node --test "tooling/patterns/*.test.mjs"`.

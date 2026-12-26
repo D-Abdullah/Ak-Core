@@ -37,7 +37,7 @@ export class OutboxEvent {
   @Column('jsonb')
   payload!: object;
 
-  /** Events are published in this order. */
+  /** Each relay takes the oldest first. */
   @Column('timestamptz', { name: 'created_at', default: () => 'now()' })
   createdAt!: Date;
 

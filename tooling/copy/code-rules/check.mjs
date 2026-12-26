@@ -11,8 +11,10 @@ import { fileURLToPath } from 'node:url';
 const SOURCE = /\.(ts|tsx|mts|cts|js|mjs|cjs)$/;
 const TEST = /\.(test|spec|testkit)\.[a-z]+$/;
 const SECTIONS = ['Purpose', 'Public entry', 'Events', 'Run and test', 'Common faults'];
-const TASK_CODE = /\b(T\d{1,2}\.\d{1,2}|CR-\d{3}|(FR|NFR|ACC|BUG|JIRA|TICKET)-\d+|[Rr]eview (finding|comment)|[Ff]inding #?\d+)\b/;
-const TOOL_AUTHOR = /co-authored-by|\b(generated|written|created|authored|produced)\s+(by|with)\s+(an?\s+)?(ai\b|claude|codex|copilot|chatgpt|grok|cursor\b(?! of)|gemini)/i;
+const TASK_CODE = /\b((?<!\b(TLS|SSL|DTLS) )T\d{1,2}\.\d{1,2}|CR-\d{3}|(FR|NFR|ACC|BUG|JIRA|TICKET)-\d+|[Rr]eview (finding|comment)|[Ff]inding #?\d+)\b/;
+// "Cursor" and "Gemini" are also ordinary words and company names, so they count with a capital letter and
+// only where the sentence does not go on.
+const TOOL_AUTHOR = /[Cc]o-[Aa]uthored-[Bb]y|\b([Gg]enerated|[Ww]ritten|[Cc]reated|[Aa]uthored|[Pp]roduced)\s+(by|with)\s+(an?\s+)?((AI|[Cc]laude|[Cc]odex|[Cc]opilot|ChatGPT|[Gg]rok)\b|(Cursor|Gemini)(?=\s*($|[.,;)]|AI\b)))/;
 
 /** The settings that come with these checks. */
 export const defaults = () => JSON.parse(readFileSync(new URL('./settings.json', import.meta.url), 'utf8'));
@@ -65,11 +67,13 @@ function forbiddenComments(ts, file, comments, fault) {
     const raw = file.text.slice(pos, end);
     const single = kind === ts.SyntaxKind.SingleLineCommentTrivia;
     const lines = single ? [raw.slice(2)] : raw.slice(2, -2).replace(/^[ \t]*\* ?/gm, '').split('\n');
+    // A comment behind code belongs to that line alone.
+    const alone = !file.text.slice(file.text.lastIndexOf('\n', pos - 1) + 1, pos).trim();
     const last = blocks.at(-1);
-    if (single && last?.single && last.end + 1 === line) {
+    if (single && alone && last?.single && last.alone && last.end + 1 === line) {
       last.end = line;
       last.lines.push(...lines);
-    } else blocks.push({ line, end: line, single, doc: raw.startsWith('/**'), lines });
+    } else blocks.push({ line, end: line, single, alone, doc: raw.startsWith('/**'), lines });
   }
   for (const block of blocks) {
     for (const [i, text] of block.lines.entries()) {
@@ -78,7 +82,8 @@ function forbiddenComments(ts, file, comments, fault) {
     }
     // A doc comment may show an example of use.
     if (block.doc) continue;
-    const off = isCode(ts, block.lines.join('\n')) ? 0 : block.lines.findIndex((text) => isCode(ts, text.trim()));
+    const off = isCode(ts, block.lines.join('\n')) ? 0 : // After a line that ends in a colon stands an example or a formula, which belongs to the prose.
+    block.lines.findIndex((text, i) => !block.lines[i - 1]?.trimEnd().endsWith(':') && isCode(ts, text.trim()));
     if (off >= 0) fault(block.line + off, 'commented-out code', 'delete it; Git keeps the old version');
   }
 }
@@ -93,10 +98,14 @@ function docComments(ts, file, fault) {
   const documented = (node) =>
     (ts.getLeadingCommentRanges(text, node.pos) ?? []).some((r) => r.pos !== opening && text.startsWith('/**', r.pos));
   const missing = (node, name) => fault(lineOf(file, node.getStart(file)), `\`${name}\` has no doc comment`, 'write /** ... */ above it: what it is for, and why if it is a rule');
+  // Overloads of a function share the comment above the first of them.
+  const described = new Set();
   for (const node of file.statements) {
     const exported = ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
     const named = ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node) || ts.isEnumDeclaration(node);
-    if (exported && (named || ts.isVariableStatement(node)) && !documented(node)) {
+    const overload = ts.isFunctionDeclaration(node) ? node.name?.text : undefined;
+    if (overload && documented(node)) described.add(overload);
+    if (exported && (named || ts.isVariableStatement(node)) && !documented(node) && !described.has(overload)) {
       const name = node.name?.text ?? node.declarationList?.declarations[0].name.getText(file) ?? 'default';
       // A type that only names the shape of the schema of the same name is described there.
       const shapeOf = ts.isTypeAliasDeclaration(node) && new RegExp(`^z\\.(infer|input|output)<typeof ${name}>$`).test(node.type.getText(file));
@@ -185,6 +194,11 @@ export function check(root, settings = defaults()) {
     }
     const file = ts.createSourceFile(basename(path), text, ts.ScriptTarget.Latest, true);
     const here = (line, what, repair) => fault(path, line, what, repair);
+    const broken = file.parseDiagnostics[0];
+    if (broken) {
+      here(lineOf(file, broken.start), `the file does not parse: ${ts.flattenDiagnosticMessageText(broken.messageText, ' ')}`, 'correct the syntax; the other checks skip this file until then');
+      continue;
+    }
     const length = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
     const limit = settings.size.exceptions.find((e) => e.path === path) ?? (TEST.test(path) ? settings.size.tests : settings.size.source);
     if (!limit.reason) here(1, 'a size limit without a reason', 'say why in settings.json');

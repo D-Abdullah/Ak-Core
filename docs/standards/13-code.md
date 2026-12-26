@@ -12,7 +12,7 @@ Already ruled, not repeated here: layers and layouts (`docs/spec/core/part-03-re
 | **No comment repeats the code.** Code and its comment change together. | `/** Longest wait for an answer. */` | `i += 1; // add one to i` |
 | **A comment speaks of the code, not of its history or author.** No review or task codes, no tool names as author, no code switched off. | `// PostgreSQL text cannot hold the character NUL.` | `// fixed after review, was: label.max(100)` |
 | **One reason to change per file and module.** A business rule lives in the module, not in a controller or a page. | `ping.module.ts` takes the request, `ping.service.ts` holds the rule | A length or price rule inside the controller |
-| **One source for each rule, type, error code and token.** | Page, API and worker check with the same `pingSchema` | A second list of statuses typed out in the page |
+| **One source for each rule, type, error code and token.** | `PING_LABEL_MAX` of `@app/contracts-ping` limits the form of the page and the check of the API | A second list of statuses typed out in the page |
 | **Code that only looks alike stays apart.** Merge what must always change together. | Two entities with the same `tenantId` field | A helper with flags that serves two rules |
 | **A module keeps its data and internals.** Others use its public entry or its events. | `import { PingApiModule } from '@app/ping'` | A relative path into another library, or a query on its table |
 | **A file stays small enough to read in one sitting.** Above 300 lines plan a split; above 400 it fails. | `payment.service.ts` and `stock.service.ts` | One service for items, holds and payments |

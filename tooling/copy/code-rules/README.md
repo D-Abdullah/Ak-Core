@@ -14,6 +14,9 @@ Run both from the project root. The first prints file, line and repair and ends 
 - Meaning: a doc comment that says nothing, is out of date or repeats the name.
 - Doc comments on methods, on members of types and on anything not exported (entity fields excepted), and `export { a }` lists. Test files need the opening comment only.
 - Commented-out code without `;`, `{` or `}` at a line end, inside a `/** */` comment, or in one line with prose.
+- Switched-off `throw` and `export * from` lines, and code after a comment line that ends in a colon.
+- A field declared as a constructor parameter of an entity.
+- A README heading that only starts like a part (`Purposeless`) or has no text under it; a library that has a `project.json` and no `package.json`; a listed root that holds no source while others do.
 - Task codes of a form not listed in `check.mjs`; a tool named in other words.
 - Repeated code with other names or shorter than the limit; repeats inside tests.
 - Unused code: `tsc` refuses unused locals and parameters, lint unused variables and imports. An export that nothing imports and an unused file or package are not seen.

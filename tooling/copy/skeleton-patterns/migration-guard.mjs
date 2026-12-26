@@ -729,31 +729,90 @@ export function checkSources(ts, sources) {
     };
     const SETTINGS = ['synchronize', 'dropSchema', 'migrationsTransactionMode', 'migrations'];
     // A key that is worked out cannot be read. It matters in an object that sets up a connection: one that is
-    // passed to `new DataSource` or typed `DatabaseParts`, directly or through a name of this file. An object
-    // that comes from another file or out of a function call is not followed.
-    const PARTS = /\bDatabaseParts\b/;
-    const connectionNames = new Set();
+    // passed to `new DataSource` or to `super` of a class that extends it, typed `DatabaseParts` or
+    // `DataSourceOptions`, or in a class that implements one of them. Names, fields, assignments, spreads,
+    // `Object.assign` and `Object.freeze` are followed within this file. An object that comes from another
+    // file or out of any other function call is not followed.
+    const PARTS = /\b(DatabaseParts|DataSourceOptions)\b/;
+    const flows = new Map(); // name in this file -> every expression that can put something into it
+    const roots = new Set(); // expressions, and classes, that are a connection or part of one
+    const names = new Set();
+    const queue = [];
+    const flow = (name, value) => flows.set(name, [...(flows.get(name) ?? []), value]);
+    const nameOf = (target) => {
+      if (ts.isIdentifier(target)) return target.text;
+      if (ts.isPropertyAccessExpression(target) && target.expression.kind === ts.SyntaxKind.ThisKeyword) return target.name.text;
+      if (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target)) return nameOf(target.expression);
+      return undefined;
+    };
+    const merges = (call) => ['Object.assign', 'Object.freeze'].includes(call.expression.getText(file));
+    const follow = (name) => {
+      if (name === undefined || names.has(name)) return; // each name once, so a cycle ends
+      names.add(name);
+      queue.push(name);
+    };
+    // Which names of this file stand inside an expression. A property name is not one.
     const handed = (node) => {
-      if (ts.isIdentifier(node)) connectionNames.add(node.text);
-      else if (!ts.isCallExpression(node) && !ts.isFunctionLike(node)) ts.forEachChild(node, handed);
+      if (ts.isIdentifier(node)) follow(node.text);
+      else if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) follow(nameOf(node));
+      else if (ts.isObjectLiteralExpression(node)) {
+        for (const one of node.properties) {
+          if (ts.isPropertyAssignment(one)) handed(one.initializer);
+          else if (ts.isShorthandPropertyAssignment(one)) follow(one.name.text);
+          else if (ts.isSpreadAssignment(one)) handed(one.expression);
+        }
+      } else if (ts.isCallExpression(node)) {
+        if (merges(node)) node.arguments.forEach(handed);
+      } else if (!ts.isFunctionLike(node)) ts.forEachChild(node, handed);
+    };
+    const connection = (node) => {
+      roots.add(node);
+      handed(node);
+    };
+    const parentOf = (node) => {
+      let owner = node;
+      while (owner && !ts.isClassLike(owner)) owner = owner.parent;
+      return owner?.heritageClauses?.find((c) => c.token === ts.SyntaxKind.ExtendsKeyword)?.types[0].expression.getText(file);
+    };
+    const returned = (node) => {
+      if (ts.isReturnStatement(node) && node.expression) connection(node.expression);
+      else if (!ts.isFunctionLike(node)) ts.forEachChild(node, returned);
     };
     const collect = (node) => {
-      if (ts.isNewExpression(node) && /(^|\.)DataSource$/.test(node.expression.getText(file))) node.arguments?.forEach(handed);
+      if ((ts.isVariableDeclaration(node) || ts.isPropertyDeclaration(node)) && (ts.isIdentifier(node.name) || ts.isPrivateIdentifier(node.name))) {
+        if (node.initializer) flow(node.name.text, node.initializer);
+        if (node.type && PARTS.test(node.type.getText(file))) follow(node.name.text);
+      }
+      if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+        const name = nameOf(node.left);
+        if (name !== undefined) flow(name, node.right);
+      }
+      if (ts.isCallExpression(node) && node.expression.getText(file) === 'Object.assign' && node.arguments.length) {
+        const name = nameOf(node.arguments[0]);
+        if (name !== undefined) node.arguments.slice(1).forEach((value) => flow(name, value));
+      }
+      if (ts.isNewExpression(node) && /(^|\.)DataSource$/.test(node.expression.getText(file))) node.arguments?.forEach(connection);
+      if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.SuperKeyword && /(^|\.)DataSource$/.test(parentOf(node) ?? '')) node.arguments.forEach(connection);
+      if ((ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) && PARTS.test(node.type.getText(file))) connection(node.expression);
+      if (ts.isFunctionLike(node) && node.type && node.body && PARTS.test(node.type.getText(file))) {
+        if (ts.isBlock(node.body)) returned(node.body);
+        else connection(node.body);
+      }
+      if (ts.isClassLike(node) && node.heritageClauses?.some((c) => c.token === ts.SyntaxKind.ImplementsKeyword && PARTS.test(c.getText(file)))) roots.add(node);
       ts.forEachChild(node, collect);
     };
     collect(file);
+    while (queue.length) for (const value of flows.get(queue.pop()) ?? []) connection(value);
     const configures = (node) => {
+      // In such a class only its own members count, not the objects inside its methods.
+      if (roots.has(node.parent) && ts.isClassLike(node.parent)) return true;
       for (let at = node; at.parent; at = at.parent) {
+        if (roots.has(at) && !ts.isClassLike(at)) return true;
         const { parent } = at;
-        if (ts.isNewExpression(parent) && /(^|\.)DataSource$/.test(parent.expression.getText(file))) return true;
-        if (ts.isCallExpression(parent) && parent.expression !== at && parent.expression.getText(file) !== 'Object.assign') return false;
-        if ((ts.isAsExpression(parent) || ts.isSatisfiesExpression(parent)) && PARTS.test(parent.type.getText(file))) return true;
-        if (parent.type && (ts.isVariableDeclaration(parent) || ts.isPropertyDeclaration(parent) || ts.isFunctionLike(parent)) && PARTS.test(parent.type.getText(file))) return true;
-        if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name) && connectionNames.has(parent.name.text)) return true;
+        if (ts.isCallExpression(parent) && parent.expression !== at && !merges(parent) && !roots.has(at)) return false;
       }
       return false;
     };
-
     const walk = (node) => {
       if (ts.isClassDeclaration(node) || ts.isClassExpression(node)) visitClass(node);
       if (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node) || ts.isPropertyDeclaration(node) || ts.isAccessor(node) || ts.isMethodDeclaration(node)) {
