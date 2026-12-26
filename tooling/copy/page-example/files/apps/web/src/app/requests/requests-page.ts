@@ -107,6 +107,12 @@ export class RequestsPage {
     });
   }
 
+  /** Moves to the content. Following the link instead would load the page again and lose its query and state. */
+  skip(event: Event): void {
+    event.preventDefault();
+    this.main().nativeElement.focus();
+  }
+
   useOtherLanguage(event: Event): void {
     event.preventDefault();
     this.pageLanguage.use(this.language() === 'ar' ? 'en' : 'ar');
@@ -193,9 +199,11 @@ export class RequestsPage {
       await takeRequests(ids);
       const list = this.list()!;
       this.list.set({ ...list, items: list.items.map((item) => (ids.includes(item.id) ? { ...item, assignee: list.me } : item)) });
-      this.pickAll(false);
+      // What was ticked while the take was on its way stays ticked.
+      this.picked.set(new Set([...this.picked()].filter((id) => !ids.includes(id))));
       this.takenCount.set(ids.length);
-      this.focusSearch();
+      // With the last selected row the bar leaves, and the button that was pressed with it.
+      if (!this.selected().length) this.focusSearch();
     } catch (error) {
       const failed = apiError(error);
       this.takeError.set(failed);

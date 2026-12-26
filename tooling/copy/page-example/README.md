@@ -34,7 +34,7 @@ docker compose run --rm --build -e PAGE_URL=http://web:8080 page-test node --tes
 
 Without Docker: `pnpm install --prefer-offline`, `pnpm build`, serve `apps/web/dist/web/browser` with the fonts and `icons/sprite.svg` of the exports under `assets/`, and answer an address with its own `index.html`.
 
-States without a server: `/requests?mock=slow`, `?mock=empty`, `?mock=error`, `?mock=take-error`.
+States without a server: `/requests?mock=slow`, `?mock=empty`, `?mock=error`, `?mock=slow-error`, `?mock=take-error`.
 
 ## From sample data to the API
 
@@ -103,7 +103,9 @@ In a product the schema goes to `libs/contracts/` so that the API checks the sam
 
 - The behaviour of the script of the design page is written as component state, not run as a script. The script keeps the list in the DOM: it cannot call an API, its texts would stay in the old language after a switch, and it stops with an error when no row belongs to the signed-in person.
 - The menu entry for the other language switches the language; the design page only draws it.
-- Added from `TemplateAdminStates`: loading, first use and load failed. A failed take has an `Alert`, which neither design page shows.
+- Added from `TemplateAdminStates`: loading, first use and load failed. A failed take, and a failed read while a list is shown (with Reload, over the old list), have an `Alert`, which neither design page shows.
+- The skip link moves the focus by script: following `requests#requests-main` would load the page again and lose its query and state.
+- **No Angular kit.** `KIT-LIST.md` says yes for Button, IconButton, Checkbox and Dialog, but the page keeps the plain markup and `ak-` classes of the design page. The kit (`design/ak-default/platforms/angular/`) is reference code and no part of the skeleton: `assemble.sh` copies only the exports, and the app cannot import from it. Its checkbox needs `@angular/forms` and its dialog `@angular/cdk`, which the app does not have; the checkbox always shows its label, while the row boxes have none on screen; and the dialog is a confirmation, while the page has only a menu drawer. A product that brings the kit into `libs/ui` uses it there.
 - Links point to `requests`, because the pages behind them do not exist yet, and `#` would leave the page when a `<base>` is set.
 
 ## Kit list

@@ -1,5 +1,5 @@
 <div class="ak-shell ak-shell--admin ak-wrk body-sm" data-ak-platform="admin" data-ak-component="TemplateAdminList" data-ak-variant="requests">
-  <a class="ak-skip-link ak-sr-only label" href="requests#requests-main">{{ texts().skip }}</a>
+  <a class="ak-skip-link ak-sr-only label" href="requests#requests-main" (click)="skip($event)">{{ texts().skip }}</a>
   <aside class="ak-sidebar">
     <div class="ak-sidebar__head"><span class="ak-topnav__brand ak-sidebar__brand" [title]="texts().brand">{{ texts().brand }}</span></div>
     <nav class="ak-sidebar__body" [attr.aria-label]="texts().mainNav">

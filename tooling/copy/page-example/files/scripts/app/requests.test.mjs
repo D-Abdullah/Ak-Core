@@ -218,12 +218,37 @@ test('a second press while a take is on its way does nothing', async (t) => {
   await page.locator('[data-done]').filter({ hasText: 'You now hold the 1 selected.' }).waitFor();
 });
 
-test('the skip link stays on the page', async (t) => {
-  const { page } = await visit(t);
+test('a selection made while a take is on its way stays', async (t) => {
+  const { page } = await visit(t, { query: '?mock=slow' });
+  await ready(page);
+  await box(page, 1045).check();
+  await page.getByRole('button', { name: 'Take selected' }).click();
+  await page.locator('[data-take][aria-busy=true]').waitFor();
+  await box(page, 1036).check();
+  await page.locator('[data-done]').filter({ hasText: 'You now hold the 1 selected.' }).waitFor();
+  assert.equal(await box(page, 1036).isChecked(), true);
+  assert.equal(await box(page, 1045).isChecked(), false);
+  await settles(() => page.locator('[data-selected-count]').textContent(), '1 selected');
+  // The bar is still there, so the keyboard is not pulled away from the box that was just ticked.
+  assert.equal(await focused(page), 'Select request 1036');
+});
+
+test('the skip link moves the focus and keeps the address and the state of the page', async (t) => {
+  const { page } = await visit(t, { query: '?from=mail' });
   await ready(page);
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  assert.equal(new URL(page.url()).pathname, '/requests');
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'requests-main');
+  const search = page.getByRole('searchbox');
+  await search.fill('plates');
+  const address = page.url();
+  await page.locator('.ak-skip-link').focus();
+  await page.keyboard.press('Enter');
+  // A reload of the page would take a moment to show itself.
+  await page.waitForTimeout(700);
+  assert.equal(page.url(), address);
+  assert.equal(new URL(address).search, '?from=mail');
+  assert.equal(await search.inputValue(), 'plates');
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'requests-main');
 });
 
