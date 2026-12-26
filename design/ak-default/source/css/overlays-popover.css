@@ -7,5 +7,5 @@
 .ak-popover__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-popover__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); }
 /* --ak-screen (overlays-menu.css): when no side of the control has room, the middle of the screen, scrolling inside */
-.ak-popover[popover] { box-sizing: border-box; max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
+.ak-popover[popover], .ak-filterpanel[popover] { box-sizing: border-box; max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); } }
