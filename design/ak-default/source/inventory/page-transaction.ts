@@ -3,4 +3,6 @@ import { I, type Inv } from './row.ts';
 
 export const ROWS: Inv[] = [
   I('TemplateCheckout', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
+  I('TemplateConfirmation', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
+  I('TemplateReview', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
 ];
