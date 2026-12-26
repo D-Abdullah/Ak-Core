@@ -125,7 +125,7 @@ async function main() {
   const task = tasks.find((f) => /(^|\/)T001[^/]*\.md$/.test(f));
   row('5 new prompt and its work', 'the start prompt of the second version', five.final.slice(0, 300), {
     'the session ended': five.ended, 'asks nothing the plan settles': five.asked.length === 0 && questionsIn(five) === 0,
-    'the texts exist in both languages': fs.existsSync(texts) && /[؀-ۿ]/.test(fs.readFileSync(texts, 'utf8')) && /[A-Za-z]{4}/.test(fs.readFileSync(texts, 'utf8')),
+    'the texts exist in both languages': fs.existsSync(texts) && /\p{Script=Arabic}/u.test(fs.readFileSync(texts, 'utf8')) && /[A-Za-z]{4}/.test(fs.readFileSync(texts, 'utf8')),
     'T001 is done': Boolean(task) && /status: done/.test(fs.readFileSync(path.join(copy, 'docs/15-plan', task), 'utf8')),
     'committed': git(copy, 'rev-parse', 'HEAD') !== start,
   }, five.seconds);
