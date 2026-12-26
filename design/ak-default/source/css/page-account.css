@@ -1,1 +1,27 @@
-/* Composition of the account pages: sign-in, onboarding, profile, settings, notifications. */
+/* ── Account pages ── sign-in, onboarding, profile, settings, notifications: order and space only; every control is a component. */
+.ak-shell.ak-acc { overflow: clip; } /* hidden would make a scroll container */
+.ak-acc > .ak-shell__main { gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
+.ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
+.ak-acc:lang(ar) { --font-display: var(--font-text); }
+.ak-acc :is(h1, h2, h3) { margin: 0; overflow-wrap: break-word; }
+.ak-acc__lead { margin: 0; color: var(--color-text-secondary); }
+.ak-acc__sample { margin: 0; color: var(--color-text-muted); }
+.ak-acc__start { justify-self: start; }
+
+/* sign-in: the form first, what waits behind it beside it */
+.ak-acc__sign { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--color-bg-surface); }
+.ak-acc__signform { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--space-stack-md); inline-size: min(100%, var(--size-dialog-sm)); box-sizing: border-box; justify-self: center; padding: var(--space-48) var(--space-inset-lg); }
+.ak-acc__step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); }
+.ak-acc__step > p { margin: 0; }
+.ak-acc__step .ak-field { max-inline-size: none; }
+.ak-acc__signside { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; gap: var(--space-stack-xl); padding: var(--space-48) var(--space-inset-xl); }
+.ak-acc__claim { margin: 0; font-weight: var(--font-weight-regular); }
+.ak-acc__claim > strong { display: block; font-weight: var(--font-weight-bold); }
+.ak-acc__claim > :lang(ar) { line-height: inherit; }
+
+@media (max-width: {bp-md-down}) {
+  .ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: var(--space-inset-md); }
+  .ak-acc__sign { grid-template-columns: minmax(0, 1fr); }
+  .ak-acc__signform { padding: var(--space-32) var(--space-inset-md); }
+  .ak-acc__signside { padding: var(--space-32) var(--space-inset-md); }
+}
