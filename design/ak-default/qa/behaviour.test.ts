@@ -625,4 +625,18 @@ for (const lang of ['en', 'ar']) {
       const back = await menu.evaluate((b: Element) => b === document.activeElement);
       check('T2.2', `${lang}, 320 × 256, ${name}: the close button and Escape close the menu, and the focus returns to the menu button`, tapped && (await drawer.isHidden()) && back, { tapped, back }); await c.close(); } } }
 
+// ── T2.2: the phone parts on the web. The floating button stays above a tab bar that a home indicator made taller, a low screen scrolls as one, and tabs can be links
+{ const items = Array.from({ length: 12 }, (_, i) => `<p><a href="#" class="ak-link" data-standalone>Item ${i}</a></p>`).join('');
+  const screen = `<div id="frame" style="block-size: 100vh; display: grid; grid-template-rows: minmax(0, 1fr)"><div class="ak-scaffold" id="s"><header class="ak-apphead"><h1 class="ak-apphead__title heading-lg">Members</h1></header><main class="ak-scaffold__body" id="b">${items}</main>`
+    + '<div class="ak-fabdock"><button type="button" class="ak-fab" id="fab">Add member</button></div><nav class="ak-tabbar" id="bar" aria-label="Sections"><a class="ak-tabbar__item" href="#" aria-current="page">Home</a><a class="ak-tabbar__item" href="#">Account</a></nav></div></div>';
+  { const p = await page('ak-default.css', screen, 'data-theme="light"', {}, 390); const s = await p.context().newCDPSession(p); await s.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
+    const got = await p.evaluate(() => ({ bar: Math.round(document.getElementById('bar')!.getBoundingClientRect().height), top: Math.round(document.getElementById('bar')!.getBoundingClientRect().top), fab: Math.round(document.getElementById('fab')!.getBoundingClientRect().bottom) }));
+    check('T2.2', 'with a home indicator the floating button stays above the tab bar', got.bar >= 98 && got.fab <= got.top, got); await p.close(); }
+  { const p = await page('ak-default.css', screen, 'data-theme="light"', {}, 320); await p.setViewportSize({ width: 320, height: 256 });
+    const got = await p.evaluate(() => { const b = document.getElementById('b')!, s = document.getElementById('s')!; return { nested: b.scrollHeight - b.clientHeight, whole: s.scrollHeight > s.clientHeight }; });
+    check('T2.2', '320 × 256: the app screen scrolls as one, the content is not left a slit between header and tab bar', got.nested <= 1 && got.whole, got); await p.close(); }
+  for (const lang of ['en', 'ar']) { const p = await browser.newPage({ viewport: { width: 390, height: 800 } }); await p.goto(`file://${join(DS, 'components', 'TabBar', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    const got = await p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="links"] a`).evaluateAll((all: HTMLElement[]) => all.map((a) => ({ line: getComputedStyle(a).textDecorationLine, high: a.getBoundingClientRect().height, current: a.getAttribute('aria-current') })));
+    check('T2.2', `${lang}: tabs that are links look like tabs, are at least 44 px high and name the current page`, got.length === 3 && got.every((a: any) => a.line === 'none' && a.high >= 44) && got.filter((a: any) => a.current === 'page').length === 1, got); await p.close(); } }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
