@@ -23,6 +23,11 @@ The font files are in this folder. A product copies them and serves them from it
 
 Load the six files of `app/` with `expo-font` and give the theme provider a function that turns a family and a weight into the name you registered. Android draws a weight only from its own file, so each weight has one.
 
+The Expo theme (`exports/expo/theme.ts`) names **Fraunces** as `fontFamilies.display`, and the kit does not ship it for APP: `app/` holds IBM Plex only, and the Fraunces file of this folder is for the Web. This concerns the Latin `display2xl`, `displayXl` and `displayLg` styles (the Arabic ones use IBM Plex Sans Arabic). The components of the kit use none of them. An app that uses one does one of two things in the function that turns a family and a weight into a registered name:
+
+- it returns the name of an IBM Plex Sans file for `Fraunces` (no new file; the weights 380 and 400 become Regular), or
+- it loads a Fraunces file of its own, with its licence (`licenses/fraunces.txt`), and returns that name.
+
 ## Which faces per platform
 
 | Platform | Faces |

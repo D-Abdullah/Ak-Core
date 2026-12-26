@@ -7,8 +7,11 @@ type Family = keyof typeof fontFamilies;
 export type FontResolver = (family: string, weight: string) => string;
 const defaultFont: FontResolver = (family) => family;
 
-/** The shape of a token group with its literal values widened, so that the values of another brand fit. */
-type Widen<T> = T extends string ? string : T extends number ? number : { readonly [K in keyof T]: Widen<T[K]> };
+/**
+ * The shape of a token group with its literal values widened, so that the values of another brand fit. The `fontFamily` of a type style
+ * is not widened: it is a key of fontFamilies, and a name that is no key would leave textStyle() without a font.
+ */
+type Widen<T> = T extends string ? string : T extends number ? number : { readonly [K in keyof T]: K extends 'fontFamily' ? Family : Widen<T[K]> };
 
 /**
  * A brand: the token groups that differ from AK Default, in the shape of exports/expo/theme.ts. Pass a generated file of
@@ -27,7 +30,7 @@ export type AkTheme = {
   fontFamilies: Widen<typeof fontFamilies>; fontFamiliesAr: Widen<typeof fontFamiliesAr>; motionLevel: 'quiet' | 'standard';
   /** The factor of the text size chosen in the app; 1 when none is. */
   textScale: number;
-  /** The system asks for less motion: components then do not animate. */
+  /** The system asks for less motion, or has not said yet: components then do not animate. */
   reduceMotion: boolean;
 };
 const Ctx = createContext<AkTheme | null>(null);
@@ -35,14 +38,18 @@ const Ctx = createContext<AkTheme | null>(null);
 /** Border width of a control in the active mode (2 in high contrast). `theme.borderWidth.control` stays the light and dark value, with its literal type (R2-DS102A-12). */
 export const controlBorderWidth = (t: AkTheme): number => borderWidthControl[t.mode];
 
-/** A yes/no accessibility setting of the system, read once and then followed. False while unknown and on a platform that does not have it. */
-function useSystemSetting(read: () => Promise<boolean>, signal: 'reduceMotionChanged' | 'darkerSystemColorsChanged' | 'highTextContrastChanged'): boolean {
-  const [on, setOn] = useState(false);
+/**
+ * A yes/no accessibility setting of the system, followed and read once. It holds `unknown` until the system has answered, and keeps it
+ * when the setting cannot be read. The listener comes first, so that no change is lost during the read; an answer that arrives after a
+ * change is older than that change and is dropped.
+ */
+function useSystemSetting(read: () => Promise<boolean>, signal: 'reduceMotionChanged' | 'darkerSystemColorsChanged' | 'highTextContrastChanged', unknown: boolean): boolean {
+  const [on, setOn] = useState(unknown);
   useEffect(() => {
-    let live = true;
-    read().then((v) => { if (live) setOn(v); }, () => {});
-    const sub = AccessibilityInfo.addEventListener(signal, setOn);
-    return () => { live = false; sub.remove(); };
+    let outdated = false; // true after a change or the clean-up: the answer of the read no longer counts
+    const sub = AccessibilityInfo.addEventListener(signal, (v) => { outdated = true; setOn(v); });
+    read().then((v) => { if (!outdated) setOn(v); }, () => {});
+    return () => { outdated = true; sub.remove(); };
   }, [read, signal]);
   return on;
 }
@@ -69,9 +76,10 @@ export function AkThemeProvider({ children, highContrast = false, lang = 'ar', m
   children: ReactNode; highContrast?: boolean; lang?: 'ar' | 'en'; mode?: Mode; font?: FontResolver; brand?: AkBrand; textSize?: keyof typeof textScales;
 }) {
   const scheme = useColorScheme();
-  const reduceMotion = useSystemSetting(readReduceMotion, 'reduceMotionChanged');
-  const darkerColors = useSystemSetting(readDarkerColors, 'darkerSystemColorsChanged');
-  const highTextContrast = useSystemSetting(readHighTextContrast, 'highTextContrastChanged');
+  // unknown motion counts as "less", so that nothing moves before the person's choice is known; unknown contrast adds nothing
+  const reduceMotion = useSystemSetting(readReduceMotion, 'reduceMotionChanged', true);
+  const darkerColors = useSystemSetting(readDarkerColors, 'darkerSystemColorsChanged', false);
+  const highTextContrast = useSystemSetting(readHighTextContrast, 'highTextContrastChanged', false);
   const base: Mode = forced ?? (scheme === 'dark' ? 'dark' : 'light');
   const more = highContrast || (!forced && (darkerColors || highTextContrast));
   const mode: Mode = !more ? base : base === 'dark' || base === 'hc-dark' ? 'hc-dark' : 'hc';
@@ -86,10 +94,16 @@ export function AkThemeProvider({ children, highContrast = false, lang = 'ar', m
 }
 export function useAkTheme(): AkTheme { const t = useContext(Ctx); if (!t) throw new Error('Wrap the app in <AkThemeProvider>'); return t; }
 
+/**
+ * The weight of a button label in every brand. It is not the weight of the body style: the web button uses --font-weight-medium too,
+ * and a brand does not change that token. theme.ts exports no weights, so the value is written here.
+ */
+export const CONTROL_WEIGHT = '500';
+
 /** System type style incl. the loaded font family (Arabic faces for lang=ar; round 8, D-44). */
-export const textStyle = (t: AkTheme, name: 'bodyMd' | 'bodySm' | 'label' | 'caption' | 'headingSm' | 'headingMd', weight?: '500') => {
+export const textStyle = (t: AkTheme, name: 'bodyMd' | 'bodySm' | 'label' | 'caption' | 'headingSm' | 'headingMd', weight?: typeof CONTROL_WEIGHT) => {
   const s = t.type[(t.lang === 'ar' ? `${name}Ar` : name) as keyof typeof t.type];
-  const fam = (t.lang === 'ar' ? t.fontFamiliesAr : t.fontFamilies)[s.fontFamily as Family];
+  const fam = (t.lang === 'ar' ? t.fontFamiliesAr : t.fontFamilies)[s.fontFamily];
   const w = weight ?? (s.fontWeight as '400' | '500' | '600');
   return { fontFamily: t.font(fam, w), fontSize: s.fontSize * t.textScale, lineHeight: s.lineHeight * t.textScale, fontWeight: w,
     letterSpacing: s.letterSpacing, writingDirection: t.dir } as const;
