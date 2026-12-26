@@ -914,6 +914,62 @@
       "status": "joined"
     },
     {
+      "id": "T4.27",
+      "wave": 4,
+      "title": "The copy goes into a repository that already holds files",
+      "needs": ["T4.26"],
+      "after": ["T4.7", "T4.7a"],
+      "owns": ["tooling/copy/make-copy.mjs", "tooling/copy/check-copy.mjs", "tooling/copy/copy.test.mjs", "docs/copy-guide/"],
+      "by": ["C"],
+      "risk": "H",
+      "effort": "M",
+      "check": "`copy.test.mjs` with a target that has its own history, documents and ignore file; two reviewers",
+      "done": "Every clash is listed first and nothing is written; without a clash the copy is made and no file of the target changes",
+      "status": "running"
+    },
+    {
+      "id": "T4.28",
+      "wave": 4,
+      "title": "The missing parts of the debug kit: error adapter with source maps, spans, metrics, alerts with runbooks",
+      "needs": ["T4.26"],
+      "after": ["T4.7", "T4.7a", "T4.16", "T4.17"],
+      "owns": ["tooling/copy/debug-kit/", "tooling/copy/skeleton/", "docs/standards/11-logs-and-traces.md"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Tests of the kit and the skeleton; the pinned local stack really started; fault cases 1 and 3 found again with the commands",
+      "done": "A planted browser error shows its source line, and one alert fires and names its runbook",
+      "status": "running"
+    },
+    {
+      "id": "T4.29",
+      "wave": 4,
+      "title": "Lessons travel to agents and sessions, one clean-up pass per batch, open owner items on the progress page",
+      "needs": ["T4.26"],
+      "after": ["T4.7", "T4.7a", "T4.9", "T4.14"],
+      "owns": [".claude/skills/ak-run-waves/", ".claude/skills/ak-review/", "tooling/claude/project/skills/ak-run-waves/", "tooling/claude/project/skills/ak-review/", "tooling/session/", "tooling/copy/manifest.json", "tooling/copy/scripts/report/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Tests of the session tools, the report and the copy; the skill check",
+      "done": "A lesson logged in one session stands in the next brief and in the report of a project",
+      "status": "running"
+    },
+    {
+      "id": "T4.30",
+      "wave": 4,
+      "title": "The missing rehearsals: the whole way once, a mistake that does not repeat, one feature switched off",
+      "needs": ["T4.27", "T4.28", "T4.29"],
+      "after": ["T4.22"],
+      "owns": ["tooling/evals/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "One stored result per step, run by fresh agents in a copy",
+      "done": "Unclear request to client report runs through; the second session does not repeat the logged mistake; the switched-off feature refuses and the critical flow works",
+      "status": "planned"
+    },
+    {
       "id": "T4.4",
       "wave": 4,
       "title": "README per main folder, decision index, table of DS-nn codes",
@@ -1336,7 +1392,7 @@
       "id": "T5.6",
       "wave": 5,
       "title": "Owner blocks for the release and the private copy, closing page",
-      "needs": ["T4.7", "T5.4"],
+      "needs": ["T4.7", "T5.4", "T4.30"],
       "after": [],
       "owns": [
         "ai/waves/release-2.0/"
