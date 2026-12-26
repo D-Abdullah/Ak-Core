@@ -5,14 +5,15 @@ import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { catalogueOrNone } from './catalogue.mjs';
 import { claimed, clean, frames, isFailure, missingParts, parse, read, story, summary, when } from './logs.mjs';
+import { mapsFolder, sourceOf } from './source.mjs';
 
 /** The text that the command prints. `notes` are added to its own at the end. */
-export function timeline(text, id, catalogue, notes = []) {
+export function timeline(text, id, catalogue, notes = [], maps = undefined) {
   // Everything passes `clean` here, at the one way out: names and IDs of a line come from outside too.
-  return linesOf(text, id, catalogue, notes).map(clean).join('\n');
+  return linesOf(text, id, catalogue, notes, maps).map(clean).join('\n');
 }
 
-function linesOf(text, id, catalogue, more) {
+function linesOf(text, id, catalogue, more, maps) {
   const { lines, broken, other } = parse(text);
   const found = story(lines, id);
   const notes = [...more];
@@ -40,7 +41,23 @@ function linesOf(text, id, catalogue, more) {
     out.push('No line reports a failure.');
   }
   for (const part of missingParts(found)) out.push(`Missing: ${part}`);
+  out.push(...sourceLines(found, maps));
   return [...out, ...notes];
+}
+
+/** The source of the first frame of each browser error, or how to get it. */
+function sourceLines(found, maps) {
+  const stacks = new Set(found.filter((line) => line.service === 'web').map((line) => frames(line)[0]).filter(Boolean));
+  return [...stacks].flatMap((frame) => {
+    let source;
+    try {
+      source = sourceOf(frame, maps);
+    } catch (error) {
+      // One damaged map costs its own frame only, never the story.
+      return [error.message];
+    }
+    return source ? [`Source of ${frame}`, `    ${source}`] : [`No source map for ${frame}: copy the maps of this build (README of the kit).`];
+  });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -50,5 +67,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(2);
   }
   const { catalogue, notes } = await catalogueOrNone();
-  process.stdout.write(`${timeline(read(paths), id, catalogue, notes)}\n`);
+  process.stdout.write(`${timeline(read(paths), id, catalogue, notes, mapsFolder())}\n`);
 }

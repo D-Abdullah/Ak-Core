@@ -48,9 +48,12 @@ node tooling/session/run-log.mjs end --task T1 --result joined
 node tooling/session/run-log.mjs end --task T1 --result failed --reason "..."
 node tooling/session/run-log.mjs mistake --what "..." --kind "..." --cause "..." --guard "..."
 node tooling/session/run-log.mjs show
+node tooling/session/run-log.mjs lessons
 ```
 
-`end` closes a slice that `start` opened. `show` prints the three slowest slices, the failed ones and the kinds of mistake that came more than once.
+The run log is ignored by Git, so others never see it. Add `--lesson "<one line>"` to `mistake` for what they must know: that line, the kind and the guard also go into the tracked lessons file, `docs/13-operations/LESSONS.md` (another with `--lessons <path>`). The same lesson is kept once. It holds no secret and no client data. `lessons` prints the kept lines; the brief of an agent takes the one or two that fit, and the progress command of the report scripts shows the newest.
+
+`end` closes a slice that `start` opened. `show` prints the three slowest slices, the failed ones and the kinds of mistake that came more than once, each with the guard or lesson of every cause. A mistake without a guard keeps its lesson in that column.
 
 ## From a mistake to a guard
 

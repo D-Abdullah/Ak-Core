@@ -7,6 +7,7 @@
 import { pino } from 'pino';
 import { newTraceId, redact } from '@app/contracts-platform';
 import { peekContext } from './context.js';
+import { reportingFailed, sendError } from './error-reports.js';
 
 let serviceName = 'app';
 
@@ -59,20 +60,19 @@ function shape(line: Record<string, unknown>): Record<string, unknown> {
   return result;
 }
 
+/** What every line says about where it comes from. */
+function origin() {
+  const context = peekContext();
+  return { service: serviceName, traceId: context?.traceId ?? processTraceId, tenantId: context?.tenantId ?? null };
+}
+
 const lines = pino(
   {
     base: undefined,
     messageKey: 'event',
     timestamp: pino.stdTimeFunctions.isoTime,
     formatters: { level: (label) => ({ level: label }), log: shape },
-    mixin: () => {
-      const context = peekContext();
-      return {
-        service: serviceName,
-        traceId: context?.traceId ?? processTraceId,
-        tenantId: context?.tenantId ?? null,
-      };
-    },
+    mixin: origin,
   },
   // Written through process.stdout so that a test can read the lines.
   { write: (line: string) => void process.stdout.write(line) },
@@ -83,17 +83,49 @@ type Write = (fields: Record<string, unknown>, event: string) => void;
 const EVENT = /^(?=.{1,60}$)[a-z_]+(\.[a-z_]+)+$/;
 
 /**
+ * A write can also fail later, as an event on the stream and not as a throw: the reader of a pipe is gone, or
+ * the disk is full. Node ends a process that does not listen, in the middle of whatever it does. The mark is on
+ * the stream, so that there is one listener however often this module is loaded.
+ */
+function hearOutputErrors(stream: NodeJS.WriteStream & { [HEARD]?: boolean }, heard: () => void): void {
+  if (stream[HEARD]) return;
+  stream[HEARD] = true;
+  stream.on('error', heard);
+}
+const HEARD = Symbol.for('app.platform.output-errors');
+hearOutputErrors(process.stdout, reportingFailed);
+// Nothing is written here: the note of a failure goes to this stream, so it would call itself again.
+hearOutputErrors(process.stderr, () => {});
+
+/**
+ * A log call stands between a piece of work and its caller, so it never throws into either: a result would be
+ * lost, or an error replaced by another.
+ */
+function safely(work: () => void): void {
+  try {
+    work();
+  } catch {
+    reportingFailed();
+  }
+}
+
+/**
  * Whatever the caller hands over, only checked fields and a real event name go on: plain JavaScript or a cast
  * can pass an error or a sentence, and further arguments would be put into the line as they are.
  */
 const writer =
   (level: 'debug' | 'info' | 'warn' | 'error' | 'fatal'): Write =>
-  (first: unknown, second: unknown) => {
-    const fields = first instanceof Error ? { error: first } : typeof first === 'object' && first ? (first as Record<string, unknown>) : {};
-    const event = typeof first === 'string' ? first : second;
-    if (typeof event === 'string' && EVENT.test(event)) lines[level]({ ...fields }, event);
-    else lines[level]({ ...fields, detail: fields.detail ?? String(event) }, 'log.event_refused');
-  };
+  (first: unknown, second: unknown) =>
+    safely(() => {
+      const fields = first instanceof Error ? { error: first } : typeof first === 'object' && first ? (first as Record<string, unknown>) : {};
+      const event = typeof first === 'string' ? first : second;
+      const named = typeof event === 'string' && EVENT.test(event);
+      const name = named ? event : 'log.event_refused';
+      const written = named ? { ...fields } : { ...fields, detail: fields.detail ?? String(event) };
+      // On its own, so that an error still reaches the tool when the output cannot be written.
+      safely(() => lines[level](written, name));
+      if (level === 'error' || level === 'fatal') sendError({ ...shape({ ...origin(), ...written }), level, event: name });
+    });
 
 /**
  * Write with `log.info({ fields }, 'module.event')`. Never pass secrets, personal data or whole objects from

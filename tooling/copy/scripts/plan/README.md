@@ -13,6 +13,8 @@ Run them from the project root. They work on `docs/15-plan/`.
 | `node scripts/plan/feature.mjs prompt F001` | Prints the planning prompt for one feature |
 | `node scripts/plan/feature.mjs parts F001 backend web` | Adds the contract and part pages of a feature |
 
+The start page `docs/15-plan/README.md` also lists what waits for the owner, from the table in `STATUS.md`. After a change of that table, run `build.mjs` on the joined branch; `check.mjs --current` reports the page as out of date until then.
+
 A task head holds `status` (planned, running, done, blocked), `wave` (W01), `role`, `owner`, `feature`, `requirements` and `needs`, and when they apply `helpers`, `branch` (needed while running) and `pr`. Roles: product, project, analysis, architecture, design, data, backend, web, mobile, ai, integrations, hardware, security, testing, devops, content, docs, outside. A line `roles: backend, web` in `MASTER-PLAN.md` limits them to the ones the project uses.
 
 The start page names the open gaps. A file counts as on mock data when it lies under `apps/` or `libs/` and imports, by a relative path or a tsconfig alias, something named `mock` or `mocks`. The imports of the files a task lists are followed; a mocked file that none of them reaches is named as belonging to no feature.

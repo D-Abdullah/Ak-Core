@@ -4,7 +4,7 @@ Run them from the project root with Node 24. Every command that writes takes `--
 
 | Command | Reads | Writes | When |
 |---|---|---|---|
-| `progress.mjs` | task heads, features | nothing | to see where the work stands |
+| `progress.mjs` | task heads, features, the owner table of `STATUS.md`, `docs/13-operations/LESSONS.md` | nothing | to see where the work stands and what waits for you |
 | `reviewed.mjs F001 <findings.json> [<second>]` | review pack and findings, code of the feature | `review.json` and `reviewed:` in the feature folder, plan pages, client report | after a review, on the joined branch |
 | `state.mjs looked\|sent\|approved F001 [--date]` | feature | a dated line in the head of the feature README, plan pages | only after the owner said so |
 | `client.mjs` | feature pages, task heads | `docs/01-client/REPORT-<language>.md` | by hand; a passed review does it too |

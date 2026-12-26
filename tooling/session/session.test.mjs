@@ -463,3 +463,53 @@ test('the hook lines name scripts that exist', () => {
     assert.ok(fs.existsSync(path.join(here, command.split('/').at(-1))), command);
   }
 });
+
+const runLog = (dir) => (...args) => spawnSync(process.execPath, [path.join(here, 'run-log.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
+const fault = ['mistake', '--what', 'sent the mail twice', '--kind', 'retry', '--cause', 'no key', '--guard', 'give each send a key'];
+
+test('show prints beside a repeated kind the guard or the lesson of each cause, and nothing of another kind', (t) => {
+  const dir = temp(t);
+  fs.mkdirSync(path.join(dir, 'docs/13-operations'), { recursive: true });
+  const run = runLog(dir);
+  const mistake = (kind, cause, ...more) => assert.equal(run('mistake', '--what', 'w', '--kind', kind, '--cause', cause, ...more).status, 0);
+  mistake('retry', 'no key', '--lesson', 'A send needs a key');
+  mistake('Retry', 'the clock of the device', '--guard', 'take the time of the server', '--lesson', 'Device clocks are wrong');
+  mistake('retry', 'No key');
+  mistake('retry', 'nobody looked');
+  mistake('layout', 'a fixed width', '--lesson', 'Widths are not fixed');
+  assert.deepEqual(run('show').stdout.trim().split('\n'), [
+    'no runs logged',
+    'repeated mistake: retry, 4 times',
+    '  no key: lesson: A send needs a key',
+    '  the clock of the device: take the time of the server',
+    '  nobody looked: no guard or lesson yet',
+  ]);
+  // The lessons file keeps its own columns: a lesson is not copied into "What we do now".
+  assert.match(fs.readFileSync(path.join(dir, 'docs/13-operations/LESSONS.md'), 'utf8'), /\| A send needs a key \| retry \|  \|/);
+});
+
+test('a lesson goes into the tracked file, once, and the rest of the run log does not', (t) => {
+  const dir = temp(t);
+  fs.mkdirSync(path.join(dir, 'docs/13-operations'), { recursive: true });
+  const run = runLog(dir);
+  assert.equal(run('lessons').stdout, 'no lessons kept\n');
+  for (const args of [[...fault, '--lesson', 'A send needs a key'], [...fault, '--lesson', 'a send needs a KEY'], fault]) assert.equal(run(...args).status, 0);
+  const kept = fs.readFileSync(path.join(dir, 'docs/13-operations/LESSONS.md'), 'utf8');
+  assert.equal(kept.match(/a send needs a key/gi).length, 1);
+  assert.doesNotMatch(kept, /sent the mail twice|no key/);
+  assert.match(run('lessons').stdout, /^\d{4}-\d{2}-\d{2}: A send needs a key \(do: give each send a key\)\n$/);
+});
+
+test('a lesson that cannot be kept writes nothing, so the command can be run again', (t) => {
+  const dir = temp(t);
+  const run = runLog(dir);
+  const none = run(...fault, '--lesson', 'A send needs a key');
+  assert.equal(none.status, 1);
+  assert.match(none.stderr, /--lessons/);
+  assert.ok(!fs.existsSync(path.join(dir, '.scratch/notes/run-log.md')) && !fs.existsSync(path.join(dir, 'docs')));
+  fs.writeFileSync(path.join(dir, 'other.md'), '# Notes\n');
+  assert.match(run(...fault, '--lesson', 'x', '--lessons', 'other.md').stderr, /no table/);
+  assert.equal(fs.readFileSync(path.join(dir, 'other.md'), 'utf8'), '# Notes\n');
+  assert.equal(run(...fault, '--lesson', 'x', '--lessons', 'team/lessons.md').status, 0);
+  assert.match(fs.readFileSync(path.join(dir, 'team/lessons.md'), 'utf8'), /\| x \| retry \|/);
+});

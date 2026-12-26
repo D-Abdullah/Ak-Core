@@ -241,3 +241,33 @@ export function orderFindings(plan) {
   }
   return out;
 }
+
+/**
+ * The cells of one table line. The outer pipes may be left out, the line may be indented, and an escaped pipe
+ * belongs to its cell.
+ */
+const tableCells = (line) => line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
+
+/**
+ * What waits for the owner, as list lines, from the table in STATUS.md. The start page of the plan and the progress
+ * command both show it. There are three answers: the rows; "nothing", only for a table with the expected head and no
+ * row; and else "unknown" with the reason, so that a page that is missing or not understood never reads as "nothing".
+ */
+export function ownerItems(root) {
+  const lines = exists(root, 'STATUS.md') ? section(read(root, 'STATUS.md').replaceAll('\r\n', '\n'), 'Waiting for the owner') : null;
+  if (!lines) return '- unknown: STATUS.md has no section "Waiting for the owner"';
+  const body = lines.filter((l) => !/^\s*<!--.*-->\s*$/.test(l));
+  const head = body.findIndex((l) => tableCells(l).join('|').toLowerCase() === '#|step|why it waits');
+  const rule = head < 0 ? [] : tableCells(body[head + 1] ?? '');
+  if (rule.length !== 3 || !rule.every((c) => /^:?-+:?$/.test(c))) return '- unknown: STATUS.md has no table "# | Step | Why it waits" in "Waiting for the owner"';
+  // Everything else in the section has to be a row: a step written as plain text must not get lost.
+  const other = body.filter((_, i) => i !== head && i !== head + 1).map((l) => (l.includes('|') ? tableCells(l) : []));
+  const rows = other.filter(([, step]) => step);
+  const open = rows.filter(([, step]) => !step.includes('[[FILL'));
+  // The line is shown on other pages: a link would point from the wrong folder, a comment mark could damage a built block.
+  const plain = (text) => text.replace(/\[([^\]]*)\]\(([^)]*)\)/g, '$1 ($2)').replaceAll('<!--', '&lt;!--').replace(/[\s\p{Cc}\p{Cf}]+/gu, ' ').trim();
+  const items = open.map(([, step, why]) => `- ${plain(step)}${why ? ` (${plain(why)})` : ''}`);
+  if (open.length < rows.length) items.push('- unknown: the table in STATUS.md is not filled in yet');
+  if (rows.length < other.length) items.push(`- unknown: ${other.length - rows.length} line(s) in "Waiting for the owner" of STATUS.md are not a row with a step`);
+  return items.join('\n') || '- nothing';
+}

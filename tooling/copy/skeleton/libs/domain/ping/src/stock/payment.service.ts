@@ -8,7 +8,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import type { EntityManager } from 'typeorm';
 import type { Payment, ProviderMessage } from '@app/contracts-ping';
-import { log, Refused, RuntimeSettings, stillRunning, tenantRows, violatedConstraint } from '@app/platform';
+import { log, Refused, RuntimeSettings, stillRunning, timed, tenantRows, violatedConstraint } from '@app/platform';
 import { PaymentProvider, ProviderMessageRefused, withTimeLimit } from './payment-provider.js';
 import type { ChargeResult } from './payment-provider.js';
 import { HoldRow, PaymentRow, ProviderMessageRow, StockItemRow } from './stock.entity.js';
@@ -59,7 +59,7 @@ export class PaymentService {
     let row: Omit<PaymentRow, 'tenantId'>;
     try {
       // Saved and committed before the provider is asked: whatever happens next, we know that we asked.
-      row = await this.dataSource.transaction((manager) => this.open(manager, holdId, key));
+      row = await timed('db.transaction', 'payment.open', () => this.dataSource.transaction((manager) => this.open(manager, holdId, key)));
     } catch (error) {
       // A request with the same key may have been first; it is then the answer to this one too.
       const twin = await this.byKey(key, holdId);
@@ -107,11 +107,13 @@ export class PaymentService {
       return 'refused';
     }
     try {
-      const asked = await this.dataSource.transaction(async (manager) => {
-        // Remembered in the same transaction as its effect: both happen or neither.
-        await tenantRows(manager, ProviderMessageRow).insert({ messageId: message.messageId, paymentId: message.reference });
-        return this.apply(manager, message.reference, message.status, message);
-      });
+      const asked = await timed('db.transaction', 'payment.message', () =>
+        this.dataSource.transaction(async (manager) => {
+          // Remembered in the same transaction as its effect: both happen or neither.
+          await tenantRows(manager, ProviderMessageRow).insert({ messageId: message.messageId, paymentId: message.reference });
+          return this.apply(manager, message.reference, message.status, message);
+        }),
+      );
       return asked ? 'applied' : 'other_amount';
     } catch (error) {
       if (violatedConstraint(error) === 'pk_stock_provider_messages') return 'repeated';
@@ -128,14 +130,14 @@ export class PaymentService {
       // The provider has one space of keys for all our tenants, and the key of a client is unique in its
       // tenant only. Our own ID is unique everywhere and stays the same when the payment is tried again.
       const request = { reference: row.id, idempotencyKey: row.id, amountMinor: row.amountMinor, currency: row.currency };
-      answer = await withTimeLimit(limit, (signal) => this.provider.charge(request, signal));
+      answer = await timed('provider.call', 'payment', () => withTimeLimit(limit, (signal) => this.provider.charge(request, signal)));
     } catch (error) {
       // No answer is not a "no": the money may be taken. It stays open until the provider says.
       await tenantRows(this.dataSource.manager, PaymentRow).update({ id: row.id, state: 'started' }, { state: 'unknown' });
       log.warn({ code: 'PAYMENT_UNKNOWN', businessId: row.id, error }, 'payment.no_answer');
       return this.read(row.id);
     }
-    await this.dataSource.transaction((manager) => this.apply(manager, row.id, answer.status, answer));
+    await timed('db.transaction', 'payment.settle', () => this.dataSource.transaction((manager) => this.apply(manager, row.id, answer.status, answer)));
     return this.read(row.id);
   }
 

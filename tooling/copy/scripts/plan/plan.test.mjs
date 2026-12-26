@@ -940,3 +940,62 @@ describe('what the feature pages say', () => {
     assert.doesNotMatch(read(root, F1), /: done \(/);
   });
 });
+
+describe('what waits for the owner', () => {
+  const owner = (root) => read(root, START).match(/### Waiting for the owner\n\n([\s\S]*?)\n\n### Open gaps/)[1];
+  const table = (...rows) => `# Status\n\n## Waiting for the owner\n\n| # | Step | Why it waits |\n|---|---|---|\n${rows.join('\n')}\n\n## Progress\n`;
+
+  it('stands on the start page, and a changed table makes the page out of date', () => {
+    const root = planned();
+    assert.match(owner(root), /^- unknown: STATUS\.md has no section/);
+    write(root, 'STATUS.md', table('| 1 | [[FILL: first decision]] | |'));
+    refused(root, /README\.md: out of date/, '--current');
+    ok(root, 'plan/build.mjs');
+    assert.equal(owner(root), '- unknown: the table in STATUS.md is not filled in yet');
+    write(root, 'STATUS.md', table('| 1 | Read [the design](docs/07-data/DATA-MODEL.md) <!-- built:plan --> | The API \\| web wait |'));
+    ok(root, 'plan/build.mjs');
+    assert.equal(owner(root), '- Read the design (docs/07-data/DATA-MODEL.md) &lt;!-- built:plan --> (The API \\| web wait)');
+    ok(root, 'plan/check.mjs', '--current');
+    write(root, 'STATUS.md', table());
+    refused(root, /README\.md: out of date/, '--current');
+    ok(root, 'plan/build.mjs');
+    assert.equal(owner(root), '- nothing');
+  });
+
+  it('says "nothing" only for a table it understands and that has no row', () => {
+    const root = planned();
+    const built = (body) => {
+      write(root, 'STATUS.md', `# Status\n\n## Waiting for the owner\n\n${body}\n\n## Progress\n`);
+      ok(root, 'plan/build.mjs');
+      return owner(root);
+    };
+    const head = '| # | Step | Why it waits |\n|---|---|---|';
+    const both = '- Approve the design (The API waits)\n- Buy the domain';
+    // The forms a table may take: no outer pipes, and rows that are indented.
+    assert.equal(built('# | Step | Why it waits\n---|---|---\n1 | Approve the design | The API waits\n2 | Buy the domain |'), both);
+    assert.equal(built(`  ${head.replace('\n', '\n  ')}\n  | 1 | Approve the design | The API waits |\n    2 | Buy the domain | |`), both);
+    assert.equal(built(`${head}\n<!-- add a row for each step -->`), '- nothing');
+    for (const [body, reason] of [
+      ['', /no table/],
+      ['Approve the design.', /no table/],
+      ['| # | Step | Why it waits |\n| 1 | Approve the design | |', /no table/],
+      ['| Item | Owner |\n|---|---|\n| Approve the design | me |', /no table/],
+      [`${head}\n- Approve the design`, /not a row/],
+      [`${head}\n| 1 | | The API waits |`, /not a row/],
+    ]) {
+      const out = built(body);
+      assert.match(out, /^- unknown: /, `${body} gave ${out}`);
+      assert.match(out, reason);
+    }
+    assert.match(built(`${head}\n| 1 | Buy the domain | |\nAlso sign the contract.`), /^- Buy the domain\n- unknown: .*not a row/);
+  });
+});
+
+describe('the page of the plan commands', () => {
+  it('holds every command in its one table', () => {
+    const lines = fs.readFileSync(path.join(HERE, 'README.md'), 'utf8').split('\n');
+    let end = lines.indexOf('|---|---|') + 1;
+    while (lines[end].startsWith('|')) end++;
+    assert.deepEqual(lines.slice(end).filter((l) => /^\| `node /.test(l)), []);
+  });
+});
