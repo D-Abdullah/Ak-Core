@@ -251,5 +251,6 @@ Motion: `--motion-duration-exit` var(--duration-fast) · `--motion-duration-feed
 - ChoiceChips — IMPLEMENTED — all
 - MoneyField — IMPLEMENTED — all
 - StickyActionBar — IMPLEMENTED — Web · APP
+- NotificationCentre — IMPLEMENTED — Web · Admin · APP
 - PriceBreakdown — IMPLEMENTED — all
 - MonthCalendar — IMPLEMENTED — all

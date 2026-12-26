@@ -1,0 +1,139 @@
+<!-- @dsCard group="Overlays" height=1420 subtitle="Bell with the number of unread notifications; the list by day with read and unread, a filter, mark as read and a link to the settings; a panel when wide, the whole screen on a phone" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotificationCentre — AK Default 2.0.0-dev</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">مركز الإشعارات</p>
+<div data-ak-component="NotificationCentre" data-ak-variant="bell" data-ak-none="الإشعارات" data-ak-some="{{t:الإشعارات، غير المقروءة: {n}|Notifications, {n} unread}}" data-ak-new="{{t:إشعار جديد: {title}|New notification: {title}}}" data-ak-many="{{t:إشعارات جديدة: {n}|New notifications: {n}}}" data-ak-all="عُلّمت كل الإشعارات كمقروءة">
+  <button type="button" class="ak-iconbtn ak-bell" data-variant="secondary" popovertarget="notificationcentre-ar-pop" aria-label="الإشعارات، غير المقروءة: 2"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="bell" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5l1.5-1.5z"/><path d="M10 20.5h4"/></svg><span class="ak-badge caption ak-bell__count" data-tone="accent" aria-hidden="true">2</span></button>
+  <div class="ak-notices body-sm" popover id="notificationcentre-ar-pop" role="dialog" aria-labelledby="notificationcentre-ar-ph">
+    <div class="ak-notices__head"><h3 class="heading-sm" id="notificationcentre-ar-ph">الإشعارات</h3><a class="ak-iconbtn" data-variant="ghost" href="#" aria-label="إعدادات الإشعارات"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="settings" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg></a><button type="button" class="ak-iconbtn" data-variant="ghost" popovertarget="notificationcentre-ar-pop" popovertargetaction="hide" aria-label="إغلاق"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+    <div class="ak-notices__tools"><fieldset class="ak-segmented"><legend class="ak-sr-only">عرض</legend><label><input type="radio" name="notificationcentre-ar-pf" value="all" checked>الكل</label><label><input type="radio" name="notificationcentre-ar-pf" value="unread">غير المقروءة</label></fieldset><button type="button" class="ak-btn" data-variant="ghost" data-size="sm" data-ak-notices-read>تعليم الكل كمقروء</button></div>
+    <div class="ak-notices__body">
+      <div class="ak-notices__day"><h4 class="caption" id="notificationcentre-ar-pd1">اليوم</h4><ul aria-labelledby="notificationcentre-ar-pd1">
+        <li class="ak-notice" data-id="n1" data-unread><span class="ak-notice__dot" aria-hidden="true"></span><div class="ak-notice__text"><p class="ak-notice__title"><span class="ak-notice__state ak-sr-only">غير مقروء: </span><a class="ak-link" data-standalone href="#">سأل عمر عن عرض المخرج</a></p><p>الطلب 1042 · مشروع أطلس</p><time class="caption" datetime="2027-03-02T11:05">11:05 ص</time></div><button type="button" class="ak-iconbtn" data-size="sm" data-variant="ghost" data-ak-notice-read aria-label="تعليم كمقروء: سأل عمر عن عرض المخرج"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
+        <li class="ak-notice" data-id="n2"><span class="ak-notice__dot" aria-hidden="true"></span><div class="ak-notice__text"><p class="ak-notice__title"><span class="ak-notice__state ak-sr-only">غير مقروء: </span><a class="ak-link" data-standalone href="#">حُدّثت قائمة فحص الجودة</a></p><time class="caption" datetime="2027-03-02T09:30">9:30 ص</time></div></li>
+      </ul></div>
+      <div class="ak-notices__day"><h4 class="caption" id="notificationcentre-ar-pd2">أمس</h4><ul aria-labelledby="notificationcentre-ar-pd2">
+        <li class="ak-notice" data-id="n3" data-unread><span class="ak-notice__dot" aria-hidden="true"></span><div class="ak-notice__text"><p class="ak-notice__title"><span class="ak-notice__state ak-sr-only">غير مقروء: </span><a class="ak-link" data-standalone href="#">ليلى أرفقت نسخة جديدة من المخطط</a></p><time class="caption" datetime="2027-03-01T16:12">4:12 م</time></div><button type="button" class="ak-iconbtn" data-size="sm" data-variant="ghost" data-ak-notice-read aria-label="تعليم كمقروء: نسخة جديدة من المخطط"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
+      </ul></div>
+    </div>
+    <p class="ak-notices__none">قرأت كل الإشعارات.</p>
+  </div>
+  <p class="ak-sr-only" role="status" data-ak-notices-live></p>
+</div>
+<p class="pv-label">صفحة على الهاتف</p>
+<section class="ak-notices body-sm" data-ak-component="NotificationCentre" data-ak-variant="page" aria-labelledby="notificationcentre-ar-h" data-ak-none="الإشعارات" data-ak-some="{{t:الإشعارات، غير المقروءة: {n}|Notifications, {n} unread}}" data-ak-new="{{t:إشعار جديد: {title}|New notification: {title}}}" data-ak-many="{{t:إشعارات جديدة: {n}|New notifications: {n}}}" data-ak-all="عُلّمت كل الإشعارات كمقروءة">
+  <div class="ak-notices__head"><h3 class="heading-sm" id="notificationcentre-ar-h">كل الإشعارات</h3><a class="ak-iconbtn" data-variant="ghost" href="#" aria-label="إعدادات الإشعارات"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="settings" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg></a></div>
+  <div class="ak-notices__tools"><fieldset class="ak-segmented"><legend class="ak-sr-only">عرض الإشعارات</legend><label><input type="radio" name="notificationcentre-ar-f" value="all" checked>الكل</label><label><input type="radio" name="notificationcentre-ar-f" value="unread">غير المقروءة</label></fieldset><button type="button" class="ak-btn" data-variant="ghost" data-size="sm" data-ak-notices-read>تعليم الكل كمقروء</button></div>
+  <div class="ak-notices__body">
+    <div class="ak-notices__day"><h4 class="caption" id="notificationcentre-ar-d1">اليوم</h4><ul aria-labelledby="notificationcentre-ar-d1">
+      <li class="ak-notice" data-id="p1" data-unread><span class="ak-notice__dot" aria-hidden="true"></span><div class="ak-notice__text"><p class="ak-notice__title"><span class="ak-notice__state ak-sr-only">غير مقروء: </span><a class="ak-link" data-standalone href="#">تأكّد مخطط غرفة القراءة</a></p><p>أكّده عمر نبيل بعد إضافة عرض المخرج.</p><time class="caption" datetime="2027-03-03T10:30">10:30 ص</time></div><button type="button" class="ak-iconbtn" data-size="sm" data-variant="ghost" data-ak-notice-read aria-label="تعليم كمقروء: تأكّد المخطط"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
+      <li class="ak-notice" data-id="p2"><span class="ak-notice__dot" aria-hidden="true"></span><div class="ak-notice__text"><p class="ak-notice__title"><span class="ak-notice__state ak-sr-only">غير مقروء: </span><a class="ak-link" data-standalone href="#">موعد الرد على الطلب 1057 غدًا</a></p><time class="caption" datetime="2027-03-03T08:00">8:00 ص</time></div></li>
+    </ul></div>
+  </div>
+  <p class="ak-notices__none">قرأت كل الإشعارات.</p>
+  <p class="ak-sr-only" role="status" data-ak-notices-live></p>
+</section>
+<p class="pv-label">التحميل، ولا إشعارات، وتعذّر التحميل</p>
+<div class="ak-card-grid">
+  <div class="ak-notices ak-skel body-sm" aria-busy="true" data-ak-component="NotificationCentre" data-ak-variant="loading"><p class="ak-sr-only">جارٍ تحميل الإشعارات</p><div class="ak-notice"><span></span><div class="ak-skel"><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="short"></span></div></div><div class="ak-notice"><span></span><div class="ak-skel"><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="short"></span></div></div></div>
+  <div class="ak-notices" data-ak-component="NotificationCentre" data-ak-variant="empty"><div class="ak-state"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="bell" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5l1.5-1.5z"/><path d="M10 20.5h4"/></svg></span><h3 class="heading-sm">لا إشعارات بعد</h3><p class="body-sm">تصلك هنا الأسئلة والردود على طلباتك.</p><div class="ak-state__actions"><a class="ak-btn" data-variant="secondary" data-size="sm" href="#">إعدادات الإشعارات</a></div></div></div>
+  <div class="ak-notices" data-ak-component="NotificationCentre" data-ak-variant="error"><div class="ak-state" data-tone="danger" role="alert"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg></span><h3 class="heading-sm">تعذّر تحميل الإشعارات</h3><p class="body-sm">تحقّق من الاتصال ثم أعد المحاولة. لم يضِع أي إشعار.</p><div class="ak-state__actions"><button type="button" class="ak-btn" data-variant="secondary" data-size="sm"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>إعادة المحاولة</span></button></div></div></div>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Notification centre</p>
+<div data-ak-component="NotificationCentre" data-ak-variant="bell" data-ak-none="Notifications" data-ak-some="{{t:الإشعارات، غير المقروءة: {n}|Notifications, {n} unread}}" data-ak-new="{{t:إشعار جديد: {title}|New notification: {title}}}" data-ak-many="{{t:إشعارات جديدة: {n}|New notifications: {n}}}" data-ak-all="All notifications are marked as read">
+  <button type="button" class="ak-iconbtn ak-bell" data-variant="secondary" popovertarget="notificationcentre-en-pop" aria-label="Notifications, 2 unread"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="bell" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5l1.5-1.5z"/><path d="M10 20.5h4"/></svg><span class="ak-badge caption ak-bell__count" data-tone="accent" aria-hidden="true">2</span></button>
+  <div class="ak-notices body-sm" popover id="notificationcentre-en-pop" role="dialog" aria-labelledby="notificationcentre-en-ph">
+    <div class="ak-notices__head"><h3 class="heading-sm" id="notificationcentre-en-ph">Notifications</h3><a class="ak-iconbtn" data-variant="ghost" href="#" aria-label="Notification settings"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="settings" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg></a><button type="button" class="ak-iconbtn" data-variant="ghost" popovertarget="notificationcentre-en-pop" popovertargetaction="hide" aria-label="Close"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+    <div class="ak-notices__tools"><fieldset class="ak-segmented"><legend class="ak-sr-only">Show</legend><label><input type="radio" name="notificationcentre-en-pf" value="all" checked>All</label><label><input type="radio" name="notificationcentre-en-pf" value="unread">Unread</label></fieldset><button type="button" class="ak-btn" data-variant="ghost" data-size="sm" data-ak-notices-read>Mark all as read</button></div>
+    <div class="ak-notices__body">
+      <div class="ak-notices__day"><h4 class="caption" id="notificationcentre-en-pd1">Today</h4><ul aria-labelledby="notificationcentre-en-pd1">
+        <li class="ak-notice" data-id="n1" data-unread><span class="ak-notice__dot" aria-hidden="true"></span><div class="ak-notice__text"><p class="ak-notice__title"><span class="ak-notice__state ak-sr-only">Unread: </span><a class="ak-link" data-standalone href="#">Omar asked how wide the exit is</a></p><p>Request 1042 · Project Atlas</p><time class="caption" datetime="2027-03-02T11:05">11:05 AM</time></div><button type="button" class="ak-iconbtn" data-size="sm" data-variant="ghost" data-ak-notice-read aria-label="Mark as read: Omar asked how wide the exit is"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
+        <li class="ak-notice" data-id="n2"><span class="ak-notice__dot" aria-hidden="true"></span><div class="ak-notice__text"><p class="ak-notice__title"><span class="ak-notice__state ak-sr-only">Unread: </span><a class="ak-link" data-standalone href="#">The quality checklist was updated</a></p><time class="caption" datetime="2027-03-02T09:30">9:30 AM</time></div></li>
+      </ul></div>
+      <div class="ak-notices__day"><h4 class="caption" id="notificationcentre-en-pd2">Yesterday</h4><ul aria-labelledby="notificationcentre-en-pd2">
+        <li class="ak-notice" data-id="n3" data-unread><span class="ak-notice__dot" aria-hidden="true"></span><div class="ak-notice__text"><p class="ak-notice__title"><span class="ak-notice__state ak-sr-only">Unread: </span><a class="ak-link" data-standalone href="#">Layla attached a new version of the plan</a></p><time class="caption" datetime="2027-03-01T16:12">4:12 PM</time></div><button type="button" class="ak-iconbtn" data-size="sm" data-variant="ghost" data-ak-notice-read aria-label="Mark as read: a new version of the plan"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
+      </ul></div>
+    </div>
+    <p class="ak-notices__none">You have read everything.</p>
+  </div>
+  <p class="ak-sr-only" role="status" data-ak-notices-live></p>
+</div>
+<p class="pv-label">A page on a phone</p>
+<section class="ak-notices body-sm" data-ak-component="NotificationCentre" data-ak-variant="page" aria-labelledby="notificationcentre-en-h" data-ak-none="Notifications" data-ak-some="{{t:الإشعارات، غير المقروءة: {n}|Notifications, {n} unread}}" data-ak-new="{{t:إشعار جديد: {title}|New notification: {title}}}" data-ak-many="{{t:إشعارات جديدة: {n}|New notifications: {n}}}" data-ak-all="All notifications are marked as read">
+  <div class="ak-notices__head"><h3 class="heading-sm" id="notificationcentre-en-h">All notifications</h3><a class="ak-iconbtn" data-variant="ghost" href="#" aria-label="Notification settings"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="settings" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg></a></div>
+  <div class="ak-notices__tools"><fieldset class="ak-segmented"><legend class="ak-sr-only">Show notifications</legend><label><input type="radio" name="notificationcentre-en-f" value="all" checked>All</label><label><input type="radio" name="notificationcentre-en-f" value="unread">Unread</label></fieldset><button type="button" class="ak-btn" data-variant="ghost" data-size="sm" data-ak-notices-read>Mark all as read</button></div>
+  <div class="ak-notices__body">
+    <div class="ak-notices__day"><h4 class="caption" id="notificationcentre-en-d1">Today</h4><ul aria-labelledby="notificationcentre-en-d1">
+      <li class="ak-notice" data-id="p1" data-unread><span class="ak-notice__dot" aria-hidden="true"></span><div class="ak-notice__text"><p class="ak-notice__title"><span class="ak-notice__state ak-sr-only">Unread: </span><a class="ak-link" data-standalone href="#">The reading room plan is confirmed</a></p><p>Omar Nabil confirmed it after the exit width was added.</p><time class="caption" datetime="2027-03-03T10:30">10:30 AM</time></div><button type="button" class="ak-iconbtn" data-size="sm" data-variant="ghost" data-ak-notice-read aria-label="Mark as read: the plan is confirmed"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="check" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
+      <li class="ak-notice" data-id="p2"><span class="ak-notice__dot" aria-hidden="true"></span><div class="ak-notice__text"><p class="ak-notice__title"><span class="ak-notice__state ak-sr-only">Unread: </span><a class="ak-link" data-standalone href="#">Request 1057 is due for a reply tomorrow</a></p><time class="caption" datetime="2027-03-03T08:00">8:00 AM</time></div></li>
+    </ul></div>
+  </div>
+  <p class="ak-notices__none">You have read everything.</p>
+  <p class="ak-sr-only" role="status" data-ak-notices-live></p>
+</section>
+<p class="pv-label">Loading, nothing yet, and could not load</p>
+<div class="ak-card-grid">
+  <div class="ak-notices ak-skel body-sm" aria-busy="true" data-ak-component="NotificationCentre" data-ak-variant="loading"><p class="ak-sr-only">Loading notifications</p><div class="ak-notice"><span></span><div class="ak-skel"><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="short"></span></div></div><div class="ak-notice"><span></span><div class="ak-skel"><span class="ak-skeleton" data-shape="title"></span><span class="ak-skeleton" data-shape="short"></span></div></div></div>
+  <div class="ak-notices" data-ak-component="NotificationCentre" data-ak-variant="empty"><div class="ak-state"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="bell" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5l1.5-1.5z"/><path d="M10 20.5h4"/></svg></span><h3 class="heading-sm">No notifications yet</h3><p class="body-sm">Questions and replies on your requests arrive here.</p><div class="ak-state__actions"><a class="ak-btn" data-variant="secondary" data-size="sm" href="#">Notification settings</a></div></div></div>
+  <div class="ak-notices" data-ak-component="NotificationCentre" data-ak-variant="error"><div class="ak-state" data-tone="danger" role="alert"><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="alert-octagon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></svg></span><h3 class="heading-sm">Notifications did not load</h3><p class="body-sm">Check your connection and try again. No notification is lost.</p><div class="ak-state__actions"><button type="button" class="ak-btn" data-variant="secondary" data-size="sm"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>Try again</span></button></div></div></div>
+</div>
+</section>
+</div>
+<script>
+/* Notification centre behaviour: mark one or all as read, keep the number on the bell, and announce each new notification once, politely.
+   The product loads, renders and saves. A new notification is announced when the product adds its row (with its own data-id) to the list.
+   The component sends "ak-notices-read" (detail: ids) so that the product can save the change. */
+document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-ready])').forEach(function (root) {
+  var list = root.querySelector('.ak-notices__body');
+  if (!list) return;
+  root.setAttribute('data-ready', '');
+  var bell = root.querySelector('.ak-bell'), live = root.querySelector('[data-ak-notices-live]'), seen = new Set();
+  var rows = function () { return [].slice.call(list.querySelectorAll('.ak-notice')); };
+  var unread = function () { return rows().filter(function (row) { return row.hasAttribute('data-unread'); }); };
+  var say = function (words) { live.textContent = words; };
+  var count = function () {
+    if (!bell) return;
+    var n = unread().length, badge = bell.querySelector('.ak-bell__count');
+    badge.textContent = n > 99 ? '99+' : String(n);
+    badge.hidden = !n;
+    bell.setAttribute('aria-label', n ? root.dataset.akSome.replace('{n}', n) : root.dataset.akNone);
+  };
+  var read = function (some) {
+    some.forEach(function (row) { row.removeAttribute('data-unread'); });
+    count();
+    if (some.length) root.dispatchEvent(new CustomEvent('ak-notices-read', { bubbles: true, detail: { ids: some.map(function (row) { return row.dataset.id; }) } }));
+  };
+  rows().forEach(function (row) { seen.add(row.dataset.id); });
+  new MutationObserver(function () {
+    var fresh = rows().filter(function (row) { return !seen.has(row.dataset.id); });
+    fresh.forEach(function (row) { seen.add(row.dataset.id); });
+    count();
+    if (fresh.length) say(fresh.length === 1 ? root.dataset.akNew.replace('{title}', fresh[0].querySelector('.ak-notice__title a').textContent) : root.dataset.akMany.replace('{n}', fresh.length));
+  }).observe(list, { childList: true, subtree: true });
+  /* on a phone the panel covers the page, so it closes when the focus leaves it: a focus behind it would not be seen */
+  var panel = root.querySelector('.ak-notices[popover]');
+  if (panel) panel.addEventListener('focusout', function (e) { if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== bell) panel.hidePopover(); });
+  root.addEventListener('click', function (e) {
+    var one = e.target.closest('[data-ak-notice-read]'), all = e.target.closest('[data-ak-notices-read]');
+    if (all) { read(unread()); say(root.dataset.akAll); }
+    if (!one) return;
+    var row = one.closest('.ak-notice'), after = unread().filter(function (other) { return other !== row; });
+    read([row]);
+    /* the button is gone now, so the focus goes to the next unread row, or to this row's link; a hidden row cannot take it */
+    var next = after[0] && after[0].querySelector('[data-ak-notice-read]');
+    (next || (row.checkVisibility() ? row.querySelector('a') : root.querySelector('input:checked'))).focus();
+  });
+});
+</script>
+</body>
+</html>
