@@ -1,1 +1,21 @@
 /* Composition of the work pages: dashboard, lists, detail, form flow, assistant, document, app home. */
+/* Order, grid and space only: how a part looks belongs to its component. */
+
+/* The admin shell of these pages: the column may shrink, so a long line never widens the page. */
+.ak-wrk > .ak-shell__main { grid-template-columns: minmax(0, 1fr); }
+.ak-wrk-head { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.ak-wrk-head > * { margin: 0; }
+.ak-wrk-head__sub { color: var(--color-text-secondary); }
+
+/* Dashboard: what needs the reader is wide and first, the dates stand beside it, the figures come after. */
+.ak-wrk-today { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-inline-xl); align-items: start; }
+.ak-wrk-today > section, .ak-wrk-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); align-content: start; }
+.ak-wrk-today > section > *, .ak-wrk-facts > * { margin: 0; }
+.ak-wrk-queue { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-wrk-todo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-stack-sm) var(--space-inline-md); padding-block: var(--space-stack-md); border-block-end: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-wrk-todo__text { display: grid; gap: var(--space-4); flex: 1 1 var(--size-field); min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-wrk-todo__text > * { margin: 0; }
+.ak-wrk-todo__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); color: var(--color-text-secondary); }
+.ak-wrk-band { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-inline-xl); align-items: start; padding-block-start: var(--space-stack-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-wrk-facts > a { justify-self: start; }
+@media (max-width: {bp-lg-down}) { .ak-wrk-today, .ak-wrk-band { grid-template-columns: minmax(0, 1fr); } }

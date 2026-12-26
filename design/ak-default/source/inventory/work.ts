@@ -13,4 +13,5 @@ export const ROWS: Inv[] = [
   I('TemplateAppStates', 8, 'APP', 'status live region', '—', 'expo-router screen states'),
   // 1.0.0 content pass (CONFLICT-PREP-023, owner 2026-12-13): domain-free requirements document page; new in 1.0.0, approved with it (PD-016)
   I('TemplateDocument', 9, 'Web', 'main + region per table (caption, row/column headers)', 'route + standalone components', '—'),
+  I('TemplateDashboard', 10, 'Admin', 'navigation + main; chart with its table', 'route', '—'),
 ];
