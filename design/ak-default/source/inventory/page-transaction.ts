@@ -7,4 +7,8 @@ export const ROWS: Inv[] = [
   I('TemplateReview', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
   I('TemplateChooseTime', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
   I('TemplateStates', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
+  I('TemplateNotFound', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
+  I('TemplateServerError', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
+  I('TemplateSessionExpired', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
+  I('TemplateMaintenance', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
 ];

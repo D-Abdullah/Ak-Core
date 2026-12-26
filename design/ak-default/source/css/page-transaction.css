@@ -41,7 +41,7 @@
 
 /* ── Unknown address: the way on as a list beside the message ── */
 .ak-txn-lost { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-inline-xl); align-items: start; }
-.ak-txn-lost .ak-field { max-inline-size: none; }
+.ak-txn-lost .ak-field { flex: 1 1 var(--space-160); max-inline-size: none; }
 .ak-txn-places { display: grid; margin: 0; padding: 0; list-style: none; border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
 .ak-txn-places > li { display: grid; gap: var(--space-4); padding-block: var(--space-stack-md); border-block-end: var(--border-width-hairline) solid var(--color-border-default); }
 .ak-txn-places p { margin: 0; color: var(--color-text-secondary); }
