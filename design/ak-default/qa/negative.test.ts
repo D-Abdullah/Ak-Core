@@ -461,6 +461,7 @@ const BUILDS: Build[] = [
   { id: 'OUT-1', what: 'a shipped script that asks another server', change: shippedScript('fetch("https://one.example.invalid/x"); new Image().src = "//two.example.invalid/a.png"; import("https://three.example.invalid/m.js");\nimport { a } from "https://four.example.invalid/y.js";'),
     expect: ['one', 'two', 'three', 'four'].map((n) => new RegExp(`exports/web/ak-preferences\\.js: asks another server: (https:)?//${n}\\.example\\.invalid/`)) },
   { id: 'DOM-1', what: 'a term of one trade in the shipped script', change: shippedScript("var label = 'Reserve table';"), expect: [/exports\/web\/ak-preferences\.js:\d+: domain term "Reserve table"/] },
+  { id: 'RC-1', what: 'a recipe that names a card which does not exist', change: src('templates/recipes.md.tpl', '`TemplateAppStates`', '`TemplateNoSuchPage`'), expect: [/templates\/recipes\.md\.tpl: TemplateNoSuchPage is no card/] },
 ];
 const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS];
 const unknown = (WANTED ?? []).filter((w) => !LIST.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
