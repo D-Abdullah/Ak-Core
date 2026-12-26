@@ -588,4 +588,11 @@ for (const lang of ['en', 'ar']) {
   await thread.locator('[data-ak-retry]').click(); const said: any[] = await p.evaluate(() => (window as any).said), after = { text: await box.inputValue(), replying: await thread.locator('[data-ak-replying]').isVisible(), url: p.url().includes('?') };
   check('T2.4', `chat thread ${lang}: reply quotes and focuses the box; Enter sends the text once, Shift+Enter is a new line; send again names its message`, quoted && focused && said.length === 2 && said[0][0] === 'ak-send' && said[0][1].text === 'one\ntwo' && !!said[0][1].replyTo?.endsWith('m3') && said[1][0] === 'ak-retry' && said[1][1].id.endsWith('m5') && !after.text && !after.replying && !after.url, { quoted, focused, said, after }); await p.close(); }
 
+// ── T2.4: the photo slot of an avatar — a loaded picture covers the initials, a picture that does not load leaves them as if there were none
+{ const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'Avatar', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const avatar = p.locator('.pv-panel[lang="en"] .ak-avatar[data-size="lg"]').first();
+  const shot = async (src: string | null) => { await avatar.evaluate(async (a, s) => { a.querySelector('.ak-avatar__photo')?.remove(); if (s === null) return; const i = document.createElement('img'); i.className = 'ak-avatar__photo'; i.alt = ''; i.src = s; a.append(i); await i.decode().catch(() => {}); }, src); return (await avatar.screenshot()).toString('base64'); };
+  const bare = await shot(null), broken = await shot('data:image/png;base64,AAAA'), loaded = await shot('data:image/gif;base64,R0lGODlhAQABAIAAAHd3dwAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==');
+  check('T2.4', 'avatar photo slot: a picture that fails shows the initials unchanged, a loaded one covers them', broken === bare && loaded !== bare, { broken: broken === bare, loaded: loaded !== bare }); await p.close(); }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

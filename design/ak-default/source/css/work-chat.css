@@ -49,6 +49,7 @@
 .ak-msg__file > .ak-icon { flex: none; }
 .ak-msg__file > span { min-inline-size: 0; }
 .ak-msg__text { white-space: pre-line; }
+.ak-msg[data-from="them"] { justify-self: start; }
 .ak-thread__new { justify-self: center; }
 .ak-thread__new[hidden], .ak-thread__replying[hidden] { display: none; }
 .ak-thread__replying { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); color: var(--color-text-secondary); }
