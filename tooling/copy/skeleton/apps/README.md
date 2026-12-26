@@ -87,7 +87,7 @@ docker compose build tools
 for i in $(seq 30); do echo "run $i"; docker compose run --rm tools pnpm exec vitest run ping.tenant || break; done
 ```
 
-The output of the last run says what was expected and what came. Look at what differs between a good and a bad run: order, time, data left by another test. Then write down one possible cause, test it, and only then repair it. A retry or a longer wait only hides the fault. With an agent, ask for the skill `ak-debug`.
+Build the tools image again after every change of the code; the loop does not. When all 30 runs pass, run the whole suite in the loop (leave the name out): the fault may need another test beside it. The output of the failed run says what was expected and what came. Look at what differs between a good and a bad run: order, time, data left by another test. Then write down one possible cause, test it, and only then repair it. A retry or a longer wait only hides the fault. With an agent, ask for the skill `ak-debug`.
 
 ## Not set up yet
 
