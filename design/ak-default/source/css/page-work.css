@@ -6,6 +6,7 @@
 .ak-wrk-tools > fieldset { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; }
 .ak-wrk-col > .ak-tabs__list { min-inline-size: 0; overflow-x: auto; }
 .ak-wrk-head > * { margin: 0; }
+.ak-wrk > .ak-shell__main :is(h1, h2, p) { overflow-wrap: anywhere; }
 .ak-wrk-head__sub { color: var(--color-text-secondary); }
 
 /* Dashboard: what needs the reader is wide and first, the dates stand beside it, the figures come after. */
