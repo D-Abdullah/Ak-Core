@@ -39,7 +39,7 @@
             <h2 class="heading-md" id="{{id:o}}">{{t:طلباتك المفتوحة|Your open requests}}</h2>
             <ul class="ak-list">
               <li class="ak-list__item"><span class="ak-avatar caption" data-tone="neutral" aria-hidden="true">{{icon:list}}</span><a class="ak-list__text" href="#"><span class="body-md">{{t:تأكيد مخطط غرفة القراءة|Confirm the reading room floor plan}}</span><span class="caption">{{t:الطلب 1042 · الرد قبل 3 مارس|Request 1042 · Reply by 3 Mar}}</span><span><span class="ak-status caption" data-tone="warning" data-wrap>{{t:ينتظر معلومة|Waiting for a detail}}</span></span></a></li>
-              <li class="ak-list__item"><span class="ak-avatar caption" data-tone="neutral" aria-hidden="true">{{icon:list}}</span><a class="ak-list__text" href="#"><span class="body-md">{{t:تحديث سياسة السجلات|Update the records policy}}</span><span class="caption">{{t:الطلب 1057 · الرد قبل 4 مارس|Request 1057 · Reply by 4 Mar}}</span><span><span class="ak-status caption" data-tone="info" data-wrap>{{t:قيد المراجعة|In review}}</span></span></a></li>
+              <li class="ak-list__item"><span class="ak-avatar caption" data-tone="neutral" aria-hidden="true">{{icon:list}}</span><a class="ak-list__text" href="#"><span class="body-md">{{t:تحديث سياسة السجلات|Update the records policy}}</span><span class="caption">{{t:الطلب 1045 · الرد قبل 5 مارس|Request 1045 · Reply by 5 Mar}}</span><span><span class="ak-status caption" data-tone="info" data-wrap>{{t:قيد المراجعة|In review}}</span></span></a></li>
             </ul>
             <a class="ak-link body-md" data-standalone href="#">{{t:عرض كل الطلبات|See all requests}}</a>
           </section>
